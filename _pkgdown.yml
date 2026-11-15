@@ -1,3 +1,33 @@
 url: https://newgraphenvironment.github.io/peek/
 template:
   bootstrap: 5
+
+reference:
+- title: Read and check records
+  desc: Read detection records from files on disk into one table, and check them.
+  contents:
+  - starts_with("pk_records_")
+- title: Events
+  desc: Group detections into independent events.
+  contents:
+  - starts_with("pk_events_")
+- title: Effort
+  desc: Tally survey effort by visit.
+  contents:
+  - starts_with("pk_effort_")
+- title: Detection histories
+  desc: Build detection histories from events and effort.
+  contents:
+  - starts_with("pk_history_")
+- title: Fit
+  desc: Fit models to detection histories.
+  contents:
+  - starts_with("pk_fit_")
+- title: Simulate
+  desc: Simulate surveys from known values.
+  contents:
+  - starts_with("pk_sim_")
+- title: Diagnose
+  desc: Check a fit before it is read.
+  contents:
+  - starts_with("pk_diag_")

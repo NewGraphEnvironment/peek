@@ -1,0 +1,107 @@
+dependencies_measure: 51 candidates, as of 2026-11-15, commits since 2025-11-15
+GitHub core requests remaining at start: 5000
+[1/51] camtraptor
+[2/51] camtrapdp
+[3/51] R2camtrapdp
+[4/51] frictionless
+[5/51] camtrapR
+[6/51] wildrtrax
+[7/51] rgbif
+[8/51] naturecounts
+[9/51] bisonpictools
+[10/51] own:reading
+[11/51] unmarked
+[12/51] ubms
+[13/51] spOccupancy
+[14/51] flocker
+[15/51] occumb
+[16/51] eDNAoccupancy
+[17/51] msocc
+[18/51] nimbleEcology
+[19/51] detect
+[20/51] Hmsc
+[21/51] FSA
+[22/51] overlap
+  no GitHub repo named by the candidate list or by CRAN
+[23/51] activity
+[24/51] iNEXT
+[25/51] iNEXT.3D
+[26/51] vegan
+[27/51] lme4
+[28/51] MuMIn
+  no GitHub repo named by the candidate list or by CRAN
+[29/51] embr
+[30/51] jmbr
+[31/51] smbr
+[32/51] smbr2
+[33/51] tmbr
+[34/51] mcmcr
+[35/51] mcmcderive
+[36/51] universals
+[37/51] term
+[38/51] nlist
+[39/51] extras
+[40/51] newdata
+[41/51] rescale
+[42/51] own:fitting
+[43/51] ssdsims
+[44/51] own:simulation
+[45/51] chk
+[46/51] checkmate
+[47/51] rlang
+[48/51] own:argument checks
+[49/51] crate
+[50/51] bag
+[51/51] flick
+  no GitHub repo named by the candidate list or by CRAN
+wrote research/dependencies.csv: 51 rows, 59 columns, 30 on CRAN, 44 with a GitHub repo read
+sweep commits (a person's commit whose message is in >= 3 of the owner's candidate repos within 3 days), by the day each landed:
+  poissonconsulting 2025-11-16: in 1 of them that day
+  poissonconsulting 2025-11-17: in 3 of them that day
+  poissonconsulting 2026-01-20: in 3 of them that day
+  poissonconsulting 2026-03-04: in 1 of them that day
+  poissonconsulting 2026-03-06: in 2 of them that day
+  poissonconsulting 2026-03-07: in 2 of them that day
+  poissonconsulting 2026-03-09: in 3 of them that day
+  poissonconsulting 2026-03-10: in 1 of them that day
+  poissonconsulting 2026-03-11: in 2 of them that day
+  poissonconsulting 2026-03-13: in 1 of them that day
+  poissonconsulting 2026-05-03: in 2 of them that day
+  poissonconsulting 2026-05-04: in 3 of them that day
+  poissonconsulting 2026-05-05: in 5 of them that day
+  poissonconsulting 2026-05-10: in 4 of them that day
+  poissonconsulting 2026-05-13: in 5 of them that day
+  poissonconsulting 2026-05-16: in 5 of them that day
+  poissonconsulting 2026-05-23: in 5 of them that day
+  poissonconsulting 2026-05-24: in 3 of them that day
+  poissonconsulting 2026-05-25: in 1 of them that day
+  poissonconsulting 2026-05-27: in 1 of them that day
+  poissonconsulting 2026-06-01: in 1 of them that day
+  poissonconsulting 2026-06-02: in 1 of them that day
+  poissonconsulting 2026-06-03: in 1 of them that day
+  poissonconsulting 2026-06-04: in 13 of them that day
+  poissonconsulting 2026-06-05: in 9 of them that day
+  poissonconsulting 2026-06-11: in 2 of them that day
+  poissonconsulting 2026-06-12: in 1 of them that day
+  poissonconsulting 2026-06-17: in 14 of them that day
+  poissonconsulting 2026-06-18: in 4 of them that day
+  poissonconsulting 2026-06-19: in 1 of them that day
+  poissonconsulting 2026-06-22: in 1 of them that day
+  poissonconsulting 2026-06-23: in 9 of them that day
+  poissonconsulting 2026-06-25: in 2 of them that day
+  poissonconsulting 2026-07-01: in 1 of them that day
+  poissonconsulting 2026-07-02: in 2 of them that day
+  poissonconsulting 2026-07-04: in 2 of them that day
+  poissonconsulting 2026-07-09: in 3 of them that day
+  poissonconsulting 2026-07-10: in 8 of them that day
+  poissonconsulting 2026-07-14: in 14 of them that day
+  poissonconsulting 2026-07-15: in 3 of them that day
+  poissonconsulting 2026-07-16: in 1 of them that day
+  poissonconsulting 2026-08-27: in 1 of them that day
+  poissonconsulting 2026-08-30: in 2 of them that day
+  poissonconsulting 2026-10-09: in 1 of them that day
+  poissonconsulting 2026-10-12: in 13 of them that day
+  poissonconsulting 2026-11-09: in 3 of them that day
+last-push day of ecoverseR's 7 public repos that are not archived, top 5: 2026-04-14 x1; 2026-04-22 x1; 2026-06-29 x1; 2026-07-22 x1; 2026-08-26 x1
+last-push day of poissonconsulting's 110 public repos that are not archived, top 5: 2026-10-13 x26; 2026-10-19 x7; 2026-10-23 x7; 2026-06-16 x5; 2026-07-14 x4
+GitHub core requests remaining at end: 5000

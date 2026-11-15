@@ -9,7 +9,8 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
 **Repository:** NewGraphEnvironment/peek
 **Primary Language:** R
 
-- Scaffold only (peek#1): no functions yet. The work is in this repo's open issues, transferred
+- No functions yet. peek#1 scaffolded the package and peek#7 set its names, families and
+  boundary (Working Conventions, below). The work is in this repo's open issues, transferred
   from peeking: the core pipeline, models shown to recover known values, report outputs, and the
   platforms and standards it reads and writes.
 - **The pkgdown site builds in CI and never deploys** (`deploy: false` in
@@ -19,8 +20,59 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
 - `tests/testthat/test-peek-package.R` holds DESCRIPTION's Description to the tagline; the
   tagline also lives in README, the GitHub About and soul's `ecosystem.yml`, and they change together.
 - Setup steps are recorded in `dev/dev.R`; the hex sticker is `data-raw/make_hexsticker.R`.
+- `research/README.md` indexes what is settled: the boundary, and the survey of every package
+  peek could build on (`research/dependencies.md`, re-measured with
+  `data-raw/dependencies_measure.R`). Read the survey before adding a dependency.
 
 ## Working Conventions
+
+### Names and families
+
+Every exported function is named `pk_<family>_<detail>`: the prefix, then the family's stem,
+then what the function does or which model it is (owner, 2026-11-15, peek#7). Typing `pk_fit_`
+lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
+
+| stem | family | holds | a name of this shape |
+|---|---|---|---|
+| `records` | read and check | reading files on disk into the detection-record table, and checking it | `pk_records_read()` |
+| `events` | events | grouping detections into independent events, with a stated window | `pk_events_group()` |
+| `effort` | effort | survey effort by visit | `pk_effort_tally()` |
+| `history` | histories | detection histories by any visit definition | `pk_history_build()` |
+| `fit` | fit | one function per model | `pk_fit_occupancy()` |
+| `sim` | simulate | surveys drawn from known values, one per model | `pk_sim_occupancy()` |
+| `diag` | diagnose | checks returned with a fit | `pk_diag_gof()` |
+
+The names in the last column show the shape; the functions are named when they are written
+(peek#2, peek#3).
+
+**How to apply:** the stems are the `pk_families` vector in `R/peek-package.R`, and
+`tests/testthat/test-names.R` fails on an export that is off the scheme. A function that fits
+no family is a question for the owner, since a new stem is a new family: add the stem to
+`pk_families`, a section to `_pkgdown.yml` and a row here together. Three such questions are
+open (covariates, writing records out, tables made from a fit): `research/boundary.md`.
+`pkgdown::check_pkgdown()` fails on a documented topic that no section selects, a dataset
+included, so a topic outside the seven stems needs its own section or `@keywords internal`.
+
+### Boundary: one subject
+
+peek turns detection records into what was there and how often it was missed, and nothing else
+(NewGraphEnvironment/soul#605, rule 1; owner, 2026-11-15, peek#7).
+
+- **In: files on disk.** Fetching them is bag's, and a lookup over the network is a fetch.
+  Camera images and their metadata are flick's.
+- **Interface: one detection-record table.** Camera days, electrofishing passes and PCR
+  replicates all become visits and replicates, and no step after the read can tell which it
+  was. The schema lives in crate, registered once peek#2 fixes its columns; peek reads to that
+  shape with crate's functions.
+- **Out: tidy tables, and fit objects that carry their diagnostics.** Never a formatted table,
+  a map or prose: chef and gq render those, and report assembly is NewGraphEnvironment/logic#90.
+- **Covariates are read** from link, fresh, wet, flooded, drift and knowledge, with provenance
+  taken from each source.
+
+**How to apply:** before writing a function, check it against `research/boundary.md`, which
+holds every ecosystem tool's relation to peek and the questions still open. knowledge already
+reads the FDIS export and the Fish Data Submission workbooks into site visits, so a fish reader
+here starts from that question, not from a new parser.
 
 ### Nothing goes upstream to the camera-trap course
 
