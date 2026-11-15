@@ -80,9 +80,12 @@ missing = [r["package"] for r in rows if r["package"] not in VERDICT]
 extra = [p for p in VERDICT if p not in by]
 if missing or extra:
     sys.exit(f"verdicts out of step with the CSV: missing {missing}, extra {extra}")
-barred = [p for p, v in VERDICT.items() if v.startswith("use") and by[p]["rule_out"]]
+# "Use" needs every clause tested and passed: an untested clause is not a pass.
+barred = [p for p, v in VERDICT.items() if v.startswith("use") and (by[p]["rule_out"] or by[p]["rule_untested"])]
 if barred:
-    sys.exit("marked 'use' but ruled out of use: " + ", ".join(f"{p} ({by[p]['rule_out']})" for p in barred))
+    sys.exit("marked 'use' but ruled out of use, or not fully tested: " + ", ".join(
+        f"{p} (out: {by[p]['rule_out'] or 'nothing'}; untested: {by[p]['rule_untested'] or 'nothing'})"
+        for p in barred))
 
 
 def num(x):
@@ -90,17 +93,15 @@ def num(x):
 
 
 def needs(r):
-    text = " ".join([r["system_requirements"], r["repo_system_requirements"],
-                     r["system_requirements_deps"], r["deps_unresolved"]])
-    out = []
-    for pat, label in [
-        (r"JAGS|rjags|jagsUI", "JAGS"), (r"rstan|StanHeaders|cmdstanr", "Stan toolchain"),
-        (r"GDAL", "GDAL"), (r"ExifTool", "ExifTool"), (r"Python", "Python"),
-        (r"ImageMagick", "ImageMagick"),
-    ]:
-        if re.search(pat, text):
-            out.append(label)
-    if r["needs_compilation"] == "yes" or r["has_src"] == "TRUE":
+    # The labels are matched once, by the rule file, and stored in `needs_named`.
+    out = [x for x in r["needs_named"].split("; ") if x]
+    if r["on_cran"] == "TRUE":
+        compiled = r["needs_compilation"] == "yes"
+    elif r["tree_read"] == "TRUE":
+        compiled = r["has_src"] == "TRUE"
+    else:
+        return ", ".join(["compiled: not read"] + out)
+    if compiled:
         out.insert(0, "compiled")
     return ", ".join(out) if out else "nothing more"
 
@@ -121,7 +122,7 @@ def line(r):
             use = "not on r-universe"
         else:
             use = "not read"
-        lic = r["repo_licence"] or "not read"
+        lic = r["repo_licence"] or ("none stated" if r["description_read"] == "TRUE" else "not read")
     if r["gh_found"] != "TRUE":
         act = tests = resp = "no repo read"
     else:
@@ -149,14 +150,19 @@ def line(r):
     if r["deps_installed"]:
         weight = f"{r['deps_installed']}; {needs(r)}"
         if r["deps_unresolved"]:
-            other = r["deps_unresolved"].split("; ")
+            other = r["deps_unresolved"].split(" || ")
             named = other[0] if len(other) == 1 else ", ".join(other[:-1]) + " and " + other[-1]
             weight += f"; plus whatever {named} would add"
     else:
         weight = "not read"
     lic = lic.replace("|", "or")
     return (f"| {p} | {cran} | {use} | {lic} | {act} | {tests} | {resp} | {weight} "
-            f"| {r['rule_out'] or 'nothing'} | {VERDICT[p]} |")
+            f"| {ruled(r)} | {VERDICT[p]} |")
+
+
+def ruled(r):
+    out = r["rule_out"] or "nothing"
+    return out + (f"; untested: {r['rule_untested']}" if r["rule_untested"] else "")
 
 
 HEAD = ("| package | CRAN: version, published; checks | downloads in a year; CRAN packages that "
@@ -176,10 +182,12 @@ def clauses():
         for clause in filter(None, r["rule_out"].split("; ")):
             seen.setdefault(re.sub(r"^needs .*", "needs a separate install", clause), []).append(r["package"])
     any_clause = sum(1 for r in measured if r["rule_out"])
+    untested = [r["package"] for r in measured if r["rule_untested"]]
     out = ["| clause | candidates | which |", "|---|---|---|"]
     for clause, pkgs in sorted(seen.items(), key=lambda kv: -len(kv[1])):
         out.append(f"| {clause} | {len(pkgs)} | {', '.join(pkgs)} |")
-    out.append(f"| any clause | {any_clause} of {len(measured)} | |")
+    out.append(f"| **any clause** | **{any_clause} of {len(measured)}** | |")
+    out.append(f"| a clause that could not be tested | {len(untested)} | {', '.join(untested)} |")
     return "\n".join(out)
 
 

@@ -16,14 +16,10 @@ options(timeout = 300) # CRAN's package database is read through url(), which st
 as_of <- Sys.Date()
 since <- as_of - 365
 window_response <- as_of - 730
-stale_cran <- as_of - 730 # a CRAN release older than this, with no commit by a person, is unmaintained
 sweep_repos <- 3 # a commit (owner, day, message) seen in this many candidate repos is a sweep
 bot_pattern <- "\\[bot\\]|\\bBot\\b|github-actions|dependabot|-bot$"
-# What a user installs apart from R packages even where CRAN ships binaries.
-separate_install <- c(
-  JAGS = "JAGS|rjags|jagsUI", "Stan toolchain" = "rstan|StanHeaders|cmdstanr",
-  ExifTool = "ExifTool", Python = "Python"
-)
+source("data-raw/dependencies_rule.R") # the rule's clauses
+entry_sep <- dep_sep # from the rule file: what separates the entries it will split
 
 dir_log <- "data-raw/logs/dependencies_measure"
 dir.create(dir_log, recursive = TRUE, showWarnings = FALSE)
@@ -120,7 +116,7 @@ query($o: String!, $r: String!) {
   repository(owner: $o, name: $r) {
     issues(last: 50) { nodes { createdAt author { login __typename }
       comments(first: 10) { nodes { createdAt author { login __typename } } } } }
-    pullRequests(last: 50) { nodes { createdAt mergedAt author { login __typename }
+    pullRequests(last: 50) { nodes { createdAt mergedAt mergedBy { login } author { login __typename }
       comments(first: 10) { nodes { createdAt author { login __typename } } }
       reviews(first: 5) { nodes { createdAt author { login __typename } } } } }
   }
@@ -142,7 +138,9 @@ first_response_days <- function(node, insiders) {
   replies <- c(node$comments$nodes, node$reviews$nodes)
   replies <- Filter(function(r) !is.null(r$author) && r$author$login != author && !is_bot(r$author), replies)
   times <- vapply(replies, function(r) as.numeric(as_time(r$createdAt)), numeric(1))
-  if (!is.null(node$mergedAt)) times <- c(times, as.numeric(as_time(node$mergedAt)))
+  # A merge is an answer only when someone else made it.
+  merged_by_other <- !is.null(node$mergedAt) && !is.null(node$mergedBy) && node$mergedBy$login != author
+  if (merged_by_other) times <- c(times, as.numeric(as_time(node$mergedAt)))
   if (length(times) == 0) {
     return(NA_real_)
   }
@@ -153,13 +151,13 @@ measure_github <- function(repo, pkg) {
   parts <- strsplit(repo, "/", fixed = TRUE)[[1]]
   meta <- try_read(paste("repo", repo), gh::gh("/repos/{o}/{r}", o = parts[1], r = parts[2]))
   if (failed(meta)) {
-    return(list(gh_found = FALSE))
+    return(list(gh_found = FALSE, repo_named = repo))
   }
   repo_now <- meta$full_name # after a rename or transfer, the name GitHub answers with
   owner <- meta$owner$login
   name <- meta$name
   got <- list(
-    gh_found = TRUE, repo = repo_now, visibility = or_na(meta$visibility),
+    gh_found = TRUE, repo_named = repo, repo = repo_now, visibility = or_na(meta$visibility),
     fork = isTRUE(meta$fork), archived = isTRUE(meta$archived),
     mirror = identical(tolower(owner), "cran"), last_push = substr(meta$pushed_at, 1, 10)
   )
@@ -206,7 +204,8 @@ measure_github <- function(repo, pkg) {
     if (isTRUE(ans$truncated)) stop("the file listing was cut short")
     ans
   })
-  if (!failed(tree)) {
+  got$tree_read <- !failed(tree)
+  if (got$tree_read) {
     paths <- vapply(tree$tree, function(x) x$path, character(1))
     got$has_src <- any(grepl("^src/", paths))
     got$test_files <- sum(grepl("^(tests|inst/tinytest)/.*\\.[Rr]$", paths))
@@ -216,7 +215,8 @@ measure_github <- function(repo, pkg) {
   desc <- try_read(paste("DESCRIPTION of", repo), gh::gh(
     "/repos/{o}/{r}/contents/DESCRIPTION", o = owner, r = name, .accept = "application/vnd.github.raw"
   ))
-  if (!failed(desc)) {
+  got$description_read <- !failed(desc)
+  if (got$description_read) {
     # A raw-accept request returns the file's bytes, not a list.
     dcf <- read.dcf(textConnection(rawToChar(unclass(desc))))
     field <- function(f) if (f %in% colnames(dcf)) squash(dcf[1, f]) else NA_character_
@@ -319,9 +319,9 @@ measure_deps <- function(pkg) {
   unresolved <- unique(got$unresolved)
   list(
     deps_installed = length(needed),
-    deps_unresolved = if (length(unresolved)) paste(unresolved, collapse = "; ") else NA_character_,
+    deps_unresolved = if (length(unresolved)) paste(unresolved, collapse = entry_sep) else NA_character_,
     system_requirements_deps = if (any(keep)) {
-      paste0(needed[keep], " (", squash(req[keep]), ")", collapse = "; ")
+      paste0(needed[keep], " (", squash(req[keep]), ")", collapse = entry_sep)
     } else {
       NA_character_
     }
@@ -340,49 +340,23 @@ commit_all$person <- !commit_all$bot & !commit_all$sweep
 count_in <- function(repo, flag) sum(flag[commit_all$repo == repo])
 distinct_in <- function(repo, x) length(unique(x[commit_all$repo == repo & commit_all$person]))
 
-# ---- the rule's clauses, applied to every candidate the same way ---------------------------
-# Each clause that bars a candidate from *use* (research/dependencies.md, "The three verdicts").
-rule_out <- function(row) {
-  ours <- identical(row$role, "our own")
-  licence <- if (isTRUE(row$on_cran)) row$licence else or_na(row$repo_licence)
-  # c() first: paste() of fields that are all absent is zero-length, not "".
-  needs <- paste(c(
-    row$system_requirements, row$repo_system_requirements, row$system_requirements_deps,
-    row$deps_unresolved
-  ), collapse = " ")
-  separate <- names(separate_install)[vapply(separate_install, grepl, logical(1), x = needs)]
-  no_people <- isTRUE(row$commits_read) && identical(row$commits_people, 0L)
-  old_cran <- !isTRUE(row$on_cran) || as.Date(row$cran_published) < stale_cran
-  c(
-    if (!isTRUE(row$on_cran) && !isTRUE(row$gh_found)) "no public source read",
-    if (isTRUE(row$gh_found) || isTRUE(row$on_cran)) {
-      if (is.na(licence) || grepl("^none", tolower(licence))) "no licence stated"
-    },
-    if (isTRUE(row$archived)) "archived",
-    if (isTRUE(row$mirror) || (isTRUE(row$fork) && !isTRUE(row$cran_names_repo))) "a fork or mirror",
-    if (isTRUE(row$on_cran) && grepl("ERROR|FAILURE", row$cran_checks)) "CRAN check error",
-    if (no_people && old_cran) "unmaintained",
-    if (length(separate)) paste("needs", paste(separate, collapse = " and ")),
-    if (!isTRUE(row$on_cran) && !ours) "not on CRAN"
-  )
-}
-
 cols <- c(
-  "package", "role", "origin", "rule_out", "on_cran", "cran_version", "cran_published", "cran_checks",
+  "package", "role", "origin", "measured_on", "on_cran", "cran_version", "cran_published", "cran_checks",
   "cran_flavors", "downloads_year", "revdeps_strong", "licence", "needs_compilation",
   "system_requirements", "linking_to", "deps_installed", "deps_unresolved", "system_requirements_deps",
-  "gh_found", "repo", "visibility", "cran_names_repo", "repo_behind_cran", "r_universe",
-  "r_universe_usedby", "fork", "archived", "mirror", "description_package", "repo_version",
-  "repo_licence", "repo_system_requirements", "has_src", "test_files", "has_news", "coverage_read",
-  "coverage_pct", "coverage_stamp", "releases", "release_latest", "tags", "last_push", "commits_read",
-  "commits_people", "commit_authors", "commit_months", "commits_bot", "commits_sweep", "response_read",
-  "outside_items", "outside_answered", "response_days_median"
+  "repo_named", "gh_found", "repo", "visibility", "cran_names_repo", "repo_behind_cran", "r_universe",
+  "r_universe_usedby", "fork", "archived", "mirror", "description_read", "description_package",
+  "repo_version", "repo_licence", "repo_system_requirements", "tree_read", "has_src", "test_files",
+  "has_news", "coverage_read", "coverage_pct", "coverage_stamp", "releases", "release_latest", "tags",
+  "last_push", "commits_read", "commits_people", "commit_authors", "commit_months", "commits_bot",
+  "commits_sweep", "response_read", "outside_items", "outside_answered", "response_days_median"
 )
 pick <- function(row, col) if (is.null(row[[col]])) NA else row[[col]]
 out <- do.call(rbind, lapply(seq_along(rows), function(i) {
   row <- rows[[i]]
   row$role <- cand$role[i]
   row$origin <- cand$origin[i]
+  row$measured_on <- as.character(as_of)
   if (!startsWith(row$package, "own:")) {
     row <- c(row, measure_deps(row$package))
     # Is the repo measured the package's home? CRAN naming it says yes; a repo whose version is
@@ -400,11 +374,12 @@ out <- do.call(rbind, lapply(seq_along(rows), function(i) {
       row$commits_bot <- count_in(row$repo, commit_all$bot)
       row$commits_sweep <- count_in(row$repo, commit_all$sweep)
     }
-    row$rule_out <- paste(rule_out(row), collapse = "; ")
   }
   as.data.frame(lapply(stats::setNames(cols, cols), function(col) pick(row, col)))
 }))
 stopifnot(nrow(out) == nrow(cand), identical(out$package, cand$package))
+# The rule, applied to every candidate the same way, from the columns as they will be written.
+out <- rule_columns(out, as_of)
 behind <- out$package[out$repo_behind_cran %in% TRUE]
 if (length(behind)) {
   say("repo measured is behind CRAN, so it is not where releases come from: ", paste(behind, collapse = ", "))

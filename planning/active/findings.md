@@ -100,7 +100,8 @@ readers in `wi_bundle_read.R`, the checks in `wi_checks.R`.
 
 ## The survey (2026-11-15)
 
-- 51 candidates (47 packages and four "our own" rows), 30 on CRAN, 45 with a GitHub repo read.
+- 51 candidates (47 packages and four "our own" rows), 30 on CRAN, 45 with a GitHub repo read
+  (44 from round 1 on, once overlap's stale copy was dropped from the list).
   One run takes about 3 min 30 s (19:05:30 to 19:08:59 UTC). Two runs gave identical output in
   all 47 columns.
 - Hand check of chk, unmarked and camtrapdp against CRAN's DESCRIPTION and the GitHub API:
@@ -137,8 +138,9 @@ readers in `wi_bundle_read.R`, the checks in `wi_checks.R`.
 - The rule was applied by hand and unevenly (nimbleEcology and mcmcderive fail the maintenance
   clause too). The script now writes `rule_out` for every candidate, and the table script refuses
   a "use" verdict on a candidate with any clause. 24 of 47 measured packages have one.
-- A failed read became a zero. `try_read()` now returns a marked object and each read has a
-  `*_read` column; the tables print "not read".
+- A failed read became a zero. `try_read()` now returns a marked object; the commits, issues and
+  coverage reads got a `*_read` column then (the DESCRIPTION and file-listing reads in round 2), and
+  the others leave their cells empty; the tables print "not read".
 - Three stale sentences in `research/dependencies.md` (Codecov errors, "most publish none",
   iNEXT's NEWS) are rewritten from the CSV.
 
@@ -148,3 +150,28 @@ the fixed script took 5 min 29 s (19:34:03 to 19:39:32 UTC); the CSV has 52 colu
 | Error | Resolution |
 |-------|------------|
 | Run died after every API read, in `rule_out()`: `values must be length 1` | `paste()` of fields that are all NULL is `character(0)`: `paste(c(...), collapse = " ")` |
+
+## Code-check round 2 (2026-11-15): 6 findings, 5 inside round 1's fixes, all fixed
+
+`review-round2.md`. The shared mechanism: the rule was a block of code inside the measuring
+script that could only run after five minutes of API reads, so nothing ever fed it a failed read
+or a hand-made row. Fixes:
+
+- The rule is now `data-raw/dependencies_rule.R`, a function of one CSV row, with three outputs
+  per clause: fires, untested, passes. The CSV carries `measured_on`, `repo_named`,
+  `description_read` and `tree_read` so the rule can tell "not read" from "none".
+- `data-raw/dependencies_rule_check.R` recomputes the rule from the CSV (all 47 rows match the
+  stored columns) and then, for each of the 23 rows that pass every clause, writes in what each
+  of seven failed reads would leave. Flipped out of "clean": repo 22 of 22 expected, DESCRIPTION
+  2 of 2, commits 3 of 3, CRAN checks 21 of 21, licence 23 of 23, archived and fork flags 22 of
+  22, file listing 0 of 0 (it feeds no clause). No row wrong.
+- "Needs Python" fired on R2camtrapdp's optional requirement. Requirements marked optional are
+  now left out, and the check lists each one so a person reads the word that is trusted: one row.
+  Ruled out: 23 of 47, was 24.
+- A "use" verdict now needs every clause tested as well as passed.
+- A pull request merged by its own author no longer counts as answered (`mergedBy`).
+- A licence name that says non-commercial rules out; a bare `file LICENSE` is untested.
+- A repo behind CRAN no longer feeds the maintenance clause.
+
+Run of the final script: 5 min 31 s (20:00:06 to 20:05:37 UTC), 58 columns. An earlier pair of
+runs of the round-1 script, 5 minutes apart, was identical in all 52 columns.
