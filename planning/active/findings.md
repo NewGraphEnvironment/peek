@@ -38,3 +38,39 @@ Works on simulated data, so it does not wait on #2. Was waiting on #7; its decis
 
 Relates to NewGraphEnvironment/peeking#43, NewGraphEnvironment/peeking#6, NewGraphEnvironment/peeking#48
 
+
+## Plan review (2026-11-15)
+
+The review is `review-plan.md`, unedited. Its claims were checked before anything was done
+about them. What each came to:
+
+| finding | checked how | what was done |
+|---|---|---|
+| B1: standard designs had no numbers | read the plan | Phase 3 rewritten with a rule for "the range we run" and every design's numbers, before any recovery result of this code existed |
+| B2: `occu()` returns false boundary fits | reproduced: 60 x 12, psi 0.5, p 0.15, 1,000 surveys, 46 at psi > 0.99 with convergence code 0, log-likelihood a median 4.54 below a fit started from the data; 1 of those 46 was a true boundary | the fit runs from two starts and keeps the default's unless the other is better by more than 0.001; three such surveys are a test; a fourth turned up in the existing tests (`p ~ effort`, logit psi 14.6) |
+| B3: bootstrap inside every fit breaks CI time | read the code as built | already an argument (`nsim`, 0 in recovery runs); the fit's documentation says it draws random numbers |
+| B4: 300 replicates leave the seed deciding | arithmetic: SE of a coverage at 300 is 0.013 | 1,000 live replicates (a fit is about 10 ms); the 2,000-replicate script stops if a standard design misses the bar |
+| G1, G3: what the fit object and convergence check need | read the code as built | already there: data, designs, formulas, optimiser code and Hessian; a singular covariance is caught and becomes a failed check |
+| G2: "probability scale" undefined with covariates and for three models | agreed | the estimates row is the value at the mean of the covariates; the four issues are told each model supplies its own scale and interval (Phase 6) |
+| G4: what makes the goodness-of-fit check workable | read the code as built | built as observed histories plus remainder, per-site probabilities, the data's own missing visits, refit failures counted; the loop is shared and the statistic is per model. No second package is used as an oracle: three hand calculations are |
+| G5: boundary with slopes; more sample checks | considered | boundary is defined at the mean of the covariates and says so; no further sample check added, since the ones named do not make an estimate undefined |
+| G6: no site-by-visit covariate | read `wi_models.R` | the covariate design has `p ~ log(days)` with missing visits |
+| G7, G9, A1 to A3: hard cases without stated expectations | agreed | Phase 3 states each, and who is counted in each denominator |
+| G8: AIC comparison rows; `fdis_catch_per_length` | read the reference scripts | the fit carries `loglik` and `aic`; `boundary.md` names both in Phase 6 |
+| O1, O5 and the notes on the four drafts | agreed | Phase 6 re-reads #11 to #14 against the pattern as built |
+| O2: Phase 1 errors on degenerate data | checked: it does not | the covariance error was caught in Phase 1 |
+| O3: the bundle can go stale | agreed | a test holds the bundle's designs to the package's; the run is repeated at the last code commit |
+| O4, A5, AC4, AC5: the site | to check in Phase 5 | Phase 5 lists what the build writes and guards `noindex` in the workflow |
+| A4: skipped tests leave CI green | to check on the PR | the test count is read from the CI log |
+| AC1, AC2: guards with no mutation | agreed | Phase 4's list widened |
+| S1: the harness is fixed from one logit-scale model | agreed in part | the harness takes each design's own targets, so a count or an overlap coefficient fits it; relative bias for counts arrives with #12 |
+| S2: `caffeinate` for a two-minute run | agreed | dropped unless the run proves long |
+
+## Errors Encountered
+
+| Error | Resolution |
+|---|---|
+| `devtools::install(upgrade = "never")`: "`upgrade` must be a single TRUE, FALSE, or NA" | `upgrade = FALSE` (devtools 2.5.2) |
+| lintr `object_usage_linter`: "no visible global function definition" for functions added on the branch | install the branch first; lintr reads the installed package |
+| unmarked: "obsCovs contains characters. Converting them to factors." | pass visit covariates as a data frame with text already made a factor |
+| A test's oracle (`occu()` from its default start) was itself a false boundary fit | the oracle is `occu()` started at the fit, which stays there with a higher likelihood |

@@ -40,6 +40,8 @@ and interval. Where a parameter has covariates, the row is its value at the mean
 \item \code{fit$diagnostics}: one row per check, with the value it found, the limit it was held to
 and whether it passed. A check that fails is part of the result, and a check that was not
 run is a row that says so.
+\item \code{fit$loglik} and \code{fit$aic}: the log-likelihood and Akaike's information criterion, for
+comparing fits of different formulas to the same data.
 }
 
 \code{predict()} returns the same kind of table for covariate values you choose.

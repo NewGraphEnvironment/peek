@@ -7,6 +7,7 @@
 #   coefficients  one row per coefficient on the link scale
 #   vcov          the coefficients' covariance, named "<parameter>:<term>"; NULL if none exists
 #   loglik        the log-likelihood at the estimates
+#   aic           Akaike's information criterion, for comparing fits to the same data
 #   n             what the fit was made from
 #   level         the level of every interval
 #   convergence   what the optimiser reported: code, messages, hessian
@@ -14,12 +15,12 @@
 #   fitted        per parameter, the fitted probability for every row of its design
 #   data          the data as fitted
 #   diagnostics   one row per check: check, parameter, value, limit, pass, note
-new_pk_fit <- function(model, backend, estimates, coefficients, vcov, loglik, n, level,
+new_pk_fit <- function(model, backend, estimates, coefficients, vcov, loglik, aic, n, level,
                        convergence, designs, fitted, data) {
   structure(
     list(
       model = model, backend = backend, estimates = estimates, coefficients = coefficients,
-      vcov = vcov, loglik = loglik, n = n, level = level, convergence = convergence,
+      vcov = vcov, loglik = loglik, aic = aic, n = n, level = level, convergence = convergence,
       designs = designs, fitted = fitted, data = data, diagnostics = diagnostics_empty()
     ),
     class = c(paste0("pk_", model), "pk_fit")
@@ -63,6 +64,8 @@ fit_part <- function(fit, parameter) {
 #' - `fit$diagnostics`: one row per check, with the value it found, the limit it was held to
 #'   and whether it passed. A check that fails is part of the result, and a check that was not
 #'   run is a row that says so.
+#' - `fit$loglik` and `fit$aic`: the log-likelihood and Akaike's information criterion, for
+#'   comparing fits of different formulas to the same data.
 #'
 #' `predict()` returns the same kind of table for covariate values you choose.
 #'

@@ -129,33 +129,71 @@ Declined here, with the reason:
 
 ## Phase 2: Diagnostics returned with every fit
 
-- [ ] Tests first, red: one file per diagnostic.
-- [ ] `pk_diag_convergence()`: optimiser code, Hessian positive definite, every standard error
+- [x] Tests first, red: one file per diagnostic.
+- [x] `pk_diag_convergence()`: optimiser code, Hessian positive definite, every standard error
       finite.
-- [ ] `pk_diag_boundary()`: an estimate within the stated distance of 0 or 1.
-- [ ] `pk_diag_sample()`: data that cannot inform the estimate (no site with a detection, or
+- [x] `pk_diag_boundary()`: an estimate within the stated distance of 0 or 1.
+- [x] `pk_diag_sample()`: data that cannot inform the estimate (no site with a detection, or
       every visit at every site a detection).
-- [ ] `pk_diag_gof()`: a parametric bootstrap of a chi-square on detection-history frequencies,
+- [x] `pk_diag_gof()`: a parametric bootstrap of a chi-square on detection-history frequencies,
       simulated through the model's own `pk_sim_*()` so the later models reuse it.
-- [ ] Each returns rows of the diagnostics table, and `pk_fit_occupancy()` calls all four. A
+- [x] Each returns rows of the diagnostics table, and `pk_fit_occupancy()` calls all four. A
       check that was not run is a row that says so, never a missing row.
-- [ ] document, lint, pkgdown, test; commit.
+- [x] document, lint, pkgdown, test; commit.
+
+- [x] Added by the plan review (B2, G8): the fit is run from two starting points and the
+      default's is kept unless the other's log-likelihood is more than 0.001 higher, with a
+      test on three surveys where `occu()` alone stops at psi = 1; the fit carries `aic`.
 
 ## Phase 3: The recovery harness, and the tests that hold the bar
 
+Rewritten after the plan review (B1, B4, A1 to A3, G6, G7, G9), **before any recovery result
+of this package's code existed**. The designs and what each must show are fixed here first.
+
+**What "inside the range we run" means, as a rule and not a list:** at least 60 sites, psi
+between 0.3 and 0.7, and a probability of at least 0.8 that the visits made detect the species
+at a site that holds it (`1 - prod(1 - p)`, MacKenzie & Royle 2005). peeking's fits are of its
+focal species, the four detected in the most site-years (`wi_models.R`), which is what this
+describes. Anything outside the rule is a hard case.
+
+**Live replicates: 1,000 per design, not 300.** A fit takes about 10 ms, so the gate's reason
+for 300 (time) does not bind, and at 300 the seed decides a design near the margin (review B4:
+block means of +0.015 to +0.036 around a true +0.025). At 1,000 the Monte Carlo standard error
+of a mean is 0.002 to 0.005 and of a coverage 0.007. The bar itself is unchanged. What it still
+cannot do, said in `research/recovery.md`: tell 95% coverage from 91%.
+
+**Who is counted:** every fit returned counts toward bias and coverage, a fit with no interval
+counts as not covering, and a fit that raised an error is counted apart. "Among the rest" means
+fits with no failed check.
+
 - [ ] The harness (`R/recovery.R`, internal): `recovery_run(model, design, reps, seed)` returning
-      bias, interval coverage and the share of fits each diagnostic flagged; the designs for a
-      model in `R/recovery-<model>.R`, each marked standard or hard. Tests and `data-raw/` both
-      read them, so a design exists once.
-- [ ] `test-recovery-occupancy.R`. Standard designs taken from what peeking runs (camera weeks,
-      3 PCRs as visits, 4 to 6 drops a site): the bar. One covariate design: the bar on
-      predicted psi.
-- [ ] Hard cases: p 0.1 with 2 or 3 visits (boundary flagged; bias among the rest stated), 20
-      sites, closure broken (psi biased high; no diagnostic catches it, and the test says so), p
-      falling by pass as in electrofishing (constant-p biased; `p ~ visit` meets the bar, which
-      is peeking#6's question).
-- [ ] GOF checked by simulation at small size: it rejects rarely under the model it was fitted
-      with and mostly under strong unmodelled heterogeneity in p.
+      bias, interval coverage, the same among fits with no failed check, and the share of fits
+      each check flagged; the designs for a model in `R/recovery-<model>.R`, each marked
+      standard or hard. Tests and `data-raw/` both read them, so a design exists once.
+- [ ] Tests first, red: `test-recovery.R` (the harness on a stub model whose bias and coverage
+      are known by construction) and `test-recovery-occupancy.R`.
+- [ ] Standard designs, each held to the bar (mean within 0.02, coverage at least 0.90), and on
+      each the share of fits with any failed check at most 0.05:
+  - `camera_weeks`: 100 sites x 8 visits, psi 0.5, p 0.3;
+  - `pcr_visits`: 175 x 3, psi 0.4, p 0.7;
+  - `drops`: 138 sites with 4, 5 or 6 visits (a third each), psi 0.6, p 0.4;
+  - `long_weak`: 60 x 12, psi 0.5, p 0.15, the design where `occu()` alone stops at psi = 1;
+  - `covariates`: 150 x 8 with a tenth of visits missing, logit psi = elev, logit p =
+    -1.8 + 0.6 log(days) with days 1 to 7. The bar is held on psi predicted at elev -1, 0 and 1
+    and p predicted at 2 and 7 days.
+- [ ] Hard cases, each asserting what is measured (direction, and a flag where one exists):
+  - `low_p`: 100 x 3, psi 0.5, p 0.1. Many fits on the boundary and flagged; overall bias
+    positive; the bias among the rest stated with its sign;
+  - `small`: 20 x 5, psi 0.5, p 0.3. Bias positive and outside the bar; stated;
+  - `rare`: 175 x 3, psi 0.1, p 0.3. Bias positive and outside the bar; stated;
+  - `closure`: 100 x 8, psi 0.5, p 0.3, turnover 0.3 (a site's state redrawn at random). psi
+    is far above occupancy at a visit and close to the share of sites ever used; the share of
+    fits the goodness-of-fit check rejects is measured, not assumed;
+  - `falling_p`: 150 x 3, psi 0.7, p 0.6, 0.4, 0.2. psi from the constant-p fit is biased
+    high; `p ~ pass` meets the bar. This is p that differs by visit, not depletion: it has no
+    abundance and no dependence between passes, so peeking#6's question stays with #12.
+- [ ] Goodness of fit checked by simulation at small size: it rejects at about its level under
+      the model it was fitted with and mostly under strong unmodelled heterogeneity in p.
 - [ ] Time the recovery tests with `date -u`; commit.
 
 ## Phase 4: Show each guard red, and log the evidence
@@ -164,11 +202,20 @@ Declined here, with the reason:
       p swapped in the simulation, an 80% interval labelled 95%, estimates left on the logit
       scale, each diagnostic made to always pass, the bar's comparison reversed) and report any
       the tests do not notice. Every mutation is noticed, or the test is fixed until it is.
+      Added by the plan review (AC1, AC2): each sub-check of a diagnostic on its own; a
+      diagnostic that always flags; the two-start rule removed; the visit covariates flattened
+      the wrong way and the site rows reversed; the "not run" row dropped; the singular
+      covariance left uncaught; the harness dropping flagged fits from its denominators; each
+      hard case's direction reversed.
 - [ ] `data-raw/recovery_run.R`: 2,000 replicates of every design, run from a copy under
       `caffeinate`, writing `research/recovery.csv` and
       `data-raw/logs/recovery_run/<yyyymmdd>_recovery_run_occupancy.txt`, with a README in that
       directory. It also writes the bundle the article reads
       (`inst/vignette-data/recovery_occupancy.rds`), carrying the commit and date it was built at.
+      The script stops, writing nothing, if a standard design misses the bar at 2,000 (review
+      B4: the logged run must hold something). A test holds the bundle's designs identical to
+      the package's, so a design changed after the run is noticed, and the run is repeated at
+      the last code commit before the PR (review O3).
 - [ ] `research/recovery.md`: the designs, bias and coverage, where occupancy fails and what
       flags it; its header names the script, the log prefix and this issue. Row in
       `research/README.md`.
@@ -189,6 +236,12 @@ Declined here, with the reason:
       `git add`.
 - [ ] `.github/workflows/pkgdown.yaml`: `deploy: true`, with the comment rewritten to the
       owner's decision and its date.
+- [ ] From the plan review (AC4, AC5): list what the build writes beyond the HTML pages (a
+      Markdown twin of each page, `llms.txt`, `sitemap.xml`, `search.json`, `authors.html`) and
+      turn off what the config can; the no-index tag covers HTML pages only, and the report to
+      the owner says so. A job in the workflow fails the deploy if `noindex: true` leaves
+      `_pkgdown.yml`. `pkgdown/favicon/` is tracked, so a local build's churn there is
+      restored, not deleted.
 - [ ] Hand the owner the rendered article as a private page that opens on a phone, before the
       merge.
 
@@ -213,11 +266,25 @@ Declined here, with the reason:
       the same owed check in knowledge#216's body in words its visibility allows.
 - [ ] peek#2's body: `pk_history_build()` returns the arrays these fits take (gate decision 2).
 - [ ] peek#3's body re-read against what was built, so it reads correctly when it closes.
+- [ ] From the plan review (O1, O5, G2, and its notes on the four drafts): re-read #11 to #14
+      against the pattern as built and edit each body: what a model supplies (its estimates
+      and interval on its own scale, its sample check, its goodness-of-fit statistic and
+      simulator), that its oracle packages go in `Suggests`, the files the four share (so they
+      run one after another, or merge main first), and per issue: #11 the path of `gocc_fit()`
+      and the shapes of `sample` and `replicate`; #12 the estimand and a rule for catches that
+      do not decline; #13 the paper its rule comes from and the interval type; #14 which iNEXT
+      function is wrapped.
+- [ ] `research/boundary.md`: `fdis_catch_per_length` and the AIC comparison rows are named
+      (review G8); the Bayesian checks' row says they wait on a Bayesian backend.
+- [ ] `research/dependencies.md`'s status line and its pointers to "#3" for removal, overlap
+      and richness point at #12 to #14.
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] After the merge's deploy: turn Pages on for the `gh-pages` branch, then fetch the site and
-      the article and confirm the bytes are the build's and carry the no-index tag.
+- [ ] After the merge's deploy: read the `gh-pages` tree and confirm it is the build's and
+      carries the no-index tag, then turn Pages on for that branch and fetch the article.
+- [ ] unmarked's default start stopping at psi = 1: reported to the owner with its reprex; a
+      note upstream is drafted only if the owner asks, and nothing is posted without approval.
 - [ ] Check every `@references` entry and the article against the statistics store once
       knowledge#216 lands, if it has not by Phase 5 (carried in peek#8 and knowledge#216).
 - [ ] The four model issues, in order: multi-scale, removal, overlap, richness.
@@ -240,6 +307,8 @@ How each change is proved:
 - **The site publishes only what was meant:** the built `docs/` root is listed against the
   allowed pages, and the no-index tag is grepped from the built HTML.
 - **Names:** `tests/testthat/test-names.R` passes with the six exports.
+- **The recovery tests ran in CI:** the test count is read from the R-CMD-check log on the PR,
+  since a skipped recovery test leaves the run green (review A4).
 - **Package:** `lintr::lint_package()` clean, `pkgdown::check_pkgdown()` clean,
   `devtools::check()` with no error or warning, and the R-CMD-check run on the PR green inside
   the shared workflow's timeout (measured from the run, not assumed).

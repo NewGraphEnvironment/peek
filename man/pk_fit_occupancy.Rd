@@ -59,6 +59,15 @@ where it was not run. Nothing is dropped and nothing stops the fit: a failed che
 of the result.
 }
 
+\section{Starting values}{
+The model is fitted twice, once from unmarked's default starting values and once from
+values taken from the data (the share of sites with a detection, and the detection rate at
+those sites), and the fit from the default is kept unless the other has
+a log-likelihood more than 0.001 higher. From the default alone the
+optimiser can stop at \code{psi} = 1 and report that it converged. \code{fit$convergence$start} says
+which start the kept fit came from.
+}
+
 \examples{
 \dontshow{if (requireNamespace("unmarked", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 # 100 sites visited 5 times; the species is at 6 sites in 10 and seen on 3 visits in 10

@@ -149,6 +149,60 @@ test_that("a visit covariate may be missing where there was no visit", {
   eff <- matrix(stats::runif(60 * 5, 1, 7), 60, 5)
   eff[is.na(y)] <- NA
   fit <- pk_fit_occupancy(y, p = ~effort, visit = list(effort = eff), nsim = 0)
-  m <- occu_direct(~effort ~ 1, y, visit = list(effort = eff))
-  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  # From its default start occu() stops at psi = 1 on this survey (logit 14.6), so the oracle
+  # is occu() started at the fit: it stays there, and its likelihood beats the default's.
+  m_default <- occu_direct(~effort ~ 1, y, visit = list(effort = eff))
+  expect_gt(unmarked::coef(m_default)[[1]], 10)
+  expect_identical(fit$convergence$start, "data")
+  expect_gt(fit$loglik, -m_default@negLogLike + 0.001)
+  m <- unmarked::occu(
+    ~effort ~ 1, unmarked::unmarkedFrameOccu(y = y, obsCovs = list(effort = eff)),
+    starts = fit$coefficients$estimate
+  )
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-4)
+  expect_equal(fit$loglik, -m@negLogLike, tolerance = 1e-8)
+})
+
+test_that("a fit is not left at psi = 1 by unmarked's default starting values", {
+  skip_if_not_installed("unmarked")
+  # 60 sites, 12 visits, psi 0.5, p 0.15. From its default start occu() stops at psi = 1 for
+  # these three surveys, with convergence code 0 and a lower likelihood than the fit kept here.
+  for (seed in c(12, 13, 32)) {
+    set.seed(seed)
+    y <- pk_sim_occupancy(60, 12, psi = 0.5, p = 0.15)
+    m <- occu_direct(~ 1 ~ 1, y)
+    expect_gt(stats::plogis(unmarked::coef(m)[[1]]), 0.99)
+    expect_identical(m@opt$convergence, 0L)
+    fit <- pk_fit_occupancy(y, nsim = 0)
+    expect_lt(fit$estimates$estimate[1], 0.95)
+    expect_gt(fit$loglik, -m@negLogLike + 1)
+    expect_identical(fit$convergence$start, "data")
+    expect_true(all(fit$diagnostics$pass, na.rm = TRUE))
+  }
+})
+
+test_that("the kept fit is never worse than occu() from its default start", {
+  skip_if_not_installed("unmarked")
+  set.seed(16)
+  site <- data.frame(elev = stats::rnorm(80))
+  for (i in 1:20) {
+    y <- pk_sim_occupancy(80, 4, psi = stats::plogis(-0.5 + site$elev), p = 0.2)
+    m <- occu_direct(~ 1 ~ elev, y, site = site)
+    fit <- pk_fit_occupancy(y, psi = ~elev, site = site, nsim = 0)
+    expect_gte(fit$loglik, -m@negLogLike - 1e-6)
+    expect_true(fit$convergence$start %in% c("default", "data"))
+  }
+})
+
+test_that("the fit carries its log-likelihood and AIC", {
+  skip_if_not_installed("unmarked")
+  set.seed(17)
+  site <- data.frame(elev = stats::rnorm(150))
+  y <- pk_sim_occupancy(150, 5, psi = stats::plogis(1.5 * site$elev), p = 0.4)
+  fit0 <- pk_fit_occupancy(y, nsim = 0)
+  fit1 <- pk_fit_occupancy(y, psi = ~elev, site = site, nsim = 0)
+  expect_equal(fit0$aic, -2 * fit0$loglik + 2 * 2)
+  expect_equal(fit1$aic, -2 * fit1$loglik + 2 * 3)
+  # a covariate the data were drawn from improves the fit
+  expect_lt(fit1$aic, fit0$aic)
 })

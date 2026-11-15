@@ -20,3 +20,11 @@
   Two departures from the plan's wording, both small: the diagnostics table has a `parameter`
   column (a boundary check is per parameter), and a site with no visit at all is left out of a
   fit with a warning (unmarked drops it silently).
+- Phase 2 done: `pk_diag_convergence()`, `pk_diag_boundary()`, `pk_diag_sample()`,
+  `pk_diag_gof()`; every fit carries all nine rows. Tests first and seen red; 278 passing,
+  lintr 0, `check_pkgdown()` clean.
+- Plan review reported (4 blockers, 9 gaps, 5 ordering, 5 assumption, 2 scope, 5 acceptance):
+  `review-plan.md`, with each finding's check and outcome in `findings.md`. B2 reproduced and
+  fixed (two starting points). Phase 3 rewritten with fixed design numbers before any recovery
+  result; live replicates raised from the gate's 300 to 1,000, the bar unchanged (to report).
+- Next: Phase 3.

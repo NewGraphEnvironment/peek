@@ -20,6 +20,15 @@
 #' where it was not run. Nothing is dropped and nothing stops the fit: a failed check is part
 #' of the result.
 #'
+#' # Starting values
+#'
+#' The model is fitted twice, once from unmarked's default starting values and once from
+#' values taken from the data (the share of sites with a detection, and the detection rate at
+#' those sites), and the fit from the default is kept unless the other has
+#' a log-likelihood more than 0.001 higher. From the default alone the
+#' optimiser can stop at `psi` = 1 and report that it converged. `fit$convergence$start` says
+#' which start the kept fit came from.
+#'
 #' @param y A sites x visits matrix: 1 for a detection, 0 for none, `NA` for a visit not made.
 #' @param psi,p One-sided formulas for occupancy and detection. Default `~ 1`, one value for
 #'   every site and visit. `psi` may use columns of `site`; `p` may use columns of `site` and
@@ -71,16 +80,18 @@ pk_fit_occupancy <- function(y, psi = ~1, p = ~1, site = NULL, visit = NULL, lev
   chk::chk_gte(nsim)
   d <- occupancy_data(y, psi, p, site, visit)
   core <- occupancy_core(d, d$y, level)
-  new_pk_fit(
+  fit <- new_pk_fit(
     model = "occupancy",
     backend = c(package = "unmarked", version = as.character(utils::packageVersion("unmarked"))),
     estimates = core$estimates, coefficients = core$coefficients, vcov = core$vcov,
-    loglik = core$loglik,
+    loglik = core$loglik, aic = core$aic,
     n = c(sites = nrow(d$y), visits = sum(!is.na(d$y)), detections = sum(d$y, na.rm = TRUE)),
     level = level, convergence = core$convergence,
     designs = list(psi = d$psi, p = d$p), fitted = core$fitted,
-    data = list(y = d$y, site = d$site, visit = d$visit, nsim = as.integer(nsim))
+    data = list(y = d$y, site = d$site, visit = d$visit, obs = d$obs, formula = d$formula)
   )
+  fit$diagnostics <- diagnostics_all(fit, nsim)
+  fit
 }
 
 # Check the history and its covariates, and build the two design matrices. Everything a fit
@@ -178,14 +189,54 @@ occupancy_data <- function(y, psi, p, site, visit) {
 # checked data so the goodness-of-fit check can refit simulated surveys on the same designs.
 occupancy_core <- function(d, y, level) {
   umf <- unmarked::unmarkedFrameOccu(y = y, siteCovs = d$site, obsCovs = d$obs)
-  messages <- character()
-  m <- withCallingHandlers(
-    unmarked::occu(d$formula, data = umf, se = TRUE),
-    warning = function(w) {
-      messages <<- c(messages, conditionMessage(w))
-      invokeRestart("muffleWarning")
-    }
-  )
+  # Two starting points. From unmarked's default start (every coefficient 0) the optimiser can
+  # stop at psi = 1 with convergence code 0 and no warning: 46 of 1,000 surveys of 60 sites
+  # and 12 visits at psi 0.5 and p 0.15, with a log-likelihood a median of 4.5 below the fit
+  # started from the data (peek#3, plan review B2). The default's fit is kept unless the other
+  # is better by more than `margin`, so an ordinary fit is occu()'s own to the last digit; two
+  # runs to the same optimum differ by about 1e-5.
+  n_psi <- ncol(d$psi$x)
+  n_p <- ncol(d$p$x)
+  from_data <- rep(0, n_psi + n_p)
+  detected <- rowSums(y, na.rm = TRUE) > 0
+  clamp <- function(x) min(max(x, 0.02), 0.98)
+  i_psi0 <- match("(Intercept)", colnames(d$psi$x))
+  i_p0 <- match("(Intercept)", colnames(d$p$x))
+  if (!is.na(i_psi0)) from_data[i_psi0] <- stats::qlogis(clamp(mean(detected)))
+  if (!is.na(i_p0) && any(detected)) {
+    from_data[n_psi + i_p0] <- stats::qlogis(clamp(sum(y[detected, ], na.rm = TRUE) / sum(!is.na(y[detected, ]))))
+  }
+  messages <- list(default = character(), data = character())
+  fit_from <- function(start) {
+    tryCatch(
+      withCallingHandlers(
+        if (start == "default") {
+          unmarked::occu(d$formula, data = umf, se = TRUE)
+        } else {
+          unmarked::occu(d$formula, data = umf, se = TRUE, starts = from_data)
+        },
+        warning = function(w) {
+          messages[[start]] <<- c(messages[[start]], conditionMessage(w))
+          invokeRestart("muffleWarning")
+        }
+      ),
+      error = function(e) {
+        messages[[start]] <<- c(messages[[start]], conditionMessage(e))
+        NULL
+      }
+    )
+  }
+  fits <- list(default = fit_from("default"), data = fit_from("data"))
+  fits <- fits[!vapply(fits, is.null, logical(1))]
+  if (!length(fits)) {
+    chk::abort_chk("unmarked could not fit the model: ", paste(unique(unlist(messages)), collapse = "; "))
+  }
+  margin <- 1e-3
+  nll <- vapply(fits, function(f) f@negLogLike, numeric(1))
+  start <- names(fits)[1]
+  if (length(fits) == 2 && nll[["data"]] < nll[["default"]] - margin) start <- "data"
+  m <- fits[[start]]
+  messages <- messages[[start]]
   b_psi <- unname(unmarked::coef(m, type = "state"))
   b_p <- unname(unmarked::coef(m, type = "det"))
   if (length(b_psi) != ncol(d$psi$x) || length(b_p) != ncol(d$p$x)) {
@@ -217,9 +268,79 @@ occupancy_core <- function(d, y, level) {
   p_fitted[is.na(y)] <- NA_real_
   list(
     estimates = estimates, coefficients = coefficients, vcov = v, loglik = -m@negLogLike,
+    aic = 2 * m@negLogLike + 2 * length(key),
     convergence = list(
-      code = m@opt$convergence, message = m@opt$message, hessian = m@opt$hessian, warnings = messages
+      code = m@opt$convergence, message = m@opt$message, hessian = m@opt$hessian, warnings = messages,
+      start = start
     ),
     fitted = list(psi = unname(stats::plogis(drop(d$psi$x %*% b_psi))), p = p_fitted)
   )
+}
+
+#' @export
+diag_sample.pk_occupancy <- function(fit) {
+  y <- fit$data$y
+  detected <- sum(rowSums(y, na.rm = TRUE) > 0)
+  revisited <- sum(rowSums(!is.na(y)) >= 2)
+  missed <- sum(y == 0, na.rm = TRUE)
+  rbind(
+    diagnostics_row("sites_with_detection", detected, 1, detected >= 1),
+    diagnostics_row("sites_revisited", revisited, 1, revisited >= 1),
+    diagnostics_row("visits_without_detection", missed, 1, missed >= 1)
+  )
+}
+
+# The chi-square of MacKenzie and Bailey (2004). Sites are grouped by the occasions they were
+# visited on. Within a group, the observed number of sites with each detection history is
+# compared with the number expected, which is the sum over the group's sites of the
+# probability of that history; histories that no site showed add their expected number.
+#   y: sites x visits; psi: one per site; p: sites x visits (ignored where y is NA)
+occupancy_chisq <- function(y, psi, p) {
+  made <- !is.na(y)
+  group <- apply(made, 1, function(r) paste(as.integer(r), collapse = ""))
+  total <- 0
+  for (g in unique(group)) {
+    i <- which(group == g)
+    cols <- which(made[i[1], ])
+    if (!length(cols)) next
+    y_g <- y[i, cols, drop = FALSE]
+    p_g <- p[i, cols, drop = FALSE]
+    key <- apply(y_g, 1, paste, collapse = "")
+    histories <- unique(y_g)
+    observed <- as.vector(table(factor(key, levels = apply(histories, 1, paste, collapse = ""))))
+    expected <- vapply(seq_len(nrow(histories)), function(r) {
+      h <- histories[r, ]
+      lik <- rep(1, length(i))
+      for (j in seq_along(cols)) lik <- lik * (if (h[j] == 1) p_g[, j] else 1 - p_g[, j])
+      sum(psi[i] * lik + (1 - psi[i]) * all(h == 0))
+    }, numeric(1))
+    total <- total + sum((observed - expected)^2 / expected) + (length(i) - sum(expected))
+  }
+  total
+}
+
+#' @export
+gof_statistic.pk_occupancy <- function(fit, y, fitted) {
+  occupancy_chisq(y, fitted$psi, fitted$p)
+}
+
+# A survey from the fitted probabilities, with the same visits missing as the data.
+#' @export
+gof_simulate.pk_occupancy <- function(fit) {
+  y <- fit$data$y
+  p <- fit$fitted$p
+  p[is.na(p)] <- 0
+  sim <- pk_sim_occupancy(nrow(y), ncol(y), psi = fit$fitted$psi, p = p)
+  attr(sim, "truth") <- NULL
+  sim[is.na(y)] <- NA_integer_
+  sim
+}
+
+#' @export
+gof_refit.pk_occupancy <- function(fit, y) {
+  d <- list(
+    site = fit$data$site, obs = fit$data$obs, formula = fit$data$formula,
+    psi = fit$designs$psi, p = fit$designs$p
+  )
+  occupancy_core(d, y, fit$level)$fitted
 }
