@@ -209,7 +209,8 @@ worth reading for how it organises scenarios.
 | our own | | | | | | | | not taken |
 
 chk is on CRAN with clean checks, MIT, installs 6 packages, publishes 97.7% coverage and is
-imported by 31 CRAN packages. checkmate is used far more widely and is as light, but had one
+imported by 31 CRAN packages. Its weakest number is replies: 6 of 20 outside issues and pull
+requests were answered, those within hours. checkmate is used far more widely and is as light, but had one
 commit by a person in the year. Writing our own would mean a helper file every package of ours
 then copies. chk's NEWS shows it retiring functions slowly, by soft deprecation first; it is
 still below 1.0.
