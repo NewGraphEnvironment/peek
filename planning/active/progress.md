@@ -32,3 +32,8 @@
   - peeking `CLAUDE.md` repointed to peek#2–#5 (peeking 9f3efd3, from a worktree, pushed to main)
   - re-search: no `peeking#4[4-7]` in peek/peeking issue bodies (outside the provenance lines),
     comments, or tracked files of peek, peeking, soul, logic, knowledge (planning/ excluded)
+- Code-check round 1 (branch): Clean. Reviewer noted that pkgdown 2.2.0's `init_site()` sends
+  `man/figures/logo.png` to realfavicongenerator.net on any local build without favicons (it skips
+  on CI); the local scratchpad site build in Phase 2 did that once. `pkgdown/favicon/` from that
+  build is now committed, as flooded's is, so no later local build uploads it; `has_favicons()` TRUE.
+  Stale deploy comment in `pkgdown.yaml` fixed (`url:` was already set)

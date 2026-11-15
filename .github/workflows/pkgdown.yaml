@@ -25,5 +25,5 @@ jobs:
     with:
       # Build and check only. peek stays private until a well-tested release (owner,
       # 2026-11-14), and Pages from a private repo is public (soul conventions/pkgdown-publishing.md).
-      # Set this back to true, and add `url:` to _pkgdown.yml and DESCRIPTION, when it goes public.
+      # When it goes public: set this to true and serve Pages from the gh-pages branch.
       deploy: false
