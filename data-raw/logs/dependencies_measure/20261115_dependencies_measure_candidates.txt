@@ -1,5 +1,5 @@
 dependencies_measure: 51 candidates, as of 2026-11-15, commits since 2025-11-15
-GitHub core requests remaining at start: 3816
+GitHub core requests remaining at start: 4987
 [1/51] camtraptor
 [2/51] camtrapdp
 [3/51] R2camtrapdp
@@ -55,30 +55,53 @@ GitHub core requests remaining at start: 3816
 [51/51] flick
   could not read repo NewGraphEnvironment/flick: GitHub API error (404): Not Found
 wrote research/dependencies.csv: 51 rows, 58 columns, 30 on CRAN, 44 with a GitHub repo read
-sweep commits (same owner, day and message in >= 3 candidate repos):
-  poissonconsulting 2025-11-17: 3 candidate repos
-  poissonconsulting 2026-01-20: 3 candidate repos
-  poissonconsulting 2026-03-07: 2 candidate repos
-  poissonconsulting 2026-03-09: 3 candidate repos
-  poissonconsulting 2026-05-04: 3 candidate repos
-  poissonconsulting 2026-05-05: 5 candidate repos
-  poissonconsulting 2026-05-06: 1 candidate repos
-  poissonconsulting 2026-05-10: 4 candidate repos
-  poissonconsulting 2026-05-13: 5 candidate repos
-  poissonconsulting 2026-05-16: 5 candidate repos
-  poissonconsulting 2026-05-23: 5 candidate repos
-  poissonconsulting 2026-05-24: 3 candidate repos
-  poissonconsulting 2026-06-04: 13 candidate repos
-  poissonconsulting 2026-06-05: 7 candidate repos
-  poissonconsulting 2026-06-17: 14 candidate repos
-  poissonconsulting 2026-06-18: 4 candidate repos
-  poissonconsulting 2026-06-23: 9 candidate repos
-  poissonconsulting 2026-07-09: 3 candidate repos
-  poissonconsulting 2026-07-10: 8 candidate repos
-  poissonconsulting 2026-07-14: 14 candidate repos
-  poissonconsulting 2026-07-15: 3 candidate repos
-  poissonconsulting 2026-10-12: 13 candidate repos
-  poissonconsulting 2026-11-09: 3 candidate repos
+sweep commits (a person's commit whose message is in >= 3 of the owner's candidate repos within 3 days), by the day each landed:
+  poissonconsulting 2025-11-16: in 1 of them that day
+  poissonconsulting 2025-11-17: in 3 of them that day
+  poissonconsulting 2026-01-20: in 3 of them that day
+  poissonconsulting 2026-03-04: in 1 of them that day
+  poissonconsulting 2026-03-06: in 2 of them that day
+  poissonconsulting 2026-03-07: in 2 of them that day
+  poissonconsulting 2026-03-09: in 3 of them that day
+  poissonconsulting 2026-03-10: in 1 of them that day
+  poissonconsulting 2026-03-11: in 2 of them that day
+  poissonconsulting 2026-03-13: in 1 of them that day
+  poissonconsulting 2026-05-03: in 2 of them that day
+  poissonconsulting 2026-05-04: in 3 of them that day
+  poissonconsulting 2026-05-05: in 5 of them that day
+  poissonconsulting 2026-05-10: in 4 of them that day
+  poissonconsulting 2026-05-13: in 5 of them that day
+  poissonconsulting 2026-05-16: in 5 of them that day
+  poissonconsulting 2026-05-23: in 5 of them that day
+  poissonconsulting 2026-05-24: in 3 of them that day
+  poissonconsulting 2026-05-25: in 1 of them that day
+  poissonconsulting 2026-05-27: in 1 of them that day
+  poissonconsulting 2026-06-01: in 1 of them that day
+  poissonconsulting 2026-06-02: in 1 of them that day
+  poissonconsulting 2026-06-03: in 1 of them that day
+  poissonconsulting 2026-06-04: in 13 of them that day
+  poissonconsulting 2026-06-05: in 9 of them that day
+  poissonconsulting 2026-06-11: in 2 of them that day
+  poissonconsulting 2026-06-12: in 1 of them that day
+  poissonconsulting 2026-06-17: in 14 of them that day
+  poissonconsulting 2026-06-18: in 4 of them that day
+  poissonconsulting 2026-06-19: in 1 of them that day
+  poissonconsulting 2026-06-22: in 1 of them that day
+  poissonconsulting 2026-06-23: in 9 of them that day
+  poissonconsulting 2026-06-25: in 2 of them that day
+  poissonconsulting 2026-07-01: in 1 of them that day
+  poissonconsulting 2026-07-02: in 2 of them that day
+  poissonconsulting 2026-07-04: in 2 of them that day
+  poissonconsulting 2026-07-09: in 3 of them that day
+  poissonconsulting 2026-07-10: in 8 of them that day
+  poissonconsulting 2026-07-14: in 14 of them that day
+  poissonconsulting 2026-07-15: in 3 of them that day
+  poissonconsulting 2026-07-16: in 1 of them that day
+  poissonconsulting 2026-08-27: in 1 of them that day
+  poissonconsulting 2026-08-30: in 2 of them that day
+  poissonconsulting 2026-10-09: in 1 of them that day
+  poissonconsulting 2026-10-12: in 13 of them that day
+  poissonconsulting 2026-11-09: in 3 of them that day
 last-push day of ecoverseR's 7 public repos that are not archived, top 5: 2026-04-14 x1; 2026-04-22 x1; 2026-06-29 x1; 2026-07-22 x1; 2026-08-26 x1
 last-push day of poissonconsulting's 110 public repos that are not archived, top 5: 2026-10-13 x26; 2026-10-19 x7; 2026-10-23 x7; 2026-06-16 x5; 2026-07-14 x4
-GitHub core requests remaining at end: 3814
+GitHub core requests remaining at end: 4986

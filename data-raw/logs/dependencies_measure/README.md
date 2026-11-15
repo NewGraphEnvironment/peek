@@ -8,4 +8,9 @@ counted as organisation-wide sweeps by day, and the last-push days of any organi
 three or more candidates. They are kept as the record of what each survey could and could not
 read on its day. A re-run on the same day overwrites that day's log.
 
-Naming: `yyyymmdd_dependencies_measure_candidates.txt`, from 2026-11-15.
+`yyyymmdd_dependencies_fail_check_three-candidates.txt` is the output of
+`data-raw/dependencies_fail_check.R`: each of the measuring script's reads made to fail on three
+candidates, with the row the script then wrote and what the rule and the tables made of it.
+
+Naming: `yyyymmdd_dependencies_measure_candidates.txt` and
+`yyyymmdd_dependencies_fail_check_three-candidates.txt`, from 2026-11-15.

@@ -11,11 +11,16 @@ verdict, or if one marked "use" is barred from use by a clause of the rule (the 
 `rule_out` column, which the measuring script fills the same way for every candidate).
 """
 import csv
+import os
 import re
+import subprocess
 import sys
 
 DOC = "research/dependencies.md"
-rows = list(csv.DictReader(open("research/dependencies.csv")))
+# `--rows` prints each row of a CSV as its table line and changes nothing: for
+# data-raw/dependencies_fail_check.R, which names the CSV in DEPENDENCIES_CSV.
+ROWS_ONLY = "--rows" in sys.argv
+rows = list(csv.DictReader(open(os.environ.get("DEPENDENCIES_CSV", "research/dependencies.csv"))))
 by = {r["package"]: r for r in rows}
 
 VERDICT = {
@@ -78,11 +83,17 @@ VERDICT = {
 }
 missing = [r["package"] for r in rows if r["package"] not in VERDICT]
 extra = [p for p in VERDICT if p not in by]
-if missing or extra:
+if not ROWS_ONLY and (missing or extra):
     sys.exit(f"verdicts out of step with the CSV: missing {missing}, extra {extra}")
+if not ROWS_ONLY:
+    # The rule columns in the CSV must be the current rule's: the check recomputes them.
+    check = subprocess.run(["Rscript", "data-raw/dependencies_rule_check.R"], capture_output=True, text=True)
+    if check.returncode != 0:
+        sys.exit("data-raw/dependencies_rule_check.R failed, so no table was written:\n" + check.stderr[-600:])
 # "Use" needs every clause tested and passed: an untested clause is not a pass.
-barred = [p for p, v in VERDICT.items() if v.startswith("use") and (by[p]["rule_out"] or by[p]["rule_untested"])]
-if barred:
+barred = [p for p, v in VERDICT.items()
+          if p in by and v.startswith("use") and (by[p]["rule_out"] or by[p]["rule_untested"])]
+if barred and not ROWS_ONLY:
     sys.exit("marked 'use' but ruled out of use, or not fully tested: " + ", ".join(
         f"{p} (out: {by[p]['rule_out'] or 'nothing'}; untested: {by[p]['rule_untested'] or 'nothing'})"
         for p in barred))
@@ -190,6 +201,11 @@ def clauses():
     out.append(f"| a clause that could not be tested | {len(untested)} | {', '.join(untested)} |")
     return "\n".join(out)
 
+
+if ROWS_ONLY:
+    for r in rows:
+        print(line(r))
+    sys.exit(0)
 
 doc = open(DOC).read()
 names = ["reading", "fitting", "simulation", "argument checks", "our own", "clauses"]

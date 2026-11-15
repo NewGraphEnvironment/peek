@@ -10,6 +10,12 @@
 #
 # A read that fails is written as missing, never as a zero or an absence: each `*_read` column
 # and every empty cell beside it says "not measured", and the log says why.
+#
+# Three environment variables exist for data-raw/dependencies_fail_check.R, which makes reads
+# fail on purpose to see what the script then writes:
+#   DEPENDENCIES_ONLY  comma-separated packages to measure, in place of the whole list
+#   DEPENDENCIES_FAIL  a regular expression; every read whose name matches it fails
+#   DEPENDENCIES_OUT   a directory to write research/ and data-raw/logs/ under, in place of "."
 
 options(timeout = 300) # CRAN's package database is read through url(), which stops at 60 s
 
@@ -20,8 +26,12 @@ sweep_repos <- 3 # a commit (owner, day, message) seen in this many candidate re
 bot_pattern <- "\\[bot\\]|\\bBot\\b|github-actions|dependabot|-bot$"
 source("data-raw/dependencies_rule.R") # the rule's clauses
 entry_sep <- dep_sep # from the rule file: what separates the entries it will split
+watched <- names(install_package) # packages the rule knows by name, whatever they state
 
-dir_log <- "data-raw/logs/dependencies_measure"
+only <- Sys.getenv("DEPENDENCIES_ONLY")
+force_fail <- Sys.getenv("DEPENDENCIES_FAIL")
+out_root <- Sys.getenv("DEPENDENCIES_OUT", ".")
+dir_log <- file.path(out_root, "data-raw/logs/dependencies_measure")
 dir.create(dir_log, recursive = TRUE, showWarnings = FALSE)
 path_log <- file.path(dir_log, format(as_of, "%Y%m%d_dependencies_measure_candidates.txt"))
 unlink(path_log)
@@ -32,7 +42,10 @@ say <- function(...) {
 }
 # A failed read comes back as a marked object, so the caller cannot take it for "nothing there".
 try_read <- function(what, expr) {
-  tryCatch(expr, error = function(e) {
+  tryCatch({
+    if (nzchar(force_fail) && grepl(force_fail, what)) stop("made to fail by DEPENDENCIES_FAIL")
+    expr
+  }, error = function(e) {
     say("  could not read ", what, ": ", sub("\n.*", "", conditionMessage(e)))
     structure(list(), class = "read_failed")
   })
@@ -56,11 +69,24 @@ get_json <- function(url) {
   httr2::resp_body_json(resp)
 }
 or_na <- function(x) if (is.null(x) || length(x) == 0) NA_character_ else as.character(x)[[1]]
-first_line <- function(x) sub("\n.*", "", x)
+# What a commit is about: its first line, or for a pull request's merge commit the title on the
+# line below, since "Merge pull request #7 from owner/branch" differs in every repo.
+subject <- function(message) {
+  lines <- trimws(strsplit(message, "\n", fixed = TRUE)[[1]])
+  lines <- lines[nzchar(lines)]
+  if (length(lines) == 0) {
+    return(NA_character_)
+  }
+  if (grepl("^Merge pull request #[0-9]+ from ", lines[1]) && length(lines) > 1) lines[2] else lines[1]
+}
 squash <- function(x) gsub("\\s+", " ", x)
 
 cand <- utils::read.csv("data-raw/dependencies_candidates.csv", na.strings = "", strip.white = TRUE)
 stopifnot(!anyDuplicated(cand$package), all(!is.na(cand$role)))
+if (nzchar(only)) {
+  cand <- cand[cand$package %in% strsplit(only, ",", fixed = TRUE)[[1]], , drop = FALSE]
+  stopifnot(nrow(cand) > 0)
+}
 say("dependencies_measure: ", nrow(cand), " candidates, as of ", as_of, ", commits since ", since)
 rate <- function() {
   left <- try_read("the GitHub rate limit", gh::gh("/rate_limit")$resources$core$remaining)
@@ -114,9 +140,10 @@ measure_cran <- function(pkg) {
 gql_response <- "
 query($o: String!, $r: String!) {
   repository(owner: $o, name: $r) {
-    issues(last: 50) { nodes { createdAt author { login __typename }
+    issues(last: 50) { nodes { createdAt authorAssociation author { login __typename }
       comments(first: 10) { nodes { createdAt author { login __typename } } } } }
-    pullRequests(last: 50) { nodes { createdAt mergedAt mergedBy { login } author { login __typename }
+    pullRequests(last: 50) { nodes { createdAt mergedAt mergedBy { login } authorAssociation
+      author { login __typename }
       comments(first: 10) { nodes { createdAt author { login __typename } } }
       reviews(first: 5) { nodes { createdAt author { login __typename } } } } }
   }
@@ -126,11 +153,15 @@ is_bot <- function(author) {
   identical(author$`__typename`, "Bot") || grepl(bot_pattern, or_na(author$login))
 }
 
+# GitHub's word for the author's tie to the repo. These three are people from outside it; the
+# rest (OWNER, MEMBER, COLLABORATOR, CONTRIBUTOR) have rights in it or commits in its history.
+outsider <- c("NONE", "FIRST_TIMER", "FIRST_TIME_CONTRIBUTOR")
+
 # Days to the first reply from someone else, for an item a person outside the repo opened.
 # NULL: not an outside item. NA: an outside item nobody answered.
-first_response_days <- function(node, insiders) {
+first_response_days <- function(node) {
   author <- or_na(node$author$login)
-  outside <- !is.na(author) && !is_bot(node$author) && !(author %in% insiders) &&
+  outside <- !is.na(author) && !is_bot(node$author) && or_na(node$authorAssociation) %in% outsider &&
     as.Date(as_time(node$createdAt)) >= window_response
   if (!outside) {
     return(NULL)
@@ -167,7 +198,6 @@ measure_github <- function(repo, pkg) {
     per_page = 100, .limit = Inf
   ))
   got$commits_read <- !failed(commits)
-  insiders <- character(0)
   if (got$commits_read) {
     login <- vapply(commits, function(x) or_na(x$author$login), character(1))
     person <- vapply(commits, function(x) or_na(x$commit$author$name), character(1))
@@ -175,14 +205,13 @@ measure_github <- function(repo, pkg) {
       repo = rep(repo_now, length(commits)),
       owner = rep(owner, length(commits)),
       day = vapply(commits, function(x) substr(or_na(x$commit$author$date), 1, 10), character(1)),
-      message = vapply(commits, function(x) first_line(or_na(x$commit$message)), character(1)),
+      message = vapply(commits, function(x) subject(or_na(x$commit$message)), character(1)),
       # A commit whose email maps to no GitHub account has no login; its author is still a person.
       author = ifelse(is.na(login), paste("name:", person), login),
       bot = vapply(commits, function(x) {
         grepl(bot_pattern, paste(or_na(x$author$login), or_na(x$author$type), or_na(x$commit$author$name)))
       }, logical(1))
     )
-    insiders <- unique(stats::na.omit(login[!got$commits$bot]))
   }
 
   releases <- try_read(paste("releases of", repo), gh::gh(
@@ -234,11 +263,10 @@ measure_github <- function(repo, pkg) {
     if (!is.null(ans$errors)) stop(ans$errors[[1]]$message)
     ans
   })
-  # Without the commit authors an insider cannot be told from an outsider.
-  got$response_read <- !failed(resp) && got$commits_read
+  got$response_read <- !failed(resp)
   if (got$response_read) {
     nodes <- c(resp$data$repository$issues$nodes, resp$data$repository$pullRequests$nodes)
-    days <- unlist(lapply(nodes, first_response_days, insiders = insiders))
+    days <- unlist(lapply(nodes, first_response_days))
     got$outside_items <- length(days)
     got$outside_answered <- sum(!is.na(days))
     got$response_days_median <- if (any(!is.na(days))) round(stats::median(days, na.rm = TRUE), 1) else NA_real_
@@ -281,10 +309,11 @@ for (i in seq_len(nrow(cand))) {
   } else {
     measure_github(repo, pkg)
   }
-  commit_all[[pkg]] <- gh_part$commits
-  if (!is.null(gh_part$repo_deps)) direct_of[[pkg]] <- gh_part$repo_deps
-  gh_part$commits <- NULL
-  gh_part$repo_deps <- NULL
+  # `[[`, not `$`: with no `commits` element, `$commits` partial-matches `commits_read`.
+  commit_all[[pkg]] <- gh_part[["commits"]]
+  if (!is.null(gh_part[["repo_deps"]])) direct_of[[pkg]] <- gh_part[["repo_deps"]]
+  gh_part[["commits"]] <- NULL
+  gh_part[["repo_deps"]] <- NULL
   rows[[i]] <- c(list(package = pkg), cran, gh_part)
 }
 
@@ -315,27 +344,43 @@ measure_deps <- function(pkg) {
   got <- needed_by(pkg)
   needed <- setdiff(unique(got$pkgs), c(pkg, ships_with_r))
   req <- cran_db$SystemRequirements[match(needed, cran_db$Package)]
-  keep <- !is.na(req) & nzchar(req)
+  req <- ifelse(is.na(req), "", squash(req))
+  # Every package that states a requirement, and every one the rule knows by name.
+  keep <- nzchar(req) | needed %in% watched
   unresolved <- unique(got$unresolved)
   list(
     deps_installed = length(needed),
     deps_unresolved = if (length(unresolved)) paste(unresolved, collapse = entry_sep) else NA_character_,
     system_requirements_deps = if (any(keep)) {
-      paste0(needed[keep], " (", squash(req[keep]), ")", collapse = entry_sep)
+      paste0(needed[keep], ": ", req[keep], collapse = entry_sep)
     } else {
       NA_character_
     }
   )
 }
 
-# ---- sweeps: one commit landing in many of an owner's repos on one day --------------------
+# ---- sweeps: one change by a person landing in many of an owner's repos within a few days ----
 commit_all <- do.call(rbind, commit_all)
+if (is.null(commit_all)) {
+  commit_all <- data.frame(
+    repo = character(0), owner = character(0), day = character(0), message = character(0),
+    author = character(0), bot = logical(0)
+  )
+}
 # The same change lands with a different pull request number, tier or version in each repo,
-# so compare messages with parentheticals and digits removed.
+# so compare messages with parentheticals and digits removed. It can land a day or two apart,
+# so count the repos that got it within `sweep_days` either side.
+sweep_days <- 3
 message_stem <- trimws(gsub("[0-9]+", "", gsub("\\([^)]*\\)", "", commit_all$message)))
-key <- paste(commit_all$owner, commit_all$day, message_stem, sep = "\r")
-n_repos <- tapply(commit_all$repo, key, function(x) length(unique(x)))
-commit_all$sweep <- !commit_all$bot & n_repos[key] >= sweep_repos
+key <- paste(commit_all$owner, message_stem, sep = "\r")
+day <- as.Date(commit_all$day)
+commit_all$sweep <- vapply(seq_len(nrow(commit_all)), function(i) {
+  if (commit_all$bot[i]) {
+    return(FALSE)
+  }
+  near <- !commit_all$bot & key == key[i] & abs(as.numeric(day - day[i])) <= sweep_days
+  length(unique(commit_all$repo[near])) >= sweep_repos
+}, logical(1))
 commit_all$person <- !commit_all$bot & !commit_all$sweep
 count_in <- function(repo, flag) sum(flag[commit_all$repo == repo])
 distinct_in <- function(repo, x) length(unique(x[commit_all$repo == repo & commit_all$person]))
@@ -384,17 +429,18 @@ behind <- out$package[out$repo_behind_cran %in% TRUE]
 if (length(behind)) {
   say("repo measured is behind CRAN, so it is not where releases come from: ", paste(behind, collapse = ", "))
 }
-dir.create("research", showWarnings = FALSE)
-utils::write.csv(out, "research/dependencies.csv", row.names = FALSE, na = "")
+dir.create(file.path(out_root, "research"), recursive = TRUE, showWarnings = FALSE)
+utils::write.csv(out, file.path(out_root, "research/dependencies.csv"), row.names = FALSE, na = "")
 say("wrote research/dependencies.csv: ", nrow(out), " rows, ", ncol(out), " columns, ",
     sum(out$on_cran %in% TRUE), " on CRAN, ", sum(out$gh_found %in% TRUE), " with a GitHub repo read")
 
 # ---- the check on the sweep rule: an organisation pushing many repos on one day ------------
-say("sweep commits (same owner, day and message in >= ", sweep_repos, " candidate repos):")
+say("sweep commits (a person's commit whose message is in >= ", sweep_repos, " of the owner's candidate repos ",
+    "within ", sweep_days, " days), by the day each landed:")
 sw <- commit_all[commit_all$sweep, ]
 if (nrow(sw) > 0) {
   by_day <- tapply(sw$repo, paste(sw$owner, sw$day), function(x) length(unique(x)))
-  for (k in names(by_day)) say("  ", k, ": ", by_day[[k]], " candidate repos")
+  for (k in names(by_day)) say("  ", k, ": in ", by_day[[k]], " of them that day")
 } else {
   say("  none")
 }

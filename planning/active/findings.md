@@ -192,3 +192,39 @@ counting, missing CRAN checks, check ERROR, unread commits, unmaintained never f
 release ignored, repo behind CRAN treated as home, unread dependencies, separate installs never
 firing, optional requirements counted, bundled libraries ruling out, unresolved imports unread,
 off-CRAN passing, our own ruled out for being off CRAN.
+
+## Code-check round 3 (2026-11-15): 8 findings, 4 inside earlier fixes, all fixed
+
+`review-round3.md`. Its mechanism: every value travels on a channel with fewer states than the
+thing it describes, and the only check on that channel was a second copy of it kept by hand. Four
+places it still reached, and what closed each:
+
+1. **The check's model of a failed read was a hand copy of the measuring script, and no failure
+   path had ever run.** `data-raw/dependencies_fail_check.R` now makes each of the script's ten
+   reads fail for real (`DEPENDENCIES_FAIL`) on chk, activity and crate, and compares each row
+   written with the model, column by column. All 30 rows as modelled, 2 min 57 s (20:32:00 to
+   20:34:57 UTC); output kept as `data-raw/logs/dependencies_measure/20261115_dependencies_fail_check_*`.
+   The model (`read_failures`) lives in `dependencies_rule.R`, one copy for both checks.
+2. **A not-measured value on a column the model did not name read as a pass.** A repo version that
+   was not read no longer makes the repo the package's home (the check had *required* that leak),
+   and an import nobody could follow now leaves "what X would bring" untested.
+3. **Definitions upstream of the rule were stand-ins.** "Outside" is now GitHub's author
+   association, not "no commit in a year" (activity's five outside issues were its owner's). A
+   sweep is matched over three days on the pull request's title, among people's commits only
+   (universals and mcmcderive had the same year and read differently). The sentence "peek needs
+   neither rlang nor lme4" was wrong: chk brings rlang.
+4. **All known answers edited one base row.** Now 50, on three kinds of row, with one for every
+   word, package and pattern the rule matches; the check stops if a word or package has none.
+
+Also: "optional" drops one item of a requirements field, not the field; `gh_part$commits`
+partial-matched `commits_read` and is now `[["commits"]]`; the tables script runs the rule check
+first and writes nothing if it fails.
+
+Mutation table, third version: 57 defects restored one at a time in a copy of the rule (each word,
+package and pattern alternative dropped; each field unread; each branch passed or blocked), run
+without the stored-column comparison: **57 of 57 caught**, unmodified rule passes. The first
+version of the check caught 7 of 11, the second 25 of 25 of a list that round 3 showed was too
+short.
+
+Measurements after these fixes: 24 of 47 ruled out by a clause (universals joins), 9 with a clause
+untested, 22 clean. Run: 5 min 30 s (20:31:16 to 20:36:46 UTC).
