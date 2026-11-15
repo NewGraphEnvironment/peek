@@ -19,3 +19,6 @@
     `build_site_github_pages()` in the scratchpad (CLAUDE.md removed, as flows does) finished with
     only 404, authors, index, LICENSE, LICENSE-text at the root
 - Phase 3: `/citation-cff` — CITATION.cff valid, `inst/CITATION` prints the firm as organization, auto-update caller; README gains a Citation section; check still 0/0/0
+- Phase 4: `.claude/visibility` = internal (tracked: the global gitignore re-includes it);
+  `/claude-md-init` from soul origin/main@b4f3852 (17 conventions, internal ones included); the
+  no-upstream rule now lives above the marker, and the memory file and its index line are deleted

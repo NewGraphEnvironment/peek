@@ -68,9 +68,9 @@ file. soul, logic, knowledge tracked files: none.
 
 ## Phase 4 — CLAUDE.md and visibility
 
-- [ ] `.claude/visibility` = `internal`
-- [ ] `/claude-md-init`, with the no-upstream rule above the marker (decision 5)
-- [ ] Delete memory `no-course-instructor-contact.md` and its `MEMORY.md` line
+- [x] `.claude/visibility` = `internal`
+- [x] `/claude-md-init`, with the no-upstream rule above the marker (decision 5)
+- [x] Delete memory `no-course-instructor-contact.md` and its `MEMORY.md` line
 
 ## Phase 5 — soul `ecosystem.yml` row (soul PR)
 
