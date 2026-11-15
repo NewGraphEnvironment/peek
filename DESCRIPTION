@@ -27,6 +27,11 @@ Imports:
     stats,
     utils
 Suggests:
+    bookdown,
+    ggplot2,
+    knitr,
+    rmarkdown,
     testthat (>= 3.0.0),
     unmarked
+VignetteBuilder: knitr
 Config/testthat/edition: 3

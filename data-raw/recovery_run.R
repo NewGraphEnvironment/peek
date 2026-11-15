@@ -9,11 +9,12 @@
 #   research/recovery.csv        one row per model, design and quantity: bias, coverage, counts
 #   research/recovery_flags.csv  the share of fits each check failed, per design
 #   research/recovery_gof.csv    how often the goodness-of-fit check rejects, per scenario
+#   research/recovery_starts.csv how often the fit kept came from the start taken from the data
 #   inst/vignette-data/recovery_<model>.rds  the same, for the model's article, with the commit
 #                                            and date it was built at and a fingerprint that
 #                                            tests/testthat/test-recovery-<model>.R holds the
 #                                            package's designs to
-# Rows of other models already in the three CSVs are kept.
+# Rows of other models already in the CSVs are kept.
 #
 # It loads the source tree, not the installed package, and refuses to run with uncommitted
 # changes under R/ or to DESCRIPTION, so the commit it records is the code that ran.
@@ -104,6 +105,22 @@ if (model == "occupancy") {
   }))
 }
 
+# How often the fit kept is the one started from the data, on each standard design: the share
+# of surveys where unmarked's default start alone would have stopped at a worse likelihood.
+starts <- NULL
+if (model == "occupancy") {
+  set.seed(seed)
+  standard <- names(designs)[vapply(designs, function(d) d$kind == "standard", logical(1))]
+  starts <- do.call(rbind, lapply(standard, function(d) {
+    from_data <- vapply(seq_len(reps), function(i) {
+      designs[[d]]$fit(designs[[d]]$simulate())$convergence$start == "data"
+    }, logical(1))
+    data.frame(model = model, design = d, surveys = reps, kept_from_data = mean(from_data))
+  }))
+  cat("\nfits kept from the start taken from the data, not unmarked's default:\n")
+  print(starts, row.names = FALSE)
+}
+
 # A short run of every design, which the tests repeat: if a design or the fit behind it has
 # changed since this run, the two differ and the bundle is stale.
 fingerprint <- do.call(rbind, lapply(names(designs), function(d) {
@@ -126,10 +143,11 @@ round_cols <- function(x, digits = 5) {
 keep_others(file.path("research", "recovery.csv"), round_cols(summary))
 keep_others(file.path("research", "recovery_flags.csv"), round_cols(flags))
 if (!is.null(gof)) keep_others(file.path("research", "recovery_gof.csv"), round_cols(gof))
+if (!is.null(starts)) keep_others(file.path("research", "recovery_starts.csv"), round_cols(starts))
 
 dir.create(file.path("inst", "vignette-data"), recursive = TRUE, showWarnings = FALSE)
 bundle <- list(
-  summary = summary, flags = flags, gof = gof, fingerprint = fingerprint,
+  summary = summary, flags = flags, gof = gof, starts = starts, fingerprint = fingerprint,
   descriptions = vapply(designs, function(d) d$description, character(1)),
   bar = recovery_bar,
   built = list(commit = commit, date = stamp(), reps = reps, seed = seed,

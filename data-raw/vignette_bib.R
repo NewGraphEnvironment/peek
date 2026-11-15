@@ -1,0 +1,99 @@
+# The references of the articles under vignettes/, written to a .bib beside each so an article
+# builds with no network and no reference manager (pkgdown in CI).
+#
+# Usage, from the package root, after any change to an article's citations:
+#   Rscript data-raw/vignette_bib.R
+#
+# The keys are the article's: every `@key` in its text. A key that names an installed package
+# is that package's own first citation() entry. Every other key must be in `literature` below,
+# with its DOI, and its entry is written from Crossref's record of that DOI. A key in neither
+# stops the script, so an article cannot build with a reference missing.
+#
+# The literature is taken from Crossref by DOI, not from the Zotero group library, because the
+# detection literature is not filed there yet (NewGraphEnvironment/knowledge#216). Once it is,
+# this script reads the library as knowledge's `data-raw/vignette_bib.R` does, and the keys
+# become the library's.
+
+literature <- c(
+  mackenzie2002EstimatingSite = "10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2",
+  mackenzie2004AssessingFit = "10.1198/108571104X3361",
+  mackenzie2005DesigningOccupancy = "10.1111/j.1365-2664.2005.01098.x",
+  rota2009OccupancyEstimation = "10.1111/j.1365-2664.2009.01734.x",
+  guilleraarroita2010DesignOccupancy = "10.1111/j.2041-210X.2010.00017.x",
+  morris2019UsingSimulation = "10.1002/sim.8086"
+)
+articles <- c("vignettes/occupancy.Rmd")
+
+# every @key in an article's prose: code chunks, inline R and the YAML header are left out
+keys_cited <- function(rmd) {
+  x <- readLines(rmd, warn = FALSE)
+  fence <- cumsum(grepl("^```", x)) %% 2 == 1 | grepl("^```", x)
+  yaml <- cumsum(x == "---") < 2 & seq_along(x) <= which(x == "---")[2]
+  x <- gsub("`[^`]*`", "", x[!fence & !yaml])
+  keys <- unlist(regmatches(x, gregexpr("(?<![[:alnum:]_])@[[:alnum:]][[:alnum:]_:.-]*[[:alnum:]]", x, perl = TRUE)))
+  sort(unique(sub("^@", "", keys)), method = "radix")
+}
+
+bib_field <- function(name, value) {
+  if (is.null(value) || !length(value) || is.na(value) || !nzchar(value)) return(NULL)
+  sprintf("  %s = {%s},", name, value)
+}
+
+bib_crossref <- function(key, doi) {
+  url <- paste0("https://api.crossref.org/works/", utils::URLencode(doi, reserved = TRUE))
+  h <- curl::new_handle(useragent = "vignette-bib/1.0")
+  res <- curl::curl_fetch_memory(gsub("%2F", "/", url, fixed = TRUE), handle = h)
+  if (res$status_code != 200) stop(key, ": Crossref answered ", res$status_code, " for ", doi)
+  m <- jsonlite::fromJSON(rawToChar(res$content), simplifyVector = FALSE)$message
+  authors <- vapply(m$author, function(a) paste0(a$family, ", ", a$given), "")
+  title <- gsub("\\s+", " ", gsub("<[^>]+>", "", m$title[[1]]))
+  # Crossref holds some titles and names in capitals
+  if (identical(title, toupper(title))) title <- tools::toTitleCase(tolower(title))
+  authors <- vapply(authors, function(a) if (identical(a, toupper(a))) tools::toTitleCase(tolower(a)) else a, "")
+  year <- m$issued$`date-parts`[[1]][[1]]
+  lines <- c(
+    sprintf("@article{%s,", key),
+    bib_field("author", paste(authors, collapse = " and ")),
+    bib_field("title", paste0("{", title, "}")),
+    bib_field("journal", m$`container-title`[[1]]),
+    bib_field("year", as.character(year)),
+    bib_field("volume", m$volume),
+    bib_field("number", m$issue),
+    bib_field("pages", if (is.null(m$page)) NULL else sub("-", "--", m$page, fixed = TRUE)),
+    sprintf("  doi = {%s}", doi),
+    "}"
+  )
+  paste(lines, collapse = "\n")
+}
+
+# a package, from its own first citation() entry: keyed by its name, with the installed
+# version and note dropped so the committed file does not change with each install
+bib_package <- function(key) {
+  e <- utils::toBibtex(utils::citation(key)[[1]])
+  e <- unlist(strsplit(paste(e, collapse = "\n"), "\n(?=  [a-z]+ = |\\})", perl = TRUE))
+  e <- gsub("\\s*\\n\\s*", " ", e)
+  e[1] <- sub("^@([A-Za-z]+)\\{[^,]*,", paste0("@\\1{", key, ","), e[1])
+  e <- e[!grepl("^\\s*(version|note) = ", e)]
+  paste(c(sub(",?$", ",", e[-c(1, length(e))]) |> (\(x) c(e[1], x))(), e[length(e)]), collapse = "\n")
+}
+
+for (rmd in articles) {
+  keys <- keys_cited(rmd)
+  if (!length(keys)) stop("no citation in ", rmd)
+  is_pkg <- vapply(keys, function(k) nzchar(system.file(package = k)), logical(1))
+  unknown <- setdiff(keys[!is_pkg], names(literature))
+  if (length(unknown)) {
+    stop(rmd, " cites ", paste(unknown, collapse = ", "), ", which is neither a package nor in `literature`")
+  }
+  entries <- c(
+    vapply(keys[is_pkg], bib_package, ""),
+    vapply(keys[!is_pkg], function(k) bib_crossref(k, literature[[k]]), "")
+  )
+  out <- sub("\\.Rmd$", ".bib", rmd)
+  writeLines(c(
+    paste0("% written by data-raw/vignette_bib.R for ", rmd, ": packages from their citation(), ",
+           "literature from Crossref by DOI; do not edit"),
+    "", paste0(entries[sort(names(entries), method = "radix")], "\n")
+  ), out)
+  message(sprintf("%s: %d entries (%s)", out, length(entries), paste(names(entries), collapse = ", ")))
+}
