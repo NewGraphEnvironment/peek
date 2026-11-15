@@ -1,5 +1,5 @@
 dependencies_measure: 51 candidates, as of 2026-11-15, commits since 2025-11-15
-GitHub core requests remaining at start: 4987
+GitHub core requests remaining at start: 5000
 [1/51] camtraptor
 [2/51] camtrapdp
 [3/51] R2camtrapdp
@@ -53,8 +53,8 @@ GitHub core requests remaining at start: 4987
 [49/51] crate
 [50/51] bag
 [51/51] flick
-  could not read repo NewGraphEnvironment/flick: GitHub API error (404): Not Found
-wrote research/dependencies.csv: 51 rows, 58 columns, 30 on CRAN, 44 with a GitHub repo read
+  no GitHub repo named by the candidate list or by CRAN
+wrote research/dependencies.csv: 51 rows, 59 columns, 30 on CRAN, 44 with a GitHub repo read
 sweep commits (a person's commit whose message is in >= 3 of the owner's candidate repos within 3 days), by the day each landed:
   poissonconsulting 2025-11-16: in 1 of them that day
   poissonconsulting 2025-11-17: in 3 of them that day
@@ -104,4 +104,4 @@ sweep commits (a person's commit whose message is in >= 3 of the owner's candida
   poissonconsulting 2026-11-09: in 3 of them that day
 last-push day of ecoverseR's 7 public repos that are not archived, top 5: 2026-04-14 x1; 2026-04-22 x1; 2026-06-29 x1; 2026-07-22 x1; 2026-08-26 x1
 last-push day of poissonconsulting's 110 public repos that are not archived, top 5: 2026-10-13 x26; 2026-10-19 x7; 2026-10-23 x7; 2026-06-16 x5; 2026-07-14 x4
-GitHub core requests remaining at end: 4986
+GitHub core requests remaining at end: 5000

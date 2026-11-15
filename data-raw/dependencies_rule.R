@@ -7,14 +7,15 @@
 # A clause either fires (`out`), cannot be tested from what was read (`untested`), or passes.
 
 # What a user installs apart from R packages even where CRAN ships binaries. Matched two ways:
-# by a word in a requirement that is not marked optional, and by a package the candidate brings.
-install_word <- c(JAGS = "JAGS", ExifTool = "ExifTool", Python = "Python")
+# by a whole word, in any case, in a requirement that is not marked optional ("python3" counts,
+# "Pythonic" and the package rPython do not), and by a package the candidate brings.
+install_word <- c(JAGS = "\\bjags\\b", ExifTool = "\\bexiftool\\b", Python = "\\bpython[0-9.]*\\b")
 install_package <- c(
   rjags = "JAGS", jagsUI = "JAGS", runjags = "JAGS", R2jags = "JAGS",
   rstan = "Stan", StanHeaders = "Stan", cmdstanr = "Stan"
 )
 # Named in the tables beside them, and never a clause: CRAN's binaries carry these.
-bundled_word <- c(GDAL = "GDAL", ImageMagick = "ImageMagick")
+bundled_word <- c(GDAL = "\\bgdal\\b", ImageMagick = "\\bimagemagick")
 # Licence names that bar commercial use or redistribution.
 restrictive <- "(^|[^A-Za-z])NC([^A-Za-z]|$)|non-?commercial|\\bACM\\b|no redistribution"
 # Between the entries of system_requirements_deps (`package: its requirements`) and of
@@ -57,7 +58,7 @@ required <- function(row) {
 needs_named <- function(row) {
   req <- required(row)
   words <- c(install_word, bundled_word)
-  by_word <- names(words)[vapply(words, function(w) any(grepl(w, req$items)), logical(1))]
+  by_word <- names(words)[vapply(words, function(w) any(grepl(w, req$items, ignore.case = TRUE)), logical(1))]
   by_package <- unname(install_package[names(install_package) %in% req$packages])
   unique(c(by_word, by_package))
 }
@@ -113,7 +114,13 @@ rule_apply <- function(row, as_of) {
   if (old_cran && (on_cran || found)) {
     home <- found && (!on_cran || no(row$repo_behind_cran))
     if (home && yes(row$commits_read) && !blank(row$commits_people)) {
-      if (as.integer(row$commits_people) == 0) out <- c(out, "unmaintained")
+      if (as.integer(row$commits_people) == 0) {
+        out <- c(out, "unmaintained")
+      } else if (!yes(row$owner_commits_read)) {
+        # A sweep is told by the same change landing in the owner's other repos. With one of
+        # those unread, commits counted here as people's may be a sweep.
+        untested <- c(untested, "unmaintained")
+      }
     } else {
       untested <- c(untested, "unmaintained")
     }
@@ -157,7 +164,7 @@ rule_inputs <- c(
   "role", "on_cran", "cran_published", "cran_checks", "cran_flavors", "licence", "system_requirements",
   "deps_installed", "deps_unresolved", "system_requirements_deps", "repo_named", "gh_found",
   "cran_names_repo", "repo_behind_cran", "fork", "archived", "mirror", "description_read",
-  "repo_licence", "repo_system_requirements", "commits_read", "commits_people"
+  "repo_licence", "repo_system_requirements", "commits_read", "commits_people", "owner_commits_read"
 )
 set_na <- function(row, cols) {
   row[cols] <- NA
@@ -171,6 +178,7 @@ read_failures <- list(
       "repo_licence", "repo_system_requirements", "commits_read", "commits_people"
     ))
     row$gh_found <- FALSE
+    row$owner_commits_read <- FALSE
     if (!yes(row$on_cran)) row <- set_na(row, deps_cols)
     row
   },
@@ -183,6 +191,7 @@ read_failures <- list(
   commits = function(row) {
     row <- set_na(row, "commits_people")
     row$commits_read <- FALSE
+    row$owner_commits_read <- FALSE
     row
   }
 )

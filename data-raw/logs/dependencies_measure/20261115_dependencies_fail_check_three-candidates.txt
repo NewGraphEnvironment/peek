@@ -83,4 +83,9 @@ downloads: made to fail 2 time(s)
   | chk | 0.11.0, 2026-09-03; OK 13 | not read | MIT + file LICENSE | 156 (3); 0 sweep, 33 bot | 80; 97.7% | 1 of 1; 0.1 d | 3; nothing more | nothing | use |
   | crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | use |
 
-fail check passed: 10 reads, each failed for real on 3 candidates, each row as modelled
+commits of chk unread, among chk, universals, mcmcderive, term:
+  universals  commits by people 0 -> 1 | owner's repos all read: TRUE -> FALSE | unmaintained
+  mcmcderive  commits by people 0 -> 1 | owner's repos all read: TRUE -> FALSE | not on CRAN unmaintained
+  term        commits by people 78 -> 78 | owner's repos all read: TRUE -> FALSE | 
+
+fail check passed: 12 reads in the measuring script, 10 that fill a column each failed for real on 3 candidates, each row as modelled

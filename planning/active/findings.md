@@ -228,3 +228,43 @@ short.
 
 Measurements after these fixes: 24 of 47 ruled out by a clause (universals joins), 9 with a clause
 untested, 22 clean. Run: 5 min 30 s (20:31:16 to 20:36:46 UTC).
+
+## Code-check round 4 (2026-11-15): 4 findings, all fragile, all inside earlier fixes, all fixed
+
+`review-round4.md`. It found no number or verdict wrong in the data, and re-derived three
+candidates' reply counts from GitHub with its own code. It tested "57 of 57" as a claim: of 58
+mutations it chose, 18 were caught and 24 changed the rule's answer unnoticed. Fixes:
+
+1. **A failed commits read on one repo changed its owner's other repos' counts, toward a pass**
+   (the sweep was no longer visible). New column `owner_commits_read`; with it false, commits
+   counted as people's leave "unmaintained" untested. The fail check now leaves chk's commits
+   unread among four of the owner's repos: universals and mcmcderive go from 0 to 1 commit by a
+   person and still read as unmaintained.
+2. **`rule_columns()` was checked only against its own output** (out and untested swapped passed).
+   The known answers now run through `rule_columns()` as one table, with an `own:` row in the
+   middle, and state the expected `needs_named` too.
+3. **No known answer sat on a threshold or the requirement grammar.** 68 cases now: 730 and 731
+   days, 0 and 1 commit, `;` and `,` splits, optional inside brackets and capitalised, a word
+   mid-sentence, inside another word, as a package's name. Words are now whole words in any case
+   ("python3" counts, "Pythonic" does not).
+4. **The forced reads were a hand list.** The fail check now takes the `try_read()` sites from the
+   measuring script's text (12: ten fill a column, two write only to the log) and stops on one it
+   does not know; it asserts what the tables print for each; `cells()` checks the status.
+
+Also: the separator is read from the rule file by the tables script, not typed again; an
+off-CRAN candidate's own requirements now travel to a candidate that imports it (no candidate
+exercises this today: embr states none).
+
+flick: its row named a repo that does not exist, and with fix 1 that failed read marked crate and
+bag untested. The tables script refused to write (its gate ran the rule check). flick has no repo
+(owner, 2026-11-15: it will exist soon), so the candidate list names none until it does.
+
+**The enumeration that ends the loop.** `data-raw/dependencies_rule_mutate.py` is now committed:
+89 defects restored one at a time (every word, package and pattern; the grammar; every branch;
+the column-writing function; round 4's 24 survivors), run without the stored-column comparison.
+First run 86 of 89, two known answers added, then **89 of 89**; the three things it cannot see
+are listed in the script as equivalent. With it: rule check, 7 changes on 22 clean rows, none
+wrong, and 68 of 68 known answers; fail check, 12 of 12 reads accounted for from the script's own
+text, 30 rows as modelled, 3 min 52 s (21:12:08 to 21:16:00 UTC).
+
+Measurements: 24 of 47 ruled out by a clause, 8 with a clause untested, 22 clean; 59 columns.

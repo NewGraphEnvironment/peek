@@ -294,6 +294,7 @@ measure_github <- function(repo, pkg) {
 rows <- vector("list", nrow(cand))
 commit_all <- list()
 direct_of <- list() # a candidate that is not on CRAN -> the packages its DESCRIPTION needs
+stated_by <- list() # ... -> the SystemRequirements its DESCRIPTION states
 for (i in seq_len(nrow(cand))) {
   pkg <- cand$package[i]
   say("[", i, "/", nrow(cand), "] ", pkg)
@@ -311,7 +312,10 @@ for (i in seq_len(nrow(cand))) {
   }
   # `[[`, not `$`: with no `commits` element, `$commits` partial-matches `commits_read`.
   commit_all[[pkg]] <- gh_part[["commits"]]
-  if (!is.null(gh_part[["repo_deps"]])) direct_of[[pkg]] <- gh_part[["repo_deps"]]
+  if (!is.null(gh_part[["repo_deps"]])) {
+    direct_of[[pkg]] <- gh_part[["repo_deps"]]
+    stated_by[[pkg]] <- or_na(gh_part[["repo_system_requirements"]])
+  }
   gh_part[["commits"]] <- NULL
   gh_part[["repo_deps"]] <- NULL
   rows[[i]] <- c(list(package = pkg), cran, gh_part)
@@ -344,6 +348,8 @@ measure_deps <- function(pkg) {
   got <- needed_by(pkg)
   needed <- setdiff(unique(got$pkgs), c(pkg, ships_with_r))
   req <- cran_db$SystemRequirements[match(needed, cran_db$Package)]
+  off_cran <- !(needed %in% cran_db$Package) & needed %in% names(stated_by)
+  req[off_cran] <- unlist(stated_by[needed[off_cran]])
   req <- ifelse(is.na(req), "", squash(req))
   # Every package that states a requirement, and every one the rule knows by name.
   keep <- nzchar(req) | needed %in% watched
@@ -385,6 +391,13 @@ commit_all$person <- !commit_all$bot & !commit_all$sweep
 count_in <- function(repo, flag) sum(flag[commit_all$repo == repo])
 distinct_in <- function(repo, x) length(unique(x[commit_all$repo == repo & commit_all$person]))
 
+# A sweep is found by comparing an owner's repos, so one of them unread leaves the others'
+# counts of people's commits open to doubt.
+owner_of <- function(repo) if (is.null(repo) || is.na(repo)) NA_character_ else sub("/.*$", "", repo)
+row_owner <- vapply(rows, function(row) tolower(owner_of(row[["repo_named"]])), character(1))
+row_read <- vapply(rows, function(row) isTRUE(row[["gh_found"]]) && isTRUE(row[["commits_read"]]), logical(1))
+owner_ok <- function(owner) all(row_read[!is.na(row_owner) & row_owner == owner])
+
 cols <- c(
   "package", "role", "origin", "measured_on", "on_cran", "cran_version", "cran_published", "cran_checks",
   "cran_flavors", "downloads_year", "revdeps_strong", "licence", "needs_compilation",
@@ -393,7 +406,7 @@ cols <- c(
   "r_universe_usedby", "fork", "archived", "mirror", "description_read", "description_package",
   "repo_version", "repo_licence", "repo_system_requirements", "tree_read", "has_src", "test_files",
   "has_news", "coverage_read", "coverage_pct", "coverage_stamp", "releases", "release_latest", "tags",
-  "last_push", "commits_read", "commits_people", "commit_authors", "commit_months", "commits_bot",
+  "last_push", "commits_read", "owner_commits_read", "commits_people", "commit_authors", "commit_months", "commits_bot",
   "commits_sweep", "response_read", "outside_items", "outside_answered", "response_days_median"
 )
 pick <- function(row, col) if (is.null(row[[col]])) NA else row[[col]]
@@ -402,6 +415,7 @@ out <- do.call(rbind, lapply(seq_along(rows), function(i) {
   row$role <- cand$role[i]
   row$origin <- cand$origin[i]
   row$measured_on <- as.character(as_of)
+  if (!is.na(row_owner[i])) row$owner_commits_read <- owner_ok(row_owner[i])
   if (!startsWith(row$package, "own:")) {
     row <- c(row, measure_deps(row$package))
     # Is the repo measured the package's home? CRAN naming it says yes; a repo whose version is

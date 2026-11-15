@@ -9,8 +9,9 @@
 #    had it failed (or what a missing value looks like), and require the clause named for it. A
 #    failed read must leave its own clause untested, or fire it; it must never leave the row
 #    clean, except where the value feeds no clause, which is stated and checked too.
-# 3. Known answers, one for every word, package and branch the rule matches on, on three kinds
-#    of row: on CRAN with a repo, on CRAN with none, and our own off CRAN.
+# 3. Known answers on three kinds of row (on CRAN with a repo, on CRAN with none, our own off
+#    CRAN), run through the function that writes the CSV's columns: one for every word and
+#    package the rule matches on, and the thresholds and the requirement grammar at their edges.
 # 4. List what the "optional" filter left out, for a person to read.
 # It stops with an error on any mismatch. What a failed read leaves is modelled in
 # dependencies_rule.R (`read_failures`); dependencies_fail_check.R holds that model to what the
@@ -96,7 +97,9 @@ for (name in names(changes)) {
 if (length(wrong_all)) stop("the rule mishandles a failed read: ", paste(wrong_all, collapse = "; "))
 
 # ---- 3. known answers ----------------------------------------------------------------------------
-# Three kinds of row, each made clean first so that a case shows only what it edits.
+# Three kinds of row, each made clean first so that a case shows only what it edits. The cases
+# go through rule_columns(), the function that writes the CSV's columns, as one table, so a
+# column swapped or a row misplaced there gives a wrong answer here.
 old <- as.character(as_of - 800)
 recent <- as.character(as_of - 30)
 tidy <- function(row) {
@@ -118,8 +121,8 @@ bases$cran$cran_published <- recent
 bases$bare$cran_published <- recent
 entry_sep <- dep_sep
 entry <- function(...) paste(c(...), collapse = entry_sep)
-k <- function(base, what, edits, out = "", untested = "") {
-  list(base = base, what = what, edits = edits, out = out, untested = untested)
+k <- function(base, what, edits, out = "", untested = "", needs = "") {
+  list(base = base, what = what, edits = edits, out = out, untested = untested, needs = needs)
 }
 bars <- "licence bars commercial use or redistribution"
 file_only <- "licence terms (only a licence file is named)"
@@ -127,15 +130,25 @@ cases <- list(
   k("cran", "unchanged", list()),
   k("bare", "unchanged", list()),
   k("ours", "unchanged", list()),
-  # unmaintained
+  # unmaintained, and its two thresholds
   k("cran", "no commit by a person, old CRAN release", list(cran_published = old, commits_people = 0L),
     out = "unmaintained"),
-  k("cran", "commits by people, old CRAN release", list(cran_published = old, commits_people = 5L)),
+  k("cran", "one commit by a person, old CRAN release", list(cran_published = old, commits_people = 1L)),
   k("cran", "no commit by a person, recent CRAN release", list(commits_people = 0L)),
+  k("cran", "no commit, published 730 days ago",
+    list(cran_published = as.character(as_of - 730), commits_people = 0L)),
+  k("cran", "no commit, published 731 days ago",
+    list(cran_published = as.character(as_of - 731), commits_people = 0L), out = "unmaintained"),
   k("cran", "no commits, old release, repo behind CRAN",
     list(cran_published = old, commits_people = 0L, repo_behind_cran = TRUE), untested = "unmaintained"),
   k("cran", "no commits, old release, repo version unread",
     list(cran_published = old, commits_people = 0L, repo_behind_cran = NA), untested = "unmaintained"),
+  k("cran", "old release, commits unread", list(cran_published = old, commits_read = FALSE, commits_people = NA),
+    untested = "unmaintained"),
+  k("cran", "old release, commits by people, another of the owner's repos unread",
+    list(cran_published = old, commits_people = 5L, owner_commits_read = FALSE), untested = "unmaintained"),
+  k("cran", "old release, no commits, another of the owner's repos unread",
+    list(cran_published = old, commits_people = 0L, owner_commits_read = FALSE), out = "unmaintained"),
   k("bare", "old CRAN release and no repo to read", list(cran_published = old), untested = "unmaintained"),
   k("ours", "our own, no commit by a person", list(commits_people = 0L), out = "unmaintained"),
   k("ours", "our own, commits unread", list(commits_read = FALSE, commits_people = NA), untested = "unmaintained"),
@@ -151,55 +164,91 @@ cases <- list(
   k("cran", "check NOTEs and WARNINGs only", list(cran_checks = "OK 8, NOTE 4, WARNING 1")),
   # licence
   k("cran", "licence None.", list(licence = "None."), out = "no licence stated"),
+  k("cran", "licence none, lower case", list(licence = "none"), out = "no licence stated"),
   k("cran", "CC BY-NC", list(licence = "CC BY-NC 4.0"), out = bars),
+  k("cran", "a licence whose name only ends in nc", list(licence = "Zinc 1.0")),
   k("cran", "non-commercial, spelled out", list(licence = "Non-commercial use only"), out = bars),
   k("cran", "noncommercial, one word", list(licence = "Free for noncommercial use"), out = bars),
   k("cran", "ACM", list(licence = "ACM | file LICENSE"), out = bars),
   k("cran", "no redistribution", list(licence = "No redistribution without consent"), out = bars),
   k("cran", "only a licence file named", list(licence = "file LICENSE"), untested = file_only),
+  k("cran", "only a licence file, trailing space", list(licence = "file LICENSE "), untested = file_only),
   k("cran", "only a licence file, British spelling", list(licence = "file LICENCE"), untested = file_only),
   k("cran", "a licence with a file beside it", list(licence = "MIT + file LICENSE")),
   k("ours", "our own, licence None", list(repo_licence = "None"), out = "no licence stated"),
   k("ours", "our own, DESCRIPTION has no licence", list(repo_licence = NA, description_read = TRUE),
     out = "no licence stated"),
   # separate installs: one case for every word and every package the rule matches
-  k("cran", "requires JAGS", list(system_requirements = "JAGS (>= 4)"), out = "needs JAGS"),
+  k("cran", "requires JAGS", list(system_requirements = "JAGS (>= 4)"), out = "needs JAGS", needs = "JAGS"),
   k("cran", "requires ExifTool", list(system_requirements = "ExifTool (https://exiftool.org/)"),
-    out = "needs ExifTool"),
-  k("cran", "requires Python", list(system_requirements = "Python (>= 3.8)"), out = "needs Python"),
+    out = "needs ExifTool", needs = "ExifTool"),
+  k("cran", "requires Python", list(system_requirements = "Python (>= 3.8)"), out = "needs Python",
+    needs = "Python"),
+  k("cran", "requires python3, lower case", list(system_requirements = "python3 (>= 3.8)"), out = "needs Python",
+    needs = "Python"),
+  k("cran", "a word that only starts with Python", list(system_requirements = "a Pythonic interface")),
+  k("cran", "JAGS named mid-sentence", list(system_requirements = "a working JAGS installation"),
+    out = "needs JAGS", needs = "JAGS"),
   k("cran", "the repo's own DESCRIPTION requires JAGS", list(repo_system_requirements = "JAGS 4.x.y"),
-    out = "needs JAGS"),
+    out = "needs JAGS", needs = "JAGS"),
   k("cran", "Python, optional", list(system_requirements = "Python (>= 3.8) (optional; one function)")),
-  k("cran", "JAGS required beside an optional tool",
-    list(system_requirements = "JAGS (>= 4), pandoc (optional, for vignettes)"), out = "needs JAGS"),
-  k("cran", "brings rjags", list(system_requirements_deps = entry("xml2: libxml2", "rjags: ")), out = "needs JAGS"),
-  k("cran", "brings jagsUI", list(system_requirements_deps = "jagsUI: "), out = "needs JAGS"),
-  k("cran", "brings runjags", list(system_requirements_deps = "runjags: "), out = "needs JAGS"),
-  k("cran", "brings R2jags", list(system_requirements_deps = "R2jags: "), out = "needs JAGS"),
-  k("cran", "brings rstan", list(system_requirements_deps = "rstan: GNU make, pandoc"), out = "needs Stan"),
-  k("cran", "brings StanHeaders", list(system_requirements_deps = "StanHeaders: GNU make"), out = "needs Stan"),
+  k("cran", "Python, optional inside one pair of brackets", list(system_requirements = "Python (>= 3.8, optional)")),
+  k("cran", "JAGS, Optional with a capital", list(system_requirements = "JAGS (Optional)")),
+  k("cran", "JAGS required beside an optional tool, comma",
+    list(system_requirements = "JAGS (>= 4), pandoc (optional, for vignettes)"), out = "needs JAGS", needs = "JAGS"),
+  k("cran", "JAGS required beside an optional tool, semicolon",
+    list(system_requirements = "JAGS (>= 4); pandoc (optional)"), out = "needs JAGS", needs = "JAGS"),
+  k("cran", "brings rjags", list(system_requirements_deps = entry("xml2: libxml2", "rjags: ")), out = "needs JAGS",
+    needs = "JAGS"),
+  k("cran", "brings jagsUI", list(system_requirements_deps = "jagsUI: "), out = "needs JAGS", needs = "JAGS"),
+  k("cran", "brings runjags", list(system_requirements_deps = "runjags: "), out = "needs JAGS", needs = "JAGS"),
+  k("cran", "brings R2jags", list(system_requirements_deps = "R2jags: "), out = "needs JAGS", needs = "JAGS"),
+  k("cran", "brings rstan", list(system_requirements_deps = "rstan: GNU make, pandoc"), out = "needs Stan",
+    needs = "Stan"),
+  k("cran", "brings StanHeaders", list(system_requirements_deps = "StanHeaders: GNU make"), out = "needs Stan",
+    needs = "Stan"),
   k("cran", "an import's requirement names JAGS", list(system_requirements_deps = "somejags: JAGS 4.x.y"),
-    out = "needs JAGS"),
+    out = "needs JAGS", needs = "JAGS"),
   k("cran", "an unfollowed import is cmdstanr", list(deps_unresolved = entry("timer", "cmdstanr")),
-    out = "needs Stan", untested = "what timer, cmdstanr would bring"),
-  k("cran", "brings GDAL", list(system_requirements_deps = "sf: GDAL (>= 2.0.1), GEOS, PROJ")),
-  k("cran", "brings ImageMagick", list(system_requirements_deps = "magick: ImageMagick++")),
+    out = "needs Stan", untested = "what timer, cmdstanr would bring", needs = "Stan"),
+  k("cran", "brings GDAL", list(system_requirements_deps = "sf: GDAL (>= 2.0.1), GEOS, PROJ"), needs = "GDAL"),
+  k("cran", "brings ImageMagick", list(system_requirements_deps = "magick: ImageMagick++"), needs = "ImageMagick"),
+  k("cran", "brings GDAL and JAGS", list(system_requirements_deps = entry("sf: GDAL", "rjags: JAGS 4.x.y")),
+    out = "needs JAGS", needs = "JAGS; GDAL"),
   k("cran", "a package whose name only contains rstan", list(system_requirements_deps = "rstantools: pandoc")),
+  k("cran", "a package whose name contains Python, stating nothing", list(system_requirements_deps = "rPython: ")),
+  k("cran", "a package named for a word, stating nothing", list(system_requirements_deps = "python: ")),
+  k("cran", "a requirement with jags inside another word", list(system_requirements = "Rjags-style output files")),
   # where it is published
   k("cran", "not on CRAN, not ours", list(on_cran = FALSE), out = "not on CRAN"),
   k("ours", "no source at all", list(gh_found = FALSE, repo_named = NA), out = "no public source read"),
   k("ours", "our repo could not be read", list(gh_found = FALSE),
     out = "no public source read", untested = "the repo could not be read")
 )
+case_rows <- lapply(seq_along(cases), function(i) {
+  row <- bases[[cases[[i]]$base]]
+  for (col in names(cases[[i]]$edits)) row[col] <- list(cases[[i]]$edits[[col]])
+  row$package <- paste0("case", i)
+  as.data.frame(lapply(row, function(x) if (is.na(x)) NA_character_ else as.character(x)), stringsAsFactors = FALSE)
+})
+# One `own:` row in the middle, which the rule must skip without shifting the rows after it.
+skip <- case_rows[[1]]
+skip$package <- "own:case"
+half <- length(case_rows) %/% 2
+case_tab <- do.call(rbind, c(case_rows[seq_len(half)], list(skip), case_rows[-seq_len(half)]))
+answered <- rule_columns(case_tab, as_of)
+stopifnot(is.na(answered$rule_out[answered$package == "own:case"]))
+answered <- answered[answered$package != "own:case", ]
 cat("\nknown answers (on CRAN with a repo: ", bases$cran$package, "; on CRAN with none: ",
     bases$bare$package, "; our own: ", bases$ours$package, "):\n", sep = "")
 bad <- character(0)
-for (case in cases) {
-  row <- bases[[case$base]]
-  for (col in names(case$edits)) row[col] <- list(case$edits[[col]])
-  got <- rule_apply(row, as_of)
-  ok <- identical(got$out, case$out) && identical(got$untested, case$untested)
-  if (!ok) bad <- c(bad, sprintf("[%s] %s: got out '%s', untested '%s'", case$base, case$what, got$out, got$untested))
+for (i in seq_along(cases)) {
+  case <- cases[[i]]
+  got <- c(answered$rule_out[i], answered$rule_untested[i], answered$needs_named[i])
+  if (!identical(got, c(case$out, case$untested, case$needs))) {
+    bad <- c(bad, sprintf("[%s] %s: got out '%s', untested '%s', needs '%s'",
+                          case$base, case$what, got[1], got[2], got[3]))
+  }
 }
 cat("  ", length(cases) - length(bad), " of ", length(cases), " right\n", sep = "")
 if (length(bad)) stop("the rule gives a wrong answer: ", paste(bad, collapse = " | "))
@@ -219,7 +268,8 @@ for (i in seq_len(nrow(judged))) {
   fields <- c(row$system_requirements, row$repo_system_requirements,
               sub("^[^:]*: ?", "", entries_of(row$system_requirements_deps)))
   items <- unlist(lapply(fields[!is.na(fields)], split_top))
-  hit <- items[grepl("optional", items, ignore.case = TRUE) & grepl(paste(install_word, collapse = "|"), items)]
+  names_install <- grepl(paste(install_word, collapse = "|"), items, ignore.case = TRUE)
+  hit <- items[grepl("optional", items, ignore.case = TRUE) & names_install]
   for (item in unique(hit)) {
     cat("  ", row$package, ": ", substr(item, 1, 110), "\n", sep = "")
     shown <- shown + 1

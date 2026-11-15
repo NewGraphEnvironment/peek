@@ -20,6 +20,8 @@ DOC = "research/dependencies.md"
 # `--rows` prints each row of a CSV as its table line and changes nothing: for
 # data-raw/dependencies_fail_check.R, which names the CSV in DEPENDENCIES_CSV.
 ROWS_ONLY = "--rows" in sys.argv
+# The separator between entries is the rule file's, read from it and not typed again.
+DEP_SEP = re.search(r'^dep_sep <- "([^"]+)"', open("data-raw/dependencies_rule.R").read(), re.M).group(1)
 rows = list(csv.DictReader(open(os.environ.get("DEPENDENCIES_CSV", "research/dependencies.csv"))))
 by = {r["package"]: r for r in rows}
 
@@ -161,7 +163,7 @@ def line(r):
     if r["deps_installed"]:
         weight = f"{r['deps_installed']}; {needs(r)}"
         if r["deps_unresolved"]:
-            other = r["deps_unresolved"].split(" || ")
+            other = r["deps_unresolved"].split(DEP_SEP)
             named = other[0] if len(other) == 1 else ", ".join(other[:-1]) + " and " + other[-1]
             weight += f"; plus whatever {named} would add"
     else:

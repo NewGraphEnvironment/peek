@@ -57,7 +57,7 @@ tested from what was read is listed as untested, and is not a pass:
 | no licence stated | 1 | msocc |
 | no public source read | 1 | flick |
 | **any clause** | **24 of 47** | |
-| a clause that could not be tested | 9 | bisonpictools, eDNAoccupancy, overlap, embr, jmbr, smbr, smbr2, tmbr, flick |
+| a clause that could not be tested | 8 | bisonpictools, eDNAoccupancy, overlap, embr, jmbr, smbr, smbr2, tmbr |
 <!-- end table -->
 
 Two clauses changed once the measurements were in, one is applied by name only, and one
@@ -65,9 +65,9 @@ should change:
 
 - **"A system library beyond a compiler" became "something the user installs apart from R
   packages":** JAGS, Stan, ExifTool, Python. As first written it would have caught every
-  package that reaches libxml2 or GDAL, which CRAN's binaries carry. It is matched by name, in
-  a requirement that is not marked optional or in a package the candidate brings (rjags, rstan,
-  cmdstanr). So it does not see a package that compiles models at run time by other means:
+  package that reaches libxml2 or GDAL, which CRAN's binaries carry. It is matched by name: as
+  a whole word in a requirement that is not marked optional, or as a package the candidate
+  brings (rjags, jagsUI, runjags, R2jags, rstan, StanHeaders, cmdstanr). So it does not see a package that compiles models at run time by other means:
   nimbleEcology through nimble, tmbr through TMB. Both are ruled out by other clauses.
 - **The licence clause reads the licence's name.** A name that says non-commercial rules a
   candidate out. Where only a licence file is named, the terms are untested.
@@ -90,7 +90,9 @@ otherwise. "Not read" means the read failed or there was nothing to read from, n
 
 - **Commits by people** leaves out commits by bots, and commits that are one change by a
   person landing in three or more of an organisation's repos within three days (a sweep).
-  Authors are the distinct people behind what is left. A last-push date measures none of this: one organisation's
+  Authors are the distinct people behind what is left. A sweep can only be seen across an
+  owner's repos, so where one of them could not be read, "unmaintained" is untested for the
+  others. A last-push date measures none of this: one organisation's
   110 public repos include 26 last pushed on the same day, 2026-10-13. In the two looked at,
   that push was a bot raising a version number, the day after one person changed the CI setup
   in 13 of the candidates here.
@@ -269,7 +271,7 @@ is still below 1.0.
 |---|---|---|---|---|---|---|---|---|---|
 | crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | use |
 | bag | not on CRAN | not on r-universe | MIT + file LICENSE | 109 (2); 0 sweep, 12 bot | 17; none published | none opened | 95; GDAL | nothing | not a dependency |
-| flick | not on CRAN | not read | not read | no repo read | no repo read | no repo read | not read | no public source read; untested: the repo could not be read | not a dependency |
+| flick | not on CRAN | not read | not read | no repo read | no repo read | no repo read | not read | no public source read | not a dependency |
 <!-- end table -->
 
 crate holds the detection-record schema (owner, 2026-11-15) and peek reads to that shape with
@@ -304,10 +306,15 @@ The second runs `data-raw/dependencies_rule_check.R` and then rewrites the table
 place. It stops if the check fails, if a candidate has no verdict, or if one marked "use" has
 a clause that fired or went untested. The check recomputes the rule from the file, writes into
 each passing row what a failed read would have left to show the clause comes out untested and
-not passed, and runs a known answer for every word, package and branch the rule matches on.
-The third, about three minutes, makes each of the measuring script's ten reads fail for real
-on three candidates and holds the check's picture of a failed read to what the script wrote.
-Run it after changing the measuring script. The prose is not rewritten: after a new measurement,
+not passed, and runs a list of known answers through the function that writes the rule's
+columns: one for every word and package the rule matches on, and the thresholds and the
+requirement grammar at their edges. The third, about four minutes, takes the measuring
+script's twelve reads from its own text, makes each of the ten that fill a column fail for
+real on three candidates, and holds the check's picture of a failed read to what the script
+wrote and the tables printed. It also leaves one repo's commits unread to see what that does
+to the owner's other repos. Run it after changing the measuring script. After changing the
+rule, `python3 data-raw/dependencies_rule_mutate.py` restores one defect at a time in a copy of
+it and reports any the check does not notice. The prose is not rewritten: after a new measurement,
 read it against the tables. Downloads, commits, response times, last push, coverage and CRAN
 check results move with the day. Licence, what a package needs and the fork and mirror flags
 do not, short of a release.
