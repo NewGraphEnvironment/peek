@@ -23,3 +23,12 @@
   `/claude-md-init` from soul origin/main@b4f3852 (17 conventions, internal ones included); the
   no-upstream rule now lives above the marker, and the memory file and its index line are deleted
 - Phase 5: soul row in worktree `soul-peek-ecosystem` (branch `peek-ecosystem-row`); registry check OK (0 problems); NewGraphEnvironment/soul#868
+- Phase 6: peeking#44–#47 transferred → peek#2–#5
+  - GitHub rewrote most qualified references itself on transfer (peek#1, peeking#43, #48 and the
+    transferred bodies), but not `NewGraphEnvironment/peeking#44` in peek#3 nor the bare `(#44)`–`(#47)`
+    in peeking#48; both patched by hand, after checking each body was unchanged since it was read
+  - each transferred body's "transfers to the package repo once it exists" now reads "Filed in
+    peeking as NewGraphEnvironment/peeking#4N; transferred here in #1"
+  - peeking `CLAUDE.md` repointed to peek#2–#5 (peeking 9f3efd3, from a worktree, pushed to main)
+  - re-search: no `peeking#4[4-7]` in peek/peeking issue bodies (outside the provenance lines),
+    comments, or tracked files of peek, peeking, soul, logic, knowledge (planning/ excluded)

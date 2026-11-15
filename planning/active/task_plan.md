@@ -79,9 +79,9 @@ file. soul, logic, knowledge tracked files: none.
 
 ## Phase 6 — Transfer peeking#44–#47 and repoint
 
-- [ ] `gh issue transfer` 44, 45, 46, 47 → `NewGraphEnvironment/peek` in order; record new numbers (expected #2–#5)
-- [ ] Repoint references to the new numbers: the four transferred bodies (each other: `NewGraphEnvironment/peeking#4x` → `#N`; keep peeking#43/#6/#15/#48 qualified), peeking#43 and #48 bodies (bare `#44…` → `NewGraphEnvironment/peek#N`), peek#1 body, peeking `CLAUDE.md` (one commit in a peeking worktree, pushed), and the PWF files here
-- [ ] Re-search: no remaining `peeking#4[4-7]` in issue bodies or tracked files of peek, peeking, soul, logic, knowledge
+- [x] `gh issue transfer` 44, 45, 46, 47 → `NewGraphEnvironment/peek` in order; new numbers 44→#2, 45→#3, 46→#4, 47→#5
+- [x] Repoint references to the new numbers: the four transferred bodies (each other: `NewGraphEnvironment/peeking#4x` → `#N`; keep peeking#43/#6/#15/#48 qualified), peeking#43 and #48 bodies (bare `#44…` → `NewGraphEnvironment/peek#N`), peek#1 body, peeking `CLAUDE.md` (one commit in a peeking worktree, pushed), and the PWF files here
+- [x] Re-search: no remaining `peeking#4[4-7]` in issue bodies or tracked files of peek, peeking, soul, logic, knowledge
 
 ## Owed at the end (reported, done after merge)
 
