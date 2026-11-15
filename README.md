@@ -23,6 +23,14 @@ access to it (`GITHUB_PAT`). peek is under active development and its functions 
 between releases (see [NEWS](NEWS.md)). Pin a release for reproducible work:
 `pak::pak("NewGraphEnvironment/peek@vX.Y.Z")`.
 
+## Citation
+
+```r
+citation("peek")
+```
+
+The same entry is in [CITATION.cff](CITATION.cff), which GitHub renders as "Cite this repository".
+
 ## License
 
 MIT © New Graph Environment Ltd. See [LICENSE.md](LICENSE.md).

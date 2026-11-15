@@ -18,3 +18,4 @@
     DESCRIPTION `URL`; both set (decision 3 amended). `check_pkgdown()` clean; a clean-tree
     `build_site_github_pages()` in the scratchpad (CLAUDE.md removed, as flows does) finished with
     only 404, authors, index, LICENSE, LICENSE-text at the root
+- Phase 3: `/citation-cff` — CITATION.cff valid, `inst/CITATION` prints the firm as organization, auto-update caller; README gains a Citation section; check still 0/0/0

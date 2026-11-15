@@ -64,7 +64,7 @@ file. soul, logic, knowledge tracked files: none.
 
 ## Phase 3 — Citation
 
-- [ ] `/citation-cff`: `CITATION.cff` from DESCRIPTION (no DOI: Zenodo needs a public repo) and `.github/workflows/update-citation-cff.yaml` (flows caller)
+- [x] `/citation-cff`: `CITATION.cff` from DESCRIPTION (no DOI: Zenodo needs a public repo), `inst/CITATION`, and `.github/workflows/update-citation-cff.yaml` (flows caller)
 
 ## Phase 4 — CLAUDE.md and visibility
 
