@@ -9,7 +9,7 @@ usethis::use_mit_license("New Graph Environment Ltd.")
 # 2. Testing
 usethis::use_testthat(edition = 3)
 
-# 3. Documentation site: _pkgdown.yml (bootstrap 5, no url until the site publishes), and
+# 3. Documentation site: _pkgdown.yml (bootstrap 5; url set because check_pkgdown() requires it), and
 #    .github/workflows/pkgdown.yaml copied from soul's templates/ with `deploy: false`.
 #    The repo stays private, and Pages from a private repo is public.
 

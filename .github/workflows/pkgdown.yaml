@@ -1,0 +1,29 @@
+# Build the pkgdown site, and deploy it from main.
+#
+# The job is New Graph Environment's shared workflow, so a runner, a timeout or a step
+# changes in one place: https://github.com/NewGraphEnvironment/flows
+#
+# Inputs go under `with:` (allowed-pages, deploy, extra-packages, runs-on, timeout-minutes).
+# An entry in allowed-pages is a decision that the page is public.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+name: pkgdown.yaml
+
+permissions: read-all
+
+jobs:
+  pkgdown:
+    permissions:
+      contents: write
+    uses: NewGraphEnvironment/flows/.github/workflows/r-pkgdown.yaml@v1
+    with:
+      # Build and check only. peek stays private until a well-tested release (owner,
+      # 2026-11-14), and Pages from a private repo is public (soul conventions/pkgdown-publishing.md).
+      # Set this back to true, and add `url:` to _pkgdown.yml and DESCRIPTION, when it goes public.
+      deploy: false

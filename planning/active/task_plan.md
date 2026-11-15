@@ -26,10 +26,10 @@ file. soul, logic, knowledge tracked files: none.
 2. **DESCRIPTION:** `Version: 0.0.0.9000`, `Date: 2026-11-15`, MIT + NGE Ltd., `Authors@R` as
    flooded (Irvine aut/cre with ORCID; NGE Ltd. cph/fnd).
    `Title: Turn Detection Records into What Was There and How Often It Was Missed`;
-   `Description` opens with the tagline. `URL` is the GitHub repo only; the pkgdown URL is added
-   when the site publishes.
-3. **pkgdown builds in CI but never deploys:** caller passes `deploy: false`; `_pkgdown.yml` has
-   no `url:`; GitHub Pages stays off.
+   `Description` opens with the tagline. (`URL` carries the pkgdown site too: see 3.)
+3. **pkgdown builds in CI but never deploys:** caller passes `deploy: false`; GitHub Pages stays
+   off. (Amended in Phase 2: `url:` is set in `_pkgdown.yml` and DESCRIPTION after all, because
+   `pkgdown::check_pkgdown()` aborts without it in both; it is metadata and publishes nothing.)
 4. **No functions, no prefix yet.** Only `R/peek-package.R` (package doc). The prefix and first
    tests land with #44.
 5. **The no-upstream rule moves into peek's `CLAUDE.md`** (above the soul marker, same text as
@@ -57,10 +57,10 @@ file. soul, logic, knowledge tracked files: none.
 
 ## Phase 2 — CI and pkgdown, not published
 
-- [ ] `.github/workflows/R-CMD-check.yaml` from soul's template (flows `@v1`)
-- [ ] `.github/workflows/pkgdown.yaml` from soul's template with `with: deploy: false` and a comment saying why (private until a well-tested release, owner 2026-11-14)
-- [ ] `_pkgdown.yml`: `template: bootstrap: 5`, no `url:`
-- [ ] Confirm Pages is off: `gh api repos/NewGraphEnvironment/peek/pages` → 404
+- [x] `.github/workflows/R-CMD-check.yaml` from soul's template (flows `@v1`)
+- [x] `.github/workflows/pkgdown.yaml` from soul's template with `with: deploy: false` and a comment saying why (private until a well-tested release, owner 2026-11-14)
+- [x] `_pkgdown.yml`: `template: bootstrap: 5`, `url:` set (decision 3, amended)
+- [x] Confirm Pages is off: `gh api repos/NewGraphEnvironment/peek/pages` → 404
 
 ## Phase 3 — Citation
 

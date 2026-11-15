@@ -13,3 +13,8 @@
     real test holds DESCRIPTION's Description to the tagline (shown red with the tagline altered)
   - DESCRIPTION's capability sentence dropped: `readme.md` "Describe nothing that is not fully built"
   - template's logo URL line carries `# nolint: line_length_linter.` (141 chars)
+- Phase 2: CI callers from soul templates; pkgdown `deploy: false`; Pages API 404
+  - `check_pkgdown()` aborts with no `url:` in `_pkgdown.yml`, then with the site missing from
+    DESCRIPTION `URL`; both set (decision 3 amended). `check_pkgdown()` clean; a clean-tree
+    `build_site_github_pages()` in the scratchpad (CLAUDE.md removed, as flows does) finished with
+    only 404, authors, index, LICENSE, LICENSE-text at the root

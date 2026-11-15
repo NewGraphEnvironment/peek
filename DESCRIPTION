@@ -14,7 +14,8 @@ Description: Turns detection records from any survey into what was there
     species not detected is not a species absent. Under active
     development.
 License: MIT + file LICENSE
-URL: https://github.com/NewGraphEnvironment/peek
+URL: https://github.com/NewGraphEnvironment/peek,
+    https://newgraphenvironment.github.io/peek/
 BugReports: https://github.com/NewGraphEnvironment/peek/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
