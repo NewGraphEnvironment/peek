@@ -14,6 +14,7 @@ Turns detection records from any survey into what was there and how often it was
 Useful links:
 \itemize{
   \item \url{https://github.com/NewGraphEnvironment/peek}
+  \item \url{https://newgraphenvironment.github.io/peek/}
   \item Report bugs at \url{https://github.com/NewGraphEnvironment/peek/issues}
 }
 

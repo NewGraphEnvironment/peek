@@ -40,3 +40,9 @@
 - Code-check round 2: 2 fragile, both fixed — testthat failure snapshots gitignored (shown ignored
   with a planted file); README's NEWS/CITATION.cff/LICENSE links made absolute (pkgdown builds no
   root NEWS.html and does not copy CITATION.cff). Also the workflow header no longer says it deploys
+- Code-check round 3: 1 fragile, fixed — `man/peek-package.Rd` predated the pkgdown URL in DESCRIPTION
+  (regenerated). Mechanism named by the reviewer: each file is read by several tools and was checked
+  against one. Loop ended by enumeration of the generated-file set (6): Rd regenerated (drifted),
+  NAMESPACE and CITATION.cff regenerate with no diff, CLAUDE.md built from soul b4f3852 = soul head,
+  logo's only input (Package) unchanged, favicons made after the logo was committed. No round found a
+  defect inside a previous round's fix
