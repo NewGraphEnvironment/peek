@@ -22,6 +22,30 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
 
 ## Working Conventions
 
+### Names and families
+
+Every exported function is named `pk_<family>_<detail>`: the prefix, then the family's stem,
+then what the function does or which model it is (owner, 2026-11-15, peek#7). Typing `pk_fit_`
+lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
+
+| stem | family | holds | a name of this shape |
+|---|---|---|---|
+| `records` | read and check | reading files on disk into the detection-record table, and checking it | `pk_records_read()` |
+| `events` | events | grouping detections into independent events, with a stated window | `pk_events_group()` |
+| `effort` | effort | survey effort by visit | `pk_effort_tally()` |
+| `history` | histories | detection histories by any visit definition | `pk_history_build()` |
+| `fit` | fit | one function per model | `pk_fit_occupancy()` |
+| `sim` | simulate | surveys drawn from known values, one per model | `pk_sim_occupancy()` |
+| `diag` | diagnose | checks returned with a fit | `pk_diag_gof()` |
+
+The names in the last column show the shape; the functions are named when they are written
+(peek#2, peek#3).
+
+**How to apply:** the stems are the `pk_families` vector in `R/peek-package.R`, and
+`tests/testthat/test-names.R` fails on an export that is off the scheme. A function that fits
+no family is a question for the owner, since a new stem is a new family: add the stem to
+`pk_families`, a section to `_pkgdown.yml` and a row here together.
+
 ### Nothing goes upstream to the camera-trap course
 
 Do not propose or draft anything for the camera-trap course book or its instructor (fork issues,

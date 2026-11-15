@@ -46,15 +46,15 @@ says so and the owner decides whether to have it.
 
 ## Phase 1: Names and families
 
-- [ ] Add `tests/testthat/test-names.R`: every export starts with `pk_` and its second token is
+- [x] Add `tests/testthat/test-names.R`: every export starts with `pk_` and its second token is
       one of the family stems. Show it red with a temporary bad export (`pk_bogus_x`), then remove
       the export.
-- [ ] Hold the stems in one internal vector in `R/peek-package.R`, which the test reads.
-- [ ] Add one `reference:` section per family to `_pkgdown.yml`, selected by
+- [x] Hold the stems in one internal vector in `R/peek-package.R`, which the test reads.
+- [x] Add one `reference:` section per family to `_pkgdown.yml`, selected by
       `starts_with("pk_<stem>_")`. Run `pkgdown::check_pkgdown()`. If a selector that matches no
       topic fails the check, leave the sections out, record them in CLAUDE.md, and say in peek#2
       and peek#3 that each family's first function adds its section.
-- [ ] Write "Names and families" above CLAUDE.md's marker: the prefix, the rule, the stem table
+- [x] Write "Names and families" above CLAUDE.md's marker: the prefix, the rule, the stem table
       with what each family holds, and one example per stem.
 
 ## Phase 2: The boundary
