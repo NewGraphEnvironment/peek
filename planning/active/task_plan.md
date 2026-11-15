@@ -74,8 +74,8 @@ file. soul, logic, knowledge tracked files: none.
 
 ## Phase 5 — soul `ecosystem.yml` row (soul PR)
 
-- [ ] Worktree off soul `origin/main`; add `- repo: peek`, `kind: tool`, `tagline: "Turns detection records from any survey into what was there and how often it was missed"`, `status: active` (no `showcase`/`readme`: private)
-- [ ] `uv run --script scripts/ecosystem/ecosystem_registry.py check` passes; PR opened
+- [x] Worktree off soul `origin/main`; add `- repo: peek`, `kind: tool`, `tagline: "Turns detection records from any survey into what was there and how often it was missed"`, `status: active` (no `showcase`/`readme`: private)
+- [x] `uv run --script scripts/ecosystem/ecosystem_registry.py check` passes; PR opened: NewGraphEnvironment/soul#868
 
 ## Phase 6 — Transfer peeking#44–#47 and repoint
 
