@@ -1,0 +1,154 @@
+# The fit is unmarked::occu() behind peek's interface, so each test of the numbers compares
+# against occu() called directly on the same data.
+sim_survey <- function(n_site = 120, n_visit = 5, psi = 0.6, p = 0.4, missing = 0, seed = 11) {
+  set.seed(seed)
+  pk_sim_occupancy(n_site, n_visit, psi = psi, p = p, missing = missing)
+}
+occu_direct <- function(formula, y, site = NULL, visit = NULL) {
+  unmarked::occu(formula, unmarked::unmarkedFrameOccu(y = y, siteCovs = site, obsCovs = visit))
+}
+
+test_that("a constant fit returns psi and p with intervals, as occu() gives them", {
+  skip_if_not_installed("unmarked")
+  y <- sim_survey()
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  expect_s3_class(fit, c("pk_occupancy", "pk_fit"), exact = TRUE)
+  expect_identical(fit$model, "occupancy")
+  expect_identical(fit$backend[["package"]], "unmarked")
+  expect_identical(fit$backend[["version"]], as.character(utils::packageVersion("unmarked")))
+
+  est <- fit$estimates
+  expect_s3_class(est, "data.frame")
+  expect_named(est, c("parameter", "estimate", "se", "lower", "upper"))
+  expect_identical(est$parameter, c("psi", "p"))
+  expect_true(all(est$lower < est$estimate & est$estimate < est$upper))
+
+  m <- occu_direct(~ 1 ~ 1, y)
+  expect_equal(est$estimate, unname(stats::plogis(unmarked::coef(m))), tolerance = 1e-10)
+  ci <- stats::plogis(unmarked::confint(m, type = "state", level = 0.95))
+  expect_equal(c(est$lower[1], est$upper[1]), as.vector(ci), tolerance = 1e-8)
+  expect_identical(fit$n, c(sites = 120L, visits = 600L, detections = sum(y)))
+  expect_equal(fit$loglik, -m@negLogLike, tolerance = 1e-10)
+})
+
+test_that("the estimates are on the probability scale, not the logit scale", {
+  skip_if_not_installed("unmarked")
+  fit <- pk_fit_occupancy(sim_survey(psi = 0.2, p = 0.3), nsim = 0)
+  # logit(0.2) is -1.39 and logit(0.3) is -0.85: an estimate left on the logit scale is negative
+  expect_true(all(fit$estimates$estimate > 0 & fit$estimates$estimate < 1))
+  expect_true(all(fit$coefficients$estimate < 0))
+})
+
+test_that("the interval is the level asked for", {
+  skip_if_not_installed("unmarked")
+  y <- sim_survey()
+  w95 <- with(pk_fit_occupancy(y, nsim = 0)$estimates, upper - lower)
+  w80 <- with(pk_fit_occupancy(y, level = 0.8, nsim = 0)$estimates, upper - lower)
+  expect_true(all(w80 < w95))
+  m <- occu_direct(~ 1 ~ 1, y)
+  ci80 <- stats::plogis(unmarked::confint(m, type = "det", level = 0.8))
+  fit80 <- pk_fit_occupancy(y, level = 0.8, nsim = 0)
+  expect_equal(c(fit80$estimates$lower[2], fit80$estimates$upper[2]), as.vector(ci80), tolerance = 1e-8)
+  expect_identical(fit80$level, 0.8)
+})
+
+test_that("visits with no effort are left out, as occu() leaves them out", {
+  skip_if_not_installed("unmarked")
+  y <- sim_survey(missing = 0.25)
+  expect_gt(sum(is.na(y)), 0)
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  m <- occu_direct(~ 1 ~ 1, y)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  expect_identical(fit$n[["visits"]], sum(!is.na(y)))
+})
+
+test_that("a site covariate on psi gives occu()'s coefficients and fitted values", {
+  skip_if_not_installed("unmarked")
+  set.seed(12)
+  site <- data.frame(elev = stats::rnorm(150), habitat = factor(sample(c("a", "b", "c"), 150, TRUE)))
+  y <- pk_sim_occupancy(150, 5, psi = stats::plogis(0.2 + 1.1 * site$elev), p = 0.4)
+  fit <- pk_fit_occupancy(y, psi = ~ elev + habitat, site = site, nsim = 0)
+  m <- occu_direct(~1 ~ elev + habitat, y, site = site)
+
+  co <- fit$coefficients
+  expect_named(co, c("parameter", "term", "estimate", "se", "lower", "upper"))
+  expect_identical(co$parameter, c(rep("psi", 4), "p"))
+  expect_identical(co$term, c("(Intercept)", "elev", "habitatb", "habitatc", "(Intercept)"))
+  expect_equal(co$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  expect_equal(co$se, unname(sqrt(diag(unmarked::vcov(m)))), tolerance = 1e-8)
+  # fitted psi, site by site, from our design matrix against unmarked's own
+  expect_equal(fit$fitted$psi, unmarked::predict(m, type = "state")$Predicted, tolerance = 1e-8)
+  # the estimates table gives psi at the mean of the design
+  x_bar <- colMeans(stats::model.matrix(~ elev + habitat, site))
+  expect_equal(fit$estimates$estimate[1], stats::plogis(sum(x_bar * co$estimate[1:4])), tolerance = 1e-10)
+})
+
+test_that("a visit covariate on p gives occu()'s coefficients and fitted values", {
+  skip_if_not_installed("unmarked")
+  set.seed(13)
+  effort <- matrix(stats::runif(100 * 6, 1, 7), 100, 6)
+  y <- pk_sim_occupancy(100, 6, psi = 0.6, p = stats::plogis(-2 + 0.4 * effort), missing = 0.1)
+  fit <- pk_fit_occupancy(y, p = ~ log(effort), visit = list(effort = effort), nsim = 0)
+  m <- occu_direct(~ log(effort) ~ 1, y, visit = list(effort = effort))
+  expect_identical(fit$coefficients$term, c("(Intercept)", "(Intercept)", "log(effort)"))
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  p_unmarked <- matrix(unmarked::predict(m, type = "det")$Predicted, 100, 6, byrow = TRUE)
+  expect_equal(fit$fitted$p[!is.na(y)], p_unmarked[!is.na(y)], tolerance = 1e-8)
+})
+
+test_that("p can depend on a site covariate and a visit covariate together", {
+  skip_if_not_installed("unmarked")
+  set.seed(14)
+  site <- data.frame(road = stats::rbinom(90, 1, 0.5))
+  pass <- matrix(factor(rep(1:3, each = 90)), 90, 3)
+  y <- pk_sim_occupancy(90, 3, psi = 0.7, p = c(0.6, 0.4, 0.25))
+  fit <- pk_fit_occupancy(y, p = ~ pass + road, site = site, visit = list(pass = pass), nsim = 0)
+  # called directly, unmarked says it is reading the text as a factor
+  expect_warning(
+    m <- occu_direct(~ pass + road ~ 1, y, site = site, visit = list(pass = pass)),
+    "Converting them to factors"
+  )
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  expect_identical(fit$coefficients$term, c("(Intercept)", "(Intercept)", "pass2", "pass3", "road"))
+})
+
+test_that("data that are not a detection history are refused", {
+  skip_if_not_installed("unmarked")
+  y <- sim_survey(n_site = 30)
+  expect_error(pk_fit_occupancy(as.vector(y), nsim = 0), "matrix")
+  expect_error(pk_fit_occupancy(y + 1L, nsim = 0), "0, 1")
+  expect_error(pk_fit_occupancy(y * 0.5, nsim = 0), "0, 1")
+  expect_error(pk_fit_occupancy(matrix(NA_integer_, 4, 3), nsim = 0), "visit")
+  expect_error(pk_fit_occupancy(y, level = 1.5, nsim = 0), "level")
+  expect_error(pk_fit_occupancy(y, nsim = -1), "nsim")
+})
+
+test_that("covariates that do not line up with the history are refused", {
+  skip_if_not_installed("unmarked")
+  y <- sim_survey(n_site = 30)
+  expect_error(pk_fit_occupancy(y, psi = ~elev, nsim = 0), "site")
+  expect_error(pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = 1:29), nsim = 0), "30")
+  expect_error(pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = c(NA, 2:30)), nsim = 0), "missing")
+  expect_error(pk_fit_occupancy(y, psi = ~elev, site = data.frame(other = 1:30), nsim = 0), "elev")
+  expect_error(pk_fit_occupancy(y, p = ~effort, visit = list(effort = matrix(1, 30, 4)), nsim = 0), "30 x 5")
+  expect_error(pk_fit_occupancy(y, p = ~effort, visit = list(matrix(1, 30, 5)), nsim = 0), "named")
+  eff <- matrix(1, 30, 5)
+  eff[2, 3] <- NA
+  expect_error(pk_fit_occupancy(y, p = ~effort, visit = list(effort = eff), nsim = 0), "missing")
+  expect_error(
+    pk_fit_occupancy(y, p = ~x, site = data.frame(x = 1:30), visit = list(x = matrix(1, 30, 5)), nsim = 0),
+    "both"
+  )
+  expect_error(pk_fit_occupancy(y, psi = y ~ 1, nsim = 0), "one-sided")
+})
+
+test_that("a visit covariate may be missing where there was no visit", {
+  skip_if_not_installed("unmarked")
+  y <- sim_survey(n_site = 60, missing = 0.2)
+  set.seed(15)
+  eff <- matrix(stats::runif(60 * 5, 1, 7), 60, 5)
+  eff[is.na(y)] <- NA
+  fit <- pk_fit_occupancy(y, p = ~effort, visit = list(effort = eff), nsim = 0)
+  m <- occu_direct(~effort ~ 1, y, visit = list(effort = eff))
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+})

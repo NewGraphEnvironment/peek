@@ -23,6 +23,10 @@ reference:
   desc: Fit models to detection histories.
   contents:
   - starts_with("pk_fit_")
+- title: The fit object
+  desc: What every fit returns, its tables, and predictions from it.
+  contents:
+  - pk_fit
 - title: Simulate
   desc: Simulate surveys from known values.
   contents:

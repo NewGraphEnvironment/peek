@@ -14,3 +14,9 @@
   retitled and narrowed; #11 to #14 filed and attached to #9; #9's table reordered (#3, #11 to
   #14, #2, #5, #4, #8: the order of #11 to #14 against #2 is mine, not the owner's); #8's bar
   names the five issues, and its flip step 3 is now "remove `noindex`".
+- Phase 1 done: `pk_sim_occupancy()`, the fit object (`R/fit-object.R`: constructor, `print()`,
+  `predict()`), `pk_fit_occupancy()`. Tests written first and seen red ("could not find
+  function"), then 126 passing; lintr 0; `check_pkgdown()` clean with a "The fit object" section.
+  Two departures from the plan's wording, both small: the diagnostics table has a `parameter`
+  column (a boundary check is per parameter), and a site with no visit at all is left out of a
+  fit with a warning (unmarked drops it silently).

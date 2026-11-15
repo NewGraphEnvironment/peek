@@ -1,0 +1,60 @@
+# A Wald interval taken on the logit scale and returned on the probability scale, with the
+# standard error moved across by the delta method. Every fit's intervals come from here, so
+# the level is applied in one place. A standard error that is not finite gives an estimate
+# with no interval.
+wald_logit <- function(eta, se_eta, level) {
+  z <- stats::qnorm(1 - (1 - level) / 2)
+  est <- stats::plogis(eta)
+  ok <- is.finite(se_eta)
+  se_eta[!ok] <- NA_real_
+  data.frame(
+    estimate = est,
+    se = se_eta * est * (1 - est),
+    lower = stats::plogis(eta - z * se_eta),
+    upper = stats::plogis(eta + z * se_eta)
+  )
+}
+
+# The same interval left on the link scale, for the coefficient table.
+wald_link <- function(eta, se_eta, level) {
+  z <- stats::qnorm(1 - (1 - level) / 2)
+  se_eta[!is.finite(se_eta)] <- NA_real_
+  data.frame(estimate = eta, se = se_eta, lower = eta - z * se_eta, upper = eta + z * se_eta)
+}
+
+# A one-sided formula, or an error that names the argument.
+check_formula <- function(x, x_name) {
+  if (!inherits(x, "formula") || length(x) != 2L) {
+    chk::abort_chk("`", x_name, "` must be a one-sided formula, such as `~ 1` or `~ elev`.")
+  }
+  invisible(x)
+}
+
+formula_rhs <- function(x) {
+  paste(deparse(x[[2]], width.cutoff = 500L), collapse = " ")
+}
+
+# The design matrix of one part of a model, with what `predict()` needs to rebuild it for new
+# values. `data` has one row per row of the design. Missing values pass through as `NA` rows,
+# so the caller decides which rows may be missing.
+design_build <- function(formula, data) {
+  mf <- stats::model.frame(formula, data, na.action = stats::na.pass)
+  tt <- stats::terms(mf)
+  list(
+    x = stats::model.matrix(tt, mf),
+    terms = tt,
+    xlev = stats::.getXlevels(tt, mf),
+    formula = formula
+  )
+}
+
+# Say which package a wrapped fit needs, when it is not installed.
+check_backend <- function(package) {
+  if (!requireNamespace(package, quietly = TRUE)) {
+    chk::abort_chk(
+      "This fit needs the ", package, " package, which is not installed. ",
+      "Install it with `pak::pak(\"", package, "\")`."
+    )
+  }
+  invisible(package)
+}

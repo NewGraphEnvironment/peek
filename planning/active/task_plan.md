@@ -111,21 +111,21 @@ Declined here, with the reason:
 
 ## Phase 1: Simulate and fit
 
-- [ ] Tests first, red: `test-pk_sim_occupancy.R`, `test-pk_fit_occupancy.R`,
+- [x] Tests first, red: `test-pk_sim_occupancy.R`, `test-pk_fit_occupancy.R`,
       `test-fit-object.R`.
-- [ ] `pk_sim_occupancy()`: a sites x visits 0/1 matrix from known psi and p, base R only, with
+- [x] `pk_sim_occupancy()`: a sites x visits 0/1 matrix from known psi and p, base R only, with
       the truth attached. Arguments for the hard cases: p by visit, site-level psi and p from a
       covariate, visits with no effort (`NA`), and closure broken (a site's state changes
       between visits).
-- [ ] The fit object (`R/fit-object.R`, internal constructor, class `pk_fit`): `model`,
+- [x] The fit object (`R/fit-object.R`, internal constructor, class `pk_fit`): `model`,
       `backend` and its version, `estimates` (parameter, estimate, se, lower, upper, on the
       probability scale, with the link-scale coefficients and `vcov` kept), `diagnostics`
       (check, value, limit, pass, note), `n`. Methods `print()` and `predict()`; the Wald
       interval written once. A `reference:` section for the methods in `_pkgdown.yml`.
-- [ ] `pk_fit_occupancy(y, psi = ~1, p = ~1, site = NULL, visit = NULL)`: wraps
+- [x] `pk_fit_occupancy(y, psi = ~1, p = ~1, site = NULL, visit = NULL)`: wraps
       `unmarked::occu()`; `site` is one row per site, `visit` a named list of sites x visits
       matrices.
-- [ ] `devtools::document()`, lintr, `check_pkgdown()`, `devtools::test()`; commit.
+- [x] `devtools::document()`, lintr, `check_pkgdown()`, `devtools::test()`; commit.
 
 ## Phase 2: Diagnostics returned with every fit
 
