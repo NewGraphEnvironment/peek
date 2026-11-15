@@ -74,3 +74,24 @@ about them. What each came to:
 | lintr `object_usage_linter`: "no visible global function definition" for functions added on the branch | install the branch first; lintr reads the installed package |
 | unmarked: "obsCovs contains characters. Converting them to factors." | pass visit covariates as a data frame with text already made a factor |
 | A test's oracle (`occu()` from its default start) was itself a false boundary fit | the oracle is `occu()` started at the fit, which stays there with a higher likelihood |
+
+## Recovery, first measurement (1,000 replicates, seed 20261115, 2026-11-15)
+
+Run before the tests' assertions were written; the logged 2,000-replicate run is Phase 4's.
+
+| design | kind | psi bias | psi coverage | fits flagged | note |
+|---|---|---|---|---|---|
+| camera_weeks | standard | +0.000 | 0.953 | 0 | p -0.002, 0.943 |
+| pcr_visits | standard | -0.001 | 0.960 | 0 | p +0.001, 0.936 |
+| drops | standard | +0.001 | 0.950 | 0 | p -0.000, 0.939 |
+| long_weak | standard | +0.009 | 0.962 | 0 | the design where `occu()` alone stops at psi = 1 |
+| covariates | standard | -0.003, +0.006, +0.011 at elev -1, 0, 1 | 0.957 to 0.966 | 0 | p at 2 and 7 days: -0.002, -0.002 |
+| low_p | hard | +0.125 (rest -0.026) | 0.916 (rest 0.882) | 0.288 | boundary on psi in 0.285 |
+| small | hard | +0.043 | 0.983 | 0.019 | no check flags it |
+| rare | hard | +0.027 (MCSE 0.004) | 0.978 | 0.014 | no check flags it |
+| closure | hard | +0.274 against occupancy at a visit; -0.067 against sites ever used | 0.054; 0.568 | 0.112 | |
+| falling_p | hard | +0.058 | 0.993 | 0.004 | one p for three passes at 0.6, 0.4, 0.2 |
+| falling_p_by_pass | hard | +0.003 | 0.954 | 0.001 | meets the bar |
+
+Goodness of fit, 40 surveys each with 39 simulated surveys: rejected at 0.05 in 0 where the
+model holds, 15 where half the sites have p 0.6 and half 0.1, 4 under broken closure.

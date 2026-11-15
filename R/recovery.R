@@ -1,0 +1,95 @@
+# The recovery harness: does a fit recover the values a survey was simulated from?
+#
+# A design is a list of
+#   kind         "standard" (inside the range we run, held to the bar) or "hard"
+#   description  one line saying what survey this is
+#   simulate     function() returning one simulated survey
+#   fit          function(sim) returning a pk_fit
+#   targets      function(fit, sim) returning a data frame with one row per quantity held to
+#                account: parameter, truth, estimate, lower, upper
+# A model's designs are the list `recovery_designs_<model>()` returns, in
+# `R/recovery-<model>.R`. The tests and `data-raw/recovery_run.R` both read them from there,
+# so a design exists once.
+#
+# Internal: nothing here is exported, and nothing is documented with roxygen, so the pkgdown
+# site has no page for it.
+
+# The bar, set at peek#3's plan gate (owner, 2026-11-15): on a standard design the mean
+# estimate is within `bias` of the truth and the interval covers the truth in at least
+# `coverage` of fits.
+recovery_bar <- c(bias = 0.02, coverage = 0.90)
+
+# One TRUE or FALSE per row of a run's summary. A row with no number does not meet the bar.
+recovery_meets_bar <- function(summary, bar = recovery_bar) {
+  ok <- abs(summary$bias) <= bar[["bias"]] & summary$coverage >= bar[["coverage"]]
+  !is.na(ok) & ok
+}
+
+recovery_designs <- function(model) {
+  f <- get0(paste0("recovery_designs_", model), envir = topenv(), mode = "function")
+  if (is.null(f)) chk::abort_chk("No recovery designs are defined for the model ", model, ".")
+  f()
+}
+
+# Simulate `reps` surveys of one design, fit each, and summarise.
+#
+# Who is counted: every fit returned counts toward `bias` and `coverage`; a fit whose
+# interval is missing counts as not covering; a fit that raised an error is counted in
+# `errors` and nowhere else. The `_rest` columns are the same quantities among fits with no
+# failed check. `flags` is the share of returned fits each check failed, and `any` the share
+# with at least one.
+recovery_run <- function(model, design, reps = 1000, seed = 1) {
+  if (is.list(design)) {
+    d <- design
+    design <- NA_character_
+  } else {
+    designs <- recovery_designs(model)
+    if (!design %in% names(designs)) {
+      chk::abort_chk(
+        "The model ", model, " has no design ", design, ". It has: ", paste(names(designs), collapse = ", "), "."
+      )
+    }
+    d <- designs[[design]]
+  }
+  set.seed(seed)
+  rows <- vector("list", reps)
+  checks <- vector("list", reps)
+  errors <- 0L
+  for (r in seq_len(reps)) {
+    sim <- d$simulate()
+    fit <- tryCatch(suppressWarnings(d$fit(sim)), error = function(e) NULL)
+    if (is.null(fit)) {
+      errors <- errors + 1L
+      next
+    }
+    diag <- fit$diagnostics
+    failed <- !is.na(diag$pass) & !diag$pass
+    rows[[r]] <- cbind(d$targets(fit, sim), flagged = any(failed))
+    key <- ifelse(is.na(diag$parameter), diag$check, paste0(diag$check, ": ", diag$parameter))
+    checks[[r]] <- data.frame(check = c("any", key), failed = c(any(failed), failed))
+  }
+  est <- do.call(rbind, rows)
+  n_fit <- reps - errors
+  summary <- do.call(rbind, lapply(split(est, factor(est$parameter, unique(est$parameter))), function(x) {
+    err <- x$estimate - x$truth
+    covered <- !is.na(x$lower) & !is.na(x$upper) & x$lower <= x$truth & x$truth <= x$upper
+    rest <- !x$flagged
+    data.frame(
+      parameter = x$parameter[1], truth = mean(x$truth), mean = mean(x$estimate), bias = mean(err),
+      mcse = stats::sd(err) / sqrt(nrow(x)), coverage = mean(covered), n = nrow(x),
+      bias_rest = if (any(rest)) mean(err[rest]) else NA_real_,
+      coverage_rest = if (any(rest)) mean(covered[rest]) else NA_real_,
+      n_rest = sum(rest)
+    )
+  }))
+  rownames(summary) <- NULL
+  all_checks <- do.call(rbind, checks)
+  flags <- stats::aggregate(failed ~ check, all_checks, function(v) sum(v) / n_fit)
+  names(flags)[2] <- "share"
+  flags <- flags[match(unique(all_checks$check), flags$check), ]
+  rownames(flags) <- NULL
+  list(
+    model = model, design = design, kind = d$kind, description = d$description,
+    reps = as.integer(reps), seed = seed, errors = errors, summary = summary, flags = flags
+  )
+}

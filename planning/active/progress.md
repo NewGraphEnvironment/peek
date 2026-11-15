@@ -28,3 +28,7 @@
   fixed (two starting points). Phase 3 rewritten with fixed design numbers before any recovery
   result; live replicates raised from the gate's 300 to 1,000, the bar unchanged (to report).
 - Next: Phase 3.
+- Phase 3 done: the harness (`R/recovery.R`), eleven occupancy designs
+  (`R/recovery-occupancy.R`), `test-recovery.R` (the harness on a stub with known bias and
+  coverage) and `test-recovery-occupancy.R` (live, 1,000 replicates a design). 399 tests pass
+  in 3 min 32 s. Every standard design meets the bar.

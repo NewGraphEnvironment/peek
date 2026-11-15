@@ -166,13 +166,13 @@ cannot do, said in `research/recovery.md`: tell 95% coverage from 91%.
 counts as not covering, and a fit that raised an error is counted apart. "Among the rest" means
 fits with no failed check.
 
-- [ ] The harness (`R/recovery.R`, internal): `recovery_run(model, design, reps, seed)` returning
+- [x] The harness (`R/recovery.R`, internal): `recovery_run(model, design, reps, seed)` returning
       bias, interval coverage, the same among fits with no failed check, and the share of fits
       each check flagged; the designs for a model in `R/recovery-<model>.R`, each marked
       standard or hard. Tests and `data-raw/` both read them, so a design exists once.
-- [ ] Tests first, red: `test-recovery.R` (the harness on a stub model whose bias and coverage
+- [x] Tests first, red: `test-recovery.R` (the harness on a stub model whose bias and coverage
       are known by construction) and `test-recovery-occupancy.R`.
-- [ ] Standard designs, each held to the bar (mean within 0.02, coverage at least 0.90), and on
+- [x] Standard designs, each held to the bar (mean within 0.02, coverage at least 0.90), and on
       each the share of fits with any failed check at most 0.05:
   - `camera_weeks`: 100 sites x 8 visits, psi 0.5, p 0.3;
   - `pcr_visits`: 175 x 3, psi 0.4, p 0.7;
@@ -181,7 +181,7 @@ fits with no failed check.
   - `covariates`: 150 x 8 with a tenth of visits missing, logit psi = elev, logit p =
     -1.8 + 0.6 log(days) with days 1 to 7. The bar is held on psi predicted at elev -1, 0 and 1
     and p predicted at 2 and 7 days.
-- [ ] Hard cases, each asserting what is measured (direction, and a flag where one exists):
+- [x] Hard cases, each asserting what is measured (direction, and a flag where one exists):
   - `low_p`: 100 x 3, psi 0.5, p 0.1. Many fits on the boundary and flagged; overall bias
     positive; the bias among the rest stated with its sign;
   - `small`: 20 x 5, psi 0.5, p 0.3. Bias positive and outside the bar; stated;
@@ -192,9 +192,17 @@ fits with no failed check.
   - `falling_p`: 150 x 3, psi 0.7, p 0.6, 0.4, 0.2. psi from the constant-p fit is biased
     high; `p ~ pass` meets the bar. This is p that differs by visit, not depletion: it has no
     abundance and no dependence between passes, so peeking#6's question stays with #12.
-- [ ] Goodness of fit checked by simulation at small size: it rejects at about its level under
+- [x] Goodness of fit checked by simulation at small size: it rejects at about its level under
       the model it was fitted with and mostly under strong unmodelled heterogeneity in p.
-- [ ] Time the recovery tests with `date -u`; commit.
+- [x] Time the recovery tests with `date -u`; commit.
+
+Measured at 1,000 replicates (2026-11-15), and two expectations above corrected by it:
+every standard design meets the bar (largest bias +0.011, lowest coverage 0.936, no fit
+flagged). Under broken closure psi is **not** close to the share of sites ever used: it is 0.067
+below it, and 0.274 above occupancy at a visit. The goodness-of-fit check does **not** mostly
+reject under unmodelled heterogeneity: 15 of 40 surveys with half the sites at p 0.6 and half
+at 0.1, against 0 of 40 where the model holds and 4 of 40 under broken closure. The whole test
+suite takes 3 min 32 s (23:28:30 to 23:32:02 UTC), about 3 min of it these tests.
 
 ## Phase 4: Show each guard red, and log the evidence
 
