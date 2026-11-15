@@ -65,3 +65,35 @@ Blocks #2 and #3. Relates to #4, #5, NewGraphEnvironment/soul#605, NewGraphEnvir
   reader. Whether knowledge keeps catch per pass was not measured; it goes to #2's gate.
 - Species-name lookups in peeking (`species_table.R`, rgbif, iNaturalist) fit no family and are
   fetches by the boundary rule. Open, for #2.
+
+## The decision rule, written before any measurement was read (2026-11-15)
+
+**Use** means peek calls it directly and lists it in `Imports`. **Wrap** means peek's own
+function is the interface and the package is one backend, in `Suggests`. **Build** means we
+write it.
+
+Disqualified from *use* by any one of:
+
+- no public source, or no stated licence, or a licence that bars redistribution or commercial use;
+- archived, or the repo measured is a fork or mirror and not the package's home;
+- a CRAN check ERROR on any flavor on the day measured;
+- no commit by a person in 12 months and no CRAN publication in 24;
+- a system library beyond a compiler (JAGS, the Stan toolchain): such a package is never an
+  import, so it is wrap at most;
+- not on CRAN, unless it is our own: an off-CRAN import needs `Remotes:` and bars peek from
+  CRAN later.
+
+Among what survives: on CRAN with clean checks, tests present, and outside issues answered is
+*use*. Every fitting package is *wrap* at most, because a peek fit object carries peek's
+diagnostics whatever fitted it, and each is provisional until peek#3's recovery test.
+
+*Build* when what peek needs is small enough to hold and test ourselves (a closed-form
+likelihood, a reader for a format we already parse), or when every candidate is disqualified.
+Its cost is sized by what peeking has already written: `nll_product()` in `goccu_check.R`, the
+readers in `wi_bundle_read.R`, the checks in `wi_checks.R`.
+
+## Errors Encountered (continued)
+
+| Error | Resolution |
+|-------|------------|
+| `$ operator is invalid for atomic vectors` on `desc$message` | `gh::gh(.accept = "application/vnd.github.raw")` returns a raw vector, not a list: `rawToChar()` |

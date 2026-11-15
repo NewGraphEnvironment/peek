@@ -74,6 +74,13 @@ says so and the owner decides whether to have it.
     provenance.
 - [x] Update the "Scaffold only" line in CLAUDE.md's Repository Context to match.
 
+## Phase 2b: Where peeking's functions go (added by the plan review, G1)
+
+- [ ] Add a function-to-stem map to `research/boundary.md`: each group of peeking's functions
+      goes to a stem, out of peek, or to the owner as a question. No stem is added here.
+- [ ] Say in CLAUDE.md that a documented topic outside the seven sections fails
+      `check_pkgdown()` (Ac2), and that flick's schema in crate is planned (A3).
+
 ## Phase 3: Measure the candidates
 
 - [ ] `data-raw/dependencies_candidates.csv`: one row per candidate with its role (reading,
@@ -93,8 +100,10 @@ says so and the owner decides whether to have it.
     published coverage where there is any (else "not published"), `SystemRequirements`,
     `LinkingTo` and `NeedsCompilation` (JAGS, Stan, TMB);
   - **licence** and its fit with MIT.
-- [ ] Read each candidate's NEWS by hand for breaking API changes between versions (a script
-      cannot judge this), and record what was read.
+- [ ] Read NEWS by hand for breaking API changes, for the candidates recommended use or wrap
+      (review S1: not all 51), and record what was read.
+- [ ] Add what the review found missing (G2, G4): r-universe presence and reverse dependencies,
+      codecov's stamp, system requirements through hard dependencies, repo visibility.
 - [ ] Reproduce the Poisson same-day push (26 repos on 2026-10-13) from the script's own output,
       as the check that the sweep rule works.
 - [ ] Spot-check three candidates' rows by hand against their CRAN and GitHub pages.
@@ -114,9 +123,11 @@ says so and the owner decides whether to have it.
 - [ ] Edit peek#2's body: names follow the scheme; the schema is registered in crate.
 - [ ] Edit peek#3's body: each fitting candidate's provisional recommendation, and the recovery
       test as the step that confirms or replaces it.
-- [ ] File a crate issue, "Detection-record schema: one row per detection, for peek", opening
-      with the if-we-do and if-we-never lines; attach it to its track. Its draft is shown in the
-      final report.
+- [ ] Draft the crate issue, "Detection-record schema: one row per detection". crate is public
+      (review B1), so the draft names nothing private, is shown to the owner in the final report,
+      and is filed with peek#2 once the columns exist. Not filed here.
+- [ ] Point peek#5 at the reading rows it shares with this survey, and peek#8 at the
+      visibility column (review G4).
 - [ ] Edit soul#605's peek rows (prefix `pk_`, schema home settled) and point soul#869 at
       `research/dependencies.md` as its worked example.
 - [ ] Update peek#9's member table.
@@ -127,6 +138,13 @@ says so and the owner decides whether to have it.
 - [ ] `crate` goes into `Imports` with the first function that reads the schema (peek#2), not
       here: an unused import is a check NOTE.
 - [ ] `research/` is reviewed for what it names before peek goes public (peek#8, step 1).
+
+## Plan review (2026-11-15)
+
+`planning/active/review-plan.md` holds the Plan agent's findings and what each changed. The
+decision rule it asked for (G3) is in `findings.md`, written before any measurement was read.
+Issue bodies edited before the merge name `research/dependencies.md` by path, with no link to
+main (O1).
 
 ## Validation
 
