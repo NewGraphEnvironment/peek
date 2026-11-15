@@ -90,10 +90,10 @@ file. soul, logic, knowledge tracked files: none.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`): 3 rounds + enumeration
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 - `devtools::document()`, `devtools::test()`, `devtools::check()` → 0 errors, 0 warnings, notes explained
