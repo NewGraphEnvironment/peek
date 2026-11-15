@@ -46,14 +46,14 @@ file. soul, logic, knowledge tracked files: none.
 
 ## Phase 1 — Package skeleton
 
-- [ ] `DESCRIPTION` (decision 2), `Config/testthat/edition: 3`, `Roxygen: list(markdown = TRUE)`, `Depends: R (>= 4.1)`, `Suggests: testthat (>= 3.0.0)`
-- [ ] `LICENSE` + `LICENSE.md` via `usethis::use_mit_license("New Graph Environment Ltd.")`
-- [ ] `R/peek-package.R` (`"_PACKAGE"`); `NAMESPACE` + `man/` from `devtools::document()`
-- [ ] `tests/testthat.R` via `usethis::use_testthat(edition = 3)`
-- [ ] `.Rbuildignore` (flooded's list, incl. `^research$`, `^planning$`, `^\.claude$`, `^CITATION\.cff$`, `^pkgdown$`, `^dev$`, `^data-raw$`), `.gitignore`, `.lintr` (r-packages.md config), `peek.Rproj`
-- [ ] `NEWS.md` (`# peek 0.0.0.9000` — package scaffold)
-- [ ] `README.md` per `readme.md`: what it is (tagline + one or two sentences on the decision it informs), status (private, under development; goes public on a well-tested release), install via `pak::pak("NewGraphEnvironment/peek")`
-- [ ] `dev/dev.R` recording each setup step; `data-raw/make_hexsticker.R` from soul's template, run → `man/figures/logo.png`
+- [x] `DESCRIPTION` (decision 2), `Config/testthat/edition: 3`, `Roxygen: list(markdown = TRUE)`, `Depends: R (>= 4.1)`, `Suggests: testthat (>= 3.0.0)`
+- [x] `LICENSE` + `LICENSE.md` via `usethis::use_mit_license("New Graph Environment Ltd.")`
+- [x] `R/peek-package.R` (`"_PACKAGE"`); `NAMESPACE` + `man/` from `devtools::document()`
+- [x] `tests/testthat.R` via `usethis::use_testthat(edition = 3)`
+- [x] `.Rbuildignore` (flooded's list, incl. `^research$`, `^planning$`, `^\.claude$`, `^CITATION\.cff$`, `^pkgdown$`, `^dev$`, `^data-raw$`), `.gitignore`, `.lintr` (r-packages.md config), `peek.Rproj`
+- [x] `NEWS.md` (`# peek 0.0.0.9000` — package scaffold)
+- [x] `README.md` per `readme.md`: what it is (tagline + one or two sentences on the decision it informs), status (private, under development; goes public on a well-tested release), install via `pak::pak("NewGraphEnvironment/peek")`
+- [x] `dev/dev.R` recording each setup step; `data-raw/make_hexsticker.R` from soul's template, run → `man/figures/logo.png`
 
 ## Phase 2 — CI and pkgdown, not published
 
