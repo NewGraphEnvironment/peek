@@ -120,19 +120,29 @@ says so and the owner decides whether to have it.
 
 ## Phase 5: Carry the decisions to the issues that depend on them
 
-- [ ] Edit peek#2's body: names follow the scheme; the schema is registered in crate.
-- [ ] Edit peek#3's body: each fitting candidate's provisional recommendation, and the recovery
+- [x] Edit peek#2's body: names follow the scheme; the schema is registered in crate.
+- [x] Edit peek#3's body: each fitting candidate's provisional recommendation, and the recovery
       test as the step that confirms or replaces it.
-- [ ] Draft the crate issue, "Detection-record schema: one row per detection". crate is public
+- [x] Draft the crate issue, "Detection-record schema: one row per detection". crate is public
       (review B1), so the draft names nothing private, is shown to the owner in the final report,
       and is filed with peek#2 once the columns exist. Not filed here.
-- [ ] Point peek#5 at the reading rows it shares with this survey, and peek#8 at the
+- [x] Point peek#5 at the reading rows it shares with this survey, and peek#8 at the
       visibility column (review G4).
-- [ ] Edit soul#605's peek rows (prefix `pk_`, schema home settled) and point soul#869 at
+- [x] Edit soul#605's peek rows (prefix `pk_`, schema home settled) and point soul#869 at
       `research/dependencies.md` as its worked example.
-- [ ] Update peek#9's member table.
+- [x] Update peek#9's member table.
 
 ## Owed at the end (reported, done after merge)
+
+- [ ] The three function groups with no family (covariates, writing records out, tables made from
+      a fit): the owner's call, asked in the final report and carried in #3, #4 and #5.
+- [ ] The crate issue for the detection-record schema: drafted, shown to the owner, filed with #2.
+- [x] flick's scaffold (owner, 2026-11-15: flick will exist soon, and soul#605 holds its
+      planning): written into soul#605's member table as three rows, the scaffold first.
+- [ ] `data-raw/dependencies_candidates.csv` gains flick's repo once it exists, and the survey is
+      measured again.
+- [ ] The CRAN check clause of the rule counts a one-day ERROR: change it to one that persists
+      (said in `research/dependencies.md` and soul#869).
 
 - [ ] Any Poisson conversation the survey flags: the owner's call.
 - [ ] `crate` goes into `Imports` with the first function that reads the schema (peek#2), not
@@ -148,10 +158,10 @@ main (O1).
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
