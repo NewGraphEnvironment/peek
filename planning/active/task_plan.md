@@ -59,20 +59,20 @@ says so and the owner decides whether to have it.
 
 ## Phase 2: The boundary
 
-- [ ] Walk every `kind: tool` row of soul's `ecosystem.yml` (origin/main) and soul#605's planned
+- [x] Walk every `kind: tool` row of soul's `ecosystem.yml` (origin/main) and soul#605's planned
       packages (bag, chef, flick). For each, read its exports and the above-marker part of its
       CLAUDE.md where one exists, and record whether peek would repeat anything. peeking#48 step 8
       checked four packages only.
-- [ ] Write `research/boundary.md`: one row per tool with the verdict (no overlap, peek reads
+- [x] Write `research/boundary.md`: one row per tool with the verdict (no overlap, peek reads
       from it, peek hands to it), and the one-subject statement.
-- [ ] Write "Boundary" above CLAUDE.md's marker:
+- [x] Write "Boundary" above CLAUDE.md's marker:
   - in: files on disk (fetching is bag's, images and their metadata are flick's);
   - interface: one detection-record table, source-blind downstream, schema in crate;
   - out: tidy tables and fit objects carrying their diagnostics, never formatted tables, maps
     or prose (chef, gq, logic#90);
   - covariates: read from link, fresh, wet, flooded, drift and knowledge, with each source's
     provenance.
-- [ ] Update the "Scaffold only" line in CLAUDE.md's Repository Context to match.
+- [x] Update the "Scaffold only" line in CLAUDE.md's Repository Context to match.
 
 ## Phase 3: Measure the candidates
 

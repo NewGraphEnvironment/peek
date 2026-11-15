@@ -9,7 +9,8 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
 **Repository:** NewGraphEnvironment/peek
 **Primary Language:** R
 
-- Scaffold only (peek#1): no functions yet. The work is in this repo's open issues, transferred
+- No functions yet. peek#1 scaffolded the package and peek#7 set its names, families and
+  boundary (Working Conventions, below). The work is in this repo's open issues, transferred
   from peeking: the core pipeline, models shown to recover known values, report outputs, and the
   platforms and standards it reads and writes.
 - **The pkgdown site builds in CI and never deploys** (`deploy: false` in
@@ -45,6 +46,26 @@ The names in the last column show the shape; the functions are named when they a
 `tests/testthat/test-names.R` fails on an export that is off the scheme. A function that fits
 no family is a question for the owner, since a new stem is a new family: add the stem to
 `pk_families`, a section to `_pkgdown.yml` and a row here together.
+
+### Boundary: one subject
+
+peek turns detection records into what was there and how often it was missed, and nothing else
+(NewGraphEnvironment/soul#605, rule 1; owner, 2026-11-15, peek#7).
+
+- **In: files on disk.** Fetching them is bag's, and a lookup over the network is a fetch.
+  Camera images and their metadata are flick's.
+- **Interface: one detection-record table.** Camera days, electrofishing passes and PCR
+  replicates all become visits and replicates, and no step after the read can tell which it
+  was. The schema lives in crate; peek reads to that shape with crate's functions.
+- **Out: tidy tables, and fit objects that carry their diagnostics.** Never a formatted table,
+  a map or prose: chef and gq render those, and report assembly is NewGraphEnvironment/logic#90.
+- **Covariates are read** from link, fresh, wet, flooded, drift and knowledge, with provenance
+  taken from each source.
+
+**How to apply:** before writing a function, check it against `research/boundary.md`, which
+holds every ecosystem tool's relation to peek and the questions still open. knowledge already
+reads the FDIS export and the Fish Data Submission workbooks into site visits, so a fish reader
+here starts from that question, not from a new parser.
 
 ### Nothing goes upstream to the camera-trap course
 

@@ -54,3 +54,14 @@ Blocks #2 and #3. Relates to #4, #5, NewGraphEnvironment/soul#605, NewGraphEnvir
 
 | Error | Resolution |
 |-------|------------|
+
+## Boundary walk (2026-11-15)
+
+- 29 `kind: tool` rows in soul's `ecosystem.yml` at origin/main, plus flick (planned, no repo).
+  peek has no row yet (soul#868).
+- One real adjacency: knowledge reads the FDIS export and the Fish Data Submission workbooks into
+  site visits with catch, presence, absence and effort (`knw_fdis_species()`, `knw_fiss_visits()`).
+  Its subject differs (no model of what was missed) but the reading overlaps #2's planned FDIS
+  reader. Whether knowledge keeps catch per pass was not measured; it goes to #2's gate.
+- Species-name lookups in peeking (`species_table.R`, rgbif, iNaturalist) fit no family and are
+  fetches by the boundary rule. Open, for #2.
