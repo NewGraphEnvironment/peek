@@ -1,0 +1,56 @@
+# Findings — Function names, families and boundaries, and a survey of the packages peek could build on (#7)
+
+## Issue context
+
+**If we do it:** every function in #2 and #3 gets a name and a home from one agreed scheme. Each dependency is taken because it was measured against the alternatives, including writing our own. **If we never do:** #2 and #3 start in parallel and each picks its own names, its own idea of a "survey", and whichever model package its author knows.
+
+## Problem
+
+Nothing in peek says how functions are named or grouped, where peek stops and the rest of the ecosystem starts, or how candidate packages are chosen. NewGraphEnvironment/peeking#48 step 8 checked only four packages (knowledge, ngr, chef and fpr) against what peek might repeat. Two of those are on their way out under NewGraphEnvironment/soul#605: ngr is retiring and fpr is going back to fish passage only. #3 also says fits are "wrapped rather than rewritten", which decides the build-or-wrap question before anything has been measured.
+
+## Proposed Solution
+
+### 1. Names and families
+- **Prefix and word order.** Our siblings use a short prefix (`fl_`, `lnk_`, `frs_`, `wet_`, `bag_`, `chf_`, `flk_`). Pick peek's (`pk_`?) and one rule for word order.
+- **Families** follow the pipeline: read and check, events and effort, histories, fit, simulate, diagnose. Each gets a name stem and a `reference:` section in `_pkgdown.yml`.
+
+### 2. The boundary: one subject (NewGraphEnvironment/soul#605, rule 1)
+peek turns detection records into what was there and how often it was missed.
+- **In:** files on disk. Fetching them belongs to bag; camera images and their metadata belong to flick.
+- **Interface:** a single detection-record table that no step downstream can trace back to its source. Camera days, electrofishing passes and PCR replicates all become visits and replicates. Decide whether its schema lives in crate, next to flick's photo-table schema.
+- **Out:** tidy tables, and fit objects that carry their diagnostics. Never formatted tables, maps or prose: chef and gq render those, and report assembly is NewGraphEnvironment/logic#90.
+- **Covariates:** read from link, fresh, wet, flooded, drift and knowledge, with provenance taken from each source.
+- Check every tool row in soul's `ecosystem.yml`, plus soul#605's planned packages, for anything peek would repeat.
+
+### 3. The dependency survey: use, wrap, or build our own
+Explore every option. Take the best tool to build on, and write our own when a fresh start gives better quality. Measure each candidate:
+- **Activity, measured, not inferred from the last push.**
+  - Commits by people (not bots or org-wide sweeps), releases and tags, and how quickly issues and pull requests get answered.
+  - Whether the repo is the package's real home, and not a fork or mirror of one maintained elsewhere.
+  - Whether anyone uses it: CRAN or r-universe presence, downloads, and reverse dependencies.
+  - Poisson Consulting pushed 26 of its active public repos on the same day (2026-10-13), so the last-push date says nothing about whether a package is maintained.
+- **Build quality:** CRAN check results across platforms, whether it has tests and how much they cover, compiled or system dependencies (JAGS, Stan, TMB), and breaking API changes between versions.
+- **Licence**, and its fit with ours.
+- **For a model:** whether it recovers known values in #3's simulations. That is the deciding test.
+
+Candidates, as a start:
+- **Reading:** camtraptor, camtrapR, wildrtrax, rgbif, naturecounts, and Poisson Consulting's bisonpictools (wood bison camera-trap data, with shinybisonpic and runbisonpic).
+- **Fitting:** unmarked, ubms, spOccupancy, overlap, activity, iNEXT, and Poisson's model-builder family:
+  - embr, jmbr, smbr/smbr2 and tmbr, for fitting in JAGS, Stan and TMB;
+  - mcmcr, mcmcderive and universals, for working with posterior samples;
+  - term and nlist, for parameter names and numeric lists;
+  - extras, newdata and rescale, as helpers.
+- **Simulation:** ssdsims, as a worked example of testing by simulation.
+- **Argument checks:** chk.
+- **Our own:** crate, bag, flick.
+
+Poisson are collaborators. Where a conversation with them would settle a question faster than measuring, the survey says so; the owner decides whether to have it.
+
+**Output:** `research/dependencies.md`, one row per candidate with the measurements and a use, wrap or build recommendation, re-measurable later. The naming and boundary decisions go above CLAUDE.md's marker. Both are settled at this issue's plan gate.
+
+Blocks #2 and #3. Relates to #4, #5, NewGraphEnvironment/soul#605, NewGraphEnvironment/soul#869, NewGraphEnvironment/logic#90, NewGraphEnvironment/peeking#48
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
