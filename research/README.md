@@ -1,0 +1,13 @@
+# Research
+
+What is known about peek's design, kept current. Each file is one topic, revised in place;
+`git log --follow` is its history. The story of the work that found it is in
+`planning/archive/`, and the measurements are in `data-raw/logs/`.
+
+| file | what it covers |
+|---|---|
+| [`boundary.md`](boundary.md) | Where peek stops: its one subject, every ecosystem tool's relation to it, where peeking's functions go, and the questions still open |
+| [`dependencies.md`](dependencies.md) | Every package peek could build on, measured, with a use, wrap or build recommendation |
+| [`dependencies.csv`](dependencies.csv) | The measurements behind `dependencies.md`, one row per candidate, written by `data-raw/dependencies_measure.R` |
+
+Naming: `<topic>.md`, revised in place, from 2026-11-15.

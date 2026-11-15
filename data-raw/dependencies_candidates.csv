@@ -1,0 +1,52 @@
+package,role,origin,repo
+camtraptor,reading,issue,inbo/camtraptor
+camtrapdp,reading,search,
+R2camtrapdp,reading,search,
+frictionless,reading,search,
+camtrapR,reading,issue,
+wildrtrax,reading,issue,ABbiodiversity/wildRtrax
+rgbif,reading,issue,
+naturecounts,reading,issue,BirdsCanada/naturecounts
+bisonpictools,reading,issue,poissonconsulting/bisonpictools
+own:reading,reading,own,
+unmarked,fitting,issue,
+ubms,fitting,issue,
+spOccupancy,fitting,issue,
+flocker,fitting,search,
+occumb,fitting,search,
+eDNAoccupancy,fitting,search,RobertDorazio/eDNAoccupancy
+msocc,fitting,search,StrattonCh/msocc
+nimbleEcology,fitting,search,
+detect,fitting,search,
+Hmsc,fitting,peeking,
+FSA,fitting,search,
+overlap,fitting,issue,mikemeredith/overlap
+activity,fitting,issue,MarcusRowcliffe/activity
+iNEXT,fitting,issue,
+iNEXT.3D,fitting,search,
+vegan,fitting,peeking,
+lme4,fitting,peeking,
+MuMIn,fitting,peeking,
+embr,fitting,issue,poissonconsulting/embr
+jmbr,fitting,issue,poissonconsulting/jmbr
+smbr,fitting,issue,poissonconsulting/smbr
+smbr2,fitting,issue,poissonconsulting/smbr2
+tmbr,fitting,issue,poissonconsulting/tmbr
+mcmcr,fitting,issue,poissonconsulting/mcmcr
+mcmcderive,fitting,issue,poissonconsulting/mcmcderive
+universals,fitting,issue,poissonconsulting/universals
+term,fitting,issue,poissonconsulting/term
+nlist,fitting,issue,poissonconsulting/nlist
+extras,fitting,issue,poissonconsulting/extras
+newdata,fitting,issue,poissonconsulting/newdata
+rescale,fitting,issue,poissonconsulting/rescale
+own:fitting,fitting,own,
+ssdsims,simulation,issue,poissonconsulting/ssdsims
+own:simulation,simulation,own,
+chk,argument checks,issue,poissonconsulting/chk
+checkmate,argument checks,search,
+rlang,argument checks,search,
+own:argument checks,argument checks,own,
+crate,our own,issue,NewGraphEnvironment/crate
+bag,our own,issue,NewGraphEnvironment/bag
+flick,our own,issue,NewGraphEnvironment/flick

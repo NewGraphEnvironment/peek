@@ -10,3 +10,8 @@
   worktree: FAIL 1; green without: PASS 5), seven `reference:` sections, and "Names and families"
   in CLAUDE.md. pkgdown 2.2.0 accepts a `starts_with()` selector that matches no topic:
   `check_pkgdown()` is clean and `build_reference()` writes all seven headings.
+- Phase 2 done: `research/boundary.md` (29 tools plus flick) and the Boundary section.
+- Plan review folded in (`review-plan.md`): decision rule written before results, function map
+  and three families with no stem, crate issue drafted but not filed (crate is public).
+- Phases 3 and 4 done: 51 candidates measured, `research/dependencies.md` written.
+- Next: Phase 5 (issue bodies), then `/code-check branch`, archive, PR.

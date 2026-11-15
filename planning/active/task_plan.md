@@ -83,12 +83,12 @@ says so and the owner decides whether to have it.
 
 ## Phase 3: Measure the candidates
 
-- [ ] `data-raw/dependencies_candidates.csv`: one row per candidate with its role (reading,
+- [x] `data-raw/dependencies_candidates.csv`: one row per candidate with its role (reading,
       fitting, simulation, argument checks, our own) and source repo. Start from the issue's list.
       Add Hmsc, vegan, lme4 and MuMIn (already used in peeking), and the alternatives a search per
       role turns up (for example camtrapdp, FSA for removal, eDNA occupancy packages, rlang and
       checkmate beside chk). Every role also gets a "build our own" row.
-- [ ] `data-raw/dependencies_measure.R`, one process looping over the CSV, writing
+- [x] `data-raw/dependencies_measure.R`, one process looping over the CSV, writing
       `research/dependencies.csv` and a log under `data-raw/logs/dependencies_measure/` (with its
       README). Per candidate:
   - **activity:** commits in the last 12 months by people, with bot authors dropped and with any
@@ -100,23 +100,23 @@ says so and the owner decides whether to have it.
     published coverage where there is any (else "not published"), `SystemRequirements`,
     `LinkingTo` and `NeedsCompilation` (JAGS, Stan, TMB);
   - **licence** and its fit with MIT.
-- [ ] Read NEWS by hand for breaking API changes, for the candidates recommended use or wrap
+- [x] Read NEWS by hand for breaking API changes, for the candidates recommended use or wrap
       (review S1: not all 51), and record what was read.
-- [ ] Add what the review found missing (G2, G4): r-universe presence and reverse dependencies,
+- [x] Add what the review found missing (G2, G4): r-universe presence and reverse dependencies,
       codecov's stamp, system requirements through hard dependencies, repo visibility.
-- [ ] Reproduce the Poisson same-day push (26 repos on 2026-10-13) from the script's own output,
+- [x] Reproduce the Poisson same-day push (26 repos on 2026-10-13) from the script's own output,
       as the check that the sweep rule works.
-- [ ] Spot-check three candidates' rows by hand against their CRAN and GitHub pages.
+- [x] Spot-check three candidates' rows by hand against their CRAN and GitHub pages.
 
 ## Phase 4: Recommend
 
-- [ ] Write `research/dependencies.md`: provenance header (verified date, issues, produced by
+- [x] Write `research/dependencies.md`: provenance header (verified date, issues, produced by
       `data-raw/dependencies_measure.R`), how to re-measure, then one row per candidate with its
       measurements and a use, wrap or build recommendation with the reason. Fitting rows are
       provisional and say which peek#3 simulation confirms them. Rows a conversation with Poisson
       would settle faster say so.
-- [ ] Write `research/README.md`: index of the two files and the naming line.
-- [ ] Add a pointer to `research/README.md` above CLAUDE.md's marker.
+- [x] Write `research/README.md`: index of the two files and the naming line.
+- [x] Add a pointer to `research/README.md` above CLAUDE.md's marker.
 
 ## Phase 5: Carry the decisions to the issues that depend on them
 

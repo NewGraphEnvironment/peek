@@ -97,3 +97,27 @@ readers in `wi_bundle_read.R`, the checks in `wi_checks.R`.
 | Error | Resolution |
 |-------|------------|
 | `$ operator is invalid for atomic vectors` on `desc$message` | `gh::gh(.accept = "application/vnd.github.raw")` returns a raw vector, not a list: `rawToChar()` |
+
+## The survey (2026-11-15)
+
+- 51 candidates (47 packages and four "our own" rows), 30 on CRAN, 45 with a GitHub repo read.
+  One run takes about 3 min 30 s (19:05:30 to 19:08:59 UTC). Two runs gave identical output in
+  all 47 columns.
+- Hand check of chk, unmarked and camtrapdp against CRAN's DESCRIPTION and the GitHub API:
+  version, publication date, licence, compilation, fork flag and release count all agree.
+- The 26-repo day reproduces: 26 of poissonconsulting's 110 public, unarchived repos were last
+  pushed on 2026-10-13. In universals and smbr that push was a bot's version bump; the person's
+  commit was a day earlier, "Standardize CI via reusable workflows", in 13 candidate repos.
+- The first sweep rule (same message) missed that, because each repo's message carries its own
+  pull request number and tier. Messages are now compared with parentheticals and digits removed.
+- The rule's CRAN ERROR clause disqualifies rlang and lme4 on the day (2 of 13 platforms each).
+  Too blunt; said so in `research/dependencies.md` and for soul#869.
+- iNEXT: the repo CRAN names (AnneChao/iNEXT) is a fork of JohnsonHsieh/iNEXT.
+- peeking's `goccu_check.R` already holds a product-form likelihood that matches
+  `unmarked::goccu()` to 1e-10: the build alternative for multi-scale occupancy.
+
+| Error | Resolution |
+|-------|------------|
+| Every response time read as zero items, with no error | `gh::gh_gql()` takes `variables = list()`, and a GraphQL failure comes back as `$errors` with HTTP 200: check it and stop |
+| Coverage empty for every repo, with no error | `get_json()` returned NULL for any non-200, hiding a 503 from `codecov.io`; the API is `api.codecov.io`, and only a 404 now means absent |
+| `vegan` showed 0 test files | it keeps tests outside `tests/testthat/`; count `.R` files under `tests/` |

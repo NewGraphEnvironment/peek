@@ -20,6 +20,9 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
 - `tests/testthat/test-peek-package.R` holds DESCRIPTION's Description to the tagline; the
   tagline also lives in README, the GitHub About and soul's `ecosystem.yml`, and they change together.
 - Setup steps are recorded in `dev/dev.R`; the hex sticker is `data-raw/make_hexsticker.R`.
+- `research/README.md` indexes what is settled: the boundary, and the survey of every package
+  peek could build on (`research/dependencies.md`, re-measured with
+  `data-raw/dependencies_measure.R`). Read the survey before adding a dependency.
 
 ## Working Conventions
 
