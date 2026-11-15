@@ -97,12 +97,13 @@ Declined here, with the reason:
 
 ## Phase 0: Split the issue, and ready the store
 
-- [ ] Edit peek#3: the title above; the body narrowed to occupancy and the pattern, with the
+- [x] Edit peek#3: the title above; the body narrowed to occupancy and the pattern, with the
       gate decisions and this plan's phases, and the four new issues named.
-- [ ] File the four issues drafted at the end of this plan, and attach each to peek#9 with
-      `umbrella.sh attach` (label `track:detection`, a row in the umbrella's table).
-- [ ] Edit peek#9's table (peek#3's row narrowed) and peek#8's bar (it names all five issues).
-- [ ] Edit knowledge#216's body so the store holds what the five models rest on: add the sources
+- [x] File the four issues drafted at the end of this plan, and attach each to peek#9 with
+      `umbrella.sh attach` (label `track:detection`, a row in the umbrella's table). Filed as
+      #11 (multi-scale), #12 (removal), #13 (overlap), #14 (richness).
+- [x] Edit peek#9's table (peek#3's row narrowed) and peek#8's bar (it names all five issues).
+- [x] Edit knowledge#216's body so the store holds what the five models rest on: add the sources
       for occupancy goodness of fit, multi-scale occupancy, closure, survey design at low p,
       unequal catchability in removal, the multinomial removal model, and incidence-based
       richness and coverage, each resolved by DOI first. knowledge is public, so the edit names

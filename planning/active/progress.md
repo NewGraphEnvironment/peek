@@ -8,3 +8,9 @@
 - Created branch `3-models-that-show-they-recover-the-truth` off origin/main (`ffdc876`)
 - Scaffolded PWF baseline from issue #3 with approved phases
 - Next: start Phase 0
+- Plan review spawned in the background at 23:03 UTC (Plan agent, findings to
+  `planning/active/review-plan.md` when it reports).
+- Phase 0 done: knowledge#216's body gained 13 sources, each resolved against Crossref; #3
+  retitled and narrowed; #11 to #14 filed and attached to #9; #9's table reordered (#3, #11 to
+  #14, #2, #5, #4, #8: the order of #11 to #14 against #2 is mine, not the owner's); #8's bar
+  names the five issues, and its flip step 3 is now "remove `noindex`".
