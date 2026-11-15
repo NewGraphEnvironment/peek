@@ -185,9 +185,10 @@ doc = open(DOC).read()
 names = ["reading", "fitting", "simulation", "argument checks", "our own", "clauses"]
 for name in names:
     body = clauses() if name == "clauses" else table(name)
-    pattern = re.compile(rf"(<!-- table: {name} -->\n).*?(\n<!-- end table -->)", re.S)
+    # The block may be empty, and must end at its own end marker, not a later table's.
+    pattern = re.compile(rf"(<!-- table: {name} -->\n)((?:(?!<!-- ).*\n)*)(<!-- end table -->)")
     if len(pattern.findall(doc)) != 1:
         sys.exit(f"{DOC} must hold exactly one `<!-- table: {name} -->` ... `<!-- end table -->`")
-    doc = pattern.sub(lambda m: m.group(1) + body + m.group(2), doc)
+    doc = pattern.sub(lambda m: m.group(1) + body + "\n" + m.group(3), doc)
 open(DOC, "w").write(doc)
 print(f"rewrote {len(names)} tables in {DOC} from {len(rows)} rows")

@@ -46,6 +46,15 @@ The measuring script applies the clauses to every candidate, so the "ruled out o
 column in each table is the rule and not a judgement:
 
 <!-- table: clauses -->
+| clause | candidates | which |
+|---|---|---|
+| not on CRAN | 14 | camtraptor, wildrtrax, naturecounts, bisonpictools, eDNAoccupancy, msocc, embr, jmbr, smbr, smbr2, tmbr, mcmcderive, rescale, ssdsims |
+| needs a separate install | 9 | R2camtrapdp, camtrapR, bisonpictools, ubms, flocker, occumb, jmbr, smbr, smbr2 |
+| unmaintained | 5 | eDNAoccupancy, msocc, nimbleEcology, activity, mcmcderive |
+| CRAN check error | 3 | occumb, lme4, rlang |
+| no licence stated | 1 | msocc |
+| no public source read | 1 | flick |
+| any clause | 24 of 47 | |
 <!-- end table -->
 
 Two clauses changed once the measurements were in, and one should change:
@@ -93,6 +102,18 @@ its visibility. Every candidate with a repo is public.
 ## Reading
 
 <!-- table: reading -->
+| package | CRAN: version, published; checks | downloads in a year; CRAN packages that need it | licence | commits by people (authors) in 12 months | test files; coverage | outside issues and pull requests answered; median days | packages it installs; what else it needs | ruled out of use by | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| camtraptor | not on CRAN | r-universe: 0 dependents | MIT + file LICENSE | 418 (5) | 14; 92.9% | 18 of 20; 2.9 d | 98; GDAL | not on CRAN | build; read as a reference |
+| camtrapdp | 0.6.1, 2026-10-23; OK 13 | 6,357; 1 | MIT + file LICENSE | 99 (5) | 26; 100% | 7 of 10; 0.2 d | 65; nothing more | nothing | use, when peek#5 takes Camtrap DP |
+| R2camtrapdp | 2.0.0, 2026-06-29; OK 13 | 1,349; 0 | MIT + file LICENSE | 122 (3) | 3; none published | 1 of 2; 53 d | 44; Python | needs Python | not taken |
+| frictionless | 2.0.1, 2026-10-29; OK 13 | 12,538; 2 | MIT + file LICENSE | 499 (4); 0 sweep, 4 bot | 24; 100% | 2 of 2; 0.2 d | 35; nothing more | nothing | comes with camtrapdp |
+| camtrapR | 3.1.0, 2026-07-28; OK 13 | 17,609; 0 | GPL (>= 2) | 47 (1) | 27; 67.3% | 6 of 9; 12.6 d | 94; GDAL, ExifTool | needs ExifTool | build; read as a reference |
+| wildrtrax | not on CRAN | not on r-universe | MIT + file LICENSE | 158 (4); 0 sweep, 2 bot | 6; 70.5% | 15 of 22; 1 d | 66; GDAL, ImageMagick | not on CRAN | out of peek: a fetch |
+| rgbif | 3.9.0, 2026-10-05; OK 13 | 122,169; 12 | MIT + file LICENSE | 21 (2); 0 sweep, 23 bot | 72; 62.9% | 8 of 15; 1 d | 42; nothing more | nothing | out of peek: a fetch |
+| naturecounts | not on CRAN | r-universe: 0 dependents | GPL-3 | 23 (1) | 14; none published | 9 of 10; 2.9 d | 51; nothing more | not on CRAN | out of peek: a fetch |
+| bisonpictools | not on CRAN | not on r-universe | Apache License (>= 2) | 30 (2); 3 sweep, 3 bot | 27; 100% | none opened | 100; Stan toolchain, GDAL; plus what chktemplate and mcmcdata and timer brings | needs Stan toolchain; not on CRAN | not taken; read as a reference |
+| our own | | | | | | | | | build |
 <!-- end table -->
 
 - **camtrapdp** reads and checks the Camtrap DP standard, which #5 names as one of two that the
@@ -115,6 +136,40 @@ its visibility. Every candidate with a repo is public.
 ## Fitting
 
 <!-- table: fitting -->
+| package | CRAN: version, published; checks | downloads in a year; CRAN packages that need it | licence | commits by people (authors) in 12 months | test files; coverage | outside issues and pull requests answered; median days | packages it installs; what else it needs | ruled out of use by | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| unmarked | 1.5.2, 2026-08-20; OK 13 | 115,206; 6 | GPL (>= 3) | 20 (3) | 42; none published | 5 of 5; 0.8 d | 7; compiled | nothing | wrap (provisional) |
+| ubms | 1.2.9, 2026-04-22; OK 8, NOTE 5 | 8,015; 0 | GPL (>= 3) | 2 (2) | 24; 90.6% | 2 of 3; 1 d | 56; compiled, Stan toolchain | needs Stan toolchain | not taken |
+| spOccupancy | 0.8.2, 2026-10-07; OK 13 | 10,318; 0 | GPL (>= 3) | 29 (2) | 30; 69.9% | 6 of 6; 4.5 d | 15; compiled | nothing | wrap, second (provisional) |
+| flocker | 1.1-0, 2026-10-16; OK 13 | 3,395; 0 | BSD_3_clause + file LICENSE | 108 (3) | 19; 93.6% | 6 of 6; 4.4 d | 72; Stan toolchain | needs Stan toolchain | not taken |
+| occumb | 1.3.0, 2026-04-06; OK 11, ERROR 2 | 5,368; 0 | GPL (>= 3) | 34 (3) | 16; 73.7% | 2 of 2; 0.6 d | 11; JAGS | CRAN check error; needs JAGS | not taken |
+| eDNAoccupancy | not on CRAN | not on r-universe | file LICENSE | 0 (0) | 0; none published | none opened | 31; nothing more | unmaintained; not on CRAN | not taken |
+| msocc | not on CRAN | not on r-universe | None. | 0 (0) | 0; none published | none opened | 28; nothing more | no licence stated; unmaintained; not on CRAN | not taken |
+| nimbleEcology | 0.5.0, 2024-06-27; OK 13 | 5,735; 0 | GPL-3 | 0 (0) | 9; none published | 3 of 7; 0.3 d | 14; nothing more | unmaintained | not taken |
+| detect | 0.5-2, 2026-09-01; OK 13 | 7,120; 0 | GPL-2 | 8 (1) | 1; 72% | none opened | 2; nothing more | nothing | not taken |
+| Hmsc | 3.3-7, 2025-08-28; OK 8, NOTE 5 | 27,898; 0 | GPL-3 or file LICENSE | 25 (1) | 8; none published | 16 of 26; 0.1 d | 39; nothing more | nothing | not taken |
+| FSA | 0.10.1, 2026-01-10; OK 13 | 239,040; 9 | GPL (>= 2) | 12 (1) | 36; 87.8% | 3 of 4; 0.1 d | 63; nothing more | nothing | build, tested against it (provisional) |
+| overlap | 0.3.9, 2024-01-19; OK 13 | 19,754; 1 | GPL (>= 3) | no repo read | no repo read | no repo read | 10; compiled, GDAL | nothing | build, tested against it (provisional) |
+| activity | 1.3.4, 2023-09-27; OK 11, NOTE 2 | 12,806; 1 | GPL-3 | 0 (0) | 0; none published | 0 of 5 | 1; nothing more | unmaintained | build, tested against it (provisional) |
+| iNEXT | 3.0.2, 2025-07-30; OK 13 | 70,015; 2 | GPL (>= 3) | 0 (0) | 2; none published | 1 of 2; 0 d | 23; compiled | nothing | wrap (provisional) |
+| iNEXT.3D | 1.0.12, 2025-10-31; OK 13 | 8,699; 2 | GPL (>= 3) | 0 (0) | 2; none published | 0 of 1 | 40; compiled | nothing | not taken |
+| vegan | 2.7-6, 2026-08-31; OK 8, NOTE 5 | 1,548,840; 179 | GPL-2 | 368 (9) | 19; 52% | 23 of 33; 0.1 d | 1; compiled | nothing | not taken |
+| lme4 | 2.1-0, 2026-10-23; OK 11, ERROR 2 | 8,350,464; 341 | GPL (>= 2) | 895 (12); 0 sweep, 18 bot | 99; none published | 20 of 21; 0.1 d | 7; compiled | CRAN check error | not taken |
+| MuMIn | 1.48.19, 2026-03-27; OK 13 | 264,290; 16 | GPL-2 | no repo read | no repo read | no repo read | 1; nothing more | nothing | not taken |
+| embr | not on CRAN | r-universe: 4 dependents | MIT + file LICENSE | 105 (4); 7 sweep, 17 bot | 35; 54.1% | 1 of 1; 0.3 d | 61; nothing more; plus what mcmcdata brings | not on CRAN | not taken now |
+| jmbr | not on CRAN | r-universe: 0 dependents | MIT + file LICENSE | 9 (2); 26 sweep, 30 bot | 6; 87.5% | 0 of 2 | 64; JAGS; plus what mcmcdata and timer brings | needs JAGS; not on CRAN | not taken now |
+| smbr | not on CRAN | r-universe: 1 dependents | MIT + file LICENSE | 9 (2); 6 sweep, 5 bot | 6; 90% | 3 of 10; 3.7 d | 79; Stan toolchain; plus what mcmcdata and timer brings | needs Stan toolchain; not on CRAN | not taken now |
+| smbr2 | not on CRAN | r-universe: 0 dependents | MIT + file LICENSE | 48 (3); 2 sweep, 0 bot | 12; none published | 1 of 2; 146.9 d | 81; Stan toolchain; plus what cmdstanr and mcmcdata and timer brings | needs Stan toolchain; not on CRAN | not taken now |
+| tmbr | not on CRAN | r-universe: 0 dependents | MIT + file LICENSE | 5 (1); 7 sweep, 6 bot | 5; 74% | 0 of 1 | 65; nothing more; plus what mcmcdata and timer brings | not on CRAN | not taken now |
+| mcmcr | 0.7.0, 2026-08-30; OK 8, NOTE 5 | 5,246; 1 | MIT + file LICENSE | 21 (2); 9 sweep, 11 bot | 55; 87.9% | 1 of 1; 0.1 d | 19; nothing more | nothing | not taken now |
+| mcmcderive | not on CRAN | r-universe: 9 dependents | MIT + file LICENSE | 0 (0); 7 sweep, 5 bot | 3; 99.3% | 1 of 1; 0.7 d | 20; nothing more | unmaintained; not on CRAN | not taken now |
+| universals | 0.0.5, 2022-09-22; OK 8, NOTE 5 | 7,656; 4 | MIT + file LICENSE | 1 (1); 6 sweep, 5 bot | 14; 52.2% | 1 of 1; 0 d | 0; nothing more | nothing | not taken now |
+| term | 0.4.0, 2026-08-30; OK 13 | 5,608; 2 | MIT + file LICENSE | 59 (2); 25 sweep, 8 bot | 41; 94.9% | none opened | 8; nothing more | nothing | not taken now |
+| nlist | 0.5.0, 2026-08-27; OK 13 | 5,319; 2 | MIT + file LICENSE | 14 (1); 7 sweep, 9 bot | 41; 88.8% | none opened | 18; nothing more | nothing | not taken now |
+| extras | 0.10.0, 2026-07-15; OK 13 | 6,884; 3 | MIT + file LICENSE | 365 (3); 5 sweep, 13 bot | 52; 97.1% | 1 of 2; 0.6 d | 4; nothing more | nothing | not taken now |
+| newdata | 0.1.0, 2026-11-07; OK 13 | 272; 0 | MIT + file LICENSE | 23 (1); 26 sweep, 26 bot | 13; 95.4% | 0 of 1 | 22; nothing more | nothing | not taken now |
+| rescale | not on CRAN | r-universe: 8 dependents | MIT + file LICENSE | 3 (1); 5 sweep, 3 bot | 6; 91.7% | none opened | 8; nothing more | not on CRAN | not taken now |
+| our own | | | | | | | | | build, for removal and activity overlap |
 <!-- end table -->
 
 **Occupancy.** unmarked is the lead: on CRAN with clean checks on all 13 platforms, 7 packages
@@ -167,6 +222,10 @@ lme4, MuMIn and vegan are used in peeking for models #3 does not list.
 ## Simulation
 
 <!-- table: simulation -->
+| package | CRAN: version, published; checks | downloads in a year; CRAN packages that need it | licence | commits by people (authors) in 12 months | test files; coverage | outside issues and pull requests answered; median days | packages it installs; what else it needs | ruled out of use by | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| ssdsims | not on CRAN | r-universe: 0 dependents | Apache License (== 2.0) or file LICENSE | 176 (4); 16 sweep, 15 bot | 44; 88.4% | none opened | 68; nothing more | not on CRAN | not taken; read as a reference |
+| our own | | | | | | | | | build |
 <!-- end table -->
 
 ssdsims is a worked example of testing a method by simulation, for a different kind of model.
@@ -177,6 +236,12 @@ worth reading for how it organises scenarios.
 ## Argument checks
 
 <!-- table: argument checks -->
+| package | CRAN: version, published; checks | downloads in a year; CRAN packages that need it | licence | commits by people (authors) in 12 months | test files; coverage | outside issues and pull requests answered; median days | packages it installs; what else it needs | ruled out of use by | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| chk | 0.11.0, 2026-09-03; OK 13 | 227,585; 31 | MIT + file LICENSE | 132 (3); 24 sweep, 33 bot | 80; 97.7% | 2 of 2; 6.4 d | 3; nothing more | nothing | use |
+| checkmate | 2.3.4, 2026-02-03; OK 13 | 9,375,743; 592 | BSD_3_clause + file LICENSE | 1 (1) | 65; 97.1% | 11 of 25; 7.8 d | 1; compiled | nothing | not taken |
+| rlang | 1.3.0, 2026-07-05; OK 4, NOTE 7, ERROR 2 | 29,851,167; 4061 | MIT + file LICENSE | 215 (11); 0 sweep, 1 bot | 83; 84.9% | 17 of 28; 0.7 d | 0; compiled | CRAN check error | not taken |
+| our own | | | | | | | | | not taken |
 <!-- end table -->
 
 chk is on CRAN with clean checks, MIT, installs 3 packages, publishes 97.7% coverage and is
@@ -188,6 +253,11 @@ is still below 1.0.
 ## Our own
 
 <!-- table: our own -->
+| package | CRAN: version, published; checks | downloads in a year; CRAN packages that need it | licence | commits by people (authors) in 12 months | test files; coverage | outside issues and pull requests answered; median days | packages it installs; what else it needs | ruled out of use by | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| crate | not on CRAN | not on r-universe | MIT + file LICENSE | 260 (1); 0 sweep, 16 bot | 26; none published | none opened | 35; nothing more | nothing | use |
+| bag | not on CRAN | not on r-universe | MIT + file LICENSE | 109 (2); 0 sweep, 12 bot | 17; none published | none opened | 95; GDAL | nothing | not a dependency |
+| flick | not on CRAN | not read | not read | no repo read | no repo read | no repo read | not read | no public source read | not a dependency |
 <!-- end table -->
 
 crate holds the detection-record schema (owner, 2026-11-15) and peek reads to that shape with
