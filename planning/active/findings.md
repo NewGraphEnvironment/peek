@@ -175,3 +175,20 @@ or a hand-made row. Fixes:
 
 Run of the final script: 5 min 31 s (20:00:06 to 20:05:37 UTC), 58 columns. An earlier pair of
 runs of the round-1 script, 5 minutes apart, was identical in all 52 columns.
+
+### The check was itself checked, and failed first (2026-11-15)
+
+Restoring a defect in a copy of `dependencies_rule.R` and running the check: the first version
+missed 4 of 11. Two were masked (a DESCRIPTION read that failed left two clauses untested, and
+"not clean" was satisfied by either), and two had no row in today's data to trigger them (a repo
+behind CRAN, a non-commercial licence). The check now requires the named clause for each failed
+read, and carries 23 known-answer cases edited from one passing row.
+
+Second mutation table, with the stored-column comparison removed so the check stands on its own:
+25 defects, one per branch of the rule, **25 caught**; the unmodified rule passes. The 25: repo
+unread, no source, unread licence, blank licence, licence "None", non-commercial licence, bare
+licence file (dropped, and loosened), unread fork flags, archived, fork ignoring CRAN, fork never
+counting, missing CRAN checks, check ERROR, unread commits, unmaintained never firing, recent CRAN
+release ignored, repo behind CRAN treated as home, unread dependencies, separate installs never
+firing, optional requirements counted, bundled libraries ruling out, unresolved imports unread,
+off-CRAN passing, our own ruled out for being off CRAN.
