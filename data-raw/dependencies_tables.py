@@ -149,7 +149,9 @@ def line(r):
     if r["deps_installed"]:
         weight = f"{r['deps_installed']}; {needs(r)}"
         if r["deps_unresolved"]:
-            weight += f"; plus what {r['deps_unresolved'].replace('; ', ' and ')} brings"
+            other = r["deps_unresolved"].split("; ")
+            named = other[0] if len(other) == 1 else ", ".join(other[:-1]) + " and " + other[-1]
+            weight += f"; plus whatever {named} would add"
     else:
         weight = "not read"
     lic = lic.replace("|", "or")

@@ -112,7 +112,7 @@ its visibility. Every candidate with a repo is public.
 | wildrtrax | not on CRAN | not on r-universe | MIT + file LICENSE | 158 (4); 0 sweep, 2 bot | 6; 70.5% | 15 of 22; 1 d | 66; GDAL, ImageMagick | not on CRAN | out of peek: a fetch |
 | rgbif | 3.9.0, 2026-10-05; OK 13 | 122,169; 12 | MIT + file LICENSE | 21 (2); 0 sweep, 23 bot | 72; 62.9% | 8 of 15; 1 d | 42; nothing more | nothing | out of peek: a fetch |
 | naturecounts | not on CRAN | r-universe: 0 dependents | GPL-3 | 23 (1) | 14; none published | 9 of 10; 2.9 d | 51; nothing more | not on CRAN | out of peek: a fetch |
-| bisonpictools | not on CRAN | not on r-universe | Apache License (>= 2) | 30 (2); 3 sweep, 3 bot | 27; 100% | none opened | 100; Stan toolchain, GDAL; plus what chktemplate and mcmcdata and timer brings | needs Stan toolchain; not on CRAN | not taken; read as a reference |
+| bisonpictools | not on CRAN | not on r-universe | Apache License (>= 2) | 30 (2); 3 sweep, 3 bot | 27; 100% | none opened | 100; Stan toolchain, GDAL; plus whatever chktemplate, mcmcdata and timer would add | needs Stan toolchain; not on CRAN | not taken; read as a reference |
 | our own | | | | | | | | | build |
 <!-- end table -->
 
@@ -156,11 +156,11 @@ its visibility. Every candidate with a repo is public.
 | vegan | 2.7-6, 2026-08-31; OK 8, NOTE 5 | 1,548,840; 179 | GPL-2 | 368 (9) | 19; 52% | 23 of 33; 0.1 d | 1; compiled | nothing | not taken |
 | lme4 | 2.1-0, 2026-10-23; OK 11, ERROR 2 | 8,350,464; 341 | GPL (>= 2) | 895 (12); 0 sweep, 18 bot | 99; none published | 20 of 21; 0.1 d | 7; compiled | CRAN check error | not taken |
 | MuMIn | 1.48.19, 2026-03-27; OK 13 | 264,290; 16 | GPL-2 | no repo read | no repo read | no repo read | 1; nothing more | nothing | not taken |
-| embr | not on CRAN | r-universe: 4 dependents | MIT + file LICENSE | 105 (4); 7 sweep, 17 bot | 35; 54.1% | 1 of 1; 0.3 d | 61; nothing more; plus what mcmcdata brings | not on CRAN | not taken now |
-| jmbr | not on CRAN | r-universe: 0 dependents | MIT + file LICENSE | 9 (2); 26 sweep, 30 bot | 6; 87.5% | 0 of 2 | 64; JAGS; plus what mcmcdata and timer brings | needs JAGS; not on CRAN | not taken now |
-| smbr | not on CRAN | r-universe: 1 dependents | MIT + file LICENSE | 9 (2); 6 sweep, 5 bot | 6; 90% | 3 of 10; 3.7 d | 79; Stan toolchain; plus what mcmcdata and timer brings | needs Stan toolchain; not on CRAN | not taken now |
-| smbr2 | not on CRAN | r-universe: 0 dependents | MIT + file LICENSE | 48 (3); 2 sweep, 0 bot | 12; none published | 1 of 2; 146.9 d | 81; Stan toolchain; plus what cmdstanr and mcmcdata and timer brings | needs Stan toolchain; not on CRAN | not taken now |
-| tmbr | not on CRAN | r-universe: 0 dependents | MIT + file LICENSE | 5 (1); 7 sweep, 6 bot | 5; 74% | 0 of 1 | 65; nothing more; plus what mcmcdata and timer brings | not on CRAN | not taken now |
+| embr | not on CRAN | r-universe: 4 dependents | MIT + file LICENSE | 105 (4); 7 sweep, 17 bot | 35; 54.1% | 1 of 1; 0.3 d | 61; nothing more; plus whatever mcmcdata would add | not on CRAN | not taken now |
+| jmbr | not on CRAN | r-universe: 0 dependents | MIT + file LICENSE | 9 (2); 26 sweep, 30 bot | 6; 87.5% | 0 of 2 | 64; JAGS; plus whatever mcmcdata and timer would add | needs JAGS; not on CRAN | not taken now |
+| smbr | not on CRAN | r-universe: 1 dependents | MIT + file LICENSE | 9 (2); 6 sweep, 5 bot | 6; 90% | 3 of 10; 3.7 d | 79; Stan toolchain; plus whatever mcmcdata and timer would add | needs Stan toolchain; not on CRAN | not taken now |
+| smbr2 | not on CRAN | r-universe: 0 dependents | MIT + file LICENSE | 48 (3); 2 sweep, 0 bot | 12; none published | 1 of 2; 146.9 d | 81; Stan toolchain; plus whatever cmdstanr, mcmcdata and timer would add | needs Stan toolchain; not on CRAN | not taken now |
+| tmbr | not on CRAN | r-universe: 0 dependents | MIT + file LICENSE | 5 (1); 7 sweep, 6 bot | 5; 74% | 0 of 1 | 65; nothing more; plus whatever mcmcdata and timer would add | not on CRAN | not taken now |
 | mcmcr | 0.7.0, 2026-08-30; OK 8, NOTE 5 | 5,246; 1 | MIT + file LICENSE | 21 (2); 9 sweep, 11 bot | 55; 87.9% | 1 of 1; 0.1 d | 19; nothing more | nothing | not taken now |
 | mcmcderive | not on CRAN | r-universe: 9 dependents | MIT + file LICENSE | 0 (0); 7 sweep, 5 bot | 3; 99.3% | 1 of 1; 0.7 d | 20; nothing more | unmaintained; not on CRAN | not taken now |
 | universals | 0.0.5, 2022-09-22; OK 8, NOTE 5 | 7,656; 4 | MIT + file LICENSE | 1 (1); 6 sweep, 5 bot | 14; 52.2% | 1 of 1; 0 d | 0; nothing more | nothing | not taken now |
