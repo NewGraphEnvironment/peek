@@ -76,9 +76,9 @@ says so and the owner decides whether to have it.
 
 ## Phase 2b: Where peeking's functions go (added by the plan review, G1)
 
-- [ ] Add a function-to-stem map to `research/boundary.md`: each group of peeking's functions
+- [x] Add a function-to-stem map to `research/boundary.md`: each group of peeking's functions
       goes to a stem, out of peek, or to the owner as a question. No stem is added here.
-- [ ] Say in CLAUDE.md that a documented topic outside the seven sections fails
+- [x] Say in CLAUDE.md that a documented topic outside the seven sections fails
       `check_pkgdown()` (Ac2), and that flick's schema in crate is planned (A3).
 
 ## Phase 3: Measure the candidates

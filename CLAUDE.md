@@ -45,7 +45,10 @@ The names in the last column show the shape; the functions are named when they a
 **How to apply:** the stems are the `pk_families` vector in `R/peek-package.R`, and
 `tests/testthat/test-names.R` fails on an export that is off the scheme. A function that fits
 no family is a question for the owner, since a new stem is a new family: add the stem to
-`pk_families`, a section to `_pkgdown.yml` and a row here together.
+`pk_families`, a section to `_pkgdown.yml` and a row here together. Three such questions are
+open (covariates, writing records out, tables made from a fit): `research/boundary.md`.
+`pkgdown::check_pkgdown()` fails on a documented topic that no section selects, a dataset
+included, so a topic outside the seven stems needs its own section or `@keywords internal`.
 
 ### Boundary: one subject
 
@@ -56,7 +59,8 @@ peek turns detection records into what was there and how often it was missed, an
   Camera images and their metadata are flick's.
 - **Interface: one detection-record table.** Camera days, electrofishing passes and PCR
   replicates all become visits and replicates, and no step after the read can tell which it
-  was. The schema lives in crate; peek reads to that shape with crate's functions.
+  was. The schema lives in crate, registered once peek#2 fixes its columns; peek reads to that
+  shape with crate's functions.
 - **Out: tidy tables, and fit objects that carry their diagnostics.** Never a formatted table,
   a map or prose: chef and gq render those, and report assembly is NewGraphEnvironment/logic#90.
 - **Covariates are read** from link, fresh, wet, flooded, drift and knowledge, with provenance
