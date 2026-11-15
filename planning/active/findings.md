@@ -121,3 +121,30 @@ readers in `wi_bundle_read.R`, the checks in `wi_checks.R`.
 | Every response time read as zero items, with no error | `gh::gh_gql()` takes `variables = list()`, and a GraphQL failure comes back as `$errors` with HTTP 200: check it and stop |
 | Coverage empty for every repo, with no error | `get_json()` returned NULL for any non-200, hiding a 503 from `codecov.io`; the API is `api.codecov.io`, and only a 404 now means absent |
 | `vegan` showed 0 test files | it keeps tests outside `tests/testthat/`; count `.R` files under `tests/` |
+
+## Code-check round 1 (2026-11-15): 11 findings, all confirmed, all fixed
+
+`review-round1.md`. What they changed in the survey:
+
+- Issues and pull requests opened by bots were counted as outside users' (chk: 18 of 20). Bot
+  authors are now left out; chk reads 2 of 2.
+- "Packages it installs" counted base and recommended packages. Now left out: chk 3, unmarked 7,
+  FSA 63, rlang 0.
+- An off-CRAN import was counted as one package. Now followed through the candidate's own
+  DESCRIPTION, and an import in neither CRAN nor the candidate list is named (`deps_unresolved`).
+- overlap was measured on a GitHub copy four patch versions behind CRAN. The guess is removed
+  from the candidate list; `repo_behind_cran` and `cran_names_repo` now measure "is this the home".
+- The rule was applied by hand and unevenly (nimbleEcology and mcmcderive fail the maintenance
+  clause too). The script now writes `rule_out` for every candidate, and the table script refuses
+  a "use" verdict on a candidate with any clause. 24 of 47 measured packages have one.
+- A failed read became a zero. `try_read()` now returns a marked object and each read has a
+  `*_read` column; the tables print "not read".
+- Three stale sentences in `research/dependencies.md` (Codecov errors, "most publish none",
+  iNEXT's NEWS) are rewritten from the CSV.
+
+The earlier "two runs identical in 47 columns" was for the script before these fixes. One run of
+the fixed script took 5 min 29 s (19:34:03 to 19:39:32 UTC); the CSV has 52 columns.
+
+| Error | Resolution |
+|-------|------------|
+| Run died after every API read, in `rule_out()`: `values must be length 1` | `paste()` of fields that are all NULL is `character(0)`: `paste(c(...), collapse = " ")` |

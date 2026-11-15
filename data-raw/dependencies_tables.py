@@ -1,11 +1,20 @@
-"""Write the measurement tables of research/dependencies.md from research/dependencies.csv.
+"""Rewrite the tables in research/dependencies.md from research/dependencies.csv (peek#7).
 
-The verdicts and reasons are hand-written below; every number in the tables is read from the CSV.
+Run from the repo root, after data-raw/dependencies_measure.R:
+
+    python3 data-raw/dependencies_tables.py
+
+Each table sits between `<!-- table: NAME -->` and `<!-- end table -->` in the document and is
+replaced in place; the prose around it is not touched. Every number comes from the CSV. The
+verdicts are the decisions, written by hand below. The script stops if a candidate has no
+verdict, or if one marked "use" is barred from use by a clause of the rule (the CSV's
+`rule_out` column, which the measuring script fills the same way for every candidate).
 """
 import csv
 import re
 import sys
 
+DOC = "research/dependencies.md"
 rows = list(csv.DictReader(open("research/dependencies.csv")))
 by = {r["package"]: r for r in rows}
 
@@ -26,15 +35,15 @@ VERDICT = {
     "spOccupancy": "wrap, second (provisional)",
     "ubms": "not taken",
     "flocker": "not taken",
-    "occumb": "disqualified",
-    "eDNAoccupancy": "disqualified",
-    "msocc": "disqualified",
+    "occumb": "not taken",
+    "eDNAoccupancy": "not taken",
+    "msocc": "not taken",
     "nimbleEcology": "not taken",
     "detect": "not taken",
     "Hmsc": "not taken",
     "FSA": "build, tested against it (provisional)",
-    "overlap": "disqualified; build, tested against it (provisional)",
-    "activity": "disqualified; build, tested against it (provisional)",
+    "overlap": "build, tested against it (provisional)",
+    "activity": "build, tested against it (provisional)",
     "iNEXT": "wrap (provisional)",
     "iNEXT.3D": "not taken",
     "vegan": "not taken",
@@ -71,66 +80,114 @@ missing = [r["package"] for r in rows if r["package"] not in VERDICT]
 extra = [p for p in VERDICT if p not in by]
 if missing or extra:
     sys.exit(f"verdicts out of step with the CSV: missing {missing}, extra {extra}")
+barred = [p for p, v in VERDICT.items() if v.startswith("use") and by[p]["rule_out"]]
+if barred:
+    sys.exit("marked 'use' but ruled out of use: " + ", ".join(f"{p} ({by[p]['rule_out']})" for p in barred))
 
 
 def num(x):
-    return "" if x == "" else f"{int(float(x)):,}"
+    return f"{int(float(x)):,}"
 
 
 def needs(r):
-    text = " ".join([r["system_requirements"], r["system_requirements_deps"]])
+    text = " ".join([r["system_requirements"], r["repo_system_requirements"],
+                     r["system_requirements_deps"], r["deps_unresolved"]])
     out = []
     for pat, label in [
-        (r"JAGS", "JAGS"), (r"rstan|StanHeaders", "Stan toolchain"), (r"nimble \(", "nimble"),
+        (r"JAGS|rjags|jagsUI", "JAGS"), (r"rstan|StanHeaders|cmdstanr", "Stan toolchain"),
         (r"GDAL", "GDAL"), (r"ExifTool", "ExifTool"), (r"Python", "Python"),
         (r"ImageMagick", "ImageMagick"),
     ]:
         if re.search(pat, text):
             out.append(label)
-    compiled = r["needs_compilation"] == "yes" or r["has_src"] == "TRUE"
-    if compiled:
+    if r["needs_compilation"] == "yes" or r["has_src"] == "TRUE":
         out.insert(0, "compiled")
-    return ", ".join(out) if out else "none"
+    return ", ".join(out) if out else "nothing more"
 
 
 def line(r):
     p = r["package"]
     if p.startswith("own:"):
-        return f"| our own | | | | | | | | {VERDICT[p]} |"
+        return f"| our own | | | | | | | | | {VERDICT[p]} |"
     if r["on_cran"] == "TRUE":
         cran = f"{r['cran_version']}, {r['cran_published']}; {r['cran_checks']}"
-        use = f"{num(r['downloads_year'])}; {r['revdeps_strong']}"
+        use = f"{num(r['downloads_year'])}; {r['revdeps_strong']}" if r["downloads_year"] else "not read"
         lic = r["licence"]
     else:
         cran = "not on CRAN"
-        ru = r["r_universe_usedby"]
-        use = f"r-universe: {ru} dependents" if r["r_universe"] == "TRUE" else "not on r-universe"
+        if r["r_universe"] == "TRUE":
+            use = f"r-universe: {r['r_universe_usedby'] or '?'} dependents"
+        elif r["r_universe"] == "FALSE":
+            use = "not on r-universe"
+        else:
+            use = "not read"
         lic = r["repo_licence"] or "not read"
     if r["gh_found"] != "TRUE":
-        act = tests = resp = "no GitHub home read"
+        act = tests = resp = "no repo read"
     else:
-        act = f"{r['commits_people']} ({r['commit_authors']})"
-        if int(r["commits_sweep"] or 0) or int(r["commits_bot"] or 0):
-            act += f"; {r['commits_sweep']} sweep, {r['commits_bot']} bot"
-        cov = f"{r['coverage_pct']}%" if r["coverage_pct"] else "not published"
-        tests = f"{r['test_files']}; {cov}"
-        n = int(r["outside_items"])
-        resp = "none opened" if n == 0 else f"{r['outside_answered']} of {n}" + (
-            f"; {r['response_days_median']} d" if r["response_days_median"] else "")
-    weight = f"{r['deps_recursive'] or '?'}; {needs(r)}"
+        if r["repo_behind_cran"] == "TRUE":
+            act = "repo is behind CRAN: not its home"
+        elif r["commits_read"] != "TRUE":
+            act = "not read"
+        else:
+            act = f"{r['commits_people']} ({r['commit_authors']})"
+            if int(r["commits_sweep"]) or int(r["commits_bot"]):
+                act += f"; {r['commits_sweep']} sweep, {r['commits_bot']} bot"
+        if r["coverage_read"] != "TRUE":
+            cov = "not read"
+        else:
+            cov = f"{r['coverage_pct']}%" if r["coverage_pct"] else "none published"
+        tests = f"{r['test_files']}; {cov}" if r["test_files"] else f"not read; {cov}"
+        if r["response_read"] != "TRUE":
+            resp = "not read"
+        elif int(r["outside_items"]) == 0:
+            resp = "none opened"
+        else:
+            resp = f"{r['outside_answered']} of {r['outside_items']}"
+            if r["response_days_median"]:
+                resp += f"; {r['response_days_median']} d"
+    if r["deps_installed"]:
+        weight = f"{r['deps_installed']}; {needs(r)}"
+        if r["deps_unresolved"]:
+            weight += f"; plus what {r['deps_unresolved'].replace('; ', ' and ')} brings"
+    else:
+        weight = "not read"
     lic = lic.replace("|", "or")
-    return f"| {p} | {cran} | {use} | {lic} | {act} | {tests} | {resp} | {weight} | {VERDICT[p]} |"
+    return (f"| {p} | {cran} | {use} | {lic} | {act} | {tests} | {resp} | {weight} "
+            f"| {r['rule_out'] or 'nothing'} | {VERDICT[p]} |")
 
 
-HEAD = ("| package | CRAN: version, published; checks | downloads in a year; packages that import it "
-        "| licence | commits by people (authors) in 12 months | test files; coverage "
-        "| outside issues and pull requests answered; median days | packages it installs; needs "
-        "| verdict |\n|---|---|---|---|---|---|---|---|---|")
+HEAD = ("| package | CRAN: version, published; checks | downloads in a year; CRAN packages that "
+        "need it | licence | commits by people (authors) in 12 months | test files; coverage "
+        "| outside issues and pull requests answered; median days | packages it installs; what "
+        "else it needs | ruled out of use by | verdict |\n|---|---|---|---|---|---|---|---|---|---|")
 
-for role in ["reading", "fitting", "simulation", "argument checks", "our own"]:
-    print(f"<!-- table: {role} -->")
-    print(HEAD)
-    for r in rows:
-        if r["role"] == role:
-            print(line(r))
-    print()
+
+def table(role):
+    return "\n".join([HEAD] + [line(r) for r in rows if r["role"] == role])
+
+
+def clauses():
+    measured = [r for r in rows if not r["package"].startswith("own:")]
+    seen = {}
+    for r in measured:
+        for clause in filter(None, r["rule_out"].split("; ")):
+            seen.setdefault(re.sub(r"^needs .*", "needs a separate install", clause), []).append(r["package"])
+    any_clause = sum(1 for r in measured if r["rule_out"])
+    out = ["| clause | candidates | which |", "|---|---|---|"]
+    for clause, pkgs in sorted(seen.items(), key=lambda kv: -len(kv[1])):
+        out.append(f"| {clause} | {len(pkgs)} | {', '.join(pkgs)} |")
+    out.append(f"| any clause | {any_clause} of {len(measured)} | |")
+    return "\n".join(out)
+
+
+doc = open(DOC).read()
+names = ["reading", "fitting", "simulation", "argument checks", "our own", "clauses"]
+for name in names:
+    body = clauses() if name == "clauses" else table(name)
+    pattern = re.compile(rf"(<!-- table: {name} -->\n).*?(\n<!-- end table -->)", re.S)
+    if len(pattern.findall(doc)) != 1:
+        sys.exit(f"{DOC} must hold exactly one `<!-- table: {name} -->` ... `<!-- end table -->`")
+    doc = pattern.sub(lambda m: m.group(1) + body + m.group(2), doc)
+open(DOC, "w").write(doc)
+print(f"rewrote {len(names)} tables in {DOC} from {len(rows)} rows")
