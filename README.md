@@ -20,7 +20,7 @@ pak::pak("NewGraphEnvironment/peek")
 
 The repository is private until a well-tested release, so installing needs a GitHub token with
 access to it (`GITHUB_PAT`). peek is under active development and its functions change
-between releases (see [NEWS](NEWS.md)). Pin a release for reproducible work:
+between releases (see [NEWS](https://github.com/NewGraphEnvironment/peek/blob/main/NEWS.md)). Pin a release for reproducible work:
 `pak::pak("NewGraphEnvironment/peek@vX.Y.Z")`.
 
 ## Citation
@@ -29,8 +29,8 @@ between releases (see [NEWS](NEWS.md)). Pin a release for reproducible work:
 citation("peek")
 ```
 
-The same entry is in [CITATION.cff](CITATION.cff), which GitHub renders as "Cite this repository".
+The same entry is in [CITATION.cff](https://github.com/NewGraphEnvironment/peek/blob/main/CITATION.cff), which GitHub renders as "Cite this repository".
 
 ## License
 
-MIT © New Graph Environment Ltd. See [LICENSE.md](LICENSE.md).
+MIT © New Graph Environment Ltd. See [LICENSE.md](https://github.com/NewGraphEnvironment/peek/blob/main/LICENSE.md).

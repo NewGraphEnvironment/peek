@@ -10,3 +10,5 @@ docs
 Rplots.pdf
 *.Rcheck/
 *.tar.gz
+tests/testthat/_problems/
+tests/testthat/testthat-problems.rds

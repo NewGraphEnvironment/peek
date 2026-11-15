@@ -1,4 +1,4 @@
-# Build the pkgdown site, and deploy it from main.
+# Build the pkgdown site and check it. Deploy is off while the repo is private (below).
 #
 # The job is New Graph Environment's shared workflow, so a runner, a timeout or a step
 # changes in one place: https://github.com/NewGraphEnvironment/flows

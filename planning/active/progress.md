@@ -37,3 +37,6 @@
   on CI); the local scratchpad site build in Phase 2 did that once. `pkgdown/favicon/` from that
   build is now committed, as flooded's is, so no later local build uploads it; `has_favicons()` TRUE.
   Stale deploy comment in `pkgdown.yaml` fixed (`url:` was already set)
+- Code-check round 2: 2 fragile, both fixed — testthat failure snapshots gitignored (shown ignored
+  with a planted file); README's NEWS/CITATION.cff/LICENSE links made absolute (pkgdown builds no
+  root NEWS.html and does not copy CITATION.cff). Also the workflow header no longer says it deploys
