@@ -1,0 +1,25 @@
+# Bayesian alignment checks
+
+Logs of the check that holds `research/bayesian_alignment.md` to its books and to the code.
+
+- **What produced these.** `data-raw/bayesian_alignment_check.R` looks for every quoted
+  passage on the printed page it cites, in the PDFs of *Statistical Rethinking* (2nd ed.) and
+  *Bayesian Data Analysis* (3rd ed.), and holds every row of the file's table of choices to
+  the line of code it names. It prints one line per quote and per table, then `PASS` or the
+  failures.
+- **The filename.** `yyyymmdd_bayesian_alignment_check.txt`: the UTC date of the run. A run on
+  the same day replaces the day's file, so the file is the last run of that day. A further
+  `_<what>` segment is a run made for one question:
+  `20261116_bayesian_alignment_check_planted-defects.txt` is
+  `data-raw/bayesian_alignment_mutate.py`, which writes every line of it: the check run on a
+  fixture it passes, then on that fixture with one defect planted a run (in the research file,
+  in the check's settings, or in the package's code in a worktree), every one of which it must
+  fail with the message expected of it. It ends by holding every failure the check can report
+  to the cases, and lists any that no case produced with the reason. It names the md5 of the
+  script it ran, the commit, and whether the tree was as committed.
+- **Why they are kept.** Each is the record that the quotes were on their pages and the rows
+  on their lines. A log names the commit it ran at and says whether the research file and the
+  code it was held to were as committed; only a log that says they were is evidence for that
+  commit. They are evidence, not leftovers.
+
+Naming: `yyyymmdd_noun_verb-detail_target.ext` from 2026-11-16, the first file here.
