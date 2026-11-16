@@ -1,6 +1,21 @@
 url: https://newgraphenvironment.github.io/peek/
+
+# The site is published while the repository is private, so the articles can be read and
+# checked (owner, 2026-11-15, peek#3). Until peek goes public (peek#8) it stays out of search
+# engines and out of the files written for language models: `noindex` puts a robots tag on
+# every page, and `llm-docs: false` stops the Markdown copy of each page and `llms.txt`.
+# .github/workflows/pkgdown.yaml refuses to deploy if either line is missing.
+llm-docs: false
 template:
   bootstrap: 5
+  params:
+    noindex: true
+
+articles:
+- title: Models
+  desc: What each model estimates, one survey fitted, and how well it recovers known values.
+  contents:
+  - occupancy
 
 reference:
 - title: Read and check records

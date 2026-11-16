@@ -1,4 +1,5 @@
-# Build the pkgdown site and check it. Deploy is off while the repo is private (below).
+# Build the pkgdown site, check it and deploy it. The repo is private and the site is not
+# (below).
 #
 # The job is New Graph Environment's shared workflow, so a runner, a timeout or a step
 # changes in one place: https://github.com/NewGraphEnvironment/flows
@@ -18,12 +19,33 @@ name: pkgdown.yaml
 permissions: read-all
 
 jobs:
+  # The site is public while the repo is private, on the condition that it stays out of search
+  # engines (owner, 2026-11-15, peek#3). This job holds that condition: without both lines in
+  # _pkgdown.yml nothing is built or deployed. When peek goes public (peek#8), remove the two
+  # lines and this job together.
+  noindex:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Refuse a site that search engines or language models would index
+        run: |
+          set -eu
+          grep -Eq '^    noindex: true[[:space:]]*$' _pkgdown.yml \
+            || { echo "_pkgdown.yml has no 'noindex: true' under template: params:"; exit 1; }
+          grep -Eq '^llm-docs: false[[:space:]]*$' _pkgdown.yml \
+            || { echo "_pkgdown.yml has no top-level 'llm-docs: false'"; exit 1; }
+          echo "The site carries noindex and writes no llms.txt."
+
   pkgdown:
+    needs: noindex
     permissions:
       contents: write
     uses: NewGraphEnvironment/flows/.github/workflows/r-pkgdown.yaml@v1
     with:
-      # Build and check only. peek stays private until a well-tested release (owner,
-      # 2026-11-14), and Pages from a private repo is public (soul conventions/pkgdown-publishing.md).
-      # When it goes public: set this to true and serve Pages from the gh-pages branch.
-      deploy: false
+      # The owner decided on 2026-11-15 (peek#3) to publish the site while the repo is private:
+      # the articles teach and let the models be checked, and that outweighs a page at a URL
+      # nobody is given. Pages from a private repo is public (soul
+      # conventions/pkgdown-publishing.md), so what is published is the README, the reference,
+      # NEWS and the articles, and nothing else: the shared workflow deletes CLAUDE.md before
+      # the build, refuses a root page not on its list, and deploys with `clean: true`.
+      deploy: true

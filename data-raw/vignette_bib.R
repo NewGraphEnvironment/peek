@@ -20,7 +20,8 @@ literature <- c(
   mackenzie2005DesigningOccupancy = "10.1111/j.1365-2664.2005.01098.x",
   rota2009OccupancyEstimation = "10.1111/j.1365-2664.2009.01734.x",
   guilleraarroita2010DesignOccupancy = "10.1111/j.2041-210X.2010.00017.x",
-  morris2019UsingSimulation = "10.1002/sim.8086"
+  morris2019UsingSimulation = "10.1002/sim.8086",
+  kellner2023UnmarkedPackage = "10.1111/2041-210X.14123"
 )
 articles <- c("vignettes/occupancy.Rmd")
 
@@ -50,6 +51,9 @@ bib_crossref <- function(key, doi) {
   # Crossref holds some titles and names in capitals
   if (identical(title, toupper(title))) title <- tools::toTitleCase(tolower(title))
   authors <- vapply(authors, function(a) if (identical(a, toupper(a))) tools::toTitleCase(tolower(a)) else a, "")
+  # and two names as their papers do not print them
+  authors[authors == "Andrew Royle, J."] <- "Royle, J. Andrew"
+  authors <- sub("^Mackenzie, ", "MacKenzie, ", authors)
   year <- m$issued$`date-parts`[[1]][[1]]
   lines <- c(
     sprintf("@article{%s,", key),
@@ -74,6 +78,8 @@ bib_package <- function(key) {
   e <- gsub("\\s*\\n\\s*", " ", e)
   e[1] <- sub("^@([A-Za-z]+)\\{[^,]*,", paste0("@\\1{", key, ","), e[1])
   e <- e[!grepl("^\\s*(version|note) = ", e)]
+  # the package's name keeps its case in the reference list
+  e <- sub(paste0("^(\\s*title = \\{)", key, ": "), paste0("\\1{", key, "}: "), e)
   paste(c(sub(",?$", ",", e[-c(1, length(e))]) |> (\(x) c(e[1], x))(), e[length(e)]), collapse = "\n")
 }
 
