@@ -87,9 +87,9 @@ Rules carried from peeking, each with a test shown red:
       the examples
 
 ## Phase 3: Events
-- [ ] Tests first: `test-pk_events_group.R` (the sort, the gap, a window of zero, rows
+- [x] Tests first: `test-pk_events_group.R` (the sort, the gap, a window of zero, rows
       with no `time`, one detection)
-- [ ] `R/pk_events_group.R`, with a runnable example
+- [x] `R/pk_events_group.R`, with a runnable example
 
 ## Phase 4: Effort
 - [ ] Tests first: `test-pk_effort_tally.R` (UTC labels across a Sunday midnight, a

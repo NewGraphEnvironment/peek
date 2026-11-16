@@ -144,7 +144,9 @@ recovery_sources <- list(
     "data-raw/recovery_run.R"
   )
 )
-recovery_sources_none <- c("R/peek-package.R", "R/records-columns.R", "R/pk_records_check.R")
+recovery_sources_none <- c(
+  "R/peek-package.R", "R/records-columns.R", "R/pk_records_check.R", "R/pk_events_group.R"
+)
 
 # A digest of those files as R reads them: parsed and deparsed, so a comment or a blank line
 # changes nothing and any change to the code does. `root` is the package's source directory.

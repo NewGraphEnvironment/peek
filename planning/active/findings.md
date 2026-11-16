@@ -139,3 +139,9 @@ A correction to the approved plan: its Verification said no file in a model's
 `recovery_sources` changes. A new file under `R/` must be listed in `recovery_sources_none`
 in `R/recovery.R`, which is itself one of occupancy's sources, so the digest moves and
 `data-raw/recovery_run.R` is re-run in Phase 6.
+
+## Errors Encountered (continued)
+
+| Error | Resolution |
+|-------|------------|
+| `x$event <- NA_integer_` on a table with no rows: "replacement has 1 row, data has 0" | `rep(NA_integer_, nrow(x))`; caught by the zero-row test |
