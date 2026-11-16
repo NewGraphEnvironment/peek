@@ -96,3 +96,9 @@
   (`data-raw/logs/recovery_run/20261116_03_recovery_run_occupancy.txt`). The alignment check
   passes and the article renders against the installed branch.
 - Next: the mutation table (96 rows), then the alignment check's logs, archive, PR
+- Mutation table at `401dad3`, 22:55 to 23:43 UTC: 96 of 96 defects noticed, 116 of 123 tests
+  red under at least one, the other 7 the classes with stated reasons
+  (`data-raw/logs/recovery_run/20261116_03_recovery_mutate_occupancy.txt`). The alignment
+  check passes from a committed tree (`..._check_boundary.txt`; #18's log of the day, which I
+  had overwritten, restored from `main`), and its planted defects are 105 of 105 as expected
+  after one case's expectation gained the second guard that now sees it.

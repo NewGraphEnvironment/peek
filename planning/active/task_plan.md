@@ -99,21 +99,21 @@ rule's limit is 4.6, fixed above before any run at it.
 - [x] `tests/testthat/test-recovery-occupancy.R`: `split` in the hard list, asserting the share of fits `boundary_fitted` flags against the share the headline row flags, as measured on 1,000 surveys; no threshold moved on any existing design
 - [x] `data-raw/recovery_mutate.R`: rows for the interval kept at a boundary, the fitted-value row dropped, always passing, ignoring the interval, the level, the distance or a missing standard error, and `predict()` keeping an interval; each names the tests that must notice it
 - [x] Commit, then run `data-raw/recovery_run.R` (2,000 surveys a design; it refuses if a standard design misses the bar) and `data-raw/recovery_tables.R`: `research/recovery*.csv`, the bundle and the log under `data-raw/logs/recovery_run/`
-- [ ] Run `data-raw/recovery_mutate.R` (48 minutes on 2026-11-16), and read its list of tests no row turned red; nothing under `R/`, `tests/` or `data-raw/` is edited while either run is in flight
+- [x] Run `data-raw/recovery_mutate.R` (48 minutes on 2026-11-16), and read its list of tests no row turned red; nothing under `R/`, `tests/` or `data-raw/` is edited while either run is in flight
 
 ## Phase 5: What is known, and the article
 
 - [x] `research/recovery.md`: the numbers that moved (coverage where fits sit at a boundary), the `split` design's section, the fitted-value rule with both probes' tables and their producer, and that a boundary row has no interval on every platform
 - [x] `research/bayesian_alignment.md`: rows `se_delta` and `boundary_reads_headline` say what the code does now with their verdicts; `estimate_at_mean` and the `pass` row carry the gate's decisions; a row owns `boundary_fitted`; "What should change" and #11's paragraph say what is settled; every `file:line` that moved is corrected
-- [ ] `Rscript data-raw/bayesian_alignment_check.R` passes, logged under `data-raw/logs/bayesian_alignment/`
+- [x] `Rscript data-raw/bayesian_alignment_check.R` passes, logged under `data-raw/logs/bayesian_alignment/`
 - [x] `vignettes/occupancy.Rmd`: the boundary bullet and the diagnostics section say a flagged row has no interval and what a pass means; a bullet for surveys a covariate splits; every number from the bundle or the fit under a `stopifnot()`; built with the branch installed
 - [x] `NEWS.md`: one line; `README.md` only if its printed output changed
 
 ## Phase 6: To the pull request
 
-- [ ] `git fetch origin && git merge origin/main`, keeping both sides' rows in the shared files (`data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `_pkgdown.yml`, `DESCRIPTION`, `NEWS.md`)
-- [ ] If the merge changed a file in `recovery_sources`: re-run the logged run and the mutation table; if it changed any file under `R/`: re-run the alignment check and correct moved lines
-- [ ] `/code-check branch`, its fixes as follow-up commits
+- [x] `git fetch origin && git merge origin/main`, keeping both sides' rows in the shared files (`data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `_pkgdown.yml`, `DESCRIPTION`, `NEWS.md`)
+- [x] If the merge changed a file in `recovery_sources`: re-run the logged run and the mutation table; if it changed any file under `R/`: re-run the alignment check and correct moved lines
+- [x] `/code-check branch`, its fixes as follow-up commits
 - [ ] `/planning-archive`, with `Measurement` and `Evidence` in its README, then `/gh-pr-push`
 
 ## Owed at the end (reported, done after merge)
@@ -124,7 +124,7 @@ rule's limit is 4.6, fixed above before any run at it.
 ## Validation
 
 - [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

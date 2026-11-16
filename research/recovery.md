@@ -291,13 +291,18 @@ their chosen direction. The owner decided on 2026-11-16 to send nothing (peek#17
 
 `data-raw/recovery_mutate.R` restores one defect at a time in a worktree of the commit and
 runs the tests named for it, after showing that those tests pass with no defect.
-At `c87d6e4` on 2026-11-16 all 83 defects were noticed, in 33 minutes
-(`data-raw/logs/recovery_run/20261116_02_recovery_mutate_occupancy.txt`), and 98 of the suite's
-105 tests turned red under at least one of them. The 7 that did not test something no defect
+At `401dad3` on 2026-11-16 all 96 defects were noticed, in 48 minutes
+(`data-raw/logs/recovery_run/20261116_03_recovery_mutate_occupancy.txt`), and 116 of the suite's
+123 tests turned red under at least one of them. The 7 that did not test something no defect
 in the model's code reaches: how a fit prints (1), a seed giving the same result twice (3), the
-naming scheme (2) and DESCRIPTION's tagline (1). Three rows came with #22: a check no fit ran
-logged as a share of 0, a share taken over the fits that ran the check, and the logged run's
-refusal blind to fits that raised an error. The run before it, at `7175d6a` (80 defects, 102
+naming scheme (2) and DESCRIPTION's tagline (1). Thirteen rows came with #19: an interval kept
+at a boundary by the fit or by `predict()`, a stuck prediction keeping its interval or judged at
+the wrong level, a whole parameter blanked for one fitted value, the fitted-value row dropped,
+always passing, blind to the interval, the level, the distance or a missing standard error, or
+reading the largest ratio, and the `split` design made smooth. Three came with #22: a check no
+fit ran logged as a share of 0, a share taken over the fits that ran the check, and the logged
+run's refusal blind to fits that raised an error (83 defects, 105 tests, at `c87d6e4`,
+`20261116_02_recovery_mutate_occupancy.txt`). The first run, at `7175d6a` (80 defects, 102
 tests, `20261116_recovery_mutate_occupancy.txt`), left an eighth test, the bundle's own record
 of which designs meet the bar, with no such reason; the reversed-bar row now runs the bundle's
 tests as well, and run that way the test goes red
