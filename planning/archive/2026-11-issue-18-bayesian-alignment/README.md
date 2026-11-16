@@ -87,7 +87,7 @@ Wrong turns, kept:
 ## Evidence
 
 `data-raw/logs/bayesian_alignment/20261116_*`: the check's passing run on the research file and
-the planted-defects run, both from a clean tree at `32fd341`. The plan review and the six
+the planted-defects run, each from a clean tree; each log names the commit it ran at. The plan review and the six
 review files are here (`review-plan.md`, `review-round1-code.md` to
 `review-round3-meaning.md`), with their triage in `findings.md`.
 
