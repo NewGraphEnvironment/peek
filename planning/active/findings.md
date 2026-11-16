@@ -386,3 +386,91 @@ What the audit changed:
 Verdicts after round 1, 53 rows: aligned 27, differs 9, differs by design 3, should change 5,
 outside the books 6, no bearing 3. Five should-change rows in four issues, and one
 measurement.
+
+## Review round 2 (2026-11-16)
+
+### The meaning audit (`review-round2-meaning.md`)
+
+It re-read all 39 pages and every cited line, and re-ran the probes. Round 1's two substantive
+errors are gone with no twin left, and no verdict is wrong on a reading of its page. One
+verdict moved and several sentences were stronger than their sources; all taken.
+
+- **`boundary_reads_headline` left out half of what its fit showed** (inside round 1's fix): the
+  fit that passed `boundary` also failed `optimiser`, which round 1 had said and the rewrite
+  dropped. Reproduced here on 200 surveys (code below): `boundary` passed 81, `optimiser` failed
+  190, every check passed 4. The row, the prose and "In brief" now say a check that misses, not
+  a fit that arrives unwarned, and the row cites BDA3 p. 412 (the slope has run away, which is
+  separation).
+- **`bar_errors_left_out` was `no bearing` while its change was listed under What should
+  change** (inside round 1's fix): now `should change`. Six rows, four issues.
+- **"What to measure" would have flattered the penalty**: `unmarked::occuPEN()`'s penalty for
+  an intercept-only model pulls each logit toward 0, a probability of one half, which is the
+  true occupancy in two of the three hard designs. The file and the issue now say the
+  measurement needs designs whose truth is elsewhere and a penalty fixed before results.
+- **Two sentences taken whole from round 1's reviewer were too strong** (a reviewer can be wrong
+  too): a lower bound "cannot meet" a coverage bar "by construction" (now "may not", and #14
+  plans to measure it); BDA3 p. 90 as "the case" for #13 (now an analogy: #13 has no model).
+- Smaller: "nobody decided" is "no decision on record"; #12's separation is "like the case";
+  "can print" at a boundary; `sample_checks` cites p. 91 for an estimate at the edge;
+  `diag_pass_fail` no longer carries a page about one check to all nine; the AIC caution is for
+  a fit at a boundary; the Limits bullet names the four rows held by a count of mentions.
+
+```r
+pkgload::load_all()
+set.seed(21)   # 200 surveys a covariate splits: occupied where elev > 0, empty elsewhere
+res <- t(sapply(1:200, function(i) {
+  elev <- rnorm(80)
+  y <- pk_sim_occupancy(80, 4, psi = as.numeric(elev > 0), p = 0.9)
+  f <- suppressWarnings(pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = elev), nsim = 0))
+  d <- f$diagnostics; fl <- !is.na(d$pass) & !d$pass
+  c(boundary_pass = !any(fl[d$check == "boundary"]), optimiser_fail = fl[d$check == "optimiser"],
+    all_pass = !any(fl))
+}))
+colSums(res)   #> boundary_pass 81, optimiser_fail 190, all_pass 4
+
+# the two stop-after-detection runs of round 1, in full (stop_after() as above)
+set.seed(11)
+est <- t(sapply(1:200, function(i) {
+  e <- pk_fit_occupancy(stop_after(pk_sim_occupancy(200, 6, 0.5, 0.4)), nsim = 0)$estimates
+  c(e$estimate[1], e$lower[1] <= 0.5 & 0.5 <= e$upper[1])
+}))
+c(mean(est[, 1]), mean(est[, 2]))   #> 0.5054 0.945
+set.seed(12)
+sapply(1:12, function(i) {
+  pk_fit_occupancy(stop_after(pk_sim_occupancy(100, 5, 0.5, 0.4)), nsim = 39)$diagnostics$value[9]
+})   #> 0.025 twelve times
+```
+
+### The check, round 2 (`review-round2-code.md`: 1 bug, 9 guards narrower than their claim; 8 inside round 1's fixes)
+
+Eight of ten findings sat inside a fix from the round before, so the fixes this time change the
+design, not the instances. The mechanism the two rounds share: **a guard that recognises a thing
+by a list of the ways it can be written is as wide as the list.** Each round-1 fix lengthened a
+list (page forms, default forms, call forms, word lists, the lines a status asks about), and
+round 2 found the next form off each. Three answers, by what the guard is for:
+
+- **Ask the thing itself, not its source.** The settings are now read from the loaded package:
+  `formals()` of every export, the recovery objects, and the `check` column of a small fit. No
+  form of writing a default or a check can be missed, since none is parsed.
+- **Read one form, and fail everything that looks like the thing and is not in it.** Page
+  citations: one form is read; any other `p`-word before a number, anything numeric following a
+  citation, a code span left open, a fenced block, and any line under the last section that is
+  not a list all fail. The git state is the whole tree's.
+- **Where neither can be done, say the guard is a tripwire.** The count of lines that mention a
+  word (`mentions`), the number pool, and "a row holds its value" are stated in the header as
+  what they are, with what they cannot see.
+
+| # | finding | what changed |
+|---|---|---|
+| 1 | bug: the issue number was looked for on the one line naming the id, and the file's list items wrap, so a correct file would have failed once the issues were filed | an item is its lines together; the fixture's item wraps; a copy of the real file with numbers written in passes |
+| 2 | text under the last section, with no `##` heading, was read by nothing | every line there is a list of pages or free of numbers and headings |
+| 3 | dashes, separators, narrow spaces, a wrapped blockquote and a long number were unread, and one stopped the run | any Unicode space; a blockquote's marker dropped; anything numeric after a citation fails; four digits at most |
+| 4 | one stray backtick hid the rest of the file from two checks | code is blanked a line at a time, and an odd count on a line fails |
+| 5 | the git state asked about fewer files than the check reads, and stopped the run with git missing | the whole tree, untracked files included; a failure to ask is reported, not raised |
+| 6 | a planted case passed on any one of several messages, so four guards could be deleted with the runner still green | one cause a case; a case two guards see must show both; the runner holds every `bad()` in the check to a case (49: 48 seen red, 1 unreachable, with its reason) |
+| 7 | the denominator missed defaults and check names written other ways | asked of the loaded package |
+| 8 | the word lists missed `occuPEN` and `bup` | added, and the header calls the guard a tripwire |
+| 9 | the runner's log had two lines typed by hand, and a temp directory survived a failure | the runner prints its own header and cleans up in a `finally` |
+| 10 | "1,000" satisfied a setting of 0 | a number is read with its thousands separator |
+
+Planted defects: 89, each as expected, eleven of them in the package's code.

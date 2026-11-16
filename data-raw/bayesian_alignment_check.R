@@ -25,34 +25,40 @@
 # probability as `p = 0.3` or in backticks. The number of checked quotes must be `n_quotes`, so a quote that slips
 # out of the form, or a reflow that breaks one, fails. A page cited without a quote is not checked here: the review
 # re-reads it, and the file lists the pages re-read.
-# PAGES. Every page citation is one page or one range and names its book and chapter ("Rethinking ch. 2, p. 44";
-# "BDA3 ch. 4, pp. 90-91") or stands in a checked quote's citation; a page written any other way fails. The page
-# must be one the PDF has, in the chapter named where the page's running head gives one; and the pages the file
-# cites must be the pages it lists under "## The pages read", both ways, so that list is the check's own count.
-# That section must be the last: the page and number checks read everything above it.
+# PAGES. One form of page citation is read: one page after "p." or one range after "pp.", naming its book and
+# chapter ("Rethinking ch. 2, p. 44"; "BDA3 ch. 4, pp. 90-91") or standing in a checked quote's citation. Anything
+# else that looks like a page fails, so that it is rewritten in that form; a page number written in words, or
+# apart from any "p.", is seen by nothing here. The page must be one the PDF has, in the chapter named where the
+# page's running head gives one; and the pages the file cites must be the pages it lists under "## The pages
+# read", both ways, so that list is the check's own count. That section is last and holds only its two lists: the
+# page and number checks read everything above it.
 # NUMBERS. A number written to three or more decimals must be a value some cell of research/recovery.csv,
 # recovery_flags.csv, recovery_gof.csv or recovery_starts.csv rounds to, at that precision and with that sign (or
 # be in `numbers_other`). That catches a mistyped number; it does not hold a number to the design its sentence names.
 # COVERAGE. The table under "## The choices": four cells a row (the id in backticks, `file:line`, what the choice
 # is against the books, one verdict). Every id of `choices` below has one row; each of its anchors must be one
 # whole line of its file, there once, and the row's `file:line` names the first. A row about what the code does not
-# do is held by a count of the lines that mention the thing (`mentions`); a row about every one of several lines
-# by `every`. A verdict of aligned, differs by design or differs cites a page. A row whose verdict is "should
-# change" names its issue ("Issue #N") and is listed, by its id and with that number, under "## What should
-# change"; an id listed there with another verdict fails. The table under "## The starting list" has
-# `n_starting` rows.
-# THE DENOMINATOR. The ids are the author's, so the check also reads the code for what a review of it must not
-# miss: every default of an exported function that holds a number, every element of `recovery_bar` and of a
-# `recovery_rule_*`, every check name the code writes or the logged run recorded. Each must be owned by a row
-# (`owners`) that states its value. It does not see a constant inside a function body: those are held by anchors.
-# WHAT IT CANNOT SEE. Whether a row's words are true of its line or its page; a page cited without a quote, beyond
-# its existing; a function's meaning changing around a line that stands.
+# do has a tripwire: a count of the lines of code holding one of its words (`mentions`). A row about every one of
+# several lines is held by `every`. A verdict of aligned, differs by design or differs cites a page. A row whose
+# verdict is "should change" names its issue ("Issue #N") and is listed, by its id and with that number, under
+# "## What should change"; an id listed there with another verdict fails. The table under "## The starting list"
+# has `n_starting` rows.
+# THE DENOMINATOR. The ids are the author's, so the check also asks the package, loaded, for what a review of it
+# must not miss: every default of every exported function, every element of `recovery_bar` and of a
+# `recovery_rule_*`, and the name of every check a fit comes back with or the logged run recorded. Each must be
+# owned by a row (`owners`) whose text holds its value. A constant inside a function body is not a setting: it is
+# held only where a row anchors its line.
+# WHAT IT CANNOT SEE. Whether a row's words are true of its line or its page; whether a value a row holds is said
+# of the right thing; a page cited without a quote, beyond its existing in its chapter; code that does what a row
+# says it does not, in words the tripwire does not hold; a function's meaning changing around a line that stands.
+# data-raw/bayesian_alignment_mutate.py plants a defect for every failure this script can report.
 #
 # INPUT:  research/bayesian_alignment.md (or MD=<path>); the files the anchors name; the two PDFs under
 #         ZOTERO_DIR/storage (default ~/Zotero), by the attachment keys below
 # OUTPUT: data-raw/logs/bayesian_alignment/<yyyymmdd>_bayesian_alignment_check.txt (not with MD= set);
 #         exits 1 on any failure
-# RUN:    Rscript data-raw/bayesian_alignment_check.R   (from the package root; needs pdftotext)
+# RUN:    Rscript data-raw/bayesian_alignment_check.R   (from the package root; needs pdftotext, and pkgload and
+#         unmarked to load the package and fit one small survey)
 # ---------------------------------------------------------------------------
 options(warn = 1)
 if (!file.exists("DESCRIPTION") || !dir.exists("research")) stop("run this from the package root", call. = FALSE)
@@ -135,14 +141,23 @@ choices <- list(
 )
 # nolint end
 # what the code does not do, by choice. A row that says nothing compares two fits cannot be held by a pattern for
-# every way of comparing them, so the check counts the lines of code under R/ that mention the thing at all (the
-# pattern, any case) and holds the count the row was written against: aic is made on one line and passed on three;
-# c-hat is on the one line that prints it; no line mentions a prior, a penalty, or a state given back.
+# every way of comparing them, so the check is a tripwire: it counts the lines of code under R/ that hold one of
+# the row's words (any case) and holds the count the row was written against. aic is made on one line and passed
+# on three; c-hat is on the one line that prints it; no line names a prior, a penalty or a penalised fit, or a
+# state given back.
 mentions <- list(
-  likelihood_no_prior = c("penal|prior", 0),
+  likelihood_no_prior = c("penal|prior|occuPEN", 0),
   aic = c("aic", 4),
   gof_chat = c("c.?hat", 1),
-  no_site_state = c("ranef|conditional|posterior|occupied|z_hat", 0)
+  no_site_state = c("ranef|bup\\(|conditional|posterior|occupied|z_hat", 0)
+)
+# one small survey fitted a model, so the fit itself says which checks it comes back with. An exported
+# `pk_fit_<model>` with no entry here fails, so a new model adds its own.
+tiny_fit <- list(
+  occupancy = function(ns) {
+    set.seed(1)
+    get("pk_fit_occupancy", envir = ns)(get("pk_sim_occupancy", envir = ns)(30, 3, psi = 0.5, p = 0.5), nsim = 0)
+  }
 )
 # what every one of several lines does: in the file, each line of code holding the first text holds the second
 every <- list(
@@ -180,21 +195,21 @@ bad <- function(...) {
   fail <<- fail + 1L
 }
 git <- function(...) {
-  out <- suppressWarnings(system2("git", c(...), stdout = TRUE, stderr = FALSE))
-  if (length(attr(out, "status"))) NA_character_ else paste(out, collapse = " ")
+  out <- tryCatch(suppressWarnings(system2("git", c(...), stdout = TRUE, stderr = FALSE)), error = function(e) NULL)
+  if (is.null(out) || length(attr(out, "status"))) NA_character_ else paste(out, collapse = " ")
 }
 say("bayesian_alignment_check ", format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
 say("commit ", git("rev-parse", "HEAD"), "; ", md_path, " md5 ", unname(tools::md5sum(md_path)))
-# the log names a commit, so say whether the files it read are that commit's
-anchored <- unique(vapply(choices, `[[`, "", 1L))
-dirty <- git("status", "--porcelain", "--", md_path, anchored, "research", "NAMESPACE")
+# the log names a commit, so say whether the tree is that commit's: the whole tree, untracked files included,
+# since the check reads this script, the research file, the CSVs and every file under R/
+dirty <- git("status", "--porcelain", "--untracked-files=all")
 state <- "as committed"
 if (is.na(dirty)) {
   state <- "of unknown state (git status failed)"
 } else if (nzchar(dirty)) {
   state <- paste0("NOT as committed: ", dirty)
 }
-say("the file and the code it is held to are ", state)
+say("the working tree is ", state)
 say(R.version.string, "; ", suppressWarnings(system2("pdftotext", "-v", stdout = TRUE, stderr = TRUE))[1])
 
 # The copied half starts here and is kept as it was written, so a later diff against its source stays readable.
@@ -329,18 +344,32 @@ if (basename(md_path) == "bayesian_alignment.md" && length(ms) != n_quotes) {
       "added without changing `n_quotes`")
 }
 
-# ---- the text the page and number checks read: everything above "## The pages read", which must be the last
-# section, so nothing can be cited or measured below it unread. Inline code is blanked: with letters for the page
-# check (so a code span is never read as a citation), with spaces for the number check (so a number standing
-# directly after a code span is still seen).
-heads <- grep("^## ", md)
+# ---- the text the page and number checks read
+# Everything above "## The pages read". That section comes last and holds only its two lists, so nothing can be
+# cited or measured below it unread. A blockquote's marker is dropped, so a quote wrapped across lines reads on.
+# Inline code is blanked line by line: with letters for the page check (a code span is never a citation), with
+# spaces for the number check (a number standing directly after a code span is still seen). A line with an odd
+# number of backticks, or a fenced block, would hide what follows it, so each is a failure.
+sp2 <- "[\\s\\p{Z}]"   # any space, the narrow and no-break ones included
 read_at <- which(md == "## The pages read")
 if (length(read_at) != 1L) {
   bad("the heading \"## The pages read\" appears ", length(read_at), " times, not once")
   read_at <- length(md) + 1L
-} else if (read_at != max(heads)) {
-  bad("\"## The pages read\" is not the last section: what follows it would be read by no page or number check")
 }
+below <- if (read_at[1] <= length(md)) md[-seq_len(read_at[1])] else character()
+list_rx <- paste0("^- (", paste(book_names, collapse = "|"), "): [0-9, ]+$")
+stray <- below[nzchar(trimws(below)) & !grepl(list_rx, below) & grepl("[0-9]|^#", below)]
+for (x in stray) {
+  bad("under \"## The pages read\" a line is neither a list of pages nor free of numbers and headings, so no check ",
+      "would read it: ", substr(x, 1L, 60L))
+}
+lines_above <- md[seq_len(read_at[1] - 1L)]
+if (any(grepl("^\\s*```", lines_above))) bad("a fenced code block: the page and number checks cannot read around one")
+ticks <- lengths(regmatches(lines_above, gregexpr("`", lines_above, fixed = TRUE)))
+for (i in which(ticks %% 2L == 1L & !grepl("^\\s*```", lines_above))) {
+  bad("line ", i, " has an odd number of backticks: a code span that runs past its line hides what follows it")
+}
+lines_above <- sub("^\\s*(>\\s?)+", "", lines_above)
 blank_code <- function(x, with) {
   hit <- gregexpr("`[^`]*`", x)[[1]]
   for (k in seq_along(hit)) {
@@ -349,30 +378,33 @@ blank_code <- function(x, with) {
   }
   x
 }
-above <- paste(md[seq_len(read_at[1] - 1L)], collapse = " ")
-body <- blank_code(above, "x")
-body_n <- blank_code(above, " ")
+body <- paste(vapply(lines_above, blank_code, "", with = "x", USE.NAMES = FALSE), collapse = " ")
+body_n <- paste(vapply(lines_above, blank_code, "", with = " ", USE.NAMES = FALSE), collapse = " ")
 
 # ---- pages
-# Every page citation is one page or one range, and names its book: the checked form's citekey, or
-# "Rethinking ch. 2, p. 44" / "BDA3 ch. 4, pp. 90-91". Any other way of writing a page (a list, "page 44", no dot,
-# a capital, a dash that is not a hyphen or an en dash) fails, so no page can be cited unread. The page must be one
-# the PDF has, in the chapter named where the page's running head gives one, and the pages cited must be the pages
-# listed as read.
-cite_rx <- paste0("(?:\\(([A-Za-z0-9_]+),", sp_rx, "*|(Rethinking|BDA3) ch\\. ([0-9]+), )?\\b(pp?\\.)", sp_rx,
-                  "*([0-9]+)(?:", sp_rx, "*[-–]", sp_rx, "*([0-9]+))?")
+# One form is read: one page after "p." or one range after "pp.", with its book: the checked form's citekey, or
+# "Rethinking ch. 2, p. 44" / "BDA3 ch. 4, pp. 90-91". Anything else that looks like a page (a list, "page 44", no
+# dot, a capital, another dash, more numbers after the citation) fails, so that it is rewritten in the one form.
+# That narrows what can go unread and cannot close it: a page number written in words, or apart from any "p.",
+# is seen by nothing here. The page must be one the PDF has, in the chapter named where the page's running head
+# gives one, and the pages cited must be the pages listed as read.
+cite_rx <- paste0("(?:\\(([A-Za-z0-9_]+),", sp2, "*|(Rethinking|BDA3) ch\\. ([0-9]+), )?\\b(pp?\\.)", sp2,
+                  "*([0-9]{1,4})(?:", sp2, "*[-–]", sp2, "*([0-9]{1,4}))?")
 cm_all <- gregexpr(cite_rx, body, perl = TRUE)[[1]]
 strict_at <- if (cm_all[1] > 0) attr(cm_all, "capture.start")[, 4] else integer()
 strict_end <- if (cm_all[1] > 0) as.integer(cm_all) + attr(cm_all, "match.length") else integer()
-wide <- gregexpr(paste0("(?i)\\b(pp?|pg|pages?)\\.?", sp_rx, "*[0-9]"), body, perl = TRUE)[[1]]
+wide <- gregexpr(paste0("(?i)\\b(pp?|pg|pages?)\\.?", sp2, "*[0-9]"), body, perl = TRUE)[[1]]
 for (w in if (wide[1] > 0) as.integer(wide) else integer()) {
   if (!w %in% strict_at) {
     bad("a page is cited in a form this check does not read, at: ", substr(body, max(1L, w - 30L), w + 20L))
   }
 }
+more_rx <- paste0("^", sp2, "*(?:[0-9]|[\\p{Pd}\u2212/]", sp2, "*[0-9]|ff\\b|(?:,|;|and|or|to|&|also|through)", sp2,
+                  "*(?:also", sp2, "+)?[0-9])")
 for (e in strict_end) {
-  if (grepl(paste0("^", sp_rx, "*(,|and|&|[‒—―])", sp_rx, "*[0-9]"), substr(body, e, e + 12L), perl = TRUE)) {
-    bad("a list of pages: give each page its own citation, at: ", substr(body, max(1L, e - 40L), e + 12L))
+  if (grepl(more_rx, substr(body, e, e + 24L), perl = TRUE)) {
+    bad("more follows a page citation than one page or range: give each page its own citation, at: ",
+        substr(body, max(1L, e - 40L), e + 16L))
   }
 }
 # the chapter a page is in, from its running head, or NA where the head gives none (a chapter's first page)
@@ -416,7 +448,6 @@ for (m in regmatches(body, list(cm_all))[[1]]) {
   }
   cited[[key]] <- union(cited[[key]], seq(p1, p2))
 }
-below <- if (read_at[1] <= length(md)) md[-seq_len(read_at[1])] else character()
 for (key in names(books)) {
   name <- book_names[[key]]
   if (!length(cited[[key]])) bad("no page of ", name, " is cited: the page check read nothing")
@@ -492,9 +523,10 @@ for (k in setdiff(names(choices), ids)) bad("The choices: no row for ", k)
 for (k in unique(ids[duplicated(ids)])) bad("The choices: ", k, " has more than one row")
 for (k in setdiff(ids, names(choices))) bad("The choices: ", k, " is not a choice this check holds")
 for (j in which(!vd %in% verdicts)) bad("The choices: ", ids[j], "'s last cell is not one verdict")
+# a page inside a code span is no citation, so it is taken out before a row is asked whether it cites one
 page_rx <- paste0("(Rethinking|BDA3) ch\\. [0-9]+, pp?\\. [0-9]+|\\((", paste(names(books), collapse = "|"),
                   "), pp?\\. [0-9]+")
-for (j in which(vd %in% needs_page & !grepl(page_rx, text))) {
+for (j in which(vd %in% needs_page & !grepl(page_rx, gsub("`[^`]*`", "", text)))) {
   bad("The choices: ", ids[j], " is ", vd[j], " and cites no page")
 }
 say("The choices: ", length(rows), " rows for ", length(choices), "; ",
@@ -527,8 +559,9 @@ code_lines <- function(file) {
   x[!grepl("^\\s*#", x)]
 }
 r_files <- list.files("R", pattern = "\\.R$", full.names = TRUE)
-# a row about something the code does not do: the lines of code under R/ that mention the thing at all are counted,
-# and the count is the one the row was written against. A new mention fails here until the row is read again.
+# a row about something the code does not do: a tripwire, not a proof. The lines of code under R/ that hold one of
+# the row's words are counted, and the count is the one the row was written against, so a new line with one of
+# those words fails here until the row is read again. Code that does the thing in other words is not seen.
 for (k in names(mentions)) {
   hit <- unlist(lapply(r_files, function(f) {
     x <- code_lines(f)
@@ -537,7 +570,7 @@ for (k in names(mentions)) {
   }))
   if (length(hit) != as.integer(mentions[[k]][2])) {
     bad("choice ", k, ": ", length(hit), " lines of code under R/ match /", mentions[[k]][1], "/, where its row was ",
-        "written against ", mentions[[k]][2], if (length(hit)) paste0(": ", hit[length(hit)]))
+        "written against ", mentions[[k]][2], if (length(hit)) paste0(": ", paste(hit, collapse = " ;; ")))
   }
   if (!k %in% names(choices)) bad("`mentions` names ", k, ", which is not a choice")
 }
@@ -552,50 +585,52 @@ for (k in names(every)) {
   }
 }
 
-# ---- the denominator: settings read from the code, each owned by a row that states its value
-# A setting is: a default of an exported function that holds a number (a plain one is compared as a number, any
-# other, such as `c(0.1, 0.2)` or `-1`, as its text in backticks); an element of `recovery_bar` or of a
-# `recovery_rule_*`; the name of a check, from every `diagnostics_row("<name>", ...)` in the code and every check
-# the logged run recorded.
-exported <- sub("^export\\((.*)\\)$", "\\1", grep("^export\\(", readLines("NAMESPACE", warn = FALSE), value = TRUE))
+# ---- the denominator: settings asked of the package itself, each owned by a row that holds its value
+# The package is loaded and asked, since no reading of its source finds every way a default or a check can be
+# written. A setting is: every default of every exported function, `NULL` aside (a plain number is compared as a
+# number, any other default as its text in backticks); every element of `recovery_bar` and of a `recovery_rule_*`;
+# and the name of every check a fit comes back with (`tiny_fit` fits one small survey a model) or the logged run
+# recorded. A row "holds" a value when the value is in its text: that the sentence around it is right is the
+# review's to read.
 settings <- list()
-check_names <- character()
-walk <- function(e) {
-  if (is.call(e)) {
-    if (identical(e[[1]], as.name("diagnostics_row")) && length(e) >= 2L && is.character(e[[2]])) {
-      check_names <<- c(check_names, e[[2]])
-    }
-    for (i in seq_along(e)) if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])   # an empty argument, as in x[, 1]
-  } else if (is.pairlist(e)) {
-    for (i in seq_along(e)) if (!identical(e[[i]], quote(expr = ))) walk(e[[i]])   # a formal with no default
-  }
-  invisible(NULL)
-}
-for (f in r_files) {
-  for (e in as.list(parse(f, keep.source = FALSE))) {
-    walk(e)
-    if (!is.call(e) || !identical(e[[1]], as.name("<-")) || !is.name(e[[2]])) next
-    nm <- as.character(e[[2]])
-    rhs <- e[[3]]
-    if (is.call(rhs) && identical(rhs[[1]], as.name("function")) && nm %in% exported) {
-      fm <- rhs[[2]]
-      for (a in names(fm)) {
-        if (identical(fm[[a]], quote(expr = ))) next
-        d <- fm[[a]]
-        if (is.numeric(d)) {
-          settings[[paste0(nm, "(", a, ")")]] <- d
-        } else if (!is.character(d) && grepl("[0-9]", paste(deparse(d), collapse = ""))) {
-          settings[[paste0(nm, "(", a, ")")]] <- paste0("`", paste(deparse(d), collapse = ""), "`")
-        }
-      }
-    } else if (grepl("^recovery_(bar|rule_)", nm)) {
-      v <- eval(rhs, baseenv())
-      for (a in names(v)) settings[[paste0(nm, "[", a, "]")]] <- v[[a]]
+pkg <- unname(read.dcf("DESCRIPTION", fields = "Package")[1, 1])
+ns <- tryCatch({
+  suppressMessages(pkgload::load_all(".", quiet = TRUE))
+  asNamespace(pkg)
+}, error = function(e) NULL)
+if (is.null(ns)) {
+  bad("the package could not be loaded, so its settings were not read")
+} else {
+  exported <- getNamespaceExports(ns)
+  for (nm in sort(exported)) {
+    f <- get(nm, envir = ns)
+    if (!is.function(f)) next
+    fm <- formals(f)
+    for (a in names(fm)) {
+      if (identical(fm[[a]], quote(expr = )) || is.null(fm[[a]])) next
+      d <- fm[[a]]
+      if (!is.numeric(d)) d <- paste0("`", paste(deparse(d), collapse = ""), "`")
+      settings[[paste0(nm, "(", a, ")")]] <- d
     }
   }
+  for (nm in ls(ns, pattern = "^recovery_(bar|rule_)", all.names = TRUE)) {
+    v <- get(nm, envir = ns)
+    for (a in names(v)) settings[[paste0(nm, "[", a, "]")]] <- v[[a]]
+  }
+  check_names <- character()
+  for (nm in grep("^pk_fit_", exported, value = TRUE)) {
+    model <- sub("^pk_fit_", "", nm)
+    if (!model %in% names(tiny_fit)) {
+      bad("the exported fit ", nm, " has no entry in `tiny_fit`, so the names of its checks were not read")
+      next
+    }
+    got <- tryCatch(tiny_fit[[model]](ns)$diagnostics$check, error = function(e) NULL)
+    if (is.null(got)) bad("the small fit of ", model, " failed, so the names of its checks were not read")
+    check_names <- c(check_names, got)
+  }
+  flag_checks <- sub(": .*$", "", utils::read.csv(file.path("research", "recovery_flags.csv"))$check)
+  for (k in setdiff(unique(c(check_names, flag_checks)), "any")) settings[[paste0("check: ", k)]] <- paste0("`", k, "`")
 }
-flag_checks <- unique(sub(": .*$", "", utils::read.csv(file.path("research", "recovery_flags.csv"))$check))
-for (k in setdiff(union(check_names, flag_checks), "any")) settings[[paste0("check: ", k)]] <- paste0("`", k, "`")
 for (k in names(settings)) {
   own <- if (k %in% names(owners)) owners[[k]] else NA_character_
   if (is.na(own)) {
@@ -611,29 +646,32 @@ for (k in names(settings)) {
   if (is.character(want)) {
     found <- grepl(want, text[j], fixed = TRUE)   # a check's name or a default's text, in backticks
   } else {
-    said <- regmatches(text[j], gregexpr("[0-9]+(?:\\.[0-9]+)?(?:e-?[0-9]+)?", text[j], perl = TRUE))[[1]]
-    found <- any(abs(suppressWarnings(as.numeric(said)) - want) < 1e-12, na.rm = TRUE)
+    # numbers as written, a thousands separator read as part of its number ("1,000" is 1000, not 1 and 0)
+    said <- regmatches(text[j], gregexpr("[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?(?:e-?[0-9]+)?", text[j], perl = TRUE))[[1]]
+    found <- any(abs(suppressWarnings(as.numeric(gsub(",", "", said))) - want) < 1e-12, na.rm = TRUE)
   }
-  if (!found) bad("the setting ", k, " is ", format(want), " in the code, and its row ", own, " does not say so")
+  if (!found) bad("the setting ", k, " is ", format(want), " in the code, and its row ", own, " does not hold it")
 }
 for (k in setdiff(names(owners), names(settings))) {
   bad("`owners` names the setting ", k, ", which the code no longer has")
 }
-say("settings: ", length(settings), " read from the code, each owned by a row")
+say("settings: ", length(settings), " asked of the package, each owned by a row")
 
-# a "should change" names its issue as "Issue #N", is listed by its id under "What should change" on a line that
-# names the same issue, and nothing else is listed there
+# a "should change" names its issue as "Issue #N", is listed by its id under "What should change" in a list item
+# that names the same issue, and nothing else is listed there. A list item is its lines together, since it wraps.
 change <- unique(ids[vd == "should change"])
 change_lines <- section("What should change")
+change_items <- strsplit(paste(change_lines, collapse = "\n"), "\n(?=- )", perl = TRUE)[[1]]
+change_items <- gsub("\\s+", " ", change_items)
 for (k in change) {
   n <- regmatches(text[match(k, ids)], regexec("Issue #([0-9]+)", text[match(k, ids)]))[[1]]
   if (!length(n)) {
     bad("The choices: ", k, " should change and names no issue (Issue #N)")
     next
   }
-  on <- grep(paste0("`", k, "`"), change_lines, fixed = TRUE, value = TRUE)
+  on <- grep(paste0("`", k, "`"), change_items, fixed = TRUE, value = TRUE)
   if (length(on) && !any(grepl(paste0("#", n[2], "(?![0-9])"), on, perl = TRUE))) {
-    bad("What should change: the line naming ", k, " does not name its issue, #", n[2])
+    bad("What should change: the item naming ", k, " does not name its issue, #", n[2])
   }
 }
 listed <- unlist(regmatches(change_lines, gregexpr("`[a-z_]+`", change_lines)))

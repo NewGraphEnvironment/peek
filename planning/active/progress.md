@@ -18,3 +18,7 @@
   defects; issues are now filed after the review rounds; two verdicts added. Test suite once: 595 pass.
 - Review round 1 (two reviewers): 11 findings on the check and a full audit of the rows, all acted on.
   53 rows; five should-change rows in four issues and one measurement. The check fails on 55 planted defects.
+- Review round 2 (two reviewers): the meaning audit moved one verdict and tightened sentences; the code
+  review found a bug in a round-1 fix and nine narrow guards, eight inside round-1 fixes, so the check was
+  redesigned (ask the loaded package; one page form, all else fails; tripwires named as such). 89 planted
+  defects, every failure message accounted for. Six should-change rows in four issues, one measurement.

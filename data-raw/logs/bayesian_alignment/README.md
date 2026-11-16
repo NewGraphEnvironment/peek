@@ -11,10 +11,12 @@ Logs of the check that holds `research/bayesian_alignment.md` to its books and t
   the same day replaces the day's file, so the file is the last run of that day. A further
   `_<what>` segment is a run made for one question:
   `20261116_bayesian_alignment_check_planted-defects.txt` is
-  `data-raw/bayesian_alignment_mutate.py`: the check run on a fixture it passes, then on that
-  fixture with one defect planted a run (in the research file, in the check's settings, or in
-  the package's code in a worktree), every one of which it must fail with the message
-  expected of it and no other. It names the md5 of the script it ran.
+  `data-raw/bayesian_alignment_mutate.py`, which writes every line of it: the check run on a
+  fixture it passes, then on that fixture with one defect planted a run (in the research file,
+  in the check's settings, or in the package's code in a worktree), every one of which it must
+  fail with the message expected of it. It ends by holding every failure the check can report
+  to the cases, and lists any that no case produced with the reason. It names the md5 of the
+  script it ran and the commit.
 - **Why they are kept.** Each is the record that the quotes were on their pages and the rows
   on their lines. A log names the commit it ran at and says whether the research file and the
   code it was held to were as committed; only a log that says they were is evidence for that

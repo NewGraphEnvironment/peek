@@ -3,7 +3,8 @@
 # Write a small research file that data-raw/bayesian_alignment_check.R passes, for
 # data-raw/bayesian_alignment_mutate.py to plant defects in: every choice a row with its true line, the rows that
 # own a setting stating its value, one "should change" row that names an issue and is listed with it, twelve
-# starting rows, two quotes that are on their pages, and the pages read listed last.
+# starting rows, two quotes that are on their pages, and the pages read listed last. The item under "What should
+# change" wraps onto a second line, as the real file's do.
 #
 # RUN: Rscript data-raw/bayesian_alignment_fixture.R <the check script> <the file to write>   (from the package root)
 # ---------------------------------------------------------------------------
@@ -46,7 +47,7 @@ md <- c(
   "Numbers the check must read without a sign of their own: a bias of 0.066 in size, in <0.2815 of fits.", "",
   "## The choices", "",
   "| choice | where | what it does, against the books | verdict |", "|---|---|---|---|", rows, "",
-  "## What should change", "", "- `aic`: compare fits or drop it (#99).", "",
+  "## What should change", "", "- `aic`: compare fits or drop", "  it (#99).", "",
   "## The starting list", "",
   "| # | the starting row | what the code does |", "|---|---|---|",
   sprintf("| %d | a row | what the code does |", 1:12), "",
