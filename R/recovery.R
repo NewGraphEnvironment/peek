@@ -2,7 +2,10 @@
 #
 # A design is a list of
 #   kind         "standard" (inside the range we run, held to the bar) or "hard"
-#   description  one line saying what survey this is
+#   facts        its numbers, written once: sites, visits and true values. The simulator, the
+#                truths and the description are built from them, and the bundle carries them
+#                to the model's article
+#   description  one line saying what survey this is, built from `facts`
 #   simulate     function() returning one simulated survey
 #   fit          function(sim) returning a pk_fit
 #   targets      function(fit, sim) returning a data frame with one row per quantity held to
@@ -94,16 +97,22 @@ recovery_run <- function(model, design, reps = 1000, seed = 1) {
   )
 }
 
-# A short run of everything a bundle's numbers rest on: each design's summary and the share of
-# fits each check flagged, one fit's diagnostics, and for a model with a goodness-of-fit check
-# its statistic on that fit and one bootstrap run. The statistic is kept as a number: a p-value
-# from a few simulated surveys is a rank, and a changed statistic can leave it where it was.
-# The logged run stores this and `tests/testthat/test-recovery-bundle.R` repeats it, so a
-# design, a fit or a check that has changed since the bundle was built shows as a difference.
+# A short run of what a bundle's numbers rest on: each standard design's summary and the share
+# of fits each check flagged, one fit's diagnostics, and for a model with a goodness-of-fit
+# check its statistic on that fit and one bootstrap run. The logged run stores this and
+# `tests/testthat/test-recovery-bundle.R` repeats it, so a fit or a check that has changed
+# since the bundle was built shows as a difference; a changed design shows in its `facts`.
+#
+# Two things here are deliberate. The statistic is kept as a number: a p-value from a few
+# simulated surveys is a rank, and a changed statistic can leave it where it was. And the hard
+# designs are left out: their fits sit at psi = 1, where the sign of a Hessian eigenvalue near
+# -1e-7 decides whether a standard error is finite, so the same code gives different flag
+# shares on another platform, and the test would fail with nothing changed (peek#3, round 3).
 recovery_fingerprint <- function(model, reps = 20, seed = 1) {
   designs <- recovery_designs(model)
+  designs <- designs[vapply(designs, function(d) d$kind == "standard", logical(1))]
   runs <- lapply(names(designs), function(d) recovery_run(model, d, reps = reps, seed = seed))
-  first <- designs[[which(vapply(designs, function(d) d$kind == "standard", logical(1)))[1]]]
+  first <- designs[[1]]
   set.seed(seed)
   fit <- first$fit(first$simulate())
   statistic <- tryCatch(gof_statistic(fit, fit$data$y, fit$fitted), error = function(e) NULL)

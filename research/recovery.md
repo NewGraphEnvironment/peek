@@ -2,7 +2,8 @@
 
 **Verified:** 2026-11-15 · **Issues:** #3 (single-season occupancy, and the method); #11 to #14
 add their models · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
-`recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv` and `recovery_starts.csv`; the tables
+`recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv` and
+`recovery_starts.csv`; the tables
 below are written from those by `data-raw/recovery_tables.R` · **Log:**
 `data-raw/logs/recovery_run/*_occupancy.txt` · **Status:** occupancy measured and inside the bar on
 every standard design; four models to come.
@@ -72,15 +73,14 @@ start").
 | `falling_p_by_pass` | standard | p at pass 3 | 0.200 | +0.000 | 0.001 | 0.956 | yes | 0.001 | +0.000 | 0.955 |
 <!-- end table -->
 
-The designs, in the order of the table: `camera_weeks` (100 sites, 8 visits, psi 0.5, p 0.3),
-`pcr_visits` (175 x 3, psi 0.4, p 0.7), `drops` (138 sites with 4, 5 or 6 visits, psi 0.6, p
-0.4), `long_weak` (60 x 12, psi 0.5, p 0.15), `covariates` (150 x 8 with a tenth of visits
-missing, logit psi = elev, logit p = -1.8 + 0.6 log(days)), `low_p` (100 x 3, psi 0.5, p 0.1),
-`small` (20 x 5, psi 0.5, p 0.3), `rare` (175 x 3, psi 0.1, p 0.3), `closure` (100 x 8, psi
-0.5, p 0.3, each site's state redrawn before a visit with probability 0.3), `falling_p` (150 x
-3, psi 0.7, p 0.6, 0.4, 0.2, fitted with one p) and `falling_p_by_pass` (the same surveys,
-fitted with a p for each pass). A design is hard when it is outside the rule above or breaks an
-assumption of the model on purpose.
+What each design is, from the designs themselves (`R/recovery-occupancy.R`):
+
+<!-- table: occupancy list -->
+<!-- end table -->
+
+A design is hard when it is outside the rule above or breaks an assumption of the model on
+purpose. `falling_p` and `falling_p_by_pass` are the same surveys, fitted with one p and with a
+p for each pass.
 
 ### Inside the range
 
@@ -180,13 +180,20 @@ unmarked 1.5.2 was the version on CRAN on the day. Nothing has been reported to 
 ### Each guard shown red
 
 `data-raw/recovery_mutate.R` restores one defect at a time in a worktree of the commit and
-runs the tests named for it, after showing that those tests pass with no defect. All 32 were
-noticed (`data-raw/logs/recovery_run/*_recovery_mutate_occupancy.txt`). They cover the
-simulator, the interval and its scale, the two-start rule, how covariates are lined up with the
-history, each check made to always pass, two made to always flag, the goodness-of-fit statistic
-and its refit, the harness's denominators, the bar, and each hard case made easy. One limit shows
-in the list: a 90% interval returned as a 95% one is noticed by the tests that compare an
-interval with `unmarked`'s, and not by the recovery tests, whose floor is 0.90.
+runs the tests named for it, after showing that those tests pass with no defect.
+MUTATION_RESULT
+
+What it reaches is a defect in the package's code that a test exists to catch: in the
+simulator, the fit, the checks, the harness and the designs. It cannot reach a guard that is
+not a test of `R/`: the article's `stopifnot()`s, the scripts' refusals and the workflow's
+`noindex` job were each shown red by hand when they were written. One limit shows in its rows:
+a 90% interval returned as a 95% one is noticed by the tests that compare an interval with
+`unmarked`'s, and not by the recovery tests, whose floor is 0.90.
+
+Three review rounds each found guards that stayed green with their defect restored, twice
+inside the previous round's fix: a p-value standing in for a statistic, a test whose data could
+not reach the defect, a description checked by which numbers it held. The rows above are the
+answer to that, a list that is run and not recalled.
 
 ## What this does not show
 

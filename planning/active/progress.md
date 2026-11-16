@@ -64,3 +64,12 @@
 - `/code-check branch` round 1 spawned 2026-11-16 00:52 UTC, findings to `review-round1.md`.
 
 ## Session 2026-11-16 (UTC; the same sitting)
+- `/code-check branch` round 1 (`review-round1.md`): 1 bug, 9 fragile, all fixed (`2a02b1f`). The
+  bug: a site covariate named `row` shadowed by a helper column.
+- Round 2 (`review-round2.md`): 2 bugs, 5 fragile, five inside round 1's fixes, all fixed
+  (`479fc9b`). From here the mutation table ends the review, not a quiet round.
+- The logged run repeated at `479fc9b`: 24 min 59 s, every number as before, committed
+  (`86e1713`). The article renders from the designs' `facts`.
+- Round 3 spawned 01:40 UTC (the mechanism, and two enumerations: guards against mutation rows,
+  prose against its source). The full mutation run (42 rows) started at `86e1713`.
+- Reviewer spawns so far: 5 (plan review, blind reader, three code-check rounds).

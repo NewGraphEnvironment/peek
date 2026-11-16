@@ -133,3 +133,24 @@ the defect (a test with only an unused text column), one a guard missing its own
 | the awk guard kept its second-level key across a new top-level key (inside fix 4) | reproduced with the reviewer's file | reset at each top-level key; eight variants tested, one accepted |
 | the simulator's documentation said a closure-assuming fit "estimates the larger number" (elsewhere) | the package's own table says 0.066 below it | the sentence now says it lands between the two |
 | a factor level found only at a site with no visit, or at a visit not made, cost every standard error (elsewhere) | true by reading; flagged, not silent | levels come from the data the fit keeps; a test for each case; a mutation row for each |
+
+## Code-check round 3 (2026-11-16)
+
+`review-round3.md`: 2 bugs, 4 fragile; three inside round 2's fixes. It carries the mechanism and
+two enumerations (every guard against the mutation rows; every prose claim against its source).
+
+The mechanism, in the reviewer's words: each guard was written from the case in front of its
+author, and agreement on that case was taken for the property the sentence beside it names; the
+second form is a fact kept twice, where the copies agree because they were typed alike.
+
+| finding | checked | done |
+|---|---|---|
+| the bundle test fails on x86-64 Linux with nothing changed: four `closure` fits sit at psi = 1 with a Hessian eigenvalue near -1e-7, whose sign decides a flag (inside fixes 3 and a) | measured by the reviewer in an emulated container, and reproduced on this machine by moving the start 1e-12; not seen on a real runner | the fingerprint is the standard designs only; a hard design's change shows in its `facts`. The pull request's check is the first run on a real x86-64 runner |
+| a dead factor level still reachable through `factor()` in the formula, for a numeric code at a visit not made (inside fix g) | reproduced by reading: `as_factor()` only saw text and factor columns | a visit covariate is NA wherever the visit was not made, whatever its type; a test through the formula |
+| nothing tested the goodness-of-fit bootstrap with visits missing | the reviewer deleted the line that restores them: every test green, and every survey rejected | a test of the simulated survey's missing visits and of the rejection rate with a quarter missing; a mutation row |
+| the article prints the rule from the bundle, and nothing held the bundle's rule to the package's (inside fix c) | true | identity checks for the rule and for the goodness-of-fit scenarios; two mutation rows |
+| "a row per guard" was false: 28 of 88 test blocks had no row, and the article's guards, the scripts' refusals and the workflow job cannot have one | the reviewer's table, read | 18 rows added (60 in all); CLAUDE.md and the research file say what a row can and cannot reach |
+| five typed copies that agreed only by typing: the research file's design list, the goodness-of-fit scenarios in three files, a header contract without `facts`, a wrong file name in a comment, a comment claiming a build stops on a missing reference | each true | the design list is a generated table; the scenarios live once in the package; the contract and the comment are corrected; the article now stops when it cites a key its `.bib` lacks |
+
+A side effect to report: the reviewer pulled the amd64 `rocker/r-ver:4.5.2` image (about 1.35 GB)
+for its emulated run, and round 2's pulled the arm64 one. Neither was removed.

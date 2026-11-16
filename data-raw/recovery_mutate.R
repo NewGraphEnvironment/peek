@@ -11,6 +11,12 @@
 # list cannot go stale quietly. The tests named for a mutation are run first with no mutation,
 # and must pass, or "noticed" would mean nothing.
 #
+# A row restores a defect in the package's code that a test exists to catch: in the simulator,
+# the fit, the checks, the harness, the designs. It cannot reach the guards that are not
+# tests of `R/`: the article's `stopifnot()`s, the scripts' own refusals and the workflow's job
+# are each shown red by hand where they were written (planning/archive, peek#3). Tests of how
+# a fit prints and of a seed giving the same result twice have no row.
+#
 # A later model adds its rows to `mutations` (peek#11 to #14).
 #
 # Exit status 1 if any mutation goes unnoticed.
@@ -71,8 +77,8 @@ mutations <- list(
   list(
     id = "visit-flatten", what = "visit covariates flattened by column, not by site", file = "R/pk_fit_occupancy.R",
     edits = list(c(
-      "long[[k]] <- as_factor(as.vector(t(visit[[k]])), keep = made)",
-      "long[[k]] <- as_factor(as.vector(visit[[k]]), keep = made)"
+      "long[[k]] <- as_factor(replace(as.vector(t(visit[[k]])), !made, NA))",
+      "long[[k]] <- as_factor(replace(as.vector(visit[[k]]), !made, NA))"
     )),
     tests = "pk_fit_occupancy"
   ),
@@ -109,21 +115,22 @@ mutations <- list(
     id = "visit-text", what = "a text visit covariate left for unmarked to convert, with its warning",
     file = "R/pk_fit_occupancy.R",
     edits = list(c(
-      "long[[k]] <- as_factor(as.vector(t(visit[[k]])), keep = made)", "long[[k]] <- as.vector(t(visit[[k]]))"
+      "long[[k]] <- as_factor(replace(as.vector(t(visit[[k]])), !made, NA))",
+      "long[[k]] <- replace(as.vector(t(visit[[k]])), !made, NA)"
     )),
     tests = "pk_fit_occupancy"
   ),
   list(
     id = "levels-site", what = "a factor level kept though it occurs only at a site with no visit",
     file = "R/pk_fit_occupancy.R",
-    edits = list(c("if (is.factor(v)) v <- factor(v, levels = levels(v)[levels(v) %in% v[keep]])", "")),
+    edits = list(c("    if (is.factor(v)) v <- droplevels(v)\n", "")),
     tests = "pk_fit_occupancy"
   ),
   list(
-    id = "levels-visit", what = "a factor level kept though it occurs only at a visit not made",
+    id = "levels-visit", what = "a value at a visit not made left in the design, as text or through `factor()`",
     file = "R/pk_fit_occupancy.R",
     edits = list(c(
-      "long[[k]] <- as_factor(as.vector(t(visit[[k]])), keep = made)",
+      "long[[k]] <- as_factor(replace(as.vector(t(visit[[k]])), !made, NA))",
       "long[[k]] <- as_factor(as.vector(t(visit[[k]])))"
     )),
     tests = "pk_fit_occupancy"
@@ -257,6 +264,100 @@ mutations <- list(
     id = "bundle-design-moved", what = "a design changed after the bundle was built", file = "R/recovery-occupancy.R",
     edits = list(c("\"Camera weeks\", 100, 8, 0.5, 0.3)", "\"Camera weeks\", 100, 8, 0.5, 0.35)")),
     tests = "recovery-bundle"
+  ),
+  # ---- rows added after review round 3 listed the tests with none
+  list(
+    id = "sim-missing", what = "the share of visits not made ignored", file = "R/pk_sim_occupancy.R",
+    edits = list(c("if (missing > 0) {", "if (FALSE) {")), tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "sim-p-by-site", what = "a vector p read down the sites, not across the visits",
+    file = "R/pk_sim_occupancy.R",
+    edits = list(c(
+      "p_mat <- matrix(rep_len(p, n_visit), n_site, n_visit, byrow = TRUE)",
+      "p_mat <- matrix(rep_len(p, n_visit), n_site, n_visit, byrow = FALSE)"
+    )),
+    tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "sim-psi-order", what = "a psi for each site applied to the sites in reverse", file = "R/pk_sim_occupancy.R",
+    edits = list(c("psi <- rep_len(as.numeric(psi), n_site)", "psi <- rev(rep_len(as.numeric(psi), n_site))")),
+    tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "sim-unchecked", what = "a psi outside 0 to 1 accepted", file = "R/pk_sim_occupancy.R",
+    edits = list(c("  chk::chk_range(psi)\n", "")), tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "interval-not-finite", what = "an interval given for a standard error that is not finite",
+    file = "R/utils.R", edits = list(c("  se_eta[!ok] <- NA_real_\n", "")), tests = "fit-object"
+  ),
+  list(
+    id = "predict-covariance", what = "predict() using the first parameter's covariance for every parameter",
+    file = "R/fit-object.R",
+    edits = list(c(
+      "fit$vcov[key, key, drop = FALSE]", "fit$vcov[seq_along(key), seq_along(key), drop = FALSE]"
+    )),
+    tests = "fit-object"
+  ),
+  list(
+    id = "predict-levels", what = "predict() forgetting the factor levels the fit saw", file = "R/fit-object.R",
+    edits = list(c("xlev = design$xlev, ", "")), tests = "fit-object"
+  ),
+  list(
+    id = "visits-counted", what = "visits not made counted as visits", file = "R/pk_fit_occupancy.R",
+    edits = list(c("visits = sum(!is.na(d$y))", "visits = length(d$y)")), tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "site-rows-unchecked", what = "site covariates with the wrong number of rows accepted",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (nrow(site) != n_site) {", "if (FALSE) {")), tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "aic-parameters", what = "the AIC counting one parameter whatever the model", file = "R/pk_fit_occupancy.R",
+    edits = list(c("aic = 2 * m@negLogLike + 2 * length(key)", "aic = 2 * m@negLogLike + 2")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "not-a-fit", what = "something that is not a fit accepted by a check", file = "R/pk_diag_convergence.R",
+    edits = list(c("if (!inherits(fit, \"pk_fit\")) {", "if (FALSE) {")),
+    tests = "pk_diag_convergence|pk_diag_boundary|pk_diag_sample|pk_diag_gof"
+  ),
+  list(
+    id = "gof-alpha", what = "the goodness-of-fit check held to 0.05 whatever level is asked for",
+    file = "R/pk_diag_gof.R",
+    edits = list(c(
+      "diagnostics_row(\"gof\", p_value, alpha, p_value >= alpha, note)",
+      "diagnostics_row(\"gof\", p_value, 0.05, p_value >= 0.05, note)"
+    )),
+    tests = "pk_diag_gof"
+  ),
+  list(
+    id = "gof-missing", what = "simulated surveys given visits the data did not have", file = "R/pk_fit_occupancy.R",
+    edits = list(c("  sim[is.na(y)] <- NA_integer_\n", "")), tests = "pk_diag_gof"
+  ),
+  list(
+    id = "harness-sign", what = "the harness's bias with its sign reversed", file = "R/recovery.R",
+    edits = list(c("err <- x$estimate - x$truth", "err <- x$truth - x$estimate")), tests = "recovery$"
+  ),
+  list(
+    id = "harness-errors", what = "fits that raised an error not counted", file = "R/recovery.R",
+    edits = list(c("errors <- errors + 1L", "errors <- errors + 0L")), tests = "recovery$"
+  ),
+  list(
+    id = "design-kind", what = "a standard design re-marked hard", file = "R/recovery-occupancy.R",
+    edits = list(c("camera_weeks = plain(\"standard\",", "camera_weeks = plain(\"hard\",")),
+    tests = "recovery-occupancy"
+  ),
+  list(
+    id = "bundle-rule-moved", what = "the rule changed after the bundle was built", file = "R/recovery-occupancy.R",
+    edits = list(c("recovery_rule_occupancy <- c(sites = 60,", "recovery_rule_occupancy <- c(sites = 50,")),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "bundle-scenario-moved", what = "a goodness-of-fit scenario changed after the bundle was built",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("psi = 0.5, p = c(0.6, 0.1),", "psi = 0.5, p = c(0.7, 0.1),")), tests = "recovery-bundle"
   ),
   # ---- the hard cases made easy, so their tests must notice the design moved
   list(

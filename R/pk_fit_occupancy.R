@@ -165,13 +165,17 @@ occupancy_data <- function(y, psi, p, site, visit) {
 
   # Only the covariates the model uses are kept, and the design data carry no column of peek's
   # own, so no covariate name can be shadowed. Text becomes a factor here, as model.frame()
-  # reads it, so unmarked has nothing to convert and nothing to warn of. A factor's levels are
-  # those of the data the fit keeps: a level that occurs only at a site with no visit, or at a
-  # visit not made, would be a coefficient with nothing to estimate it.
+  # reads it, so unmarked has nothing to convert and nothing to warn of.
+  #
+  # A value where the fit has no data must not reach the design, or it becomes a coefficient
+  # with nothing to estimate it: a factor level found only at a site with no visit, or any
+  # value, text or number, found only at a visit not made (a placeholder code, say, which
+  # `factor()` in a formula would make a level of). Sites with no visit are gone by now, so
+  # their levels are dropped; a visit covariate is set to NA wherever the visit was not made.
   made <- as.vector(t(!is.na(y)))
-  as_factor <- function(v, keep = rep(TRUE, length(v))) {
-    if (is.character(v)) v <- factor(v, levels = sort(unique(v[keep])))
-    if (is.factor(v)) v <- factor(v, levels = levels(v)[levels(v) %in% v[keep]])
+  as_factor <- function(v) {
+    if (is.character(v)) v <- factor(v)
+    if (is.factor(v)) v <- droplevels(v)
     v
   }
   site <- if (length(site_used)) site[site_used] else NULL
@@ -193,7 +197,7 @@ occupancy_data <- function(y, psi, p, site, visit) {
     site[rep(seq_len(n_site), each = n_visit), , drop = FALSE]
   }
   rownames(long) <- NULL
-  for (k in names(visit)) long[[k]] <- as_factor(as.vector(t(visit[[k]])), keep = made)
+  for (k in names(visit)) long[[k]] <- as_factor(replace(as.vector(t(visit[[k]])), !made, NA))
   d_p <- design_build(p, long)
   d_p$x_mean <- colMeans(d_p$x[made, , drop = FALSE])
   d_p$x[!made, ] <- 0

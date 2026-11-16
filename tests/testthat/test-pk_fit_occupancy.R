@@ -299,4 +299,15 @@ test_that("a factor level that occurs only where there is no data costs the fit 
   expect_true(all(is.finite(fit2$coefficients$se)))
   expect_identical(fit2$diagnostics$pass[1:3], c(TRUE, TRUE, TRUE))
   expect_true(is.na(fit2$fitted$p[5, 2]))
+
+  # the same through the formula: a numeric code, with a placeholder at the visit not made,
+  # made a factor by the formula itself
+  code <- matrix(rep(c(1, 2), length.out = 60 * 4), 60, 4)
+  code[5, 2] <- 99
+  fit3 <- pk_fit_occupancy(y2, p = ~ factor(code), visit = list(code = code), nsim = 0)
+  expect_identical(fit3$coefficients$term[fit3$coefficients$parameter == "p"], c("(Intercept)", "factor(code)2"))
+  expect_true(all(is.finite(fit3$coefficients$se)))
+  expect_lt(max(fit3$coefficients$se), 5)
+  expect_identical(fit3$diagnostics$pass[1:3], c(TRUE, TRUE, TRUE))
+  expect_equal(fit3$coefficients$estimate, fit2$coefficients$estimate, tolerance = 1e-8)
 })

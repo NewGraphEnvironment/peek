@@ -155,3 +155,22 @@ recovery_designs_occupancy <- function() {
     )
   )
 }
+
+# The surveys the goodness-of-fit check is measured on, each written once: the logged run and
+# the tests both simulate from these. `p` with more than one value puts the sites in equal
+# groups with a detection each, which one p for every site cannot represent.
+recovery_gof_occupancy <- function() {
+  list(
+    holds = list(what = "model holds", sites = 100, visits = 8, psi = 0.5, p = 0.3, turnover = 0),
+    differs = list(what = "detection differs among sites", sites = 100, visits = 8, psi = 0.5, p = c(0.6, 0.1),
+                   turnover = 0),
+    differs_strongly = list(what = "detection differs strongly among sites", sites = 200, visits = 5, psi = 0.9,
+                            p = c(0.95, 0.05), turnover = 0),
+    closure = list(what = "closure broken", sites = 100, visits = 8, psi = 0.5, p = 0.3, turnover = 0.3)
+  )
+}
+
+recovery_gof_simulate <- function(scenario) {
+  p <- matrix(rep(scenario$p, each = scenario$sites / length(scenario$p)), scenario$sites, scenario$visits)
+  pk_sim_occupancy(scenario$sites, scenario$visits, psi = scenario$psi, p = p, turnover = scenario$turnover)
+}

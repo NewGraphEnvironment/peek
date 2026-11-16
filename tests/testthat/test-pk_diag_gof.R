@@ -99,12 +99,32 @@ test_that("the significance level can be set, and bad arguments are refused", {
   expect_error(pk_diag_gof(list()), "pk_fit_")
 })
 
+test_that("a simulated survey has the data's own visits missing, and the check holds its level there", {
+  skip_on_cran()
+  skip_if_not_installed("unmarked")
+  set.seed(57)
+  y <- pk_sim_occupancy(100, 6, psi = 0.5, p = 0.35, missing = 0.25)
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  sim <- peek:::gof_simulate(fit)
+  expect_identical(is.na(sim), is.na(fit$data$y))
+  expect_true(all(sim %in% c(0L, 1L, NA)))
+  # Where the model holds, with a quarter of visits missing, the check rejects rarely. A
+  # simulated survey with no visit missing is compared in the wrong groups, and every survey
+  # is rejected.
+  rejected <- sum(vapply(1:20, function(i) {
+    survey <- pk_sim_occupancy(100, 6, psi = 0.5, p = 0.35, missing = 0.25)
+    pk_fit_occupancy(survey, nsim = 19)$diagnostics$value[9] < 0.05
+  }, logical(1)))
+  expect_lte(rejected, 4)
+})
+
 test_that("data the model cannot have produced are rejected", {
   skip_if_not_installed("unmarked")
   # half the occupied sites are detected at every visit and half almost never: one p cannot fit both
   set.seed(54)
-  p <- matrix(rep(c(0.95, 0.05), each = 100), 200, 5)
-  fit <- pk_fit_occupancy(pk_sim_occupancy(200, 5, psi = 0.9, p = p), nsim = 0)
+  strong <- peek:::recovery_gof_occupancy()$differs_strongly
+  expect_identical(strong$p, c(0.95, 0.05))
+  fit <- pk_fit_occupancy(peek:::recovery_gof_simulate(strong), nsim = 0)
   set.seed(55)
   d <- pk_diag_gof(fit, nsim = 99)
   expect_identical(d$pass, FALSE)

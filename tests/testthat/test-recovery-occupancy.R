@@ -147,17 +147,20 @@ test_that("detection that falls by pass biases psi high when one p is fitted", {
 test_that("the goodness-of-fit check rejects rarely where the model holds, and has little power elsewhere", {
   skip_on_cran()
   skip_if_not_installed("unmarked")
-  rejected <- function(simulate) {
+  # the scenarios are the package's, the ones the logged run measures at full size
+  scenarios <- peek:::recovery_gof_occupancy()
+  expect_named(scenarios, c("holds", "differs", "differs_strongly", "closure"))
+  rejected <- function(scenario) {
     set.seed(61)
-    sum(vapply(1:40, function(i) pk_fit_occupancy(simulate(), nsim = 39)$diagnostics$value[9] < 0.05, logical(1)))
+    sum(vapply(1:40, function(i) {
+      pk_fit_occupancy(peek:::recovery_gof_simulate(scenario), nsim = 39)$diagnostics$value[9] < 0.05
+    }, logical(1)))
   }
   # measured, of 40 surveys each: 0 where the model holds, 15 where detection differs among
   # sites, 4 where closure is broken
-  holds <- rejected(function() pk_sim_occupancy(100, 8, psi = 0.5, p = 0.3))
-  differs <- rejected(function() {
-    pk_sim_occupancy(100, 8, psi = 0.5, p = matrix(rep(c(0.6, 0.1), each = 50), 100, 8))
-  })
-  closure <- rejected(function() pk_sim_occupancy(100, 8, psi = 0.5, p = 0.3, turnover = 0.3))
+  holds <- rejected(scenarios$holds)
+  differs <- rejected(scenarios$differs)
+  closure <- rejected(scenarios$closure)
   expect_lte(holds, 5)
   expect_gte(differs, 8)
   expect_gt(differs, holds)

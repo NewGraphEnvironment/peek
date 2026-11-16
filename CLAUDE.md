@@ -77,6 +77,10 @@ one pull request per model, so the pattern is read on one model before it is cop
   check not run is a row that says so. A model supplies its own sample check
   (`diag_sample.<class>`) and three methods for the goodness-of-fit bootstrap
   (`gof_statistic`, `gof_simulate`, `gof_refit`), beside its fit function.
+- **A fact is written once.** A design's sites, visits and true values are its `facts`; the
+  simulator, the truths, the description, the bundle and the article all read them. The same
+  for the rule that makes a design standard and for the goodness-of-fit scenarios. A number
+  typed in two places agrees only until one is edited.
 - **Recovery is tested live** (`R/recovery.R`, the model's designs in `R/recovery-<model>.R`,
   `tests/testthat/test-recovery-<model>.R`): 1,000 seeded surveys a design on every check. A
   standard design is held to the bar set at peek#3's gate: mean within 0.02 of the truth, 95%
@@ -84,8 +88,10 @@ one pull request per model, so the pattern is read on one model before it is cop
   before its results exist. A hard case asserts what it is measured to do.
 - **A threshold is never loosened to pass.** A model that misses the bar on a standard design
   goes to the owner with its numbers.
-- **Each guard is shown red** (`data-raw/recovery_mutate.R`, a row per guard), and **the
-  evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
+- **Each test of the package's code is shown red** (`data-raw/recovery_mutate.R`: a row
+  restores one defect and names the tests that must notice it; add a row with every test). A
+  guard that is not a test of `R/` (an article's `stopifnot()`, a script's refusal, the workflow
+  job) is shown red by hand when it is written. **The evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
   a standard design misses the bar, into `research/recovery*.csv` and the article's bundle).
   `tests/testthat/test-recovery-bundle.R` fails when a design, a fit or a check has changed
   since the bundle was built, so re-run the script after any of them.

@@ -11,10 +11,19 @@ test_that("the occupancy bundle was built from the designs, the fit and the chec
   designs <- peek:::recovery_designs("occupancy")
   expect_identical(bundle$descriptions, vapply(designs, function(d) d$description, character(1)))
   expect_identical(bundle$bar, peek:::recovery_bar)
+  expect_identical(bundle$rule, peek:::recovery_rule_occupancy)
+  # the goodness-of-fit scenarios the bundle's table was measured on are the package's
+  scenarios <- peek:::recovery_gof_occupancy()
+  expect_identical(bundle$gof$scenario, names(scenarios))
+  shown <- function(s) paste(format(s$p, trim = TRUE), collapse = ", ")
+  expect_identical(bundle$gof$p, unname(vapply(scenarios, shown, "")))
+  expect_identical(bundle$gof$turnover, unname(vapply(scenarios, function(s) s$turnover, 0)))
   now <- peek:::recovery_fingerprint("occupancy")
   then <- bundle$fingerprint
   expect_named(then, c("summary", "flags", "diagnostics", "statistic", "gof"))
-  # a change of platform moves the last digits; a change of design, fit or check moves the first
+  # Standard designs only: a hard design's fits sit at psi = 1, where another platform flags a
+  # different share with nothing changed. A change of platform moves the last digits here; a
+  # change of fit or check moves the first, and a change of design shows in `facts`, below.
   expect_equal(now$summary, then$summary, tolerance = 1e-4)
   expect_equal(now$flags, then$flags, tolerance = 1e-8)
   expect_equal(now$diagnostics, then$diagnostics, tolerance = 1e-4)

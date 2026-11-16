@@ -7,7 +7,9 @@
 # The keys are the article's: every `@key` in its text. A key that names an installed package
 # is that package's own first citation() entry. Every other key must be in `literature` below,
 # with its DOI, and its entry is written from Crossref's record of that DOI. A key in neither
-# stops the script, so an article cannot build with a reference missing.
+# stops the script. The article checks, when it builds, that every key it cites is in its
+# .bib, so a citation added since this script last ran stops the build and is not printed as
+# "(key?)".
 #
 # The literature is taken from Crossref by DOI, not from the Zotero group library, because the
 # detection literature is not filed there yet (NewGraphEnvironment/knowledge#216). Once it is,

@@ -63,6 +63,11 @@ test_that("predict() for p uses the visit covariates", {
   b <- fit$coefficients$estimate[fit$coefficients$parameter == "p"]
   expect_equal(out$estimate, stats::plogis(b[1] + b[2] * c(1, 7)))
   expect_lt(out$estimate[1], out$estimate[2])
+  # its interval comes from p's own block of the covariance, as unmarked's does
+  m <- unmarked::occu(~effort ~ 1, unmarked::unmarkedFrameOccu(y = y, obsCovs = list(effort = effort)))
+  ref <- unmarked::predict(m, type = "det", newdata = data.frame(effort = c(1, 7)))
+  expect_equal(out$lower, ref$lower, tolerance = 1e-6)
+  expect_equal(out$upper, ref$upper, tolerance = 1e-6)
 })
 
 test_that("predict() refuses what it cannot predict from", {

@@ -8,12 +8,14 @@
 # Writes, only if every standard design meets the bar:
 #   research/recovery.csv        one row per model, design and quantity: bias, coverage, counts
 #   research/recovery_flags.csv  the share of fits each check failed, per design
+#   research/recovery_designs.csv  each design: standard or hard, and what survey it is
 #   research/recovery_gof.csv    how often the goodness-of-fit check rejects, per scenario
 #   research/recovery_starts.csv how often the fit kept came from the start taken from the data
 #   inst/vignette-data/recovery_<model>.rds  the same, for the model's article, with the commit
-#                                            and date it was built at and a fingerprint that
-#                                            tests/testthat/test-recovery-<model>.R holds the
-#                                            package's designs to
+#                                            and date it was built at, each design's facts,
+#                                            and a fingerprint that
+#                                            tests/testthat/test-recovery-bundle.R holds the
+#                                            package's fit and checks to
 # Rows of other models already in the CSVs are kept.
 #
 # It loads the source tree, not the installed package, and refuses to run with uncommitted or
@@ -81,20 +83,9 @@ cat("\nevery standard design meets the bar at", reps, "replicates\n")
 
 # How often the goodness-of-fit check rejects at 0.05: under the model that was fitted (it
 # should be near 0.05), under detection that differs among sites, and under broken closure.
-# Each scenario's numbers are written once here; the simulator and the table both read them.
-gof_scenarios <- list(
-  holds = list(what = "model holds", sites = 100, visits = 8, psi = 0.5, p = 0.3, turnover = 0),
-  differs = list(what = "detection differs among sites", sites = 100, visits = 8, psi = 0.5, p = c(0.6, 0.1),
-                 turnover = 0),
-  differs_strongly = list(what = "detection differs strongly among sites", sites = 200, visits = 5, psi = 0.9,
-                          p = c(0.95, 0.05), turnover = 0),
-  closure = list(what = "closure broken", sites = 100, visits = 8, psi = 0.5, p = 0.3, turnover = 0.3)
-)
-gof_simulate <- function(s) {
-  # one p for every site, or the sites in equal groups with a p each
-  p <- matrix(rep(s$p, each = s$sites / length(s$p)), s$sites, s$visits)
-  pk_sim_occupancy(s$sites, s$visits, psi = s$psi, p = p, turnover = s$turnover)
-}
+# The scenarios are the package's (`recovery_gof_occupancy()`), which the tests use too.
+gof_scenarios <- if (model == "occupancy") get("recovery_gof_occupancy", ns)() else list()
+gof_simulate <- get("recovery_gof_simulate", ns)
 gof <- NULL
 if (model == "occupancy") {
   set.seed(seed)
@@ -152,6 +143,10 @@ round_cols <- function(x, digits = 5) {
   x[num] <- lapply(x[num], round, digits)
   x
 }
+keep_others(file.path("research", "recovery_designs.csv"), data.frame(
+  model = model, design = names(designs), kind = vapply(designs, function(d) d$kind, ""),
+  description = vapply(designs, function(d) d$description, ""), row.names = NULL
+))
 keep_others(file.path("research", "recovery.csv"), round_cols(summary))
 keep_others(file.path("research", "recovery_flags.csv"), round_cols(flags))
 if (!is.null(gof)) keep_others(file.path("research", "recovery_gof.csv"), round_cols(gof))
