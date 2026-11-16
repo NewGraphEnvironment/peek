@@ -400,8 +400,9 @@ mutations <- list(
     tests = "pk_fit_occupancy"
   ),
   list(
-    id = "sim-type", what = "the simulated survey returned as doubles", file = "R/pk_sim_occupancy.R",
-    edits = list(c("  storage.mode(y) <- \"integer\"\n", "")), tests = "pk_sim_occupancy"
+    id = "sim-truth", what = "the simulated survey's truth missing a part", file = "R/pk_sim_occupancy.R",
+    edits = list(c("list(psi = psi, p = p_mat, z = z, turnover = turnover)", "list(psi = psi, p = p_mat, z = z)")),
+    tests = "pk_sim_occupancy"
   ),
   list(
     id = "harness-mcse", what = "the harness's Monte Carlo error divided by n, not its root", file = "R/recovery.R",

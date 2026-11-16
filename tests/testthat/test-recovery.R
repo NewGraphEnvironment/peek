@@ -39,7 +39,9 @@ test_that("an unbiased estimate with a true 95% interval is reported as that", {
   expect_identical(s$parameter, "mu")
   expect_identical(s$n, 4000L)
   expect_lt(abs(s$bias), 4 / sqrt(4000))
-  expect_equal(s$mcse, 1 / sqrt(4000), tolerance = 0.05)
+  # as a ratio: expect_equal() with a tolerance compares numbers this small by their absolute
+  # difference, and an error 60 times too small would pass
+  expect_lt(abs(s$mcse * sqrt(4000) - 1), 0.05)
   expect_lt(abs(s$coverage - 0.95), 4 * sqrt(0.95 * 0.05 / 4000))
   expect_identical(r$errors, 0L)
   expect_identical(r$reps, 4000L)
