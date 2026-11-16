@@ -14,9 +14,11 @@ test_that("a sound table comes back typed, its columns first and in order", {
 })
 
 test_that("a table with no rows is a table", {
-  out <- pk_records_check(rec()[0, ])
+  none <- rec(detected = 0)[0, ]
+  out <- pk_records_check(none[rev(names(none))])
   expect_identical(nrow(out), 0L)
   expect_identical(names(out), peek:::records_columns$name)
+  expect_type(out$detected, "integer")
 })
 
 test_that("a tibble-like data frame comes back a plain data frame", {

@@ -134,6 +134,11 @@ test_that("visits of a number of days are cut from midnight UTC on the survey's 
   expect_identical(unname(h["b", ]), c(NA, 0L, NA, NA))
   expect_identical(unname(h["c", ]), c(0L, 1L, NA, NA))
   expect_identical(unname(h["d", ]), c(NA_integer_, NA, NA, NA))
+  # one camera set at 16:00: its weeks still run from midnight on its first day, so its three
+  # weeks out reach into a fourth
+  alone <- pk_history_build(x[x$site == "a", ], taxon = "deer", visit = 7)
+  expect_identical(colnames(alone), c("2024-06-03", "2024-06-10", "2024-06-17", "2024-06-24"))
+  expect_identical(unname(alone[1, ]), c(1L, 0L, 1L, 0L))
   # the same cameras by fortnight
   h14 <- pk_history_build(x, taxon = "deer", visit = 14)
   expect_identical(colnames(h14), c("2024-06-03", "2024-06-17"))
