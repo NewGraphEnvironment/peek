@@ -92,9 +92,9 @@ Rules carried from peeking, each with a test shown red:
 - [x] `R/pk_events_group.R`, with a runnable example
 
 ## Phase 4: Effort
-- [ ] Tests first: `test-pk_effort_tally.R` (UTC labels across a Sunday midnight, a
+- [x] Tests first: `test-pk_effort_tally.R` (UTC labels across a Sunday midnight, a
       handover, a unit spanning two weeks, a zero-effort unit)
-- [ ] `R/pk_effort_tally.R`, with a runnable example
+- [x] `R/pk_effort_tally.R`, with a runnable example
 
 ## Phase 5: The occupancy history
 - [ ] Tests first: `test-pk_history_build.R`: the round trip (simulated history to records
