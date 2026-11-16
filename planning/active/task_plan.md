@@ -85,31 +85,42 @@ refusal change.
   turned red against `research/recovery.md`'s reasons.
 
 ## Phase 4: The logged run again
+
+Plan review (`review-plan.md`) folded in: the occupancy test on a real `nsim = 0` run and the bundle
+held to `recovery_refused()` (finding 4); row `harness-share-over-ran` (finding 2); merge main first
+(finding 8); sequence-numbered logs (finding 9); the prose below (finding 3).
+
+- [ ] `git fetch && git merge origin/main` before the run.
+- [ ] Test on the real path: `test-recovery-occupancy.R`'s standard designs log `gof` with an NA share and `ran` 0, every other check `ran` 1000; `test-recovery-bundle.R` asserts no row of the bundle is refused.
 - [ ] With the code committed: `Rscript data-raw/recovery_run.R occupancy 2>&1 | tee
-  data-raw/logs/recovery_run/<yyyymmdd>_recovery_run_occupancy.txt` (about 23 min). Then run
+  data-raw/logs/recovery_run/20261116_02_recovery_run_occupancy.txt` (about 23 min; a sequence number, since #18's run of the same day is cited by name). Then run
   `Rscript data-raw/recovery_tables.R`.
 - [ ] Show every other number unchanged by diffing the new CSVs against `origin/main`. `recovery.csv`
   and `recovery_gof.csv` are identical. `recovery_flags.csv` differs only by the `ran` column and
   `gof` → empty. `recovery_starts.csv` is identical.
 - [ ] `research/recovery.md` prose: "at most 0.001 of the fits on a standard design have a failed
-  check" becomes "…of the eight checks run…". The harness section says a check not run is logged as
+  check" becomes "…of the eight checks run…", and the same for `:110-112` and `:117`. The mutation paragraph (`:200-204`: rows, tests, log name, commit) is rewritten from Phase 4b's table. The harness section says a check not run is logged as
   not run and that an errored fit stops the logged run on a standard design.
+- [ ] The article's "No check flags a small survey or a rare species", "pass every check" and "fail a check" say of the checks run, held by the same `n_run`.
 - [ ] Install the branch, then render the article and check that it builds (`pkgdown::build_article("occupancy")`).
 - [ ] `devtools::test()` green, including `test-recovery-bundle.R` against the new digest. Commit.
 
+## Phase 4b: The mutation table (moved here from Phase 3)
+- [ ] With the bundle committed and the suite green: `Rscript data-raw/recovery_mutate.R 2>&1 | tee data-raw/logs/recovery_run/20261116_02_recovery_mutate_occupancy.txt` (about 48 min). Every row noticed; read the "under none" list against `research/recovery.md`'s reasons.
+
 ## Phase 5: The alignment review
 - [ ] `research/bayesian_alignment.md`: revise the two rows' text and set their verdicts as in decision
-  3. Remove the #22 item from "What should change". Rewrite "In brief" lines 52-55, and the per-model
+  3. Remove the #22 item from "What should change". Also `:11`, `:42`, `:314-320` and the `bar_refuses` row's text (it refuses on errored fits too); the body cites `R/recovery.R:114`, `data-raw/recovery_run.R:88` and `R/recovery.R:79`, which the check does not read, corrected by grep. Write `not run` in backticks (a quote mark near a page citation fails the check). Rewrite "In brief" lines 52-55, and the per-model
   sentences on `bar_errors_left_out` (around lines 557 and 573), to say what the harness now does.
 - [ ] `data-raw/bayesian_alignment_check.R`: the `bar_refuses` anchor follows the new message, and the
-  `bar_errors_left_out` anchor still names a line that exists. Re-pin `n_pages` if it changed.
+  `bar_errors_left_out` anchor gains the `recovery_refused()` rule line as a third anchor. Re-pin `n_pages` to the new count of citations (it counts citations, not distinct pages).
 - [ ] Re-run `Rscript data-raw/bayesian_alignment_check.R` (needs `pdftotext` and the Zotero PDFs) and
-  correct every row's `file:line` that moved. Log it under `data-raw/logs/bayesian_alignment/`. Commit.
+  correct every row's `file:line` that moved. Log it under `data-raw/logs/bayesian_alignment/`, with the md edits committed first and a name that does not overwrite #18's `20261116_bayesian_alignment_check.txt`. Commit.
 
 ## Phase 6: Merge main and open the PR
 - [ ] `git fetch origin && git merge origin/main` (a merge, not a rebase), keeping both sides' rows in
   the shared files (`recovery_mutate.R`, `recovery.md`, `bayesian_alignment.md`, `_pkgdown.yml`,
-  `DESCRIPTION`, `NEWS.md`).
+  `DESCRIPTION`, `NEWS.md`), and the bundle `.rds` and `research/recovery*.csv`, which are resolved by re-running, never by picking a side.
 - [ ] If the merge changed a file in `recovery_sources`, re-run Phase 4's logged run and Phase 3's
   table. If it changed anything under `R/`, re-run the alignment check and fix the lines.
 - [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push`.
