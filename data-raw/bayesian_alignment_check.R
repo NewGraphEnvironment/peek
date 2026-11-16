@@ -48,15 +48,17 @@
 # ("Issue #N") and is listed, by its id and with that number, under "## What should change"; an id listed there
 # with another verdict fails. The table under "## The starting list" has `n_starting` rows.
 # Two tripwires on what the code does: a row about what the code does not do is held by a count of the lines of
-# code in the models' source files holding one of its words (`mentions`), and a row about every one of several
+# code in the models' source files under R/ holding one of its words (`mentions`), and a row about every one of several
 # lines by a text match in one file (`every`). Code that does the thing in other words, or elsewhere, is not seen.
 # THE DENOMINATOR. The ids are the author's, so the check also asks the package, loaded, for what a review of it
 # must not miss, for the models in `models` (occupancy): every default but `NULL` of every exported function
 # defined in one of the model's source files (`export()`; a method registered for a generic is not one), every
 # named element of `recovery_bar` and of the model's `recovery_rule_*`, and the name of every check one small fit
 # of the model comes back with or the logged run recorded for it. Another model's functions, or a reader's, ask
-# for no row here; a model whose issue decides to be reviewed the same way adds itself to `models`. Each must be
-# owned by a row (`owners`) whose text holds its value. A constant inside a function body is not a setting: it is
+# for no row here; a model whose issue decides to be reviewed the same way adds itself to `models`. An export is a
+# model's by the file that defines it, so one made by a function defined in another file is missed, and another
+# model's export put in a file occupancy lists is asked for a row. Each setting must be owned by a row (`owners`)
+# whose text holds its value. A constant inside a function body is not a setting: it is
 # held only where a row anchors its line.
 # WHAT IT CANNOT SEE. Whether a row's words are true of its line or its page; whether a value a row holds is said
 # of the right thing; a page cited without a quote, beyond its existing in its chapter; a page written in a way
@@ -157,18 +159,18 @@ choices <- list(
 )
 # nolint end
 # what the code does not do, by choice. A row that says nothing compares two fits cannot be held by a pattern for
-# every way of comparing them, so the check is a tripwire: it counts the lines of code under R/ that hold one of
-# the row's words (any case) and holds the count the row was written against. aic is made on one line and passed
-# on three; c-hat is on the one line that prints it; no line names a prior, a penalty or a penalised fit, or a
-# state given back.
+# every way of comparing them, so the check is a tripwire: it counts the lines of the models' files under R/ that
+# hold one of the row's words (any case) and holds the count the row was written against. aic is made on one line
+# and passed on three; c-hat is on the one line that prints it; no line names a prior, a penalty or a penalised
+# fit, or a state given back.
 mentions <- list(
   likelihood_no_prior = c("penal|prior|occuPEN", 0),
   aic = c("aic", 4),
   gof_chat = c("c.?hat", 1),
   no_site_state = c("ranef|bup\\(|conditional|posterior|occupied|z_hat", 0)
 )
-# one small survey fitted a model, so the fit itself says which checks it comes back with. An exported
-# `pk_fit_<model>` with no entry here fails, so a new model adds its own.
+# one small survey fitted a model, so the fit itself says which checks it comes back with. A model named in
+# `models` with no entry here fails, so a model added to the review adds its own.
 tiny_fit <- list(
   occupancy = function(ns) {
     set.seed(1)
@@ -607,8 +609,9 @@ if (!is.null(ns)) {
   model_files <- unique(unlist(listed[intersect(models, names(listed))]))
 }
 r_files <- intersect(list.files("R", pattern = "\\.R$", full.names = TRUE), model_files)
-# a row about something the code does not do: a tripwire, not a proof. The lines of the models' source files that
-# hold one of the row's words are counted, and the count is the one the row was written against, so a new line
+# a row about something the code does not do: a tripwire, not a proof. The lines of the models' source files
+# under R/ (not the logged-run script, which the package also lists as a source) that hold one of the row's words
+# are counted, and the count is the one the row was written against, so a new line
 # with one of those words fails here until the row is read again. Code that does the thing in other words is not
 # seen.
 for (k in names(mentions)) {
@@ -637,11 +640,12 @@ for (k in names(every)) {
 
 # ---- the denominator: settings asked of the package itself, each owned by a row that holds its value
 # The package is loaded and asked, since no reading of its source finds every way a default or a check can be
-# written. A setting is: every default of every exported function, `NULL` aside (a plain number is compared as a
-# number, any other default as its text in backticks); every element of `recovery_bar` and of a `recovery_rule_*`;
-# and the name of every check a fit comes back with (`tiny_fit` fits one small survey a model) or the logged run
-# recorded. A row "holds" a value when the value is in its text: that the sentence around it is right is the
-# review's to read.
+# written. For each model in `models`, a setting is: every default, `NULL` aside, of every exported function
+# defined in one of the model's files (a plain number is compared as a number, any other default as its text in
+# backticks); every element of `recovery_bar` and of the model's `recovery_rule_<model>`, which must exist; and
+# the name of every check a fit comes back with (`tiny_fit` fits one small survey a model) or the logged run
+# recorded for the model. A row "holds" a value when the value is in its text: that the sentence around it is
+# right is the review's to read.
 settings <- list()
 if (is.null(ns)) {
   bad("the package could not be loaded, so its settings were not read")
@@ -650,10 +654,12 @@ if (is.null(ns)) {
   for (nm in sort(exported)) {
     f <- get(nm, envir = ns)
     if (!is.function(f)) next
-    # in scope when its file is one of the models'. An export whose file cannot be told stays in scope, so it
-    # cannot slip out unowned.
+    # Out of scope only when it is defined in a file under R/ that is not one of the models'. An export whose
+    # file cannot be told (no source kept, or built from text) stays in scope, so it cannot slip out unowned. One
+    # made by a function defined in another file is read as that file's: a limit, stated in the header.
     src <- utils::getSrcFilename(f, full.names = TRUE)
-    if (length(src) == 1L && !file.path("R", basename(src)) %in% model_files) next
+    src <- if (length(src) == 1L) file.path("R", basename(src)) else NA_character_
+    if (!is.na(src) && file.exists(src) && !src %in% model_files) next
     fm <- formals(f)
     for (a in names(fm)) {
       if (identical(fm[[a]], quote(expr = )) || is.null(fm[[a]])) next
@@ -661,6 +667,9 @@ if (is.null(ns)) {
       if (!is.numeric(d)) d <- paste0("`", paste(deparse(d), collapse = ""), "`")
       settings[[paste0(nm, "(", a, ")")]] <- d
     }
+  }
+  for (nm in setdiff(c("recovery_bar", paste0("recovery_rule_", models)), ls(ns, all.names = TRUE))) {
+    bad("the package has no `", nm, "`, so a model's rule was not read as settings")
   }
   for (nm in intersect(c("recovery_bar", paste0("recovery_rule_", models)), ls(ns, all.names = TRUE))) {
     v <- get(nm, envir = ns)
@@ -681,6 +690,9 @@ if (is.null(ns)) {
     check_names <- c(check_names, got)
   }
   flags_csv <- utils::read.csv(file.path("research", "recovery_flags.csv"), stringsAsFactors = FALSE)
+  if (!all(c("model", "check") %in% names(flags_csv))) {
+    bad("research/recovery_flags.csv has no `model` or no `check` column, so the logged run's checks were not read")
+  }
   flag_checks <- sub(": .*$", "", flags_csv$check[flags_csv$model %in% models])
   for (k in setdiff(unique(c(check_names, flag_checks)), "any")) settings[[paste0("check: ", k)]] <- paste0("`", k, "`")
 }

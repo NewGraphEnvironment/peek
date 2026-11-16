@@ -269,6 +269,7 @@ def main():
         scr=setting("  \"recovery_bar[bias]\" = \"bar\",", "  \"recovery_bar[bias]\" = \"bar\", \"recovery_bar[width]\" = \"bar\","),
         where="script")
     run("a model named that the package does not list", ("which the package's `recovery_sources` does not list",
+                                                         "the package has no `recovery_rule_multiscale`",
                                                          "has no entry in `tiny_fit`"),
         scr=setting("models <- \"occupancy\"", "models <- c(\"occupancy\", \"multiscale\")"), where="script")
     run("a model with no small fit to ask", "has no entry in `tiny_fit`",
@@ -309,6 +310,18 @@ def main():
 
     run("the clean fixture, in the worktree", cwd=WT)
 
+    # an occupancy export built from text, so no file is recorded for it: it must stay in scope
+    diag_r, ns_path = os.path.join(WT, "R", "pk_diag_sample.R"), os.path.join(WT, "NAMESPACE")
+    diag_text, ns_text = open(diag_r, encoding="utf-8").read(), open(ns_path, encoding="utf-8").read()
+    open(diag_r, "w", encoding="utf-8").write(
+        diag_text + "\npk_diag_text <- eval(parse(text = \"function(fit, limit = 0.3) limit\"))\n")
+    open(ns_path, "w", encoding="utf-8").write(ns_text + "export(pk_diag_text)\n")
+    try:
+        run("an occupancy export built from text, with a default", "no row owns it", cwd=WT, where="code")
+    finally:
+        open(diag_r, "w", encoding="utf-8").write(diag_text)
+        open(ns_path, "w", encoding="utf-8").write(ns_text)
+
     # another model's export, in a file that is not one of occupancy's, with a default, a prior and an AIC in it:
     # the check is scoped to occupancy, so this must pass
     other_r, ns_path = os.path.join(WT, "R", "pk_other.R"), os.path.join(WT, "NAMESPACE")
@@ -345,6 +358,12 @@ def main():
     code("a recovery rule with an element that has no name", ("has an element with no name",
                                                               "which the code no longer has"),
          "R/recovery-occupancy.R", None, "\nrecovery_rule_occupancy <- c(100, 0.5)\n")
+    # the rule's line is an anchor, so renaming it is seen three ways: no rule, no anchor, and owners of nothing
+    code("a model whose recovery rule is not named for it",
+         ("has no `recovery_rule_occupancy`", "0 times, not once", "which the code no longer has"),
+         "R/recovery-occupancy.R", "recovery_rule_occupancy <- c(", "recovery_rule_occ <- c(")
+    code("the logged run's flags with no model column", "has no `model` or no `check` column",
+         "research/recovery_flags.csv", "\"model\",", "\"mod\",")
     code("code that will not load", at_least="the package could not be loaded", path="R/utils.R",
          old=None, new="\nbroken <- function( {\n")
 

@@ -106,6 +106,10 @@ denominator and its tripwires ask about occupancy's functions and source files o
 package's `recovery_sources` says which), so a reader's or another model's functions ask for no
 row; a model's issue decides at its gate whether to add the model to the check's `models`.
 Two planted cases hold the scope: another model's export in a file of its own passes, and a
-model named that the package does not list fails. 102 planted defects in all.
+model named that the package does not list fails. One reviewer read the scope commit
+(`review-scope-commit.md`): no bug, five narrow spots, all fixed (an export built from text
+slipping out of scope; a model with no rule of its name, and a flags file with no model
+column, each skipped in silence; stale comments). 105 planted defects in all, and eight
+reviewer agents.
 
 Closed by: PR #24
