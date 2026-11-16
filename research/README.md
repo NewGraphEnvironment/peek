@@ -9,5 +9,7 @@ What is known about peek's design, kept current. Each file is one topic, revised
 | [`boundary.md`](boundary.md) | Where peek stops: its one subject, every ecosystem tool's relation to it, where peeking's functions go, and the questions still open |
 | [`dependencies.md`](dependencies.md) | Every package peek could build on, measured, with a use, wrap or build recommendation |
 | [`dependencies.csv`](dependencies.csv) | The measurements behind `dependencies.md`, one row per candidate, written by `data-raw/dependencies_measure.R`. `data-raw/dependencies_tables.py` rewrites the document's tables from it, and `data-raw/dependencies_rule.R` is the rule that fills its `rule_out` and `rule_untested` columns |
+| [`recovery.md`](recovery.md) | What each model is measured to do on surveys simulated from known values: the designs, the bar, bias and coverage, where it fails and which check says so |
+| [`recovery.csv`](recovery.csv), [`recovery_flags.csv`](recovery_flags.csv), [`recovery_gof.csv`](recovery_gof.csv), [`recovery_starts.csv`](recovery_starts.csv) | The measurements behind `recovery.md`, written by `data-raw/recovery_run.R`. `data-raw/recovery_tables.R` rewrites the document's tables from them |
 
 Naming: `<topic>.md`, revised in place, from 2026-11-15.

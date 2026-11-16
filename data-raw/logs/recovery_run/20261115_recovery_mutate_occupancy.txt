@@ -1,0 +1,74 @@
+recovery_mutate
+started 2026-11-15T23:41:20Z 
+commit 87a0502d5e46c743348c0675bccca7bc2d75df4c 
+ 32 mutations
+
+no mutation: 80 tests, 0 failed, 0 errors, 0 skipped  (2026-11-15T23:45:02Z)
+
+sim-swap               NOTICED   psi and p swapped in the simulator
+   tests: pk_sim_occupancy; 8 failed, 0 errors of 10  (2026-11-15T23:45:03Z)
+sim-absent             NOTICED   detections drawn at sites without the species
+   tests: pk_sim_occupancy; 2 failed, 0 errors of 10  (2026-11-15T23:45:03Z)
+sim-closure            NOTICED   turnover ignored, so closure always holds
+   tests: pk_sim_occupancy|recovery-occupancy; 5 failed, 0 errors of 22  (2026-11-15T23:48:34Z)
+interval-80            NOTICED   an 80% interval returned as the level asked for
+   tests: fit-object|pk_fit_occupancy|recovery-occupancy; 19 failed, 0 errors of 33  (2026-11-15T23:52:07Z)
+interval-90            NOTICED   a 90% interval returned as the level asked for
+   tests: fit-object|pk_fit_occupancy; 10 failed, 0 errors of 21  (2026-11-15T23:52:09Z)
+logit-scale            NOTICED   estimates left on the logit scale
+   tests: fit-object|pk_fit_occupancy; 13 failed, 0 errors of 21  (2026-11-15T23:52:11Z)
+one-start              NOTICED   the fit kept from unmarked's default start alone
+   tests: pk_fit_occupancy|recovery-occupancy; 16 failed, 0 errors of 25  (2026-11-15T23:55:43Z)
+visit-flatten          NOTICED   visit covariates flattened by column, not by site
+   tests: pk_fit_occupancy; 6 failed, 0 errors of 13  (2026-11-15T23:55:45Z)
+site-order             NOTICED   site covariates joined in reverse order
+   tests: pk_fit_occupancy; 1 failed, 0 errors of 13  (2026-11-15T23:55:48Z)
+vcov-uncaught          NOTICED   a singular covariance left to raise an error
+   tests: pk_diag_convergence|pk_diag_sample; 0 failed, 3 errors of 11  (2026-11-15T23:55:49Z)
+y-unchecked            NOTICED   a history that is not 0, 1 or NA accepted
+   tests: pk_fit_occupancy; 2 failed, 0 errors of 13  (2026-11-15T23:55:51Z)
+pass-optimiser         NOTICED   the optimiser check always passes
+   tests: pk_diag_convergence; 1 failed, 0 errors of 6  (2026-11-15T23:55:52Z)
+pass-hessian           NOTICED   the Hessian check always passes
+   tests: pk_diag_convergence; 4 failed, 0 errors of 6  (2026-11-15T23:55:54Z)
+pass-se                NOTICED   the standard-error check always passes
+   tests: pk_diag_convergence; 1 failed, 0 errors of 6  (2026-11-15T23:55:55Z)
+pass-boundary          NOTICED   the boundary check always passes
+   tests: pk_diag_boundary|recovery-occupancy; 8 failed, 0 errors of 18  (2026-11-15T23:59:30Z)
+pass-detected          NOTICED   the sites-with-detection check always passes
+   tests: pk_diag_sample; 1 failed, 0 errors of 5  (2026-11-15T23:59:31Z)
+pass-revisited         NOTICED   the sites-revisited check always passes
+   tests: pk_diag_sample; 1 failed, 0 errors of 5  (2026-11-15T23:59:33Z)
+pass-missed            NOTICED   the visits-without-detection check always passes
+   tests: pk_diag_sample; 1 failed, 0 errors of 5  (2026-11-15T23:59:34Z)
+pass-gof               NOTICED   the goodness-of-fit check always passes
+   tests: pk_diag_gof; 1 failed, 0 errors of 11  (2026-11-15T23:59:38Z)
+flag-boundary          NOTICED   the boundary check always flags
+   tests: pk_diag_boundary|recovery-occupancy; 15 failed, 0 errors of 18  (2026-11-16T00:03:11Z)
+flag-gof               NOTICED   the goodness-of-fit check always flags
+   tests: pk_diag_gof; 2 failed, 0 errors of 11  (2026-11-16T00:03:14Z)
+gof-not-run            NOTICED   a check that was not run leaves no row
+   tests: pk_diag_gof; 7 failed, 0 errors of 11  (2026-11-16T00:03:18Z)
+gof-remainder          NOTICED   histories no site showed left out of the chi-square
+   tests: pk_diag_gof; 3 failed, 0 errors of 11  (2026-11-16T00:03:22Z)
+gof-no-refit           NOTICED   simulated surveys compared with the data's fit, not refitted
+   tests: pk_diag_gof|recovery-occupancy; 1 failed, 0 errors of 23  (2026-11-16T00:06:05Z)
+harness-drop-flagged   NOTICED   flagged fits dropped from the harness's totals
+   tests: recovery$; 1 failed, 0 errors of 9  (2026-11-16T00:06:11Z)
+harness-na-covers      NOTICED   a fit with no interval counted as covering
+   tests: recovery$; 1 failed, 0 errors of 9  (2026-11-16T00:06:17Z)
+bar-reversed           NOTICED   the bar's bias comparison reversed
+   tests: recovery$; 4 failed, 0 errors of 9  (2026-11-16T00:06:23Z)
+bar-loosened           NOTICED   the bar loosened to a bias of 0.2
+   tests: recovery$; 2 failed, 0 errors of 9  (2026-11-16T00:06:28Z)
+design-low-p           NOTICED   the low-detection design given p 0.5
+   tests: recovery-occupancy; 5 failed, 0 errors of 12  (2026-11-16T00:10:01Z)
+design-small           NOTICED   the small design given 200 sites
+   tests: recovery-occupancy; 2 failed, 0 errors of 12  (2026-11-16T00:13:57Z)
+design-rare            NOTICED   the rare-species design given psi 0.5
+   tests: recovery-occupancy; 1 failed, 0 errors of 12  (2026-11-16T00:17:48Z)
+design-falling         NOTICED   detection that does not fall by pass
+   tests: recovery-occupancy; 2 failed, 0 errors of 12  (2026-11-16T00:21:35Z)
+
+32 of 32 mutations noticed
+finished 2026-11-16T00:21:35Z
