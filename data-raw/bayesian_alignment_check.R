@@ -126,7 +126,7 @@ choices <- list(
   gof_alpha             = c("R/pk_diag_gof.R", "pk_diag_gof <- function(fit, nsim = 199, alpha = 0.05) {", "diagnostics_row(\"gof\", p_value, alpha, p_value >= alpha, note)"),
   gof_chat              = c("R/pk_diag_gof.R", "\"chi-square %.1f, c-hat %.2f, %d simulated surveys\", observed, observed / mean(simulated[ok]), sum(ok)"),
   diag_pass_fail        = c("R/fit-object.R", "pass = as.logical(pass), note = note"),
-  diag_with_every_fit   = c("R/pk_fit_occupancy.R", "fit$diagnostics <- diagnostics_all(fit, nsim)"),
+  diag_with_every_fit   = c("R/fit-object.R", "fit$diagnostics <- diagnostics_all(fit, nsim)"),
   bar                   = c("R/recovery.R", "recovery_bar <- c(bias = 0.02, coverage = 0.90)"),
   bar_mean_error        = c("R/recovery.R", "parameter = x$parameter[1], truth = mean(x$truth), mean = mean(x$estimate), bias = mean(err),"),
   bar_coverage          = c("R/recovery.R", "covered <- !is.na(x$lower) & !is.na(x$upper) & x$lower <= x$truth & x$truth <= x$upper"),

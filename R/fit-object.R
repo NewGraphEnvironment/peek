@@ -63,6 +63,15 @@ boundary_flagged <- function(fit) {
   unique(d$parameter[failed])
 }
 
+# The last step of every `pk_fit_*()`: the checks, and then what they change. A parameter the
+# boundary check flags loses its standard error and interval here, after the checks have read
+# the rows as the optimiser left them, so `fit$estimates` and `predict()` agree for every model.
+fit_checked <- function(fit, nsim) {
+  fit$diagnostics <- diagnostics_all(fit, nsim)
+  fit$estimates[fit$estimates$parameter %in% boundary_flagged(fit), interval_cols] <- NA_real_
+  fit
+}
+
 #' The fit object: its tables, and predictions from it
 #'
 #' Every `pk_fit_*()` function returns an object of class `pk_fit`. The tables made from a fit

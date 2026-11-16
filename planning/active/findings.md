@@ -198,3 +198,59 @@ the code at `b57f6bf`:
 Seeds 101 to 112 and 121 to 129, in row order. The two fits flagged at slope 0 and 30 sites are
 headline boundary fits. In the factor rows no other check failed, so every fit A missed came
 back with every check passed.
+
+The code of that second probe, as run (stdin to `Rscript --vanilla`, from the package root, on
+the code at `b57f6bf`; `A` reads the `boundary_slope` rows that commit had):
+
+```r
+suppressMessages(pkgload::load_all(quiet = TRUE))
+one <- function(y, psi = ~1, p = ~1, site = NULL, visit = NULL) {
+  f <- tryCatch(suppressWarnings(pk_fit_occupancy(y, psi = psi, p = p, site = site, visit = visit, nsim = 0)), error = function(e) NULL)
+  if (is.null(f)) return(NULL)
+  d <- f$diagnostics; fl <- !is.na(d$pass) & !d$pass
+  zmin <- Inf
+  for (par in c("psi", "p")) {
+    part <- peek:::fit_part(f, par); x <- f$designs[[par]]$x
+    if (par == "p") x <- x[as.vector(t(!is.na(f$data$y))), , drop = FALSE]
+    x <- unique(x); eta <- drop(x %*% part$beta); se <- peek:::se_linear(x, part$vcov)
+    pr <- plogis(eta); near <- pmin(pr, 1 - pr) < 0.01
+    if (any(near)) { z <- abs(eta[near]) / se[near]; z[is.na(z)] <- 0; zmin <- min(zmin, z) }
+  }
+  c(A = any(fl[d$check == "boundary_slope"]), head = any(fl[d$check == "boundary"]),
+    other = any(fl[!d$check %in% c("boundary", "boundary_slope")]), B1 = zmin < 1, B2 = zmin < 1.96, B3 = zmin < 3)
+}
+run <- function(label, sim, n = 60) {
+  r <- do.call(rbind, lapply(seq_len(n), function(i) sim()))
+  cat(sprintf("%-44s fits %3d | A %3d | head %3d | other %3d | B z<1 %3d  z<1.96 %3d  z<3 %3d\n", label, nrow(r),
+      sum(r[, "A"]), sum(r[, "head"]), sum(r[, "other"]), sum(r[, "B1"]), sum(r[, "B2"]), sum(r[, "B3"])))
+}
+split <- function(n, v, p) function() { e <- rnorm(n); one(pk_sim_occupancy(n, v, psi = as.numeric(e > 0), p = p), psi = ~elev, site = data.frame(elev = e)) }
+slope <- function(n, v, p, b) function() { e <- rnorm(n); one(pk_sim_occupancy(n, v, psi = plogis(b * e), p = p), psi = ~elev, site = data.frame(elev = e)) }
+passf <- function(n, pp) function() { pass <- matrix(as.character(rep(1:3, each = n)), n, 3); one(pk_sim_occupancy(n, 3, psi = 0.7, p = pp), p = ~pass, visit = list(pass = pass)) }
+hab <- function(n, k, f = ~hab) function() { h <- factor(rep(c("b", "a"), c(k, n - k))); y <- pk_sim_occupancy(n, 5, psi = ifelse(h == "b", 1, 0.5), p = 0.5); y[h == "b", 1] <- 1L; one(y, psi = f, site = data.frame(hab = h)) }
+poly2 <- function() { x <- rnorm(150, 10, 1); one(pk_sim_occupancy(150, 5, psi = plogis(0.8 * (x - 10)), p = 0.5), psi = ~ x + I(x^2), site = data.frame(x = x)) }
+set.seed(101); run("split 80,4,0.9", split(80, 4, 0.9))
+set.seed(102); run("split 80,3,0.5", split(80, 3, 0.5))
+set.seed(103); run("split 400,4,0.9", split(400, 4, 0.9))
+set.seed(104); run("split 2000,4,0.9", split(2000, 4, 0.9), 30)
+set.seed(105); run("p~pass p=(1,.4,.2) 150 sites", passf(150, c(1, .4, .2)))
+set.seed(106); run("p~pass p=(1,.4,.2) 600 sites", passf(600, c(1, .4, .2)))
+set.seed(107); run("p~pass p=(1,.4,.2) 2000 sites", passf(2000, c(1, .4, .2)), 30)
+set.seed(108); run("psi~hab b all detected 5 of 200", hab(200, 5))
+set.seed(109); run("psi~hab 20 of 200", hab(200, 20))
+set.seed(110); run("psi~hab 5 of 1000", hab(1000, 5))
+set.seed(111); run("psi~hab 50 of 1000", hab(1000, 50))
+set.seed(112); run("psi~0+hab 5 of 200", hab(200, 5, ~ 0 + hab))
+set.seed(121); run("slope 0, 80 sites", slope(80, 4, 0.5, 0))
+set.seed(122); run("slope 0, 30 sites", slope(30, 4, 0.5, 0))
+set.seed(123); run("slope 1, 150,8,0.3", slope(150, 8, 0.3, 1))
+set.seed(124); run("slope 3, 150,4,0.5", slope(150, 4, 0.5, 3))
+set.seed(125); run("slope 3, 60,4,0.5", slope(60, 4, 0.5, 3))
+set.seed(126); run("slope 5, 300,4,0.5", slope(300, 4, 0.5, 5))
+set.seed(127); run("x + I(x^2), x ~ N(10,1), 150 sites", poly2, 100)
+set.seed(128); run("p~pass p=(.6,.4,.2) 150 sites", passf(150, c(.6, .4, .2)))
+set.seed(129); run("p~pass p=(.97,.4,.2) 600 sites (real, high)", passf(600, c(.97, .4, .2)))
+```
+
+The rows marked sound are 520 fits (seven rows of 60 and the quadratic's 100), of which the kept
+rule flagged 3. The question put to the owner said 460: a miscount of the same rows.

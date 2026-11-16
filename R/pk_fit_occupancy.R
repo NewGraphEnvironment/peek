@@ -116,10 +116,7 @@ pk_fit_occupancy <- function(y, psi = ~1, p = ~1, site = NULL, visit = NULL, lev
     designs = list(psi = d$psi, p = d$p), fitted = core$fitted,
     data = list(y = d$y, site = d$site, visit = d$visit, frame = d$frame)
   )
-  fit$diagnostics <- diagnostics_all(fit, nsim)
-  # after the checks, which read the rows as the optimiser left them
-  fit$estimates[fit$estimates$parameter %in% boundary_flagged(fit), interval_cols] <- NA_real_
-  fit
+  fit_checked(fit, nsim)
 }
 
 # Check the history and its covariates, and build the two design matrices. Everything a fit

@@ -203,8 +203,8 @@ the level's share of the survey. Fits flagged, of 60 seeded surveys a row (30 at
 | sound, `p ~ pass`, 150 sites | 60 | 0 | 0 | 0 |
 | sound, `p ~ pass`, first pass at 0.97, 600 sites | 60 | 0 | 0 | 0 |
 
-So the rule kept flags 649 of 660 fits that have run away and 3 of 460 sound ones, 2 of which
-are fits the headline row flags too. Two things it does not do:
+So the rule kept flags 649 of 660 fits that have run away and 3 of the 520 in the rows marked
+sound, 2 of which are fits the headline row flags too. Two things it does not do:
 
 - **It misses a runaway level in a large survey about one time in three**: 9 of 30 at 2,000
   sites. There the search stops at a detection of 0.9999 or so with a standard error small

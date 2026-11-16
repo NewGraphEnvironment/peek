@@ -553,16 +553,20 @@ test_that("a covariate that splits the sites is flagged, and occupancy has no in
   skip_if_not_installed("unmarked")
   set.seed(21)
   n_flagged <- 0L
+  first <- NULL
   for (i in 1:20) {
     elev <- stats::rnorm(80)
     y <- pk_sim_occupancy(80, 4, psi = as.numeric(elev > 0), p = 0.9)
     fit <- suppressWarnings(pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = elev), nsim = 0))
-    n_flagged <- n_flagged + ("psi" %in% flagged(fit, "boundary_fitted"))
-    if (i == 1) first <- fit
+    hit <- "psi" %in% flagged(fit, "boundary_fitted")
+    n_flagged <- n_flagged + hit
+    # the first fit the fitted values flag, whichever survey that is on this platform
+    if (hit && is.null(first)) first <- fit
   }
   # measured: all 20, and 199 of the first 200. Where the search stops differs by platform.
   expect_gte(n_flagged, 18L)
-  expect_identical(flagged(first), "psi")
+  expect_true("psi" %in% flagged(first))
+  expect_false("p" %in% flagged(first))
   expect_true(all(is.na(first$estimates[1, interval])))
   expect_false(anyNA(first$estimates[2, interval]))
   at <- predict(first, data.frame(elev = c(-1, 1)))

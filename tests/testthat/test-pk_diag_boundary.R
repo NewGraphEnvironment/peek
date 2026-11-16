@@ -115,7 +115,9 @@ test_that("the row does not depend on the units of a covariate, and its limit is
   metres <- pk_diag_boundary(fit_steep())
   tens <- pk_diag_boundary(fit_steep(scale = 10))
   expect_false(is.na(metres$value[3]))
-  expect_equal(tens$value[3], metres$value[3], tolerance = 1e-3)
+  # two fits of one model in different units stop a little apart: 9e-5 of the value where this
+  # was written, and a change of units that mattered would move it by a factor of ten
+  expect_equal(tens$value[3], metres$value[3], tolerance = 0.02)
   at_80 <- pk_diag_boundary(fit_steep(level = 0.8))
   expect_equal(at_80$limit[3], stats::qnorm(0.9))
   expect_equal(at_80$value[3], metres$value[3])

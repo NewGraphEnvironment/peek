@@ -506,7 +506,7 @@ mutations <- list(
   # ---- what a fit reports at a boundary, and the slope rows (peek#19)
   list(
     id = "boundary-interval-kept", what = "a parameter flagged at a boundary keeping its interval",
-    file = "R/pk_fit_occupancy.R",
+    file = "R/fit-object.R",
     edits = list(c(
       "  fit$estimates[fit$estimates$parameter %in% boundary_flagged(fit), interval_cols] <- NA_real_\n", ""
     )),

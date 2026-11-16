@@ -39,7 +39,7 @@
 - 20:49 UTC: the plan review returned (`review-plan.md`). Its blocker reproduced at 20:50: the
   slope rule missed a runaway factor level (433 of 660 runaway fits flagged). The logged run
   started at 20:49 was stopped. The owner chose the fitted-value rule at the fit's level
-  (649 of 660; 3 of 460 sound fits, 2 of them headline boundary fits). Rebuilt on it:
+  (649 of 660; 3 of 520 sound fits, 2 of them headline boundary fits; the gate question said 460, a miscount of the same rows). Rebuilt on it:
   `pk_diag_boundary()` returns `boundary_fitted` rows, `x_sd` is gone from the designs, the
   tests and mutation rows are rewritten (91 rows). `split` on 1,000 surveys: `boundary_fitted:
   psi` 1.000, `boundary: psi` 0.649; `covariates` and `falling_p_by_pass` unchanged.
@@ -60,3 +60,11 @@
   passes on the uncommitted tree (21:27 UTC); its logged run waits for a committed tree.
   The article renders against the installed branch with every `stopifnot()` passing.
 - Next: read the mutation table; the alignment check and its planted defects, logged
+- `/code-check branch` moved ahead of the mutation table (a fix under `R/` after it costs the
+  run again); the mutation run started at 21:26 was stopped for that. Round 1 (21:30 to 21:37
+  UTC, `review-round1.md`): nine findings, none in the logic of `R/`. Taken, all nine: 520
+  sound fits, not 460; a short-form line cite; two "In brief" paragraphs my edit had deleted,
+  restored from `origin/main`; #11's paragraph; the second probe's code into `findings.md`;
+  "above the mean elevation" now reads the design's own value; "eight checks of nine"; two
+  test margins; and the blanking moved into `fit_checked()`, the one last step a
+  `pk_fit_*()` calls, so a copied model cannot miss it. The logged run is owed again.
