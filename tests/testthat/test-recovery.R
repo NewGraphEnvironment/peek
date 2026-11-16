@@ -75,12 +75,57 @@ test_that("flagged fits stay in the totals, and are left out only of the columns
   expect_identical(r$summary$n_rest, 400L)
   expect_identical(r$flags$check, c("any", "stub"))
   expect_identical(r$flags$share, c(0.2, 0.2))
+  expect_identical(r$flags$ran, c(500L, 500L))
+})
+
+# A design whose fits come back with several checks: `pass(i)` gives each check's pass on the
+# i-th survey, NA where the check was not run.
+stub_checks <- function(pass) {
+  d <- stub_design(half_width = 100)
+  d$fit <- function(sim) {
+    p <- pass(sim$i)
+    structure(
+      list(diagnostics = data.frame(check = names(p), parameter = NA_character_, pass = unname(p))),
+      class = "pk_fit"
+    )
+  }
+  d
+}
+
+test_that("a check not run on any fit has no share, and says how many fits it ran on", {
+  r <- peek:::recovery_run("stub", stub_checks(function(i) c(ran = i %% 4 != 0, skipped = NA)), reps = 200, seed = 9)
+  expect_named(r$flags, c("check", "share", "ran"))
+  expect_identical(r$flags$check, c("any", "ran", "skipped"))
+  expect_identical(r$flags$share, c(0.25, 0.25, NA))
+  expect_identical(r$flags$ran, c(200L, 200L, 0L))
+})
+
+test_that("a check run on some fits only counts those, and its share is over every fit returned", {
+  # run on the even surveys only, and failed on every fourth
+  r <- peek:::recovery_run("stub", stub_checks(function(i) c(half = if (i %% 2) NA else i %% 4 != 0)), reps = 200,
+                           seed = 10)
+  expect_identical(r$flags$check, c("any", "half"))
+  expect_identical(r$flags$ran, c(100L, 100L))
+  expect_identical(r$flags$share, c(0.25, 0.25))
+})
+
+test_that("the logged run is refused by a standard design that misses the bar or has a fit that raised an error", {
+  ok <- data.frame(kind = "standard", parameter = "mu", bias = 0.01, coverage = 0.95, errors = 0L)
+  expect_identical(peek:::recovery_refused(ok), FALSE)
+  expect_identical(peek:::recovery_refused(transform(ok, errors = 1L)), TRUE)
+  expect_identical(peek:::recovery_refused(transform(ok, bias = 0.05)), TRUE)
+  expect_identical(peek:::recovery_refused(transform(ok, errors = NA_integer_)), TRUE)
+  hard <- transform(ok, kind = "hard", bias = 0.5, errors = 3L)
+  expect_identical(peek:::recovery_refused(hard), FALSE)
+  expect_identical(peek:::recovery_refused(rbind(ok, hard, transform(ok, errors = 2L))), c(FALSE, FALSE, TRUE))
+  expect_error(peek:::recovery_refused(ok[setdiff(names(ok), "errors")]), "errors")
 })
 
 test_that("a fit that raised an error is counted apart, and the rest are still summarised", {
   r <- peek:::recovery_run("stub", stub_design(fail_every = 10), reps = 300, seed = 6)
   expect_identical(r$errors, 30L)
   expect_identical(r$summary$n, 270L)
+  expect_identical(r$flags$ran, c(270L, 270L))
 })
 
 test_that("the same seed gives the same run, and a different seed another", {

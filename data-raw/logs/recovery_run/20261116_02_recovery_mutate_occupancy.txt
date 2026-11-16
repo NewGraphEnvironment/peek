@@ -1,27 +1,27 @@
 recovery_mutate
-started 2026-11-16T22:20:43Z 
-commit 4d80da9729afd55c2ff167a98267cfc54bf74754 
- 181 mutations
+started 2026-11-16T21:04:06Z 
+commit c87d6e421a3ead76b00c517726d1060f13d051a0 
+ 83 mutations
 
-no mutation: 152 tests, 0 failed, 0 errors, 0 skipped  (2026-11-16T22:24:46Z)
+no mutation: 105 tests, 0 failed, 0 errors, 0 skipped  (2026-11-16T21:06:35Z)
 
 sim-swap               NOTICED   psi and p swapped in the simulator
-   tests: pk_sim_occupancy; 8 failed, 0 errors of 10  (2026-11-16T22:24:47Z)
+   tests: pk_sim_occupancy; 8 failed, 0 errors of 10  (2026-11-16T21:06:36Z)
       red: test-pk_sim_occupancy.R: occupancy and detection come out at the values put in
       red: test-pk_sim_occupancy.R: psi and p swapped would be noticed
       red: test-pk_sim_occupancy.R: p can differ by visit, and by site and visit
       red: test-pk_sim_occupancy.R: psi can differ by site
       red: test-pk_sim_occupancy.R: closure holds unless turnover is asked for
 sim-absent             NOTICED   detections drawn at sites without the species
-   tests: pk_sim_occupancy; 2 failed, 0 errors of 10  (2026-11-16T22:24:48Z)
+   tests: pk_sim_occupancy; 2 failed, 0 errors of 10  (2026-11-16T21:06:36Z)
       red: test-pk_sim_occupancy.R: nothing is detected where the species is absent
       red: test-pk_sim_occupancy.R: psi can differ by site
 sim-closure            NOTICED   turnover ignored, so closure always holds
-   tests: pk_sim_occupancy|recovery-occupancy; 5 failed, 0 errors of 24  (2026-11-16T22:28:20Z)
+   tests: pk_sim_occupancy|recovery-occupancy; 5 failed, 0 errors of 24  (2026-11-16T21:08:54Z)
       red: test-pk_sim_occupancy.R: closure holds unless turnover is asked for
       red: test-recovery-occupancy.R: with closure broken, psi is neither occupancy at a visit nor the share of sites ever used
 interval-80            NOTICED   an 80% interval returned as the level asked for
-   tests: fit-object|pk_fit_occupancy|recovery-occupancy; 22 failed, 0 errors of 46  (2026-11-16T22:31:57Z)
+   tests: fit-object|pk_fit_occupancy|recovery-occupancy; 22 failed, 0 errors of 46  (2026-11-16T21:11:16Z)
       red: test-fit-object.R: the Wald interval is taken on the logit scale and returned as a probability
       red: test-fit-object.R: the interval's level sets its width
       red: test-fit-object.R: predict() at new covariate values matches unmarked's prediction
@@ -35,7 +35,7 @@ interval-80            NOTICED   an 80% interval returned as the level asked for
       red: test-recovery-occupancy.R: occupancy meets the bar on a standard design: covariates
       red: test-recovery-occupancy.R: occupancy meets the bar on a standard design: falling_p_by_pass
 interval-90            NOTICED   a 90% interval returned as the level asked for
-   tests: fit-object|pk_fit_occupancy; 12 failed, 0 errors of 32  (2026-11-16T22:32:01Z)
+   tests: fit-object|pk_fit_occupancy; 12 failed, 0 errors of 32  (2026-11-16T21:11:19Z)
       red: test-fit-object.R: the Wald interval is taken on the logit scale and returned as a probability
       red: test-fit-object.R: the interval's level sets its width
       red: test-fit-object.R: predict() at new covariate values matches unmarked's prediction
@@ -43,7 +43,7 @@ interval-90            NOTICED   a 90% interval returned as the level asked for
       red: test-pk_fit_occupancy.R: a constant fit returns psi and p with intervals, as occu() gives them
       red: test-pk_fit_occupancy.R: the interval is the level asked for
 logit-scale            NOTICED   estimates left on the logit scale
-   tests: fit-object|pk_fit_occupancy; 16 failed, 0 errors of 32  (2026-11-16T22:32:04Z)
+   tests: fit-object|pk_fit_occupancy; 16 failed, 0 errors of 32  (2026-11-16T21:11:21Z)
       red: test-fit-object.R: the Wald interval is taken on the logit scale and returned as a probability
       red: test-fit-object.R: a standard error that is not finite gives an estimate with no interval
       red: test-fit-object.R: predict() at new covariate values matches unmarked's prediction
@@ -56,12 +56,12 @@ logit-scale            NOTICED   estimates left on the logit scale
       red: test-pk_fit_occupancy.R: a formula function that refuses NA still fits when a visit was not made
       red: test-pk_fit_occupancy.R: scale(), poly() and a split at the median are those of the visits made, checked by hand
 one-start              NOTICED   the fit kept from unmarked's default start alone
-   tests: pk_fit_occupancy|recovery-occupancy; 16 failed, 0 errors of 38  (2026-11-16T22:35:59Z)
+   tests: pk_fit_occupancy|recovery-occupancy; 16 failed, 0 errors of 38  (2026-11-16T21:13:43Z)
       red: test-pk_fit_occupancy.R: a visit covariate may be missing where there was no visit
       red: test-pk_fit_occupancy.R: a fit is not left at psi = 1 by unmarked's default starting values
       red: test-recovery-occupancy.R: occupancy meets the bar on a standard design: long_weak
 visit-flatten          NOTICED   visit covariates flattened by column, not by site
-   tests: pk_fit_occupancy; 22 failed, 3 errors of 24  (2026-11-16T22:36:02Z)
+   tests: pk_fit_occupancy; 22 failed, 3 errors of 24  (2026-11-16T21:13:45Z)
       red: test-pk_fit_occupancy.R: a visit covariate on p gives occu()'s coefficients and fitted values
       red: test-pk_fit_occupancy.R: p can depend on a site covariate and a visit covariate together
       red: test-pk_fit_occupancy.R: a visit covariate may be missing where there was no visit
@@ -72,7 +72,7 @@ visit-flatten          NOTICED   visit covariates flattened by column, not by si
       red: test-pk_fit_occupancy.R: a value at a visit not made changes nothing, whatever the formula does with the covariate
       red: test-pk_fit_occupancy.R: scale(), poly() and a split at the median are those of the visits made, checked by hand
 site-order             NOTICED   site covariates joined in reverse order
-   tests: pk_fit_occupancy; 30 failed, 0 errors of 24  (2026-11-16T22:36:06Z)
+   tests: pk_fit_occupancy; 30 failed, 0 errors of 24  (2026-11-16T21:13:48Z)
       red: test-pk_fit_occupancy.R: a site covariate on psi gives occu()'s coefficients and fitted values
       red: test-pk_fit_occupancy.R: the kept fit is never worse than occu() from its default start
       red: test-pk_fit_occupancy.R: the fit carries its log-likelihood and AIC
@@ -81,52 +81,52 @@ site-order             NOTICED   site covariates joined in reverse order
       red: test-pk_fit_occupancy.R: text covariates the model uses are read as factors, with no warning from unmarked
       red: test-pk_fit_occupancy.R: a function of a site covariate is worked out from the sites with a visit
 helper-column          NOTICED   a helper column named `row` put back in the design data
-   tests: pk_fit_occupancy; 5 failed, 0 errors of 24  (2026-11-16T22:36:09Z)
+   tests: pk_fit_occupancy; 5 failed, 0 errors of 24  (2026-11-16T21:13:50Z)
       red: test-pk_fit_occupancy.R: a covariate may have any name, and columns the model does not use are left alone
 dropped-site-covariates NOTICED   covariates not subset when a site with no visit is dropped
-   tests: pk_fit_occupancy; 0 failed, 4 errors of 24  (2026-11-16T22:36:12Z)
+   tests: pk_fit_occupancy; 0 failed, 4 errors of 24  (2026-11-16T21:13:53Z)
       red: test-pk_fit_occupancy.R: a site with no visit is left out, with a warning, and its covariates with it
       red: test-pk_fit_occupancy.R: a factor level that occurs only where there is no data costs the fit nothing
       red: test-pk_fit_occupancy.R: a function of a site covariate is worked out from the sites with a visit
       red: test-pk_fit_occupancy.R: a site covariate may be missing at a site with no visit, and nowhere else
 vcov-uncaught          NOTICED   a singular covariance left to raise an error
-   tests: pk_diag_convergence|pk_diag_sample; 0 failed, 3 errors of 11  (2026-11-16T22:36:14Z)
+   tests: pk_diag_convergence|pk_diag_sample; 0 failed, 3 errors of 11  (2026-11-16T21:13:54Z)
       red: test-pk_diag_convergence.R: a survey where every visit detected the species comes back flagged, not as an error
       red: test-pk_diag_sample.R: a survey with no detection at all is flagged
       red: test-pk_diag_sample.R: a survey where every visit made was a detection is flagged
 y-unchecked            NOTICED   a history that is not 0, 1 or NA accepted
-   tests: pk_fit_occupancy; 2 failed, 0 errors of 24  (2026-11-16T22:36:17Z)
+   tests: pk_fit_occupancy; 2 failed, 0 errors of 24  (2026-11-16T21:13:56Z)
       red: test-pk_fit_occupancy.R: data that are not a detection history are refused
 pass-optimiser         NOTICED   the optimiser check always passes
-   tests: pk_diag_convergence; 1 failed, 0 errors of 6  (2026-11-16T22:36:19Z)
+   tests: pk_diag_convergence; 1 failed, 0 errors of 6  (2026-11-16T21:13:57Z)
       red: test-pk_diag_convergence.R: an optimiser that did not converge fails the first check, and says what it reported
 pass-hessian           NOTICED   the Hessian check always passes
-   tests: pk_diag_convergence; 4 failed, 0 errors of 6  (2026-11-16T22:36:20Z)
+   tests: pk_diag_convergence; 4 failed, 0 errors of 6  (2026-11-16T21:13:58Z)
       red: test-pk_diag_convergence.R: a Hessian that is not positive definite fails the second check
 pass-se                NOTICED   the standard-error check always passes
-   tests: pk_diag_convergence; 1 failed, 0 errors of 6  (2026-11-16T22:36:22Z)
+   tests: pk_diag_convergence; 1 failed, 0 errors of 6  (2026-11-16T21:13:59Z)
       red: test-pk_diag_convergence.R: a standard error that is not finite fails the third check, and is counted
 pass-boundary          NOTICED   the boundary check always passes
-   tests: pk_diag_boundary|recovery-occupancy; 8 failed, 0 errors of 20  (2026-11-16T22:40:01Z)
+   tests: pk_diag_boundary|recovery-occupancy; 8 failed, 0 errors of 20  (2026-11-16T21:16:16Z)
       red: test-pk_diag_boundary.R: an estimate at either boundary fails, for that parameter only
       red: test-pk_diag_boundary.R: the distance that counts as the boundary can be set
       red: test-pk_diag_boundary.R: a survey with a detection at every site puts psi on the boundary
       red: test-pk_diag_boundary.R: an estimate that is missing fails the check
       red: test-recovery-occupancy.R: low detection and few visits: the boundary is flagged, and the two biases have opposite signs
 pass-detected          NOTICED   the sites-with-detection check always passes
-   tests: pk_diag_sample; 1 failed, 0 errors of 5  (2026-11-16T22:40:02Z)
+   tests: pk_diag_sample; 1 failed, 0 errors of 5  (2026-11-16T21:16:17Z)
       red: test-pk_diag_sample.R: a survey with no detection at all is flagged
 pass-revisited         NOTICED   the sites-revisited check always passes
-   tests: pk_diag_sample; 1 failed, 0 errors of 5  (2026-11-16T22:40:04Z)
+   tests: pk_diag_sample; 1 failed, 0 errors of 5  (2026-11-16T21:16:18Z)
       red: test-pk_diag_sample.R: a survey with one visit a site cannot separate psi from p, and is flagged
 pass-missed            NOTICED   the visits-without-detection check always passes
-   tests: pk_diag_sample; 1 failed, 0 errors of 5  (2026-11-16T22:40:05Z)
+   tests: pk_diag_sample; 1 failed, 0 errors of 5  (2026-11-16T21:16:19Z)
       red: test-pk_diag_sample.R: a survey where every visit made was a detection is flagged
 pass-gof               NOTICED   the goodness-of-fit check always passes
-   tests: pk_diag_gof; 1 failed, 0 errors of 12  (2026-11-16T22:40:19Z)
+   tests: pk_diag_gof; 1 failed, 0 errors of 12  (2026-11-16T21:16:28Z)
       red: test-pk_diag_gof.R: data the model cannot have produced are rejected
 flag-boundary          NOTICED   the boundary check always flags
-   tests: pk_diag_boundary|recovery-occupancy; 16 failed, 0 errors of 20  (2026-11-16T22:43:58Z)
+   tests: pk_diag_boundary|recovery-occupancy; 16 failed, 0 errors of 20  (2026-11-16T21:18:46Z)
       red: test-pk_diag_boundary.R: estimates away from 0 and 1 pass, one row per parameter
       red: test-pk_diag_boundary.R: an estimate at either boundary fails, for that parameter only
       red: test-pk_diag_boundary.R: the distance that counts as the boundary can be set
@@ -143,128 +143,139 @@ flag-boundary          NOTICED   the boundary check always flags
       red: test-recovery-occupancy.R: a rare species is biased high, and no check says so
       red: test-recovery-occupancy.R: with closure broken, psi is neither occupancy at a visit nor the share of sites ever used
 flag-gof               NOTICED   the goodness-of-fit check always flags
-   tests: pk_diag_gof; 2 failed, 0 errors of 12  (2026-11-16T22:44:12Z)
+   tests: pk_diag_gof; 2 failed, 0 errors of 12  (2026-11-16T21:18:54Z)
       red: test-pk_diag_gof.R: the check returns one row, with the p-value and what it was made from
       red: test-pk_diag_gof.R: the significance level can be set, and bad arguments are refused
 gof-not-run            NOTICED   a check that was not run leaves no row
-   tests: pk_diag_gof; 7 failed, 0 errors of 12  (2026-11-16T22:44:26Z)
+   tests: pk_diag_gof; 7 failed, 0 errors of 12  (2026-11-16T21:19:03Z)
       red: test-pk_diag_gof.R: a check that is not run is a row that says so
       red: test-pk_diag_gof.R: every fit carries every check, run or not
       red: test-pk_diag_gof.R: printing a fit names the checks that failed and counts those not run
 gof-remainder          NOTICED   histories no site showed left out of the chi-square
-   tests: pk_diag_gof; 3 failed, 0 errors of 12  (2026-11-16T22:44:39Z)
+   tests: pk_diag_gof; 3 failed, 0 errors of 12  (2026-11-16T21:19:11Z)
       red: test-pk_diag_gof.R: a history nobody showed still counts, by its expected number
       red: test-pk_diag_gof.R: sites are compared within those visited on the same occasions
       red: test-pk_diag_gof.R: probabilities that differ by site and visit are used site by site
 gof-no-refit           NOTICED   simulated surveys compared with the data's fit, not refitted
-   tests: pk_diag_gof|recovery-occupancy; 1 failed, 0 errors of 26  (2026-11-16T22:47:32Z)
+   tests: pk_diag_gof|recovery-occupancy; 1 failed, 0 errors of 26  (2026-11-16T21:21:01Z)
       red: test-recovery-occupancy.R: the goodness-of-fit check rejects rarely where the model holds, and has little power elsewhere
 harness-drop-flagged   NOTICED   flagged fits dropped from the harness's totals
-   tests: recovery$; 1 failed, 0 errors of 9  (2026-11-16T22:47:38Z)
+   tests: recovery$; 1 failed, 0 errors of 12  (2026-11-16T21:21:05Z)
       red: test-recovery.R: flagged fits stay in the totals, and are left out only of the columns that say so
 harness-na-covers      NOTICED   a fit with no interval counted as covering
-   tests: recovery$; 1 failed, 0 errors of 9  (2026-11-16T22:47:44Z)
+   tests: recovery$; 1 failed, 0 errors of 12  (2026-11-16T21:21:10Z)
       red: test-recovery.R: a fit with no interval counts as not covering
 bar-reversed           NOTICED   the bar's bias comparison reversed
-   tests: recovery$|recovery-bundle; 6 failed, 0 errors of 13  (2026-11-16T22:47:53Z)
+   tests: recovery$|recovery-bundle; 10 failed, 0 errors of 16  (2026-11-16T21:21:17Z)
       red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
       red: test-recovery-bundle.R: the bundle says where it came from, and every standard design in it meets the bar
+      red: test-recovery.R: the logged run is refused by a standard design that misses the bar or has a fit that raised an error
       red: test-recovery.R: the bar is a comparison that can fail either way
 bar-loosened           NOTICED   the bar loosened to a bias of 0.2
-   tests: recovery$; 2 failed, 0 errors of 9  (2026-11-16T22:47:58Z)
+   tests: recovery$; 3 failed, 0 errors of 12  (2026-11-16T21:21:21Z)
+      red: test-recovery.R: the logged run is refused by a standard design that misses the bar or has a fit that raised an error
       red: test-recovery.R: the bar is a comparison that can fail either way
+harness-not-run-zero   NOTICED   a check no fit ran logged as a share of 0
+   tests: recovery$; 1 failed, 0 errors of 12  (2026-11-16T21:21:26Z)
+      red: test-recovery.R: a check not run on any fit has no share, and says how many fits it ran on
+harness-share-over-ran NOTICED   a check's share taken over the fits it ran on, not every fit
+   tests: recovery$; 1 failed, 0 errors of 12  (2026-11-16T21:21:30Z)
+      red: test-recovery.R: a check run on some fits only counts those, and its share is over every fit returned
+refuse-ignores-errors  NOTICED   the logged run's refusal blind to fits that raised an error
+   tests: recovery$; 3 failed, 0 errors of 12  (2026-11-16T21:21:35Z)
+      red: test-recovery.R: the logged run is refused by a standard design that misses the bar or has a fit that raised an error
 bundle-check-moved     NOTICED   a check's limit changed after the bundle was built
-   tests: recovery-bundle; 4 failed, 0 errors of 4  (2026-11-16T22:48:02Z)
+   tests: recovery-bundle; 4 failed, 0 errors of 4  (2026-11-16T21:21:38Z)
       red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
       red: test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
 bundle-gof-moved       NOTICED   the goodness-of-fit statistic changed after the bundle was built
-   tests: recovery-bundle; 2 failed, 0 errors of 4  (2026-11-16T22:48:06Z)
+   tests: recovery-bundle; 2 failed, 0 errors of 4  (2026-11-16T21:21:40Z)
       red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
       red: test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
 bundle-design-moved    NOTICED   a design changed after the bundle was built
-   tests: recovery-bundle; 7 failed, 0 errors of 4  (2026-11-16T22:48:10Z)
+   tests: recovery-bundle; 7 failed, 0 errors of 4  (2026-11-16T21:21:43Z)
       red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
       red: test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
 sim-missing            NOTICED   the share of visits not made ignored
-   tests: pk_sim_occupancy; 1 failed, 0 errors of 10  (2026-11-16T22:48:11Z)
+   tests: pk_sim_occupancy; 1 failed, 0 errors of 10  (2026-11-16T21:21:43Z)
       red: test-pk_sim_occupancy.R: visits with no effort are NA, at the share asked for
 sim-p-by-site          NOTICED   a vector p read down the sites, not across the visits
-   tests: pk_sim_occupancy; 2 failed, 0 errors of 10  (2026-11-16T22:48:11Z)
+   tests: pk_sim_occupancy; 2 failed, 0 errors of 10  (2026-11-16T21:21:44Z)
       red: test-pk_sim_occupancy.R: p can differ by visit, and by site and visit
 sim-psi-order          NOTICED   a psi for each site applied to the sites in reverse
-   tests: pk_sim_occupancy; 2 failed, 0 errors of 10  (2026-11-16T22:48:12Z)
+   tests: pk_sim_occupancy; 2 failed, 0 errors of 10  (2026-11-16T21:21:44Z)
       red: test-pk_sim_occupancy.R: psi can differ by site
 sim-unchecked          NOTICED   a psi outside 0 to 1 accepted
-   tests: pk_sim_occupancy; 1 failed, 0 errors of 10  (2026-11-16T22:48:13Z)
+   tests: pk_sim_occupancy; 1 failed, 0 errors of 10  (2026-11-16T21:21:45Z)
       red: test-pk_sim_occupancy.R: arguments that make no survey are refused
 interval-not-finite    NOTICED   an interval given for a standard error that is not finite
-   tests: fit-object; 1 failed, 0 errors of 8  (2026-11-16T22:48:15Z)
+   tests: fit-object; 1 failed, 0 errors of 8  (2026-11-16T21:21:46Z)
       red: test-fit-object.R: a standard error that is not finite gives an estimate with no interval
 predict-covariance     NOTICED   predict() using the first parameter's covariance for every parameter
-   tests: fit-object; 3 failed, 0 errors of 8  (2026-11-16T22:48:16Z)
+   tests: fit-object; 3 failed, 0 errors of 8  (2026-11-16T21:21:47Z)
       red: test-fit-object.R: predict() with no new data returns the estimates row
       red: test-fit-object.R: predict() for p uses the visit covariates
 predict-levels         NOTICED   predict() forgetting the factor levels the fit saw
-   tests: fit-object; 0 failed, 1 errors of 8  (2026-11-16T22:48:18Z)
+   tests: fit-object; 0 failed, 1 errors of 8  (2026-11-16T21:21:48Z)
       red: test-fit-object.R: predict() at new covariate values matches unmarked's prediction
 visits-counted         NOTICED   visits not made counted as visits
-   tests: pk_fit_occupancy; 1 failed, 0 errors of 24  (2026-11-16T22:48:21Z)
+   tests: pk_fit_occupancy; 1 failed, 0 errors of 24  (2026-11-16T21:21:50Z)
       red: test-pk_fit_occupancy.R: visits with no effort are left out, as occu() leaves them out
 site-rows-unchecked    NOTICED   site covariates with the wrong number of rows accepted
-   tests: pk_fit_occupancy; 0 failed, 1 errors of 24  (2026-11-16T22:48:24Z)
+   tests: pk_fit_occupancy; 0 failed, 1 errors of 24  (2026-11-16T21:21:53Z)
       red: test-pk_fit_occupancy.R: covariates that do not line up with the history are refused
 aic-parameters         NOTICED   the AIC counting one parameter whatever the model
-   tests: pk_fit_occupancy; 2 failed, 0 errors of 24  (2026-11-16T22:48:28Z)
+   tests: pk_fit_occupancy; 2 failed, 0 errors of 24  (2026-11-16T21:21:55Z)
       red: test-pk_fit_occupancy.R: the fit carries its log-likelihood and AIC
 not-a-fit              NOTICED   something that is not a fit accepted by a check
-   tests: pk_diag_convergence|pk_diag_boundary|pk_diag_sample|pk_diag_gof; 1 failed, 4 errors of 29  (2026-11-16T22:48:41Z)
+   tests: pk_diag_convergence|pk_diag_boundary|pk_diag_sample|pk_diag_gof; 1 failed, 4 errors of 29  (2026-11-16T21:22:04Z)
       red: test-pk_diag_boundary.R: only a fit is accepted
       red: test-pk_diag_convergence.R: only a fit is accepted
       red: test-pk_diag_gof.R: the significance level can be set, and bad arguments are refused
       red: test-pk_diag_sample.R: only a fit is accepted
 gof-alpha              NOTICED   the goodness-of-fit check held to 0.05 whatever level is asked for
-   tests: pk_diag_gof; 1 failed, 0 errors of 12  (2026-11-16T22:48:54Z)
+   tests: pk_diag_gof; 1 failed, 0 errors of 12  (2026-11-16T21:22:12Z)
       red: test-pk_diag_gof.R: the significance level can be set, and bad arguments are refused
 gof-missing            NOTICED   simulated surveys given visits the data did not have
-   tests: pk_diag_gof; 2 failed, 0 errors of 12  (2026-11-16T22:49:06Z)
+   tests: pk_diag_gof; 2 failed, 0 errors of 12  (2026-11-16T21:22:20Z)
       red: test-pk_diag_gof.R: a simulated survey has the data's own visits missing, and the check holds its level there
 harness-sign           NOTICED   the harness's bias with its sign reversed
-   tests: recovery$; 5 failed, 0 errors of 9  (2026-11-16T22:49:12Z)
+   tests: recovery$; 5 failed, 0 errors of 12  (2026-11-16T21:22:25Z)
       red: test-recovery.R: a shifted estimate shows its bias, and its sign
 harness-errors         NOTICED   fits that raised an error not counted
-   tests: recovery$; 1 failed, 0 errors of 9  (2026-11-16T22:49:18Z)
+   tests: recovery$; 1 failed, 0 errors of 12  (2026-11-16T21:22:29Z)
       red: test-recovery.R: a fit that raised an error is counted apart, and the rest are still summarised
 design-kind            NOTICED   a standard design re-marked hard
-   tests: recovery-occupancy; 2 failed, 0 errors of 14  (2026-11-16T22:52:54Z)
+   tests: recovery-occupancy; 2 failed, 0 errors of 14  (2026-11-16T21:24:45Z)
       red: test-recovery-occupancy.R: the designs are the ones the plan fixed, each marked standard or hard
 bundle-rule-moved      NOTICED   the rule changed after the bundle was built
-   tests: recovery-bundle; 2 failed, 0 errors of 4  (2026-11-16T22:52:58Z)
+   tests: recovery-bundle; 2 failed, 0 errors of 4  (2026-11-16T21:24:48Z)
       red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
       red: test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
 bundle-scenario-moved  NOTICED   a goodness-of-fit scenario changed after the bundle was built
-   tests: recovery-bundle; 3 failed, 0 errors of 4  (2026-11-16T22:53:02Z)
+   tests: recovery-bundle; 3 failed, 0 errors of 4  (2026-11-16T21:24:51Z)
       red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
       red: test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
 predict-newdata        NOTICED   predict() taking new data that is not a data frame
-   tests: fit-object; 1 failed, 0 errors of 8  (2026-11-16T22:53:03Z)
+   tests: fit-object; 1 failed, 0 errors of 8  (2026-11-16T21:24:52Z)
       red: test-fit-object.R: predict() refuses what it cannot predict from
 flag-convergence       NOTICED   the optimiser check always flags
-   tests: pk_diag_convergence; 6 failed, 0 errors of 6  (2026-11-16T22:53:05Z)
+   tests: pk_diag_convergence; 6 failed, 0 errors of 6  (2026-11-16T21:24:53Z)
       red: test-pk_diag_convergence.R: a fit that converged passes all three checks
       red: test-pk_diag_convergence.R: a Hessian that is not positive definite fails the second check
       red: test-pk_diag_convergence.R: a standard error that is not finite fails the third check, and is counted
 flag-sample            NOTICED   the sites-with-detection check always flags
-   tests: pk_diag_sample; 2 failed, 0 errors of 5  (2026-11-16T22:53:07Z)
+   tests: pk_diag_sample; 2 failed, 0 errors of 5  (2026-11-16T21:24:54Z)
       red: test-pk_diag_sample.R: an ordinary survey can inform both estimates
       red: test-pk_diag_sample.R: a survey where every visit made was a detection is flagged
 gof-statistic          NOTICED   the chi-square replaced by an absolute difference
-   tests: pk_diag_gof; 4 failed, 0 errors of 12  (2026-11-16T22:53:20Z)
+   tests: pk_diag_gof; 4 failed, 0 errors of 12  (2026-11-16T21:25:04Z)
       red: test-pk_diag_gof.R: the chi-square matches a hand calculation, two visits and nothing missing
       red: test-pk_diag_gof.R: a history nobody showed still counts, by its expected number
       red: test-pk_diag_gof.R: sites are compared within those visited on the same occasions
       red: test-pk_diag_gof.R: probabilities that differ by site and visit are used site by site
 always-data-start      NOTICED   the fit from the data's start kept whatever its likelihood
-   tests: pk_fit_occupancy; 25 failed, 0 errors of 24  (2026-11-16T22:53:23Z)
+   tests: pk_fit_occupancy; 25 failed, 0 errors of 24  (2026-11-16T21:25:06Z)
       red: test-pk_fit_occupancy.R: a constant fit returns psi and p with intervals, as occu() gives them
       red: test-pk_fit_occupancy.R: the interval is the level asked for
       red: test-pk_fit_occupancy.R: visits with no effort are left out, as occu() leaves them out
@@ -279,40 +290,40 @@ always-data-start      NOTICED   the fit from the data's start kept whatever its
       red: test-pk_fit_occupancy.R: scale(), poly() and a split at the median are those of the visits made, checked by hand
       red: test-pk_fit_occupancy.R: a function of a site covariate is worked out from the sites with a visit
 sim-truth              NOTICED   the simulated survey's truth missing a part
-   tests: pk_sim_occupancy; 2 failed, 0 errors of 10  (2026-11-16T22:53:24Z)
+   tests: pk_sim_occupancy; 2 failed, 0 errors of 10  (2026-11-16T21:25:07Z)
       red: test-pk_sim_occupancy.R: a simulated survey is a sites x visits matrix of 0, 1 and NA, with the truth attached
 harness-mcse           NOTICED   the harness's Monte Carlo error divided by n, not its root
-   tests: recovery$; 1 failed, 0 errors of 9  (2026-11-16T22:53:30Z)
+   tests: recovery$; 1 failed, 0 errors of 12  (2026-11-16T21:25:12Z)
       red: test-recovery.R: an unbiased estimate with a true 95% interval is reported as that
 harness-one-sided      NOTICED   coverage counted from the interval's lower end alone
-   tests: recovery$; 2 failed, 0 errors of 9  (2026-11-16T22:53:36Z)
+   tests: recovery$; 2 failed, 0 errors of 12  (2026-11-16T21:25:17Z)
       red: test-recovery.R: an unbiased estimate with a true 95% interval is reported as that
       red: test-recovery.R: an interval that is too narrow shows as low coverage
 designs-unknown        NOTICED   an unknown model's designs asked for with no refusal
-   tests: recovery$; 0 failed, 1 errors of 9  (2026-11-16T22:53:41Z)
+   tests: recovery$; 0 failed, 1 errors of 12  (2026-11-16T21:25:22Z)
       red: test-recovery.R: a model's designs are found by its name, and an unknown name is refused
 keys-yaml              NOTICED   an article's YAML header read for citation keys
-   tests: utils; 1 failed, 0 errors of 1  (2026-11-16T22:53:42Z)
+   tests: utils; 1 failed, 0 errors of 1  (2026-11-16T21:25:23Z)
       red: test-utils.R: an article's citation keys are read in every form pandoc takes
 bundle-hard-moved      NOTICED   a change only a hard design meets, after the bundle was built
-   tests: recovery-bundle; 1 failed, 0 errors of 4  (2026-11-16T22:53:46Z)
+   tests: recovery-bundle; 1 failed, 0 errors of 4  (2026-11-16T21:25:25Z)
       red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
 bundle-scenario-size   NOTICED   a goodness-of-fit scenario's size changed after the bundle was built
-   tests: recovery-bundle; 3 failed, 0 errors of 4  (2026-11-16T22:53:50Z)
+   tests: recovery-bundle; 3 failed, 0 errors of 4  (2026-11-16T21:25:28Z)
       red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
       red: test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
 basis-all-visits       NOTICED   the design for p built from every site and visit, made or not
-   tests: pk_fit_occupancy; 14 failed, 3 errors of 24  (2026-11-16T22:53:53Z)
+   tests: pk_fit_occupancy; 14 failed, 3 errors of 24  (2026-11-16T21:25:30Z)
       red: test-pk_fit_occupancy.R: a visit covariate may be missing where there was no visit
       red: test-pk_fit_occupancy.R: a factor level that occurs only where there is no data costs the fit nothing
       red: test-pk_fit_occupancy.R: a formula function that refuses NA still fits when a visit was not made
       red: test-pk_fit_occupancy.R: a value at a visit not made changes nothing, whatever the formula does with the covariate
       red: test-pk_fit_occupancy.R: scale(), poly() and a split at the median are those of the visits made, checked by hand
 levels-kept            NOTICED   a factor level kept though it occurs only where there is no data
-   tests: pk_fit_occupancy; 4 failed, 0 errors of 24  (2026-11-16T22:53:56Z)
+   tests: pk_fit_occupancy; 4 failed, 0 errors of 24  (2026-11-16T21:25:33Z)
       red: test-pk_fit_occupancy.R: a factor level that occurs only where there is no data costs the fit nothing
 frame-intercept        NOTICED   the intercept left out of what unmarked is given
-   tests: pk_fit_occupancy; 0 failed, 20 errors of 24  (2026-11-16T22:53:57Z)
+   tests: pk_fit_occupancy; 0 failed, 20 errors of 24  (2026-11-16T21:25:34Z)
       red: test-pk_fit_occupancy.R: a constant fit returns psi and p with intervals, as occu() gives them
       red: test-pk_fit_occupancy.R: the estimates are on the probability scale, not the logit scale
       red: test-pk_fit_occupancy.R: the interval is the level asked for
@@ -334,7 +345,7 @@ frame-intercept        NOTICED   the intercept left out of what unmarked is give
       red: test-pk_fit_occupancy.R: a function of a site covariate is worked out from the sites with a visit
       red: test-pk_fit_occupancy.R: a site covariate may be missing at a site with no visit, and nowhere else
 frame-order            NOTICED   the design's columns handed to unmarked in reverse
-   tests: pk_fit_occupancy; 9 failed, 0 errors of 24  (2026-11-16T22:54:01Z)
+   tests: pk_fit_occupancy; 9 failed, 0 errors of 24  (2026-11-16T21:25:36Z)
       red: test-pk_fit_occupancy.R: a site covariate on psi gives occu()'s coefficients and fitted values
       red: test-pk_fit_occupancy.R: p can depend on a site covariate and a visit covariate together
       red: test-pk_fit_occupancy.R: a site with no visit is left out, with a warning, and its covariates with it
@@ -342,440 +353,55 @@ frame-order            NOTICED   the design's columns handed to unmarked in reve
       red: test-pk_fit_occupancy.R: a formula function that refuses NA still fits when a visit was not made
       red: test-pk_fit_occupancy.R: scale(), poly() and a split at the median are those of the visits made, checked by hand
 not-finite             NOTICED   a design with a value that is not finite passed on
-   tests: pk_fit_occupancy; 0 failed, 1 errors of 24  (2026-11-16T22:54:04Z)
+   tests: pk_fit_occupancy; 0 failed, 1 errors of 24  (2026-11-16T21:25:39Z)
       red: test-pk_fit_occupancy.R: a formula that gives a value that is not finite where there is data is refused
 no-term                NOTICED   a formula with nothing to estimate passed on
-   tests: pk_fit_occupancy; 0 failed, 1 errors of 24  (2026-11-16T22:54:07Z)
+   tests: pk_fit_occupancy; 0 failed, 1 errors of 24  (2026-11-16T21:25:41Z)
       red: test-pk_fit_occupancy.R: a formula that gives a value that is not finite where there is data is refused
 digest-options         NOTICED   the code digest left to the session's number format
-   tests: recovery-bundle; 2 failed, 0 errors of 4  (2026-11-16T22:54:11Z)
+   tests: recovery-bundle; 2 failed, 0 errors of 4  (2026-11-16T21:25:44Z)
       red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
       red: test-recovery-bundle.R: the code digest moves with the code and with nothing else
 digest-script          NOTICED   the code digest ignoring which copy of the logged-run script ran
-   tests: recovery-bundle; 2 failed, 0 errors of 4  (2026-11-16T22:54:15Z)
+   tests: recovery-bundle; 2 failed, 0 errors of 4  (2026-11-16T21:25:47Z)
       red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
       red: test-recovery-bundle.R: the code digest moves with the code and with nothing else
 offset-accepted        NOTICED   a formula with an offset fitted without it
-   tests: pk_fit_occupancy; 2 failed, 0 errors of 24  (2026-11-16T22:54:18Z)
+   tests: pk_fit_occupancy; 2 failed, 0 errors of 24  (2026-11-16T21:25:49Z)
       red: test-pk_fit_occupancy.R: a formula peek cannot fit as written is refused, not fitted as something else
 bar-accepted           NOTICED   a random-effect term read as a logical or
-   tests: pk_fit_occupancy; 2 failed, 0 errors of 24  (2026-11-16T22:54:22Z)
+   tests: pk_fit_occupancy; 2 failed, 0 errors of 24  (2026-11-16T21:25:51Z)
       red: test-pk_fit_occupancy.R: a formula peek cannot fit as written is refused, not fitted as something else
 site-na-unchecked      NOTICED   a missing site covariate at a visited site passed on
-   tests: pk_fit_occupancy; 0 failed, 2 errors of 24  (2026-11-16T22:54:25Z)
+   tests: pk_fit_occupancy; 0 failed, 2 errors of 24  (2026-11-16T21:25:53Z)
       red: test-pk_fit_occupancy.R: covariates that do not line up with the history are refused
       red: test-pk_fit_occupancy.R: a site covariate may be missing at a site with no visit, and nowhere else
 site-na-early          NOTICED   a missing site covariate refused though its site has no visit
-   tests: pk_fit_occupancy; 0 failed, 2 errors of 24  (2026-11-16T22:54:28Z)
+   tests: pk_fit_occupancy; 0 failed, 2 errors of 24  (2026-11-16T21:25:56Z)
       red: test-pk_fit_occupancy.R: covariates that do not line up with the history are refused
       red: test-pk_fit_occupancy.R: a site covariate may be missing at a site with no visit, and nowhere else
 rule-loosened          NOTICED   the rule for a standard design loosened to 10 sites
-   tests: recovery-occupancy; 2 failed, 0 errors of 14  (2026-11-16T22:58:21Z)
+   tests: recovery-occupancy; 2 failed, 0 errors of 14  (2026-11-16T21:28:15Z)
       red: test-recovery-occupancy.R: every standard design meets the rule, and every hard one breaks it or an assumption
 design-low-p           NOTICED   the low-detection design given p 0.5
-   tests: recovery-occupancy; 6 failed, 0 errors of 14  (2026-11-16T23:01:56Z)
+   tests: recovery-occupancy; 6 failed, 0 errors of 14  (2026-11-16T21:30:33Z)
       red: test-recovery-occupancy.R: every standard design meets the rule, and every hard one breaks it or an assumption
       red: test-recovery-occupancy.R: low detection and few visits: the boundary is flagged, and the two biases have opposite signs
 design-small           NOTICED   the small design given 200 sites
-   tests: recovery-occupancy; 3 failed, 0 errors of 14  (2026-11-16T23:05:38Z)
+   tests: recovery-occupancy; 3 failed, 0 errors of 14  (2026-11-16T21:32:59Z)
       red: test-recovery-occupancy.R: every standard design meets the rule, and every hard one breaks it or an assumption
       red: test-recovery-occupancy.R: a small survey is biased high, and no check says so
 design-rare            NOTICED   the rare-species design given psi 0.5
-   tests: recovery-occupancy; 1 failed, 0 errors of 14  (2026-11-16T23:09:14Z)
+   tests: recovery-occupancy; 1 failed, 0 errors of 14  (2026-11-16T21:35:13Z)
       red: test-recovery-occupancy.R: a rare species is biased high, and no check says so
 design-falling         NOTICED   detection that does not fall by pass
-   tests: recovery-occupancy; 5 failed, 0 errors of 14  (2026-11-16T23:12:45Z)
+   tests: recovery-occupancy; 5 failed, 0 errors of 14  (2026-11-16T21:37:27Z)
       red: test-recovery-occupancy.R: every standard design meets the rule, and every hard one breaks it or an assumption
       red: test-recovery-occupancy.R: detection that falls by pass biases psi high when one p is fitted
-rec-not-frame          NOTICED   something that is not a data frame let in
-   tests: pk_records_check; 0 failed, 1 errors of 9  (2026-11-16T23:12:46Z)
-      red: test-pk_records_check.R: what is not a data frame, or lacks a column, is refused by name
-rec-plain              NOTICED   the table returned in the class it came in
-   tests: pk_records_check; 1 failed, 0 errors of 9  (2026-11-16T23:12:47Z)
-      red: test-pk_records_check.R: a tibble-like data frame comes back a plain data frame
-rec-columns            NOTICED   a missing column let through
-   tests: pk_records_check; 0 failed, 1 errors of 9  (2026-11-16T23:12:48Z)
-      red: test-pk_records_check.R: what is not a data frame, or lacks a column, is refused by name
-rec-types              NOTICED   a column of the wrong type let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:12:49Z)
-      red: test-pk_records_check.R: what is not a data frame, or lacks a column, is refused by name
-      red: test-pk_records_check.R: a column of the wrong type is refused, and every one is named
-rec-utc                NOTICED   a time in another time zone taken as UTC
-   tests: pk_records_check; 1 failed, 0 errors of 9  (2026-11-16T23:12:50Z)
-      red: test-pk_records_check.R: a column of the wrong type is refused, and every one is named
-rec-first-only         NOTICED   only the first problem reported
-   tests: pk_records_check; 7 failed, 0 errors of 9  (2026-11-16T23:12:51Z)
-      red: test-pk_records_check.R: what is not a data frame, or lacks a column, is refused by name
-      red: test-pk_records_check.R: a column of the wrong type is refused, and every one is named
-      red: test-pk_records_check.R: every problem is listed in one error
-rec-order              NOTICED   the columns left in the order they came
-   tests: pk_records_check; 2 failed, 0 errors of 9  (2026-11-16T23:12:52Z)
-      red: test-pk_records_check.R: a sound table comes back typed, its columns first and in order
-      red: test-pk_records_check.R: a table with no rows is a table
-rec-integer            NOTICED   `detected` left as it came
-   tests: pk_records_check; 5 failed, 0 errors of 9  (2026-11-16T23:12:53Z)
-      red: test-pk_records_check.R: a sound table comes back typed, its columns first and in order
-      red: test-pk_records_check.R: a table with no rows is a table
-      red: test-pk_records_check.R: a column of the wrong type is refused, and every one is named
-      red: test-pk_records_check.R: what the table allows is not refused
-rec-meaning            NOTICED   a column's meaning changed in the code and not in research/records.md
-   tests: pk_records_check; 1 failed, 0 errors of 9  (2026-11-16T23:12:54Z)
-      red: test-pk_records_check.R: the columns in research/records.md are the ones the check reads
-rec-missing-key        NOTICED   a row with no survey, site or visit let through
-   tests: pk_records_check; 3 failed, 1 errors of 9  (2026-11-16T23:12:55Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-      red: test-pk_records_check.R: every problem is listed in one error
-rec-detected           NOTICED   a `detected` that is not 0, 1 or NA let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:12:56Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-start-end          NOTICED   a start with no end let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:12:56Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-end-before         NOTICED   an end before its start let through
-   tests: pk_records_check; 3 failed, 1 errors of 9  (2026-11-16T23:12:57Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-      red: test-pk_records_check.R: every problem is listed in one error
-rec-instant            NOTICED   a unit that began and ended at one instant refused
-   tests: pk_records_check; 0 failed, 1 errors of 9  (2026-11-16T23:12:58Z)
-      red: test-pk_records_check.R: what the table allows is not refused
-rec-time-undetected    NOTICED   a time on a row that is not a detection let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:12:59Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-time-before        NOTICED   a detection before its unit began let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:00Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-time-after         NOTICED   a detection after its unit ended let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:01Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-time-edge          NOTICED   a detection on the instant its unit began or ended refused
-   tests: pk_records_check; 0 failed, 1 errors of 9  (2026-11-16T23:13:02Z)
-      red: test-pk_records_check.R: what the table allows is not refused
-rec-effort-negative    NOTICED   negative effort let through
-   tests: pk_records_check; 3 failed, 1 errors of 9  (2026-11-16T23:13:03Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-      red: test-pk_records_check.R: every problem is listed in one error
-rec-effort-unit        NOTICED   effort with no unit let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:04Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-count-negative     NOTICED   a negative count let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:04Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-count-undetected   NOTICED   a count above zero where nothing was detected let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:05Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-no-taxon-detected  NOTICED   a detection that names no taxon let through
-   tests: pk_records_check; 3 failed, 1 errors of 9  (2026-11-16T23:13:06Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-      red: test-pk_records_check.R: every problem is listed in one error
-rec-unit-agree         NOTICED   a unit whose rows disagree let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:07Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-unit-start         NOTICED   a unit whose rows disagree on start let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:08Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-unit-end           NOTICED   a unit whose rows disagree on end let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:09Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-unit-effort        NOTICED   a unit whose rows disagree on effort let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:10Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-unit-effort-unit   NOTICED   a unit whose rows disagree on the effort's unit let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:11Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-two-blank          NOTICED   two no-taxon rows in one unit let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:12Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-repeat             NOTICED   a taxon repeated at one time let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:13Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-both               NOTICED   a taxon both detected and not let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:14Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-replicate-mixed    NOTICED   a replicate on some rows of a visit let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:15Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-events-unchecked       NOTICED   events grouped on a table that was not checked
-   tests: pk_events_group; 1 failed, 0 errors of 14  (2026-11-16T23:13:16Z)
-      red: test-pk_events_group.R: the table is checked first, and the window must be one number, zero or more
-events-window-any      NOTICED   a negative window accepted
-   tests: pk_events_group; 1 failed, 0 errors of 14  (2026-11-16T23:13:16Z)
-      red: test-pk_events_group.R: the table is checked first, and the window must be one number, zero or more
-events-empty           NOTICED   the event column one value long on a table with no rows
-   tests: pk_events_group; 0 failed, 1 errors of 14  (2026-11-16T23:13:17Z)
-      red: test-pk_events_group.R: one detection is one event, and a table with none has an empty integer column
-events-seconds         NOTICED   the window read in seconds
-   tests: pk_events_group; 11 failed, 0 errors of 14  (2026-11-16T23:13:18Z)
-      red: test-pk_events_group.R: detections of one taxon closer than the window are one event
-      red: test-pk_events_group.R: the gap is taken in time order, whatever order the rows come in
-      red: test-pk_events_group.R: another taxon seen in between does not split or join an event
-      red: test-pk_events_group.R: the gap is measured from the previous detection, not from the event's start
-      red: test-pk_events_group.R: a gap equal to the window starts a new event, and one just under it does not
-      red: test-pk_events_group.R: the window is 30 minutes unless another is given, and other columns are kept
-      red: test-pk_events_group.R: the window is in minutes
-      red: test-pk_events_group.R: events are grouped by site, across the visits made to it
-      red: test-pk_events_group.R: a detection with no time is its own event, and a row that is not a detection has none
-events-unsorted        NOTICED   gaps taken in the order the rows came, not in time order
-   tests: pk_events_group; 2 failed, 0 errors of 14  (2026-11-16T23:13:19Z)
-      red: test-pk_events_group.R: the gap is taken in time order, whatever order the rows come in
-      red: test-pk_events_group.R: a window of zero makes every detection its own event
-events-any-taxon       NOTICED   a gap taken to the previous detection of any taxon
-   tests: pk_events_group; 2 failed, 0 errors of 14  (2026-11-16T23:13:20Z)
-      red: test-pk_events_group.R: another taxon seen in between does not split or join an event
-events-by-visit        NOTICED   events grouped within a visit, so a camera swap splits one
-   tests: pk_events_group; 2 failed, 0 errors of 14  (2026-11-16T23:13:21Z)
-      red: test-pk_events_group.R: a window of zero makes every detection its own event
-      red: test-pk_events_group.R: events are grouped by site, across the visits made to it
-events-any-site        NOTICED   events grouped across sites and surveys
-   tests: pk_events_group; 2 failed, 0 errors of 14  (2026-11-16T23:13:22Z)
-      red: test-pk_events_group.R: the same times at another site, or in another survey, are other events
-      red: test-pk_events_group.R: events are numbered from one with no gaps
-events-equal-gap       NOTICED   a gap equal to the window joined
-   tests: pk_events_group; 3 failed, 0 errors of 14  (2026-11-16T23:13:23Z)
-      red: test-pk_events_group.R: a gap equal to the window starts a new event, and one just under it does not
-      red: test-pk_events_group.R: the window is in minutes
-      red: test-pk_events_group.R: a window of zero makes every detection its own event
-events-untimed         NOTICED   a detection with no time joined to the one before it
-   tests: pk_events_group; 2 failed, 0 errors of 14  (2026-11-16T23:13:23Z)
-      red: test-pk_events_group.R: a detection with no time is its own event, and a row that is not a detection has none
-events-not-detected    NOTICED   a row of unknown given an event
-   tests: pk_events_group; 1 failed, 0 errors of 14  (2026-11-16T23:13:24Z)
-      red: test-pk_events_group.R: a detection with no time is its own event, and a row that is not a detection has none
-events-misplaced       NOTICED   event numbers written to rows in the wrong order
-   tests: pk_events_group; 3 failed, 0 errors of 14  (2026-11-16T23:13:25Z)
-      red: test-pk_events_group.R: the gap is taken in time order, whatever order the rows come in
-      red: test-pk_events_group.R: another taxon seen in between does not split or join an event
-effort-unchecked       NOTICED   effort tallied on a table that was not checked
-   tests: pk_effort_tally; 1 failed, 0 errors of 15  (2026-11-16T23:13:26Z)
-      red: test-pk_effort_tally.R: the table is checked first, and `by` is one of the three
-effort-by-any          NOTICED   any `by` accepted
-   tests: pk_effort_tally; 1 failed, 0 errors of 15  (2026-11-16T23:13:27Z)
-      red: test-pk_effort_tally.R: the table is checked first, and `by` is one of the three
-effort-per-row         NOTICED   one row of effort per detection, not per unit
-   tests: pk_effort_tally; 3 failed, 0 errors of 15  (2026-11-16T23:13:28Z)
-      red: test-pk_effort_tally.R: by visit there is one row per survey unit, however many detections it holds
-effort-days-given      NOTICED   a unit's days taken from its effort column
-   tests: pk_effort_tally; 1 failed, 0 errors of 15  (2026-11-16T23:13:28Z)
-      red: test-pk_effort_tally.R: by visit keeps a unit with no dates, and its effort as the source gave it
-effort-undated         NOTICED   effort by day attempted on units with no dates
-   tests: pk_effort_tally; 0 failed, 1 errors of 15  (2026-11-16T23:13:29Z)
-      red: test-pk_effort_tally.R: effort by day needs dates, and says how many units have none
-effort-whole-days      NOTICED   every date a unit touched counted as a whole day
-   tests: pk_effort_tally; 14 failed, 1 errors of 15  (2026-11-16T23:13:30Z)
-      red: test-pk_effort_tally.R: by day a unit's time is split at each UTC midnight
-      red: test-pk_effort_tally.R: days and weeks are UTC days and weeks on a machine in any time zone
-      red: test-pk_effort_tally.R: a unit that spans two weeks is one unit in each, its days split between them
-      red: test-pk_effort_tally.R: two units that hand over at one instant count it once
-      red: test-pk_effort_tally.R: two units out together at one site add up
-      red: test-pk_effort_tally.R: a unit that began and ended at one instant is counted, and adds no days
-      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
-      red: test-pk_effort_tally.R: a table with no rows gives a tally with none
-effort-midnight        NOTICED   a unit that ended at midnight counted on the day that begins there
-   tests: pk_effort_tally; 12 failed, 0 errors of 15  (2026-11-16T23:13:31Z)
-      red: test-pk_effort_tally.R: a unit that ends at midnight is not out on the day that begins there
-      red: test-pk_effort_tally.R: two units that hand over at one instant count it once
-      red: test-pk_effort_tally.R: two units out together at one site add up
-      red: test-pk_effort_tally.R: a period with no unit out has no row, and sites and surveys are kept apart
-effort-instant         NOTICED   a unit that began and ended at one instant dropped
-   tests: pk_effort_tally; 3 failed, 0 errors of 15  (2026-11-16T23:13:32Z)
-      red: test-pk_effort_tally.R: a unit that began and ended at one instant is counted, and adds no days
-effort-local-dates     NOTICED   a unit's first date taken in the machine's time zone
-   tests: pk_effort_tally; 24 failed, 0 errors of 15  (2026-11-16T23:13:33Z)
-      red: test-pk_effort_tally.R: a unit that ends at midnight is not out on the day that begins there
-      red: test-pk_effort_tally.R: days and weeks are UTC days and weeks on a machine in any time zone
-      red: test-pk_effort_tally.R: a week runs Monday to Sunday and is named by its Monday, across a new year
-      red: test-pk_effort_tally.R: two units that hand over at one instant count it once
-      red: test-pk_effort_tally.R: two units out together at one site add up
-      red: test-pk_effort_tally.R: a unit that began and ended at one instant is counted, and adds no days
-      red: test-pk_effort_tally.R: a period with no unit out has no row, and sites and surveys are kept apart
-      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
-effort-sunday          NOTICED   a week begun on Sunday
-   tests: pk_effort_tally; 14 failed, 0 errors of 15  (2026-11-16T23:13:34Z)
-      red: test-pk_effort_tally.R: days and weeks are UTC days and weeks on a machine in any time zone
-      red: test-pk_effort_tally.R: a week runs Monday to Sunday and is named by its Monday, across a new year
-      red: test-pk_effort_tally.R: a unit that spans two weeks is one unit in each, its days split between them
-      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
-effort-unit-days       NOTICED   a unit counted once for each day it was out in a period
-   tests: pk_effort_tally; 2 failed, 0 errors of 15  (2026-11-16T23:13:35Z)
-      red: test-pk_effort_tally.R: a unit that spans two weeks is one unit in each, its days split between them
-      red: test-pk_effort_tally.R: two units out together at one site add up
-effort-not-summed      NOTICED   two units out together not added up
-   tests: pk_effort_tally; 6 failed, 0 errors of 15  (2026-11-16T23:13:36Z)
-      red: test-pk_effort_tally.R: a unit that spans two weeks is one unit in each, its days split between them
-      red: test-pk_effort_tally.R: two units that hand over at one instant count it once
-      red: test-pk_effort_tally.R: two units out together at one site add up
-      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
-effort-surveys-merged  NOTICED   two surveys' effort at a site of one name merged
-   tests: pk_effort_tally; 4 failed, 0 errors of 15  (2026-11-16T23:13:37Z)
-      red: test-pk_effort_tally.R: a period with no unit out has no row, and sites and surveys are kept apart
-effort-period-number   NOTICED   a period returned as a number, not a date
-   tests: pk_effort_tally; 21 failed, 0 errors of 15  (2026-11-16T23:13:38Z)
-      red: test-pk_effort_tally.R: by day a unit's time is split at each UTC midnight
-      red: test-pk_effort_tally.R: a unit that ends at midnight is not out on the day that begins there
-      red: test-pk_effort_tally.R: days and weeks are UTC days and weeks on a machine in any time zone
-      red: test-pk_effort_tally.R: a week runs Monday to Sunday and is named by its Monday, across a new year
-      red: test-pk_effort_tally.R: a unit that spans two weeks is one unit in each, its days split between them
-      red: test-pk_effort_tally.R: a unit that began and ended at one instant is counted, and adds no days
-      red: test-pk_effort_tally.R: a period with no unit out has no row, and sites and surveys are kept apart
-      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
-      red: test-pk_effort_tally.R: a table with no rows gives a tally with none
-history-unchecked      NOTICED   a history built from a table that was not checked
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:13:39Z)
-      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
-history-visit-any      NOTICED   a visit of zero days accepted
-   tests: pk_history_build; 0 failed, 1 errors of 12  (2026-11-16T23:13:41Z)
-      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
-rec-rownames           NOTICED   the row names the table came with kept
-   tests: pk_records_check; 1 failed, 0 errors of 9  (2026-11-16T23:13:42Z)
-      red: test-pk_records_check.R: a sound table comes back typed, its columns first and in order
-rec-differ-text        NOTICED   rows of a unit compared as printed, so a small difference in effort is let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:43Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-effort-visit-unsorted  NOTICED   units returned in the order the table came in
-   tests: pk_effort_tally; 1 failed, 0 errors of 15  (2026-11-16T23:13:44Z)
-      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
-effort-period-unsorted NOTICED   periods returned in the order the table came in
-   tests: pk_effort_tally; 2 failed, 0 errors of 15  (2026-11-16T23:13:45Z)
-      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
-history-visit-endless  NOTICED   a visit of endless days accepted
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:13:47Z)
-      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
-rec-endless            NOTICED   an infinite time, effort or count let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:48Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-endless-start      NOTICED   an infinite start let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:49Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-rec-endless-time       NOTICED   an infinite time let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:50Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-events-default-window  NOTICED   every detection its own event unless a window is given
-   tests: pk_events_group; 1 failed, 0 errors of 14  (2026-11-16T23:13:50Z)
-      red: test-pk_events_group.R: the window is 30 minutes unless another is given, and other columns are kept
-events-extra-dropped   NOTICED   columns beyond the table dropped
-   tests: pk_events_group; 2 failed, 0 errors of 14  (2026-11-16T23:13:51Z)
-      red: test-pk_events_group.R: the window is 30 minutes unless another is given, and other columns are kept
-rec-end-no-start       NOTICED   an end with no start let through
-   tests: pk_records_check; 1 failed, 1 errors of 9  (2026-11-16T23:13:52Z)
-      red: test-pk_records_check.R: each defect alone is refused with its own sentence
-history-zero-row-ignored NOTICED   a row saying not detected outranked by a unit that cannot say
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:13:54Z)
-      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
-history-own-row-ignored NOTICED   with visits of days, a unit's own row for the taxon ignored
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:13:56Z)
-      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
-history-unknown-over-detected NOTICED   a unit that detected the taxon read as unknown
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:13:58Z)
-      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
-history-latest-start   NOTICED   a visit placed by the latest start any site gives it
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:14:00Z)
-      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
-history-visit-strings  NOTICED   two strings accepted as a visit
-   tests: pk_history_build; 0 failed, 1 errors of 12  (2026-11-16T23:14:02Z)
-      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
-history-visit-unrounded NOTICED   periods cut with a number of days that is only nearly whole
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:14:04Z)
-      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
-history-visit-string   NOTICED   any string accepted as a visit, and read as replicates
-   tests: pk_history_build; 0 failed, 1 errors of 12  (2026-11-16T23:14:06Z)
-      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
-history-visit-fraction NOTICED   a visit of part of a day accepted
-   tests: pk_history_build; 0 failed, 1 errors of 12  (2026-11-16T23:14:08Z)
-      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
-history-untimed-first  NOTICED   a detection with no time placed in the first period of the survey
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:14:10Z)
-      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
-history-replicate-start NOTICED   replicates ordered by when they began, not by their label
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:14:12Z)
-      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
-history-row-visit-label NOTICED   a site's visits ordered by their names, not by when they were made
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:14:14Z)
-      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
-history-row-key        NOTICED   rows keyed by their printed name, so two can join
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:14:16Z)
-      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
-history-empty-type     NOTICED   an empty history that is not integer
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:14:17Z)
-      red: test-pk_history_build.R: a history holds only 0, 1 and NA, and a table with no rows gives an empty one
-history-surveys        NOTICED   two surveys built into one history
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:14:19Z)
-      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
-history-silent-taxon   NOTICED   a taxon the table never names built without a word
-   tests: pk_history_build; 2 failed, 0 errors of 12  (2026-11-16T23:14:21Z)
-      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
-      red: test-pk_history_build.R: a taxon the table never names gives a warning and a history with no detection
-history-any-taxon      NOTICED   another taxon's detections counted
-   tests: pk_history_build; 8 failed, 0 errors of 12  (2026-11-16T23:14:23Z)
-      red: test-pk_history_build.R: a history written out as records is built back cell for cell
-      red: test-pk_history_build.R: the history built is the one the fit takes, and gives the same estimates
-      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
-      red: test-pk_history_build.R: a taxon the table never names gives a warning and a history with no detection
-history-unknown-zero   NOTICED   a taxon a unit could not assess read as not detected
-   tests: pk_history_build; 4 failed, 0 errors of 12  (2026-11-16T23:14:25Z)
-      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
-      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
-      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
-      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
-history-silence-zero   NOTICED   a unit that cannot say read as nothing detected
-   tests: pk_history_build; 4 failed, 0 errors of 12  (2026-11-16T23:14:27Z)
-      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
-      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
-history-no-unit-zero   NOTICED   a visit not made read as nothing detected
-   tests: pk_history_build; 17 failed, 0 errors of 12  (2026-11-16T23:14:29Z)
-      red: test-pk_history_build.R: a history written out as records is built back cell for cell
-      red: test-pk_history_build.R: the history built is the one the fit takes, and gives the same estimates
-      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
-      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
-      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
-      red: test-pk_history_build.R: a detection is placed by its time, on any machine, and one at a unit's end stays in it
-      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
-      red: test-pk_history_build.R: a taxon the table never names gives a warning and a history with no detection
-history-cell-unknown-zero NOTICED   a cell with an unknown unit and no detection read as 0
-   tests: pk_history_build; 7 failed, 0 errors of 12  (2026-11-16T23:14:32Z)
-      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
-      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
-      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
-      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
-history-cell-unknown-first NOTICED   a cell with a detection and an unknown unit read as NA
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:14:34Z)
-      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
-history-no-replicate   NOTICED   replicates as columns where units have none
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:14:36Z)
-      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
-history-text-order     NOTICED   columns ordered as text, so 10 comes before 2
-   tests: pk_history_build; 2 failed, 0 errors of 12  (2026-11-16T23:14:38Z)
-      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
-history-label-order    NOTICED   columns ordered by label and not by when they began
-   tests: pk_history_build; 3 failed, 0 errors of 12  (2026-11-16T23:14:40Z)
-      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
-history-row-order      NOTICED   rows in the order the table came in
-   tests: pk_history_build; 10 failed, 0 errors of 12  (2026-11-16T23:14:42Z)
-      red: test-pk_history_build.R: a history written out as records is built back cell for cell
-      red: test-pk_history_build.R: the history built is the one the fit takes, and gives the same estimates
-      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
-      red: test-pk_history_build.R: rows are the sites in text order, whatever order the table is in
-history-undated        NOTICED   visits of days attempted on units with no dates
-   tests: pk_history_build; 0 failed, 1 errors of 12  (2026-11-16T23:14:44Z)
-      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
-history-origin         NOTICED   periods counted from the first unit's start, not from midnight
-   tests: pk_history_build; 2 failed, 0 errors of 12  (2026-11-16T23:14:46Z)
-      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
-history-boundary       NOTICED   a unit that ended as a period began counted in it
-   tests: pk_history_build; 15 failed, 1 errors of 12  (2026-11-16T23:14:48Z)
-      red: test-pk_history_build.R: a history written out as records is built back cell for cell
-      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
-      red: test-pk_history_build.R: a detection is placed by its time, on any machine, and one at a unit's end stays in it
-      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
-history-untimed        NOTICED   a detection with no time placed in its unit's first period
-   tests: pk_history_build; 1 failed, 0 errors of 12  (2026-11-16T23:14:50Z)
-      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
-history-end-instant    NOTICED   a detection on the instant its unit ended lost
-   tests: pk_history_build; 4 failed, 0 errors of 12  (2026-11-16T23:14:52Z)
-      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
-      red: test-pk_history_build.R: a detection is placed by its time, on any machine, and one at a unit's end stays in it
 
-181 of 181 mutations noticed
+83 of 83 mutations noticed
 
-145 of 152 tests turned red under at least one mutation; 7 under none:
+98 of 105 tests turned red under at least one mutation; 7 under none:
    test-fit-object.R: printing a fit shows what was fitted, the estimates and the diagnostics
    test-names.R: every exported function is named pk_<family>_<detail>
    test-names.R: the name check tells a name on the scheme from one off it
@@ -783,4 +409,5 @@ history-end-instant    NOTICED   a detection on the instant its unit ended lost
    test-pk_diag_gof.R: the same seed gives the same p-value
    test-pk_sim_occupancy.R: the same seed gives the same survey
    test-recovery.R: the same seed gives the same run, and a different seed another
-finished 2026-11-16T23:14:52Z
+finished 2026-11-16T21:37:27Z
+exit 0

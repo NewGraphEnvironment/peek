@@ -111,4 +111,5 @@ test_that("the bundle says where it came from, and every standard design in it m
   expect_gt(sum(s$kind == "standard"), 0)
   expect_true(all(s$meets_bar[s$kind == "standard"]))
   expect_identical(s$meets_bar, peek:::recovery_meets_bar(s))
+  expect_false(any(peek:::recovery_refused(s)))
 })

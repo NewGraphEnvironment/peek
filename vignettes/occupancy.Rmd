@@ -47,6 +47,17 @@ flag <- function(design, check = "any") {
   x <- b$flags$share[b$flags$design == design & b$flags$check == check]
   if (length(x)) x else 0
 }
+# The checks the recovery fits run: every one a fit comes back with but goodness of fit, whose
+# bootstrap is too slow for thousands of fits and whose rejection rates are measured apart. A
+# share of fits with a failed check is over these, on every design.
+each <- b$flags[b$flags$check != "any", ]
+not_run <- unique(each$check[each$ran == 0])
+n_run <- unique(vapply(split(each$ran > 0, each$design), sum, integer(1)))
+number_words <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+stopifnot(
+  identical(not_run, "gof"), all(is.na(each$share[each$ran == 0])), all(each$ran %in% c(0L, b$built$reps)),
+  length(n_run) == 1, n_run == length(unique(each$check)) - 1, n_run >= 1, n_run <= length(number_words)
+)
 row <- function(design, parameter) {
   out <- s[s$design == design & s$parameter == parameter, ]
   stopifnot(nrow(out) == 1)
@@ -94,8 +105,8 @@ estimates land within `r sprintf("%.3f", ceiling(worst_bias * 1000) / 1000)` of 
 average. The interval around each estimate is built to hold the truth 95 times in 100, and
 holds it `r round(100 * cover_lo)` to `r round(100 * cover_hi)` times. Outside that range the
 estimate of occupancy runs high. A check flags it when detection is too low for the visits made.
-No check flags a small survey or a rare species, and none reliably flags a species that moves
-between visits. The figure below shows occupancy for each kind of survey tried.
+Of the `r number_words[n_run]` checks run on these surveys, none flags a small survey or a rare
+species, and none reliably flags a species that moves between visits. The figure below shows occupancy for each kind of survey tried.
 
 ```{r fig-bias, echo = FALSE, fig.height = 5, fig.cap = fig_cap}
 psi <- s[grepl("^psi", s$parameter), ]
@@ -396,6 +407,8 @@ stopifnot(all(in_table$meets_bar), max(vapply(unique(in_table$design), flag, num
 ```
 
 Every row meets the bar, and none of the fits behind the table came back with a failed check.
+Those fits run `r number_words[n_run]` of the checks; the goodness-of-fit check is not run on
+them, and how often it rejects is measured apart, below.
 
 ## Where does it break?
 
@@ -461,7 +474,8 @@ knitr::kable(
   caption = paste0(
     "Surveys outside the range tested or with an assumption broken, each simulated ", reps, " times. ",
     "Bias and coverage are for occupancy. Where the species moves between visits, the truth is the ",
-    "share of sites holding it at any one visit."
+    "share of sites holding it at any one visit. A failed check is one of the ", number_words[n_run],
+    " checks these fits run, all but goodness of fit."
   )
 )
 ```
@@ -472,13 +486,13 @@ knitr::kable(
   `r sprintf("%.3f", abs(low$bias_rest))`.
 - **A small survey and a rare species.** Occupancy runs high, by
   `r sprintf("%.3f", small_psi$bias)` and `r sprintf("%.3f", rare_psi$bias)`, and
-  `r pct(1 - max(flag("small"), flag("rare")))` or more of the fits pass every check. Their
+  `r pct(1 - max(flag("small"), flag("rare")))` or more of the fits pass every check run. Their
   intervals are wide, which is why they still hold the truth.
 - **A species that moves between visits.** The estimate is neither of the two things it might
   be read as. It overstates the share of sites holding the species at any one visit by
   `r sprintf("%.2f", clo_visit$bias)`, and understates the share the species used at some point
   in the survey by `r sprintf("%.2f", abs(clo_used$bias))` [@rota2009OccupancyEstimation].
-  `r pct(flag("closure"))` of these fits fail a check.
+  `r pct(flag("closure"))` of these fits fail one of the checks run.
 - **Detection falling by pass.** Fitted as if every pass had the same detection, occupancy runs
   high. Fitted with a detection for each pass (`p = ~pass`), it meets the bar. These surveys
   only have detection that differs from pass to pass. Passes that remove fish are a different

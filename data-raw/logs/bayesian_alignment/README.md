@@ -17,6 +17,8 @@ Logs of the check that holds `research/bayesian_alignment.md` to its books and t
   fail with the message expected of it. It ends by holding every failure the check can report
   to the cases, and lists any that no case produced with the reason. It names the md5 of the
   script it ran, the commit, and whether the tree was as committed.
+  `20261116_bayesian_alignment_check_recovery-log.txt` is the check run after #22 changed what
+  the recovery log says ran, kept apart so #18's run of the same day stays as it was.
 - **Why they are kept.** Each is the record that the quotes were on their pages and the rows
   on their lines. A log names the commit it ran at and says whether the research file and the
   code it was held to were as committed; only a log that says they were is evidence for that

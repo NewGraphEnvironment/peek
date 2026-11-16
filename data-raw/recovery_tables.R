@@ -6,6 +6,7 @@
 #
 # A table sits between `<!-- table: <model> <which> -->` and `<!-- end table -->`, where
 # <which> is list, designs, flags, gof or starts. A marker for a model with no rows stops the script.
+# The flags table lists every check some fits failed, and every check no fit ran, as "not run".
 # The prose is not rewritten: read it against the tables after a new run.
 
 path <- file.path("research", "recovery.md")
@@ -19,6 +20,8 @@ sources <- list(
 )
 signed <- function(x) ifelse(is.na(x), "", sprintf("%+.3f", x))
 share <- function(x) ifelse(is.na(x), "", sprintf("%.3f", x))
+# a check no fit ran has no share in the CSV (it is written empty): it is not a share of 0
+share_or_not_run <- function(x) ifelse(is.na(x), "not run", sprintf("%.3f", x))
 md_table <- function(x) {
   c(
     paste0("| ", paste(names(x), collapse = " | "), " |"),
@@ -36,19 +39,36 @@ tables <- list(
   designs = function(model) {
     x <- sources$designs[sources$designs$model == model, ]
     flagged <- sources$flags[sources$flags$model == model & sources$flags$check == "any", ]
+    each <- sources$flags[sources$flags$model == model & sources$flags$check != "any", ]
+    checks_run <- vapply(x$design, function(d) {
+      s <- each$share[each$design == d]
+      sprintf("%d of %d", sum(!is.na(s)), length(s))
+    }, "", USE.NAMES = FALSE)
     data.frame(
       design = paste0("`", x$design, "`"), kind = x$kind, quantity = x$parameter, truth = sprintf("%.3f", x$truth),
       bias = signed(x$bias), `MC error` = sprintf("%.3f", x$mcse), coverage = share(x$coverage),
       `meets the bar` = ifelse(x$meets_bar, "yes", "no"),
       `fits with a failed check` = share(flagged$share[match(x$design, flagged$design)]),
+      `checks run` = checks_run,
       `bias among the rest` = signed(x$bias_rest), `coverage among the rest` = share(x$coverage_rest),
       check.names = FALSE
     )
   },
   flags = function(model) {
-    x <- sources$flags[sources$flags$model == model & sources$flags$check != "any" & sources$flags$share > 0, ]
-    data.frame(design = paste0("`", x$design, "`"), check = x$check, `share of fits` = share(x$share),
-               check.names = FALSE)
+    x <- sources$flags[sources$flags$model == model & sources$flags$check != "any", ]
+    designs <- unique(x$design)
+    failed <- x[!is.na(x$share) & x$share > 0, ]
+    not_run <- x[is.na(x$share), ]
+    # a check that no design ran is one row, not one a design
+    everywhere <- vapply(split(not_run$design, not_run$check), function(d) setequal(d, designs), logical(1))
+    not_run <- rbind(
+      not_run[!not_run$check %in% names(everywhere)[everywhere], ],
+      if (any(everywhere)) data.frame(model = model, design = NA, check = names(everywhere)[everywhere], share = NA,
+                                      ran = 0L)[names(not_run)]
+    )
+    x <- rbind(failed, not_run)
+    data.frame(design = ifelse(is.na(x$design), "every design", paste0("`", x$design, "`")), check = x$check,
+               `share of fits` = share_or_not_run(x$share), check.names = FALSE)
   },
   gof = function(model) {
     x <- sources$gof[sources$gof$model == model, ]

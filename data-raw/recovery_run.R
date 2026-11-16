@@ -5,7 +5,8 @@
 #   Rscript data-raw/recovery_run.R occupancy 2>&1 |
 #     tee data-raw/logs/recovery_run/<yyyymmdd>_recovery_run_occupancy.txt
 #
-# Writes, only if every standard design meets the bar:
+# Writes, only if every standard design meets the bar and none of its fits raised an error
+# (`recovery_refused()`):
 #   research/recovery.csv        one row per model, design and quantity: bias, coverage, counts
 #   research/recovery_flags.csv  the share of fits each check failed, per design
 #   research/recovery_designs.csv  each design: standard or hard, and what survey it is
@@ -50,6 +51,7 @@ digest <- get("recovery_code_digest", ns)(model, script = running)
 recovery_run <- get("recovery_run", ns)
 recovery_designs <- get("recovery_designs", ns)
 recovery_meets_bar <- get("recovery_meets_bar", ns)
+recovery_refused <- get("recovery_refused", ns)
 recovery_bar <- get("recovery_bar", ns)
 stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 
@@ -63,14 +65,17 @@ designs <- recovery_designs(model)
 runs <- lapply(names(designs), function(d) {
   t0 <- Sys.time()
   r <- recovery_run(model, d, reps = reps, seed = seed)
-  cat(sprintf("\n== %s [%s] %s\n   %.0f s, %d errors, %.3f of fits with a failed check\n", d, r$kind, r$description,
-              as.numeric(difftime(Sys.time(), t0, units = "secs")), r$errors, r$flags$share[r$flags$check == "any"]))
+  each <- r$flags[r$flags$check != "any", ]
+  cat(sprintf("\n== %s [%s] %s\n   %.0f s, %d errors, %.3f of fits with a failed check, of the %d of %d checks run\n",
+              d, r$kind, r$description, as.numeric(difftime(Sys.time(), t0, units = "secs")), r$errors,
+              r$flags$share[r$flags$check == "any"], sum(each$ran > 0), nrow(each)))
   s <- r$summary
   num <- vapply(s, is.numeric, logical(1))
   s[num] <- lapply(s[num], round, 4)
   print(s, row.names = FALSE)
-  f <- r$flags[r$flags$share > 0 & r$flags$check != "any", ]
+  f <- each[each$ran > 0 & each$share > 0, ]
   if (nrow(f)) print(f, row.names = FALSE)
+  if (any(each$ran == 0)) cat("   not run on any fit:", paste(each$check[each$ran == 0], collapse = ", "), "\n")
   r
 })
 names(runs) <- names(designs)
@@ -82,12 +87,13 @@ summary$meets_bar <- recovery_meets_bar(summary)
 flags <- do.call(rbind, lapply(runs, function(r) cbind(model = model, design = r$design, r$flags)))
 rownames(summary) <- rownames(flags) <- NULL
 
-missed <- summary[summary$kind == "standard" & !summary$meets_bar, ]
+missed <- summary[recovery_refused(summary), ]
 if (nrow(missed)) {
-  print(missed[c("design", "parameter", "bias", "coverage")], row.names = FALSE)
-  stop("a standard design misses the bar at ", reps, " replicates; nothing was written")
+  print(missed[c("design", "parameter", "bias", "coverage", "errors")], row.names = FALSE)
+  stop("a standard design misses the bar or has a fit that raised an error at ", reps, " replicates; ",
+       "nothing was written")
 }
-cat("\nevery standard design meets the bar at", reps, "replicates\n")
+cat("\nevery standard design meets the bar at", reps, "replicates, with no fit that raised an error\n")
 
 # How often the goodness-of-fit check rejects at 0.05: under the model that was fitted (it
 # should be near 0.05), under detection that differs among sites, and under broken closure.

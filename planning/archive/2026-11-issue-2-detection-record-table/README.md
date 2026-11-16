@@ -38,7 +38,7 @@ bag fetches names and peek joins a file.
   detections, is built back cell for cell, by visit label and by one-day periods; the fit of
   the rebuilt history gives the same estimates as the fit of the original.
 - **Tests:** 966 expectations, 0 failed, 0 skipped, at `4d80da9`.
-- **Each guard shown red** (`data-raw/logs/recovery_run/20261116_02_recovery_mutate_occupancy.txt`,
+- **Each guard shown red** (`data-raw/logs/recovery_run/20261116_03_recovery_mutate_occupancy.txt`,
   at `4d80da9`): 181 of 181 restored defects noticed, in 54 minutes; 145 of the suite's 152 tests
   turned red, and the 7 that did not are the seven `research/recovery.md` explains (how a fit
   prints, a seed giving the same result twice, the naming scheme, the tagline). 101 of the
@@ -60,8 +60,8 @@ bag fetches names and peek joins a file.
 
 ## Evidence
 
-- `data-raw/logs/recovery_run/20261116_02_*`: the repeated recovery run and the full mutation
-  table.
+- `data-raw/logs/recovery_run/20261116_03_*`: the recovery run and the full mutation table
+  before `main` was merged in; `20261116_04_*` (or the next day's) the same two after it.
 - `data-raw/logs/bayesian_alignment/20261116_bayesian_alignment_check.txt`: the alignment
   check, re-run after `R/` changed: PASS, no `file:line` moved.
 - `review-plan.md`, `review-round1.md` to `review-round4.md`, `review-enumeration-arguments.md`,

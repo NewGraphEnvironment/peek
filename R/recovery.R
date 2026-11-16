@@ -28,6 +28,16 @@ recovery_meets_bar <- function(summary, bar = recovery_bar) {
   !is.na(ok) & ok
 }
 
+# One TRUE or FALSE per row of the logged run's summary: TRUE where the row stops the run. A
+# standard design stops it if it misses the bar or any of its fits raised an error, since bias
+# and coverage leave such a fit out; a row with no count of errors stops it too. A hard design
+# never does: it is logged for what it shows.
+recovery_refused <- function(summary, bar = recovery_bar) {
+  if (!"errors" %in% names(summary)) chk::abort_chk("The summary has no `errors` column to refuse on.")
+  no_errors <- !is.na(summary[["errors"]]) & summary[["errors"]] == 0
+  summary[["kind"]] == "standard" & !(recovery_meets_bar(summary, bar) & no_errors)
+}
+
 recovery_designs <- function(model) {
   f <- get0(paste0("recovery_designs_", model), envir = topenv(), mode = "function")
   if (is.null(f)) chk::abort_chk("No recovery designs are defined for the model ", model, ".")
@@ -38,9 +48,12 @@ recovery_designs <- function(model) {
 #
 # Who is counted: every fit returned counts toward `bias` and `coverage`; a fit whose
 # interval is missing counts as not covering; a fit that raised an error is counted in
-# `errors` and nowhere else. The `_rest` columns are the same quantities among fits with no
+# `errors` and nowhere else, and on a standard design it stops the logged run
+# (`recovery_refused()`). The `_rest` columns are the same quantities among fits with no
 # failed check. `flags` is the share of returned fits each check failed, and `any` the share
-# with at least one.
+# with at least one. `ran` is how many returned fits ran the check (its `pass` is not NA), or
+# for `any` ran at least one; a check no fit ran has no share, NA, and not a share of 0, which
+# would read as a check that ran and never failed.
 recovery_run <- function(model, design, reps = 1000, seed = 1) {
   if (is.list(design)) {
     d <- design
@@ -69,7 +82,8 @@ recovery_run <- function(model, design, reps = 1000, seed = 1) {
     failed <- !is.na(diag$pass) & !diag$pass
     rows[[r]] <- cbind(d$targets(fit, sim), flagged = any(failed))
     key <- ifelse(is.na(diag$parameter), diag$check, paste0(diag$check, ": ", diag$parameter))
-    checks[[r]] <- data.frame(check = c("any", key), failed = c(any(failed), failed))
+    ran <- !is.na(diag$pass)
+    checks[[r]] <- data.frame(check = c("any", key), failed = c(any(failed), failed), ran = c(any(ran), ran))
   }
   est <- do.call(rbind, rows)
   n_fit <- reps - errors
@@ -87,10 +101,13 @@ recovery_run <- function(model, design, reps = 1000, seed = 1) {
   }))
   rownames(summary) <- NULL
   all_checks <- do.call(rbind, checks)
-  flags <- stats::aggregate(failed ~ check, all_checks, function(v) sum(v) / n_fit)
-  names(flags)[2] <- "share"
-  flags <- flags[match(unique(all_checks$check), flags$check), ]
-  rownames(flags) <- NULL
+  keys <- unique(all_checks$check)
+  count <- function(col) {
+    vapply(keys, function(k) sum(all_checks[[col]][all_checks$check == k]), integer(1), USE.NAMES = FALSE)
+  }
+  ran <- count("ran")
+  failed <- count("failed")
+  flags <- data.frame(check = keys, share = ifelse(ran > 0, failed / n_fit, NA_real_), ran = ran)
   list(
     model = model, design = design, kind = d$kind, description = d$description,
     reps = as.integer(reps), seed = seed, errors = errors, summary = summary, flags = flags
