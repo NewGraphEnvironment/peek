@@ -12,3 +12,5 @@
   four stood. 50 choices each tied to one line of code (`findings.md`).
 - peek#17 closed as not planned (owner's answer at the gate).
 - Plan review spawned 2026-11-16T15:54Z, not waited on.
+- Phase 2 done: `data-raw/bayesian_alignment_check.R` (quote half from knowledge main at `86088f67`, coverage
+  half new), shown red on 17 planted defects; pre-flight for the reading recorded.

@@ -172,3 +172,76 @@ Three of twelve were wrong as written or in part (3, 8, 12), five were sharpened
 
 `state_summed_out` and `no_false_positive` are the model's own (MacKenzie et al. 2002), not the
 pattern's; they are rows because the issue's list names the mixture.
+
+## Phase 2: the instrument (2026-11-16)
+
+### Where the script came from
+
+knowledge's checkout on this machine sits on a branch behind its `main`, and the script there is
+an older one. The copy is from knowledge's `origin/main` at `86088f67` (the file last changed at
+`b2b94fc1`, 2026-11-13), which blanks inline code with letters so an apostrophe after it still
+follows a word. The quote half is kept as written apart from two lines rewrapped; its handling
+of an `.Rmd` article is left out. The coverage half is new: one table, `## The choices`, four
+cells a row.
+
+Three things the coverage half holds that the plan did not list, added because each is a count
+the plan otherwise left to reading:
+
+- a `should change` row names an issue (`#N`) and is listed by its id under
+  `## What should change`, and nothing with another verdict is listed there (this is Phase 5's
+  "count the rows and the issues; they must match", made a check);
+- a row has four cells, so a `|` inside a cell fails instead of shifting the verdict;
+- `## The starting list` has twelve rows.
+
+So the `should change` issues are filed before the check's passing run, not after it: Phase 5's
+first item moves ahead of Phase 4's second.
+
+### The check shown red
+
+`data-raw/logs/bayesian_alignment/20261116_bayesian_alignment_check_planted-defects.txt`. A
+fixture the check passes (all 50 choices, two quotes known to be on their pages), then one
+defect a run, on copies in the scratchpad; the repo's script and tree were not touched.
+
+| defect | exit | what it said |
+|---|---|---|
+| none (the fixture) | 0 | PASS |
+| a wrong page | 1 | passage not on the page |
+| a made-up word in a quote | 1 | passage not on the page |
+| a one-word fragment after an ellipsis | 1 | a fragment under 4 words |
+| a quote outside the checked form | 1 | a quote mark within 200 characters of a page citation |
+| a wrong page offset | 1 | the page's head or foot does not carry its number |
+| an anchor cited on the wrong line | 1 | cites `R/utils.R:14` but its anchor is at `R/utils.R:12` |
+| an anchor gone from the code | 1 | its anchor occurs 0 times |
+| a missing row | 1 | no row |
+| a duplicate row | 1 | more than one row |
+| a verdict only in a row's prose | 1 | last cell is not one verdict |
+| a `should change` with no issue | 1 | names no issue |
+| a `should change` not listed | 1 | no mention under What should change |
+| listed there with another verdict | 1 | whose verdict is not should change |
+| a `\|` inside a cell | 1 | 5 cells, not 4 |
+| eleven starting rows | 1 | 11 rows, not 12 |
+| a checked quote dropped, the count unchanged | 1 | 1 quotes checked where 2 are expected |
+| knowledge's verdict word `differs` | 1 | last cell is not one verdict |
+
+### What the check cannot see
+
+- Whether a row's words are true of the line it cites, or of the page it cites: the review
+  rounds re-read those.
+- A page cited without a quote.
+- A change to what a function means around an anchor that still stands on its line.
+- The enumeration reads `p 0.3` as a page citation, so a quote mark near a detection
+  probability written that way fails falsely; the file writes `p = 0.3`.
+
+### Pre-flight for the reading
+
+- cred 0.7.0, ragnar 0.3.0.9000, duckdb 1.5.6; the embedding service answers with
+  `nomic-embed-text`.
+- The store: `statistics.duckdb` in the `knowledge-stats` worktree, md5
+  `75f15d9af1d6de482b73dc8330343135`, equal to the bucket manifest's entry (4 documents, 6,579
+  chunks, 768-wide `nomic-embed-text`, pushed 2026-11-10T16:51:46Z). Opened by full path,
+  read-only, verification off.
+- A test query ("quadratic approximation fails near a boundary of the parameter space") returned
+  seven `hybrid` rows, four from BDA3 and three from Rethinking.
+- The store's other two documents (a river temperature paper and an introduction to coding
+  Bayesian models) are not read against: the issue names two books.
+- Both PDFs are at the attachment keys the script names; `pdftotext` 26.08.0.

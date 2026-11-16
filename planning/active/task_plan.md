@@ -93,18 +93,18 @@ one sentence, and only where a passage decides a row.
 
 ## Phase 2: The instrument
 
-- [ ] `data-raw/bayesian_alignment_check.R`: the quote half of knowledge's script (token
+- [x] `data-raw/bayesian_alignment_check.R`: the quote half of knowledge's script (token
       matching, the folio on the page, every page citation enumerated against every quote mark
       left after checked passages are blanked, the quote count pinned); the coverage half reads
       one table, `## The choices`, whose rows are the ids of Phase 1, each with its `file:line`
       and exactly one verdict. Its header says where it was copied from and at which commit.
-- [ ] Log to `data-raw/logs/bayesian_alignment/<yyyymmdd>_bayesian_alignment_check.txt`, with
+- [x] Log to `data-raw/logs/bayesian_alignment/<yyyymmdd>_bayesian_alignment_check.txt`, with
       the directory's `README.md` (what produced it, the filename pattern, kept as evidence).
-- [ ] Show the check red by hand on copies in the scratchpad, one defect each: a wrong page, a
+- [x] Show the check red by hand on copies in the scratchpad, one defect each: a wrong page, a
       made-up word in a quote, a one-word fragment after an ellipsis, a quote outside the checked
       form, a wrong page offset, a moved code anchor, a missing row, a duplicate row, a verdict
       only in a row's prose. Record each exit status in `findings.md`.
-- [ ] Pre-flight for the reading: cred, the embedding service, the store's md5 against the
+- [x] Pre-flight for the reading: cred, the embedding service, the store's md5 against the
       manifest, a test query returning `hybrid` rows; recorded in `findings.md`.
 
 ## Phase 3: The reading

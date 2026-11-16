@@ -1,0 +1,57 @@
+bayesian_alignment_check, planted defects 2026-11-16T16:00:25Z
+script data-raw/bayesian_alignment_check.R md5 d402597db5a956439523ed2402328d4e, run on copies with n_quotes set to the fixture's 2
+a fixture the check passes, then one defect a run; every run but the first must exit 1
+0 clean fixture: exit 0; PASS
+1 wrong page: exit 1; FAILED: 1 problems
+    FAIL line 5 mcelreath2020StatisticalRethinking p. 358: passage not on the page
+    FAILED: 1 problems
+2 made-up word: exit 1; FAILED: 1 problems
+    FAIL line 5 mcelreath2020StatisticalRethinking p. 357: passage not on the page
+    FAILED: 1 problems
+3 one-word fragment after an ellipsis: exit 1; FAILED: 1 problems
+    FAIL line 9 gelman_etal2013Bayesiandata p. 311: a fragment under 4 words
+    FAILED: 1 problems
+4 quote outside the checked form: exit 1; FAILED: 2 problems
+    FAIL line 9: a quote mark within 200 characters of a page citation, outside the checked form ("..." (<citekey>, p. N)), at: p. 311).  The book calls this "a sceptical prior" on p. 214 a
+    FAIL line 11: a quote mark within 200 characters of a page citation, outside the checked form ("..." (<citekey>, p. N)), at: p. 311).  The book calls this "a sceptical prior" on p. 214 a
+    FAILED: 2 problems
+5 wrong page offset: exit 1; FAILED: 1 problems
+    FAIL line 5 mcelreath2020StatisticalRethinking p. 357: the page's head or foot does not carry its number; passage not on the page
+    FAILED: 1 problems
+6a anchor cited on the wrong line: exit 1; FAILED: 1 problems
+    FAIL choice se_delta: cites R/utils.R:14 but its anchor is at R/utils.R:12
+    FAILED: 1 problems
+6b anchor gone from the code: exit 1; FAILED: 1 problems
+    FAIL choice se_delta: its anchor occurs 0 times in R/utils.R, not once
+    FAILED: 1 problems
+7 missing row: exit 1; FAILED: 1 problems
+    FAIL The choices: no row for se_delta
+    FAILED: 1 problems
+8 duplicate row: exit 1; FAILED: 1 problems
+    FAIL The choices: se_delta has more than one row
+    FAILED: 1 problems
+9 verdict only in a row's prose: exit 1; FAILED: 1 problems
+    FAIL The choices: se_delta's last cell is not one verdict
+    FAILED: 1 problems
+10 should change with no issue named: exit 1; FAILED: 1 problems
+    FAIL The choices: aic should change and names no issue (#N)
+    FAILED: 1 problems
+11 should change not listed under What should change: exit 1; FAILED: 1 problems
+    FAIL What should change: no mention of aic, whose verdict is should change
+    FAILED: 1 problems
+12 listed under What should change with another verdict: exit 1; FAILED: 1 problems
+    FAIL What should change: names bar, whose verdict is not should change
+    FAILED: 1 problems
+13 a | inside a cell: exit 1; FAILED: 1 problems
+    FAIL The choices: se_delta has 5 cells, not 4 (a | inside a cell?)
+    FAILED: 1 problems
+14 eleven starting rows: exit 1; FAILED: 1 problems
+    FAIL The starting list: 11 rows, not 12
+    FAILED: 1 problems
+15 a checked quote dropped, the count unchanged: exit 1; FAILED: 1 problems
+    FAIL 1 quotes checked where 2 are expected: a quote left the checked form, or one was added without changing `n_quotes`
+    FAILED: 1 problems
+16 the old verdict word: exit 1; FAILED: 1 problems
+    FAIL The choices: se_delta's last cell is not one verdict
+    FAILED: 1 problems
+ALL AS EXPECTED
