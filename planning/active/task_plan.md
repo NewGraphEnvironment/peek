@@ -128,7 +128,7 @@ held to `recovery_refused()` (finding 4); row `harness-share-over-ran` (finding 
 ## Validation
 
 - [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`): three rounds; round 1 one finding fixed (4840536), rounds 2 and 3 clean, no finding inside a fix
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
