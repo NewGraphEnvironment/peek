@@ -293,7 +293,7 @@ suite takes 3 min 32 s (23:28:30 to 23:32:02 UTC), about 3 min of it these tests
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] After the merge's deploy: read the `gh-pages` tree and confirm it is the build's and
+- [x] After the merge's deploy: read the `gh-pages` tree and confirm it is the build's and
       carries the no-index tag, then turn Pages on for that branch and fetch the article.
 - [ ] unmarked's default start stopping at psi = 1: reported to the owner with its reprex; a
       note upstream is drafted only if the owner asks, and nothing is posted without approval.

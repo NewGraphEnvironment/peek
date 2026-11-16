@@ -71,6 +71,8 @@ Wrong turns, kept:
 
 - After the merge's deploy: read the `gh-pages` tree and confirm it is the build's and
       carries the no-index tag, then turn Pages on for that branch and fetch the article.
+      **Done 2026-11-16:** 20 pages on `gh-pages`, each with the tag and none of them internal;
+      Pages on; the served article is byte-identical to the build.
 - unmarked's default start stopping at psi = 1: reported to the owner with its reprex; a
       note upstream is drafted only if the owner asks, and nothing is posted without approval.
 - Check every `@references` entry and the article against the statistics store once
@@ -79,4 +81,4 @@ Wrong turns, kept:
 
 Review copy: https://claude.ai/artifact/EQ93yRG37wTC4YUczzuqcf (vignettes/occupancy.Rmd)
 
-Closed by: PR #16
+Closed by: PR #16, merged as `9a327c3`
