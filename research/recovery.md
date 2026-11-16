@@ -60,24 +60,25 @@ start").
 | `drops` | standard | p | 0.400 | -0.001 | 0.001 | 0.945 | yes | 0.000 | 8 of 9 | -0.001 | 0.945 |
 | `long_weak` | standard | psi | 0.500 | +0.007 | 0.002 | 0.966 | yes | 0.000 | 8 of 9 | +0.007 | 0.966 |
 | `long_weak` | standard | p | 0.150 | -0.001 | 0.001 | 0.953 | yes | 0.000 | 8 of 9 | -0.001 | 0.953 |
-| `covariates` | standard | psi at elev -1 | 0.269 | -0.002 | 0.001 | 0.960 | yes | 0.000 | 8 of 9 | -0.002 | 0.960 |
-| `covariates` | standard | psi at elev 0 | 0.500 | +0.005 | 0.001 | 0.958 | yes | 0.000 | 8 of 9 | +0.005 | 0.958 |
-| `covariates` | standard | psi at elev 1 | 0.731 | +0.007 | 0.002 | 0.956 | yes | 0.000 | 8 of 9 | +0.007 | 0.956 |
-| `covariates` | standard | p at 2 days | 0.200 | -0.001 | 0.001 | 0.942 | yes | 0.000 | 8 of 9 | -0.001 | 0.942 |
-| `covariates` | standard | p at 7 days | 0.347 | -0.001 | 0.001 | 0.955 | yes | 0.000 | 8 of 9 | -0.001 | 0.955 |
-| `low_p` | hard | psi | 0.500 | +0.122 | 0.007 | 0.916 | no | 0.283 | 8 of 9 | -0.027 | 0.883 |
+| `covariates` | standard | psi at elev -1 | 0.269 | -0.002 | 0.001 | 0.960 | yes | 0.000 | 10 of 11 | -0.002 | 0.960 |
+| `covariates` | standard | psi at elev 0 | 0.500 | +0.005 | 0.001 | 0.958 | yes | 0.000 | 10 of 11 | +0.005 | 0.958 |
+| `covariates` | standard | psi at elev 1 | 0.731 | +0.007 | 0.002 | 0.956 | yes | 0.000 | 10 of 11 | +0.007 | 0.956 |
+| `covariates` | standard | p at 2 days | 0.200 | -0.001 | 0.001 | 0.942 | yes | 0.000 | 10 of 11 | -0.001 | 0.942 |
+| `covariates` | standard | p at 7 days | 0.347 | -0.001 | 0.001 | 0.955 | yes | 0.000 | 10 of 11 | -0.001 | 0.955 |
+| `low_p` | hard | psi | 0.500 | +0.122 | 0.007 | 0.635 | no | 0.283 | 8 of 9 | -0.027 | 0.883 |
 | `low_p` | hard | p | 0.100 | +0.007 | 0.001 | 0.722 | no | 0.283 | 8 of 9 | +0.032 | 0.947 |
-| `small` | hard | psi | 0.500 | +0.039 | 0.004 | 0.986 | no | 0.018 | 8 of 9 | +0.031 | 0.986 |
+| `small` | hard | psi | 0.500 | +0.039 | 0.004 | 0.969 | no | 0.018 | 8 of 9 | +0.031 | 0.986 |
 | `small` | hard | p | 0.300 | -0.006 | 0.002 | 0.963 | yes | 0.018 | 8 of 9 | -0.003 | 0.979 |
-| `rare` | hard | psi | 0.100 | +0.030 | 0.003 | 0.978 | no | 0.016 | 8 of 9 | +0.016 | 0.978 |
+| `rare` | hard | psi | 0.100 | +0.030 | 0.003 | 0.964 | no | 0.016 | 8 of 9 | +0.016 | 0.978 |
 | `rare` | hard | p | 0.300 | -0.006 | 0.003 | 0.945 | yes | 0.016 | 8 of 9 | -0.001 | 0.960 |
-| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.052 | no | 0.117 | 8 of 9 | +0.243 | 0.033 |
-| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.551 | no | 0.117 | 8 of 9 | -0.095 | 0.598 |
-| `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.995 | no | 0.004 | 8 of 9 | +0.056 | 0.995 |
-| `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | 8 of 9 | +0.002 | 0.954 |
-| `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | 8 of 9 | +0.002 | 0.950 |
-| `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | 8 of 9 | +0.001 | 0.950 |
-| `falling_p_by_pass` | standard | p at pass 3 | 0.200 | +0.000 | 0.001 | 0.956 | yes | 0.001 | 8 of 9 | +0.000 | 0.955 |
+| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.029 | no | 0.117 | 8 of 9 | +0.243 | 0.033 |
+| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.528 | no | 0.117 | 8 of 9 | -0.095 | 0.598 |
+| `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.991 | no | 0.004 | 8 of 9 | +0.056 | 0.995 |
+| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.948 | yes | 1.000 | 9 of 10 |  |  |
+| `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | 9 of 10 | +0.002 | 0.954 |
+| `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.002 | 0.950 |
+| `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.001 | 0.950 |
+| `falling_p_by_pass` | standard | p at pass 3 | 0.200 | +0.000 | 0.001 | 0.956 | yes | 0.001 | 9 of 10 | +0.000 | 0.955 |
 <!-- end table -->
 
 What each design is, from the designs themselves (`R/recovery-occupancy.R`):
@@ -110,7 +111,8 @@ it is held to what the checks say of it.
 
 Every quantity on every standard design meets the bar. The largest bias is +0.007 and the
 lowest coverage 0.942, and at most 0.001 of the fits on a standard design have a failed check
-among the eight checks run, so those checks do not flag surveys the model fits well.
+among the checks run (eight, and one more for each parameter with a covariate), so those checks
+do not flag surveys the model fits well.
 
 ### Outside it
 

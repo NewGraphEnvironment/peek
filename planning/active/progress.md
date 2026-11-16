@@ -84,3 +84,15 @@
   "parameter the boundary check flags", "any failed boundary row") over `R/`, `man/`,
   `vignettes/`, `NEWS.md`, `research/`, `data-raw/*.R`, `tests/`, `README.md` now returns
   nothing. That enumeration ends the review: three rounds, 17 findings, 17 taken.
+- 22:37 UTC: `origin/main` had moved (#22 merged, PR #30), changing `R/recovery.R` and
+  `data-raw/recovery_run.R`, so the mutation run just started was stopped and main merged
+  first (`61b569c`). Conflicts in NEWS, the article, `research/recovery.md`,
+  `research/bayesian_alignment.md` and two generated files: both issues' rows and sentences
+  kept; #22's guard that every design runs the same number of checks now counts the checks
+  every fit runs and the `boundary_fitted` rows apart. "What should change" is down to two
+  rows in two issues.
+- Logged run on the merged code, 22:39 to 22:55 UTC, at `61b569c`: 0 errors, every standard
+  design inside the bar, every number as before the merge
+  (`data-raw/logs/recovery_run/20261116_03_recovery_run_occupancy.txt`). The alignment check
+  passes and the article renders against the installed branch.
+- Next: the mutation table (96 rows), then the alignment check's logs, archive, PR
