@@ -128,7 +128,10 @@ test_that("covariates that do not line up with the history are refused", {
   y <- sim_survey(n_site = 30)
   expect_error(pk_fit_occupancy(y, psi = ~elev, nsim = 0), "site")
   expect_error(pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = 1:29), nsim = 0), "30")
-  expect_error(pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = c(NA, 2:30)), nsim = 0), "missing")
+  expect_error(
+    pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = c(NA, 2:30)), nsim = 0),
+    "`site` has a missing value in a covariate the model uses", fixed = TRUE
+  )
   expect_error(pk_fit_occupancy(y, psi = ~elev, site = data.frame(other = 1:30), nsim = 0), "elev")
   expect_error(pk_fit_occupancy(y, p = ~effort, visit = list(effort = matrix(1, 30, 4)), nsim = 0), "30 x 5")
   expect_error(pk_fit_occupancy(y, p = ~effort, visit = list(matrix(1, 30, 5)), nsim = 0), "named")
@@ -442,4 +445,44 @@ test_that("a formula that gives a value that is not finite where there is data i
   )
   expect_error(pk_fit_occupancy(y, psi = ~0, nsim = 0), "formula for `psi` has no term to estimate", fixed = TRUE)
   expect_error(pk_fit_occupancy(y, p = ~0, nsim = 0), "formula for `p` has no term to estimate", fixed = TRUE)
+})
+
+test_that("a formula peek cannot fit as written is refused, not fitted as something else", {
+  skip_if_not_installed("unmarked")
+  set.seed(27)
+  y <- pk_sim_occupancy(60, 4, psi = 0.6, p = 0.4)
+  temp <- matrix(stats::rnorm(240), 60, 4)
+  eff <- matrix(stats::runif(240, 1, 7), 60, 4)
+  site <- data.frame(x = stats::rnorm(60), g = rep(1:6, 10))
+  # an offset is left out of a design matrix, so the fit would be the model without it
+  expect_error(
+    pk_fit_occupancy(y, p = ~ temp + offset(log(eff)), visit = list(temp = temp, eff = eff), nsim = 0),
+    "formula for `p` has an offset", fixed = TRUE
+  )
+  expect_error(
+    pk_fit_occupancy(y, psi = ~ offset(x), site = site, nsim = 0), "formula for `psi` has an offset", fixed = TRUE
+  )
+  # unmarked reads `(1 | g)` as a random effect; in a design matrix it is a logical "or"
+  expect_error(pk_fit_occupancy(y, psi = ~ (1 | g), site = site, nsim = 0), "formula for `psi` has a `|`", fixed = TRUE)
+  expect_error(
+    pk_fit_occupancy(y, p = ~ temp + (1 | g), site = site, visit = list(temp = temp), nsim = 0),
+    "formula for `p` has a `|`", fixed = TRUE
+  )
+})
+
+test_that("a site covariate may be missing at a site with no visit, and nowhere else", {
+  skip_if_not_installed("unmarked")
+  set.seed(28)
+  site <- data.frame(elev = stats::rnorm(61))
+  y <- pk_sim_occupancy(61, 4, psi = stats::plogis(site$elev), p = 0.45)
+  y[61, ] <- NA
+  site$elev[61] <- NA
+  expect_warning(fit <- pk_fit_occupancy(y, psi = ~elev, site = site, nsim = 0), "1 site with no visit")
+  same <- pk_fit_occupancy(y[-61, ], psi = ~elev, site = site[-61, , drop = FALSE], nsim = 0)
+  expect_equal(fit$coefficients$estimate, same$coefficients$estimate, tolerance = 1e-10)
+  site$elev[3] <- NA
+  expect_error(
+    suppressWarnings(pk_fit_occupancy(y, psi = ~elev, site = site, nsim = 0)),
+    "`site` has a missing value in a covariate the model uses, at a site that was visited", fixed = TRUE
+  )
 })

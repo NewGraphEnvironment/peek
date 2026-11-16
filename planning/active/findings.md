@@ -203,3 +203,21 @@ site dropped.
 | no test told a fill from the first made visit from one from the first cell | the fill is gone |
 
 Shown red by me before the commit, with the script's chosen-rows mode: see progress.
+
+## Code-check round 6 (2026-11-16)
+
+`review-round6.md`, on the redesign alone: its core held (14 formula pairs agree with
+`unmarked::occu()` to the last digit, with and without an intercept, with factors, interactions
+and 121 columns; `predict()`, the two starts, the refit and the hand-off all checked). 2 bugs
+and 3 fragile points at its edges.
+
+| finding | done |
+|---|---|
+| a formula with `offset()` was accepted and the offset dropped, since a design matrix has none | refused, by name of the part |
+| two sentences of the new documentation were false for a split at the median: `predict()` does not carry it to new values, and the model is not the one `occu()` fits | the section now says which functions `predict()` carries and for which the model differs |
+| `(1 | g)` was evaluated as a logical or, and a fit came back | refused |
+| a site covariate missing only at a site with no visit stopped the fit, against "changes nothing" | the check runs after those sites are dropped |
+| the logged run could not read its own path if it held a space | the path is unescaped |
+
+This is the last reviewer round (the owner was told so before it ran): from here each fix is
+shown red by hand, and the review ends on the mutation run.

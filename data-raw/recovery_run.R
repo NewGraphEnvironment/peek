@@ -43,7 +43,8 @@ ns <- asNamespace("peek")
 # The digest of the code that is about to run, taken now: of the package's sources as just
 # loaded, and of this script as it is running, which may be a copy. Taken at the end, it would
 # describe whatever was on disk half an hour later.
-running <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+# (Rscript writes a space in the path as "~+~")
+running <- gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)
 if (length(running) != 1) stop("run this script with Rscript, so it can read its own code")
 digest <- get("recovery_code_digest", ns)(model, script = running)
 recovery_run <- get("recovery_run", ns)

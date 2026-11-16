@@ -23,12 +23,22 @@
 #' # Covariates
 #'
 #' Each formula is read against the data the fit keeps: the sites with a visit for `psi`, the
-#' visits that were made for `p`. A function of a covariate, such as `scale()`, `poly()` or a
-#' split at its median, is worked out from those data alone, and [predict()][pk_fit] carries
-#' it to new values. A value where there is no data, at a site with no visit or at a visit not
-#' made, changes nothing, whatever it is. `unmarked::occu()` called directly works such
-#' functions out over every cell it is given, so its coefficients for them can differ where a
-#' covariate holds values at visits not made; the fitted model is the same.
+#' visits that were made for `p`. A value where there is no data, at a site with no visit or at
+#' a visit not made, changes nothing, whatever it is, missing included.
+#'
+#' A function of a covariate is worked out from those data alone. `unmarked::occu()` called
+#' directly works it out over every cell it is given, so the two can differ where a covariate
+#' holds values at visits not made:
+#'
+#' - for `scale()` and `poly()` the fitted model is the same and only the coefficients differ;
+#' - for a term whose shape is set by the data, such as a split at the median or a spline's
+#'   knots, the model is the one the kept data define.
+#'
+#' [predict()][pk_fit] carries `scale()`, `poly()` and splines to new values. An expression
+#' that takes a summary of the covariate itself, such as `I(x > median(x))`, is worked out
+#' again from the new values, as in any R model: give it the cut-off as a number.
+#'
+#' An offset and a random-effect term (`(1 | g)`) are refused.
 #'
 #' # Starting values
 #'
@@ -114,6 +124,19 @@ occupancy_data <- function(y, psi, p, site, visit) {
   if (!all(y %in% c(0, 1, NA))) chk::abort_chk("`y` must hold only 0, 1 and NA.")
   check_formula(psi, "psi")
   check_formula(p, "p")
+  # Two things a formula can ask for that a design matrix cannot hold. Each would otherwise
+  # fit, as a different model from the one written.
+  for (part in list(list("psi", psi), list("p", p))) {
+    if (!is.null(attr(stats::terms(part[[2]]), "offset"))) {
+      chk::abort_chk("The formula for `", part[[1]], "` has an offset, which is not supported.")
+    }
+    if (any(c("|", "||") %in% all.names(part[[2]]))) {
+      chk::abort_chk(
+        "The formula for `", part[[1]], "` has a `|`. Random effects are not fitted; for a logical \"or\", ",
+        "make the covariate before the fit."
+      )
+    }
+  }
   n_site <- nrow(y)
   n_visit <- ncol(y)
   attr(y, "truth") <- NULL
@@ -153,9 +176,6 @@ occupancy_data <- function(y, psi, p, site, visit) {
     chk::abort_chk("`p` uses ", paste(absent, collapse = ", "), ", which is in neither `site` nor `visit`.")
   }
   site_used <- union(vars_psi, intersect(vars_p, names(site)))
-  if (length(site_used) && anyNA(site[site_used])) {
-    chk::abort_chk("`site` has a missing value in a covariate the model uses.")
-  }
   for (k in intersect(vars_p, names(visit))) {
     if (anyNA(visit[[k]][!is.na(y)])) {
       chk::abort_chk("Visit covariate `", k, "` is missing where a visit was made.")
@@ -172,13 +192,18 @@ occupancy_data <- function(y, psi, p, site, visit) {
     if (!is.null(visit)) visit <- lapply(visit, function(m) m[visited, , drop = FALSE])
     n_site <- nrow(y)
   }
+  # after the sites with no visit are gone: a value missing there is no concern of the fit's
+  if (length(site_used) && anyNA(site[site_used])) {
+    chk::abort_chk("`site` has a missing value in a covariate the model uses, at a site that was visited.")
+  }
 
   # One design for each part of the model, built here and nowhere else, from the data the fit
   # keeps: the sites with a visit for psi, the visits that were made for p. unmarked is handed
   # the columns of these matrices, not the covariates and the formulas, so there is no second
   # design to keep in step with this one. What follows from that:
   #   - a function of a covariate in a formula (scale(), poly(), a split at the median) is
-  #     worked out from those data alone, and predict() carries it to new values;
+  #     worked out from those data alone; predict() carries to new values the ones R knows
+  #     how to carry (scale(), poly(), splines), and recomputes the rest from the new values;
   #   - a value where there is no data (at a site with no visit, at a visit not made) cannot
   #     change the fit or become a factor level with nothing to estimate it, whatever it is;
   #   - unmarked sees numbers only, so a text covariate is read once, by model.frame() here.

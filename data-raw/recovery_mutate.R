@@ -444,6 +444,35 @@ mutations <- list(
     edits = list(c("if (!is.null(script)) files[listed == \"data-raw/recovery_run.R\"] <- script", "")),
     tests = "recovery-bundle"
   ),
+  # ---- rows added after review round 6
+  list(
+    id = "offset-accepted", what = "a formula with an offset fitted without it", file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (!is.null(attr(stats::terms(part[[2]]), \"offset\"))) {", "if (FALSE) {")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "bar-accepted", what = "a random-effect term read as a logical or", file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(part[[2]]))) {", "if (FALSE) {")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "site-na-unchecked", what = "a missing site covariate at a visited site passed on",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (length(site_used) && anyNA(site[site_used])) {", "if (FALSE) {")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "site-na-early", what = "a missing site covariate refused though its site has no visit",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "  visited <- rowSums(!is.na(y)) > 0\n",
+      paste0(
+        "  if (length(site_used) && anyNA(site[site_used])) chk::abort_chk(\"`site` has a missing value\")\n",
+        "  visited <- rowSums(!is.na(y)) > 0\n"
+      )
+    )),
+    tests = "pk_fit_occupancy"
+  ),
   # ---- the hard cases made easy, so their tests must notice the design moved
   list(
     id = "rule-loosened", what = "the rule for a standard design loosened to 10 sites",

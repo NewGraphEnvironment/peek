@@ -63,12 +63,23 @@ of the result.
 
 \section{Covariates}{
 Each formula is read against the data the fit keeps: the sites with a visit for \code{psi}, the
-visits that were made for \code{p}. A function of a covariate, such as \code{scale()}, \code{poly()} or a
-split at its median, is worked out from those data alone, and \link[=pk_fit]{predict()} carries
-it to new values. A value where there is no data, at a site with no visit or at a visit not
-made, changes nothing, whatever it is. \code{unmarked::occu()} called directly works such
-functions out over every cell it is given, so its coefficients for them can differ where a
-covariate holds values at visits not made; the fitted model is the same.
+visits that were made for \code{p}. A value where there is no data, at a site with no visit or at
+a visit not made, changes nothing, whatever it is, missing included.
+
+A function of a covariate is worked out from those data alone. \code{unmarked::occu()} called
+directly works it out over every cell it is given, so the two can differ where a covariate
+holds values at visits not made:
+\itemize{
+\item for \code{scale()} and \code{poly()} the fitted model is the same and only the coefficients differ;
+\item for a term whose shape is set by the data, such as a split at the median or a spline's
+knots, the model is the one the kept data define.
+}
+
+\link[=pk_fit]{predict()} carries \code{scale()}, \code{poly()} and splines to new values. An expression
+that takes a summary of the covariate itself, such as \code{I(x > median(x))}, is worked out
+again from the new values, as in any R model: give it the cut-off as a number.
+
+An offset and a random-effect term (\code{(1 | g)}) are refused.
 }
 
 \section{Starting values}{
