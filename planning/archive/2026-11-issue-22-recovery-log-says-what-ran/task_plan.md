@@ -118,19 +118,19 @@ held to `recovery_refused()` (finding 4); row `harness-share-over-ran` (finding 
   correct every row's `file:line` that moved. Log it under `data-raw/logs/bayesian_alignment/`, with the md edits committed first and a name that does not overwrite #18's `20261116_bayesian_alignment_check.txt`. Commit.
 
 ## Phase 6: Merge main and open the PR
-- [ ] `git fetch origin && git merge origin/main` (a merge, not a rebase), keeping both sides' rows in
+- [x] `git fetch origin && git merge origin/main` (21:39 UTC: `origin/main` still at 603aeb5, nothing to merge) (a merge, not a rebase), keeping both sides' rows in
   the shared files (`recovery_mutate.R`, `recovery.md`, `bayesian_alignment.md`, `_pkgdown.yml`,
   `DESCRIPTION`, `NEWS.md`), and the bundle `.rds` and `research/recovery*.csv`, which are resolved by re-running, never by picking a side.
-- [ ] If the merge changed a file in `recovery_sources`, re-run Phase 4's logged run and Phase 3's
+- [x] If the merge changed a file in `recovery_sources`, re-run Phase 4's logged run and Phase 3's
   table. If it changed anything under `R/`, re-run the alignment check and fix the lines.
-- [ ] `/code-check branch`, `/planning-archive`, `/gh-pr-push`.
+- [x] `/code-check branch`, `/planning-archive`, `/gh-pr-push` (the push follows this archive commit).
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`): three rounds; round 1 one finding fixed (4840536), rounds 2 and 3 clean, no finding inside a fix
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the new tests go red before Phase 2 and green after. Each new mutation row
 turns its test red. The script's refusal is shown red by hand. The CSV diff against `origin/main`
