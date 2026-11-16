@@ -150,3 +150,17 @@ stops short and no `recovery_mutate` process is alive, the run died: remove that
   removed. To remove: `docker image rm --force --platform linux/amd64 rocker/r-ver:4.5.2`.
 - Owed after the merge: turn Pages on for `gh-pages` and confirm the tag on the served page;
   check references against the statistics store once knowledge#216 lands; the four model issues.
+
+### After the compact-prep (2026-11-16, 05:26 to 05:35 UTC)
+
+- The mutation run finished: 80 of 80 defects noticed at `7175d6a`, 48 min 5 s; 94 of 102 tests
+  red under at least one. Seven of the other eight are tests of printing, seeds, names and
+  DESCRIPTION. The eighth (the bundle's record of meeting the bar) was shown red by pointing
+  the reversed-bar row at the bundle's tests (`7e4d0d1`, its own log). Logged in `d8e0891`,
+  with `research/recovery.md`'s placeholder filled and the stale 2026-11-15 log removed.
+- lintr 0 lints; `pkgdown::check_pkgdown()` no problems; a local site build: 21 pages, all with
+  the no-index tag, no Markdown twin, no `llms.txt`; `CLAUDE.html` is written locally only.
+- peek#3's body re-read and edited for the redesign and the mutation count.
+- `/code-check branch` ended by enumeration, not a quiet round: six rounds, the last five each
+  finding something inside the previous fix, then the mutation table over the whole suite.
+  Steps 1 to 5 of "What is left" are done; the archive and the PR follow.
