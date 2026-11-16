@@ -19,6 +19,10 @@ Logs of the check that holds `research/bayesian_alignment.md` to its books and t
   script it ran, the commit, and whether the tree was as committed.
   `20261116_bayesian_alignment_check_recovery-log.txt` is the check run after #22 changed what
   the recovery log says ran, kept apart so #18's run of the same day stays as it was.
+  `20261116_bayesian_alignment_check_boundary.txt` is the check run after #19 changed what a
+  fit reports at a boundary, on the code with #22 merged in, kept apart for the same reason;
+  `20261116_bayesian_alignment_check_planted-defects-boundary.txt` is the planted defects run
+  again on that code, since #19 gave the check a setting to own (`boundary_fitted`).
 - **Why they are kept.** Each is the record that the quotes were on their pages and the rows
   on their lines. A log names the commit it ran at and says whether the research file and the
   code it was held to were as committed; only a log that says they were is evidence for that
