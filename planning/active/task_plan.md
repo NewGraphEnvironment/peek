@@ -106,22 +106,22 @@ Rules carried from peeking, each with a test shown red:
 ## Phase 6: Guards shown red, docs, article
 - [ ] One row per new guard in `data-raw/recovery_mutate.R`; run it and read the list of
       tests no row turned red
-- [ ] `vignettes/records.Rmd`: a simulated survey from records to a fitted history, every
+- [x] `vignettes/records.Rmd`: a simulated survey from records to a fitted history, every
       number held by a `stopifnot()`; add it to `_pkgdown.yml`; `pkgdown::check_pkgdown()`
-- [ ] `NEWS.md`; CLAUDE.md "Names and families" (which names now exist)
-- [ ] `Rscript data-raw/bayesian_alignment_check.R`, correcting any `file:line` that moved
-- [ ] Re-run `data-raw/recovery_run.R occupancy`: each new file under `R/` is listed in
+- [x] `NEWS.md`; CLAUDE.md "Names and families" (which names now exist)
+- [x] `Rscript data-raw/bayesian_alignment_check.R`, correcting any `file:line` that moved
+- [x] Re-run `data-raw/recovery_run.R occupancy`: each new file under `R/` is listed in
       `recovery_sources_none` (`R/recovery.R`, an occupancy source), so the digest moved
       (plan review, finding 3)
 - [ ] `research/recovery.md`: a reason for each new test the mutation run leaves on its
       "no row turned red" list (plan review, finding 11)
 
 ## Phase 7: The split, written down
-- [ ] File the five peek issues below, each with `## Decisions` and `## Plan`, attached to
+- [x] File the five peek issues below, each with `## Decisions` and `## Plan`, attached to
       `track:detection`
-- [ ] Edit #11 to #14: each model's history shape is built in its own issue, as a `shape`
+- [x] Edit #11 to #14: each model's history shape is built in its own issue, as a `shape`
       of `pk_history_build()`
-- [ ] Edit #2's body to this scope; edit #5 and #4 where they point at #2's table. Deferred
+- [x] Edit #2's body to this scope; edit #5 and #4 where they point at #2's table. Deferred
       by name (plan review, finding 10): the Camtrap DP and Darwin Core mapping to #5; split
       image files, day-length windows and season units to the Wildlife Insights reader
 - [ ] `git fetch origin && git merge origin/main`, re-run what the issue body lists, then

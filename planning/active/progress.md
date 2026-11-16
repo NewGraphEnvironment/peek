@@ -5,4 +5,13 @@
 - Plan-mode exploration — phases approved by user
 - Created branch `2-detection-records-in-detection-histories` off origin/main
 - Scaffolded PWF baseline from issue #2 with approved phases
-- Next: start Phase 1
+- Phase 1: `research/records.md`, the columns mapped onto five sources on paper; no column failed (`bc669e4`)
+- Plan review (Plan subagent, read-only) folded in: `planning/active/review-plan.md` (`cf84127`)
+- Phase 2: `pk_records_check()` and `R/records-columns.R` (`108169e`)
+- Phase 3: `pk_events_group()` (`d26c32b`)
+- Phase 4: `pk_effort_tally()` (`a41947e`)
+- Phase 5: `pk_history_build()` (`92ad59d`)
+- Phase 6: the article, NEWS, CLAUDE.md (`765aab4`); 78 mutation rows (`ffe2c3c`), a first run of
+  those rows alone: 78 of 78 noticed, 49 of 49 new tests red
+- Phase 7: filed #25 to #29 under the umbrella #9; edited #2, #4, #5, #11 to #14
+- Drafts for knowledge, bag and crate written, not filed (shown in the final report)
