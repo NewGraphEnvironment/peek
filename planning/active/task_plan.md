@@ -29,13 +29,22 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
       (`testthat::with_mocked_bindings(.package = "unmarked")`): `occuPEN(pen.type = "Bayes", lambda)`
       with the same starts; covariance from `solve(optimHess(coef(m), m@nllFun))` (or `nonparboot()`),
       put where `unmarked::vcov()` reads it, and the Hessian in `m@opt$hessian` for the convergence check.
-- [ ] Guards, each shown red by hand and the result logged in `findings.md`:
-      (a) at `lambda = 0` the wrapper's fit equals `pk_fit_occupancy()`'s own, estimates and
-      intervals, on one survey of each design, to a tolerance measured first;
-      (b) the wrapper was called on every fit (a counter), and at `lambda > 0` it moves the estimate;
-      (c) the unpenalised run reproduces `research/recovery.csv` (bias, coverage, n) on every existing
-      design at seed 20261115 and 2000 surveys, or nothing is written;
+- [ ] Guards, each shown red by hand and the result logged in `findings.md`
+      (revised after the plan review, `review-plan.md`):
+      (a) the wrapper at `lambda = 0` gives every column of the unmocked run's summary and flags,
+      on every design and every survey (a wrapper defect shows on all fits, not one);
+      (b) the wrapper is called exactly 2 x reps times a design (both starts), and its run's
+      errors equal the unmocked run's;
+      (c) a full run's unmocked rows reproduce `research/recovery.csv` and `recovery_flags.csv` on
+      every column, after rounding to 5 as the CSVs are, or nothing is written; a short run skips
+      (c) and writes nothing. The log prints the machine and platform, since a near-boundary
+      eigenvalue's sign can vary by platform (`R/recovery.R:114-118`): if (c) fails only there,
+      that is reported, not worked around;
       (d) the dirty-tree refusal.
+- [ ] Wrapper traps from the review: drop `se`, pass `starts` only when supplied, never call
+      `unmarked::occu` inside. Bootstrap: preserve the seed around `nonparboot()` so surveys match;
+      state that it bootstraps both starts, refits from occuPEN's default start only, and is read
+      through `m@opt$hessian <- solve(covMatBS)` (so the hessian check reads a bootstrap precision).
 
 ## Phase 2: Designs and lambda, written once
 - [ ] Read every design from `recovery_designs_occupancy()`; add `low_p_psi_0.2` and `low_p_psi_0.8`
@@ -47,7 +56,10 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
 - [ ] Commit, run from a copy:
       `data-raw/logs/recovery_run/<yyyymmdd>_recovery_run-penalised_occupancy.txt` (commit, versions,
       lambdas, per design and fit: bias, MC error, coverage, boundary share, errors, seconds).
-- [ ] Writes `research/recovery_penalised.csv`: one row per design, fit (`ml` or lambda) and quantity.
+- [ ] Writes `research/recovery_penalised.csv`: one row per design, fit (`ml` or lambda) and quantity,
+      with `model`, `prior_sd`, `lambda`, bias, MC error, coverage, n, errors, and the boundary
+      shares from the `boundary: psi` / `boundary: p` flags. Not `*_rest`: at lambda > 0 the
+      hessian and standard-error checks cannot fail, so those columns are not comparable.
 - [ ] `interval = "bootstrap"` on `low_p` at a small count, logged with its time per survey, as the
       new issue's starting point.
 - [ ] `data-raw/logs/recovery_run/README.md` names the new file pattern.
@@ -57,6 +69,8 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
       gains "A penalised fit" with that table, prose read from it (no typed number), the cost if ever
       adopted (every fit moves; the oracle tests against `occu()` go; every standard design must meet
       the bar again), and that reading the method waits on knowledge#216 with #8. Header line updated.
+      It says the penalty is the books' prior only on intercept-only designs: on `covariates` and
+      `falling_p_by_pass` it falls on raw design columns (unscaled `log(days)`, treatment contrasts).
 - [ ] `research/README.md` row for `recovery_penalised.csv`; the #23 paragraph in
       `research/bayesian_alignment.md` points at the result; re-run
       `Rscript data-raw/bayesian_alignment_check.R` and log it.
