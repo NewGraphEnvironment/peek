@@ -88,7 +88,7 @@ book_names <- c(mcelreath2020StatisticalRethinking = "Rethinking", gelman_etal20
 frag_min <- 4L
 near <- 200L      # characters either side of a page citation in which a quote mark makes the page a quote's
 n_quotes <- 27L   # the quotes research/bayesian_alignment.md checks; change it with the file
-n_pages <- 123L    # the page citations research/bayesian_alignment.md makes; change it with the file
+n_pages <- 124L    # the page citations research/bayesian_alignment.md makes; change it with the file
 n_starting <- 12L # the rows of the issue's starting list
 # the models this file reviews. The denominator and the tripwires below ask about these models' functions and
 # source files only (the package's `recovery_sources` says which files are a model's), so another model's or a
@@ -131,9 +131,9 @@ choices <- list(
   bar_mean_error        = c("R/recovery.R", "parameter = x$parameter[1], truth = mean(x$truth), mean = mean(x$estimate), bias = mean(err),"),
   bar_coverage          = c("R/recovery.R", "covered <- !is.na(x$lower) & !is.na(x$upper) & x$lower <= x$truth & x$truth <= x$upper"),
   bar_mc_error          = c("R/recovery.R", "mcse = stats::sd(err) / sqrt(nrow(x)), coverage = mean(covered), n = nrow(x),"),
-  bar_errors_left_out   = c("R/recovery.R", "fit <- tryCatch(suppressWarnings(d$fit(sim)), error = function(e) NULL)", "errors <- errors + 1L"),
+  bar_errors_left_out   = c("R/recovery.R", "fit <- tryCatch(suppressWarnings(d$fit(sim)), error = function(e) NULL)", "errors <- errors + 1L", "summary[[\"kind\"]] == \"standard\" & !(recovery_meets_bar(summary, bar) & no_errors)"),
   bar_among_the_rest    = c("R/recovery.R", "rest <- !x$flagged"),
-  bar_refuses           = c("data-raw/recovery_run.R", "stop(\"a standard design misses the bar at \", reps, \" replicates; nothing was written\")"),
+  bar_refuses           = c("data-raw/recovery_run.R", "stop(\"a standard design misses the bar or has a fit that raised an error at \", reps, \" replicates; \","),
   recovery_gof_off      = c("R/recovery-occupancy.R", "pk_fit_occupancy(sim$y, psi = ~elev, p = ~ log(days), site = sim$site, visit = sim$visit, nsim = 0)"),
   recovery_live         = c("tests/testthat/test-recovery-occupancy.R", "peek:::recovery_run(\"occupancy\", design, reps = 1000, seed = 20261115)"),
   recovery_logged       = c("data-raw/recovery_run.R", "reps <- if (length(args) >= 2) as.integer(args[[2]]) else 2000L"),

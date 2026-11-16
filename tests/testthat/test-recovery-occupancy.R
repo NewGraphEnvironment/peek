@@ -85,6 +85,12 @@ for (design in standard) {
     expect_identical(peek:::recovery_meets_bar(s), rep(TRUE, nrow(s)))
     # and the checks do not cry wolf where the model holds
     expect_lte(flag_share(r, "any"), 0.05)
+    # goodness of fit is not run on these fits (nsim = 0): it is logged as not run, not as a
+    # check that ran and never failed, and every other check ran on every fit
+    gof <- r$flags[r$flags$check == "gof", ]
+    expect_true(is.na(gof$share))
+    expect_identical(gof$ran, 0L)
+    expect_identical(unique(r$flags$ran[r$flags$check != "gof"]), 1000L)
   })
 }
 

@@ -8,7 +8,8 @@ to #8 · **Produced by:** the code at this file's commit, read line by line; kno
 every passage then read on its printed page, and every quote, page and row held by
 `data-raw/bayesian_alignment_check.R` (log
 `data-raw/logs/bayesian_alignment/*_bayesian_alignment_check.txt`) · **Status:** review
-complete; what should change is filed as #19, #20, #21 and #22, and one measurement as #23.
+complete; what should change is filed as #20 and #21, and one measurement as #23; #22, about
+the recovery log, and #19, about what a fit reports at a boundary, are done.
 
 The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking) and Gelman
 et al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones. Quotes are
@@ -43,17 +44,17 @@ with 0.2815 of fits at the boundary. Eight more rows differ, among them one stat
 goodness of fit, a cut on it and no pooling; none of those eight differences is itself a
 decision on the record.
 
-**What should change.** Four rows, in three issues. Two rows are about what a fit carries or
+**What should change.** Two rows, in two issues, both about what a fit carries or
 reports. A fit sums the unseen state out and never gives it back: no probability that a site
 with no detection holds the species (`no_site_state`). The goodness-of-fit check simulates
 surveys with the data's
 missing visits and not the rule that made them, so under a protocol that stops after a
-detection it rejects sound surveys (`gof_keeps_missing`). Two rows are about the recovery
-log. A check that was not run is logged as never having failed (`recovery_gof_off`), and the
-logged run's refusal does not read its count of fits that raised an error, of which there are
-none today (`bar_errors_left_out`). Two more rows were here and are settled (#19): a fit
-flagged at a boundary now reports no standard error and no interval, and with covariates the
-boundary check reads every fitted value.
+detection it rejects sound surveys (`gof_keeps_missing`). Four more rows were here and are
+settled. Two about the recovery log were changed by #22: a check that was not run is logged as
+not run, not as never having failed (`recovery_gof_off`), and the logged run refuses on a
+standard design with a fit that raised an error (`bar_errors_left_out`). Two were changed by
+#19: an estimate flagged at a boundary now reports no standard error and no interval, and with
+covariates the boundary check reads every fitted value.
 
 **What to measure.** One thing, as a question and not a change: for an estimate that runs to
 the edge, BDA3 proposes a weak prior that keeps it finite. peek is maximum likelihood on
@@ -233,7 +234,7 @@ the default start had stopped at a worse answer. Neither book says anything abou
 optimiser's convergence code, so that one row is **outside the books**. The eigenvalue's
 limit is a number neither book sets. At an occupancy of 1 it is the missing-standard-error
 check that turns on the sign of an eigenvalue near zero and so differs between platforms
-(`R/recovery.R:114`); the estimate there has no interval on any platform (#19).
+(`R/recovery.R:131`); the estimate there has no interval on any platform (#19).
 
 ### Is goodness of fit a test? (BDA3 ch. 4, 6, 8)
 
@@ -306,7 +307,8 @@ reported (BDA3 ch. 10, p. 267).
 covers in at least 0.90 of fits (`R/recovery.R:23`); 1,000 seeded surveys live in the tests
 and 2,000 logged; a rule written before the results says which designs are standard
 (`R/recovery-occupancy.R:21`); a hard case is held to what it is measured to do; and the
-logged run refuses to write if a standard design misses (`data-raw/recovery_run.R:88`).
+logged run refuses to write if a standard design misses or has a fit that raised an error
+(`data-raw/recovery_run.R:93`).
 
 *Where it stands.* **Aligned**, and it is the strongest part of the pattern. Five details
 are worth carrying to the next models. The coverage bar is a floor of 0.90 for an interval
@@ -316,12 +318,12 @@ design coverage is 0.635 over all fits and 0.883 among the fits with no failed c
 reads the bias and not its Monte Carlo error, and no error is reported for coverage. The
 live and the logged runs share a seed and a fit draws no random numbers, so the live surveys
 are the logged run's first thousand and not a second sample. A fit that raises an error is
-left out, which costs nothing while there are none; the tests assert there are none on a
-standard design, and the logged run's refusal does not read that count: **should change**, before a model whose own
-optimiser can raise. And every recovery fit runs with the goodness-of-fit check off, which is
-sound (its power is measured apart), but the log then prints that check's share of failed
-fits as 0, the same as a check that ran and never failed, so every share of fits with a
-failed check is over every check but that one: also **should change**.
+left out of bias and coverage, which is selection; the tests assert there are none on a
+standard design, and the logged run refuses to write if a standard design has one, so the
+selection never reaches a design held to the bar, and a hard design reports its count. And
+every recovery fit runs with the goodness-of-fit check off, which is sound (its power is
+measured apart); the log says so, with no share for that check, and says that every share of
+fits with a failed check is over the checks that ran.
 
 ### What happens to the fits that fail a check? (Rethinking ch. 6; BDA3 ch. 6)
 
@@ -331,7 +333,7 @@ calls it the selection-distortion effect (Rethinking ch. 6, p. 161).
 *What peek does.* Nothing is dropped: a failed check is a row on the fit
 (`R/fit-object.R:71`), with the value it found and the limit beside the verdict
 (`R/fit-object.R:42`). Recovery reports every quantity twice, over all fits and among the
-fits with no failed check (`R/recovery.R:79`), and the bar is on all fits.
+fits with no failed check (`R/recovery.R:93`), and the bar is on all fits.
 
 *Where it stands.* **Aligned**, and the second column is selection measured: on the
 low-detection design the bias is +0.122 over all fits and -0.027 among the rest, because the
@@ -459,18 +461,18 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `diag_pass_fail` | `R/fit-object.R:42` | Every check is a pass or a fail against a fixed limit, with the value and the limit kept beside it. Five of the nine are exact conditions (a code and four counts); three are cuts on a continuous value (the eigenvalue, and each estimate's distance from 0 or 1), at limits neither book sets; for the one that is a test, the book reads its size and what it says of the model (BDA3 ch. 6, p. 150). A fit with covariates has one more cut for each parameter that has them. A pass does not say an estimate is sound, and the column keeps its name with that said where the fit is documented (owner, 2026-11-16, #19). | differs |
 | `diag_with_every_fit` | `R/fit-object.R:71` | Every fit comes back with its checks; a failed one is a row and stops nothing. Checking a fit after it is made is the practice (Rethinking ch. 3, p. 61), and a failed check is not the end of an analysis (BDA3 ch. 6, p. 151). | aligned |
 | `bar` | `R/recovery.R:23` | A standard design must show a mean error within 0.02 and a 95% interval covering in at least 0.90 of fits: recovery of known values (Rethinking ch. 3, p. 61), by errors and coverage (BDA3 ch. 10, p. 270), a frequency evaluation both books use (BDA3 ch. 4, p. 91). | aligned |
-| `bar_mean_error` | `R/recovery.R:81` | Bias is the mean error on the probability scale: the book's zero-mean check (BDA3 ch. 10, p. 270). Spread is not held; BDA3 ch. 4, p. 92 defines efficiency by mean squared error. | aligned |
-| `bar_coverage` | `R/recovery.R:78` | Coverage is the share of intervals holding the truth; a missing interval is a miss, and a fit flagged at a boundary has none. The bar is a floor below the level the interval claims, with no ceiling, where the classical definition is at least the claimed level (BDA3 ch. 4, p. 92) and the book's check is the correct coverage (BDA3 ch. 10, p. 270). On the low-detection design 0.635 over all fits, 0.883 among the rest. A floor, not a claim of 95%: owner, 2026-11-15, #3's gate. | differs by design |
-| `bar_mc_error` | `R/recovery.R:82` | The Monte Carlo error of each bias is reported, and none for coverage: saying how accurate a simulated quantity is (BDA3 ch. 10, p. 267). The bar reads the bias and not its error. | aligned |
-| `bar_errors_left_out` | `R/recovery.R:63` | A fit that raises an error is counted apart and left out of bias and coverage. There are none in the logged run, and the tests assert none on a standard design, so nothing turns on it for occupancy today. For a model whose fit can raise it is selection, and the logged run's refusal does not read the count. Issue #22. | should change |
-| `bar_among_the_rest` | `R/recovery.R:79` | Bias and coverage are reported again among fits with no failed check, and the bar is on all fits. Selecting on a check selects on the estimate, and selection distorts what the selected show (Rethinking ch. 6, p. 161): +0.122 over all low-detection fits, -0.027 among the rest. | aligned |
-| `bar_refuses` | `data-raw/recovery_run.R:88` | The logged run writes nothing if a standard design misses, and a limit is never loosened to pass. Neither book sets such a rule; BDA3 ch. 6, p. 150 raises the worry of a test chosen after seeing the data, and does not adjust for it. | outside the books |
-| `recovery_gof_off` | `R/recovery-occupancy.R:98` | Every recovery fit runs with the goodness-of-fit check off, so no recovery number counts it; the log then prints its share of failed fits as 0, as for a check that ran and never failed, and every share of fits with a failed check is over every check but that one. Issue #22. | should change |
+| `bar_mean_error` | `R/recovery.R:95` | Bias is the mean error on the probability scale: the book's zero-mean check (BDA3 ch. 10, p. 270). Spread is not held; BDA3 ch. 4, p. 92 defines efficiency by mean squared error. | aligned |
+| `bar_coverage` | `R/recovery.R:92` | Coverage is the share of intervals holding the truth; a missing interval is a miss, and a fit flagged at a boundary has none. The bar is a floor below the level the interval claims, with no ceiling, where the classical definition is at least the claimed level (BDA3 ch. 4, p. 92) and the book's check is the correct coverage (BDA3 ch. 10, p. 270). On the low-detection design 0.635 over all fits, 0.883 among the rest. A floor, not a claim of 95%: owner, 2026-11-15, #3's gate. | differs by design |
+| `bar_mc_error` | `R/recovery.R:96` | The Monte Carlo error of each bias is reported, and none for coverage: saying how accurate a simulated quantity is (BDA3 ch. 10, p. 267). The bar reads the bias and not its error. | aligned |
+| `bar_errors_left_out` | `R/recovery.R:76` | A fit that raises an error is counted apart and left out of bias and coverage, which is selection on whether a fit could be made (Rethinking ch. 6, p. 161). The logged run writes nothing if a standard design has one, and the tests assert none there, so the selection never reaches a design held to the bar; a hard design reports its count. Changed by #22. | aligned |
+| `bar_among_the_rest` | `R/recovery.R:93` | Bias and coverage are reported again among fits with no failed check, and the bar is on all fits. Selecting on a check selects on the estimate, and selection distorts what the selected show (Rethinking ch. 6, p. 161): +0.122 over all low-detection fits, -0.027 among the rest. | aligned |
+| `bar_refuses` | `data-raw/recovery_run.R:93` | The logged run writes nothing if a standard design misses the bar or has a fit that raised an error, and a limit is never loosened to pass. Neither book sets such a rule; BDA3 ch. 6, p. 150 raises the worry of a test chosen after seeing the data, and does not adjust for it. | outside the books |
+| `recovery_gof_off` | `R/recovery-occupancy.R:98` | Every recovery fit runs with the goodness-of-fit check off, so no recovery number counts it; its power is measured apart, on surveys of its own. The log gives it no share and a count of 0 fits run, and says a share of fits with a failed check is over the checks that ran. How a log records a check not run is not a question either book takes up. Changed by #22. | no bearing |
 | `recovery_live` | `tests/testthat/test-recovery-occupancy.R:10` | 1,000 surveys a design, live, from one seed: many simulated data sets (BDA3 ch. 10, p. 270). The seed is the logged run's and a fit draws no random numbers, so these are its first thousand. | aligned |
-| `recovery_logged` | `data-raw/recovery_run.R:27` | 2,000 surveys a design in the logged run, kept as the evidence: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
+| `recovery_logged` | `data-raw/recovery_run.R:28` | 2,000 surveys a design in the logged run, kept as the evidence: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
 | `recovery_false_alarm` | `tests/testthat/test-recovery-occupancy.R:87` | On a standard design at most 0.05 of fits may fail one of the checks that run (eight, and one more for each parameter with a covariate): the checks' own operating characteristic, measured (BDA3 ch. 4, p. 91). | aligned |
 | `standard_rule` | `R/recovery-occupancy.R:21` | A design is standard with at least 60 sites, occupancy from 0.3 to 0.7, and a chance of at least 0.8 that the visits made detect the species once: where the design can work, found by simulation (Rethinking ch. 3, p. 61), and written before the results. The tests hold the rule to the mean over a survey's sites, so the covariate design is standard while held to the bar at occupancies of 0.269 and 0.731. | aligned |
-| `hard_case_measured` | `tests/testthat/test-recovery-occupancy.R:98` | A hard case asserts the direction and rough size it was measured to have. Its limits were set from the first run, so they guard against change and are not a bar. | no bearing |
+| `hard_case_measured` | `tests/testthat/test-recovery-occupancy.R:104` | A hard case asserts the direction and rough size it was measured to have. Its limits were set from the first run, so they guard against change and are not a bar. | no bearing |
 | `estimand_parameter` | `R/recovery-occupancy.R:39` | The truth a fit is held to is the parameter a survey was simulated from, which is what both books' recovery checks compare with (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). The one exception is broken closure, also held to the share of its sites ever used. | aligned |
 | `sim_truth` | `R/pk_sim_occupancy.R:102` | A simulated survey carries the values it was drawn from; missing visits and turnover default to 0. Dummy data from a known model (Rethinking ch. 3, p. 61). | aligned |
 | `aic` | `R/pk_fit_occupancy.R:355` | AIC is on every fit and nothing compares two fits. It is defined for a point estimate such as this one (BDA3 ch. 7, p. 172). Rethinking gives three conditions for trusting it, of which a fit at a boundary fails one, and says newer criteria do better in every context (Rethinking ch. 7, p. 219). | aligned |
@@ -500,8 +502,6 @@ is.
 - **The probability that a site holds the species** (`no_site_state`). #20.
 - **The goodness-of-fit check and visits that were not made** (`gof_keeps_missing`): say what
   the check assumes, and decide whether it should take a stopping rule. #21.
-- **What the recovery log says ran** (`recovery_gof_off`, `bar_errors_left_out`): a check not
-  run logged as not run, and the refusal reading the count of errored fits. #22.
 
 ## What to measure
 
@@ -561,7 +561,7 @@ protocol that skips replicates because of what earlier ones showed leaves the li
 was; whether the estimate stays sound is measured for occupancy and not for this model, so
 its recovery designs should include such a rule, and the check's simulation has to reproduce
 it (`gof_keeps_missing`). Its optimiser can raise,
-so its logged run should refuse on errored fits (`bar_errors_left_out`). A false positive
+which its logged run refuses on a standard design, as occupancy's does (`bar_errors_left_out`). A false positive
 from contamination is outside the model and outside both books (`no_false_positive`).
 
 **#12, removal.** It plans peek's own likelihood with abundance as a parameter, so abundance
@@ -576,8 +576,8 @@ normal approximation is better (`interval_wald_logit`). The issue plans a fixed 
 passes. If a protocol ever stops on what earlier passes caught, that leaves the likelihood as
 it was; for occupancy it was measured to leave the estimate sound, and for removal nothing is
 measured, so a recovery design should then include the rule, and a goodness-of-fit
-simulation has to reproduce it (`gof_keeps_missing`). Its optimiser can raise
-(`bar_errors_left_out`).
+simulation has to reproduce it (`gof_keeps_missing`). Its optimiser can raise, and its logged
+run then refuses on a standard design (`bar_errors_left_out`).
 
 **#13, activity overlap.** It has no likelihood, so the log-likelihood, AIC, the two starts
 and the goodness-of-fit bootstrap have nothing to hold (`aic`, `two_starts`, `gof_refit`). It is an estimator with a resampling

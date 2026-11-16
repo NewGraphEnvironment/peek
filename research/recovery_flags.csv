@@ -1,125 +1,111 @@
-"model","design","check","share"
-"occupancy","camera_weeks","any",0
-"occupancy","camera_weeks","optimiser",0
-"occupancy","camera_weeks","hessian",0
-"occupancy","camera_weeks","standard_errors",0
-"occupancy","camera_weeks","boundary: psi",0
-"occupancy","camera_weeks","boundary: p",0
-"occupancy","camera_weeks","sites_with_detection",0
-"occupancy","camera_weeks","sites_revisited",0
-"occupancy","camera_weeks","visits_without_detection",0
-"occupancy","camera_weeks","gof",0
-"occupancy","pcr_visits","any",0
-"occupancy","pcr_visits","optimiser",0
-"occupancy","pcr_visits","hessian",0
-"occupancy","pcr_visits","standard_errors",0
-"occupancy","pcr_visits","boundary: psi",0
-"occupancy","pcr_visits","boundary: p",0
-"occupancy","pcr_visits","sites_with_detection",0
-"occupancy","pcr_visits","sites_revisited",0
-"occupancy","pcr_visits","visits_without_detection",0
-"occupancy","pcr_visits","gof",0
-"occupancy","drops","any",0
-"occupancy","drops","optimiser",0
-"occupancy","drops","hessian",0
-"occupancy","drops","standard_errors",0
-"occupancy","drops","boundary: psi",0
-"occupancy","drops","boundary: p",0
-"occupancy","drops","sites_with_detection",0
-"occupancy","drops","sites_revisited",0
-"occupancy","drops","visits_without_detection",0
-"occupancy","drops","gof",0
-"occupancy","long_weak","any",0
-"occupancy","long_weak","optimiser",0
-"occupancy","long_weak","hessian",0
-"occupancy","long_weak","standard_errors",0
-"occupancy","long_weak","boundary: psi",0
-"occupancy","long_weak","boundary: p",0
-"occupancy","long_weak","sites_with_detection",0
-"occupancy","long_weak","sites_revisited",0
-"occupancy","long_weak","visits_without_detection",0
-"occupancy","long_weak","gof",0
-"occupancy","covariates","any",0
-"occupancy","covariates","optimiser",0
-"occupancy","covariates","hessian",0
-"occupancy","covariates","standard_errors",0
-"occupancy","covariates","boundary: psi",0
-"occupancy","covariates","boundary: p",0
-"occupancy","covariates","boundary_fitted: psi",0
-"occupancy","covariates","boundary_fitted: p",0
-"occupancy","covariates","sites_with_detection",0
-"occupancy","covariates","sites_revisited",0
-"occupancy","covariates","visits_without_detection",0
-"occupancy","covariates","gof",0
-"occupancy","low_p","any",0.2835
-"occupancy","low_p","optimiser",0.0765
-"occupancy","low_p","hessian",0
-"occupancy","low_p","standard_errors",0
-"occupancy","low_p","boundary: psi",0.2815
-"occupancy","low_p","boundary: p",0
-"occupancy","low_p","sites_with_detection",0
-"occupancy","low_p","sites_revisited",0
-"occupancy","low_p","visits_without_detection",0
-"occupancy","low_p","gof",0
-"occupancy","small","any",0.0175
-"occupancy","small","optimiser",0.0035
-"occupancy","small","hessian",0
-"occupancy","small","standard_errors",0
-"occupancy","small","boundary: psi",0.0175
-"occupancy","small","boundary: p",0
-"occupancy","small","sites_with_detection",0
-"occupancy","small","sites_revisited",0
-"occupancy","small","visits_without_detection",0
-"occupancy","small","gof",0
-"occupancy","rare","any",0.016
-"occupancy","rare","optimiser",0.005
-"occupancy","rare","hessian",0.0035
-"occupancy","rare","standard_errors",5e-04
-"occupancy","rare","boundary: psi",0.0145
-"occupancy","rare","boundary: p",0.0045
-"occupancy","rare","sites_with_detection",0
-"occupancy","rare","sites_revisited",0
-"occupancy","rare","visits_without_detection",0
-"occupancy","rare","gof",0
-"occupancy","closure","any",0.1175
-"occupancy","closure","optimiser",0
-"occupancy","closure","hessian",0.1175
-"occupancy","closure","standard_errors",0.094
-"occupancy","closure","boundary: psi",0.1175
-"occupancy","closure","boundary: p",0
-"occupancy","closure","sites_with_detection",0
-"occupancy","closure","sites_revisited",0
-"occupancy","closure","visits_without_detection",0
-"occupancy","closure","gof",0
-"occupancy","falling_p","any",0.0045
-"occupancy","falling_p","optimiser",0
-"occupancy","falling_p","hessian",5e-04
-"occupancy","falling_p","standard_errors",5e-04
-"occupancy","falling_p","boundary: psi",0.0045
-"occupancy","falling_p","boundary: p",0
-"occupancy","falling_p","sites_with_detection",0
-"occupancy","falling_p","sites_revisited",0
-"occupancy","falling_p","visits_without_detection",0
-"occupancy","falling_p","gof",0
-"occupancy","split","any",1
-"occupancy","split","optimiser",0.949
-"occupancy","split","hessian",0
-"occupancy","split","standard_errors",0
-"occupancy","split","boundary: psi",0.658
-"occupancy","split","boundary: p",0
-"occupancy","split","boundary_fitted: psi",1
-"occupancy","split","sites_with_detection",0
-"occupancy","split","sites_revisited",0
-"occupancy","split","visits_without_detection",0
-"occupancy","split","gof",0
-"occupancy","falling_p_by_pass","any",5e-04
-"occupancy","falling_p_by_pass","optimiser",0
-"occupancy","falling_p_by_pass","hessian",0
-"occupancy","falling_p_by_pass","standard_errors",0
-"occupancy","falling_p_by_pass","boundary: psi",5e-04
-"occupancy","falling_p_by_pass","boundary: p",0
-"occupancy","falling_p_by_pass","boundary_fitted: p",0
-"occupancy","falling_p_by_pass","sites_with_detection",0
-"occupancy","falling_p_by_pass","sites_revisited",0
-"occupancy","falling_p_by_pass","visits_without_detection",0
-"occupancy","falling_p_by_pass","gof",0
+"model","design","check","share","ran"
+"occupancy","camera_weeks","any",0,2000
+"occupancy","camera_weeks","optimiser",0,2000
+"occupancy","camera_weeks","hessian",0,2000
+"occupancy","camera_weeks","standard_errors",0,2000
+"occupancy","camera_weeks","boundary: psi",0,2000
+"occupancy","camera_weeks","boundary: p",0,2000
+"occupancy","camera_weeks","sites_with_detection",0,2000
+"occupancy","camera_weeks","sites_revisited",0,2000
+"occupancy","camera_weeks","visits_without_detection",0,2000
+"occupancy","camera_weeks","gof",,0
+"occupancy","pcr_visits","any",0,2000
+"occupancy","pcr_visits","optimiser",0,2000
+"occupancy","pcr_visits","hessian",0,2000
+"occupancy","pcr_visits","standard_errors",0,2000
+"occupancy","pcr_visits","boundary: psi",0,2000
+"occupancy","pcr_visits","boundary: p",0,2000
+"occupancy","pcr_visits","sites_with_detection",0,2000
+"occupancy","pcr_visits","sites_revisited",0,2000
+"occupancy","pcr_visits","visits_without_detection",0,2000
+"occupancy","pcr_visits","gof",,0
+"occupancy","drops","any",0,2000
+"occupancy","drops","optimiser",0,2000
+"occupancy","drops","hessian",0,2000
+"occupancy","drops","standard_errors",0,2000
+"occupancy","drops","boundary: psi",0,2000
+"occupancy","drops","boundary: p",0,2000
+"occupancy","drops","sites_with_detection",0,2000
+"occupancy","drops","sites_revisited",0,2000
+"occupancy","drops","visits_without_detection",0,2000
+"occupancy","drops","gof",,0
+"occupancy","long_weak","any",0,2000
+"occupancy","long_weak","optimiser",0,2000
+"occupancy","long_weak","hessian",0,2000
+"occupancy","long_weak","standard_errors",0,2000
+"occupancy","long_weak","boundary: psi",0,2000
+"occupancy","long_weak","boundary: p",0,2000
+"occupancy","long_weak","sites_with_detection",0,2000
+"occupancy","long_weak","sites_revisited",0,2000
+"occupancy","long_weak","visits_without_detection",0,2000
+"occupancy","long_weak","gof",,0
+"occupancy","covariates","any",0,2000
+"occupancy","covariates","optimiser",0,2000
+"occupancy","covariates","hessian",0,2000
+"occupancy","covariates","standard_errors",0,2000
+"occupancy","covariates","boundary: psi",0,2000
+"occupancy","covariates","boundary: p",0,2000
+"occupancy","covariates","sites_with_detection",0,2000
+"occupancy","covariates","sites_revisited",0,2000
+"occupancy","covariates","visits_without_detection",0,2000
+"occupancy","covariates","gof",,0
+"occupancy","low_p","any",0.2835,2000
+"occupancy","low_p","optimiser",0.0765,2000
+"occupancy","low_p","hessian",0,2000
+"occupancy","low_p","standard_errors",0,2000
+"occupancy","low_p","boundary: psi",0.2815,2000
+"occupancy","low_p","boundary: p",0,2000
+"occupancy","low_p","sites_with_detection",0,2000
+"occupancy","low_p","sites_revisited",0,2000
+"occupancy","low_p","visits_without_detection",0,2000
+"occupancy","low_p","gof",,0
+"occupancy","small","any",0.0175,2000
+"occupancy","small","optimiser",0.0035,2000
+"occupancy","small","hessian",0,2000
+"occupancy","small","standard_errors",0,2000
+"occupancy","small","boundary: psi",0.0175,2000
+"occupancy","small","boundary: p",0,2000
+"occupancy","small","sites_with_detection",0,2000
+"occupancy","small","sites_revisited",0,2000
+"occupancy","small","visits_without_detection",0,2000
+"occupancy","small","gof",,0
+"occupancy","rare","any",0.016,2000
+"occupancy","rare","optimiser",0.005,2000
+"occupancy","rare","hessian",0.0035,2000
+"occupancy","rare","standard_errors",5e-04,2000
+"occupancy","rare","boundary: psi",0.0145,2000
+"occupancy","rare","boundary: p",0.0045,2000
+"occupancy","rare","sites_with_detection",0,2000
+"occupancy","rare","sites_revisited",0,2000
+"occupancy","rare","visits_without_detection",0,2000
+"occupancy","rare","gof",,0
+"occupancy","closure","any",0.1175,2000
+"occupancy","closure","optimiser",0,2000
+"occupancy","closure","hessian",0.1175,2000
+"occupancy","closure","standard_errors",0.094,2000
+"occupancy","closure","boundary: psi",0.1175,2000
+"occupancy","closure","boundary: p",0,2000
+"occupancy","closure","sites_with_detection",0,2000
+"occupancy","closure","sites_revisited",0,2000
+"occupancy","closure","visits_without_detection",0,2000
+"occupancy","closure","gof",,0
+"occupancy","falling_p","any",0.0045,2000
+"occupancy","falling_p","optimiser",0,2000
+"occupancy","falling_p","hessian",5e-04,2000
+"occupancy","falling_p","standard_errors",5e-04,2000
+"occupancy","falling_p","boundary: psi",0.0045,2000
+"occupancy","falling_p","boundary: p",0,2000
+"occupancy","falling_p","sites_with_detection",0,2000
+"occupancy","falling_p","sites_revisited",0,2000
+"occupancy","falling_p","visits_without_detection",0,2000
+"occupancy","falling_p","gof",,0
+"occupancy","falling_p_by_pass","any",5e-04,2000
+"occupancy","falling_p_by_pass","optimiser",0,2000
+"occupancy","falling_p_by_pass","hessian",0,2000
+"occupancy","falling_p_by_pass","standard_errors",0,2000
+"occupancy","falling_p_by_pass","boundary: psi",5e-04,2000
+"occupancy","falling_p_by_pass","boundary: p",0,2000
+"occupancy","falling_p_by_pass","sites_with_detection",0,2000
+"occupancy","falling_p_by_pass","sites_revisited",0,2000
+"occupancy","falling_p_by_pass","visits_without_detection",0,2000
+"occupancy","falling_p_by_pass","gof",,0
