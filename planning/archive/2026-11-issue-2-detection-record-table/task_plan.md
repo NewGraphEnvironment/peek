@@ -124,7 +124,7 @@ Rules carried from peeking, each with a test shown red:
 - [x] Edit #2's body to this scope; edit #5 and #4 where they point at #2's table. Deferred
       by name (plan review, finding 10): the Camtrap DP and Darwin Core mapping to #5; split
       image files, day-length windows and season units to the Wildlife Insights reader
-- [ ] `git fetch origin && git merge origin/main`, re-run what the issue body lists, then
+- [x] `git fetch origin && git merge origin/main`, re-run what the issue body lists, then
       `/code-check branch`, `/planning-archive`, `/gh-pr-push`
 
 ## The issues this files (peek, private)
@@ -151,10 +151,10 @@ Rules carried from peeking, each with a test shown red:
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 - `devtools::test()`: the round trip in Phase 5 is the history's known answer; events and
   effort are held by answers worked by hand (plan review, finding 8).
@@ -171,3 +171,10 @@ Rules carried from peeking, each with a test shown red:
 The newest `pages-build-deployment` run on `gh-pages` (43939845191) failed with a 500 from
 GitHub when creating the deployment, after #18's merge. The pkgdown build itself passed.
 Not touched: a re-run is the owner's call.
+
+## How it ended (2026-11-16)
+
+- `origin/main` had not moved when the branch was reviewed and when the pull request was
+  opened (fetched at 22:20 UTC and again before the push), so there was nothing to merge.
+- `/code-check branch`: four rounds, closed by enumeration (`review-close.md`).
+- Tests at `4d80da9`: 966 expectations, 0 failed, 0 skipped. Mutation table: 181 of 181.

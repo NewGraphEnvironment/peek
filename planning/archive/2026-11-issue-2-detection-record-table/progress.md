@@ -15,3 +15,9 @@
   those rows alone: 78 of 78 noticed, 49 of 49 new tests red
 - Phase 7: filed #25 to #29 under the umbrella #9; edited #2, #4, #5, #11 to #14
 - Drafts for knowledge, bag and crate written, not filed (shown in the final report)
+- Review: `/code-check branch`, four rounds (`0e627b9`, `4761968`, `98c687e`, `4d80da9`), closed by
+  enumeration (`review-close.md`)
+- Logged: the recovery run (`14060de`), the full mutation table (`6c58b38`), the alignment
+  check (`df07cd0`)
+- Archived; pull request opened with `/gh-pr-push`
+- Next: the owner reads the three drafts for knowledge, bag and crate; `/gh-pr-merge` when ready
