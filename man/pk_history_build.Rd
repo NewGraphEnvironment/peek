@@ -41,8 +41,9 @@ water sample.
 that length, such as weeks of camera days. Periods are counted from midnight UTC on the
 survey's first day, the same for every site, and a column is named by the date it
 begins. A site has a visit wherever a unit was out for any part of the period, so a
-site's first and last visits can hold less looking than the rest: \code{\link[=pk_effort_tally]{pk_effort_tally()}}
-says how much. Each detection goes to the period its \code{time} falls in.
+site's first and last visits can hold less looking than the rest: add up the days
+\code{\link[=pk_effort_tally]{pk_effort_tally()}} gives with \code{by = "day"} to see how much. Each detection goes to the
+period its \code{time} falls in.
 }
 }
 

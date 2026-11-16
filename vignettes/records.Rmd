@@ -238,8 +238,8 @@ columns, with one row for each site on each visit.
   name was not detected there. Where a survey could not have recorded a species (an assay
   not run, a catch too mixed to tell), the table needs a row for that species with `detected`
   `NA`, and whoever builds the table has to write it.
-- **A visit of days counts any part of a period.** A camera set on a Friday has a first week
-  of three days, and it is a visit like the others. `pk_effort_tally()` shows how much looking
-  each period holds.
+- **A visit of days counts any part of a period.** A camera set two days before a period
+  ends has a first visit of two days, and it is a visit like the others. The days
+  `pk_effort_tally(by = "day")` gives, added up over a period, show how much looking it holds.
 - **One history shape.** Sites by visits, for occupancy. It does not build counts by pass,
   detection times, or the three-level shape eDNA needs.

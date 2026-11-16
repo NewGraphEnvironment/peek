@@ -162,6 +162,11 @@ test_that("visits of a number of days are cut from midnight UTC on the survey's 
   alone <- pk_history_build(x[x$site == "a", ], taxon = "deer", visit = 7)
   expect_identical(colnames(alone), c("2024-06-03", "2024-06-10", "2024-06-17", "2024-06-24"))
   expect_identical(unname(alone[1, ]), c(1L, 0L, 1L, 0L))
+  # a number that is 7 to all but its last digit cuts the same weeks as 7
+  expect_false(0.07 * 100 == 7)
+  expect_identical(pk_history_build(x, taxon = "deer", visit = 0.07 * 100), h)
+  # a visit longer than the survey is one column, named by the survey's first day
+  expect_identical(colnames(pk_history_build(x, taxon = "deer", visit = 1e308)), "2024-06-03")
   # the same cameras by fortnight
   h14 <- pk_history_build(x, taxon = "deer", visit = 14)
   expect_identical(colnames(h14), c("2024-06-03", "2024-06-17"))
@@ -245,6 +250,7 @@ test_that("what a history cannot be built from is refused, saying why", {
   expect_error(pk_history_build(deer, taxon = "deer", visit = "week"), "`visit` must match", fixed = TRUE)
   expect_error(pk_history_build(deer, taxon = "deer", visit = 0), "`visit` must be greater than or equal to 1")
   expect_error(pk_history_build(deer, taxon = "deer", visit = 0.5), "`visit` must be a whole number")
+  expect_error(pk_history_build(deer, taxon = "deer", visit = 1.5), "`visit` must be a whole number")
   expect_error(pk_history_build(deer, taxon = "deer", visit = Inf), "`visit` must be less than Inf")
   expect_error(pk_history_build(deer, taxon = "deer", visit = c(7, 14)), "`visit` must be a whole number")
 })

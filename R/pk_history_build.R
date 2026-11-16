@@ -18,8 +18,9 @@
 #'     that length, such as weeks of camera days. Periods are counted from midnight UTC on the
 #'     survey's first day, the same for every site, and a column is named by the date it
 #'     begins. A site has a visit wherever a unit was out for any part of the period, so a
-#'     site's first and last visits can hold less looking than the rest: [pk_effort_tally()]
-#'     says how much. Each detection goes to the period its `time` falls in.
+#'     site's first and last visits can hold less looking than the rest: add up the days
+#'     [pk_effort_tally()] gives with `by = "day"` to see how much. Each detection goes to the
+#'     period its `time` falls in.
 #' }
 #'
 #' @section What a cell holds:
@@ -76,6 +77,9 @@ pk_history_build <- function(x, taxon, visit = "visit") {
     chk::chk_whole_number(visit)
     chk::chk_gte(visit, 1)
     chk::chk_lt(visit, Inf)
+    # the check lets a number through that is whole to eight figures; the periods are cut
+    # with the whole number it stands for
+    visit <- round(visit)
   }
   x <- pk_records_check(x)
   if (!nrow(x)) {
@@ -137,17 +141,18 @@ history_by_days <- function(x, u, ui, detected, rest, days, taxon) {
       " survey units have none. Use `visit = \"visit\"` or `\"replicate\"`."
     )
   }
-  width <- days * 86400
   origin <- floor(min(begin) / 86400) * 86400
+  # how many periods after the origin a time falls
+  since <- function(t) (t - origin) / 86400 / days
   # the periods each unit was out in: from its first, to the last it reached before ending
-  first <- floor((begin - origin) / width)
-  last <- pmax(first, ceiling((finish - origin) / width) - 1)
+  first <- floor(since(begin))
+  last <- pmax(first, ceiling(since(finish)) - 1)
   n <- last - first + 1
   i <- rep(seq_len(nrow(u)), n)
   period <- first[i] + sequence(n) - 1
 
   d <- which(detected)
-  at <- floor((as.numeric(x$time[d]) - origin) / width)
+  at <- floor(since(as.numeric(x$time[d])))
   untimed <- is.na(at)
   if (any(untimed & n[ui[d]] > 1)) {
     chk::abort_chk(
@@ -160,7 +165,7 @@ history_by_days <- function(x, u, ui, detected, rest, days, taxon) {
   at <- pmin(at, last[ui[d]])
   state <- ifelse(paste(i, period) %in% paste(ui[d], at), 1L, rest[i])
   cols <- seq(0, max(period))
-  names(cols) <- format(as.Date((origin + cols * width) / 86400, origin = "1970-01-01"))
+  names(cols) <- format(as.Date(origin / 86400 + cols * days, origin = "1970-01-01"))
   out <- history_fill(u$site[i], period, state, history_sorted(u$site), cols)
   colnames(out) <- names(cols)
   out

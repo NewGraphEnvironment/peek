@@ -868,6 +868,11 @@ mutations <- list(
     edits = list(c("    chk::chk_lt(visit, Inf)\n", "")), tests = "pk_history_build"
   ),
   list(
+    id = "history-visit-unrounded", what = "periods cut with a number of days that is only nearly whole",
+    file = "R/pk_history_build.R",
+    edits = list(c("    visit <- round(visit)\n", "")), tests = "pk_history_build"
+  ),
+  list(
     id = "history-visit-string", what = "any string accepted as a visit, and read as replicates",
     file = "R/pk_history_build.R",
     edits = list(c(
@@ -1006,8 +1011,8 @@ mutations <- list(
   list(
     id = "history-boundary", what = "a unit that ended as a period began counted in it", file = "R/pk_history_build.R",
     edits = list(c(
-      "last <- pmax(first, ceiling((finish - origin) / width) - 1)",
-      "last <- floor((finish - origin) / width)"
+      "last <- pmax(first, ceiling(since(finish)) - 1)",
+      "last <- floor(since(finish))"
     )),
     tests = "pk_history_build"
   ),
