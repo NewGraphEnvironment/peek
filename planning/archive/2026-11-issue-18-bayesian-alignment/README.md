@@ -97,4 +97,4 @@ review files are here (`review-plan.md`, `review-round1-code.md` to
 - Update peek#9's row for peek#18, and name peek#11 as next.
 - Add the rows marked `outside the books` to peek#8's literature read (its body).
 
-Closed by: the pull request for this branch
+Closed by: PR #24

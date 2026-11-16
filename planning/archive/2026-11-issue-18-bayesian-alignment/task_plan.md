@@ -190,7 +190,7 @@ reading still looks first; a row the books do not reach is `outside the books`.
       reviewer agents or more; the count is in the final report.
 - [x] `lintr` on the new script; `devtools::test()` once, to show nothing under `R/` moved.
 - [x] `/planning-archive`, with the archive README's Outcome, Measurement and Evidence.
-- [ ] `/gh-pr-push`. The merge is the owner's.
+- [x] `/gh-pr-push`: PR #24. The merge is the owner's.
 
 ## Owed at the end (reported, done after merge)
 
