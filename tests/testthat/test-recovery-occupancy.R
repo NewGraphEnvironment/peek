@@ -1,6 +1,6 @@
 # Does pk_fit_occupancy() recover the values a survey was simulated from? Each design is run
 # live, 1,000 seeded surveys, on every check. The designs and what each must show were fixed in
-# planning/active/task_plan.md (peek#3, Phase 3) before these results existed; the numbers the
+# peek#3's plan (Phase 3, under planning/archive/) before these results existed; the numbers the
 # hard cases assert are from the first run of them (2026-11-15), each several Monte Carlo
 # standard errors inside what is asserted. research/recovery.md has the 2,000-replicate run.
 #
