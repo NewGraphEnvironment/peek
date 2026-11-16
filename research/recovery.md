@@ -203,10 +203,19 @@ not a test of `R/`: the article's `stopifnot()`s, the scripts' refusals and the 
 a 90% interval returned as a 95% one is noticed by the tests that compare an interval with
 `unmarked`'s, and not by the recovery tests, whose floor is 0.90.
 
-Three review rounds each found guards that stayed green with their defect restored, twice
-inside the previous round's fix: a p-value standing in for a statistic, a test whose data could
-not reach the defect, a description checked by which numbers it held. The rows above are the
-answer to that, a list that is run and not recalled.
+Six review rounds went over this branch, and each of the last five found something inside the
+fixes of the round before. Two lessons came out of that, and both are now how the work is done.
+
+- **A guard is not finished until it has been seen red.** Guards written beside a fix kept
+  passing with the defect put back: a p-value standing in for a statistic, a test whose data
+  could not reach the defect, a description checked by which numbers it held, a tolerance wider
+  than the number it compared, an error pattern that another error also matched. Each row above
+  is that check made repeatable, and the script counts the tests no row reaches.
+- **One design, not two.** `pk_fit_occupancy()` used to give unmarked the caller's formulas and
+  build a design matrix of its own beside unmarked's. Five rounds each found a case where the
+  two disagreed, and each patch made another. The fit now builds each design once, from the
+  data it keeps, and hands unmarked the columns. The logged run after that change reproduced
+  every number in `recovery.csv`.
 
 ## What this does not show
 
