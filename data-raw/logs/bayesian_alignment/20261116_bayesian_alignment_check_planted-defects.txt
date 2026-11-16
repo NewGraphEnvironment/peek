@@ -1,5 +1,6 @@
-bayesian_alignment_mutate 2026-11-16T17:22:05Z
-data-raw/bayesian_alignment_check.R md5 0e13c1a145996542555abab2e07ffd2a; HEAD 9c7c47292bd79b6f0c07becc64628843f7bdf59f
+bayesian_alignment_mutate 2026-11-16T18:01:48Z
+data-raw/bayesian_alignment_check.R md5 a69cb4582b55c59dd1f827e10d8c868e; HEAD 32fd34156d7bc273cee52d00ad89d41da5109ef5
+the working tree is as committed
 as expected | the clean fixture: exit 0; 0 FAIL; PASS
 as expected | a wrong page [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL line 5 mcelreath2020StatisticalRethinking p. 358: passage not on the page
@@ -54,6 +55,14 @@ as expected | a second page after and [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL more follows a page citation than one page or range: give each page its own citation, at:  a hypothesis (Rethinking ch. 11, p. 357 and 999). | alig
 as expected | a second page after to [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL more follows a page citation than one page or range: give each page its own citation, at:  a hypothesis (Rethinking ch. 11, p. 357 to 999). | align
+as expected | a second page after or [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL more follows a page citation than one page or range: give each page its own citation, at:  a hypothesis (Rethinking ch. 11, p. 357 or 999). | align
+as expected | a second page after an ampersand [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL more follows a page citation than one page or range: give each page its own citation, at:  a hypothesis (Rethinking ch. 11, p. 357 & 999). | aligne
+as expected | a second page after also [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL more follows a page citation than one page or range: give each page its own citation, at:  a hypothesis (Rethinking ch. 11, p. 357 also 999). | ali
+as expected | a second page after through [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL more follows a page citation than one page or range: give each page its own citation, at:  a hypothesis (Rethinking ch. 11, p. 357 through 999). | 
 as expected | a second page after a slash [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL more follows a page citation than one page or range: give each page its own citation, at:  a hypothesis (Rethinking ch. 11, p. 357/999). | aligned 
 as expected | ff after a page [file]: exit 1; 1 FAIL; FAILED: 1 problems
@@ -73,6 +82,15 @@ as expected | a page with no dot after p [file]: exit 1; 1 FAIL; FAILED: 1 probl
     FAIL a page is cited in a form this check does not read, at:   See also Rethinking ch. 11, p 984.  ## The choice
 as expected | a page with a capital P [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL a page is cited in a form this check does not read, at:   See also Rethinking ch. 11, P. 970.  ## The choic
+as expected | a page in a form nothing here recognises, the count raised for it [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL 4 page citations read where 5 are expected: a citation is written in a form the check does not read, or one was added or removed without changing `n_pages`
+as expected | a citation taken out, the count unchanged [file]: exit 1; 2 FAIL; FAILED: 2 problems
+    FAIL 3 page citations read where 4 are expected: a citation is written in a form the check does not read, or one was added or removed without changing `n_pages`
+    FAIL The choices: offset_refused is aligned and cites no page
+as expected | a range written backwards [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL not one page after p. or one range after pp.: Rethinking ch. 11, pp. 357-356
+as expected | a range of fifty pages [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL not one page after p. or one range after pp.: Rethinking ch. 11, pp. 357-407
 as expected | a page in the wrong chapter [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL Rethinking p. 357 is in chapter 11, not chapter 9
 as expected | a section after the pages read [file]: exit 1; 1 FAIL; FAILED: 1 problems
@@ -131,7 +149,7 @@ as expected | a verdict about the books with no page [file]: exit 1; 1 FAIL; FAI
 as expected | a verdict about the books whose only page is in a code span [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The choices: se_delta is aligned and cites no page
 as expected | the choices heading gone [file]: exit 1; 78 FAIL; FAILED: 78 problems
-    FAIL the heading "## The choices" appears 0 times
+    FAIL no single section "## The choices": it is there 0 times
     FAIL The choices: no row for interval_wald_logit
 as expected | a count of mentions that is not the code's [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL choice aic: 4 lines of code under R/ match /aic/, where its row was written against 3: R/fit-object.R: new_pk_fit <- function(model, backend, estimates, coefficients
@@ -164,6 +182,12 @@ as expected | a should change that cites another issue only in passing [file]: e
     FAIL The choices: aic should change and names no issue (Issue #N)
 as expected | a should change whose item under What should change names another issue [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL What should change: the item naming aic does not name its issue, #99
+as expected | a should change whose item names its issue with a digit more [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL What should change: the item naming aic does not name its issue, #99
+as expected | a should change whose item names another repo's issue of that number [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL What should change: the item naming aic does not name its issue, #99
+as expected | a should change whose issue is named only in a paragraph after the list [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL What should change: the item naming aic does not name its issue, #99
 as expected | a should change not listed [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL What should change: no mention of aic, whose verdict is should change
 as expected | listed under What should change with another verdict [file]: exit 1; 1 FAIL; FAILED: 1 problems
@@ -188,9 +212,12 @@ as expected | an exported function gains a default that is a variable [code]: ex
 as expected | a fit comes back with a check whose name is built [code]: exit 1; 2 FAIL; FAILED: 2 problems
     FAIL choice se_finite: cites R/pk_diag_convergence.R:46 but its anchor is at R/pk_diag_convergence.R:47
     FAIL the code has the setting check: separation (`separation`) and no row owns it
+as expected | a recovery rule with an element that has no name [code]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL recovery_rule_newmodel has an element with no name, so its values were not read as settings
 as expected | code that will not load [code]: exit 1; 24 FAIL; FAILED: 24 problems
     FAIL the package could not be loaded, so its settings were not read
     FAIL `owners` names the setting pk_fit_occupancy(psi), which the code no longer has
-failures the check can report: 49 `bad()` calls; 48 seen red in a case
-    not seen red: "could not be read" (cannot be planted: the pattern that finds a number only matches text R reads as a number)
-89 defects, 89 failed as expected; ALL AS EXPECTED
+failures the check can report: 56 (52 `bad()` calls and 4 reasons a quote fails); 54 seen red in a case
+    not seen red: "no page's running head gave a chapter, so no chapter named in a citation was held" (cannot be planted: both books' running heads give a chapter on nearly every page)
+    not seen red: "the number ... could not be read" (cannot be planted: the pattern that finds a number only matches text R reads as a number)
+101 defects, 101 failed as expected; ALL AS EXPECTED

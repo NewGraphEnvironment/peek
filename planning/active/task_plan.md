@@ -179,8 +179,11 @@ reading still looks first; a row the books do not reach is `outside the books`.
 
 - [x] Plan review by a Plan agent, spawned after the baseline and not waited on; its findings
       written to `planning/active/review-plan.md` and folded in.
-- [ ] The planted defects run again on the finished research file, and the last commit before
-      the archive is a fresh passing run of the check with its log (plan review, findings 2, 12).
+- [x] The planted defects run again at the end, and the last commit before the archive is a
+      fresh passing run of the check with its log (plan review, findings 2, 12). As built: the
+      runner plants in a fixture made from the check's own `choices` and in the package's code in
+      a worktree, not in the real file; the real file's passing run is the dated log. Both logs
+      were made from a clean tree at `32fd341`.
 - [x] Each review round returns a verdict for every id (plan review, A3).
 - [x] `/code-check branch`, three rounds at least, each also a meaning audit: every row
       against the line of code it cites and the page it cites. With the plan review that is four
@@ -200,9 +203,9 @@ reading still looks first; a row the books do not reach is `outside the books`.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:

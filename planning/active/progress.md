@@ -29,3 +29,6 @@
   The loop ends on those two enumerations (`findings.md`), not on a quiet round. Seven reviewer agents in all.
 - Issues filed after the last round: #19, #20, #21, #22 (the six should-change rows) and #23 (a measurement).
   Their numbers are in the rows; the check passes. `CLAUDE.md` gains the pattern's pointer to the review.
+- Final logs from a clean tree at `32fd341`: the check passes on the research file (27 quotes, 123 page
+  citations, 53 rows, 23 settings); the runner shows 101 planted defects red.
+- Next: archive, then the PR. Owed after the merge: the paragraphs into #11 to #14, #9's rows, #8's list.
