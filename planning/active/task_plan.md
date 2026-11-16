@@ -14,11 +14,13 @@ Owner, 2026-11-16, each the recommended option:
 1. **A parameter whose boundary check fails reports no `se`, `lower` or `upper`** (all `NA`).
    The estimate stays, and the diagnostics say why. `fit$coefficients` is untouched: its logit
    estimate and standard error are the evidence of where the optimiser stopped.
-2. **The boundary check reads the slopes as well as the headline row**, by a scale-free rule
-   that replaces the issue's wording. A slope fails when its standard error is missing, or when
-   its standard error times the standard deviation of its design column is above
-   `qlogis(1 - distance)` (4.6 logits at the default 0.01: the existing limit on the logit
-   scale, so no new number).
+2. **The boundary check reads every fitted value as well as the headline row** (revised by
+   the owner on 2026-11-16 after the plan review; the first answer, a slope's standard error
+   times its column's standard deviation, missed a runaway factor level: `review-plan.md` B1,
+   `findings.md`). A parameter with a covariate fails when a fitted value within `distance` of
+   0 or 1 has an interval, at the fit's level, that reaches past one half: its logit is under
+   the level's normal quantile (1.96 at 95%) standard errors from zero, or it has no standard
+   error. No new number: it uses `distance` and `level`.
 3. **The headline row with covariates stays** the value at the mean of the design's columns,
    and the docs say what it is.
 4. **The column stays `pass`**, and the docs say a pass means not flagged against a stated
@@ -27,25 +29,25 @@ Owner, 2026-11-16, each the recommended option:
 Mine, approved with this plan:
 
 - **Decision 1 covers a failed slope too.** A parameter with any failed boundary row, headline
-  or slope, has `NA` for `se`, `lower` and `upper` in its `estimates` row and in every
+  or fitted, has `NA` for `se`, `lower` and `upper` in its `estimates` row and in every
   `predict()` row for that parameter. A sound fit keeps its intervals at predictions near 0 or
   1, since a steep real effect puts sites there.
-- **Slope rows are a check of their own name, `boundary_slope`**, returned by
-  `pk_diag_boundary()` after the headline rows: one row per coefficient other than the
-  intercept, `parameter` the coefficient's key (`psi:elev`), `value` the standard error times
-  the column's standard deviation, `limit` `qlogis(1 - distance)`. A fit with no covariates
-  has the nine rows it has now. For `p` the standard deviation is over the visits that were
-  made.
+- **The fitted values are a check of their own name, `boundary_fitted`**, returned by
+  `pk_diag_boundary()` after the headline rows: one row per parameter whose formula has a
+  covariate, `value` the smallest ratio of a fitted logit to its standard error among fitted
+  values within `distance` of 0 or 1 (`NA`, and a pass, when there is none), `limit` the
+  quantile of the fit's level. A fit with no covariates has the nine rows it has now. A row of
+  the design with no data is all zero and is never read.
 - **Recovery counts a row with no interval as a miss, as now** (`R/recovery.R:78`); the
   harness does not change. The logged run shows what moves: `low_p`'s occupancy coverage
   (0.916, with 0.281 of fits at the boundary) falls, and standard designs move by about 0.001
   at most. If a standard design misses the bar, it goes to the owner with its numbers.
 - **The surveys a covariate splits become a hard design**, `split`, so the evidence for the
-  slope rule is tested live and logged like every other case, and it asserts what it is
+  fitted-value rule is tested live and logged like every other case, and it asserts what it is
   measured to do. The standard designs `covariates` and `falling_p_by_pass` are the control:
   they are already held to at most 0.05 of fits with a failed check.
 
-### The probe behind decision 2
+### The probe behind decision 2's first answer (superseded; the second is in `findings.md`)
 
 Run at the gate, 200 seeded surveys each, `psi ~ elev`, read-only (code goes into
 `findings.md` at the baseline):
@@ -67,23 +69,23 @@ rule's limit is 4.6, fixed above before any run at it.
 
 ## Phase 1: Tests first, shown red
 
-- [x] `tests/testthat/test-pk_diag_boundary.R`: a fit with no covariates returns the two rows it does now; with covariates, one `boundary_slope` row per coefficient other than the intercept, with `value` the standard error times the column's standard deviation and `limit` `qlogis(1 - distance)`; `distance` moves both limits; a missing slope standard error fails; for `p` a covariate's values at visits not made do not enter the standard deviation
+- [x] `tests/testthat/test-pk_diag_boundary.R`: a fit with no covariates returns the two rows it does now; with covariates, one `boundary_fitted` row per parameter with a covariate, with `value` the smallest ratio of a fitted logit to its standard error near 0 or 1 and `limit` the quantile of the fit's level; `distance` and `level` move it; a missing standard error fails; for `p` a covariate's value at a visit not made is never read (rewritten to the revised rule)
 - [x] `tests/testthat/test-pk_fit_occupancy.R`, a boundary fit (the `?pk_diag_boundary` survey): occupancy above 0.99 with `se`, `lower` and `upper` `NA`; the detection row keeps its interval; `fit$coefficients` keeps its standard errors
-- [x] The same file, a factor covariate: the headline row is `plogis()` of the mean fitted logit (decision 3 pinned); a sound `p = ~pass` fit has no failed slope row; a level detected at every visit fails its row and that parameter's rows have no interval
-- [x] The same file, a covariate that splits the sites (the probe's construction, seeded): `boundary_slope` fails and occupancy's `estimates` and `predict()` rows have no interval; controls with a true slope of 0 and of 3 at 150 sites have no failed slope row and keep their intervals at predictions within 0.01 of 0 or 1
+- [x] The same file, a factor covariate: the headline row is `plogis()` of the mean fitted logit (decision 3 pinned); a sound `p = ~pass` fit has no failed row; a level detected at every visit fails its row, however the factor is coded and that parameter's rows have no interval
+- [x] The same file, a covariate that splits the sites (the probe's construction, seeded): `boundary_fitted` fails and occupancy's `estimates` and `predict()` rows have no interval; controls with a true slope of 0 and of 3 at 150 sites have no failed row and keep their intervals at predictions within 0.01 of 0 or 1; a sound uncentred quadratic is not flagged
 - [x] `tests/testthat/test-fit-object.R`: `predict(fit)` with no `newdata` equals the parameter's `estimates` row at a boundary too, and `level` still applies on a sound fit
 - [x] Run the new tests against `main`'s code and record which fail, in `progress.md`
 
 ## Phase 2: The change
 
-- [x] `R/pk_diag_boundary.R`: the headline rows as now, then the `boundary_slope` rows, from the fit's coefficients, designs and data; the default `distance = 0.01` stays the one place the limit is written
+- [x] `R/pk_diag_boundary.R`: the headline rows as now, then the `boundary_fitted` rows, from the fit's coefficients, covariance and designs; the default `distance = 0.01` stays the one place that number is written
 - [x] `R/pk_fit_occupancy.R`: after the diagnostics are made, a parameter with a failed boundary row has `se`, `lower` and `upper` set to `NA` in `fit$estimates` (one internal helper in `R/fit-object.R`, read by `predict()` too); `occupancy_core()` keeps returning what the goodness-of-fit refit needs
 - [x] `R/fit-object.R`: `predict.pk_fit()` reads the fit's boundary rows and returns no `se` or interval for such a parameter, with and without `newdata`
 - [ ] Phase 1's tests pass; the whole suite passes (`devtools::test()`, recovery tests included)
 
 ## Phase 3: Documentation in the functions
 
-- [x] `?pk_diag_boundary`: the slope rows, the rule and why it is in logits per standard deviation; the example shows the row with no interval
+- [x] `?pk_diag_boundary`: the fitted-value rows, the rule and why it reads fitted values and not coefficients; the example shows the row with no interval
 - [x] `?pk_fit`: what a row reports when its parameter is flagged at a boundary; the headline row with covariates is the value at the mean of the design's columns, not a mean over sites or visits (decision 3); what `pass` means (decision 4)
 - [x] `?pk_fit_occupancy`, Diagnostics section: the same two sentences on `pass` and the boundary
 - [x] `devtools::document()`, `pkgdown::check_pkgdown()`, `lintr::lint_package()` compared per file against `origin/main`
@@ -91,15 +93,15 @@ rule's limit is 4.6, fixed above before any run at it.
 ## Phase 4: Recovery
 
 - [x] `R/recovery-occupancy.R`: the hard design `split` (80 sites, 4 visits, detection 0.9, occupied where `elev > 0`), its facts written once, with detection as its target
-- [x] `tests/testthat/test-recovery-occupancy.R`: `split` in the hard list, asserting the share of fits `boundary_slope` flags and the share with every check passed, as measured on 1,000 surveys; no threshold moved on any existing design
-- [x] `data-raw/recovery_mutate.R`: rows for the interval kept at a boundary, the slope rows dropped, the slope rule reading the estimate instead of the column's standard deviation, and `predict()` keeping an interval; each names the tests that must notice it
+- [x] `tests/testthat/test-recovery-occupancy.R`: `split` in the hard list, asserting the share of fits `boundary_fitted` flags against the share the headline row flags, as measured on 1,000 surveys; no threshold moved on any existing design
+- [x] `data-raw/recovery_mutate.R`: rows for the interval kept at a boundary, the fitted-value row dropped, always passing, ignoring the interval, the level, the distance or a missing standard error, and `predict()` keeping an interval; each names the tests that must notice it
 - [ ] Commit, then run `data-raw/recovery_run.R` (2,000 surveys a design; it refuses if a standard design misses the bar) and `data-raw/recovery_tables.R`: `research/recovery*.csv`, the bundle and the log under `data-raw/logs/recovery_run/`
 - [ ] Run `data-raw/recovery_mutate.R` (48 minutes on 2026-11-16), and read its list of tests no row turned red; nothing under `R/`, `tests/` or `data-raw/` is edited while either run is in flight
 
 ## Phase 5: What is known, and the article
 
-- [ ] `research/recovery.md`: the numbers that moved (coverage where fits sit at a boundary), the `split` design's section, the slope rule with the probe's table and its producer, and that a boundary row has no interval on every platform
-- [ ] `research/bayesian_alignment.md`: rows `se_delta` and `boundary_reads_headline` say what the code does now with their verdicts; `estimate_at_mean` and the `pass` row carry the gate's decisions; a row owns `boundary_slope`; "What should change" and #11's paragraph say what is settled; every `file:line` that moved is corrected
+- [ ] `research/recovery.md`: the numbers that moved (coverage where fits sit at a boundary), the `split` design's section, the fitted-value rule with both probes' tables and their producer, and that a boundary row has no interval on every platform
+- [ ] `research/bayesian_alignment.md`: rows `se_delta` and `boundary_reads_headline` say what the code does now with their verdicts; `estimate_at_mean` and the `pass` row carry the gate's decisions; a row owns `boundary_fitted`; "What should change" and #11's paragraph say what is settled; every `file:line` that moved is corrected
 - [ ] `Rscript data-raw/bayesian_alignment_check.R` passes, logged under `data-raw/logs/bayesian_alignment/`
 - [ ] `vignettes/occupancy.Rmd`: the boundary bullet and the diagnostics section say a flagged row has no interval and what a pass means; a bullet for surveys a covariate splits; every number from the bundle or the fit under a `stopifnot()`; built with the branch installed
 - [ ] `NEWS.md`: one line; `README.md` only if its printed output changed
@@ -125,9 +127,9 @@ rule's limit is 4.6, fixed above before any run at it.
 
 How each change is proved:
 
-- **The boundary row and the slope rows**: Phase 1's tests, shown red on `main`'s code first, and the four mutation rows turning their named tests red.
+- **The boundary row and the fitted-value rows**: Phase 1's tests, shown red on `main`'s code first, and the mutation rows turning their named tests red.
 - **No sound fit newly flagged**: the six standard designs still meet the bar and the 0.05 limit on flagged fits, live on 1,000 surveys and logged on 2,000; the unit controls at slopes of 0 and 3.
-- **The runaway slope is flagged**: the `split` design's asserted shares, live and logged.
+- **A runaway slope or level is flagged**: the `split` design's asserted shares, live and logged; factor levels and a quadratic in the unit tests.
 - **The bundle matches the code**: `tests/testthat/test-recovery-bundle.R`, digest and short run.
 - **The article's numbers**: its `stopifnot()`s, built against the installed branch.
 - **The alignment file**: `data-raw/bayesian_alignment_check.R`.

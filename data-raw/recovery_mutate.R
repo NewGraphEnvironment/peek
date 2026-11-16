@@ -519,47 +519,50 @@ mutations <- list(
     tests = "pk_fit_occupancy|fit-object"
   ),
   list(
-    id = "flagged-headline-only", what = "a parameter flagged by a slope alone keeping its interval",
+    id = "flagged-headline-only", what = "a parameter flagged by its fitted values alone keeping its interval",
     file = "R/fit-object.R",
-    edits = list(c("d$check %in% c(\"boundary\", \"boundary_slope\")", "d$check %in% \"boundary\"")),
+    edits = list(c("d$check %in% c(\"boundary\", \"boundary_fitted\")", "d$check %in% \"boundary\"")),
     tests = "pk_fit_occupancy"
   ),
   list(
-    id = "slope-rows-dropped", what = "the boundary check reading the headline row alone",
+    id = "fitted-row-dropped", what = "the boundary check reading the headline row alone",
     file = "R/pk_diag_boundary.R",
-    edits = list(c("if (!any(slope)) return(rows)", "return(rows)")),
+    edits = list(c("  rbind(rows, fitted)", "  rows")),
     tests = "pk_diag_boundary|pk_fit_occupancy|recovery-occupancy"
   ),
   list(
-    id = "slope-over-estimate", what = "a slope's standard error held against its estimate, not its column's spread",
-    file = "R/pk_diag_boundary.R",
-    edits = list(c("value <- co$se[slope] * unname(spread)", "value <- co$se[slope] / abs(co$estimate[slope])")),
-    tests = "pk_diag_boundary|recovery-occupancy"
-  ),
-  list(
-    id = "slope-limit-probability", what = "the slope's limit left on the probability scale",
-    file = "R/pk_diag_boundary.R",
-    edits = list(c("limit <- stats::qlogis(1 - distance)", "limit <- distance")),
-    tests = "pk_diag_boundary|recovery-occupancy"
-  ),
-  list(
-    id = "pass-slope", what = "the slope's row always passes", file = "R/pk_diag_boundary.R",
-    edits = list(c("!is.na(value) & value <= limit,", "rep(TRUE, length(value)),")),
+    id = "pass-fitted", what = "the fitted-value row always passes", file = "R/pk_diag_boundary.R",
+    edits = list(c("is.na(value) || value >= limit, parameter = parameter)", "TRUE, parameter = parameter)")),
     tests = "pk_diag_boundary|pk_fit_occupancy|recovery-occupancy"
   ),
   list(
-    id = "flag-slope", what = "the slope's row always flags", file = "R/pk_diag_boundary.R",
-    edits = list(c("!is.na(value) & value <= limit,", "rep(FALSE, length(value)),")),
-    tests = "pk_diag_boundary|pk_fit_occupancy|recovery-occupancy"
+    id = "fitted-any-near", what = "a fitted value near 0 or 1 flagged whatever its interval",
+    file = "R/pk_diag_boundary.R",
+    edits = list(c("is.na(value) || value >= limit, parameter = parameter)", "is.na(value), parameter = parameter)")),
+    tests = "pk_diag_boundary|pk_fit_occupancy"
   ),
   list(
-    id = "slope-all-visits", what = "a detection covariate's spread taken over visits not made too",
-    file = "R/pk_fit_occupancy.R",
-    edits = list(c(
-      "d_p$x_sd <- apply(d_p$x, 2, stats::sd)",
-      "d_p$x_sd <- apply(design_build(p, drop_unused(long))$x, 2, stats::sd)"
-    )),
+    id = "fitted-level", what = "the fitted-value row held to 95% whatever the fit's level",
+    file = "R/pk_diag_boundary.R",
+    edits = list(c("limit <- stats::qnorm(1 - (1 - fit$level) / 2)", "limit <- stats::qnorm(0.975)")),
     tests = "pk_diag_boundary"
+  ),
+  list(
+    id = "fitted-distance", what = "the fitted-value row reading within 0.01 whatever distance is asked for",
+    file = "R/pk_diag_boundary.R",
+    edits = list(c("stats::plogis(-eta)) < distance", "stats::plogis(-eta)) < 0.01")),
+    tests = "pk_diag_boundary"
+  ),
+  list(
+    id = "fitted-no-se", what = "a fitted value with no standard error passing", file = "R/pk_diag_boundary.R",
+    edits = list(c("z[is.na(z)] <- 0", "z[is.na(z)] <- Inf")),
+    tests = "pk_diag_boundary"
+  ),
+  list(
+    id = "fitted-largest", what = "the fitted-value row reading the largest ratio, not the smallest",
+    file = "R/pk_diag_boundary.R",
+    edits = list(c("if (any(near)) min(z[near])", "if (any(near)) max(z[near])")),
+    tests = "pk_diag_boundary|pk_fit_occupancy"
   ),
   list(
     id = "design-split", what = "the split design given occupancy that changes smoothly",

@@ -488,11 +488,11 @@ test_that("a site covariate may be missing at a site with no visit, and nowhere 
 })
 
 # What a fit reports at a boundary (peek#19). `interval` is the three columns that are a
-# measure of precision, and `flagged()` the boundary rows a fit failed.
+# measure of precision, and `flagged()` the parameters whose boundary rows of one kind failed.
 interval <- c("se", "lower", "upper")
-flagged <- function(fit) {
+flagged <- function(fit, check = c("boundary", "boundary_fitted")) {
   d <- fit$diagnostics
-  d$parameter[d$check %in% c("boundary", "boundary_slope") & !is.na(d$pass) & !d$pass]
+  unique(d$parameter[d$check %in% check & !is.na(d$pass) & !d$pass])
 }
 
 test_that("a parameter on the boundary keeps its estimate and reports no standard error or interval", {
@@ -529,15 +529,16 @@ test_that("with a factor, the headline row is the value at the mean of the desig
   expect_false(anyNA(fit$estimates[interval]))
 })
 
-test_that("a factor level detected at every visit is flagged by its slopes, and detection has no interval", {
+test_that("a factor level detected at every visit is flagged by its fitted values, and detection has no interval", {
   skip_if_not_installed("unmarked")
   set.seed(42)
   pass <- matrix(as.character(rep(1:3, each = 150)), 150, 3)
   # the species is seen on the first pass wherever it is
   y <- pk_sim_occupancy(150, 3, psi = 0.7, p = c(1, 0.4, 0.2))
   fit <- suppressWarnings(pk_fit_occupancy(y, p = ~pass, visit = list(pass = pass), nsim = 0))
-  expect_true(all(c("p:pass2", "p:pass3") %in% flagged(fit)))
-  expect_false("psi" %in% flagged(fit))
+  # the headline row, 0.95, does not see it
+  expect_length(flagged(fit, "boundary"), 0)
+  expect_identical(flagged(fit, "boundary_fitted"), "p")
   expect_true(all(is.na(fit$estimates[2, interval])))
   expect_false(anyNA(fit$estimates[1, interval]))
   each <- predict(fit, data.frame(pass = c("1", "2", "3")), parameter = "p")
@@ -548,7 +549,7 @@ test_that("a factor level detected at every visit is flagged by its slopes, and 
   expect_false(anyNA(predict(fit)[interval]))
 })
 
-test_that("a covariate that splits the sites is flagged by its slope, and occupancy has no interval", {
+test_that("a covariate that splits the sites is flagged, and occupancy has no interval", {
   skip_if_not_installed("unmarked")
   set.seed(21)
   n_flagged <- 0L
@@ -556,11 +557,12 @@ test_that("a covariate that splits the sites is flagged by its slope, and occupa
     elev <- stats::rnorm(80)
     y <- pk_sim_occupancy(80, 4, psi = as.numeric(elev > 0), p = 0.9)
     fit <- suppressWarnings(pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = elev), nsim = 0))
-    n_flagged <- n_flagged + ("psi:elev" %in% flagged(fit))
+    n_flagged <- n_flagged + ("psi" %in% flagged(fit, "boundary_fitted"))
     if (i == 1) first <- fit
   }
-  # measured at the gate: the smallest value of 200 such fits was 4.65, against a limit of 4.6
-  expect_identical(n_flagged, 20L)
+  # measured: all 20, and 199 of the first 200. Where the search stops differs by platform.
+  expect_gte(n_flagged, 18L)
+  expect_identical(flagged(first), "psi")
   expect_true(all(is.na(first$estimates[1, interval])))
   expect_false(anyNA(first$estimates[2, interval]))
   at <- predict(first, data.frame(elev = c(-1, 1)))
@@ -587,4 +589,30 @@ test_that("a sound slope is not flagged, flat or steep, and keeps its interval n
   at <- predict(steep, data.frame(elev = c(-3, 3)))
   expect_true(all(pmin(at$estimate, 1 - at$estimate) < 0.01))
   expect_false(anyNA(at[interval]))
+})
+
+test_that("a factor level with the species at every one of its few sites is flagged, however the factor is coded", {
+  skip_if_not_installed("unmarked")
+  set.seed(44)
+  hab <- factor(rep(c("b", "a"), c(5, 195)))
+  y <- pk_sim_occupancy(200, 5, psi = ifelse(hab == "b", 1, 0.5), p = 0.5)
+  y[hab == "b", 1] <- 1L
+  for (formula in list(~hab, ~ 0 + hab)) {
+    fit <- suppressWarnings(pk_fit_occupancy(y, psi = formula, site = data.frame(hab = hab), nsim = 0))
+    expect_length(flagged(fit, "boundary"), 0)
+    expect_identical(flagged(fit, "boundary_fitted"), "psi")
+    each <- predict(fit, data.frame(hab = c("a", "b")))
+    expect_gt(each$estimate[2], 0.99)
+    expect_true(all(is.na(each[interval])))
+  }
+})
+
+test_that("a sound quadratic in a covariate far from zero is not flagged", {
+  skip_if_not_installed("unmarked")
+  set.seed(45)
+  x <- stats::rnorm(150, 10, 1)
+  y <- pk_sim_occupancy(150, 5, psi = stats::plogis(0.8 * (x - 10)), p = 0.5)
+  fit <- pk_fit_occupancy(y, psi = ~ x + I(x^2), site = data.frame(x = x), nsim = 0)
+  expect_length(flagged(fit), 0)
+  expect_false(anyNA(fit$estimates[interval]))
 })

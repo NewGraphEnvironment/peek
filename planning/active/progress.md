@@ -36,4 +36,11 @@
   every check passed in none; detection bias +0.0005, coverage 0.953. Same run: `low_p`
   occupancy coverage 0.631 (was 0.916 logged), `small` 0.964 (was 0.986); `covariates` and
   `falling_p_by_pass` have no failed slope row. Ten mutation rows added (90 in all).
-- Next: the logged run, then the mutation table
+- 20:49 UTC: the plan review returned (`review-plan.md`). Its blocker reproduced at 20:50: the
+  slope rule missed a runaway factor level (433 of 660 runaway fits flagged). The logged run
+  started at 20:49 was stopped. The owner chose the fitted-value rule at the fit's level
+  (649 of 660; 3 of 460 sound fits, 2 of them headline boundary fits). Rebuilt on it:
+  `pk_diag_boundary()` returns `boundary_fitted` rows, `x_sd` is gone from the designs, the
+  tests and mutation rows are rewritten (91 rows). `split` on 1,000 surveys: `boundary_fitted:
+  psi` 1.000, `boundary: psi` 0.649; `covariates` and `falling_p_by_pass` unchanged.
+- Next: the logged run (`20261116_03_...`), then the mutation table

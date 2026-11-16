@@ -12,10 +12,9 @@ pk_diag_boundary(fit, distance = 0.01)
 \item{distance}{How close to 0 or 1 counts as on the boundary. Default 0.01.}
 }
 \value{
-A data frame with one row per parameter, then one per coefficient other than an
-intercept, and the columns of \code{fit$diagnostics}: \code{check}, \code{parameter}, \code{value}, \code{limit},
-\code{pass} and \code{note}. A coefficient's row names it as \verb{<parameter>:<term>}, for example
-\code{psi:elev}.
+A data frame with one \code{boundary} row per parameter, then one \code{boundary_fitted} row
+per parameter with a covariate, and the columns of \code{fit$diagnostics}: \code{check},
+\code{parameter}, \code{value}, \code{limit}, \code{pass} and \code{note}.
 }
 \description{
 An estimated probability of almost exactly 0 or 1 is usually the data running out, not a
@@ -28,24 +27,28 @@ The check has two kinds of row:
 \itemize{
 \item \code{boundary}, one per parameter of \code{fit$estimates}. The value is the estimate's distance to
 the nearer of 0 and 1, and the row fails when that is below \code{distance}.
-\item \code{boundary_slope}, one per coefficient other than an intercept, so only where a formula has
-covariates. The value is the coefficient's standard error times the standard deviation of
-its column of the design, and the row fails when that is above \code{qlogis(1 - distance)}, or
-when the coefficient has no standard error.
+\item \code{boundary_fitted}, one per parameter whose formula has a covariate. It reads every fitted
+value of the parameter: each site's occupancy, each visit's detection. Among those within
+\code{distance} of 0 or 1, the value is the smallest ratio of the fitted logit to its standard
+error, and the row fails when that is below the normal quantile of the fit's level (1.96
+at 95\%), or when such a fitted value has no standard error. With no fitted value that
+close to 0 or 1 the row passes, and its value is \code{NA}.
 }
 
 The second kind is there because, with covariates, the row in \code{fit$estimates} is one value,
-taken at the mean of the covariates, and it can sit well inside 0 and 1 while a slope has
-run away. Where a covariate splits the sites, the species at every site on one side of some
-value and at none on the other, no finite slope fits best (Albert and Anderson 1984): the
-search climbs until it is stopped, and the slope and its standard error are both large.
+taken at the mean of the covariates, and it can sit well inside 0 and 1 while part of the
+model has run away. Where a covariate splits the sites, the species at every site on one
+side of some value and at none on the other, no finite slope fits best (Albert and Anderson
+1984): the search climbs until it is stopped. The same happens to one level of a factor
+when the species was detected at every site, or on every visit, of that level.
 
-The value of a \code{boundary_slope} row is the standard error of the change in the logit across
-one standard deviation of the covariate, so it does not depend on the covariate's units.
-Its limit is \code{distance} carried to the logit scale, 4.6 at the default, so the two kinds of
-row share one number. A slope near zero with an ordinary standard error passes, and so does
-a steep slope the data pin down, even where it puts sites within \code{distance} of 0 or 1. For
-detection the standard deviation is taken over the visits that were made.
+What tells such a fitted value from a real one is its interval. A fitted value of 0.9999
+whose interval, at the fit's level, reaches down past one half says nothing about which side
+of one half the truth is on, and that is the rule: a ratio below the quantile is an interval
+that crosses one half. A steep effect the data pin down also puts sites within \code{distance}
+of 0 or 1, with intervals that stay on their side, and passes. The rule reads fitted values
+and not coefficients, so it does not depend on a covariate's units or on how a factor or a
+polynomial is coded.
 
 A parameter with a failed row of either kind keeps its estimate and reports \code{NA} for \code{se},
 \code{lower} and \code{upper}, in \code{fit$estimates} and from \link[=pk_fit]{predict()}. \code{fit$coefficients}

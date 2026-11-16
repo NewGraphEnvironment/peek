@@ -228,7 +228,6 @@ occupancy_data <- function(y, psi, p, site, visit) {
 
   d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else site)
   d_psi$x_mean <- colMeans(d_psi$x)
-  d_psi$x_sd <- apply(d_psi$x, 2, stats::sd)
 
   # one row per site and visit, sites in order and visits within a site; then the rows of the
   # visits that were made
@@ -241,7 +240,6 @@ occupancy_data <- function(y, psi, p, site, visit) {
   rows_p <- made
   d_p <- design_build(p, drop_unused(long[rows_p, , drop = FALSE]))
   d_p$x_mean <- colMeans(d_p$x)
-  d_p$x_sd <- apply(d_p$x, 2, stats::sd)
   # the design for every site and visit, zero where no visit was made: those rows weigh nothing
   x_all <- matrix(0, n_site * n_visit, ncol(d_p$x), dimnames = list(NULL, colnames(d_p$x)))
   x_all[rows_p, ] <- d_p$x

@@ -149,16 +149,15 @@ test_that("detection that falls by pass biases psi high when one p is fitted", {
   expect_false(peek:::recovery_meets_bar(one_p))
 })
 
-test_that("a covariate that splits the sites: the slope's row flags it where the headline row often does not", {
+test_that("a covariate that splits the sites: the fitted values flag it where the headline row often does not", {
   skip_on_cran()
   skip_if_not_installed("unmarked")
   r <- run_design("split")
   expect_identical(r$errors, 0L)
-  # measured (2026-11-16): the slope's row flagged 1.000 of fits and the headline row 0.649
-  expect_gte(flag_share(r, "boundary_slope: psi:elev"), 0.95)
+  # measured (2026-11-16): the fitted-value row flagged 1.000 of fits and the headline row 0.649
+  expect_gte(flag_share(r, "boundary_fitted: psi"), 0.95)
   expect_lt(flag_share(r, "boundary: psi"), 0.8)
-  # so almost no fit comes back with every check passed (measured: none)
-  expect_gte(flag_share(r, "any"), 0.98)
+  expect_gt(flag_share(r, "boundary_fitted: psi"), flag_share(r, "boundary: psi") + 0.15)
   # detection, which the model does estimate, is recovered: measured +0.001, covered in 0.953
   p <- r$summary
   expect_identical(p$parameter, "p")

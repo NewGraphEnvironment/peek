@@ -53,14 +53,14 @@ fit_part <- function(fit, parameter) {
   )
 }
 
-# The parameters a fit's boundary check flags, by its headline row or by one of its slopes.
+# The parameters a fit's boundary check flags, by its headline row or by its fitted values.
 # What the optimiser returns for such a parameter is where it stopped, so the parameter's rows
 # in `estimates` and from `predict()` carry no standard error and no interval (peek#19). The
 # coefficient table keeps both: they are the evidence.
 boundary_flagged <- function(fit) {
   d <- fit$diagnostics
-  failed <- d$check %in% c("boundary", "boundary_slope") & !is.na(d$pass) & !d$pass
-  unique(sub(":.*$", "", d$parameter[failed]))
+  failed <- d$check %in% c("boundary", "boundary_fitted") & !is.na(d$pass) & !d$pass
+  unique(d$parameter[failed])
 }
 
 #' The fit object: its tables, and predictions from it
