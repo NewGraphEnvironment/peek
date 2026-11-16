@@ -22,14 +22,14 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
   of the same surveys. The owner then decides.
 
 ## Phase 1: The penalised fit, through the package's own fit
-- [ ] `data-raw/recovery_run-penalised.R`: loads the source tree, refuses uncommitted changes to `R/`,
+- [x] `data-raw/recovery_run-penalised.R`: loads the source tree, refuses uncommitted changes to `R/`,
       `DESCRIPTION` or itself (as `recovery_run.R` does), takes `reps` (2000), `interval`
       (`hessian` | `bootstrap`) and `B` (bootstrap resamples).
-- [ ] A wrapper stands in for `unmarked::occu()` inside `pk_fit_occupancy()`
+- [x] A wrapper stands in for `unmarked::occu()` inside `pk_fit_occupancy()`
       (`testthat::with_mocked_bindings(.package = "unmarked")`): `occuPEN(pen.type = "Bayes", lambda)`
       with the same starts; covariance from `solve(optimHess(coef(m), m@nllFun))` (or `nonparboot()`),
       put where `unmarked::vcov()` reads it, and the Hessian in `m@opt$hessian` for the convergence check.
-- [ ] Guards, each shown red by hand and the result logged in `findings.md`
+- [x] Guards, each shown red by hand and the result logged in `findings.md`
       (revised after the plan review, `review-plan.md`):
       (a) the wrapper at `lambda = 0` gives every column of the unmocked run's summary and flags,
       on every design and every survey (a wrapper defect shows on all fits, not one);
@@ -41,15 +41,15 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
       eigenvalue's sign can vary by platform (`R/recovery.R:114-118`): if (c) fails only there,
       that is reported, not worked around;
       (d) the dirty-tree refusal.
-- [ ] Wrapper traps from the review: drop `se`, pass `starts` only when supplied, never call
+- [x] Wrapper traps from the review: drop `se`, pass `starts` only when supplied, never call
       `unmarked::occu` inside. Bootstrap: preserve the seed around `nonparboot()` so surveys match;
       state that it bootstraps both starts, refits from occuPEN's default start only, and is read
       through `m@opt$hessian <- solve(covMatBS)` (so the hessian check reads a bootstrap precision).
 
 ## Phase 2: Designs and lambda, written once
-- [ ] Read every design from `recovery_designs_occupancy()`; add `low_p_psi_0.2` and `low_p_psi_0.8`
+- [x] Read every design from `recovery_designs_occupancy()`; add `low_p_psi_0.2` and `low_p_psi_0.8`
       in the script, with `facts` and a description built from them.
-- [ ] The three lambdas in one named vector with their sd and source page; confirm the quoted lines
+- [x] The three lambdas in one named vector with their sd and source page; confirm the quoted lines
       on BDA3 pp. 418-419 and Rethinking p. 328 against the PDFs.
 
 ## Phase 3: The logged run

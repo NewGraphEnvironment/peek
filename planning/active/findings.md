@@ -77,3 +77,41 @@ Relates to #23, #18
 
 | Error | Resolution |
 |-------|------------|
+
+## Guards shown red by hand (2026-11-16, script at 420b7d5)
+
+Each run is a copy of `data-raw/recovery_run-penalised.R` with one defect put in by `perl`, run
+from the package root; the copy was checked to differ from the committed script before each run.
+
+| guard | defect put in | args | result |
+|---|---|---|---|
+| none | — | `10 hessian 100 low_p` | passes: "stand-in at lambda 0 gives the package's fit on every survey" |
+| (a) stand-in = package's fit | Hessian multiplied by 1.01 | `10 hessian 100 low_p` | red: "low_p, survey 1: the stand-in at lambda 0 does not give the package's fit" |
+| (b) call count | counter stops at 3 | `10 hessian 100 low_p` | red: "the stand-in was called 3 times, not 20" |
+| (b) penalty applied | wrapper always given lambda 0 | `10 hessian 100 low_p` | red: "the penalty at lambda 0.01 moved no estimate" |
+| (c) reproduces recovery.csv | `logged_reps` set to 30, so a 30-survey run is compared | `30` | red: "the unpenalised run does not reproduce the logged one; nothing was written" |
+| (d) dirty tree | script uncommitted | `20 hessian 100 low_p` | red: "commit the changes to R, DESCRIPTION, data-raw/recovery_run-penalised.R first" |
+
+**The first version of guard (a) did not fire.** It compared the lambda-0 run's summary and
+flags with the package's: the 1.01 Hessian defect passed, because a summary holds no interval
+endpoint and at 10 surveys coverage did not move. Fixed at 420b7d5 by comparing each survey's
+targets (estimate, lower, upper) and every diagnostic row, which goes red at survey 1.
+Guard (c) is shown green only by the full logged run.
+
+## Book pages (read from the PDFs, 2026-11-16)
+
+- Rethinking p. 328 (pdf 344), Figure 11.3: "A flat Normal(0,10) prior on the intercept produces a
+  very non-flat prior distribution on the outcome scale. ... A more concentrated Normal(0,1.5) prior
+  produces something more reasonable."
+- BDA3 p. 418 (pdf 428): "our default Cauchy prior distributions with center 0 and scale 10 (for
+  the constant term) and 2.5 (for the coefficient of dose) ... after rescaling x to have mean 0 and
+  standard deviation 0.5." So on the covariate designs, whose columns are not rescaled, sd 2.5 is not
+  the book's prior.
+- BDA3 p. 419 (pdf 429): "independent Cauchy, t7, and normal prior distributions, each with center
+  0 and scale 2.5. All three prior distributions do a reasonable job at stabilizing the estimates".
+
+## Errors Encountered (continued)
+
+| Error | Resolution |
+|-------|------------|
+| A first probe that included `nonparboot()` ran past 2 min with output held by `tail` | Stopped it; split the probe. The bootstrap alone took 0.03 s for B = 10 on one fit, so the slow part was elsewhere in that probe; not chased further, since the split probe answered the question |
