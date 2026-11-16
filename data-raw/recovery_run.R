@@ -125,8 +125,8 @@ if (model == "occupancy") {
   print(starts, row.names = FALSE)
 }
 
-# A short run of every design and every check, which the tests repeat: if a design, the fit
-# behind it or a check has changed since this run, the two differ and the bundle is stale.
+# Two things the tests hold the bundle to (R/recovery.R): this short run of the standard
+# designs and the checks, and, below, a digest of the code that made every number here.
 fingerprint <- get("recovery_fingerprint", ns)(model)
 
 keep_others <- function(path, new) {
@@ -154,7 +154,8 @@ if (!is.null(starts)) keep_others(file.path("research", "recovery_starts.csv"), 
 
 dir.create(file.path("inst", "vignette-data"), recursive = TRUE, showWarnings = FALSE)
 bundle <- list(
-  summary = summary, flags = flags, gof = gof, starts = starts, fingerprint = fingerprint,
+  summary = summary, flags = flags, gof = gof, gof_scenarios = gof_scenarios, starts = starts,
+  fingerprint = fingerprint, digest = get("recovery_code_digest", ns)(model),
   descriptions = vapply(designs, function(d) d$description, character(1)),
   facts = lapply(designs, function(d) d$facts), rule = get0(paste0("recovery_rule_", model), ns),
   bar = recovery_bar,

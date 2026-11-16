@@ -16,14 +16,14 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.align 
 options(digits = 3, width = 80)
 library(peek)
 library(ggplot2)
-# every key this article cites is in its .bib: one added since data-raw/vignette_bib.R last
-# ran would otherwise print as "(key?)"
-source_lines <- readLines(knitr::current_input())
-cited <- unique(unlist(regmatches(
-  source_lines, gregexpr("(?<=\\[@)[A-Za-z][A-Za-z0-9_:.-]*(?=\\])", source_lines, perl = TRUE)
-)))
-in_bib <- sub("^@[A-Za-z]+\\{([^,]+),.*$", "\\1", grep("^@", readLines("occupancy.bib"), value = TRUE))
-stopifnot(length(cited) >= 5, all(cited %in% in_bib))
+# Every key this article cites is in its .bib: one added since data-raw/vignette_bib.R last
+# ran would otherwise print as "(key?)". The keys are read as that script reads them. Outside
+# knitr (the code of this article run as a script) there is no article to read.
+if (!is.null(knitr::current_input())) {
+  cited <- peek:::cited_keys(readLines(knitr::current_input()))
+  in_bib <- sub("^@[A-Za-z]+\\{([^,]+),.*$", "\\1", grep("^@", readLines("occupancy.bib"), value = TRUE))
+  stopifnot(length(cited) >= 5, all(cited %in% in_bib))
+}
 b <- readRDS(system.file("vignette-data", "recovery_occupancy.rds", package = "peek"))
 s <- b$summary
 stopifnot(nrow(s) > 0, all(s$model == "occupancy"), all(s$reps == b$built$reps), all(s$errors == 0))

@@ -88,13 +88,18 @@ one pull request per model, so the pattern is read on one model before it is cop
   before its results exist. A hard case asserts what it is measured to do.
 - **A threshold is never loosened to pass.** A model that misses the bar on a standard design
   goes to the owner with its numbers.
-- **Each test of the package's code is shown red** (`data-raw/recovery_mutate.R`: a row
-  restores one defect and names the tests that must notice it; add a row with every test). A
-  guard that is not a test of `R/` (an article's `stopifnot()`, a script's refusal, the workflow
-  job) is shown red by hand when it is written. **The evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
+- **Tests are shown red, and the script counts which were not** (`data-raw/recovery_mutate.R`:
+  a row restores one defect and names the tests that must notice it; the run ends by listing
+  the tests no row turned red). Add a row with a test, and read that list: a test stays on it
+  only for a reason `research/recovery.md` gives. A guard that is not a test of `R/` (an
+  article's `stopifnot()`, a script's refusal, the workflow job) is shown red by hand when it
+  is written. **The evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
   a standard design misses the bar, into `research/recovery*.csv` and the article's bundle).
-  `tests/testthat/test-recovery-bundle.R` fails when a design, a fit or a check has changed
-  since the bundle was built, so re-run the script after any of them.
+  `tests/testthat/test-recovery-bundle.R` holds the bundle to the code two ways: a digest of
+  the model's source files (`recovery_sources` in `R/recovery.R`), exact, wherever tests run
+  from the source tree; and a short run of the standard designs, which also runs under
+  `R CMD check` and sees less. Re-run the script after any change to those files, and add a
+  new file under `R/` to a model's sources.
 - **One article per model** (`vignettes/<model>.Rmd`), in the order of `occupancy.Rmd`: what it
   estimates, one survey fitted, how close it comes, where it breaks. A number in its prose is
   computed from the bundle or the fit and held by a `stopifnot()`; a survey's sites, visits and

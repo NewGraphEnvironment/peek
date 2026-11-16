@@ -154,3 +154,19 @@ second form is a fact kept twice, where the copies agree because they were typed
 
 A side effect to report: the reviewer pulled the amd64 `rocker/r-ver:4.5.2` image (about 1.35 GB)
 for its emulated run, and round 2's pulled the arm64 one. Neither was removed.
+
+## Code-check round 4 (2026-11-16)
+
+`review-round4.md`: 1 bug, 5 fragile, **every one inside round 3's fixes**. Four rounds, and the
+last three each found the previous round's fixes wanting. What changes from here: each guard
+added or changed is shown red by me, in a copy, before it is committed, and the mutation script
+measures its own claim (it ends by listing the tests no row turned red).
+
+| finding | checked | done |
+|---|---|---|
+| setting a visit covariate to NA where the visit was not made broke `p = ~ poly(x, 2)` (inside fix 2) | true: `poly()` refuses NA | the cell takes the covariate's value at the first visit that was made: a value the data hold, so no level is added and nothing is missing. A test against `unmarked` on likelihood and fitted values; a row |
+| the new goodness-of-fit test could not fail: at 19 simulated surveys the smallest p is exactly 0.05 (inside fix 3) | true by arithmetic | 39 simulated surveys, a line asserting a p below 0.05 is possible, threshold 6 of 20 (0 to 2 measured by the reviewer over six seeds; 20 with the defect) |
+| with the hard designs out, the bundle test no longer saw a change only a hard design or a flagged fit meets, while four sentences said it did (inside fix 1) | the reviewer ran eight mutation rows: all green | a digest of the model's source files, exact, compared wherever tests run from the source tree; the short run stays for `R CMD check`; the four sentences now say which catches what |
+| the scenario check compared three of seven fields (inside fix 4) | true | the bundle keeps the scenarios whole and the test compares them whole |
+| the article's citation check saw only `[@key]`, while the script that writes the `.bib` read four forms (inside fix 6) | true | one reader, `cited_keys()`, in the package, used by both; a test of the four forms; skipped outside knitr |
+| "each test is shown red" was still wider than the rows: nine tests of `R/` reddened by none (inside fix 5) | the reviewer ran all 60 rows per block | a row for each of the nine (73 rows), and the script lists the tests no row turned red |

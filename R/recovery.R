@@ -97,11 +97,19 @@ recovery_run <- function(model, design, reps = 1000, seed = 1) {
   )
 }
 
-# A short run of what a bundle's numbers rest on: each standard design's summary and the share
-# of fits each check flagged, one fit's diagnostics, and for a model with a goodness-of-fit
-# check its statistic on that fit and one bootstrap run. The logged run stores this and
-# `tests/testthat/test-recovery-bundle.R` repeats it, so a fit or a check that has changed
-# since the bundle was built shows as a difference; a changed design shows in its `facts`.
+# Two things hold a bundle to the code it was built from.
+#
+# `recovery_code_digest()` is exact: a digest of the model's source files and the logged-run
+# script, with comments left out. Any change to that code changes it, a hard design's fit and
+# a check that only a flagged fit meets included. It needs the source tree, so it is compared
+# where tests run from one (`devtools::test()`, the mutation script) and not under
+# `R CMD check`, which tests the installed package.
+#
+# `recovery_fingerprint()` is behaviour, and runs everywhere: a short run of each standard
+# design, one fit's diagnostics, and for a model with a goodness-of-fit check its statistic on
+# that fit and one bootstrap run. It catches a change to a standard design's fit or to a check
+# a standard fit meets, and a dependency that fits differently. It does not see a change that
+# only a hard design or a flagged fit exercises; the digest does.
 #
 # Two things here are deliberate. The statistic is kept as a number: a p-value from a few
 # simulated surveys is a rank, and a changed statistic can leave it where it was. And the hard
@@ -123,4 +131,30 @@ recovery_fingerprint <- function(model, reps = 20, seed = 1) {
     diagnostics = fit$diagnostics[c("check", "parameter", "value", "limit", "pass")],
     statistic = statistic, gof = gof
   )
+}
+
+# The source files a model's recovery results depend on, by model, relative to the package
+# root. A file under R/ belongs to some model's list or to `recovery_sources_none`, and
+# `tests/testthat/test-recovery-bundle.R` fails on one that is in neither, so a new file is a
+# decision and not an oversight.
+recovery_sources <- list(
+  occupancy = c(
+    "R/utils.R", "R/fit-object.R", "R/pk_sim_occupancy.R", "R/pk_fit_occupancy.R", "R/pk_diag_convergence.R",
+    "R/pk_diag_boundary.R", "R/pk_diag_sample.R", "R/pk_diag_gof.R", "R/recovery.R", "R/recovery-occupancy.R",
+    "data-raw/recovery_run.R"
+  )
+)
+recovery_sources_none <- "R/peek-package.R"
+
+# A digest of those files as R reads them: parsed and deparsed, so a comment or a blank line
+# changes nothing and any change to the code does. `root` is the package's source directory.
+recovery_code_digest <- function(model, root = ".") {
+  files <- file.path(root, recovery_sources[[model]])
+  absent <- files[!file.exists(files)]
+  if (length(absent)) chk::abort_chk("No source file at ", paste(absent, collapse = ", "), ".")
+  code <- unlist(lapply(files, function(f) c(basename(f), deparse(parse(f, keep.source = FALSE)))))
+  tmp <- tempfile()
+  on.exit(unlink(tmp), add = TRUE)
+  writeLines(code, tmp)
+  unname(tools::md5sum(tmp))
 }

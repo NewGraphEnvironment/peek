@@ -171,8 +171,12 @@ occupancy_data <- function(y, psi, p, site, visit) {
   # with nothing to estimate it: a factor level found only at a site with no visit, or any
   # value, text or number, found only at a visit not made (a placeholder code, say, which
   # `factor()` in a formula would make a level of). Sites with no visit are gone by now, so
-  # their levels are dropped; a visit covariate is set to NA wherever the visit was not made.
+  # their levels are dropped. A visit covariate takes, wherever the visit was not made, its
+  # value at the first visit that was: a value the data already hold, so no level is added, and
+  # not NA, which `poly()` and its like refuse. Those rows of the design are zeroed below and
+  # weigh nothing in the fit.
   made <- as.vector(t(!is.na(y)))
+  fill_unmade <- function(v) replace(v, !made, v[made][1])
   as_factor <- function(v) {
     if (is.character(v)) v <- factor(v)
     if (is.factor(v)) v <- droplevels(v)
@@ -197,7 +201,7 @@ occupancy_data <- function(y, psi, p, site, visit) {
     site[rep(seq_len(n_site), each = n_visit), , drop = FALSE]
   }
   rownames(long) <- NULL
-  for (k in names(visit)) long[[k]] <- as_factor(replace(as.vector(t(visit[[k]])), !made, NA))
+  for (k in names(visit)) long[[k]] <- as_factor(fill_unmade(as.vector(t(visit[[k]]))))
   d_p <- design_build(p, long)
   d_p$x_mean <- colMeans(d_p$x[made, , drop = FALSE])
   d_p$x[!made, ] <- 0

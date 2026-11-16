@@ -14,8 +14,12 @@
 # A row restores a defect in the package's code that a test exists to catch: in the simulator,
 # the fit, the checks, the harness, the designs. It cannot reach the guards that are not
 # tests of `R/`: the article's `stopifnot()`s, the scripts' own refusals and the workflow's job
-# are each shown red by hand where they were written (planning/archive, peek#3). Tests of how
-# a fit prints and of a seed giving the same result twice have no row.
+# are each shown red by hand where they were written (planning/archive, peek#3).
+#
+# The script ends by listing the tests no row turned red, so "every test is shown red" is
+# measured and not claimed. A test left on that list is there for a reason said in
+# research/recovery.md (how a fit prints, a seed giving the same result twice, the naming
+# scheme), or it needs a row.
 #
 # A later model adds its rows to `mutations` (peek#11 to #14).
 #
@@ -77,8 +81,8 @@ mutations <- list(
   list(
     id = "visit-flatten", what = "visit covariates flattened by column, not by site", file = "R/pk_fit_occupancy.R",
     edits = list(c(
-      "long[[k]] <- as_factor(replace(as.vector(t(visit[[k]])), !made, NA))",
-      "long[[k]] <- as_factor(replace(as.vector(visit[[k]]), !made, NA))"
+      "long[[k]] <- as_factor(fill_unmade(as.vector(t(visit[[k]]))))",
+      "long[[k]] <- as_factor(fill_unmade(as.vector(visit[[k]])))"
     )),
     tests = "pk_fit_occupancy"
   ),
@@ -115,8 +119,8 @@ mutations <- list(
     id = "visit-text", what = "a text visit covariate left for unmarked to convert, with its warning",
     file = "R/pk_fit_occupancy.R",
     edits = list(c(
-      "long[[k]] <- as_factor(replace(as.vector(t(visit[[k]])), !made, NA))",
-      "long[[k]] <- replace(as.vector(t(visit[[k]])), !made, NA)"
+      "long[[k]] <- as_factor(fill_unmade(as.vector(t(visit[[k]]))))",
+      "long[[k]] <- fill_unmade(as.vector(t(visit[[k]])))"
     )),
     tests = "pk_fit_occupancy"
   ),
@@ -130,7 +134,7 @@ mutations <- list(
     id = "levels-visit", what = "a value at a visit not made left in the design, as text or through `factor()`",
     file = "R/pk_fit_occupancy.R",
     edits = list(c(
-      "long[[k]] <- as_factor(replace(as.vector(t(visit[[k]])), !made, NA))",
+      "long[[k]] <- as_factor(fill_unmade(as.vector(t(visit[[k]]))))",
       "long[[k]] <- as_factor(as.vector(t(visit[[k]])))"
     )),
     tests = "pk_fit_occupancy"
@@ -359,6 +363,77 @@ mutations <- list(
     file = "R/recovery-occupancy.R",
     edits = list(c("psi = 0.5, p = c(0.6, 0.1),", "psi = 0.5, p = c(0.7, 0.1),")), tests = "recovery-bundle"
   ),
+  # ---- rows added after review round 4
+  list(
+    id = "visit-fill-na", what = "a visit covariate set to NA where the visit was not made, which poly() refuses",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "fill_unmade <- function(v) replace(v, !made, v[made][1])", "fill_unmade <- function(v) replace(v, !made, NA)"
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "predict-newdata", what = "predict() taking new data that is not a data frame", file = "R/fit-object.R",
+    edits = list(c("if (!is.data.frame(newdata)) chk::abort_chk(", "if (FALSE) chk::abort_chk(")),
+    tests = "fit-object"
+  ),
+  list(
+    id = "flag-convergence", what = "the optimiser check always flags", file = "R/pk_diag_convergence.R",
+    edits = list(c("!is.na(code) && code == 0, note)", "FALSE, note)")), tests = "pk_diag_convergence"
+  ),
+  list(
+    id = "flag-sample", what = "the sites-with-detection check always flags", file = "R/pk_fit_occupancy.R",
+    edits = list(c("detected, 1, detected >= 1)", "detected, 1, FALSE)")), tests = "pk_diag_sample"
+  ),
+  list(
+    id = "gof-statistic", what = "the chi-square replaced by an absolute difference", file = "R/pk_fit_occupancy.R",
+    edits = list(c("sum((observed - expected)^2 / expected)", "sum(abs(observed - expected) / expected)")),
+    tests = "pk_diag_gof"
+  ),
+  list(
+    id = "always-data-start", what = "the fit from the data's start kept whatever its likelihood",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"",
+      "if (length(fits) == 2) start <- \"data\""
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "sim-type", what = "the simulated survey returned as doubles", file = "R/pk_sim_occupancy.R",
+    edits = list(c("  storage.mode(y) <- \"integer\"\n", "")), tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "harness-mcse", what = "the harness's Monte Carlo error divided by n, not its root", file = "R/recovery.R",
+    edits = list(c("stats::sd(err) / sqrt(nrow(x))", "stats::sd(err) / nrow(x)")), tests = "recovery$"
+  ),
+  list(
+    id = "harness-one-sided", what = "coverage counted from the interval's lower end alone", file = "R/recovery.R",
+    edits = list(c("& x$lower <= x$truth & x$truth <= x$upper", "& x$lower <= x$truth")), tests = "recovery$"
+  ),
+  list(
+    id = "designs-unknown", what = "an unknown model's designs asked for with no refusal", file = "R/recovery.R",
+    edits = list(c(
+      "if (is.null(f)) chk::abort_chk(\"No recovery designs are defined",
+      "if (FALSE) chk::abort_chk(\"No recovery designs are defined"
+    )),
+    tests = "recovery$"
+  ),
+  list(
+    id = "keys-yaml", what = "an article's YAML header read for citation keys", file = "R/utils.R",
+    edits = list(c("lines[!fence & !yaml])", "lines[!fence])")), tests = "utils"
+  ),
+  list(
+    id = "bundle-hard-moved", what = "a change only a hard design meets, after the bundle was built",
+    file = "R/pk_sim_occupancy.R",
+    edits = list(c("if (turnover > 0) {", "if (FALSE) {")), tests = "recovery-bundle"
+  ),
+  list(
+    id = "bundle-scenario-size", what = "a goodness-of-fit scenario's size changed after the bundle was built",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("sites = 200, visits = 5, psi = 0.9,", "sites = 150, visits = 5, psi = 0.9,")),
+    tests = "recovery-bundle"
+  ),
   # ---- the hard cases made easy, so their tests must notice the design moved
   list(
     id = "rule-loosened", what = "the rule for a standard design loosened to 10 sites",
@@ -401,7 +476,9 @@ run_tests <- function(pkg, filter) {
   code <- sprintf(
     paste0(
       "r <- as.data.frame(devtools::test(%s, filter = %s, reporter = 'silent', stop_on_failure = FALSE));",
-      "cat('RESULT', sum(r$failed), sum(r$error), nrow(r), sum(r$skipped), '\\n')"
+      "cat('RESULT', sum(r$failed), sum(r$error), nrow(r), sum(r$skipped), '\\n');",
+      "bad <- r$failed > 0 | r$error;",
+      "cat(paste0('TEST\\t', ifelse(bad, 'red', 'green'), '\\t', r$file, '\\t', r$test), sep = '\\n')"
     ),
     deparse(pkg), deparse(filter)
   )
@@ -413,7 +490,11 @@ run_tests <- function(pkg, filter) {
     return(list(failed = NA_integer_, error = NA_integer_, tests = 0L, skipped = NA_integer_, crashed = TRUE))
   }
   n <- as.integer(strsplit(line, " ")[[1]][2:5])
-  list(failed = n[1], error = n[2], tests = n[3], skipped = n[4], crashed = FALSE)
+  each <- strsplit(grep("^TEST\t", out, value = TRUE), "\t", fixed = TRUE)
+  name <- vapply(each, function(x) paste0(x[3], ": ", x[4]), "")
+  red <- vapply(each, function(x) x[2] == "red", logical(1))
+  list(failed = n[1], error = n[2], tests = n[3], skipped = n[4], crashed = FALSE,
+       all = unique(name), red = unique(name[red]))
 }
 
 main <- function() {
@@ -456,6 +537,7 @@ main <- function() {
   if (base$crashed || base$tests == 0 || base$failed > 0 || base$error > 0 || base$skipped > 0) {
     stop("the tests do not pass clean with no mutation, so a mutation's failures would mean nothing")
   }
+  reddened <- character()
 
   unnoticed <- character()
   for (m in mutations) {
@@ -474,12 +556,20 @@ main <- function() {
     }
     cat(sprintf("%-22s %-9s %s\n   tests: %s; %s  (%s)\n", m$id, if (noticed) "NOTICED" else "UNNOTICED", m$what,
                 m$tests, outcome, stamp()))
+    if (length(res$red)) cat(paste0("      red: ", res$red), sep = "\n")
+    reddened <- union(reddened, res$red)
     if (!noticed) unnoticed <- c(unnoticed, m$id)
   }
   left <- system2("git", c("-C", shQuote(tmp), "status", "--porcelain"), stdout = TRUE)
   if (length(left)) stop("the copy was left changed: ", paste(left, collapse = "; "))
-  cat(sprintf("\n%d of %d mutations noticed\nfinished %s\n", length(mutations) - length(unnoticed), length(mutations),
-              stamp()))
+  cat(sprintf("\n%d of %d mutations noticed\n", length(mutations) - length(unnoticed), length(mutations)))
+  # The claim this script supports is about tests, so it ends by measuring it: of the tests in
+  # the files the rows name, which did no row turn red?
+  never <- setdiff(base$all, reddened)
+  cat(sprintf("\n%d of %d tests turned red under at least one mutation; %d under none:\n",
+              length(base$all) - length(never), length(base$all), length(never)))
+  if (length(never)) cat(paste0("   ", sort(never)), sep = "\n")
+  cat(sprintf("finished %s\n", stamp()))
   if (length(unnoticed)) cat("UNNOTICED:", paste(unnoticed, collapse = ", "), "\n")
   invisible(unnoticed)
 }

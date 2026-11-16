@@ -311,3 +311,28 @@ test_that("a factor level that occurs only where there is no data costs the fit 
   expect_identical(fit3$diagnostics$pass[1:3], c(TRUE, TRUE, TRUE))
   expect_equal(fit3$coefficients$estimate, fit2$coefficients$estimate, tolerance = 1e-8)
 })
+
+test_that("a formula function that refuses NA still fits when a visit was not made", {
+  skip_if_not_installed("unmarked")
+  # poly() stops on a missing value. The covariate is complete; only the history has gaps.
+  set.seed(22)
+  temp <- matrix(stats::rnorm(80 * 5), 80, 5)
+  y <- pk_sim_occupancy(80, 5, psi = 0.6, p = stats::plogis(-0.4 + 0.8 * temp - 0.3 * temp^2), missing = 0.15)
+  expect_gt(sum(is.na(y)), 20)
+  fit <- pk_fit_occupancy(y, p = ~ poly(temp, 2), visit = list(temp = temp), nsim = 0)
+  expect_identical(fit$coefficients$term[-1], c("(Intercept)", "poly(temp, 2)1", "poly(temp, 2)2"))
+  expect_true(all(is.finite(fit$coefficients$se)))
+  # the same model through unmarked directly: the basis differs (its poly() also sees the
+  # covariate at visits not made), so the likelihood and the fitted values are what must agree
+  m <- occu_direct(~ poly(temp, 2) ~ 1, y, visit = list(temp = temp))
+  expect_equal(fit$loglik, -m@negLogLike, tolerance = 1e-6)
+  p_unmarked <- matrix(unmarked::predict(m, type = "det")$Predicted, 80, 5, byrow = TRUE)
+  expect_equal(fit$fitted$p[!is.na(y)], p_unmarked[!is.na(y)], tolerance = 1e-4)
+  expect_equal(fit$estimates$estimate[1], unname(stats::plogis(unmarked::coef(m)[[1]])), tolerance = 1e-4)
+  # and the covariate itself may be NA where there was no visit
+  temp_na <- temp
+  temp_na[is.na(y)] <- NA
+  fit_na <- pk_fit_occupancy(y, p = ~ poly(temp, 2), visit = list(temp = temp_na), nsim = 0)
+  expect_equal(fit_na$loglik, fit$loglik, tolerance = 1e-6)
+  expect_equal(fit_na$fitted$p[!is.na(y)], fit$fitted$p[!is.na(y)], tolerance = 1e-4)
+})

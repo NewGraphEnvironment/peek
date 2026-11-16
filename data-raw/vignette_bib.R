@@ -27,15 +27,10 @@ literature <- c(
 )
 articles <- c("vignettes/occupancy.Rmd")
 
-# every @key in an article's prose: code chunks, inline R and the YAML header are left out
-keys_cited <- function(rmd) {
-  x <- readLines(rmd, warn = FALSE)
-  fence <- cumsum(grepl("^```", x)) %% 2 == 1 | grepl("^```", x)
-  yaml <- cumsum(x == "---") < 2 & seq_along(x) <= which(x == "---")[2]
-  x <- gsub("`[^`]*`", "", x[!fence & !yaml])
-  keys <- unlist(regmatches(x, gregexpr("(?<![[:alnum:]_])@[[:alnum:]][[:alnum:]_:.-]*[[:alnum:]]", x, perl = TRUE)))
-  sort(unique(sub("^@", "", keys)), method = "radix")
-}
+# every @key in an article's prose, read by the package's own reader, which the article uses
+# when it builds to check itself against the .bib this script writes
+pkgload::load_all(quiet = TRUE)
+keys_cited <- function(rmd) get("cited_keys", asNamespace("peek"))(readLines(rmd, warn = FALSE))
 
 bib_field <- function(name, value) {
   if (is.null(value) || !length(value) || is.na(value) || !nzchar(value)) return(NULL)

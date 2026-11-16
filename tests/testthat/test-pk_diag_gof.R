@@ -108,14 +108,17 @@ test_that("a simulated survey has the data's own visits missing, and the check h
   sim <- peek:::gof_simulate(fit)
   expect_identical(is.na(sim), is.na(fit$data$y))
   expect_true(all(sim %in% c(0L, 1L, NA)))
-  # Where the model holds, with a quarter of visits missing, the check rejects rarely. A
-  # simulated survey with no visit missing is compared in the wrong groups, and every survey
-  # is rejected.
+  # Where the model holds, with a quarter of visits missing, the check rejects rarely: 0 to 2
+  # of 20 surveys over six seeds. A simulated survey with no visit missing is compared in the
+  # wrong groups, and all 20 are rejected. 39 simulated surveys each, so that a p-value can
+  # fall below 0.05 at all: with 19 the smallest possible is exactly 0.05.
+  n_sim <- 39
+  expect_lt(1 / (n_sim + 1), 0.05)
   rejected <- sum(vapply(1:20, function(i) {
     survey <- pk_sim_occupancy(100, 6, psi = 0.5, p = 0.35, missing = 0.25)
-    pk_fit_occupancy(survey, nsim = 19)$diagnostics$value[9] < 0.05
+    pk_fit_occupancy(survey, nsim = n_sim)$diagnostics$value[9] < 0.05
   }, logical(1)))
-  expect_lte(rejected, 4)
+  expect_lte(rejected, 6)
 })
 
 test_that("data the model cannot have produced are rejected", {

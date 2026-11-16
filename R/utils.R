@@ -58,3 +58,17 @@ check_backend <- function(package) {
   }
   invisible(package)
 }
+
+# Every citation key in the prose of an R Markdown article: `[@key]`, `[@a; @b]`, a narrative
+# `@key`, `[see @key, p. 3]`. Code chunks, inline code and the YAML header are left out. The
+# article checks these against its .bib when it builds, and `data-raw/vignette_bib.R` writes
+# the .bib from them, so both read the article the same way.
+cited_keys <- function(lines) {
+  fence <- cumsum(grepl("^```", lines)) %% 2 == 1 | grepl("^```", lines)
+  dashes <- which(lines == "---")
+  yaml <- if (length(dashes) >= 2 && dashes[1] == 1) seq_along(lines) <= dashes[2] else rep(FALSE, length(lines))
+  prose <- gsub("`[^`]*`", "", lines[!fence & !yaml])
+  pattern <- "(?<![[:alnum:]_])@[[:alnum:]][[:alnum:]_:.-]*[[:alnum:]]"
+  keys <- unlist(regmatches(prose, gregexpr(pattern, prose, perl = TRUE)))
+  sort(unique(sub("^@", "", keys)), method = "radix")
+}

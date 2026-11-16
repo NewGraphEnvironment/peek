@@ -1,7 +1,23 @@
-# The article and research/recovery.md read a bundle written by data-raw/recovery_run.R. If a
-# design, the fit behind it or a check has changed since that run, the bundle describes code
-# that is no longer here. The bundle carries a short run of every design and every check
-# (peek:::recovery_fingerprint()); repeating it must give the same numbers.
+# The article and research/recovery.md read a bundle written by data-raw/recovery_run.R. If the
+# code has changed since that run, the bundle describes code that is no longer here. Two
+# checks, in R/recovery.R: a digest of the code itself, exact, compared wherever the tests run
+# from a source tree; and a short run of the standard designs and the checks
+# (peek:::recovery_fingerprint()), which runs everywhere, R CMD check included, and sees less.
+test_that("the occupancy bundle was built from the code as it is now", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  path <- file.path(root, "inst", "vignette-data", "recovery_occupancy.rds")
+  expect_true(file.exists(path))
+  bundle <- readRDS(path)
+  # every file under R/ is in a model's list of sources, or in the list of those in none
+  listed <- c(unlist(peek:::recovery_sources, use.names = FALSE), peek:::recovery_sources_none)
+  expect_setequal(file.path("R", list.files(file.path(root, "R"))), grep("^R/", listed, value = TRUE))
+  # the digest reads code as this R deparses it, so it is compared under the R that built it
+  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+  expect_match(bundle$digest, "^[0-9a-f]{32}$")
+  expect_identical(peek:::recovery_code_digest("occupancy", root), bundle$digest)
+})
+
 test_that("the occupancy bundle was built from the designs, the fit and the checks as they are now", {
   skip_on_cran()
   skip_if_not_installed("unmarked")
@@ -12,18 +28,22 @@ test_that("the occupancy bundle was built from the designs, the fit and the chec
   expect_identical(bundle$descriptions, vapply(designs, function(d) d$description, character(1)))
   expect_identical(bundle$bar, peek:::recovery_bar)
   expect_identical(bundle$rule, peek:::recovery_rule_occupancy)
-  # the goodness-of-fit scenarios the bundle's table was measured on are the package's
+  # the goodness-of-fit scenarios the bundle's table was measured on are the package's, whole
   scenarios <- peek:::recovery_gof_occupancy()
+  expect_identical(bundle$gof_scenarios, scenarios)
   expect_identical(bundle$gof$scenario, names(scenarios))
+  for (field in c("what", "sites", "visits", "psi", "turnover")) {
+    expect_identical(bundle$gof[[field]], unname(vapply(scenarios, function(s) s[[field]], scenarios[[1]][[field]])))
+  }
   shown <- function(s) paste(format(s$p, trim = TRUE), collapse = ", ")
   expect_identical(bundle$gof$p, unname(vapply(scenarios, shown, "")))
-  expect_identical(bundle$gof$turnover, unname(vapply(scenarios, function(s) s$turnover, 0)))
   now <- peek:::recovery_fingerprint("occupancy")
   then <- bundle$fingerprint
   expect_named(then, c("summary", "flags", "diagnostics", "statistic", "gof"))
   # Standard designs only: a hard design's fits sit at psi = 1, where another platform flags a
   # different share with nothing changed. A change of platform moves the last digits here; a
-  # change of fit or check moves the first, and a change of design shows in `facts`, below.
+  # change to a standard design's fit, or to a check a standard fit meets, moves the first. A
+  # change only a hard design or a flagged fit exercises is the digest's to catch, above.
   expect_equal(now$summary, then$summary, tolerance = 1e-4)
   expect_equal(now$flags, then$flags, tolerance = 1e-8)
   expect_equal(now$diagnostics, then$diagnostics, tolerance = 1e-4)
