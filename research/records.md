@@ -1,0 +1,145 @@
+# The detection-record table: its columns, and how each source fills them
+
+**Verified:** 2026-11-16 · **Issues:** #2 · **Produced by:** the reading scripts in peeking at
+`9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`, `fdis_passes.R`, `fdis_functions.R`,
+`goby_occupancy.R`, `pike_occupancy.R`, `andreafsky_to_wi.R`), read for the columns each one
+builds; no reader exists in peek yet, so each mapping is on paper · **Status:** columns settled
+at #2's plan gate (owner, 2026-11-16); the mappings are confirmed or corrected by each
+reader's issue.
+
+## What a row is
+
+A **survey unit** is one stretch of looking: a camera deployment, an electrofishing pass, a PCR
+replicate, an hour of video. It is named by `survey`, `site`, `visit` and `replicate`, and every
+row of a unit carries the same `start`, `end`, `effort` and `effort_unit`.
+
+A row says what one unit found for one taxon: `detected` is 1, 0 or `NA` (looked, and cannot
+say). Where the source records the instant of a detection, the row carries it in `time`, and a
+unit then has one row per detection. A unit that recorded nothing keeps one row with no taxon.
+
+Three states follow, and the steps after the read depend on telling them apart:
+
+| state | in the table | in a history |
+|---|---|---|
+| not surveyed | the unit has no row | `NA` |
+| surveyed, taxon not detected | the unit has rows and none for the taxon, or a row with `detected` 0 | 0 |
+| surveyed, taxon unknown | a row for the taxon with `detected` `NA`, or no row for it and the unit's no-taxon row is `NA` | `NA` |
+
+So a taxon with no row in a unit takes the unit's no-taxon row where there is one, and is
+otherwise not detected. **A reader writes an `NA` row for every taxon a unit could not assess**
+(an assay not run for that species, a catch code that hides it): the table cannot infer it.
+
+## The columns
+
+Written once in `R/records-columns.R`; `tests/testthat/test-pk_records_check.R` holds this
+table to it.
+
+| column | type | may be `NA` | meaning |
+|---|---|---|---|
+| `survey` | text | no | The dataset the unit belongs to. |
+| `site` | text | no | The place whose state is asked about. |
+| `visit` | text | no | One occasion at the site: a deployment, a site visit, a water sample. |
+| `replicate` | text | yes | A repeat within the visit: a pass, a PCR replicate, an hour. |
+| `start` | time | yes | When the unit began, in UTC. |
+| `end` | time | yes | When the unit ended, in UTC. |
+| `effort` | number | yes | How much looking the unit holds, in `effort_unit`. |
+| `effort_unit` | text | yes | The unit of `effort`: `day`, `s`, `hour`. |
+| `time` | time | yes | The instant of the detection, in UTC, where the source has one. |
+| `taxon` | text | yes | The name as the source wrote it. `NA` on a unit's no-taxon row. |
+| `detected` | 0, 1 or `NA` | yes | Whether the unit detected the taxon. |
+| `count` | number | yes | How many were recorded. |
+
+Columns beyond these pass through every step untouched, which is where a second effort
+measure or a source's own identifier rides.
+
+## How each source fills them
+
+### A Wildlife Insights bundle (cameras)
+
+| column | from |
+|---|---|
+| `survey` | the dataset's name, given by the caller |
+| `site` | `deployments.placename`, trimmed; a fuzzed deployment has none and is its own site, keyed by `deployment_id` |
+| `visit` | `deployments.deployment_id` |
+| `replicate` | `NA` |
+| `start`, `end` | `deployments.start_date`, `end_date`, read as UTC wall-clock time |
+| `effort`, `effort_unit` | `end` minus `start`, in `day` |
+| `time` | `images.timestamp` |
+| `taxon` | `images.genus` and `species`, or the label where no taxon is given |
+| `detected` | 1 for each image that is not blank; a deployment with no such image keeps one no-taxon row with 0 |
+| `count` | `images.number_of_objects` |
+
+A camera swapped at one place is two visits at one site. Visits for a history are cut from
+`start` and `end` by a length in days, so a deployment is not itself the repeat.
+
+### Electrofishing passes
+
+| column | from |
+|---|---|
+| `survey` | the dataset's name |
+| `site` | the visit's UTM point |
+| `visit` | the site visit (the first three parts of the export's `KEY`) |
+| `replicate` | the pass, numbered by method then haul |
+| `start`, `end` | the pass date, both |
+| `effort`, `effort_unit` | fishing time, in `s`; fished length and area ride as extra columns |
+| `time` | `NA` |
+| `taxon` | the species code |
+| `detected` | 1 caught, 0 absent, `NA` where another code on the pass hides the species |
+| `count` | the number caught |
+
+A pass where only "no fish caught" is recorded is one no-taxon row with 0. A pass with no
+catch record, or in a visit whose catch is unknown, is one no-taxon row with `NA`.
+
+### eDNA, three levels (tidewater goby)
+
+| column | from |
+|---|---|
+| `site` | the water body |
+| `visit` | the water sample |
+| `replicate` | the PCR replicate, 1 to 6 |
+| `start`, `end`, `time`, `effort` | `NA`: the sheet holds no dates |
+| `taxon` | the one species |
+| `detected` | the PCR result, 0 or 1; a PCR not run has no row |
+
+### eDNA, station by date (northern pike and three other fish)
+
+| column | from |
+|---|---|
+| `site` | the station |
+| `visit` | the date, which is the water sample |
+| `replicate` | the PCR, A to C |
+| `start`, `end` | the date, both |
+| `taxon` | the species |
+| `detected` | the PCR result; a species not assayed at a station and date gets `NA` rows |
+
+### Hourly video counts at a weir
+
+| column | from |
+|---|---|
+| `site` | the weir |
+| `visit` | the season |
+| `replicate` | the hour slot |
+| `start`, `end` | the hour's bounds, moved from local time to UTC |
+| `effort`, `effort_unit` | 1, in `hour` |
+| `time` | `NA`: a count belongs to the hour, not an instant |
+| `taxon` | the species the count code names |
+| `detected`, `count` | 1 and the count where it is above zero, 0 where it is zero, `NA` where the species was not counted that season |
+
+An hour when the video feed was down has no row: it was not surveyed.
+
+## What the columns do not hold, by design
+
+- **Where a site is, and what it is like.** Coordinates, a camera's model and a site's habitat
+  describe the site, not a detection, and go with the covariates (`research/boundary.md`,
+  question 3).
+- **Who or what made the identification**, and how sure it was. A reader decides what counts
+  as a detection before it writes the row.
+- **Local time.** `start`, `end` and `time` are instants in UTC. A model of daily activity
+  (#13) turns them back to local or solar time from the site's position.
+- **Resolved names.** `taxon` is the source's own text (owner, 2026-11-16); a names file from
+  disk is joined by the caller.
+
+No source above needed a column the table lacks. Three things fall to the reader, and each
+reader's issue tests them: the `NA` rows for a taxon a unit could not assess, a detection
+whose `time` falls outside its unit (the check refuses it; the reader drops and reports it),
+and the move from local time to UTC.

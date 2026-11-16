@@ -122,3 +122,20 @@ and `pike_occupancy.R`: about 2,000 lines before tests.
 
 | Error | Resolution |
 |-------|------------|
+
+## Phase 1: the columns stand (2026-11-16)
+
+Five sources mapped on paper in `research/records.md`; none needs a column the table lacks,
+so no question went back to the owner. What the mapping did settle beyond the gate's wording:
+
+- A camera unit has one row per detection instant, so "one row per survey unit and taxon"
+  holds for sources with no instants and is one row per unit, taxon and `time` for cameras.
+- `start` and `end` may be `NA`: the goby sheet holds no dates.
+- A taxon a unit could not assess needs an explicit `NA` row from the reader (pike: species
+  not assayed at a station and date; electrofishing: a blocking code). The table cannot infer it.
+- One effort measure per unit; a second rides as an extra column, which passes through.
+
+A correction to the approved plan: its Verification said no file in a model's
+`recovery_sources` changes. A new file under `R/` must be listed in `recovery_sources_none`
+in `R/recovery.R`, which is itself one of occupancy's sources, so the digest moves and
+`data-raw/recovery_run.R` is re-run in Phase 6.

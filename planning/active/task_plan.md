@@ -69,12 +69,12 @@ Rules carried from peeking, each with a test shown red:
 - a handover that shares only a date is not an overlap (`wi_checks.R`, `effort_overlap`).
 
 ## Phase 1: Fix the columns on paper
-- [ ] Write `research/records.md`: the columns, what a row is, and one mapping table per
+- [x] Write `research/records.md`: the columns, what a row is, and one mapping table per
       source (Wildlife Insights bundle, electrofishing passes, goby eDNA, pike eDNA, weir
       video counts), each source column to its table column, read from peeking's scripts
-- [ ] List what each source cannot express in the columns; none means the columns stand,
+- [x] List what each source cannot express in the columns; none means the columns stand,
       any means one question to the owner (decision 2)
-- [ ] Add the file to `research/README.md`; mark questions 1 and 2 settled in
+- [x] Add the file to `research/README.md`; mark questions 1 and 2 settled in
       `research/boundary.md`
 
 ## Phase 2: The table and its check
