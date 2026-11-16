@@ -156,23 +156,23 @@ reading still looks first; a row the books do not reach is `outside the books`.
       (one row per id: what it does, where, against the books, verdict); a table of the twelve
       starting rows beside what the code does; "What this means for each model" (one paragraph
       each for peek#11 to peek#14); limits of the review; the pages re-read.
-- [ ] The check passes on the file and its log is committed.
+- [x] The check passes on the file and its log is committed.
 - [x] `research/README.md`: its row.
-- [ ] `git diff --stat origin/main...HEAD` touches `research/`, `data-raw/`, `planning/` and
+- [x] `git diff --stat origin/main...HEAD` touches `research/`, `data-raw/`, `planning/` and
       `CLAUDE.md` only.
 
 ## Phase 5: What follows from it
 
-- [ ] After the last review round, not before it (plan review, finding 1: an audit can retract
+- [x] After the last review round, not before it (plan review, finding 1: an audit can retract
       a `should change`), file one issue for each `should change` that no open issue covers, each opening with
       what changes if we do it and what happens if we never do, and name its number in the
       row. Approval of this plan covers filing them; their titles and links are in the final
       report. A verdict that would change what a `pk_fit` carries is filed as a question for
       the owner, with options, not as a decision.
-- [ ] `CLAUDE.md`, "The pattern every model follows": one line sending a model's plan to its
+- [x] `CLAUDE.md`, "The pattern every model follows": one line sending a model's plan to its
       paragraph in the research file, and a bullet only where a verdict changes how a model is
       built without changing occupancy's code.
-- [ ] Count the `should change` rows and the issues named under "What should change"; they
+- [x] Count the `should change` rows and the issues named under "What should change"; they
       must match.
 
 ## Phase 6: Review, archive, pull request
@@ -181,11 +181,11 @@ reading still looks first; a row the books do not reach is `outside the books`.
       written to `planning/active/review-plan.md` and folded in.
 - [ ] The planted defects run again on the finished research file, and the last commit before
       the archive is a fresh passing run of the check with its log (plan review, findings 2, 12).
-- [ ] Each review round returns a verdict for every id (plan review, A3).
-- [ ] `/code-check branch`, three rounds at least, each also a meaning audit: every row
+- [x] Each review round returns a verdict for every id (plan review, A3).
+- [x] `/code-check branch`, three rounds at least, each also a meaning audit: every row
       against the line of code it cites and the page it cites. With the plan review that is four
       reviewer agents or more; the count is in the final report.
-- [ ] `lintr` on the new script; `devtools::test()` once, to show nothing under `R/` moved.
+- [x] `lintr` on the new script; `devtools::test()` once, to show nothing under `R/` moved.
 - [ ] `/planning-archive`, with the archive README's Outcome, Measurement and Evidence.
 - [ ] `/gh-pr-push`. The merge is the owner's.
 

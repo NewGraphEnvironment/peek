@@ -114,6 +114,13 @@ one pull request per model, so the pattern is read on one model before it is cop
   stops at psi = 1 on about 1 survey in 20 of one camera design, so the fit is run from two
   starts (`research/recovery.md`).
 
+**Read against two books before it is copied** (peek#18): `research/bayesian_alignment.md`
+holds every choice in this pattern against *Statistical Rethinking* and *Bayesian Data
+Analysis*, with a verdict each. Before a model's plan, read its paragraph there ("What this
+means for each model") and the issues the review filed (peek#19 to peek#23): four of them are
+questions about what a `pk_fit` carries, and a model that copies the pattern before they are
+answered copies what they ask about.
+
 **How to apply:** start a model from occupancy's files, in this order: tests, simulator, fit,
 its diagnostic methods, its designs, its recovery test, its mutation rows, the logged run, its
 section of `research/recovery.md`, its article. The four model issues share

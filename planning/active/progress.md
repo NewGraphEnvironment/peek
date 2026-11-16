@@ -27,3 +27,5 @@
   review named why guards leaked (a denominator from the guard itself), and every guard is now either held to a
   count from elsewhere or stated as a tripwire. 101 planted defects; 54 of 56 failures seen red, 2 unreachable.
   The loop ends on those two enumerations (`findings.md`), not on a quiet round. Seven reviewer agents in all.
+- Issues filed after the last round: #19, #20, #21, #22 (the six should-change rows) and #23 (a measurement).
+  Their numbers are in the rows; the check passes. `CLAUDE.md` gains the pattern's pointer to the review.

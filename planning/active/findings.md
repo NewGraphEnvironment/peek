@@ -605,3 +605,19 @@ more than its row here.
 
 This is where the code rounds stop. A fourth reviewer would find the next form off a list that
 the file now calls a list.
+
+## The issues filed (2026-11-16, after the last review round)
+
+Each opens with what changes if we do it and what happens if we never do; each was written from
+its row, not from "In brief". All five are attached to the umbrella (peek#9, `track:detection`).
+
+| issue | rows | what it is |
+|---|---|---|
+| #19 | `se_delta`, `boundary_reads_headline` | what a fit reports at a boundary, and what the boundary check reads with covariates; its gate also asks what the covariate headline row should be and what `pass` should mean |
+| #20 | `no_site_state` | the probability that a site holds the species, carried on the fit |
+| #21 | `gof_keeps_missing` | the goodness-of-fit check assumes the visits not made were fixed in advance |
+| #22 | `recovery_gof_off`, `bar_errors_left_out` | the recovery log says what ran |
+| #23 | (`likelihood_no_prior`, a `differs by design`) | a penalised fit measured on the hard designs: a measurement, not a change |
+
+Six `should change` rows, four issues; the check holds each row to its number and to its item
+under "What should change". #23 is not a `should change`: peek is maximum likelihood on purpose.
