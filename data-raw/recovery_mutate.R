@@ -562,7 +562,8 @@ mutations <- list(
     tests = "pk_diag_boundary"
   ),
   list(
-    id = "design-split", what = "the split design given occupancy that changes smoothly", file = "R/recovery-occupancy.R",
+    id = "design-split", what = "the split design given occupancy that changes smoothly",
+    file = "R/recovery-occupancy.R",
     edits = list(c(
       "psi = as.numeric(elev > splits$elev_above), p = splits$p)",
       "psi = stats::plogis(elev - splits$elev_above), p = splits$p)"
