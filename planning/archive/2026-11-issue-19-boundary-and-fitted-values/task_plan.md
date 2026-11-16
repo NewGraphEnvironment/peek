@@ -114,7 +114,7 @@ rule's limit is 4.6, fixed above before any run at it.
 - [x] `git fetch origin && git merge origin/main`, keeping both sides' rows in the shared files (`data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `_pkgdown.yml`, `DESCRIPTION`, `NEWS.md`)
 - [x] If the merge changed a file in `recovery_sources`: re-run the logged run and the mutation table; if it changed any file under `R/`: re-run the alignment check and correct moved lines
 - [x] `/code-check branch`, its fixes as follow-up commits
-- [ ] `/planning-archive`, with `Measurement` and `Evidence` in its README, then `/gh-pr-push`
+- [x] `/planning-archive`, with `Measurement` and `Evidence` in its README, then `/gh-pr-push`
 
 ## Owed at the end (reported, done after merge)
 
@@ -123,10 +123,10 @@ rule's limit is 4.6, fixed above before any run at it.
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
