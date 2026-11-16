@@ -1,7 +1,7 @@
 # What each model is measured to do on simulated surveys
 
-**Verified:** 2026-11-15 · **Issues:** #3 (single-season occupancy, and the method); #11 to #14
-add their models · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
+**Verified:** 2026-11-15; "Each guard shown red" 2026-11-16 · **Issues:** #3 (single-season
+occupancy, and the method); #2 (its mutation rows); #11 to #14 add their models · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv` and
 `recovery_starts.csv`; the tables
 below are written from those by `data-raw/recovery_tables.R` · **Log:**
@@ -205,6 +205,20 @@ twice (3), the naming scheme (2) and DESCRIPTION's tagline (1). The eighth, the 
 record of which designs meet the bar, had no such reason. The reversed-bar row now runs the
 bundle's tests as well, and run that way the test goes red
 (`20261116_recovery_mutate_occupancy_bar-reversed.txt`, at `7e4d0d1`).
+
+The table was run again at `4d80da9` on 2026-11-16, after #2 added 101 rows for the
+detection-record table and the steps after the read (the table's check, events, effort and
+the occupancy history): all 181 defects were noticed, in 54 minutes
+(`data-raw/logs/recovery_run/20261116_02_recovery_mutate_occupancy.txt`), and 145 of the
+suite's 152 tests turned red. The 7 that did not are the seven above. So every test of the
+four new functions is shown red, and none is on the list.
+
+Six of the new rows restore a guard whose input a later line then refuses in other words
+(a table that is not a data frame, a missing column, a visit of zero days, units with no
+dates, two strings for `visit`). Their tests go red on the wording, and the input is refused
+either way. How #2's review got from "a row per guard" to "every documented behaviour tied
+to an expectation that was seen to fail" is in its archive
+(`planning/archive/2026-11-issue-2-detection-record-table/review-close.md`).
 
 What it reaches is a defect in the package's code that a test exists to catch: in the
 simulator, the fit, the checks, the harness and the designs. It cannot reach a guard that is

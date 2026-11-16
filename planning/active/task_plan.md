@@ -104,7 +104,7 @@ Rules carried from peeking, each with a test shown red:
       and in the example
 
 ## Phase 6: Guards shown red, docs, article
-- [ ] One row per new guard in `data-raw/recovery_mutate.R`; run it and read the list of
+- [x] One row per new guard in `data-raw/recovery_mutate.R`; run it and read the list of
       tests no row turned red
 - [x] `vignettes/records.Rmd`: a simulated survey from records to a fitted history, every
       number held by a `stopifnot()`; add it to `_pkgdown.yml`; `pkgdown::check_pkgdown()`
@@ -113,7 +113,7 @@ Rules carried from peeking, each with a test shown red:
 - [x] Re-run `data-raw/recovery_run.R occupancy`: each new file under `R/` is listed in
       `recovery_sources_none` (`R/recovery.R`, an occupancy source), so the digest moved
       (plan review, finding 3)
-- [ ] `research/recovery.md`: a reason for each new test the mutation run leaves on its
+- [x] `research/recovery.md`: a reason for each new test the mutation run leaves on its
       "no row turned red" list (plan review, finding 11)
 
 ## Phase 7: The split, written down
