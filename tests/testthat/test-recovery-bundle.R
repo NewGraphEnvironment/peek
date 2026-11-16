@@ -13,7 +13,7 @@ test_that("the occupancy bundle was built from the designs, the fit and the chec
   expect_identical(bundle$bar, peek:::recovery_bar)
   now <- peek:::recovery_fingerprint("occupancy")
   then <- bundle$fingerprint
-  expect_named(then, c("summary", "flags", "diagnostics", "gof"))
+  expect_named(then, c("summary", "flags", "diagnostics", "statistic", "gof"))
   # a change of platform moves the last digits; a change of design, fit or check moves the first
   expect_equal(now$summary, then$summary, tolerance = 1e-4)
   expect_equal(now$flags, then$flags, tolerance = 1e-8)
@@ -22,6 +22,10 @@ test_that("the occupancy bundle was built from the designs, the fit and the chec
                tolerance = 1e-8)
   expect_identical(nrow(then$gof), 1L)
   expect_false(is.na(then$gof$value))
+  # the statistic itself, since the p-value above is only its rank among 19 simulated surveys
+  expect_true(is.numeric(then$statistic) && length(then$statistic) == 1 && is.finite(then$statistic))
+  expect_equal(now$statistic, then$statistic, tolerance = 1e-6)
+  expect_identical(bundle$facts, lapply(designs, function(d) d$facts))
 })
 
 test_that("the bundle says where it came from, and every standard design in it meets the bar", {

@@ -113,3 +113,23 @@ acted on.
 | the scripts' dirty check missed the script itself and untracked files | true | both covered |
 | `m$issue` partial-matches `issued` | true of a record with no issue | `[[` throughout |
 | the README's output was printed under `digits = 3` | true | the README prints the fit, whose format does not depend on the option |
+
+## Code-check round 2 (2026-11-16)
+
+`review-round2.md`: 2 bugs, 5 fragile; **5 of the 7 inside round 1's fixes**. So from here a quiet
+round does not end the review: the mutation table does, run in full at the last code commit.
+
+The mechanism the five share: a guard written beside a fix was checked for being green, not for
+going red. Three were a proxy for the property (a p-value for a statistic, number membership
+for a description, a line's text for its place in a file), one a fixture that could not reach
+the defect (a test with only an unused text column), one a guard missing its own precondition.
+
+| finding | checked | done |
+|---|---|---|
+| the bundle fingerprint kept a p-value from 19 surveys, which a changed statistic leaves where it was (inside fix 3) | the reviewer restored the defect: test green | the statistic is kept as a number and compared |
+| the text-covariate test only covered a column the model does not use, and its mutation row changed nothing (inside fix 2) | the reviewer removed each conversion: 0 failed | a test with a text site covariate and a text visit covariate the model uses; the empty row replaced by one row per conversion |
+| the article's description check was number membership with no role, and nothing tied a description to its design's arguments (inside fix 7) | true by reading | each design's numbers are written once, in its `facts`; the simulator, the truths, the description and the article's tables all read them; the rule for a standard design is data in the package |
+| the new rule test fitted a model with no `skip_if_not_installed()` (inside fix 7) | true | added |
+| the awk guard kept its second-level key across a new top-level key (inside fix 4) | reproduced with the reviewer's file | reset at each top-level key; eight variants tested, one accepted |
+| the simulator's documentation said a closure-assuming fit "estimates the larger number" (elsewhere) | the package's own table says 0.066 below it | the sentence now says it lands between the two |
+| a factor level found only at a site with no visit, or at a visit not made, cost every standard error (elsewhere) | true by reading; flagged, not silent | levels come from the data the fit keeps; a test for each case; a mutation row for each |

@@ -45,10 +45,12 @@ row <- function(design, parameter) {
   out
 }
 pct <- function(x) sprintf("%.0f%%", 100 * x)
-# The tables describe each survey in the reader's words. Every number in such a description
-# must be a number in the design's own description, which the bundle carries.
-numbers_in <- function(x) regmatches(x, gregexpr("[0-9]+(\\.[0-9]+)?", x))[[1]]
-described <- function(words, design) all(numbers_in(words) %in% numbers_in(b$descriptions[[design]]))
+# The tables describe each survey in the reader's words, around numbers read from the design
+# itself: `f` is each design's sites, visits and true values, as the bundle carries them.
+f <- b$facts
+rule <- b$rule
+say <- function(x) paste(format(x, trim = TRUE, big.mark = ","), collapse = ", ")
+stopifnot(identical(names(f), names(labels)), identical(names(rule), c("sites", "psi_low", "psi_high", "detected")))
 # a bias that rounds to zero is printed without a sign
 signed <- function(x) ifelse(abs(x) < 0.0005, "0.000", sprintf("%+.3f", x))
 
@@ -78,8 +80,8 @@ stopifnot(
 )
 ```
 
-**The answer.** Both numbers are shares between 0 and 1. On simulated surveys of at least 60
-sites, for a species that is neither rare nor nearly everywhere, with enough visits, the
+**The answer.** Both numbers are shares between 0 and 1. On simulated surveys of at least
+`r say(rule[["sites"]])` sites, for a species that is neither rare nor nearly everywhere, with enough visits, the
 estimates land within `r sprintf("%.3f", ceiling(worst_bias * 1000) / 1000)` of the truth on
 average. The interval around each estimate is built to hold the truth 95 times in 100, and
 holds it `r round(100 * cover_lo)` to `r round(100 * cover_hi)` times. Outside that range the
@@ -188,7 +190,8 @@ n_seen <- sum(seen)
 n_missed <- sum(occupied & !seen)
 stopifnot(
   n_seen < n_occupied, n_missed >= 5, n_seen + n_missed == n_occupied, !any(seen & !occupied),
-  n_occupied != 60, abs(n_occupied - 60) <= 6
+  n_occupied != 60, abs(n_occupied - 60) <= 6,
+  identical(dim(y), c(100L, 5L)), all(truth$psi == 0.6), all(truth$p == 0.3)
 )
 ```
 
@@ -281,7 +284,8 @@ knitr::kable(
 )
 ```
 
-All nine pass here. The last one, goodness of fit, uses the fit to simulate 199 surveys and
+All nine pass here. The last one, goodness of fit, uses the fit to simulate
+`r formals(pk_fit_occupancy)$nsim` surveys and
 fails when the real data sit further from the fit than 95 in 100 of them
 [@mackenzie2004AssessingFit]. A check that fails does not stop the fit: the estimates come back
 with the failure beside them, and printing the fit names the checks that failed.
@@ -327,9 +331,11 @@ numbers summarise the result [@morris2019UsingSimulation]:
 stopifnot(abs((1 - 0.7^5) - 0.83) < 0.005)
 ```
 
-The range tested is a rule about the survey, set before any result was seen: at least 60
-sites, a species at 3 to 7 sites in 10, and enough visits that a site holding the species has
-at least an 8 in 10 chance of showing it [@mackenzie2005DesigningOccupancy]. That chance is 1
+The range tested is a rule about the survey, set before any result was seen: at least
+`r say(rule[["sites"]])` sites, a species at `r 10 * rule[["psi_low"]]` to
+`r 10 * rule[["psi_high"]]` sites in 10, and enough visits that a site holding the species has
+at least an `r 10 * rule[["detected"]]` in 10 chance of showing it
+[@mackenzie2005DesigningOccupancy]. That chance is 1
 minus the chance that every visit misses: with a detection of 0.3, five visits give
 1 - 0.7^5^ = 0.83. The surveys in the table below are inside the range. They are held to a bias
 within `r b$bar[["bias"]]` and a coverage of at least `r pct(b$bar[["coverage"]])`.
@@ -338,11 +344,20 @@ within `r b$bar[["bias"]]` and a coverage of at least `r pct(b$bar[["coverage"]]
 # the sixth survey inside the range is the last row of the next section's table, beside the case it fixes
 in_table <- std[std$design != "falling_p_by_pass", ]
 design_words <- c(
-  camera_weeks = "Camera weeks: 100 sites, 8 visits",
-  pcr_visits = "PCR replicates: 175 water samples, 3 replicates each",
-  drops = "Baited camera drops: 138 groups of 4 to 6 drops",
-  long_weak = "Many visits, weak detection: 60 sites, 12 visits",
-  covariates = "With covariates: 150 sites, 8 visits, a tenth of visits not made"
+  camera_weeks = sprintf("Camera weeks: %s sites, %s visits", say(f$camera_weeks$sites), say(f$camera_weeks$visits)),
+  pcr_visits = sprintf(
+    "PCR replicates: %s water samples, %s replicates each", say(f$pcr_visits$sites), say(f$pcr_visits$visits)
+  ),
+  drops = sprintf(
+    "Baited camera drops: %s groups of %s to %s drops", say(f$drops$sites), min(f$drops$visits), max(f$drops$visits)
+  ),
+  long_weak = sprintf(
+    "Many visits, weak detection: %s sites, %s visits", say(f$long_weak$sites), say(f$long_weak$visits)
+  ),
+  covariates = sprintf(
+    "With covariates: %s sites, %s visits, %s of visits not made", say(f$covariates$sites),
+    say(f$covariates$visits), pct(f$covariates$missing)
+  )
 )
 quantity_words <- c(
   psi = "occupancy", p = "detection",
@@ -352,7 +367,7 @@ quantity_words <- c(
 )
 stopifnot(
   identical(names(design_words), unique(in_table$design)), all(in_table$parameter %in% names(quantity_words)),
-  all(mapply(described, design_words, names(design_words)))
+  identical(f$covariates$elev, c(-1, 0, 1)), identical(f$covariates$days_at, c(2, 7))
 )
 tab <- data.frame(
   survey = ifelse(duplicated(in_table$design), "", design_words[in_table$design]),
@@ -382,15 +397,21 @@ clo_used <- row("closure", "psi, against sites ever used")
 fall <- row("falling_p", "psi")
 fixed <- row("falling_p_by_pass", "psi")
 g <- b$gof
-gof_rate <- function(pattern) {
-  out <- g$rejected[grepl(pattern, g$scenario)]
+gof_rate <- function(scenario) {
+  out <- g$rejected[g$scenario == scenario]
   stopifnot(length(out) == 1)
   out
 }
-g_holds <- gof_rate("^model holds")
-g_differs <- gof_rate("^detection differs among sites")
-g_strong <- gof_rate("^detection differs strongly")
-g_closure <- gof_rate("^closure broken")
+g_holds <- gof_rate("holds")
+g_differs <- gof_rate("differs")
+g_strong <- gof_rate("differs_strongly")
+g_closure <- gof_rate("closure")
+# the two detection values of each scenario where detection differs among sites
+split_p <- function(scenario) strsplit(g$p[g$scenario == scenario], ", ", fixed = TRUE)[[1]]
+stopifnot(
+  length(split_p("differs")) == 2, length(split_p("differs_strongly")) == 2, g$p[g$scenario == "holds"] == "0.3",
+  g$turnover[g$scenario == "closure"] > 0, all(g$turnover[g$scenario != "closure"] == 0)
+)
 st <- b$starts
 long_start <- st$kept_from_data[st$design == "long_weak"]
 stopifnot(
@@ -409,11 +430,15 @@ The last row is the one above it fitted correctly, for comparison.
 ```{r table-hard, echo = FALSE}
 hard_tab <- data.frame(
   survey = c(
-    "Low detection, few visits: 100 sites, 3 visits, detection 0.1",
-    "Small survey: 20 sites, 5 visits",
-    "Rare species: occupancy 0.1, 175 sites, 3 visits",
-    "Species moves between visits: whether it is at a site is drawn afresh before a visit with probability 0.3",
-    "Detection falling by pass (0.6, 0.4, 0.2), fitted as if every pass had the same detection",
+    sprintf("Low detection, few visits: %s sites, %s visits, detection %s", say(f$low_p$sites), say(f$low_p$visits),
+            say(f$low_p$p)),
+    sprintf("Small survey: %s sites, %s visits", say(f$small$sites), say(f$small$visits)),
+    sprintf("Rare species: occupancy %s, %s sites, %s visits", say(f$rare$psi), say(f$rare$sites), say(f$rare$visits)),
+    sprintf(
+      "Species moves between visits: whether it is at a site is drawn afresh before a visit with probability %s",
+      say(f$closure$turnover)
+    ),
+    sprintf("Detection falling by pass (%s), fitted as if every pass had the same detection", say(f$falling_p$p)),
     "The same surveys, fitted with a detection for each pass"
   ),
   bias = signed(c(low$bias, small_psi$bias, rare_psi$bias, clo_visit$bias, fall$bias, fixed$bias)),
@@ -421,9 +446,7 @@ hard_tab <- data.frame(
                    fixed$coverage)),
   flagged = pct(vapply(c("low_p", "small", "rare", "closure", "falling_p", "falling_p_by_pass"), flag, numeric(1)))
 )
-stopifnot(all(mapply(
-  described, hard_tab$survey[1:5], c("low_p", "small", "rare", "closure", "falling_p")
-)))
+stopifnot(identical(f$falling_p, f$falling_p_by_pass), f$closure$turnover > 0)
 knitr::kable(
   hard_tab, row.names = FALSE, col.names = c("Survey", "Bias in occupancy", "Coverage", "Fits with a failed check"),
   align = "lrrr",
@@ -454,9 +477,10 @@ knitr::kable(
   case, not tested here: there each pass depends on the one before.
 - **The goodness-of-fit check catches a badly wrong model and often misses a moderately wrong
   one.** Where the model is right it rejects `r pct(g_holds)` of surveys, about the 5% it is
-  built to. Where half the sites have a detection of 0.6 and half 0.1, which the model cannot
-  represent, it rejects `r pct(g_differs)`; where the two halves are at 0.95 and 0.05,
-  `r pct(g_strong)`. Where the species moves between visits it rejects `r pct(g_closure)`. A
+  built to. Where half the sites have a detection of `r split_p("differs")[1]` and half
+  `r split_p("differs")[2]`, which the model cannot represent, it rejects `r pct(g_differs)`;
+  where the two halves are at `r split_p("differs_strongly")[1]` and
+  `r split_p("differs_strongly")[2]`, `r pct(g_strong)`. Where the species moves between visits it rejects `r pct(g_closure)`. A
   pass is not evidence that the model's assumptions hold.
 - **A false answer that every site is occupied.** `unmarked` can stop its search early at an
   occupancy of 1 and report success. `pk_fit_occupancy()` fits a second time from a different

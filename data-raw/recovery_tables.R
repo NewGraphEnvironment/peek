@@ -47,7 +47,9 @@ tables <- list(
   },
   gof = function(model) {
     x <- sources$gof[sources$gof$model == model, ]
-    data.frame(scenario = x$scenario, surveys = x$datasets, `simulated surveys each` = x$nsim,
+    data.frame(scenario = paste0(x$what, ": ", x$sites, " sites, ", x$visits, " visits, psi ", x$psi, ", p ", x$p,
+                                 ifelse(x$turnover > 0, paste0(", state redrawn with probability ", x$turnover), "")),
+               surveys = x$datasets, `simulated surveys each` = x$nsim,
                `rejected at 0.05` = share(x$rejected), `median p` = sprintf("%.2f", x$median_p), check.names = FALSE)
   },
   starts = function(model) {

@@ -81,30 +81,39 @@ cat("\nevery standard design meets the bar at", reps, "replicates\n")
 
 # How often the goodness-of-fit check rejects at 0.05: under the model that was fitted (it
 # should be near 0.05), under detection that differs among sites, and under broken closure.
+# Each scenario's numbers are written once here; the simulator and the table both read them.
 gof_scenarios <- list(
-  `model holds: 100 sites, 8 visits, psi 0.5, p 0.3` = function() pk_sim_occupancy(100, 8, psi = 0.5, p = 0.3),
-  `detection differs among sites: half at p 0.6, half at p 0.1` = function() {
-    pk_sim_occupancy(100, 8, psi = 0.5, p = matrix(rep(c(0.6, 0.1), each = 50), 100, 8))
-  },
-  `detection differs strongly: 200 sites, 5 visits, psi 0.9, half at p 0.95, half at p 0.05` = function() {
-    pk_sim_occupancy(200, 5, psi = 0.9, p = matrix(rep(c(0.95, 0.05), each = 100), 200, 5))
-  },
-  `closure broken: state redrawn before a visit with probability 0.3` = function() {
-    pk_sim_occupancy(100, 8, psi = 0.5, p = 0.3, turnover = 0.3)
-  }
+  holds = list(what = "model holds", sites = 100, visits = 8, psi = 0.5, p = 0.3, turnover = 0),
+  differs = list(what = "detection differs among sites", sites = 100, visits = 8, psi = 0.5, p = c(0.6, 0.1),
+                 turnover = 0),
+  differs_strongly = list(what = "detection differs strongly among sites", sites = 200, visits = 5, psi = 0.9,
+                          p = c(0.95, 0.05), turnover = 0),
+  closure = list(what = "closure broken", sites = 100, visits = 8, psi = 0.5, p = 0.3, turnover = 0.3)
 )
+gof_simulate <- function(s) {
+  # one p for every site, or the sites in equal groups with a p each
+  p <- matrix(rep(s$p, each = s$sites / length(s$p)), s$sites, s$visits)
+  pk_sim_occupancy(s$sites, s$visits, psi = s$psi, p = p, turnover = s$turnover)
+}
 gof <- NULL
 if (model == "occupancy") {
   set.seed(seed)
-  gof <- do.call(rbind, lapply(names(gof_scenarios), function(s) {
+  gof <- do.call(rbind, lapply(names(gof_scenarios), function(k) {
+    s <- gof_scenarios[[k]]
     t0 <- Sys.time()
     p_values <- vapply(seq_len(gof_datasets), function(i) {
-      pk_fit_occupancy(gof_scenarios[[s]](), nsim = gof_nsim)$diagnostics$value[9]
+      d <- pk_fit_occupancy(gof_simulate(s), nsim = gof_nsim)$diagnostics
+      d$value[d$check == "gof"]
     }, numeric(1))
-    out <- data.frame(model = model, scenario = s, datasets = gof_datasets, nsim = gof_nsim,
-                      rejected = mean(p_values < 0.05), median_p = stats::median(p_values))
-    cat(sprintf("\ngof: %s\n   rejected at 0.05 in %.3f of %d surveys, median p %.2f, %.0f s\n", s, out$rejected,
-                gof_datasets, out$median_p, as.numeric(difftime(Sys.time(), t0, units = "secs"))))
+    out <- data.frame(
+      model = model, scenario = k, what = s$what, sites = s$sites, visits = s$visits, psi = s$psi,
+      p = paste(format(s$p, trim = TRUE), collapse = ", "), turnover = s$turnover,
+      datasets = gof_datasets, nsim = gof_nsim, rejected = mean(p_values < 0.05), median_p = stats::median(p_values)
+    )
+    cat(sprintf("\ngof: %s (%d sites, %d visits, psi %s, p %s, turnover %s)\n", s$what, s$sites, s$visits,
+                format(s$psi), out$p, format(s$turnover)))
+    cat(sprintf("   rejected at 0.05 in %.3f of %d surveys, median p %.2f, %.0f s\n", out$rejected, gof_datasets,
+                out$median_p, as.numeric(difftime(Sys.time(), t0, units = "secs"))))
     out
   }))
 }
@@ -132,7 +141,8 @@ fingerprint <- get("recovery_fingerprint", ns)(model)
 keep_others <- function(path, new) {
   if (file.exists(path)) {
     old <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
-    new <- rbind(old[old$model != model, names(new), drop = FALSE], new)
+    others <- old[old$model != model, , drop = FALSE]
+    if (nrow(others)) new <- rbind(others[names(new)], new)
   }
   utils::write.csv(new, path, row.names = FALSE, na = "")
   cat("wrote", path, "\n")
@@ -151,6 +161,7 @@ dir.create(file.path("inst", "vignette-data"), recursive = TRUE, showWarnings = 
 bundle <- list(
   summary = summary, flags = flags, gof = gof, starts = starts, fingerprint = fingerprint,
   descriptions = vapply(designs, function(d) d$description, character(1)),
+  facts = lapply(designs, function(d) d$facts), rule = get0(paste0("recovery_rule_", model), ns),
   bar = recovery_bar,
   built = list(commit = commit, date = stamp(), reps = reps, seed = seed,
                unmarked = as.character(utils::packageVersion("unmarked")), r = R.version.string)

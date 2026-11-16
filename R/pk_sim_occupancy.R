@@ -12,8 +12,8 @@
 #' The model a fit assumes is that a site's state does not change between visits (closure).
 #' `turnover` breaks that on purpose: before each visit after the first, a site's state is
 #' drawn again with that probability. Occupancy at any one visit is still `psi`, but more sites
-#' are used at some point in the survey than are occupied at once, and a fit that assumes
-#' closure estimates the larger number.
+#' are used at some point in the survey than are occupied at once. A fit that assumes closure
+#' then estimates neither number: in simulation it lands between the two.
 #'
 #' @param n_site Number of sites.
 #' @param n_visit Number of visits to each site.

@@ -32,7 +32,7 @@ jobs:
           set -eu
           # The line has to sit under `template:` and then `params:`, where pkgdown reads it:
           # the same line under another key would pass a plain grep and switch nothing on.
-          awk '/^[^ #]/ { top = $0 } /^  [^ #]/ { mid = $0 }
+          awk '/^[^ #]/ { top = $0; mid = "" } /^  [^ #]/ { mid = $0 }
                /^    noindex: true[[:space:]]*$/ && top ~ /^template:[[:space:]]*$/ && mid ~ /^  params:[[:space:]]*$/ { ok = 1 }
                END { exit !ok }' _pkgdown.yml \
             || { echo "_pkgdown.yml has no 'noindex: true' under template: params:"; exit 1; }

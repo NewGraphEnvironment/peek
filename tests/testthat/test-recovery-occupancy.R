@@ -24,10 +24,12 @@ test_that("the designs are the ones the plan fixed, each marked standard or hard
   expect_identical(sort(names(kind)[kind == "hard"]), sort(hard))
 })
 
-# "Standard" is a rule about the survey: at least 60 sites, psi between 0.3 and 0.7, and a
-# probability of at least 0.8 that the visits made detect the species at a site that holds it.
-# Measured here on a survey drawn from each design, from the truth the simulator attaches.
+# "Standard" is a rule about the survey (peek:::recovery_rule_occupancy): enough sites, psi
+# inside a range, and a high enough probability that the visits made detect the species at a
+# site that holds it. Measured here on a survey drawn from each design, from the truth the
+# simulator attaches.
 meets_rule <- function(design) {
+  rule <- peek:::recovery_rule_occupancy
   set.seed(1)
   sim <- peek:::recovery_designs("occupancy")[[design]]$simulate()
   y <- if (is.list(sim)) sim$y else sim
@@ -35,10 +37,16 @@ meets_rule <- function(design) {
   miss <- 1 - truth$p
   miss[is.na(y)] <- 1
   detect_once <- 1 - apply(miss, 1, prod)
-  c(sites = nrow(y) >= 60, psi = mean(truth$psi) >= 0.3 && mean(truth$psi) <= 0.7, detected = mean(detect_once) >= 0.8)
+  c(
+    sites = nrow(y) >= rule[["sites"]],
+    psi = mean(truth$psi) >= rule[["psi_low"]] && mean(truth$psi) <= rule[["psi_high"]],
+    detected = mean(detect_once) >= rule[["detected"]]
+  )
 }
 
 test_that("every standard design meets the rule, and every hard one breaks it or an assumption", {
+  skip_if_not_installed("unmarked")
+  expect_identical(peek:::recovery_rule_occupancy, c(sites = 60, psi_low = 0.3, psi_high = 0.7, detected = 0.8))
   for (design in standard) {
     expect_identical(unname(meets_rule(design)), c(TRUE, TRUE, TRUE), info = design)
   }

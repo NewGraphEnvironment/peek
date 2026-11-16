@@ -90,8 +90,10 @@ one pull request per model, so the pattern is read on one model before it is cop
   `tests/testthat/test-recovery-bundle.R` fails when a design, a fit or a check has changed
   since the bundle was built, so re-run the script after any of them.
 - **One article per model** (`vignettes/<model>.Rmd`), in the order of `occupancy.Rmd`: what it
-  estimates, one survey fitted, how close it comes, where it breaks. Every number in its prose
-  is held by a `stopifnot()`. Its `.bib` is written by `data-raw/vignette_bib.R`.
+  estimates, one survey fitted, how close it comes, where it breaks. A number in its prose is
+  computed from the bundle or the fit and held by a `stopifnot()`; a survey's sites, visits and
+  true values are read from the design's `facts`, never typed. Its `.bib` is written by
+  `data-raw/vignette_bib.R`.
 - **A wrapped package is checked, not trusted.** `unmarked::occu()` from its default start
   stops at psi = 1 on about 1 survey in 20 of one camera design, so the fit is run from two
   starts (`research/recovery.md`).

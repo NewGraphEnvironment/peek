@@ -71,7 +71,8 @@ mutations <- list(
   list(
     id = "visit-flatten", what = "visit covariates flattened by column, not by site", file = "R/pk_fit_occupancy.R",
     edits = list(c(
-      "long[[k]] <- as_factor(as.vector(t(visit[[k]])))", "long[[k]] <- as_factor(as.vector(visit[[k]]))"
+      "long[[k]] <- as_factor(as.vector(t(visit[[k]])), keep = made)",
+      "long[[k]] <- as_factor(as.vector(visit[[k]]), keep = made)"
     )),
     tests = "pk_fit_occupancy"
   ),
@@ -99,12 +100,32 @@ mutations <- list(
     tests = "pk_fit_occupancy"
   ),
   list(
-    id = "unused-covariates", what = "covariates the model does not use passed on to unmarked",
+    id = "site-text", what = "a text site covariate left for unmarked to convert, with its warning",
     file = "R/pk_fit_occupancy.R",
-    edits = list(
-      c("site <- if (length(site_used)) site[site_used] else NULL", "site <- site"),
-      c("visit <- if (length(visit_used)) visit[visit_used] else NULL", "visit <- visit")
-    ),
+    edits = list(c("    site[] <- lapply(site, as_factor)\n", "")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "visit-text", what = "a text visit covariate left for unmarked to convert, with its warning",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "long[[k]] <- as_factor(as.vector(t(visit[[k]])), keep = made)", "long[[k]] <- as.vector(t(visit[[k]]))"
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "levels-site", what = "a factor level kept though it occurs only at a site with no visit",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (is.factor(v)) v <- factor(v, levels = levels(v)[levels(v) %in% v[keep]])", "")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "levels-visit", what = "a factor level kept though it occurs only at a visit not made",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "long[[k]] <- as_factor(as.vector(t(visit[[k]])), keep = made)",
+      "long[[k]] <- as_factor(as.vector(t(visit[[k]])))"
+    )),
     tests = "pk_fit_occupancy"
   ),
   list(
@@ -234,28 +255,36 @@ mutations <- list(
   ),
   list(
     id = "bundle-design-moved", what = "a design changed after the bundle was built", file = "R/recovery-occupancy.R",
-    edits = list(c("psi 0.5, p 0.3\", 100, 8, 0.5, 0.3", "psi 0.5, p 0.3\", 100, 8, 0.5, 0.35")),
+    edits = list(c("\"Camera weeks\", 100, 8, 0.5, 0.3)", "\"Camera weeks\", 100, 8, 0.5, 0.35)")),
     tests = "recovery-bundle"
   ),
   # ---- the hard cases made easy, so their tests must notice the design moved
   list(
+    id = "rule-loosened", what = "the rule for a standard design loosened to 10 sites",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("recovery_rule_occupancy <- c(sites = 60,", "recovery_rule_occupancy <- c(sites = 10,")),
+    tests = "recovery-occupancy"
+  ),
+  list(
     id = "design-low-p", what = "the low-detection design given p 0.5", file = "R/recovery-occupancy.R",
-    edits = list(c("psi 0.5, p 0.1\", 100, 3, 0.5, 0.1)", "psi 0.5, p 0.1\", 100, 3, 0.5, 0.5)")),
+    edits = list(c(
+      "\"Low detection, few visits\", 100, 3, 0.5, 0.1)", "\"Low detection, few visits\", 100, 3, 0.5, 0.5)"
+    )),
     tests = "recovery-occupancy"
   ),
   list(
     id = "design-small", what = "the small design given 200 sites", file = "R/recovery-occupancy.R",
-    edits = list(c("psi 0.5, p 0.3\", 20, 5, 0.5, 0.3)", "psi 0.5, p 0.3\", 200, 5, 0.5, 0.3)")),
+    edits = list(c("\"A small survey\", 20, 5, 0.5, 0.3)", "\"A small survey\", 200, 5, 0.5, 0.3)")),
     tests = "recovery-occupancy"
   ),
   list(
     id = "design-rare", what = "the rare-species design given psi 0.5", file = "R/recovery-occupancy.R",
-    edits = list(c("psi 0.1, p 0.3\", 175, 3, 0.1, 0.3)", "psi 0.1, p 0.3\", 175, 3, 0.5, 0.3)")),
+    edits = list(c("\"A rare species\", 175, 3, 0.1, 0.3)", "\"A rare species\", 175, 3, 0.5, 0.3)")),
     tests = "recovery-occupancy"
   ),
   list(
     id = "design-falling", what = "detection that does not fall by pass", file = "R/recovery-occupancy.R",
-    edits = list(c("falling <- c(0.6, 0.4, 0.2)", "falling <- c(0.4, 0.4, 0.4)")),
+    edits = list(c("psi = 0.7, p = c(0.6, 0.4, 0.2))", "psi = 0.7, p = c(0.4, 0.4, 0.4))")),
     tests = "recovery-occupancy"
   )
 )
@@ -287,6 +316,13 @@ run_tests <- function(pkg, filter) {
 }
 
 main <- function() {
+  # with ids on the command line, only those mutations are run (a quick look; the logged run is all of them)
+  only <- commandArgs(trailingOnly = TRUE)
+  if (length(only)) {
+    known <- vapply(mutations, function(m) m$id, "")
+    if (!all(only %in% known)) stop("no mutation called ", paste(setdiff(only, known), collapse = ", "))
+    mutations <- mutations[known %in% only]
+  }
   depends <- c("R", "tests", file.path("data-raw", "recovery_mutate.R"))
   dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
   if (length(attr(dirty, "status")) || length(dirty)) {

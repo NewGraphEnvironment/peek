@@ -251,3 +251,52 @@ test_that("a site with no visit is left out, with a warning, and its covariates 
   expect_identical(dim(fit$fitted$p), c(57L, 4L))
   expect_identical(fit$data$y, unname(y[-gone, ]), ignore_attr = TRUE)
 })
+
+test_that("text covariates the model uses are read as factors, with no warning from unmarked", {
+  skip_if_not_installed("unmarked")
+  set.seed(20)
+  site <- data.frame(habitat = sample(c("pool", "riffle", "run"), 90, TRUE))
+  method <- matrix(sample(c("net", "trap"), 90 * 4, TRUE), 90, 4)
+  y <- pk_sim_occupancy(
+    90, 4, psi = unname(c(pool = 0.8, riffle = 0.5, run = 0.3)[site$habitat]), p = ifelse(method == "net", 0.5, 0.3)
+  )
+  # the fit and its five goodness-of-fit refits
+  expect_no_warning(
+    fit <- pk_fit_occupancy(y, psi = ~habitat, p = ~method, site = site, visit = list(method = method), nsim = 5)
+  )
+  expect_identical(
+    fit$coefficients$term, c("(Intercept)", "habitatriffle", "habitatrun", "(Intercept)", "methodtrap")
+  )
+  m <- unmarked::occu(~method ~ habitat, unmarked::unmarkedFrameOccu(
+    y = y, siteCovs = data.frame(habitat = factor(site$habitat)),
+    obsCovs = data.frame(method = factor(as.vector(t(method))))
+  ))
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  expect_false(is.na(fit$diagnostics$value[9]))
+})
+
+test_that("a factor level that occurs only where there is no data costs the fit nothing", {
+  skip_if_not_installed("unmarked")
+  set.seed(21)
+  # a site level found only at a site with no visit
+  site <- data.frame(habitat = factor(c(rep(c("pool", "riffle"), 30), "weir")))
+  y <- pk_sim_occupancy(61, 4, psi = 0.6, p = 0.45)
+  y[61, ] <- NA
+  expect_warning(fit <- pk_fit_occupancy(y, psi = ~habitat, site = site, nsim = 0), "1 site with no visit")
+  expect_identical(fit$coefficients$term[fit$coefficients$parameter == "psi"], c("(Intercept)", "habitatriffle"))
+  expect_true(all(is.finite(fit$coefficients$se)))
+  expect_identical(fit$diagnostics$pass[1:3], c(TRUE, TRUE, TRUE))
+  same <- pk_fit_occupancy(y[-61, ], psi = ~habitat, site = droplevels(site[-61, , drop = FALSE]), nsim = 0)
+  expect_equal(fit$coefficients$estimate, same$coefficients$estimate, tolerance = 1e-10)
+
+  # a visit value found only at a visit that was not made
+  method <- matrix(rep(c("net", "trap"), length.out = 60 * 4), 60, 4)
+  y2 <- pk_sim_occupancy(60, 4, psi = 0.6, p = 0.45)
+  y2[5, 2] <- NA
+  method[5, 2] <- "none"
+  fit2 <- pk_fit_occupancy(y2, p = ~method, visit = list(method = method), nsim = 0)
+  expect_identical(fit2$coefficients$term[fit2$coefficients$parameter == "p"], c("(Intercept)", "methodtrap"))
+  expect_true(all(is.finite(fit2$coefficients$se)))
+  expect_identical(fit2$diagnostics$pass[1:3], c(TRUE, TRUE, TRUE))
+  expect_true(is.na(fit2$fitted$p[5, 2]))
+})
