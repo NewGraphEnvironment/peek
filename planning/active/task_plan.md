@@ -49,13 +49,13 @@ refusal change.
 5. **No NEWS line.** The harness is internal, and `/gh-pr-merge` writes the release line.
 
 ## Phase 1: Tests that fail today
-- [ ] `tests/testthat/test-recovery.R`: a stub with two checks, one returning `pass = NA` on every fit.
+- [x] `tests/testthat/test-recovery.R`: a stub with two checks, one returning `pass = NA` on every fit.
   Its `flags` row has `share` NA and `ran` 0, the other check's `ran` is `n_fit`, and `any` is a number.
-- [ ] Same file: a check run on some fits only has `ran` equal to that count, and `share` over `n_fit`.
-- [ ] Same file: `recovery_refused()` refuses a standard row with `errors > 0` that meets the bar,
+- [x] Same file: a check run on some fits only has `ran` equal to that count, and `share` over `n_fit`.
+- [x] Same file: `recovery_refused()` refuses a standard row with `errors > 0` that meets the bar,
   refuses a standard row that misses the bar, passes a sound standard row, and never refuses a hard row.
-- [ ] `expect_named(r$flags, c("check", "share", "ran"))`, and the existing flag test updated for `ran`.
-- [ ] Run them and see them red.
+- [x] `expect_named(r$flags, c("check", "share", "ran"))`, and the existing flag test updated for `ran`.
+- [x] Run them and see them red.
 
 ## Phase 2: Harness, logged-run script and tables
 - [ ] `R/recovery.R`: `recovery_run()` records `ran` per check and sets `share` to NA where `ran == 0`.
