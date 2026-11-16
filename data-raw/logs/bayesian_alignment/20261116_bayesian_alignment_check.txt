@@ -1,5 +1,5 @@
-bayesian_alignment_check 2026-11-16T22:06:59Z
-commit 9956a1dce8ca3a695617b577648170392923d295; research/bayesian_alignment.md md5 fb91b8e67750865c47bdee41bd025f55
+bayesian_alignment_check 2026-11-16T22:19:58Z
+commit 87b70d89c274de22e50c5d1e9d94e3c7d12c81d5; research/bayesian_alignment.md md5 b6b748b2fe107601b9e67a1b8ef87279
 the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
 ok   line 75 mcelreath2020StatisticalRethinking p. 44
@@ -27,8 +27,8 @@ ok   line 384 gelman_etal2013Bayesiandata p. 151
 ok   line 404 mcelreath2020StatisticalRethinking p. 408
 ok   line 406 gelman_etal2013Bayesiandata p. 115
 ok   line 419 mcelreath2020StatisticalRethinking p. 219
-ok   line 583 gelman_etal2013Bayesiandata p. 96
-ok   line 589 gelman_etal2013Bayesiandata p. 90
+ok   line 584 gelman_etal2013Bayesiandata p. 96
+ok   line 590 gelman_etal2013Bayesiandata p. 90
 quotes: 27 checked in research/bayesian_alignment.md
 pages: Rethinking 15 cited, 15 listed
 pages: BDA3 24 cited, 24 listed
