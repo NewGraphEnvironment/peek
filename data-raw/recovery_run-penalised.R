@@ -165,14 +165,25 @@ runs <- lapply(names(designs), function(name) {
   out <- list(ml = ml$value)
   # Guard: the stand-in, unpenalised, is the package's fit on every survey. Only for the
   # Hessian interval, which is what the package's fit computes.
+  # Survey by survey, the quantities held to account (intervals included) and every check's
+  # value: a run's summary holds no interval, so comparing summaries would pass an interval
+  # that is wrong without moving coverage.
   if (interval == "hessian") {
     calls <<- 0L
-    zero <- timed(with_penalty(0, recovery_run(model, arg, reps = reps, seed = seed)))
+    zero <- timed({
+      set.seed(seed)
+      for (r in seq_len(reps)) {
+        sim <- d$simulate()
+        f0 <- tryCatch(suppressWarnings(d$fit(sim)), error = function(e) NULL)
+        f1 <- tryCatch(suppressWarnings(with_penalty(0, d$fit(sim))), error = function(e) NULL)
+        if (is.null(f0) != is.null(f1) ||
+              (!is.null(f0) && (!identical(d$targets(f0, sim), d$targets(f1, sim)) ||
+                                  !identical(f0$diagnostics, f1$diagnostics)))) {
+          stop(name, ", survey ", r, ": the stand-in at lambda 0 does not give the package's fit; nothing was written")
+        }
+      }
+    })
     if (calls != 2L * reps) stop(name, ": the stand-in was called ", calls, " times, not ", 2L * reps)
-    if (!identical(zero$value$summary, ml$value$summary) || !identical(zero$value$flags, ml$value$flags) ||
-          zero$value$errors != ml$value$errors) {
-      stop(name, ": the stand-in at lambda 0 does not give the package's fit; nothing was written")
-    }
     cat(sprintf("   stand-in at lambda 0 gives the package's fit on every survey (%.0f s)\n", zero$secs))
   }
   for (i in seq_len(nrow(penalties))) {
