@@ -32,3 +32,21 @@
   (`R/recovery-occupancy.R`), `test-recovery.R` (the harness on a stub with known bias and
   coverage) and `test-recovery-occupancy.R` (live, 1,000 replicates a design). 399 tests pass
   in 3 min 32 s. Every standard design meets the bar.
+- Phase 4 done. `data-raw/recovery_mutate.R`: 32 of 32 planted defects noticed, 40 min 15 s, at
+  commit `87a0502` (to repeat at the last code commit). `data-raw/recovery_run.R`: 2,000
+  replicates of eleven designs plus the goodness-of-fit and starting-value measurements, 23 min
+  50 s at `ba8b9e1`; every standard design meets the bar. `research/recovery.md` written, its
+  tables by `data-raw/recovery_tables.R`.
+- `falling_p_by_pass` reclassified hard to standard (it meets the rule; found when the article's
+  figure coloured it as outside the range).
+- Phase 5: `vignettes/occupancy.Rmd` and its `.bib` (`data-raw/vignette_bib.R`, literature from
+  Crossref because the Zotero library does not hold it yet); `_pkgdown.yml` with `noindex` and
+  `llm-docs: false`; the workflow deploys behind a guard job, tested four ways. A local site
+  build: 21 pages, all with the no-index tag; no Markdown twins or `llms.txt`; `sitemap.xml` and
+  `search.json` are written and the tag does not cover them. A local build also writes
+  `CLAUDE.html`, which the shared workflow prevents in CI by deleting `CLAUDE.md` first.
+- A blind reader (Plan agent) was given the rendered article: the first pass saw only the
+  figures because the text file had been deleted by a re-render (mine); its figure notes were
+  applied and the full read was sent back to it.
+- Phase 6 done except peek#3's body: CLAUDE.md, research, README, NEWS, and the bodies of #2, #8
+  and #11 to #14.

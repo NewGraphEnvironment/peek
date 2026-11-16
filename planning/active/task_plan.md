@@ -196,6 +196,10 @@ fits with no failed check.
       the model it was fitted with and mostly under strong unmodelled heterogeneity in p.
 - [x] Time the recovery tests with `date -u`; commit.
 
+`falling_p_by_pass` was moved from hard to standard after the article's first figure showed it
+mislabelled: it meets the rule above (150 sites, psi 0.7, 0.81 chance of detection over three
+passes) and is fitted with the model its surveys were drawn from. Six standard designs, five hard.
+
 Measured at 1,000 replicates (2026-11-15), and two expectations above corrected by it:
 every standard design meets the bar (largest bias +0.011, lowest coverage 0.936, no fit
 flagged). Under broken closure psi is **not** close to the share of sites ever used: it is 0.067
@@ -206,7 +210,7 @@ suite takes 3 min 32 s (23:28:30 to 23:32:02 UTC), about 3 min of it these tests
 
 ## Phase 4: Show each guard red, and log the evidence
 
-- [ ] `data-raw/recovery_mutate.R`: in a `git worktree`, restore one defect at a time (psi and
+- [x] `data-raw/recovery_mutate.R`: in a `git worktree`, restore one defect at a time (psi and
       p swapped in the simulation, an 80% interval labelled 95%, estimates left on the logit
       scale, each diagnostic made to always pass, the bar's comparison reversed) and report any
       the tests do not notice. Every mutation is noticed, or the test is fixed until it is.
@@ -215,7 +219,7 @@ suite takes 3 min 32 s (23:28:30 to 23:32:02 UTC), about 3 min of it these tests
       the wrong way and the site rows reversed; the "not run" row dropped; the singular
       covariance left uncaught; the harness dropping flagged fits from its denominators; each
       hard case's direction reversed.
-- [ ] `data-raw/recovery_run.R`: 2,000 replicates of every design, run from a copy under
+- [x] `data-raw/recovery_run.R`: 2,000 replicates of every design, run from a copy under
       `caffeinate`, writing `research/recovery.csv` and
       `data-raw/logs/recovery_run/<yyyymmdd>_recovery_run_occupancy.txt`, with a README in that
       directory. It also writes the bundle the article reads
@@ -224,57 +228,57 @@ suite takes 3 min 32 s (23:28:30 to 23:32:02 UTC), about 3 min of it these tests
       B4: the logged run must hold something). A test holds the bundle's designs identical to
       the package's, so a design changed after the run is noticed, and the run is repeated at
       the last code commit before the PR (review O3).
-- [ ] `research/recovery.md`: the designs, bias and coverage, where occupancy fails and what
+- [x] `research/recovery.md`: the designs, bias and coverage, where occupancy fails and what
       flags it; its header names the script, the log prefix and this issue. Row in
       `research/README.md`.
-- [ ] Commit the logs and the research file.
+- [x] Commit the logs and the research file.
 
 ## Phase 5: The occupancy article, and the site
 
-- [ ] Read soul's `conventions/writing.md`, `readme.md` and `pkgdown-publishing.md` in full.
-- [ ] `vignettes/occupancy.Rmd` (`bookdown::html_vignette2`), in the order every model's article
+- [x] Read soul's `conventions/writing.md`, `readme.md` and `pkgdown-publishing.md` in full.
+- [x] `vignettes/occupancy.Rmd` (`bookdown::html_vignette2`), in the order every model's article
       will follow: what the survey is and what the model estimates; one simulated survey fitted
       live, with its estimates and diagnostics; the recovery results for the designs we run;
       where it breaks and what flags it, last. Every number the prose quotes is held by a
       `stopifnot()` in the chunk that computes it. No footnotes, no `\@ref()`.
-- [ ] `knitr`, `rmarkdown`, `bookdown` and `ggplot2` in `Suggests`; `VignetteBuilder: knitr`.
-- [ ] `_pkgdown.yml`: `template: params: noindex: true` and an `articles:` index. Build the site
+- [x] `knitr`, `rmarkdown`, `bookdown` and `ggplot2` in `Suggests`; `VignetteBuilder: knitr`.
+- [x] `_pkgdown.yml`: `template: params: noindex: true` and an `articles:` index. Build the site
       locally from the installed branch; confirm the no-index tag is in the built pages and that
       no root page beyond the allowed ones is built; delete any `pkgdown/favicon/` churn before
       `git add`.
-- [ ] `.github/workflows/pkgdown.yaml`: `deploy: true`, with the comment rewritten to the
+- [x] `.github/workflows/pkgdown.yaml`: `deploy: true`, with the comment rewritten to the
       owner's decision and its date.
-- [ ] From the plan review (AC4, AC5): list what the build writes beyond the HTML pages (a
+- [x] From the plan review (AC4, AC5): list what the build writes beyond the HTML pages (a
       Markdown twin of each page, `llms.txt`, `sitemap.xml`, `search.json`, `authors.html`) and
       turn off what the config can; the no-index tag covers HTML pages only, and the report to
       the owner says so. A job in the workflow fails the deploy if `noindex: true` leaves
       `_pkgdown.yml`. `pkgdown/favicon/` is tracked, so a local build's churn there is
       restored, not deleted.
-- [ ] Hand the owner the rendered article as a private page that opens on a phone, before the
+- [x] Hand the owner the rendered article as a private page that opens on a phone, before the
       merge.
 
 ## Phase 6: Say what is now true
 
-- [ ] `CLAUDE.md` above the marker: "No functions yet" replaced; the "never deploys" bullet
+- [x] `CLAUDE.md` above the marker: "No functions yet" replaced; the "never deploys" bullet
       becomes "deploys while private, no-index, until peek#8's flip" with the decision, its date
       and what an article may carry; the names table's last column shows the real names; two
       questions open in place of three; the fit object, the harness and the article's order
       named as the pattern the four model issues follow.
-- [ ] `research/dependencies.md`: occupancy's verdict moves from provisional to confirmed or
+- [x] `research/dependencies.md`: occupancy's verdict moves from provisional to confirmed or
       replaced, and multi-scale's to "our own, `goccu()` as oracle", changed in
-      `data-raw/dependencies_candidates.csv` and rewritten by
+      `data-raw/dependencies_tables.py` (where the verdicts are, not the candidates file) and rewritten by
       `python3 data-raw/dependencies_tables.py`; prose read against the tables.
-- [ ] `research/boundary.md`: question 5 settled; the function map's fit rows point at what was
+- [x] `research/boundary.md`: question 5 settled; the function map's fit rows point at what was
       built and at the four issues.
-- [ ] `README.md`: the opening no longer says there are no functions; one short example
+- [x] `README.md`: the opening no longer says there are no functions; one short example
       (simulate, fit, read estimates and diagnostics) with its real output. Tagline unchanged.
-- [ ] `NEWS.md`: one entry.
-- [ ] peek#8's body: flip step 3 becomes "remove `noindex`"; and, if knowledge#216 has not
+- [x] `NEWS.md`: one entry.
+- [x] peek#8's body: flip step 3 becomes "remove `noindex`"; and, if knowledge#216 has not
       landed, the check of `@references` and the articles against the statistics store, with
       the same owed check in knowledge#216's body in words its visibility allows.
-- [ ] peek#2's body: `pk_history_build()` returns the arrays these fits take (gate decision 2).
+- [x] peek#2's body: `pk_history_build()` returns the arrays these fits take (gate decision 2).
 - [ ] peek#3's body re-read against what was built, so it reads correctly when it closes.
-- [ ] From the plan review (O1, O5, G2, and its notes on the four drafts): re-read #11 to #14
+- [x] From the plan review (O1, O5, G2, and its notes on the four drafts): re-read #11 to #14
       against the pattern as built and edit each body: what a model supplies (its estimates
       and interval on its own scale, its sample check, its goodness-of-fit statistic and
       simulator), that its oracle packages go in `Suggests`, the files the four share (so they
@@ -282,9 +286,9 @@ suite takes 3 min 32 s (23:28:30 to 23:32:02 UTC), about 3 min of it these tests
       and the shapes of `sample` and `replicate`; #12 the estimand and a rule for catches that
       do not decline; #13 the paper its rule comes from and the interval type; #14 which iNEXT
       function is wrapped.
-- [ ] `research/boundary.md`: `fdis_catch_per_length` and the AIC comparison rows are named
+- [x] `research/boundary.md`: `fdis_catch_per_length` and the AIC comparison rows are named
       (review G8); the Bayesian checks' row says they wait on a Bayesian backend.
-- [ ] `research/dependencies.md`'s status line and its pointers to "#3" for removal, overlap
+- [x] `research/dependencies.md`'s status line and its pointers to "#3" for removal, overlap
       and richness point at #12 to #14.
 
 ## Owed at the end (reported, done after merge)
@@ -325,6 +329,9 @@ How each change is proved:
 
 ## Issue drafts (filed in Phase 0, in this order)
 
+Filed as #11 to #14 and revised there since (Phase 6); their checkboxes are in those issues, so
+the lists below are plain.
+
 Each body ends with the same `## Decisions` section: gate decisions 1 to 5 above, word for word,
 dated and attributed, plus "follows the pattern peek#3 set: the fit object, the diagnostics
 table, `recovery_run()`, a row per guard in `data-raw/recovery_mutate.R`, a section in
@@ -344,19 +351,19 @@ product form of the same likelihood, equal to `goccu()` to 1e-10 at 8 samples, w
 whether it recovers the truth.
 
 **Plan.**
-- [ ] `pk_sim_multiscale()`: a sites x samples x replicates array from known psi, theta and p,
+- `pk_sim_multiscale()`: a sites x samples x replicates array from known psi, theta and p,
       with unequal samples per site and missing replicates.
-- [ ] `pk_fit_multiscale(y, psi, theta, p, site, sample, replicate)`: the product-form
+- `pk_fit_multiscale(y, psi, theta, p, site, sample, replicate)`: the product-form
       likelihood, optimised with `stats::optim()`. A replicate covariate covers the two-method
       model (`p ~ method`).
-- [ ] Oracle test against `goccu()` at 8 samples: constant, site, sample and replicate
+- Oracle test against `goccu()` at 8 samples: constant, site, sample and replicate
       covariates, missing replicates and whole missing samples; tolerance stated in the test.
-- [ ] GOF: samples with 1, 2, ... k positive replicates against expectation.
-- [ ] Recovery. Standard: 39 sites with 1 to 23 samples and 6 replicates, and a balanced
+- GOF: samples with 1, 2, ... k positive replicates against expectation.
+- Recovery. Standard: 39 sites with 1 to 23 samples and 6 replicates, and a balanced
       40 x 5 x 3; one covariate design on theta. Hard: one sample a site (psi and theta cannot
       be told apart: flagged), theta near 1, 3 replicates with low p.
-- [ ] Fit time at 23 samples logged beside `goccu()`'s at 8, 12 and 16.
-- [ ] Mutation rows, the logged 2,000-replicate run, the research section, the article.
+- Fit time at 23 samples logged beside `goccu()`'s at 8, 12 and 16.
+- Mutation rows, the logged 2,000-replicate run, the research section, the article.
 
 ### Removal estimates for electrofishing passes that show they recover the truth
 
@@ -370,19 +377,19 @@ and nothing shows any removal estimator recovers the truth at the pass counts an
 probabilities we see.
 
 **Plan.**
-- [ ] Machine change, for this issue's gate: install FSA from CRAN as a test oracle
+- Machine change, for this issue's gate: install FSA from CRAN as a test oracle
       (`pak::pak("FSA")`, undo `remove.packages("FSA")`).
-- [ ] `pk_sim_removal()`: sites x passes catches from known abundance and capture probability,
+- `pk_sim_removal()`: sites x passes catches from known abundance and capture probability,
       with p falling across passes for the hard case.
-- [ ] `pk_fit_removal(y)`: our own multinomial likelihood for constant p; one site is one row.
-- [ ] Oracle tests against `FSA::removal()` on single catch vectors and
+- `pk_fit_removal(y)`: our own multinomial likelihood for constant p; one site is one row.
+- Oracle tests against `FSA::removal()` on single catch vectors and
       `unmarked::multinomPois()` across sites; where the estimators differ by definition, the
       test says by how much and why.
-- [ ] Diagnostics: convergence, boundary, a chi-square of catch by pass, and a sample check that
+- Diagnostics: convergence, boundary, a chi-square of catch by pass, and a sample check that
       flags catches that do not decline.
-- [ ] Recovery. Standard: 3 and 4 passes, p 0.4 to 0.7. Hard: 2 passes, p 0.2, small abundance,
+- Recovery. Standard: 3 and 4 passes, p 0.4 to 0.7. Hard: 2 passes, p 0.2, small abundance,
       p falling by pass (abundance biased low; direction asserted).
-- [ ] Mutation rows, the logged run, the research section, the article.
+- Mutation rows, the logged run, the research section, the article.
 
 ### Activity overlap that shows it recovers the truth
 
@@ -395,19 +402,19 @@ in January 2024.
 kernel density on a circle and an integral, small enough to hold and test ourselves.
 
 **Plan.**
-- [ ] Machine change, for this issue's gate: install overlap from CRAN as a test oracle
+- Machine change, for this issue's gate: install overlap from CRAN as a test oracle
       (`pak::pak("overlap")`, undo `remove.packages("overlap")`).
-- [ ] `pk_sim_overlap()`: detection times for two species from known circular densities, with
+- `pk_sim_overlap()`: detection times for two species from known circular densities, with
       the true overlap computed by numerical integration.
-- [ ] `pk_fit_overlap(x, y)`: von Mises kernel densities and the overlap coefficient, with a
+- `pk_fit_overlap(x, y)`: von Mises kernel densities and the overlap coefficient, with a
       bootstrap interval; the estimator for small and for large samples chosen by the rule in
       the cited paper.
-- [ ] Oracle tests: the density against `activity::fitact()`, the coefficient against
+- Oracle tests: the density against `activity::fitact()`, the coefficient against
       `overlap::overlapEst()`; tolerances stated.
-- [ ] Diagnostics: a sample check on detections per species.
-- [ ] Recovery. Standard: 100 and 200 detections each, moderate overlap. Hard: 25 detections,
+- Diagnostics: a sample check on detections per species.
+- Recovery. Standard: 100 and 200 detections each, moderate overlap. Hard: 25 detections,
       sharp two-peaked activity, identical distributions (true overlap 1: biased low, asserted).
-- [ ] Mutation rows, the logged run, the research section, the article.
+- Mutation rows, the logged run, the research section, the article.
 
 ### Richness and coverage that show they recover the truth
 
@@ -419,14 +426,14 @@ lower bound. **If we never do:** richness rests on a package with 2 test files.
 returns on a community like ours when many species are rare.
 
 **Plan.**
-- [ ] `pk_sim_richness()`: a species x units incidence matrix from a known number of species and
+- `pk_sim_richness()`: a species x units incidence matrix from a known number of species and
       known per-species detection, with true sample coverage.
-- [ ] `pk_fit_richness(y)`: wraps iNEXT's incidence estimators; observed and estimated richness
+- `pk_fit_richness(y)`: wraps iNEXT's incidence estimators; observed and estimated richness
       and sample coverage, with intervals.
-- [ ] Diagnostics: a sample check on coverage and on the species seen once and twice.
-- [ ] Recovery. Standard: 30 species over 60 and 150 units, detection spread as in our camera
+- Diagnostics: a sample check on coverage and on the species seen once and twice.
+- Recovery. Standard: 30 species over 60 and 150 units, detection spread as in our camera
       sets. Hard: many rare species (a lower bound: bias at or below zero, low coverage
       flagged), 15 units.
-- [ ] If iNEXT misses the bar on a standard design: the numbers and the choice (our own
+- If iNEXT misses the bar on a standard design: the numbers and the choice (our own
       estimator, a narrower stated range, or reported as a bound) go to the owner.
-- [ ] Mutation rows, the logged run, the research section, the article.
+- Mutation rows, the logged run, the research section, the article.
