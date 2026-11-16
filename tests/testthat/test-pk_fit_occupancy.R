@@ -430,9 +430,16 @@ test_that("a formula that gives a value that is not finite where there is data i
   y <- pk_sim_occupancy(40, 4, psi = 0.6, p = 0.4)
   days <- matrix(3, 40, 4)
   days[2, 3] <- 0
-  expect_error(pk_fit_occupancy(y, p = ~ log(days), visit = list(days = days), nsim = 0), "not finite")
+  # peek's own refusal, naming the part: without it the optimiser stops with "initial value in
+  # 'vmmin' is not finite", which a looser pattern would take for this one
   expect_error(
-    pk_fit_occupancy(y, psi = ~ log(x), site = data.frame(x = c(0, rep(1, 39))), nsim = 0), "not finite"
+    pk_fit_occupancy(y, p = ~ log(days), visit = list(days = days), nsim = 0),
+    "formula for `p` gives a value that is not finite where there is data", fixed = TRUE
   )
-  expect_error(pk_fit_occupancy(y, psi = ~0, nsim = 0), "no term")
+  expect_error(
+    pk_fit_occupancy(y, psi = ~ log(x), site = data.frame(x = c(0, rep(1, 39))), nsim = 0),
+    "formula for `psi` gives a value that is not finite where there is data", fixed = TRUE
+  )
+  expect_error(pk_fit_occupancy(y, psi = ~0, nsim = 0), "formula for `psi` has no term to estimate", fixed = TRUE)
+  expect_error(pk_fit_occupancy(y, p = ~0, nsim = 0), "formula for `p` has no term to estimate", fixed = TRUE)
 })
