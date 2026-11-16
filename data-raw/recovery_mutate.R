@@ -517,7 +517,8 @@ mutations <- list(
   ),
   list(
     id = "rec-columns", what = "a missing column let through", file = "R/pk_records_check.R",
-    edits = list(c("if (!all(present)) paste0(\"It lacks \",", "if (FALSE) paste0(\"It lacks \",")), tests = "pk_records_check"
+    edits = list(c("if (!all(present)) paste0(\"It lacks \",", "if (FALSE) paste0(\"It lacks \",")),
+    tests = "pk_records_check"
   ),
   list(
     id = "rec-types", what = "a column of the wrong type let through", file = "R/pk_records_check.R",
