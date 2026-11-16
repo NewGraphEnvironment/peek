@@ -104,7 +104,7 @@ changes), no article change.
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 
 - Guards (a)-(d) above, each seen red then green, with the commands and outputs in `findings.md`.
