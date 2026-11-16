@@ -58,3 +58,9 @@
   arithmetic, survey definitions in the tables' first column. Its closing questions that ask
   for advice (what to do about an unflagged failure) are left unanswered on purpose: an article
   states what the product does.
+- `devtools::check()` at `2971455`: 0 errors, 0 warnings, 1 note ("No news entries found"),
+  4 min 3 s, tests 219 s. The note is the one `25b36a9` on main fixes (another session, a
+  one-line NEWS heading); main was merged in (`6767696`), not rebased.
+- `/code-check branch` round 1 spawned 2026-11-16 00:52 UTC, findings to `review-round1.md`.
+
+## Session 2026-11-16 (UTC; the same sitting)
