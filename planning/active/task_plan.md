@@ -23,16 +23,18 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
 
 ## Phase 1: The penalised fit, through the package's own fit
 - [x] `data-raw/recovery_run-penalised.R`: loads the source tree, refuses uncommitted changes to `R/`,
-      `DESCRIPTION` or itself (as `recovery_run.R` does), takes `reps` (2000), `interval`
-      (`hessian` | `bootstrap`) and `B` (bootstrap resamples).
+      `DESCRIPTION`, itself, and the two CSVs guard (c) reads (`research/recovery.csv`,
+      `recovery_flags.csv`; added after code-check round 1), takes `reps` (2000), `interval`
+      (`hessian` | `bootstrap`) and `resamples` (bootstrap resamples).
 - [x] A wrapper stands in for `unmarked::occu()` inside `pk_fit_occupancy()`
       (`testthat::with_mocked_bindings(.package = "unmarked")`): `occuPEN(pen.type = "Bayes", lambda)`
       with the same starts; covariance from `solve(optimHess(coef(m), m@nllFun))` (or `nonparboot()`),
       put where `unmarked::vcov()` reads it, and the Hessian in `m@opt$hessian` for the convergence check.
 - [x] Guards, each shown red by hand and the result logged in `findings.md`
       (revised after the plan review, `review-plan.md`):
-      (a) the wrapper at `lambda = 0` gives every column of the unmocked run's summary and flags,
-      on every design and every survey (a wrapper defect shows on all fits, not one);
+      (a) the wrapper at `lambda = 0` gives the package's fit on every survey of every design: each
+      survey's targets (estimate, lower, upper) and every diagnostic row, compared with
+      `identical()` (the first version compared summaries and missed a wrong interval; findings.md);
       (b) the wrapper is called exactly 2 x reps times a design (both starts), and its run's
       errors equal the unmocked run's;
       (c) a full run's unmocked rows reproduce `research/recovery.csv` and `recovery_flags.csv` on
@@ -67,11 +69,13 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
 
 ## Phase 4: The write-up
 - [x] `data-raw/recovery_tables.R` gains a `penalised` table read from the CSV; `research/recovery.md`
-      gains "A penalised fit" with that table, prose read from it (no typed number), the cost if ever
+      gains "A penalised fit" with that table, prose quoting the tables as printed (typed, as `recovery.md`'s prose is; held by review against the CSV), the cost if ever
       adopted (every fit moves; the oracle tests against `occu()` go; every standard design must meet
       the bar again), and that reading the method waits on knowledge#216 with #8. Header line updated.
-      It says the penalty is the books' prior only on intercept-only designs: on `covariates` and
-      `falling_p_by_pass` it falls on raw design columns (unscaled `log(days)`, treatment contrasts).
+      It says which scale is a book's prior for which term (on intercept-only designs sd 10 and 1.5;
+      sd 2.5 is BDA3's coefficient scale put on intercepts), and that on `covariates` and
+      `falling_p_by_pass` the slopes fall on raw design columns (`elev` sd 1, unscaled `log(days)`,
+      treatment contrasts).
 - [x] `research/README.md` row for `recovery_penalised.csv`; the #23 paragraph in
       `research/bayesian_alignment.md` points at the result; re-run
       `Rscript data-raw/bayesian_alignment_check.R` and log it.

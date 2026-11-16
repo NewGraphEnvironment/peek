@@ -240,14 +240,18 @@ measurement and not a change (#23). `data-raw/recovery_run-penalised.R` fits eve
 package's own: the two starts, the checks, and `predict()`.
 
 - **The penalty.** It is a Normal(0, sd) prior on every logit coefficient, intercepts
-  included, and the estimate is its mode. Every penalty therefore pulls occupancy and detection
-  toward one half.
+  included, and the estimate is its mode. It pulls each coefficient toward 0, a probability of
+  one half. The fitted probabilities need not follow, since the mode is joint: on `rare`,
+  detection moves away from one half at every scale.
 - **The three scales,** fixed before any result: sd 10 (BDA3 p. 418, for a constant term),
   2.5 (BDA3 pp. 418-419, for a coefficient) and 1.5 (Rethinking p. 328, for a logit intercept).
+  occuPEN puts one scale on every coefficient. So on an intercept-only design sd 10 and 1.5 are
+  a book's prior for an intercept, and sd 2.5 is BDA3's coefficient scale put on intercepts,
+  a point between them.
 - **The interval** is the normal approximation at the penalised mode, from the Hessian of
   occuPEN's own objective. occuPEN computes none itself; its bootstrap is #31.
 - **Two designs were added for this.** Their surveys are `low_p`'s, with occupancy 0.2 and
-  0.8, because `low_p`'s truth is the one half every penalty pulls toward.
+  0.8, because `low_p`'s truth is one half, the probability every coefficient is pulled toward.
 - **Checked first.** At a penalty of zero, the stand-in gives the package's fit on every
   survey, intervals and checks included. The unpenalised rows of the eleven package designs below
   are `research/recovery.csv`'s, reproduced; the two added designs' rows are new.
@@ -309,37 +313,43 @@ The share of fits each fit puts within 0.01 of 0 or 1, which the boundary check 
 
 What it shows:
 
-- **Inside the range, nothing moves.** Every standard design meets the bar at every penalty.
+- **Inside the range, every design stays inside the bar.** Every standard design meets the bar
+  at every penalty.
   The largest bias is -0.011 (detection at pass 1 of `falling_p_by_pass`, at sd 1.5), and the
   lowest coverage under a penalty 0.943.
 - **The boundary check stops firing.** At sd 2.5 and 1.5 no fit on any design is at the
   boundary. At sd 10 the share is at most 0.002.
-- **The bias moves toward wherever one half is.** The three low-detection designs show it:
+- **On the three low-detection designs, every penalty lowers occupancy and raises detection,
+  whatever the truth.** It removes the fits at occupancy 1 (all of them at sd 2.5 and 1.5),
+  and detection rises with it:
   - At occupancy 0.2, the fits that ran to 1 go, and the bias falls from +0.410 to +0.041 at
     sd 2.5.
   - At 0.5, it falls from +0.122 to -0.025 at sd 2.5 and overshoots to -0.095 at sd 1.5.
   - At 0.8, where a fit at 1 was near the truth, maximum likelihood was within -0.014. The
     penalty drags it to -0.145 at sd 2.5 and -0.222 at sd 1.5, with coverage 0.739.
 
-  No penalty brings all three within the bar, and one that does well at 0.2 does badly at 0.8.
-  Detection is pulled up the same way: +0.042 at sd 1.5 on `low_p`. Its coverage there rises,
-  from 0.722 to 0.962 at sd 2.5.
-- **Where the model is wrong, it does not fix it.** `closure` stays +0.241 above occupancy at
-  a visit at sd 1.5, with coverage 0.030. `falling_p` falls by a third, from +0.057 to +0.039,
-  and stays outside the bar.
+  No penalty brings all three within the bar, and the scale that brings occupancy nearest at
+  0.2 is the one furthest off at 0.8. Detection rises on all three, to +0.042 or more at sd 1.5,
+  outside the bar. On `low_p` its coverage rises from 0.722 to 0.962 at sd 2.5.
+- **Where the model is wrong, it does not fix it.** On `closure`, occupancy against occupancy
+  at a visit falls from +0.273 to +0.241 at sd 1.5, with coverage 0.030, and against the sites
+  ever used it worsens from -0.066 to -0.099. `falling_p` falls by a third, from +0.057 to
+  +0.039, and stays outside the bar.
 - **One hard design comes inside the bar.** `small` falls from +0.039 to +0.009 at sd 1.5, the
   one hard design a penalty brings within the bar (at sd 2.5 it is just outside, +0.021).
   `rare` barely moves, from +0.030 to +0.024.
 
-So a penalty trades a flagged failure for an unflagged bias whose sign depends on the truth.
-With maximum likelihood, 0.281 of `low_p`'s fits are at the edge and say so. With a penalty,
-none is, and the estimate is pulled toward one half whatever the survey holds.
+So at low detection a penalty trades a flagged failure for an unflagged bias whose sign
+depends on the truth and whose size depends on the scale. With maximum likelihood, 0.281 of
+`low_p`'s fits are at the edge and say so. With a penalty, none is, and occupancy is lowered
+whatever the survey holds.
 
 Two limits on the reading:
 
-- On `covariates` and `falling_p_by_pass` the penalty is not the books' prior. It falls on the
-  raw design columns: `log(days)` unscaled, and a contrast for each pass. BDA3 sets its scales
-  after rescaling an input to sd 0.5 (p. 418).
+- On `covariates` and `falling_p_by_pass` the slopes are not on the books' scale either. The
+  penalty falls on the raw design columns: `elev` at sd 1, `log(days)` unscaled, and two
+  treatment contrasts for the passes. BDA3 sets its scales after rescaling an input to sd 0.5
+  (p. 418).
 - occuPEN's penalty is the occupancy literature's, so the method is read against it with #8.
 
 If a penalty were ever adopted, the cost would be:
