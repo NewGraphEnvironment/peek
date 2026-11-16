@@ -80,7 +80,7 @@ refusal change.
   `errors` clause). Each names `recovery$` as its test.
 - [x] Show the script's own refusal red by hand: a copy of `recovery_run.R` given a summary with
   `errors = 1` on a standard row stops with nothing written. Record it in `findings.md`.
-- [ ] (Moved after Phase 4's logged run: the table's baseline runs the bundle tests, which fail until the bundle is rebuilt.) Commit, then run the full table, about 48 min (`Rscript data-raw/recovery_mutate.R 2>&1 | tee
+- [x] (Moved after Phase 4's logged run: the table's baseline runs the bundle tests, which fail until the bundle is rebuilt.) Commit, then run the full table, about 48 min (`Rscript data-raw/recovery_mutate.R 2>&1 | tee
   data-raw/logs/recovery_run/<yyyymmdd>_recovery_mutate_occupancy.txt`). Read its list of tests no row
   turned red against `research/recovery.md`'s reasons.
 
@@ -106,7 +106,7 @@ held to `recovery_refused()` (finding 4); row `harness-share-over-ran` (finding 
 - [x] `devtools::test()` green, including `test-recovery-bundle.R` against the new digest. Commit.
 
 ## Phase 4b: The mutation table (moved here from Phase 3)
-- [ ] With the bundle committed and the suite green: `Rscript data-raw/recovery_mutate.R 2>&1 | tee data-raw/logs/recovery_run/20261116_02_recovery_mutate_occupancy.txt` (about 48 min). Every row noticed; read the "under none" list against `research/recovery.md`'s reasons.
+- [x] With the bundle committed and the suite green: `Rscript data-raw/recovery_mutate.R 2>&1 | tee data-raw/logs/recovery_run/20261116_02_recovery_mutate_occupancy.txt` (about 48 min). Every row noticed; read the "under none" list against `research/recovery.md`'s reasons.
 
 ## Phase 5: The alignment review
 - [x] `research/bayesian_alignment.md`: revise the two rows' text and set their verdicts as in decision

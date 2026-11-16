@@ -78,3 +78,7 @@ Log `data-raw/logs/recovery_run/20261116_02_recovery_run_occupancy.txt`. Every s
 ## The alignment check (2026-11-16, 21:04 UTC, `MD=` set, so no log)
 
 First run: 9 failures, every one expected. `n_pages` read 124 for 123 (the added Rethinking ch. 6, p. 161 in `bar_errors_left_out`; it counts citations, as the review said), and eight rows' `file:line` cells moved (`bar_mean_error`, `bar_coverage`, `bar_mc_error`, `bar_errors_left_out`, `bar_among_the_rest`, `bar_refuses`, `recovery_logged`, `hard_case_measured`). Fixed; second run PASS: 53 rows, aligned 28, differs 9, differs by design 3, no bearing 3, outside the books 6, should change 4; "What should change" 4 rows, 4 named. No prose states the old tallies. The planted-defects run (`bayesian_alignment_mutate.py`) was not re-run: only the check's `choices` anchors and `n_pages` changed, which its fixture overrides.
+
+## The mutation table at c87d6e4 (2026-11-16, 21:04:06 to 21:37:27 UTC)
+
+Log `data-raw/logs/recovery_run/20261116_02_recovery_mutate_occupancy.txt`. Baseline: 105 tests, 0 failed, 0 skipped. 83 of 83 rows noticed; the three new rows each turn their test red (`harness-not-run-zero`, `harness-share-over-ran`, `refuse-ignores-errors`). 98 of 105 tests turned red under at least one row; the 7 under none are the classes `research/recovery.md` already gives reasons for (printing 1, seeds 3, naming 2, tagline 1).
