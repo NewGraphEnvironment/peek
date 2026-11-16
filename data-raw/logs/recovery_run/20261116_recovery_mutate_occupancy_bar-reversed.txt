@@ -1,0 +1,27 @@
+recovery_mutate
+started 2026-11-16T05:26:41Z 
+commit 7e4d0d1c81de5c12fe8e22ecc29b3a98164049ac 
+ 1 mutations
+
+no mutation: 13 tests, 0 failed, 0 errors, 0 skipped  (2026-11-16T05:26:49Z)
+
+bar-reversed           NOTICED   the bar's bias comparison reversed
+   tests: recovery$|recovery-bundle; 6 failed, 0 errors of 13  (2026-11-16T05:26:57Z)
+      red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the bundle says where it came from, and every standard design in it meets the bar
+      red: test-recovery.R: the bar is a comparison that can fail either way
+
+1 of 1 mutations noticed
+
+3 of 13 tests turned red under at least one mutation; 10 under none:
+   test-recovery-bundle.R: the code digest moves with the code and with nothing else
+   test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
+   test-recovery.R: a fit that raised an error is counted apart, and the rest are still summarised
+   test-recovery.R: a fit with no interval counts as not covering
+   test-recovery.R: a model's designs are found by its name, and an unknown name is refused
+   test-recovery.R: a shifted estimate shows its bias, and its sign
+   test-recovery.R: an interval that is too narrow shows as low coverage
+   test-recovery.R: an unbiased estimate with a true 95% interval is reported as that
+   test-recovery.R: flagged fits stay in the totals, and are left out only of the columns that say so
+   test-recovery.R: the same seed gives the same run, and a different seed another
+finished 2026-11-16T05:26:57Z

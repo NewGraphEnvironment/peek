@@ -3,7 +3,8 @@
 **Verified:** 2026-11-15 · **Issues:** #7 (from NewGraphEnvironment/soul#605, rule 1) ·
 **Produced by:** each tool's `NAMESPACE` on its default branch, read through the GitHub API, and
 the `kind: tool` rows of soul's `ecosystem.yml` at `origin/main` · **Status:** settled at #7's
-plan gate; the five open questions below go to the gates of #2, #3, #4 and #5.
+plan gate. Question 5 below was settled at #3's gate (2026-11-15); the other four go to the
+gates of #2, #4 and #5.
 
 ## One subject
 
@@ -86,16 +87,16 @@ peeking's `origin/main` at `9f3efd3`, by the functions each script defines.
 | `fdis_passes.R` | read electrofishing passes | `records`, subject to question 1 |
 | `wi_course_tables.R` | independent events, effort and detection histories by season | `events`, `effort`, `history` |
 | `fdis_functions.R` (`fdis_detect`), `occupancy_by_days.R` | histories from passes; visit length | `history` |
-| `goby_occupancy.R`, `pike_occupancy.R`, `bruv_occupancy.R`, `wi_models.R`, `activity_by_hour.R` | the fits | `fit` |
-| `goccu_check.R` (`sim`, `nll_product`) | a simulation and our own likelihood | `sim`, `fit` |
-| `wi_models.R` (`mcmc_check`), `wi_occupancy_plots.R` (`occ_ppc`) | convergence and posterior predictive checks | `diag` |
+| `goby_occupancy.R`, `pike_occupancy.R`, `bruv_occupancy.R`, `wi_models.R`, `activity_by_hour.R` | the fits | `fit`: single-season occupancy is `pk_fit_occupancy()` (#3); multi-scale occupancy #11, activity overlap #13, richness #14. Removal (#12) has no script in peeking |
+| `goccu_check.R` (`sim`, `nll_product`) | a simulation and our own likelihood | `sim`, `fit` (#11) |
+| `wi_models.R` (`mcmc_check`), `wi_occupancy_plots.R` (`occ_ppc`) | convergence and posterior predictive checks | `diag`, once a Bayesian backend is taken; none is (#3) |
 | `wi_checks.R` (`wi_country_get`, `wi_wdpa_get`), `wi_bundle_read.R` (`wi_public_counts`), `data_fetch.R` | fetch over the network | out: bag |
 | `species_table.R`, `species_taxa.R`, `species_names_check.R` | species names and taxonomy, looked up over the network | out, home not settled: question 2 |
 | `wi_occupancy_plots.R` (the plots), `*_render.R`, `*_bib.R`, `site_*.R`, `deck_text.R`, `references_write.R` | figures, report and site assembly | out: gq, logic#90, or peeking's own |
 | `wi_covariates.R`, `fdis_covariates.R`, `fdis_functions.R` (`fdis_codes_overlay`, `fdis_access_mask`) | join covariates to sites | **no family: question 3** |
 | `wi_write.R` (`write_wi`), `wi_course_tables.R` (`wi_course_tables_write`) | write records out, to a platform's format | **no family: question 4** |
-| `goby_occupancy.R`, `pike_occupancy.R` (`ci`, `fit_row`, `mm_row`), `wi_occupancy_plots.R` (`occ_samples`, `occ_vs_elevation`, `det_vs_effort`) | estimate and prediction tables from a fit | **no family: question 5** |
-| `fdis_functions.R` (`fdis_catch_per_length`) | catch per length of stream fished | **no family: question 5** |
+| `goby_occupancy.R`, `pike_occupancy.R` (`ci`, `fit_row`, `mm_row`), `wi_occupancy_plots.R` (`occ_samples`, `occ_vs_elevation`, `det_vs_effort`) | estimate and prediction tables from a fit | on the fit: `fit$estimates`, `fit$coefficients` and `predict()` (question 5, settled). The model-comparison rows (`fit_row`, `mm_row`) read `fit$aic` |
+| `fdis_functions.R` (`fdis_catch_per_length`) | catch per length of stream fished | **no family.** It is not a table from a fit, so question 5 does not cover it; it goes to #2's gate with the FDIS reader (question 1) |
 
 ## Open questions
 
@@ -110,6 +111,6 @@ peeking's `origin/main` at `9f3efd3`, by the functions each script defines.
    provenance, and three scripts do it. A stem (`covs`, say) is the owner's to add. For #4's gate.
 4. **Writing records out has no family.** #5 has peek publish to Camtrap DP and Darwin Core.
    Either `records` widens to read, check and write, or writers get a stem. For #5's gate.
-5. **Tables made from a fit have no family.** Estimates, intervals and predictions are what
-   "tidy tables" out means. They can be methods on the fit object (`summary()`, `predict()`),
-   which need no name of their own, or functions under a new stem. For #3's gate.
+5. **Settled: tables made from a fit live on the fit** (owner, 2026-11-15, #3's gate). Every
+   fit carries a tidy `estimates` table, a `coefficients` table and a `diagnostics` table, and
+   `predict()` returns a tidy table for covariate values the caller chooses. No eighth stem.

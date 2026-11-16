@@ -1,0 +1,115 @@
+# The harness on a design whose bias and coverage are known by construction, so a harness
+# that miscounts is caught without any model in the way.
+stub_fit <- function(pass = TRUE) {
+  structure(
+    list(diagnostics = data.frame(check = "stub", parameter = NA_character_, pass = pass)),
+    class = "pk_fit"
+  )
+}
+stub_design <- function(shift = 0, half_width = stats::qnorm(0.975), flag_every = 0, fail_every = 0,
+                        no_interval_every = 0) {
+  i <- 0
+  list(
+    kind = "standard", description = "a normal estimate with a known shift",
+    simulate = function() {
+      i <<- i + 1
+      list(i = i, x = stats::rnorm(1))
+    },
+    fit = function(sim) {
+      if (fail_every && sim$i %% fail_every == 0) stop("no fit")
+      stub_fit(pass = !(flag_every && sim$i %% flag_every == 0))
+    },
+    targets = function(fit, sim) {
+      est <- 0.5 + shift + sim$x
+      no_interval <- no_interval_every && sim$i %% no_interval_every == 0
+      data.frame(
+        parameter = "mu", truth = 0.5, estimate = est,
+        lower = if (no_interval) NA_real_ else est - half_width,
+        upper = if (no_interval) NA_real_ else est + half_width
+      )
+    }
+  )
+}
+
+test_that("an unbiased estimate with a true 95% interval is reported as that", {
+  r <- peek:::recovery_run("stub", stub_design(), reps = 4000, seed = 1)
+  s <- r$summary
+  expect_named(s, c("parameter", "truth", "mean", "bias", "mcse", "coverage", "n", "bias_rest", "coverage_rest",
+                    "n_rest"))
+  expect_identical(s$parameter, "mu")
+  expect_identical(s$n, 4000L)
+  expect_lt(abs(s$bias), 4 / sqrt(4000))
+  # as a ratio: expect_equal() with a tolerance compares numbers this small by their absolute
+  # difference, and an error 60 times too small would pass
+  expect_lt(abs(s$mcse * sqrt(4000) - 1), 0.05)
+  expect_lt(abs(s$coverage - 0.95), 4 * sqrt(0.95 * 0.05 / 4000))
+  expect_identical(r$errors, 0L)
+  expect_identical(r$reps, 4000L)
+})
+
+test_that("a shifted estimate shows its bias, and its sign", {
+  up <- peek:::recovery_run("stub", stub_design(shift = 0.3), reps = 2000, seed = 2)$summary
+  down <- peek:::recovery_run("stub", stub_design(shift = -0.3), reps = 2000, seed = 2)$summary
+  # within four Monte Carlo standard errors of the shift put in
+  expect_lt(abs(up$bias - 0.3), 4 / sqrt(2000))
+  expect_lt(abs(down$bias + 0.3), 4 / sqrt(2000))
+  expect_gt(up$bias, 0.2)
+  expect_lt(down$bias, -0.2)
+  expect_equal(up$mean - up$truth, up$bias)
+})
+
+test_that("an interval that is too narrow shows as low coverage", {
+  s <- peek:::recovery_run("stub", stub_design(half_width = stats::qnorm(0.9)), reps = 4000, seed = 3)$summary
+  expect_lt(abs(s$coverage - 0.8), 4 * sqrt(0.8 * 0.2 / 4000))
+})
+
+test_that("a fit with no interval counts as not covering", {
+  s <- peek:::recovery_run("stub", stub_design(half_width = 100, no_interval_every = 4), reps = 400, seed = 4)$summary
+  expect_identical(s$coverage, 0.75)
+  expect_identical(s$n, 400L)
+})
+
+test_that("flagged fits stay in the totals, and are left out only of the columns that say so", {
+  r <- peek:::recovery_run("stub", stub_design(half_width = 100, flag_every = 5), reps = 500, seed = 5)
+  expect_identical(r$summary$n, 500L)
+  expect_identical(r$summary$n_rest, 400L)
+  expect_identical(r$flags$check, c("any", "stub"))
+  expect_identical(r$flags$share, c(0.2, 0.2))
+})
+
+test_that("a fit that raised an error is counted apart, and the rest are still summarised", {
+  r <- peek:::recovery_run("stub", stub_design(fail_every = 10), reps = 300, seed = 6)
+  expect_identical(r$errors, 30L)
+  expect_identical(r$summary$n, 270L)
+})
+
+test_that("the same seed gives the same run, and a different seed another", {
+  a <- peek:::recovery_run("stub", stub_design(), reps = 50, seed = 7)$summary
+  b <- peek:::recovery_run("stub", stub_design(), reps = 50, seed = 7)$summary
+  c2 <- peek:::recovery_run("stub", stub_design(), reps = 50, seed = 8)$summary
+  expect_identical(a, b)
+  expect_false(identical(a$mean, c2$mean))
+})
+
+test_that("the bar is a comparison that can fail either way", {
+  ok <- data.frame(parameter = "mu", bias = 0.019, coverage = 0.90)
+  expect_identical(peek:::recovery_meets_bar(ok), TRUE)
+  expect_identical(peek:::recovery_meets_bar(transform(ok, bias = 0.021)), FALSE)
+  expect_identical(peek:::recovery_meets_bar(transform(ok, bias = -0.021)), FALSE)
+  expect_identical(peek:::recovery_meets_bar(transform(ok, coverage = 0.899)), FALSE)
+  expect_identical(peek:::recovery_meets_bar(transform(ok, bias = NA_real_)), FALSE)
+  both <- rbind(ok, transform(ok, bias = 0.5))
+  expect_identical(peek:::recovery_meets_bar(both), c(TRUE, FALSE))
+})
+
+test_that("a model's designs are found by its name, and an unknown name is refused", {
+  d <- peek:::recovery_designs("occupancy")
+  expect_gt(length(d), 0)
+  for (x in d) {
+    expect_true(x$kind %in% c("standard", "hard"))
+    expect_true(is.function(x$simulate) && is.function(x$fit) && is.function(x$targets))
+    expect_true(is.character(x$description) && nzchar(x$description))
+  }
+  expect_error(peek:::recovery_designs("nonesuch"), "nonesuch")
+  expect_error(peek:::recovery_run("occupancy", "nonesuch", reps = 1), "nonesuch")
+})

@@ -1,0 +1,58 @@
+test_that("a fit that converged passes all three checks", {
+  skip_if_not_installed("unmarked")
+  d <- pk_diag_convergence(fit_plain())
+  expect_named(d, diag_cols)
+  expect_identical(d$check, c("optimiser", "hessian", "standard_errors"))
+  expect_identical(d$pass, c(TRUE, TRUE, TRUE))
+  expect_identical(d$value[1], 0)
+  expect_gt(d$value[2], d$limit[2])
+  expect_identical(d$value[3], 0)
+})
+
+test_that("an optimiser that did not converge fails the first check, and says what it reported", {
+  skip_if_not_installed("unmarked")
+  fit <- fit_plain()
+  fit$convergence$code <- 1L
+  fit$convergence$warnings <- "iteration limit reached"
+  d <- pk_diag_convergence(fit)
+  expect_identical(d$pass, c(FALSE, TRUE, TRUE))
+  expect_identical(d$value[1], 1)
+  expect_match(d$note[1], "iteration limit reached")
+})
+
+test_that("a Hessian that is not positive definite fails the second check", {
+  skip_if_not_installed("unmarked")
+  fit <- fit_plain()
+  fit$convergence$hessian <- matrix(c(1, 0, 0, -1), 2)
+  expect_identical(pk_diag_convergence(fit)$pass, c(TRUE, FALSE, TRUE))
+  fit$convergence$hessian <- matrix(c(1, 0, 0, 1e-9), 2)
+  expect_identical(pk_diag_convergence(fit)$pass, c(TRUE, FALSE, TRUE))
+  fit$convergence$hessian <- matrix(NA_real_, 2, 2)
+  d <- pk_diag_convergence(fit)
+  expect_identical(d$pass, c(TRUE, FALSE, TRUE))
+  expect_true(is.na(d$value[2]))
+  fit$convergence$hessian <- NULL
+  expect_identical(pk_diag_convergence(fit)$pass, c(TRUE, FALSE, TRUE))
+})
+
+test_that("a standard error that is not finite fails the third check, and is counted", {
+  skip_if_not_installed("unmarked")
+  fit <- fit_plain()
+  fit$coefficients$se[2] <- NA_real_
+  d <- pk_diag_convergence(fit)
+  expect_identical(d$pass, c(TRUE, TRUE, FALSE))
+  expect_identical(d$value[3], 1)
+})
+
+test_that("a survey where every visit detected the species comes back flagged, not as an error", {
+  skip_if_not_installed("unmarked")
+  fit <- pk_fit_occupancy(matrix(1L, 20, 4), nsim = 0)
+  d <- pk_diag_convergence(fit)
+  expect_false(all(d$pass))
+  expect_true(any(!fit$diagnostics$pass, na.rm = TRUE))
+})
+
+test_that("only a fit is accepted", {
+  expect_error(pk_diag_convergence(list(model = "occupancy")), "pk_fit_")
+  expect_error(pk_diag_convergence(matrix(0, 2, 2)), "pk_fit_")
+})

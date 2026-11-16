@@ -1,21 +1,27 @@
 # The packages peek could build on: use, wrap or build
 
 **Verified:** 2026-11-15 · **Issues:** #7 (first worked example of the dependency rule proposed in
-soul); it feeds #2, #3 and #5 · **Produced by:** `data-raw/dependencies_measure.R` over
+soul); it feeds #2, #3, #5 and #11 to #14 · **Produced by:** `data-raw/dependencies_measure.R` over
 `data-raw/dependencies_candidates.csv`, which writes `dependencies.csv`; the tables below are
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
 `data-raw/logs/dependencies_measure/20261115_*` · **Status:** reading, simulation and argument
-checks settled; every fitting verdict is provisional until #3's recovery test.
+checks settled. Single-season occupancy is confirmed by its recovery test (#3, `recovery.md`),
+and multi-scale occupancy became our own there; the removal, overlap and richness verdicts are
+provisional until theirs (#12 to #14).
 
 ## What was decided
 
 peek takes two dependencies now: **chk** for argument checks and our own **crate** for the
 detection-record schema. It takes **camtrapdp** if #5 decides peek reads Camtrap DP. For
-fitting it wraps **unmarked** (occupancy, multi-scale occupancy) and **iNEXT** (richness and
-coverage), and builds its own removal and activity-overlap estimators, each tested against the
-published package it replaces. All four fitting choices are provisional: #3 simulates surveys
-from known values, and a package that does not recover them is replaced whatever it scored
-here. Readers, events, effort, detection histories and simulations are our own.
+fitting it wraps **unmarked** for single-season occupancy and **iNEXT** for richness and
+coverage, and builds its own multi-scale occupancy, removal and activity-overlap estimators, each
+tested against the published package it replaces. #3's recovery test confirmed unmarked for
+occupancy, with one change: from its default starting values `occu()` stops at psi = 1 on about
+1 survey in 20 of one camera design, so peek runs it from two starts (`recovery.md`). Multi-scale
+became our own in #3, because `goccu()` cannot fit the 23 samples a site our eDNA design has
+(#11). The removal, overlap and richness choices stay provisional: #12 to #14 each simulate
+surveys from known values, and a package that does not recover them is replaced whatever it
+scored here. Readers, events, effort, detection histories and simulations are our own.
 
 The rule below bars about half of the 47 packages measured from being used directly; its
 table counts them and says which. None of the five named above is among them, and each of the
@@ -152,9 +158,9 @@ its visibility. Every candidate with a repo is public.
 <!-- table: fitting -->
 | package | CRAN: version, published; checks | downloads in a year; CRAN packages that need it | licence | commits by people (authors) in 12 months | test files; coverage | outside issues and pull requests answered; median days | packages it installs; what else it needs | ruled out of use by | verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| unmarked | 1.5.2, 2026-08-20; OK 13 | 115,206; 6 | GPL (>= 3) | 20 (3) | 42; none published | 4 of 4; 0.9 d | 7; compiled | nothing | wrap (provisional) |
+| unmarked | 1.5.2, 2026-08-20; OK 13 | 115,206; 6 | GPL (>= 3) | 20 (3) | 42; none published | 4 of 4; 0.9 d | 7; compiled | nothing | wrap: confirmed for occupancy (peek#3); multi-scale is our own (peek#11) |
 | ubms | 1.2.9, 2026-04-22; OK 8, NOTE 5 | 8,015; 0 | GPL (>= 3) | 2 (2) | 24; 90.6% | 2 of 3; 1 d | 56; compiled, Stan | needs Stan | not taken |
-| spOccupancy | 0.8.2, 2026-10-07; OK 13 | 10,318; 0 | GPL (>= 3) | 29 (2) | 30; 69.9% | 6 of 6; 4.5 d | 15; compiled | nothing | wrap, second (provisional) |
+| spOccupancy | 0.8.2, 2026-10-07; OK 13 | 10,318; 0 | GPL (>= 3) | 29 (2) | 30; 69.9% | 6 of 6; 4.5 d | 15; compiled | nothing | second, if a spatial or multi-species model is needed |
 | flocker | 1.1-0, 2026-10-16; OK 13 | 3,395; 0 | BSD_3_clause + file LICENSE | 108 (3) | 19; 93.6% | 6 of 6; 4.4 d | 72; Stan | needs Stan | not taken |
 | occumb | 1.3.0, 2026-04-06; OK 11, ERROR 2 | 5,368; 0 | GPL (>= 3) | 34 (3) | 16; 73.7% | none opened | 11; JAGS | CRAN check error; needs JAGS | not taken |
 | eDNAoccupancy | not on CRAN | not on r-universe | file LICENSE | 0 (0) | 0; none published | none opened | 31; nothing more | unmaintained; not on CRAN; untested: licence terms (only a licence file is named) | not taken |
@@ -162,10 +168,10 @@ its visibility. Every candidate with a repo is public.
 | nimbleEcology | 0.5.0, 2024-06-27; OK 13 | 5,735; 0 | GPL-3 | 0 (0) | 9; none published | 1 of 2; 0.3 d | 14; nothing more | unmaintained | not taken |
 | detect | 0.5-2, 2026-09-01; OK 13 | 7,120; 0 | GPL-2 | 8 (1) | 1; 72% | none opened | 2; nothing more | nothing | not taken |
 | Hmsc | 3.3-7, 2025-08-28; OK 8, NOTE 5 | 27,898; 0 | GPL-3 or file LICENSE | 25 (1) | 8; none published | 16 of 25; 0.1 d | 39; nothing more | nothing | not taken |
-| FSA | 0.10.1, 2026-01-10; OK 13 | 239,040; 9 | GPL (>= 2) | 12 (1) | 36; 87.8% | 2 of 3; 0.5 d | 63; nothing more | nothing | build, tested against it (provisional) |
-| overlap | 0.3.9, 2024-01-19; OK 13 | 19,754; 1 | GPL (>= 3) | no repo read | no repo read | no repo read | 10; compiled, GDAL | nothing; untested: unmaintained | build, tested against it (provisional) |
-| activity | 1.3.4, 2023-09-27; OK 11, NOTE 2 | 12,806; 1 | GPL-3 | 0 (0) | 0; none published | none opened | 1; nothing more | unmaintained | build, tested against it (provisional) |
-| iNEXT | 3.0.2, 2025-07-30; OK 13 | 70,015; 2 | GPL (>= 3) | 0 (0) | 2; none published | 1 of 2; 0 d | 23; compiled | nothing | wrap (provisional) |
+| FSA | 0.10.1, 2026-01-10; OK 13 | 239,040; 9 | GPL (>= 2) | 12 (1) | 36; 87.8% | 2 of 3; 0.5 d | 63; nothing more | nothing | build, tested against it (provisional, peek#12) |
+| overlap | 0.3.9, 2024-01-19; OK 13 | 19,754; 1 | GPL (>= 3) | no repo read | no repo read | no repo read | 10; compiled, GDAL | nothing; untested: unmaintained | build, tested against it (provisional, peek#13) |
+| activity | 1.3.4, 2023-09-27; OK 11, NOTE 2 | 12,806; 1 | GPL-3 | 0 (0) | 0; none published | none opened | 1; nothing more | unmaintained | build, tested against it (provisional, peek#13) |
+| iNEXT | 3.0.2, 2025-07-30; OK 13 | 70,015; 2 | GPL (>= 3) | 0 (0) | 2; none published | 1 of 2; 0 d | 23; compiled | nothing | wrap (provisional, peek#14) |
 | iNEXT.3D | 1.0.12, 2025-10-31; OK 13 | 8,699; 2 | GPL (>= 3) | 0 (0) | 2; none published | 0 of 1 | 40; compiled | nothing | not taken |
 | vegan | 2.7-6, 2026-08-31; OK 8, NOTE 5 | 1,548,840; 179 | GPL-2 | 368 (9) | 19; 52% | 23 of 33; 0.1 d | 1; compiled | nothing | not taken |
 | lme4 | 2.1-0, 2026-10-23; OK 11, ERROR 2 | 8,350,464; 341 | GPL (>= 2) | 895 (12); 0 sweep, 18 bot | 99; none published | 18 of 19; 0.1 d | 7; compiled | CRAN check error | not taken |
@@ -183,7 +189,7 @@ its visibility. Every candidate with a repo is public.
 | extras | 0.10.0, 2026-07-15; OK 13 | 6,884; 3 | MIT + file LICENSE | 362 (3); 8 sweep, 13 bot | 52; 97.1% | none opened | 4; nothing more | nothing | not taken now |
 | newdata | 0.1.0, 2026-11-07; OK 13 | 272; 0 | MIT + file LICENSE | 22 (1); 27 sweep, 26 bot | 13; 95.4% | none opened | 22; nothing more | nothing | not taken now |
 | rescale | not on CRAN | r-universe: 8 dependents | MIT + file LICENSE | 1 (1); 7 sweep, 3 bot | 6; 91.7% | none opened | 8; nothing more | not on CRAN | not taken now |
-| our own | | | | | | | | | build, for removal and activity overlap |
+| our own | | | | | | | | | build, for multi-scale occupancy, removal and activity overlap |
 <!-- end table -->
 
 **Occupancy.** unmarked is the lead: on CRAN with clean checks on all 13 platforms, 7 packages
@@ -193,13 +199,14 @@ NEWS for 1.5.0 and 1.5.1 records an overhaul of the fit object's methods and say
 from older versions may stop working, which is the reason to wrap and not to hand its objects
 through. peeking measured that `goccu()` enumerates every on-off pattern across primary
 periods, so its work doubles with each period, and holds a product form of the same likelihood
-that agrees to 1e-10; that is the build alternative if #3 needs many periods. spOccupancy is
-the second backend if #3 needs spatial or multi-species models.
+that agrees to 1e-10. At 23 samples a site `goccu()` held 6.2 GB after five minutes with no
+result, so the product form is the fit and `goccu()` its oracle at small sample counts (#11).
+spOccupancy is the second backend if a spatial or multi-species model is needed; none is listed.
 
 ubms and flocker need Stan. occumb needs JAGS and failed CRAN's checks on two
 platforms. eDNAoccupancy and msocc are not on CRAN, have no test files and had no commit by a
 person in the year; msocc states no licence. nimbleEcology had no commit by a person in the
-year and was last on CRAN in June 2024. detect and Hmsc fit models #3 does not list.
+year and was last on CRAN in June 2024. detect and Hmsc fit models no issue lists.
 
 **Removal.** FSA is healthy (clean checks, 36 test files, 9 CRAN packages need it) but
 installs 63 packages for one function peek would call. Removal estimators are closed-form or a
@@ -214,7 +221,7 @@ packages.
 
 **Richness and coverage.** iNEXT's estimators are intricate and widely used (70,015 downloads in
 the year), so peek wraps it. Two cautions: the repo CRAN names is a fork of the original, with
-no commit by a person in the year, and it has 2 test files. #3's simulations are the test it
+no commit by a person in the year, and it has 2 test files. #14's simulations are the test it
 does not carry.
 
 **The model-builder family** (embr, jmbr, smbr, smbr2, tmbr, with mcmcr, mcmcderive,
@@ -223,15 +230,15 @@ model in JAGS, Stan or TMB code and working with its posterior samples. Taking i
 writing our own models on it, so it is a way to build, not a package to wrap. The five fitting
 packages are not on CRAN; jmbr needs JAGS, and smbr and smbr2 need Stan. The helpers
 are mostly on CRAN, MIT and well tested (extras publishes 97.1% coverage). None is taken now,
-because every model #3 lists has a wrapped package or a short likelihood. They come back if #3
-finds a model nothing fits. newdata, for prediction grids, comes back sooner if tables made
-from a fit become functions (`boundary.md`, question 5).
+because every model listed (#3, #11 to #14) has a wrapped package or a short likelihood. They come back if one
+finds a model nothing fits. newdata, for prediction grids, is not needed for now: tables made from a fit
+live on the fit, and `predict()` takes a data frame (`boundary.md`, question 5).
 
 If that happens, a question to its authors would settle faster than measuring which of smbr
 and smbr2 a new model should start on: smbr2 has 46 commits by people in the year and no
 release, smbr has 8 and one release from 2018.
 
-lme4, MuMIn and vegan are used in peeking for models #3 does not list.
+lme4, MuMIn and vegan are used in peeking for models no issue lists.
 
 ## Simulation
 
@@ -291,7 +298,8 @@ fetches the files peek reads and is not a dependency. flick has no repo yet.
   them is counted as ordinary work. Two packages that got the same housekeeping in the year
   and nothing else now both read as unmaintained (universals, mcmcderive); with sweeps matched
   by the day alone, one of them had not.
-- **Recovery of known values**, the deciding test for a model, is #3's.
+- **Recovery of known values**, the deciding test for a model, is `recovery.md`'s: #3 for
+  occupancy, #11 to #14 for the rest.
 
 ## Measuring again
 

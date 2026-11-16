@@ -1,0 +1,424 @@
+#' Fit single-season occupancy to a detection history
+#'
+#' Estimates the probability that a site holds a species (`psi`) and the probability that one
+#' visit detects it where it is present (`p`), from repeat visits to each site. A site where
+#' the species was never detected may still hold it; the repeat visits are what let the two be
+#' told apart.
+#'
+#' The model is the single-season occupancy model of MacKenzie et al. (2002), fitted by
+#' maximum likelihood with [unmarked::occu()]. It assumes a site's state does not change
+#' between visits, that visits are independent, and that nothing is detected where the species
+#' is absent. The fit comes back with the checks that say whether it can be read; see
+#' **Diagnostics**.
+#'
+#' A "visit" is whatever was repeated: a week of camera days, an electrofishing pass, a PCR
+#' replicate, a baited drop in a group of drops. `y` does not record which.
+#'
+#' # Diagnostics
+#'
+#' `fit$diagnostics` has one row per check. `pass` is `FALSE` where a check failed and `NA`
+#' where it was not run. Nothing is dropped and nothing stops the fit: a failed check is part
+#' of the result.
+#'
+#' # Covariates
+#'
+#' Each formula is read against the data the fit keeps: the sites with a visit for `psi`, the
+#' visits that were made for `p`. A value where there is no data, at a site with no visit or at
+#' a visit not made, changes nothing, whatever it is, missing included.
+#'
+#' A function of a covariate is worked out from those data alone. `unmarked::occu()` called
+#' directly works it out over every cell it is given, so the two can differ where a covariate
+#' holds values at visits not made:
+#'
+#' - for `scale()` and `poly()` the fitted model is the same and only the coefficients differ;
+#' - for a term whose shape is set by the data, such as a split at the median or a spline's
+#'   knots, the model is the one the kept data define.
+#'
+#' [predict()][pk_fit] carries `scale()`, `poly()` and splines to new values. An expression
+#' that takes a summary of the covariate itself, such as `I(x > median(x))`, is worked out
+#' again from the new values, as in any R model: give it the cut-off as a number.
+#'
+#' An offset and a random-effect term (`(1 | g)`) are refused.
+#'
+#' # Starting values
+#'
+#' The model is fitted twice, once from unmarked's default starting values and once from
+#' values taken from the data (the share of sites with a detection, and the detection rate at
+#' those sites), and the fit from the default is kept unless the other has
+#' a log-likelihood more than 0.001 higher. From the default alone the
+#' optimiser can stop at `psi` = 1 and report that it converged. `fit$convergence$start` says
+#' which start the kept fit came from.
+#'
+#' @param y A sites x visits matrix: 1 for a detection, 0 for none, `NA` for a visit not made.
+#' @param psi,p One-sided formulas for occupancy and detection. Default `~ 1`, one value for
+#'   every site and visit. `psi` may use columns of `site`; `p` may use columns of `site` and
+#'   members of `visit`.
+#' @param site A data frame of site covariates, one row per row of `y`, in the same order.
+#'   Columns the formulas do not use are ignored.
+#' @param visit A named list of visit covariates, each a sites x visits matrix shaped like
+#'   `y`. A value may be missing only where the visit was not made. Members the formula for
+#'   `p` does not use are ignored.
+#' @param level The level of the intervals. Default 0.95.
+#' @param nsim Number of simulated surveys for the goodness-of-fit check. Default 199. 0 skips
+#'   the check, and the diagnostics say it was not run.
+#'
+#' @return A fit of class `pk_fit` (see [pk_fit]). `fit$estimates` has a row for `psi` and a
+#'   row for `p` on the probability scale, each at the mean of its covariates;
+#'   `fit$coefficients` has the logit-scale coefficients; `fit$diagnostics` has the checks.
+#'   A site with no visit at all is left out, with a warning.
+#'
+#' @references
+#' MacKenzie, D. I., Nichols, J. D., Lachman, G. B., Droege, S., Royle, J. A. and Langtimm,
+#' C. A. (2002). Estimating site occupancy rates when detection probabilities are less than
+#' one. *Ecology* 83, 2248-2255. \doi{10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2}
+#'
+#' Kellner, K. F., Smith, A. D., Royle, J. A., Kery, M., Belant, J. L. and Chandler, R. B.
+#' (2023). The unmarked R package: Twelve years of advances in occurrence and abundance
+#' modelling in ecology. *Methods in Ecology and Evolution* 14, 1408-1415.
+#' \doi{10.1111/2041-210X.14123}
+#'
+#' @seealso [pk_sim_occupancy()] to draw a survey from known values; [pk_fit] for the object
+#'   returned.
+#' @export
+#' @examplesIf requireNamespace("unmarked", quietly = TRUE)
+#' # 100 sites visited 5 times; the species is at 6 sites in 10 and seen on 3 visits in 10
+#' set.seed(1)
+#' y <- pk_sim_occupancy(n_site = 100, n_visit = 5, psi = 0.6, p = 0.3)
+#' mean(rowSums(y) > 0) # the share of sites with a detection understates occupancy
+#'
+#' fit <- pk_fit_occupancy(y, nsim = 0)
+#' fit$estimates
+#'
+#' # detection that depends on the days a camera worked in each week
+#' days <- matrix(sample(1:7, 500, replace = TRUE), 100, 5)
+#' y <- pk_sim_occupancy(100, 5, psi = 0.6, p = plogis(-2 + 0.35 * days))
+#' fit <- pk_fit_occupancy(y, p = ~days, visit = list(days = days), nsim = 0)
+#' predict(fit, data.frame(days = c(1, 7)), parameter = "p")
+pk_fit_occupancy <- function(y, psi = ~1, p = ~1, site = NULL, visit = NULL, level = 0.95, nsim = 199) {
+  check_backend("unmarked")
+  chk::chk_number(level)
+  chk::chk_range(level, c(0, 1), inclusive = FALSE)
+  chk::chk_whole_number(nsim)
+  chk::chk_gte(nsim)
+  d <- occupancy_data(y, psi, p, site, visit)
+  core <- occupancy_core(d, d$y, level)
+  fit <- new_pk_fit(
+    model = "occupancy",
+    backend = c(package = "unmarked", version = as.character(utils::packageVersion("unmarked"))),
+    estimates = core$estimates, coefficients = core$coefficients, vcov = core$vcov,
+    loglik = core$loglik, aic = core$aic,
+    n = c(sites = nrow(d$y), visits = sum(!is.na(d$y)), detections = sum(d$y, na.rm = TRUE)),
+    level = level, convergence = core$convergence,
+    designs = list(psi = d$psi, p = d$p), fitted = core$fitted,
+    data = list(y = d$y, site = d$site, visit = d$visit, frame = d$frame)
+  )
+  fit$diagnostics <- diagnostics_all(fit, nsim)
+  fit
+}
+
+# Check the history and its covariates, and build the two design matrices. Everything a fit
+# or a refit on simulated data needs comes back in one list.
+occupancy_data <- function(y, psi, p, site, visit) {
+  if (!is.matrix(y)) chk::abort_chk("`y` must be a sites x visits matrix.")
+  if (!is.numeric(y) && !all(is.na(y))) chk::abort_chk("`y` must hold only 0, 1 and NA.")
+  if (!all(y %in% c(0, 1, NA))) chk::abort_chk("`y` must hold only 0, 1 and NA.")
+  check_formula(psi, "psi")
+  check_formula(p, "p")
+  # Two things a formula can ask for that a design matrix cannot hold. Each would otherwise
+  # fit, as a different model from the one written.
+  for (part in list(list("psi", psi), list("p", p))) {
+    if (!is.null(attr(stats::terms(part[[2]]), "offset"))) {
+      chk::abort_chk("The formula for `", part[[1]], "` has an offset, which is not supported.")
+    }
+    if (any(c("|", "||") %in% all.names(part[[2]]))) {
+      chk::abort_chk(
+        "The formula for `", part[[1]], "` has a `|`. Random effects are not fitted; for a logical \"or\", ",
+        "make the covariate before the fit."
+      )
+    }
+  }
+  n_site <- nrow(y)
+  n_visit <- ncol(y)
+  attr(y, "truth") <- NULL
+  storage.mode(y) <- "integer"
+
+  if (!is.null(site)) {
+    if (!is.data.frame(site)) chk::abort_chk("`site` must be a data frame with one row per site.")
+    site <- as.data.frame(site)
+    if (nrow(site) != n_site) {
+      chk::abort_chk("`site` must have one row per site (", n_site, "), not ", nrow(site), ".")
+    }
+  }
+  if (!is.null(visit)) {
+    if (!is.list(visit) || is.data.frame(visit) || is.null(names(visit)) || any(!nzchar(names(visit)))) {
+      chk::abort_chk("`visit` must be a named list of sites x visits matrices.")
+    }
+    for (k in names(visit)) {
+      if (!is.matrix(visit[[k]]) || !identical(dim(visit[[k]]), dim(y))) {
+        chk::abort_chk("Visit covariate `", k, "` must be a ", n_site, " x ", n_visit, " matrix, shaped like `y`.")
+      }
+    }
+    both <- intersect(names(visit), names(site))
+    if (length(both)) {
+      chk::abort_chk("A covariate cannot be in both `site` and `visit`: ", paste(both, collapse = ", "), ".")
+    }
+  }
+
+  vars_psi <- all.vars(psi)
+  vars_p <- all.vars(p)
+  if (length(bad <- intersect(vars_psi, names(visit)))) {
+    chk::abort_chk("`psi` cannot use a visit covariate: ", paste(bad, collapse = ", "), ".")
+  }
+  if (length(absent <- setdiff(vars_psi, names(site)))) {
+    chk::abort_chk("`psi` uses ", paste(absent, collapse = ", "), ", which is not a column of `site`.")
+  }
+  if (length(absent <- setdiff(vars_p, c(names(site), names(visit))))) {
+    chk::abort_chk("`p` uses ", paste(absent, collapse = ", "), ", which is in neither `site` nor `visit`.")
+  }
+  site_used <- union(vars_psi, intersect(vars_p, names(site)))
+  for (k in intersect(vars_p, names(visit))) {
+    if (anyNA(visit[[k]][!is.na(y)])) {
+      chk::abort_chk("Visit covariate `", k, "` is missing where a visit was made.")
+    }
+  }
+
+  # A site with no visit has no data; leave it out, and say so.
+  visited <- rowSums(!is.na(y)) > 0
+  if (!any(visited)) chk::abort_chk("`y` has no visit that was made: every cell is NA.")
+  if (!all(visited)) {
+    warning(sum(!visited), " site", if (sum(!visited) > 1) "s", " with no visit left out of the fit.", call. = FALSE)
+    y <- y[visited, , drop = FALSE]
+    if (!is.null(site)) site <- site[visited, , drop = FALSE]
+    if (!is.null(visit)) visit <- lapply(visit, function(m) m[visited, , drop = FALSE])
+    n_site <- nrow(y)
+  }
+  # after the sites with no visit are gone: a value missing there is no concern of the fit's
+  if (length(site_used) && anyNA(site[site_used])) {
+    chk::abort_chk("`site` has a missing value in a covariate the model uses, at a site that was visited.")
+  }
+
+  # One design for each part of the model, built here and nowhere else, from the data the fit
+  # keeps: the sites with a visit for psi, the visits that were made for p. unmarked is handed
+  # the columns of these matrices, not the covariates and the formulas, so there is no second
+  # design to keep in step with this one. What follows from that:
+  #   - a function of a covariate in a formula (scale(), poly(), a split at the median) is
+  #     worked out from those data alone; predict() carries to new values the ones R knows
+  #     how to carry (scale(), poly(), splines), and recomputes the rest from the new values;
+  #   - a value where there is no data (at a site with no visit, at a visit not made) cannot
+  #     change the fit or become a factor level with nothing to estimate it, whatever it is;
+  #   - unmarked sees numbers only, so a text covariate is read once, by model.frame() here.
+  # Only the covariates the formulas use are kept, and the design data carry no column of
+  # peek's own, so no covariate name can be shadowed.
+  made <- as.vector(t(!is.na(y)))
+  drop_unused <- function(d) {
+    d[] <- lapply(d, function(v) if (is.factor(v)) droplevels(v) else v)
+    rownames(d) <- NULL
+    d
+  }
+  no_columns <- function(n) data.frame(row.names = seq_len(n))
+  site <- if (length(site_used)) drop_unused(site[site_used]) else NULL
+  visit_used <- intersect(vars_p, names(visit))
+  visit <- if (length(visit_used)) visit[visit_used] else NULL
+
+  d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else site)
+  d_psi$x_mean <- colMeans(d_psi$x)
+
+  # one row per site and visit, sites in order and visits within a site; then the rows of the
+  # visits that were made
+  long <- if (is.null(site)) {
+    no_columns(n_site * n_visit)
+  } else {
+    site[rep(seq_len(n_site), each = n_visit), , drop = FALSE]
+  }
+  for (k in names(visit)) long[[k]] <- as.vector(t(visit[[k]]))
+  rows_p <- made
+  d_p <- design_build(p, drop_unused(long[rows_p, , drop = FALSE]))
+  d_p$x_mean <- colMeans(d_p$x)
+  # the design for every site and visit, zero where no visit was made: those rows weigh nothing
+  x_all <- matrix(0, n_site * n_visit, ncol(d_p$x), dimnames = list(NULL, colnames(d_p$x)))
+  x_all[rows_p, ] <- d_p$x
+  d_p$x <- x_all
+
+  for (part in list(list("psi", d_psi), list("p", d_p))) {
+    if (!ncol(part[[2]]$x)) chk::abort_chk("The formula for `", part[[1]], "` has no term to estimate.")
+    if (!all(is.finite(part[[2]]$x))) {
+      chk::abort_chk("The formula for `", part[[1]], "` gives a value that is not finite where there is data.")
+    }
+  }
+
+  # what unmarked is given: each design's columns as plain numeric covariates, named s1, s2, ...
+  # and v1, v2, ..., and a formula that lists them. An intercept stays the formula's own.
+  as_covariates <- function(x, prefix) {
+    x <- x[, colnames(x) != "(Intercept)", drop = FALSE]
+    # paste0() of nothing is one name, not none: an intercept-only model has no covariate
+    stats::setNames(as.data.frame(x), if (ncol(x)) paste0(prefix, seq_len(ncol(x))) else character())
+  }
+  rhs <- function(x, covariates) {
+    paste(c(if ("(Intercept)" %in% colnames(x)) "1" else "0", names(covariates)), collapse = " + ")
+  }
+  frame_site <- as_covariates(d_psi$x, "s")
+  frame_obs <- as_covariates(d_p$x, "v")
+  frame <- list(
+    site = if (ncol(frame_site)) frame_site else NULL,
+    obs = if (ncol(frame_obs)) frame_obs else NULL,
+    formula = stats::as.formula(paste("~", rhs(d_p$x, frame_obs), "~", rhs(d_psi$x, frame_site)), env = baseenv())
+  )
+  list(y = y, site = site, visit = visit, psi = d_psi, p = d_p, made = made, frame = frame)
+}
+
+# Fit `y` with unmarked::occu() and return the parts of a fit. `y` is passed apart from the
+# checked data so the goodness-of-fit check can refit simulated surveys on the same designs.
+occupancy_core <- function(d, y, level) {
+  umf <- unmarked::unmarkedFrameOccu(y = y, siteCovs = d$frame$site, obsCovs = d$frame$obs)
+  # Two starting points. From unmarked's default start (every coefficient 0) the optimiser can
+  # stop at psi = 1 with convergence code 0 and no warning: 46 of 1,000 surveys of 60 sites
+  # and 12 visits at psi 0.5 and p 0.15, with a log-likelihood a median of 4.5 below the fit
+  # started from the data (peek#3, plan review B2). The default's fit is kept unless the other
+  # is better by more than `margin`, so an ordinary fit is occu()'s own to the last digit; two
+  # runs to the same optimum differ by about 1e-5.
+  n_psi <- ncol(d$psi$x)
+  n_p <- ncol(d$p$x)
+  from_data <- rep(0, n_psi + n_p)
+  detected <- rowSums(y, na.rm = TRUE) > 0
+  clamp <- function(x) min(max(x, 0.02), 0.98)
+  i_psi0 <- match("(Intercept)", colnames(d$psi$x))
+  i_p0 <- match("(Intercept)", colnames(d$p$x))
+  if (!is.na(i_psi0)) from_data[i_psi0] <- stats::qlogis(clamp(mean(detected)))
+  if (!is.na(i_p0) && any(detected)) {
+    from_data[n_psi + i_p0] <- stats::qlogis(clamp(sum(y[detected, ], na.rm = TRUE) / sum(!is.na(y[detected, ]))))
+  }
+  messages <- list(default = character(), data = character())
+  fit_from <- function(start) {
+    tryCatch(
+      withCallingHandlers(
+        if (start == "default") {
+          unmarked::occu(d$frame$formula, data = umf, se = TRUE)
+        } else {
+          unmarked::occu(d$frame$formula, data = umf, se = TRUE, starts = from_data)
+        },
+        warning = function(w) {
+          messages[[start]] <<- c(messages[[start]], conditionMessage(w))
+          invokeRestart("muffleWarning")
+        }
+      ),
+      error = function(e) {
+        messages[[start]] <<- c(messages[[start]], conditionMessage(e))
+        NULL
+      }
+    )
+  }
+  fits <- list(default = fit_from("default"), data = fit_from("data"))
+  fits <- fits[!vapply(fits, is.null, logical(1))]
+  if (!length(fits)) {
+    chk::abort_chk("unmarked could not fit the model: ", paste(unique(unlist(messages)), collapse = "; "))
+  }
+  margin <- 1e-3
+  nll <- vapply(fits, function(f) f@negLogLike, numeric(1))
+  start <- names(fits)[1]
+  if (length(fits) == 2 && nll[["data"]] < nll[["default"]] - margin) start <- "data"
+  m <- fits[[start]]
+  messages <- messages[[start]]
+  b_psi <- unname(unmarked::coef(m, type = "state"))
+  b_p <- unname(unmarked::coef(m, type = "det"))
+  if (length(b_psi) != ncol(d$psi$x) || length(b_p) != ncol(d$p$x)) {
+    chk::abort_chk("The design matrices do not match the coefficients unmarked returned.")
+  }
+  key <- c(paste0("psi:", colnames(d$psi$x)), paste0("p:", colnames(d$p$x)))
+  v <- tryCatch(unmarked::vcov(m), error = function(e) NULL)
+  if (!is.null(v)) dimnames(v) <- list(key, key)
+  se <- if (is.null(v)) rep(NA_real_, length(key)) else suppressWarnings(sqrt(diag(v)))
+
+  coefficients <- cbind(
+    data.frame(
+      parameter = rep(c("psi", "p"), c(length(b_psi), length(b_p))),
+      term = c(colnames(d$psi$x), colnames(d$p$x))
+    ),
+    wald_link(c(b_psi, b_p), unname(se), level)
+  )
+  i_psi <- seq_along(b_psi)
+  i_p <- length(b_psi) + seq_along(b_p)
+  at_mean <- function(x_mean, beta, i) {
+    x <- matrix(x_mean, nrow = 1)
+    wald_logit(drop(x %*% beta), se_linear(x, if (is.null(v)) NULL else v[i, i, drop = FALSE]), level)
+  }
+  estimates <- cbind(
+    data.frame(parameter = c("psi", "p")),
+    rbind(at_mean(d$psi$x_mean, b_psi, i_psi), at_mean(d$p$x_mean, b_p, i_p))
+  )
+  p_fitted <- matrix(stats::plogis(drop(d$p$x %*% b_p)), nrow(y), ncol(y), byrow = TRUE)
+  p_fitted[is.na(y)] <- NA_real_
+  list(
+    estimates = estimates, coefficients = coefficients, vcov = v, loglik = -m@negLogLike,
+    aic = 2 * m@negLogLike + 2 * length(key),
+    convergence = list(
+      code = m@opt$convergence, message = m@opt$message, hessian = m@opt$hessian, warnings = messages,
+      start = start
+    ),
+    fitted = list(psi = unname(stats::plogis(drop(d$psi$x %*% b_psi))), p = p_fitted)
+  )
+}
+
+#' @export
+diag_sample.pk_occupancy <- function(fit) {
+  y <- fit$data$y
+  detected <- sum(rowSums(y, na.rm = TRUE) > 0)
+  revisited <- sum(rowSums(!is.na(y)) >= 2)
+  missed <- sum(y == 0, na.rm = TRUE)
+  rbind(
+    diagnostics_row("sites_with_detection", detected, 1, detected >= 1),
+    diagnostics_row("sites_revisited", revisited, 1, revisited >= 1),
+    diagnostics_row("visits_without_detection", missed, 1, missed >= 1)
+  )
+}
+
+# The chi-square of MacKenzie and Bailey (2004). Sites are grouped by the occasions they were
+# visited on. Within a group, the observed number of sites with each detection history is
+# compared with the number expected, which is the sum over the group's sites of the
+# probability of that history; histories that no site showed add their expected number.
+#   y: sites x visits; psi: one per site; p: sites x visits (ignored where y is NA)
+occupancy_chisq <- function(y, psi, p) {
+  made <- !is.na(y)
+  group <- apply(made, 1, function(r) paste(as.integer(r), collapse = ""))
+  total <- 0
+  for (g in unique(group)) {
+    i <- which(group == g)
+    cols <- which(made[i[1], ])
+    if (!length(cols)) next
+    y_g <- y[i, cols, drop = FALSE]
+    p_g <- p[i, cols, drop = FALSE]
+    key <- apply(y_g, 1, paste, collapse = "")
+    histories <- unique(y_g)
+    observed <- as.vector(table(factor(key, levels = apply(histories, 1, paste, collapse = ""))))
+    expected <- vapply(seq_len(nrow(histories)), function(r) {
+      h <- histories[r, ]
+      lik <- rep(1, length(i))
+      for (j in seq_along(cols)) lik <- lik * (if (h[j] == 1) p_g[, j] else 1 - p_g[, j])
+      sum(psi[i] * lik + (1 - psi[i]) * all(h == 0))
+    }, numeric(1))
+    total <- total + sum((observed - expected)^2 / expected) + (length(i) - sum(expected))
+  }
+  total
+}
+
+#' @export
+gof_statistic.pk_occupancy <- function(fit, y, fitted) {
+  occupancy_chisq(y, fitted$psi, fitted$p)
+}
+
+# A survey from the fitted probabilities, with the same visits missing as the data.
+#' @export
+gof_simulate.pk_occupancy <- function(fit) {
+  y <- fit$data$y
+  p <- fit$fitted$p
+  p[is.na(p)] <- 0
+  sim <- pk_sim_occupancy(nrow(y), ncol(y), psi = fit$fitted$psi, p = p)
+  attr(sim, "truth") <- NULL
+  sim[is.na(y)] <- NA_integer_
+  sim
+}
+
+#' @export
+gof_refit.pk_occupancy <- function(fit, y) {
+  d <- list(frame = fit$data$frame, psi = fit$designs$psi, p = fit$designs$p)
+  occupancy_core(d, y, fit$level)$fitted
+}

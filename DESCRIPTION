@@ -22,6 +22,16 @@ Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Depends:
     R (>= 4.1)
+Imports:
+    chk,
+    stats,
+    utils
 Suggests:
-    testthat (>= 3.0.0)
+    bookdown,
+    ggplot2,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    unmarked
+VignetteBuilder: knitr
 Config/testthat/edition: 3

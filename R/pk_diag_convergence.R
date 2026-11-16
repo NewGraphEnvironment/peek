@@ -1,0 +1,56 @@
+#' Check that a fit converged
+#'
+#' Three checks on the optimiser behind a fit. A fit that fails one has estimates that should
+#' not be read as they stand: the optimiser stopped early, or the data do not hold enough to
+#' pin an estimate down.
+#'
+#' - `optimiser`: the optimiser's own convergence code, which is 0 when it converged.
+#' - `hessian`: the smallest eigenvalue of the Hessian of the negative log-likelihood at the
+#'   estimates. It must be above `1e-6`. At or below that, the likelihood is flat in some
+#'   direction, and a standard error on the logit scale would be in the hundreds or more.
+#' - `standard_errors`: the number of coefficients whose standard error is missing or not
+#'   finite, which must be 0.
+#'
+#' @param fit A fit returned by a `pk_fit_*()` function.
+#'
+#' @return A data frame with one row per check and the columns of `fit$diagnostics`: `check`,
+#'   `parameter`, `value`, `limit`, `pass` and `note`. Anything the optimiser warned of is in
+#'   the first row's `note`.
+#'
+#' @seealso [pk_diag_boundary()], [pk_diag_sample()], [pk_diag_gof()]
+#' @export
+#' @examplesIf requireNamespace("unmarked", quietly = TRUE)
+#' set.seed(1)
+#' fit <- pk_fit_occupancy(pk_sim_occupancy(100, 5, psi = 0.6, p = 0.3), nsim = 0)
+#' pk_diag_convergence(fit)
+#'
+#' # every visit a detection: nothing in the data separates psi from p
+#' pk_diag_convergence(pk_fit_occupancy(matrix(1L, 20, 4), nsim = 0))
+pk_diag_convergence <- function(fit) {
+  check_fit(fit)
+  conv <- fit$convergence
+  code <- if (is.null(conv$code)) NA_real_ else conv$code
+  note <- paste(unique(conv$warnings), collapse = "; ")
+
+  limit_hessian <- 1e-6
+  eig <- NA_real_
+  h <- conv$hessian
+  if (is.matrix(h) && length(h) && all(is.finite(h))) {
+    eig <- min(eigen((h + t(h)) / 2, symmetric = TRUE, only.values = TRUE)$values)
+  }
+  se_bad <- sum(!is.finite(fit$coefficients$se))
+
+  rbind(
+    diagnostics_row("optimiser", code, 0, !is.na(code) && code == 0, note),
+    diagnostics_row("hessian", eig, limit_hessian, !is.na(eig) && eig > limit_hessian),
+    diagnostics_row("standard_errors", se_bad, 0, se_bad == 0)
+  )
+}
+
+# A fit, or an error that says what was expected.
+check_fit <- function(fit) {
+  if (!inherits(fit, "pk_fit")) {
+    chk::abort_chk("`fit` must be a fit returned by a `pk_fit_*()` function.")
+  }
+  invisible(fit)
+}

@@ -1,0 +1,96 @@
+test_that("the Wald interval is taken on the logit scale and returned as a probability", {
+  w <- peek:::wald_logit(eta = c(0, 2), se_eta = c(0.5, 1), level = 0.95)
+  expect_named(w, c("estimate", "se", "lower", "upper"))
+  z <- stats::qnorm(0.975)
+  expect_equal(w$estimate, stats::plogis(c(0, 2)))
+  expect_equal(w$lower, stats::plogis(c(0 - z * 0.5, 2 - z * 1)))
+  expect_equal(w$upper, stats::plogis(c(0 + z * 0.5, 2 + z * 1)))
+  # the standard error is moved to the probability scale by the delta method
+  expect_equal(w$se, c(0.5, 1) * stats::plogis(c(0, 2)) * (1 - stats::plogis(c(0, 2))))
+})
+
+test_that("the interval's level sets its width", {
+  w95 <- peek:::wald_logit(0.3, 0.4, level = 0.95)
+  w80 <- peek:::wald_logit(0.3, 0.4, level = 0.80)
+  expect_equal(w95$upper - w95$lower, diff(stats::plogis(0.3 + c(-1, 1) * 1.959964 * 0.4)), tolerance = 1e-6)
+  expect_equal(w80$upper - w80$lower, diff(stats::plogis(0.3 + c(-1, 1) * 1.281552 * 0.4)), tolerance = 1e-6)
+  expect_lt(w80$upper - w80$lower, w95$upper - w95$lower)
+})
+
+test_that("a standard error that is not finite gives an estimate with no interval", {
+  w <- peek:::wald_logit(c(1, 1), c(NA, Inf), level = 0.95)
+  expect_equal(w$estimate, stats::plogis(c(1, 1)))
+  expect_true(all(is.na(w$lower)) && all(is.na(w$upper)))
+})
+
+test_that("predict() with no new data returns the estimates row", {
+  skip_if_not_installed("unmarked")
+  set.seed(21)
+  fit <- pk_fit_occupancy(pk_sim_occupancy(80, 4, psi = 0.5, p = 0.5), nsim = 0)
+  expect_equal(predict(fit), fit$estimates[1, c("estimate", "se", "lower", "upper")], ignore_attr = TRUE)
+  expect_equal(predict(fit, parameter = "p"), fit$estimates[2, c("estimate", "se", "lower", "upper")],
+               ignore_attr = TRUE)
+})
+
+test_that("predict() at new covariate values matches unmarked's prediction", {
+  skip_if_not_installed("unmarked")
+  set.seed(22)
+  site <- data.frame(elev = stats::rnorm(200), habitat = factor(sample(c("a", "b"), 200, TRUE)))
+  y <- pk_sim_occupancy(200, 5, psi = stats::plogis(-0.3 + 0.9 * site$elev), p = 0.45)
+  fit <- pk_fit_occupancy(y, psi = ~ elev + habitat, site = site, nsim = 0)
+  new <- data.frame(elev = c(-1, 0, 1, 1), habitat = factor(c("a", "a", "a", "b"), levels = c("a", "b")))
+  out <- predict(fit, new)
+  expect_named(out, c("elev", "habitat", "estimate", "se", "lower", "upper"))
+  expect_identical(nrow(out), 4L)
+
+  m <- unmarked::occu(~1 ~ elev + habitat, unmarked::unmarkedFrameOccu(y = y, siteCovs = site))
+  ref <- unmarked::predict(m, type = "state", newdata = new)
+  expect_equal(out$estimate, ref$Predicted, tolerance = 1e-8)
+  expect_equal(out$lower, ref$lower, tolerance = 1e-6)
+  expect_equal(out$upper, ref$upper, tolerance = 1e-6)
+  # a factor given as text is read against the levels the fit saw
+  out_chr <- predict(fit, data.frame(elev = 1, habitat = "b"))
+  expect_equal(out_chr$estimate, out$estimate[4])
+})
+
+test_that("predict() for p uses the visit covariates", {
+  skip_if_not_installed("unmarked")
+  set.seed(23)
+  effort <- matrix(stats::runif(120 * 5, 1, 7), 120, 5)
+  y <- pk_sim_occupancy(120, 5, psi = 0.6, p = stats::plogis(-2 + 0.4 * effort))
+  fit <- pk_fit_occupancy(y, p = ~effort, visit = list(effort = effort), nsim = 0)
+  out <- predict(fit, data.frame(effort = c(1, 7)), parameter = "p")
+  b <- fit$coefficients$estimate[fit$coefficients$parameter == "p"]
+  expect_equal(out$estimate, stats::plogis(b[1] + b[2] * c(1, 7)))
+  expect_lt(out$estimate[1], out$estimate[2])
+  # its interval comes from p's own block of the covariance, as unmarked's does
+  m <- unmarked::occu(~effort ~ 1, unmarked::unmarkedFrameOccu(y = y, obsCovs = list(effort = effort)))
+  ref <- unmarked::predict(m, type = "det", newdata = data.frame(effort = c(1, 7)))
+  expect_equal(out$lower, ref$lower, tolerance = 1e-6)
+  expect_equal(out$upper, ref$upper, tolerance = 1e-6)
+})
+
+test_that("predict() refuses what it cannot predict from", {
+  skip_if_not_installed("unmarked")
+  set.seed(24)
+  site <- data.frame(elev = stats::rnorm(60))
+  fit <- pk_fit_occupancy(pk_sim_occupancy(60, 4, psi = 0.5, p = 0.5), psi = ~elev, site = site, nsim = 0)
+  expect_error(predict(fit, data.frame(other = 1)), "elev")
+  expect_error(predict(fit, data.frame(elev = NA_real_)), "missing")
+  expect_error(predict(fit, data.frame(elev = 1), parameter = "theta"), "psi")
+  expect_error(predict(fit, list(elev = 1)), "data frame")
+})
+
+test_that("printing a fit shows what was fitted, the estimates and the diagnostics", {
+  skip_if_not_installed("unmarked")
+  set.seed(25)
+  fit <- pk_fit_occupancy(pk_sim_occupancy(80, 4, psi = 0.5, p = 0.5), nsim = 0)
+  out <- utils::capture.output(res <- withVisible(print(fit)))
+  expect_false(res$visible)
+  expect_identical(res$value, fit)
+  expect_match(out, "occupancy", all = FALSE)
+  expect_match(out, "unmarked", all = FALSE)
+  expect_match(out, "80 sites", all = FALSE)
+  expect_match(out, "psi", all = FALSE)
+  expect_match(out, "Diagnostics", all = FALSE)
+})

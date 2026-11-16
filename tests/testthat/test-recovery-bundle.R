@@ -1,0 +1,114 @@
+# The article and research/recovery.md read a bundle written by data-raw/recovery_run.R. If the
+# code has changed since that run, the bundle describes code that is no longer here. Two
+# checks, in R/recovery.R: a digest of the code itself, exact, compared wherever the tests run
+# from a source tree; and a short run of the standard designs and the checks
+# (peek:::recovery_fingerprint()), which runs everywhere, R CMD check included, and sees less.
+test_that("the occupancy bundle was built from the code as it is now", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  path <- file.path(root, "inst", "vignette-data", "recovery_occupancy.rds")
+  expect_true(file.exists(path))
+  bundle <- readRDS(path)
+  # every file under R/ is in a model's list of sources, or in the list of those in none
+  listed <- c(unlist(peek:::recovery_sources, use.names = FALSE), peek:::recovery_sources_none)
+  expect_setequal(file.path("R", list.files(file.path(root, "R"))), grep("^R/", listed, value = TRUE))
+  # the digest reads code as this R deparses it, so it is compared under the R that built it
+  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+  expect_match(bundle$digest, "^[0-9a-f]{32}$")
+  expect_identical(peek:::recovery_code_digest("occupancy", root), bundle$digest)
+})
+
+test_that("the code digest moves with the code and with nothing else", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  listed <- peek:::recovery_sources$occupancy
+  copy <- file.path(tempfile("digest"), c("a", "b"))
+  for (dir in copy) {
+    for (f in listed) {
+      dir.create(dirname(file.path(dir, f)), recursive = TRUE, showWarnings = FALSE)
+      file.copy(file.path(root, f), file.path(dir, f))
+    }
+  }
+  here <- peek:::recovery_code_digest("occupancy", root)
+  expect_identical(peek:::recovery_code_digest("occupancy", copy[1]), here)
+  # the session's number format does not move it
+  old <- options(scipen = 999, digits = 3, width = 40)
+  shifted <- peek:::recovery_code_digest("occupancy", root)
+  options(old)
+  expect_identical(shifted, here)
+  # a comment and a blank line do not move it
+  target <- file.path(copy[1], "R", "pk_diag_boundary.R")
+  writeLines(c("# a comment", "", readLines(target)), target)
+  expect_identical(peek:::recovery_code_digest("occupancy", copy[1]), here)
+  # a change to the code does, in any listed file, the logged-run script included
+  for (f in c("R/pk_diag_boundary.R", "R/recovery-occupancy.R", "data-raw/recovery_run.R")) {
+    target <- file.path(copy[2], f)
+    original <- readLines(target)
+    writeLines(c(original, "extra_object <- 0.01"), target)
+    expect_false(identical(peek:::recovery_code_digest("occupancy", copy[2]), here), info = f)
+    writeLines(original, target)
+  }
+  expect_identical(peek:::recovery_code_digest("occupancy", copy[2]), here)
+  # a copy of the logged-run script that differs is digested as itself
+  cut_down <- tempfile(fileext = ".R")
+  script <- readLines(file.path(root, "data-raw", "recovery_run.R"))
+  expect_true(any(grepl("gof_datasets <- 200L", script, fixed = TRUE)))
+  writeLines(sub("gof_datasets <- 200L", "gof_datasets <- 20L", script, fixed = TRUE), cut_down)
+  expect_false(identical(peek:::recovery_code_digest("occupancy", root, script = cut_down), here))
+  same <- tempfile(fileext = ".R")
+  file.copy(file.path(root, "data-raw", "recovery_run.R"), same)
+  expect_identical(peek:::recovery_code_digest("occupancy", root, script = same), here)
+  expect_error(peek:::recovery_code_digest("occupancy", tempfile()), "No source file")
+})
+
+test_that("the occupancy bundle was built from the designs, the fit and the checks as they are now", {
+  skip_on_cran()
+  skip_if_not_installed("unmarked")
+  path <- system.file("vignette-data", "recovery_occupancy.rds", package = "peek")
+  expect_true(nzchar(path))
+  bundle <- readRDS(path)
+  designs <- peek:::recovery_designs("occupancy")
+  expect_identical(bundle$descriptions, vapply(designs, function(d) d$description, character(1)))
+  expect_identical(bundle$bar, peek:::recovery_bar)
+  expect_identical(bundle$rule, peek:::recovery_rule_occupancy)
+  # the goodness-of-fit scenarios the bundle's table was measured on are the package's, whole
+  scenarios <- peek:::recovery_gof_occupancy()
+  expect_identical(bundle$gof_scenarios, scenarios)
+  expect_identical(bundle$gof$scenario, names(scenarios))
+  for (field in c("what", "sites", "visits", "psi", "turnover")) {
+    expect_identical(bundle$gof[[field]], unname(vapply(scenarios, function(s) s[[field]], scenarios[[1]][[field]])))
+  }
+  shown <- function(s) paste(format(s$p, trim = TRUE), collapse = ", ")
+  expect_identical(bundle$gof$p, unname(vapply(scenarios, shown, "")))
+  now <- peek:::recovery_fingerprint("occupancy")
+  then <- bundle$fingerprint
+  expect_named(then, c("summary", "flags", "diagnostics", "statistic", "gof"))
+  # Standard designs only: a hard design's fits sit at psi = 1, where another platform flags a
+  # different share with nothing changed. A change of platform moves the last digits here; a
+  # change to a standard design's fit, or to a check a standard fit meets, moves the first. A
+  # change only a hard design or a flagged fit exercises is the digest's to catch, above.
+  expect_equal(now$summary, then$summary, tolerance = 1e-4)
+  expect_equal(now$flags, then$flags, tolerance = 1e-8)
+  expect_equal(now$diagnostics, then$diagnostics, tolerance = 1e-4)
+  expect_equal(now$gof[c("check", "value", "limit", "pass")], then$gof[c("check", "value", "limit", "pass")],
+               tolerance = 1e-8)
+  expect_identical(nrow(then$gof), 1L)
+  expect_false(is.na(then$gof$value))
+  # the statistic itself, since the p-value above is only its rank among 19 simulated surveys
+  expect_true(is.numeric(then$statistic) && length(then$statistic) == 1 && is.finite(then$statistic))
+  expect_equal(now$statistic, then$statistic, tolerance = 1e-6)
+  expect_identical(bundle$facts, lapply(designs, function(d) d$facts))
+})
+
+test_that("the bundle says where it came from, and every standard design in it meets the bar", {
+  path <- system.file("vignette-data", "recovery_occupancy.rds", package = "peek")
+  skip_if(!nzchar(path), "no bundle installed")
+  bundle <- readRDS(path)
+  expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
+  expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
+  expect_gte(bundle$built$reps, 2000)
+  s <- bundle$summary
+  expect_gt(sum(s$kind == "standard"), 0)
+  expect_true(all(s$meets_bar[s$kind == "standard"]))
+  expect_identical(s$meets_bar, peek:::recovery_meets_bar(s))
+})

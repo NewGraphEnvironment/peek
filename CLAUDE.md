@@ -9,13 +9,20 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
 **Repository:** NewGraphEnvironment/peek
 **Primary Language:** R
 
-- No functions yet. peek#1 scaffolded the package and peek#7 set its names, families and
-  boundary (Working Conventions, below). The work is in this repo's open issues, transferred
-  from peeking: the core pipeline, models shown to recover known values, report outputs, and the
-  platforms and standards it reads and writes.
-- **The pkgdown site builds in CI and never deploys** (`deploy: false` in
-  `.github/workflows/pkgdown.yaml`), because Pages from a private repo is public. When the
-  package goes public: set `deploy: true`, turn Pages on (`gh-pages` branch), and run
+- One model is built: single-season occupancy (peek#3), as `pk_sim_occupancy()`,
+  `pk_fit_occupancy()` and four `pk_diag_*()` checks, with the pattern every later model
+  follows (Working Conventions, below). peek#1 scaffolded the package and peek#7 set its names,
+  families and boundary. The rest is in this repo's open issues: four more models (peek#11 to
+  peek#14), the core pipeline, report outputs, and the platforms and standards it reads and
+  writes.
+- **The pkgdown site is public while the repo is private** (owner, 2026-11-15, peek#3): the
+  articles teach and let the owner check the models, and that outweighs a page at a URL nobody
+  is given. It stays out of search engines until peek goes public: `noindex: true` and
+  `llm-docs: false` in `_pkgdown.yml`, and a job in `.github/workflows/pkgdown.yaml` that
+  refuses to deploy without both. So **everything an article, the README, NEWS or a function's
+  documentation says is public now**: simulated data or published datasets only, no client or
+  project name, no private repo, and nothing that names the camera-trap course. When the
+  package goes public (peek#8): remove those two lines and the job, and run
   `/claude-md-init --public-clean`.
 - `tests/testthat/test-peek-package.R` holds DESCRIPTION's Description to the tagline; the
   tagline also lives in README, the GitHub About and soul's `ecosystem.yml`, and they change together.
@@ -23,6 +30,8 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
 - `research/README.md` indexes what is settled: the boundary, and the survey of every package
   peek could build on (`research/dependencies.md`, re-measured with
   `data-raw/dependencies_measure.R`). Read the survey before adding a dependency.
+  `research/recovery.md` holds what each model is measured to do on simulated surveys, and
+  where it fails.
 
 ## Working Conventions
 
@@ -42,16 +51,74 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 | `sim` | simulate | surveys drawn from known values, one per model | `pk_sim_occupancy()` |
 | `diag` | diagnose | checks returned with a fit | `pk_diag_gof()` |
 
-The names in the last column show the shape; the functions are named when they are written
-(peek#2, peek#3).
+`pk_fit_occupancy()`, `pk_sim_occupancy()` and `pk_diag_gof()` exist (peek#3). The other names
+show the shape; those functions are named when they are written (peek#2).
 
 **How to apply:** the stems are the `pk_families` vector in `R/peek-package.R`, and
 `tests/testthat/test-names.R` fails on an export that is off the scheme. A function that fits
 no family is a question for the owner, since a new stem is a new family: add the stem to
-`pk_families`, a section to `_pkgdown.yml` and a row here together. Three such questions are
-open (covariates, writing records out, tables made from a fit): `research/boundary.md`.
+`pk_families`, a section to `_pkgdown.yml` and a row here together. Two such questions are
+open (covariates, writing records out): `research/boundary.md`. The third is settled: tables
+made from a fit live on the fit (owner, 2026-11-15, peek#3).
 `pkgdown::check_pkgdown()` fails on a documented topic that no section selects, a dataset
 included, so a topic outside the seven stems needs its own section or `@keywords internal`.
+
+### The pattern every model follows
+
+peek#3 built it on single-season occupancy; peek#11 to peek#14 repeat it (owner, 2026-11-15:
+one pull request per model, so the pattern is read on one model before it is copied).
+
+- **A fit is a `pk_fit`** (`R/fit-object.R`): `estimates` (one row per parameter with its
+  interval), `coefficients`, `diagnostics` (one row per check), `loglik`, `aic`, and `predict()`.
+  A model puts its estimates on its own scale with its own interval; `wald_logit()` is for a
+  probability.
+- **Fits take plain arrays and simulations return them**, with the truth as an attribute.
+- **Diagnostics come back with every fit.** A failed check is a row, never an error, and a
+  check not run is a row that says so. A model supplies its own sample check
+  (`diag_sample.<class>`) and three methods for the goodness-of-fit bootstrap
+  (`gof_statistic`, `gof_simulate`, `gof_refit`), beside its fit function.
+- **A fact is written once.** A design's sites, visits and true values are its `facts`; the
+  simulator, the truths, the description, the bundle and the article all read them. The same
+  for the rule that makes a design standard and for the goodness-of-fit scenarios. A number
+  typed in two places agrees only until one is edited.
+- **Recovery is tested live** (`R/recovery.R`, the model's designs in `R/recovery-<model>.R`,
+  `tests/testthat/test-recovery-<model>.R`): 1,000 seeded surveys a design on every check. A
+  standard design is held to the bar set at peek#3's gate: mean within 0.02 of the truth, 95%
+  interval covering it in at least 90% of fits. What makes a design standard is a rule written
+  before its results exist. A hard case asserts what it is measured to do.
+- **A threshold is never loosened to pass.** A model that misses the bar on a standard design
+  goes to the owner with its numbers.
+- **Tests are shown red, and the script counts which were not** (`data-raw/recovery_mutate.R`:
+  a row restores one defect and names the tests that must notice it; the run ends by listing
+  the tests no row turned red). Add a row with a test, and read that list: a test stays on it
+  only for a reason `research/recovery.md` gives. A guard that is not a test of `R/` (an
+  article's `stopifnot()`, a script's refusal, the workflow job) is shown red by hand when it
+  is written. **The evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
+  a standard design misses the bar, into `research/recovery*.csv` and the article's bundle).
+  `tests/testthat/test-recovery-bundle.R` holds the bundle to the code two ways: a digest of
+  the model's source files (`recovery_sources` in `R/recovery.R`), exact, wherever tests run
+  from the source tree; and a short run of the standard designs, which also runs under
+  `R CMD check` and sees less. Re-run the script after any change to those files, and add a
+  new file under `R/` to a model's sources.
+- **One article per model** (`vignettes/<model>.Rmd`), in the order of `occupancy.Rmd`: what it
+  estimates, one survey fitted, how close it comes, where it breaks. A number in its prose is
+  computed from the bundle or the fit and held by a `stopifnot()`; a survey's sites, visits and
+  true values are read from the design's `facts`, never typed. Its `.bib` is written by
+  `data-raw/vignette_bib.R`.
+- **One design.** Where a backend takes formulas, peek builds each design matrix itself, from
+  the data the fit keeps (sites with a visit, visits that were made), and hands the backend
+  its columns. A second design kept in step with the backend's own is where five review
+  rounds found a bug each: a shadowed column name, a text column, a dead factor level,
+  `poly()`, `scale()`.
+- **A wrapped package is checked, not trusted.** `unmarked::occu()` from its default start
+  stops at psi = 1 on about 1 survey in 20 of one camera design, so the fit is run from two
+  starts (`research/recovery.md`).
+
+**How to apply:** start a model from occupancy's files, in this order: tests, simulator, fit,
+its diagnostic methods, its designs, its recovery test, its mutation rows, the logged run, its
+section of `research/recovery.md`, its article. The four model issues share
+`data-raw/recovery_mutate.R`, `research/recovery.md`, `_pkgdown.yml`, `DESCRIPTION` and
+`NEWS.md`, so run them one after another, or merge `main` in before the pull request.
 
 ### Boundary: one subject
 

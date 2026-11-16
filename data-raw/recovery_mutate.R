@@ -1,0 +1,622 @@
+# Show each guard red: restore one defect at a time in a copy of the package and report any
+# the tests do not notice (peek#3, and the bar for going public, peek#8).
+#
+# Usage, from the package root, with the code committed:
+#   Rscript data-raw/recovery_mutate.R 2>&1 |
+#     tee data-raw/logs/recovery_run/<yyyymmdd>_recovery_mutate_occupancy.txt
+#
+# The copy is a git worktree of HEAD in a temporary directory, so the checkout is never edited
+# and a test run here cannot meet a planted defect. Each mutation is an exact piece of source
+# and what replaces it. A mutation whose source is not found exactly once stops the script: the
+# list cannot go stale quietly. The tests named for a mutation are run first with no mutation,
+# and must pass, or "noticed" would mean nothing.
+#
+# A row restores a defect in the package's code that a test exists to catch: in the simulator,
+# the fit, the checks, the harness, the designs. It cannot reach the guards that are not
+# tests of `R/`: the article's `stopifnot()`s, the scripts' own refusals and the workflow's job
+# are each shown red by hand where they were written (planning/archive, peek#3).
+#
+# Run with every row, the script ends by listing the tests no row turned red, out of every
+# test in the suite, so "every test is shown red" is measured and not claimed. A test left on
+# that list is there for a reason said in research/recovery.md (how a fit prints, a seed
+# giving the same result twice, the naming scheme, DESCRIPTION), or it needs a row.
+#
+# A later model adds its rows to `mutations` (peek#11 to #14).
+#
+# Exit status 1 if any mutation goes unnoticed.
+
+mutations <- list(
+  # ---- the simulator
+  list(
+    id = "sim-swap", what = "psi and p swapped in the simulator", file = "R/pk_sim_occupancy.R",
+    edits = list(
+      c("z <- matrix(stats::rbinom(n_site, 1L, psi), n_site, n_visit)",
+        "z <- matrix(stats::rbinom(n_site, 1L, p_mat[, 1]), n_site, n_visit)"),
+      c("y <- matrix(stats::rbinom(n_site * n_visit, 1L, p_mat), n_site, n_visit) * z",
+        "y <- matrix(stats::rbinom(n_site * n_visit, 1L, psi), n_site, n_visit) * z")
+    ),
+    tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "sim-absent", what = "detections drawn at sites without the species", file = "R/pk_sim_occupancy.R",
+    edits = list(c("1L, p_mat), n_site, n_visit) * z", "1L, p_mat), n_site, n_visit)")),
+    tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "sim-closure", what = "turnover ignored, so closure always holds", file = "R/pk_sim_occupancy.R",
+    edits = list(c("if (turnover > 0) {", "if (FALSE) {")),
+    tests = "pk_sim_occupancy|recovery-occupancy"
+  ),
+  # ---- the interval and the scale
+  list(
+    id = "interval-80", what = "an 80% interval returned as the level asked for", file = "R/utils.R",
+    edits = list(c(
+      "z <- stats::qnorm(1 - (1 - level) / 2)\n  est <- stats::plogis(eta)",
+      "z <- stats::qnorm(0.9)\n  est <- stats::plogis(eta)"
+    )),
+    tests = "fit-object|pk_fit_occupancy|recovery-occupancy"
+  ),
+  list(
+    id = "interval-90", what = "a 90% interval returned as the level asked for", file = "R/utils.R",
+    edits = list(c(
+      "z <- stats::qnorm(1 - (1 - level) / 2)\n  est <- stats::plogis(eta)",
+      "z <- stats::qnorm(0.95)\n  est <- stats::plogis(eta)"
+    )),
+    tests = "fit-object|pk_fit_occupancy"
+  ),
+  list(
+    id = "logit-scale", what = "estimates left on the logit scale", file = "R/utils.R",
+    edits = list(c("  est <- stats::plogis(eta)\n", "  est <- eta\n")),
+    tests = "fit-object|pk_fit_occupancy"
+  ),
+  # ---- the fit
+  list(
+    id = "one-start", what = "the fit kept from unmarked's default start alone", file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"",
+      "if (FALSE) start <- \"data\""
+    )),
+    tests = "pk_fit_occupancy|recovery-occupancy"
+  ),
+  list(
+    id = "visit-flatten", what = "visit covariates flattened by column, not by site", file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "long[[k]] <- as.vector(t(visit[[k]]))", "long[[k]] <- as.vector(visit[[k]])"
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "site-order", what = "site covariates joined in reverse order", file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else site)",
+      paste0(
+        "d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else ",
+        "site[rev(seq_len(n_site)), , drop = FALSE])"
+      )
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "helper-column", what = "a helper column named `row` put back in the design data",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "no_columns <- function(n) data.frame(row.names = seq_len(n))",
+      "no_columns <- function(n) data.frame(row = seq_len(n))"
+    ), c(
+      "d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else site)",
+      "d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else cbind(no_columns(n_site), site))"
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "dropped-site-covariates", what = "covariates not subset when a site with no visit is dropped",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "if (!is.null(site)) site <- site[visited, , drop = FALSE]", "if (FALSE) site <- site[visited, , drop = FALSE]"
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "vcov-uncaught", what = "a singular covariance left to raise an error", file = "R/pk_fit_occupancy.R",
+    edits = list(c("v <- tryCatch(unmarked::vcov(m), error = function(e) NULL)", "v <- unmarked::vcov(m)")),
+    tests = "pk_diag_convergence|pk_diag_sample"
+  ),
+  list(
+    id = "y-unchecked", what = "a history that is not 0, 1 or NA accepted", file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (!all(y %in% c(0, 1, NA))) chk::abort_chk(", "if (FALSE) chk::abort_chk(")),
+    tests = "pk_fit_occupancy"
+  ),
+  # ---- each check made to always pass
+  list(
+    id = "pass-optimiser", what = "the optimiser check always passes", file = "R/pk_diag_convergence.R",
+    edits = list(c("!is.na(code) && code == 0, note)", "TRUE, note)")), tests = "pk_diag_convergence"
+  ),
+  list(
+    id = "pass-hessian", what = "the Hessian check always passes", file = "R/pk_diag_convergence.R",
+    edits = list(c("!is.na(eig) && eig > limit_hessian)", "TRUE)")), tests = "pk_diag_convergence"
+  ),
+  list(
+    id = "pass-se", what = "the standard-error check always passes", file = "R/pk_diag_convergence.R",
+    edits = list(c("se_bad, 0, se_bad == 0)", "se_bad, 0, TRUE)")), tests = "pk_diag_convergence"
+  ),
+  list(
+    id = "pass-boundary", what = "the boundary check always passes", file = "R/pk_diag_boundary.R",
+    edits = list(c("!is.na(value) & value >= distance,", "rep(TRUE, length(value)),")),
+    tests = "pk_diag_boundary|recovery-occupancy"
+  ),
+  list(
+    id = "pass-detected", what = "the sites-with-detection check always passes", file = "R/pk_fit_occupancy.R",
+    edits = list(c("detected, 1, detected >= 1)", "detected, 1, TRUE)")), tests = "pk_diag_sample"
+  ),
+  list(
+    id = "pass-revisited", what = "the sites-revisited check always passes", file = "R/pk_fit_occupancy.R",
+    edits = list(c("revisited, 1, revisited >= 1)", "revisited, 1, TRUE)")), tests = "pk_diag_sample"
+  ),
+  list(
+    id = "pass-missed", what = "the visits-without-detection check always passes", file = "R/pk_fit_occupancy.R",
+    edits = list(c("missed, 1, missed >= 1)", "missed, 1, TRUE)")), tests = "pk_diag_sample"
+  ),
+  list(
+    id = "pass-gof", what = "the goodness-of-fit check always passes", file = "R/pk_diag_gof.R",
+    edits = list(c("p_value, alpha, p_value >= alpha, note)", "p_value, alpha, TRUE, note)")),
+    tests = "pk_diag_gof"
+  ),
+  # ---- a check made to always flag
+  list(
+    id = "flag-boundary", what = "the boundary check always flags", file = "R/pk_diag_boundary.R",
+    edits = list(c("!is.na(value) & value >= distance,", "rep(FALSE, length(value)),")),
+    tests = "pk_diag_boundary|recovery-occupancy"
+  ),
+  list(
+    id = "flag-gof", what = "the goodness-of-fit check always flags", file = "R/pk_diag_gof.R",
+    edits = list(c("p_value, alpha, p_value >= alpha, note)", "p_value, alpha, FALSE, note)")),
+    tests = "pk_diag_gof"
+  ),
+  # ---- goodness of fit
+  list(
+    id = "gof-not-run", what = "a check that was not run leaves no row", file = "R/pk_diag_gof.R",
+    edits = list(c(
+      "return(diagnostics_row(\"gof\", NA_real_, alpha, NA, \"not run (nsim = 0)\"))",
+      "return(diagnostics_empty())"
+    )),
+    tests = "pk_diag_gof"
+  ),
+  list(
+    id = "gof-remainder", what = "histories no site showed left out of the chi-square", file = "R/pk_fit_occupancy.R",
+    edits = list(c(" + (length(i) - sum(expected))", "")), tests = "pk_diag_gof"
+  ),
+  list(
+    id = "gof-no-refit", what = "simulated surveys compared with the data's fit, not refitted",
+    file = "R/pk_diag_gof.R",
+    edits = list(c(
+      "fitted_sim <- tryCatch(gof_refit(fit, y_sim), error = function(e) NULL)", "fitted_sim <- fit$fitted"
+    )),
+    tests = "pk_diag_gof|recovery-occupancy"
+  ),
+  # ---- the harness and the bar
+  list(
+    id = "harness-drop-flagged", what = "flagged fits dropped from the harness's totals", file = "R/recovery.R",
+    edits = list(c("  est <- do.call(rbind, rows)\n", "  est <- do.call(rbind, rows)\n  est <- est[!est$flagged, ]\n")),
+    tests = "recovery$"
+  ),
+  list(
+    id = "harness-na-covers", what = "a fit with no interval counted as covering", file = "R/recovery.R",
+    edits = list(c(
+      "covered <- !is.na(x$lower) & !is.na(x$upper) & x$lower <= x$truth & x$truth <= x$upper",
+      "covered <- is.na(x$lower) | is.na(x$upper) | (x$lower <= x$truth & x$truth <= x$upper)"
+    )),
+    tests = "recovery$"
+  ),
+  list(
+    id = "bar-reversed", what = "the bar's bias comparison reversed", file = "R/recovery.R",
+    edits = list(c("abs(summary$bias) <= bar[[\"bias\"]]", "abs(summary$bias) >= bar[[\"bias\"]]")),
+    # the bundle's tests too: its record of which designs meet the bar is held to this function
+    tests = "recovery$|recovery-bundle"
+  ),
+  list(
+    id = "bar-loosened", what = "the bar loosened to a bias of 0.2", file = "R/recovery.R",
+    edits = list(c(
+      "recovery_bar <- c(bias = 0.02, coverage = 0.90)", "recovery_bar <- c(bias = 0.2, coverage = 0.90)"
+    )),
+    tests = "recovery$"
+  ),
+  # ---- the bundle held to the code
+  list(
+    id = "bundle-check-moved", what = "a check's limit changed after the bundle was built",
+    file = "R/pk_diag_boundary.R",
+    edits = list(c(
+      "pk_diag_boundary <- function(fit, distance = 0.01) {", "pk_diag_boundary <- function(fit, distance = 0.2) {"
+    )),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "bundle-gof-moved", what = "the goodness-of-fit statistic changed after the bundle was built",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(" + (length(i) - sum(expected))", "")), tests = "recovery-bundle"
+  ),
+  list(
+    id = "bundle-design-moved", what = "a design changed after the bundle was built", file = "R/recovery-occupancy.R",
+    edits = list(c("\"Camera weeks\", 100, 8, 0.5, 0.3)", "\"Camera weeks\", 100, 8, 0.5, 0.35)")),
+    tests = "recovery-bundle"
+  ),
+  # ---- rows added after review round 3 listed the tests with none
+  list(
+    id = "sim-missing", what = "the share of visits not made ignored", file = "R/pk_sim_occupancy.R",
+    edits = list(c("if (missing > 0) {", "if (FALSE) {")), tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "sim-p-by-site", what = "a vector p read down the sites, not across the visits",
+    file = "R/pk_sim_occupancy.R",
+    edits = list(c(
+      "p_mat <- matrix(rep_len(p, n_visit), n_site, n_visit, byrow = TRUE)",
+      "p_mat <- matrix(rep_len(p, n_visit), n_site, n_visit, byrow = FALSE)"
+    )),
+    tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "sim-psi-order", what = "a psi for each site applied to the sites in reverse", file = "R/pk_sim_occupancy.R",
+    edits = list(c("psi <- rep_len(as.numeric(psi), n_site)", "psi <- rev(rep_len(as.numeric(psi), n_site))")),
+    tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "sim-unchecked", what = "a psi outside 0 to 1 accepted", file = "R/pk_sim_occupancy.R",
+    edits = list(c("  chk::chk_range(psi)\n", "")), tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "interval-not-finite", what = "an interval given for a standard error that is not finite",
+    file = "R/utils.R", edits = list(c("  se_eta[!ok] <- NA_real_\n", "")), tests = "fit-object"
+  ),
+  list(
+    id = "predict-covariance", what = "predict() using the first parameter's covariance for every parameter",
+    file = "R/fit-object.R",
+    edits = list(c(
+      "fit$vcov[key, key, drop = FALSE]", "fit$vcov[seq_along(key), seq_along(key), drop = FALSE]"
+    )),
+    tests = "fit-object"
+  ),
+  list(
+    id = "predict-levels", what = "predict() forgetting the factor levels the fit saw", file = "R/fit-object.R",
+    edits = list(c("xlev = design$xlev, ", "")), tests = "fit-object"
+  ),
+  list(
+    id = "visits-counted", what = "visits not made counted as visits", file = "R/pk_fit_occupancy.R",
+    edits = list(c("visits = sum(!is.na(d$y))", "visits = length(d$y)")), tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "site-rows-unchecked", what = "site covariates with the wrong number of rows accepted",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (nrow(site) != n_site) {", "if (FALSE) {")), tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "aic-parameters", what = "the AIC counting one parameter whatever the model", file = "R/pk_fit_occupancy.R",
+    edits = list(c("aic = 2 * m@negLogLike + 2 * length(key)", "aic = 2 * m@negLogLike + 2")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "not-a-fit", what = "something that is not a fit accepted by a check", file = "R/pk_diag_convergence.R",
+    edits = list(c("if (!inherits(fit, \"pk_fit\")) {", "if (FALSE) {")),
+    tests = "pk_diag_convergence|pk_diag_boundary|pk_diag_sample|pk_diag_gof"
+  ),
+  list(
+    id = "gof-alpha", what = "the goodness-of-fit check held to 0.05 whatever level is asked for",
+    file = "R/pk_diag_gof.R",
+    edits = list(c(
+      "diagnostics_row(\"gof\", p_value, alpha, p_value >= alpha, note)",
+      "diagnostics_row(\"gof\", p_value, 0.05, p_value >= 0.05, note)"
+    )),
+    tests = "pk_diag_gof"
+  ),
+  list(
+    id = "gof-missing", what = "simulated surveys given visits the data did not have", file = "R/pk_fit_occupancy.R",
+    edits = list(c("  sim[is.na(y)] <- NA_integer_\n", "")), tests = "pk_diag_gof"
+  ),
+  list(
+    id = "harness-sign", what = "the harness's bias with its sign reversed", file = "R/recovery.R",
+    edits = list(c("err <- x$estimate - x$truth", "err <- x$truth - x$estimate")), tests = "recovery$"
+  ),
+  list(
+    id = "harness-errors", what = "fits that raised an error not counted", file = "R/recovery.R",
+    edits = list(c("errors <- errors + 1L", "errors <- errors + 0L")), tests = "recovery$"
+  ),
+  list(
+    id = "design-kind", what = "a standard design re-marked hard", file = "R/recovery-occupancy.R",
+    edits = list(c("camera_weeks = plain(\"standard\",", "camera_weeks = plain(\"hard\",")),
+    tests = "recovery-occupancy"
+  ),
+  list(
+    id = "bundle-rule-moved", what = "the rule changed after the bundle was built", file = "R/recovery-occupancy.R",
+    edits = list(c("recovery_rule_occupancy <- c(sites = 60,", "recovery_rule_occupancy <- c(sites = 50,")),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "bundle-scenario-moved", what = "a goodness-of-fit scenario changed after the bundle was built",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("psi = 0.5, p = c(0.6, 0.1),", "psi = 0.5, p = c(0.7, 0.1),")), tests = "recovery-bundle"
+  ),
+  # ---- rows added after review round 4
+  list(
+    id = "predict-newdata", what = "predict() taking new data that is not a data frame", file = "R/fit-object.R",
+    edits = list(c("if (!is.data.frame(newdata)) chk::abort_chk(", "if (FALSE) chk::abort_chk(")),
+    tests = "fit-object"
+  ),
+  list(
+    id = "flag-convergence", what = "the optimiser check always flags", file = "R/pk_diag_convergence.R",
+    edits = list(c("!is.na(code) && code == 0, note)", "FALSE, note)")), tests = "pk_diag_convergence"
+  ),
+  list(
+    id = "flag-sample", what = "the sites-with-detection check always flags", file = "R/pk_fit_occupancy.R",
+    edits = list(c("detected, 1, detected >= 1)", "detected, 1, FALSE)")), tests = "pk_diag_sample"
+  ),
+  list(
+    id = "gof-statistic", what = "the chi-square replaced by an absolute difference", file = "R/pk_fit_occupancy.R",
+    edits = list(c("sum((observed - expected)^2 / expected)", "sum(abs(observed - expected) / expected)")),
+    tests = "pk_diag_gof"
+  ),
+  list(
+    id = "always-data-start", what = "the fit from the data's start kept whatever its likelihood",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"",
+      "if (length(fits) == 2) start <- \"data\""
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "sim-truth", what = "the simulated survey's truth missing a part", file = "R/pk_sim_occupancy.R",
+    edits = list(c("list(psi = psi, p = p_mat, z = z, turnover = turnover)", "list(psi = psi, p = p_mat, z = z)")),
+    tests = "pk_sim_occupancy"
+  ),
+  list(
+    id = "harness-mcse", what = "the harness's Monte Carlo error divided by n, not its root", file = "R/recovery.R",
+    edits = list(c("stats::sd(err) / sqrt(nrow(x))", "stats::sd(err) / nrow(x)")), tests = "recovery$"
+  ),
+  list(
+    id = "harness-one-sided", what = "coverage counted from the interval's lower end alone", file = "R/recovery.R",
+    edits = list(c("& x$lower <= x$truth & x$truth <= x$upper", "& x$lower <= x$truth")), tests = "recovery$"
+  ),
+  list(
+    id = "designs-unknown", what = "an unknown model's designs asked for with no refusal", file = "R/recovery.R",
+    edits = list(c(
+      "if (is.null(f)) chk::abort_chk(\"No recovery designs are defined",
+      "if (FALSE) chk::abort_chk(\"No recovery designs are defined"
+    )),
+    tests = "recovery$"
+  ),
+  list(
+    id = "keys-yaml", what = "an article's YAML header read for citation keys", file = "R/utils.R",
+    edits = list(c("lines[!fence & !yaml])", "lines[!fence])")), tests = "utils"
+  ),
+  list(
+    id = "bundle-hard-moved", what = "a change only a hard design meets, after the bundle was built",
+    file = "R/pk_sim_occupancy.R",
+    edits = list(c("if (turnover > 0) {", "if (FALSE) {")), tests = "recovery-bundle"
+  ),
+  list(
+    id = "bundle-scenario-size", what = "a goodness-of-fit scenario's size changed after the bundle was built",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("sites = 200, visits = 5, psi = 0.9,", "sites = 150, visits = 5, psi = 0.9,")),
+    tests = "recovery-bundle"
+  ),
+  # ---- rows for the design built once from the data kept (after review round 5)
+  list(
+    id = "basis-all-visits", what = "the design for p built from every site and visit, made or not",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("rows_p <- made", "rows_p <- rep(TRUE, length(made))")), tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "levels-kept", what = "a factor level kept though it occurs only where there is no data",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("function(v) if (is.factor(v)) droplevels(v) else v)", "function(v) v)")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "frame-intercept", what = "the intercept left out of what unmarked is given", file = "R/pk_fit_occupancy.R",
+    edits = list(c("%in% colnames(x)) \"1\" else \"0\"", "%in% colnames(x)) \"0\" else \"0\"")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "frame-order", what = "the design's columns handed to unmarked in reverse", file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "x <- x[, colnames(x) != \"(Intercept)\", drop = FALSE]",
+      "x <- x[, rev(which(colnames(x) != \"(Intercept)\")), drop = FALSE]"
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "not-finite", what = "a design with a value that is not finite passed on", file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (!all(is.finite(part[[2]]$x))) {", "if (FALSE) {")), tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "no-term", what = "a formula with nothing to estimate passed on", file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (!ncol(part[[2]]$x)) chk::abort_chk(", "if (FALSE) chk::abort_chk(")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "digest-options", what = "the code digest left to the session's number format", file = "R/recovery.R",
+    edits = list(c(
+      "old <- options(scipen = 0, digits = 7, OutDec = \".\", width = 80, keep.source = FALSE)",
+      "old <- options(keep.source = FALSE)"
+    )),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "digest-script", what = "the code digest ignoring which copy of the logged-run script ran",
+    file = "R/recovery.R",
+    edits = list(c("if (!is.null(script)) files[listed == \"data-raw/recovery_run.R\"] <- script", "")),
+    tests = "recovery-bundle"
+  ),
+  # ---- rows added after review round 6
+  list(
+    id = "offset-accepted", what = "a formula with an offset fitted without it", file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (!is.null(attr(stats::terms(part[[2]]), \"offset\"))) {", "if (FALSE) {")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "bar-accepted", what = "a random-effect term read as a logical or", file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(part[[2]]))) {", "if (FALSE) {")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "site-na-unchecked", what = "a missing site covariate at a visited site passed on",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (length(site_used) && anyNA(site[site_used])) {", "if (FALSE) {")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "site-na-early", what = "a missing site covariate refused though its site has no visit",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "  visited <- rowSums(!is.na(y)) > 0\n",
+      paste0(
+        "  if (length(site_used) && anyNA(site[site_used])) chk::abort_chk(\"`site` has a missing value\")\n",
+        "  visited <- rowSums(!is.na(y)) > 0\n"
+      )
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  # ---- the hard cases made easy, so their tests must notice the design moved
+  list(
+    id = "rule-loosened", what = "the rule for a standard design loosened to 10 sites",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("recovery_rule_occupancy <- c(sites = 60,", "recovery_rule_occupancy <- c(sites = 10,")),
+    tests = "recovery-occupancy"
+  ),
+  list(
+    id = "design-low-p", what = "the low-detection design given p 0.5", file = "R/recovery-occupancy.R",
+    edits = list(c(
+      "\"Low detection, few visits\", 100, 3, 0.5, 0.1)", "\"Low detection, few visits\", 100, 3, 0.5, 0.5)"
+    )),
+    tests = "recovery-occupancy"
+  ),
+  list(
+    id = "design-small", what = "the small design given 200 sites", file = "R/recovery-occupancy.R",
+    edits = list(c("\"A small survey\", 20, 5, 0.5, 0.3)", "\"A small survey\", 200, 5, 0.5, 0.3)")),
+    tests = "recovery-occupancy"
+  ),
+  list(
+    id = "design-rare", what = "the rare-species design given psi 0.5", file = "R/recovery-occupancy.R",
+    edits = list(c("\"A rare species\", 175, 3, 0.1, 0.3)", "\"A rare species\", 175, 3, 0.5, 0.3)")),
+    tests = "recovery-occupancy"
+  ),
+  list(
+    id = "design-falling", what = "detection that does not fall by pass", file = "R/recovery-occupancy.R",
+    edits = list(c("psi = 0.7, p = c(0.6, 0.4, 0.2))", "psi = 0.7, p = c(0.4, 0.4, 0.4))")),
+    tests = "recovery-occupancy"
+  )
+)
+
+count_fixed <- function(text, piece) {
+  hits <- gregexpr(piece, text, fixed = TRUE)[[1]]
+  if (hits[1] == -1) 0L else length(hits)
+}
+
+# Run the test files whose names match `filter` in the package at `pkg`; return failed and
+# errored expectation counts and the number of tests run.
+run_tests <- function(pkg, filter) {
+  code <- sprintf(
+    # deparse(NULL) is "NULL", which devtools::test() reads as no filter: every test file
+    paste0(
+      "r <- as.data.frame(devtools::test(%s, filter = %s, reporter = 'silent', stop_on_failure = FALSE));",
+      "cat('RESULT', sum(r$failed), sum(r$error), nrow(r), sum(r$skipped), '\\n');",
+      "bad <- r$failed > 0 | r$error;",
+      "cat(paste0('TEST\\t', ifelse(bad, 'red', 'green'), '\\t', r$file, '\\t', r$test), sep = '\\n')"
+    ),
+    deparse(pkg), deparse(filter)
+  )
+  out <- suppressWarnings(system2(
+    "Rscript", c("--vanilla", "-e", shQuote(code)), stdout = TRUE, stderr = TRUE, env = "NOT_CRAN=true"
+  ))
+  line <- grep("^RESULT ", out, value = TRUE)
+  if (length(line) != 1) {
+    return(list(failed = NA_integer_, error = NA_integer_, tests = 0L, skipped = NA_integer_, crashed = TRUE))
+  }
+  n <- as.integer(strsplit(line, " ")[[1]][2:5])
+  each <- strsplit(grep("^TEST\t", out, value = TRUE), "\t", fixed = TRUE)
+  name <- vapply(each, function(x) paste0(x[3], ": ", x[4]), "")
+  red <- vapply(each, function(x) x[2] == "red", logical(1))
+  list(failed = n[1], error = n[2], tests = n[3], skipped = n[4], crashed = FALSE,
+       all = unique(name), red = unique(name[red]))
+}
+
+main <- function() {
+  # with ids on the command line, only those mutations are run (a quick look; the logged run is all of them)
+  only <- commandArgs(trailingOnly = TRUE)
+  if (length(only)) {
+    known <- vapply(mutations, function(m) m$id, "")
+    if (!all(only %in% known)) stop("no mutation called ", paste(setdiff(only, known), collapse = ", "))
+    mutations <- mutations[known %in% only]
+  }
+  depends <- c("R", "tests", file.path("data-raw", "recovery_mutate.R"))
+  dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
+  if (length(attr(dirty, "status")) || length(dirty)) {
+    stop("commit the changes to ", paste(depends, collapse = ", "), " first")
+  }
+  commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
+  tmp <- file.path(tempdir(), "peek_mutate")
+  if (system2("git", c("worktree", "add", "--detach", shQuote(tmp), "HEAD"), stdout = FALSE, stderr = FALSE) != 0) {
+    stop("could not add a worktree at ", tmp)
+  }
+  on.exit(system2("git", c("worktree", "remove", "--force", shQuote(tmp)), stdout = FALSE, stderr = FALSE), add = TRUE)
+  stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  cat("recovery_mutate\nstarted", stamp(), "\ncommit", commit, "\n", length(mutations), "mutations\n\n")
+
+  # every mutation applies exactly once, checked before anything runs
+  for (m in mutations) {
+    text <- paste(readLines(file.path(tmp, m$file)), collapse = "\n")
+    for (e in m$edits) {
+      n <- count_fixed(text, e[1])
+      if (n != 1) stop("mutation ", m$id, ": its source is found ", n, " times in ", m$file, ", not once")
+    }
+  }
+
+  # the tests with no mutation: they must pass, and none may be skipped
+  # With every row, the whole suite: the list at the end is then of every test there is, the
+  # ones no row names included. With chosen rows, only the files those rows name.
+  filters <- unique(vapply(mutations, function(m) m$tests, ""))
+  all_filter <- if (length(only)) paste(unique(unlist(strsplit(filters, "|", fixed = TRUE))), collapse = "|")
+  base <- run_tests(tmp, all_filter)
+  cat(sprintf("no mutation: %d tests, %d failed, %d errors, %d skipped  (%s)\n\n", base$tests, base$failed,
+              base$error, base$skipped, stamp()))
+  if (base$crashed || base$tests == 0 || base$failed > 0 || base$error > 0 || base$skipped > 0) {
+    stop("the tests do not pass clean with no mutation, so a mutation's failures would mean nothing")
+  }
+  reddened <- character()
+
+  unnoticed <- character()
+  for (m in mutations) {
+    path <- file.path(tmp, m$file)
+    original <- readLines(path)
+    text <- paste(original, collapse = "\n")
+    for (e in m$edits) text <- sub(e[1], e[2], text, fixed = TRUE)
+    writeLines(text, path)
+    res <- run_tests(tmp, m$tests)
+    writeLines(original, path)
+    noticed <- isTRUE(res$crashed) || (res$failed + res$error) > 0
+    outcome <- if (isTRUE(res$crashed)) {
+      "the test run itself stopped"
+    } else {
+      sprintf("%d failed, %d errors of %d", res$failed, res$error, res$tests)
+    }
+    cat(sprintf("%-22s %-9s %s\n   tests: %s; %s  (%s)\n", m$id, if (noticed) "NOTICED" else "UNNOTICED", m$what,
+                m$tests, outcome, stamp()))
+    if (length(res$red)) cat(paste0("      red: ", res$red), sep = "\n")
+    reddened <- union(reddened, res$red)
+    if (!noticed) unnoticed <- c(unnoticed, m$id)
+  }
+  left <- system2("git", c("-C", shQuote(tmp), "status", "--porcelain"), stdout = TRUE)
+  if (length(left)) stop("the copy was left changed: ", paste(left, collapse = "; "))
+  cat(sprintf("\n%d of %d mutations noticed\n", length(mutations) - length(unnoticed), length(mutations)))
+  # The claim this script supports is about tests, so it ends by measuring it: of the tests in
+  # the files the rows name, which did no row turn red?
+  never <- setdiff(base$all, reddened)
+  cat(sprintf("\n%d of %d tests turned red under at least one mutation; %d under none:\n",
+              length(base$all) - length(never), length(base$all), length(never)))
+  if (length(never)) cat(paste0("   ", sort(never)), sep = "\n")
+  cat(sprintf("finished %s\n", stamp()))
+  if (length(unnoticed)) cat("UNNOTICED:", paste(unnoticed, collapse = ", "), "\n")
+  invisible(unnoticed)
+}
+
+# quit() does not run on.exit(), so the copy is removed by main() returning before this.
+unnoticed <- main()
+if (length(unnoticed)) quit(status = 1)
