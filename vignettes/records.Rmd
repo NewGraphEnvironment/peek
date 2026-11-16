@@ -97,6 +97,7 @@ table can say, and the rest of the pipeline keeps apart:
 ```{r states, echo = FALSE}
 blank <- is.na(records$taxon)
 stopifnot(
+  length(short) == 3, length(failed) == 1,
   sum(blank & records$detected %in% 0L) > 0, sum(blank & is.na(records$detected)) == 1,
   !anyNA(records$taxon[records$detected %in% 1L])
 )

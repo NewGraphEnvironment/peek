@@ -14,8 +14,8 @@
 #'   \item `"replicate"`: rows are a site on one visit and columns are that visit's
 #'     replicates, such as the passes of one electrofishing visit or the PCR replicates of one
 #'     water sample.
-#'   \item A number of days: rows are sites and columns are consecutive periods of that
-#'     length, such as weeks of camera days. Periods are counted from midnight UTC on the
+#'   \item A whole number of days: rows are sites and columns are consecutive periods of
+#'     that length, such as weeks of camera days. Periods are counted from midnight UTC on the
 #'     survey's first day, the same for every site, and a column is named by the date it
 #'     begins. A site has a visit wherever a unit was out for any part of the period, so a
 #'     site's first and last visits can hold less looking than the rest: [pk_effort_tally()]
@@ -34,17 +34,19 @@
 #'
 #' @section Order:
 #' Rows are in the text order of the site names, and that is the order a `site` covariate
-#' table must be in. Columns are in time order where the units have a `start`; units that
-#' share one, or have none, are ordered by their label, as numbers where every label is a
-#' number and as text otherwise.
+#' table must be in; with `visit = "replicate"` a site's visits follow in the order below.
+#' Visits are in time order where their units have a `start`; visits that share one, or have
+#' none, are ordered by their label, as numbers where every label is a number and as text
+#' otherwise. Replicates are ordered by their label alone, so pass 2 is the second column at
+#' every site.
 #'
 #' @param x A data frame of detection records from one survey: see [pk_records_check()],
 #'   which is run first.
 #' @param taxon The taxon to build the history for, as the table writes it. One string. A
 #'   taxon the table never names gives a warning, since a misspelt name and a species never
 #'   seen look the same.
-#' @param visit What one visit is: `"visit"`, `"replicate"`, or a number of days. Default
-#'   `"visit"`.
+#' @param visit What one visit is: `"visit"`, `"replicate"`, or a whole number of days, 1 or
+#'   more. Default `"visit"`.
 #'
 #' @return An integer matrix of 0, 1 and `NA`, with one row per site (or per site and visit,
 #'   named `site / visit`, for `visit = "replicate"`) and one column per visit.
@@ -71,8 +73,9 @@ pk_history_build <- function(x, taxon, visit = "visit") {
     chk::chk_string(visit)
     chk::chk_subset(visit, c("visit", "replicate"))
   } else {
-    chk::chk_number(visit)
-    chk::chk_gt(visit)
+    chk::chk_whole_number(visit)
+    chk::chk_gte(visit, 1)
+    chk::chk_lt(visit, Inf)
   }
   x <- pk_records_check(x)
   if (!nrow(x)) {
@@ -115,10 +118,13 @@ pk_history_build <- function(x, taxon, visit = "visit") {
   visits <- history_order(u$visit, u$start)
   pair <- unique(u[c("site", "visit")])
   pair <- pair[order(pair$site, match(pair$visit, visits), method = "radix"), ]
-  label <- function(site, visit) paste(site, visit, sep = " / ")
-  history_fill(
-    label(u$site, u$visit), u$replicate, state, label(pair$site, pair$visit), history_order(u$replicate, u$start)
+  # rows are keyed apart from their names, so a " / " inside a site or visit joins nothing
+  key <- function(site, visit) paste(site, visit, sep = "\002")
+  out <- history_fill(
+    key(u$site, u$visit), u$replicate, state, key(pair$site, pair$visit), history_order(u$replicate)
   )
+  rownames(out) <- paste(pair$site, pair$visit, sep = " / ")
+  out
 }
 
 # The history with consecutive periods of `days` as its visits.
@@ -164,11 +170,11 @@ history_by_days <- function(x, u, ui, detected, rest, days, taxon) {
 history_sorted <- function(v) sort(unique(v), method = "radix")
 
 # The distinct labels of a visit or replicate, in order: by the earliest `start` of the units
-# that carry them, then by the label, as numbers where every label is one and as text
-# otherwise. The order does not depend on the order of the table's rows.
-history_order <- function(label, start) {
+# that carry them where `start` is given, then by the label, as numbers where every label is
+# one and as text otherwise. The order does not depend on the order of the table's rows.
+history_order <- function(label, start = NULL) {
   labels <- history_sorted(label)
-  when <- as.numeric(start)
+  when <- if (is.null(start)) rep(NA_real_, length(label)) else as.numeric(start)
   earliest <- vapply(labels, function(l) {
     v <- when[label == l]
     if (all(is.na(v))) Inf else min(v, na.rm = TRUE)

@@ -97,6 +97,29 @@ test_that("columns are in time order, then in the order of their labels, whateve
   # text labels in text order
   x <- pass(c("C", "A", "B"), taxon = "trout", detected = c(1L, 0L, NA))
   expect_identical(pk_history_build(x, taxon = "trout", visit = "replicate")[1, ], c(A = 0L, B = NA, C = 1L))
+  # replicates are ordered by label alone: pass 2 is the second column, whenever it was fished
+  x <- rbind(
+    pass("2", taxon = "trout", detected = 1L),
+    rec(replicate = "1", start = utc("2024-06-05 00:00:00"), end = utc("2024-06-05 00:00:00"), effort = 300,
+        effort_unit = "s", taxon = "trout", detected = 0L)
+  )
+  expect_identical(pk_history_build(x, taxon = "trout", visit = "replicate")[1, ], c(`1` = 0L, `2` = 1L))
+  # a site's visits are rows in the order they were made, not the order of their names
+  x <- rbind(
+    pass("1", visit = "a", taxon = "trout", detected = 1L),
+    rec(visit = "z", replicate = "1", start = utc("2024-05-01 00:00:00"), end = utc("2024-05-01 00:00:00"),
+        effort = 300, effort_unit = "s", taxon = "trout", detected = 0L)
+  )
+  expect_identical(pk_history_build(x, taxon = "trout", visit = "replicate")[, 1], c(`a / z` = 0L, `a / a` = 1L))
+  # a " / " inside a name joins no two rows
+  x <- rbind(
+    pass("1", visit = "c", taxon = "trout", detected = 1L)[rep(1, 2), ],
+    pass("1", visit = "b / c", taxon = "trout", detected = 0L)
+  )
+  x$site[2] <- "a / b"
+  h <- pk_history_build(x, taxon = "trout", visit = "replicate")
+  expect_identical(dim(h), c(3L, 1L))
+  expect_identical(unname(h[, 1]), c(0L, 1L, 1L))
   # a start beats a label
   x <- rbind(
     rec(visit = "z", start = utc("2024-06-03 00:00:00"), end = utc("2024-06-04 00:00:00"), effort = 1),
@@ -172,6 +195,10 @@ test_that("a detection is placed by its time, on any machine, and one at a unit'
 test_that("a detection with no time is placed only where its unit holds one visit", {
   x <- rec(end = utc("2024-06-10 00:00:00"), effort = 7, taxon = "deer", detected = 1L)
   expect_identical(unname(pk_history_build(x, taxon = "deer", visit = 7)[1, ]), 1L)
+  # in a unit that begins in the survey's second week, it is a detection in that week
+  later <- rbind(x, rec(site = "b", start = utc("2024-06-10 00:00:00"), end = utc("2024-06-17 00:00:00"),
+                        effort = 7, taxon = "deer", detected = 1L))
+  expect_identical(unname(pk_history_build(later, taxon = "deer", visit = 7)["b", ]), c(NA, 1L))
   expect_error(
     pk_history_build(x, taxon = "deer", visit = 2),
     "1 detections of \"deer\" have no `time`, in survey units that span more than one visit of 2 days", fixed = TRUE
@@ -189,7 +216,7 @@ test_that("a taxon the table never names gives a warning and a history with no d
 test_that("a history holds only 0, 1 and NA, and a table with no rows gives an empty one", {
   set.seed(14)
   x <- records_from_history(pk_sim_occupancy(15, 4, psi = 0.5, p = 0.5, missing = 0.3))
-  for (visit in list("visit", 1, 2.5)) {
+  for (visit in list("visit", 1, 2)) {
     h <- pk_history_build(x, taxon = "deer", visit = visit)
     expect_true(is.matrix(h) && is.integer(h))
     expect_true(all(h %in% c(0L, 1L, NA)))
@@ -214,7 +241,10 @@ test_that("what a history cannot be built from is refused, saying why", {
   expect_error(pk_history_build(rec(site = NA_character_), taxon = "deer"), "is not a detection-record table")
   expect_error(pk_history_build(rec(), taxon = c("deer", "bear")), "taxon")
   expect_error(pk_history_build(rec(), taxon = NA_character_), "taxon")
-  expect_error(pk_history_build(rec(), taxon = "deer", visit = "week"), "visit")
-  expect_error(pk_history_build(rec(), taxon = "deer", visit = 0), "visit")
-  expect_error(pk_history_build(rec(), taxon = "deer", visit = c(7, 14)), "visit")
+  deer <- rec(taxon = "deer", detected = 0L)
+  expect_error(pk_history_build(deer, taxon = "deer", visit = "week"), "`visit` must match", fixed = TRUE)
+  expect_error(pk_history_build(deer, taxon = "deer", visit = 0), "`visit` must be greater than or equal to 1")
+  expect_error(pk_history_build(deer, taxon = "deer", visit = 0.5), "`visit` must be a whole number")
+  expect_error(pk_history_build(deer, taxon = "deer", visit = Inf), "`visit` must be less than Inf")
+  expect_error(pk_history_build(deer, taxon = "deer", visit = c(7, 14)), "`visit` must be a whole number")
 })

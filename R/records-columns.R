@@ -46,13 +46,14 @@ records_columns_rd <- function() {
   paste0("\\tabular{llll}{\n", head, " \\cr\n", paste(rows, collapse = " \\cr\n"), "\n}")
 }
 
-# One key per survey unit: survey, site, visit and replicate. A missing replicate is a value
-# of its own, so a unit with none is one unit.
+# One key per survey unit: survey, site, visit and replicate. A unit with no replicate is one
+# unit; it cannot meet a replicate named "NA" in its visit, since a visit has a replicate on
+# every row or on none.
 records_unit_key <- function(x) {
-  paste(x$survey, x$site, x$visit, ifelse(is.na(x$replicate), "\001", x$replicate), sep = "\002")
+  paste(x$survey, x$site, x$visit, x$replicate, sep = "\002")
 }
 
 # A unit's key as a reader would name it, for a message.
 records_unit_label <- function(key) {
-  gsub("\001", "NA", gsub("\002", " / ", key, fixed = TRUE), fixed = TRUE)
+  gsub("\002", " / ", key, fixed = TRUE)
 }

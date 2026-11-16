@@ -107,7 +107,7 @@ pk_records_check <- function(x) {
     }
   }
   differ <- function(col) {
-    v <- as.numeric(factor(as.character(x[[col]]), exclude = NULL))
+    v <- match(x[[col]], unique(x[[col]]))
     names(which(tapply(v, unit, function(u) length(unique(u)) > 1)))
   }
   units(unlist(lapply(c("start", "end", "effort", "effort_unit"), differ)),

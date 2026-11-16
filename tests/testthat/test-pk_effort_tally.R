@@ -142,8 +142,12 @@ test_that("the days tallied are the time the units were out, whatever the split"
            end = begin + round(stats::runif(n, 0, 30 * 86400)))
   x <- x[sample.int(n), ]
   total <- tapply(as.numeric(x$end) - as.numeric(x$start), x$site, sum) / 86400
+  # whatever order the table is in, units come back by site, then by when they began
+  by_visit <- pk_effort_tally(x)
+  expect_identical(by_visit$visit, x$visit[order(x$site, as.numeric(x$start), x$visit, method = "radix")])
   for (by in c("day", "week")) {
     out <- pk_effort_tally(x, by = by)
+    expect_identical(order(out$site, as.numeric(out$period), method = "radix"), seq_len(nrow(out)), label = by)
     expect_equal(c(tapply(out$days, out$site, sum)), c(total), tolerance = 1e-9, label = by)
     expect_true(all(out$days >= 0 & out$days <= out$units * if (by == "day") 1 else 7), label = by)
     expect_identical(anyDuplicated(out[c("survey", "site", "period")]), 0L, label = by)

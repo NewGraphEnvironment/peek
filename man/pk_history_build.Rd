@@ -14,8 +14,8 @@ which is run first.}
 taxon the table never names gives a warning, since a misspelt name and a species never
 seen look the same.}
 
-\item{visit}{What one visit is: \code{"visit"}, \code{"replicate"}, or a number of days. Default
-\code{"visit"}.}
+\item{visit}{What one visit is: \code{"visit"}, \code{"replicate"}, or a whole number of days, 1 or
+more. Default \code{"visit"}.}
 }
 \value{
 An integer matrix of 0, 1 and \code{NA}, with one row per site (or per site and visit,
@@ -37,8 +37,8 @@ samples taken at a pond. A visit's replicates are read together.
 \item \code{"replicate"}: rows are a site on one visit and columns are that visit's
 replicates, such as the passes of one electrofishing visit or the PCR replicates of one
 water sample.
-\item A number of days: rows are sites and columns are consecutive periods of that
-length, such as weeks of camera days. Periods are counted from midnight UTC on the
+\item A whole number of days: rows are sites and columns are consecutive periods of
+that length, such as weeks of camera days. Periods are counted from midnight UTC on the
 survey's first day, the same for every site, and a column is named by the date it
 begins. A site has a visit wherever a unit was out for any part of the period, so a
 site's first and last visits can hold less looking than the rest: \code{\link[=pk_effort_tally]{pk_effort_tally()}}
@@ -61,9 +61,11 @@ catch code hides, needs an \code{NA} row in the table: see \code{\link[=pk_recor
 \section{Order}{
 
 Rows are in the text order of the site names, and that is the order a \code{site} covariate
-table must be in. Columns are in time order where the units have a \code{start}; units that
-share one, or have none, are ordered by their label, as numbers where every label is a
-number and as text otherwise.
+table must be in; with \code{visit = "replicate"} a site's visits follow in the order below.
+Visits are in time order where their units have a \code{start}; visits that share one, or have
+none, are ordered by their label, as numbers where every label is a number and as text
+otherwise. Replicates are ordered by their label alone, so pass 2 is the second column at
+every site.
 }
 
 \examples{

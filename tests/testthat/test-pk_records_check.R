@@ -5,7 +5,9 @@ test_that("a sound table comes back typed, its columns first and in order", {
   )
   x$camera <- c("c1", "c2")
   x <- x[rev(names(x))]
+  rownames(x) <- c("second", "first")
   out <- pk_records_check(x)
+  expect_identical(rownames(out), c("1", "2"))
   expect_identical(names(out), c(peek:::records_columns$name, "camera"))
   expect_type(out$detected, "integer")
   expect_identical(out$detected, c(0L, 1L))
@@ -92,6 +94,9 @@ defects <- list(
   list("rows of a unit disagree on effort",
        rbind(rec(taxon = "deer", detected = 1), rec(taxon = "bear", detected = 1, effort = 9)),
        "with rows that disagree on"),
+  list("rows of a unit disagree on effort by less than a number prints",
+       rbind(rec(taxon = "deer", detected = 1, effort = 0.3), rec(taxon = "bear", detected = 1, effort = 0.1 + 0.2)),
+       "with rows that disagree on"),
   list("rows of a unit disagree on the effort's unit",
        rbind(rec(taxon = "deer", detected = 1), rec(taxon = "bear", detected = 1, effort_unit = "hour")),
        "with rows that disagree on"),
@@ -164,9 +169,6 @@ test_that("what the table allows is not refused", {
   # two units at one site that share a handover instant
   swap <- rbind(rec(), rec(visit = "v2", start = utc("2024-06-13 00:00:00"), end = utc("2024-06-20 00:00:00")))
   expect_identical(nrow(pk_records_check(swap)), 2L)
-  # a replicate named "NA" is not a missing replicate
-  named <- rbind(rec(replicate = "NA"), rec(visit = "v2"))
-  expect_identical(nrow(pk_records_check(named)), 2L)
 })
 
 test_that("the columns in research/records.md are the ones the check reads", {

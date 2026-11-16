@@ -825,7 +825,101 @@ mutations <- list(
   ),
   list(
     id = "history-visit-any", what = "a visit of zero days accepted", file = "R/pk_history_build.R",
-    edits = list(c("    chk::chk_gt(visit)\n", "")), tests = "pk_history_build"
+    edits = list(c("    chk::chk_gte(visit, 1)\n", "")), tests = "pk_history_build"
+  ),
+  list(
+    id = "rec-rownames", what = "the row names the table came with kept",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "  rownames(x) <- NULL\n",
+      ""
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-differ-text", what = "rows of a unit compared as printed, so a small difference in effort is let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "v <- match(x[[col]], unique(x[[col]]))",
+      "v <- match(as.character(x[[col]]), unique(as.character(x[[col]])))"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "effort-visit-unsorted", what = "units returned in the order the table came in",
+    file = "R/pk_effort_tally.R",
+    edits = list(c(
+      "    u <- u[order(u$survey, u$site, begin, u$visit, u$replicate, method = \"radix\"), ]\n",
+      ""
+    )),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-period-unsorted", what = "periods returned in the order the table came in",
+    file = "R/pk_effort_tally.R",
+    edits = list(c(
+      "  tally <- tally[order(tally$survey, tally$site, as.numeric(tally$period), method = \"radix\"), ]\n",
+      ""
+    )),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "history-visit-endless", what = "a visit of endless days accepted", file = "R/pk_history_build.R",
+    edits = list(c("    chk::chk_lt(visit, Inf)\n", "")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-visit-string", what = "any string accepted as a visit, and read as replicates",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "    chk::chk_subset(visit, c(\"visit\", \"replicate\"))\n",
+      ""
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-visit-fraction", what = "a visit of part of a day accepted",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "    chk::chk_whole_number(visit)\n",
+      ""
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-untimed-first", what = "a detection with no time placed in the first period of the survey",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "at[untimed] <- first[ui[d]][untimed]",
+      "at[untimed] <- 0"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-replicate-start", what = "replicates ordered by when they began, not by their label",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "history_order(u$replicate)",
+      "history_order(u$replicate, u$start)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-row-visit-label", what = "a site's visits ordered by their names, not by when they were made",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "pair <- pair[order(pair$site, match(pair$visit, visits), method = \"radix\"), ]",
+      "pair <- pair[order(pair$site, pair$visit, method = \"radix\"), ]"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-row-key", what = "rows keyed by their printed name, so two can join",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "key <- function(site, visit) paste(site, visit, sep = \"\\002\")",
+      "key <- function(site, visit) paste(site, visit, sep = \" / \")"
+    )),
+    tests = "pk_history_build"
   ),
   list(
     id = "history-empty-type", what = "an empty history that is not integer", file = "R/pk_history_build.R",
