@@ -97,4 +97,8 @@ review files are here (`review-plan.md`, `review-round1-code.md` to
 - Update peek#9's row for peek#18, and name peek#11 as next.
 - Add the rows marked `outside the books` to peek#8's literature read (its body).
 
+Decided after the PR opened (owner, 2026-11-16), and written into peek#9's table the same day:
+#19, #20 and #22 come before #11, and #21 before #12; #23 waits with #8. So the issue after
+this one is #19, not #11, and the second item above names #19 as next.
+
 Closed by: PR #24
