@@ -58,14 +58,17 @@ books <- list(
   gelman_etal2013Bayesiandata = list(file = "JP3BM8T9/BDA3.pdf", offset = 10L)
 )
 verdicts <- c("aligned", "differs by design", "differs", "should change", "no bearing", "outside the books")
-needs_page <- c("aligned", "differs by design", "differs", "should change")   # a verdict about the books cites a page
+# a verdict about the books cites a page; a `should change` may come from the code alone
+needs_page <- c("aligned", "differs by design", "differs")
 book_names <- c(mcelreath2020StatisticalRethinking = "Rethinking", gelman_etal2013Bayesiandata = "BDA3")
 frag_min <- 4L
 near <- 200L      # characters either side of a page citation in which a quote mark makes the page a quote's
-n_quotes <- 0L    # the quotes research/bayesian_alignment.md checks; change it with the file
+n_quotes <- 28L   # the quotes research/bayesian_alignment.md checks; change it with the file
 n_starting <- 12L # the rows of the issue's starting list
-# numbers written to three or four decimals that are computed in the file's own text, not read from a CSV
-numbers_other <- character()
+# numbers written to three or four decimals that are in no CSV: one seeded fit with a detection for each of three
+# passes, measured for the review to show what the `estimates` row reports (its code is in the review's findings,
+# planning/archive, issue 18)
+numbers_other <- c("0.306", "0.529", "0.253", "0.184", "0.322")
 # the pattern's choices, each with its file and the lines of code that make it: the row cites the first, and every one
 # must occur once in the file. An anchor is a line of code as written, so these lines are as long as the code's.
 # nolint start: line_length_linter.

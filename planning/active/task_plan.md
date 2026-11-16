@@ -114,33 +114,33 @@ one sentence, and only where a passage decides a row.
 Each row is searched through the store, then read on the printed page of the PDF. A row the two
 books do not reach says so and stops; nothing is answered from memory.
 
-- [ ] Intervals: the Wald interval on the logit scale, the delta-method standard error, the
+- [x] Intervals: the Wald interval on the logit scale, the delta-method standard error, the
       estimate at the mean of the covariates, the 0.95 default, against the quadratic
       approximation and where it fails, and intervals near a boundary.
-- [ ] No prior: maximum likelihood, estimates at 0 or 1, the boundary check's 0.01, against
+- [x] No prior: maximum likelihood, estimates at 0 or 1, the boundary check's 0.01, against
       regularising and boundary-avoiding priors and the posterior mode as a point estimate.
-- [ ] The optimiser: two starts and the 0.001 margin, the Hessian's smallest eigenvalue, the
+- [x] The optimiser: two starts and the 0.001 margin, the Hessian's smallest eigenvalue, the
       optimiser's code, against checking a fit instead of trusting it.
-- [ ] Goodness of fit: the parametric bootstrap of a chi-square, each simulated survey
+- [x] Goodness of fit: the parametric bootstrap of a chi-square, each simulated survey
       refitted, a p-value read against 0.05, c-hat, the test's measured power, against
       predictive checks and model checking without a significance test.
-- [ ] Diagnostics as pass or fail against fixed limits, a failed check as a row, "among the
+- [x] Diagnostics as pass or fail against fixed limits, a failed check as a row, "among the
       rest" as conditioning on the checks, against reporting uncertainty whole.
-- [ ] The bar and the designs: bias within 0.02, coverage of at least 0.90, 1,000 live and
+- [x] The bar and the designs: bias within 0.02, coverage of at least 0.90, 1,000 live and
       2,000 logged surveys, the Monte Carlo error, the rule for a standard design, hard cases
       held to what they are measured to do, against checking inference by simulation and design
       by simulation.
-- [ ] AIC on every fit, with nothing in peek that compares fits, against information criteria
+- [x] AIC on every fit, with nothing in peek that compares fits, against information criteria
       and out-of-sample prediction.
-- [ ] Covariates by formula, psi on site covariates only, against DAGs and confounds.
-- [ ] "Not detected" as absent or missed: the state summed out of the likelihood, and no
+- [x] Covariates by formula, psi on site covariates only, against DAGs and confounds.
+- [x] "Not detected" as absent or missed: the state summed out of the likelihood, and no
       per-site probability of presence on the fit, against mixtures and unobserved discrete
       states.
-- [ ] Closure broken and detection that differs among sites: what the estimate means when the
+- [x] Closure broken and detection that differs among sites: what the estimate means when the
       model is wrong.
-- [ ] No pooling across sites, species or surveys, random effects refused, against multilevel
+- [x] No pooling across sites, species or surveys, random effects refused, against multilevel
       models and partial pooling.
-- [ ] Missing data (added by the plan review): visits not made left out of the likelihood,
+- [x] Missing data (added by the plan review): visits not made left out of the likelihood,
       a missing covariate refused, sites with no visit dropped, against ignorable missingness
       and complete-case analysis.
 
@@ -150,14 +150,14 @@ reading still looks first; a row the books do not reach is `outside the books`.
 
 ## Phase 4: The file and its links
 
-- [ ] `research/bayesian_alignment.md`: the provenance header (verified date, issues, the
+- [x] `research/bayesian_alignment.md`: the provenance header (verified date, issues, the
       store's md5 and counts, the check and its log); "In brief" (what stands, what differs by
       design, what should change); the questions one at a time, principle first; `## The choices`
       (one row per id: what it does, where, against the books, verdict); a table of the twelve
       starting rows beside what the code does; "What this means for each model" (one paragraph
       each for peek#11 to peek#14); limits of the review; the pages re-read.
 - [ ] The check passes on the file and its log is committed.
-- [ ] `research/README.md`: its row.
+- [x] `research/README.md`: its row.
 - [ ] `git diff --stat origin/main...HEAD` touches `research/`, `data-raw/`, `planning/` and
       `CLAUDE.md` only.
 

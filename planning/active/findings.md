@@ -272,3 +272,43 @@ defect a run, on copies in the scratchpad; the repo's script and tree were not t
 | A Phase 1 commit that held only the progress note: a quoting error stopped the table step and the later commands, joined with `;`, still ran and committed. | Each step after a generator now ends `\|\| exit 1`; the unpushed commit was amended with the findings and the ticks. |
 | The clean fixture failed the new pages check: `regmatches(line, gregexpr(..., sub(..., line)))` took matches from one string at positions found in another. | Match and extract on the same string. Found because the runner now requires the clean fixture to exit 0 with no FAIL line. |
 | A setting no row owns crashed the check instead of failing it: `owners[[k]]` on a named character vector with an absent name is an error. | Test `k %in% names(owners)` first. Found because the runner requires a FAIL line with the expected text, and a crash prints none. |
+
+## Phase 3: the reading (2026-11-16)
+
+Each topic was searched through the store (`crd_search`, every row `hybrid`), which gave the
+page; the page was then read from the PDF. The store's text drops most word spaces and reads
+tables as pipes, so it locates and is never quoted from. 17 pages of Rethinking and 23 of BDA3
+are cited, each read; 28 passages are quoted and all 28 are on their pages by the check.
+
+What the books do not reach, found by reading and not assumed: occupancy models beyond a
+mention (Rethinking p. 499), closure, the parametric bootstrap (BDA3 p. 96 names the bootstrap
+among nonparametric methods and sets it aside), c-hat, an optimiser's convergence code, a false
+detection. The plan review predicted Rethinking would not reach the Hessian; it does (p. 44).
+
+A sentence not used, kept as a wrong turn: BDA3 p. 96, "we find it more satisfactory to
+construct a joint probability distribution and check it against the data ... than to construct
+an estimator and evaluate its frequency properties", reads as a verdict on the bar. It is said
+of nonparametric methods with no probability model, and peek has one; quoting it against the
+bar would have misread it. The bar's row rests on pp. 91-92 and 270.
+
+### Two behaviours measured for the review (one fit each)
+
+```r
+pkgload::load_all()
+# a boundary: one detection in three visits at each of 30 sites (the example in ?pk_diag_boundary)
+y <- matrix(0L, 30, 3); y[cbind(1:30, rep(1:3, 10))] <- 1L
+pk_fit_occupancy(y, nsim = 0)$estimates
+#>   psi 0.9999769  se 0.0008772067  lower 1.951309e-28  upper 1.0000000
+# a factor covariate: a detection for each of three passes
+pass <- matrix(as.character(rep(1:3, each = 50)), 50, 3)
+set.seed(1); yy <- pk_sim_occupancy(50, 3, 0.7, c(0.6, 0.4, 0.2))
+g <- pk_fit_occupancy(yy, p = ~pass, visit = list(pass = pass), nsim = 0)
+g$estimates                     #> p 0.3059013
+predict(g, data.frame(pass = c("1", "2", "3")), parameter = "p")   #> 0.5287708 0.2528902 0.1839204
+mean(g$fitted$p)                #> 0.3218605
+```
+
+### Verdicts, first draft (before the review rounds)
+
+50 rows: aligned 27, differs by design 5, differs 5, should change 6, outside the books 5, no
+bearing 2. The six `should change` rows make five issues, filed after the last review round.

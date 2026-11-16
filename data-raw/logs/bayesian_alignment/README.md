@@ -11,7 +11,8 @@ Logs of the check that holds `research/bayesian_alignment.md` to its books and t
   the same day replaces the day's file, so the file is the last run of that day. A further
   `_<what>` segment is a run made for one question:
   `20261116_bayesian_alignment_check_planted-defects.txt` is the check run on a fixture it
-  passes and then on seventeen copies with one defect each, every one of which it must fail.
+  passes and then on 36 copies with one defect each, every one of which it must fail with the
+  message expected of it.
 - **Why they are kept.** Each is the record that the quotes were on their pages and the rows
   on their lines at the commit it names. They are evidence, not leftovers.
 
