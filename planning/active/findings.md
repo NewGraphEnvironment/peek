@@ -156,3 +156,45 @@ set.seed(28); run("steep slope 3, 60,4,0.5", 200, slope(60, 4, 0.5, 3))
 
 | Error | Resolution |
 |-------|------------|
+
+## The rule after the plan review (2026-11-16, 20:50 UTC)
+
+The plan review (`review-plan.md`, B1) found the rule approved at the gate, a slope's standard
+error times its column's standard deviation held to 4.6, misses a runaway coefficient on a
+factor level: the standard deviation of a dummy column falls with the level's share of the
+survey, and the standard error the search stops at falls with its size. Reproduced, with a
+second rule beside it, 60 seeded surveys a row (30 at 2,000 sites, 100 for the quadratic), on
+the code at `b57f6bf`:
+
+- **A**, the approved rule: any `boundary_slope` row failed.
+- **B**, a rule on fitted values: some row of the design has a fitted probability within 0.01
+  of 0 or 1 whose logit is less than `z` standard errors from zero (or has no standard error).
+- `head`: a headline `boundary` row failed. `other`: any other check failed.
+
+| surveys | fits | A | head | other | B, z 1 | B, z 1.96 | B, z 3 |
+|---|---|---|---|---|---|---|---|
+| split 80 sites, 4 visits, p 0.9 | 60 | 60 | 31 | 58 | 22 | 60 | 60 |
+| split 80, 3, 0.5 | 60 | 59 | 33 | 40 | 45 | 59 | 60 |
+| split 400, 4, 0.9 | 60 | 60 | 43 | 46 | 4 | 60 | 60 |
+| split 2,000, 4, 0.9 | 30 | 30 | 24 | 0 | 0 | 29 | 30 |
+| `p ~ pass`, p (1, 0.4, 0.2), 150 sites | 60 | 60 | 0 | 0 | 60 | 60 | 60 |
+| same, 600 sites | 60 | 20 | 0 | 0 | 20 | 60 | 60 |
+| same, 2,000 sites | 30 | 15 | 0 | 0 | 11 | 21 | 30 |
+| `psi ~ hab`, a level detected at all 5 of 200 sites | 60 | 31 | 0 | 0 | 60 | 60 | 60 |
+| same, 20 of 200 | 60 | 55 | 0 | 0 | 60 | 60 | 60 |
+| same, 5 of 1,000 | 60 | 1 | 0 | 1 | 60 | 60 | 60 |
+| same, 50 of 1,000 | 60 | 9 | 0 | 0 | 59 | 60 | 60 |
+| `psi ~ 0 + hab`, 5 of 200 | 60 | 33 | 0 | 0 | 60 | 60 | 60 |
+| sound: slope 0, 80 sites | 60 | 0 | 0 | 0 | 0 | 0 | 0 |
+| sound: slope 0, 30 sites | 60 | 2 | 2 | 1 | 2 | 2 | 2 |
+| sound: slope 1, 150 sites, 8 visits | 60 | 0 | 0 | 0 | 0 | 0 | 0 |
+| sound: slope 3, 150 sites | 60 | 0 | 0 | 0 | 0 | 0 | 1 |
+| slope 3, 60 sites | 60 | 1 | 0 | 0 | 0 | 5 | 39 |
+| sound: slope 5, 300 sites | 60 | 0 | 0 | 0 | 0 | 0 | 0 |
+| sound: `~ x + I(x^2)`, x ~ N(10, 1), 150 sites | 100 | 7 | 0 | 0 | 0 | 1 | 8 |
+| sound: `p ~ pass`, p (0.6, 0.4, 0.2), 150 sites | 60 | 0 | 0 | 0 | 0 | 0 | 0 |
+| sound: `p ~ pass`, p (0.97, 0.4, 0.2), 600 sites | 60 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Seeds 101 to 112 and 121 to 129, in row order. The two fits flagged at slope 0 and 30 sites are
+headline boundary fits. In the factor rows no other check failed, so every fit A missed came
+back with every check passed.

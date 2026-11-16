@@ -228,7 +228,7 @@ test_that("a covariate may have any name, and columns the model does not use are
   expect_equal(unname(fit$designs$psi$x_mean), c(1, mean(site$row)))
   expect_equal(fit$estimates$estimate[1], stats::plogis(sum(c(1, mean(site$row)) * fit$coefficients$estimate[1:2])))
   # the goodness-of-fit refits ran without a warning too, and gave a p-value
-  expect_false(is.na(fit$diagnostics$value[9]))
+  expect_false(is.na(fit$diagnostics$value[fit$diagnostics$check == "gof"]))
 })
 
 test_that("a site with no visit is left out, with a warning, and its covariates with it", {
@@ -275,7 +275,7 @@ test_that("text covariates the model uses are read as factors, with no warning f
     obsCovs = data.frame(method = factor(as.vector(t(method))))
   ))
   expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
-  expect_false(is.na(fit$diagnostics$value[9]))
+  expect_false(is.na(fit$diagnostics$value[fit$diagnostics$check == "gof"]))
 })
 
 test_that("a factor level that occurs only where there is no data costs the fit nothing", {
