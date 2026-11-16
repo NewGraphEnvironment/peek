@@ -1,0 +1,79 @@
+# Findings — Measure a penalised fit on the hard designs: a measurement, not a change (#23)
+
+## Issue context
+
+**If we do it:** we know by measurement whether a weak penalty brings low-detection surveys nearer the bar, and the owner decides with numbers whether peek ever offers one. **If we never do:** nothing breaks. A fit at the boundary stays flagged with nothing offered in its place (0.28 of fits on the low-detection design), which is the current, deliberate behaviour.
+
+## Problem
+
+This is a measurement, not a change. peek is maximum likelihood on purpose (owner, 2026-11-16), and #18's review marked that `differs by design` (`research/bayesian_alignment.md`, row `likelihood_no_prior`). What the review found is that the books name a remedy for the case peek flags and stops at: on the `low_p` design occupancy is biased +0.122 over all fits, 0.2815 of fits fail the boundary check, and among the rest the bias is -0.027. BDA3 proposes a weak prior for a logistic coefficient that runs to infinity (ch. 16, p. 412), and priors that keep a mode off a boundary for penalised likelihood (ch. 13, pp. 313-317, for a hierarchical variance: an analogy). Nobody has measured either here.
+
+What it would cost if it were ever adopted, so the measurement is read with it: a penalty moves every fit, so an ordinary fit would stop being `unmarked::occu()`'s own to the last digit, the oracle tests would go, and every standard design would have to meet the bar again.
+
+## To settle at this issue's gate
+
+- **Which penalised fit is measured.** Recommended: `unmarked::occuPEN()`, which the installed unmarked (1.5.2) exports, so no code under `R/` changes. For a model with no covariates only its `pen.type = "Bayes"` runs ("Ridge requires covariates"), its `lambda` defaults to 0 (no penalty), and it penalises every coefficient, intercepts included, toward 0 on the logit scale: a probability of one half, for detection as well as occupancy. On one low-detection survey occupancy went 0.999, 0.492, 0.348 and detection 0.040, 0.089, 0.153 at `lambda` 0, 0.5, 2. So `lambda` is fixed by a rule before any result. Its method is the occupancy literature's, so its reading waits on knowledge#216 with #8.
+- **Designs that cannot flatter it.** A pull toward one half is a pull toward the truth where the truth is one half, which it is for occupancy in three of the five hard designs (`low_p`, `small`, `closure`; `rare` is 0.1 and `falling_p` 0.7). Recommended: every existing design, hard and standard, since a penalty moves them all, and new hard designs at low detection with occupancy 0.2 and 0.8.
+- **What would count.** Bias and coverage over all fits against today's, on every design. The owner then decides: leave peek as it is and record why, or open an issue to offer a penalty.
+
+## Run beside other issues
+
+Started 2026-11-16 on m1, in the worktree `~/Projects/repo/peek-23`, beside #19 (m4), #22 (m4), #2 (m1): one session and one worktree each, all cut from `main` after #18 merged. The pull requests share `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `_pkgdown.yml`, `DESCRIPTION` and `NEWS.md`, so before this issue's pull request is opened:
+
+- `git fetch origin && git merge origin/main` (a merge, not a rebase), keeping both sides' rows in the shared files.
+- If `main` changed a file listed in `recovery_sources` (`R/recovery.R`), re-run `data-raw/recovery_run.R` and the mutation table `data-raw/recovery_mutate.R` after the merge (the table took 48 minutes on 2026-11-16).
+- If this branch or the merge changed any file under `R/`, re-run `Rscript data-raw/bayesian_alignment_check.R` and correct the `file:line` of each row of `research/bayesian_alignment.md` whose line moved. The check reads the two books' PDFs from Zotero's storage and needs `pdftotext`; both machines have them.
+- `/gh-pr-merge` is run for one pull request at a time, each after the one before has settled on `main`.
+
+## Plan
+
+- [ ] A script under `data-raw/` that runs the recovery harness's designs through `occuPEN()`, logged.
+- [ ] `research/recovery.md` gains the table; the owner decides.
+
+Relates to #18, #8
+
+
+## Plan-mode exploration (2026-11-16)
+
+- `occuPEN(pen.type = "Bayes")` penalises `lambda/2 * sum(beta^2)` on every logit coefficient,
+  intercepts included: a Normal(0, 1/sqrt(lambda)) prior, MAP. Ridge and MPLE refuse a model with no
+  covariates (read from unmarked 1.5.2's source).
+- **occuPEN returns no Hessian** (`vcov()`: "Hessian was not computed"), so no interval as it stands.
+  Its `nllFun` carries the penalty (measured: penalised minus unpenalised = 0.693 = the penalty, and
+  Hessians differ by exactly `lambda * I`), so `optimHess(coef(m), m@nllFun)` is the curvature of the
+  penalised objective.
+- At `lambda = 0` occuPEN gives `occu()`'s coefficients exactly (max abs diff 0 on a camera survey);
+  it costs about what `occu()` does (~4 ms a fit).
+- `pk_fit_occupancy()` calls `unmarked::occu()` in one place (`R/pk_fit_occupancy.R:295,297`, two
+  starts). Standing a wrapper in for it, the designs' simulators, targets, `predict()` and every
+  diagnostic stay the package's own: one design, nothing re-implemented.
+- Book pages, read from the PDFs: Rethinking p. 328 (Normal(0, 1.5) for a logit intercept); BDA3
+  p. 418 (Cauchy scale 10 for the constant, 2.5 for coefficients), p. 419 (a normal at scale 2.5
+  does about the same).
+- The plain logged run took ~5 min of design time for 11 designs; four fits per design plus two new
+  designs is about 25 min.
+
+## Draft: the bootstrap issue (filed in Phase 4)
+
+**Title:** Measure occuPEN's bootstrap interval for a penalised occupancy fit
+
+**If we do it:** we know whether unmarked's own nonparametric bootstrap gives a penalised fit a better
+interval than the normal approximation at the penalised mode that #23 measured, at a measured cost per
+survey. **If we never do:** #23's coverage numbers rest on one interval method, the one occuPEN does not
+supply itself.
+
+## Problem
+`unmarked::occuPEN()` computes no Hessian, so #23 measured coverage with the inverse Hessian of its
+penalised objective. unmarked offers a nonparametric bootstrap (`nonparboot()`) instead. #23's script
+takes `interval = "bootstrap"`; it was run only on `low_p` at a small count (time per survey in its log).
+
+## Proposed Solution
+Run `data-raw/recovery_run-penalised.R` with `interval = "bootstrap"` on the hard designs at a count the
+measured cost allows, and set its coverage beside #23's table.
+
+Relates to #23, #18
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|

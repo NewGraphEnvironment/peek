@@ -1,0 +1,95 @@
+# Task: Measure a penalised fit on the hard designs: a measurement, not a change (#23)
+
+
+This is a measurement, not a change. peek is maximum likelihood on purpose (owner, 2026-11-16), and #18's review marked that `differs by design` (`research/bayesian_alignment.md`, row `likelihood_no_prior`). What the review found is that the books name a remedy for the case peek flags and stops at: on the `low_p` design occupancy is biased +0.122 over all fits, 0.2815 of fits fail the boundary check, and among the rest the bias is -0.027. BDA3 proposes a weak prior for a logistic coefficient that runs to infinity (ch. 16, p. 412), and priors that keep a mode off a boundary for penalised likelihood (ch. 13, pp. 313-317, for a hierarchical variance: an analogy). Nobody has measured either here.
+
+What it would cost if it were ever adopted, so the measurement is read with it: a penalty moves every fit, so an ordinary fit would stop being `unmarked::occu()`'s own to the last digit, the oracle tests would go, and every standard design would have to meet the bar again.
+
+## Decided at the gate
+
+- **Fit measured:** `unmarked::occuPEN(pen.type = "Bayes")`, as the issue recommends.
+- **lambda, fixed now, three values from the books:** `lambda = 1/sd^2` for sd 10 (BDA3's constant
+  term, 0.01), sd 2.5 (BDA3's coefficients, 0.16), sd 1.5 (Rethinking's logit intercept, 0.444).
+- **Interval:** normal approximation at the penalised mode, from the inverse Hessian of occuPEN's own
+  objective. The owner asked whether the bootstrap could be a parameter and explored in a separate
+  issue: yes. The script takes `interval = "hessian"` (default, the logged run) or `"bootstrap"`
+  (`unmarked::nonparboot()`), the bootstrap path is shown working on a small run, and a new issue
+  measures its value at scale (draft below).
+- **Designs:** every existing design, hard and standard, plus two new hard designs at low detection
+  away from one half (100 sites, 3 visits, p 0.1, psi 0.2 and 0.8), written once in the script, as the
+  issue recommends (they are this measurement's, not the package's, so `R/` stays unchanged).
+- **What counts:** bias and coverage over all fits, and the boundary share, against an unpenalised run
+  of the same surveys. The owner then decides.
+
+## Phase 1: The penalised fit, through the package's own fit
+- [ ] `data-raw/recovery_run-penalised.R`: loads the source tree, refuses uncommitted changes to `R/`,
+      `DESCRIPTION` or itself (as `recovery_run.R` does), takes `reps` (2000), `interval`
+      (`hessian` | `bootstrap`) and `B` (bootstrap resamples).
+- [ ] A wrapper stands in for `unmarked::occu()` inside `pk_fit_occupancy()`
+      (`testthat::with_mocked_bindings(.package = "unmarked")`): `occuPEN(pen.type = "Bayes", lambda)`
+      with the same starts; covariance from `solve(optimHess(coef(m), m@nllFun))` (or `nonparboot()`),
+      put where `unmarked::vcov()` reads it, and the Hessian in `m@opt$hessian` for the convergence check.
+- [ ] Guards, each shown red by hand and the result logged in `findings.md`:
+      (a) at `lambda = 0` the wrapper's fit equals `pk_fit_occupancy()`'s own, estimates and
+      intervals, on one survey of each design, to a tolerance measured first;
+      (b) the wrapper was called on every fit (a counter), and at `lambda > 0` it moves the estimate;
+      (c) the unpenalised run reproduces `research/recovery.csv` (bias, coverage, n) on every existing
+      design at seed 20261115 and 2000 surveys, or nothing is written;
+      (d) the dirty-tree refusal.
+
+## Phase 2: Designs and lambda, written once
+- [ ] Read every design from `recovery_designs_occupancy()`; add `low_p_psi_0.2` and `low_p_psi_0.8`
+      in the script, with `facts` and a description built from them.
+- [ ] The three lambdas in one named vector with their sd and source page; confirm the quoted lines
+      on BDA3 pp. 418-419 and Rethinking p. 328 against the PDFs.
+
+## Phase 3: The logged run
+- [ ] Commit, run from a copy:
+      `data-raw/logs/recovery_run/<yyyymmdd>_recovery_run-penalised_occupancy.txt` (commit, versions,
+      lambdas, per design and fit: bias, MC error, coverage, boundary share, errors, seconds).
+- [ ] Writes `research/recovery_penalised.csv`: one row per design, fit (`ml` or lambda) and quantity.
+- [ ] `interval = "bootstrap"` on `low_p` at a small count, logged with its time per survey, as the
+      new issue's starting point.
+- [ ] `data-raw/logs/recovery_run/README.md` names the new file pattern.
+
+## Phase 4: The write-up
+- [ ] `data-raw/recovery_tables.R` gains a `penalised` table read from the CSV; `research/recovery.md`
+      gains "A penalised fit" with that table, prose read from it (no typed number), the cost if ever
+      adopted (every fit moves; the oracle tests against `occu()` go; every standard design must meet
+      the bar again), and that reading the method waits on knowledge#216 with #8. Header line updated.
+- [ ] `research/README.md` row for `recovery_penalised.csv`; the #23 paragraph in
+      `research/bayesian_alignment.md` points at the result; re-run
+      `Rscript data-raw/bayesian_alignment_check.R` and log it.
+- [ ] File the bootstrap issue (draft below) and `umbrella.sh attach` it to `track:detection`.
+
+## Phase 5: Before the PR
+- [ ] `git fetch origin && git merge origin/main`, keeping both sides' rows in the shared files; if the
+      merge changed a `recovery_sources` file, re-run `recovery_run.R` and `recovery_mutate.R`; if
+      anything under `R/` changed, re-run the alignment check and correct moved `file:line`s.
+- [ ] `lintr` on the new script; `/code-check branch`.
+
+## Owed at the end (reported, done after merge)
+
+- [ ] The owner's decision from the numbers (leave peek as it is and record why, or open an issue to
+      offer a penalty), written into `research/recovery.md`'s section and, if it changes,
+      `likelihood_no_prior`'s text.
+
+## Not in scope
+
+No change under `R/`, no test file, no NEWS or DESCRIPTION change (nothing the package does
+changes), no article change.
+
+## Validation
+
+- [ ] Tests pass
+- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [ ] PWF checkboxes match landed work
+- [ ] `/planning-archive` on completion
+
+
+- Guards (a)-(d) above, each seen red then green, with the commands and outputs in `findings.md`.
+- The logged run's unpenalised rows equal `research/recovery.csv` (guard c), so the comparison is
+  like for like on identical surveys.
+- `Rscript data-raw/recovery_tables.R` rewrites the tables with no diff outside the new one.
+- `devtools::test()` still passes (nothing under `R/` moved; the bundle digest is unchanged).
+- The alignment check passes after the paragraph edit.
