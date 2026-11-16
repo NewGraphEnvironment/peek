@@ -53,28 +53,28 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
       on BDA3 pp. 418-419 and Rethinking p. 328 against the PDFs.
 
 ## Phase 3: The logged run
-- [ ] Commit, run from a copy:
+- [x] Commit, run from a copy:
       `data-raw/logs/recovery_run/<yyyymmdd>_recovery_run-penalised_occupancy.txt` (commit, versions,
       lambdas, per design and fit: bias, MC error, coverage, boundary share, errors, seconds).
-- [ ] Writes `research/recovery_penalised.csv`: one row per design, fit (`ml` or lambda) and quantity,
+- [x] Writes `research/recovery_penalised.csv`: one row per design, fit (`ml` or lambda) and quantity,
       with `model`, `prior_sd`, `lambda`, bias, MC error, coverage, n, errors, and the boundary
       shares from the `boundary: psi` / `boundary: p` flags. Not `*_rest`: at lambda > 0 the
       hessian and standard-error checks cannot fail, so those columns are not comparable.
-- [ ] `interval = "bootstrap"` on `low_p` at a small count, logged with its time per survey, as the
+- [x] `interval = "bootstrap"` on `low_p` at a small count, logged with its time per survey, as the
       new issue's starting point.
-- [ ] `data-raw/logs/recovery_run/README.md` names the new file pattern.
+- [x] `data-raw/logs/recovery_run/README.md` names the new file pattern.
 
 ## Phase 4: The write-up
-- [ ] `data-raw/recovery_tables.R` gains a `penalised` table read from the CSV; `research/recovery.md`
+- [x] `data-raw/recovery_tables.R` gains a `penalised` table read from the CSV; `research/recovery.md`
       gains "A penalised fit" with that table, prose read from it (no typed number), the cost if ever
       adopted (every fit moves; the oracle tests against `occu()` go; every standard design must meet
       the bar again), and that reading the method waits on knowledge#216 with #8. Header line updated.
       It says the penalty is the books' prior only on intercept-only designs: on `covariates` and
       `falling_p_by_pass` it falls on raw design columns (unscaled `log(days)`, treatment contrasts).
-- [ ] `research/README.md` row for `recovery_penalised.csv`; the #23 paragraph in
+- [x] `research/README.md` row for `recovery_penalised.csv`; the #23 paragraph in
       `research/bayesian_alignment.md` points at the result; re-run
       `Rscript data-raw/bayesian_alignment_check.R` and log it.
-- [ ] File the bootstrap issue (draft below) and `umbrella.sh attach` it to `track:detection`.
+- [x] File the bootstrap issue (draft below) and `umbrella.sh attach` it to `track:detection`.
 
 ## Phase 5: Before the PR
 - [ ] `git fetch origin && git merge origin/main`, keeping both sides' rows in the shared files; if the
