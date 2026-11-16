@@ -1,10 +1,11 @@
 # What each model is measured to do on simulated surveys
 
 **Verified:** 2026-11-16 · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
-fit reports at a boundary, and the boundary check with covariates); #11 to #14
-add their models · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
+fit reports at a boundary, and the boundary check with covariates); #23 (a penalised fit); #11 to
+#14 add their models; #31 the bootstrap interval · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv` and
-`recovery_starts.csv`; the tables
+`recovery_starts.csv`, and `data-raw/recovery_run-penalised.R`, which writes
+`recovery_penalised.csv`; the tables
 below are written from those by `data-raw/recovery_tables.R` · **Log:**
 `data-raw/logs/recovery_run/*_occupancy.txt` · **Status:** occupancy measured and inside the bar on
 every standard design; four models to come.
@@ -328,6 +329,137 @@ fixes of the round before. Two lessons came out of that, and both are now how th
   two disagreed, and each patch made another. The fit now builds each design once, from the
   data it keeps, and hands unmarked the columns. The logged run after that change reproduced
   every number in `recovery.csv`.
+
+### A penalised fit
+
+peek fits by maximum likelihood on purpose (owner, 2026-11-16, #18). Both books it was read
+against propose a weak prior for the case `low_p` shows, an estimate that runs to the edge
+(`research/bayesian_alignment.md`, row `likelihood_no_prior`). This measures one, as a
+measurement and not a change (#23). `data-raw/recovery_run-penalised.R` fits every design with
+`unmarked::occuPEN(pen.type = "Bayes")` standing in for `unmarked::occu()` inside
+`pk_fit_occupancy()`, on the same 2,000 surveys as the tables above. Everything else is the
+package's own: the two starts, the checks, and `predict()`.
+
+- **The penalty.** It is a Normal(0, sd) prior on every logit coefficient, intercepts
+  included, and the estimate is its mode. It pulls each coefficient toward 0, a probability of
+  one half. The fitted probabilities need not follow, since the mode is joint: on `rare`,
+  detection moves away from one half at every scale.
+- **The three scales,** fixed before any result: sd 10 (BDA3 p. 418, for a constant term),
+  2.5 (BDA3 pp. 418-419, for a coefficient) and 1.5 (Rethinking p. 328, for a logit intercept).
+  occuPEN puts one scale on every coefficient. So on an intercept-only design sd 10 and 1.5 are
+  a book's prior for an intercept, and sd 2.5 is BDA3's coefficient scale put on intercepts,
+  a point between them.
+- **The interval** is the normal approximation at the penalised mode, from the Hessian of
+  occuPEN's own objective. occuPEN computes none itself; its bootstrap is #31.
+- **Two designs were added for this.** Their surveys are `low_p`'s, with occupancy 0.2 and
+  0.8, because `low_p`'s truth is one half, the probability every coefficient is pulled toward.
+- **Checked first.** At a penalty of zero, the stand-in gives the package's fit on every
+  survey, intervals and checks included. The unpenalised rows of the eleven package designs below
+  are `research/recovery.csv`'s, reproduced; the two added designs' rows are new.
+
+<!-- table: occupancy penalised -->
+| design | kind | quantity | truth | bias, ML | bias, sd 10 | bias, sd 2.5 | bias, sd 1.5 | coverage, ML | coverage, sd 10 | coverage, sd 2.5 | coverage, sd 1.5 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `camera_weeks` | standard | psi | 0.500 | +0.000 | +0.000 | +0.000 | +0.000 | 0.952 | 0.952 | 0.953 | 0.954 |
+| `camera_weeks` | standard | p | 0.300 | -0.000 | -0.000 | +0.000 | +0.001 | 0.944 | 0.944 | 0.946 | 0.946 |
+| `pcr_visits` | standard | psi | 0.400 | +0.000 | +0.000 | +0.001 | +0.002 | 0.951 | 0.951 | 0.950 | 0.952 |
+| `pcr_visits` | standard | p | 0.700 | -0.001 | -0.001 | -0.001 | -0.003 | 0.948 | 0.949 | 0.949 | 0.950 |
+| `drops` | standard | psi | 0.600 | +0.001 | +0.001 | -0.000 | -0.001 | 0.948 | 0.948 | 0.948 | 0.948 |
+| `drops` | standard | p | 0.400 | -0.001 | -0.001 | -0.001 | +0.000 | 0.945 | 0.945 | 0.945 | 0.944 |
+| `long_weak` | standard | psi | 0.500 | +0.007 | +0.007 | +0.005 | +0.002 | 0.966 | 0.966 | 0.966 | 0.965 |
+| `long_weak` | standard | p | 0.150 | -0.001 | -0.001 | +0.000 | +0.002 | 0.953 | 0.954 | 0.953 | 0.950 |
+| `covariates` | standard | psi at elev -1 | 0.269 | -0.002 | -0.001 | +0.000 | +0.003 | 0.960 | 0.960 | 0.959 | 0.960 |
+| `covariates` | standard | psi at elev 0 | 0.500 | +0.005 | +0.005 | +0.004 | +0.002 | 0.958 | 0.958 | 0.957 | 0.959 |
+| `covariates` | standard | psi at elev 1 | 0.731 | +0.007 | +0.007 | +0.004 | -0.002 | 0.956 | 0.957 | 0.956 | 0.955 |
+| `covariates` | standard | p at 2 days | 0.200 | -0.001 | -0.001 | +0.001 | +0.005 | 0.942 | 0.943 | 0.948 | 0.944 |
+| `covariates` | standard | p at 7 days | 0.347 | -0.001 | -0.001 | -0.002 | -0.004 | 0.955 | 0.954 | 0.956 | 0.956 |
+| `low_p` | hard | psi | 0.500 | +0.122 | +0.095 | -0.025 | -0.095 | 0.916 | 0.916 | 0.916 | 0.891 |
+| `low_p` | hard | p | 0.100 | +0.007 | +0.009 | +0.024 | +0.042 | 0.722 | 0.760 | 0.962 | 0.951 |
+| `small` | hard | psi | 0.500 | +0.039 | +0.036 | +0.021 | +0.009 | 0.986 | 0.986 | 0.984 | 0.981 |
+| `small` | hard | p | 0.300 | -0.006 | -0.006 | +0.001 | +0.010 | 0.963 | 0.963 | 0.964 | 0.966 |
+| `rare` | hard | psi | 0.100 | +0.030 | +0.027 | +0.021 | +0.024 | 0.978 | 0.978 | 0.978 | 0.980 |
+| `rare` | hard | p | 0.300 | -0.006 | -0.006 | -0.007 | -0.009 | 0.945 | 0.949 | 0.953 | 0.962 |
+| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | +0.256 | +0.250 | +0.241 | 0.052 | 0.035 | 0.029 | 0.030 |
+| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | -0.083 | -0.089 | -0.099 | 0.551 | 0.643 | 0.612 | 0.537 |
+| `falling_p` | hard | psi | 0.700 | +0.057 | +0.056 | +0.049 | +0.039 | 0.995 | 0.995 | 0.993 | 0.986 |
+| `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | +0.002 | +0.001 | -0.000 | 0.954 | 0.955 | 0.955 | 0.957 |
+| `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | +0.002 | -0.003 | -0.011 | 0.950 | 0.950 | 0.953 | 0.953 |
+| `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | +0.001 | +0.002 | +0.004 | 0.950 | 0.951 | 0.952 | 0.952 |
+| `falling_p_by_pass` | standard | p at pass 3 | 0.200 | +0.000 | +0.000 | +0.003 | +0.007 | 0.956 | 0.956 | 0.956 | 0.951 |
+| `low_p_psi_0.2` | hard | psi | 0.200 | +0.410 | +0.270 | +0.041 | -0.002 | 0.960 | 0.961 | 0.961 | 0.966 |
+| `low_p_psi_0.2` | hard | p | 0.100 | +0.002 | +0.005 | +0.025 | +0.042 | 0.475 | 0.929 | 0.964 | 0.964 |
+| `low_p_psi_0.8` | hard | psi | 0.800 | -0.014 | -0.039 | -0.145 | -0.222 | 0.894 | 0.894 | 0.855 | 0.739 |
+| `low_p_psi_0.8` | hard | p | 0.100 | +0.012 | +0.014 | +0.030 | +0.047 | 0.917 | 0.943 | 0.954 | 0.906 |
+<!-- end table -->
+
+The share of fits each fit puts within 0.01 of 0 or 1, which the boundary check flags:
+
+<!-- table: occupancy penalised_boundary -->
+| design | psi, ML | psi, sd 10 | psi, sd 2.5 | psi, sd 1.5 | p, ML | p, sd 10 | p, sd 2.5 | p, sd 1.5 |
+|---|---|---|---|---|---|---|---|---|
+| `camera_weeks` | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `pcr_visits` | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `drops` | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `long_weak` | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `covariates` | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `low_p` | 0.281 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `small` | 0.018 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `rare` | 0.015 | 0.000 | 0.000 | 0.000 | 0.004 | 0.000 | 0.000 | 0.000 |
+| `closure` | 0.117 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `falling_p` | 0.004 | 0.002 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `falling_p_by_pass` | 0.001 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `low_p_psi_0.2` | 0.297 | 0.000 | 0.000 | 0.000 | 0.067 | 0.000 | 0.000 | 0.000 |
+| `low_p_psi_0.8` | 0.368 | 0.002 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+<!-- end table -->
+
+What it shows:
+
+- **Inside the range, every design stays inside the bar.** Every standard design meets the bar
+  at every penalty.
+  The largest bias is -0.011 (detection at pass 1 of `falling_p_by_pass`, at sd 1.5), and the
+  lowest coverage under a penalty 0.943.
+- **The boundary check stops firing.** At sd 2.5 and 1.5 no fit on any design is at the
+  boundary. At sd 10 the share is at most 0.002.
+- **On the three low-detection designs, every penalty lowers mean occupancy and raises mean
+  detection, whatever the truth.** It removes the fits at occupancy 1 (all of them at sd 2.5
+  and 1.5), and detection rises with it:
+  - At occupancy 0.2, the fits that ran to 1 go, and the bias falls from +0.410 to +0.041 at
+    sd 2.5.
+  - At 0.5, it falls from +0.122 to -0.025 at sd 2.5 and overshoots to -0.095 at sd 1.5.
+  - At 0.8, where a fit at 1 was near the truth, maximum likelihood was within -0.014. The
+    penalty drags it to -0.145 at sd 2.5 and -0.222 at sd 1.5, with coverage 0.739.
+
+  No penalty brings all three within the bar, and the scale that brings occupancy nearest at
+  0.2 is the one furthest off at 0.8. Detection rises on all three, to between +0.042 and +0.047
+  at sd 1.5, outside the bar. On `low_p` its coverage rises from 0.722 to 0.962 at sd 2.5.
+- **Where the model is wrong, it does not fix it.** On `closure`, occupancy against occupancy
+  at a visit falls from +0.273 to +0.241 at sd 1.5, with coverage 0.030, and against the sites
+  ever used it worsens from -0.066 to -0.099. `falling_p` falls by a third, from +0.057 to
+  +0.039, and stays outside the bar.
+- **One hard design comes inside the bar.** `small` falls from +0.039 to +0.009 at sd 1.5, the
+  one hard design a penalty brings within the bar (at sd 2.5 it is just outside, +0.021).
+  `rare` comes nearest at sd 2.5, just outside at +0.021, and is +0.024 at sd 1.5.
+
+So at low detection a penalty trades a flagged failure for an unflagged bias whose sign and
+size depend on the truth and the scale (at sd 1.5 all three are negative). With maximum
+likelihood, 0.281 of `low_p`'s fits are at the edge and say so. With a penalty, none is, and
+mean occupancy is lowered whatever the truth.
+
+Two limits on the reading:
+
+- On `covariates` and `falling_p_by_pass` the slopes are not on the books' scale either. The
+  penalty falls on the raw design columns: `elev` at sd 1, `log(days)` unscaled, and two
+  treatment contrasts for the passes. BDA3 sets its scales after rescaling an input to sd 0.5
+  (p. 418).
+- occuPEN's penalty is the occupancy literature's, so the method is read against it with #8.
+
+If a penalty were ever adopted, the cost would be:
+
+- every fit would move, so an ordinary fit would stop being `occu()`'s own to the last digit;
+- the tests that hold the fit to `occu()` would go;
+- every standard design would have to meet the bar again in the package's own logged run.
+
+The owner decides from these numbers whether peek stays as it is or offers one.
 
 ## What this does not show
 
