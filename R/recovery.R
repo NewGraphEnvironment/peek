@@ -93,3 +93,22 @@ recovery_run <- function(model, design, reps = 1000, seed = 1) {
     reps = as.integer(reps), seed = seed, errors = errors, summary = summary, flags = flags
   )
 }
+
+# A short run of everything a bundle's numbers rest on: each design's summary and the share of
+# fits each check flagged, and one fit with the goodness-of-fit bootstrap run. The logged run
+# stores it and `tests/testthat/test-recovery-bundle.R` repeats it, so a design, a fit or a
+# check that has changed since the bundle was built shows as a difference.
+recovery_fingerprint <- function(model, reps = 20, seed = 1) {
+  designs <- recovery_designs(model)
+  runs <- lapply(names(designs), function(d) recovery_run(model, d, reps = reps, seed = seed))
+  first <- designs[[which(vapply(designs, function(d) d$kind == "standard", logical(1)))[1]]]
+  set.seed(seed)
+  fit <- first$fit(first$simulate())
+  gof <- tryCatch(pk_diag_gof(fit, nsim = 19), error = function(e) NULL)
+  list(
+    summary = do.call(rbind, lapply(runs, function(r) cbind(design = r$design, r$summary))),
+    flags = do.call(rbind, lapply(runs, function(r) cbind(design = r$design, r$flags))),
+    diagnostics = fit$diagnostics[c("check", "parameter", "value", "limit", "pass")],
+    gof = gof
+  )
+}

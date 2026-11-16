@@ -46,24 +46,25 @@ bib_crossref <- function(key, doi) {
   res <- curl::curl_fetch_memory(gsub("%2F", "/", url, fixed = TRUE), handle = h)
   if (res$status_code != 200) stop(key, ": Crossref answered ", res$status_code, " for ", doi)
   m <- jsonlite::fromJSON(rawToChar(res$content), simplifyVector = FALSE)$message
-  authors <- vapply(m$author, function(a) paste0(a$family, ", ", a$given), "")
-  title <- gsub("\\s+", " ", gsub("<[^>]+>", "", m$title[[1]]))
+  authors <- vapply(m[["author"]], function(a) paste0(a[["family"]], ", ", a[["given"]]), "")
+  title <- gsub("\\s+", " ", gsub("<[^>]+>", "", m[["title"]][[1]]))
   # Crossref holds some titles and names in capitals
   if (identical(title, toupper(title))) title <- tools::toTitleCase(tolower(title))
   authors <- vapply(authors, function(a) if (identical(a, toupper(a))) tools::toTitleCase(tolower(a)) else a, "")
   # and two names as their papers do not print them
   authors[authors == "Andrew Royle, J."] <- "Royle, J. Andrew"
   authors <- sub("^Mackenzie, ", "MacKenzie, ", authors)
-  year <- m$issued$`date-parts`[[1]][[1]]
+  year <- m[["issued"]][["date-parts"]][[1]][[1]]
   lines <- c(
     sprintf("@article{%s,", key),
     bib_field("author", paste(authors, collapse = " and ")),
     bib_field("title", paste0("{", title, "}")),
-    bib_field("journal", m$`container-title`[[1]]),
+    bib_field("journal", m[["container-title"]][[1]]),
     bib_field("year", as.character(year)),
-    bib_field("volume", m$volume),
-    bib_field("number", m$issue),
-    bib_field("pages", if (is.null(m$page)) NULL else sub("-", "--", m$page, fixed = TRUE)),
+    # `[[`, not `$`: `m$issue` would answer with `issued` for a work that has no issue
+    bib_field("volume", m[["volume"]]),
+    bib_field("number", m[["issue"]]),
+    bib_field("pages", if (is.null(m[["page"]])) NULL else sub("-", "--", m[["page"]], fixed = TRUE)),
     sprintf("  doi = {%s}", doi),
     "}"
   )

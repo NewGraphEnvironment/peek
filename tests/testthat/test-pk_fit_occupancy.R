@@ -206,3 +206,48 @@ test_that("the fit carries its log-likelihood and AIC", {
   # a covariate the data were drawn from improves the fit
   expect_lt(fit1$aic, fit0$aic)
 })
+
+test_that("a covariate may have any name, and columns the model does not use are left alone", {
+  skip_if_not_installed("unmarked")
+  set.seed(18)
+  # `row` was once the name of a helper column, which a site covariate of that name lost to
+  site <- data.frame(row = stats::rnorm(100), id = sprintf("s%03d", 1:100))
+  spare <- matrix(NA_real_, 100, 5)
+  y <- pk_sim_occupancy(100, 5, psi = stats::plogis(site$row), p = 0.4)
+  expect_no_warning(
+    fit <- pk_fit_occupancy(y, psi = ~row, p = ~row, site = site, visit = list(spare = spare), nsim = 5)
+  )
+  m <- occu_direct(~ row ~ row, y, site = site["row"])
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  expect_equal(fit$fitted$psi, unmarked::predict(m, type = "state")$Predicted, tolerance = 1e-8)
+  p_unmarked <- matrix(unmarked::predict(m, type = "det")$Predicted, 100, 5, byrow = TRUE)
+  expect_equal(fit$fitted$p, p_unmarked, tolerance = 1e-8)
+  expect_equal(unname(fit$designs$psi$x_mean), c(1, mean(site$row)))
+  expect_equal(fit$estimates$estimate[1], stats::plogis(sum(c(1, mean(site$row)) * fit$coefficients$estimate[1:2])))
+  # the goodness-of-fit refits ran without a warning too, and gave a p-value
+  expect_false(is.na(fit$diagnostics$value[9]))
+})
+
+test_that("a site with no visit is left out, with a warning, and its covariates with it", {
+  skip_if_not_installed("unmarked")
+  set.seed(19)
+  site <- data.frame(elev = stats::rnorm(60), habitat = sample(c("pool", "riffle"), 60, TRUE))
+  effort <- matrix(stats::runif(60 * 4, 1, 7), 60, 4)
+  y <- pk_sim_occupancy(60, 4, psi = stats::plogis(0.3 + site$elev), p = 0.45, missing = 0.1)
+  gone <- c(4, 17, 60)
+  y[gone, ] <- NA
+  expect_warning(
+    fit <- pk_fit_occupancy(y, psi = ~ elev + habitat, p = ~effort, site = site, visit = list(effort = effort),
+                            nsim = 0),
+    "3 sites with no visit"
+  )
+  kept <- site[-gone, ]
+  kept$habitat <- factor(kept$habitat)
+  m <- occu_direct(~ effort ~ elev + habitat, y[-gone, ], site = kept, visit = list(effort = effort[-gone, ]))
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  expect_identical(fit$n[["sites"]], 57L)
+  expect_identical(length(fit$fitted$psi), 57L)
+  expect_equal(fit$fitted$psi, unmarked::predict(m, type = "state")$Predicted, tolerance = 1e-8)
+  expect_identical(dim(fit$fitted$p), c(57L, 4L))
+  expect_identical(fit$data$y, unname(y[-gone, ]), ignore_attr = TRUE)
+})

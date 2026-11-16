@@ -45,6 +45,10 @@ row <- function(design, parameter) {
   out
 }
 pct <- function(x) sprintf("%.0f%%", 100 * x)
+# The tables describe each survey in the reader's words. Every number in such a description
+# must be a number in the design's own description, which the bundle carries.
+numbers_in <- function(x) regmatches(x, gregexpr("[0-9]+(\\.[0-9]+)?", x))[[1]]
+described <- function(words, design) all(numbers_in(words) %in% numbers_in(b$descriptions[[design]]))
 # a bias that rounds to zero is printed without a sign
 signed <- function(x) ifelse(abs(x) < 0.0005, "0.000", sprintf("%+.3f", x))
 
@@ -319,9 +323,8 @@ numbers summarise the result [@morris2019UsingSimulation]:
   are wider than they need to be.
 
 ```{r range-guards, include = FALSE}
-p_star <- c(camera_weeks = 1 - 0.7^8, pcr_visits = 1 - 0.3^3, drops = 1 - 0.6^4, long_weak = 1 - 0.85^12,
-            falling_p_by_pass = 1 - 0.4 * 0.6 * 0.8)
-stopifnot(all(p_star >= 0.8), 1 - 0.9^3 < 0.8, abs((1 - 0.7^5) - 0.83) < 0.005)
+# that every survey called standard meets this rule is held by the package's tests
+stopifnot(abs((1 - 0.7^5) - 0.83) < 0.005)
 ```
 
 The range tested is a rule about the survey, set before any result was seen: at least 60
@@ -347,7 +350,10 @@ quantity_words <- c(
   `psi at elev 1` = "occupancy, high elevation", `p at 2 days` = "detection, camera working 2 days",
   `p at 7 days` = "detection, camera working 7 days"
 )
-stopifnot(identical(names(design_words), unique(in_table$design)), all(in_table$parameter %in% names(quantity_words)))
+stopifnot(
+  identical(names(design_words), unique(in_table$design)), all(in_table$parameter %in% names(quantity_words)),
+  all(mapply(described, design_words, names(design_words)))
+)
 tab <- data.frame(
   survey = ifelse(duplicated(in_table$design), "", design_words[in_table$design]),
   quantity = unname(quantity_words[in_table$parameter]),
@@ -392,7 +398,7 @@ stopifnot(
   low$bias > 0.05, low$bias_rest < 0, flag("low_p", "boundary: psi") > 0.2,
   clo_visit$bias > 0.2, clo_visit$coverage < 0.2, clo_used$bias < -0.03, flag("closure") < 0.3,
   fall$bias > 0.03, fixed$meets_bar, small_psi$coverage > 0.95, rare_psi$coverage > 0.95,
-  g_holds < 0.1, g_closure < 0.5, g_differs > 0.3, g_differs < 0.8, g_strong > 0.95,
+  g_holds >= 0.02, g_holds <= 0.08, g_closure < 0.5, g_differs > 0.3, g_differs < 0.8, g_strong > 0.95,
   all(g$datasets == g$datasets[1])
 )
 ```
@@ -405,8 +411,8 @@ hard_tab <- data.frame(
   survey = c(
     "Low detection, few visits: 100 sites, 3 visits, detection 0.1",
     "Small survey: 20 sites, 5 visits",
-    "Rare species: at 1 site in 10, 175 sites, 3 visits",
-    "Species moves between visits: whether it is at a site is drawn afresh before 3 visits in 10",
+    "Rare species: occupancy 0.1, 175 sites, 3 visits",
+    "Species moves between visits: whether it is at a site is drawn afresh before a visit with probability 0.3",
     "Detection falling by pass (0.6, 0.4, 0.2), fitted as if every pass had the same detection",
     "The same surveys, fitted with a detection for each pass"
   ),
@@ -415,6 +421,9 @@ hard_tab <- data.frame(
                    fixed$coverage)),
   flagged = pct(vapply(c("low_p", "small", "rare", "closure", "falling_p", "falling_p_by_pass"), flag, numeric(1)))
 )
+stopifnot(all(mapply(
+  described, hard_tab$survey[1:5], c("low_p", "small", "rare", "closure", "falling_p")
+)))
 knitr::kable(
   hard_tab, row.names = FALSE, col.names = c("Survey", "Bias in occupancy", "Coverage", "Fits with a failed check"),
   align = "lrrr",

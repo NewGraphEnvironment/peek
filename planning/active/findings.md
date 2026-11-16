@@ -95,3 +95,21 @@ Run before the tests' assertions were written; the logged 2,000-replicate run is
 
 Goodness of fit, 40 surveys each with 39 simulated surveys: rejected at 0.05 in 0 where the
 model holds, 15 where half the sites have p 0.6 and half 0.1, 4 under broken closure.
+
+## Code-check round 1 (2026-11-16)
+
+`review-round1.md`: 1 bug, 9 fragile. Each was reproduced or read against the code before it was
+acted on.
+
+| finding | checked | done |
+|---|---|---|
+| a site covariate named `row` is shadowed by a helper column, so peek's own design (estimates at the mean, fitted values) is wrong while the coefficients are right | reproduced: `x_mean` 50.5 against a true mean of 0.01, fitted psi off by up to 0.95 | the design data carry no column of peek's; two tests (the name `row`, and sites dropped with covariates); two mutations |
+| a text column in `site`, used or not, makes unmarked warn on every fit and refit | reproduced | only the covariates the model uses reach unmarked, text made a factor first; held by the same test |
+| the bundle's fingerprint held estimates only, so a changed check left it stale | read | `recovery_fingerprint()` in the package: every design's summary and flags, one fit's diagnostics, one goodness-of-fit run; three mutations |
+| the workflow's grep did not check where `noindex: true` sits | read | an awk guard on the `template:` then `params:` path; tested seven ways (one accepted, six refused) |
+| "All 32 were noticed" rests on a run at an older commit | true | both runs are repeated at the last code commit |
+| the research file's log prefix and "three hand calculations" | true (four) | fixed |
+| the article's survey descriptions and its detection arithmetic were typed | true | every number in a description must be in the design's own; a test holds each standard design to the rule; the goodness-of-fit sentence is held to 2% to 8% |
+| the scripts' dirty check missed the script itself and untracked files | true | both covered |
+| `m$issue` partial-matches `issued` | true of a record with no issue | `[[` throughout |
+| the README's output was printed under `digits = 3` | true | the README prints the fit, whose format does not depend on the option |

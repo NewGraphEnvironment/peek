@@ -277,7 +277,7 @@ suite takes 3 min 32 s (23:28:30 to 23:32:02 UTC), about 3 min of it these tests
       landed, the check of `@references` and the articles against the statistics store, with
       the same owed check in knowledge#216's body in words its visibility allows.
 - [x] peek#2's body: `pk_history_build()` returns the arrays these fits take (gate decision 2).
-- [ ] peek#3's body re-read against what was built, so it reads correctly when it closes.
+- [x] peek#3's body re-read against what was built, so it reads correctly when it closes.
 - [x] From the plan review (O1, O5, G2, and its notes on the four drafts): re-read #11 to #14
       against the pattern as built and edit each body: what a model supplies (its estimates
       and interval on its own scale, its sample check, its goodness-of-fit statistic and

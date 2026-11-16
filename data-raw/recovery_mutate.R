@@ -70,17 +70,48 @@ mutations <- list(
   ),
   list(
     id = "visit-flatten", what = "visit covariates flattened by column, not by site", file = "R/pk_fit_occupancy.R",
-    edits = list(c("long[[k]] <- as.vector(t(visit[[k]]))", "long[[k]] <- as.vector(visit[[k]])")),
+    edits = list(c(
+      "long[[k]] <- as_factor(as.vector(t(visit[[k]])))", "long[[k]] <- as_factor(as.vector(visit[[k]]))"
+    )),
     tests = "pk_fit_occupancy"
   ),
   list(
     id = "site-order", what = "site covariates joined in reverse order", file = "R/pk_fit_occupancy.R",
     edits = list(c(
-      "d_psi <- design_build(psi, if (is.null(site)) rows else cbind(rows, site))",
+      "d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else site)",
       paste0(
-        "d_psi <- design_build(psi, if (is.null(site)) rows else ",
-        "cbind(rows, site[rev(seq_len(n_site)), , drop = FALSE]))"
+        "d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else ",
+        "site[rev(seq_len(n_site)), , drop = FALSE])"
       )
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "helper-column", what = "a helper column named `row` put back in the design data",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "no_columns <- function(n) data.frame(row.names = seq_len(n))",
+      "no_columns <- function(n) data.frame(row = seq_len(n))"
+    ), c(
+      "d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else site)",
+      "d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else cbind(no_columns(n_site), site))"
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "unused-covariates", what = "covariates the model does not use passed on to unmarked",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(
+      c("site <- if (length(site_used)) site[site_used] else NULL", "site <- site"),
+      c("visit <- if (length(visit_used)) visit[visit_used] else NULL", "visit <- visit")
+    ),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "dropped-site-covariates", what = "covariates not subset when a site with no visit is dropped",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "if (!is.null(site)) site <- site[visited, , drop = FALSE]", "if (FALSE) site <- site[visited, , drop = FALSE]"
     )),
     tests = "pk_fit_occupancy"
   ),
@@ -187,6 +218,25 @@ mutations <- list(
     )),
     tests = "recovery$"
   ),
+  # ---- the bundle held to the code
+  list(
+    id = "bundle-check-moved", what = "a check's limit changed after the bundle was built",
+    file = "R/pk_diag_boundary.R",
+    edits = list(c(
+      "pk_diag_boundary <- function(fit, distance = 0.01) {", "pk_diag_boundary <- function(fit, distance = 0.2) {"
+    )),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "bundle-gof-moved", what = "the goodness-of-fit statistic changed after the bundle was built",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(" + (length(i) - sum(expected))", "")), tests = "recovery-bundle"
+  ),
+  list(
+    id = "bundle-design-moved", what = "a design changed after the bundle was built", file = "R/recovery-occupancy.R",
+    edits = list(c("psi 0.5, p 0.3\", 100, 8, 0.5, 0.3", "psi 0.5, p 0.3\", 100, 8, 0.5, 0.35")),
+    tests = "recovery-bundle"
+  ),
   # ---- the hard cases made easy, so their tests must notice the design moved
   list(
     id = "design-low-p", what = "the low-detection design given p 0.5", file = "R/recovery-occupancy.R",
@@ -237,8 +287,11 @@ run_tests <- function(pkg, filter) {
 }
 
 main <- function() {
-  dirty <- system2("git", c("status", "--porcelain", "--", "R", "tests"), stdout = TRUE)
-  if (length(attr(dirty, "status")) || length(dirty)) stop("commit the changes under R/ and tests/ first")
+  depends <- c("R", "tests", file.path("data-raw", "recovery_mutate.R"))
+  dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
+  if (length(attr(dirty, "status")) || length(dirty)) {
+    stop("commit the changes to ", paste(depends, collapse = ", "), " first")
+  }
   commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
   tmp <- file.path(tempdir(), "peek_mutate")
   if (system2("git", c("worktree", "add", "--detach", shQuote(tmp), "HEAD"), stdout = FALSE, stderr = FALSE) != 0) {

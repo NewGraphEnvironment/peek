@@ -30,7 +30,11 @@ jobs:
       - name: Refuse a site that search engines or language models would index
         run: |
           set -eu
-          grep -Eq '^    noindex: true[[:space:]]*$' _pkgdown.yml \
+          # The line has to sit under `template:` and then `params:`, where pkgdown reads it:
+          # the same line under another key would pass a plain grep and switch nothing on.
+          awk '/^[^ #]/ { top = $0 } /^  [^ #]/ { mid = $0 }
+               /^    noindex: true[[:space:]]*$/ && top ~ /^template:[[:space:]]*$/ && mid ~ /^  params:[[:space:]]*$/ { ok = 1 }
+               END { exit !ok }' _pkgdown.yml \
             || { echo "_pkgdown.yml has no 'noindex: true' under template: params:"; exit 1; }
           grep -Eq '^llm-docs: false[[:space:]]*$' _pkgdown.yml \
             || { echo "_pkgdown.yml has no top-level 'llm-docs: false'"; exit 1; }

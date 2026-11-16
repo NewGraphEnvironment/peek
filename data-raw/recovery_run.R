@@ -16,8 +16,9 @@
 #                                            package's designs to
 # Rows of other models already in the CSVs are kept.
 #
-# It loads the source tree, not the installed package, and refuses to run with uncommitted
-# changes under R/ or to DESCRIPTION, so the commit it records is the code that ran.
+# It loads the source tree, not the installed package, and refuses to run with uncommitted or
+# untracked changes under R/, to DESCRIPTION or to this script, so the commit it records is
+# the code that ran. Run from a copy, copy it after committing.
 
 args <- commandArgs(trailingOnly = TRUE)
 model <- if (length(args) >= 1) args[[1]] else "occupancy"
@@ -26,9 +27,12 @@ seed <- 20261115L
 gof_datasets <- 200L
 gof_nsim <- 99L
 
-dirty <- system2("git", c("status", "--porcelain", "--", "R", "DESCRIPTION"), stdout = TRUE)
+# What the run's numbers depend on: the package's code and this script. Untracked files count,
+# whatever `status.showUntrackedFiles` says.
+depends <- c("R", "DESCRIPTION", file.path("data-raw", "recovery_run.R"))
+dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
 if (length(attr(dirty, "status")) || length(dirty)) {
-  stop("commit the changes under R/ and to DESCRIPTION first: the run records the commit it was made at")
+  stop("commit the changes to ", paste(depends, collapse = ", "), " first: the run records the commit it was made at")
 }
 commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
 if (length(attr(commit, "status")) || length(commit) != 1) stop("git rev-parse HEAD failed")
@@ -121,11 +125,9 @@ if (model == "occupancy") {
   print(starts, row.names = FALSE)
 }
 
-# A short run of every design, which the tests repeat: if a design or the fit behind it has
-# changed since this run, the two differ and the bundle is stale.
-fingerprint <- do.call(rbind, lapply(names(designs), function(d) {
-  cbind(design = d, recovery_run(model, d, reps = 20, seed = 1)$summary[c("parameter", "mean", "coverage")])
-}))
+# A short run of every design and every check, which the tests repeat: if a design, the fit
+# behind it or a check has changed since this run, the two differ and the bundle is stale.
+fingerprint <- get("recovery_fingerprint", ns)(model)
 
 keep_others <- function(path, new) {
   if (file.exists(path)) {

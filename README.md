@@ -27,8 +27,9 @@ between releases (see [NEWS](https://github.com/NewGraphEnvironment/peek/blob/ma
 
 ## Example
 
-Simulate a survey where the truth is known, then fit it. Here the species is at 6 sites in 10
-and one visit finds it 3 times in 10, so fewer than half the sites show a detection.
+Simulate a survey where the truth is known, then fit it. Here each site has a 6 in 10 chance of
+holding the species and one visit finds it 3 times in 10, so fewer than half the sites show a
+detection.
 
 ```r
 library(peek)
@@ -38,28 +39,32 @@ mean(rowSums(y) > 0)
 #> [1] 0.45
 
 fit <- pk_fit_occupancy(y)
-fit$estimates
-#>   parameter estimate     se lower upper
-#> 1       psi    0.537 0.0654 0.409 0.660
-#> 2         p    0.306 0.0370 0.238 0.383
+fit
+#> <pk_fit> occupancy, fitted with unmarked 1.5.2
+#> 100 sites, 500 visits, 82 detections
+#>
+#> Estimates (95% interval):
+#>  parameter estimate    se lower upper
+#>        psi    0.537 0.065 0.409 0.660
+#>          p    0.306 0.037 0.238 0.383
+#>
+#> Diagnostics:
+#>  check                    parameter value limit pass
+#>  optimiser                             0     0  yes
+#>  hessian                              13  1e-06 yes
+#>  standard_errors                       0     0  yes
+#>  boundary                 psi       0.463 0.01  yes
+#>  boundary                 p         0.306 0.01  yes
+#>  sites_with_detection                 45     1  yes
+#>  sites_revisited                     100     1  yes
+#>  visits_without_detection            418     1  yes
+#>  gof                                0.23  0.05  yes
+#>   gof: chi-square 33.3, c-hat 1.16, 199 simulated surveys
 ```
 
 `psi` is occupancy and `p` is detection, each with a 95% interval. The checks come back with
-the fit, and a check that fails is a row in the table, not an error:
-
-```r
-fit$diagnostics[c("check", "parameter", "value", "limit", "pass")]
-#>                      check parameter   value limit pass
-#> 1                optimiser      <NA>   0.000 0e+00 TRUE
-#> 2                  hessian      <NA>  12.950 1e-06 TRUE
-#> 3          standard_errors      <NA>   0.000 0e+00 TRUE
-#> 4                 boundary       psi   0.463 1e-02 TRUE
-#> 5                 boundary         p   0.306 1e-02 TRUE
-#> 6     sites_with_detection      <NA>  45.000 1e+00 TRUE
-#> 7          sites_revisited      <NA> 100.000 1e+00 TRUE
-#> 8 visits_without_detection      <NA> 418.000 1e+00 TRUE
-#> 9                      gof      <NA>   0.230 5e-02 TRUE
-```
+the fit, and a check that fails is a row in that table, not an error. The two tables are data
+frames, `fit$estimates` and `fit$diagnostics`.
 
 Fitting needs the [unmarked](https://ecoverseR.github.io/unmarked/) package, which
 `pak::pak("unmarked")` installs.

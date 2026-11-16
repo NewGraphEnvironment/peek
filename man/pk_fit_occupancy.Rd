@@ -21,10 +21,12 @@ pk_fit_occupancy(
 every site and visit. \code{psi} may use columns of \code{site}; \code{p} may use columns of \code{site} and
 members of \code{visit}.}
 
-\item{site}{A data frame of site covariates, one row per row of \code{y}, in the same order.}
+\item{site}{A data frame of site covariates, one row per row of \code{y}, in the same order.
+Columns the formulas do not use are ignored.}
 
 \item{visit}{A named list of visit covariates, each a sites x visits matrix shaped like
-\code{y}. A value may be missing only where the visit was not made.}
+\code{y}. A value may be missing only where the visit was not made. Members the formula for
+\code{p} does not use are ignored.}
 
 \item{level}{The level of the intervals. Default 0.95.}
 

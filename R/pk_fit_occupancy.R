@@ -34,8 +34,10 @@
 #'   every site and visit. `psi` may use columns of `site`; `p` may use columns of `site` and
 #'   members of `visit`.
 #' @param site A data frame of site covariates, one row per row of `y`, in the same order.
+#'   Columns the formulas do not use are ignored.
 #' @param visit A named list of visit covariates, each a sites x visits matrix shaped like
-#'   `y`. A value may be missing only where the visit was not made.
+#'   `y`. A value may be missing only where the visit was not made. Members the formula for
+#'   `p` does not use are ignored.
 #' @param level The level of the intervals. Default 0.95.
 #' @param nsim Number of simulated surveys for the goodness-of-fit check. Default 199. 0 skips
 #'   the check, and the diagnostics say it was not run.
@@ -161,27 +163,39 @@ occupancy_data <- function(y, psi, p, site, visit) {
     n_site <- nrow(y)
   }
 
-  rows <- data.frame(row = seq_len(n_site))
-  d_psi <- design_build(psi, if (is.null(site)) rows else cbind(rows, site))
+  # Only the covariates the model uses go any further. A column it does not use cannot then
+  # warn, drop a visit or change a fit; and the design data carry no column of peek's own, so
+  # no covariate name can be shadowed. Text becomes a factor here, as model.frame() reads it,
+  # so unmarked has nothing to convert.
+  as_factor <- function(v) if (is.character(v)) factor(v) else v
+  site <- if (length(site_used)) site[site_used] else NULL
+  if (!is.null(site)) {
+    site[] <- lapply(site, as_factor)
+    rownames(site) <- NULL
+  }
+  visit_used <- intersect(vars_p, names(visit))
+  visit <- if (length(visit_used)) visit[visit_used] else NULL
+  no_columns <- function(n) data.frame(row.names = seq_len(n))
+
+  d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else site)
   d_psi$x_mean <- colMeans(d_psi$x)
 
   # one row per site and visit, sites in order and visits within a site
-  long <- data.frame(row = seq_len(n_site * n_visit))
-  if (!is.null(site)) long <- cbind(long, site[rep(seq_len(n_site), each = n_visit), , drop = FALSE])
-  for (k in names(visit)) long[[k]] <- as.vector(t(visit[[k]]))
+  long <- if (is.null(site)) {
+    no_columns(n_site * n_visit)
+  } else {
+    site[rep(seq_len(n_site), each = n_visit), , drop = FALSE]
+  }
+  rownames(long) <- NULL
+  for (k in names(visit)) long[[k]] <- as_factor(as.vector(t(visit[[k]])))
   d_p <- design_build(p, long)
   made <- as.vector(t(!is.na(y)))
   d_p$x_mean <- colMeans(d_p$x[made, , drop = FALSE])
   d_p$x[!made, ] <- 0
 
   form <- stats::as.formula(paste("~", formula_rhs(p), "~", formula_rhs(psi)), env = environment(psi))
-  # unmarked takes visit covariates as one row per site and visit, in the order of `long`.
-  # Text becomes a factor here, as model.frame() reads it, so unmarked has nothing to convert.
-  obs <- NULL
-  if (!is.null(visit)) {
-    obs <- long[names(visit)]
-    obs[] <- lapply(obs, function(v) if (is.character(v)) factor(v) else v)
-  }
+  # unmarked takes visit covariates as one row per site and visit, in the order of `long`
+  obs <- if (is.null(visit)) NULL else long[names(visit)]
   list(y = y, site = site, visit = visit, obs = obs, psi = d_psi, p = d_p, made = made, formula = form)
 }
 

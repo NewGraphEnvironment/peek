@@ -1,8 +1,8 @@
 # The article and research/recovery.md read a bundle written by data-raw/recovery_run.R. If a
-# design, or the fit behind it, has changed since that run, the bundle describes code that is
-# no longer here. The bundle carries a short run of every design; repeating it must give the
-# same numbers.
-test_that("the occupancy bundle was built from the designs and the fit as they are now", {
+# design, the fit behind it or a check has changed since that run, the bundle describes code
+# that is no longer here. The bundle carries a short run of every design and every check
+# (peek:::recovery_fingerprint()); repeating it must give the same numbers.
+test_that("the occupancy bundle was built from the designs, the fit and the checks as they are now", {
   skip_on_cran()
   skip_if_not_installed("unmarked")
   path <- system.file("vignette-data", "recovery_occupancy.rds", package = "peek")
@@ -11,14 +11,17 @@ test_that("the occupancy bundle was built from the designs and the fit as they a
   designs <- peek:::recovery_designs("occupancy")
   expect_identical(bundle$descriptions, vapply(designs, function(d) d$description, character(1)))
   expect_identical(bundle$bar, peek:::recovery_bar)
-  now <- do.call(rbind, lapply(names(designs), function(d) {
-    short <- peek:::recovery_run("occupancy", d, reps = 20, seed = 1)$summary
-    cbind(design = d, short[c("parameter", "mean", "coverage")])
-  }))
-  expect_identical(now[c("design", "parameter")], bundle$fingerprint[c("design", "parameter")])
-  # a change of platform moves the last digits; a change of design or fit moves the first
-  expect_equal(now$mean, bundle$fingerprint$mean, tolerance = 1e-4)
-  expect_equal(now$coverage, bundle$fingerprint$coverage, tolerance = 1e-8)
+  now <- peek:::recovery_fingerprint("occupancy")
+  then <- bundle$fingerprint
+  expect_named(then, c("summary", "flags", "diagnostics", "gof"))
+  # a change of platform moves the last digits; a change of design, fit or check moves the first
+  expect_equal(now$summary, then$summary, tolerance = 1e-4)
+  expect_equal(now$flags, then$flags, tolerance = 1e-8)
+  expect_equal(now$diagnostics, then$diagnostics, tolerance = 1e-4)
+  expect_equal(now$gof[c("check", "value", "limit", "pass")], then$gof[c("check", "value", "limit", "pass")],
+               tolerance = 1e-8)
+  expect_identical(nrow(then$gof), 1L)
+  expect_false(is.na(then$gof$value))
 })
 
 test_that("the bundle says where it came from, and every standard design in it meets the bar", {

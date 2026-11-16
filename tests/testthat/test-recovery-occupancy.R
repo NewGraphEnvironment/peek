@@ -24,6 +24,40 @@ test_that("the designs are the ones the plan fixed, each marked standard or hard
   expect_identical(sort(names(kind)[kind == "hard"]), sort(hard))
 })
 
+# "Standard" is a rule about the survey: at least 60 sites, psi between 0.3 and 0.7, and a
+# probability of at least 0.8 that the visits made detect the species at a site that holds it.
+# Measured here on a survey drawn from each design, from the truth the simulator attaches.
+meets_rule <- function(design) {
+  set.seed(1)
+  sim <- peek:::recovery_designs("occupancy")[[design]]$simulate()
+  y <- if (is.list(sim)) sim$y else sim
+  truth <- attr(y, "truth")
+  miss <- 1 - truth$p
+  miss[is.na(y)] <- 1
+  detect_once <- 1 - apply(miss, 1, prod)
+  c(sites = nrow(y) >= 60, psi = mean(truth$psi) >= 0.3 && mean(truth$psi) <= 0.7, detected = mean(detect_once) >= 0.8)
+}
+
+test_that("every standard design meets the rule, and every hard one breaks it or an assumption", {
+  for (design in standard) {
+    expect_identical(unname(meets_rule(design)), c(TRUE, TRUE, TRUE), info = design)
+  }
+  # these two meet the rule and break an assumption instead: closure, and one p for every visit
+  breaks_assumption <- c("closure", "falling_p")
+  for (design in setdiff(hard, breaks_assumption)) {
+    expect_false(all(meets_rule(design)), info = design)
+  }
+  for (design in breaks_assumption) {
+    expect_true(all(meets_rule(design)), info = design)
+  }
+  d <- peek:::recovery_designs("occupancy")
+  set.seed(1)
+  expect_gt(attr(d$closure$simulate(), "truth")$turnover, 0)
+  p_by_visit <- attr(d$falling_p$simulate(), "truth")$p[1, ]
+  expect_gt(length(unique(p_by_visit)), 1)
+  expect_identical(nrow(d$falling_p$fit(d$falling_p$simulate())$coefficients), 2L)
+})
+
 for (design in standard) {
   test_that(paste0("occupancy meets the bar on a standard design: ", design), {
     skip_on_cran()

@@ -87,8 +87,8 @@ one pull request per model, so the pattern is read on one model before it is cop
 - **Each guard is shown red** (`data-raw/recovery_mutate.R`, a row per guard), and **the
   evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
   a standard design misses the bar, into `research/recovery*.csv` and the article's bundle).
-  `tests/testthat/test-recovery-bundle.R` fails when a design or a fit has changed since the
-  bundle was built, so re-run the script after either.
+  `tests/testthat/test-recovery-bundle.R` fails when a design, a fit or a check has changed
+  since the bundle was built, so re-run the script after any of them.
 - **One article per model** (`vignettes/<model>.Rmd`), in the order of `occupancy.Rmd`: what it
   estimates, one survey fitted, how close it comes, where it breaks. Every number in its prose
   is held by a `stopifnot()`. Its `.bib` is written by `data-raw/vignette_bib.R`.

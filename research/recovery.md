@@ -4,7 +4,7 @@
 add their models · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv` and `recovery_starts.csv`; the tables
 below are written from those by `data-raw/recovery_tables.R` · **Log:**
-`data-raw/logs/recovery_run/20261115_*` · **Status:** occupancy measured and inside the bar on
+`data-raw/logs/recovery_run/*_occupancy.txt` · **Status:** occupancy measured and inside the bar on
 every standard design; four models to come.
 
 ## What was decided
@@ -132,7 +132,7 @@ Which checks failed, where any did:
 ### Goodness of fit
 
 The check is the parametric bootstrap of MacKenzie and Bailey's chi-square
-(doi:10.1198/108571104X3361). Its statistic is held to three hand calculations in
+(doi:10.1198/108571104X3361). Its statistic is held to four hand calculations in
 `tests/testthat/test-pk_diag_gof.R`. How often it rejects at 0.05:
 
 <!-- table: occupancy gof -->
