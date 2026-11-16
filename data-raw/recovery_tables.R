@@ -5,8 +5,10 @@
 #   Rscript data-raw/recovery_tables.R
 #
 # A table sits between `<!-- table: <model> <which> -->` and `<!-- end table -->`, where
-# <which> is list, designs, flags, gof or starts. A marker for a model with no rows stops the script.
-# The flags table lists every check some fits failed, and every check no fit ran, as "not run".
+# <which> is list, designs, flags, gof, starts, penalised or penalised_boundary. A marker for a model
+# with no rows stops the script. The flags table lists every check some fits failed, and every check
+# no fit ran, as "not run". The last two read research/recovery_penalised.csv, written by
+# data-raw/recovery_run-penalised.R (peek#23).
 # The prose is not rewritten: read it against the tables after a new run.
 
 path <- file.path("research", "recovery.md")
@@ -16,7 +18,7 @@ csv <- function(name) {
 }
 sources <- list(
   list = csv("recovery_designs.csv"), designs = csv("recovery.csv"), flags = csv("recovery_flags.csv"),
-  gof = csv("recovery_gof.csv"), starts = csv("recovery_starts.csv")
+  gof = csv("recovery_gof.csv"), starts = csv("recovery_starts.csv"), penalised = csv("recovery_penalised.csv")
 )
 signed <- function(x) ifelse(is.na(x), "", sprintf("%+.3f", x))
 share <- function(x) ifelse(is.na(x), "", sprintf("%.3f", x))
@@ -28,6 +30,21 @@ md_table <- function(x) {
     paste0("|", paste(rep("---", ncol(x)), collapse = "|"), "|"),
     apply(x, 1, function(r) paste0("| ", paste(r, collapse = " | "), " |"))
   )
+}
+
+# The penalised run's rows for a model, split by fit: "ML", then each prior's sd, weakest
+# first, every one in the same design and quantity order.
+penalised_fits <- function(model) {
+  x <- sources$penalised[sources$penalised$model == model, ]
+  if (!nrow(x)) return(list(fits = list(ML = x)))
+  sds <- sort(unique(x$prior_sd[x$fit == "penalised"]), decreasing = TRUE)
+  fits <- c(list(ML = x[x$fit == "ml", ]), lapply(sds, function(s) x[x$fit == "penalised" & x$prior_sd %in% s, ]))
+  names(fits) <- c("ML", paste("sd", vapply(sds, format, character(1))))
+  key <- function(f) paste(f$design, f$parameter)
+  if (!all(vapply(fits, function(f) identical(key(f), key(fits[[1]])), logical(1)))) {
+    stop("the penalised fits of ", model, " do not hold the same designs and quantities")
+  }
+  list(fits = fits)
 }
 
 tables <- list(
@@ -81,10 +98,29 @@ tables <- list(
     x <- sources$starts[sources$starts$model == model, ]
     data.frame(design = paste0("`", x$design, "`"), surveys = x$surveys,
                `kept from the data's start` = share(x$kept_from_data), check.names = FALSE)
+  },
+  # Bias and coverage of each quantity, unpenalised and at each penalty, weakest first.
+  penalised = function(model) {
+    x <- penalised_fits(model)
+    rows <- x$fits[[1]]
+    out <- data.frame(design = paste0("`", rows$design, "`"), kind = rows$kind, quantity = rows$parameter,
+                      truth = sprintf("%.3f", rows$truth), check.names = FALSE)
+    for (k in names(x$fits)) out[[paste0("bias, ", k)]] <- signed(x$fits[[k]]$bias)
+    for (k in names(x$fits)) out[[paste0("coverage, ", k)]] <- share(x$fits[[k]]$coverage)
+    out
+  },
+  # The share of fits with occupancy, or detection, within 0.01 of 0 or 1, by design.
+  penalised_boundary = function(model) {
+    x <- penalised_fits(model)
+    first <- !duplicated(x$fits[[1]]$design)
+    out <- data.frame(design = paste0("`", x$fits[[1]]$design[first], "`"), check.names = FALSE)
+    for (k in names(x$fits)) out[[paste0("psi, ", k)]] <- share(x$fits[[k]]$boundary_psi[first])
+    for (k in names(x$fits)) out[[paste0("p, ", k)]] <- share(x$fits[[k]]$boundary_p[first])
+    out
   }
 )
 
-starts_at <- grep("^<!-- table: [a-z_]+ [a-z]+ -->$", doc)
+starts_at <- grep("^<!-- table: [a-z_]+ [a-z_]+ -->$", doc)
 if (!length(starts_at)) stop("no table marker in ", path)
 out <- character()
 at <- 1

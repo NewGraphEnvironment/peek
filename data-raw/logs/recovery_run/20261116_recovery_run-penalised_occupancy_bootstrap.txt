@@ -1,0 +1,35 @@
+recovery_run-penalised occupancy 
+started 2026-11-16T21:51:10Z 
+commit 7127f0b3696961afa3d45ba3d23ef426ad08647d 
+reps 50 seed 20261115 interval bootstrap resamples 100 
+R version 4.5.2 (2025-10-31) 
+peek 0.0.0.9000 
+unmarked 1.5.2 
+penalties (lambda = 1 / prior_sd^2):
+ prior_sd    lambda                                                  source
+     10.0 0.0100000             BDA3 p. 418: scale 10 for the constant term
+      2.5 0.1600000           BDA3 pp. 418-419: scale 2.5 for a coefficient
+      1.5 0.4444444 Rethinking p. 328: Normal(0, 1.5) for a logit intercept
+platform aarch64-apple-darwin20 | Darwin 24.6.0 arm64 
+designs: low_p 
+
+== low_p [hard] Low detection, few visits: 100 sites, 3 visits, psi 0.5, p 0.1
+   maximum likelihood             1 s, 0 errors, boundary: psi 0.300, p 0.000
+ parameter truth   mean   bias   mcse coverage  n
+       psi   0.5 0.6456 0.1456 0.0427     0.94 50
+         p   0.1 0.1065 0.0065 0.0093     0.74 50
+   penalised, sd 10 (lambda 0.01)    36 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage  n
+       psi   0.5 0.6101 0.1101 0.0382     0.78 50
+         p   0.1 0.1086 0.0086 0.0091     0.76 50
+   penalised, sd 2.5 (lambda 0.16)    34 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage  n
+       psi   0.5 0.4810 -0.0190 0.0251     0.88 50
+         p   0.1 0.1241  0.0241 0.0080     0.74 50
+   penalised, sd 1.5 (lambda 0.4444)    32 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage  n
+       psi   0.5 0.4098 -0.0902 0.0182     0.90 50
+         p   0.1 0.1420  0.0420 0.0070     0.68 50
+
+a short run (designs, surveys or interval differ from the logged run's): research/ is not compared and nothing is written
+finished 2026-11-16T21:52:53Z 
