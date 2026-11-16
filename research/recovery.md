@@ -319,9 +319,9 @@ What it shows:
   lowest coverage under a penalty 0.943.
 - **The boundary check stops firing.** At sd 2.5 and 1.5 no fit on any design is at the
   boundary. At sd 10 the share is at most 0.002.
-- **On the three low-detection designs, every penalty lowers occupancy and raises detection,
-  whatever the truth.** It removes the fits at occupancy 1 (all of them at sd 2.5 and 1.5),
-  and detection rises with it:
+- **On the three low-detection designs, every penalty lowers mean occupancy and raises mean
+  detection, whatever the truth.** It removes the fits at occupancy 1 (all of them at sd 2.5
+  and 1.5), and detection rises with it:
   - At occupancy 0.2, the fits that ran to 1 go, and the bias falls from +0.410 to +0.041 at
     sd 2.5.
   - At 0.5, it falls from +0.122 to -0.025 at sd 2.5 and overshoots to -0.095 at sd 1.5.
@@ -329,20 +329,20 @@ What it shows:
     penalty drags it to -0.145 at sd 2.5 and -0.222 at sd 1.5, with coverage 0.739.
 
   No penalty brings all three within the bar, and the scale that brings occupancy nearest at
-  0.2 is the one furthest off at 0.8. Detection rises on all three, to +0.042 or more at sd 1.5,
-  outside the bar. On `low_p` its coverage rises from 0.722 to 0.962 at sd 2.5.
+  0.2 is the one furthest off at 0.8. Detection rises on all three, to between +0.042 and +0.047
+  at sd 1.5, outside the bar. On `low_p` its coverage rises from 0.722 to 0.962 at sd 2.5.
 - **Where the model is wrong, it does not fix it.** On `closure`, occupancy against occupancy
   at a visit falls from +0.273 to +0.241 at sd 1.5, with coverage 0.030, and against the sites
   ever used it worsens from -0.066 to -0.099. `falling_p` falls by a third, from +0.057 to
   +0.039, and stays outside the bar.
 - **One hard design comes inside the bar.** `small` falls from +0.039 to +0.009 at sd 1.5, the
   one hard design a penalty brings within the bar (at sd 2.5 it is just outside, +0.021).
-  `rare` barely moves, from +0.030 to +0.024.
+  `rare` comes nearest at sd 2.5, just outside at +0.021, and is +0.024 at sd 1.5.
 
-So at low detection a penalty trades a flagged failure for an unflagged bias whose sign
-depends on the truth and whose size depends on the scale. With maximum likelihood, 0.281 of
-`low_p`'s fits are at the edge and say so. With a penalty, none is, and occupancy is lowered
-whatever the survey holds.
+So at low detection a penalty trades a flagged failure for an unflagged bias whose sign and
+size depend on the truth and the scale (at sd 1.5 all three are negative). With maximum
+likelihood, 0.281 of `low_p`'s fits are at the edge and say so. With a penalty, none is, and
+mean occupancy is lowered whatever the truth.
 
 Two limits on the reading:
 

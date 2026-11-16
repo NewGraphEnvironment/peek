@@ -122,10 +122,11 @@ penalised_occu <- function(lambda) {
       invisible(unmarked:::invertHessian(m@opt, length(m@opt$par), se))
     } else {
       # The bootstrap draws random numbers; put the generator back, so every fit sees the
-      # surveys the unpenalised run saw.
+      # surveys the unpenalised run saw. On exit, so an error here (which the package's fit
+      # catches for one start and carries on) cannot leave it advanced.
       old <- get(".Random.seed", envir = globalenv())
+      on.exit(assign(".Random.seed", old, envir = globalenv()), add = TRUE) # nolint: object_name_linter.
       m <- unmarked::nonparboot(m, B = resamples)
-      assign(".Random.seed", old, envir = globalenv()) # nolint: object_name_linter.
       m@opt$hessian <- solve(m@covMatBS)
     }
     m

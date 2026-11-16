@@ -517,7 +517,7 @@ Not a change: peek is maximum likelihood on purpose (`likelihood_no_prior`).
   Measured at #23 (`research/recovery.md`, "A penalised fit"): at the three scales (sd 10,
   2.5, 1.5) every standard design still meets the bar, and at sd 2.5 and 1.5 the boundary check
   stops firing (at sd 10 it flags at most 0.002 of fits). On the three low-detection designs
-  every penalty lowers occupancy and raises detection whatever the truth, so the bias falls
+  every penalty lowers mean occupancy and raises mean detection whatever the truth, so the bias falls
   where occupancy is 0.2 and grows where it is 0.8, and no scale brings all three within the
   bar. The owner decides from that.
 

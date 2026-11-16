@@ -62,7 +62,8 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
 - [x] Writes `research/recovery_penalised.csv`: one row per design, fit (`ml` or lambda) and quantity,
       with `model`, `prior_sd`, `lambda`, bias, MC error, coverage, n, errors, and the boundary
       shares from the `boundary: psi` / `boundary: p` flags. Not `*_rest`: at lambda > 0 the
-      hessian and standard-error checks cannot fail, so those columns are not comparable.
+      hessian and standard-error checks are lifted by lambda * I (measured: none failed on 5 hard
+      designs at all three scales, code-check round 4), so those columns are not comparable.
 - [x] `interval = "bootstrap"` on `low_p` at a small count, logged with its time per survey, as the
       new issue's starting point.
 - [x] `data-raw/logs/recovery_run/README.md` names the new file pattern.
