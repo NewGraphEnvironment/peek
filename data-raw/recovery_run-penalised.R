@@ -115,6 +115,9 @@ penalised_occu <- function(lambda) {
     # unmarked::vcov() inverts m@opt$hessian, and pk_diag_convergence() reads it.
     if (interval == "hessian") {
       m@opt$hessian <- stats::optimHess(m@opt$par, m@nllFun)
+      # occu() inverts its Hessian and warns when it cannot, and the package's fit records the
+      # warning in the optimiser check's note; do the same, with unmarked's own function.
+      invisible(unmarked:::invertHessian(m@opt, length(m@opt$par), se))
     } else {
       # The bootstrap draws random numbers; put the generator back, so every fit sees the
       # surveys the unpenalised run saw.
