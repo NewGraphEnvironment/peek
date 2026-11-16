@@ -24,4 +24,16 @@
 - Finding from the fixtures: a factor level detected at every visit (`p = c(1, 0.4, 0.2)`,
   seed 42) comes back from `main` with every check passed and detection 0.95 with an interval
   from 1.8e-11 to 1. The slope rule reads 20.0 against 4.6 there.
-- Next: Phase 2
+- Phase 2: the change (`963c803`). Whole suite at 20:45 UTC: 115 tests, 2 red, both in
+  `test-recovery-bundle.R` (the digest and the short run), as expected until the logged run
+  rebuilds the bundle. Every recovery test passed, the standard designs included.
+- Phase 3: roxygen for `?pk_diag_boundary`, `?pk_fit`, `?pk_fit_occupancy` (`1861f6e`).
+  `pkgdown::check_pkgdown()` clean. Lints compared per file, linter and line against
+  `origin/main`: 7 new, all `object_usage_linter` on internal names, the class of all 53 on
+  `main` (lintr reads the installed package).
+- Phase 4: the `split` design, measured on 1,000 surveys (seed 20261115) before its test was
+  written: `boundary_slope: psi:elev` flagged 1.000, `boundary: psi` 0.649, `optimiser` 0.959,
+  every check passed in none; detection bias +0.0005, coverage 0.953. Same run: `low_p`
+  occupancy coverage 0.631 (was 0.916 logged), `small` 0.964 (was 0.986); `covariates` and
+  `falling_p_by_pass` have no failed slope row. Ten mutation rows added (90 in all).
+- Next: the logged run, then the mutation table

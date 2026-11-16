@@ -90,9 +90,9 @@ rule's limit is 4.6, fixed above before any run at it.
 
 ## Phase 4: Recovery
 
-- [ ] `R/recovery-occupancy.R`: the hard design `split` (80 sites, 4 visits, detection 0.9, occupied where `elev > 0`), its facts written once, with detection as its target
-- [ ] `tests/testthat/test-recovery-occupancy.R`: `split` in the hard list, asserting the share of fits `boundary_slope` flags and the share with every check passed, as measured on 1,000 surveys; no threshold moved on any existing design
-- [ ] `data-raw/recovery_mutate.R`: rows for the interval kept at a boundary, the slope rows dropped, the slope rule reading the estimate instead of the column's standard deviation, and `predict()` keeping an interval; each names the tests that must notice it
+- [x] `R/recovery-occupancy.R`: the hard design `split` (80 sites, 4 visits, detection 0.9, occupied where `elev > 0`), its facts written once, with detection as its target
+- [x] `tests/testthat/test-recovery-occupancy.R`: `split` in the hard list, asserting the share of fits `boundary_slope` flags and the share with every check passed, as measured on 1,000 surveys; no threshold moved on any existing design
+- [x] `data-raw/recovery_mutate.R`: rows for the interval kept at a boundary, the slope rows dropped, the slope rule reading the estimate instead of the column's standard deviation, and `predict()` keeping an interval; each names the tests that must notice it
 - [ ] Commit, then run `data-raw/recovery_run.R` (2,000 surveys a design; it refuses if a standard design misses the bar) and `data-raw/recovery_tables.R`: `research/recovery*.csv`, the bundle and the log under `data-raw/logs/recovery_run/`
 - [ ] Run `data-raw/recovery_mutate.R` (48 minutes on 2026-11-16), and read its list of tests no row turned red; nothing under `R/`, `tests/` or `data-raw/` is edited while either run is in flight
 

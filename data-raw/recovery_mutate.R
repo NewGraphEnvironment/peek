@@ -502,6 +502,72 @@ mutations <- list(
     id = "design-falling", what = "detection that does not fall by pass", file = "R/recovery-occupancy.R",
     edits = list(c("psi = 0.7, p = c(0.6, 0.4, 0.2))", "psi = 0.7, p = c(0.4, 0.4, 0.4))")),
     tests = "recovery-occupancy"
+  ),
+  # ---- what a fit reports at a boundary, and the slope rows (peek#19)
+  list(
+    id = "boundary-interval-kept", what = "a parameter flagged at a boundary keeping its interval",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "  fit$estimates[fit$estimates$parameter %in% boundary_flagged(fit), interval_cols] <- NA_real_\n", ""
+    )),
+    tests = "pk_fit_occupancy|fit-object"
+  ),
+  list(
+    id = "predict-interval-kept", what = "predict() giving an interval for a parameter flagged at a boundary",
+    file = "R/fit-object.R",
+    edits = list(c("flagged <- parameter %in% boundary_flagged(object)", "flagged <- FALSE")),
+    tests = "pk_fit_occupancy|fit-object"
+  ),
+  list(
+    id = "flagged-headline-only", what = "a parameter flagged by a slope alone keeping its interval",
+    file = "R/fit-object.R",
+    edits = list(c("d$check %in% c(\"boundary\", \"boundary_slope\")", "d$check %in% \"boundary\"")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "slope-rows-dropped", what = "the boundary check reading the headline row alone",
+    file = "R/pk_diag_boundary.R",
+    edits = list(c("if (!any(slope)) return(rows)", "return(rows)")),
+    tests = "pk_diag_boundary|pk_fit_occupancy|recovery-occupancy"
+  ),
+  list(
+    id = "slope-over-estimate", what = "a slope's standard error held against its estimate, not its column's spread",
+    file = "R/pk_diag_boundary.R",
+    edits = list(c("value <- co$se[slope] * unname(spread)", "value <- co$se[slope] / abs(co$estimate[slope])")),
+    tests = "pk_diag_boundary|recovery-occupancy"
+  ),
+  list(
+    id = "slope-limit-probability", what = "the slope's limit left on the probability scale",
+    file = "R/pk_diag_boundary.R",
+    edits = list(c("limit <- stats::qlogis(1 - distance)", "limit <- distance")),
+    tests = "pk_diag_boundary|recovery-occupancy"
+  ),
+  list(
+    id = "pass-slope", what = "the slope's row always passes", file = "R/pk_diag_boundary.R",
+    edits = list(c("!is.na(value) & value <= limit,", "rep(TRUE, length(value)),")),
+    tests = "pk_diag_boundary|pk_fit_occupancy|recovery-occupancy"
+  ),
+  list(
+    id = "flag-slope", what = "the slope's row always flags", file = "R/pk_diag_boundary.R",
+    edits = list(c("!is.na(value) & value <= limit,", "rep(FALSE, length(value)),")),
+    tests = "pk_diag_boundary|pk_fit_occupancy|recovery-occupancy"
+  ),
+  list(
+    id = "slope-all-visits", what = "a detection covariate's spread taken over visits not made too",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "d_p$x_sd <- apply(d_p$x, 2, stats::sd)",
+      "d_p$x_sd <- apply(design_build(p, drop_unused(long))$x, 2, stats::sd)"
+    )),
+    tests = "pk_diag_boundary"
+  ),
+  list(
+    id = "design-split", what = "the split design given occupancy that changes smoothly", file = "R/recovery-occupancy.R",
+    edits = list(c(
+      "psi = as.numeric(elev > splits$elev_above), p = splits$p)",
+      "psi = stats::plogis(elev - splits$elev_above), p = splits$p)"
+    )),
+    tests = "recovery-occupancy"
   )
 )
 
