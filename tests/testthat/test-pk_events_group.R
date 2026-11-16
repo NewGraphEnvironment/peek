@@ -88,6 +88,12 @@ test_that("a detection with no time is its own event, and a row that is not a de
   expect_false(anyNA(out$event[1:2]))
   expect_false(out$event[1] == out$event[2])
   expect_identical(out$event[3:5], rep(NA_integer_, 3))
+  # beside timed detections at the site, an untimed one still stands alone
+  mixed <- rbind(seen_at(c("10:00:00", "10:05:00")), rec(visit = "v2", taxon = "deer", detected = 1L))
+  expect_identical(event_sets(pk_events_group(mixed, window = 30)), list(1:2, 3L))
+  # a column already called `event` is replaced
+  mixed$event <- "old"
+  expect_type(pk_events_group(mixed)$event, "integer")
 })
 
 test_that("one detection is one event, and a table with none has an empty integer column", {

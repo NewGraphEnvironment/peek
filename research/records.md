@@ -49,7 +49,8 @@ table to it.
 | `detected` | 0, 1 or `NA` | yes | Whether the unit detected the taxon. |
 | `count` | number | yes | How many were recorded. |
 
-Columns beyond these pass through every step untouched, which is where a second effort
+Columns beyond these are kept by `pk_records_check()` and `pk_events_group()` (which adds
+`event`, replacing a column of that name), which is where a second effort
 measure or a source's own identifier rides.
 
 ## How each source fills them

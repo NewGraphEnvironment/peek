@@ -43,7 +43,8 @@ survey's first day, the same for every site, and a column is named by the date i
 begins. A site has a visit wherever a unit was out for any part of the period, so a
 site's first and last visits can hold less looking than the rest: add up the days
 \code{\link[=pk_effort_tally]{pk_effort_tally()}} gives with \code{by = "day"} to see how much. Each detection goes to the
-period its \code{time} falls in.
+period its \code{time} falls in, but for one on the instant its unit ended, where that
+instant also begins a period: it stays in the unit's last period.
 }
 }
 

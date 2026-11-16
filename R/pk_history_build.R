@@ -20,7 +20,8 @@
 #'     begins. A site has a visit wherever a unit was out for any part of the period, so a
 #'     site's first and last visits can hold less looking than the rest: add up the days
 #'     [pk_effort_tally()] gives with `by = "day"` to see how much. Each detection goes to the
-#'     period its `time` falls in.
+#'     period its `time` falls in, but for one on the instant its unit ended, where that
+#'     instant also begins a period: it stays in the unit's last period.
 #' }
 #'
 #' @section What a cell holds:

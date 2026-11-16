@@ -2,7 +2,9 @@
 #'
 #' Every survey reaches peek as one table: what each stretch of looking found, for each
 #' taxon. `pk_records_check()` says whether a data frame is that table. It stops with every
-#' problem it found in one message, so a table is fixed once and not once per problem. The
+#' problem it found in one message, so a table is not fixed one problem at a time: first every
+#' column that is missing or holds the wrong type, and once the columns are right, everything
+#' wrong with the rows. The
 #' steps after it ([pk_events_group()], [pk_effort_tally()], [pk_history_build()]) run it
 #' first, so they never work on a table that would mislead them.
 #'
@@ -36,6 +38,7 @@
 #'   \item `survey`, `site` and `visit` are never missing.
 #'   \item `detected` is 0, 1 or `NA`.
 #'   \item `start` and `end` are both given or both missing, and `end` is not before `start`.
+#'   \item No `start`, `end`, `time`, `effort` or `count` is infinite.
 #'   \item A `time` is on a row with `detected` 1, and falls between its unit's `start` and `end`.
 #'   \item The rows of a unit agree on `start`, `end`, `effort` and `effort_unit`.
 #'   \item `effort` is not negative, and has an `effort_unit` (and the reverse).
@@ -64,21 +67,20 @@ pk_records_check <- function(x) {
   if (!is.data.frame(x)) chk::abort_chk("`x` must be a data frame of detection records.")
   x <- as.data.frame(x, stringsAsFactors = FALSE)
   cols <- records_columns
-  absent <- setdiff(cols$name, names(x))
-  if (length(absent)) {
-    chk::abort_chk("`x` is not a detection-record table. It lacks: ", paste0("`", absent, "`", collapse = ", "), ".")
-  }
-
+  present <- cols$name %in% names(x)
   holds <- list(
     text = is.character,
     time = function(v) inherits(v, "POSIXct") && identical(attr(v, "tzone"), "UTC"),
     number = is.numeric,
     detected = function(v) is.numeric(v) || (is.logical(v) && all(is.na(v)))
   )
-  wrong <- !vapply(seq_len(nrow(cols)), function(i) holds[[cols$type[i]]](x[[cols$name[i]]]), logical(1))
-  if (any(wrong)) {
-    records_abort(paste0("`", cols$name[wrong], "` must be ", records_types[cols$type[wrong]], "."))
-  }
+  wrong <- present
+  wrong[present] <- !vapply(which(present), function(i) holds[[cols$type[i]]](x[[cols$name[i]]]), logical(1))
+  columns <- c(
+    if (!all(present)) paste0("It lacks ", paste0("`", cols$name[!present], "`", collapse = ", "), "."),
+    if (any(wrong)) paste0("`", cols$name[wrong], "` must be ", records_types[cols$type[wrong]], ".")
+  )
+  if (length(columns)) records_abort(columns)
 
   bad <- character()
   say <- function(n, ...) if (n > 0) bad <<- c(bad, paste0(n, if (n == 1) " row " else " rows ", ...))
@@ -88,6 +90,8 @@ pk_records_check <- function(x) {
   say(sum(!x$detected %in% c(0, 1, NA)), "where `detected` is not 0, 1 or `NA`.")
   say(sum(is_na("start") != is_na("end")), "with a `start` and no `end`, or an `end` and no `start`.")
   say(sum(x$end < x$start, na.rm = TRUE), "where `end` is before `start`.")
+  endless <- lapply(x[c("start", "end", "time", "effort", "count")], function(v) is.infinite(as.numeric(v)))
+  say(sum(Reduce(`|`, endless)), "with an infinite `start`, `end`, `time`, `effort` or `count`.")
   say(sum(!is_na("time") & !x$detected %in% 1), "with a `time` where `detected` is not 1.")
   say(sum(x$time < x$start | x$time > x$end, na.rm = TRUE), "with a `time` outside the unit's `start` and `end`.")
   say(sum(x$effort < 0, na.rm = TRUE), "where `effort` is negative.")

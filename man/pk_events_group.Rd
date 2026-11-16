@@ -15,6 +15,7 @@ or more. Default 30.}
 \value{
 \code{x}, checked, with one more column: \code{event}, an integer that is the same for the
 detections of one event and \code{NA} on a row that is not a detection. Rows keep their order.
+A column of \code{x} already called \code{event} is replaced.
 }
 \description{
 A camera that sees one deer walk past can take ten pictures of it. Counted as ten

@@ -34,7 +34,12 @@ test_that("what is not a data frame, or lacks a column, is refused by name", {
   x <- rec()
   x$taxon <- NULL
   x$count <- NULL
-  expect_error(pk_records_check(x), "It lacks: `taxon`, `count`", fixed = TRUE)
+  expect_error(pk_records_check(x), "It lacks `taxon`, `count`.", fixed = TRUE)
+  # a missing column and a column of the wrong type are reported together
+  x$effort <- "10"
+  e <- tryCatch(pk_records_check(x), error = conditionMessage)
+  expect_match(e, "It lacks `taxon`, `count`.", fixed = TRUE)
+  expect_match(e, "`effort` must be a number", fixed = TRUE)
 })
 
 test_that("a column of the wrong type is refused, and every one is named", {
@@ -67,7 +72,13 @@ defects <- list(
   list("no visit", rec(visit = NA_character_), "1 row with no `visit`."),
   list("detected 2", rec(taxon = "deer", detected = 2), "where `detected` is not 0, 1 or `NA`."),
   list("start without end", rec(end = utc(NA_character_)), "with a `start` and no `end`"),
+  list("end without start", rec(start = utc(NA_character_)), "with a `start` and no `end`"),
   list("end before start", rec(end = utc("2024-06-01 00:00:00")), "where `end` is before `start`."),
+  list("an end that never comes", rec(end = as.POSIXct(Inf, origin = "1970-01-01", tz = "UTC")),
+       "1 row with an infinite `start`, `end`, `time`, `effort` or `count`."),
+  list("endless effort", rec(effort = Inf), "with an infinite `start`, `end`, `time`, `effort` or `count`."),
+  list("an endless count", rec(taxon = "deer", detected = 1, count = Inf),
+       "with an infinite `start`, `end`, `time`, `effort` or `count`."),
   list("a time on a row not detected", rec(time = seen, taxon = "deer", detected = 0),
        "with a `time` where `detected` is not 1."),
   list("a time on a row of unknown", rec(time = seen, taxon = "deer", detected = NA),

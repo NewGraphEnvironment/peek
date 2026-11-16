@@ -16,7 +16,9 @@ pk_records_check(x)
 \description{
 Every survey reaches peek as one table: what each stretch of looking found, for each
 taxon. \code{pk_records_check()} says whether a data frame is that table. It stops with every
-problem it found in one message, so a table is fixed once and not once per problem. The
+problem it found in one message, so a table is not fixed one problem at a time: first every
+column that is missing or holds the wrong type, and once the columns are right, everything
+wrong with the rows. The
 steps after it (\code{\link[=pk_events_group]{pk_events_group()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}, \code{\link[=pk_history_build]{pk_history_build()}}) run it
 first, so they never work on a table that would mislead them.
 }
@@ -69,6 +71,7 @@ Every column must be present. Columns beyond these are kept and passed through.
 \item \code{survey}, \code{site} and \code{visit} are never missing.
 \item \code{detected} is 0, 1 or \code{NA}.
 \item \code{start} and \code{end} are both given or both missing, and \code{end} is not before \code{start}.
+\item No \code{start}, \code{end}, \code{time}, \code{effort} or \code{count} is infinite.
 \item A \code{time} is on a row with \code{detected} 1, and falls between its unit's \code{start} and \code{end}.
 \item The rows of a unit agree on \code{start}, \code{end}, \code{effort} and \code{effort_unit}.
 \item \code{effort} is not negative, and has an \code{effort_unit} (and the reverse).

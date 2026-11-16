@@ -24,6 +24,7 @@
 #'
 #' @return `x`, checked, with one more column: `event`, an integer that is the same for the
 #'   detections of one event and `NA` on a row that is not a detection. Rows keep their order.
+#'   A column of `x` already called `event` is replaced.
 #'
 #' @references
 #' O'Brien, T. G., Kinnaird, M. F. and Wibisono, H. T. (2003). Crouching tigers, hidden prey:

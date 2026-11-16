@@ -58,13 +58,22 @@ test_that("a unit says detected, not detected or unknown, and no unit says nothi
     pass("5"),
     # only another species caught: trout was looked for and not found
     pass("6", taxon = "char", detected = 1L),
+    # trout looked for and not found, on a pass that cannot speak for anything else
+    pass("7", taxon = c("trout", NA), detected = c(0L, NA)),
     pass(c("1", "2"), visit = "v2", taxon = "char", detected = 1L)
   )
   h <- pk_history_build(x, taxon = "trout", visit = "replicate")
-  expect_identical(dimnames(h), list(c("a / v1", "a / v2"), as.character(1:6)))
-  expect_identical(unname(h[1, ]), c(1L, 0L, NA, NA, 0L, 0L))
-  expect_identical(unname(h[2, ]), c(0L, 0L, NA, NA, NA, NA))
-  expect_identical(unname(pk_history_build(x, taxon = "char", visit = "replicate")[1, ]), c(0L, 0L, 1L, NA, 0L, 1L))
+  expect_identical(dimnames(h), list(c("a / v1", "a / v2"), as.character(1:7)))
+  expect_identical(unname(h[1, ]), c(1L, 0L, NA, NA, 0L, 0L, 0L))
+  expect_identical(unname(h[2, ]), c(0L, 0L, NA, NA, NA, NA, NA))
+  expect_identical(
+    unname(pk_history_build(x, taxon = "char", visit = "replicate")[1, ]), c(0L, 0L, 1L, NA, 0L, 1L, NA)
+  )
+  # a unit that detected the taxon and also says it cannot be sure of it: detected
+  both <- rbind(
+    rec(time = utc("2024-06-04 05:00:00"), taxon = "deer", detected = 1L), rec(taxon = "deer", detected = NA)
+  )
+  expect_identical(unname(pk_history_build(both, taxon = "deer")[1, ]), 1L)
 })
 
 test_that("a visit's replicates are read together: any detection, else any unknown, else none", {
@@ -120,6 +129,18 @@ test_that("columns are in time order, then in the order of their labels, whateve
   h <- pk_history_build(x, taxon = "trout", visit = "replicate")
   expect_identical(dim(h), c(3L, 1L))
   expect_identical(unname(h[, 1]), c(0L, 1L, 1L))
+  # a set of labels that are not all numbers is ordered as text
+  x <- pass(c("b", "10", "2"), taxon = "trout", detected = 0L)
+  expect_identical(colnames(pk_history_build(x, taxon = "trout", visit = "replicate")), c("10", "2", "b"))
+  # a visit is placed by the earliest start any site gives it
+  x <- rbind(
+    camera("a", "2024-06-01 00:00:00", "2024-06-02 00:00:00", visit = "late"),
+    camera("b", "2024-07-30 00:00:00", "2024-07-31 00:00:00", visit = "late"),
+    camera("a", "2024-06-15 00:00:00", "2024-06-16 00:00:00", visit = "early"),
+    camera("b", "2024-06-15 00:00:00", "2024-06-16 00:00:00", visit = "early")
+  )
+  expect_warning(h <- pk_history_build(x, taxon = "deer"), "No row of `x` names")
+  expect_identical(colnames(h), c("late", "early"))
   # a start beats a label
   x <- rbind(
     rec(visit = "z", start = utc("2024-06-03 00:00:00"), end = utc("2024-06-04 00:00:00"), effort = 1),
@@ -157,6 +178,21 @@ test_that("visits of a number of days are cut from midnight UTC on the survey's 
   expect_identical(unname(h["b", ]), c(NA, 0L, NA, NA))
   expect_identical(unname(h["c", ]), c(0L, 1L, NA, NA))
   expect_identical(unname(h["d", ]), c(NA_integer_, NA, NA, NA))
+  # a unit's own row for the taxon speaks for the periods it did not detect it in: a camera
+  # that saw deer in its first week and could not tell them from elk after that
+  unsure <- rbind(
+    camera("e", "2024-06-03 00:00:00", "2024-06-17 00:00:00", "2024-06-04 05:00:00"),
+    rec(site = "e", visit = "e-1", start = utc("2024-06-03 00:00:00"), end = utc("2024-06-17 00:00:00"),
+        taxon = "deer", detected = NA)
+  )
+  expect_identical(unname(pk_history_build(unsure, taxon = "deer", visit = 7)[1, ]), c(1L, NA))
+  # seen on the instant a camera was swapped, which is also where a week ends: the detection
+  # stays with the camera that made it, in the week that was ending
+  swap <- rbind(
+    camera("f", "2024-06-03 00:00:00", "2024-06-10 00:00:00", "2024-06-10 00:00:00", visit = "f-1"),
+    camera("f", "2024-06-10 00:00:00", "2024-06-17 00:00:00", visit = "f-2")
+  )
+  expect_identical(unname(pk_history_build(swap, taxon = "deer", visit = 7)[1, ]), c(1L, 0L))
   # one camera set at 16:00: its weeks still run from midnight on its first day, so its three
   # weeks out reach into a fourth
   alone <- pk_history_build(x[x$site == "a", ], taxon = "deer", visit = 7)
@@ -248,6 +284,12 @@ test_that("what a history cannot be built from is refused, saying why", {
   expect_error(pk_history_build(rec(), taxon = NA_character_), "taxon")
   deer <- rec(taxon = "deer", detected = 0L)
   expect_error(pk_history_build(deer, taxon = "deer", visit = "week"), "`visit` must match", fixed = TRUE)
+  # also on a table whose units all have a replicate, where "week" could be read as "replicate"
+  expect_error(
+    pk_history_build(pass("1", taxon = "deer", detected = 0L), taxon = "deer", visit = "week"),
+    "`visit` must match", fixed = TRUE
+  )
+  expect_error(pk_history_build(deer, taxon = "deer", visit = c("visit", "replicate")), "`visit` must be a string")
   expect_error(pk_history_build(deer, taxon = "deer", visit = 0), "`visit` must be greater than or equal to 1")
   expect_error(pk_history_build(deer, taxon = "deer", visit = 0.5), "`visit` must be a whole number")
   expect_error(pk_history_build(deer, taxon = "deer", visit = 1.5), "`visit` must be a whole number")

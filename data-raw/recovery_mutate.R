@@ -517,11 +517,11 @@ mutations <- list(
   ),
   list(
     id = "rec-columns", what = "a missing column let through", file = "R/pk_records_check.R",
-    edits = list(c("if (length(absent)) {", "if (FALSE) {")), tests = "pk_records_check"
+    edits = list(c("if (!all(present)) paste0(\"It lacks \",", "if (FALSE) paste0(\"It lacks \",")), tests = "pk_records_check"
   ),
   list(
     id = "rec-types", what = "a column of the wrong type let through", file = "R/pk_records_check.R",
-    edits = list(c("if (any(wrong)) {", "if (FALSE) {")), tests = "pk_records_check"
+    edits = list(c("if (any(wrong)) paste0(", "if (FALSE) paste0(")), tests = "pk_records_check"
   ),
   list(
     id = "rec-utc", what = "a time in another time zone taken as UTC", file = "R/pk_records_check.R",
@@ -866,6 +866,69 @@ mutations <- list(
   list(
     id = "history-visit-endless", what = "a visit of endless days accepted", file = "R/pk_history_build.R",
     edits = list(c("    chk::chk_lt(visit, Inf)\n", "")), tests = "pk_history_build"
+  ),
+  list(
+    id = "rec-endless", what = "an infinite time, effort or count let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "say(sum(Reduce(`|`, endless)),",
+      "say(0 * sum(Reduce(`|`, endless)),"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-end-no-start", what = "an end with no start let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "say(sum(is_na(\"start\") != is_na(\"end\")),",
+      "say(sum(!is_na(\"start\") & is_na(\"end\")),"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "history-zero-row-ignored", what = "a row saying not detected outranked by a unit that cannot say",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "ifelse(among(mine & x$detected %in% 0L), 0L, silent))",
+      "silent)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-own-row-ignored", what = "with visits of days, a unit's own row for the taxon ignored",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "return(history_by_days(x, u, ui, detected, rest, visit, taxon))",
+      "return(history_by_days(x, u, ui, detected, silent, visit, taxon))"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-unknown-over-detected", what = "a unit that detected the taxon read as unknown",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "state <- ifelse(among(detected), 1L, rest)",
+      "state <- ifelse(is.na(rest), NA_integer_, ifelse(among(detected), 1L, rest))"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-latest-start", what = "a visit placed by the latest start any site gives it",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "if (all(is.na(v))) Inf else min(v, na.rm = TRUE)",
+      "if (all(is.na(v))) Inf else max(v, na.rm = TRUE)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-visit-strings", what = "two strings accepted as a visit",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "    chk::chk_string(visit)\n",
+      ""
+    )),
+    tests = "pk_history_build"
   ),
   list(
     id = "history-visit-unrounded", what = "periods cut with a number of days that is only nearly whole",
