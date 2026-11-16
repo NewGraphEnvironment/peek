@@ -94,3 +94,26 @@ test_that("printing a fit shows what was fitted, the estimates and the diagnosti
   expect_match(out, "psi", all = FALSE)
   expect_match(out, "Diagnostics", all = FALSE)
 })
+
+test_that("predict() with no new data returns the estimates row at a boundary too", {
+  skip_if_not_installed("unmarked")
+  y <- matrix(0L, 30, 3)
+  y[cbind(1:30, rep(1:3, 10))] <- 1L
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  cols <- c("estimate", "se", "lower", "upper")
+  expect_equal(predict(fit), fit$estimates[1, cols], ignore_attr = TRUE)
+  expect_true(all(is.na(predict(fit)[c("se", "lower", "upper")])))
+  expect_true(all(is.na(predict(fit, level = 0.8)[c("se", "lower", "upper")])))
+  expect_equal(predict(fit, parameter = "p"), fit$estimates[2, cols], ignore_attr = TRUE)
+})
+
+test_that("predict() takes its own level on a sound fit", {
+  skip_if_not_installed("unmarked")
+  set.seed(21)
+  fit <- pk_fit_occupancy(pk_sim_occupancy(80, 4, psi = 0.5, p = 0.5), nsim = 0)
+  wide <- predict(fit)
+  narrow <- predict(fit, level = 0.8)
+  expect_identical(narrow$estimate, wide$estimate)
+  expect_gt(narrow$lower, wide$lower)
+  expect_lt(narrow$upper, wide$upper)
+})

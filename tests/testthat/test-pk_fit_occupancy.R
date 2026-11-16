@@ -486,3 +486,105 @@ test_that("a site covariate may be missing at a site with no visit, and nowhere 
     "`site` has a missing value in a covariate the model uses, at a site that was visited", fixed = TRUE
   )
 })
+
+# What a fit reports at a boundary (peek#19). `interval` is the three columns that are a
+# measure of precision, and `flagged()` the boundary rows a fit failed.
+interval <- c("se", "lower", "upper")
+flagged <- function(fit) {
+  d <- fit$diagnostics
+  d$parameter[d$check %in% c("boundary", "boundary_slope") & !is.na(d$pass) & !d$pass]
+}
+
+test_that("a parameter on the boundary keeps its estimate and reports no standard error or interval", {
+  skip_if_not_installed("unmarked")
+  # one detection in three visits at each of 30 sites: nothing in the data says any site is empty
+  y <- matrix(0L, 30, 3)
+  y[cbind(1:30, rep(1:3, 10))] <- 1L
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  expect_identical(flagged(fit), "psi")
+  expect_gt(fit$estimates$estimate[1], 0.99)
+  expect_true(all(is.na(fit$estimates[1, interval])))
+  # detection is not on the boundary, and its row is the one the fit computed
+  d <- peek:::occupancy_data(y, ~1, ~1, NULL, NULL)
+  core <- peek:::occupancy_core(d, d$y, 0.95)
+  expect_identical(fit$estimates[2, ], core$estimates[2, ])
+  expect_false(anyNA(fit$estimates[2, interval]))
+  expect_identical(fit$estimates$estimate, core$estimates$estimate)
+  # the coefficients are where the optimiser stopped, and stay as it left them
+  expect_identical(fit$coefficients, core$coefficients)
+  expect_gt(fit$coefficients$estimate[1], stats::qlogis(0.99))
+})
+
+test_that("with a factor, the headline row is the value at the mean of the design's columns", {
+  skip_if_not_installed("unmarked")
+  set.seed(41)
+  pass <- matrix(as.character(rep(1:3, each = 150)), 150, 3)
+  y <- pk_sim_occupancy(150, 3, psi = 0.7, p = c(0.6, 0.4, 0.2))
+  fit <- pk_fit_occupancy(y, p = ~pass, visit = list(pass = pass), nsim = 0)
+  each <- predict(fit, data.frame(pass = c("1", "2", "3")), parameter = "p")$estimate
+  # the mean of the fitted logits carried back, which is no pass's detection and not their mean
+  expect_equal(fit$estimates$estimate[2], stats::plogis(mean(stats::qlogis(each))))
+  expect_false(isTRUE(all.equal(fit$estimates$estimate[2], mean(each))))
+  expect_length(flagged(fit), 0)
+  expect_false(anyNA(fit$estimates[interval]))
+})
+
+test_that("a factor level detected at every visit is flagged by its slopes, and detection has no interval", {
+  skip_if_not_installed("unmarked")
+  set.seed(42)
+  pass <- matrix(as.character(rep(1:3, each = 150)), 150, 3)
+  # the species is seen on the first pass wherever it is
+  y <- pk_sim_occupancy(150, 3, psi = 0.7, p = c(1, 0.4, 0.2))
+  fit <- suppressWarnings(pk_fit_occupancy(y, p = ~pass, visit = list(pass = pass), nsim = 0))
+  expect_true(all(c("p:pass2", "p:pass3") %in% flagged(fit)))
+  expect_false("psi" %in% flagged(fit))
+  expect_true(all(is.na(fit$estimates[2, interval])))
+  expect_false(anyNA(fit$estimates[1, interval]))
+  each <- predict(fit, data.frame(pass = c("1", "2", "3")), parameter = "p")
+  expect_false(anyNA(each$estimate))
+  expect_gt(each$estimate[1], 0.99)
+  expect_true(all(is.na(each[interval])))
+  # occupancy is not flagged, and predict() says so
+  expect_false(anyNA(predict(fit)[interval]))
+})
+
+test_that("a covariate that splits the sites is flagged by its slope, and occupancy has no interval", {
+  skip_if_not_installed("unmarked")
+  set.seed(21)
+  n_flagged <- 0L
+  for (i in 1:20) {
+    elev <- stats::rnorm(80)
+    y <- pk_sim_occupancy(80, 4, psi = as.numeric(elev > 0), p = 0.9)
+    fit <- suppressWarnings(pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = elev), nsim = 0))
+    n_flagged <- n_flagged + ("psi:elev" %in% flagged(fit))
+    if (i == 1) first <- fit
+  }
+  # measured at the gate: the smallest value of 200 such fits was 4.65, against a limit of 4.6
+  expect_identical(n_flagged, 20L)
+  expect_true(all(is.na(first$estimates[1, interval])))
+  expect_false(anyNA(first$estimates[2, interval]))
+  at <- predict(first, data.frame(elev = c(-1, 1)))
+  expect_false(anyNA(at$estimate))
+  expect_true(all(is.na(at[interval])))
+  expect_false(anyNA(predict(first, parameter = "p")[interval]))
+})
+
+test_that("a sound slope is not flagged, flat or steep, and keeps its interval near 0 and 1", {
+  skip_if_not_installed("unmarked")
+  set.seed(24)
+  elev <- stats::rnorm(80)
+  flat <- pk_fit_occupancy(pk_sim_occupancy(80, 4, psi = 0.5, p = 0.5), psi = ~elev, site = data.frame(elev = elev),
+                           nsim = 0)
+  expect_length(flagged(flat), 0)
+  expect_false(anyNA(flat$estimates[interval]))
+  set.seed(27)
+  elev <- stats::rnorm(150)
+  y <- pk_sim_occupancy(150, 4, psi = stats::plogis(3 * elev), p = 0.5)
+  steep <- pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = elev), nsim = 0)
+  expect_length(flagged(steep), 0)
+  # a real effect this steep puts sites within 0.01 of 0 and 1; the fit is sound there
+  expect_gt(mean(pmin(steep$fitted$psi, 1 - steep$fitted$psi) < 0.01), 0.05)
+  at <- predict(steep, data.frame(elev = c(-3, 3)))
+  expect_true(all(pmin(at$estimate, 1 - at$estimate) < 0.01))
+  expect_false(anyNA(at[interval]))
+})

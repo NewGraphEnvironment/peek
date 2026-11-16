@@ -67,12 +67,12 @@ rule's limit is 4.6, fixed above before any run at it.
 
 ## Phase 1: Tests first, shown red
 
-- [ ] `tests/testthat/test-pk_diag_boundary.R`: a fit with no covariates returns the two rows it does now; with covariates, one `boundary_slope` row per coefficient other than the intercept, with `value` the standard error times the column's standard deviation and `limit` `qlogis(1 - distance)`; `distance` moves both limits; a missing slope standard error fails; for `p` a covariate's values at visits not made do not enter the standard deviation
-- [ ] `tests/testthat/test-pk_fit_occupancy.R`, a boundary fit (the `?pk_diag_boundary` survey): occupancy above 0.99 with `se`, `lower` and `upper` `NA`; the detection row keeps its interval; `fit$coefficients` keeps its standard errors
-- [ ] The same file, a factor covariate: the headline row is `plogis()` of the mean fitted logit (decision 3 pinned); a sound `p = ~pass` fit has no failed slope row; a level detected at every visit fails its row and that parameter's rows have no interval
-- [ ] The same file, a covariate that splits the sites (the probe's construction, seeded): `boundary_slope` fails and occupancy's `estimates` and `predict()` rows have no interval; controls with a true slope of 0 and of 3 at 150 sites have no failed slope row and keep their intervals at predictions within 0.01 of 0 or 1
-- [ ] `tests/testthat/test-fit-object.R`: `predict(fit)` with no `newdata` equals the parameter's `estimates` row at a boundary too, and `level` still applies on a sound fit
-- [ ] Run the new tests against `main`'s code and record which fail, in `progress.md`
+- [x] `tests/testthat/test-pk_diag_boundary.R`: a fit with no covariates returns the two rows it does now; with covariates, one `boundary_slope` row per coefficient other than the intercept, with `value` the standard error times the column's standard deviation and `limit` `qlogis(1 - distance)`; `distance` moves both limits; a missing slope standard error fails; for `p` a covariate's values at visits not made do not enter the standard deviation
+- [x] `tests/testthat/test-pk_fit_occupancy.R`, a boundary fit (the `?pk_diag_boundary` survey): occupancy above 0.99 with `se`, `lower` and `upper` `NA`; the detection row keeps its interval; `fit$coefficients` keeps its standard errors
+- [x] The same file, a factor covariate: the headline row is `plogis()` of the mean fitted logit (decision 3 pinned); a sound `p = ~pass` fit has no failed slope row; a level detected at every visit fails its row and that parameter's rows have no interval
+- [x] The same file, a covariate that splits the sites (the probe's construction, seeded): `boundary_slope` fails and occupancy's `estimates` and `predict()` rows have no interval; controls with a true slope of 0 and of 3 at 150 sites have no failed slope row and keep their intervals at predictions within 0.01 of 0 or 1
+- [x] `tests/testthat/test-fit-object.R`: `predict(fit)` with no `newdata` equals the parameter's `estimates` row at a boundary too, and `level` still applies on a sound fit
+- [x] Run the new tests against `main`'s code and record which fail, in `progress.md`
 
 ## Phase 2: The change
 

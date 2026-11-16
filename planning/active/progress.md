@@ -8,4 +8,20 @@
   (`findings.md`).
 - Created branch `19-what-a-fit-reports-at-a-boundary-and-wha` off origin/main (`603aeb5`)
 - Scaffolded PWF baseline from issue #19 with approved phases
-- Next: start Phase 1
+- Plan review spawned in the background at 20:39 UTC (a `Plan` agent; its findings go to
+  `planning/active/review-plan.md` when they arrive)
+- Phase 1: tests written first and run against `main`'s code (`R/` at `603aeb5`). Red, 10:
+  - `test-pk_diag_boundary.R`: each slope has a row; a row does not depend on units; a slope
+    fails above the limit; a slope with no standard error fails; a factor has a row per column;
+    detection's standard deviation is over visits made
+  - `test-pk_fit_occupancy.R`: a parameter on the boundary reports no interval; a factor level
+    detected at every visit; a covariate that splits the sites
+  - `test-fit-object.R`: `predict()` returns the estimates row at a boundary too
+  Green on `main`, as they should be (they hold behaviour that stays): the headline row with a
+  factor (decision 3), a sound slope flat or steep, `predict()`'s own level.
+  The units test passed vacuously at first (`NA` equal to `NA` with no third row); it now
+  asserts the row exists.
+- Finding from the fixtures: a factor level detected at every visit (`p = c(1, 0.4, 0.2)`,
+  seed 42) comes back from `main` with every check passed and detection 0.95 with an interval
+  from 1.8e-11 to 1. The slope rule reads 20.0 against 4.6 there.
+- Next: Phase 2
