@@ -15,6 +15,10 @@ wald_logit <- function(eta, se_eta, level) {
   )
 }
 
+# The columns of an estimate's row that measure its precision. A parameter flagged at a
+# boundary reports none of them (`boundary_flagged()`).
+interval_cols <- c("se", "lower", "upper")
+
 # The same interval left on the link scale, for the coefficient table.
 wald_link <- function(eta, se_eta, level) {
   z <- stats::qnorm(1 - (1 - level) / 2)

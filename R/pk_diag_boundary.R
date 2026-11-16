@@ -34,8 +34,22 @@ pk_diag_boundary <- function(fit, distance = 0.01) {
   chk::chk_range(distance, c(0, 0.5))
   est <- fit$estimates$estimate
   value <- pmin(est, 1 - est)
-  diagnostics_row(
+  rows <- diagnostics_row(
     "boundary", value, distance, !is.na(value) & value >= distance,
     parameter = fit$estimates$parameter
+  )
+  co <- fit$coefficients
+  slope <- co$term != "(Intercept)"
+  if (!any(slope)) return(rows)
+  # the same distance on the logit scale, so the two limits are one number
+  limit <- stats::qlogis(1 - distance)
+  spread <- mapply(function(parameter, term) fit$designs[[parameter]]$x_sd[[term]], co$parameter[slope], co$term[slope])
+  value <- co$se[slope] * unname(spread)
+  rbind(
+    rows,
+    diagnostics_row(
+      "boundary_slope", value, limit, !is.na(value) & value <= limit,
+      parameter = paste0(co$parameter[slope], ":", co$term[slope])
+    )
   )
 }

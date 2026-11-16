@@ -76,9 +76,9 @@ rule's limit is 4.6, fixed above before any run at it.
 
 ## Phase 2: The change
 
-- [ ] `R/pk_diag_boundary.R`: the headline rows as now, then the `boundary_slope` rows, from the fit's coefficients, designs and data; the default `distance = 0.01` stays the one place the limit is written
-- [ ] `R/pk_fit_occupancy.R`: after the diagnostics are made, a parameter with a failed boundary row has `se`, `lower` and `upper` set to `NA` in `fit$estimates` (one internal helper in `R/fit-object.R`, read by `predict()` too); `occupancy_core()` keeps returning what the goodness-of-fit refit needs
-- [ ] `R/fit-object.R`: `predict.pk_fit()` reads the fit's boundary rows and returns no `se` or interval for such a parameter, with and without `newdata`
+- [x] `R/pk_diag_boundary.R`: the headline rows as now, then the `boundary_slope` rows, from the fit's coefficients, designs and data; the default `distance = 0.01` stays the one place the limit is written
+- [x] `R/pk_fit_occupancy.R`: after the diagnostics are made, a parameter with a failed boundary row has `se`, `lower` and `upper` set to `NA` in `fit$estimates` (one internal helper in `R/fit-object.R`, read by `predict()` too); `occupancy_core()` keeps returning what the goodness-of-fit refit needs
+- [x] `R/fit-object.R`: `predict.pk_fit()` reads the fit's boundary rows and returns no `se` or interval for such a parameter, with and without `newdata`
 - [ ] Phase 1's tests pass; the whole suite passes (`devtools::test()`, recovery tests included)
 
 ## Phase 3: Documentation in the functions

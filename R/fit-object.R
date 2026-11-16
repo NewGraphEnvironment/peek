@@ -53,6 +53,16 @@ fit_part <- function(fit, parameter) {
   )
 }
 
+# The parameters a fit's boundary check flags, by its headline row or by one of its slopes.
+# What the optimiser returns for such a parameter is where it stopped, so the parameter's rows
+# in `estimates` and from `predict()` carry no standard error and no interval (peek#19). The
+# coefficient table keeps both: they are the evidence.
+boundary_flagged <- function(fit) {
+  d <- fit$diagnostics
+  failed <- d$check %in% c("boundary", "boundary_slope") & !is.na(d$pass) & !d$pass
+  unique(sub(":.*$", "", d$parameter[failed]))
+}
+
 #' The fit object: its tables, and predictions from it
 #'
 #' Every `pk_fit_*()` function returns an object of class `pk_fit`. The tables made from a fit
@@ -111,9 +121,11 @@ predict.pk_fit <- function(object, newdata = NULL, parameter = NULL, level = obj
   chk::chk_range(level, c(0, 1), inclusive = FALSE)
   part <- fit_part(object, parameter)
   design <- object$designs[[parameter]]
+  flagged <- parameter %in% boundary_flagged(object)
   if (is.null(newdata)) {
     x_bar <- matrix(design$x_mean, nrow = 1)
     out <- wald_logit(drop(x_bar %*% part$beta), se_linear(x_bar, part$vcov), level)
+    if (flagged) out[interval_cols] <- NA_real_
     return(out)
   }
   if (!is.data.frame(newdata)) chk::abort_chk("`newdata` must be a data frame.")
@@ -131,6 +143,7 @@ predict.pk_fit <- function(object, newdata = NULL, parameter = NULL, level = obj
     matrix(1, nrow(newdata), 1L)
   }
   out <- wald_logit(drop(x_new %*% part$beta), se_linear(x_new, part$vcov), level)
+  if (flagged) out[interval_cols] <- NA_real_
   rownames(out) <- NULL
   cbind(used, out)
 }
