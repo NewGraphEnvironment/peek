@@ -336,3 +336,103 @@ test_that("a formula function that refuses NA still fits when a visit was not ma
   expect_equal(fit_na$loglik, fit$loglik, tolerance = 1e-6)
   expect_equal(fit_na$fitted$p[!is.na(y)], fit$fitted$p[!is.na(y)], tolerance = 1e-4)
 })
+
+# peek builds each design once, from the data the fit keeps (sites with a visit; visits that
+# were made), and unmarked fits those columns. So a function of a covariate in a formula is
+# worked out from those data alone, and a value where there is no data changes nothing.
+test_that("a value at a visit not made changes nothing, whatever the formula does with the covariate", {
+  skip_if_not_installed("unmarked")
+  set.seed(23)
+  n <- 150
+  temp <- matrix(stats::rnorm(n * 5, 10, 3), n, 5)
+  y <- pk_sim_occupancy(n, 5, psi = 0.6, p = stats::plogis(-0.5 + 0.25 * (temp - 10)), missing = 0.3)
+  y[1, 1] <- NA
+  made <- !is.na(y)
+  wild <- temp
+  wild[!made] <- 1000
+  gone <- temp
+  gone[!made] <- NA
+  formulas <- list(
+    ~temp, ~ log(temp + 20), ~ scale(temp), ~ poly(temp, 2), ~ I(temp > stats::median(temp)),
+    ~ factor(round(temp) %% 3), ~ cut(temp, 3)
+  )
+  for (f in formulas) {
+    as_is <- pk_fit_occupancy(y, p = f, visit = list(temp = temp), nsim = 0)
+    for (other in list(wild, gone)) {
+      fit <- pk_fit_occupancy(y, p = f, visit = list(temp = other), nsim = 0)
+      expect_identical(fit$coefficients$term, as_is$coefficients$term, info = deparse(f))
+      expect_equal(fit$coefficients$estimate, as_is$coefficients$estimate, tolerance = 1e-8, info = deparse(f))
+      expect_equal(fit$loglik, as_is$loglik, tolerance = 1e-10, info = deparse(f))
+      expect_equal(fit$estimates$estimate, as_is$estimates$estimate, tolerance = 1e-8, info = deparse(f))
+    }
+    expect_true(all(is.finite(as_is$coefficients$se)), info = deparse(f))
+  }
+})
+
+test_that("scale(), poly() and a split at the median are those of the visits made, checked by hand", {
+  skip_if_not_installed("unmarked")
+  set.seed(24)
+  n <- 150
+  temp <- matrix(stats::rnorm(n * 5, 10, 3), n, 5)
+  y <- pk_sim_occupancy(n, 5, psi = 0.6, p = stats::plogis(-0.5 + 0.25 * (temp - 10)), missing = 0.3)
+  made <- !is.na(y)
+
+  # scale(): standardised by hand over the visits made, then fitted by unmarked as a plain number
+  z <- (temp - mean(temp[made])) / stats::sd(temp[made])
+  fit <- pk_fit_occupancy(y, p = ~ scale(temp), visit = list(temp = temp), nsim = 0)
+  m <- occu_direct(~ z ~ 1, y, visit = list(z = z))
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-8)
+  # unmarked alone standardises over every cell it is given, visits not made included
+  m_all <- occu_direct(~ scale(temp) ~ 1, y, visit = list(temp = temp))
+  expect_equal(fit$loglik, -m_all@negLogLike, tolerance = 1e-6)
+  # predict() carries the same centre and scale to new values
+  b <- fit$coefficients$estimate[2:3]
+  at <- c(8, 12)
+  expect_equal(
+    predict(fit, data.frame(temp = at), parameter = "p")$estimate,
+    stats::plogis(b[1] + b[2] * (at - mean(temp[made])) / stats::sd(temp[made])), tolerance = 1e-10
+  )
+
+  # a split at the median: the median of the visits made
+  high <- matrix(as.numeric(temp > stats::median(temp[made])), n, 5)
+  fit <- pk_fit_occupancy(y, p = ~ I(temp > stats::median(temp)), visit = list(temp = temp), nsim = 0)
+  m <- occu_direct(~ high ~ 1, y, visit = list(high = high))
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-8)
+  expect_equal(fit$loglik, -m@negLogLike, tolerance = 1e-10)
+
+  # poly(): the orthogonal basis of the visits made
+  basis <- stats::poly(temp[made], 2)
+  p1 <- p2 <- matrix(0, n, 5)
+  p1[made] <- basis[, 1]
+  p2[made] <- basis[, 2]
+  fit <- pk_fit_occupancy(y, p = ~ poly(temp, 2), visit = list(temp = temp), nsim = 0)
+  m <- occu_direct(~ p1 + p2 ~ 1, y, visit = list(p1 = p1, p2 = p2))
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-6)
+})
+
+test_that("a function of a site covariate is worked out from the sites with a visit", {
+  skip_if_not_installed("unmarked")
+  set.seed(25)
+  site <- data.frame(elev = stats::rnorm(81, 500, 100))
+  y <- pk_sim_occupancy(81, 4, psi = stats::plogis((site$elev - 500) / 100), p = 0.45)
+  y[81, ] <- NA
+  site$elev[81] <- 9000
+  expect_warning(fit <- pk_fit_occupancy(y, psi = ~ scale(elev), site = site, nsim = 0), "1 site with no visit")
+  kept <- site$elev[-81]
+  z <- data.frame(z = (kept - mean(kept)) / stats::sd(kept))
+  m <- occu_direct(~ 1 ~ z, y[-81, ], site = z)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-8)
+})
+
+test_that("a formula that gives a value that is not finite where there is data is refused", {
+  skip_if_not_installed("unmarked")
+  set.seed(26)
+  y <- pk_sim_occupancy(40, 4, psi = 0.6, p = 0.4)
+  days <- matrix(3, 40, 4)
+  days[2, 3] <- 0
+  expect_error(pk_fit_occupancy(y, p = ~ log(days), visit = list(days = days), nsim = 0), "not finite")
+  expect_error(
+    pk_fit_occupancy(y, psi = ~ log(x), site = data.frame(x = c(0, rep(1, 39))), nsim = 0), "not finite"
+  )
+  expect_error(pk_fit_occupancy(y, psi = ~0, nsim = 0), "no term")
+})

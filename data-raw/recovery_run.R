@@ -40,13 +40,20 @@ commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
 if (length(attr(commit, "status")) || length(commit) != 1) stop("git rev-parse HEAD failed")
 pkgload::load_all(quiet = TRUE)
 ns <- asNamespace("peek")
+# The digest of the code that is about to run, taken now: of the package's sources as just
+# loaded, and of this script as it is running, which may be a copy. Taken at the end, it would
+# describe whatever was on disk half an hour later.
+running <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+if (length(running) != 1) stop("run this script with Rscript, so it can read its own code")
+digest <- get("recovery_code_digest", ns)(model, script = running)
 recovery_run <- get("recovery_run", ns)
 recovery_designs <- get("recovery_designs", ns)
 recovery_meets_bar <- get("recovery_meets_bar", ns)
 recovery_bar <- get("recovery_bar", ns)
 stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 
-cat("recovery_run", model, "\nstarted", stamp(), "\ncommit", commit, "\nreps", reps, "seed", seed, "\n")
+cat("recovery_run", model, "\nstarted", stamp(), "\ncommit", commit, "\ncode digest", digest,
+    "\nreps", reps, "seed", seed, "\n")
 cat(R.version.string, "\n")
 for (p in c("peek", "unmarked")) cat(p, as.character(utils::packageVersion(p)), "\n")
 cat("bar: |bias| <=", recovery_bar[["bias"]], "and coverage >=", recovery_bar[["coverage"]], "\n")
@@ -155,7 +162,7 @@ if (!is.null(starts)) keep_others(file.path("research", "recovery_starts.csv"), 
 dir.create(file.path("inst", "vignette-data"), recursive = TRUE, showWarnings = FALSE)
 bundle <- list(
   summary = summary, flags = flags, gof = gof, gof_scenarios = gof_scenarios, starts = starts,
-  fingerprint = fingerprint, digest = get("recovery_code_digest", ns)(model),
+  fingerprint = fingerprint, digest = digest,
   descriptions = vapply(designs, function(d) d$description, character(1)),
   facts = lapply(designs, function(d) d$facts), rule = get0(paste0("recovery_rule_", model), ns),
   bar = recovery_bar,

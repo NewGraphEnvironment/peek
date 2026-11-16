@@ -148,11 +148,19 @@ recovery_sources_none <- "R/peek-package.R"
 
 # A digest of those files as R reads them: parsed and deparsed, so a comment or a blank line
 # changes nothing and any change to the code does. `root` is the package's source directory.
-recovery_code_digest <- function(model, root = ".") {
-  files <- file.path(root, recovery_sources[[model]])
+# `script` is the logged-run script that is actually running, where that is a copy of the one
+# in `root`: the digest is then of the code that ran, and a copy that differs gives a digest
+# the tests will not accept. deparse() writes numbers by the session's options, so they are
+# set here: the digest is the same in every session.
+recovery_code_digest <- function(model, root = ".", script = NULL) {
+  listed <- recovery_sources[[model]]
+  files <- file.path(root, listed)
+  if (!is.null(script)) files[listed == "data-raw/recovery_run.R"] <- script
   absent <- files[!file.exists(files)]
   if (length(absent)) chk::abort_chk("No source file at ", paste(absent, collapse = ", "), ".")
-  code <- unlist(lapply(files, function(f) c(basename(f), deparse(parse(f, keep.source = FALSE)))))
+  old <- options(scipen = 0, digits = 7, OutDec = ".", width = 80, keep.source = FALSE)
+  on.exit(options(old), add = TRUE)
+  code <- unlist(lapply(seq_along(files), function(i) c(listed[i], deparse(parse(files[i], keep.source = FALSE)))))
   tmp <- tempfile()
   on.exit(unlink(tmp), add = TRUE)
   writeLines(code, tmp)

@@ -20,6 +20,16 @@
 #' where it was not run. Nothing is dropped and nothing stops the fit: a failed check is part
 #' of the result.
 #'
+#' # Covariates
+#'
+#' Each formula is read against the data the fit keeps: the sites with a visit for `psi`, the
+#' visits that were made for `p`. A function of a covariate, such as `scale()`, `poly()` or a
+#' split at its median, is worked out from those data alone, and [predict()][pk_fit] carries
+#' it to new values. A value where there is no data, at a site with no visit or at a visit not
+#' made, changes nothing, whatever it is. `unmarked::occu()` called directly works such
+#' functions out over every cell it is given, so its coefficients for them can differ where a
+#' covariate holds values at visits not made; the fitted model is the same.
+#'
 #' # Starting values
 #'
 #' The model is fitted twice, once from unmarked's default starting values and once from
@@ -90,7 +100,7 @@ pk_fit_occupancy <- function(y, psi = ~1, p = ~1, site = NULL, visit = NULL, lev
     n = c(sites = nrow(d$y), visits = sum(!is.na(d$y)), detections = sum(d$y, na.rm = TRUE)),
     level = level, convergence = core$convergence,
     designs = list(psi = d$psi, p = d$p), fitted = core$fitted,
-    data = list(y = d$y, site = d$site, visit = d$visit, obs = d$obs, formula = d$formula)
+    data = list(y = d$y, site = d$site, visit = d$visit, frame = d$frame)
   )
   fit$diagnostics <- diagnostics_all(fit, nsim)
   fit
@@ -163,59 +173,78 @@ occupancy_data <- function(y, psi, p, site, visit) {
     n_site <- nrow(y)
   }
 
-  # Only the covariates the model uses are kept, and the design data carry no column of peek's
-  # own, so no covariate name can be shadowed. Text becomes a factor here, as model.frame()
-  # reads it, so unmarked has nothing to convert and nothing to warn of.
-  #
-  # A value where the fit has no data must not reach the design, or it becomes a coefficient
-  # with nothing to estimate it: a factor level found only at a site with no visit, or any
-  # value, text or number, found only at a visit not made (a placeholder code, say, which
-  # `factor()` in a formula would make a level of). Sites with no visit are gone by now, so
-  # their levels are dropped. A visit covariate takes, wherever the visit was not made, its
-  # value at the first visit that was: a value the data already hold, so no level is added, and
-  # not NA, which `poly()` and its like refuse. Those rows of the design are zeroed below and
-  # weigh nothing in the fit.
+  # One design for each part of the model, built here and nowhere else, from the data the fit
+  # keeps: the sites with a visit for psi, the visits that were made for p. unmarked is handed
+  # the columns of these matrices, not the covariates and the formulas, so there is no second
+  # design to keep in step with this one. What follows from that:
+  #   - a function of a covariate in a formula (scale(), poly(), a split at the median) is
+  #     worked out from those data alone, and predict() carries it to new values;
+  #   - a value where there is no data (at a site with no visit, at a visit not made) cannot
+  #     change the fit or become a factor level with nothing to estimate it, whatever it is;
+  #   - unmarked sees numbers only, so a text covariate is read once, by model.frame() here.
+  # Only the covariates the formulas use are kept, and the design data carry no column of
+  # peek's own, so no covariate name can be shadowed.
   made <- as.vector(t(!is.na(y)))
-  fill_unmade <- function(v) replace(v, !made, v[made][1])
-  as_factor <- function(v) {
-    if (is.character(v)) v <- factor(v)
-    if (is.factor(v)) v <- droplevels(v)
-    v
+  drop_unused <- function(d) {
+    d[] <- lapply(d, function(v) if (is.factor(v)) droplevels(v) else v)
+    rownames(d) <- NULL
+    d
   }
-  site <- if (length(site_used)) site[site_used] else NULL
-  if (!is.null(site)) {
-    site[] <- lapply(site, as_factor)
-    rownames(site) <- NULL
-  }
+  no_columns <- function(n) data.frame(row.names = seq_len(n))
+  site <- if (length(site_used)) drop_unused(site[site_used]) else NULL
   visit_used <- intersect(vars_p, names(visit))
   visit <- if (length(visit_used)) visit[visit_used] else NULL
-  no_columns <- function(n) data.frame(row.names = seq_len(n))
 
   d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else site)
   d_psi$x_mean <- colMeans(d_psi$x)
 
-  # one row per site and visit, sites in order and visits within a site
+  # one row per site and visit, sites in order and visits within a site; then the rows of the
+  # visits that were made
   long <- if (is.null(site)) {
     no_columns(n_site * n_visit)
   } else {
     site[rep(seq_len(n_site), each = n_visit), , drop = FALSE]
   }
-  rownames(long) <- NULL
-  for (k in names(visit)) long[[k]] <- as_factor(fill_unmade(as.vector(t(visit[[k]]))))
-  d_p <- design_build(p, long)
-  d_p$x_mean <- colMeans(d_p$x[made, , drop = FALSE])
-  d_p$x[!made, ] <- 0
+  for (k in names(visit)) long[[k]] <- as.vector(t(visit[[k]]))
+  rows_p <- made
+  d_p <- design_build(p, drop_unused(long[rows_p, , drop = FALSE]))
+  d_p$x_mean <- colMeans(d_p$x)
+  # the design for every site and visit, zero where no visit was made: those rows weigh nothing
+  x_all <- matrix(0, n_site * n_visit, ncol(d_p$x), dimnames = list(NULL, colnames(d_p$x)))
+  x_all[rows_p, ] <- d_p$x
+  d_p$x <- x_all
 
-  form <- stats::as.formula(paste("~", formula_rhs(p), "~", formula_rhs(psi)), env = environment(psi))
-  # unmarked takes visit covariates as one row per site and visit, in the order of `long`
-  obs <- if (is.null(visit)) NULL else long[names(visit)]
-  list(y = y, site = site, visit = visit, obs = obs, psi = d_psi, p = d_p, made = made, formula = form)
+  for (part in list(list("psi", d_psi), list("p", d_p))) {
+    if (!ncol(part[[2]]$x)) chk::abort_chk("The formula for `", part[[1]], "` has no term to estimate.")
+    if (!all(is.finite(part[[2]]$x))) {
+      chk::abort_chk("The formula for `", part[[1]], "` gives a value that is not finite where there is data.")
+    }
+  }
+
+  # what unmarked is given: each design's columns as plain numeric covariates, named s1, s2, ...
+  # and v1, v2, ..., and a formula that lists them. An intercept stays the formula's own.
+  as_covariates <- function(x, prefix) {
+    x <- x[, colnames(x) != "(Intercept)", drop = FALSE]
+    # paste0() of nothing is one name, not none: an intercept-only model has no covariate
+    stats::setNames(as.data.frame(x), if (ncol(x)) paste0(prefix, seq_len(ncol(x))) else character())
+  }
+  rhs <- function(x, covariates) {
+    paste(c(if ("(Intercept)" %in% colnames(x)) "1" else "0", names(covariates)), collapse = " + ")
+  }
+  frame_site <- as_covariates(d_psi$x, "s")
+  frame_obs <- as_covariates(d_p$x, "v")
+  frame <- list(
+    site = if (ncol(frame_site)) frame_site else NULL,
+    obs = if (ncol(frame_obs)) frame_obs else NULL,
+    formula = stats::as.formula(paste("~", rhs(d_p$x, frame_obs), "~", rhs(d_psi$x, frame_site)), env = baseenv())
+  )
+  list(y = y, site = site, visit = visit, psi = d_psi, p = d_p, made = made, frame = frame)
 }
 
 # Fit `y` with unmarked::occu() and return the parts of a fit. `y` is passed apart from the
 # checked data so the goodness-of-fit check can refit simulated surveys on the same designs.
 occupancy_core <- function(d, y, level) {
-  umf <- unmarked::unmarkedFrameOccu(y = y, siteCovs = d$site, obsCovs = d$obs)
+  umf <- unmarked::unmarkedFrameOccu(y = y, siteCovs = d$frame$site, obsCovs = d$frame$obs)
   # Two starting points. From unmarked's default start (every coefficient 0) the optimiser can
   # stop at psi = 1 with convergence code 0 and no warning: 46 of 1,000 surveys of 60 sites
   # and 12 visits at psi 0.5 and p 0.15, with a log-likelihood a median of 4.5 below the fit
@@ -238,9 +267,9 @@ occupancy_core <- function(d, y, level) {
     tryCatch(
       withCallingHandlers(
         if (start == "default") {
-          unmarked::occu(d$formula, data = umf, se = TRUE)
+          unmarked::occu(d$frame$formula, data = umf, se = TRUE)
         } else {
-          unmarked::occu(d$formula, data = umf, se = TRUE, starts = from_data)
+          unmarked::occu(d$frame$formula, data = umf, se = TRUE, starts = from_data)
         },
         warning = function(w) {
           messages[[start]] <<- c(messages[[start]], conditionMessage(w))
@@ -365,9 +394,6 @@ gof_simulate.pk_occupancy <- function(fit) {
 
 #' @export
 gof_refit.pk_occupancy <- function(fit, y) {
-  d <- list(
-    site = fit$data$site, obs = fit$data$obs, formula = fit$data$formula,
-    psi = fit$designs$psi, p = fit$designs$p
-  )
+  d <- list(frame = fit$data$frame, psi = fit$designs$psi, p = fit$designs$p)
   occupancy_core(d, y, fit$level)$fitted
 }

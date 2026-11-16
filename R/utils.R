@@ -30,10 +30,6 @@ check_formula <- function(x, x_name) {
   invisible(x)
 }
 
-formula_rhs <- function(x) {
-  paste(deparse(x[[2]], width.cutoff = 500L), collapse = " ")
-}
-
 # The design matrix of one part of a model, with what `predict()` needs to rebuild it for new
 # values. `data` has one row per row of the design. Missing values pass through as `NA` rows,
 # so the caller decides which rows may be missing.

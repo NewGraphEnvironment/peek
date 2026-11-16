@@ -16,10 +16,10 @@
 # tests of `R/`: the article's `stopifnot()`s, the scripts' own refusals and the workflow's job
 # are each shown red by hand where they were written (planning/archive, peek#3).
 #
-# The script ends by listing the tests no row turned red, so "every test is shown red" is
-# measured and not claimed. A test left on that list is there for a reason said in
-# research/recovery.md (how a fit prints, a seed giving the same result twice, the naming
-# scheme), or it needs a row.
+# Run with every row, the script ends by listing the tests no row turned red, out of every
+# test in the suite, so "every test is shown red" is measured and not claimed. A test left on
+# that list is there for a reason said in research/recovery.md (how a fit prints, a seed
+# giving the same result twice, the naming scheme, DESCRIPTION), or it needs a row.
 #
 # A later model adds its rows to `mutations` (peek#11 to #14).
 #
@@ -81,8 +81,7 @@ mutations <- list(
   list(
     id = "visit-flatten", what = "visit covariates flattened by column, not by site", file = "R/pk_fit_occupancy.R",
     edits = list(c(
-      "long[[k]] <- as_factor(fill_unmade(as.vector(t(visit[[k]]))))",
-      "long[[k]] <- as_factor(fill_unmade(as.vector(visit[[k]])))"
+      "long[[k]] <- as.vector(t(visit[[k]]))", "long[[k]] <- as.vector(visit[[k]])"
     )),
     tests = "pk_fit_occupancy"
   ),
@@ -106,36 +105,6 @@ mutations <- list(
     ), c(
       "d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else site)",
       "d_psi <- design_build(psi, if (is.null(site)) no_columns(n_site) else cbind(no_columns(n_site), site))"
-    )),
-    tests = "pk_fit_occupancy"
-  ),
-  list(
-    id = "site-text", what = "a text site covariate left for unmarked to convert, with its warning",
-    file = "R/pk_fit_occupancy.R",
-    edits = list(c("    site[] <- lapply(site, as_factor)\n", "")),
-    tests = "pk_fit_occupancy"
-  ),
-  list(
-    id = "visit-text", what = "a text visit covariate left for unmarked to convert, with its warning",
-    file = "R/pk_fit_occupancy.R",
-    edits = list(c(
-      "long[[k]] <- as_factor(fill_unmade(as.vector(t(visit[[k]]))))",
-      "long[[k]] <- fill_unmade(as.vector(t(visit[[k]])))"
-    )),
-    tests = "pk_fit_occupancy"
-  ),
-  list(
-    id = "levels-site", what = "a factor level kept though it occurs only at a site with no visit",
-    file = "R/pk_fit_occupancy.R",
-    edits = list(c("    if (is.factor(v)) v <- droplevels(v)\n", "")),
-    tests = "pk_fit_occupancy"
-  ),
-  list(
-    id = "levels-visit", what = "a value at a visit not made left in the design, as text or through `factor()`",
-    file = "R/pk_fit_occupancy.R",
-    edits = list(c(
-      "long[[k]] <- as_factor(fill_unmade(as.vector(t(visit[[k]]))))",
-      "long[[k]] <- as_factor(as.vector(t(visit[[k]])))"
     )),
     tests = "pk_fit_occupancy"
   ),
@@ -365,14 +334,6 @@ mutations <- list(
   ),
   # ---- rows added after review round 4
   list(
-    id = "visit-fill-na", what = "a visit covariate set to NA where the visit was not made, which poly() refuses",
-    file = "R/pk_fit_occupancy.R",
-    edits = list(c(
-      "fill_unmade <- function(v) replace(v, !made, v[made][1])", "fill_unmade <- function(v) replace(v, !made, NA)"
-    )),
-    tests = "pk_fit_occupancy"
-  ),
-  list(
     id = "predict-newdata", what = "predict() taking new data that is not a data frame", file = "R/fit-object.R",
     edits = list(c("if (!is.data.frame(newdata)) chk::abort_chk(", "if (FALSE) chk::abort_chk(")),
     tests = "fit-object"
@@ -435,6 +396,54 @@ mutations <- list(
     edits = list(c("sites = 200, visits = 5, psi = 0.9,", "sites = 150, visits = 5, psi = 0.9,")),
     tests = "recovery-bundle"
   ),
+  # ---- rows for the design built once from the data kept (after review round 5)
+  list(
+    id = "basis-all-visits", what = "the design for p built from every site and visit, made or not",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("rows_p <- made", "rows_p <- rep(TRUE, length(made))")), tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "levels-kept", what = "a factor level kept though it occurs only where there is no data",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("function(v) if (is.factor(v)) droplevels(v) else v)", "function(v) v)")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "frame-intercept", what = "the intercept left out of what unmarked is given", file = "R/pk_fit_occupancy.R",
+    edits = list(c("%in% colnames(x)) \"1\" else \"0\"", "%in% colnames(x)) \"0\" else \"0\"")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "frame-order", what = "the design's columns handed to unmarked in reverse", file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "x <- x[, colnames(x) != \"(Intercept)\", drop = FALSE]",
+      "x <- x[, rev(which(colnames(x) != \"(Intercept)\")), drop = FALSE]"
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "not-finite", what = "a design with a value that is not finite passed on", file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (!all(is.finite(part[[2]]$x))) {", "if (FALSE) {")), tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "no-term", what = "a formula with nothing to estimate passed on", file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (!ncol(part[[2]]$x)) chk::abort_chk(", "if (FALSE) chk::abort_chk(")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "digest-options", what = "the code digest left to the session's number format", file = "R/recovery.R",
+    edits = list(c(
+      "old <- options(scipen = 0, digits = 7, OutDec = \".\", width = 80, keep.source = FALSE)",
+      "old <- options(keep.source = FALSE)"
+    )),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "digest-script", what = "the code digest ignoring which copy of the logged-run script ran",
+    file = "R/recovery.R",
+    edits = list(c("if (!is.null(script)) files[listed == \"data-raw/recovery_run.R\"] <- script", "")),
+    tests = "recovery-bundle"
+  ),
   # ---- the hard cases made easy, so their tests must notice the design moved
   list(
     id = "rule-loosened", what = "the rule for a standard design loosened to 10 sites",
@@ -475,6 +484,7 @@ count_fixed <- function(text, piece) {
 # errored expectation counts and the number of tests run.
 run_tests <- function(pkg, filter) {
   code <- sprintf(
+    # deparse(NULL) is "NULL", which devtools::test() reads as no filter: every test file
     paste0(
       "r <- as.data.frame(devtools::test(%s, filter = %s, reporter = 'silent', stop_on_failure = FALSE));",
       "cat('RESULT', sum(r$failed), sum(r$error), nrow(r), sum(r$skipped), '\\n');",
@@ -530,8 +540,10 @@ main <- function() {
   }
 
   # the tests with no mutation: they must pass, and none may be skipped
+  # With every row, the whole suite: the list at the end is then of every test there is, the
+  # ones no row names included. With chosen rows, only the files those rows name.
   filters <- unique(vapply(mutations, function(m) m$tests, ""))
-  all_filter <- paste(unique(unlist(strsplit(filters, "|", fixed = TRUE))), collapse = "|")
+  all_filter <- if (length(only)) paste(unique(unlist(strsplit(filters, "|", fixed = TRUE))), collapse = "|")
   base <- run_tests(tmp, all_filter)
   cat(sprintf("no mutation: %d tests, %d failed, %d errors, %d skipped  (%s)\n\n", base$tests, base$failed,
               base$error, base$skipped, stamp()))

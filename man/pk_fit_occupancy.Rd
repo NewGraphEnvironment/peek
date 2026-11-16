@@ -61,6 +61,16 @@ where it was not run. Nothing is dropped and nothing stops the fit: a failed che
 of the result.
 }
 
+\section{Covariates}{
+Each formula is read against the data the fit keeps: the sites with a visit for \code{psi}, the
+visits that were made for \code{p}. A function of a covariate, such as \code{scale()}, \code{poly()} or a
+split at its median, is worked out from those data alone, and \link[=pk_fit]{predict()} carries
+it to new values. A value where there is no data, at a site with no visit or at a visit not
+made, changes nothing, whatever it is. \code{unmarked::occu()} called directly works such
+functions out over every cell it is given, so its coefficients for them can differ where a
+covariate holds values at visits not made; the fitted model is the same.
+}
+
 \section{Starting values}{
 The model is fitted twice, once from unmarked's default starting values and once from
 values taken from the data (the share of sites with a detection, and the detection rate at

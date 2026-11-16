@@ -105,6 +105,11 @@ one pull request per model, so the pattern is read on one model before it is cop
   computed from the bundle or the fit and held by a `stopifnot()`; a survey's sites, visits and
   true values are read from the design's `facts`, never typed. Its `.bib` is written by
   `data-raw/vignette_bib.R`.
+- **One design.** Where a backend takes formulas, peek builds each design matrix itself, from
+  the data the fit keeps (sites with a visit, visits that were made), and hands the backend
+  its columns. A second design kept in step with the backend's own is where five review
+  rounds found a bug each: a shadowed column name, a text column, a dead factor level,
+  `poly()`, `scale()`.
 - **A wrapped package is checked, not trusted.** `unmarked::occu()` from its default start
   stops at psi = 1 on about 1 survey in 20 of one camera design, so the fit is run from two
   starts (`research/recovery.md`).

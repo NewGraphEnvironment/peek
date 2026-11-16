@@ -170,3 +170,36 @@ measures its own claim (it ends by listing the tests no row turned red).
 | the scenario check compared three of seven fields (inside fix 4) | true | the bundle keeps the scenarios whole and the test compares them whole |
 | the article's citation check saw only `[@key]`, while the script that writes the `.bib` read four forms (inside fix 6) | true | one reader, `cited_keys()`, in the package, used by both; a test of the four forms; skipped outside knitr |
 | "each test is shown red" was still wider than the rows: nine tests of `R/` reddened by none (inside fix 5) | the reviewer ran all 60 rows per block | a row for each of the nine (73 rows), and the script lists the tests no row turned red |
+
+## Code-check round 5 (2026-11-16)
+
+`review-round5.md`: 1 bug, 4 fragile, **all inside round 4's fixes**; four of the seven items it
+was asked about were clean. The bug was the fifth in one lineage, and that lineage is the
+finding: peek built a design matrix of its own beside the one unmarked builds from the same
+formulas and covariates, and every fix to keep the two in step broke another case.
+
+| round | what broke | the patch |
+|---|---|---|
+| 1 | a covariate named `row` was shadowed by a helper column | no helper column |
+| 2 | a text column made unmarked warn; a factor level only where data are left out | convert text; take levels from kept data |
+| 3 | the same dead level through `factor()` in a formula | NA at visits not made |
+| 4 | NA broke `poly()` | fill with a made value |
+| 5 | the fill changed what `scale()`, a median split and a spline mean | **the second design removed** |
+
+`pk_fit_occupancy()` now builds each design once, from the data the fit keeps (sites with a
+visit; visits that were made), and hands unmarked its columns as plain numeric covariates. So a
+function of a covariate is worked out from those data alone, a value where there is no data
+cannot change anything, and unmarked reads no formula of the caller's. The tests: seven formula
+shapes fitted with the covariate as it is, with 1,000 at visits not made and with NA there,
+identical; `scale()`, a median split and `poly()` each against a basis computed by hand over
+the visits made and fitted by unmarked as plain numbers; the same for a site covariate with a
+site dropped.
+
+| other finding | done |
+|---|---|
+| the digest was read from disk when the run ended, half an hour after the code was loaded, and of the repo's script, not the copy running | taken at the start, of the script that is running |
+| `deparse()` follows the session's `scipen`, so the digest was not the same in every session | the options are set inside the function; a test under `scipen = 999` |
+| the mutation script's ending counted only the tests of files some row names (92 of 95) | with every row, the whole suite is the base |
+| no test told a fill from the first made visit from one from the first cell | the fill is gone |
+
+Shown red by me before the commit, with the script's chosen-rows mode: see progress.

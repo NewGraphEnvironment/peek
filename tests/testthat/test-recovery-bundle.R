@@ -18,6 +18,49 @@ test_that("the occupancy bundle was built from the code as it is now", {
   expect_identical(peek:::recovery_code_digest("occupancy", root), bundle$digest)
 })
 
+test_that("the code digest moves with the code and with nothing else", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  listed <- peek:::recovery_sources$occupancy
+  copy <- file.path(tempfile("digest"), c("a", "b"))
+  for (dir in copy) {
+    for (f in listed) {
+      dir.create(dirname(file.path(dir, f)), recursive = TRUE, showWarnings = FALSE)
+      file.copy(file.path(root, f), file.path(dir, f))
+    }
+  }
+  here <- peek:::recovery_code_digest("occupancy", root)
+  expect_identical(peek:::recovery_code_digest("occupancy", copy[1]), here)
+  # the session's number format does not move it
+  old <- options(scipen = 999, digits = 3, width = 40)
+  shifted <- peek:::recovery_code_digest("occupancy", root)
+  options(old)
+  expect_identical(shifted, here)
+  # a comment and a blank line do not move it
+  target <- file.path(copy[1], "R", "pk_diag_boundary.R")
+  writeLines(c("# a comment", "", readLines(target)), target)
+  expect_identical(peek:::recovery_code_digest("occupancy", copy[1]), here)
+  # a change to the code does, in any listed file, the logged-run script included
+  for (f in c("R/pk_diag_boundary.R", "R/recovery-occupancy.R", "data-raw/recovery_run.R")) {
+    target <- file.path(copy[2], f)
+    original <- readLines(target)
+    writeLines(c(original, "extra_object <- 0.01"), target)
+    expect_false(identical(peek:::recovery_code_digest("occupancy", copy[2]), here), info = f)
+    writeLines(original, target)
+  }
+  expect_identical(peek:::recovery_code_digest("occupancy", copy[2]), here)
+  # a copy of the logged-run script that differs is digested as itself
+  cut_down <- tempfile(fileext = ".R")
+  script <- readLines(file.path(root, "data-raw", "recovery_run.R"))
+  expect_true(any(grepl("gof_datasets <- 200L", script, fixed = TRUE)))
+  writeLines(sub("gof_datasets <- 200L", "gof_datasets <- 20L", script, fixed = TRUE), cut_down)
+  expect_false(identical(peek:::recovery_code_digest("occupancy", root, script = cut_down), here))
+  same <- tempfile(fileext = ".R")
+  file.copy(file.path(root, "data-raw", "recovery_run.R"), same)
+  expect_identical(peek:::recovery_code_digest("occupancy", root, script = same), here)
+  expect_error(peek:::recovery_code_digest("occupancy", tempfile()), "No source file")
+})
+
 test_that("the occupancy bundle was built from the designs, the fit and the checks as they are now", {
   skip_on_cran()
   skip_if_not_installed("unmarked")
