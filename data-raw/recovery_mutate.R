@@ -210,7 +210,8 @@ mutations <- list(
   list(
     id = "bar-reversed", what = "the bar's bias comparison reversed", file = "R/recovery.R",
     edits = list(c("abs(summary$bias) <= bar[[\"bias\"]]", "abs(summary$bias) >= bar[[\"bias\"]]")),
-    tests = "recovery$"
+    # the bundle's tests too: its record of which designs meet the bar is held to this function
+    tests = "recovery$|recovery-bundle"
   ),
   list(
     id = "bar-loosened", what = "the bar loosened to a bias of 0.2", file = "R/recovery.R",
