@@ -73,3 +73,80 @@
 - Round 3 spawned 01:40 UTC (the mechanism, and two enumerations: guards against mutation rows,
   prose against its source). The full mutation run (42 rows) started at `86e1713`.
 - Reviewer spawns so far: 5 (plan review, blind reader, three code-check rounds).
+- Round 3 (`review-round3.md`): 3 inside round 2's fixes; fixed in `8de4384`. Round 4
+  (`review-round4.md`): all inside round 3's; fixed in `7e26076`, and from here each new guard's
+  defect is restored by hand before its commit (`78fe491` is two that this caught).
+- Round 5 (`review-round5.md`): 1 bug, 4 fragile, all inside round 4's. The bug was the fifth in
+  one lineage (peek's design matrix beside unmarked's), so the second design was removed:
+  `356415a` builds each design once, from the sites with a visit and the visits made, and hands
+  unmarked plain numeric columns. `6d6b200` and `b9d0ddf` tighten refusal tests that matched
+  another error's message.
+- Round 6 (`review-round6.md`), on the redesign alone: its core held (14 formula pairs equal
+  `unmarked::occu()` to the last digit); 2 bugs and 3 fragile at its edges, fixed in `35252e8`
+  (an `offset()` and `(1 | g)` are refused; a site covariate may be missing at a site with no
+  visit; the documentation says which functions `predict()` carries).
+- **Round 6 was the last reviewer round**, and the owner was told so before it ran. The review
+  ends on the mutation run. Reviewer spawns: 8 (plan review, blind reader, six code-check
+  rounds), three past the working bound of about five; reported to the owner as it happened.
+- The logged run repeated at `356415a` (24 min 6 s) and at `35252e8` (23 min 6 s, code digest
+  `fe527961d79a537fbd3222924c44bdfb`): no measured number moved either time. Bundle committed
+  at `7175d6a`, which is the commit the evidence describes.
+- `devtools::check()` at `7175d6a`: 0 errors, 0 warnings, 0 notes, 4 min 12 s, tests 229 s.
+- Restored by hand in a copy before the commits: 20 rows of the redesigned fit (19 noticed, the
+  twentieth after `6d6b200`), then round 6's four plus three, 7 of 7.
+- `/compact-prep` run at the owner's request, 2026-11-16 04:45 UTC, with the mutation run in
+  flight.
+
+### In flight when this was written
+
+The full mutation run, 80 rows, at `7175d6a`, started 2026-11-16 04:38 UTC from a copy of the
+script in the session scratchpad, about 80 minutes. It writes
+`data-raw/logs/recovery_run/20261116_recovery_mutate_occupancy.txt` (untracked until it ends)
+and works in the worktree `/private/tmp/Rtmp58VA0W/peek_mutate`. It is finished when the log
+ends with `<n> of 80 mutations noticed` and the list of tests no row turned red. If the log
+stops short and no `recovery_mutate` process is alive, the run died: remove that worktree
+(`git worktree remove --force <path>`), delete the partial log, and run
+`Rscript data-raw/recovery_mutate.R` again from a copy, with no edits to the checkout meanwhile.
+
+### What is left, in order
+
+1. Read the mutation log. Every row must say NOTICED; a row that does not gets its test fixed
+   (chosen rows re-run with `Rscript <copy> <id> ...`). Read the list of tests no row turned
+   red: each stays only for a reason `research/recovery.md` gives (printing, a seed giving the
+   same result twice, the naming scheme, DESCRIPTION), or it needs a row.
+2. Replace the placeholder `MUTATION_RESULT` in `research/recovery.md` with the result, from the
+   log. `git rm data-raw/logs/recovery_run/20261115_recovery_mutate_occupancy.txt` (stale: 32
+   rows at `87a0502`) and fix the log directory's README if it names it. Commit the log. A
+   change under `research/` or `data-raw/logs/` does not move the code digest.
+3. `lintr::lint_package()`, `pkgdown::check_pkgdown()`, and one local site build to confirm the
+   no-index tag (delete any `pkgdown/favicon/` and `docs/` it writes before `git add`).
+4. Re-read peek#3's body against what was built: the fit builds its own design, an offset and a
+   random-effect term are refused, 1,000 live replicates, eleven designs.
+5. Tick the Validation boxes; `git fetch` and merge `origin/main` if it moved (never rebase).
+6. `/planning-archive`: README with Outcome, Measurement, Evidence (`data-raw/logs/recovery_run/20261116_*`), Owed.
+7. `/gh-pr-push` for peek#3; publish the rendered article as a private page for the owner's
+   phone; read the PR's CI (the first real x86-64 run: test count, the pkgdown guard job).
+8. Report once. The merge is a separate instruction.
+
+### What the final report must say (none of it is anywhere but here and the files it names)
+
+- What was built, and that the pattern is in `CLAUDE.md` for peek#11 to #14.
+- Mine, not asked: live replicates raised from the gate's 300 to 1,000; `falling_p_by_pass`
+  reclassified from hard to standard (it meets the rule and is fitted with its own model); the
+  order of #11 to #14 ahead of #2 in the umbrella's table.
+- The redesign's one visible behaviour: a function of a covariate (`scale()`, a median split, a
+  spline) is worked out from the visits made, so it can differ from `unmarked::occu()` called
+  directly where a covariate holds values at visits not made. Documented.
+- unmarked's default start stops at psi = 1 on about 1 survey in 20 of one design
+  (`research/recovery.md`). Reported to the owner only; nothing posted or drafted upstream
+  unless asked.
+- What the public site exposes while the repo is private: the no-index tag covers HTML pages
+  only; `sitemap.xml` and `search.json` are written; `authors.html` carries the owner's name,
+  email and ORCID; NEWS links to private issues. A local build writes `CLAUDE.html`; the shared
+  CI workflow removes `CLAUDE.md` first.
+- The literature is cited from Crossref by DOI, pending the statistics store (knowledge#216).
+- Review cost: 8 reviewer spawns, and what each round found (the table in `findings.md`).
+- Reviewers pulled `rocker/r-ver:4.5.2` container images (amd64 about 1.35 GB, and arm64), not
+  removed. To remove: `docker image rm --force --platform linux/amd64 rocker/r-ver:4.5.2`.
+- Owed after the merge: turn Pages on for `gh-pages` and confirm the tag on the served page;
+  check references against the statistics store once knowledge#216 lands; the four model issues.
