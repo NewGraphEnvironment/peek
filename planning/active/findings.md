@@ -47,3 +47,19 @@ Relates to #18
 
 | Error | Resolution |
 |-------|------------|
+
+## The logged run's refusal, shown red by hand (2026-11-16)
+
+No test reaches `data-raw/`, so the refusal block was read out of `data-raw/recovery_run.R` as committed (from `missed <- summary[recovery_refused(summary), ]` to its closing brace) and evaluated on three one-row summaries:
+
+| summary | result |
+|---|---|
+| standard, bias 0.001, coverage 0.95, errors 0 | passed |
+| the same with errors 1 | stopped: "a standard design misses the bar or has a fit that raised an error at 2000 replicates; nothing was written" |
+| hard, errors 1 | passed |
+
+On `origin/main` the block read `summary$kind == "standard" & !summary$meets_bar`, which passes the second row.
+
+## Order of the long runs
+
+The mutation table runs each named test with no mutation first and refuses if it fails. `bar-reversed` names `recovery-bundle`, and the bundle tests fail until the logged run rebuilds the bundle (the digest covers `R/recovery.R` and `data-raw/recovery_run.R`). So the logged run goes first, then the mutation table, the reverse of the order the plan listed.

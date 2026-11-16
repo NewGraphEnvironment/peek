@@ -75,12 +75,12 @@ refusal change.
 - [x] `devtools::test()` green and `lintr` clean on the changed files. Commit. (103 of 105 pass; the two bundle tests fail until Phase 4 rebuilds the bundle, since the digest and the fingerprint's `flags` both changed.)
 
 ## Phase 3: Mutation rows
-- [ ] `data-raw/recovery_mutate.R`, under "the harness and the bar": `harness-not-run-zero` (a check not
+- [x] `data-raw/recovery_mutate.R`, under "the harness and the bar": `harness-not-run-zero` (a check not
   run is counted as a share of 0 again) and `refuse-ignores-errors` (`recovery_refused()` drops the
   `errors` clause). Each names `recovery$` as its test.
-- [ ] Show the script's own refusal red by hand: a copy of `recovery_run.R` given a summary with
+- [x] Show the script's own refusal red by hand: a copy of `recovery_run.R` given a summary with
   `errors = 1` on a standard row stops with nothing written. Record it in `findings.md`.
-- [ ] Commit, then run the full table, about 48 min (`Rscript data-raw/recovery_mutate.R 2>&1 | tee
+- [ ] (Moved after Phase 4's logged run: the table's baseline runs the bundle tests, which fail until the bundle is rebuilt.) Commit, then run the full table, about 48 min (`Rscript data-raw/recovery_mutate.R 2>&1 | tee
   data-raw/logs/recovery_run/<yyyymmdd>_recovery_mutate_occupancy.txt`). Read its list of tests no row
   turned red against `research/recovery.md`'s reasons.
 
