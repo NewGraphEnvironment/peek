@@ -110,13 +110,20 @@ Rules carried from peeking, each with a test shown red:
       number held by a `stopifnot()`; add it to `_pkgdown.yml`; `pkgdown::check_pkgdown()`
 - [ ] `NEWS.md`; CLAUDE.md "Names and families" (which names now exist)
 - [ ] `Rscript data-raw/bayesian_alignment_check.R`, correcting any `file:line` that moved
+- [ ] Re-run `data-raw/recovery_run.R occupancy`: each new file under `R/` is listed in
+      `recovery_sources_none` (`R/recovery.R`, an occupancy source), so the digest moved
+      (plan review, finding 3)
+- [ ] `research/recovery.md`: a reason for each new test the mutation run leaves on its
+      "no row turned red" list (plan review, finding 11)
 
 ## Phase 7: The split, written down
 - [ ] File the five peek issues below, each with `## Decisions` and `## Plan`, attached to
       `track:detection`
 - [ ] Edit #11 to #14: each model's history shape is built in its own issue, as a `shape`
       of `pk_history_build()`
-- [ ] Edit #2's body to this scope; edit #5 and #4 where they point at #2's table
+- [ ] Edit #2's body to this scope; edit #5 and #4 where they point at #2's table. Deferred
+      by name (plan review, finding 10): the Camtrap DP and Darwin Core mapping to #5; split
+      image files, day-length windows and season units to the Wildlife Insights reader
 - [ ] `git fetch origin && git merge origin/main`, re-run what the issue body lists, then
       `/code-check branch`, `/planning-archive`, `/gh-pr-push`
 
@@ -149,13 +156,15 @@ Rules carried from peeking, each with a test shown red:
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
-- `devtools::test()`: the round trip in Phase 5 is the pipeline's known answer.
+- `devtools::test()`: the round trip in Phase 5 is the history's known answer; events and
+  effort are held by answers worked by hand (plan review, finding 8).
 - Each guard restored to its defect and seen red (`data-raw/recovery_mutate.R`).
 - `lintr::lint_package()`, `devtools::document()`, `pkgdown::check_pkgdown()`,
   `devtools::check()`; the article renders with the branch installed.
 - `tests/testthat/test-names.R` holds the four exports to the scheme.
-- No file in a model's `recovery_sources` changes, so the recovery bundle's digest holds;
-  `test-recovery-bundle.R` says so.
+- Corrected after review: new files under `R/` are listed in `R/recovery.R`, so the
+  recovery digest moves and the logged run is repeated; `test-recovery-bundle.R` is green
+  again only after Phase 6. The review is `planning/active/review-plan.md`.
 
 ## Noticed on the way
 
