@@ -7,3 +7,8 @@
 - Created branch `18-read-the-pattern-against-statistical-ret` off origin/main
 - Scaffolded PWF baseline from issue #18 with approved phases
 - Next: start Phase 1
+- Phase 1 done: the twelve starting rows read against the code at `e329e17`. Three were wrong
+  as written or in part (two starts, covariates, the standard-design rule), five sharpened,
+  four stood. 50 choices each tied to one line of code (`findings.md`).
+- peek#17 closed as not planned (owner's answer at the gate).
+- Plan review spawned 2026-11-16T15:54Z, not waited on.

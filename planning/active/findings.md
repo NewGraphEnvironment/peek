@@ -56,3 +56,119 @@ Relates to #3, #8, #9, #11, #12, #13, #14
 
 | Error | Resolution |
 |-------|------------|
+
+## Phase 1: the starting list, read against the code (2026-11-16)
+
+Read at `e329e17`. Each of the issue's twelve rows, what the code does, and whether the row
+stood. Line numbers are from the files as they stand; the check script holds the anchors.
+
+| # | the starting row | what the code does | the row |
+|---|---|---|---|
+| 1 | a Wald interval on the logit scale, standard error by the delta method | The interval's ends are the logit interval's, carried back through `plogis()` (`R/utils.R:13`); the delta method gives only the `se` column (`R/utils.R:12`). A coefficient gets a plain Wald interval on the logit scale (`R/utils.R:22`). With covariates, the `estimates` row is the value at the mean of the design's columns (`R/pk_fit_occupancy.R:224`, `:340`), not a mean of fitted probabilities. A standard error that is not finite gives no interval (`R/utils.R:9`). | sharpened |
+| 2 | maximum likelihood with no prior; psi +0.122, 28% flagged | Right. `unmarked::occu()` with no penalty (`R/pk_fit_occupancy.R:295`). `low_p`: bias +0.122, 0.2835 of fits with a failed check, 0.2815 at psi's boundary; among the rest -0.027 (`research/recovery.csv`, `recovery_flags.csv`). "At the boundary" is within 0.01 of 0 or 1 (`R/pk_diag_boundary.R:31`). | stood |
+| 3 | a fit run from two starts, the higher likelihood kept | Not quite. The default's fit is kept unless the fit from the data's start has a log-likelihood more than 0.001 higher (`R/pk_fit_occupancy.R:315-318`). A start that errors is dropped and the other kept; both erroring is an error (`:311-314`). The data's start is the share of sites with a detection and the detection rate at those sites, held inside 0.02 and 0.98 (`:283-289`). The goodness-of-fit refits use the same two starts (`:423`). | wrong as written |
+| 4 | goodness of fit as a bootstrap chi-square p-value read against 0.05 | Right, with parts the row lacks. Surveys are simulated from the fitted probabilities, one set of values (`R/pk_fit_occupancy.R:414`); each is refitted (`R/pk_diag_gof.R:55`); p = (1 + the number at least as large) / (n + 1) (`:62`); the limit is `alpha`, default 0.05 (`:42`); c-hat goes in the note and nothing uses it (`:64`). 199 simulated surveys by default; `nsim = 0` skips it and the row says so. | sharpened |
+| 5 | the bar: mean within 0.02, 95% intervals covering in at least 90% of 1,000 fits | Right, with parts the row lacks. The bar is on the mean error on the probability scale (`R/recovery.R:23`, `:81`). A fit with no interval counts as a miss (`:78`). A fit that raised an error is left out of both (`:63`), and the tests assert there are none on a standard design (`tests/testthat/test-recovery-occupancy.R:75`). 1,000 surveys live from one seed (`:10`), 2,000 logged (`data-raw/recovery_run.R:27`). The tests hold a third limit: at most 0.05 of fits on a standard design with a failed check (`test-recovery-occupancy.R:82`). Every recovery fit runs with the goodness-of-fit check off (`nsim = 0`), so no recovery number counts it. | sharpened |
+| 6 | diagnostics as pass or fail against fixed limits (0.01; 1e-6) | Nine rows, each with its `value` and `limit` kept beside `pass` (`R/fit-object.R:39-44`): the optimiser's code is 0; the Hessian's smallest eigenvalue is above 1e-6 (`R/pk_diag_convergence.R:35`); no standard error is missing; psi and p are each at least 0.01 from 0 and 1, read on the `estimates` row, so at the mean of the covariates; three counts are at least 1 (`R/pk_fit_occupancy.R:368-370`); the goodness-of-fit p-value is at least 0.05. A failed check never stops the fit (`:115`). | sharpened |
+| 7 | AIC on every fit | Right (`R/pk_fit_occupancy.R:352`). Nothing in peek compares two fits or reads `aic`: it is reported only. | stood |
+| 8 | covariates by formula, with nothing said about which covariate belongs where | The code says one thing: psi may use site covariates only (`R/pk_fit_occupancy.R:169-171`), p may use site and visit covariates. An offset and a random effect are refused (`:130-138`). A function of a covariate is worked out from the data the fit keeps (`:235`). A covariate missing at a visited site, or at a visit made, is refused (`:180`, `:196`). Nothing is said about which covariate causes what. | wrong in part |
+| 9 | "not detected" as a mixture of absent and missed | Right. The likelihood is unmarked's; in peek's own code the mixture is in the chi-square's expected counts (`R/pk_fit_occupancy.R:396`) and the simulator (`R/pk_sim_occupancy.R:96`). The fit carries psi for every site (`:357`) and no probability that a site with no detection holds the species. | stood, with a gap |
+| 10 | closure broken: psi biased +0.273 and no check catches it | The bias is right (+0.273, coverage 0.0525). 0.1175 of fits do fail a check (the Hessian and psi's boundary) and the goodness-of-fit check rejects 0.130 of surveys, so no check catches it reliably: about 0.88 of fits come back with every check passed. | sharpened |
+| 11 | no pooling across sites, species or surveys | Right. `(1 \| g)` is refused by name (`R/pk_fit_occupancy.R:133`). | stood |
+| 12 | the rule for a standard design (at least 60 sites, psi 0.3 to 0.7, detection of 0.8 or more) | The 0.8 is the chance that the visits made detect the species at least once at a site that holds it, `1 - prod(1 - p)` (`R/recovery-occupancy.R:4-6`, `:18`; measured in `test-recovery-occupancy.R:37-43`), not a per-visit detection: `long_weak` is standard with p 0.15. The tests hold every design to the rule. | wrong as written |
+
+Three of twelve were wrong as written or in part (3, 8, 12), five were sharpened, four stood.
+
+### Choices the starting list lacks
+
+- Recovery fits run with the goodness-of-fit check off (`recovery_gof_off`), and its power is
+  measured apart, on four scenarios.
+- The estimate at the mean of the covariates (`estimate_at_mean`), which is also what the
+  boundary check reads.
+- Who is counted: errored fits left out, a missing interval a miss, "among the rest"
+  conditioning on every check passing (`bar_errors_left_out`, `bar_coverage`, `bar_among_the_rest`).
+- The Monte Carlo error reported beside each bias (`bar_mc_error`), and one fixed seed.
+- The share of fits with a failed check on a standard design, at most 0.05 (`recovery_false_alarm`).
+- What the truth is: the value a survey was simulated from, not the share of its sites that
+  held the species (`estimand_parameter`); under broken closure both are reported.
+- The logged run refuses to write when a standard design misses the bar (`bar_refuses`).
+- Visits not made are left out of the likelihood (`missing_visit`); a missing covariate is
+  refused, never filled (`missing_covariate`).
+- No detection where the species is absent (`no_false_positive`).
+- An offset is refused (`offset_refused`), so effort enters as a covariate or not at all.
+- c-hat reported and used for nothing (`gof_chat`); the 0.95 default (`interval_level`).
+
+### The choices, each with the line that makes it
+
+50 ids. Each anchor occurs once in its file (checked 2026-11-16; the check script holds it).
+
+| id | where | the line |
+|---|---|---|
+| `interval_wald_logit` | `R/utils.R:13` | `lower = stats::plogis(eta - z * se_eta),` |
+| `se_delta` | `R/utils.R:12` | `se = se_eta * est * (1 - est),` |
+| `interval_coefficient` | `R/utils.R:22` | `data.frame(estimate = eta, se = se_eta, lower = eta - z * se_eta, upper = eta + z * se_eta)` |
+| `interval_level` | `R/pk_fit_occupancy.R:97` | `site = NULL, visit = NULL, level = 0.95, nsim = 199) {` |
+| `interval_missing` | `R/utils.R:9` | `se_eta[!ok] <- NA_real_` |
+| `estimate_at_mean` | `R/pk_fit_occupancy.R:224` | `d_psi$x_mean <- colMeans(d_psi$x)` |
+| `likelihood_no_prior` | `R/pk_fit_occupancy.R:295` | `unmarked::occu(d$frame$formula, data = umf, se = TRUE)` |
+| `boundary_limit` | `R/pk_diag_boundary.R:31` | `pk_diag_boundary <- function(fit, distance = 0.01) {` |
+| `two_starts` | `R/pk_fit_occupancy.R:318` | `if (length(fits) == 2 && nll[["data"]] < nll[["default"]] - margin) start <- "data"` |
+| `start_from_data` | `R/pk_fit_occupancy.R:286` | `if (!is.na(i_psi0)) from_data[i_psi0] <- stats::qlogis(clamp(mean(detected)))` |
+| `optimiser_code` | `R/pk_diag_convergence.R:44` | `diagnostics_row("optimiser", code, 0, !is.na(code) && code == 0, note),` |
+| `hessian_limit` | `R/pk_diag_convergence.R:35` | `limit_hessian <- 1e-6` |
+| `se_finite` | `R/pk_diag_convergence.R:46` | `diagnostics_row("standard_errors", se_bad, 0, se_bad == 0)` |
+| `sample_checks` | `R/pk_fit_occupancy.R:368` | `diagnostics_row("sites_with_detection", detected, 1, detected >= 1),` |
+| `gof_statistic` | `R/pk_fit_occupancy.R:398` | `total <- total + sum((observed - expected)^2 / expected) + (length(i) - sum(expected))` |
+| `gof_simulate_plugin` | `R/pk_fit_occupancy.R:414` | `sim <- pk_sim_occupancy(nrow(y), ncol(y), psi = fit$fitted$psi, p = p)` |
+| `gof_refit` | `R/pk_diag_gof.R:55` | `fitted_sim <- tryCatch(gof_refit(fit, y_sim), error = function(e) NULL)` |
+| `gof_p_value` | `R/pk_diag_gof.R:62` | `p_value <- (1 + sum(simulated[ok] >= observed)) / (sum(ok) + 1)` |
+| `gof_alpha` | `R/pk_diag_gof.R:42` | `pk_diag_gof <- function(fit, nsim = 199, alpha = 0.05) {` |
+| `gof_chat` | `R/pk_diag_gof.R:64` | `"chi-square %.1f, c-hat %.2f, %d simulated surveys", observed, observed / mean(simulated[ok]), sum(ok)` |
+| `diag_pass_fail` | `R/fit-object.R:42` | `pass = as.logical(pass), note = note` |
+| `diag_with_every_fit` | `R/pk_fit_occupancy.R:115` | `fit$diagnostics <- diagnostics_all(fit, nsim)` |
+| `bar` | `R/recovery.R:23` | `recovery_bar <- c(bias = 0.02, coverage = 0.90)` |
+| `bar_mean_error` | `R/recovery.R:81` | `parameter = x$parameter[1], truth = mean(x$truth), mean = mean(x$estimate), bias = mean(err),` |
+| `bar_coverage` | `R/recovery.R:78` | `covered <- !is.na(x$lower) & !is.na(x$upper) & x$lower <= x$truth & x$truth <= x$upper` |
+| `bar_mc_error` | `R/recovery.R:82` | `mcse = stats::sd(err) / sqrt(nrow(x)), coverage = mean(covered), n = nrow(x),` |
+| `bar_errors_left_out` | `R/recovery.R:63` | `fit <- tryCatch(suppressWarnings(d$fit(sim)), error = function(e) NULL)` |
+| `bar_among_the_rest` | `R/recovery.R:79` | `rest <- !x$flagged` |
+| `bar_refuses` | `data-raw/recovery_run.R:88` | `stop("a standard design misses the bar at ", reps, " replicates; nothing was written")` |
+| `recovery_gof_off` | `R/recovery-occupancy.R:94` | `pk_fit_occupancy(sim$y, psi = ~elev, p = ~ log(days), site = sim$site, visit = sim$visit, nsim = 0)` |
+| `recovery_live` | `tests/testthat/test-recovery-occupancy.R:10` | `peek:::recovery_run("occupancy", design, reps = 1000, seed = 20261115)` |
+| `recovery_logged` | `data-raw/recovery_run.R:27` | `reps <- if (length(args) >= 2) as.integer(args[[2]]) else 2000L` |
+| `recovery_false_alarm` | `tests/testthat/test-recovery-occupancy.R:82` | `expect_lte(flag_share(r, "any"), 0.05)` |
+| `standard_rule` | `R/recovery-occupancy.R:18` | `recovery_rule_occupancy <- c(sites = 60, psi_low = 0.3, psi_high = 0.7, detected = 0.8)` |
+| `hard_case_measured` | `tests/testthat/test-recovery-occupancy.R:93` | `expect_gt(psi$bias, 0.05)` |
+| `estimand_parameter` | `R/recovery-occupancy.R:36` | `cbind(data.frame(parameter = c("psi", "p"), truth = c(psi, p)), pick(fit$estimates))` |
+| `sim_truth` | `R/pk_sim_occupancy.R:102` | `attr(y, "truth") <- list(psi = psi, p = p_mat, z = z, turnover = turnover)` |
+| `aic` | `R/pk_fit_occupancy.R:352` | `aic = 2 * m@negLogLike + 2 * length(key),` |
+| `covariate_place` | `R/pk_fit_occupancy.R:169` | `if (length(bad <- intersect(vars_psi, names(visit)))) {` |
+| `design_from_kept_data` | `R/pk_fit_occupancy.R:235` | `d_p <- design_build(p, drop_unused(long[rows_p, , drop = FALSE]))` |
+| `offset_refused` | `R/pk_fit_occupancy.R:130` | `if (!is.null(attr(stats::terms(part[[2]]), "offset"))) {` |
+| `missing_visit` | `R/pk_fit_occupancy.R:212` | `made <- as.vector(t(!is.na(y)))` |
+| `missing_covariate` | `R/pk_fit_occupancy.R:196` | `if (length(site_used) && anyNA(site[site_used])) {` |
+| `state_summed_out` | `R/pk_fit_occupancy.R:396` | `sum(psi[i] * lik + (1 - psi[i]) * all(h == 0))` |
+| `no_site_state` | `R/pk_fit_occupancy.R:357` | `fitted = list(psi = unname(stats::plogis(drop(d$psi$x %*% b_psi))), p = p_fitted)` |
+| `no_false_positive` | `R/pk_sim_occupancy.R:96` | `y <- matrix(stats::rbinom(n_site * n_visit, 1L, p_mat), n_site, n_visit) * z` |
+| `closure_case` | `R/recovery-occupancy.R:44` | `closure <- list(sites = 100, visits = 8, psi = 0.5, p = 0.3, turnover = 0.3)` |
+| `heterogeneity_case` | `R/recovery-occupancy.R:165` | `differs = list(what = "detection differs among sites", sites = 100, visits = 8, psi = 0.5, p = c(0.6, 0.1),` |
+| `falling_p_case` | `R/recovery-occupancy.R:45` | `falling <- list(sites = 150, visits = 3, psi = 0.7, p = c(0.6, 0.4, 0.2))` |
+| `no_pooling` | `R/pk_fit_occupancy.R:133` | `if (any(c("\|", "\|\|") %in% all.names(part[[2]]))) {` |
+
+### The pattern's bullets (`CLAUDE.md`, "The pattern every model follows")
+
+| bullet | its rows |
+|---|---|
+| A fit is a `pk_fit` | `interval_wald_logit`, `se_delta`, `interval_coefficient`, `interval_level`, `estimate_at_mean`, `aic`, `no_site_state` |
+| Fits take plain arrays and simulations return them, with the truth | `sim_truth`, `estimand_parameter` |
+| Diagnostics come back with every fit | `diag_with_every_fit`, `diag_pass_fail`, `optimiser_code`, `hessian_limit`, `se_finite`, `boundary_limit`, `sample_checks`, the six `gof_*` |
+| A fact is written once | no statistical choice |
+| Recovery is tested live | `bar`, `bar_mean_error`, `bar_coverage`, `bar_mc_error`, `bar_errors_left_out`, `bar_among_the_rest`, `recovery_live`, `recovery_gof_off`, `recovery_false_alarm`, `standard_rule`, `hard_case_measured`, the three `*_case` |
+| A threshold is never loosened to pass | `bar_refuses` |
+| Tests are shown red; the evidence is logged | `recovery_logged`; showing a test red is software testing, no statistical choice |
+| One article per model | no statistical choice |
+| One design | `design_from_kept_data`, `covariate_place`, `offset_refused`, `no_pooling`, `missing_visit`, `missing_covariate` |
+| A wrapped package is checked, not trusted | `two_starts`, `start_from_data`, `likelihood_no_prior` |
+
+`state_summed_out` and `no_false_positive` are the model's own (MacKenzie et al. 2002), not the
+pattern's; they are rows because the issue's list names the mixture.

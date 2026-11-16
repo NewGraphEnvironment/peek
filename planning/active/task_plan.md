@@ -80,15 +80,15 @@ one sentence, and only where a passage decides a row.
 
 ## Phase 1: What the pattern does, from the code
 
-- [ ] Read each of the twelve starting rows against the code (`R/utils.R`, `R/fit-object.R`,
+- [x] Read each of the twelve starting rows against the code (`R/utils.R`, `R/fit-object.R`,
       `R/pk_fit_occupancy.R`, the four `R/pk_diag_*.R`, `R/recovery.R`, `R/recovery-occupancy.R`,
       `tests/testthat/test-recovery-occupancy.R`, `data-raw/recovery_run.R`) and write, in
       `findings.md`, what the code does with its `file:line`, and where the starting row was wrong.
-- [ ] Add the choices the starting list lacks (above, and any more the read finds), and walk
+- [x] Add the choices the starting list lacks (above, and any more the read finds), and walk
       `CLAUDE.md`'s "The pattern every model follows" bullet by bullet so no bullet with a
       statistical choice in it is left without a row.
-- [ ] Give each choice an id and one line of code that makes it, occurring once in its file.
-- [ ] Check every number the rows quote against `research/recovery.csv`, `recovery_flags.csv`
+- [x] Give each choice an id and one line of code that makes it, occurring once in its file.
+- [x] Check every number the rows quote against `research/recovery.csv`, `recovery_flags.csv`
       and `recovery_gof.csv`, not against the issue body.
 
 ## Phase 2: The instrument
