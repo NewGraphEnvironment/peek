@@ -1,6 +1,7 @@
 recovery_run occupancy 
-started 2026-11-16T03:04:23Z 
-commit 7e260763076ac7496e428f8d5e18446a19ca3f89 
+started 2026-11-16T03:40:42Z 
+commit 356415a656962d427f2ef92de0f9075a113861fd 
+code digest 1f74347fd6122e17e6bdd07a87a64ef7 
 reps 2000 seed 20261115 
 R version 4.5.2 (2025-10-31) 
 peek 0.0.0.9000 
@@ -17,7 +18,7 @@ bar: |bias| <= 0.02 and coverage >= 0.9
    2000
 
 == pcr_visits [standard] PCR replicates as visits: 175 sites, 3 visits, psi 0.4, p 0.7
-   23 s, 0 errors, 0.000 of fits with a failed check
+   22 s, 0 errors, 0.000 of fits with a failed check
  parameter truth   mean   bias  mcse coverage    n bias_rest coverage_rest
        psi   0.4 0.4003  3e-04 8e-04   0.9505 2000     3e-04        0.9505
          p   0.7 0.6995 -5e-04 8e-04   0.9480 2000    -5e-04        0.9480
@@ -26,7 +27,7 @@ bar: |bias| <= 0.02 and coverage >= 0.9
    2000
 
 == drops [standard] Drops in groups: 138 sites with 4, 5, 6 visits (a third each), psi 0.6, p 0.4
-   25 s, 0 errors, 0.000 of fits with a failed check
+   24 s, 0 errors, 0.000 of fits with a failed check
  parameter truth   mean   bias   mcse coverage    n bias_rest coverage_rest
        psi   0.6 0.6007  7e-04 0.0011   0.9475 2000     7e-04        0.9475
          p   0.4 0.3992 -8e-04 0.0006   0.9450 2000    -8e-04        0.9450
@@ -35,7 +36,7 @@ bar: |bias| <= 0.02 and coverage >= 0.9
    2000
 
 == long_weak [standard] A long survey with weak detection: 60 sites, 12 visits, psi 0.5, p 0.15
-   26 s, 0 errors, 0.000 of fits with a failed check
+   25 s, 0 errors, 0.000 of fits with a failed check
  parameter truth   mean    bias   mcse coverage    n bias_rest coverage_rest
        psi  0.50 0.5072  0.0072 0.0018   0.9660 2000    0.0072        0.9660
          p  0.15 0.1489 -0.0011 0.0005   0.9525 2000   -0.0011        0.9525
@@ -44,7 +45,7 @@ bar: |bias| <= 0.02 and coverage >= 0.9
    2000
 
 == covariates [standard] Covariates: 150 sites, 8 visits, 0.1 of visits missing, logit psi = 1 * elev, logit p = -1.8 + 0.6 * log(days), days 1 to 7
-   51 s, 0 errors, 0.000 of fits with a failed check
+   52 s, 0 errors, 0.000 of fits with a failed check
       parameter  truth   mean    bias   mcse coverage    n bias_rest
  psi at elev -1 0.2689 0.2674 -0.0015 0.0014   0.9600 2000   -0.0015
   psi at elev 0 0.5000 0.5049  0.0049 0.0012   0.9580 2000    0.0049
@@ -98,7 +99,7 @@ bar: |bias| <= 0.02 and coverage >= 0.9
      boundary: p 0.0045
 
 == closure [hard] Closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, each site's state redrawn before a visit with probability 0.3
-   28 s, 0 errors, 0.117 of fits with a failed check
+   29 s, 0 errors, 0.117 of fits with a failed check
                          parameter  truth   mean    bias   mcse coverage    n
  psi, against occupancy at a visit 0.5000 0.7734  0.2734 0.0022   0.0525 2000
       psi, against sites ever used 0.8395 0.7734 -0.0662 0.0021   0.5515 2000
@@ -111,7 +112,7 @@ bar: |bias| <= 0.02 and coverage >= 0.9
    boundary: psi 0.1175
 
 == falling_p [hard] Detection falling by pass, fitted with one p: 150 sites, psi 0.7, p 0.6, 0.4, 0.2
-   22 s, 0 errors, 0.004 of fits with a failed check
+   23 s, 0 errors, 0.004 of fits with a failed check
  parameter truth   mean   bias   mcse coverage    n bias_rest coverage_rest
        psi   0.7 0.7569 0.0569 0.0016   0.9945 2000    0.0559         0.995
  n_rest
@@ -139,16 +140,16 @@ bar: |bias| <= 0.02 and coverage >= 0.9
 every standard design meets the bar at 2000 replicates
 
 gof: model holds (100 sites, 8 visits, psi 0.5, p 0.3, turnover 0)
-   rejected at 0.05 in 0.040 of 200 surveys, median p 0.50, 238 s
+   rejected at 0.05 in 0.040 of 200 surveys, median p 0.50, 240 s
 
 gof: detection differs among sites (100 sites, 8 visits, psi 0.5, p 0.6, 0.1, turnover 0)
-   rejected at 0.05 in 0.545 of 200 surveys, median p 0.04, 265 s
+   rejected at 0.05 in 0.545 of 200 surveys, median p 0.04, 228 s
 
 gof: detection differs strongly among sites (200 sites, 5 visits, psi 0.9, p 0.95, 0.05, turnover 0)
-   rejected at 0.05 in 1.000 of 200 surveys, median p 0.01, 226 s
+   rejected at 0.05 in 1.000 of 200 surveys, median p 0.01, 238 s
 
 gof: closure broken (100 sites, 8 visits, psi 0.5, p 0.3, turnover 0.3)
-   rejected at 0.05 in 0.130 of 200 surveys, median p 0.27, 263 s
+   rejected at 0.05 in 0.130 of 200 surveys, median p 0.27, 259 s
 
 fits kept from the start taken from the data, not unmarked's default:
      model            design surveys kept_from_data
@@ -164,4 +165,4 @@ wrote research/recovery_flags.csv
 wrote research/recovery_gof.csv 
 wrote research/recovery_starts.csv 
 wrote inst/vignette-data/recovery_occupancy.rds 
-finished 2026-11-16T03:28:51Z 
+finished 2026-11-16T04:04:48Z 
