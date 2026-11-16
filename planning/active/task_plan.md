@@ -114,7 +114,7 @@ held to `recovery_refused()` (finding 4); row `harness-share-over-ran` (finding 
   sentences on `bar_errors_left_out` (around lines 557 and 573), to say what the harness now does.
 - [x] `data-raw/bayesian_alignment_check.R`: the `bar_refuses` anchor follows the new message, and the
   `bar_errors_left_out` anchor gains the `recovery_refused()` rule line as a third anchor. Re-pin `n_pages` to the new count of citations (it counts citations, not distinct pages).
-- [ ] Re-run `Rscript data-raw/bayesian_alignment_check.R` (needs `pdftotext` and the Zotero PDFs) and
+- [x] Re-run `Rscript data-raw/bayesian_alignment_check.R` (needs `pdftotext` and the Zotero PDFs) and
   correct every row's `file:line` that moved. Log it under `data-raw/logs/bayesian_alignment/`, with the md edits committed first and a name that does not overwrite #18's `20261116_bayesian_alignment_check.txt`. Commit.
 
 ## Phase 6: Merge main and open the PR
