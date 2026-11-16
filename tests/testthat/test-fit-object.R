@@ -104,7 +104,34 @@ test_that("predict() with no new data returns the estimates row at a boundary to
   expect_equal(predict(fit), fit$estimates[1, cols], ignore_attr = TRUE)
   expect_true(all(is.na(predict(fit)[c("se", "lower", "upper")])))
   expect_true(all(is.na(predict(fit, level = 0.8)[c("se", "lower", "upper")])))
+  # no rows asked for is no rows returned, flagged or not
+  y_split <- matrix(rep(c(1L, 0L), each = 40), 80, 4)
+  elev <- c(seq(0.1, 4, length.out = 40), seq(-4, -0.1, length.out = 40))
+  split <- suppressWarnings(pk_fit_occupancy(y_split, psi = ~elev, site = data.frame(elev = elev), nsim = 0))
+  expect_true("psi" %in% split$diagnostics$parameter[!is.na(split$diagnostics$pass) & !split$diagnostics$pass])
+  none <- predict(split, data.frame(elev = numeric()))
+  expect_named(none, c("elev", "estimate", "se", "lower", "upper"))
+  expect_identical(nrow(none), 0L)
+  expect_true(all(is.na(predict(split, data.frame(elev = c(-1, 1)))[c("se", "lower", "upper")])))
   expect_equal(predict(fit, parameter = "p"), fit$estimates[2, cols], ignore_attr = TRUE)
+})
+
+test_that("predict() judges a prediction stuck at 0 or 1 at the level it is asked for", {
+  skip_if_not_installed("unmarked")
+  set.seed(27)
+  elev <- stats::rnorm(150)
+  y <- pk_sim_occupancy(150, 4, psi = stats::plogis(3 * elev), p = 0.5)
+  fit <- pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = elev), nsim = 0)
+  # a sound fit: at 3 standard deviations occupancy is within 0.01 of 1, with a ratio near 5
+  b <- fit$coefficients$estimate[1:2]
+  x <- cbind(1, 3)
+  ratio <- drop(x %*% b) / sqrt(drop(x %*% fit$vcov[1:2, 1:2] %*% t(x)))
+  expect_gt(ratio, stats::qnorm(0.975))
+  expect_false(anyNA(predict(fit, data.frame(elev = 3))))
+  # asked for an interval wide enough to reach one half, it has none to give
+  level <- 2 * stats::pnorm(ratio + 0.1) - 1
+  expect_true(is.na(predict(fit, data.frame(elev = 3), level = level)$lower))
+  expect_false(is.na(predict(fit, data.frame(elev = 0), level = level)$lower))
 })
 
 test_that("predict() takes its own level on a sound fit", {

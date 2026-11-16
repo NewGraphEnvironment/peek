@@ -50,9 +50,17 @@ of 0 or 1, with intervals that stay on their side, and passes. The rule reads fi
 and not coefficients, so it does not depend on a covariate's units or on how a factor or a
 polynomial is coded.
 
-A parameter with a failed row of either kind keeps its estimate and reports \code{NA} for \code{se},
-\code{lower} and \code{upper}, in \code{fit$estimates} and from \link[=pk_fit]{predict()}. \code{fit$coefficients}
-keeps what the search returned.
+A parameter whose \code{boundary} row fails keeps its estimate and reports \code{NA} for \code{se}, \code{lower}
+and \code{upper}, in \code{fit$estimates} and from \link[=pk_fit]{predict()}. A failed \code{boundary_fitted} row
+says that some fitted value is stuck, not that all are: \code{predict()} applies the same rule to
+each value it returns and gives no interval for one that is itself stuck. So a level of a
+factor that has run away loses its interval, and the other levels keep theirs.
+\code{fit$coefficients} keeps what the search returned.
+
+A sound fit can fail a \code{boundary_fitted} row. Where an effect is steep and the formula has
+more terms than the effect needs, such as a quadratic, a site in the tail can be fitted near
+0 or 1 with a wide interval. The flag is true of that site, and that site's prediction is
+the one returned with no interval.
 }
 \examples{
 \dontshow{if (requireNamespace("unmarked", quietly = TRUE)) withAutoprint(\{ # examplesIf}

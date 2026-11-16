@@ -31,9 +31,17 @@
 #' and not coefficients, so it does not depend on a covariate's units or on how a factor or a
 #' polynomial is coded.
 #'
-#' A parameter with a failed row of either kind keeps its estimate and reports `NA` for `se`,
-#' `lower` and `upper`, in `fit$estimates` and from [predict()][pk_fit]. `fit$coefficients`
-#' keeps what the search returned.
+#' A parameter whose `boundary` row fails keeps its estimate and reports `NA` for `se`, `lower`
+#' and `upper`, in `fit$estimates` and from [predict()][pk_fit]. A failed `boundary_fitted` row
+#' says that some fitted value is stuck, not that all are: `predict()` applies the same rule to
+#' each value it returns and gives no interval for one that is itself stuck. So a level of a
+#' factor that has run away loses its interval, and the other levels keep theirs.
+#' `fit$coefficients` keeps what the search returned.
+#'
+#' A sound fit can fail a `boundary_fitted` row. Where an effect is steep and the formula has
+#' more terms than the effect needs, such as a quadratic, a site in the tail can be fitted near
+#' 0 or 1 with a wide interval. The flag is true of that site, and that site's prediction is
+#' the one returned with no interval.
 #'
 #' @param fit A fit returned by a `pk_fit_*()` function.
 #' @param distance How close to 0 or 1 counts as on the boundary. Default 0.01.
@@ -87,11 +95,8 @@ pk_diag_boundary <- function(fit, distance = 0.01) {
     x <- unique(fit$designs[[parameter]]$x)
     if (identical(colnames(x), "(Intercept)")) return(NULL)
     part <- fit_part(fit, parameter)
-    eta <- drop(x %*% part$beta)
-    near <- pmin(stats::plogis(eta), stats::plogis(-eta)) < distance
-    z <- abs(eta) / se_linear(x, part$vcov)
-    z[is.na(z)] <- 0
-    value <- if (any(near)) min(z[near]) else NA_real_
+    z <- fitted_ratio(drop(x %*% part$beta), se_linear(x, part$vcov), distance)
+    value <- if (all(is.na(z))) NA_real_ else min(z, na.rm = TRUE)
     diagnostics_row("boundary_fitted", value, limit, is.na(value) || value >= limit, parameter = parameter)
   }))
   rbind(rows, fitted)

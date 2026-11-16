@@ -21,7 +21,7 @@
 #' of the result. A pass means the check did not flag the fit against its limit, not that the
 #' estimates are sound.
 #'
-#' A parameter the boundary check flags keeps its estimate and has no standard error and no
+#' An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 #' interval: see [pk_diag_boundary()].
 #'
 #' # Covariates

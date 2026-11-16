@@ -143,6 +143,23 @@ test_that("a fitted value near 0 or 1 fails when its interval crosses one half, 
   expect_identical(d$pass[3], FALSE)
 })
 
+test_that("a coefficient that is not a finite number fails the row and stops nothing", {
+  skip_if_not_installed("unmarked")
+  set.seed(24)
+  elev <- stats::rnorm(80)
+  fit <- pk_fit_occupancy(pk_sim_occupancy(80, 4, psi = 0.5, p = 0.5), psi = ~elev, site = data.frame(elev = elev),
+                          nsim = 0)
+  expect_identical(pk_diag_boundary(fit)$pass[3], TRUE)
+  i <- which(fit$coefficients$term == "elev")
+  for (lost in c(NA_real_, NaN, Inf, -Inf)) {
+    broken <- fit
+    broken$coefficients$estimate[i] <- lost
+    d <- pk_diag_boundary(broken)
+    expect_identical(d$value[3], 0)
+    expect_identical(d$pass[3], FALSE)
+  }
+})
+
 test_that("a factor has one row, the same however it is coded", {
   skip_if_not_installed("unmarked")
   set.seed(41)

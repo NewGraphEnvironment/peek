@@ -52,10 +52,12 @@ comparing fits of different formulas to the same data.
 \code{predict()} returns the same kind of table for covariate values you choose.
 
 Intervals are Wald intervals taken on the logit scale, so they stay inside 0 and 1. A
-standard error that could not be computed gives an estimate with no interval. So does a
-parameter the boundary check flags (\code{\link[=pk_diag_boundary]{pk_diag_boundary()}}): its estimate comes back with \code{NA}
-for \code{se}, \code{lower} and \code{upper}, in \code{fit$estimates} and from \code{predict()}, because what a fit
-returns at a boundary is where its search stopped. \code{fit$coefficients} keeps those values.
+standard error that could not be computed gives an estimate with no interval. So does an
+estimate the boundary check flags (\code{\link[=pk_diag_boundary]{pk_diag_boundary()}}): it comes back with \code{NA} for \code{se},
+\code{lower} and \code{upper}, in \code{fit$estimates} and from \code{predict()}, because what a fit returns at
+a boundary is where its search stopped. \code{predict()} holds each value it returns to the same
+rule: one within the check's distance of 0 or 1 whose interval, at the level asked for,
+would reach past one half has no interval. \code{fit$coefficients} keeps what the search returned.
 }
 \examples{
 \dontshow{if (requireNamespace("unmarked", quietly = TRUE)) withAutoprint(\{ # examplesIf}

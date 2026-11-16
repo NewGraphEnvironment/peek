@@ -519,10 +519,25 @@ mutations <- list(
     tests = "pk_fit_occupancy|fit-object"
   ),
   list(
-    id = "flagged-headline-only", what = "a parameter flagged by its fitted values alone keeping its interval",
+    id = "fitted-blanks-all", what = "a parameter flagged by its fitted values alone losing every interval",
     file = "R/fit-object.R",
-    edits = list(c("d$check %in% c(\"boundary\", \"boundary_fitted\")", "d$check %in% \"boundary\"")),
+    edits = list(c(
+      "failed <- d$check == \"boundary\" & !is.na(d$pass) & !d$pass",
+      "failed <- d$check %in% c(\"boundary\", \"boundary_fitted\") & !is.na(d$pass) & !d$pass"
+    )),
     tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "predict-stuck-kept", what = "predict() giving an interval for a prediction stuck at 0 or 1",
+    file = "R/fit-object.R",
+    edits = list(c("out <- no_interval(out, flagged | stuck)", "out <- no_interval(out, rep(flagged, nrow(out)))")),
+    tests = "pk_fit_occupancy|fit-object"
+  ),
+  list(
+    id = "predict-stuck-level", what = "predict() judging a stuck prediction at 95% whatever level is asked for",
+    file = "R/fit-object.R",
+    edits = list(c("ratio < stats::qnorm(1 - (1 - level) / 2)", "ratio < stats::qnorm(0.975)")),
+    tests = "fit-object"
   ),
   list(
     id = "fitted-row-dropped", what = "the boundary check reading the headline row alone",
@@ -550,18 +565,18 @@ mutations <- list(
   list(
     id = "fitted-distance", what = "the fitted-value row reading within 0.01 whatever distance is asked for",
     file = "R/pk_diag_boundary.R",
-    edits = list(c("stats::plogis(-eta)) < distance", "stats::plogis(-eta)) < 0.01")),
+    edits = list(c("se_linear(x, part$vcov), distance)", "se_linear(x, part$vcov), 0.01)")),
     tests = "pk_diag_boundary"
   ),
   list(
-    id = "fitted-no-se", what = "a fitted value with no standard error passing", file = "R/pk_diag_boundary.R",
-    edits = list(c("z[is.na(z)] <- 0", "z[is.na(z)] <- Inf")),
+    id = "fitted-no-se", what = "a fitted value with no standard error passing", file = "R/utils.R",
+    edits = list(c("z[is.na(z) | lost] <- 0", "z[is.na(z) | lost] <- Inf")),
     tests = "pk_diag_boundary"
   ),
   list(
     id = "fitted-largest", what = "the fitted-value row reading the largest ratio, not the smallest",
     file = "R/pk_diag_boundary.R",
-    edits = list(c("if (any(near)) min(z[near])", "if (any(near)) max(z[near])")),
+    edits = list(c("NA_real_ else min(z, na.rm = TRUE)", "NA_real_ else max(z, na.rm = TRUE)")),
     tests = "pk_diag_boundary|pk_fit_occupancy"
   ),
   list(

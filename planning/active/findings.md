@@ -254,3 +254,58 @@ set.seed(129); run("p~pass p=(.97,.4,.2) 600 sites (real, high)", passf(600, c(.
 
 The rows marked sound are 520 fits (seven rows of 60 and the quadratic's 100), of which the kept
 rule flagged 3. The question put to the owner said 460: a miscount of the same rows.
+
+## A sound steep effect with a quadratic (2026-11-16, about 21:50 UTC, code-check round 2)
+
+Round 2 said no mutation row could redden the quadratic test, whose fit had no fitted value near
+0 or 1. Giving it one showed the kept rule flags a sound fit: a true slope of 2.5 fitted as
+`x + I(x^2)`. Measured, 60 seeded surveys a row, 5 visits, detection 0.5, on the code at
+`930ba63` plus round 2's fixes (`value` is the row's ratio):
+
+| surveys | fits | `boundary_fitted` failed | headline | other | value, 5% | value, median | share of sites near 0 or 1, median |
+|---|---|---|---|---|---|---|---|
+| truth 2.5, fitted `x + I(x^2)`, 150 sites (seed 201) | 60 | 29 | 0 | 4 | 1.11 | 1.98 | 0.06 |
+| same, 300 sites (202) | 60 | 12 | 0 | 0 | 1.64 | 2.31 | 0.07 |
+| same, 1,000 sites (203) | 60 | 1 | 0 | 0 | 2.39 | 3.41 | 0.07 |
+| truth 2.5, fitted `poly(x, 2)`, 300 sites (204) | 60 | 15 | 0 | 0 | 1.41 | 2.69 | 0.08 |
+| truth 1.5, fitted `x + I(x^2)`, 300 sites (205) | 60 | 0 | 0 | 0 | 2.49 | 3.19 | 0.01 |
+| truth 3, fitted `x + w`, w noise, 150 sites (206) | 60 | 0 | 0 | 0 | 3.65 | 4.41 | 0.15 |
+| same, 300 sites (207) | 60 | 0 | 0 | 0 | 5.16 | 6.26 | 0.14 |
+| truth 2.5, fitted `x`, 300 sites (208) | 60 | 0 | 0 | 0 | 6.70 | 7.46 | 0.07 |
+| truth 4, fitted `x`, 150 sites (209) | 60 | 0 | 0 | 0 | 3.56 | 4.77 | 0.25 |
+| truth 4, fitted `x`, 1,000 sites (210) | 60 | 0 | 0 | 0 | 11.60 | 12.56 | 0.25 |
+| truth 6, fitted `x`, 300 sites (211) | 60 | 0 | 0 | 0 | 4.88 | 5.96 | 0.45 |
+
+The flag is true of a site in the tail. Its consequence was the problem: the plan blanked every
+interval of a flagged parameter. The owner chose per-row blanking (third answer).
+
+```r
+suppressMessages(pkgload::load_all(quiet = TRUE))
+one <- function(y, psi, site) {
+  f <- tryCatch(suppressWarnings(pk_fit_occupancy(y, psi = psi, site = site, nsim = 0)), error = function(e) NULL)
+  if (is.null(f)) return(NULL)
+  d <- f$diagnostics; fl <- !is.na(d$pass) & !d$pass
+  near <- mean(pmin(f$fitted$psi, 1 - f$fitted$psi) < 0.01)
+  c(fitted = any(fl[d$check == "boundary_fitted"]), head = any(fl[d$check == "boundary"]), other = any(fl[!grepl("^boundary", d$check)]),
+    value = d$value[d$check == "boundary_fitted"][1], near = near)
+}
+run <- function(label, sim, n = 60) {
+  r <- do.call(rbind, lapply(seq_len(n), function(i) sim()))
+  cat(sprintf("%-52s fits %3d | fitted-row flags %3d | head %2d | other %2d | value q05 %.2f med %.2f | near share med %.2f\n", label, nrow(r),
+      sum(r[, "fitted"]), sum(r[, "head"]), sum(r[, "other"]), quantile(r[, "value"], .05, na.rm = TRUE), median(r[, "value"], na.rm = TRUE), median(r[, "near"])))
+}
+quad <- function(n, b, f = ~ x + I(x^2), mu = 10) function() { x <- rnorm(n, mu, 1); one(pk_sim_occupancy(n, 5, psi = plogis(b * (x - mu)), p = 0.5), f, data.frame(x = x)) }
+two <- function(n, b) function() { x <- rnorm(n); w <- rnorm(n); one(pk_sim_occupancy(n, 5, psi = plogis(b * x), p = 0.5), ~ x + w, data.frame(x = x, w = w)) }
+lin <- function(n, b, v = 5) function() { x <- rnorm(n); one(pk_sim_occupancy(n, v, psi = plogis(b * x), p = 0.5), ~x, data.frame(x = x)) }
+set.seed(201); run("linear truth 2.5, fitted x + x^2, 150 sites", quad(150, 2.5))
+set.seed(202); run("linear truth 2.5, fitted x + x^2, 300 sites", quad(300, 2.5))
+set.seed(203); run("linear truth 2.5, fitted x + x^2, 1000 sites", quad(1000, 2.5))
+set.seed(204); run("linear truth 2.5, fitted poly(x, 2), 300 sites", quad(300, 2.5, ~ poly(x, 2)))
+set.seed(205); run("linear truth 1.5, fitted x + x^2, 300 sites", quad(300, 1.5))
+set.seed(206); run("truth 3 x, fitted x + w (w noise), 150 sites", two(150, 3))
+set.seed(207); run("truth 3 x, fitted x + w (w noise), 300 sites", two(300, 3))
+set.seed(208); run("truth 2.5 x, fitted x, 300 sites", lin(300, 2.5))
+set.seed(209); run("truth 4 x, fitted x, 150 sites", lin(150, 4))
+set.seed(210); run("truth 4 x, fitted x, 1000 sites", lin(1000, 4))
+set.seed(211); run("truth 6 x, fitted x, 300 sites", lin(300, 6))
+```

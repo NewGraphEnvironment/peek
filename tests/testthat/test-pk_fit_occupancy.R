@@ -529,7 +529,7 @@ test_that("with a factor, the headline row is the value at the mean of the desig
   expect_false(anyNA(fit$estimates[interval]))
 })
 
-test_that("a factor level detected at every visit is flagged by its fitted values, and detection has no interval", {
+test_that("a factor level detected at every visit is flagged by its fitted values, and loses its own interval", {
   skip_if_not_installed("unmarked")
   set.seed(42)
   pass <- matrix(as.character(rep(1:3, each = 150)), 150, 3)
@@ -539,17 +539,19 @@ test_that("a factor level detected at every visit is flagged by its fitted value
   # the headline row, 0.95, does not see it
   expect_length(flagged(fit, "boundary"), 0)
   expect_identical(flagged(fit, "boundary_fitted"), "p")
-  expect_true(all(is.na(fit$estimates[2, interval])))
-  expect_false(anyNA(fit$estimates[1, interval]))
   each <- predict(fit, data.frame(pass = c("1", "2", "3")), parameter = "p")
   expect_false(anyNA(each$estimate))
   expect_gt(each$estimate[1], 0.99)
-  expect_true(all(is.na(each[interval])))
+  # the pass that ran away has no interval; the other two are sound and keep theirs
+  expect_true(all(is.na(each[1, interval])))
+  expect_false(anyNA(each[2:3, interval]))
+  # the row of estimates is not itself at 0 or 1, so it is the fit's to report
+  expect_false(anyNA(fit$estimates[interval]))
   # occupancy is not flagged, and predict() says so
   expect_false(anyNA(predict(fit)[interval]))
 })
 
-test_that("a covariate that splits the sites is flagged, and occupancy has no interval", {
+test_that("a covariate that splits the sites is flagged, and occupancy on either side has no interval", {
   skip_if_not_installed("unmarked")
   set.seed(21)
   n_flagged <- 0L
@@ -565,9 +567,9 @@ test_that("a covariate that splits the sites is flagged, and occupancy has no in
   }
   # measured: all 20, and 199 of the first 200. Where the search stops differs by platform.
   expect_gte(n_flagged, 18L)
-  expect_true("psi" %in% flagged(first))
   expect_false("p" %in% flagged(first))
-  expect_true(all(is.na(first$estimates[1, interval])))
+  # the row of estimates has no interval exactly when its own boundary row fails
+  expect_identical(all(is.na(first$estimates[1, interval])), "psi" %in% flagged(first, "boundary"))
   expect_false(anyNA(first$estimates[2, interval]))
   at <- predict(first, data.frame(elev = c(-1, 1)))
   expect_false(anyNA(at$estimate))
@@ -607,16 +609,28 @@ test_that("a factor level with the species at every one of its few sites is flag
     expect_identical(flagged(fit, "boundary_fitted"), "psi")
     each <- predict(fit, data.frame(hab = c("a", "b")))
     expect_gt(each$estimate[2], 0.99)
-    expect_true(all(is.na(each[interval])))
+    expect_true(all(is.na(each[2, interval])))
+    expect_false(anyNA(each[1, interval]))
   }
 })
 
-test_that("a sound quadratic in a covariate far from zero is not flagged", {
+test_that("a steep effect fitted with a quadratic: its tail is flagged, and only the tail loses its interval", {
   skip_if_not_installed("unmarked")
   set.seed(45)
-  x <- stats::rnorm(150, 10, 1)
-  y <- pk_sim_occupancy(150, 5, psi = stats::plogis(0.8 * (x - 10)), p = 0.5)
+  x <- stats::rnorm(300, 10, 1)
+  y <- pk_sim_occupancy(300, 5, psi = stats::plogis(2.5 * (x - 10)), p = 0.5)
   fit <- pk_fit_occupancy(y, psi = ~ x + I(x^2), site = data.frame(x = x), nsim = 0)
-  expect_length(flagged(fit), 0)
+  # sound, and with sites fitted within 0.01 of 0 or 1 that the data do not pin down
+  expect_length(flagged(fit, "boundary"), 0)
+  expect_identical(flagged(fit, "boundary_fitted"), "psi")
   expect_false(anyNA(fit$estimates[interval]))
+  at <- predict(fit, data.frame(x = c(min(x), 10, max(x))))
+  expect_false(anyNA(at[2, interval]))
+  expect_true(anyNA(at[c(1, 3), "lower"]))
+  # every prediction with no interval is itself near 0 or 1
+  all_sites <- predict(fit, data.frame(x = x))
+  blank <- is.na(all_sites$lower)
+  expect_gt(sum(blank), 0)
+  expect_lt(mean(blank), 0.5)
+  expect_true(all(pmin(all_sites$estimate, 1 - all_sites$estimate)[blank] < 0.01))
 })

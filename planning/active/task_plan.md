@@ -28,10 +28,13 @@ Owner, 2026-11-16, each the recommended option:
 
 Mine, approved with this plan:
 
-- **Decision 1 covers a failed slope too.** A parameter with any failed boundary row, headline
-  or fitted, has `NA` for `se`, `lower` and `upper` in its `estimates` row and in every
-  `predict()` row for that parameter. A sound fit keeps its intervals at predictions near 0 or
-  1, since a steep real effect puts sites there.
+- **A failed `boundary_fitted` row blanks the values that are stuck, not the parameter**
+  (the owner's third answer, 2026-11-16, after code-check round 2: the plan first had a
+  parameter with any failed boundary row lose every interval, and a sound steep effect fitted
+  with a quadratic then lost all of them in 29 of 60 fits at 150 sites). A parameter whose
+  headline `boundary` row fails has `NA` for `se`, `lower` and `upper` in its `estimates` row
+  and every `predict()` row. Otherwise `predict()` holds each value it returns to the row's
+  rule, at the level asked for, and blanks the ones that are themselves stuck.
 - **The fitted values are a check of their own name, `boundary_fitted`**, returned by
   `pk_diag_boundary()` after the headline rows: one row per parameter whose formula has a
   covariate, `value` the smallest ratio of a fitted logit to its standard error among fitted

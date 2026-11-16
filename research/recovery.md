@@ -164,7 +164,7 @@ Decided at #19's gate (owner, 2026-11-16). Before it, a fit at a boundary printe
 error near zero beside an interval of nearly the whole scale, and with covariates the boundary
 check read one value a parameter.
 
-- **A parameter the boundary check flags keeps its estimate and has no standard error and no
+- **An estimate the boundary check flags keeps its value and has no standard error and no
   interval**, in `fit$estimates` and from `predict()`. The coefficient table keeps what the
   search returned. That holds on every platform; whether such a fit had an interval used to
   turn on the sign of an eigenvalue near zero.
@@ -172,6 +172,9 @@ check read one value a parameter.
   parameter with a covariate). A fitted value within 0.01 of 0 or 1 fails when its interval,
   at the fit's level, reaches past one half: its logit is under 1.96 standard errors from
   zero at 95%. Both numbers are ones the fit already had.
+- **A failed `boundary_fitted` row takes the interval from the values that are stuck, not from
+  the parameter.** `predict()` holds each value it returns to the same rule. A level of a
+  factor that has run away has no interval and the other levels keep theirs.
 
 The rule was the second tried. The first, a slope's standard error times the standard
 deviation of its column of the design held to 4.6, caught a continuous covariate that splits
@@ -204,7 +207,7 @@ the level's share of the survey. Fits flagged, of 60 seeded surveys a row (30 at
 | sound, `p ~ pass`, first pass at 0.97, 600 sites | 60 | 0 | 0 | 0 |
 
 So the rule kept flags 649 of 660 fits that have run away and 3 of the 520 in the rows marked
-sound, 2 of which are fits the headline row flags too. Two things it does not do:
+sound, 2 of which are fits the headline row flags too. Three things to know of it:
 
 - **It misses a runaway level in a large survey about one time in three**: 9 of 30 at 2,000
   sites. There the search stops at a detection of 0.9999 or so with a standard error small
@@ -213,7 +216,16 @@ sound, 2 of which are fits the headline row flags too. Two things it does not do
 - **It flags a steep real slope in a small survey**: 5 of 60 at a slope of 3 on 60 sites,
   where some estimates of the slope reach 177. Those surveys are nearly split.
 
-**Produced by** two probes run for #19 on seeded surveys, whose code and full output are in the
+- **It flags a sound steep effect fitted with more terms than it needs.** With a true slope of
+  2.5 fitted as `x + I(x^2)`, the row failed in 29 of 60 fits at 150 sites, 12 of 60 at 300 and
+  1 of 60 at 1,000, and in 15 of 60 with `poly(x, 2)` at 300; with a true slope of 1.5, none of
+  60. A site in the tail is fitted near 0 or 1 with a wide interval, and the flag is true of
+  that site. Fitted with the slope alone, or with a second covariate that does nothing, a steep
+  effect did not fail in any of 360 fits (slopes of 2.5 to 6, 150 to 1,000 sites). This is why
+  the row blanks values and not the parameter: the first build blanked every interval of a
+  flagged parameter, and the owner changed that on these numbers (2026-11-16).
+
+**Produced by** three probes run for #19 on seeded surveys, whose code and full output are in the
 issue's findings, archived under `planning/archive/` with issue 19. The `split` design above is
 the first row of the table made permanent: tested live and logged.
 

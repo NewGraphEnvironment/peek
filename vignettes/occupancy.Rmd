@@ -515,9 +515,10 @@ knitr::kable(
   and occupancy is fitted against elevation. No slope is steep enough, so the search runs until
   it is stopped and the occupancy it returns for a site is not a measurement. The single
   occupancy row is flagged in `r pct(split_head)` of these fits. The `boundary_fitted` check
-  reads every site and flags `r pct(split_fitted)`, and those fits return occupancy with no
-  interval. The same happens to one level of a factor when the species was found at every site
-  of that level. Detection is still estimated well. This survey is not in the table above,
+  reads every site and flags `r pct(split_fitted)`, and `predict()` then returns a site's
+  occupancy on either side with no interval. The same happens to one level of a factor when the
+  species was found at every site of that level: that level has no interval, and the others
+  keep theirs. Detection is still estimated well. This survey is not in the table above,
   which is about occupancy, and here there is no single occupancy to hold against a truth.
 - **The goodness-of-fit check catches a badly wrong model and often misses a moderately wrong
   one.** Where the model is right it rejects `r pct(g_holds)` of surveys, about the 5% it is

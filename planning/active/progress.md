@@ -68,3 +68,11 @@
   "above the mean elevation" now reads the design's own value; "eight checks of nine"; two
   test margins; and the blanking moved into `fit_checked()`, the one last step a
   `pk_fit_*()` calls, so a copied model cannot miss it. The logged run is owed again.
+- Round 2 (21:39 to 21:47 UTC, `review-round2.md`): three findings. Two in `R/`, both fixed
+  with tests: `predict()` with no rows of `newdata` raised on a flagged fit; a coefficient
+  that is not a finite number raised in the `boundary_fitted` row. The third, a quadratic
+  test no mutation could redden, led to a measurement (`findings.md`): the kept rule fails a
+  sound steep effect fitted with a quadratic in 29 of 60 fits at 150 sites, and the plan
+  blanked the whole parameter for it. Owner's third answer: blank per row. Built:
+  `fitted_ratio()` is the one rule, read by the check and by `predict()`;
+  `boundary_flagged()` reads the headline rows only. 93 mutation rows.

@@ -19,6 +19,26 @@ wald_logit <- function(eta, se_eta, level) {
 # boundary reports none of them (`boundary_flagged()`).
 interval_cols <- c("se", "lower", "upper")
 
+# Rows of estimates with those columns emptied: every row, or the rows `which` is TRUE for.
+# However many rows there are, none included.
+no_interval <- function(rows, which = rep(TRUE, nrow(rows))) {
+  for (k in interval_cols) rows[[k]][which] <- NA_real_
+  rows
+}
+
+# For fitted values on the logit scale, the ratio the boundary check reads: a fitted logit over
+# its standard error, for each value within `distance` of 0 or 1, and `NA` for the rest. A
+# value that is not a finite number, or has no standard error, is read with a ratio of 0. The
+# check on a fit and `predict()` both read it here, so a row is judged one way.
+fitted_ratio <- function(eta, se_eta, distance) {
+  lost <- !is.finite(eta)
+  near <- lost | pmin(stats::plogis(eta), stats::plogis(-eta)) < distance
+  z <- abs(eta) / se_eta
+  z[is.na(z) | lost] <- 0
+  z[!near] <- NA_real_
+  z
+}
+
 # The same interval left on the link scale, for the coefficient table.
 wald_link <- function(eta, se_eta, level) {
   z <- stats::qnorm(1 - (1 - level) / 2)

@@ -92,7 +92,7 @@ coefficient has no finite maximum, fitted by software that returned one anyway:
 *What peek does.* The interval is the logit-scale interval with its ends carried back to
 probabilities (`R/utils.R:13`), so it stays inside 0 and 1. The `se` column is moved across by
 the delta method (`R/utils.R:12`). A coefficient gets the plain interval on the logit scale
-(`R/utils.R:26`). The level defaults to 0.95 (`R/pk_fit_occupancy.R:101`).
+(`R/utils.R:46`). The level defaults to 0.95 (`R/pk_fit_occupancy.R:101`).
 
 *Where it stands.* Taking the interval on the logit scale is **aligned**: it is the book's
 approximation on the scale where it is better, and on the six standard designs it covers the
@@ -100,8 +100,8 @@ truth in 0.942 to 0.966 of fits. At a boundary the row did not stand. A fit with
 at 1 printed a standard error of 0.0009 beside an interval from nearly 0 to 1 (measured on the
 example in `?pk_diag_boundary`): the delta method multiplies by a slope that goes to zero
 there, and the logit estimate behind both is 10.7 with a standard error of 38, which is
-where the optimiser stopped. By the passage above neither column is a measurement, so a
-parameter the boundary check flags now keeps its estimate and reports neither (#19):
+where the optimiser stopped. By the passage above neither column is a measurement, so an
+estimate the boundary check flags now keeps its value and reports neither (#19):
 **aligned**. And one interval at 95% is a habit the book declines to defend:
 
 > "It is not easy to defend the choice of 95% (5%), outside of pleas to convention." (mcelreath2020StatisticalRethinking, p. 56)
@@ -121,7 +121,7 @@ fitted logits carried back to a probability. It does not depend on how the desig
 For a factor it is a value no visit has: with a detection for each of three passes, the row
 reported 0.306 where the passes were 0.529, 0.253 and 0.184 and the mean of the fitted values
 was 0.322 (one seeded survey, measured for this review). The boundary check's first rows
-read that row (`R/pk_diag_boundary.R:75`), and a row added by #19 reads every fitted value.
+read that row (`R/pk_diag_boundary.R:83`), and a row added by #19 reads every fitted value.
 The truth a fit is held to in recovery is the
 parameter a survey was simulated from (`R/recovery-occupancy.R:39`).
 
@@ -192,7 +192,7 @@ setting: the variance and the correlation of a hierarchical model (BDA3 ch. 13, 
 That second passage is an analogy here, not the case.
 
 *What peek does.* Maximum likelihood with no penalty (`R/pk_fit_occupancy.R:298`). An
-estimate within 0.01 of 0 or 1 fails the boundary check (`R/pk_diag_boundary.R:71`). On the
+estimate within 0.01 of 0 or 1 fails the boundary check (`R/pk_diag_boundary.R:79`). On the
 hard design with low detection and few visits, 0.2815 of fits fail it, occupancy is biased
 +0.122 over all fits, and among the fits with no failed check it is biased -0.027.
 
@@ -328,7 +328,7 @@ failed check is over every check but that one: also **should change**.
 calls it the selection-distortion effect (Rethinking ch. 6, p. 161).
 
 *What peek does.* Nothing is dropped: a failed check is a row on the fit
-(`R/fit-object.R:70`), with the value it found and the limit beside the verdict
+(`R/fit-object.R:71`), with the value it found and the limit beside the verdict
 (`R/fit-object.R:42`). Recovery reports every quantity twice, over all fits and among the
 fits with no failed check (`R/recovery.R:79`), and the bar is on all fits.
 
@@ -434,14 +434,14 @@ design or differs cites a page; `differs by design` names where the decision is 
 | choice | where | what it does, against the books | verdict |
 |---|---|---|---|
 | `interval_wald_logit` | `R/utils.R:13` | The interval is the logit-scale normal interval with its ends carried back, so it stays inside 0 and 1: the quadratic approximation (Rethinking ch. 2, p. 44) on the scale where it is better (BDA3 ch. 4, p. 84), where on the probability scale it gives weight to a value the data rule out (Rethinking ch. 2, p. 43). Coverage 0.942 to 0.966 on standard designs. | aligned |
-| `se_delta` | `R/utils.R:12` | The `se` column is the logit standard error times a slope that goes to zero at 0 and 1, so at a boundary it would print a value near zero beside an interval of nearly the whole scale. Neither is a measurement there: both are where the optimiser stopped (BDA3 ch. 16, p. 412). So a parameter the boundary check flags keeps its estimate and reports no standard error and no interval, from the fit and from `predict()`; the coefficient table keeps both (owner, 2026-11-16, #19). | aligned |
-| `interval_coefficient` | `R/utils.R:26` | A coefficient gets the plain normal interval on the logit scale, the scale it was estimated on (Rethinking ch. 2, p. 42). | aligned |
+| `se_delta` | `R/utils.R:12` | The `se` column is the logit standard error times a slope that goes to zero at 0 and 1, so at a boundary it would print a value near zero beside an interval of nearly the whole scale. Neither is a measurement there: both are where the optimiser stopped (BDA3 ch. 16, p. 412). So an estimate the boundary check flags keeps its value and reports no standard error and no interval, from the fit and from `predict()`, as does a prediction that is itself stuck at 0 or 1; the coefficient table keeps both (owner, 2026-11-16, #19). | aligned |
+| `interval_coefficient` | `R/utils.R:46` | A coefficient gets the plain normal interval on the logit scale, the scale it was estimated on (Rethinking ch. 2, p. 42). | aligned |
 | `interval_level` | `R/pk_fit_occupancy.R:101` | Intervals default to 0.95. One interval at that level is a convention the book declines to defend, and it suggests several nested ones (Rethinking ch. 3, p. 56). `level` is an argument. | differs |
 | `interval_missing` | `R/utils.R:9` | A standard error that is not finite gives an estimate with no interval, not a made one: the curvature could not be computed (Rethinking ch. 2, p. 44), and recovery counts it as not covering. | aligned |
 | `estimate_at_mean` | `R/pk_fit_occupancy.R:227` | With covariates the `estimates` row is the mean of the fitted logits carried back to a probability: for a factor a value no visit has, and not the mean of the fitted values (0.306 against 0.322 in one fit). It does not depend on how the design is coded. A convention, documented, and the wrapped package's; BDA3 ch. 8, p. 202 gives the case for an estimand defined on units. No recovery target holds this row when a formula has covariates. Kept, with what it is said where the fit is documented: owner, 2026-11-16, #19. | differs by design |
 | `likelihood_no_prior` | `R/pk_fit_occupancy.R:298` | Maximum likelihood with no penalty, so an estimate can be 0 or 1: the mode under a flat prior (Rethinking ch. 2, p. 44), where Rethinking's standing advice is a prior that slows learning (Rethinking ch. 7, p. 214) and BDA3's for a logistic coefficient is a weak prior that keeps the estimate finite (BDA3 ch. 16, p. 412). Decided: owner, 2026-11-16, #18. | differs by design |
-| `boundary_limit` | `R/pk_diag_boundary.R:71` | `boundary` fails an estimate within 0.01 of 0 or 1. The right flag: an estimate there and its standard error are where the optimiser stopped (BDA3 ch. 16, p. 412), and a mode at the edge is a poor summary of a skewed likelihood (BDA3 ch. 13, p. 313). 0.2815 of low-detection fits fail it. | aligned |
-| `boundary_reads_headline` | `R/pk_diag_boundary.R:75` | The `boundary` rows read the `estimates` row, which with covariates is one value a parameter and does not see a slope or a factor level that has run away, as under separation (BDA3 ch. 16, p. 412). So a parameter with a covariate has a second row, `boundary_fitted`, which reads every fitted value: one within the same distance of 0 or 1 whose interval, at the fit's level, reaches past one half fails. It reads fitted values and not coefficients, so it does not depend on how a design is coded (owner, 2026-11-16, #19; the rule and what it was measured to catch are in `research/recovery.md`). | aligned |
+| `boundary_limit` | `R/pk_diag_boundary.R:79` | `boundary` fails an estimate within 0.01 of 0 or 1. The right flag: an estimate there and its standard error are where the optimiser stopped (BDA3 ch. 16, p. 412), and a mode at the edge is a poor summary of a skewed likelihood (BDA3 ch. 13, p. 313). 0.2815 of low-detection fits fail it. | aligned |
+| `boundary_reads_headline` | `R/pk_diag_boundary.R:83` | The `boundary` rows read the `estimates` row, which with covariates is one value a parameter and does not see a slope or a factor level that has run away, as under separation (BDA3 ch. 16, p. 412). So a parameter with a covariate has a second row, `boundary_fitted`, which reads every fitted value: one within the same distance of 0 or 1 whose interval, at the fit's level, reaches past one half fails. It reads fitted values and not coefficients, so it does not depend on how a design is coded (owner, 2026-11-16, #19; the rule and what it was measured to catch are in `research/recovery.md`). | aligned |
 | `two_starts` | `R/pk_fit_occupancy.R:321` | Fitted from two starts; the default's fit kept unless the other is better by more than `0.001` in log-likelihood; a start that errors is dropped. Running a mode-finder from more than one start, to be sure of the mode found, is the book's practice (BDA3 ch. 13, p. 311), and a failed run heading for the edge is its description of what was found (BDA3 ch. 13, p. 313). Recorded in `research/recovery.md`. | aligned |
 | `start_from_data` | `R/pk_fit_occupancy.R:289` | The second start is a crude estimate from the data: the share of sites with a detection and the detection rate there (BDA3 ch. 13, p. 312). | aligned |
 | `optimiser_code` | `R/pk_diag_convergence.R:44` | `optimiser` fails unless the optimiser's own code is 0. Neither book treats a convergence code; peek measured that a code of 0 does not show a fit is right. | outside the books |
@@ -456,7 +456,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `gof_alpha` | `R/pk_diag_gof.R:42` | `gof` passes at 0.05 or above, and only a large statistic fails. The book reads both tails, and offers 0.05 to 0.95 as a reasonable range (BDA3 ch. 6, p. 150 and BDA3 ch. 6, p. 151). peek's number is a calibrated classical test, 0.040 rejected where the model holds, not the posterior quantity the book's caution about accepting a model is written for. | differs |
 | `gof_chat` | `R/pk_diag_gof.R:64` | c-hat, the statistic over its simulated mean, is printed in the note and used for nothing. Neither book has it. | outside the books |
 | `diag_pass_fail` | `R/fit-object.R:42` | Every check is a pass or a fail against a fixed limit, with the value and the limit kept beside it. Five of the nine are exact conditions (a code and four counts); three are cuts on a continuous value (the eigenvalue, and each estimate's distance from 0 or 1), at limits neither book sets; for the one that is a test, the book reads its size and what it says of the model (BDA3 ch. 6, p. 150). A fit with covariates has one more cut for each parameter that has them. A pass does not say an estimate is sound, and the column keeps its name with that said where the fit is documented (owner, 2026-11-16, #19). | differs |
-| `diag_with_every_fit` | `R/fit-object.R:70` | Every fit comes back with its checks; a failed one is a row and stops nothing. Checking a fit after it is made is the practice (Rethinking ch. 3, p. 61), and a failed check is not the end of an analysis (BDA3 ch. 6, p. 151). | aligned |
+| `diag_with_every_fit` | `R/fit-object.R:71` | Every fit comes back with its checks; a failed one is a row and stops nothing. Checking a fit after it is made is the practice (Rethinking ch. 3, p. 61), and a failed check is not the end of an analysis (BDA3 ch. 6, p. 151). | aligned |
 | `bar` | `R/recovery.R:23` | A standard design must show a mean error within 0.02 and a 95% interval covering in at least 0.90 of fits: recovery of known values (Rethinking ch. 3, p. 61), by errors and coverage (BDA3 ch. 10, p. 270), a frequency evaluation both books use (BDA3 ch. 4, p. 91). | aligned |
 | `bar_mean_error` | `R/recovery.R:81` | Bias is the mean error on the probability scale: the book's zero-mean check (BDA3 ch. 10, p. 270). Spread is not held; BDA3 ch. 4, p. 92 defines efficiency by mean squared error. | aligned |
 | `bar_coverage` | `R/recovery.R:78` | Coverage is the share of intervals holding the truth; a missing interval is a miss, and a fit flagged at a boundary has none. The bar is a floor below the level the interval claims, with no ceiling, where the classical definition is at least the claimed level (BDA3 ch. 4, p. 92) and the book's check is the correct coverage (BDA3 ch. 10, p. 270). On the low-detection design 0.635 over all fits, 0.883 among the rest. A floor, not a claim of 95%: owner, 2026-11-15, #3's gate. | differs by design |
@@ -547,9 +547,10 @@ apply in full: fit from more than one start, one of them a crude estimate from t
 check the curvature (`two_starts`, `start_from_data`, `hessian_limit`). It is the only other
 model with covariates, on three parameters, and what it copies there is settled (#19): the
 headline row stays the value at the mean of the design, the boundary check reads every fitted
-value of each parameter, and a parameter it flags reports no standard error and no interval
+value of each parameter, and an estimate it flags reports no standard error and no interval
 (`estimate_at_mean`, `boundary_reads_headline`, `se_delta`); its hard case with DNA in nearly
-every sample is a boundary, so those rows will have no interval. It
+every sample is a boundary, so those rows will have no interval. Each of its fit functions ends
+in `fit_checked()`, which is where that happens. It
 has two unseen states where occupancy has one, so decide at its gate what the fit gives back
 for each (`no_site_state`). With one sample a site the likelihood is flat between occupancy
 and DNA in a sample, which its planned sample check is right to flag (`sample_checks`).
