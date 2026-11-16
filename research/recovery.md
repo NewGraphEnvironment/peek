@@ -58,15 +58,16 @@ start").
 | `covariates` | standard | psi at elev 1 | 0.731 | +0.007 | 0.002 | 0.956 | yes | 0.000 | +0.007 | 0.956 |
 | `covariates` | standard | p at 2 days | 0.200 | -0.001 | 0.001 | 0.942 | yes | 0.000 | -0.001 | 0.942 |
 | `covariates` | standard | p at 7 days | 0.347 | -0.001 | 0.001 | 0.955 | yes | 0.000 | -0.001 | 0.955 |
-| `low_p` | hard | psi | 0.500 | +0.122 | 0.007 | 0.916 | no | 0.283 | -0.027 | 0.883 |
+| `low_p` | hard | psi | 0.500 | +0.122 | 0.007 | 0.635 | no | 0.283 | -0.027 | 0.883 |
 | `low_p` | hard | p | 0.100 | +0.007 | 0.001 | 0.722 | no | 0.283 | +0.032 | 0.947 |
-| `small` | hard | psi | 0.500 | +0.039 | 0.004 | 0.986 | no | 0.018 | +0.031 | 0.986 |
+| `small` | hard | psi | 0.500 | +0.039 | 0.004 | 0.969 | no | 0.018 | +0.031 | 0.986 |
 | `small` | hard | p | 0.300 | -0.006 | 0.002 | 0.963 | yes | 0.018 | -0.003 | 0.979 |
-| `rare` | hard | psi | 0.100 | +0.030 | 0.003 | 0.978 | no | 0.016 | +0.016 | 0.978 |
+| `rare` | hard | psi | 0.100 | +0.030 | 0.003 | 0.964 | no | 0.016 | +0.016 | 0.978 |
 | `rare` | hard | p | 0.300 | -0.006 | 0.003 | 0.945 | yes | 0.016 | -0.001 | 0.960 |
-| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.052 | no | 0.117 | +0.243 | 0.033 |
-| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.551 | no | 0.117 | -0.095 | 0.598 |
-| `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.995 | no | 0.004 | +0.056 | 0.995 |
+| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.029 | no | 0.117 | +0.243 | 0.033 |
+| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.528 | no | 0.117 | -0.095 | 0.598 |
+| `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.991 | no | 0.004 | +0.056 | 0.995 |
+| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.948 | yes | 1.000 |  |  |
 | `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | +0.002 | 0.954 |
 | `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | +0.002 | 0.950 |
 | `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | +0.001 | 0.950 |
@@ -88,6 +89,7 @@ What each design is, from the designs themselves (`R/recovery-occupancy.R`):
 | `rare` | hard | A rare species: 175 sites, 3 visits, psi 0.1, p 0.3 |
 | `closure` | hard | Closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, each site's state redrawn before a visit with probability 0.3 |
 | `falling_p` | hard | Detection falling by pass, fitted with one p: 150 sites, psi 0.7, p 0.6, 0.4, 0.2 |
+| `split` | hard | A covariate that splits the sites: 80 sites, 4 visits, p 0.9, the species at every site with elev above 0 and at no other, fitted with psi ~ elev |
 | `falling_p_by_pass` | standard | Detection falling by pass, fitted with a p for each pass: 150 sites, psi 0.7, p 0.6, 0.4, 0.2 |
 <!-- end table -->
 
@@ -139,6 +141,9 @@ Which checks failed, where any did:
 | `falling_p` | hessian | 0.001 |
 | `falling_p` | standard_errors | 0.001 |
 | `falling_p` | boundary: psi | 0.004 |
+| `split` | optimiser | 0.949 |
+| `split` | boundary: psi | 0.658 |
+| `split` | boundary_fitted: psi | 1.000 |
 | `falling_p_by_pass` | boundary: psi | 0.001 |
 <!-- end table -->
 

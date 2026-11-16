@@ -81,7 +81,7 @@ rule's limit is 4.6, fixed above before any run at it.
 - [x] `R/pk_diag_boundary.R`: the headline rows as now, then the `boundary_fitted` rows, from the fit's coefficients, covariance and designs; the default `distance = 0.01` stays the one place that number is written
 - [x] `R/pk_fit_occupancy.R`: after the diagnostics are made, a parameter with a failed boundary row has `se`, `lower` and `upper` set to `NA` in `fit$estimates` (one internal helper in `R/fit-object.R`, read by `predict()` too); `occupancy_core()` keeps returning what the goodness-of-fit refit needs
 - [x] `R/fit-object.R`: `predict.pk_fit()` reads the fit's boundary rows and returns no `se` or interval for such a parameter, with and without `newdata`
-- [ ] Phase 1's tests pass; the whole suite passes (`devtools::test()`, recovery tests included)
+- [x] Phase 1's tests pass; the whole suite passes (`devtools::test()`, recovery tests included)
 
 ## Phase 3: Documentation in the functions
 
@@ -95,7 +95,7 @@ rule's limit is 4.6, fixed above before any run at it.
 - [x] `R/recovery-occupancy.R`: the hard design `split` (80 sites, 4 visits, detection 0.9, occupied where `elev > 0`), its facts written once, with detection as its target
 - [x] `tests/testthat/test-recovery-occupancy.R`: `split` in the hard list, asserting the share of fits `boundary_fitted` flags against the share the headline row flags, as measured on 1,000 surveys; no threshold moved on any existing design
 - [x] `data-raw/recovery_mutate.R`: rows for the interval kept at a boundary, the fitted-value row dropped, always passing, ignoring the interval, the level, the distance or a missing standard error, and `predict()` keeping an interval; each names the tests that must notice it
-- [ ] Commit, then run `data-raw/recovery_run.R` (2,000 surveys a design; it refuses if a standard design misses the bar) and `data-raw/recovery_tables.R`: `research/recovery*.csv`, the bundle and the log under `data-raw/logs/recovery_run/`
+- [x] Commit, then run `data-raw/recovery_run.R` (2,000 surveys a design; it refuses if a standard design misses the bar) and `data-raw/recovery_tables.R`: `research/recovery*.csv`, the bundle and the log under `data-raw/logs/recovery_run/`
 - [ ] Run `data-raw/recovery_mutate.R` (48 minutes on 2026-11-16), and read its list of tests no row turned red; nothing under `R/`, `tests/` or `data-raw/` is edited while either run is in flight
 
 ## Phase 5: What is known, and the article

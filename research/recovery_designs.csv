@@ -9,4 +9,5 @@
 "occupancy","rare","hard","A rare species: 175 sites, 3 visits, psi 0.1, p 0.3"
 "occupancy","closure","hard","Closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, each site's state redrawn before a visit with probability 0.3"
 "occupancy","falling_p","hard","Detection falling by pass, fitted with one p: 150 sites, psi 0.7, p 0.6, 0.4, 0.2"
+"occupancy","split","hard","A covariate that splits the sites: 80 sites, 4 visits, p 0.9, the species at every site with elev above 0 and at no other, fitted with psi ~ elev"
 "occupancy","falling_p_by_pass","standard","Detection falling by pass, fitted with a p for each pass: 150 sites, psi 0.7, p 0.6, 0.4, 0.2"

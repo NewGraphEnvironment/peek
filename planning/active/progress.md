@@ -43,4 +43,12 @@
   `pk_diag_boundary()` returns `boundary_fitted` rows, `x_sd` is gone from the designs, the
   tests and mutation rows are rewritten (91 rows). `split` on 1,000 surveys: `boundary_fitted:
   psi` 1.000, `boundary: psi` 0.649; `covariates` and `falling_p_by_pass` unchanged.
-- Next: the logged run (`20261116_03_...`), then the mutation table
+- Logged run at `b395688`, 21:09 to 21:25 UTC, 0 errors, every standard design inside the bar
+  (`data-raw/logs/recovery_run/20261116_03_recovery_run_occupancy.txt`). Standard designs:
+  largest bias 0.007, lowest coverage 0.942, flagged at most 0.0005. Occupancy coverage that
+  moved: `low_p` 0.9165 to 0.6350, `small` 0.986 to 0.9685, `rare` 0.9775 to 0.9635,
+  `closure` 0.0525 and 0.5515 to 0.0290 and 0.5280, `falling_p` 0.9945 to 0.9905,
+  `falling_p_by_pass` 0.954 to 0.9535. `split`: `boundary_fitted: psi` 1.000, `boundary: psi`
+  0.658, `optimiser` 0.949; detection bias -0.00002, coverage 0.948. The plan review's own
+  2,000-survey probe gave the same coverages. Bundle tests pass (4 of 4).
+- Next: the mutation table, then Phase 5
