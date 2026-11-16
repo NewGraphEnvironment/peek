@@ -77,4 +77,6 @@ Wrong turns, kept:
       knowledge#216 lands, if it has not by Phase 5 (carried in peek#8 and knowledge#216).
 - The four model issues, in order: multi-scale, removal, overlap, richness.
 
-Closed by: the pull request for #3 from branch `3-models-that-show-they-recover-the-truth`
+Review copy: https://claude.ai/artifact/EQ93yRG37wTC4YUczzuqcf (vignettes/occupancy.Rmd)
+
+Closed by: PR #16
