@@ -1048,9 +1048,9 @@ re-run before they fix it is refused the same way.
 *6 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 ## A timed-out run reads `cancelled`
-Read a `cancelled` run's annotations before calling it superseded: its job ids from `gh run view <id> --json jobs --jq '.jobs[].databaseId'`, then `gh api repos/<o>/<r>/check-runs/<job id>/annotations`. A timeout says "The job has exceeded the maximum execution time", and its `--log-failed` is empty. A fine-grained token has no Checks permission, so it cannot read annotations: read the runs instead (`gh api 'repos/<o>/<r>/actions/workflows/<id>/runs?created=%3C%3D<updated_at>&per_page=100'`). The cancel was superseded when another run of its workflow, not from a pull request, was created or started in its last 5 minutes (a group that does not cancel in progress leaves an earlier one waiting); otherwise it was a timeout or a hand cancel (soul#826).
+Read a `cancelled` run's annotations before calling it superseded: its job ids from `gh run view <id> --json jobs --jq '.jobs[].databaseId'`, then `gh api repos/<o>/<r>/check-runs/<job id>/annotations`. A timeout says "The job has exceeded the maximum execution time", and its `--log-failed` is empty. A fine-grained token has no Checks permission, so it cannot read annotations: read the runs instead (`gh api 'repos/<o>/<r>/actions/workflows/<id>/runs?created=%3C%3D<updated_at>&per_page=100'`). The cancel was superseded when another run of its workflow, not from a pull request, was created or started in its last 5 minutes (a group that does not cancel in progress leaves an earlier one waiting); otherwise it was a timeout or a hand cancel.
 
-*5 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+*7 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 ## R workflows live in NewGraphEnvironment/flows
 Change a runner, timeout or step there and fast-forward `v1`; a workflow marked at its top as its own is changed in its repo. Re-run all jobs: re-run failed reuses the old copy.
@@ -1081,13 +1081,13 @@ concurrency:
 
 **It fails in the quiet direction.** A cancelled run reports `cancelled`, not `failure`, so
 two platforms that never ran look like two superseded by a newer push, and nothing says the
-coverage was lost. `/gh-pr-merge` step 10 read it as `⊘ superseded` until soul#826; with no other
-run arriving during it, it now reads `✗`, but the status column does not.
+coverage was lost. `/gh-pr-merge` step 10 reads it as `✗` when no other run of its workflow
+arrived in its last 5 minutes, but the status column does not.
 
 The entries above concern cancellation **between pushes**, which is the behaviour you
 want. This is cancellation **within one push**, which is never what you want.
 
-*10 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
+*11 lines of evidence for this rule are in `conventions/ci-monitoring.md`.*
 
 
 ## A push `paths:` filter skips an empty commit, and dispatch and schedule run only from the default branch
@@ -2490,7 +2490,7 @@ The repos most work routes to: compass (why), soul (how), compost (who), rtj (wh
 
 **Adaptive management:** Conventions evolve from real project work, not theory. When a pattern is learned or refined during project work, propagate it back to soul so all projects benefit. The `/claude-md-init` skill builds each project's `CLAUDE.md` from soul conventions.
 
-**Promoting a convention means deleting the local copy, in the same commit.** A repo-local section lives *above* the CLAUDE.md marker and the soul copy lands *below* it, so after promotion both are present and both read as authoritative — and nothing warns you, because the two halves are maintained by different mechanisms. They then drift, and the next reader has no way to tell which one is current. Two sections promoted out of rfp in one session both left duplicates behind. Verify after `/claude-md-init`:
+**Promoting a convention means deleting the local copy before the sync lands.** A repo-local section lives *above* the CLAUDE.md marker and the soul copy lands *below* it, so both then read as authoritative, with nothing to warn you, and drift. Two promoted out of rfp left duplicates. `apply` (`/compact-prep` step 6) refuses a sync that moves text above the marker, so once the soul copy is on soul's main, commit the deletion unpushed on the default branch and run `apply`, which pushes both (on `IN-SYNC`, push it yourself). Verify:
 
 ```bash
 grep -c "^#\+ <the heading you promoted>" CLAUDE.md   # must be 1
