@@ -13,3 +13,6 @@
 - Bootstrap issue filed as #31, attached to #9 (track:detection)
 - Write-up 37a1127; alignment check PASS 969bc77
 - Next: merge origin/main, tests, /code-check branch, archive, PR
+- /code-check branch: four rounds (9956a1d, c765c3c, 87b70d8, 4a19e4a), ended by round 4's enumeration of every graded claim; findings.md
+- #22 merged to main during review (R/recovery.R: flags gain `ran`, a check not run is NA). Merged origin/main at c581d66 (conflict in recovery_tables.R's header, both kept); tables re-render unchanged; tests 630 pass; full penalised run re-run on the merged tree as `20261116_03`
+- Re-run `20261116_03` at c581d66 (22:31-23:08Z): guard (c) green against #22's flags; `recovery_penalised.csv` byte-identical

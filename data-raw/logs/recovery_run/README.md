@@ -26,7 +26,9 @@ every design fitted unpenalised and with three penalties, `unmarked::occuPEN()` 
 bootstrap interval, on a short run, kept for its time per survey. On 2026-11-16 the first run
 (`20261116_01_…`) stopped at its own guard on `closure`, survey 45, where the stand-in's
 optimiser note lacked `occu()`'s singular-Hessian warning; it is kept as the record of that
-stop, and `20261116_02_…` is the run after the fix.
+stop, and `20261116_02_…` is the run after the fix. `20261116_03_…` is the same run on the
+branch after peek#22 merged into it (a check not run logged as not run): it reproduced the
+new `recovery_flags.csv`, and `research/recovery_penalised.csv` came out byte-identical.
 
 A file with a further `_<row>` segment is a run of chosen rows of the mutation table:
 `20261116_recovery_mutate_occupancy_bar-reversed.txt` shows the one test the full run of that
