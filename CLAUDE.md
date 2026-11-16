@@ -120,6 +120,23 @@ section of `research/recovery.md`, its article. The four model issues share
 `data-raw/recovery_mutate.R`, `research/recovery.md`, `_pkgdown.yml`, `DESCRIPTION` and
 `NEWS.md`, so run them one after another, or merge `main` in before the pull request.
 
+### Size a plan to one reviewable pull request
+
+When an issue lists several independent deliverables, propose the split at the plan gate: the
+issue keeps the first deliverable plus the pattern the rest follow, and each other deliverable
+becomes its own issue under the umbrella, with the gate decisions and its phases in its body
+(`## Decisions`, `## Plan`), so its `/planning-init` verifies and runs without re-asking.
+
+**Why:** at peek#3's gate (five models in one issue) the owner rejected the first plan with
+"This looks enormous" (2026-11-15) and approved the split: one model and the pattern, then four
+issues, each ending in merge, `/compact-prep` and `/clear`. Our reading of why: the pattern is
+read and checked on one case before it is repeated.
+
+**How to apply:** before presenting a plan, count its exported functions, phases and articles.
+If one `/code-check branch` could not review it well, or a pattern would be copied several times
+before the owner sees it once, present the split as the plan, with the sub-issue drafts in it.
+peek#2 (the core pipeline: readers, events, effort, histories) is the next issue this applies to.
+
 ### Boundary: one subject
 
 peek turns detection records into what was there and how often it was missed, and nothing else
