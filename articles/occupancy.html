@@ -78,10 +78,10 @@ rare nor nearly everywhere, with enough visits, the estimates land
 within 0.008 of the truth on average. The interval around each estimate
 is built to hold the truth 95 times in 100, and holds it 94 to 97 times.
 Outside that range the estimate of occupancy runs high. A check flags it
-when detection is too low for the visits made. No check flags a small
-survey or a rare species, and none reliably flags a species that moves
-between visits. The figure below shows occupancy for each kind of survey
-tried.</p>
+when detection is too low for the visits made. Of the eight checks run
+on these surveys, none flags a small survey or a rare species, and none
+reliably flags a species that moves between visits. The figure below
+shows occupancy for each kind of survey tried.</p>
 <div class="figure" style="text-align: center">
 <img src="occupancy_files/figure-html/fig-bias-1.png" class="r-plt" alt='How far the estimate of occupancy lands from the truth, on average over 2,000 simulated surveys of each kind. +0.1 is an estimate ten points too high. Each point is one kind of survey. The three points for surveys with covariates are, from the top, occupancy at low, mean and high elevation. The two for a species that moves between visits are the same estimate held against two different truths, named beside them. The shaded band is within 0.02 of the truth, and the line is zero. Blue points are surveys inside the range tested, fitted with a model whose assumptions they meet. Red points are surveys outside that range, or ones that break an assumption. "How close does it come?" and "Where does it break?" describe each kind.' width="900"><p class="caption">
 How far the estimate of occupancy lands from the truth, on average over
@@ -414,7 +414,9 @@ made</td>
 </tbody>
 </table>
 <p>Every row meets the bar, and none of the fits behind the table came
-back with a failed check.</p>
+back with a failed check. Those fits run eight of the checks; the
+goodness-of-fit check is not run on them, and how often it rejects is
+measured apart, below.</p>
 </div>
 <div class="section level2">
 <h2 id="where-does-it-break">Where does it break?<a class="anchor" aria-label="anchor" href="#where-does-it-break"></a>
@@ -426,7 +428,8 @@ correctly, for comparison.</p>
 <caption>Surveys outside the range tested or with an assumption broken,
 each simulated 2,000 times. Bias and coverage are for occupancy. Where
 the species moves between visits, the truth is the share of sites
-holding it at any one visit.</caption>
+holding it at any one visit. A failed check is one of the eight checks
+these fits run, all but goodness of fit.</caption>
 <colgroup>
 <col width="67%">
 <col width="11%">
@@ -490,15 +493,16 @@ the fit answers that every site is occupied, and the
 the other way: among them occupancy runs low, by 0.027.</li>
 <li>
 <strong>A small survey and a rare species.</strong> Occupancy runs
-high, by 0.039 and 0.030, and 98% or more of the fits pass every check.
-Their intervals are wide, which is why they still hold the truth.</li>
+high, by 0.039 and 0.030, and 98% or more of the fits pass every check
+run. Their intervals are wide, which is why they still hold the
+truth.</li>
 <li>
 <strong>A species that moves between visits.</strong> The estimate
 is neither of the two things it might be read as. It overstates the
 share of sites holding the species at any one visit by 0.27, and
 understates the share the species used at some point in the survey by
 0.07 <span class="citation">(<a href="#ref-rota2009OccupancyEstimation">Rota et al. 2009</a>)</span>.
-12% of these fits fail a check.</li>
+12% of these fits fail one of the checks run.</li>
 <li>
 <strong>Detection falling by pass.</strong> Fitted as if every pass
 had the same detection, occupancy runs high. Fitted with a detection for
