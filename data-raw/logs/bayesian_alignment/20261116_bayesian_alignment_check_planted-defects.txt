@@ -1,5 +1,5 @@
-bayesian_alignment_mutate 2026-11-16T18:56:38Z
-data-raw/bayesian_alignment_check.R md5 9da388b0cc8dcaf794520162e7fd5af6; HEAD 03a39e77d40a6511918144b6654c52787b4618b7
+bayesian_alignment_mutate 2026-11-16T19:13:26Z
+data-raw/bayesian_alignment_check.R md5 9c978207c735810fc27eae4299846199; HEAD 603ec7b33538378f8ac4d5ea4278777699d3c846
 the working tree is as committed
 as expected | the clean fixture: exit 0; 0 FAIL; PASS
 as expected | a wrong page [file]: exit 1; 1 FAIL; FAILED: 1 problems
@@ -172,9 +172,9 @@ as expected | a check name its row does not hold [file]: exit 1; 1 FAIL; FAILED:
     FAIL the setting check: hessian is `hessian` in the code, and its row hessian_limit does not hold it
 as expected | an owner for a setting the package does not have [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL `owners` names the setting recovery_bar[width], which the code no longer has
-as expected | a model named that the package does not list [script]: exit 1; 2 FAIL; FAILED: 2 problems
+as expected | a model named that the package does not list [script]: exit 1; 3 FAIL; FAILED: 3 problems
     FAIL `models` names multiscale, which the package's `recovery_sources` does not list
-    FAIL the model multiscale has no entry in `tiny_fit`, so the names of its checks were not read
+    FAIL the package has no `recovery_rule_multiscale`, so a model's rule was not read as settings
 as expected | a model with no small fit to ask [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the model occupancy has no entry in `tiny_fit`, so the names of its checks were not read
 as expected | a small fit that fails [script]: exit 1; 1 FAIL; FAILED: 1 problems
@@ -198,6 +198,8 @@ as expected | listed under What should change with another verdict [file]: exit 
 as expected | eleven starting rows [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The starting list: 11 rows, not 12
 as expected | the clean fixture, in the worktree: exit 0; 0 FAIL; PASS
+as expected | an occupancy export built from text, with a default [code]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the code has the setting pk_diag_text(limit) (0.3) and no row owns it
 as expected | another model's export in a file of its own asks for no row, in the worktree: exit 0; 0 FAIL; PASS
 as expected | a value changed, the old line kept in a comment [code]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL choice hessian_limit: an anchor is a whole line of R/pk_diag_convergence.R 0 times, not once: limit_hessian <- 1e-6
@@ -219,10 +221,15 @@ as expected | a fit comes back with a check whose name is built [code]: exit 1; 
 as expected | a recovery rule with an element that has no name [code]: exit 1; 5 FAIL; FAILED: 5 problems
     FAIL recovery_rule_occupancy has an element with no name, so its values were not read as settings
     FAIL `owners` names the setting recovery_rule_occupancy[sites], which the code no longer has
+as expected | a model whose recovery rule is not named for it [code]: exit 1; 6 FAIL; FAILED: 6 problems
+    FAIL choice standard_rule: an anchor is a whole line of R/recovery-occupancy.R 0 times, not once: recovery_rule_occupancy <- c(sites = 60, psi_low = 0.3, psi_high = 0.7, 
+    FAIL the package has no `recovery_rule_occupancy`, so a model's rule was not read as settings
+as expected | the logged run's flags with no model column [code]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL research/recovery_flags.csv has no `model` or no `check` column, so the logged run's checks were not read
 as expected | code that will not load [code]: exit 1; 26 FAIL; FAILED: 26 problems
     FAIL choice aic: 0 lines of the models' code match /aic/, where its row was written against 4
     FAIL choice gof_chat: 0 lines of the models' code match /c.?hat/, where its row was written against 1
-failures the check can report: 57 (53 `bad()` calls and 4 reasons a quote fails); 55 seen red in a case
+failures the check can report: 59 (55 `bad()` calls and 4 reasons a quote fails); 57 seen red in a case
     not seen red: "no page's running head gave a chapter, so no chapter named in a citation was held" (cannot be planted: both books' running heads give a chapter on nearly every page)
     not seen red: "the number ... could not be read" (cannot be planted: the pattern that finds a number only matches text R reads as a number)
-102 defects, 102 failed as expected; ALL AS EXPECTED
+105 defects, 105 failed as expected; ALL AS EXPECTED
