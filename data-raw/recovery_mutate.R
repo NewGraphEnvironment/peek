@@ -510,7 +510,7 @@ mutations <- list(
     edits = list(c(
       "  fit$estimates[fit$estimates$parameter %in% boundary_flagged(fit), interval_cols] <- NA_real_\n", ""
     )),
-    tests = "pk_fit_occupancy|fit-object"
+    tests = "pk_fit_occupancy|fit-object|recovery-occupancy"
   ),
   list(
     id = "predict-interval-kept", what = "predict() giving an interval for a parameter flagged at a boundary",

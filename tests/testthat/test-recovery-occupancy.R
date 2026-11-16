@@ -99,6 +99,11 @@ test_that("low detection and few visits: the boundary is flagged, and the two bi
   expect_lt(psi$bias_rest, 0)
   expect_false(peek:::recovery_meets_bar(psi))
   expect_lt(psi$n_rest, 850)
+  # a fit at the boundary has no interval, so it is a miss: measured 0.631 over all fits and
+  # 0.882 among the rest (it was 0.917 while an interval from nearly 0 to 1 was a hit)
+  expect_lt(psi$coverage, 0.8)
+  expect_gt(psi$coverage_rest, 0.8)
+  expect_lt(abs((1 - psi$coverage) - flag_share(r, "boundary: psi")), 0.15)
 })
 
 test_that("a small survey is biased high, and no check says so", {
