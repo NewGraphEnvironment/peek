@@ -51,4 +51,12 @@
   `falling_p_by_pass` 0.954 to 0.9535. `split`: `boundary_fitted: psi` 1.000, `boundary: psi`
   0.658, `optimiser` 0.949; detection bias -0.00002, coverage 0.948. The plan review's own
   2,000-survey probe gave the same coverages. Bundle tests pass (4 of 4).
-- Next: the mutation table, then Phase 5
+- Mutation table started 21:26 UTC at `5537348` (91 rows).
+- Phase 5 while it ran: `research/recovery.md` (the boundary section, both rules' table, what
+  the kept rule misses), `research/bayesian_alignment.md` (rows `se_delta` and
+  `boundary_reads_headline` aligned, `estimate_at_mean` differs by design, 30 cited lines
+  remapped from `origin/main`'s sources by content, three stale coverages corrected), the
+  check's `owners` and its fixture gain `boundary_fitted`, the article and NEWS. The check
+  passes on the uncommitted tree (21:27 UTC); its logged run waits for a committed tree.
+  The article renders against the installed branch with every `stopifnot()` passing.
+- Next: read the mutation table; the alignment check and its planted defects, logged

@@ -1,6 +1,7 @@
 # What each model is measured to do on simulated surveys
 
-**Verified:** 2026-11-15 · **Issues:** #3 (single-season occupancy, and the method); #11 to #14
+**Verified:** 2026-11-16 · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+fit reports at a boundary, and the boundary check with covariates); #11 to #14
 add their models · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv` and
 `recovery_starts.csv`; the tables
@@ -35,7 +36,8 @@ start").
 - **Logged:** `data-raw/recovery_run.R` runs 2,000 of each and refuses to write if a standard
   design misses the bar. The tables here are that run.
 - **Who is counted.** Every fit returned counts toward bias and coverage. A fit with no
-  interval counts as not covering. "Among the rest" is the fits with no failed check.
+  interval counts as not covering, and a parameter the boundary check flags has none (#19,
+  below). "Among the rest" is the fits with no failed check.
 - **What the tests cannot see.** At 1,000 surveys the Monte Carlo error of a coverage is
   0.007, so the tests tell a 95% interval from an 80% one and not from a 91% one. The bar's
   0.90 is a floor, not a claim that coverage is 95%.
@@ -95,7 +97,10 @@ What each design is, from the designs themselves (`R/recovery-occupancy.R`):
 
 A design is hard when it is outside the rule above or breaks an assumption of the model on
 purpose. `falling_p` and `falling_p_by_pass` are the same surveys, fitted with one p and with a
-p for each pass.
+p for each pass. `split` meets the rule and breaks the assumption that occupancy changes
+smoothly with a covariate: the species is at every site above a value of the covariate and at
+none below. It has no occupancy to hold against a truth, so its one quantity is detection, and
+it is held to what the checks say of it.
 
 ### Inside the range
 
@@ -106,20 +111,26 @@ the checks do not flag surveys the model fits well.
 ### Outside it
 
 - **`low_p`.** Occupancy is biased +0.122 over all fits. In 0.281 of them the fit puts psi at 1
-  and the boundary check flags it. Among the fits with no failed check the bias has the other
-  sign, -0.027, and coverage is 0.883: with detection this low, the surveys that do not hit the
-  boundary are the ones that happened to show few detections.
+  and the boundary check flags it. Those fits return no interval, so coverage over all fits is
+  0.635; it was 0.917 while an interval from nearly 0 to 1 counted as holding the truth. Among
+  the fits with no failed check the bias has the other sign, -0.027, and coverage is 0.883:
+  with detection this low, the surveys that do not hit the boundary are the ones that happened
+  to show few detections.
 - **`small` and `rare`.** Occupancy is biased +0.039 and +0.030, outside the bar, and fewer than
-  0.02 of fits have a failed check. Coverage is above 0.97: the intervals are wide enough to hold
-  the truth. No check says the estimate runs high.
+  0.02 of fits have a failed check. Coverage is 0.969 and 0.964: the intervals are wide enough
+  to hold the truth. No check says the estimate runs high.
 - **`closure`.** The estimate is neither of the two things it might be read as: it is 0.273
-  above occupancy at a visit, with the interval holding that in 0.052 of fits, and 0.066 below
+  above occupancy at a visit, with the interval holding that in 0.029 of fits, and 0.066 below
   the share of sites the species used at some point. The plan expected it to be close to the
   second; it is not. 0.117 of fits fail a check, all at the boundary.
 - **`falling_p`.** One p fitted to passes whose detection falls from 0.6 to 0.2 biases
   occupancy +0.057. A p for each pass (`falling_p_by_pass`, a standard design: it meets the
   rule, and the model fitted is the one the surveys were drawn from) brings every quantity
   inside the bar.
+- **`split`.** Occupancy fitted against a covariate that splits the sites has no finite best
+  slope. The check on the fitted values flags every one of the 2,000 fits; the headline row
+  alone flags 0.658, and the optimiser's code 0.949. Detection is recovered: bias 0.000,
+  coverage 0.948.
 
 Which checks failed, where any did:
 
@@ -146,6 +157,65 @@ Which checks failed, where any did:
 | `split` | boundary_fitted: psi | 1.000 |
 | `falling_p_by_pass` | boundary: psi | 0.001 |
 <!-- end table -->
+
+### The boundary, and what a fit reports there
+
+Decided at #19's gate (owner, 2026-11-16). Before it, a fit at a boundary printed a standard
+error near zero beside an interval of nearly the whole scale, and with covariates the boundary
+check read one value a parameter.
+
+- **A parameter the boundary check flags keeps its estimate and has no standard error and no
+  interval**, in `fit$estimates` and from `predict()`. The coefficient table keeps what the
+  search returned. That holds on every platform; whether such a fit had an interval used to
+  turn on the sign of an eigenvalue near zero.
+- **With covariates the check reads every fitted value** (`boundary_fitted`, one row a
+  parameter with a covariate). A fitted value within 0.01 of 0 or 1 fails when its interval,
+  at the fit's level, reaches past one half: its logit is under 1.96 standard errors from
+  zero at 95%. Both numbers are ones the fit already had.
+
+The rule was the second tried. The first, a slope's standard error times the standard
+deviation of its column of the design held to 4.6, caught a continuous covariate that splits
+the sites and missed a runaway level of a factor, because a dummy column's spread falls with
+the level's share of the survey. Fits flagged, of 60 seeded surveys a row (30 at 2,000 sites,
+100 for the quadratic); in the factor rows no other check failed in any fit:
+
+| surveys | fits | first rule | headline row | rule kept |
+|---|---|---|---|---|
+| covariate splits 80 sites, 4 visits, p 0.9 | 60 | 60 | 31 | 60 |
+| same, 3 visits, p 0.5 | 60 | 59 | 33 | 59 |
+| same, 400 sites | 60 | 60 | 43 | 60 |
+| same, 2,000 sites | 30 | 30 | 24 | 29 |
+| `p ~ pass`, first pass always detects, 150 sites | 60 | 60 | 0 | 60 |
+| same, 600 sites | 60 | 20 | 0 | 60 |
+| same, 2,000 sites | 30 | 15 | 0 | 21 |
+| `psi ~ hab`, a level detected at all 5 of 200 sites | 60 | 31 | 0 | 60 |
+| same, 20 of 200 | 60 | 55 | 0 | 60 |
+| same, 5 of 1,000 | 60 | 1 | 0 | 60 |
+| same, 50 of 1,000 | 60 | 9 | 0 | 60 |
+| `psi ~ 0 + hab`, 5 of 200 | 60 | 33 | 0 | 60 |
+| sound, slope 0, 80 sites | 60 | 0 | 0 | 0 |
+| sound, slope 0, 30 sites | 60 | 2 | 2 | 2 |
+| sound, slope 1, 150 sites | 60 | 0 | 0 | 0 |
+| sound, slope 3, 150 sites | 60 | 0 | 0 | 0 |
+| slope 3, 60 sites | 60 | 1 | 0 | 5 |
+| sound, slope 5, 300 sites | 60 | 0 | 0 | 0 |
+| sound, quadratic in a covariate far from zero | 100 | 7 | 0 | 1 |
+| sound, `p ~ pass`, 150 sites | 60 | 0 | 0 | 0 |
+| sound, `p ~ pass`, first pass at 0.97, 600 sites | 60 | 0 | 0 | 0 |
+
+So the rule kept flags 649 of 660 fits that have run away and 3 of 460 sound ones, 2 of which
+are fits the headline row flags too. Two things it does not do:
+
+- **It misses a runaway level in a large survey about one time in three**: 9 of 30 at 2,000
+  sites. There the search stops at a detection of 0.9999 or so with a standard error small
+  enough that the interval stays above one half. That estimate is wrong only in its interval,
+  and the headline row does not see it.
+- **It flags a steep real slope in a small survey**: 5 of 60 at a slope of 3 on 60 sites,
+  where some estimates of the slope reach 177. Those surveys are nearly split.
+
+**Produced by** two probes run for #19 on seeded surveys, whose code and full output are in the
+issue's findings, archived under `planning/archive/` with issue 19. The `split` design above is
+the first row of the table made permanent: tested live and logged.
 
 ### Goodness of fit
 

@@ -192,7 +192,8 @@ owners <- c(
   "recovery_rule_occupancy[sites]" = "standard_rule", "recovery_rule_occupancy[psi_low]" = "standard_rule",
   "recovery_rule_occupancy[psi_high]" = "standard_rule", "recovery_rule_occupancy[detected]" = "standard_rule",
   "check: optimiser" = "optimiser_code", "check: hessian" = "hessian_limit", "check: standard_errors" = "se_finite",
-  "check: boundary" = "boundary_limit", "check: sites_with_detection" = "sample_checks",
+  "check: boundary" = "boundary_limit", "check: boundary_fitted" = "boundary_reads_headline",
+  "check: sites_with_detection" = "sample_checks",
   "check: sites_revisited" = "sample_checks", "check: visits_without_detection" = "sample_checks",
   "check: gof" = "gof_alpha"
 )

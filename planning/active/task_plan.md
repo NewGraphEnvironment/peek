@@ -100,11 +100,11 @@ rule's limit is 4.6, fixed above before any run at it.
 
 ## Phase 5: What is known, and the article
 
-- [ ] `research/recovery.md`: the numbers that moved (coverage where fits sit at a boundary), the `split` design's section, the fitted-value rule with both probes' tables and their producer, and that a boundary row has no interval on every platform
-- [ ] `research/bayesian_alignment.md`: rows `se_delta` and `boundary_reads_headline` say what the code does now with their verdicts; `estimate_at_mean` and the `pass` row carry the gate's decisions; a row owns `boundary_fitted`; "What should change" and #11's paragraph say what is settled; every `file:line` that moved is corrected
+- [x] `research/recovery.md`: the numbers that moved (coverage where fits sit at a boundary), the `split` design's section, the fitted-value rule with both probes' tables and their producer, and that a boundary row has no interval on every platform
+- [x] `research/bayesian_alignment.md`: rows `se_delta` and `boundary_reads_headline` say what the code does now with their verdicts; `estimate_at_mean` and the `pass` row carry the gate's decisions; a row owns `boundary_fitted`; "What should change" and #11's paragraph say what is settled; every `file:line` that moved is corrected
 - [ ] `Rscript data-raw/bayesian_alignment_check.R` passes, logged under `data-raw/logs/bayesian_alignment/`
-- [ ] `vignettes/occupancy.Rmd`: the boundary bullet and the diagnostics section say a flagged row has no interval and what a pass means; a bullet for surveys a covariate splits; every number from the bundle or the fit under a `stopifnot()`; built with the branch installed
-- [ ] `NEWS.md`: one line; `README.md` only if its printed output changed
+- [x] `vignettes/occupancy.Rmd`: the boundary bullet and the diagnostics section say a flagged row has no interval and what a pass means; a bullet for surveys a covariate splits; every number from the bundle or the fit under a `stopifnot()`; built with the branch installed
+- [x] `NEWS.md`: one line; `README.md` only if its printed output changed
 
 ## Phase 6: To the pull request
 
