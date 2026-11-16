@@ -76,6 +76,19 @@ start").
 What each design is, from the designs themselves (`R/recovery-occupancy.R`):
 
 <!-- table: occupancy list -->
+| design | kind | what survey it is |
+|---|---|---|
+| `camera_weeks` | standard | Camera weeks: 100 sites, 8 visits, psi 0.5, p 0.3 |
+| `pcr_visits` | standard | PCR replicates as visits: 175 sites, 3 visits, psi 0.4, p 0.7 |
+| `drops` | standard | Drops in groups: 138 sites with 4, 5, 6 visits (a third each), psi 0.6, p 0.4 |
+| `long_weak` | standard | A long survey with weak detection: 60 sites, 12 visits, psi 0.5, p 0.15 |
+| `covariates` | standard | Covariates: 150 sites, 8 visits, 0.1 of visits missing, logit psi = 1 * elev, logit p = -1.8 + 0.6 * log(days), days 1 to 7 |
+| `low_p` | hard | Low detection, few visits: 100 sites, 3 visits, psi 0.5, p 0.1 |
+| `small` | hard | A small survey: 20 sites, 5 visits, psi 0.5, p 0.3 |
+| `rare` | hard | A rare species: 175 sites, 3 visits, psi 0.1, p 0.3 |
+| `closure` | hard | Closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, each site's state redrawn before a visit with probability 0.3 |
+| `falling_p` | hard | Detection falling by pass, fitted with one p: 150 sites, psi 0.7, p 0.6, 0.4, 0.2 |
+| `falling_p_by_pass` | standard | Detection falling by pass, fitted with a p for each pass: 150 sites, psi 0.7, p 0.6, 0.4, 0.2 |
 <!-- end table -->
 
 A design is hard when it is outside the rule above or breaks an assumption of the model on
