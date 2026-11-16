@@ -101,12 +101,13 @@ penalised_occu <- function(lambda) {
   force(lambda)
   function(formula, data, knownOcc = numeric(0), starts, method = "BFGS", se = TRUE, engine = c("C", "R"), ...) {
     calls <<- calls + 1L
-    m <- if (missing(starts)) {
-      unmarked::occuPEN(formula, data, knownOcc = knownOcc, method = method, lambda = lambda, pen.type = "Bayes")
-    } else {
-      unmarked::occuPEN(formula, data, knownOcc = knownOcc, starts = starts, method = method, lambda = lambda,
-                        pen.type = "Bayes")
-    }
+    # Called with values, not names: nonparboot() refits by update(), which evaluates the
+    # stored call where these names mean nothing (`formula` is stats::formula there), and it
+    # retries a refit that errors without end.
+    a <- list(formula = formula, data = data, knownOcc = knownOcc, method = method, lambda = lambda,
+              pen.type = "Bayes")
+    if (!missing(starts)) a$starts <- starts
+    m <- do.call(unmarked::occuPEN, a)
     # unmarked::vcov() inverts m@opt$hessian, and pk_diag_convergence() reads it.
     if (interval == "hessian") {
       m@opt$hessian <- stats::optimHess(m@opt$par, m@nllFun)
