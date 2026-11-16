@@ -503,7 +503,7 @@ mutations <- list(
     edits = list(c("psi = 0.7, p = c(0.6, 0.4, 0.2))", "psi = 0.7, p = c(0.4, 0.4, 0.4))")),
     tests = "recovery-occupancy"
   ),
-  # ---- what a fit reports at a boundary, and the slope rows (peek#19)
+  # ---- what a fit reports at a boundary, and the fitted-value rows (peek#19)
   list(
     id = "boundary-interval-kept", what = "a parameter flagged at a boundary keeping its interval",
     file = "R/fit-object.R",

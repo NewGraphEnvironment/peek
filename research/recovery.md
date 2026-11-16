@@ -36,7 +36,7 @@ start").
 - **Logged:** `data-raw/recovery_run.R` runs 2,000 of each and refuses to write if a standard
   design misses the bar. The tables here are that run.
 - **Who is counted.** Every fit returned counts toward bias and coverage. A fit with no
-  interval counts as not covering, and a parameter the boundary check flags has none (#19,
+  interval counts as not covering, and an estimate the boundary check flags has none (#19,
   below). "Among the rest" is the fits with no failed check.
 - **What the tests cannot see.** At 1,000 surveys the Monte Carlo error of a coverage is
   0.007, so the tests tell a 95% interval from an 80% one and not from a 91% one. The bar's
@@ -112,7 +112,7 @@ the checks do not flag surveys the model fits well.
 
 - **`low_p`.** Occupancy is biased +0.122 over all fits. In 0.281 of them the fit puts psi at 1
   and the boundary check flags it. Those fits return no interval, so coverage over all fits is
-  0.635; it was 0.917 while an interval from nearly 0 to 1 counted as holding the truth. Among
+  0.635; it was 0.9165 while an interval from nearly 0 to 1 counted as holding the truth. Among
   the fits with no failed check the bias has the other sign, -0.027, and coverage is 0.883:
   with detection this low, the surveys that do not hit the boundary are the ones that happened
   to show few detections.
@@ -180,7 +180,7 @@ The rule was the second tried. The first, a slope's standard error times the sta
 deviation of its column of the design held to 4.6, caught a continuous covariate that splits
 the sites and missed a runaway level of a factor, because a dummy column's spread falls with
 the level's share of the survey. Fits flagged, of 60 seeded surveys a row (30 at 2,000 sites,
-100 for the quadratic); in the factor rows no other check failed in any fit:
+100 for the quadratic); in the factor rows another check failed in 1 fit of 450:
 
 | surveys | fits | first rule | headline row | rule kept |
 |---|---|---|---|---|
@@ -214,7 +214,7 @@ sound, 2 of which are fits the headline row flags too. Three things to know of i
   enough that the interval stays above one half. That estimate is wrong only in its interval,
   and the headline row does not see it.
 - **It flags a steep real slope in a small survey**: 5 of 60 at a slope of 3 on 60 sites,
-  where some estimates of the slope reach 177. Those surveys are nearly split.
+  surveys small enough to be nearly split.
 
 - **It flags a sound steep effect fitted with more terms than it needs.** With a true slope of
   2.5 fitted as `x + I(x^2)`, the row failed in 29 of 60 fits at 150 sites, 12 of 60 at 300 and

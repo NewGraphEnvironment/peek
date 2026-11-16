@@ -74,16 +74,16 @@ rule's limit is 4.6, fixed above before any run at it.
 
 - [x] `tests/testthat/test-pk_diag_boundary.R`: a fit with no covariates returns the two rows it does now; with covariates, one `boundary_fitted` row per parameter with a covariate, with `value` the smallest ratio of a fitted logit to its standard error near 0 or 1 and `limit` the quantile of the fit's level; `distance` and `level` move it; a missing standard error fails; for `p` a covariate's value at a visit not made is never read (rewritten to the revised rule)
 - [x] `tests/testthat/test-pk_fit_occupancy.R`, a boundary fit (the `?pk_diag_boundary` survey): occupancy above 0.99 with `se`, `lower` and `upper` `NA`; the detection row keeps its interval; `fit$coefficients` keeps its standard errors
-- [x] The same file, a factor covariate: the headline row is `plogis()` of the mean fitted logit (decision 3 pinned); a sound `p = ~pass` fit has no failed row; a level detected at every visit fails its row, however the factor is coded and that parameter's rows have no interval
-- [x] The same file, a covariate that splits the sites (the probe's construction, seeded): `boundary_fitted` fails and occupancy's `estimates` and `predict()` rows have no interval; controls with a true slope of 0 and of 3 at 150 sites have no failed row and keep their intervals at predictions within 0.01 of 0 or 1; a sound uncentred quadratic is not flagged
+- [x] The same file, a factor covariate: the headline row is `plogis()` of the mean fitted logit (decision 3 pinned); a sound `p = ~pass` fit has no failed row; a level detected at every visit fails its row, however the factor is coded, and its own prediction has no interval while the other levels keep theirs
+- [x] The same file, a covariate that splits the sites (the probe's construction, seeded): `boundary_fitted` fails and the predictions on either side have no interval; controls with a true slope of 0 and of 3 at 150 sites have no failed row and keep their intervals at predictions within 0.01 of 0 or 1; a steep effect fitted with a quadratic is flagged in its tail and only the tail loses its interval
 - [x] `tests/testthat/test-fit-object.R`: `predict(fit)` with no `newdata` equals the parameter's `estimates` row at a boundary too, and `level` still applies on a sound fit
 - [x] Run the new tests against `main`'s code and record which fail, in `progress.md`
 
 ## Phase 2: The change
 
 - [x] `R/pk_diag_boundary.R`: the headline rows as now, then the `boundary_fitted` rows, from the fit's coefficients, covariance and designs; the default `distance = 0.01` stays the one place that number is written
-- [x] `R/pk_fit_occupancy.R`: after the diagnostics are made, a parameter with a failed boundary row has `se`, `lower` and `upper` set to `NA` in `fit$estimates` (one internal helper in `R/fit-object.R`, read by `predict()` too); `occupancy_core()` keeps returning what the goodness-of-fit refit needs
-- [x] `R/fit-object.R`: `predict.pk_fit()` reads the fit's boundary rows and returns no `se` or interval for such a parameter, with and without `newdata`
+- [x] `R/pk_fit_occupancy.R` ends in `fit_checked()` (`R/fit-object.R`): after the diagnostics are made, a parameter whose headline `boundary` row fails has `se`, `lower` and `upper` set to `NA` in `fit$estimates`; `occupancy_core()` keeps returning what the goodness-of-fit refit needs
+- [x] `R/fit-object.R`: `predict.pk_fit()` returns no `se` or interval for a parameter whose headline row is flagged, with and without `newdata`, and for any value that is itself stuck, by the rule the check reads (`fitted_ratio()` in `R/utils.R`)
 - [x] Phase 1's tests pass; the whole suite passes (`devtools::test()`, recovery tests included)
 
 ## Phase 3: Documentation in the functions
@@ -132,7 +132,7 @@ How each change is proved:
 
 - **The boundary row and the fitted-value rows**: Phase 1's tests, shown red on `main`'s code first, and the mutation rows turning their named tests red.
 - **No sound fit newly flagged**: the six standard designs still meet the bar and the 0.05 limit on flagged fits, live on 1,000 surveys and logged on 2,000; the unit controls at slopes of 0 and 3.
-- **A runaway slope or level is flagged**: the `split` design's asserted shares, live and logged; factor levels and a quadratic in the unit tests.
+- **A runaway slope or level is flagged**: the `split` design's asserted shares, live and logged; factor levels and a steep quadratic in the unit tests.
 - **The bundle matches the code**: `tests/testthat/test-recovery-bundle.R`, digest and short run.
 - **The article's numbers**: its `stopifnot()`s, built against the installed branch.
 - **The alignment file**: `data-raw/bayesian_alignment_check.R`.

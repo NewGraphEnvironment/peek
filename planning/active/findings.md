@@ -196,8 +196,9 @@ the code at `b57f6bf`:
 | sound: `p ~ pass`, p (0.97, 0.4, 0.2), 600 sites | 60 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 Seeds 101 to 112 and 121 to 129, in row order. The two fits flagged at slope 0 and 30 sites are
-headline boundary fits. In the factor rows no other check failed, so every fit A missed came
-back with every check passed.
+headline boundary fits. In the factor rows another check failed in 1 fit of 450
+(`psi ~ hab`, 5 of 1,000), so all but at most one of the fits A missed came back with every
+check passed.
 
 The code of that second probe, as run (stdin to `Rscript --vanilla`, from the package root, on
 the code at `b57f6bf`; `A` reads the `boundary_slope` rows that commit had):

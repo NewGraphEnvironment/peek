@@ -76,3 +76,11 @@
   blanked the whole parameter for it. Owner's third answer: blank per row. Built:
   `fitted_ratio()` is the one rule, read by the check and by `predict()`;
   `boundary_flagged()` reads the headline rows only. 93 mutation rows.
+- Round 3 (22:20 to 22:28 UTC, `review-round3.md`), asked for the mechanism: one fact (what
+  loses its interval, and on which row's verdict) is stated by hand in many places and
+  executed in one, and it changed three times today. No finding in `R/`. Five in prose and
+  planning text, all taken; its table lists every sentence the fact reaches with a verdict,
+  and a grep for the superseded wordings (`boundary_slope`, `x_sd`, "SE x SD", "slope row",
+  "parameter the boundary check flags", "any failed boundary row") over `R/`, `man/`,
+  `vignettes/`, `NEWS.md`, `research/`, `data-raw/*.R`, `tests/`, `README.md` now returns
+  nothing. That enumeration ends the review: three rounds, 17 findings, 17 taken.

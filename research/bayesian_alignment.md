@@ -40,7 +40,8 @@ bar on coverage that is a floor below the level the interval claims; and a headl
 with covariates that is a convention. The recovery tests
 measure what the first costs: +0.122 on occupancy where detection is low and visits are few,
 with 0.2815 of fits at the boundary. Eight more rows differ, among them one statistic for
-goodness of fit, a cut on it and no pooling; none of those eight rows names a decision.
+goodness of fit, a cut on it and no pooling; none of those eight differences is itself a
+decision on the record.
 
 **What should change.** Four rows, in three issues. Two rows are about what a fit carries or
 reports. A fit sums the unseen state out and never gives it back: no probability that a site
@@ -547,7 +548,8 @@ apply in full: fit from more than one start, one of them a crude estimate from t
 check the curvature (`two_starts`, `start_from_data`, `hessian_limit`). It is the only other
 model with covariates, on three parameters, and what it copies there is settled (#19): the
 headline row stays the value at the mean of the design, the boundary check reads every fitted
-value of each parameter, and an estimate it flags reports no standard error and no interval
+value of each parameter, an estimate it flags reports no standard error and no interval, and
+`predict()` gives none for a value that is itself stuck at 0 or 1
 (`estimate_at_mean`, `boundary_reads_headline`, `se_delta`); its hard case with DNA in nearly
 every sample is a boundary, so those rows will have no interval. Each of its fit functions ends
 in `fit_checked()`, which is where that happens. It
