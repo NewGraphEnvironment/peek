@@ -37,6 +37,7 @@
 <ul><li>Package scaffold: structure, checks, CI and citation, with no functions yet (<a href="https://github.com/NewGraphEnvironment/peek/issues/1" class="external-link">#1</a>).</li>
 <li>Naming scheme: exported functions are <code>pk_&lt;family&gt;_&lt;detail&gt;</code>, with seven families (<code>records</code>, <code>events</code>, <code>effort</code>, <code>history</code>, <code>fit</code>, <code>sim</code>, <code>diag</code>), and a test fails on an export off the scheme (<a href="https://github.com/NewGraphEnvironment/peek/issues/7" class="external-link">#7</a>).</li>
 <li>Single-season occupancy, the first model: simulate a survey from known values, fit it, and read the estimates with the checks that say whether they can be trusted. The fit is tested on every build against simulated surveys, and <a href="https://newgraphenvironment.github.io/peek/articles/occupancy.html">an article</a> shows how close it comes and where it breaks (<a href="https://github.com/NewGraphEnvironment/peek/issues/3" class="external-link">#3</a>).</li>
+<li>The recovery log says what ran: a check no fit ran is logged as not run rather than as one that never failed, and the logged run refuses when a standard design has a fit that raised an error (<a href="https://github.com/NewGraphEnvironment/peek/issues/22" class="external-link">#22</a>).</li>
 </ul></div>
   </main></div>
 
