@@ -514,6 +514,10 @@ Not a change: peek is maximum likelihood on purpose (`likelihood_no_prior`).
   occupancy is one half in three of the five hard designs, so the measurement needs designs
   whose truth is elsewhere and a weight fixed by a rule before any result. It is read against
   the detection literature (#8), since the form of the penalty is not the two books'. #23.
+  Measured at #23 (`research/recovery.md`, "A penalised fit"): at the books' three scales the
+  boundary check stops firing and every standard design still meets the bar, but the bias
+  moves toward one half. It falls where occupancy is low and grows where it is high, so no
+  scale brings the three low-detection designs within the bar. The owner decides from that.
 
 ## The starting list
 
