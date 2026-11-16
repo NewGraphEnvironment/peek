@@ -119,7 +119,9 @@ holds every choice in this pattern against *Statistical Rethinking* and *Bayesia
 Analysis*, with a verdict each. Before a model's plan, read its paragraph there ("What this
 means for each model") and the issues the review filed (peek#19 to peek#23): four of them are
 questions about what a `pk_fit` carries, and a model that copies the pattern before they are
-answered copies what they ask about.
+answered copies what they ask about. The review and its check
+(`data-raw/bayesian_alignment_check.R`) cover occupancy; a model's issue decides at its gate
+whether to add its own rows, by adding the model to the check's `models` (owner, 2026-11-16).
 
 **How to apply:** start a model from occupancy's files, in this order: tests, simulator, fit,
 its diagnostic methods, its designs, its recovery test, its mutation rows, the logged run, its

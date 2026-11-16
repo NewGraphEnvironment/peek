@@ -48,14 +48,16 @@
 # ("Issue #N") and is listed, by its id and with that number, under "## What should change"; an id listed there
 # with another verdict fails. The table under "## The starting list" has `n_starting` rows.
 # Two tripwires on what the code does: a row about what the code does not do is held by a count of the lines of
-# code under R/ holding one of its words (`mentions`), and a row about every one of several lines by a text match
-# in one file (`every`). Code that does the thing in other words, or elsewhere, is not seen.
+# code in the models' source files holding one of its words (`mentions`), and a row about every one of several
+# lines by a text match in one file (`every`). Code that does the thing in other words, or elsewhere, is not seen.
 # THE DENOMINATOR. The ids are the author's, so the check also asks the package, loaded, for what a review of it
-# must not miss: every default but `NULL` of every function the package exports (`export()`; a method registered
-# for a generic is not one), every named element of `recovery_bar` and of each `recovery_rule_*`, and the name of
-# every check one small fit a model comes back with or the logged run recorded. Each must be owned by a row
-# (`owners`) whose text holds its value. A constant inside a function body is not a setting: it is held only
-# where a row anchors its line.
+# must not miss, for the models in `models` (occupancy): every default but `NULL` of every exported function
+# defined in one of the model's source files (`export()`; a method registered for a generic is not one), every
+# named element of `recovery_bar` and of the model's `recovery_rule_*`, and the name of every check one small fit
+# of the model comes back with or the logged run recorded for it. Another model's functions, or a reader's, ask
+# for no row here; a model whose issue decides to be reviewed the same way adds itself to `models`. Each must be
+# owned by a row (`owners`) whose text holds its value. A constant inside a function body is not a setting: it is
+# held only where a row anchors its line.
 # WHAT IT CANNOT SEE. Whether a row's words are true of its line or its page; whether a value a row holds is said
 # of the right thing; a page cited without a quote, beyond its existing in its chapter; a page written in a way
 # nothing here recognises, when `n_pages` was not raised for it; a function's meaning changing around a line that
@@ -86,6 +88,10 @@ near <- 200L      # characters either side of a page citation in which a quote m
 n_quotes <- 27L   # the quotes research/bayesian_alignment.md checks; change it with the file
 n_pages <- 123L    # the page citations research/bayesian_alignment.md makes; change it with the file
 n_starting <- 12L # the rows of the issue's starting list
+# the models this file reviews. The denominator and the tripwires below ask about these models' functions and
+# source files only (the package's `recovery_sources` says which files are a model's), so another model's or a
+# reader's functions ask for no row here. A model whose issue decides to add its rows is added to this vector.
+models <- "occupancy"
 # numbers written to three or more decimals that are in no CSV: small probes made for the review to show a
 # behaviour (a standard error at a boundary; the `estimates` row with a detection for each of three passes; the fit
 # under a stop-after-detection protocol; one survey under a penalised fit). Their code is in the review's findings
@@ -586,10 +592,25 @@ code_lines <- function(file) {
   x <- readLines(file, warn = FALSE)
   x[!grepl("^\\s*#", x)]
 }
-r_files <- list.files("R", pattern = "\\.R$", full.names = TRUE)
-# a row about something the code does not do: a tripwire, not a proof. The lines of code under R/ that hold one of
-# the row's words are counted, and the count is the one the row was written against, so a new line with one of
-# those words fails here until the row is read again. Code that does the thing in other words is not seen.
+# The package is loaded here, once: what follows asks it which files are a model's and what its settings are.
+pkg <- unname(read.dcf("DESCRIPTION", fields = "Package")[1, 1])
+ns <- tryCatch({
+  suppressMessages(pkgload::load_all(".", quiet = TRUE))
+  asNamespace(pkg)
+}, error = function(e) NULL)
+model_files <- character()
+if (!is.null(ns)) {
+  listed <- get0("recovery_sources", envir = ns)
+  for (m in setdiff(models, names(listed))) {
+    bad("`models` names ", m, ", which the package's `recovery_sources` does not list")
+  }
+  model_files <- unique(unlist(listed[intersect(models, names(listed))]))
+}
+r_files <- intersect(list.files("R", pattern = "\\.R$", full.names = TRUE), model_files)
+# a row about something the code does not do: a tripwire, not a proof. The lines of the models' source files that
+# hold one of the row's words are counted, and the count is the one the row was written against, so a new line
+# with one of those words fails here until the row is read again. Code that does the thing in other words is not
+# seen.
 for (k in names(mentions)) {
   hit <- unlist(lapply(r_files, function(f) {
     x <- code_lines(f)
@@ -597,8 +618,9 @@ for (k in names(mentions)) {
     if (length(x)) paste0(f, ": ", x) else character()
   }))
   if (length(hit) != as.integer(mentions[[k]][2])) {
-    bad("choice ", k, ": ", length(hit), " lines of code under R/ match /", mentions[[k]][1], "/, where its row was ",
-        "written against ", mentions[[k]][2], if (length(hit)) paste0(": ", paste(hit, collapse = " ;; ")))
+    bad("choice ", k, ": ", length(hit), " lines of the models' code match /", mentions[[k]][1],
+        "/, where its row was written against ", mentions[[k]][2],
+        if (length(hit)) paste0(": ", paste(hit, collapse = " ;; ")))
   }
   if (!k %in% names(choices)) bad("`mentions` names ", k, ", which is not a choice")
 }
@@ -621,11 +643,6 @@ for (k in names(every)) {
 # recorded. A row "holds" a value when the value is in its text: that the sentence around it is right is the
 # review's to read.
 settings <- list()
-pkg <- unname(read.dcf("DESCRIPTION", fields = "Package")[1, 1])
-ns <- tryCatch({
-  suppressMessages(pkgload::load_all(".", quiet = TRUE))
-  asNamespace(pkg)
-}, error = function(e) NULL)
 if (is.null(ns)) {
   bad("the package could not be loaded, so its settings were not read")
 } else {
@@ -633,6 +650,10 @@ if (is.null(ns)) {
   for (nm in sort(exported)) {
     f <- get(nm, envir = ns)
     if (!is.function(f)) next
+    # in scope when its file is one of the models'. An export whose file cannot be told stays in scope, so it
+    # cannot slip out unowned.
+    src <- utils::getSrcFilename(f, full.names = TRUE)
+    if (length(src) == 1L && !file.path("R", basename(src)) %in% model_files) next
     fm <- formals(f)
     for (a in names(fm)) {
       if (identical(fm[[a]], quote(expr = )) || is.null(fm[[a]])) next
@@ -641,7 +662,7 @@ if (is.null(ns)) {
       settings[[paste0(nm, "(", a, ")")]] <- d
     }
   }
-  for (nm in ls(ns, pattern = "^recovery_(bar|rule_)", all.names = TRUE)) {
+  for (nm in intersect(c("recovery_bar", paste0("recovery_rule_", models)), ls(ns, all.names = TRUE))) {
     v <- get(nm, envir = ns)
     if (is.null(names(v)) || !all(nzchar(names(v)))) {
       bad(nm, " has an element with no name, so its values were not read as settings")
@@ -650,17 +671,17 @@ if (is.null(ns)) {
     for (a in names(v)) settings[[paste0(nm, "[", a, "]")]] <- v[[a]]
   }
   check_names <- character()
-  for (nm in grep("^pk_fit_", exported, value = TRUE)) {
-    model <- sub("^pk_fit_", "", nm)
+  for (model in models) {
     if (!model %in% names(tiny_fit)) {
-      bad("the exported fit ", nm, " has no entry in `tiny_fit`, so the names of its checks were not read")
+      bad("the model ", model, " has no entry in `tiny_fit`, so the names of its checks were not read")
       next
     }
     got <- tryCatch(tiny_fit[[model]](ns)$diagnostics$check, error = function(e) NULL)
     if (is.null(got)) bad("the small fit of ", model, " failed, so the names of its checks were not read")
     check_names <- c(check_names, got)
   }
-  flag_checks <- sub(": .*$", "", utils::read.csv(file.path("research", "recovery_flags.csv"))$check)
+  flags_csv <- utils::read.csv(file.path("research", "recovery_flags.csv"), stringsAsFactors = FALSE)
+  flag_checks <- sub(": .*$", "", flags_csv$check[flags_csv$model %in% models])
   for (k in setdiff(unique(c(check_names, flag_checks)), "any")) settings[[paste0("check: ", k)]] <- paste0("`", k, "`")
 }
 for (k in names(settings)) {

@@ -23,7 +23,7 @@ another arm's reason), and the check's four `stop()` calls, which end a run that
 Where each defect is planted is in its line: `file` in the fixture research file, `script` in the copy of the check
 (its settings, never its logic), `code` in the package's code, in a detached worktree of HEAD that is removed at
 the end. The repo's own files are not touched. Every run uses a copy of the check with `n_quotes` set to the
-fixture's 2. The check script is read as it stands; the code is read from the working tree, except in the `code`
+fixture's 2 (and `n_pages` to the count each case's file makes). The check script is read as it stands; the code is read from the working tree, except in the `code`
 cases, where it is HEAD's.
 """
 import datetime
@@ -247,7 +247,7 @@ def main():
     run("the choices heading gone", at_least="no single section \"## The choices\": it is there 0 times",
         md=sub("## The choices\n", ""))
     # --- what the code does not do, and what every line does
-    run("a count of mentions that is not the code's", "lines of code under R/ match /aic/",
+    run("a count of mentions that is not the code's", "lines of the models' code match /aic/",
         scr=setting("aic = c(\"aic\", 4)", "aic = c(\"aic\", 3)"), where="script")
     run("a tripwire for an id that is no choice", "`mentions` names",
         scr=setting("  aic = c(\"aic\", 4),", "  aic = c(\"aic\", 4),\n  old_choice = c(\"zzzz\", 0),"), where="script")
@@ -268,6 +268,9 @@ def main():
     run("an owner for a setting the package does not have", "which the code no longer has",
         scr=setting("  \"recovery_bar[bias]\" = \"bar\",", "  \"recovery_bar[bias]\" = \"bar\", \"recovery_bar[width]\" = \"bar\","),
         where="script")
+    run("a model named that the package does not list", ("which the package's `recovery_sources` does not list",
+                                                         "has no entry in `tiny_fit`"),
+        scr=setting("models <- \"occupancy\"", "models <- c(\"occupancy\", \"multiscale\")"), where="script")
     run("a model with no small fit to ask", "has no entry in `tiny_fit`",
         scr=setting("  occupancy = function(ns) {\n    set.seed(1)", "  occupancy_old = function(ns) {\n    set.seed(1)"),
         where="script")
@@ -305,17 +308,30 @@ def main():
             open(full, "w", encoding="utf-8").write(text)
 
     run("the clean fixture, in the worktree", cwd=WT)
+
+    # another model's export, in a file that is not one of occupancy's, with a default, a prior and an AIC in it:
+    # the check is scoped to occupancy, so this must pass
+    other_r, ns_path = os.path.join(WT, "R", "pk_other.R"), os.path.join(WT, "NAMESPACE")
+    ns_text = open(ns_path, encoding="utf-8").read()
+    open(other_r, "w", encoding="utf-8").write(
+        "pk_other <- function(x, tol = 0.5) {\n  prior <- x\n  aic <- tol\n  prior + aic\n}\n")
+    open(ns_path, "w", encoding="utf-8").write(ns_text + "export(pk_other)\n")
+    try:
+        run("another model's export in a file of its own asks for no row, in the worktree", cwd=WT)
+    finally:
+        os.remove(other_r)
+        open(ns_path, "w", encoding="utf-8").write(ns_text)
     code("a value changed, the old line kept in a comment", "0 times, not once", "R/pk_diag_convergence.R",
          "  limit_hessian <- 1e-6\n", "  limit_hessian <- 1e-8 # was limit_hessian <- 1e-6\n")
     code("a value changed to one the old text is part of", "0 times, not once", "R/pk_fit_occupancy.R",
          "  margin <- 1e-3\n", "  margin <- 1e-30\n")
-    code("a function that compares two fits by aic", "lines of code under R/ match /aic/", "R/utils.R",
+    code("a function that compares two fits by aic", "lines of the models' code match /aic/", "R/utils.R",
          None, "\npk_compare <- function(a, b) a$aic - b$aic\n")
-    code("a function that gives the state back", "lines of code under R/ match /ranef", "R/utils.R",
+    code("a function that gives the state back", "lines of the models' code match /ranef", "R/utils.R",
          None, "\nsite_state <- function(fit) unmarked::ranef(fit)\n")
-    code("a function that fits with a penalty", "lines of code under R/ match /penal", "R/utils.R",
+    code("a function that fits with a penalty", "lines of the models' code match /penal", "R/utils.R",
          None, "\nfit_pen <- function(f, u) unmarked::occuPEN(f, u)\n")
-    code("a line that uses c-hat", "lines of code under R/ match /c.?hat/", "R/utils.R",
+    code("a line that uses c-hat", "lines of the models' code match /c.?hat/", "R/utils.R",
          None, "\ninflate <- function(se, c_hat) se * sqrt(c_hat)\n")
     code("an exported function gains a default that is a variable", "no row owns it", "R/pk_diag_sample.R",
          "pk_diag_sample <- function(fit) {", "pk_diag_sample <- function(fit, floor = floor_default) {")
@@ -325,8 +341,10 @@ def main():
          "    diagnostics_row(\"hessian\", eig, limit_hessian, !is.na(eig) && eig > limit_hessian),\n",
          "    diagnostics_row(\"hessian\", eig, limit_hessian, !is.na(eig) && eig > limit_hessian),\n"
          "    diagnostics_row(paste0(\"sepa\", \"ration\"), 0, 0, TRUE),\n")
-    code("a recovery rule with an element that has no name", "has an element with no name", "R/recovery-occupancy.R",
-         None, "\nrecovery_rule_newmodel <- c(100, 0.5)\n")
+    # the rule is redefined at the end of its file, so its anchored line stands; its four owners then own nothing
+    code("a recovery rule with an element that has no name", ("has an element with no name",
+                                                              "which the code no longer has"),
+         "R/recovery-occupancy.R", None, "\nrecovery_rule_occupancy <- c(100, 0.5)\n")
     code("code that will not load", at_least="the package could not be loaded", path="R/utils.R",
          old=None, new="\nbroken <- function( {\n")
 

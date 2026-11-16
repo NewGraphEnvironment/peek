@@ -101,4 +101,11 @@ Decided after the PR opened (owner, 2026-11-16), and written into peek#9's table
 #19, #20 and #22 come before #11, and #21 before #12; #23 waits with #8. So the issue after
 this one is #19, not #11, and the second item above names #19 as next.
 
+Also decided after the PR opened (owner, 2026-11-16): the check is scoped to occupancy. Its
+denominator and its tripwires ask about occupancy's functions and source files only (the
+package's `recovery_sources` says which), so a reader's or another model's functions ask for no
+row; a model's issue decides at its gate whether to add the model to the check's `models`.
+Two planted cases hold the scope: another model's export in a file of its own passes, and a
+model named that the package does not list fails. 102 planted defects in all.
+
 Closed by: PR #24

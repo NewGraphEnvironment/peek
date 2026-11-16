@@ -610,14 +610,15 @@ species at these sites or in a wider pool, and the gate should say which
   page's running head gives one, and to be listed below; its meaning rests on the review that
   re-read it.
 - Statements about the code hold at this file's commit. The check fails when a cited line
-  moves or changes, when a function the package exports gains or changes a default, when a fit
-  comes back with a check no row owns, or when the count of page citations it reads is not the
+  moves or changes, when one of occupancy's exported functions gains or changes a default, when
+  an occupancy fit comes back with a check no row owns, or when the count of page citations it reads is not the
   count pinned. Three of its guards are tripwires and its header says what each cannot see: a
   number is held to the pool of every value in the CSVs, not to the design its sentence names;
   a row that says the code does not do a thing is held by a count of the lines of code with
   one of four sets of words; and a row holds a setting's value when the value is somewhere in
   its text. It does not see a constant inside a function body that no row anchors, or a
-  function's meaning changing around a line that stands.
+  function's meaning changing around a line that stands. It covers occupancy: another model's
+  functions ask for no row here until its issue adds the model to the check.
 
 ## The pages read
 
