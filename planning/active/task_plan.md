@@ -78,12 +78,12 @@ Rules carried from peeking, each with a test shown red:
       `research/boundary.md`
 
 ## Phase 2: The table and its check
-- [ ] Tests first: `tests/testthat/test-pk_records_check.R` (each violation alone, all
+- [x] Tests first: `tests/testthat/test-pk_records_check.R` (each violation alone, all
       listed in one error, zero rows, a unit whose rows disagree on `start`, `end` or effort)
-- [ ] `R/records-columns.R` and `R/pk_records_check.R`
-- [ ] Test helper `tests/testthat/helper-records.R`: a history from `pk_sim_occupancy()`
+- [x] `R/records-columns.R` and `R/pk_records_check.R`
+- [x] Test helper `tests/testthat/helper-records.R`: a history from `pk_sim_occupancy()`
       written out as records, so the pipeline has a known answer
-- [ ] `data-raw/records_example.R` writes a small simulated table to `inst/extdata/` for
+- [x] `data-raw/records_example.R` writes a small simulated table to `inst/extdata/` for
       the examples
 
 ## Phase 3: Events
