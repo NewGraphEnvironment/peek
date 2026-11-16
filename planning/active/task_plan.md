@@ -43,7 +43,8 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
       (d) the dirty-tree refusal.
 - [x] Wrapper traps from the review: drop `se`, pass `starts` only when supplied, never call
       `unmarked::occu` inside. Bootstrap: preserve the seed around `nonparboot()` so surveys match;
-      state that it bootstraps both starts, refits from occuPEN's default start only, and is read
+      state that it bootstraps both starts, each resample refit from the start its fit was given
+      (default or the data's; round 1 of code-check, by trace), never by the two-start rule, and is read
       through `m@opt$hessian <- solve(covMatBS)` (so the hessian check reads a bootstrap precision).
 
 ## Phase 2: Designs and lambda, written once

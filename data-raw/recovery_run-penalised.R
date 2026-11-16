@@ -53,8 +53,10 @@ penalties <- data.frame(
 )
 penalties$lambda <- 1 / penalties$prior_sd^2
 
-# What the run's numbers depend on: the package's code and this script.
-depends <- c("R", "DESCRIPTION", file.path("data-raw", "recovery_run-penalised.R"))
+# What the run's numbers depend on: the package's code and this script, and the two files the
+# unpenalised run is held to before anything is written.
+depends <- c("R", "DESCRIPTION", file.path("data-raw", "recovery_run-penalised.R"),
+             file.path("research", c("recovery.csv", "recovery_flags.csv")))
 dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
 if (length(attr(dirty, "status")) || length(dirty)) {
   stop("commit the changes to ", paste(depends, collapse = ", "), " first: the run records the commit it was made at")

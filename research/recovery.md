@@ -249,8 +249,8 @@ package's own: the two starts, the checks, and `predict()`.
 - **Two designs were added for this.** Their surveys are `low_p`'s, with occupancy 0.2 and
   0.8, because `low_p`'s truth is the one half every penalty pulls toward.
 - **Checked first.** At a penalty of zero, the stand-in gives the package's fit on every
-  survey, intervals and checks included. The unpenalised rows below are `research/recovery.csv`'s,
-  reproduced.
+  survey, intervals and checks included. The unpenalised rows of the eleven package designs below
+  are `research/recovery.csv`'s, reproduced; the two added designs' rows are new.
 
 <!-- table: occupancy penalised -->
 | design | kind | quantity | truth | bias, ML | bias, sd 10 | bias, sd 2.5 | bias, sd 1.5 | coverage, ML | coverage, sd 10 | coverage, sd 2.5 | coverage, sd 1.5 |
@@ -324,8 +324,9 @@ What it shows:
   No penalty brings all three within the bar, and one that does well at 0.2 does badly at 0.8.
   Detection is pulled up the same way: +0.042 at sd 1.5 on `low_p`. Its coverage there rises,
   from 0.722 to 0.962 at sd 2.5.
-- **Where the model is wrong, it does not help.** `closure` stays +0.241 above occupancy at a
-  visit at sd 1.5, with coverage 0.030. `falling_p` stays at +0.039.
+- **Where the model is wrong, it does not fix it.** `closure` stays +0.241 above occupancy at
+  a visit at sd 1.5, with coverage 0.030. `falling_p` falls by a third, from +0.057 to +0.039,
+  and stays outside the bar.
 - **On the other two hard designs it helps a little.** `small` falls from +0.039 to +0.009 at
   sd 1.5, and `rare` from +0.030 to +0.024.
 
