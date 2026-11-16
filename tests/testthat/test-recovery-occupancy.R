@@ -13,13 +13,15 @@ flag_share <- function(run, check) {
   out <- run$flags$share[run$flags$check == check]
   if (length(out)) out else 0
 }
-standard <- c("camera_weeks", "pcr_visits", "drops", "long_weak", "covariates")
-hard <- c("low_p", "small", "rare", "closure", "falling_p", "falling_p_by_pass")
+standard <- c("camera_weeks", "pcr_visits", "drops", "long_weak", "covariates", "falling_p_by_pass")
+hard <- c("low_p", "small", "rare", "closure", "falling_p")
 
 test_that("the designs are the ones the plan fixed, each marked standard or hard", {
   d <- peek:::recovery_designs("occupancy")
-  expect_identical(names(d), c(standard, hard))
-  expect_identical(unname(vapply(d, function(x) x$kind, "")), rep(c("standard", "hard"), c(5, 6)))
+  expect_setequal(names(d), c(standard, hard))
+  kind <- vapply(d, function(x) x$kind, "")
+  expect_identical(sort(names(kind)[kind == "standard"]), sort(standard))
+  expect_identical(sort(names(kind)[kind == "hard"]), sort(hard))
 })
 
 for (design in standard) {
@@ -90,16 +92,14 @@ test_that("with closure broken, psi is neither occupancy at a visit nor the shar
   expect_lt(flag_share(r, "any"), 0.3)
 })
 
-test_that("detection that falls by pass biases psi high under one p, and a p for each pass meets the bar", {
+test_that("detection that falls by pass biases psi high when one p is fitted", {
   skip_on_cran()
   skip_if_not_installed("unmarked")
+  # the same surveys fitted with a p for each pass are a standard design, held to the bar above
   one_p <- run_design("falling_p")$summary
   # measured: +0.058
   expect_gt(one_p$bias, 0.03)
   expect_false(peek:::recovery_meets_bar(one_p))
-  by_pass <- run_design("falling_p_by_pass")$summary
-  expect_identical(by_pass$parameter, c("psi", "p at pass 1", "p at pass 2", "p at pass 3"))
-  expect_identical(peek:::recovery_meets_bar(by_pass), rep(TRUE, 4))
 })
 
 test_that("the goodness-of-fit check rejects rarely where the model holds, and has little power elsewhere", {

@@ -4,7 +4,10 @@
 # "Standard" is a rule, not a list: at least 60 sites, psi between 0.3 and 0.7, and a
 # probability of at least 0.8 that the visits made detect the species at a site that holds it
 # (1 - prod(1 - p); MacKenzie and Royle 2005). That describes peeking's fits, which are of its
-# focal species. Everything outside the rule is a hard case, held to what it is measured to do.
+# focal species. A hard case is outside the rule, or breaks an assumption of the model on
+# purpose; it is held to what it is measured to do. `falling_p_by_pass` meets the rule and is
+# fitted with the model its surveys were drawn from, so it is standard: it is the hard case
+# before it with the assumption restored.
 recovery_designs_occupancy <- function() {
   # psi and p from the estimates table, each against the one value it was simulated from
   constant <- function(psi, p) {
@@ -110,8 +113,11 @@ recovery_designs_occupancy <- function() {
       }
     ),
     falling_p_by_pass = list(
-      kind = "hard",
-      description = "The same surveys fitted with a p for each pass",
+      kind = "standard",
+      description = paste(
+        "Detection falling by pass, fitted with a p for each pass:",
+        "150 sites, psi 0.7, p 0.6, 0.4, 0.2"
+      ),
       simulate = function() pk_sim_occupancy(150, 3, psi = 0.7, p = falling),
       fit = function(sim) pk_fit_occupancy(sim, p = ~pass, visit = list(pass = pass(150)), nsim = 0),
       targets = function(fit, sim) {

@@ -156,9 +156,15 @@ print.pk_fit <- function(x, ...) {
   cat("\nDiagnostics:\n")
   if (nrow(x$diagnostics)) {
     d <- x$diagnostics
-    d$value <- signif(d$value, 3)
-    d$parameter[is.na(d$parameter)] <- ""
-    print(d, row.names = FALSE)
+    number <- function(v) ifelse(is.na(v), "", formatC(v, digits = 3, format = "g"))
+    shown <- data.frame(
+      check = d$check, parameter = ifelse(is.na(d$parameter), "", d$parameter),
+      value = number(d$value), limit = number(d$limit),
+      pass = ifelse(is.na(d$pass), "not run", ifelse(d$pass, "yes", "NO"))
+    )
+    print(shown, row.names = FALSE, right = FALSE)
+    noted <- nzchar(d$note)
+    if (any(noted)) cat(paste0("  ", d$check[noted], ": ", d$note[noted], "\n"), sep = "")
     failed <- which(!is.na(d$pass) & !d$pass)
     not_run <- sum(is.na(d$pass))
     if (length(failed)) {
