@@ -245,3 +245,30 @@ defect a run, on copies in the scratchpad; the repo's script and tree were not t
 - The store's other two documents (a river temperature paper and an introduction to coding
   Bayesian models) are not read against: the issue names two books.
 - Both PDFs are at the attachment keys the script names; `pdftotext` 26.08.0.
+
+## The plan review, folded in (2026-11-16)
+
+`review-plan.md` has every finding and what was done. What it changed here:
+
+- **The check grew**, before any row was written: several anchors a choice; patterns that must
+  match no code (`absent`) and counts that must agree (`every`); a denominator read from the
+  code (21 settings: every numeric default of an exported function, `recovery_bar`,
+  `recovery_rule_occupancy`, every check name in `recovery_flags.csv`), each owned by a row
+  that states its value; numbers to three or four decimals held to the CSVs; every page
+  citation naming its book and chapter, on a page the PDF has, and equal to the list of pages
+  read. Six verdicts.
+- **The runner asserts what each defect says**, not only that the check exits 1: 36 defects,
+  each with the FAIL text expected of it and no other. Asserting that found two defects in the
+  check itself that the exit code had hidden (rows below).
+- **`gof, 0` in `research/recovery_flags.csv`** (finding 6, confirmed): a check that was not run
+  is printed as a share of 0, the same as a check that never failed.
+- **The live and the logged runs share a seed**, so the live 1,000 surveys of a design are the
+  logged run's first 1,000 (from the code: `set.seed(seed)` at the head of each design's run).
+- **Test suite, once, at `08cd863`:** `[ FAIL 0 | WARN 0 | SKIP 0 | PASS 595 ]`. Nothing under
+  `R/` or `tests/` is changed by this branch.
+
+| Error | Resolution |
+|-------|------------|
+| A Phase 1 commit that held only the progress note: a quoting error stopped the table step and the later commands, joined with `;`, still ran and committed. | Each step after a generator now ends `\|\| exit 1`; the unpushed commit was amended with the findings and the ticks. |
+| The clean fixture failed the new pages check: `regmatches(line, gregexpr(..., sub(..., line)))` took matches from one string at positions found in another. | Match and extract on the same string. Found because the runner now requires the clean fixture to exit 0 with no FAIL line. |
+| A setting no row owns crashed the check instead of failing it: `owners[[k]]` on a named character vector with an absent name is an error. | Test `k %in% names(owners)` first. Found because the runner requires a FAIL line with the expected text, and a crash prints none. |

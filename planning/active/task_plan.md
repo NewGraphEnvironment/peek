@@ -74,7 +74,9 @@ Not asked, already decided by the owner: every starting row is a prediction; man
 "differs by design"; nothing goes to unmarked; the occupancy literature waits on knowledge#216.
 
 Chosen without asking (conventional): verdicts are `aligned`, `differs by design`,
-`should change` and `no bearing` (the last for a row no statistical choice turns on); the check
+`should change` and `no bearing` (the last for a row no statistical choice turns on), and,
+after the plan review, `differs` (a difference nobody decided) and `outside the books` (a row
+the two books do not reach, carried to peek#8's literature read); the check
 is a `data-raw/` script with a committed log, not a test, because it needs the PDFs; quotes are
 one sentence, and only where a passage decides a row.
 
@@ -138,6 +140,13 @@ books do not reach says so and stops; nothing is answered from memory.
       model is wrong.
 - [ ] No pooling across sites, species or surveys, random effects refused, against multilevel
       models and partial pooling.
+- [ ] Missing data (added by the plan review): visits not made left out of the likelihood,
+      a missing covariate refused, sites with no visit dropped, against ignorable missingness
+      and complete-case analysis.
+
+Planned as stops from the start (plan review, finding 9): closure by name, the parametric
+bootstrap's mechanics, the delta method and Wald by name, occupancy beyond a mention. The
+reading still looks first; a row the books do not reach is `outside the books`.
 
 ## Phase 4: The file and its links
 
@@ -154,7 +163,8 @@ books do not reach says so and stops; nothing is answered from memory.
 
 ## Phase 5: What follows from it
 
-- [ ] File one issue for each `should change` that no open issue covers, each opening with
+- [ ] After the last review round, not before it (plan review, finding 1: an audit can retract
+      a `should change`), file one issue for each `should change` that no open issue covers, each opening with
       what changes if we do it and what happens if we never do, and name its number in the
       row. Approval of this plan covers filing them; their titles and links are in the final
       report. A verdict that would change what a `pk_fit` carries is filed as a question for
@@ -167,8 +177,11 @@ books do not reach says so and stops; nothing is answered from memory.
 
 ## Phase 6: Review, archive, pull request
 
-- [ ] Plan review by a Plan agent, spawned after the baseline and not waited on; its findings
+- [x] Plan review by a Plan agent, spawned after the baseline and not waited on; its findings
       written to `planning/active/review-plan.md` and folded in.
+- [ ] The planted defects run again on the finished research file, and the last commit before
+      the archive is a fresh passing run of the check with its log (plan review, findings 2, 12).
+- [ ] Each review round returns a verdict for every id (plan review, A3).
 - [ ] `/code-check branch`, three rounds at least, each also a meaning audit: every row
       against the line of code it cites and the page it cites. With the plan review that is four
       reviewer agents or more; the count is in the final report.
@@ -180,7 +193,8 @@ books do not reach says so and stops; nothing is answered from memory.
 
 - [ ] Write each model's paragraph into the bodies of peek#11, peek#12, peek#13 and peek#14.
 - [ ] Update peek#9's row for peek#18, and name peek#11 as next.
-- [ ] Close peek#17 as not planned, with a comment naming the reason (no work owed; the
+- [ ] Add the rows marked `outside the books` to peek#8's literature read (its body).
+- [x] Close peek#17 as not planned, with a comment naming the reason (no work owed; the
       decision is in `research/recovery.md`). It has no diff, so it closes with
       `gh issue close`, and it does not wait for the merge.
 

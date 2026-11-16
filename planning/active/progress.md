@@ -14,3 +14,5 @@
 - Plan review spawned 2026-11-16T15:54Z, not waited on.
 - Phase 2 done: `data-raw/bayesian_alignment_check.R` (quote half from knowledge main at `86088f67`, coverage
   half new), shown red on 17 planted defects; pre-flight for the reading recorded.
+- Plan review folded in (`review-plan.md`): nothing dismissed; the check strengthened and shown red on 36
+  defects; issues are now filed after the review rounds; two verdicts added. Test suite once: 595 pass.

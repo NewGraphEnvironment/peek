@@ -25,11 +25,22 @@
 # probability as `p = 0.3` or in backticks. The number of checked quotes must be `n_quotes`, so a quote that slips
 # out of the form, or a reflow that breaks one, fails. A page cited without a quote is not checked here: the review
 # re-reads it, and the file lists the pages re-read.
+# PAGES. Every page citation names its book and chapter ("Rethinking ch. 2, p. 44"; "BDA3 ch. 4, pp. 90-91") or
+# stands in a checked quote's citation; the page must be one the PDF has; and the pages the file cites must be the
+# pages it lists under "## The pages read", both ways, so that list is the check's own count, not the author's.
+# NUMBERS. A number written to three or four decimals must be in research/recovery*.csv, at that precision and
+# with that sign.
 # COVERAGE. The table under "## The choices": four cells a row (the id in backticks, `file:line`, what the choice
 # is against the books, one verdict). Every id of `choices` below has one row; its `file:line` must name the
-# anchor's file and the line it stands on, and the anchor must occur once in that file. A row whose verdict is
+# anchor's file and the line its first anchor stands on, and every anchor must occur once in that file. A row
+# about what the code does not do is held by a pattern that matches no code under R/ (`absent`); a row about
+# every one of several lines by a count (`every`). A verdict about the books cites a page. A row whose verdict is
 # "should change" names an issue (#N) and is listed, by its id, under "## What should change"; an id listed there
 # with another verdict fails. The table under "## The starting list" has `n_starting` rows.
+# THE DENOMINATOR. The ids are the author's, so the check also reads the code for what a review of it must not
+# miss: every numeric default of an exported function, every element of `recovery_bar` and of a
+# `recovery_rule_*`, every check name in research/recovery_flags.csv. Each must be owned by a row (`owners`) that
+# states its value, and a setting the code gains later fails here until a row owns it.
 #
 # INPUT:  research/bayesian_alignment.md (or MD=<path>); the files the anchors name; the two PDFs under
 #         ZOTERO_DIR/storage (default ~/Zotero), by the attachment keys below
@@ -46,13 +57,17 @@ books <- list(
   ),
   gelman_etal2013Bayesiandata = list(file = "JP3BM8T9/BDA3.pdf", offset = 10L)
 )
-verdicts <- c("aligned", "differs by design", "should change", "no bearing")
+verdicts <- c("aligned", "differs by design", "differs", "should change", "no bearing", "outside the books")
+needs_page <- c("aligned", "differs by design", "differs", "should change")   # a verdict about the books cites a page
+book_names <- c(mcelreath2020StatisticalRethinking = "Rethinking", gelman_etal2013Bayesiandata = "BDA3")
 frag_min <- 4L
 near <- 200L      # characters either side of a page citation in which a quote mark makes the page a quote's
 n_quotes <- 0L    # the quotes research/bayesian_alignment.md checks; change it with the file
 n_starting <- 12L # the rows of the issue's starting list
-# the pattern's choices, each with the file and one line of the code that makes it. An anchor is a line of code as
-# written, so these lines are as long as the code's.
+# numbers written to three or four decimals that are computed in the file's own text, not read from a CSV
+numbers_other <- character()
+# the pattern's choices, each with its file and the lines of code that make it: the row cites the first, and every one
+# must occur once in the file. An anchor is a line of code as written, so these lines are as long as the code's.
 # nolint start: line_length_linter.
 choices <- list(
   interval_wald_logit   = c("R/utils.R", "lower = stats::plogis(eta - z * se_eta),"),
@@ -63,7 +78,7 @@ choices <- list(
   estimate_at_mean      = c("R/pk_fit_occupancy.R", "d_psi$x_mean <- colMeans(d_psi$x)"),
   likelihood_no_prior   = c("R/pk_fit_occupancy.R", "unmarked::occu(d$frame$formula, data = umf, se = TRUE)"),
   boundary_limit        = c("R/pk_diag_boundary.R", "pk_diag_boundary <- function(fit, distance = 0.01) {"),
-  two_starts            = c("R/pk_fit_occupancy.R", "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\""),
+  two_starts            = c("R/pk_fit_occupancy.R", "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"", "margin <- 1e-3", "fits <- fits[!vapply(fits, is.null, logical(1))]"),
   start_from_data       = c("R/pk_fit_occupancy.R", "if (!is.na(i_psi0)) from_data[i_psi0] <- stats::qlogis(clamp(mean(detected)))"),
   optimiser_code        = c("R/pk_diag_convergence.R", "diagnostics_row(\"optimiser\", code, 0, !is.na(code) && code == 0, note),"),
   hessian_limit         = c("R/pk_diag_convergence.R", "limit_hessian <- 1e-6"),
@@ -81,7 +96,7 @@ choices <- list(
   bar_mean_error        = c("R/recovery.R", "parameter = x$parameter[1], truth = mean(x$truth), mean = mean(x$estimate), bias = mean(err),"),
   bar_coverage          = c("R/recovery.R", "covered <- !is.na(x$lower) & !is.na(x$upper) & x$lower <= x$truth & x$truth <= x$upper"),
   bar_mc_error          = c("R/recovery.R", "mcse = stats::sd(err) / sqrt(nrow(x)), coverage = mean(covered), n = nrow(x),"),
-  bar_errors_left_out   = c("R/recovery.R", "fit <- tryCatch(suppressWarnings(d$fit(sim)), error = function(e) NULL)"),
+  bar_errors_left_out   = c("R/recovery.R", "fit <- tryCatch(suppressWarnings(d$fit(sim)), error = function(e) NULL)", "errors <- errors + 1L"),
   bar_among_the_rest    = c("R/recovery.R", "rest <- !x$flagged"),
   bar_refuses           = c("data-raw/recovery_run.R", "stop(\"a standard design misses the bar at \", reps, \" replicates; nothing was written\")"),
   recovery_gof_off      = c("R/recovery-occupancy.R", "pk_fit_occupancy(sim$y, psi = ~elev, p = ~ log(days), site = sim$site, visit = sim$visit, nsim = 0)"),
@@ -107,6 +122,31 @@ choices <- list(
   no_pooling            = c("R/pk_fit_occupancy.R", "if (any(c(\"|\", \"||\") %in% all.names(part[[2]]))) {")
 )
 # nolint end
+# what the code does not do, by choice: a pattern that must match no line of code under R/
+absent <- list(
+  likelihood_no_prior = "penal|prior",
+  aic = "(fit|x|object)\\$aic",
+  gof_chat = "c_hat|chat",
+  no_site_state = "ranef|conditional"
+)
+# what every one of several lines does: in the file, each line of code holding the first text holds the second
+every <- list(
+  recovery_gof_off = c("R/recovery-occupancy.R", "pk_fit_occupancy(", "nsim = 0")
+)
+# the settings the code holds (read from it below), each with the choice whose row states its value
+owners <- c(
+  "pk_fit_occupancy(level)" = "interval_level", "pk_fit_occupancy(nsim)" = "gof_p_value",
+  "pk_diag_gof(nsim)" = "gof_p_value", "pk_diag_gof(alpha)" = "gof_alpha",
+  "pk_diag_boundary(distance)" = "boundary_limit",
+  "pk_sim_occupancy(missing)" = "sim_truth", "pk_sim_occupancy(turnover)" = "sim_truth",
+  "recovery_bar[bias]" = "bar", "recovery_bar[coverage]" = "bar",
+  "recovery_rule_occupancy[sites]" = "standard_rule", "recovery_rule_occupancy[psi_low]" = "standard_rule",
+  "recovery_rule_occupancy[psi_high]" = "standard_rule", "recovery_rule_occupancy[detected]" = "standard_rule",
+  "check: optimiser" = "optimiser_code", "check: hessian" = "hessian_limit", "check: standard_errors" = "se_finite",
+  "check: boundary" = "boundary_limit", "check: sites_with_detection" = "sample_checks",
+  "check: sites_revisited" = "sample_checks", "check: visits_without_detection" = "sample_checks",
+  "check: gof" = "gof_alpha"
+)
 
 md_path <- Sys.getenv("MD", "research/bayesian_alignment.md")
 zot <- path.expand(Sys.getenv("ZOTERO_DIR", "~/Zotero"))
@@ -263,6 +303,70 @@ if (basename(md_path) == "bayesian_alignment.md" && length(ms) != n_quotes) {
       "added without changing `n_quotes`")
 }
 
+# ---- pages
+# Every page citation names its book: the checked form's citekey, or "Rethinking ch. 2, p. 44" / "BDA3 ch. 4,
+# pp. 90-91". The page must be one the PDF has, and the pages the file cites must be the pages it lists as read.
+cite_rx <- paste0("(?:\\(([A-Za-z0-9_]+),", sp_rx, "*|(Rethinking|BDA3) ch\\. [0-9]+, )?\\bpp?\\.", sp_rx,
+                  "*([0-9]+)(?:", sp_rx, "*[-–]", sp_rx, "*([0-9]+))?")
+read_at <- which(md == "## The pages read")
+body <- if (length(read_at) == 1L) paste(md[seq_len(read_at - 1L)], collapse = " ") else txt
+cm2 <- gregexpr("`[^`]*`", body)[[1]]
+for (k in seq_along(cm2)) {
+  n_code <- attr(cm2, "match.length")[k]
+  if (cm2[k] > 0) substr(body, cm2[k], cm2[k] + n_code - 1L) <- strrep("x", n_code)
+}
+cited <- list()
+for (m in regmatches(body, gregexpr(cite_rx, body, perl = TRUE))[[1]]) {
+  g <- regmatches(m, regexec(cite_rx, m, perl = TRUE))[[1]]
+  key <- if (nzchar(g[2])) g[2] else if (nzchar(g[3])) names(books)[match(g[3], book_names)] else NA_character_
+  if (is.na(key) || !key %in% names(books)) {
+    bad("a page citation names no book and chapter this check holds: ", m)
+    next
+  }
+  p1 <- as.integer(g[4])
+  p2 <- if (nzchar(g[5])) as.integer(g[5]) else p1
+  if (p2 < p1 || p2 > p1 + 20L) {
+    bad("pages ", p1, "-", p2, " are not a range")
+    next
+  }
+  cited[[key]] <- union(cited[[key]], seq(p1, p2))
+}
+for (key in names(books)) {
+  name <- book_names[[key]]
+  for (p in sort(cited[[key]])) {
+    ok <- tryCatch(page_text(key, p)$folio, error = function(e) FALSE)
+    if (!ok) bad(name, " p. ", p, " is cited and the PDF has no page carrying that number")
+  }
+  after <- if (length(read_at) == 1L) md[-seq_len(read_at)] else character()
+  line <- grep(paste0("^- ", name, ": "), after, value = TRUE)
+  rest <- if (length(line) == 1L) sub("^[^:]*:", "", line) else ""
+  listed <- as.integer(regmatches(rest, gregexpr("[0-9]+", rest))[[1]])
+  if (length(line) != 1L) bad("The pages read: ", length(line), " lines for ", name, ", not one")
+  for (p in setdiff(cited[[key]], listed)) bad("The pages read: ", name, " p. ", p, " is cited and not listed")
+  for (p in setdiff(listed, cited[[key]])) bad("The pages read: ", name, " p. ", p, " is listed and cited nowhere")
+  say("pages: ", name, " ", length(cited[[key]]), " cited, ", length(listed), " listed")
+}
+
+# ---- numbers
+# A number written to three or four decimals is a measurement: it must be in the CSVs the logged run wrote, at the
+# precision written and with the sign written, or be one of `numbers_other`.
+csvs <- c("recovery.csv", "recovery_flags.csv", "recovery_gof.csv", "recovery_starts.csv")
+csv_values <- unlist(lapply(csvs, function(f) {
+  d <- utils::read.csv(file.path("research", f), stringsAsFactors = FALSE)
+  unlist(d[vapply(d, is.numeric, logical(1))], use.names = FALSE)
+}))
+csv_values <- csv_values[is.finite(csv_values)]
+num_rx <- "(?<![0-9A-Za-z.#])[+-−]?[01]\\.[0-9]{3,4}(?![0-9])"
+nums <- unique(regmatches(body, gregexpr(num_rx, body, perl = TRUE))[[1]])
+for (n in nums) {
+  digits <- nchar(sub("^[^.]*\\.", "", n))
+  v <- as.numeric(sub("−", "-", n))
+  signed <- grepl("^[+-−]", n)
+  have <- round(if (signed) csv_values else abs(csv_values), digits)
+  if (!any(abs(have - v) < 1e-9) && !n %in% numbers_other) bad("the number ", n, " is in no recovery CSV")
+}
+say("numbers: ", length(nums), " written to three or four decimals")
+
 # ---- coverage
 # the lines under one `##` heading, up to the next
 section <- function(heading) {
@@ -288,28 +392,108 @@ cells <- lengths(rows)
 ids <- vapply(rows, function(x) unbacktick(x[1]), character(1))
 for (j in which(cells != 4L)) bad("The choices: ", ids[j], " has ", cells[j], " cells, not 4 (a | inside a cell?)")
 vd <- vapply(rows, function(x) gsub("\\*", "", tolower(x[length(x)])), character(1))
+text <- vapply(rows, function(x) if (length(x) >= 3L) x[3] else "", character(1))
 for (k in setdiff(names(choices), ids)) bad("The choices: no row for ", k)
 for (k in unique(ids[duplicated(ids)])) bad("The choices: ", k, " has more than one row")
 for (k in setdiff(ids, names(choices))) bad("The choices: ", k, " is not a choice this check holds")
 for (j in which(!vd %in% verdicts)) bad("The choices: ", ids[j], "'s last cell is not one verdict")
+page_rx <- paste0("(Rethinking|BDA3) ch\\. [0-9]+, pp?\\. [0-9]+|\\((", paste(names(books), collapse = "|"),
+                  "), pp?\\. [0-9]+")
+for (j in which(vd %in% needs_page & !grepl(page_rx, text))) {
+  bad("The choices: ", ids[j], " is ", vd[j], " and cites no page")
+}
 say("The choices: ", length(rows), " rows for ", length(choices), "; ",
     paste(names(table(vd)), table(vd), sep = " ", collapse = ", "))
+# every anchor of a choice occurs once in its file; the row cites the line of the first
 for (k in names(choices)) {
   src <- readLines(choices[[k]][1], warn = FALSE)
-  at <- which(grepl(choices[[k]][2], src, fixed = TRUE))
-  if (length(at) != 1L) {
-    bad("choice ", k, ": its anchor occurs ", length(at), " times in ", choices[[k]][1], ", not once")
-    next
-  }
+  at <- vapply(choices[[k]][-1], function(a) {
+    hit <- which(grepl(a, src, fixed = TRUE))
+    if (length(hit) != 1L) {
+      bad("choice ", k, ": an anchor occurs ", length(hit), " times in ", choices[[k]][1], ", not once: ", a)
+      return(NA_integer_)
+    }
+    hit
+  }, integer(1))
   j <- match(k, ids)
-  if (is.na(j)) next
+  if (is.na(j) || is.na(at[1])) next
   w <- regmatches(rows[[j]][2], regexec("^`?([^`:]+):([0-9]+)`?$", rows[[j]][2]))[[1]]
   if (!length(w)) {
     bad("choice ", k, ": its second cell is not `file:line`")
-  } else if (w[2] != choices[[k]][1] || as.integer(w[3]) != at) {
-    bad("choice ", k, ": cites ", w[2], ":", w[3], " but its anchor is at ", choices[[k]][1], ":", at)
+  } else if (w[2] != choices[[k]][1] || as.integer(w[3]) != at[1]) {
+    bad("choice ", k, ": cites ", w[2], ":", w[3], " but its anchor is at ", choices[[k]][1], ":", at[1])
   }
 }
+# code under R/, comments left out
+code_lines <- function(file) {
+  x <- readLines(file, warn = FALSE)
+  x[!grepl("^\\s*#", x)]
+}
+r_files <- list.files("R", pattern = "\\.R$", full.names = TRUE)
+# a row about something the code does not do: its pattern matches no line of code under R/
+for (k in names(absent)) {
+  hit <- unlist(lapply(r_files, function(f) {
+    x <- code_lines(f)
+    paste0(f, ": ", trimws(x[grepl(absent[[k]], x, perl = TRUE)]))[any(grepl(absent[[k]], x, perl = TRUE))]
+  }))
+  hit <- hit[!grepl(": $", hit)]
+  if (length(hit)) bad("choice ", k, ": says the code has none of /", absent[[k]], "/ and it does: ", hit[1])
+  if (!k %in% names(choices)) bad("`absent` names ", k, ", which is not a choice")
+}
+# a row about every one of several lines: each line holding the first text holds the second
+for (k in names(every)) {
+  x <- code_lines(every[[k]][1])
+  has <- grepl(every[[k]][2], x, fixed = TRUE)
+  if (!any(has)) bad("choice ", k, ": no line of ", every[[k]][1], " holds ", every[[k]][2])
+  miss <- has & !grepl(every[[k]][3], x, fixed = TRUE)
+  if (any(miss)) {
+    bad("choice ", k, ": a line holds ", every[[k]][2], " without ", every[[k]][3], ": ", trimws(x[miss][1]))
+  }
+}
+
+# ---- the denominator: settings read from the code, each owned by a row that states its value
+exported <- sub("^export\\((.*)\\)$", "\\1", grep("^export\\(", readLines("NAMESPACE", warn = FALSE), value = TRUE))
+settings <- list()
+for (f in r_files) {
+  for (e in as.list(parse(f, keep.source = FALSE))) {
+    if (!is.call(e) || !identical(e[[1]], as.name("<-")) || !is.name(e[[2]])) next
+    nm <- as.character(e[[2]])
+    rhs <- e[[3]]
+    if (is.call(rhs) && identical(rhs[[1]], as.name("function")) && nm %in% exported) {
+      fm <- rhs[[2]]
+      for (a in names(fm)) if (is.numeric(fm[[a]])) settings[[paste0(nm, "(", a, ")")]] <- fm[[a]]
+    } else if (grepl("^recovery_(bar|rule_)", nm)) {
+      v <- eval(rhs, baseenv())
+      for (a in names(v)) settings[[paste0(nm, "[", a, "]")]] <- v[[a]]
+    }
+  }
+}
+flag_checks <- unique(sub(": .*$", "", utils::read.csv(file.path("research", "recovery_flags.csv"))$check))
+for (k in setdiff(flag_checks, "any")) settings[[paste0("check: ", k)]] <- paste0("`", k, "`")
+for (k in names(settings)) {
+  own <- if (k %in% names(owners)) owners[[k]] else NA_character_
+  if (is.na(own)) {
+    bad("the code has the setting ", k, " (", format(settings[[k]]), ") and no row owns it")
+    next
+  }
+  j <- match(own, ids)
+  if (is.na(j)) {
+    bad("the setting ", k, " is owned by ", own, ", which has no row")
+    next
+  }
+  want <- settings[[k]]
+  if (is.character(want)) {
+    found <- grepl(want, text[j], fixed = TRUE)   # a check's name, in backticks
+  } else {
+    said <- regmatches(text[j], gregexpr("[0-9]+(?:\\.[0-9]+)?(?:e-?[0-9]+)?", text[j], perl = TRUE))[[1]]
+    found <- any(abs(suppressWarnings(as.numeric(said)) - want) < 1e-12, na.rm = TRUE)
+  }
+  if (!found) bad("the setting ", k, " is ", format(want), " in the code, and its row ", own, " does not say so")
+}
+for (k in setdiff(names(owners), names(settings))) {
+  bad("`owners` names the setting ", k, ", which the code no longer has")
+}
+say("settings: ", length(settings), " read from the code, each owned by a row")
 
 # a "should change" names its issue and is listed under "What should change", and nothing else is listed there
 change <- unique(ids[vd == "should change"])
