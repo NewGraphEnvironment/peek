@@ -362,7 +362,10 @@ def main():
     code("a model whose recovery rule is not named for it",
          ("has no `recovery_rule_occupancy`", "0 times, not once", "which the code no longer has"),
          "R/recovery-occupancy.R", "recovery_rule_occupancy <- c(", "recovery_rule_occ <- c(")
-    code("the logged run's flags with no model column", "has no `model` or no `check` column",
+    # two guards see it: the flags cannot be read, and so a check only the logged run shows (one a fit has with
+    # covariates, which the small fit lacks) has an owner and no setting
+    code("the logged run's flags with no model column",
+         ("has no `model` or no `check` column", "which the code no longer has"),
          "research/recovery_flags.csv", "\"model\",", "\"mod\",")
     code("code that will not load", at_least="the package could not be loaded", path="R/utils.R",
          old=None, new="\nbroken <- function( {\n")
