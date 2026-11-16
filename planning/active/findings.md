@@ -127,3 +127,34 @@ fit records that warning; `occuPEN()` computes no Hessian, so it never warns. Fi
 the stand-in calls `invertHessian()` itself. Survey 45 then matched exactly, and 300 surveys each
 of `closure`, `rare`, `low_p` and `small` passed. The guard did its job: the summary-only version
 would not have seen it. Nothing was written by the stopped run.
+
+## /code-check branch (2026-11-16): four rounds, ended by an enumeration
+
+| Round | Findings | Fixed | Accepted | Inside previous fix? |
+|-------|----------|-------|----------|----------------------|
+| 1 | 5 fragile | 5 (9956a1d) | 0 | — |
+| 2 | 1 fragile | 1 (c765c3c) | 0 | n (next to round 1's fix) |
+| 3 | 5 fragile | 5 (87b70d8) | 0 | y: #31's bullet count (round 2's edit), "stays" kept through round 1's rewrite |
+| 4 | 4 fragile | 4 (4a19e4a) | 0 | y: three sentences of round 3's rewrite |
+
+No bug-severity finding in any round; every finding was a claim wider than its numbers, or a
+guard's scope. Round 3 named the mechanism: a sentence summarising a measurement set, written
+from the expected effect (the penalty's form, the gate's decision, the plan's list) and checked
+only against the case that prompted it. Its remedy was round 4, which walked about 70 quantified
+or graded claims (recovery.md's section, the alignment paragraph, both READMEs, the plan's ticked
+boxes, issues 23 and 31) against the unrounded CSV, the code and the logs. Three failed and were
+rewritten; each rewrite was then checked by script against the CSV (all hold: means lowered and
+raised at every scale on the three low-detection designs, no psi boundary at sd 2.5 and 1.5,
+detection +0.042 to +0.047 at sd 1.5, `rare` nearest at sd 2.5 and outside, all three negative at
+sd 1.5, `small` inside at sd 1.5), and the bootstrap cost read from the log (15.2 to 15.9 times
+`low_p`'s time, so 15 to 18 hours).
+
+The headline changed in round 3: the penalty pulls each logit coefficient toward 0, not the
+fitted probabilities toward one half. On the low-detection designs it lowers mean occupancy and
+raises mean detection whatever the truth (`low_p_psi_0.2`'s mean occupancy goes 0.610 to 0.198,
+past one half), and on `rare` detection moves away from one half.
+
+The bootstrap branch's `on.exit` restore (round 4) shown by a planted error that draws a random
+number in the default start's bootstrap: with `on.exit`, the penalised means on 8 `low_p` surveys
+match the Hessian run's to 1e-4 (the data start's fit is kept instead); with the old restore-after,
+they move by about 0.01, because the surveys change.

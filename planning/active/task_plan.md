@@ -83,10 +83,10 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
 - [x] File the bootstrap issue (draft below) and `umbrella.sh attach` it to `track:detection`.
 
 ## Phase 5: Before the PR
-- [ ] `git fetch origin && git merge origin/main`, keeping both sides' rows in the shared files; if the
+- [x] `git fetch origin && git merge origin/main`, keeping both sides' rows in the shared files; if the
       merge changed a `recovery_sources` file, re-run `recovery_run.R` and `recovery_mutate.R`; if
       anything under `R/` changed, re-run the alignment check and correct moved `file:line`s.
-- [ ] `lintr` on the new script; `/code-check branch`.
+- [x] `lintr` on the new script; `/code-check branch`.
 
 ## Owed at the end (reported, done after merge)
 
@@ -101,8 +101,8 @@ changes), no article change.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
