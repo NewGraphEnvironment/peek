@@ -115,3 +115,15 @@ Guard (c) is shown green only by the full logged run.
 | Error | Resolution |
 |-------|------------|
 | A first probe that included `nonparboot()` ran past 2 min with output held by `tail` | Stopped it; split the probe. The bootstrap alone took 0.03 s for B = 10 on one fit, so the slow part was elsewhere in that probe; not chased further, since the split probe answered the question |
+
+## The first full run stopped at guard (a) (2026-11-16)
+
+`data-raw/logs/recovery_run/20261116_01_recovery_run-penalised_occupancy.txt`, at 43d3283: on
+`closure`, survey 45, the stand-in at lambda 0 differed from the package's fit. Reproduced: every
+number agreed (estimates, the NA intervals, the Hessian, the coefficients, every check's value and
+pass). Only the optimiser check's `note` differed: `occu()` inverts its Hessian with
+`unmarked:::invertHessian()`, which warns "Hessian is singular" when it cannot, and the package's
+fit records that warning; `occuPEN()` computes no Hessian, so it never warns. Fixed at b7a1372:
+the stand-in calls `invertHessian()` itself. Survey 45 then matched exactly, and 300 surveys each
+of `closure`, `rare`, `low_p` and `small` passed. The guard did its job: the summary-only version
+would not have seen it. Nothing was written by the stopped run.
