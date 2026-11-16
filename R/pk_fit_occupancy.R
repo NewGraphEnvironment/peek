@@ -18,7 +18,11 @@
 #'
 #' `fit$diagnostics` has one row per check. `pass` is `FALSE` where a check failed and `NA`
 #' where it was not run. Nothing is dropped and nothing stops the fit: a failed check is part
-#' of the result.
+#' of the result. A pass means the check did not flag the fit against its limit, not that the
+#' estimates are sound.
+#'
+#' A parameter the boundary check flags keeps its estimate and has no standard error and no
+#' interval: see [pk_diag_boundary()].
 #'
 #' # Covariates
 #'

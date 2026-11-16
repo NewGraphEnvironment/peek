@@ -83,10 +83,10 @@ rule's limit is 4.6, fixed above before any run at it.
 
 ## Phase 3: Documentation in the functions
 
-- [ ] `?pk_diag_boundary`: the slope rows, the rule and why it is in logits per standard deviation; the example shows the row with no interval
-- [ ] `?pk_fit`: what a row reports when its parameter is flagged at a boundary; the headline row with covariates is the value at the mean of the design's columns, not a mean over sites or visits (decision 3); what `pass` means (decision 4)
-- [ ] `?pk_fit_occupancy`, Diagnostics section: the same two sentences on `pass` and the boundary
-- [ ] `devtools::document()`, `pkgdown::check_pkgdown()`, `lintr::lint_package()` compared per file against `origin/main`
+- [x] `?pk_diag_boundary`: the slope rows, the rule and why it is in logits per standard deviation; the example shows the row with no interval
+- [x] `?pk_fit`: what a row reports when its parameter is flagged at a boundary; the headline row with covariates is the value at the mean of the design's columns, not a mean over sites or visits (decision 3); what `pass` means (decision 4)
+- [x] `?pk_fit_occupancy`, Diagnostics section: the same two sentences on `pass` and the boundary
+- [x] `devtools::document()`, `pkgdown::check_pkgdown()`, `lintr::lint_package()` compared per file against `origin/main`
 
 ## Phase 4: Recovery
 

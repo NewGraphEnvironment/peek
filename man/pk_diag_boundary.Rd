@@ -12,18 +12,44 @@ pk_diag_boundary(fit, distance = 0.01)
 \item{distance}{How close to 0 or 1 counts as on the boundary. Default 0.01.}
 }
 \value{
-A data frame with one row per parameter and the columns of \code{fit$diagnostics}:
-\code{check}, \code{parameter}, \code{value}, \code{limit}, \code{pass} and \code{note}.
+A data frame with one row per parameter, then one per coefficient other than an
+intercept, and the columns of \code{fit$diagnostics}: \code{check}, \code{parameter}, \code{value}, \code{limit},
+\code{pass} and \code{note}. A coefficient's row names it as \verb{<parameter>:<term>}, for example
+\code{psi:elev}.
 }
 \description{
 An estimated probability of almost exactly 0 or 1 is usually the data running out, not a
 finding. With few visits and low detection, a survey can show nothing that says any site is
-empty, and the fit answers that every site is occupied. Such an estimate has no usable
-interval, and this check flags it.
+empty, and the fit answers that every site is occupied. What a fit returns there is where
+its search stopped, not a measurement, and this check flags it.
 }
 \details{
-One row per parameter of \code{fit$estimates}. The value is the estimate's distance to the
-nearer of 0 and 1, and the check fails when that is below \code{distance}.
+The check has two kinds of row:
+\itemize{
+\item \code{boundary}, one per parameter of \code{fit$estimates}. The value is the estimate's distance to
+the nearer of 0 and 1, and the row fails when that is below \code{distance}.
+\item \code{boundary_slope}, one per coefficient other than an intercept, so only where a formula has
+covariates. The value is the coefficient's standard error times the standard deviation of
+its column of the design, and the row fails when that is above \code{qlogis(1 - distance)}, or
+when the coefficient has no standard error.
+}
+
+The second kind is there because, with covariates, the row in \code{fit$estimates} is one value,
+taken at the mean of the covariates, and it can sit well inside 0 and 1 while a slope has
+run away. Where a covariate splits the sites, the species at every site on one side of some
+value and at none on the other, no finite slope fits best (Albert and Anderson 1984): the
+search climbs until it is stopped, and the slope and its standard error are both large.
+
+The value of a \code{boundary_slope} row is the standard error of the change in the logit across
+one standard deviation of the covariate, so it does not depend on the covariate's units.
+Its limit is \code{distance} carried to the logit scale, 4.6 at the default, so the two kinds of
+row share one number. A slope near zero with an ordinary standard error passes, and so does
+a steep slope the data pin down, even where it puts sites within \code{distance} of 0 or 1. For
+detection the standard deviation is taken over the visits that were made.
+
+A parameter with a failed row of either kind keeps its estimate and reports \code{NA} for \code{se},
+\code{lower} and \code{upper}, in \code{fit$estimates} and from \link[=pk_fit]{predict()}. \code{fit$coefficients}
+keeps what the search returned.
 }
 \examples{
 \dontshow{if (requireNamespace("unmarked", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -31,11 +57,23 @@ nearer of 0 and 1, and the check fails when that is below \code{distance}.
 y <- matrix(0L, 30, 3)
 y[cbind(1:30, rep(1:3, 10))] <- 1L
 fit <- pk_fit_occupancy(y, nsim = 0)
+# occupancy is at 1: the estimate is kept, with no standard error and no interval
 fit$estimates
+pk_diag_boundary(fit)
+
+# occupancy that switches from 0 to 1 at an elevation of zero: the slope runs away
+set.seed(1)
+site <- data.frame(elev = rnorm(80))
+y <- pk_sim_occupancy(80, n_visit = 4, psi = as.numeric(site$elev > 0), p = 0.9)
+fit <- suppressWarnings(pk_fit_occupancy(y, psi = ~elev, site = site, nsim = 0))
+fit$coefficients
 pk_diag_boundary(fit)
 \dontshow{\}) # examplesIf}
 }
 \references{
+Albert, A. and Anderson, J. A. (1984). On the existence of maximum likelihood estimates in
+logistic regression models. \emph{Biometrika} 71, 1-10. \doi{10.1093/biomet/71.1.1}
+
 Guillera-Arroita, G., Ridout, M. S. and Morgan, B. J. T. (2010). Design of occupancy studies
 with imperfect detection. \emph{Methods in Ecology and Evolution} 1, 131-139.
 \doi{10.1111/j.2041-210X.2010.00017.x}

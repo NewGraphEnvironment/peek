@@ -69,18 +69,26 @@ boundary_flagged <- function(fit) {
 #' are parts of it, so there is nothing more to call to read a result:
 #'
 #' - `fit$estimates`: one row per parameter on the probability scale, with its standard error
-#'   and interval. Where a parameter has covariates, the row is its value at the mean of them.
+#'   and interval. Where a parameter has covariates, the row is its value at the mean of each
+#'   column of the design: the mean of the fitted logits, carried back to a probability. That
+#'   is not the mean over sites or visits, and for a factor it is a value no level has. Use
+#'   `predict()` for the value at covariates you choose.
 #' - `fit$coefficients`: one row per coefficient on the logit scale.
 #' - `fit$diagnostics`: one row per check, with the value it found, the limit it was held to
 #'   and whether it passed. A check that fails is part of the result, and a check that was not
-#'   run is a row that says so.
+#'   run is a row that says so. A pass means the check did not flag the fit against its limit.
+#'   It does not say an estimate is sound: a survey too small for the model can pass every
+#'   check and still give an estimate that runs high.
 #' - `fit$loglik` and `fit$aic`: the log-likelihood and Akaike's information criterion, for
 #'   comparing fits of different formulas to the same data.
 #'
 #' `predict()` returns the same kind of table for covariate values you choose.
 #'
 #' Intervals are Wald intervals taken on the logit scale, so they stay inside 0 and 1. A
-#' standard error that could not be computed gives an estimate with no interval.
+#' standard error that could not be computed gives an estimate with no interval. So does a
+#' parameter the boundary check flags ([pk_diag_boundary()]): its estimate comes back with `NA`
+#' for `se`, `lower` and `upper`, in `fit$estimates` and from `predict()`, because what a fit
+#' returns at a boundary is where its search stopped. `fit$coefficients` keeps those values.
 #'
 #' @param object,x A fit returned by a `pk_fit_*()` function.
 #' @param newdata A data frame with a column for each covariate the parameter's formula uses,
