@@ -220,6 +220,25 @@ mutations <- list(
     )),
     tests = "recovery$"
   ),
+  list(
+    id = "harness-not-run-zero", what = "a check no fit ran logged as a share of 0", file = "R/recovery.R",
+    edits = list(c("share = ifelse(ran > 0, failed / n_fit, NA_real_)", "share = failed / n_fit")),
+    tests = "recovery$"
+  ),
+  list(
+    id = "harness-share-over-ran", what = "a check's share taken over the fits it ran on, not every fit",
+    file = "R/recovery.R",
+    edits = list(c(
+      "share = ifelse(ran > 0, failed / n_fit, NA_real_)", "share = ifelse(ran > 0, failed / ran, NA_real_)"
+    )),
+    tests = "recovery$"
+  ),
+  list(
+    id = "refuse-ignores-errors", what = "the logged run's refusal blind to fits that raised an error",
+    file = "R/recovery.R",
+    edits = list(c("!(recovery_meets_bar(summary, bar) & no_errors)", "!recovery_meets_bar(summary, bar)")),
+    tests = "recovery$"
+  ),
   # ---- the bundle held to the code
   list(
     id = "bundle-check-moved", what = "a check's limit changed after the bundle was built",

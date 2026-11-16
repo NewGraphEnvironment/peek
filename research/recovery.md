@@ -35,9 +35,14 @@ start").
   1,000 because a fit takes about 10 ms, and at 300 the seed decides a design near the margin:
   the plan review measured block means of +0.015 to +0.036 around a true bias of +0.025.
 - **Logged:** `data-raw/recovery_run.R` runs 2,000 of each and refuses to write if a standard
-  design misses the bar. The tables here are that run.
+  design misses the bar or has a fit that raised an error (`recovery_refused()`). The tables
+  here are that run.
 - **Who is counted.** Every fit returned counts toward bias and coverage. A fit with no
-  interval counts as not covering. "Among the rest" is the fits with no failed check.
+  interval counts as not covering. A fit that raised an error is counted apart and left out,
+  which on a standard design stops the logged run. "Among the rest" is the fits with no failed
+  check. A share of fits with a failed check is over the checks the fits ran: the
+  goodness-of-fit check is not run in recovery, since its power is measured apart (below), so
+  it has no share, and the flags table lists it as not run, not as a check that never failed.
 - **What the tests cannot see.** At 1,000 surveys the Monte Carlo error of a coverage is
   0.007, so the tests tell a 95% interval from an 80% one and not from a 91% one. The bar's
   0.90 is a floor, not a claim that coverage is 95%.
@@ -45,34 +50,34 @@ start").
 ## Occupancy
 
 <!-- table: occupancy designs -->
-| design | kind | quantity | truth | bias | MC error | coverage | meets the bar | fits with a failed check | bias among the rest | coverage among the rest |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `camera_weeks` | standard | psi | 0.500 | +0.000 | 0.001 | 0.952 | yes | 0.000 | +0.000 | 0.952 |
-| `camera_weeks` | standard | p | 0.300 | -0.000 | 0.001 | 0.944 | yes | 0.000 | -0.000 | 0.944 |
-| `pcr_visits` | standard | psi | 0.400 | +0.000 | 0.001 | 0.951 | yes | 0.000 | +0.000 | 0.951 |
-| `pcr_visits` | standard | p | 0.700 | -0.001 | 0.001 | 0.948 | yes | 0.000 | -0.001 | 0.948 |
-| `drops` | standard | psi | 0.600 | +0.001 | 0.001 | 0.948 | yes | 0.000 | +0.001 | 0.948 |
-| `drops` | standard | p | 0.400 | -0.001 | 0.001 | 0.945 | yes | 0.000 | -0.001 | 0.945 |
-| `long_weak` | standard | psi | 0.500 | +0.007 | 0.002 | 0.966 | yes | 0.000 | +0.007 | 0.966 |
-| `long_weak` | standard | p | 0.150 | -0.001 | 0.001 | 0.953 | yes | 0.000 | -0.001 | 0.953 |
-| `covariates` | standard | psi at elev -1 | 0.269 | -0.002 | 0.001 | 0.960 | yes | 0.000 | -0.002 | 0.960 |
-| `covariates` | standard | psi at elev 0 | 0.500 | +0.005 | 0.001 | 0.958 | yes | 0.000 | +0.005 | 0.958 |
-| `covariates` | standard | psi at elev 1 | 0.731 | +0.007 | 0.002 | 0.956 | yes | 0.000 | +0.007 | 0.956 |
-| `covariates` | standard | p at 2 days | 0.200 | -0.001 | 0.001 | 0.942 | yes | 0.000 | -0.001 | 0.942 |
-| `covariates` | standard | p at 7 days | 0.347 | -0.001 | 0.001 | 0.955 | yes | 0.000 | -0.001 | 0.955 |
-| `low_p` | hard | psi | 0.500 | +0.122 | 0.007 | 0.916 | no | 0.283 | -0.027 | 0.883 |
-| `low_p` | hard | p | 0.100 | +0.007 | 0.001 | 0.722 | no | 0.283 | +0.032 | 0.947 |
-| `small` | hard | psi | 0.500 | +0.039 | 0.004 | 0.986 | no | 0.018 | +0.031 | 0.986 |
-| `small` | hard | p | 0.300 | -0.006 | 0.002 | 0.963 | yes | 0.018 | -0.003 | 0.979 |
-| `rare` | hard | psi | 0.100 | +0.030 | 0.003 | 0.978 | no | 0.016 | +0.016 | 0.978 |
-| `rare` | hard | p | 0.300 | -0.006 | 0.003 | 0.945 | yes | 0.016 | -0.001 | 0.960 |
-| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.052 | no | 0.117 | +0.243 | 0.033 |
-| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.551 | no | 0.117 | -0.095 | 0.598 |
-| `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.995 | no | 0.004 | +0.056 | 0.995 |
-| `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | +0.002 | 0.954 |
-| `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | +0.002 | 0.950 |
-| `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | +0.001 | 0.950 |
-| `falling_p_by_pass` | standard | p at pass 3 | 0.200 | +0.000 | 0.001 | 0.956 | yes | 0.001 | +0.000 | 0.955 |
+| design | kind | quantity | truth | bias | MC error | coverage | meets the bar | fits with a failed check | checks run | bias among the rest | coverage among the rest |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `camera_weeks` | standard | psi | 0.500 | +0.000 | 0.001 | 0.952 | yes | 0.000 | 8 of 9 | +0.000 | 0.952 |
+| `camera_weeks` | standard | p | 0.300 | -0.000 | 0.001 | 0.944 | yes | 0.000 | 8 of 9 | -0.000 | 0.944 |
+| `pcr_visits` | standard | psi | 0.400 | +0.000 | 0.001 | 0.951 | yes | 0.000 | 8 of 9 | +0.000 | 0.951 |
+| `pcr_visits` | standard | p | 0.700 | -0.001 | 0.001 | 0.948 | yes | 0.000 | 8 of 9 | -0.001 | 0.948 |
+| `drops` | standard | psi | 0.600 | +0.001 | 0.001 | 0.948 | yes | 0.000 | 8 of 9 | +0.001 | 0.948 |
+| `drops` | standard | p | 0.400 | -0.001 | 0.001 | 0.945 | yes | 0.000 | 8 of 9 | -0.001 | 0.945 |
+| `long_weak` | standard | psi | 0.500 | +0.007 | 0.002 | 0.966 | yes | 0.000 | 8 of 9 | +0.007 | 0.966 |
+| `long_weak` | standard | p | 0.150 | -0.001 | 0.001 | 0.953 | yes | 0.000 | 8 of 9 | -0.001 | 0.953 |
+| `covariates` | standard | psi at elev -1 | 0.269 | -0.002 | 0.001 | 0.960 | yes | 0.000 | 8 of 9 | -0.002 | 0.960 |
+| `covariates` | standard | psi at elev 0 | 0.500 | +0.005 | 0.001 | 0.958 | yes | 0.000 | 8 of 9 | +0.005 | 0.958 |
+| `covariates` | standard | psi at elev 1 | 0.731 | +0.007 | 0.002 | 0.956 | yes | 0.000 | 8 of 9 | +0.007 | 0.956 |
+| `covariates` | standard | p at 2 days | 0.200 | -0.001 | 0.001 | 0.942 | yes | 0.000 | 8 of 9 | -0.001 | 0.942 |
+| `covariates` | standard | p at 7 days | 0.347 | -0.001 | 0.001 | 0.955 | yes | 0.000 | 8 of 9 | -0.001 | 0.955 |
+| `low_p` | hard | psi | 0.500 | +0.122 | 0.007 | 0.916 | no | 0.283 | 8 of 9 | -0.027 | 0.883 |
+| `low_p` | hard | p | 0.100 | +0.007 | 0.001 | 0.722 | no | 0.283 | 8 of 9 | +0.032 | 0.947 |
+| `small` | hard | psi | 0.500 | +0.039 | 0.004 | 0.986 | no | 0.018 | 8 of 9 | +0.031 | 0.986 |
+| `small` | hard | p | 0.300 | -0.006 | 0.002 | 0.963 | yes | 0.018 | 8 of 9 | -0.003 | 0.979 |
+| `rare` | hard | psi | 0.100 | +0.030 | 0.003 | 0.978 | no | 0.016 | 8 of 9 | +0.016 | 0.978 |
+| `rare` | hard | p | 0.300 | -0.006 | 0.003 | 0.945 | yes | 0.016 | 8 of 9 | -0.001 | 0.960 |
+| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.052 | no | 0.117 | 8 of 9 | +0.243 | 0.033 |
+| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.551 | no | 0.117 | 8 of 9 | -0.095 | 0.598 |
+| `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.995 | no | 0.004 | 8 of 9 | +0.056 | 0.995 |
+| `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | 8 of 9 | +0.002 | 0.954 |
+| `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | 8 of 9 | +0.002 | 0.950 |
+| `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | 8 of 9 | +0.001 | 0.950 |
+| `falling_p_by_pass` | standard | p at pass 3 | 0.200 | +0.000 | 0.001 | 0.956 | yes | 0.001 | 8 of 9 | +0.000 | 0.955 |
 <!-- end table -->
 
 What each design is, from the designs themselves (`R/recovery-occupancy.R`):
@@ -100,8 +105,8 @@ p for each pass.
 ### Inside the range
 
 Every quantity on every standard design meets the bar. The largest bias is +0.007 and the
-lowest coverage 0.942, and at most 0.001 of the fits on a standard design have a failed check, so
-the checks do not flag surveys the model fits well.
+lowest coverage 0.942, and at most 0.001 of the fits on a standard design have a failed check
+among the eight checks run, so those checks do not flag surveys the model fits well.
 
 ### Outside it
 
@@ -110,18 +115,18 @@ the checks do not flag surveys the model fits well.
   sign, -0.027, and coverage is 0.883: with detection this low, the surveys that do not hit the
   boundary are the ones that happened to show few detections.
 - **`small` and `rare`.** Occupancy is biased +0.039 and +0.030, outside the bar, and fewer than
-  0.02 of fits have a failed check. Coverage is above 0.97: the intervals are wide enough to hold
-  the truth. No check says the estimate runs high.
+  0.02 of fits have a failed check among the eight run. Coverage is above 0.97: the intervals
+  are wide enough to hold the truth. None of the checks run says the estimate runs high.
 - **`closure`.** The estimate is neither of the two things it might be read as: it is 0.273
   above occupancy at a visit, with the interval holding that in 0.052 of fits, and 0.066 below
   the share of sites the species used at some point. The plan expected it to be close to the
-  second; it is not. 0.117 of fits fail a check, all at the boundary.
+  second; it is not. 0.117 of fits fail one of the checks run, all at the boundary.
 - **`falling_p`.** One p fitted to passes whose detection falls from 0.6 to 0.2 biases
   occupancy +0.057. A p for each pass (`falling_p_by_pass`, a standard design: it meets the
   rule, and the model fitted is the one the surveys were drawn from) brings every quantity
   inside the bar.
 
-Which checks failed, where any did:
+Which checks failed, where any did, and which were not run:
 
 <!-- table: occupancy flags -->
 | design | check | share of fits |
@@ -142,6 +147,7 @@ Which checks failed, where any did:
 | `falling_p` | standard_errors | 0.001 |
 | `falling_p` | boundary: psi | 0.004 |
 | `falling_p_by_pass` | boundary: psi | 0.001 |
+| every design | gof | not run |
 <!-- end table -->
 
 ### Goodness of fit
@@ -199,13 +205,16 @@ their chosen direction. The owner decided on 2026-11-16 to send nothing (peek#17
 
 `data-raw/recovery_mutate.R` restores one defect at a time in a worktree of the commit and
 runs the tests named for it, after showing that those tests pass with no defect.
-At `7175d6a` on 2026-11-16 all 80 defects were noticed, in 48 minutes
-(`data-raw/logs/recovery_run/20261116_recovery_mutate_occupancy.txt`), and 94 of the suite's
-102 tests turned red under at least one of them. Of the 8 that did not, seven test something
-no defect in the model's code reaches: how a fit prints (1), a seed giving the same result
-twice (3), the naming scheme (2) and DESCRIPTION's tagline (1). The eighth, the bundle's own
-record of which designs meet the bar, had no such reason. The reversed-bar row now runs the
-bundle's tests as well, and run that way the test goes red
+At `c87d6e4` on 2026-11-16 all 83 defects were noticed, in 33 minutes
+(`data-raw/logs/recovery_run/20261116_02_recovery_mutate_occupancy.txt`), and 98 of the suite's
+105 tests turned red under at least one of them. The 7 that did not test something no defect
+in the model's code reaches: how a fit prints (1), a seed giving the same result twice (3), the
+naming scheme (2) and DESCRIPTION's tagline (1). Three rows came with #22: a check no fit ran
+logged as a share of 0, a share taken over the fits that ran the check, and the logged run's
+refusal blind to fits that raised an error. The run before it, at `7175d6a` (80 defects, 102
+tests, `20261116_recovery_mutate_occupancy.txt`), left an eighth test, the bundle's own record
+of which designs meet the bar, with no such reason; the reversed-bar row now runs the bundle's
+tests as well, and run that way the test goes red
 (`20261116_recovery_mutate_occupancy_bar-reversed.txt`, at `7e4d0d1`).
 
 What it reaches is a defect in the package's code that a test exists to catch: in the
