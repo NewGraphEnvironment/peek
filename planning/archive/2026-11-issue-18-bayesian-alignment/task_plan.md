@@ -189,7 +189,7 @@ reading still looks first; a row the books do not reach is `outside the books`.
       against the line of code it cites and the page it cites. With the plan review that is four
       reviewer agents or more; the count is in the final report.
 - [x] `lintr` on the new script; `devtools::test()` once, to show nothing under `R/` moved.
-- [ ] `/planning-archive`, with the archive README's Outcome, Measurement and Evidence.
+- [x] `/planning-archive`, with the archive README's Outcome, Measurement and Evidence.
 - [ ] `/gh-pr-push`. The merge is the owner's.
 
 ## Owed at the end (reported, done after merge)
@@ -206,7 +206,7 @@ reading still looks first; a row the books do not reach is `outside the books`.
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
