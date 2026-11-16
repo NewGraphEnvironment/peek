@@ -139,9 +139,9 @@ The check is the parametric bootstrap of MacKenzie and Bailey's chi-square
 | scenario | surveys | simulated surveys each | rejected at 0.05 | median p |
 |---|---|---|---|---|
 | model holds: 100 sites, 8 visits, psi 0.5, p 0.3 | 200 | 99 | 0.040 | 0.50 |
-| detection differs among sites: half at p 0.6, half at p 0.1 | 200 | 99 | 0.545 | 0.04 |
-| detection differs strongly: 200 sites, 5 visits, psi 0.9, half at p 0.95, half at p 0.05 | 200 | 99 | 1.000 | 0.01 |
-| closure broken: state redrawn before a visit with probability 0.3 | 200 | 99 | 0.130 | 0.27 |
+| detection differs among sites: 100 sites, 8 visits, psi 0.5, p 0.6, 0.1 | 200 | 99 | 0.545 | 0.04 |
+| detection differs strongly among sites: 200 sites, 5 visits, psi 0.9, p 0.95, 0.05 | 200 | 99 | 1.000 | 0.01 |
+| closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, state redrawn with probability 0.3 | 200 | 99 | 0.130 | 0.27 |
 <!-- end table -->
 
 Where the model holds, the check rejects at about its level. It rejects every survey with a
