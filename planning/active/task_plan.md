@@ -97,10 +97,10 @@ Rules carried from peeking, each with a test shown red:
 - [x] `R/pk_effort_tally.R`, with a runnable example
 
 ## Phase 5: The occupancy history
-- [ ] Tests first: `test-pk_history_build.R`: the round trip (simulated history to records
+- [x] Tests first: `test-pk_history_build.R`: the round trip (simulated history to records
       to history is `identical()`), no effort is `NA`, row order, a taxon never recorded,
       visits by replicate and by a length in days
-- [ ] `R/pk_history_build.R`; its result goes straight into `pk_fit_occupancy()` in a test
+- [x] `R/pk_history_build.R`; its result goes straight into `pk_fit_occupancy()` in a test
       and in the example
 
 ## Phase 6: Guards shown red, docs, article

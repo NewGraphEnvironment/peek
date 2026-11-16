@@ -57,7 +57,8 @@
 #' head(pk_records_check(x))
 #'
 #' # a detection timed after its camera was taken down
-#' x$time[1] <- x$end[1] + 3600
+#' seen <- which(x$detected == 1)[1]
+#' x$time[seen] <- x$end[seen] + 3600
 #' try(pk_records_check(x))
 pk_records_check <- function(x) {
   if (!is.data.frame(x)) chk::abort_chk("`x` must be a data frame of detection records.")

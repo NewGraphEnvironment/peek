@@ -84,7 +84,8 @@ x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))
 head(pk_records_check(x))
 
 # a detection timed after its camera was taken down
-x$time[1] <- x$end[1] + 3600
+seen <- which(x$detected == 1)[1]
+x$time[seen] <- x$end[seen] + 3600
 try(pk_records_check(x))
 }
 \seealso{

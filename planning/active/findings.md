@@ -145,3 +145,15 @@ in `R/recovery.R`, which is itself one of occupancy's sources, so the digest mov
 | Error | Resolution |
 |-------|------------|
 | `x$event <- NA_integer_` on a table with no rows: "replacement has 1 row, data has 0" | `rep(NA_integer_, nrow(x))`; caught by the zero-row test |
+
+## Phase 5: what the history settled (2026-11-16)
+
+- A column is a label shared across sites (a visit label, a replicate label, or a period),
+  never "the site's j-th visit": a positional column would slide a site's later visits left
+  wherever one was not made, and a visit covariate would then sit beside the wrong visit.
+- A site that was never surveyed has no row in the table, so it has no row in the history.
+- Order does not depend on the table's row order: sites as text, columns by earliest start,
+  then by label (as numbers where every label is one).
+- `visit` takes `"visit"`, `"replicate"` or a number of days; the gate's table listed one
+  definition. Periods are calendar periods from the survey's first UTC midnight, as
+  peeking's `occupancy_by_days.R` used one window per project.

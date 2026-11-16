@@ -13,13 +13,13 @@ set.seed(20261116)
 
 n_site <- 12L
 n_week <- 4L
-origin <- as.POSIXct("2025-06-02 16:00:00", tz = "UTC")  # a Monday
+origin <- as.POSIXct("2025-06-02 00:00:00", tz = "UTC")  # a Monday
 y <- pk_sim_occupancy(n_site, n_week, psi = 0.6, p = 0.5)
 sites <- sprintf("site%02d", seq_len(n_site))
 swapped <- c(4L, 9L)
 
 unit_rows <- function(i) {
-  begin <- origin + (i %% 3) * 3600
+  begin <- origin
   finish <- begin + n_week * 7 * 86400
   times <- as.POSIXct(character(), tz = "UTC")
   taxa <- character()

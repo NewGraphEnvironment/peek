@@ -146,7 +146,7 @@ recovery_sources <- list(
 )
 recovery_sources_none <- c(
   "R/peek-package.R", "R/records-columns.R", "R/pk_records_check.R", "R/pk_events_group.R",
-  "R/pk_effort_tally.R"
+  "R/pk_effort_tally.R", "R/pk_history_build.R"
 )
 
 # A digest of those files as R reads them: parsed and deparsed, so a comment or a blank line

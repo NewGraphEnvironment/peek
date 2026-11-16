@@ -9,7 +9,9 @@ test_that("by visit there is one row per survey unit, however many detections it
         effort = 1.5)
   )
   out <- pk_effort_tally(x)
-  expect_identical(names(out), c("survey", "site", "visit", "replicate", "start", "end", "effort", "effort_unit", "days"))
+  expect_identical(
+    names(out), c("survey", "site", "visit", "replicate", "start", "end", "effort", "effort_unit", "days")
+  )
   expect_identical(out$site, c("a", "b"))
   expect_identical(out$effort, c(10, 1.5))
   expect_identical(out$days, c(10, 1.5))
