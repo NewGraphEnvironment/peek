@@ -37,27 +37,27 @@ estimate then means is measured and said.
 estimate can sit at 0 or 1; goodness of fit simulated from one set of fitted values; and a
 bar on coverage that is a floor below the level the interval claims. The recovery tests
 measure what the first costs: +0.122 on occupancy where detection is low and visits are few,
-with 0.2815 of fits at the boundary. Nine more are differences with no decision on record,
-among them one statistic for goodness of fit, a cut on it, no pooling, and a headline
-estimate with covariates that is a convention.
+with 0.2815 of fits at the boundary. Nine more rows differ, among them one statistic for
+goodness of fit, a cut on it, no pooling, and a headline estimate with covariates that is a
+convention; none of those nine rows names a decision.
 
-**What should change.** Six rows, in four issues. Three rows change what a fit carries or
+**What should change.** Six rows, in four issues. Four rows are about what a fit carries or
 reports. A fit sums the unseen state out and never gives it back: no probability that a site
-with no detection holds the species. At a boundary a fit can print a standard error near zero
-beside an interval from nearly 0 to nearly 1, or no interval at all, and none of it is a
-measurement. With covariates the boundary check reads one value for each parameter, so it
-misses a slope that has run away: of 200 such fits it passed 81, though another check failed
-in nearly all of them. The other three rows are about the checks' own evidence. The
-goodness-of-fit check simulates surveys with the data's missing visits and not the rule that
-made them, so under a protocol that stops after a detection it rejects sound surveys. A check
-that was not run is logged as never having failed. And the logged run does not count fits
-that raised an error.
+with no detection holds the species (`no_site_state`). At a boundary a fit can print a
+standard error near zero beside an interval from nearly 0 to nearly 1, or no interval at all,
+and none of it is a measurement (`se_delta`). With covariates the boundary check reads one
+value for each parameter, so it can pass a fit whose slope has run away
+(`boundary_reads_headline`). The goodness-of-fit check simulates surveys with the data's
+missing visits and not the rule that made them, so under a protocol that stops after a
+detection it rejects sound surveys (`gof_keeps_missing`). Two rows are about the recovery
+log. A check that was not run is logged as never having failed (`recovery_gof_off`), and the
+logged run's refusal does not read its count of fits that raised an error, of which there are
+none today (`bar_errors_left_out`).
 
-**What to measure.** One thing, as a question and not a change: BDA3 gives a remedy for an
-estimate at the boundary, a weak prior used as a penalty. peek is maximum likelihood on
-purpose, and whether a penalty helps the hard designs has not been measured. A fair
-measurement needs designs whose truth is away from one half, since a penalty on the logit
-pulls an estimate toward one half.
+**What to measure.** One thing, as a question and not a change: for an estimate that runs to
+the edge, BDA3 proposes a weak prior that keeps it finite. peek is maximum likelihood on
+purpose (`likelihood_no_prior`), and what a penalty does to the hard designs has not been
+measured. The section below says what a fair measurement needs.
 
 **What this is not.** A refit of anything, or a judgement that maximum likelihood is the
 wrong choice. Neither book teaches occupancy models, closure, the parametric bootstrap or
@@ -131,9 +131,9 @@ headline row when a formula has covariates, since slopes are held to the bar thr
 `predict()`. What the boundary check reads **should change**. Where a covariate splits the
 sites, occupied on one side and empty on the other, the slope runs away, which is the
 separation of BDA3's logistic example (BDA3 ch. 16, p. 412), and the check does not see it:
-on 200 such surveys it passed 81. Another check failed in nearly all of them, most often the
-optimiser's own, and 4 came back with every check passed (measured for this review). So the
-defect is a check that misses, more than a fit that arrives unwarned. Holding recovery to the parameter
+on 200 such surveys the boundary check passed 81. In 77 of the 81 the optimiser's own check
+failed, having reached its iteration limit, and no other check failed in any; 4 came back
+with every check passed (one construction, measured for this review). Holding recovery to the parameter
 is **aligned**: it is what both books' recovery checks compare with (Rethinking ch. 3, p. 61
 and BDA3 ch. 10, p. 270).
 
@@ -196,8 +196,8 @@ hard design with low detection and few visits, 0.2815 of fits fail it, occupancy
 *Where it stands.* No prior **differs by design**: peek is maximum likelihood on purpose
 (owner, 2026-11-16, #18). The boundary check is **aligned**: it is the right flag for an
 estimate the book calls meaningless. What the books add is that a flag need not be the end.
-Whether a weak penalty brings the hard designs nearer the bar is a measurement nobody has
-made, and it is filed as that (below), not as a change: a penalty moves every fit, so it
+What a weak penalty does to the hard designs is a measurement nobody has made, and it is
+filed as that (below), not as a change: a penalty moves every fit, so it
 would end an ordinary fit being unmarked's own to the last digit.
 
 ### Is the optimiser believed? (Rethinking ch. 2; BDA3 ch. 4, 13)
@@ -312,8 +312,8 @@ coverage to 0.9165 over all fits from 0.883 among the fits with no failed check.
 reads the bias and not its Monte Carlo error, and no error is reported for coverage. The
 live and the logged runs share a seed and a fit draws no random numbers, so the live surveys
 are the logged run's first thousand and not a second sample. A fit that raises an error is
-left out, which costs nothing while there are none; the tests assert there are none, and the
-logged run's refusal does not read that count: **should change**, before a model whose own
+left out, which costs nothing while there are none; the tests assert there are none on a
+standard design, and the logged run's refusal does not read that count: **should change**, before a model whose own
 optimiser can raise. And every recovery fit runs with the goodness-of-fit check off, which is
 sound (its power is measured apart), but the log then prints that check's share of failed
 fits as 0, the same as a check that ran and never failed, so every share of fits with a
@@ -410,7 +410,7 @@ Within a fit, sites with the same covariates share one occupancy and one detecti
 species and surveys each fit stands alone. AIC is on every fit
 (`R/pk_fit_occupancy.R:352`) and nothing in peek compares two fits.
 
-*Where it stands.* No pooling **differs**, and nobody decided it: the term was refused in
+*Where it stands.* No pooling **differs**, and no decision not to pool is on record: the term was refused in
 #3's last review round because the fit's own design read it as something else, and the gate's
 decision on covariates says nothing of pooling. The cost within a fit is the heterogeneity
 the goodness-of-fit scenarios measure. AIC is **aligned** for what peek fits, on BDA3's
@@ -431,14 +431,14 @@ design or differs cites a page; `differs by design` names where the decision is 
 | choice | where | what it does, against the books | verdict |
 |---|---|---|---|
 | `interval_wald_logit` | `R/utils.R:13` | The interval is the logit-scale normal interval with its ends carried back, so it stays inside 0 and 1: the quadratic approximation (Rethinking ch. 2, p. 44) on the scale where it is better (BDA3 ch. 4, p. 84), where on the probability scale it gives weight to a value the data rule out (Rethinking ch. 2, p. 43). Coverage 0.942 to 0.966 on standard designs. | aligned |
-| `se_delta` | `R/utils.R:12` | The `se` column is the logit standard error times a slope that goes to zero at 0 and 1, so at a boundary it prints a value near zero beside an interval of nearly the whole scale. Neither is a measurement there: both are where the optimiser stopped (BDA3 ch. 16, p. 412). Issue to be filed. | should change |
+| `se_delta` | `R/utils.R:12` | The `se` column is the logit standard error times a slope that goes to zero at 0 and 1, so at a boundary it can print a value near zero beside an interval of nearly the whole scale, or beside no interval. Neither is a measurement there: both are where the optimiser stopped (BDA3 ch. 16, p. 412). Issue to be filed. | should change |
 | `interval_coefficient` | `R/utils.R:22` | A coefficient gets the plain normal interval on the logit scale, the scale it was estimated on (Rethinking ch. 2, p. 42). | aligned |
 | `interval_level` | `R/pk_fit_occupancy.R:97` | Intervals default to 0.95. One interval at that level is a convention the book declines to defend, and it suggests several nested ones (Rethinking ch. 3, p. 56). `level` is an argument. | differs |
 | `interval_missing` | `R/utils.R:9` | A standard error that is not finite gives an estimate with no interval, not a made one: the curvature could not be computed (Rethinking ch. 2, p. 44), and recovery counts it as not covering. | aligned |
 | `estimate_at_mean` | `R/pk_fit_occupancy.R:224` | With covariates the `estimates` row is the mean of the fitted logits carried back to a probability: for a factor a value no visit has, and not the mean of the fitted values (0.306 against 0.322 in one fit). It does not depend on how the design is coded. A convention, documented, and the wrapped package's; BDA3 ch. 8, p. 202 gives the case for an estimand defined on units. No recovery target holds this row when a formula has covariates. | differs |
 | `likelihood_no_prior` | `R/pk_fit_occupancy.R:295` | Maximum likelihood with no penalty, so an estimate can be 0 or 1: the mode under a flat prior (Rethinking ch. 2, p. 44), where Rethinking's standing advice is a prior that slows learning (Rethinking ch. 7, p. 214) and BDA3's for a logistic coefficient is a weak prior that keeps the estimate finite (BDA3 ch. 16, p. 412). Decided: owner, 2026-11-16, #18. | differs by design |
 | `boundary_limit` | `R/pk_diag_boundary.R:31` | `boundary` fails an estimate within 0.01 of 0 or 1. The right flag: an estimate there and its standard error are where the optimiser stopped (BDA3 ch. 16, p. 412), and a mode at the edge is a poor summary of a skewed likelihood (BDA3 ch. 13, p. 313). 0.2815 of low-detection fits fail it. | aligned |
-| `boundary_reads_headline` | `R/pk_diag_boundary.R:35` | The check reads the `estimates` row only, so with covariates it sees one value a parameter and not a slope that has run away, as under separation (BDA3 ch. 16, p. 412). Of 200 fits to surveys a covariate splits, it passed 81; another check failed in nearly all, and 4 came back with every check passed (measured for this review). Issue to be filed. | should change |
+| `boundary_reads_headline` | `R/pk_diag_boundary.R:35` | The check reads the `estimates` row only, so with covariates it sees one value a parameter and not a slope that has run away, as under separation (BDA3 ch. 16, p. 412). Of 200 fits to surveys a covariate splits, it passed 81; in 77 of those the optimiser's check failed, at its iteration limit, and 4 came back with every check passed (one construction, measured for this review). Issue to be filed. | should change |
 | `two_starts` | `R/pk_fit_occupancy.R:318` | Fitted from two starts; the default's fit kept unless the other is better by more than `0.001` in log-likelihood; a start that errors is dropped. Running a mode-finder from more than one start, to be sure of the mode found, is the book's practice (BDA3 ch. 13, p. 311), and a failed run heading for the edge is its description of what was found (BDA3 ch. 13, p. 313). Recorded in `research/recovery.md`. | aligned |
 | `start_from_data` | `R/pk_fit_occupancy.R:286` | The second start is a crude estimate from the data: the share of sites with a detection and the detection rate there (BDA3 ch. 13, p. 312). | aligned |
 | `optimiser_code` | `R/pk_diag_convergence.R:44` | `optimiser` fails unless the optimiser's own code is 0. Neither book treats a convergence code; peek measured that a code of 0 does not show a fit is right. | outside the books |
@@ -452,7 +452,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `gof_p_value` | `R/pk_diag_gof.R:62` | The p-value is the share of simulated surveys at least as far from their fit as the data, from 199 by default: the book's estimate (BDA3 ch. 6, p. 146). Counting the data among them is the simulation test's convention and is not on that page. It cannot be smaller than 1 in 200; at the 39 the tests use, 1 in 40. | aligned |
 | `gof_alpha` | `R/pk_diag_gof.R:42` | `gof` passes at 0.05 or above, and only a large statistic fails. The book reads both tails, and offers 0.05 to 0.95 as a reasonable range (BDA3 ch. 6, p. 150 and BDA3 ch. 6, p. 151). peek's number is a calibrated classical test, 0.040 rejected where the model holds, not the posterior quantity the book's caution about accepting a model is written for. | differs |
 | `gof_chat` | `R/pk_diag_gof.R:64` | c-hat, the statistic over its simulated mean, is printed in the note and used for nothing. Neither book has it. | outside the books |
-| `diag_pass_fail` | `R/fit-object.R:42` | Every check is a pass or a fail against a fixed limit, with the value and the limit kept beside it. Eight of the nine are matters of arithmetic, where a limit is the natural form; for the one that is a test, the book reads its size and what it says of the model (BDA3 ch. 6, p. 150). A pass does not say an estimate is sound. | differs |
+| `diag_pass_fail` | `R/fit-object.R:42` | Every check is a pass or a fail against a fixed limit, with the value and the limit kept beside it. Five of the nine are exact conditions (a code and four counts); three are cuts on a continuous value (the eigenvalue, and each estimate's distance from 0 or 1), at limits neither book sets; for the one that is a test, the book reads its size and what it says of the model (BDA3 ch. 6, p. 150). A pass does not say an estimate is sound. | differs |
 | `diag_with_every_fit` | `R/pk_fit_occupancy.R:115` | Every fit comes back with its checks; a failed one is a row and stops nothing. Checking a fit after it is made is the practice (Rethinking ch. 3, p. 61), and a failed check is not the end of an analysis (BDA3 ch. 6, p. 151). | aligned |
 | `bar` | `R/recovery.R:23` | A standard design must show a mean error within 0.02 and a 95% interval covering in at least 0.90 of fits: recovery of known values (Rethinking ch. 3, p. 61), by errors and coverage (BDA3 ch. 10, p. 270), a frequency evaluation both books use (BDA3 ch. 4, p. 91). | aligned |
 | `bar_mean_error` | `R/recovery.R:81` | Bias is the mean error on the probability scale: the book's zero-mean check (BDA3 ch. 10, p. 270). Spread is not held; BDA3 ch. 4, p. 92 defines efficiency by mean squared error. | aligned |
@@ -479,7 +479,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `no_site_state` | `R/pk_fit_occupancy.R:357` | The fit carries occupancy for every site and no probability that a site with no detection holds the species. A state summed out can be computed afterwards, so nothing need be given up (Rethinking ch. 15, p. 517). Its value is one line; its interval is not, and at a boundary fit it is 1 at every site. Issue to be filed. | should change |
 | `no_false_positive` | `R/pk_sim_occupancy.R:96` | Nothing is detected where the species is absent. The model's assumption; neither book treats a false detection. | outside the books |
 | `visits_independent` | `R/pk_fit_occupancy.R:10` | Visits are independent given the site's state. The third of the model's assumptions, stated in the documentation and not tested in recovery; neither book treats it for this model. | outside the books |
-| `closure_case` | `R/recovery-occupancy.R:44` | Closure broken on purpose: occupancy +0.273 against occupancy at a visit, 0.1175 of fits flagged, +0.243 among the rest. What an estimate means outside the model's world, measured (Rethinking ch. 2, p. 19 and BDA3 ch. 6, p. 151). | aligned |
+| `closure_case` | `R/recovery-occupancy.R:44` | Closure broken on purpose: occupancy +0.273 against occupancy at a visit, 0.1175 of fits flagged, +0.243 among the rest. What an estimate means outside the model's world, measured (Rethinking ch. 2, p. 19 and BDA3 ch. 6, p. 151). Closure by name is in neither book. | aligned |
 | `heterogeneity_case` | `R/recovery-occupancy.R:165` | The goodness-of-fit check's power is measured on four scenarios: 0.040 rejected where the model holds, 0.545 and 1.000 where detection differs, 0.130 with closure broken. A check's operating characteristic (BDA3 ch. 4, p. 91), at 99 simulated surveys, not the default. | aligned |
 | `falling_p_case` | `R/recovery-occupancy.R:45` | Detection that falls by pass, fitted with one value, biases occupancy +0.057; a value for each pass brings it inside the bar: a failure met by making the model larger (BDA3 ch. 6, p. 150). | aligned |
 | `no_pooling` | `R/pk_fit_occupancy.R:133` | A random-effect term is refused, and each fit stands alone: no pooling, one end of a range (Rethinking ch. 13, p. 408 and BDA3 ch. 5, p. 115). No decision not to pool is recorded: the term was refused in #3's last review round because the fit's own design read it as something else. | differs |
@@ -504,13 +504,17 @@ reports is the owner's to decide, so those are filed as questions, with options.
 
 Not a change: peek is maximum likelihood on purpose (`likelihood_no_prior`).
 
-- **A penalised fit on the hard designs.** What a weak penalty does to low detection, a small
-  survey and a rare species, and to every standard design, measured with the wrapped
-  package's own penalised fit so that no code under `R/` changes. A penalty on the logit pulls
-  an estimate toward one half, which is the truth in two of the three hard designs, so the
-  measurement needs designs whose truth is elsewhere and a penalty fixed before any result.
-  It is read against the detection literature (#8), since the form of the penalty is not the
-  two books'. Issue to be filed.
+- **A penalised fit on the hard designs.** What a weak penalty does to the hard designs and
+  to every standard design, measured with the wrapped package's own penalised fit
+  (`unmarked::occuPEN()`), so that no code under `R/` changes. Of its three penalties only one
+  runs for a model with no covariates, and its weight is zero unless set. That one pulls
+  every coefficient toward zero on the logit scale, which is a probability of one half, for
+  detection as well as occupancy: on one low-detection survey occupancy went from 0.999 to
+  0.492 to 0.348 as the weight went from 0 to 0.5 to 2 (measured for this review). True
+  occupancy is one half in three of the five hard designs, so the measurement needs designs
+  whose truth is elsewhere and a weight fixed by a rule before any result. It is read against
+  the detection literature (#8), since the form of the penalty is not the two books'. Issue to
+  be filed.
 
 ## The starting list
 
@@ -547,42 +551,46 @@ has two unseen states where occupancy has one, so decide at its gate what the fi
 for each (`no_site_state`). With one sample a site the likelihood is flat between occupancy
 and DNA in a sample, which its planned sample check is right to flag (`sample_checks`).
 Choose its goodness-of-fit statistic for the failure that matters to it (`gof_statistic`). A
-protocol that skips replicates because of what earlier ones showed does not harm the fit; the
-check's simulation has to reproduce the rule (`gof_keeps_missing`). Its optimiser can raise,
+protocol that skips replicates because of what earlier ones showed leaves the likelihood as it
+was; whether the estimate stays sound is measured for occupancy and not for this model, so
+its recovery designs should include such a rule, and the check's simulation has to reproduce
+it (`gof_keeps_missing`). Its optimiser can raise,
 so its logged run should refuse on errored fits (`bar_errors_left_out`). A false positive
 from contamination is outside the model and outside both books (`no_false_positive`).
 
 **#12, removal.** It plans peek's own likelihood with abundance as a parameter, so abundance
-at a site is already a statement about that site. Catches that do not decline put the
+at a site is already a statement about that site, the kind of estimand `estimate_at_mean`'s
+page favours. Catches that do not decline put the
 estimate at infinity, which is like the case on BDA3's separation page in a model that is not
 a logistic regression (`boundary_limit`, `se_delta`): whatever the optimiser returns there is
 not a measurement. Leaving such a site out of a mean is selection on the estimate
-(`bar_among_the_rest`); the issue leaves that to its gate, and this review's advice is to
-count those sites, not drop them. Decide the scale its interval is taken on by where the
-normal approximation is better (`interval_wald_logit`). Removal is the protocol most likely
-to stop early. Passes that stop because of what earlier passes caught leave the likelihood
-as it was; for occupancy that was measured to leave the estimate sound, and for removal
-nothing is measured, so its recovery designs should include a stopping rule, and a
-goodness-of-fit simulation has to reproduce it (`gof_keeps_missing`). Its optimiser can raise
+(`bar_among_the_rest`); the issue leaves the rule to its gate, and what this review adds is
+that a rule which drops them should say how many. Decide the scale its interval is taken on by where the
+normal approximation is better (`interval_wald_logit`). The issue plans a fixed number of
+passes. If a protocol ever stops on what earlier passes caught, that leaves the likelihood as
+it was; for occupancy it was measured to leave the estimate sound, and for removal nothing is
+measured, so a recovery design should then include the rule, and a goodness-of-fit
+simulation has to reproduce it (`gof_keeps_missing`). Its optimiser can raise
 (`bar_errors_left_out`).
 
-**#13, activity overlap.** It has no likelihood, so `aic`, the log-likelihood, the two starts
-and the goodness-of-fit bootstrap have nothing to hold. It is an estimator with a resampling
+**#13, activity overlap.** It has no likelihood, so the log-likelihood, AIC, the two starts
+and the goodness-of-fit bootstrap have nothing to hold (`aic`, `two_starts`, `gof_refit`). It is an estimator with a resampling
 interval, judged by its frequency properties, which BDA3 finds the less satisfactory way:
 "we find it more satisfactory to construct a joint probability distribution and check it against the data (as in Chapter 6) than to construct an estimator and evaluate its frequency properties" (gelman_etal2013Bayesiandata, p. 96).
 That is a difference for its article to state, not one to remove: the bar is how peek judges
 every model (`bar`). Its hard case is a true overlap of 1, where the truth and not the
-estimate is at the edge, and the estimator is biased low, so a flag on the estimate's
-distance from 1 will not fire. The nearest thing in the books is an analogy, since #13 has no
+estimate is at the edge, and the issue expects the estimator to be biased low there, so a
+flag on the estimate's distance from 1, as `boundary_limit` is, would not fire. The nearest thing in the books is an analogy, since #13 has no
 model: for a true value on the boundary,
 "the normal distribution will not necessarily be appropriate, even in the limit" (gelman_etal2013Bayesiandata, p. 90).
 Its interval there has to be measured and not assumed (`bar_coverage`).
 
 **#14, richness.** Like #13 it has no likelihood, so the same parts of the fit are empty, and
-its interval is the wrapped package's. The estimators it wraps are built from counts taken
-over all species together; what the books would offer in their place is a model of the
-species' detection probabilities as draws from one distribution, the pooling of
-`no_pooling`'s pages. That is a difference for its gate to choose and its article to state.
+its interval is the wrapped package's (`aic`, `gof_refit`). It wraps estimators, not a model
+of the species. The nearest thing the books offer is to treat the species'
+detection probabilities as draws from one distribution, the pooling of `no_pooling`'s pages;
+those pages pool units that were observed, and counting species never seen is outside both
+books (#8). That is a difference for its gate to choose and its article to state.
 An estimator that is a lower bound may not meet a two-sided coverage bar (`bar_coverage`);
 the issue plans to measure it, and its gate should say what the bar is for a bound before any
 result exists. Its truth can be the
@@ -599,15 +607,18 @@ species at these sites or in a wider pool, and the gate should say which
 - Occupancy models, closure, independence of visits, the parametric bootstrap, c-hat and
   false detections are not in the two books. Those rows are `outside the books` and wait on
   the detection literature (#8).
-- A page cited without a quote is checked to exist, to be in the chapter named, and to be
-  listed below; its meaning rests on the review that re-read it.
+- A page cited without a quote is checked to exist, to be in the chapter named where the
+  page's running head gives one, and to be listed below; its meaning rests on the review that
+  re-read it.
 - Statements about the code hold at this file's commit. The check fails when a cited line
-  moves or changes, when an exported function gains a default that holds a number or the code
-  a check name that no row owns, or when the code gains a line mentioning one of the four
-  things a row is held to that way (a prior or penalty, AIC, c-hat, a state given back). Other
-  rows that say what the code does not do are held by nothing. It does not see a constant
-  inside a function body that no row anchors, or a function's meaning changing around a line
-  that stands.
+  moves or changes, when a function the package exports gains or changes a default, when a fit
+  comes back with a check no row owns, or when the count of page citations it reads is not the
+  count pinned. Three of its guards are tripwires and its header says what each cannot see: a
+  number is held to the pool of every value in the CSVs, not to the design its sentence names;
+  a row that says the code does not do a thing is held by a count of the lines of code with
+  one of four sets of words; and a row holds a setting's value when the value is somewhere in
+  its text. It does not see a constant inside a function body that no row anchors, or a
+  function's meaning changing around a line that stands.
 
 ## The pages read
 

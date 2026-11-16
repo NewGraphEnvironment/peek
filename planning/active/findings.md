@@ -474,3 +474,134 @@ round 2 found the next form off each. Three answers, by what the guard is for:
 | 10 | "1,000" satisfied a setting of 0 | a number is read with its thousands separator |
 
 Planted defects: 89, each as expected, eleven of them in the package's code.
+
+## Review round 3 (2026-11-16)
+
+### The meaning audit (`review-round3-meaning.md`)
+
+No verdict among the 53 rows is wrong. One changed sentence was wrong, and several were stronger
+than their sources; the audit named the mechanism, and the fix this time follows it.
+
+**The mechanism.** The file says a fact up to five times (its row, "Where it stands", "In
+brief", "What should change", a model paragraph), and the check holds only the row. Three habits
+act on that: a copy is written from the neighbouring copy and loses a qualifier each time; a fix
+is made where the reviewer pointed, in the reviewer's words, so twins survive and the reviewer's
+sentence enters as if it were a source; and a count from a probe gets a sizing word, which the
+next reviewer pushes the other way.
+
+What was done, by the mechanism and not by the list:
+
+- **Every flagged phrase was grepped for its twins** before it was changed (`nobody decided`,
+  `nearer the bar`, `it prints`, `does not harm`), and each copy changed.
+- **Each of the reviewer's proposed sentences was re-derived before use.** Re-run here:
+  of 200 fits to surveys a covariate splits, `boundary` passed 81; in 77 of the 81 `optimiser`
+  failed (code 1, the iteration limit, in 190 of the 200) and no other check failed in any fit;
+  4 came back with every check passed. `unmarked::occuPEN()`: `lambda` defaults to 0;
+  `pen.type` is Bayes, Ridge or MPLE; Ridge stops with "Ridge requires covariates"; under Bayes
+  one low-detection survey gave occupancy 0.999, 0.492, 0.348 and detection 0.040, 0.089, 0.153
+  at `lambda` 0, 0.5, 2. Five designs are hard, with true occupancy 0.5, 0.5, 0.1, 0.5, 0.7.
+- **Sizing words came out, counts went in.** "Most often", "nearly all" and "a check that
+  misses, more than a fit that arrives unwarned" are gone; the row and its prose give 81, 77
+  and 4, and say they are one construction.
+- **"In brief" now names the row behind each sentence about a change**, and carries no number
+  that is not in a row.
+
+**The enumeration that ends it.** Every sentence of "In brief" and of the four model
+paragraphs, with the row it rests on. A sentence with no row states only what the review did,
+or what an issue plans (read from the issue's body on 2026-11-16).
+
+| where | sentence, in short | rests on |
+|---|---|---|
+| In brief, read | what peek fits and the five parts of the pattern | `interval_wald_logit`, `two_starts`, `diag_with_every_fit`, `gof_refit`, `bar` |
+| | fifty-three choices, each tied to a line | the table's count, held by the check |
+| In brief, stands | recovery of known values before a fit is trusted | `bar` |
+| | the optimiser checked: starts, a crude estimate, the curvature | `two_starts`, `start_from_data`, `hessian_limit`, `se_finite` |
+| | the interval on the better scale | `interval_wald_logit` |
+| | a failed check comes back with the fit | `diag_with_every_fit` |
+| | a broken assumption is measured and said | `closure_case`, `falling_p_case` |
+| In brief, differs | three decisions on the record | `likelihood_no_prior`, `gof_simulate_plugin`, `bar_coverage` |
+| | +0.122, and 0.2815 at the boundary | `boundary_limit`, `bar_among_the_rest` |
+| | nine more rows differ; four named; none names a decision | the nine `differs` rows: `interval_level`, `estimate_at_mean`, `gof_statistic`, `gof_alpha`, `diag_pass_fail`, `covariate_place`, `offset_refused`, `missing_covariate`, `no_pooling` |
+| In brief, change | six rows in four issues | the six `should change` rows; the four items of "What should change" |
+| | six sentences, one a row | each names its row |
+| In brief, measure | BDA3 proposes a weak prior; not measured here | `likelihood_no_prior` |
+| In brief, is not | what neither book teaches | `gof_refit`, `gof_chat`, `closure_case`, `no_false_positive`, `visits_independent` |
+| #11 | own likelihood and optimiser, `goccu()` a gate question | the issue; `two_starts`, `start_from_data`, `hessian_limit` |
+| | covariates on three parameters; a hard case at a boundary | the issue; `estimate_at_mean`, `boundary_reads_headline`, `se_delta` |
+| | two unseen states | `no_site_state` |
+| | one sample a site is a flat likelihood | `sample_checks` |
+| | a statistic for its own failure | `gof_statistic` |
+| | a skipping protocol: the likelihood stands, the estimate is unmeasured here | `gof_keeps_missing` |
+| | its optimiser can raise | `bar_errors_left_out` |
+| | contamination | `no_false_positive` |
+| #12 | abundance as a parameter is a statement about a site | the issue; `estimate_at_mean` |
+| | catches that do not decline are like separation | `boundary_limit`, `se_delta` |
+| | leaving such sites out is selection; a rule should say how many | `bar_among_the_rest`; the issue leaves the rule to its gate |
+| | the interval's scale | `interval_wald_logit` |
+| | a fixed number of passes; a stopping rule if one ever comes | the issue; `gof_keeps_missing` |
+| | its optimiser can raise | `bar_errors_left_out` |
+| #13 | no likelihood: four parts of the pattern hold nothing | `aic`, `two_starts`, `gof_refit` |
+| | an estimator judged by frequency properties (BDA3 p. 96) | the quote, checked on its page; `bar` |
+| | a true overlap of 1; a flag on the estimate would not fire | the issue; `boundary_limit` |
+| | the analogy of a true value on the boundary (BDA3 p. 90) | the quote, checked on its page |
+| | its interval there is measured, not assumed | `bar_coverage` |
+| #14 | no likelihood; the wrapped package's interval | the issue; `aic`, `gof_refit` |
+| | estimators, not a model; the books' nearest offer is pooling | `no_pooling`; what is outside the books goes to #8 |
+| | a lower bound may not meet a two-sided bar; the issue measures it | `bar_coverage`; the issue |
+| | which truth | `estimand_parameter` |
+
+Four sentences changed in making this table, each because it held a fact no row or issue
+carried: "for most of the nine no decision is on record" (now a statement about the rows);
+"Removal is the protocol most likely to stop early" (the issue plans a fixed number of
+passes); "the estimators it wraps are built from counts taken over all species together" (a
+fact about the wrapped package that this review did not read); and "closure" as outside the
+books, which was only in the prose and is now in its row.
+
+### The check, round 3 (`review-round3-code.md`: nine findings, none a bug; seven inside round 2's fixes)
+
+Nothing it found makes the real file pass or fail wrongly. It named the mechanism one level
+deeper than round 2's fix had: **a guard leaks when its denominator comes from its own
+recogniser, so nothing counts what the recogniser missed.** The two guards that never leaked
+(the pinned count of quotes; the settings, once asked of the package) each compare with a count
+from somewhere else, both ways. "Read one form and fail the rest" had only moved the list to
+the recogniser of "the rest".
+
+| # | finding | what changed |
+|---|---|---|
+| 1 | nine more ways to write a page that nothing read | the count of page citations read is pinned (`n_pages`, 123), so a citation that is not read shows as a count that is short; the header says the list of failing forms cannot be complete |
+| 2 | a quotation that itself mentions a page failed the page check | the words of a checked quotation are not read for pages or numbers |
+| 3 | an unnamed `recovery_rule_*` gave no setting and no failure | it fails |
+| 4 | an ignored file under `R/` is loaded and the log said the tree was as committed | the state line asks about ignored files under `R/` |
+| 5 | the runner's "seen red" was a longest fragment, so three failures could lose their only case with the runner green; arms of a condition are held by nothing | a call is seen red when one FAIL line holds every piece of text it writes; the four reasons a quote fails are held by name; cases added for the arms it named; the docstring says arms and `stop()` calls are outside it |
+| 6 | the runner's log named a commit without the tree's state | the runner prints it, and the final logs are made from a clean tree |
+| 7 | a list item ran on past a blank line, and `soul#99` counted as `#99` | an item ends at a blank line; the number stands alone |
+| 8 | the chapter check had no floor | it has one |
+| 9 | five statements in the header and "Limits" wider than their guard | each restated |
+
+**The enumeration that ends it.** Every guard in the check, and what it is held to. A guard is
+closed when it compares with a count from somewhere other than its own recogniser, both ways;
+otherwise it is a tripwire, and the header and "Limits" say what it cannot see. No guard claims
+more than its row here.
+
+| guard | held to | kind | what it cannot see, as stated |
+|---|---|---|---|
+| quotes on their pages | the PDF's page; the count `n_quotes` | closed | a paraphrase with no quote marks |
+| no quote mark outside the checked form | every page citation, enumerated | copied half, as written | (knowledge's three rounds on it) |
+| page citations | the count `n_pages`; the PDF's folio; the chapter in the running head; the list of pages read, both ways | closed by the count | a page written in a way nothing recognises when the count was not raised for it |
+| the other forms of a page fail | a list of forms | tripwire | forms not on the list (the count catches a citation that stops being read) |
+| numbers | every numeric cell of four CSVs | tripwire | the design a number is said of; fewer than three decimals; code spans |
+| rows | `choices`, both ways; four cells; one verdict of six | closed | - |
+| anchors | the file's whole lines, once each | closed for the lines anchored | a function's meaning around the line |
+| a verdict about the books cites a page | the row's text, code spans out | closed | whether the page says it |
+| what the code does not do (`mentions`) | a count of lines with one of the row's words | tripwire | the thing done in other words |
+| every one of several lines (`every`) | a text match in one file | tripwire | the same call elsewhere |
+| settings | the loaded package: `formals()` of every export, the recovery objects, a fit's checks, and the log's | closed for those | constants in a function body; methods registered for a generic; `NULL` defaults |
+| a row holds its setting's value | the row's text | tripwire | whether the value is said of the right thing |
+| should change | `Issue #N` in the row; the same number in its list item; the list both ways | closed | whether the issue is about the row |
+| the starting list | twelve rows | closed | - |
+| the last section | every line below it | closed | - |
+| the log's state line | `git status`, untracked and ignored | closed | - |
+| the runner | every `bad()` call and the four quote reasons: 56, of which 54 are seen red by one of 101 planted defects and 2 cannot be planted, with the reason | closed for failures | arms of a condition; `stop()` calls |
+
+This is where the code rounds stop. A fourth reviewer would find the next form off a list that
+the file now calls a list.

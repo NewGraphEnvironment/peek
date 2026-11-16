@@ -25,33 +25,41 @@
 # probability as `p = 0.3` or in backticks. The number of checked quotes must be `n_quotes`, so a quote that slips
 # out of the form, or a reflow that breaks one, fails. A page cited without a quote is not checked here: the review
 # re-reads it, and the file lists the pages re-read.
+# A GUARD AND ITS COUNT. A guard that finds things by how they are written sees only what it recognises. The
+# guards here that can be closed are held to a count from somewhere else, both ways: the quotes and the page
+# citations to numbers pinned below (`n_quotes`, `n_pages`), the pages to the file's own list of pages read, the
+# rows to `choices`, the settings to the package itself. The rest are tripwires, and say so.
 # PAGES. One form of page citation is read: one page after "p." or one range after "pp.", naming its book and
-# chapter ("Rethinking ch. 2, p. 44"; "BDA3 ch. 4, pp. 90-91") or standing in a checked quote's citation. Anything
-# else that looks like a page fails, so that it is rewritten in that form; a page number written in words, or
-# apart from any "p.", is seen by nothing here. The page must be one the PDF has, in the chapter named where the
-# page's running head gives one; and the pages the file cites must be the pages it lists under "## The pages
-# read", both ways, so that list is the check's own count. That section is last and holds only its two lists: the
-# page and number checks read everything above it.
-# NUMBERS. A number written to three or more decimals must be a value some cell of research/recovery.csv,
-# recovery_flags.csv, recovery_gof.csv or recovery_starts.csv rounds to, at that precision and with that sign (or
-# be in `numbers_other`). That catches a mistyped number; it does not hold a number to the design its sentence names.
+# chapter ("Rethinking ch. 2, p. 44"; "BDA3 ch. 4, pp. 90-91") or standing in a checked quote's citation. The
+# common other ways of writing a page fail (a list, "page 44", no dot, a capital, another dash, more numbers after
+# the citation), so that they are rewritten; those are a list and cannot be complete. What closes it is the count:
+# the citations read must number `n_pages`, so one that is not read shows as a count that is short. A page must be
+# one the PDF has, in the chapter named where the page's running head gives one; and the pages cited must be the
+# pages listed under "## The pages read", both ways. That section is last and holds only its two lists. The words
+# of a checked quotation, and inline code, are not read for pages or numbers.
+# NUMBERS. A tripwire. A number written to three or more decimals must be a value some cell of
+# research/recovery.csv, recovery_flags.csv, recovery_gof.csv or recovery_starts.csv rounds to, at that precision
+# and with that sign (or be in `numbers_other`). That catches a mistyped number; it does not hold a number to the
+# design its sentence names, and it does not read a number of fewer decimals or one inside a code span.
 # COVERAGE. The table under "## The choices": four cells a row (the id in backticks, `file:line`, what the choice
-# is against the books, one verdict). Every id of `choices` below has one row; each of its anchors must be one
-# whole line of its file, there once, and the row's `file:line` names the first. A row about what the code does not
-# do has a tripwire: a count of the lines of code holding one of its words (`mentions`). A row about every one of
-# several lines is held by `every`. A verdict of aligned, differs by design or differs cites a page. A row whose
-# verdict is "should change" names its issue ("Issue #N") and is listed, by its id and with that number, under
-# "## What should change"; an id listed there with another verdict fails. The table under "## The starting list"
-# has `n_starting` rows.
+# is against the books, one verdict). Every id of `choices` below has one row and every row an id, both ways; each
+# anchor must be one whole line of its file, there once, and the row's `file:line` names the first. A verdict of
+# aligned, differs by design or differs cites a page. A row whose verdict is "should change" names its issue
+# ("Issue #N") and is listed, by its id and with that number, under "## What should change"; an id listed there
+# with another verdict fails. The table under "## The starting list" has `n_starting` rows.
+# Two tripwires on what the code does: a row about what the code does not do is held by a count of the lines of
+# code under R/ holding one of its words (`mentions`), and a row about every one of several lines by a text match
+# in one file (`every`). Code that does the thing in other words, or elsewhere, is not seen.
 # THE DENOMINATOR. The ids are the author's, so the check also asks the package, loaded, for what a review of it
-# must not miss: every default of every exported function, every element of `recovery_bar` and of a
-# `recovery_rule_*`, and the name of every check a fit comes back with or the logged run recorded. Each must be
-# owned by a row (`owners`) whose text holds its value. A constant inside a function body is not a setting: it is
-# held only where a row anchors its line.
+# must not miss: every default but `NULL` of every function the package exports (`export()`; a method registered
+# for a generic is not one), every named element of `recovery_bar` and of each `recovery_rule_*`, and the name of
+# every check one small fit a model comes back with or the logged run recorded. Each must be owned by a row
+# (`owners`) whose text holds its value. A constant inside a function body is not a setting: it is held only
+# where a row anchors its line.
 # WHAT IT CANNOT SEE. Whether a row's words are true of its line or its page; whether a value a row holds is said
-# of the right thing; a page cited without a quote, beyond its existing in its chapter; code that does what a row
-# says it does not, in words the tripwire does not hold; a function's meaning changing around a line that stands.
-# data-raw/bayesian_alignment_mutate.py plants a defect for every failure this script can report.
+# of the right thing; a page cited without a quote, beyond its existing in its chapter; a page written in a way
+# nothing here recognises, when `n_pages` was not raised for it; a function's meaning changing around a line that
+# stands. data-raw/bayesian_alignment_mutate.py plants a defect for each failure this script reports.
 #
 # INPUT:  research/bayesian_alignment.md (or MD=<path>); the files the anchors name; the two PDFs under
 #         ZOTERO_DIR/storage (default ~/Zotero), by the attachment keys below
@@ -76,11 +84,13 @@ book_names <- c(mcelreath2020StatisticalRethinking = "Rethinking", gelman_etal20
 frag_min <- 4L
 near <- 200L      # characters either side of a page citation in which a quote mark makes the page a quote's
 n_quotes <- 27L   # the quotes research/bayesian_alignment.md checks; change it with the file
+n_pages <- 123L    # the page citations research/bayesian_alignment.md makes; change it with the file
 n_starting <- 12L # the rows of the issue's starting list
 # numbers written to three or more decimals that are in no CSV: small probes made for the review to show a
 # behaviour (a standard error at a boundary; the `estimates` row with a detection for each of three passes; the fit
-# under a stop-after-detection protocol). Their code is in the review's findings (planning/archive, issue 18).
-numbers_other <- c("0.0009", "0.306", "0.529", "0.253", "0.184", "0.322", "0.505", "0.945")
+# under a stop-after-detection protocol; one survey under a penalised fit). Their code is in the review's findings
+# (planning/archive, issue 18).
+numbers_other <- c("0.0009", "0.306", "0.529", "0.253", "0.184", "0.322", "0.505", "0.945", "0.999", "0.492", "0.348")
 # the pattern's choices, each with its file and the lines of code that make it: the row cites the first, and every one
 # must be one whole line of the file (its indent aside), there once. So these lines are as long as the code's.
 # nolint start: line_length_linter.
@@ -203,11 +213,12 @@ say("commit ", git("rev-parse", "HEAD"), "; ", md_path, " md5 ", unname(tools::m
 # the log names a commit, so say whether the tree is that commit's: the whole tree, untracked files included,
 # since the check reads this script, the research file, the CSVs and every file under R/
 dirty <- git("status", "--porcelain", "--untracked-files=all")
+ignored <- git("status", "--porcelain", "--ignored", "--", "R")   # an ignored file under R/ is still loaded
 state <- "as committed"
-if (is.na(dirty)) {
+if (is.na(dirty) || is.na(ignored)) {
   state <- "of unknown state (git status failed)"
-} else if (nzchar(dirty)) {
-  state <- paste0("NOT as committed: ", dirty)
+} else if (nzchar(dirty) || grepl("!!", ignored, fixed = TRUE)) {
+  state <- paste0("NOT as committed: ", dirty, " ", ignored)
 }
 say("the working tree is ", state)
 say(R.version.string, "; ", suppressWarnings(system2("pdftotext", "-v", stdout = TRUE, stderr = TRUE))[1])
@@ -380,6 +391,13 @@ blank_code <- function(x, with) {
 }
 body <- paste(vapply(lines_above, blank_code, "", with = "x", USE.NAMES = FALSE), collapse = " ")
 body_n <- paste(vapply(lines_above, blank_code, "", with = " ", USE.NAMES = FALSE), collapse = " ")
+# the words of a checked quotation are the book's, not the file's: a page or a number inside one is not a citation
+# or a measurement of ours, so each checked passage is blanked (its citation, after it, stays)
+for (k in seq_len(nrow(strict))) {
+  passage <- substr(txt, strict$p_start[k] + 1L, strict$p_end[k] - 1L)
+  body <- gsub(passage, strrep(" ", nchar(passage)), body, fixed = TRUE)
+  body_n <- gsub(passage, strrep(" ", nchar(passage)), body_n, fixed = TRUE)
+}
 
 # ---- pages
 # One form is read: one page after "p." or one range after "pp.", with its book: the checked form's citekey, or
@@ -422,8 +440,14 @@ page_chapter <- function(key, p) {
   }
   NA_integer_
 }
+n_read <- if (cm_all[1] > 0) length(cm_all) else 0L
+if (basename(md_path) == "bayesian_alignment.md" && n_read != n_pages) {
+  bad(n_read, " page citations read where ", n_pages, " are expected: a citation is written in a form the check ",
+      "does not read, or one was added or removed without changing `n_pages`")
+}
 cited <- stats::setNames(vector("list", length(books)), names(books))
 chapters_held <- 0L
+chapters_named <- 0L
 for (m in regmatches(body, list(cm_all))[[1]]) {
   g <- regmatches(m, regexec(cite_rx, m, perl = TRUE))[[1]]
   key <- if (nzchar(g[2])) g[2] else if (nzchar(g[3])) names(book_names)[match(g[3], book_names)] else NA_character_
@@ -438,6 +462,7 @@ for (m in regmatches(body, list(cm_all))[[1]]) {
     next
   }
   if (nzchar(g[4])) {
+    chapters_named <- chapters_named + 1L
     for (p in seq(p1, p2)) {
       ch <- page_chapter(key, p)
       if (!is.na(ch)) chapters_held <- chapters_held + 1L
@@ -463,7 +488,10 @@ for (key in names(books)) {
   for (p in setdiff(listed, cited[[key]])) bad("The pages read: ", name, " p. ", p, " is listed and cited nowhere")
   say("pages: ", name, " ", length(cited[[key]]), " cited, ", length(listed), " listed")
 }
-say("pages: the chapter of ", chapters_held, " page citations held to the page's running head")
+if (chapters_named > 0L && chapters_held == 0L) {
+  bad("no page's running head gave a chapter, so no chapter named in a citation was held")
+}
+say("pages: ", n_read, " citations read; the chapter of ", chapters_held, " pages held to the running head")
 
 # ---- numbers
 # A number written to three or more decimals is a measurement. It must be a value some numeric cell of the logged
@@ -498,7 +526,7 @@ say("numbers: ", length(nums), " written to three or more decimals")
 section <- function(heading) {
   h <- which(md == paste("##", heading))
   if (length(h) != 1L) {
-    bad("the heading \"## ", heading, "\" appears ", length(h), " times")
+    bad("no single section \"## ", heading, "\": it is there ", length(h), " times")
     return(character())
   }
   nxt <- grep("^## ", md)
@@ -615,6 +643,10 @@ if (is.null(ns)) {
   }
   for (nm in ls(ns, pattern = "^recovery_(bar|rule_)", all.names = TRUE)) {
     v <- get(nm, envir = ns)
+    if (is.null(names(v)) || !all(nzchar(names(v)))) {
+      bad(nm, " has an element with no name, so its values were not read as settings")
+      next
+    }
     for (a in names(v)) settings[[paste0(nm, "[", a, "]")]] <- v[[a]]
   }
   check_names <- character()
@@ -661,16 +693,16 @@ say("settings: ", length(settings), " asked of the package, each owned by a row"
 # that names the same issue, and nothing else is listed there. A list item is its lines together, since it wraps.
 change <- unique(ids[vd == "should change"])
 change_lines <- section("What should change")
-change_items <- strsplit(paste(change_lines, collapse = "\n"), "\n(?=- )", perl = TRUE)[[1]]
+change_items <- strsplit(paste(change_lines, collapse = "\n"), "\n(?=- )|\n\\s*\n", perl = TRUE)[[1]]
 change_items <- gsub("\\s+", " ", change_items)
 for (k in change) {
-  n <- regmatches(text[match(k, ids)], regexec("Issue #([0-9]+)", text[match(k, ids)]))[[1]]
+  n <- regmatches(text[match(k, ids)], regexec("Issue #([0-9]+)(?![0-9])", text[match(k, ids)], perl = TRUE))[[1]]
   if (!length(n)) {
     bad("The choices: ", k, " should change and names no issue (Issue #N)")
     next
   }
   on <- grep(paste0("`", k, "`"), change_items, fixed = TRUE, value = TRUE)
-  if (length(on) && !any(grepl(paste0("#", n[2], "(?![0-9])"), on, perl = TRUE))) {
+  if (length(on) && !any(grepl(paste0("(?<![A-Za-z0-9/])#", n[2], "(?![0-9])"), on, perl = TRUE))) {
     bad("What should change: the item naming ", k, " does not name its issue, #", n[2])
   }
 }

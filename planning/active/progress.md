@@ -22,3 +22,8 @@
   review found a bug in a round-1 fix and nine narrow guards, eight inside round-1 fixes, so the check was
   redesigned (ask the loaded package; one page form, all else fails; tripwires named as such). 89 planted
   defects, every failure message accounted for. Six should-change rows in four issues, one measurement.
+- Review round 3 (two reviewers): no verdict wrong and no bug. The meaning audit named why the file drifts
+  (one fact in five places, only the row held) and every summary sentence is now tied to its row; the code
+  review named why guards leaked (a denominator from the guard itself), and every guard is now either held to a
+  count from elsewhere or stated as a tripwire. 101 planted defects; 54 of 56 failures seen red, 2 unreachable.
+  The loop ends on those two enumerations (`findings.md`), not on a quiet round. Seven reviewer agents in all.

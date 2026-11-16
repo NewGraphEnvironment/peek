@@ -16,7 +16,7 @@ Logs of the check that holds `research/bayesian_alignment.md` to its books and t
   in the check's settings, or in the package's code in a worktree), every one of which it must
   fail with the message expected of it. It ends by holding every failure the check can report
   to the cases, and lists any that no case produced with the reason. It names the md5 of the
-  script it ran and the commit.
+  script it ran, the commit, and whether the tree was as committed.
 - **Why they are kept.** Each is the record that the quotes were on their pages and the rows
   on their lines. A log names the commit it ran at and says whether the research file and the
   code it was held to were as committed; only a log that says they were is evidence for that

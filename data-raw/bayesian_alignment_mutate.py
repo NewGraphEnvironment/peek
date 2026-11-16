@@ -13,8 +13,12 @@ line. Then each defect must exit 1 and say what is expected of it:
 
 A run that fails for another reason, or stops with an error, is not a guard seen red.
 
-At the end every `bad(...)` in the check, which is every failure it can report, is held to the cases: a failure no
-case produced is listed, and the run fails unless `UNREACHED` gives the reason it cannot be planted.
+At the end every `bad(...)` call in the check is held to the cases: a call counts as seen red when one FAIL line
+of some case holds every piece of text the call writes, and the four reasons a quote can fail, which reach `bad()`
+through a variable, are held by name. A call no case produced is listed, and the run fails unless `UNREACHED`
+gives the reason it cannot be planted. What this shows is that each failure can be produced. It does not show that
+every arm of every condition or pattern is needed (an arm taken out of the check can leave every case red for
+another arm's reason), and the check's four `stop()` calls, which end a run that cannot start, are outside it.
 
 Where each defect is planted is in its line: `file` in the fixture research file, `script` in the copy of the check
 (its settings, never its logic), `code` in the package's code, in a detached worktree of HEAD that is removed at
@@ -40,12 +44,20 @@ if not os.path.exists(SCRIPT) or not os.path.exists("DESCRIPTION"):
 # failures the check can report that no defect can produce, each with why
 UNREACHED = {
     " could not be read": "the pattern that finds a number only matches text R reads as a number",
+    "no page's running head gave a chapter": "both books' running heads give a chapter on nearly every page",
 }
+# the reasons a quote fails are built in a variable and passed to one `bad()` call, so they are held by name
+ALSO = ["the page's head or foot does not carry its number", "the passage has no word in it", "a fragment under",
+        "passage not on the page"]
 
 script = open(SCRIPT, encoding="utf-8").read()
 head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
 print("bayesian_alignment_mutate " + datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 print(f"{SCRIPT} md5 {hashlib.md5(script.encode('utf-8')).hexdigest()}; HEAD {head}")
+dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], capture_output=True, text=True)
+print("the working tree is " + ("of unknown state (git status failed)" if dirty.returncode else
+                                "NOT as committed: " + " ".join(dirty.stdout.split("\n")).strip()
+                                if dirty.stdout.strip() else "as committed"))
 
 TMP = tempfile.mkdtemp(prefix="bayesian_alignment_mutate.")
 MD = os.path.join(TMP, "bayesian_alignment.md")   # named as the real file, so the quote count is held
@@ -59,13 +71,18 @@ clean_names = []
 def main():
     base_script, n = re.subn(r"n_quotes <- \d+L", "n_quotes <- 2L", script, count=1)
     assert n == 1
+    base_script, n = re.subn(r"n_pages <- \d+L", "n_pages <- 4L", base_script, count=1)   # the fixture cites four
+    assert n == 1
     subprocess.run(["Rscript", "--vanilla", FIXTURE, SCRIPT, MD], check=True)
     clean = open(MD, encoding="utf-8").read()
 
-    def run(name, expect=None, md=None, scr=None, cwd=ROOT, where="file", at_least=None):
+    def run(name, expect=None, md=None, scr=None, cwd=ROOT, where="file", at_least=None, pages=4):
+        """`pages` is the count of page citations the case's file makes, as its author would have pinned it."""
         open(MD, "w", encoding="utf-8").write(clean if md is None else md)
-        open(os.path.join(TMP if cwd == ROOT else cwd, COPY), "w", encoding="utf-8").write(
-            base_script if scr is None else scr)
+        copy = base_script if scr is None else scr
+        copy, k = re.subn(r"n_pages <- \d+L", f"n_pages <- {pages}L", copy, count=1)
+        assert k == 1
+        open(os.path.join(TMP if cwd == ROOT else cwd, COPY), "w", encoding="utf-8").write(copy)
         path = os.path.join(TMP, COPY) if cwd == ROOT else COPY
         r = subprocess.run(["Rscript", "--vanilla", path], env={**os.environ, "MD": MD}, capture_output=True,
                            text=True, cwd=cwd)
@@ -129,19 +146,19 @@ def main():
         sub("\"the posterior mode is often used in statistical practice as a point estimate ... in the guise of a "
             "penalized likelihood estimate\"", "\"...\""))
     run("a quote outside the checked form", "a quote mark within",
-        above("The book calls this \"a sceptical prior\" in Rethinking ch. 11, p. 357 and moves on."))
+        above("The book calls this \"a sceptical prior\" in Rethinking ch. 11, p. 357 and moves on."), pages=5)
     run("a wrong page offset", at_least="does not carry its number",
         scr=setting("offset = 16L", "offset = 17L"), where="script")
     run("a quote sharing a checked quote's citation", "a quote mark within",
         sub("> \"You can also put", "> \"a made-up line about priors\" and \"You can also put"))
     run("a citation before its quote", "a quote mark within",
-        above("As (mcelreath2020StatisticalRethinking, p. 357) has it, \"the rate is never constant\"."))
+        above("As (mcelreath2020StatisticalRethinking, p. 357) has it, \"the rate is never constant\"."), pages=5)
     run("a checked quote dropped, the count unchanged", "quotes checked where 2 are expected",
         sub(quote2, "A penalised fit is a mode (BDA3 ch. 13, p. 311)."))
     run("a checked quote added, the count unchanged", "quotes checked where 2 are expected",
         above("\"The quadratic approximation, either with a uniform prior or with a lot of data, is often "
               "equivalent to a maximum likelihood estimate (MLE) and its standard error.\" "
-              "(mcelreath2020StatisticalRethinking, p. 44)").replace("- Rethinking: 357", "- Rethinking: 44, 357"))
+              "(mcelreath2020StatisticalRethinking, p. 44)").replace("- Rethinking: 357", "- Rethinking: 44, 357"), pages=5)
     run("a quote from a book the check does not hold", ("is not a book this check holds", "names no book and chapter"),
         sub("(gelman_etal2013Bayesiandata, p. 311).", "(wood2017Generalized, p. 311)."))
     run("a quote whose citation opens ( and closes ]", "the citation opens with",
@@ -149,21 +166,23 @@ def main():
     run("a quote cited over four pages", ("are not one page or two running on", "is cited and not listed"),
         sub("(gelman_etal2013Bayesiandata, p. 311).", "(gelman_etal2013Bayesiandata, pp. 311-314)."))
     # --- pages
-    run("a page cited and not listed as read", "is cited and not listed", above("See also Rethinking ch. 2, p. 44."))
+    run("a page cited and not listed as read", "is cited and not listed", above("See also Rethinking ch. 2, p. 44."), pages=5)
     run("a page listed as read and cited nowhere", "is listed and cited nowhere",
         sub("- Rethinking: 357", "- Rethinking: 56, 357"))
-    run("a page citation that names no book", "names no book and chapter", above("The point is made again on p. 44."))
+    run("a page citation that names no book", "names no book and chapter", above("The point is made again on p. 44."), pages=5)
     run("a page the book does not have", "no page carrying that number",
-        above("See also Rethinking ch. 2, p. 900.").replace("- Rethinking: 357", "- Rethinking: 357, 900"))
+        above("See also Rethinking ch. 2, p. 900.").replace("- Rethinking: 357", "- Rethinking: 357, 900"), pages=5)
     run("a narrow no-break space after p., and a page the book lacks", "no page carrying that number",
-        above("See also Rethinking ch. 2, p. 900.").replace("- Rethinking: 357", "- Rethinking: 357, 900"))
+        above("See also Rethinking ch. 2, p. 900.").replace("- Rethinking: 357", "- Rethinking: 357, 900"), pages=5)
     run("a citation wrapped inside a blockquote, and a page the book lacks", "no page carrying that number",
-        above("> See also Rethinking ch. 2, p.\n> 900.").replace("- Rethinking: 357", "- Rethinking: 357, 900"))
+        above("> See also Rethinking ch. 2, p.\n> 900.").replace("- Rethinking: 357", "- Rethinking: 357, 900"), pages=5)
     run("one page after pp.", "not one page after p.", sub(cite, "(Rethinking ch. 11, pp. 357)"))
     run("a range after p.", ("not one page after p.",),
         sub(cite, "(Rethinking ch. 11, p. 357-358)"))
     for label, tail in [("a second page after a comma", ", 999"), ("a second page after a semicolon", "; 999"),
                         ("a second page after and", " and 999"), ("a second page after to", " to 999"),
+                        ("a second page after or", " or 999"), ("a second page after an ampersand", " & 999"),
+                        ("a second page after also", " also 999"), ("a second page after through", " through 999"),
                         ("a second page after a slash", "/999"), ("ff after a page", "ff."),
                         ("a range with a non-breaking hyphen", "‑951"), ("a range with an em dash", "—951"),
                         ("a range with a minus sign", "−951")]:
@@ -174,6 +193,13 @@ def main():
     run("a page written as a word", "in a form this check does not read", above("See also Rethinking ch. 11, page 943."))
     run("a page with no dot after p", "in a form this check does not read", above("See also Rethinking ch. 11, p 984."))
     run("a page with a capital P", "in a form this check does not read", above("See also Rethinking ch. 11, P. 970."))
+    run("a page in a form nothing here recognises, the count raised for it", "page citations read where 5 are expected",
+        above("See also Rethinking ch. 2, p.&nbsp;44."), pages=5)
+    # the row that loses its citation is `aligned`, so it also cites no page now
+    run("a citation taken out, the count unchanged", ("page citations read where 4 are expected", "cites no page"),
+        sub(cite, "(Rethinking ch. 11)"))
+    run("a range written backwards", "not one page after p.", sub(cite, "(Rethinking ch. 11, pp. 357-356)"))
+    run("a range of fifty pages", "not one page after p.", sub(cite, "(Rethinking ch. 11, pp. 357-407)"))
     run("a page in the wrong chapter", "is in chapter 11, not chapter 9", sub(cite, "(Rethinking ch. 9, p. 357)"))
     run("a section after the pages read", "a line is neither a list of pages nor free of numbers and headings",
         clean + "\n## Afterword\n")
@@ -185,7 +211,7 @@ def main():
         sub("- BDA3: 311\n", ""))
     run("no page of one book cited", ("no page of BDA3 is cited", "is listed and cited nowhere",
                                       "quotes checked where 2 are expected"),
-        sub(quote2, "A penalised fit is a mode.").replace("(BDA3 ch. 13, p. 311)", "(Rethinking ch. 11, p. 357)"))
+        sub(quote2, "A penalised fit is a mode.").replace("(BDA3 ch. 13, p. 311)", "(Rethinking ch. 11, p. 357)"), pages=3)
     run("a stray backtick", "has an odd number of backticks", above("A stray ` mark and nothing after it."))
     run("a fenced code block", "a fenced code block", above("```\nx <- 1\n```"))
     # --- numbers
@@ -218,7 +244,7 @@ def main():
     run("a verdict about the books with no page", "cites no page", sub(row, row.replace("| no bearing |", "| aligned |")))
     run("a verdict about the books whose only page is in a code span", "cites no page",
         sub(row, row.replace("What it does. | no bearing |", "See `Rethinking ch. 11, p. 357`. | aligned |")))
-    run("the choices heading gone", at_least="the heading \"## The choices\" appears 0 times",
+    run("the choices heading gone", at_least="no single section \"## The choices\": it is there 0 times",
         md=sub("## The choices\n", ""))
     # --- what the code does not do, and what every line does
     run("a count of mentions that is not the code's", "lines of code under R/ match /aic/",
@@ -253,6 +279,12 @@ def main():
         sub(aic, aic.replace(" Issue #99.", " Kept since #3.")))
     run("a should change whose item under What should change names another issue", "does not name its issue",
         sub(item, "- `aic`: compare fits or drop\n  it (#98)."))
+    run("a should change whose item names its issue with a digit more", "does not name its issue",
+        sub(item, "- `aic`: compare fits or drop\n  it (#990)."))
+    run("a should change whose item names another repo's issue of that number", "does not name its issue",
+        sub(item, "- `aic`: compare fits or drop\n  it (soul#99)."))
+    run("a should change whose issue is named only in a paragraph after the list", "does not name its issue",
+        sub(item, "- `aic`: compare fits or drop\n  it.\n\nSee #99."))
     run("a should change not listed", "no mention of aic", sub(item, "- nothing."))
     run("listed under What should change with another verdict", "whose verdict is not should change",
         sub(item, item + "\n- `bar`: loosen it."))
@@ -293,6 +325,8 @@ def main():
          "    diagnostics_row(\"hessian\", eig, limit_hessian, !is.na(eig) && eig > limit_hessian),\n",
          "    diagnostics_row(\"hessian\", eig, limit_hessian, !is.na(eig) && eig > limit_hessian),\n"
          "    diagnostics_row(paste0(\"sepa\", \"ration\"), 0, 0, TRUE),\n")
+    code("a recovery rule with an element that has no name", "has an element with no name", "R/recovery-occupancy.R",
+         None, "\nrecovery_rule_newmodel <- c(100, 0.5)\n")
     code("code that will not load", at_least="the package could not be loaded", path="R/utils.R",
          old=None, new="\nbroken <- function( {\n")
 
@@ -315,23 +349,25 @@ def main():
             elif ch == ")":
                 depth -= 1
             i += 1
-        lits = [x for x in lits if x.strip()]
+        lits = tuple(x.strip() for x in lits if len(x.strip()) >= 4)   # every piece of text the call writes
         if lits:
-            sites.append(max(lits, key=len))
-    unseen = sorted({s for s in sites if not any(s.strip() in ln for ln in seen)})
+            sites.append(lits)
+    sites += [(x,) for x in ALSO]
+    unseen = [s_ for s_ in sites if not any(all(x in ln for x in s_) for ln in seen)]
     planted = len(results) - len(clean_names)
-    print(f"failures the check can report: {len(sites)} `bad()` calls; {len(sites) - len([s for s in sites if s in unseen])}"
-          " seen red in a case")
+    print(f"failures the check can report: {len(sites)} ({len(sites) - len(ALSO)} `bad()` calls and {len(ALSO)} reasons "
+          f"a quote fails); {len(sites) - len(unseen)} seen red in a case")
     unexplained = []
-    for s in unseen:
-        why = next((v for k, v in UNREACHED.items() if k.strip() in s), None)
-        print(f"    not seen red: \"{s.strip()}\" " + (f"(cannot be planted: {why})" if why else "(NO REASON GIVEN)"))
+    for s_ in unseen:
+        text = " ... ".join(s_)
+        why = next((v for k, v in UNREACHED.items() if k.strip() in text), None)
+        print(f"    not seen red: \"{text}\" " + (f"(cannot be planted: {why})" if why else "(NO REASON GIVEN)"))
         if why is None:
-            unexplained.append(s)
+            unexplained.append(text)
     wrong = [name for name, ok in results if not ok]
     print(f"{planted} defects, {planted - len([w for w in wrong if w not in clean_names])} failed as expected; "
           + ("ALL AS EXPECTED" if not wrong and not unexplained else "NOT AS EXPECTED: " + ", ".join(
-              wrong + [f"unexplained failure: {s.strip()}" for s in unexplained])))
+              wrong + [f"unexplained failure: {x}" for x in unexplained])))
     return 0 if not wrong and not unexplained else 1
 
 
