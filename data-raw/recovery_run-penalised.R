@@ -13,11 +13,11 @@
 # `interval = "bootstrap"`, unmarked's nonparametric bootstrap (nonparboot()).
 #
 # Usage, from the package root, with the code committed:
-#   Rscript data-raw/recovery_run-penalised.R [reps] [interval] [B] [designs] 2>&1 |
+#   Rscript data-raw/recovery_run-penalised.R [reps] [interval] [resamples] [designs] 2>&1 |
 #     tee data-raw/logs/recovery_run/<yyyymmdd>_recovery_run-penalised_occupancy.txt
 #   reps      surveys a design, default 2000, the count research/recovery.csv was logged at
 #   interval  "hessian" (default) or "bootstrap"
-#   B         bootstrap resamples a fit, default 100; read only with "bootstrap"
+#   resamples bootstrap resamples a fit, default 100; read only with "bootstrap"
 #   designs   comma-separated names, default every design
 #
 # Writes research/recovery_penalised.csv only from a full run: every design, 2,000 surveys
@@ -31,11 +31,11 @@
 args <- commandArgs(trailingOnly = TRUE)
 reps <- if (length(args) >= 1) as.integer(args[[1]]) else 2000L
 interval <- if (length(args) >= 2) args[[2]] else "hessian"
-B <- if (length(args) >= 3) as.integer(args[[3]]) else 100L
+resamples <- if (length(args) >= 3) as.integer(args[[3]]) else 100L
 only <- if (length(args) >= 4) strsplit(args[[4]], ",", fixed = TRUE)[[1]] else NULL
 if (is.na(reps) || reps < 1) stop("reps must be a positive whole number")
 if (!interval %in% c("hessian", "bootstrap")) stop("interval must be \"hessian\" or \"bootstrap\"")
-if (is.na(B) || B < 2) stop("B must be a whole number of at least 2")
+if (is.na(resamples) || resamples < 2) stop("resamples must be a whole number of at least 2")
 model <- "occupancy"
 seed <- 20261115L # recovery_run.R's, so the unpenalised run draws the surveys research/recovery.csv was made from
 logged_reps <- 2000L
@@ -99,7 +99,11 @@ if (!is.null(only)) {
 calls <- 0L
 penalised_occu <- function(lambda) {
   force(lambda)
-  function(formula, data, knownOcc = numeric(0), starts, method = "BFGS", se = TRUE, engine = c("C", "R"), ...) {
+  # occu()'s own argument names, so the package's call reaches it unchanged; `se` is occu()'s
+  # and occuPEN() has none, so it is taken here and dropped.
+  function(formula, data,
+           knownOcc = numeric(0), # nolint: object_name_linter.
+           starts, method = "BFGS", se = TRUE, ...) {
     calls <<- calls + 1L
     # Called with values, not names: nonparboot() refits by update(), which evaluates the
     # stored call where these names mean nothing (`formula` is stats::formula there), and it
@@ -115,8 +119,8 @@ penalised_occu <- function(lambda) {
       # The bootstrap draws random numbers; put the generator back, so every fit sees the
       # surveys the unpenalised run saw.
       old <- get(".Random.seed", envir = globalenv())
-      m <- unmarked::nonparboot(m, B = B)
-      assign(".Random.seed", old, envir = globalenv())
+      m <- unmarked::nonparboot(m, B = resamples)
+      assign(".Random.seed", old, envir = globalenv()) # nolint: object_name_linter.
       m@opt$hessian <- solve(m@covMatBS)
     }
     m
@@ -127,14 +131,15 @@ with_penalty <- function(lambda, expr) {
 }
 
 cat("recovery_run-penalised", model, "\nstarted", stamp(), "\ncommit", commit, "\nreps", reps, "seed", seed,
-    "interval", interval, if (interval == "bootstrap") paste("B", B), "\n")
+    "interval", interval, if (interval == "bootstrap") paste("resamples", resamples), "\n")
 cat(R.version.string, "\n")
 for (p in c("peek", "unmarked")) cat(p, as.character(utils::packageVersion(p)), "\n")
 cat("penalties (lambda = 1 / prior_sd^2):\n")
 print(penalties[c("prior_sd", "lambda", "source")], row.names = FALSE)
 # The machine: near the boundary, the sign of a Hessian eigenvalue close to zero can differ
 # between platforms (R/recovery.R), so a hard design's flags are a fact about this one.
-cat("platform", R.version$platform, "|", Sys.info()[["sysname"]], Sys.info()[["release"]], Sys.info()[["machine"]], "\n")
+cat("platform", R.version$platform, "|", Sys.info()[["sysname"]], Sys.info()[["release"]], Sys.info()[["machine"]],
+    "\n")
 cat("designs:", paste(names(designs), collapse = ", "), "\n")
 
 package_designs <- names(get("recovery_designs", ns)(model))
