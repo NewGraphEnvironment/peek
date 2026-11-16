@@ -878,6 +878,42 @@ mutations <- list(
     tests = "pk_records_check"
   ),
   list(
+    id = "rec-endless-start", what = "an infinite start let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "lapply(x[c(\"start\", \"end\", \"time\", \"effort\", \"count\")],",
+      "lapply(x[c(\"end\", \"time\", \"effort\", \"count\")],"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-endless-time", what = "an infinite time let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "lapply(x[c(\"start\", \"end\", \"time\", \"effort\", \"count\")],",
+      "lapply(x[c(\"start\", \"end\", \"effort\", \"count\")],"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "events-default-window", what = "every detection its own event unless a window is given",
+    file = "R/pk_events_group.R",
+    edits = list(c(
+      "pk_events_group <- function(x, window = 30) {",
+      "pk_events_group <- function(x, window = 0) {"
+    )),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "events-extra-dropped", what = "columns beyond the table dropped",
+    file = "R/pk_events_group.R",
+    edits = list(c(
+      "  x <- pk_records_check(x)\n",
+      "  x <- pk_records_check(x)[records_columns$name]\n"
+    )),
+    tests = "pk_events_group"
+  ),
+  list(
     id = "rec-end-no-start", what = "an end with no start let through",
     file = "R/pk_records_check.R",
     edits = list(c(

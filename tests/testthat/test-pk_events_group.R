@@ -39,6 +39,15 @@ test_that("a gap equal to the window starts a new event, and one just under it d
   expect_identical(event_sets(pk_events_group(seen_at(c("10:00:00", "10:29:59")), window = 30)), list(1:2))
 })
 
+test_that("the window is 30 minutes unless another is given, and other columns are kept", {
+  x <- seen_at(c("10:00:00", "10:20:00", "10:55:00"))
+  x$camera <- c("c1", "c2", "c3")
+  out <- pk_events_group(x)
+  expect_identical(event_sets(out), list(1:2, 3L))
+  expect_identical(out$camera, c("c1", "c2", "c3"))
+  expect_identical(names(out), c(names(pk_records_check(x)), "event"))
+})
+
 test_that("the window is in minutes", {
   x <- seen_at(c("10:00:00", "10:45:00"))
   expect_identical(event_sets(pk_events_group(x, window = 60)), list(1:2))
