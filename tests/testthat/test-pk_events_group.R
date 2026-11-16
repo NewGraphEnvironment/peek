@@ -1,8 +1,3 @@
-# Detections of `taxon` at site "a" at these clock times on 2024-06-04, one row each.
-seen_at <- function(clock, taxon = "deer", ...) {
-  rec(time = utc(paste("2024-06-04", clock)), taxon = taxon, detected = 1L, ...)
-}
-
 # The events as sets of row numbers, so a test does not depend on how events are numbered.
 event_sets <- function(out) unname(split(seq_len(nrow(out)), out$event))
 

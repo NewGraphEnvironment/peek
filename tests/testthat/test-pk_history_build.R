@@ -4,20 +4,6 @@ bare <- function(y) {
   unname(y)
 }
 
-# One electrofishing pass at site "a": dated, not timed.
-pass <- function(replicate, ..., visit = "v1") {
-  rec(visit = visit, replicate = replicate, end = utc("2024-06-03 00:00:00"), effort = 300, effort_unit = "s", ...)
-}
-
-# One camera at a site, out from `start` to `end`, with `taxon` seen at `times`.
-camera <- function(site, start, end, times = character(), taxon = "deer", visit = paste0(site, "-1")) {
-  if (!length(times)) {
-    return(rec(site = site, visit = visit, start = utc(start), end = utc(end)))
-  }
-  rec(site = site, visit = visit, start = utc(start), end = utc(end), time = utc(times), taxon = taxon,
-      detected = 1L)
-}
-
 test_that("a history written out as records is built back cell for cell", {
   set.seed(11)
   y <- pk_sim_occupancy(30, 12, psi = 0.6, p = 0.4, missing = 0.2)

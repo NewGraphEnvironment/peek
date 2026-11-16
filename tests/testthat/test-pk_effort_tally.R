@@ -1,6 +1,3 @@
-# One unit at site "a" from `start` to `end`, given as text in UTC.
-out_from <- function(start, end, ...) rec(start = utc(start), end = utc(end), effort = 1, ...)
-
 test_that("by visit there is one row per survey unit, however many detections it holds", {
   x <- rbind(
     rec(time = utc(c("2024-06-04 05:00:00", "2024-06-04 05:01:00", "2024-06-05 09:00:00")),

@@ -44,3 +44,25 @@ records_from_history <- function(y, taxon = "deer", other = "bear", origin = utc
   rownames(x) <- NULL
   x
 }
+
+# Detections of `taxon` at site "a" at these clock times on 2024-06-04, one row each.
+seen_at <- function(clock, taxon = "deer", ...) {
+  rec(time = utc(paste("2024-06-04", clock)), taxon = taxon, detected = 1L, ...)
+}
+
+# One unit at site "a" from `start` to `end`, given as text in UTC.
+out_from <- function(start, end, ...) rec(start = utc(start), end = utc(end), effort = 1, ...)
+
+# One electrofishing pass at site "a": dated, not timed.
+pass <- function(replicate, ..., visit = "v1") {
+  rec(visit = visit, replicate = replicate, end = utc("2024-06-03 00:00:00"), effort = 300, effort_unit = "s", ...)
+}
+
+# One camera at a site, out from `start` to `end`, with `taxon` seen at `times`.
+camera <- function(site, start, end, times = character(), taxon = "deer", visit = paste0(site, "-1")) {
+  if (!length(times)) {
+    return(rec(site = site, visit = visit, start = utc(start), end = utc(end)))
+  }
+  rec(site = site, visit = visit, start = utc(start), end = utc(end), time = utc(times), taxon = taxon,
+      detected = 1L)
+}
