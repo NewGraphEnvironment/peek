@@ -188,7 +188,10 @@ an ordinary fit is `occu()`'s own to the last digit. How often the kept fit came
 | `falling_p_by_pass` | 2000 | 0.001 |
 <!-- end table -->
 
-unmarked 1.5.2 was the version on CRAN on the day. Nothing has been reported to its maintainers.
+unmarked 1.5.2 was the version on CRAN on the day. Nothing has been reported to its maintainers. The
+general problem is known to them: an open pull request there (2026-07) shows by simulation that
+another start often reaches a better likelihood, and a helper for trying several starts is
+their chosen direction. The owner decided on 2026-11-16 to send nothing (peek#17).
 
 ### Each guard shown red
 
