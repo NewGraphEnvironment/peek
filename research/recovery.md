@@ -327,8 +327,9 @@ What it shows:
 - **Where the model is wrong, it does not fix it.** `closure` stays +0.241 above occupancy at
   a visit at sd 1.5, with coverage 0.030. `falling_p` falls by a third, from +0.057 to +0.039,
   and stays outside the bar.
-- **On the other two hard designs it helps a little.** `small` falls from +0.039 to +0.009 at
-  sd 1.5, and `rare` from +0.030 to +0.024.
+- **One hard design comes inside the bar.** `small` falls from +0.039 to +0.009 at sd 1.5, the
+  one hard design a penalty brings within the bar (at sd 2.5 it is just outside, +0.021).
+  `rare` barely moves, from +0.030 to +0.024.
 
 So a penalty trades a flagged failure for an unflagged bias whose sign depends on the truth.
 With maximum likelihood, 0.281 of `low_p`'s fits are at the edge and say so. With a penalty,
