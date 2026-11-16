@@ -1,6 +1,6 @@
-bayesian_alignment_check 2026-11-16T21:04:38Z
-commit ffe2c3cc1e388a714d84d4138926d3f4dec4377f; research/bayesian_alignment.md md5 2a061af3d4f7b577def16746ba40c94b
-the working tree is NOT as committed: ?? data-raw/logs/recovery_run/20261116_02_recovery_run_occupancy.txt 
+bayesian_alignment_check 2026-11-16T23:15:13Z
+commit 6c58b385d063c0cb89d254de6831767bfaaf5827; research/bayesian_alignment.md md5 2a061af3d4f7b577def16746ba40c94b
+the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
 ok   line 75 mcelreath2020StatisticalRethinking p. 44
 ok   line 80 mcelreath2020StatisticalRethinking p. 44
