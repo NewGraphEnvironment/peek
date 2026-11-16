@@ -88,7 +88,7 @@ book_names <- c(mcelreath2020StatisticalRethinking = "Rethinking", gelman_etal20
 frag_min <- 4L
 near <- 200L      # characters either side of a page citation in which a quote mark makes the page a quote's
 n_quotes <- 27L   # the quotes research/bayesian_alignment.md checks; change it with the file
-n_pages <- 123L    # the page citations research/bayesian_alignment.md makes; change it with the file
+n_pages <- 124L    # the page citations research/bayesian_alignment.md makes; change it with the file
 n_starting <- 12L # the rows of the issue's starting list
 # the models this file reviews. The denominator and the tripwires below ask about these models' functions and
 # source files only (the package's `recovery_sources` says which files are a model's), so another model's or a

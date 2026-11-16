@@ -109,10 +109,10 @@ held to `recovery_refused()` (finding 4); row `harness-share-over-ran` (finding 
 - [ ] With the bundle committed and the suite green: `Rscript data-raw/recovery_mutate.R 2>&1 | tee data-raw/logs/recovery_run/20261116_02_recovery_mutate_occupancy.txt` (about 48 min). Every row noticed; read the "under none" list against `research/recovery.md`'s reasons.
 
 ## Phase 5: The alignment review
-- [ ] `research/bayesian_alignment.md`: revise the two rows' text and set their verdicts as in decision
+- [x] `research/bayesian_alignment.md`: revise the two rows' text and set their verdicts as in decision
   3. Remove the #22 item from "What should change". Also `:11`, `:42`, `:314-320` and the `bar_refuses` row's text (it refuses on errored fits too); the body cites `R/recovery.R:114`, `data-raw/recovery_run.R:88` and `R/recovery.R:79`, which the check does not read, corrected by grep. Write `not run` in backticks (a quote mark near a page citation fails the check). Rewrite "In brief" lines 52-55, and the per-model
   sentences on `bar_errors_left_out` (around lines 557 and 573), to say what the harness now does.
-- [ ] `data-raw/bayesian_alignment_check.R`: the `bar_refuses` anchor follows the new message, and the
+- [x] `data-raw/bayesian_alignment_check.R`: the `bar_refuses` anchor follows the new message, and the
   `bar_errors_left_out` anchor gains the `recovery_refused()` rule line as a third anchor. Re-pin `n_pages` to the new count of citations (it counts citations, not distinct pages).
 - [ ] Re-run `Rscript data-raw/bayesian_alignment_check.R` (needs `pdftotext` and the Zotero PDFs) and
   correct every row's `file:line` that moved. Log it under `data-raw/logs/bayesian_alignment/`, with the md edits committed first and a name that does not overwrite #18's `20261116_bayesian_alignment_check.txt`. Commit.
