@@ -312,3 +312,77 @@ mean(g$fitted$p)                #> 0.3218605
 
 50 rows: aligned 27, differs by design 5, differs 5, should change 6, outside the books 5, no
 bearing 2. The six `should change` rows make five issues, filed after the last review round.
+
+## Review round 1 (2026-11-16): two reviewers, both acted on in full
+
+`review-round1-code.md` (the check) and `review-round1-meaning.md` (every row against its line
+and its pages). Each claim that would become a filed issue was reproduced here before it was
+acted on.
+
+### The check (11 findings: 1 bug, 10 guards narrower than their claim; all taken)
+
+| # | finding | what changed |
+|---|---|---|
+| 1 | bug: `[+-−]` in the number pattern is a range from `+` to the minus sign, so every number read as signed and `<0.2815` stopped the run with an error | the hyphen leads the class; a number that cannot be read is a FAIL, not a stop; the fixture now holds an unsigned number and one after `<` |
+| 2 | the pages check read only `p.` or `pp.` and one number or range: a list, `page 44`, `p 44`, `P. 44`, an em dash and the chapter were unread | any other form fails; a list fails; the chapter is held to the page's running head where it gives one (97 citations held) |
+| 3 | text below `## The pages read` was read by no page or number check, and neither had a floor | that section must be last; each check fails when it read nothing |
+| 4 | an anchor matched as part of any line, comments included, so a changed value kept in a comment still passed | an anchor is one whole line, there once |
+| 5 | an `absent` pattern was narrower than its row's sentence, with no positive control | `mentions`: the count of lines of code that mention the thing at all, held to the count the row was written against; planted in the code |
+| 6 | the denominator saw literal numeric defaults only, and check names from the last logged run only | any default holding a number; check names from the code and the log |
+| 7 | "names an issue" was any `#N` in the row | `Issue #N` in the row and the same number on its line under What should change |
+| 8 | the numbers check held less than its header said | three or more decimals, any size, after a code span; the header now says what it does not hold |
+| 9 | a log named a commit with no word on whether the tree was that commit's | the log says whether the file and the code it read were as committed |
+| 10 | the planted-defect runner was in no commit and its log named a stale script | `data-raw/bayesian_alignment_mutate.py` and `bayesian_alignment_fixture.R` are committed; 55 defects, six of them planted in the package's code in a worktree |
+| 11 | four statements the code did not bear out | each corrected |
+
+### The meaning audit (all 50 rows judged; acted on in full)
+
+Reproduced here before acting:
+
+```r
+pkgload::load_all()
+stop_after <- function(y) {   # no visit to a site after its first detection
+  for (r in seq_len(nrow(y))) {
+    f <- which(y[r, ] == 1)[1]
+    if (!is.na(f) && f < ncol(y)) y[r, (f + 1):ncol(y)] <- NA
+  }
+  y
+}
+set.seed(11)   # 200 surveys of 200 sites, 6 visits, psi 0.5, p 0.4: the fit
+#> mean psi 0.5054, coverage 0.945
+set.seed(12)   # 12 surveys of 100 sites, 5 visits, nsim = 39: the goodness-of-fit p-value
+#> 0.025 twelve times, the smallest value 39 simulated surveys allow: 12 of 12 rejected
+set.seed(3); elev <- rnorm(80)   # occupancy that switches at elev = 0, p 0.9
+y <- pk_sim_occupancy(80, 4, psi = as.numeric(elev > 0), p = 0.9)
+f <- pk_fit_occupancy(y, psi = ~elev, site = data.frame(elev = elev), nsim = 0)
+#> boundary passes for psi (0.377) and p; 0.9625 of sites fitted within 0.01 of 0 or 1
+"occuPEN" %in% getNamespaceExports("unmarked")   #> TRUE (unmarked 1.5.2)
+```
+
+What the audit changed:
+
+- **Two of my arguments were wrong.** A protocol that stops after a detection does not break
+  the fit: a visit skipped for what earlier visits showed is ignorable (BDA3 p. 450). What it
+  breaks is the goodness-of-fit check, which had no row; it has one now, `gof_keeps_missing`,
+  and it should change. And the headline row with covariates is not tied to how the design is
+  coded: it is the mean fitted logit carried back, the same under any coding. It is a
+  convention (`differs`); the defect inside it is that the boundary check reads only that row,
+  now its own row, `boundary_reads_headline`.
+- **A page I had not read is the direct one for the boundary.** BDA3 ch. 16, p. 412, on
+  separation in logistic regression: an estimate that ran to the edge "and its standard error
+  are essentially meaningless". It replaces ch. 13 as the support for `se_delta` and
+  `boundary_limit`; ch. 13's priors are for a hierarchical variance and are an analogy.
+- **Verdicts moved:** `estimate_at_mean` to differs; `boundary_limit` to aligned (the limit is
+  the right flag; the remedy is a measurement, filed apart and not as a change); `gof_alpha`,
+  `no_pooling`, `offset_refused`, `missing_covariate` to differs (no decision is on record for
+  the middle two); `estimand_parameter` to aligned; `hard_case_measured` to no bearing.
+- **Three rows added:** `boundary_reads_headline`, `gof_keeps_missing`, `visits_independent`.
+  The other five missing choices are folded into the rows they belong to.
+- **Quotes dropped or reframed** where the passage did not make the point: Rethinking p. 328
+  (a proper prior, applied to no prior), p. 161's sentence on two criteria, BDA3 p. 315's
+  caption; BDA3 p. 90 and p. 96 moved to #13's paragraph, where each is the case in hand.
+- **The four model paragraphs rewritten** against what each issue plans.
+
+Verdicts after round 1, 53 rows: aligned 27, differs 9, differs by design 3, should change 5,
+outside the books 6, no bearing 3. Five should-change rows in four issues, and one
+measurement.

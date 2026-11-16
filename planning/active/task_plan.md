@@ -210,7 +210,8 @@ How each change is proved:
 - **Quotes:** `Rscript data-raw/bayesian_alignment_check.R` exits 0 and its log ends `PASS`;
   each quote is found on its printed page, the page carries its number, and the count of
   checked quotes equals the pinned count.
-- **The check itself:** each of the nine planted defects exits 1, run on copies.
+- **The check itself:** each planted defect (55 by the end, in `data-raw/bayesian_alignment_mutate.py`) exits 1 with
+  the message expected of it, run on copies.
 - **Rows against the code:** every id's anchor occurs once in its file at the line the row
   cites, held by the check; the meaning of each row is re-read by the review rounds.
 - **Numbers:** every number in a row is in `research/recovery*.csv`.

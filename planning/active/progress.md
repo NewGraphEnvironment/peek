@@ -16,3 +16,5 @@
   half new), shown red on 17 planted defects; pre-flight for the reading recorded.
 - Plan review folded in (`review-plan.md`): nothing dismissed; the check strengthened and shown red on 36
   defects; issues are now filed after the review rounds; two verdicts added. Test suite once: 595 pass.
+- Review round 1 (two reviewers): 11 findings on the check and a full audit of the rows, all acted on.
+  53 rows; five should-change rows in four issues and one measurement. The check fails on 55 planted defects.

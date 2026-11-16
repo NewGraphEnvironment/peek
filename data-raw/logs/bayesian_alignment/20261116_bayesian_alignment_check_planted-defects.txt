@@ -1,79 +1,119 @@
-bayesian_alignment_check, planted defects 2026-11-16T16:11:13Z
-script data-raw/bayesian_alignment_check.R md5 837588e70b2db0672483acbfe721bcc1, run on copies with n_quotes set to the fixture's 2
-a fixture the check passes must exit 0 with no FAIL line; then one defect a run, each of which must exit 1
-with a FAIL line holding the text expected of it and no FAIL line that does not
+bayesian_alignment_mutate 2026-11-16T16:48:33Z
+data-raw/bayesian_alignment_check.R md5 c3f2d272704dff57ad490faefac17093; the code under R/ at 715cd8da0a1c461b1604f27c13bc00a0b83fe817
 as expected | 0 the clean fixture: exit 0; 0 FAIL; PASS
-as expected | 1 a wrong page: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 1 a wrong page [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL line 5 mcelreath2020StatisticalRethinking p. 358: passage not on the page
-as expected | 2 a made-up word in a quote: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 2 a made-up word in a quote [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL line 5 mcelreath2020StatisticalRethinking p. 357: passage not on the page
-as expected | 3 a one-word fragment after an ellipsis: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 3 a one-word fragment after an ellipsis [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL line 9 gelman_etal2013Bayesiandata p. 311: a fragment under 4 words
-as expected | 4 a quote outside the checked form: exit 1; 1 FAIL; FAILED: 1 problems
-    FAIL line 13: a quote mark within 200 characters of a page citation, outside the checked form ("..." (<citekey>, p. N)), at: her one.  The book calls this "a sceptical pr
-as expected | 5 a wrong page offset: exit 1; 2 FAIL; FAILED: 2 problems
+as expected | 4 a quote outside the checked form [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL line 15: a quote mark within 200 characters of a page citation, outside the checked form ("..." (<citekey>, p. N)), at: of fits.  The book calls this "a sceptical pr
+as expected | 5 a wrong page offset [script]: exit 1; 2 FAIL; FAILED: 2 problems
     FAIL line 5 mcelreath2020StatisticalRethinking p. 357: the page's head or foot does not carry its number; passage not on the page
     FAIL Rethinking p. 357 is cited and the PDF has no page carrying that number
-as expected | 6 a quote sharing a checked quote's citation: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 6 a quote sharing a checked quote's citation [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL line 5: a quote mark within 200 characters of a page citation, outside the checked form ("..." (<citekey>, p. N)), at: > "a made-up line about priors" and           
-as expected | 7 a citation before its quote: exit 1; 1 FAIL; FAILED: 1 problems
-    FAIL line 13: a quote mark within 200 characters of a page citation, outside the checked form ("..." (<citekey>, p. N)), at: alRethinking, p. 357) has it, "the rate is ne
-as expected | 8 a checked quote dropped, the count unchanged: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 7 a citation before its quote [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL line 15: a quote mark within 200 characters of a page citation, outside the checked form ("..." (<citekey>, p. N)), at: alRethinking, p. 357) has it, "the rate is ne
+as expected | 8 a checked quote dropped, the count unchanged [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL 1 quotes checked where 2 are expected: a quote left the checked form, or one was added without changing `n_quotes`
-as expected | 9 a checked quote added, the count unchanged: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 9 a checked quote added, the count unchanged [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL 3 quotes checked where 2 are expected: a quote left the checked form, or one was added without changing `n_quotes`
-as expected | 10 a page cited and not listed as read: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 10 a page cited and not listed as read [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The pages read: Rethinking p. 44 is cited and not listed
-as expected | 11 a page listed as read and cited nowhere: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 11 a page listed as read and cited nowhere [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The pages read: Rethinking p. 56 is listed and cited nowhere
-as expected | 12 a page citation that names no book: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 12 a page citation that names no book [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL a page citation names no book and chapter this check holds: p. 44
-as expected | 13 a page the book does not have: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 13 a page the book does not have [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL Rethinking p. 900 is cited and the PDF has no page carrying that number
-as expected | 14 a number that is in no CSV: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 14 a list of pages after one pp. [file]: exit 1; 2 FAIL; FAILED: 2 problems
+    FAIL a list of pages: give each page its own citation, at: a hypothesis (Rethinking ch. 11, pp. 357, 999). | ali
+    FAIL not one page after p. or one range after pp.: Rethinking ch. 11, pp. 357
+as expected | 15 a page written as a word [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL a page is cited in a form this check does not read, at:   See also Rethinking ch. 11, page 943.  ## The cho
+as expected | 16 a page with no dot after p [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL a page is cited in a form this check does not read, at:   See also Rethinking ch. 11, p 984.  ## The choice
+as expected | 17 a page with a capital P [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL a page is cited in a form this check does not read, at:   See also Rethinking ch. 11, P. 970.  ## The choic
+as expected | 18 a range with an em dash [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL a list of pages: give each page its own citation, at:  a hypothesis (Rethinking ch. 11, p. 357—951). | alig
+as expected | 19 a page in the wrong chapter [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL Rethinking p. 357 is in chapter 11, not chapter 9
+as expected | 20 a section after the pages read [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL "## The pages read" is not the last section: what follows it would be read by no page or number check
+as expected | 21 the pages read moved to the top, its lists empty [file]: exit 1; 6 FAIL; FAILED: 6 problems
+    FAIL "## The pages read" is not the last section: what follows it would be read by no page or number check
+    FAIL no page of Rethinking is cited: the page check read nothing
+as expected | 22 a number that is in no CSV [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the number +0.123 is in no recovery CSV
-as expected | 15 a number with the wrong sign: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 23 a number with the wrong sign [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the number -0.122 is in no recovery CSV
-as expected | 16 an anchor cited on the wrong line: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 24 a number to five decimals that is in no CSV [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the number 0.94212 is in no recovery CSV
+as expected | 25 a number of two or more that is in no CSV [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the number 12.345 is in no recovery CSV
+as expected | 26 a number directly after a code span [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the number 0.123 is in no recovery CSV
+as expected | 27 an anchor cited on the wrong line [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL choice se_delta: cites R/utils.R:14 but its anchor is at R/utils.R:12
-as expected | 17 an anchor gone from the code: exit 1; 1 FAIL; FAILED: 1 problems
-    FAIL choice se_delta: an anchor occurs 0 times in R/utils.R, not once: se = se_eta * est * (1 - est) ,
-as expected | 18 an anchor that occurs twice: exit 1; 1 FAIL; FAILED: 1 problems
-    FAIL choice se_delta: an anchor occurs 2 times in R/utils.R, not once: z <- stats::qnorm(1 - (1 - level) / 2)
-as expected | 19 a second anchor gone from the code: exit 1; 1 FAIL; FAILED: 1 problems
-    FAIL choice two_starts: an anchor occurs 0 times in R/pk_fit_occupancy.R, not once: margin <- 1e-4
-as expected | 20 a missing row: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 28 an anchor that is no line of the code [script]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL choice se_delta: an anchor is a whole line of R/utils.R 0 times, not once: se = se_eta * est * (1 - est) ,
+as expected | 29 an anchor that is a whole line twice [script]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL choice se_delta: an anchor is a whole line of R/utils.R 2 times, not once: z <- stats::qnorm(1 - (1 - level) / 2)
+as expected | 30 an anchor that is only part of a line [script]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL choice se_delta: an anchor is a whole line of R/utils.R 0 times, not once: se = se_eta * est
+as expected | 31 a missing row [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The choices: no row for se_delta
-as expected | 21 a duplicate row: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 32 a duplicate row [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The choices: se_delta has more than one row
-as expected | 22 a stale id: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 33 a stale id [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The choices: old_choice is not a choice this check holds
-as expected | 23 a verdict only in a row's prose: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 34 a verdict only in a row's prose [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The choices: se_delta's last cell is not one verdict
-as expected | 24 a verdict word the check does not hold: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 35 a verdict word the check does not hold [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The choices: se_delta's last cell is not one verdict
-as expected | 25 a | inside a cell: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 36 a | inside a cell [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The choices: se_delta has 5 cells, not 4 (a | inside a cell?)
-as expected | 26 a verdict about the books with no page: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 37 a verdict about the books with no page [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The choices: se_delta is aligned and cites no page
-as expected | 27 an absence the code breaks: exit 1; 1 FAIL; FAILED: 1 problems
-    FAIL choice aic: says the code has none of /negLogLike/ and it does: R/pk_fit_occupancy.R: nll <- vapply(fits, function(f) f@negLogLike, numeric(1))
-as expected | 28 one of several lines that differs: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 38 a count of mentions that is not the code's [script]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL choice aic: 4 lines of code under R/ match /aic/, where its row was written against 3: R/pk_fit_occupancy.R: aic = 2 * m@negLogLike + 2 * length(key),
+as expected | 39 one of several lines that differs [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL choice recovery_gof_off: a line holds pk_fit_occupancy( without nsim = 1: fit = function(sim) pk_fit_occupancy(sim, nsim = 0),
-as expected | 29 a setting in the code that no row owns: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 40 a setting in the code that no row owns [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the code has the setting pk_diag_boundary(distance) (0.01) and no row owns it
-as expected | 30 a setting whose row states another value: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 41 a setting whose row states another value [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the setting recovery_bar[bias] is 0.02 in the code, and its row bar does not say so
-as expected | 31 a check name its row does not state: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 42 a check name its row does not state [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the setting check: hessian is `hessian` in the code, and its row hessian_limit does not say so
-as expected | 32 an owner for a setting the code does not have: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 43 an owner for a setting the code does not have [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL `owners` names the setting recovery_bar[width], which the code no longer has
-as expected | 33 a should change that names no issue: exit 1; 1 FAIL; FAILED: 1 problems
-    FAIL The choices: aic should change and names no issue (#N)
-as expected | 34 a should change not listed: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 44 a should change that names no issue [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL The choices: aic should change and names no issue (Issue #N)
+as expected | 45 a should change that cites another issue only in passing [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL The choices: aic should change and names no issue (Issue #N)
+as expected | 46 a should change whose line under What should change names another issue [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL What should change: the line naming aic does not name its issue, #99
+as expected | 47 a should change not listed [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL What should change: no mention of aic, whose verdict is should change
-as expected | 35 listed under What should change with another verdict: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 48 listed under What should change with another verdict [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL What should change: names bar, whose verdict is not should change
-as expected | 36 eleven starting rows: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | 49 eleven starting rows [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The starting list: 11 rows, not 12
-36 defects, 36 failed as expected; ALL AS EXPECTED
+as expected | 50 the clean fixture, in the worktree: exit 0; 0 FAIL; PASS
+as expected | 51 a value changed, the old line kept in a comment [code]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL choice hessian_limit: an anchor is a whole line of R/pk_diag_convergence.R 0 times, not once: limit_hessian <- 1e-6
+as expected | 52 a value changed to one the old text is part of [code]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL choice two_starts: an anchor is a whole line of R/pk_fit_occupancy.R 0 times, not once: margin <- 1e-3
+as expected | 53 a function that compares two fits by aic [code]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL choice aic: 5 lines of code under R/ match /aic/, where its row was written against 4: R/utils.R: pk_compare <- function(a, b) a$aic - b$aic
+as expected | 54 a function that gives the state back [code]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL choice no_site_state: 1 lines of code under R/ match /ranef|conditional|posterior|occupied|z_hat/, where its row was written against 0: R/utils.R: site_state <- func
+as expected | 55 an exported function gains a default that is not a plain number [code]: exit 1; 2 FAIL; FAILED: 2 problems
+    FAIL the code has the setting pk_diag_sample(floor) (`-1`) and no row owns it
+    FAIL the code has the setting pk_diag_sample(cuts) (`c(0.1, 0.2)`) and no row owns it
+as expected | 56 the code gains a check the logged run never recorded [code]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the code has the setting check: separation (`separation`) and no row owns it
+55 defects, 55 failed as expected; ALL AS EXPECTED
