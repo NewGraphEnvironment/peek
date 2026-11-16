@@ -128,6 +128,9 @@ its diagnostic methods, its designs, its recovery test, its mutation rows, the l
 section of `research/recovery.md`, its article. The four model issues share
 `data-raw/recovery_mutate.R`, `research/recovery.md`, `_pkgdown.yml`, `DESCRIPTION` and
 `NEWS.md`, so run them one after another, or merge `main` in before the pull request.
+That is the order things are written. Run the logged run before the mutation table: the
+table first runs the whole suite and stops on a failure, and the bundle tests fail after any
+change to `recovery_sources` until the logged run rebuilds the bundle (peek#22).
 
 ### Size a plan to one reviewable pull request
 
