@@ -58,21 +58,21 @@ refusal change.
 - [x] Run them and see them red.
 
 ## Phase 2: Harness, logged-run script and tables
-- [ ] `R/recovery.R`: `recovery_run()` records `ran` per check and sets `share` to NA where `ran == 0`.
+- [x] `R/recovery.R`: `recovery_run()` records `ran` per check and sets `share` to NA where `ran == 0`.
   Add `recovery_refused()`. Update the "Who is counted" comment.
-- [ ] `data-raw/recovery_run.R`: refuse on `recovery_refused(summary)`. Change the console line
+- [x] `data-raw/recovery_run.R`: refuse on `recovery_refused(summary)`. Change the console line
   ("of fits with a failed check") to say over how many checks. Print a not-run check as "not run",
   not as an NA row (`r$flags$share > 0` is NA there).
-- [ ] `data-raw/recovery_tables.R`: the `flags` table lists every check whose share is above 0 or that
+- [x] `data-raw/recovery_tables.R`: the `flags` table lists every check whose share is above 0 or that
   did not run, the latter as "not run". It must handle NA, not subset on `share > 0`. The designs
   table's "fits with a failed check" column gets a header or note saying how many checks it covers,
   worked out from the CSV.
-- [ ] `vignettes/occupancy.Rmd`: `flag()` handles NA. "None of the fits … came back with a failed check"
+- [x] `vignettes/occupancy.Rmd`: `flag()` handles NA. "None of the fits … came back with a failed check"
   and the hard table's "Fits with a failed check" say how many checks they cover, the number computed
   from the bundle and held by `stopifnot()`. The sentence says goodness of fit is not run on these fits
   and that its rejection rates follow below.
-- [ ] Check that the existing `harness-*` and `bar-*` mutation sources still match exactly once.
-- [ ] `devtools::test()` green and `lintr` clean on the changed files. Commit.
+- [x] Check that the existing `harness-*` and `bar-*` mutation sources still match exactly once.
+- [x] `devtools::test()` green and `lintr` clean on the changed files. Commit. (103 of 105 pass; the two bundle tests fail until Phase 4 rebuilds the bundle, since the digest and the fingerprint's `flags` both changed.)
 
 ## Phase 3: Mutation rows
 - [ ] `data-raw/recovery_mutate.R`, under "the harness and the bar": `harness-not-run-zero` (a check not

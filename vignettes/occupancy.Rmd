@@ -47,6 +47,17 @@ flag <- function(design, check = "any") {
   x <- b$flags$share[b$flags$design == design & b$flags$check == check]
   if (length(x)) x else 0
 }
+# The checks the recovery fits run: every one a fit comes back with but goodness of fit, whose
+# bootstrap is too slow for thousands of fits and whose rejection rates are measured apart. A
+# share of fits with a failed check is over these, on every design.
+each <- b$flags[b$flags$check != "any", ]
+not_run <- unique(each$check[each$ran == 0])
+n_run <- unique(vapply(split(each$ran > 0, each$design), sum, integer(1)))
+number_words <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+stopifnot(
+  identical(not_run, "gof"), all(is.na(each$share[each$ran == 0])), all(each$ran %in% c(0L, b$built$reps)),
+  length(n_run) == 1, n_run == length(unique(each$check)) - 1
+)
 row <- function(design, parameter) {
   out <- s[s$design == design & s$parameter == parameter, ]
   stopifnot(nrow(out) == 1)
@@ -396,6 +407,8 @@ stopifnot(all(in_table$meets_bar), max(vapply(unique(in_table$design), flag, num
 ```
 
 Every row meets the bar, and none of the fits behind the table came back with a failed check.
+Those fits run `r number_words[n_run]` of the checks; the goodness-of-fit check is not run on
+them, and how often it rejects is measured apart, below.
 
 ## Where does it break?
 
@@ -461,7 +474,8 @@ knitr::kable(
   caption = paste0(
     "Surveys outside the range tested or with an assumption broken, each simulated ", reps, " times. ",
     "Bias and coverage are for occupancy. Where the species moves between visits, the truth is the ",
-    "share of sites holding it at any one visit."
+    "share of sites holding it at any one visit. A failed check is one of the ", number_words[n_run],
+    " checks these fits run, all but goodness of fit."
   )
 )
 ```
