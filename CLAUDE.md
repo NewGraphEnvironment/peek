@@ -31,7 +31,7 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   peek could build on (`research/dependencies.md`, re-measured with
   `data-raw/dependencies_measure.R`). Read the survey before adding a dependency.
   `research/recovery.md` holds what each model is measured to do on simulated surveys, and
-  where it fails.
+  where it fails. `research/records.md` holds the detection-record table.
 
 ## Working Conventions
 
@@ -51,8 +51,16 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 | `sim` | simulate | surveys drawn from known values, one per model | `pk_sim_occupancy()` |
 | `diag` | diagnose | checks returned with a fit | `pk_diag_gof()` |
 
-`pk_fit_occupancy()`, `pk_sim_occupancy()` and `pk_diag_gof()` exist (peek#3). The other names
-show the shape; those functions are named when they are written (peek#2).
+`pk_fit_occupancy()`, `pk_sim_occupancy()` and `pk_diag_gof()` exist (peek#3), and so do
+`pk_records_check()`, `pk_events_group()`, `pk_effort_tally()` and `pk_history_build()`
+(peek#2). `pk_records_read()` shows the shape: no reader is written yet, and each is named in
+its own issue.
+
+**The detection-record table** (peek#2): its columns are written once, in
+`R/records-columns.R`, and `research/records.md` holds what a row is and how each source
+fills it. One row is what one survey unit found for one taxon; a unit with no row was not
+surveyed, and a taxon a unit could not assess needs an `NA` row from the reader. Every
+function after the read runs `pk_records_check()` first.
 
 **How to apply:** the stems are the `pk_families` vector in `R/peek-package.R`, and
 `tests/testthat/test-names.R` fails on an export that is off the scheme. A function that fits
