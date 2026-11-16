@@ -63,3 +63,14 @@ On `origin/main` the block read `summary$kind == "standard" & !summary$meets_bar
 ## Order of the long runs
 
 The mutation table runs each named test with no mutation first and refuses if it fails. `bar-reversed` names `recovery-bundle`, and the bundle tests fail until the logged run rebuilds the bundle (the digest covers `R/recovery.R` and `data-raw/recovery_run.R`). So the logged run goes first, then the mutation table, the reverse of the order the plan listed.
+
+## The logged run at 0448619 (2026-11-16, 20:45:25 to 21:00:12 UTC)
+
+Log `data-raw/logs/recovery_run/20261116_02_recovery_run_occupancy.txt`. Every standard design meets the bar with no errored fit; every design prints `of the 8 of 9 checks run` and `not run on any fit: gof`.
+
+- `research/recovery.csv`, `recovery_gof.csv`, `recovery_starts.csv`, `recovery_designs.csv`: byte-identical to `origin/main`.
+- `research/recovery_flags.csv`: same keys; every share but gof's identical; gof 0 → empty (NA); new `ran` is 2,000 everywhere but gof, 0 there.
+- `research/recovery.md` tables: with the new `checks run` column taken out, identical but for one added row, `every design | gof | not run`.
+- The bundle: `gof`, `gof_scenarios`, `starts`, `descriptions`, `facts`, `rule`, `bar` identical; `flags`, `fingerprint`, `digest`, `built` changed as intended; `summary` all.equal but not identical: `mean`, `bias` and `bias_rest` differ by at most 7.2e-11 and `mcse` by 2.1e-12. The summary code did not change and the CSVs (5 digits) are identical, so this is run-to-run floating-point variation (the earlier bundle was built at 35252e8, 04:37 UTC), below any published number.
+- The article's new guard, run on the old bundle: `identical(not_run, "gof") is not TRUE`; on the new one it passes with `n_run = 8`. The article builds (`pkgdown::build_article("occupancy")` after `R CMD INSTALL .`).
+- Full suite at 21:00:55 to 21:03:20 UTC: 105 tests, 0 failed, 0 skipped.
