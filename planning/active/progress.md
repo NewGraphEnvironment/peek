@@ -50,3 +50,11 @@
   applied and the full read was sent back to it.
 - Phase 6 done except peek#3's body: CLAUDE.md, research, README, NEWS, and the bodies of #2, #8
   and #11 to #14.
+- The blind reader's full read came back with thirty places it slowed: "we" and "the range we
+  run" undefined, a diagnostics printout it could not parse, "p-value" beside p, jargon (Wald,
+  optimiser, likelihood), captions carrying the survey definitions. The article was rewritten
+  against the list: four terms defined first (site, visit, occupancy, detection), the three
+  assumptions as a list, a table of what each check asks, the range stated as a rule with its
+  arithmetic, survey definitions in the tables' first column. Its closing questions that ask
+  for advice (what to do about an unflagged failure) are left unanswered on purpose: an article
+  states what the product does.
