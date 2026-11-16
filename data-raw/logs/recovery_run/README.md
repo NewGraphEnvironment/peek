@@ -17,3 +17,7 @@ tests which hold that would notice if it did not.
   leftovers.
 
 Naming: `yyyymmdd_noun_verb-detail_target.ext` from 2026-11-15, the first file here.
+
+A file with a further `_<row>` segment is a run of chosen rows of the mutation table:
+`20261116_recovery_mutate_occupancy_bar-reversed.txt` shows the one test the full run of that
+day left unreddened without a stated reason going red.
