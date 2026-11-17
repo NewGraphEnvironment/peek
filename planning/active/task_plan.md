@@ -64,6 +64,16 @@ Mine, approved with this plan:
   occupied) is within 0.02. These are `recovery_bar`'s two numbers; no new number. A row
   with no interval counts as a miss, as now. A standard design that misses goes to the
   owner with its numbers. A hard design asserts what it is measured to do.
+  **From the plan review (2026-11-17):** calibration has the bias's expectation and more
+  noise (A2), so it is a check of the truth against the simulator's `z` and is reported with
+  its own Monte Carlo standard error (G2); the rule is unchanged, and a value within two
+  standard errors of 0.02 either side is reported as that. **The bins of 0.1 are dropped**
+  (A3): on a design with one true probability the spread of the estimates is estimation
+  error, so a bin of sites "given 0.3" is occupied at the constant, and the plot would
+  mislead. `closure` is held against the formula at the simulator's `psi` and `p` with the
+  state "ever used", and says so (AC2); `split` asserts bias, calibration and the share of
+  rows with no interval, not coverage, which cannot be other than about 0 there (AC1). A
+  standard design asserts every survey was counted (G5).
 - **The article's one figure** is the covariate example: the probability at each site with
   no detection against the covariate, with the fitted occupancy before the visits as a
   line, so the reader sees what empty visits do in one survey. Calibration is one sentence
@@ -73,39 +83,39 @@ Mine, approved with this plan:
 
 ## Phase 1: Tests first, shown red
 
-- [ ] `tests/testthat/test-pk_fit_occupancy.R`: `fit$states$site` against a hand calculation
+- [x] `tests/testthat/test-pk_fit_occupancy.R`: `fit$states$site` against a hand calculation
   on a small history with a missing visit and a site with no visit; against
   `unmarked::ranef()` (`bup(, stat = "mean")`) to 1e-8 on a plain fit, a fit with site and
   visit covariates, and a fit with missing visits.
-- [ ] The same file: columns and types; `site` is the row of `y` passed; a detected site is
+- [x] The same file: columns and types; `site` is the row of `y` passed; a detected site is
   1, 0, 1, 1; the interval is `wald_logit()` of the exact gradient (checked against a
   numerical gradient); `level` is honoured; a fit with no covariance has `NA` intervals.
-- [ ] Boundary: a fit the boundary check flags has `NA` `se`, `lower`, `upper` at every site
+- [x] Boundary: a fit the boundary check flags has `NA` `se`, `lower`, `upper` at every site
   with no detection and keeps `estimate`; a fit flagged only by `boundary_fitted` blanks the
   stuck rows and keeps the rest.
-- [ ] `tests/testthat/test-fit-object.R`: `states` is a part of every `pk_fit`, a named list
+- [x] `tests/testthat/test-fit-object.R`: `states` is a part of every `pk_fit`, a named list
   of data frames.
-- [ ] `tests/testthat/test-recovery.R`: the `states` summary of `recovery_run()` on a
+- [x] `tests/testthat/test-recovery.R`: the `states` summary of `recovery_run()` on a
   hand-built design (known error, coverage and calibration), and that a design with no
   `states` returns none.
-- [ ] Run the suite and record the red tests in `progress.md`.
+- [x] Run the suite and record the red tests in `progress.md`.
 
 ## Phase 2: The table
 
-- [ ] `R/fit-object.R`: `new_pk_fit()` takes `states`; the header comment and the `pk_fit`
+- [x] `R/fit-object.R`: `new_pk_fit()` takes `states`; the header comment and the `pk_fit`
   documentation gain `fit$states`.
-- [ ] `R/pk_fit_occupancy.R`: `occupancy_data()` keeps the rows of `y` that were fitted;
+- [x] `R/pk_fit_occupancy.R`: `occupancy_data()` keeps the rows of `y` that were fitted;
   `occupancy_states()` builds the table from the fitted values, the designs and `vcov`;
   `pk_fit_occupancy()` passes it. `gof_refit` does not build it.
-- [ ] `R/fit-object.R`: `fit_checked()` applies the boundary rule to `fit$states` after the
+- [x] `R/fit-object.R`: `fit_checked()` applies the boundary rule to `fit$states` after the
   checks, with `boundary_flagged()`, `fitted_ratio()` and `no_interval()` (`R/utils.R`).
-- [ ] Roxygen for `pk_fit_occupancy()` (what the table is, the formula, what its mean is with
+- [x] Roxygen for `pk_fit_occupancy()` (what the table is, the formula, what its mean is with
   one occupancy, what a boundary does to it) and a runnable example; `devtools::document()`.
 - [ ] Phase 1's fit tests green; `lintr::lint_package()` per file against `origin/main`.
 
 ## Phase 3: Recovery
 
-- [ ] `R/recovery.R`: `recovery_run()` calls a design's `states` and summarises it as decided
+- [x] `R/recovery.R`: `recovery_run()` calls a design's `states` and summarises it as decided
   above; the header comment says who is counted.
 - [ ] `R/recovery-occupancy.R`: every design gains `states`, built once from the simulator's
   truth by one helper (the true probability from `truth$psi`, `truth$p` and the visits
@@ -113,14 +123,20 @@ Mine, approved with this plan:
 - [ ] `tests/testthat/test-recovery-occupancy.R`: each standard design held to the rule
   (bias, coverage, calibration) at 1,000 surveys; each hard design asserts what the first
   run measures, several Monte Carlo standard errors inside it, `split` and `closure`
-  included.
+  included. The assertions go inside each design's existing block, so no design is run twice
+  (O4).
 - [ ] `data-raw/recovery_run.R`: write `research/recovery_states.csv` and add the states
-  summary, with calibration by bins of 0.1, to the bundle; refuse to write if a standard
+  summary to the bundle; refuse to write if a standard
   design misses the rule.
 - [ ] `tests/testthat/test-recovery-bundle.R`: the bundle carries the states summary and the
   fingerprint reads it.
 
 ## Phase 4: Words
+
+Order changed by the plan review (O1): the calibration sentence, `research/recovery.md`'s
+measured numbers and any number the alignment review quotes are written after Phase 5's
+logged run, since the bundle has no states until then. The bundle tests are red from the
+first edit under `R/` until that run (O2), and are not chased before it.
 
 - [ ] `vignettes/occupancy.Rmd`: one paragraph and the one figure in "What does one survey
   look like?" (covariate example), one sentence on calibration in "How close does it
@@ -136,13 +152,20 @@ Mine, approved with this plan:
   verdict `aligned`; the summary counts, "What should change" and #11's paragraph follow.
   `data-raw/bayesian_alignment_check.R`: the row's anchor line and its `mentions` entry
   (the count is no longer 0); `data-raw/bayesian_alignment_mutate.py`: its planted defect.
+  The review's list (G3, G4, in `review-plan.md`, "Question 5") is the checklist: a new
+  anchor line in `occupancy_states()`, the `mentions` entry and its comment, the planted
+  case at the mutate script's `/ranef`, `research/recovery_states.csv` in the check's `csvs`,
+  and the md's lines 11, 47 to 50, 168, 502 and 564 as well as the row.
+- [ ] `CLAUDE.md`: the four attributes a model hands `fit_checked()` (S2).
 
 ## Phase 5: Review, merge, long runs, in that order
 
 - [ ] `data-raw/recovery_mutate.R`: rows for this issue's defects (the product over visits
   not made, a detected site not 1, the gradient's sign for `p`, `site` shifted after a
   dropped site, the boundary blanking skipped, the per-row stuck rule skipped, calibration
-  read against the wrong state, the states rule not refusing), each naming its tests.
+  read against the wrong state, the states rule not refusing, a state kept where its
+  occupancy is stuck), each naming its tests. No new test stays on the list of tests no row
+  turned red (AC4).
 - [ ] `/code-check branch`, three rounds at least, reviewers in a worktree copy; fixes as
   follow-up commits.
 - [ ] `git fetch origin && git merge origin/main` (a merge), keeping both sides' rows in the

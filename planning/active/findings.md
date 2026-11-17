@@ -87,3 +87,33 @@ line of `R/pk_fit_occupancy.R`, and `mentions$no_site_state` holds the count of 
 | Error | Resolution |
 |-------|------------|
 | The gate synced to `17adc30`; #19 merged during exploration | Re-fetched, read #19's diff from `origin/main`, branch cut at `f3ccce6` |
+
+## The plan review (2026-11-17, `review-plan.md`), each finding probed before it was taken
+
+| finding | verdict |
+|---|---|
+| B1 `@export` rebound to `occupancy_states()` | Confirmed: `NAMESPACE` had `export(occupancy_states)` and no `S3method(diag_sample,pk_occupancy)`. Tag moved back; `NAMESPACE` is as on `main`. |
+| G1 a state from a stuck `psi` keeps an interval | Confirmed on #19's quadratic survey, seed 45. Taken: a row is blank where a fitted value it is computed from is stuck. |
+| G2, A1 calibration has no standard error | Taken: `calibration_mcse`. The rule is unchanged. |
+| G3, G4 the alignment files | Taken as Phase 4's checklist. |
+| G5 a survey with no undetected site | Taken: standard designs assert `n`. |
+| G6 detected sites with no covariance | The test's title says undetected; a detected site is known whatever the covariance. |
+| G7 truth helper | Taken in Phase 3: `sim$y`, index by `site`, and psi 1 with p 1. |
+| G8 nothing in the diagnostics names a row blanked by its own rule | Said in the documentation. |
+| O1, O2, O4 | Taken: order of Phase 4, bundle tests red until the run, assertions inside existing blocks. |
+| O3 red not verifiable from the tree | The red run is in `progress.md`; tests and code landed in one commit, `0697518`. |
+| A2, A3 calibration bins | Taken: bins dropped; calibration is said to be a check of the truth against `z`. |
+| A4 `drops` coverage margin | Noted; a miss goes to the owner. |
+| A5 `ranef()` oracle at another optimum | Not seen: the three comparisons agree to 1e-8. |
+| A6 the id `no_site_state` | Kept: renaming touches five files for no reader. |
+| S1 | Not split. |
+| S2 the attribute contract | Taken: `CLAUDE.md`. |
+| AC1 to AC4 | Taken, in the plan. |
+
+## Errors Encountered (continued)
+
+| Error | Resolution |
+|-------|------------|
+| A helper inserted between `#' @export` and `diag_sample.pk_occupancy` took the tag | Moved it back; `code-check-r.md`, "Inserting a helper between a roxygen block and its function rebinds `@export`" |
+| #19's quadratic survey (5 visits, p 0.5) has no site whose state is itself stuck | Three visits at p 0.4, seeds 81 and 72, found by a probe of seeds 70 to 84 |
+| A scripted edit of `task_plan.md` matched text across a line wrap that was not there and stopped; `0697518` went in with part of the plan's corrections | The rest landed in the next commit |
