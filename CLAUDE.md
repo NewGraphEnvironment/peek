@@ -125,8 +125,11 @@ one pull request per model, so the pattern is read on one model before it is cop
 - **One article per model** (`vignettes/<model>.Rmd`), in the order of `occupancy.Rmd`: what it
   estimates, one survey fitted, how close it comes, where it breaks. A number in its prose is
   computed from the bundle or the fit and held by a `stopifnot()`; a survey's sites, visits and
-  true values are read from the design's `facts`, never typed. Its `.bib` is written by
-  `data-raw/vignette_bib.R`.
+  true values are read from the design's `facts`, never typed. Its first section defines the
+  few words the whole article depends on, each in a sentence or two with its standard name; a
+  word one section needs is defined in that section, and a thing the article describes is given
+  its standard name once, in bold, where it is described (owner, 2026-11-17). Its `.bib` is
+  written by `data-raw/vignette_bib.R`.
 - **One design.** Where a backend takes formulas, peek builds each design matrix itself, from
   the data the fit keeps (sites with a visit, visits that were made), and hands the backend
   its columns. A second design kept in step with the backend's own is where five review

@@ -84,8 +84,9 @@ colour_out <- "#c4572b"
 ```
 
 A survey that finds no sign of a species at a site has not shown the species is absent: it may
-have been there and been missed. Monitoring that informs a conservation or restoration decision
-needs both numbers, where the species is and how often a survey misses it.
+have been there and been missed, which is called **imperfect detection**. Monitoring that
+informs a conservation or restoration decision needs both numbers: **occupancy**, where the
+species is, and **detection**, how often a survey finds it where it is.
 `pk_fit_occupancy()` in the R package `peek` [@peek] estimates both from repeat visits to each
 site, and returns checks that say whether the result can be trusted.
 
@@ -177,10 +178,10 @@ Four words carry the rest of this article.
   pass, a PCR replicate of a water sample, one baited camera drop in a group. The model does
   not know which.
 - **Occupancy**, written `psi` in the code and tables, is the probability that a site holds the
-  species. The share of sites with a detection understates it, because some sites that hold
-  the species show nothing.
-- **Detection**, written `p`, is the probability that one visit finds the species at a site
-  that holds it.
+  species. The share of sites with a detection, called **naive occupancy**, understates it,
+  because some sites that hold the species show nothing.
+- **Detection**, in full the detection probability and written `p`, is the probability that
+  one visit finds the species at a site that holds it.
 
 Repeat visits are what separate the two. A site with a detection on one visit and none on the
 next shows the species being missed, and the model uses how often that happens to estimate how
@@ -376,7 +377,8 @@ stopifnot(
 
 A survey is most often asked a plainer question: was the species at a site where it was never
 detected? The fit answers it for every site. `fit2$states$site` has one row per site, with the
-probability that the site holds the species given what its visits showed:
+probability that the site holds the species given what its visits showed, called **conditional
+occupancy**:
 
 ```{r example-states}
 head(fit2$states$site[!fit2$states$site$detected, ], 3)
