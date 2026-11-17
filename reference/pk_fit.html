@@ -85,16 +85,26 @@ returns the fit, invisibly.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
 <ul><li><p><code>fit$estimates</code>: one row per parameter on the probability scale, with its standard error
-and interval. Where a parameter has covariates, the row is its value at the mean of them.</p></li>
+and interval. Where a parameter has covariates, the row is its value at the mean of each
+column of the design: the mean of the fitted logits, carried back to a probability. That
+is not the mean over sites or visits, and for a factor it is a value no level has. Use
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> for the value at covariates you choose.</p></li>
 <li><p><code>fit$coefficients</code>: one row per coefficient on the logit scale.</p></li>
 <li><p><code>fit$diagnostics</code>: one row per check, with the value it found, the limit it was held to
 and whether it passed. A check that fails is part of the result, and a check that was not
-run is a row that says so.</p></li>
+run is a row that says so. A pass means the check did not flag the fit against its limit.
+It does not say an estimate is sound: a survey too small for the model can pass every
+check and still give an estimate that runs high.</p></li>
 <li><p><code>fit$loglik</code> and <code>fit$aic</code>: the log-likelihood and Akaike's information criterion, for
 comparing fits of different formulas to the same data.</p></li>
 </ul><p><code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns the same kind of table for covariate values you choose.</p>
 <p>Intervals are Wald intervals taken on the logit scale, so they stay inside 0 and 1. A
-standard error that could not be computed gives an estimate with no interval.</p>
+standard error that could not be computed gives an estimate with no interval. So does an
+estimate the boundary check flags (<code><a href="pk_diag_boundary.html">pk_diag_boundary()</a></code>): it comes back with <code>NA</code> for <code>se</code>,
+<code>lower</code> and <code>upper</code>, in <code>fit$estimates</code> and from <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, because what a fit returns at
+a boundary is where its search stopped. <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> holds each value it returns to the same
+rule: one within the check's distance of 0 or 1 whose interval, at the level asked for,
+would reach past one half has no interval. <code>fit$coefficients</code> keeps what the search returned.</p>
     </div>
 
     <div class="section level2">

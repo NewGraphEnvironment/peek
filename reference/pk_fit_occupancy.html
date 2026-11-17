@@ -114,7 +114,10 @@ replicate, a baited drop in a group of drops. <code>y</code> does not record whi
     <h2 id="diagnostics">Diagnostics<a class="anchor" aria-label="anchor" href="#diagnostics"></a></h2>
     <p><code>fit$diagnostics</code> has one row per check. <code>pass</code> is <code>FALSE</code> where a check failed and <code>NA</code>
 where it was not run. Nothing is dropped and nothing stops the fit: a failed check is part
-of the result.</p>
+of the result. A pass means the check did not flag the fit against its limit, not that the
+estimates are sound.</p>
+<p>An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
+interval: see <code><a href="pk_diag_boundary.html">pk_diag_boundary()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="covariates">Covariates<a class="anchor" aria-label="anchor" href="#covariates"></a></h2>

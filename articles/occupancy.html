@@ -181,9 +181,10 @@ only the dark cells.
 <span><span class="co">#&gt; 1       psi    0.537 0.0654 0.409 0.660</span></span>
 <span><span class="co">#&gt; 2         p    0.306 0.0370 0.238 0.383</span></span></code></pre></div>
 <p>Each row is an estimate with its standard error and the two ends of
-its 95% interval. The estimate of occupancy, 0.54, is well above the
-0.45 of sites with a detection, and its interval holds the 0.6 the
-survey was drawn from. It is still below 0.6: one survey’s estimate
+its 95% interval. With covariates, described below, a row is the value
+at the mean of the covariates. The estimate of occupancy, 0.54, is well
+above the 0.45 of sites with a detection, and its interval holds the 0.6
+the survey was drawn from. It is still below 0.6: one survey’s estimate
 carries that survey’s luck, which is what the next section measures. The
 interval for detection holds the true 0.3.</p>
 <p>The checks come back with the fit, in <code>fit$diagnostics</code>.
@@ -251,12 +252,17 @@ produced?</td>
 </tr>
 </tbody>
 </table>
-<p>All nine pass here. The last one, goodness of fit, uses the fit to
-simulate 199 surveys and fails when the real data sit further from the
-fit than 95 in 100 of them <span class="citation">(<a href="#ref-mackenzie2004AssessingFit">MacKenzie and Bailey
-2004</a>)</span>. A check that fails does not stop the fit: the
+<p>All nine pass here. A pass means the check found nothing against its
+limit. It does not show that an estimate is right: “Where does it
+break?” has surveys that pass every check and still run high. The last
+one, goodness of fit, uses the fit to simulate 199 surveys and fails
+when the real data sit further from the fit than 95 in 100 of them <span class="citation">(<a href="#ref-mackenzie2004AssessingFit">MacKenzie and
+Bailey 2004</a>)</span>. A check that fails does not stop the fit: the
 estimates come back with the failure beside them, and printing the fit
-names the checks that failed.</p>
+names the checks that failed. One failure changes what comes back. An
+estimate stuck at 0 or 1 is where the search for the best-fitting values
+stopped, not a measurement, so the fit returns it with no standard error
+and no interval.</p>
 <p>Occupancy and detection can each depend on a covariate, such as
 elevation or the number of days a camera worked in a week. The
 covariates are given as formulas, and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns the
@@ -270,7 +276,11 @@ which is measured in standard deviations from the mean:</p>
 <span><span class="co">#&gt; 2    0    0.403 0.0529 0.3045 0.509</span></span>
 <span><span class="co">#&gt; 3    1    0.709 0.0688 0.5587 0.824</span></span></code></pre></div>
 <p><code>site</code> is a table with one row per site, and
-<code>days</code> a table shaped like the detections.</p>
+<code>days</code> a table shaped like the detections. A fit with
+covariates comes back with one more check for occupancy and one for
+detection, <code>boundary_fitted</code>, which asks the boundary
+question of every site and visit and not only of the row above: is any
+fitted value stuck at 0 or 1?</p>
 </div>
 <div class="section level2">
 <h2 id="how-close-does-it-come">How close does it come?<a class="anchor" aria-label="anchor" href="#how-close-does-it-come"></a>
@@ -414,7 +424,8 @@ made</td>
 </tbody>
 </table>
 <p>Every row meets the bar, and none of the fits behind the table came
-back with a failed check. Those fits run eight of the checks; the
+back with a failed check. Those fits run eight of the checks, and the
+survey with covariates the two more that covariates bring; the
 goodness-of-fit check is not run on them, and how often it rejects is
 measured apart, below.</p>
 </div>
@@ -426,10 +437,11 @@ assumption of the model. The last row is the one above it fitted
 correctly, for comparison.</p>
 <table class="table">
 <caption>Surveys outside the range tested or with an assumption broken,
-each simulated 2,000 times. Bias and coverage are for occupancy. Where
-the species moves between visits, the truth is the share of sites
-holding it at any one visit. A failed check is one of the eight checks
-these fits run, all but goodness of fit.</caption>
+each simulated 2,000 times. Bias and coverage are for occupancy. A fit
+that returns no interval counts as not holding the truth. Where the
+species moves between visits, the truth is the share of sites holding it
+at any one visit. A failed check is any of the checks these fits run,
+which is every one but goodness of fit.</caption>
 <colgroup>
 <col width="67%">
 <col width="11%">
@@ -447,26 +459,26 @@ these fits run, all but goodness of fit.</caption>
 <td align="left">Low detection, few visits: 100 sites, 3 visits,
 detection 0.1</td>
 <td align="right">+0.122</td>
-<td align="right">92%</td>
+<td align="right">64%</td>
 <td align="right">28%</td>
 </tr>
 <tr class="even">
 <td align="left">Small survey: 20 sites, 5 visits</td>
 <td align="right">+0.039</td>
-<td align="right">99%</td>
+<td align="right">97%</td>
 <td align="right">2%</td>
 </tr>
 <tr class="odd">
 <td align="left">Rare species: occupancy 0.1, 175 sites, 3 visits</td>
 <td align="right">+0.030</td>
-<td align="right">98%</td>
+<td align="right">96%</td>
 <td align="right">2%</td>
 </tr>
 <tr class="even">
 <td align="left">Species moves between visits: whether it is at a site
 is drawn afresh before a visit with probability 0.3</td>
 <td align="right">+0.273</td>
-<td align="right">5%</td>
+<td align="right">3%</td>
 <td align="right">12%</td>
 </tr>
 <tr class="odd">
@@ -489,8 +501,10 @@ pass</td>
 <li>
 <strong>Low detection, few visits.</strong> In 28% of these surveys
 the fit answers that every site is occupied, and the
-<code>boundary</code> check flags it. The fits it does not flag are off
-the other way: among them occupancy runs low, by 0.027.</li>
+<code>boundary</code> check flags it. Those fits return no interval,
+which is most of why coverage is 64%; among the fits with no failed
+check it is 88%. The fits the check does not flag are off the other way:
+among them occupancy runs low, by 0.027.</li>
 <li>
 <strong>A small survey and a rare species.</strong> Occupancy runs
 high, by 0.039 and 0.030, and 98% or more of the fits pass every check
@@ -510,6 +524,20 @@ each pass (<code>p = ~pass</code>), it meets the bar. These surveys only
 have detection that differs from pass to pass. Passes that remove fish
 are a different case, not tested here: there each pass depends on the
 one before.</li>
+<li>
+<strong>A covariate that splits the sites.</strong> Here the species
+is at every site with an elevation above 0 and at none below (80 sites,
+4 visits), and occupancy is fitted against elevation. No slope is steep
+enough, so the search runs until it is stopped and the occupancy it
+returns for a site is not a measurement. The single occupancy row is
+flagged in 66% of these fits. The <code>boundary_fitted</code> check
+reads every site and flags 100%, and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> then returns
+a site’s occupancy on either side with no interval. The same happens to
+one level of a factor when the species was found at every site of that
+level: that level has no interval, and the others keep theirs. Detection
+is still estimated well. This survey is not in the table above, which is
+about occupancy, and here there is no single occupancy to hold against a
+truth.</li>
 <li>
 <strong>The goodness-of-fit check catches a badly wrong model and
 often misses a moderately wrong one.</strong> Where the model is right
