@@ -16,3 +16,17 @@
 - Phase 2 and the harness half of Phase 3 in `0697518`: `fit$states$site`, `state_checked()`,
   the `states` summary of `recovery_run()`; the three test files green
 - Next: the designs' `states` and their live tests (Phase 3)
+- Phase 3 (`git log` has the commit): every design's `states`, the live assertions inside each
+  design's block, the logged run's `research/recovery_states.csv` and refusal, the bundle
+  test. Live recovery tests green in 3 min. The bundle tests stay red until Phase 5's run.
+- Measured at 1,000 surveys (seed 20261115), the state of a site with no detection:
+  camera_weeks bias +0.0044, coverage 0.952, calibration +0.0051; pcr_visits +0.0008, 0.950,
+  0.0000; drops +0.0051, 0.939, +0.0043; long_weak +0.0190, 0.965, +0.0197; covariates
+  +0.0074, 0.954, +0.0062; falling_p_by_pass +0.0099, 0.959, +0.0106. Hard: low_p +0.147,
+  0.666, 0.285 of sites with no interval; small +0.079; rare +0.029; closure +0.352 against
+  the formula and +0.149 against ever used; falling_p +0.139; split 0.0000 with 0.985 blank.
+- `long_weak` meets the rule at 1,000 by one standard error (0.019, se 0.0023). At 2,000 it
+  is +0.0167 (this seed) and +0.0155 (seed 7), se 0.0016, calibration +0.0170 and +0.0174:
+  inside the rule by about two standard errors. Reported to the owner with the PR, not hidden.
+- The times I wrote above for the red run and the review were not read from a clock; the red
+  run and the review's return both fell between 02:29 and 02:38 UTC.

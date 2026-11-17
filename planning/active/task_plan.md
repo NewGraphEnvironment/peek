@@ -111,24 +111,24 @@ Mine, approved with this plan:
   checks, with `boundary_flagged()`, `fitted_ratio()` and `no_interval()` (`R/utils.R`).
 - [x] Roxygen for `pk_fit_occupancy()` (what the table is, the formula, what its mean is with
   one occupancy, what a boundary does to it) and a runnable example; `devtools::document()`.
-- [ ] Phase 1's fit tests green; `lintr::lint_package()` per file against `origin/main`.
+- [x] Phase 1's fit tests green; `lintr::lint_package()` per file against `origin/main`.
 
 ## Phase 3: Recovery
 
 - [x] `R/recovery.R`: `recovery_run()` calls a design's `states` and summarises it as decided
   above; the header comment says who is counted.
-- [ ] `R/recovery-occupancy.R`: every design gains `states`, built once from the simulator's
+- [x] `R/recovery-occupancy.R`: every design gains `states`, built once from the simulator's
   truth by one helper (the true probability from `truth$psi`, `truth$p` and the visits
   made; the true state from `truth$z`, for `closure` whether the site was ever used).
-- [ ] `tests/testthat/test-recovery-occupancy.R`: each standard design held to the rule
+- [x] `tests/testthat/test-recovery-occupancy.R`: each standard design held to the rule
   (bias, coverage, calibration) at 1,000 surveys; each hard design asserts what the first
   run measures, several Monte Carlo standard errors inside it, `split` and `closure`
   included. The assertions go inside each design's existing block, so no design is run twice
   (O4).
-- [ ] `data-raw/recovery_run.R`: write `research/recovery_states.csv` and add the states
+- [x] `data-raw/recovery_run.R`: write `research/recovery_states.csv` and add the states
   summary to the bundle; refuse to write if a standard
   design misses the rule.
-- [ ] `tests/testthat/test-recovery-bundle.R`: the bundle carries the states summary and the
+- [x] `tests/testthat/test-recovery-bundle.R`: the bundle carries the states summary and the
   fingerprint reads it.
 
 ## Phase 4: Words
