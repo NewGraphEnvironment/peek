@@ -88,7 +88,9 @@ have been there and been missed, which is called **imperfect detection**. Monito
 informs a conservation or restoration decision needs both numbers: **occupancy**, where the
 species is, and **detection**, how often a survey finds it where it is.
 `pk_fit_occupancy()` in the R package `peek` [@peek] estimates both from repeat visits to each
-site, and returns checks that say whether the result can be trusted.
+site. It also returns **checks**: tests the package runs on every fit. Each asks one yes-or-no
+question about whether something looks wrong, such as whether the species was detected at any
+site, and passes or fails. Their statistical name is **diagnostics**.
 
 ```{r answer-guards, include = FALSE}
 worst_bias <- max(abs(std$bias))
@@ -321,9 +323,9 @@ knitr::kable(
 
 All nine pass here. A pass means the check found nothing against its limit. It does not show
 that an estimate is right: "Where does it break?" has surveys that pass every check and still
-run high. The last one, goodness of fit, uses the fit to simulate
-`r formals(pk_fit_occupancy)$nsim` surveys and
-fails when the real data sit further from the fit than 95 in 100 of them, a method called a
+run high. The last one, goodness of fit, simulates
+`r formals(pk_fit_occupancy)$nsim` surveys from the fit and
+fails when the real data fit worse than nearly all of them, a method called a
 **parametric bootstrap** [@mackenzie2004AssessingFit]. A check that fails does not stop the fit: the estimates come back
 with the failure beside them, and printing the fit names the checks that failed. One failure
 changes what comes back. An estimate stuck at 0 or 1, called a **boundary estimate**, is where
@@ -629,22 +631,39 @@ knitr::kable(
   species was found at every site of that level: that level has no interval, and the others
   keep theirs. Detection is still estimated well. This survey is not in the table above,
   which is about occupancy, and here there is no single occupancy to hold against a truth.
-- **The goodness-of-fit check catches a badly wrong model and often misses a moderately wrong
-  one.** The check fails a survey whose data look unlike the data its fitted model would
-  produce. It is set to fail 5 surveys in 100 even when the model is right, which is the price
-  of a check that can fail at all: here it failed `r pct(g_holds)`. A check earns its place by
-  failing far more often than that when the model is wrong. This one does when the model is
-  badly wrong. Where half the sites have a detection of `r split_p("differs_strongly")[1]` and
-  half `r split_p("differs_strongly")[2]`, and the model allows only one detection for all of
-  them, it failed `r pct(g_strong)`. It often does not when the model is moderately wrong. With
-  the halves at `r split_p("differs")[1]` and `r split_p("differs")[2]` it failed
-  `r pct(g_differs)`, and where the species moves between visits, `r pct(g_closure)`. Detection
-  that differs among sites in a way the model does not hold is called **detection
-  heterogeneity**. So a pass is not evidence that the model's assumptions hold.
 - **A false answer that every site is occupied.** `unmarked` can stop its search early at an
   occupancy of 1 and report success. `pk_fit_occupancy()` fits a second time from a different
   starting point and keeps that fit when it fits the data better, which it did in
   `r pct(long_start)` of the surveys with many visits and weak detection.
+- **A pass on goodness of fit does not show the model is right.** The last of the checks,
+  goodness of fit, asks whether the real data look like data the fitted model would produce.
+  It works like a smoke alarm. When the model is badly wrong it nearly always fails. When the
+  model is moderately wrong it often passes. And when the model is right it still fails about
+  1 survey in 20, which is how the check is set. So a failure is worth acting on, and a pass
+  says little. The table below has how often it failed.
+
+```{r table-gof, echo = FALSE}
+stopifnot(1 - g_differs >= 0.2, 1 - g_closure >= 0.5, abs(g_holds - 1 / 20) <= 0.03)
+gof_tab <- data.frame(
+  survey = c(
+    "The model is right",
+    "Detection differs a lot among sites, and the model allows one detection for all of them",
+    "Detection differs moderately among sites",
+    "The species moves between visits"
+  ),
+  failed = pct(c(g_holds, g_strong, g_differs, g_closure))
+)
+knitr::kable(
+  gof_tab, row.names = FALSE, col.names = c("The survey", "Surveys the check failed"), align = "lr",
+  caption = paste0(
+    "How often the goodness-of-fit check failed, over ", g$datasets[1], " simulated surveys a row. ",
+    "Detection that differs among sites in a way the model does not hold is called detection ",
+    "heterogeneity. A lot is half the sites with a detection of ", split_p("differs_strongly")[1],
+    " and half ", split_p("differs_strongly")[2], "; moderately is ", split_p("differs")[1], " and ",
+    split_p("differs")[2], "."
+  )
+)
+```
 
 ## Data and software
 
