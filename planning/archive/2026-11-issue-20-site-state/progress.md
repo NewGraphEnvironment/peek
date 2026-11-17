@@ -71,3 +71,4 @@
   planted defects: 104 of 104 failed as expected (`..._planted-defects-site-state.txt`).
 - The branch installed to a scratch library and the article rendered from it, for review on a
   phone. Nothing under `R/` or `tests/` changed after `devtools::check()`.
+- Review copy: https://claude.ai/artifact/8Rjr1tRPGnWVo6d4zXx4Vk (vignettes/occupancy.Rmd)
