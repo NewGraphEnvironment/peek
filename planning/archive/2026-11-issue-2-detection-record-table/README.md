@@ -106,4 +106,4 @@ bag fetches names and peek joins a file.
   reader issues; this pull request compares nothing on survey data. It is in #25 (Volcán
   Barva, SIMDeer BC), #26 (Elk River) and #28 (the fish camera sets).
 
-Closed by: the pull request from branch `2-detection-records-in-detection-histories`.
+Closed by: PR #36.

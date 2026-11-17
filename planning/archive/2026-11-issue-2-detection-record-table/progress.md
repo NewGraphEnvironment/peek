@@ -21,3 +21,8 @@
   check (`df07cd0`)
 - Archived; pull request opened with `/gh-pr-push`
 - Next: the owner reads the three drafts for knowledge, bag and crate; `/gh-pr-merge` when ready
+- `main` was merged in three times while the long runs ran (#22, #23, #19 landed); the recovery
+  run and the mutation table were repeated on the merged code (`15c0eca`, `2d3dadc`), and #35
+  filed for the machine difference on `split`
+- Pull request: #36, opened 2026-11-17
+- Review copy: https://claude.ai/artifact/2jXwZiKwqud2A1Yr8tkZUV (vignettes/records.Rmd)
