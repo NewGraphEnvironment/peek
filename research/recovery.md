@@ -398,6 +398,17 @@ check, events, effort and the occupancy history). With them, at `75317ab` on 202
 173 tests turned red. The 7 that did not are the seven above, so every test of the four new
 functions is shown red and none is on the list.
 
+#20 added 29 rows for the state of a site with no detection: the table's value, its gradient
+and its numbering, each half of the boundary rule and the level it is held at, what the
+harness counts and the rule it holds a design to, and each design's truth. At `a89daa1` on
+2026-11-17 all 224 defects then in the table were noticed, in 89 minutes
+(`data-raw/logs/recovery_run/20261117_02_recovery_mutate_occupancy.txt`), and 187 of the suite's
+196 tests turned red. Two of the 9 that did not were this issue's own, with no reason to be
+there: that `fit$states` is a named list of tables, and that a design with no `states` returns
+none. Each got a row, and run with those two rows each test goes red
+(`20261117_02_recovery_mutate_occupancy_states-shape.txt`, at `a0ee327`). That leaves the seven
+above.
+
 Six of the new rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no
 dates, two strings for `visit`). Their tests go red on the wording, and the input is refused

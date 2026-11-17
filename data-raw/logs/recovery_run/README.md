@@ -36,3 +36,6 @@ edge, as `research/recovery.csv`'s did, and nothing else.
 A file with a further `_<row>` segment is a run of chosen rows of the mutation table:
 `20261116_recovery_mutate_occupancy_bar-reversed.txt` shows the one test the full run of that
 day left unreddened without a stated reason going red.
+`20261117_02_recovery_mutate_occupancy_states-shape.txt` does the same for the two tests of
+peek#20 that the full run of that day (`20261117_02_…`) left unreddened: two rows added after
+it, each turning its test red.
