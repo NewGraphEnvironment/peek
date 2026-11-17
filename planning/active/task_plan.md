@@ -47,6 +47,12 @@ Mine, approved with this plan:
   for `se`, `lower`, `upper`. Otherwise each row is held to `fitted_ratio()` at the fit's
   `distance` and `level`: a value that is itself stuck has no interval. Sites with a
   detection keep theirs.
+  **Widened after the plan review (G1, 2026-11-17):** a row is also blank where the fitted
+  `psi` or a fitted `p` it is computed from is stuck by that rule, the one `predict()` holds
+  that value to. Reproduced before it was taken: at seed 45 of #19's quadratic survey a site
+  whose occupancy `predict()` reports with no interval kept a state interval. A model hands
+  `fit_checked()` its table with four attributes (`link`, `known`, `parameters`, `inputs`),
+  which `state_checked()` reads and removes; that is the contract #11 copies.
 - **Recovery holds it in the same loop as the estimates**, so no fit is run twice. A design
   gains `states = function(fit, sim)`; `recovery_run()` returns a `states` summary beside
   `summary`, which is untouched. Per survey, over its sites with no detection: the mean

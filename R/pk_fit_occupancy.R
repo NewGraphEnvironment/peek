@@ -24,6 +24,31 @@
 #' An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 #' interval: see [pk_diag_boundary()].
 #'
+#' # Was it here?
+#'
+#' `fit$states$site` answers for each site: one row per site, with `detected` and the
+#' probability (`estimate`) that the site holds the species given what its visits showed. At a
+#' site with a detection that is 1. At a site with none it is
+#'
+#' `psi * prod(1 - p) / (psi * prod(1 - p) + 1 - psi)`
+#'
+#' over the visits made there, from the fitted `psi` and `p`: lower than `psi`, and lower still
+#' with each empty visit. `fit$fitted$psi` is occupancy before the visits; this is occupancy
+#' after them. Its interval is a Wald interval on the logit scale, from the uncertainty in
+#' every coefficient. `site` is the row of `y`, so a site with no visit, which is left out, is
+#' a gap in it.
+#'
+#' With one `psi` for every site, the mean of `estimate` over the sites is the estimate of
+#' `psi` again, not a second measurement of it.
+#'
+#' At a boundary the table follows the estimates: if the boundary check flags `psi` or `p`, a
+#' site with no detection keeps its probability and has no standard error or interval. Otherwise
+#' a site has none where its probability is itself stuck at 0 or 1, or where the fitted `psi` or
+#' a fitted `p` it is computed from is (see [pk_diag_boundary()]); with no covariates that is
+#' rare, and the row's `NA` is the only sign of it.
+#' Where occupancy is fitted at 1, every site's probability is 1, which says the survey could
+#' not tell a missed species from an absent one.
+#'
 #' # Covariates
 #'
 #' Each formula is read against the data the fit keeps: the sites with a visit for `psi`, the
@@ -68,7 +93,8 @@
 #'
 #' @return A fit of class `pk_fit` (see [pk_fit]). `fit$estimates` has a row for `psi` and a
 #'   row for `p` on the probability scale, each at the mean of its covariates;
-#'   `fit$coefficients` has the logit-scale coefficients; `fit$diagnostics` has the checks.
+#'   `fit$coefficients` has the logit-scale coefficients; `fit$diagnostics` has the checks;
+#'   `fit$states$site` has, for each site, the probability that it holds the species.
 #'   A site with no visit at all is left out, with a warning.
 #'
 #' @references
@@ -93,6 +119,9 @@
 #' fit <- pk_fit_occupancy(y, nsim = 0)
 #' fit$estimates
 #'
+#' # was it here? Each site with no detection, after its five empty visits
+#' head(fit$states$site[!fit$states$site$detected, ], 3)
+#'
 #' # detection that depends on the days a camera worked in each week
 #' days <- matrix(sample(1:7, 500, replace = TRUE), 100, 5)
 #' y <- pk_sim_occupancy(100, 5, psi = 0.6, p = plogis(-2 + 0.35 * days))
@@ -114,7 +143,8 @@ pk_fit_occupancy <- function(y, psi = ~1, p = ~1, site = NULL, visit = NULL, lev
     n = c(sites = nrow(d$y), visits = sum(!is.na(d$y)), detections = sum(d$y, na.rm = TRUE)),
     level = level, convergence = core$convergence,
     designs = list(psi = d$psi, p = d$p), fitted = core$fitted,
-    data = list(y = d$y, site = d$site, visit = d$visit, frame = d$frame)
+    data = list(y = d$y, site = d$site, visit = d$visit, frame = d$frame),
+    states = occupancy_states(d, core, level)
   )
   fit_checked(fit, nsim)
 }
@@ -188,6 +218,8 @@ occupancy_data <- function(y, psi, p, site, visit) {
   # A site with no visit has no data; leave it out, and say so.
   visited <- rowSums(!is.na(y)) > 0
   if (!any(visited)) chk::abort_chk("`y` has no visit that was made: every cell is NA.")
+  # the rows of `y` as it was passed that the fit keeps, so a result can say which site it is
+  rows <- which(visited)
   if (!all(visited)) {
     warning(sum(!visited), " site", if (sum(!visited) > 1) "s", " with no visit left out of the fit.", call. = FALSE)
     y <- y[visited, , drop = FALSE]
@@ -266,7 +298,7 @@ occupancy_data <- function(y, psi, p, site, visit) {
     obs = if (ncol(frame_obs)) frame_obs else NULL,
     formula = stats::as.formula(paste("~", rhs(d_p$x, frame_obs), "~", rhs(d_psi$x, frame_site)), env = baseenv())
   )
-  list(y = y, site = site, visit = visit, psi = d_psi, p = d_p, made = made, frame = frame)
+  list(y = y, site = site, visit = visit, psi = d_psi, p = d_p, made = made, frame = frame, rows = rows)
 }
 
 # Fit `y` with unmarked::occu() and return the parts of a fit. `y` is passed apart from the
@@ -359,6 +391,53 @@ occupancy_core <- function(d, y, level) {
     ),
     fitted = list(psi = unname(stats::plogis(drop(d$psi$x %*% b_psi))), p = p_fitted)
   )
+}
+
+# The probability that each fitted site holds the species, given what its visits showed
+# (peek#20). The likelihood sums that state out; this gives it back. At a site with no
+# detection it is
+#   psi * prod(1 - p) / (psi * prod(1 - p) + 1 - psi)
+# over the visits made, whose logit is exactly logit(psi) + sum(log(1 - p)). So the interval is
+# a Wald interval on that logit, like every other interval of a fit: its gradient in occupancy's
+# coefficients is the site's row of that design, and in detection's it is minus the sum over the
+# visits made of p times the visit's row. A site with a detection holds the species, since
+# nothing is detected where it is absent: its state is known, not estimated.
+#
+# Returned as the list of a fit's states, one table per unseen state. Each table carries what
+# `fit_checked()` needs to hold it to the boundary rule, and loses it there: its own logit, and
+# the fitted occupancy and detection it was computed from, each with the row it belongs to.
+occupancy_states <- function(d, core, level) {
+  y <- d$y
+  n_site <- nrow(y)
+  n_visit <- ncol(y)
+  co <- core$coefficients
+  b_psi <- co$estimate[co$parameter == "psi"]
+  b_p <- co$estimate[co$parameter == "p"]
+  made <- !is.na(y)
+  eta_p <- drop(d$p$x %*% b_p)
+  # log(1 - p) at every visit made, taken on the logit so that p near 1 keeps its digits
+  log_miss <- matrix(stats::plogis(eta_p, lower.tail = FALSE, log.p = TRUE), n_site, n_visit, byrow = TRUE)
+  eta <- drop(d$psi$x %*% b_psi) + rowSums(log_miss * made)
+  # a row of detection's design with no visit is all zero, so it adds nothing here
+  grad_p <- -rowsum(d$p$x * stats::plogis(eta_p), rep(seq_len(n_site), each = n_visit))
+  se_eta <- se_linear(cbind(d$psi$x, grad_p), core$vcov)
+  detected <- unname(rowSums(y, na.rm = TRUE) > 0)
+  out <- wald_logit(eta, se_eta, level)
+  out[detected, ] <- data.frame(estimate = 1, se = 0, lower = 1, upper = 1)
+  rownames(out) <- NULL
+  table <- cbind(data.frame(site = d$rows, detected = detected), out)
+  i_psi <- seq_along(b_psi)
+  block <- function(i) if (is.null(core$vcov)) NULL else core$vcov[i, i, drop = FALSE]
+  visits <- which(as.vector(t(made)))
+  inputs <- rbind(
+    data.frame(row = seq_len(n_site), eta = drop(d$psi$x %*% b_psi), se = se_linear(d$psi$x, block(i_psi))),
+    data.frame(
+      row = rep(seq_len(n_site), each = n_visit)[visits], eta = eta_p[visits],
+      se = se_linear(d$p$x[visits, , drop = FALSE], block(length(b_psi) + seq_along(b_p)))
+    )
+  )
+  list(site = structure(table, link = data.frame(eta = eta, se = se_eta), known = detected,
+                        parameters = c("psi", "p"), inputs = inputs))
 }
 
 #' @export

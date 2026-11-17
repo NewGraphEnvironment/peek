@@ -10,6 +10,10 @@
 #   fit          function(sim) returning a pk_fit
 #   targets      function(fit, sim) returning a data frame with one row per quantity held to
 #                account: parameter, truth, estimate, lower, upper
+#   states       optional. function(fit, sim) returning a data frame with one row per unit whose
+#                state the model sums out: state, detected, truth (the probability of the state
+#                given the unit's data, at the values the survey was simulated from), estimate,
+#                lower, upper, occupied (the state the simulator drew)
 # A model's designs are the list `recovery_designs_<model>()` returns, in
 # `R/recovery-<model>.R`. The tests and `data-raw/recovery_run.R` both read them from there,
 # so a design exists once.
@@ -38,6 +42,15 @@ recovery_refused <- function(summary, bar = recovery_bar) {
   summary[["kind"]] == "standard" & !(recovery_meets_bar(summary, bar) & no_errors)
 }
 
+# The rule for an unseen state (peek#20, fixed in its plan before any result): the bar's two
+# numbers, with the calibration held to the same distance as the bias. One TRUE or FALSE per
+# row of a run's `states`; a row with no number does not meet it.
+recovery_states_meet <- function(states, bar = recovery_bar) {
+  ok <- abs(states$bias) <= bar[["bias"]] & states$coverage >= bar[["coverage"]] &
+    abs(states$calibration) <= bar[["bias"]]
+  !is.na(ok) & ok
+}
+
 recovery_designs <- function(model) {
   f <- get0(paste0("recovery_designs_", model), envir = topenv(), mode = "function")
   if (is.null(f)) chk::abort_chk("No recovery designs are defined for the model ", model, ".")
@@ -54,6 +67,18 @@ recovery_designs <- function(model) {
 # with at least one. `ran` is how many returned fits ran the check (its `pass` is not NA), or
 # for `any` ran at least one; a check no fit ran has no share, NA, and not a share of 0, which
 # would read as a check that ran and never failed.
+#
+# `states` is there when the design has a `states` function, one row per unseen state. A unit
+# with a detection is known and is left out. Each returned fit's survey gives, over its units
+# with no detection, the mean probability, the mean of what it should have been, the share of
+# intervals that cover that, and the share of those units the simulator had occupied; a survey
+# with no such unit gives nothing. Then, over surveys: `bias` is the mean of the first less the
+# second, `coverage` the mean share covered (a unit with no interval is not covered), and
+# `calibration` the mean of the first less the share occupied, which is zero when the units
+# given a probability hold the species that often. It has the bias's expectation and more
+# noise: what it adds is a check against the states the simulator drew, with no formula in
+# between. Each has its Monte Carlo standard error. `n` is the surveys counted, and `blank` the
+# mean share of a survey's units with no interval.
 recovery_run <- function(model, design, reps = 1000, seed = 1) {
   if (is.list(design)) {
     d <- design
@@ -70,6 +95,7 @@ recovery_run <- function(model, design, reps = 1000, seed = 1) {
   set.seed(seed)
   rows <- vector("list", reps)
   checks <- vector("list", reps)
+  units <- vector("list", reps)
   errors <- 0L
   for (r in seq_len(reps)) {
     sim <- d$simulate()
@@ -84,6 +110,7 @@ recovery_run <- function(model, design, reps = 1000, seed = 1) {
     key <- ifelse(is.na(diag$parameter), diag$check, paste0(diag$check, ": ", diag$parameter))
     ran <- !is.na(diag$pass)
     checks[[r]] <- data.frame(check = c("any", key), failed = c(any(failed), failed), ran = c(any(ran), ran))
+    if (is.function(d$states)) units[[r]] <- states_survey(d$states(fit, sim))
   }
   est <- do.call(rbind, rows)
   n_fit <- reps - errors
@@ -108,10 +135,41 @@ recovery_run <- function(model, design, reps = 1000, seed = 1) {
   ran <- count("ran")
   failed <- count("failed")
   flags <- data.frame(check = keys, share = ifelse(ran > 0, failed / n_fit, NA_real_), ran = ran)
-  list(
+  out <- list(
     model = model, design = design, kind = d$kind, description = d$description,
     reps = as.integer(reps), seed = seed, errors = errors, summary = summary, flags = flags
   )
+  if (is.function(d$states)) out$states <- states_summary(do.call(rbind, units))
+  out
+}
+
+# One survey's units with no detection, as one row per state.
+states_survey <- function(x) {
+  x <- x[!x$detected, , drop = FALSE]
+  if (!nrow(x)) return(NULL)
+  do.call(rbind, lapply(split(x, factor(x$state, unique(x$state))), function(u) {
+    covered <- !is.na(u$lower) & !is.na(u$upper) & u$lower <= u$truth & u$truth <= u$upper
+    data.frame(
+      state = u$state[1], truth = mean(u$truth), estimate = mean(u$estimate), covered = mean(covered),
+      occupied = mean(u$occupied), blank = mean(is.na(u$lower) | is.na(u$upper))
+    )
+  }))
+}
+
+# Those rows over every survey of a run.
+states_summary <- function(x) {
+  if (is.null(x)) return(NULL)
+  out <- do.call(rbind, lapply(split(x, factor(x$state, unique(x$state))), function(u) {
+    err <- u$estimate - u$truth
+    off <- u$estimate - u$occupied
+    data.frame(
+      state = u$state[1], truth = mean(u$truth), mean = mean(u$estimate), bias = mean(err),
+      mcse = stats::sd(err) / sqrt(nrow(u)), coverage = mean(u$covered), calibration = mean(off),
+      calibration_mcse = stats::sd(off) / sqrt(nrow(u)), blank = mean(u$blank), n = nrow(u)
+    )
+  }))
+  rownames(out) <- NULL
+  out
 }
 
 # Two things hold a bundle to the code it was built from.
@@ -145,6 +203,7 @@ recovery_fingerprint <- function(model, reps = 20, seed = 1) {
   list(
     summary = do.call(rbind, lapply(runs, function(r) cbind(design = r$design, r$summary))),
     flags = do.call(rbind, lapply(runs, function(r) cbind(design = r$design, r$flags))),
+    states = do.call(rbind, lapply(runs, function(r) if (!is.null(r$states)) cbind(design = r$design, r$states))),
     diagnostics = fit$diagnostics[c("check", "parameter", "value", "limit", "pass")],
     statistic = statistic, gof = gof
   )
