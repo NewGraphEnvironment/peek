@@ -60,3 +60,14 @@
   is committed.
 - `devtools::check()`: 0 errors, 0 warnings, 0 notes. `pkgdown::check_pkgdown()` clean.
 - Mutation table running (started after `a89daa1`).
+- Mutation table at `a89daa1` (89 min, 04:28 to 05:57 UTC, log
+  `data-raw/logs/recovery_run/20261117_02_recovery_mutate_occupancy.txt`): 224 of 224 noticed;
+  187 of 196 tests red. Two of the 9 not red were this issue's (the shape of `fit$states`; a
+  design with no `states`). Two rows added (`state-unnamed`, `states-always-returned`) and run
+  by id at `a0ee327`: both noticed, both tests red (`..._states-shape.txt`). The other seven
+  are the seven `research/recovery.md` gives reasons for. 226 rows.
+- Alignment check re-run at `90d9c6a` on a tree as committed: PASS (aligned 31, should change
+  1), log `data-raw/logs/bayesian_alignment/20261117_bayesian_alignment_check_site-state.txt`;
+  planted defects: 104 of 104 failed as expected (`..._planted-defects-site-state.txt`).
+- The branch installed to a scratch library and the article rendered from it, for review on a
+  phone. Nothing under `R/` or `tests/` changed after `devtools::check()`.

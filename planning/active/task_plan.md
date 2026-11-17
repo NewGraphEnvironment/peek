@@ -148,7 +148,7 @@ first edit under `R/` until that run (O2), and are not chased before it.
 - [x] `research/recovery.md`: a section "The probability that a site holds the species",
   with the gate probe, the rule and what each design is measured to do; `research/README.md`
   row.
-- [ ] `research/bayesian_alignment.md`: `no_site_state` rewritten as what the code now does,
+- [x] `research/bayesian_alignment.md`: `no_site_state` rewritten as what the code now does,
   verdict `aligned`; the summary counts, "What should change" and #11's paragraph follow.
   `data-raw/bayesian_alignment_check.R`: the row's anchor line and its `mentions` entry
   (the count is no longer 0); `data-raw/bayesian_alignment_mutate.py`: its planted defect.
@@ -170,12 +170,12 @@ first edit under `R/` until that run (O2), and are not chased before it.
   follow-up commits.
 - [x] `git fetch origin && git merge origin/main` (a merge), keeping both sides' rows in the
   shared files.
-- [ ] `Rscript data-raw/recovery_run.R` (2,000 surveys a design), logged under
+- [x] `Rscript data-raw/recovery_run.R` (2,000 surveys a design), logged under
   `data-raw/logs/recovery_run/`; then the mutation table, logged; read the list of tests no
   row turned red.
-- [ ] `Rscript data-raw/bayesian_alignment_check.R` and its planted defects, logged; correct
+- [x] `Rscript data-raw/bayesian_alignment_check.R` and its planted defects, logged; correct
   each row's `file:line` that moved.
-- [ ] `devtools::test()`, `devtools::check()`, `pkgdown::check_pkgdown()`; install the branch
+- [x] `devtools::test()`, `devtools::check()`, `pkgdown::check_pkgdown()`; install the branch
   and build the article.
 
 ## Owed at the end (reported, done after merge)
@@ -187,11 +187,11 @@ first edit under `R/` until that run (O2), and are not chased before it.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
-- [ ] A rendered copy of the article offered for review on a phone before the merge
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
+- [x] A rendered copy of the article offered for review on a phone before the merge
 
 How each change is proved:
 
