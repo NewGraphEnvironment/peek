@@ -41,3 +41,22 @@
   state's own value, the occupancy behind it, a detection behind it, the fit's level, a known
   unit kept, the attributes removed) each have a fit only that arm reaches and a mutation
   row; 13 rows run by id at the round 3 commit, 13 noticed. Ten findings, ten taken.
+- `main` merged in at `0f65285` (PR #36, the detection-record pipeline): two conflicts,
+  `NEWS.md` and the mutation table, both sides kept; 224 mutation rows, no duplicate id.
+- Logged run at `0f65285` (2,000 surveys a design, 16 min, log
+  `data-raw/logs/recovery_run/20261117_02_recovery_run_occupancy.txt`): every standard design
+  meets the bar and the state's rule. States: camera_weeks +0.004, 0.953; pcr_visits +0.001,
+  0.954; drops +0.006, 0.936; long_weak +0.017 (MC error 0.002), 0.967; covariates +0.006,
+  0.955; falling_p_by_pass +0.010, 0.958. Hard: low_p +0.144 with 0.281 of sites blank; small
+  +0.075; rare +0.032; closure +0.355 against the formula and -0.163 against ever used;
+  falling_p +0.138; split 0.000 with 0.986 blank. The estimates' CSVs moved only on `split`'s
+  machine-dependent last digits, which `research/recovery.md` already explains.
+- Words written from the run: `research/recovery.md` section and its table (a `states` table
+  in `data-raw/recovery_tables.R`), the article's sentence with its guards (one stopped the
+  build once: a count compared with the formatted "2,000").
+- Alignment check passes after 31 stale line references were rewritten from its own output.
+  It overwrote main's log of the day; restored from HEAD, mine saved as `..._site-state.txt`.
+  That log says the tree was not as committed, so the check is re-run once the mutation log
+  is committed.
+- `devtools::check()`: 0 errors, 0 warnings, 0 notes. `pkgdown::check_pkgdown()` clean.
+- Mutation table running (started after `a89daa1`).

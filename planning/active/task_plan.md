@@ -138,14 +138,14 @@ measured numbers and any number the alignment review quotes are written after Ph
 logged run, since the bundle has no states until then. The bundle tests are red from the
 first edit under `R/` until that run (O2), and are not chased before it.
 
-- [ ] `vignettes/occupancy.Rmd`: one paragraph and the one figure in "What does one survey
+- [x] `vignettes/occupancy.Rmd`: one paragraph and the one figure in "What does one survey
   look like?" (covariate example), one sentence on calibration in "How close does it
   come?", each number computed from the fit or the bundle and held by a `stopifnot()`;
   the figure's caption names every mark. Each guard shown red by hand once.
-- [ ] `data-raw/vignette_bib.R` re-run if the paragraph cites a new key.
-- [ ] `NEWS.md` one line; `CLAUDE.md`: `states` in "A fit is a `pk_fit`" and the design's
+- [x] `data-raw/vignette_bib.R` re-run if the paragraph cites a new key.
+- [x] `NEWS.md` one line; `CLAUDE.md`: `states` in "A fit is a `pk_fit`" and the design's
   `states` in "Recovery is tested live".
-- [ ] `research/recovery.md`: a section "The probability that a site holds the species",
+- [x] `research/recovery.md`: a section "The probability that a site holds the species",
   with the gate probe, the rule and what each design is measured to do; `research/README.md`
   row.
 - [ ] `research/bayesian_alignment.md`: `no_site_state` rewritten as what the code now does,
@@ -156,7 +156,7 @@ first edit under `R/` until that run (O2), and are not chased before it.
   anchor line in `occupancy_states()`, the `mentions` entry and its comment, the planted
   case at the mutate script's `/ranef`, `research/recovery_states.csv` in the check's `csvs`,
   and the md's lines 11, 47 to 50, 168, 502 and 564 as well as the row.
-- [ ] `CLAUDE.md`: the four attributes a model hands `fit_checked()` (S2).
+- [x] `CLAUDE.md`: the four attributes a model hands `fit_checked()` (S2).
 
 ## Phase 5: Review, merge, long runs, in that order
 
