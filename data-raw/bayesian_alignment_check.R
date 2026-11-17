@@ -505,7 +505,7 @@ say("pages: ", n_read, " citations read; the chapter of ", chapters_held, " page
 # A number written to three or more decimals is a measurement. It must be a value some numeric cell of the logged
 # run's CSVs rounds to, at the precision written, with the sign written (a number with no sign is held to
 # magnitudes), or be one of `numbers_other`. This catches a mistyped or invented number. It does not hold a number
-# to the design and quantity its sentence names: the pool is every cell of four files, and the review re-reads
+# to the design and quantity its sentence names: the pool is every cell of five files, and the review re-reads
 # those.
 csvs <- c("recovery.csv", "recovery_flags.csv", "recovery_gof.csv", "recovery_starts.csv", "recovery_states.csv")
 csv_values <- unlist(lapply(csvs, function(f) {

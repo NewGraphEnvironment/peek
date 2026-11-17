@@ -83,8 +83,9 @@ fit_checked <- function(fit, nsim) {
 #   parameters  the parameters the state is computed from
 #   inputs      `row`, `eta` and `se`: each fitted value the state of a row is computed from, on
 #               the logit scale
-# If the boundary check flags any of those parameters, no row that is estimated has a standard
-# error or an interval. Otherwise a row has none if it is itself stuck at 0 or 1, or if a
+# If the `boundary` row of any of those parameters fails (`boundary_flagged()`, which does not
+# read `boundary_fitted`), no row that is estimated has a standard error or an interval. In any
+# other fit an estimated row has none if it is itself stuck at 0 or 1, or if a
 # fitted value it is computed from is: the rule of the `boundary_fitted` check, at the fit's
 # distance and level, which is the rule `predict()` holds that fitted value to. A state's
 # interval is not a measurement where the occupancy behind it is where the search stopped.
@@ -139,9 +140,10 @@ state_checked <- function(table, fit) {
 #' a boundary is where its search stopped. `predict()` holds each value it returns to the same
 #' rule: one within the check's distance of 0 or 1 whose interval, at the level asked for,
 #' would reach past one half has no interval. `fit$coefficients` keeps what the search returned.
-#' The tables of `fit$states` are held to it too: where the boundary check flags a parameter a
-#' state is computed from, a unit whose state is estimated has no interval, and otherwise a
-#' probability has none where it, or a fitted value it is computed from, is itself stuck.
+#' The tables of `fit$states` are held to it too. Where the `boundary` row of a parameter a
+#' state is computed from fails, every unit whose state is estimated has no interval. In any
+#' other fit such a unit has none only where its probability, or a fitted value it is computed
+#' from, is itself stuck. A unit whose data settle its state keeps what it has.
 #'
 #' @param object,x A fit returned by a `pk_fit_*()` function.
 #' @param newdata A data frame with a column for each covariate the parameter's formula uses,

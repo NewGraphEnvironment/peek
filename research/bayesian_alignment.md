@@ -171,9 +171,10 @@ with a detection.
 what a survey is most often asked (was the species at this site). Its value is one line of
 arithmetic on the fitted values; its interval is a Wald interval on the logit of that value,
 which is linear in the fitted logits and logs, so it takes the uncertainty of every
-coefficient. In a fit the boundary check flags, a site with no detection reports no interval,
-as an estimate there reports none; where it is occupancy that is fitted at 1, the value is 1 at
-every site. With one occupancy for all sites its mean over sites is the
+coefficient. Where the boundary check flags the estimate of occupancy or of detection, a site
+with no detection reports no interval, as that estimate reports none; with one occupancy for
+all sites fitted at 1, the value is 1 at every site. In any other fit a site has no interval
+only where its value, or a fitted value behind it, is itself stuck. With one occupancy for all sites its mean over sites is the
 estimate again, so the share of surveyed sites occupied would be a new number only with
 covariates or with an interval of its own, and is not reported. Neither book teaches
 occupancy models beyond naming them. The model's other two assumptions, no detection where
@@ -487,7 +488,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `missing_visit` | `R/pk_fit_occupancy.R:215` | A visit not made is left out of the likelihood, and a site with no visit out of the fit: sound when whether a visit was made does not depend on what it would have found, and it may depend on what earlier visits found (BDA3 ch. 18, p. 450). Tested here: visits missing completely at random and by design. | aligned |
 | `missing_covariate` | `R/pk_fit_occupancy.R:199` | A covariate missing where there is data is refused: neither dropped nor filled, the two treatments the book calls unsafe. The book's own answer, to fill it within the model (Rethinking ch. 15, p. 499), is not offered. | differs |
 | `state_summed_out` | `R/pk_fit_occupancy.R:399` | A history with no detection is absent or missed, the state summed out: a mixture (Rethinking ch. 12, p. 376), named for this case (Rethinking ch. 15, p. 499), with one unobserved indicator a unit (BDA3 ch. 22, p. 520). | aligned |
-| `no_site_state` | `R/pk_fit_occupancy.R:360` | The fit carries, for every fitted site, the probability that it holds the species given what its visits showed (`fit$states$site`): 1 at a site with a detection, and at a site with none the state that was summed out, computed afterwards, so nothing is given up (Rethinking ch. 15, p. 517). Its interval is a Wald interval on the logit, from every coefficient; a site of a fit the boundary check flags, or one computed from a value that is stuck, has none. Recovery holds it on every design against the same formula at the simulated values and against the states the simulator drew. Changed by #20. | aligned |
+| `no_site_state` | `R/pk_fit_occupancy.R:360` | The fit carries, for every fitted site, the probability that it holds the species given what its visits showed (`fit$states$site`): 1 at a site with a detection, and at a site with none the state that was summed out, computed afterwards, so nothing is given up (Rethinking ch. 15, p. 517). Its interval is a Wald interval on the logit, from every coefficient; a site with no detection has none where the boundary check flags the estimate of occupancy or detection, or where its value or a fitted value behind it is stuck. Recovery holds it on every design against the same formula at the simulated values and against the states the simulator drew. Changed by #20. | aligned |
 | `no_false_positive` | `R/pk_sim_occupancy.R:96` | Nothing is detected where the species is absent. The model's assumption; neither book treats a false detection. | outside the books |
 | `visits_independent` | `R/pk_fit_occupancy.R:10` | Visits are independent given the site's state. The third of the model's assumptions, stated in the documentation and not tested in recovery; neither book treats it for this model. | outside the books |
 | `closure_case` | `R/recovery-occupancy.R:47` | Closure broken on purpose: occupancy +0.273 against occupancy at a visit, 0.1175 of fits flagged, +0.243 among the rest. What an estimate means outside the model's world, measured (Rethinking ch. 2, p. 19 and BDA3 ch. 6, p. 151). Closure by name is in neither book. | aligned |

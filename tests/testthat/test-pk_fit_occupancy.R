@@ -782,11 +782,9 @@ test_that("with no covariance, a site with no detection has its probability and 
   expect_identical(without[!u, ], with[!u, ], ignore_attr = TRUE)
 })
 
-test_that("at a boundary, a site with no detection keeps its probability and reports no interval", {
+test_that("where the boundary check flags psi, a site with no detection keeps its probability and no interval", {
   skip_if_not_installed("unmarked")
-  # the survey of ?pk_diag_boundary with ten sites of empty visits added: occupancy is still at 1
-  y <- matrix(0L, 34, 3)
-  y[cbind(1:30, rep(1:3, 10))] <- 1L
+  # low detection and few visits: in some surveys nothing says any site is empty
   set.seed(65)
   found <- FALSE
   for (i in 1:40) {
@@ -802,16 +800,42 @@ test_that("at a boundary, a site with no detection keeps its probability and rep
   u <- !s$detected
   expect_gt(sum(u), 0)
   expect_false(anyNA(s$estimate))
-  # where occupancy is fitted at 1, so is every site
+  # one occupancy for every site, fitted at 1: so is every site
   expect_true(all(s$estimate[u] > 0.9))
   expect_true(all(is.na(s[u, interval])))
   # a site with a detection is known, whatever the fit
   expect_identical(unique(s[!u, c("estimate", "se", "lower", "upper")]),
                    data.frame(estimate = 1, se = 0, lower = 1, upper = 1), ignore_attr = TRUE)
-  # the table as the fit computed it had intervals: the boundary took them
   d <- peek:::occupancy_data(y, ~1, ~1, NULL, NULL)
   raw <- peek:::occupancy_states(d, peek:::occupancy_core(d, d$y, 0.95), 0.95)$site
   expect_identical(raw$estimate, s$estimate)
+})
+
+test_that("the flag alone takes the interval: no state and no fitted value need be stuck", {
+  skip_if_not_installed("unmarked")
+  # a large survey with the species nearly everywhere: occupancy is within 0.01 of 1 and well
+  # measured, so the boundary row fails and nothing is stuck. In the two fits above every state
+  # is stuck as well, and would have no interval with or without the flag
+  set.seed(5)
+  y <- pk_sim_occupancy(5000, 5, psi = 0.995, p = 0.8)
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  expect_identical(flagged(fit, "boundary"), "psi")
+  d <- peek:::occupancy_data(y, ~1, ~1, NULL, NULL)
+  raw <- peek:::occupancy_states(d, peek:::occupancy_core(d, d$y, 0.95), 0.95)$site
+  s <- fit$states$site
+  u <- !s$detected
+  expect_gt(sum(u), 10)
+  # as computed, each has an interval, and by the stuck rule alone each would keep it
+  expect_false(anyNA(raw[u, interval]))
+  limit <- stats::qnorm(0.975)
+  own <- peek:::fitted_ratio(attr(raw, "link")$eta, attr(raw, "link")$se, 0.01)
+  behind <- peek:::fitted_ratio(attr(raw, "inputs")$eta, attr(raw, "inputs")$se, 0.01)
+  expect_false(any(own[u] < limit, na.rm = TRUE))
+  expect_false(any(behind < limit, na.rm = TRUE))
+  # the fit reports none, and keeps the values
+  expect_true(all(is.na(s[u, interval])))
+  expect_identical(s$estimate, raw$estimate)
+  expect_true(all(s$estimate[u] > 0.01 & s$estimate[u] < 0.99))
 })
 
 test_that("a fit flagged by detection alone also reports no interval for a site's state", {

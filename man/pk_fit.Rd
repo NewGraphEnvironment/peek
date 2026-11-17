@@ -63,9 +63,10 @@ estimate the boundary check flags (\code{\link[=pk_diag_boundary]{pk_diag_bounda
 a boundary is where its search stopped. \code{predict()} holds each value it returns to the same
 rule: one within the check's distance of 0 or 1 whose interval, at the level asked for,
 would reach past one half has no interval. \code{fit$coefficients} keeps what the search returned.
-The tables of \code{fit$states} are held to it too: where the boundary check flags a parameter a
-state is computed from, a unit whose state is estimated has no interval, and otherwise a
-probability has none where it, or a fitted value it is computed from, is itself stuck.
+The tables of \code{fit$states} are held to it too. Where the \code{boundary} row of a parameter a
+state is computed from fails, every unit whose state is estimated has no interval. In any
+other fit such a unit has none only where its probability, or a fitted value it is computed
+from, is itself stuck. A unit whose data settle its state keeps what it has.
 }
 \examples{
 \dontshow{if (requireNamespace("unmarked", quietly = TRUE)) withAutoprint(\{ # examplesIf}

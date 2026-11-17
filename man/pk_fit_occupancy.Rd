@@ -82,13 +82,15 @@ a gap in it.
 With one \code{psi} for every site, the mean of \code{estimate} over the sites is the estimate of
 \code{psi} again, not a second measurement of it.
 
-At a boundary the table follows the estimates: if the boundary check flags \code{psi} or \code{p}, a
-site with no detection keeps its probability and has no standard error or interval. Otherwise
-a site has none where its probability is itself stuck at 0 or 1, or where the fitted \code{psi} or
-a fitted \code{p} it is computed from is (see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}); with no covariates that is
-rare, and the row's \code{NA} is the only sign of it.
-Where occupancy is fitted at 1, every site's probability is 1, which says the survey could
-not tell a missed species from an absent one.
+At a boundary the table follows the estimates. If the \code{boundary} row of \code{psi} or of \code{p} fails
+in \code{fit$diagnostics}, the row that reads the estimate in \code{fit$estimates}, every site with no
+detection keeps its probability and has no standard error or interval. In any other fit, one
+flagged by a \code{boundary_fitted} row alone included, a site with no detection has none only
+where its probability is itself stuck at 0 or 1, or where the fitted \code{psi} or a fitted \code{p} it
+is computed from is (see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}); with no covariates that is rare, and the
+row's \code{NA} is the only sign of it. A site with a detection always keeps its 1.
+With one \code{psi} for every site, a fit with occupancy at 1 gives every site a probability of 1,
+which says the survey could not tell a missed species from an absent one.
 }
 
 \section{Covariates}{
