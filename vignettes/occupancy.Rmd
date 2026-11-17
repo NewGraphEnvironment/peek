@@ -356,6 +356,53 @@ with covariates comes back with one more check for occupancy and one for detecti
 `boundary_fitted`, which asks the boundary question of every site and visit and not only of
 the row above: is any fitted value stuck at 0 or 1?
 
+```{r state-guards, include = FALSE}
+st <- fit2$states$site
+empty <- st[!st$detected, ]
+before <- fit2$fitted$psi[!st$detected]
+n_empty <- nrow(empty)
+n_likely <- sum(empty$estimate > 0.1)
+stopifnot(
+  nrow(st) == nrow(y2), identical(st$detected, unname(rowSums(y2) > 0)), n_empty > 20,
+  all(st$estimate[st$detected] == 1),
+  # eight empty visits lower every site's probability, and most of them by a great deal
+  all(empty$estimate < before), stats::median(empty$estimate / before) < 0.5,
+  n_likely >= 1, n_likely < n_empty / 2, !anyNA(empty[c("lower", "upper")]),
+  all(empty$lower < empty$estimate & empty$estimate < empty$upper)
+)
+```
+
+A survey is most often asked a plainer question: was the species at a site where it was never
+detected? The fit answers it for every site. `fit2$states$site` has one row per site, with the
+probability that the site holds the species given what its visits showed:
+
+```{r example-states}
+head(fit2$states$site[!fit2$states$site$detected, ], 3)
+```
+
+A site with a detection has a probability of 1. At the `r n_empty` sites with none, eight empty
+visits leave every site less likely to hold the species than its elevation alone suggests, and
+the figure shows by how much: `r n_likely` of them still have more than 1 chance in 10.
+
+```{r fig-states, echo = FALSE, fig.height = 4.6, fig.cap = fig_cap}
+grid <- data.frame(elev = seq(min(site$elev), max(site$elev), length.out = 100))
+grid$psi <- predict(fit2, grid)$estimate
+empty$elev <- site$elev[empty$site]
+fig_cap <- paste0(
+  "The ", n_empty, " sites of the survey above where the species was never detected, by elevation. The line is ",
+  "the fitted occupancy at that elevation, before any visit. Each point is the probability that the site holds ",
+  "the species after its eight empty visits, and the bar through it is its 95% interval. Points differ at one ",
+  "elevation because the cameras at each site worked a different number of days."
+)
+ggplot(empty, aes(x = elev)) +
+  geom_line(data = grid, aes(y = psi), colour = "#7fb3c8", linewidth = 1) +
+  geom_linerange(aes(ymin = lower, ymax = upper), colour = "#12394a", alpha = 0.35) +
+  geom_point(aes(y = estimate), colour = "#12394a", size = 1.6) +
+  scale_y_continuous(limits = c(0, 1), expand = c(0, 0.01)) +
+  labs(x = "Elevation (standardised)", y = "Probability the site holds the species") +
+  theme_minimal(base_size = 13)
+```
+
 ## How close does it come?
 
 One survey says little about a method. To see how close the estimates come in general, each

@@ -8,8 +8,9 @@ to #8 · **Produced by:** the code at this file's commit, read line by line; kno
 every passage then read on its printed page, and every quote, page and row held by
 `data-raw/bayesian_alignment_check.R` (log
 `data-raw/logs/bayesian_alignment/*_bayesian_alignment_check.txt`) · **Status:** review
-complete; what should change is filed as #20 and #21, and one measurement as #23; #22, about
-the recovery log, and #19, about what a fit reports at a boundary, are done.
+complete; what should change is filed as #21, and one measurement as #23; #22, about
+the recovery log, #19, about what a fit reports at a boundary, and #20, about the state of a
+site with no detection, are done.
 
 The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking) and Gelman
 et al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones. Quotes are
@@ -44,13 +45,13 @@ with 0.2815 of fits at the boundary. Eight more rows differ, among them one stat
 goodness of fit, a cut on it and no pooling; none of those eight differences is itself a
 decision on the record.
 
-**What should change.** Two rows, in two issues, both about what a fit carries or
-reports. A fit sums the unseen state out and never gives it back: no probability that a site
-with no detection holds the species (`no_site_state`). The goodness-of-fit check simulates
-surveys with the data's
+**What should change.** One row, about what a fit reports. The goodness-of-fit check
+simulates surveys with the data's
 missing visits and not the rule that made them, so under a protocol that stops after a
-detection it rejects sound surveys (`gof_keeps_missing`). Four more rows were here and are
-settled. Two about the recovery log were changed by #22: a check that was not run is logged as
+detection it rejects sound surveys (`gof_keeps_missing`). Five more rows were here and are
+settled. One was changed by #20: a fit summed the unseen state out and never gave it back, and
+now carries the probability that each site holds the species, with an interval
+(`no_site_state`). Two about the recovery log were changed by #22: a check that was not run is logged as
 not run, not as never having failed (`recovery_gof_off`), and the logged run refuses on a
 standard design with a fit that raised an error (`bar_errors_left_out`). Two were changed by
 #19: an estimate flagged at a boundary now reports no standard error and no interval, and with
@@ -161,16 +162,19 @@ BDA3 writes the same structure as unobserved indicators, one per unit (BDA3 ch. 
 
 *What peek does.* The likelihood is unmarked's, with the state summed out; in peek's own
 code the mixture is in the expected counts of the goodness-of-fit statistic
-(`R/pk_fit_occupancy.R:399`). The fit carries occupancy for every site
-(`R/pk_fit_occupancy.R:360`) and nothing that says how likely a site with no detection is to
-hold the species.
+(`R/pk_fit_occupancy.R:399`). The fit carries occupancy for every site, and since #20 the
+state given back: `fit$states$site` has, for each fitted site, the probability that it holds
+the species given what its visits showed (`R/pk_fit_occupancy.R:360`), which is 1 at a site
+with a detection.
 
-*Where it stands.* The mixture is **aligned**. Not giving the state back **should change**:
-it is what a survey is most often asked (was the species at this site), and its value is one
-line of arithmetic on the fitted values. Three things the issue has to carry: its interval
-is not one line; at a boundary fit it is 1 at every site; and with one occupancy for all
-sites its mean over sites is the estimate again, so the share of surveyed sites occupied is
-a new number only with covariates or with an interval of its own. Neither book teaches
+*Where it stands.* The mixture is **aligned**, and so is giving the state back (#20): it is
+what a survey is most often asked (was the species at this site). Its value is one line of
+arithmetic on the fitted values; its interval is a Wald interval on the logit of that value,
+which is linear in the fitted logits and logs, so it takes the uncertainty of every
+coefficient. At a boundary fit the value is 1 at every site and it reports no interval, as an
+estimate there reports none. With one occupancy for all sites its mean over sites is the
+estimate again, so the share of surveyed sites occupied would be a new number only with
+covariates or with an interval of its own, and is not reported. Neither book teaches
 occupancy models beyond naming them. The model's other two assumptions, no detection where
 the species is absent (`R/pk_sim_occupancy.R:96`) and visits independent given the state
 (`R/pk_fit_occupancy.R:10`), are **outside the books**.
@@ -482,7 +486,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `missing_visit` | `R/pk_fit_occupancy.R:215` | A visit not made is left out of the likelihood, and a site with no visit out of the fit: sound when whether a visit was made does not depend on what it would have found, and it may depend on what earlier visits found (BDA3 ch. 18, p. 450). Tested here: visits missing completely at random and by design. | aligned |
 | `missing_covariate` | `R/pk_fit_occupancy.R:199` | A covariate missing where there is data is refused: neither dropped nor filled, the two treatments the book calls unsafe. The book's own answer, to fill it within the model (Rethinking ch. 15, p. 499), is not offered. | differs |
 | `state_summed_out` | `R/pk_fit_occupancy.R:399` | A history with no detection is absent or missed, the state summed out: a mixture (Rethinking ch. 12, p. 376), named for this case (Rethinking ch. 15, p. 499), with one unobserved indicator a unit (BDA3 ch. 22, p. 520). | aligned |
-| `no_site_state` | `R/pk_fit_occupancy.R:360` | The fit carries occupancy for every site and no probability that a site with no detection holds the species. A state summed out can be computed afterwards, so nothing need be given up (Rethinking ch. 15, p. 517). Its value is one line; its interval is not, and at a boundary fit it is 1 at every site. Issue #20. | should change |
+| `no_site_state` | `R/pk_fit_occupancy.R:360` | The fit carries, for every fitted site, the probability that it holds the species given what its visits showed (`fit$states$site`): 1 at a site with a detection, and at a site with none the state that was summed out, computed afterwards, so nothing is given up (Rethinking ch. 15, p. 517). Its interval is a Wald interval on the logit, from every coefficient; a site of a fit the boundary check flags, or one computed from a value that is stuck, has none. Recovery holds it on every design against the same formula at the simulated values and against the states the simulator drew. Changed by #20. | aligned |
 | `no_false_positive` | `R/pk_sim_occupancy.R:96` | Nothing is detected where the species is absent. The model's assumption; neither book treats a false detection. | outside the books |
 | `visits_independent` | `R/pk_fit_occupancy.R:10` | Visits are independent given the site's state. The third of the model's assumptions, stated in the documentation and not tested in recovery; neither book treats it for this model. | outside the books |
 | `closure_case` | `R/recovery-occupancy.R:47` | Closure broken on purpose: occupancy +0.273 against occupancy at a visit, 0.1175 of fits flagged, +0.243 among the rest. What an estimate means outside the model's world, measured (Rethinking ch. 2, p. 19 and BDA3 ch. 6, p. 151). Closure by name is in neither book. | aligned |
@@ -497,9 +501,9 @@ reports is the owner's to decide, so those are filed as questions, with options.
 them is settled (#19, 2026-11-16): what a fit reports at a boundary, and what the boundary
 check reads with covariates. Its two rows are now aligned, and the two questions it carried
 about the headline row and the word pass were answered by keeping both and saying what each
-is.
+is. The second is settled too (#20, 2026-11-17): a fit carries the probability that each
+site holds the species, at `fit$states$site`, with an interval.
 
-- **The probability that a site holds the species** (`no_site_state`). #20.
 - **The goodness-of-fit check and visits that were not made** (`gof_keeps_missing`): say what
   the check assumes, and decide whether it should take a stopping rule. #21.
 
@@ -540,7 +544,7 @@ opened.
 | 6 | diagnostics as pass or fail against fixed limits | Nine rows, each keeping its value and limit beside the verdict; the boundary check read the headline row only, until #19. | sharpened |
 | 7 | AIC on every fit | As written, and nothing compares two fits. | stood |
 | 8 | covariates by formula, with nothing said about which covariate belongs where | One thing is said: occupancy takes site covariates only. An offset and a random effect are refused. | wrong in part |
-| 9 | not detected as a mixture of absent and missed | As written, and the state is never given back. | stood, with a gap |
+| 9 | not detected as a mixture of absent and missed | As written, and the state was never given back; since #20 it is. | stood, with a gap |
 | 10 | closure broken: occupancy biased +0.273 and no check catches it | The bias is as written; 0.1175 of fits fail a check and the bias among the rest is +0.243. | sharpened |
 | 11 | no pooling across sites, species or surveys | As written; a random effect is refused by name, and no decision not to pool is recorded. | stood |
 | 12 | the rule for a standard design: detection of 0.8 or more | The 0.8 is the chance that the visits made detect the species at least once, not a detection at one visit. | wrong as written |
@@ -560,8 +564,10 @@ value of each parameter, an estimate it flags reports no standard error and no i
 (`estimate_at_mean`, `boundary_reads_headline`, `se_delta`); its hard case with DNA in nearly
 every sample is a boundary, so those rows will have no interval. Each of its fit functions ends
 in `fit_checked()`, which is where that happens. It
-has two unseen states where occupancy has one, so decide at its gate what the fit gives back
-for each (`no_site_state`). With one sample a site the likelihood is flat between occupancy
+has two unseen states where occupancy has one, and the place for each is settled (#20): a table
+of `fit$states` named for the state, one row per unit, with a Wald interval on the logit and
+the boundary rule applied in `fit_checked()` (`no_site_state`); its gate decides only what its
+second table is called and what its rows are. With one sample a site the likelihood is flat between occupancy
 and DNA in a sample, which its planned sample check is right to flag (`sample_checks`).
 Choose its goodness-of-fit statistic for the failure that matters to it (`gof_statistic`). A
 protocol that skips replicates because of what earlier ones showed leaves the likelihood as it

@@ -72,6 +72,14 @@ one pull request per model, so the pattern is read on one model before it is cop
   interval), `coefficients`, `diagnostics` (one row per check), `loglik`, `aic`, and `predict()`.
   A model puts its estimates on its own scale with its own interval; `wald_logit()` is for a
   probability.
+- **A state the model sums out is given back** (peek#20), as a table of `fit$states` named for
+  the state (`fit$states$site`): one row per unit, the probability of the state given that
+  unit's data, with `se`, `lower` and `upper`, and a unit the data settle at 1. The model hands
+  `fit_checked()` the table with four attributes (`link`, `known`, `parameters`, `inputs`), and
+  `state_checked()` reads them, blanks the interval of a row a boundary reaches, and removes
+  them. A design's `states` holds it in recovery: bias and coverage against the same formula
+  at the simulated values, calibration against the states the simulator drew, by the bar's two
+  numbers.
 - **A fit function ends in `fit_checked()`** (`R/fit-object.R`, peek#19): it runs the checks,
   then takes the standard error and interval from an estimate the boundary check flags, since
   what a fit returns at 0 or 1 is where its search stopped. With covariates the check also
