@@ -75,7 +75,7 @@ start").
 | `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.029 | no | 0.117 | 8 of 9 | +0.243 | 0.033 |
 | `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.528 | no | 0.117 | 8 of 9 | -0.095 | 0.598 |
 | `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.991 | no | 0.004 | 8 of 9 | +0.056 | 0.995 |
-| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.948 | yes | 1.000 | 9 of 10 |  |  |
+| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.949 | yes | 1.000 | 9 of 10 |  |  |
 | `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | 9 of 10 | +0.002 | 0.954 |
 | `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.002 | 0.950 |
 | `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.001 | 0.950 |
@@ -136,8 +136,15 @@ do not flag surveys the model fits well.
   inside the bar.
 - **`split`.** Occupancy fitted against a covariate that splits the sites has no finite best
   slope. The check on the fitted values flags every one of the 2,000 fits; the headline row
-  alone flags 0.658, and the optimiser's code 0.949. Detection is recovered: bias 0.000,
-  coverage 0.948.
+  alone flags 0.658, and the optimiser's code 0.947. Detection is recovered: bias 0.000,
+  coverage 0.949.
+
+  These three shares are the one place the logged run depends on the machine. The same code
+  and seed give 0.658, 0.949 and 0.948 on one of our two machines (the run logged at `61b569c`)
+  and 0.6585, 0.947 and 0.949 on the other (`458de81`; and `origin/main`'s own code run there,
+  2026-11-17). They differ by 1 to 4 fits of 2,000, on this design only: every other design's
+  numbers are the same on both. The tables here are from the later run; the penalised tables
+  below are from their own run on the first machine, so their `split` row still reads 0.948.
 
 Which checks failed, where any did, and which were not run:
 
@@ -159,7 +166,7 @@ Which checks failed, where any did, and which were not run:
 | `falling_p` | hessian | 0.001 |
 | `falling_p` | standard_errors | 0.001 |
 | `falling_p` | boundary: psi | 0.004 |
-| `split` | optimiser | 0.949 |
+| `split` | optimiser | 0.947 |
 | `split` | boundary: psi | 0.658 |
 | `split` | boundary_fitted: psi | 1.000 |
 | `falling_p_by_pass` | boundary: psi | 0.001 |
