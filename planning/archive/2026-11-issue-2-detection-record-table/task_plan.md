@@ -144,7 +144,7 @@ Rules carried from peeking, each with a test shown red:
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Drafts shown to the owner, not filed: knowledge (publish per-pass tables), bag
+- [x] Drafts shown to the owner, not filed: knowledge (publish per-pass tables), bag
       (species-name lookup), crate (the schema). All three repos are public.
 - [ ] The comparison against the current tables, which the issue asks for, happens in the
       reader issues; this pull request compares nothing on survey data.

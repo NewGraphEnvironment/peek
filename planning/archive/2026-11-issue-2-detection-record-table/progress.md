@@ -26,3 +26,4 @@
   filed for the machine difference on `split`
 - Pull request: #36, opened 2026-11-17
 - Review copy: https://claude.ai/artifact/2jXwZiKwqud2A1Yr8tkZUV (vignettes/records.Rmd)
+- Owner: "file as written" (2026-11-17). Filed knowledge#225, bag#36, crate#73; #26 and #29 point at them

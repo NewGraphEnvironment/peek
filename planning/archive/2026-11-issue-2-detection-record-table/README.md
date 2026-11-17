@@ -99,9 +99,10 @@ bag fetches names and peek joins a file.
 
 ## Owed
 
-- Drafts shown to the owner, not filed: knowledge (publish per-pass tables), bag
-  (species-name lookup), crate (the schema). All three repos are public. Their text is in the
-  session's final report; nothing was posted.
+- Done: the three drafts for public repos were shown to the owner and filed as written on
+  the owner's word (2026-11-17): NewGraphEnvironment/knowledge#225 (publish the per-pass
+  tables), NewGraphEnvironment/bag#36 (a taxon-name lookup fetched to disk) and
+  NewGraphEnvironment/crate#73 (the schema).
 - The comparison against the current tables, which the issue asks for, happens in the
   reader issues; this pull request compares nothing on survey data. It is in #25 (Volcán
   Barva, SIMDeer BC), #26 (Elk River) and #28 (the fish camera sets).
