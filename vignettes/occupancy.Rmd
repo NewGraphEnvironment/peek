@@ -411,8 +411,10 @@ One survey says little about a method. To see how close the estimates come in ge
 kind of survey below was simulated `r reps` times from known values and fitted each time. Two
 numbers summarise the result [@morris2019UsingSimulation]:
 
-- **Bias** is the mean estimate minus the truth. Zero is an estimate that is right on average;
-  +0.05 is one that runs five points high.
+- **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
+  little high or a little low by chance. Over `r reps` surveys the chance cancels, and what is
+  left is the method leaning one way. If the truth is 0.40 and the estimates average 0.45, the
+  bias is +0.05: five percentage points high.
 - **Coverage** is the share of surveys whose 95% interval holds the truth. It should be near
   95%. Well below that, the intervals claim more certainty than the data give; well above, they
   are wider than they need to be.
@@ -420,6 +422,8 @@ numbers summarise the result [@morris2019UsingSimulation]:
 ```{r range-guards, include = FALSE}
 # that every survey called standard meets this rule is held by the package's tests
 stopifnot(abs((1 - 0.7^5) - 0.83) < 0.005)
+# the bias example above: estimates averaging 0.45 on a truth of 0.40
+stopifnot(abs((0.45 - 0.40) - 0.05) < 1e-9)
 ```
 
 The range tested is a rule about the survey, set before any result was seen: at least
