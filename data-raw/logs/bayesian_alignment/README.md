@@ -23,6 +23,11 @@ Logs of the check that holds `research/bayesian_alignment.md` to its books and t
   fit reports at a boundary, on the code with #22 merged in, kept apart for the same reason;
   `20261116_bayesian_alignment_check_planted-defects-boundary.txt` is the planted defects run
   again on that code, since #19 gave the check a setting to own (`boundary_fitted`).
+  `20261117_bayesian_alignment_check_site-state.txt` is the check run after #20 put the
+  probability that a site holds the species on the fit (the row `no_site_state`, now aligned),
+  kept apart from that day's run on `main`;
+  `20261117_bayesian_alignment_check_planted-defects-site-state.txt` is the planted defects run
+  again on that code, with the case for a state the fit did not carry taken out.
 - **Why they are kept.** Each is the record that the quotes were on their pages and the rows
   on their lines. A log names the commit it ran at and says whether the research file and the
   code it was held to were as committed; only a log that says they were is evidence for that
