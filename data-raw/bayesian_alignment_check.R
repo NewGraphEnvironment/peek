@@ -38,7 +38,8 @@
 # pages listed under "## The pages read", both ways. That section is last and holds only its two lists. The words
 # of a checked quotation, and inline code, are not read for pages or numbers.
 # NUMBERS. A tripwire. A number written to three or more decimals must be a value some cell of
-# research/recovery.csv, recovery_flags.csv, recovery_gof.csv, recovery_starts.csv or recovery_states.csv rounds to, at that precision
+# research/recovery.csv, recovery_flags.csv, recovery_gof.csv, recovery_starts.csv or recovery_states.csv rounds
+# to, at that precision
 # and with that sign (or be in `numbers_other`). That catches a mistyped number; it does not hold a number to the
 # design its sentence names, and it does not read a number of fewer decimals or one inside a code span.
 # COVERAGE. The table under "## The choices": four cells a row (the id in backticks, `file:line`, what the choice
