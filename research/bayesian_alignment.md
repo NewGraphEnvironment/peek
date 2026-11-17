@@ -522,7 +522,8 @@ Not a change: peek is maximum likelihood on purpose (`likelihood_no_prior`).
   stops firing (at sd 10 it flags at most 0.002 of fits). On the three low-detection designs
   every penalty lowers mean occupancy and raises mean detection whatever the truth, so the bias falls
   where occupancy is 0.2 and grows where it is 0.8, and no scale brings all three within the
-  bar. The owner decides from that.
+  bar. Decided (owner, 2026-11-16): peek stays maximum likelihood; a weak penalty used as a check
+  rather than an estimator is #33.
 
 ## The starting list
 

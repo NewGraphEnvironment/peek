@@ -90,7 +90,7 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] The owner's decision from the numbers (leave peek as it is and record why, or open an issue to
+- [x] The owner's decision from the numbers (leave peek as it is and record why, or open an issue to
       offer a penalty), written into `research/recovery.md`'s section and, if it changes,
       `likelihood_no_prior`'s text.
 

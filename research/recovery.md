@@ -466,7 +466,12 @@ If a penalty were ever adopted, the cost would be:
 - the tests that hold the fit to `occu()` would go;
 - every standard design would have to meet the bar again in the package's own logged run.
 
-The owner decides from these numbers whether peek stays as it is or offers one.
+**Decided (owner, 2026-11-16): peek stays maximum likelihood.** A penalty swaps a failure the
+boundary check flags for a bias nothing flags, whose sign depends on a truth the survey cannot
+tell, and on the standard designs it changes nothing worth the cost above. This is revisited only
+if the method's own paper, Hutchinson et al. 2015 (read with the detection literature for #8),
+gives a reason. Using a weak penalty as a check instead, flagging a survey whose estimate it
+moves, is #33.
 
 ## What this does not show
 
