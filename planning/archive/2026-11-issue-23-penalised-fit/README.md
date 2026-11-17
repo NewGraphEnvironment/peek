@@ -47,4 +47,7 @@ The wrong turns are kept in `findings.md`:
       offer a penalty), written into `research/recovery.md`'s section and, if it changes,
       `likelihood_no_prior`'s text.
 
+  Done 2026-11-16, after the merge: the owner decided peek stays maximum likelihood
+  (`research/recovery.md`, "A penalised fit"); a penalty as a check is #33.
+
 Closed by: the PR for #23
