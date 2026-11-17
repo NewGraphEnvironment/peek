@@ -82,13 +82,16 @@ test_that("the occupancy bundle was built from the designs, the fit and the chec
   expect_identical(bundle$gof$p, unname(vapply(scenarios, shown, "")))
   now <- peek:::recovery_fingerprint("occupancy")
   then <- bundle$fingerprint
-  expect_named(then, c("summary", "flags", "diagnostics", "statistic", "gof"))
+  expect_named(then, c("summary", "flags", "states", "diagnostics", "statistic", "gof"))
   # Standard designs only: a hard design's fits sit at psi = 1, where another platform flags a
   # different share with nothing changed. A change of platform moves the last digits here; a
   # change to a standard design's fit, or to a check a standard fit meets, moves the first. A
   # change only a hard design or a flagged fit exercises is the digest's to catch, above.
   expect_equal(now$summary, then$summary, tolerance = 1e-4)
   expect_equal(now$flags, then$flags, tolerance = 1e-8)
+  # the unseen state, on the same short runs: a change to the table a fit carries moves it
+  expect_gt(nrow(then$states), 0)
+  expect_equal(now$states, then$states, tolerance = 1e-4)
   expect_equal(now$diagnostics, then$diagnostics, tolerance = 1e-4)
   expect_equal(now$gof[c("check", "value", "limit", "pass")], then$gof[c("check", "value", "limit", "pass")],
                tolerance = 1e-8)
@@ -112,4 +115,11 @@ test_that("the bundle says where it came from, and every standard design in it m
   expect_true(all(s$meets_bar[s$kind == "standard"]))
   expect_identical(s$meets_bar, peek:::recovery_meets_bar(s))
   expect_false(any(peek:::recovery_refused(s)))
+  # and the unseen state of every design is in it, each standard design's meeting its rule
+  st <- bundle$states
+  expect_identical(unique(st$design), unique(s$design))
+  expect_identical(st$kind, s$kind[match(st$design, s$design)])
+  expect_true(all(st$meets_rule[st$kind == "standard"]))
+  expect_identical(st$meets_rule, peek:::recovery_states_meet(st))
+  expect_false(all(st$meets_rule))
 })

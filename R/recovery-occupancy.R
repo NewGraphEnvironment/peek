@@ -51,7 +51,7 @@ recovery_designs_occupancy <- function() {
   simulate_falling <- function() pk_sim_occupancy(falling$sites, falling$visits, psi = falling$psi, p = falling$p)
   falling_words <- paste0(falling$sites, " sites, psi ", show(falling$psi), ", p ", show(falling$p))
 
-  list(
+  designs <- list(
     camera_weeks = plain("standard", "Camera weeks", 100, 8, 0.5, 0.3),
     pcr_visits = plain("standard", "PCR replicates as visits", 175, 3, 0.4, 0.7),
     drops = list(
@@ -175,6 +175,39 @@ recovery_designs_occupancy <- function() {
       }
     )
   )
+  # Every design holds the unseen state too (peek#20): each fitted site, with what the fit gave
+  # it, what it should have been, and the state the simulator drew. Where closure is broken a
+  # site's state is not one thing, and "holds the species" is read as ever used.
+  ever_used <- function(z) rowSums(z) > 0
+  at_every_visit <- function(z) z[, 1] == 1L
+  for (k in names(designs)) {
+    designs[[k]]$states <- states_occupancy(if (k == "closure") ever_used else at_every_visit)
+  }
+  designs
+}
+
+# A design's `states`: one row per fitted site. `truth` is the probability that the site holds
+# the species given its history, at the values the survey was simulated from: the formula of
+# `occupancy_states()`, written again here from the simulator's `psi` and `p`, so the two are
+# held against each other. `occupied` is the state the simulator drew, read by `occupied()`
+# from its sites x visits matrix. Sites are matched by the row of `y`, as the fit names them.
+states_occupancy <- function(occupied) {
+  function(fit, sim) {
+    y <- if (is.list(sim)) sim$y else sim
+    truth <- attr(y, "truth")
+    missed <- 1 - truth$p
+    missed[is.na(y)] <- 1
+    missed <- apply(missed, 1, prod)
+    held <- truth$psi * missed
+    # a site sure to hold the species and sure to be detected cannot come back empty: no truth
+    prob <- ifelse(held + 1 - truth$psi > 0, held / (held + 1 - truth$psi), NA_real_)
+    prob[rowSums(y, na.rm = TRUE) > 0] <- 1
+    s <- fit$states$site
+    data.frame(
+      state = "site", detected = s$detected, truth = prob[s$site], estimate = s$estimate, lower = s$lower,
+      upper = s$upper, occupied = occupied(truth$z)[s$site]
+    )
+  }
 }
 
 # The surveys the goodness-of-fit check is measured on, each written once: the logged run and
