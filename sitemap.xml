@@ -4,6 +4,7 @@
 <url><loc>https://newgraphenvironment.github.io/peek/LICENSE.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/articles/index.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/articles/occupancy.html</loc></url>
+<url><loc>https://newgraphenvironment.github.io/peek/articles/records.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/authors.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/index.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/news/index.html</loc></url>
@@ -13,8 +14,12 @@
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_diag_convergence.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_diag_gof.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_diag_sample.html</loc></url>
+<url><loc>https://newgraphenvironment.github.io/peek/reference/pk_effort_tally.html</loc></url>
+<url><loc>https://newgraphenvironment.github.io/peek/reference/pk_events_group.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_fit.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_fit_occupancy.html</loc></url>
+<url><loc>https://newgraphenvironment.github.io/peek/reference/pk_history_build.html</loc></url>
+<url><loc>https://newgraphenvironment.github.io/peek/reference/pk_records_check.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_sim_occupancy.html</loc></url>
 </urlset>
 
