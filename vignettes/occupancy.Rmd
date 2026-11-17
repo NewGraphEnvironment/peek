@@ -606,9 +606,10 @@ knitr::kable(
   high. Fitted with a detection for each pass (`p = ~pass`), it meets the bar. These surveys
   only have detection that differs from pass to pass. Passes that remove fish are a different
   case, not tested here: there each pass depends on the one before.
-- **A covariate that splits the sites.** Here the species is at every site with an elevation
-  above `r say(f$split$elev_above)` and at none below (`r say(f$split$sites)` sites, `r say(f$split$visits)` visits),
-  and occupancy is fitted against elevation. No slope is steep enough, so the search runs until
+- **A covariate that splits the sites.** Here the species is at every site above the average
+  elevation and at none below (`r say(f$split$sites)` sites, `r say(f$split$visits)` visits),
+  and occupancy is fitted against elevation. This is called **complete separation**. No slope
+  is steep enough, so the search runs until
   it is stopped and the occupancy it returns for a site is not a measurement. The single
   occupancy row is flagged in `r pct(split_head)` of these fits. The `boundary_fitted` check
   reads every site and flags `r pct(split_fitted)`, and `predict()` then returns a site's
