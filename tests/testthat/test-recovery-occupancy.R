@@ -14,7 +14,7 @@ flag_share <- function(run, check) {
   if (length(out)) out else 0
 }
 standard <- c("camera_weeks", "pcr_visits", "drops", "long_weak", "covariates", "falling_p_by_pass")
-hard <- c("low_p", "small", "rare", "closure", "falling_p")
+hard <- c("low_p", "small", "rare", "closure", "falling_p", "split")
 
 test_that("the designs are the ones the plan fixed, each marked standard or hard", {
   d <- peek:::recovery_designs("occupancy")
@@ -50,8 +50,9 @@ test_that("every standard design meets the rule, and every hard one breaks it or
   for (design in standard) {
     expect_identical(unname(meets_rule(design)), c(TRUE, TRUE, TRUE), info = design)
   }
-  # these two meet the rule and break an assumption instead: closure, and one p for every visit
-  breaks_assumption <- c("closure", "falling_p")
+  # these three meet the rule and break an assumption instead: closure, one p for every visit,
+  # and occupancy that changes smoothly with a covariate
+  breaks_assumption <- c("closure", "falling_p", "split")
   for (design in setdiff(hard, breaks_assumption)) {
     expect_false(all(meets_rule(design)), info = design)
   }
@@ -64,6 +65,10 @@ test_that("every standard design meets the rule, and every hard one breaks it or
   p_by_visit <- attr(d$falling_p$simulate(), "truth")$p[1, ]
   expect_gt(length(unique(p_by_visit)), 1)
   expect_identical(nrow(d$falling_p$fit(d$falling_p$simulate())$coefficients), 2L)
+  split <- d$split$simulate()
+  psi <- attr(split$y, "truth")$psi
+  expect_true(all(psi %in% c(0, 1)))
+  expect_identical(psi, as.numeric(split$site$elev > 0))
 })
 
 for (design in standard) {
@@ -100,6 +105,11 @@ test_that("low detection and few visits: the boundary is flagged, and the two bi
   expect_lt(psi$bias_rest, 0)
   expect_false(peek:::recovery_meets_bar(psi))
   expect_lt(psi$n_rest, 850)
+  # a fit at the boundary has no interval, so it is a miss: measured 0.631 over all fits and
+  # 0.882 among the rest (it was 0.9165 while an interval from nearly 0 to 1 was a hit)
+  expect_lt(psi$coverage, 0.8)
+  expect_gt(psi$coverage_rest, 0.8)
+  expect_lt(abs((1 - psi$coverage) - flag_share(r, "boundary: psi")), 0.15)
 })
 
 test_that("a small survey is biased high, and no check says so", {
@@ -148,6 +158,22 @@ test_that("detection that falls by pass biases psi high when one p is fitted", {
   # measured: +0.058
   expect_gt(one_p$bias, 0.03)
   expect_false(peek:::recovery_meets_bar(one_p))
+})
+
+test_that("a covariate that splits the sites: the fitted values flag it where the headline row often does not", {
+  skip_on_cran()
+  skip_if_not_installed("unmarked")
+  r <- run_design("split")
+  expect_identical(r$errors, 0L)
+  # measured (2026-11-16): the fitted-value row flagged 1.000 of fits and the headline row 0.649
+  expect_gte(flag_share(r, "boundary_fitted: psi"), 0.95)
+  expect_lt(flag_share(r, "boundary: psi"), 0.8)
+  expect_gt(flag_share(r, "boundary_fitted: psi"), flag_share(r, "boundary: psi") + 0.15)
+  # detection, which the model does estimate, is recovered: measured +0.001, covered in 0.953
+  p <- r$summary
+  expect_identical(p$parameter, "p")
+  expect_lte(abs(p$bias), 0.02)
+  expect_gte(p$coverage, 0.90)
 })
 
 test_that("the goodness-of-fit check rejects rarely where the model holds, and has little power elsewhere", {

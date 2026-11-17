@@ -35,7 +35,7 @@ labels <- c(
   long_weak = "Many visits, weak detection", covariates = "With covariates",
   low_p = "Low detection, few visits", small = "Small survey", rare = "Rare species",
   closure = "Species moves between visits", falling_p = "Detection falling by pass",
-  falling_p_by_pass = "Falling by pass, fitted by pass"
+  split = "A covariate that splits the sites", falling_p_by_pass = "Falling by pass, fitted by pass"
 )
 stopifnot(identical(names(labels), unique(s$design)), identical(names(labels), names(b$descriptions)))
 s$survey <- factor(labels[s$design], levels = rev(labels))
@@ -52,11 +52,17 @@ flag <- function(design, check = "any") {
 # share of fits with a failed check is over these, on every design.
 each <- b$flags[b$flags$check != "any", ]
 not_run <- unique(each$check[each$ran == 0])
-n_run <- unique(vapply(split(each$ran > 0, each$design), sum, integer(1)))
+# A fit with covariates comes back with one more check for each parameter that has them
+# (`boundary_fitted`), so those are counted apart: `n_run` is the checks every fit runs.
+with_covariates <- grepl("^boundary_fitted", each$check)
+n_extra <- vapply(split(with_covariates, each$design), sum, integer(1))
+n_run <- unique(vapply(split(each$ran > 0 & !with_covariates, each$design), sum, integer(1)))
 number_words <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 stopifnot(
   identical(not_run, "gof"), all(is.na(each$share[each$ran == 0])), all(each$ran %in% c(0L, b$built$reps)),
-  length(n_run) == 1, n_run == length(unique(each$check)) - 1, n_run >= 1, n_run <= length(number_words)
+  length(n_run) == 1, n_run == length(unique(each$check[!with_covariates])) - 1, n_run >= 1,
+  n_run <= length(number_words), all(n_extra[c("small", "rare", "closure", "low_p", "falling_p")] == 0),
+  n_extra[["covariates"]] == 2, all(n_extra[setdiff(names(n_extra), c("covariates", "split", "falling_p_by_pass"))] == 0)
 )
 row <- function(design, parameter) {
   out <- s[s$design == design & s$parameter == parameter, ]
@@ -110,6 +116,9 @@ species, and none reliably flags a species that moves between visits. The figure
 
 ```{r fig-bias, echo = FALSE, fig.height = 5, fig.cap = fig_cap}
 psi <- s[grepl("^psi", s$parameter), ]
+# a kind of survey with no occupancy to hold against a truth has no row in the figure
+psi$survey <- droplevels(psi$survey)
+stopifnot(identical(setdiff(names(labels), unique(psi$design)), "split"))
 # a survey with more than one quantity gets one point each, set a little apart, first on top
 psi$y <- as.numeric(psi$survey) + ave(seq_len(nrow(psi)), psi$design, FUN = function(i) {
   if (length(i) == 1) 0 else seq(0.25, -0.25, length.out = length(i))
@@ -274,7 +283,8 @@ stopifnot(
 )
 ```
 
-Each row is an estimate with its standard error and the two ends of its 95% interval. The
+Each row is an estimate with its standard error and the two ends of its 95% interval. With
+covariates, described below, a row is the value at the mean of the covariates. The
 estimate of occupancy, `r sprintf("%.2f", est$estimate[1])`, is well above the
 `r sprintf("%.2f", mean(seen))` of sites with a detection, and its interval holds the 0.6 the
 survey was drawn from. It is still below 0.6: one survey's estimate carries that survey's luck,
@@ -303,11 +313,16 @@ knitr::kable(
 )
 ```
 
-All nine pass here. The last one, goodness of fit, uses the fit to simulate
+All nine pass here. A pass means the check found nothing against its limit. It does not show
+that an estimate is right: "Where does it break?" has surveys that pass every check and still
+run high. The last one, goodness of fit, uses the fit to simulate
 `r formals(pk_fit_occupancy)$nsim` surveys and
 fails when the real data sit further from the fit than 95 in 100 of them
 [@mackenzie2004AssessingFit]. A check that fails does not stop the fit: the estimates come back
-with the failure beside them, and printing the fit names the checks that failed.
+with the failure beside them, and printing the fit names the checks that failed. One failure
+changes what comes back. An estimate stuck at 0 or 1 is where the search for the best-fitting
+values stopped, not a measurement, so the fit returns it with no standard error and no
+interval.
 
 Occupancy and detection can each depend on a covariate, such as elevation or the number of days
 a camera worked in a week. The covariates are given as formulas, and `predict()` returns the
@@ -328,10 +343,18 @@ predict(fit2, data.frame(elev = c(-1, 0, 1)))
 
 ```{r covariate-guards, include = FALSE}
 pr <- predict(fit2, data.frame(elev = c(-1, 0, 1)))
-stopifnot(all(diff(pr$estimate) > 0), nrow(site) == nrow(y2), identical(dim(days), dim(y2)))
+d2 <- fit2$diagnostics
+stopifnot(
+  all(diff(pr$estimate) > 0), nrow(site) == nrow(y2), identical(dim(days), dim(y2)),
+  nrow(d2) == nrow(d) + 2, identical(setdiff(d2$check, d$check), "boundary_fitted"),
+  identical(d2$parameter[d2$check == "boundary_fitted"], c("psi", "p")), all(d2$pass[d2$check == "boundary_fitted"])
+)
 ```
 
-`site` is a table with one row per site, and `days` a table shaped like the detections.
+`site` is a table with one row per site, and `days` a table shaped like the detections. A fit
+with covariates comes back with one more check for occupancy and one for detection,
+`boundary_fitted`, which asks the boundary question of every site and visit and not only of
+the row above: is any fitted value stuck at 0 or 1?
 
 ## How close does it come?
 
@@ -407,8 +430,9 @@ stopifnot(all(in_table$meets_bar), max(vapply(unique(in_table$design), flag, num
 ```
 
 Every row meets the bar, and none of the fits behind the table came back with a failed check.
-Those fits run `r number_words[n_run]` of the checks; the goodness-of-fit check is not run on
-them, and how often it rejects is measured apart, below.
+Those fits run `r number_words[n_run]` of the checks, and the survey with covariates the
+`r number_words[n_extra[["covariates"]]]` more that covariates bring; the goodness-of-fit check is
+not run on them, and how often it rejects is measured apart, below.
 
 ## Where does it break?
 
@@ -440,6 +464,7 @@ stopifnot(
   low$bias > 0.05, low$bias_rest < 0, flag("low_p", "boundary: psi") > 0.2,
   clo_visit$bias > 0.2, clo_visit$coverage < 0.2, clo_used$bias < -0.03, flag("closure") < 0.3,
   fall$bias > 0.03, fixed$meets_bar, small_psi$coverage > 0.95, rare_psi$coverage > 0.95,
+  low$coverage < 0.8, low$coverage_rest > 0.85, abs((1 - low$coverage) - flag("low_p", "boundary: psi")) < 0.1,
   g_holds >= 0.02, g_holds <= 0.08, g_closure < 0.5, g_differs > 0.3, g_differs < 0.8, g_strong > 0.95,
   all(g$datasets == g$datasets[1])
 )
@@ -467,23 +492,32 @@ hard_tab <- data.frame(
                    fixed$coverage)),
   flagged = pct(vapply(c("low_p", "small", "rare", "closure", "falling_p", "falling_p_by_pass"), flag, numeric(1)))
 )
-stopifnot(identical(f$falling_p, f$falling_p_by_pass), f$closure$turnover > 0)
+split_fitted <- flag("split", "boundary_fitted: psi")
+split_head <- flag("split", "boundary: psi")
+split_det <- row("split", "p")
+stopifnot(
+  identical(f$falling_p, f$falling_p_by_pass), f$closure$turnover > 0,
+  split_fitted > 0.95, split_head < 0.8, split_fitted - split_head > 0.15, split_det$meets_bar,
+  f$split$elev_above == 0, nrow(s[s$design == "split", ]) == 1
+)
 knitr::kable(
   hard_tab, row.names = FALSE, col.names = c("Survey", "Bias in occupancy", "Coverage", "Fits with a failed check"),
   align = "lrrr",
   caption = paste0(
     "Surveys outside the range tested or with an assumption broken, each simulated ", reps, " times. ",
-    "Bias and coverage are for occupancy. Where the species moves between visits, the truth is the ",
-    "share of sites holding it at any one visit. A failed check is one of the ", number_words[n_run],
-    " checks these fits run, all but goodness of fit."
+    "Bias and coverage are for occupancy. A fit that returns no interval counts as not holding the ",
+    "truth. Where the species moves between visits, the truth is the share of sites holding it at ",
+    "any one visit. A failed check is any of the checks these fits run, which is every one but ",
+    "goodness of fit."
   )
 )
 ```
 
 - **Low detection, few visits.** In `r pct(flag("low_p", "boundary: psi"))` of these surveys the
-  fit answers that every site is occupied, and the `boundary` check flags it. The fits it does
-  not flag are off the other way: among them occupancy runs low, by
-  `r sprintf("%.3f", abs(low$bias_rest))`.
+  fit answers that every site is occupied, and the `boundary` check flags it. Those fits return
+  no interval, which is most of why coverage is `r pct(low$coverage)`; among the fits with no
+  failed check it is `r pct(low$coverage_rest)`. The fits the check does not flag are off the
+  other way: among them occupancy runs low, by `r sprintf("%.3f", abs(low$bias_rest))`.
 - **A small survey and a rare species.** Occupancy runs high, by
   `r sprintf("%.3f", small_psi$bias)` and `r sprintf("%.3f", rare_psi$bias)`, and
   `r pct(1 - max(flag("small"), flag("rare")))` or more of the fits pass every check run. Their
@@ -497,6 +531,16 @@ knitr::kable(
   high. Fitted with a detection for each pass (`p = ~pass`), it meets the bar. These surveys
   only have detection that differs from pass to pass. Passes that remove fish are a different
   case, not tested here: there each pass depends on the one before.
+- **A covariate that splits the sites.** Here the species is at every site with an elevation
+  above `r say(f$split$elev_above)` and at none below (`r say(f$split$sites)` sites, `r say(f$split$visits)` visits),
+  and occupancy is fitted against elevation. No slope is steep enough, so the search runs until
+  it is stopped and the occupancy it returns for a site is not a measurement. The single
+  occupancy row is flagged in `r pct(split_head)` of these fits. The `boundary_fitted` check
+  reads every site and flags `r pct(split_fitted)`, and `predict()` then returns a site's
+  occupancy on either side with no interval. The same happens to one level of a factor when the
+  species was found at every site of that level: that level has no interval, and the others
+  keep theirs. Detection is still estimated well. This survey is not in the table above,
+  which is about occupancy, and here there is no single occupancy to hold against a truth.
 - **The goodness-of-fit check catches a badly wrong model and often misses a moderately wrong
   one.** Where the model is right it rejects `r pct(g_holds)` of surveys, about the 5% it is
   built to. Where half the sites have a detection of `r split_p("differs")[1]` and half

@@ -7,7 +7,10 @@
 # focal species. A hard case is outside the rule, or breaks an assumption of the model on
 # purpose; it is held to what it is measured to do. `falling_p_by_pass` meets the rule and is
 # fitted with the model its surveys were drawn from, so it is standard: it is the hard case
-# before it with the assumption restored.
+# before it with the assumption restored. `split` meets the rule too, and breaks the
+# assumption that occupancy changes smoothly with a covariate: the species is at every site
+# above a value of the covariate and at none below, so no finite slope fits best. It is held
+# to what the checks say of it, and to detection, which the model does estimate (peek#19).
 #
 # The rule is `recovery_rule_occupancy`, below; the tests hold every design to it and the
 # article prints it.
@@ -43,6 +46,7 @@ recovery_designs_occupancy <- function() {
                days = c(1, 7), elev = c(-1, 0, 1), days_at = c(2, 7))
   closure <- list(sites = 100, visits = 8, psi = 0.5, p = 0.3, turnover = 0.3)
   falling <- list(sites = 150, visits = 3, psi = 0.7, p = c(0.6, 0.4, 0.2))
+  splits <- list(sites = 80, visits = 4, p = 0.9, elev_above = 0)
   pass <- matrix(as.character(rep(seq_len(falling$visits), each = falling$sites)), falling$sites, falling$visits)
   simulate_falling <- function() pk_sim_occupancy(falling$sites, falling$visits, psi = falling$psi, p = falling$p)
   falling_words <- paste0(falling$sites, " sites, psi ", show(falling$psi), ", p ", show(falling$p))
@@ -138,6 +142,23 @@ recovery_designs_occupancy <- function() {
       fit = function(sim) pk_fit_occupancy(sim, nsim = 0),
       targets = function(fit, sim) {
         cbind(data.frame(parameter = "psi", truth = falling$psi), pick(fit$estimates, 1))
+      }
+    ),
+    split = list(
+      kind = "hard", facts = splits,
+      description = paste0(
+        "A covariate that splits the sites: ", splits$sites, " sites, ", splits$visits, " visits, p ",
+        show(splits$p), ", the species at every site with elev above ", show(splits$elev_above),
+        " and at no other, fitted with psi ~ elev"
+      ),
+      simulate = function() {
+        elev <- stats::rnorm(splits$sites)
+        y <- pk_sim_occupancy(splits$sites, splits$visits, psi = as.numeric(elev > splits$elev_above), p = splits$p)
+        list(y = y, site = data.frame(elev = elev))
+      },
+      fit = function(sim) pk_fit_occupancy(sim$y, psi = ~elev, site = sim$site, nsim = 0),
+      targets = function(fit, sim) {
+        cbind(data.frame(parameter = "p", truth = splits$p), pick(fit$estimates, 2))
       }
     ),
     falling_p_by_pass = list(
