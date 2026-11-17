@@ -317,8 +317,11 @@ tests as well, and run that way the test goes red
 (`20261116_recovery_mutate_occupancy_bar-reversed.txt`, at `7e4d0d1`).
 
 #2 added 101 rows for the detection-record table and the steps after the read (the table's
-check, events, effort and the occupancy history). The run of all 197 rows is the next entry
-in the log directory, made after this merge.
+check, events, effort and the occupancy history). With them, at `75317ab` on 2026-11-17, all
+197 defects were noticed, in 74 minutes
+(`data-raw/logs/recovery_run/20261117_recovery_mutate_occupancy.txt`), and 166 of the suite's
+173 tests turned red. The 7 that did not are the seven above, so every test of the four new
+functions is shown red and none is on the list.
 
 Six of the new rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no

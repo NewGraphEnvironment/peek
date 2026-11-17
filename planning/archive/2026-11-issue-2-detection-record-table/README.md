@@ -37,17 +37,27 @@ bag fetches names and peek joins a file.
   a fifth of them not made), written out as shuffled records with two taxa and repeated
   detections, is built back cell for cell, by visit label and by one-day periods; the fit of
   the rebuilt history gives the same estimates as the fit of the original.
-- **Tests:** 966 expectations, 0 failed, 0 skipped, at `4d80da9`.
-- **Each guard shown red** (`data-raw/logs/recovery_run/20261116_03_recovery_mutate_occupancy.txt`,
-  at `4d80da9`): 181 of 181 restored defects noticed, in 54 minutes; 145 of the suite's 152 tests
-  turned red, and the 7 that did not are the seven `research/recovery.md` explains (how a fit
-  prints, a seed giving the same result twice, the naming scheme, the tagline). 101 of the
-  rows are this issue's, and each of its 50 tests is red under at least one.
-- **The recovery run was repeated**, because a new file under `R/` is listed in `R/recovery.R`,
-  one of occupancy's sources, so the code digest moved (the approved plan said it would not;
-  the plan review and my own reading of `test-recovery-bundle.R` both caught it). 2,000
-  surveys a design at `765aab4`, 24 minutes: every number in `research/recovery*.csv` came
-  back the same, and only the bundle's digest, commit and date changed.
+- **Tests:** 966 expectations, 0 failed, 0 skipped, at `4d80da9`; 1,129 at `75317ab`, after the
+  three merges.
+- **Each guard shown red** (`data-raw/logs/recovery_run/20261117_recovery_mutate_occupancy.txt`,
+  on the merged code): 197 of 197 restored defects noticed at `75317ab`, in 74
+  minutes; 166 of the suite's 173 tests turned red, and the 7 that did not are the seven
+  `research/recovery.md` explains (how a fit prints, a seed giving the same result twice, the
+  naming scheme, the tagline). 101 of the rows are this issue's, and each of its 50 tests is red
+  under at least one. Before the merges, at `4d80da9`: 181 of 181 in 54 minutes.
+- **The recovery run was made four times.** First because a new file under `R/` is listed in
+  `R/recovery.R`, one of occupancy's sources, so the code digest moved (the approved plan said
+  it would not; the plan review and my own reading of `test-recovery-bundle.R` both caught
+  it): at `765aab4`, every number in `research/recovery*.csv` came back the same. Then once
+  for each merge of `main` that changed a source: after #22 (`3fb748d`, every number the
+  same), and after #19 (`458de81`,
+  `data-raw/logs/recovery_run/20261117_recovery_run_occupancy.txt`). Each run is 24 to 25
+  minutes; the logs of the first two were superseded and are not kept.
+- **The last run differs from #19's in three numbers, and the cause is the machine.** On the
+  hard `split` design, coverage of p 0.949 against 0.948, the optimiser's flag 0.947 against
+  0.949, the headline boundary flag 0.6585 against 0.658: 1 to 4 fits of 2,000. `origin/main`'s
+  own code, run in a worktree on this machine, gives the same three as this branch. Every
+  other design is identical. Filed as #35; `research/recovery.md`, "Outside it", carries both.
 - **knowledge sums catch over passes** (0.4.42: `scripts/0230-fdis-load.R`, "Catch and effort
   sum over passes"; `knw_fiss_visits()` sums `ef_seconds`). Its load script builds the
   per-pass table before the sum. That settled boundary question 1.
@@ -60,8 +70,8 @@ bag fetches names and peek joins a file.
 
 ## Evidence
 
-- `data-raw/logs/recovery_run/20261116_03_*`: the recovery run and the full mutation table
-  before `main` was merged in; `20261116_04_*` (or the next day's) the same two after it.
+- `data-raw/logs/recovery_run/20261117_recovery_*`: the recovery run and the full mutation
+  table on the code as merged with #22, #23 and #19.
 - `data-raw/logs/bayesian_alignment/20261116_bayesian_alignment_check.txt`: the alignment
   check, re-run after `R/` changed: PASS, no `file:line` moved.
 - `review-plan.md`, `review-round1.md` to `review-round4.md`, `review-enumeration-arguments.md`,
@@ -80,6 +90,12 @@ bag fetches names and peek joins a file.
   a boundary (round 2).
 - A full mutation run was started before the review and stopped 3 rows in: the review's fixes
   changed what it measures.
+- **The long runs were made before `main` was merged, and three sibling pull requests landed
+  during them** (#22, #23, #19, each from its own session). Two of the three changed a
+  recovery source, so the 25-minute run was repeated twice more and the hour-long mutation
+  table three times in all. `CLAUDE.md` now says to review and merge `main` before either
+  long run (owner, on `main`, during this work). With parallel sessions, the order that
+  would have cost one run: review, merge, run, open the pull request at once.
 
 ## Owed
 
