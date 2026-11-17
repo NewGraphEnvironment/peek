@@ -483,6 +483,26 @@ Those fits run `r number_words[n_run]` of the checks, and the survey with covari
 `r number_words[n_extra[["covariates"]]]` more that covariates bring; the goodness-of-fit check is
 not run on them, and how often it rejects is measured apart, below.
 
+```{r state-recovery-guards, include = FALSE}
+# the probability that a site with no detection holds the species, on the surveys inside the range
+sts <- b$states[b$states$kind == "standard", ]
+sts_bias <- max(abs(sts$bias))
+sts_cover <- min(sts$coverage)
+sts_calibration <- max(abs(sts$calibration))
+stopifnot(
+  setequal(sts$design, std$design), all(sts$state == "site"), all(sts$meets_rule), all(sts$n == b$built$reps),
+  sts_bias <= b$bar[["bias"]], sts_cover >= b$bar[["coverage"]], sts_calibration <= b$bar[["bias"]],
+  # the words below: "within 0.02", "at least 9 in 10"
+  b$bar[["bias"]] == 0.02, b$bar[["coverage"]] == 0.9
+)
+```
+
+The answer to "was it here?" was held to the same bar on these surveys. At the sites with no
+detection, the probability the fit gives is on average within `r sprintf("%.3f", sts_bias)` of
+the value the true occupancy and detection give, its interval holds that value at
+`r pct(sts_cover)` of a survey's sites or more, and the sites hold the species as often as the
+probabilities say, to within `r sprintf("%.3f", sts_calibration)`.
+
 ## Where does it break?
 
 ```{r hard-guards, include = FALSE}

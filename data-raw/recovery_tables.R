@@ -5,7 +5,7 @@
 #   Rscript data-raw/recovery_tables.R
 #
 # A table sits between `<!-- table: <model> <which> -->` and `<!-- end table -->`, where
-# <which> is list, designs, flags, gof, starts, penalised or penalised_boundary. A marker for a model
+# <which> is list, designs, flags, gof, starts, states, penalised or penalised_boundary. A marker for a model
 # with no rows stops the script. The flags table lists every check some fits failed, and every check
 # no fit ran, as "not run". The last two read research/recovery_penalised.csv, written by
 # data-raw/recovery_run-penalised.R (peek#23).
@@ -18,7 +18,8 @@ csv <- function(name) {
 }
 sources <- list(
   list = csv("recovery_designs.csv"), designs = csv("recovery.csv"), flags = csv("recovery_flags.csv"),
-  gof = csv("recovery_gof.csv"), starts = csv("recovery_starts.csv"), penalised = csv("recovery_penalised.csv")
+  gof = csv("recovery_gof.csv"), starts = csv("recovery_starts.csv"), penalised = csv("recovery_penalised.csv"),
+  states = csv("recovery_states.csv")
 )
 signed <- function(x) ifelse(is.na(x), "", sprintf("%+.3f", x))
 share <- function(x) ifelse(is.na(x), "", sprintf("%.3f", x))
@@ -98,6 +99,16 @@ tables <- list(
     x <- sources$starts[sources$starts$model == model, ]
     data.frame(design = paste0("`", x$design, "`"), surveys = x$surveys,
                `kept from the data's start` = share(x$kept_from_data), check.names = FALSE)
+  },
+  # The probability that a unit with no detection is in the state the model sums out (peek#20).
+  states = function(model) {
+    x <- sources$states[sources$states$model == model, ]
+    data.frame(
+      design = paste0("`", x$design, "`"), kind = x$kind, truth = sprintf("%.3f", x$truth), bias = signed(x$bias),
+      `MC error` = sprintf("%.3f", x$mcse), coverage = share(x$coverage), calibration = signed(x$calibration),
+      `its MC error` = sprintf("%.3f", x$calibration_mcse), `with no interval` = share(x$blank),
+      `meets the rule` = ifelse(x$meets_rule, "yes", "no"), check.names = FALSE
+    )
   },
   # Bias and coverage of each quantity, unpenalised and at each penalty, weakest first.
   penalised = function(model) {
