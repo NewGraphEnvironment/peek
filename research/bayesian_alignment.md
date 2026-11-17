@@ -173,8 +173,9 @@ arithmetic on the fitted values; its interval is a Wald interval on the logit of
 which is linear in the fitted logits and logs, so it takes the uncertainty of every
 coefficient. Where the boundary check flags the estimate of occupancy or of detection, a site
 with no detection reports no interval, as that estimate reports none; with one occupancy for
-all sites fitted at 1, the value is 1 at every site. In any other fit a site has no interval
-only where its value, or a fitted value behind it, is itself stuck. With one occupancy for all sites its mean over sites is the
+all sites that the search ran to 1, the value is nearly 1 at every site. In any other fit a
+site has no interval where its value, or a fitted value behind it, is itself stuck, or where
+the fit has no covariance. With one occupancy for all sites its mean over sites is the
 estimate again, so the share of surveyed sites occupied would be a new number only with
 covariates or with an interval of its own, and is not reported. Neither book teaches
 occupancy models beyond naming them. The model's other two assumptions, no detection where

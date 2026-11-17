@@ -75,10 +75,13 @@ recovery_designs <- function(model) {
 # with no such unit gives nothing. Then, over surveys: `bias` is the mean of the first less the
 # second, `coverage` the mean share covered (a unit with no interval is not covered), and
 # `calibration` the mean of the first less the share occupied, which is zero when the units
-# given a probability hold the species that often. It has the bias's expectation and more
-# noise: what it adds is a check against the states the simulator drew, with no formula in
-# between. Each has its Monte Carlo standard error. `n` is the surveys counted, and `blank` the
-# mean share of a survey's units with no interval.
+# given a probability hold the species that often. Where a design's `truth` is the probability
+# of the state it calls `occupied`, it has the bias's expectation and more noise, and what it
+# adds is a check against the states the simulator drew, with no formula in between. Where it
+# is not (closure broken: the formula of a model that does not hold, against whether a site was
+# ever used), the two are different questions and can differ in sign. Each has its Monte Carlo
+# standard error. `n` is the surveys counted, and `blank` the mean share of a survey's units
+# with no interval.
 recovery_run <- function(model, design, reps = 1000, seed = 1) {
   if (is.list(design)) {
     d <- design

@@ -748,7 +748,8 @@ test_that("the state's interval is a Wald interval on the logit scale, from the 
   expect_equal(s$lower[u], ref$lower[u], tolerance = 1e-6)
   expect_equal(s$upper[u], ref$upper[u], tolerance = 1e-6)
   # detection's coefficients are part of it: an interval from occupancy's alone is narrower
-  psi_only <- sqrt(rowSums((jac[, seq_len(n_psi)] %*% fit$vcov[seq_len(n_psi), seq_len(n_psi)]) * jac[, seq_len(n_psi)]))
+  i <- seq_len(n_psi)
+  psi_only <- sqrt(rowSums((jac[, i] %*% fit$vcov[i, i]) * jac[, i]))
   expect_true(all(se[u] > psi_only[u]))
 })
 
@@ -814,8 +815,8 @@ test_that("where the boundary check flags psi, a site with no detection keeps it
 test_that("the flag alone takes the interval: no state and no fitted value need be stuck", {
   skip_if_not_installed("unmarked")
   # a large survey with the species nearly everywhere: occupancy is within 0.01 of 1 and well
-  # measured, so the boundary row fails and nothing is stuck. In the two fits above every state
-  # is stuck as well, and would have no interval with or without the flag
+  # measured, so the boundary row fails and nothing is stuck. In the fits before and after this
+  # one every state is stuck as well, and would have no interval with or without the flag
   set.seed(5)
   y <- pk_sim_occupancy(5000, 5, psi = 0.995, p = 0.8)
   fit <- pk_fit_occupancy(y, nsim = 0)
@@ -848,6 +849,94 @@ test_that("a fit flagged by detection alone also reports no interval for a site'
   s <- fit$states$site
   expect_true(all(is.na(s[!s$detected, interval])))
   expect_false(anyNA(s$estimate))
+})
+
+# The rule has an arm for each thing a state is computed from. Each of the next three fits is
+# reached by one arm only, so a rule that lost that arm would show here and nowhere else.
+arms <- function(fit, y, psi = ~1, p = ~1, site = NULL, visit = NULL) {
+  d <- peek:::occupancy_data(y, psi, p, site, visit)
+  raw <- peek:::occupancy_states(d, peek:::occupancy_core(d, d$y, fit$level), fit$level)$site
+  limit <- stats::qnorm(1 - (1 - fit$level) / 2)
+  stuck <- function(x) {
+    z <- peek:::fitted_ratio(x$eta, x$se, 0.01)
+    !is.na(z) & z < limit
+  }
+  inputs <- attr(raw, "inputs")
+  n <- nrow(raw)
+  is_psi <- seq_len(nrow(inputs)) <= n
+  list(
+    own = stuck(attr(raw, "link")),
+    psi = seq_len(n) %in% inputs$row[is_psi & stuck(inputs)],
+    p = seq_len(n) %in% inputs$row[!is_psi & stuck(inputs)]
+  )
+}
+
+test_that("detection's flag alone takes the interval: nothing need be stuck", {
+  skip_if_not_installed("unmarked")
+  # nearly every visit to a site with the species finds it, and that is well measured
+  set.seed(7)
+  y <- pk_sim_occupancy(1000, 5, psi = 0.5, p = 0.995)
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  expect_identical(flagged(fit), "p")
+  s <- fit$states$site
+  u <- !s$detected
+  expect_gt(sum(u), 100)
+  a <- arms(fit, y)
+  expect_false(any(a$own[u] | a$psi[u] | a$p[u]))
+  expect_true(all(is.na(s[u, interval])))
+  expect_false(anyNA(s$estimate))
+})
+
+test_that("a fitted detection that is stuck takes the interval of the states computed from it, and no others", {
+  skip_if_not_installed("unmarked")
+  # the fourth visit never detects the species: its detection is fitted at 0 and not pinned down
+  set.seed(3)
+  obs <- matrix(as.character(rep(1:4, each = 200)), 200, 4)
+  y <- pk_sim_occupancy(200, 4, psi = 0.5, p = c(0.5, 0.5, 0.5, 0))
+  fit <- suppressWarnings(pk_fit_occupancy(y, p = ~obs, visit = list(obs = obs), nsim = 0))
+  expect_length(flagged(fit, "boundary"), 0)
+  expect_identical(flagged(fit, "boundary_fitted"), "p")
+  s <- fit$states$site
+  u <- !s$detected
+  a <- arms(fit, y, p = ~obs, visit = list(obs = obs))
+  # every site had the fourth visit, so every state is computed from that detection, and
+  # neither the state itself nor occupancy is stuck
+  expect_true(all(a$p))
+  expect_false(any(a$own[u] | a$psi[u]))
+  expect_true(all(is.na(s[u, interval])))
+  expect_true(all(s$estimate[u] > 0.01 & s$estimate[u] < 0.99))
+  # leave the fourth visit out at some sites: their states do not depend on it, and keep theirs
+  y[1:60, 4] <- NA
+  fit <- suppressWarnings(pk_fit_occupancy(y, p = ~obs, visit = list(obs = obs), nsim = 0))
+  expect_identical(flagged(fit), "p")
+  s <- fit$states$site
+  u <- !s$detected
+  without <- s$site <= 60
+  expect_gt(sum(u & without), 5)
+  expect_false(anyNA(s[u & without, interval]))
+  expect_true(all(is.na(s[u & !without, interval])))
+})
+
+test_that("a state is held to the rule at the fit's level, not at 95%", {
+  skip_if_not_installed("unmarked")
+  at <- function(level) {
+    set.seed(81)
+    x <- stats::rnorm(300, 10, 1)
+    y <- pk_sim_occupancy(300, 3, psi = stats::plogis(2.5 * (x - 10)), p = 0.4)
+    fit <- pk_fit_occupancy(y, psi = ~ x + I(x^2), site = data.frame(x = x), nsim = 0, level = level)
+    s <- fit$states$site
+    a <- arms(fit, y, psi = ~ x + I(x^2), site = data.frame(x = x))
+    blank <- !s$detected & is.na(s$lower)
+    # the fit's own table agrees with the rule worked out here at that level
+    expect_identical(blank, !s$detected & (a$own | a$psi | a$p))
+    sum(blank)
+  }
+  # a wider interval reaches past one half from further away: measured 0, 6 and 15 sites
+  n50 <- at(0.5)
+  n95 <- at(0.95)
+  n999 <- at(0.999)
+  expect_lt(n50, n95)
+  expect_lt(n95, n999)
 })
 
 test_that("a fit flagged by its fitted values alone blanks the states that are stuck, and keeps the rest", {

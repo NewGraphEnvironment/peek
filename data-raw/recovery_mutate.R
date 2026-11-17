@@ -658,6 +658,41 @@ mutations <- list(
     tests = "pk_fit_occupancy"
   ),
   list(
+    id = "state-flag-psi-only", what = "a site's state keeping its interval where the boundary check flags p",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("parameters = c(\"psi\", \"p\"), inputs = inputs", "parameters = \"psi\", inputs = inputs")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "state-flag-p-only", what = "a site's state keeping its interval where the boundary check flags psi",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("parameters = c(\"psi\", \"p\"), inputs = inputs", "parameters = \"p\", inputs = inputs")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "state-inputs-no-psi", what = "a state keeping its interval where the fitted occupancy behind it is stuck",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "data.frame(row = seq_len(n_site), eta = drop(d$psi$x %*% b_psi),",
+      "data.frame(row = seq_len(n_site), eta = 0 * drop(d$psi$x %*% b_psi),"
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "state-inputs-no-p", what = "a state keeping its interval where a fitted detection behind it is stuck",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("[visits], eta = eta_p[visits],", "[visits], eta = 0 * eta_p[visits],")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "state-level-95", what = "the states held to the rule at 95% whatever the fit's level",
+    file = "R/fit-object.R",
+    edits = list(c(
+      "  limit <- stats::qnorm(1 - (1 - fit$level) / 2)\n  is_stuck", "  limit <- stats::qnorm(0.975)\n  is_stuck"
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
     id = "state-known-blanked", what = "a site with a detection losing its interval at a boundary",
     file = "R/fit-object.R",
     edits = list(c("no_interval(table, !known & (flagged | stuck))", "no_interval(table, flagged | stuck)")),

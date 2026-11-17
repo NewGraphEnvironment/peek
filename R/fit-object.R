@@ -142,8 +142,9 @@ state_checked <- function(table, fit) {
 #' would reach past one half has no interval. `fit$coefficients` keeps what the search returned.
 #' The tables of `fit$states` are held to it too. Where the `boundary` row of a parameter a
 #' state is computed from fails, every unit whose state is estimated has no interval. In any
-#' other fit such a unit has none only where its probability, or a fitted value it is computed
-#' from, is itself stuck. A unit whose data settle its state keeps what it has.
+#' other fit such a unit has none where its probability, or a fitted value it is computed from,
+#' is itself stuck, or where no standard error could be computed. A unit whose data settle its
+#' state keeps what it has.
 #'
 #' @param object,x A fit returned by a `pk_fit_*()` function.
 #' @param newdata A data frame with a column for each covariate the parameter's formula uses,

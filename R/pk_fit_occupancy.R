@@ -44,12 +44,14 @@
 #' At a boundary the table follows the estimates. If the `boundary` row of `psi` or of `p` fails
 #' in `fit$diagnostics`, the row that reads the estimate in `fit$estimates`, every site with no
 #' detection keeps its probability and has no standard error or interval. In any other fit, one
-#' flagged by a `boundary_fitted` row alone included, a site with no detection has none only
-#' where its probability is itself stuck at 0 or 1, or where the fitted `psi` or a fitted `p` it
-#' is computed from is (see [pk_diag_boundary()]); with no covariates that is rare, and the
-#' row's `NA` is the only sign of it. A site with a detection always keeps its 1.
-#' With one `psi` for every site, a fit with occupancy at 1 gives every site a probability of 1,
-#' which says the survey could not tell a missed species from an absent one.
+#' flagged by a `boundary_fitted` row alone included, a site with no detection has none where
+#' its probability is itself stuck at 0 or 1, where the fitted `psi` or a fitted `p` it is
+#' computed from is (see [pk_diag_boundary()]), or where the fit has no covariance to take a
+#' standard error from; with no covariates the first two are rare, and the row's `NA` is the
+#' only sign of them. A site with a detection always keeps its 1.
+#' With one `psi` for every site, a fit whose search ran occupancy to 1 gives every site a
+#' probability of nearly 1, which says the survey could not tell a missed species from an absent
+#' one.
 #'
 #' # Covariates
 #'
