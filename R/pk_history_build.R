@@ -1,0 +1,202 @@
+#' Build a detection history
+#'
+#' Turns a table of detection records into the history a fit takes: one row per site, one
+#' column per visit, 1 where the taxon was detected, 0 where the visit was made and it was
+#' not, and `NA` where no visit was made or the visit cannot say. The result goes straight
+#' into [pk_fit_occupancy()].
+#'
+#' @section What a visit is:
+#' A fit needs the same site looked at more than once. What counts as one look is a choice,
+#' made with `visit`:
+#' \itemize{
+#'   \item `"visit"`: rows are sites and columns are the table's visits, such as the water
+#'     samples taken at a pond. A visit's replicates are read together.
+#'   \item `"replicate"`: rows are a site on one visit and columns are that visit's
+#'     replicates, such as the passes of one electrofishing visit or the PCR replicates of one
+#'     water sample.
+#'   \item A whole number of days: rows are sites and columns are consecutive periods of
+#'     that length, such as weeks of camera days. Periods are counted from midnight UTC on the
+#'     survey's first day, the same for every site, and a column is named by the date it
+#'     begins. A site has a visit wherever a unit was out for any part of the period, so a
+#'     site's first and last visits can hold less looking than the rest: add up the days
+#'     [pk_effort_tally()] gives with `by = "day"` to see how much. Each detection goes to the
+#'     period its `time` falls in, but for one on the instant its unit ended, where that
+#'     instant also begins a period: it stays in the unit's last period.
+#' }
+#'
+#' @section What a cell holds:
+#' Each survey unit says one of three things about the taxon: detected (a row for it with
+#' `detected` 1), unknown (a row for it with `detected` `NA`, or no row for it in a unit whose
+#' no-taxon row is `NA`), or not detected (anything else: the unit is in the table, so it was
+#' surveyed). A cell that takes in more than one unit is 1 if any of them detected the
+#' taxon, otherwise `NA` if any is unknown, otherwise 0. A cell with no unit is `NA`.
+#'
+#' So a zero is never read from silence. A species that an assay did not test for, or that a
+#' catch code hides, needs an `NA` row in the table: see [pk_records_check()].
+#'
+#' @section Order:
+#' Rows are in the text order of the site names, and that is the order a `site` covariate
+#' table must be in; with `visit = "replicate"` a site's visits follow in the order below.
+#' Visits are in time order where their units have a `start`; visits that share one, or have
+#' none, are ordered by their label, as numbers where every label is a number and as text
+#' otherwise. Replicates are ordered by their label alone, so pass 2 is the second column at
+#' every site.
+#'
+#' @param x A data frame of detection records from one survey: see [pk_records_check()],
+#'   which is run first.
+#' @param taxon The taxon to build the history for, as the table writes it. One string. A
+#'   taxon the table never names gives a warning, since a misspelt name and a species never
+#'   seen look the same.
+#' @param visit What one visit is: `"visit"`, `"replicate"`, or a whole number of days, 1 or
+#'   more. Default `"visit"`.
+#'
+#' @return An integer matrix of 0, 1 and `NA`, with one row per site (or per site and visit,
+#'   named `site / visit`, for `visit = "replicate"`) and one column per visit.
+#'
+#' @seealso [pk_fit_occupancy()], [pk_records_check()], [pk_effort_tally()]
+#' @export
+#' @examples
+#' x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))
+#'
+#' # weeks of camera days as the visits
+#' y <- pk_history_build(x, taxon = "Odocoileus hemionus", visit = 7)
+#' y
+#'
+#' # the same records, cut into fortnights
+#' pk_history_build(x, taxon = "Odocoileus hemionus", visit = 14)
+#'
+#' if (requireNamespace("unmarked", quietly = TRUE)) {
+#'   fit <- pk_fit_occupancy(y, nsim = 0)
+#'   fit$estimates
+#' }
+pk_history_build <- function(x, taxon, visit = "visit") {
+  chk::chk_string(taxon)
+  if (is.character(visit)) {
+    chk::chk_string(visit)
+    chk::chk_subset(visit, c("visit", "replicate"))
+  } else {
+    chk::chk_whole_number(visit)
+    chk::chk_gte(visit, 1)
+    chk::chk_lt(visit, Inf)
+    # the check lets a number through that is whole to eight figures; the periods are cut
+    # with the whole number it stands for
+    visit <- round(visit)
+  }
+  x <- pk_records_check(x)
+  if (!nrow(x)) {
+    return(matrix(integer(), 0L, 0L))
+  }
+  if (length(unique(x$survey)) > 1L) {
+    chk::abort_chk("`x` holds ", length(unique(x$survey)), " surveys. Build a history for one survey at a time.")
+  }
+  if (!taxon %in% x$taxon) {
+    warning("No row of `x` names the taxon \"", taxon, "\", so the history holds no detection.", call. = FALSE)
+  }
+
+  # what each survey unit says about the taxon
+  key <- records_unit_key(x)
+  ui <- match(key, unique(key))
+  u <- x[!duplicated(key), c("site", "visit", "replicate", "start", "end")]
+  n_unit <- nrow(u)
+  mine <- x$taxon %in% taxon
+  among <- function(rows) seq_len(n_unit) %in% ui[rows]
+  detected <- mine & x$detected %in% 1L
+  blank <- is.na(x$taxon)
+  silent <- rep(0L, n_unit)
+  silent[ui[blank]] <- x$detected[blank]
+  # where the unit did not detect it: unknown if it says so, else what its silence means
+  rest <- ifelse(among(mine & is.na(x$detected)), NA_integer_, ifelse(among(mine & x$detected %in% 0L), 0L, silent))
+  state <- ifelse(among(detected), 1L, rest)
+
+  if (is.numeric(visit)) {
+    return(history_by_days(x, u, ui, detected, rest, visit, taxon))
+  }
+  if (visit == "visit") {
+    return(history_fill(u$site, u$visit, state, history_sorted(u$site), history_order(u$visit, u$start)))
+  }
+  if (anyNA(u$replicate)) {
+    chk::abort_chk(
+      sum(is.na(u$replicate)), " of ", n_unit, " survey units have no `replicate`, so a visit's replicates cannot be ",
+      "its columns. Use `visit = \"visit\"` or a number of days."
+    )
+  }
+  visits <- history_order(u$visit, u$start)
+  pair <- unique(u[c("site", "visit")])
+  pair <- pair[order(pair$site, match(pair$visit, visits), method = "radix"), ]
+  # rows are keyed apart from their names, so a " / " inside a site or visit joins nothing
+  key <- function(site, visit) paste(site, visit, sep = "\002")
+  out <- history_fill(
+    key(u$site, u$visit), u$replicate, state, key(pair$site, pair$visit), history_order(u$replicate)
+  )
+  rownames(out) <- paste(pair$site, pair$visit, sep = " / ")
+  out
+}
+
+# The history with consecutive periods of `days` as its visits.
+history_by_days <- function(x, u, ui, detected, rest, days, taxon) {
+  begin <- as.numeric(u$start)
+  finish <- as.numeric(u$end)
+  if (anyNA(begin)) {
+    chk::abort_chk(
+      "Visits of ", days, " days are cut from `start` and `end`, and ", sum(is.na(begin)), " of ", nrow(u),
+      " survey units have none. Use `visit = \"visit\"` or `\"replicate\"`."
+    )
+  }
+  origin <- floor(min(begin) / 86400) * 86400
+  # how many periods after the origin a time falls
+  since <- function(t) (t - origin) / 86400 / days
+  # the periods each unit was out in: from its first, to the last it reached before ending
+  first <- floor(since(begin))
+  last <- pmax(first, ceiling(since(finish)) - 1)
+  n <- last - first + 1
+  i <- rep(seq_len(nrow(u)), n)
+  period <- first[i] + sequence(n) - 1
+
+  d <- which(detected)
+  at <- floor(since(as.numeric(x$time[d])))
+  untimed <- is.na(at)
+  if (any(untimed & n[ui[d]] > 1)) {
+    chk::abort_chk(
+      sum(untimed & n[ui[d]] > 1), " detections of \"", taxon, "\" have no `time`, in survey units that span ",
+      "more than one visit of ", days, " days, so they cannot be placed in one."
+    )
+  }
+  at[untimed] <- first[ui[d]][untimed]
+  # a detection on the instant its unit ended belongs to the unit's last period
+  at <- pmin(at, last[ui[d]])
+  state <- ifelse(paste(i, period) %in% paste(ui[d], at), 1L, rest[i])
+  cols <- seq(0, max(period))
+  names(cols) <- format(as.Date(origin / 86400 + cols * days, origin = "1970-01-01"))
+  out <- history_fill(u$site[i], period, state, history_sorted(u$site), cols)
+  colnames(out) <- names(cols)
+  out
+}
+
+# Distinct values in text order, the same in every locale.
+history_sorted <- function(v) sort(unique(v), method = "radix")
+
+# The distinct labels of a visit or replicate, in order: by the earliest `start` of the units
+# that carry them where `start` is given, then by the label, as numbers where every label is
+# one and as text otherwise. The order does not depend on the order of the table's rows.
+history_order <- function(label, start = NULL) {
+  labels <- history_sorted(label)
+  when <- if (is.null(start)) rep(NA_real_, length(label)) else as.numeric(start)
+  earliest <- vapply(labels, function(l) {
+    v <- when[label == l]
+    if (all(is.na(v))) Inf else min(v, na.rm = TRUE)
+  }, numeric(1))
+  number <- suppressWarnings(as.numeric(labels))
+  tie <- if (anyNA(number)) seq_along(labels) else rank(number, ties.method = "first")
+  labels[order(earliest, tie)]
+}
+
+# A rows x cols matrix from one state per unit: 1 if any unit in the cell detected the taxon,
+# otherwise NA if any is unknown, otherwise 0; NA where the cell has no unit.
+history_fill <- function(row, col, state, rows, cols) {
+  out <- matrix(NA_integer_, length(rows), length(cols), dimnames = list(rows, as.character(cols)))
+  cell <- (match(col, cols) - 1L) * length(rows) + match(row, rows)
+  hit <- tapply(state %in% 1L, cell, any)
+  unknown <- tapply(is.na(state), cell, any)
+  out[as.integer(names(hit))] <- ifelse(hit, 1L, ifelse(unknown, NA_integer_, 0L))
+  out
+}

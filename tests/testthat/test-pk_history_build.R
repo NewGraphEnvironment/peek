@@ -1,0 +1,284 @@
+# A history with nothing but its cells: no `truth`, no names.
+bare <- function(y) {
+  attr(y, "truth") <- NULL
+  unname(y)
+}
+
+test_that("a history written out as records is built back cell for cell", {
+  set.seed(11)
+  y <- pk_sim_occupancy(30, 12, psi = 0.6, p = 0.4, missing = 0.2)
+  x <- records_from_history(y)
+  expect_true(anyNA(y))
+  expect_identical(nrow(unique(x[c("site", "visit")])), sum(!is.na(y)))
+  h <- pk_history_build(x, taxon = "deer")
+  expect_identical(bare(h), bare(y))
+  expect_type(h, "integer")
+  expect_identical(rownames(h), sprintf("site%03d", 1:30))
+  expect_identical(colnames(h), as.character(1:12))
+  # the other taxon: seen where the helper wrote it, on a visit that did not detect deer
+  odd <- (row(y) + col(y)) %% 2 == 1
+  expect_identical(bare(pk_history_build(x, taxon = "bear")), bare(ifelse(y == 0L & odd, 1L, 0L * y)))
+  # the same answer with each visit's day as the visit
+  d <- pk_history_build(x, taxon = "deer", visit = 1)
+  expect_identical(bare(d), bare(y))
+  expect_identical(colnames(d)[c(1, 12)], c("2024-06-03", "2024-06-14"))
+})
+
+test_that("the history built is the one the fit takes, and gives the same estimates", {
+  skip_if_not_installed("unmarked")
+  set.seed(12)
+  y <- pk_sim_occupancy(80, 5, psi = 0.6, p = 0.4, missing = 0.1)
+  h <- pk_history_build(records_from_history(y), taxon = "deer")
+  expect_identical(pk_fit_occupancy(h, nsim = 0)$estimates, pk_fit_occupancy(y, nsim = 0)$estimates)
+})
+
+test_that("a unit says detected, not detected or unknown, and no unit says nothing", {
+  x <- rbind(
+    pass("1", taxon = "trout", detected = 1L, count = 4),
+    pass("2", taxon = "trout", detected = 0L),
+    # another code on the pass hides trout
+    pass("3", taxon = c("trout", "char"), detected = c(NA, 1L)),
+    # no catch record at all
+    pass("4", detected = NA),
+    # "no fish caught"
+    pass("5"),
+    # only another species caught: trout was looked for and not found
+    pass("6", taxon = "char", detected = 1L),
+    # trout looked for and not found, on a pass that cannot speak for anything else
+    pass("7", taxon = c("trout", NA), detected = c(0L, NA)),
+    pass(c("1", "2"), visit = "v2", taxon = "char", detected = 1L)
+  )
+  h <- pk_history_build(x, taxon = "trout", visit = "replicate")
+  expect_identical(dimnames(h), list(c("a / v1", "a / v2"), as.character(1:7)))
+  expect_identical(unname(h[1, ]), c(1L, 0L, NA, NA, 0L, 0L, 0L))
+  expect_identical(unname(h[2, ]), c(0L, 0L, NA, NA, NA, NA, NA))
+  expect_identical(
+    unname(pk_history_build(x, taxon = "char", visit = "replicate")[1, ]), c(0L, 0L, 1L, NA, 0L, 1L, NA)
+  )
+  # a unit that detected the taxon and also says it cannot be sure of it: detected
+  both <- rbind(
+    rec(time = utc("2024-06-04 05:00:00"), taxon = "deer", detected = 1L), rec(taxon = "deer", detected = NA)
+  )
+  expect_identical(unname(pk_history_build(both, taxon = "deer")[1, ]), 1L)
+})
+
+test_that("a visit's replicates are read together: any detection, else any unknown, else none", {
+  pcr <- function(site, results, visit = "s1") {
+    rec(site = site, visit = visit, replicate = as.character(seq_along(results)), start = utc(NA_character_),
+        end = utc(NA_character_), effort = NA_real_, effort_unit = NA_character_, taxon = "goby",
+        detected = results)
+  }
+  x <- rbind(
+    pcr("a", c(0L, 1L, NA)), pcr("b", c(0L, 0L, 0L)), pcr("c", c(0L, NA, 0L)), pcr("d", c(NA, NA, NA)),
+    pcr("a", c(0L, 0L), visit = "s2")
+  )
+  h <- pk_history_build(x, taxon = "goby")
+  expect_identical(dimnames(h), list(c("a", "b", "c", "d"), c("s1", "s2")))
+  expect_identical(unname(h[, "s1"]), c(1L, 0L, NA, NA))
+  expect_identical(unname(h[, "s2"]), c(0L, NA, NA, NA))
+  # by replicate, a sample with fewer PCRs is NA where it has none
+  r <- pk_history_build(x, taxon = "goby", visit = "replicate")
+  expect_identical(rownames(r), c("a / s1", "a / s2", "b / s1", "c / s1", "d / s1"))
+  expect_identical(unname(r["a / s2", ]), c(0L, 0L, NA))
+})
+
+test_that("columns are in time order, then in the order of their labels, whatever the row order", {
+  set.seed(13)
+  # numbers as labels: 10 comes after 9, not after 1
+  x <- pass(as.character(1:12), taxon = "trout", detected = rep(c(1L, 0L), 6))
+  h <- pk_history_build(x[sample.int(12), ], taxon = "trout", visit = "replicate")
+  expect_identical(colnames(h), as.character(1:12))
+  expect_identical(unname(h[1, ]), rep(c(1L, 0L), 6))
+  # text labels in text order
+  x <- pass(c("C", "A", "B"), taxon = "trout", detected = c(1L, 0L, NA))
+  expect_identical(pk_history_build(x, taxon = "trout", visit = "replicate")[1, ], c(A = 0L, B = NA, C = 1L))
+  # replicates are ordered by label alone: pass 2 is the second column, whenever it was fished
+  x <- rbind(
+    pass("2", taxon = "trout", detected = 1L),
+    rec(replicate = "1", start = utc("2024-06-05 00:00:00"), end = utc("2024-06-05 00:00:00"), effort = 300,
+        effort_unit = "s", taxon = "trout", detected = 0L)
+  )
+  expect_identical(pk_history_build(x, taxon = "trout", visit = "replicate")[1, ], c(`1` = 0L, `2` = 1L))
+  # a site's visits are rows in the order they were made, not the order of their names
+  x <- rbind(
+    pass("1", visit = "a", taxon = "trout", detected = 1L),
+    rec(visit = "z", replicate = "1", start = utc("2024-05-01 00:00:00"), end = utc("2024-05-01 00:00:00"),
+        effort = 300, effort_unit = "s", taxon = "trout", detected = 0L)
+  )
+  expect_identical(pk_history_build(x, taxon = "trout", visit = "replicate")[, 1], c(`a / z` = 0L, `a / a` = 1L))
+  # a " / " inside a name joins no two rows
+  x <- rbind(
+    pass("1", visit = "c", taxon = "trout", detected = 1L)[rep(1, 2), ],
+    pass("1", visit = "b / c", taxon = "trout", detected = 0L)
+  )
+  x$site[2] <- "a / b"
+  h <- pk_history_build(x, taxon = "trout", visit = "replicate")
+  expect_identical(dim(h), c(3L, 1L))
+  expect_identical(unname(h[, 1]), c(0L, 1L, 1L))
+  # a set of labels that are not all numbers is ordered as text
+  x <- pass(c("b", "10", "2"), taxon = "trout", detected = 0L)
+  expect_identical(colnames(pk_history_build(x, taxon = "trout", visit = "replicate")), c("10", "2", "b"))
+  # a visit is placed by the earliest start any site gives it
+  x <- rbind(
+    camera("a", "2024-06-01 00:00:00", "2024-06-02 00:00:00", visit = "late"),
+    camera("b", "2024-07-30 00:00:00", "2024-07-31 00:00:00", visit = "late"),
+    camera("a", "2024-06-15 00:00:00", "2024-06-16 00:00:00", visit = "early"),
+    camera("b", "2024-06-15 00:00:00", "2024-06-16 00:00:00", visit = "early")
+  )
+  expect_warning(h <- pk_history_build(x, taxon = "deer"), "No row of `x` names")
+  expect_identical(colnames(h), c("late", "early"))
+  # a start beats a label
+  x <- rbind(
+    rec(visit = "z", start = utc("2024-06-03 00:00:00"), end = utc("2024-06-04 00:00:00"), effort = 1),
+    rec(visit = "a", start = utc("2024-06-10 00:00:00"), end = utc("2024-06-11 00:00:00"), effort = 1,
+        time = utc("2024-06-10 05:00:00"), taxon = "deer", detected = 1L)
+  )
+  expect_identical(pk_history_build(x, taxon = "deer")[1, ], c(z = 0L, a = 1L))
+})
+
+test_that("rows are the sites in text order, whatever order the table is in", {
+  x <- rbind(camera("site10", "2024-06-03 00:00:00", "2024-06-10 00:00:00"),
+             camera("Site2", "2024-06-03 00:00:00", "2024-06-10 00:00:00"),
+             camera("site1", "2024-06-03 00:00:00", "2024-06-10 00:00:00", "2024-06-05 12:00:00"))
+  h <- pk_history_build(x, taxon = "deer", visit = 7)
+  expect_identical(rownames(h), c("Site2", "site1", "site10"))
+  expect_identical(unname(h[, 1]), c(0L, 1L, 0L))
+})
+
+test_that("visits of a number of days are cut from midnight UTC on the survey's first day", {
+  x <- rbind(
+    # out three weeks from 16:00 on the first day: seen in the first and third weeks
+    camera("a", "2024-06-03 16:00:00", "2024-06-24 16:00:00", c("2024-06-04 02:00:00", "2024-06-18 23:00:00")),
+    # out for the second week only, taken down as the third begins
+    camera("b", "2024-06-10 00:00:00", "2024-06-17 00:00:00"),
+    # swapped half way through the second week; seen by the second camera
+    camera("c", "2024-06-03 00:00:00", "2024-06-13 12:00:00", visit = "c-1"),
+    camera("c", "2024-06-13 12:00:00", "2024-06-17 00:00:00", "2024-06-16 08:00:00", visit = "c-2"),
+    # a camera that failed: its unit cannot say
+    rec(site = "d", visit = "d-1", start = utc("2024-06-03 00:00:00"), end = utc("2024-06-10 00:00:00"),
+        detected = NA)
+  )
+  h <- pk_history_build(x, taxon = "deer", visit = 7)
+  expect_identical(colnames(h), c("2024-06-03", "2024-06-10", "2024-06-17", "2024-06-24"))
+  expect_identical(unname(h["a", ]), c(1L, 0L, 1L, 0L))
+  expect_identical(unname(h["b", ]), c(NA, 0L, NA, NA))
+  expect_identical(unname(h["c", ]), c(0L, 1L, NA, NA))
+  expect_identical(unname(h["d", ]), c(NA_integer_, NA, NA, NA))
+  # a unit's own row for the taxon speaks for the periods it did not detect it in: a camera
+  # that saw deer in its first week and could not tell them from elk after that
+  unsure <- rbind(
+    camera("e", "2024-06-03 00:00:00", "2024-06-17 00:00:00", "2024-06-04 05:00:00"),
+    rec(site = "e", visit = "e-1", start = utc("2024-06-03 00:00:00"), end = utc("2024-06-17 00:00:00"),
+        taxon = "deer", detected = NA)
+  )
+  expect_identical(unname(pk_history_build(unsure, taxon = "deer", visit = 7)[1, ]), c(1L, NA))
+  # seen on the instant a camera was swapped, which is also where a week ends: the detection
+  # stays with the camera that made it, in the week that was ending
+  swap <- rbind(
+    camera("f", "2024-06-03 00:00:00", "2024-06-10 00:00:00", "2024-06-10 00:00:00", visit = "f-1"),
+    camera("f", "2024-06-10 00:00:00", "2024-06-17 00:00:00", visit = "f-2")
+  )
+  expect_identical(unname(pk_history_build(swap, taxon = "deer", visit = 7)[1, ]), c(1L, 0L))
+  # one camera set at 16:00: its weeks still run from midnight on its first day, so its three
+  # weeks out reach into a fourth
+  alone <- pk_history_build(x[x$site == "a", ], taxon = "deer", visit = 7)
+  expect_identical(colnames(alone), c("2024-06-03", "2024-06-10", "2024-06-17", "2024-06-24"))
+  expect_identical(unname(alone[1, ]), c(1L, 0L, 1L, 0L))
+  # a number that is 7 to all but its last digit cuts the same weeks as 7
+  expect_false(0.07 * 100 == 7)
+  expect_identical(pk_history_build(x, taxon = "deer", visit = 0.07 * 100), h)
+  # a visit longer than the survey is one column, named by the survey's first day
+  expect_identical(colnames(pk_history_build(x, taxon = "deer", visit = 1e308)), "2024-06-03")
+  # the same cameras by fortnight
+  h14 <- pk_history_build(x, taxon = "deer", visit = 14)
+  expect_identical(colnames(h14), c("2024-06-03", "2024-06-17"))
+  expect_identical(unname(h14["a", ]), c(1L, 1L))
+  expect_identical(unname(h14["c", ]), c(1L, NA))
+  # a camera that failed beside one that did not: the period is unknown, never empty
+  both <- rbind(x, camera("d", "2024-06-03 00:00:00", "2024-06-10 00:00:00", visit = "d-2"))
+  expect_identical(unname(pk_history_build(both, taxon = "deer", visit = 7)["d", ]), c(NA_integer_, NA, NA, NA))
+})
+
+test_that("a detection is placed by its time, on any machine, and one at a unit's end stays in it", {
+  x <- rbind(
+    # Sunday 23:30 UTC, the last half hour of the first week
+    camera("a", "2024-06-03 00:00:00", "2024-06-17 00:00:00", "2024-06-09 23:30:00"),
+    # seen on the instant the camera came down, which is also the instant a week ends
+    camera("b", "2024-06-03 00:00:00", "2024-06-10 00:00:00", "2024-06-10 00:00:00")
+  )
+  local({
+    old <- Sys.getenv("TZ", unset = NA)
+    on.exit(if (is.na(old)) Sys.unsetenv("TZ") else Sys.setenv(TZ = old))
+    for (tz in c("UTC", "America/Vancouver", "Pacific/Auckland")) {
+      Sys.setenv(TZ = tz)
+      h <- pk_history_build(x, taxon = "deer", visit = 7)
+      expect_identical(colnames(h), c("2024-06-03", "2024-06-10"), label = tz)
+      expect_identical(unname(h["a", ]), c(1L, 0L), label = tz)
+      expect_identical(unname(h["b", ]), c(1L, NA), label = tz)
+    }
+  })
+})
+
+test_that("a detection with no time is placed only where its unit holds one visit", {
+  x <- rec(end = utc("2024-06-10 00:00:00"), effort = 7, taxon = "deer", detected = 1L)
+  expect_identical(unname(pk_history_build(x, taxon = "deer", visit = 7)[1, ]), 1L)
+  # in a unit that begins in the survey's second week, it is a detection in that week
+  later <- rbind(x, rec(site = "b", start = utc("2024-06-10 00:00:00"), end = utc("2024-06-17 00:00:00"),
+                        effort = 7, taxon = "deer", detected = 1L))
+  expect_identical(unname(pk_history_build(later, taxon = "deer", visit = 7)["b", ]), c(NA, 1L))
+  expect_error(
+    pk_history_build(x, taxon = "deer", visit = 2),
+    "1 detections of \"deer\" have no `time`, in survey units that span more than one visit of 2 days", fixed = TRUE
+  )
+})
+
+test_that("a taxon the table never names gives a warning and a history with no detection", {
+  x <- rbind(camera("a", "2024-06-03 00:00:00", "2024-06-10 00:00:00", "2024-06-05 12:00:00"),
+             rec(site = "b", detected = NA))
+  expect_warning(h <- pk_history_build(x, taxon = "Deer"), "No row of `x` names the taxon \"Deer\"", fixed = TRUE)
+  expect_identical(unname(h[, 1]), c(0L, NA))
+  expect_no_warning(pk_history_build(x, taxon = "deer"))
+})
+
+test_that("a history holds only 0, 1 and NA, and a table with no rows gives an empty one", {
+  set.seed(14)
+  x <- records_from_history(pk_sim_occupancy(15, 4, psi = 0.5, p = 0.5, missing = 0.3))
+  for (visit in list("visit", 1, 2)) {
+    h <- pk_history_build(x, taxon = "deer", visit = visit)
+    expect_true(is.matrix(h) && is.integer(h))
+    expect_true(all(h %in% c(0L, 1L, NA)))
+    expect_null(attr(h, "truth"))
+  }
+  none <- pk_history_build(rec()[0, ], taxon = "deer")
+  expect_identical(dim(none), c(0L, 0L))
+  expect_type(none, "integer")
+})
+
+test_that("what a history cannot be built from is refused, saying why", {
+  x <- rbind(rec(), rec(survey = "t"))
+  expect_error(pk_history_build(x, taxon = "deer"), "holds 2 surveys", fixed = TRUE)
+  expect_error(
+    pk_history_build(
+      rbind(rec(), pass("1", visit = "v2", taxon = "deer", detected = 0L)), taxon = "deer", visit = "replicate"
+    ),
+    "1 of 2 survey units have no `replicate`", fixed = TRUE
+  )
+  undated <- rec(start = utc(NA_character_), end = utc(NA_character_), taxon = "deer", detected = 0L)
+  expect_error(pk_history_build(undated, taxon = "deer", visit = 7), "1 of 1 survey units have none", fixed = TRUE)
+  expect_error(pk_history_build(rec(site = NA_character_), taxon = "deer"), "is not a detection-record table")
+  expect_error(pk_history_build(rec(), taxon = c("deer", "bear")), "taxon")
+  expect_error(pk_history_build(rec(), taxon = NA_character_), "taxon")
+  deer <- rec(taxon = "deer", detected = 0L)
+  expect_error(pk_history_build(deer, taxon = "deer", visit = "week"), "`visit` must match", fixed = TRUE)
+  # also on a table whose units all have a replicate, where "week" could be read as "replicate"
+  expect_error(
+    pk_history_build(pass("1", taxon = "deer", detected = 0L), taxon = "deer", visit = "week"),
+    "`visit` must match", fixed = TRUE
+  )
+  expect_error(pk_history_build(deer, taxon = "deer", visit = c("visit", "replicate")), "`visit` must be a string")
+  expect_error(pk_history_build(deer, taxon = "deer", visit = 0), "`visit` must be greater than or equal to 1")
+  expect_error(pk_history_build(deer, taxon = "deer", visit = 0.5), "`visit` must be a whole number")
+  expect_error(pk_history_build(deer, taxon = "deer", visit = 1.5), "`visit` must be a whole number")
+  expect_error(pk_history_build(deer, taxon = "deer", visit = Inf), "`visit` must be less than Inf")
+  expect_error(pk_history_build(deer, taxon = "deer", visit = c(7, 14)), "`visit` must be a whole number")
+})
