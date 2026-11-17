@@ -711,6 +711,11 @@ mutations <- list(
     tests = "pk_fit_occupancy"
   ),
   list(
+    id = "state-unnamed", what = "the state table put on the fit with no name", file = "R/pk_fit_occupancy.R",
+    edits = list(c("list(site = structure(table,", "list(structure(table,")),
+    tests = "fit-object|pk_fit_occupancy"
+  ),
+  list(
     id = "states-detected-counted", what = "the harness counting units with a detection among the states",
     file = "R/recovery.R",
     edits = list(c("  x <- x[!x$detected, , drop = FALSE]\n", "")),
@@ -745,6 +750,16 @@ mutations <- list(
     id = "states-not-returned", what = "a run never returning a design's states", file = "R/recovery.R",
     edits = list(c("  if (is.function(d$states)) out$states <- states_summary(do.call(rbind, units))\n", "")),
     tests = "recovery$|recovery-occupancy|recovery-bundle"
+  ),
+  list(
+    id = "states-always-returned", what = "a run giving a design with no states an empty table of them",
+    file = "R/recovery.R",
+    edits = list(
+      c("  if (is.function(d$states)) out$states <- states_summary(do.call(rbind, units))\n",
+        "  out$states <- states_summary(do.call(rbind, units))\n"),
+      c("  if (is.null(x)) return(NULL)\n", "  if (is.null(x)) return(data.frame())\n")
+    ),
+    tests = "recovery$"
   ),
   list(
     id = "design-state-first-visit", what = "closure's state read at the first visit, not as ever used",
