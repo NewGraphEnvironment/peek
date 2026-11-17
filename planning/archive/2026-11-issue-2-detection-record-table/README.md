@@ -72,8 +72,8 @@ bag fetches names and peek joins a file.
 
 - `data-raw/logs/recovery_run/20261117_recovery_*`: the recovery run and the full mutation
   table on the code as merged with #22, #23 and #19.
-- `data-raw/logs/bayesian_alignment/20261116_bayesian_alignment_check.txt`: the alignment
-  check, re-run after `R/` changed: PASS, no `file:line` moved.
+- `data-raw/logs/bayesian_alignment/20261117_bayesian_alignment_check.txt`: the alignment
+  check on the merged tree: PASS, no `file:line` to correct.
 - `review-plan.md`, `review-round1.md` to `review-round4.md`, `review-enumeration-arguments.md`,
   `review-close.md` in this directory.
 
