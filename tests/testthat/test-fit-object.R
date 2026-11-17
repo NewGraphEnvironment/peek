@@ -144,3 +144,16 @@ test_that("predict() takes its own level on a sound fit", {
   expect_gt(narrow$lower, wide$lower)
   expect_lt(narrow$upper, wide$upper)
 })
+
+test_that("a fit carries its unseen states as a named list of tables", {
+  skip_if_not_installed("unmarked")
+  fit <- fit_plain()
+  expect_true("states" %in% names(fit))
+  expect_type(fit$states, "list")
+  expect_false(is.data.frame(fit$states))
+  expect_true(length(fit$states) > 0 && !is.null(names(fit$states)) && all(nzchar(names(fit$states))))
+  for (s in fit$states) {
+    expect_s3_class(s, "data.frame")
+    expect_true(all(c("estimate", "se", "lower", "upper") %in% names(s)))
+  }
+})

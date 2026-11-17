@@ -47,6 +47,11 @@ It does not say an estimate is sound: a survey too small for the model can pass 
 check and still give an estimate that runs high.
 \item \code{fit$loglik} and \code{fit$aic}: the log-likelihood and Akaike's information criterion, for
 comparing fits of different formulas to the same data.
+\item \code{fit$states}: a list with one table for each state the model cannot see and sums out,
+such as whether a site holds the species. A table has one row per unit, with the
+probability of the state given that unit's data (\code{estimate}) and its \code{se}, \code{lower} and
+\code{upper}. A unit whose data settle its state has 1, with no uncertainty. Each model's page
+says which tables it has.
 }
 
 \code{predict()} returns the same kind of table for covariate values you choose.
@@ -58,6 +63,11 @@ estimate the boundary check flags (\code{\link[=pk_diag_boundary]{pk_diag_bounda
 a boundary is where its search stopped. \code{predict()} holds each value it returns to the same
 rule: one within the check's distance of 0 or 1 whose interval, at the level asked for,
 would reach past one half has no interval. \code{fit$coefficients} keeps what the search returned.
+The tables of \code{fit$states} are held to it too. Where the \code{boundary} row of a parameter a
+state is computed from fails, every unit whose state is estimated has no interval. In any
+other fit such a unit has none where its probability, or a fitted value it is computed from,
+is itself stuck, or where no standard error could be computed. A unit whose data settle its
+state keeps what it has.
 }
 \examples{
 \dontshow{if (requireNamespace("unmarked", quietly = TRUE)) withAutoprint(\{ # examplesIf}

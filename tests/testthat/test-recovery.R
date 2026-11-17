@@ -158,3 +158,100 @@ test_that("a model's designs are found by its name, and an unknown name is refus
   expect_error(peek:::recovery_designs("nonesuch"), "nonesuch")
   expect_error(peek:::recovery_run("occupancy", "nonesuch", reps = 1), "nonesuch")
 })
+
+# The unseen state in the harness (peek#20). A design may say what each unit's state was and
+# what the fit gave it; the run then holds the units with no detection, survey by survey. Here
+# every survey has ten such sites, three of them occupied, with a true probability of 0.3 and
+# an estimate of 0.3 + shift + the survey's error, and five detected sites that are known.
+stub_states <- function(shift = 0, half_width = stats::qnorm(0.975), none_every = 0, no_interval_every = 0) {
+  d <- stub_design(half_width = 100)
+  d$states <- function(fit, sim) {
+    undetected <- if (none_every && sim$i %% none_every == 0) 0L else 10L
+    est <- 0.3 + shift + sim$x
+    blank <- no_interval_every && sim$i %% no_interval_every == 0
+    data.frame(
+      state = "site", detected = rep(c(FALSE, TRUE), c(undetected, 5L)),
+      truth = rep(c(0.3, 1), c(undetected, 5L)), estimate = rep(c(est, 1), c(undetected, 5L)),
+      lower = rep(c(if (blank) NA_real_ else est - half_width, 1), c(undetected, 5L)),
+      upper = rep(c(if (blank) NA_real_ else est + half_width, 1), c(undetected, 5L)),
+      occupied = c(rep(c(TRUE, FALSE), c(3L, 7L))[seq_len(undetected)], rep(TRUE, 5L))
+    )
+  }
+  d
+}
+
+test_that("a design with no states returns none, and its summary is as it was", {
+  r <- peek:::recovery_run("stub", stub_design(), reps = 50, seed = 1)
+  expect_null(r$states)
+  with <- peek:::recovery_run("stub", stub_states(), reps = 50, seed = 1)
+  plain <- peek:::recovery_run("stub", stub_design(half_width = 100), reps = 50, seed = 1)
+  expect_identical(with$summary, plain$summary)
+  expect_identical(with$flags, plain$flags)
+})
+
+test_that("an unbiased state with a true 95% interval is reported as that, over the units with no detection", {
+  s <- peek:::recovery_run("stub", stub_states(), reps = 4000, seed = 11)$states
+  expect_named(s, c("state", "truth", "mean", "bias", "mcse", "coverage", "calibration", "calibration_mcse", "blank",
+                    "n"))
+  # the survey's error is the only noise in either, so the two standard errors are one number
+  expect_equal(s$calibration_mcse, s$mcse)
+  expect_identical(s$blank, 0)
+  expect_identical(s$state, "site")
+  expect_identical(s$n, 4000L)
+  expect_equal(s$truth, 0.3)
+  expect_lt(abs(s$bias), 4 / sqrt(4000))
+  expect_lt(abs(s$mcse * sqrt(4000) - 1), 0.05)
+  expect_lt(abs(s$coverage - 0.95), 4 * sqrt(0.95 * 0.05 / 4000))
+  expect_lt(abs(s$calibration), 4 / sqrt(4000))
+  expect_equal(s$mean - s$truth, s$bias)
+})
+
+test_that("a shifted state shows its bias and its calibration, undiluted by the detected units", {
+  s <- peek:::recovery_run("stub", stub_states(shift = 0.3), reps = 2000, seed = 12)$states
+  # with the five known units counted in, both would read 0.2
+  expect_lt(abs(s$bias - 0.3), 4 / sqrt(2000))
+  expect_lt(abs(s$calibration - 0.3), 4 / sqrt(2000))
+  expect_gt(s$bias, 0.25)
+  down <- peek:::recovery_run("stub", stub_states(shift = -0.3), reps = 2000, seed = 12)$states
+  expect_lt(down$bias, -0.25)
+  expect_lt(down$calibration, -0.25)
+})
+
+test_that("calibration is read against the true state, not the true probability", {
+  d <- stub_states()
+  inner <- d$states
+  # every unit with no detection occupied: the probability is right and the states are not
+  d$states <- function(fit, sim) transform(inner(fit, sim), occupied = TRUE)
+  s <- peek:::recovery_run("stub", d, reps = 2000, seed = 13)$states
+  expect_lt(abs(s$bias), 4 / sqrt(2000))
+  expect_lt(abs(s$calibration + 0.7), 4 / sqrt(2000))
+})
+
+test_that("a state with no interval counts as not covering, and a survey with every unit detected is left out", {
+  s <- peek:::recovery_run("stub", stub_states(half_width = 100, no_interval_every = 4), reps = 400, seed = 14)$states
+  expect_identical(s$coverage, 0.75)
+  expect_identical(s$blank, 0.25)
+  expect_identical(s$n, 400L)
+  s <- peek:::recovery_run("stub", stub_states(half_width = 100, none_every = 5), reps = 400, seed = 15)$states
+  expect_identical(s$n, 320L)
+  expect_identical(s$coverage, 1)
+})
+
+test_that("a fit that raised an error has no states either", {
+  d <- stub_states(half_width = 100)
+  fit <- d$fit
+  d$fit <- function(sim) if (sim$i %% 10 == 0) stop("no fit") else fit(sim)
+  r <- peek:::recovery_run("stub", d, reps = 300, seed = 16)
+  expect_identical(r$errors, 30L)
+  expect_identical(r$states$n, 270L)
+})
+
+test_that("the rule for a state is the bar's two numbers, and can fail three ways", {
+  ok <- data.frame(state = "site", bias = 0.019, coverage = 0.90, calibration = -0.019)
+  expect_identical(peek:::recovery_states_meet(ok), TRUE)
+  expect_identical(peek:::recovery_states_meet(transform(ok, bias = -0.021)), FALSE)
+  expect_identical(peek:::recovery_states_meet(transform(ok, coverage = 0.899)), FALSE)
+  expect_identical(peek:::recovery_states_meet(transform(ok, calibration = 0.021)), FALSE)
+  expect_identical(peek:::recovery_states_meet(transform(ok, calibration = NA_real_)), FALSE)
+  expect_identical(peek:::recovery_states_meet(rbind(ok, transform(ok, bias = 0.5))), c(TRUE, FALSE))
+})

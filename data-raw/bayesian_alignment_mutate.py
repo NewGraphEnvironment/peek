@@ -340,8 +340,6 @@ def main():
          "  margin <- 1e-3\n", "  margin <- 1e-30\n")
     code("a function that compares two fits by aic", "lines of the models' code match /aic/", "R/utils.R",
          None, "\npk_compare <- function(a, b) a$aic - b$aic\n")
-    code("a function that gives the state back", "lines of the models' code match /ranef", "R/utils.R",
-         None, "\nsite_state <- function(fit) unmarked::ranef(fit)\n")
     code("a function that fits with a penalty", "lines of the models' code match /penal", "R/utils.R",
          None, "\nfit_pen <- function(f, u) unmarked::occuPEN(f, u)\n")
     code("a line that uses c-hat", "lines of the models' code match /c.?hat/", "R/utils.R",

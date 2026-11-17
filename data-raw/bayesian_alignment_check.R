@@ -38,7 +38,8 @@
 # pages listed under "## The pages read", both ways. That section is last and holds only its two lists. The words
 # of a checked quotation, and inline code, are not read for pages or numbers.
 # NUMBERS. A tripwire. A number written to three or more decimals must be a value some cell of
-# research/recovery.csv, recovery_flags.csv, recovery_gof.csv or recovery_starts.csv rounds to, at that precision
+# research/recovery.csv, recovery_flags.csv, recovery_gof.csv, recovery_starts.csv or recovery_states.csv rounds
+# to, at that precision
 # and with that sign (or be in `numbers_other`). That catches a mistyped number; it does not hold a number to the
 # design its sentence names, and it does not read a number of fewer decimals or one inside a code span.
 # COVERAGE. The table under "## The choices": four cells a row (the id in backticks, `file:line`, what the choice
@@ -149,7 +150,7 @@ choices <- list(
   missing_visit         = c("R/pk_fit_occupancy.R", "made <- as.vector(t(!is.na(y)))", "visited <- rowSums(!is.na(y)) > 0"),
   missing_covariate     = c("R/pk_fit_occupancy.R", "if (length(site_used) && anyNA(site[site_used])) {"),
   state_summed_out      = c("R/pk_fit_occupancy.R", "sum(psi[i] * lik + (1 - psi[i]) * all(h == 0))"),
-  no_site_state         = c("R/pk_fit_occupancy.R", "fitted = list(psi = unname(stats::plogis(drop(d$psi$x %*% b_psi))), p = p_fitted)"),
+  no_site_state         = c("R/pk_fit_occupancy.R", "eta <- drop(d$psi$x %*% b_psi) + rowSums(log_miss * made)"),
   no_false_positive     = c("R/pk_sim_occupancy.R", "y <- matrix(stats::rbinom(n_site * n_visit, 1L, p_mat), n_site, n_visit) * z"),
   visits_independent    = c("R/pk_fit_occupancy.R", "#' between visits, that visits are independent, and that nothing is detected where the species"),
   closure_case          = c("R/recovery-occupancy.R", "closure <- list(sites = 100, visits = 8, psi = 0.5, p = 0.3, turnover = 0.3)"),
@@ -162,12 +163,11 @@ choices <- list(
 # every way of comparing them, so the check is a tripwire: it counts the lines of the models' files under R/ that
 # hold one of the row's words (any case) and holds the count the row was written against. aic is made on one line
 # and passed on three; c-hat is on the one line that prints it; no line names a prior, a penalty or a penalised
-# fit, or a state given back.
+# fit. (A state given back was held here at no line until peek#20, which gives it back.)
 mentions <- list(
   likelihood_no_prior = c("penal|prior|occuPEN", 0),
   aic = c("aic", 4),
-  gof_chat = c("c.?hat", 1),
-  no_site_state = c("ranef|bup\\(|conditional|posterior|occupied|z_hat", 0)
+  gof_chat = c("c.?hat", 1)
 )
 # one small survey fitted a model, so the fit itself says which checks it comes back with. A model named in
 # `models` with no entry here fails, so a model added to the review adds its own.
@@ -506,9 +506,9 @@ say("pages: ", n_read, " citations read; the chapter of ", chapters_held, " page
 # A number written to three or more decimals is a measurement. It must be a value some numeric cell of the logged
 # run's CSVs rounds to, at the precision written, with the sign written (a number with no sign is held to
 # magnitudes), or be one of `numbers_other`. This catches a mistyped or invented number. It does not hold a number
-# to the design and quantity its sentence names: the pool is every cell of four files, and the review re-reads
+# to the design and quantity its sentence names: the pool is every cell of five files, and the review re-reads
 # those.
-csvs <- c("recovery.csv", "recovery_flags.csv", "recovery_gof.csv", "recovery_starts.csv")
+csvs <- c("recovery.csv", "recovery_flags.csv", "recovery_gof.csv", "recovery_starts.csv", "recovery_states.csv")
 csv_values <- unlist(lapply(csvs, function(f) {
   d <- utils::read.csv(file.path("research", f), stringsAsFactors = FALSE)
   unlist(d[vapply(d, is.numeric, logical(1))], use.names = FALSE)

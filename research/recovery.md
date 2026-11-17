@@ -3,8 +3,8 @@
 **Verified:** 2026-11-16 · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #23 (a penalised fit); #11 to
 #14 add their models; #31 the bootstrap interval · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
-`recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv` and
-`recovery_starts.csv`, and `data-raw/recovery_run-penalised.R`, which writes
+`recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
+`recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
 `recovery_penalised.csv`; the tables
 below are written from those by `data-raw/recovery_tables.R` · **Log:**
 `data-raw/logs/recovery_run/*_occupancy.txt` · **Status:** occupancy measured and inside the bar on
@@ -75,7 +75,7 @@ start").
 | `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.029 | no | 0.117 | 8 of 9 | +0.243 | 0.033 |
 | `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.528 | no | 0.117 | 8 of 9 | -0.095 | 0.598 |
 | `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.991 | no | 0.004 | 8 of 9 | +0.056 | 0.995 |
-| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.949 | yes | 1.000 | 9 of 10 |  |  |
+| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.948 | yes | 1.000 | 9 of 10 |  |  |
 | `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | 9 of 10 | +0.002 | 0.954 |
 | `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.002 | 0.950 |
 | `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.001 | 0.950 |
@@ -136,15 +136,15 @@ do not flag surveys the model fits well.
   inside the bar.
 - **`split`.** Occupancy fitted against a covariate that splits the sites has no finite best
   slope. The check on the fitted values flags every one of the 2,000 fits; the headline row
-  alone flags 0.658, and the optimiser's code 0.947. Detection is recovered: bias 0.000,
-  coverage 0.949.
+  alone flags 0.658, and the optimiser's code 0.949. Detection is recovered: bias 0.000,
+  coverage 0.948.
 
   These three shares are the one place the logged run depends on the machine. The same code
   and seed give 0.658, 0.949 and 0.948 on one of our two machines (the run logged at `61b569c`)
   and 0.6585, 0.947 and 0.949 on the other (`458de81`; and `origin/main`'s own code run there,
   2026-11-17). They differ by 1 to 4 fits of 2,000, on this design only: every other design's
-  numbers are the same on both. The tables here are from the later run; the penalised tables
-  below are from their own run on the first machine, so their `split` row still reads 0.948.
+  numbers are the same on both. The tables here are from the first machine again (the run
+  logged for #20 on 2026-11-17, with `main` merged in), as the penalised tables below are.
 
 Which checks failed, where any did, and which were not run:
 
@@ -166,7 +166,7 @@ Which checks failed, where any did, and which were not run:
 | `falling_p` | hessian | 0.001 |
 | `falling_p` | standard_errors | 0.001 |
 | `falling_p` | boundary: psi | 0.004 |
-| `split` | optimiser | 0.947 |
+| `split` | optimiser | 0.949 |
 | `split` | boundary: psi | 0.658 |
 | `split` | boundary_fitted: psi | 1.000 |
 | `falling_p_by_pass` | boundary: psi | 0.001 |
@@ -243,6 +243,81 @@ sound, 2 of which are fits the headline row flags too. Three things to know of i
 **Produced by** three probes run for #19 on seeded surveys, whose code and full output are in the
 issue's findings, archived under `planning/archive/` with issue 19. The `split` design above is
 the first row of the table made permanent: tested live and logged.
+
+### The state of a site with no detection
+
+A fit carries, at `fit$states$site`, the probability that each fitted site holds the species
+given what its visits showed (#20): 1 at a site with a detection, and at a site with none
+`psi * prod(1 - p) / (psi * prod(1 - p) + 1 - psi)` over the visits made, with a Wald interval
+on the logit of that value, which is exactly `logit(psi) + sum(log(1 - p))`, from every
+coefficient's uncertainty. Each design holds it in the same run as its estimates. Over a
+survey's sites with no detection: the mean probability less what the formula gives at the
+simulated values (bias), the share of intervals holding that value (coverage), and the mean
+probability less the share of those sites the simulator had occupied (calibration). Then the
+mean over surveys.
+
+**The rule**, fixed in #20's plan before this code had a result: on a standard design the bias
+and the calibration are each within 0.02 and coverage is at least 0.90. They are the bar's two
+numbers. A site with no interval is a miss.
+
+<!-- table: occupancy states -->
+| design | kind | truth | bias | MC error | coverage | calibration | its MC error | with no interval | meets the rule |
+|---|---|---|---|---|---|---|---|---|---|
+| `camera_weeks` | standard | 0.055 | +0.004 | 0.000 | 0.953 | +0.003 | 0.001 | 0.000 | yes |
+| `pcr_visits` | standard | 0.018 | +0.001 | 0.000 | 0.954 | +0.001 | 0.000 | 0.000 | yes |
+| `drops` | standard | 0.113 | +0.006 | 0.001 | 0.936 | +0.005 | 0.001 | 0.000 | yes |
+| `long_weak` | standard | 0.125 | +0.017 | 0.002 | 0.967 | +0.017 | 0.002 | 0.000 | yes |
+| `covariates` | standard | 0.104 | +0.006 | 0.001 | 0.955 | +0.005 | 0.001 | 0.000 | yes |
+| `low_p` | hard | 0.422 | +0.144 | 0.008 | 0.667 | +0.143 | 0.008 | 0.281 | no |
+| `small` | hard | 0.144 | +0.075 | 0.004 | 0.969 | +0.075 | 0.005 | 0.018 | no |
+| `rare` | hard | 0.037 | +0.032 | 0.003 | 0.962 | +0.032 | 0.003 | 0.015 | no |
+| `closure` | hard | 0.055 | +0.355 | 0.005 | 0.001 | -0.163 | 0.006 | 0.117 | no |
+| `falling_p` | hard | 0.309 | +0.138 | 0.003 | 0.994 | +0.137 | 0.003 | 0.004 | no |
+| `split` | hard | 0.000 | +0.000 | 0.000 | 0.000 | +0.000 | 0.000 | 0.986 | no |
+| `falling_p_by_pass` | standard | 0.309 | +0.010 | 0.002 | 0.958 | +0.010 | 0.003 | 0.001 | yes |
+<!-- end table -->
+
+- **Every standard design meets it.** `long_weak` is the near one: +0.017 with a Monte Carlo
+  error of 0.002, and +0.016 on a second seed of 2,000 surveys (seed 7, 2026-11-17, not logged
+  as a file). It is inside the rule by about two standard errors, and the live test at 1,000
+  surveys reads +0.019. A weak detection over many visits leaves occupancy itself a little
+  high on that design (+0.007 in the first table), and a site's probability carries it.
+- **Where occupancy runs high, so does the state.** `low_p` gives a site with no detection
+  0.57 where 0.42 is right, and 0.28 of those sites have no interval, the share of fits the
+  boundary check flags. `small`, `rare` and `falling_p` follow their occupancy the same way.
+- **`closure`.** The formula at the simulated values is the truth of a model that does not
+  hold there: it says 0.05 and the fit says 0.41. Against whether a site was ever used, which
+  is the state the simulator can give, the probability is too low by 0.16. Neither reading
+  makes the number a statement about the site.
+- **`split`.** The value is right, almost exactly 0 at a site on the empty side, and 0.986 of
+  those sites have no interval, since the occupancy behind each is where the search stopped.
+  Coverage reads 0 because an interval on the logit cannot hold a truth of exactly 0.
+- **Calibration adds a check, not a second measurement.** Where a design's truth is the
+  probability of the state the simulator drew, calibration has the bias's expectation and
+  more noise; what it adds is the simulator's own states, with no formula between. It caught
+  nothing the bias did not, on these designs. A plot of sites binned by the probability given
+  was planned and dropped: on a design with one true probability the spread of the estimates
+  across surveys is estimation error, so the sites "given 0.3" hold the species at the
+  constant, and the plot would read as miscalibration.
+
+**Which sites lose their interval.** A site with a detection never does. If the boundary check
+flags the estimate of occupancy or of detection, every site with no detection does. In any
+other fit a site does where its own value is stuck at 0 or 1, where the fitted occupancy or a
+fitted detection behind it is, by the rule of the fitted-value check at the fit's level, or
+where the fit has no covariance. Each of those arms has a test fit that only it reaches and a
+row of the mutation table that removes it: the branch review found that the tests first
+written reached only occupancy's, because the best-known boundary fit takes three arms at
+once.
+
+**The interval was chosen on a probe** at #20's gate (400 seeded surveys a design, read-only,
+before the code existed): the Wald interval on the logit held the true value at 0.93 to 0.99
+of sites with no detection on the six standard designs, and an interval simulated from the
+coefficients' covariance at 0.89 to 0.94 on 100 surveys each. The Wald interval needs no
+random draw, so a fit stays the same fit.
+
+**Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`, log
+`data-raw/logs/recovery_run/20261117_02_recovery_run_occupancy.txt`); the probe's code and
+output are in #20's findings, archived under `planning/archive/` with issue 20.
 
 ### Goodness of fit
 
@@ -322,6 +397,17 @@ check, events, effort and the occupancy history). With them, at `75317ab` on 202
 (`data-raw/logs/recovery_run/20261117_recovery_mutate_occupancy.txt`), and 166 of the suite's
 173 tests turned red. The 7 that did not are the seven above, so every test of the four new
 functions is shown red and none is on the list.
+
+#20 added 29 rows for the state of a site with no detection: the table's value, its gradient
+and its numbering, each half of the boundary rule and the level it is held at, what the
+harness counts and the rule it holds a design to, and each design's truth. At `a89daa1` on
+2026-11-17 all 224 defects then in the table were noticed, in 89 minutes
+(`data-raw/logs/recovery_run/20261117_02_recovery_mutate_occupancy.txt`), and 187 of the suite's
+196 tests turned red. Two of the 9 that did not were this issue's own, with no reason to be
+there: that `fit$states` is a named list of tables, and that a design with no `states` returns
+none. Each got a row, and run with those two rows each test goes red
+(`20261117_02_recovery_mutate_occupancy_states-shape.txt`, at `a0ee327`). That leaves the seven
+above.
 
 Six of the new rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no

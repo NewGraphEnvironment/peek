@@ -634,3 +634,358 @@ test_that("a steep effect fitted with a quadratic: its tail is flagged, and only
   expect_lt(mean(blank), 0.5)
   expect_true(all(pmin(all_sites$estimate, 1 - all_sites$estimate)[blank] < 0.01))
 })
+
+# The probability that a site holds the species, given what its visits showed (peek#20). The
+# likelihood sums that state out; `fit$states$site` gives it back, one row per fitted site.
+state_cols <- c("site", "detected", "estimate", "se", "lower", "upper")
+# the same probability from unmarked: the mean of its conditional distribution of the state
+state_direct <- function(m) as.vector(unmarked::bup(unmarked::ranef(m), stat = "mean"))
+
+test_that("the state table has one row per fitted site, and a detected site is known to hold the species", {
+  skip_if_not_installed("unmarked")
+  y <- sim_survey()
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  expect_named(fit$states, "site")
+  s <- fit$states$site
+  expect_s3_class(s, "data.frame")
+  expect_named(s, state_cols)
+  # what the fit function handed the boundary rule is not left on the table
+  expect_setequal(names(attributes(s)), c("names", "row.names", "class"))
+  expect_identical(s$site, seq_len(nrow(y)))
+  expect_type(s$detected, "logical")
+  expect_identical(s$detected, unname(rowSums(y) > 0))
+  expect_true(any(s$detected) && any(!s$detected))
+  expect_identical(s[s$detected, c("estimate", "se", "lower", "upper")],
+                   data.frame(estimate = 1, se = 0, lower = 1, upper = 1)[rep(1, sum(s$detected)), ],
+                   ignore_attr = TRUE)
+  u <- s[!s$detected, ]
+  expect_true(all(u$lower < u$estimate & u$estimate < u$upper))
+  expect_true(all(u$se > 0))
+  # five empty visits leave a site less likely to hold the species than occupancy says
+  expect_true(all(u$estimate < fit$estimates$estimate[1]))
+})
+
+test_that("the state probability is psi * prod(1 - p) / (psi * prod(1 - p) + 1 - psi) over the visits made", {
+  skip_if_not_installed("unmarked")
+  y <- sim_survey(n_site = 80, n_visit = 4, psi = 0.5, p = 0.3, seed = 61)
+  empty <- which(rowSums(y) == 0)
+  # sites with no detection and four, three and one visits made, and one site with no visit
+  y[empty[1], 2] <- NA
+  y[empty[2], 2:4] <- NA
+  y[empty[3], ] <- NA
+  expect_warning(fit <- pk_fit_occupancy(y, nsim = 0), "1 site with no visit")
+  psi <- fit$estimates$estimate[1]
+  p <- fit$estimates$estimate[2]
+  by_hand <- function(visits) psi * (1 - p)^visits / (psi * (1 - p)^visits + 1 - psi)
+  s <- fit$states$site
+  at <- function(i) s$estimate[s$site == i]
+  expect_equal(at(empty[4]), by_hand(4), tolerance = 1e-12)
+  expect_equal(at(empty[1]), by_hand(3), tolerance = 1e-12)
+  expect_equal(at(empty[2]), by_hand(1), tolerance = 1e-12)
+  expect_gt(at(empty[2]), at(empty[1]))
+  expect_gt(at(empty[1]), at(empty[4]))
+  # `site` is the row of `y` as it was passed: the site with no visit is a gap, not a shift
+  expect_identical(s$site, setdiff(seq_len(80), empty[3]))
+  expect_identical(nrow(s), 79L)
+  expect_identical(s$detected, unname(rowSums(y, na.rm = TRUE) > 0)[-empty[3]])
+})
+
+test_that("the state probability is unmarked's, with and without covariates and missing visits", {
+  skip_if_not_installed("unmarked")
+  y <- sim_survey()
+  expect_equal(pk_fit_occupancy(y, nsim = 0)$states$site$estimate, state_direct(occu_direct(~ 1 ~ 1, y)),
+               tolerance = 1e-8)
+
+  y <- sim_survey(missing = 0.2, seed = 62)
+  expect_equal(pk_fit_occupancy(y, nsim = 0)$states$site$estimate, state_direct(occu_direct(~ 1 ~ 1, y)),
+               tolerance = 1e-8)
+
+  set.seed(63)
+  site <- data.frame(elev = stats::rnorm(150))
+  effort <- matrix(stats::runif(150 * 5, 1, 7), 150, 5)
+  y <- pk_sim_occupancy(150, 5, psi = stats::plogis(0.2 + site$elev), p = stats::plogis(-2 + 0.4 * effort),
+                        missing = 0.15)
+  # a site whose visits are all missing is in neither fit
+  kept <- rowSums(!is.na(y)) > 0
+  expect_false(all(kept))
+  fit <- suppressWarnings(
+    pk_fit_occupancy(y, psi = ~elev, p = ~effort, site = site, visit = list(effort = effort), nsim = 0)
+  )
+  m <- occu_direct(~ effort ~ elev, y[kept, ], site = site[kept, , drop = FALSE], visit = list(effort = effort[kept, ]))
+  expect_identical(fit$states$site$site, which(kept))
+  expect_equal(fit$states$site$estimate, state_direct(m), tolerance = 1e-8)
+  # with covariates the sites with no detection differ
+  expect_gt(stats::sd(fit$states$site$estimate[!fit$states$site$detected]), 0.05)
+})
+
+test_that("the state's interval is a Wald interval on the logit scale, from the gradient in every coefficient", {
+  skip_if_not_installed("unmarked")
+  set.seed(64)
+  site <- data.frame(elev = stats::rnorm(150))
+  effort <- matrix(stats::runif(150 * 5, 1, 7), 150, 5)
+  y <- pk_sim_occupancy(150, 5, psi = stats::plogis(0.2 + site$elev), p = stats::plogis(-2 + 0.4 * effort),
+                        missing = 0.15)
+  fit <- pk_fit_occupancy(y, psi = ~elev, p = ~effort, site = site, visit = list(effort = effort), nsim = 0)
+  n_psi <- ncol(fit$designs$psi$x)
+  made <- !is.na(fit$data$y)
+  # the logit of each site's probability as a function of the coefficients, written out
+  logit_state <- function(beta) {
+    p <- matrix(stats::plogis(drop(fit$designs$p$x %*% beta[-seq_len(n_psi)])), nrow(made), ncol(made), byrow = TRUE)
+    drop(fit$designs$psi$x %*% beta[seq_len(n_psi)]) + rowSums(log(1 - p) * made)
+  }
+  beta <- fit$coefficients$estimate
+  h <- 1e-6
+  jac <- vapply(seq_along(beta), function(k) {
+    step <- replace(numeric(length(beta)), k, h)
+    (logit_state(beta + step) - logit_state(beta - step)) / (2 * h)
+  }, numeric(nrow(made)))
+  se <- sqrt(rowSums((jac %*% fit$vcov) * jac))
+  ref <- peek:::wald_logit(logit_state(beta), se, 0.95)
+  s <- fit$states$site
+  u <- !s$detected
+  expect_equal(s$estimate[u], ref$estimate[u], tolerance = 1e-10)
+  expect_equal(s$se[u], ref$se[u], tolerance = 1e-6)
+  expect_equal(s$lower[u], ref$lower[u], tolerance = 1e-6)
+  expect_equal(s$upper[u], ref$upper[u], tolerance = 1e-6)
+  # detection's coefficients are part of it: an interval from occupancy's alone is narrower
+  i <- seq_len(n_psi)
+  psi_only <- sqrt(rowSums((jac[, i] %*% fit$vcov[i, i]) * jac[, i]))
+  expect_true(all(se[u] > psi_only[u]))
+})
+
+test_that("the state's interval is at the fit's level", {
+  skip_if_not_installed("unmarked")
+  y <- sim_survey()
+  s95 <- pk_fit_occupancy(y, nsim = 0)$states$site
+  s80 <- pk_fit_occupancy(y, nsim = 0, level = 0.8)$states$site
+  u <- !s95$detected
+  expect_identical(s80$estimate, s95$estimate)
+  expect_identical(s80$se, s95$se)
+  eta <- stats::qlogis(s95$estimate[u])
+  se_eta <- s95$se[u] / (s95$estimate[u] * (1 - s95$estimate[u]))
+  expect_equal(s80$lower[u], stats::plogis(eta - stats::qnorm(0.9) * se_eta), tolerance = 1e-8)
+  expect_equal(s80$upper[u], stats::plogis(eta + stats::qnorm(0.9) * se_eta), tolerance = 1e-8)
+  expect_true(all(s80$upper[u] - s80$lower[u] < s95$upper[u] - s95$lower[u]))
+})
+
+test_that("with no covariance, a site with no detection has its probability and no interval", {
+  skip_if_not_installed("unmarked")
+  y <- sim_survey()
+  d <- peek:::occupancy_data(y, ~1, ~1, NULL, NULL)
+  core <- peek:::occupancy_core(d, d$y, 0.95)
+  with <- peek:::occupancy_states(d, core, 0.95)$site
+  core$vcov <- NULL
+  without <- peek:::occupancy_states(d, core, 0.95)$site
+  u <- !with$detected
+  expect_identical(without$estimate, with$estimate)
+  expect_false(anyNA(with[u, interval]))
+  expect_true(all(is.na(without[u, interval])))
+  expect_identical(without[!u, ], with[!u, ], ignore_attr = TRUE)
+})
+
+test_that("where the boundary check flags psi, a site with no detection keeps its probability and no interval", {
+  skip_if_not_installed("unmarked")
+  # low detection and few visits: in some surveys nothing says any site is empty
+  set.seed(65)
+  found <- FALSE
+  for (i in 1:40) {
+    y <- pk_sim_occupancy(100, 3, psi = 0.5, p = 0.1)
+    fit <- pk_fit_occupancy(y, nsim = 0)
+    if ("psi" %in% flagged(fit, "boundary")) {
+      found <- TRUE
+      break
+    }
+  }
+  expect_true(found)
+  s <- fit$states$site
+  u <- !s$detected
+  expect_gt(sum(u), 0)
+  expect_false(anyNA(s$estimate))
+  # one occupancy for every site, fitted at 1: so is every site
+  expect_true(all(s$estimate[u] > 0.9))
+  expect_true(all(is.na(s[u, interval])))
+  # a site with a detection is known, whatever the fit
+  expect_identical(unique(s[!u, c("estimate", "se", "lower", "upper")]),
+                   data.frame(estimate = 1, se = 0, lower = 1, upper = 1), ignore_attr = TRUE)
+  d <- peek:::occupancy_data(y, ~1, ~1, NULL, NULL)
+  raw <- peek:::occupancy_states(d, peek:::occupancy_core(d, d$y, 0.95), 0.95)$site
+  expect_identical(raw$estimate, s$estimate)
+})
+
+test_that("the flag alone takes the interval: no state and no fitted value need be stuck", {
+  skip_if_not_installed("unmarked")
+  # a large survey with the species nearly everywhere: occupancy is within 0.01 of 1 and well
+  # measured, so the boundary row fails and nothing is stuck. In the fits before and after this
+  # one every state is stuck as well, and would have no interval with or without the flag
+  set.seed(5)
+  y <- pk_sim_occupancy(5000, 5, psi = 0.995, p = 0.8)
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  expect_identical(flagged(fit, "boundary"), "psi")
+  d <- peek:::occupancy_data(y, ~1, ~1, NULL, NULL)
+  raw <- peek:::occupancy_states(d, peek:::occupancy_core(d, d$y, 0.95), 0.95)$site
+  s <- fit$states$site
+  u <- !s$detected
+  expect_gt(sum(u), 10)
+  # as computed, each has an interval, and by the stuck rule alone each would keep it
+  expect_false(anyNA(raw[u, interval]))
+  limit <- stats::qnorm(0.975)
+  own <- peek:::fitted_ratio(attr(raw, "link")$eta, attr(raw, "link")$se, 0.01)
+  behind <- peek:::fitted_ratio(attr(raw, "inputs")$eta, attr(raw, "inputs")$se, 0.01)
+  expect_false(any(own[u] < limit, na.rm = TRUE))
+  expect_false(any(behind < limit, na.rm = TRUE))
+  # the fit reports none, and keeps the values
+  expect_true(all(is.na(s[u, interval])))
+  expect_identical(s$estimate, raw$estimate)
+  expect_true(all(s$estimate[u] > 0.01 & s$estimate[u] < 0.99))
+})
+
+test_that("a fit flagged by detection alone also reports no interval for a site's state", {
+  skip_if_not_installed("unmarked")
+  # every visit to a site with the species detects it: detection is at 1, occupancy is sound
+  set.seed(66)
+  y <- pk_sim_occupancy(100, 3, psi = 0.5, p = 1)
+  fit <- suppressWarnings(pk_fit_occupancy(y, nsim = 0))
+  expect_identical(flagged(fit, "boundary"), "p")
+  s <- fit$states$site
+  expect_true(all(is.na(s[!s$detected, interval])))
+  expect_false(anyNA(s$estimate))
+})
+
+# The rule has an arm for each thing a state is computed from. Each of the next three fits is
+# reached by one arm only, so a rule that lost that arm would show here and nowhere else.
+arms <- function(fit, y, psi = ~1, p = ~1, site = NULL, visit = NULL) {
+  d <- peek:::occupancy_data(y, psi, p, site, visit)
+  raw <- peek:::occupancy_states(d, peek:::occupancy_core(d, d$y, fit$level), fit$level)$site
+  limit <- stats::qnorm(1 - (1 - fit$level) / 2)
+  stuck <- function(x) {
+    z <- peek:::fitted_ratio(x$eta, x$se, 0.01)
+    !is.na(z) & z < limit
+  }
+  inputs <- attr(raw, "inputs")
+  n <- nrow(raw)
+  is_psi <- seq_len(nrow(inputs)) <= n
+  list(
+    own = stuck(attr(raw, "link")),
+    psi = seq_len(n) %in% inputs$row[is_psi & stuck(inputs)],
+    p = seq_len(n) %in% inputs$row[!is_psi & stuck(inputs)]
+  )
+}
+
+test_that("detection's flag alone takes the interval: nothing need be stuck", {
+  skip_if_not_installed("unmarked")
+  # nearly every visit to a site with the species finds it, and that is well measured
+  set.seed(7)
+  y <- pk_sim_occupancy(1000, 5, psi = 0.5, p = 0.995)
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  expect_identical(flagged(fit), "p")
+  s <- fit$states$site
+  u <- !s$detected
+  expect_gt(sum(u), 100)
+  a <- arms(fit, y)
+  expect_false(any(a$own[u] | a$psi[u] | a$p[u]))
+  expect_true(all(is.na(s[u, interval])))
+  expect_false(anyNA(s$estimate))
+})
+
+test_that("a fitted detection that is stuck takes the interval of the states computed from it, and no others", {
+  skip_if_not_installed("unmarked")
+  # the fourth visit never detects the species: its detection is fitted at 0 and not pinned down
+  set.seed(3)
+  obs <- matrix(as.character(rep(1:4, each = 200)), 200, 4)
+  y <- pk_sim_occupancy(200, 4, psi = 0.5, p = c(0.5, 0.5, 0.5, 0))
+  fit <- suppressWarnings(pk_fit_occupancy(y, p = ~obs, visit = list(obs = obs), nsim = 0))
+  expect_length(flagged(fit, "boundary"), 0)
+  expect_identical(flagged(fit, "boundary_fitted"), "p")
+  s <- fit$states$site
+  u <- !s$detected
+  a <- arms(fit, y, p = ~obs, visit = list(obs = obs))
+  # every site had the fourth visit, so every state is computed from that detection, and
+  # neither the state itself nor occupancy is stuck
+  expect_true(all(a$p))
+  expect_false(any(a$own[u] | a$psi[u]))
+  expect_true(all(is.na(s[u, interval])))
+  expect_true(all(s$estimate[u] > 0.01 & s$estimate[u] < 0.99))
+  # leave the fourth visit out at some sites: their states do not depend on it, and keep theirs
+  y[1:60, 4] <- NA
+  fit <- suppressWarnings(pk_fit_occupancy(y, p = ~obs, visit = list(obs = obs), nsim = 0))
+  expect_identical(flagged(fit), "p")
+  s <- fit$states$site
+  u <- !s$detected
+  without <- s$site <= 60
+  expect_gt(sum(u & without), 5)
+  expect_false(anyNA(s[u & without, interval]))
+  expect_true(all(is.na(s[u & !without, interval])))
+})
+
+test_that("a state is held to the rule at the fit's level, not at 95%", {
+  skip_if_not_installed("unmarked")
+  at <- function(level) {
+    set.seed(81)
+    x <- stats::rnorm(300, 10, 1)
+    y <- pk_sim_occupancy(300, 3, psi = stats::plogis(2.5 * (x - 10)), p = 0.4)
+    fit <- pk_fit_occupancy(y, psi = ~ x + I(x^2), site = data.frame(x = x), nsim = 0, level = level)
+    s <- fit$states$site
+    a <- arms(fit, y, psi = ~ x + I(x^2), site = data.frame(x = x))
+    blank <- !s$detected & is.na(s$lower)
+    # the fit's own table agrees with the rule worked out here at that level
+    expect_identical(blank, !s$detected & (a$own | a$psi | a$p))
+    sum(blank)
+  }
+  # a wider interval reaches past one half from further away: measured 0, 6 and 15 sites
+  n50 <- at(0.5)
+  n95 <- at(0.95)
+  n999 <- at(0.999)
+  expect_lt(n50, n95)
+  expect_lt(n95, n999)
+})
+
+test_that("a fit flagged by its fitted values alone blanks the states that are stuck, and keeps the rest", {
+  skip_if_not_installed("unmarked")
+  # a steep effect fitted with a quadratic, and few visits: in its low tail neither occupancy
+  # nor three empty visits pin a site down
+  steep <- function(seed) {
+    set.seed(seed)
+    x <- stats::rnorm(300, 10, 1)
+    y <- pk_sim_occupancy(300, 3, psi = stats::plogis(2.5 * (x - 10)), p = 0.4)
+    pk_fit_occupancy(y, psi = ~ x + I(x^2), site = data.frame(x = x), nsim = 0)
+  }
+  fit <- steep(81)
+  expect_length(flagged(fit, "boundary"), 0)
+  expect_identical(flagged(fit, "boundary_fitted"), "psi")
+  s <- fit$states$site
+  u <- !s$detected
+  blank <- u & is.na(s$lower)
+  expect_gt(sum(blank), 0)
+  expect_gt(sum(u & !blank), 0)
+  expect_true(all(is.na(s[blank, interval])))
+  expect_false(anyNA(s[u & !blank, interval]))
+  # and a state that kept its interval near 0 has one that stays below one half
+  near <- u & !blank & s$estimate < 0.01
+  expect_gt(sum(near), 0)
+  expect_true(all(s$upper[near] < 0.5))
+  # a state is blank wherever the occupancy it is computed from is, as predict() reports it,
+  # though the state itself may sit well inside 0 and 1
+  psi_blank <- is.na(predict(fit, data.frame(x = fit$data$site$x))$lower)
+  expect_gt(sum(psi_blank & u), 0)
+  expect_true(all(blank[psi_blank & u]))
+  # the rule is each state's own: empty visits move a state's logit toward zero from its
+  # occupancy's, so a state near 1 can be stuck in a fit no boundary check flags
+  fit <- steep(72)
+  expect_length(flagged(fit), 0)
+  s <- fit$states$site
+  blank <- !s$detected & is.na(s$lower)
+  expect_identical(sum(blank), 1L)
+  expect_gt(s$estimate[blank], 0.99)
+})
+
+test_that("a sound fit keeps every state's interval, near 0 included", {
+  skip_if_not_installed("unmarked")
+  # high detection and many visits: an empty site is almost surely empty, and the fit knows it
+  y <- sim_survey(n_site = 150, n_visit = 6, psi = 0.5, p = 0.7, seed = 67)
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  expect_length(flagged(fit), 0)
+  s <- fit$states$site
+  u <- !s$detected
+  expect_true(all(s$estimate[u] < 0.01))
+  expect_false(anyNA(s[interval]))
+})

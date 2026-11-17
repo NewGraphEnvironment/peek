@@ -84,10 +84,13 @@ colour_out <- "#c4572b"
 ```
 
 A survey that finds no sign of a species at a site has not shown the species is absent: it may
-have been there and been missed. Monitoring that informs a conservation or restoration decision
-needs both numbers, where the species is and how often a survey misses it.
+have been there and been missed, which is called **imperfect detection**. Monitoring that
+informs a conservation or restoration decision needs both numbers: **occupancy**, where the
+species is, and **detection**, how often a survey finds it where it is.
 `pk_fit_occupancy()` in the R package `peek` [@peek] estimates both from repeat visits to each
-site, and returns checks that say whether the result can be trusted.
+site. It also returns **checks**: tests the package runs on every fit. Each asks one yes-or-no
+question about whether something looks wrong, such as whether the species was detected at any
+site, and passes or fails. Their statistical name is **diagnostics**.
 
 ```{r answer-guards, include = FALSE}
 worst_bias <- max(abs(std$bias))
@@ -136,9 +139,9 @@ stopifnot(
 )
 fig_cap <- paste0(
   "How far the estimate of occupancy lands from the truth, on average over ", reps,
-  " simulated surveys of each kind. +0.1 is an estimate ten points too high. Each point is one kind ",
-  "of survey. The three points for surveys with covariates are, from the top, occupancy at low, mean ",
-  "and high elevation. The two for a species that moves between visits are the same estimate held ",
+  " simulated surveys of each kind. +0.1 is an estimate ten percentage points too high. Each point is one kind ",
+  "of survey. The three points for surveys with covariates are, from the top, occupancy at an elevation ",
+  "one standard deviation below the mean, at the mean and one above it. The two for a species that moves between visits are the same estimate held ",
   "against two different truths, named beside them. The shaded band is within ", b$bar[["bias"]],
   " of the truth, and the line is zero. Blue points are surveys inside the range tested, fitted with a ",
   "model whose assumptions they meet. Red points are surveys outside that range, or ones that break ",
@@ -177,10 +180,10 @@ Four words carry the rest of this article.
   pass, a PCR replicate of a water sample, one baited camera drop in a group. The model does
   not know which.
 - **Occupancy**, written `psi` in the code and tables, is the probability that a site holds the
-  species. The share of sites with a detection understates it, because some sites that hold
-  the species show nothing.
-- **Detection**, written `p`, is the probability that one visit finds the species at a site
-  that holds it.
+  species. The share of sites with a detection, called **naive occupancy**, understates it,
+  because some sites that hold the species show nothing.
+- **Detection**, in full the detection probability and written `p`, is the probability that
+  one visit finds the species at a site that holds it.
 
 Repeat visits are what separate the two. A site with a detection on one visit and none on the
 next shows the species being missed, and the model uses how often that happens to estimate how
@@ -189,11 +192,14 @@ many sites with no detection at all still hold the species.
 The model makes three assumptions:
 
 - the species does not arrive at a site or leave it between visits, which is called **closure**;
-- one visit's result does not depend on another's;
-- nothing is detected where the species is absent.
+- one visit's result does not depend on another's, which is called **independence**;
+- nothing is detected where the species is absent: there are **no false positives**.
 
-It is the single-season occupancy model [@mackenzie2002EstimatingSite], fitted with the R
-package [`unmarked`](https://ecoverseR.github.io/unmarked/) [@kellner2023UnmarkedPackage].
+It is the single-season occupancy model [@mackenzie2002EstimatingSite], single-season because
+the survey is treated as one period with no arrivals or departures. It is fitted by **maximum
+likelihood**, a search for the values under which the data that were seen are most probable,
+with the R package [`unmarked`](https://ecoverseR.github.io/unmarked/)
+[@kellner2023UnmarkedPackage].
 
 ## What does one survey look like?
 
@@ -283,8 +289,10 @@ stopifnot(
 )
 ```
 
-Each row is an estimate with its standard error and the two ends of its 95% interval. With
-covariates, described below, a row is the value at the mean of the covariates. The
+Each row is an estimate, its standard error (how much the estimate would move from one survey
+to the next) and the two ends of its 95% confidence interval, which is built to hold the truth
+in 95 surveys of 100. With covariates, described below, a row is the value at the mean of the
+covariates. The
 estimate of occupancy, `r sprintf("%.2f", est$estimate[1])`, is well above the
 `r sprintf("%.2f", mean(seen))` of sites with a detection, and its interval holds the 0.6 the
 survey was drawn from. It is still below 0.6: one survey's estimate carries that survey's luck,
@@ -315,19 +323,14 @@ knitr::kable(
 
 All nine pass here. A pass means the check found nothing against its limit. It does not show
 that an estimate is right: "Where does it break?" has surveys that pass every check and still
-run high. The last one, goodness of fit, uses the fit to simulate
-`r formals(pk_fit_occupancy)$nsim` surveys and
-fails when the real data sit further from the fit than 95 in 100 of them
-[@mackenzie2004AssessingFit]. A check that fails does not stop the fit: the estimates come back
+run high. The last one, goodness of fit, simulates
+`r formals(pk_fit_occupancy)$nsim` surveys from the fit and
+fails when the real data fit worse than nearly all of them, a method called a
+**parametric bootstrap** [@mackenzie2004AssessingFit]. A check that fails does not stop the fit: the estimates come back
 with the failure beside them, and printing the fit names the checks that failed. One failure
-changes what comes back. An estimate stuck at 0 or 1 is where the search for the best-fitting
-values stopped, not a measurement, so the fit returns it with no standard error and no
+changes what comes back. An estimate stuck at 0 or 1, called a **boundary estimate**, is where
+the search for the best-fitting values stopped, not a measurement, so the fit returns it with no standard error and no
 interval.
-
-Occupancy and detection can each depend on a covariate, such as elevation or the number of days
-a camera worked in a week. The covariates are given as formulas, and `predict()` returns the
-estimate at values you choose. Here occupancy rises with elevation, which is measured in
-standard deviations from the mean:
 
 ```{r covariate-sim, include = FALSE}
 set.seed(2027)
@@ -335,6 +338,13 @@ site <- data.frame(elev = rnorm(150))
 days <- matrix(sample(1:7, 150 * 8, replace = TRUE), 150, 8)
 y2 <- pk_sim_occupancy(150, 8, psi = plogis(site$elev), p = plogis(-1.8 + 0.6 * log(days)))
 ```
+
+Occupancy and detection can each depend on a covariate, such as elevation or the number of days
+a camera worked in a week. The covariates are given as formulas, and `predict()` returns the
+estimate at values you choose. The survey here is `r nrow(y2)` sites, each visited `r ncol(y2)`
+times. Occupancy rises with elevation, which is measured in standard deviations from the mean,
+so 0 is the average site and 1 is a site well above it. Detection rises with the number of days
+the camera worked in the week, `r min(days)` to `r max(days)`:
 
 ```{r example-covariates}
 fit2 <- pk_fit_occupancy(y2, psi = ~elev, p = ~ log(days), site = site, visit = list(days = days))
@@ -354,7 +364,57 @@ stopifnot(
 `site` is a table with one row per site, and `days` a table shaped like the detections. A fit
 with covariates comes back with one more check for occupancy and one for detection,
 `boundary_fitted`, which asks the boundary question of every site and visit and not only of
-the row above: is any fitted value stuck at 0 or 1?
+the estimate at the mean of the covariates: is any fitted value stuck at 0 or 1?
+
+```{r state-guards, include = FALSE}
+st <- fit2$states$site
+empty <- st[!st$detected, ]
+before <- fit2$fitted$psi[!st$detected]
+n_empty <- nrow(empty)
+n_likely <- sum(empty$estimate > 0.1)
+stopifnot(
+  nrow(st) == nrow(y2), identical(st$detected, unname(rowSums(y2) > 0)), n_empty > 20,
+  # the words below: eight visits at every site, and a 95% interval
+  ncol(y2) == 8, !anyNA(y2), fit2$level == 0.95,
+  all(st$estimate[st$detected] == 1),
+  # eight empty visits lower every site's probability, and most of them by a great deal
+  all(empty$estimate < before), stats::median(empty$estimate / before) < 0.5,
+  n_likely >= 1, n_likely < n_empty / 2, !anyNA(empty[c("lower", "upper")]),
+  all(empty$lower < empty$estimate & empty$estimate < empty$upper)
+)
+```
+
+A survey is most often asked a plainer question: was the species at a site where it was never
+detected? The fit answers it for every site. `fit2$states$site` has one row per site, with the
+probability that the site holds the species given what its visits showed, called **conditional
+occupancy**:
+
+```{r example-states}
+head(fit2$states$site[!fit2$states$site$detected, ], 3)
+```
+
+A site with a detection has a probability of 1. At the `r n_empty` sites with none, eight empty
+visits leave every site less likely to hold the species than its elevation alone suggests, and
+the figure shows by how much: `r n_likely` of them still have more than 1 chance in 10.
+
+```{r fig-states, echo = FALSE, fig.height = 4.6, fig.cap = fig_cap}
+grid <- data.frame(elev = seq(min(site$elev), max(site$elev), length.out = 100))
+grid$psi <- predict(fit2, grid)$estimate
+empty$elev <- site$elev[empty$site]
+fig_cap <- paste0(
+  "The ", n_empty, " sites of the survey above where the species was never detected, by elevation. The line is ",
+  "the fitted occupancy at that elevation, before any visit. Each point is the probability that the site holds ",
+  "the species after its eight empty visits, and the bar through it is its 95% interval. Points differ at one ",
+  "elevation because the cameras at each site worked a different number of days."
+)
+ggplot(empty, aes(x = elev)) +
+  geom_line(data = grid, aes(y = psi), colour = "#7fb3c8", linewidth = 1) +
+  geom_linerange(aes(ymin = lower, ymax = upper), colour = "#12394a", alpha = 0.35) +
+  geom_point(aes(y = estimate), colour = "#12394a", size = 1.6) +
+  scale_y_continuous(limits = c(0, 1), expand = c(0, 0.01)) +
+  labs(x = "Elevation (standard deviations from the mean)", y = "Probability the site holds the species") +
+  theme_minimal(base_size = 13)
+```
 
 ## How close does it come?
 
@@ -362,8 +422,10 @@ One survey says little about a method. To see how close the estimates come in ge
 kind of survey below was simulated `r reps` times from known values and fitted each time. Two
 numbers summarise the result [@morris2019UsingSimulation]:
 
-- **Bias** is the mean estimate minus the truth. Zero is an estimate that is right on average;
-  +0.05 is one that runs five points high.
+- **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
+  little high or a little low by chance. Over `r reps` surveys the chance cancels, and what is
+  left is the method leaning one way. If the truth is 0.40 and the estimates average 0.45, the
+  bias is +0.05: five percentage points high.
 - **Coverage** is the share of surveys whose 95% interval holds the truth. It should be near
   95%. Well below that, the intervals claim more certainty than the data give; well above, they
   are wider than they need to be.
@@ -371,6 +433,10 @@ numbers summarise the result [@morris2019UsingSimulation]:
 ```{r range-guards, include = FALSE}
 # that every survey called standard meets this rule is held by the package's tests
 stopifnot(abs((1 - 0.7^5) - 0.83) < 0.005)
+# the bias example above: estimates averaging 0.45 on a truth of 0.40
+stopifnot(abs((0.45 - 0.40) - 0.05) < 1e-9)
+# the bar's bias is a whole number of percentage points, written as a word below
+stopifnot(abs(100 * b$bar[["bias"]] - round(100 * b$bar[["bias"]])) < 1e-9, round(100 * b$bar[["bias"]]) %in% 1:10)
 ```
 
 The range tested is a rule about the survey, set before any result was seen: at least
@@ -380,7 +446,8 @@ at least an `r 10 * rule[["detected"]]` in 10 chance of showing it
 [@mackenzie2005DesigningOccupancy]. That chance is 1
 minus the chance that every visit misses: with a detection of 0.3, five visits give
 1 - 0.7^5^ = 0.83. The surveys in the table below are inside the range. They are held to a bias
-within `r b$bar[["bias"]]` and a coverage of at least `r pct(b$bar[["coverage"]])`.
+within `r b$bar[["bias"]]` (`r number_words[round(100 * b$bar[["bias"]])]` percentage points) and a coverage of
+at least `r pct(b$bar[["coverage"]])`.
 
 ```{r table-standard, echo = FALSE}
 # the sixth survey inside the range is the last row of the next section's table, beside the case it fixes
@@ -433,6 +500,27 @@ Every row meets the bar, and none of the fits behind the table came back with a 
 Those fits run `r number_words[n_run]` of the checks, and the survey with covariates the
 `r number_words[n_extra[["covariates"]]]` more that covariates bring; the goodness-of-fit check is
 not run on them, and how often it rejects is measured apart, below.
+
+```{r state-recovery-guards, include = FALSE}
+# the probability that a site with no detection holds the species, on the surveys inside the range
+sts <- b$states[b$states$kind == "standard", ]
+sts_bias <- max(abs(sts$bias))
+sts_cover <- min(sts$coverage)
+sts_calibration <- max(abs(sts$calibration))
+stopifnot(
+  setequal(sts$design, std$design), all(sts$state == "site"), all(sts$meets_rule), all(sts$n == b$built$reps),
+  sts_bias <= b$bar[["bias"]], sts_cover >= b$bar[["coverage"]], sts_calibration <= b$bar[["bias"]],
+  # the words below: "within 0.02", "at least 9 in 10"
+  b$bar[["bias"]] == 0.02, b$bar[["coverage"]] == 0.9
+)
+```
+
+The answer to "was it here?" was held to the same bar on these surveys. At the sites with no
+detection, the probability the fit gives is on average within `r sprintf("%.3f", sts_bias)` of
+the value the true occupancy and detection give, its interval holds that value at
+`r pct(sts_cover)` of a survey's sites or more, and the probabilities are **calibrated**: the
+sites hold the species as often as the probabilities say, to within
+`r sprintf("%.3f", sts_calibration)`.
 
 ## Where does it break?
 
@@ -522,36 +610,60 @@ knitr::kable(
   `r sprintf("%.3f", small_psi$bias)` and `r sprintf("%.3f", rare_psi$bias)`, and
   `r pct(1 - max(flag("small"), flag("rare")))` or more of the fits pass every check run. Their
   intervals are wide, which is why they still hold the truth.
-- **A species that moves between visits.** The estimate is neither of the two things it might
-  be read as. It overstates the share of sites holding the species at any one visit by
-  `r sprintf("%.2f", clo_visit$bias)`, and understates the share the species used at some point
-  in the survey by `r sprintf("%.2f", abs(clo_used$bias))` [@rota2009OccupancyEstimation].
+- **A species that moves between visits.** This breaks closure, and the estimate is neither of
+  the two things it might be read as. It overstates the share of sites holding the species at
+  any one visit by `r sprintf("%.2f", clo_visit$bias)`, and understates the share the species
+  used at some point in the survey, which is called **use**, by
+  `r sprintf("%.2f", abs(clo_used$bias))` [@rota2009OccupancyEstimation].
   `r pct(flag("closure"))` of these fits fail one of the checks run.
 - **Detection falling by pass.** Fitted as if every pass had the same detection, occupancy runs
   high. Fitted with a detection for each pass (`p = ~pass`), it meets the bar. These surveys
-  only have detection that differs from pass to pass. Passes that remove fish are a different
-  case, not tested here: there each pass depends on the one before.
-- **A covariate that splits the sites.** Here the species is at every site with an elevation
-  above `r say(f$split$elev_above)` and at none below (`r say(f$split$sites)` sites, `r say(f$split$visits)` visits),
-  and occupancy is fitted against elevation. No slope is steep enough, so the search runs until
-  it is stopped and the occupancy it returns for a site is not a measurement. The single
-  occupancy row is flagged in `r pct(split_head)` of these fits. The `boundary_fitted` check
+  only have detection that differs from pass to pass. Passes that remove fish, called **removal
+  sampling**, are a different case, not tested here: there each pass depends on the one before.
+- **A covariate that splits the sites.** Here the species is at every site above the average
+  elevation and at none below (`r say(f$split$sites)` sites, `r say(f$split$visits)` visits),
+  and occupancy is fitted against elevation. This is called **complete separation**. No slope
+  is steep enough, so the search runs until
+  it is stopped and the occupancy it returns for a site is not a measurement. The estimate of
+  occupancy at the mean elevation is flagged in `r pct(split_head)` of these fits. The `boundary_fitted` check
   reads every site and flags `r pct(split_fitted)`, and `predict()` then returns a site's
   occupancy on either side with no interval. The same happens to one level of a factor when the
   species was found at every site of that level: that level has no interval, and the others
   keep theirs. Detection is still estimated well. This survey is not in the table above,
   which is about occupancy, and here there is no single occupancy to hold against a truth.
-- **The goodness-of-fit check catches a badly wrong model and often misses a moderately wrong
-  one.** Where the model is right it rejects `r pct(g_holds)` of surveys, about the 5% it is
-  built to. Where half the sites have a detection of `r split_p("differs")[1]` and half
-  `r split_p("differs")[2]`, which the model cannot represent, it rejects `r pct(g_differs)`;
-  where the two halves are at `r split_p("differs_strongly")[1]` and
-  `r split_p("differs_strongly")[2]`, `r pct(g_strong)`. Where the species moves between visits it rejects `r pct(g_closure)`. A
-  pass is not evidence that the model's assumptions hold.
 - **A false answer that every site is occupied.** `unmarked` can stop its search early at an
   occupancy of 1 and report success. `pk_fit_occupancy()` fits a second time from a different
   starting point and keeps that fit when it fits the data better, which it did in
   `r pct(long_start)` of the surveys with many visits and weak detection.
+- **A pass on goodness of fit does not show the model is right.** The last of the checks,
+  goodness of fit, asks whether the real data look like data the fitted model would produce.
+  It works like a smoke alarm. When the model is badly wrong it nearly always fails. When the
+  model is moderately wrong it often passes. And when the model is right it still fails about
+  1 survey in 20, which is how the check is set. So a failure is worth acting on, and a pass
+  says little. The table below has how often it failed.
+
+```{r table-gof, echo = FALSE}
+stopifnot(1 - g_differs >= 0.2, 1 - g_closure >= 0.5, abs(g_holds - 1 / 20) <= 0.03)
+gof_tab <- data.frame(
+  survey = c(
+    "The model is right",
+    "Detection differs a lot among sites, and the model allows one detection for all of them",
+    "Detection differs moderately among sites",
+    "The species moves between visits"
+  ),
+  failed = pct(c(g_holds, g_strong, g_differs, g_closure))
+)
+knitr::kable(
+  gof_tab, row.names = FALSE, col.names = c("The survey", "Surveys the check failed"), align = "lr",
+  caption = paste0(
+    "How often the goodness-of-fit check failed, over ", g$datasets[1], " simulated surveys a row. ",
+    "Detection that differs among sites in a way the model does not hold is called detection ",
+    "heterogeneity. A lot is half the sites with a detection of ", split_p("differs_strongly")[1],
+    " and half ", split_p("differs_strongly")[2], "; moderately is ", split_p("differs")[1], " and ",
+    split_p("differs")[2], "."
+  )
+)
+```
 
 ## Data and software
 

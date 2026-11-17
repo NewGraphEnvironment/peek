@@ -80,6 +80,14 @@ one pull request per model, so the pattern is read on one model before it is cop
   interval), `coefficients`, `diagnostics` (one row per check), `loglik`, `aic`, and `predict()`.
   A model puts its estimates on its own scale with its own interval; `wald_logit()` is for a
   probability.
+- **A state the model sums out is given back** (peek#20), as a table of `fit$states` named for
+  the state (`fit$states$site`): one row per unit, the probability of the state given that
+  unit's data, with `se`, `lower` and `upper`, and a unit the data settle at 1. The model hands
+  `fit_checked()` the table with four attributes (`link`, `known`, `parameters`, `inputs`), and
+  `state_checked()` reads them, blanks the interval of a row a boundary reaches, and removes
+  them. A design's `states` holds it in recovery: bias and coverage against the same formula
+  at the simulated values, calibration against the states the simulator drew, by the bar's two
+  numbers.
 - **A fit function ends in `fit_checked()`** (`R/fit-object.R`, peek#19): it runs the checks,
   then takes the standard error and interval from an estimate the boundary check flags, since
   what a fit returns at 0 or 1 is where its search stopped. With covariates the check also
@@ -117,8 +125,11 @@ one pull request per model, so the pattern is read on one model before it is cop
 - **One article per model** (`vignettes/<model>.Rmd`), in the order of `occupancy.Rmd`: what it
   estimates, one survey fitted, how close it comes, where it breaks. A number in its prose is
   computed from the bundle or the fit and held by a `stopifnot()`; a survey's sites, visits and
-  true values are read from the design's `facts`, never typed. Its `.bib` is written by
-  `data-raw/vignette_bib.R`.
+  true values are read from the design's `facts`, never typed. Its first section defines the
+  few words the whole article depends on, each in a sentence or two with its standard name; a
+  word one section needs is defined in that section, and a thing the article describes is given
+  its standard name once, in bold, where it is described (owner, 2026-11-17). Its `.bib` is
+  written by `data-raw/vignette_bib.R`.
 - **One design.** Where a backend takes formulas, peek builds each design matrix itself, from
   the data the fit keeps (sites with a visit, visits that were made), and hands the backend
   its columns. A second design kept in step with the backend's own is where five review

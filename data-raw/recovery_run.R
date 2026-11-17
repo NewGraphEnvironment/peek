@@ -6,12 +6,15 @@
 #     tee data-raw/logs/recovery_run/<yyyymmdd>_recovery_run_occupancy.txt
 #
 # Writes, only if every standard design meets the bar and none of its fits raised an error
-# (`recovery_refused()`):
+# (`recovery_refused()`), and every standard design's unseen state meets its rule
+# (`recovery_states_meet()`):
 #   research/recovery.csv        one row per model, design and quantity: bias, coverage, counts
 #   research/recovery_flags.csv  the share of fits each check failed, per design
 #   research/recovery_designs.csv  each design: standard or hard, and what survey it is
 #   research/recovery_gof.csv    how often the goodness-of-fit check rejects, per scenario
 #   research/recovery_starts.csv how often the fit kept came from the start taken from the data
+#   research/recovery_states.csv the probability that a site with no detection holds the
+#                                species: its bias, coverage and calibration, per design
 #   inst/vignette-data/recovery_<model>.rds  the same, for the model's article, with the commit
 #                                            and date it was built at, each design's facts,
 #                                            and a fingerprint that
@@ -76,6 +79,13 @@ runs <- lapply(names(designs), function(d) {
   f <- each[each$ran > 0 & each$share > 0, ]
   if (nrow(f)) print(f, row.names = FALSE)
   if (any(each$ran == 0)) cat("   not run on any fit:", paste(each$check[each$ran == 0], collapse = ", "), "\n")
+  if (!is.null(r$states)) {
+    cat("   the state of a unit with no detection:\n")
+    st <- r$states
+    num <- vapply(st, is.double, logical(1))
+    st[num] <- lapply(st[num], round, 4)
+    print(st, row.names = FALSE)
+  }
   r
 })
 names(runs) <- names(designs)
@@ -94,6 +104,22 @@ if (nrow(missed)) {
        "nothing was written")
 }
 cat("\nevery standard design meets the bar at", reps, "replicates, with no fit that raised an error\n")
+
+# The unseen state, per design: held to its own rule on a standard design, logged on a hard one.
+states <- do.call(rbind, lapply(runs, function(r) {
+  if (is.null(r$states)) return(NULL)
+  cbind(model = model, design = r$design, kind = r$kind, r$states, reps = r$reps, seed = r$seed)
+}))
+if (!is.null(states)) {
+  rownames(states) <- NULL
+  states$meets_rule <- get("recovery_states_meet", ns)(states)
+  off <- states[states$kind == "standard" & !states$meets_rule, ]
+  if (nrow(off)) {
+    print(off[c("design", "state", "bias", "coverage", "calibration")], row.names = FALSE)
+    stop("the unseen state of a standard design misses its rule at ", reps, " replicates; nothing was written")
+  }
+  cat("the unseen state of every standard design meets its rule\n")
+}
 
 # How often the goodness-of-fit check rejects at 0.05: under the model that was fitted (it
 # should be near 0.05), under detection that differs among sites, and under broken closure.
@@ -165,10 +191,11 @@ keep_others(file.path("research", "recovery.csv"), round_cols(summary))
 keep_others(file.path("research", "recovery_flags.csv"), round_cols(flags))
 if (!is.null(gof)) keep_others(file.path("research", "recovery_gof.csv"), round_cols(gof))
 if (!is.null(starts)) keep_others(file.path("research", "recovery_starts.csv"), round_cols(starts))
+if (!is.null(states)) keep_others(file.path("research", "recovery_states.csv"), round_cols(states))
 
 dir.create(file.path("inst", "vignette-data"), recursive = TRUE, showWarnings = FALSE)
 bundle <- list(
-  summary = summary, flags = flags, gof = gof, gof_scenarios = gof_scenarios, starts = starts,
+  summary = summary, flags = flags, states = states, gof = gof, gof_scenarios = gof_scenarios, starts = starts,
   fingerprint = fingerprint, digest = digest,
   descriptions = vapply(designs, function(d) d$description, character(1)),
   facts = lapply(designs, function(d) d$facts), rule = get0(paste0("recovery_rule_", model), ns),

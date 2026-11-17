@@ -14,14 +14,16 @@
 #   designs       per parameter, the design matrix and what predict() needs to rebuild it
 #   fitted        per parameter, the fitted probability for every row of its design
 #   data          the data as fitted
+#   states        per unseen state, a table with one row per unit: the probability of the state
+#                 given the data, with its interval; an empty list for a model with none
 #   diagnostics   one row per check: check, parameter, value, limit, pass, note
 new_pk_fit <- function(model, backend, estimates, coefficients, vcov, loglik, aic, n, level,
-                       convergence, designs, fitted, data) {
+                       convergence, designs, fitted, data, states = list()) {
   structure(
     list(
       model = model, backend = backend, estimates = estimates, coefficients = coefficients,
       vcov = vcov, loglik = loglik, aic = aic, n = n, level = level, convergence = convergence,
-      designs = designs, fitted = fitted, data = data, diagnostics = diagnostics_empty()
+      designs = designs, fitted = fitted, data = data, states = states, diagnostics = diagnostics_empty()
     ),
     class = c(paste0("pk_", model), "pk_fit")
   )
@@ -70,7 +72,39 @@ boundary_flagged <- function(fit) {
 fit_checked <- function(fit, nsim) {
   fit$diagnostics <- diagnostics_all(fit, nsim)
   fit$estimates[fit$estimates$parameter %in% boundary_flagged(fit), interval_cols] <- NA_real_
+  fit$states <- lapply(fit$states, state_checked, fit = fit)
   fit
+}
+
+# One table of a fit's unseen states, held to the same rule as an estimate and a prediction
+# (peek#20). A model builds the table with four attributes, read and removed here:
+#   link        `eta` and `se`, each row's value and standard error on the logit scale
+#   known       TRUE for a unit whose state the data settle, which keeps what it was given
+#   parameters  the parameters the state is computed from
+#   inputs      `row`, `eta` and `se`: each fitted value the state of a row is computed from, on
+#               the logit scale
+# If the `boundary` row of any of those parameters fails (`boundary_flagged()`, which does not
+# read `boundary_fitted`), no row that is estimated has a standard error or an interval. In any
+# other fit an estimated row has none if it is itself stuck at 0 or 1, or if a
+# fitted value it is computed from is: the rule of the `boundary_fitted` check, at the fit's
+# distance and level, which is the rule `predict()` holds that fitted value to. A state's
+# interval is not a measurement where the occupancy behind it is where the search stopped.
+state_checked <- function(table, fit) {
+  link <- attr(table, "link")
+  known <- attr(table, "known")
+  flagged <- any(attr(table, "parameters") %in% boundary_flagged(fit))
+  distance <- fit$diagnostics$limit[fit$diagnostics$check == "boundary"][1]
+  limit <- stats::qnorm(1 - (1 - fit$level) / 2)
+  is_stuck <- function(eta, se) {
+    ratio <- fitted_ratio(eta, se, distance)
+    !is.na(ratio) & ratio < limit
+  }
+  inputs <- attr(table, "inputs")
+  stuck <- is_stuck(link$eta, link$se)
+  stuck[inputs$row[is_stuck(inputs$eta, inputs$se)]] <- TRUE
+  table <- no_interval(table, !known & (flagged | stuck))
+  for (a in c("link", "known", "parameters", "inputs")) attr(table, a) <- NULL
+  table
 }
 
 #' The fit object: its tables, and predictions from it
@@ -91,6 +125,11 @@ fit_checked <- function(fit, nsim) {
 #'   check and still give an estimate that runs high.
 #' - `fit$loglik` and `fit$aic`: the log-likelihood and Akaike's information criterion, for
 #'   comparing fits of different formulas to the same data.
+#' - `fit$states`: a list with one table for each state the model cannot see and sums out,
+#'   such as whether a site holds the species. A table has one row per unit, with the
+#'   probability of the state given that unit's data (`estimate`) and its `se`, `lower` and
+#'   `upper`. A unit whose data settle its state has 1, with no uncertainty. Each model's page
+#'   says which tables it has.
 #'
 #' `predict()` returns the same kind of table for covariate values you choose.
 #'
@@ -101,6 +140,11 @@ fit_checked <- function(fit, nsim) {
 #' a boundary is where its search stopped. `predict()` holds each value it returns to the same
 #' rule: one within the check's distance of 0 or 1 whose interval, at the level asked for,
 #' would reach past one half has no interval. `fit$coefficients` keeps what the search returned.
+#' The tables of `fit$states` are held to it too. Where the `boundary` row of a parameter a
+#' state is computed from fails, every unit whose state is estimated has no interval. In any
+#' other fit such a unit has none where its probability, or a fitted value it is computed from,
+#' is itself stuck, or where no standard error could be computed. A unit whose data settle its
+#' state keeps what it has.
 #'
 #' @param object,x A fit returned by a `pk_fit_*()` function.
 #' @param newdata A data frame with a column for each covariate the parameter's formula uses,

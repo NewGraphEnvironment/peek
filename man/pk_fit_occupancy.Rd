@@ -36,7 +36,8 @@ the check, and the diagnostics say it was not run.}
 \value{
 A fit of class \code{pk_fit} (see \link{pk_fit}). \code{fit$estimates} has a row for \code{psi} and a
 row for \code{p} on the probability scale, each at the mean of its covariates;
-\code{fit$coefficients} has the logit-scale coefficients; \code{fit$diagnostics} has the checks.
+\code{fit$coefficients} has the logit-scale coefficients; \code{fit$diagnostics} has the checks;
+\code{fit$states$site} has, for each site, the probability that it holds the species.
 A site with no visit at all is left out, with a warning.
 }
 \description{
@@ -63,6 +64,35 @@ estimates are sound.
 
 An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 interval: see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}.
+}
+
+\section{Was it here?}{
+\code{fit$states$site} answers for each site: one row per site, with \code{detected} and the
+probability (\code{estimate}) that the site holds the species given what its visits showed. At a
+site with a detection that is 1. At a site with none it is
+
+\code{psi * prod(1 - p) / (psi * prod(1 - p) + 1 - psi)}
+
+over the visits made there, from the fitted \code{psi} and \code{p}: lower than \code{psi}, and lower still
+with each empty visit. \code{fit$fitted$psi} is occupancy before the visits; this is occupancy
+after them. Its interval is a Wald interval on the logit scale, from the uncertainty in
+every coefficient. \code{site} is the row of \code{y}, so a site with no visit, which is left out, is
+a gap in it.
+
+With one \code{psi} for every site, the mean of \code{estimate} over the sites is the estimate of
+\code{psi} again, not a second measurement of it.
+
+At a boundary the table follows the estimates. If the \code{boundary} row of \code{psi} or of \code{p} fails
+in \code{fit$diagnostics}, the row that reads the estimate in \code{fit$estimates}, every site with no
+detection keeps its probability and has no standard error or interval. In any other fit, one
+flagged by a \code{boundary_fitted} row alone included, a site with no detection has none where
+its probability is itself stuck at 0 or 1, where the fitted \code{psi} or a fitted \code{p} it is
+computed from is (see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}), or where the fit has no covariance to take a
+standard error from; with no covariates the first two are rare, and the row's \code{NA} is the
+only sign of them. A site with a detection always keeps its 1.
+With one \code{psi} for every site, a fit whose search ran occupancy to 1 gives every site a
+probability of nearly 1, which says the survey could not tell a missed species from an absent
+one.
 }
 
 \section{Covariates}{
@@ -104,6 +134,9 @@ mean(rowSums(y) > 0) # the share of sites with a detection understates occupancy
 
 fit <- pk_fit_occupancy(y, nsim = 0)
 fit$estimates
+
+# was it here? Each site with no detection, after its five empty visits
+head(fit$states$site[!fit$states$site$detected, ], 3)
 
 # detection that depends on the days a camera worked in each week
 days <- matrix(sample(1:7, 500, replace = TRUE), 100, 5)

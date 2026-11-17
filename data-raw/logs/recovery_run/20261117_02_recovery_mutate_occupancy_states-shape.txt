@@ -1,0 +1,92 @@
+recovery_mutate
+started 2026-11-17T05:58:08Z 
+commit a0ee32726177af76f1989c1bcf285824475f2f7e 
+ 2 mutations
+
+no mutation: 76 tests, 0 failed, 0 errors, 0 skipped  (2026-11-17T05:58:23Z)
+
+state-unnamed          NOTICED   the state table put on the fit with no name
+   tests: fit-object|pk_fit_occupancy; 11 failed, 14 errors of 57  (2026-11-17T05:58:26Z)
+      red: test-fit-object.R: a fit carries its unseen states as a named list of tables
+      red: test-pk_fit_occupancy.R: the state table has one row per fitted site, and a detected site is known to hold the species
+      red: test-pk_fit_occupancy.R: the state probability is psi * prod(1 - p) / (psi * prod(1 - p) + 1 - psi) over the visits made
+      red: test-pk_fit_occupancy.R: the state probability is unmarked's, with and without covariates and missing visits
+      red: test-pk_fit_occupancy.R: the state's interval is a Wald interval on the logit scale, from the gradient in every coefficient
+      red: test-pk_fit_occupancy.R: the state's interval is at the fit's level
+      red: test-pk_fit_occupancy.R: with no covariance, a site with no detection has its probability and no interval
+      red: test-pk_fit_occupancy.R: where the boundary check flags psi, a site with no detection keeps its probability and no interval
+      red: test-pk_fit_occupancy.R: the flag alone takes the interval: no state and no fitted value need be stuck
+      red: test-pk_fit_occupancy.R: a fit flagged by detection alone also reports no interval for a site's state
+      red: test-pk_fit_occupancy.R: detection's flag alone takes the interval: nothing need be stuck
+      red: test-pk_fit_occupancy.R: a fitted detection that is stuck takes the interval of the states computed from it, and no others
+      red: test-pk_fit_occupancy.R: a state is held to the rule at the fit's level, not at 95%
+      red: test-pk_fit_occupancy.R: a fit flagged by its fitted values alone blanks the states that are stuck, and keeps the rest
+      red: test-pk_fit_occupancy.R: a sound fit keeps every state's interval, near 0 included
+states-always-returned NOTICED   a run giving a design with no states an empty table of them
+   tests: recovery$; 1 failed, 0 errors of 19  (2026-11-17T05:58:38Z)
+      red: test-recovery.R: a design with no states returns none, and its summary is as it was
+
+2 of 2 mutations noticed
+
+16 of 76 tests turned red under at least one mutation; 60 under none:
+   test-fit-object.R: a standard error that is not finite gives an estimate with no interval
+   test-fit-object.R: predict() at new covariate values matches unmarked's prediction
+   test-fit-object.R: predict() for p uses the visit covariates
+   test-fit-object.R: predict() judges a prediction stuck at 0 or 1 at the level it is asked for
+   test-fit-object.R: predict() refuses what it cannot predict from
+   test-fit-object.R: predict() takes its own level on a sound fit
+   test-fit-object.R: predict() with no new data returns the estimates row
+   test-fit-object.R: predict() with no new data returns the estimates row at a boundary too
+   test-fit-object.R: printing a fit shows what was fitted, the estimates and the diagnostics
+   test-fit-object.R: the interval's level sets its width
+   test-fit-object.R: the Wald interval is taken on the logit scale and returned as a probability
+   test-pk_fit_occupancy.R: a constant fit returns psi and p with intervals, as occu() gives them
+   test-pk_fit_occupancy.R: a covariate may have any name, and columns the model does not use are left alone
+   test-pk_fit_occupancy.R: a covariate that splits the sites is flagged, and occupancy on either side has no interval
+   test-pk_fit_occupancy.R: a factor level detected at every visit is flagged by its fitted values, and loses its own interval
+   test-pk_fit_occupancy.R: a factor level that occurs only where there is no data costs the fit nothing
+   test-pk_fit_occupancy.R: a factor level with the species at every one of its few sites is flagged, however the factor is coded
+   test-pk_fit_occupancy.R: a fit is not left at psi = 1 by unmarked's default starting values
+   test-pk_fit_occupancy.R: a formula function that refuses NA still fits when a visit was not made
+   test-pk_fit_occupancy.R: a formula peek cannot fit as written is refused, not fitted as something else
+   test-pk_fit_occupancy.R: a formula that gives a value that is not finite where there is data is refused
+   test-pk_fit_occupancy.R: a function of a site covariate is worked out from the sites with a visit
+   test-pk_fit_occupancy.R: a parameter on the boundary keeps its estimate and reports no standard error or interval
+   test-pk_fit_occupancy.R: a site covariate may be missing at a site with no visit, and nowhere else
+   test-pk_fit_occupancy.R: a site covariate on psi gives occu()'s coefficients and fitted values
+   test-pk_fit_occupancy.R: a site with no visit is left out, with a warning, and its covariates with it
+   test-pk_fit_occupancy.R: a sound slope is not flagged, flat or steep, and keeps its interval near 0 and 1
+   test-pk_fit_occupancy.R: a steep effect fitted with a quadratic: its tail is flagged, and only the tail loses its interval
+   test-pk_fit_occupancy.R: a value at a visit not made changes nothing, whatever the formula does with the covariate
+   test-pk_fit_occupancy.R: a visit covariate may be missing where there was no visit
+   test-pk_fit_occupancy.R: a visit covariate on p gives occu()'s coefficients and fitted values
+   test-pk_fit_occupancy.R: covariates that do not line up with the history are refused
+   test-pk_fit_occupancy.R: data that are not a detection history are refused
+   test-pk_fit_occupancy.R: p can depend on a site covariate and a visit covariate together
+   test-pk_fit_occupancy.R: scale(), poly() and a split at the median are those of the visits made, checked by hand
+   test-pk_fit_occupancy.R: text covariates the model uses are read as factors, with no warning from unmarked
+   test-pk_fit_occupancy.R: the estimates are on the probability scale, not the logit scale
+   test-pk_fit_occupancy.R: the fit carries its log-likelihood and AIC
+   test-pk_fit_occupancy.R: the interval is the level asked for
+   test-pk_fit_occupancy.R: the kept fit is never worse than occu() from its default start
+   test-pk_fit_occupancy.R: visits with no effort are left out, as occu() leaves them out
+   test-pk_fit_occupancy.R: with a factor, the headline row is the value at the mean of the design's columns
+   test-recovery.R: a check not run on any fit has no share, and says how many fits it ran on
+   test-recovery.R: a check run on some fits only counts those, and its share is over every fit returned
+   test-recovery.R: a fit that raised an error has no states either
+   test-recovery.R: a fit that raised an error is counted apart, and the rest are still summarised
+   test-recovery.R: a fit with no interval counts as not covering
+   test-recovery.R: a model's designs are found by its name, and an unknown name is refused
+   test-recovery.R: a shifted estimate shows its bias, and its sign
+   test-recovery.R: a shifted state shows its bias and its calibration, undiluted by the detected units
+   test-recovery.R: a state with no interval counts as not covering, and a survey with every unit detected is left out
+   test-recovery.R: an interval that is too narrow shows as low coverage
+   test-recovery.R: an unbiased estimate with a true 95% interval is reported as that
+   test-recovery.R: an unbiased state with a true 95% interval is reported as that, over the units with no detection
+   test-recovery.R: calibration is read against the true state, not the true probability
+   test-recovery.R: flagged fits stay in the totals, and are left out only of the columns that say so
+   test-recovery.R: the bar is a comparison that can fail either way
+   test-recovery.R: the logged run is refused by a standard design that misses the bar or has a fit that raised an error
+   test-recovery.R: the rule for a state is the bar's two numbers, and can fail three ways
+   test-recovery.R: the same seed gives the same run, and a different seed another
+finished 2026-11-17T05:58:38Z
