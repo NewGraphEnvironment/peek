@@ -77,7 +77,7 @@ fit_checked <- function(fit, nsim) {
 }
 
 # One table of a fit's unseen states, held to the same rule as an estimate and a prediction
-# (peek#20). A model builds the table with three attributes, read and removed here:
+# (peek#20). A model builds the table with four attributes, read and removed here:
 #   link        `eta` and `se`, each row's value and standard error on the logit scale
 #   known       TRUE for a unit whose state the data settle, which keeps what it was given
 #   parameters  the parameters the state is computed from

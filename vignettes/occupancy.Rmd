@@ -364,6 +364,8 @@ n_empty <- nrow(empty)
 n_likely <- sum(empty$estimate > 0.1)
 stopifnot(
   nrow(st) == nrow(y2), identical(st$detected, unname(rowSums(y2) > 0)), n_empty > 20,
+  # the words below: eight visits at every site, and a 95% interval
+  ncol(y2) == 8, !anyNA(y2), fit2$level == 0.95,
   all(st$estimate[st$detected] == 1),
   # eight empty visits lower every site's probability, and most of them by a great deal
   all(empty$estimate < before), stats::median(empty$estimate / before) < 0.5,
