@@ -3,8 +3,8 @@
 **Verified:** 2026-11-15 · **Issues:** #7 (from NewGraphEnvironment/soul#605, rule 1) ·
 **Produced by:** each tool's `NAMESPACE` on its default branch, read through the GitHub API, and
 the `kind: tool` rows of soul's `ecosystem.yml` at `origin/main` · **Status:** settled at #7's
-plan gate. Question 5 below was settled at #3's gate (2026-11-15); the other four go to the
-gates of #2, #4 and #5.
+plan gate. Question 5 below was settled at #3's gate (2026-11-15), and questions 1 and 2 at
+#2's (2026-11-16); questions 3 and 4 go to the gates of #4 and #5.
 
 ## One subject
 
@@ -100,13 +100,17 @@ peeking's `origin/main` at `9f3efd3`, by the functions each script defines.
 
 ## Open questions
 
-1. **Does peek read the FDIS export itself, or take knowledge's visits?** It turns on whether
-   knowledge's tables keep catch per pass, which a removal estimate needs and
-   `knw_fdis_species()`'s per-visit sum does not show. Not measured here.
-2. **Species names and taxonomy have no family.** peeking's `species_table.R`,
-   `species_taxa.R` and `species_names_check.R` look names up through rgbif and iNaturalist. A
-   lookup over the network is a fetch, so by the rule above it is not peek's; where it goes is
-   not settled.
+1. **Settled: knowledge publishes passes, and peek reads them** (owner, 2026-11-16, #2's gate).
+   Measured on knowledge 0.4.42: its tables sum catch and effort over a visit's passes
+   (`scripts/0230-fdis-load.R`, "Catch and effort sum over passes"; `knw_fiss_visits()` sums
+   `ef_seconds`), so they cannot feed a removal estimate. Its load script builds the per-pass
+   table before it sums. An issue there asks for it to be published; peek's electrofishing
+   reader waits on it, and the ecosystem keeps one parser of the export.
+2. **Settled: bag fetches names, and peek joins a file** (owner, 2026-11-16, #2's gate).
+   peeking's `species_table.R`, `species_taxa.R` and `species_names_check.R` look names up
+   through rgbif and iNaturalist. A lookup over the network is a fetch, so it is bag's. peek
+   keeps each name as the source wrote it (`research/records.md`) and joins a names file from
+   disk when the caller gives one.
 3. **Covariates have no family.** The boundary says peek reads them from our tools, with
    provenance, and three scripts do it. A stem (`covs`, say) is the owner's to add. For #4's gate.
 4. **Writing records out has no family.** #5 has peek publish to Camtrap DP and Darwin Core.

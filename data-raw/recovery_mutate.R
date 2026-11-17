@@ -21,7 +21,8 @@
 # that list is there for a reason said in research/recovery.md (how a fit prints, a seed
 # giving the same result twice, the naming scheme, DESCRIPTION), or it needs a row.
 #
-# A later model adds its rows to `mutations` (peek#11 to #14).
+# A later model adds its rows to `mutations` (peek#11 to #14). The rows for the detection-record
+# table and the steps after the read (peek#2) follow the model's.
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -606,6 +607,627 @@ mutations <- list(
       "psi = stats::plogis(elev - splits$elev_above), p = splits$p)"
     )),
     tests = "recovery-occupancy"
+  ),
+  # ---- the detection-record table's check (peek#2). Each guard is one `say()` or `units()`:
+  # switched off, the defect it names is let through.
+  list(
+    id = "rec-not-frame", what = "something that is not a data frame let in", file = "R/pk_records_check.R",
+    edits = list(c("if (!is.data.frame(x)) chk::abort_chk(", "if (FALSE) chk::abort_chk(")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-plain", what = "the table returned in the class it came in", file = "R/pk_records_check.R",
+    edits = list(c("  x <- as.data.frame(x, stringsAsFactors = FALSE)\n", "")), tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-columns", what = "a missing column let through", file = "R/pk_records_check.R",
+    edits = list(c("if (!all(present)) paste0(\"It lacks \",", "if (FALSE) paste0(\"It lacks \",")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-types", what = "a column of the wrong type let through", file = "R/pk_records_check.R",
+    edits = list(c("if (any(wrong)) paste0(", "if (FALSE) paste0(")), tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-utc", what = "a time in another time zone taken as UTC", file = "R/pk_records_check.R",
+    edits = list(c(" && identical(attr(v, \"tzone\"), \"UTC\")", "")), tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-first-only", what = "only the first problem reported", file = "R/pk_records_check.R",
+    edits = list(c("paste0(\"* \", problems, collapse = \"\\n\")", "paste0(\"* \", problems[1])")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-order", what = "the columns left in the order they came", file = "R/pk_records_check.R",
+    edits = list(c("x <- x[c(cols$name, setdiff(names(x), cols$name))]", "x <- x")), tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-integer", what = "`detected` left as it came", file = "R/pk_records_check.R",
+    edits = list(c("x$detected <- as.integer(x$detected)", "x$detected <- x$detected")), tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-meaning", what = "a column's meaning changed in the code and not in research/records.md",
+    file = "R/records-columns.R",
+    edits = list(c("\"The dataset the unit belongs to.\",", "\"The dataset.\",")), tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-missing-key", what = "a row with no survey, site or visit let through", file = "R/pk_records_check.R",
+    edits = list(c("for (col in cols$name[!cols$na_ok]) say(", "for (col in character()) say(")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-detected", what = "a `detected` that is not 0, 1 or NA let through", file = "R/pk_records_check.R",
+    edits = list(c("say(sum(!x$detected %in% c(0, 1, NA)),", "say(0 * sum(!x$detected %in% c(0, 1, NA)),")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-start-end", what = "a start with no end let through", file = "R/pk_records_check.R",
+    edits = list(c("say(sum(is_na(\"start\") != is_na(\"end\")),", "say(0 * sum(is_na(\"start\") != is_na(\"end\")),")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-end-before", what = "an end before its start let through", file = "R/pk_records_check.R",
+    edits = list(c("say(sum(x$end < x$start, na.rm = TRUE),", "say(0 * sum(x$end < x$start, na.rm = TRUE),")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-instant", what = "a unit that began and ended at one instant refused", file = "R/pk_records_check.R",
+    edits = list(c("say(sum(x$end < x$start, na.rm = TRUE),", "say(sum(x$end <= x$start, na.rm = TRUE),")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-time-undetected", what = "a time on a row that is not a detection let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "say(sum(!is_na(\"time\") & !x$detected %in% 1),",
+      "say(0 * sum(!is_na(\"time\") & !x$detected %in% 1),"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-time-before", what = "a detection before its unit began let through", file = "R/pk_records_check.R",
+    edits = list(c("x$time < x$start | x$time > x$end", "x$time > x$end")), tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-time-after", what = "a detection after its unit ended let through", file = "R/pk_records_check.R",
+    edits = list(c("x$time < x$start | x$time > x$end", "x$time < x$start")), tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-time-edge", what = "a detection on the instant its unit began or ended refused",
+    file = "R/pk_records_check.R",
+    edits = list(c("x$time < x$start | x$time > x$end", "x$time <= x$start | x$time >= x$end")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-effort-negative", what = "negative effort let through", file = "R/pk_records_check.R",
+    edits = list(c("say(sum(x$effort < 0, na.rm = TRUE),", "say(0 * sum(x$effort < 0, na.rm = TRUE),")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-effort-unit", what = "effort with no unit let through", file = "R/pk_records_check.R",
+    edits = list(c(
+      "say(sum(is_na(\"effort\") != is_na(\"effort_unit\")),",
+      "say(0 * sum(is_na(\"effort\") != is_na(\"effort_unit\")),"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-count-negative", what = "a negative count let through", file = "R/pk_records_check.R",
+    edits = list(c("say(sum(x$count < 0, na.rm = TRUE),", "say(0 * sum(x$count < 0, na.rm = TRUE),")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-count-undetected", what = "a count above zero where nothing was detected let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "say(sum(x$count > 0 & x$detected %in% 0, na.rm = TRUE),",
+      "say(0 * sum(x$count > 0 & x$detected %in% 0, na.rm = TRUE),"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-no-taxon-detected", what = "a detection that names no taxon let through", file = "R/pk_records_check.R",
+    edits = list(c(
+      "say(sum(is_na(\"taxon\") & x$detected %in% 1),",
+      "say(0 * sum(is_na(\"taxon\") & x$detected %in% 1),"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-unit-agree", what = "a unit whose rows disagree let through", file = "R/pk_records_check.R",
+    edits = list(c(
+      "units(unlist(lapply(c(\"start\", \"end\", \"effort\", \"effort_unit\"), differ)),",
+      "units(character(),"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-unit-start", what = "a unit whose rows disagree on start let through", file = "R/pk_records_check.R",
+    edits = list(c("lapply(c(\"start\", \"end\", \"effort\", \"effort_unit\"), differ)",
+                   "lapply(c(\"end\", \"effort\", \"effort_unit\"), differ)")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-unit-end", what = "a unit whose rows disagree on end let through", file = "R/pk_records_check.R",
+    edits = list(c("lapply(c(\"start\", \"end\", \"effort\", \"effort_unit\"), differ)",
+                   "lapply(c(\"start\", \"effort\", \"effort_unit\"), differ)")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-unit-effort", what = "a unit whose rows disagree on effort let through", file = "R/pk_records_check.R",
+    edits = list(c("lapply(c(\"start\", \"end\", \"effort\", \"effort_unit\"), differ)",
+                   "lapply(c(\"start\", \"end\", \"effort_unit\"), differ)")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-unit-effort-unit", what = "a unit whose rows disagree on the effort's unit let through",
+    file = "R/pk_records_check.R",
+    edits = list(c("lapply(c(\"start\", \"end\", \"effort\", \"effort_unit\"), differ)",
+                   "lapply(c(\"start\", \"end\", \"effort\"), differ)")),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-two-blank", what = "two no-taxon rows in one unit let through", file = "R/pk_records_check.R",
+    edits = list(c("units(unit[blank][duplicated(unit[blank])],", "units(character(),")), tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-repeat", what = "a taxon repeated at one time let through", file = "R/pk_records_check.R",
+    edits = list(c("units(unit[named][repeated],", "units(character(),")), tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-both", what = "a taxon both detected and not let through", file = "R/pk_records_check.R",
+    edits = list(c(
+      "both <- intersect(pair[named & x$detected %in% 1], pair[named & x$detected %in% 0])", "both <- character()"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-replicate-mixed", what = "a replicate on some rows of a visit let through",
+    file = "R/pk_records_check.R",
+    edits = list(c("function(v) any(v) && !all(v))))", "function(v) FALSE)))")), tests = "pk_records_check"
+  ),
+  # ---- events (peek#2)
+  list(
+    id = "events-unchecked", what = "events grouped on a table that was not checked", file = "R/pk_events_group.R",
+    edits = list(c("  x <- pk_records_check(x)\n", "")), tests = "pk_events_group"
+  ),
+  list(
+    id = "events-window-any", what = "a negative window accepted", file = "R/pk_events_group.R",
+    edits = list(c("  chk::chk_gte(window)\n", "")), tests = "pk_events_group"
+  ),
+  list(
+    id = "events-empty", what = "the event column one value long on a table with no rows", file = "R/pk_events_group.R",
+    edits = list(c("x$event <- rep(NA_integer_, nrow(x))", "x$event <- NA_integer_")), tests = "pk_events_group"
+  ),
+  list(
+    id = "events-seconds", what = "the window read in seconds", file = "R/pk_events_group.R",
+    edits = list(c("gap <- c(NA_real_, diff(seconds)) / 60", "gap <- c(NA_real_, diff(seconds))")),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "events-unsorted", what = "gaps taken in the order the rows came, not in time order",
+    file = "R/pk_events_group.R",
+    edits = list(c("x$taxon[det], seconds, method = \"radix\")", "x$taxon[det], method = \"radix\")")),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "events-any-taxon", what = "a gap taken to the previous detection of any taxon", file = "R/pk_events_group.R",
+    edits = list(
+      c(
+        "o <- order(x$survey[det], x$site[det], x$taxon[det], seconds,",
+        "o <- order(x$survey[det], x$site[det], seconds,"
+      ),
+      c("group <- paste(x$survey[det], x$site[det], x$taxon[det], sep = \"\\002\")",
+        "group <- paste(x$survey[det], x$site[det], sep = \"\\002\")")
+    ),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "events-by-visit", what = "events grouped within a visit, so a camera swap splits one",
+    file = "R/pk_events_group.R",
+    edits = list(c("group <- paste(x$survey[det], x$site[det], x$taxon[det], sep = \"\\002\")",
+                   "group <- paste(x$survey[det], x$site[det], x$visit[det], x$taxon[det], sep = \"\\002\")")),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "events-any-site", what = "events grouped across sites and surveys", file = "R/pk_events_group.R",
+    edits = list(c("group <- paste(x$survey[det], x$site[det], x$taxon[det], sep = \"\\002\")",
+                   "group <- x$taxon[det]")),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "events-equal-gap", what = "a gap equal to the window joined", file = "R/pk_events_group.R",
+    edits = list(c("is.na(gap) | gap >= window", "is.na(gap) | gap > window")), tests = "pk_events_group"
+  ),
+  list(
+    id = "events-untimed", what = "a detection with no time joined to the one before it", file = "R/pk_events_group.R",
+    edits = list(c("starts <- first | is.na(gap) | gap >= window", "starts <- first | (!is.na(gap) & gap >= window)")),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "events-not-detected", what = "a row of unknown given an event", file = "R/pk_events_group.R",
+    edits = list(c("det <- which(x$detected %in% 1L)", "det <- which(!x$detected %in% 0L & !is.na(x$taxon))")),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "events-misplaced", what = "event numbers written to rows in the wrong order", file = "R/pk_events_group.R",
+    edits = list(c("  det <- det[o]\n", "")), tests = "pk_events_group"
+  ),
+  # ---- effort (peek#2)
+  list(
+    id = "effort-unchecked", what = "effort tallied on a table that was not checked", file = "R/pk_effort_tally.R",
+    edits = list(c("  x <- pk_records_check(x)\n", "")), tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-by-any", what = "any `by` accepted", file = "R/pk_effort_tally.R",
+    edits = list(c("  chk::chk_subset(by, c(\"visit\", \"day\", \"week\"))\n", "")), tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-per-row", what = "one row of effort per detection, not per unit", file = "R/pk_effort_tally.R",
+    edits = list(c("u <- x[!duplicated(records_unit_key(x)), c(", "u <- x[, c(")), tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-days-given", what = "a unit's days taken from its effort column", file = "R/pk_effort_tally.R",
+    edits = list(c("u$days <- (finish - begin) / 86400", "u$days <- u$effort")), tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-undated", what = "effort by day attempted on units with no dates", file = "R/pk_effort_tally.R",
+    edits = list(c("if (anyNA(begin)) {", "if (FALSE) {")), tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-whole-days", what = "every date a unit touched counted as a whole day", file = "R/pk_effort_tally.R",
+    edits = list(c(
+      "out$days <- (pmin(finish[i], (day + 1) * 86400) - pmax(begin[i], day * 86400)) / 86400", "out$days <- 1"
+    )),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-midnight", what = "a unit that ended at midnight counted on the day that begins there",
+    file = "R/pk_effort_tally.R",
+    edits = list(c("ceiling(finish / 86400) - 1", "floor(finish / 86400)")), tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-instant", what = "a unit that began and ended at one instant dropped", file = "R/pk_effort_tally.R",
+    edits = list(c("last <- pmax(first, ceiling(finish / 86400) - 1)", "last <- ceiling(finish / 86400) - 1")),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-local-dates", what = "a unit's first date taken in the machine's time zone",
+    file = "R/pk_effort_tally.R",
+    edits = list(c("first <- floor(begin / 86400)", "first <- as.numeric(as.Date(as.POSIXlt(u$start, tz = \"\")))")),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-sunday", what = "a week begun on Sunday", file = "R/pk_effort_tally.R",
+    edits = list(c("out$day <- out$day - (out$day - 4) %% 7", "out$day <- out$day - (out$day - 3) %% 7")),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-unit-days", what = "a unit counted once for each day it was out in a period",
+    file = "R/pk_effort_tally.R",
+    edits = list(c("function(v) length(unique(v))", "length")), tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-not-summed", what = "two units out together not added up", file = "R/pk_effort_tally.R",
+    edits = list(c("tapply(out$days, key, sum)", "tapply(out$days, key, max)")), tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-surveys-merged", what = "two surveys' effort at a site of one name merged",
+    file = "R/pk_effort_tally.R",
+    edits = list(c("key <- paste(out$survey, out$site, out$day, sep = \"\\002\")",
+                   "key <- paste(out$site, out$day, sep = \"\\002\")")),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-period-number", what = "a period returned as a number, not a date", file = "R/pk_effort_tally.R",
+    edits = list(c("period = as.Date(out$day[keep], origin = \"1970-01-01\"),", "period = out$day[keep],")),
+    tests = "pk_effort_tally"
+  ),
+  # ---- the occupancy history (peek#2)
+  list(
+    id = "history-unchecked", what = "a history built from a table that was not checked", file = "R/pk_history_build.R",
+    edits = list(c("  x <- pk_records_check(x)\n", "")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-visit-any", what = "a visit of zero days accepted", file = "R/pk_history_build.R",
+    edits = list(c("    chk::chk_gte(visit, 1)\n", "")), tests = "pk_history_build"
+  ),
+  list(
+    id = "rec-rownames", what = "the row names the table came with kept",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "  rownames(x) <- NULL\n",
+      ""
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-differ-text", what = "rows of a unit compared as printed, so a small difference in effort is let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "v <- match(x[[col]], unique(x[[col]]))",
+      "v <- match(as.character(x[[col]]), unique(as.character(x[[col]])))"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "effort-visit-unsorted", what = "units returned in the order the table came in",
+    file = "R/pk_effort_tally.R",
+    edits = list(c(
+      "    u <- u[order(u$survey, u$site, begin, u$visit, u$replicate, method = \"radix\"), ]\n",
+      ""
+    )),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-period-unsorted", what = "periods returned in the order the table came in",
+    file = "R/pk_effort_tally.R",
+    edits = list(c(
+      "  tally <- tally[order(tally$survey, tally$site, as.numeric(tally$period), method = \"radix\"), ]\n",
+      ""
+    )),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "history-visit-endless", what = "a visit of endless days accepted", file = "R/pk_history_build.R",
+    edits = list(c("    chk::chk_lt(visit, Inf)\n", "")), tests = "pk_history_build"
+  ),
+  list(
+    id = "rec-endless", what = "an infinite time, effort or count let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "say(sum(Reduce(`|`, endless)),",
+      "say(0 * sum(Reduce(`|`, endless)),"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-endless-start", what = "an infinite start let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "lapply(x[c(\"start\", \"end\", \"time\", \"effort\", \"count\")],",
+      "lapply(x[c(\"end\", \"time\", \"effort\", \"count\")],"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "rec-endless-time", what = "an infinite time let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "lapply(x[c(\"start\", \"end\", \"time\", \"effort\", \"count\")],",
+      "lapply(x[c(\"start\", \"end\", \"effort\", \"count\")],"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "events-default-window", what = "every detection its own event unless a window is given",
+    file = "R/pk_events_group.R",
+    edits = list(c(
+      "pk_events_group <- function(x, window = 30) {",
+      "pk_events_group <- function(x, window = 0) {"
+    )),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "events-extra-dropped", what = "columns beyond the table dropped",
+    file = "R/pk_events_group.R",
+    edits = list(c(
+      "  x <- pk_records_check(x)\n",
+      "  x <- pk_records_check(x)[records_columns$name]\n"
+    )),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "rec-end-no-start", what = "an end with no start let through",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "say(sum(is_na(\"start\") != is_na(\"end\")),",
+      "say(sum(!is_na(\"start\") & is_na(\"end\")),"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "history-zero-row-ignored", what = "a row saying not detected outranked by a unit that cannot say",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "ifelse(among(mine & x$detected %in% 0L), 0L, silent))",
+      "silent)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-own-row-ignored", what = "with visits of days, a unit's own row for the taxon ignored",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "return(history_by_days(x, u, ui, detected, rest, visit, taxon))",
+      "return(history_by_days(x, u, ui, detected, silent, visit, taxon))"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-unknown-over-detected", what = "a unit that detected the taxon read as unknown",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "state <- ifelse(among(detected), 1L, rest)",
+      "state <- ifelse(is.na(rest), NA_integer_, ifelse(among(detected), 1L, rest))"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-latest-start", what = "a visit placed by the latest start any site gives it",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "if (all(is.na(v))) Inf else min(v, na.rm = TRUE)",
+      "if (all(is.na(v))) Inf else max(v, na.rm = TRUE)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-visit-strings", what = "two strings accepted as a visit",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "    chk::chk_string(visit)\n",
+      ""
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-visit-unrounded", what = "periods cut with a number of days that is only nearly whole",
+    file = "R/pk_history_build.R",
+    edits = list(c("    visit <- round(visit)\n", "")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-visit-string", what = "any string accepted as a visit, and read as replicates",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "    chk::chk_subset(visit, c(\"visit\", \"replicate\"))\n",
+      ""
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-visit-fraction", what = "a visit of part of a day accepted",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "    chk::chk_whole_number(visit)\n",
+      ""
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-untimed-first", what = "a detection with no time placed in the first period of the survey",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "at[untimed] <- first[ui[d]][untimed]",
+      "at[untimed] <- 0"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-replicate-start", what = "replicates ordered by when they began, not by their label",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "history_order(u$replicate)",
+      "history_order(u$replicate, u$start)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-row-visit-label", what = "a site's visits ordered by their names, not by when they were made",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "pair <- pair[order(pair$site, match(pair$visit, visits), method = \"radix\"), ]",
+      "pair <- pair[order(pair$site, pair$visit, method = \"radix\"), ]"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-row-key", what = "rows keyed by their printed name, so two can join",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "key <- function(site, visit) paste(site, visit, sep = \"\\002\")",
+      "key <- function(site, visit) paste(site, visit, sep = \" / \")"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-empty-type", what = "an empty history that is not integer", file = "R/pk_history_build.R",
+    edits = list(c("return(matrix(integer(), 0L, 0L))", "return(matrix(NA, 0L, 0L))")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-surveys", what = "two surveys built into one history", file = "R/pk_history_build.R",
+    edits = list(c("if (length(unique(x$survey)) > 1L) {", "if (FALSE) {")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-silent-taxon", what = "a taxon the table never names built without a word",
+    file = "R/pk_history_build.R",
+    edits = list(c("if (!taxon %in% x$taxon) {", "if (FALSE) {")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-any-taxon", what = "another taxon's detections counted", file = "R/pk_history_build.R",
+    edits = list(c("mine <- x$taxon %in% taxon", "mine <- !is.na(x$taxon)")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-unknown-zero", what = "a taxon a unit could not assess read as not detected",
+    file = "R/pk_history_build.R",
+    edits = list(c("rest <- ifelse(among(mine & is.na(x$detected)), NA_integer_,",
+                   "rest <- ifelse(among(mine & is.na(x$detected)), 0L,")),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-silence-zero", what = "a unit that cannot say read as nothing detected",
+    file = "R/pk_history_build.R",
+    edits = list(c("silent[ui[blank]] <- x$detected[blank]", "silent[ui[blank]] <- 0L")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-no-unit-zero", what = "a visit not made read as nothing detected", file = "R/pk_history_build.R",
+    edits = list(c(
+      "out <- matrix(NA_integer_, length(rows), length(cols),",
+      "out <- matrix(0L, length(rows), length(cols),"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-cell-unknown-zero", what = "a cell with an unknown unit and no detection read as 0",
+    file = "R/pk_history_build.R",
+    edits = list(c("ifelse(hit, 1L, ifelse(unknown, NA_integer_, 0L))", "ifelse(hit, 1L, 0L)")),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-cell-unknown-first", what = "a cell with a detection and an unknown unit read as NA",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "ifelse(hit, 1L, ifelse(unknown, NA_integer_, 0L))",
+      "ifelse(unknown, NA_integer_, ifelse(hit, 1L, 0L))"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-no-replicate", what = "replicates as columns where units have none", file = "R/pk_history_build.R",
+    edits = list(c("if (anyNA(u$replicate)) {", "if (FALSE) {")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-text-order", what = "columns ordered as text, so 10 comes before 2", file = "R/pk_history_build.R",
+    edits = list(c("tie <- if (anyNA(number)) seq_along(labels) else rank(number, ties.method = \"first\")",
+                   "tie <- seq_along(labels)")),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-label-order", what = "columns ordered by label and not by when they began",
+    file = "R/pk_history_build.R",
+    edits = list(c("labels[order(earliest, tie)]", "labels[order(tie)]")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-row-order", what = "rows in the order the table came in", file = "R/pk_history_build.R",
+    edits = list(c("history_sorted <- function(v) sort(unique(v), method = \"radix\")",
+                   "history_sorted <- function(v) unique(v)")),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-undated", what = "visits of days attempted on units with no dates", file = "R/pk_history_build.R",
+    edits = list(c("if (anyNA(begin)) {", "if (FALSE) {")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-origin", what = "periods counted from the first unit's start, not from midnight",
+    file = "R/pk_history_build.R",
+    edits = list(c("origin <- floor(min(begin) / 86400) * 86400", "origin <- min(begin)")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-boundary", what = "a unit that ended as a period began counted in it", file = "R/pk_history_build.R",
+    edits = list(c(
+      "last <- pmax(first, ceiling(since(finish)) - 1)",
+      "last <- floor(since(finish))"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-untimed", what = "a detection with no time placed in its unit's first period",
+    file = "R/pk_history_build.R",
+    edits = list(c("if (any(untimed & n[ui[d]] > 1)) {", "if (FALSE) {")), tests = "pk_history_build"
+  ),
+  list(
+    id = "history-end-instant", what = "a detection on the instant its unit ended lost", file = "R/pk_history_build.R",
+    edits = list(c("  at <- pmin(at, last[ui[d]])\n", "")), tests = "pk_history_build"
   )
 )
 

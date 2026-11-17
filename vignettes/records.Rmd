@@ -1,0 +1,245 @@
+---
+title: "From Detection Records to a History"
+output: bookdown::html_vignette2
+vignette: >
+  %\VignetteIndexEntry{From Detection Records to a History}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+# Everything here is simulated when the article is built: a survey drawn by pk_sim_occupancy()
+# and written out as camera records by the chunk below.
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.align = "center", dpi = 150)
+options(digits = 3, width = 90)
+library(peek)
+library(ggplot2)
+```
+
+A survey arrives as records: a camera was out from one date to another and took these
+pictures; a pass was fished and caught these fish. A model of what was missed needs
+something else: for each site, a row of visits, each marked detected, not detected or not
+made. peek gets from the first to the second in three steps, and each one is a choice you
+state: how close two pictures must be to count as one event, what a day or a week of effort
+is, and what one visit is.
+
+```{r survey, include = FALSE}
+# The survey: 60 sites, a camera at each for eight weeks. Deer are at the sites the simulator
+# says, and a week that detects them gets one to five pictures in a burst. Three cameras were
+# out for the first five weeks only, and one failed in its last three.
+set.seed(20261116)
+n_site <- 60L
+n_week <- 8L
+truth <- list(psi = 0.6, p = 0.3)
+y <- pk_sim_occupancy(n_site, n_week, psi = truth$psi, p = truth$p)
+short <- c(7L, 21L, 44L)
+failed <- 12L
+y[short, 6:8] <- NA
+y[failed, 6:8] <- NA
+origin <- as.POSIXct("2025-06-02 00:00:00", tz = "UTC")
+week <- 7 * 86400
+one_camera <- function(i) {
+  site <- sprintf("site%02d", i)
+  weeks <- if (i %in% c(short, failed)) 5L else n_week
+  unit <- data.frame(
+    survey = "simulated", site = site, visit = paste0(site, "-a"), replicate = NA_character_,
+    start = origin, end = origin + weeks * week, effort = weeks * 7, effort_unit = "day",
+    stringsAsFactors = FALSE
+  )
+  times <- as.POSIXct(character(), tz = "UTC")
+  for (j in which(y[i, ] == 1L)) {
+    n <- sample.int(5L, 1L)
+    first <- origin + (j - 1) * week + stats::runif(1, 0, 6.9 * 86400)
+    times <- c(times, round(first + cumsum(c(0, stats::runif(n - 1L, 20, 900)))))
+  }
+  out <- if (length(times)) {
+    cbind(unit[rep(1L, length(times)), ], time = times, taxon = "Odocoileus hemionus", detected = 1L, count = 1)
+  } else {
+    cbind(unit, time = as.POSIXct(NA, tz = "UTC"), taxon = NA_character_, detected = 0L, count = NA_real_)
+  }
+  if (i == failed) {
+    # the camera stayed out but recorded nothing it can vouch for: a second unit that cannot say
+    lost <- unit
+    lost$visit <- paste0(site, "-b")
+    lost$start <- unit$end
+    lost$end <- origin + n_week * week
+    lost$effort <- (n_week - weeks) * 7
+    out <- rbind(out, cbind(lost, time = as.POSIXct(NA, tz = "UTC"), taxon = NA_character_, detected = NA_integer_,
+                            count = NA_real_))
+  }
+  out
+}
+records <- do.call(rbind, lapply(seq_len(n_site), one_camera))
+rownames(records) <- NULL
+```
+
+## What goes in?
+
+One table, the same for every kind of survey. Each row says what one stretch of looking found
+for one taxon. The survey used here is simulated: `r n_site` sites with a camera at each for
+`r n_week` weeks, where deer hold a site with probability `r truth$psi` and a week at a site
+that holds them detects them with probability `r truth$p`. Because it is simulated, the
+history it was drawn from is known, and the last step can be checked against it.
+
+```{r head}
+records <- pk_records_check(records)
+head(records[c("site", "visit", "start", "end", "time", "taxon", "detected")], 4)
+```
+
+`pk_records_check()` returns the table or stops with every problem it found. Three things a
+table can say, and the rest of the pipeline keeps apart:
+
+- **Not surveyed.** There is no row. Three cameras here came in after five weeks.
+- **Surveyed, nothing detected.** The row has no taxon: the camera was out and took no picture.
+- **Surveyed, and cannot say.** `detected` is `NA`. One camera here failed for its last three
+  weeks.
+
+```{r states, echo = FALSE}
+blank <- is.na(records$taxon)
+stopifnot(
+  length(short) == 3, length(failed) == 1,
+  sum(blank & records$detected %in% 0L) > 0, sum(blank & is.na(records$detected)) == 1,
+  !anyNA(records$taxon[records$detected %in% 1L])
+)
+pictures <- sum(records$detected %in% 1L)
+```
+
+## How many times was it seen?
+
+The cameras took `r pictures` pictures of deer. A deer that stands in front of a camera is
+photographed several times, so pictures are grouped into events: a picture joins the event of
+the one before it unless a set time has passed.
+
+```{r events}
+events <- pk_events_group(records, window = 30)
+length(unique(na.omit(events$event)))
+```
+
+```{r events-check, echo = FALSE}
+n_event <- length(unique(na.omit(events$event)))
+n_event_5 <- length(unique(na.omit(pk_events_group(records, window = 5)$event)))
+# each week that detected deer was written as one burst, so 30 minutes finds the bursts
+stopifnot(n_event == sum(y == 1L, na.rm = TRUE), n_event_5 > n_event, n_event < pictures)
+```
+
+With a 30 minute window the `r pictures` pictures are `r n_event` events. With a 5 minute
+window they are `r n_event_5`: the window is a choice, and a count of events means nothing
+without it.
+
+## How much looking was done?
+
+```{r effort}
+effort <- pk_effort_tally(records, by = "week")
+head(effort, 3)
+sum(effort$days)
+```
+
+```{r effort-check, echo = FALSE}
+camera_days <- sum(effort$days)
+stopifnot(
+  isTRUE(all.equal(camera_days, 7 * (n_site * n_week - 3 * length(short)))),
+  isTRUE(all.equal(camera_days, sum(pk_effort_tally(records, by = "day")$days)))
+)
+```
+
+The survey holds `r format(camera_days, big.mark = ",")` camera days. Days and weeks are
+counted in UTC, the time zone the table's times are in, so a picture and the effort around it
+fall in the same week on any computer.
+
+## What is a visit?
+
+A model needs each site looked at more than once. For cameras a visit is a stretch of days,
+and its length is yours to choose. Here it is a week:
+
+```{r history}
+history <- pk_history_build(records, taxon = "Odocoileus hemionus", visit = 7)
+history[c(1, short[1], failed), ]
+```
+
+```{r history-check, echo = FALSE}
+plain <- y
+attr(plain, "truth") <- NULL
+stopifnot(
+  identical(unname(history), plain),
+  all(is.na(history[c(short, failed), 6:8])), !anyNA(history[c(short, failed), 1:5]), !anyNA(history[1, ]),
+  failed <= 20, short[1] <= 20
+)
+```
+
+Site `r short[1]`'s camera came in after five weeks and site `r failed`'s failed after five, so
+both end in `NA`: for different reasons, and with the same meaning for a fit. The history built from the
+records is, cell for cell, the one the survey was drawn from.
+
+```{r picture, echo = FALSE, fig.height = 5.2, fig.cap = "The first 20 sites. A grey bar is a camera that was out, a pale bar one that failed, a point a picture of deer, and a dashed line the start of a week. A week with a point in it is a 1 in that site's history, a week with only a grey bar a 0, and a week with a pale bar or none an NA.", fig.alt = "Twenty rows, one per site, each a horizontal bar spanning eight weeks with points where deer were photographed."}
+shown <- sprintf("site%02d", 1:20)
+units <- pk_effort_tally(records)
+units <- units[units$site %in% shown, ]
+units$state <- ifelse(grepl("-b$", units$visit), "Failed", "Working")
+seen <- records[records$detected %in% 1L & records$site %in% shown, ]
+stopifnot(nrow(units) >= 20, nrow(seen) > 0)
+ggplot() +
+  geom_segment(data = units, aes(x = start, xend = end, y = site, yend = site, colour = state), linewidth = 2.2) +
+  geom_vline(xintercept = origin + (0:n_week) * week, linetype = "dashed", colour = "grey55", linewidth = 0.3) +
+  geom_point(data = seen, aes(x = time, y = site), size = 1.1, colour = "#1b3a57") +
+  scale_colour_manual(values = c(Working = "grey82", Failed = "#f1d9c9"), name = NULL) +
+  scale_y_discrete(limits = rev(shown)) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 10) +
+  theme(panel.grid = element_blank(), legend.position = "top")
+```
+
+The history goes straight into a fit:
+
+```{r fit}
+fit <- pk_fit_occupancy(history, nsim = 0)
+fit$estimates
+```
+
+```{r fit-check, echo = FALSE}
+est <- fit$estimates
+stopifnot(identical(est$parameter, c("psi", "p")), all(is.finite(est$estimate)))
+naive <- mean(rowSums(history, na.rm = TRUE) > 0)
+held <- mean(attr(y, "truth")$z[, 1])
+stopifnot(naive < est$estimate[1], naive <= held, est$lower[1] < held, held < est$upper[1])
+```
+
+Deer were photographed at `r round(100 * naive)`% of sites. The fit puts them at
+`r round(100 * est$estimate[1])`%, and in this simulated survey they held `r round(100 * held)`%. What the fit
+does, how close it comes and where it fails is in
+[Occupancy from Repeat Visits](occupancy.html).
+
+## What does the choice of visit change?
+
+```{r fortnight}
+fortnight <- pk_history_build(records, taxon = "Odocoileus hemionus", visit = 14)
+dim(fortnight)
+pk_fit_occupancy(fortnight, nsim = 0)$estimates
+```
+
+```{r fortnight-check, echo = FALSE}
+est14 <- pk_fit_occupancy(fortnight, nsim = 0)$estimates
+stopifnot(ncol(fortnight) == 4L, est14$estimate[2] > est$estimate[2])
+```
+
+The same records cut into fortnights give four visits where there were eight, and a
+detection probability of `r round(est14$estimate[2], 2)` where it was
+`r round(est$estimate[2], 2)`: a fortnight is more likely to detect deer than a week. Detection
+probability is always per visit, so it is reported with the visit's length.
+
+Other surveys come with their visits made. An electrofishing visit's passes, or the PCR
+replicates run on one water sample, are the repeats: `visit = "replicate"` puts them in the
+columns, with one row for each site on each visit.
+
+## What does it not do?
+
+- **It does not read files.** The table is the starting point: peek has no reader for a
+  camera-trap platform, electrofishing records or eDNA results.
+- **It does not guess a zero.** A unit in the table was surveyed, and a taxon it does not
+  name was not detected there. Where a survey could not have recorded a species (an assay
+  not run, a catch too mixed to tell), the table needs a row for that species with `detected`
+  `NA`, and whoever builds the table has to write it.
+- **A visit of days counts any part of a period.** A camera set two days before a period
+  ends has a first visit of two days, and it is a visit like the others. The days
+  `pk_effort_tally(by = "day")` gives, added up over a period, show how much looking it holds.
+- **One history shape.** Sites by visits, for occupancy. It does not build counts by pass,
+  detection times, or the three-level shape eDNA needs.
