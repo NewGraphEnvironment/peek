@@ -53,24 +53,54 @@ fit_part <- function(fit, parameter) {
   )
 }
 
+# The parameters whose row of `estimates` the boundary check flags. What the optimiser returns
+# for such a parameter is where it stopped, so the parameter's rows in `estimates` and from
+# `predict()` carry no standard error and no interval (peek#19). The coefficient table keeps
+# both: they are the evidence. A parameter flagged by its fitted values alone keeps its
+# intervals, apart from the predictions that are themselves stuck (`predict.pk_fit()`).
+boundary_flagged <- function(fit) {
+  d <- fit$diagnostics
+  failed <- d$check == "boundary" & !is.na(d$pass) & !d$pass
+  unique(d$parameter[failed])
+}
+
+# The last step of every `pk_fit_*()`: the checks, and then what they change. A parameter the
+# boundary check flags loses its standard error and interval here, after the checks have read
+# the rows as the optimiser left them, so `fit$estimates` and `predict()` agree for every model.
+fit_checked <- function(fit, nsim) {
+  fit$diagnostics <- diagnostics_all(fit, nsim)
+  fit$estimates[fit$estimates$parameter %in% boundary_flagged(fit), interval_cols] <- NA_real_
+  fit
+}
+
 #' The fit object: its tables, and predictions from it
 #'
 #' Every `pk_fit_*()` function returns an object of class `pk_fit`. The tables made from a fit
 #' are parts of it, so there is nothing more to call to read a result:
 #'
 #' - `fit$estimates`: one row per parameter on the probability scale, with its standard error
-#'   and interval. Where a parameter has covariates, the row is its value at the mean of them.
+#'   and interval. Where a parameter has covariates, the row is its value at the mean of each
+#'   column of the design: the mean of the fitted logits, carried back to a probability. That
+#'   is not the mean over sites or visits, and for a factor it is a value no level has. Use
+#'   `predict()` for the value at covariates you choose.
 #' - `fit$coefficients`: one row per coefficient on the logit scale.
 #' - `fit$diagnostics`: one row per check, with the value it found, the limit it was held to
 #'   and whether it passed. A check that fails is part of the result, and a check that was not
-#'   run is a row that says so.
+#'   run is a row that says so. A pass means the check did not flag the fit against its limit.
+#'   It does not say an estimate is sound: a survey too small for the model can pass every
+#'   check and still give an estimate that runs high.
 #' - `fit$loglik` and `fit$aic`: the log-likelihood and Akaike's information criterion, for
 #'   comparing fits of different formulas to the same data.
 #'
 #' `predict()` returns the same kind of table for covariate values you choose.
 #'
 #' Intervals are Wald intervals taken on the logit scale, so they stay inside 0 and 1. A
-#' standard error that could not be computed gives an estimate with no interval.
+#' standard error that could not be computed gives an estimate with no interval. So does an
+#' estimate the boundary check flags ([pk_diag_boundary()]): it comes back with `NA` for `se`,
+#' `lower` and `upper`, in `fit$estimates` and from `predict()`, because what a fit returns at
+#' a boundary is where its search stopped. `predict()` holds each value it returns to the same
+#' rule: one within the check's distance of 0 or 1 whose interval, at the level asked for,
+#' would reach past one half has no interval. `fit$coefficients` keeps what the search returned.
 #'
 #' @param object,x A fit returned by a `pk_fit_*()` function.
 #' @param newdata A data frame with a column for each covariate the parameter's formula uses,
@@ -111,9 +141,11 @@ predict.pk_fit <- function(object, newdata = NULL, parameter = NULL, level = obj
   chk::chk_range(level, c(0, 1), inclusive = FALSE)
   part <- fit_part(object, parameter)
   design <- object$designs[[parameter]]
+  flagged <- parameter %in% boundary_flagged(object)
   if (is.null(newdata)) {
     x_bar <- matrix(design$x_mean, nrow = 1)
     out <- wald_logit(drop(x_bar %*% part$beta), se_linear(x_bar, part$vcov), level)
+    if (flagged) out <- no_interval(out)
     return(out)
   }
   if (!is.data.frame(newdata)) chk::abort_chk("`newdata` must be a data frame.")
@@ -130,7 +162,15 @@ predict.pk_fit <- function(object, newdata = NULL, parameter = NULL, level = obj
   } else {
     matrix(1, nrow(newdata), 1L)
   }
-  out <- wald_logit(drop(x_new %*% part$beta), se_linear(x_new, part$vcov), level)
+  eta <- drop(x_new %*% part$beta)
+  se_eta <- se_linear(x_new, part$vcov)
+  out <- wald_logit(eta, se_eta, level)
+  # A prediction that is itself stuck at 0 or 1 has no interval: the rule of the fit's
+  # `boundary_fitted` check, at the distance the fit was checked with and the level asked for.
+  distance <- object$diagnostics$limit[object$diagnostics$check == "boundary"][1]
+  ratio <- fitted_ratio(eta, se_eta, distance)
+  stuck <- !is.na(ratio) & ratio < stats::qnorm(1 - (1 - level) / 2)
+  out <- no_interval(out, flagged | stuck)
   rownames(out) <- NULL
   cbind(used, out)
 }

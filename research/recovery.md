@@ -1,7 +1,7 @@
 # What each model is measured to do on simulated surveys
 
-**Verified:** 2026-11-15; "Each guard shown red" and "A penalised fit" 2026-11-16 · **Issues:** #3
-(single-season occupancy, and the method); #2 (its mutation rows); #23 (a penalised fit); #11 to
+**Verified:** 2026-11-16 · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #23 (a penalised fit); #11 to
 #14 add their models; #31 the bootstrap interval · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv` and
 `recovery_starts.csv`, and `data-raw/recovery_run-penalised.R`, which writes
@@ -38,7 +38,8 @@ start").
   design misses the bar or has a fit that raised an error (`recovery_refused()`). The tables
   here are that run.
 - **Who is counted.** Every fit returned counts toward bias and coverage. A fit with no
-  interval counts as not covering. A fit that raised an error is counted apart and left out,
+  interval counts as not covering, and an estimate the boundary check flags has none (#19,
+  below). A fit that raised an error is counted apart and left out,
   which on a standard design stops the logged run. "Among the rest" is the fits with no failed
   check. A share of fits with a failed check is over the checks the fits ran: the
   goodness-of-fit check is not run in recovery, since its power is measured apart (below), so
@@ -60,24 +61,25 @@ start").
 | `drops` | standard | p | 0.400 | -0.001 | 0.001 | 0.945 | yes | 0.000 | 8 of 9 | -0.001 | 0.945 |
 | `long_weak` | standard | psi | 0.500 | +0.007 | 0.002 | 0.966 | yes | 0.000 | 8 of 9 | +0.007 | 0.966 |
 | `long_weak` | standard | p | 0.150 | -0.001 | 0.001 | 0.953 | yes | 0.000 | 8 of 9 | -0.001 | 0.953 |
-| `covariates` | standard | psi at elev -1 | 0.269 | -0.002 | 0.001 | 0.960 | yes | 0.000 | 8 of 9 | -0.002 | 0.960 |
-| `covariates` | standard | psi at elev 0 | 0.500 | +0.005 | 0.001 | 0.958 | yes | 0.000 | 8 of 9 | +0.005 | 0.958 |
-| `covariates` | standard | psi at elev 1 | 0.731 | +0.007 | 0.002 | 0.956 | yes | 0.000 | 8 of 9 | +0.007 | 0.956 |
-| `covariates` | standard | p at 2 days | 0.200 | -0.001 | 0.001 | 0.942 | yes | 0.000 | 8 of 9 | -0.001 | 0.942 |
-| `covariates` | standard | p at 7 days | 0.347 | -0.001 | 0.001 | 0.955 | yes | 0.000 | 8 of 9 | -0.001 | 0.955 |
-| `low_p` | hard | psi | 0.500 | +0.122 | 0.007 | 0.916 | no | 0.283 | 8 of 9 | -0.027 | 0.883 |
+| `covariates` | standard | psi at elev -1 | 0.269 | -0.002 | 0.001 | 0.960 | yes | 0.000 | 10 of 11 | -0.002 | 0.960 |
+| `covariates` | standard | psi at elev 0 | 0.500 | +0.005 | 0.001 | 0.958 | yes | 0.000 | 10 of 11 | +0.005 | 0.958 |
+| `covariates` | standard | psi at elev 1 | 0.731 | +0.007 | 0.002 | 0.956 | yes | 0.000 | 10 of 11 | +0.007 | 0.956 |
+| `covariates` | standard | p at 2 days | 0.200 | -0.001 | 0.001 | 0.942 | yes | 0.000 | 10 of 11 | -0.001 | 0.942 |
+| `covariates` | standard | p at 7 days | 0.347 | -0.001 | 0.001 | 0.955 | yes | 0.000 | 10 of 11 | -0.001 | 0.955 |
+| `low_p` | hard | psi | 0.500 | +0.122 | 0.007 | 0.635 | no | 0.283 | 8 of 9 | -0.027 | 0.883 |
 | `low_p` | hard | p | 0.100 | +0.007 | 0.001 | 0.722 | no | 0.283 | 8 of 9 | +0.032 | 0.947 |
-| `small` | hard | psi | 0.500 | +0.039 | 0.004 | 0.986 | no | 0.018 | 8 of 9 | +0.031 | 0.986 |
+| `small` | hard | psi | 0.500 | +0.039 | 0.004 | 0.969 | no | 0.018 | 8 of 9 | +0.031 | 0.986 |
 | `small` | hard | p | 0.300 | -0.006 | 0.002 | 0.963 | yes | 0.018 | 8 of 9 | -0.003 | 0.979 |
-| `rare` | hard | psi | 0.100 | +0.030 | 0.003 | 0.978 | no | 0.016 | 8 of 9 | +0.016 | 0.978 |
+| `rare` | hard | psi | 0.100 | +0.030 | 0.003 | 0.964 | no | 0.016 | 8 of 9 | +0.016 | 0.978 |
 | `rare` | hard | p | 0.300 | -0.006 | 0.003 | 0.945 | yes | 0.016 | 8 of 9 | -0.001 | 0.960 |
-| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.052 | no | 0.117 | 8 of 9 | +0.243 | 0.033 |
-| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.551 | no | 0.117 | 8 of 9 | -0.095 | 0.598 |
-| `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.995 | no | 0.004 | 8 of 9 | +0.056 | 0.995 |
-| `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | 8 of 9 | +0.002 | 0.954 |
-| `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | 8 of 9 | +0.002 | 0.950 |
-| `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | 8 of 9 | +0.001 | 0.950 |
-| `falling_p_by_pass` | standard | p at pass 3 | 0.200 | +0.000 | 0.001 | 0.956 | yes | 0.001 | 8 of 9 | +0.000 | 0.955 |
+| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.029 | no | 0.117 | 8 of 9 | +0.243 | 0.033 |
+| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.528 | no | 0.117 | 8 of 9 | -0.095 | 0.598 |
+| `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.991 | no | 0.004 | 8 of 9 | +0.056 | 0.995 |
+| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.948 | yes | 1.000 | 9 of 10 |  |  |
+| `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | 9 of 10 | +0.002 | 0.954 |
+| `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.002 | 0.950 |
+| `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.001 | 0.950 |
+| `falling_p_by_pass` | standard | p at pass 3 | 0.200 | +0.000 | 0.001 | 0.956 | yes | 0.001 | 9 of 10 | +0.000 | 0.955 |
 <!-- end table -->
 
 What each design is, from the designs themselves (`R/recovery-occupancy.R`):
@@ -95,36 +97,47 @@ What each design is, from the designs themselves (`R/recovery-occupancy.R`):
 | `rare` | hard | A rare species: 175 sites, 3 visits, psi 0.1, p 0.3 |
 | `closure` | hard | Closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, each site's state redrawn before a visit with probability 0.3 |
 | `falling_p` | hard | Detection falling by pass, fitted with one p: 150 sites, psi 0.7, p 0.6, 0.4, 0.2 |
+| `split` | hard | A covariate that splits the sites: 80 sites, 4 visits, p 0.9, the species at every site with elev above 0 and at no other, fitted with psi ~ elev |
 | `falling_p_by_pass` | standard | Detection falling by pass, fitted with a p for each pass: 150 sites, psi 0.7, p 0.6, 0.4, 0.2 |
 <!-- end table -->
 
 A design is hard when it is outside the rule above or breaks an assumption of the model on
 purpose. `falling_p` and `falling_p_by_pass` are the same surveys, fitted with one p and with a
-p for each pass.
+p for each pass. `split` meets the rule and breaks the assumption that occupancy changes
+smoothly with a covariate: the species is at every site above a value of the covariate and at
+none below. It has no occupancy to hold against a truth, so its one quantity is detection, and
+it is held to what the checks say of it.
 
 ### Inside the range
 
 Every quantity on every standard design meets the bar. The largest bias is +0.007 and the
 lowest coverage 0.942, and at most 0.001 of the fits on a standard design have a failed check
-among the eight checks run, so those checks do not flag surveys the model fits well.
+among the checks run (eight, and one more for each parameter with a covariate), so those checks
+do not flag surveys the model fits well.
 
 ### Outside it
 
 - **`low_p`.** Occupancy is biased +0.122 over all fits. In 0.281 of them the fit puts psi at 1
-  and the boundary check flags it. Among the fits with no failed check the bias has the other
-  sign, -0.027, and coverage is 0.883: with detection this low, the surveys that do not hit the
-  boundary are the ones that happened to show few detections.
+  and the boundary check flags it. Those fits return no interval, so coverage over all fits is
+  0.635; it was 0.9165 while an interval from nearly 0 to 1 counted as holding the truth. Among
+  the fits with no failed check the bias has the other sign, -0.027, and coverage is 0.883:
+  with detection this low, the surveys that do not hit the boundary are the ones that happened
+  to show few detections.
 - **`small` and `rare`.** Occupancy is biased +0.039 and +0.030, outside the bar, and fewer than
-  0.02 of fits have a failed check among the eight run. Coverage is above 0.97: the intervals
-  are wide enough to hold the truth. None of the checks run says the estimate runs high.
+  0.02 of fits have a failed check among the eight run. Coverage is 0.969 and 0.964: the
+  intervals are wide enough to hold the truth. None of the checks run says the estimate runs high.
 - **`closure`.** The estimate is neither of the two things it might be read as: it is 0.273
-  above occupancy at a visit, with the interval holding that in 0.052 of fits, and 0.066 below
+  above occupancy at a visit, with the interval holding that in 0.029 of fits, and 0.066 below
   the share of sites the species used at some point. The plan expected it to be close to the
   second; it is not. 0.117 of fits fail one of the checks run, all at the boundary.
 - **`falling_p`.** One p fitted to passes whose detection falls from 0.6 to 0.2 biases
   occupancy +0.057. A p for each pass (`falling_p_by_pass`, a standard design: it meets the
   rule, and the model fitted is the one the surveys were drawn from) brings every quantity
   inside the bar.
+- **`split`.** Occupancy fitted against a covariate that splits the sites has no finite best
+  slope. The check on the fitted values flags every one of the 2,000 fits; the headline row
+  alone flags 0.658, and the optimiser's code 0.949. Detection is recovered: bias 0.000,
+  coverage 0.948.
 
 Which checks failed, where any did, and which were not run:
 
@@ -146,9 +159,83 @@ Which checks failed, where any did, and which were not run:
 | `falling_p` | hessian | 0.001 |
 | `falling_p` | standard_errors | 0.001 |
 | `falling_p` | boundary: psi | 0.004 |
+| `split` | optimiser | 0.949 |
+| `split` | boundary: psi | 0.658 |
+| `split` | boundary_fitted: psi | 1.000 |
 | `falling_p_by_pass` | boundary: psi | 0.001 |
 | every design | gof | not run |
 <!-- end table -->
+
+### The boundary, and what a fit reports there
+
+Decided at #19's gate (owner, 2026-11-16). Before it, a fit at a boundary printed a standard
+error near zero beside an interval of nearly the whole scale, and with covariates the boundary
+check read one value a parameter.
+
+- **An estimate the boundary check flags keeps its value and has no standard error and no
+  interval**, in `fit$estimates` and from `predict()`. The coefficient table keeps what the
+  search returned. That holds on every platform; whether such a fit had an interval used to
+  turn on the sign of an eigenvalue near zero.
+- **With covariates the check reads every fitted value** (`boundary_fitted`, one row a
+  parameter with a covariate). A fitted value within 0.01 of 0 or 1 fails when its interval,
+  at the fit's level, reaches past one half: its logit is under 1.96 standard errors from
+  zero at 95%. Both numbers are ones the fit already had.
+- **A failed `boundary_fitted` row takes the interval from the values that are stuck, not from
+  the parameter.** `predict()` holds each value it returns to the same rule. A level of a
+  factor that has run away has no interval and the other levels keep theirs.
+
+The rule was the second tried. The first, a slope's standard error times the standard
+deviation of its column of the design held to 4.6, caught a continuous covariate that splits
+the sites and missed a runaway level of a factor, because a dummy column's spread falls with
+the level's share of the survey. Fits flagged, of 60 seeded surveys a row (30 at 2,000 sites,
+100 for the quadratic); in the factor rows another check failed in 1 fit of 450:
+
+| surveys | fits | first rule | headline row | rule kept |
+|---|---|---|---|---|
+| covariate splits 80 sites, 4 visits, p 0.9 | 60 | 60 | 31 | 60 |
+| same, 3 visits, p 0.5 | 60 | 59 | 33 | 59 |
+| same, 400 sites | 60 | 60 | 43 | 60 |
+| same, 2,000 sites | 30 | 30 | 24 | 29 |
+| `p ~ pass`, first pass always detects, 150 sites | 60 | 60 | 0 | 60 |
+| same, 600 sites | 60 | 20 | 0 | 60 |
+| same, 2,000 sites | 30 | 15 | 0 | 21 |
+| `psi ~ hab`, a level detected at all 5 of 200 sites | 60 | 31 | 0 | 60 |
+| same, 20 of 200 | 60 | 55 | 0 | 60 |
+| same, 5 of 1,000 | 60 | 1 | 0 | 60 |
+| same, 50 of 1,000 | 60 | 9 | 0 | 60 |
+| `psi ~ 0 + hab`, 5 of 200 | 60 | 33 | 0 | 60 |
+| sound, slope 0, 80 sites | 60 | 0 | 0 | 0 |
+| sound, slope 0, 30 sites | 60 | 2 | 2 | 2 |
+| sound, slope 1, 150 sites | 60 | 0 | 0 | 0 |
+| sound, slope 3, 150 sites | 60 | 0 | 0 | 0 |
+| slope 3, 60 sites | 60 | 1 | 0 | 5 |
+| sound, slope 5, 300 sites | 60 | 0 | 0 | 0 |
+| sound, quadratic in a covariate far from zero | 100 | 7 | 0 | 1 |
+| sound, `p ~ pass`, 150 sites | 60 | 0 | 0 | 0 |
+| sound, `p ~ pass`, first pass at 0.97, 600 sites | 60 | 0 | 0 | 0 |
+
+So the rule kept flags 649 of 660 fits that have run away and 3 of the 520 in the rows marked
+sound, 2 of which are fits the headline row flags too. Three things to know of it:
+
+- **It misses a runaway level in a large survey about one time in three**: 9 of 30 at 2,000
+  sites. There the search stops at a detection of 0.9999 or so with a standard error small
+  enough that the interval stays above one half. That estimate is wrong only in its interval,
+  and the headline row does not see it.
+- **It flags a steep real slope in a small survey**: 5 of 60 at a slope of 3 on 60 sites,
+  surveys small enough to be nearly split.
+
+- **It flags a sound steep effect fitted with more terms than it needs.** With a true slope of
+  2.5 fitted as `x + I(x^2)`, the row failed in 29 of 60 fits at 150 sites, 12 of 60 at 300 and
+  1 of 60 at 1,000, and in 15 of 60 with `poly(x, 2)` at 300; with a true slope of 1.5, none of
+  60. A site in the tail is fitted near 0 or 1 with a wide interval, and the flag is true of
+  that site. Fitted with the slope alone, or with a second covariate that does nothing, a steep
+  effect did not fail in any of 360 fits (slopes of 2.5 to 6, 150 to 1,000 sites). This is why
+  the row blanks values and not the parameter: the first build blanked every interval of a
+  flagged parameter, and the owner changed that on these numbers (2026-11-16).
+
+**Produced by** three probes run for #19 on seeded surveys, whose code and full output are in the
+issue's findings, archived under `planning/archive/` with issue 19. The `split` design above is
+the first row of the table made permanent: tested live and logged.
 
 ### Goodness of fit
 
@@ -205,24 +292,26 @@ their chosen direction. The owner decided on 2026-11-16 to send nothing (peek#17
 
 `data-raw/recovery_mutate.R` restores one defect at a time in a worktree of the commit and
 runs the tests named for it, after showing that those tests pass with no defect.
-At `c87d6e4` on 2026-11-16 all 83 defects were noticed, in 33 minutes
-(`data-raw/logs/recovery_run/20261116_02_recovery_mutate_occupancy.txt`), and 98 of the suite's
-105 tests turned red under at least one of them. The 7 that did not test something no defect
+At `401dad3` on 2026-11-16 all 96 defects were noticed, in 48 minutes
+(`data-raw/logs/recovery_run/20261116_03_recovery_mutate_occupancy.txt`), and 116 of the suite's
+123 tests turned red under at least one of them. The 7 that did not test something no defect
 in the model's code reaches: how a fit prints (1), a seed giving the same result twice (3), the
-naming scheme (2) and DESCRIPTION's tagline (1). Three rows came with #22: a check no fit ran
-logged as a share of 0, a share taken over the fits that ran the check, and the logged run's
-refusal blind to fits that raised an error. The run before it, at `7175d6a` (80 defects, 102
+naming scheme (2) and DESCRIPTION's tagline (1). Thirteen rows came with #19: an interval kept
+at a boundary by the fit or by `predict()`, a stuck prediction keeping its interval or judged at
+the wrong level, a whole parameter blanked for one fitted value, the fitted-value row dropped,
+always passing, blind to the interval, the level, the distance or a missing standard error, or
+reading the largest ratio, and the `split` design made smooth. Three came with #22: a check no
+fit ran logged as a share of 0, a share taken over the fits that ran the check, and the logged
+run's refusal blind to fits that raised an error (83 defects, 105 tests, at `c87d6e4`,
+`20261116_02_recovery_mutate_occupancy.txt`). The first run, at `7175d6a` (80 defects, 102
 tests, `20261116_recovery_mutate_occupancy.txt`), left an eighth test, the bundle's own record
 of which designs meet the bar, with no such reason; the reversed-bar row now runs the bundle's
 tests as well, and run that way the test goes red
 (`20261116_recovery_mutate_occupancy_bar-reversed.txt`, at `7e4d0d1`).
 
-The table was run again at `4d80da9` on 2026-11-16, after #2 added 101 rows for the
-detection-record table and the steps after the read (the table's check, events, effort and
-the occupancy history): all 181 defects were noticed, in 54 minutes
-(`data-raw/logs/recovery_run/20261116_03_recovery_mutate_occupancy.txt`), and 145 of the
-suite's 152 tests turned red. The 7 that did not are the seven above. So every test of the
-four new functions is shown red, and none is on the list.
+#2 added 101 rows for the detection-record table and the steps after the read (the table's
+check, events, effort and the occupancy history). The run of all 197 rows is the next entry
+in the log directory, made after this merge.
 
 Six of the new rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no
@@ -273,10 +362,15 @@ package's own: the two starts, the checks, and `predict()`.
   a point between them.
 - **The interval** is the normal approximation at the penalised mode, from the Hessian of
   occuPEN's own objective. occuPEN computes none itself; its bootstrap is #31.
+- **A fit flagged at a boundary has no interval** (#19, above) and counts as not covering. That
+  is why, on the designs with fits at the edge, coverage of occupancy under maximum likelihood
+  is below coverage under a penalty that takes those fits off the edge: on `low_p`, 0.635
+  against 0.916 at sd 10. The first run of this table, before #19, counted an interval of
+  nearly 0 to 1 as covering (0.916 for both).
 - **Two designs were added for this.** Their surveys are `low_p`'s, with occupancy 0.2 and
   0.8, because `low_p`'s truth is one half, the probability every coefficient is pulled toward.
 - **Checked first.** At a penalty of zero, the stand-in gives the package's fit on every
-  survey, intervals and checks included. The unpenalised rows of the eleven package designs below
+  survey, intervals and checks included. The unpenalised rows of the twelve package designs below
   are `research/recovery.csv`'s, reproduced; the two added designs' rows are new.
 
 <!-- table: occupancy penalised -->
@@ -295,22 +389,23 @@ package's own: the two starts, the checks, and `predict()`.
 | `covariates` | standard | psi at elev 1 | 0.731 | +0.007 | +0.007 | +0.004 | -0.002 | 0.956 | 0.957 | 0.956 | 0.955 |
 | `covariates` | standard | p at 2 days | 0.200 | -0.001 | -0.001 | +0.001 | +0.005 | 0.942 | 0.943 | 0.948 | 0.944 |
 | `covariates` | standard | p at 7 days | 0.347 | -0.001 | -0.001 | -0.002 | -0.004 | 0.955 | 0.954 | 0.956 | 0.956 |
-| `low_p` | hard | psi | 0.500 | +0.122 | +0.095 | -0.025 | -0.095 | 0.916 | 0.916 | 0.916 | 0.891 |
+| `low_p` | hard | psi | 0.500 | +0.122 | +0.095 | -0.025 | -0.095 | 0.635 | 0.916 | 0.916 | 0.891 |
 | `low_p` | hard | p | 0.100 | +0.007 | +0.009 | +0.024 | +0.042 | 0.722 | 0.760 | 0.962 | 0.951 |
-| `small` | hard | psi | 0.500 | +0.039 | +0.036 | +0.021 | +0.009 | 0.986 | 0.986 | 0.984 | 0.981 |
+| `small` | hard | psi | 0.500 | +0.039 | +0.036 | +0.021 | +0.009 | 0.969 | 0.986 | 0.984 | 0.981 |
 | `small` | hard | p | 0.300 | -0.006 | -0.006 | +0.001 | +0.010 | 0.963 | 0.963 | 0.964 | 0.966 |
-| `rare` | hard | psi | 0.100 | +0.030 | +0.027 | +0.021 | +0.024 | 0.978 | 0.978 | 0.978 | 0.980 |
+| `rare` | hard | psi | 0.100 | +0.030 | +0.027 | +0.021 | +0.024 | 0.964 | 0.978 | 0.978 | 0.980 |
 | `rare` | hard | p | 0.300 | -0.006 | -0.006 | -0.007 | -0.009 | 0.945 | 0.949 | 0.953 | 0.962 |
-| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | +0.256 | +0.250 | +0.241 | 0.052 | 0.035 | 0.029 | 0.030 |
-| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | -0.083 | -0.089 | -0.099 | 0.551 | 0.643 | 0.612 | 0.537 |
-| `falling_p` | hard | psi | 0.700 | +0.057 | +0.056 | +0.049 | +0.039 | 0.995 | 0.995 | 0.993 | 0.986 |
+| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | +0.256 | +0.250 | +0.241 | 0.029 | 0.035 | 0.029 | 0.030 |
+| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | -0.083 | -0.089 | -0.099 | 0.528 | 0.643 | 0.612 | 0.537 |
+| `falling_p` | hard | psi | 0.700 | +0.057 | +0.056 | +0.049 | +0.039 | 0.991 | 0.994 | 0.993 | 0.986 |
+| `split` | hard | p | 0.900 | -0.000 | -0.000 | -0.002 | -0.006 | 0.948 | 0.950 | 0.954 | 0.950 |
 | `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | +0.002 | +0.001 | -0.000 | 0.954 | 0.955 | 0.955 | 0.957 |
 | `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | +0.002 | -0.003 | -0.011 | 0.950 | 0.950 | 0.953 | 0.953 |
 | `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | +0.001 | +0.002 | +0.004 | 0.950 | 0.951 | 0.952 | 0.952 |
 | `falling_p_by_pass` | standard | p at pass 3 | 0.200 | +0.000 | +0.000 | +0.003 | +0.007 | 0.956 | 0.956 | 0.956 | 0.951 |
-| `low_p_psi_0.2` | hard | psi | 0.200 | +0.410 | +0.270 | +0.041 | -0.002 | 0.960 | 0.961 | 0.961 | 0.966 |
-| `low_p_psi_0.2` | hard | p | 0.100 | +0.002 | +0.005 | +0.025 | +0.042 | 0.475 | 0.929 | 0.964 | 0.964 |
-| `low_p_psi_0.8` | hard | psi | 0.800 | -0.014 | -0.039 | -0.145 | -0.222 | 0.894 | 0.894 | 0.855 | 0.739 |
+| `low_p_psi_0.2` | hard | psi | 0.200 | +0.410 | +0.270 | +0.041 | -0.002 | 0.663 | 0.961 | 0.961 | 0.966 |
+| `low_p_psi_0.2` | hard | p | 0.100 | +0.002 | +0.005 | +0.025 | +0.042 | 0.410 | 0.929 | 0.964 | 0.964 |
+| `low_p_psi_0.8` | hard | psi | 0.800 | -0.014 | -0.039 | -0.145 | -0.222 | 0.525 | 0.892 | 0.855 | 0.739 |
 | `low_p_psi_0.8` | hard | p | 0.100 | +0.012 | +0.014 | +0.030 | +0.047 | 0.917 | 0.943 | 0.954 | 0.906 |
 <!-- end table -->
 
@@ -329,6 +424,7 @@ The share of fits each fit puts within 0.01 of 0 or 1, which the boundary check 
 | `rare` | 0.015 | 0.000 | 0.000 | 0.000 | 0.004 | 0.000 | 0.000 | 0.000 |
 | `closure` | 0.117 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
 | `falling_p` | 0.004 | 0.002 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `split` | 0.658 | 0.027 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
 | `falling_p_by_pass` | 0.001 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
 | `low_p_psi_0.2` | 0.297 | 0.000 | 0.000 | 0.000 | 0.067 | 0.000 | 0.000 | 0.000 |
 | `low_p_psi_0.8` | 0.368 | 0.002 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
@@ -341,7 +437,7 @@ What it shows:
   The largest bias is -0.011 (detection at pass 1 of `falling_p_by_pass`, at sd 1.5), and the
   lowest coverage under a penalty 0.943.
 - **The boundary check stops firing.** At sd 2.5 and 1.5 no fit on any design is at the
-  boundary. At sd 10 the share is at most 0.002.
+  boundary. At sd 10 the share is at most 0.002, apart from `split`, where it is 0.027.
 - **On the three low-detection designs, every penalty lowers mean occupancy and raises mean
   detection, whatever the truth.** It removes the fits at occupancy 1 (all of them at sd 2.5
   and 1.5), and detection rises with it:
@@ -381,7 +477,12 @@ If a penalty were ever adopted, the cost would be:
 - the tests that hold the fit to `occu()` would go;
 - every standard design would have to meet the bar again in the package's own logged run.
 
-The owner decides from these numbers whether peek stays as it is or offers one.
+**Decided (owner, 2026-11-16): peek stays maximum likelihood.** A penalty swaps a failure the
+boundary check flags for a bias nothing flags, whose sign depends on a truth the survey cannot
+tell, and on the standard designs it changes nothing worth the cost above. This is revisited only
+if the method's own paper, Hutchinson et al. 2015 (read with the detection literature for #8),
+gives a reason. Using a weak penalty as a check instead, flagging a survey whose estimate it
+moves, is #33.
 
 ## What this does not show
 

@@ -12,18 +12,55 @@ pk_diag_boundary(fit, distance = 0.01)
 \item{distance}{How close to 0 or 1 counts as on the boundary. Default 0.01.}
 }
 \value{
-A data frame with one row per parameter and the columns of \code{fit$diagnostics}:
-\code{check}, \code{parameter}, \code{value}, \code{limit}, \code{pass} and \code{note}.
+A data frame with one \code{boundary} row per parameter, then one \code{boundary_fitted} row
+per parameter with a covariate, and the columns of \code{fit$diagnostics}: \code{check},
+\code{parameter}, \code{value}, \code{limit}, \code{pass} and \code{note}.
 }
 \description{
 An estimated probability of almost exactly 0 or 1 is usually the data running out, not a
 finding. With few visits and low detection, a survey can show nothing that says any site is
-empty, and the fit answers that every site is occupied. Such an estimate has no usable
-interval, and this check flags it.
+empty, and the fit answers that every site is occupied. What a fit returns there is where
+its search stopped, not a measurement, and this check flags it.
 }
 \details{
-One row per parameter of \code{fit$estimates}. The value is the estimate's distance to the
-nearer of 0 and 1, and the check fails when that is below \code{distance}.
+The check has two kinds of row:
+\itemize{
+\item \code{boundary}, one per parameter of \code{fit$estimates}. The value is the estimate's distance to
+the nearer of 0 and 1, and the row fails when that is below \code{distance}.
+\item \code{boundary_fitted}, one per parameter whose formula has a covariate. It reads every fitted
+value of the parameter: each site's occupancy, each visit's detection. Among those within
+\code{distance} of 0 or 1, the value is the smallest ratio of the fitted logit to its standard
+error, and the row fails when that is below the normal quantile of the fit's level (1.96
+at 95\%), or when such a fitted value has no standard error. With no fitted value that
+close to 0 or 1 the row passes, and its value is \code{NA}.
+}
+
+The second kind is there because, with covariates, the row in \code{fit$estimates} is one value,
+taken at the mean of the covariates, and it can sit well inside 0 and 1 while part of the
+model has run away. Where a covariate splits the sites, the species at every site on one
+side of some value and at none on the other, no finite slope fits best (Albert and Anderson
+1984): the search climbs until it is stopped. The same happens to one level of a factor
+when the species was detected at every site, or on every visit, of that level.
+
+What tells such a fitted value from a real one is its interval. A fitted value of 0.9999
+whose interval, at the fit's level, reaches down past one half says nothing about which side
+of one half the truth is on, and that is the rule: a ratio below the quantile is an interval
+that crosses one half. A steep effect the data pin down also puts sites within \code{distance}
+of 0 or 1, with intervals that stay on their side, and passes. The rule reads fitted values
+and not coefficients, so it does not depend on a covariate's units or on how a factor or a
+polynomial is coded.
+
+A parameter whose \code{boundary} row fails keeps its estimate and reports \code{NA} for \code{se}, \code{lower}
+and \code{upper}, in \code{fit$estimates} and from \link[=pk_fit]{predict()}. A failed \code{boundary_fitted} row
+says that some fitted value is stuck, not that all are: \code{predict()} applies the same rule to
+each value it returns and gives no interval for one that is itself stuck. So a level of a
+factor that has run away loses its interval, and the other levels keep theirs.
+\code{fit$coefficients} keeps what the search returned.
+
+A sound fit can fail a \code{boundary_fitted} row. Where an effect is steep and the formula has
+more terms than the effect needs, such as a quadratic, a site in the tail can be fitted near
+0 or 1 with a wide interval. The flag is true of that site, and that site's prediction is
+the one returned with no interval.
 }
 \examples{
 \dontshow{if (requireNamespace("unmarked", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -31,11 +68,23 @@ nearer of 0 and 1, and the check fails when that is below \code{distance}.
 y <- matrix(0L, 30, 3)
 y[cbind(1:30, rep(1:3, 10))] <- 1L
 fit <- pk_fit_occupancy(y, nsim = 0)
+# occupancy is at 1: the estimate is kept, with no standard error and no interval
 fit$estimates
+pk_diag_boundary(fit)
+
+# occupancy that switches from 0 to 1 at an elevation of zero: the slope runs away
+set.seed(1)
+site <- data.frame(elev = rnorm(80))
+y <- pk_sim_occupancy(80, n_visit = 4, psi = as.numeric(site$elev > 0), p = 0.9)
+fit <- suppressWarnings(pk_fit_occupancy(y, psi = ~elev, site = site, nsim = 0))
+fit$coefficients
 pk_diag_boundary(fit)
 \dontshow{\}) # examplesIf}
 }
 \references{
+Albert, A. and Anderson, J. A. (1984). On the existence of maximum likelihood estimates in
+logistic regression models. \emph{Biometrika} 71, 1-10. \doi{10.1093/biomet/71.1.1}
+
 Guillera-Arroita, G., Ridout, M. S. and Morgan, B. J. T. (2010). Design of occupancy studies
 with imperfect detection. \emph{Methods in Ecology and Evolution} 1, 131-139.
 \doi{10.1111/j.2041-210X.2010.00017.x}

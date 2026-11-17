@@ -29,6 +29,9 @@ optimiser note lacked `occu()`'s singular-Hessian warning; it is kept as the rec
 stop, and `20261116_02_…` is the run after the fix. `20261116_03_…` is the same run on the
 branch after peek#22 merged into it (a check not run logged as not run): it reproduced the
 new `recovery_flags.csv`, and `research/recovery_penalised.csv` came out byte-identical.
+`20261116_04_…` is the run after peek#19 merged it in (a fit flagged at a boundary has no
+interval, and a twelfth design, `split`): the unpenalised coverages moved where fits sit at the
+edge, as `research/recovery.csv`'s did, and nothing else.
 
 A file with a further `_<row>` segment is a run of chosen rows of the mutation table:
 `20261116_recovery_mutate_occupancy_bar-reversed.txt` shows the one test the full run of that

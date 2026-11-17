@@ -80,6 +80,12 @@ one pull request per model, so the pattern is read on one model before it is cop
   interval), `coefficients`, `diagnostics` (one row per check), `loglik`, `aic`, and `predict()`.
   A model puts its estimates on its own scale with its own interval; `wald_logit()` is for a
   probability.
+- **A fit function ends in `fit_checked()`** (`R/fit-object.R`, peek#19): it runs the checks,
+  then takes the standard error and interval from an estimate the boundary check flags, since
+  what a fit returns at 0 or 1 is where its search stopped. With covariates the check also
+  reads every fitted value (`boundary_fitted`), and `predict()` holds each value it returns to
+  that row's rule (`fitted_ratio()` in `R/utils.R`), so a stuck value has no interval and the
+  rest keep theirs. The rule, what it catches and what it misses are in `research/recovery.md`.
 - **Fits take plain arrays and simulations return them**, with the truth as an attribute.
 - **Diagnostics come back with every fit.** A failed check is a row, never an error, and a
   check not run is a row that says so. A model supplies its own sample check

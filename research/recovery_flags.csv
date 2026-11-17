@@ -45,6 +45,8 @@
 "occupancy","covariates","standard_errors",0,2000
 "occupancy","covariates","boundary: psi",0,2000
 "occupancy","covariates","boundary: p",0,2000
+"occupancy","covariates","boundary_fitted: psi",0,2000
+"occupancy","covariates","boundary_fitted: p",0,2000
 "occupancy","covariates","sites_with_detection",0,2000
 "occupancy","covariates","sites_revisited",0,2000
 "occupancy","covariates","visits_without_detection",0,2000
@@ -99,12 +101,24 @@
 "occupancy","falling_p","sites_revisited",0,2000
 "occupancy","falling_p","visits_without_detection",0,2000
 "occupancy","falling_p","gof",,0
+"occupancy","split","any",1,2000
+"occupancy","split","optimiser",0.949,2000
+"occupancy","split","hessian",0,2000
+"occupancy","split","standard_errors",0,2000
+"occupancy","split","boundary: psi",0.658,2000
+"occupancy","split","boundary: p",0,2000
+"occupancy","split","boundary_fitted: psi",1,2000
+"occupancy","split","sites_with_detection",0,2000
+"occupancy","split","sites_revisited",0,2000
+"occupancy","split","visits_without_detection",0,2000
+"occupancy","split","gof",,0
 "occupancy","falling_p_by_pass","any",5e-04,2000
 "occupancy","falling_p_by_pass","optimiser",0,2000
 "occupancy","falling_p_by_pass","hessian",0,2000
 "occupancy","falling_p_by_pass","standard_errors",0,2000
 "occupancy","falling_p_by_pass","boundary: psi",5e-04,2000
 "occupancy","falling_p_by_pass","boundary: p",0,2000
+"occupancy","falling_p_by_pass","boundary_fitted: p",0,2000
 "occupancy","falling_p_by_pass","sites_with_detection",0,2000
 "occupancy","falling_p_by_pass","sites_revisited",0,2000
 "occupancy","falling_p_by_pass","visits_without_detection",0,2000

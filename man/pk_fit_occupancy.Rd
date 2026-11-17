@@ -58,7 +58,11 @@ replicate, a baited drop in a group of drops. \code{y} does not record which.
 \section{Diagnostics}{
 \code{fit$diagnostics} has one row per check. \code{pass} is \code{FALSE} where a check failed and \code{NA}
 where it was not run. Nothing is dropped and nothing stops the fit: a failed check is part
-of the result.
+of the result. A pass means the check did not flag the fit against its limit, not that the
+estimates are sound.
+
+An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
+interval: see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}.
 }
 
 \section{Covariates}{

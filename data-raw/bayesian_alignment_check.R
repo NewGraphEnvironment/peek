@@ -126,7 +126,7 @@ choices <- list(
   gof_alpha             = c("R/pk_diag_gof.R", "pk_diag_gof <- function(fit, nsim = 199, alpha = 0.05) {", "diagnostics_row(\"gof\", p_value, alpha, p_value >= alpha, note)"),
   gof_chat              = c("R/pk_diag_gof.R", "\"chi-square %.1f, c-hat %.2f, %d simulated surveys\", observed, observed / mean(simulated[ok]), sum(ok)"),
   diag_pass_fail        = c("R/fit-object.R", "pass = as.logical(pass), note = note"),
-  diag_with_every_fit   = c("R/pk_fit_occupancy.R", "fit$diagnostics <- diagnostics_all(fit, nsim)"),
+  diag_with_every_fit   = c("R/fit-object.R", "fit$diagnostics <- diagnostics_all(fit, nsim)"),
   bar                   = c("R/recovery.R", "recovery_bar <- c(bias = 0.02, coverage = 0.90)"),
   bar_mean_error        = c("R/recovery.R", "parameter = x$parameter[1], truth = mean(x$truth), mean = mean(x$estimate), bias = mean(err),"),
   bar_coverage          = c("R/recovery.R", "covered <- !is.na(x$lower) & !is.na(x$upper) & x$lower <= x$truth & x$truth <= x$upper"),
@@ -192,7 +192,8 @@ owners <- c(
   "recovery_rule_occupancy[sites]" = "standard_rule", "recovery_rule_occupancy[psi_low]" = "standard_rule",
   "recovery_rule_occupancy[psi_high]" = "standard_rule", "recovery_rule_occupancy[detected]" = "standard_rule",
   "check: optimiser" = "optimiser_code", "check: hessian" = "hessian_limit", "check: standard_errors" = "se_finite",
-  "check: boundary" = "boundary_limit", "check: sites_with_detection" = "sample_checks",
+  "check: boundary" = "boundary_limit", "check: boundary_fitted" = "boundary_reads_headline",
+  "check: sites_with_detection" = "sample_checks",
   "check: sites_revisited" = "sample_checks", "check: visits_without_detection" = "sample_checks",
   "check: gof" = "gof_alpha"
 )

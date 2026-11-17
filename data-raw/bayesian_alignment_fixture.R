@@ -16,6 +16,7 @@ eval(parse(text = script[from:to]))
 says <- c(
   interval_level = "The default is 0.95.", gof_p_value = "199 simulated surveys by default.",
   gof_alpha = "`gof` fails below 0.05.", boundary_limit = "`boundary` fails within 0.01.",
+  boundary_reads_headline = "`boundary_fitted` reads every fitted value.",
   sim_truth = "Missing 0 and turnover 0 by default.", bar = "Bias within 0.02, coverage of at least 0.90.",
   standard_rule = "At least 60 sites, psi from 0.3 to 0.7, detected at 0.8.",
   optimiser_code = "`optimiser` must be 0.", hessian_limit = "`hessian` above a limit.",

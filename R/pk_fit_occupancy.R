@@ -18,7 +18,11 @@
 #'
 #' `fit$diagnostics` has one row per check. `pass` is `FALSE` where a check failed and `NA`
 #' where it was not run. Nothing is dropped and nothing stops the fit: a failed check is part
-#' of the result.
+#' of the result. A pass means the check did not flag the fit against its limit, not that the
+#' estimates are sound.
+#'
+#' An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
+#' interval: see [pk_diag_boundary()].
 #'
 #' # Covariates
 #'
@@ -112,8 +116,7 @@ pk_fit_occupancy <- function(y, psi = ~1, p = ~1, site = NULL, visit = NULL, lev
     designs = list(psi = d$psi, p = d$p), fitted = core$fitted,
     data = list(y = d$y, site = d$site, visit = d$visit, frame = d$frame)
   )
-  fit$diagnostics <- diagnostics_all(fit, nsim)
-  fit
+  fit_checked(fit, nsim)
 }
 
 # Check the history and its covariates, and build the two design matrices. Everything a fit

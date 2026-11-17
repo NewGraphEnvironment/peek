@@ -51,7 +51,7 @@
 "occupancy","covariates","standard","penalised",1.5,0.44444,"hessian","psi at elev 1",0.73106,0.72919,-0.00186,0.00152,0.955,2000,0,0,0,2000,20261115
 "occupancy","covariates","standard","penalised",1.5,0.44444,"hessian","p at 2 days",0.20035,0.20559,0.00524,0.00056,0.944,2000,0,0,0,2000,20261115
 "occupancy","covariates","standard","penalised",1.5,0.44444,"hessian","p at 7 days",0.34695,0.34315,-0.00381,8e-04,0.956,2000,0,0,0,2000,20261115
-"occupancy","low_p","hard","ml",,0,"hessian","psi",0.5,0.62201,0.12201,0.00675,0.9165,2000,0,0.2815,0,2000,20261115
+"occupancy","low_p","hard","ml",,0,"hessian","psi",0.5,0.62201,0.12201,0.00675,0.635,2000,0,0.2815,0,2000,20261115
 "occupancy","low_p","hard","ml",,0,"hessian","p",0.1,0.10732,0.00732,0.00145,0.7215,2000,0,0.2815,0,2000,20261115
 "occupancy","low_p","hard","penalised",10,0.01,"hessian","psi",0.5,0.5948,0.0948,0.00615,0.9165,2000,0,0,0,2000,20261115
 "occupancy","low_p","hard","penalised",10,0.01,"hessian","p",0.1,0.10924,0.00924,0.00143,0.7605,2000,0,0,0,2000,20261115
@@ -59,7 +59,7 @@
 "occupancy","low_p","hard","penalised",2.5,0.16,"hessian","p",0.1,0.12411,0.02411,0.00128,0.9615,2000,0,0,0,2000,20261115
 "occupancy","low_p","hard","penalised",1.5,0.44444,"hessian","psi",0.5,0.40478,-0.09522,0.00286,0.891,2000,0,0,0,2000,20261115
 "occupancy","low_p","hard","penalised",1.5,0.44444,"hessian","p",0.1,0.14184,0.04184,0.00112,0.951,2000,0,0,0,2000,20261115
-"occupancy","small","hard","ml",,0,"hessian","psi",0.5,0.53909,0.03909,0.00361,0.986,2000,0,0.0175,0,2000,20261115
+"occupancy","small","hard","ml",,0,"hessian","psi",0.5,0.53909,0.03909,0.00361,0.9685,2000,0,0.0175,0,2000,20261115
 "occupancy","small","hard","ml",,0,"hessian","p",0.3,0.29359,-0.00641,0.00194,0.9625,2000,0,0.0175,0,2000,20261115
 "occupancy","small","hard","penalised",10,0.01,"hessian","psi",0.5,0.53642,0.03642,0.00349,0.986,2000,0,0,0,2000,20261115
 "occupancy","small","hard","penalised",10,0.01,"hessian","p",0.3,0.29422,-0.00578,0.00192,0.9625,2000,0,0,0,2000,20261115
@@ -67,7 +67,7 @@
 "occupancy","small","hard","penalised",2.5,0.16,"hessian","p",0.3,0.30062,0.00062,0.00181,0.9635,2000,0,0,0,2000,20261115
 "occupancy","small","hard","penalised",1.5,0.44444,"hessian","psi",0.5,0.50878,0.00878,0.00266,0.981,2000,0,0,0,2000,20261115
 "occupancy","small","hard","penalised",1.5,0.44444,"hessian","p",0.3,0.30981,0.00981,0.00169,0.966,2000,0,0,0,2000,20261115
-"occupancy","rare","hard","ml",,0,"hessian","psi",0.1,0.13032,0.03032,0.00278,0.9775,2000,0,0.0145,0.0045,2000,20261115
+"occupancy","rare","hard","ml",,0,"hessian","psi",0.1,0.13032,0.03032,0.00278,0.9635,2000,0,0.0145,0.0045,2000,20261115
 "occupancy","rare","hard","ml",,0,"hessian","p",0.3,0.29398,-0.00602,0.00257,0.945,2000,0,0.0145,0.0045,2000,20261115
 "occupancy","rare","hard","penalised",10,0.01,"hessian","psi",0.1,0.12653,0.02653,0.00224,0.978,2000,0,0,0,2000,20261115
 "occupancy","rare","hard","penalised",10,0.01,"hessian","p",0.3,0.29393,-0.00607,0.00256,0.949,2000,0,0,0,2000,20261115
@@ -75,19 +75,23 @@
 "occupancy","rare","hard","penalised",2.5,0.16,"hessian","p",0.3,0.29282,-0.00718,0.00247,0.9525,2000,0,0,0,2000,20261115
 "occupancy","rare","hard","penalised",1.5,0.44444,"hessian","psi",0.1,0.12374,0.02374,0.00107,0.9795,2000,0,0,0,2000,20261115
 "occupancy","rare","hard","penalised",1.5,0.44444,"hessian","p",0.3,0.29068,-0.00932,0.00235,0.9615,2000,0,0,0,2000,20261115
-"occupancy","closure","hard","ml",,0,"hessian","psi, against occupancy at a visit",0.5,0.77337,0.27337,0.00223,0.0525,2000,0,0.1175,0,2000,20261115
-"occupancy","closure","hard","ml",,0,"hessian","psi, against sites ever used",0.83952,0.77337,-0.06616,0.00212,0.5515,2000,0,0.1175,0,2000,20261115
+"occupancy","closure","hard","ml",,0,"hessian","psi, against occupancy at a visit",0.5,0.77337,0.27337,0.00223,0.029,2000,0,0.1175,0,2000,20261115
+"occupancy","closure","hard","ml",,0,"hessian","psi, against sites ever used",0.83952,0.77337,-0.06616,0.00212,0.528,2000,0,0.1175,0,2000,20261115
 "occupancy","closure","hard","penalised",10,0.01,"hessian","psi, against occupancy at a visit",0.5,0.75637,0.25637,0.00153,0.0355,2000,0,0,0,2000,20261115
 "occupancy","closure","hard","penalised",10,0.01,"hessian","psi, against sites ever used",0.83952,0.75637,-0.08315,0.00139,0.643,2000,0,0,0,2000,20261115
 "occupancy","closure","hard","penalised",2.5,0.16,"hessian","psi, against occupancy at a visit",0.5,0.75037,0.25037,0.00145,0.029,2000,0,0,0,2000,20261115
 "occupancy","closure","hard","penalised",2.5,0.16,"hessian","psi, against sites ever used",0.83952,0.75037,-0.08915,0.00132,0.6115,2000,0,0,0,2000,20261115
 "occupancy","closure","hard","penalised",1.5,0.44444,"hessian","psi, against occupancy at a visit",0.5,0.74101,0.24101,0.00136,0.0305,2000,0,0,0,2000,20261115
 "occupancy","closure","hard","penalised",1.5,0.44444,"hessian","psi, against sites ever used",0.83952,0.74101,-0.09851,0.00123,0.537,2000,0,0,0,2000,20261115
-"occupancy","falling_p","hard","ml",,0,"hessian","psi",0.7,0.75695,0.05695,0.0016,0.9945,2000,0,0.0045,0,2000,20261115
-"occupancy","falling_p","hard","penalised",10,0.01,"hessian","psi",0.7,0.75631,0.05631,0.00158,0.995,2000,0,0.0015,0,2000,20261115
+"occupancy","falling_p","hard","ml",,0,"hessian","psi",0.7,0.75695,0.05695,0.0016,0.9905,2000,0,0.0045,0,2000,20261115
+"occupancy","falling_p","hard","penalised",10,0.01,"hessian","psi",0.7,0.75631,0.05631,0.00158,0.9935,2000,0,0.0015,0,2000,20261115
 "occupancy","falling_p","hard","penalised",2.5,0.16,"hessian","psi",0.7,0.74941,0.04941,0.00147,0.9925,2000,0,0,0,2000,20261115
 "occupancy","falling_p","hard","penalised",1.5,0.44444,"hessian","psi",0.7,0.73938,0.03938,0.00135,0.986,2000,0,0,0,2000,20261115
-"occupancy","falling_p_by_pass","standard","ml",,0,"hessian","psi",0.7,0.70241,0.00241,0.00142,0.954,2000,0,5e-04,0,2000,20261115
+"occupancy","split","hard","ml",,0,"hessian","p",0.9,0.89998,-2e-05,0.00054,0.948,2000,0,0.658,0,2000,20261115
+"occupancy","split","hard","penalised",10,0.01,"hessian","p",0.9,0.89989,-0.00011,0.00054,0.9495,2000,0,0.027,0,2000,20261115
+"occupancy","split","hard","penalised",2.5,0.16,"hessian","p",0.9,0.89781,-0.00219,0.00053,0.9535,2000,0,0,0,2000,20261115
+"occupancy","split","hard","penalised",1.5,0.44444,"hessian","p",0.9,0.89398,-0.00602,0.00052,0.95,2000,0,0,0,2000,20261115
+"occupancy","falling_p_by_pass","standard","ml",,0,"hessian","psi",0.7,0.70241,0.00241,0.00142,0.9535,2000,0,5e-04,0,2000,20261115
 "occupancy","falling_p_by_pass","standard","ml",,0,"hessian","p at pass 1",0.6,0.60204,0.00204,0.00146,0.9495,2000,0,5e-04,0,2000,20261115
 "occupancy","falling_p_by_pass","standard","ml",,0,"hessian","p at pass 2",0.4,0.40096,0.00096,0.00126,0.95,2000,0,5e-04,0,2000,20261115
 "occupancy","falling_p_by_pass","standard","ml",,0,"hessian","p at pass 3",0.2,0.2001,1e-04,0.00093,0.9555,2000,0,5e-04,0,2000,20261115
@@ -103,17 +107,17 @@
 "occupancy","falling_p_by_pass","standard","penalised",1.5,0.44444,"hessian","p at pass 1",0.6,0.58923,-0.01077,0.0013,0.953,2000,0,0,0,2000,20261115
 "occupancy","falling_p_by_pass","standard","penalised",1.5,0.44444,"hessian","p at pass 2",0.4,0.40394,0.00394,0.00122,0.952,2000,0,0,0,2000,20261115
 "occupancy","falling_p_by_pass","standard","penalised",1.5,0.44444,"hessian","p at pass 3",0.2,0.20735,0.00735,0.00091,0.951,2000,0,0,0,2000,20261115
-"occupancy","low_p_psi_0.2","hard","ml",,0,"hessian","psi",0.2,0.61021,0.41021,0.00939,0.9595,2000,0,0.2975,0.0665,2000,20261115
-"occupancy","low_p_psi_0.2","hard","ml",,0,"hessian","p",0.1,0.10247,0.00247,0.00256,0.4755,2000,0,0.2975,0.0665,2000,20261115
+"occupancy","low_p_psi_0.2","hard","ml",,0,"hessian","psi",0.2,0.61021,0.41021,0.00939,0.6635,2000,0,0.2975,0.0665,2000,20261115
+"occupancy","low_p_psi_0.2","hard","ml",,0,"hessian","p",0.1,0.10247,0.00247,0.00256,0.4105,2000,0,0.2975,0.0665,2000,20261115
 "occupancy","low_p_psi_0.2","hard","penalised",10,0.01,"hessian","psi",0.2,0.46978,0.26978,0.00721,0.961,2000,0,0,0,2000,20261115
 "occupancy","low_p_psi_0.2","hard","penalised",10,0.01,"hessian","p",0.1,0.10539,0.00539,0.0025,0.929,2000,0,0,0,2000,20261115
 "occupancy","low_p_psi_0.2","hard","penalised",2.5,0.16,"hessian","psi",0.2,0.24143,0.04143,0.00307,0.961,2000,0,0,0,2000,20261115
 "occupancy","low_p_psi_0.2","hard","penalised",2.5,0.16,"hessian","p",0.1,0.12516,0.02516,0.00209,0.964,2000,0,0,0,2000,20261115
 "occupancy","low_p_psi_0.2","hard","penalised",1.5,0.44444,"hessian","psi",0.2,0.19763,-0.00237,0.00193,0.9655,2000,0,0,0,2000,20261115
 "occupancy","low_p_psi_0.2","hard","penalised",1.5,0.44444,"hessian","p",0.1,0.14233,0.04233,0.0017,0.964,2000,0,0,0,2000,20261115
-"occupancy","low_p_psi_0.8","hard","ml",,0,"hessian","psi",0.8,0.78591,-0.01409,0.00502,0.894,2000,0,0.3685,0,2000,20261115
+"occupancy","low_p_psi_0.8","hard","ml",,0,"hessian","psi",0.8,0.78591,-0.01409,0.00502,0.5255,2000,0,0.3685,0,2000,20261115
 "occupancy","low_p_psi_0.8","hard","ml",,0,"hessian","p",0.1,0.1119,0.0119,0.00101,0.917,2000,0,0.3685,0,2000,20261115
-"occupancy","low_p_psi_0.8","hard","penalised",10,0.01,"hessian","psi",0.8,0.76089,-0.03911,0.00465,0.894,2000,0,0.0015,0,2000,20261115
+"occupancy","low_p_psi_0.8","hard","penalised",10,0.01,"hessian","psi",0.8,0.76089,-0.03911,0.00465,0.8925,2000,0,0.0015,0,2000,20261115
 "occupancy","low_p_psi_0.8","hard","penalised",10,0.01,"hessian","p",0.1,0.11437,0.01437,0.00099,0.9425,2000,0,0.0015,0,2000,20261115
 "occupancy","low_p_psi_0.8","hard","penalised",2.5,0.16,"hessian","psi",0.8,0.65455,-0.14545,0.00345,0.855,2000,0,0,0,2000,20261115
 "occupancy","low_p_psi_0.8","hard","penalised",2.5,0.16,"hessian","p",0.1,0.12963,0.02963,9e-04,0.9535,2000,0,0,0,2000,20261115
