@@ -606,6 +606,139 @@ mutations <- list(
       "psi = stats::plogis(elev - splits$elev_above), p = splits$p)"
     )),
     tests = "recovery-occupancy"
+  ),
+  # ---- the state of a site with no detection (peek#20)
+  list(
+    id = "state-all-visits", what = "a site's state counting visits that were not made",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("rowSums(log_miss * made)", "rowSums(log_miss)")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "state-detected-estimated", what = "a site with a detection given the formula's value, not 1",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("  out[detected, ] <- data.frame(estimate = 1, se = 0, lower = 1, upper = 1)\n", "")),
+    tests = "pk_fit_occupancy|recovery-occupancy"
+  ),
+  list(
+    id = "state-gradient-sign", what = "detection's part of the state's gradient with the wrong sign",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("grad_p <- -rowsum(", "grad_p <- rowsum(")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "state-gradient-psi-only", what = "the state's interval from occupancy's coefficients alone",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("cbind(d$psi$x, grad_p), core$vcov)", "cbind(d$psi$x, 0 * grad_p), core$vcov)")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "state-site-shifted", what = "the state table numbering the fitted sites, not the rows of y",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("data.frame(site = d$rows, detected", "data.frame(site = seq_len(n_site), detected")),
+    tests = "pk_fit_occupancy|recovery-occupancy"
+  ),
+  list(
+    id = "state-boundary-kept", what = "a site's state keeping its interval in a fit flagged at a boundary",
+    file = "R/fit-object.R",
+    edits = list(c(
+      "flagged <- any(attr(table, \"parameters\") %in% boundary_flagged(fit))", "flagged <- FALSE"
+    )),
+    tests = "pk_fit_occupancy|recovery-occupancy"
+  ),
+  list(
+    id = "state-stuck-kept", what = "a state that is itself stuck keeping its interval", file = "R/fit-object.R",
+    edits = list(c("stuck <- is_stuck(link$eta, link$se)", "stuck <- rep(FALSE, nrow(table))")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "state-inputs-ignored", what = "a state keeping its interval where the occupancy behind it is stuck",
+    file = "R/fit-object.R",
+    edits = list(c("  stuck[inputs$row[is_stuck(inputs$eta, inputs$se)]] <- TRUE\n", "")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "state-known-blanked", what = "a site with a detection losing its interval at a boundary",
+    file = "R/fit-object.R",
+    edits = list(c("no_interval(table, !known & (flagged | stuck))", "no_interval(table, flagged | stuck)")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "state-attributes-left", what = "the state table leaving the fit with what the boundary rule read",
+    file = "R/fit-object.R",
+    edits = list(c("  for (a in c(\"link\", \"known\", \"parameters\", \"inputs\")) attr(table, a) <- NULL\n", "")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "state-unchecked", what = "the states never held to the boundary rule", file = "R/fit-object.R",
+    edits = list(c("  fit$states <- lapply(fit$states, state_checked, fit = fit)\n", "")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "states-detected-counted", what = "the harness counting units with a detection among the states",
+    file = "R/recovery.R",
+    edits = list(c("  x <- x[!x$detected, , drop = FALSE]\n", "")),
+    tests = "recovery$|recovery-occupancy"
+  ),
+  list(
+    id = "states-calibration-truth", what = "calibration read against the true probability, not the true state",
+    file = "R/recovery.R",
+    edits = list(c("off <- u$estimate - u$occupied", "off <- u$estimate - u$truth")),
+    tests = "recovery$"
+  ),
+  list(
+    id = "states-na-covers", what = "a state with no interval counted as covering", file = "R/recovery.R",
+    edits = list(c(
+      "covered <- !is.na(u$lower) & !is.na(u$upper) & u$lower <= u$truth & u$truth <= u$upper",
+      "covered <- is.na(u$lower) | is.na(u$upper) | (u$lower <= u$truth & u$truth <= u$upper)"
+    )),
+    tests = "recovery$|recovery-occupancy"
+  ),
+  list(
+    id = "states-rule-no-calibration", what = "the rule for a state not holding its calibration",
+    file = "R/recovery.R",
+    edits = list(c(" &\n    abs(states$calibration) <= bar[[\"bias\"]]", "")),
+    tests = "recovery$|recovery-bundle"
+  ),
+  list(
+    id = "states-rule-no-coverage", what = "the rule for a state not holding its coverage", file = "R/recovery.R",
+    edits = list(c("& states$coverage >= bar[[\"coverage\"]] &", "&")),
+    tests = "recovery$|recovery-bundle"
+  ),
+  list(
+    id = "states-not-returned", what = "a run never returning a design's states", file = "R/recovery.R",
+    edits = list(c("  if (is.function(d$states)) out$states <- states_summary(do.call(rbind, units))\n", "")),
+    tests = "recovery$|recovery-occupancy|recovery-bundle"
+  ),
+  list(
+    id = "design-state-first-visit", what = "closure's state read at the first visit, not as ever used",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("(if (k == \"closure\") ever_used else at_every_visit)", "(at_every_visit)")),
+    tests = "recovery-occupancy"
+  ),
+  list(
+    id = "design-state-lazy", what = "every design's state read by the loop's last choice",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("  force(occupied)\n", "")),
+    tests = "recovery-occupancy"
+  ),
+  list(
+    id = "design-truth-all-visits", what = "a design's true probability counting visits that were not made",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("    missed[is.na(y)] <- 1\n", "    missed[is.na(y)] <- 0.5\n")),
+    tests = "recovery-occupancy"
+  ),
+  list(
+    id = "design-truth-by-position", what = "a design's truth matched to fitted sites by position",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("truth = prob[s$site]", "truth = prob[seq_along(s$site)]")),
+    tests = "recovery-occupancy"
+  ),
+  list(
+    id = "design-detected-truth", what = "a design's truth for a detected site left at the formula's value",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("    prob[rowSums(y, na.rm = TRUE) > 0] <- 1\n", "")),
+    tests = "recovery-occupancy"
   )
 )
 

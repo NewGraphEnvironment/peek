@@ -649,6 +649,8 @@ test_that("the state table has one row per fitted site, and a detected site is k
   s <- fit$states$site
   expect_s3_class(s, "data.frame")
   expect_named(s, state_cols)
+  # what the fit function handed the boundary rule is not left on the table
+  expect_setequal(names(attributes(s)), c("names", "row.names", "class"))
   expect_identical(s$site, seq_len(nrow(y)))
   expect_type(s$detected, "logical")
   expect_identical(s$detected, unname(rowSums(y) > 0))

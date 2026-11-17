@@ -71,6 +71,43 @@ test_that("every standard design meets the rule, and every hard one breaks it or
   expect_identical(psi, as.numeric(split$site$elev > 0))
 })
 
+test_that("a design's states give each fitted site its own truth and its own state, by the row of y", {
+  skip_if_not_installed("unmarked")
+  states <- peek:::recovery_designs("occupancy")$camera_weeks$states
+  set.seed(71)
+  y <- pk_sim_occupancy(60, 4, psi = c(rep(0.2, 30), rep(0.8, 30)), p = 0.3)
+  # drop a visit at some sites, and every visit at two of them: those two are in no fit
+  y[5:10, 4] <- NA
+  y[c(3, 40), ] <- NA
+  truth <- attr(y, "truth")
+  fit <- suppressWarnings(pk_fit_occupancy(y, nsim = 0))
+  s <- states(fit, y)
+  expect_named(s, c("state", "detected", "truth", "estimate", "lower", "upper", "occupied"))
+  kept <- setdiff(1:60, c(3, 40))
+  expect_identical(nrow(s), 58L)
+  expect_identical(s$estimate, fit$states$site$estimate)
+  expect_identical(s$occupied, (truth$z[, 1] == 1L)[kept])
+  # the formula at the simulated values, over the visits each site was given
+  visits <- rowSums(!is.na(y))[kept]
+  psi <- truth$psi[kept]
+  by_hand <- psi * 0.7^visits / (psi * 0.7^visits + 1 - psi)
+  expect_equal(s$truth[!s$detected], by_hand[!s$detected], tolerance = 1e-12)
+  expect_true(all(s$truth[s$detected] == 1))
+  expect_true(all(s$occupied[s$detected]))
+  # the two halves of the survey and the sites with three visits all differ
+  expect_gt(length(unique(round(s$truth[!s$detected], 10))), 2)
+  # a list with the history in `y`, as the designs with covariates return, is read the same
+  expect_identical(states(fit, list(y = y)), s)
+  # where closure is broken, a site's state is whether it was ever used
+  ever <- peek:::recovery_designs("occupancy")$closure$states
+  y2 <- y
+  truth2 <- truth
+  truth2$z[1, ] <- c(0L, 1L, 0L, 0L)
+  attr(y2, "truth") <- truth2
+  expect_identical(ever(fit, y2)$occupied[1], TRUE)
+  expect_identical(states(fit, y2)$occupied[1], FALSE)
+})
+
 for (design in standard) {
   test_that(paste0("occupancy meets the bar on a standard design: ", design), {
     skip_on_cran()
@@ -183,12 +220,13 @@ test_that("with closure broken, psi is neither occupancy at a visit nor the shar
   # a site with no detection: the formula at the simulated psi and p, which is the truth of a
   # model that does not hold here, says 0.054, and the fit says 0.41 (measured +0.352, covered
   # in none of 1,000 surveys). Against whether the site was ever used, the state the simulator
-  # can give, the probability is still too high: measured +0.149
+  # can give, it is too low: 0.57 of those sites were used at some visit, measured -0.167
+  # (standard error 0.008). Neither reading makes the number a statement about the site
   st <- r$states
   expect_gt(st$bias, 0.25)
   expect_lt(st$coverage, 0.05)
-  expect_gt(st$calibration, 0.1)
-  expect_lt(st$calibration, 0.2)
+  expect_lt(st$calibration, -0.1)
+  expect_gt(st$calibration, -0.25)
 })
 
 test_that("detection that falls by pass biases psi high when one p is fitted", {

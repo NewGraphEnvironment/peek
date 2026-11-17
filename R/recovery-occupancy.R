@@ -192,6 +192,8 @@ recovery_designs_occupancy <- function() {
 # held against each other. `occupied` is the state the simulator drew, read by `occupied()`
 # from its sites x visits matrix. Sites are matched by the row of `y`, as the fit names them.
 states_occupancy <- function(occupied) {
+  # made in a loop: without this each design would read the loop's last choice
+  force(occupied)
   function(fit, sim) {
     y <- if (is.list(sim)) sim$y else sim
     truth <- attr(y, "truth")
