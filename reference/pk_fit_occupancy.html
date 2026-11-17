@@ -97,7 +97,8 @@ the check, and the diagnostics say it was not run.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A fit of class <code>pk_fit</code> (see <a href="pk_fit.html">pk_fit</a>). <code>fit$estimates</code> has a row for <code>psi</code> and a
 row for <code>p</code> on the probability scale, each at the mean of its covariates;
-<code>fit$coefficients</code> has the logit-scale coefficients; <code>fit$diagnostics</code> has the checks.
+<code>fit$coefficients</code> has the logit-scale coefficients; <code>fit$diagnostics</code> has the checks;
+<code>fit$states$site</code> has, for each site, the probability that it holds the species.
 A site with no visit at all is left out, with a warning.</p>
     </div>
     <div class="section level2">
@@ -118,6 +119,31 @@ of the result. A pass means the check did not flag the fit against its limit, no
 estimates are sound.</p>
 <p>An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 interval: see <code><a href="pk_diag_boundary.html">pk_diag_boundary()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="was-it-here-">Was it here?<a class="anchor" aria-label="anchor" href="#was-it-here-"></a></h2>
+    <p><code>fit$states$site</code> answers for each site: one row per site, with <code>detected</code> and the
+probability (<code>estimate</code>) that the site holds the species given what its visits showed. At a
+site with a detection that is 1. At a site with none it is</p>
+<p><code>psi * prod(1 - p) / (psi * prod(1 - p) + 1 - psi)</code></p>
+<p>over the visits made there, from the fitted <code>psi</code> and <code>p</code>: lower than <code>psi</code>, and lower still
+with each empty visit. <code>fit$fitted$psi</code> is occupancy before the visits; this is occupancy
+after them. Its interval is a Wald interval on the logit scale, from the uncertainty in
+every coefficient. <code>site</code> is the row of <code>y</code>, so a site with no visit, which is left out, is
+a gap in it.</p>
+<p>With one <code>psi</code> for every site, the mean of <code>estimate</code> over the sites is the estimate of
+<code>psi</code> again, not a second measurement of it.</p>
+<p>At a boundary the table follows the estimates. If the <code>boundary</code> row of <code>psi</code> or of <code>p</code> fails
+in <code>fit$diagnostics</code>, the row that reads the estimate in <code>fit$estimates</code>, every site with no
+detection keeps its probability and has no standard error or interval. In any other fit, one
+flagged by a <code>boundary_fitted</code> row alone included, a site with no detection has none where
+its probability is itself stuck at 0 or 1, where the fitted <code>psi</code> or a fitted <code>p</code> it is
+computed from is (see <code><a href="pk_diag_boundary.html">pk_diag_boundary()</a></code>), or where the fit has no covariance to take a
+standard error from; with no covariates the first two are rare, and the row's <code>NA</code> is the
+only sign of them. A site with a detection always keeps its 1.
+With one <code>psi</code> for every site, a fit whose search ran occupancy to 1 gives every site a
+probability of nearly 1, which says the survey could not tell a missed species from an absent
+one.</p>
     </div>
     <div class="section level2">
     <h2 id="covariates">Covariates<a class="anchor" aria-label="anchor" href="#covariates"></a></h2>
@@ -172,6 +198,13 @@ returned.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   parameter  estimate         se     lower     upper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1       psi 0.5366386 0.06541619 0.4088299 0.6598083</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2         p 0.3056060 0.03704430 0.2381442 0.3825817</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># was it here? Each site with no detection, after its five empty visits</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">states</span><span class="op">$</span><span class="va">site</span><span class="op">[</span><span class="op">!</span><span class="va">fit</span><span class="op">$</span><span class="va">states</span><span class="op">$</span><span class="va">site</span><span class="op">$</span><span class="va">detected</span>, <span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   site detected  estimate         se      lower     upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1    FALSE 0.1575248 0.05927363 0.07228183 0.3097331</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    2    FALSE 0.1575248 0.05927363 0.07228183 0.3097331</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    4    FALSE 0.1575248 0.05927363 0.07228183 0.3097331</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># detection that depends on the days a camera worked in each week</span></span></span>
 <span class="r-in"><span><span class="va">days</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">7</span>, <span class="fl">500</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">100</span>, <span class="fl">5</span><span class="op">)</span></span></span>
