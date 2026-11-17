@@ -351,10 +351,15 @@ package's own: the two starts, the checks, and `predict()`.
   a point between them.
 - **The interval** is the normal approximation at the penalised mode, from the Hessian of
   occuPEN's own objective. occuPEN computes none itself; its bootstrap is #31.
+- **A fit flagged at a boundary has no interval** (#19, above) and counts as not covering. That
+  is why, on the designs with fits at the edge, coverage of occupancy under maximum likelihood
+  is below coverage under a penalty that takes those fits off the edge: on `low_p`, 0.635
+  against 0.916 at sd 10. The first run of this table, before #19, counted an interval of
+  nearly 0 to 1 as covering (0.916 for both).
 - **Two designs were added for this.** Their surveys are `low_p`'s, with occupancy 0.2 and
   0.8, because `low_p`'s truth is one half, the probability every coefficient is pulled toward.
 - **Checked first.** At a penalty of zero, the stand-in gives the package's fit on every
-  survey, intervals and checks included. The unpenalised rows of the eleven package designs below
+  survey, intervals and checks included. The unpenalised rows of the twelve package designs below
   are `research/recovery.csv`'s, reproduced; the two added designs' rows are new.
 
 <!-- table: occupancy penalised -->
@@ -373,22 +378,23 @@ package's own: the two starts, the checks, and `predict()`.
 | `covariates` | standard | psi at elev 1 | 0.731 | +0.007 | +0.007 | +0.004 | -0.002 | 0.956 | 0.957 | 0.956 | 0.955 |
 | `covariates` | standard | p at 2 days | 0.200 | -0.001 | -0.001 | +0.001 | +0.005 | 0.942 | 0.943 | 0.948 | 0.944 |
 | `covariates` | standard | p at 7 days | 0.347 | -0.001 | -0.001 | -0.002 | -0.004 | 0.955 | 0.954 | 0.956 | 0.956 |
-| `low_p` | hard | psi | 0.500 | +0.122 | +0.095 | -0.025 | -0.095 | 0.916 | 0.916 | 0.916 | 0.891 |
+| `low_p` | hard | psi | 0.500 | +0.122 | +0.095 | -0.025 | -0.095 | 0.635 | 0.916 | 0.916 | 0.891 |
 | `low_p` | hard | p | 0.100 | +0.007 | +0.009 | +0.024 | +0.042 | 0.722 | 0.760 | 0.962 | 0.951 |
-| `small` | hard | psi | 0.500 | +0.039 | +0.036 | +0.021 | +0.009 | 0.986 | 0.986 | 0.984 | 0.981 |
+| `small` | hard | psi | 0.500 | +0.039 | +0.036 | +0.021 | +0.009 | 0.969 | 0.986 | 0.984 | 0.981 |
 | `small` | hard | p | 0.300 | -0.006 | -0.006 | +0.001 | +0.010 | 0.963 | 0.963 | 0.964 | 0.966 |
-| `rare` | hard | psi | 0.100 | +0.030 | +0.027 | +0.021 | +0.024 | 0.978 | 0.978 | 0.978 | 0.980 |
+| `rare` | hard | psi | 0.100 | +0.030 | +0.027 | +0.021 | +0.024 | 0.964 | 0.978 | 0.978 | 0.980 |
 | `rare` | hard | p | 0.300 | -0.006 | -0.006 | -0.007 | -0.009 | 0.945 | 0.949 | 0.953 | 0.962 |
-| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | +0.256 | +0.250 | +0.241 | 0.052 | 0.035 | 0.029 | 0.030 |
-| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | -0.083 | -0.089 | -0.099 | 0.551 | 0.643 | 0.612 | 0.537 |
-| `falling_p` | hard | psi | 0.700 | +0.057 | +0.056 | +0.049 | +0.039 | 0.995 | 0.995 | 0.993 | 0.986 |
+| `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | +0.256 | +0.250 | +0.241 | 0.029 | 0.035 | 0.029 | 0.030 |
+| `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | -0.083 | -0.089 | -0.099 | 0.528 | 0.643 | 0.612 | 0.537 |
+| `falling_p` | hard | psi | 0.700 | +0.057 | +0.056 | +0.049 | +0.039 | 0.991 | 0.994 | 0.993 | 0.986 |
+| `split` | hard | p | 0.900 | -0.000 | -0.000 | -0.002 | -0.006 | 0.948 | 0.950 | 0.954 | 0.950 |
 | `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | +0.002 | +0.001 | -0.000 | 0.954 | 0.955 | 0.955 | 0.957 |
 | `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | +0.002 | -0.003 | -0.011 | 0.950 | 0.950 | 0.953 | 0.953 |
 | `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | +0.001 | +0.002 | +0.004 | 0.950 | 0.951 | 0.952 | 0.952 |
 | `falling_p_by_pass` | standard | p at pass 3 | 0.200 | +0.000 | +0.000 | +0.003 | +0.007 | 0.956 | 0.956 | 0.956 | 0.951 |
-| `low_p_psi_0.2` | hard | psi | 0.200 | +0.410 | +0.270 | +0.041 | -0.002 | 0.960 | 0.961 | 0.961 | 0.966 |
-| `low_p_psi_0.2` | hard | p | 0.100 | +0.002 | +0.005 | +0.025 | +0.042 | 0.475 | 0.929 | 0.964 | 0.964 |
-| `low_p_psi_0.8` | hard | psi | 0.800 | -0.014 | -0.039 | -0.145 | -0.222 | 0.894 | 0.894 | 0.855 | 0.739 |
+| `low_p_psi_0.2` | hard | psi | 0.200 | +0.410 | +0.270 | +0.041 | -0.002 | 0.663 | 0.961 | 0.961 | 0.966 |
+| `low_p_psi_0.2` | hard | p | 0.100 | +0.002 | +0.005 | +0.025 | +0.042 | 0.410 | 0.929 | 0.964 | 0.964 |
+| `low_p_psi_0.8` | hard | psi | 0.800 | -0.014 | -0.039 | -0.145 | -0.222 | 0.525 | 0.892 | 0.855 | 0.739 |
 | `low_p_psi_0.8` | hard | p | 0.100 | +0.012 | +0.014 | +0.030 | +0.047 | 0.917 | 0.943 | 0.954 | 0.906 |
 <!-- end table -->
 
@@ -407,6 +413,7 @@ The share of fits each fit puts within 0.01 of 0 or 1, which the boundary check 
 | `rare` | 0.015 | 0.000 | 0.000 | 0.000 | 0.004 | 0.000 | 0.000 | 0.000 |
 | `closure` | 0.117 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
 | `falling_p` | 0.004 | 0.002 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| `split` | 0.658 | 0.027 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
 | `falling_p_by_pass` | 0.001 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
 | `low_p_psi_0.2` | 0.297 | 0.000 | 0.000 | 0.000 | 0.067 | 0.000 | 0.000 | 0.000 |
 | `low_p_psi_0.8` | 0.368 | 0.002 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
@@ -419,7 +426,7 @@ What it shows:
   The largest bias is -0.011 (detection at pass 1 of `falling_p_by_pass`, at sd 1.5), and the
   lowest coverage under a penalty 0.943.
 - **The boundary check stops firing.** At sd 2.5 and 1.5 no fit on any design is at the
-  boundary. At sd 10 the share is at most 0.002.
+  boundary. At sd 10 the share is at most 0.002, apart from `split`, where it is 0.027.
 - **On the three low-detection designs, every penalty lowers mean occupancy and raises mean
   detection, whatever the truth.** It removes the fits at occupancy 1 (all of them at sd 2.5
   and 1.5), and detection rises with it:
