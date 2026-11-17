@@ -88,4 +88,4 @@ overwrote #18's alignment log of the day and restored it from `main`.
 - #11's body: its paragraph from "What this means for each model", saying the headline row, the boundary check and the boundary row are settled and how
 - `/gh-pr-merge` is the owner's, one pull request at a time beside #22, #23 and #2
 
-Closed by: PR for #19 (branch `19-what-a-fit-reports-at-a-boundary-and-wha`)
+Closed by: PR #34 (branch `19-what-a-fit-reports-at-a-boundary-and-wha`)

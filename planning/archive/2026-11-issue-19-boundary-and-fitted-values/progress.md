@@ -102,3 +102,10 @@
   check passes from a committed tree (`..._check_boundary.txt`; #18's log of the day, which I
   had overwritten, restored from `main`), and its planted defects are 105 of 105 as expected
   after one case's expectation gained the second guard that now sees it.
+- `main` merged twice more as #23 landed (`0636603`, `0edc83c`): nothing under `R/`, `tests/`
+  or the mutation table changed, so the logged run and the table stand. #23's penalised-fit
+  table reproduces `research/recovery.csv`, so it was run again on this code (23:53 to 00:19
+  UTC, 12 designs, `20261116_04_recovery_run-penalised_occupancy.txt`): the unpenalised
+  coverages moved where fits sit at the edge, and nothing else.
+- `R CMD check`: 0 errors, 0 warnings, 1 note. PR #34 opened 2026-11-17 00:23 UTC.
+- Review copy: https://claude.ai/artifact/LwWyJYNmecj9WYBNxHdQsT (vignettes/occupancy.Rmd)
