@@ -30,3 +30,14 @@
   inside the rule by about two standard errors. Reported to the owner with the PR, not hidden.
 - The times I wrote above for the red run and the review were not read from a clock; the red
   run and the review's return both fell between 02:29 and 02:38 UTC.
+- Correction: `closure`'s calibration above was read against the first visit (a lazy argument
+  in the loop that makes the designs' states). Against ever used it is -0.167.
+- `/code-check branch`, three rounds (reviewers in their own worktrees; 32, 15 and 8 minutes):
+  round 1, three prose findings, none in `R/`; round 2, three, two of them inside round 1's
+  fix (sentences) and one mutation row that went unnoticed because the test fits had every
+  state stuck as well; round 3, asked for the mechanism: a rule with several arms written and
+  tested from the one fit where they coincide. Four findings, three inside round 2's fix.
+  Ended on an enumeration, not a quiet round: the rule's eight arms (psi's flag, p's flag, the
+  state's own value, the occupancy behind it, a detection behind it, the fit's level, a known
+  unit kept, the attributes removed) each have a fit only that arm reaches and a mutation
+  row; 13 rows run by id at the round 3 commit, 13 noticed. Ten findings, ten taken.

@@ -160,15 +160,15 @@ first edit under `R/` until that run (O2), and are not chased before it.
 
 ## Phase 5: Review, merge, long runs, in that order
 
-- [ ] `data-raw/recovery_mutate.R`: rows for this issue's defects (the product over visits
+- [x] `data-raw/recovery_mutate.R`: rows for this issue's defects (the product over visits
   not made, a detected site not 1, the gradient's sign for `p`, `site` shifted after a
   dropped site, the boundary blanking skipped, the per-row stuck rule skipped, calibration
   read against the wrong state, the states rule not refusing, a state kept where its
   occupancy is stuck), each naming its tests. No new test stays on the list of tests no row
   turned red (AC4).
-- [ ] `/code-check branch`, three rounds at least, reviewers in a worktree copy; fixes as
+- [x] `/code-check branch`, three rounds at least, reviewers in a worktree copy; fixes as
   follow-up commits.
-- [ ] `git fetch origin && git merge origin/main` (a merge), keeping both sides' rows in the
+- [x] `git fetch origin && git merge origin/main` (a merge), keeping both sides' rows in the
   shared files.
 - [ ] `Rscript data-raw/recovery_run.R` (2,000 surveys a design), logged under
   `data-raw/logs/recovery_run/`; then the mutation table, logged; read the list of tests no
