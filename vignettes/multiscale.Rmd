@@ -1,0 +1,745 @@
+---
+title: "Occupancy from Samples and Replicates"
+output: bookdown::html_vignette2
+bibliography: multiscale.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Occupancy from Samples and Replicates}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+# The simulation results are bundled by data-raw/recovery_run.R (2,000 simulated surveys per
+# kind of survey); the worked examples below are simulated and fitted when this article is built.
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.align = "center", dpi = 150)
+options(digits = 3, width = 80)
+library(peek)
+library(ggplot2)
+# Every key this article cites is in its .bib: one added since data-raw/vignette_bib.R last
+# ran would otherwise print as "(key?)". The keys are read as that script reads them. Outside
+# knitr (the code of this article run as a script) there is no article to read.
+if (!is.null(knitr::current_input())) {
+  cited <- peek:::cited_keys(readLines(knitr::current_input()))
+  in_bib <- sub("^@[A-Za-z]+\\{([^,]+),.*$", "\\1", grep("^@", readLines("multiscale.bib"), value = TRUE))
+  stopifnot(length(cited) >= 5, all(cited %in% in_bib))
+}
+b <- readRDS(system.file("vignette-data", "recovery_multiscale.rds", package = "peek"))
+s <- b$summary
+stopifnot(nrow(s) > 0, all(s$model == "multiscale"), all(s$reps == b$built$reps), all(s$errors == 0))
+reps <- format(b$built$reps, big.mark = ",")
+
+# short names for the kinds of survey, in the order they are discussed
+labels <- c(
+  goby_like = "Samples that differ in number", balanced = "A balanced survey",
+  theta_covariate = "With a covariate", long_weak = "Many samples, DNA in few",
+  stop_after_positive = "Replicates stopped at a first positive", one_sample = "One sample a site",
+  theta_high = "DNA in nearly every sample", low_p = "Few replicates, low detection"
+)
+stopifnot(identical(names(labels), unique(s$design)), identical(names(labels), names(b$descriptions)))
+s$survey <- factor(labels[s$design], levels = rev(labels))
+std <- s[s$kind == "standard", ]
+hard <- s[s$kind == "hard", ]
+stopifnot(all(std$meets_bar), nrow(std) > 0, nrow(hard) > 0)
+
+flag <- function(design, check = "any") {
+  x <- b$flags$share[b$flags$design == design & b$flags$check == check]
+  if (length(x)) x else 0
+}
+# The checks the recovery fits run: every one a fit comes back with but goodness of fit, whose
+# rejection rates are measured apart. A fit with a covariate comes back with one more
+# (`boundary_fitted`), counted apart: `n_run` is the checks every fit runs.
+each <- b$flags[b$flags$check != "any", ]
+not_run <- unique(each$check[each$ran == 0])
+with_covariates <- grepl("^boundary_fitted", each$check)
+n_extra <- vapply(split(with_covariates, each$design), sum, integer(1))
+n_run <- unique(vapply(split(each$ran > 0 & !with_covariates, each$design), sum, integer(1)))
+number_words <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven")
+stopifnot(
+  identical(not_run, "gof"), all(is.na(each$share[each$ran == 0])), all(each$ran %in% c(0L, b$built$reps)),
+  length(n_run) == 1, n_run == length(unique(each$check[!with_covariates])) - 1, n_run >= 1,
+  n_run <= length(number_words), n_extra[["theta_covariate"]] == 1,
+  all(n_extra[setdiff(names(n_extra), "theta_covariate")] == 0)
+)
+row <- function(design, parameter) {
+  out <- s[s$design == design & s$parameter == parameter, ]
+  stopifnot(nrow(out) == 1)
+  out
+}
+state <- function(design, which) {
+  out <- b$states[b$states$design == design & b$states$state == which, ]
+  stopifnot(nrow(out) == 1)
+  out
+}
+pct <- function(x) sprintf("%.0f%%", 100 * x)
+# The tables describe each survey in the reader's words, around numbers read from the design
+# itself: `f` is each design's sites, samples, replicates and true values, as the bundle
+# carries them.
+f <- b$facts
+rule <- b$rule
+say <- function(x) paste(format(x, trim = TRUE, big.mark = ","), collapse = ", ")
+stopifnot(
+  identical(names(f), names(labels)),
+  identical(names(rule), c("sites", "psi_low", "psi_high", "theta_low", "theta_high", "detected", "sample_detected",
+                           "resampled"))
+)
+# a bias that rounds to zero is printed without a sign
+signed <- function(x) ifelse(abs(x) < 0.0005, "0.000", sprintf("%+.3f", x))
+# the three quantities, in the words the article uses for them
+quantity <- c(psi = "Occupancy", theta = "DNA in a sample", p = "Detection in a replicate")
+
+colour_in <- "#1b6e8a"
+colour_out <- "#c4572b"
+```
+
+A water sample tested for a species' DNA can miss the species twice. The sample may not have
+caught any of its DNA, though the species is at the site. And where the DNA is in the sample,
+a PCR run on it may not show it. So a site with no positive result has not been shown to be
+empty, and monitoring that informs a conservation or restoration decision needs three
+numbers: **occupancy**, where the species is; how often a sample from a site that holds it
+carries its **DNA**; and how often one PCR **replicate** shows DNA that is there.
+`pk_fit_multiscale()` in the R package `peek` [@peek] estimates all three from a survey with
+several samples at each site and several replicates of each sample. It also returns
+**checks**: tests the package runs on every fit. Each asks one yes-or-no question about
+whether something looks wrong, such as whether any site was sampled more than once, and passes
+or fails. Their statistical name is **diagnostics**.
+
+```{r answer-guards, include = FALSE}
+worst_bias <- max(abs(std$bias))
+cover_lo <- min(std$coverage)
+cover_hi <- max(std$coverage)
+stopifnot(worst_bias <= b$bar[["bias"]], cover_lo >= b$bar[["coverage"]], worst_bias < 0.015, cover_lo >= 0.93)
+std_flagged <- max(vapply(unique(std$design), flag, numeric(1)))
+stopifnot(std_flagged <= 0.001)
+one_psi <- row("one_sample", "psi")
+one_theta <- row("one_sample", "theta")
+one_both <- row("one_sample", "psi x theta")
+high_theta <- row("theta_high", "theta")
+low_psi <- row("low_p", "psi")
+low_theta <- row("low_p", "theta")
+stopifnot(
+  flag("one_sample", "sites_resampled") == 1, one_psi$bias > 0.02, one_theta$bias < -0.02, abs(one_both$bias) < 0.01,
+  flag("theta_high", "boundary: theta") > 0.2, flag("theta_high", "boundary: theta") < 0.45,
+  low_psi$bias > 0.02, flag("low_p") > 0.1, flag("low_p") < 0.4
+)
+```
+
+**The answer.** All three numbers are shares between 0 and 1. On simulated surveys of at
+least `r say(rule[["sites"]])` sites, most of them sampled more than once, for a species that
+is neither rare nor nearly everywhere, the estimates land within
+`r sprintf("%.3f", ceiling(worst_bias * 1000) / 1000)` of the truth on average. The interval
+around each estimate is built to hold the truth 95 times in 100, and holds it
+`r round(100 * cover_lo)` to `r round(100 * cover_hi)` times. Outside that range it breaks in
+three ways. A check catches the first every time and the other two some of the time. With one
+sample a site,
+occupancy and DNA in a sample cannot be told apart, and a check says so on every such survey.
+With DNA in nearly every sample, that share is fitted at 1 in
+`r pct(flag("theta_high", "boundary: theta"))` of surveys, which are flagged and report no
+interval for it. With few replicates that seldom show the DNA, occupancy runs high, and a check
+flags `r pct(flag("low_p"))` of those surveys. The figure below shows the three estimates for
+each kind of survey tried.
+
+```{r fig-bias, echo = FALSE, fig.height = 7.4, fig.cap = fig_cap}
+est <- s[s$parameter != "psi x theta", ]
+est$what <- factor(
+  quantity[sub(" .*$", "", est$parameter)], levels = unname(quantity)
+)
+# a survey with more than one value of a quantity gets one point each, set a little apart, first on top
+est$y <- as.numeric(est$survey) + ave(seq_len(nrow(est)), est$design, est$what, FUN = function(i) {
+  if (length(i) == 1) 0 else seq(0.25, -0.25, length.out = length(i))
+})
+in_range <- "inside the range tested"
+out_range <- "outside it"
+est$range <- ifelse(est$kind == "standard", in_range, out_range)
+cov_rows <- est[est$design == "theta_covariate" & est$what == quantity[["theta"]], ]
+stopifnot(
+  !anyNA(est$what), !anyNA(est$survey), all(est$bias > -0.08 & est$bias < 0.08),
+  identical(cov_rows$parameter, c("theta at x -1", "theta at x 0", "theta at x 1")), all(diff(cov_rows$y) < 0),
+  all(table(est$design, est$what)[setdiff(unique(est$design), "theta_covariate"), ] == 1)
+)
+fig_cap <- paste0(
+  "How far each estimate lands from the truth, on average over ", reps, " simulated surveys of each kind. +0.02 ",
+  "is an estimate two percentage points too high. Each point is one kind of survey, and each panel one of the ",
+  "three numbers. The three points for DNA in a sample in the survey with a covariate are, from the top, its value ",
+  "one standard deviation below the mean of the covariate, at the mean and one above it. The shaded band is within ",
+  b$bar[["bias"]], " of the truth, and the line is zero. Blue points are surveys inside the range tested. Red points ",
+  "are surveys outside it. \"How close does it come?\" and \"Where does it break?\" describe each kind."
+)
+ggplot(est, aes(x = bias, y = y, colour = range)) +
+  annotate("rect", xmin = -b$bar[["bias"]], xmax = b$bar[["bias"]], ymin = -Inf, ymax = Inf, fill = "grey85") +
+  geom_vline(xintercept = 0, colour = "grey45") +
+  geom_point(size = 2.6) +
+  facet_wrap(~what, ncol = 1) +
+  scale_colour_manual(values = stats::setNames(c(colour_in, colour_out), c(in_range, out_range)), name = NULL) +
+  scale_x_continuous(limits = c(-0.08, 0.08), breaks = seq(-0.06, 0.06, 0.02)) +
+  scale_y_continuous(breaks = seq_along(levels(est$survey)), labels = levels(est$survey)) +
+  labs(x = "Mean estimate minus the truth", y = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(
+    legend.position = "bottom", panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(),
+    strip.text = element_text(hjust = 0, face = "bold")
+  )
+```
+
+## What does it estimate?
+
+Six words carry the rest of this article.
+
+- **A site** is the place whose state is asked about: a pond, a stream reach, an estuary.
+- **A sample** is whatever was repeated at a site: most often a water sample.
+- **A replicate** is whatever was repeated on a sample: most often one PCR run on it.
+- **Occupancy**, written `psi` in the code and tables, is the probability that a site holds the
+  species. The share of sites with a positive result understates it.
+- **DNA in a sample**, written `theta`, is the probability that a sample taken at a site that
+  holds the species carries its DNA.
+- **Detection in a replicate**, written `p`, is the probability that one replicate is positive
+  when its sample carries the DNA.
+
+The two levels of repeats are what separate the three. A site with a positive sample and an
+empty one shows a sample missing the species, and a sample with a positive replicate and an
+empty one shows a replicate missing the DNA. The model uses how often each happens to estimate
+how many sites with nothing positive still hold the species.
+
+The model makes three assumptions:
+
+- the species does not arrive at a site or leave it between samples, which is called **closure**;
+- one sample's result does not depend on another's at the same site, nor one replicate's on
+  another's in the same sample, which is called **independence**;
+- nothing is positive where the DNA is absent: there are **no false positives**. A positive
+  from contamination is outside the model.
+
+It is the multi-scale occupancy model [@nichols2008MultiscaleOccupancy], which
+@schmidt2013SiteOccupancy applied to environmental DNA. It is fitted by **maximum likelihood**,
+a search for the values under which the data that were seen are most probable.
+
+## What does one survey look like?
+
+The data are an array with a row for each site, a column for each sample and a layer for each
+replicate: 1 for a positive, 0 for none, and `NA` for a replicate that was not run.
+`pk_sim_multiscale()` draws one for a survey where the truth is known. Here it is 80 sites, 3
+samples at each and 3 replicates of each sample, where each site has a 5 in 10 chance of
+holding the species (`psi`), each sample there a 5 in 10 chance of carrying its DNA (`theta`),
+and each replicate a 6 in 10 chance of showing DNA that is in its sample (`p`). The table is
+the number of positive replicates in each sample at the first four sites:
+
+```{r example-sim}
+set.seed(5)
+y <- pk_sim_multiscale(n_site = 80, n_sample = 3, n_replicate = 3, psi = 0.5, theta = 0.5, p = 0.6)
+head(apply(y, c(1, 2), sum), 4)
+```
+
+```{r example-guards, include = FALSE}
+truth <- attr(y, "truth")
+occupied <- truth$z == 1
+positives <- apply(y, c(1, 2), sum)
+seen <- rowSums(positives) > 0
+n_occupied <- sum(occupied)
+n_seen <- sum(seen)
+n_missed <- sum(occupied & !seen)
+with_dna <- truth$a == 1
+n_with_dna <- sum(with_dna)
+n_dna_missed <- sum(with_dna & positives == 0)
+n_no_dna <- sum(occupied[base::row(with_dna)] & !with_dna)
+stopifnot(
+  n_seen < n_occupied, n_missed >= 5, n_seen + n_missed == n_occupied, !any(seen & !occupied),
+  n_dna_missed >= 5, n_no_dna >= 20, !any(positives[!with_dna] > 0), n_occupied != 40, abs(n_occupied - 40) <= 6,
+  identical(dim(y), c(80L, 3L, 3L)), all(truth$psi == 0.5), all(truth$theta == 0.5), all(truth$p == 0.6)
+)
+```
+
+A chance of 5 in 10 for each site put the species at `r n_occupied` of the 80 in this draw. A
+replicate was positive at `r n_seen` of them. At the other `r n_missed` the species was
+present and nothing showed. Both ways of missing are in the figure below: at the sites that
+held the species, `r n_no_dna` samples carried no DNA, and `r n_dna_missed` carried it and came
+back empty from all three replicates.
+
+```{r fig-survey, echo = FALSE, fig.height = 6, fig.cap = fig_cap}
+ord <- order(occupied, rowSums(positives > 0))
+kinds <- c(
+  "A replicate was positive", "DNA in the sample, no replicate showed it",
+  "Species at the site, no DNA in this sample", "Species absent"
+)
+cell <- ifelse(
+  positives > 0, kinds[1], ifelse(with_dna, kinds[2], ifelse(occupied[base::row(with_dna)], kinds[3], kinds[4]))
+)[ord, ]
+long <- data.frame(site = rep(seq_len(80), times = 3), sample = rep(1:3, each = 80),
+                   cell = factor(as.vector(cell), kinds))
+stopifnot(
+  sum(long$cell == kinds[1]) == sum(positives > 0), all(table(long$cell) > 0),
+  sum(long$cell == kinds[2]) == n_dna_missed, sum(long$cell == kinds[3]) == n_no_dna
+)
+fig_cap <- paste0(
+  "One simulated survey: 80 sites (rows), 3 samples at each (columns), 3 replicates of each sample. Because it ",
+  "is simulated, the truth behind each sample is known, which a real survey never shows. Dark cells are samples ",
+  "with a positive replicate. Orange cells are samples that carried the DNA and showed nothing in three ",
+  "replicates. Mid-blue cells are samples that carried no DNA at a site that held the species. Pale cells, at ",
+  "the bottom, are sites without the species. Sites with more positive samples are nearer the top. A survey ",
+  "records only the dark cells."
+)
+ggplot(long, aes(x = sample, y = site, fill = cell)) +
+  geom_tile(colour = "white", linewidth = 0.2) +
+  scale_fill_manual(
+    values = stats::setNames(c("#12394a", "#e0a030", "#7fb3c8", "#dde3e6"), kinds), name = NULL,
+    guide = guide_legend(nrow = 4)
+  ) +
+  scale_x_continuous(breaks = 1:3, expand = c(0, 0)) +
+  scale_y_continuous(expand = c(0, 0)) +
+  labs(x = "Sample", y = "Site") +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "bottom", panel.grid = element_blank(), axis.text.y = element_blank())
+```
+
+The fit takes the array of results and nothing else:
+
+```{r example-fit}
+fit <- pk_fit_multiscale(y)
+fit$estimates
+```
+
+```{r fit-guards, include = FALSE}
+est <- fit$estimates
+d <- fit$diagnostics
+stopifnot(
+  identical(est$parameter, c("psi", "theta", "p")),
+  all(est$lower < c(0.5, 0.5, 0.6) & c(0.5, 0.5, 0.6) < est$upper),
+  est$estimate[1] > mean(seen) + 0.05, est$estimate[1] < 0.5,
+  nrow(d) == 11, !anyNA(d$pass), all(d$pass)
+)
+```
+
+Each row is an estimate, its standard error (how much the estimate would move from one survey
+to the next) and the two ends of its 95% confidence interval, which is built to hold the truth
+in 95 surveys of 100. With covariates, described below, a row is the value at the mean of the
+covariates. Each interval here holds the value the survey was drawn from. The estimate of
+occupancy, `r sprintf("%.2f", est$estimate[1])`, is well above the `r sprintf("%.2f", mean(seen))`
+of sites with a positive. It is still below 0.5: one survey's estimate carries that survey's
+luck, which is what the next section measures.
+
+The checks come back with the fit, in `fit$diagnostics`. Each asks one question:
+
+```{r table-checks, echo = FALSE}
+asks <- c(
+  optimiser = "Did the search for the best-fitting values finish?",
+  hessian = "Do the data pin the estimates down, or would very different values fit as well?",
+  standard_errors = "Could an uncertainty be worked out for every estimate?",
+  `boundary psi` = "Is occupancy stuck at 0 or 1?",
+  `boundary theta` = "Is DNA in a sample stuck at 0 or 1?",
+  `boundary p` = "Is detection in a replicate stuck at 0 or 1?",
+  sites_with_detection = "Was any replicate positive at any site?",
+  sites_resampled = "Was any site sampled more than once?",
+  samples_replicated = "Was any sample run more than once?",
+  replicates_without_detection = "Did any replicate show nothing?",
+  gof = "Do the data look like data this model could have produced?"
+)
+key <- ifelse(is.na(d$parameter), d$check, paste(d$check, d$parameter))
+stopifnot(identical(key, names(asks)))
+knitr::kable(
+  data.frame(check = paste0("`", key, "`"), asks = unname(asks), passed = ifelse(d$pass, "yes", "no")),
+  col.names = c("Check", "What it asks", "Passed"), align = "llc",
+  caption = "The eleven checks returned with the example's fit."
+)
+```
+
+All eleven pass here. A pass means the check found nothing against its limit. It does not show
+that an estimate is right: "Where does it break?" has surveys that pass the checks and still
+run high. The last one, goodness of fit, counts the samples with no positive replicate, with
+one, with two and so on, and compares the counts with what the fit expects. It simulates
+`r formals(pk_fit_multiscale)$nsim` surveys from the fit and fails when the real data fit worse
+than nearly all of them, a method called a **parametric bootstrap**
+[@mackenzie2004AssessingFit]. A check that fails does not stop the fit: the estimates come back
+with the failure beside them, and printing the fit names the checks that failed. One failure
+changes what comes back. An estimate stuck at 0 or 1, called a **boundary estimate**, is where
+the search for the best-fitting values stopped, not a measurement, so the fit returns it with
+no standard error and no interval.
+
+```{r covariate-sim, include = FALSE}
+set.seed(2030)
+litres <- matrix(round(runif(150 * 4, 0.5, 2), 1), 150, 4)
+y2 <- pk_sim_multiscale(150, 4, 2, psi = 0.5, theta = plogis(-1.5 + 1.5 * litres), p = 0.5)
+```
+
+Each of the three numbers can depend on a covariate. Occupancy takes covariates of the site;
+DNA in a sample takes those and covariates of the sample; detection in a replicate takes
+those and covariates of the replicate. They are given as formulas, and `predict()` returns the
+estimate at values you choose. The survey here is `r dim(y2)[1]` sites with `r dim(y2)[2]`
+samples each, every sample run twice, where a sample is more likely to carry the DNA the more
+water was filtered, `r min(litres)` to `r max(litres)` litres:
+
+```{r example-covariates}
+fit2 <- pk_fit_multiscale(y2, theta = ~litres, sample = list(litres = litres))
+predict(fit2, data.frame(litres = c(0.5, 1, 2)), parameter = "theta")
+```
+
+```{r covariate-guards, include = FALSE}
+pr <- predict(fit2, data.frame(litres = c(0.5, 1, 2)), parameter = "theta")
+d2 <- fit2$diagnostics
+stopifnot(
+  all(diff(pr$estimate) > 0), identical(dim(litres), dim(y2)[1:2]), min(litres) == 0.5, max(litres) == 2,
+  all(pr$lower < plogis(-1.5 + 1.5 * c(0.5, 1, 2)) & plogis(-1.5 + 1.5 * c(0.5, 1, 2)) < pr$upper),
+  nrow(d2) == nrow(d) + 1, identical(setdiff(d2$check, d$check), "boundary_fitted"),
+  identical(d2$parameter[d2$check == "boundary_fitted"], "theta"), all(d2$pass[d2$check == "boundary_fitted"])
+)
+```
+
+`litres` is a table with a row for each site and a column for each sample. A site covariate is
+a table with one row per site, and a replicate covariate an array shaped like the results. A
+fit with a covariate comes back with one more check for the number that has it,
+`boundary_fitted`, which asks the boundary question of every sample and not only of the
+estimate at the mean of the covariate: is any fitted value stuck at 0 or 1?
+
+Two ways of testing one sample are two replicates with a covariate that says which is which.
+Here each sample is tested once by each of two assays, one that shows the DNA 8 times in 10
+and one 4 times in 10:
+
+```{r example-methods}
+set.seed(2029)
+assay <- array(rep(c("first", "second"), each = 150 * 4), c(150, 4, 2))
+y3 <- pk_sim_multiscale(150, 4, 2, psi = 0.5, theta = 0.6, p = c(0.8, 0.4))
+fit3 <- pk_fit_multiscale(y3, p = ~assay, replicate = list(assay = assay))
+predict(fit3, data.frame(assay = c("first", "second")), parameter = "p")
+```
+
+```{r method-guards, include = FALSE}
+pr3 <- predict(fit3, data.frame(assay = c("first", "second")), parameter = "p")
+stopifnot(
+  all(pr3$lower < c(0.8, 0.4) & c(0.8, 0.4) < pr3$upper), pr3$lower[1] > pr3$upper[2],
+  all(fit3$diagnostics$pass, na.rm = TRUE), identical(dim(assay), dim(y3))
+)
+```
+
+```{r state-guards, include = FALSE}
+site_state <- fit2$states$site
+sample_state <- fit2$states$sample
+empty <- sample_state[!sample_state$detected, ]
+empty$litres <- litres[cbind(empty$site, empty$sample)]
+empty$fitted <- fit2$fitted$theta[cbind(empty$site, empty$sample)]
+empty$beside <- site_state$detected[empty$site]
+n_beside <- sum(empty$beside)
+n_alone <- sum(!empty$beside)
+stopifnot(
+  nrow(site_state) == dim(y2)[1], nrow(sample_state) == prod(dim(y2)[1:2]), !anyNA(y2), fit2$level == 0.95,
+  identical(site_state$site, seq_len(dim(y2)[1])),
+  all(site_state$estimate[site_state$detected] == 1), all(sample_state$estimate[sample_state$detected] == 1),
+  n_beside > 50, n_alone > 100, dim(y2)[3] == 2,
+  # two empty replicates lower every sample's probability, and no positive at the site lowers it again
+  all(empty$estimate < empty$fitted),
+  stats::median(empty$estimate[empty$beside]) > 0.15, stats::median(empty$estimate[!empty$beside]) < 0.05,
+  max(empty$estimate[!empty$beside]) < 0.15, max(empty$estimate[empty$beside]) > 0.5,
+  !anyNA(empty[c("lower", "upper")]), all(empty$lower < empty$estimate & empty$estimate < empty$upper),
+  stats::median(site_state$estimate[!site_state$detected]) < 0.15
+)
+```
+
+A survey is most often asked two plainer questions. Was the species at a site where nothing was
+positive? And was its DNA in a sample that showed none? The fit answers both. `fit2$states$site`
+has one row per site, with the probability that the site holds the species given what its
+samples showed, and `fit2$states$sample` one row per sample, with the probability that it
+carried the DNA given what its replicates showed:
+
+```{r example-states}
+head(fit2$states$site[!fit2$states$site$detected, ], 3)
+head(fit2$states$sample[!fit2$states$sample$detected, ], 3)
+```
+
+A site or a sample with a positive has a probability of 1. An empty sample is less likely to
+have carried the DNA than the water filtered alone suggests, and how much less depends on its
+site, as the figure shows. At a site with a positive in another sample, the species is known
+to be there, and the `r n_beside` empty samples at such sites keep a real chance of having
+carried its DNA, more where more water was filtered. At a site with no positive at all, the
+species is probably absent, and the `r n_alone` samples there have little.
+
+```{r fig-states, echo = FALSE, fig.height = 4.8, fig.cap = fig_cap}
+grid <- data.frame(litres = seq(min(litres), max(litres), length.out = 100))
+grid$theta <- predict(fit2, grid, parameter = "theta")$estimate
+where <- c("at a site with a positive in another sample", "at a site with no positive")
+empty$where <- factor(ifelse(empty$beside, where[1], where[2]), where)
+fig_cap <- paste0(
+  "The ", nrow(empty), " samples of the survey above with no positive replicate, by the water filtered. The line ",
+  "is the fitted chance that a sample carries the DNA at a site that holds the species, before any replicate ",
+  "is run. Each point is the probability that the sample carried the DNA after its two empty replicates, and ",
+  "the bar through it is its 95% interval. Points are spread a little sideways so that samples filtered from ",
+  "the same volume can be told apart."
+)
+# samples filtered from the same volume are set a little apart, each in its own place
+empty$x <- empty$litres + (seq_len(nrow(empty)) %% 7 - 3) / 100
+ggplot(empty, aes(x = x)) +
+  geom_line(data = grid, aes(x = litres, y = theta), colour = "#7fb3c8", linewidth = 1) +
+  geom_linerange(aes(ymin = lower, ymax = upper, colour = where), alpha = 0.3) +
+  geom_point(aes(y = estimate, colour = where), size = 1.4) +
+  scale_colour_manual(values = stats::setNames(c("#12394a", "#c4572b"), where), name = NULL,
+                      guide = guide_legend(nrow = 2)) +
+  scale_y_continuous(limits = c(0, 1), expand = c(0, 0.01)) +
+  labs(x = "Water filtered (litres)", y = "Probability the sample carried the DNA") +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "bottom")
+```
+
+## How close does it come?
+
+One survey says little about a method. To see how close the estimates come in general, each
+kind of survey below was simulated `r reps` times from known values and fitted each time. Two
+numbers summarise the result [@morris2019UsingSimulation]:
+
+- **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
+  little high or a little low by chance. Over `r reps` surveys the chance cancels, and what is
+  left is the method leaning one way. If the truth is 0.40 and the estimates average 0.45, the
+  bias is +0.05: five percentage points high.
+- **Coverage** is the share of surveys whose 95% interval holds the truth. It should be near
+  95%. Well below that, the intervals claim more certainty than the data give; well above, they
+  are wider than they need to be.
+
+```{r range-guards, include = FALSE}
+# that every survey called standard meets this rule is held by the package's tests
+shows <- 1 - (1 - 0.6)^3
+stopifnot(abs(shows - 0.94) < 0.005, abs((1 - (1 - 0.6 * shows)^5) - 0.98) < 0.005)
+# the bias example above: estimates averaging 0.45 on a truth of 0.40
+stopifnot(abs((0.45 - 0.40) - 0.05) < 1e-9)
+# the bar's bias is a whole number of percentage points, written as a word below
+stopifnot(abs(100 * b$bar[["bias"]] - round(100 * b$bar[["bias"]])) < 1e-9, round(100 * b$bar[["bias"]]) %in% 1:10)
+stopifnot(rule[["resampled"]] == 0.5, rule[["detected"]] == rule[["sample_detected"]])
+```
+
+The range tested is a rule about the survey, set before any result was seen:
+
+- at least `r say(rule[["sites"]])` sites, at least half of them sampled twice or more;
+- a species at `r 10 * rule[["psi_low"]]` to `r 10 * rule[["psi_high"]]` sites in 10, with its
+  DNA in `r 10 * rule[["theta_low"]]` to `r 10 * rule[["theta_high"]]` samples in 10 at a site
+  that holds it;
+- enough replicates that a sample carrying the DNA has at least an
+  `r 10 * rule[["sample_detected"]]` in 10 chance of showing it, and enough samples that a site
+  holding the species has the same chance of a positive.
+
+Those chances are 1 minus the chance of missing every time. With a detection of 0.6, three
+replicates show the DNA in a sample with a chance of 1 - 0.4^3^ = 0.94. With DNA in 6 samples of
+10, five such samples give a site a chance of 1 - (1 - 0.6 × 0.94)^5^ = 0.98. The surveys in the
+table below are inside the range. They are held to a bias within `r b$bar[["bias"]]`
+(`r number_words[round(100 * b$bar[["bias"]])]` percentage points) and a coverage of at least
+`r pct(b$bar[["coverage"]])`.
+
+```{r table-standard, echo = FALSE}
+design_words <- c(
+  goby_like = sprintf(
+    "Samples that differ in number: %s sites, %s to %s samples, %s replicates", say(f$goby_like$sites),
+    min(f$goby_like$samples), max(f$goby_like$samples), say(f$goby_like$replicates)
+  ),
+  balanced = sprintf(
+    "A balanced survey: %s sites, %s samples, %s replicates", say(f$balanced$sites), say(f$balanced$samples),
+    say(f$balanced$replicates)
+  ),
+  theta_covariate = sprintf(
+    "With a covariate: %s sites, %s samples, %s replicates, %s of replicates not run",
+    say(f$theta_covariate$sites), say(f$theta_covariate$samples), say(f$theta_covariate$replicates),
+    pct(f$theta_covariate$missing)
+  ),
+  long_weak = sprintf(
+    "Many samples, DNA in few: %s sites, %s samples, %s replicates", say(f$long_weak$sites),
+    say(f$long_weak$samples), say(f$long_weak$replicates)
+  ),
+  stop_after_positive = sprintf(
+    "Replicates stopped at a first positive: %s sites, %s samples, up to %s replicates",
+    say(f$stop_after_positive$sites), say(f$stop_after_positive$samples), say(f$stop_after_positive$replicates)
+  )
+)
+quantity_words <- c(
+  psi = "occupancy", theta = "DNA in a sample", p = "detection in a replicate",
+  `theta at x -1` = "DNA in a sample, covariate low", `theta at x 0` = "DNA in a sample, covariate at its mean",
+  `theta at x 1` = "DNA in a sample, covariate high"
+)
+stopifnot(
+  identical(names(design_words), unique(std$design)), all(std$parameter %in% names(quantity_words)),
+  identical(f$theta_covariate$x, c(-1, 0, 1))
+)
+tab <- data.frame(
+  survey = ifelse(duplicated(std$design), "", design_words[std$design]),
+  quantity = unname(quantity_words[std$parameter]),
+  truth = sprintf("%.2f", std$truth), bias = signed(std$bias), coverage = pct(std$coverage)
+)
+knitr::kable(
+  tab, row.names = FALSE, col.names = c("Survey", "Quantity", "Truth", "Bias", "Coverage"), align = "llrrr",
+  caption = paste0(
+    "Surveys inside the range tested, each simulated ", reps, " times. A low and a high covariate are one ",
+    "standard deviation below and above its mean."
+  )
+)
+```
+
+```{r standard-prose-guards, include = FALSE}
+stopifnot(all(std$meets_bar))
+flagged_words <- if (std_flagged == 0) {
+  "none of the fits behind the table came back with a failed check"
+} else {
+  paste0(
+    "at most ", sprintf("%.1f", 1000 * std_flagged), " in 1,000 of the fits behind a row came back with a failed check"
+  )
+}
+stop_rows <- std[std$design == "stop_after_positive", ]
+stopifnot(nrow(stop_rows) == 3, all(abs(stop_rows$bias) < 0.01), all(stop_rows$coverage > 0.93))
+```
+
+Every row meets the bar, and `r flagged_words`. Those fits run `r number_words[n_run]` of the
+checks, and the survey with a covariate the one more that it brings; the goodness-of-fit check
+is not run on them, and how often it rejects is measured apart, below.
+
+The last survey is run as some laboratories run it: a sample's replicates stop at its first
+positive. What is skipped depends only on what the earlier replicates showed, so the estimates
+are as sound as when every replicate is run.
+
+```{r state-recovery-guards, include = FALSE}
+# the probability that a site or a sample with no positive is in the state, on the surveys inside the range
+sts <- b$states[b$states$kind == "standard", ]
+sts_bias <- max(abs(sts$bias))
+sts_cover <- min(sts$coverage)
+sts_calibration <- max(abs(sts$calibration))
+stopifnot(
+  setequal(sts$design, std$design), identical(unique(sts$state), c("site", "sample")), all(sts$meets_rule),
+  all(sts$n == b$built$reps), all(table(sts$design) == 2),
+  sts_bias <= b$bar[["bias"]], sts_cover >= b$bar[["coverage"]], sts_calibration <= b$bar[["bias"]],
+  b$bar[["bias"]] == 0.02, b$bar[["coverage"]] == 0.9
+)
+```
+
+The answers to "was it here?" and "was its DNA in this sample?" were held to the same bar on
+these surveys. At the sites and the samples with no positive, the probability the fit gives is
+on average within `r sprintf("%.3f", sts_bias)` of the value the true occupancy, DNA in a sample
+and detection give, its interval holds that value at `r pct(sts_cover)` of a survey's sites or
+samples or more, and the probabilities are **calibrated**: the sites hold the species, and the
+samples the DNA, as often as the probabilities say, to within
+`r sprintf("%.3f", sts_calibration)`.
+
+## Where does it break?
+
+```{r hard-guards, include = FALSE}
+high_psi <- row("theta_high", "psi")
+high_p <- row("theta_high", "p")
+one_p <- row("one_sample", "p")
+g <- b$gof
+gof_rate <- function(scenario) {
+  out <- g$rejected[g$scenario == scenario]
+  stopifnot(length(out) == 1)
+  out
+}
+g_holds <- gof_rate("holds")
+g_p <- gof_rate("p_differs")
+g_theta <- gof_rate("theta_differs")
+g_stops <- gof_rate("stops")
+# the two values of each scenario where a probability differs
+two <- function(scenario, column) strsplit(g[[column]][g$scenario == scenario], ", ", fixed = TRUE)[[1]]
+shows_low <- 1 - (1 - f$low_p$p)^f$low_p$replicates
+stopifnot(
+  length(two("p_differs", "p")) == 2, length(two("theta_differs", "theta")) == 2, g$stop[g$scenario == "stops"],
+  !any(g$stop[g$scenario != "stops"]), all(g$datasets == g$datasets[1]),
+  one_psi$coverage < 0.5, one_p$meets_bar, flag("one_sample", "hessian") > 0.9,
+  high_theta$coverage < 0.8, high_theta$coverage_rest > 0.85,
+  abs((1 - high_theta$coverage) - flag("theta_high", "boundary: theta")) < 0.1, high_psi$meets_bar, high_p$meets_bar,
+  low_psi$bias > 0.02, low_theta$bias > 0.02, low_theta$bias_rest < 0, flag("low_p", "boundary: theta") > 0.1,
+  shows_low < 0.5, shows_low > 0.3,
+  g_holds >= 0.01, g_holds <= 0.1, g_p > 0.9, g_theta <= 0.12, g_stops > 0.9
+)
+```
+
+Each row below is a survey outside the range.
+
+```{r table-hard, echo = FALSE}
+hard_rows <- rbind(one_psi, one_theta, high_theta, low_psi, low_theta)
+hard_words <- c(
+  one_sample = sprintf(
+    "One sample a site: %s sites, %s replicates", say(f$one_sample$sites), say(f$one_sample$replicates)
+  ),
+  theta_high = sprintf(
+    "DNA in nearly every sample (%s): %s sites, %s samples, %s replicates", say(f$theta_high$theta),
+    say(f$theta_high$sites), say(f$theta_high$samples), say(f$theta_high$replicates)
+  ),
+  low_p = sprintf(
+    "Few replicates, low detection (%s): %s sites, %s samples, %s replicates", say(f$low_p$p), say(f$low_p$sites),
+    say(f$low_p$samples), say(f$low_p$replicates)
+  )
+)
+stopifnot(f$one_sample$samples == 1, identical(names(hard_words), unique(hard_rows$design)))
+hard_tab <- data.frame(
+  survey = ifelse(duplicated(hard_rows$design), "", hard_words[hard_rows$design]),
+  quantity = unname(quantity_words[hard_rows$parameter]),
+  bias = signed(hard_rows$bias), coverage = pct(hard_rows$coverage),
+  flagged = ifelse(duplicated(hard_rows$design), "", pct(vapply(hard_rows$design, flag, numeric(1))))
+)
+knitr::kable(
+  hard_tab, row.names = FALSE, col.names = c("Survey", "Quantity", "Bias", "Coverage", "Fits with a failed check"),
+  align = "llrrr",
+  caption = paste0(
+    "Surveys outside the range tested, each simulated ", reps, " times. A fit that returns no interval counts ",
+    "as not holding the truth. A failed check is any of the checks these fits run, which is every one but ",
+    "goodness of fit."
+  )
+)
+```
+
+- **One sample a site.** The data then hold how often a site shows a positive, which is
+  occupancy times DNA in a sample, and nothing that separates the two. The product is
+  estimated well, with a bias of `r signed(one_both$bias)`. The split is not: the fit returns
+  the same value for both. The `sites_resampled` check fails on every such survey, and nearly
+  every fit also fails the check that asks whether the data pin the estimates down. Detection
+  in a replicate is still estimated well.
+- **DNA in nearly every sample.** In `r pct(flag("theta_high", "boundary: theta"))` of these
+  surveys every sample at a site with a positive had one, and DNA in a sample is fitted at 1.
+  The `boundary` check flags it, and those fits return no interval for it, which is most of
+  why coverage is `r pct(high_theta$coverage)`; among the fits with no failed check it is
+  `r pct(high_theta$coverage_rest)`. Occupancy and detection in a replicate still meet the bar.
+- **Few replicates, low detection.** A sample that carries the DNA shows it in only
+  `r pct(shows_low)` of cases, so most of the DNA collected goes unseen. Occupancy runs high, by
+  `r sprintf("%.3f", low_psi$bias)`. DNA in a sample is fitted at 1 in
+  `r pct(flag("low_p", "boundary: theta"))` of these surveys, which the `boundary` check flags;
+  among the fits with no failed check it runs low, by
+  `r sprintf("%.3f", abs(low_theta$bias_rest))`.
+- **A pass on goodness of fit does not show the model is right, and a failure does not always
+  show it is wrong.** The last of the checks asks whether the real data look like data the
+  fitted model would produce. When the model is right it fails about 1 survey in 20, which is
+  how the check is set. It sees replicates of one sample that agree more than one detection
+  allows, as when some samples hold much DNA and others little. It does not see DNA that is
+  commoner at some sites than others: the check counts positive replicates within a sample, and
+  those say nothing about how samples differ among sites. And it fails a sound survey whose
+  replicates stopped at a first positive, because the surveys it simulates for comparison keep
+  the replicates that were not run and not the rule that left them out. On such a survey a
+  failure says nothing about the model. The table below has how often it failed.
+
+```{r table-gof, echo = FALSE}
+gof_tab <- data.frame(
+  survey = c(
+    "The model is right",
+    "Detection in a replicate differs among samples, and the model allows one value for all of them",
+    "DNA in a sample differs among sites, and the model allows one value for all of them",
+    "The model is right, and a sample's replicates stop at its first positive"
+  ),
+  failed = pct(c(g_holds, g_p, g_theta, g_stops))
+)
+knitr::kable(
+  gof_tab, row.names = FALSE, col.names = c("The survey", "Surveys the check failed"), align = "lr",
+  caption = paste0(
+    "How often the goodness-of-fit check failed, over ", g$datasets[1], " simulated surveys a row, each of ",
+    g$sites[1], " sites, ", g$samples[1], " samples and ", g$replicates[1], " replicates. Where detection differs, ",
+    "half the samples have ", two("p_differs", "p")[1], " and half ", two("p_differs", "p")[2],
+    "; where DNA in a sample differs, half the sites have ", two("theta_differs", "theta")[1], " and half ",
+    two("theta_differs", "theta")[2], "."
+  )
+)
+```
+
+Three things were not tried. No survey here has a species that arrives or leaves between
+samples, a positive from contamination, or a covariate on detection in a replicate held to the
+bar.
+
+## Data and software
+
+- **Data.** Every survey in this article is simulated by `pk_sim_multiscale()`. The simulation
+  results were built on `r substr(b$built$date, 1, 10)`.
+- **Software.** The R package `peek` [@peek] and, for the figures,
+  [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2].
+
+To cite `peek`:
+
+```{r citation, echo = FALSE, comment = ""}
+print(citation("peek"), style = "text")
+```
+
+## References
+
+::: {#refs}
+:::

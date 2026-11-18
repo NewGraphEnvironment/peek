@@ -9,12 +9,14 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
 **Repository:** NewGraphEnvironment/peek
 **Primary Language:** R
 
-- One model is built: single-season occupancy (peek#3), as `pk_sim_occupancy()`,
-  `pk_fit_occupancy()` and four `pk_diag_*()` checks, with the pattern every later model
-  follows (Working Conventions, below). peek#1 scaffolded the package and peek#7 set its names,
-  families and boundary. The rest is in this repo's open issues: four more models (peek#11 to
-  peek#14), the core pipeline, report outputs, and the platforms and standards it reads and
-  writes.
+- Two models are built. Single-season occupancy (peek#3), as `pk_sim_occupancy()`,
+  `pk_fit_occupancy()` and four `pk_diag_*()` checks, set the pattern every later model
+  follows (Working Conventions, below). Multi-scale occupancy (peek#11), as
+  `pk_sim_multiscale()` and `pk_fit_multiscale()`, is the first to repeat it, and the first
+  fitted by peek's own likelihood: `unmarked::goccu()` is its test oracle, not its backend.
+  peek#1 scaffolded the package and peek#7 set its names, families and boundary. The rest is
+  in this repo's open issues: three more models (peek#12 to peek#14), the readers, report
+  outputs, and the platforms and standards it reads and writes.
 - **The pkgdown site is public while the repo is private** (owner, 2026-11-15, peek#3): the
   articles teach and let the owner check the models, and that outweighs a page at a URL nobody
   is given. It stays out of search engines until peek goes public: `noindex: true` and
@@ -51,7 +53,8 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 | `sim` | simulate | surveys drawn from known values, one per model | `pk_sim_occupancy()` |
 | `diag` | diagnose | checks returned with a fit | `pk_diag_gof()` |
 
-`pk_fit_occupancy()`, `pk_sim_occupancy()` and `pk_diag_gof()` exist (peek#3), and so do
+`pk_fit_occupancy()`, `pk_sim_occupancy()` and `pk_diag_gof()` exist (peek#3),
+`pk_fit_multiscale()` and `pk_sim_multiscale()` (peek#11), and so do
 `pk_records_check()`, `pk_events_group()`, `pk_effort_tally()` and `pk_history_build()`
 (peek#2). `pk_records_read()` shows the shape: no reader is written yet, and each is named in
 its own issue.

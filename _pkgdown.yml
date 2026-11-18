@@ -20,6 +20,7 @@ articles:
   desc: What each model estimates, one survey fitted, and how well it recovers known values.
   contents:
   - occupancy
+  - multiscale
 
 reference:
 - title: Read and check records
