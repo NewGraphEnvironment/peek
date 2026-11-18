@@ -148,29 +148,29 @@ no number in any CSV changes.
       `devtools::test()` passes but for the bundle tests the logged run is owed to
 - [x] `/code-check branch`, three rounds at least; fixes land as commits (four rounds, ended
       on an enumeration of 47 places: `progress.md`)
-- [ ] `git merge origin/main`
+- [x] `git merge origin/main` (nothing had landed: `origin/main` is still `9d854e8`, 17:13 UTC)
 
 ## Phase 5: The logged run, on the M4
 
 - [ ] The review of Phase 4 changed the fits script, so Phase 3's logs are made again, and
       last in this phase, after the run is committed: the script refuses while the bundle or
       the CSVs are uncommitted, and its footer says whether the code is the logged run's
-- [ ] Push the branch. On the M4: a fresh detached worktree of the pushed tip in a temporary
+- [x] Push the branch. On the M4: a fresh detached worktree of the pushed tip in a temporary
       directory (review 10), `Rscript data-raw/recovery_run.R occupancy` under `nohup caffeinate -i`, its
       log written there; a local waiter that ends on the log's `finished` line or on an R error
-- [ ] Copy back the six CSVs, the bundle and the log
+- [x] Copy back the six CSVs, the bundle and the log
       (`data-raw/logs/recovery_run/<yyyymmdd>_recovery_run_occupancy.txt`)
-- [ ] Proof the copy is the run's (review 5): checksums of the seven files at both ends, the
+- [x] Proof the copy is the run's (review 5): checksums of the seven files at both ends, the
       log's `wrote` lines, `built$commit` equal to the pushed tip, `digest` equal to the log's
       `code digest` line
-- [ ] Proof that no number moved (review 6): no `research/*.csv` differs from `main`'s; the
+- [x] Proof that no number moved (review 6): no `research/*.csv` differs from `main`'s; the
       bundle's constants (`descriptions`, `facts`, `rule`, `bar`, `gof_scenarios`) and its
       computed elements (`summary`, `flags`, `states`, `gof`, `starts`, `fingerprint`) are each
       `identical()` to `main`'s, compared apart. If a computed element or a CSV moves, the M4
       is not what it was on 2026-11-17: its new numbers are committed with the record, the
       prose is read against them, and the penalised run is owed
-- [ ] `Rscript data-raw/recovery_tables.R`; the full suite passes here, bundle tests included
-- [ ] Commit the run
+- [x] `Rscript data-raw/recovery_tables.R`; the full suite passes here, bundle tests included
+- [x] Commit the run
 
 ## Phase 6: The mutation table, on the M4
 

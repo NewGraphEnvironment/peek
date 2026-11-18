@@ -57,6 +57,19 @@ The logged run every table in this section but the penalised ones is from, as it
 records it:
 
 <!-- table: occupancy built -->
+| the logged run | value |
+|---|---|
+| commit | `dda8c19` |
+| date | 2026-11-18T17:35:33Z |
+| surveys a design | 2000 |
+| seed | 20261115 |
+| R | R version 4.5.2 (2025-10-31) |
+| unmarked | 1.5.2 |
+| platform | aarch64-apple-darwin20 |
+| os | macOS Tahoe 26.6.2 |
+| cpu | Apple M4 Max |
+| blas | /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib |
+| lapack | /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 |
 <!-- end table -->
 
 The machine is in it because one design's numbers are the machine's: `split`, to about the

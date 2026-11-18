@@ -119,4 +119,20 @@
 - The per-fit logs are made a last time after Phase 5, not before it: the script now refuses
   while the bundle or the CSVs are uncommitted, and its footer says whether the code is the
   logged run's, which is true only once the bundle is rebuilt
-- Next: merge `main`, Phase 5
+- `origin/main` had not moved at 17:13 UTC (`9d854e8`), so there was nothing to merge
+- Phase 5: pushed `dda8c19`; the logged run started on the M4 at 17:14 UTC in a fresh clone
+  (`/tmp/peek-35-run.2ZnGUe/peek`), under `nohup caffeinate -i`, log and exit status beside it
+- The run ended at 17:35 UTC, exit 0, 21 minutes, with its seven `wrote` lines. A fresh clone,
+  not a worktree, so the M4's own checkout was not touched
+- The copy is the run's: md5 of the six CSVs, the bundle and the log equal at both ends (8 of
+  8); `built$commit` is the pushed tip `dda8c19`; `digest` is the log's `code digest` line
+  (`652becd8...`)
+- No number moved. On the M4, `git status` after the run showed one file changed, the bundle:
+  the six CSVs came out byte for byte as committed. Here, the bundle's constants
+  (`descriptions`, `facts`, `rule`, `bar`, `gof_scenarios`) and its computed elements
+  (`summary`, `flags`, `states`, `gof`, `starts`, `fingerprint`) are each `identical()` to
+  `main`'s, 11 of 11; only `built` and `digest` differ
+- `Rscript data-raw/recovery_tables.R`: 9 tables rewritten, and the diff of
+  `research/recovery.md` is the 13 lines of the `built` table alone (Apple M4 Max, macOS
+  Tahoe 26.6.2). The bundle and harness tests pass
+- Next: commit the run, the suite here, Phase 6 on the M4, the per-fit logs a last time
