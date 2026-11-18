@@ -102,4 +102,24 @@
   are the two `main` carried on `new_pk_fit()`: all three were the installed package's
 - Round 3 spawned 16:49Z at `7f61078`, over the whole branch (the article, the research files
   and the logged run's outputs had been read by no reviewer), findings to `review-round3.md`
-- Next: round 3; the mutation run's list of tests no row turned red
+- Round 3 back at 17:02Z: five findings, all fragile, none in the code, tests, scripts or
+  mutation rows. It named the mechanism behind round 1 (one fact with a home in the code,
+  retyped by hand in prose that nothing reads back) and tabled every place it reaches. Each
+  probed and fixed:
+  1. `research/recovery.md` printed `split`'s share of sites with no interval three ways
+     (0.987 in the table, which rounds the CSV's five decimals again; 0.986 in a bullet not
+     re-read after the run; 0.9865 in the `split` paragraph). The bullet now gives the CSV's
+     0.9865 and says the table prints 0.987
+  2. `research/bayesian_alignment.md` had a short-form citation, `:289`, that the renumbering
+     missed (it only matched whole `file:line`), and one to `R/recovery.R:131` stale since
+     before this branch. Every line citation was then listed against the line it names: the
+     table's are held by the check, and of the prose's only these two named a wrong line.
+     Now `:337` and `R/recovery.R:194`; the file's limits say prose citations are held by nothing
+  3. `research/recovery.md`'s header and one "Produced by" still named 2026-11-16 and the
+     2026-11-17 log for tables the 2026-11-18 run rewrote. Both corrected, and the sentence
+     that the penalised tables' unpenalised rows are `recovery.csv`'s now excepts `split`
+  4. #38's body opened with one of the rule's two conditions (it was filed before round 1's
+     fix). Edited
+  5. The alignment check's log was of a tree with uncommitted files. It is run once more, last,
+     on a clean tree
+- Next: the mutation run's list of tests no row turned red; round 4 over round 3's fixes

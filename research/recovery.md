@@ -1,7 +1,10 @@
 # What each model is measured to do on simulated surveys
 
-**Verified:** 2026-11-16 · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
-fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #23 (a penalised fit); #11 to
+**Verified:** 2026-11-16; every table but the penalised ones again on 2026-11-18, from the run
+logged for #21 · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
+with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
+#23 (a penalised fit); #35 (one design's numbers are the machine's); #11 to
 #14 add their models; #31 the bootstrap interval · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
 `recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
@@ -146,7 +149,7 @@ do not flag surveys the model fits well.
   numbers are the same on both. The tables here are from the second machine (the run logged
   for #21 on 2026-11-18, at `7a4e84e`): against the run logged for #20 on the first, these
   three shares and the share of `split`'s sites with no interval (0.9865, where it was 0.98648)
-  are what moved, and nothing else did. The penalised tables below are still from the first
+  are what moved, and nothing else did at the five decimals the CSVs keep. The penalised tables below are still from the first
   machine, so their unpenalised column for `split` reads 0.658 and 0.948. #35 is about this.
 
 Which checks failed, where any did, and which were not run:
@@ -292,8 +295,8 @@ numbers. A site with no interval is a miss.
   hold there: it says 0.05 and the fit says 0.41. Against whether a site was ever used, which
   is the state the simulator can give, the probability is too low by 0.16. Neither reading
   makes the number a statement about the site.
-- **`split`.** The value is right, almost exactly 0 at a site on the empty side, and 0.986 of
-  those sites have no interval, since the occupancy behind each is where the search stopped.
+- **`split`.** The value is right, almost exactly 0 at a site on the empty side, and 0.9865 of
+  those sites have no interval (the table, which rounds the CSV's five decimals again, prints 0.987), since the occupancy behind each is where the search stopped.
   Coverage reads 0 because an interval on the logit cannot hold a truth of exactly 0.
 - **Calibration adds a check, not a second measurement.** Where a design's truth is the
   probability of the state the simulator drew, calibration has the bias's expectation and
@@ -319,7 +322,8 @@ coefficients' covariance at 0.89 to 0.94 on 100 surveys each. The Wald interval 
 random draw, so a fit stays the same fit.
 
 **Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`, log
-`data-raw/logs/recovery_run/20261117_02_recovery_run_occupancy.txt`); the probe's code and
+`data-raw/logs/recovery_run/20261118_recovery_run_occupancy.txt`; first logged for #20, in
+`20261117_02_recovery_run_occupancy.txt`); the probe's code and
 output are in #20's findings, archived under `planning/archive/` with issue 20.
 
 ### Goodness of fit
@@ -493,7 +497,9 @@ package's own: the two starts, the checks, and `predict()`.
   0.8, because `low_p`'s truth is one half, the probability every coefficient is pulled toward.
 - **Checked first.** At a penalty of zero, the stand-in gives the package's fit on every
   survey, intervals and checks included. The unpenalised rows of the twelve package designs below
-  are `research/recovery.csv`'s, reproduced; the two added designs' rows are new.
+  are `research/recovery.csv`'s as it stood when they were logged, reproduced; since the run for
+  #21, made on the other machine, `split`'s row there differs from it by the fits "Outside it"
+  gives (#35). The two added designs' rows are new.
 
 <!-- table: occupancy penalised -->
 | design | kind | quantity | truth | bias, ML | bias, sd 10 | bias, sd 2.5 | bias, sd 1.5 | coverage, ML | coverage, sd 10 | coverage, sd 2.5 | coverage, sd 1.5 |

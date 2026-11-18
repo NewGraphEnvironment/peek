@@ -235,7 +235,7 @@ is flat in some direction means the data cannot settle the parameter (BDA3 ch. 4
 *What peek does.* Two starts, unmarked's default and one from the share of sites with a
 detection and the detection rate at those sites; the default's fit is kept unless the other's
 log-likelihood is more than `0.001` higher, and a start that errors is dropped
-(`R/pk_fit_occupancy.R:369`, `:289`). Then three checks: the optimiser's own code, the smallest
+(`R/pk_fit_occupancy.R:369`, `:337`). Then three checks: the optimiser's own code, the smallest
 eigenvalue of the Hessian against `1e-6`, and no standard error missing
 (`R/pk_diag_convergence.R:44`, `:35`, `:46`). Three counts say whether the data can inform
 the estimates at all (`R/pk_fit_occupancy.R:466`).
@@ -246,7 +246,7 @@ the default start had stopped at a worse answer. Neither book says anything abou
 optimiser's convergence code, so that one row is **outside the books**. The eigenvalue's
 limit is a number neither book sets. At an occupancy of 1 it is the missing-standard-error
 check that turns on the sign of an eigenvalue near zero and so differs between platforms
-(`R/recovery.R:131`); the estimate there has no interval on any platform (#19).
+(`R/recovery.R:194`); the estimate there has no interval on any platform (#19).
 
 ### Is goodness of fit a test? (BDA3 ch. 4, 6, 8)
 
@@ -647,15 +647,17 @@ species at these sites or in a wider pool, and the gate should say which
 - A page cited without a quote is checked to exist, to be in the chapter named where the
   page's running head gives one, and to be listed below; its meaning rests on the review that
   re-read it.
-- Statements about the code hold at this file's commit. The check fails when a cited line
-  moves or changes, when one of occupancy's exported functions gains or changes a default, when
+- Statements about the code hold at this file's commit. The check fails when the line a
+  table row cites moves, or a line a row is anchored to changes, when one of occupancy's exported functions gains or changes a default, when
   an occupancy fit comes back with a check no row owns, or when the count of page citations it reads is not the
   count pinned. Three of its guards are tripwires and its header says what each cannot see: a
   number is held to the pool of every value in the CSVs, not to the design its sentence names;
   a row that says the code does not do a thing is held by a count of the lines of code with
   one of four sets of words; and a row holds a setting's value when the value is somewhere in
   its text. It does not see a constant inside a function body that no row anchors, or a
-  function's meaning changing around a line that stands. It covers occupancy: another model's
+  function's meaning changing around a line that stands. A line cited in the prose above the
+  table is held by nothing: two had gone stale and were corrected on 2026-11-18, when each
+  was read against the code. It covers occupancy: another model's
   functions ask for no row here until its issue adds the model to the check.
 
 ## The pages read
