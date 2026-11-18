@@ -135,4 +135,25 @@
 - `Rscript data-raw/recovery_tables.R`: 9 tables rewritten, and the diff of
   `research/recovery.md` is the 13 lines of the `built` table alone (Apple M4 Max, macOS
   Tahoe 26.6.2). The bundle and harness tests pass
-- Next: commit the run, the suite here, Phase 6 on the M4, the per-fit logs a last time
+- The run committed and pushed as `39f26ef`
+- Phase 6, first the four new rows by id, on the M4 in a fresh clone of `39f26ef` (17:36 to
+  17:38 UTC): 25 tests clean with no mutation, 4 of 4 noticed, and each row's `red:` lines
+  name the tests it is for. `machine-no-cpu`: the machine test in `test-recovery.R`, the
+  bundle's "says where it came from", and the digest test (which any edit to a source
+  reddens). `machine-host` and `machine-blas-whole`: the machine test. `home-neighbour`: the
+  home-directory test. That log is not kept: the full table prints the same lines
+- The full table started on the M4 at 17:39 UTC (`/tmp/peek-35-mutate.paftFX`)
+- The per-fit logs, a last time, at `39f26ef` on both Macs (17:37 to 17:39 UTC), replacing the
+  ones of 15:50 UTC. The same comparison: `split` 579 fits differ in a column (start 9, code
+  10, failed 11, covered 2, log-likelihood 551, coefficients 421, estimates 248; 148 and 65
+  log-likelihoods apart by more than 0.001 and 0.01, the largest 0.49976; 23 estimates by
+  more than 0.001, the largest 0.00639), 22 in a start, code, check or coverage;
+  `camera_weeks` and `low_p` the same line for line. The fit lines' checksums are those of
+  the first runs, so no number in the prose moves. Each output's footer: on the M4, the
+  logged run's rows "reproduced" for all three and nothing "not the logged run's"; on this
+  Mac, `split` "not reproduced" and `camera_weeks`, `low_p` "reproduced", with code, reps,
+  seed, unmarked and R the logged run's and the machine not
+- Shown by hand in a scratch copy on this Mac at `39f26ef`: the logged run's header prints its
+  NOTE that the bundle it replaces was made on another machine, with that machine's five
+  fields (stopped after its header; nothing written)
+- Next: the suite's result here, the mutation table's end, "Each guard shown red", the archive

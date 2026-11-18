@@ -180,7 +180,9 @@ do not flag surveys the model fits well.
   end, and where it stands then carries every last-digit difference of the steps before. What
   differs in the last digits between the two machines was not isolated: the OS and the
   Accelerate it ships, or the CPU. On `camera_weeks`, and on `low_p`, whose flagged fits sit
-  at psi = 1, the two machines print the same 2,000 lines.
+  at psi = 1, the two machines print the same 2,000 lines. Each output ends by holding itself
+  to the logged run: on the M1, `split`'s rows are not that run's, while its code, R, unmarked,
+  seed and count of surveys are, so the machine is the one thing left.
 
   So the difference cannot be removed without changing how the model is fitted, and rounding
   what is written would not make two machines agree. The run records its machine instead

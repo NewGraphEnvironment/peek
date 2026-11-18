@@ -152,7 +152,7 @@ no number in any CSV changes.
 
 ## Phase 5: The logged run, on the M4
 
-- [ ] The review of Phase 4 changed the fits script, so Phase 3's logs are made again, and
+- [x] The review of Phase 4 changed the fits script, so Phase 3's logs are made again, and
       last in this phase, after the run is committed: the script refuses while the bundle or
       the CSVs are uncommitted, and its footer says whether the code is the logged run's
 - [x] Push the branch. On the M4: a fresh detached worktree of the pushed tip in a temporary
@@ -174,7 +174,7 @@ no number in any CSV changes.
 
 ## Phase 6: The mutation table, on the M4
 
-- [ ] Push; a fresh worktree of the new tip on the M4; the three new rows first, by id (review
+- [x] Push; a fresh worktree of the new tip on the M4; the three new rows first, by id (review
       3), their `red:` lines naming the tests they were written for (review 8)
 - [ ] `Rscript data-raw/recovery_mutate.R` the same way; copy the log back
       (`data-raw/logs/recovery_run/<yyyymmdd>_recovery_mutate_occupancy.txt`)
