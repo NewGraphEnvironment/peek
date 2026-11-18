@@ -270,6 +270,16 @@ test_that("the machine a run was made on is named by what can move its numbers, 
   if (nzchar(La_library())) expect_match(m[["lapack"]], La_version(), fixed = TRUE)
   # the bundle ships with the package, and a host's name moves no number: no field is it
   expect_false(Sys.info()[["nodename"]] %in% m)
+  # and a library under the home directory is recorded from ~: shown with each library's own
+  # directory as the home, since no machine of ours keeps one there
+  blas <- extSoftVersion()[["BLAS"]]
+  if (nzchar(blas)) {
+    expect_identical(peek:::recovery_machine(home = dirname(blas))[["blas"]], paste0("~/", basename(blas)))
+  }
+  if (nzchar(La_library())) {
+    expect_identical(peek:::recovery_machine(home = dirname(La_library()))[["lapack"]],
+                     paste0("~/", basename(La_library()), " ", La_version()))
+  }
 })
 
 test_that("a library under a home directory is recorded from ~, and any other path whole", {

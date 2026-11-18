@@ -254,16 +254,17 @@ recovery_code_digest <- function(model, root = ".", script = NULL) {
 # one unmarked and one BLAS gave different third decimals on `split`, whose fits have no
 # optimum to stop at (research/recovery.md); the two differed in OS and in CPU. Never the
 # host's name: it moves no number, and the bundle that carries this ships with the package. A
-# field with nothing to say is NA.
-recovery_machine <- function() {
+# field with nothing to say is NA. `home` is the directory a library path is written from as
+# "~" (`home_tilde()`).
+recovery_machine <- function(home = path.expand("~")) {
   said <- function(x) if (length(x) == 1 && !is.na(x) && nzchar(x)) x else NA_character_
   lapack <- said(La_library())
   c(
     platform = R.version$platform,
     os = said(utils::osVersion),
     cpu = machine_cpu(),
-    blas = home_tilde(said(extSoftVersion()[["BLAS"]])),
-    lapack = if (is.na(lapack)) NA_character_ else paste(home_tilde(lapack), La_version())
+    blas = home_tilde(said(extSoftVersion()[["BLAS"]]), home),
+    lapack = if (is.na(lapack)) NA_character_ else paste(home_tilde(lapack, home), La_version())
   )
 }
 

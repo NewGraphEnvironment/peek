@@ -66,6 +66,14 @@ for (p in c("peek", "unmarked")) cat(p, as.character(utils::packageVersion(p)), 
 # decimals are this machine's.
 machine <- get("recovery_machine", ns)()
 for (k in names(machine)) cat(k, machine[[k]], "\n")
+# Said here, where the difference is made: a run on another machine than the bundle it replaces.
+bundle_path <- file.path("inst", "vignette-data", paste0("recovery_", model, ".rds"))
+replaced <- if (file.exists(bundle_path)) readRDS(bundle_path)$built$machine
+if (!is.null(replaced) && !identical(replaced, machine)) {
+  cat("NOTE the bundle this run replaces was made on another machine, so the third decimals of a design\n",
+      "     whose fits have no optimum can move with no change in the code (research/recovery.md, `split`):\n",
+      paste0("     ", names(replaced), " ", replaced, "\n"), sep = "")
+}
 cat("bar: |bias| <=", recovery_bar[["bias"]], "and coverage >=", recovery_bar[["coverage"]], "\n")
 
 designs <- recovery_designs(model)
@@ -197,7 +205,7 @@ if (!is.null(gof)) keep_others(file.path("research", "recovery_gof.csv"), round_
 if (!is.null(starts)) keep_others(file.path("research", "recovery_starts.csv"), round_cols(starts))
 if (!is.null(states)) keep_others(file.path("research", "recovery_states.csv"), round_cols(states))
 
-dir.create(file.path("inst", "vignette-data"), recursive = TRUE, showWarnings = FALSE)
+dir.create(dirname(bundle_path), recursive = TRUE, showWarnings = FALSE)
 bundle <- list(
   summary = summary, flags = flags, states = states, gof = gof, gof_scenarios = gof_scenarios, starts = starts,
   fingerprint = fingerprint, digest = digest,
@@ -208,5 +216,5 @@ bundle <- list(
                unmarked = as.character(utils::packageVersion("unmarked")), r = R.version.string,
                machine = machine)
 )
-saveRDS(bundle, file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")), version = 2)
-cat("wrote", file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")), "\nfinished", stamp(), "\n")
+saveRDS(bundle, bundle_path, version = 2)
+cat("wrote", bundle_path, "\nfinished", stamp(), "\n")

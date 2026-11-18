@@ -275,6 +275,13 @@ if (!same(now[names(recorded)], recorded) || !same(now_flags[names(recorded_flag
   cat("\nthe unpenalised run differs from research/recovery.csv or recovery_flags.csv:\n")
   print(now[names(recorded)][!vapply(seq_len(nrow(now)), function(i) same(now[i, names(recorded)], recorded[i, ]),
                                      logical(1)), ], row.names = FALSE)
+  # One reason with no change in the code: another machine than the logged run's (peek#35).
+  logged_on <- readRDS(file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")))$built$machine
+  cat("the logged run was made on:",
+      if (is.null(logged_on)) "a machine its bundle does not name" else paste(logged_on, collapse = " | "),
+      "\nthis run on:", paste(machine, collapse = " | "),
+      "\non another machine, the third decimals of a design whose fits have no optimum differ",
+      "with no change in the code\n")
   stop("the unpenalised run does not reproduce the logged one; nothing was written")
 }
 cat("\nthe unpenalised run reproduces research/recovery.csv and recovery_flags.csv on", length(recorded_designs),
