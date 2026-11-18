@@ -73,15 +73,15 @@ no number in any CSV changes.
 
 ## Phase 1: Tests, shown red
 
-- [ ] `tests/testthat/test-recovery.R`: `peek:::recovery_machine()` is a named character
+- [x] `tests/testthat/test-recovery.R`: `peek:::recovery_machine()` is a named character
       vector, `platform`, `os`, `cpu`, `blas`, `lapack`, one string each; `platform` is
       `R.version$platform` and `lapack` carries `La_version()`; no field is the host's name; a
       library path under a home directory is written from `~` (through the path helper, given
       a made-up home)
-- [ ] `tests/testthat/test-recovery-bundle.R`, "the bundle says where it came from":
+- [x] `tests/testthat/test-recovery-bundle.R`, "the bundle says where it came from":
       `bundle$built$machine` has the names `recovery_machine()` returns, and its `platform`
       and `os` are not `NA`
-- [ ] Run both files and record the failures in `progress.md` (no `recovery_machine()`; no
+- [x] Run both files and record the failures in `progress.md` (no `recovery_machine()`; no
       `machine` in the bundle)
 
 ## Phase 2: `recovery_machine()` and the scripts that print it

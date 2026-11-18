@@ -110,6 +110,10 @@ test_that("the bundle says where it came from, and every standard design in it m
   expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
   expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
   expect_gte(bundle$built$reps, 2000)
+  # and the machine it was made on, by the fields a run records (peek#35): a hard design's third
+  # decimals are that machine's
+  expect_named(bundle$built$machine, names(peek:::recovery_machine()))
+  expect_false(anyNA(bundle$built$machine[c("platform", "os")]))
   s <- bundle$summary
   expect_gt(sum(s$kind == "standard"), 0)
   expect_true(all(s$meets_bar[s$kind == "standard"]))
