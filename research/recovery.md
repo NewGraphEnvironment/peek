@@ -366,7 +366,11 @@ psi 0.5 and a detection of 0.4 in 2 of 60 sites. Such a survey loses the check. 
 stopped surveys with one site's later visits restored (seed 72), all 12 were run and all 12
 rejected. None of the twelve recovery designs and none of the other four scenarios showed the
 pattern in 200 surveys each, which the tests hold. Whether the fit should be told the rule, so
-that nothing is guessed and the check can simulate it, is #38.
+that nothing is guessed and the check can simulate it, is #38. A probe for #21's plan applied
+the rule to each simulated survey of the fifth scenario's design, 39 simulated surveys each:
+the check then rejected 2 of 60 sound surveys (seed 21), so it holds its level, and 1 of 60
+whose detection was 0.6 at half the sites and 0.1 at the rest (seed 22), so what it can then
+see is not shown.
 
 **Produced by** the probes in #21's findings, archived under `planning/archive/` with issue
 21, and for the table's row `data-raw/recovery_run.R`.

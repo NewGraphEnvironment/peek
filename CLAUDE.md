@@ -116,7 +116,9 @@ one pull request per model, so the pattern is read on one model before it is cop
 - **Tests are shown red, and the script counts which were not** (`data-raw/recovery_mutate.R`:
   a row restores one defect and names the tests that must notice it; the run ends by listing
   the tests no row turned red). Add a row with a test, and read that list: a test stays on it
-  only for a reason `research/recovery.md` gives. A guard that is not a test of `R/` (an
+  only for a reason `research/recovery.md` gives. Run it after the logged run's bundle is
+  committed: it first runs the whole suite at HEAD and stops unless every test passes, the
+  bundle's included (peek#21). A guard that is not a test of `R/` (an
   article's `stopifnot()`, a script's refusal, the workflow job) is shown red by hand when it
   is written. **The evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
   a standard design misses the bar, into `research/recovery*.csv` and the article's bundle).
