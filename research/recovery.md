@@ -439,6 +439,20 @@ none. Each got a row, and run with those two rows each test goes red
 (`20261117_02_recovery_mutate_occupancy_states-shape.txt`, at `a0ee327`). That leaves the seven
 above.
 
+#21 added six rows for a check that says when it does not apply: the skip never fires; any
+missing visit is read as a stopping rule; the rule is read only where no other visit is
+missing; it is read where no site had an occasion left; a model with no reason of its own is
+told its check does not apply; and the stopping scenario is simulated with every visit made.
+At `b7b5038` on 2026-11-18 all 232 defects were noticed
+(`data-raw/logs/recovery_run/20261118_recovery_mutate_occupancy.txt`), and 193 of the suite's
+200 tests turned red. The 7 that did not are the seven above: each test #21 added goes red
+under a row. The run took 3 hours 29 minutes by its own stamps, beside three reviews, a
+package check and another run on the same machine; the time is not a measurement of the
+table. Three guards of #21 are not tests of `R/` and were shown red by hand, in its archive:
+the article's guard on the fifth scenario, on seven wrong bundles; the bundle test's three new
+assertions, on three; and the logged run's count of the surveys the check ran on, through
+those assertions.
+
 Six of the new rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no
 dates, two strings for `visit`). Their tests go red on the wording, and the input is refused

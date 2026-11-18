@@ -143,7 +143,7 @@ passes clean at its commit.
       bundle; the four earlier scenarios' numbers are compared with the last log and any that
       moved is explained before it is committed. Committed, and `devtools::test()` then passes
       whole
-- [ ] `Rscript data-raw/recovery_mutate.R`, in the background at that commit (about 90 minutes
+- [x] `Rscript data-raw/recovery_mutate.R`, in the background at that commit (about 90 minutes
       for #20), logged to `data-raw/logs/recovery_run/20261118_recovery_mutate_occupancy.txt`;
       read its list of tests no row turned red
 
@@ -168,7 +168,7 @@ passes clean at its commit.
 - [x] `data-raw/bayesian_alignment_check.R`: the row's anchor; run it, logged to
       `data-raw/logs/bayesian_alignment/20261118_bayesian_alignment_check.txt`, and its planted
       defects with `data-raw/bayesian_alignment_mutate.py`, logged beside it (finding 9)
-- [ ] `research/recovery.md`, "Goodness of fit": tables re-rendered by
+- [x] `research/recovery.md`, "Goodness of fit": tables re-rendered by
       `data-raw/recovery_tables.R`; the fifth scenario in the prose, with the rate when the
       check is run (40 of 40, and its producer) and the two edges of the rule with their
       numbers; and the list of tests no mutation row turned red, with a reason for any new one
@@ -183,7 +183,7 @@ passes clean at its commit.
 
 ## Validation
 
-- [ ] `devtools::test()` passes; `devtools::check()`
+- [x] `devtools::test()` passes; `devtools::check()`
 - [ ] `/code-check branch` clean: the code in Phase 3, the rest in Phase 5
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive`, then `/gh-pr-push`

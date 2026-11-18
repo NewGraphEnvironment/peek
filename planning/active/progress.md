@@ -122,4 +122,12 @@
      fix). Edited
   5. The alignment check's log was of a tree with uncommitted files. It is run once more, last,
      on a clean tree
-- Next: the mutation run's list of tests no row turned red; round 4 over round 3's fixes
+- `devtools::check()` at `5983d70`: 0 errors, 0 warnings, 0 notes. Nothing under `R/` or
+  `tests/` has changed since
+- The mutation run: 16:45:53Z to 20:14:59Z at `b7b5038`. Its no-mutation baseline was the whole
+  suite, 200 tests, 0 failed, 0 errors, 0 skipped. 232 of 232 defects noticed, the six new
+  rows among them (11, 10, 2, 4, 1 and 13 expectations failed). 193 of 200 tests turned red;
+  the 7 under no row are the seven `research/recovery.md` already gives reasons for, so no test
+  of #21's needs a row
+- Next: round 4 over round 3's fixes and the last of the notes; the alignment check on a clean
+  tree; archive; the PR

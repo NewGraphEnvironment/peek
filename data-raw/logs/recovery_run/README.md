@@ -39,3 +39,11 @@ day left unreddened without a stated reason going red.
 `20261117_02_recovery_mutate_occupancy_states-shape.txt` does the same for the two tests of
 peek#20 that the full run of that day (`20261117_02_…`) left unreddened: two rows added after
 it, each turning its test red.
+
+`20261118_recovery_run_occupancy.txt` is the run for peek#21, with a fifth goodness-of-fit
+scenario whose visits stop at a site's first detection: the check ran on none of its 200
+surveys, and the four before it are as they were. It was made on the second of the two
+machines of peek#35, so the three shares of `split` that depend on the machine read as that
+issue gives them for it; nothing else moved against `20261117_02_…`.
+`20261118_recovery_mutate_occupancy.txt` is the full table on that code, with six rows for
+peek#21.
