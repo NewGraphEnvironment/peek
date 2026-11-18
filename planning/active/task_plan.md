@@ -91,14 +91,14 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 1: The simulator
 
-- [ ] Write the gate decisions into #11's body (`## Decisions`), so the body is the spec.
+- [x] Write the gate decisions into #11's body (`## Decisions`), so the body is the spec.
 - [ ] Spawn the Plan review in the background (`planning/active/review-11.md`), and fold its
       findings in as they are verified.
-- [ ] `tests/testthat/test-pk_sim_multiscale.R`, red first: shape and values; psi, theta and p
+- [x] `tests/testthat/test-pk_sim_multiscale.R`, red first: shape and values; psi, theta and p
       come out at the values put in; no DNA in a sample at a site without the species, no
       positive in a sample without DNA; unequal samples per site; missing replicates; the truth
       attribute (`psi`, `theta`, `p`, `z`, `a`); the same seed, the same survey; bad input refused.
-- [ ] `R/pk_sim_multiscale.R`: `pk_sim_multiscale(n_site, n_sample, n_replicate, psi, theta, p,
+- [x] `R/pk_sim_multiscale.R`: `pk_sim_multiscale(n_site, n_sample, n_replicate, psi, theta, p,
       missing = 0)`, `n_sample` one number or one per site, with a runnable example.
 
 ## Phase 2: The fit
