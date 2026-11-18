@@ -123,3 +123,100 @@
 "occupancy","falling_p_by_pass","sites_revisited",0,2000
 "occupancy","falling_p_by_pass","visits_without_detection",0,2000
 "occupancy","falling_p_by_pass","gof",,0
+"multiscale","goby_like","any",0,2000
+"multiscale","goby_like","optimiser",0,2000
+"multiscale","goby_like","hessian",0,2000
+"multiscale","goby_like","standard_errors",0,2000
+"multiscale","goby_like","boundary: psi",0,2000
+"multiscale","goby_like","boundary: theta",0,2000
+"multiscale","goby_like","boundary: p",0,2000
+"multiscale","goby_like","sites_with_detection",0,2000
+"multiscale","goby_like","sites_resampled",0,2000
+"multiscale","goby_like","samples_replicated",0,2000
+"multiscale","goby_like","replicates_without_detection",0,2000
+"multiscale","goby_like","gof",,0
+"multiscale","balanced","any",0,2000
+"multiscale","balanced","optimiser",0,2000
+"multiscale","balanced","hessian",0,2000
+"multiscale","balanced","standard_errors",0,2000
+"multiscale","balanced","boundary: psi",0,2000
+"multiscale","balanced","boundary: theta",0,2000
+"multiscale","balanced","boundary: p",0,2000
+"multiscale","balanced","sites_with_detection",0,2000
+"multiscale","balanced","sites_resampled",0,2000
+"multiscale","balanced","samples_replicated",0,2000
+"multiscale","balanced","replicates_without_detection",0,2000
+"multiscale","balanced","gof",,0
+"multiscale","theta_covariate","any",0,2000
+"multiscale","theta_covariate","optimiser",0,2000
+"multiscale","theta_covariate","hessian",0,2000
+"multiscale","theta_covariate","standard_errors",0,2000
+"multiscale","theta_covariate","boundary: psi",0,2000
+"multiscale","theta_covariate","boundary: theta",0,2000
+"multiscale","theta_covariate","boundary: p",0,2000
+"multiscale","theta_covariate","boundary_fitted: theta",0,2000
+"multiscale","theta_covariate","sites_with_detection",0,2000
+"multiscale","theta_covariate","sites_resampled",0,2000
+"multiscale","theta_covariate","samples_replicated",0,2000
+"multiscale","theta_covariate","replicates_without_detection",0,2000
+"multiscale","theta_covariate","gof",,0
+"multiscale","long_weak","any",0,2000
+"multiscale","long_weak","optimiser",0,2000
+"multiscale","long_weak","hessian",0,2000
+"multiscale","long_weak","standard_errors",0,2000
+"multiscale","long_weak","boundary: psi",0,2000
+"multiscale","long_weak","boundary: theta",0,2000
+"multiscale","long_weak","boundary: p",0,2000
+"multiscale","long_weak","sites_with_detection",0,2000
+"multiscale","long_weak","sites_resampled",0,2000
+"multiscale","long_weak","samples_replicated",0,2000
+"multiscale","long_weak","replicates_without_detection",0,2000
+"multiscale","long_weak","gof",,0
+"multiscale","stop_after_positive","any",0,2000
+"multiscale","stop_after_positive","optimiser",0,2000
+"multiscale","stop_after_positive","hessian",0,2000
+"multiscale","stop_after_positive","standard_errors",0,2000
+"multiscale","stop_after_positive","boundary: psi",0,2000
+"multiscale","stop_after_positive","boundary: theta",0,2000
+"multiscale","stop_after_positive","boundary: p",0,2000
+"multiscale","stop_after_positive","sites_with_detection",0,2000
+"multiscale","stop_after_positive","sites_resampled",0,2000
+"multiscale","stop_after_positive","samples_replicated",0,2000
+"multiscale","stop_after_positive","replicates_without_detection",0,2000
+"multiscale","stop_after_positive","gof",,0
+"multiscale","one_sample","any",1,2000
+"multiscale","one_sample","optimiser",0,2000
+"multiscale","one_sample","hessian",0.994,2000
+"multiscale","one_sample","standard_errors",0.844,2000
+"multiscale","one_sample","boundary: psi",0,2000
+"multiscale","one_sample","boundary: theta",0,2000
+"multiscale","one_sample","boundary: p",0,2000
+"multiscale","one_sample","sites_with_detection",0,2000
+"multiscale","one_sample","sites_resampled",1,2000
+"multiscale","one_sample","samples_replicated",0,2000
+"multiscale","one_sample","replicates_without_detection",0,2000
+"multiscale","one_sample","gof",,0
+"multiscale","theta_high","any",0.316,2000
+"multiscale","theta_high","optimiser",0.0485,2000
+"multiscale","theta_high","hessian",0,2000
+"multiscale","theta_high","standard_errors",0,2000
+"multiscale","theta_high","boundary: psi",0,2000
+"multiscale","theta_high","boundary: theta",0.316,2000
+"multiscale","theta_high","boundary: p",0,2000
+"multiscale","theta_high","sites_with_detection",0,2000
+"multiscale","theta_high","sites_resampled",0,2000
+"multiscale","theta_high","samples_replicated",0,2000
+"multiscale","theta_high","replicates_without_detection",0,2000
+"multiscale","theta_high","gof",,0
+"multiscale","low_p","any",0.224,2000
+"multiscale","low_p","optimiser",0.0655,2000
+"multiscale","low_p","hessian",5e-04,2000
+"multiscale","low_p","standard_errors",0,2000
+"multiscale","low_p","boundary: psi",0.0195,2000
+"multiscale","low_p","boundary: theta",0.2075,2000
+"multiscale","low_p","boundary: p",0,2000
+"multiscale","low_p","sites_with_detection",0,2000
+"multiscale","low_p","sites_resampled",0,2000
+"multiscale","low_p","samples_replicated",0,2000
+"multiscale","low_p","replicates_without_detection",0,2000
+"multiscale","low_p","gof",,0

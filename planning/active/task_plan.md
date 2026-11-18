@@ -183,13 +183,13 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 7: The logged runs and what they say
 
-- [ ] Commit, then `Rscript data-raw/recovery_run.R occupancy` (a copy of the script, under
+- [x] Commit, then `Rscript data-raw/recovery_run.R occupancy` (a copy of the script, under
       `caffeinate -i`): occupancy's rows in `research/recovery*.csv` come back identical, or the
       difference is `split`'s and is read against #35.
-- [ ] `Rscript data-raw/recovery_run.R multiscale`: 2,000 surveys a design, refusing on a
+- [x] `Rscript data-raw/recovery_run.R multiscale`: 2,000 surveys a design, refusing on a
       standard design that misses the bar; `inst/vignette-data/recovery_multiscale.rds`. Logs to
       `data-raw/logs/recovery_run/`.
-- [ ] `data-raw/multiscale_time.R` and its log under `data-raw/logs/multiscale_time/` (with the
+- [x] `data-raw/multiscale_time.R` and its log under `data-raw/logs/multiscale_time/` (with the
       directory's README): fit time at 23 samples beside `goccu()`'s at 8, 12 and 16, and the
       23-sample comparison run once if the installed unmarked has the new likelihood, logged as
       not run otherwise.

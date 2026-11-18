@@ -1,0 +1,15 @@
+multiscale_time
+started 2026-11-18T18:30:04Z 
+commit 445f2eca6a4ad1bdcd15830b3b43ae44845e1f85 
+R version 4.5.2 (2025-10-31) 
+peek 0.0.0.9000 
+unmarked 1.5.2 
+goccu() here enumerates the patterns of samples 
+
+8 samples at every site                  patterns      256  peek  0.015 s  goccu    0.4 s, coefficients within 1.1e-04, log-likelihood within 6.2e-08
+12 samples at every site                 patterns     4096  peek  0.023 s  goccu    1.7 s, coefficients within 4.8e-04, log-likelihood within 1.4e-06
+16 samples at every site                 patterns    65536  peek  0.026 s  goccu   35.8 s, coefficients within 1.8e-07, log-likelihood within 1.5e-11
+23 samples at every site                 patterns  8388608  peek  0.035 s  goccu not run: it enumerates the patterns
+1 to 23 samples (the goby_like design)   patterns  8388608  peek  0.029 s  goccu not run: it enumerates the patterns
+
+finished 2026-11-18T18:30:50Z 
