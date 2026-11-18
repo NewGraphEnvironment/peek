@@ -140,9 +140,10 @@ no number in any CSV changes.
 
 ## Phase 4: Mutation rows, then the review, before either long run
 
-- [ ] `data-raw/recovery_mutate.R`: a row for the machine recorded without a field (the
+- [x] `data-raw/recovery_mutate.R`: a row for the machine recorded without a field (the
       `test-recovery.R` test and the bundle test notice), one for a home path written whole,
       and one for a field holding the host's name (review 9b)
+      (four rows: the helper's test has one of its own, `home-neighbour`)
 - [ ] `lintr` compared per file against `origin/main`; `devtools::document()` writes nothing;
       `devtools::test()` passes but for the bundle tests the logged run is owed to
 - [ ] `/code-check branch`, three rounds at least; fixes land as commits
