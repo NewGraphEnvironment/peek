@@ -791,6 +791,42 @@ mutations <- list(
     edits = list(c("    prob[rowSums(y, na.rm = TRUE) > 0] <- 1\n", "")),
     tests = "recovery-occupancy"
   ),
+  # ---- a check that says when it does not apply (peek#21)
+  list(
+    id = "gof-skip-never", what = "the goodness-of-fit check run where visits stopped at a detection",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("if (!occupancy_stopped(fit$data$y)) return(NULL)", "return(NULL)")),
+    tests = "pk_diag_gof|recovery-occupancy"
+  ),
+  list(
+    id = "gof-skip-any-missing", what = "any missing visit read as a stopping rule", file = "R/pk_fit_occupancy.R",
+    edits = list(c("any(after) && !any(after & !is.na(y))", "anyNA(y)")), tests = "pk_diag_gof|recovery-occupancy"
+  ),
+  list(
+    id = "gof-skip-only-pure", what = "a stopping rule read only where no other visit is missing",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("any(after) && !any(after & !is.na(y))", "any(after) && identical(unname(is.na(y)), after)")),
+    tests = "pk_diag_gof"
+  ),
+  list(
+    id = "gof-skip-none-left", what = "a stopping rule read where no site had an occasion left to skip",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("any(after) && !any(after & !is.na(y))", "!any(after & !is.na(y))")), tests = "pk_diag_gof"
+  ),
+  list(
+    id = "gof-skip-default", what = "a model with no reason of its own told its check does not apply",
+    file = "R/pk_diag_gof.R",
+    edits = list(c(
+      "gof_skip.default <- function(fit) {\n  NULL\n}", "gof_skip.default <- function(fit) {\n  \"never\"\n}"
+    )),
+    tests = "pk_diag_gof"
+  ),
+  list(
+    id = "gof-scenario-no-stop", what = "the stopping scenario simulated with every visit made",
+    file = "R/recovery-occupancy.R",
+    edits = list(c("if (scenario$stop) y[occupancy_after_detection(y)] <- NA_integer_", "if (FALSE) y <- y")),
+    tests = "pk_diag_gof|recovery-occupancy"
+  ),
   # ---- the detection-record table's check (peek#2). Each guard is one `say()` or `units()`:
   # switched off, the defect it names is let through.
   list(
@@ -1411,42 +1447,6 @@ mutations <- list(
   list(
     id = "history-end-instant", what = "a detection on the instant its unit ended lost", file = "R/pk_history_build.R",
     edits = list(c("  at <- pmin(at, last[ui[d]])\n", "")), tests = "pk_history_build"
-  ),
-  # ---- a check that says when it does not apply (peek#21)
-  list(
-    id = "gof-skip-never", what = "the goodness-of-fit check run where visits stopped at a detection",
-    file = "R/pk_fit_occupancy.R",
-    edits = list(c("if (!occupancy_stopped(fit$data$y)) return(NULL)", "return(NULL)")),
-    tests = "pk_diag_gof|recovery-occupancy"
-  ),
-  list(
-    id = "gof-skip-any-missing", what = "any missing visit read as a stopping rule", file = "R/pk_fit_occupancy.R",
-    edits = list(c("any(after) && !any(after & !is.na(y))", "anyNA(y)")), tests = "pk_diag_gof|recovery-occupancy"
-  ),
-  list(
-    id = "gof-skip-only-pure", what = "a stopping rule read only where no other visit is missing",
-    file = "R/pk_fit_occupancy.R",
-    edits = list(c("any(after) && !any(after & !is.na(y))", "any(after) && identical(unname(is.na(y)), after)")),
-    tests = "pk_diag_gof"
-  ),
-  list(
-    id = "gof-skip-none-left", what = "a stopping rule read where no site had an occasion left to skip",
-    file = "R/pk_fit_occupancy.R",
-    edits = list(c("any(after) && !any(after & !is.na(y))", "!any(after & !is.na(y))")), tests = "pk_diag_gof"
-  ),
-  list(
-    id = "gof-skip-default", what = "a model with no reason of its own told its check does not apply",
-    file = "R/pk_diag_gof.R",
-    edits = list(c(
-      "gof_skip.default <- function(fit) {\n  NULL\n}", "gof_skip.default <- function(fit) {\n  \"never\"\n}"
-    )),
-    tests = "pk_diag_gof"
-  ),
-  list(
-    id = "gof-scenario-no-stop", what = "the stopping scenario simulated with every visit made",
-    file = "R/recovery-occupancy.R",
-    edits = list(c("if (scenario$stop) y[occupancy_after_detection(y)] <- NA_integer_", "if (FALSE) y <- y")),
-    tests = "pk_diag_gof|recovery-occupancy"
   )
 )
 

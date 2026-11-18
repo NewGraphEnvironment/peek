@@ -72,4 +72,10 @@
   assertions as predicates: all hold on the bundle; `ran` set to every survey fails the first,
   a rate of 0 the second, a median the third
 - `test-recovery-bundle.R` and `test-pk_diag_gof.R` pass on the rebuilt bundle
-- Next: the mutation run, in the background; round 2
+- Round 2 back at 16:45Z: Clean, at `adb5dbf`. It checked round 1's fix, the order of the two
+  not-run branches, that dropping sites with no visit cannot change the rule's answer, that
+  the earlier counts cannot have moved, and that each added test is turned red by a row. One
+  of its notes acted on: the six new mutation rows now sit before the record-table rows, as
+  the script's header says a model's do
+- Next: the mutation run, in the background at this commit; the article; round 3 over the
+  whole branch once the article and the research files are committed
