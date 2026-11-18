@@ -85,4 +85,12 @@
   run on `stops`, a rate of 0 there, `stops` not marked, another scenario with surveys not
   run, another marked as stopping, no `stops` row, and two detection values, each stopped by
   its own condition; the bundle as built passes
-- Next: the alignment file's anchors and its check; round 3 over the whole branch
+- Phase 5, the alignment file (`363c7e8`): the `gof_keeps_missing` row is `differs` (the
+  simulation still keeps the data's missing visits; whether a fit should name a rule is #38),
+  with a second anchor on the skip; "In brief", "What should change" (now no row), the
+  goodness-of-fit section, the `heterogeneity_case` row and the #11 and #12 paragraphs say what
+  #21 did. 43 line citations renumbered at once from the check's own list of 23 moved anchors;
+  the six citations in those files it did not list sit above the edits and stand. The check
+  passes: 53 rows, 9 `differs`, 0 `should change`, 124 page citations, none added or removed.
+  The header keeps its 2026-11-16 date and says what was verified again on 2026-11-18
+- Next: the planted defects for the check; round 3 over the whole branch

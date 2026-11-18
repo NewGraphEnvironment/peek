@@ -159,7 +159,7 @@ passes clean at its commit.
 
 ## Phase 5: Research, and the issues that read it
 
-- [ ] `research/bayesian_alignment.md`: the `gof_keeps_missing` row (what changed in #21, its
+- [x] `research/bayesian_alignment.md`: the `gof_keeps_missing` row (what changed in #21, its
       new anchor, verdict `differs`, the new issue named for what is still open), "In brief",
       "What should change", the goodness-of-fit section's own paragraphs and the
       `heterogeneity_case` row's "four scenarios" (finding 9), the #11 and #12 paragraphs (a
