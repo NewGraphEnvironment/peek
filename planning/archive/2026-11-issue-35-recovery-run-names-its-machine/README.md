@@ -77,4 +77,4 @@ The verdict is in `research/recovery.md`: "Outside it", `split`, and the table a
 The plan review and the four rounds of the branch review are `review-35.md` and
 `review-round1.md` to `review-round4.md` here.
 
-Closed by: the pull request for #35
+Closed by: PR #41

@@ -203,7 +203,8 @@ no number in any CSV changes.
 
 - [x] `/planning-archive`, its README carrying `Measurement` (Phase 3's counts, the two
       machines, what changed because of them) and `Evidence` (the log prefix)
-- [ ] `git fetch`; re-read `origin/main` and the issue body; `/gh-pr-push`
+- [x] `git fetch`; re-read `origin/main` and the issue body; `/gh-pr-push` (PR #41; `origin/main`
+      had not moved and the issue body was as planned from, with no comment)
 
 ## Validation
 
