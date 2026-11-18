@@ -8,9 +8,9 @@
 # <which> is built, list, designs, flags, gof, starts, states, penalised or penalised_boundary. A
 # marker for a model with no rows stops the script. `built` is the one table not read from a
 # CSV: it is the commit, date and machine of the logged run, as the model's bundle records
-# them, and a bundle that does not name its machine stops the script (peek#35). The flags table lists every check some fits failed, and every check
-# no fit ran, as "not run". The last two read research/recovery_penalised.csv, written by
-# data-raw/recovery_run-penalised.R (peek#23).
+# them, and a bundle that does not name its machine stops the script (peek#35). The flags table
+# lists every check some fits failed, and every check no fit ran, as "not run". The last two
+# read research/recovery_penalised.csv, written by data-raw/recovery_run-penalised.R (peek#23).
 # The prose is not rewritten: read it against the tables after a new run.
 
 path <- file.path("research", "recovery.md")
