@@ -149,12 +149,12 @@ passes clean at its commit.
 
 ## Phase 4: The article
 
-- [ ] `vignettes/occupancy.Rmd`, "Where does it break?": the goodness-of-fit bullet says what
+- [x] `vignettes/occupancy.Rmd`, "Where does it break?": the goodness-of-fit bullet says what
       the check assumes and what it does for a survey that stops at a detection; the table
       gains the row, reading "not run", and its caption is true of that row too; each new
       number or word read from the bundle is held by a `stopifnot()` (`stop`, `ran`, the `NA`
       rate), and each guard is shown red by hand
-- [ ] install the branch, render the article, read the page at its published width
+- [x] install the branch, render the article, read the page at its published width
 - [ ] the rendered article offered for review on a phone when the PR opens
 
 ## Phase 5: Research, and the issues that read it

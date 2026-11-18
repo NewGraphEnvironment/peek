@@ -77,5 +77,12 @@
   the earlier counts cannot have moved, and that each added test is turned red by a row. One
   of its notes acted on: the six new mutation rows now sit before the record-table rows, as
   the script's header says a model's do
-- Next: the mutation run, in the background at this commit; the article; round 3 over the
-  whole branch once the article and the research files are committed
+- The mutation run started 16:45:53Z at `b7b5038`, 232 rows, from a copy of the script
+- Phase 4: the article's goodness-of-fit bullet says what the check assumes of the visits not
+  made, and its table has the fifth survey, reading "not run". The branch was installed to a
+  scratch library and the article rendered from it (as #20 did), and the passage read in the
+  rendered page. The new guard shown red by hand on seven wrong bundles: the check counted as
+  run on `stops`, a rate of 0 there, `stops` not marked, another scenario with surveys not
+  run, another marked as stopping, no `stops` row, and two detection values, each stopped by
+  its own condition; the bundle as built passes
+- Next: the alignment file's anchors and its check; round 3 over the whole branch
