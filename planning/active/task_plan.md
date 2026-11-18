@@ -101,6 +101,13 @@ no number in any CSV changes.
       the five machine fields. A bundle with no `machine` stops the script; shown red by hand
       against `main`'s bundle
 - [x] Phase 1's `test-recovery.R` test passes; the bundle test stays red until Phase 5
+- [ ] After the plan review (`review-35.md`, 9a): `recovery_machine()` takes `home`, and a test
+      holds its paths to it
+- [ ] After the review (7): a short run of the penalised script prints the five fields and
+      writes nothing; its header in `progress.md`
+- [ ] After the review (16): `data-raw/recovery_run.R` prints one line when the bundle it is
+      about to replace names another machine, and the penalised run's "does not reproduce"
+      stop prints this machine and the bundle's
 
 ## Phase 3: The cause, as a measurement that can be repeated
 
@@ -110,19 +117,32 @@ no number in any CSV changes.
       optimiser code, each failed check, whether each quantity is covered, log-likelihood,
       coefficients. Given another machine's output, it prints instead how many fits differ in
       each field and every fit where a flag differs, side by side. It refuses two outputs made
-      at different commits, designs or seeds; shown red by hand
+      from different code (the digest), designs, seeds or counts of surveys, and a dirty tree;
+      shown red by hand (review 12: by digest, not commit, so a later machine can be compared
+      with today's output)
 - [ ] Guard, by hand: its counts for `split` on this Mac equal `recovery_run()`'s flags for the
       same seed (1894, 1317, 1898), so the script is fitting the surveys the logged run fits
+- [ ] Push the branch and make a detached worktree of it on the M4 (review 2: the script needs
+      this branch's `recovery_machine()`), under a login shell, with the locale and thread
+      variables recorded (review 11)
 - [ ] Run it for `split` on both Macs at one commit; commit the comparison as
-      `data-raw/logs/recovery_run/<yyyymmdd>_recovery_run-fits_occupancy_split.txt`. The two
-      per-fit outputs stay out of the repo
-- [ ] Run it for one standard design (`camera_weeks`) the same way, to put a number on
-      "identical on every other design"; committed beside it
+      `data-raw/logs/recovery_run/<yyyymmdd>_recovery_run-fits_occupancy_split.txt`, and the
+      two per-fit outputs beside it (review 13: they are the comparison's only input, and an
+      OS update makes today's unrepeatable)
+- [ ] Run it for one standard design (`camera_weeks`) and one whose fits sit at psi = 1
+      (`low_p`, review 17b) the same way, to put a number on "identical on every other
+      design"; a design whose two outputs are byte-identical is recorded by its checksum in
+      the comparison log, and its outputs are not committed
+- [ ] The comments on why a hard design differs by platform (`R/recovery.R`, the penalised
+      script, `tests/testthat/test-recovery-bundle.R`): read against these runs and corrected
+      only where they contradict them (moved here from Phase 7, review 1, so the review of
+      Phase 4 sees them and nothing under `R/` is edited after a long run)
 
 ## Phase 4: Mutation rows, then the review, before either long run
 
 - [ ] `data-raw/recovery_mutate.R`: a row for the machine recorded without a field (the
-      `test-recovery.R` test and the bundle test notice), and one for a home path written whole
+      `test-recovery.R` test and the bundle test notice), one for a home path written whole,
+      and one for a field holding the host's name (review 9b)
 - [ ] `lintr` compared per file against `origin/main`; `devtools::document()` writes nothing;
       `devtools::test()` passes but for the bundle tests the logged run is owed to
 - [ ] `/code-check branch`, three rounds at least; fixes land as commits
@@ -130,20 +150,30 @@ no number in any CSV changes.
 
 ## Phase 5: The logged run, on the M4
 
-- [ ] Push the branch. On the M4: a detached worktree of the pushed tip in a temporary
-      directory, `Rscript data-raw/recovery_run.R occupancy` under `nohup caffeinate -i`, its
+- [ ] If the review of Phase 4 touched the fits script or `R/recovery.R`, make Phase 3's logs
+      again at the reviewed tip (review 2)
+- [ ] Push the branch. On the M4: a fresh detached worktree of the pushed tip in a temporary
+      directory (review 10), `Rscript data-raw/recovery_run.R occupancy` under `nohup caffeinate -i`, its
       log written there; a local waiter that ends on the log's `finished` line or on an R error
 - [ ] Copy back the six CSVs, the bundle and the log
       (`data-raw/logs/recovery_run/<yyyymmdd>_recovery_run_occupancy.txt`)
-- [ ] Proof that no number moved: `git status` shows no `research/*.csv` changed, and every
-      element of the new bundle but `built` and `digest` is `identical()` to `main`'s
+- [ ] Proof the copy is the run's (review 5): checksums of the seven files at both ends, the
+      log's `wrote` lines, `built$commit` equal to the pushed tip, `digest` equal to the log's
+      `code digest` line
+- [ ] Proof that no number moved (review 6): no `research/*.csv` differs from `main`'s; the
+      bundle's constants (`descriptions`, `facts`, `rule`, `bar`, `gof_scenarios`) and its
+      computed elements (`summary`, `flags`, `states`, `gof`, `starts`, `fingerprint`) are each
+      `identical()` to `main`'s, compared apart. If a computed element or a CSV moves, the M4
+      is not what it was on 2026-11-17: its new numbers are committed with the record, the
+      prose is read against them, and the penalised run is owed
 - [ ] `Rscript data-raw/recovery_tables.R`; the full suite passes here, bundle tests included
 - [ ] Commit the run
 
 ## Phase 6: The mutation table, on the M4
 
-- [ ] Push; move the M4's worktree to the new tip; `Rscript data-raw/recovery_mutate.R` the
-      same way; copy the log back
+- [ ] Push; a fresh worktree of the new tip on the M4; the three new rows first, by id (review
+      3), their `red:` lines naming the tests they were written for (review 8)
+- [ ] `Rscript data-raw/recovery_mutate.R` the same way; copy the log back
       (`data-raw/logs/recovery_run/<yyyymmdd>_recovery_mutate_occupancy.txt`)
 - [ ] Every row NOTICED; read the list of tests no row turned red against the reasons
       `research/recovery.md` gives, and add a row for any test of this branch on it
@@ -153,11 +183,13 @@ no number in any CSV changes.
 
 - [ ] `research/recovery.md`, "Outside it", `split`: the cause as measured (Phase 3's counts,
       from its log), that every number of `split` is the machine's to about the third decimal,
-      and how to read a change there: against the generated `built` table, placed under the
-      header. The "first machine" and "second machine" sentences go. Header: `Verified`, #35,
-      the new script
-- [ ] `R/recovery.R`'s and the penalised script's comments on why a hard design differs by
-      platform: read against Phase 3's measurement, and corrected only where it contradicts them
+      and how to read a change there: against the generated `built` table, moved under
+      "## Occupancy" and worded as the logged run's (review 15). The "first machine" and
+      "second machine" sentences go; one sentence keeps which machine the penalised tables are
+      from, from that run's log. Header: `Verified`, #35, the new script, and that one table
+      is read from the bundle
+- [ ] `research/recovery.md`, "Each guard shown red": this table run, and the log of any row
+      added after it (review 14)
 - [ ] `data-raw/logs/recovery_run/README.md`: the `recovery_run-fits` logs, and that a run's
       header names its machine from this date
 - [ ] `CLAUDE.md`, "The evidence is logged": rebuild on the machine the bundle's `built` names,

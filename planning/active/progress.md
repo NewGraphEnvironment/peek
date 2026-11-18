@@ -19,4 +19,9 @@
   digest (`1a308d64...` now, `b345a61f...` in the bundle) and `built$machine` is NULL
 - Shown red by hand: `Rscript data-raw/recovery_tables.R` against `main`'s bundle stops with
   "the bundle of occupancy does not say which machine made it", exit 1, `recovery.md` untouched
-- Next: Phase 3
+- Plan review back at about 15:43 UTC: no blocker, 17 findings, each probed and answered in
+  `review-35.md`; 16 taken, one declined. The plan changed in Phases 2, 3, 5, 6 and 7, each
+  change marked with its finding. Two are more than wording: the fits script's per-fit
+  outputs for `split` are committed (the approved plan kept them out), and `recovery_run.R`
+  says so when the bundle it replaces was made on another machine
+- Next: the three additions to Phase 2, then Phase 3
