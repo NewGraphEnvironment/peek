@@ -93,4 +93,13 @@
   the six citations in those files it did not list sit above the edits and stand. The check
   passes: 53 rows, 9 `differs`, 0 `should change`, 124 page citations, none added or removed.
   The header keeps its 2026-11-16 date and says what was verified again on 2026-11-18
-- Next: the planted defects for the check; round 3 over the whole branch
+- The alignment check's planted defects, at `7f61078`: 104 defects, 104 failed as expected,
+  57 of the 59 failures the check can report seen red and the same two as before not plantable
+- The bodies of #11 and #12 say a model gives `gof_skip` where its check does not apply; #11's
+  stopping-rule bullet now sends what it measures to #38, since #21 has decided occupancy's
+- Lint with the branch installed in the scratch library: 2 lints, both long lines in the
+  article that `origin/main` has. The `object_usage_linter` line on the new helper is gone, as
+  are the two `main` carried on `new_pk_fit()`: all three were the installed package's
+- Round 3 spawned 16:49Z at `7f61078`, over the whole branch (the article, the research files
+  and the logged run's outputs had been read by no reviewer), findings to `review-round3.md`
+- Next: round 3; the mutation run's list of tests no row turned red

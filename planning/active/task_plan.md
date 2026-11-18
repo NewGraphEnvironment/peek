@@ -165,14 +165,14 @@ passes clean at its commit.
       `heterogeneity_case` row's "four scenarios" (finding 9), the #11 and #12 paragraphs (a
       model says where its check does not apply with `gof_skip`), the header's Verified date
       and Status; every `file:line` that moved renumbered; no page citation added or removed
-- [ ] `data-raw/bayesian_alignment_check.R`: the row's anchor; run it, logged to
+- [x] `data-raw/bayesian_alignment_check.R`: the row's anchor; run it, logged to
       `data-raw/logs/bayesian_alignment/20261118_bayesian_alignment_check.txt`, and its planted
       defects with `data-raw/bayesian_alignment_mutate.py`, logged beside it (finding 9)
 - [ ] `research/recovery.md`, "Goodness of fit": tables re-rendered by
       `data-raw/recovery_tables.R`; the fifth scenario in the prose, with the rate when the
       check is run (40 of 40, and its producer) and the two edges of the rule with their
       numbers; and the list of tests no mutation row turned red, with a reason for any new one
-- [ ] edit the bodies of #21 (`## Decisions`, its third box moved to the new issue), #11 and
+- [x] edit the bodies of #21 (`## Decisions`, its third box moved to the new issue), #11 and
       #12 (the paragraph each quotes from the research file)
 - [ ] `/code-check branch` over what landed after Phase 3's review
 
