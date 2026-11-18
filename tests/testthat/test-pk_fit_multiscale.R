@@ -940,3 +940,180 @@ test_that("a sound fit keeps every state's interval", {
   expect_false(anyNA(fit$states$site[interval]))
   expect_false(anyNA(fit$states$sample[interval]))
 })
+
+# ---- the checks a fit comes back with -------------------------------------------------------
+
+test_that("the sample check has a row for each thing a multi-scale survey needs, and a sound survey passes all four", {
+  y <- sim_survey()
+  fit <- pk_fit_multiscale(y, nsim = 0)
+  d <- pk_diag_sample(fit)
+  expect_named(d, diag_cols)
+  expect_identical(
+    d$check, c("sites_with_detection", "sites_resampled", "samples_replicated", "replicates_without_detection")
+  )
+  positive <- apply(y, c(1, 2), sum) > 0
+  expect_identical(d$value, c(sum(rowSums(positive) > 0), 60, 240, sum(y == 0)))
+  expect_identical(d$limit, rep(1, 4))
+  expect_true(all(d$pass))
+  expect_identical(fit$diagnostics[fit$diagnostics$check %in% d$check, ], d, ignore_attr = TRUE)
+  # a site counts as resampled, and a sample as replicated, by what was taken and run
+  y[1:10, 2:4, ] <- NA
+  y[, , 2:3][rep(col(positive) == 1, 2)] <- NA
+  d <- pk_diag_sample(pk_fit_multiscale(y, nsim = 0))
+  expect_identical(d$value[2:3], c(50, 50 * 3))
+})
+
+test_that("a survey that cannot inform an estimate fails its row, and the fit still comes back", {
+  failed <- function(y) {
+    fit <- suppressWarnings(pk_fit_multiscale(y, nsim = 0))
+    d <- pk_diag_sample(fit)
+    d$check[!d$pass]
+  }
+  y <- sim_survey(n_site = 40)
+  # no positive anywhere
+  expect_identical(failed(y * 0L), "sites_with_detection")
+  # one sample a site: psi and theta cannot be told apart
+  expect_identical(failed(y[, 1, , drop = FALSE]), "sites_resampled")
+  # one replicate a sample: theta and p cannot be told apart
+  expect_identical(failed(y[, , 1, drop = FALSE]), "samples_replicated")
+  # every replicate positive
+  expect_identical(failed(y * 0L + 1L), "replicates_without_detection")
+  # both levels of repeats missing at once
+  expect_identical(failed(y[, 1, 1, drop = FALSE]), c("sites_resampled", "samples_replicated"))
+})
+
+# The statistic by hand: every pattern of a sample's replicates is written out, so the
+# probability of each count of positives is a plain sum.
+chisq_by_hand <- function(y, psi, theta, p) {
+  taken <- which(apply(!is.na(y), c(1, 2), any), arr.ind = TRUE)
+  cells <- lapply(seq_len(nrow(taken)), function(r) {
+    i <- taken[r, 1]
+    t <- taken[r, 2]
+    run <- which(!is.na(y[i, t, ]))
+    patterns <- as.matrix(expand.grid(rep(list(0:1), length(run))))
+    each <- apply(patterns, 1, function(h) prod(ifelse(h == 1, p[i, t, run], 1 - p[i, t, run])))
+    prob <- vapply(0:length(run), function(k) sum(each[rowSums(patterns) == k]), numeric(1)) * psi[i] * theta[i, t]
+    prob[1] <- prob[1] + 1 - psi[i] * theta[i, t]
+    list(run = length(run), positives = sum(y[i, t, run]), prob = prob)
+  })
+  total <- 0
+  for (g in unique(vapply(cells, function(x) x$run, numeric(1)))) {
+    group <- cells[vapply(cells, function(x) x$run == g, logical(1))]
+    expected <- Reduce(`+`, lapply(group, function(x) x$prob))
+    observed <- tabulate(vapply(group, function(x) x$positives, numeric(1)) + 1, g + 1)
+    total <- total + sum((observed - expected)^2 / expected)
+  }
+  total
+}
+
+test_that("the chi-square matches a hand calculation, one p and nothing missing", {
+  # four samples of two replicates at two sites: one with two positives, one with one, two with none
+  y <- array(0L, c(2, 2, 2))
+  y[1, 1, ] <- 1L
+  y[1, 2, 1] <- 1L
+  psi <- 0.6
+  theta <- 0.5
+  p <- 0.4
+  held <- psi * theta
+  e <- 4 * c(held * (1 - p)^2 + 1 - held, held * 2 * p * (1 - p), held * p^2)
+  o <- c(2, 1, 1)
+  got <- peek:::multiscale_chisq(y, rep(psi, 2), matrix(theta, 2, 2), array(p, c(2, 2, 2)))
+  expect_equal(got, sum((o - e)^2 / e))
+})
+
+test_that("the chi-square groups samples by the replicates run, with each replicate's own p", {
+  set.seed(51)
+  y <- pk_sim_multiscale(12, c(rep(2, 6), rep(3, 6)), 4, psi = 0.7, theta = 0.7, p = 0.5, missing = 0.3)
+  # a sample with one replicate run, and one with all four
+  y[1, 1, 2:4] <- NA
+  y[2, 1, ] <- c(1L, 0L, 1L, 1L)
+  run_in <- apply(!is.na(y), c(1, 2), sum)
+  expect_gt(length(unique(run_in[run_in > 0])), 2)
+  psi <- stats::runif(12, 0.3, 0.9)
+  theta <- matrix(stats::runif(36, 0.2, 0.9), 12, 3)
+  p <- array(stats::runif(144, 0.1, 0.9), c(12, 3, 4))
+  expect_equal(peek:::multiscale_chisq(y, psi, theta, p), chisq_by_hand(y, psi, theta, p), tolerance = 1e-10)
+  # values where there is no data are not read
+  theta[is.na(y[, , 1]) & run_in == 0] <- NA
+  p[is.na(y)] <- NA
+  expect_equal(peek:::multiscale_chisq(y, psi, theta, p), chisq_by_hand(y, psi, theta, p), tolerance = 1e-10)
+  # and the fit's own statistic is this one, at its fitted values
+  fit <- pk_fit_multiscale(y, nsim = 0)
+  f <- fit$fitted
+  expect_equal(peek:::gof_statistic(fit, fit$data$y, f), chisq_by_hand(y, f$psi, f$theta, f$p), tolerance = 1e-10)
+})
+
+test_that("a simulated survey is drawn from the fitted values, with the data's replicates not run", {
+  set.seed(52)
+  litres <- matrix(stats::runif(200, 0.5, 2), 50, 4)
+  y <- pk_sim_multiscale(50, c(rep(2, 25), rep(4, 25)), 3, psi = 0.6, theta = 0.6, p = 0.5, missing = 0.2)
+  fit <- pk_fit_multiscale(y, theta = ~litres, sample = list(litres = litres), nsim = 0)
+  sim <- peek:::gof_simulate(fit)
+  expect_identical(dim(sim), dim(y))
+  expect_type(sim, "integer")
+  expect_identical(is.na(sim), is.na(fit$data$y))
+  expect_null(attr(sim, "truth"))
+  expect_true(all(sim %in% c(0L, 1L, NA)))
+  expect_false(identical(sim, peek:::gof_simulate(fit)))
+  # from the fitted values: no site holds the species, then every cell is sure
+  nowhere <- fit
+  nowhere$fitted$psi[] <- 0
+  expect_identical(sum(peek:::gof_simulate(nowhere), na.rm = TRUE), 0L)
+  everywhere <- fit
+  everywhere$fitted$psi[] <- 1
+  everywhere$fitted$theta[!is.na(everywhere$fitted$theta)] <- 1
+  everywhere$fitted$p[!is.na(everywhere$fitted$p)] <- 1
+  expect_identical(sum(peek:::gof_simulate(everywhere), na.rm = TRUE), sum(!is.na(y)))
+  # theta by sample: DNA only in the first sample of each site
+  first <- everywhere
+  first$fitted$theta[, -1] <- 0 * first$fitted$theta[, -1]
+  expect_identical(sum(peek:::gof_simulate(first)[, -1, ], na.rm = TRUE), 0L)
+})
+
+test_that("a refit uses the fit's own designs, so the data refitted give the fit back", {
+  set.seed(53)
+  site <- data.frame(elev = stats::rnorm(60))
+  litres <- matrix(stats::runif(240, 0.5, 2), 60, 4)
+  dilution <- array(stats::rnorm(720), c(60, 4, 3))
+  y <- pk_sim_multiscale(60, 4, 3, psi = stats::plogis(site$elev), theta = 0.6, p = 0.5, missing = 0.1)
+  fit <- pk_fit_multiscale(
+    y, ~elev, ~ scale(litres), ~dilution, site, list(litres = litres), list(dilution = dilution), nsim = 0
+  )
+  expect_identical(peek:::gof_refit(fit, fit$data$y), fit$fitted)
+  other <- peek:::gof_refit(fit, peek:::gof_simulate(fit))
+  expect_named(other, c("psi", "theta", "p"))
+  expect_identical(lapply(other, dim), lapply(fit$fitted, dim))
+  expect_false(isTRUE(all.equal(other$psi, fit$fitted$psi)))
+})
+
+test_that("the goodness-of-fit check gives one row, and the same seed gives the same p-value", {
+  y <- sim_survey(n_site = 50)
+  set.seed(54)
+  fit <- pk_fit_multiscale(y, nsim = 19)
+  d <- fit$diagnostics[fit$diagnostics$check == "gof", ]
+  expect_identical(nrow(d), 1L)
+  expect_true(d$value >= 1 / 20 && d$value <= 1)
+  expect_identical(d$limit, 0.05)
+  expect_match(d$note, "^chi-square [0-9.]+, c-hat [0-9.]+, 19 simulated surveys$")
+  set.seed(54)
+  again <- pk_fit_multiscale(y, nsim = 19)
+  expect_identical(again$diagnostics, fit$diagnostics)
+  off <- pk_fit_multiscale(y, nsim = 0)$diagnostics
+  expect_true(is.na(off$pass[off$check == "gof"]))
+  expect_match(off$note[off$check == "gof"], "not run")
+})
+
+test_that("replicates of a sample that are more alike than one p allows raise the statistic", {
+  # half the samples hold much DNA and half little, fitted with one p
+  set.seed(55)
+  rich <- matrix(stats::rbinom(600, 1, 0.5), 150, 4)
+  alike <- pk_sim_multiscale(150, 4, 6, psi = 0.8, theta = 0.8, p = array(ifelse(rich == 1, 0.9, 0.15), c(150, 4, 6)))
+  plain <- pk_sim_multiscale(150, 4, 6, psi = 0.8, theta = 0.8, p = 0.525)
+  statistic <- function(y) {
+    fit <- pk_fit_multiscale(y, nsim = 0)
+    peek:::gof_statistic(fit, fit$data$y, fit$fitted)
+  }
+  # six cells of a count, so a statistic near 6 where the model holds
+  expect_lt(statistic(plain), 20)
+  expect_gt(statistic(alike), 100)
+})

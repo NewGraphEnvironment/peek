@@ -138,10 +138,10 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 4: The checks
 
-- [ ] Tests, red first: each row of the sample check on a survey built to fail it; the
+- [x] Tests, red first: each row of the sample check on a survey built to fail it; the
       statistic by hand on a small survey, with unequal replicates; a simulated survey keeps
       the data's missing cells; the refit uses the fit's designs; the same seed, the same p-value.
-- [ ] `diag_sample.pk_multiscale`, `gof_statistic.pk_multiscale`, `gof_simulate.pk_multiscale`,
+- [x] `diag_sample.pk_multiscale`, `gof_statistic.pk_multiscale`, `gof_simulate.pk_multiscale`,
       `gof_refit.pk_multiscale`, beside the fit function.
 
 ## Phase 5: The history array

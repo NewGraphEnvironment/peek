@@ -344,12 +344,16 @@ multiscale_data <- function(y, psi, theta, p, site, sample, replicate) {
     )),
     as.vector(layout$run), "p"
   )
-  n_coef <- c(psi = ncol(d_psi$x), theta = ncol(d_theta$x), p = ncol(d_p$x))
-  index <- split(seq_len(sum(n_coef)), rep(factor(names(n_coef), names(n_coef)), n_coef))
-  list(
-    y = y, site = site, sample = sample, replicate = replicate, psi = d_psi, theta = d_theta, p = d_p,
-    index = index, rows = rows
-  )
+  designs <- list(psi = d_psi, theta = d_theta, p = d_p)
+  c(list(y = y, site = site, sample = sample, replicate = replicate), designs,
+    list(index = multiscale_index(designs), rows = rows))
+}
+
+# Where each part's coefficients sit in the one vector the optimiser moves: psi's, then
+# theta's, then p's.
+multiscale_index <- function(designs) {
+  n_coef <- vapply(designs, function(d) ncol(d$x), integer(1))
+  split(seq_len(sum(n_coef)), rep(factor(names(n_coef), names(n_coef)), n_coef))
 }
 
 # What a survey's cells say, worked out once: which replicates were run and which were
@@ -646,4 +650,66 @@ diag_sample.pk_multiscale <- function(fit) {
     diagnostics_row("samples_replicated", replicated, 1, replicated >= 1),
     diagnostics_row("replicates_without_detection", missed, 1, missed >= 1)
   )
+}
+
+# A chi-square over the samples taken: how many showed 0, 1, ... k positive replicates,
+# against how many the fitted values expect. Samples are grouped by the number of replicates
+# run, since a sample of three cannot show four. A sample holds the DNA with probability
+# psi * theta, and then its positives follow each replicate's own p; a sample without it shows
+# none. Replicates of one sample that are more alike than one p allows, as when the amount of
+# DNA differs from sample to sample, put too many samples at both ends of the count.
+#   y: sites x samples x replicates; psi: one per site; theta: sites x samples; p: shaped like
+#   y (theta and p are ignored where there is no data)
+multiscale_chisq <- function(y, psi, theta, p) {
+  layout <- multiscale_layout(y)
+  dims <- dim(y)
+  n_cell <- dims[1] * dims[2]
+  taken <- which(as.vector(layout$taken))
+  run <- matrix(layout$run, n_cell, dims[3])[taken, , drop = FALSE]
+  # a replicate not run is never positive, which leaves the count of the rest as it was
+  each <- matrix(p, n_cell, dims[3])[taken, , drop = FALSE]
+  each[!run] <- 0
+  # the probability of each count of positives in a sample that holds the DNA
+  count <- cbind(1, matrix(0, length(taken), dims[3]))
+  for (j in seq_len(dims[3])) {
+    count <- count * (1 - each[, j]) + cbind(0, count[, -ncol(count), drop = FALSE]) * each[, j]
+  }
+  holds <- psi[rep(seq_len(dims[1]), dims[2])[taken]] * as.vector(theta)[taken]
+  prob <- count * holds
+  prob[, 1] <- prob[, 1] + 1 - holds
+  n_run <- rowSums(run)
+  positives <- rowSums(matrix(layout$hit, n_cell, dims[3])[taken, , drop = FALSE])
+  total <- 0
+  for (g in unique(n_run)) {
+    i <- n_run == g
+    expected <- colSums(prob[i, seq_len(g + 1), drop = FALSE])
+    observed <- tabulate(positives[i] + 1, g + 1)
+    total <- total + sum(((observed - expected)^2 / expected)[expected > 0])
+  }
+  total
+}
+
+#' @export
+gof_statistic.pk_multiscale <- function(fit, y, fitted) {
+  multiscale_chisq(y, fitted$psi, fitted$theta, fitted$p)
+}
+
+# A survey from the fitted probabilities, with the same replicates not run as the data.
+#' @export
+gof_simulate.pk_multiscale <- function(fit) {
+  y <- fit$data$y
+  theta <- fit$fitted$theta
+  theta[is.na(theta)] <- 0
+  p <- fit$fitted$p
+  p[is.na(p)] <- 0
+  sim <- pk_sim_multiscale(dim(y)[1], dim(y)[2], dim(y)[3], psi = fit$fitted$psi, theta = theta, p = p)
+  attr(sim, "truth") <- NULL
+  sim[is.na(y)] <- NA_integer_
+  sim
+}
+
+#' @export
+gof_refit.pk_multiscale <- function(fit, y) {
+  d <- c(fit$designs, list(index = multiscale_index(fit$designs)))
+  multiscale_core(d, y, fit$level)$fitted
 }
