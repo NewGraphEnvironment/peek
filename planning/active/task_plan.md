@@ -92,7 +92,7 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 ## Phase 1: The simulator
 
 - [x] Write the gate decisions into #11's body (`## Decisions`), so the body is the spec.
-- [ ] Spawn the Plan review in the background (`planning/active/review-11.md`), and fold its
+- [x] Spawn the Plan review in the background (`planning/active/review-11.md`), and fold its
       findings in as they are verified.
 - [x] `tests/testthat/test-pk_sim_multiscale.R`, red first: shape and values; psi, theta and p
       come out at the values put in; no DNA in a sample at a site without the species, no
@@ -170,7 +170,16 @@ that misses the bar goes to the owner with its numbers; no limit moves.
       (`one_sample`: `sites_resampled` fails in every fit; `theta_high`: the boundary is flagged
       and those rows have no interval; `low_p`: its direction of bias); the goodness-of-fit
       check's rejection rates.
-- [ ] `/code-check` on the diff so far, before any long run reads it, and its fixes.
+- [ ] From the review: measure `long_weak` with peek's code first (A1); a miss goes to the
+      owner with its numbers, and the design is not moved.
+- [ ] From the review: a fourth goodness-of-fit scenario, the model holding with replicates
+      stopped at a sample's first positive (G2); a test on a survey where the start from the
+      data wins (A3); a history test with visit labels that differ among sites.
+- [ ] From the review: `data-raw/recovery_mutate.R` takes a named list of the skips it expects
+      (B1); the multi-scale rows and the two history rows Phase 5 broke (O2) are written here
+      and run by id, before the logged runs (O1).
+- [ ] `/code-check` on the diff so far, before any long run reads it, and its fixes; `lintr`,
+      `devtools::check()` and `data-raw/bayesian_alignment_check.R` before the logged runs (O4, H3).
 
 ## Phase 7: The logged runs and what they say
 
@@ -194,7 +203,8 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 - [ ] Rows in `data-raw/recovery_mutate.R` for the simulator, the likelihood (each term of the
       product form, the two wrong terms peeking planted), the starts, each design matrix, both
       state tables and their gradients, the sample check, the statistic, the designs and the
-      history array, each naming the tests that must notice.
+      history array, each naming the tests that must notice. (Written and run by id in Phase 6,
+      after the review; this box is the rows as they stand at the full run.)
 - [ ] The full run, logged; every row noticed; the list of tests no row turned red read, each
       with its reason in `research/recovery.md` (the gated test among them).
 
@@ -216,7 +226,7 @@ that misses the bar goes to the owner with its numbers; no limit moves.
       lists the models; `research/bayesian_alignment.md` only where a line cites code that moved.
 - [ ] File the follow-up issue (draft below) and attach it to the umbrella's track.
 - [ ] `devtools::document()`, `lintr` compared per file with `origin/main`,
-      `pkgdown::check_pkgdown()`, `devtools::check()`.
+      `pkgdown::check_pkgdown()`, `devtools::check()`, `data-raw/bayesian_alignment_check.R`.
 - [ ] `/code-check branch`; an `R/` fix after the logged runs re-runs them and the mutation table.
 - [ ] `git merge origin/main` if it moved; `/planning-archive` (Measurement and Evidence in
       its README); `/gh-pr-push`.
