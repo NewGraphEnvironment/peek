@@ -931,7 +931,7 @@ test_that("a sample at a site with a positive is held to its own theta and p, no
   expect_true(all(is.na(s[!s$detected, interval])))
 })
 
-test_that("a detection that is stuck takes the interval of every sample that ran it, beside a positive or not", {
+test_that("a detection that is stuck takes the interval of every empty sample beside a positive that ran it", {
   # the tenth replicate of each sample is run by a method that never shows the DNA: its
   # detection is fitted at 0 and not pinned down. No headline row is at a boundary
   set.seed(5)

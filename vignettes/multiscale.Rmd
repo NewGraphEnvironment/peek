@@ -85,6 +85,8 @@ stopifnot(
 )
 # a bias that rounds to zero is printed without a sign
 signed <- function(x) ifelse(abs(x) < 0.0005, "0.000", sprintf("%+.3f", x))
+# a bound that something is said to be within, rounded up so that it holds as printed
+up <- function(x) sprintf("%.3f", ceiling(x * 1000) / 1000)
 # the three quantities, in the words the article uses for them
 quantity <- c(psi = "Occupancy", theta = "DNA in a sample", p = "Detection in a replicate")
 
@@ -120,16 +122,18 @@ low_theta <- row("low_p", "theta")
 stopifnot(
   flag("one_sample", "sites_resampled") == 1, one_psi$bias > 0.02, one_theta$bias < -0.02, abs(one_both$bias) < 0.01,
   flag("theta_high", "boundary: theta") > 0.2, flag("theta_high", "boundary: theta") < 0.45,
-  low_psi$bias > 0.02, flag("low_p") > 0.1, flag("low_p") < 0.4
+  low_psi$bias > 0.02, flag("low_p") > 0.1, flag("low_p") < 0.4,
+  # "surveys that pass the checks and still run high": occupancy among the fits with no failed check
+  low_psi$bias_rest > 0.02
 )
 ```
 
 **The answer.** All three numbers are shares between 0 and 1. On simulated surveys of at
 least `r say(rule[["sites"]])` sites, most of them sampled more than once, for a species that
 is neither rare nor nearly everywhere, the estimates land within
-`r sprintf("%.3f", ceiling(worst_bias * 1000) / 1000)` of the truth on average. The interval
+`r up(worst_bias)` of the truth on average. The interval
 around each estimate is built to hold the truth 95 times in 100, and holds it
-`r round(100 * cover_lo)` to `r round(100 * cover_hi)` times. Outside that range it breaks in
+`r floor(100 * cover_lo)` to `r ceiling(100 * cover_hi)` times. Outside that range it breaks in
 three ways. A check catches the first every time and the other two some of the time. With one
 sample a site,
 occupancy and DNA in a sample cannot be told apart, and a check says so on every such survey.
@@ -600,11 +604,11 @@ stopifnot(
 
 The answers to "was it here?" and "was its DNA in this sample?" were held to the same bar on
 these surveys. At the sites and the samples with no positive, the probability the fit gives is
-on average within `r sprintf("%.3f", sts_bias)` of the value the true occupancy, DNA in a sample
-and detection give, its interval holds that value at `r pct(sts_cover)` of a survey's sites or
+on average within `r up(sts_bias)` of the value the true occupancy, DNA in a sample
+and detection give, its interval holds that value at `r floor(100 * sts_cover)`% of a survey's sites or
 samples or more, and the probabilities are **calibrated**: the sites hold the species, and the
 samples the DNA, as often as the probabilities say, to within
-`r sprintf("%.3f", sts_calibration)`.
+`r up(sts_calibration)`.
 
 ## Where does it break?
 
@@ -628,6 +632,7 @@ shows_low <- 1 - (1 - f$low_p$p)^f$low_p$replicates
 stopifnot(
   length(two("p_differs", "p")) == 2, length(two("theta_differs", "theta")) == 2, g$stop[g$scenario == "stops"],
   !any(g$stop[g$scenario != "stops"]), all(g$datasets == g$datasets[1]),
+  all(g$sites == g$sites[1]), all(g$samples == g$samples[1]), all(g$replicates == g$replicates[1]),
   one_psi$coverage < 0.5, one_p$meets_bar, flag("one_sample", "hessian") > 0.9,
   high_theta$coverage < 0.8, high_theta$coverage_rest > 0.85,
   abs((1 - high_theta$coverage) - flag("theta_high", "boundary: theta")) < 0.1, high_psi$meets_bar, high_p$meets_bar,
@@ -679,7 +684,9 @@ knitr::kable(
   every fit also fails the check that asks whether the data pin the estimates down. Detection
   in a replicate is still estimated well.
 - **DNA in nearly every sample.** In `r pct(flag("theta_high", "boundary: theta"))` of these
-  surveys every sample at a site with a positive had one, and DNA in a sample is fitted at 1.
+  surveys DNA in a sample is fitted at 1: the few empty samples at sites with a positive are no
+  more than the replicates alone would be expected to miss, so nothing in the data says a
+  sample ever lacked the DNA.
   The `boundary` check flags it, and those fits return no interval for it, which is most of
   why coverage is `r pct(high_theta$coverage)`; among the fits with no failed check it is
   `r pct(high_theta$coverage_rest)`. Occupancy and detection in a replicate still meet the bar.

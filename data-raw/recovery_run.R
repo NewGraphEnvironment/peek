@@ -172,8 +172,9 @@ fingerprint <- get("recovery_fingerprint", ns)(model)
 # Models need not share every column: a goodness-of-fit scenario is described by its own
 # numbers. The file keeps its columns in the order it has them, a new one goes last, and a
 # column a model has no value for is left empty. An empty field is read back as missing in
-# a column of text too, where read.csv() would otherwise return "": so a file read and
-# written again with nothing changed is the same file.
+# a column of text too, where read.csv() would otherwise return "". A model's rows stay where
+# the file has them and a model new to the file goes last, so a model run again with nothing
+# changed leaves the file as it was, whichever model ran before it.
 keep_others <- function(path, new) {
   if (file.exists(path)) {
     old <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("NA", ""))
@@ -182,6 +183,10 @@ keep_others <- function(path, new) {
     for (k in setdiff(cols, names(others))) others[[k]] <- rep(NA, nrow(others))
     for (k in setdiff(cols, names(new))) new[[k]] <- rep(NA, nrow(new))
     new <- rbind(others[cols], new[cols])
+    new <- new[order(match(new$model, unique(c(old$model, model)))), , drop = FALSE]
+    rownames(new) <- NULL
+    # a column of text that holds only numbers is written as read.csv() will read it back
+    new[] <- lapply(new, function(v) if (is.character(v)) utils::type.convert(v, as.is = TRUE) else v)
   }
   utils::write.csv(new, path, row.names = FALSE, na = "")
   cat("wrote", path, "\n")
