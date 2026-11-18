@@ -454,6 +454,20 @@ none. Each got a row, and run with those two rows each test goes red
 (`20261117_02_recovery_mutate_occupancy_states-shape.txt`, at `a0ee327`). That leaves the seven
 above.
 
+#35 added 4 rows for the machine a logged run records: the machine without its CPU, a field
+holding the host's name, the BLAS's path recorded whole when it is under the home directory,
+and a neighbouring directory read as under it. At `39f26ef` on 2026-11-18 all 230 defects
+were noticed, in 108 minutes on the Apple M4 Max
+(`data-raw/logs/recovery_run/20261118_recovery_mutate_occupancy.txt`), and 191 of the suite's
+198 tests turned red. The 7 that did not are the seven above. The first of the four names the
+bundle's tests too, where any edit to a source reddens the digest test, so it is read by its
+`red:` lines: the machine's own test and the bundle's record of where it came from. The
+guards of #35 that are not tests of `R/` were each shown red by hand when written: the tables
+script's stops on a bundle that names no machine and on a bundle and CSVs of two runs, and
+the per-fit script's refusals of an uncommitted input, of an output its checksum does not
+give, of two outputs of different code or line format, and of lines that do not tally to the
+harness's own shares (`planning/archive/`, the issue's `progress.md`).
+
 Six of the new rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no
 dates, two strings for `visit`). Their tests go red on the wording, and the input is refused

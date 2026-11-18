@@ -176,22 +176,22 @@ no number in any CSV changes.
 
 - [x] Push; a fresh worktree of the new tip on the M4; the three new rows first, by id (review
       3), their `red:` lines naming the tests they were written for (review 8)
-- [ ] `Rscript data-raw/recovery_mutate.R` the same way; copy the log back
+- [x] `Rscript data-raw/recovery_mutate.R` the same way; copy the log back
       (`data-raw/logs/recovery_run/<yyyymmdd>_recovery_mutate_occupancy.txt`)
-- [ ] Every row NOTICED; read the list of tests no row turned red against the reasons
+- [x] Every row NOTICED; read the list of tests no row turned red against the reasons
       `research/recovery.md` gives, and add a row for any test of this branch on it
-- [ ] Remove the M4's worktree; commit
+- [x] Remove the M4's worktree; commit
 
 ## Phase 7: What is known, written down
 
-- [ ] `research/recovery.md`, "Outside it", `split`: the cause as measured (Phase 3's counts,
+- [x] `research/recovery.md`, "Outside it", `split`: the cause as measured (Phase 3's counts,
       from its log), that every number of `split` is the machine's to about the third decimal,
       and how to read a change there: against the generated `built` table, moved under
       "## Occupancy" and worded as the logged run's (review 15). The "first machine" and
       "second machine" sentences go; one sentence keeps which machine the penalised tables are
       from, from that run's log. Header: `Verified`, #35, the new script, and that one table
       is read from the bundle
-- [ ] `research/recovery.md`, "Each guard shown red": this table run, and the log of any row
+- [x] `research/recovery.md`, "Each guard shown red": this table run, and the log of any row
       added after it (review 14)
 - [x] `data-raw/logs/recovery_run/README.md`: the `recovery_run-fits` logs, and that a run's
       header names its machine from this date

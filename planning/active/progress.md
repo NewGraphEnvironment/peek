@@ -156,4 +156,15 @@
 - Shown by hand in a scratch copy on this Mac at `39f26ef`: the logged run's header prints its
   NOTE that the bundle it replaces was made on another machine, with that machine's five
   fields (stopped after its header; nothing written)
-- Next: the suite's result here, the mutation table's end, "Each guard shown red", the archive
+- The whole suite here at `39f26ef` (17:39 to 17:48 UTC): 198 tests, 0 failed, 0 skipped.
+  `pkgdown::check_pkgdown()`: no problems. `devtools::check()` at `264376c` (17:48 to 17:57
+  UTC): 0 errors, 0 warnings, 1 note (future file timestamps, a clock check)
+- Phase 6: the mutation table on the M4 at `39f26ef`, 17:39 to 19:27 UTC (108 minutes): 198
+  tests clean with no mutation, 230 of 230 noticed, 191 of 198 tests red under at least one
+  row. The 7 under none are the seven `research/recovery.md` gives reasons for (a fit's print,
+  three seeds, two of the naming scheme, the tagline): neither test of this branch is on the
+  list. The log copied back whole (md5 equal at both ends); the M4's clone removed, and no
+  `/tmp/peek-35-*` is left there
+- Phase 7: "Each guard shown red" has the run. The rest of Phase 7 was written before the
+  review of the branch, and its numbers were read against the final logs: none moved
+- Next: Phase 8
