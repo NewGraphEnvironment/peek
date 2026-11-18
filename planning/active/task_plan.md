@@ -175,10 +175,10 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 - [x] From the review: a fourth goodness-of-fit scenario, the model holding with replicates
       stopped at a sample's first positive (G2); a test on a survey where the start from the
       data wins (A3); a history test with visit labels that differ among sites.
-- [ ] From the review: `data-raw/recovery_mutate.R` takes a named list of the skips it expects
+- [x] From the review: `data-raw/recovery_mutate.R` takes a named list of the skips it expects
       (B1); the multi-scale rows and the two history rows Phase 5 broke (O2) are written here
       and run by id, before the logged runs (O1).
-- [ ] `/code-check` on the diff so far, before any long run reads it, and its fixes; `lintr`,
+- [x] `/code-check` on the diff so far, before any long run reads it, and its fixes; `lintr`,
       `devtools::check()` and `data-raw/bayesian_alignment_check.R` before the logged runs (O4, H3).
 
 ## Phase 7: The logged runs and what they say

@@ -22,4 +22,15 @@
 - While they run: `data-raw/bayesian_alignment_check.R` passes on the branch; lint compared per file with `origin/main` shows 10 new lints, 8 of them names the installed peek does not have yet and 2 object names over 30 characters (`recovery_gof_simulate_<model>`), to be renamed once the reviewer is not reading the files
 - A short provisional run of both models in a throwaway worktree (`recovery_run.R` with fewer goodness-of-fit surveys) showed the generalised script works end to end: occupancy's bundle has the same names, columns and types as the committed one, and the goodness-of-fit CSV holds both models
 - The article is drafted against that provisional bundle (`vignettes/multiscale.Rmd`, with its `.bib`), and renders; it cannot build in the checkout until Phase 7 writes the real bundle. README, NEWS, CLAUDE.md and `_pkgdown.yml` name the second model
-- Next: round 1's findings, the by-id mutation results, then the logged runs
+- `/code-check branch`, three rounds, each a fresh reviewer with its findings in `planning/active/review-round<N>.md`:
+
+  | Round | Findings | Fixed | Accepted | Inside previous fix? |
+  |---|---|---|---|---|
+  | 1 (`e87e84e`) | 4: 1 bug, 3 fragile | 3 | 1 (the history array's shape, documented; the owner's to weigh) | n/a |
+  | 2 (`7bd4c06`) | 4: 1 bug, 3 fragile | 4 | 0 | no |
+  | 3 (`f759a91`) | 3 fragile | 3 | 0 | yes, 1: the article sentence round 2 rewrote |
+
+  The loop ended on round 3's enumeration, not on a clean round: it named two mechanisms (one value in two forms; a claim wider than what is computed under it) and listed every member of each in the diff (`review-round3.md`, "The candidate sets, member by member"); the three that did not hold are its findings, and the one inside a fix now states only what the boundary check computes. With the plan review that is four reviewer agents on this task
+- The by-id mutation run at `e87e84e` found one row unnoticed, `ms-state-inputs-own`, the same one round 1 found; a test now reaches that arm. Round 2 ran the other 75 new rows and all were noticed
+- Lint with the branch installed in a scratch library: no lint the base does not have. `data-raw/bayesian_alignment_check.R` passes. `devtools::check()` waits for the bundles, which its tests read
+- Next: Phase 7, the two logged runs
