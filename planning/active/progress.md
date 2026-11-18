@@ -8,4 +8,8 @@
 - Gate decisions written into #11's body. Plan review spawned 2026-11-18T15:38:12Z (background, Plan type; findings go to `planning/active/review-11.md`)
 - Phase 1: simulator tests shown red (9 of 9 errored with no simulator), then `pk_sim_multiscale()`; 61 expectations pass
 - `tests/testthat/test-recovery-bundle.R`, "the occupancy bundle was built from the code as it is now", is red from this commit until Phase 7 rebuilds the bundle: `R/recovery.R` gained `recovery_sources$multiscale`, which moves occupancy's code digest
-- Next: Phase 2, the fit
+- Phase 2: `pk_fit_multiscale()`. The likelihood is kept on the log scale and has an analytic gradient (the score is the two state probabilities less what the model expects), so `optim()`'s Hessian is taken from gradients, not from differences of differences. Measured against `goccu()` 1.5.2 at 5 samples: log-likelihood equal, coefficients within 1.4e-4, standard errors within 2e-6. One fit of the 39 x 23 x 6 design takes 31 ms from both starts (mean of 20)
+- Departed from red-first here: the fit was drafted before its test file, then the tests were written against the loop likelihood and `goccu()`; 258 expectations pass, the 23-sample test skips on unmarked 1.5.2. Each test is shown red in Phase 8
+- `diag_sample.pk_multiscale` landed with the fit, since a fit cannot return without it; its tests are Phase 4's
+- Found while testing: calling a `goccu()` fit's `nllFun` at other parameter values and then `vcov()` fails inside the test (`dimnames` length), so the helper reads the standard errors first
+- Next: Phase 3, the two states

@@ -103,19 +103,19 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 2: The fit
 
-- [ ] `tests/testthat/test-pk_fit_multiscale.R`, red first, from occupancy's file: the constant
+- [x] `tests/testthat/test-pk_fit_multiscale.R`, red first, from occupancy's file: the constant
       fit; the scale; the level; covariates on each of the three parameters and where each may
       come from; a value where there is no data changes nothing (sites with no sample, samples
       with no replicate, replicates not run); text and factor covariates, `scale()`, `poly()`;
       an offset and a `|` refused; `loglik` and `aic`; `predict()` for each parameter; the
       boundary rule on `estimates` and `predict()`; the kept fit never worse than either start.
-- [ ] The oracle, in the same file: `goccu()` at 8 samples for constant, site, sample and
+- [x] The oracle, in the same file: `goccu()` at 8 samples for constant, site, sample and
       replicate covariates, missing replicates and whole missing samples: log-likelihood at the
       estimates and at random parameter vectors, coefficients and standard errors, each to a
       tolerance stated in the test. `skip_if_not_installed("unmarked")` only.
-- [ ] The gated test at 23 samples: skips unless `packageVersion("unmarked") > "1.5.2"`, and
+- [x] The gated test at 23 samples: skips unless `packageVersion("unmarked") > "1.5.2"`, and
       says so in its skip message.
-- [ ] `R/pk_fit_multiscale.R`: `multiscale_data()` (checks; one design per parameter, built once
+- [x] `R/pk_fit_multiscale.R`: `multiscale_data()` (checks; one design per parameter, built once
       from the data the fit keeps, zero rows where there is none), `multiscale_core()` (the
       product-form likelihood of peeking's `gocc_fit()` at `9f3efd3`, `stats::optim()` BFGS with
       its Hessian, from zeros and from the data: share of sites with a positive, of their

@@ -96,7 +96,9 @@ pk_sim_multiscale <- function(n_site, n_sample, n_replicate, psi, theta, p, miss
     theta_mat <- unname(theta)
   } else {
     if (!length(theta) %in% c(1L, n_site)) {
-      chk::abort_chk("`theta` must be one value, one per site (", n_site, ") or a matrix, not ", length(theta), " values.")
+      chk::abort_chk(
+        "`theta` must be one value, one per site (", n_site, ") or a matrix, not ", length(theta), " values."
+      )
     }
     theta_mat <- matrix(rep_len(theta, n_site), n_site, most)
   }
