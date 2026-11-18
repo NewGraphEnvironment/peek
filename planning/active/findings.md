@@ -87,6 +87,66 @@ colSums(differs < 0.05)
 What it does not show: the check's power under the rule at any other size, and the level with
 covariates. Both are the new issue's to measure.
 
+## The red as a number, and the plan review's probes (2026-11-18)
+
+Run in memory with `Rscript -`, the package loaded from the tree at `457a297` (the tests of
+Phase 1 committed, no package code changed since `9d854e8`).
+
+```r
+suppressMessages(pkgload::load_all(quiet = TRUE))
+stopped <- function(y) {          # the rule, as Phase 2 writes it in the package
+  first <- apply(y == 1, 1, function(r) which(r)[1])
+  after <- col(y) > first
+  after[is.na(after)] <- FALSE
+  any(after) && !any(after & !is.na(y))
+}
+stop_after <- function(y) {       # no visit to a site after its first detection
+  first <- apply(y == 1, 1, function(r) which(r)[1])
+  after <- col(y) > first
+  y[!is.na(after) & after] <- NA
+  y
+}
+
+# what the scenario's test reads, with the check run: the red of Phase 1
+set.seed(61)
+p <- vapply(1:40, function(i) {
+  pk_fit_occupancy(stop_after(pk_sim_occupancy(100, 5, psi = 0.5, p = 0.4)), nsim = 39)$diagnostics$value[9]
+}, numeric(1))
+c(run = sum(!is.na(p)), rejected = sum(p < 0.05))
+#> run 40, rejected 40
+
+# review finding 5: the pattern with no stopping rule. Half the sites visited once, half twice
+half <- function(n, psi, p) {
+  y <- pk_sim_occupancy(n, 2, psi, p)
+  y[seq_len(n / 2), 2] <- NA
+  y
+}
+set.seed(71)
+for (n in c(30, 60, 120)) print(sum(vapply(1:2000, function(i) stopped(half(n, 0.3, 0.3)), NA)))
+#> 374, 107, 7 of 2,000 at 30, 60 and 120 sites (psi 0.3, p = 0.3)
+sum(vapply(1:2000, function(i) stopped(half(60, 0.5, 0.4)), NA))
+#> 2 of 2,000 (psi 0.5, p = 0.4, 60 sites)
+stopped(rbind(c(1L, NA), c(0L, 0L)))
+#> TRUE: one site is enough
+
+# review finding 6: one site among the stopped ones visited again
+set.seed(72)
+p <- vapply(1:12, function(i) {
+  full <- pk_sim_occupancy(100, 5, 0.5, 0.4)
+  y <- stop_after(full)
+  r <- which(rowSums(is.na(y)) > 0)[1]
+  y[r, ] <- full[r, ]
+  stopifnot(!stopped(y))
+  pk_fit_occupancy(y, nsim = 39)$diagnostics$value[9]
+}, numeric(1))
+c(run = sum(!is.na(p)), rejected = sum(p < 0.05))
+#> run 12, rejected 12
+```
+
+The rule is a guess from the history, wrong in both directions at its edges. It stands as the
+owner approved it; the documentation states both edges, and the new issue (an argument that
+names the rule) is what ends the guess.
+
 ## What the code says about step two
 
 - `occupancy_data()` builds detection's design from the visits made and gives every other cell

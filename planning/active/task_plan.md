@@ -86,69 +86,93 @@ argument" moves to the new issue.
 
 ## Phase 2: The check says when it does not apply
 
+The plan review moved the scenario here from Phase 3 (finding 2: the row's test draws its
+survey from it) and added two hand cases (finding 7).
+
+- [ ] `R/recovery-occupancy.R`: `stop` on every scenario of `recovery_gof_occupancy()`, the
+      fifth scenario `stops`, last, and `recovery_gof_simulate()` applying the rule (no visit to
+      a site after its first detection) when `stop` is true. `stop = FALSE` goes on the
+      continuation line of `differs`: its first line is an anchor of the alignment check and
+      the source of a mutation row (finding 9)
 - [ ] `R/pk_diag_gof.R`: generic `gof_skip(fit)` with `gof_skip.default` returning `NULL`;
       `pk_diag_gof()` returns `diagnostics_row("gof", NA_real_, alpha, NA, paste0("not run: ", why))`
       after the `nsim == 0` branch and before any statistic
 - [ ] `R/pk_fit_occupancy.R`: `occupancy_stopped(y)` (the visit of each site's first detection;
       true when some cell lies after one and none of those cells is a visit made) and
       `gof_skip.pk_occupancy()` beside the other three methods
+- [ ] two more hand cases: the smallest history that shows the pattern, and a row with every
+      visit missing
 - [ ] roxygen, `?pk_diag_gof`: what the check assumes of the visits not made (fixed before the
       survey, or lost for reasons that have nothing to do with what was seen), what a
-      stop-after-detection protocol does to it, and that the row is then not run; `@return`
-      names the not-run note
+      stop-after-detection protocol does to it, that the row is then not run, and the two edges
+      the review measured (findings 5 and 6): the pattern is read from the history, so a survey
+      that plans fewer visits at some sites and has few detections can show it, and one site
+      visited again after a detection is enough for the check to run; `@return` names the
+      not-run note. No line of code uses the word the alignment check counts (finding 10)
 - [ ] roxygen, `?pk_fit_occupancy`, under Diagnostics: the same in two sentences, and that the
       estimates are fitted from the same likelihood whichever way a visit came to be skipped,
-      cited to MacKenzie and Royle (2005), DOI resolved before it is written
+      cited to MacKenzie and Royle (2005), DOI resolved and the paper read before it is written
 - [ ] `devtools::document()`; `CLAUDE.md`, "The pattern every model follows": the fourth method
-- [ ] Phase 1's tests of the check pass
+- [ ] Phase 1's tests pass, apart from the bundle's, which wait on the logged run
 
 ## Phase 3: The scenario, and the evidence logged
 
-- [ ] `R/recovery-occupancy.R`: `stop` on every scenario of `recovery_gof_occupancy()`, the
-      fifth scenario `stops`, and `recovery_gof_simulate()` applying the rule (no visit to a
-      site after its first detection) when `stop` is true
+Reordered by the plan review (findings 1 and 3): the code is finished and reviewed before the
+long runs, the logged run is committed before the mutation run, which stops unless the suite
+passes clean at its commit.
+
 - [ ] `data-raw/recovery_run.R`: per scenario, `stop` and `ran` (surveys whose check ran);
       `rejected` and `median_p` are over those, and `NA` where none ran, as #22 set for a check
-      no fit ran; the log line says so
+      no fit ran; the log line says so. Shown red by hand, since no mutation row reaches a
+      script (finding 8)
 - [ ] `data-raw/recovery_tables.R`: the `gof` table shows `not run` for such a row
-- [ ] `data-raw/recovery_mutate.R`, three rows: the skip never fires (`gof_skip.pk_occupancy`
-      returns `NULL`); the skip fires on any missing visit; `recovery_gof_simulate()` ignores
-      `stop`. Each names the tests that must notice it
-- [ ] commit, then `Rscript data-raw/recovery_mutate.R` logged to
-      `data-raw/logs/recovery_run/20261118_recovery_mutate_occupancy.txt`; read its list of
-      tests no row turned red
+- [ ] `data-raw/recovery_mutate.R`, four rows (finding 8): the skip never fires
+      (`gof_skip.pk_occupancy` returns `NULL`); the pattern read as any missing visit, planted
+      inside `occupancy_stopped()`; `gof_skip.default` gives a reason for every fit;
+      `recovery_gof_simulate()` ignores `stop`. Each names the tests that must notice it
+- [ ] `NEWS.md`: one line for #21 (moved from Phase 4, so the code review reads it)
+- [ ] file the new issue (draft below, with the two edges measured for findings 5 and 6), and
+      attach it to the `track:detection` umbrella (moved from Phase 5: nothing cites its number
+      before it exists)
+- [ ] `lintr::lint_package()` adds no lint against `origin/main`; `pkgdown::check_pkgdown()`;
+      `/code-check branch` over the code so far, its fixes landed
 - [ ] `Rscript data-raw/recovery_run.R occupancy` logged to
       `data-raw/logs/recovery_run/20261118_recovery_run_occupancy.txt`: the CSVs and the
       bundle; the four earlier scenarios' numbers are compared with the last log and any that
-      moved is explained before it is committed
-- [ ] Phase 1's recovery and bundle tests pass
+      moved is explained before it is committed. Committed, and `devtools::test()` then passes
+      whole
+- [ ] `Rscript data-raw/recovery_mutate.R`, in the background at that commit (about 90 minutes
+      for #20), logged to `data-raw/logs/recovery_run/20261118_recovery_mutate_occupancy.txt`;
+      read its list of tests no row turned red
 
-## Phase 4: The article and NEWS
+## Phase 4: The article
 
 - [ ] `vignettes/occupancy.Rmd`, "Where does it break?": the goodness-of-fit bullet says what
       the check assumes and what it does for a survey that stops at a detection; the table
-      gains the row, reading "not run"; each new number or word read from the bundle is held by
-      a `stopifnot()` (`stop`, `ran`, the `NA` rate), and each guard is shown red by hand
+      gains the row, reading "not run", and its caption is true of that row too; each new
+      number or word read from the bundle is held by a `stopifnot()` (`stop`, `ran`, the `NA`
+      rate), and each guard is shown red by hand
 - [ ] install the branch, render the article, read the page at its published width
-- [ ] `NEWS.md`: one line for #21
 - [ ] the rendered article offered for review on a phone when the PR opens
 
 ## Phase 5: Research, and the issues that read it
 
-- [ ] file the new issue (draft below), attach it to the `track:detection` umbrella
-      (`umbrella.sh attach`), and cite its number only after it exists
 - [ ] `research/bayesian_alignment.md`: the `gof_keeps_missing` row (what changed in #21, its
       new anchor, verdict `differs`, the new issue named for what is still open), "In brief",
-      "What should change", the #11 and #12 paragraphs (a model says where its check does not
-      apply with `gof_skip`), the header's Verified date and Status; every `file:line` that
-      moved renumbered; no page citation added or removed
+      "What should change", the goodness-of-fit section's own paragraphs and the
+      `heterogeneity_case` row's "four scenarios" (finding 9), the #11 and #12 paragraphs (a
+      model says where its check does not apply with `gof_skip`), the header's Verified date
+      and Status; every `file:line` that moved renumbered; no page citation added or removed
 - [ ] `data-raw/bayesian_alignment_check.R`: the row's anchor; run it, logged to
-      `data-raw/logs/bayesian_alignment/20261118_bayesian_alignment_check.txt`
+      `data-raw/logs/bayesian_alignment/20261118_bayesian_alignment_check.txt`, and its planted
+      defects with `data-raw/bayesian_alignment_mutate.py`, logged beside it (finding 9)
 - [ ] `research/recovery.md`, "Goodness of fit": tables re-rendered by
-      `data-raw/recovery_tables.R`, the fifth scenario in the prose with the 12 of 12 and its
-      producer, and the list of tests no mutation row turned red, with a reason for any new one
+      `data-raw/recovery_tables.R`; the fifth scenario in the prose, with the rate when the
+      check is run (40 of 40, and its producer) and the two edges of the rule with their
+      numbers; and the list of tests no mutation row turned red, with a reason for any new one
 - [ ] edit the bodies of #21 (`## Decisions`, its third box moved to the new issue), #11 and
       #12 (the paragraph each quotes from the research file)
+- [ ] `/code-check branch` over what landed after Phase 3's review
 
 ## Owed at the end (reported, done after merge)
 
@@ -157,9 +181,8 @@ argument" moves to the new issue.
 
 ## Validation
 
-- [ ] `lintr::lint_package()` adds no lint against `origin/main`
-- [ ] `devtools::test()` passes; `pkgdown::check_pkgdown()`; `devtools::check()`
-- [ ] `/code-check branch` clean
+- [ ] `devtools::test()` passes; `devtools::check()`
+- [ ] `/code-check branch` clean: the code in Phase 3, the rest in Phase 5
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive`, then `/gh-pr-push`
 
@@ -175,8 +198,10 @@ How each change is proved:
 - **The article:** rendered against the installed branch, each `stopifnot()` shown red by hand.
 - **The research file:** `data-raw/bayesian_alignment_check.R` exits clean.
 
-The Plan review (`planning.md`, item 3) is spawned in the background once the baseline is
-committed, beside Phase 1, and its findings are probed before they are folded in.
+The Plan review (`planning.md`, item 3) ran beside Phase 1 and its ten findings, each probed, are
+in `review-plan.md`; the phases above say what each changed. Two of them (5 and 6) measure the
+edges of the rule the owner approved and change no decision: they go to the owner in the final
+report and into the new issue.
 
 ## The new issue, as it will be filed
 
@@ -199,6 +224,13 @@ committed, beside Phase 1, and its findings are probed before they are folded in
 > With detection of 0.6 at half the sites and 0.1 at the rest it rejected 1 of 60, with the
 > present statistic and with a chi-square on the visit of first detection alike. So the rule
 > restores the check's level, and what the check can then see is not yet shown.
+>
+> The pattern is also a guess from the history, in both directions. A survey that plans fewer
+> visits at some sites and has few detections can show it with no stopping rule: with half the
+> sites visited once and half twice, at psi 0.3 and a detection of 0.3, it showed in 374 of
+> 2,000 surveys of 30 sites, 107 of 60 sites and 7 of 120. And one site visited again after a
+> detection hides it: 12 of 12 such surveys, otherwise stopped, were run and rejected. A fit
+> told the rule would not have to guess.
 >
 > ## To settle at this issue's gate
 >
