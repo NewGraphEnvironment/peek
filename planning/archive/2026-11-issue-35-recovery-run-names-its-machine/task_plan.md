@@ -201,7 +201,7 @@ no number in any CSV changes.
 
 ## Phase 8: Archive and pull request
 
-- [ ] `/planning-archive`, its README carrying `Measurement` (Phase 3's counts, the two
+- [x] `/planning-archive`, its README carrying `Measurement` (Phase 3's counts, the two
       machines, what changed because of them) and `Evidence` (the log prefix)
 - [ ] `git fetch`; re-read `origin/main` and the issue body; `/gh-pr-push`
 
@@ -210,7 +210,7 @@ no number in any CSV changes.
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
