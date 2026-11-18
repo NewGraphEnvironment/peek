@@ -44,4 +44,16 @@
   in `recovery_mutate.R`, wrapped. One `object_usage_linter` on `occupancy_after_detection()`,
   which lintr resolves against the installed package and which is new on this branch: it goes
   when the branch is installed for the article, and is re-read then
-- Next: `/code-check branch` on the code, then the logged run
+- `/code-check branch`, round 1, on the code at `7a4e84e` (base `9d854e8`): a reviewer spawned
+  2026-11-18T16:16Z, working in its own worktree, findings to `review-round1.md`
+- The logged run started 16:16Z at `7a4e84e`, from a copy of the script, beside round 1 rather
+  than after it: a run is 16 minutes, and a finding in the package's code only repeats it. The
+  mutation run waits for the bundle's commit and for the review of the package's code
+- Round 1 back at 16:32Z, one finding, fragile, real: `?pk_fit_occupancy` and NEWS restated the
+  rule with one of its two conditions (a survey with every visit made and every detection on
+  the last occasion fits the short form, and its check runs). Both now say "and some site had
+  an occasion left", as do the drafts of the article and the alignment file. It found no bug in
+  the rule, the scenario, the scripts, the mutation rows or the tests, and showed all six new
+  rows red in a copy. The fix is to comments, which the code digest does not read, so the
+  logged run in flight stands
+- Next: round 2; commit the logged run; start the mutation run

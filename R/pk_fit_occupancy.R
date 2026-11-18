@@ -25,11 +25,12 @@
 #' interval: see [pk_diag_boundary()].
 #'
 #' The goodness-of-fit check takes the visits that were not made as fixed before the survey
-#' began. Where no site was visited after its first detection, as when a protocol stops at a
-#' detection, its row says it was not run: see [pk_diag_gof()]. The estimates do not need that
-#' assumption. The likelihood is of the visits that were made, and stopping on what earlier
-#' visits showed does not change it. MacKenzie and Royle (2005) call this a removal design, and
-#' note that its data leave less to tell variation in detection from.
+#' began. Where no site was visited after its first detection, and some site had an occasion
+#' left, as when a protocol stops at a detection, its row says it was not run: see
+#' [pk_diag_gof()]. The estimates do not need that assumption. The likelihood is of the visits
+#' that were made, and stopping on what earlier visits showed does not change it. MacKenzie and
+#' Royle (2005) call this a removal design, and note that its data leave less to tell variation
+#' in detection from.
 #'
 #' # Was it here?
 #'
