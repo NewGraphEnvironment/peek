@@ -723,8 +723,10 @@ measured in #18's review.
 
 - **`one_sample`.** With one sample a site the data hold how often a site shows a positive,
   which is psi times theta, and nothing that separates the two. The product is recovered
-  (-0.000, Monte Carlo error 0.002). The two starts agree and leave psi equal to theta, so
-  psi reads +0.043 and theta -0.057. `sites_resampled` fails on every fit, the Hessian check on
+  (-0.000, Monte Carlo error 0.002). The split is where the search happened to stop: the
+  start of zeros treats psi and theta alike and ends with the two equal, the start from the
+  data ends elsewhere at the same likelihood, and a tie keeps the first. So psi reads +0.043
+  and theta -0.057. `sites_resampled` fails on every fit, the Hessian check on
   0.994 and `standard_errors` on 0.844. p is told apart by the replicates and meets the bar.
 - **`theta_high`.** theta is flagged at its boundary in 0.316 of fits, which then report no
   interval for it: coverage 0.617 over all fits and 0.902 among the rest, with a bias of -0.002
@@ -841,18 +843,28 @@ kept because the gate chose it and it costs one more search.
 
 It matters where the search stops short from either start. With `psi ~ x + I(x^2)` and x drawn
 around 30, of 120 surveys the data's start ended more than 0.001 ahead in 21 and the start of
-zeros in 25, by up to 0.24 and 0.35 in log-likelihood, each time with convergence code 0 and no
-check failing. The rule keeps the better end; it does not find the top. Two of those surveys
-are a test, and the problem is #40. Measured by hand on 2026-11-18; the code is in #11's
-findings, archived under `planning/archive/`.
+zeros in 25, by up to 0.24 and 0.35 in log-likelihood. The rule keeps the better end; it does
+not find the top. The checks say so: the kept fit fails the Hessian check and has a standard
+error it could not compute in 120 of the 120, and the optimiser's own check in 17. With the
+covariate centred, or written `poly(x, 2)`, 6 of 60 fits fail a check, each on a fitted
+occupancy that is stuck. Two of the surveys are a test, and what to do for a covariate far from zero is
+#40. Measured by hand on 2026-11-18; the code is in #11's findings, archived under
+`planning/archive/`.
+
+An earlier draft of this paragraph, and #40 as first filed, said these fits passed every check.
+That was assumed, not measured; the fourth review round ran the checks and found it false.
 
 ### What this does not show for multi-scale occupancy
 
-- **The corners of the rule.** Each floor of the rule is exercised alone: the designs with 39
-  and 40 sites have a site detection of 0.97 or more, and the one at 0.84 has 60 sites. The
-  plan review's probe, with its own likelihood, put a survey of 35 sites and site detection
-  0.81 at a psi bias of +0.018 and a site-state bias of +0.037. So a survey can meet the rule
-  and miss the bar where two floors meet. Not measured with peek's code.
+- **The corners of the rule.** The standard designs come near three of the rule's floors: the
+  number of sites (39 and 40), the low end of theta (0.15) and site detection (0.84), the last
+  two in one design of 60 sites. None is near the floor on sites and the floor on detection at
+  once: the designs with 39 and 40 sites have a site detection of 0.97 or more. The plan
+  review's probe, with its own likelihood, put a survey of 35 sites and a site detection near
+  0.8 at a psi bias of +0.018 and a site-state bias of +0.037. So a survey can meet the rule
+  and miss the bar where those two floors meet. Not measured with peek's code. psi is 0.5 in
+  every design, and no design is near the high end of theta or the floors on sample detection
+  and on sites sampled twice.
 - **A stuck fitted value for theta or p**, and **a replicate covariate held to the bar.** The
   tests have surveys of each; no recovery design does.
 - **A species that arrives or leaves between samples, and a positive from contamination.**

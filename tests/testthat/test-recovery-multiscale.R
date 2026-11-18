@@ -202,8 +202,9 @@ test_that("one sample a site: only the product of psi and theta is estimated, an
   expect_gte(flag_share(r, "standard_errors"), 0.7)
   s <- r$summary
   row <- function(k) s[s$parameter == k, ]
-  # the product is recovered, measured +0.000 (standard error 0.002); the search from two
-  # starts that agree leaves psi and theta equal, so neither is its own truth: +0.044, -0.056
+  # the product is recovered, measured +0.000 (standard error 0.002); the start of zeros treats
+  # psi and theta alike and ends with the two equal, and a tie with the other start keeps it,
+  # so neither is its own truth: +0.044, -0.056
   expect_lt(abs(row("psi x theta")$bias), 0.01)
   expect_gt(row("psi")$bias, 0.03)
   expect_lt(row("theta")$bias, -0.04)

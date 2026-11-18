@@ -99,3 +99,58 @@ It matters where the search stops short from either start: with psi ~ x + I(x^2)
 | `unmarked::vcov(m)` on a `goccu()` fit fails with "length of 'dimnames' [1] not equal to array extent" after `m@nllFun()` has been called at other parameter values | Read the standard errors before probing the objective (the TMB rule in `code-check-r.md`) |
 | `no applicable method for 'gof_statistic'` when a test calls `peek:::gof_statistic()` | The S3 methods were not registered: `devtools::document()` after adding `#' @export` to a method |
 | Mutation rows `history-no-replicate`, `history-replicate-start` and `history-empty-type` no longer matched their source once after `replicate = TRUE` landed | Re-pointed each at a piece of source only its own branch has |
+
+## Correction, 2026-11-18T19:45Z: the uncentred quadratic fits do fail checks
+
+The paragraph under "The two starts" says those fits stopped "each time with convergence code 0" and "with no check failing". Neither was measured when it was written: the scan read each search's value and code from `optim()` alone and never ran the fit's checks. The fourth code-check round ran them, and it is false. Reproduced here on the same 120 surveys (seeds 1 to 120, 150 sites, 3 samples, 3 replicates, `psi ~ x + I(x^2)`, x ~ N(30, 1)): the kept fit fails a check in 120 of 120 (`hessian` 120, `standard_errors` 120, `optimiser` 17, `boundary_fitted` 6), and its convergence code is not 0 in 17. On 60 of those surveys, with `poly(x, 2)` or with x centred first, 6 fail a check; with x ~ N(10, 1), 5 of 60; with `psi ~ x` and x ~ N(30, 1), 0 of 60.
+
+So the checks do their work on this design. What is left for #40 is narrower: a polynomial of a covariate far from zero costs a fit its standard errors, and nothing tells the reader that centring it is the remedy.
+
+## The code for the hand measurements of the two starts
+
+Run from the package root at the branch's `e87e84e` to `aa44897`, with `Rscript <file>`. The first scans six weak or unscaled settings, 150 surveys each; the second the quadratic at three centres, 120 surveys each.
+
+```r
+pkgload::load_all(quiet = TRUE)
+try_one <- function(y, psi = ~1, theta = ~1, p = ~1, site = NULL, sample = NULL, replicate = NULL) {
+  d <- peek:::multiscale_data(y, psi, theta, p, site, sample, replicate); lay <- peek:::multiscale_layout(d$y)
+  run <- function(start) tryCatch(stats::optim(start, peek:::multiscale_nll, peek:::multiscale_gradient, d = d, layout = lay, method = "BFGS", control = list(maxit = 1000, reltol = 1e-12)), error = function(e) list(value = Inf, convergence = -1))
+  a <- run(rep(0, length(unlist(d$index)))); b <- run(peek:::multiscale_start(d, lay))
+  c(default = a$value, data = b$value, code_a = a$convergence, code_b = b$convergence)
+}
+scan <- function(label, make, n = 150) { wins <- 0; loses <- 0; first <- NA; codes <- 0
+  for (seed in seq_len(n)) { set.seed(seed); r <- do.call(try_one, make())
+    if (r[["data"]] < r[["default"]] - 1e-3) { wins <- wins + 1; if (is.na(first)) first <- seed }
+    if (r[["default"]] < r[["data"]] - 1e-3) loses <- loses + 1
+    codes <- codes + (r[["code_a"]] != 0) }
+  cat(sprintf("%-28s data start wins %3d, default wins %3d of %d; default code != 0 in %d; first win at seed %s\n", label, wins, loses, n, codes, first)) }
+scan("low_p", function() list(y = pk_sim_multiscale(40, 5, 3, psi = 0.5, theta = 0.6, p = 0.15)))
+scan("very weak", function() list(y = pk_sim_multiscale(60, 12, 2, psi = 0.5, theta = 0.05, p = 0.3)))
+scan("psi ~ x + x^2, x ~ N(10,1)", function() { x <- rnorm(150, 10, 1); list(y = pk_sim_multiscale(150, 3, 3, psi = plogis(1.5 * (x - 10)), theta = 0.6, p = 0.6), psi = ~ x + I(x^2), site = data.frame(x = x)) })
+scan("theta ~ ml, ml ~ 1000", function() { ml <- matrix(runif(400, 500, 2000), 100, 4); list(y = pk_sim_multiscale(100, 4, 3, psi = 0.6, theta = plogis(-2 + 0.002 * ml), p = 0.6), theta = ~ml, sample = list(ml = ml)) })
+scan("p ~ temp, temp ~ 300", function() { temp <- array(rnorm(1200, 300, 5), c(100, 4, 3)); list(y = pk_sim_multiscale(100, 4, 3, psi = 0.6, theta = 0.6, p = plogis(0.1 * (temp - 300))), p = ~temp, replicate = list(temp = temp)) })
+scan("psi 0.95 theta 0.2 p 0.2", function() list(y = pk_sim_multiscale(60, 4, 2, psi = 0.95, theta = 0.2, p = 0.2)))
+```
+
+```r
+pkgload::load_all(quiet = TRUE)
+for (centre in c(10, 30, 100)) { gaps <- numeric()
+  for (seed in 1:120) { set.seed(seed); x <- rnorm(150, centre, 1); y <- pk_sim_multiscale(150, 3, 3, psi = plogis(1.5 * (x - centre)), theta = 0.6, p = 0.6)
+    d <- peek:::multiscale_data(y, ~ x + I(x^2), ~1, ~1, data.frame(x = x), NULL, NULL); lay <- peek:::multiscale_layout(d$y)
+    run <- function(start) tryCatch(stats::optim(start, peek:::multiscale_nll, peek:::multiscale_gradient, d = d, layout = lay, method = "BFGS", control = list(maxit = 1000, reltol = 1e-12))$value, error = function(e) NA)
+    gaps[seed] <- run(rep(0, 5)) - run(peek:::multiscale_start(d, lay)) }
+  cat("centre", centre, ": data ahead by >1e-3 in", sum(gaps > 1e-3, na.rm = TRUE), "; by >0.1 in", sum(gaps > 0.1, na.rm = TRUE), "; default ahead >1e-3 in", sum(gaps < -1e-3, na.rm = TRUE), "; NA", sum(is.na(gaps)), "; largest", round(max(gaps, na.rm = TRUE), 3), "at seed", which.max(gaps), "; most negative", round(min(gaps, na.rm = TRUE), 3), "\n") }
+```
+
+And the 400 `theta_high` surveys, with the same two searches (`planning` scratch script `measure2.R`, its last block):
+
+```r
+found <- 0
+for (seed in 1:400) { set.seed(seed); y <- pk_sim_multiscale(40, 5, 3, psi = 0.5, theta = 0.97, p = 0.6)
+  d <- peek:::multiscale_data(y, ~1, ~1, ~1, NULL, NULL, NULL); lay <- peek:::multiscale_layout(d$y)
+  run <- function(start) stats::optim(start, peek:::multiscale_nll, peek:::multiscale_gradient, d = d, layout = lay,
+                                      method = "BFGS", control = list(maxit = 1000, reltol = 1e-12))
+  a <- run(rep(0, 3)); b <- run(peek:::multiscale_start(d, lay))
+  if (b$value < a$value - 1e-3) found <- found + 1 }
+found # 0
+```
