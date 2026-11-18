@@ -65,24 +65,24 @@ argument" moves to the new issue.
 
 ## Phase 1: Tests, shown red
 
-- [ ] `tests/testthat/test-pk_diag_gof.R`: `occupancy_stopped()` against small histories written
+- [x] `tests/testthat/test-pk_diag_gof.R`: `occupancy_stopped()` against small histories written
       out by hand: the stopping pattern (true); the pattern with other visits missing too
       (true); one site visited after its first detection (false); nothing missing (false);
       visits missing only where nothing was detected (false); no detection (false); every first
       detection on the last occasion (false)
-- [ ] the row for a stopped survey: `check` `gof`, `value` and `pass` `NA`, `limit` kept, a
+- [x] the row for a stopped survey: `check` `gof`, `value` and `pass` `NA`, `limit` kept, a
       note that starts `not run` and says the visits not made are taken as fixed in advance;
       `.Random.seed` unchanged by the call, so no survey was simulated; `nsim = 0` keeps its
       own note; `print()` shows the note and "1 check not run"
-- [ ] the existing test with a quarter of visits missing at random also asserts the check ran
+- [x] the existing test with a quarter of visits missing at random also asserts the check ran
       on every one of its 20 surveys (no `NA` p-value)
-- [ ] `tests/testthat/test-recovery-occupancy.R`: the scenarios are five, `stops` among them
+- [x] `tests/testthat/test-recovery-occupancy.R`: the scenarios are five, `stops` among them
       with `stop = TRUE` and the other four `FALSE`; of 40 surveys of `stops` none is rejected
       and none is run; the other three counts unchanged (0, 15 and 4 of 40); and over 200
       surveys drawn from each of the twelve recovery designs the pattern never shows
-- [ ] `tests/testthat/test-recovery-bundle.R`: `stop` joins the fields held to the scenarios,
+- [x] `tests/testthat/test-recovery-bundle.R`: `stop` joins the fields held to the scenarios,
       and `bundle$gof$ran` is 0 for `stops` and the number of surveys for the rest
-- [ ] run them and record the red: today the `stops` surveys are run and rejected
+- [x] run them and record the red: today the `stops` surveys are run and rejected
 
 ## Phase 2: The check says when it does not apply
 
