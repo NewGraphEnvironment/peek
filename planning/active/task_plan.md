@@ -121,17 +121,19 @@ Reordered by the plan review (findings 1 and 3): the code is finished and review
 long runs, the logged run is committed before the mutation run, which stops unless the suite
 passes clean at its commit.
 
-- [ ] `data-raw/recovery_run.R`: per scenario, `stop` and `ran` (surveys whose check ran);
+- [x] `data-raw/recovery_run.R`: per scenario, `stop` and `ran` (surveys whose check ran);
       `rejected` and `median_p` are over those, and `NA` where none ran, as #22 set for a check
       no fit ran; the log line says so. Shown red by hand, since no mutation row reaches a
       script (finding 8)
-- [ ] `data-raw/recovery_tables.R`: the `gof` table shows `not run` for such a row
-- [ ] `data-raw/recovery_mutate.R`, four rows (finding 8): the skip never fires
+- [x] `data-raw/recovery_tables.R`: the `gof` table shows `not run` for such a row
+- [x] `data-raw/recovery_mutate.R`, four rows (finding 8): the skip never fires
       (`gof_skip.pk_occupancy` returns `NULL`); the pattern read as any missing visit, planted
       inside `occupancy_stopped()`; `gof_skip.default` gives a reason for every fit;
       `recovery_gof_simulate()` ignores `stop`. Each names the tests that must notice it
-- [ ] `NEWS.md`: one line for #21 (moved from Phase 4, so the code review reads it)
-- [ ] file the new issue (draft below, with the two edges measured for findings 5 and 6), and
+      (six rows landed: two more plant the two other readings of the rule, a stopping rule
+      only where no other visit is missing, and one read where no occasion was left)
+- [x] `NEWS.md`: one line for #21 (moved from Phase 4, so the code review reads it)
+- [x] file the new issue (draft below, with the two edges measured for findings 5 and 6), and
       attach it to the `track:detection` umbrella (moved from Phase 5: nothing cites its number
       before it exists)
 - [ ] `lintr::lint_package()` adds no lint against `origin/main`; `pkgdown::check_pkgdown()`;

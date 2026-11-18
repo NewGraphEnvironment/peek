@@ -35,4 +35,13 @@
   sources of variation in detection probability" (p. 1112). Cited for that, not for more
 - Filed #38 (the argument that names a stopping rule), attached to the `track:detection`
   umbrella; #21's body carries its `## Decisions`
-- Next: Phase 3
+- Phase 3, the scripts: `recovery_run.R` logs `stop` and `ran` per scenario and gives a
+  scenario the check ran on none of no rate; `recovery_tables.R` prints `not run` for it; six
+  mutation rows; NEWS. The logged run's goodness-of-fit block was dry-run in memory at 4
+  surveys a scenario and its table round-tripped through a CSV (`ran` 4, 4, 4, 4, 0; the last
+  row's rates empty). Its red by hand follows the logged run, against the bundle's test
+- Lint against `origin/main`, per file, linter and line: two new. One line over 120 characters
+  in `recovery_mutate.R`, wrapped. One `object_usage_linter` on `occupancy_after_detection()`,
+  which lintr resolves against the installed package and which is new on this branch: it goes
+  when the branch is installed for the article, and is re-read then
+- Next: `/code-check branch` on the code, then the logged run

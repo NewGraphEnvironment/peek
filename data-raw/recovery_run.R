@@ -124,6 +124,9 @@ if (!is.null(states)) {
 # How often the goodness-of-fit check rejects at 0.05: under the model that was fitted (it
 # should be near 0.05), under detection that differs among sites, and under broken closure.
 # The scenarios are the package's (`recovery_gof_occupancy()`), which the tests use too.
+# A fit whose check was not run has no p-value (visits that stop at a detection, peek#21). The
+# rates are over the surveys the check ran on, counted in `ran`, and a scenario it ran on none
+# of has no rate: not a rate of 0, which would read as a check that ran and never rejected.
 gof_scenarios <- if (model == "occupancy") get("recovery_gof_occupancy", ns)() else list()
 gof_simulate <- get("recovery_gof_simulate", ns)
 gof <- NULL
@@ -136,15 +139,26 @@ if (model == "occupancy") {
       d <- pk_fit_occupancy(gof_simulate(s), nsim = gof_nsim)$diagnostics
       d$value[d$check == "gof"]
     }, numeric(1))
+    run <- p_values[!is.na(p_values)]
     out <- data.frame(
       model = model, scenario = k, what = s$what, sites = s$sites, visits = s$visits, psi = s$psi,
-      p = paste(format(s$p, trim = TRUE), collapse = ", "), turnover = s$turnover,
-      datasets = gof_datasets, nsim = gof_nsim, rejected = mean(p_values < 0.05), median_p = stats::median(p_values)
+      p = paste(format(s$p, trim = TRUE), collapse = ", "), turnover = s$turnover, stop = s$stop,
+      datasets = gof_datasets, nsim = gof_nsim, ran = length(run),
+      rejected = if (length(run)) mean(run < 0.05) else NA_real_,
+      median_p = if (length(run)) stats::median(run) else NA_real_
     )
     cat(sprintf("\ngof: %s (%d sites, %d visits, psi %s, p %s, turnover %s)\n", s$what, s$sites, s$visits,
                 format(s$psi), out$p, format(s$turnover)))
-    cat(sprintf("   rejected at 0.05 in %.3f of %d surveys, median p %.2f, %.0f s\n", out$rejected, gof_datasets,
-                out$median_p, as.numeric(difftime(Sys.time(), t0, units = "secs"))))
+    seconds <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
+    if (length(run) == gof_datasets) {
+      cat(sprintf("   rejected at 0.05 in %.3f of %d surveys, median p %.2f, %.0f s\n", out$rejected, gof_datasets,
+                  out$median_p, seconds))
+    } else if (length(run)) {
+      cat(sprintf("   the check ran on %d of %d surveys: rejected at 0.05 in %.3f of those, median p %.2f, %.0f s\n",
+                  length(run), gof_datasets, out$rejected, out$median_p, seconds))
+    } else {
+      cat(sprintf("   the check was not run on any of %d surveys, %.0f s\n", gof_datasets, seconds))
+    }
     out
   }))
 }
