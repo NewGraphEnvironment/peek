@@ -153,4 +153,14 @@
 - A readability pass of the article's new passage was made on the rendered page before the
   rounds (the lead-in to the table moved below the new paragraph) and its text is as rendered
   then: no round changed the article
-- Next: the alignment check on a clean tree; archive; the PR
+- The alignment check on the tree as committed, at `1a6b6c9`: PASS, and its log says so
+- The rendered article sent to the owner as a file for review on a phone (rendered from the
+  scratch library's install of the branch; the article has not changed since)
+- `research/recovery.md` keeps the plan probe's result (the rule simulated: 2 of 60 sound
+  surveys rejected, 1 of 60 with detection of 0.6 and 0.1), and `CLAUDE.md` says the mutation
+  table is run after the logged run's bundle is committed
+- `origin/main` has not moved since the branch was cut (`9d854e8`). #35's branch, in another
+  session, edits `data-raw/recovery_run.R`, `data-raw/recovery_tables.R`, `research/recovery.md`,
+  `tests/testthat/test-recovery-bundle.R` and `planning/active/`: whichever merges second
+  merges `main` in and re-runs the logged run
+- Archived; the PR is next

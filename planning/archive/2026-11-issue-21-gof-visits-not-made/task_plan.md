@@ -155,7 +155,7 @@ passes clean at its commit.
       number or word read from the bundle is held by a `stopifnot()` (`stop`, `ran`, the `NA`
       rate), and each guard is shown red by hand
 - [x] install the branch, render the article, read the page at its published width
-- [ ] the rendered article offered for review on a phone when the PR opens
+- [x] the rendered article offered for review on a phone when the PR opens
 
 ## Phase 5: Research, and the issues that read it
 
@@ -185,8 +185,8 @@ passes clean at its commit.
 
 - [x] `devtools::test()` passes; `devtools::check()`
 - [x] `/code-check branch` clean: the code in Phase 3, the rest in Phase 5
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive`, then `/gh-pr-push`
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive`, then `/gh-pr-push`
 
 How each change is proved:
 
