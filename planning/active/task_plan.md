@@ -193,10 +193,10 @@ that misses the bar goes to the owner with its numbers; no limit moves.
       directory's README): fit time at 23 samples beside `goccu()`'s at 8, 12 and 16, and the
       23-sample comparison run once if the installed unmarked has the new likelihood, logged as
       not run otherwise.
-- [ ] `data-raw/recovery_tables.R` and `research/recovery.md`: the multi-scale section (inside
+- [x] `data-raw/recovery_tables.R` and `research/recovery.md`: the multi-scale section (inside
       the range, outside it, the two states, goodness of fit, the starts, the stopping rule,
       the gated test), and the header line.
-- [ ] #21's body: the check's rejection rate on `stop_after_positive` for this model.
+- [x] #21's body: the check's rejection rate on `stop_after_positive` for this model.
 
 ## Phase 8: Each guard shown red
 
@@ -241,6 +241,10 @@ choice in `pk_fit_multiscale()` and `pk_sim_multiscale()` has a row and a verdic
 only, and this model's own choices (its statistic, its second state, its starts) are unread.
 
 ## Owed at the end (reported, done after merge)
+
+- [ ] With #21, by whichever merges second: `gof_skip.pk_multiscale` for a sample whose replicates stop at
+      its first positive (#21's generic is not on `main`); the scenario `stops`, the research section and the
+      article change with it. In both issue bodies.
 
 - [ ] Show the 23-sample gated test red, once an unmarked release newer than 1.5.2 is installed.
 - [ ] #27's step 4 ("With #11: the array from `pk_history_build()`") ticked in its body at the merge.

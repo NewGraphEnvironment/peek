@@ -41,4 +41,7 @@
 - Goodness of fit at full size (200 surveys, 99 simulations): 0.045 rejected where the model holds, 1.000 where p differs among samples, 0.020 where theta differs among sites, 1.000 under the stopping rule with the model true. Starts: 0 of 2,000 kept from the data on each standard design
 - Fit time (`data-raw/logs/multiscale_time/20261118_multiscale_time_goccu.txt`, at `445f2ec`): peek 0.015, 0.023, 0.026 and 0.035 s at 8, 12, 16 and 23 samples a site; `goccu()` 1.5.2 0.4, 1.7 and 35.8 s at 8, 12 and 16, and not run at 23
 - Bundle tests: 7 tests, 93 expectations, 0 failed
-- Next: the full mutation table (background), `recovery_tables.R` and the research section, #21's body, the article against the real bundle
+- `research/recovery.md` has its multi-scale section, its six tables written by `data-raw/recovery_tables.R` (14 tables rewritten, occupancy's eight unchanged)
+- Another session settled #21's gate today (15:51Z) and edited #11's body after this branch's baseline: the check is to be not run, with the reason, where the pattern is a stopping rule, through a fourth method `gof_skip`, and #11's body now says this model supplies its own. That generic is #21's and is not on `main`, so it cannot be built here. Written as work owed by whichever merges second into #11, #21 and #38, with the measurement (fit sound, check rejects 200 of 200)
+- `devtools::check()` running in the background since 18:31Z
+- Next: check's result, the article against the real bundle, then the full mutation table
