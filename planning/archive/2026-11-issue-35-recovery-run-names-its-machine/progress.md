@@ -168,5 +168,5 @@
 - Phase 7: "Each guard shown red" has the run. The rest of Phase 7 was written before the
   review of the branch, and its numbers were read against the final logs: none moved
 - Phase 8: archived as `planning/archive/2026-11-issue-35-recovery-run-names-its-machine/`;
-  PR #41 opened into `main` at 19:3x UTC, with the R&D line resolved from the tracking
+  PR #41 opened into `main` at 19:30 UTC, with the R&D line resolved from the tracking
   issues' titles
