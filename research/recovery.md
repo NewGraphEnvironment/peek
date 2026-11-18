@@ -410,7 +410,30 @@ none. Each got a row, and run with those two rows each test goes red
 (`20261117_02_recovery_mutate_occupancy_states-shape.txt`, at `a0ee327`). That leaves the seven
 above.
 
-Six of the new rows restore a guard whose input a later line then refuses in other words
+#11 added 97 rows: 91 for multi-scale occupancy (its simulator, each term of the likelihood
+and its gradient, the two starts, the designs built from the data the fit keeps, what the fit
+returns, both state tables with their gradients and the fitted values each is held to, its
+checks, its recovery designs and the truths they are held to), one for a state table that
+names its parameters row by row, and five for the history with replicates kept apart. Three of
+#2's history rows and #20's `state-boundary-kept` were re-pointed at source that had moved. At
+`801745d` on 2026-11-18 all 323 defects were noticed, in 187 minutes
+(`data-raw/logs/recovery_run/20261118_recovery_mutate_multiscale.txt`), and 263 of the suite's
+272 tests turned red. The 9 that did not are the seven above and two of this model's: that the
+same seed gives the same survey, for the reason occupancy's is on the list, and the comparison
+with `goccu()` at 23 samples, which unmarked 1.5.2 cannot run. That test is skipped, so it
+cannot be shown red until a release can run it. The script now takes a named list of the skips
+it expects and stops on any other, and on a test file in which no test ran.
+
+The rows were first run by id at `e87e84e`, before the logged runs, and one was not noticed:
+`ms-state-inputs-own`, an empty sample beside a positive one not held to its own theta and p.
+No survey in the tests had such a sample with a stuck detection behind it. A test was added
+with a replicate run by a method that never shows the DNA, and the row is noticed. That run
+also listed a test no row could turn red, that the kept fit is never worse than either start
+alone: its surveys were ones on which the two starts agree. It was dropped for the test on an
+uncentred quadratic, where they differ in each direction. Since the table ran, one comment in a
+test file changed (`d3ad896`); nothing under `R/` and no expectation did.
+
+Six of #2's rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no
 dates, two strings for `visit`). Their tests go red on the wording, and the input is refused
 either way. How #2's review got from "a row per guard" to "every documented behaviour tied

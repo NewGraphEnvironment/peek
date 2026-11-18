@@ -200,12 +200,12 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 8: Each guard shown red
 
-- [ ] Rows in `data-raw/recovery_mutate.R` for the simulator, the likelihood (each term of the
+- [x] Rows in `data-raw/recovery_mutate.R` for the simulator, the likelihood (each term of the
       product form, the two wrong terms peeking planted), the starts, each design matrix, both
       state tables and their gradients, the sample check, the statistic, the designs and the
       history array, each naming the tests that must notice. (Written and run by id in Phase 6,
       after the review; this box is the rows as they stand at the full run.)
-- [ ] The full run, logged; every row noticed; the list of tests no row turned red read, each
+- [x] The full run, logged; every row noticed; the list of tests no row turned red read, each
       with its reason in `research/recovery.md` (the gated test among them).
 
 ## Phase 9: The article
@@ -226,9 +226,9 @@ that misses the bar goes to the owner with its numbers; no limit moves.
       lists the models; `research/bayesian_alignment.md` only where a line cites code that moved.
 - [x] File the follow-up issue (draft below) and attach it to the umbrella's track. Filed as #39; and #40,
       found in the plan review: a fit can stop short of its maximum on an uncentred polynomial.
-- [ ] `devtools::document()`, `lintr` compared per file with `origin/main`,
+- [x] `devtools::document()`, `lintr` compared per file with `origin/main`,
       `pkgdown::check_pkgdown()`, `devtools::check()`, `data-raw/bayesian_alignment_check.R`.
-- [ ] `/code-check branch`; an `R/` fix after the logged runs re-runs them and the mutation table.
+- [x] `/code-check branch`; an `R/` fix after the logged runs re-runs them and the mutation table.
 - [ ] `git merge origin/main` if it moved; `/planning-archive` (Measurement and Evidence in
       its README); `/gh-pr-push`.
 
@@ -251,8 +251,8 @@ only, and this model's own choices (its statistic, its second state, its starts)
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (Phase 6's, then once over the branch with `/code-check branch`)
+- [x] Tests pass
+- [x] `/code-check` clean (Phase 6's, then once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
