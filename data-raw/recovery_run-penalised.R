@@ -143,7 +143,8 @@ for (p in c("peek", "unmarked")) cat(p, as.character(utils::packageVersion(p)), 
 cat("penalties (lambda = 1 / prior_sd^2):\n")
 print(penalties[c("prior_sd", "lambda", "source")], row.names = FALSE)
 # The machine: near the boundary, the sign of a Hessian eigenvalue close to zero can differ
-# between platforms (R/recovery.R), so a hard design's flags are a fact about this one.
+# between platforms (R/recovery.R), and a fit with no optimum stops where the search does
+# (`split`, peek#35), so a hard design's flags are a fact about this one.
 machine <- get("recovery_machine", ns)()
 for (k in names(machine)) cat(k, machine[[k]], "\n")
 cat("designs:", paste(names(designs), collapse = ", "), "\n")

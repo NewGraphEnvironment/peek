@@ -101,17 +101,17 @@ no number in any CSV changes.
       the five machine fields. A bundle with no `machine` stops the script; shown red by hand
       against `main`'s bundle
 - [x] Phase 1's `test-recovery.R` test passes; the bundle test stays red until Phase 5
-- [ ] After the plan review (`review-35.md`, 9a): `recovery_machine()` takes `home`, and a test
+- [x] After the plan review (`review-35.md`, 9a): `recovery_machine()` takes `home`, and a test
       holds its paths to it
-- [ ] After the review (7): a short run of the penalised script prints the five fields and
+- [x] After the review (7): a short run of the penalised script prints the five fields and
       writes nothing; its header in `progress.md`
-- [ ] After the review (16): `data-raw/recovery_run.R` prints one line when the bundle it is
+- [x] After the review (16): `data-raw/recovery_run.R` prints one line when the bundle it is
       about to replace names another machine, and the penalised run's "does not reproduce"
       stop prints this machine and the bundle's
 
 ## Phase 3: The cause, as a measurement that can be repeated
 
-- [ ] `data-raw/recovery_run-fits.R <model> <design> [other machine's output]`: fits the logged
+- [x] `data-raw/recovery_run-fits.R <model> <design> [other machine's output]`: fits the logged
       run's surveys of one design (same seed, same calls in the same order as
       `recovery_run()`), and prints a header (commit, machine) and one line a fit: start kept,
       optimiser code, each failed check, whether each quantity is covered, log-likelihood,
@@ -120,20 +120,20 @@ no number in any CSV changes.
       from different code (the digest), designs, seeds or counts of surveys, and a dirty tree;
       shown red by hand (review 12: by digest, not commit, so a later machine can be compared
       with today's output)
-- [ ] Guard, by hand: its counts for `split` on this Mac equal `recovery_run()`'s flags for the
+- [x] Guard, by hand: its counts for `split` on this Mac equal `recovery_run()`'s flags for the
       same seed (1894, 1317, 1898), so the script is fitting the surveys the logged run fits
-- [ ] Push the branch and make a detached worktree of it on the M4 (review 2: the script needs
+- [x] Push the branch and make a detached worktree of it on the M4 (review 2: the script needs
       this branch's `recovery_machine()`), under a login shell, with the locale and thread
       variables recorded (review 11)
-- [ ] Run it for `split` on both Macs at one commit; commit the comparison as
+- [x] Run it for `split` on both Macs at one commit; commit the comparison as
       `data-raw/logs/recovery_run/<yyyymmdd>_recovery_run-fits_occupancy_split.txt`, and the
       two per-fit outputs beside it (review 13: they are the comparison's only input, and an
       OS update makes today's unrepeatable)
-- [ ] Run it for one standard design (`camera_weeks`) and one whose fits sit at psi = 1
+- [x] Run it for one standard design (`camera_weeks`) and one whose fits sit at psi = 1
       (`low_p`, review 17b) the same way, to put a number on "identical on every other
       design"; a design whose two outputs are byte-identical is recorded by its checksum in
       the comparison log, and its outputs are not committed
-- [ ] The comments on why a hard design differs by platform (`R/recovery.R`, the penalised
+- [x] The comments on why a hard design differs by platform (`R/recovery.R`, the penalised
       script, `tests/testthat/test-recovery-bundle.R`): read against these runs and corrected
       only where they contradict them (moved here from Phase 7, review 1, so the review of
       Phase 4 sees them and nothing under `R/` is edited after a long run)

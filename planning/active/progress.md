@@ -24,4 +24,31 @@
   change marked with its finding. Two are more than wording: the fits script's per-fit
   outputs for `split` are committed (the approved plan kept them out), and `recovery_run.R`
   says so when the bundle it replaces was made on another machine
-- Next: the three additions to Phase 2, then Phase 3
+- Phase 2's additions (`1d4290a`): `recovery_machine(home = )` with a test of its paths; the
+  logged run's note when the bundle it replaces names another machine; both machines printed
+  at the penalised run's "does not reproduce" stop. The penalised script run short
+  (`5 hessian 100 camera_weeks`, 15:47 UTC): header prints the five fields, "nothing is
+  written", tree clean after
+- Phase 3: `data-raw/recovery_run-fits.R` (`300a16b`), which runs a design through
+  `recovery_run()` itself and prints a line as the harness asks for each fit's quantities, so
+  the guard is built in: its trailer is the run's own shares. Compare mode takes two outputs
+  and runs nothing (the plan had it fit and then compare)
+- The branch pushed at `300a16b` and cloned on the M4 into `/tmp/peek-35-run.6CkzmS/peek` (a
+  clone, not a worktree: nothing of the M4's own checkout is touched). Under `bash -lc` both
+  Macs have `LANG` and `LC_ALL` `en_US.UTF-8`, no thread variable and no `R_PROFILE_USER` set,
+  and `Sys.getlocale()` the same; the M4's `Rscript` is `/usr/local/bin/Rscript`
+- The three designs on both Macs, 15:50 to 16:01 UTC (M4: 20 to 40 s a design; here 2 to 6 min
+  under load). `split`: this Mac's trailer is 0.947, 0.6585, 0.949 and the M4's 0.949, 0.658,
+  0.948, the logged runs' numbers, so the lines are the logged run's fits. 579 of 2,000 fits
+  differ in a column (551 in the log-likelihood at 5 decimals, 148 by more than 0.001, 65 by
+  more than 0.01, the largest 0.49976; 421 in a coefficient at 4 figures; 248 in the estimate
+  of p, 23 by more than 0.001, the largest 0.00639; start 9, code 10, failed checks 11,
+  covered 2); 22 differ in a start, code, check or coverage. `camera_weeks` and `low_p`: the
+  two outputs are the same line for line (md5 `e32a8430...` and `0213ed19...`)
+- Shown red by hand, each exit 1: compare of two designs' outputs ("not of the same code,
+  design, seed and surveys"); an output with no `finished` line ("its run did not end"); a
+  run with `R/utils.R` edited ("commit the changes to R, DESCRIPTION, ... first")
+- The comments on why a hard design differs by platform: none is contradicted (`low_p`, the
+  psi = 1 design, is the same on both Macs, and the comments speak of another platform); each
+  gains the measured case of `split`
+- Next: Phase 4

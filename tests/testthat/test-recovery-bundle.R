@@ -84,7 +84,8 @@ test_that("the occupancy bundle was built from the designs, the fit and the chec
   then <- bundle$fingerprint
   expect_named(then, c("summary", "flags", "states", "diagnostics", "statistic", "gof"))
   # Standard designs only: a hard design's fits sit at psi = 1, where another platform flags a
-  # different share with nothing changed. A change of platform moves the last digits here; a
+  # different share with nothing changed, or have no optimum and stop elsewhere on another
+  # machine (`split`, peek#35). A change of platform moves the last digits here; a
   # change to a standard design's fit, or to a check a standard fit meets, moves the first. A
   # change only a hard design or a flagged fit exercises is the digest's to catch, above.
   expect_equal(now$summary, then$summary, tolerance = 1e-4)

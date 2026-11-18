@@ -194,6 +194,9 @@ states_summary <- function(x) {
 # designs are left out: their fits sit at psi = 1, where the sign of a Hessian eigenvalue near
 # -1e-7 decides whether a standard error is finite, so the same code gives different flag
 # shares on another platform, and the test would fail with nothing changed (peek#3, round 3).
+# Measured since on two machines with one R and one BLAS (peek#35): `low_p`, whose flagged fits
+# sit at psi = 1, came out the same fit for fit, and `split`, whose fits have no optimum and
+# stop where the search does, differed in 579 fits of 2,000 (research/recovery.md).
 recovery_fingerprint <- function(model, reps = 20, seed = 1) {
   designs <- recovery_designs(model)
   designs <- designs[vapply(designs, function(d) d$kind == "standard", logical(1))]
