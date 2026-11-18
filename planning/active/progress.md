@@ -48,4 +48,7 @@
 - The article renders against the real bundle from an install of the branch in a scratch library, every guard passing
 - One design's description read "1 samples". Corrected in `R/recovery-multiscale.R`, which the bundle is digested from, so the multi-scale logged run was made again at `0a4ab2f` (18:43:11Z to 19:05:55Z, digest `45f518bb80a0c34e9ef43f0cf24895fd`): the six CSVs differ from the first run by that one description, so every number was reproduced. Both logs are kept; the directory's README says which the bundle is from
 - Bundle tests pass (7 tests); `data-raw/bayesian_alignment_check.R` passes with both models' rows in the CSVs
-- Next: the full mutation table in the background, the pkgdown build, then Phase 10
+- The full mutation table started 2026-11-18T19:06Z at `801745d`, 323 rows, from a copy of the script; log `data-raw/logs/recovery_run/20261118_recovery_mutate_multiscale.txt`. Nothing under `R/`, `tests/` or the script changes while it runs
+- The branch at `801745d` installed to a scratch library; `pkgdown::build_article()` builds `multiscale` and `records` into a scratch site (no footnote marker, `noindex` on the page); `pkgdown::check_pkgdown()` finds no problem. The three figures were read at their rendered size
+- Review copy: https://claude.ai/artifact/PshhME71p16TgDR1BXu8to (vignettes/multiscale.Rmd, private to the owner)
+- Next: the mutation table's result and its paragraph in `research/recovery.md`, then the last checks, the archive and the pull request

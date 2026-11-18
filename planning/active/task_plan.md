@@ -210,19 +210,19 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 9: The article
 
-- [ ] `vignettes/multiscale.Rmd` in the order of `occupancy.Rmd`: what it estimates, one
+- [x] `vignettes/multiscale.Rmd` in the order of `occupancy.Rmd`: what it estimates, one
       simulated survey fitted (the three estimates, the checks, a sample covariate, the
       two-method model, both state tables), how close it comes, where it breaks. Every number
       from the bundle or the fit under a `stopifnot()`; sites, samples and true values from the
       designs' `facts`. Simulated data only; no client, project or course name.
-- [ ] `data-raw/vignette_bib.R`: the article and its literature, each DOI resolved first;
+- [x] `data-raw/vignette_bib.R`: the article and its literature, each DOI resolved first;
       `vignettes/multiscale.bib` written by it.
-- [ ] `_pkgdown.yml`: the article under Models. Site built locally; the rendered article read
+- [x] `_pkgdown.yml`: the article under Models. Site built locally; the rendered article read
       at phone width and sent for review before the pull request.
 
 ## Phase 10: To the pull request
 
-- [ ] `NEWS.md`; `CLAUDE.md` (two models built, the names that now exist); `README.md` if it
+- [x] `NEWS.md`; `CLAUDE.md` (two models built, the names that now exist); `README.md` if it
       lists the models; `research/bayesian_alignment.md` only where a line cites code that moved.
 - [x] File the follow-up issue (draft below) and attach it to the umbrella's track. Filed as #39; and #40,
       found in the plan review: a fit can stop short of its maximum on an uncentred polynomial.
