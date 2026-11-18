@@ -89,31 +89,31 @@ argument" moves to the new issue.
 The plan review moved the scenario here from Phase 3 (finding 2: the row's test draws its
 survey from it) and added two hand cases (finding 7).
 
-- [ ] `R/recovery-occupancy.R`: `stop` on every scenario of `recovery_gof_occupancy()`, the
+- [x] `R/recovery-occupancy.R`: `stop` on every scenario of `recovery_gof_occupancy()`, the
       fifth scenario `stops`, last, and `recovery_gof_simulate()` applying the rule (no visit to
       a site after its first detection) when `stop` is true. `stop = FALSE` goes on the
       continuation line of `differs`: its first line is an anchor of the alignment check and
       the source of a mutation row (finding 9)
-- [ ] `R/pk_diag_gof.R`: generic `gof_skip(fit)` with `gof_skip.default` returning `NULL`;
+- [x] `R/pk_diag_gof.R`: generic `gof_skip(fit)` with `gof_skip.default` returning `NULL`;
       `pk_diag_gof()` returns `diagnostics_row("gof", NA_real_, alpha, NA, paste0("not run: ", why))`
       after the `nsim == 0` branch and before any statistic
-- [ ] `R/pk_fit_occupancy.R`: `occupancy_stopped(y)` (the visit of each site's first detection;
+- [x] `R/pk_fit_occupancy.R`: `occupancy_stopped(y)` (the visit of each site's first detection;
       true when some cell lies after one and none of those cells is a visit made) and
       `gof_skip.pk_occupancy()` beside the other three methods
-- [ ] two more hand cases: the smallest history that shows the pattern, and a row with every
+- [x] two more hand cases: the smallest history that shows the pattern, and a row with every
       visit missing
-- [ ] roxygen, `?pk_diag_gof`: what the check assumes of the visits not made (fixed before the
+- [x] roxygen, `?pk_diag_gof`: what the check assumes of the visits not made (fixed before the
       survey, or lost for reasons that have nothing to do with what was seen), what a
       stop-after-detection protocol does to it, that the row is then not run, and the two edges
       the review measured (findings 5 and 6): the pattern is read from the history, so a survey
       that plans fewer visits at some sites and has few detections can show it, and one site
       visited again after a detection is enough for the check to run; `@return` names the
       not-run note. No line of code uses the word the alignment check counts (finding 10)
-- [ ] roxygen, `?pk_fit_occupancy`, under Diagnostics: the same in two sentences, and that the
+- [x] roxygen, `?pk_fit_occupancy`, under Diagnostics: the same in two sentences, and that the
       estimates are fitted from the same likelihood whichever way a visit came to be skipped,
       cited to MacKenzie and Royle (2005), DOI resolved and the paper read before it is written
-- [ ] `devtools::document()`; `CLAUDE.md`, "The pattern every model follows": the fourth method
-- [ ] Phase 1's tests pass, apart from the bundle's, which wait on the logged run
+- [x] `devtools::document()`; `CLAUDE.md`, "The pattern every model follows": the fourth method
+- [x] Phase 1's tests pass, apart from the bundle's, which wait on the logged run
 
 ## Phase 3: The scenario, and the evidence logged
 

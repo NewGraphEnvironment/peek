@@ -148,6 +148,11 @@ test_that("a stopping rule is read from the history: no visit after any site's f
   expect_false(stopped(h(c(0L, 0L, 1L), c(0L, NA, 1L), c(0L, 0L, 0L))))
   # one visit a site
   expect_false(stopped(matrix(c(1L, 0L, 1L), 3, 1)))
+  # the smallest history that shows it: one site is enough
+  expect_true(stopped(h(c(1L, NA), c(0L, 0L))))
+  # a site with no visit at all changes nothing, either way
+  expect_true(stopped(h(c(1L, NA), c(NA, NA), c(0L, 0L))))
+  expect_false(stopped(h(c(1L, 0L), c(NA, NA), c(0L, 0L))))
 })
 
 test_that("where visits stopped at a detection the check is not run, and its row says why", {

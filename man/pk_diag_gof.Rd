@@ -17,7 +17,8 @@ was not run.}
 \value{
 A data frame with one row and the columns of \code{fit$diagnostics}: \code{check},
 \code{parameter}, \code{value} (the p-value), \code{limit} (\code{alpha}), \code{pass} and \code{note} (the statistic,
-c-hat and the number of simulated surveys).
+c-hat and the number of simulated surveys). Where the check was not run, \code{value} and
+\code{pass} are \code{NA} and \code{note} says why.
 }
 \description{
 Asks whether the data look like data the fitted model could have produced. A statistic
@@ -36,6 +37,20 @@ simulated surveys; a value well above 1 is overdispersion.
 The check has little power to see some failures. Simulation shows that a state that
 changes between visits can pass it (see the occupancy article), so passing is not proof
 that the model's assumptions hold.
+
+A simulated survey is given the data's own visits that were not made. So the check takes
+those as fixed before the survey began, or lost for reasons that have nothing to do with
+what was seen. A protocol that stops visiting a site once the species is found there breaks
+that: the real sites stopped because of a detection, and the simulated ones stop where the
+real ones did, whatever they detected. The check then fails surveys the model fits. Where no
+site was visited after its first detection, and some site had an occasion left, an occupancy
+fit's check is therefore not run, and its \code{note} says so.
+
+That pattern is read from the history, and it is not the protocol. A survey that planned
+fewer visits at some sites and has few detections can show it with no stopping rule, and
+then has no check either. And one site visited again after a detection is enough for the
+check to run, and to fail a survey that otherwise stopped. The estimates are fitted the
+same way in every case: see \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}}.
 
 The simulated surveys use R's random number generator, so call \code{\link[=set.seed]{set.seed()}} first for a
 p-value that can be reproduced.

@@ -23,4 +23,16 @@
   half its sites once (psi 0.3, p = 0.3), and one site visited again after a detection hides
   it (12 of 12 run and rejected). Both go in the documentation, the new issue and the final
   report
-- Next: Phase 2
+- Phase 2: the scenario `stops`, `occupancy_stopped()`, `gof_skip` and its two methods, the
+  documentation of `pk_diag_gof()` and `pk_fit_occupancy()`, the pattern line in `CLAUDE.md`.
+  `test-pk_diag_gof.R` passes whole; `test-recovery-occupancy.R` passed whole but for one
+  assertion of the new test that compared an integer `dim()` with a double, fixed and re-run
+  green (21 expectations). Of 40 `stops` surveys the check ran on none; the other three counts
+  are as they were. The bundle's tests wait on the logged run
+- MacKenzie and Royle (2005) read in the PDF before it was cited: it names the design that
+  halts at a first detection a removal design, gives occupancy's variance under it, and says
+  its data "provide less flexibility for modelling, particularly for exploring potential
+  sources of variation in detection probability" (p. 1112). Cited for that, not for more
+- Filed #38 (the argument that names a stopping rule), attached to the `track:detection`
+  umbrella; #21's body carries its `## Decisions`
+- Next: Phase 3

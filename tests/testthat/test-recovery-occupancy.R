@@ -315,7 +315,7 @@ test_that("the stopping rule is applied to a scenario that names it, and to no o
   scenarios <- peek:::recovery_gof_occupancy()
   set.seed(62)
   y <- peek:::recovery_gof_simulate(scenarios$stops)
-  expect_identical(dim(y), c(scenarios$stops$sites, scenarios$stops$visits))
+  expect_identical(dim(y), as.integer(c(scenarios$stops$sites, scenarios$stops$visits)))
   first <- apply(y, 1, function(r) which(r == 1)[1])
   after <- col(y) > first
   after[is.na(after)] <- FALSE
