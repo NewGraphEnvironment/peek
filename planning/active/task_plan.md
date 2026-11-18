@@ -146,7 +146,8 @@ no number in any CSV changes.
       (four rows: the helper's test has one of its own, `home-neighbour`)
 - [x] `lintr` compared per file against `origin/main`; `devtools::document()` writes nothing;
       `devtools::test()` passes but for the bundle tests the logged run is owed to
-- [ ] `/code-check branch`, three rounds at least; fixes land as commits
+- [x] `/code-check branch`, three rounds at least; fixes land as commits (four rounds, ended
+      on an enumeration of 47 places: `progress.md`)
 - [ ] `git merge origin/main`
 
 ## Phase 5: The logged run, on the M4

@@ -42,7 +42,8 @@ fit_line <- function(i, fit, t) {
   failed <- key[!is.na(diag$pass) & !diag$pass]
   covered <- !is.na(t$lower) & !is.na(t$upper) & t$lower <= t$truth & t$truth <= t$upper
   paste(
-    i, fit$convergence$start, fit$convergence$code, if (length(failed)) paste(failed, collapse = ", ") else "none",
+    sprintf("%d", i), fit$convergence$start, sprintf("%d", fit$convergence$code),
+    if (length(failed)) paste(failed, collapse = ", ") else "none",
     paste(ifelse(covered, "yes", "no"), collapse = ", "), sprintf("%.5f", fit$loglik),
     paste(sprintf("%.4g", fit$coefficients$estimate), collapse = ", "),
     paste(sprintf("%.5f", t$estimate), collapse = ", "),

@@ -81,8 +81,42 @@
     surveys"); another lines digest; a CSV edited and uncommitted ("commit the changes
     to ..."); a line cut to three fields (the read stops); a fit numbered 6.7; a
     log-likelihood of `x`. Whole outputs still compare to 579 and 22
-  - Round 3 spawned 16:37 UTC, asked for the mechanism and every place it reaches
+  - Round 3 (16:37 to 16:50 UTC, at `6b3e32c`): no bug; 5 fragile, 3 inside round 2's fix. It
+    named the mechanism (a claim about a whole, held by a hand-kept list of parts written
+    apart from the code that reads or prints) and listed 36 places it reaches: 26 held, 6 did
+    not, 1 fired late, 3 agreed with nothing holding them. Closed in `e630e50` by taking the
+    second list away: a checksum of the lines; the logged rows from the bundle; the code, R,
+    unmarked and machine each held to the bundle; the lines tallied to the harness's shares;
+    every header line shown; `load_all(helpers = FALSE)` and `NAMESPACE`, `data` named in all
+    three run scripts; the tables script holding its bundle to the CSVs
+  - Round 4 (16:54 to 17:10 UTC, at `e630e50`): walked the 36 (34 hold, 0 do not, 2 no longer
+    apply) and added 11: 2 did not hold, both inside round 3's fix (the checksum covered the
+    fit lines and not the `#` lines; the tables script held 2 of the 6 CSVs), 3 agreed
+    unguarded, 6 held. Closed in `cd4579a` and the commit after it: the last line is a
+    checksum of every line before it; all six CSVs are held, and a seventh source stops the
+    script; every field the bundle records is compared by name and an unknown one stops the
+    run; every number in a line is written by `sprintf()`
+  - Shown red by hand at `cd4579a`, each exit 1: a `# cpu` line, a `# share` line and the
+    logged-rows sentence edited, an estimate cut, the checksum line gone, a line added after
+    it (all: "its last line is not the checksum of the lines before it"); in a scratch copy,
+    each of the six CSVs moved by one value ("are not of one run"), and a bundle with a field
+    `blas_threads` ("this script holds no value to it"). A 40-fit `covariates` output compares
+    with itself as the same, line for line
+  - How the loop ended: on an enumeration, not a quiet round, since rounds 2, 3 and 4 each
+    found something inside the fix before. The set is round 3's 36 rows and round 4's 11.
+    After the last commit: 45 hold and 2 no longer apply. The candidate sets of the last
+    fix, each listed by grep and not recalled: the `cat()` calls in run mode (2: `say()` and
+    the checksum line); the values `fit_line()` writes (5 numbers, all `sprintf()`); the
+    sources the tables script reads (7: six held, the penalised file another run's, an
+    eighth a stop); the fields the logged run writes into `built` (7: commit and date set
+    aside, the rest compared, an eighth a stop); the dirty-tree lists (3, the same four
+    package paths in each). No round 5: five reviewer agents is the task's bound, and the
+    last fix is covered by the lists above and by Phases 5 and 6, which run all four scripts
+    to their end
+  - One row is a stated limit, not closed (A5): what `load_all()` reads is named by hand
+    (`R`, `DESCRIPTION`, `NAMESPACE`, `data`), and a package with compiled code or a
+    configure script would have more to name. peek has neither, and the scripts say so
 - The per-fit logs are made a last time after Phase 5, not before it: the script now refuses
   while the bundle or the CSVs are uncommitted, and its footer says whether the code is the
   logged run's, which is true only once the bundle is rebuilt
-- Next: round 3, merge `main`, Phase 5
+- Next: merge `main`, Phase 5
