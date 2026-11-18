@@ -127,13 +127,13 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 3: The two states
 
-- [ ] Tests, red first: `fit$states$site` and `fit$states$sample` by hand formula on a small
+- [x] Tests, red first: `fit$states$site` and `fit$states$sample` by hand formula on a small
       survey; a detected site and a positive sample are 1 and known; a sample with no positive
       at a site with a positive elsewhere; each interval is a Wald interval on the logit from
       the gradient in every coefficient, held to a finite-difference gradient; the fit's level;
       no covariance, no interval; the boundary rule per table (a flagged parameter, a stuck
       state, a stuck fitted value behind it), as occupancy's tests hold `site`.
-- [ ] `multiscale_states()`: both tables with the four attributes `state_checked()` reads
+- [x] `multiscale_states()`: both tables with the four attributes `state_checked()` reads
       (`link`, `known`, `parameters`, `inputs`).
 
 ## Phase 4: The checks

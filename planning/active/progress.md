@@ -12,4 +12,5 @@
 - Departed from red-first here: the fit was drafted before its test file, then the tests were written against the loop likelihood and `goccu()`; 258 expectations pass, the 23-sample test skips on unmarked 1.5.2. Each test is shown red in Phase 8
 - `diag_sample.pk_multiscale` landed with the fit, since a fit cannot return without it; its tests are Phase 4's
 - Found while testing: calling a `goccu()` fit's `nllFun` at other parameter values and then `vcov()` fails inside the test (`dimnames` length), so the helper reads the standard errors first
-- Next: Phase 3, the two states
+- Phase 3: `fit$states$site` and `fit$states$sample`, each held to the loop formula and to a finite-difference gradient. Plan correction: the plan said `state_checked()` needed no change. It did, by one arm: a state table's `parameters` may now be a list with a set per row, because an empty sample beside a positive one is computed from theta and p only, and a table-wide set would take its interval whenever occupancy is at a boundary (measured on a covariate that splits the sites: 99 such samples keep their interval, 236 at sites with no positive lose it). Occupancy's table passes one set as before; its mutation row `state-boundary-kept` was re-pointed at the new line
+- Next: Phase 4, the goodness-of-fit methods and the sample check's tests

@@ -643,7 +643,7 @@ mutations <- list(
     id = "state-boundary-kept", what = "a site's state keeping its interval where the boundary check flags psi or p",
     file = "R/fit-object.R",
     edits = list(c(
-      "flagged <- any(attr(table, \"parameters\") %in% boundary_flagged(fit))", "flagged <- FALSE"
+      "  } else {\n    any(parameters %in% hit)\n  }", "  } else {\n    FALSE\n  }"
     )),
     tests = "pk_fit_occupancy|recovery-occupancy"
   ),

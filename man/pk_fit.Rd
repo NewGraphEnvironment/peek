@@ -64,7 +64,7 @@ a boundary is where its search stopped. \code{predict()} holds each value it ret
 rule: one within the check's distance of 0 or 1 whose interval, at the level asked for,
 would reach past one half has no interval. \code{fit$coefficients} keeps what the search returned.
 The tables of \code{fit$states} are held to it too. Where the \code{boundary} row of a parameter a
-state is computed from fails, every unit whose state is estimated has no interval. In any
+unit's state is computed from fails, the unit, if its state is estimated, has no interval. In any
 other fit such a unit has none where its probability, or a fitted value it is computed from,
 is itself stuck, or where no standard error could be computed. A unit whose data settle its
 state keeps what it has.

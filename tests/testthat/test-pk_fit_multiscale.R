@@ -620,3 +620,323 @@ test_that("a constant fit is goccu()'s at 23 samples, where goccu() can run that
   y <- pk_sim_multiscale(39, n_sample, 6, psi = 0.5, theta = 0.75, p = 0.75)
   expect_goccu(pk_fit_multiscale(y, nsim = 0), goccu_direct(y), y)
 })
+
+# ---- the two unseen states (peek#20's place for them) ---------------------------------------
+
+# Both states from the model's definition, one site and one sample at a time, at any psi (one
+# per site), theta (sites x samples) and p (sites x samples x replicates). `site` is one value
+# per site; `sample` is sites x samples, NA where no sample was taken.
+states_by_hand <- function(y, psi, theta, p) {
+  n_site <- dim(y)[1]
+  n_sample <- dim(y)[2]
+  site <- numeric(n_site)
+  sample <- matrix(NA_real_, n_site, n_sample)
+  for (i in seq_len(n_site)) {
+    empty <- 1
+    for (t in seq_len(n_sample)) {
+      run <- !is.na(y[i, t, ])
+      if (!any(run)) next
+      if (any(y[i, t, run] == 1)) {
+        sample[i, t] <- 1
+      } else {
+        q <- prod(1 - p[i, t, run])
+        sample[i, t] <- theta[i, t] * q / (theta[i, t] * q + 1 - theta[i, t])
+        empty <- empty * (theta[i, t] * q + 1 - theta[i, t])
+      }
+    }
+    site[i] <- if (any(y[i, , ] == 1, na.rm = TRUE)) 1 else psi[i] * empty / (psi[i] * empty + 1 - psi[i])
+    sample[i, ] <- sample[i, ] * site[i]
+  }
+  list(site = site, sample = sample)
+}
+# the sample table's rows as a sites x samples matrix of one of its columns
+sample_matrix <- function(fit, column = "estimate") {
+  s <- fit$states$sample
+  out <- matrix(NA_real_, max(fit$data$rows), dim(fit$data$y)[2])
+  out[cbind(s$site, s$sample)] <- s[[column]]
+  out[fit$data$rows, , drop = FALSE]
+}
+state_cols <- c("estimate", "se", "lower", "upper")
+known_row <- data.frame(estimate = 1, se = 0, lower = 1, upper = 1)
+flagged <- function(fit, check = c("boundary", "boundary_fitted")) {
+  d <- fit$diagnostics
+  unique(d$parameter[d$check %in% check & !is.na(d$pass) & !d$pass])
+}
+interval <- c("se", "lower", "upper")
+# the states as the fit function hands them to the boundary rule, before the rule is applied
+states_raw <- function(fit, y, ...) {
+  d <- peek:::multiscale_data(y, ...)
+  peek:::multiscale_states(d, peek:::multiscale_core(d, d$y, fit$level), fit$level)
+}
+
+test_that("the fit has a table for each state: a row per fitted site, and a row per sample taken", {
+  y <- sim_survey(n_site = 80, psi = 0.5, theta = 0.5, p = 0.5, missing = 0.1, seed = 41)
+  y[7, 3, ] <- NA
+  fit <- pk_fit_multiscale(y, nsim = 0)
+  expect_named(fit$states, c("site", "sample"))
+  s <- fit$states$site
+  expect_s3_class(s, "data.frame")
+  expect_named(s, c("site", "detected", state_cols))
+  # what the fit function handed the boundary rule is not left on either table
+  expect_setequal(names(attributes(s)), c("names", "row.names", "class"))
+  expect_identical(s$site, seq_len(80))
+  expect_type(s$detected, "logical")
+  expect_identical(s$detected, apply(y, 1, sum, na.rm = TRUE) > 0)
+  expect_true(any(s$detected) && any(!s$detected))
+  expect_identical(s[s$detected, state_cols], known_row[rep(1, sum(s$detected)), ], ignore_attr = TRUE)
+  u <- s[!s$detected, ]
+  expect_true(all(u$lower < u$estimate & u$estimate < u$upper))
+  expect_true(all(u$se > 0))
+  # four samples with nothing in them leave a site less likely to hold the species than psi says
+  expect_true(all(u$estimate < fit$estimates$estimate[1]))
+
+  a <- fit$states$sample
+  expect_s3_class(a, "data.frame")
+  expect_named(a, c("site", "sample", "detected", state_cols))
+  expect_setequal(names(attributes(a)), c("names", "row.names", "class"))
+  taken <- apply(!is.na(y), c(1, 2), any)
+  expect_false(taken[7, 3])
+  # by site, then by sample, and only the samples taken
+  expect_identical(nrow(a), sum(taken))
+  expect_identical(a$site, t(row(taken))[t(taken)])
+  expect_identical(a$sample, t(col(taken))[t(taken)])
+  positive <- apply(y, c(1, 2), sum, na.rm = TRUE) > 0
+  expect_identical(a$detected, t(positive)[t(taken)])
+  expect_identical(a[a$detected, state_cols], known_row[rep(1, sum(a$detected)), ], ignore_attr = TRUE)
+  e <- a[!a$detected, ]
+  expect_true(all(e$lower < e$estimate & e$estimate < e$upper))
+  # an empty sample is less likely to hold the DNA than theta says, at a site with a positive
+  # elsewhere, and less likely still at a site with none
+  elsewhere <- e$site %in% s$site[s$detected]
+  expect_gt(sum(elsewhere), 0)
+  expect_gt(sum(!elsewhere), 0)
+  expect_true(all(e$estimate[elsewhere] < fit$estimates$estimate[2]))
+  expect_lt(max(e$estimate[!elsewhere]), min(e$estimate[elsewhere]))
+})
+
+test_that("each state's probability is the model's, by hand, with covariates, missing data and a site left out", {
+  set.seed(42)
+  site <- data.frame(elev = stats::rnorm(70))
+  litres <- matrix(stats::runif(280, 0.5, 2), 70, 4)
+  dilution <- array(stats::rnorm(840), c(70, 4, 3))
+  y <- pk_sim_multiscale(
+    70, c(rep(2, 20), rep(4, 50)), 3, psi = stats::plogis(0.2 + site$elev), theta = stats::plogis(-1.2 + litres),
+    p = stats::plogis(-0.3 * dilution), missing = 0.15
+  )
+  y[11, , ] <- NA
+  expect_warning(
+    fit <- pk_fit_multiscale(
+      y, ~elev, ~litres, ~dilution, site, list(litres = litres), list(dilution = dilution), nsim = 0
+    ),
+    "1 site with no sample"
+  )
+  by_hand <- states_by_hand(fit$data$y, fit$fitted$psi, fit$fitted$theta, fit$fitted$p)
+  s <- fit$states$site
+  # `site` is the row of `y` as it was passed: the site with no sample is a gap, not a shift
+  expect_identical(s$site, setdiff(1:70, 11L))
+  expect_equal(s$estimate, by_hand$site, tolerance = 1e-10)
+  a <- fit$states$sample
+  expect_false(11L %in% a$site)
+  expect_true(all(a$sample[a$site <= 20] <= 2))
+  expect_equal(sample_matrix(fit), by_hand$sample, tolerance = 1e-10)
+  # the three kinds of sample are all here, and the two that are estimated differ by site
+  some <- a$site %in% s$site[s$detected]
+  expect_gt(sum(a$detected), 0)
+  expect_gt(sum(!a$detected & some), 0)
+  expect_gt(sum(!a$detected & !some), 0)
+  expect_gt(stats::sd(s$estimate[!s$detected]), 0.01)
+})
+
+test_that("each state's interval is a Wald interval on the logit scale, from the gradient in every coefficient", {
+  set.seed(43)
+  site <- data.frame(elev = stats::rnorm(60))
+  litres <- matrix(stats::runif(240, 0.5, 2), 60, 4)
+  dilution <- array(stats::rnorm(720), c(60, 4, 3))
+  y <- pk_sim_multiscale(
+    60, 4, 3, psi = stats::plogis(0.2 + site$elev), theta = stats::plogis(-1.2 + litres),
+    p = stats::plogis(-0.3 * dilution), missing = 0.15
+  )
+  fit <- pk_fit_multiscale(
+    y, ~elev, ~litres, ~dilution, site, list(litres = litres), list(dilution = dilution), nsim = 0
+  )
+  # the logit of every state as a function of the coefficients, through the designs and the
+  # by-hand formula; a known state is left at 0
+  index <- split(seq_len(6), rep(1:3, each = 2))
+  logit_states <- function(beta) {
+    psi <- stats::plogis(drop(fit$designs$psi$x %*% beta[index[[1]]]))
+    theta <- matrix(stats::plogis(drop(fit$designs$theta$x %*% beta[index[[2]]])), 60, 4)
+    p <- array(stats::plogis(drop(fit$designs$p$x %*% beta[index[[3]]])), c(60, 4, 3))
+    by_hand <- states_by_hand(fit$data$y, psi, theta, p)
+    a <- fit$states$sample
+    out <- c(by_hand$site, by_hand$sample[cbind(a$site, a$sample)])
+    ifelse(out == 1, 0, stats::qlogis(out))
+  }
+  beta <- fit$coefficients$estimate
+  h <- 1e-6
+  jac <- vapply(seq_along(beta), function(k) {
+    step <- replace(numeric(length(beta)), k, h)
+    (logit_states(beta + step) - logit_states(beta - step)) / (2 * h)
+  }, numeric(60 + nrow(fit$states$sample)))
+  se <- sqrt(rowSums((jac %*% fit$vcov) * jac))
+  ref <- peek:::wald_logit(logit_states(beta), se, 0.95)
+  got <- rbind(fit$states$site[state_cols], fit$states$sample[state_cols])
+  u <- !c(fit$states$site$detected, fit$states$sample$detected)
+  expect_gt(sum(u[1:60]), 5)
+  expect_gt(sum(u[-(1:60)]), 50)
+  expect_equal(got$estimate[u], ref$estimate[u], tolerance = 1e-10)
+  expect_equal(got$se[u], ref$se[u], tolerance = 1e-5)
+  expect_equal(got$lower[u], ref$lower[u], tolerance = 1e-5)
+  expect_equal(got$upper[u], ref$upper[u], tolerance = 1e-5)
+  # every part's coefficients are in it: an interval from one part's alone is narrower
+  for (i in index) {
+    alone <- sqrt(rowSums((jac[, i] %*% fit$vcov[i, i]) * jac[, i]))
+    expect_true(all(se[u] > alone[u]))
+  }
+})
+
+test_that("each state's interval is at the fit's level", {
+  y <- sim_survey(n_site = 80, psi = 0.5, theta = 0.5, p = 0.5, seed = 44)
+  for (table in c("site", "sample")) {
+    s95 <- pk_fit_multiscale(y, nsim = 0)$states[[table]]
+    s80 <- pk_fit_multiscale(y, nsim = 0, level = 0.8)$states[[table]]
+    u <- !s95$detected
+    expect_identical(s80$estimate, s95$estimate)
+    expect_identical(s80$se, s95$se)
+    eta <- stats::qlogis(s95$estimate[u])
+    se_eta <- s95$se[u] / (s95$estimate[u] * (1 - s95$estimate[u]))
+    expect_equal(s80$lower[u], stats::plogis(eta - stats::qnorm(0.9) * se_eta), tolerance = 1e-8)
+    expect_equal(s80$upper[u], stats::plogis(eta + stats::qnorm(0.9) * se_eta), tolerance = 1e-8)
+    expect_true(all(s80$upper[u] - s80$lower[u] < s95$upper[u] - s95$lower[u]))
+  }
+})
+
+test_that("with no covariance, a state that is estimated has its probability and no interval", {
+  y <- sim_survey(n_site = 80, psi = 0.5, theta = 0.5, p = 0.5, seed = 44)
+  d <- peek:::multiscale_data(y, ~1, ~1, ~1, NULL, NULL, NULL)
+  core <- peek:::multiscale_core(d, d$y, 0.95)
+  with <- peek:::multiscale_states(d, core, 0.95)
+  core$vcov <- NULL
+  without <- peek:::multiscale_states(d, core, 0.95)
+  for (table in c("site", "sample")) {
+    u <- !with[[table]]$detected
+    expect_identical(without[[table]]$estimate, with[[table]]$estimate)
+    expect_false(anyNA(with[[table]][u, interval]))
+    expect_true(all(is.na(without[[table]][u, interval])))
+    expect_identical(without[[table]][!u, ], with[[table]][!u, ], ignore_attr = TRUE)
+  }
+})
+
+test_that("where the boundary check flags a parameter, an estimated state keeps its probability and no interval", {
+  # DNA in nearly every sample at a site with the species, and that is well measured: theta is
+  # within 0.01 of 1, so its boundary row fails, and nothing is stuck
+  set.seed(47)
+  y <- pk_sim_multiscale(800, 6, 4, psi = 0.5, theta = 0.997, p = 0.5)
+  fit <- pk_fit_multiscale(y, nsim = 0)
+  expect_identical(flagged(fit), "theta")
+  raw <- states_raw(fit, y, ~1, ~1, ~1, NULL, NULL, NULL)
+  limit <- stats::qnorm(0.975)
+  for (table in c("site", "sample")) {
+    s <- fit$states[[table]]
+    u <- !s$detected
+    expect_gt(sum(u), 10)
+    # as computed each has an interval, and by the stuck rule alone each would keep it
+    expect_false(anyNA(raw[[table]][u, interval]))
+    own <- peek:::fitted_ratio(attr(raw[[table]], "link")$eta, attr(raw[[table]], "link")$se, 0.01)
+    behind <- peek:::fitted_ratio(attr(raw[[table]], "inputs")$eta, attr(raw[[table]], "inputs")$se, 0.01)
+    expect_false(any(own[u] < limit, na.rm = TRUE))
+    expect_false(any(behind < limit, na.rm = TRUE))
+    # the fit reports none, and keeps the values; a known state keeps what it has
+    expect_true(all(is.na(s[u, interval])))
+    expect_identical(s$estimate, raw[[table]]$estimate)
+    expect_identical(unique(s[!u, state_cols]), known_row, ignore_attr = TRUE)
+  }
+})
+
+test_that("a fitted value that is stuck takes the interval of the states computed from it, and no others", {
+  # crew b took the samples at 18 of the 120 sites and found DNA in every one where the
+  # species was: theta for crew b is fitted at 1 and not pinned down
+  set.seed(24)
+  crew <- matrix(rep(c("b", "a"), c(18, 102)), 120, 4)
+  y <- pk_sim_multiscale(120, 4, 4, psi = 0.8, theta = ifelse(crew == "a", 0.5, 1), p = 0.9)
+  fit <- pk_fit_multiscale(y, theta = ~crew, sample = list(crew = crew), nsim = 0)
+  expect_length(flagged(fit, "boundary"), 0)
+  expect_identical(flagged(fit, "boundary_fitted"), "theta")
+  s <- fit$states$site
+  u <- !s$detected
+  crew_b <- s$site <= 18
+  expect_gt(sum(u & crew_b), 1)
+  expect_gt(sum(u & !crew_b), 5)
+  # a site crew b sampled is computed from the stuck theta; a site crew a sampled is not
+  expect_true(all(is.na(s[u & crew_b, interval])))
+  expect_false(anyNA(s[u & !crew_b, interval]))
+  expect_false(anyNA(s$estimate))
+  a <- fit$states$sample
+  e <- !a$detected
+  expect_true(all(is.na(a[e & a$site <= 18, interval])))
+  expect_false(anyNA(a[e & a$site > 18, interval]))
+  expect_gt(sum(e & a$site <= 18), 1)
+})
+
+test_that("a sample at a site with a positive is held to its own theta and p, not to the site's occupancy", {
+  # the species is at every site above a value of the covariate and at none below, so occupancy
+  # has no finite slope: its headline row is at a boundary and its fitted values are stuck.
+  # theta and p are sound
+  set.seed(46)
+  elev <- stats::rnorm(120)
+  y <- pk_sim_multiscale(120, 4, 3, psi = as.numeric(elev > 0), theta = 0.6, p = 0.7)
+  fit <- pk_fit_multiscale(y, psi = ~elev, site = data.frame(elev = elev), nsim = 0)
+  expect_identical(flagged(fit, "boundary"), "psi")
+  expect_identical(flagged(fit, "boundary_fitted"), "psi")
+  s <- fit$states$site
+  a <- fit$states$sample
+  e <- !a$detected
+  at_detected <- a$site %in% s$site[s$detected]
+  expect_gt(sum(e & at_detected), 20)
+  expect_gt(sum(e & !at_detected), 20)
+  # an empty sample beside a positive one reads theta and p only, and keeps its interval,
+  # though the boundary check flags occupancy
+  expect_false(anyNA(a[e & at_detected, interval]))
+  # one at a site with no positive reads the site's occupancy too
+  expect_true(all(is.na(a[e & !at_detected, interval])))
+  expect_true(all(is.na(s[!s$detected, interval])))
+})
+
+test_that("a state is held to the rule at the fit's level, not at 95%", {
+  at <- function(level) {
+    set.seed(81)
+    x <- stats::rnorm(300, 10, 1)
+    y <- pk_sim_multiscale(300, 2, 3, psi = stats::plogis(2.5 * (x - 10)), theta = 0.5, p = 0.4)
+    fit <- pk_fit_multiscale(y, psi = ~ x + I(x^2), site = data.frame(x = x), nsim = 0, level = level)
+    raw <- states_raw(fit, y, ~ x + I(x^2), ~1, ~1, data.frame(x = x), NULL, NULL)
+    limit <- stats::qnorm(1 - (1 - level) / 2)
+    stuck <- function(x) {
+      z <- peek:::fitted_ratio(x$eta, x$se, 0.01)
+      !is.na(z) & z < limit
+    }
+    blank <- 0L
+    for (table in c("site", "sample")) {
+      s <- fit$states[[table]]
+      by_rule <- stuck(attr(raw[[table]], "link"))
+      inputs <- attr(raw[[table]], "inputs")
+      by_rule[inputs$row[stuck(inputs)]] <- TRUE
+      # the fit's own table agrees with the rule worked out here at that level
+      expect_identical(!s$detected & is.na(s$lower), !s$detected & by_rule)
+      blank <- blank + sum(!s$detected & is.na(s$lower))
+    }
+    blank
+  }
+  # a wider interval reaches past one half from further away: measured 0, 42 and 63 states
+  n50 <- at(0.5)
+  n95 <- at(0.95)
+  n999 <- at(0.999)
+  expect_lt(n50, n95)
+  expect_lt(n95, n999)
+})
+
+test_that("a sound fit keeps every state's interval", {
+  y <- sim_survey(n_site = 150, n_sample = 5, n_replicate = 3, psi = 0.5, theta = 0.6, p = 0.7, seed = 47)
+  fit <- pk_fit_multiscale(y, nsim = 0)
+  expect_length(flagged(fit), 0)
+  expect_false(anyNA(fit$states$site[interval]))
+  expect_false(anyNA(fit$states$sample[interval]))
+})

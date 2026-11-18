@@ -33,6 +33,36 @@
 #' An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 #' interval: see [pk_diag_boundary()].
 #'
+#' # Was it here?
+#'
+#' The fit sums out two things nobody saw: whether each site holds the species, and whether
+#' each sample holds its DNA. `fit$states` gives each back, given what the survey showed.
+#'
+#' `fit$states$site` has one row per site, with `detected` and the probability (`estimate`)
+#' that the site holds the species. At a site with a positive that is 1. At a site with none
+#' it is lower than `psi`, and lower still with each empty sample. `site` is the row of `y`,
+#' so a site with no sample, which is left out, is a gap in it.
+#'
+#' `fit$states$sample` has one row per sample taken, by `site` and `sample` (the row and
+#' column of `y`), with `detected` and the probability that the sample held the DNA. In a
+#' sample with a positive that is 1. In an empty sample at a site with a positive elsewhere it
+#' is
+#'
+#' `theta * prod(1 - p) / (theta * prod(1 - p) + 1 - theta)`
+#'
+#' over the replicates run, from the fitted `theta` and `p`: lower than `theta`, and lower
+#' still with each empty replicate. In an empty sample at a site with no positive it is that
+#' times the probability that the site holds the species at all.
+#'
+#' Each interval is a Wald interval on the logit scale, from the uncertainty in every
+#' coefficient. At a boundary the tables follow the estimates. A state that is estimated has
+#' no standard error or interval where the `boundary` row of a parameter it is computed from
+#' fails in `fit$diagnostics`, where its probability or a fitted value it is computed from is
+#' itself stuck at 0 or 1 (see [pk_diag_boundary()]), or where the fit has no covariance to
+#' take one from. An empty sample at a site with a positive is computed from `theta` and `p`
+#' alone, so it keeps its interval when only occupancy is at a boundary. A site or a sample
+#' with a positive always keeps its 1.
+#'
 #' # Covariates
 #'
 #' Each formula is read against the data the fit keeps: the sites with a sample for `psi`,
@@ -71,8 +101,10 @@
 #'
 #' @return A fit of class `pk_fit` (see [pk_fit]). `fit$estimates` has a row for `psi`, for
 #'   `theta` and for `p` on the probability scale, each at the mean of its covariates;
-#'   `fit$coefficients` has the logit-scale coefficients; `fit$diagnostics` has the checks. A
-#'   site with no sample at all is left out, with a warning.
+#'   `fit$coefficients` has the logit-scale coefficients; `fit$diagnostics` has the checks;
+#'   `fit$states$site` and `fit$states$sample` have, for each site and each sample taken, the
+#'   probability that it holds the species or its DNA. A site with no sample at all is left
+#'   out, with a warning.
 #'
 #' @references
 #' Nichols, J. D., Bailey, L. L., O'Connell, A. F., Talancy, N. W., Campbell Grant, E. H.,
@@ -96,6 +128,11 @@
 #'
 #' fit <- pk_fit_multiscale(y, nsim = 0)
 #' fit$estimates
+#'
+#' # was it here? Sites with no positive, and the samples of the first site with one
+#' head(fit$states$site[!fit$states$site$detected, ], 3)
+#' found <- fit$states$site$site[fit$states$site$detected][1]
+#' fit$states$sample[fit$states$sample$site == found, ]
 #'
 #' # DNA that is likelier in a sample the more water was filtered
 #' litres <- matrix(runif(300, 0.5, 2), 60, 5)
@@ -126,7 +163,8 @@ pk_fit_multiscale <- function(y, psi = ~1, theta = ~1, p = ~1, site = NULL, samp
           detections = sum(d$y, na.rm = TRUE)),
     level = level, convergence = core$convergence,
     designs = list(psi = d$psi, theta = d$theta, p = d$p), fitted = core$fitted,
-    data = list(y = d$y, site = d$site, sample = d$sample, replicate = d$replicate, rows = d$rows)
+    data = list(y = d$y, site = d$site, sample = d$sample, replicate = d$replicate, rows = d$rows),
+    states = multiscale_states(d, core, level)
   )
   fit_checked(fit, nsim)
 }
@@ -362,10 +400,14 @@ multiscale_terms <- function(par, d, layout) {
   )
   list(
     loglik = sum(log_site), eta = list(psi = eta_psi, theta = eta_theta, p = eta_p),
-    # the probability that the site holds the species, given its data
-    site = exp(held - log_site),
-    # the probability that the sample holds the DNA, given its replicates and a site that holds the species
-    sample = exp(with_dna - log_sample)
+    # the probability that the site holds the species, given its data, and its log
+    site = exp(held - log_site), log_site = held - log_site,
+    # the probability that the sample holds the DNA, given its replicates and a site that holds
+    # the species, and its log
+    sample = exp(with_dna - log_sample), log_sample = with_dna - log_sample,
+    # the logit of each where nothing was positive: what is added to the logit of psi by a
+    # site's empty samples, and to the logit of theta by a sample's empty replicates
+    logit_site = eta_psi + rowSums(log_sample), logit_sample = with_dna - without
   )
 }
 
@@ -474,6 +516,120 @@ multiscale_core <- function(d, y, level) {
       code = m$convergence, message = m$message, hessian = m$hessian, warnings = messages[[start]], start = start
     ),
     fitted = list(psi = unname(stats::plogis(eta$psi)), theta = theta_fitted, p = p_fitted)
+  )
+}
+
+# The two states the likelihood sums out, given back for each unit (peek#20's place for them):
+# the probability that each fitted site holds the species, and that each sample taken holds
+# its DNA, given what the survey showed.
+#
+# A site with a positive holds the species and a sample with one holds the DNA, since nothing
+# is detected where either is absent: those states are known, not estimated. For the rest,
+# with q the probability that a sample's replicates are all empty when it holds the DNA,
+# prod(1 - p) over the replicates run:
+#   v, a sample with no positive, at a site known to hold the species:
+#        theta * q / (theta * q + 1 - theta), whose logit is logit(theta) + sum(log(1 - p))
+#   w, a site with no positive:
+#        psi * F / (psi * F + 1 - psi), F the product over its samples of theta * q + 1 - theta,
+#        whose logit is logit(psi) + sum(log(theta * q + 1 - theta))
+#   a sample at a site with no positive: w * v
+# Each interval is a Wald interval on the state's own logit, like every other interval of a
+# fit. The gradients, in the coefficients of each part: of logit(v), theta's row of its
+# design, and minus p times each replicate's row; of logit(w), psi's row, v - theta times each
+# sample's row, and minus v * p times each replicate's row; of logit(w * v), those two weighed
+# by 1 - w and 1 - v, over 1 - w * v.
+#
+# Returned as the list of a fit's states. Each table carries what `fit_checked()` needs to
+# hold it to the boundary rule, and loses it there: its own logit, and every fitted value it
+# was computed from, with the row it belongs to. A sample at a site with a positive is
+# computed from its own theta and its replicates' p, and from no part of occupancy; one at a
+# site with none, from everything the site's state is.
+multiscale_states <- function(d, core, level) {
+  layout <- multiscale_layout(d$y)
+  dims <- dim(d$y)
+  n_site <- dims[1]
+  n_cell <- n_site * dims[2]
+  par <- core$coefficients$estimate
+  terms <- multiscale_terms(par, d, layout)
+  # the site of each sample, and the sample of each replicate, in the designs' row order
+  site_of <- rep(seq_len(n_site), dims[2])
+  sample_of <- rep(seq_len(n_cell), dims[3])
+  theta <- stats::plogis(terms$eta$theta)
+  p <- stats::plogis(terms$eta$p)
+  w <- terms$site
+  v <- as.vector(terms$sample)
+  # a part's gradient set into the columns of its coefficients
+  block <- function(x, parameter) {
+    out <- matrix(0, nrow(x), length(par))
+    out[, d$index[[parameter]]] <- x
+    out
+  }
+  # a row of a design with no data is all zero, so it adds nothing to these sums
+  missed <- rowsum(d$p$x * p, sample_of)
+  grad_v <- block(d$theta$x, "theta") - block(missed, "p")
+  grad_w <- block(d$psi$x, "psi") + block(rowsum(d$theta$x * (v - theta), site_of), "theta") -
+    block(rowsum(missed * v, site_of), "p")
+  known <- data.frame(estimate = 1, se = 0, lower = 1, upper = 1)
+
+  site <- wald_logit(terms$logit_site, se_linear(grad_w, core$vcov), level)
+  link_site <- data.frame(eta = terms$logit_site, se = se_linear(grad_w, core$vcov))
+  site[layout$detected, ] <- known
+  rownames(site) <- NULL
+  site <- cbind(data.frame(site = d$rows, detected = unname(layout$detected)), site)
+
+  # the samples taken, by site and then by sample
+  taken <- which(as.vector(layout$taken))
+  taken <- taken[order(site_of[taken], taken)]
+  at_detected <- layout$detected[site_of[taken]]
+  u <- w[site_of[taken]] * v[taken]
+  log_u <- terms$log_site[site_of[taken]] + as.vector(terms$log_sample)[taken]
+  eta <- ifelse(at_detected, as.vector(terms$logit_sample)[taken], log_u - log1p(-exp(log_u)))
+  grad <- grad_v[taken, , drop = FALSE]
+  both <- !at_detected
+  grad[both, ] <- ((1 - w[site_of[taken]]) * grad_w[site_of[taken], , drop = FALSE] + (1 - v[taken]) * grad)[both, ] /
+    (1 - u[both])
+  se_eta <- se_linear(grad, core$vcov)
+  positive <- as.vector(layout$positive)[taken]
+  sample <- wald_logit(eta, se_eta, level)
+  sample[positive, ] <- known
+  rownames(sample) <- NULL
+  sample <- cbind(
+    data.frame(site = d$rows[site_of[taken]], sample = (taken - 1L) %/% n_site + 1L, detected = positive), sample
+  )
+
+  # every fitted value, with its standard error, and the site and sample it belongs to
+  part <- function(parameter, rows) {
+    i <- d$index[[parameter]]
+    x <- d[[parameter]]$x[rows, , drop = FALSE]
+    v_part <- if (is.null(core$vcov)) NULL else core$vcov[i, i, drop = FALSE]
+    data.frame(eta = drop(x %*% par[i]), se = se_linear(x, v_part))
+  }
+  run <- which(as.vector(layout$run))
+  theta_rows <- which(as.vector(layout$taken))
+  fitted <- rbind(
+    cbind(site = seq_len(n_site), sample = NA_integer_, part("psi", seq_len(n_site))),
+    cbind(site = site_of[theta_rows], sample = theta_rows, part("theta", theta_rows)),
+    cbind(site = site_of[sample_of[run]], sample = sample_of[run], part("p", run))
+  )
+  inputs_site <- data.frame(row = fitted$site, eta = fitted$eta, se = fitted$se)
+  # a sample's own theta and p; and, at a site with no positive, all that its site's state reads
+  own <- !is.na(fitted$sample)
+  by_site <- split(seq_len(nrow(fitted)), fitted$site)
+  via_site <- by_site[site_of[taken][both]]
+  inputs_sample <- rbind(
+    data.frame(row = match(fitted$sample[own], taken), eta = fitted$eta[own], se = fitted$se[own]),
+    data.frame(
+      row = rep(which(both), lengths(via_site)), eta = fitted$eta[unlist(via_site, use.names = FALSE)],
+      se = fitted$se[unlist(via_site, use.names = FALSE)]
+    )
+  )
+  parameters <- names(d$index)
+  reads <- ifelse(both, list(parameters), list(setdiff(parameters, "psi")))
+  list(
+    site = structure(site, link = link_site, known = unname(layout$detected), parameters = parameters,
+                     inputs = inputs_site),
+    sample = structure(sample, link = data.frame(eta = eta, se = se_eta), known = positive, parameters = reads,
+                       inputs = inputs_sample)
   )
 }
 

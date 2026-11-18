@@ -44,8 +44,10 @@ the check, and the diagnostics say it was not run.}
 \value{
 A fit of class \code{pk_fit} (see \link{pk_fit}). \code{fit$estimates} has a row for \code{psi}, for
 \code{theta} and for \code{p} on the probability scale, each at the mean of its covariates;
-\code{fit$coefficients} has the logit-scale coefficients; \code{fit$diagnostics} has the checks. A
-site with no sample at all is left out, with a warning.
+\code{fit$coefficients} has the logit-scale coefficients; \code{fit$diagnostics} has the checks;
+\code{fit$states$site} and \code{fit$states$sample} have, for each site and each sample taken, the
+probability that it holds the species or its DNA. A site with no sample at all is left
+out, with a warning.
 }
 \description{
 Estimates the probability that a site holds a species (\code{psi}), the probability that a
@@ -82,6 +84,36 @@ An estimate the boundary check flags at 0 or 1 is returned with no standard erro
 interval: see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}.
 }
 
+\section{Was it here?}{
+The fit sums out two things nobody saw: whether each site holds the species, and whether
+each sample holds its DNA. \code{fit$states} gives each back, given what the survey showed.
+
+\code{fit$states$site} has one row per site, with \code{detected} and the probability (\code{estimate})
+that the site holds the species. At a site with a positive that is 1. At a site with none
+it is lower than \code{psi}, and lower still with each empty sample. \code{site} is the row of \code{y},
+so a site with no sample, which is left out, is a gap in it.
+
+\code{fit$states$sample} has one row per sample taken, by \code{site} and \code{sample} (the row and
+column of \code{y}), with \code{detected} and the probability that the sample held the DNA. In a
+sample with a positive that is 1. In an empty sample at a site with a positive elsewhere it
+is
+
+\code{theta * prod(1 - p) / (theta * prod(1 - p) + 1 - theta)}
+
+over the replicates run, from the fitted \code{theta} and \code{p}: lower than \code{theta}, and lower
+still with each empty replicate. In an empty sample at a site with no positive it is that
+times the probability that the site holds the species at all.
+
+Each interval is a Wald interval on the logit scale, from the uncertainty in every
+coefficient. At a boundary the tables follow the estimates. A state that is estimated has
+no standard error or interval where the \code{boundary} row of a parameter it is computed from
+fails in \code{fit$diagnostics}, where its probability or a fitted value it is computed from is
+itself stuck at 0 or 1 (see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}), or where the fit has no covariance to
+take one from. An empty sample at a site with a positive is computed from \code{theta} and \code{p}
+alone, so it keeps its interval when only occupancy is at a boundary. A site or a sample
+with a positive always keeps its 1.
+}
+
 \section{Covariates}{
 Each formula is read against the data the fit keeps: the sites with a sample for \code{psi},
 the samples with a replicate that was run for \code{theta}, the replicates that were run for
@@ -108,6 +140,11 @@ mean(apply(y, 1, sum) > 0) # the share of sites with a positive understates occu
 
 fit <- pk_fit_multiscale(y, nsim = 0)
 fit$estimates
+
+# was it here? Sites with no positive, and the samples of the first site with one
+head(fit$states$site[!fit$states$site$detected, ], 3)
+found <- fit$states$site$site[fit$states$site$detected][1]
+fit$states$sample[fit$states$sample$site == found, ]
 
 # DNA that is likelier in a sample the more water was filtered
 litres <- matrix(runif(300, 0.5, 2), 60, 5)
