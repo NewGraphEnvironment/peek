@@ -137,9 +137,9 @@ around each estimate is built to hold the truth 95 times in 100, and holds it
 three ways. A check catches the first every time and the other two some of the time. With one
 sample a site,
 occupancy and DNA in a sample cannot be told apart, and a check says so on every such survey.
-With DNA in nearly every sample, that share is fitted at 1 in
-`r pct(flag("theta_high", "boundary: theta"))` of surveys, which are flagged and report no
-interval for it. With few replicates that seldom show the DNA, occupancy runs high, and a check
+With DNA in nearly every sample, a check flags that share as stuck at the edge of its range in
+`r pct(flag("theta_high", "boundary: theta"))` of surveys, which then report no interval for
+it. With few replicates that seldom show the DNA, occupancy runs high, and a check
 flags `r pct(flag("low_p"))` of those surveys. The figure below shows the three estimates for
 each kind of survey tried.
 
@@ -406,6 +406,7 @@ predict(fit3, data.frame(assay = c("first", "second")), parameter = "p")
 ```{r method-guards, include = FALSE}
 pr3 <- predict(fit3, data.frame(assay = c("first", "second")), parameter = "p")
 stopifnot(
+  all(attr(y3, "truth")$p[, , 1] == 0.8), all(attr(y3, "truth")$p[, , 2] == 0.4),
   all(pr3$lower < c(0.8, 0.4) & c(0.8, 0.4) < pr3$upper), pr3$lower[1] > pr3$upper[2],
   all(fit3$diagnostics$pass, na.rm = TRUE), identical(dim(assay), dim(y3))
 )
@@ -629,7 +630,10 @@ g_stops <- gof_rate("stops")
 # the two values of each scenario where a probability differs
 two <- function(scenario, column) strsplit(g[[column]][g$scenario == scenario], ", ", fixed = TRUE)[[1]]
 shows_low <- 1 - (1 - f$low_p$p)^f$low_p$replicates
+# how near 0 or 1 an estimate must be for the boundary check to flag it
+boundary_distance <- formals(pk_diag_boundary)$distance
 stopifnot(
+  is.numeric(boundary_distance), boundary_distance == 0.01,
   length(two("p_differs", "p")) == 2, length(two("theta_differs", "theta")) == 2, g$stop[g$scenario == "stops"],
   !any(g$stop[g$scenario != "stops"]), all(g$datasets == g$datasets[1]),
   all(g$sites == g$sites[1]), all(g$samples == g$samples[1]), all(g$replicates == g$replicates[1]),
@@ -683,17 +687,15 @@ knitr::kable(
   the same value for both. The `sites_resampled` check fails on every such survey, and nearly
   every fit also fails the check that asks whether the data pin the estimates down. Detection
   in a replicate is still estimated well.
-- **DNA in nearly every sample.** In `r pct(flag("theta_high", "boundary: theta"))` of these
-  surveys DNA in a sample is fitted at 1: the few empty samples at sites with a positive are no
-  more than the replicates alone would be expected to miss, so nothing in the data says a
-  sample ever lacked the DNA.
-  The `boundary` check flags it, and those fits return no interval for it, which is most of
+- **DNA in nearly every sample.** The `boundary` check flags DNA in a sample in
+  `r pct(flag("theta_high", "boundary: theta"))` of these surveys: its estimate comes back
+  within `r boundary_distance` of 0 or 1. Those fits return no interval for it, which is most of
   why coverage is `r pct(high_theta$coverage)`; among the fits with no failed check it is
   `r pct(high_theta$coverage_rest)`. Occupancy and detection in a replicate still meet the bar.
 - **Few replicates, low detection.** A sample that carries the DNA shows it in only
   `r pct(shows_low)` of cases, so most of the DNA collected goes unseen. Occupancy runs high, by
-  `r sprintf("%.3f", low_psi$bias)`. DNA in a sample is fitted at 1 in
-  `r pct(flag("low_p", "boundary: theta"))` of these surveys, which the `boundary` check flags;
+  `r sprintf("%.3f", low_psi$bias)`. The `boundary` check flags DNA in a sample in
+  `r pct(flag("low_p", "boundary: theta"))` of these surveys;
   among the fits with no failed check it runs low, by
   `r sprintf("%.3f", abs(low_theta$bias_rest))`.
 - **A pass on goodness of fit does not show the model is right, and a failure does not always

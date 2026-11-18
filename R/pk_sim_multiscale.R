@@ -30,7 +30,7 @@
 #'   taken. Its `truth` attribute is a list of the values the survey was drawn from: `psi` (one
 #'   per site), `theta` (sites x samples), `p` (sites x samples x replicates), `z` (one per
 #'   site, 1 where the species was present) and `a` (sites x samples, 1 where the sample held
-#'   its DNA).
+#'   its DNA; a sample a site did not take has a draw too, which nothing in the survey shows).
 #'
 #' @references
 #' Nichols, J. D., Bailey, L. L., O'Connell, A. F., Talancy, N. W., Campbell Grant, E. H.,

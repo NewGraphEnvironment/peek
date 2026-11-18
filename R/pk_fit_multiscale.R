@@ -121,10 +121,10 @@
 #'   returned.
 #' @export
 #' @examples
-#' # 60 sites, 5 water samples each, 3 PCR replicates a sample
-#' set.seed(1)
-#' y <- pk_sim_multiscale(n_site = 60, n_sample = 5, n_replicate = 3, psi = 0.5, theta = 0.6, p = 0.7)
-#' mean(apply(y, 1, sum) > 0) # the share of sites with a positive understates occupancy
+#' # 80 sites, 3 water samples each, 3 PCR replicates a sample; the species is at half the sites
+#' set.seed(5)
+#' y <- pk_sim_multiscale(n_site = 80, n_sample = 3, n_replicate = 3, psi = 0.5, theta = 0.5, p = 0.6)
+#' mean(apply(y, 1, sum) > 0) # the share of sites with a positive: fewer than hold the species
 #'
 #' fit <- pk_fit_multiscale(y, nsim = 0)
 #' fit$estimates

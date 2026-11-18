@@ -32,7 +32,7 @@ replicate: 1 for a positive, 0 for none, \code{NA} for a replicate not run or a 
 taken. Its \code{truth} attribute is a list of the values the survey was drawn from: \code{psi} (one
 per site), \code{theta} (sites x samples), \code{p} (sites x samples x replicates), \code{z} (one per
 site, 1 where the species was present) and \code{a} (sites x samples, 1 where the sample held
-its DNA).
+its DNA; a sample a site did not take has a draw too, which nothing in the survey shows).
 }
 \description{
 Draws a survey with two levels of repeats, such as water samples at a site and PCR
