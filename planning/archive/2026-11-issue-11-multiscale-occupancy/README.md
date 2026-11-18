@@ -94,4 +94,4 @@ Follow-up issues filed: #39 (the review of this model against the two books), #4
 polynomial of a covariate far from zero costs a fit its standard errors, and nothing names the
 remedy).
 
-Closed by: the pull request for branch `11-multi-scale-occupancy-for-edna-that-show`.
+Closed by: PR #43.

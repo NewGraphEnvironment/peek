@@ -229,7 +229,7 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 - [x] `devtools::document()`, `lintr` compared per file with `origin/main`,
       `pkgdown::check_pkgdown()`, `devtools::check()`, `data-raw/bayesian_alignment_check.R`.
 - [x] `/code-check branch`; an `R/` fix after the logged runs re-runs them and the mutation table.
-- [ ] `git merge origin/main` if it moved; `/planning-archive` (Measurement and Evidence in
+- [x] `git merge origin/main` if it moved; `/planning-archive` (Measurement and Evidence in
       its README); `/gh-pr-push`.
 
 ## The follow-up issue (filed in Phase 10)
