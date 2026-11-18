@@ -224,7 +224,8 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 
 - [ ] `NEWS.md`; `CLAUDE.md` (two models built, the names that now exist); `README.md` if it
       lists the models; `research/bayesian_alignment.md` only where a line cites code that moved.
-- [ ] File the follow-up issue (draft below) and attach it to the umbrella's track.
+- [x] File the follow-up issue (draft below) and attach it to the umbrella's track. Filed as #39; and #40,
+      found in the plan review: a fit can stop short of its maximum on an uncentred polynomial.
 - [ ] `devtools::document()`, `lintr` compared per file with `origin/main`,
       `pkgdown::check_pkgdown()`, `devtools::check()`, `data-raw/bayesian_alignment_check.R`.
 - [ ] `/code-check branch`; an `R/` fix after the logged runs re-runs them and the mutation table.

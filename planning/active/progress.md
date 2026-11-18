@@ -33,4 +33,6 @@
   The loop ended on round 3's enumeration, not on a clean round: it named two mechanisms (one value in two forms; a claim wider than what is computed under it) and listed every member of each in the diff (`review-round3.md`, "The candidate sets, member by member"); the three that did not hold are its findings, and the one inside a fix now states only what the boundary check computes. With the plan review that is four reviewer agents on this task
 - The by-id mutation run at `e87e84e` found one row unnoticed, `ms-state-inputs-own`, the same one round 1 found; a test now reaches that arm. Round 2 ran the other 75 new rows and all were noticed
 - Lint with the branch installed in a scratch library: no lint the base does not have. `data-raw/bayesian_alignment_check.R` passes. `devtools::check()` waits for the bundles, which its tests read
-- Next: Phase 7, the two logged runs
+- Filed #39 (the review of multi-scale against the two books) and #40 (a fit that stops short of its maximum on an uncentred polynomial, every check passing), both attached to #9's track
+- Phase 7 started 2026-11-18T17:49Z at `d8c902b`: `recovery_run.R occupancy` then `multiscale`, from a copy of the script, logs `data-raw/logs/recovery_run/20261118_recovery_run_<model>.txt`. Nothing under `R/`, `DESCRIPTION` or `data-raw/recovery_run.R` is touched until both finish
+- Next: read both logs; `git diff research/` after occupancy's run is saved to the scratchpad for the "occupancy did not move" check
