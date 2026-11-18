@@ -164,3 +164,5 @@
   `tests/testthat/test-recovery-bundle.R` and `planning/active/`: whichever merges second
   merges `main` in and re-runs the logged run
 - Archived; the PR is next
+- The pull request is #42. Review copy: https://claude.ai/artifact/12UEbDznkR1HRNPKktUWe1 (vignettes/occupancy.Rmd),
+  a new artifact: the one recorded for #20 could not be opened from this login

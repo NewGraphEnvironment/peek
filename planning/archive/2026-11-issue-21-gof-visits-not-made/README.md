@@ -83,4 +83,4 @@ and the row `gof_keeps_missing` of `research/bayesian_alignment.md`.
 - For the owner: whether the rule should tolerate a site visited again, or ask for more than
   one stopped site. It stands as approved; #38 carries both edges.
 
-Closed by: the pull request for #21.
+Closed by: the pull request for #21, #42.
