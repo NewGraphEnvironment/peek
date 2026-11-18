@@ -138,7 +138,7 @@ passes clean at its commit.
       before it exists)
 - [ ] `lintr::lint_package()` adds no lint against `origin/main`; `pkgdown::check_pkgdown()`;
       `/code-check branch` over the code so far, its fixes landed
-- [ ] `Rscript data-raw/recovery_run.R occupancy` logged to
+- [x] `Rscript data-raw/recovery_run.R occupancy` logged to
       `data-raw/logs/recovery_run/20261118_recovery_run_occupancy.txt`: the CSVs and the
       bundle; the four earlier scenarios' numbers are compared with the last log and any that
       moved is explained before it is committed. Committed, and `devtools::test()` then passes

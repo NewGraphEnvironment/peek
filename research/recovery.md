@@ -75,7 +75,7 @@ start").
 | `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.029 | no | 0.117 | 8 of 9 | +0.243 | 0.033 |
 | `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.528 | no | 0.117 | 8 of 9 | -0.095 | 0.598 |
 | `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.991 | no | 0.004 | 8 of 9 | +0.056 | 0.995 |
-| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.948 | yes | 1.000 | 9 of 10 |  |  |
+| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.949 | yes | 1.000 | 9 of 10 |  |  |
 | `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | 9 of 10 | +0.002 | 0.954 |
 | `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.002 | 0.950 |
 | `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.001 | 0.950 |
@@ -136,15 +136,18 @@ do not flag surveys the model fits well.
   inside the bar.
 - **`split`.** Occupancy fitted against a covariate that splits the sites has no finite best
   slope. The check on the fitted values flags every one of the 2,000 fits; the headline row
-  alone flags 0.658, and the optimiser's code 0.949. Detection is recovered: bias 0.000,
-  coverage 0.948.
+  alone flags 0.6585, and the optimiser's code 0.947. Detection is recovered: bias 0.000,
+  coverage 0.949.
 
   These three shares are the one place the logged run depends on the machine. The same code
   and seed give 0.658, 0.949 and 0.948 on one of our two machines (the run logged at `61b569c`)
   and 0.6585, 0.947 and 0.949 on the other (`458de81`; and `origin/main`'s own code run there,
   2026-11-17). They differ by 1 to 4 fits of 2,000, on this design only: every other design's
-  numbers are the same on both. The tables here are from the first machine again (the run
-  logged for #20 on 2026-11-17, with `main` merged in), as the penalised tables below are.
+  numbers are the same on both. The tables here are from the second machine (the run logged
+  for #21 on 2026-11-18, at `7a4e84e`): against the run logged for #20 on the first, these
+  three shares and the share of `split`'s sites with no interval (0.9865, where it was 0.98648)
+  are what moved, and nothing else did. The penalised tables below are still from the first
+  machine, so their unpenalised column for `split` reads 0.658 and 0.948. #35 is about this.
 
 Which checks failed, where any did, and which were not run:
 
@@ -166,7 +169,7 @@ Which checks failed, where any did, and which were not run:
 | `falling_p` | hessian | 0.001 |
 | `falling_p` | standard_errors | 0.001 |
 | `falling_p` | boundary: psi | 0.004 |
-| `split` | optimiser | 0.949 |
+| `split` | optimiser | 0.947 |
 | `split` | boundary: psi | 0.658 |
 | `split` | boundary_fitted: psi | 1.000 |
 | `falling_p_by_pass` | boundary: psi | 0.001 |
@@ -273,7 +276,7 @@ numbers. A site with no interval is a miss.
 | `rare` | hard | 0.037 | +0.032 | 0.003 | 0.962 | +0.032 | 0.003 | 0.015 | no |
 | `closure` | hard | 0.055 | +0.355 | 0.005 | 0.001 | -0.163 | 0.006 | 0.117 | no |
 | `falling_p` | hard | 0.309 | +0.138 | 0.003 | 0.994 | +0.137 | 0.003 | 0.004 | no |
-| `split` | hard | 0.000 | +0.000 | 0.000 | 0.000 | +0.000 | 0.000 | 0.986 | no |
+| `split` | hard | 0.000 | +0.000 | 0.000 | 0.000 | +0.000 | 0.000 | 0.987 | no |
 | `falling_p_by_pass` | standard | 0.309 | +0.010 | 0.002 | 0.958 | +0.010 | 0.003 | 0.001 | yes |
 <!-- end table -->
 
@@ -326,19 +329,42 @@ The check is the parametric bootstrap of MacKenzie and Bailey's chi-square
 `tests/testthat/test-pk_diag_gof.R`. How often it rejects at 0.05:
 
 <!-- table: occupancy gof -->
-| scenario | surveys | simulated surveys each | rejected at 0.05 | median p |
-|---|---|---|---|---|
-| model holds: 100 sites, 8 visits, psi 0.5, p 0.3 | 200 | 99 | 0.040 | 0.50 |
-| detection differs among sites: 100 sites, 8 visits, psi 0.5, p 0.6, 0.1 | 200 | 99 | 0.545 | 0.04 |
-| detection differs strongly among sites: 200 sites, 5 visits, psi 0.9, p 0.95, 0.05 | 200 | 99 | 1.000 | 0.01 |
-| closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, state redrawn with probability 0.3 | 200 | 99 | 0.130 | 0.27 |
+| scenario | surveys | the check ran on | simulated surveys each | rejected at 0.05 | median p |
+|---|---|---|---|---|---|
+| model holds: 100 sites, 8 visits, psi 0.5, p 0.3 | 200 | 200 | 99 | 0.040 | 0.50 |
+| detection differs among sites: 100 sites, 8 visits, psi 0.5, p 0.6, 0.1 | 200 | 200 | 99 | 0.545 | 0.04 |
+| detection differs strongly among sites: 200 sites, 5 visits, psi 0.9, p 0.95, 0.05 | 200 | 200 | 99 | 1.000 | 0.01 |
+| closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, state redrawn with probability 0.3 | 200 | 200 | 99 | 0.130 | 0.27 |
+| model holds, visits stop at a site's first detection: 100 sites, 5 visits, psi 0.5, p 0.4 | 200 |   0 | 99 | not run |  |
 <!-- end table -->
 
 Where the model holds, the check rejects at about its level. It rejects every survey with a
 large departure and about half of those with a moderate one, and it passes broken closure in
 0.87 of surveys. So a pass is weak evidence that the assumptions hold, and a rejection is strong
 evidence that they do not. At the size the tests run it (40 surveys, 39 simulated surveys each)
-the counts were 0, 15 and 4 of 40 for the first, second and last scenario.
+the counts were 0, 15 and 4 of 40 for the first, second and fourth scenario.
+
+**Visits that stop at a detection (#21).** The check gives each simulated survey the data's own
+missing visits, so it takes them as fixed before the survey. In the fifth scenario the model
+holds and no site is visited after its first detection. With the check run on such surveys it
+rejected 40 of 40 (seed 61, 39 simulated surveys each, on the code before #21's change; 12 of
+12 at seed 12 for #18's review): every simulated site keeps the visits the real site had,
+whatever it would have detected. So the check is not run there. A fit's `gof` row says so, and
+the table has no rate for the scenario, since the check ran on none of its surveys.
+
+The rule that decides it reads the history: no site was visited after its first detection,
+and at least one site had an occasion left after it. That is a pattern and not the protocol,
+and it is wrong in both directions at its edges. Measured on 2,000 surveys each with no
+stopping rule, half the sites visited once and half twice (seed 71): at psi 0.3 and a
+detection of 0.3 the pattern showed in 374 surveys of 30 sites, 107 of 60 and 7 of 120, and at
+psi 0.5 and a detection of 0.4 in 2 of 60 sites. Such a survey loses the check. And of 12
+stopped surveys with one site's later visits restored (seed 72), all 12 were run and all 12
+rejected. None of the twelve recovery designs and none of the other four scenarios showed the
+pattern in 200 surveys each, which the tests hold. Whether the fit should be told the rule, so
+that nothing is guessed and the check can simulate it, is #38.
+
+**Produced by** the probes in #21's findings, archived under `planning/archive/` with issue
+21, and for the table's row `data-raw/recovery_run.R`.
 
 ### The default start
 

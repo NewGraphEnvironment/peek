@@ -56,4 +56,20 @@
   the rule, the scenario, the scripts, the mutation rows or the tests, and showed all six new
   rows red in a copy. The fix is to comments, which the code digest does not read, so the
   logged run in flight stands
-- Next: round 2; commit the logged run; start the mutation run
+- Round 2 spawned 16:33Z at `adb5dbf`, findings to `review-round2.md`
+- The logged run: 16:15:49Z to 16:43:16Z at `7a4e84e` (slower than #20's 16 minutes, with a
+  reviewer running beside it). Every standard design meets the bar, no fit raised an error.
+  The four earlier scenarios are as they were (0.040, 0.545, 1.000, 0.130); `stops`: the check
+  ran on 0 of 200. Against `20261117_02_recovery_run_occupancy.txt`, timings aside, one thing
+  moved: `split`, in the three shares #35 is about (coverage 0.948 to 0.949, optimiser 0.949
+  to 0.947, boundary 0.658 to 0.6585) and its sites with no interval (0.98648 to 0.9865).
+  This machine is the second of #35's two; the last bundle was built on the first. Not the
+  code: #35's table has exactly these numbers for this machine. `research/recovery.md` now
+  says its tables are from the second machine and that the penalised tables are still from
+  the first. #35 has a branch in flight in another session that changes the same script,
+  tests and notes: whichever merges second brings the other in
+- The script's `ran` and `NA` logic shown red by hand, against the bundle test's three new
+  assertions as predicates: all hold on the bundle; `ran` set to every survey fails the first,
+  a rate of 0 the second, a median the third
+- `test-recovery-bundle.R` and `test-pk_diag_gof.R` pass on the rebuilt bundle
+- Next: the mutation run, in the background; round 2

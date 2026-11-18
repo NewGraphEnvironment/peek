@@ -102,10 +102,10 @@
 "occupancy","falling_p","visits_without_detection",0,2000
 "occupancy","falling_p","gof",,0
 "occupancy","split","any",1,2000
-"occupancy","split","optimiser",0.949,2000
+"occupancy","split","optimiser",0.947,2000
 "occupancy","split","hessian",0,2000
 "occupancy","split","standard_errors",0,2000
-"occupancy","split","boundary: psi",0.658,2000
+"occupancy","split","boundary: psi",0.6585,2000
 "occupancy","split","boundary: p",0,2000
 "occupancy","split","boundary_fitted: psi",1,2000
 "occupancy","split","sites_with_detection",0,2000
