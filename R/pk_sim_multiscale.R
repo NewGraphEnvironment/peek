@@ -47,7 +47,7 @@
 #' @export
 #' @examples
 #' set.seed(1)
-#' y <- pk_sim_multiscale(n_site = 6, n_sample = 3, n_replicate = 2, psi = 0.6, theta = 0.7, p = 0.8)
+#' y <- pk_sim_multiscale(6, n_sample = 3, n_replicate = 2, psi = 0.6, theta = 0.7, p = 0.8)
 #' y[, , 1] # the first replicate of every sample
 #'
 #' # the sites that held the species, and the samples that held its DNA
@@ -55,7 +55,7 @@
 #' attr(y, "truth")$a
 #'
 #' # sites sampled once, three times and five times
-#' y <- pk_sim_multiscale(n_site = 3, n_sample = c(1, 3, 5), n_replicate = 2, psi = 0.6, theta = 0.7, p = 0.8)
+#' y <- pk_sim_multiscale(3, n_sample = c(1, 3, 5), n_replicate = 2, psi = 0.6, theta = 0.7, p = 0.8)
 #' apply(!is.na(y), c(1, 2), all)
 pk_sim_multiscale <- function(n_site, n_sample, n_replicate, psi, theta, p, missing = 0) {
   chk::chk_whole_number(n_site)

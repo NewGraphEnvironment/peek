@@ -99,11 +99,13 @@ if (requireNamespace("unmarked", quietly = TRUE)) {
 }
 
 # two water samples at each of two ponds, each run as two PCR replicates
+no_time <- as.POSIXct(NA, tz = "UTC")
 pcr <- data.frame(
-  survey = "ponds", site = rep(c("a", "b"), each = 4), visit = rep(c("s1", "s2", "s1", "s2"), each = 2),
-  replicate = rep(c("1", "2"), 4), start = as.POSIXct(NA, tz = "UTC"), end = as.POSIXct(NA, tz = "UTC"),
-  effort = NA_real_, effort_unit = NA_character_, time = as.POSIXct(NA, tz = "UTC"), taxon = "goby",
-  detected = c(1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L), count = NA_real_
+  survey = "ponds", site = rep(c("a", "b"), each = 4),
+  visit = rep(c("s1", "s2", "s1", "s2"), each = 2), replicate = rep(c("1", "2"), 4),
+  start = no_time, end = no_time, effort = NA_real_, effort_unit = NA_character_,
+  time = no_time, taxon = "goby", detected = c(1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L),
+  count = NA_real_
 )
 pk_history_build(pcr, taxon = "goby") # a sample's replicates read together
 pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart

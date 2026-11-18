@@ -30,7 +30,8 @@ recovery_designs_multiscale <- function() {
     list(
       kind = kind, facts = facts,
       description = paste0(
-        label, ": ", sites, " sites, ", show(samples), if (length(samples) > 1) " samples in turn" else " samples",
+        label, ": ", sites, " sites, ", show(samples),
+        if (length(samples) > 1) " samples in turn" else if (samples == 1) " sample" else " samples",
         ", ", replicates, " replicates, psi ", show(psi), ", theta ", show(theta), ", p ", show(p)
       ),
       simulate = function() {
