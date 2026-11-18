@@ -653,7 +653,7 @@ with two or more samples.
 | `theta_covariate` | standard | A covariate on theta: 60 sites, 6 samples, 3 replicates, 0.1 of replicates not run, psi 0.5, logit theta = 0.3 + 0.8 * x, x standard normal by sample, p 0.6 |
 | `long_weak` | standard | Many samples, DNA in few: 60 sites, 12 samples, 3 replicates, psi 0.5, theta 0.15, p 0.6 |
 | `stop_after_positive` | standard | Replicates stopped at a sample's first positive: 40 sites, 5 samples, 6 replicates planned, psi 0.5, theta 0.6, p 0.4 |
-| `one_sample` | hard | One sample a site: 40 sites, 1 samples, 6 replicates, psi 0.5, theta 0.6, p 0.6 |
+| `one_sample` | hard | One sample a site: 40 sites, 1 sample, 6 replicates, psi 0.5, theta 0.6, p 0.6 |
 | `theta_high` | hard | DNA in nearly every sample: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.97, p 0.6 |
 | `low_p` | hard | Few replicates, low detection: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.6, p 0.15 |
 <!-- end table -->

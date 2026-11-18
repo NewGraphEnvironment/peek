@@ -5,7 +5,8 @@ tests which hold that would notice if it did not.
 
 - **What produced these.** `data-raw/recovery_run.R <model>` simulates every design of a model
   2,000 times, fits each survey, and prints bias, interval coverage and the share of fits each
-  check flagged; for occupancy it also prints how often the goodness-of-fit check rejects. It
+  check flagged; it also prints how often the model's goodness-of-fit check rejects on each of
+  its scenarios, and how often the fit kept came from the second start. It
   writes `research/recovery.csv`, `research/recovery_flags.csv`, `research/recovery_gof.csv` and
   the bundle a model's article reads. `data-raw/recovery_mutate.R` restores one defect at a
   time in a copy of the package and prints whether the tests noticed it.
@@ -39,3 +40,10 @@ day left unreddened without a stated reason going red.
 `20261117_02_recovery_mutate_occupancy_states-shape.txt` does the same for the two tests of
 peek#20 that the full run of that day (`20261117_02_…`) left unreddened: two rows added after
 it, each turning its test red.
+
+`20261118_recovery_run_multiscale.txt` is multi-scale occupancy's first logged run (peek#11),
+and `20261118_recovery_run_occupancy.txt` occupancy's run of the same day, made again because
+files both models' results depend on had changed: it reproduced every number in the CSVs.
+`20261118_02_recovery_run_multiscale.txt` is the multi-scale run made again after one design's
+description was corrected ("1 sample"), which is code the bundle is held to; it is the run the
+bundle and `research/recovery.md` are from.

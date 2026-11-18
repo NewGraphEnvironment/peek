@@ -44,4 +44,8 @@
 - `research/recovery.md` has its multi-scale section, its six tables written by `data-raw/recovery_tables.R` (14 tables rewritten, occupancy's eight unchanged)
 - Another session settled #21's gate today (15:51Z) and edited #11's body after this branch's baseline: the check is to be not run, with the reason, where the pattern is a stopping rule, through a fourth method `gof_skip`, and #11's body now says this model supplies its own. That generic is #21's and is not on `main`, so it cannot be built here. Written as work owed by whichever merges second into #11, #21 and #38, with the measurement (fit sound, check rejects 200 of 200)
 - `devtools::check()` running in the background since 18:31Z
-- Next: check's result, the article against the real bundle, then the full mutation table
+- `devtools::check()` at `3f44899`: 0 errors, 0 warnings, 2 notes (the clock, and example lines over 100 characters, since shortened)
+- The article renders against the real bundle from an install of the branch in a scratch library, every guard passing
+- One design's description read "1 samples". Corrected in `R/recovery-multiscale.R`, which the bundle is digested from, so the multi-scale logged run was made again at `0a4ab2f` (18:43:11Z to 19:05:55Z, digest `45f518bb80a0c34e9ef43f0cf24895fd`): the six CSVs differ from the first run by that one description, so every number was reproduced. Both logs are kept; the directory's README says which the bundle is from
+- Bundle tests pass (7 tests); `data-raw/bayesian_alignment_check.R` passes with both models' rows in the CSVs
+- Next: the full mutation table in the background, the pkgdown build, then Phase 10
