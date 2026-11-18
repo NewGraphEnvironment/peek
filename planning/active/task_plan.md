@@ -146,11 +146,11 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 5: The history array
 
-- [ ] Tests in `tests/testthat/test-pk_history_build.R`, red first: a simulated array written
+- [x] Tests in `tests/testthat/test-pk_history_build.R`, red first: a simulated array written
       out as records is built back cell for cell; the three states of a cell; replicate order;
       the array built is the one `pk_fit_multiscale()` takes, with the same estimates;
       `replicate = TRUE` with another `visit` refused; a unit with no `replicate` refused.
-- [ ] `pk_history_build(..., replicate = FALSE)` in `R/pk_history_build.R`, with its
+- [x] `pk_history_build(..., replicate = FALSE)` in `R/pk_history_build.R`, with its
       documentation and example.
 
 ## Phase 6: The designs, and recovery run live

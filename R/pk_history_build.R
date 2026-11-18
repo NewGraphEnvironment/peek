@@ -3,7 +3,8 @@
 #' Turns a table of detection records into the history a fit takes: one row per site, one
 #' column per visit, 1 where the taxon was detected, 0 where the visit was made and it was
 #' not, and `NA` where no visit was made or the visit cannot say. The result goes straight
-#' into [pk_fit_occupancy()].
+#' into [pk_fit_occupancy()]. With `replicate = TRUE` each visit's replicates are kept apart,
+#' as a third dimension, and the result goes straight into [pk_fit_multiscale()].
 #'
 #' @section What a visit is:
 #' A fit needs the same site looked at more than once. What counts as one look is a choice,
@@ -49,11 +50,19 @@
 #'   seen look the same.
 #' @param visit What one visit is: `"visit"`, `"replicate"`, or a whole number of days, 1 or
 #'   more. Default `"visit"`.
+#' @param replicate `TRUE` keeps the replicates of each visit apart, for a model with two
+#'   levels of repeats, such as water samples (the table's visits) each run as several PCR
+#'   replicates. It needs `visit = "visit"`, and a `replicate` for every survey unit. Default
+#'   `FALSE`.
 #'
 #' @return An integer matrix of 0, 1 and `NA`, with one row per site (or per site and visit,
-#'   named `site / visit`, for `visit = "replicate"`) and one column per visit.
+#'   named `site / visit`, for `visit = "replicate"`) and one column per visit. With
+#'   `replicate = TRUE`, an integer array with one row per site, one column per visit and one
+#'   slice per replicate, in the orders above; a visit with fewer replicates than the most has
+#'   `NA` in the rest.
 #'
-#' @seealso [pk_fit_occupancy()], [pk_records_check()], [pk_effort_tally()]
+#' @seealso [pk_fit_occupancy()], [pk_fit_multiscale()], [pk_records_check()],
+#'   [pk_effort_tally()]
 #' @export
 #' @examples
 #' x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))
@@ -69,8 +78,25 @@
 #'   fit <- pk_fit_occupancy(y, nsim = 0)
 #'   fit$estimates
 #' }
-pk_history_build <- function(x, taxon, visit = "visit") {
+#'
+#' # two water samples at each of two ponds, each run as two PCR replicates
+#' pcr <- data.frame(
+#'   survey = "ponds", site = rep(c("a", "b"), each = 4), visit = rep(c("s1", "s2", "s1", "s2"), each = 2),
+#'   replicate = rep(c("1", "2"), 4), start = as.POSIXct(NA, tz = "UTC"), end = as.POSIXct(NA, tz = "UTC"),
+#'   effort = NA_real_, effort_unit = NA_character_, time = as.POSIXct(NA, tz = "UTC"), taxon = "goby",
+#'   detected = c(1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L), count = NA_real_
+#' )
+#' pk_history_build(pcr, taxon = "goby") # a sample's replicates read together
+#' pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart
+pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE) {
   chk::chk_string(taxon)
+  chk::chk_flag(replicate)
+  if (replicate && !identical(visit, "visit")) {
+    chk::abort_chk(
+      "`replicate = TRUE` keeps the replicates of each of the table's visits apart, so `visit` must be \"visit\", ",
+      "not ", if (is.character(visit)) paste0("\"", visit, "\"") else visit, "."
+    )
+  }
   if (is.character(visit)) {
     chk::chk_string(visit)
     chk::chk_subset(visit, c("visit", "replicate"))
@@ -84,7 +110,7 @@ pk_history_build <- function(x, taxon, visit = "visit") {
   }
   x <- pk_records_check(x)
   if (!nrow(x)) {
-    return(matrix(integer(), 0L, 0L))
+    return(if (replicate) array(integer(), c(0L, 0L, 0L)) else matrix(integer(), 0L, 0L))
   }
   if (length(unique(x$survey)) > 1L) {
     chk::abort_chk("`x` holds ", length(unique(x$survey)), " surveys. Build a history for one survey at a time.")
@@ -111,6 +137,26 @@ pk_history_build <- function(x, taxon, visit = "visit") {
   if (is.numeric(visit)) {
     return(history_by_days(x, u, ui, detected, rest, visit, taxon))
   }
+  # rows are keyed apart from their names, so a " / " inside a site or visit joins nothing
+  key <- function(site, visit) paste(site, visit, sep = "\002")
+  if (replicate) {
+    if (anyNA(u$replicate)) {
+      chk::abort_chk(
+        sum(is.na(u$replicate)), " of ", n_unit, " survey units have no `replicate`, so there are no replicates ",
+        "to keep apart. Leave `replicate` out for a sites x visits history."
+      )
+    }
+    sites <- history_sorted(u$site)
+    visits <- history_order(u$visit, u$start)
+    replicates <- history_order(u$replicate)
+    # a row for every site on every visit, sites within a visit: the array's first two
+    # dimensions laid end to end
+    rows <- key(rep(sites, length(visits)), rep(visits, each = length(sites)))
+    flat <- history_fill(key(u$site, u$visit), u$replicate, state, rows, replicates)
+    return(array(
+      flat, c(length(sites), length(visits), length(replicates)), dimnames = list(sites, visits, replicates)
+    ))
+  }
   if (visit == "visit") {
     return(history_fill(u$site, u$visit, state, history_sorted(u$site), history_order(u$visit, u$start)))
   }
@@ -123,8 +169,6 @@ pk_history_build <- function(x, taxon, visit = "visit") {
   visits <- history_order(u$visit, u$start)
   pair <- unique(u[c("site", "visit")])
   pair <- pair[order(pair$site, match(pair$visit, visits), method = "radix"), ]
-  # rows are keyed apart from their names, so a " / " inside a site or visit joins nothing
-  key <- function(site, visit) paste(site, visit, sep = "\002")
   out <- history_fill(
     key(u$site, u$visit), u$replicate, state, key(pair$site, pair$visit), history_order(u$replicate)
   )

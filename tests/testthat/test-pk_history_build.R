@@ -254,7 +254,87 @@ test_that("a history holds only 0, 1 and NA, and a table with no rows gives an e
   expect_type(none, "integer")
 })
 
+test_that("with the replicates kept apart, a survey written out as records is built back cell for cell", {
+  set.seed(31)
+  y <- pk_sim_multiscale(20, c(rep(3, 8), rep(12, 12)), 4, psi = 0.6, theta = 0.6, p = 0.5, missing = 0.2)
+  x <- records_from_array(y)
+  expect_true(anyNA(x$taxon))
+  h <- pk_history_build(x, taxon = "goby", replicate = TRUE)
+  expect_true(is.array(h))
+  expect_identical(dim(h), c(20L, 12L, 4L))
+  expect_type(h, "integer")
+  expect_identical(bare(h), bare(y))
+  # samples and replicates in the order of their numbers, not of their text
+  expect_identical(dimnames(h), list(sprintf("site%03d", 1:20), as.character(1:12), as.character(1:4)))
+  # read together, a sample's replicates are the sites x visits history
+  flat <- pk_history_build(x, taxon = "goby")
+  together <- apply(h, c(1, 2), function(v) if (all(is.na(v))) NA_integer_ else max(v, na.rm = TRUE))
+  expect_identical(bare(flat), bare(together))
+  # and each sample's row of them is the history by replicate
+  by_replicate <- pk_history_build(x, taxon = "goby", visit = "replicate")
+  expect_identical(unname(by_replicate["site009 / 7", ]), unname(h["site009", "7", ]))
+  expect_identical(nrow(by_replicate), sum(!is.na(flat)))
+})
+
+test_that("with the replicates kept apart, the array is the one the multi-scale fit takes", {
+  set.seed(32)
+  y <- pk_sim_multiscale(60, 4, 3, psi = 0.6, theta = 0.6, p = 0.5, missing = 0.1)
+  h <- pk_history_build(records_from_array(y), taxon = "goby", replicate = TRUE)
+  expect_identical(pk_fit_multiscale(h, nsim = 0)$estimates, pk_fit_multiscale(y, nsim = 0)$estimates)
+})
+
+test_that("with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run", {
+  pcr <- function(site, results, visit = "s1", taxon = "goby") {
+    rec(site = site, visit = visit, replicate = as.character(seq_along(results)), start = utc(NA_character_),
+        end = utc(NA_character_), effort = NA_real_, effort_unit = NA_character_, taxon = taxon,
+        detected = results)
+  }
+  x <- rbind(
+    pcr("a", c(0L, 1L, NA)), pcr("b", c(0L, 0L, 0L)), pcr("a", c(0L, 0L), visit = "s2"),
+    # a unit that recorded nothing, and one that says it cannot say
+    pcr("c", 0L, taxon = NA_character_), pcr("c", NA, visit = "s2", taxon = NA_character_),
+    # another species in a unit says nothing of this one but that the unit was run
+    pcr("b", c(1L, 1L), visit = "s2", taxon = "pike")
+  )
+  h <- pk_history_build(x, taxon = "goby", replicate = TRUE)
+  expect_identical(dimnames(h), list(c("a", "b", "c"), c("s1", "s2"), c("1", "2", "3")))
+  expect_identical(unname(h["a", "s1", ]), c(0L, 1L, NA))
+  expect_identical(unname(h["b", "s1", ]), c(0L, 0L, 0L))
+  # a sample with two replicates has no third
+  expect_identical(unname(h["a", "s2", ]), c(0L, 0L, NA))
+  expect_identical(unname(h["c", , 1]), c(0L, NA))
+  expect_identical(unname(h["b", "s2", ]), c(0L, 0L, NA))
+  expect_identical(unname(pk_history_build(x, taxon = "pike", replicate = TRUE)["b", "s2", ]), c(1L, 1L, NA))
+  # replicates by their label: the tenth after the second
+  many <- pcr("a", rep(c(0L, 1L), c(9, 1)))
+  expect_identical(dimnames(pk_history_build(many, taxon = "goby", replicate = TRUE))[[3]], as.character(1:10))
+  expect_identical(unname(pk_history_build(many, taxon = "goby", replicate = TRUE)[1, 1, ]), rep(c(0L, 1L), c(9, 1)))
+  # a table with no rows gives an array with none
+  none <- pk_history_build(x[0, ], taxon = "goby", replicate = TRUE)
+  expect_identical(dim(none), c(0L, 0L, 0L))
+  expect_type(none, "integer")
+})
+
 test_that("what a history cannot be built from is refused, saying why", {
+  deer <- rec(taxon = "deer", detected = 0L)
+  expect_error(
+    pk_history_build(pass("1", taxon = "deer", detected = 0L), taxon = "deer", visit = "replicate", replicate = TRUE),
+    "`replicate = TRUE` keeps the replicates of each of the table's visits apart, so `visit` must be \"visit\"",
+    fixed = TRUE
+  )
+  expect_error(
+    pk_history_build(pass("1", taxon = "deer", detected = 0L), taxon = "deer", visit = 7, replicate = TRUE),
+    "`replicate = TRUE` keeps the replicates of each of the table's visits apart", fixed = TRUE
+  )
+  expect_error(
+    pk_history_build(
+      rbind(rec(), pass("1", visit = "v2", taxon = "deer", detected = 0L)), taxon = "deer", replicate = TRUE
+    ),
+    "1 of 2 survey units have no `replicate`, so there are no replicates to keep apart", fixed = TRUE
+  )
+  expect_error(pk_history_build(deer, taxon = "deer", replicate = "yes"), "`replicate` must be a flag")
+  expect_error(pk_history_build(deer, taxon = "deer", replicate = NA), "`replicate` must be a flag")
+
   x <- rbind(rec(), rec(survey = "t"))
   expect_error(pk_history_build(x, taxon = "deer"), "holds 2 surveys", fixed = TRUE)
   expect_error(
@@ -268,7 +348,6 @@ test_that("what a history cannot be built from is refused, saying why", {
   expect_error(pk_history_build(rec(site = NA_character_), taxon = "deer"), "is not a detection-record table")
   expect_error(pk_history_build(rec(), taxon = c("deer", "bear")), "taxon")
   expect_error(pk_history_build(rec(), taxon = NA_character_), "taxon")
-  deer <- rec(taxon = "deer", detected = 0L)
   expect_error(pk_history_build(deer, taxon = "deer", visit = "week"), "`visit` must match", fixed = TRUE)
   # also on a table whose units all have a replicate, where "week" could be read as "replicate"
   expect_error(

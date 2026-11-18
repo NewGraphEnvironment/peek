@@ -228,7 +228,9 @@ probability is always per visit, so it is reported with the visit's length.
 
 Other surveys come with their visits made. An electrofishing visit's passes, or the PCR
 replicates run on one water sample, are the repeats: `visit = "replicate"` puts them in the
-columns, with one row for each site on each visit.
+columns, with one row for each site on each visit. A survey with both levels of repeats,
+several water samples at a site and several PCR replicates of each, keeps them apart with
+`replicate = TRUE`: sites by visits by replicates, which is what `pk_fit_multiscale()` takes.
 
 ## What does it not do?
 
@@ -241,5 +243,5 @@ columns, with one row for each site on each visit.
 - **A visit of days counts any part of a period.** A camera set two days before a period
   ends has a first visit of two days, and it is a visit like the others. The days
   `pk_effort_tally(by = "day")` gives, added up over a period, show how much looking it holds.
-- **One history shape.** Sites by visits, for occupancy. It does not build counts by pass,
-  detection times, or the three-level shape eDNA needs.
+- **Two history shapes.** Sites by visits, for occupancy, and sites by visits by replicates,
+  for multi-scale occupancy. It does not build counts by pass or detection times.
