@@ -144,8 +144,8 @@ cat("penalties (lambda = 1 / prior_sd^2):\n")
 print(penalties[c("prior_sd", "lambda", "source")], row.names = FALSE)
 # The machine: near the boundary, the sign of a Hessian eigenvalue close to zero can differ
 # between platforms (R/recovery.R), so a hard design's flags are a fact about this one.
-cat("platform", R.version$platform, "|", Sys.info()[["sysname"]], Sys.info()[["release"]], Sys.info()[["machine"]],
-    "\n")
+machine <- get("recovery_machine", ns)()
+for (k in names(machine)) cat(k, machine[[k]], "\n")
 cat("designs:", paste(names(designs), collapse = ", "), "\n")
 
 package_designs <- names(get("recovery_designs", ns)(model))

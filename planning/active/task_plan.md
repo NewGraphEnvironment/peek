@@ -86,21 +86,21 @@ no number in any CSV changes.
 
 ## Phase 2: `recovery_machine()` and the scripts that print it
 
-- [ ] `R/recovery.R`: `recovery_machine()`, internal, beside `recovery_code_digest()`.
+- [x] `R/recovery.R`: `recovery_machine()`, internal, beside `recovery_code_digest()`.
       `platform` from `R.version`, `os` from `utils::osVersion`, `cpu` from
       `/usr/sbin/sysctl -n machdep.cpu.brand_string` on macOS and `/proc/cpuinfo` on Linux
       (`NA` where neither answers; `system2()`'s status read, never its error), `blas` from
       `extSoftVersion()`, `lapack` from `La_library()` and `La_version()`; a path under the
       home directory starts at `~`
-- [ ] `data-raw/recovery_run.R`: print the five lines in the log's header, and store the
+- [x] `data-raw/recovery_run.R`: print the five lines in the log's header, and store the
       vector as `built$machine`
-- [ ] `data-raw/recovery_run-penalised.R`: its own `platform` line becomes the same five, from
+- [x] `data-raw/recovery_run-penalised.R`: its own `platform` line becomes the same five, from
       the function (one writer for one fact)
-- [ ] `data-raw/recovery_tables.R`: a `built` table, read from the model's bundle
+- [x] `data-raw/recovery_tables.R`: a `built` table, read from the model's bundle
       (`inst/vignette-data/recovery_<model>.rds`): commit, date, surveys, seed, R, unmarked and
       the five machine fields. A bundle with no `machine` stops the script; shown red by hand
       against `main`'s bundle
-- [ ] Phase 1's `test-recovery.R` test passes; the bundle test stays red until Phase 5
+- [x] Phase 1's `test-recovery.R` test passes; the bundle test stays red until Phase 5
 
 ## Phase 3: The cause, as a measurement that can be repeated
 

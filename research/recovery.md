@@ -10,6 +10,12 @@ below are written from those by `data-raw/recovery_tables.R` · **Log:**
 `data-raw/logs/recovery_run/*_occupancy.txt` · **Status:** occupancy measured and inside the bar on
 every standard design; four models to come.
 
+Where the tables here came from, as the bundle of the logged run records it. A design whose
+fits have no optimum gives that machine's third decimals (below, "Outside it", `split`):
+
+<!-- table: occupancy built -->
+<!-- end table -->
+
 ## What was decided
 
 A model is in peek once it has been shown to recover the values a survey was simulated from,

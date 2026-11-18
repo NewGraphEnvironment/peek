@@ -15,8 +15,8 @@
 #   research/recovery_starts.csv how often the fit kept came from the start taken from the data
 #   research/recovery_states.csv the probability that a site with no detection holds the
 #                                species: its bias, coverage and calibration, per design
-#   inst/vignette-data/recovery_<model>.rds  the same, for the model's article, with the commit
-#                                            and date it was built at, each design's facts,
+#   inst/vignette-data/recovery_<model>.rds  the same, for the model's article, with the commit,
+#                                            date and machine it was built at, each design's facts,
 #                                            and a fingerprint that
 #                                            tests/testthat/test-recovery-bundle.R holds the
 #                                            package's fit and checks to
@@ -62,6 +62,10 @@ cat("recovery_run", model, "\nstarted", stamp(), "\ncommit", commit, "\ncode dig
     "\nreps", reps, "seed", seed, "\n")
 cat(R.version.string, "\n")
 for (p in c("peek", "unmarked")) cat(p, as.character(utils::packageVersion(p)), "\n")
+# The machine, by what can move a number (`recovery_machine()`, peek#35): a hard design's third
+# decimals are this machine's.
+machine <- get("recovery_machine", ns)()
+for (k in names(machine)) cat(k, machine[[k]], "\n")
 cat("bar: |bias| <=", recovery_bar[["bias"]], "and coverage >=", recovery_bar[["coverage"]], "\n")
 
 designs <- recovery_designs(model)
@@ -201,7 +205,8 @@ bundle <- list(
   facts = lapply(designs, function(d) d$facts), rule = get0(paste0("recovery_rule_", model), ns),
   bar = recovery_bar,
   built = list(commit = commit, date = stamp(), reps = reps, seed = seed,
-               unmarked = as.character(utils::packageVersion("unmarked")), r = R.version.string)
+               unmarked = as.character(utils::packageVersion("unmarked")), r = R.version.string,
+               machine = machine)
 )
 saveRDS(bundle, file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")), version = 2)
 cat("wrote", file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")), "\nfinished", stamp(), "\n")

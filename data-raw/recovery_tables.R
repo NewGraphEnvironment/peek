@@ -5,8 +5,10 @@
 #   Rscript data-raw/recovery_tables.R
 #
 # A table sits between `<!-- table: <model> <which> -->` and `<!-- end table -->`, where
-# <which> is list, designs, flags, gof, starts, states, penalised or penalised_boundary. A marker for a model
-# with no rows stops the script. The flags table lists every check some fits failed, and every check
+# <which> is built, list, designs, flags, gof, starts, states, penalised or penalised_boundary. A
+# marker for a model with no rows stops the script. `built` is the one table not read from a
+# CSV: it is the commit, date and machine of the logged run, as the model's bundle records
+# them, and a bundle that does not name its machine stops the script (peek#35). The flags table lists every check some fits failed, and every check
 # no fit ran, as "not run". The last two read research/recovery_penalised.csv, written by
 # data-raw/recovery_run-penalised.R (peek#23).
 # The prose is not rewritten: read it against the tables after a new run.
@@ -49,6 +51,19 @@ penalised_fits <- function(model) {
 }
 
 tables <- list(
+  # Where a model's tables came from. A hard design's third decimals are that machine's.
+  built = function(model) {
+    b <- readRDS(file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")))$built
+    if (!is.character(b$machine) || is.null(names(b$machine))) {
+      stop("the bundle of ", model, " does not say which machine made it: run data-raw/recovery_run.R again")
+    }
+    data.frame(
+      `the logged run` = c("commit", "date", "surveys a design", "seed", "R", "unmarked", names(b$machine)),
+      value = c(paste0("`", substr(b$commit, 1, 7), "`"), b$date, b$reps, b$seed, b$r, b$unmarked,
+                ifelse(is.na(b$machine), "not known", unname(b$machine))),
+      check.names = FALSE
+    )
+  },
   list = function(model) {
     x <- sources$list[sources$list$model == model, ]
     data.frame(design = paste0("`", x$design, "`"), kind = x$kind, `what survey it is` = x$description,
