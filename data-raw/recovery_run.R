@@ -124,11 +124,11 @@ if (!is.null(states)) {
 # How often the goodness-of-fit check rejects at 0.05: under the model that was fitted (it
 # should be near 0.05), and under each way the model's scenarios break it. The scenarios and
 # their simulator are the package's (`recovery_gof_<model>()` and
-# `recovery_gof_simulate_<model>()`), which the tests use too. A scenario is a list of plain
+# `recovery_gof_sim_<model>()`), which the tests use too. A scenario is a list of plain
 # numbers, and those are the columns that describe it; one with several values is written as
 # text.
 gof_scenarios <- get(paste0("recovery_gof_", model), ns)()
-gof_simulate <- get(paste0("recovery_gof_simulate_", model), ns)
+gof_simulate <- get(paste0("recovery_gof_sim_", model), ns)
 fit_model <- get(paste0("pk_fit_", model), ns)
 set.seed(seed)
 gof <- do.call(rbind, lapply(names(gof_scenarios), function(k) {
@@ -171,10 +171,12 @@ fingerprint <- get("recovery_fingerprint", ns)(model)
 
 # Models need not share every column: a goodness-of-fit scenario is described by its own
 # numbers. The file keeps its columns in the order it has them, a new one goes last, and a
-# column a model has no value for is left empty.
+# column a model has no value for is left empty. An empty field is read back as missing in
+# a column of text too, where read.csv() would otherwise return "": so a file read and
+# written again with nothing changed is the same file.
 keep_others <- function(path, new) {
   if (file.exists(path)) {
-    old <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
+    old <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("NA", ""))
     others <- old[old$model != model, , drop = FALSE]
     cols <- union(names(old), names(new))
     for (k in setdiff(cols, names(others))) others[[k]] <- rep(NA, nrow(others))

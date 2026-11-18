@@ -20,7 +20,11 @@ more. Default \code{"visit"}.}
 \item{replicate}{\code{TRUE} keeps the replicates of each visit apart, for a model with two
 levels of repeats, such as water samples (the table's visits) each run as several PCR
 replicates. It needs \code{visit = "visit"}, and a \code{replicate} for every survey unit. Default
-\code{FALSE}.}
+\code{FALSE}. The array has a column for every visit label and a slice for every replicate
+label in the table, at every site. So labels shared among sites, such as samples
+numbered 1, 2, 3 at each site and replicates numbered within a sample, give a compact
+array; an id unique to each sample or each replicate gives a column or a slice for
+every one in the survey, nearly all of it \code{NA}.}
 }
 \value{
 An integer matrix of 0, 1 and \code{NA}, with one row per site (or per site and visit,

@@ -1478,6 +1478,17 @@ mutations <- list(
     tests = "pk_fit_multiscale"
   ),
   list(
+    id = "ms-rows-named", what = "the sites kept carrying the names of the array's rows into the fit's tables",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "rows <- unname(which(sampled))",
+        "rows <- which(sampled)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
     id = "ms-state-reads-psi", what = "a sample beside a positive one held to occupancy's boundary too",
     file = "R/pk_fit_multiscale.R",
     edits = list(
@@ -2491,7 +2502,7 @@ run_tests <- function(pkg, filter) {
   line <- grep("^RESULT ", out, value = TRUE)
   if (length(line) != 1) {
     return(list(failed = NA_integer_, error = NA_integer_, tests = 0L, skipped = NA_integer_, crashed = TRUE,
-                skips = character()))
+                skips = character(), files = character()))
   }
   n <- as.integer(strsplit(line, " ")[[1]][2:5])
   each <- strsplit(grep("^TEST\t", out, value = TRUE), "\t", fixed = TRUE)
@@ -2499,7 +2510,8 @@ run_tests <- function(pkg, filter) {
   red <- vapply(each, function(x) x[2] == "red", logical(1))
   skip <- vapply(each, function(x) x[2] == "skip", logical(1))
   list(failed = n[1], error = n[2], tests = n[3], skipped = n[4], crashed = FALSE,
-       all = unique(name), red = unique(name[red]), skips = unique(name[skip]))
+       all = unique(name), red = unique(name[red]), skips = unique(name[skip]),
+       files = unique(vapply(each, function(x) x[3], "")))
 }
 
 main <- function() {
@@ -2543,8 +2555,16 @@ main <- function() {
               base$error, base$skipped, stamp()))
   unexpected <- setdiff(base$skips, names(expected_skips))
   if (length(unexpected)) cat(paste0("skipped, and not expected to be: ", unexpected), sep = "\n")
+  # A skip at the top of a test file skips every test in it and leaves no row to count, so the
+  # files that ran a test are held to the files that should have: testthat matches a filter
+  # against a file's name less its "test-" and its extension.
+  test_files <- list.files(file.path(tmp, "tests", "testthat"), pattern = "^test.*\\.[rR]$")
+  stems <- sub("\\.[rR]$", "", sub("^test-?", "", test_files))
+  wanted <- if (is.null(all_filter)) test_files else test_files[grepl(all_filter, stems)]
+  silent <- setdiff(wanted, base$files)
+  if (length(silent)) cat(paste0("no test ran in: ", silent), sep = "\n")
   if (base$crashed || base$tests == 0 || base$failed > 0 || base$error > 0 || length(unexpected) ||
-        !identical(base$skipped, length(base$skips))) {
+        length(silent) || !identical(base$skipped, length(base$skips))) {
     stop("the tests do not pass clean with no mutation, so a mutation's failures would mean nothing")
   }
   for (k in base$skips) cat("skipped, as expected: ", k, "\n   ", expected_skips[[k]], "\n\n", sep = "")

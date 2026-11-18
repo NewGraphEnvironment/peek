@@ -53,7 +53,11 @@
 #' @param replicate `TRUE` keeps the replicates of each visit apart, for a model with two
 #'   levels of repeats, such as water samples (the table's visits) each run as several PCR
 #'   replicates. It needs `visit = "visit"`, and a `replicate` for every survey unit. Default
-#'   `FALSE`.
+#'   `FALSE`. The array has a column for every visit label and a slice for every replicate
+#'   label in the table, at every site. So labels shared among sites, such as samples
+#'   numbered 1, 2, 3 at each site and replicates numbered within a sample, give a compact
+#'   array; an id unique to each sample or each replicate gives a column or a slice for
+#'   every one in the survey, nearly all of it `NA`.
 #'
 #' @return An integer matrix of 0, 1 and `NA`, with one row per site (or per site and visit,
 #'   named `site / visit`, for `visit = "replicate"`) and one column per visit. With

@@ -299,7 +299,7 @@ multiscale_data <- function(y, psi, theta, p, site, sample, replicate) {
   # A site with no sample has no data; leave it out, and say so.
   sampled <- rowSums(layout$taken) > 0
   # the rows of `y` as it was passed that the fit keeps, so a result can say which site it is
-  rows <- which(sampled)
+  rows <- unname(which(sampled))
   if (!all(sampled)) {
     gone <- sum(!sampled)
     warning(gone, " site", if (gone > 1) "s", " with no sample left out of the fit.", call. = FALSE)

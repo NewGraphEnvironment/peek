@@ -186,7 +186,7 @@ recovery_gof_multiscale <- function() {
   )
 }
 
-recovery_gof_simulate_multiscale <- function(scenario) {
+recovery_gof_sim_multiscale <- function(scenario) {
   shape <- c(scenario$sites, scenario$samples, scenario$replicates)
   theta <- rep(scenario$theta, each = scenario$sites / length(scenario$theta))
   kind <- (row(matrix(0, shape[1], shape[2])) + col(matrix(0, shape[1], shape[2]))) %% length(scenario$p) + 1

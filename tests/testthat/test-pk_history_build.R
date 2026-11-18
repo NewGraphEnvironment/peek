@@ -280,7 +280,12 @@ test_that("with the replicates kept apart, the array is the one the multi-scale 
   set.seed(32)
   y <- pk_sim_multiscale(60, 4, 3, psi = 0.6, theta = 0.6, p = 0.5, missing = 0.1)
   h <- pk_history_build(records_from_array(y), taxon = "goby", replicate = TRUE)
-  expect_identical(pk_fit_multiscale(h, nsim = 0)$estimates, pk_fit_multiscale(y, nsim = 0)$estimates)
+  from_records <- pk_fit_multiscale(h, nsim = 0)
+  direct <- pk_fit_multiscale(y, nsim = 0)
+  expect_identical(from_records$estimates, direct$estimates)
+  # sites and samples are numbered by the row and column of the array, named or not
+  expect_identical(from_records$states, direct$states)
+  expect_identical(from_records$data$rows, direct$data$rows)
 })
 
 test_that("with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run", {

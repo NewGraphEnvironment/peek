@@ -931,6 +931,35 @@ test_that("a sample at a site with a positive is held to its own theta and p, no
   expect_true(all(is.na(s[!s$detected, interval])))
 })
 
+test_that("a detection that is stuck takes the interval of every sample that ran it, beside a positive or not", {
+  # the tenth replicate of each sample is run by a method that never shows the DNA: its
+  # detection is fitted at 0 and not pinned down. No headline row is at a boundary
+  set.seed(5)
+  method <- array(rep(c("usual", "never"), c(80 * 4 * 9, 80 * 4)), c(80, 4, 10))
+  y <- pk_sim_multiscale(80, 4, 10, psi = 0.5, theta = 0.6, p = c(rep(0.15, 9), 0))
+  # at the first 30 sites that method was not run
+  y[1:30, , 10] <- NA
+  fit <- pk_fit_multiscale(y, p = ~method, replicate = list(method = method), nsim = 0)
+  expect_length(flagged(fit, "boundary"), 0)
+  expect_identical(flagged(fit, "boundary_fitted"), "p")
+  each <- stats::predict(fit, data.frame(method = c("usual", "never")), parameter = "p")
+  expect_identical(is.na(each$lower), c(FALSE, TRUE))
+  s <- fit$states$site
+  a <- fit$states$sample
+  beside <- !a$detected & s$detected[a$site]
+  ran_it <- a$site > 30
+  expect_gt(sum(beside & ran_it), 20)
+  expect_gt(sum(beside & !ran_it), 20)
+  # an empty sample beside a positive one reads its own replicates' detection: stuck where
+  # the tenth was run, and sound where it was not
+  expect_true(all(is.na(a[beside & ran_it, interval])))
+  expect_false(anyNA(a[beside & !ran_it, interval]))
+  # and none of those samples is stuck by its own probability
+  raw <- states_raw(fit, y, ~1, ~1, ~method, NULL, NULL, list(method = method))$sample
+  own <- peek:::fitted_ratio(attr(raw, "link")$eta, attr(raw, "link")$se, 0.01)
+  expect_false(any(own[beside] < stats::qnorm(0.975), na.rm = TRUE))
+})
+
 test_that("an occupancy that is stuck takes the interval of every state at its site but a sample beside a positive", {
   # a steep effect fitted with a quadratic, and little looking: in its low tail occupancy is
   # fitted near 0 and not pinned down. No headline row is at a boundary

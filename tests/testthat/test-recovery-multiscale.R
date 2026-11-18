@@ -273,7 +273,7 @@ test_that("the goodness-of-fit check sees replicates too alike and a protocol th
   rejected <- function(scenario) {
     set.seed(61)
     sum(vapply(1:40, function(i) {
-      d <- pk_fit_multiscale(peek:::recovery_gof_simulate_multiscale(scenario), nsim = 39)$diagnostics
+      d <- pk_fit_multiscale(peek:::recovery_gof_sim_multiscale(scenario), nsim = 39)$diagnostics
       d$value[d$check == "gof"] < 0.05
     }, logical(1)))
   }
@@ -293,7 +293,7 @@ test_that("the goodness-of-fit check sees replicates too alike and a protocol th
 test_that("a scenario's survey is the one its numbers describe", {
   scenarios <- peek:::recovery_gof_multiscale()
   set.seed(62)
-  y <- peek:::recovery_gof_simulate_multiscale(scenarios$p_differs)
+  y <- peek:::recovery_gof_sim_multiscale(scenarios$p_differs)
   truth <- attr(y, "truth")
   expect_identical(dim(y), c(40L, 5L, 6L))
   # the two values of p in turn across sites and samples, so half the samples have each
@@ -301,11 +301,11 @@ test_that("a scenario's survey is the one its numbers describe", {
   expect_identical(sort(unique(as.vector(truth$p))), c(0.2, 0.9))
   expect_identical(length(unique(truth$p[1, , 1])), 2L)
   expect_true(all(apply(truth$p, c(1, 2), function(v) length(unique(v)) == 1)))
-  truth <- attr(peek:::recovery_gof_simulate_multiscale(scenarios$theta_differs), "truth")
+  truth <- attr(peek:::recovery_gof_sim_multiscale(scenarios$theta_differs), "truth")
   expect_identical(truth$theta[, 1], rep(c(0.9, 0.2), each = 20))
   expect_identical(unique(as.vector(truth$p)), 0.4)
-  expect_false(anyNA(peek:::recovery_gof_simulate_multiscale(scenarios$holds)))
-  stopped <- peek:::recovery_gof_simulate_multiscale(scenarios$stops)
+  expect_false(anyNA(peek:::recovery_gof_sim_multiscale(scenarios$holds)))
+  stopped <- peek:::recovery_gof_sim_multiscale(scenarios$stops)
   expect_true(anyNA(stopped))
   expect_true(all(apply(stopped, c(1, 2), sum, na.rm = TRUE) <= 1))
 })

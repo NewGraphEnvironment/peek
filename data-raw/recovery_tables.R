@@ -13,8 +13,11 @@
 
 path <- file.path("research", "recovery.md")
 doc <- readLines(path)
+# an empty field is a value a row does not have, in a column of text as in one of numbers
 csv <- function(name) {
-  utils::read.csv(file.path("research", name), check.names = FALSE, stringsAsFactors = FALSE)
+  utils::read.csv(
+    file.path("research", name), check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("NA", "")
+  )
 }
 sources <- list(
   list = csv("recovery_designs.csv"), designs = csv("recovery.csv"), flags = csv("recovery_flags.csv"),

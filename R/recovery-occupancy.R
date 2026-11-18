@@ -231,4 +231,4 @@ recovery_gof_simulate <- function(scenario) {
   pk_sim_occupancy(scenario$sites, scenario$visits, psi = scenario$psi, p = p, turnover = scenario$turnover)
 }
 # the name the logged run finds a model's simulator by
-recovery_gof_simulate_occupancy <- recovery_gof_simulate
+recovery_gof_sim_occupancy <- recovery_gof_simulate
