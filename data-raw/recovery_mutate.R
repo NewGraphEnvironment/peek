@@ -1489,6 +1489,51 @@ mutations <- list(
     tests = "pk_history_build"
   ),
   list(
+    id = "ms-lik-log-scale",
+    what = "a replicate that showed nothing scored off the log scale, so a detection near 1 is lost",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "stats::plogis(eta_p, lower.tail = FALSE, log.p = TRUE)",
+        "log(1 - stats::plogis(eta_p))"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-gof-none", what = "a goodness-of-fit statistic that is never a number",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "multiscale_chisq(y, fitted$psi, fitted$theta, fitted$p)",
+        "NA_real_"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-sim-truth", what = "a simulated survey that does not say which samples held the DNA",
+    file = "R/pk_sim_multiscale.R",
+    edits = list(
+      c(
+        "attr(y, \"truth\") <- list(psi = psi, theta = theta_mat, p = p_arr, z = z, a = a)",
+        "attr(y, \"truth\") <- list(psi = psi, theta = theta_mat, p = p_arr, z = z)"
+      )
+    ),
+    tests = "pk_sim_multiscale"
+  ),
+  list(
+    id = "ms-sim-psi-length", what = "a psi of the wrong length recycled along the sites",
+    file = "R/pk_sim_multiscale.R",
+    edits = list(
+      c(
+        "if (!length(psi) %in% c(1L, n_site)) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_sim_multiscale"
+  ),
+  list(
     id = "ms-state-reads-psi", what = "a sample beside a positive one held to occupancy's boundary too",
     file = "R/pk_fit_multiscale.R",
     edits = list(

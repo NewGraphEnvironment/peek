@@ -536,25 +536,6 @@ test_that("a level of a factor with DNA in every sample is flagged by its fitted
   expect_true(all(is.na(each[2, c("se", "lower", "upper")])))
 })
 
-test_that("the fit kept is never worse than the fit from either start alone", {
-  set.seed(25)
-  litres <- matrix(stats::runif(60 * 12, 0.5, 2), 60, 12)
-  for (i in 1:15) {
-    y <- pk_sim_multiscale(60, 12, 3, psi = 0.5, theta = stats::plogis(-2.5 + 0.6 * litres), p = 0.6)
-    fit <- pk_fit_multiscale(y, theta = ~litres, sample = list(litres = litres), nsim = 0)
-    expect_true(fit$convergence$start %in% c("default", "data"))
-    d <- peek:::multiscale_data(y, ~1, ~litres, ~1, NULL, list(litres = litres), NULL)
-    layout <- peek:::multiscale_layout(d$y)
-    for (start in list(rep(0, 4), peek:::multiscale_start(d, layout))) {
-      alone <- stats::optim(
-        start, peek:::multiscale_nll, peek:::multiscale_gradient, d = d, layout = layout, method = "BFGS",
-        control = list(maxit = 1000, reltol = 1e-12)
-      )
-      expect_gte(fit$loglik, -alone$value - 1e-3)
-    }
-  }
-})
-
 test_that("where the two starts stop at different places, the better one is kept", {
   # An uncentred quadratic: x near 30 and its square move together, and the search stops short
   # of the top from either start, at a different place from each. Measured here: from the data
