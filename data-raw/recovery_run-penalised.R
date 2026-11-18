@@ -55,7 +55,7 @@ penalties$lambda <- 1 / penalties$prior_sd^2
 
 # What the run's numbers depend on: the package's code and this script, and the two files the
 # unpenalised run is held to before anything is written.
-depends <- c("R", "DESCRIPTION", file.path("data-raw", "recovery_run-penalised.R"),
+depends <- c("R", "DESCRIPTION", "NAMESPACE", "data", file.path("data-raw", "recovery_run-penalised.R"),
              file.path("research", c("recovery.csv", "recovery_flags.csv")))
 dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
 if (length(attr(dirty, "status")) || length(dirty)) {
@@ -63,7 +63,7 @@ if (length(attr(dirty, "status")) || length(dirty)) {
 }
 commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
 if (length(attr(commit, "status")) || length(commit) != 1) stop("git rev-parse HEAD failed")
-pkgload::load_all(quiet = TRUE)
+pkgload::load_all(quiet = TRUE, helpers = FALSE)
 ns <- asNamespace("peek")
 recovery_run <- get("recovery_run", ns)
 stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
@@ -277,7 +277,8 @@ if (!same(now[names(recorded)], recorded) || !same(now_flags[names(recorded_flag
   print(now[names(recorded)][!vapply(seq_len(nrow(now)), function(i) same(now[i, names(recorded)], recorded[i, ]),
                                      logical(1)), ], row.names = FALSE)
   # One reason with no change in the code: another machine than the logged run's (peek#35).
-  logged_on <- readRDS(file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")))$built$machine
+  bundle_path <- file.path("inst", "vignette-data", paste0("recovery_", model, ".rds"))
+  logged_on <- if (file.exists(bundle_path)) readRDS(bundle_path)$built$machine
   cat("the logged run was made on:",
       if (is.null(logged_on)) "a machine its bundle does not name" else paste(logged_on, collapse = " | "),
       "\nthis run on:", paste(machine, collapse = " | "),

@@ -57,4 +57,32 @@
   it: `research/recovery.md` (header, the `built` table under "## Occupancy", the cause in
   `split`'s bullet, the penalised tables' machine), the logs README, `CLAUDE.md`, `NEWS.md`.
   Left for after the runs: the generated table itself, and "Each guard shown red"
-- Next: the suite's result, `/code-check branch`, merge `main`, then Phase 5
+- The whole suite at `d56fcf6`, 16:02 to 16:15 UTC: 198 tests, 2 red, both the bundle's
+  (`test-recovery-bundle.R:18`, the digest; `:116`, `built$machine` is NULL), 0 skipped
+- `/code-check branch`, base `origin/main` at `9d854e8`. Each round's file is
+  `planning/active/review-round<N>.md`
+  - Round 1 (16:06 to 16:20 UTC, at `d56fcf6`): no bug; 3 fragile, all in
+    `data-raw/recovery_run-fits.R`: a fit one output lacks dropped from every count, and
+    lines never held to the surveys; "the same code" not covering the script's line format;
+    the seed typed a third time. Fixed in `5bf84e0`: fits in one output only are listed and
+    an output whose lines are not its surveys less its errors is refused; `fit_line()` is
+    digested into the header; the seed and count come from the bundle, and the footer says
+    whether the run reproduced the logged run's rows
+  - The three designs run again on both Macs at `5bf84e0` (16:22 to 16:24 UTC): the same
+    comparison (579; 22), and the footer reads "reproduced" on the M4 for all three and on
+    this Mac for `camera_weeks` and `low_p`, "not reproduced" here for `split`
+  - Round 2 (16:23 to 16:36 UTC, at `5bf84e0`): no bug; 2 fragile, both inside round 1's
+    fix: the dirty-tree refusal did not name the bundle and CSVs the fix began to read; a
+    line cut short was padded by `read.delim()` and compared. Fixed in `6b3e32c`, with one
+    more of the first kind found by listing the script's inputs (`recovery_run.R`, which
+    the code digest reads), numbers required in the two numeric columns, and the footer
+    saying whether the code is the logged run's
+  - Shown red by hand at `6b3e32c`, each exit 1: a fit's line lost ("1999 fit lines for 2000
+    surveys"); another lines digest; a CSV edited and uncommitted ("commit the changes
+    to ..."); a line cut to three fields (the read stops); a fit numbered 6.7; a
+    log-likelihood of `x`. Whole outputs still compare to 579 and 22
+  - Round 3 spawned 16:37 UTC, asked for the mechanism and every place it reaches
+- The per-fit logs are made a last time after Phase 5, not before it: the script now refuses
+  while the bundle or the CSVs are uncommitted, and its footer says whether the code is the
+  logged run's, which is true only once the bundle is rebuilt
+- Next: round 3, merge `main`, Phase 5

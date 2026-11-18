@@ -23,8 +23,8 @@
 # Rows of other models already in the CSVs are kept.
 #
 # It loads the source tree, not the installed package, and refuses to run with uncommitted or
-# untracked changes under R/, to DESCRIPTION or to this script, so the commit it records is
-# the code that ran. Run from a copy, copy it after committing.
+# untracked changes under R/ or data/, to DESCRIPTION, NAMESPACE or this script, so the commit
+# it records is the code that ran. Run from a copy, copy it after committing.
 
 args <- commandArgs(trailingOnly = TRUE)
 model <- if (length(args) >= 1) args[[1]] else "occupancy"
@@ -33,16 +33,17 @@ seed <- 20261115L
 gof_datasets <- 200L
 gof_nsim <- 99L
 
-# What the run's numbers depend on: the package's code and this script. Untracked files count,
-# whatever `status.showUntrackedFiles` says.
-depends <- c("R", "DESCRIPTION", file.path("data-raw", "recovery_run.R"))
+# What the run's numbers depend on: the package's code as load_all() reads it with no test
+# helpers (R/, DESCRIPTION, NAMESPACE, and data/ if there is one) and this script. Untracked
+# files count, whatever `status.showUntrackedFiles` says.
+depends <- c("R", "DESCRIPTION", "NAMESPACE", "data", file.path("data-raw", "recovery_run.R"))
 dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
 if (length(attr(dirty, "status")) || length(dirty)) {
   stop("commit the changes to ", paste(depends, collapse = ", "), " first: the run records the commit it was made at")
 }
 commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
 if (length(attr(commit, "status")) || length(commit) != 1) stop("git rev-parse HEAD failed")
-pkgload::load_all(quiet = TRUE)
+pkgload::load_all(quiet = TRUE, helpers = FALSE)
 ns <- asNamespace("peek")
 # The digest of the code that is about to run, taken now: of the package's sources as just
 # loaded, and of this script as it is running, which may be a copy. Taken at the end, it would

@@ -53,9 +53,28 @@ penalised_fits <- function(model) {
 tables <- list(
   # Where a model's tables came from. A hard design's third decimals are that machine's.
   built = function(model) {
-    b <- readRDS(file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")))$built
+    bundle <- readRDS(file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")))
+    b <- bundle$built
     if (!is.character(b$machine) || is.null(names(b$machine))) {
       stop("the bundle of ", model, " does not say which machine made it: run data-raw/recovery_run.R again")
+    }
+    # This table is of the bundle and the others of the CSVs: held to one run here, so the
+    # machine named is the one that made the numbers beside it.
+    one_run <- function(x, recorded) {
+      recorded <- recorded[recorded$model == model, , drop = FALSE]
+      identical(dim(x), dim(recorded)) && identical(names(x), names(recorded)) &&
+        all(vapply(names(x), function(k) {
+          u <- x[[k]]
+          v <- recorded[[k]]
+          if (is.double(u) || is.double(v)) {
+            all((is.na(u) & is.na(v)) | (!is.na(u) & !is.na(v) & abs(round(u, 5) - v) < 1e-9))
+          } else {
+            identical(as.character(u), as.character(v))
+          }
+        }, logical(1)))
+    }
+    if (!one_run(bundle$summary, sources$designs) || !one_run(bundle$flags, sources$flags)) {
+      stop("the bundle of ", model, " and research/recovery.csv or recovery_flags.csv are not of one run")
     }
     data.frame(
       `the logged run` = c("commit", "date", "surveys a design", "seed", "R", "unmarked", names(b$machine)),

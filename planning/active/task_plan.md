@@ -144,15 +144,16 @@ no number in any CSV changes.
       `test-recovery.R` test and the bundle test notice), one for a home path written whole,
       and one for a field holding the host's name (review 9b)
       (four rows: the helper's test has one of its own, `home-neighbour`)
-- [ ] `lintr` compared per file against `origin/main`; `devtools::document()` writes nothing;
+- [x] `lintr` compared per file against `origin/main`; `devtools::document()` writes nothing;
       `devtools::test()` passes but for the bundle tests the logged run is owed to
 - [ ] `/code-check branch`, three rounds at least; fixes land as commits
 - [ ] `git merge origin/main`
 
 ## Phase 5: The logged run, on the M4
 
-- [ ] If the review of Phase 4 touched the fits script or `R/recovery.R`, make Phase 3's logs
-      again at the reviewed tip (review 2)
+- [ ] The review of Phase 4 changed the fits script, so Phase 3's logs are made again, and
+      last in this phase, after the run is committed: the script refuses while the bundle or
+      the CSVs are uncommitted, and its footer says whether the code is the logged run's
 - [ ] Push the branch. On the M4: a fresh detached worktree of the pushed tip in a temporary
       directory (review 10), `Rscript data-raw/recovery_run.R occupancy` under `nohup caffeinate -i`, its
       log written there; a local waiter that ends on the log's `finished` line or on an R error
