@@ -51,4 +51,10 @@
 - The comments on why a hard design differs by platform: none is contradicted (`low_p`, the
   psi = 1 design, is the same on both Macs, and the comments speak of another platform); each
   gains the measured case of `split`
-- Next: Phase 4
+- Phase 4: four mutation rows (`c462145`); every R file the branch changed lints clean (one
+  long line of mine in `recovery_tables.R`, rewrapped); `devtools::document()` writes nothing
+- Phase 7 brought forward where it does not wait on a run, so the review of the branch reads
+  it: `research/recovery.md` (header, the `built` table under "## Occupancy", the cause in
+  `split`'s bullet, the penalised tables' machine), the logs README, `CLAUDE.md`, `NEWS.md`.
+  Left for after the runs: the generated table itself, and "Each guard shown red"
+- Next: the suite's result, `/code-check branch`, merge `main`, then Phase 5

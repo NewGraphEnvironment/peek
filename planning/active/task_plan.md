@@ -191,11 +191,11 @@ no number in any CSV changes.
       is read from the bundle
 - [ ] `research/recovery.md`, "Each guard shown red": this table run, and the log of any row
       added after it (review 14)
-- [ ] `data-raw/logs/recovery_run/README.md`: the `recovery_run-fits` logs, and that a run's
+- [x] `data-raw/logs/recovery_run/README.md`: the `recovery_run-fits` logs, and that a run's
       header names its machine from this date
-- [ ] `CLAUDE.md`, "The evidence is logged": rebuild on the machine the bundle's `built` names,
+- [x] `CLAUDE.md`, "The evidence is logged": rebuild on the machine the bundle's `built` names,
       and read a third-decimal change on `split` against it (peek#35)
-- [ ] `NEWS.md`: one line
+- [x] `NEWS.md`: one line
 
 ## Phase 8: Archive and pull request
 
