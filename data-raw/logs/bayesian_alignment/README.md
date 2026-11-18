@@ -30,7 +30,8 @@ Logs of the check that holds `research/bayesian_alignment.md` to its books and t
   again on that code, with the case for a state the fit did not carry taken out.
   `20261118_bayesian_alignment_check.txt` is the check run after #21 made the goodness-of-fit
   check say when it does not apply (the row `gof_keeps_missing`, now `differs`, and no row left
-  that should change), with every line the table cites renumbered;
+  that should change), with the 23 lines the table cites that had moved renumbered and all 53
+  held to their anchors;
   `20261118_bayesian_alignment_check_planted-defects-gof-skip.txt` is the planted defects run
   again on that code.
 - **Why they are kept.** Each is the record that the quotes were on their pages and the rows

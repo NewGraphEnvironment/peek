@@ -136,7 +136,7 @@ passes clean at its commit.
 - [x] file the new issue (draft below, with the two edges measured for findings 5 and 6), and
       attach it to the `track:detection` umbrella (moved from Phase 5: nothing cites its number
       before it exists)
-- [ ] `lintr::lint_package()` adds no lint against `origin/main`; `pkgdown::check_pkgdown()`;
+- [x] `lintr::lint_package()` adds no lint against `origin/main`; `pkgdown::check_pkgdown()`;
       `/code-check branch` over the code so far, its fixes landed
 - [x] `Rscript data-raw/recovery_run.R occupancy` logged to
       `data-raw/logs/recovery_run/20261118_recovery_run_occupancy.txt`: the CSVs and the
@@ -174,7 +174,7 @@ passes clean at its commit.
       numbers; and the list of tests no mutation row turned red, with a reason for any new one
 - [x] edit the bodies of #21 (`## Decisions`, its third box moved to the new issue), #11 and
       #12 (the paragraph each quotes from the research file)
-- [ ] `/code-check branch` over what landed after Phase 3's review
+- [x] `/code-check branch` over what landed after Phase 3's review
 
 ## Owed at the end (reported, done after merge)
 
@@ -184,7 +184,7 @@ passes clean at its commit.
 ## Validation
 
 - [x] `devtools::test()` passes; `devtools::check()`
-- [ ] `/code-check branch` clean: the code in Phase 3, the rest in Phase 5
+- [x] `/code-check branch` clean: the code in Phase 3, the rest in Phase 5
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive`, then `/gh-pr-push`
 

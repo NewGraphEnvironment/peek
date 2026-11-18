@@ -1,7 +1,8 @@
 # What each model is measured to do on simulated surveys
 
-**Verified:** 2026-11-16; every table but the penalised ones again on 2026-11-18, from the run
-logged for #21 · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+**Verified:** 2026-11-16; the six tables written from the logged run's CSVs again on
+2026-11-18, from the run logged for #21 (not the two penalised tables, nor the table of the
+boundary rule, which is from #19's probes) · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
 #23 (a penalised fit); #35 (one design's numbers are the machine's); #11 to
@@ -446,9 +447,10 @@ told its check does not apply; and the stopping scenario is simulated with every
 At `b7b5038` on 2026-11-18 all 232 defects were noticed
 (`data-raw/logs/recovery_run/20261118_recovery_mutate_occupancy.txt`), and 193 of the suite's
 200 tests turned red. The 7 that did not are the seven above: each test #21 added goes red
-under a row. The run took 3 hours 29 minutes by its own stamps, beside three reviews, a
-package check and another run on the same machine; the time is not a measurement of the
-table. Three guards of #21 are not tests of `R/` and were shown red by hand, in its archive:
+under a row. The run took 3 hours 29 minutes by its own stamps, where the one before it took
+89 minutes. A review, a package check and the alignment check's planted defects ran on the
+same machine inside those stamps, and what took the rest was not looked for; the time is not
+a measurement of the table. Three guards of #21 are not tests of `R/` and were shown red by hand, in its archive:
 the article's guard on the fifth scenario, on seven wrong bundles; the bundle test's three new
 assertions, on three; and the logged run's count of the surveys the check ran on, through
 those assertions.

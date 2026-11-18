@@ -653,7 +653,7 @@ species at these sites or in a wider pool, and the gate should say which
   count pinned. Three of its guards are tripwires and its header says what each cannot see: a
   number is held to the pool of every value in the CSVs, not to the design its sentence names;
   a row that says the code does not do a thing is held by a count of the lines of code with
-  one of four sets of words; and a row holds a setting's value when the value is somewhere in
+  one of three sets of words; and a row holds a setting's value when the value is somewhere in
   its text. It does not see a constant inside a function body that no row anchors, or a
   function's meaning changing around a line that stands. A line cited in the prose above the
   table is held by nothing: two had gone stale and were corrected on 2026-11-18, when each

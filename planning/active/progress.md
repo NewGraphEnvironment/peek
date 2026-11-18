@@ -129,5 +129,28 @@
   rows among them (11, 10, 2, 4, 1 and 13 expectations failed). 193 of 200 tests turned red;
   the 7 under no row are the seven `research/recovery.md` already gives reasons for, so no test
   of #21's needs a row
-- Next: round 4 over round 3's fixes and the last of the notes; the alignment check on a clean
-  tree; archive; the PR
+- Round 4 (spawned 20:16Z at `ad69e6f`, back 20:30Z): three findings and one older one beside
+  them, all fragile, all prose; one inside a round 3 fix. It also enumerated every number,
+  date, commit, issue, file name, log name, line citation and count in the lines this branch
+  added to the two research files and the two log READMEs: 140 items, 133 hold, 4 hold once
+  the planning files are archived and #21 merges, 3 fail. The three, and the older one, each
+  fixed and checked against its source by a count:
+  1. inside round 3's fix: the header of `research/recovery.md` said every table but the
+     penalised ones was from the 2026-11-18 run. The file marks 8 tables for the tables script,
+     6 from the run's CSVs and 2 penalised, and a ninth, the boundary rule's, is from #19's
+     probes. The header now says the six
+  2. the alignment logs' README said every line the table cites was renumbered: 23 of the 53
+     had moved (the check's own list). It now says so
+  3. the mutation paragraph said three reviews ran beside the run: one did (round 3), with the
+     package check and the planted defects. It now says that, and that what took the rest of
+     the 3 hours 29 minutes was not looked for
+  4. older than the branch: the alignment file said its check counts "four sets of words"; the
+     check's `mentions` has had three since #20. Corrected
+- `/code-check branch` ends here, on round 4's enumeration, since a round had found a defect
+  inside a fix: 4 rounds, 9 findings and the older one, all fixed, none accepted, none in the
+  package's code after round 1's documentation sentence. With the plan review that is five
+  reviewer agents for this task
+- A readability pass of the article's new passage was made on the rendered page before the
+  rounds (the lead-in to the table moved below the new paragraph) and its text is as rendered
+  then: no round changed the article
+- Next: the alignment check on a clean tree; archive; the PR
