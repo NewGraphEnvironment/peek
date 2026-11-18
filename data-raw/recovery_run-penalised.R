@@ -25,8 +25,8 @@
 # every design that file holds. Any other run prints and writes nothing.
 #
 # It loads the source tree, not the installed package, and refuses to run with uncommitted or
-# untracked changes under R/, to DESCRIPTION or to this script, so the commit it records is
-# the code that ran.
+# untracked changes under R/ or data/, to DESCRIPTION, NAMESPACE or this script, or to the two
+# files of the logged run it is held to, so the commit it records is the code that ran.
 
 args <- commandArgs(trailingOnly = TRUE)
 reps <- if (length(args) >= 1) as.integer(args[[1]]) else 2000L

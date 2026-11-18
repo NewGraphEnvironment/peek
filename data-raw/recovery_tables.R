@@ -8,7 +8,8 @@
 # <which> is built, list, designs, flags, gof, starts, states, penalised or penalised_boundary. A
 # marker for a model with no rows stops the script. `built` is the one table not read from a
 # CSV: it is the commit, date and machine of the logged run, as the model's bundle records
-# them, and a bundle that does not name its machine stops the script (peek#35). The flags table
+# them. A bundle that does not name its machine stops the script, and so does one that is not
+# of the run the six CSVs of the logged run are of (peek#35). The flags table
 # lists every check some fits failed, and every check no fit ran, as "not run". The last two
 # read research/recovery_penalised.csv, written by data-raw/recovery_run-penalised.R (peek#23).
 # The prose is not rewritten: read it against the tables after a new run.
@@ -58,23 +59,36 @@ tables <- list(
     if (!is.character(b$machine) || is.null(names(b$machine))) {
       stop("the bundle of ", model, " does not say which machine made it: run data-raw/recovery_run.R again")
     }
-    # This table is of the bundle and the others of the CSVs: held to one run here, so the
-    # machine named is the one that made the numbers beside it.
+    # This table is of the bundle and the others of the CSVs the same run wrote: each of
+    # those files is held to the bundle here, so the machine named made the numbers beside it.
     one_run <- function(x, recorded) {
       recorded <- recorded[recorded$model == model, , drop = FALSE]
       identical(dim(x), dim(recorded)) && identical(names(x), names(recorded)) &&
         all(vapply(names(x), function(k) {
           u <- x[[k]]
           v <- recorded[[k]]
-          if (is.double(u) || is.double(v)) {
+          if (is.numeric(u) && is.numeric(v)) {
             all((is.na(u) & is.na(v)) | (!is.na(u) & !is.na(v) & abs(round(u, 5) - v) < 1e-9))
           } else {
             identical(as.character(u), as.character(v))
           }
         }, logical(1)))
     }
-    if (!one_run(bundle$summary, sources$designs) || !one_run(bundle$flags, sources$flags)) {
-      stop("the bundle of ", model, " and research/recovery.csv or recovery_flags.csv are not of one run")
+    described <- sources$list[sources$list$model == model, ]
+    held <- c(
+      recovery.csv = one_run(bundle$summary, sources$designs),
+      recovery_flags.csv = one_run(bundle$flags, sources$flags),
+      recovery_gof.csv = one_run(bundle$gof, sources$gof),
+      recovery_starts.csv = one_run(bundle$starts, sources$starts),
+      recovery_states.csv = one_run(bundle$states, sources$states),
+      recovery_designs.csv = identical(described$design, names(bundle$descriptions)) &&
+        identical(described$description, unname(bundle$descriptions))
+    )
+    # every file read above is held, or is another run's: a file added to `sources` is a stop here
+    unheld <- setdiff(names(sources), c("list", "designs", "flags", "gof", "starts", "states", "penalised"))
+    if (length(unheld)) stop("no rule holds ", paste(unheld, collapse = ", "), " to the bundle of ", model)
+    if (!all(held)) {
+      stop("the bundle of ", model, " and research/", paste(names(held)[!held], collapse = ", "), " are not of one run")
     }
     data.frame(
       `the logged run` = c("commit", "date", "surveys a design", "seed", "R", "unmarked", names(b$machine)),

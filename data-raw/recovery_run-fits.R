@@ -11,14 +11,15 @@
 #       log-likelihood, the coefficients and the estimates. Lines starting "#" say what ran:
 #       the commit, the code digest, a digest of the code that writes a line, the machine, and
 #       at the end the run's own shares, whether they are the ones the bundle holds for the
-#       design, which of the code, R, unmarked and the machine are the logged run's, and a
-#       checksum of the lines. On the machine the bundle names the shares are the bundle's; on
-#       another, `split`'s are not, which is what this script is for. The run stops if its
-#       lines do not tally to its own shares.
+#       design, which of the things the bundle records of the logged run are this run's too
+#       (code, surveys, seed, unmarked, R, machine), and last a checksum of every line above.
+#       On the machine the bundle names the shares are the bundle's; on another, `split`'s are
+#       not, which is what this script is for. The run stops if its lines do not tally to its
+#       own shares.
 #   Rscript data-raw/recovery_run-fits.R compare <output> <output>
 #       How many fits differ in each column, and every fit where a start, a code, a check or a
-#       coverage differs, side by side. Refuses an output that is not as its run wrote it (the
-#       checksum), and two outputs of different code (the digest) or line format (its digest),
+#       coverage differs, side by side. Refuses an output that is not as its run wrote it (its
+#       last line, the checksum), and two outputs of different code (the digest) or line format (its digest),
 #       designs, seeds or counts of surveys. A fit one output lacks is listed, not dropped.
 #       Loads nothing, so it compares an output made today with one made on a later machine,
 #       while the code that writes a line is unchanged.
@@ -33,7 +34,8 @@ stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 columns <- c("fit", "start", "code", "failed", "covered", "loglik", "coefficients", "estimates")
 # One fit's line. Two outputs are compared field by field as text, so they are comparable only
 # where this function and `columns` are the same: their digest is in the header, and the
-# comparison refuses two that differ.
+# comparison refuses two that differ. Every number is written by sprintf(), which no option of
+# the session reaches.
 fit_line <- function(i, fit, t) {
   diag <- fit$diagnostics
   key <- ifelse(is.na(diag$parameter), diag$check, paste0(diag$check, ": ", diag$parameter))
@@ -42,7 +44,8 @@ fit_line <- function(i, fit, t) {
   paste(
     i, fit$convergence$start, fit$convergence$code, if (length(failed)) paste(failed, collapse = ", ") else "none",
     paste(ifelse(covered, "yes", "no"), collapse = ", "), sprintf("%.5f", fit$loglik),
-    paste(signif(fit$coefficients$estimate, 4), collapse = ", "), paste(sprintf("%.5f", t$estimate), collapse = ", "),
+    paste(sprintf("%.4g", fit$coefficients$estimate), collapse = ", "),
+    paste(sprintf("%.5f", t$estimate), collapse = ", "),
     sep = "\t"
   )
 }
@@ -71,8 +74,10 @@ if (args[[1]] != "compare") {
   if (length(reps) != 1 || is.na(reps) || reps < 1) stop("reps must be a positive whole number")
 
   # Everything the output is made from: what load_all() reads with no test helpers (R/,
-  # DESCRIPTION, NAMESPACE, and data/ if there is one), this script, the logged-run script the
-  # code digest also reads, and the bundle, the one file of the logged run read here.
+  # DESCRIPTION, NAMESPACE, and data/ if there is one; a package with compiled code or a
+  # configure script would have those to name too, and peek has neither), this script, the
+  # logged-run script the code digest also reads, and the bundle, the one file of the logged
+  # run read here.
   depends <- c("R", "DESCRIPTION", "NAMESPACE", "data", bundle_path,
                file.path("data-raw", c("recovery_run-fits.R", "recovery_run.R")))
   dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
@@ -88,17 +93,27 @@ if (args[[1]] != "compare") {
   machine <- get("recovery_machine", ns)()
 
   digest <- get("recovery_code_digest", ns)(model)
-  cat("# recovery_run-fits", model, design, "\n# started", stamp(), "\n# commit", commit,
-      "\n# code digest", digest, "\n# lines digest", lines_digest(),
-      "\n# reps", reps, "seed", seed, "\n")
-  cat("#", R.version.string, "\n# unmarked", as.character(utils::packageVersion("unmarked")), "\n")
-  for (k in names(machine)) cat("#", k, machine[[k]], "\n")
-  # every line of the body is kept as it is printed, for the tally and the checksum at the end
+  # Every line of the output goes through here and is kept as it is printed: the tally reads
+  # the fits' lines back, and the last line is a checksum of all the others.
   printed <- character()
-  say <- function(line) {
+  say <- function(...) {
+    line <- paste(...)
     printed <<- c(printed, line)
     cat(line, "\n", sep = "")
   }
+  now <- list(
+    code = digest, reps = reps, seed = seed, unmarked = as.character(utils::packageVersion("unmarked")),
+    r = R.version.string, machine = machine
+  )
+  say("# recovery_run-fits", model, design)
+  say("# started", stamp())
+  say("# commit", commit)
+  say("# code digest", digest)
+  say("# lines digest", lines_digest())
+  say("# reps", reps, "seed", seed)
+  say("#", now$r)
+  say("# unmarked", now$unmarked)
+  for (k in names(machine)) say("#", k, machine[[k]])
   say(paste(columns, collapse = "\t"))
 
   # The design, with a line printed for each fit as `recovery_run()` asks for its quantities:
@@ -121,7 +136,7 @@ if (args[[1]] != "compare") {
   f <- r$flags[r$flags$ran > 0, ]
   # The lines say what failed and what was covered in their own words (`fit_line()`), beside
   # the harness's count of the same fits. Held to each other here, or the run stops unfinished.
-  fields <- strsplit(printed[-1], "\t", fixed = TRUE)
+  fields <- strsplit(printed[!startsWith(printed, "#")][-1], "\t", fixed = TRUE)
   failed <- parts(vapply(fields, `[[`, "", match("failed", columns)))
   covered <- parts(vapply(fields, `[[`, "", match("covered", columns)))
   n_fit <- reps - r$errors
@@ -133,9 +148,9 @@ if (args[[1]] != "compare") {
         any(abs(lines_coverage - s$coverage) > 1e-9)) {
     stop("the lines do not tally to the run's own shares and coverage: the output is not finished")
   }
-  cat("# errors", r$errors, "\n")
-  for (k in seq_len(nrow(s))) cat(sprintf("# coverage %s %.5f of %d\n", s$parameter[k], s$coverage[k], s$n[k]))
-  for (k in seq_len(nrow(f))) cat(sprintf("# share %s %.5f of %d\n", f$check[k], f$share[k], f$ran[k]))
+  say("# errors", r$errors)
+  for (k in seq_len(nrow(s))) say(sprintf("# coverage %s %.5f of %d", s$parameter[k], s$coverage[k], s$n[k]))
+  for (k in seq_len(nrow(f))) say(sprintf("# share %s %.5f of %d", f$check[k], f$share[k], f$ran[k]))
   # Are these the rows the logged run holds for the design, in the bundle it wrote? Compared
   # to the 5 places that run writes: the surveys are its own where they are.
   logged <- function(x, now, by) {
@@ -147,26 +162,29 @@ if (args[[1]] != "compare") {
       all((is.na(u) & is.na(v)) | (!is.na(u) & !is.na(v) & abs(u - v) < 1e-9))
     }, logical(1)))
   }
-  cat("# the logged run's rows for this design:",
+  say("# the logged run's rows for this design:",
       if (reps != built$reps) {
         "not compared, the count of surveys is not the logged run's"
       } else if (logged(bundle$summary, r$summary, "parameter") && logged(bundle$flags, r$flags, "check")) {
         "reproduced"
       } else {
         "not reproduced"
-      }, "\n")
-  # Where they are not, the machine is why only if nothing else differs from the logged run:
-  # each thing a number can depend on is held to what the bundle records of it.
-  theirs <- c(
-    code = identical(bundle$digest, digest), R = identical(built$r, R.version.string),
-    unmarked = identical(built$unmarked, as.character(utils::packageVersion("unmarked"))),
-    machine = identical(built$machine, machine)
-  )
+      })
+  # Where they are not, the machine is why only if nothing else differs from the logged run.
+  # Each thing the bundle records of that run, but its commit and date, is held to this run's;
+  # a thing it records that this script has no value for stops the run, so none goes unheld.
+  then <- c(list(code = bundle$digest), built[setdiff(names(built), c("commit", "date"))])
+  if (length(unheld <- setdiff(names(then), names(now)))) {
+    stop("the bundle records ", paste(unheld, collapse = ", "), " of the logged run,",
+         " and this script holds no value to it")
+  }
+  theirs <- vapply(names(then), function(k) identical(then[[k]], now[[k]]), logical(1))
   listed <- function(x) if (length(x)) paste(x, collapse = ", ") else "nothing"
-  cat("# the logged run's:", listed(names(theirs)[theirs]), "| not the logged run's:", listed(names(theirs)[!theirs]),
-      if (is.null(built$machine)) "(its bundle names no machine)", "\n")
-  cat("# lines md5", md5_of(printed), "\n")
-  cat("# finished", stamp(), "\n")
+  say("# the logged run's:", listed(names(theirs)[theirs]), "| not the logged run's:", listed(names(theirs)[!theirs]),
+      if (is.null(built$machine)) "| its bundle names no machine" else "")
+  say("# finished", stamp())
+  # Last, and of every line above: an output edited anywhere after this is refused by the read.
+  cat("# output md5", md5_of(printed), "\n")
   quit(save = "no", status = 0)
 }
 
@@ -174,7 +192,13 @@ if (args[[1]] != "compare") {
 if (length(args) != 3) stop("usage: recovery_run-fits.R compare <output> <output>")
 read_output <- function(path) {
   lines <- readLines(path)
-  said <- sub("^# ", "", grep("^# ", lines, value = TRUE))
+  # The output is as its run wrote it: the run's last line is a checksum of every line before
+  # it. A line cut, edited, added or lost anywhere after that is refused, whatever it looks like.
+  last <- length(lines)
+  if (last < 2 || !identical(trimws(lines[last]), paste("# output md5", md5_of(lines[-last])))) {
+    stop(path, " is not as its run wrote it: its last line is not the checksum of the lines before it")
+  }
+  said <- sub("^# ", "", grep("^# ", lines[-last], value = TRUE))
   body <- lines[!startsWith(lines, "#")]
   if (!length(body) || !identical(body[1], paste(columns, collapse = "\t"))) {
     stop(path, " is not an output of this script: its columns are not ", paste(columns, collapse = ", "))
@@ -198,11 +222,6 @@ read_output <- function(path) {
         nrow(rows) != reps - errors) {
     stop(path, " has ", nrow(rows), " fit lines for ", reps, " surveys with ", errors,
          " errors, or a line that is not a fit's")
-  }
-  # The lines are the ones the run printed: it wrote their checksum when it had printed the
-  # last. A line cut, edited or lost after that is refused here, whatever it still looks like.
-  if (!identical(trimws(sub("^lines md5 ", "", one("lines md5 "))), md5_of(body))) {
-    stop(path, " is not as its run wrote it: its lines do not give the checksum it records")
   }
   # A fit can return a number that is not finite, and the run prints it as it is. The two
   # columns compared as numbers are refused with one, since a count over it would mean nothing.
@@ -236,7 +255,8 @@ if (!identical(ra$estimates_n, rb$estimates_n)) {
 }
 cat("recovery_run-fits compare\n", paste0(a$same, "\n"), sep = "")
 for (x in list(a, b)) {
-  cat("\n", basename(x$path), "\n", paste0("   ", x$said, "\n"), "   fits ", nrow(x$rows), "\n", sep = "")
+  cat("\n", basename(x$path), "\n", paste0("   ", x$said, "\n"), "   fits ", nrow(x$rows), ", their lines' md5 ",
+      x$body_md5, "\n", sep = "")
 }
 cat("\nfits in both:", length(both), "\n")
 # a fit that raised an error on one machine has no line there: a difference, said and not dropped
