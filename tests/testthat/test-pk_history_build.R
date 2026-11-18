@@ -309,6 +309,14 @@ test_that("with the replicates kept apart, a cell is its own unit: detected, not
   many <- pcr("a", rep(c(0L, 1L), c(9, 1)))
   expect_identical(dimnames(pk_history_build(many, taxon = "goby", replicate = TRUE))[[3]], as.character(1:10))
   expect_identical(unname(pk_history_build(many, taxon = "goby", replicate = TRUE)[1, 1, ]), rep(c(0L, 1L), c(9, 1)))
+  # samples named apart at each site: the columns are every sample's label, and a site has
+  # its own samples only
+  apart <- rbind(pcr("a", c(0L, 1L), visit = "a-1"), pcr("a", c(0L, 0L), visit = "a-2"), pcr("b", 1L, visit = "b-1"))
+  h <- pk_history_build(apart, taxon = "goby", replicate = TRUE)
+  expect_identical(dimnames(h), list(c("a", "b"), c("a-1", "a-2", "b-1"), c("1", "2")))
+  expect_identical(unname(h["a", , 2]), c(1L, 0L, NA))
+  expect_identical(unname(h["b", , 1]), c(NA, NA, 1L))
+  expect_true(all(is.na(h["b", c("a-1", "a-2"), ])))
   # a table with no rows gives an array with none
   none <- pk_history_build(x[0, ], taxon = "goby", replicate = TRUE)
   expect_identical(dim(none), c(0L, 0L, 0L))

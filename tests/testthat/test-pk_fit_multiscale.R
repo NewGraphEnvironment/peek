@@ -408,6 +408,11 @@ test_that("a site with no sample is left out, with a warning, and its covariates
   expect_identical(dim(fit$fitted$p), c(47L, 4L, 3L))
   expect_identical(fit$data$y, y[-gone, , ], ignore_attr = TRUE)
   expect_identical(fit$data$rows, setdiff(1:50, gone))
+  # a level of a factor that only a site with no sample has is not a coefficient
+  site$habitat <- factor(replace(site$habitat, 17, "bog"))
+  expect_true("bog" %in% levels(site$habitat))
+  bog <- suppressWarnings(pk_fit_multiscale(y, psi = ~habitat, site = site, nsim = 0))
+  expect_identical(bog$coefficients$term[bog$coefficients$parameter == "psi"], c("(Intercept)", "habitatriffle"))
 })
 
 test_that("a covariate may have any name, and members the model does not use are left alone", {
@@ -547,6 +552,31 @@ test_that("the fit kept is never worse than the fit from either start alone", {
       )
       expect_gte(fit$loglik, -alone$value - 1e-3)
     }
+  }
+})
+
+test_that("where the two starts stop at different places, the better one is kept", {
+  # An uncentred quadratic: x near 30 and its square move together, and the search stops short
+  # of the top from either start, at a different place from each. Measured here: from the data
+  # 0.24 ahead in the first survey, and from zero 0.35 ahead in the second.
+  for (seed in c(30, 71)) {
+    set.seed(seed)
+    x <- stats::rnorm(150, 30, 1)
+    y <- pk_sim_multiscale(150, 3, 3, psi = stats::plogis(1.5 * (x - 30)), theta = 0.6, p = 0.6)
+    fit <- pk_fit_multiscale(y, psi = ~ x + I(x^2), site = data.frame(x = x), nsim = 0)
+    d <- peek:::multiscale_data(y, ~ x + I(x^2), ~1, ~1, data.frame(x = x), NULL, NULL)
+    layout <- peek:::multiscale_layout(d$y)
+    alone <- vapply(list(default = rep(0, 5), data = peek:::multiscale_start(d, layout)), function(start) {
+      -stats::optim(
+        start, peek:::multiscale_nll, peek:::multiscale_gradient, d = d, layout = layout, method = "BFGS",
+        control = list(maxit = 1000, reltol = 1e-12)
+      )$value
+    }, numeric(1))
+    # the fit from zero is kept unless the other is more than 0.001 higher
+    kept <- if (alone[["data"]] > alone[["default"]] + 1e-3) "data" else "default"
+    expect_identical(fit$convergence$start, kept)
+    expect_equal(fit$loglik, alone[[kept]], tolerance = 1e-12)
+    expect_gte(fit$loglik, max(alone) - 1e-3)
   }
 })
 
@@ -899,6 +929,39 @@ test_that("a sample at a site with a positive is held to its own theta and p, no
   # one at a site with no positive reads the site's occupancy too
   expect_true(all(is.na(a[e & !at_detected, interval])))
   expect_true(all(is.na(s[!s$detected, interval])))
+})
+
+test_that("an occupancy that is stuck takes the interval of every state at its site but a sample beside a positive", {
+  # a steep effect fitted with a quadratic, and little looking: in its low tail occupancy is
+  # fitted near 0 and not pinned down. No headline row is at a boundary
+  set.seed(81)
+  x <- stats::rnorm(300, 10, 1)
+  y <- pk_sim_multiscale(300, 2, 3, psi = stats::plogis(2.5 * (x - 10)), theta = 0.5, p = 0.4)
+  fit <- pk_fit_multiscale(y, psi = ~ x + I(x^2), site = data.frame(x = x), nsim = 0)
+  expect_length(flagged(fit, "boundary"), 0)
+  expect_identical(flagged(fit, "boundary_fitted"), "psi")
+  # the sites whose occupancy is stuck, as predict() reports it
+  psi_stuck <- is.na(stats::predict(fit, data.frame(x = x))$lower)
+  expect_gt(sum(psi_stuck), 5)
+  s <- fit$states$site
+  u <- !s$detected
+  expect_gt(sum(u & psi_stuck), 5)
+  expect_true(all(is.na(s[u & psi_stuck, interval])))
+  expect_gt(sum(u & !is.na(s$lower)), 20)
+  # a sample at such a site reads its occupancy, though its own probability is not stuck
+  a <- fit$states$sample
+  e <- !a$detected
+  at_stuck <- psi_stuck[a$site] & !s$detected[a$site]
+  expect_gt(sum(e & at_stuck), 5)
+  expect_true(all(is.na(a[e & at_stuck, interval])))
+  d <- peek:::multiscale_data(y, ~ x + I(x^2), ~1, ~1, data.frame(x = x), NULL, NULL)
+  raw <- peek:::multiscale_states(d, peek:::multiscale_core(d, d$y, 0.95), 0.95)$sample
+  own <- peek:::fitted_ratio(attr(raw, "link")$eta, attr(raw, "link")$se, 0.01)
+  expect_gt(sum(e & at_stuck & !(!is.na(own) & own < stats::qnorm(0.975))), 0)
+  # and one beside a positive sample keeps its interval, whatever the site's occupancy is
+  beside <- e & s$detected[a$site]
+  expect_gt(sum(beside), 50)
+  expect_false(anyNA(a[beside, interval]))
 })
 
 test_that("a state is held to the rule at the fit's level, not at 95%", {

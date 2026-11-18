@@ -122,58 +122,64 @@ if (!is.null(states)) {
 }
 
 # How often the goodness-of-fit check rejects at 0.05: under the model that was fitted (it
-# should be near 0.05), under detection that differs among sites, and under broken closure.
-# The scenarios are the package's (`recovery_gof_occupancy()`), which the tests use too.
-gof_scenarios <- if (model == "occupancy") get("recovery_gof_occupancy", ns)() else list()
-gof_simulate <- get("recovery_gof_simulate", ns)
-gof <- NULL
-if (model == "occupancy") {
-  set.seed(seed)
-  gof <- do.call(rbind, lapply(names(gof_scenarios), function(k) {
-    s <- gof_scenarios[[k]]
-    t0 <- Sys.time()
-    p_values <- vapply(seq_len(gof_datasets), function(i) {
-      d <- pk_fit_occupancy(gof_simulate(s), nsim = gof_nsim)$diagnostics
-      d$value[d$check == "gof"]
-    }, numeric(1))
-    out <- data.frame(
-      model = model, scenario = k, what = s$what, sites = s$sites, visits = s$visits, psi = s$psi,
-      p = paste(format(s$p, trim = TRUE), collapse = ", "), turnover = s$turnover,
-      datasets = gof_datasets, nsim = gof_nsim, rejected = mean(p_values < 0.05), median_p = stats::median(p_values)
-    )
-    cat(sprintf("\ngof: %s (%d sites, %d visits, psi %s, p %s, turnover %s)\n", s$what, s$sites, s$visits,
-                format(s$psi), out$p, format(s$turnover)))
-    cat(sprintf("   rejected at 0.05 in %.3f of %d surveys, median p %.2f, %.0f s\n", out$rejected, gof_datasets,
-                out$median_p, as.numeric(difftime(Sys.time(), t0, units = "secs"))))
-    out
-  }))
-}
+# should be near 0.05), and under each way the model's scenarios break it. The scenarios and
+# their simulator are the package's (`recovery_gof_<model>()` and
+# `recovery_gof_simulate_<model>()`), which the tests use too. A scenario is a list of plain
+# numbers, and those are the columns that describe it; one with several values is written as
+# text.
+gof_scenarios <- get(paste0("recovery_gof_", model), ns)()
+gof_simulate <- get(paste0("recovery_gof_simulate_", model), ns)
+fit_model <- get(paste0("pk_fit_", model), ns)
+set.seed(seed)
+gof <- do.call(rbind, lapply(names(gof_scenarios), function(k) {
+  s <- gof_scenarios[[k]]
+  t0 <- Sys.time()
+  p_values <- vapply(seq_len(gof_datasets), function(i) {
+    d <- fit_model(gof_simulate(s), nsim = gof_nsim)$diagnostics
+    d$value[d$check == "gof"]
+  }, numeric(1))
+  numbers <- lapply(s[names(s) != "what"], function(v) {
+    if (length(v) > 1) paste(format(v, trim = TRUE), collapse = ", ") else v
+  })
+  out <- data.frame(
+    c(list(model = model, scenario = k, what = s$what), numbers,
+      list(datasets = gof_datasets, nsim = gof_nsim, rejected = mean(p_values < 0.05),
+           median_p = stats::median(p_values)))
+  )
+  cat(sprintf("\ngof: %s (%s)\n", s$what, paste(names(numbers), vapply(numbers, format, ""), collapse = ", ")))
+  cat(sprintf("   rejected at 0.05 in %.3f of %d surveys, median p %.2f, %.0f s\n", out$rejected, gof_datasets,
+              out$median_p, as.numeric(difftime(Sys.time(), t0, units = "secs"))))
+  out
+}))
 
 # How often the fit kept is the one started from the data, on each standard design: the share
-# of surveys where unmarked's default start alone would have stopped at a worse likelihood.
-starts <- NULL
-if (model == "occupancy") {
-  set.seed(seed)
-  standard <- names(designs)[vapply(designs, function(d) d$kind == "standard", logical(1))]
-  starts <- do.call(rbind, lapply(standard, function(d) {
-    from_data <- vapply(seq_len(reps), function(i) {
-      designs[[d]]$fit(designs[[d]]$simulate())$convergence$start == "data"
-    }, logical(1))
-    data.frame(model = model, design = d, surveys = reps, kept_from_data = mean(from_data))
-  }))
-  cat("\nfits kept from the start taken from the data, not unmarked's default:\n")
-  print(starts, row.names = FALSE)
-}
+# of surveys where the default start alone would have stopped at a worse likelihood.
+set.seed(seed)
+standard <- names(designs)[vapply(designs, function(d) d$kind == "standard", logical(1))]
+starts <- do.call(rbind, lapply(standard, function(d) {
+  from_data <- vapply(seq_len(reps), function(i) {
+    designs[[d]]$fit(designs[[d]]$simulate())$convergence$start == "data"
+  }, logical(1))
+  data.frame(model = model, design = d, surveys = reps, kept_from_data = mean(from_data))
+}))
+cat("\nfits kept from the start taken from the data, not the default:\n")
+print(starts, row.names = FALSE)
 
 # Two things the tests hold the bundle to (R/recovery.R): this short run of the standard
 # designs and the checks, and, below, a digest of the code that made every number here.
 fingerprint <- get("recovery_fingerprint", ns)(model)
 
+# Models need not share every column: a goodness-of-fit scenario is described by its own
+# numbers. The file keeps its columns in the order it has them, a new one goes last, and a
+# column a model has no value for is left empty.
 keep_others <- function(path, new) {
   if (file.exists(path)) {
     old <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
     others <- old[old$model != model, , drop = FALSE]
-    if (nrow(others)) new <- rbind(others[names(new)], new)
+    cols <- union(names(old), names(new))
+    for (k in setdiff(cols, names(others))) others[[k]] <- rep(NA, nrow(others))
+    for (k in setdiff(cols, names(new))) new[[k]] <- rep(NA, nrow(new))
+    new <- rbind(others[cols], new[cols])
   }
   utils::write.csv(new, path, row.names = FALSE, na = "")
   cat("wrote", path, "\n")
@@ -189,8 +195,8 @@ keep_others(file.path("research", "recovery_designs.csv"), data.frame(
 ))
 keep_others(file.path("research", "recovery.csv"), round_cols(summary))
 keep_others(file.path("research", "recovery_flags.csv"), round_cols(flags))
-if (!is.null(gof)) keep_others(file.path("research", "recovery_gof.csv"), round_cols(gof))
-if (!is.null(starts)) keep_others(file.path("research", "recovery_starts.csv"), round_cols(starts))
+keep_others(file.path("research", "recovery_gof.csv"), round_cols(gof))
+keep_others(file.path("research", "recovery_starts.csv"), round_cols(starts))
 if (!is.null(states)) keep_others(file.path("research", "recovery_states.csv"), round_cols(states))
 
 dir.create(file.path("inst", "vignette-data"), recursive = TRUE, showWarnings = FALSE)

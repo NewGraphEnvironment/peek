@@ -65,3 +65,37 @@ Methods are cited to the primary literature, each DOI resolved before it is writ
 Waits on #3's merge. Split from #3 at its plan gate.
 
 Relates to #3, #8, #9, NewGraphEnvironment/peeking#43
+
+## The first run of each design (2026-11-18, 1,000 surveys, seed 20261115, before any logged run)
+
+Run with peek's code at the working tree after `aa44897`, by `peek:::recovery_run("multiscale", <design>, reps = 1000, seed = 20261115)`.
+The hard cases' test assertions are set from these.
+
+| design | kind | psi bias | theta bias | p bias | lowest coverage | site state bias | sample state bias | fits flagged |
+|---|---|---|---|---|---|---|---|---|
+| `goby_like` | standard | +0.0014 | -0.0002 | +0.0009 | 0.947 | +0.0015 | +0.0000 | 0 |
+| `balanced` | standard | +0.0024 | +0.0031 | -0.0034 | 0.949 | +0.0036 | +0.0024 | 0 |
+| `theta_covariate` | standard | +0.0000 | -0.0022 to +0.0034 | +0.0012 | 0.944 | +0.0018 | +0.0009 | 0 |
+| `long_weak` | standard | +0.0074 | +0.0008 | -0.0014 | 0.954 | +0.0155 (MCSE 0.0023) | +0.0004 | 0 |
+| `stop_after_positive` | standard | +0.0036 | +0.0032 | +0.0042 | 0.949 | +0.0033 | +0.0026 | 0 |
+| `one_sample` | hard | +0.0439 | -0.0561 | -0.0002 | 0.150 | +0.0657 | +0.0007 | 1.000 |
+| `theta_high` | hard | +0.0009 | -0.0015 | +0.0003 | 0.605 | 0 | -0.0009 | 0.326 |
+| `low_p` | hard | +0.0376 | +0.0549 | +0.0030 | 0.743 | +0.0663 | +0.0466 | 0.218 |
+
+- `long_weak` is inside the state rule (0.02) by two Monte Carlo standard errors at this seed; its calibration is +0.0164 (0.0030). The review's probe put it at about +0.019. The logged run decides.
+- `one_sample`: the product psi x theta is recovered (+0.0004, 0.0023); psi and theta come out equal, since the two starts agree and the likelihood is flat between them.
+- The goodness-of-fit check at test size (40 surveys, 39 simulations, seed 61): rejects 0 where the model holds, 40 where p differs among samples, 2 where theta differs among sites, 40 under the stopping rule with the model true.
+
+## The two starts (2026-11-18)
+
+With peek's likelihood on the log scale and its analytic gradient, the start from the data almost never ends anywhere else: 0 of 400 `theta_high` surveys, 0 of 150 on each of five other weak or unscaled designs, 1 of 150 with an uncentred quadratic on x ~ N(10, 1) (ahead by 0.002). The reviewer's probe, with a numeric gradient, had it ahead in 29 of 1,000 `theta_high` surveys.
+
+It matters where the search stops short from either start: with psi ~ x + I(x^2) and x ~ N(30, 1), of 120 surveys the data's start ended more than 0.001 ahead in 21 and the start of zeros in 25, by up to 0.24 and 0.35, each time with convergence code 0. So an uncentred polynomial can leave a fit short of the top of its likelihood with no check failing. The two-start rule keeps the better end; it does not find the top. To be filed as its own issue.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
+| `unmarked::vcov(m)` on a `goccu()` fit fails with "length of 'dimnames' [1] not equal to array extent" after `m@nllFun()` has been called at other parameter values | Read the standard errors before probing the objective (the TMB rule in `code-check-r.md`) |
+| `no applicable method for 'gof_statistic'` when a test calls `peek:::gof_statistic()` | The S3 methods were not registered: `devtools::document()` after adding `#' @export` to a method |
+| Mutation rows `history-no-replicate`, `history-replicate-start` and `history-empty-type` no longer matched their source once after `replicate = TRUE` landed | Re-pointed each at a piece of source only its own branch has |

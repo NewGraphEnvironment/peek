@@ -230,3 +230,5 @@ recovery_gof_simulate <- function(scenario) {
   p <- matrix(rep(scenario$p, each = scenario$sites / length(scenario$p)), scenario$sites, scenario$visits)
   pk_sim_occupancy(scenario$sites, scenario$visits, psi = scenario$psi, p = p, turnover = scenario$turnover)
 }
+# the name the logged run finds a model's simulator by
+recovery_gof_simulate_occupancy <- recovery_gof_simulate

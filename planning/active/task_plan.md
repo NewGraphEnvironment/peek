@@ -155,24 +155,24 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 6: The designs, and recovery run live
 
-- [ ] Make the harness serve two models with no change to what occupancy's run computes:
+- [x] Make the harness serve two models with no change to what occupancy's run computes:
       `recovery_gof_simulate()` and the goodness-of-fit and starts blocks of
       `data-raw/recovery_run.R` read the model's own functions; the log prints unmarked's
       version only where it is the backend or the oracle; `recovery_sources$multiscale` in
       `R/recovery.R`; `tests/testthat/test-recovery-bundle.R` holds both bundles.
-- [ ] `R/recovery-multiscale.R`: `recovery_rule_multiscale`, the eight designs from their
+- [x] `R/recovery-multiscale.R`: `recovery_rule_multiscale`, the eight designs from their
       `facts`, `states_multiscale()` (truth by the formula at the simulated values, and the
       states the simulator drew), `recovery_gof_multiscale()`.
-- [ ] `tests/testthat/test-recovery-multiscale.R`: the designs are the ones this plan fixed;
+- [x] `tests/testthat/test-recovery-multiscale.R`: the designs are the ones this plan fixed;
       every standard design meets the rule and every hard one breaks it; 1,000 seeded surveys
       a design, standard ones held to the bar with no error and at most 0.05 of fits flagged,
       both states held to their rule; each hard case asserts what its first run measures
       (`one_sample`: `sites_resampled` fails in every fit; `theta_high`: the boundary is flagged
       and those rows have no interval; `low_p`: its direction of bias); the goodness-of-fit
       check's rejection rates.
-- [ ] From the review: measure `long_weak` with peek's code first (A1); a miss goes to the
+- [x] From the review: measure `long_weak` with peek's code first (A1); a miss goes to the
       owner with its numbers, and the design is not moved.
-- [ ] From the review: a fourth goodness-of-fit scenario, the model holding with replicates
+- [x] From the review: a fourth goodness-of-fit scenario, the model holding with replicates
       stopped at a sample's first positive (G2); a test on a survey where the start from the
       data wins (A3); a history test with visit labels that differ among sites.
 - [ ] From the review: `data-raw/recovery_mutate.R` takes a named list of the skips it expects

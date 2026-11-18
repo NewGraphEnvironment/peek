@@ -395,8 +395,8 @@ multiscale_terms <- function(par, d, layout) {
   # log of: the sample holds the DNA, and its replicates showed what they showed
   with_dna <- matrix(stats::plogis(eta_theta, log.p = TRUE), dims[1], dims[2]) + rowSums(cell, dims = 2)
   without <- matrix(stats::plogis(eta_theta, lower.tail = FALSE, log.p = TRUE), dims[1], dims[2])
+  # (a sample not taken has no replicate, so it adds theta + 1 - theta: nothing)
   log_sample <- ifelse(layout$positive, with_dna, log_add(with_dna, without))
-  log_sample[!layout$taken] <- 0
   # log of: the site holds the species, and its samples showed what they showed
   held <- stats::plogis(eta_psi, log.p = TRUE) + rowSums(log_sample)
   log_site <- ifelse(

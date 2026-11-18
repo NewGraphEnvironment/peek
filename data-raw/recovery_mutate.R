@@ -21,8 +21,9 @@
 # that list is there for a reason said in research/recovery.md (how a fit prints, a seed
 # giving the same result twice, the naming scheme, DESCRIPTION), or it needs a row.
 #
-# A later model adds its rows to `mutations` (peek#11 to #14). The rows for the detection-record
-# table and the steps after the read (peek#2) follow the model's.
+# A later model adds its rows to `mutations` (peek#12 to #14), as multi-scale occupancy did
+# (peek#11). The rows for the detection-record table and the steps after the read (peek#2)
+# follow the models'.
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -791,6 +792,1048 @@ mutations <- list(
     edits = list(c("    prob[rowSums(y, na.rm = TRUE) > 0] <- 1\n", "")),
     tests = "recovery-occupancy"
   ),
+  # ---- multi-scale occupancy (peek#11): the simulator
+  list(
+    id = "ms-sim-absent-site", what = "DNA drawn in samples at sites without the species",
+    file = "R/pk_sim_multiscale.R",
+    edits = list(
+      c(
+        "1L, theta_mat), n_site, most) * z",
+        "1L, theta_mat), n_site, most)"
+      )
+    ),
+    tests = "pk_sim_multiscale"
+  ),
+  list(
+    id = "ms-sim-absent-sample", what = "positives drawn in samples without the DNA",
+    file = "R/pk_sim_multiscale.R",
+    edits = list(
+      c(
+        "1L, p_arr), shape) * rep(a, n_replicate)",
+        "1L, p_arr), shape)"
+      )
+    ),
+    tests = "pk_sim_multiscale"
+  ),
+  list(
+    id = "ms-sim-swap-psi-theta", what = "psi and theta swapped in the simulator",
+    file = "R/pk_sim_multiscale.R",
+    edits = list(
+      c(
+        "z <- stats::rbinom(n_site, 1L, psi)",
+        "z <- stats::rbinom(n_site, 1L, theta_mat[, 1])"
+      ),
+      c(
+        "stats::rbinom(n_site * most, 1L, theta_mat)",
+        "stats::rbinom(n_site * most, 1L, rep(psi, most))"
+      )
+    ),
+    tests = "pk_sim_multiscale"
+  ),
+  list(
+    id = "ms-sim-swap-theta-p", what = "theta and p swapped in the simulator",
+    file = "R/pk_sim_multiscale.R",
+    edits = list(
+      c(
+        "stats::rbinom(n_site * most, 1L, theta_mat)",
+        "stats::rbinom(n_site * most, 1L, p_arr[, , 1])"
+      ),
+      c(
+        "stats::rbinom(prod(shape), 1L, p_arr)",
+        "stats::rbinom(prod(shape), 1L, rep(theta_mat, n_replicate))"
+      )
+    ),
+    tests = "pk_sim_multiscale"
+  ),
+  list(
+    id = "ms-sim-not-taken", what = "every site given the most samples any site has",
+    file = "R/pk_sim_multiscale.R",
+    edits = list(
+      c(
+        "not_taken <- col(a) > n_sample",
+        "not_taken <- col(a) > most"
+      )
+    ),
+    tests = "pk_sim_multiscale"
+  ),
+  list(
+    id = "ms-sim-missing", what = "no replicate left out, whatever `missing` is",
+    file = "R/pk_sim_multiscale.R",
+    edits = list(
+      c(
+        "if (missing > 0) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_sim_multiscale"
+  ),
+  list(
+    id = "ms-sim-p-replicate", what = "a p for each replicate laid along the sites",
+    file = "R/pk_sim_multiscale.R",
+    edits = list(
+      c(
+        "p_arr <- array(rep(rep_len(p, n_replicate), each = n_site * most), shape)",
+        "p_arr <- array(rep_len(p, prod(shape)), shape)"
+      )
+    ),
+    tests = "pk_sim_multiscale"
+  ),
+  list(
+    id = "ms-sim-theta-site", what = "a theta for each site laid along the samples",
+    file = "R/pk_sim_multiscale.R",
+    edits = list(
+      c(
+        "theta_mat <- matrix(rep_len(theta, n_site), n_site, most)",
+        "theta_mat <- matrix(rep_len(theta, most), n_site, most, byrow = TRUE)"
+      )
+    ),
+    tests = "pk_sim_multiscale"
+  ),
+  # ---- multi-scale occupancy: the likelihood, term by term
+  list(
+    id = "ms-lik-not-run", what = "a replicate not run counted as one that showed nothing",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "  cell[!layout$run] <- 0\n",
+        ""
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-lik-no-absent",
+    what = "a site with no positive given no chance of being empty (the 1 - psi term left out)",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "layout$detected, held, log_add(held, stats::plogis(eta_psi, lower.tail = FALSE, log.p = TRUE))",
+        "layout$detected, held, held"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-lik-no-dna-free",
+    what = "an empty sample given no chance of lacking the DNA (the 1 - theta term left out)",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "log_sample <- ifelse(layout$positive, with_dna, log_add(with_dna, without))",
+        "log_sample <- with_dna"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-lik-positive-sample", what = "a sample with a positive allowed to lack the DNA",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "log_sample <- ifelse(layout$positive, with_dna, log_add(with_dna, without))",
+        "log_sample <- log_add(with_dna, without)"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-lik-positive-site", what = "a site with a positive allowed to lack the species",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "    layout$detected, held, log_add(held,",
+        "    FALSE & layout$detected, held, log_add(held,"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-lik-hit", what = "a positive replicate read as a miss, and a miss as a positive",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "layout$hit, stats::plogis(eta_p, log.p = TRUE), stats::plogis(eta_p, lower.tail = FALSE, log.p = TRUE)",
+        "!layout$hit, stats::plogis(eta_p, log.p = TRUE), stats::plogis(eta_p, lower.tail = FALSE, log.p = TRUE)"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-lik-theta-order", what = "theta's fitted values laid out by sample within a site",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "with_dna <- matrix(stats::plogis(eta_theta, log.p = TRUE), dims[1], dims[2]) + rowSums(cell, dims = 2)",
+        paste0(
+          "with_dna <- matrix(stats::plogis(eta_theta, log.p = TRUE), ",
+          "dims[1], dims[2], byrow = TRUE) + rowSums(cell, dims = 2)"
+        )
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-gradient-psi", what = "the gradient in psi taking every site as holding the species",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "g_psi <- t$site - stats::plogis(t$eta$psi)",
+        "g_psi <- 1 - stats::plogis(t$eta$psi)"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-gradient-theta", what = "the gradient in theta not weighted by the site's state",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "g_theta <- t$site * (t$sample -",
+        "g_theta <- (t$sample -"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-gradient-p", what = "the gradient in p not weighted by the site's state",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "rep(as.vector(t$site * t$sample), dims[3])",
+        "rep(as.vector(t$sample), dims[3])"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  # ---- multi-scale occupancy: the two starts
+  list(
+    id = "ms-one-start", what = "the fit kept from the start of zeros alone",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"",
+        "if (FALSE) start <- \"data\""
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-start-always-data", what = "the fit from the data's start kept whether or not it is better",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"",
+        "if (length(fits) == 2) start <- \"data\""
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-start-theta", what = "the start for theta taken over every sample, not those at sites with a positive",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "set(\"theta\", sum(layout$positive) / sum(at_detected))",
+        "set(\"theta\", sum(layout$positive) / sum(layout$taken))"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-start-p", what = "the start for p taken over every replicate, not those of samples with a positive",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "set(\"p\", sum(layout$hit) / sum(in_positive))",
+        "set(\"p\", sum(layout$hit) / sum(layout$run))"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-start-clamp", what = "a share of 0 or 1 used as a start as it is",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "clamp <- function(x) min(max(x, 0.02), 0.98)",
+        "clamp <- function(x) x"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  # ---- multi-scale occupancy: the data kept and the designs built from them
+  list(
+    id = "ms-design-theta-all", what = "theta's design built from every sample, taken or not",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "    as.vector(layout$taken), \"theta\"",
+        "    rep(TRUE, n_cell), \"theta\""
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-design-p-all", what = "p's design built from every replicate, run or not",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "    as.vector(layout$run), \"p\"",
+        "    rep(TRUE, n_cell * dims[3]), \"p\""
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-design-sample-order", what = "a sample covariate read by sample within a site",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "out[[k]] <- as.vector(sample[[k]])[index$sample]",
+        "out[[k]] <- as.vector(t(sample[[k]]))[index$sample]"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-design-replicate-order", what = "a replicate covariate read with its last dimension first",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "out[[k]] <- as.vector(replicate[[k]])",
+        "out[[k]] <- as.vector(aperm(replicate[[k]], c(3, 2, 1)))"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-design-levels", what = "a factor level with no data kept as a coefficient",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "  kept[] <- lapply(kept, function(v) if (is.factor(v)) droplevels(v) else v)\n",
+        ""
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-design-mean", what = "the headline row taken at the first unit, not at the mean of the design",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "design$x_mean <- colMeans(design$x)",
+        "design$x_mean <- design$x[1, ]"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-psi-sample-covariate", what = "psi allowed a sample or replicate covariate",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (length(bad <- intersect(vars$psi, c(names(sample), names(replicate))))) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-theta-replicate-covariate", what = "theta allowed a replicate covariate",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (length(bad <- intersect(vars$theta, names(replicate)))) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-covariate-twice", what = "a covariate allowed in two of site, sample and replicate",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (anyDuplicated(every)) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-sample-covariate-missing", what = "a sample covariate allowed to be missing where a sample was taken",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (anyNA(sample[[k]][layout$taken])) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-replicate-covariate-missing",
+    what = "a replicate covariate allowed to be missing where a replicate was run",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (anyNA(replicate[[k]][layout$run])) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-site-covariate-missing", what = "a site covariate allowed to be missing at a site that was sampled",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (length(site_used) && anyNA(site[site_used])) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-offset-accepted", what = "a formula with an offset fitted without it",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (!is.null(attr(stats::terms(formula), \"offset\"))) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-bar-accepted", what = "a formula with a `|` fitted as a logical or",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (any(c(\"|\", \"||\") %in% all.names(formula))) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-no-term", what = "a formula with no term let through",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (!ncol(design$x)) chk::abort_chk(",
+        "if (FALSE) chk::abort_chk("
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-not-finite", what = "a design with a value that is not finite let through",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (!all(is.finite(design$x))) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-no-sample-kept", what = "a site with no sample kept in the fit",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "sampled <- rowSums(layout$taken) > 0",
+        "sampled <- rep(TRUE, dims[1])"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-not-array", what = "a matrix taken as a survey",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (!is.array(y) || length(dim(y)) != 3L) {",
+        "if (!is.array(y)) {"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  # ---- multi-scale occupancy: what the fit returns
+  list(
+    id = "ms-aic-parameters", what = "the AIC counting one parameter whatever the model",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "aic = 2 * m$value + 2 * length(key),",
+        "aic = 2 * m$value + 2,"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-se-scale", what = "standard errors from twice the Hessian",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "v <- tryCatch(solve((m$hessian + t(m$hessian)) / 2), error = function(e) NULL)",
+        "v <- tryCatch(solve(m$hessian + t(m$hessian)), error = function(e) NULL)"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-n-samples", what = "the samples counted whether or not they were taken",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "samples = sum(taken),",
+        "samples = length(taken),"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-fitted-not-taken", what = "a fitted theta reported for a sample that was not taken",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "  theta_fitted[!layout$taken] <- NA_real_\n",
+        ""
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-fitted-not-run", what = "a fitted p reported for a replicate that was not run",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "  p_fitted[!layout$run] <- NA_real_\n",
+        ""
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-backend", what = "the fit said to be unmarked's",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "backend = c(package = \"peek\", version = as.character(utils::packageVersion(\"peek\"))),",
+        "backend = c(package = \"unmarked\", version = as.character(utils::packageVersion(\"peek\"))),"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  # ---- multi-scale occupancy: the two unseen states
+  list(
+    id = "ms-state-site-known", what = "a site with a positive given an estimated state",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "  site[layout$detected, ] <- known\n",
+        ""
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-sample-known", what = "a sample with a positive given an estimated state",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "  sample[positive, ] <- known\n",
+        ""
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-sample-site",
+    what = "an empty sample at a site with no positive given the state it would have beside one",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "eta <- ifelse(at_detected, as.vector(terms$logit_sample)[taken], log_u - log1p(-exp(log_u)))",
+        "eta <- as.vector(terms$logit_sample)[taken]"
+      )
+    ),
+    tests = "pk_fit_multiscale|recovery-multiscale"
+  ),
+  list(
+    id = "ms-state-site-logit", what = "a site's state left at psi, whatever its samples showed",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "logit_site = eta_psi + rowSums(log_sample), logit_sample = with_dna - without",
+        "logit_site = eta_psi, logit_sample = with_dna - without"
+      )
+    ),
+    tests = "pk_fit_multiscale|recovery-multiscale"
+  ),
+  list(
+    id = "ms-state-sample-logit", what = "a sample's state left at theta, whatever its replicates showed",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "logit_site = eta_psi + rowSums(log_sample), logit_sample = with_dna - without",
+        paste0(
+          "logit_site = eta_psi + rowSums(log_sample), logit_sample ",
+          "= stats::qlogis(exp(with_dna - rowSums(cell, dims = 2)))"
+        )
+      )
+    ),
+    tests = "pk_fit_multiscale|recovery-multiscale"
+  ),
+  list(
+    id = "ms-state-grad-v-p", what = "a sample's interval taken from theta's coefficients alone",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "grad_v <- block(d$theta$x, \"theta\") - block(missed, \"p\")",
+        "grad_v <- block(d$theta$x, \"theta\")"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-grad-w-theta", what = "a site's interval with theta's part of the gradient wrong",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "block(rowsum(d$theta$x * (v - theta), site_of), \"theta\")",
+        "block(rowsum(d$theta$x * (1 - theta), site_of), \"theta\")"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-grad-w-p",
+    what = "a site's interval with p's part of the gradient not weighted by the sample's state",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "block(rowsum(missed * v, site_of), \"p\")",
+        "block(rowsum(missed, site_of), \"p\")"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-grad-w-psi", what = "a site's interval taken from theta's and p's coefficients alone",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "grad_w <- block(d$psi$x, \"psi\") + block(",
+        "grad_w <- block("
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-grad-both", what = "an empty sample's interval at a site with no positive left unscaled",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "* grad)[both, ] /\n    (1 - u[both])",
+        "* grad)[both, ]"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-order", what = "the sample table left in the order of the designs' rows",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "  taken <- taken[order(site_of[taken], taken)]\n",
+        ""
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-sample-column", what = "the sample table naming a sample by its place among all samples",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "sample = (taken - 1L) %/% n_site + 1L,",
+        "sample = taken,"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-site-row", what = "the tables naming a site by its place among the sites kept",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "data.frame(site = d$rows, detected = unname(layout$detected))",
+        "data.frame(site = seq_len(n_site), detected = unname(layout$detected))"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-reads-psi", what = "a sample beside a positive one held to occupancy's boundary too",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "reads <- ifelse(both, list(parameters), list(setdiff(parameters, \"psi\")))",
+        "reads <- parameters"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-inputs-site", what = "a site's state not held to the fitted values behind it",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "inputs_site <- data.frame(row = fitted$site, eta = fitted$eta, se = fitted$se)",
+        "inputs_site <- data.frame(row = fitted$site, eta = 0 * fitted$eta, se = fitted$se)"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-inputs-own", what = "a sample's state not held to its own theta and p",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "data.frame(row = match(fitted$sample[own], taken), eta = fitted$eta[own], se = fitted$se[own]),",
+        "data.frame(row = match(fitted$sample[own], taken), eta = 0 * fitted$eta[own], se = fitted$se[own]),"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-state-inputs-via-site", what = "a sample at a site with no positive not held to the site's occupancy",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "row = rep(which(both), lengths(via_site)), eta = fitted$eta[unlist(via_site, use.names = FALSE)],",
+        "row = rep(which(both), lengths(via_site)), eta = 0 * fitted$eta[unlist(via_site, use.names = FALSE)],"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "state-row-parameters",
+    what = "a state table that names its parameters row by row held as if every row read them all",
+    file = "R/fit-object.R",
+    edits = list(
+      c(
+        "vapply(parameters, function(k) any(k %in% hit), logical(1))",
+        "rep(any(unlist(parameters) %in% hit), length(parameters))"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  # ---- multi-scale occupancy: its checks
+  list(
+    id = "ms-check-detected", what = "the sites counted, not the sites with a positive",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "detected <- sum(layout$detected)",
+        "detected <- length(layout$detected)"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-check-resampled", what = "a site with one sample counted as resampled",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "resampled <- sum(rowSums(layout$taken) >= 2)",
+        "resampled <- sum(rowSums(layout$taken) >= 1)"
+      )
+    ),
+    tests = "pk_fit_multiscale|recovery-multiscale"
+  ),
+  list(
+    id = "ms-check-replicated", what = "a sample with one replicate counted as replicated",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "replicated <- sum(rowSums(layout$run, dims = 2) >= 2)",
+        "replicated <- sum(rowSums(layout$run, dims = 2) >= 1)"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-check-missed", what = "the replicates counted, not those with no positive",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "missed <- sum(layout$run & !layout$hit)",
+        "missed <- sum(layout$run)"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-gof-no-zero", what = "the statistic's zero class holding only the samples that hold the DNA",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "  prob[, 1] <- prob[, 1] + 1 - holds\n",
+        ""
+      )
+    ),
+    tests = "pk_fit_multiscale|recovery-multiscale"
+  ),
+  list(
+    id = "ms-gof-psi", what = "the statistic taking every site as holding the species",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "holds <- psi[rep(seq_len(dims[1]), dims[2])[taken]] * as.vector(theta)[taken]",
+        "holds <- as.vector(theta)[taken]"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-gof-not-run", what = "the statistic counting a replicate not run as one that might be positive",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "each[!run] <- 0",
+        "each[!run] <- 0.5"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-gof-group", what = "the statistic comparing samples whatever number of replicates they ran",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "    i <- n_run == g\n",
+        "    i <- n_run >= g\n"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-gof-sim-missing", what = "a simulated survey with every replicate run",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "  sim[is.na(y)] <- NA_integer_\n  sim\n",
+        "  sim\n"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-gof-sim-theta",
+    what = "a simulated survey drawn with DNA in every sample of a site that holds the species",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "sim <- pk_sim_multiscale(dim(y)[1], dim(y)[2], dim(y)[3], psi = fit$fitted$psi, theta = theta, p = p)",
+        "sim <- pk_sim_multiscale(dim(y)[1], dim(y)[2], dim(y)[3], psi = fit$fitted$psi, theta = 1, p = p)"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  # ---- multi-scale occupancy: the designs, the rule and the truths they are held to
+  list(
+    id = "ms-rule-sites", what = "the rule for a standard design taking fewer sites",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "  sites = 35, psi_low",
+        "  sites = 30, psi_low"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-design-samples", what = "the design with samples that differ in number given eight at every site",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "\"standard\", \"Samples that differ in number\", 39, c(1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 23), 6,",
+        "\"standard\", \"Samples that differ in number\", 39, 8, 6,"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-design-stop", what = "the design that stops at a first positive running every replicate",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "list(y = recovery_stop_multiscale(y), planned = !is.na(y))",
+        "list(y = y, planned = !is.na(y))"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-design-hard-theta", what = "the design with DNA in nearly every sample given a theta inside the rule",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "plain(\"hard\", \"DNA in nearly every sample\", 40, 5, 3, 0.5, 0.97, 0.6)",
+        "plain(\"hard\", \"DNA in nearly every sample\", 40, 5, 3, 0.5, 0.7, 0.6)"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-design-hard-p", what = "the design with low detection given a p inside the rule",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "plain(\"hard\", \"Few replicates, low detection\", 40, 5, 3, 0.5, 0.6, 0.15)",
+        "plain(\"hard\", \"Few replicates, low detection\", 40, 5, 3, 0.5, 0.6, 0.6)"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-design-hard-one", what = "the design with one sample a site given two",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "plain(\"hard\", \"One sample a site\", 40, 1, 6, 0.5, 0.6, 0.6)",
+        "plain(\"hard\", \"One sample a site\", 40, 2, 6, 0.5, 0.6, 0.6)"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-stop-rule", what = "the stopping rule leaving out the positive replicate too",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "function(v) cumsum(v %in% 1L) - (v %in% 1L))",
+        "function(v) cumsum(v %in% 1L))"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-truth-site-known", what = "the truth for a site with a positive left as estimated",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "  at_site[rowSums(positive) > 0] <- 1\n",
+        ""
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-truth-sample-site", what = "the truth for an empty sample not weighted by its site's state",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "truth = (at_site * in_sample)[cell]",
+        "truth = in_sample[cell]"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-truth-occupied", what = "a sample's drawn state read as its site's",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "occupied = truth$a[cell] == 1L",
+        "occupied = truth$z[a$site] == 1L"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-gof-scenario-p", what = "the scenario with two values of p giving one to each site",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "(row(matrix(0, shape[1], shape[2])) + col(matrix(0, shape[1], shape[2]))) %% length(scenario$p) + 1",
+        "row(matrix(0, shape[1], shape[2])) %% length(scenario$p) + 1"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-gof-scenario-stop", what = "the scenario that stops at a first positive running every replicate",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "if (scenario$stop) recovery_stop_multiscale(y) else y",
+        "y"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  # ---- the history with replicates kept apart (peek#11)
+  list(
+    id = "history-array-visit", what = "replicates kept apart whatever a visit is",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "if (replicate && !identical(visit, \"visit\")) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-no-replicate", what = "replicates kept apart where units have none",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "\n    if (anyNA(u$replicate)) {",
+        "\n    if (FALSE) {"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-order", what = "the array's replicates ordered as text, so 10 comes before 2",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "replicates <- history_order(u$replicate)",
+        "replicates <- history_sorted(u$replicate)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-rows", what = "the array filled by visit within a site",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "rows <- key(rep(sites, length(visits)), rep(visits, each = length(sites)))",
+        "rows <- key(rep(sites, each = length(visits)), rep(visits, length(sites)))"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-empty", what = "a table with no rows giving a matrix where an array was asked for",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "return(if (replicate) array(integer(), c(0L, 0L, 0L)) else matrix(integer(), 0L, 0L))",
+        "return(matrix(integer(), 0L, 0L))"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
   # ---- the detection-record table's check (peek#2). Each guard is one `say()` or `units()`:
   # switched off, the defect it names is let through.
   list(
@@ -1290,8 +2333,8 @@ mutations <- list(
     id = "history-replicate-start", what = "replicates ordered by when they began, not by their label",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "history_order(u$replicate)",
-      "history_order(u$replicate, u$start)"
+      "key(pair$site, pair$visit), history_order(u$replicate)",
+      "key(pair$site, pair$visit), history_order(u$replicate, u$start)"
     )),
     tests = "pk_history_build"
   ),
@@ -1315,7 +2358,7 @@ mutations <- list(
   ),
   list(
     id = "history-empty-type", what = "an empty history that is not integer", file = "R/pk_history_build.R",
-    edits = list(c("return(matrix(integer(), 0L, 0L))", "return(matrix(NA, 0L, 0L))")), tests = "pk_history_build"
+    edits = list(c("else matrix(integer(), 0L, 0L))", "else matrix(NA, 0L, 0L))")), tests = "pk_history_build"
   ),
   list(
     id = "history-surveys", what = "two surveys built into one history", file = "R/pk_history_build.R",
@@ -1367,7 +2410,7 @@ mutations <- list(
   ),
   list(
     id = "history-no-replicate", what = "replicates as columns where units have none", file = "R/pk_history_build.R",
-    edits = list(c("if (anyNA(u$replicate)) {", "if (FALSE) {")), tests = "pk_history_build"
+    edits = list(c("\n  if (anyNA(u$replicate)) {", "\n  if (FALSE) {")), tests = "pk_history_build"
   ),
   list(
     id = "history-text-order", what = "columns ordered as text, so 10 comes before 2", file = "R/pk_history_build.R",
@@ -1414,6 +2457,15 @@ mutations <- list(
   )
 )
 
+# The tests that may be skipped where the unmutated suite runs, each with why. Any other skip
+# stops the script, since a skipped test cannot be shown red. A test listed here is skipped on
+# this machine for a reason no change to peek removes; the list the run ends with names it
+# among the tests no row turned red.
+expected_skips <- c(
+  "test-pk_fit_multiscale.R: a constant fit is goccu()'s at 23 samples, where goccu() can run that many" =
+    "goccu() of unmarked 1.5.2 and before cannot fit 23 samples a site; it runs once a later release is installed"
+)
+
 count_fixed <- function(text, piece) {
   hits <- gregexpr(piece, text, fixed = TRUE)[[1]]
   if (hits[1] == -1) 0L else length(hits)
@@ -1428,7 +2480,8 @@ run_tests <- function(pkg, filter) {
       "r <- as.data.frame(devtools::test(%s, filter = %s, reporter = 'silent', stop_on_failure = FALSE));",
       "cat('RESULT', sum(r$failed), sum(r$error), nrow(r), sum(r$skipped), '\\n');",
       "bad <- r$failed > 0 | r$error;",
-      "cat(paste0('TEST\\t', ifelse(bad, 'red', 'green'), '\\t', r$file, '\\t', r$test), sep = '\\n')"
+      "state <- ifelse(bad, 'red', ifelse(r$skipped, 'skip', 'green'));",
+      "cat(paste0('TEST\\t', state, '\\t', r$file, '\\t', r$test), sep = '\\n')"
     ),
     deparse(pkg), deparse(filter)
   )
@@ -1437,14 +2490,16 @@ run_tests <- function(pkg, filter) {
   ))
   line <- grep("^RESULT ", out, value = TRUE)
   if (length(line) != 1) {
-    return(list(failed = NA_integer_, error = NA_integer_, tests = 0L, skipped = NA_integer_, crashed = TRUE))
+    return(list(failed = NA_integer_, error = NA_integer_, tests = 0L, skipped = NA_integer_, crashed = TRUE,
+                skips = character()))
   }
   n <- as.integer(strsplit(line, " ")[[1]][2:5])
   each <- strsplit(grep("^TEST\t", out, value = TRUE), "\t", fixed = TRUE)
   name <- vapply(each, function(x) paste0(x[3], ": ", x[4]), "")
   red <- vapply(each, function(x) x[2] == "red", logical(1))
+  skip <- vapply(each, function(x) x[2] == "skip", logical(1))
   list(failed = n[1], error = n[2], tests = n[3], skipped = n[4], crashed = FALSE,
-       all = unique(name), red = unique(name[red]))
+       all = unique(name), red = unique(name[red]), skips = unique(name[skip]))
 }
 
 main <- function() {
@@ -1478,7 +2533,7 @@ main <- function() {
     }
   }
 
-  # the tests with no mutation: they must pass, and none may be skipped
+  # the tests with no mutation: they must pass, and none may be skipped but those expected to be
   # With every row, the whole suite: the list at the end is then of every test there is, the
   # ones no row names included. With chosen rows, only the files those rows name.
   filters <- unique(vapply(mutations, function(m) m$tests, ""))
@@ -1486,9 +2541,13 @@ main <- function() {
   base <- run_tests(tmp, all_filter)
   cat(sprintf("no mutation: %d tests, %d failed, %d errors, %d skipped  (%s)\n\n", base$tests, base$failed,
               base$error, base$skipped, stamp()))
-  if (base$crashed || base$tests == 0 || base$failed > 0 || base$error > 0 || base$skipped > 0) {
+  unexpected <- setdiff(base$skips, names(expected_skips))
+  if (length(unexpected)) cat(paste0("skipped, and not expected to be: ", unexpected), sep = "\n")
+  if (base$crashed || base$tests == 0 || base$failed > 0 || base$error > 0 || length(unexpected) ||
+        !identical(base$skipped, length(base$skips))) {
     stop("the tests do not pass clean with no mutation, so a mutation's failures would mean nothing")
   }
+  for (k in base$skips) cat("skipped, as expected: ", k, "\n   ", expected_skips[[k]], "\n\n", sep = "")
   reddened <- character()
 
   unnoticed <- character()
