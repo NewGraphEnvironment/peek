@@ -99,6 +99,9 @@ It matters where the search stops short from either start: with psi ~ x + I(x^2)
 | `unmarked::vcov(m)` on a `goccu()` fit fails with "length of 'dimnames' [1] not equal to array extent" after `m@nllFun()` has been called at other parameter values | Read the standard errors before probing the objective (the TMB rule in `code-check-r.md`) |
 | `no applicable method for 'gof_statistic'` when a test calls `peek:::gof_statistic()` | The S3 methods were not registered: `devtools::document()` after adding `#' @export` to a method |
 | Mutation rows `history-no-replicate`, `history-replicate-start` and `history-empty-type` no longer matched their source once after `replicate = TRUE` landed | Re-pointed each at a piece of source only its own branch has |
+| An article chunk fails with `argument "parameter" is missing`, far from its cause | The article defines a helper `row()`, as `occupancy.Rmd` does, and it shadows `base::row()` for every later chunk. Call `base::row()` by name where the base function is meant. |
+| `rmarkdown::render()` of an article after `pkgload::load_all()`, in this worktree, fails at `citation("peek")` | Render from an install of the branch in a scratch library (`R CMD INSTALL --library=<scratch>`, then `R_LIBS=<scratch>`), which is also what pkgdown reads and changes no user library. Whether a plain clone fails the same way was not measured. |
+| `ggplot2::position_jitter()` on `geom_linerange()` errors for want of a `y` aesthetic | Offset the x position in the data by a fixed amount per group. It is also reproducible, which jitter is not. |
 
 ## Correction, 2026-11-18T19:45Z: the uncentred quadratic fits do fail checks
 
@@ -154,3 +157,14 @@ for (seed in 1:400) { set.seed(seed); y <- pk_sim_multiscale(40, 5, 3, psi = 0.5
   if (b$value < a$value - 1e-3) found <- found + 1 }
 found # 0
 ```
+
+## How long each long run took (2026-11-18, this branch)
+
+For planning the next model's runs. Each is read from the run's own log or `date -u`.
+
+- `devtools::check()`: 10 minutes 24 seconds on the final tree.
+- Occupancy's logged run: 17 minutes (17:49:22Z to 18:06:18Z). Each multi-scale logged run: about 23 minutes.
+- `tests/testthat/test-recovery-multiscale.R` alone: about 323 seconds.
+- The mutation table, 323 rows: 187 minutes. The 96 rows run by id at `e87e84e`: 16:36Z to 18:18Z.
+- The pull request's CI on `dfcf5d6`: R CMD check and pkgdown both passed, 22 minutes after the push.
+
