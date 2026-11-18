@@ -58,13 +58,17 @@ if (args[[1]] != "compare") {
   # The logged run's seed and count of surveys, from the bundle it wrote: these are its surveys.
   bundle_path <- file.path("inst", "vignette-data", paste0("recovery_", model, ".rds"))
   if (!file.exists(bundle_path)) stop("no bundle at ", bundle_path, ": the logged run of ", model, " has not been made")
-  built <- readRDS(bundle_path)$built
+  bundle <- readRDS(bundle_path)
+  built <- bundle$built
   seed <- built$seed
   reps <- if (length(args) >= 3) as.integer(args[[3]]) else built$reps
   if (length(seed) != 1 || is.na(seed)) stop("the bundle at ", bundle_path, " records no seed")
   if (length(reps) != 1 || is.na(reps) || reps < 1) stop("reps must be a positive whole number")
 
-  depends <- c("R", "DESCRIPTION", file.path("data-raw", "recovery_run-fits.R"))
+  # Everything the output is made from: the code, the logged-run script the code digest also
+  # reads, and the three files of the logged run this script reads.
+  depends <- c("R", "DESCRIPTION", file.path("data-raw", c("recovery_run-fits.R", "recovery_run.R")), bundle_path,
+               file.path("research", c("recovery.csv", "recovery_flags.csv")))
   dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
   if (length(attr(dirty, "status")) || length(dirty)) {
     stop("commit the changes to ", paste(depends, collapse = ", "), " first: the output records its commit")
@@ -77,8 +81,9 @@ if (args[[1]] != "compare") {
   if (!design %in% names(designs)) stop("the model ", model, " has no design ", design)
   machine <- get("recovery_machine", ns)()
 
+  digest <- get("recovery_code_digest", ns)(model)
   cat("# recovery_run-fits", model, design, "\n# started", stamp(), "\n# commit", commit,
-      "\n# code digest", get("recovery_code_digest", ns)(model), "\n# lines digest", lines_digest(),
+      "\n# code digest", digest, "\n# lines digest", lines_digest(),
       "\n# reps", reps, "seed", seed, "\n")
   cat("#", R.version.string, "\n# unmarked", as.character(utils::packageVersion("unmarked")), "\n")
   for (k in names(machine)) cat("#", k, machine[[k]], "\n")
@@ -106,7 +111,8 @@ if (args[[1]] != "compare") {
   f <- r$flags[r$flags$ran > 0, ]
   for (k in seq_len(nrow(f))) cat(sprintf("# share %s %.5f of %d\n", f$check[k], f$share[k], f$ran[k]))
   # Are these the rows the logged run wrote for the design? Held as that run writes them, to 5
-  # places: the surveys are its own where they are, and where they are not the machine is why.
+  # places: the surveys are its own where they are. Where they are not, the machine is why only
+  # if the code is the logged run's too, so the line says whether it is.
   logged <- function(file, now, by) {
     x <- utils::read.csv(file.path("research", file), check.names = FALSE, stringsAsFactors = FALSE)
     x <- x[x$model == model & x$design == design, , drop = FALSE]
@@ -124,7 +130,9 @@ if (args[[1]] != "compare") {
         "reproduced"
       } else {
         "not reproduced"
-      }, "\n")
+      },
+      if (identical(bundle$digest, digest)) "(the code is the logged run's)" else "(the code is not the logged run's)",
+      "\n")
   cat("# finished", stamp(), "\n")
   quit(save = "no", status = 0)
 }
@@ -139,8 +147,9 @@ read_output <- function(path) {
     stop(path, " is not an output of this script: its columns are not ", paste(columns, collapse = ", "))
   }
   if (!any(startsWith(said, "finished "))) stop(path, " has no `finished` line: its run did not end")
+  # fill = FALSE: a line cut short stops the read, where the default pads it and compares it
   rows <- utils::read.delim(text = body, quote = "", na.strings = character(), comment.char = "",
-                            colClasses = "character", check.names = FALSE)
+                            colClasses = "character", check.names = FALSE, fill = FALSE)
   one <- function(prefix) {
     x <- said[startsWith(said, prefix)]
     if (length(x) != 1) stop(path, " has ", length(x), " lines starting `# ", prefix, "`, not one")
@@ -151,10 +160,16 @@ read_output <- function(path) {
   reps <- as.integer(strsplit(one("reps "), " ", fixed = TRUE)[[1]][2])
   errors <- as.integer(strsplit(one("errors "), " ", fixed = TRUE)[[1]][2])
   fit <- suppressWarnings(as.integer(rows$fit))
+  if (!all(grepl("^[0-9]+$", rows$fit))) fit <- NA_integer_
   if (is.na(reps) || is.na(errors) || anyNA(fit) || anyDuplicated(fit) || any(fit < 1 | fit > reps) ||
         nrow(rows) != reps - errors) {
     stop(path, " has ", nrow(rows), " fit lines for ", reps, " surveys with ", errors,
          " errors, or a line that is not a fit's")
+  }
+  # the two columns compared as numbers hold numbers, as many a fit as the other output's
+  numeric <- function(x) suppressWarnings(as.numeric(unlist(strsplit(x, ", ", fixed = TRUE))))
+  if (anyNA(numeric(rows$loglik)) || anyNA(numeric(rows$estimates)) || any(!nzchar(rows$estimates))) {
+    stop(path, " has a log-likelihood or an estimate that is not a number")
   }
   tmp <- tempfile()
   on.exit(unlink(tmp))
@@ -196,6 +211,9 @@ gap <- abs(as.numeric(ra$loglik) - as.numeric(rb$loglik))
 cat(sprintf("log-likelihoods apart by more than 0.001: %d; by more than 0.01: %d; the largest: %.5f\n",
             sum(gap > 1e-3), sum(gap > 1e-2), max(gap)))
 numbers <- function(x) lapply(strsplit(x, ", ", fixed = TRUE), as.numeric)
+if (!identical(lengths(numbers(ra$estimates)), lengths(numbers(rb$estimates)))) {
+  stop("the two outputs do not hold the same number of estimates for every fit")
+}
 est_gap <- mapply(function(x, y) max(abs(x - y)), numbers(ra$estimates), numbers(rb$estimates))
 cat(sprintf("estimates apart by more than 0.001: %d; the largest: %.5f\n", sum(est_gap > 1e-3), max(est_gap)))
 flip <- which(ra$start != rb$start | ra$code != rb$code | ra$failed != rb$failed | ra$covered != rb$covered)
