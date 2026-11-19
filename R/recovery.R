@@ -194,6 +194,9 @@ states_summary <- function(x) {
 # designs are left out: their fits sit at psi = 1, where the sign of a Hessian eigenvalue near
 # -1e-7 decides whether a standard error is finite, so the same code gives different flag
 # shares on another platform, and the test would fail with nothing changed (peek#3, round 3).
+# Measured since on two machines with one R and one BLAS (peek#35): `low_p`, whose flagged fits
+# sit at psi = 1, came out the same fit for fit, and `split`, whose fits have no optimum and
+# stop where the search does, differed in 579 fits of 2,000 (research/recovery.md).
 recovery_fingerprint <- function(model, reps = 20, seed = 1) {
   designs <- recovery_designs(model)
   designs <- designs[vapply(designs, function(d) d$kind == "standard", logical(1))]
@@ -247,4 +250,50 @@ recovery_code_digest <- function(model, root = ".", script = NULL) {
   on.exit(unlink(tmp), add = TRUE)
   writeLines(code, tmp)
   unname(tools::md5sum(tmp))
+}
+
+# The machine a logged run was made on, by what can move its numbers (peek#35): R's platform,
+# the OS and its version, the CPU, and the BLAS and LAPACK libraries. Two machines with one R,
+# one unmarked and one BLAS gave different third decimals on `split`, whose fits have no
+# optimum to stop at (research/recovery.md); the two differed in OS and in CPU. Never the
+# host's name: it moves no number, and the bundle that carries this ships with the package. A
+# field with nothing to say is NA. `home` is the directory a library path is written from as
+# "~" (`home_tilde()`).
+recovery_machine <- function(home = path.expand("~")) {
+  said <- function(x) if (length(x) == 1 && !is.na(x) && nzchar(x)) x else NA_character_
+  lapack <- said(La_library())
+  c(
+    platform = R.version$platform,
+    os = said(utils::osVersion),
+    cpu = machine_cpu(),
+    blas = home_tilde(said(extSoftVersion()[["BLAS"]]), home),
+    lapack = if (is.na(lapack)) NA_character_ else paste(home_tilde(lapack, home), La_version())
+  )
+}
+
+# The CPU's model, as the OS names it, or NA. system2() errors where the command is absent and
+# returns a status where it fails, so both are read.
+machine_cpu <- function() {
+  out <- tryCatch(
+    if (Sys.info()[["sysname"]] == "Darwin") {
+      suppressWarnings(
+        system2("/usr/sbin/sysctl", c("-n", "machdep.cpu.brand_string"), stdout = TRUE, stderr = FALSE)
+      )
+    } else if (file.exists("/proc/cpuinfo")) {
+      model <- grep("^model name", readLines("/proc/cpuinfo", warn = FALSE), value = TRUE)
+      sub("^[^:]*:", "", model)[1]
+    } else {
+      NA_character_
+    },
+    error = function(e) NA_character_
+  )
+  if (length(out) != 1 || !is.null(attr(out, "status")) || is.na(out) || !nzchar(trimws(out))) return(NA_character_)
+  trimws(out)
+}
+
+# A path under the home directory, written from "~": the record names a library, not a user.
+home_tilde <- function(path, home = path.expand("~")) {
+  under <- !is.na(path) & nzchar(home) & startsWith(path, paste0(home, "/"))
+  path[under] <- paste0("~", substring(path[under], nchar(home) + 1L))
+  path
 }

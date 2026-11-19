@@ -1,0 +1,70 @@
+recovery_run-fits compare
+recovery_run-fits occupancy low_p
+code digest 652becd8c3eff472739fd5ae7372d447
+lines digest a2c5909fea17332ab0468e2e7af49d4e
+reps 2000 seed 20261115
+
+20261118_recovery_run-fits_occupancy_low_p_apple-m1-max.txt
+   commit 39f26ef62c470d13a2ab135fd563e9c534478079
+   R version 4.5.2 (2025-10-31)
+   unmarked 1.5.2
+   platform aarch64-apple-darwin20
+   os macOS Sequoia 15.6.1
+   cpu Apple M1 Max
+   blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+   lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1
+   errors 0
+   coverage psi 0.63500 of 2000
+   coverage p 0.72150 of 2000
+   share any 0.28350 of 2000
+   share optimiser 0.07650 of 2000
+   share hessian 0.00000 of 2000
+   share standard_errors 0.00000 of 2000
+   share boundary: psi 0.28150 of 2000
+   share boundary: p 0.00000 of 2000
+   share sites_with_detection 0.00000 of 2000
+   share sites_revisited 0.00000 of 2000
+   share visits_without_detection 0.00000 of 2000
+   the logged run's rows for this design: reproduced
+   the logged run's: code, reps, seed, unmarked, r | not the logged run's: machine 
+   fits 2000, their lines' md5 0213ed19d935937d9d103ddc9657167b
+
+20261118_recovery_run-fits_occupancy_low_p_apple-m4-max.txt
+   commit 39f26ef62c470d13a2ab135fd563e9c534478079
+   R version 4.5.2 (2025-10-31)
+   unmarked 1.5.2
+   platform aarch64-apple-darwin20
+   os macOS Tahoe 26.6.2
+   cpu Apple M4 Max
+   blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib
+   lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1
+   errors 0
+   coverage psi 0.63500 of 2000
+   coverage p 0.72150 of 2000
+   share any 0.28350 of 2000
+   share optimiser 0.07650 of 2000
+   share hessian 0.00000 of 2000
+   share standard_errors 0.00000 of 2000
+   share boundary: psi 0.28150 of 2000
+   share boundary: p 0.00000 of 2000
+   share sites_with_detection 0.00000 of 2000
+   share sites_revisited 0.00000 of 2000
+   share visits_without_detection 0.00000 of 2000
+   the logged run's rows for this design: reproduced
+   the logged run's: code, reps, seed, unmarked, r, machine | not the logged run's: nothing 
+   fits 2000, their lines' md5 0213ed19d935937d9d103ddc9657167b
+
+fits in both: 2000 
+the two outputs are the same, line for line
+fits that differ in any column: 0 
+   start         0
+   code          0
+   failed        0
+   covered       0
+   loglik        0
+   coefficients  0
+   estimates     0
+log-likelihoods apart by more than 0.001: 0; by more than 0.01: 0; the largest: 0.00000
+estimates apart by more than 0.001: 0; the largest: 0.00000
+
+fits whose start, code, failed checks or coverage differ: 0 

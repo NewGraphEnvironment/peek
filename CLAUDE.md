@@ -121,7 +121,10 @@ one pull request per model, so the pattern is read on one model before it is cop
   the model's source files (`recovery_sources` in `R/recovery.R`), exact, wherever tests run
   from the source tree; and a short run of the standard designs, which also runs under
   `R CMD check` and sees less. Re-run the script after any change to those files, and add a
-  new file under `R/` to a model's sources.
+  new file under `R/` to a model's sources. **Rebuild on the machine the bundle names**
+  (`built$machine`, the table at the head of a model's section of `research/recovery.md`,
+  peek#35): `split`'s fits have no optimum, so its third decimals are the machine's, and a
+  change there with the machine changed is not a change in the code.
 - **One article per model** (`vignettes/<model>.Rmd`), in the order of `occupancy.Rmd`: what it
   estimates, one survey fitted, how close it comes, where it breaks. A number in its prose is
   computed from the bundle or the fit and held by a `stopifnot()`; a survey's sites, visits and
