@@ -22,6 +22,8 @@ defects <- list(
   split_exception = 'b$flags$share[b$flags$design == "split" & b$flags$check == "any"] <- 0.9',
   these_surveys = 'i <- which(b$states$design == "falling_p_by_pass"); b$states$bias[i] <- 0.019; b$states$mean[i] <- b$states$truth[i] + 0.019',
   farthest_is_detection = paste0("b$summary$mean[", srow("long_weak", "p"), "] <- 0.159; b$summary$bias[", srow("long_weak", "p"), "] <- 0.009"),
+  rare_misses_one = "b$facts$rare$visits <- 6",
+  small_misses_two = "b$facts$small$psi <- 0.2",
   mostly_high = 'h <- b$summary$kind == "hard" & grepl("^psi", b$summary$parameter); b$summary$bias[h] <- -abs(b$summary$bias[h])'
 )
 for (nm in names(defects)) {
