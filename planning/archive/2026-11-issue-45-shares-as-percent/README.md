@@ -1,0 +1,36 @@
+## Outcome
+
+The occupancy article now writes every share as a percent and shows each truth beside its
+average estimate, in both results tables, the bullets, the "was it here?" paragraph and a new
+first figure (open circle for the truth, filled dot for the estimate, on a 0–100% axis). The bar
+is written as its bounds, worked on two truths from the table, with a sentence that the 2 is
+added to and taken from the truth rather than 2% of it: the owner asked for that at the gate
+after finding "within 2% of the truth" and "percentage points" both hard to read. The rule is
+in `CLAUDE.md` under "One article per model" for the four model articles to come.
+`records.Rmd` (two sentences) and the README example sentence follow it.
+
+What was learned is in the code-check. Five rounds, each of rounds 2 to 5 finding a defect
+inside the previous round's fix, all of one mechanism (named in round 3): a sentence names a
+set in the reader's words ("the range", "every check", "these surveys", "a dot inside its
+circle"), its guard tests the code's variable, and nothing maps one to the other. The answer
+paragraph went through three definitions of the set it covers (the survey rule; the rule and
+"the model's assumptions"; the list of three assumptions missed constant detection and the
+split covariate) before it settled on the code's own: surveys fitted with a model that matches
+how they were drawn, which is exactly `kind == "standard"`. The loop ended on an enumeration of
+the 29 sentences, captions and labels that name that set (`review-enumeration.md`).
+
+## Measurement
+
+Words in the occupancy article's rendered prose (`article_count.R`: headings, paragraphs, list
+items, table cells and captions, code and references dropped): 3,174 on `main`, 3,399 after the
+rewrite (+7%), 3,518 after the code-check (+11%). Source lines 703 → 792. records.Rmd 836 → 849.
+The issue forecast no count; the floor was set by the explained bar and by two numbers where
+there had been one signed gap.
+
+Eleven new guards, each shown red by hand with `guards_red.R` (one defect applied to the bundle
+per run, the guard that stopped the build recorded in `findings.md`).
+
+Reviewer agents: six (a plan review and five code-check rounds), one past the working bound of
+about five; rounds 4 and 5 each found defects inside the previous round's fixes.
+
+Closed by: PR for #45

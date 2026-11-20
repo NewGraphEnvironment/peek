@@ -97,7 +97,7 @@ Before any edit, record the word and line counts of the rendered text of `occupa
       `recovery_sources` and the alignment check are untouched; confirm with `git diff --stat`)
 - [x] `/code-check branch` clean (five rounds, ended on an enumeration: `review-verdict.md`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion, then `/gh-pr-push`
+- [x] `/planning-archive` on completion, then `/gh-pr-push`
 
 How each change is proven: every number in prose is still computed from the bundle or the fit,
 and the build fails if a `stopifnot()` breaks. The rendered-text grep covers the notation rule. A
