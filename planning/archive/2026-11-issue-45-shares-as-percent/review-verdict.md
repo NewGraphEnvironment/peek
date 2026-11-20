@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 8
+rounds: 10
 inside-fix: yes
-reviewed: 094a1663931af4472a6ad711f51ef7d0b8ae9775
-set: the 26 places describing the surveys outside the conditions (review-round8.md), after the 29 naming the set (review-enumeration.md)
+reviewed: 30d4e41c696eb4534419334ff178e9b535aba587
+set: the 3 places the article uses percentage points or of the truth (review-enumeration.md), after the 26 describing the surveys outside the conditions (review-round8.md)
