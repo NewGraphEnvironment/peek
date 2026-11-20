@@ -63,3 +63,8 @@ bundle were replaced by the run made after `main` was merged in. The `_02` is be
 `20261118_recovery_run_occupancy.txt` is peek#35's run of the same day.
 `20261118_02_recovery_mutate_occupancy.txt` is the full table on that branch's code, with six
 rows for peek#21, before `main` was merged in.
+
+`20261120_recovery_run_occupancy.txt` is the run for peek#21 on the code with `main` (peek#35)
+merged in, made on the Apple M4 Max, the machine the bundle it replaced names. The check ran
+on none of the 200 surveys of the fifth goodness-of-fit scenario; `recovery_gof.csv` gained
+that row and two columns, and the other five CSVs came out byte for byte as `main` had them.

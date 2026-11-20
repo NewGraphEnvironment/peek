@@ -1,6 +1,8 @@
 # What each model is measured to do on simulated surveys
 
-**Verified:** 2026-11-18 · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+**Verified:** 2026-11-18; the logged run made again on 2026-11-20 for #21, on the machine the
+table in the Occupancy section names, with every CSV but the goodness-of-fit one byte for byte
+as it was · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
 #23 (a penalised fit); #11 to
@@ -61,8 +63,8 @@ records it:
 <!-- table: occupancy built -->
 | the logged run | value |
 |---|---|
-| commit | `dda8c19` |
-| date | 2026-11-18T17:35:33Z |
+| commit | `b322960` |
+| date | 2026-11-20T00:24:51Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -373,12 +375,13 @@ The check is the parametric bootstrap of MacKenzie and Bailey's chi-square
 `tests/testthat/test-pk_diag_gof.R`. How often it rejects at 0.05:
 
 <!-- table: occupancy gof -->
-| scenario | surveys | simulated surveys each | rejected at 0.05 | median p |
-|---|---|---|---|---|
-| model holds: 100 sites, 8 visits, psi 0.5, p 0.3 | 200 | 99 | 0.040 | 0.50 |
-| detection differs among sites: 100 sites, 8 visits, psi 0.5, p 0.6, 0.1 | 200 | 99 | 0.545 | 0.04 |
-| detection differs strongly among sites: 200 sites, 5 visits, psi 0.9, p 0.95, 0.05 | 200 | 99 | 1.000 | 0.01 |
-| closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, state redrawn with probability 0.3 | 200 | 99 | 0.130 | 0.27 |
+| scenario | surveys | the check ran on | simulated surveys each | rejected at 0.05 | median p |
+|---|---|---|---|---|---|
+| model holds: 100 sites, 8 visits, psi 0.5, p 0.3 | 200 | 200 | 99 | 0.040 | 0.50 |
+| detection differs among sites: 100 sites, 8 visits, psi 0.5, p 0.6, 0.1 | 200 | 200 | 99 | 0.545 | 0.04 |
+| detection differs strongly among sites: 200 sites, 5 visits, psi 0.9, p 0.95, 0.05 | 200 | 200 | 99 | 1.000 | 0.01 |
+| closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, state redrawn with probability 0.3 | 200 | 200 | 99 | 0.130 | 0.27 |
+| model holds, visits stop at a site's first detection: 100 sites, 5 visits, psi 0.5, p 0.4 | 200 |   0 | 99 | not run |  |
 <!-- end table -->
 
 Where the model holds, the check rejects at about its level. It rejects every survey with a
