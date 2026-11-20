@@ -12,18 +12,41 @@
 #
 # Every survey has 3 replicates of each sample, occupancy 0.5 and detection in a replicate 0.6.
 # A line of the table is one kind of survey: its sites, the samples at a site ("3/1" is three at
-# `several` sites and one at the rest), theta, the share of sites sampled twice or more, the
+# `several` sites and one at the rest; elsewhere `several` is every site), the samples in all,
+# theta, the share of sites sampled twice or more, the
 # chance that a site holding the species gives a positive (both read against the rule), then,
 # over `n` surveys seeded 1 to n: the mean estimate of occupancy with its Monte Carlo standard
 # error, the 5% and 95% points of the estimates, the share of 95% intervals that hold 0.5 (a fit
 # with no interval does not), the share of fits with a failed check and with no interval.
 #
-# It loads the source tree, not the installed package.
+# `in_rule` is whether the kind of survey meets every floor of the rule, and `meets_bar` whether
+# its mean is within the bar's distance of 0.5 and its coverage at least the bar's.
+#
+# Writes inst/vignette-data/samples_multiscale.rds for the model's article: the table, the
+# values every survey shares, the rule and the bar, the commit, date and machine, and two
+# digests that tests/testthat/test-recovery-bundle.R holds it to: of the model's sources
+# (`recovery_code_digest()`) and of this script. Run it again after a change to either.
+#
+# It loads the source tree, not the installed package, and refuses to run with uncommitted or
+# untracked changes under R/ or data/, to DESCRIPTION, NAMESPACE or this script, so the commit
+# it records is the code that ran.
 
+this <- file.path("data-raw", "multiscale_samples.R")
+depends <- c("R", "DESCRIPTION", "NAMESPACE", "data", this)
+dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
+if (length(attr(dirty, "status")) || length(dirty)) {
+  stop("commit the changes to ", paste(depends, collapse = ", "), " first: the run records the commit it was made at")
+}
+commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
+if (length(attr(commit, "status")) || length(commit) != 1) stop("git rev-parse HEAD failed")
 pkgload::load_all(quiet = TRUE, helpers = FALSE)
 ns <- asNamespace("peek")
+# the digests of the code that is about to run, taken now
+digest <- get("recovery_code_digest", ns)("multiscale")
+script_digest <- unname(tools::md5sum(this))
 stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
-cat("multiscale_samples\nstarted", stamp(), "\ncommit", system2("git", c("rev-parse", "HEAD"), stdout = TRUE), "\n")
+started <- stamp()
+cat("multiscale_samples\nstarted", started, "\ncommit", commit, "\ncode digest", digest, "\n")
 cat(R.version.string, "\n")
 machine <- get("recovery_machine", ns)()
 for (k in names(machine)) cat(k, machine[[k]], "\n")
@@ -46,13 +69,20 @@ kind <- function(sites, samples, theta, n) {
       any(!fit$diagnostics$pass, na.rm = TRUE), is.na(e$lower))
   }, numeric(4))
   shows <- 1 - (1 - p)^replicates
-  data.frame(
-    sites = sites, samples = paste(unique(samples), collapse = "/"), theta = theta,
+  out <- data.frame(
+    sites = sites, samples = paste(unique(samples), collapse = "/"), several = sum(samples == max(samples)),
+    total = sum(samples), theta = theta,
     resampled = mean(samples > 1), site_detection = mean(1 - (1 - theta * shows)^samples), n = n,
     mean = mean(r[1, ]), mcse = stats::sd(r[1, ]) / sqrt(n),
     q05 = unname(stats::quantile(r[1, ], 0.05)), q95 = unname(stats::quantile(r[1, ], 0.95)),
     coverage = mean(r[2, ]), flagged = mean(r[3, ]), no_interval = mean(r[4, ])
   )
+  # every floor of the rule for a standard design, and the bar a standard design is held to
+  out$in_rule <- sites >= rule[["sites"]] && psi >= rule[["psi_low"]] && psi <= rule[["psi_high"]] &&
+    theta >= rule[["theta_low"]] && theta <= rule[["theta_high"]] && out$site_detection >= rule[["detected"]] &&
+    shows >= rule[["sample_detected"]] && out$resampled >= rule[["resampled"]]
+  out$meets_bar <- abs(out$mean - psi) <= bar[["bias"]] && out$coverage >= bar[["coverage"]]
+  out
 }
 some <- function(several, sites) c(rep(3, several), rep(1, sites - several))
 out <- do.call(rbind, c(
@@ -65,4 +95,12 @@ out <- do.call(rbind, c(
   list(kind(40, some(12, 40), 0.3, 2000), kind(40, some(20, 40), 0.3, 2000), kind(100, some(30, 100), 0.3, 2000))
 ))
 print(format(out, digits = 3), row.names = FALSE)
-cat("\nfinished", stamp(), "\n")
+stopifnot(!anyNA(out), !anyDuplicated(out[c("sites", "samples", "several", "theta")]))
+bundle <- list(
+  kinds = out, facts = list(psi = psi, p = p, replicates = replicates), rule = rule, bar = bar,
+  built = list(commit = commit, date = started, r = R.version.string, machine = machine),
+  digest = digest, script = script_digest
+)
+bundle_path <- file.path("inst", "vignette-data", "samples_multiscale.rds")
+saveRDS(bundle, bundle_path, version = 2)
+cat("\nwrote", bundle_path, "\nfinished", stamp(), "\n")

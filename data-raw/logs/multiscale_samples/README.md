@@ -17,4 +17,8 @@ one to five, and where only some sites have more than one.
   ran at, the machine, and every number `research/recovery.md` states from it. They are
   evidence, not leftovers.
 
+`20261120_multiscale_samples_occupancy.txt` is the first run. `20261120_02_` is the run the
+article's bundle (`inst/vignette-data/samples_multiscale.rds`) is from: the same surveys, made
+again once the script wrote the bundle and refused an uncommitted tree.
+
 Naming: `yyyymmdd_noun_verb-detail_target.ext` from 2026-11-20, the first file here.
