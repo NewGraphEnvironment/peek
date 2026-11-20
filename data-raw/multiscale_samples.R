@@ -27,8 +27,11 @@
 #   flagged, no_interval                 the share of fits with a failed check, and with no
 #                                        interval for occupancy
 #   estimates_meet                       psi, theta and p all meet the bar
-#   site_bias, site_calibration, sample_bias, states_meet   the unseen states, and whether both
-#                                        meet their rule
+#   site_truth, site_mean, site_bias, site_calibration   at the sites with no positive: the
+#                                        probability the true values give, the one the fit
+#                                        gives, their difference, and the fit's less the share
+#                                        of those sites that held the species
+#   sample_bias, states_meet             the sample state, and whether both states meet their rule
 #   meets                                estimates_meet and states_meet, with no fit in error:
 #                                        what a standard design is held to
 #
@@ -128,6 +131,7 @@ run_kind <- function(kind, shared) {
     q05 = unname(stats::quantile(kept$psi, 0.05)), q95 = unname(stats::quantile(kept$psi, 0.95)),
     flagged = run$flags$share[run$flags$check == "any"], no_interval = mean(kept$blank),
     estimates_meet = all(get("recovery_meets_bar", ns)(s)),
+    site_truth = st$truth[st$state == "site"], site_mean = st$mean[st$state == "site"],
     site_bias = st$bias[st$state == "site"], site_calibration = st$calibration[st$state == "site"],
     sample_bias = st$bias[st$state == "sample"], states_meet = all(get("recovery_states_meet", ns)(st))
   )
