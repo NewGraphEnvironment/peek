@@ -27,8 +27,8 @@ between releases (see [NEWS](https://github.com/NewGraphEnvironment/peek/blob/ma
 
 ## Example
 
-Simulate a survey where the truth is known, then fit it. Here each site has a 6 in 10 chance of
-holding the species and one visit finds it 3 times in 10, so fewer than half the sites show a
+Simulate a survey where the truth is known, then fit it. Here each site has a 60% chance of
+holding the species and one visit finds it 30% of the time, so fewer than half the sites show a
 detection.
 
 ```r
