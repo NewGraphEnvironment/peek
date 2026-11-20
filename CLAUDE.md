@@ -143,11 +143,12 @@ one pull request per model, so the pattern is read on one model before it is cop
   **Numbers in an article** (owner, 2026-11-19, peek#45): a share is a percent in prose, tables
   and figure axes, never a decimal or "6 in 10". A gap between a truth and an estimate is shown
   as the two numbers side by side ("the estimates average 51% where the truth is 50%"), never as
-  a signed difference. A gap between two shares is in **percentage points**, defined once where
-  the article first needs it, with worked bounds ("within 2 percentage points: 48% to 52% where
-  the truth is 50%") and one sentence that this is not 2% of the truth (owner, 2026-11-20,
-  reversing the gate's "never percentage points" once the bounds alone read awkwardly in later
-  sections); after that the term stands alone. Never "% of the truth" for a share. For a count, a
+  a signed difference. A bar on that gap is in **percentage points**, defined once where the
+  article first needs it, with worked bounds ("within 2 percentage points: 48% to 52% where the
+  truth is 50%") and one sentence that this is not 2% of the truth (owner, 2026-11-20, reversing
+  the gate's "never percentage points" once the bounds alone read awkwardly in later sections);
+  after that the term stands alone. That sentence is the one place a share's gap is set against
+  "% of the truth". For a count, a
   gap is "percent of the truth", in those words. Decimals stay in code, its printed output and
   argument values, with one sentence where they first meet the prose ("the code writes 60% as
   0.6"). **Bias** is defined once, by that name, and is never a table column or an axis.

@@ -604,7 +604,12 @@ cal <- sts[which.max(abs(sts$calibration)), ]
 stopifnot(far$design %in% in_table$design, cal$design %in% in_table$design,
           sts$design[which.min(sts$coverage)] %in% in_table$design,
           # "in the same survey": the calibration pair comes from the survey the farthest pair names
-          identical(far$design, cal$design))
+          identical(far$design, cal$design),
+          # "within 2 percentage points", as printed at one decimal
+          abs(round(100 * far$mean, 1) - round(100 * far$truth, 1)) <= bar_pts,
+          # "about as often as it claims": every kind of survey within 2.5 points of the 95% the
+          # interval is built for, on either side
+          all(abs(sts$coverage - fit2$level) <= 0.025))
 cal_held <- cal$mean - cal$calibration
 stopifnot(
   setequal(sts$design, std$design), all(sts$state == "site"), all(sts$meets_rule), all(sts$n == b$built$reps),
