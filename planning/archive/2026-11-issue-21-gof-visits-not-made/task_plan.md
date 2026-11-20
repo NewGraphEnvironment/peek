@@ -178,7 +178,7 @@ passes clean at its commit.
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] `/gh-pr-merge` is the owner's to invoke; after it, confirm the published article carries
+- [x] `/gh-pr-merge` is the owner's to invoke; after it, confirm the published article carries
       the new row
 
 ## Validation

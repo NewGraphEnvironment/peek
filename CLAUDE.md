@@ -129,7 +129,9 @@ one pull request per model, so the pattern is read on one model before it is cop
   new file under `R/` to a model's sources. **Rebuild on the machine the bundle names**
   (`built$machine`, the table at the head of a model's section of `research/recovery.md`,
   peek#35): `split`'s fits have no optimum, so its third decimals are the machine's, and a
-  change there with the machine changed is not a change in the code.
+  change there with the machine changed is not a change in the code. How a run is made on
+  that machine from another is in #35's and #21's archives (`progress.md`): a fresh clone
+  under `/tmp` there, the script run from a copy, checksums equal at both ends.
 - **One article per model** (`vignettes/<model>.Rmd`), in the order of `occupancy.Rmd`: what it
   estimates, one survey fitted, how close it comes, where it breaks. A number in its prose is
   computed from the bundle or the fit and held by a `stopifnot()`; a survey's sites, visits and
@@ -154,7 +156,11 @@ means for each model") and the issues the review filed (peek#19 to peek#23): fou
 questions about what a `pk_fit` carries, and a model that copies the pattern before they are
 answered copies what they ask about. The review and its check
 (`data-raw/bayesian_alignment_check.R`) cover occupancy; a model's issue decides at its gate
-whether to add its own rows, by adding the model to the check's `models` (owner, 2026-11-16).
+whether to add its own rows, by adding the model to the check's `models` (owner, 2026-11-16). The
+last of those questions was answered by peek#21 (2026-11-20); what it left open is peek#38.
+**Run the check after any change to a file its rows cite** (`R/`, `data-raw/recovery_run.R`,
+the recovery tests): it is not a test and CI does not run it, so peek#35 merged with one cited
+line moved, and the next branch found the check failing on `main`.
 
 **How to apply:** start a model from occupancy's files, in this order: tests, simulator, fit,
 its diagnostic methods, its designs, its recovery test, its mutation rows, the logged run, its

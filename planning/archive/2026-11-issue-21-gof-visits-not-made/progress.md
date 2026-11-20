@@ -223,3 +223,12 @@
   the new rows", about #2's rows, which now sat under #21's six. No defect was found in the
   code in any of the merge's three rounds. With the plan review and the branch's four rounds
   that is eight reviewer agents for this task
+- Merged 2026-11-20T03:27Z as `182f97d` (PR #42), on a head whose three checks were green
+  (`96c5557`). No release: an untagged development version, and the merge carried its NEWS
+  line. Post-merge: R-CMD-check and pkgdown green on `182f97d`, and `gh-pages` built from it
+- The owed check: the served article
+  (`https://newgraphenvironment.github.io/peek/articles/occupancy.html`, fetched 03:43Z, HTTP
+  200) carries the new paragraph, the table's fifth row reading "not run", its caption's new
+  sentence and the build date 2026-11-20
+- #11's branch (PR #43, open) owes a `gof_skip` method for a multi-scale fit now that the
+  generic is on `main`: the task is in #11's body and in #21's, unticked, for that merge
