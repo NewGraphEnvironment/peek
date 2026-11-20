@@ -179,10 +179,11 @@
   **The two logs of 2026-11-18 this branch had written are now
   `20261118_02_recovery_run_occupancy.txt` and `20261118_02_recovery_mutate_occupancy.txt`**:
   #35 logged a run and a table the same day under the plain names, and `main` had them first.
-  `task_plan.md` and the four `review-round*.md` files here name them as they were named then
+  `task_plan.md`, `review-round3.md` and `review-round4.md` here name them as they were named then
 - `main` also brought a rule: rebuild on the machine the bundle names (an Apple M4 Max). This
-  branch's first logged run, on 2026-11-18, was made on the Apple M1 Max before that rule
-  existed, which is why `split`'s three shares had moved. That was a wrong turn only in
+  branch's first logged run, on 2026-11-18, was made on the Apple M1 Max on a branch that did
+  not have that rule (it was written on #35's branch that day, and `main` took it on
+  2026-11-19), which is why `split`'s three shares had moved. That was a wrong turn only in
   hindsight; its log is kept under its `_02` name
 - The alignment check failed on the merged code for a reason that came with `main`: #35 moved
   the refusal the row `bar_refuses` is anchored to in `data-raw/recovery_run.R` from line 103
@@ -205,8 +206,20 @@
   scratch library, the same 2 long lines of the article; the article rendered from the new
   bundle, and the review copy republished at the same link (its build date is the one change)
 - The merge was reviewed in rounds of its own (`review-merge*.md`). Round 1 ran the logged run
-  cut down, the tables script, both new scripts of #35 and six mutation rows in a copy: no
+  cut down, the tables script, #35's new per-fit script, the penalised script it changed and six
+  mutation rows in a copy: no
   defect in the code, and four slips in prose the resolution wrote or kept. Round 2: no defect
   in the code or the run's outputs, and three slips inside round 1's fixes (a pointer to the
   wrong table, "predates" where the code simply lacked the lines, and an evidence paragraph
   written ahead of two of its logs). Each fixed
+- Round 3 of the merge's review ended it by enumeration: 198 facts in the prose the merge
+  wrote and in the pull request's body, 168 hold, 24 cannot be checked from this machine or
+  without running again (what was done on the M4 Max, the by-hand reds), 6 fail. The six are
+  five slips, each fixed against its source: "before that rule existed", of the first logged
+  run, where the rule was written on #35's branch 11 minutes earlier and this branch simply
+  did not have it (here and in the PR body); "the four `review-round*.md` files", where two
+  name the logs; "both new scripts of #35", where it added one; the notes' header, which no
+  longer excepted the boundary rule's table from "written by the tables script"; and "Six of
+  the new rows", about #2's rows, which now sat under #21's six. No defect was found in the
+  code in any of the merge's three rounds. With the plan review and the branch's four rounds
+  that is eight reviewer agents for this task

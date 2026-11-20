@@ -11,7 +11,8 @@ between two) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
 `recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
 `recovery_penalised.csv`; the tables
-below are written from those by `data-raw/recovery_tables.R`, and one, of where the logged run was made, from the
+below, bar the boundary rule's, which is typed from #19's probes, are written from those by
+`data-raw/recovery_tables.R`, and one, of where the logged run was made, from the
 run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line each and compares two machines'
 · **Log:**
 `data-raw/logs/recovery_run/*_occupancy*.txt` · **Status:** occupancy measured and inside the bar on
@@ -522,7 +523,7 @@ archive: the article's guard on the fifth scenario, on seven wrong bundles; the 
 three new assertions, on three; and the logged run's count of the surveys the check ran on,
 through those assertions.
 
-Six of the new rows restore a guard whose input a later line then refuses in other words
+Six of #2's rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no
 dates, two strings for `visit`). Their tests go red on the wording, and the input is refused
 either way. How #2's review got from "a row per guard" to "every documented behaviour tied
