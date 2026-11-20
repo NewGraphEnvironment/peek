@@ -140,6 +140,15 @@ one pull request per model, so the pattern is read on one model before it is cop
   word one section needs is defined in that section, and a thing the article describes is given
   its standard name once, in bold, where it is described (owner, 2026-11-17). Its `.bib` is
   written by `data-raw/vignette_bib.R`.
+  **Numbers in an article** (owner, 2026-11-19, peek#45): a share is a percent in prose, tables
+  and figure axes, never a decimal or "6 in 10". A gap between a truth and an estimate is shown
+  as the two numbers side by side ("the estimates average 51% where the truth is 50%"), never as
+  a signed difference; a bar on that gap is written as its bounds in percent ("48% to 52% where
+  the truth is 50%"), with one sentence that the 2 is added to and taken from the truth, not a
+  share of it. Never "percentage points", and never "% of the truth" for a share. For a count, a
+  gap is "percent of the truth", in those words. Decimals stay in code, its printed output and
+  argument values, with one sentence where they first meet the prose ("the code writes 60% as
+  0.6"). **Bias** is defined once, by that name, and is never a table column or an axis.
 - **One design.** Where a backend takes formulas, peek builds each design matrix itself, from
   the data the fit keeps (sites with a visit, visits that were made), and hands the backend
   its columns. A second design kept in step with the backend's own is where five review

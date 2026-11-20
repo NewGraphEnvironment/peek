@@ -38,7 +38,7 @@ flags" where its own table has 28% and 2%.
 
 ## Phase 1: The rule in CLAUDE.md
 
-- [ ] Add to "One article per model" (`CLAUDE.md:135`), with the owner and date: a share is a
+- [x] Add to "One article per model" (`CLAUDE.md:135`), with the owner and date: a share is a
       percent in prose, tables and figure axes; a gap between a truth and an estimate is shown as
       the two numbers side by side; for a count, a gap is "percent of the truth", in those words;
       decimals stay only in code, its printed output and argument values, with one sentence that
