@@ -945,11 +945,24 @@ That was assumed, not measured; the fourth review round ran the checks and found
   number of sites (39 and 40), the low end of theta (0.15) and site detection (0.84), the last
   two in one design of 60 sites. None is near the floor on sites and the floor on detection at
   once: the designs with 39 and 40 sites have a site detection of 0.97 or more. The plan
-  review's probe, with its own likelihood, put a survey of 35 sites and a site detection near
-  0.8 at a psi bias of +0.018 and a site-state bias of +0.037. So a survey can meet the rule
-  and miss the bar where those two floors meet. Not measured with peek's code. psi is 0.5 in
-  every design, and no design is near the high end of theta or the floors on sample detection
-  and on sites sampled twice.
+  review's probe, with its own likelihood, pointed there. Measured with peek's code on
+  2026-11-20 (`data-raw/multiscale_samples.R`, `data-raw/logs/multiscale_samples/20261120_*`):
+  with two samples at every site, 3 replicates, psi 0.5, theta 0.6 and p 0.6, site detection is
+  0.808 against the rule's 0.8, and over 10,000 surveys the bias of psi is +0.039 at 35 sites
+  (Monte Carlo error 0.0015), +0.033 at 40 (0.0014) and +0.020 at 60 (0.0011). **So a survey
+  can meet the rule and miss the bar**, at the floor on site detection with two samples a site.
+  Five samples a site with theta 0.3 have the same site detection and, at 40 sites, a bias of
+  +0.014 (0.0027, 2,000 surveys): the miss comes with two samples a site, not with that site
+  detection alone. No recovery design is such a survey, so no logged run refused. Whether the
+  rule should ask for more is the owner's, and is not settled here. The article says what was
+  measured, and claims the kinds of survey tested, not the range. psi is 0.5 in every design,
+  and no design is near the high end of theta or the floors on sample detection and on sites
+  sampled twice.
+- **Sites with one sample beside sites with three.** The same log has surveys with three
+  samples at 12 or 20 of 40 sites, or 30 of 100, and one at the rest, which the rule puts
+  outside the range where fewer than half the sites are sampled twice. With theta 0.6 the bias
+  of psi is +0.022, +0.014 and +0.007, and 3.2%, 0.3% and 0.1% of fits fail a check. With theta
+  0.3 it is +0.112, +0.090 and +0.065, and 31%, 20% and 12% fail one. 2,000 surveys each.
 - **A stuck fitted value for theta or p**, and **a replicate covariate held to the bar.** The
   tests have surveys of each; no recovery design does.
 - **A species that arrives or leaves between samples, and a positive from contamination.**
