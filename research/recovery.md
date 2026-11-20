@@ -1,17 +1,18 @@
 # What each model is measured to do on simulated surveys
 
-**Verified:** 2026-11-16; the six tables written from the logged run's CSVs again on
-2026-11-18, from the run logged for #21 (not the two penalised tables, nor the table of the
-boundary rule, which is from #19's probes) · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+**Verified:** 2026-11-18 · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
-#23 (a penalised fit); #35 (one design's numbers are the machine's); #11 to
-#14 add their models; #31 the bootstrap interval · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
+#23 (a penalised fit); #11 to
+#14 add their models; #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
+between two) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
 `recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
 `recovery_penalised.csv`; the tables
-below are written from those by `data-raw/recovery_tables.R` · **Log:**
-`data-raw/logs/recovery_run/*_occupancy.txt` · **Status:** occupancy measured and inside the bar on
+below are written from those by `data-raw/recovery_tables.R`, and one, of where the logged run was made, from the
+run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line each and compares two machines'
+· **Log:**
+`data-raw/logs/recovery_run/*_occupancy*.txt` · **Status:** occupancy measured and inside the bar on
 every standard design; four models to come.
 
 ## What was decided
@@ -54,6 +55,29 @@ start").
 
 ## Occupancy
 
+The logged run every table in this section but the penalised ones is from, as its bundle
+records it:
+
+<!-- table: occupancy built -->
+| the logged run | value |
+|---|---|
+| commit | `dda8c19` |
+| date | 2026-11-18T17:35:33Z |
+| surveys a design | 2000 |
+| seed | 20261115 |
+| R | R version 4.5.2 (2025-10-31) |
+| unmarked | 1.5.2 |
+| platform | aarch64-apple-darwin20 |
+| os | macOS Tahoe 26.6.2 |
+| cpu | Apple M4 Max |
+| blas | /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib |
+| lapack | /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 |
+<!-- end table -->
+
+The machine is in it because one design's numbers are the machine's: `split`, to about the
+third decimal ("Outside it"). The tables under "A penalised fit" are from another run, whose
+machine is said there.
+
 <!-- table: occupancy designs -->
 | design | kind | quantity | truth | bias | MC error | coverage | meets the bar | fits with a failed check | checks run | bias among the rest | coverage among the rest |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -79,7 +103,7 @@ start").
 | `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.029 | no | 0.117 | 8 of 9 | +0.243 | 0.033 |
 | `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.528 | no | 0.117 | 8 of 9 | -0.095 | 0.598 |
 | `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.991 | no | 0.004 | 8 of 9 | +0.056 | 0.995 |
-| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.949 | yes | 1.000 | 9 of 10 |  |  |
+| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.948 | yes | 1.000 | 9 of 10 |  |  |
 | `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | 9 of 10 | +0.002 | 0.954 |
 | `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.002 | 0.950 |
 | `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.001 | 0.950 |
@@ -140,18 +164,34 @@ do not flag surveys the model fits well.
   inside the bar.
 - **`split`.** Occupancy fitted against a covariate that splits the sites has no finite best
   slope. The check on the fitted values flags every one of the 2,000 fits; the headline row
-  alone flags 0.6585, and the optimiser's code 0.947. Detection is recovered: bias 0.000,
-  coverage 0.949.
+  alone flags 0.658, and the optimiser's code 0.949. Detection is recovered: bias 0.000,
+  coverage 0.948.
 
-  These three shares are the one place the logged run depends on the machine. The same code
-  and seed give 0.658, 0.949 and 0.948 on one of our two machines (the run logged at `61b569c`)
-  and 0.6585, 0.947 and 0.949 on the other (`458de81`; and `origin/main`'s own code run there,
-  2026-11-17). They differ by 1 to 4 fits of 2,000, on this design only: every other design's
-  numbers are the same on both. The tables here are from the second machine (the run logged
-  for #21 on 2026-11-18, at `7a4e84e`): against the run logged for #20 on the first, these
-  three shares and the share of `split`'s sites with no interval (0.9865, where it was 0.98648)
-  are what moved, and nothing else did at the five decimals the CSVs keep. The penalised tables below are still from the first
-  machine, so their unpenalised column for `split` reads 0.658 and 0.948. #35 is about this.
+  **This is the one design whose numbers are the machine's** (#35). Two machines with the same
+  R, unmarked and BLAS, an Apple M4 Max on macOS 26.6.2 and an Apple M1 Max on macOS 15.6.1,
+  give 0.658, 0.949 and 0.948 on the first and 0.6585, 0.947 and 0.949 on the second, from the
+  same code and seed. Every other design's numbers are the same on both.
+
+  Fitted on both and compared fit by fit (`data-raw/recovery_run-fits.R`;
+  `data-raw/logs/recovery_run/20261118_recovery_run-fits_occupancy_split*.txt`), 579 of the
+  2,000 fits differ in something printed: 551 in the log-likelihood at five decimals, 148 of
+  them by more than 0.001 and the largest by 0.5, and 248 in the estimate of p, the largest by
+  0.006. Twenty-two differ in the start kept, the optimiser's code, a failed check or whether
+  the interval holds p, and the three shares are what those come to. With no finite best
+  slope the search climbs until its limit of 100 steps, where 0.947 and 0.949 of the fits
+  end, and where it stands then carries every last-digit difference of the steps before. What
+  differs in the last digits between the two machines was not isolated: the OS and the
+  Accelerate it ships, or the CPU. On `camera_weeks`, and on `low_p`, whose flagged fits sit
+  at psi = 1, the two machines print the same 2,000 lines. Each output ends by holding itself
+  to the logged run: on the M1, `split`'s rows are not that run's, while its code, R, unmarked,
+  seed and count of surveys are, so the machine is the one thing left.
+
+  So the difference cannot be removed without changing how the model is fitted, and rounding
+  what is written would not make two machines agree. The run records its machine instead
+  (owner, 2026-11-18): the table at the head of this section. A third-decimal change in
+  `split`'s rows with that table's machine changed is the machine, and the logged run says so
+  when it replaces a bundle made on another. To keep the numbers as they are, rebuild on the
+  machine the table names.
 
 Which checks failed, where any did, and which were not run:
 
@@ -173,7 +213,7 @@ Which checks failed, where any did, and which were not run:
 | `falling_p` | hessian | 0.001 |
 | `falling_p` | standard_errors | 0.001 |
 | `falling_p` | boundary: psi | 0.004 |
-| `split` | optimiser | 0.947 |
+| `split` | optimiser | 0.949 |
 | `split` | boundary: psi | 0.658 |
 | `split` | boundary_fitted: psi | 1.000 |
 | `falling_p_by_pass` | boundary: psi | 0.001 |
@@ -280,7 +320,7 @@ numbers. A site with no interval is a miss.
 | `rare` | hard | 0.037 | +0.032 | 0.003 | 0.962 | +0.032 | 0.003 | 0.015 | no |
 | `closure` | hard | 0.055 | +0.355 | 0.005 | 0.001 | -0.163 | 0.006 | 0.117 | no |
 | `falling_p` | hard | 0.309 | +0.138 | 0.003 | 0.994 | +0.137 | 0.003 | 0.004 | no |
-| `split` | hard | 0.000 | +0.000 | 0.000 | 0.000 | +0.000 | 0.000 | 0.987 | no |
+| `split` | hard | 0.000 | +0.000 | 0.000 | 0.000 | +0.000 | 0.000 | 0.986 | no |
 | `falling_p_by_pass` | standard | 0.309 | +0.010 | 0.002 | 0.958 | +0.010 | 0.003 | 0.001 | yes |
 <!-- end table -->
 
@@ -296,8 +336,8 @@ numbers. A site with no interval is a miss.
   hold there: it says 0.05 and the fit says 0.41. Against whether a site was ever used, which
   is the state the simulator can give, the probability is too low by 0.16. Neither reading
   makes the number a statement about the site.
-- **`split`.** The value is right, almost exactly 0 at a site on the empty side, and 0.9865 of
-  those sites have no interval (the table, which rounds the CSV's five decimals again, prints 0.987), since the occupancy behind each is where the search stopped.
+- **`split`.** The value is right, almost exactly 0 at a site on the empty side, and 0.986 of
+  those sites have no interval, since the occupancy behind each is where the search stopped.
   Coverage reads 0 because an interval on the logit cannot hold a truth of exactly 0.
 - **Calibration adds a check, not a second measurement.** Where a design's truth is the
   probability of the state the simulator drew, calibration has the bias's expectation and
@@ -323,8 +363,7 @@ coefficients' covariance at 0.89 to 0.94 on 100 surveys each. The Wald interval 
 random draw, so a fit stays the same fit.
 
 **Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`, log
-`data-raw/logs/recovery_run/20261118_recovery_run_occupancy.txt`; first logged for #20, in
-`20261117_02_recovery_run_occupancy.txt`); the probe's code and
+`data-raw/logs/recovery_run/20261117_02_recovery_run_occupancy.txt`); the probe's code and
 output are in #20's findings, archived under `planning/archive/` with issue 20.
 
 ### Goodness of fit
@@ -334,13 +373,12 @@ The check is the parametric bootstrap of MacKenzie and Bailey's chi-square
 `tests/testthat/test-pk_diag_gof.R`. How often it rejects at 0.05:
 
 <!-- table: occupancy gof -->
-| scenario | surveys | the check ran on | simulated surveys each | rejected at 0.05 | median p |
-|---|---|---|---|---|---|
-| model holds: 100 sites, 8 visits, psi 0.5, p 0.3 | 200 | 200 | 99 | 0.040 | 0.50 |
-| detection differs among sites: 100 sites, 8 visits, psi 0.5, p 0.6, 0.1 | 200 | 200 | 99 | 0.545 | 0.04 |
-| detection differs strongly among sites: 200 sites, 5 visits, psi 0.9, p 0.95, 0.05 | 200 | 200 | 99 | 1.000 | 0.01 |
-| closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, state redrawn with probability 0.3 | 200 | 200 | 99 | 0.130 | 0.27 |
-| model holds, visits stop at a site's first detection: 100 sites, 5 visits, psi 0.5, p 0.4 | 200 |   0 | 99 | not run |  |
+| scenario | surveys | simulated surveys each | rejected at 0.05 | median p |
+|---|---|---|---|---|
+| model holds: 100 sites, 8 visits, psi 0.5, p 0.3 | 200 | 99 | 0.040 | 0.50 |
+| detection differs among sites: 100 sites, 8 visits, psi 0.5, p 0.6, 0.1 | 200 | 99 | 0.545 | 0.04 |
+| detection differs strongly among sites: 200 sites, 5 visits, psi 0.9, p 0.95, 0.05 | 200 | 99 | 1.000 | 0.01 |
+| closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, state redrawn with probability 0.3 | 200 | 99 | 0.130 | 0.27 |
 <!-- end table -->
 
 Where the model holds, the check rejects at about its level. It rejects every survey with a
@@ -444,12 +482,26 @@ none. Each got a row, and run with those two rows each test goes red
 (`20261117_02_recovery_mutate_occupancy_states-shape.txt`, at `a0ee327`). That leaves the seven
 above.
 
+#35 added 4 rows for the machine a logged run records: the machine without its CPU, a field
+holding the host's name, the BLAS's path recorded whole when it is under the home directory,
+and a neighbouring directory read as under it. At `39f26ef` on 2026-11-18 all 230 defects
+were noticed, in 108 minutes on the Apple M4 Max
+(`data-raw/logs/recovery_run/20261118_recovery_mutate_occupancy.txt`), and 191 of the suite's
+198 tests turned red. The 7 that did not are the seven above. The first of the four names the
+bundle's tests too, where any edit to a source reddens the digest test, so it is read by its
+`red:` lines: the machine's own test and the bundle's record of where it came from. The
+guards of #35 that are not tests of `R/` were each shown red by hand when written: the tables
+script's stops on a bundle that names no machine and on a bundle and CSVs of two runs, and
+the per-fit script's refusals of an uncommitted input, of an output its checksum does not
+give, of two outputs of different code or line format, and of lines that do not tally to the
+harness's own shares (`planning/archive/`, the issue's `progress.md`).
+
 #21 added six rows for a check that says when it does not apply: the skip never fires; any
 missing visit is read as a stopping rule; the rule is read only where no other visit is
 missing; it is read where no site had an occasion left; a model with no reason of its own is
 told its check does not apply; and the stopping scenario is simulated with every visit made.
 At `b7b5038` on 2026-11-18 all 232 defects were noticed
-(`data-raw/logs/recovery_run/20261118_recovery_mutate_occupancy.txt`), and 193 of the suite's
+(`data-raw/logs/recovery_run/20261118_02_recovery_mutate_occupancy.txt`), and 193 of the suite's
 200 tests turned red. The 7 that did not are the seven above: each test #21 added goes red
 under a row. The run took 3 hours 29 minutes by its own stamps, where the one before it took
 89 minutes. A review, a package check and the alignment check's planted defects ran on the
@@ -495,7 +547,10 @@ against propose a weak prior for the case `low_p` shows, an estimate that runs t
 measurement and not a change (#23). `data-raw/recovery_run-penalised.R` fits every design with
 `unmarked::occuPEN(pen.type = "Bayes")` standing in for `unmarked::occu()` inside
 `pk_fit_occupancy()`, on the same 2,000 surveys as the tables above. Everything else is the
-package's own: the two starts, the checks, and `predict()`.
+package's own: the two starts, the checks, and `predict()`. Its tables are from the run logged
+in `data-raw/logs/recovery_run/20261116_04_recovery_run-penalised_occupancy.txt`, made on the
+Apple M4 Max (its header reads `Darwin 25.6.0`); the script writes only where its unpenalised
+fits reproduce `recovery.csv`, so on another machine `split` stops it (#35).
 
 - **The penalty.** It is a Normal(0, sd) prior on every logit coefficient, intercepts
   included, and the estimate is its mode. It pulls each coefficient toward 0, a probability of
@@ -517,9 +572,7 @@ package's own: the two starts, the checks, and `predict()`.
   0.8, because `low_p`'s truth is one half, the probability every coefficient is pulled toward.
 - **Checked first.** At a penalty of zero, the stand-in gives the package's fit on every
   survey, intervals and checks included. The unpenalised rows of the twelve package designs below
-  are `research/recovery.csv`'s as it stood when they were logged, reproduced; since the run for
-  #21, made on the other machine, `split`'s row there differs from it by the fits "Outside it"
-  gives (#35). The two added designs' rows are new.
+  are `research/recovery.csv`'s, reproduced; the two added designs' rows are new.
 
 <!-- table: occupancy penalised -->
 | design | kind | quantity | truth | bias, ML | bias, sd 10 | bias, sd 2.5 | bias, sd 1.5 | coverage, ML | coverage, sd 10 | coverage, sd 2.5 | coverage, sd 1.5 |

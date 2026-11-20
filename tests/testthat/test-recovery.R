@@ -255,3 +255,39 @@ test_that("the rule for a state is the bar's two numbers, and can fail three way
   expect_identical(peek:::recovery_states_meet(transform(ok, calibration = NA_real_)), FALSE)
   expect_identical(peek:::recovery_states_meet(rbind(ok, transform(ok, bias = 0.5))), c(TRUE, FALSE))
 })
+
+# What a logged run says of the machine it was made on (peek#35): the same code and seed give
+# different third decimals on a design whose fits have no optimum, on two machines whose R,
+# unmarked and BLAS are the same and whose OS and CPU are not.
+test_that("the machine a run was made on is named by what can move its numbers, and not by its host", {
+  m <- peek:::recovery_machine()
+  expect_type(m, "character")
+  expect_named(m, c("platform", "os", "cpu", "blas", "lapack"))
+  expect_identical(m[["platform"]], R.version$platform)
+  expect_false(is.na(m[["os"]]))
+  # a field with nothing to say is NA, never an empty string that reads as a value
+  expect_false(any(!is.na(m) & !nzchar(m)))
+  if (nzchar(La_library())) expect_match(m[["lapack"]], La_version(), fixed = TRUE)
+  # the bundle ships with the package, and a host's name moves no number: no field is it
+  expect_false(Sys.info()[["nodename"]] %in% m)
+  # and a library under the home directory is recorded from ~: shown with each library's own
+  # directory as the home, since no machine of ours keeps one there
+  blas <- extSoftVersion()[["BLAS"]]
+  if (nzchar(blas)) {
+    expect_identical(peek:::recovery_machine(home = dirname(blas))[["blas"]], paste0("~/", basename(blas)))
+  }
+  if (nzchar(La_library())) {
+    expect_identical(peek:::recovery_machine(home = dirname(La_library()))[["lapack"]],
+                     paste0("~/", basename(La_library()), " ", La_version()))
+  }
+})
+
+test_that("a library under a home directory is recorded from ~, and any other path whole", {
+  expect_identical(peek:::home_tilde("/Users/someone/lib/libblas.dylib", home = "/Users/someone"),
+                   "~/lib/libblas.dylib")
+  expect_identical(peek:::home_tilde("/usr/lib/libblas.so", home = "/Users/someone"), "/usr/lib/libblas.so")
+  # a neighbour whose name starts the same way is not under it
+  expect_identical(peek:::home_tilde("/Users/someone-else/lib", home = "/Users/someone"), "/Users/someone-else/lib")
+  expect_identical(peek:::home_tilde(NA_character_, home = "/Users/someone"), NA_character_)
+  expect_identical(peek:::home_tilde("/usr/lib/libblas.so", home = ""), "/usr/lib/libblas.so")
+})

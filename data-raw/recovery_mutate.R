@@ -827,6 +827,31 @@ mutations <- list(
     edits = list(c("if (scenario$stop) y[occupancy_after_detection(y)] <- NA_integer_", "if (FALSE) y <- y")),
     tests = "pk_diag_gof|recovery-occupancy"
   ),
+  # ---- the machine a logged run records (peek#35). Any edit to R/recovery.R moves the code
+  # digest, so the first row is read by its `red:` lines, which must name the two tests it is for.
+  list(
+    id = "machine-no-cpu", what = "the machine recorded without its CPU", file = "R/recovery.R",
+    edits = list(c("    cpu = machine_cpu(),\n", "")),
+    tests = "recovery$|recovery-bundle"
+  ),
+  list(
+    id = "machine-host", what = "a field of the machine holding the host's name", file = "R/recovery.R",
+    edits = list(c("os = said(utils::osVersion),", "os = Sys.info()[[\"nodename\"]],")),
+    tests = "recovery$"
+  ),
+  list(
+    id = "machine-blas-whole", what = "the BLAS's path recorded whole when it is under the home directory",
+    file = "R/recovery.R",
+    edits = list(c("blas = home_tilde(said(extSoftVersion()[[\"BLAS\"]]), home),",
+                   "blas = said(extSoftVersion()[[\"BLAS\"]]),")),
+    tests = "recovery$"
+  ),
+  list(
+    id = "home-neighbour", what = "a directory whose name starts as the home directory's read as under it",
+    file = "R/recovery.R",
+    edits = list(c("startsWith(path, paste0(home, \"/\"))", "startsWith(path, home)")),
+    tests = "recovery$"
+  ),
   # ---- the detection-record table's check (peek#2). Each guard is one `say()` or `units()`:
   # switched off, the defect it names is let through.
   list(

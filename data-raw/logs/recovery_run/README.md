@@ -40,10 +40,26 @@ day left unreddened without a stated reason going red.
 peek#20 that the full run of that day (`20261117_02_…`) left unreddened: two rows added after
 it, each turning its test red.
 
-`20261118_recovery_run_occupancy.txt` is the run for peek#21, with a fifth goodness-of-fit
-scenario whose visits stop at a site's first detection: the check ran on none of its 200
-surveys, and the four before it are as they were. It was made on the second of the two
-machines of peek#35, so the three shares of `split` that depend on the machine read as that
-issue gives them for it; nothing else moved against `20261117_02_…`.
-`20261118_recovery_mutate_occupancy.txt` is the full table on that code, with six rows for
-peek#21.
+`yyyymmdd_recovery_run-fits_occupancy_<design>.txt` is `data-raw/recovery_run-fits.R` in its
+compare mode (peek#35): the same 2,000 surveys of one design fitted on two machines, with how
+many fits differ in each column and every fit whose start, optimiser code, failed checks or
+coverage differ. A further segment naming a CPU (`_apple-m1-max`, `_apple-m4-max`) is one
+machine's output, a line a fit, kept where the two differ: it is the comparison's input, and
+an update to that machine's OS makes it unrepeatable. On 2026-11-18 `split` differed in 579
+fits; `camera_weeks` and `low_p` came out the same line for line, so their outputs are not
+kept and each comparison records the checksum the two share. An output's last line is a
+checksum of every line before it, and the comparison refuses one that does not give it, so
+a kept output cannot be edited and still compared.
+
+From 2026-11-18 the header of a run or a penalised run names the machine it was made on, by
+R platform, OS, CPU, BLAS and LAPACK (`recovery_machine()`), and never by its host name.
+
+`20261118_02_recovery_run_occupancy.txt` is the first run for peek#21, with a fifth
+goodness-of-fit scenario whose visits stop at a site's first detection: the check ran on none
+of its 200 surveys, and the four before it are as they were. It was made on the Apple M1 Max,
+the day before `main` carried the rule to rebuild on the machine the bundle names, so `split`'s
+three shares read as that machine's; nothing else moved against `20261117_02_…`. Its CSVs and
+bundle were replaced by the run made after `main` was merged in. The `_02` is because
+`20261118_recovery_run_occupancy.txt` is peek#35's run of the same day.
+`20261118_02_recovery_mutate_occupancy.txt` is the full table on that branch's code, with six
+rows for peek#21, before `main` was merged in.
