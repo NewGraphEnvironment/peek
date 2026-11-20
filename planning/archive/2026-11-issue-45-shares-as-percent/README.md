@@ -32,8 +32,9 @@ Every new guard shown red by hand with `guards_red.R`: one defect applied to the
 run, 18 defects, each stopping the build at the guard it names, and the unbroken bundle passing
 (rounds 1 to 5 also in `findings.md`).
 
-Reviewer agents: nine (a plan review and eight code-check rounds), against a working bound of
-about five; rounds 2 to 8 but round 6 each found a defect inside the previous round's fix.
+Reviewer agents: eleven (a plan review and ten code-check rounds), against a working bound of
+about five. Every round from 2 on found something real; all but rounds 6 and 9, which reviewed
+new owner-requested text, found it inside the previous round's fix.
 
 ## After the first review
 
@@ -49,5 +50,11 @@ made "the fits where detection is too low" cover two surveys (round 7, inside ro
 and the phrase that fixed it needed a guard that its numbers name one survey (round 8, inside
 round 7's). Round 8 ended on an enumeration of the 26 places the article describes the surveys
 outside the conditions (`review-round8.md`).
+
+The owner then chose to name the bar's unit: "within 2 percentage points", defined once with worked
+bounds and the relative reading it is not, reversing the gate's ban on the term once the bounds
+alone read awkwardly where later sections refer back. The "was it here?" paragraph was rewritten to
+say what it tests. Rounds 9 and 10 reviewed that, ending on an enumeration of the three places the
+article uses the term (`review-enumeration.md`).
 
 Closed by: PR for #45
