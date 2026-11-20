@@ -135,22 +135,39 @@ stopifnot(
   round(100 * (small_psi$truth + small_psi$bias_rest)) > round(100 * small_psi$truth),
   round(100 * (rare_psi$truth + rare_psi$bias_rest)) > round(100 * rare_psi$truth)
 )
+# "the other surveys tried": every hard design, each named once, the first three outside the
+# conditions by the one the words give, the last three named by the model they break
+stopifnot(
+  setequal(unique(hard$design), c("small", "rare", "low_p", "closure", "falling_p", "split")),
+  f$small$sites < rule[["sites"]], f$rare$psi < rule[["psi_low"]], length(f$low_p$p) == 1,
+  1 - (1 - f$low_p$p)^f$low_p$visits < rule[["detected"]],
+  # "under 1% where detection falls from pass to pass", "every fit where a covariate splits"
+  flag("falling_p") < 0.01, flag("falling_p") > 0, flag("split") == 1
+)
 ```
 
-**The answer.** Inside the range tested, on surveys fitted with a model that matches how they
-were drawn, the estimates are right on average and their intervals are honest. The range is at
-least `r say(rule[["sites"]])` sites, a species at `r pct(rule[["psi_low"]])` to
-`r pct(rule[["psi_high"]])` of them, and enough visits that a site holding the species shows it
-at least `r pct(rule[["detected"]])` of the time. There, over `r reps` simulated surveys of each
-kind, the average estimate that lands farthest from its truth is occupancy in the survey called
-"`r labels[[worst$design]]`" in the figure below: `r pct(worst$mean, 1)` where the truth is
-`r pct(worst$truth, 1)`. The interval around each estimate, built to hold the truth
-in 95% of surveys, holds it in `r pct(cover_lo)` to `r pct(cover_hi)`. Outside the range, or with
-a model that does not match the survey, the estimate of occupancy, where there is one, is off,
-most often high, and the checks catch only some of it: `r pct(flag("low_p"))` of fits fail a
-check where detection is too low for the visits made, `r pct(flag("small"))` for a small survey
-or a rare species, and `r pct(flag("closure"))` for a species that moves between visits. So a
-fit that passes every check run can still run high. The figure below sets each kind of survey's
+**Does it find what was there?** To find out, surveys where the truth is known were simulated,
+`r reps` of each kind, and every one was fitted. The answer depends on the survey:
+
+- **On surveys of at least `r say(rule[["sites"]])` sites, with the species at
+  `r pct(rule[["psi_low"]])` to `r pct(rule[["psi_high"]])` of them and enough visits that a site
+  holding it shows it at least `r pct(rule[["detected"]])` of the time, fitted with a model that
+  matches how they were drawn, the estimates are right on average.** The farthest, occupancy in
+  the survey called "`r labels[[worst$design]]`" in the figure below, averages
+  `r pct(worst$mean, 1)` where the truth is `r pct(worst$truth, 1)`. The intervals, built to hold
+  the truth in 95% of surveys, hold it in `r pct(cover_lo)` to `r pct(cover_hi)`.
+- **On the other surveys tried, the estimate of occupancy, where there is one, is off, most often
+  high.** They are a survey of `r say(f$small$sites)` sites, a species at `r pcts(f$rare$psi)` of
+  sites, detection of `r pcts(f$low_p$p)` with `r say(f$low_p$visits)` visits, and surveys
+  fitted with a model that does not match how they were drawn: a species that moves between
+  visits, detection that falls from pass to pass, and a covariate that splits the sites.
+- **The checks flag only some of those.** They flag `r pct(flag("low_p"))` of the fits where
+  detection is too low for the visits made, `r pct(flag("small"))` of the small survey's and of
+  the rare species', `r pct(flag("closure"))` where the species moves between visits, under 1%
+  where detection falls from pass to pass, and every fit where a covariate splits the sites. A
+  fit can pass every check run and still be off.
+
+The figure below sets each kind of survey's
 average estimate of occupancy beside its truth.
 
 ```{r fig-estimates, echo = FALSE, fig.height = 5.8, fig.cap = fig_cap}
@@ -162,8 +179,8 @@ stopifnot(identical(setdiff(names(labels), unique(psi$design)), "split"))
 psi$y <- as.numeric(psi$survey) + ave(seq_len(nrow(psi)), psi$design, FUN = function(i) {
   if (length(i) == 1) 0 else seq(0.25, -0.25, length.out = length(i))
 })
-in_range <- "inside the range, with a model that matches"
-out_range <- "outside it, or with a model that does not match"
+in_range <- "the conditions above, with a model that matches"
+out_range <- "the other surveys tried"
 psi$range <- ifelse(psi$kind == "standard", in_range, out_range)
 # two marks a row, the truth and the average estimate, in one long table
 marks <- c("Truth", "Average estimate")
@@ -191,8 +208,9 @@ fig_cap <- paste0(
   "the mean, at the mean and one above it. The ",
   "two for a species that moves between visits are the same estimate held against two truths: from the ",
   "top, the share of sites holding it at any one visit and the share it used at some point in the survey. ",
-  "Blue marks are surveys inside the range tested, fitted with a model that matches how they were drawn. Red ",
-  "marks are surveys outside that range, or fitted with a model that does not match them. \"How close does it come?\" ",
+  "Blue marks are surveys that meet the conditions in the answer, fitted with a model that matches how ",
+  "they were drawn. Red ",
+  "marks are the other surveys tried. \"How close does it come?\" ",
   "and \"Where does it break?\" describe each kind."
 )
 mark_guide <- guide_legend(nrow = 1, order = 1)
@@ -281,42 +299,38 @@ A 60% chance for each site put the species at `r n_occupied` of the 100 in this 
 It was detected at `r n_seen`. At the other `r n_missed` it was present and all 5 visits missed
 it, as the figure below shows.
 
-```{r fig-history, echo = FALSE, fig.height = 5.6, fig.cap = fig_cap}
-ord <- order(occupied, rowSums(y))
-never <- (occupied & !seen)[ord]
-cell <- ifelse(
-  y[ord, ] == 1, "Detected",
-  ifelse(
-    truth$z[ord, ] == 0, "Species absent",
-    ifelse(never, "Present, never detected", "Present, missed on this visit")
-  )
+```{r fig-history, echo = FALSE, fig.height = 4.6, fig.cap = fig_cap}
+# sites counted by how many of their visits found the species; the bar at none split by what
+# the simulation knows was there
+hits <- rowSums(y)
+n_visit <- ncol(y)
+kinds <- c("Detected", "Present, never detected", "Species absent")
+bars <- rbind(
+  data.frame(hits = seq_len(n_visit), kind = kinds[1], n = as.vector(table(factor(hits[seen], seq_len(n_visit))))),
+  data.frame(hits = 0, kind = kinds[2:3], n = c(n_missed, sum(!occupied)))
 )
-kinds <- c("Detected", "Present, missed on this visit", "Present, never detected", "Species absent")
-long <- data.frame(site = rep(seq_len(100), times = 5), visit = rep(1:5, each = 100),
-                   cell = factor(as.vector(cell), kinds))
+bars$kind <- factor(bars$kind, rev(kinds))
 stopifnot(
-  sum(long$cell == "Detected") == sum(y), all(table(long$cell) > 0),
-  sum(long$cell == "Present, never detected") == 5 * n_missed
+  sum(bars$n) == nrow(y), sum(bars$n[bars$kind == "Detected"]) == n_seen,
+  sum(bars$n[bars$hits == 0]) == sum(!seen), all(bars$n[bars$kind != "Detected"] > 0)
 )
 fig_cap <- paste0(
-  "One simulated survey: 100 sites (rows) visited 5 times (columns). Because it is simulated, the truth ",
-  "behind each visit is known, which a real survey never shows. Dark cells are detections. Mid-blue cells ",
-  "are visits that missed the species at a site where another visit found it. The orange band is the ",
-  n_missed, " sites where the species was present and no visit found it. Pale cells, at the bottom, are ",
-  "sites without the species. Sites with more detections are nearer the top. A survey records only the ",
-  "dark cells."
+  "One simulated survey of ", nrow(y), " sites, each visited ", n_visit, " times. The bars count the sites by ",
+  "how many of their ", n_visit, " visits found the species, from none to all ", n_visit, ". At none, orange ",
+  "is the sites that held the species and every visit missed: a real survey cannot tell them from the grey ",
+  "sites without it."
 )
-ggplot(long, aes(x = visit, y = site, fill = cell)) +
-  geom_tile(colour = "white", linewidth = 0.2) +
+ggplot(bars, aes(x = factor(hits, 0:n_visit), y = n, fill = kind)) +
+  geom_col(width = 0.75) +
   scale_fill_manual(
-    values = stats::setNames(c("#12394a", "#7fb3c8", "#e0a030", "#dde3e6"), kinds), name = NULL,
+    values = stats::setNames(c("#12394a", "#e0a030", "#dde3e6"), kinds), breaks = kinds, name = NULL,
     guide = guide_legend(nrow = 2)
   ) +
-  scale_x_continuous(breaks = 1:5, expand = c(0, 0)) +
-  scale_y_continuous(expand = c(0, 0)) +
-  labs(x = "Visit", y = "Site") +
+  scale_x_discrete(drop = FALSE, labels = c("none", seq_len(n_visit - 1), paste("all", n_visit))) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(x = "Visits that found the species", y = "Sites") +
   theme_minimal(base_size = 13) +
-  theme(legend.position = "bottom", panel.grid = element_blank(), axis.text.y = element_blank())
+  theme(legend.position = "bottom", panel.grid.major.x = element_blank(), panel.grid.minor = element_blank())
 ```
 
 The fit takes the table of detections and nothing else:
@@ -492,15 +506,16 @@ ex_low <- row("long_weak", "p")$truth
 stopifnot(ex_wide == 0.5, ex_low == 0.15, ex_low - b$bar[["bias"]] > 0)
 ```
 
-The range tested is a rule about the survey, set before any result was seen: at least
+The conditions in the answer above were set before any result was seen: at least
 `r say(rule[["sites"]])` sites, a species at `r pct(rule[["psi_low"]])` to
 `r pct(rule[["psi_high"]])` of them, and enough visits that a site holding the species has at
-least an `r pct(rule[["detected"]])` chance of showing it [@mackenzie2005DesigningOccupancy].
-That chance is 100% less the chance that every visit misses: with a detection of 30%, each visit
-misses 70% of the time, all five miss about 17% of the time (70% of 70% of 70% of 70% of 70%),
-and so 83% of the sites holding the species show it.
+least an `r pct(rule[["detected"]])` chance of showing it. That chance is 100% less the chance
+that every visit misses: with a detection of 30%, each visit misses 70% of the time, all five
+miss about 17% of the time (70% of 70% of 70% of 70% of 70%), and so 83% of the sites holding
+the species show it. @mackenzie2005DesigningOccupancy call this chance p\*, and the most
+efficient designs they found generally reach 85% to 95%.
 
-The surveys in the table below are inside the range, and each is held to two bars. The average
+The surveys in the table below meet those conditions, and each is held to two bars. The average
 estimate must sit no more than `r bar_pts` above or `r bar_pts` below the truth, on the same
 0–100% scale: where the truth is `r pct(ex_wide)` it must fall from
 `r pct(ex_wide - b$bar[["bias"]])` to `r pct(ex_wide + b$bar[["bias"]])`, and where it is
@@ -546,7 +561,7 @@ knitr::kable(
   tab, row.names = FALSE, col.names = c("Survey", "Quantity", "Truth", "Average estimate", "Coverage"),
   align = "llrrr",
   caption = paste0(
-    "Surveys inside the range tested, each simulated ", reps, " times. Low and high elevation are one ",
+    "Surveys that meet the conditions, each simulated ", reps, " times. Low and high elevation are one ",
     "standard deviation below and above the mean."
   )
 )
@@ -649,8 +664,9 @@ stopifnot(
 )
 ```
 
-Each row below is a survey outside the range, or one fitted with a model that does not match how it
-was drawn. The last row is the one above it fitted correctly, for comparison.
+Each row below is a survey that misses one of the conditions, or one fitted with a model that
+does not match how it was drawn. The last row is the one above it fitted correctly, for
+comparison.
 
 ```{r table-hard, echo = FALSE}
 hard_tab <- data.frame(
@@ -687,7 +703,7 @@ knitr::kable(
   hard_tab, row.names = FALSE,
   col.names = c("Survey", "Truth", "Average estimate", "Coverage", "Fits with a failed check"), align = "lrrrr",
   caption = paste0(
-    "Surveys outside the range tested or fitted with a model that does not match them, and in the last row ",
+    "Surveys that miss a condition or are fitted with a model that does not match them, and in the last row ",
     "the same surveys fitted with one that does, each simulated ",
     reps, " times. ",
     "Truth, average estimate and coverage are for occupancy. A fit that returns no interval counts as not holding the ",
