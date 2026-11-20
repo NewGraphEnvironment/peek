@@ -21,7 +21,8 @@ where only some sites have more than one.
   ran at, the machine, and every number `research/recovery.md` states from it. They are
   evidence, not leftovers.
 
-`20261120_03_` is the run the bundle and `research/recovery.md` are from. The two before it
+`20261120_04_` is the run the bundle and `research/recovery.md` are from. `_03_` is the same
+surveys without the margin of each verdict from its line. The two before that
 are the script before it used the harness: its own tally of occupancy alone, with 2,000
 surveys for the kinds where few samples carry the DNA. They are kept because they put one
 kind of survey inside the bar that 10,000 surveys and the site state put outside it

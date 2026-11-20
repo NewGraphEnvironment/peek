@@ -160,6 +160,7 @@ kinds_of_site <- function(theta) {
 most <- kinds_of_site(0.6)
 few <- kinds_of_site(0.3)
 by_samples <- do.call(rbind, c(most, few))
+narrow <- by_samples$meets & by_samples$margin < 2
 spread <- function(k) k$q95 - k$q05
 # a larger survey of the mixed shape, and every survey at the range's floor on site detection
 larger <- list(most = kind("3/1", 0.6, 30, sites = 100), few = kind("3/1", 0.3, 30, sites = 100))
@@ -170,8 +171,21 @@ stopifnot(
   # samples carry the DNA, and none where few do
   identical(by_samples$in_rule, c(TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FALSE)),
   identical(by_samples$meets, c(FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE)),
+  # a verdict within two Monte Carlo errors of its line is narrow: three samples where most
+  # carry the DNA, on the site state, and no other row
+  identical(narrow, c(FALSE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE)),
+  most$three$margin > 0, most$five$margin > 2,
+  abs(most$three$margin - min(
+    (b$bar[["bias"]] - abs(most$three$site_bias)) / most$three$site_mcse,
+    (b$bar[["bias"]] - abs(most$three$site_calibration)) / most$three$site_calibration_mcse
+  )) < 1e-9,
+  # no row that misses the bar misses it narrowly
+  all(by_samples$margin[!by_samples$meets] < -2),
+  # the third row is the balanced survey of the earlier table, measured again
+  f$balanced$sites == samples_sites, f$balanced$samples == 5, f$balanced$replicates == shared$replicates,
+  f$balanced$psi == shared$psi, f$balanced$theta == most$five$theta, f$balanced$p == shared$p,
   # a third sample narrows the estimates markedly, and a fifth adds little, where most carry it
-  spread(most$three) < 0.8 * spread(most$two), spread(most$five) > 0.8 * spread(most$three),
+  spread(most$three) < 0.7 * spread(most$two), spread(most$five) > 0.85 * spread(most$three),
   # two samples and DNA in few: runs high, many fits fail a check, nearly all of those with no interval
   !few$two$in_rule, few$two$mean - shared$psi > 0.05, few$two$flagged > 0.15,
   few$two$no_interval > 0.9 * few$two$flagged,
@@ -184,8 +198,10 @@ stopifnot(
   # five samples where few carry it: occupancy at the bar's edge, the site state outside its rule
   few$five$estimates_meet, few$five$bias > 0.018, !few$five$states_meet, few$five$site_bias > b$bar[["bias"]],
   abs((few$five$site_mean - few$five$site_truth) - few$five$site_bias) < 1e-9,
-  # every survey measured at that floor missed the bar: these two, and two samples at 35 and 60 sites
-  nrow(at_floor) == 4, !any(at_floor$meets), identical(sort(unique(at_floor$sites)), c(35L, 40L, 60L)),
+  # every survey measured at that floor ran high and missed the bar: these two, and two samples
+  # at 35 and 60 sites
+  nrow(at_floor) == 4, !any(at_floor$meets), all(at_floor$bias > 0.015), all(at_floor$margin < -2),
+  identical(sort(unique(at_floor$sites)), c(35L, 40L, 60L)),
   identical(sort(at_floor$sites[at_floor$samples == "2"]), c(35L, 40L, 60L)),
   # three samples at some sites and one at the rest: fewer samples than two at every site, and
   # about as high; the same shape at 100 sites meets the bar where most samples carry the DNA
@@ -195,8 +211,8 @@ stopifnot(
 )
 ```
 
-**The answer.** On the `r number_words[length(unique(std$design))]` kinds of survey tested
-inside its range, the estimates come out right on average. Over `r reps` simulated surveys of
+**The answer.** On the `r number_words[length(unique(std$design))]` kinds of survey the
+model was held to, all inside its range, the estimates come out right on average. Over `r reps` simulated surveys of
 each kind, the widest gap between a truth and the average estimate is
 `r tolower(quantity[[widest$parameter]])` of `r pct1(widest$truth)` estimated at
 `r pct1(widest$average)`. The interval around each estimate is built to hold the truth in 95%
@@ -228,7 +244,8 @@ site, and some of the rest.
   `r pct(low_psi$truth)` is estimated at `r pct(low_psi$average)` on average. A check flags
   `r pct(flag("low_p"))` of those surveys.
 
-The figure below shows the three estimates for each kind of survey tried.
+The figure below shows the three estimates for the `r number_words[length(labels)]` kinds of
+survey in the tables of "How close does it come?" and "Where does it break?".
 
 ```{r fig-bias, echo = FALSE, fig.height = 7.4, fig.cap = fig_cap}
 est <- s[s$parameter != "psi x theta", ]
@@ -582,8 +599,8 @@ ggplot(empty, aes(x = x)) +
 ## How close does it come?
 
 One survey says little about a method. To see how close the estimates come in general, each
-kind of survey below was simulated `r reps` times from known values and fitted each time. The
-tables show two things for each [@morris2019UsingSimulation]:
+kind of survey in the next two tables was simulated `r reps` times from known values and fitted
+each time. Those tables show two things for each [@morris2019UsingSimulation]:
 
 - **The truth beside the average estimate.** Any one survey comes out a little high or a
   little low by chance. Over `r reps` surveys the chance cancels, and a gap that is left is the
@@ -691,9 +708,8 @@ stop_rows <- std[std$design == "stop_after_positive", ]
 stopifnot(nrow(stop_rows) == 3, all(abs(stop_rows$bias) < 0.01), all(stop_rows$coverage > 0.93))
 ```
 
-Every row meets the bar, and `r flagged_words`. The surveys sit inside the range and not
-at its floor on site detection: "How many samples does a site need?" has two that do, and
-they miss the bar. Those fits run `r number_words[n_run]` of the
+Every row meets the bar, and `r flagged_words`. "How many samples does a site need?" has
+surveys at the range's floor on site detection, and those miss it. Those fits run `r number_words[n_run]` of the
 checks, and the survey with a covariate the one more that it brings; the goodness-of-fit check
 is not run on them, and how often it rejects is measured apart, below.
 
@@ -866,7 +882,8 @@ replicates that show the DNA `r pct(shared$p)` of the time, simulated
 `r format(sb$built$reps, big.mark = ",")` times. The last two columns say whether the survey is
 inside the range tested, and whether it meets the bar the surveys of the earlier table were
 held to: for the three estimates, and for the answers to "was it here?" and "was its DNA in
-this sample?".
+this sample?". "Narrowly" is a survey so close to the bar that another
+`r format(sb$built$reps, big.mark = ",")` simulated surveys could put it on the other side.
 
 ```{r table-samples, echo = FALSE}
 knitr::kable(
@@ -879,7 +896,8 @@ knitr::kable(
     ),
     average = pct1(by_samples$mean),
     between = paste(pct(by_samples$q05), "to", pct(by_samples$q95)), flagged = pct(by_samples$flagged),
-    inside = ifelse(by_samples$in_rule, "yes", "no"), meets = ifelse(by_samples$meets, "yes", "no")
+    inside = ifelse(by_samples$in_rule, "yes", "no"),
+    meets = ifelse(narrow, "yes, narrowly", ifelse(by_samples$meets, "yes", "no"))
   ),
   row.names = FALSE,
   col.names = c("Samples that carry the DNA", "Samples at a site", "Average estimate of occupancy",
@@ -892,11 +910,13 @@ knitr::kable(
 )
 ```
 
-Where most samples carry the DNA, three samples a site are the fewest that meet the bar. A
-third sample narrows the estimates markedly over two, and a fifth adds little. Where few
-samples carry it, none of these surveys meets the bar. With two samples a site there,
-`r pct(few$two$flagged)` of fits fail a check, and nearly every one of those reports no
-interval for occupancy.
+Where most samples carry the DNA, three samples a site are the fewest that meet the bar, and
+they meet it narrowly: what comes close to missing is the answer to "was it here?". A third
+sample there narrows the estimates markedly over two, and a fifth adds little; the row with
+five is the balanced survey of the earlier table, measured again. Where few samples carry the
+DNA, none of these surveys meets the bar. With two samples a site there,
+`r pct(few$two$flagged)` of fits fail a check, and the fit reports no interval for occupancy
+on nearly as many.
 
 Two rows are inside the range tested and miss the bar: two samples where
 `r pct(most$two$theta)` of samples carry the DNA, and five where `r pct(few$five$theta)` do.

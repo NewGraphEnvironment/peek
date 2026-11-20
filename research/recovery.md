@@ -492,8 +492,8 @@ also listed a test no row could turn red, that the kept fit is never worse than 
 alone: its surveys were ones on which the two starts agree. It was dropped for the test on an
 uncentred quadratic, where they differ in each direction.
 
-**Neither table has run on the two together.** #35 was merged into #11's branch on 2026-11-19
-(`8def7c9`): the script then holds 327 rows, `R/recovery.R` and the tests have #35's changes,
+**Neither table has run on the two together.** #35 was merged into #11's branch on 2026-11-20
+(`8def7c9`, 00:13Z): the script then holds 327 rows, `R/recovery.R` and the tests have #35's changes,
 and the tests of the samples bundle are new. The 327 are to be run before #11's pull request
 merges; until then the two paragraphs above are each of its own branch.
 
@@ -970,15 +970,19 @@ That was assumed, not measured; the fourth review round ran the checks and found
   once: the designs with 39 and 40 sites have a site detection of 0.97 or more. The plan
   review's probe, with its own likelihood, pointed there. Measured with peek's code on
   2026-11-20: `data-raw/multiscale_samples.R` runs each kind of survey through `recovery_run()`,
-  10,000 surveys each (`data-raw/logs/multiscale_samples/20261120_03_*`, and the bundle the
+  10,000 surveys each (`data-raw/logs/multiscale_samples/20261120_04_*`, and the bundle the
   article reads). Four surveys sit at the rule's floor on site detection, 0.808 against 0.8,
   with 3 replicates, psi 0.5 and p 0.6: two samples a site with theta 0.6 at 35, 40 and 60
   sites, and five samples a site with theta 0.3 at 40 sites. **None meets what a standard
-  design is held to.** The bias of psi is +0.035, +0.032, +0.020 and +0.020 (Monte Carlo error
-  0.0015, 0.0014, 0.0011 and 0.0012), and the site state's is +0.069, +0.060, +0.040 and
-  +0.041 against its rule's 0.02. Three samples a site with theta 0.6 at 40 sites, a site
-  detection of 0.916, meet it: psi +0.008, the site state +0.018. So the rule's floor on site
-  detection is below where the bar holds at these sizes, with two samples a site and with five.
+  design is held to.** The bias of psi is +0.0354, +0.0318, +0.0203 and +0.0199 (Monte Carlo
+  error 0.0015, 0.0014, 0.0011 and 0.0012): outside the bar's 0.02 in the first three and just
+  inside it in the last. The site state's bias is +0.069, +0.060, +0.040 and +0.041 against its
+  rule's 0.02, so each misses there by twice the rule or more. Three samples a site with theta
+  0.6 at 40 sites, a site detection of 0.916, meet it, narrowly: psi +0.008, the site state's
+  bias +0.018 and its calibration +0.019 (Monte Carlo error 0.0009), which is 1.4 errors inside
+  the rule. Another seed could read that one outside. So the rule's floor on site detection is
+  below where the bar holds at these sizes, with two samples a site and with five, and the bar
+  is only just met some way above it.
   No recovery design is such a survey, so no logged run refused. Whether the rule should ask
   for more is the owner's, and is not settled here. The article says what was measured, and
   claims the kinds of survey tested, not the range. psi is 0.5 in every design, and no design
@@ -992,7 +996,7 @@ That was assumed, not measured; the fourth review round ran the checks and found
 - **A first measurement, kept.** `20261120_multiscale_samples_occupancy.txt` and `_02_` are the
   script before it ran on the harness: its own tally of occupancy alone, 2,000 surveys for the
   kinds with theta 0.3. It put five samples a site with theta 0.3 inside the bar (+0.014,
-  Monte Carlo error 0.0027), and this file said for a few hours that the miss came with two
+  Monte Carlo error 0.0027), and this file said for an hour and a half that the miss came with two
   samples a site and not with the site detection. At 10,000 surveys, with the states held, it
   comes with both. Review round 6 found it.
 - **A stuck fitted value for theta or p**, and **a replicate covariate held to the bar.** The

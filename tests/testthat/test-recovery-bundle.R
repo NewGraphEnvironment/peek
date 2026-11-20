@@ -145,9 +145,12 @@ for (model in models) {
 }
 
 # The article's table of what more samples at a site buy is bundled by
-# data-raw/multiscale_samples.R. It is held to the code by the digest alone, where the tests
-# run from a source tree: under R CMD check nothing compares it with the code, and the second
-# test holds only what the bundle says of itself.
+# data-raw/multiscale_samples.R. The first test holds it to the code, by the digest, where the
+# tests run from a source tree; under R CMD check nothing compares it with the code. The second
+# holds only what the bundle says of itself: that its rule and bar are the package's, and that
+# each kind's place against the rule and its verdict follow from the numbers beside them. It
+# does not hold those numbers: a changed mean, flag share or quantile is the digest's to catch,
+# by a run of the script.
 test_that("the samples bundle was built from the multi-scale fit and its script as they are now", {
   root <- testthat::test_path("..", "..")
   skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
@@ -161,7 +164,7 @@ test_that("the samples bundle was built from the multi-scale fit and its script 
   expect_identical(peek:::recovery_code_digest("multiscale", root, script = script), bundle$digest)
 })
 
-test_that("the samples bundle says where it came from, and holds each kind of survey to the rule and the bar", {
+test_that("the samples bundle's rule, bar, places against the rule and verdicts follow from its own numbers", {
   path <- system.file("vignette-data", "samples_multiscale.rds", package = "peek")
   skip_if(!nzchar(path), "no bundle installed")
   bundle <- readRDS(path)
@@ -176,20 +179,34 @@ test_that("the samples bundle says where it came from, and holds each kind of su
   f <- bundle$facts
   expect_gt(nrow(k), 0)
   expect_false(anyNA(k))
-  expect_gte(min(k$n), 10000)
+  expect_true(all(k$n == bundle$built$reps))
+  expect_gte(bundle$built$reps, 10000)
   expect_true(all(k$errors == 0))
-  # the rule, read again from each kind's own numbers
+  # the rule, read again from each kind's own sites, samples and theta
   shows <- 1 - (1 - f$p)^f$replicates
+  one <- function(samples) 1 - (1 - k$theta * shows)^samples
+  some <- k$samples == "3/1"
+  detection <- ifelse(some, (k$several * one(3) + (k$sites - k$several) * one(1)) / k$sites,
+                      one(suppressWarnings(as.numeric(k$samples))))
+  expect_equal(k$site_detection, detection)
+  expect_equal(k$resampled, ifelse(some, k$several / k$sites, as.numeric(!k$samples %in% "1")))
   in_rule <- k$sites >= rule[["sites"]] & f$psi >= rule[["psi_low"]] & f$psi <= rule[["psi_high"]] &
-    k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & k$site_detection >= rule[["detected"]] &
+    k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & detection >= rule[["detected"]] &
     shows >= rule[["sample_detected"]] & k$resampled >= rule[["resampled"]]
   expect_identical(k$in_rule, in_rule)
-  # the verdicts are of the numbers beside them: a kind that meets has every number inside
+  # the verdicts are of the numbers beside them: a kind meets exactly where its estimates do and
+  # its states do, a kind that meets has every number kept here inside its line, and the margin
+  # has the verdict's sign
+  expect_identical(k$meets, k$estimates_meet & k$states_meet)
   within <- abs(k$bias) <= bar[["bias"]] & k$coverage >= bar[["coverage"]] & abs(k$site_bias) <= bar[["bias"]] &
     abs(k$site_calibration) <= bar[["bias"]] & abs(k$sample_bias) <= bar[["bias"]]
   expect_true(all(within[k$meets]))
-  expect_identical(k$meets, k$estimates_meet & k$states_meet)
+  expect_true(all(k$margin[k$meets] > 0))
+  expect_true(all(!k$meets[k$margin < 0]))
+  expect_true(all(k$margin <= (bar[["bias"]] - abs(k$bias)) / k$mcse + 1e-9))
+  expect_true(all(k$margin <= (bar[["bias"]] - abs(k$site_calibration)) / k$site_calibration_mcse + 1e-9))
   expect_equal(k$mean - f$psi, k$bias)
+  expect_equal(k$site_mean - k$site_truth, k$site_bias)
   # a survey inside the rule that does not meet what a standard design is held to is what the
   # article's section is about
   expect_true(any(k$in_rule & !k$meets))
