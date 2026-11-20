@@ -34,6 +34,13 @@
 #   sample_bias, states_meet             the sample state, and whether both states meet their rule
 #   meets                                estimates_meet and states_meet, with no fit in error:
 #                                        what a standard design is held to
+#   margin                               how far the nearest of those numbers is from its line,
+#                                        in its own Monte Carlo standard errors: over the bias
+#                                        of psi, theta and p and the bias and calibration of
+#                                        both states, positive where every one is inside. A
+#                                        verdict with a margin under 2 could read the other way
+#                                        from another seed. Coverage, far from its line in every
+#                                        kind here, is not in it.
 #
 # Writes inst/vignette-data/samples_multiscale.rds for the model's article: the table, the
 # values every survey shares, the rule and the bar, the commit, date and machine, and a digest
@@ -132,8 +139,15 @@ run_kind <- function(kind, shared) {
     flagged = run$flags$share[run$flags$check == "any"], no_interval = mean(kept$blank),
     estimates_meet = all(get("recovery_meets_bar", ns)(s)),
     site_truth = st$truth[st$state == "site"], site_mean = st$mean[st$state == "site"],
-    site_bias = st$bias[st$state == "site"], site_calibration = st$calibration[st$state == "site"],
+    site_bias = st$bias[st$state == "site"], site_mcse = st$mcse[st$state == "site"],
+    site_calibration = st$calibration[st$state == "site"],
+    site_calibration_mcse = st$calibration_mcse[st$state == "site"],
     sample_bias = st$bias[st$state == "sample"], states_meet = all(get("recovery_states_meet", ns)(st))
+  )
+  line <- shared$bar[["bias"]]
+  out$margin <- min(
+    (line - abs(s$bias)) / s$mcse, (line - abs(st$bias)) / st$mcse,
+    (line - abs(st$calibration)) / st$calibration_mcse
   )
   out$in_rule <- sites >= rule[["sites"]] && shared$psi >= rule[["psi_low"]] && shared$psi <= rule[["psi_high"]] &&
     kind$theta >= rule[["theta_low"]] && kind$theta <= rule[["theta_high"]] &&
@@ -144,7 +158,7 @@ run_kind <- function(kind, shared) {
   out
 }
 
-shared <- list(psi = psi, p = p, replicates = replicates, reps = reps, seed = seed, rule = rule)
+shared <- list(psi = psi, p = p, replicates = replicates, reps = reps, seed = seed, rule = rule, bar = bar)
 workers <- parallel::makeCluster(min(length(kinds), max(1L, parallel::detectCores() - 2L)))
 out <- tryCatch({
   root <- getwd()
@@ -158,7 +172,9 @@ out <- tryCatch({
 
 print(format(out, digits = 3), row.names = FALSE)
 stopifnot(
-  nrow(out) == length(kinds), !anyNA(out), all(out$n == reps), all(out$errors == 0),
+  nrow(out) == length(kinds), !anyNA(out), all(out$n == reps), all(out$errors == 0), all(is.finite(out$margin)),
+  # a kind that meets has every number inside its line, and one outside does not meet
+  all(out$margin[out$meets] > 0), !any(out$meets[out$margin < 0]),
   !anyDuplicated(out[c("sites", "samples", "several", "theta")])
 )
 bundle <- list(
