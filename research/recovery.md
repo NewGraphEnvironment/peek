@@ -57,7 +57,8 @@ start").
 
 ## Occupancy
 
-The logged run every table in this section but the penalised ones is from, as its bundle
+The logged run every table in this section is from, bar the penalised ones and the boundary
+rule's (which is from #19's probes), as its bundle
 records it:
 
 <!-- table: occupancy built -->
@@ -364,8 +365,9 @@ of sites with no detection on the six standard designs, and an interval simulate
 coefficients' covariance at 0.89 to 0.94 on 100 surveys each. The Wald interval needs no
 random draw, so a fit stays the same fit.
 
-**Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`, log
-`data-raw/logs/recovery_run/20261117_02_recovery_run_occupancy.txt`); the probe's code and
+**Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`, first logged in
+`data-raw/logs/recovery_run/20261117_02_recovery_run_occupancy.txt` and byte for byte the same
+from the run the table above names); the probe's code and
 output are in #20's findings, archived under `planning/archive/` with issue 20.
 
 ### Goodness of fit

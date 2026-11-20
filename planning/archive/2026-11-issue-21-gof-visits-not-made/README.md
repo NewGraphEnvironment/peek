@@ -68,8 +68,10 @@ edits when a script stopped on an ambiguous match, and the next commit carries t
 
 ## Evidence
 
-`data-raw/logs/recovery_run/20261118_*` and
-`data-raw/logs/bayesian_alignment/20261118_bayesian_alignment_check*`. The probes' code and
+`data-raw/logs/recovery_run/20261118_02_recovery_*` (the branch's own run and mutation table,
+on the Apple M1 Max, renamed with `_02` when `main` was merged in: the plain names of that day
+are #35's), `data-raw/logs/recovery_run/20261120_recovery_*` (both again on the merged code, on
+the Apple M4 Max) and `data-raw/logs/bayesian_alignment/2026111[89]*` and `20261120*`. The probes' code and
 output are in `findings.md` here. The verdict is `research/recovery.md`, "Goodness of fit",
 and the row `gof_keeps_missing` of `research/bayesian_alignment.md`.
 

@@ -51,14 +51,17 @@ kept and each comparison records the checksum the two share. An output's last li
 checksum of every line before it, and the comparison refuses one that does not give it, so
 a kept output cannot be edited and still compared.
 
-From 2026-11-18 the header of a run or a penalised run names the machine it was made on, by
-R platform, OS, CPU, BLAS and LAPACK (`recovery_machine()`), and never by its host name.
+From peek#35's runs of 2026-11-18 the header of a run or a penalised run names the machine it
+was made on, by R platform, OS, CPU, BLAS and LAPACK (`recovery_machine()`), and never by its
+host name. `20261118_02_recovery_run_occupancy.txt` started earlier that day on code without
+those lines, and its header names none.
 
 `20261118_02_recovery_run_occupancy.txt` is the first run for peek#21, with a fifth
 goodness-of-fit scenario whose visits stop at a site's first detection: the check ran on none
-of its 200 surveys, and the four before it are as they were. It was made on the Apple M1 Max,
-the day before `main` carried the rule to rebuild on the machine the bundle names, so `split`'s
-three shares read as that machine's; nothing else moved against `20261117_02_…`. Its CSVs and
+of its 200 surveys, and the four before it are as they were. It was made on the Apple M1 Max
+(peek#21's archive says so; the log's header predates the lines that name a machine), before
+`main` carried the rule to rebuild on the machine the bundle names, so `split`'s three shares
+read as that machine's; nothing else moved against `20261117_02_…`. Its CSVs and
 bundle were replaced by the run made after `main` was merged in. The `_02` is because
 `20261118_recovery_run_occupancy.txt` is peek#35's run of the same day.
 `20261118_02_recovery_mutate_occupancy.txt` is the full table on that branch's code, with six
