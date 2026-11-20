@@ -150,6 +150,10 @@ stopifnot(
   setequal(unique(hard$design), c("small", "rare", "low_p", "closure", "falling_p", "split")),
   identical(missed(f$small), "sites"), identical(missed(f$rare), c("psi", "detected")),
   identical(missed(f$low_p), "detected"), length(f$low_p$p) == 1, length(f$rare$p) == 1,
+  # "the fits with detection of 10% on 3 visits" names one survey: no other tried shares both
+  sum(vapply(f[unique(hard$design)], function(x) {
+    identical(x$p, f$low_p$p) && identical(x$visits, f$low_p$visits)
+  }, logical(1))) == 1,
   # "under 1% where detection falls from pass to pass", "every fit where a covariate splits"
   flag("falling_p") < 0.01, flag("falling_p") > 0, flag("split") == 1
 )
