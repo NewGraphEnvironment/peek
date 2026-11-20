@@ -93,10 +93,10 @@ Before any edit, record the word and line counts of the rendered text of `occupa
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`; no file under `R/` or the bundle changes, so
+- [x] Tests pass (`devtools::test()`; no file under `R/` or the bundle changes, so
       `recovery_sources` and the alignment check are untouched; confirm with `git diff --stat`)
-- [ ] `/code-check branch` clean
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check branch` clean (five rounds, ended on an enumeration: `review-verdict.md`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion, then `/gh-pr-push`
 
 How each change is proven: every number in prose is still computed from the bundle or the fit,

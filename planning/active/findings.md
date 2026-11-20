@@ -71,8 +71,8 @@ same installed package.
 
 | article | words before | words after | source lines before | after |
 |---|---|---|---|---|
-| occupancy | 3,174 | 3,399 (+225, +7%) | 703 | about 760 |
-| records | 836 | 839 | 245 | 245 |
+| occupancy | 3,174 | 3,518 (+344, +11%) after code-check; 3,399 (+7%) before it | 703 | 792 |
+| records | 836 | 849 | 245 | 245 |
 
 The issue did not forecast a count. What set the floor: the bar is now explained with two
 worked truths and a sentence on what the 2 is not (owner, at the gate), and every gap that

@@ -45,3 +45,5 @@
   enumeration of 29 rows, 4 not mapped (all inside round-4 fixes), fixed with guards shown red.
   The loop ends on the enumeration (`review-enumeration.md`). Six reviewer agents in all (plan
   review and five rounds), one past the bound of about five.
+- Code-check rounds added about 120 words to the occupancy article (the set named by model match,
+  "where there is one", the split caption line); final 3,518 words. Review copy republished.
