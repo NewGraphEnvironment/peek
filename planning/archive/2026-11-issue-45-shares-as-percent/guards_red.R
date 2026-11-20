@@ -25,6 +25,7 @@ defects <- list(
   rare_misses_one = "b$facts$rare$visits <- 6",
   small_misses_two = "b$facts$small$psi <- 0.2",
   low_p_named_once = "b$facts$rare$p <- 0.1",
+  same_survey = 'i <- which(b$states$design == "drops"); b$states$calibration[i] <- 0.019',
   mostly_high = 'h <- b$summary$kind == "hard" & grepl("^psi", b$summary$parameter); b$summary$bias[h] <- -abs(b$summary$bias[h])'
 )
 for (nm in names(defects)) {

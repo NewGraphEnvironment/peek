@@ -527,12 +527,13 @@ the species show it. @mackenzie2005DesigningOccupancy call this chance p\*, and 
 efficient designs they found generally reach 85% to 95%.
 
 The surveys in the table below meet those conditions, and each is held to two bars. The average
-estimate must sit no more than `r bar_pts` above or `r bar_pts` below the truth, on the same
-0–100% scale: where the truth is `r pct(ex_wide)` it must fall from
+estimate must sit within `r bar_pts` **percentage points** of the truth, a difference measured on
+the 0–100% scale: where the truth is `r pct(ex_wide)` it must fall from
 `r pct(ex_wide - b$bar[["bias"]])` to `r pct(ex_wide + b$bar[["bias"]])`, and where it is
-`r pct(ex_low)`, from `r pct(ex_low - b$bar[["bias"]])` to `r pct(ex_low + b$bar[["bias"]])`. The
-`r bar_pts` is added to and taken from the truth; it is not `r bar_pts`% of the truth, which
-would be a narrower bar. And coverage must be at least `r pct(b$bar[["coverage"]])`.
+`r pct(ex_low)`, from `r pct(ex_low - b$bar[["bias"]])` to `r pct(ex_low + b$bar[["bias"]])`. That is
+not `r bar_pts`% of the truth, which at `r pct(ex_wide)` would be
+`r pct(ex_wide * (1 - b$bar[["bias"]]))` to `r pct(ex_wide * (1 + b$bar[["bias"]]))`. And coverage
+must be at least `r pct(b$bar[["coverage"]])`.
 
 ```{r table-standard, echo = FALSE}
 # the sixth survey inside the range is the last row of the next section's table, beside the case it fixes
@@ -601,7 +602,9 @@ far <- sts[which.max(abs(sts$bias)), ]
 cal <- sts[which.max(abs(sts$calibration)), ]
 # "these surveys" is the table above: each number the paragraph prints comes from one of its rows
 stopifnot(far$design %in% in_table$design, cal$design %in% in_table$design,
-          sts$design[which.min(sts$coverage)] %in% in_table$design)
+          sts$design[which.min(sts$coverage)] %in% in_table$design,
+          # "in the same survey": the calibration pair comes from the survey the farthest pair names
+          identical(far$design, cal$design))
 cal_held <- cal$mean - cal$calibration
 stopifnot(
   setequal(sts$design, std$design), all(sts$state == "site"), all(sts$meets_rule), all(sts$n == b$built$reps),
@@ -612,13 +615,15 @@ stopifnot(
 )
 ```
 
-The answer to "was it here?" was held to the same bar on these surveys. At the sites with no
-detection, the probability the fit gives is close to the one the true occupancy and detection
-give: at its farthest, an average of `r pct(far$mean, 1)` where the true values give
-`r pct(far$truth, 1)`. In each of these kinds of survey, its interval holds that value at
-`r pct(sts_cover_floor, 1)` or more of a survey's sites with no detection, on average. And the
-probabilities are **calibrated**: the sites hold the species about as often as the probabilities
-say. At their farthest, sites given an average of `r pct(cal$mean, 1)` held the
+The same simulations also tested the answer to "was it here?". For each site with no detection,
+the fit gives the probability that the species was there anyway, and three things should hold.
+The probability should be close to what the true occupancy and detection give: at its farthest,
+in the survey called "`r labels[[far$design]]`", it averages `r pct(far$mean, 1)` where the true
+values give `r pct(far$truth, 1)`, within `r bar_pts` percentage points as the estimates above are.
+Its interval should hold that value about as often as it claims: in each of these kinds of
+survey it does so at `r pct(sts_cover_floor, 1)` or more of a survey's sites with no detection,
+on average. And the probabilities should come true as often as they say, which is called being
+**calibrated**: in the same survey, the sites given `r pct(cal$mean, 1)` on average held the
 species `r pct(cal_held, 1)` of the time.
 
 ## Where does it break?
