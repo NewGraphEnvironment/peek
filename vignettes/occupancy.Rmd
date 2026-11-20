@@ -170,11 +170,11 @@ stopifnot(
   sites, looked for on `r say(f$rare$visits)` visits with detection of `r pcts(f$rare$p)`; detection
   of `r pcts(f$low_p$p)` with `r say(f$low_p$visits)` visits; and surveys fitted with a model that does not match how they were drawn: a species that moves between
   visits, detection that falls from pass to pass, and a covariate that splits the sites.
-- **The checks flag only some of those.** They flag `r pct(flag("low_p"))` of the fits where
-  detection is too low for the visits made, `r pct(flag("small"))` of the small survey's and of
-  the rare species', `r pct(flag("closure"))` where the species moves between visits, under 1%
-  where detection falls from pass to pass, and every fit where a covariate splits the sites. A
-  fit can pass every check run and still be off.
+- **The checks flag only some of those.** They flag `r pct(flag("low_p"))` of the fits with
+  detection of `r pcts(f$low_p$p)` on `r say(f$low_p$visits)` visits, `r pct(flag("small"))` of
+  the small survey's and of the rare species', `r pct(flag("closure"))` where the species moves
+  between visits, under 1% where detection falls from pass to pass, and every fit where a
+  covariate splits the sites. A fit can pass every check run and still be off.
 
 The figure below sets each kind of survey's
 average estimate of occupancy beside its truth.
@@ -681,7 +681,10 @@ hard_tab <- data.frame(
     sprintf("Low detection, few visits: %s sites, %s visits, detection %s", say(f$low_p$sites), say(f$low_p$visits),
             pcts(f$low_p$p)),
     sprintf("Small survey: %s sites, %s visits", say(f$small$sites), say(f$small$visits)),
-    sprintf("Rare species: occupancy %s, %s sites, %s visits", pcts(f$rare$psi), say(f$rare$sites), say(f$rare$visits)),
+    sprintf(
+      "Rare species: occupancy %s, %s sites, %s visits, detection %s", pcts(f$rare$psi), say(f$rare$sites),
+      say(f$rare$visits), pcts(f$rare$p)
+    ),
     sprintf(
       paste(
         "Species moves between visits: before each visit after the first, each site has a %s chance",
