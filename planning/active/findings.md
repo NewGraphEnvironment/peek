@@ -108,3 +108,5 @@ Round 3 removed the circle-margin guard with the caption claim it held ("a dot i
 circle means right on average"); the caption now says the line's length is the gap, true by
 construction. The bar-example defect (long_weak p truth 16%) now trips the farthest guard first.
 | every hard psi bias made negative (round 4 fix: "most often high") | `sum(hard_psi$bias > 0) > sum(hard_psi$bias < 0)` |
+| split "any" flag share 90% (round 5 fix) | `flag("split") == 1` |
+| falling_p_by_pass states bias 1.9% (round 5 fix) | `far$design %in% in_table$design` |

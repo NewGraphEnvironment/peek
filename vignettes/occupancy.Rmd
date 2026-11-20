@@ -111,6 +111,9 @@ stopifnot(all(printed_gap(std) <= printed_gap(worst) + 1e-9))
 # does not match (the red rows of the figure), more average above their truth than below it
 hard_psi <- hard[grepl("^psi", hard$parameter), ]
 stopifnot(nrow(hard_psi) >= 3, sum(hard_psi$bias > 0) > sum(hard_psi$bias < 0), any(hard_psi$bias < 0))
+# "where there is one": the one red survey with no occupancy row is the split survey, whose
+# occupancy is 0% or 100% at every site, and every one of its fits is flagged
+stopifnot(identical(setdiff(unique(hard$design), unique(hard_psi$design)), "split"), flag("split") == 1)
 small_psi <- row("small", "psi")
 rare_psi <- row("rare", "psi")
 low <- row("low_p", "psi")
@@ -140,8 +143,8 @@ at least `r pct(rule[["detected"]])` of the time. There, over `r reps` simulated
 kind, the farthest any average estimate lands from its truth is `r pct(worst$mean, 1)` where the
 truth is `r pct(worst$truth, 1)`, and the interval around each estimate, built to hold the truth
 in 95% of surveys, holds it in `r pct(cover_lo)` to `r pct(cover_hi)`. Outside the range, or with
-a model that does not match the survey, the estimate of occupancy is off, most often high, and
-the checks catch only some of it: `r pct(flag("low_p"))` of fits fail a
+a model that does not match the survey, the estimate of occupancy, where there is one, is off,
+most often high, and the checks catch only some of it: `r pct(flag("low_p"))` of fits fail a
 check where detection is too low for the visits made, `r pct(flag("small"))` for a small survey
 or a rare species, and `r pct(flag("closure"))` for a species that moves between visits. So a
 fit that passes every check run can still run high. The figure below sets each kind of survey's
@@ -179,7 +182,8 @@ fig_cap <- paste0(
   "The estimate of occupancy beside the truth, for each kind of survey: the open circle is the truth and ",
   "the filled dot the average estimate over ", reps, " simulated surveys, and the line joins them. ",
   "The longer the line, the farther the estimates land from the truth on average. The survey with a ",
-  "covariate that splits the sites has no row: it has no single occupancy to set against a truth. The three rows for ",
+  "covariate that splits the sites has no row: occupancy there is 0% or 100% at every site, so there is no ",
+  "estimate of it to set against a truth. The three rows for ",
   "surveys with covariates are, from the top, occupancy at an elevation one standard deviation below ",
   "the mean, at the mean and one above it. The ",
   "two for a species that moves between visits are the same estimate held against two truths: from the ",
@@ -566,6 +570,9 @@ sts_cover_floor <- floor(1000 * sts_cover) / 1000
 # occupied is the mean probability less the calibration (R/recovery.R, `states_summary()`)
 far <- sts[which.max(abs(sts$bias)), ]
 cal <- sts[which.max(abs(sts$calibration)), ]
+# "these surveys" is the table above: each number the paragraph prints comes from one of its rows
+stopifnot(far$design %in% in_table$design, cal$design %in% in_table$design,
+          sts$design[which.min(sts$coverage)] %in% in_table$design)
 cal_held <- cal$mean - cal$calibration
 stopifnot(
   setequal(sts$design, std$design), all(sts$state == "site"), all(sts$meets_rule), all(sts$n == b$built$reps),
@@ -677,7 +684,8 @@ knitr::kable(
   hard_tab, row.names = FALSE,
   col.names = c("Survey", "Truth", "Average estimate", "Coverage", "Fits with a failed check"), align = "lrrrr",
   caption = paste0(
-    "Surveys outside the range tested or fitted with a model that does not match them, each simulated ",
+    "Surveys outside the range tested or fitted with a model that does not match them, and in the last row ",
+    "the same surveys fitted with one that does, each simulated ",
     reps, " times. ",
     "Truth, average estimate and coverage are for occupancy. A fit that returns no interval counts as not holding the ",
     "truth. Where the species moves between visits, the truth is the share of sites holding it at ",
