@@ -107,3 +107,4 @@ reach), since a mean of 50.1% is now caught first by the circle-margin guard.
 Round 3 removed the circle-margin guard with the caption claim it held ("a dot inside its
 circle means right on average"); the caption now says the line's length is the gap, true by
 construction. The bar-example defect (long_weak p truth 16%) now trips the farthest guard first.
+| every hard psi bias made negative (round 4 fix: "most often high") | `sum(hard_psi$bias > 0) > sum(hard_psi$bias < 0)` |

@@ -34,3 +34,10 @@
   falling_p and split meet the survey rule); the states coverage is said as an average in every
   kind of survey; the circle caption claim is replaced by the line's length, and its guard
   removed. Added a guard on "the farthest" at printed precision.
+- Round 4 (`review-round4.md`): re-walked round 3's enumeration at HEAD; 4 rows not held, three
+  inside round-3 fixes, all the same mechanism. Fixed by defining the set as the code does: the
+  answer, the figure caption and legend, the hard-section intro and its table caption now say
+  "fitted with a model that matches how they were drawn" in place of a list of assumptions
+  (falling_p and split broke assumptions the list never named); "runs high" became "is off, most
+  often high", guarded; the states coverage names "each of these kinds of survey" and "sites with
+  no detection"; the caption says why the split survey has no row. New guard shown red.
