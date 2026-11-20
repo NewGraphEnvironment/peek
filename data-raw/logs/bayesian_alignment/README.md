@@ -34,6 +34,11 @@ Logs of the check that holds `research/bayesian_alignment.md` to its books and t
   held to their anchors;
   `20261118_bayesian_alignment_check_planted-defects-gof-skip.txt` is the planted defects run
   again on that code.
+  `20261120_bayesian_alignment_check.txt` is the check run after `main` (with #35) was merged
+  into #21's branch: #35 had moved one line the table cites in `data-raw/recovery_run.R`, and
+  that citation was renumbered first.
+  `20261120_bayesian_alignment_check_planted-defects-merged.txt` is the planted defects run
+  on that merged code.
 - **Why they are kept.** Each is the record that the quotes were on their pages and the rows
   on their lines. A log names the commit it ran at and says whether the research file and the
   code it was held to were as committed; only a log that says they were is evidence for that
