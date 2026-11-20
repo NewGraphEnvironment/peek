@@ -52,3 +52,48 @@ Relates to #11, #12, #13, #14
 
 | Error | Resolution |
 |-------|------------|
+
+## Plan review (2026-11-20)
+
+`review-plan.md` holds the 28 findings and each verdict. Folded in during Phase 2:
+calibration shown as two shares (`mean` and `mean - calibration`, R/recovery.R
+`states_summary()`), the "N in 100" and "1 in 20" shares, "0 or 1" as 0% / 100%,
+records.Rmd's opening sentence, README.md's example sentence (same reader on the pkgdown
+home page), a larger open circle under a smaller dot. Out of scope: `data-raw/recovery_tables.R`
+and the tables in `research/recovery.md`, which are research documents, not articles.
+
+## Word and line counts (rendered prose)
+
+Method: `scratchpad/count.R` renders each article, drops `pre`, scripts and the reference
+list, and counts words in headings, paragraphs (not those inside list items), list items,
+table cells and captions. Run on a copy of `main`'s articles and on the branch's, with the
+same installed package.
+
+| article | words before | words after | source lines before | after |
+|---|---|---|---|---|
+| occupancy | 3,174 | 3,399 (+225, +7%) | 703 | about 760 |
+| records | 836 | 839 | 245 | 245 |
+
+The issue did not forecast a count. What set the floor: the bar is now explained with two
+worked truths and a sentence on what the 2 is not (owner, at the gate), and every gap that
+was one signed number is now two numbers. The opening is longer by the range written out
+and the checks' three rates.
+
+## Guards shown red by hand
+
+`scratchpad/red.R` purls the article, applies one defect to the bundle after it is read, and
+runs it. Each defect stopped the build at the intended guard; the unbroken bundle passed.
+
+| defect | guard that fired |
+|---|---|
+| long_weak psi mean set to its truth | `round(100 * worst$mean, 1) != round(100 * worst$truth, 1)` |
+| closure "any" flag share 1% | `flag("closure") > max(flag("small"), flag("rare"))` |
+| long_weak p truth 16% | `ex_low == 0.15` |
+| states' farthest mean set to its truth | `round(100 * far$mean, 1) > round(100 * far$truth, 1)` |
+| calibration sign flipped | `round(100 * cal$mean, 1) > round(100 * cal_held, 1)` |
+| small psi mean 50.1% | `round(100 * small_psi$mean) > round(100 * small_psi$truth)` |
+| closure "ever used" truth 70% | `round(100 * clo_visit$mean) < round(100 * clo_used$truth)` |
+| closure rows' means differ | `identical(closure_rows$mean[1], closure_rows$mean[2])` |
+| low_p two true occupancies | `length(f$low_p$psi) == 1` |
+
+records.Rmd's fortnight guard was tightened from `>` to the rounded `>` it prints; not shown red.

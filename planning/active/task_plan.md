@@ -50,36 +50,36 @@ flags" where its own table has 28% and 2%.
 Before any edit, record the word and line counts of the rendered text of `occupancy.Rmd` and
 `records.Rmd`, using the same strip-and-count method that will be run after.
 
-- [ ] Before counts recorded in `findings.md`
-- [ ] Helpers in the setup chunk: `pct()` takes a `digits` argument, and `signed()` is removed
+- [x] Before counts recorded in `findings.md`
+- [x] Helpers in the setup chunk: `pct()` takes a `digits` argument, and `signed()` is removed
       once nothing calls it.
-- [ ] **Opening paragraph**: the finding comes first, then the range as numbers, then the
+- [x] **Opening paragraph**: the finding comes first, then the range as numbers, then the
       checks' rates as computed numbers in place of "a check flags it" / "none flags", with what
       they add up to. Remove "shares between 0 and 1". Each number keeps a `stopifnot()` in
       `answer-guards`.
-- [ ] **First figure** (`fig-bias`): one row per survey quantity on a 0–100% x axis, with an open
+- [x] **First figure** (`fig-bias`): one row per survey quantity on a 0–100% x axis, with an open
       circle at `truth` and a filled dot at `mean`, coloured inside or outside the range as now.
       The two rows for the species that moves between visits are kept. The caption describes the
       marks; "+0.1" and the shaded band go. The guards check every truth and mean lies within the
       axis limits.
-- [ ] **"What does one survey look like?"**: "6 in 10" and "3 in 10" become 60% and 30%, with
+- [x] **"What does one survey look like?"**: "6 in 10" and "3 in 10" become 60% and 30%, with
       the bridging sentence once. The fit paragraph gives the estimate, the naive share and the
       truth as percents.
-- [ ] **"Was it here?" prose and figure**: "more than 1 chance in 10" becomes "more than 10%";
+- [x] **"Was it here?" prose and figure**: "more than 1 chance in 10" becomes "more than 10%";
       the y axis is labelled in percent.
-- [ ] **"How close does it come?"**: bias is defined in bold once, using its own example as two
+- [x] **"How close does it come?"**: bias is defined in bold once, using its own example as two
       numbers. The range rule becomes percents, the 1 − 0.7^5 line is said in percents, and the
       bar is written as decided. The opening paragraph's "within" uses the same form. The
       `range-guards` move with it.
-- [ ] **Table of surveys inside the range**: columns Survey, Quantity, Truth, Average estimate,
+- [x] **Table of surveys inside the range**: columns Survey, Quantity, Truth, Average estimate,
       Coverage, with the two shares at one decimal.
-- [ ] **State-recovery paragraph**: the largest gap is given as the two numbers side by side,
+- [x] **State-recovery paragraph**: the largest gap is given as the two numbers side by side,
       and calibration is written as a percent, never a decimal.
-- [ ] **Hard-case table and bullets**: survey descriptions give detection, occupancy and turnover
+- [x] **Hard-case table and bullets**: survey descriptions give detection, occupancy and turnover
       as percents. Columns Survey, Truth, Average estimate, Coverage, Fits with a failed check.
       The bullets give estimate-against-truth pairs.
-- [ ] **Goodness-of-fit table caption**: the detection values from `g$p` are written as percents.
-- [ ] **records.Rmd**: the fortnight sentence becomes percents. Read the rest of the article
+- [x] **Goodness-of-fit table caption**: the detection values from `g$p` are written as percents.
+- [x] **records.Rmd**: the fortnight sentence becomes percents. Read the rest of the article
       against the rule.
 
 ## Phase 3: Verify and offer for review
