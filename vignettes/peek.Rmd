@@ -1,5 +1,7 @@
 ---
 title: "From Detection Records to a History"
+description: >
+  From a table of detection records to the history a model takes.
 output: bookdown::html_vignette2
 vignette: >
   %\VignetteIndexEntry{From Detection Records to a History}

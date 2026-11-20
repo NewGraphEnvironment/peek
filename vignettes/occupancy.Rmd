@@ -1,5 +1,7 @@
 ---
 title: "Occupancy from Repeat Visits"
+description: >
+  What occupancy estimates, one survey fitted, and how well it recovers known values.
 output: bookdown::html_vignette2
 bibliography: occupancy.bib
 link-citations: true
