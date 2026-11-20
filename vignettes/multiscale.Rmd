@@ -179,8 +179,11 @@ stopifnot(
     (b$bar[["bias"]] - abs(most$three$site_bias)) / most$three$site_mcse,
     (b$bar[["bias"]] - abs(most$three$site_calibration)) / most$three$site_calibration_mcse
   )) < 1e-9,
-  # no row that misses the bar misses it narrowly
+  # no row that misses the bar misses it narrowly; and of every kind in the bundle, the table's
+  # and the two larger surveys the prose gives a verdict for, that one alone is within two
+  # errors of its line, and each verdict has its margin's sign
   all(by_samples$margin[!by_samples$meets] < -2),
+  sum(abs(sb$kinds$margin) < 2) == 1, identical(sb$kinds$meets, sb$kinds$margin > 0),
   # the third row is the balanced survey of the earlier table, measured again
   f$balanced$sites == samples_sites, f$balanced$samples == 5, f$balanced$replicates == shared$replicates,
   f$balanced$psi == shared$psi, f$balanced$theta == most$five$theta, f$balanced$p == shared$p,
@@ -245,7 +248,7 @@ site, and some of the rest.
   `r pct(flag("low_p"))` of those surveys.
 
 The figure below shows the three estimates for the `r number_words[length(labels)]` kinds of
-survey in the tables of "How close does it come?" and "Where does it break?".
+survey in the two tables of surveys inside the range tested and outside it.
 
 ```{r fig-bias, echo = FALSE, fig.height = 7.4, fig.cap = fig_cap}
 est <- s[s$parameter != "psi x theta", ]

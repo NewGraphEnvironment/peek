@@ -148,9 +148,9 @@ for (model in models) {
 # data-raw/multiscale_samples.R. The first test holds it to the code, by the digest, where the
 # tests run from a source tree; under R CMD check nothing compares it with the code. The second
 # holds only what the bundle says of itself: that its rule and bar are the package's, and that
-# each kind's place against the rule and its verdict follow from the numbers beside them. It
-# does not hold those numbers: a changed mean, flag share or quantile is the digest's to catch,
-# by a run of the script.
+# each kind's place against the rule, its margin and its verdict are recomputed from the
+# numbers beside them. It does not hold those numbers: a changed bias, flag share or quantile
+# is the digest's to catch, by a run of the script.
 test_that("the samples bundle was built from the multi-scale fit and its script as they are now", {
   root <- testthat::test_path("..", "..")
   skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
@@ -164,7 +164,7 @@ test_that("the samples bundle was built from the multi-scale fit and its script 
   expect_identical(peek:::recovery_code_digest("multiscale", root, script = script), bundle$digest)
 })
 
-test_that("the samples bundle's rule, bar, places against the rule and verdicts follow from its own numbers", {
+test_that("the samples bundle's rule and bar are the package's, and its margins and verdicts are of its numbers", {
   path <- system.file("vignette-data", "samples_multiscale.rds", package = "peek")
   skip_if(!nzchar(path), "no bundle installed")
   bundle <- readRDS(path)
@@ -194,17 +194,22 @@ test_that("the samples bundle's rule, bar, places against the rule and verdicts 
     k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & detection >= rule[["detected"]] &
     shows >= rule[["sample_detected"]] & k$resampled >= rule[["resampled"]]
   expect_identical(k$in_rule, in_rule)
-  # the verdicts are of the numbers beside them: a kind meets exactly where its estimates do and
-  # its states do, a kind that meets has every number kept here inside its line, and the margin
-  # has the verdict's sign
+  # The verdicts are of the numbers beside them. The margin is the least of the three distances
+  # the bundle keeps (occupancy's bias, the site state's bias and its calibration, each in its
+  # own Monte Carlo errors), and a kind meets exactly where it is positive. Both hold while the
+  # nearest number of every kind is one of those three and none misses on coverage alone: a run
+  # where theta, p, the sample state or a coverage decides a verdict fails here, and the script
+  # must then keep that number.
   expect_identical(k$meets, k$estimates_meet & k$states_meet)
-  within <- abs(k$bias) <= bar[["bias"]] & k$coverage >= bar[["coverage"]] & abs(k$site_bias) <= bar[["bias"]] &
-    abs(k$site_calibration) <= bar[["bias"]] & abs(k$sample_bias) <= bar[["bias"]]
-  expect_true(all(within[k$meets]))
-  expect_true(all(k$margin[k$meets] > 0))
-  expect_true(all(!k$meets[k$margin < 0]))
-  expect_true(all(k$margin <= (bar[["bias"]] - abs(k$bias)) / k$mcse + 1e-9))
-  expect_true(all(k$margin <= (bar[["bias"]] - abs(k$site_calibration)) / k$site_calibration_mcse + 1e-9))
+  line <- bar[["bias"]]
+  kept <- pmin(
+    (line - abs(k$bias)) / k$mcse, (line - abs(k$site_bias)) / k$site_mcse,
+    (line - abs(k$site_calibration)) / k$site_calibration_mcse
+  )
+  expect_equal(k$margin, kept)
+  expect_identical(k$meets, k$margin > 0)
+  expect_true(all(k$coverage >= bar[["coverage"]] | !k$meets))
+  expect_true(all(abs(k$sample_bias) <= line | !k$meets))
   expect_equal(k$mean - f$psi, k$bias)
   expect_equal(k$site_mean - k$site_truth, k$site_bias)
   # a survey inside the rule that does not meet what a standard design is held to is what the
