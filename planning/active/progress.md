@@ -12,3 +12,9 @@
   figure; records.Rmd two sentences; README.md example sentence. Both articles render with
   every `stopifnot()`; nine new guards shown red by hand (findings.md). Lint: one, as on main
   (`:65`). `test-peek-package.R` passes.
+- Phase 3: branch installed, `pkgdown::build_article()` for both articles (no favicon written to
+  the tree). The rendered text has no decimal outside code but the `unmarked` version, and no
+  "percentage point" or "N in 10". Review copy: https://claude.ai/artifact/CR3KHGBVb98uvTn9Rhg5bD
+- Tests: `test-peek-package.R` (it reads README) passes. The rest of the suite was not run:
+  no file under `R/`, `tests/` or `inst/` changed (`git diff --stat origin/main...HEAD`), so
+  `recovery_sources` and the alignment check's cited files are unchanged.

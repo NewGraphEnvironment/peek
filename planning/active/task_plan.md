@@ -84,12 +84,12 @@ Before any edit, record the word and line counts of the rendered text of `occupa
 
 ## Phase 3: Verify and offer for review
 
-- [ ] Install the branch (`R CMD INSTALL .`), then `pkgdown::build_article()` both articles;
+- [x] Install the branch (`R CMD INSTALL .`), then `pkgdown::build_article()` both articles;
       every `stopifnot()` passes. `lintr::lint()` on both files shows no new lints.
-- [ ] Grep the rendered occupancy text for decimals outside code blocks and for "percentage
+- [x] Grep the rendered occupancy text for decimals outside code blocks and for "percentage
       point". Neither should appear, except the bridging sentence.
-- [ ] Word and line counts before and after, recorded in `findings.md`.
-- [ ] The rendered page published as an Artifact for review on a phone.
+- [x] Word and line counts before and after, recorded in `findings.md`.
+- [x] The rendered page published as an Artifact for review on a phone.
 
 ## Validation
 
