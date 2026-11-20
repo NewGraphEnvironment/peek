@@ -145,7 +145,9 @@ for (model in models) {
 }
 
 # The article's table of what more samples at a site buy is bundled by
-# data-raw/multiscale_samples.R, and held to the code the same two ways.
+# data-raw/multiscale_samples.R. It is held to the code by the digest alone, where the tests
+# run from a source tree: under R CMD check nothing compares it with the code, and the second
+# test holds only what the bundle says of itself.
 test_that("the samples bundle was built from the multi-scale fit and its script as they are now", {
   root <- testthat::test_path("..", "..")
   skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
@@ -153,9 +155,10 @@ test_that("the samples bundle was built from the multi-scale fit and its script 
   expect_true(file.exists(path))
   bundle <- readRDS(path)
   skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
-  # after a change to either, run data-raw/multiscale_samples.R again
-  expect_identical(peek:::recovery_code_digest("multiscale", root), bundle$digest)
-  expect_identical(unname(tools::md5sum(file.path(root, "data-raw", "multiscale_samples.R"))), bundle$script)
+  # the model's sources with the samples script in the logged-run script's place, as the script
+  # digests itself: after a change to either, run data-raw/multiscale_samples.R again
+  script <- file.path(root, "data-raw", "multiscale_samples.R")
+  expect_identical(peek:::recovery_code_digest("multiscale", root, script = script), bundle$digest)
 })
 
 test_that("the samples bundle says where it came from, and holds each kind of survey to the rule and the bar", {
@@ -165,15 +168,29 @@ test_that("the samples bundle says where it came from, and holds each kind of su
   expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
   expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
   expect_named(bundle$built$machine, names(peek:::recovery_machine()))
-  expect_identical(bundle$rule, peek:::recovery_rule_multiscale)
-  expect_identical(bundle$bar, peek:::recovery_bar)
+  rule <- peek:::recovery_rule_multiscale
+  bar <- peek:::recovery_bar
+  expect_identical(bundle$rule, rule)
+  expect_identical(bundle$bar, bar)
   k <- bundle$kinds
+  f <- bundle$facts
   expect_gt(nrow(k), 0)
   expect_false(anyNA(k))
-  expect_gte(min(k$n), 2000)
-  within <- abs(k$mean - bundle$facts$psi) <= bundle$bar[["bias"]] & k$coverage >= bundle$bar[["coverage"]]
-  expect_identical(k$meets_bar, within)
-  # a survey inside the rule that misses the bar is what the article's section is about
-  expect_true(any(k$in_rule & !k$meets_bar))
+  expect_gte(min(k$n), 10000)
+  expect_true(all(k$errors == 0))
+  # the rule, read again from each kind's own numbers
+  shows <- 1 - (1 - f$p)^f$replicates
+  in_rule <- k$sites >= rule[["sites"]] & f$psi >= rule[["psi_low"]] & f$psi <= rule[["psi_high"]] &
+    k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & k$site_detection >= rule[["detected"]] &
+    shows >= rule[["sample_detected"]] & k$resampled >= rule[["resampled"]]
+  expect_identical(k$in_rule, in_rule)
+  # the verdicts are of the numbers beside them: a kind that meets has every number inside
+  within <- abs(k$bias) <= bar[["bias"]] & k$coverage >= bar[["coverage"]] & abs(k$site_bias) <= bar[["bias"]] &
+    abs(k$site_calibration) <= bar[["bias"]] & abs(k$sample_bias) <= bar[["bias"]]
+  expect_true(all(within[k$meets]))
+  expect_identical(k$meets, k$estimates_meet & k$states_meet)
+  expect_equal(k$mean - f$psi, k$bias)
+  # a survey inside the rule that does not meet what a standard design is held to is what the
+  # article's section is about
+  expect_true(any(k$in_rule & !k$meets))
 })
-
