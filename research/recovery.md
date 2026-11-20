@@ -367,7 +367,7 @@ random draw, so a fit stays the same fit.
 
 **Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`, first logged in
 `data-raw/logs/recovery_run/20261117_02_recovery_run_occupancy.txt` and byte for byte the same
-from the run the table above names); the probe's code and
+from the run the table at the head of "## Occupancy" names); the probe's code and
 output are in #20's findings, archived under `planning/archive/` with issue 20.
 
 ### Goodness of fit

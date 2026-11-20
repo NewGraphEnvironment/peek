@@ -74,6 +74,8 @@ The verdict is in `research/recovery.md`: "Outside it", `split`, and the table a
 `data-raw/logs/recovery_run/20261118_*`: the fit-by-fit comparisons of the three designs
 (`_recovery_run-fits_occupancy_*`, with `split`'s two outputs), the logged run
 (`_recovery_run_occupancy.txt`) and the mutation table (`_recovery_mutate_occupancy.txt`).
+The two `20261118_02_*` files there are not this issue's: they are #21's first run and
+mutation table, given those names when `main` was merged into its branch.
 The plan review and the four rounds of the branch review are `review-35.md` and
 `review-round1.md` to `review-round4.md` here.
 
