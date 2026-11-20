@@ -61,4 +61,8 @@ peek#11's branch because files both models' results depend on had changed: it re
 number in the CSVs.
 `20261118_02_recovery_run_multiscale.txt` is the multi-scale run made again after one design's
 description was corrected ("1 sample"), which is code the bundle is held to; it is the run the
-bundle and `research/recovery.md` are from.
+bundle and `research/recovery.md` were from until 2026-11-20.
+`20261120_recovery_run_occupancy.txt` and `20261120_recovery_run_multiscale.txt` are both models'
+runs made again on peek#11's branch once peek#35 was merged into it, since both changed the
+script the bundles are held to: every number in the CSVs came back as it was, and the bundles
+gained the machine they were made on.

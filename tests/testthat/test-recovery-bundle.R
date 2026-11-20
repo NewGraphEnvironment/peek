@@ -143,3 +143,37 @@ for (model in models) {
     expect_false(all(st$meets_rule))
   })
 }
+
+# The article's table of what more samples at a site buy is bundled by
+# data-raw/multiscale_samples.R, and held to the code the same two ways.
+test_that("the samples bundle was built from the multi-scale fit and its script as they are now", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  path <- file.path(root, "inst", "vignette-data", "samples_multiscale.rds")
+  expect_true(file.exists(path))
+  bundle <- readRDS(path)
+  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+  # after a change to either, run data-raw/multiscale_samples.R again
+  expect_identical(peek:::recovery_code_digest("multiscale", root), bundle$digest)
+  expect_identical(unname(tools::md5sum(file.path(root, "data-raw", "multiscale_samples.R"))), bundle$script)
+})
+
+test_that("the samples bundle says where it came from, and holds each kind of survey to the rule and the bar", {
+  path <- system.file("vignette-data", "samples_multiscale.rds", package = "peek")
+  skip_if(!nzchar(path), "no bundle installed")
+  bundle <- readRDS(path)
+  expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
+  expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
+  expect_named(bundle$built$machine, names(peek:::recovery_machine()))
+  expect_identical(bundle$rule, peek:::recovery_rule_multiscale)
+  expect_identical(bundle$bar, peek:::recovery_bar)
+  k <- bundle$kinds
+  expect_gt(nrow(k), 0)
+  expect_false(anyNA(k))
+  expect_gte(min(k$n), 2000)
+  within <- abs(k$mean - bundle$facts$psi) <= bundle$bar[["bias"]] & k$coverage >= bundle$bar[["coverage"]]
+  expect_identical(k$meets_bar, within)
+  # a survey inside the rule that misses the bar is what the article's section is about
+  expect_true(any(k$in_rule & !k$meets_bar))
+})
+

@@ -56,3 +56,14 @@
 - The full mutation table at `801745d`, 19:06:43Z to 22:13:38Z: 323 of 323 noticed; 263 of 272 tests turned red; the 9 that did not are the seven `research/recovery.md` gives reasons for, multi-scale's same-seed test, and the 23-sample test that skips. Its paragraph is in `research/recovery.md`, "Each guard shown red"
 - `origin/main` had not moved at the archive (fetched 2026-11-18T22:15Z), so nothing was merged in
 - Archived, pushed, and opened as PR #43 (2026-11-18). The merge is the owner's
+
+## Session 2026-11-19 to 2026-11-20 (after the pull request was open)
+
+- The owner asked for three additions to the article on how many samples a site needs, for the article to be as easy to read as possible, and whether to write it in percent now (#45) or later. Done now, in this article only: it has not been published, and #45 then has one article to convert
+- `origin/main` had moved: #35's pull request (#41) merged. Merged into this branch (`8def7c9`), six conflicts, both sides kept; this branch's occupancy log of 2026-11-18 became `20261118_02_`. Both logged runs made again on the merged code (2026-11-20, 00:40Z to 01:20Z): every CSV came back as it was. `data-raw/recovery_tables.R`'s check that a bundle and the CSVs are of one run (#35) did not allow for a CSV holding two models' columns (#11): fixed, and shown red by hand both ways
+- **A survey inside the rule misses the bar.** `data-raw/multiscale_samples.R` (new, logged, 10,000 surveys a kind): two samples at every site put site detection at 0.808 against the rule's 0.8, and occupancy's bias is +0.039 at 35 sites, +0.033 at 40 and +0.020 at 60. Five samples a site with theta 0.3, the same site detection, are inside the bar. No recovery design sits there. The article and `research/recovery.md` say so; the rule is not changed, which is the owner's
+- A first probe of 1,000 surveys had put the 40-site figure at +0.021, inside noise of the bar; the 10,000 put it at +0.033. Kept as it happened
+- The article: shares as percents, a gap as the truth beside the average estimate, a section "How many samples does a site need?", the goodness-of-fit paragraph as a list, sites that share water named as not tried. Rendered words 3,751 to 4,699
+- Review round 5 (`review-round5.md`, spawned 00:39Z, 18 minutes): every converted number is the quantity it was. 8 findings, 4 of them statements the page contradicted. The one that changed the design: the article simulated 500 of the surveys the script logs at 10,000, so two numbers stood for one survey (52% and 53.3%). The script now writes `inst/vignette-data/samples_multiscale.rds`, the article reads it and simulates nothing for that section, and two tests hold the bundle to the code's digest and the script's
+- Not done, waiting on the owner: the mutation table on the merged code (327 rows), which waits on whether #42 merges before this
+

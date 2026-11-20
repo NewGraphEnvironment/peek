@@ -11,7 +11,8 @@ vignette: >
 
 ```{r setup, include = FALSE}
 # The simulation results are bundled by data-raw/recovery_run.R (2,000 simulated surveys per
-# kind of survey); the worked examples below are simulated and fitted when this article is built.
+# kind of survey) and, for "How many samples does a site need?", by data-raw/multiscale_samples.R;
+# the worked examples below are simulated and fitted when this article is built.
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.align = "center", dpi = 150)
 options(digits = 3, width = 80)
 library(peek)
@@ -85,8 +86,9 @@ stopifnot(
   identical(names(rule), c("sites", "psi_low", "psi_high", "theta_low", "theta_high", "detected", "sample_detected",
                            "resampled"))
 )
-# A share is written as a percent: to one decimal where a truth and an average estimate differ
-# by less than one, whole otherwise. The code and what it prints keep decimals (0.6 is 60%).
+# A share is written as a percent. pct() prints it whole and pct1() to one decimal, for the
+# tables where a truth and its average estimate differ by less than one. The code and what it
+# prints keep decimals (0.6 is 60%).
 pct1 <- function(x) sprintf("%.1f%%", 100 * x)
 # the three quantities, in the words the article uses for them
 quantity <- c(psi = "Occupancy", theta = "DNA in a sample", p = "Detection in a replicate")
@@ -130,7 +132,8 @@ stopifnot(
   low_psi$bias > 0.02, flag("low_p") > 0.1, flag("low_p") < 0.4,
   # "surveys that pass the checks and still run high": occupancy among the fits with no failed check
   low_psi$bias_rest > 0.02, pct(low_psi$truth) != pct(low_psi$average),
-  rule[["resampled"]] == 0.5
+  # the range as the answer gives it: half the sites sampled twice, one floor for both detections
+  rule[["resampled"]] == 0.5, rule[["detected"]] == rule[["sample_detected"]]
 )
 ```
 
@@ -139,10 +142,14 @@ inside its range, the estimates come out right on average. Over `r reps` simulat
 each kind, the widest gap between a truth and the average estimate is
 `r tolower(quantity[[widest$parameter]])` of `r pct1(widest$truth)` estimated at
 `r pct1(widest$average)`. The interval around each estimate is built to hold the truth in 95%
-of surveys, and holds it in `r floor(100 * cover_lo)`% to `r ceiling(100 * cover_hi)`%. The
-range is a survey of at least `r say(rule[["sites"]])` sites, at least half of them sampled
-twice or more, for a species at `r pct(rule[["psi_low"]])` to `r pct(rule[["psi_high"]])` of
-sites.
+of surveys, and holds it in `r floor(100 * cover_lo)`% to `r ceiling(100 * cover_hi)`%.
+
+The range is a survey of at least `r say(rule[["sites"]])` sites, at least half of them sampled
+twice or more; a species at `r pct(rule[["psi_low"]])` to `r pct(rule[["psi_high"]])` of sites,
+with its DNA in `r pct(rule[["theta_low"]])` to `r pct(rule[["theta_high"]])` of the samples
+taken where it is; and enough replicates and samples that a sample carrying the DNA shows it,
+and a site holding the species gives a positive, at least `r pct(rule[["detected"]])` of the
+time.
 
 Outside that range it breaks in three ways. A check catches the first every time and the other
 two some of the time.
@@ -352,9 +359,9 @@ asks <- c(
   optimiser = "Did the search for the best-fitting values finish?",
   hessian = "Do the data pin the estimates down, or would very different values fit as well?",
   standard_errors = "Could an uncertainty be worked out for every estimate?",
-  `boundary psi` = "Is occupancy stuck at 0 or 1?",
-  `boundary theta` = "Is DNA in a sample stuck at 0 or 1?",
-  `boundary p` = "Is detection in a replicate stuck at 0 or 1?",
+  `boundary psi` = "Is occupancy stuck at 0% or 100%?",
+  `boundary theta` = "Is DNA in a sample stuck at 0% or 100%?",
+  `boundary p` = "Is detection in a replicate stuck at 0% or 100%?",
   sites_with_detection = "Was any replicate positive at any site?",
   sites_resampled = "Was any site sampled more than once?",
   samples_replicated = "Was any sample run more than once?",
@@ -419,7 +426,7 @@ stopifnot(
 a table with one row per site, and a replicate covariate an array shaped like the results. A
 fit with a covariate comes back with one more check for the number that has it,
 `boundary_fitted`, which asks the boundary question of every sample and not only of the
-estimate at the mean of the covariate: is any fitted value stuck at 0 or 1?
+estimate at the mean of the covariate: is any fitted value stuck at 0% or 100%?
 
 Two ways of testing one sample are two replicates with a covariate that says which is which.
 Here each sample is tested once by each of two assays, one that shows the DNA 80% of the time
@@ -789,107 +796,103 @@ all 100 fit equally well. A second sample at a site is what separates them. Wher
 from one site often disagree, samples miss, and the species is at more sites than the
 positives show. Where they nearly always agree, samples seldom miss.
 
-```{r samples-sim, include = FALSE}
-# What more samples at a site buy, simulated and fitted when this article is built: surveys of
-# 40 sites and 3 replicates, occupancy 50% and detection in a replicate 60%, with 2, 3 or 5
-# samples at every site, or 3 at some sites and 1 at the rest. `several` is how many of the 40
-# sites have the 3.
-samples_reps <- 500
+```{r samples-guards, include = FALSE}
+# What more samples at a site buy: measured by data-raw/multiscale_samples.R, which simulates
+# and fits each kind of survey and bundles the result with the values the surveys share, the
+# rule and the bar. The rows used here are the surveys of 40 sites; `several` is how many of
+# them have three samples where the rest have one.
+sb <- readRDS(system.file("vignette-data", "samples_multiscale.rds", package = "peek"))
+shared <- sb$facts
 samples_sites <- 40
 several <- 12
-kinds_of_site <- list(
-  two = 2, three = 3, five = 5, mixed = c(rep(3, several), rep(1, samples_sites - several))
-)
-samples_cell <- function(kind, theta) {
-  r <- vapply(seq_len(samples_reps), function(seed) {
-    set.seed(seed)
-    survey <- pk_sim_multiscale(samples_sites, kinds_of_site[[kind]], 3, psi = 0.5, theta = theta, p = 0.6)
-    fitted <- pk_fit_multiscale(survey, nsim = 0)
-    occupancy <- fitted$estimates[fitted$estimates$parameter == "psi", ]
-    c(occupancy$estimate, any(!fitted$diagnostics$pass, na.rm = TRUE), is.na(occupancy$lower))
-  }, numeric(3))
-  data.frame(
-    kind = kind, theta = theta, average = mean(r[1, ]), low = unname(stats::quantile(r[1, ], 0.05)),
-    high = unname(stats::quantile(r[1, ], 0.95)), flagged = mean(r[2, ]), no_interval = mean(r[3, ])
-  )
+kind <- function(samples, theta, some = NA) {
+  k <- sb$kinds[sb$kinds$sites == samples_sites & sb$kinds$theta == theta & sb$kinds$samples == samples, ]
+  out <- k[if (is.na(some)) k$several == k$sites else k$several == some, ]
+  stopifnot(nrow(out) == 1)
+  out
 }
-by_samples <- do.call(rbind, lapply(c(0.6, 0.3), function(theta) {
-  do.call(rbind, lapply(names(kinds_of_site), samples_cell, theta = theta))
-}))
-by_samples$width <- by_samples$high - by_samples$low
-cell <- function(kind, theta) by_samples[by_samples$kind == kind & by_samples$theta == theta, ]
-# a site that holds the species gives a positive this often, with 2 samples that carry the DNA 60% of the time
-site2 <- 1 - (1 - 0.6 * (1 - 0.4^3))^2
+kinds_of_site <- function(theta) {
+  list(two = kind("2", theta), three = kind("3", theta), five = kind("5", theta),
+       some = kind("3/1", theta, several))
+}
+most <- kinds_of_site(0.6)
+few <- kinds_of_site(0.3)
+by_samples <- do.call(rbind, c(most, few))
+spread <- function(k) k$q95 - k$q05
 stopifnot(
-  nrow(by_samples) == 8, !anyNA(by_samples), several < samples_sites / 2,
-  # the survey with 2 samples and DNA in 60% of them is inside the range tested, at its edge
-  samples_sites >= rule[["sites"]], site2 >= rule[["detected"]], site2 < rule[["detected"]] + 0.02,
-  # more samples narrow the estimates: markedly from two to three; from three to five, little
-  # where DNA is in most samples and much where it is in few
-  cell("three", 0.6)$width < 0.8 * cell("two", 0.6)$width, cell("five", 0.6)$width > 0.8 * cell("three", 0.6)$width,
-  cell("three", 0.3)$width < cell("two", 0.3)$width, cell("five", 0.3)$width < 0.8 * cell("three", 0.3)$width,
-  # two samples and DNA in few: the average runs high and many fits fail a check
-  cell("two", 0.3)$average > 0.55, cell("two", 0.3)$flagged > 0.15, cell("five", 0.3)$flagged < 0.02,
-  abs(cell("five", 0.3)$average - 0.5) < 0.03, abs(cell("three", 0.6)$average - 0.5) < 0.02,
-  cell("three", 0.6)$flagged < 0.01,
-  # and nearly every fit that fails one reports no interval for occupancy
-  cell("two", 0.3)$no_interval > 0.9 * cell("two", 0.3)$flagged,
-  # three samples at some sites and one at the rest: readable where most samples carry the DNA,
-  # less sharply than two samples at every site; not where few carry it
-  cell("mixed", 0.6)$flagged < 0.1, abs(cell("mixed", 0.6)$average - 0.5) < 0.05,
-  cell("mixed", 0.6)$width > cell("two", 0.6)$width, cell("mixed", 0.3)$flagged > 0.2,
-  # the survey at the edge of the range: a wider gap than any survey held to the bar
-  cell("two", 0.6)$average - 0.5 > abs(widest$bias), pct(cell("two", 0.6)$average) != "50%"
+  identical(sb$bar, b$bar), identical(sb$rule, b$rule), all(by_samples$n >= 2000),
+  # the bar, as the script holds each kind of survey to it
+  identical(
+    by_samples$meets_bar,
+    abs(by_samples$mean - shared$psi) <= b$bar[["bias"]] & by_samples$coverage >= b$bar[["coverage"]]
+  ),
+  # which rows meet it: three and five samples where most carry the DNA, five where few do
+  identical(by_samples$meets_bar, c(FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, FALSE)),
+  # more samples narrow the estimates: markedly from two to three, and little from three to five,
+  # where most samples carry the DNA
+  spread(most$three) < 0.8 * spread(most$two), spread(most$five) > 0.8 * spread(most$three),
+  # two samples and DNA in few: many fits fail a check, nearly all of those with no interval
+  few$two$flagged > 0.15, few$two$no_interval > 0.9 * few$two$flagged,
+  # three samples at some sites and one at the rest: fewer samples than two at every site,
+  # outside the range, and near the bar only where most samples carry the DNA
+  most$some$total < most$two$total, most$some$resampled < rule[["resampled"]], !most$some$in_rule,
+  abs(most$some$mean - shared$psi) < 0.03, most$some$flagged < 0.05, few$some$flagged > 0.2,
+  # two samples where most carry the DNA: inside the range, at its floor on site detection, and
+  # a wider gap than any survey held to the bar
+  most$two$in_rule, most$two$site_detection < rule[["detected"]] + 0.02,
+  most$two$mean - shared$psi > abs(widest$bias)
 )
-samples_two <- 2 * samples_sites
-samples_mixed <- sum(kinds_of_site$mixed)
-stopifnot(samples_mixed < samples_two)
 ```
 
 The table below has what a second, a third and a fifth sample buy, and what a survey gets
-where only some sites have more than one. Each row is `r format(samples_reps, big.mark = ",")`
-simulated surveys of `r samples_sites` sites with 3 replicates of each sample, a species at 50%
-of sites and replicates that show the DNA 60% of the time.
+where only some sites have more than one. Every row is a survey of `r samples_sites` sites with
+`r shared$replicates` replicates of each sample, a species at `r pct(shared$psi)` of sites and
+replicates that show the DNA `r pct(shared$p)` of the time, simulated at least
+`r format(min(by_samples$n), big.mark = ",")` times. The last column holds each row to the bar
+of the earlier table: an average within `r 100 * b$bar[["bias"]]` of the truth, and intervals
+that hold it in at least `r pct(b$bar[["coverage"]])` of surveys.
 
 ```{r table-samples, echo = FALSE}
-kind_words <- c(
-  two = "2", three = "3", five = "5",
-  mixed = sprintf("3 at %s sites, 1 at the other %s", several, samples_sites - several)
-)
 knitr::kable(
   data.frame(
     carry = ifelse(duplicated(by_samples$theta), "", pct(by_samples$theta)),
-    samples = unname(kind_words[by_samples$kind]), average = pct(by_samples$average),
-    between = paste(pct(by_samples$low), "to", pct(by_samples$high)), flagged = pct(by_samples$flagged)
+    samples = ifelse(
+      by_samples$samples == "3/1",
+      sprintf("3 at %s sites, 1 at the other %s", by_samples$several, by_samples$sites - by_samples$several),
+      by_samples$samples
+    ),
+    average = pct1(by_samples$mean),
+    between = paste(pct(by_samples$q05), "to", pct(by_samples$q95)), flagged = pct(by_samples$flagged),
+    meets = ifelse(by_samples$meets_bar, "yes", "no")
   ),
   row.names = FALSE,
   col.names = c("Samples that carry the DNA", "Samples at a site", "Average estimate of occupancy",
-                "Nine surveys in ten estimate", "Fits with a failed check"),
-  align = "rlrrr",
+                "Nine surveys in ten estimate", "Fits with a failed check", "Meets the bar"),
+  align = "rlrrrc",
   caption = paste0(
-    "Occupancy estimated from surveys that differ only in the samples taken at a site, each simulated ",
-    format(samples_reps, big.mark = ","), " times when this article was built. The truth is 50% in every row."
+    "Occupancy estimated from surveys that differ in the samples taken at a site and in how many of them carry ",
+    "the DNA. The truth is ", pct(shared$psi), " in every row."
   )
 )
 ```
 
-Where most samples carry the DNA, a third sample narrows the estimates markedly and a fifth
-adds little. Where few carry it, two samples a site are too few: the average estimate runs
-well above the truth, and `r pct(cell("two", 0.3)$flagged)` of the fits come back with a failed
-check and, nearly every time, no interval for occupancy. Three samples are better, and five
-are what it takes.
+Where most samples carry the DNA, a third sample narrows the estimates markedly and brings the
+survey inside the bar, and a fifth adds little. Where few carry it, it takes five. Two samples
+a site there leave `r pct(few$two$flagged)` of fits with a failed check and, nearly every
+time, no interval for occupancy.
 
 Not every site needs the extra samples. With three samples at `r several` of the
 `r samples_sites` sites and one at the rest, the sites with three show how often a sample
 misses, and the fit uses that at the sites with one. Where most samples carry the DNA, that
-survey can be read, less sharply than one with two samples at every site, which takes
-`r samples_two` samples against `r samples_mixed`. Where few carry it, it cannot.
+survey comes close to the bar, with an average of `r pct1(most$some$mean)`, on
+`r most$some$total` samples against the `r most$two$total` of two at every site. Where few
+carry it, it does not, and `r pct(few$some$flagged)` of its fits fail a check.
 
 The first row is a survey inside the range tested, at its edge: two samples give a site that
-holds the species a positive `r pct(site2)` of the time, against the rule's
-`r pct(rule[["detected"]])`. Its average estimate is `r pct(cell("two", 0.6)$average)` against
-a true 50%, a wider gap than any survey in the table of "How close does it come?". The edges
-of the range were tested less than its middle.
+holds the species a positive `r pct(most$two$site_detection)` of the time, against the rule's
+`r pct(rule[["detected"]])`. Its average estimate is `r pct1(most$two$mean)` against a true
+`r pct(shared$psi)`, outside the bar and a wider gap than any survey in the table of "How close
+does it come?". The edges of the range were tested less than its middle.
 
 ### What does the goodness-of-fit check see?
 
@@ -940,7 +943,8 @@ the bar.
 ## Data and software
 
 - **Data.** Every survey in this article is simulated by `pk_sim_multiscale()`. The simulation
-  results were built on `r substr(b$built$date, 1, 10)`.
+  results were built on `r substr(b$built$date, 1, 10)`, and those of "How many samples does a
+  site need?" on `r substr(sb$built$date, 1, 10)`.
 - **Software.** The R package `peek` [@peek] and, for the figures,
   [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2].
 

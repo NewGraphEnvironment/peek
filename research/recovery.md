@@ -1,6 +1,6 @@
 # What each model is measured to do on simulated surveys
 
-**Verified:** 2026-11-18 (multi-scale occupancy; occupancy's tables re-run that day and unchanged from 2026-11-16) ·
+**Verified:** 2026-11-20 (both models' logged runs made again after #35's merge into #11's branch, every table unchanged) ·
 **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #23 (a penalised fit); #11
 (multi-scale occupancy); #12 to #14 add their models; #31 the bootstrap interval; #35 (the machine a logged run
@@ -10,8 +10,9 @@ records, and why `split` differs between two); #40 (a search that stops short) �
 `recovery_penalised.csv`; the tables
 below are written from those by `data-raw/recovery_tables.R`, and one, of where the logged run was made, from the
 run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line each and compares two machines';
-`data-raw/multiscale_time.R` for fit times · **Log:**
-`data-raw/logs/recovery_run/*_occupancy*.txt`, `*_multiscale.txt`, `data-raw/logs/multiscale_time/` · **Status:**
+`data-raw/multiscale_time.R` for fit times; `data-raw/multiscale_samples.R` for surveys at the rule's floors · **Log:**
+`data-raw/logs/recovery_run/*_occupancy*.txt`, `*_multiscale.txt`, `data-raw/logs/multiscale_time/`,
+`data-raw/logs/multiscale_samples/` · **Status:**
 occupancy and multi-scale occupancy measured and inside the bar on every standard design; three models to come.
 
 ## What was decided
@@ -60,8 +61,8 @@ records it:
 <!-- table: occupancy built -->
 | the logged run | value |
 |---|---|
-| commit | `dda8c19` |
-| date | 2026-11-18T17:35:33Z |
+| commit | `5d87193` |
+| date | 2026-11-20T00:56:52Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -729,6 +730,24 @@ protocol planned: at least 35 sites; psi from 0.3 to 0.7; theta from 0.1 to 0.9;
 of at least 0.8 that the samples and replicates taken at a site detect the species where it is;
 at least 0.8 that a sample's replicates show DNA that is in it; and at least half the sites
 with two or more samples.
+
+The logged run every table in this section is from, as its bundle records it:
+
+<!-- table: multiscale built -->
+| the logged run | value |
+|---|---|
+| commit | `94e3e71` |
+| date | 2026-11-20T01:20:04Z |
+| surveys a design | 2000 |
+| seed | 20261115 |
+| R | R version 4.5.2 (2025-10-31) |
+| unmarked | 1.5.2 |
+| platform | aarch64-apple-darwin20 |
+| os | macOS Tahoe 26.6.2 |
+| cpu | Apple M4 Max |
+| blas | /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib |
+| lapack | /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 |
+<!-- end table -->
 
 <!-- table: multiscale list -->
 | design | kind | what survey it is |

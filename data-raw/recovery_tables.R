@@ -66,6 +66,11 @@ tables <- list(
     # those files is held to the bundle here, so the machine named made the numbers beside it.
     one_run <- function(x, recorded) {
       recorded <- recorded[recorded$model == model, , drop = FALSE]
+      # A CSV holds every model's columns (peek#11): one this model has no value for is blank
+      # in its rows, and is not in its bundle.
+      others <- setdiff(names(recorded), names(x))
+      if (!all(names(x) %in% names(recorded)) || !all(is.na(unlist(recorded[others])))) return(FALSE)
+      recorded <- recorded[names(x)]
       identical(dim(x), dim(recorded)) && identical(names(x), names(recorded)) &&
         all(vapply(names(x), function(k) {
           u <- x[[k]]
