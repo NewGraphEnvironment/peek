@@ -77,9 +77,9 @@ day or a week of effort is, and what one visit is.</p>
 </h2>
 <p>One table, the same for every kind of survey. Each row says what one
 stretch of looking found for one taxon. The survey used here is
-simulated: 60 sites with a camera at each for 8 weeks, where deer hold a
-site with probability 0.6 and a week at a site that holds them detects
-them with probability 0.3. Because it is simulated, the history it was
+simulated: 60 sites with a camera at each for 8 weeks, where deer have a
+60% chance of holding a site and a week at a site that holds them a 30%
+chance of detecting them. Because it is simulated, the history it was
 drawn from is known, and the last step can be checked against it.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_records_check.html">pk_records_check</a></span><span class="op">(</span><span class="va">records</span><span class="op">)</span></span>
@@ -164,7 +164,8 @@ week. A week with a point in it is a 1 in that site’s history, a week
 with only a grey bar a 0, and a week with a pale bar or none an NA.
 </p>
 </div>
-<p>The history goes straight into a fit:</p>
+<p>The history goes straight into a fit, which writes a share as a
+decimal, 60% as 0.6:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_fit_occupancy.html">pk_fit_occupancy</a></span><span class="op">(</span><span class="va">history</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">estimates</span></span>
@@ -188,7 +189,7 @@ Repeat Visits</a>.</p>
 <span><span class="co">#&gt; 1       psi    0.726 0.0654 0.582 0.835</span></span>
 <span><span class="co">#&gt; 2         p    0.522 0.0441 0.436 0.607</span></span></code></pre></div>
 <p>The same records cut into fortnights give four visits where there
-were eight, and a detection probability of 0.52 where it was 0.31: a
+were eight, and a detection probability of 52% where it was 31%: a
 fortnight is more likely to detect deer than a week. Detection
 probability is always per visit, so it is reported with the visit’s
 length.</p>

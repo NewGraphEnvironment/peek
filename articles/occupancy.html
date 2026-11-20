@@ -77,30 +77,53 @@ both from repeat visits to each site. It also returns
 one yes-or-no question about whether something looks wrong, such as
 whether the species was detected at any site, and passes or fails. Their
 statistical name is <strong>diagnostics</strong>.</p>
-<p><strong>The answer.</strong> Both numbers are shares between 0 and 1.
-On simulated surveys of at least 60 sites, for a species that is neither
-rare nor nearly everywhere, with enough visits, the estimates land
-within 0.008 of the truth on average. The interval around each estimate
-is built to hold the truth 95 times in 100, and holds it 94 to 97 times.
-Outside that range the estimate of occupancy runs high. A check flags it
-when detection is too low for the visits made. Of the eight checks run
-on these surveys, none flags a small survey or a rare species, and none
-reliably flags a species that moves between visits. The figure below
-shows occupancy for each kind of survey tried.</p>
+<p><strong>Does it find what was there?</strong> To find out, surveys
+where the truth is known were simulated, 2,000 of each kind, and every
+one was fitted. The answer depends on the survey:</p>
+<ul>
+<li>
+<strong>On surveys of at least 60 sites, with the species at 30% to
+70% of them and enough visits that a site holding it shows it at least
+80% of the time, fitted with a model that matches how they were drawn,
+the estimates are right on average.</strong> The farthest, occupancy in
+the survey called “Many visits, weak detection” in the figure below,
+averages 50.7% where the truth is 50.0%. The intervals, built to hold
+the truth in 95% of surveys, hold it in 94% to 97%.</li>
+<li>
+<strong>On the other surveys tried, the estimate of occupancy, where
+there is one, is off, most often high.</strong> They are a survey of 20
+sites; a species at 10% of sites, looked for on 3 visits with detection
+of 30%; detection of 10% with 3 visits; and surveys fitted with a model
+that does not match how they were drawn: a species that moves between
+visits, detection that falls from pass to pass, and a covariate that
+splits the sites.</li>
+<li>
+<strong>The checks flag only some of those.</strong> They flag 28%
+of the fits with detection of 10% on 3 visits, 2% of the small survey’s
+and of the rare species’, 12% where the species moves between visits,
+under 1% where detection falls from pass to pass, and every fit where a
+covariate splits the sites. A fit can pass every check run and still be
+off.</li>
+</ul>
+<p>The figure below sets each kind of survey’s average estimate of
+occupancy beside its truth.</p>
 <div class="figure" style="text-align: center">
-<img src="occupancy_files/figure-html/fig-bias-1.png" class="r-plt" alt='How far the estimate of occupancy lands from the truth, on average over 2,000 simulated surveys of each kind. +0.1 is an estimate ten percentage points too high. Each point is one kind of survey. The three points for surveys with covariates are, from the top, occupancy at an elevation one standard deviation below the mean, at the mean and one above it. The two for a species that moves between visits are the same estimate held against two different truths, named beside them. The shaded band is within 0.02 of the truth, and the line is zero. Blue points are surveys inside the range tested, fitted with a model whose assumptions they meet. Red points are surveys outside that range, or ones that break an assumption. "How close does it come?" and "Where does it break?" describe each kind.' width="900"><p class="caption">
-How far the estimate of occupancy lands from the truth, on average over
-2,000 simulated surveys of each kind. +0.1 is an estimate ten percentage
-points too high. Each point is one kind of survey. The three points for
-surveys with covariates are, from the top, occupancy at an elevation one
-standard deviation below the mean, at the mean and one above it. The two
-for a species that moves between visits are the same estimate held
-against two different truths, named beside them. The shaded band is
-within 0.02 of the truth, and the line is zero. Blue points are surveys
-inside the range tested, fitted with a model whose assumptions they
-meet. Red points are surveys outside that range, or ones that break an
-assumption. “How close does it come?” and “Where does it break?”
-describe each kind.
+<img src="occupancy_files/figure-html/fig-estimates-1.png" class="r-plt" alt='The estimate of occupancy beside the truth, for each kind of survey: the open circle is the truth and the filled dot the average estimate over 2,000 simulated surveys, and the line joins them. The longer the line, the farther the estimates land from the truth on average. The survey with a covariate that splits the sites has no row: occupancy there is 0% or 100% at every site, so there is no estimate of it to set against a truth. The three rows for surveys with covariates are, from the top, occupancy at an elevation one standard deviation below the mean, at the mean and one above it. The two for a species that moves between visits are the same estimate held against two truths: from the top, the share of sites holding it at any one visit and the share it used at some point in the survey. Blue marks are surveys that meet the conditions in the answer, fitted with a model that matches how they were drawn. Red marks are the other surveys tried. "How close does it come?" and "Where does it break?" describe each kind.' width="900"><p class="caption">
+The estimate of occupancy beside the truth, for each kind of survey: the
+open circle is the truth and the filled dot the average estimate over
+2,000 simulated surveys, and the line joins them. The longer the line,
+the farther the estimates land from the truth on average. The survey
+with a covariate that splits the sites has no row: occupancy there is 0%
+or 100% at every site, so there is no estimate of it to set against a
+truth. The three rows for surveys with covariates are, from the top,
+occupancy at an elevation one standard deviation below the mean, at the
+mean and one above it. The two for a species that moves between visits
+are the same estimate held against two truths: from the top, the share
+of sites holding it at any one visit and the share it used at some point
+in the survey. Blue marks are surveys that meet the conditions in the
+answer, fitted with a model that matches how they were drawn. Red marks
+are the other surveys tried. “How close does it come?” and “Where does
+it break?” describe each kind.
 </p>
 </div>
 <div class="section level2">
@@ -158,9 +181,9 @@ were seen are most probable, with the R package <a href="https://ecoverseR.githu
 visit: 1 for a detection, 0 for none, and <code>NA</code> for a visit
 that was not made. <code><a href="../reference/pk_sim_occupancy.html">pk_sim_occupancy()</a></code> draws such a table
 for a survey where the truth is known. Here it is 100 sites visited 5
-times, where each site has a 6 in 10 chance of holding the species
-(<code>psi</code>) and each visit a 3 in 10 chance of finding it there
-(<code>p</code>):</p>
+times, where each site has a 60% chance of holding the species
+(<code>psi</code>) and each visit a 30% chance of finding it there
+(<code>p</code>). The code writes a share as a decimal, 60% as 0.6:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_sim_occupancy.html">pk_sim_occupancy</a></span><span class="op">(</span>n_site <span class="op">=</span> <span class="fl">100</span>, n_visit <span class="op">=</span> <span class="fl">5</span>, psi <span class="op">=</span> <span class="fl">0.6</span>, p <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
@@ -170,19 +193,16 @@ times, where each site has a 6 in 10 chance of holding the species
 <span><span class="co">#&gt; [2,]    0    0    0    0    0</span></span>
 <span><span class="co">#&gt; [3,]    0    0    0    1    0</span></span>
 <span><span class="co">#&gt; [4,]    0    0    0    0    0</span></span></code></pre></div>
-<p>A chance of 6 in 10 for each site put the species at 57 of the 100 in
-this draw. It was detected at 45. At the other 12 it was present and all
-5 visits missed it, as the figure below shows.</p>
+<p>A 60% chance for each site put the species at 57 of the 100 in this
+draw. It was detected at 45. At the other 12 it was present and all 5
+visits missed it, as the figure below shows.</p>
 <div class="figure" style="text-align: center">
-<img src="occupancy_files/figure-html/fig-history-1.png" class="r-plt" alt="One simulated survey: 100 sites (rows) visited 5 times (columns). Because it is simulated, the truth behind each visit is known, which a real survey never shows. Dark cells are detections. Mid-blue cells are visits that missed the species at a site where another visit found it. The orange band is the 12 sites where the species was present and no visit found it. Pale cells, at the bottom, are sites without the species. Sites with more detections are nearer the top. A survey records only the dark cells." width="900"><p class="caption">
-One simulated survey: 100 sites (rows) visited 5 times (columns).
-Because it is simulated, the truth behind each visit is known, which a
-real survey never shows. Dark cells are detections. Mid-blue cells are
-visits that missed the species at a site where another visit found it.
-The orange band is the 12 sites where the species was present and no
-visit found it. Pale cells, at the bottom, are sites without the
-species. Sites with more detections are nearer the top. A survey records
-only the dark cells.
+<img src="occupancy_files/figure-html/fig-history-1.png" class="r-plt" alt="One simulated survey of 100 sites, each visited 5 times. The bars count the sites by how many of their 5 visits found the species, from none to all 5. At none, orange is the sites that held the species and every visit missed: a real survey cannot tell them from the grey sites without it." width="900"><p class="caption">
+One simulated survey of 100 sites, each visited 5 times. The bars count
+the sites by how many of their 5 visits found the species, from none to
+all 5. At none, orange is the sites that held the species and every
+visit missed: a real survey cannot tell them from the grey sites without
+it.
 </p>
 </div>
 <p>The fit takes the table of detections and nothing else:</p>
@@ -194,13 +214,13 @@ only the dark cells.
 <span><span class="co">#&gt; 2         p    0.306 0.0370 0.238 0.383</span></span></code></pre></div>
 <p>Each row is an estimate, its standard error (how much the estimate
 would move from one survey to the next) and the two ends of its 95%
-confidence interval, which is built to hold the truth in 95 surveys of
-100. With covariates, described below, a row is the value at the mean of
-the covariates. The estimate of occupancy, 0.54, is well above the 0.45
-of sites with a detection, and its interval holds the 0.6 the survey was
-drawn from. It is still below 0.6: one survey’s estimate carries that
+confidence interval, which is built to hold the truth in 95% of surveys.
+With covariates, described below, a row is the value at the mean of the
+covariates. The estimate of occupancy, 54%, is well above the 45% of
+sites with a detection, and its interval holds the 60% the survey was
+drawn from. It is still below 60%: one survey’s estimate carries that
 survey’s luck, which is what the next section measures. The interval for
-detection holds the true 0.3.</p>
+detection holds the true 30%.</p>
 <p>The checks come back with the fit, in <code>fit$diagnostics</code>.
 Each asks one question:</p>
 <table class="table">
@@ -235,12 +255,12 @@ estimate?</td>
 </tr>
 <tr class="even">
 <td align="left"><code>boundary psi</code></td>
-<td align="left">Is occupancy stuck at 0 or 1?</td>
+<td align="left">Is occupancy stuck at 0% or 100%?</td>
 <td align="center">yes</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>boundary p</code></td>
-<td align="left">Is detection stuck at 0 or 1?</td>
+<td align="left">Is detection stuck at 0% or 100%?</td>
 <td align="center">yes</td>
 </tr>
 <tr class="even">
@@ -268,17 +288,17 @@ produced?</td>
 </table>
 <p>All nine pass here. A pass means the check found nothing against its
 limit. It does not show that an estimate is right: “Where does it
-break?” has surveys that pass every check and still run high. The last
-one, goodness of fit, simulates 199 surveys from the fit and fails when
-the real data fit worse than nearly all of them, a method called a
-<strong>parametric bootstrap</strong> <span class="citation">(<a href="#ref-mackenzie2004AssessingFit">MacKenzie and Bailey
-2004</a>)</span>. A check that fails does not stop the fit: the
+break?” has surveys that pass every check run on them and still run
+high. The last one, goodness of fit, simulates 199 surveys from the fit
+and fails when the real data fit worse than nearly all of them, a method
+called a <strong>parametric bootstrap</strong> <span class="citation">(<a href="#ref-mackenzie2004AssessingFit">MacKenzie and
+Bailey 2004</a>)</span>. A check that fails does not stop the fit: the
 estimates come back with the failure beside them, and printing the fit
 names the checks that failed. One failure changes what comes back. An
-estimate stuck at 0 or 1, called a <strong>boundary estimate</strong>,
-is where the search for the best-fitting values stopped, not a
-measurement, so the fit returns it with no standard error and no
-interval.</p>
+estimate stuck at 0% or 100%, called a <strong>boundary
+estimate</strong>, is where the search for the best-fitting values
+stopped, not a measurement, so the fit returns it with no standard error
+and no interval.</p>
 <p>Occupancy and detection can each depend on a covariate, such as
 elevation or the number of days a camera worked in a week. The
 covariates are given as formulas, and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns the
@@ -299,7 +319,7 @@ worked in the week, 1 to 7:</p>
 covariates comes back with one more check for occupancy and one for
 detection, <code>boundary_fitted</code>, which asks the boundary
 question of every site and visit and not only of the estimate at the
-mean of the covariates: is any fitted value stuck at 0 or 1?</p>
+mean of the covariates: is any fitted value stuck at 0% or 100%?</p>
 <p>A survey is most often asked a plainer question: was the species at a
 site where it was never detected? The fit answers it for every site.
 <code>fit2$states$site</code> has one row per site, with the probability
@@ -311,10 +331,10 @@ that the site holds the species given what its visits showed, called
 <span><span class="co">#&gt; 1    1    FALSE   0.0186 0.00819 0.00781 0.0437</span></span>
 <span><span class="co">#&gt; 2    2    FALSE   0.0256 0.01033 0.01153 0.0558</span></span>
 <span><span class="co">#&gt; 3    3    FALSE   0.0419 0.01514 0.02044 0.0839</span></span></code></pre></div>
-<p>A site with a detection has a probability of 1. At the 92 sites with
-none, eight empty visits leave every site less likely to hold the
+<p>A site with a detection has a probability of 100%. At the 92 sites
+with none, eight empty visits leave every site less likely to hold the
 species than its elevation alone suggests, and the figure shows by how
-much: 24 of them still have more than 1 chance in 10.</p>
+much: 24 of them still have more than a 10% chance.</p>
 <div class="figure" style="text-align: center">
 <img src="occupancy_files/figure-html/fig-states-1.png" class="r-plt" alt="The 92 sites of the survey above where the species was never detected, by elevation. The line is the fitted occupancy at that elevation, before any visit. Each point is the probability that the site holds the species after its eight empty visits, and the bar through it is its 95% interval. Points differ at one elevation because the cameras at each site worked a different number of days." width="900"><p class="caption">
 The 92 sites of the survey above where the species was never detected,
@@ -339,133 +359,141 @@ et al. 2019</a>)</span>:</p>
 <strong>Bias</strong> is how far the estimates land from the truth
 on average. Any one survey comes out a little high or a little low by
 chance. Over 2,000 surveys the chance cancels, and what is left is the
-method leaning one way. If the truth is 0.40 and the estimates average
-0.45, the bias is +0.05: five percentage points high.</li>
+method leaning one way: if the truth is 40% and the estimates average
+45%, the method leans high. The tables below put the truth and the
+average estimate side by side, so the bias is the distance between
+them.</li>
 <li>
 <strong>Coverage</strong> is the share of surveys whose 95% interval
 holds the truth. It should be near 95%. Well below that, the intervals
 claim more certainty than the data give; well above, they are wider than
 they need to be.</li>
 </ul>
-<p>The range tested is a rule about the survey, set before any result
-was seen: at least 60 sites, a species at 3 to 7 sites in 10, and enough
-visits that a site holding the species has at least an 8 in 10 chance of
-showing it <span class="citation">(<a href="#ref-mackenzie2005DesigningOccupancy">MacKenzie and Royle
-2005</a>)</span>. That chance is 1 minus the chance that every visit
-misses: with a detection of 0.3, five visits give 1 - 0.7<sup>5</sup> =
-0.83. The surveys in the table below are inside the range. They are held
-to a bias within 0.02 (two percentage points) and a coverage of at least
-90%.</p>
-<table style="width:100%;" class="table">
-<caption>Surveys inside the range tested, each simulated 2,000 times.
+<p>The conditions in the answer above were set before any result was
+seen: at least 60 sites, a species at 30% to 70% of them, and enough
+visits that a site holding the species has at least an 80% chance of
+showing it. That chance is 100% less the chance that every visit misses:
+with a detection of 30%, each visit misses 70% of the time, all five
+miss about 17% of the time (70% of 70% of 70% of 70% of 70%), and so 83%
+of the sites holding the species show it. <span class="citation">MacKenzie and Royle (<a href="#ref-mackenzie2005DesigningOccupancy">2005</a>)</span> call this
+chance p*, and the most efficient designs they found generally reach 85%
+to 95%.</p>
+<p>The surveys in the table below meet those conditions, and each is
+held to two bars. The average estimate must sit within 2
+<strong>percentage points</strong> of the truth, a difference measured
+on the 0–100% scale: where the truth is 50% it must fall from 48% to
+52%, and where it is 15%, from 13% to 17%. That is not 2% of the truth,
+which at 50% would be 49% to 51%. And coverage must be at least 90%.</p>
+<table class="table">
+<caption>Surveys that meet the conditions, each simulated 2,000 times.
 Low and high elevation are one standard deviation below and above the
 mean.</caption>
 <colgroup>
-<col width="52%">
-<col width="28%">
-<col width="5%">
-<col width="6%">
+<col width="48%">
+<col width="26%">
+<col width="4%">
+<col width="13%">
 <col width="7%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Survey</th>
 <th align="left">Quantity</th>
 <th align="right">Truth</th>
-<th align="right">Bias</th>
+<th align="right">Average estimate</th>
 <th align="right">Coverage</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">Camera weeks: 100 sites, 8 visits</td>
 <td align="left">occupancy</td>
-<td align="right">0.50</td>
-<td align="right">0.000</td>
+<td align="right">50.0%</td>
+<td align="right">50.0%</td>
 <td align="right">95%</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
 <td align="left">detection</td>
-<td align="right">0.30</td>
-<td align="right">0.000</td>
+<td align="right">30.0%</td>
+<td align="right">30.0%</td>
 <td align="right">94%</td>
 </tr>
 <tr class="odd">
 <td align="left">PCR replicates: 175 water samples, 3 replicates
 each</td>
 <td align="left">occupancy</td>
-<td align="right">0.40</td>
-<td align="right">0.000</td>
+<td align="right">40.0%</td>
+<td align="right">40.0%</td>
 <td align="right">95%</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
 <td align="left">detection</td>
-<td align="right">0.70</td>
-<td align="right">-0.001</td>
+<td align="right">70.0%</td>
+<td align="right">69.9%</td>
 <td align="right">95%</td>
 </tr>
 <tr class="odd">
 <td align="left">Baited camera drops: 138 groups of 4 to 6 drops</td>
 <td align="left">occupancy</td>
-<td align="right">0.60</td>
-<td align="right">+0.001</td>
+<td align="right">60.0%</td>
+<td align="right">60.1%</td>
 <td align="right">95%</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
 <td align="left">detection</td>
-<td align="right">0.40</td>
-<td align="right">-0.001</td>
+<td align="right">40.0%</td>
+<td align="right">39.9%</td>
 <td align="right">94%</td>
 </tr>
 <tr class="odd">
 <td align="left">Many visits, weak detection: 60 sites, 12 visits</td>
 <td align="left">occupancy</td>
-<td align="right">0.50</td>
-<td align="right">+0.007</td>
+<td align="right">50.0%</td>
+<td align="right">50.7%</td>
 <td align="right">97%</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
 <td align="left">detection</td>
-<td align="right">0.15</td>
-<td align="right">-0.001</td>
+<td align="right">15.0%</td>
+<td align="right">14.9%</td>
 <td align="right">95%</td>
 </tr>
 <tr class="odd">
 <td align="left">With covariates: 150 sites, 8 visits, 10% of visits not
 made</td>
 <td align="left">occupancy, low elevation</td>
-<td align="right">0.27</td>
-<td align="right">-0.002</td>
+<td align="right">26.9%</td>
+<td align="right">26.7%</td>
 <td align="right">96%</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
 <td align="left">occupancy, mean elevation</td>
-<td align="right">0.50</td>
-<td align="right">+0.005</td>
+<td align="right">50.0%</td>
+<td align="right">50.5%</td>
 <td align="right">96%</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
 <td align="left">occupancy, high elevation</td>
-<td align="right">0.73</td>
-<td align="right">+0.007</td>
+<td align="right">73.1%</td>
+<td align="right">73.8%</td>
 <td align="right">96%</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
 <td align="left">detection, camera working 2 days</td>
-<td align="right">0.20</td>
-<td align="right">-0.001</td>
+<td align="right">20.0%</td>
+<td align="right">19.9%</td>
 <td align="right">94%</td>
 </tr>
 <tr class="odd">
 <td align="left"></td>
 <td align="left">detection, camera working 7 days</td>
-<td align="right">0.35</td>
-<td align="right">-0.001</td>
+<td align="right">34.7%</td>
+<td align="right">34.6%</td>
 <td align="right">95%</td>
 </tr>
 </tbody>
@@ -475,76 +503,95 @@ back with a failed check. Those fits run eight of the checks, and the
 survey with covariates the two more that covariates bring; the
 goodness-of-fit check is not run on them, and how often it rejects is
 measured apart, below.</p>
-<p>The answer to “was it here?” was held to the same bar on these
-surveys. At the sites with no detection, the probability the fit gives
-is on average within 0.017 of the value the true occupancy and detection
-give, its interval holds that value at 94% of a survey’s sites or more,
-and the probabilities are <strong>calibrated</strong>: the sites hold
-the species as often as the probabilities say, to within 0.017.</p>
+<p>The same simulations also tested the answer to “was it here?”. For
+each site with no detection, the fit gives the probability that the
+species was there anyway, and three things should hold. The probability
+should be close to what the true occupancy and detection give: at its
+farthest, in the survey called “Many visits, weak detection”, it
+averages 14.1% where the true values give 12.5%, within 2 percentage
+points as the estimates above are. Its interval should hold that value
+about as often as it claims: in each of these kinds of survey it does so
+at 93.6% or more of a survey’s sites with no detection, on average. And
+the probabilities should come true as often as they say, which is called
+being <strong>calibrated</strong>: in the same survey, the sites given
+14.1% on average held the species 12.4% of the time.</p>
 </div>
 <div class="section level2">
 <h2 id="where-does-it-break">Where does it break?<a class="anchor" aria-label="anchor" href="#where-does-it-break"></a>
 </h2>
-<p>Each row below is a survey outside the range, or one that breaks an
-assumption of the model. The last row is the one above it fitted
-correctly, for comparison.</p>
+<p>Each row below is a survey that misses at least one of the
+conditions, or one fitted with a model that does not match how it was
+drawn. The last row is the one above it fitted correctly, for
+comparison.</p>
 <table class="table">
-<caption>Surveys outside the range tested or with an assumption broken,
-each simulated 2,000 times. Bias and coverage are for occupancy. A fit
-that returns no interval counts as not holding the truth. Where the
-species moves between visits, the truth is the share of sites holding it
-at any one visit. A failed check is any of the checks these fits run,
-which is every one but goodness of fit.</caption>
+<caption>Surveys that miss a condition or are fitted with a model that
+does not match them, and in the last row the same surveys fitted with
+one that does, each simulated 2,000 times. Truth, average estimate and
+coverage are for occupancy. A fit that returns no interval counts as not
+holding the truth. Where the species moves between visits, the truth is
+the share of sites holding it at any one visit. A failed check is any of
+the checks these fits run, which is every one but goodness of
+fit.</caption>
 <colgroup>
-<col width="67%">
-<col width="11%">
-<col width="5%">
-<col width="15%">
+<col width="71%">
+<col width="3%">
+<col width="8%">
+<col width="4%">
+<col width="12%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Survey</th>
-<th align="right">Bias in occupancy</th>
+<th align="right">Truth</th>
+<th align="right">Average estimate</th>
 <th align="right">Coverage</th>
 <th align="right">Fits with a failed check</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">Low detection, few visits: 100 sites, 3 visits,
-detection 0.1</td>
-<td align="right">+0.122</td>
+detection 10%</td>
+<td align="right">50%</td>
+<td align="right">62%</td>
 <td align="right">64%</td>
 <td align="right">28%</td>
 </tr>
 <tr class="even">
 <td align="left">Small survey: 20 sites, 5 visits</td>
-<td align="right">+0.039</td>
+<td align="right">50%</td>
+<td align="right">54%</td>
 <td align="right">97%</td>
 <td align="right">2%</td>
 </tr>
 <tr class="odd">
-<td align="left">Rare species: occupancy 0.1, 175 sites, 3 visits</td>
-<td align="right">+0.030</td>
+<td align="left">Rare species: occupancy 10%, 175 sites, 3 visits,
+detection 30%</td>
+<td align="right">10%</td>
+<td align="right">13%</td>
 <td align="right">96%</td>
 <td align="right">2%</td>
 </tr>
 <tr class="even">
-<td align="left">Species moves between visits: whether it is at a site
-is drawn afresh before a visit with probability 0.3</td>
-<td align="right">+0.273</td>
+<td align="left">Species moves between visits: before each visit after
+the first, each site has a 30% chance of being drawn again as holding
+the species or not</td>
+<td align="right">50%</td>
+<td align="right">77%</td>
 <td align="right">3%</td>
 <td align="right">12%</td>
 </tr>
 <tr class="odd">
-<td align="left">Detection falling by pass (0.6, 0.4, 0.2), fitted as if
+<td align="left">Detection falling by pass (60%, 40%, 20%), fitted as if
 every pass had the same detection</td>
-<td align="right">+0.057</td>
+<td align="right">70%</td>
+<td align="right">76%</td>
 <td align="right">99%</td>
 <td align="right">0%</td>
 </tr>
 <tr class="even">
 <td align="left">The same surveys, fitted with a detection for each
 pass</td>
-<td align="right">+0.002</td>
+<td align="right">70%</td>
+<td align="right">70%</td>
 <td align="right">95%</td>
 <td align="right">0%</td>
 </tr>
@@ -555,25 +602,26 @@ pass</td>
 surveys the fit answers that every site is occupied, and the
 <code>boundary</code> check flags it. Those fits return no interval,
 which is most of why coverage is 64%; among the fits with no failed
-check it is 88%. The fits the check does not flag are off the other way:
-among them occupancy runs low, by 0.027.</p></li>
+check it is 88%. The fits with no failed check are off the other way:
+among them the estimates average 47% where the truth is 50%.</p></li>
 <li><p><strong>A small survey and a rare species.</strong> Occupancy
-runs high, by 0.039 and 0.030, and 98% or more of the fits pass every
-check run. Their intervals are wide, which is why they still hold the
-truth.</p></li>
+runs high: the estimates average 54% where the truth is 50% for the
+small survey, and 13% where it is 10% for the rare species. Yet 98% or
+more of the fits pass every check run. Their intervals are wide, which
+is why they still hold the truth.</p></li>
 <li><p><strong>A species that moves between visits.</strong> This breaks
 closure, and the estimate is neither of the two things it might be read
-as. It overstates the share of sites holding the species at any one
-visit by 0.27, and understates the share the species used at some point
-in the survey, which is called <strong>use</strong>, by 0.07 <span class="citation">(<a href="#ref-rota2009OccupancyEstimation">Rota et al.
+as. The estimates average 77%, where the share of sites holding the
+species at any one visit is 50% and the share it used at some point in
+the survey, which is called <strong>use</strong>, is 84% <span class="citation">(<a href="#ref-rota2009OccupancyEstimation">Rota et al.
 2009</a>)</span>. 12% of these fits fail one of the checks run.</p></li>
 <li><p><strong>Detection falling by pass.</strong> Fitted as if every
-pass had the same detection, occupancy runs high. Fitted with a
-detection for each pass (<code>p = ~pass</code>), it meets the bar.
-These surveys only have detection that differs from pass to pass. Passes
-that remove fish, called <strong>removal sampling</strong>, are a
-different case, not tested here: there each pass depends on the one
-before.</p></li>
+pass had the same detection, occupancy runs high: 76% where the truth is
+70%. Fitted with a detection for each pass (<code>p = ~pass</code>), it
+meets the bar. These surveys only have detection that differs from pass
+to pass. Passes that remove fish, called <strong>removal
+sampling</strong>, are a different case, not tested here: there each
+pass depends on the one before.</p></li>
 <li><p><strong>A covariate that splits the sites.</strong> Here the
 species is at every site above the average elevation and at none below
 (80 sites, 4 visits), and occupancy is fitted against elevation. This is
@@ -589,9 +637,9 @@ interval, and the others keep theirs. Detection is still estimated well.
 This survey is not in the table above, which is about occupancy, and
 here there is no single occupancy to hold against a truth.</p></li>
 <li><p><strong>A false answer that every site is occupied.</strong>
-<code>unmarked</code> can stop its search early at an occupancy of 1 and
-report success. <code><a href="../reference/pk_fit_occupancy.html">pk_fit_occupancy()</a></code> fits a second time from
-a different starting point and keeps that fit when it fits the data
+<code>unmarked</code> can stop its search early at an occupancy of 100%
+and report success. <code><a href="../reference/pk_fit_occupancy.html">pk_fit_occupancy()</a></code> fits a second time
+from a different starting point and keeps that fit when it fits the data
 better, which it did in 5% of the surveys with many visits and weak
 detection.</p></li>
 <li>
@@ -600,7 +648,7 @@ right.</strong> The last of the checks, goodness of fit, asks whether
 the real data look like data the fitted model would produce. It works
 like a smoke alarm. When the model is badly wrong it nearly always
 fails. When the model is moderately wrong it often passes. And when the
-model is right it still fails about 1 survey in 20, which is how the
+model is right it still fails about 5% of surveys, which is how the
 check is set. So a failure is worth acting on, and a pass says
 little.</p>
 <p>The check also assumes something about how the survey was run. Each
@@ -620,8 +668,8 @@ its last row.</p>
 <caption>How often the goodness-of-fit check failed, over 200 simulated
 surveys a row. In the last row it was not run on any of them. Detection
 that differs among sites in a way the model does not hold is called
-detection heterogeneity. A lot is half the sites with a detection of
-0.95 and half 0.05; moderately is 0.6 and 0.1.</caption>
+detection heterogeneity. A lot is half the sites with a detection of 95%
+and half 5%; moderately is 60% and 10%.</caption>
 <colgroup>
 <col width="77%">
 <col width="22%">
