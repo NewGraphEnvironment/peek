@@ -103,6 +103,10 @@ stopifnot(
 )
 std_flagged <- max(vapply(unique(std$design), flag, numeric(1)))
 stopifnot(std_flagged <= 0.001)
+# "the farthest any average estimate lands", as the reader can check it at one decimal: no row
+# of the table prints a wider gap than the pair the sentence gives (a tie is still the farthest)
+printed_gap <- function(x) abs(round(100 * x$mean, 1) - round(100 * x$truth, 1))
+stopifnot(all(printed_gap(std) <= printed_gap(worst) + 1e-9))
 small_psi <- row("small", "psi")
 rare_psi <- row("rare", "psi")
 low <- row("low_p", "psi")
@@ -124,14 +128,14 @@ stopifnot(
 )
 ```
 
-**The answer.** Inside the range tested, the estimates are right on average and their
-intervals are honest. The range is at least `r say(rule[["sites"]])` sites, a species at
+**The answer.** Inside the range tested, on surveys that meet the model's assumptions, the
+estimates are right on average and their intervals are honest. The range is at least `r say(rule[["sites"]])` sites, a species at
 `r pct(rule[["psi_low"]])` to `r pct(rule[["psi_high"]])` of them, and enough visits that a site
 holding the species shows it at least `r pct(rule[["detected"]])` of the time. There, over
 `r reps` simulated surveys of each kind, the farthest any average estimate lands from its truth
 is `r pct(worst$mean, 1)` where the truth is `r pct(worst$truth, 1)`, and the interval around
 each estimate, built to hold the truth in 95% of surveys, holds it in `r pct(cover_lo)` to
-`r pct(cover_hi)`. Outside the range the estimate of
+`r pct(cover_hi)`. Outside the range, or where an assumption is broken, the estimate of
 occupancy runs high, and the checks catch only some of it: `r pct(flag("low_p"))` of fits fail a
 check where detection is too low for the visits made, `r pct(flag("small"))` for a small survey
 or a rare species, and `r pct(flag("closure"))` for a species that moves between visits. So a
@@ -166,18 +170,12 @@ stopifnot(
   identical(cov_rows$parameter, c("psi at elev -1", "psi at elev 0", "psi at elev 1")), all(diff(cov_rows$y) < 0),
   all(table(psi$design)[setdiff(unique(psi$design), c("closure", "covariates"))] == 1)
 )
-# "a dot inside its circle means the estimates are right on average": at this width the open
-# circle reaches about 2.3 either side of its truth on the 0-100% axis, so every row inside the
-# range must sit well within that and every row outside it well beyond, or the marks would say
-# the opposite of the table
-gap <- abs(psi$mean - psi$truth)
-stopifnot(all(gap[psi$kind == "standard"] < 0.01), all(gap[psi$kind == "hard"] > 0.025))
 fig_cap <- paste0(
   "The estimate of occupancy beside the truth, for each kind of survey: the open circle is the truth and ",
   "the filled dot the average estimate over ", reps, " simulated surveys, and the line joins them. ",
-  "A dot inside its circle means the estimates are right on average. The three rows for surveys with ",
-  "covariates are, from the top, ",
-  "occupancy at an elevation one standard deviation below the mean, at the mean and one above it. The ",
+  "The longer the line, the farther the estimates land from the truth on average. The three rows for ",
+  "surveys with covariates are, from the top, occupancy at an elevation one standard deviation below ",
+  "the mean, at the mean and one above it. The ",
   "two for a species that moves between visits are the same estimate held against two truths: from the ",
   "top, the share of sites holding it at any one visit and the share it used at some point in the survey. ",
   "Blue marks are surveys inside the range tested, fitted with a model whose assumptions they meet. Red ",
@@ -554,7 +552,8 @@ not run on them, and how often it rejects is measured apart, below.
 # the probability that a site with no detection holds the species, on the surveys inside the range
 sts <- b$states[b$states$kind == "standard", ]
 sts_cover <- min(sts$coverage)
-# printed as a floor, "or more": rounded down at one decimal, so no survey sits below it
+# printed as a floor, "or more": the lowest kind of survey's coverage (each a mean over its
+# surveys of the share of sites covered), rounded down at one decimal so no kind sits below it
 sts_cover_floor <- floor(1000 * sts_cover) / 1000
 # the survey whose average probability lands farthest from the true values' probability, and
 # the one whose sites hold the species least as often as their probabilities say: the share
@@ -574,8 +573,8 @@ stopifnot(
 The answer to "was it here?" was held to the same bar on these surveys. At the sites with no
 detection, the probability the fit gives is close to the one the true occupancy and detection
 give: at its farthest, an average of `r pct(far$mean, 1)` where the true values give
-`r pct(far$truth, 1)`. Its interval holds that value at `r pct(sts_cover_floor, 1)` of a survey's sites
-or more. And the probabilities are **calibrated**: the sites hold the species about as often as the
+`r pct(far$truth, 1)`. In every kind of survey, its interval holds that value at
+`r pct(sts_cover_floor, 1)` or more of a survey's sites, on average. And the probabilities are **calibrated**: the sites hold the species about as often as the
 probabilities say. At their farthest, sites given an average of `r pct(cal$mean, 1)` held the
 species `r pct(cal_held, 1)` of the time.
 

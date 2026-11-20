@@ -102,3 +102,8 @@ records.Rmd's fortnight guard was tightened from `>` to the rounded `>` it print
 
 The small-survey pair defect was changed to a mean of 46% (below the truth by more than the circle's
 reach), since a mean of 50.1% is now caught first by the circle-margin guard.
+| pcr_visits p mean 69.05% (round 3 fix: farthest at printed precision) | `all(printed_gap(std) <= printed_gap(worst) + 1e-09)` |
+
+Round 3 removed the circle-margin guard with the caption claim it held ("a dot inside its
+circle means right on average"); the caption now says the line's length is the gap, true by
+construction. The bar-example defect (long_weak p truth 16%) now trips the farthest guard first.

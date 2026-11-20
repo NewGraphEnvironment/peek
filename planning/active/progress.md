@@ -27,3 +27,10 @@
   Coverage of the "was it here?" interval printed as a floor at one decimal (93.6%, "or more"),
   and the bullet's "98% or more" floored too; "the fits the check does not flag" now "the fits
   with no failed check"; a guard on the margin the circle-and-dot caption depends on.
+- Round 3 (`review-round3.md`): asked for the mechanism and an enumeration. Mechanism: each
+  sentence names its set in the reader's words and each guard tests the code's variable, with
+  no step mapping one to the other. Enumeration: about 65 quantified claims, 3 not held, all
+  fixed: the opening now says "on surveys that meet the model's assumptions" (closure,
+  falling_p and split meet the survey rule); the states coverage is said as an average in every
+  kind of survey; the circle caption claim is replaced by the line's length, and its guard
+  removed. Added a guard on "the farthest" at printed precision.
