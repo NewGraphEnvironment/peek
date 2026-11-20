@@ -188,7 +188,7 @@ ggplot() +
   theme(panel.grid = element_blank(), legend.position = "top")
 ```
 
-The history goes straight into a fit:
+The history goes straight into a fit, which writes a share as a decimal, 60% as 0.6:
 
 ```{r fit}
 fit <- pk_fit_occupancy(history, nsim = 0)

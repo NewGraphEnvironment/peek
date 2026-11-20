@@ -114,6 +114,13 @@ stopifnot(
   round(100 * flag("small")) == round(100 * flag("rare")), flag("closure") < 0.3,
   flag("closure") > max(flag("small"), flag("rare"))
 )
+# "a fit that passes every check can still run high", here and under the checks' table: among
+# the fits with no failed check, the small survey's and the rare species' estimates still
+# average above the truth, at whole percents
+stopifnot(
+  round(100 * (small_psi$truth + small_psi$bias_rest)) > round(100 * small_psi$truth),
+  round(100 * (rare_psi$truth + rare_psi$bias_rest)) > round(100 * rare_psi$truth)
+)
 ```
 
 **The answer.** Inside the range tested, the estimates are right on average and their
@@ -160,8 +167,9 @@ stopifnot(
 )
 fig_cap <- paste0(
   "The estimate of occupancy beside the truth, for each kind of survey: the open circle is the truth and ",
-  "the filled dot the average estimate over ", reps, " simulated surveys. A dot inside its circle means ",
-  "the estimates are right on average. The three rows for surveys with covariates are, from the top, ",
+  "the filled dot the average estimate over ", reps, " simulated surveys, and the line joins them. ",
+  "A dot inside its circle means the estimates are right on average. The three rows for surveys with ",
+  "covariates are, from the top, ",
   "occupancy at an elevation one standard deviation below the mean, at the mean and one above it. The ",
   "two for a species that moves between visits are the same estimate held against two truths: from the ",
   "top, the share of sites holding it at any one visit and the share it used at some point in the survey. ",
@@ -463,11 +471,7 @@ stopifnot(abs(100 * b$bar[["bias"]] - bar_pts) < 1e-9, bar_pts >= 1)
 # the two truths the bar is worked on, each read from a row of the table below
 ex_wide <- row("camera_weeks", "psi")$truth
 ex_low <- row("long_weak", "p")$truth
-stopifnot(
-  ex_wide == 0.5, ex_low == 0.15, ex_low - b$bar[["bias"]] > 0,
-  # the words "2% of the truth" would be a different, narrower bar: at a truth of 50%, 49% to 51%
-  ex_wide * b$bar[["bias"]] < b$bar[["bias"]]
-)
+stopifnot(ex_wide == 0.5, ex_low == 0.15, ex_low - b$bar[["bias"]] > 0)
 ```
 
 The range tested is a rule about the survey, set before any result was seen: at least
@@ -631,7 +635,10 @@ hard_tab <- data.frame(
     sprintf("Small survey: %s sites, %s visits", say(f$small$sites), say(f$small$visits)),
     sprintf("Rare species: occupancy %s, %s sites, %s visits", pcts(f$rare$psi), say(f$rare$sites), say(f$rare$visits)),
     sprintf(
-      "Species moves between visits: whether it is at a site is drawn afresh before each visit, with a %s chance",
+      paste(
+        "Species moves between visits: before each visit after the first, each site has a %s chance",
+        "of being drawn again as holding the species or not"
+      ),
       pcts(f$closure$turnover)
     ),
     sprintf("Detection falling by pass (%s), fitted as if every pass had the same detection", pcts(f$falling_p$p)),

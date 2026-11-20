@@ -18,3 +18,7 @@
 - Tests: `test-peek-package.R` (it reads README) passes. The rest of the suite was not run:
   no file under `R/`, `tests/` or `inst/` changed (`git diff --stat origin/main...HEAD`), so
   `recovery_sources` and the alignment check's cited files are unchanged.
+- `/code-check branch` round 1 (`review-round1.md`): 5 findings, all fixed: a guard for "a fit
+  that passes every check can still run high", the closure row's turnover stated as the code
+  defines it, figure 1's caption names the joining line, a vacuous guard removed, records.Rmd
+  gains the bridge sentence. New guard shown red by hand.

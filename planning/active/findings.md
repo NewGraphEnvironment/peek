@@ -97,3 +97,4 @@ runs it. Each defect stopped the build at the intended guard; the unbroken bundl
 | low_p two true occupancies | `length(f$low_p$psi) == 1` |
 
 records.Rmd's fortnight guard was tightened from `>` to the rounded `>` it prints; not shown red.
+| small psi `bias_rest` set to 0 (round 1 fix) | `round(100 * (small_psi$truth + small_psi$bias_rest)) > round(100 * small_psi$truth)` |
