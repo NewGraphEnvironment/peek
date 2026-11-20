@@ -326,7 +326,7 @@ covers in at least 0.90 of fits (`R/recovery.R:27`); 1,000 seeded surveys live i
 and 2,000 logged; a rule written before the results says which designs are standard
 (`R/recovery-occupancy.R:21`); a hard case is held to what it is measured to do; and the
 logged run refuses to write if a standard design misses or has a fit that raised an error
-(`data-raw/recovery_run.R:103`).
+(`data-raw/recovery_run.R:116`).
 
 *Where it stands.* **Aligned**, and it is the strongest part of the pattern. Five details
 are worth carrying to the next models. The coverage bar is a floor of 0.90 for an interval
@@ -484,7 +484,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `bar_mc_error` | `R/recovery.R:126` | The Monte Carlo error of each bias is reported, and none for coverage: saying how accurate a simulated quantity is (BDA3 ch. 10, p. 267). The bar reads the bias and not its error. | aligned |
 | `bar_errors_left_out` | `R/recovery.R:105` | A fit that raises an error is counted apart and left out of bias and coverage, which is selection on whether a fit could be made (Rethinking ch. 6, p. 161). The logged run writes nothing if a standard design has one, and the tests assert none there, so the selection never reaches a design held to the bar; a hard design reports its count. Changed by #22. | aligned |
 | `bar_among_the_rest` | `R/recovery.R:123` | Bias and coverage are reported again among fits with no failed check, and the bar is on all fits. Selecting on a check selects on the estimate, and selection distorts what the selected show (Rethinking ch. 6, p. 161): +0.122 over all low-detection fits, -0.027 among the rest. | aligned |
-| `bar_refuses` | `data-raw/recovery_run.R:103` | The logged run writes nothing if a standard design misses the bar or has a fit that raised an error, and a limit is never loosened to pass. Neither book sets such a rule; BDA3 ch. 6, p. 150 raises the worry of a test chosen after seeing the data, and does not adjust for it. | outside the books |
+| `bar_refuses` | `data-raw/recovery_run.R:116` | The logged run writes nothing if a standard design misses the bar or has a fit that raised an error, and a limit is never loosened to pass. Neither book sets such a rule; BDA3 ch. 6, p. 150 raises the worry of a test chosen after seeing the data, and does not adjust for it. | outside the books |
 | `recovery_gof_off` | `R/recovery-occupancy.R:98` | Every recovery fit runs with the goodness-of-fit check off, so no recovery number counts it; its power is measured apart, on surveys of its own. The log gives it no share and a count of 0 fits run, and says a share of fits with a failed check is over the checks that ran. How a log records a check not run is not a question either book takes up. Changed by #22. | no bearing |
 | `recovery_live` | `tests/testthat/test-recovery-occupancy.R:10` | 1,000 surveys a design, live, from one seed: many simulated data sets (BDA3 ch. 10, p. 270). The seed is the logged run's and a fit draws no random numbers, so these are its first thousand. | aligned |
 | `recovery_logged` | `data-raw/recovery_run.R:31` | 2,000 surveys a design in the logged run, kept as the evidence: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
