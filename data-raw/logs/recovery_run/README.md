@@ -71,3 +71,6 @@ rows for peek#21, before `main` was merged in.
 merged in, made on the Apple M4 Max, the machine the bundle it replaced names. The check ran
 on none of the 200 surveys of the fifth goodness-of-fit scenario; `recovery_gof.csv` gained
 that row and two columns, and the other five CSVs came out byte for byte as `main` had them.
+`20261120_recovery_mutate_occupancy.txt` is the full table on that merged code, 236 rows with
+peek#35's four and peek#21's six, also run on the Apple M4 Max; a mutation log's header names
+no machine, so that is said here and in peek#21's archive.

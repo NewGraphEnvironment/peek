@@ -66,22 +66,37 @@ paragraph each stated a count of themselves that was one wider than the thing co
 4 found all three, one of them inside round 3's fix. One commit went in without its planning
 edits when a script stopped on an ambiguous match, and the next commit carries them.
 
+## After the archive: `main` moved before the merge
+
+#35 merged first, and edits the same script, test, mutation table and notes, so this branch
+took `main` in (`b322960`) and both long runs were made again on the merged code, on the
+Apple M4 Max, the machine `main`'s rule says to rebuild on. Logged run at `b322960`,
+2026-11-20: every standard design meets the bar, the check ran on 0 of 200 `stops` surveys,
+and five of the six CSVs are byte for byte `main`'s, so #21 moved no design's number; the
+`split` cells this branch's first run had moved were that run's machine, an Apple M1 Max.
+Mutation table at `7cf4d3e`: 236 of 236 defects noticed, 195 of 202 tests red, the same seven
+under none. `devtools::check()` at `8d41265`: 0 errors, 0 warnings, 0 notes. The merge had its
+own review rounds, which found no defect in the code. `progress.md`'s last session has the
+steps.
+
 ## Evidence
 
-`data-raw/logs/recovery_run/20261118_02_recovery_*` (the branch's own run and mutation table,
-on the Apple M1 Max, renamed with `_02` when `main` was merged in: the plain names of that day
-are #35's), `data-raw/logs/recovery_run/20261120_recovery_*` (both again on the merged code, on
-the Apple M4 Max) and `data-raw/logs/bayesian_alignment/2026111[89]*` and `20261120*`. The probes' code and
-output are in `findings.md` here. The verdict is `research/recovery.md`, "Goodness of fit",
-and the row `gof_keeps_missing` of `research/bayesian_alignment.md`.
+In `data-raw/logs/recovery_run/`: `20261118_02_recovery_run_occupancy.txt` and
+`20261118_02_recovery_mutate_occupancy.txt` (the branch's own run and table, on the Apple M1
+Max, given `_02` at the merge: the plain names of that day are #35's), and
+`20261120_recovery_run_occupancy.txt` and `20261120_recovery_mutate_occupancy.txt` (both again
+on the merged code, on the Apple M4 Max). In `data-raw/logs/bayesian_alignment/`: the two
+`20261118_bayesian_alignment_check*` files of the branch and the two of 2026-11-20 on the
+merged code. The probes' code and output are in `findings.md` here. The verdict is
+`research/recovery.md`, "Goodness of fit", and the row `gof_keeps_missing` of
+`research/bayesian_alignment.md`.
 
 ## Owed
 
 - `/gh-pr-merge` is the owner's to invoke; after it, confirm the published article carries
   the new row
-- #35's branch, in another session, edits the logged-run script, the tables script, the
-  bundle's test, `research/recovery.md` and `planning/active/`. Whichever of the two merges
-  second merges `main` in first, and re-runs the logged run.
+- Done 2026-11-20: #35 merged first, so this branch merged `main` in and both runs were made
+  again (above).
 - For the owner: whether the rule should tolerate a site visited again, or ask for more than
   one stopped site. It stands as approved; #38 carries both edges.
 

@@ -166,3 +166,47 @@
 - Archived; the PR is next
 - The pull request is #42. Review copy: https://claude.ai/artifact/12UEbDznkR1HRNPKktUWe1 (vignettes/occupancy.Rmd),
   a new artifact: the one recorded for #20 could not be opened from this login
+
+## Session 2026-11-20 (after the archive: `main` moved before the merge)
+
+- `/gh-pr-merge` stopped before merging: `origin/main` had taken #35 (PR #41, the machine a
+  logged run records) since the pull request opened, and the PR read `CONFLICTING`. This branch
+  was the second of the two, so it took `main` in, as its own notes said the second would
+- The merge (`b322960`, a merge and not a rebase). Seven files conflicted. Both NEWS bullets and
+  both sets of mutation rows are kept (236 rows). The recovery notes are `main`'s with this
+  branch's goodness-of-fit and mutation passages put back; everything this branch had written
+  about the two machines is dropped for #35's account. `main`'s bundle was taken, to be rebuilt.
+  **The two logs of 2026-11-18 this branch had written are now
+  `20261118_02_recovery_run_occupancy.txt` and `20261118_02_recovery_mutate_occupancy.txt`**:
+  #35 logged a run and a table the same day under the plain names, and `main` had them first.
+  `task_plan.md` and the four `review-round*.md` files here name them as they were named then
+- `main` also brought a rule: rebuild on the machine the bundle names (an Apple M4 Max). This
+  branch's first logged run, on 2026-11-18, was made on the Apple M1 Max before that rule
+  existed, which is why `split`'s three shares had moved. That was a wrong turn only in
+  hindsight; its log is kept under its `_02` name
+- The alignment check failed on the merged code for a reason that came with `main`: #35 moved
+  the refusal the row `bar_refuses` is anchored to in `data-raw/recovery_run.R` from line 103
+  to 116, and the check, which is not a test, had not been run there. Renumbered (`e581372`)
+- The logged run on the merged code, on the M4 Max, as #35 ran its own: the branch pushed, a
+  fresh clone under `/tmp` there (not that machine's checkout), the script run from a copy
+  under `nohup caffeinate -i` with its exit status beside it. 2026-11-20T00:08:18Z to
+  00:24:51Z at `b322960`, exit 0. The six CSVs, the bundle and the log copied back with md5
+  equal at both ends, 8 of 8. Five of the six CSVs are byte for byte `main`'s;
+  `recovery_gof.csv` has the fifth scenario and its two columns, as on the branch. The check
+  ran on 0 of 200 `stops` surveys. `data-raw/recovery_tables.R` then rewrote 9 tables, and
+  against `main` only the table of the logged run and the goodness-of-fit table differ
+- The mutation table on the merged code, the same way: 00:27:41Z to 02:29:30Z at `7cf4d3e`
+  on the M4 Max (122 minutes), exit 0, its log copied back with equal md5. Its no-mutation
+  baseline is the whole suite: 202 tests, 0 failed, 0 errors, 0 skipped. 236 of 236 defects
+  noticed; 195 of 202 tests turned red, and the 7 under no row are the seven the notes give
+  reasons for. Both clones on the M4 Max were removed; nothing under `/tmp/peek-21-*` is left
+- Here: `devtools::check()` at `8d41265`, 0 errors, 0 warnings, 0 notes; the alignment check's
+  planted defects at `f7a46be`, 104 of 104 as expected; lint with the merged branch in the
+  scratch library, the same 2 long lines of the article; the article rendered from the new
+  bundle, and the review copy republished at the same link (its build date is the one change)
+- The merge was reviewed in rounds of its own (`review-merge*.md`). Round 1 ran the logged run
+  cut down, the tables script, both new scripts of #35 and six mutation rows in a copy: no
+  defect in the code, and four slips in prose the resolution wrote or kept. Round 2: no defect
+  in the code or the run's outputs, and three slips inside round 1's fixes (a pointer to the
+  wrong table, "predates" where the code simply lacked the lines, and an evidence paragraph
+  written ahead of two of its logs). Each fixed

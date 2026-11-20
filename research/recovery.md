@@ -505,16 +505,22 @@ harness's own shares (`planning/archive/`, the issue's `progress.md`).
 missing visit is read as a stopping rule; the rule is read only where no other visit is
 missing; it is read where no site had an occasion left; a model with no reason of its own is
 told its check does not apply; and the stopping scenario is simulated with every visit made.
-At `b7b5038` on 2026-11-18 all 232 defects were noticed
-(`data-raw/logs/recovery_run/20261118_02_recovery_mutate_occupancy.txt`), and 193 of the suite's
-200 tests turned red. The 7 that did not are the seven above: each test #21 added goes red
-under a row. The run took 3 hours 29 minutes by its own stamps, where the one before it took
-89 minutes. A review, a package check and the alignment check's planted defects ran on the
-same machine inside those stamps, and what took the rest was not looked for; the time is not
-a measurement of the table. Three guards of #21 are not tests of `R/` and were shown red by hand, in its archive:
-the article's guard on the fifth scenario, on seven wrong bundles; the bundle test's three new
-assertions, on three; and the logged run's count of the surveys the check ran on, through
-those assertions.
+Its branch and #35's were open at once, so each first ran its table without the other's rows:
+the 226 before either and its own. On #21's branch, at `b7b5038` on 2026-11-18, all 232
+defects were noticed (`data-raw/logs/recovery_run/20261118_02_recovery_mutate_occupancy.txt`),
+and 193 of that branch's 200 tests turned red. That run took 3 hours 29 minutes by its own
+stamps, on the Apple M1 Max, with a review, a package check and the alignment check's planted
+defects running beside it; what took the rest was not looked for, and the time is not a
+measurement of the table.
+
+With `main` merged into #21's branch the table has 236 rows, #35's four and #21's six among
+them. At `7cf4d3e` on 2026-11-20 all 236 were noticed, in 122 minutes on the Apple M4 Max
+(`data-raw/logs/recovery_run/20261120_recovery_mutate_occupancy.txt`), and 195 of the suite's
+202 tests turned red. The 7 that did not are the seven above: each test #21 or #35 added goes
+red under a row. Three guards of #21 are not tests of `R/` and were shown red by hand, in its
+archive: the article's guard on the fifth scenario, on seven wrong bundles; the bundle test's
+three new assertions, on three; and the logged run's count of the surveys the check ran on,
+through those assertions.
 
 Six of the new rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no
