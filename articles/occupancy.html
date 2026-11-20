@@ -551,36 +551,32 @@ pass</td>
 </tbody>
 </table>
 <ul>
-<li>
-<strong>Low detection, few visits.</strong> In 28% of these surveys
-the fit answers that every site is occupied, and the
+<li><p><strong>Low detection, few visits.</strong> In 28% of these
+surveys the fit answers that every site is occupied, and the
 <code>boundary</code> check flags it. Those fits return no interval,
 which is most of why coverage is 64%; among the fits with no failed
 check it is 88%. The fits the check does not flag are off the other way:
-among them occupancy runs low, by 0.027.</li>
-<li>
-<strong>A small survey and a rare species.</strong> Occupancy runs
-high, by 0.039 and 0.030, and 98% or more of the fits pass every check
-run. Their intervals are wide, which is why they still hold the
-truth.</li>
-<li>
-<strong>A species that moves between visits.</strong> This breaks
+among them occupancy runs low, by 0.027.</p></li>
+<li><p><strong>A small survey and a rare species.</strong> Occupancy
+runs high, by 0.039 and 0.030, and 98% or more of the fits pass every
+check run. Their intervals are wide, which is why they still hold the
+truth.</p></li>
+<li><p><strong>A species that moves between visits.</strong> This breaks
 closure, and the estimate is neither of the two things it might be read
 as. It overstates the share of sites holding the species at any one
 visit by 0.27, and understates the share the species used at some point
 in the survey, which is called <strong>use</strong>, by 0.07 <span class="citation">(<a href="#ref-rota2009OccupancyEstimation">Rota et al.
-2009</a>)</span>. 12% of these fits fail one of the checks run.</li>
-<li>
-<strong>Detection falling by pass.</strong> Fitted as if every pass
-had the same detection, occupancy runs high. Fitted with a detection for
-each pass (<code>p = ~pass</code>), it meets the bar. These surveys only
-have detection that differs from pass to pass. Passes that remove fish,
-called <strong>removal sampling</strong>, are a different case, not
-tested here: there each pass depends on the one before.</li>
-<li>
-<strong>A covariate that splits the sites.</strong> Here the species
-is at every site above the average elevation and at none below (80
-sites, 4 visits), and occupancy is fitted against elevation. This is
+2009</a>)</span>. 12% of these fits fail one of the checks run.</p></li>
+<li><p><strong>Detection falling by pass.</strong> Fitted as if every
+pass had the same detection, occupancy runs high. Fitted with a
+detection for each pass (<code>p = ~pass</code>), it meets the bar.
+These surveys only have detection that differs from pass to pass. Passes
+that remove fish, called <strong>removal sampling</strong>, are a
+different case, not tested here: there each pass depends on the one
+before.</p></li>
+<li><p><strong>A covariate that splits the sites.</strong> Here the
+species is at every site above the average elevation and at none below
+(80 sites, 4 visits), and occupancy is fitted against elevation. This is
 called <strong>complete separation</strong>. No slope is steep enough,
 so the search runs until it is stopped and the occupancy it returns for
 a site is not a measurement. The estimate of occupancy at the mean
@@ -591,30 +587,41 @@ with no interval. The same happens to one level of a factor when the
 species was found at every site of that level: that level has no
 interval, and the others keep theirs. Detection is still estimated well.
 This survey is not in the table above, which is about occupancy, and
-here there is no single occupancy to hold against a truth.</li>
-<li>
-<strong>A false answer that every site is occupied.</strong>
+here there is no single occupancy to hold against a truth.</p></li>
+<li><p><strong>A false answer that every site is occupied.</strong>
 <code>unmarked</code> can stop its search early at an occupancy of 1 and
 report success. <code><a href="../reference/pk_fit_occupancy.html">pk_fit_occupancy()</a></code> fits a second time from
 a different starting point and keeps that fit when it fits the data
 better, which it did in 5% of the surveys with many visits and weak
-detection.</li>
+detection.</p></li>
 <li>
-<strong>A pass on goodness of fit does not show the model is
+<p><strong>A pass on goodness of fit does not show the model is
 right.</strong> The last of the checks, goodness of fit, asks whether
 the real data look like data the fitted model would produce. It works
 like a smoke alarm. When the model is badly wrong it nearly always
 fails. When the model is moderately wrong it often passes. And when the
 model is right it still fails about 1 survey in 20, which is how the
-check is set. So a failure is worth acting on, and a pass says little.
-The table below has how often it failed.</li>
+check is set. So a failure is worth acting on, and a pass says
+little.</p>
+<p>The check also assumes something about how the survey was run. Each
+simulated survey is given the same missed visits as the real one, as if
+they had been set before the survey began. A protocol that stops
+visiting a site once the species is found there does not work that way:
+which visits are missed depends on what was seen. The simulated surveys
+are then not ones that protocol could have produced. So where no site
+was visited after its first detection, though some had visits left, the
+check is not run, and the fit says why. The estimates are not
+affected.</p>
+<p>The table below has how often the check failed, with such a survey in
+its last row.</p>
+</li>
 </ul>
 <table class="table">
 <caption>How often the goodness-of-fit check failed, over 200 simulated
-surveys a row. Detection that differs among sites in a way the model
-does not hold is called detection heterogeneity. A lot is half the sites
-with a detection of 0.95 and half 0.05; moderately is 0.6 and
-0.1.</caption>
+surveys a row. In the last row it was not run on any of them. Detection
+that differs among sites in a way the model does not hold is called
+detection heterogeneity. A lot is half the sites with a detection of
+0.95 and half 0.05; moderately is 0.6 and 0.1.</caption>
 <colgroup>
 <col width="77%">
 <col width="22%">
@@ -641,6 +648,11 @@ allows one detection for all of them</td>
 <td align="left">The species moves between visits</td>
 <td align="right">13%</td>
 </tr>
+<tr class="odd">
+<td align="left">The model is right, and visits to a site stop at its
+first detection</td>
+<td align="right">not run</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -651,7 +663,7 @@ allows one detection for all of them</td>
 <li>
 <strong>Data.</strong> Every survey in this article is simulated by
 <code><a href="../reference/pk_sim_occupancy.html">pk_sim_occupancy()</a></code>. The simulation results were built on
-2026-11-18 with <code>unmarked</code> 1.5.2.</li>
+2026-11-20 with <code>unmarked</code> 1.5.2.</li>
 <li>
 <strong>Software.</strong> The R packages <code>peek</code> <span class="citation">(<a href="#ref-peek">Irvine 2026</a>)</span>,
 <code>unmarked</code> <span class="citation">(<a href="#ref-kellner2023UnmarkedPackage">Kellner et al. 2023</a>)</span>

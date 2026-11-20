@@ -78,7 +78,8 @@ was not run.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row and the columns of <code>fit$diagnostics</code>: <code>check</code>,
 <code>parameter</code>, <code>value</code> (the p-value), <code>limit</code> (<code>alpha</code>), <code>pass</code> and <code>note</code> (the statistic,
-c-hat and the number of simulated surveys).</p>
+c-hat and the number of simulated surveys). Where the check was not run, <code>value</code> and
+<code>pass</code> are <code>NA</code> and <code>note</code> says why.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -89,6 +90,18 @@ simulated surveys; a value well above 1 is overdispersion.</p>
 <p>The check has little power to see some failures. Simulation shows that a state that
 changes between visits can pass it (see the occupancy article), so passing is not proof
 that the model's assumptions hold.</p>
+<p>A simulated survey is given the data's own visits that were not made. So the check takes
+those as fixed before the survey began, or lost for reasons that have nothing to do with
+what was seen. A protocol that stops visiting a site once the species is found there breaks
+that: the real sites stopped because of a detection, and the simulated ones stop where the
+real ones did, whatever they detected. The check then fails surveys the model fits. Where no
+site was visited after its first detection, and some site had an occasion left, an occupancy
+fit's check is therefore not run, and its <code>note</code> says so.</p>
+<p>That pattern is read from the history, and it is not the protocol. A survey that planned
+fewer visits at some sites and has few detections can show it with no stopping rule, and
+then has no check either. And one site visited again after a detection is enough for the
+check to run, and to fail a survey that otherwise stopped. The estimates are fitted the
+same way in every case: see <code><a href="pk_fit_occupancy.html">pk_fit_occupancy()</a></code>.</p>
 <p>The simulated surveys use R's random number generator, so call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first for a
 p-value that can be reproduced.</p>
     </div>
