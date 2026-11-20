@@ -105,6 +105,8 @@ std_flagged <- max(vapply(unique(std$design), flag, numeric(1)))
 stopifnot(std_flagged <= 0.001)
 # "the farthest any average estimate lands", as the reader can check it at one decimal: no row
 # of the table prints a wider gap than the pair the sentence gives (a tie is still the farthest)
+# and the sentence names it as occupancy in a row of the figure, which draws occupancy alone
+stopifnot(worst$parameter == "psi", worst$design %in% names(labels))
 printed_gap <- function(x) abs(round(100 * x$mean, 1) - round(100 * x$truth, 1))
 stopifnot(all(printed_gap(std) <= printed_gap(worst) + 1e-9))
 # "is off, most often high": over the occupancy rows outside the range or with a model that
@@ -140,8 +142,9 @@ were drawn, the estimates are right on average and their intervals are honest. T
 least `r say(rule[["sites"]])` sites, a species at `r pct(rule[["psi_low"]])` to
 `r pct(rule[["psi_high"]])` of them, and enough visits that a site holding the species shows it
 at least `r pct(rule[["detected"]])` of the time. There, over `r reps` simulated surveys of each
-kind, the farthest any average estimate lands from its truth is `r pct(worst$mean, 1)` where the
-truth is `r pct(worst$truth, 1)`, and the interval around each estimate, built to hold the truth
+kind, the average estimate that lands farthest from its truth is occupancy in the survey called
+"`r labels[[worst$design]]`" in the figure below: `r pct(worst$mean, 1)` where the truth is
+`r pct(worst$truth, 1)`. The interval around each estimate, built to hold the truth
 in 95% of surveys, holds it in `r pct(cover_lo)` to `r pct(cover_hi)`. Outside the range, or with
 a model that does not match the survey, the estimate of occupancy, where there is one, is off,
 most often high, and the checks catch only some of it: `r pct(flag("low_p"))` of fits fail a
