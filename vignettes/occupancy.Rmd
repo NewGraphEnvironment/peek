@@ -545,6 +545,13 @@ stopifnot(
   length(split_p("differs")) == 2, length(split_p("differs_strongly")) == 2, g$p[g$scenario == "holds"] == "0.3",
   g$turnover[g$scenario == "closure"] > 0, all(g$turnover[g$scenario != "closure"] == 0)
 )
+# the survey whose visits stop at a detection: the model is right, and the check ran on none
+g_stops <- g[g$scenario == "stops", ]
+g_rest <- g[g$scenario != "stops", ]
+stopifnot(
+  nrow(g_stops) == 1, isTRUE(g_stops$stop), g_stops$ran == 0, is.na(g_stops$rejected), length(split_p("stops")) == 1,
+  !any(g_rest$stop), all(g_rest$ran == g_rest$datasets), !anyNA(g_rest$rejected)
+)
 st <- b$starts
 long_start <- st$kept_from_data[st$design == "long_weak"]
 stopifnot(
@@ -640,7 +647,17 @@ knitr::kable(
   It works like a smoke alarm. When the model is badly wrong it nearly always fails. When the
   model is moderately wrong it often passes. And when the model is right it still fails about
   1 survey in 20, which is how the check is set. So a failure is worth acting on, and a pass
-  says little. The table below has how often it failed.
+  says little.
+
+  The check also assumes something about how the survey was run. Each simulated survey is
+  given the same missed visits as the real one, as if they had been set before the survey
+  began. A protocol that stops visiting a site once the species is found there does not work
+  that way: which visits are missed depends on what was seen. The simulated surveys are then
+  not ones that protocol could have produced. So where no site was visited after its first
+  detection, though some had visits left, the check is not run, and the fit says why. The
+  estimates are not affected.
+
+  The table below has how often the check failed, with such a survey in its last row.
 
 ```{r table-gof, echo = FALSE}
 stopifnot(1 - g_differs >= 0.2, 1 - g_closure >= 0.5, abs(g_holds - 1 / 20) <= 0.03)
@@ -649,14 +666,16 @@ gof_tab <- data.frame(
     "The model is right",
     "Detection differs a lot among sites, and the model allows one detection for all of them",
     "Detection differs moderately among sites",
-    "The species moves between visits"
+    "The species moves between visits",
+    "The model is right, and visits to a site stop at its first detection"
   ),
-  failed = pct(c(g_holds, g_strong, g_differs, g_closure))
+  failed = c(pct(c(g_holds, g_strong, g_differs, g_closure)), "not run")
 )
 knitr::kable(
   gof_tab, row.names = FALSE, col.names = c("The survey", "Surveys the check failed"), align = "lr",
   caption = paste0(
     "How often the goodness-of-fit check failed, over ", g$datasets[1], " simulated surveys a row. ",
+    "In the last row it was not run on any of them. ",
     "Detection that differs among sites in a way the model does not hold is called detection ",
     "heterogeneity. A lot is half the sites with a detection of ", split_p("differs_strongly")[1],
     " and half ", split_p("differs_strongly")[2], "; moderately is ", split_p("differs")[1], " and ",

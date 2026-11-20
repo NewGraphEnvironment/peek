@@ -1,5 +1,6 @@
-"model","scenario","what","sites","visits","psi","p","turnover","datasets","nsim","rejected","median_p"
-"occupancy","holds","model holds",100,8,0.5,"0.3",0,200,99,0.04,0.5
-"occupancy","differs","detection differs among sites",100,8,0.5,"0.6, 0.1",0,200,99,0.545,0.04
-"occupancy","differs_strongly","detection differs strongly among sites",200,5,0.9,"0.95, 0.05",0,200,99,1,0.01
-"occupancy","closure","closure broken",100,8,0.5,"0.3",0.3,200,99,0.13,0.27
+"model","scenario","what","sites","visits","psi","p","turnover","stop","datasets","nsim","ran","rejected","median_p"
+"occupancy","holds","model holds",100,8,0.5,"0.3",0,FALSE,200,99,200,0.04,0.5
+"occupancy","differs","detection differs among sites",100,8,0.5,"0.6, 0.1",0,FALSE,200,99,200,0.545,0.04
+"occupancy","differs_strongly","detection differs strongly among sites",200,5,0.9,"0.95, 0.05",0,FALSE,200,99,200,1,0.01
+"occupancy","closure","closure broken",100,8,0.5,"0.3",0.3,FALSE,200,99,200,0.13,0.27
+"occupancy","stops","model holds, visits stop at a site's first detection",100,5,0.5,"0.4",0,TRUE,200,99,0,,

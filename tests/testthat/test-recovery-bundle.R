@@ -75,9 +75,14 @@ test_that("the occupancy bundle was built from the designs, the fit and the chec
   scenarios <- peek:::recovery_gof_occupancy()
   expect_identical(bundle$gof_scenarios, scenarios)
   expect_identical(bundle$gof$scenario, names(scenarios))
-  for (field in c("what", "sites", "visits", "psi", "turnover")) {
+  for (field in c("what", "sites", "visits", "psi", "turnover", "stop")) {
     expect_identical(bundle$gof[[field]], unname(vapply(scenarios, function(s) s[[field]], scenarios[[1]][[field]])))
   }
+  # the check ran on every survey of a scenario, or, where visits stop at a detection, on none,
+  # and a scenario it did not run on has no rate (peek#21)
+  expect_identical(bundle$gof$ran, ifelse(bundle$gof$stop, 0L, bundle$gof$datasets))
+  expect_identical(is.na(bundle$gof$rejected), bundle$gof$stop)
+  expect_identical(is.na(bundle$gof$median_p), bundle$gof$stop)
   shown <- function(s) paste(format(s$p, trim = TRUE), collapse = ", ")
   expect_identical(bundle$gof$p, unname(vapply(scenarios, shown, "")))
   now <- peek:::recovery_fingerprint("occupancy")
