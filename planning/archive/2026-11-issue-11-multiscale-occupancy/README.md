@@ -36,6 +36,18 @@ The plan review and four code-check rounds are `review-11.md` and `review-round1
 `review-round4.md`: five reviewer agents. The loop ended on enumerations (round 3's two
 mechanisms and round 4's 23 sentences carried from prose), not on a clean round.
 
+**After the pull request was opened** (2026-11-19 to 20; `progress.md`'s last session). The
+owner asked for a section of the article on how many samples a site needs and for the article
+in percent (#45). `main` had moved (#35) and was merged in. Four more review rounds
+(`review-round5.md` to `review-round8.md`) ended on round 7's enumeration of every claim the
+change added (114 rows) and round 8's re-verification of its open rows. What they taught:
+
+- **A yes or no read off one run's mean needs its distance from the line beside it.** The
+  section's first verdicts rested on 500, then 2,000 surveys and on occupancy alone; at 10,000
+  through the harness, with the states held, one of them reversed.
+- **A measurement the article quotes has one producer.** The article first simulated a subset
+  of what a script logged, and the two disagreed in the first decimal of a percent.
+
 ## Measurement
 
 All at 2,000 surveys a design, seed 20261115, 2026-11-18, unmarked 1.5.2 as the oracle only.
@@ -66,6 +78,19 @@ All at 2,000 surveys a design, seed 20261115, 2026-11-18, unmarked 1.5.2 as the 
   sample at a site with a positive had one") was false in 300 of 300 surveys; its replacement
   held for two thirds of the flagged fits; the third states only what the check computes.
 
+- **The rule's floor on site detection is below where the bar holds** (2026-11-20,
+  `data-raw/multiscale_samples.R`, 10,000 surveys a kind through `recovery_run()`). Four
+  surveys at a site detection of 0.808, against the rule's 0.8: the bias of psi is +0.0354,
+  +0.0318, +0.0203 and +0.0199, and the site state's +0.040 to +0.069 against 0.02. None meets
+  what a standard design is held to. Three samples a site (0.916) meet it by 1.4 Monte Carlo
+  errors. No recovery design sits at that floor. The rule was not changed: the owner's.
+- **Wrong turns kept:** a first probe of 1,000 surveys put the 40-site, two-sample bias at
+  +0.021, inside noise of the bar; 10,000 put it at +0.032. A first script, on its own tally,
+  put five samples a site with theta 0.3 inside the bar and led to the sentence "the miss
+  comes with two samples a site, not with that site detection", told to the owner and written
+  into the research file for an hour and a half; round 6 showed it false.
+- **After #35's merge** both logged runs were made again (2026-11-20): every CSV as it was.
+
 The verdicts are in `research/recovery.md`, "Multi-scale occupancy".
 
 ## Evidence
@@ -76,6 +101,9 @@ The verdicts are in `research/recovery.md`, "Multi-scale occupancy".
 - `data-raw/logs/multiscale_time/20261118_*`
 - `data-raw/logs/bayesian_alignment/20261118_*`
 - `research/recovery*.csv` (rows with `model` multiscale), `inst/vignette-data/recovery_multiscale.rds`
+- `data-raw/logs/recovery_run/20261120_recovery_run_*.txt` (both models, on the merged code)
+- `data-raw/logs/multiscale_samples/20261120_*` (`_04_` is the run of record),
+  `inst/vignette-data/samples_multiscale.rds`
 
 ## Owed
 
@@ -84,6 +112,11 @@ The verdicts are in `research/recovery.md`, "Multi-scale occupancy".
   article change with it. In both issue bodies.
 - Show the 23-sample gated test red, once an unmarked release newer than 1.5.2 is installed.
 - #27's step 4 ("With #11: the array from `pk_history_build()`") ticked in its body at the merge.
+- Before the merge: the mutation table on the merged code (327 rows), then `devtools::check()`,
+  lint against `main` and `pkgdown::check_pkgdown()` on the tree that merges. It waits on
+  whether #42 merges first.
+- For the owner: whether the rule for a standard design should ask for more than a site
+  detection of 0.8, given what was measured at that floor.
 
 Also for the owner to decide, raised in the review and not built: whether
 `pk_history_build(replicate = TRUE)` should index a site's samples by their position, since a
