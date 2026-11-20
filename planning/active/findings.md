@@ -98,3 +98,7 @@ runs it. Each defect stopped the build at the intended guard; the unbroken bundl
 
 records.Rmd's fortnight guard was tightened from `>` to the rounded `>` it prints; not shown red.
 | small psi `bias_rest` set to 0 (round 1 fix) | `round(100 * (small_psi$truth + small_psi$bias_rest)) > round(100 * small_psi$truth)` |
+| rare psi mean 12% (round 2 fix: circle margin) | `all(gap[psi$kind == "hard"] > 0.025)` |
+
+The small-survey pair defect was changed to a mean of 46% (below the truth by more than the circle's
+reach), since a mean of 50.1% is now caught first by the circle-margin guard.

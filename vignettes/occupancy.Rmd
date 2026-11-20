@@ -114,8 +114,9 @@ stopifnot(
   round(100 * flag("small")) == round(100 * flag("rare")), flag("closure") < 0.3,
   flag("closure") > max(flag("small"), flag("rare"))
 )
-# "a fit that passes every check can still run high", here and under the checks' table: among
-# the fits with no failed check, the small survey's and the rare species' estimates still
+# "a fit that passes every check run can still run high", here and under the checks' table:
+# among the fits with no failed check of those the recovery runs (every one but goodness of
+# fit, `not_run` in the setup chunk), the small survey's and the rare species' estimates still
 # average above the truth, at whole percents
 stopifnot(
   round(100 * (small_psi$truth + small_psi$bias_rest)) > round(100 * small_psi$truth),
@@ -134,7 +135,7 @@ each estimate, built to hold the truth in 95% of surveys, holds it in `r pct(cov
 occupancy runs high, and the checks catch only some of it: `r pct(flag("low_p"))` of fits fail a
 check where detection is too low for the visits made, `r pct(flag("small"))` for a small survey
 or a rare species, and `r pct(flag("closure"))` for a species that moves between visits. So a
-fit that passes every check can still run high. The figure below sets each kind of survey's
+fit that passes every check run can still run high. The figure below sets each kind of survey's
 average estimate of occupancy beside its truth.
 
 ```{r fig-estimates, echo = FALSE, fig.height = 5.8, fig.cap = fig_cap}
@@ -165,6 +166,12 @@ stopifnot(
   identical(cov_rows$parameter, c("psi at elev -1", "psi at elev 0", "psi at elev 1")), all(diff(cov_rows$y) < 0),
   all(table(psi$design)[setdiff(unique(psi$design), c("closure", "covariates"))] == 1)
 )
+# "a dot inside its circle means the estimates are right on average": at this width the open
+# circle reaches about 2.3 either side of its truth on the 0-100% axis, so every row inside the
+# range must sit well within that and every row outside it well beyond, or the marks would say
+# the opposite of the table
+gap <- abs(psi$mean - psi$truth)
+stopifnot(all(gap[psi$kind == "standard"] < 0.01), all(gap[psi$kind == "hard"] > 0.025))
 fig_cap <- paste0(
   "The estimate of occupancy beside the truth, for each kind of survey: the open circle is the truth and ",
   "the filled dot the average estimate over ", reps, " simulated surveys, and the line joins them. ",
@@ -352,8 +359,8 @@ knitr::kable(
 ```
 
 All nine pass here. A pass means the check found nothing against its limit. It does not show
-that an estimate is right: "Where does it break?" has surveys that pass every check and still
-run high. The last one, goodness of fit, simulates
+that an estimate is right: "Where does it break?" has surveys that pass every check run on them
+and still run high. The last one, goodness of fit, simulates
 `r formals(pk_fit_occupancy)$nsim` surveys from the fit and
 fails when the real data fit worse than nearly all of them, a method called a
 **parametric bootstrap** [@mackenzie2004AssessingFit]. A check that fails does not stop the fit: the estimates come back
@@ -547,6 +554,8 @@ not run on them, and how often it rejects is measured apart, below.
 # the probability that a site with no detection holds the species, on the surveys inside the range
 sts <- b$states[b$states$kind == "standard", ]
 sts_cover <- min(sts$coverage)
+# printed as a floor, "or more": rounded down at one decimal, so no survey sits below it
+sts_cover_floor <- floor(1000 * sts_cover) / 1000
 # the survey whose average probability lands farthest from the true values' probability, and
 # the one whose sites hold the species least as often as their probabilities say: the share
 # occupied is the mean probability less the calibration (R/recovery.R, `states_summary()`)
@@ -565,8 +574,8 @@ stopifnot(
 The answer to "was it here?" was held to the same bar on these surveys. At the sites with no
 detection, the probability the fit gives is close to the one the true occupancy and detection
 give: at its farthest, an average of `r pct(far$mean, 1)` where the true values give
-`r pct(far$truth, 1)`. Its interval holds that value at `r pct(sts_cover)` of a survey's sites or
-more. And the probabilities are **calibrated**: the sites hold the species about as often as the
+`r pct(far$truth, 1)`. Its interval holds that value at `r pct(sts_cover_floor, 1)` of a survey's sites
+or more. And the probabilities are **calibrated**: the sites hold the species about as often as the
 probabilities say. At their farthest, sites given an average of `r pct(cal$mean, 1)` held the
 species `r pct(cal_held, 1)` of the time.
 
@@ -674,13 +683,13 @@ knitr::kable(
 - **Low detection, few visits.** In `r pct(flag("low_p", "boundary: psi"))` of these surveys the
   fit answers that every site is occupied, and the `boundary` check flags it. Those fits return
   no interval, which is most of why coverage is `r pct(low$coverage)`; among the fits with no
-  failed check it is `r pct(low$coverage_rest)`. The fits the check does not flag are off the
+  failed check it is `r pct(low$coverage_rest)`. The fits with no failed check are off the
   other way: among them the estimates average `r pct(low_rest)` where the truth is
   `r pct(low$truth)`.
 - **A small survey and a rare species.** Occupancy runs high: the estimates average
   `r pct(small_psi$mean)` where the truth is `r pct(small_psi$truth)` for the small survey, and
   `r pct(rare_psi$mean)` where it is `r pct(rare_psi$truth)` for the rare species. Yet
-  `r pct(1 - max(flag("small"), flag("rare")))` or more of the fits pass every check run. Their
+  `r pct(floor(100 * (1 - max(flag("small"), flag("rare")))) / 100)` or more of the fits pass every check run. Their
   intervals are wide, which is why they still hold the truth.
 - **A species that moves between visits.** This breaks closure, and the estimate is neither of
   the two things it might be read as. The estimates average `r pct(clo_visit$mean)`, where the

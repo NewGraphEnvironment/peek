@@ -22,3 +22,8 @@
   that passes every check can still run high", the closure row's turnover stated as the code
   defines it, figure 1's caption names the joining line, a vacuous guard removed, records.Rmd
   gains the bridge sentence. New guard shown red by hand.
+- Round 2 (`review-round2.md`): 4 findings, all fixed. One inside a round-1 fix: "passes every
+  check" named nine checks where the recovery runs eight; now "every check run", in both places.
+  Coverage of the "was it here?" interval printed as a floor at one decimal (93.6%, "or more"),
+  and the bullet's "98% or more" floored too; "the fits the check does not flag" now "the fits
+  with no failed check"; a guard on the margin the circle-and-dot caption depends on.
