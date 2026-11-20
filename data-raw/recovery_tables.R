@@ -5,10 +5,13 @@
 #   Rscript data-raw/recovery_tables.R
 #
 # A table sits between `<!-- table: <model> <which> -->` and `<!-- end table -->`, where
-# <which> is list, designs, flags, gof, starts, states, penalised or penalised_boundary. A marker for a model
-# with no rows stops the script. The flags table lists every check some fits failed, and every check
-# no fit ran, as "not run". The last two read research/recovery_penalised.csv, written by
-# data-raw/recovery_run-penalised.R (peek#23).
+# <which> is built, list, designs, flags, gof, starts, states, penalised or penalised_boundary. A
+# marker for a model with no rows stops the script. `built` is the one table not read from a
+# CSV: it is the commit, date and machine of the logged run, as the model's bundle records
+# them. A bundle that does not name its machine stops the script, and so does one that is not
+# of the run the six CSVs of the logged run are of (peek#35). The flags table
+# lists every check some fits failed, and every check no fit ran, as "not run". The last two
+# read research/recovery_penalised.csv, written by data-raw/recovery_run-penalised.R (peek#23).
 # The prose is not rewritten: read it against the tables after a new run.
 
 path <- file.path("research", "recovery.md")
@@ -52,6 +55,51 @@ penalised_fits <- function(model) {
 }
 
 tables <- list(
+  # Where a model's tables came from. A hard design's third decimals are that machine's.
+  built = function(model) {
+    bundle <- readRDS(file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")))
+    b <- bundle$built
+    if (!is.character(b$machine) || is.null(names(b$machine))) {
+      stop("the bundle of ", model, " does not say which machine made it: run data-raw/recovery_run.R again")
+    }
+    # This table is of the bundle and the others of the CSVs the same run wrote: each of
+    # those files is held to the bundle here, so the machine named made the numbers beside it.
+    one_run <- function(x, recorded) {
+      recorded <- recorded[recorded$model == model, , drop = FALSE]
+      identical(dim(x), dim(recorded)) && identical(names(x), names(recorded)) &&
+        all(vapply(names(x), function(k) {
+          u <- x[[k]]
+          v <- recorded[[k]]
+          if (is.numeric(u) && is.numeric(v)) {
+            all((is.na(u) & is.na(v)) | (!is.na(u) & !is.na(v) & abs(round(u, 5) - v) < 1e-9))
+          } else {
+            identical(as.character(u), as.character(v))
+          }
+        }, logical(1)))
+    }
+    described <- sources$list[sources$list$model == model, ]
+    held <- c(
+      recovery.csv = one_run(bundle$summary, sources$designs),
+      recovery_flags.csv = one_run(bundle$flags, sources$flags),
+      recovery_gof.csv = one_run(bundle$gof, sources$gof),
+      recovery_starts.csv = one_run(bundle$starts, sources$starts),
+      recovery_states.csv = one_run(bundle$states, sources$states),
+      recovery_designs.csv = identical(described$design, names(bundle$descriptions)) &&
+        identical(described$description, unname(bundle$descriptions))
+    )
+    # every file read above is held, or is another run's: a file added to `sources` is a stop here
+    unheld <- setdiff(names(sources), c("list", "designs", "flags", "gof", "starts", "states", "penalised"))
+    if (length(unheld)) stop("no rule holds ", paste(unheld, collapse = ", "), " to the bundle of ", model)
+    if (!all(held)) {
+      stop("the bundle of ", model, " and research/", paste(names(held)[!held], collapse = ", "), " are not of one run")
+    }
+    data.frame(
+      `the logged run` = c("commit", "date", "surveys a design", "seed", "R", "unmarked", names(b$machine)),
+      value = c(paste0("`", substr(b$commit, 1, 7), "`"), b$date, b$reps, b$seed, b$r, b$unmarked,
+                ifelse(is.na(b$machine), "not known", unname(b$machine))),
+      check.names = FALSE
+    )
+  },
   list = function(model) {
     x <- sources$list[sources$list$model == model, ]
     data.frame(design = paste0("`", x$design, "`"), kind = x$kind, `what survey it is` = x$description,

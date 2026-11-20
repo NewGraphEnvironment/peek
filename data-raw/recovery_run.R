@@ -15,16 +15,16 @@
 #   research/recovery_starts.csv how often the fit kept came from the start taken from the data
 #   research/recovery_states.csv the probability that a site with no detection holds the
 #                                species: its bias, coverage and calibration, per design
-#   inst/vignette-data/recovery_<model>.rds  the same, for the model's article, with the commit
-#                                            and date it was built at, each design's facts,
+#   inst/vignette-data/recovery_<model>.rds  the same, for the model's article, with the commit,
+#                                            date and machine it was built at, each design's facts,
 #                                            and a fingerprint that
 #                                            tests/testthat/test-recovery-bundle.R holds the
 #                                            package's fit and checks to
 # Rows of other models already in the CSVs are kept.
 #
 # It loads the source tree, not the installed package, and refuses to run with uncommitted or
-# untracked changes under R/, to DESCRIPTION or to this script, so the commit it records is
-# the code that ran. Run from a copy, copy it after committing.
+# untracked changes under R/ or data/, to DESCRIPTION, NAMESPACE or this script, so the commit
+# it records is the code that ran. Run from a copy, copy it after committing.
 
 args <- commandArgs(trailingOnly = TRUE)
 model <- if (length(args) >= 1) args[[1]] else "occupancy"
@@ -33,16 +33,17 @@ seed <- 20261115L
 gof_datasets <- 200L
 gof_nsim <- 99L
 
-# What the run's numbers depend on: the package's code and this script. Untracked files count,
-# whatever `status.showUntrackedFiles` says.
-depends <- c("R", "DESCRIPTION", file.path("data-raw", "recovery_run.R"))
+# What the run's numbers depend on: the package's code as load_all() reads it with no test
+# helpers (R/, DESCRIPTION, NAMESPACE, and data/ if there is one) and this script. Untracked
+# files count, whatever `status.showUntrackedFiles` says.
+depends <- c("R", "DESCRIPTION", "NAMESPACE", "data", file.path("data-raw", "recovery_run.R"))
 dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
 if (length(attr(dirty, "status")) || length(dirty)) {
   stop("commit the changes to ", paste(depends, collapse = ", "), " first: the run records the commit it was made at")
 }
 commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
 if (length(attr(commit, "status")) || length(commit) != 1) stop("git rev-parse HEAD failed")
-pkgload::load_all(quiet = TRUE)
+pkgload::load_all(quiet = TRUE, helpers = FALSE)
 ns <- asNamespace("peek")
 # The digest of the code that is about to run, taken now: of the package's sources as just
 # loaded, and of this script as it is running, which may be a copy. Taken at the end, it would
@@ -62,6 +63,18 @@ cat("recovery_run", model, "\nstarted", stamp(), "\ncommit", commit, "\ncode dig
     "\nreps", reps, "seed", seed, "\n")
 cat(R.version.string, "\n")
 for (p in c("peek", "unmarked")) cat(p, as.character(utils::packageVersion(p)), "\n")
+# The machine, by what can move a number (`recovery_machine()`, peek#35): a hard design's third
+# decimals are this machine's.
+machine <- get("recovery_machine", ns)()
+for (k in names(machine)) cat(k, machine[[k]], "\n")
+# Said here, where the difference is made: a run on another machine than the bundle it replaces.
+bundle_path <- file.path("inst", "vignette-data", paste0("recovery_", model, ".rds"))
+replaced <- if (file.exists(bundle_path)) readRDS(bundle_path)$built$machine
+if (!is.null(replaced) && !identical(replaced, machine)) {
+  cat("NOTE the bundle this run replaces was made on another machine, so the third decimals of a design\n",
+      "     whose fits have no optimum can move with no change in the code (research/recovery.md, `split`):\n",
+      paste0("     ", names(replaced), " ", replaced, "\n"), sep = "")
+}
 cat("bar: |bias| <=", recovery_bar[["bias"]], "and coverage >=", recovery_bar[["coverage"]], "\n")
 
 designs <- recovery_designs(model)
@@ -206,7 +219,7 @@ keep_others(file.path("research", "recovery_gof.csv"), round_cols(gof))
 keep_others(file.path("research", "recovery_starts.csv"), round_cols(starts))
 if (!is.null(states)) keep_others(file.path("research", "recovery_states.csv"), round_cols(states))
 
-dir.create(file.path("inst", "vignette-data"), recursive = TRUE, showWarnings = FALSE)
+dir.create(dirname(bundle_path), recursive = TRUE, showWarnings = FALSE)
 bundle <- list(
   summary = summary, flags = flags, states = states, gof = gof, gof_scenarios = gof_scenarios, starts = starts,
   fingerprint = fingerprint, digest = digest,
@@ -214,7 +227,8 @@ bundle <- list(
   facts = lapply(designs, function(d) d$facts), rule = get0(paste0("recovery_rule_", model), ns),
   bar = recovery_bar,
   built = list(commit = commit, date = stamp(), reps = reps, seed = seed,
-               unmarked = as.character(utils::packageVersion("unmarked")), r = R.version.string)
+               unmarked = as.character(utils::packageVersion("unmarked")), r = R.version.string,
+               machine = machine)
 )
-saveRDS(bundle, file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")), version = 2)
-cat("wrote", file.path("inst", "vignette-data", paste0("recovery_", model, ".rds")), "\nfinished", stamp(), "\n")
+saveRDS(bundle, bundle_path, version = 2)
+cat("wrote", bundle_path, "\nfinished", stamp(), "\n")

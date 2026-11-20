@@ -71,7 +71,7 @@ The verdicts are in `research/recovery.md`, "Multi-scale occupancy".
 ## Evidence
 
 - `data-raw/logs/recovery_run/20261118_*recovery_run_multiscale.txt` (the `_02_` run is the one
-  the bundle is from), `20261118_recovery_run_occupancy.txt`
+  the bundle is from), `20261118_02_recovery_run_occupancy.txt`
 - `data-raw/logs/recovery_run/20261118_recovery_mutate_multiscale.txt`
 - `data-raw/logs/multiscale_time/20261118_*`
 - `data-raw/logs/bayesian_alignment/20261118_*`

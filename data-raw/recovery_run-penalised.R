@@ -25,8 +25,8 @@
 # every design that file holds. Any other run prints and writes nothing.
 #
 # It loads the source tree, not the installed package, and refuses to run with uncommitted or
-# untracked changes under R/, to DESCRIPTION or to this script, so the commit it records is
-# the code that ran.
+# untracked changes under R/ or data/, to DESCRIPTION, NAMESPACE or this script, or to the two
+# files of the logged run it is held to, so the commit it records is the code that ran.
 
 args <- commandArgs(trailingOnly = TRUE)
 reps <- if (length(args) >= 1) as.integer(args[[1]]) else 2000L
@@ -55,7 +55,7 @@ penalties$lambda <- 1 / penalties$prior_sd^2
 
 # What the run's numbers depend on: the package's code and this script, and the two files the
 # unpenalised run is held to before anything is written.
-depends <- c("R", "DESCRIPTION", file.path("data-raw", "recovery_run-penalised.R"),
+depends <- c("R", "DESCRIPTION", "NAMESPACE", "data", file.path("data-raw", "recovery_run-penalised.R"),
              file.path("research", c("recovery.csv", "recovery_flags.csv")))
 dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
 if (length(attr(dirty, "status")) || length(dirty)) {
@@ -63,7 +63,7 @@ if (length(attr(dirty, "status")) || length(dirty)) {
 }
 commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
 if (length(attr(commit, "status")) || length(commit) != 1) stop("git rev-parse HEAD failed")
-pkgload::load_all(quiet = TRUE)
+pkgload::load_all(quiet = TRUE, helpers = FALSE)
 ns <- asNamespace("peek")
 recovery_run <- get("recovery_run", ns)
 stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
@@ -143,9 +143,10 @@ for (p in c("peek", "unmarked")) cat(p, as.character(utils::packageVersion(p)), 
 cat("penalties (lambda = 1 / prior_sd^2):\n")
 print(penalties[c("prior_sd", "lambda", "source")], row.names = FALSE)
 # The machine: near the boundary, the sign of a Hessian eigenvalue close to zero can differ
-# between platforms (R/recovery.R), so a hard design's flags are a fact about this one.
-cat("platform", R.version$platform, "|", Sys.info()[["sysname"]], Sys.info()[["release"]], Sys.info()[["machine"]],
-    "\n")
+# between platforms (R/recovery.R), and a fit with no optimum stops where the search does
+# (`split`, peek#35), so a hard design's flags are a fact about this one.
+machine <- get("recovery_machine", ns)()
+for (k in names(machine)) cat(k, machine[[k]], "\n")
 cat("designs:", paste(names(designs), collapse = ", "), "\n")
 
 package_designs <- names(get("recovery_designs", ns)(model))
@@ -275,6 +276,14 @@ if (!same(now[names(recorded)], recorded) || !same(now_flags[names(recorded_flag
   cat("\nthe unpenalised run differs from research/recovery.csv or recovery_flags.csv:\n")
   print(now[names(recorded)][!vapply(seq_len(nrow(now)), function(i) same(now[i, names(recorded)], recorded[i, ]),
                                      logical(1)), ], row.names = FALSE)
+  # One reason with no change in the code: another machine than the logged run's (peek#35).
+  bundle_path <- file.path("inst", "vignette-data", paste0("recovery_", model, ".rds"))
+  logged_on <- if (file.exists(bundle_path)) readRDS(bundle_path)$built$machine
+  cat("the logged run was made on:",
+      if (is.null(logged_on)) "a machine its bundle does not name" else paste(logged_on, collapse = " | "),
+      "\nthis run on:", paste(machine, collapse = " | "),
+      "\non another machine, the third decimals of a design whose fits have no optimum differ",
+      "with no change in the code\n")
   stop("the unpenalised run does not reproduce the logged one; nothing was written")
 }
 cat("\nthe unpenalised run reproduces research/recovery.csv and recovery_flags.csv on", length(recorded_designs),
