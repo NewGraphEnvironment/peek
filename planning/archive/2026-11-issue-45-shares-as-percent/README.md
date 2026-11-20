@@ -23,14 +23,31 @@ the 29 sentences, captions and labels that name that set (`review-enumeration.md
 
 Words in the occupancy article's rendered prose (`article_count.R`: headings, paragraphs, list
 items, table cells and captions, code and references dropped): 3,174 on `main`, 3,399 after the
-rewrite (+7%), 3,518 after the code-check (+11%). Source lines 703 → 792. records.Rmd 836 → 849.
+rewrite (+7%), 3,518 after the first code-check (+11%), and 3,579 (+13%) after the owner's later changes and
+rounds 6 to 8. Source lines 703 → 825. records.Rmd 836 → 849.
 The issue forecast no count; the floor was set by the explained bar and by two numbers where
 there had been one signed gap.
 
-Eleven new guards, each shown red by hand with `guards_red.R` (one defect applied to the bundle
-per run, the guard that stopped the build recorded in `findings.md`).
+Every new guard shown red by hand with `guards_red.R`: one defect applied to the bundle per
+run, 18 defects, each stopping the build at the guard it names, and the unbroken bundle passing
+(rounds 1 to 5 also in `findings.md`).
 
-Reviewer agents: six (a plan review and five code-check rounds), one past the working bound of
-about five; rounds 4 and 5 each found defects inside the previous round's fixes.
+Reviewer agents: nine (a plan review and eight code-check rounds), against a working bound of
+about five; rounds 2 to 8 but round 6 each found a defect inside the previous round's fix.
+
+## After the first review
+
+The owner then asked, from the review copy, for four changes: the farthest pair named by its row
+in figure 1; an answer that opens with the question and how it was tested, then three points
+(where the estimates are right, the other surveys tried, what the checks flag) naming only
+surveys that were simulated; "the range tested" replaced by the conditions themselves, with the
+MacKenzie and Royle (2005) citation moved to the sentence on p\*, the only part of the rule the
+paper defines (it sets no site count or occupancy band, and its efficient designs reach a p\* of
+85% to 95%); and figure 2 as bars of sites by how many visits found the species. Rounds 6 to 8
+reviewed those commits: the rare survey misses two conditions, not one (round 6); naming it so
+made "the fits where detection is too low" cover two surveys (round 7, inside round 6's fix);
+and the phrase that fixed it needed a guard that its numbers name one survey (round 8, inside
+round 7's). Round 8 ended on an enumeration of the 26 places the article describes the surveys
+outside the conditions (`review-round8.md`).
 
 Closed by: PR for #45
