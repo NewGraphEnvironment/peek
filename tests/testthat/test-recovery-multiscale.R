@@ -298,6 +298,29 @@ test_that("goodness of fit sees replicates too alike, not theta that differs, an
   expect_true(all(grepl("^not run: no sample had a replicate run after its first positive", notes)))
 })
 
+test_that("replicates stopped after a batch with a positive are not read as a stopping rule, and the check fails", {
+  skip_on_cran()
+  # What the skip does not read (peek#38): a laboratory that runs three replicates and runs
+  # three more only where none of the first was positive. Which replicates are not run depends
+  # on what was seen, as under a rule that stops at the first positive, but a positive sample
+  # has replicates run after its first positive, so the pattern does not show. The check is
+  # run, and rejects surveys the model was drawn from.
+  holds <- peek:::recovery_gof_multiscale()$holds
+  expect_identical(holds$replicates, 6)
+  set.seed(61)
+  out <- vapply(1:20, function(i) {
+    y <- peek:::recovery_gof_sim_multiscale(holds)
+    found <- apply(y[, , 1:3], c(1, 2), sum) > 0
+    y[, , 4:6][rep(found, 3)] <- NA_integer_
+    d <- pk_fit_multiscale(y, nsim = 39)$diagnostics
+    c(stopped = peek:::multiscale_stopped(y), rejected = d$value[d$check == "gof"] < 0.05)
+  }, numeric(2))
+  expect_false(anyNA(out))
+  expect_identical(sum(out["stopped", ]), 0)
+  # measured: 20 of 20
+  expect_gte(sum(out["rejected", ]), 16)
+})
+
 test_that("only the design and the scenario that stop at a positive show the pattern of a stopping rule", {
   # the check is not run where the pattern shows (peek#21), so a design or a scenario with no
   # such rule must not show it: its check would be lost

@@ -25,8 +25,9 @@ What was learned beyond the model:
 - **The second start almost never matters for this likelihood** (0 of 2,000 on every standard
   design). It was kept, as the gate chose.
 - **The goodness-of-fit statistic is blind to theta that differs among sites**, by algebra, and
-  rejects every sound survey run under a stop-at-first-positive rule. Both are measured,
-  written into the article, and handed to #39 and #21.
+  rejected every sound survey run under a stop-at-first-positive rule. Both are measured and
+  written into the article; the first is #39's, and the second was closed on 2026-11-21 by
+  `gof_skip.pk_multiscale`, once #21 had merged: the check is not run on such a survey.
 - **A claim carried from a hand note is not a measurement.** The research section and #40, as
   first filed, said fits on an uncentred quadratic stopped short "with every check passing".
   The checks had never been run on them; the fourth review round ran them and all 120 fail the
@@ -62,7 +63,7 @@ All at 2,000 surveys a design, seed 20261115, 2026-11-18, unmarked 1.5.2 as the 
   with three replicates biases occupancy +0.039, flagged in 0.224.
 - **Goodness of fit** (200 surveys, 99 simulations): rejects 0.045 where the model holds, 1.000
   where p differs among samples, 0.020 where theta differs among sites, 1.000 under a stopping
-  rule with the model true.
+  rule with the model true (until 2026-11-21: the check is now not run there, on none of 200).
 - **Against `goccu()` 1.5.2:** log-likelihood equal to 1e-9 of its size at 8 samples;
   coefficients within 4.8e-4 where both ran. Fit time 0.035 s at 23 samples a site, against
   35.8 s for `goccu()` at 16 and no result at 23.
@@ -102,19 +103,18 @@ The verdicts are in `research/recovery.md`, "Multi-scale occupancy".
 - `data-raw/logs/bayesian_alignment/20261118_*`
 - `research/recovery*.csv` (rows with `model` multiscale), `inst/vignette-data/recovery_multiscale.rds`
 - `data-raw/logs/recovery_run/20261120_02_recovery_run_occupancy.txt`, `20261120_recovery_run_multiscale.txt` (on the code with #35 merged in)
-- `data-raw/logs/multiscale_samples/20261120_*` (`_04_` is the run of record),
+- `data-raw/logs/recovery_run/20261121_recovery_run_*.txt` (both models, with #21 merged in and
+  the multi-scale skip), `data-raw/logs/multiscale_samples/20261121_*` (the bundle's run)
+- `data-raw/logs/multiscale_samples/20261120_*` (`_04_` is the run `research/recovery.md` cites),
   `inst/vignette-data/samples_multiscale.rds`
 
 ## Owed
 
-- With #21, by whichever merges second: `gof_skip.pk_multiscale` for a sample whose replicates stop at
-  its first positive (#21's generic is not on `main`); the scenario `stops`, the research section and the
-  article change with it. In both issue bodies.
 - Show the 23-sample gated test red, once an unmarked release newer than 1.5.2 is installed.
 - #27's step 4 ("With #11: the array from `pk_history_build()`") ticked in its body at the merge.
-- Before the merge: the mutation table on the merged code (327 rows), then `devtools::check()`,
-  lint against `main` and `pkgdown::check_pkgdown()` on the tree that merges. It waits on
-  whether #42 merges first.
+- Before the merge: the mutation table on the merged code (338 rows with #21's, #35's and the
+  five for the multi-scale skip), then `devtools::check()` and lint against `main` on the tree
+  that merges.
 - For the owner: whether the rule for a standard design should ask for more than a site
   detection of 0.8, given what was measured at that floor.
 
@@ -128,3 +128,9 @@ polynomial of a covariate far from zero costs a fit its standard errors, and not
 remedy).
 
 Closed by: PR #43.
+
+The review files name logs as they were named when each was written. Three were renamed at the
+merges of `main`, where both branches had used a name: this branch's
+`20261118_recovery_run_occupancy.txt` is now `20261118_03_`, its
+`20261120_recovery_run_occupancy.txt` is `20261120_02_`, and its
+`20261118_bayesian_alignment_check.txt` is `20261118_02_`.

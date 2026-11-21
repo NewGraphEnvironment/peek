@@ -242,7 +242,7 @@ only, and this model's own choices (its statistic, its second state, its starts)
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] With #21, by whichever merges second: `gof_skip.pk_multiscale` for a sample whose replicates stop at
+- [x] With #21, by whichever merges second: `gof_skip.pk_multiscale` for a sample whose replicates stop at
       its first positive (#21's generic is not on `main`); the scenario `stops`, the research section and the
       article change with it. In both issue bodies.
 

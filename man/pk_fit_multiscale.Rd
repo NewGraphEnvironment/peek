@@ -88,6 +88,8 @@ began. Where no sample had a replicate run after its first positive, and some sa
 left, as when a laboratory stops at a positive, its row says it was not run: see
 \code{\link[=pk_diag_gof]{pk_diag_gof()}}. The estimates do not need that assumption. The likelihood is of the
 replicates that were run, and stopping on what earlier replicates showed does not change it.
+Only that pattern is read: replicates run in batches, with the next batch run only where the
+first showed nothing, keep a check that runs, and it can fail a survey the model fits.
 }
 
 \section{Was it here?}{

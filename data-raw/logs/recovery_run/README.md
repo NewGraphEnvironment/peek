@@ -55,7 +55,9 @@ a kept output cannot be edited and still compared.
 From peek#35's runs of 2026-11-18 the header of a run or a penalised run names the machine it
 was made on, by R platform, OS, CPU, BLAS and LAPACK (`recovery_machine()`), and never by its
 host name. `20261118_02_recovery_run_occupancy.txt` started earlier that day on code without
-those lines, and its header names none.
+those lines, and its header names none; nor do peek#11's branch's three logs of that day
+(`20261118_03_recovery_run_occupancy.txt` and the two `*_recovery_run_multiscale.txt`), made
+before that branch had peek#35's lines.
 
 `20261118_02_recovery_run_occupancy.txt` is the first run for peek#21, with a fifth
 goodness-of-fit scenario whose visits stop at a site's first detection: the check ran on none

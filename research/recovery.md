@@ -2,7 +2,8 @@
 
 **Verified:** 2026-11-18; the logged run made again on 2026-11-20 for #21, on the machine the
 table in the Occupancy section names, with every CSV but the goodness-of-fit one byte for byte
-as it was; multi-scale occupancy's on 2026-11-20 · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+as it was; both models' made again on 2026-11-21, on #11's branch with #21 merged in, with one
+group of cells changed (multi-scale occupancy's goodness of fit under a stopping rule) · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
 #23 (a penalised fit); #11 (multi-scale occupancy); #12 to
@@ -548,8 +549,10 @@ alone: its surveys were ones on which the two starts agree. It was dropped for t
 uncentred quadratic, where they differ in each direction.
 
 **The table has not run on all of them together.** #35 and then #21 were merged into #11's
-branch (`8def7c9` on 2026-11-20, and on 2026-11-21): the script holds #21's and #35's rows and
-#11's, and the tests of the samples bundle are new. It is to be run before #11's pull request
+branch (`8def7c9` on 2026-11-20, and `ca55987` on 2026-11-21): the script holds #21's and
+#35's rows and #11's, 333 in all, and five more for the multi-scale check that says when it
+does not apply, as #21's six are for occupancy's; `ms-stop-rule` is re-pointed at the function
+that check and the stopping scenario now share. The tests of the samples bundle are new. It is to be run before #11's pull request
 merges; until then the paragraphs above are each of its own branch.
 
 Six of #2's rows restore a guard whose input a later line then refuses in other words
@@ -982,6 +985,13 @@ pattern of a sample's replicates. How often it rejects at 0.05:
   the protocol: a survey that planned fewer replicates of some samples and has few positives
   can show it too. How often was measured for occupancy (above) and not for this model, and
   what the check could do under a named rule is #38.
+- **A rule that stops after a batch is not read, and the check fails its sound surveys.** On
+  the scenario where the model holds, with replicates 4 to 6 not run in a sample whose first
+  three showed a positive, the pattern showed in none of 20 surveys and the check rejected 20
+  of 20 (`tests/testthat/test-recovery-multiscale.R`, seed 61, 39 simulated surveys each;
+  round 9's reviewer had 40 of 40). A positive sample there has replicates run after its
+  first positive, which is what the pattern rules out. `?pk_diag_gof`, `?pk_fit_multiscale`
+  and the article say so; #38 holds it.
 - **A count the fit expects almost never is not guarded.** One sample in a class expecting
   0.008 adds over 100 to the statistic. The simulated surveys are drawn from the same fitted
   values, so the test's size holds (0.045); its power is what the table measures.

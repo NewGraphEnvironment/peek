@@ -219,7 +219,8 @@ stopifnot(
 ```
 
 **Does it find what was there?** To find out, surveys where the truth is known were simulated,
-`r reps` of each kind, and every one was fitted. The answer depends on the survey:
+`r reps` or `r format(sb$built$reps, big.mark = ",")` of each kind, and every one was fitted.
+The answer depends on the survey:
 
 - **On the `r number_words[length(unique(std$design))]` kinds of survey the model was held to,
   the estimates are right on average.** Each has at least `r say(rule[["sites"]])` sites, at
@@ -236,7 +237,7 @@ stopifnot(
   give a site that holds the species a positive `r pct(rule[["detected"]])` of the time missed
   the bars the `r number_words[length(unique(std$design))]` kinds met: "How many samples does a
   site need?" has them.
-- **On the other surveys tried it is off, in three ways.** With too few samples at a site:
+- **The other surveys tried show three ways it goes wrong.** With too few samples at a site:
   with one, occupancy and DNA in a sample cannot be told apart, and with two where few samples
   carry the DNA the estimates of occupancy average `r pct(few$two$mean)` where the truth is
   `r pct(shared$psi)`. With DNA in nearly every sample, that share comes back stuck at the edge
@@ -748,9 +749,7 @@ stopifnot(all(std$meets_bar))
 flagged_words <- if (std_flagged == 0) {
   "none of the fits behind the table came back with a failed check"
 } else {
-  paste0(
-    "at most ", sprintf("%.1f", 1000 * std_flagged), " in 1,000 of the fits behind a row came back with a failed check"
-  )
+  paste0("at most ", pct(std_flagged, 1), " of the fits behind a row came back with a failed check")
 }
 stop_rows <- std[std$design == "stop_after_positive", ]
 stopifnot(nrow(stop_rows) == 3, all(abs(stop_rows$bias) < 0.01), all(stop_rows$coverage > 0.93))
@@ -1018,6 +1017,28 @@ that way: which replicates are not run depends on what was seen. The simulated s
 then not ones that protocol could have produced. So where no sample had a replicate run after
 its first positive, though some had replicates left, the check is not run, and the fit says
 why. The estimates are not affected.
+
+```{r batch-guards, include = FALSE}
+# What that pattern does not read: replicates run in two batches, the second only where the
+# first showed nothing. One survey of the scenario where the model is right, with replicates 4
+# to 6 not run in a sample whose first three showed a positive: its check is run, and fails.
+hold <- b$gof_scenarios$holds
+set.seed(61)
+batched <- pk_sim_multiscale(hold$sites, hold$samples, hold$replicates, psi = hold$psi, theta = hold$theta, p = hold$p)
+found <- apply(batched[, , 1:3], c(1, 2), sum) > 0
+batched[, , 4:6][rep(found, 3)] <- NA_integer_
+batch_gof <- pk_fit_multiscale(batched, nsim = 39)$diagnostics
+batch_gof <- batch_gof[batch_gof$check == "gof", ]
+stopifnot(
+  hold$replicates == 6, !hold$stop, length(hold$theta) == 1, length(hold$p) == 1, anyNA(batched),
+  all(is.na(batched[, , 4:6][rep(found, 3)])), !anyNA(batched[, , 1:3]),
+  nrow(batch_gof) == 1, !is.na(batch_gof$pass), !batch_gof$pass, !grepl("not run", batch_gof$note)
+)
+```
+
+Only that pattern is read. A laboratory that runs a sample's replicates in batches, and runs
+the next batch only where the first showed nothing, also decides on what was seen. Its check
+is still run, and it can fail a survey the model fits.
 
 The table below has how often the check failed, with such a survey in its last row.
 
