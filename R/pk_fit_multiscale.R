@@ -33,6 +33,12 @@
 #' An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 #' interval: see [pk_diag_boundary()].
 #'
+#' The goodness-of-fit check takes the replicates that were not run as fixed before the survey
+#' began. Where no sample had a replicate run after its first positive, and some sample had one
+#' left, as when a laboratory stops at a positive, its row says it was not run: see
+#' [pk_diag_gof()]. The estimates do not need that assumption. The likelihood is of the
+#' replicates that were run, and stopping on what earlier replicates showed does not change it.
+#'
 #' # Was it here?
 #'
 #' The fit sums out two things nobody saw: whether each site holds the species, and whether
@@ -692,6 +698,37 @@ multiscale_chisq <- function(y, psi, theta, p) {
 #' @export
 gof_statistic.pk_multiscale <- function(fit, y, fitted) {
   multiscale_chisq(y, fitted$psi, fitted$theta, fitted$p)
+}
+
+# TRUE at every replicate after its sample's first positive, whether or not it was run.
+multiscale_after_positive <- function(y) {
+  first <- apply(y == 1, c(1, 2), function(r) which(r)[1])
+  after <- slice.index(y, 3) > rep(first, dim(y)[3])
+  after[is.na(after)] <- FALSE
+  after
+}
+
+# Does the survey look like a protocol that stops running a sample's replicates once one is
+# positive? TRUE when no sample had a replicate run after its first positive and at least one
+# sample had a replicate left after it. That is a pattern, not the protocol: a survey that
+# planned fewer replicates of some samples and has few positives can show it too
+# (research/recovery.md).
+multiscale_stopped <- function(y) {
+  after <- multiscale_after_positive(y)
+  any(after) && !any(after & !is.na(y))
+}
+
+# The check gives a simulated survey the data's own replicates not run, so it takes them as
+# fixed before the survey. Replicates that stopped at a positive were not: simulated samples
+# would keep the replicates the real ones had, whatever they showed, and a sound survey is
+# rejected (peek#21, measured for this model in peek#11). So the check is not run there.
+#' @export
+gof_skip.pk_multiscale <- function(fit) {
+  if (!multiscale_stopped(fit$data$y)) return(NULL)
+  paste(
+    "no sample had a replicate run after its first positive,",
+    "and the check takes the replicates not run as fixed in advance"
+  )
 }
 
 # A survey from the fitted probabilities, with the same replicates not run as the data.

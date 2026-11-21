@@ -265,7 +265,7 @@ test_that("few replicates with low detection: psi and the states run high, and t
   expect_true(all(r$states$blank >= 0.15))
 })
 
-test_that("the goodness-of-fit check sees replicates too alike and a protocol that stops, not theta that differs", {
+test_that("goodness of fit sees replicates too alike, not theta that differs, and is not run where they stop", {
   skip_on_cran()
   # the scenarios are the package's, the ones the logged run measures at full size
   scenarios <- peek:::recovery_gof_multiscale()
@@ -279,16 +279,23 @@ test_that("the goodness-of-fit check sees replicates too alike and a protocol th
     }, logical(1)))
   }
   # measured, of 40 surveys each: 0 where the model holds, 40 where p differs among samples,
-  # 2 where theta differs among sites, and 40 where the model holds and replicates stop at a
-  # sample's first positive
+  # and 2 where theta differs among sites
   expect_lte(rejected(scenarios$holds), 5)
   expect_gte(rejected(scenarios$p_differs), 30)
   # theta that differs among sites is not seen: with equal samples and replicates the fitted
   # number of samples with a positive is the observed number, whatever theta does
   expect_lte(rejected(scenarios$theta_differs), 8)
-  # a sound survey under a stopping rule is rejected, because a simulated survey keeps the
-  # data's replicates not run and not the rule that left them out (peek#21)
-  expect_gte(rejected(scenarios$stops), 30)
+  # Under a stopping rule a simulated survey keeps the data's replicates not run and not the
+  # rule that left them out, so the check would reject a sound survey: 40 of 40 before it said
+  # so (peek#21). It is not run on any, and the row says why.
+  set.seed(61)
+  rows <- lapply(1:40, function(i) {
+    d <- pk_fit_multiscale(peek:::recovery_gof_sim_multiscale(scenarios$stops), nsim = 39)$diagnostics
+    d[d$check == "gof", ]
+  })
+  expect_true(all(vapply(rows, function(d) is.na(d$value) && is.na(d$pass), logical(1))))
+  notes <- vapply(rows, `[[`, "", "note")
+  expect_true(all(grepl("^not run: no sample had a replicate run after its first positive", notes)))
 })
 
 test_that("a scenario's survey is the one its numbers describe", {

@@ -1176,6 +1176,93 @@ test_that("the goodness-of-fit check gives one row, and the same seed gives the 
   expect_match(off$note[off$check == "gof"], "not run")
 })
 
+# The check gives a simulated survey the data's replicates not run, so it takes them as fixed
+# before the survey. A laboratory that stops at a sample's first positive breaks that (peek#21):
+# the pattern it leaves is that no sample had a replicate run after its first positive, and
+# some sample had one left.
+test_that("a stopping rule is read from the survey: no replicate run after any sample's first positive", {
+  # each argument is one sample's replicates, each sample at a site of its own
+  one <- function(...) {
+    rows <- do.call(rbind, list(...))
+    array(rows, c(nrow(rows), 1L, ncol(rows)))
+  }
+  stopped <- peek:::multiscale_stopped
+  # each sample stops at its first positive; a sample with none is run throughout
+  expect_true(stopped(one(c(1L, NA, NA), c(0L, 1L, NA), c(0L, 0L, 1L), c(0L, 0L, 0L))))
+  # and still with other replicates not run: before a positive, and in a sample with none
+  expect_true(stopped(one(c(1L, NA, NA), c(NA, 1L, NA), c(0L, NA, 0L))))
+  # one sample had a replicate run after its first positive
+  expect_false(stopped(one(c(1L, NA, NA), c(1L, 0L, NA), c(0L, 0L, 0L))))
+  # run again after a gap, with a second positive
+  expect_false(stopped(one(c(1L, NA, 1L), c(0L, 1L, NA))))
+  # nothing missing
+  expect_false(stopped(one(c(1L, 0L, 1L), c(0L, 0L, 0L))))
+  # replicates not run only where nothing had been positive
+  expect_false(stopped(one(c(0L, NA, NA), c(0L, 0L, 1L), c(0L, 0L, 0L))))
+  # no positive at all
+  expect_false(stopped(one(c(0L, NA, 0L), c(0L, 0L, NA))))
+  # every first positive on the last replicate: none was left to skip
+  expect_false(stopped(one(c(0L, 0L, 1L), c(0L, NA, 1L), c(0L, 0L, 0L))))
+  # one replicate a sample
+  expect_false(stopped(array(c(1L, 0L, 1L), c(3L, 1L, 1L))))
+  # the smallest survey that shows it: one sample is enough
+  expect_true(stopped(one(c(1L, NA), c(0L, 0L))))
+  # a sample that was not taken changes nothing, either way
+  expect_true(stopped(one(c(1L, NA), c(NA, NA), c(0L, 0L))))
+  expect_false(stopped(one(c(1L, 0L), c(NA, NA), c(0L, 0L))))
+  # it is read sample by sample, not site by site: two samples at one site, the second run to
+  # its end after the first one's positive
+  two <- array(c(1L, 0L, NA, 0L, NA, 0L), c(1L, 2L, 3L))
+  expect_identical(two[1, 1, ], c(1L, NA, NA))
+  expect_identical(two[1, 2, ], c(0L, 0L, 0L))
+  expect_true(stopped(two))
+  two[1, 2, ] <- c(1L, 0L, NA)
+  expect_false(stopped(two))
+  # the cells after a first positive are the ones a protocol that stops leaves out
+  after <- peek:::multiscale_after_positive(one(c(0L, 1L, 0L, 1L), c(0L, 0L, 0L, 0L), c(NA, 1L, NA, NA)))
+  expect_identical(after[, 1, ], rbind(c(FALSE, FALSE, TRUE, TRUE), rep(FALSE, 4), c(FALSE, FALSE, TRUE, TRUE)))
+})
+
+test_that("where replicates stopped at a positive the check is not run, and its row says why", {
+  stops <- peek:::recovery_gof_multiscale()$stops
+  set.seed(58)
+  y <- peek:::recovery_gof_sim_multiscale(stops)
+  expect_true(peek:::multiscale_stopped(y))
+  fit <- pk_fit_multiscale(y, nsim = 0)
+  gof <- which(fit$diagnostics$check == "gof")
+  expect_match(fit$diagnostics$note[gof], "not run (nsim = 0)", fixed = TRUE)
+
+  set.seed(59)
+  before <- get(".Random.seed", globalenv())
+  d <- pk_diag_gof(fit, nsim = 19)
+  # no survey was simulated: the generator is where it was
+  expect_identical(get(".Random.seed", globalenv()), before)
+  expect_named(d, diag_cols)
+  expect_identical(d$check, "gof")
+  expect_true(is.na(d$value))
+  expect_true(is.na(d$pass))
+  expect_identical(d$limit, 0.05)
+  expect_match(d$note, "^not run: ")
+  expect_match(d$note, "after its first positive", fixed = TRUE)
+  expect_match(d$note, "fixed in advance", fixed = TRUE)
+
+  # the same row comes back with the fit, and printing it shows the reason
+  checked <- pk_fit_multiscale(y, nsim = 19)
+  expect_identical(as.list(checked$diagnostics[gof, ]), as.list(d))
+  expect_identical(sum(is.na(checked$diagnostics$pass)), 1L)
+  out <- utils::capture.output(print(checked))
+  expect_match(out, "gof: not run: ", all = FALSE, fixed = TRUE)
+  expect_match(out, "1 check not run", all = FALSE, fixed = TRUE)
+  # the estimates are those of the fit with the check off
+  expect_identical(checked$estimates, fit$estimates)
+
+  # the same survey with every replicate run has a check that runs
+  set.seed(58)
+  whole <- peek:::recovery_gof_sim_multiscale(utils::modifyList(stops, list(stop = FALSE)))
+  expect_false(peek:::multiscale_stopped(whole))
+  expect_null(peek:::gof_skip(pk_fit_multiscale(whole, nsim = 0)))
+})
+
 test_that("replicates of a sample that are more alike than one p allows raise the statistic", {
   # half the samples hold much DNA and half little, fitted with one p
   set.seed(55)

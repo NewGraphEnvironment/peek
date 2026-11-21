@@ -82,6 +82,12 @@ replicate a sample, \code{theta} and \code{p} cannot.
 
 An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 interval: see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}.
+
+The goodness-of-fit check takes the replicates that were not run as fixed before the survey
+began. Where no sample had a replicate run after its first positive, and some sample had one
+left, as when a laboratory stops at a positive, its row says it was not run: see
+\code{\link[=pk_diag_gof]{pk_diag_gof()}}. The estimates do not need that assumption. The likelihood is of the
+replicates that were run, and stopping on what earlier replicates showed does not change it.
 }
 
 \section{Was it here?}{

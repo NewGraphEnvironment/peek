@@ -128,9 +128,7 @@ recovery_designs_multiscale <- function() {
 # after it are not run. What is skipped depends only on what earlier replicates showed, so
 # the likelihood of what was run is the model's own.
 recovery_stop_multiscale <- function(y) {
-  dims <- dim(y)
-  seen <- array(apply(y, c(1, 2), function(v) cumsum(v %in% 1L) - (v %in% 1L)), dims[c(3, 1, 2)])
-  y[aperm(seen, c(2, 3, 1)) > 0] <- NA_integer_
+  y[multiscale_after_positive(y)] <- NA_integer_
   y
 }
 
@@ -175,7 +173,9 @@ states_multiscale <- function(fit, sim) {
 # the tests both simulate from these. A `theta` with two values puts the sites in two equal
 # groups; a `p` with two values gives them to the samples in turn, across sites and samples,
 # so a site has samples of both kinds. `stop` runs a sample's replicates only to its first
-# positive.
+# positive (peek#21): the model holds there, and the check, which takes the replicates not run
+# as fixed in advance, does not apply. `stops` is last, so the scenarios before it draw the
+# surveys they always drew.
 recovery_gof_multiscale <- function() {
   base <- list(sites = 40, samples = 5, replicates = 6, psi = 0.5, theta = 0.6, p = 0.4, stop = FALSE)
   with <- function(what, ...) utils::modifyList(c(list(what = what), base), list(...))

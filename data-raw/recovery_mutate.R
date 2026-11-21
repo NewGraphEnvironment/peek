@@ -1770,14 +1770,45 @@ mutations <- list(
   ),
   list(
     id = "ms-stop-rule", what = "the stopping rule leaving out the positive replicate too",
-    file = "R/recovery-multiscale.R",
+    file = "R/pk_fit_multiscale.R",
     edits = list(
       c(
-        "function(v) cumsum(v %in% 1L) - (v %in% 1L))",
-        "function(v) cumsum(v %in% 1L))"
+        "after <- slice.index(y, 3) > rep(first, dim(y)[3])",
+        "after <- slice.index(y, 3) >= rep(first, dim(y)[3])"
       )
     ),
-    tests = "recovery-multiscale"
+    tests = "recovery-multiscale|pk_fit_multiscale"
+  ),
+  # ---- the multi-scale check that says when it does not apply (peek#21, for peek#11's model)
+  list(
+    id = "ms-gof-skip-never", what = "the goodness-of-fit check run where replicates stopped at a positive",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("if (!multiscale_stopped(fit$data$y)) return(NULL)", "return(NULL)")),
+    tests = "pk_fit_multiscale|recovery-multiscale"
+  ),
+  list(
+    id = "ms-gof-skip-any-missing", what = "any replicate not run read as a stopping rule",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("any(after) && !any(after & !is.na(y))", "anyNA(y)")),
+    tests = "pk_fit_multiscale|recovery-multiscale"
+  ),
+  list(
+    id = "ms-gof-skip-only-pure", what = "a stopping rule read only where no other replicate is missing",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("any(after) && !any(after & !is.na(y))", "any(after) && identical(unname(is.na(y)), after)")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-gof-skip-none-left", what = "a stopping rule read where no sample had a replicate left to skip",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("any(after) && !any(after & !is.na(y))", "!any(after & !is.na(y))")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-gof-scenario-no-stop", what = "the multi-scale stopping scenario simulated with every replicate run",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("  if (scenario$stop) recovery_stop_multiscale(y) else y", "  y")),
+    tests = "pk_fit_multiscale|recovery-multiscale"
   ),
   list(
     id = "ms-truth-site-known", what = "the truth for a site with a positive left as estimated",
