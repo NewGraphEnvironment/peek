@@ -102,8 +102,8 @@ with its numbers; no limit moves.
 
 ## Phase 2: The simulator
 
-- [ ] `tests/testthat/test-pk_sim_removal.R`, red first: shape and storage; catches sum to at most N; p comes out at the value put in; p one value or one per pass; N one value or one per site; the `truth` attribute (`N`, `p`); same seed, same survey; bad input refused.
-- [ ] `R/pk_sim_removal.R`: `pk_sim_removal(n_site, n_pass, N, p)`, with a runnable example and references.
+- [x] `tests/testthat/test-pk_sim_removal.R`, red first: shape and storage; catches sum to at most N; p comes out at the value put in; p one value or one per pass; N one value or one per site; the `truth` attribute (`N`, `p`); same seed, same survey; bad input refused.
+- [x] `R/pk_sim_removal.R`: `pk_sim_removal(n_site, n_pass, N, p)`, with a runnable example and references.
 
 ## Phase 3: The fit
 
