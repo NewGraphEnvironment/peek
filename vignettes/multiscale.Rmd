@@ -212,8 +212,16 @@ stopifnot(
   identical(sort(at_floor$sites[at_floor$samples == "2"]), c(35L, 40L, 60L)),
   # three samples at some sites and one at the rest: fewer samples than two at every site, and
   # about as high; the same shape at 100 sites meets the bar where most samples carry the DNA
-  most$some$total < most$two$total, !most$some$in_rule, abs(most$some$mean - most$two$mean) < 0.01,
-  larger$most$meets, larger$most$several / larger$most$sites == several / samples_sites,
+  most$some$total < most$two$total, !most$some$in_rule, most$some$resampled < rule[["resampled"]],
+  most$some$resampled == several / samples_sites, !most$some$meets,
+  # "about as far off": both above the truth, within a point of each other
+  most$some$mean > shared$psi, most$two$mean > shared$psi, abs(most$some$mean - most$two$mean) < 0.01,
+  # two conditions missed: sites sampled twice, and site detection
+  most$some$site_detection < rule[["detected"]],
+  # the larger survey misses the same two, by the same amounts, and meets the bars
+  larger$most$meets, !larger$most$in_rule, larger$most$resampled == most$some$resampled,
+  abs(larger$most$site_detection - most$some$site_detection) < 1e-9,
+  larger$most$sites >= rule[["sites"]], larger$most$several / larger$most$sites == several / samples_sites,
   !few$some$meets, !larger$few$meets
 )
 ```
@@ -990,14 +998,20 @@ fit gives `r pct(few$five$site_mean, 1)` on average where the true values give
 sites, and both miss the bars. So at that floor the conditions are wider than what was shown
 to work: every survey measured there missed.
 
-Not every site needs the extra samples. With three samples at `r several` of the
-`r samples_sites` sites and one at the rest, the sites with three show how often a sample
-misses, and the fit uses that at the sites with one. Where most samples carry the DNA, that
-survey runs about as high as two samples at every site, `r pct(most$some$mean, 1)`, on
-`r most$some$total` samples against `r most$two$total`. A larger survey of the same shape
-does better: with three samples at `r larger$most$several` of `r larger$most$sites` sites and
-one at the rest, it meets the bars, at `r pct(larger$most$mean, 1)`. Where few samples carry
-the DNA, neither does.
+Extra samples at only some of the sites help, but at this size not enough. With three samples
+at `r several` of the `r samples_sites` sites and one at the rest, the sites with three show
+how often a sample misses, and the fit uses that at the sites with one. So occupancy can be
+told apart from DNA in a sample, which one sample at every site does not allow. But this
+survey misses two of the conditions, and it misses the bars too. Fewer than half its sites are
+sampled twice, and where most samples carry the DNA its samples give a site that holds the
+species a positive only `r pct(most$some$site_detection)` of the time. Its estimates of
+occupancy there average
+`r pct(most$some$mean, 1)` where the truth is `r pct(shared$psi)`: about as far off as two
+samples at every site (`r pct(most$two$mean, 1)`), on `r most$some$total` samples against
+`r most$two$total`. A larger survey of the same shape does meet the bars, though it misses the
+same two conditions: with three samples at `r larger$most$several` of `r larger$most$sites` sites
+and one at the rest, occupancy averages `r pct(larger$most$mean, 1)`. Where few samples carry
+the DNA, neither survey meets them.
 
 ### What does the goodness-of-fit check see?
 
