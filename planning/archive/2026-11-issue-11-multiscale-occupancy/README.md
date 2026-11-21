@@ -72,7 +72,9 @@ All at 2,000 surveys a design, seed 20261115, 2026-11-18, unmarked 1.5.2 as the 
 - **The multi-scale run was made twice.** A design's description read "1 samples"; correcting
   it changed code the bundle is digested from. The second run differs from the first by that
   one line.
-- **Mutation table:** 323 of 323 defects noticed in 187 minutes; 263 of 272 tests turned red.
+- **Mutation table, on the merged code (2026-11-21, `5ae5bc9`):** 338 of 338 defects noticed in
+  211 minutes; 275 of 284 tests turned red, the other 9 each with a stated reason.
+- **Mutation table, before the merges:** 323 of 323 defects noticed in 187 minutes; 263 of 272 tests turned red.
   Run by id before the logged runs, one row (`ms-state-inputs-own`) was not noticed, and a test
   was added for the arm it restores.
 - **Wrong turn kept:** the first draft of the article's sentence on a boundary theta ("every
@@ -103,6 +105,7 @@ The verdicts are in `research/recovery.md`, "Multi-scale occupancy".
 - `data-raw/logs/bayesian_alignment/20261118_*`
 - `research/recovery*.csv` (rows with `model` multiscale), `inst/vignette-data/recovery_multiscale.rds`
 - `data-raw/logs/recovery_run/20261120_02_recovery_run_occupancy.txt`, `20261120_recovery_run_multiscale.txt` (on the code with #35 merged in)
+- `data-raw/logs/recovery_run/20261121_recovery_mutate_multiscale.txt` (the table on the merged code)
 - `data-raw/logs/recovery_run/20261121_recovery_run_*.txt` (both models, with #21 merged in and
   the multi-scale skip), `data-raw/logs/multiscale_samples/20261121_*` (the bundle's run)
 - `data-raw/logs/multiscale_samples/20261120_*` (`_04_` is the run `research/recovery.md` cites),
@@ -112,9 +115,6 @@ The verdicts are in `research/recovery.md`, "Multi-scale occupancy".
 
 - Show the 23-sample gated test red, once an unmarked release newer than 1.5.2 is installed.
 - #27's step 4 ("With #11: the array from `pk_history_build()`") ticked in its body at the merge.
-- Before the merge: the mutation table on the merged code (338 rows with #21's, #35's and the
-  five for the multi-scale skip), then `devtools::check()` and lint against `main` on the tree
-  that merges.
 - For the owner: whether the rule for a standard design should ask for more than a site
   detection of 0.8, given what was measured at that floor.
 

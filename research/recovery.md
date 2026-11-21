@@ -548,12 +548,16 @@ also listed a test no row could turn red, that the kept fit is never worse than 
 alone: its surveys were ones on which the two starts agree. It was dropped for the test on an
 uncentred quadratic, where they differ in each direction.
 
-**The table has not run on all of them together.** #35 and then #21 were merged into #11's
-branch (`8def7c9` on 2026-11-20, and `ca55987` on 2026-11-21): the script holds #21's and
-#35's rows and #11's, 333 in all, and five more for the multi-scale check that says when it
-does not apply, as #21's six are for occupancy's; `ms-stop-rule` is re-pointed at the function
-that check and the stopping scenario now share. The tests of the samples bundle are new. It is to be run before #11's pull request
-merges; until then the paragraphs above are each of its own branch.
+**All of them together.** #35 and then #21 were merged into #11's branch (`8def7c9` on
+2026-11-20, and `ca55987` on 2026-11-21): the script holds #21's and #35's rows and #11's, 333
+in all, and five more for the multi-scale check that says when it does not apply, as #21's six
+are for occupancy's; `ms-stop-rule` is re-pointed at the function that check and the stopping
+scenario now share. At `5ae5bc9` on 2026-11-21 all 338 defects were noticed, in 211 minutes on
+the Apple M4 Max with a package check running beside it for the first ten
+(`data-raw/logs/recovery_run/20261121_recovery_mutate_multiscale.txt`), and 275 of the suite's
+284 tests turned red. The 9 that did not are the nine above: the seven, multi-scale's
+same-seed test, and the comparison with `goccu()` at 23 samples, which is skipped. Both tests
+of the samples bundle go red under a row.
 
 Six of #2's rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no
