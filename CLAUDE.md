@@ -140,6 +140,12 @@ one pull request per model, so the pattern is read on one model before it is cop
   word one section needs is defined in that section, and a thing the article describes is given
   its standard name once, in bold, where it is described (owner, 2026-11-17). Its `.bib` is
   written by `data-raw/vignette_bib.R`.
+  **Where it appears on the site** (owner, 2026-11-20, peek#48): `_pkgdown.yml` has no
+  `articles:` block, so pkgdown lists every article in the navbar's Articles dropdown, by file
+  name, with no index page between; never add one. The pipeline article is `vignettes/peek.Rmd`,
+  which pkgdown links as Get started. A model article carries a one-line `description:` in its
+  front matter, and its title says what you get from what you collected ("Occupancy from Repeat
+  Visits").
   **Numbers in an article** (owner, 2026-11-19, peek#45): a share is a percent in prose, tables
   and figure axes, never a decimal or "6 in 10". A gap between a truth and an estimate is shown
   as the two numbers side by side ("the estimates average 51% where the truth is 50%"), never as
