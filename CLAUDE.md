@@ -161,6 +161,19 @@ one pull request per model, so the pattern is read on one model before it is cop
   gap is "percent of the truth", in those words. Decimals stay in code, its printed output and
   argument values, with one sentence where they first meet the prose ("the code writes 60% as
   0.6"). **Bias** is defined once, by that name, and is never a table column or an axis.
+  **The shape a model article takes** (owner, 2026-11-21; `occupancy.Rmd` and
+  `multiscale.Rmd` share it, so start from the newer one):
+  - the answer comes first: the question and how it was tested, then three bullets (where the
+    estimates are right, the other surveys tried, what the checks flag), naming only surveys
+    that were simulated, and naming a survey outside the range by the conditions it misses;
+  - figure 1 draws each simulated survey as a row, with an open circle for the truth and a
+    filled dot for the average estimate joined by a segment, coloured by whether the survey is
+    inside the range, on a 0 to 100% axis for a probability and as a percent of the truth for
+    a count;
+  - then "What does it estimate?", "What does one survey look like?" (the worked survey as
+    bars), a figure of the fit against the truth (a line for the truth, intervals and points
+    for the estimates), "How close does it come?", "Where does it break?", "Data and
+    software", "References".
 - **One design.** Where a backend takes formulas, peek builds each design matrix itself, from
   the data the fit keeps (sites with a visit, visits that were made), and hands the backend
   its columns. A second design kept in step with the backend's own is where five review
