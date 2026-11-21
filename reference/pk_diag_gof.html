@@ -29,7 +29,8 @@ that are not independent, a state that changed during the survey."><meta propert
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/multiscale.html">Occupancy from Samples and Replicates</a></li>
+    <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -91,6 +92,9 @@ c-hat and the number of simulated surveys). Where the check was not run, <code>v
 observed and expected number of sites with each detection history, among sites visited on
 the same occasions. The <code>note</code> also gives c-hat, the statistic divided by its mean over the
 simulated surveys; a value well above 1 is overdispersion.</p>
+<p>For a multi-scale fit the statistic is a chi-square of the same kind, one level down: the
+observed and expected number of samples with none, one, two and so on of their replicates
+positive, among samples with the same number of replicates run.</p>
 <p>The check has little power to see some failures. Simulation shows that a state that
 changes between visits can pass it (see the occupancy article), so passing is not proof
 that the model's assumptions hold.</p>
@@ -100,12 +104,16 @@ what was seen. A protocol that stops visiting a site once the species is found t
 that: the real sites stopped because of a detection, and the simulated ones stop where the
 real ones did, whatever they detected. The check then fails surveys the model fits. Where no
 site was visited after its first detection, and some site had an occasion left, an occupancy
-fit's check is therefore not run, and its <code>note</code> says so.</p>
+fit's check is therefore not run, and its <code>note</code> says so. A multi-scale fit's check reads the
+same pattern in each sample's replicates: it is not run where no sample had a replicate run
+after its first positive, and some sample had one left.</p>
 <p>That pattern is read from the history, and it is not the protocol. A survey that planned
 fewer visits at some sites and has few detections can show it with no stopping rule, and
 then has no check either. And one site visited again after a detection is enough for the
-check to run, and to fail a survey that otherwise stopped. The estimates are fitted the
-same way in every case: see <code><a href="pk_fit_occupancy.html">pk_fit_occupancy()</a></code>.</p>
+check to run, and to fail a survey that otherwise stopped. Nor is every protocol that decides
+on what was seen read: replicates run in batches, with a second batch only where the first
+showed nothing, keep a check that runs and fails surveys the model fits. The estimates are
+fitted the same way in every case: see <code><a href="pk_fit_occupancy.html">pk_fit_occupancy()</a></code> and <code><a href="pk_fit_multiscale.html">pk_fit_multiscale()</a></code>.</p>
 <p>The simulated surveys use R's random number generator, so call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first for a
 p-value that can be reproduced.</p>
     </div>

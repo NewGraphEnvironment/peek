@@ -45,7 +45,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
+<li><a class="dropdown-item" href="../articles/multiscale.html">Occupancy from Samples and Replicates</a></li>
+    <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -207,7 +208,10 @@ length.</p>
 <p>Other surveys come with their visits made. An electrofishing visit’s
 passes, or the PCR replicates run on one water sample, are the repeats:
 <code>visit = "replicate"</code> puts them in the columns, with one row
-for each site on each visit.</p>
+for each site on each visit. A survey with both levels of repeats,
+several water samples at a site and several PCR replicates of each,
+keeps them apart with <code>replicate = TRUE</code>: sites by visits by
+replicates, which is what <code><a href="../reference/pk_fit_multiscale.html">pk_fit_multiscale()</a></code> takes.</p>
 </div>
 <div class="section level2">
 <h2 id="what-does-it-not-do">What does it not do?<a class="anchor" aria-label="anchor" href="#what-does-it-not-do"></a>
@@ -231,9 +235,9 @@ and it is a visit like the others. The days
 <code>pk_effort_tally(by = "day")</code> gives, added up over a period,
 show how much looking it holds.</li>
 <li>
-<strong>One history shape.</strong> Sites by visits, for occupancy.
-It does not build counts by pass, detection times, or the three-level
-shape eDNA needs.</li>
+<strong>Two history shapes.</strong> Sites by visits, for occupancy,
+and sites by visits by replicates, for multi-scale occupancy. It does
+not build counts by pass or detection times.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

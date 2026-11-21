@@ -21,7 +21,8 @@ are parts of it, so there is nothing more to call to read a result:"><meta prope
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/multiscale.html">Occupancy from Samples and Replicates</a></li>
+    <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -115,7 +116,7 @@ a boundary is where its search stopped. <code><a href="https://rdrr.io/r/stats/p
 rule: one within the check's distance of 0 or 1 whose interval, at the level asked for,
 would reach past one half has no interval. <code>fit$coefficients</code> keeps what the search returned.
 The tables of <code>fit$states</code> are held to it too. Where the <code>boundary</code> row of a parameter a
-state is computed from fails, every unit whose state is estimated has no interval. In any
+unit's state is computed from fails, the unit, if its state is estimated, has no interval. In any
 other fit such a unit has none where its probability, or a fitted value it is computed from,
 is itself stuck, or where no standard error could be computed. A unit whose data settle its
 state keeps what it has.</p>
