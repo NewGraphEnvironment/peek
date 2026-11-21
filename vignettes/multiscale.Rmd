@@ -231,8 +231,9 @@ stopifnot(
 The answer depends on the survey:
 
 - **On the `r number_words[length(unique(std$design))]` kinds of survey the model was held to,
-  the estimates are right on average.** Each has at least `r say(rule[["sites"]])` sites, at
-  least half of them sampled twice or more; a species at `r pct(rule[["psi_low"]])` to
+  the estimates are right on average.** Each meets a set of **conditions** on the survey,
+  fixed before any result was seen: at least `r say(rule[["sites"]])` sites, at least half of
+  them sampled twice or more; a species at `r pct(rule[["psi_low"]])` to
   `r pct(rule[["psi_high"]])` of sites, with its DNA in `r pct(rule[["theta_low"]])` to
   `r pct(rule[["theta_high"]])` of the samples taken where it is; and enough replicates and
   samples that a sample carrying the DNA shows it, and a site holding the species gives a
@@ -241,10 +242,12 @@ The answer depends on the survey:
   in the figure below, averages `r pct(widest$mean, 1)` where the truth is
   `r pct(widest$truth, 1)`. The intervals, built to hold the truth in 95% of surveys, hold it
   in `r pct(cover_lo)` to `r pct(cover_hi)`.
-- **At the floor of those conditions it runs a little high.** Surveys whose samples only just
-  give a site that holds the species a positive `r pct(rule[["detected"]])` of the time missed
-  the bars the `r number_words[length(unique(std$design))]` kinds met: "How many samples does a
-  site need?" has them.
+- **At the floor of those conditions it runs a little high.** The
+  `r number_words[length(unique(std$design))]` kinds passed two tests, called the **bars**
+  here: the average estimate close enough to the truth, and the interval holding the truth
+  often enough. "How close does it come?" gives both as numbers. Surveys whose samples only
+  just give a site that holds the species a positive `r pct(rule[["detected"]])` of the time
+  missed them: "How many samples does a site need?" has those.
 - **The other surveys tried show three ways it goes wrong.** With too few samples at a site:
   with one, occupancy and DNA in a sample cannot be told apart, and with two where few samples
   carry the DNA the estimates of occupancy average `r pct(few$two$mean)` where the truth is
@@ -947,10 +950,21 @@ The table below has what a second, a third and a fifth sample buy, and what a su
 where only some sites have more than one. Every row is a survey of `r samples_sites` sites with
 `r shared$replicates` replicates of each sample, a species at `r pct(shared$psi)` of sites and
 replicates that show the DNA `r pct(shared$p)` of the time, simulated
-`r format(sb$built$reps, big.mark = ",")` times. The last two columns say whether the survey
-meets the conditions, and whether it meets the bars the surveys of the first table were held
-to: for the three estimates, and for the answers to "was it here?" and "was its DNA in this
-sample?". "Narrowly" is a survey so close to a bar that another
+`r format(sb$built$reps, big.mark = ",")` times. The last two columns give two verdicts on
+each row:
+
+- **Meets the conditions** is about the survey as designed: whether it has the sites, the
+  samples and the chances of a positive that "How close does it come?" lists. It says nothing
+  about how the estimates came out.
+- **Meets the bars** is about the result: whether the average estimates sit within
+  `r bar_pts` percentage points of the truth and the intervals hold it in at least
+  `r pct(b$bar[["coverage"]])` of surveys, for the three estimates and for the answers to "was
+  it here?" and "was its DNA in this sample?". These are the bars the surveys of the first
+  table were held to.
+
+A survey can meet the conditions and miss the bars, as two rows of the table do. It can also
+miss a condition and meet the bars, as the larger survey described under the table does.
+"Narrowly" is a survey so close to a bar that another
 `r format(sb$built$reps, big.mark = ",")` simulated surveys could put it on the other side.
 
 ```{r table-samples, echo = FALSE}
