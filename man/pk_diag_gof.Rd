@@ -34,6 +34,10 @@ observed and expected number of sites with each detection history, among sites v
 the same occasions. The \code{note} also gives c-hat, the statistic divided by its mean over the
 simulated surveys; a value well above 1 is overdispersion.
 
+For a multi-scale fit the statistic is a chi-square of the same kind, one level down: the
+observed and expected number of samples with none, one, two and so on of their replicates
+positive, among samples with the same number of replicates run.
+
 The check has little power to see some failures. Simulation shows that a state that
 changes between visits can pass it (see the occupancy article), so passing is not proof
 that the model's assumptions hold.
@@ -44,13 +48,17 @@ what was seen. A protocol that stops visiting a site once the species is found t
 that: the real sites stopped because of a detection, and the simulated ones stop where the
 real ones did, whatever they detected. The check then fails surveys the model fits. Where no
 site was visited after its first detection, and some site had an occasion left, an occupancy
-fit's check is therefore not run, and its \code{note} says so.
+fit's check is therefore not run, and its \code{note} says so. A multi-scale fit's check reads the
+same pattern in each sample's replicates: it is not run where no sample had a replicate run
+after its first positive, and some sample had one left.
 
 That pattern is read from the history, and it is not the protocol. A survey that planned
 fewer visits at some sites and has few detections can show it with no stopping rule, and
 then has no check either. And one site visited again after a detection is enough for the
-check to run, and to fail a survey that otherwise stopped. The estimates are fitted the
-same way in every case: see \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}}.
+check to run, and to fail a survey that otherwise stopped. Nor is every protocol that decides
+on what was seen read: replicates run in batches, with a second batch only where the first
+showed nothing, keep a check that runs and fails surveys the model fits. The estimates are
+fitted the same way in every case: see \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}} and \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}}.
 
 The simulated surveys use R's random number generator, so call \code{\link[=set.seed]{set.seed()}} first for a
 p-value that can be reproduced.

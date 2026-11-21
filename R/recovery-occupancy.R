@@ -238,3 +238,5 @@ recovery_gof_simulate <- function(scenario) {
   if (scenario$stop) y[occupancy_after_detection(y)] <- NA_integer_
   y
 }
+# the name the logged run finds a model's simulator by
+recovery_gof_sim_occupancy <- recovery_gof_simulate

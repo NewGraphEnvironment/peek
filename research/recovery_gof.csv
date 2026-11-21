@@ -1,6 +1,10 @@
-"model","scenario","what","sites","visits","psi","p","turnover","stop","datasets","nsim","ran","rejected","median_p"
-"occupancy","holds","model holds",100,8,0.5,"0.3",0,FALSE,200,99,200,0.04,0.5
-"occupancy","differs","detection differs among sites",100,8,0.5,"0.6, 0.1",0,FALSE,200,99,200,0.545,0.04
-"occupancy","differs_strongly","detection differs strongly among sites",200,5,0.9,"0.95, 0.05",0,FALSE,200,99,200,1,0.01
-"occupancy","closure","closure broken",100,8,0.5,"0.3",0.3,FALSE,200,99,200,0.13,0.27
-"occupancy","stops","model holds, visits stop at a site's first detection",100,5,0.5,"0.4",0,TRUE,200,99,0,,
+"model","scenario","what","sites","visits","psi","p","turnover","stop","datasets","nsim","ran","rejected","median_p","samples","replicates","theta"
+"occupancy","holds","model holds",100,8,0.5,"0.3",0,FALSE,200,99,200,0.04,0.5,,,
+"occupancy","differs","detection differs among sites",100,8,0.5,"0.6, 0.1",0,FALSE,200,99,200,0.545,0.04,,,
+"occupancy","differs_strongly","detection differs strongly among sites",200,5,0.9,"0.95, 0.05",0,FALSE,200,99,200,1,0.01,,,
+"occupancy","closure","closure broken",100,8,0.5,"0.3",0.3,FALSE,200,99,200,0.13,0.27,,,
+"occupancy","stops","model holds, visits stop at a site's first detection",100,5,0.5,"0.4",0,TRUE,200,99,0,,,,,
+"multiscale","holds","model holds",40,,0.5,"0.4",,FALSE,200,99,200,0.045,0.47,5,6,"0.6"
+"multiscale","p_differs","p differs among samples",40,,0.5,"0.9, 0.2",,FALSE,200,99,200,1,0.01,5,6,"0.6"
+"multiscale","theta_differs","theta differs among sites",40,,0.5,"0.4",,FALSE,200,99,200,0.02,0.51,5,6,"0.9, 0.2"
+"multiscale","stops","model holds, replicates stopped at a sample's first positive",40,,0.5,"0.4",,TRUE,200,99,0,,,5,6,"0.6"

@@ -5,7 +5,8 @@ tests which hold that would notice if it did not.
 
 - **What produced these.** `data-raw/recovery_run.R <model>` simulates every design of a model
   2,000 times, fits each survey, and prints bias, interval coverage and the share of fits each
-  check flagged; for occupancy it also prints how often the goodness-of-fit check rejects. It
+  check flagged; it also prints how often the model's goodness-of-fit check rejects on each of
+  its scenarios, and how often the fit kept came from the second start. It
   writes `research/recovery.csv`, `research/recovery_flags.csv`, `research/recovery_gof.csv` and
   the bundle a model's article reads. `data-raw/recovery_mutate.R` restores one defect at a
   time in a copy of the package and prints whether the tests noticed it.
@@ -54,7 +55,9 @@ a kept output cannot be edited and still compared.
 From peek#35's runs of 2026-11-18 the header of a run or a penalised run names the machine it
 was made on, by R platform, OS, CPU, BLAS and LAPACK (`recovery_machine()`), and never by its
 host name. `20261118_02_recovery_run_occupancy.txt` started earlier that day on code without
-those lines, and its header names none.
+those lines, and its header names none; nor do peek#11's branch's three logs of that day
+(`20261118_03_recovery_run_occupancy.txt` and the two `*_recovery_run_multiscale.txt`), made
+before that branch had peek#35's lines.
 
 `20261118_02_recovery_run_occupancy.txt` is the first run for peek#21, with a fifth
 goodness-of-fit scenario whose visits stop at a site's first detection: the check ran on none
@@ -74,3 +77,19 @@ that row and two columns, and the other five CSVs came out byte for byte as `mai
 `20261120_recovery_mutate_occupancy.txt` is the full table on that merged code, 236 rows with
 peek#35's four and peek#21's six, also run on the Apple M4 Max; a mutation log's header names
 no machine, so that is said here and in peek#21's archive.
+
+`20261118_recovery_run_multiscale.txt` is multi-scale occupancy's first logged run (peek#11),
+and `20261118_03_recovery_run_occupancy.txt` occupancy's run of that day on peek#11's branch,
+made because files both models' results depend on had changed: it reproduced every number in
+the CSVs. `20261118_02_recovery_run_multiscale.txt` is the multi-scale run made again after one
+design's description was corrected ("1 sample"), which is code the bundle is held to.
+`20261120_02_recovery_run_occupancy.txt` and `20261120_recovery_run_multiscale.txt` are both
+models' runs made again on peek#11's branch once peek#35 was merged into it: every number in
+the CSVs came back as it was, and the bundles gained the machine they were made on.
+
+`20261121_recovery_run_occupancy.txt` and `20261121_recovery_run_multiscale.txt` are both
+models' runs on peek#11's branch with peek#21 merged in and the multi-scale check's own
+`gof_skip`: the check ran on none of the 200 surveys of the multi-scale scenario whose
+replicates stop at a positive, where it had rejected all 200, and every other number in the
+CSVs came back as it was.
+

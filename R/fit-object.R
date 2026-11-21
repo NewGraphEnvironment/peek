@@ -80,11 +80,12 @@ fit_checked <- function(fit, nsim) {
 # (peek#20). A model builds the table with four attributes, read and removed here:
 #   link        `eta` and `se`, each row's value and standard error on the logit scale
 #   known       TRUE for a unit whose state the data settle, which keeps what it was given
-#   parameters  the parameters the state is computed from
+#   parameters  the parameters the state is computed from: one set for every row, or a list
+#               with a set for each row, where the rows are not all computed from the same
 #   inputs      `row`, `eta` and `se`: each fitted value the state of a row is computed from, on
 #               the logit scale
-# If the `boundary` row of any of those parameters fails (`boundary_flagged()`, which does not
-# read `boundary_fitted`), no row that is estimated has a standard error or an interval. In any
+# If the `boundary` row of any of a row's parameters fails (`boundary_flagged()`, which does not
+# read `boundary_fitted`), the row, if it is estimated, has no standard error or interval. In any
 # other fit an estimated row has none if it is itself stuck at 0 or 1, or if a
 # fitted value it is computed from is: the rule of the `boundary_fitted` check, at the fit's
 # distance and level, which is the rule `predict()` holds that fitted value to. A state's
@@ -92,7 +93,13 @@ fit_checked <- function(fit, nsim) {
 state_checked <- function(table, fit) {
   link <- attr(table, "link")
   known <- attr(table, "known")
-  flagged <- any(attr(table, "parameters") %in% boundary_flagged(fit))
+  hit <- boundary_flagged(fit)
+  parameters <- attr(table, "parameters")
+  flagged <- if (is.list(parameters)) {
+    vapply(parameters, function(k) any(k %in% hit), logical(1))
+  } else {
+    any(parameters %in% hit)
+  }
   distance <- fit$diagnostics$limit[fit$diagnostics$check == "boundary"][1]
   limit <- stats::qnorm(1 - (1 - fit$level) / 2)
   is_stuck <- function(eta, se) {
@@ -141,7 +148,7 @@ state_checked <- function(table, fit) {
 #' rule: one within the check's distance of 0 or 1 whose interval, at the level asked for,
 #' would reach past one half has no interval. `fit$coefficients` keeps what the search returned.
 #' The tables of `fit$states` are held to it too. Where the `boundary` row of a parameter a
-#' state is computed from fails, every unit whose state is estimated has no interval. In any
+#' unit's state is computed from fails, the unit, if its state is estimated, has no interval. In any
 #' other fit such a unit has none where its probability, or a fitted value it is computed from,
 #' is itself stuck, or where no standard error could be computed. A unit whose data settle its
 #' state keeps what it has.

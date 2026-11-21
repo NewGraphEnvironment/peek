@@ -16,8 +16,11 @@
 
 path <- file.path("research", "recovery.md")
 doc <- readLines(path)
+# an empty field is a value a row does not have, in a column of text as in one of numbers
 csv <- function(name) {
-  utils::read.csv(file.path("research", name), check.names = FALSE, stringsAsFactors = FALSE)
+  utils::read.csv(
+    file.path("research", name), check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("NA", "")
+  )
 }
 sources <- list(
   list = csv("recovery_designs.csv"), designs = csv("recovery.csv"), flags = csv("recovery_flags.csv"),
@@ -63,6 +66,11 @@ tables <- list(
     # those files is held to the bundle here, so the machine named made the numbers beside it.
     one_run <- function(x, recorded) {
       recorded <- recorded[recorded$model == model, , drop = FALSE]
+      # A CSV holds every model's columns (peek#11): one this model has no value for is blank
+      # in its rows, and is not in its bundle.
+      others <- setdiff(names(recorded), names(x))
+      if (!all(names(x) %in% names(recorded)) || !all(is.na(unlist(recorded[others])))) return(FALSE)
+      recorded <- recorded[names(x)]
       identical(dim(x), dim(recorded)) && identical(names(x), names(recorded)) &&
         all(vapply(names(x), function(k) {
           u <- x[[k]]
@@ -136,10 +144,22 @@ tables <- list(
     data.frame(design = ifelse(is.na(x$design), "every design", paste0("`", x$design, "`")), check = x$check,
                `share of fits` = share_or_not_run(x$share), check.names = FALSE)
   },
+  # A scenario is described by the columns its model fills: how many of each unit, then each
+  # probability, then what is in no other column.
   gof = function(model) {
     x <- sources$gof[sources$gof$model == model, ]
-    data.frame(scenario = paste0(x$what, ": ", x$sites, " sites, ", x$visits, " visits, psi ", x$psi, ", p ", x$p,
-                                 ifelse(x$turnover > 0, paste0(", state redrawn with probability ", x$turnover), "")),
+    filled <- names(x)[vapply(x, function(v) !all(is.na(v)), logical(1))]
+    counts <- intersect(c("sites", "visits", "samples", "replicates"), filled)
+    values <- intersect(c("psi", "theta", "p"), filled)
+    numbers <- vapply(seq_len(nrow(x)), function(i) {
+      paste(c(paste(unlist(x[i, counts]), counts), paste(values, unlist(x[i, values]))), collapse = ", ")
+    }, "")
+    redrawn <- if ("turnover" %in% filled) {
+      ifelse(x$turnover > 0, paste0(", state redrawn with probability ", x$turnover), "")
+    } else {
+      ""
+    }
+    data.frame(scenario = paste0(x$what, ": ", numbers, redrawn),
                surveys = x$datasets, `the check ran on` = x$ran, `simulated surveys each` = x$nsim,
                `rejected at 0.05` = share_or_not_run(x$rejected),
                `median p` = ifelse(is.na(x$median_p), "", sprintf("%.2f", x$median_p)), check.names = FALSE)
@@ -152,12 +172,15 @@ tables <- list(
   # The probability that a unit with no detection is in the state the model sums out (peek#20).
   states = function(model) {
     x <- sources$states[sources$states$model == model, ]
-    data.frame(
-      design = paste0("`", x$design, "`"), kind = x$kind, truth = sprintf("%.3f", x$truth), bias = signed(x$bias),
-      `MC error` = sprintf("%.3f", x$mcse), coverage = share(x$coverage), calibration = signed(x$calibration),
-      `its MC error` = sprintf("%.3f", x$calibration_mcse), `with no interval` = share(x$blank),
-      `meets the rule` = ifelse(x$meets_rule, "yes", "no"), check.names = FALSE
+    out <- data.frame(
+      design = paste0("`", x$design, "`"), kind = x$kind, state = x$state, truth = sprintf("%.3f", x$truth),
+      bias = signed(x$bias), `MC error` = sprintf("%.3f", x$mcse), coverage = share(x$coverage),
+      calibration = signed(x$calibration), `its MC error` = sprintf("%.3f", x$calibration_mcse),
+      `with no interval` = share(x$blank), `meets the rule` = ifelse(x$meets_rule, "yes", "no"), check.names = FALSE
     )
+    # a model with one unseen state has no need to name it on every row
+    if (length(unique(x$state)) == 1) out$state <- NULL
+    out
   },
   # Bias and coverage of each quantity, unpenalised and at each penalty, weakest first.
   penalised = function(model) {

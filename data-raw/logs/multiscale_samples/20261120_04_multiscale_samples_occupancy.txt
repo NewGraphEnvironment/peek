@@ -1,0 +1,69 @@
+multiscale_samples
+started 2026-11-20T02:48:20Z 
+commit 82b4d9e3cf02c6515ebd5ad9233dcdc31b6a2532 
+code digest d5275a99ef1dfa8ce072340341ce2827 
+reps 10000 seed 20261120 
+R version 4.5.2 (2025-10-31) 
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+rule: sites 35, psi_low 0.3, psi_high 0.7, theta_low 0.1, theta_high 0.9, detected 0.8, sample_detected 0.8, resampled 0.5 
+bar: bias 0.02, coverage 0.9 
+
+ sites samples several total theta resampled site_detection     n errors  mean
+    40       2      40    80   0.6       1.0          0.808 10000      0 0.532
+    40       3      40   120   0.6       1.0          0.916 10000      0 0.508
+    40       5      40   200   0.6       1.0          0.984 10000      0 0.501
+    40     3/1      12    64   0.6       0.3          0.668 10000      0 0.528
+    35       2      35    70   0.6       1.0          0.808 10000      0 0.535
+    60       2      60   120   0.6       1.0          0.808 10000      0 0.520
+   100     3/1      30   160   0.6       0.3          0.668 10000      0 0.508
+    40       2      40    80   0.3       1.0          0.483 10000      0 0.620
+    40       3      40   120   0.3       1.0          0.628 10000      0 0.569
+    40       5      40   200   0.3       1.0          0.808 10000      0 0.520
+    40     3/1      12    64   0.3       0.3          0.385 10000      0 0.618
+   100     3/1      30   160   0.3       0.3          0.385 10000      0 0.570
+    bias     mcse coverage   q05   q95 flagged no_interval estimates_meet
+ 0.03184 0.001407    0.952 0.337 0.800  0.0160      0.0152          FALSE
+ 0.00835 0.000916    0.970 0.360 0.657  0.0000      0.0000           TRUE
+ 0.00103 0.000812    0.956 0.364 0.635  0.0000      0.0000           TRUE
+ 0.02757 0.001575    0.937 0.303 0.818  0.0305      0.0207          FALSE
+ 0.03538 0.001523    0.951 0.322 0.860  0.0243      0.0220          FALSE
+ 0.02031 0.001109    0.962 0.363 0.711  0.0035      0.0035          FALSE
+ 0.00761 0.000915    0.961 0.370 0.667  0.0005      0.0005           TRUE
+ 0.12011 0.002835    0.663 0.225 1.000  0.2682      0.2676          FALSE
+ 0.06938 0.002097    0.870 0.288 1.000  0.0871      0.0870          FALSE
+ 0.01989 0.001205    0.970 0.338 0.723  0.0027      0.0027           TRUE
+ 0.11757 0.002987    0.651 0.199 1.000  0.2974      0.2822          FALSE
+ 0.06986 0.002264    0.819 0.275 1.000  0.1220      0.1218          FALSE
+ site_truth site_mean site_bias site_mcse site_calibration
+     0.1612    0.2210   0.05977  0.001879          0.06054
+     0.0777    0.0961   0.01842  0.000693          0.01875
+     0.0159    0.0196   0.00362  0.000139          0.00391
+     0.2497    0.2982   0.04849  0.001937          0.04872
+     0.1612    0.2298   0.06864  0.002068          0.06963
+     0.1612    0.2014   0.04021  0.001432          0.03983
+     0.2493    0.2640   0.01473  0.001042          0.01499
+     0.3409    0.5057   0.16476  0.003566          0.16372
+     0.2711    0.3818   0.11062  0.002790          0.10945
+     0.1614    0.2026   0.04123  0.001392          0.04176
+     0.3810    0.5320   0.15101  0.003536          0.15026
+     0.3809    0.4713   0.09042  0.002701          0.09013
+ site_calibration_mcse sample_bias states_meet margin in_rule meets
+              0.002029     0.00468       FALSE -21.16    TRUE FALSE
+              0.000901     0.00307        TRUE   1.39    TRUE  TRUE
+              0.000316     0.00183        TRUE  23.35    TRUE  TRUE
+              0.002111     0.00581       FALSE -14.70   FALSE FALSE
+              0.002226     0.00519       FALSE -23.52    TRUE FALSE
+              0.001561     0.00273       FALSE -14.11    TRUE FALSE
+              0.001160     0.00221        TRUE   4.32   FALSE  TRUE
+              0.003658     0.00476       FALSE -40.59   FALSE FALSE
+              0.002919     0.00244       FALSE -32.48   FALSE FALSE
+              0.001574     0.00133       FALSE -15.25    TRUE FALSE
+              0.003626     0.00616       FALSE -37.04   FALSE FALSE
+              0.002761     0.00164       FALSE -26.08   FALSE FALSE
+
+wrote inst/vignette-data/samples_multiscale.rds 
+finished 2026-11-20T03:03:02Z 

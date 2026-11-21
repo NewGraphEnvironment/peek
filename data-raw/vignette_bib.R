@@ -23,9 +23,11 @@ literature <- c(
   rota2009OccupancyEstimation = "10.1111/j.1365-2664.2009.01734.x",
   guilleraarroita2010DesignOccupancy = "10.1111/j.2041-210X.2010.00017.x",
   morris2019UsingSimulation = "10.1002/sim.8086",
-  kellner2023UnmarkedPackage = "10.1111/2041-210X.14123"
+  kellner2023UnmarkedPackage = "10.1111/2041-210X.14123",
+  nichols2008MultiscaleOccupancy = "10.1111/j.1365-2664.2008.01509.x",
+  schmidt2013SiteOccupancy = "10.1111/2041-210X.12052"
 )
-articles <- c("vignettes/occupancy.Rmd")
+articles <- c("vignettes/occupancy.Rmd", "vignettes/multiscale.Rmd")
 
 # every @key in an article's prose, read by the package's own reader, which the article uses
 # when it builds to check itself against the .bib this script writes

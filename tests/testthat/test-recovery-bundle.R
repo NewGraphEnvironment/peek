@@ -3,20 +3,25 @@
 # checks, in R/recovery.R: a digest of the code itself, exact, compared wherever the tests run
 # from a source tree; and a short run of the standard designs and the checks
 # (peek:::recovery_fingerprint()), which runs everywhere, R CMD check included, and sees less.
-test_that("the occupancy bundle was built from the code as it is now", {
-  root <- testthat::test_path("..", "..")
-  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
-  path <- file.path(root, "inst", "vignette-data", "recovery_occupancy.rds")
-  expect_true(file.exists(path))
-  bundle <- readRDS(path)
-  # every file under R/ is in a model's list of sources, or in the list of those in none
-  listed <- c(unlist(peek:::recovery_sources, use.names = FALSE), peek:::recovery_sources_none)
-  expect_setequal(file.path("R", list.files(file.path(root, "R"))), grep("^R/", listed, value = TRUE))
-  # the digest reads code as this R deparses it, so it is compared under the R that built it
-  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
-  expect_match(bundle$digest, "^[0-9a-f]{32}$")
-  expect_identical(peek:::recovery_code_digest("occupancy", root), bundle$digest)
-})
+# every model with a logged run has a bundle, held the same way
+models <- names(peek:::recovery_sources)
+
+for (model in models) {
+  test_that(paste("the", model, "bundle was built from the code as it is now"), {
+    root <- testthat::test_path("..", "..")
+    skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+    path <- file.path(root, "inst", "vignette-data", paste0("recovery_", model, ".rds"))
+    expect_true(file.exists(path))
+    bundle <- readRDS(path)
+    # every file under R/ is in a model's list of sources, or in the list of those in none
+    listed <- c(unlist(peek:::recovery_sources, use.names = FALSE), peek:::recovery_sources_none)
+    expect_setequal(file.path("R", list.files(file.path(root, "R"))), grep("^R/", listed, value = TRUE))
+    # the digest reads code as this R deparses it, so it is compared under the R that built it
+    skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+    expect_match(bundle$digest, "^[0-9a-f]{32}$")
+    expect_identical(peek:::recovery_code_digest(model, root), bundle$digest)
+  })
+}
 
 test_that("the code digest moves with the code and with nothing else", {
   root <- testthat::test_path("..", "..")
@@ -61,75 +66,158 @@ test_that("the code digest moves with the code and with nothing else", {
   expect_error(peek:::recovery_code_digest("occupancy", tempfile()), "No source file")
 })
 
-test_that("the occupancy bundle was built from the designs, the fit and the checks as they are now", {
-  skip_on_cran()
-  skip_if_not_installed("unmarked")
-  path <- system.file("vignette-data", "recovery_occupancy.rds", package = "peek")
-  expect_true(nzchar(path))
+for (model in models) {
+  test_that(paste("the", model, "bundle was built from the designs, the fit and the checks as they are now"), {
+    skip_on_cran()
+    if (model == "occupancy") skip_if_not_installed("unmarked")
+    path <- system.file("vignette-data", paste0("recovery_", model, ".rds"), package = "peek")
+    expect_true(nzchar(path))
+    bundle <- readRDS(path)
+    designs <- peek:::recovery_designs(model)
+    expect_identical(bundle$descriptions, vapply(designs, function(d) d$description, character(1)))
+    expect_identical(bundle$bar, peek:::recovery_bar)
+    expect_identical(bundle$rule, get(paste0("recovery_rule_", model), asNamespace("peek")))
+    # the goodness-of-fit scenarios the bundle's table was measured on are the package's, whole
+    scenarios <- get(paste0("recovery_gof_", model), asNamespace("peek"))()
+    expect_identical(bundle$gof_scenarios, scenarios)
+    expect_identical(bundle$gof$scenario, names(scenarios))
+    # each number of a scenario is a column of the table; one with several values in any
+    # scenario is written as text in all of them
+    for (field in names(scenarios[[1]])) {
+      values <- lapply(scenarios, function(s) s[[field]])
+      shown <- if (any(lengths(values) > 1)) {
+        vapply(values, function(v) paste(format(v, trim = TRUE), collapse = ", "), "")
+      } else {
+        unlist(values)
+      }
+      expect_identical(bundle$gof[[field]], unname(shown), info = field)
+    }
+    # the check ran on every survey of a scenario, or, where the survey stops at a detection, on
+    # none, and a scenario it did not run on has no rate (peek#21)
+    expect_identical(bundle$gof$ran, ifelse(bundle$gof$stop, 0L, bundle$gof$datasets))
+    expect_identical(is.na(bundle$gof$rejected), bundle$gof$stop)
+    expect_identical(is.na(bundle$gof$median_p), bundle$gof$stop)
+    now <- peek:::recovery_fingerprint(model)
+    then <- bundle$fingerprint
+    expect_named(then, c("summary", "flags", "states", "diagnostics", "statistic", "gof"))
+    # Standard designs only: a hard design's fits sit at a boundary, where another platform flags a
+    # different share with nothing changed, or have no optimum and stop elsewhere on another
+    # machine (`split`, peek#35). A change of platform moves the last digits here; a
+    # change to a standard design's fit, or to a check a standard fit meets, moves the first. A
+    # change only a hard design or a flagged fit exercises is the digest's to catch, above.
+    expect_equal(now$summary, then$summary, tolerance = 1e-4)
+    expect_equal(now$flags, then$flags, tolerance = 1e-8)
+    # the unseen state, on the same short runs: a change to the table a fit carries moves it
+    expect_gt(nrow(then$states), 0)
+    expect_equal(now$states, then$states, tolerance = 1e-4)
+    expect_equal(now$diagnostics, then$diagnostics, tolerance = 1e-4)
+    expect_equal(now$gof[c("check", "value", "limit", "pass")], then$gof[c("check", "value", "limit", "pass")],
+                 tolerance = 1e-8)
+    expect_identical(nrow(then$gof), 1L)
+    expect_false(is.na(then$gof$value))
+    # the statistic itself, since the p-value above is only its rank among 19 simulated surveys
+    expect_true(is.numeric(then$statistic) && length(then$statistic) == 1 && is.finite(then$statistic))
+    expect_equal(now$statistic, then$statistic, tolerance = 1e-6)
+    expect_identical(bundle$facts, lapply(designs, function(d) d$facts))
+  })
+}
+
+for (model in models) {
+  test_that(paste("the", model, "bundle says where it came from, and every standard design in it meets the bar"), {
+    path <- system.file("vignette-data", paste0("recovery_", model, ".rds"), package = "peek")
+    skip_if(!nzchar(path), "no bundle installed")
+    bundle <- readRDS(path)
+    expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
+    expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
+    expect_gte(bundle$built$reps, 2000)
+    # and the machine it was made on, by the fields a run records (peek#35): a hard design's third
+    # decimals are that machine's
+    expect_named(bundle$built$machine, names(peek:::recovery_machine()))
+    expect_false(anyNA(bundle$built$machine[c("platform", "os")]))
+    s <- bundle$summary
+    expect_gt(sum(s$kind == "standard"), 0)
+    expect_true(all(s$meets_bar[s$kind == "standard"]))
+    expect_identical(s$meets_bar, peek:::recovery_meets_bar(s))
+    expect_false(any(peek:::recovery_refused(s)))
+    # and the unseen state of every design is in it, each standard design's meeting its rule
+    st <- bundle$states
+    expect_identical(unique(st$design), unique(s$design))
+    expect_identical(st$kind, s$kind[match(st$design, s$design)])
+    expect_true(all(st$meets_rule[st$kind == "standard"]))
+    expect_identical(st$meets_rule, peek:::recovery_states_meet(st))
+    expect_false(all(st$meets_rule))
+  })
+}
+
+# The article's table of what more samples at a site buy is bundled by
+# data-raw/multiscale_samples.R. The first test holds it to the code, by the digest, where the
+# tests run from a source tree; under R CMD check nothing compares it with the code. The second
+# holds only what the bundle says of itself: that its rule and bar are the package's, and that
+# each kind's place against the rule, its margin and its verdict are recomputed from the
+# numbers beside them. It does not hold those numbers: a changed bias, flag share or quantile
+# is the digest's to catch, by a run of the script.
+test_that("the samples bundle was built from the multi-scale fit and its script as they are now", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  path <- file.path(root, "inst", "vignette-data", "samples_multiscale.rds")
+  expect_true(file.exists(path))
   bundle <- readRDS(path)
-  designs <- peek:::recovery_designs("occupancy")
-  expect_identical(bundle$descriptions, vapply(designs, function(d) d$description, character(1)))
-  expect_identical(bundle$bar, peek:::recovery_bar)
-  expect_identical(bundle$rule, peek:::recovery_rule_occupancy)
-  # the goodness-of-fit scenarios the bundle's table was measured on are the package's, whole
-  scenarios <- peek:::recovery_gof_occupancy()
-  expect_identical(bundle$gof_scenarios, scenarios)
-  expect_identical(bundle$gof$scenario, names(scenarios))
-  for (field in c("what", "sites", "visits", "psi", "turnover", "stop")) {
-    expect_identical(bundle$gof[[field]], unname(vapply(scenarios, function(s) s[[field]], scenarios[[1]][[field]])))
-  }
-  # the check ran on every survey of a scenario, or, where visits stop at a detection, on none,
-  # and a scenario it did not run on has no rate (peek#21)
-  expect_identical(bundle$gof$ran, ifelse(bundle$gof$stop, 0L, bundle$gof$datasets))
-  expect_identical(is.na(bundle$gof$rejected), bundle$gof$stop)
-  expect_identical(is.na(bundle$gof$median_p), bundle$gof$stop)
-  shown <- function(s) paste(format(s$p, trim = TRUE), collapse = ", ")
-  expect_identical(bundle$gof$p, unname(vapply(scenarios, shown, "")))
-  now <- peek:::recovery_fingerprint("occupancy")
-  then <- bundle$fingerprint
-  expect_named(then, c("summary", "flags", "states", "diagnostics", "statistic", "gof"))
-  # Standard designs only: a hard design's fits sit at psi = 1, where another platform flags a
-  # different share with nothing changed, or have no optimum and stop elsewhere on another
-  # machine (`split`, peek#35). A change of platform moves the last digits here; a
-  # change to a standard design's fit, or to a check a standard fit meets, moves the first. A
-  # change only a hard design or a flagged fit exercises is the digest's to catch, above.
-  expect_equal(now$summary, then$summary, tolerance = 1e-4)
-  expect_equal(now$flags, then$flags, tolerance = 1e-8)
-  # the unseen state, on the same short runs: a change to the table a fit carries moves it
-  expect_gt(nrow(then$states), 0)
-  expect_equal(now$states, then$states, tolerance = 1e-4)
-  expect_equal(now$diagnostics, then$diagnostics, tolerance = 1e-4)
-  expect_equal(now$gof[c("check", "value", "limit", "pass")], then$gof[c("check", "value", "limit", "pass")],
-               tolerance = 1e-8)
-  expect_identical(nrow(then$gof), 1L)
-  expect_false(is.na(then$gof$value))
-  # the statistic itself, since the p-value above is only its rank among 19 simulated surveys
-  expect_true(is.numeric(then$statistic) && length(then$statistic) == 1 && is.finite(then$statistic))
-  expect_equal(now$statistic, then$statistic, tolerance = 1e-6)
-  expect_identical(bundle$facts, lapply(designs, function(d) d$facts))
+  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+  # the model's sources with the samples script in the logged-run script's place, as the script
+  # digests itself: after a change to either, run data-raw/multiscale_samples.R again
+  script <- file.path(root, "data-raw", "multiscale_samples.R")
+  expect_identical(peek:::recovery_code_digest("multiscale", root, script = script), bundle$digest)
 })
 
-test_that("the bundle says where it came from, and every standard design in it meets the bar", {
-  path <- system.file("vignette-data", "recovery_occupancy.rds", package = "peek")
+test_that("the samples bundle's rule and bar are the package's, and its margins and verdicts are of its numbers", {
+  path <- system.file("vignette-data", "samples_multiscale.rds", package = "peek")
   skip_if(!nzchar(path), "no bundle installed")
   bundle <- readRDS(path)
   expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
   expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
-  expect_gte(bundle$built$reps, 2000)
-  # and the machine it was made on, by the fields a run records (peek#35): a hard design's third
-  # decimals are that machine's
   expect_named(bundle$built$machine, names(peek:::recovery_machine()))
-  expect_false(anyNA(bundle$built$machine[c("platform", "os")]))
-  s <- bundle$summary
-  expect_gt(sum(s$kind == "standard"), 0)
-  expect_true(all(s$meets_bar[s$kind == "standard"]))
-  expect_identical(s$meets_bar, peek:::recovery_meets_bar(s))
-  expect_false(any(peek:::recovery_refused(s)))
-  # and the unseen state of every design is in it, each standard design's meeting its rule
-  st <- bundle$states
-  expect_identical(unique(st$design), unique(s$design))
-  expect_identical(st$kind, s$kind[match(st$design, s$design)])
-  expect_true(all(st$meets_rule[st$kind == "standard"]))
-  expect_identical(st$meets_rule, peek:::recovery_states_meet(st))
-  expect_false(all(st$meets_rule))
+  rule <- peek:::recovery_rule_multiscale
+  bar <- peek:::recovery_bar
+  expect_identical(bundle$rule, rule)
+  expect_identical(bundle$bar, bar)
+  k <- bundle$kinds
+  f <- bundle$facts
+  expect_gt(nrow(k), 0)
+  expect_false(anyNA(k))
+  expect_true(all(k$n == bundle$built$reps))
+  expect_gte(bundle$built$reps, 10000)
+  expect_true(all(k$errors == 0))
+  # the rule, read again from each kind's own sites, samples and theta
+  shows <- 1 - (1 - f$p)^f$replicates
+  one <- function(samples) 1 - (1 - k$theta * shows)^samples
+  some <- k$samples == "3/1"
+  detection <- ifelse(some, (k$several * one(3) + (k$sites - k$several) * one(1)) / k$sites,
+                      one(suppressWarnings(as.numeric(k$samples))))
+  expect_equal(k$site_detection, detection)
+  expect_equal(k$resampled, ifelse(some, k$several / k$sites, as.numeric(!k$samples %in% "1")))
+  in_rule <- k$sites >= rule[["sites"]] & f$psi >= rule[["psi_low"]] & f$psi <= rule[["psi_high"]] &
+    k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & detection >= rule[["detected"]] &
+    shows >= rule[["sample_detected"]] & k$resampled >= rule[["resampled"]]
+  expect_identical(k$in_rule, in_rule)
+  # The verdicts are of the numbers beside them. The margin is the least of the three distances
+  # the bundle keeps (occupancy's bias, the site state's bias and its calibration, each in its
+  # own Monte Carlo errors), and a kind meets exactly where it is positive. Both hold while the
+  # nearest number of every kind is one of those three and none misses on coverage alone: a run
+  # where theta, p, the sample state or a coverage decides a verdict fails here, and the script
+  # must then keep that number.
+  expect_identical(k$meets, k$estimates_meet & k$states_meet)
+  line <- bar[["bias"]]
+  kept <- pmin(
+    (line - abs(k$bias)) / k$mcse, (line - abs(k$site_bias)) / k$site_mcse,
+    (line - abs(k$site_calibration)) / k$site_calibration_mcse
+  )
+  expect_equal(k$margin, kept)
+  expect_identical(k$meets, k$margin > 0)
+  expect_true(all(k$coverage >= bar[["coverage"]] | !k$meets))
+  expect_true(all(abs(k$sample_bias) <= line | !k$meets))
+  expect_equal(k$mean - f$psi, k$bias)
+  expect_equal(k$site_mean - k$site_truth, k$site_bias)
+  # a survey inside the rule that does not meet what a standard design is held to is what the
+  # article's section is about
+  expect_true(any(k$in_rule & !k$meets))
 })

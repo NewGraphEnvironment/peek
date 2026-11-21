@@ -2,21 +2,24 @@
 
 **Verified:** 2026-11-18; the logged run made again on 2026-11-20 for #21, on the machine the
 table in the Occupancy section names, with every CSV but the goodness-of-fit one byte for byte
-as it was · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+as it was; both models' made again on 2026-11-21, on #11's branch with #21 merged in, with one
+group of cells changed (multi-scale occupancy's goodness of fit under a stopping rule) · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
-#23 (a penalised fit); #11 to
+#23 (a penalised fit); #11 (multi-scale occupancy); #12 to
 #14 add their models; #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
-between two) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
+between two); #40 (a search that stops short) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
 `recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
 `recovery_penalised.csv`; the tables
 below, bar the boundary rule's, which is typed from #19's probes, are written from those by
 `data-raw/recovery_tables.R`, and one, of where the logged run was made, from the
-run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line each and compares two machines'
+run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line each and compares two machines';
+`data-raw/multiscale_time.R` for fit times; `data-raw/multiscale_samples.R` for surveys at the rule's floors
 · **Log:**
-`data-raw/logs/recovery_run/*_occupancy*.txt` · **Status:** occupancy measured and inside the bar on
-every standard design; four models to come.
+`data-raw/logs/recovery_run/*_occupancy*.txt`, `*_multiscale.txt`, `data-raw/logs/multiscale_time/`,
+`data-raw/logs/multiscale_samples/` · **Status:** occupancy and multi-scale occupancy measured and inside the bar on
+every standard design; three models to come.
 
 ## What was decided
 
@@ -65,8 +68,8 @@ records it:
 <!-- table: occupancy built -->
 | the logged run | value |
 |---|---|
-| commit | `b322960` |
-| date | 2026-11-20T00:24:51Z |
+| commit | `631ac04` |
+| date | 2026-11-21T07:37:46Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -523,6 +526,39 @@ archive: the article's guard on the fifth scenario, on seven wrong bundles; the 
 three new assertions, on three; and the logged run's count of the surveys the check ran on,
 through those assertions.
 
+#11 added 97 rows: 91 for multi-scale occupancy (its simulator, each term of the likelihood
+and its gradient, the two starts, the designs built from the data the fit keeps, what the fit
+returns, both state tables with their gradients and the fitted values each is held to, its
+checks, its recovery designs and the truths they are held to), one for a state table that
+names its parameters row by row, and five for the history with replicates kept apart. Three of
+#2's history rows and #20's `state-boundary-kept` were re-pointed at source that had moved. At
+`801745d` on 2026-11-18 all 323 defects were noticed, in 187 minutes
+(`data-raw/logs/recovery_run/20261118_recovery_mutate_multiscale.txt`), and 263 of the suite's
+272 tests turned red. The 9 that did not are the seven above and two of this model's: that the
+same seed gives the same survey, for the reason occupancy's is on the list, and the comparison
+with `goccu()` at 23 samples, which unmarked 1.5.2 cannot run. That test is skipped, so it
+cannot be shown red until a release can run it. The script now takes a named list of the skips
+it expects and stops on any other, and on a test file in which no test ran.
+
+The rows were first run by id at `e87e84e`, before the logged runs, and one was not noticed:
+`ms-state-inputs-own`, an empty sample beside a positive one not held to its own theta and p.
+No survey in the tests had such a sample with a stuck detection behind it. A test was added
+with a replicate run by a method that never shows the DNA, and the row is noticed. That run
+also listed a test no row could turn red, that the kept fit is never worse than either start
+alone: its surveys were ones on which the two starts agree. It was dropped for the test on an
+uncentred quadratic, where they differ in each direction.
+
+**All of them together.** #35 and then #21 were merged into #11's branch (`8def7c9` on
+2026-11-20, and `ca55987` on 2026-11-21): the script holds #21's and #35's rows and #11's, 333
+in all, and five more for the multi-scale check that says when it does not apply, as #21's six
+are for occupancy's; `ms-stop-rule` is re-pointed at the function that check and the stopping
+scenario now share. At `5ae5bc9` on 2026-11-21 all 338 defects were noticed, in 211 minutes on
+the Apple M4 Max with a package check running beside it for the first ten
+(`data-raw/logs/recovery_run/20261121_recovery_mutate_multiscale.txt`), and 275 of the suite's
+284 tests turned red. The 9 that did not are the nine above: the seven, multi-scale's
+same-seed test, and the comparison with `goccu()` at 23 samples, which is skipped. Both tests
+of the samples bundle go red under a row.
+
 Six of #2's rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no
 dates, two strings for `visit`). Their tests go red on the wording, and the input is refused
@@ -696,6 +732,352 @@ tell, and on the standard designs it changes nothing worth the cost above. This 
 if the method's own paper, Hutchinson et al. 2015 (read with the detection literature for #8),
 gives a reason. Using a weak penalty as a check instead, flagging a survey whose estimate it
 moves, is #33.
+
+## Multi-scale occupancy
+
+`pk_fit_multiscale()` (#11) is for a survey with two levels of repeats, such as water samples at
+a site each run as several PCR replicates. It estimates occupancy (psi), the probability that a
+sample taken at a site that holds the species carries its DNA (theta), and the probability that
+one replicate of such a sample shows it (p).
+
+Decided at #11's gate (owner, 2026-11-18): the fitter is peek's own likelihood, with
+`unmarked::goccu()` as its test oracle; the arguments are `site`, `sample` and `replicate`, and
+the two state tables `fit$states$site` and `fit$states$sample`; the review of the model against
+the two books is its own issue (#39).
+
+### The likelihood, and what it is held to
+
+`goccu()` of unmarked 1.5.2 sums over every on-off pattern of a site's samples, 2^samples of
+them. A sample holds or lacks the DNA apart from the site's other samples, so that sum is a
+product over the samples and needs no pattern. peek's likelihood is that product, kept on the
+log scale, with its gradient written out: on the logit of each probability the slope is what
+the data say less what the model expects. It began as `gocc_fit()` in peeking's
+`fish-detection/scripts/goby_occupancy.R`, read at peeking `9f3efd3`.
+
+It is held three ways in `tests/testthat/test-pk_fit_multiscale.R`:
+
+- **A loop over sites and samples**, written from the model's definition, at ten random
+  parameter vectors with covariates on all three parts and missing data, to 1e-10; and the
+  gradient against a central difference, to 1e-6.
+- **`goccu()` 1.5.2 at 8 samples**, on a constant fit, a fit with a site, a sample and a
+  replicate covariate, and one with replicates not run and whole samples not taken: the
+  log-likelihood at the estimates and at ten random parameter vectors to 1e-9 of its size, the
+  coefficients to 1e-3 and the standard errors to 1e-2. Two optimisers stop at slightly
+  different places; the likelihood is one function.
+- **A test at 23 samples that skips** unless the installed unmarked is newer than 1.5.2, since
+  1.5.2 cannot run it. unmarked's development version has the product form (read 2026-11-16);
+  no release did on 2026-11-18. The test has not run, and cannot be shown red until one does.
+  The mutation script names it in `expected_skips`, and it is on the list of tests no row
+  turned red for that reason.
+
+The code-check reviewers also held the likelihood and both state tables to a full enumeration
+of every site state and sample pattern, and the gradient to `numDeriv` (2e-9); their reports are
+in #11's archive under `planning/archive/`.
+
+Fit time, on surveys of 39 sites and 6 replicates drawn from the `goby_like` design's values
+(`data-raw/logs/multiscale_time/20261118_multiscale_time_goccu.txt`, at `445f2ec`; peek's time
+is the median of 20 fits, both starts and the checks included):
+
+| samples a site | patterns `goccu()` sums | `pk_fit_multiscale()` | `goccu()` 1.5.2 |
+|---|---|---|---|
+| 8 | 256 | 0.015 s | 0.4 s |
+| 12 | 4,096 | 0.023 s | 1.7 s |
+| 16 | 65,536 | 0.026 s | 35.8 s |
+| 23 | 8,388,608 | 0.035 s | not run: it enumerates the patterns |
+| 1 to 23 (`goby_like`) | 8,388,608 | 0.029 s | not run |
+
+Where both ran, the coefficients agreed to 4.8e-4 or better and the log-likelihood to 1.4e-6.
+
+### The designs, and the rule
+
+The rule for a standard design, written in #11's plan before any result
+(`recovery_rule_multiscale`), read on a survey's mean over its sites and on the replicates the
+protocol planned: at least 35 sites; psi from 0.3 to 0.7; theta from 0.1 to 0.9; a probability
+of at least 0.8 that the samples and replicates taken at a site detect the species where it is;
+at least 0.8 that a sample's replicates show DNA that is in it; and at least half the sites
+with two or more samples.
+
+The logged run every table in this section is from, as its bundle records it:
+
+<!-- table: multiscale built -->
+| the logged run | value |
+|---|---|
+| commit | `631ac04` |
+| date | 2026-11-21T07:56:34Z |
+| surveys a design | 2000 |
+| seed | 20261115 |
+| R | R version 4.5.2 (2025-10-31) |
+| unmarked | 1.5.2 |
+| platform | aarch64-apple-darwin20 |
+| os | macOS Tahoe 26.6.2 |
+| cpu | Apple M4 Max |
+| blas | /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib |
+| lapack | /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 |
+<!-- end table -->
+
+<!-- table: multiscale list -->
+| design | kind | what survey it is |
+|---|---|---|
+| `goby_like` | standard | Samples that differ in number: 39 sites, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 23 samples in turn, 6 replicates, psi 0.5, theta 0.75, p 0.75 |
+| `balanced` | standard | A balanced survey: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.6, p 0.6 |
+| `theta_covariate` | standard | A covariate on theta: 60 sites, 6 samples, 3 replicates, 0.1 of replicates not run, psi 0.5, logit theta = 0.3 + 0.8 * x, x standard normal by sample, p 0.6 |
+| `long_weak` | standard | Many samples, DNA in few: 60 sites, 12 samples, 3 replicates, psi 0.5, theta 0.15, p 0.6 |
+| `stop_after_positive` | standard | Replicates stopped at a sample's first positive: 40 sites, 5 samples, 6 replicates planned, psi 0.5, theta 0.6, p 0.4 |
+| `one_sample` | hard | One sample a site: 40 sites, 1 sample, 6 replicates, psi 0.5, theta 0.6, p 0.6 |
+| `theta_high` | hard | DNA in nearly every sample: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.97, p 0.6 |
+| `low_p` | hard | Few replicates, low detection: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.6, p 0.15 |
+<!-- end table -->
+
+<!-- table: multiscale designs -->
+| design | kind | quantity | truth | bias | MC error | coverage | meets the bar | fits with a failed check | checks run | bias among the rest | coverage among the rest |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `goby_like` | standard | psi | 0.500 | +0.001 | 0.002 | 0.953 | yes | 0.000 | 10 of 11 | +0.001 | 0.953 |
+| `goby_like` | standard | theta | 0.750 | +0.000 | 0.001 | 0.953 | yes | 0.000 | 10 of 11 | +0.000 | 0.953 |
+| `goby_like` | standard | p | 0.750 | +0.000 | 0.000 | 0.955 | yes | 0.000 | 10 of 11 | +0.000 | 0.955 |
+| `balanced` | standard | psi | 0.500 | +0.003 | 0.002 | 0.960 | yes | 0.000 | 10 of 11 | +0.003 | 0.960 |
+| `balanced` | standard | theta | 0.600 | +0.002 | 0.001 | 0.962 | yes | 0.000 | 10 of 11 | +0.002 | 0.962 |
+| `balanced` | standard | p | 0.600 | -0.002 | 0.001 | 0.951 | yes | 0.000 | 10 of 11 | -0.002 | 0.951 |
+| `theta_covariate` | standard | psi | 0.500 | -0.001 | 0.001 | 0.956 | yes | 0.000 | 11 of 12 | -0.001 | 0.956 |
+| `theta_covariate` | standard | theta at x -1 | 0.378 | -0.003 | 0.001 | 0.945 | yes | 0.000 | 11 of 12 | -0.003 | 0.945 |
+| `theta_covariate` | standard | theta at x 0 | 0.574 | +0.002 | 0.001 | 0.948 | yes | 0.000 | 11 of 12 | +0.002 | 0.948 |
+| `theta_covariate` | standard | theta at x 1 | 0.750 | +0.003 | 0.001 | 0.953 | yes | 0.000 | 11 of 12 | +0.003 | 0.953 |
+| `theta_covariate` | standard | p | 0.600 | +0.003 | 0.001 | 0.943 | yes | 0.000 | 11 of 12 | +0.003 | 0.943 |
+| `long_weak` | standard | psi | 0.500 | +0.008 | 0.002 | 0.966 | yes | 0.000 | 10 of 11 | +0.008 | 0.966 |
+| `long_weak` | standard | theta | 0.150 | +0.000 | 0.001 | 0.959 | yes | 0.000 | 10 of 11 | +0.000 | 0.959 |
+| `long_weak` | standard | p | 0.600 | -0.001 | 0.001 | 0.959 | yes | 0.000 | 10 of 11 | -0.001 | 0.959 |
+| `stop_after_positive` | standard | psi | 0.500 | +0.000 | 0.002 | 0.958 | yes | 0.000 | 10 of 11 | +0.000 | 0.958 |
+| `stop_after_positive` | standard | theta | 0.600 | +0.004 | 0.001 | 0.960 | yes | 0.000 | 10 of 11 | +0.004 | 0.960 |
+| `stop_after_positive` | standard | p | 0.400 | +0.003 | 0.001 | 0.949 | yes | 0.000 | 10 of 11 | +0.003 | 0.949 |
+| `one_sample` | hard | psi | 0.500 | +0.043 | 0.002 | 0.156 | no | 1.000 | 10 of 11 |  |  |
+| `one_sample` | hard | theta | 0.600 | -0.057 | 0.002 | 0.156 | no | 1.000 | 10 of 11 |  |  |
+| `one_sample` | hard | p | 0.600 | -0.001 | 0.001 | 0.961 | yes | 1.000 | 10 of 11 |  |  |
+| `one_sample` | hard | psi x theta | 0.300 | -0.000 | 0.002 | 0.000 | no | 1.000 | 10 of 11 |  |  |
+| `theta_high` | hard | psi | 0.500 | +0.001 | 0.002 | 0.965 | yes | 0.316 | 10 of 11 | +0.005 | 0.965 |
+| `theta_high` | hard | theta | 0.970 | -0.002 | 0.001 | 0.617 | no | 0.316 | 10 of 11 | -0.015 | 0.902 |
+| `theta_high` | hard | p | 0.600 | +0.002 | 0.001 | 0.954 | yes | 0.316 | 10 of 11 | +0.009 | 0.963 |
+| `low_p` | hard | psi | 0.500 | +0.039 | 0.003 | 0.954 | no | 0.224 | 10 of 11 | +0.037 | 0.978 |
+| `low_p` | hard | theta | 0.600 | +0.060 | 0.005 | 0.739 | no | 0.224 | 10 of 11 | -0.024 | 0.942 |
+| `low_p` | hard | p | 0.150 | +0.001 | 0.001 | 0.859 | no | 0.224 | 10 of 11 | +0.018 | 0.959 |
+<!-- end table -->
+
+The checks a fit failed, by design:
+
+<!-- table: multiscale flags -->
+| design | check | share of fits |
+|---|---|---|
+| `one_sample` | hessian | 0.994 |
+| `one_sample` | standard_errors | 0.844 |
+| `one_sample` | sites_resampled | 1.000 |
+| `theta_high` | optimiser | 0.049 |
+| `theta_high` | boundary: theta | 0.316 |
+| `low_p` | optimiser | 0.066 |
+| `low_p` | hessian | 0.001 |
+| `low_p` | boundary: psi | 0.019 |
+| `low_p` | boundary: theta | 0.207 |
+| every design | gof | not run |
+<!-- end table -->
+
+### Inside the range
+
+Every quantity on every standard design meets the bar. The largest bias is +0.008 (occupancy
+on `long_weak`) and the lowest coverage 0.943, and no fit on a standard design failed a check
+among the ten run (eleven with the covariate).
+
+`stop_after_positive` runs a sample's replicates only to its first positive. What is skipped
+depends only on what earlier replicates showed, so the likelihood of what was run is the
+model's own, and the estimates are as sound as with every replicate run: biases of +0.000,
++0.004 and +0.003, coverage 0.949 or more. Measured for this model here; for occupancy it was
+measured in #18's review.
+
+### Outside it
+
+- **`one_sample`.** With one sample a site the data hold how often a site shows a positive,
+  which is psi times theta, and nothing that separates the two. The product is recovered
+  (-0.000, Monte Carlo error 0.002). The split is where the search happened to stop: the
+  start of zeros treats psi and theta alike and ends with the two equal, the start from the
+  data ends elsewhere at the same likelihood, and a tie keeps the first. So psi reads +0.043
+  and theta -0.057. `sites_resampled` fails on every fit, the Hessian check on
+  0.994 and `standard_errors` on 0.844. p is told apart by the replicates and meets the bar.
+- **`theta_high`.** theta is flagged at its boundary in 0.316 of fits, which then report no
+  interval for it: coverage 0.617 over all fits and 0.902 among the rest, with a bias of -0.002
+  and -0.015. psi and p meet the bar. The optimiser's own check fails in 0.049 of fits, all of
+  them fits the boundary check also flags: the share with any failed check is the boundary's
+  own.
+- **`low_p`.** Three replicates at p 0.15 show a sample's DNA with probability 0.39. psi runs
+  high, +0.039 over all fits and +0.037 among those with no failed check, so no check says so
+  for most of them. theta is flagged at its boundary in 0.207 of fits; it reads +0.060 over all
+  fits and -0.024 among the rest.
+
+### The two unseen states
+
+A fit carries the probability that each site holds the species (`fit$states$site`) and that
+each sample taken held its DNA (`fit$states$sample`), given what the survey showed. With q the
+probability that a sample's replicates are all empty when it holds the DNA: an empty sample at
+a site with a positive elsewhere has `theta * q / (theta * q + 1 - theta)`; a site with no
+positive has `psi * F / (psi * F + 1 - psi)`, F the product over its samples of
+`theta * q + 1 - theta`; and an empty sample at such a site has the product of the two. Each
+interval is a Wald interval on the state's own logit, from every coefficient.
+
+Both are held on every design by #20's rule: bias and calibration within 0.02 and coverage at
+least 0.90, over a survey's units with no positive.
+
+<!-- table: multiscale states -->
+| design | kind | state | truth | bias | MC error | coverage | calibration | its MC error | with no interval | meets the rule |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `goby_like` | standard | site | 0.025 | +0.001 | 0.000 | 0.949 | +0.001 | 0.001 | 0.000 | yes |
+| `goby_like` | standard | sample | 0.000 | +0.000 | 0.000 | 0.952 | +0.000 | 0.000 | 0.000 | yes |
+| `balanced` | standard | site | 0.016 | +0.004 | 0.000 | 0.954 | +0.004 | 0.001 | 0.000 | yes |
+| `balanced` | standard | sample | 0.027 | +0.002 | 0.000 | 0.953 | +0.002 | 0.000 | 0.000 | yes |
+| `theta_covariate` | standard | site | 0.014 | +0.002 | 0.000 | 0.946 | +0.002 | 0.001 | 0.000 | yes |
+| `theta_covariate` | standard | sample | 0.037 | +0.000 | 0.000 | 0.950 | +0.001 | 0.000 | 0.000 | yes |
+| `long_weak` | standard | site | 0.140 | +0.018 | 0.002 | 0.969 | +0.017 | 0.002 | 0.000 | yes |
+| `long_weak` | standard | sample | 0.005 | +0.000 | 0.000 | 0.959 | +0.000 | 0.000 | 0.000 | yes |
+| `stop_after_positive` | standard | site | 0.014 | +0.003 | 0.000 | 0.951 | +0.003 | 0.001 | 0.000 | yes |
+| `stop_after_positive` | standard | sample | 0.020 | +0.003 | 0.000 | 0.956 | +0.003 | 0.000 | 0.000 | yes |
+| `one_sample` | hard | site | 0.287 | +0.065 | 0.001 | 0.156 | +0.065 | 0.002 | 0.844 | no |
+| `one_sample` | hard | sample | 0.002 | +0.001 | 0.000 | 0.950 | +0.001 | 0.000 | 0.000 | yes |
+| `theta_high` | hard | site | 0.000 | +0.000 | 0.000 | 0.649 | +0.000 | 0.000 | 0.316 | no |
+| `theta_high` | hard | sample | 0.059 | -0.001 | 0.000 | 0.650 | -0.001 | 0.001 | 0.316 | no |
+| `low_p` | hard | site | 0.211 | +0.068 | 0.004 | 0.762 | +0.067 | 0.005 | 0.224 | no |
+| `low_p` | hard | sample | 0.209 | +0.050 | 0.003 | 0.753 | +0.050 | 0.003 | 0.218 | no |
+<!-- end table -->
+
+Every standard design meets the rule for both states. `long_weak`'s site state is the narrow
+one: +0.0175 (Monte Carlo error 0.0017), with a calibration of +0.0171 (0.0021), against 0.02.
+The plan review's probe had put it at about +0.019 and a miss at three or four seeds in ten.
+The design was fixed at the gate and was not moved; it is inside the rule at the logged seed
+by about one and a half standard errors, and occupancy's `long_weak` sits in the same place
+(+0.017). A run at another seed may read it over.
+
+**A state table names its parameters row by row.** An empty sample beside a positive one is
+computed from theta and p only, so it keeps its interval when occupancy alone is at a
+boundary; a sample at a site with no positive reads all three. `state_checked()` took one set
+of parameters for a whole table until #11. On a covariate that splits the sites, 99 empty
+samples beside a positive kept their interval and 236 at sites with no positive lost it (one
+survey, in the tests).
+
+### Goodness of fit
+
+The statistic counts the samples with 0, 1, ... k positive replicates against what the fitted
+values expect, grouped by the replicates run. It is held to a version that writes out every
+pattern of a sample's replicates. How often it rejects at 0.05:
+
+<!-- table: multiscale gof -->
+| scenario | surveys | the check ran on | simulated surveys each | rejected at 0.05 | median p |
+|---|---|---|---|---|---|
+| model holds: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.6, p 0.4 | 200 | 200 | 99 | 0.045 | 0.47 |
+| p differs among samples: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.6, p 0.9, 0.2 | 200 | 200 | 99 | 1.000 | 0.01 |
+| theta differs among sites: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.9, 0.2, p 0.4 | 200 | 200 | 99 | 0.020 | 0.51 |
+| model holds, replicates stopped at a sample's first positive: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.6, p 0.4 | 200 |   0 | 99 | not run |  |
+<!-- end table -->
+
+- **It sees replicates of a sample that agree more than one p allows**, as when samples differ
+  in how much DNA they hold: every such survey rejected.
+- **It does not see theta that differs among sites**, and that is algebra, not power: with
+  equal samples and replicates the fitted number of samples with a positive equals the
+  observed number at the maximum, so the zero class adds nothing and what is left compares
+  counts of positive replicates among positive samples with one p. It rejects such surveys at
+  the rate it rejects sound ones. Found in #11's plan review; #39 reads the choice of
+  statistic against the two books.
+- **It is not run on a survey whose replicates stop at a positive.** A simulated survey keeps
+  the data's replicates not run, not the rule that left them out, so it shows counts the data
+  could not have: before the check said so it rejected every such survey, 200 of 200 in #11's
+  logged runs of 2026-11-18 and 2026-11-20. `gof_skip.pk_multiscale()` reads the pattern (no
+  sample had a replicate run after its first positive, and some sample had one left), and the
+  row is then not run and says why, as #21 did for occupancy; the table's last row is the
+  check running on none of 200. The fit under that rule is sound (above). The pattern is not
+  the protocol: a survey that planned fewer replicates of some samples and has few positives
+  can show it too. How often was measured for occupancy (above) and not for this model, and
+  what the check could do under a named rule is #38.
+- **A rule that stops after a batch is not read, and the check fails its sound surveys.** On
+  the scenario where the model holds, with replicates 4 to 6 not run in a sample whose first
+  three showed a positive, the pattern showed in none of 20 surveys and the check rejected 20
+  of 20 (`tests/testthat/test-recovery-multiscale.R`, seed 61, 39 simulated surveys each;
+  round 9's reviewer had 40 of 40). A positive sample there has replicates run after its
+  first positive, which is what the pattern rules out. `?pk_diag_gof`, `?pk_fit_multiscale`
+  and the article say so; #38 holds it.
+- **A count the fit expects almost never is not guarded.** One sample in a class expecting
+  0.008 adds over 100 to the statistic. The simulated surveys are drawn from the same fitted
+  values, so the test's size holds (0.045); its power is what the table measures.
+
+At the size the tests run it (40 surveys, 39 simulated surveys each) the counts were 0, 40 and
+2 of 40, and the check ran on none of the 40 whose replicates stop.
+
+### The two starts
+
+The fit runs from every coefficient at zero and from a crude estimate from the data, and
+keeps the first unless the second's log-likelihood is more than 0.001 higher, as occupancy
+does. How often the kept fit came from the data:
+
+<!-- table: multiscale starts -->
+| design | surveys | kept from the data's start |
+|---|---|---|
+| `goby_like` | 2000 | 0.000 |
+| `balanced` | 2000 | 0.000 |
+| `theta_covariate` | 2000 | 0.000 |
+| `long_weak` | 2000 | 0.000 |
+| `stop_after_positive` | 2000 | 0.000 |
+<!-- end table -->
+
+With this likelihood the second start almost never ends anywhere else: 0 of 2,000 on every
+standard design, 0 of 400 `theta_high` surveys, 0 of 150 on each of five weak or unscaled
+designs tried by hand, and 1 of 150 with an uncentred quadratic on a covariate around 10. It is
+kept because the gate chose it and it costs one more search.
+
+It matters where the search stops short from either start. With `psi ~ x + I(x^2)` and x drawn
+around 30, of 120 surveys the data's start ended more than 0.001 ahead in 21 and the start of
+zeros in 25, by up to 0.24 and 0.35 in log-likelihood. The rule keeps the better end; it does
+not find the top. The checks say so: the kept fit fails the Hessian check and has a standard
+error it could not compute in 120 of the 120, and the optimiser's own check in 17. With the
+covariate centred, or written `poly(x, 2)`, 6 of 60 fits fail a check, each on a fitted
+occupancy that is stuck. Two of the surveys are a test, and what to do for a covariate far from zero is
+#40. Measured by hand on 2026-11-18; the code is in #11's findings, archived under
+`planning/archive/`.
+
+An earlier draft of this paragraph, and #40 as first filed, said these fits passed every check.
+That was assumed, not measured; the fourth review round ran the checks and found it false.
+
+### What this does not show for multi-scale occupancy
+
+- **The corners of the rule.** The standard designs come near three of the rule's floors: the
+  number of sites (39 and 40), the low end of theta (0.15) and site detection (0.84), the last
+  two in one design of 60 sites. None is near the floor on sites and the floor on detection at
+  once: the designs with 39 and 40 sites have a site detection of 0.97 or more. The plan
+  review's probe, with its own likelihood, pointed there. Measured with peek's code on
+  2026-11-20: `data-raw/multiscale_samples.R` runs each kind of survey through `recovery_run()`,
+  10,000 surveys each (`data-raw/logs/multiscale_samples/20261120_04_*`, and the bundle the
+  article reads). Four surveys sit at the rule's floor on site detection, 0.808 against 0.8,
+  with 3 replicates, psi 0.5 and p 0.6: two samples a site with theta 0.6 at 35, 40 and 60
+  sites, and five samples a site with theta 0.3 at 40 sites. **None meets what a standard
+  design is held to.** The bias of psi is +0.0354, +0.0318, +0.0203 and +0.0199 (Monte Carlo
+  error 0.0015, 0.0014, 0.0011 and 0.0012): outside the bar's 0.02 in the first three and just
+  inside it in the last. The site state's bias is +0.069, +0.060, +0.040 and +0.041 against its
+  rule's 0.02, so each misses there by twice the rule or more. Three samples a site with theta
+  0.6 at 40 sites, a site detection of 0.916, meet it, narrowly: psi +0.008, the site state's
+  bias +0.018 and its calibration +0.019 (Monte Carlo error 0.0009), which is 1.4 errors inside
+  the rule. Another seed could read that one outside. So the rule's floor on site detection is
+  below where the bar holds at these sizes, with two samples a site and with five, and the bar
+  is only just met some way above it.
+  No recovery design is such a survey, so no logged run refused. Whether the rule should ask
+  for more is the owner's, and is not settled here. The article says what was measured, and
+  claims the kinds of survey tested, not the range. psi is 0.5 in every design, and no design
+  is near the high end of theta or the floors on sample detection and on sites sampled twice.
+- **Sites with one sample beside sites with three.** The same run has three samples at 12 of
+  40 sites, and at 30 of 100, and one at the rest. Both are outside the rule on site detection
+  (0.668 with theta 0.6, 0.385 with theta 0.3) and on the share of sites sampled twice (0.3).
+  With theta 0.6 the bias of psi is +0.028 at 40 sites, which misses the bar, and +0.008 at
+  100, which meets it with both states; 305 and 5 of the 10,000 fits fail a check. With theta
+  0.3 it is +0.118 and +0.070, and 2,974 and 1,220 fail one.
+- **A first measurement, kept.** `20261120_multiscale_samples_occupancy.txt` and `_02_` are the
+  script before it ran on the harness: its own tally of occupancy alone, 2,000 surveys for the
+  kinds with theta 0.3. It put five samples a site with theta 0.3 inside the bar (+0.014,
+  Monte Carlo error 0.0027), and this file said for an hour and a half that the miss came with two
+  samples a site and not with the site detection. At 10,000 surveys, with the states held, it
+  comes with both. Review round 6 found it.
+- **A stuck fitted value for theta or p**, and **a replicate covariate held to the bar.** The
+  tests have surveys of each; no recovery design does.
+- **A species that arrives or leaves between samples, and a positive from contamination.**
+  Neither is simulated.
 
 ## What this does not show
 

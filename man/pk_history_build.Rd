@@ -4,7 +4,7 @@
 \alias{pk_history_build}
 \title{Build a detection history}
 \usage{
-pk_history_build(x, taxon, visit = "visit")
+pk_history_build(x, taxon, visit = "visit", replicate = FALSE)
 }
 \arguments{
 \item{x}{A data frame of detection records from one survey: see \code{\link[=pk_records_check]{pk_records_check()}},
@@ -16,16 +16,29 @@ seen look the same.}
 
 \item{visit}{What one visit is: \code{"visit"}, \code{"replicate"}, or a whole number of days, 1 or
 more. Default \code{"visit"}.}
+
+\item{replicate}{\code{TRUE} keeps the replicates of each visit apart, for a model with two
+levels of repeats, such as water samples (the table's visits) each run as several PCR
+replicates. It needs \code{visit = "visit"}, and a \code{replicate} for every survey unit. Default
+\code{FALSE}. The array has a column for every visit label and a slice for every replicate
+label in the table, at every site. So labels shared among sites, such as samples
+numbered 1, 2, 3 at each site and replicates numbered within a sample, give a compact
+array; an id unique to each sample or each replicate gives a column or a slice for
+every one in the survey, nearly all of it \code{NA}.}
 }
 \value{
 An integer matrix of 0, 1 and \code{NA}, with one row per site (or per site and visit,
-named \code{site / visit}, for \code{visit = "replicate"}) and one column per visit.
+named \code{site / visit}, for \code{visit = "replicate"}) and one column per visit. With
+\code{replicate = TRUE}, an integer array with one row per site, one column per visit and one
+slice per replicate, in the orders above; a visit with fewer replicates than the most has
+\code{NA} in the rest.
 }
 \description{
 Turns a table of detection records into the history a fit takes: one row per site, one
 column per visit, 1 where the taxon was detected, 0 where the visit was made and it was
 not, and \code{NA} where no visit was made or the visit cannot say. The result goes straight
-into \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}}.
+into \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}}. With \code{replicate = TRUE} each visit's replicates are kept apart,
+as a third dimension, and the result goes straight into \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}}.
 }
 \section{What a visit is}{
 
@@ -84,7 +97,20 @@ if (requireNamespace("unmarked", quietly = TRUE)) {
   fit <- pk_fit_occupancy(y, nsim = 0)
   fit$estimates
 }
+
+# two water samples at each of two ponds, each run as two PCR replicates
+no_time <- as.POSIXct(NA, tz = "UTC")
+pcr <- data.frame(
+  survey = "ponds", site = rep(c("a", "b"), each = 4),
+  visit = rep(c("s1", "s2", "s1", "s2"), each = 2), replicate = rep(c("1", "2"), 4),
+  start = no_time, end = no_time, effort = NA_real_, effort_unit = NA_character_,
+  time = no_time, taxon = "goby", detected = c(1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L),
+  count = NA_real_
+)
+pk_history_build(pcr, taxon = "goby") # a sample's replicates read together
+pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart
 }
 \seealso{
-\code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}}, \code{\link[=pk_records_check]{pk_records_check()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}
+\code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}}, \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}}, \code{\link[=pk_records_check]{pk_records_check()}},
+\code{\link[=pk_effort_tally]{pk_effort_tally()}}
 }

@@ -9,10 +9,12 @@
 Camera traps, electrofishing passes and environmental DNA samples all miss some of what is
 present, so a species that was not detected is not a species that was absent. Monitoring that
 informs a conservation or restoration decision has to say where a species occurs and how sure
-that is. peek fits single-season occupancy: from repeat visits to each site it estimates the
-share of sites a species occupies and how often one visit misses it, and returns the checks
-that say whether the estimate can be read. The fit is tested on every build against surveys
-simulated from known values.
+that is. peek fits two models. Single-season occupancy takes repeat visits to each site and
+estimates the share of sites a species occupies and how often one visit misses it. Multi-scale
+occupancy takes several samples at each site, each tested several times, as water samples are
+for environmental DNA, and also estimates how often a sample misses a species that is there.
+Each fit returns the checks that say whether its estimates can be read, and each model is
+tested on every build against surveys simulated from known values.
 
 ## Installation
 
@@ -66,14 +68,18 @@ fit
 the fit, and a check that fails is a row in that table, not an error. The two tables are data
 frames, `fit$estimates` and `fit$diagnostics`.
 
-Fitting needs the [unmarked](https://ecoverseR.github.io/unmarked/) package, which
-`pak::pak("unmarked")` installs.
+Fitting single-season occupancy needs the [unmarked](https://ecoverseR.github.io/unmarked/)
+package, which `pak::pak("unmarked")` installs. `pk_sim_multiscale()` and `pk_fit_multiscale()`
+do the same for multi-scale occupancy, and need no other package.
 
 ## Learn more
 
 - [Occupancy from Repeat Visits](https://newgraphenvironment.github.io/peek/articles/occupancy.html):
   what the model estimates, one survey fitted, how close the estimates come on simulated
   surveys, and where they break.
+- [Occupancy from Samples and Replicates](https://newgraphenvironment.github.io/peek/articles/multiscale.html):
+  the same for multi-scale occupancy, where a sample can miss the species and a replicate can
+  miss what is in the sample.
 - The [function reference](https://newgraphenvironment.github.io/peek/reference/index.html).
 
 ## Data and methods it builds on
@@ -81,6 +87,11 @@ Fitting needs the [unmarked](https://ecoverseR.github.io/unmarked/) package, whi
 - The single-season occupancy model of MacKenzie et al. (2002),
   [doi:10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2](https://doi.org/10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2),
   fitted by [unmarked](https://ecoverseR.github.io/unmarked/).
+- The multi-scale occupancy model of Nichols et al. (2008),
+  [doi:10.1111/j.1365-2664.2008.01509.x](https://doi.org/10.1111/j.1365-2664.2008.01509.x), as
+  Schmidt et al. (2013),
+  [doi:10.1111/2041-210X.12052](https://doi.org/10.1111/2041-210X.12052), used it for
+  environmental DNA.
 - The goodness-of-fit test of MacKenzie and Bailey (2004),
   [doi:10.1198/108571104X3361](https://doi.org/10.1198/108571104X3361).
 

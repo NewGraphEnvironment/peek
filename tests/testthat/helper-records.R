@@ -66,3 +66,22 @@ camera <- function(site, start, end, times = character(), taxon = "deer", visit 
   rec(site = site, visit = visit, start = utc(start), end = utc(end), time = utc(times), taxon = taxon,
       detected = 1L)
 }
+
+# A sites x samples x replicates survey written out as detection records, as an eDNA reader
+# would: the site, the water sample as the visit ("1", "2", ...: so "10" sorts before "2" as
+# text) and the PCR as the replicate, with no dates. A cell that is `NA` gets no row: the
+# replicate was not run. A 1 is a row for `taxon` with `detected` 1. A 0 is a row for it with
+# `detected` 0, or a unit that recorded nothing (a no-taxon row). Rows come back shuffled.
+records_from_array <- function(y, taxon = "goby") {
+  cell <- which(!is.na(y), arr.ind = TRUE)
+  value <- y[cell]
+  named <- value == 1 | rowSums(cell) %% 2 == 0
+  x <- rec(
+    site = sprintf("site%03d", cell[, 1]), visit = as.character(cell[, 2]), replicate = as.character(cell[, 3]),
+    start = utc(NA_character_), end = utc(NA_character_), effort = NA_real_, effort_unit = NA_character_,
+    taxon = ifelse(named, taxon, NA_character_), detected = as.integer(value)
+  )
+  x <- x[sample.int(nrow(x)), ]
+  rownames(x) <- NULL
+  x
+}
