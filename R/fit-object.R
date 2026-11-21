@@ -126,10 +126,11 @@ state_checked <- function(table, fit) {
 #'
 #' - `fit$estimates`: one row per parameter on the probability scale, with its standard error
 #'   and interval. A model that estimates a count adds its rows on the count's own scale, such
-#'   as the abundance at each site of [pk_fit_removal()]. Where a parameter has covariates, the row is its value at the mean of each
-#'   column of the design: the mean of the fitted logits, carried back to a probability. That
-#'   is not the mean over sites or visits, and for a factor it is a value no level has. Use
-#'   `predict()` for the value at covariates you choose.
+#'   as the abundance at each site of [pk_fit_removal()]. Where a parameter has covariates,
+#'   the row is its value at the mean of each column of the design: the mean of the fitted
+#'   logits, carried back to a probability. That is not the mean over sites or visits, and for
+#'   a factor it is a value no level has. Use `predict()` for the value at covariates you
+#'   choose.
 #' - `fit$coefficients`: one row per coefficient on the logit scale.
 #' - `fit$diagnostics`: one row per check, with the value it found, the limit it was held to
 #'   and whether it passed. A check that fails is part of the result, and a check that was not

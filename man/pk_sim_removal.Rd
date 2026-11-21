@@ -4,14 +4,14 @@
 \alias{pk_sim_removal}
 \title{Simulate a removal survey from known values}
 \usage{
-pk_sim_removal(n_site, n_pass, N, p)
+pk_sim_removal(n_site, n_pass, n_fish, p)
 }
 \arguments{
 \item{n_site}{Number of sites.}
 
 \item{n_pass}{Number of passes at each site.}
 
-\item{N}{Number of fish at each site: one whole number, or one per site.}
+\item{n_fish}{Number of fish at each site: one whole number, or one per site.}
 
 \item{p}{Probability that a pass catches a fish that is still there. One value, or one
 per pass.}
@@ -28,7 +28,7 @@ a fish still there. Fit the result with \code{\link[=pk_fit_removal]{pk_fit_remo
 the values you put in, for a design like your own.
 }
 \details{
-Each site holds \code{N} fish. Each pass catches each fish still there with probability \code{p},
+Each site holds \code{n_fish} fish. Each pass catches each fish still there with probability \code{p},
 and a fish caught is removed, so a pass can only catch what the passes before it left.
 \code{p} is one value for every pass, as the removal model assumes, or one per pass: a capture
 probability that falls from pass to pass is the commonest way field data break that
@@ -36,14 +36,14 @@ assumption (Peterson et al. 2004).
 }
 \examples{
 set.seed(1)
-y <- pk_sim_removal(5, n_pass = 3, N = 40, p = 0.5)
+y <- pk_sim_removal(5, n_pass = 3, n_fish = 40, p = 0.5)
 y
 
 # the fish each site held, and the catch each pass was drawn with
 attr(y, "truth")
 
 # a capture probability that falls from pass to pass
-pk_sim_removal(5, n_pass = 3, N = 40, p = c(0.6, 0.45, 0.3))
+pk_sim_removal(5, n_pass = 3, n_fish = 40, p = c(0.6, 0.45, 0.3))
 }
 \references{
 Royle, J. A. (2004). Generalized estimators of avian abundance from count survey data.

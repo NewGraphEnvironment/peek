@@ -23,8 +23,8 @@ test_that("the designs are the ones the plan fixed, each marked standard or hard
   expect_identical(sort(names(kind)[kind == "standard"]), sort(standard))
   expect_identical(sort(names(kind)[kind == "hard"]), sort(hard))
   facts <- lapply(d, function(x) x$facts)
-  as_planned <- function(sites, passes, N, p, poisson = FALSE) {
-    list(sites = sites, passes = passes, N = N, p = p, poisson = poisson)
+  as_planned <- function(sites, passes, n_fish, p, poisson = FALSE) {
+    list(sites = sites, passes = passes, N = n_fish, p = p, poisson = poisson)
   }
   expect_identical(facts$floor, as_planned(30, 3, 40, 0.4))
   expect_identical(facts$four_pass, as_planned(30, 4, 50, 0.7))
@@ -104,13 +104,13 @@ test_that("two passes at a low p: the catch often does not fall, and the fit say
   expect_identical(flag_share(r, "boundary: p"), flag_share(r, "catch_declines"))
   expect_identical(flag_share(r, "any"), flag_share(r, "catch_declines"))
   s <- r$summary
-  N <- s[s$parameter == "N", ]
+  abundance <- s[s$parameter == "N", ]
   # every fit counts (decision 9): those at the edge put abundance near infinity, so the mean
   # over all fits is meaningless, and among the rest abundance runs high, measured +43% of
   # the truth (4.3 fish of 10)
-  expect_gt(N$bias / N$truth, 1000)
-  expect_gt(N$bias_rest / N$truth, 0.2)
-  expect_false(peek:::recovery_meets_bar(N))
+  expect_gt(abundance$bias / abundance$truth, 1000)
+  expect_gt(abundance$bias_rest / abundance$truth, 0.2)
+  expect_false(peek:::recovery_meets_bar(abundance))
   # a flagged fit has no interval for p or for any site, so it misses: p covers 0.796 over all
   # fits and 0.904 among the rest
   p <- s[s$parameter == "p", ]
@@ -123,9 +123,9 @@ test_that("capture that falls by pass: abundance runs low and p high, and no che
   s <- r$summary
   # measured: abundance 12.5% below the truth, with intervals covering 0.848; p read as 0.680,
   # above even the first pass's 0.6 (Peterson et al. 2004 report the same direction)
-  N <- s[s$parameter == "N", ]
-  expect_lt(N$bias / N$truth, -0.08)
-  expect_lt(N$coverage, 0.9)
+  abundance <- s[s$parameter == "N", ]
+  expect_lt(abundance$bias / abundance$truth, -0.08)
+  expect_lt(abundance$coverage, 0.9)
   expect_gt(s$mean[s$parameter == "p"], 0.6)
   expect_identical(flag_share(r, "any"), 0)
 })

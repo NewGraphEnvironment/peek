@@ -377,7 +377,7 @@ test_that("what a history cannot be built from is refused, saying why", {
 
 test_that("with count = TRUE, a removal survey written out as records is built back catch for catch", {
   set.seed(31)
-  y <- pk_sim_removal(12, 11, N = 30, p = 0.3)
+  y <- pk_sim_removal(12, 11, n_fish = 30, p = 0.3)
   x <- records_from_catches(y)
   built <- pk_history_build(x, "coho", visit = "replicate", count = TRUE)
   expect_identical(dim(built), c(12L, 11L))

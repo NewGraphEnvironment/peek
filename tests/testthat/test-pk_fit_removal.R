@@ -14,7 +14,7 @@ second_difference <- function(f, x, h = 1e-4) (f(x + h) - 2 * f(x) + f(x - h)) /
 
 test_that("a fit is a pk_fit with p, then abundance at each site, named by the rows of y", {
   set.seed(1)
-  y <- pk_sim_removal(12, 3, N = 30, p = 0.5)
+  y <- pk_sim_removal(12, 3, n_fish = 30, p = 0.5)
   rownames(y) <- paste0("reach_", 1:12)
   fit <- pk_fit_removal(y, nsim = 0)
   expect_s3_class(fit, c("pk_removal", "pk_fit"))
@@ -31,7 +31,7 @@ test_that("a fit is a pk_fit with p, then abundance at each site, named by the r
 
 test_that("p is where the likelihood of the catches given each site's total is highest", {
   set.seed(2)
-  y <- pk_sim_removal(25, 3, N = rep(c(10, 40), length.out = 25), p = 0.45)
+  y <- pk_sim_removal(25, 3, n_fish = rep(c(10, 40), length.out = 25), p = 0.45)
   fit <- pk_fit_removal(y, nsim = 0)
   p <- fit$estimates$estimate[1]
   expect_equal(fit$loglik, loglik_by_hand(y, p), tolerance = 1e-10)
@@ -46,7 +46,7 @@ test_that("p is where the likelihood of the catches given each site's total is h
 
 test_that("abundance is each site's catch over the chance of being caught, never below the catch", {
   set.seed(3)
-  y <- pk_sim_removal(20, 4, N = 25, p = 0.4)
+  y <- pk_sim_removal(20, 4, n_fish = 25, p = 0.4)
   fit <- pk_fit_removal(y, nsim = 0)
   p <- fit$estimates$estimate[1]
   n_rows <- fit$estimates[-1, ]
@@ -60,9 +60,9 @@ test_that("abundance is each site's catch over the chance of being caught, never
   expect_identical(n_rows$upper, round(n_rows$upper))
 })
 
-test_that("abundance's standard error takes in the fish missed and p's uncertainty, and its interval is on log(N - catch)", {
+test_that("abundance's standard error takes in the fish missed and p's uncertainty; its interval is on log(N - T)", {
   set.seed(4)
-  y <- pk_sim_removal(15, 3, N = 40, p = 0.5)
+  y <- pk_sim_removal(15, 3, n_fish = 40, p = 0.5)
   fit <- pk_fit_removal(y, nsim = 0, level = 0.9)
   b <- fit$coefficients$estimate
   v <- fit$vcov[1, 1]
@@ -87,7 +87,7 @@ test_that("abundance's standard error takes in the fish missed and p's uncertain
 
 test_that("a narrower level gives narrower intervals", {
   set.seed(5)
-  y <- pk_sim_removal(20, 3, N = 40, p = 0.5)
+  y <- pk_sim_removal(20, 3, n_fish = 40, p = 0.5)
   wide <- pk_fit_removal(y, nsim = 0)
   narrow <- pk_fit_removal(y, nsim = 0, level = 0.8)
   expect_true(all(narrow$estimates$upper - narrow$estimates$lower <= wide$estimates$upper - wide$estimates$lower))
@@ -104,7 +104,7 @@ test_that("the interval for abundance can hold 'every fish was caught'", {
 
 test_that("a site with no catch has abundance 0 and no interval, and adds nothing to p", {
   set.seed(6)
-  y <- pk_sim_removal(20, 3, N = 30, p = 0.5)
+  y <- pk_sim_removal(20, 3, n_fish = 30, p = 0.5)
   with_empty <- rbind(y, matrix(0L, 3, 3))
   fit <- pk_fit_removal(with_empty, nsim = 0)
   alone <- pk_fit_removal(y, nsim = 0)
@@ -117,7 +117,7 @@ test_that("a site with no catch has abundance 0 and no interval, and adds nothin
 
 test_that("predict() returns p, and abundance is read from the estimates", {
   set.seed(7)
-  fit <- pk_fit_removal(pk_sim_removal(20, 3, N = 30, p = 0.5), nsim = 0)
+  fit <- pk_fit_removal(pk_sim_removal(20, 3, n_fish = 30, p = 0.5), nsim = 0)
   expect_equal(predict(fit)$estimate, fit$estimates$estimate[1])
   expect_equal(predict(fit, data.frame(site = 1:2))$estimate, rep(fit$estimates$estimate[1], 2))
   expect_error(predict(fit, parameter = "N"), "`parameter` must be one of p", fixed = TRUE)
@@ -143,7 +143,7 @@ test_that("catches that do not fall put p at the edge: flagged, and every abunda
 
 test_that("a sound survey passes every check", {
   set.seed(8)
-  fit <- pk_fit_removal(pk_sim_removal(30, 3, N = 40, p = 0.5), nsim = 19)
+  fit <- pk_fit_removal(pk_sim_removal(30, 3, n_fish = 40, p = 0.5), nsim = 19)
   d <- fit$diagnostics
   expect_true(all(d$pass[!is.na(d$pass)]))
   expect_identical(d$check, c(
@@ -194,11 +194,11 @@ test_that("on one site the fit is Seber's estimator, as FSA computes it, and dif
   expect_equal(ours, 86.2914, tolerance = 1e-5)
 })
 
-test_that("across sites, p and its standard error are unmarked's multinomPois(), and the mean abundance is its lambda", {
+test_that("across sites, p and its standard error are multinomPois()'s, and the mean abundance is its lambda", {
   skip_if_not_installed("unmarked")
   set.seed(9)
   for (k in c(3, 4)) {
-    y <- pk_sim_removal(25, k, N = stats::rpois(25, 30), p = 0.5)
+    y <- pk_sim_removal(25, k, n_fish = stats::rpois(25, 30), p = 0.5)
     fit <- pk_fit_removal(y, nsim = 0)
     um <- suppressWarnings(unmarked::multinomPois(~1 ~ 1, unmarked::unmarkedFrameMPois(y = y, type = "removal")))
     co <- unmarked::coef(um)
@@ -218,7 +218,9 @@ test_that("the sample check counts sites with a catch, and reads the mean pass o
   expect_equal(rows$value[2], sum(y %*% 1:3) / sum(y))
   expect_identical(rows$limit[2], 2)
   expect_identical(rows$pass, c(TRUE, TRUE))
-  expect_identical(rows$note[2], "1 of 5 sites with a catch caught as many on the last pass as on the first; 1 caught none")
+  expect_identical(
+    rows$note[2], "1 of 5 sites with a catch caught as many on the last pass as on the first; 1 caught none"
+  )
 
   none <- diag_sample(pk_fit_removal(matrix(0L, 5, 3), nsim = 0))
   expect_identical(none$pass, c(FALSE, FALSE))
@@ -244,7 +246,7 @@ test_that("the goodness-of-fit statistic is a chi-square of the catch on each pa
 
 test_that("a simulated survey has the data's shape and comes from the fitted abundance and p", {
   set.seed(10)
-  fit <- pk_fit_removal(pk_sim_removal(40, 3, N = 50, p = 0.3), nsim = 0)
+  fit <- pk_fit_removal(pk_sim_removal(40, 3, n_fish = 50, p = 0.3), nsim = 0)
   set.seed(11)
   sims <- replicate(200, gof_simulate(fit), simplify = FALSE)
   expect_identical(dim(sims[[1]]), c(40L, 3L))
@@ -259,7 +261,7 @@ test_that("a simulated survey has the data's shape and comes from the fitted abu
 
 test_that("the same seed gives the same goodness-of-fit p-value", {
   set.seed(12)
-  y <- pk_sim_removal(30, 3, N = 40, p = 0.5)
+  y <- pk_sim_removal(30, 3, n_fish = 40, p = 0.5)
   set.seed(13)
   a <- pk_fit_removal(y, nsim = 49)$diagnostics
   set.seed(13)

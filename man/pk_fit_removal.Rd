@@ -73,7 +73,7 @@ fits that exactly, so the check can never fail there.
 
 \examples{
 set.seed(1)
-y <- pk_sim_removal(20, n_pass = 3, N = 40, p = 0.5)
+y <- pk_sim_removal(20, n_pass = 3, n_fish = 40, p = 0.5)
 fit <- pk_fit_removal(y, nsim = 0)
 fit
 

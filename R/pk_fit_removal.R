@@ -83,7 +83,7 @@
 #' @export
 #' @examples
 #' set.seed(1)
-#' y <- pk_sim_removal(20, n_pass = 3, N = 40, p = 0.5)
+#' y <- pk_sim_removal(20, n_pass = 3, n_fish = 40, p = 0.5)
 #' fit <- pk_fit_removal(y, nsim = 0)
 #' fit
 #'
@@ -285,7 +285,7 @@ gof_skip.pk_removal <- function(fit) {
 #' @export
 gof_simulate.pk_removal <- function(fit) {
   y <- fit$data$y
-  sim <- pk_sim_removal(nrow(y), ncol(y), N = round(fit$fitted$N), p = fit$fitted$p)
+  sim <- pk_sim_removal(nrow(y), ncol(y), n_fish = round(fit$fitted$N), p = fit$fitted$p)
   attr(sim, "truth") <- NULL
   sim
 }

@@ -1996,7 +1996,7 @@ mutations <- list(
   ),
   list(
     id = "rem-sim-one-n", what = "the first site's N given to every site", file = "R/pk_sim_removal.R",
-    edits = list(c("N <- rep_len(as.integer(round(N)), n_site)", "N <- rep_len(as.integer(round(N[1])), n_site)")),
+    edits = list(c("n_fish <- rep_len(as.integer(round(n_fish)), n_site)", "n_fish <- rep_len(as.integer(round(n_fish[1])), n_site)")),
     tests = "pk_sim_removal"
   ),
   # ---- removal: the likelihood and the fit
@@ -2127,7 +2127,7 @@ mutations <- list(
   ),
   list(
     id = "rem-gof-sim-p", what = "a simulated survey drawn at p 0.5, not the fitted p", file = "R/pk_fit_removal.R",
-    edits = list(c("N = round(fit$fitted$N), p = fit$fitted$p)", "N = round(fit$fitted$N), p = 0.5)")),
+    edits = list(c("n_fish = round(fit$fitted$N), p = fit$fitted$p)", "n_fish = round(fit$fitted$N), p = 0.5)")),
     tests = "pk_fit_removal"
   ),
   list(
@@ -2189,7 +2189,7 @@ mutations <- list(
   ),
   list(
     id = "rem-design-poisson", what = "the design with abundance by site given one N", file = "R/recovery-removal.R",
-    edits = list(c("n <- if (poisson) stats::rpois(sites, N) else N", "n <- N")),
+    edits = list(c("n <- if (poisson) stats::rpois(sites, n_fish) else n_fish", "n <- n_fish")),
     tests = "recovery-removal"
   ),
   list(
@@ -2199,8 +2199,8 @@ mutations <- list(
   ),
   list(
     id = "rem-gof-groups", what = "the sites' two p's not given to the sites", file = "R/recovery-removal.R",
-    edits = list(c("pk_sim_removal(each, scenario$passes, N = scenario$N, p = p)",
-                   "pk_sim_removal(each, scenario$passes, N = scenario$N, p = scenario$p)")),
+    edits = list(c("pk_sim_removal(each, scenario$passes, n_fish = scenario$N, p = p)",
+                   "pk_sim_removal(each, scenario$passes, n_fish = scenario$N, p = scenario$p)")),
     tests = "recovery-removal"
   ),
   # ---- the history counts (peek#12)

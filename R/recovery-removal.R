@@ -33,24 +33,26 @@ recovery_designs_removal <- function() {
 
   # p, held against the value it was drawn from (the mean over passes where it falls), and the
   # abundance at every site, held against the fish that site held
-  plain <- function(kind, label, sites, passes, N, p, poisson = FALSE) {
-    facts <- list(sites = sites, passes = passes, N = N, p = p, poisson = poisson)
+  plain <- function(kind, label, sites, passes, n_fish, p, poisson = FALSE) {
+    facts <- list(sites = sites, passes = passes, N = n_fish, p = p, poisson = poisson)
     list(
       kind = kind, facts = facts,
       description = paste0(
         label, ": ", sites, " sites, ", passes, " passes, ",
-        if (poisson) paste0("N drawn from a Poisson of mean ", N, " at each site") else paste0("N ", N, " at each site"),
+        if (poisson) paste0("N drawn from a Poisson of mean ", n_fish) else paste0("N ", n_fish), " at each site",
         ", p ", show(p), if (length(p) > 1) " by pass"
       ),
       simulate = function() {
-        n <- if (poisson) stats::rpois(sites, N) else N
-        pk_sim_removal(sites, passes, N = n, p = p)
+        n <- if (poisson) stats::rpois(sites, n_fish) else n_fish
+        pk_sim_removal(sites, passes, n_fish = n, p = p)
       },
       fit = function(sim) pk_fit_removal(sim, nsim = 0),
       targets = function(fit, sim) {
         est <- fit$estimates
         rbind(
-          data.frame(parameter = "p", truth = mean(p), est[1, c("estimate", "lower", "upper")], scale = "probability"),
+          data.frame(
+            parameter = "p", truth = mean(p), est[1, c("estimate", "lower", "upper")], scale = "probability"
+          ),
           data.frame(
             parameter = "N", truth = attr(sim, "truth")$N, est[-1, c("estimate", "lower", "upper")], scale = "count"
           ),
@@ -86,8 +88,10 @@ recovery_gof_removal <- function() {
 recovery_gof_sim_removal <- function(scenario) {
   groups <- length(scenario$p_sites)
   if (groups == 1) {
-    return(pk_sim_removal(scenario$sites, scenario$passes, N = scenario$N, p = scenario$p))
+    return(pk_sim_removal(scenario$sites, scenario$passes, n_fish = scenario$N, p = scenario$p))
   }
   each <- scenario$sites / groups
-  do.call(rbind, lapply(scenario$p_sites, function(p) pk_sim_removal(each, scenario$passes, N = scenario$N, p = p)))
+  do.call(rbind, lapply(scenario$p_sites, function(p) {
+    pk_sim_removal(each, scenario$passes, n_fish = scenario$N, p = p)
+  }))
 }
