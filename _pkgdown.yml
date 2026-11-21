@@ -11,17 +11,6 @@ template:
   params:
     noindex: true
 
-articles:
-- title: Records
-  desc: From a table of detection records to the history a model takes.
-  contents:
-  - records
-- title: Models
-  desc: What each model estimates, one survey fitted, and how well it recovers known values.
-  contents:
-  - occupancy
-  - multiscale
-
 reference:
 - title: Read and check records
   desc: Read detection records from files on disk into one table, and check them.

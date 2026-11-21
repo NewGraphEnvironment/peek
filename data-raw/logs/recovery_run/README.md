@@ -52,17 +52,35 @@ kept and each comparison records the checksum the two share. An output's last li
 checksum of every line before it, and the comparison refuses one that does not give it, so
 a kept output cannot be edited and still compared.
 
-From 2026-11-18 the header of a run or a penalised run names the machine it was made on, by
-R platform, OS, CPU, BLAS and LAPACK (`recovery_machine()`), and never by its host name.
+From peek#35's runs of 2026-11-18 the header of a run or a penalised run names the machine it
+was made on, by R platform, OS, CPU, BLAS and LAPACK (`recovery_machine()`), and never by its
+host name. `20261118_02_recovery_run_occupancy.txt` started earlier that day on code without
+those lines, and its header names none.
+
+`20261118_02_recovery_run_occupancy.txt` is the first run for peek#21, with a fifth
+goodness-of-fit scenario whose visits stop at a site's first detection: the check ran on none
+of its 200 surveys, and the four before it are as they were. It was made on the Apple M1 Max
+(peek#21's archive says so; the code it ran did not have the lines that name a machine), before
+`main` carried the rule to rebuild on the machine the bundle names, so `split`'s three shares
+read as that machine's; nothing else moved against `20261117_02_…`. Its CSVs and
+bundle were replaced by the run made after `main` was merged in. The `_02` is because
+`20261118_recovery_run_occupancy.txt` is peek#35's run of the same day.
+`20261118_02_recovery_mutate_occupancy.txt` is the full table on that branch's code, with six
+rows for peek#21, before `main` was merged in.
+
+`20261120_recovery_run_occupancy.txt` is the run for peek#21 on the code with `main` (peek#35)
+merged in, made on the Apple M4 Max, the machine the bundle it replaced names. The check ran
+on none of the 200 surveys of the fifth goodness-of-fit scenario; `recovery_gof.csv` gained
+that row and two columns, and the other five CSVs came out byte for byte as `main` had them.
+`20261120_recovery_mutate_occupancy.txt` is the full table on that merged code, 236 rows with
+peek#35's four and peek#21's six, also run on the Apple M4 Max; a mutation log's header names
+no machine, so that is said here and in peek#21's archive.
 
 `20261118_recovery_run_multiscale.txt` is multi-scale occupancy's first logged run (peek#11),
-and `20261118_02_recovery_run_occupancy.txt` occupancy's second run of that day, made on
-peek#11's branch because files both models' results depend on had changed: it reproduced every
-number in the CSVs.
-`20261118_02_recovery_run_multiscale.txt` is the multi-scale run made again after one design's
-description was corrected ("1 sample"), which is code the bundle is held to; it is the run the
-bundle and `research/recovery.md` were from until 2026-11-20.
-`20261120_recovery_run_occupancy.txt` and `20261120_recovery_run_multiscale.txt` are both models'
-runs made again on peek#11's branch once peek#35 was merged into it, since both changed the
-script the bundles are held to: every number in the CSVs came back as it was, and the bundles
-gained the machine they were made on.
+and `20261118_03_recovery_run_occupancy.txt` occupancy's run of that day on peek#11's branch,
+made because files both models' results depend on had changed: it reproduced every number in
+the CSVs. `20261118_02_recovery_run_multiscale.txt` is the multi-scale run made again after one
+design's description was corrected ("1 sample"), which is code the bundle is held to.
+`20261120_02_recovery_run_occupancy.txt` and `20261120_recovery_run_multiscale.txt` are both
+models' runs made again on peek#11's branch once peek#35 was merged into it: every number in
+the CSVs came back as it was, and the bundles gained the machine they were made on.

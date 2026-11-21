@@ -160,8 +160,9 @@ tables <- list(
       ""
     }
     data.frame(scenario = paste0(x$what, ": ", numbers, redrawn),
-               surveys = x$datasets, `simulated surveys each` = x$nsim,
-               `rejected at 0.05` = share(x$rejected), `median p` = sprintf("%.2f", x$median_p), check.names = FALSE)
+               surveys = x$datasets, `the check ran on` = x$ran, `simulated surveys each` = x$nsim,
+               `rejected at 0.05` = share_or_not_run(x$rejected),
+               `median p` = ifelse(is.na(x$median_p), "", sprintf("%.2f", x$median_p)), check.names = FALSE)
   },
   starts = function(model) {
     x <- sources$starts[sources$starts$model == model, ]

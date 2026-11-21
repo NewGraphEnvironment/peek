@@ -64,6 +64,14 @@ estimates are sound.
 
 An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 interval: see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}.
+
+The goodness-of-fit check takes the visits that were not made as fixed before the survey
+began. Where no site was visited after its first detection, and some site had an occasion
+left, as when a protocol stops at a detection, its row says it was not run: see
+\code{\link[=pk_diag_gof]{pk_diag_gof()}}. The estimates do not need that assumption. The likelihood is of the visits
+that were made, and stopping on what earlier visits showed does not change it. MacKenzie and
+Royle (2005) call this a removal design, and note that its data leave less to tell variation
+in detection from.
 }
 
 \section{Was it here?}{
@@ -149,6 +157,10 @@ predict(fit, data.frame(days = c(1, 7)), parameter = "p")
 MacKenzie, D. I., Nichols, J. D., Lachman, G. B., Droege, S., Royle, J. A. and Langtimm,
 C. A. (2002). Estimating site occupancy rates when detection probabilities are less than
 one. \emph{Ecology} 83, 2248-2255. \doi{10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2}
+
+MacKenzie, D. I. and Royle, J. A. (2005). Designing occupancy studies: general advice and
+allocating survey effort. \emph{Journal of Applied Ecology} 42, 1105-1114.
+\doi{10.1111/j.1365-2664.2005.01098.x}
 
 Kellner, K. F., Smith, A. D., Royle, J. A., Kery, M., Belant, J. L. and Chandler, R. B.
 (2023). The unmarked R package: Twelve years of advances in occurrence and abundance

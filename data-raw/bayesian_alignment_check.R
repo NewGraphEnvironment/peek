@@ -121,7 +121,7 @@ choices <- list(
   sample_checks         = c("R/pk_fit_occupancy.R", "diagnostics_row(\"sites_with_detection\", detected, 1, detected >= 1),"),
   gof_statistic         = c("R/pk_fit_occupancy.R", "total <- total + sum((observed - expected)^2 / expected) + (length(i) - sum(expected))"),
   gof_simulate_plugin   = c("R/pk_fit_occupancy.R", "sim <- pk_sim_occupancy(nrow(y), ncol(y), psi = fit$fitted$psi, p = p)"),
-  gof_keeps_missing     = c("R/pk_fit_occupancy.R", "sim[is.na(y)] <- NA_integer_"),
+  gof_keeps_missing     = c("R/pk_fit_occupancy.R", "sim[is.na(y)] <- NA_integer_", "if (!occupancy_stopped(fit$data$y)) return(NULL)"),
   gof_refit             = c("R/pk_diag_gof.R", "fitted_sim <- tryCatch(gof_refit(fit, y_sim), error = function(e) NULL)"),
   gof_p_value           = c("R/pk_diag_gof.R", "p_value <- (1 + sum(simulated[ok] >= observed)) / (sum(ok) + 1)"),
   gof_alpha             = c("R/pk_diag_gof.R", "pk_diag_gof <- function(fit, nsim = 199, alpha = 0.05) {", "diagnostics_row(\"gof\", p_value, alpha, p_value >= alpha, note)"),

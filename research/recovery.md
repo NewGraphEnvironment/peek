@@ -1,19 +1,24 @@
 # What each model is measured to do on simulated surveys
 
-**Verified:** 2026-11-20 (both models' logged runs made again after #35's merge into #11's branch, every table unchanged) ·
-**Issues:** #3 (single-season occupancy, and the method); #19 (what a
-fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #23 (a penalised fit); #11
-(multi-scale occupancy); #12 to #14 add their models; #31 the bootstrap interval; #35 (the machine a logged run
-records, and why `split` differs between two); #40 (a search that stops short) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
+**Verified:** 2026-11-18; the logged run made again on 2026-11-20 for #21, on the machine the
+table in the Occupancy section names, with every CSV but the goodness-of-fit one byte for byte
+as it was; multi-scale occupancy's on 2026-11-20 · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
+with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
+#23 (a penalised fit); #11 (multi-scale occupancy); #12 to
+#14 add their models; #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
+between two); #40 (a search that stops short) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
 `recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
 `recovery_penalised.csv`; the tables
-below are written from those by `data-raw/recovery_tables.R`, and one, of where the logged run was made, from the
+below, bar the boundary rule's, which is typed from #19's probes, are written from those by
+`data-raw/recovery_tables.R`, and one, of where the logged run was made, from the
 run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line each and compares two machines';
-`data-raw/multiscale_time.R` for fit times; `data-raw/multiscale_samples.R` for surveys at the rule's floors · **Log:**
+`data-raw/multiscale_time.R` for fit times; `data-raw/multiscale_samples.R` for surveys at the rule's floors
+· **Log:**
 `data-raw/logs/recovery_run/*_occupancy*.txt`, `*_multiscale.txt`, `data-raw/logs/multiscale_time/`,
-`data-raw/logs/multiscale_samples/` · **Status:**
-occupancy and multi-scale occupancy measured and inside the bar on every standard design; three models to come.
+`data-raw/logs/multiscale_samples/` · **Status:** occupancy and multi-scale occupancy measured and inside the bar on
+every standard design; three models to come.
 
 ## What was decided
 
@@ -55,14 +60,15 @@ start").
 
 ## Occupancy
 
-The logged run every table in this section but the penalised ones is from, as its bundle
+The logged run every table in this section is from, bar the penalised ones and the boundary
+rule's (which is from #19's probes), as its bundle
 records it:
 
 <!-- table: occupancy built -->
 | the logged run | value |
 |---|---|
-| commit | `5d87193` |
-| date | 2026-11-20T00:56:52Z |
+| commit | `b322960` |
+| date | 2026-11-20T00:24:51Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -362,8 +368,9 @@ of sites with no detection on the six standard designs, and an interval simulate
 coefficients' covariance at 0.89 to 0.94 on 100 surveys each. The Wald interval needs no
 random draw, so a fit stays the same fit.
 
-**Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`, log
-`data-raw/logs/recovery_run/20261117_02_recovery_run_occupancy.txt`); the probe's code and
+**Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`, first logged in
+`data-raw/logs/recovery_run/20261117_02_recovery_run_occupancy.txt` and byte for byte the same
+from the run the table at the head of "## Occupancy" names); the probe's code and
 output are in #20's findings, archived under `planning/archive/` with issue 20.
 
 ### Goodness of fit
@@ -373,19 +380,46 @@ The check is the parametric bootstrap of MacKenzie and Bailey's chi-square
 `tests/testthat/test-pk_diag_gof.R`. How often it rejects at 0.05:
 
 <!-- table: occupancy gof -->
-| scenario | surveys | simulated surveys each | rejected at 0.05 | median p |
-|---|---|---|---|---|
-| model holds: 100 sites, 8 visits, psi 0.5, p 0.3 | 200 | 99 | 0.040 | 0.50 |
-| detection differs among sites: 100 sites, 8 visits, psi 0.5, p 0.6, 0.1 | 200 | 99 | 0.545 | 0.04 |
-| detection differs strongly among sites: 200 sites, 5 visits, psi 0.9, p 0.95, 0.05 | 200 | 99 | 1.000 | 0.01 |
-| closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, state redrawn with probability 0.3 | 200 | 99 | 0.130 | 0.27 |
+| scenario | surveys | the check ran on | simulated surveys each | rejected at 0.05 | median p |
+|---|---|---|---|---|---|
+| model holds: 100 sites, 8 visits, psi 0.5, p 0.3 | 200 | 200 | 99 | 0.040 | 0.50 |
+| detection differs among sites: 100 sites, 8 visits, psi 0.5, p 0.6, 0.1 | 200 | 200 | 99 | 0.545 | 0.04 |
+| detection differs strongly among sites: 200 sites, 5 visits, psi 0.9, p 0.95, 0.05 | 200 | 200 | 99 | 1.000 | 0.01 |
+| closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, state redrawn with probability 0.3 | 200 | 200 | 99 | 0.130 | 0.27 |
+| model holds, visits stop at a site's first detection: 100 sites, 5 visits, psi 0.5, p 0.4 | 200 |   0 | 99 | not run |  |
 <!-- end table -->
 
 Where the model holds, the check rejects at about its level. It rejects every survey with a
 large departure and about half of those with a moderate one, and it passes broken closure in
 0.87 of surveys. So a pass is weak evidence that the assumptions hold, and a rejection is strong
 evidence that they do not. At the size the tests run it (40 surveys, 39 simulated surveys each)
-the counts were 0, 15 and 4 of 40 for the first, second and last scenario.
+the counts were 0, 15 and 4 of 40 for the first, second and fourth scenario.
+
+**Visits that stop at a detection (#21).** The check gives each simulated survey the data's own
+missing visits, so it takes them as fixed before the survey. In the fifth scenario the model
+holds and no site is visited after its first detection. With the check run on such surveys it
+rejected 40 of 40 (seed 61, 39 simulated surveys each, on the code before #21's change; 12 of
+12 at seed 12 for #18's review): every simulated site keeps the visits the real site had,
+whatever it would have detected. So the check is not run there. A fit's `gof` row says so, and
+the table has no rate for the scenario, since the check ran on none of its surveys.
+
+The rule that decides it reads the history: no site was visited after its first detection,
+and at least one site had an occasion left after it. That is a pattern and not the protocol,
+and it is wrong in both directions at its edges. Measured on 2,000 surveys each with no
+stopping rule, half the sites visited once and half twice (seed 71): at psi 0.3 and a
+detection of 0.3 the pattern showed in 374 surveys of 30 sites, 107 of 60 and 7 of 120, and at
+psi 0.5 and a detection of 0.4 in 2 of 60 sites. Such a survey loses the check. And of 12
+stopped surveys with one site's later visits restored (seed 72), all 12 were run and all 12
+rejected. None of the twelve recovery designs and none of the other four scenarios showed the
+pattern in 200 surveys each, which the tests hold. Whether the fit should be told the rule, so
+that nothing is guessed and the check can simulate it, is #38. A probe for #21's plan applied
+the rule to each simulated survey of the fifth scenario's design, 39 simulated surveys each:
+the check then rejected 2 of 60 sound surveys (seed 21), so it holds its level, and 1 of 60
+whose detection was 0.6 at half the sites and 0.1 at the rest (seed 22), so what it can then
+see is not shown.
+
+**Produced by** the probes in #21's findings, archived under `planning/archive/` with issue
+21, and for the table's row `data-raw/recovery_run.R`.
 
 ### The default start
 
@@ -470,6 +504,27 @@ the per-fit script's refusals of an uncommitted input, of an output its checksum
 give, of two outputs of different code or line format, and of lines that do not tally to the
 harness's own shares (`planning/archive/`, the issue's `progress.md`).
 
+#21 added six rows for a check that says when it does not apply: the skip never fires; any
+missing visit is read as a stopping rule; the rule is read only where no other visit is
+missing; it is read where no site had an occasion left; a model with no reason of its own is
+told its check does not apply; and the stopping scenario is simulated with every visit made.
+Its branch and #35's were open at once, so each first ran its table without the other's rows:
+the 226 before either and its own. On #21's branch, at `b7b5038` on 2026-11-18, all 232
+defects were noticed (`data-raw/logs/recovery_run/20261118_02_recovery_mutate_occupancy.txt`),
+and 193 of that branch's 200 tests turned red. That run took 3 hours 29 minutes by its own
+stamps, on the Apple M1 Max, with a review, a package check and the alignment check's planted
+defects running beside it; what took the rest was not looked for, and the time is not a
+measurement of the table.
+
+With `main` merged into #21's branch the table has 236 rows, #35's four and #21's six among
+them. At `7cf4d3e` on 2026-11-20 all 236 were noticed, in 122 minutes on the Apple M4 Max
+(`data-raw/logs/recovery_run/20261120_recovery_mutate_occupancy.txt`), and 195 of the suite's
+202 tests turned red. The 7 that did not are the seven above: each test #21 or #35 added goes
+red under a row. Three guards of #21 are not tests of `R/` and were shown red by hand, in its
+archive: the article's guard on the fifth scenario, on seven wrong bundles; the bundle test's
+three new assertions, on three; and the logged run's count of the surveys the check ran on,
+through those assertions.
+
 #11 added 97 rows: 91 for multi-scale occupancy (its simulator, each term of the likelihood
 and its gradient, the two starts, the designs built from the data the fit keeps, what the fit
 returns, both state tables with their gradients and the fitted values each is held to, its
@@ -492,10 +547,10 @@ also listed a test no row could turn red, that the kept fit is never worse than 
 alone: its surveys were ones on which the two starts agree. It was dropped for the test on an
 uncentred quadratic, where they differ in each direction.
 
-**Neither table has run on the two together.** #35 was merged into #11's branch on 2026-11-20
-(`8def7c9`, 00:13Z): the script then holds 327 rows, `R/recovery.R` and the tests have #35's changes,
-and the tests of the samples bundle are new. The 327 are to be run before #11's pull request
-merges; until then the two paragraphs above are each of its own branch.
+**The table has not run on all of them together.** #35 and then #21 were merged into #11's
+branch (`8def7c9` on 2026-11-20, and on 2026-11-21): the script holds #21's and #35's rows and
+#11's, and the tests of the samples bundle are new. It is to be run before #11's pull request
+merges; until then the paragraphs above are each of its own branch.
 
 Six of #2's rows restore a guard whose input a later line then refuses in other words
 (a table that is not a data frame, a missing column, a visit of zero days, units with no

@@ -1,5 +1,7 @@
 ---
 title: "From Detection Records to a History"
+description: >
+  From a table of detection records to the history a model takes.
 output: bookdown::html_vignette2
 vignette: >
   %\VignetteIndexEntry{From Detection Records to a History}
@@ -77,8 +79,8 @@ rownames(records) <- NULL
 
 One table, the same for every kind of survey. Each row says what one stretch of looking found
 for one taxon. The survey used here is simulated: `r n_site` sites with a camera at each for
-`r n_week` weeks, where deer hold a site with probability `r truth$psi` and a week at a site
-that holds them detects them with probability `r truth$p`. Because it is simulated, the
+`r n_week` weeks, where deer have a `r round(100 * truth$psi)`% chance of holding a site and a
+week at a site that holds them a `r round(100 * truth$p)`% chance of detecting them. Because it is simulated, the
 history it was drawn from is known, and the last step can be checked against it.
 
 ```{r head}
@@ -188,7 +190,7 @@ ggplot() +
   theme(panel.grid = element_blank(), legend.position = "top")
 ```
 
-The history goes straight into a fit:
+The history goes straight into a fit, which writes a share as a decimal, 60% as 0.6:
 
 ```{r fit}
 fit <- pk_fit_occupancy(history, nsim = 0)
@@ -218,12 +220,12 @@ pk_fit_occupancy(fortnight, nsim = 0)$estimates
 
 ```{r fortnight-check, echo = FALSE}
 est14 <- pk_fit_occupancy(fortnight, nsim = 0)$estimates
-stopifnot(ncol(fortnight) == 4L, est14$estimate[2] > est$estimate[2])
+stopifnot(ncol(fortnight) == 4L, round(100 * est14$estimate[2]) > round(100 * est$estimate[2]))
 ```
 
 The same records cut into fortnights give four visits where there were eight, and a
-detection probability of `r round(est14$estimate[2], 2)` where it was
-`r round(est$estimate[2], 2)`: a fortnight is more likely to detect deer than a week. Detection
+detection probability of `r round(100 * est14$estimate[2])`% where it was
+`r round(100 * est$estimate[2])`%: a fortnight is more likely to detect deer than a week. Detection
 probability is always per visit, so it is reported with the visit's length.
 
 Other surveys come with their visits made. An electrofishing visit's passes, or the PCR

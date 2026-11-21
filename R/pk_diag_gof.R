@@ -16,6 +16,20 @@
 #' changes between visits can pass it (see the occupancy article), so passing is not proof
 #' that the model's assumptions hold.
 #'
+#' A simulated survey is given the data's own visits that were not made. So the check takes
+#' those as fixed before the survey began, or lost for reasons that have nothing to do with
+#' what was seen. A protocol that stops visiting a site once the species is found there breaks
+#' that: the real sites stopped because of a detection, and the simulated ones stop where the
+#' real ones did, whatever they detected. The check then fails surveys the model fits. Where no
+#' site was visited after its first detection, and some site had an occasion left, an occupancy
+#' fit's check is therefore not run, and its `note` says so.
+#'
+#' That pattern is read from the history, and it is not the protocol. A survey that planned
+#' fewer visits at some sites and has few detections can show it with no stopping rule, and
+#' then has no check either. And one site visited again after a detection is enough for the
+#' check to run, and to fail a survey that otherwise stopped. The estimates are fitted the
+#' same way in every case: see [pk_fit_occupancy()].
+#'
 #' The simulated surveys use R's random number generator, so call [set.seed()] first for a
 #' p-value that can be reproduced.
 #'
@@ -26,7 +40,8 @@
 #'
 #' @return A data frame with one row and the columns of `fit$diagnostics`: `check`,
 #'   `parameter`, `value` (the p-value), `limit` (`alpha`), `pass` and `note` (the statistic,
-#'   c-hat and the number of simulated surveys).
+#'   c-hat and the number of simulated surveys). Where the check was not run, `value` and
+#'   `pass` are `NA` and `note` says why.
 #'
 #' @references
 #' MacKenzie, D. I. and Bailey, L. L. (2004). Assessing the fit of site-occupancy models.
@@ -47,6 +62,10 @@ pk_diag_gof <- function(fit, nsim = 199, alpha = 0.05) {
   chk::chk_range(alpha, c(0, 1), inclusive = FALSE)
   if (nsim == 0) {
     return(diagnostics_row("gof", NA_real_, alpha, NA, "not run (nsim = 0)"))
+  }
+  why <- gof_skip(fit)
+  if (!is.null(why)) {
+    return(diagnostics_row("gof", NA_real_, alpha, NA, paste0("not run: ", why)))
   }
   observed <- gof_statistic(fit, fit$data$y, fit$fitted)
   simulated <- rep(NA_real_, nsim)
@@ -69,7 +88,9 @@ pk_diag_gof <- function(fit, nsim = 199, alpha = 0.05) {
 
 # Three things a model supplies so its fits can be checked this way: the statistic for a
 # survey and the fitted values it is compared with, a survey simulated from the fit, and the
-# fitted values of the same model refitted to a survey.
+# fitted values of the same model refitted to a survey. A fourth it may supply: the reason the
+# check does not apply to a fit, where the simulation cannot stand for how the data were
+# collected. With none, the check applies to every fit.
 gof_statistic <- function(fit, y, fitted) {
   UseMethod("gof_statistic")
 }
@@ -80,6 +101,15 @@ gof_simulate <- function(fit) {
 
 gof_refit <- function(fit, y) {
   UseMethod("gof_refit")
+}
+
+gof_skip <- function(fit) {
+  UseMethod("gof_skip")
+}
+
+#' @export
+gof_skip.default <- function(fit) {
+  NULL
 }
 
 # Every check a fit carries, in the order the table shows them.

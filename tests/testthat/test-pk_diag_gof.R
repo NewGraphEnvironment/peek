@@ -114,11 +114,82 @@ test_that("a simulated survey has the data's own visits missing, and the check h
   # fall below 0.05 at all: with 19 the smallest possible is exactly 0.05.
   n_sim <- 39
   expect_lt(1 / (n_sim + 1), 0.05)
-  rejected <- sum(vapply(1:20, function(i) {
+  p_values <- vapply(1:20, function(i) {
     survey <- pk_sim_occupancy(100, 6, psi = 0.5, p = 0.35, missing = 0.25)
-    pk_fit_occupancy(survey, nsim = n_sim)$diagnostics$value[9] < 0.05
-  }, logical(1)))
-  expect_lte(rejected, 6)
+    pk_fit_occupancy(survey, nsim = n_sim)$diagnostics$value[9]
+  }, numeric(1))
+  # visits missing at random are not a stopping rule: the check ran on every survey
+  expect_false(anyNA(p_values))
+  expect_lte(sum(p_values < 0.05), 6)
+})
+
+# The check gives a simulated survey the data's missing visits, so it takes them as fixed
+# before the survey. A protocol that stops visiting a site at its first detection breaks that
+# (peek#21): the pattern it leaves is that no site was visited after its first detection, and
+# some site had an occasion left.
+test_that("a stopping rule is read from the history: no visit after any site's first detection", {
+  h <- function(...) rbind(...)
+  stopped <- peek:::occupancy_stopped
+  # each site stops at its first detection; a site with none is visited throughout
+  expect_true(stopped(h(c(1L, NA, NA), c(0L, 1L, NA), c(0L, 0L, 1L), c(0L, 0L, 0L))))
+  # and still with other visits missing: before a detection, and at a site with none
+  expect_true(stopped(h(c(1L, NA, NA), c(NA, 1L, NA), c(0L, NA, 0L))))
+  # one site was visited after its first detection
+  expect_false(stopped(h(c(1L, NA, NA), c(1L, 0L, NA), c(0L, 0L, 0L))))
+  # visited again after a gap, with a second detection
+  expect_false(stopped(h(c(1L, NA, 1L), c(0L, 1L, NA))))
+  # nothing missing
+  expect_false(stopped(h(c(1L, 0L, 1L), c(0L, 0L, 0L))))
+  # visits missing only where nothing had been detected
+  expect_false(stopped(h(c(0L, NA, NA), c(0L, 0L, 1L), c(0L, 0L, 0L))))
+  # no detection at all
+  expect_false(stopped(h(c(0L, NA, 0L), c(0L, 0L, NA))))
+  # every first detection on the last occasion: no occasion was left to skip
+  expect_false(stopped(h(c(0L, 0L, 1L), c(0L, NA, 1L), c(0L, 0L, 0L))))
+  # one visit a site
+  expect_false(stopped(matrix(c(1L, 0L, 1L), 3, 1)))
+  # the smallest history that shows it: one site is enough
+  expect_true(stopped(h(c(1L, NA), c(0L, 0L))))
+  # a site with no visit at all changes nothing, either way
+  expect_true(stopped(h(c(1L, NA), c(NA, NA), c(0L, 0L))))
+  expect_false(stopped(h(c(1L, 0L), c(NA, NA), c(0L, 0L))))
+})
+
+test_that("where visits stopped at a detection the check is not run, and its row says why", {
+  skip_if_not_installed("unmarked")
+  stops <- peek:::recovery_gof_occupancy()$stops
+  set.seed(58)
+  y <- peek:::recovery_gof_simulate(stops)
+  expect_true(peek:::occupancy_stopped(y))
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  expect_match(fit$diagnostics$note[9], "not run (nsim = 0)", fixed = TRUE)
+
+  set.seed(59)
+  before <- get(".Random.seed", globalenv())
+  d <- pk_diag_gof(fit, nsim = 19)
+  # no survey was simulated: the generator is where it was
+  expect_identical(get(".Random.seed", globalenv()), before)
+  expect_named(d, diag_cols)
+  expect_identical(d$check, "gof")
+  expect_true(is.na(d$value))
+  expect_true(is.na(d$pass))
+  expect_identical(d$limit, 0.05)
+  expect_match(d$note, "^not run: ")
+  expect_match(d$note, "after its first detection", fixed = TRUE)
+  expect_match(d$note, "fixed in advance", fixed = TRUE)
+  expect_identical(pk_diag_gof(fit, nsim = 19, alpha = 0.2)$limit, 0.2)
+
+  # the same row comes back with the fit, and printing it shows the reason
+  checked <- pk_fit_occupancy(y, nsim = 19)
+  expect_identical(as.list(checked$diagnostics[9, ]), as.list(d))
+  expect_identical(sum(is.na(checked$diagnostics$pass)), 1L)
+  out <- utils::capture.output(print(checked))
+  expect_match(out, "gof: not run: ", all = FALSE, fixed = TRUE)
+  expect_match(out, "1 check not run", all = FALSE, fixed = TRUE)
+})
+
+test_that("a fit of any other class has a check that applies", {
+  expect_null(peek:::gof_skip(structure(list(), class = "pk_fit")))
 })
 
 test_that("data the model cannot have produced are rejected", {

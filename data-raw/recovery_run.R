@@ -140,6 +140,9 @@ if (!is.null(states)) {
 # `recovery_gof_sim_<model>()`), which the tests use too. A scenario is a list of plain
 # numbers, and those are the columns that describe it; one with several values is written as
 # text.
+# A fit whose check was not run has no p-value (a survey that stops at a detection, peek#21).
+# The rates are over the surveys the check ran on, counted in `ran`, and a scenario it ran on
+# none of has no rate: not a rate of 0, which would read as a check that ran and never rejected.
 gof_scenarios <- get(paste0("recovery_gof_", model), ns)()
 gof_simulate <- get(paste0("recovery_gof_sim_", model), ns)
 fit_model <- get(paste0("pk_fit_", model), ns)
@@ -151,17 +154,27 @@ gof <- do.call(rbind, lapply(names(gof_scenarios), function(k) {
     d <- fit_model(gof_simulate(s), nsim = gof_nsim)$diagnostics
     d$value[d$check == "gof"]
   }, numeric(1))
+  run <- p_values[!is.na(p_values)]
   numbers <- lapply(s[names(s) != "what"], function(v) {
     if (length(v) > 1) paste(format(v, trim = TRUE), collapse = ", ") else v
   })
   out <- data.frame(
     c(list(model = model, scenario = k, what = s$what), numbers,
-      list(datasets = gof_datasets, nsim = gof_nsim, rejected = mean(p_values < 0.05),
-           median_p = stats::median(p_values)))
+      list(datasets = gof_datasets, nsim = gof_nsim, ran = length(run),
+           rejected = if (length(run)) mean(run < 0.05) else NA_real_,
+           median_p = if (length(run)) stats::median(run) else NA_real_))
   )
   cat(sprintf("\ngof: %s (%s)\n", s$what, paste(names(numbers), vapply(numbers, format, ""), collapse = ", ")))
-  cat(sprintf("   rejected at 0.05 in %.3f of %d surveys, median p %.2f, %.0f s\n", out$rejected, gof_datasets,
-              out$median_p, as.numeric(difftime(Sys.time(), t0, units = "secs"))))
+  seconds <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
+  if (length(run) == gof_datasets) {
+    cat(sprintf("   rejected at 0.05 in %.3f of %d surveys, median p %.2f, %.0f s\n", out$rejected, gof_datasets,
+                out$median_p, seconds))
+  } else if (length(run)) {
+    cat(sprintf("   the check ran on %d of %d surveys: rejected at 0.05 in %.3f of those, median p %.2f, %.0f s\n",
+                length(run), gof_datasets, out$rejected, out$median_p, seconds))
+  } else {
+    cat(sprintf("   the check was not run on any of %d surveys, %.0f s\n", gof_datasets, seconds))
+  }
   out
 }))
 

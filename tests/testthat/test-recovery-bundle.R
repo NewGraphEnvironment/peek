@@ -92,6 +92,11 @@ for (model in models) {
       }
       expect_identical(bundle$gof[[field]], unname(shown), info = field)
     }
+    # the check ran on every survey of a scenario, or, where the survey stops at a detection, on
+    # none, and a scenario it did not run on has no rate (peek#21)
+    expect_identical(bundle$gof$ran, ifelse(bundle$gof$stop, 0L, bundle$gof$datasets))
+    expect_identical(is.na(bundle$gof$rejected), bundle$gof$stop)
+    expect_identical(is.na(bundle$gof$median_p), bundle$gof$stop)
     now <- peek:::recovery_fingerprint(model)
     then <- bundle$fingerprint
     expect_named(then, c("summary", "flags", "states", "diagnostics", "statistic", "gof"))

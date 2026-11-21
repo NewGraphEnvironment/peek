@@ -24,6 +24,14 @@
 #' An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 #' interval: see [pk_diag_boundary()].
 #'
+#' The goodness-of-fit check takes the visits that were not made as fixed before the survey
+#' began. Where no site was visited after its first detection, and some site had an occasion
+#' left, as when a protocol stops at a detection, its row says it was not run: see
+#' [pk_diag_gof()]. The estimates do not need that assumption. The likelihood is of the visits
+#' that were made, and stopping on what earlier visits showed does not change it. MacKenzie and
+#' Royle (2005) call this a removal design, and note that its data leave less to tell variation
+#' in detection from.
+#'
 #' # Was it here?
 #'
 #' `fit$states$site` answers for each site: one row per site, with `detected` and the
@@ -105,6 +113,10 @@
 #' MacKenzie, D. I., Nichols, J. D., Lachman, G. B., Droege, S., Royle, J. A. and Langtimm,
 #' C. A. (2002). Estimating site occupancy rates when detection probabilities are less than
 #' one. *Ecology* 83, 2248-2255. \doi{10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2}
+#'
+#' MacKenzie, D. I. and Royle, J. A. (2005). Designing occupancy studies: general advice and
+#' allocating survey effort. *Journal of Applied Ecology* 42, 1105-1114.
+#' \doi{10.1111/j.1365-2664.2005.01098.x}
 #'
 #' Kellner, K. F., Smith, A. D., Royle, J. A., Kery, M., Belant, J. L. and Chandler, R. B.
 #' (2023). The unmarked R package: Twelve years of advances in occurrence and abundance
@@ -489,6 +501,33 @@ occupancy_chisq <- function(y, psi, p) {
 #' @export
 gof_statistic.pk_occupancy <- function(fit, y, fitted) {
   occupancy_chisq(y, fitted$psi, fitted$p)
+}
+
+# TRUE at every cell after its site's first detection, whether or not a visit was made there.
+occupancy_after_detection <- function(y) {
+  first <- apply(y == 1, 1, function(r) which(r)[1])
+  after <- col(y) > first
+  after[is.na(after)] <- FALSE
+  after
+}
+
+# Does the history look like a protocol that stops visiting a site once the species is found
+# there? TRUE when no site was visited after its first detection and at least one site had an
+# occasion left after it. That is a pattern, not the protocol: a survey that planned fewer
+# visits at some sites and has few detections can show it too (research/recovery.md).
+occupancy_stopped <- function(y) {
+  after <- occupancy_after_detection(y)
+  any(after) && !any(after & !is.na(y))
+}
+
+# The check gives a simulated survey the data's own missing visits, so it takes them as fixed
+# before the survey. Visits that stopped at a detection were not: simulated sites would keep
+# the visits the real ones had, whatever they detected, and a sound survey is rejected
+# (peek#21). So the check is not run there.
+#' @export
+gof_skip.pk_occupancy <- function(fit) {
+  if (!occupancy_stopped(fit$data$y)) return(NULL)
+  "no site was visited after its first detection, and the check takes the visits not made as fixed in advance"
 }
 
 # A survey from the fitted probabilities, with the same visits missing as the data.

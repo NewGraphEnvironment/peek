@@ -276,12 +276,18 @@ test_that("the goodness-of-fit check rejects rarely where the model holds, and h
   skip_if_not_installed("unmarked")
   # the scenarios are the package's, the ones the logged run measures at full size
   scenarios <- peek:::recovery_gof_occupancy()
-  expect_named(scenarios, c("holds", "differs", "differs_strongly", "closure"))
-  rejected <- function(scenario) {
+  expect_named(scenarios, c("holds", "differs", "differs_strongly", "closure", "stops"))
+  p_values <- function(scenario) {
     set.seed(61)
-    sum(vapply(1:40, function(i) {
-      pk_fit_occupancy(peek:::recovery_gof_simulate(scenario), nsim = 39)$diagnostics$value[9] < 0.05
-    }, logical(1)))
+    vapply(1:40, function(i) {
+      pk_fit_occupancy(peek:::recovery_gof_simulate(scenario), nsim = 39)$diagnostics$value[9]
+    }, numeric(1))
+  }
+  rejected <- function(scenario) {
+    p <- p_values(scenario)
+    # the check ran on every survey of a scenario whose visits do not stop
+    expect_false(anyNA(p))
+    sum(p < 0.05)
   }
   # measured, of 40 surveys each: 0 where the model holds, 15 where detection differs among
   # sites, 4 where closure is broken
@@ -293,4 +299,46 @@ test_that("the goodness-of-fit check rejects rarely where the model holds, and h
   expect_gt(differs, holds)
   # broken closure passes the check more often than not
   expect_lt(closure, 20)
+  # Visits that stop at a site's first detection, with the model true (peek#21). The check
+  # gives a simulated survey the data's missing visits, which such a protocol did not fix in
+  # advance, so it is not run: no sound survey is told it fails. Run, it rejected 12 of 12
+  # (research/recovery.md).
+  expect_identical(vapply(scenarios, function(s) s$stop, logical(1)),
+                   c(holds = FALSE, differs = FALSE, differs_strongly = FALSE, closure = FALSE, stops = TRUE))
+  expect_identical(scenarios$stops$turnover, 0)
+  expect_length(scenarios$stops$p, 1)
+  stops <- p_values(scenarios$stops)
+  expect_identical(sum(is.na(stops)), 40L)
+})
+
+test_that("the stopping rule is applied to a scenario that names it, and to no other survey", {
+  scenarios <- peek:::recovery_gof_occupancy()
+  set.seed(62)
+  y <- peek:::recovery_gof_simulate(scenarios$stops)
+  expect_identical(dim(y), as.integer(c(scenarios$stops$sites, scenarios$stops$visits)))
+  first <- apply(y, 1, function(r) which(r == 1)[1])
+  after <- col(y) > first
+  after[is.na(after)] <- FALSE
+  # every cell after a first detection is a visit not made, and no other cell is
+  expect_identical(is.na(y), after)
+  expect_gt(sum(after), 0)
+  # the truth stays whole: the species was there at the visits that were skipped
+  truth <- attr(y, "truth")
+  expect_identical(dim(truth$z), dim(y))
+  expect_false(anyNA(truth$z))
+  # no scenario whose visits do not stop, and no recovery design, shows the pattern: 200
+  # surveys of each
+  set.seed(63)
+  for (k in setdiff(names(scenarios), "stops")) {
+    shown <- vapply(1:200, function(i) peek:::occupancy_stopped(peek:::recovery_gof_simulate(scenarios[[k]])), NA)
+    expect_identical(sum(shown), 0L, info = k)
+  }
+  designs <- peek:::recovery_designs("occupancy")
+  for (k in names(designs)) {
+    shown <- vapply(1:200, function(i) {
+      sim <- designs[[k]]$simulate()
+      peek:::occupancy_stopped(if (is.list(sim)) sim$y else sim)
+    }, NA)
+    expect_identical(sum(shown), 0L, info = k)
+  }
 })
