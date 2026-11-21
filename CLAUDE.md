@@ -195,6 +195,24 @@ long run, run `/code-check branch` and merge `main`: a fix under `R/` after them
 that touches `recovery_sources`, costs both runs again (peek#19 started the mutation table
 three times for that).
 
+What peek#11 added to that order (2026-11-21):
+
+- **Run a model's new mutation rows by id before the logged runs**
+  (`Rscript data-raw/recovery_mutate.R <id> ...`): a row no test notices is found in minutes
+  that way, and a test added for it after the long runs costs them again. The whole table took
+  211 minutes at 338 rows, and both logged runs with the samples measurement 52 minutes.
+- **A new model adds functions, not branches in the logged-run script**:
+  `data-raw/recovery_run.R <model>` finds `recovery_gof_<model>()`, `recovery_gof_sim_<model>`,
+  `pk_fit_<model>` and `recovery_rule_<model>` by name.
+- **A verdict carries its margin.** A yes or no read off one run's mean is stored with its
+  distance from the line in Monte Carlo standard errors, and the article says "narrowly" under
+  2: a verdict at 2,000 surveys reversed at 10,000. A measurement an article quotes has one
+  producer, a `data-raw/` script and its bundle (`data-raw/multiscale_samples.R`), never a
+  simulation in the article beside a log of the same survey.
+- **Render an article for review from an install of the branch in a scratch library**
+  (`R CMD INSTALL --library=<scratch> .`, then `R_LIBS=<scratch>`), not `pkgload::load_all()`:
+  `citation("peek")` fails under it in a worktree.
+
 ### Size a plan to one reviewable pull request
 
 When an issue lists several independent deliverables, propose the split at the plan gate: the
