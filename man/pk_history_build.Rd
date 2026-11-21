@@ -28,8 +28,8 @@ every one in the survey, nearly all of it \code{NA}.}
 
 \item{count}{\code{TRUE} gives the number caught in each cell, from the table's \code{count}, for a
 model of counts such as removal: the passes of an electrofishing visit as the columns. It
-needs \code{visit = "replicate"}. A cell is the sum of its units' counts of the taxon, 0 where
-a unit was surveyed and caught none, and \code{NA} where it cannot say. A row that detected
+needs \code{visit = "replicate"}. A cell is the sum of the taxon's counts in its rows, 0 where
+the pass was fished and caught none, and \code{NA} where it cannot say. A row that detected
 the taxon with no \code{count} is refused. Default \code{FALSE}.}
 }
 \value{

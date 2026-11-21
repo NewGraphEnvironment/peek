@@ -63,8 +63,8 @@
 #'
 #' @param count `TRUE` gives the number caught in each cell, from the table's `count`, for a
 #'   model of counts such as removal: the passes of an electrofishing visit as the columns. It
-#'   needs `visit = "replicate"`. A cell is the sum of its units' counts of the taxon, 0 where
-#'   a unit was surveyed and caught none, and `NA` where it cannot say. A row that detected
+#'   needs `visit = "replicate"`. A cell is the sum of the taxon's counts in its rows, 0 where
+#'   the pass was fished and caught none, and `NA` where it cannot say. A row that detected
 #'   the taxon with no `count` is refused. Default `FALSE`.
 #'
 #' @return An integer matrix of 0, 1 and `NA`, with one row per site (or per site and visit,
@@ -281,13 +281,12 @@ history_order <- function(label, start = NULL) {
   labels[order(earliest, tie)]
 }
 
-# The same from one count per unit: the sum of the cell's units, `NA` if any of them cannot
-# say, and `NA` where the cell has no unit.
+# The same from one count per unit. A unit is a site, visit and replicate, so with the
+# replicates as columns each cell is one unit: its count, `NA` if it cannot say, and `NA`
+# where the cell has no unit.
 history_fill_count <- function(row, col, caught, rows, cols) {
   out <- matrix(NA_integer_, length(rows), length(cols), dimnames = list(rows, as.character(cols)))
-  cell <- (match(col, cols) - 1L) * length(rows) + match(row, rows)
-  total <- tapply(caught, cell, sum)
-  out[as.integer(names(total))] <- as.integer(round(total))
+  out[(match(col, cols) - 1L) * length(rows) + match(row, rows)] <- as.integer(round(caught))
   out
 }
 

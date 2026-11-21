@@ -2217,8 +2217,8 @@ mutations <- list(
   ),
   # ---- the history counts (peek#12)
   list(
-    id = "hist-count-max", what = "a cell's catches not summed", file = "R/pk_history_build.R",
-    edits = list(c("total <- tapply(caught, cell, sum)", "total <- tapply(caught, cell, max)")),
+    id = "hist-count-max", what = "a pass's rows of the taxon not summed", file = "R/pk_history_build.R",
+    edits = list(c("sums <- tapply(x$count[detected], ui[detected], sum)", "sums <- tapply(x$count[detected], ui[detected], max)")),
     tests = "pk_history_build"
   ),
   list(

@@ -225,15 +225,16 @@ test_that("across sites, p and its standard error are multinomPois()'s, and the 
 # --- The checks -------------------------------------------------------------------------
 
 test_that("the sample check counts sites with a catch, and reads the mean pass of capture against the middle pass", {
-  y <- rbind(matrix(c(10, 5, 2), 4, 3, byrow = TRUE), c(3, 3, 4), c(0, 0, 0))
+  # a site whose catch rose, one whose last pass caught as many as its first, and one with none
+  y <- rbind(matrix(c(10, 5, 2), 4, 3, byrow = TRUE), c(3, 3, 4), c(5, 1, 5), c(0, 0, 0))
   rows <- diag_sample(pk_fit_removal(y, nsim = 0))
   expect_identical(rows$check, c("sites_with_catch", "catch_declines"))
-  expect_identical(rows$value[1], 5)
+  expect_identical(rows$value[1], 6)
   expect_equal(rows$value[2], sum(y %*% 1:3) / sum(y))
   expect_identical(rows$limit[2], 2)
   expect_identical(rows$pass, c(TRUE, TRUE))
   expect_identical(
-    rows$note[2], "1 of 5 sites with a catch caught as many on the last pass as on the first; 1 caught none"
+    rows$note[2], "2 of 6 sites with a catch caught as many on the last pass as on the first; 1 caught none"
   )
 
   none <- diag_sample(pk_fit_removal(matrix(0L, 5, 3), nsim = 0))
