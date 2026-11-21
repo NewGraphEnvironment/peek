@@ -2700,9 +2700,7 @@ Avoid in these artifacts:
 
 #### Check repo visibility before writing project or client identifiers
 
-The three-layer architecture above says tools don't know about NGE. That is a
-statement of intent; this is the check that enforces it at the moment it
-matters.
+The three-layer architecture says tools don't know about NGE; this is the check that enforces it.
 
 **Before creating or editing an issue, PR, or comment, confirm where it lands:**
 
@@ -2710,22 +2708,18 @@ matters.
 gh repo view <owner>/<repo> --json nameWithOwner,visibility --jq '"\(.nameWithOwner): \(.visibility)"'
 ```
 
-Name the destination repo. With no argument, `gh` reports the repo you are standing in,
-which is not where the text lands when a session files across repos. If the answer is `PUBLIC`, the artifact must carry no client or project
-identifiers: project slugs (`<client>_<region>_<year>`), workspace or tenant
-names, internal host names (outside a measurement whose subject is the machine; see the sibling below), or a roster of engagements. Those names identify
-who we work for and where, and a repo being a shared tool is exactly what makes
-them easy to paste in without noticing.
+Name the destination repo: with no argument, `gh` reports the repo you stand in. If the answer is `PUBLIC`, the artifact carries no
+client or project identifiers: project slugs (`<client>_<region>_<year>`), workspace or tenant
+names, internal host names (outside a measurement whose subject is the machine), or a roster of
+engagements. Those names say who we work for and where.
 
-Findings from internal work are still worth reporting to a public tool repo —
-report them **aggregated**. "6 of 16 projects use this layer" carries the whole
-argument; the list of which six carries nothing extra and cannot be unpublished.
+Report findings from internal work to a public tool repo **aggregated**. "6 of 16 projects use this layer" carries the whole
+argument; the list adds nothing and cannot be unpublished.
 
 Its sibling covers the rest of what public text must not carry: our hosts (unless the
 machine is what a measurement is about), tunnels, ports, local env files, and links to
 private repos other than the R&D tracking line (`feature-workflow.md`, "Public-repo text
-describes the package, and points nowhere private"). That one is public-safe, so it also
-reaches sessions running inside a public repo, which this file never does.
+describes the package, and points nowhere private"), which also reaches sessions inside a public repo.
 
 *4 lines of evidence for this rule are in `conventions/newgraph.md`.*
 
@@ -2798,45 +2792,38 @@ Agents file issues without asking — that is the default disposition in
 unread issue costs far less than an interruption. But filing without a filter turns
 the backlog into a guilt pile.
 
-Four rules keep it a queue rather than a pile.
+Four rules keep it a queue.
 
 **Every auto-filed issue opens with what changes if we do it, and what happens if we
-never do.** Not a summary — a consequence, on both sides. That single field is what
-lets a later pass close things in seconds, because most stale issues die the moment
-someone has to state what breaks without them. Write it first, above the Problem
-section.
+never do.** A consequence, on both sides. That field lets a later pass close things in seconds: most stale issues die the moment someone has
+to state what breaks without them. Write it first, above the Problem section.
 
 **An issue closes on a stated reason, never on a clock.** Three reasons hold up: its
 premise was disproved by something measured since it was filed; it was superseded, by
 work that landed or by another issue; or its own "what happens if we never do" line,
-re-read today, turns out to be "nothing". Anything else stays open, however old. This
-applies to issues an agent filed on its own initiative — anything the user opened, or
-that came out of a conversation with them, closes only with their say-so.
+re-read today, is "nothing". Anything else stays open, however old. This applies to issues
+an agent filed on its own initiative: anything the user opened, or that came out of a conversation with them, closes only with their say-so.
 
-**Silence is not evidence.** Long gaps are the normal shape of this work: weeks pass with
-no session in a given repo, and there are stretches where we are not working together at
-all. Elapsed time therefore measures *availability*, not worth, and an issue untouched for
-six months during one of those stretches is exactly as valid as one filed yesterday.
+**Silence is not evidence.** Long gaps are the normal shape of this work, so elapsed time
+measures *availability*, not worth: an issue untouched for six months is as valid as one
+filed yesterday.
 
 **A recurrence promotes, it does not merely exempt.** An issue naming a failure that has
-since happened again is the strongest signal this backlog carries — it goes to the top of
-the ranked list, not merely onto the survivors' list. Under the old clock, recurrence
-bought an issue nothing but the right to keep existing.
+since happened again is the strongest signal this backlog carries: it goes to the top of
+the ranked list.
 
 **Sweep in batches, decide once.** A backlog pass produces one message: proposed
-closures as a group, plus a ranked top three worth actually doing. One decision
-instead of twenty-eight. Reviewing a backlog issue-by-issue costs more attention than
-the backlog does.
+closures as a group, plus a ranked top three worth doing. One decision instead of
+twenty-eight.
 
 *8 lines of evidence for this rule are in `conventions/newgraph.md`.*
 
 ### Closing with no diff is the one case for `gh issue close`
 
-Closing Issues above closes via commit, because the commit is the diff that documents the
-change. An issue closed for one of the three reasons above has no diff, since the decision is
-that nothing will be built, so `gh issue close --comment` is correct there.
+Closing Issues above closes via commit, the diff that documents the change. An issue closed for
+one of the three reasons above has no diff, so `gh issue close --comment` is correct there.
 
-State the reason in the comment: it is the whole record of the decision:
+State the reason in the comment, the whole record of the decision:
 
 ```bash
 gh issue close "$N" --comment "<premise disproved | superseded by #M | no consequence>: <what would have changed if we did it, and why that no longer holds>."
@@ -2850,19 +2837,18 @@ written without reading the issue is tidying. "Nobody has looked at this" is not
 Grouping issues by subject buys nothing. Batching saves something only where the members
 share an expensive **setup** (one build-and-verify chain paid once, not five times), an
 **oracle** (one issue makes the rest cheap to verify), or a **prerequisite** (one issue's
-answer rescopes the others). Check which before proposing a group; if none applies, the
-issues are merely adjacent.
+answer rescopes the others). Check which before proposing a group; if none applies, the issues are merely adjacent.
 
-An umbrella issue that only lists children is a document to maintain. The version worth
+An umbrella issue that only lists children is a document to maintain; the version worth
 creating carries the shared thing, and the children reference it; the prerequisite is often
-already an issue and just needs saying out loud.
+already an issue.
 
 Measurement gives three things titles do not. **The reference graph:** count which open
 issues other open issues cite; the in-degree hub is the prerequisite, and an externally
 blocked hub means its dependents cannot be batched. **Decide versus implement:** a deferred
 default or scope decision is decided *first* and built *last*, so it is two positions in a
 queue. **Stale members:** a stale issue wastes its batch, and the staleness is as often in
-the *title* as in the body, since a reconciled body still gets picked by title.
+the *title* as in the body.
 
 
 ## Commit Quality
@@ -2932,6 +2918,7 @@ Rules learned from real project sessions. These apply across all repos.
 
 - **Install missing packages, don't workaround** — if a package is needed, ask the user to install it (e.g. `pak::pak("pkg")`). Don't write degraded fallback code to avoid the dependency. The same instinct for a *broken* dependency is `agent-operations.md` §4, "Surface upstream defects and gaps; do not work around them".
 - **An outdated first-party package is a missing one** — when an installed NGE package is behind the version a task needs, propose the upgrade at the plan gate as the machine-change table (package, installed → target, repos pinning a floor) and wait; never descope or re-implement around it. Install ours with `pak::pak("NewGraphEnvironment/<pkg>")` so the commit is recorded; `skills/_shared/check_pkg_stale.sh` lists stale installs.
+- **Work that installs a newer package, or measures across versions, ends by removing what it superseded or staged** — a same-name copy shadowing on `.libPaths()`, scratch libraries, tarballs, copied data. A machine change is stated at the plan gate first; the report lists what was removed and what was kept (cred#43, 2026-11).
 - **A first-party package's current scope is not a design constraint** — when one of our packages is the right home for a capability, the plan extends it: its own issue in that package's repo, which the consumer's issue depends on. Before a design says "X can't do Y", ask whether X should. Tell: a design paragraph listing what our package lacks, then local code. A need only one consumer has stays with it; third-party packages stay guests (`agent-operations.md` §4).
 *2 lines of evidence for this rule are in `conventions/newgraph.md`.*
 
@@ -2944,12 +2931,10 @@ Rules learned from real project sessions. These apply across all repos.
 Installing software, editing dotfiles, or otherwise modifying the workstation
 gets a stated plan **first** — then wait. A repo has git; a laptop does not.
 
-**Why:** when a machine change has been objected to, the objection was to its starting
-before the plan could be seen, not to the change; afterwards the plan's surprises are invisible.
+**Why:** the objection was to the change starting before the plan could be seen, not to the change.
 
-**How to apply:** a short table beats prose: source URL, install path, what it replaces (or
-explicitly does not), size, and the uninstall command. It is the machine-level sibling of
-proposing an architecture call before filing it.
+**How to apply:** a short table: source URL, install path, what it replaces (or does not), size,
+and the uninstall command.
 
 *5 lines of evidence for this rule are in `conventions/newgraph.md`.*
 
@@ -2979,9 +2964,9 @@ into "the session is clamped, restart it", a diagnosis the agent can reach on it
 
 ### Claude logins
 
-Each Mac runs Claude under three logins (kdot README). The `Claude login:` line at session start names yours (`default`, `second`, `third`), and cloud sessions, artifacts, routines and Remote Control belong to it. "Swap `<tmux session>` to `<login>`" or "swap yourself" means `~/Projects/repo/kdot/bin/claude_swap.sh <session> <login>` (or `--self <login>`, then end the turn); "start a session for `<repo>`" means `~/Projects/repo/kdot/bin/claude_launch.sh <session> <dir> <login>`. "List the sessions" means `claude_list.sh` beside it, "close `<session>`" `claude_swap.sh --close <session>` (report its `CLOSED:` line or refusal), "sweep the sessions" `/session-sweep`, "start the free moves" `/backlog-dispatch`. Report the name and URL it prints and which login's app lists it; if it refuses, say why; leave it to the owner. Never `claude -c` by hand where two logins have sessions in one repo, and name no account in repo text.
+Each Mac runs Claude under three logins (kdot README). The `Claude login:` line at session start names yours (`default`, `second`, `third`), and cloud sessions, artifacts, routines and Remote Control belong to it. "Swap `<tmux session>` to `<login>`" or "swap yourself" means `~/Projects/repo/kdot/bin/claude_swap.sh <session> <login>` (or `--self <login>`, then end the turn); "close yourself" means `/compact-prep`, then `claude_swap.sh --self --close --prepped`, then end the turn, after one line to the owner that the session is closing (a refusal: say why, leave the close to them); "start a session for `<repo>`" means `~/Projects/repo/kdot/bin/claude_launch.sh <session> <dir> <login>`. "List the sessions" means `claude_list.sh` beside it, "close `<session>`" `claude_swap.sh --close <session>` (report its `CLOSED:` line or refusal), "sweep the sessions" `/session-sweep`, "start the free moves" `/backlog-dispatch`. Report the name and URL it prints and which login's app lists it; if it refuses, say why; leave it to the owner. Never `claude -c` by hand where two logins have sessions in one repo, and name no account in repo text.
 
-Before `tmux send-keys` into a pane running Claude, `tmux capture-pane -p` it and send only to an idle prompt: refuse on `Enter to select`, `Enter to confirm`, `Esc to cancel` (a dialog, where a digit picks an option) or `esc to interrupt`. Start a steerable session with `--remote-control <name>`, not `/remote-control` later.
+Before `tmux send-keys` into a Claude pane, `tmux capture-pane -p` it and send only to an idle prompt: refuse on `Enter to select`, `Enter to confirm`, `Esc to cancel` (a dialog, where a digit picks an option) or `esc to interrupt`. Start a steerable session with `--remote-control <name>`, not `/remote-control` later.
 
 ## Naming Conventions
 
@@ -2992,7 +2977,7 @@ Before `tmux send-keys` into a pane running Claude, `tmux capture-pane -p` it an
 | Skills | `claude-md-init`, `gh-issue-create`, `planning-update` |
 | Scripts | `stac_register-baseline.sh`, `stac_register-pypgstac.sh` |
 | Logs | `20260209_stac_register-baseline_stac-dem-bc.txt` |
-| Log format | `yyyymmdd_noun_verb-detail_target.ext` |
+| Log format | `yyyymmdd_noun_verb-detail_target.ext` (`yyyymmdd_i<N>_…` on a feature branch) |
 
 Scripts and logs live together: `scripts/<module>/logs/`
 
@@ -3046,8 +3031,10 @@ archive cite a whole run by prefix instead of listing files.
 Filenames follow `yyyymmdd_noun_verb-detail_target.ext`. Where one day carries several
 runs, a sequence segment disambiguates — `20260413_01_compare_bcfishpass_baseline.txt`,
 already the pattern in `link/data-raw/logs/`.
-Parallel sessions put the run's purpose in `detail` or `target` instead
-(`…_baseline-issue-12.txt`): each checkout counts on its own, so their logs collide on merge.
+A log written on a feature branch carries the branch's issue as `i<N>` right after the date
+(`20261118_i21_recovery_run_occupancy.txt`): a `detail` or `target` naming the purpose still
+collided when two branches logged one purpose on one day, and `i21` cannot
+read as the `01` sequence segment. A README's cutover line records the date it began.
 
 #### The directory carries a README, and it names the cutover date
 
@@ -3093,17 +3080,14 @@ checked in that theme. Promoted from rtj's `CLAUDE.md` on 2026-10-09.
 - **Verify the layer's presence and its group path, never `visible` alone.** A layer in the
   theme, `visible="1"` and checked in the tree can still draw nothing, because a parent group
   is missing from that theme's `checked-group-nodes`: it is buried. `rfp_qgs_theme_unbury()`
-  reports buried layers whatever the cause and repairs them with `dry_run = FALSE`. Since
-  rfp#358, rfp's layer-adding writers tick the group path for a `visible = TRUE` add in themes
-  that record group state; `rfp_qgs_theme_layer_add()` only with `check_groups = TRUE`
-  (default `FALSE`). A `visible = FALSE` add ticks nothing, and hand edits still bury layers.
-  rtj's `scripts/gis/stac_raster-verify.R` checks presence and the `visible` set, not the
-  group path.
+  reports buried layers whatever the cause and repairs them with `dry_run = FALSE`. Since rfp#358 rfp's writers
+  tick the group path for a `visible = TRUE` add in themes that record group state (`rfp_qgs_theme_layer_add()` only with
+  `check_groups = TRUE`, default `FALSE`); a `visible = FALSE` add ticks nothing, and hand edits still bury
+  layers. rtj's `stac_raster-verify.R` checks presence and `visible`, not the group path.
 - **Draw order is set by the tree, not by the call.** `position = "top"` means the top of the
   layer's own group; where that group sits decides what draws over what.
 - **When a change lands in two projects, compare them.** What differs is the property nobody
-  specified. When a theme renders nothing on device, compare its composition against sibling
-  projects before assuming a client quirk.
+  specified; compare a theme that renders nothing on device against sibling projects first.
 
 *17 lines of evidence for this rule are in `conventions/newgraph.md`.*
 
@@ -4168,6 +4152,12 @@ Say where each place is by the river it joins and the nearest town with a compas
 
 ### Write each article to stand alone
 Never use a sibling article as the reference point: describe each method, bar and comparison on its own terms, and carry the sentence the reader needs rather than the sibling's figure or paragraph.
+
+### A number says what it is of, in the sentence that carries it
+Write a difference of two shares in percentage points, and a transformed value as what it means.
+
+### Each section, bullet and caption reads alone
+Restate in a few words what a passage depends on, since a reader arrives from a link.
 
 ### Define a term in its own place, before it is used
 Give a term the article depends on its own short section before its first use, with its rule, why it exists, and how many cases fall each way.
