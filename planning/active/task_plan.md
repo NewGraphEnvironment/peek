@@ -65,7 +65,11 @@ Taken from the pattern and from precedent (not asked):
     there are no two starts, and the logged run's starts table skips a model with none.
 18. **Intervals (the whole-fish widening: owner, 2026-11-21, by question, amending decision 8):** p by `wald_logit()`. N: its standard error from the binomial spread of the catch
     and from p's (Huggins's form), and a Wald interval on log(N - T) carried back, never below T
-    (decision 8), then widened to whole fish (lower down, upper up). Without the widening the
+    (decision 8), then widened to whole fish (lower down, upper up). The spread on the log scale is
+    Chao's (1987, eq. 12), log(1 + se^2 / (N - T)^2) (owner, 2026-11-21, by question, after code-check
+    round 1): the first-order se / (N - T) put the upper end at 4,260 where 30 sites caught 40, 4, 0,
+    and at a median 4.6 billion at p 0.95; Chao's keeps coverage 0.965 / 1.000 / 0.972 on the standard
+    designs and a median width of 1 fish at p 0.95. Without the widening the
     interval never holds "every fish was caught", and covered 0.33 at `four_pass`; with it, 1.00
     there, 0.958 at `floor` and 0.976 at `varied_n` (1,000 surveys each, Phase 3 prototype).
 19. **The count bar:** for an `N` target, bias is the mean over surveys and sites of

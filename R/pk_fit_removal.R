@@ -23,11 +23,12 @@
 #'
 #' `fit$estimates` has a row for `p`, then one row for `N` at each site, in the order of the
 #' rows of `y`, with the site named in its `site` column. The interval for `p` is a Wald
-#' interval on the logit scale. The interval for `N` is a Wald interval on the log of the
-#' fish not caught (`N` less the catch), carried back and widened to whole fish, so it never
-#' falls below the fish caught and can hold "every fish was caught". Its standard error takes
-#' in both the chance that some fish were missed and the uncertainty in `p` (Huggins 1989). A
-#' site where no fish were caught has an abundance of 0 and no interval.
+#' interval on the logit scale. The interval for `N` takes the log of the fish not caught
+#' (`N` less the catch) as normal, as Chao (1987) does, then is carried back and widened to
+#' whole fish, so it never falls below the fish caught and can hold "every fish was caught".
+#' Its standard error takes in both the chance that some fish were missed and the uncertainty
+#' in `p`, moved to the chance of being caught by the delta method. A site where no fish were
+#' caught has an abundance of 0 and no interval.
 #'
 #' # Diagnostics
 #'
@@ -45,7 +46,7 @@
 #' interval: see [pk_diag_boundary()]. Every abundance is computed from `p`, so when `p` is
 #' flagged the `N` rows lose their intervals too. The goodness-of-fit check compares the
 #' catch on each pass, over all sites, with what the fit expects. With two passes the model
-#' fits that exactly, so the check can never fail there.
+#' fits that exactly, so the check is not run there, and its row says so.
 #'
 #' @param y A sites x passes matrix of whole numbers: the fish caught on each pass at each
 #'   site. Every site needs a catch, 0 included, for every pass. Row names, if any, name the
@@ -63,6 +64,9 @@
 #' Royle, J. A. (2004). Generalized estimators of avian abundance from count survey data.
 #' *Animal Biodiversity and Conservation* 27, 375-386. \doi{10.32800/abc.2004.27.0375}
 #'
+#' Chao, A. (1987). Estimating the population size for capture-recapture data with unequal
+#' catchability. *Biometrics* 43, 783-791. \doi{10.2307/2531532}
+#'
 #' Dorazio, R. M., Jelks, H. L. and Jordan, F. (2005). Improving removal-based estimates of
 #' abundance by sampling a population of spatially distinct subpopulations. *Biometrics* 61,
 #' 1093-1101. \doi{10.1111/j.1541-0420.2005.00360.x}
@@ -70,9 +74,6 @@
 #' Hedger, R. D., de Eyto, E., Dillane, M., Diserud, O. H., Hindar, K., McGinnity, P., Poole,
 #' R. and Rogan, G. (2013). Improving abundance estimates from electrofishing removal sampling.
 #' *Fisheries Research* 137, 104-115. \doi{10.1016/j.fishres.2012.09.015}
-#'
-#' Huggins, R. M. (1989). On the statistical analysis of capture experiments. *Biometrika*
-#' 76, 133-140. \doi{10.1093/biomet/76.1.133}
 #'
 #' Peterson, J. T., Thurow, R. F. and Guzevich, J. W. (2004). An evaluation of multipass
 #' electrofishing for estimating the abundance of stream-dwelling salmonids. *Transactions of
@@ -202,16 +203,18 @@ removal_core <- function(y, level) {
   var_n <- total * (1 - caught) / caught^2 + (total / caught^2)^2 * d_caught^2 * se_b^2
   se_n <- sqrt(var_n)
   z <- stats::qnorm(1 - (1 - level) / 2)
+  # log(N - T) taken as normal (Chao 1987, eq. 12): its spread is log(1 + se^2 / (N - T)^2),
+  # which stays bounded where few fish were missed
   missed <- n_hat - total
-  se_log <- se_n / missed
-  lower <- floor(total + missed * exp(-z * se_log))
-  upper <- ceiling(total + missed * exp(z * se_log))
+  spread <- exp(z * sqrt(log(1 + se_n^2 / missed^2)))
+  lower <- floor(total + missed / spread)
+  upper <- ceiling(total + missed * spread)
   sites <- if (is.null(rownames(y))) as.character(seq_len(nrow(y))) else rownames(y)
   abundance <- data.frame(
     parameter = "N", site = sites, estimate = unname(n_hat), se = se_n, lower = lower, upper = upper
   )
   # a site with no catch has 0 and no fish missed to take a log of, so no interval
-  abundance <- no_interval(abundance, !is.finite(se_log))
+  abundance <- no_interval(abundance, !is.finite(spread))
   estimates <- rbind(
     cbind(data.frame(parameter = "p", site = NA_character_), wald_logit(b, se_b, level)),
     abundance
@@ -272,11 +275,14 @@ gof_statistic.pk_removal <- function(fit, y, fitted) {
   removal_chisq(y, fitted$pi)
 }
 
-# Where the catch did not fall, the fit has its maximum at p = 0, and the abundance a
-# simulated survey would be drawn from is where the search stopped, not a fitted value.
+# With two passes the model has as many free numbers as the pooled catch, so it fits the catch
+# on each pass exactly and the statistic is rounding error. Where the catch did not fall, the
+# fit has its maximum at p = 0, and the abundance a simulated survey would be drawn from is
+# where the search stopped, not a fitted value.
 #' @export
 gof_skip.pk_removal <- function(fit) {
   y <- fit$data$y
+  if (ncol(y) == 2) return("with two passes the model fits the catch on each pass exactly")
   if (sum(y) && removal_mean_pass(y) < (ncol(y) + 1) / 2) return(NULL)
   "the catch did not fall from pass to pass, so there is no fitted abundance to simulate from"
 }

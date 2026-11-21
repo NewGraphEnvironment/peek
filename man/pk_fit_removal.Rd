@@ -46,11 +46,12 @@ pass breaks the model, and the abundance then comes out low (Peterson et al. 200
 \section{Abundance and its interval}{
 \code{fit$estimates} has a row for \code{p}, then one row for \code{N} at each site, in the order of the
 rows of \code{y}, with the site named in its \code{site} column. The interval for \code{p} is a Wald
-interval on the logit scale. The interval for \code{N} is a Wald interval on the log of the
-fish not caught (\code{N} less the catch), carried back and widened to whole fish, so it never
-falls below the fish caught and can hold "every fish was caught". Its standard error takes
-in both the chance that some fish were missed and the uncertainty in \code{p} (Huggins 1989). A
-site where no fish were caught has an abundance of 0 and no interval.
+interval on the logit scale. The interval for \code{N} takes the log of the fish not caught
+(\code{N} less the catch) as normal, as Chao (1987) does, then is carried back and widened to
+whole fish, so it never falls below the fish caught and can hold "every fish was caught".
+Its standard error takes in both the chance that some fish were missed and the uncertainty
+in \code{p}, moved to the chance of being caught by the delta method. A site where no fish were
+caught has an abundance of 0 and no interval.
 }
 
 \section{Diagnostics}{
@@ -68,7 +69,7 @@ An estimate the boundary check flags at 0 or 1 is returned with no standard erro
 interval: see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}. Every abundance is computed from \code{p}, so when \code{p} is
 flagged the \code{N} rows lose their intervals too. The goodness-of-fit check compares the
 catch on each pass, over all sites, with what the fit expects. With two passes the model
-fits that exactly, so the check can never fail there.
+fits that exactly, so the check is not run there, and its row says so.
 }
 
 \examples{
@@ -89,6 +90,9 @@ fit_flat$diagnostics
 Royle, J. A. (2004). Generalized estimators of avian abundance from count survey data.
 \emph{Animal Biodiversity and Conservation} 27, 375-386. \doi{10.32800/abc.2004.27.0375}
 
+Chao, A. (1987). Estimating the population size for capture-recapture data with unequal
+catchability. \emph{Biometrics} 43, 783-791. \doi{10.2307/2531532}
+
 Dorazio, R. M., Jelks, H. L. and Jordan, F. (2005). Improving removal-based estimates of
 abundance by sampling a population of spatially distinct subpopulations. \emph{Biometrics} 61,
 1093-1101. \doi{10.1111/j.1541-0420.2005.00360.x}
@@ -96,9 +100,6 @@ abundance by sampling a population of spatially distinct subpopulations. \emph{B
 Hedger, R. D., de Eyto, E., Dillane, M., Diserud, O. H., Hindar, K., McGinnity, P., Poole,
 R. and Rogan, G. (2013). Improving abundance estimates from electrofishing removal sampling.
 \emph{Fisheries Research} 137, 104-115. \doi{10.1016/j.fishres.2012.09.015}
-
-Huggins, R. M. (1989). On the statistical analysis of capture experiments. \emph{Biometrika}
-76, 133-140. \doi{10.1093/biomet/76.1.133}
 
 Peterson, J. T., Thurow, R. F. and Guzevich, J. W. (2004). An evaluation of multipass
 electrofishing for estimating the abundance of stream-dwelling salmonids. \emph{Transactions of

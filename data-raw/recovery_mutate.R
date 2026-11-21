@@ -2043,27 +2043,33 @@ mutations <- list(
   list(
     id = "rem-interval-continuous", what = "abundance's interval not widened to whole fish", file = "R/pk_fit_removal.R",
     edits = list(
-      c("lower <- floor(total + missed * exp(-z * se_log))", "lower <- total + missed * exp(-z * se_log)"),
-      c("upper <- ceiling(total + missed * exp(z * se_log))", "upper <- total + missed * exp(z * se_log)")
+      c("lower <- floor(total + missed / spread)", "lower <- total + missed / spread"),
+      c("upper <- ceiling(total + missed * spread)", "upper <- total + missed * spread")
     ),
     tests = "pk_fit_removal|recovery-removal"
   ),
   list(
     id = "rem-interval-on-n", what = "abundance's interval taken on N, not on the fish missed", file = "R/pk_fit_removal.R",
     edits = list(
-      c("lower <- floor(total + missed * exp(-z * se_log))", "lower <- floor(n_hat - z * se_n)"),
-      c("upper <- ceiling(total + missed * exp(z * se_log))", "upper <- ceiling(n_hat + z * se_n)")
+      c("lower <- floor(total + missed / spread)", "lower <- floor(n_hat - z * se_n)"),
+      c("upper <- ceiling(total + missed * spread)", "upper <- ceiling(n_hat + z * se_n)")
     ),
     tests = "pk_fit_removal"
   ),
   list(
     id = "rem-zero-interval", what = "a site with no catch given an interval", file = "R/pk_fit_removal.R",
-    edits = list(c("abundance <- no_interval(abundance, !is.finite(se_log))", "abundance$se[!is.finite(se_log)] <- 0")),
+    edits = list(c("abundance <- no_interval(abundance, !is.finite(spread))", "abundance$se[!is.finite(spread)] <- 0")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-interval-first-order", what = "the log scale's spread taken by a first-order step, unbounded",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("spread <- exp(z * sqrt(log(1 + se_n^2 / missed^2)))", "spread <- exp(z * se_n / missed)")),
     tests = "pk_fit_removal"
   ),
   list(
     id = "rem-level-fixed", what = "abundance's interval always at 95%", file = "R/pk_fit_removal.R",
-    edits = list(c("  z <- stats::qnorm(1 - (1 - level) / 2)\n  missed", "  z <- stats::qnorm(0.975)\n  missed")),
+    edits = list(c("  z <- stats::qnorm(1 - (1 - level) / 2)\n  # log(N - T)", "  z <- stats::qnorm(0.975)\n  # log(N - T)")),
     tests = "pk_fit_removal"
   ),
   list(
@@ -2123,6 +2129,12 @@ mutations <- list(
   list(
     id = "rem-gof-never-skipped", what = "the check run where the catch did not fall", file = "R/pk_fit_removal.R",
     edits = list(c("if (sum(y) && removal_mean_pass(y) < (ncol(y) + 1) / 2) return(NULL)", "return(NULL)")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-gof-two-passes", what = "the check run at two passes, where the fit matches the catch exactly",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("  if (ncol(y) == 2) return(\"with two passes the model fits the catch on each pass exactly\")\n", "")),
     tests = "pk_fit_removal"
   ),
   list(
@@ -2212,6 +2224,13 @@ mutations <- list(
   list(
     id = "hist-count-no-count", what = "a detected row with no count let through", file = "R/pk_history_build.R",
     edits = list(c("if (anyNA(x$count[detected])) {", "if (FALSE) {")),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "hist-count-not-whole", what = "a count that is not a whole number rounded, not refused",
+    file = "R/pk_history_build.R",
+    edits = list(c("if (any(n_caught < 0 | abs(n_caught - round(n_caught)) > 1e-8 | n_caught > .Machine$integer.max)) {",
+                   "if (FALSE) {")),
     tests = "pk_history_build"
   ),
   list(

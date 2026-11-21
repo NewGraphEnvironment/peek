@@ -167,6 +167,16 @@ Goodness of fit, 40 surveys each, nsim 39: rejected 0 where the model holds, 5 w
 pass, 5 where p differs among sites. Pooled over three passes a falling p still gives catches a
 single p fits (expected 24, 7.2, 2.6 a site of 40 at 0.6, 0.45, 0.3), so the check has little power.
 
+## Code-check round 1 (2026-11-21): three findings, all reproduced
+
+- N's interval at high p: (40, 4, 0) at 30 sites gave [44, 4260]; median upper 47 / 69 / 749 /
+  4.6e9 at p 0.7 / 0.85 / 0.9 / 0.95. Chao 1987 eq. 12 (p. 787, read in the Zotero copy) gives
+  45 / 43 / 42 / 41; coverage 0.965 / 1.000 / 0.972 (floor / four_pass / varied_n, 1,000 surveys)
+  against 0.970 / 1.000 / 0.978. Owner chose Chao's form.
+- Goodness of fit at two passes ranks rounding error (statistic ~1e-15): p-values 0.1 to 1 in 40
+  surveys here, 4 of 60 failed in the reviewer's. Now skipped, with the reason.
+- `pk_history_build(count = TRUE)` rounded a count that is not whole: now refused.
+
 ## Errors Encountered
 
 | Error | Resolution |

@@ -73,10 +73,12 @@ test_that("abundance's standard error takes in the fish missed and p's uncertain
   se <- sqrt(total * (1 - caught) / caught^2 + (total / caught^2)^2 * d_caught^2 * v)
   n_rows <- fit$estimates[-1, ]
   expect_equal(n_rows$se, unname(se), tolerance = 1e-8)
+  # Chao's (1987) interval: log(N - T) taken as normal, widened to whole fish
   missed <- n_rows$estimate - total
   z <- qnorm(0.95)
-  expect_equal(n_rows$lower, unname(floor(total + missed * exp(-z * se / missed))))
-  expect_equal(n_rows$upper, unname(ceiling(total + missed * exp(z * se / missed))))
+  spread <- exp(z * sqrt(log(1 + se^2 / missed^2)))
+  expect_equal(n_rows$lower, unname(floor(total + missed / spread)))
+  expect_equal(n_rows$upper, unname(ceiling(total + missed * spread)))
   # p's own interval is a Wald interval on the logit scale, at the fit's level
   expect_equal(fit$estimates$lower[1], plogis(b - z * sqrt(v)), tolerance = 1e-10)
   expect_equal(fit$estimates$upper[1], plogis(b + z * sqrt(v)), tolerance = 1e-10)
@@ -92,6 +94,18 @@ test_that("a narrower level gives narrower intervals", {
   narrow <- pk_fit_removal(y, nsim = 0, level = 0.8)
   expect_true(all(narrow$estimates$upper - narrow$estimates$lower <= wide$estimates$upper - wide$estimates$lower))
   expect_lt(narrow$estimates$upper[1] - narrow$estimates$lower[1], wide$estimates$upper[1] - wide$estimates$lower[1])
+})
+
+test_that("where few fish are missed the interval for abundance stays near the catch", {
+  # 40, 4 and 0 at every site: p near 0.92, a fish or two missed a site. A first-order step
+  # from N's standard error to the log scale put the upper end at 4,260 here
+  fit <- pk_fit_removal(matrix(c(40, 4, 0), 30, 3, byrow = TRUE), nsim = 0)
+  n_rows <- fit$estimates[-1, ]
+  expect_true(all(n_rows$lower == 44))
+  expect_true(all(n_rows$upper <= 48))
+  set.seed(15)
+  high <- pk_fit_removal(pk_sim_removal(30, 3, n_fish = 40, p = 0.95), nsim = 0)$estimates[-1, ]
+  expect_lt(max(high$upper - high$lower), 6)
 })
 
 test_that("the interval for abundance can hold 'every fish was caught'", {
@@ -239,9 +253,12 @@ test_that("the goodness-of-fit statistic is a chi-square of the catch on each pa
   expected <- sum(y) * pi / sum(pi)
   expect_equal(fit$fitted$pi, pi)
   expect_equal(gof_statistic(fit, y, fit$fitted), sum((colSums(y) - expected)^2 / expected))
-  # with two passes the model fits the pooled catch exactly
-  two <- pk_fit_removal(y[, 1:2], nsim = 0)
+  # with two passes the model fits the pooled catch exactly, so the check is not run
+  two <- pk_fit_removal(y[, 1:2], nsim = 19)
   expect_equal(gof_statistic(two, two$data$y, two$fitted), 0, tolerance = 1e-8)
+  row <- two$diagnostics[two$diagnostics$check == "gof", ]
+  expect_true(is.na(row$value) && is.na(row$pass))
+  expect_match(row$note, "two passes", fixed = TRUE)
 })
 
 test_that("a simulated survey has the data's shape and comes from the fitted abundance and p", {

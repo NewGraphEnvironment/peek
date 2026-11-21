@@ -415,4 +415,9 @@ test_that("counts are refused where they cannot be read: another visit, replicat
   expect_error(pk_history_build(x, "coho", visit = "replicate", count = NA), "`count`", fixed = TRUE)
   x$count[2] <- NA_real_
   expect_error(pk_history_build(x, "coho", visit = "replicate", count = TRUE), "no `count`", fixed = TRUE)
+  # a count that is not a whole number of fish is refused, not rounded
+  x$count[2] <- 2.4
+  expect_error(pk_history_build(x, "coho", visit = "replicate", count = TRUE), "whole number", fixed = TRUE)
+  x$count[2] <- 3e9
+  expect_error(pk_history_build(x, "coho", visit = "replicate", count = TRUE), "whole number", fixed = TRUE)
 })

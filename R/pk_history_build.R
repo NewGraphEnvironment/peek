@@ -170,6 +170,10 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
         "caught there is not known."
       )
     }
+    n_caught <- x$count[detected]
+    if (any(n_caught < 0 | abs(n_caught - round(n_caught)) > 1e-8 | n_caught > .Machine$integer.max)) {
+      chk::abort_chk("A `count` of \"", taxon, "\" is not a whole number of fish, 0 or more.")
+    }
     caught <- rep(0, n_unit)
     sums <- tapply(x$count[detected], ui[detected], sum)
     caught[as.integer(names(sums))] <- sums
