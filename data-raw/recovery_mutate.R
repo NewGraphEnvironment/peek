@@ -529,7 +529,7 @@ mutations <- list(
     id = "boundary-interval-kept", what = "a parameter flagged at a boundary keeping its interval",
     file = "R/fit-object.R",
     edits = list(c(
-      "  fit$estimates[fit$estimates$parameter %in% boundary_flagged(fit), interval_cols] <- NA_real_\n", ""
+      "  fit$estimates[fit$estimates$parameter %in% flagged | (derived & length(flagged) > 0), interval_cols] <- NA_real_\n", ""
     )),
     tests = "pk_fit_occupancy|fit-object|recovery-occupancy"
   ),

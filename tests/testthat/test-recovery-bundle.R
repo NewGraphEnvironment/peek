@@ -76,6 +76,7 @@ for (model in models) {
     designs <- peek:::recovery_designs(model)
     expect_identical(bundle$descriptions, vapply(designs, function(d) d$description, character(1)))
     expect_identical(bundle$bar, peek:::recovery_bar)
+    expect_identical(bundle$bar_count, peek:::recovery_bar_count)
     expect_identical(bundle$rule, get(paste0("recovery_rule_", model), asNamespace("peek")))
     # the goodness-of-fit scenarios the bundle's table was measured on are the package's, whole
     scenarios <- get(paste0("recovery_gof_", model), asNamespace("peek"))()
@@ -107,8 +108,13 @@ for (model in models) {
     # change only a hard design or a flagged fit exercises is the digest's to catch, above.
     expect_equal(now$summary, then$summary, tolerance = 1e-4)
     expect_equal(now$flags, then$flags, tolerance = 1e-8)
-    # the unseen state, on the same short runs: a change to the table a fit carries moves it
-    expect_gt(nrow(then$states), 0)
+    # the unseen state, on the same short runs: a change to the table a fit carries moves it. A
+    # model that sums out no state (removal) has none, here or in the bundle.
+    if (any(vapply(designs, function(d) is.function(d$states), logical(1)))) {
+      expect_gt(nrow(then$states), 0)
+    } else {
+      expect_null(then$states)
+    }
     expect_equal(now$states, then$states, tolerance = 1e-4)
     expect_equal(now$diagnostics, then$diagnostics, tolerance = 1e-4)
     expect_equal(now$gof[c("check", "value", "limit", "pass")], then$gof[c("check", "value", "limit", "pass")],
@@ -139,8 +145,13 @@ for (model in models) {
     expect_true(all(s$meets_bar[s$kind == "standard"]))
     expect_identical(s$meets_bar, peek:::recovery_meets_bar(s))
     expect_false(any(peek:::recovery_refused(s)))
-    # and the unseen state of every design is in it, each standard design's meeting its rule
+    # and the unseen state of every design is in it, each standard design's meeting its rule, for
+    # a model that has one
     st <- bundle$states
+    if (!any(vapply(peek:::recovery_designs(model), function(d) is.function(d$states), logical(1)))) {
+      expect_null(st)
+      return(invisible())
+    }
     expect_identical(unique(st$design), unique(s$design))
     expect_identical(st$kind, s$kind[match(st$design, s$design)])
     expect_true(all(st$meets_rule[st$kind == "standard"]))

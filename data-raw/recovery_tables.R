@@ -66,6 +66,8 @@ tables <- list(
     # those files is held to the bundle here, so the machine named made the numbers beside it.
     one_run <- function(x, recorded) {
       recorded <- recorded[recorded$model == model, , drop = FALSE]
+      # a table the model's run does not make (removal has no states and no starts) has no rows
+      if (is.null(x)) return(nrow(recorded) == 0)
       # A CSV holds every model's columns (peek#11): one this model has no value for is blank
       # in its rows, and is not in its bundle.
       others <- setdiff(names(recorded), names(x))
