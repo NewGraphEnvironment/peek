@@ -3,8 +3,8 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   occupancy: occupancy.html
-  records: records.html
-last_built: 2026-11-20T14:58Z
+  peek: peek.html
+last_built: 2026-11-21T00:23Z
 urls:
   reference: https://newgraphenvironment.github.io/peek/reference
   article: https://newgraphenvironment.github.io/peek/articles
