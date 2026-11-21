@@ -244,7 +244,7 @@ test_that("the goodness-of-fit statistic is a chi-square of the catch on each pa
 
 test_that("a simulated survey has the data's shape and comes from the fitted abundance and p", {
   set.seed(10)
-  fit <- pk_fit_removal(pk_sim_removal(40, 3, N = 50, p = 0.5), nsim = 0)
+  fit <- pk_fit_removal(pk_sim_removal(40, 3, N = 50, p = 0.3), nsim = 0)
   set.seed(11)
   sims <- replicate(200, gof_simulate(fit), simplify = FALSE)
   expect_identical(dim(sims[[1]]), c(40L, 3L))

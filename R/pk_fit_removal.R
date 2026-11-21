@@ -210,8 +210,8 @@ removal_core <- function(y, level) {
   abundance <- data.frame(
     parameter = "N", site = sites, estimate = unname(n_hat), se = se_n, lower = lower, upper = upper
   )
-  abundance <- no_interval(abundance, !is.finite(se_log) | total == 0)
-  abundance$estimate[total == 0] <- 0
+  # a site with no catch has 0 and no fish missed to take a log of, so no interval
+  abundance <- no_interval(abundance, !is.finite(se_log))
   estimates <- rbind(
     cbind(data.frame(parameter = "p", site = NA_character_), wald_logit(b, se_b, level)),
     abundance
