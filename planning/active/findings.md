@@ -153,6 +153,20 @@ p 0.5385, Carle & Strub 84 and 0.55; our one-site continuous fit 84.66 and 0.542
 BFGS on the conditional likelihood from logit(p) = 0 with a numerical gradient ran to p near 0
 on 10 of 1,000 floor surveys (24 at N 20, 480 at 2 passes and p 0.2); `optimize()` did not.
 
+## First recovery run (Phase 7, 2026-11-21, 1,000 surveys a design, seed 20261115)
+
+| design | p truth / mean / coverage | N bias % of truth / coverage | flagged |
+|---|---|---|---|
+| floor | 0.4 / 0.4004 / 0.944 | +0.19% / 0.970 | 0 |
+| four_pass | 0.7 / 0.7007 / 0.938 | -0.00% / 1.000 | 0 |
+| varied_n | 0.55 / 0.5502 / 0.955 | +0.02% / 0.978 | 0 |
+| two_pass_low_p | 0.2 / 0.2045 / 0.796 (0.904 among the rest) | mean ~9e7 (fits at the edge); +43% among the rest / 0.871 | 0.119, all `catch_declines` and `boundary: p` |
+| falling_p | 0.45 (mean) / 0.680 / 0 | -12.5% / 0.848 | 0 |
+
+Goodness of fit, 40 surveys each, nsim 39: rejected 0 where the model holds, 5 where p falls by
+pass, 5 where p differs among sites. Pooled over three passes a falling p still gives catches a
+single p fits (expected 24, 7.2, 2.6 a site of 40 at 0.6, 0.45, 0.3), so the check has little power.
+
 ## Errors Encountered
 
 | Error | Resolution |

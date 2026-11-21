@@ -251,6 +251,11 @@ recovery_sources <- list(
     "R/utils.R", "R/fit-object.R", "R/pk_sim_multiscale.R", "R/pk_fit_multiscale.R", "R/pk_diag_convergence.R",
     "R/pk_diag_boundary.R", "R/pk_diag_sample.R", "R/pk_diag_gof.R", "R/recovery.R", "R/recovery-multiscale.R",
     "data-raw/recovery_run.R"
+  ),
+  removal = c(
+    "R/utils.R", "R/fit-object.R", "R/pk_sim_removal.R", "R/pk_fit_removal.R", "R/pk_diag_convergence.R",
+    "R/pk_diag_boundary.R", "R/pk_diag_sample.R", "R/pk_diag_gof.R", "R/recovery.R", "R/recovery-removal.R",
+    "data-raw/recovery_run.R"
   )
 )
 recovery_sources_none <- c(

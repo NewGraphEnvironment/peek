@@ -1,0 +1,168 @@
+# Does pk_fit_removal() recover the values a survey was simulated from? Each design is run live,
+# 1,000 seeded surveys, on every check. The designs and the rule that makes one standard were
+# fixed in peek#12's plan (under planning/archive/) before these results existed, the rule's
+# catch floor from the papers its first phase read; the numbers the hard cases assert are from
+# the first run of them (2026-11-21), each well inside what is asserted.
+# research/recovery.md has the 2,000-replicate run.
+#
+# These take under a minute. They are skipped on CRAN and run everywhere else, CI included.
+run_design <- function(design) {
+  peek:::recovery_run("removal", design, reps = 1000, seed = 20261115)
+}
+flag_share <- function(run, check) {
+  out <- run$flags$share[run$flags$check == check]
+  if (length(out)) out else 0
+}
+standard <- c("floor", "four_pass", "varied_n")
+hard <- c("two_pass_low_p", "falling_p")
+
+test_that("the designs are the ones the plan fixed, each marked standard or hard", {
+  d <- peek:::recovery_designs("removal")
+  expect_setequal(names(d), c(standard, hard))
+  kind <- vapply(d, function(x) x$kind, "")
+  expect_identical(sort(names(kind)[kind == "standard"]), sort(standard))
+  expect_identical(sort(names(kind)[kind == "hard"]), sort(hard))
+  facts <- lapply(d, function(x) x$facts)
+  as_planned <- function(sites, passes, N, p, poisson = FALSE) {
+    list(sites = sites, passes = passes, N = N, p = p, poisson = poisson)
+  }
+  expect_identical(facts$floor, as_planned(30, 3, 40, 0.4))
+  expect_identical(facts$four_pass, as_planned(30, 4, 50, 0.7))
+  expect_identical(facts$varied_n, as_planned(40, 3, 40, 0.55, poisson = TRUE))
+  expect_identical(facts$two_pass_low_p, as_planned(30, 2, 10, 0.2))
+  expect_identical(facts$falling_p, as_planned(30, 3, 40, c(0.6, 0.45, 0.3)))
+  expect_false(any(vapply(unlist(facts, recursive = FALSE), is.function, logical(1))))
+})
+
+test_that("every standard design meets the rule, and every hard one breaks it", {
+  expect_identical(
+    peek:::recovery_rule_removal,
+    c(sites = 30, catch = 30, passes_low = 3, passes_high = 4, p_low = 0.4, p_high = 0.7)
+  )
+  d <- peek:::recovery_designs("removal")
+  for (design in standard) {
+    expect_identical(unname(peek:::recovery_in_rule_removal(d[[design]]$facts)), rep(TRUE, 4), info = design)
+  }
+  breaks <- lapply(d[hard], function(x) names(which(!peek:::recovery_in_rule_removal(x$facts))))
+  # few fish caught over too few passes at a low p; a p that is not one value
+  expect_identical(breaks$two_pass_low_p, c("catch", "passes", "p"))
+  expect_identical(breaks$falling_p, "p")
+  # the floor design is at the floor: 40 fish at p 0.4 over three passes expect 31.4 caught,
+  # and 38 would expect 29.8
+  floor <- d$floor$facts
+  expect_true(peek:::recovery_in_rule_removal(floor)[["catch"]])
+  expect_false(peek:::recovery_in_rule_removal(utils::modifyList(floor, list(N = 38)))[["catch"]])
+  expect_false(peek:::recovery_in_rule_removal(utils::modifyList(floor, list(sites = 29)))[["sites"]])
+})
+
+test_that("a design's survey is the one its facts describe, and its targets hold p and every site's abundance", {
+  d <- peek:::recovery_designs("removal")
+  set.seed(5)
+  sim <- d$varied_n$simulate()
+  truth <- attr(sim, "truth")
+  expect_identical(dim(sim), c(40L, 3L))
+  expect_gt(length(unique(truth$N)), 5)
+  fit <- d$varied_n$fit(sim)
+  t <- d$varied_n$targets(fit, sim)
+  expect_named(t, c("parameter", "truth", "estimate", "lower", "upper", "scale"))
+  expect_identical(t$parameter, c("p", rep("N", 40)))
+  expect_identical(t$scale, c("probability", rep("count", 40)))
+  expect_identical(t$truth[-1], as.numeric(truth$N))
+  expect_identical(t$estimate, fit$estimates$estimate)
+  # the falling p is held against its mean over the passes
+  set.seed(6)
+  sim <- d$falling_p$simulate()
+  expect_identical(attr(sim, "truth")$p, c(0.6, 0.45, 0.3))
+  expect_identical(d$falling_p$targets(d$falling_p$fit(sim), sim)$truth[1], 0.45)
+})
+
+for (design in standard) {
+  test_that(paste("the", design, "design recovers p and abundance to the bar, with no error and few flags"), {
+    skip_on_cran()
+    r <- run_design(design)
+    expect_identical(r$errors, 0L)
+    s <- r$summary
+    shown <- paste(design, s$parameter, round(s$bias, 4), round(s$coverage, 3), collapse = "; ")
+    # measured on the first run: p within 0.001 of the truth and N within 0.2% of it, every
+    # coverage 0.938 or more
+    expect_identical(peek:::recovery_meets_bar(s), c(TRUE, TRUE), info = shown)
+    expect_lt(abs(s$bias[1]), 0.01)
+    expect_lt(abs(s$bias[2] / s$truth[2]), 0.01)
+    expect_lte(flag_share(r, "any"), 0.05)
+    expect_null(r$states)
+  })
+}
+
+test_that("two passes at a low p: the catch often does not fall, and the fit says so", {
+  skip_on_cran()
+  r <- run_design("two_pass_low_p")
+  expect_identical(r$errors, 0L)
+  # measured: 0.119 of fits with a catch that did not fall over every site, each with p at its
+  # lower edge, flagged by the boundary and the Hessian too
+  expect_gte(flag_share(r, "catch_declines"), 0.08)
+  expect_lte(flag_share(r, "catch_declines"), 0.16)
+  expect_identical(flag_share(r, "boundary: p"), flag_share(r, "catch_declines"))
+  expect_identical(flag_share(r, "any"), flag_share(r, "catch_declines"))
+  s <- r$summary
+  N <- s[s$parameter == "N", ]
+  # every fit counts (decision 9): those at the edge put abundance near infinity, so the mean
+  # over all fits is meaningless, and among the rest abundance runs high, measured +43% of
+  # the truth (4.3 fish of 10)
+  expect_gt(N$bias / N$truth, 1000)
+  expect_gt(N$bias_rest / N$truth, 0.2)
+  expect_false(peek:::recovery_meets_bar(N))
+  # a flagged fit has no interval for p or for any site, so it misses: p covers 0.796 over all
+  # fits and 0.904 among the rest
+  p <- s[s$parameter == "p", ]
+  expect_lt(abs((1 - p$coverage) - flag_share(r, "any") - (1 - p$coverage_rest) * (1 - flag_share(r, "any"))), 0.01)
+})
+
+test_that("capture that falls by pass: abundance runs low and p high, and no check flags it", {
+  skip_on_cran()
+  r <- run_design("falling_p")
+  s <- r$summary
+  # measured: abundance 12.5% below the truth, with intervals covering 0.848; p read as 0.680,
+  # above even the first pass's 0.6 (Peterson et al. 2004 report the same direction)
+  N <- s[s$parameter == "N", ]
+  expect_lt(N$bias / N$truth, -0.08)
+  expect_lt(N$coverage, 0.9)
+  expect_gt(s$mean[s$parameter == "p"], 0.6)
+  expect_identical(flag_share(r, "any"), 0)
+})
+
+test_that("goodness of fit seldom sees capture that falls by pass or differs among sites", {
+  skip_on_cran()
+  scenarios <- peek:::recovery_gof_removal()
+  expect_named(scenarios, c("holds", "p_falls", "p_differs"))
+  expect_false(any(vapply(scenarios, function(s) s$stop, logical(1))))
+  rejected <- function(scenario) {
+    set.seed(61)
+    sum(vapply(1:40, function(i) {
+      d <- pk_fit_removal(peek:::recovery_gof_sim_removal(scenario), nsim = 39)$diagnostics
+      d$value[d$check == "gof"] < 0.05
+    }, logical(1)))
+  }
+  # measured, of 40 surveys each: 0 where the model holds, 5 where p falls by pass, 5 where it
+  # differs among sites. Pooled over three passes, catches under a falling p still look like
+  # one p's, and a mix of two p's does too: the check has one degree of freedom to see either
+  expect_lte(rejected(scenarios$holds), 5)
+  expect_lte(rejected(scenarios$p_falls), 12)
+  expect_gte(rejected(scenarios$p_falls), 1)
+  expect_lte(rejected(scenarios$p_differs), 12)
+})
+
+test_that("a scenario's survey is the one its numbers describe", {
+  scenarios <- peek:::recovery_gof_removal()
+  set.seed(62)
+  y <- peek:::recovery_gof_sim_removal(scenarios$holds)
+  expect_identical(dim(y), c(30L, 3L))
+  expect_identical(attr(y, "truth"), list(N = rep(40L, 30), p = rep(0.5, 3)))
+  y <- peek:::recovery_gof_sim_removal(scenarios$p_falls)
+  expect_identical(attr(y, "truth")$p, c(0.6, 0.45, 0.3))
+  # two groups of sites, the first caught at 0.7 a pass and the second at 0.3
+  set.seed(63)
+  y <- peek:::recovery_gof_sim_removal(scenarios$p_differs)
+  expect_identical(dim(y), c(30L, 3L))
+  expect_gt(mean(y[1:15, 1]), 24)
+  expect_lt(mean(y[16:30, 1]), 16)
+})
