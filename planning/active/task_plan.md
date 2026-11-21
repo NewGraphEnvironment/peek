@@ -131,8 +131,8 @@ with its numbers; no limit moves.
 
 ## Phase 6: The history counts
 
-- [ ] Tests in `tests/testthat/test-pk_history_build.R`, red first. A simulated removal survey written out as records is built back cell for cell. Counts summed within a cell; the three states of a cell; pass order by label. The matrix built is the one `pk_fit_removal()` takes, with the same estimates. Refusals (decision 20).
-- [ ] `count = FALSE` (the default; `TRUE` asks for counts) in `R/pk_history_build.R`, with its documentation and example. `research/records.md` says the pass is the `replicate` and the catch is the `count`.
+- [x] Tests in `tests/testthat/test-pk_history_build.R`, red first. A simulated removal survey written out as records is built back cell for cell. Counts summed within a cell; the three states of a cell; pass order by label. The matrix built is the one `pk_fit_removal()` takes, with the same estimates. Refusals (decision 20).
+- [x] `count = FALSE` (the default; `TRUE` asks for counts) in `R/pk_history_build.R`, with its documentation and example. `research/records.md` says the pass is the `replicate` and the catch is the `count`.
 
 ## Phase 7: The designs, and recovery run live
 

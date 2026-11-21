@@ -91,6 +91,12 @@ A camera swapped at one place is two visits at one site. Visits for a history ar
 A pass where only "no fish caught" is recorded is one no-taxon row with 0. A pass with no
 catch record, or in a visit whose catch is unknown, is one no-taxon row with `NA`.
 
+A removal fit reads these with `pk_history_build(x, taxon, visit = "replicate", count = TRUE)`
+(#12): one row per site and visit, one column per pass, each cell the `count` of the taxon,
+summed over its rows. A row that detected the taxon must carry its `count`; one without is
+refused, since the catch there is not known. `pk_fit_removal()` needs a catch for every pass,
+so a pass whose catch is `NA` is settled before the fit, not inside it.
+
 ### eDNA, three levels (tidewater goby)
 
 | column | from |

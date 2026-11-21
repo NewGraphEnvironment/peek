@@ -85,3 +85,23 @@ records_from_array <- function(y, taxon = "goby") {
   rownames(x) <- NULL
   x
 }
+
+# A sites x passes removal survey written out as electrofishing records: the site, one visit
+# "v1", the pass as the replicate ("1", "2", ...: "10" sorts before "2" as text), and the catch
+# as the count. A catch above 0 is a row for `taxon` with `detected` 1 and the catch; a catch of
+# 0 is a row for it with `detected` 0, or a pass that caught nothing at all (a no-taxon row).
+# Rows come back shuffled.
+records_from_catches <- function(y, taxon = "coho") {
+  cell <- which(!is.na(y), arr.ind = TRUE)
+  catch <- y[cell]
+  named <- catch > 0 | rowSums(cell) %% 2 == 0
+  x <- rec(
+    site = sprintf("site%03d", cell[, 1]), visit = "v1", replicate = as.character(cell[, 2]),
+    start = utc(NA_character_), end = utc(NA_character_), effort = 300, effort_unit = "s",
+    taxon = ifelse(named, taxon, NA_character_), detected = as.integer(catch > 0),
+    count = ifelse(catch > 0, catch, NA_real_)
+  )
+  x <- x[sample.int(nrow(x)), ]
+  rownames(x) <- NULL
+  x
+}

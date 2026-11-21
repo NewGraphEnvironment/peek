@@ -4,7 +4,9 @@
 #' column per visit, 1 where the taxon was detected, 0 where the visit was made and it was
 #' not, and `NA` where no visit was made or the visit cannot say. The result goes straight
 #' into [pk_fit_occupancy()]. With `replicate = TRUE` each visit's replicates are kept apart,
-#' as a third dimension, and the result goes straight into [pk_fit_multiscale()].
+#' as a third dimension, and the result goes straight into [pk_fit_multiscale()]. With
+#' `count = TRUE` and `visit = "replicate"` each cell holds the number caught, from the table's
+#' `count`, and the result goes straight into [pk_fit_removal()].
 #'
 #' @section What a visit is:
 #' A fit needs the same site looked at more than once. What counts as one look is a choice,
@@ -59,11 +61,18 @@
 #'   array; an id unique to each sample or each replicate gives a column or a slice for
 #'   every one in the survey, nearly all of it `NA`.
 #'
+#' @param count `TRUE` gives the number caught in each cell, from the table's `count`, for a
+#'   model of counts such as removal: the passes of an electrofishing visit as the columns. It
+#'   needs `visit = "replicate"`. A cell is the sum of its units' counts of the taxon, 0 where
+#'   a unit was surveyed and caught none, and `NA` where it cannot say. A row that detected
+#'   the taxon with no `count` is refused. Default `FALSE`.
+#'
 #' @return An integer matrix of 0, 1 and `NA`, with one row per site (or per site and visit,
 #'   named `site / visit`, for `visit = "replicate"`) and one column per visit. With
 #'   `replicate = TRUE`, an integer array with one row per site, one column per visit and one
 #'   slice per replicate, in the orders above; a visit with fewer replicates than the most has
-#'   `NA` in the rest.
+#'   `NA` in the rest. With `count = TRUE`, the same matrix as `visit = "replicate"` gives,
+#'   holding the number caught.
 #'
 #' @seealso [pk_fit_occupancy()], [pk_fit_multiscale()], [pk_records_check()],
 #'   [pk_effort_tally()]
@@ -94,9 +103,24 @@
 #' )
 #' pk_history_build(pcr, taxon = "goby") # a sample's replicates read together
 #' pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart
-pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE) {
+#'
+#' # three electrofishing passes at one reach: the catch on each
+#' ef <- data.frame(
+#'   survey = "creek", site = "reach 1", visit = "2024-08", replicate = c("1", "2", "3"),
+#'   start = no_time, end = no_time, effort = 300, effort_unit = "s", time = no_time,
+#'   taxon = "coho", detected = 1L, count = c(23, 9, 4)
+#' )
+#' pk_history_build(ef, taxon = "coho", visit = "replicate", count = TRUE)
+pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count = FALSE) {
   chk::chk_string(taxon)
   chk::chk_flag(replicate)
+  chk::chk_flag(count)
+  if (count && (replicate || !identical(visit, "replicate"))) {
+    chk::abort_chk(
+      "`count = TRUE` gives the number caught on each of a visit's replicates, such as its passes, so `visit` ",
+      "must be \"replicate\" and `replicate` FALSE."
+    )
+  }
   if (replicate && !identical(visit, "visit")) {
     chk::abort_chk(
       "`replicate = TRUE` keeps the replicates of each of the table's visits apart, so `visit` must be \"visit\", ",
@@ -139,6 +163,18 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE) {
   # where the unit did not detect it: unknown if it says so, else what its silence means
   rest <- ifelse(among(mine & is.na(x$detected)), NA_integer_, ifelse(among(mine & x$detected %in% 0L), 0L, silent))
   state <- ifelse(among(detected), 1L, rest)
+  if (count) {
+    if (anyNA(x$count[detected])) {
+      chk::abort_chk(
+        sum(is.na(x$count[detected])), " rows that detected \"", taxon, "\" have no `count`, so the number ",
+        "caught there is not known."
+      )
+    }
+    caught <- rep(0, n_unit)
+    sums <- tapply(x$count[detected], ui[detected], sum)
+    caught[as.integer(names(sums))] <- sums
+    state <- ifelse(is.na(state), NA_real_, ifelse(state == 1L, caught, 0))
+  }
 
   if (is.numeric(visit)) {
     return(history_by_days(x, u, ui, detected, rest, visit, taxon))
@@ -175,7 +211,8 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE) {
   visits <- history_order(u$visit, u$start)
   pair <- unique(u[c("site", "visit")])
   pair <- pair[order(pair$site, match(pair$visit, visits), method = "radix"), ]
-  out <- history_fill(
+  fill <- if (count) history_fill_count else history_fill
+  out <- fill(
     key(u$site, u$visit), u$replicate, state, key(pair$site, pair$visit), history_order(u$replicate)
   )
   rownames(out) <- paste(pair$site, pair$visit, sep = " / ")
@@ -238,6 +275,16 @@ history_order <- function(label, start = NULL) {
   number <- suppressWarnings(as.numeric(labels))
   tie <- if (anyNA(number)) seq_along(labels) else rank(number, ties.method = "first")
   labels[order(earliest, tie)]
+}
+
+# The same from one count per unit: the sum of the cell's units, `NA` if any of them cannot
+# say, and `NA` where the cell has no unit.
+history_fill_count <- function(row, col, caught, rows, cols) {
+  out <- matrix(NA_integer_, length(rows), length(cols), dimnames = list(rows, as.character(cols)))
+  cell <- (match(col, cols) - 1L) * length(rows) + match(row, rows)
+  total <- tapply(caught, cell, sum)
+  out[as.integer(names(total))] <- as.integer(round(total))
+  out
 }
 
 # A rows x cols matrix from one state per unit: 1 if any unit in the cell detected the taxon,

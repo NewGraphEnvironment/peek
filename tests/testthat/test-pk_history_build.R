@@ -374,3 +374,45 @@ test_that("what a history cannot be built from is refused, saying why", {
   expect_error(pk_history_build(deer, taxon = "deer", visit = Inf), "`visit` must be less than Inf")
   expect_error(pk_history_build(deer, taxon = "deer", visit = c(7, 14)), "`visit` must be a whole number")
 })
+
+test_that("with count = TRUE, a removal survey written out as records is built back catch for catch", {
+  set.seed(31)
+  y <- pk_sim_removal(12, 11, N = 30, p = 0.3)
+  x <- records_from_catches(y)
+  built <- pk_history_build(x, "coho", visit = "replicate", count = TRUE)
+  expect_identical(dim(built), c(12L, 11L))
+  expect_type(built, "integer")
+  expect_identical(rownames(built), paste(sprintf("site%03d", 1:12), "v1", sep = " / "))
+  # passes in label order as numbers: pass 10 is the tenth column, not the second
+  expect_identical(colnames(built), as.character(1:11))
+  expect_identical(unname(built), unname(matrix(as.integer(y), 12)))
+  # the counts the fit takes, with the same estimates as the survey itself
+  expect_equal(pk_fit_removal(built, nsim = 0)$estimates$estimate, pk_fit_removal(y, nsim = 0)$estimates$estimate)
+  # and with the counts left out, the same table gives detected or not
+  expect_identical(unname(pk_history_build(x, "coho", visit = "replicate")), unname(1L * (built > 0)))
+})
+
+test_that("with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown", {
+  x <- rbind(
+    # two timed rows of one pass: fish recorded as they were netted
+    rec(visit = "v1", replicate = "1", start = utc("2024-06-03 09:00:00"), end = utc("2024-06-03 11:00:00"),
+        effort = 300, effort_unit = "s", time = utc(c("2024-06-03 09:30:00", "2024-06-03 10:30:00")),
+        taxon = "coho", detected = 1L, count = c(7, 2)),
+    pass("2", taxon = "coho", detected = 0L),
+    pass("3"),
+    pass("4", taxon = "coho", detected = NA_integer_),
+    pass("5", taxon = "trout", detected = 1L, count = 4)
+  )
+  built <- pk_history_build(x, "coho", visit = "replicate", count = TRUE)
+  expect_identical(unname(built[1, ]), c(9L, 0L, 0L, NA, 0L))
+})
+
+test_that("counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count", {
+  x <- rbind(pass("1", taxon = "coho", detected = 1L, count = 5), pass("2", taxon = "coho", detected = 1L, count = 2))
+  expect_error(pk_history_build(x, "coho", count = TRUE), "`count = TRUE`", fixed = TRUE)
+  expect_error(pk_history_build(x, "coho", visit = 7, count = TRUE), "`count = TRUE`", fixed = TRUE)
+  expect_error(pk_history_build(x, "coho", replicate = TRUE, count = TRUE), "`count = TRUE`", fixed = TRUE)
+  expect_error(pk_history_build(x, "coho", visit = "replicate", count = NA), "`count`", fixed = TRUE)
+  x$count[2] <- NA_real_
+  expect_error(pk_history_build(x, "coho", visit = "replicate", count = TRUE), "no `count`", fixed = TRUE)
+})
