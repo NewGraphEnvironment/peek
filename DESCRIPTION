@@ -28,6 +28,7 @@ Imports:
     utils
 Suggests:
     bookdown,
+    FSA,
     ggplot2,
     knitr,
     rmarkdown,

@@ -110,7 +110,27 @@ A grep of each PDF's text for a size floor, before the plan gate:
 - Royle 2004 (10.32800/abc.2004.27.0375) and Dorazio et al. 2005 (10.1111/j.1541-0420.2005.00360.x):
   the multinomial removal model across sites; Dorazio's darter example has 20 sites. No floor.
 
-So decision 15's fallback applies unless Phase 1's full read finds one.
+So decision 15's fallback applied unless Phase 1's full read found one.
+
+## The floor, from the full read (Phase 1, 2026-11-21)
+
+Hedger et al. 2013 states one, restating Riley & Fausch (1992): "multi-pass removal methods do not
+provide robust estimates of abundance when numbers captured are low: Riley and Fausch (1992) set a
+threshold of there being at least 30 individuals before estimating abundance using multi-pass
+removal" (accepted manuscript, lines 94-96), and again in the discussion (lines 478-482: ~45% of 0+
+and ~80% of 1+ site captures in the Burrishoole were below 30, so multi-pass "is not valid" there).
+Riley & Fausch 1992 itself was not read (decision 6: a gap the owner kept), so the article cites
+the floor to Hedger et al. 2013's restatement and says so. Peterson et al. 2004, Royle 2004 and
+Dorazio et al. 2005 state no floor; Peterson cites Riley & Fausch 1992 only for capture
+efficiency falling across passes.
+
+So by decision 15 the rule takes the paper's floor, on the catch, not the abundance: **a
+survey's expected catch a site, N(1 - (1 - p)^K) averaged over sites, at least 30**; with
+at least 30 sites (ours: no paper sets a site count; Dorazio et al. 2005's darters had 20),
+3 or 4 passes, and one p from 0.4 to 0.7 for every pass. The designs move with it before any
+fit: `floor` goes from N 20 to N 40 (expected catch 31.4 at p 0.4, 3 passes). `four_pass`
+(49.6) and `varied_n` (36.4) already meet it. `two_pass_low_p` (3.6) and `falling_p` (p not
+one value) break it, as hard designs must.
 
 ## Errors Encountered
 

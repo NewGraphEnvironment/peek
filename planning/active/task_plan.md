@@ -73,11 +73,16 @@ Taken from the pattern and from precedent (not asked):
 21. **Fixed passes.** No design stops passes on what earlier passes caught, so `gof_skip` keeps
     its default and the check runs on every fit.
 
-## The designs, fixed here (with the floor in decision 15)
+## The designs, fixed here
+
+Phase 1's full read found the floor in Hedger et al. 2013 (restating Riley & Fausch 1992: at least 30
+fish caught), so by decision 15 the rule is: at least 30 sites; an expected catch a site of at least
+30, averaged over sites; 3 or 4 passes; one p from 0.4 to 0.7 for every pass. `floor` moved from N 20
+to N 40 with it, before any fit (`findings.md`).
 
 | design | kind | survey |
 |---|---|---|
-| `floor` | standard | 30 sites, 3 passes, N 20 at each site, p 0.4: the rule's corner |
+| `floor` | standard | 30 sites, 3 passes, N 40 at each site, p 0.4: the rule's corner (expected catch 31.4 a site) |
 | `four_pass` | standard | 30 sites, 4 passes, N 50, p 0.7 |
 | `varied_n` | standard | 40 sites, 3 passes, N drawn Poisson(40) by site (the truth is the drawn N), p 0.55 |
 | `two_pass_low_p` | hard | 30 sites, 2 passes, N 10, p 0.2: asserts the sample check flags catches that do not decline, counts sites with no catch, and the measured direction of bias |
@@ -90,10 +95,10 @@ with its numbers; no limit moves.
 
 ## Phase 1: Setup and the rule
 
-- [ ] Write decisions 13–21 and the designs table into #12's body (`## Decisions`), so the body is the spec.
+- [x] Write decisions 13–21 and the designs table into #12's body (`## Decisions`), so the body is the spec.
 - [ ] Spawn the Plan review in the background (`planning/active/review-12.md`), and fold in its findings as each is verified.
-- [ ] Machine change (decision 11): `pak::pak("FSA")` into the user library on m1, and on m4 for the long runs. It replaces nothing; undo with `remove.packages("FSA")`. Add FSA to `Suggests`.
-- [ ] Read Hedger 2013, Peterson 2004, Royle 2004 and Dorazio 2005 in the `statistics` store (pulled fresh after knowledge#223). Write the floor with its source, or decision 15's fallback, into `findings.md` and #12's body, and commit before any fit runs.
+- [x] Machine change (decision 11): `pak::pak("FSA")` into the user library on m1 (FSA 0.10.1, 2026-11-21). It replaces nothing; undo with `remove.packages("FSA")`. Add FSA to `Suggests`. (m4's install is in Phase 8, before the long runs there.)
+- [x] Read Hedger 2013, Peterson 2004, Royle 2004 and Dorazio 2005 (the same PDFs the `statistics` store is built from, read from the Zotero copies). Write the floor with its source, or decision 15's fallback, into `findings.md` and #12's body, and commit before any fit runs.
 
 ## Phase 2: The simulator
 
@@ -131,6 +136,7 @@ with its numbers; no limit moves.
 ## Phase 8: The logged runs (on m4)
 
 - [ ] Commit and push. Then on m4, from a fresh clone under `/tmp` with a copy of the script under `caffeinate -i`, run `Rscript data-raw/recovery_run.R occupancy` and `multiscale`. Their rows in `research/recovery*.csv` must come back identical, or the difference is `split`'s and is read against #35.
+- [ ] Install FSA on m4 (decision 11) before the mutation table runs there, so its oracle tests run rather than skip.
 - [ ] `Rscript data-raw/recovery_run.R removal` on m4: 2,000 surveys a design, refusing on a standard design that misses the bar; `inst/vignette-data/recovery_removal.rds`; logs under `data-raw/logs/recovery_run/` with the `i12` segment. Copy back and check the checksums at both ends.
 - [ ] `data-raw/recovery_tables.R` and `research/recovery.md`: the removal section (machine table, inside the range, outside it, catches that do not decline, goodness of fit, the starts, the oracles), each verdict with its margin in Monte Carlo standard errors. `research/dependencies.md`: removal's verdict is no longer provisional.
 
