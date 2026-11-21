@@ -2037,7 +2037,7 @@ mutations <- list(
   list(
     id = "rem-se-without-missed", what = "abundance's standard error without the fish missed",
     file = "R/pk_fit_removal.R",
-    edits = list(c("var_n <- total * (1 - caught) / caught^2 + ", "var_n <- ")),
+    edits = list(c("var_n <- total * missed_share / caught^2 + ", "var_n <- ")),
     tests = "pk_fit_removal|recovery-removal"
   ),
   list(
@@ -2065,6 +2065,12 @@ mutations <- list(
     id = "rem-interval-first-order", what = "the log scale's spread taken by a first-order step, unbounded",
     file = "R/pk_fit_removal.R",
     edits = list(c("spread <- exp(z * sqrt(log(1 + se_n^2 / missed^2)))", "spread <- exp(z * se_n / missed)")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-missed-cancelled", what = "the fish missed taken as N less the catch, which cancels at a high p",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("missed <- total * missed_share / caught", "missed <- n_hat - total")),
     tests = "pk_fit_removal"
   ),
   list(

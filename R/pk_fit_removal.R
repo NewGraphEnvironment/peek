@@ -200,12 +200,15 @@ removal_core <- function(y, level) {
   # the standard error of N: the fish missed given the catch, and p's own uncertainty, moved
   # to the probability of being caught by the delta method (d caught / d b = K p q^K)
   d_caught <- k * p * exp(k * log_q)
-  var_n <- total * (1 - caught) / caught^2 + (total / caught^2)^2 * d_caught^2 * se_b^2
+  # the share no pass catches, q^K, taken from its log: 1 - caught cancels to 0 where it is
+  # below about 1e-16, as at ten passes of a high p, and would leave no fish missed
+  missed_share <- exp(k * log_q)
+  var_n <- total * missed_share / caught^2 + (total / caught^2)^2 * d_caught^2 * se_b^2
   se_n <- sqrt(var_n)
   z <- stats::qnorm(1 - (1 - level) / 2)
   # log(N - T) taken as normal (Chao 1987, eq. 12): its spread is log(1 + se^2 / (N - T)^2),
   # which stays bounded where few fish were missed
-  missed <- n_hat - total
+  missed <- total * missed_share / caught
   spread <- exp(z * sqrt(log(1 + se_n^2 / missed^2)))
   lower <- floor(total + missed / spread)
   upper <- ceiling(total + missed * spread)

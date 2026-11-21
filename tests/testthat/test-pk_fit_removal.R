@@ -287,3 +287,15 @@ test_that("the same seed gives the same goodness-of-fit p-value", {
   expect_identical(a$value[a$check == "gof"], b$value[b$check == "gof"])
   expect_false(is.na(a$value[a$check == "gof"]))
 })
+
+test_that("at many passes and a high p the fish missed are not lost to rounding, and every site keeps its interval", {
+  # ten passes at p near 0.98: the share no pass catches is about 1e-17, below where 1 minus it
+  # can be told from 1
+  y <- matrix(c(98, 2, rep(0, 8)), 3, 10, byrow = TRUE)
+  fit <- pk_fit_removal(y, nsim = 0)
+  d <- fit$diagnostics
+  expect_true(d$pass[d$check == "boundary"])
+  n_rows <- fit$estimates[-1, ]
+  expect_false(anyNA(n_rows[c("se", "lower", "upper")]))
+  expect_true(all(n_rows$lower == 100 & n_rows$upper >= 100 & n_rows$upper <= 101))
+})
