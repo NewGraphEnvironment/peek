@@ -67,8 +67,8 @@ records it:
 <!-- table: occupancy built -->
 | the logged run | value |
 |---|---|
-| commit | `b322960` |
-| date | 2026-11-20T00:24:51Z |
+| commit | `631ac04` |
+| date | 2026-11-21T07:37:46Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -795,8 +795,8 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: multiscale built -->
 | the logged run | value |
 |---|---|
-| commit | `94e3e71` |
-| date | 2026-11-20T01:20:04Z |
+| commit | `631ac04` |
+| date | 2026-11-21T07:56:34Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -956,12 +956,12 @@ values expect, grouped by the replicates run. It is held to a version that write
 pattern of a sample's replicates. How often it rejects at 0.05:
 
 <!-- table: multiscale gof -->
-| scenario | surveys | simulated surveys each | rejected at 0.05 | median p |
-|---|---|---|---|---|
-| model holds: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.6, p 0.4 | 200 | 99 | 0.045 | 0.47 |
-| p differs among samples: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.6, p 0.9, 0.2 | 200 | 99 | 1.000 | 0.01 |
-| theta differs among sites: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.9, 0.2, p 0.4 | 200 | 99 | 0.020 | 0.51 |
-| model holds, replicates stopped at a sample's first positive: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.6, p 0.4 | 200 | 99 | 1.000 | 0.01 |
+| scenario | surveys | the check ran on | simulated surveys each | rejected at 0.05 | median p |
+|---|---|---|---|---|---|
+| model holds: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.6, p 0.4 | 200 | 200 | 99 | 0.045 | 0.47 |
+| p differs among samples: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.6, p 0.9, 0.2 | 200 | 200 | 99 | 1.000 | 0.01 |
+| theta differs among sites: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.9, 0.2, p 0.4 | 200 | 200 | 99 | 0.020 | 0.51 |
+| model holds, replicates stopped at a sample's first positive: 40 sites, 5 samples, 6 replicates, psi 0.5, theta 0.6, p 0.4 | 200 |   0 | 99 | not run |  |
 <!-- end table -->
 
 - **It sees replicates of a sample that agree more than one p allows**, as when samples differ
@@ -972,16 +972,22 @@ pattern of a sample's replicates. How often it rejects at 0.05:
   counts of positive replicates among positive samples with one p. It rejects such surveys at
   the rate it rejects sound ones. Found in #11's plan review; #39 reads the choice of
   statistic against the two books.
-- **It rejects a sound survey run under a stopping rule, every time.** A simulated survey
-  keeps the data's replicates not run, not the rule that left them out, so it shows counts the
-  data could not have. The fit under that rule is sound (above). The same was measured for
-  occupancy, and what the check should do about it is #21.
+- **It is not run on a survey whose replicates stop at a positive.** A simulated survey keeps
+  the data's replicates not run, not the rule that left them out, so it shows counts the data
+  could not have: before the check said so it rejected every such survey, 200 of 200 in #11's
+  logged runs of 2026-11-18 and 2026-11-20. `gof_skip.pk_multiscale()` reads the pattern (no
+  sample had a replicate run after its first positive, and some sample had one left), and the
+  row is then not run and says why, as #21 did for occupancy; the table's last row is the
+  check running on none of 200. The fit under that rule is sound (above). The pattern is not
+  the protocol: a survey that planned fewer replicates of some samples and has few positives
+  can show it too. How often was measured for occupancy (above) and not for this model, and
+  what the check could do under a named rule is #38.
 - **A count the fit expects almost never is not guarded.** One sample in a class expecting
   0.008 adds over 100 to the statistic. The simulated surveys are drawn from the same fitted
   values, so the test's size holds (0.045); its power is what the table measures.
 
-At the size the tests run it (40 surveys, 39 simulated surveys each) the counts were 0, 40, 2
-and 40 of 40.
+At the size the tests run it (40 surveys, 39 simulated surveys each) the counts were 0, 40 and
+2 of 40, and the check ran on none of the 40 whose replicates stop.
 
 ### The two starts
 

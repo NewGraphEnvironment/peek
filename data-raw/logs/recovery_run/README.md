@@ -84,3 +84,10 @@ design's description was corrected ("1 sample"), which is code the bundle is hel
 `20261120_02_recovery_run_occupancy.txt` and `20261120_recovery_run_multiscale.txt` are both
 models' runs made again on peek#11's branch once peek#35 was merged into it: every number in
 the CSVs came back as it was, and the bundles gained the machine they were made on.
+
+`20261121_recovery_run_occupancy.txt` and `20261121_recovery_run_multiscale.txt` are both
+models' runs on peek#11's branch with peek#21 merged in and the multi-scale check's own
+`gof_skip`: the check ran on none of the 200 surveys of the multi-scale scenario whose
+replicates stop at a positive, where it had rejected all 200, and every other number in the
+CSVs came back as it was.
+

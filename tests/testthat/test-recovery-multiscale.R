@@ -298,6 +298,29 @@ test_that("goodness of fit sees replicates too alike, not theta that differs, an
   expect_true(all(grepl("^not run: no sample had a replicate run after its first positive", notes)))
 })
 
+test_that("only the design and the scenario that stop at a positive show the pattern of a stopping rule", {
+  # the check is not run where the pattern shows (peek#21), so a design or a scenario with no
+  # such rule must not show it: its check would be lost
+  stopped <- function(simulate, ...) {
+    vapply(1:50, function(i) {
+      sim <- simulate(...)
+      peek:::multiscale_stopped(if (is.array(sim)) sim else sim$y)
+    }, logical(1))
+  }
+  designs <- peek:::recovery_designs("multiscale")
+  set.seed(63)
+  for (k in names(designs)) {
+    shown <- stopped(designs[[k]]$simulate)
+    if (k == "stop_after_positive") expect_true(all(shown), info = k) else expect_false(any(shown), info = k)
+  }
+  scenarios <- peek:::recovery_gof_multiscale()
+  for (k in names(scenarios)) {
+    shown <- stopped(peek:::recovery_gof_sim_multiscale, scenarios[[k]])
+    if (scenarios[[k]]$stop) expect_true(all(shown), info = k) else expect_false(any(shown), info = k)
+  }
+  expect_identical(names(scenarios)[vapply(scenarios, function(s) s$stop, logical(1))], "stops")
+})
+
 test_that("a scenario's survey is the one its numbers describe", {
   scenarios <- peek:::recovery_gof_multiscale()
   set.seed(62)

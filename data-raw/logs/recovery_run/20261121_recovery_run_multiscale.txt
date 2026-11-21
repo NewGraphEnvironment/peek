@@ -1,0 +1,215 @@
+recovery_run multiscale 
+started 2026-11-21T07:37:47Z 
+commit 631ac044bb095e2c9d998347c552985250062683 
+code digest e6f08cc4f2caf6850924a08c466f871f 
+reps 2000 seed 20261115 
+R version 4.5.2 (2025-10-31) 
+peek 0.0.0.9000 
+unmarked 1.5.2 
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+bar: |bias| <= 0.02 and coverage >= 0.9 
+
+== goby_like [standard] Samples that differ in number: 39 sites, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 23 samples in turn, 6 replicates, psi 0.5, theta 0.75, p 0.75
+   67 s, 0 errors, 0.000 of fits with a failed check, of the 10 of 11 checks run
+ parameter truth   mean   bias   mcse coverage    n bias_rest coverage_rest
+       psi  0.50 0.5011 0.0011 0.0019   0.9530 2000    0.0011        0.9530
+     theta  0.75 0.7505 0.0005 0.0007   0.9530 2000    0.0005        0.9530
+         p  0.75 0.7501 0.0001 0.0003   0.9545 2000    0.0001        0.9545
+ n_rest
+   2000
+   2000
+   2000
+   not run on any fit: gof 
+   the state of a unit with no detection:
+  state  truth   mean   bias  mcse coverage calibration calibration_mcse blank
+   site 0.0249 0.0262 0.0013 2e-04   0.9487      0.0012            8e-04     0
+ sample 0.0002 0.0002 0.0000 0e+00   0.9525      0.0000            0e+00     0
+    n
+ 2000
+ 2000
+
+== balanced [standard] A balanced survey: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.6, p 0.6
+   21 s, 0 errors, 0.000 of fits with a failed check, of the 10 of 11 checks run
+ parameter truth   mean    bias   mcse coverage    n bias_rest coverage_rest
+       psi   0.5 0.5030  0.0030 0.0018    0.960 2000    0.0030         0.960
+     theta   0.6 0.6019  0.0019 0.0013    0.962 2000    0.0019         0.962
+         p   0.6 0.5984 -0.0016 0.0010    0.951 2000   -0.0016         0.951
+ n_rest
+   2000
+   2000
+   2000
+   not run on any fit: gof 
+   the state of a unit with no detection:
+  state  truth   mean   bias  mcse coverage calibration calibration_mcse blank
+   site 0.0159 0.0196 0.0037 3e-04   0.9535      0.0040            7e-04     0
+ sample 0.0271 0.0290 0.0019 3e-04   0.9527      0.0021            4e-04     0
+    n
+ 2000
+ 2000
+
+== theta_covariate [standard] A covariate on theta: 60 sites, 6 samples, 3 replicates, 0.1 of replicates not run, psi 0.5, logit theta = 0.3 + 0.8 * x, x standard normal by sample, p 0.6
+   37 s, 0 errors, 0.000 of fits with a failed check, of the 11 of 12 checks run
+     parameter  truth   mean    bias   mcse coverage    n bias_rest
+           psi 0.5000 0.4993 -0.0007 0.0015   0.9555 2000   -0.0007
+ theta at x -1 0.3775 0.3747 -0.0029 0.0014   0.9450 2000   -0.0029
+  theta at x 0 0.5744 0.5765  0.0020 0.0012   0.9480 2000    0.0020
+  theta at x 1 0.7503 0.7532  0.0029 0.0014   0.9530 2000    0.0029
+             p 0.6000 0.6028  0.0028 0.0008   0.9430 2000    0.0028
+ coverage_rest n_rest
+        0.9555   2000
+        0.9450   2000
+        0.9480   2000
+        0.9530   2000
+        0.9430   2000
+   not run on any fit: gof 
+   the state of a unit with no detection:
+  state  truth   mean   bias  mcse coverage calibration calibration_mcse blank
+   site 0.0136 0.0152 0.0016 2e-04   0.9464      0.0022            5e-04     0
+ sample 0.0365 0.0370 0.0005 2e-04   0.9497      0.0006            3e-04     0
+    n
+ 2000
+ 2000
+
+== long_weak [standard] Many samples, DNA in few: 60 sites, 12 samples, 3 replicates, psi 0.5, theta 0.15, p 0.6
+   46 s, 0 errors, 0.000 of fits with a failed check, of the 10 of 11 checks run
+ parameter truth   mean    bias   mcse coverage    n bias_rest coverage_rest
+       psi  0.50 0.5081  0.0081 0.0019   0.9655 2000    0.0081        0.9655
+     theta  0.15 0.1502  0.0002 0.0006   0.9585 2000    0.0002        0.9585
+         p  0.60 0.5990 -0.0010 0.0010   0.9590 2000   -0.0010        0.9590
+ n_rest
+   2000
+   2000
+   2000
+   not run on any fit: gof 
+   the state of a unit with no detection:
+  state  truth   mean   bias   mcse coverage calibration calibration_mcse blank
+   site 0.1400 0.1575 0.0175 0.0017   0.9690      0.0171           0.0021     0
+ sample 0.0052 0.0055 0.0003 0.0000   0.9592      0.0003           0.0001     0
+    n
+ 2000
+ 2000
+
+== stop_after_positive [standard] Replicates stopped at a sample's first positive: 40 sites, 5 samples, 6 replicates planned, psi 0.5, theta 0.6, p 0.4
+   27 s, 0 errors, 0.000 of fits with a failed check, of the 10 of 11 checks run
+ parameter truth   mean   bias   mcse coverage    n bias_rest coverage_rest
+       psi   0.5 0.5003 0.0003 0.0018   0.9580 2000    0.0003        0.9580
+     theta   0.6 0.6035 0.0035 0.0013   0.9595 2000    0.0035        0.9595
+         p   0.4 0.4031 0.0031 0.0013   0.9490 2000    0.0031        0.9490
+ n_rest
+   2000
+   2000
+   2000
+   not run on any fit: gof 
+   the state of a unit with no detection:
+  state  truth   mean   bias  mcse coverage calibration calibration_mcse blank
+   site 0.0142 0.0174 0.0032 3e-04   0.9505      0.0031            7e-04     0
+ sample 0.0198 0.0227 0.0029 3e-04   0.9558      0.0029            4e-04     0
+    n
+ 2000
+ 2000
+
+== one_sample [hard] One sample a site: 40 sites, 1 sample, 6 replicates, psi 0.5, theta 0.6, p 0.6
+   16 s, 0 errors, 1.000 of fits with a failed check, of the 10 of 11 checks run
+   parameter truth   mean    bias   mcse coverage    n bias_rest coverage_rest
+         psi   0.5 0.5431  0.0431 0.0015   0.1560 2000        NA            NA
+       theta   0.6 0.5431 -0.0569 0.0015   0.1560 2000        NA            NA
+           p   0.6 0.5988 -0.0012 0.0014   0.9605 2000        NA            NA
+ psi x theta   0.3 0.2997 -0.0003 0.0017   0.0000 2000        NA            NA
+ n_rest
+      0
+      0
+      0
+      0
+           check share  ran
+         hessian 0.994 2000
+ standard_errors 0.844 2000
+ sites_resampled 1.000 2000
+   not run on any fit: gof 
+   the state of a unit with no detection:
+  state  truth   mean   bias  mcse coverage calibration calibration_mcse blank
+   site 0.2870 0.3522 0.0653 7e-04   0.1560      0.0648            2e-03 0.844
+ sample 0.0018 0.0025 0.0008 1e-04   0.9495      0.0009            2e-04 0.000
+    n
+ 2000
+ 2000
+
+== theta_high [hard] DNA in nearly every sample: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.97, p 0.6
+   125 s, 0 errors, 0.316 of fits with a failed check, of the 10 of 11 checks run
+ parameter truth   mean    bias   mcse coverage    n bias_rest coverage_rest
+       psi  0.50 0.5014  0.0014 0.0018   0.9645 2000    0.0051        0.9649
+     theta  0.97 0.9684 -0.0016 0.0006   0.6170 2000   -0.0155        0.9020
+         p  0.60 0.6015  0.0015 0.0007   0.9535 2000    0.0086        0.9635
+ n_rest
+   1368
+   1368
+   1368
+           check  share  ran
+       optimiser 0.0485 2000
+ boundary: theta 0.3160 2000
+   not run on any fit: gof 
+   the state of a unit with no detection:
+  state  truth   mean    bias  mcse coverage calibration calibration_mcse blank
+   site 0.0000 0.0000  0.0000 0e+00   0.6490      0.0000            0e+00 0.316
+ sample 0.0588 0.0575 -0.0013 5e-04   0.6497     -0.0011            5e-04 0.316
+    n
+ 2000
+ 2000
+
+== low_p [hard] Few replicates, low detection: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.6, p 0.15
+   127 s, 0 errors, 0.224 of fits with a failed check, of the 10 of 11 checks run
+ parameter truth   mean   bias   mcse coverage    n bias_rest coverage_rest
+       psi  0.50 0.5387 0.0387 0.0033   0.9540 2000    0.0366        0.9781
+     theta  0.60 0.6600 0.0600 0.0055   0.7385 2000   -0.0242        0.9420
+         p  0.15 0.1509 0.0009 0.0014   0.8590 2000    0.0184        0.9594
+ n_rest
+   1552
+   1552
+   1552
+           check  share  ran
+       optimiser 0.0655 2000
+         hessian 0.0005 2000
+   boundary: psi 0.0195 2000
+ boundary: theta 0.2075 2000
+   not run on any fit: gof 
+   the state of a unit with no detection:
+  state  truth   mean   bias   mcse coverage calibration calibration_mcse
+   site 0.2114 0.2790 0.0676 0.0043   0.7625      0.0673           0.0047
+ sample 0.2094 0.2591 0.0497 0.0034   0.7534      0.0497           0.0035
+  blank    n
+ 0.2240 2000
+ 0.2183 2000
+
+every standard design meets the bar at 2000 replicates, with no fit that raised an error
+the unseen state of every standard design meets its rule
+
+gof: model holds (sites 40, samples 5, replicates 6, psi 0.5, theta 0.6, p 0.4, stop FALSE)
+   rejected at 0.05 in 0.045 of 200 surveys, median p 0.47, 157 s
+
+gof: p differs among samples (sites 40, samples 5, replicates 6, psi 0.5, theta 0.6, p 0.9, 0.2, stop FALSE)
+   rejected at 0.05 in 1.000 of 200 surveys, median p 0.01, 155 s
+
+gof: theta differs among sites (sites 40, samples 5, replicates 6, psi 0.5, theta 0.9, 0.2, p 0.4, stop FALSE)
+   rejected at 0.05 in 0.020 of 200 surveys, median p 0.51, 164 s
+
+gof: model holds, replicates stopped at a sample's first positive (sites 40, samples 5, replicates 6, psi 0.5, theta 0.6, p 0.4, stop TRUE)
+   the check was not run on any of 200 surveys, 2 s
+
+fits kept from the start taken from the data, not the default:
+      model              design surveys kept_from_data
+ multiscale           goby_like    2000              0
+ multiscale            balanced    2000              0
+ multiscale     theta_covariate    2000              0
+ multiscale           long_weak    2000              0
+ multiscale stop_after_positive    2000              0
+wrote research/recovery_designs.csv 
+wrote research/recovery.csv 
+wrote research/recovery_flags.csv 
+wrote research/recovery_gof.csv 
+wrote research/recovery_starts.csv 
+wrote research/recovery_states.csv 
+wrote inst/vignette-data/recovery_multiscale.rds 
+finished 2026-11-21T07:56:34Z 
