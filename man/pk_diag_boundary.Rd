@@ -25,8 +25,9 @@ its search stopped, not a measurement, and this check flags it.
 \details{
 The check has two kinds of row:
 \itemize{
-\item \code{boundary}, one per parameter of \code{fit$estimates}. The value is the estimate's distance to
-the nearer of 0 and 1, and the row fails when that is below \code{distance}.
+\item \code{boundary}, one per probability in \code{fit$estimates}: a row whose parameter has a design,
+which in every model so far is each row but abundance. The value is the estimate's
+distance to the nearer of 0 and 1, and the row fails when that is below \code{distance}.
 \item \code{boundary_fitted}, one per parameter whose formula has a covariate. It reads every fitted
 value of the parameter: each site's occupancy, each visit's detection. Among those within
 \code{distance} of 0 or 1, the value is the smallest ratio of the fitted logit to its standard
@@ -51,7 +52,9 @@ and not coefficients, so it does not depend on a covariate's units or on how a f
 polynomial is coded.
 
 A parameter whose \code{boundary} row fails keeps its estimate and reports \code{NA} for \code{se}, \code{lower}
-and \code{upper}, in \code{fit$estimates} and from \link[=pk_fit]{predict()}. A failed \code{boundary_fitted} row
+and \code{upper}, in \code{fit$estimates} and from \link[=pk_fit]{predict()}. A row that is not a
+probability, such as the abundance \code{\link[=pk_fit_removal]{pk_fit_removal()}} gives at each site, is computed from
+the probabilities, so it reports \code{NA} for them too where any \code{boundary} row fails. A failed \code{boundary_fitted} row
 says that some fitted value is stuck, not that all are: \code{predict()} applies the same rule to
 each value it returns and gives no interval for one that is itself stuck. So a level of a
 factor that has run away loses its interval, and the other levels keep theirs.

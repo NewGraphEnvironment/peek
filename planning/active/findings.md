@@ -132,6 +132,27 @@ fit: `floor` goes from N 20 to N 40 (expected catch 31.4 at p 0.4, 3 passes). `f
 (49.6) and `varied_n` (36.4) already meet it. `two_pass_low_p` (3.6) and `falling_p` (p not
 one value) break it, as hard designs must.
 
+## The likelihood: N at each site as a parameter biases p (Phase 3, 2026-11-21)
+
+Prototype in the session scratchpad (`proto2.R`, `proto3.R`), 400 to 1,000 surveys each, seed 1:
+
+| design | joint p (N free at each site) | conditional p | N rel. bias (cond.) | N cover, continuous | N cover, whole fish |
+|---|---|---|---|---|---|
+| 30 x 3, N 40, p 0.4 | 0.447 | 0.3994 (optimize) | ~0 | 0.921 | 0.958 |
+| 30 x 4, N 50, p 0.7 | 0.717 | 0.700 | ~0 | 0.333 | 1.000 |
+| 40 x 3, N 40, p 0.55 | | 0.549 | ~0 | 0.890 | 0.976 |
+| 30 x 3, N 20, p 0.4 | 0.498 | 0.399 | | | |
+| 30 x 2, N 10, p 0.2 | 0.690 | 0.1925 | median +5% | | |
+
+One survey for the oracles (30 x 3, N 40, p 0.5): ours joint p 0.560, mean N 37.6; `multinomPois()`
+p 0.519, lambda 39.2. The conditional p equals `multinomPois()`'s by construction (in the Poisson
+model the catches given the total are the same multinomial), and the mean of N = T / pi equals
+its lambda. `FSA::removal()` 0.10.1 returns whole-fish N: (45, 22, 10) gives Zippin 85 and
+p 0.5385, Carle & Strub 84 and 0.55; our one-site continuous fit 84.66 and 0.5424.
+
+BFGS on the conditional likelihood from logit(p) = 0 with a numerical gradient ran to p near 0
+on 10 of 1,000 floor surveys (24 at N 20, 480 at 2 passes and p 0.2); `optimize()` did not.
+
 ## Errors Encountered
 
 | Error | Resolution |

@@ -55,13 +55,19 @@ Taken from the pattern and from precedent (not asked):
 
 16. **The review against the two books is a follow-up issue**, as #39 is for multi-scale.
     `models` in the alignment check stays as it is; the check still runs before the logged runs.
-17. **The likelihood:** sites x passes counts, N_i continuous through `lgamma`, parameters
-    `logit(p)` and `log(N_i - T_i)` for each site with a catch (T_i = the fish caught there).
-    A site with no catch contributes nothing to p. `stats::optim()` BFGS with its Hessian, from
-    two starts, as multi-scale: zeros, and from the data (pooled first-pass share). The first
-    start is kept unless the second is better by more than 0.001.
-18. **Intervals:** p is `wald_logit()`. N is a Wald interval on log(N − T), carried back, so it
-    never falls below T (decision 8).
+17. **The likelihood, corrected in Phase 3 by measurement (owner, 2026-11-21, by question):** the likelihood of each site's catches
+    given its total catch T (the multinomial removal model of decision 7, whose p is
+    `multinomPois()`'s), one parameter, logit(p). Abundance is then N = T / (1 - (1 - p)^K).
+    The gate's plan, N at each site as a free parameter beside p, gave p biased high (0.447 where
+    the truth is 0.4 at the floor design; 0.498 at N 20): one N per site is the incidental-parameter
+    problem. Searched with `stats::optimize()` over logit(p) in [-20, 20], its Hessian from
+    `stats::optimHess()`: BFGS from zero ran off towards p = 0 on 10 of 1,000 floor surveys, so
+    there are no two starts, and the logged run's starts table skips a model with none.
+18. **Intervals (the whole-fish widening: owner, 2026-11-21, by question, amending decision 8):** p by `wald_logit()`. N: its standard error from the binomial spread of the catch
+    and from p's (Huggins's form), and a Wald interval on log(N - T) carried back, never below T
+    (decision 8), then widened to whole fish (lower down, upper up). Without the widening the
+    interval never holds "every fish was caught", and covered 0.33 at `four_pass`; with it, 1.00
+    there, 0.958 at `floor` and 0.976 at `varied_n` (1,000 surveys each, Phase 3 prototype).
 19. **The count bar:** for an `N` target, bias is the mean over surveys and sites of
     (estimate − truth), divided by the mean truth, held to 0.05. A target carries its `scale`
     (`probability` or `count`), and the harness reads the bar from it. Probability rows are
@@ -70,8 +76,9 @@ Taken from the pattern and from precedent (not asked):
     counts: rows are `site / visit`, columns are passes, each cell the sum of `count` over its
     units. 0 where the unit was surveyed and caught none, `NA` where unknown. `count = TRUE` with
     any other `visit` is refused, and so is a detected row with no `count`.
-21. **Fixed passes.** No design stops passes on what earlier passes caught, so `gof_skip` keeps
-    its default and the check runs on every fit.
+21. **Fixed passes.** No design stops passes on what earlier passes caught. `gof_skip.pk_removal`
+    skips only where the catch did not fall (the mean pass of capture not below the middle pass), since
+    the fit then has no finite abundance to simulate from.
 
 ## The designs, fixed here
 
@@ -96,7 +103,7 @@ with its numbers; no limit moves.
 ## Phase 1: Setup and the rule
 
 - [x] Write decisions 13–21 and the designs table into #12's body (`## Decisions`), so the body is the spec.
-- [ ] Spawn the Plan review in the background (`planning/active/review-12.md`), and fold in its findings as each is verified.
+- [x] Spawn the Plan review in the background (`planning/active/review-12.md`), and fold in its findings as each is verified. (Returned 2026-11-21; its two blockers on the likelihood and N's interval matched Phase 3's measurement and went to the owner; the rest folded into Phases 3, 4, 6, 7 and 8.)
 - [x] Machine change (decision 11): `pak::pak("FSA")` into the user library on m1 (FSA 0.10.1, 2026-11-21). It replaces nothing; undo with `remove.packages("FSA")`. Add FSA to `Suggests`. (m4's install is in Phase 8, before the long runs there.)
 - [x] Read Hedger 2013, Peterson 2004, Royle 2004 and Dorazio 2005 (the same PDFs the `statistics` store is built from, read from the Zotero copies). Write the floor with its source, or decision 15's fallback, into `findings.md` and #12's body, and commit before any fit runs.
 
@@ -107,35 +114,37 @@ with its numbers; no limit moves.
 
 ## Phase 3: The fit
 
-- [ ] `tests/testthat/test-pk_fit_removal.R`, red first: the likelihood by hand on a small survey; one site per row; the `estimates` shape (decision 13); N never below T; a site with no catch (decision 14); the level; `loglik`, `aic`, `n` (sites, passes, fish); `predict()` for p; the kept fit never worse than either start; bad input refused (negative counts, non-whole counts, fewer than 2 passes).
-- [ ] Oracles in the same file. `FSA::removal(method = "Zippin")` on single catch vectors: equal to a stated tolerance, and where it differs by definition (Carle & Strub), the test says by how much and why. `unmarked::multinomPois()` across sites: p equal; the mean N equal to its lambda. Each guarded by `skip_if_not_installed()` only.
-- [ ] `R/pk_fit_removal.R`: `removal_data()`, `removal_core()` (decisions 17–18), and `pk_fit_removal(y, level = 0.95, nsim = 199)` ending in `fit_checked()`. Backend peek. Roxygen in the order of multi-scale's, with a runnable example.
+- [x] `tests/testthat/test-pk_fit_removal.R`, red first: the likelihood by hand on a small survey; one site per row; the `estimates` shape (decision 13); N never below T; a site with no catch (decision 14); the level; `loglik`, `aic`, `n` (sites, passes, fish); `predict()` for p; the kept fit never worse than either start; bad input refused (negative counts, non-whole counts, fewer than 2 passes).
+- [x] Oracles in the same file. On one site, `FSA::removal()`'s `Seber2` (2 passes) and `Seber3` (3 passes) equal ours exactly; `Zippin`, `CarleStrub` and `Moran` differ by definition, and the test says by how much and why (Zippin's N is a whole number from the full likelihood). `unmarked::multinomPois()` across sites: p equal; the mean N equal to its lambda. Each guarded by `skip_if_not_installed()` only.
+- [x] `R/pk_fit_removal.R`: `removal_data()`, `removal_core()` (decisions 17–18), and `pk_fit_removal(y, level = 0.95, nsim = 199)` ending in `fit_checked()`. Backend peek. Roxygen in the order of multi-scale's, with a runnable example.
 
 ## Phase 4: The shared pieces, model-neutral
 
 - [ ] Tests, red first. `pk_diag_boundary()` reads only the rows of parameters with a design. `fit_checked()` blanks an `N` row when p is flagged. The recovery harness reads the bar by `scale` (decision 19). Occupancy and multi-scale fits give the same diagnostics and estimates as before (`helper-fits.R` fits compared).
+- [ ] From the review (`review-12.md`): N's Monte Carlo error from per-survey means (sites share p); the starts block of `data-raw/recovery_run.R` skips a model whose fits have no `convergence$start`; `tests/testthat/test-recovery-bundle.R` and `data-raw/recovery_tables.R` take a model with no states (`one_run(NULL)`) and removal's scenarios carry `stop = FALSE`; the mutation rows and `data-raw/bayesian_alignment_check.R` rows that cite a line this phase rewrites are re-pointed, run by id, and `research/bayesian_alignment.md` follows. "Identical" for the old CSV rows means the old columns.
 - [ ] Changes in `R/pk_diag_boundary.R`, `R/fit-object.R` (which rows a flagged parameter reaches), `R/recovery.R` (`recovery_meets_bar()`, `recovery_refused()`, the summary's relative bias) and `data-raw/recovery_run.R` (the bar printed for both scales). Each paragraph of roxygen that says "every row is a probability" is reworded.
 
 ## Phase 5: The checks
 
-- [ ] Tests, red first: each sample-check row on a survey built to fail it; the statistic by hand; the simulated survey from the fitted N and p; the refit; same seed, same p-value.
-- [ ] `diag_sample.pk_removal`: `sites_with_catch` (≥ 1); `passes` (≥ 2); `catch_declines` (pooled catch falls from the first pass to the last: fails where catches do not decline, decision 9); `sites_without_decline` and `sites_without_catch` as counted rows. `gof_statistic` (chi-square of catch by pass, against the fitted expectation), `gof_simulate`, `gof_refit`, beside the fit function.
+- [x] Tests, red first: each sample-check row on a survey built to fail it; the statistic by hand; the simulated survey from the fitted N and p; the refit; same seed, same p-value.
+- [x] `diag_sample.pk_removal`: `sites_with_catch` (≥ 1); `catch_declines`, the mean pass of capture over every site against the middle pass, (K + 1) / 2: the exact condition for p's maximum to lie inside (0, 1), since the model is an exponential family in log q. Its note counts the sites whose last pass caught as many as the first and the sites that caught none (decision 14). One pass is refused by the fit, so no `passes` row. `gof_statistic` (chi-square of catch by pass, against the fitted expectation), `gof_simulate`, `gof_refit`, beside the fit function.
 
 ## Phase 6: The history counts
 
 - [ ] Tests in `tests/testthat/test-pk_history_build.R`, red first. A simulated removal survey written out as records is built back cell for cell. Counts summed within a cell; the three states of a cell; pass order by label. The matrix built is the one `pk_fit_removal()` takes, with the same estimates. Refusals (decision 20).
-- [ ] `count = FALSE` in `R/pk_history_build.R`, with its documentation and example. `research/records.md` says the pass is the `replicate` and the catch is the `count`.
+- [ ] `count = FALSE` (the default; `TRUE` asks for counts) in `R/pk_history_build.R`, with its documentation and example. `research/records.md` says the pass is the `replicate` and the catch is the `count`.
 
 ## Phase 7: The designs, and recovery run live
 
 - [ ] `R/recovery-removal.R`: `recovery_rule_removal`, the five designs from their `facts`, `recovery_gof_removal()`, `recovery_gof_sim_removal()`; `recovery_sources$removal` in `R/recovery.R`.
 - [ ] `tests/testthat/test-recovery-removal.R`: the designs are the ones fixed here; every standard design meets the rule and every hard one breaks it; 1,000 seeded surveys a design, standard ones held to the bar (p absolute, N relative) with no error and at most 0.05 of fits flagged; each hard case asserts what its first run measures; the goodness-of-fit rejection rates. `test-recovery-bundle.R` holds three bundles.
-- [ ] Removal's rows in `data-raw/recovery_mutate.R` (simulator, each likelihood term, the starts, the N interval's scale, the zero-catch rule, the boundary reach, the count bar, each sample-check row, the statistic, the designs, the history counts), run by id before the logged runs.
+- [ ] Removal's rows in `data-raw/recovery_mutate.R` (rows naming `recovery-bundle` run after the logged run, which makes the bundle they need) (simulator, each likelihood term, the starts, the N interval's scale, the zero-catch rule, the boundary reach, the count bar, each sample-check row, the statistic, the designs, the history counts), run by id before the logged runs.
 - [ ] `/code-check` on the diff so far, and its fixes; `lintr` per file against `origin/main`; `devtools::check()`; `data-raw/bayesian_alignment_check.R`; `git merge origin/main` if it moved.
 
 ## Phase 8: The logged runs (on m4)
 
 - [ ] Commit and push. Then on m4, from a fresh clone under `/tmp` with a copy of the script under `caffeinate -i`, run `Rscript data-raw/recovery_run.R occupancy` and `multiscale`. Their rows in `research/recovery*.csv` must come back identical, or the difference is `split`'s and is read against #35.
+- [ ] `Rscript data-raw/multiscale_samples.R` on m4: its bundle digests multi-scale's sources and the bar, both changed in Phase 4 (review, Ordering 1).
 - [ ] Install FSA on m4 (decision 11) before the mutation table runs there, so its oracle tests run rather than skip.
 - [ ] `Rscript data-raw/recovery_run.R removal` on m4: 2,000 surveys a design, refusing on a standard design that misses the bar; `inst/vignette-data/recovery_removal.rds`; logs under `data-raw/logs/recovery_run/` with the `i12` segment. Copy back and check the checksums at both ends.
 - [ ] `data-raw/recovery_tables.R` and `research/recovery.md`: the removal section (machine table, inside the range, outside it, catches that do not decline, goodness of fit, the starts, the oracles), each verdict with its margin in Monte Carlo standard errors. `research/dependencies.md`: removal's verdict is no longer provisional.

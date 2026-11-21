@@ -35,7 +35,8 @@ are parts of it, so there is nothing more to call to read a result:
 \details{
 \itemize{
 \item \code{fit$estimates}: one row per parameter on the probability scale, with its standard error
-and interval. Where a parameter has covariates, the row is its value at the mean of each
+and interval. A model that estimates a count adds its rows on the count's own scale, such
+as the abundance at each site of \code{\link[=pk_fit_removal]{pk_fit_removal()}}. Where a parameter has covariates, the row is its value at the mean of each
 column of the design: the mean of the fitted logits, carried back to a probability. That
 is not the mean over sites or visits, and for a factor it is a value no level has. Use
 \code{predict()} for the value at covariates you choose.
