@@ -142,8 +142,8 @@ with its numbers; no limit moves.
 
 - [x] `R/recovery-removal.R`: `recovery_rule_removal`, the five designs from their `facts`, `recovery_gof_removal()`, `recovery_gof_sim_removal()`; `recovery_sources$removal` in `R/recovery.R`.
 - [x] `tests/testthat/test-recovery-removal.R`: the designs are the ones fixed here; every standard design meets the rule and every hard one breaks it; 1,000 seeded surveys a design, standard ones held to the bar (p absolute, N relative) with no error and at most 0.05 of fits flagged; each hard case asserts what its first run measures; the goodness-of-fit rejection rates. `test-recovery-bundle.R` holds three bundles.
-- [ ] Removal's rows in `data-raw/recovery_mutate.R` (rows naming `recovery-bundle` run after the logged run, which makes the bundle they need) (simulator, each likelihood term, the starts, the N interval's scale, the zero-catch rule, the boundary reach, the count bar, each sample-check row, the statistic, the designs, the history counts), run by id before the logged runs.
-- [ ] `/code-check` on the diff so far, and its fixes (done: three rounds, ended on an enumeration, `review-verdict.md`); `lintr` per file against `origin/main`; `devtools::check()`; `data-raw/bayesian_alignment_check.R`; `git merge origin/main` if it moved.
+- [x] Removal's rows in `data-raw/recovery_mutate.R` (rows naming `recovery-bundle` run after the logged run, which makes the bundle they need) (simulator, each likelihood term, the starts, the N interval's scale, the zero-catch rule, the boundary reach, the count bar, each sample-check row, the statistic, the designs, the history counts), run by id before the logged runs.
+- [x] `/code-check` on the diff so far, and its fixes (done: three rounds, ended on an enumeration, `review-verdict.md`); `lintr` per file against `origin/main`; `devtools::check()`; `data-raw/bayesian_alignment_check.R`; `git merge origin/main` if it moved.
 
 ## Phase 8: The logged runs (on m4)
 
@@ -155,7 +155,7 @@ with its numbers; no limit moves.
 
 ## Phase 9: Each guard shown red
 
-- [ ] The full mutation run on m4 after the bundles are committed, logged. Every row must be noticed. Read the list of tests no row turned red, and give each a reason in `research/recovery.md`.
+- [x] The full mutation run on m4 after the bundles are committed, logged. Every row must be noticed. Read the list of tests no row turned red, and give each a reason in `research/recovery.md`.
 
 ## Phase 10: The article
 
@@ -166,8 +166,8 @@ with its numbers; no limit moves.
 
 - [x] `NEWS.md`; `CLAUDE.md` (three models built, the names that now exist); `README.md` if it lists models; `_pkgdown.yml` reference sections for the new exports.
 - [x] Draft the follow-up issue (decision 16), show it, file it, and attach it to the `track:detection` umbrella. Filed as #52 (owner, by question), attached to #9.
-- [ ] `devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::check()`, the alignment check, `/code-check branch`. An `R/` fix after the logged runs re-runs them and the mutation table.
-- [ ] `git merge origin/main` if it moved; `/planning-archive` (with Measurement and Evidence in its README); `/gh-pr-push`.
+- [x] `devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::check()`, the alignment check, `/code-check branch`. An `R/` fix after the logged runs re-runs them and the mutation table.
+- [x] `git merge origin/main` if it moved (it had not, 2026-11-22); `/planning-archive` (with Measurement and Evidence in its README); `/gh-pr-push`.
 
 ## Owed at the end (reported, done after merge)
 
@@ -175,10 +175,10 @@ None known at the gate.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (Phase 7's, then once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (Phase 7's, then once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
