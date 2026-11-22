@@ -183,7 +183,9 @@ interval_table <- function(percentile, basic, moved, mcse = 0.006) {
 test_that("the interval kept covers the bar on every standard design, and has the highest lowest coverage", {
   choose <- peek:::recovery_interval_choose
   # as first measured: the percentile interval misses on one design, the basic on three
-  measured <- interval_table(c(0.936, 0.935, 0.932, 0.814), c(0.892, 0.892, 0.897, 0.924), c(0.917, 0.928, 0.923, 0.921))
+  measured <- interval_table(
+    c(0.936, 0.935, 0.932, 0.814), c(0.892, 0.892, 0.897, 0.924), c(0.917, 0.928, 0.923, 0.921)
+  )
   expect_identical(choose(measured), list(interval = "moved", coverage = 0.917, mcse = 0.006))
   # an interval below the bar on one design is out, however well it covers the rest
   one_miss <- interval_table(c(0.96, 0.96, 0.96, 0.89), c(0.91, 0.91, 0.91, 0.91), c(0.85, 0.85, 0.85, 0.85))

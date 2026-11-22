@@ -120,7 +120,8 @@ test_that("the concentration a moment gives is the root of the Bessel ratio, at 
   r <- c(1e-6, 0.001, 0.01, 0.05, 0.2, 0.4, 0.6, 0.8, 0.9, 0.97)
   for (k in 1:3) {
     root <- vapply(r, function(x) {
-      stats::uniroot(function(kappa) besselI(kappa, k, TRUE) / besselI(kappa, 0, TRUE) - x, c(1e-8, 499), tol = 1e-13)$root
+      ratio <- function(kappa) besselI(kappa, k, TRUE) / besselI(kappa, 0, TRUE) - x
+      stats::uniroot(ratio, c(1e-8, 499), tol = 1e-13)$root
     }, numeric(1))
     expect_equal(peek:::overlap_kappa(r, rep(k, length(r))), root, tolerance = 1e-8, info = k)
   }
@@ -304,7 +305,8 @@ test_that("the same seed gives the same interval, and the estimate needs no seed
 test_that("with no resamples the estimate comes back alone", {
   y <- survey(60, 90, seed = 17)
   fit <- pk_fit_overlap(y$a, y$b, nboot = 0)
-  expect_identical(fit$estimates[c("se", "lower", "upper")], data.frame(se = NA_real_, lower = NA_real_, upper = NA_real_))
+  none <- data.frame(se = NA_real_, lower = NA_real_, upper = NA_real_)
+  expect_identical(fit$estimates[c("se", "lower", "upper")], none)
   expect_identical(fit$fitted$resamples, numeric())
   expect_identical(fit$n[["resamples"]], 0L)
   set.seed(18)
