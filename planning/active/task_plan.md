@@ -134,7 +134,39 @@ over the three designs 0.931, against 0.891 and 0.812 for the other two).
 - The run is made again on m4 with the final code (Phase 7). If c or the floor comes out
   otherwise there, it goes to the owner.
 
-## The designs, as first proposed (overtaken by decision 16)
+## What the smoothing run chose (2026-11-22, `data-raw/logs/overlap_smoothing/20261122_i13_*`)
+
+19. **c = 1.5 for Δ̂4, and a standard range from 400 detections of each species**, by the rule
+    above, read as written. At 400 the worst of the 25 pairs in range is 0.0131 from its truth
+    (MCSE 0.0009, 7.8 MCSE inside the bar). At 200 no c is inside: with c = 1.5, 24 of 25 pairs
+    are within 0.016, and `dusk_even` × `dusk_wide` (two peaks each, a true overlap of 0.794)
+    is 0.027 low. At 100 none is. The prototype had pointed to 200, on 12 pairs with none like
+    that one, and the owner was told so with the result. **Not taken, and the owner's alone to
+    take:** a floor of 200 with the range narrowed to 0.4 to 0.75, where c = 1.5 is inside at
+    200 (worst 0.0158, 3.5 MCSE inside): it changes a range written before the run.
+
+## The designs, fixed again (decision 19), before any recovery run of the package's code
+
+Standard: at least 400 detections of each species; a true overlap from 0.4 to 0.8; one or two
+peaks, none above a concentration of 5. Patterns are the smoothing run's, by name. 200
+resamples a fit (decision 8).
+
+| design | kind | survey |
+|---|---|---|
+| `one_two_peaks` | standard | 400 each; `night_2` × `dusk_even` (0.515) |
+| `shifted` | standard | 400 each; `night_2` × `late` (0.649) |
+| `unequal` | standard | 400 and 800; `night_2` × `dusk_uneven` (0.477), the pair that ran highest at the paper's c |
+| `high_end` | standard | 400 each; `dusk_even` × `dusk_wide` (0.794): the rule's corner, and the run's worst pair |
+| `few` | hard | 25 each; `night_2` × `dusk_even`: the small-sample estimator, flagged by the sample check |
+| `hundred` | hard | 100 each; `dusk_even` × `dusk_wide`: below the floor |
+| `two_hundred` | hard | 200 each; the same pair: the pair that keeps 200 out of the range |
+| `sharp_peaks` | hard | 400 each; `night_2` × two peaks at 05:00 and 19:00 of concentration 30 (also below 0.4) |
+| `identical` | hard | 400 each from `night_2`: a true overlap of 1 |
+
+Each hard case asserts what its first run measures, with its margin. A standard design that
+misses the bar goes to the owner with its numbers; no limit moves.
+
+## The designs, as first proposed (overtaken by decisions 16 and 19)
 
 "Standard" is a rule on the values a survey is drawn from: each species has at least 100
 detections; the true overlap is from 0.4 to 0.8; each species' activity is one or two von
@@ -172,7 +204,7 @@ goes to the owner with its numbers; no limit moves.
 
 ## Phase 3: The fit
 
-- [ ] `data-raw/overlap_smoothing.R` by the rule above, run on m1 once the estimator's core exists and before any design is fixed; its log committed; c and the floor written into this file and #13's body; a test holds its bundle to the code by the digest, as the samples bundle is held.
+- [x] `data-raw/overlap_smoothing.R` by the rule above, run on m1 once the estimator's core exists and before any design is fixed; its log committed; c and the floor written into this file and #13's body; a test holds its bundle to the code by the digest, as the samples bundle is held.
 - [ ] `tests/testthat/test-pk_fit_overlap.R`, red first: the density by hand on three times; it integrates to 1 and wraps at midnight; the coefficient by hand; the small and large rule switches at the paper's count, on the smaller sample; the `estimates` row, `se` and the interval kept by decision 10; `nboot = 0`; the level; `fit$fitted`, `fit$n` (detections of each, resamples), `loglik` and `aic` `NA`; same seed, same interval; refusals (times outside 0 to 2π, a missing time, fewer than two detections, hours passed as radians where that can be told).
 - [ ] Oracles in the same file, each under `skip_if_not_installed()` only: the density against `activity::fitact()` at the same bandwidth, the bandwidth against `activity::bwcalc()`, the coefficient against `overlap::overlapEst()` for each estimator; tolerances stated from Phase 1's measurement, with the reason for any difference.
 - [ ] `R/pk_fit_overlap.R`: `overlap_data()`, `overlap_core()` (bandwidth, densities, coefficient, with the angles between detections computed once and reused by every resample), the bootstrap, and `pk_fit_overlap()` ending in `fit_checked()`. Backend peek. Roxygen in the order of removal's: what it estimates, the interval, the diagnostics, that it is an estimator judged by how it behaves over repeated surveys and not a model checked against the data.

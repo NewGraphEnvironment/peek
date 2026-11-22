@@ -33,3 +33,11 @@
 - The owner's answers (by question): tune the smoothing by a logged run with its rule written
   first (decision 16); switch at 50 (17); the split issue filed as #55 (18).
 - Next: the fit (`pk_fit_overlap()`), then `data-raw/overlap_smoothing.R` by the written rule.
+
+## The smoothing run, 2026-11-22
+
+- `data-raw/overlap_smoothing.R` at `061330f` on m1, 12 minutes: c = 1.5 and a floor of 400
+  detections of each species, by the rule written before it (decision 19). 200 stays out on
+  one pair of 25. The owner was told the result and the alternative not taken.
+- Commits: `061330f` (the fit and the script), this one (the log, the CSV, the bundle, the designs).
+- Next: set c, write the designs and their live test, the mutation rows.
