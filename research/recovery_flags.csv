@@ -220,3 +220,43 @@
 "multiscale","low_p","samples_replicated",0,2000
 "multiscale","low_p","replicates_without_detection",0,2000
 "multiscale","low_p","gof",,0
+"removal","floor","any",0,2000
+"removal","floor","optimiser",0,2000
+"removal","floor","hessian",0,2000
+"removal","floor","standard_errors",0,2000
+"removal","floor","boundary: p",0,2000
+"removal","floor","sites_with_catch",0,2000
+"removal","floor","catch_declines",0,2000
+"removal","floor","gof",,0
+"removal","four_pass","any",0,2000
+"removal","four_pass","optimiser",0,2000
+"removal","four_pass","hessian",0,2000
+"removal","four_pass","standard_errors",0,2000
+"removal","four_pass","boundary: p",0,2000
+"removal","four_pass","sites_with_catch",0,2000
+"removal","four_pass","catch_declines",0,2000
+"removal","four_pass","gof",,0
+"removal","varied_n","any",0,2000
+"removal","varied_n","optimiser",0,2000
+"removal","varied_n","hessian",0,2000
+"removal","varied_n","standard_errors",0,2000
+"removal","varied_n","boundary: p",0,2000
+"removal","varied_n","sites_with_catch",0,2000
+"removal","varied_n","catch_declines",0,2000
+"removal","varied_n","gof",,0
+"removal","two_pass_low_p","any",0.1295,2000
+"removal","two_pass_low_p","optimiser",0,2000
+"removal","two_pass_low_p","hessian",0.1295,2000
+"removal","two_pass_low_p","standard_errors",0.0115,2000
+"removal","two_pass_low_p","boundary: p",0.1295,2000
+"removal","two_pass_low_p","sites_with_catch",0,2000
+"removal","two_pass_low_p","catch_declines",0.1295,2000
+"removal","two_pass_low_p","gof",,0
+"removal","falling_p","any",0,2000
+"removal","falling_p","optimiser",0,2000
+"removal","falling_p","hessian",0,2000
+"removal","falling_p","standard_errors",0,2000
+"removal","falling_p","boundary: p",0,2000
+"removal","falling_p","sites_with_catch",0,2000
+"removal","falling_p","catch_declines",0,2000
+"removal","falling_p","gof",,0

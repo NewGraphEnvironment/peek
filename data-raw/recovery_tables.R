@@ -120,7 +120,7 @@ tables <- list(
       s <- each$share[each$design == d]
       sprintf("%d of %d", sum(!is.na(s)), length(s))
     }, "", USE.NAMES = FALSE)
-    data.frame(
+    out <- data.frame(
       design = paste0("`", x$design, "`"), kind = x$kind, quantity = x$parameter, truth = sprintf("%.3f", x$truth),
       bias = signed(x$bias), `MC error` = sprintf("%.3f", x$mcse), coverage = share(x$coverage),
       `meets the bar` = ifelse(x$meets_bar, "yes", "no"),
@@ -129,6 +129,15 @@ tables <- list(
       `bias among the rest` = signed(x$bias_rest), `coverage among the rest` = share(x$coverage_rest),
       check.names = FALSE
     )
+    # a count (removal's abundance) is held to its bias as a share of its truth: a model with
+    # one has that share beside the bias, and its MC error as the same share (peek#12)
+    counted <- !is.na(x$scale) & x$scale == "count"
+    if (any(counted)) {
+      out$`bias / truth` <- ifelse(counted, signed(x$bias / x$truth), "")
+      out$`its MC error` <- ifelse(counted, sprintf("%.3f", x$mcse / x$truth), "")
+      out <- out[c(1:6, ncol(out) - 1, ncol(out), 7:(ncol(out) - 2))]
+    }
+    out
   },
   flags = function(model) {
     x <- sources$flags[sources$flags$model == model & sources$flags$check != "any", ]
@@ -151,8 +160,8 @@ tables <- list(
   gof = function(model) {
     x <- sources$gof[sources$gof$model == model, ]
     filled <- names(x)[vapply(x, function(v) !all(is.na(v)), logical(1))]
-    counts <- intersect(c("sites", "visits", "samples", "replicates"), filled)
-    values <- intersect(c("psi", "theta", "p"), filled)
+    counts <- intersect(c("sites", "visits", "samples", "replicates", "passes"), filled)
+    values <- intersect(c("N", "psi", "theta", "p", "p_sites"), filled)
     numbers <- vapply(seq_len(nrow(x)), function(i) {
       paste(c(paste(unlist(x[i, counts]), counts), paste(values, unlist(x[i, values]))), collapse = ", ")
     }, "")

@@ -19,3 +19,8 @@
 "multiscale","one_sample","hard","One sample a site: 40 sites, 1 sample, 6 replicates, psi 0.5, theta 0.6, p 0.6"
 "multiscale","theta_high","hard","DNA in nearly every sample: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.97, p 0.6"
 "multiscale","low_p","hard","Few replicates, low detection: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.6, p 0.15"
+"removal","floor","standard","At the rule's floor: 30 sites, 3 passes, N 40 at each site, p 0.4"
+"removal","four_pass","standard","Four passes, high capture: 30 sites, 4 passes, N 50 at each site, p 0.7"
+"removal","varied_n","standard","Abundance that differs by site: 40 sites, 3 passes, N drawn from a Poisson of mean 40 at each site, p 0.55"
+"removal","two_pass_low_p","hard","Two passes, low capture, few fish: 30 sites, 2 passes, N 10 at each site, p 0.2"
+"removal","falling_p","hard","Capture that falls by pass: 30 sites, 3 passes, N 40 at each site, p 0.60, 0.45, 0.30 by pass"

@@ -68,8 +68,8 @@ records it:
 <!-- table: occupancy built -->
 | the logged run | value |
 |---|---|
-| commit | `631ac04` |
-| date | 2026-11-21T07:37:46Z |
+| commit | `524ae86` |
+| date | 2026-11-22T00:40:03Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -802,8 +802,8 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: multiscale built -->
 | the logged run | value |
 |---|---|
-| commit | `631ac04` |
-| date | 2026-11-21T07:56:34Z |
+| commit | `524ae86` |
+| date | 2026-11-22T00:42:33Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
