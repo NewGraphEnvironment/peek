@@ -199,7 +199,7 @@ goes to the owner with its numbers; no limit moves.
 
 ## Phase 1: Setup, the reading, the prototype
 
-- [ ] Write decisions 6 to 15 and the designs table into #13's body (`## Decisions`), and take the `pk_history_build()` sentence out of decision 2 with a pointer to the new issue.
+- [x] Write decisions 6 to 15 and the designs table into #13's body (`## Decisions`), and take the `pk_history_build()` sentence out of decision 2 with a pointer to the new issue. (Done once the smoothing run and the interval were settled, 2026-11-22, so the body states what was decided and not what was proposed; its numbering there runs 6 to 15.)
 - [x] Show the draft of the split issue (below), file it, attach it to the detection umbrella (#9). (Filed as #55 by the owner's answer, 2026-11-22.)
 - [x] Spawn the Plan review in the background (`planning/active/review-13.md`); fold in each finding once verified. (Returned 2026-11-22: two blockers, both confirmed. `pk_diag_boundary()` stops on a fit with no design, so Phase 4 changes it and now runs before the fit wrapper; the first design's truth was outside the rule and its peaks moved. The rest are folded into Phases 4, 6, 7 and 10; each verdict is in the review file.)
 - [x] Machine change (decision 15) on m1; add overlap and activity to `Suggests`.
