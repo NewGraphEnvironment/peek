@@ -21,7 +21,7 @@ test_that("a fit is a pk_fit with p, then abundance at each site, named by the r
   expect_named(fit$estimates, c("parameter", "site", "estimate", "se", "lower", "upper"))
   expect_identical(fit$estimates$parameter, c("p", rep("N", 12)))
   expect_identical(fit$estimates$site, c(NA, paste0("reach_", 1:12)))
-  expect_identical(fit$n, c(sites = 12L, passes = 3L, fish = sum(y)))
+  expect_equal(fit$n, c(sites = 12, passes = 3, fish = sum(y)))
   expect_identical(fit$backend[["package"]], "peek")
   expect_identical(fit$coefficients$parameter, "p")
   expect_identical(dimnames(fit$vcov), list("p:(Intercept)", "p:(Intercept)"))
@@ -298,4 +298,14 @@ test_that("at many passes and a high p the fish missed are not lost to rounding,
   n_rows <- fit$estimates[-1, ]
   expect_false(anyNA(n_rows[c("se", "lower", "upper")]))
   expect_true(all(n_rows$lower == 100 & n_rows$upper >= 100 & n_rows$upper <= 101))
+})
+
+test_that("catches past the integer range are fitted, and the check is skipped where the abundance is past it", {
+  y <- matrix(c(3e9, 1e9, 3e8), 2, 3, byrow = TRUE)
+  fit <- pk_fit_removal(y, nsim = 9)
+  expect_equal(fit$n[["fish"]], 2 * 4.3e9)
+  expect_false(anyNA(fit$estimates$estimate))
+  row <- fit$diagnostics[fit$diagnostics$check == "gof", ]
+  expect_true(is.na(row$pass))
+  expect_match(row$note, "beyond the whole numbers", fixed = TRUE)
 })

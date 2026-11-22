@@ -420,4 +420,9 @@ test_that("counts are refused where they cannot be read: another visit, replicat
   expect_error(pk_history_build(x, "coho", visit = "replicate", count = TRUE), "whole number", fixed = TRUE)
   x$count[2] <- 3e9
   expect_error(pk_history_build(x, "coho", visit = "replicate", count = TRUE), "whole number", fixed = TRUE)
+  # two rows of one pass whose sum is past the integer range
+  big <- rec(visit = "v1", replicate = "1", start = utc("2024-06-03 09:00:00"), end = utc("2024-06-03 11:00:00"),
+             effort = 300, effort_unit = "s", time = utc(c("2024-06-03 09:30:00", "2024-06-03 10:30:00")),
+             taxon = "coho", detected = 1L, count = c(2e9, 2e9))
+  expect_error(pk_history_build(big, "coho", visit = "replicate", count = TRUE), "sums past", fixed = TRUE)
 })

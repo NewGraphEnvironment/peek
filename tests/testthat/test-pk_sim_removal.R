@@ -67,6 +67,8 @@ test_that("arguments that make no survey are refused", {
   expect_error(sim(n_fish = -1), "`n_fish`", fixed = TRUE)
   expect_error(sim(n_fish = 20.5), "`n_fish`", fixed = TRUE)
   expect_error(sim(n_fish = Inf), "`n_fish`", fixed = TRUE)
+  expect_error(sim(n_fish = 3e9), "`n_fish`", fixed = TRUE)
+  expect_error(sim(n_site = 3e9), "`n_site`", fixed = TRUE)
   expect_error(sim(n_fish = NA_real_), "`n_fish`", fixed = TRUE)
   expect_error(sim(n_fish = c(20, 30)), "`n_fish`", fixed = TRUE)
   expect_error(sim(p = 1.5), "`p`", fixed = TRUE)

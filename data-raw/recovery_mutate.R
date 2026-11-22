@@ -2134,13 +2134,19 @@ mutations <- list(
   ),
   list(
     id = "rem-gof-never-skipped", what = "the check run where the catch did not fall", file = "R/pk_fit_removal.R",
-    edits = list(c("if (sum(y) && removal_mean_pass(y) < (ncol(y) + 1) / 2) return(NULL)", "return(NULL)")),
+    edits = list(c("if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {", "if (FALSE) {")),
     tests = "pk_fit_removal"
   ),
   list(
     id = "rem-gof-two-passes", what = "the check run at two passes, where the fit matches the catch exactly",
     file = "R/pk_fit_removal.R",
     edits = list(c("  if (ncol(y) == 2) return(\"with two passes the model fits the catch on each pass exactly\")\n", "")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-gof-past-integers", what = "the check run where a fitted abundance is past the integer range",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("if (any(round(fit$fitted$N) > .Machine$integer.max)) {", "if (FALSE) {")),
     tests = "pk_fit_removal"
   ),
   list(
@@ -2238,6 +2244,18 @@ mutations <- list(
     edits = list(c("if (any(n_caught < 0 | abs(n_caught - round(n_caught)) > 1e-8 | n_caught > .Machine$integer.max)) {",
                    "if (FALSE) {")),
     tests = "pk_history_build"
+  ),
+  list(
+    id = "hist-count-sum-past-integers", what = "a pass's rows summed past the integer range let through",
+    file = "R/pk_history_build.R",
+    edits = list(c("if (any(sums > .Machine$integer.max)) {", "if (FALSE) {")),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "rem-sim-past-integers", what = "the simulator letting a number of fish past the integer range",
+    file = "R/pk_sim_removal.R",
+    edits = list(c("chk::chk_lte(n_fish, .Machine$integer.max)", "chk::chk_lt(n_fish, Inf)")),
+    tests = "pk_sim_removal"
   ),
   list(
     id = "hist-count-zero", what = "a pass that caught none read as unknown", file = "R/pk_history_build.R",

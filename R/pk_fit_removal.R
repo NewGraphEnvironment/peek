@@ -129,7 +129,8 @@ removal_data <- function(y) {
     chk::abort_chk("`y` must hold whole numbers of fish, 0 or more.")
   }
   sites <- rownames(y)
-  y <- matrix(as.integer(round(y)), nrow(y), ncol(y))
+  # whole numbers kept as doubles, so a sum of many catches cannot pass the integer range
+  y <- matrix(round(as.numeric(y)), nrow(y), ncol(y))
   rownames(y) <- if (is.null(sites)) as.character(seq_len(nrow(y))) else sites
   y
 }
@@ -286,8 +287,13 @@ gof_statistic.pk_removal <- function(fit, y, fitted) {
 gof_skip.pk_removal <- function(fit) {
   y <- fit$data$y
   if (ncol(y) == 2) return("with two passes the model fits the catch on each pass exactly")
-  if (sum(y) && removal_mean_pass(y) < (ncol(y) + 1) / 2) return(NULL)
-  "the catch did not fall from pass to pass, so there is no fitted abundance to simulate from"
+  if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {
+    return("the catch did not fall from pass to pass, so there is no fitted abundance to simulate from")
+  }
+  if (any(round(fit$fitted$N) > .Machine$integer.max)) {
+    return("a fitted abundance is beyond the whole numbers a survey can be simulated with")
+  }
+  NULL
 }
 
 # A survey from the fitted abundance, to the nearest fish, and the fitted p.

@@ -176,6 +176,9 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
     }
     caught <- rep(0, n_unit)
     sums <- tapply(x$count[detected], ui[detected], sum)
+    if (any(sums > .Machine$integer.max)) {
+      chk::abort_chk("A pass's `count` of \"", taxon, "\" sums past ", .Machine$integer.max, " fish.")
+    }
     caught[as.integer(names(sums))] <- sums
     state <- ifelse(is.na(state), NA_real_, ifelse(state == 1L, caught, 0))
   }

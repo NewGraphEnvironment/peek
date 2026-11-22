@@ -177,6 +177,20 @@ single p fits (expected 24, 7.2, 2.6 a site of 40 at 0.6, 0.45, 0.3), so the che
   surveys here, 4 of 60 failed in the reviewer's. Now skipped, with the reason.
 - `pk_history_build(count = TRUE)` rounded a count that is not whole: now refused.
 
+## Code-check rounds 2 and 3 (2026-11-21)
+
+- Round 2: at ten passes and p 0.98, `1 - caught` and `n_hat - total` cancelled to 0 and every
+  site lost its interval with p unflagged. Fixed: the missed share is exp(K log q) itself.
+- Round 3 named the mechanism behind rounds 1 and 2 (the fish missed, T q^K / (1 - q^K), treated as
+  an ordinary-sized number) and enumerated every expression it reaches against a 300-bit reference,
+  p from plogis(-20) to plogis(20), K 2 to 20, T 0 to 2e9: all sound inside p in [0.01, 0.99], the
+  range in which an N interval reaches a user (`review-round3.md`).
+- Round 3's one finding, a new class: whole numbers past `.Machine$integer.max` became NA in
+  `as.integer()`. Enumerated by grep of every `as.integer` and integer sum in the changed files
+  (seven places): the fit keeps catches as doubles; the simulator refuses past the range; a pass's
+  summed count is refused past it; the gof check is skipped where a fitted N is past it. The rest
+  are index conversions, sound.
+
 ## Errors Encountered
 
 | Error | Resolution |
