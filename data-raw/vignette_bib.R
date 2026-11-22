@@ -74,7 +74,8 @@ bib_crossref <- function(key, doi) {
     bib_field("journal", if (length(m[["container-title"]])) {
       gsub("&amp;", "\\&", m[["container-title"]][[1]], fixed = TRUE)
     }),
-    bib_field("publisher", if (book) m[["publisher"]]),
+    # in braces, so "Chapman and Hall" is one publisher and not two names
+    bib_field("publisher", if (book) paste0("{", m[["publisher"]], "}")),
     bib_field("year", as.character(year)),
     # `[[`, not `$`: `m$issue` would answer with `issued` for a work that has no issue
     bib_field("volume", m[["volume"]]),

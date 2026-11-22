@@ -333,7 +333,8 @@ stopifnot(
   est1$parameter == "overlap", est1$lower < truth$overlap, truth$overlap < est1$upper,
   abs(est1$estimate - truth$overlap) < 0.06, fit$fitted$estimator == "delta4", fit$n[["resamples"]] == 999,
   nrow(d) == 6, sum(is.na(d$pass)) == 4, all(d$pass[!is.na(d$pass)]),
-  abs(sum(pmin(true_dens$a, true_dens$b)) * 2 * pi / nrow(true_dens) - truth$overlap) < 1e-6
+  # the patterns drawn in the figure are the ones the truth was computed from, on a coarser grid
+  abs(sum(pmin(true_dens$a, true_dens$b)) * 2 * pi / nrow(true_dens) - truth$overlap) < 1e-3
 )
 ```
 
@@ -375,7 +376,7 @@ fig_cap <- paste0(
 ggplot(curves, aes(x = time, y = density)) +
   geom_area(data = shared, fill = "grey80") +
   geom_line(aes(colour = kind, linewidth = kind, group = interaction(species, kind))) +
-  annotate("text", x = c(0.6, 5), y = c(max(curves$density), max(curves$density) * 0.72), label = c("a", "b"),
+  annotate("text", x = c(2.4, 5), y = max(curves$density) * c(0.9, 0.72), label = c("a", "b"),
            fontface = "bold", colour = "#12394a") +
   scale_colour_manual(values = stats::setNames(c("#7fb3c8", "#12394a"), kinds), name = NULL) +
   scale_linewidth_manual(values = stats::setNames(c(1.6, 0.7), kinds), name = NULL) +
@@ -527,7 +528,7 @@ stopifnot(
   identical(sm$bar, b$bar), sm$facts$reps == 1000
 )
 worst_tab <- data.frame(
-  size = say(sm$facts$sizes),
+  size = format(sm$facts$sizes, big.mark = ","),
   t(vapply(sm$facts$sizes, function(n) {
     vapply(sm$facts$smooth, function(k) sprintf("%.1f", 100 * cell(n, k)$worst), "")
   }, character(length(sm$facts$smooth))))
