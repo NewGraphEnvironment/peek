@@ -1,0 +1,226 @@
+# Task: Activity overlap that shows it recovers the truth (#13)
+
+peeking uses `overlap::overlapEst()` and `activity::fitact()` (`wi_models.R`). The estimator is a kernel density on a circle and an integral, small enough to hold and test ourselves, and nothing shows it recovers a known overlap at 25 to 200 detections.
+
+## Context
+
+peek has three models (occupancy #3, multi-scale #11, removal #12). This issue adds the fourth
+and the first with no likelihood: how much two species' daily activity overlaps, from a von
+Mises kernel density on the circle and the overlap coefficient, with a bootstrap interval.
+peeking gets this today from `overlap::overlapEst()` and `activity::fitact()`, one last
+published in January 2024 and one unmaintained (`research/dependencies.md`), and nothing shows
+either recovers a known overlap at 25 to 200 detections. Both become test oracles.
+
+The issue body carries the plan and decisions 1 to 5. The phases below are that plan, checked
+against `origin/main` `14855f3`. The issue has no comments. It waited on #3, which is merged.
+The work runs in the worktree `peek-23` on m1, on branch
+`13-activity-overlap-that-shows-it-recovers`; the long runs are made on the M4 Max, which the
+three bundles name.
+
+What the code lacks for a model with no likelihood (read 2026-11-22):
+
+- **`pk_diag_convergence()` has no "not run"** (`R/pk_diag_convergence.R`): a fit with no
+  optimiser would get an `optimiser`, `hessian` and `standard_errors` row that each read as
+  failed.
+- **`data-raw/recovery_run.R` requires `recovery_gof_<model>()` and
+  `recovery_gof_sim_<model>`**, and writes a goodness-of-fit table for every model.
+  `tests/testthat/test-recovery-bundle.R` and `data-raw/recovery_tables.R` read one too.
+- Both files are in every model's `recovery_sources`, so **the occupancy, multi-scale and
+  removal bundles and the samples bundle are rebuilt**, and their CSV rows must come back
+  identical in every column they had.
+- `pk_diag_boundary()` reads only rows whose parameter has a design. Overlap has none, so it
+  gets no boundary row, and `predict()` has nothing to predict. Nothing changes there.
+- `new_pk_fit()` takes `loglik`, `aic`, `vcov` and `coefficients`: overlap passes `NA`, `NA`,
+  `NULL` and a table with no rows.
+- overlap is not installed on m1 (activity 1.3.4 is). m4 has overlap, activity and suntools.
+
+## Decided at the gate
+
+Decisions 1 to 5 are in the issue body and are not re-asked. By the owner on 2026-11-22, by
+question:
+
+6. **Records to time of day is split out.** Decision 2's "this issue adds detection times to
+   `pk_history_build()`" becomes its own issue under the detection umbrella (#9): the table
+   holds no position, and solar time has its own method choices and its own oracle. This pull
+   request is the estimator on times already in radians. The draft is below; it is shown again
+   before it is filed.
+7. **`pk_fit_overlap(a, b, level = 0.95, nboot = 999)`**: `a` and `b` are the two species'
+   detection times in radians, 0 to 2π. `pk_sim_overlap()` returns `list(a, b)` with the truth
+   as an attribute, and `fit$data` holds `a` and `b`.
+8. **The designs use 200 bootstrap resamples** a fit; the function's default is 999. Measured
+   on the M1 Max with a plain R prototype at 200: 0.27 s a fit at 100 detections each, 0.64 s
+   at 200 each (about 4 and 11 minutes per 1,000 surveys), before the pairwise angles are
+   reused across resamples.
+
+Proposed here, settled by this plan's approval:
+
+9. **The rule for small and large samples** is Ridout and Linkie (2009), as the issue says.
+   Phase 1 reads the paper in full and writes the rule, the bandwidth choice and their
+   constants into `findings.md` and #13's body before any fit; nothing is taken from the
+   overlap package's defaults unread.
+10. **The interval is chosen by a rule written now.** Candidates, all from plain resampling of
+    each species' times with replacement: the percentile interval; the basic interval; the
+    percentile interval moved by the bootstrap's own bias (overlap's `basic0`), each kept
+    inside 0 and 1. Phase 1's prototype runs 1,000 surveys of each standard design at 200
+    resamples, and one design also at 999. The interval kept is the one whose lowest coverage
+    over the standard designs is highest; candidates within 2 Monte Carlo standard errors are
+    tied, and a tie goes to the simpler, in the order above. If none covers at least 0.90 on
+    every standard design, or the mean misses 0.02 on one, the numbers go to the owner by
+    question and the phases that do not depend on the answer carry on. The article says the
+    interval was chosen on these designs; the logged run uses another seed and 2,000 surveys.
+11. **What the fit carries.** `fit$estimates` has one row, `overlap`, with the bootstrap
+    standard deviation as `se` and the interval; `nboot = 0` gives the estimate with no
+    interval. `fit$fitted` holds each species' density on a grid, for a figure. `loglik` and
+    `aic` are `NA`, `coefficients` has no rows, and there is no `predict()`. The recovery bar
+    holds `overlap` as a probability: mean within 0.02, coverage at least 0.90.
+12. **Checks.** Convergence rows are "not run: the estimator has no optimiser" (a field of
+    `fit$convergence` says why, and `pk_diag_convergence()` reads it). No boundary row: the
+    estimate has no design, and the hard case is a truth at 1, which no flag on the estimate
+    sees; the article says so. `gof_skip.pk_overlap` gives "there is no model to simulate
+    from". `diag_sample.pk_overlap` has `detections_a` and `detections_b` against a floor.
+13. **The detections floor.** Phase 1 reads for a published minimum number of detections for
+    an activity estimate. If one is found, the sample check and the rule use it, and the
+    designs move with it before any fit. If none is, the floor is ours: 50 for the check, 100
+    for the rule, the two counts the issue names.
+14. **The review against the two books is a follow-up issue**, as #39 and #52 are. The
+    alignment check's `models` stays as it is; the check still runs before the long runs.
+15. **Machine change on m1:** overlap 0.3.9 and its one missing dependency, suntools 1.1.0,
+    from CRAN binaries (`pak::pak("overlap")`), into the user library
+    (`~/Library/R/arm64/4.5/library`). It replaces nothing; overlap's binary is 0.4 MB. Undo:
+    `remove.packages(c("overlap", "suntools"))`. m4 already has both. overlap and activity go
+    in `Suggests`.
+
+## The designs, fixed here
+
+"Standard" is a rule on the values a survey is drawn from: each species has at least 100
+detections; the true overlap is from 0.4 to 0.8; each species' activity is one or two von
+Mises peaks, none with a concentration above 5. The numbers are ours; Phase 1's read of
+Ridout and Linkie may move them, before any fit. Times are radians, 0 at midnight. Each
+design's true overlap is computed from its facts by numerical integration, and a test holds
+every standard design inside the rule and every hard one outside it.
+
+| design | kind | survey |
+|---|---|---|
+| `night_dusk_100` | standard | 100 detections each; a: one peak at midnight, concentration 2; b: peaks at 06:00 and 18:00, concentration 3, equal weight |
+| `shifted_200` | standard | 200 each; a: one peak at midnight, concentration 1.5; b: the same peak three hours later |
+| `unequal` | standard | 100 and 200 detections, the patterns of `night_dusk_100` |
+| `few` | hard | 25 each, the patterns of `night_dusk_100`: the sample check flags it; the direction of bias and the coverage are asserted as measured |
+| `sharp_peaks` | hard | 100 each; b's two peaks at concentration 30: the kernel smooths them; direction asserted |
+| `identical` | hard | 100 each from one pattern, true overlap 1: biased low, asserted; its coverage measured, not assumed |
+
+If a standard design's computed truth falls outside 0.4 to 0.8, its peak positions move until
+it is inside, before any fit, and `findings.md` says so. A standard design that misses the bar
+goes to the owner with its numbers; no limit moves.
+
+## Phase 1: Setup, the reading, the prototype
+
+- [ ] Write decisions 6 to 15 and the designs table into #13's body (`## Decisions`), and take the `pk_history_build()` sentence out of decision 2 with a pointer to the new issue.
+- [ ] Show the draft of the split issue (below), file it, attach it to the detection umbrella (#9).
+- [ ] Spawn the Plan review in the background (`planning/active/review-13.md`); fold in each finding once verified.
+- [ ] Machine change (decision 15) on m1; add overlap and activity to `Suggests`.
+- [ ] Read Ridout and Linkie (2009) in full, and the paper it takes its bandwidth from, from the Zotero copies or the `statistics` store; resolve each DOI. Write the estimators, the small and large rule, the bandwidth and the floor (decision 13), each with its source, into `findings.md` and #13's body. Commit before any fit.
+- [ ] Prototype in the scratchpad, results in `findings.md`: the density against `activity::fitact()` and the coefficient against `overlap::overlapEst()` on simulated times; the time a fit takes with the pairwise angles reused; bias and coverage of the three intervals on the standard designs (decision 10); coverage at 200 against 999 resamples on one design. Apply decision 10's rule, or put the numbers to the owner.
+
+## Phase 2: The simulator
+
+- [ ] `tests/testthat/test-pk_sim_overlap.R`, red first: two vectors in 0 to 2π of the lengths asked for; each pattern's mean direction and resultant length come out at the values put in (against `besselI()`); the weights of two peaks; the true overlap by hand for two cases with a known answer (identical patterns give 1, opposite sharp peaks near 0) and against a fine-grid sum; the `truth` attribute; same seed, same survey; bad input refused.
+- [ ] `R/pk_sim_overlap.R`: `pk_sim_overlap(n_a, n_b, a, b)`, each pattern a list of `mu`, `kappa` and `weight`; von Mises draws by our own sampler; the true overlap by integrating the smaller density between the crossings. Runnable example, references.
+
+## Phase 3: The fit
+
+- [ ] `tests/testthat/test-pk_fit_overlap.R`, red first: the density by hand on three times; it integrates to 1 and wraps at midnight; the coefficient by hand; the small and large rule switches at the paper's count, on the smaller sample; the `estimates` row, `se` and the interval kept by decision 10; `nboot = 0`; the level; `fit$fitted`, `fit$n` (detections of each, resamples), `loglik` and `aic` `NA`; same seed, same interval; refusals (times outside 0 to 2π, a missing time, fewer than two detections, hours passed as radians where that can be told).
+- [ ] Oracles in the same file, each under `skip_if_not_installed()` only: the density against `activity::fitact()` at the same bandwidth, the bandwidth against `activity::bwcalc()`, the coefficient against `overlap::overlapEst()` for each estimator; tolerances stated from Phase 1's measurement, with the reason for any difference.
+- [ ] `R/pk_fit_overlap.R`: `overlap_data()`, `overlap_core()` (bandwidth, densities, coefficient, with the angles between detections computed once and reused by every resample), the bootstrap, and `pk_fit_overlap()` ending in `fit_checked()`. Backend peek. Roxygen in the order of removal's: what it estimates, the interval, the diagnostics, that it is an estimator judged by how it behaves over repeated surveys and not a model checked against the data.
+
+## Phase 4: The shared pieces, model-neutral
+
+- [ ] Tests, red first: `pk_diag_convergence()` gives three "not run" rows, each with the reason, for a fit that says it has no optimiser, and the rows it gave before for every other fit; `fit_checked()` and `print()` on a fit with no design, no coefficient and no likelihood; occupancy, multi-scale and removal fits give the same estimates and diagnostics as before (`helper-fits.R`).
+- [ ] `R/pk_diag_convergence.R` and `R/fit-object.R` (the documentation of `loglik`, `aic` and `predict()` says what a model with no likelihood has).
+- [ ] `data-raw/recovery_run.R`: a model with no `recovery_gof_<model>()` has no goodness-of-fit table, said in the log as the starts are; `tests/testthat/test-recovery-bundle.R` and `data-raw/recovery_tables.R` take a bundle with none. The version line names the packages a model's fit used.
+- [ ] Re-point the mutation rows and the alignment check's rows that cite a line this phase moves; run those rows by id; `research/bayesian_alignment.md` follows.
+
+## Phase 5: The checks
+
+- [ ] Tests, red first: each sample-check row on a survey built to fail it and one built to pass; the goodness-of-fit row says it was not run and why; a fit of `few` fails the sample check and a fit of `night_dusk_100` passes every check that ran.
+- [ ] `diag_sample.pk_overlap` and `gof_skip.pk_overlap`, beside the fit function; `pk_diag_sample()` and `pk_diag_gof()` documentation gains the overlap paragraph.
+
+## Phase 6: The designs, and recovery run live
+
+- [ ] `R/recovery-overlap.R`: `recovery_rule_overlap`, `recovery_in_rule_overlap()`, the six designs from their `facts` at 200 resamples; `recovery_sources$overlap` in `R/recovery.R`.
+- [ ] `tests/testthat/test-recovery-overlap.R`: the designs are the ones fixed here; each standard design meets the rule and each hard one breaks it; 1,000 seeded surveys a design, standard ones held to the bar with no error; each hard case asserts what its first run measures, with its margin. `test-recovery-bundle.R` holds four bundles.
+- [ ] Overlap's rows in `data-raw/recovery_mutate.R` (the sampler, the true overlap, the kernel, the wrap at midnight, the bandwidth, each estimator, the rule's switch, each interval end, the resample, the convergence reason, each sample-check row, the designs), run by id before the long runs.
+- [ ] `/code-check branch` and its fixes; `lintr` per file against `origin/main`; `devtools::check()`; `data-raw/bayesian_alignment_check.R`; `git merge origin/main` if it moved.
+
+## Phase 7: The logged runs (on m4)
+
+- [ ] Commit and push. On m4, in a fresh clone each under `/tmp`, under `caffeinate -i`, from a copy of the script: `recovery_run.R` for occupancy, multiscale and removal, and `multiscale_samples.R`, side by side. Their rows in `research/recovery*.csv` come back identical in every column they had, or the difference is `split`'s and is read against #35.
+- [ ] `Rscript data-raw/recovery_run.R overlap` on m4: 2,000 surveys a design, refusing on a standard design that misses the bar; `inst/vignette-data/recovery_overlap.rds`. Logs under `data-raw/logs/recovery_run/` with the `i13` segment; `recovery_run-merge.R` puts each clone's rows into `research/`; checksums equal at both ends.
+- [ ] `data-raw/recovery_tables.R` and `research/recovery.md`: the overlap section (machine table, inside the range, outside it, a truth of 1, the interval and how it was chosen, the oracles and their tolerances), each verdict with its margin in Monte Carlo standard errors. `research/dependencies.md`: overlap's verdict is no longer provisional.
+
+## Phase 8: Each guard shown red
+
+- [ ] The full mutation table on m4 after the bundles are committed, logged. Every row noticed; each test no row turned red gets a reason in `research/recovery.md` or a row.
+
+## Phase 9: The article
+
+- [ ] `vignettes/overlap.Rmd`, started from `removal.Rmd` in the shape `CLAUDE.md` sets: the answer first; figure 1 with each simulated survey as a row on a 0 to 100% axis; what it estimates; one survey as bars of detections by hour for the two species; the fitted densities against the true ones, the overlap shaded; how close it comes; where it breaks (few detections, sharp peaks, a truth of 100%). It says once, in plain words, that this is an estimator judged over repeated surveys with no model behind it to check against the data, and cites the page. Every number from the bundle or the fit under a `stopifnot()`. Title in the "what you get from what you collected" form, with a `description:`. Simulated data only.
+- [ ] `data-raw/vignette_bib.R` writes `vignettes/overlap.bib`, each DOI resolved first. Install the branch into a scratch library, build the site, read the page at phone width, and send it for review before the pull request.
+
+## Phase 10: To the pull request
+
+- [ ] `NEWS.md`; `CLAUDE.md` (four models built, the names that now exist, what #13 added to the order); `README.md` if it lists models; `_pkgdown.yml` only if `check_pkgdown()` asks.
+- [ ] Draft the follow-up issue for the two books (decision 14), show it, file it, attach it to #9.
+- [ ] `devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::check()`, the alignment check. An `R/` fix after the logged runs re-runs them and the mutation table.
+- [ ] `git merge origin/main` if it moved; `/planning-archive` (Measurement and Evidence in its README); `/gh-pr-push`.
+
+## The split issue, as drafted
+
+**Title:** Detection times of day from records, in local or solar time
+
+**If we do it:** the times `pk_fit_overlap()` takes come from the detection-record table by one
+tested step, with the move from UTC to the sun's time stated. **If we never do:** every user
+converts instants to radians by hand, and two surveys' overlaps can differ by the clock each
+camera kept.
+
+**Problem.** The table's `time` is an instant in UTC and holds no position. Activity is read
+against the sun, so the same instant is a different time of day at another longitude, and
+against sunrise and sunset at another latitude or season.
+
+**Proposed solution.** A function of the `history` family that returns each taxon's detection
+times in radians, from the table and a table of site positions. To settle at its gate: its
+name, and whether it is a mode of `pk_history_build()`; which time (clock time at a stated
+offset, mean solar time from longitude, time anchored to sunrise and sunset), each cited to
+the primary literature; where positions come from; `activity::solartime()` as the oracle.
+Decisions 1 to 5 of #13 apply. Relates to #13, #9, #25, #28.
+
+## Owed at the end (reported, done after merge)
+
+- [ ] peeking's `wi_models.R` moves from `overlap::overlapEst()` to `pk_fit_overlap()`: an issue in peeking, drafted and shown, once this is merged.
+
+## Validation
+
+- [ ] Tests pass
+- [ ] `/code-check` clean (Phase 6's over the branch, then once more before the pull request)
+- [ ] PWF checkboxes match landed work
+- [ ] `/planning-archive` on completion
+
+How each change is proved:
+
+- **The estimator:** by hand on three times; against `activity::fitact()` and `overlap::overlapEst()` to stated tolerances; each planted wrong term turns a test red.
+- **It recovers:** 1,000 surveys a design live and 2,000 logged, standard designs held to the bar (mean within 0.02, coverage at least 0.90); the logged run refuses otherwise. A truth of 1 is asserted as measured.
+- **The other three models did not move:** their logged runs re-run on m4, their CSV rows compared.
+- **Every test is shown red:** the mutation table ends by listing the tests no row turned red.
+- **The article:** built under pkgdown against the installed branch, every quoted number under a `stopifnot()`, the built page read at its published width.
+- **The package:** `devtools::check()`, `pkgdown::check_pkgdown()`, lintr per file against `origin/main`.
+
+## Which model builds it (asked at the gate, 2026-11-22)
+
+Recommended: Fable through Phase 6, and simplest to stay on it to the end. No measurement
+shows Fable makes fewer false assumptions than Opus here: #11 was committed by Fable and #12
+by Opus 5.5, but they were different problems, so the three plan errors #12 records are not a
+comparison. The reason is where the cost falls. Phase 1 (the paper turned into an estimator),
+Phases 3 and 4 (a difference from an oracle judged as bug or definition, and shared files
+three bundles depend on) have no mechanical guard, and a wrong assumption found after Phase 7
+costs the logged runs and the mutation table again, four to five hours on m4. Phases 7 to 10
+are waiting on runs and written procedure, which Opus does adequately; to split it that way,
+reject with `park review` now and not partway.
