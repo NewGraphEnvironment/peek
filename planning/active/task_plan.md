@@ -117,14 +117,14 @@ goes to the owner with its numbers; no limit moves.
 - [ ] Write decisions 6 to 15 and the designs table into #13's body (`## Decisions`), and take the `pk_history_build()` sentence out of decision 2 with a pointer to the new issue.
 - [ ] Show the draft of the split issue (below), file it, attach it to the detection umbrella (#9).
 - [ ] Spawn the Plan review in the background (`planning/active/review-13.md`); fold in each finding once verified.
-- [ ] Machine change (decision 15) on m1; add overlap and activity to `Suggests`.
+- [x] Machine change (decision 15) on m1; add overlap and activity to `Suggests`.
 - [ ] Read Ridout and Linkie (2009) in full, and the paper it takes its bandwidth from, from the Zotero copies or the `statistics` store; resolve each DOI. Write the estimators, the small and large rule, the bandwidth and the floor (decision 13), each with its source, into `findings.md` and #13's body. Commit before any fit.
 - [ ] Prototype in the scratchpad, results in `findings.md`: the density against `activity::fitact()` and the coefficient against `overlap::overlapEst()` on simulated times; the time a fit takes with the pairwise angles reused; bias and coverage of the three intervals on the standard designs (decision 10); coverage at 200 against 999 resamples on one design. Apply decision 10's rule, or put the numbers to the owner.
 
 ## Phase 2: The simulator
 
-- [ ] `tests/testthat/test-pk_sim_overlap.R`, red first: two vectors in 0 to 2π of the lengths asked for; each pattern's mean direction and resultant length come out at the values put in (against `besselI()`); the weights of two peaks; the true overlap by hand for two cases with a known answer (identical patterns give 1, opposite sharp peaks near 0) and against a fine-grid sum; the `truth` attribute; same seed, same survey; bad input refused.
-- [ ] `R/pk_sim_overlap.R`: `pk_sim_overlap(n_a, n_b, a, b)`, each pattern a list of `mu`, `kappa` and `weight`; von Mises draws by our own sampler; the true overlap by integrating the smaller density between the crossings. Runnable example, references.
+- [x] `tests/testthat/test-pk_sim_overlap.R`, red first: two vectors in 0 to 2π of the lengths asked for; each pattern's mean direction and resultant length come out at the values put in (against `besselI()`); the weights of two peaks; the true overlap by hand for two cases with a known answer (identical patterns give 1, opposite sharp peaks near 0) and against a fine-grid sum; the `truth` attribute; same seed, same survey; bad input refused.
+- [x] `R/pk_sim_overlap.R`: `pk_sim_overlap(n_a, n_b, a, b)`, each pattern a list of `mu`, `kappa` and `weight`; von Mises draws by our own sampler; the true overlap by the trapezoidal rule on 65,536 times of day (not between the crossings, as first written: on a circle the rule is an equal-weight sum, and it needs no root-finding), refusing a peak too sharp for that grid. Runnable example, references.
 
 ## Phase 3: The fit
 
