@@ -1235,9 +1235,28 @@ from.
 It holds its level where the model holds, and seldom sees a p that falls by pass or differs
 among sites: summed over the sites, those catches still fall much as one p's would.
 
-### The tests no mutation row turned red
+### Each guard shown red
 
-Written with the full mutation run (below, Phase 9 of #12).
+Removal added 50 rows: its simulator, likelihood, interval, checks, designs and history counts,
+and what it added to every model's code (the boundary check's reach, the count bar, the Monte
+Carlo error over surveys). At `22c0a06` on 2026-11-22 all 388 defects were noticed, in 3 hours
+37 minutes on the Apple M4 Max (`data-raw/logs/recovery_run/20261122_i12_recovery_mutate_removal.txt`),
+and 316 of the suite's 328 tests turned red. Of the 12 that did not, nine are those above: how a
+fit prints, the naming scheme (2), DESCRIPTION's tagline, four tests that the same seed gives the
+same result, and the comparison with `goccu()` at 23 samples, which is skipped. A tenth is
+removal's own same-seed test, for the same reason as the others. The last two had no row that
+restores a defect they exist to catch: `predict()` on a removal fit, and the simulator's shape
+and truth. Two rows were added after the run, p's design read at a mean of 0 and a truth
+carrying only the first pass's p, and run by id at `088255d` each turns its test red
+(`data-raw/logs/recovery_run/20261122_i12_02_recovery_mutate_removal.txt`).
+
+Two earlier starts of the full table were stopped. Wrapping the rows to the line length left
+`boundary-interval-kept` with one string, so the script wrote `R/fit-object.R` as `NA` and the
+row read as noticed whatever the guard did; and `rem-rule-one-p`'s replacement opened a
+parenthesis it never closed, so its planted file did not parse, with the same result. Both
+were found by code review, not by the script: a row that breaks the file it plants into is
+counted as noticed. The script now refuses, before anything runs, an edit that is not two
+strings and a row whose planted R file does not parse; all 390 rows pass both.
 
 ## What this does not show
 
