@@ -90,7 +90,51 @@ Proposed here, settled by this plan's approval:
     `remove.packages(c("overlap", "suntools"))`. m4 already has both. overlap and activity go
     in `Suggests`.
 
-## The designs, fixed here
+By the owner on 2026-11-22, by question, after Phase 1's reading and prototype (`findings.md`):
+
+16. **The smoothing is tuned by a logged run whose rule is written first.** The paper's
+    estimator (c = 1 for Δ̂4) equals both packages and misses the 0.02 bar: 2.1 to 2.8 points
+    high where one species has two peaks, at 100 to 400 detections, and 3 to 5 low near 0.88.
+    The rule is the next section. The article says the estimator departs from the paper's
+    c = 1 and why, and `overlap::overlapEst()` stays the oracle at the matching `adjust`.
+17. **The switch is at 50 detections of the scarcer species:** Δ̂1 with the paper's c = 1.25
+    below it, Δ̂4 at 50 or more. Ridout and Linkie give no count; 50 is the overlap package's
+    help page, cited as that. The sample check flags a species with fewer than 50, so
+    decision 13's floor is this count.
+18. **The split issue is filed as #55**, attached to #9, with `## Decisions` and `## Plan` in
+    its body as the review asked.
+
+By decision 10's rule, measured: **the interval is the percentile interval** (lowest coverage
+over the three designs 0.931, against 0.891 and 0.812 for the other two).
+
+## The smoothing rule, written before its run (decision 16)
+
+`data-raw/overlap_smoothing.R`, logged under `data-raw/logs/overlap_smoothing/`, bundled as
+`inst/vignette-data/smoothing_overlap.rds`. Nothing below is changed after the run is read.
+
+- **Ten patterns** (hour of each peak, concentration, share): `night_1` 00:00, 1; `night_2`
+  00:00, 2; `night_4` 00:00, 4; `late` 03:00, 1.5; `morning` 07:00, 3; `day` 12:00, 2;
+  `evening` 20:00, 2; `dusk_even` 05:00 and 19:00, 3 and 3, half each; `dusk_uneven` 06:00 and
+  19:00, 4 and 2, 0.35 and 0.65; `dusk_wide` 04:00 and 20:00, 2 and 2, 0.3 and 0.7.
+- **All 45 pairs.** A pair is in range where its true overlap is from 0.4 to 0.8; the rest are
+  run and reported, and choose nothing.
+- **100, 200 and 400 detections of each species; c of 1, 1.25, 1.5 and 2;** 1,000 surveys a
+  pair and size, the same surveys for every c, seed 20261122. The estimator is Δ̂4; Δ̂1 keeps
+  the paper's 1.25 and is not tuned.
+- **For each c and size, W** is the largest distance of a pair's mean estimate from its truth,
+  over the pairs in range, and the Monte Carlo standard error (MCSE) is that pair's.
+- **The floor** is the smallest size at which some c has W + 2 MCSE at or below 0.02 at that
+  size and at every larger size run. **c** is, among those, the one whose largest W over those
+  sizes is smallest; where two are within 2 MCSE, the one nearer the paper's 1.
+- **If no c does at any size,** the table goes to the owner.
+- The standard rule then reads: each species at least the floor's detections; a true overlap
+  from 0.4 to 0.8; one or two peaks, none above a concentration of 5. The designs are fixed
+  again once c and the floor are known, before any recovery run of the package's code, and
+  written into this file then.
+- The run is made again on m4 with the final code (Phase 7). If c or the floor comes out
+  otherwise there, it goes to the owner.
+
+## The designs, as first proposed (overtaken by decision 16)
 
 "Standard" is a rule on the values a survey is drawn from: each species has at least 100
 detections; the true overlap is from 0.4 to 0.8; each species' activity is one or two von
@@ -115,7 +159,7 @@ goes to the owner with its numbers; no limit moves.
 ## Phase 1: Setup, the reading, the prototype
 
 - [ ] Write decisions 6 to 15 and the designs table into #13's body (`## Decisions`), and take the `pk_history_build()` sentence out of decision 2 with a pointer to the new issue.
-- [ ] Show the draft of the split issue (below), file it, attach it to the detection umbrella (#9).
+- [x] Show the draft of the split issue (below), file it, attach it to the detection umbrella (#9). (Filed as #55 by the owner's answer, 2026-11-22.)
 - [x] Spawn the Plan review in the background (`planning/active/review-13.md`); fold in each finding once verified. (Returned 2026-11-22: two blockers, both confirmed. `pk_diag_boundary()` stops on a fit with no design, so Phase 4 changes it and now runs before the fit wrapper; the first design's truth was outside the rule and its peaks moved. The rest are folded into Phases 4, 6, 7 and 10; each verdict is in the review file.)
 - [x] Machine change (decision 15) on m1; add overlap and activity to `Suggests`.
 - [x] Read Ridout and Linkie (2009) in full, and the paper it takes its bandwidth from, from the Zotero copies or the `statistics` store; resolve each DOI. Write the estimators, the small and large rule, the bandwidth and the floor (decision 13), each with its source, into `findings.md` and #13's body. Commit before any fit.
@@ -128,6 +172,7 @@ goes to the owner with its numbers; no limit moves.
 
 ## Phase 3: The fit
 
+- [ ] `data-raw/overlap_smoothing.R` by the rule above, run on m1 once the estimator's core exists and before any design is fixed; its log committed; c and the floor written into this file and #13's body; a test holds its bundle to the code by the digest, as the samples bundle is held.
 - [ ] `tests/testthat/test-pk_fit_overlap.R`, red first: the density by hand on three times; it integrates to 1 and wraps at midnight; the coefficient by hand; the small and large rule switches at the paper's count, on the smaller sample; the `estimates` row, `se` and the interval kept by decision 10; `nboot = 0`; the level; `fit$fitted`, `fit$n` (detections of each, resamples), `loglik` and `aic` `NA`; same seed, same interval; refusals (times outside 0 to 2π, a missing time, fewer than two detections, hours passed as radians where that can be told).
 - [ ] Oracles in the same file, each under `skip_if_not_installed()` only: the density against `activity::fitact()` at the same bandwidth, the bandwidth against `activity::bwcalc()`, the coefficient against `overlap::overlapEst()` for each estimator; tolerances stated from Phase 1's measurement, with the reason for any difference.
 - [ ] `R/pk_fit_overlap.R`: `overlap_data()`, `overlap_core()` (bandwidth, densities, coefficient, with the angles between detections computed once and reused by every resample), the bootstrap, and `pk_fit_overlap()` ending in `fit_checked()`. Backend peek. Roxygen in the order of removal's: what it estimates, the interval, the diagnostics, that it is an estimator judged by how it behaves over repeated surveys and not a model checked against the data.
