@@ -1,0 +1,375 @@
+#' Estimate how much two species' daily activity overlaps
+#'
+#' Estimates the overlap of two species' activity through the day from the times of day each
+#' was detected, such as by camera traps: 1 where the two are active at the same times, 0
+#' where they never are. The detections of each species are smoothed into a pattern of
+#' activity round the clock, and the overlap is the area the two patterns share.
+#'
+#' The estimate is the coefficient of overlapping of Ridout and Linkie (2009). Each species'
+#' pattern is a kernel density on the circle: a von Mises kernel at every detection, whose
+#' concentration is set from the data by Taylor's (2008) rule, with the data's concentration
+#' taken as the largest of the three that its first three trigonometric moments give. Two
+#' estimators are used, as Ridout and Linkie recommend. Where the scarcer species has fewer
+#' than 50 detections, the overlap is the area under the lower of the two densities, on 512
+#' equally spaced times of day (their estimator 1). With 50 or more, it is read at the
+#' detections themselves: the mean, over each species' detections, of the other species'
+#' density as a share of its own, counted as 1 where it is higher (their estimator 4).
+#' `fit$fitted$estimator` says which was used. The count of 50 is the one the overlap package
+#' gives; the paper states none.
+#'
+#' Times of day are angles in radians: 0 is midnight, `pi` is noon, and `2 * pi` is midnight
+#' again. An hour of the day is `2 * pi * hour / 24`.
+#'
+#' # The interval
+#'
+#' `fit$estimates` has one row, `overlap`. Its standard error and interval come from a
+#' bootstrap: each species' detections are drawn again with replacement, `nboot` times, and
+#' the overlap is estimated from each draw. `se` is the standard deviation of those estimates,
+#' and the interval runs between their quantiles (the percentile interval). `nboot = 0` gives
+#' the estimate alone. The draws use R's random number generator, so call [set.seed()] first
+#' for an interval that can be reproduced.
+#'
+#' # What kind of estimate this is
+#'
+#' There is no model of the detections behind this estimate, so it has no likelihood:
+#' `fit$loglik` and `fit$aic` are `NA`, there is nothing for [predict()][pk_fit] to predict,
+#' and no goodness-of-fit check can be run, because there is no fitted model to simulate a
+#' survey from. What stands in for those is how the estimator behaves over many surveys
+#' simulated from known patterns: see `vignette("overlap")`.
+#'
+#' # Diagnostics
+#'
+#' `fit$diagnostics` has one row per check. `detections_a` and `detections_b` count each
+#' species' detections, and fail below 50: the estimate then rests on few detections and on
+#' the small-sample estimator. The convergence rows and the goodness-of-fit row are there and
+#' not run, and each says why. There is no boundary row: the estimate is computed from the
+#' data with no search that could stop at 0 or 1. An overlap that is truly 1 is estimated
+#' below 1, and no check can see that.
+#'
+#' @param a,b The detection times of each species, in radians from 0 to `2 * pi`: two numeric
+#'   vectors, each with at least two times and none missing.
+#' @param level The level of the interval. Default 0.95.
+#' @param nboot Number of bootstrap resamples. Default 999. 0 gives the estimate with no
+#'   standard error or interval.
+#'
+#' @return A fit of class `pk_fit` (see [pk_fit]). `fit$estimates` has one row, `overlap`;
+#'   `fit$fitted$estimator` is `"delta1"` or `"delta4"`, `fit$fitted$concentration` the
+#'   kernel's concentration for each species, `fit$fitted$density` each species' density on
+#'   512 times of day, and `fit$fitted$resamples` the bootstrap estimates; `fit$n` the
+#'   detections of each species and the resamples.
+#'
+#' @references
+#' Ridout, M. S. and Linkie, M. (2009). Estimating overlap of daily activity patterns from
+#' camera trap data. *Journal of Agricultural, Biological, and Environmental Statistics* 14,
+#' 322-337. \doi{10.1198/jabes.2009.08038}
+#'
+#' Taylor, C. C. (2008). Automatic bandwidth selection for circular density estimation.
+#' *Computational Statistics and Data Analysis* 52, 3493-3500.
+#' \doi{10.1016/j.csda.2007.11.003}
+#'
+#' @seealso [pk_sim_overlap()] to draw detection times from known patterns; [pk_fit] for the
+#'   object returned.
+#' @export
+#' @examples
+#' set.seed(1)
+#' night <- list(mu = 0, kappa = 2)
+#' dusk <- list(mu = 2 * pi * c(5, 19) / 24, kappa = c(3, 3), weight = c(0.5, 0.5))
+#' y <- pk_sim_overlap(n_a = 200, n_b = 200, a = night, b = dusk)
+#' fit <- pk_fit_overlap(y$a, y$b, nboot = 200)
+#' fit
+#'
+#' # the overlap the two patterns have
+#' attr(y, "truth")$overlap
+#'
+#' # each species' estimated activity through the day
+#' head(fit$fitted$density)
+pk_fit_overlap <- function(a, b, level = 0.95, nboot = 999) {
+  chk::chk_number(level)
+  chk::chk_range(level, c(0, 1), inclusive = FALSE)
+  chk::chk_whole_number(nboot)
+  chk::chk_gte(nboot)
+  chk::chk_lte(nboot, .Machine$integer.max)
+  nboot <- as.integer(round(nboot))
+  # an interval's end is a quantile of the resampled estimates: with fewer than this, the
+  # tail it is read from holds less than one of them
+  needed <- ceiling(2 / (1 - level) - 1e-9)
+  if (nboot > 0 && nboot < needed) {
+    chk::abort_chk(
+      "`nboot` must be 0, or at least ", needed, " for an interval at the level ", level, ", not ", nboot, "."
+    )
+  }
+  a <- overlap_times(a, "a")
+  b <- overlap_times(b, "b")
+  core <- overlap_core(a, b, level, nboot)
+  fit <- new_pk_fit(
+    model = "overlap",
+    backend = c(package = "peek", version = as.character(utils::packageVersion("peek"))),
+    estimates = core$estimates,
+    coefficients = data.frame(
+      parameter = character(), term = character(), estimate = numeric(), se = numeric(),
+      lower = numeric(), upper = numeric()
+    ),
+    vcov = NULL, loglik = NA_real_, aic = NA_real_,
+    n = c(detections_a = length(a), detections_b = length(b), resamples = nboot),
+    level = level,
+    convergence = list(none = "the estimate is computed from the data, with no likelihood to maximise"),
+    designs = list(), fitted = core$fitted, data = list(a = a, b = b)
+  )
+  # a positive number of simulated surveys, so the goodness-of-fit row gives the model's own
+  # reason for not running and not "nsim = 0": none is ever simulated
+  fit_checked(fit, nsim = 1)
+}
+
+# One species' detection times, checked: numbers from 0 to 2 pi, two or more, none missing.
+# 2 pi is midnight, as 0 is.
+overlap_times <- function(x, x_name) {
+  bad <- function(...) chk::abort_chk("`", x_name, "` ", ...)
+  if (!is.numeric(x) || !is.null(dim(x))) bad("must be a numeric vector of detection times in radians.")
+  if (length(x) < 2) bad("must hold at least two detection times.")
+  if (anyNA(x) || !all(is.finite(x))) bad("has a detection time that is missing or not finite.")
+  if (any(x < 0) || any(x > 2 * pi)) {
+    bad(
+      "has a time outside 0 to 2 * pi. Times of day are in radians: an hour of the day is ",
+      "2 * pi * hour / 24, and a share of the day is 2 * pi times the share."
+    )
+  }
+  if (all(x < 1)) {
+    warning(
+      "Every time in `", x_name, "` is below 1. Times of day are in radians, where a whole day is 2 * pi: ",
+      "if these are shares of a day, multiply them by 2 * pi.",
+      call. = FALSE
+    )
+  }
+  x <- as.numeric(x)
+  x[x == 2 * pi] <- 0
+  x
+}
+
+# The count of the scarcer species' detections at which the estimator changes, and below which
+# the sample check flags a species. It is the overlap package's (the help page of
+# `overlapEst()`); Ridout and Linkie (2009) give the direction and no count.
+overlap_switch <- 50
+
+# How much sharper or flatter than Taylor's rule each estimator's kernel is: the multiplier of
+# the concentration, c in Ridout and Linkie (2009). 1.25 for their estimator 1 is the paper's.
+# For estimator 4 the paper has 1; the value here is the one data-raw/overlap_smoothing.R
+# chooses, by a rule written before it ran.
+overlap_smooth <- c(delta1 = 1.25, delta4 = 1)
+
+# The largest concentration a sample's moments are read as, and the largest a kernel is given:
+# past about 1.5e5 R returns a scaled Bessel function of 0, and a kernel that sharp is a spike
+# at each detection whatever its number.
+overlap_kappa_max <- 500
+overlap_nu_max <- 1e5
+
+# A_k(kappa) = I_k(kappa) / I_0(kappa), the length of the kth trigonometric moment of a von
+# Mises distribution with concentration kappa. Vectorised over both.
+overlap_a <- function(kappa, k) {
+  besselI(kappa, k, expon.scaled = TRUE) / besselI(kappa, 0, expon.scaled = TRUE)
+}
+
+# The concentration whose kth moment has length `r`: the root of A_k(kappa) = r, for vectors
+# `r` and `k`. A moment of no length is no concentration, and one at or past the length the
+# largest concentration gives is read as that concentration. Newton's method from a start read
+# off a table, then `uniroot()` for any value it has not settled, so the answer never rests on
+# the quicker of the two.
+overlap_kappa <- function(r, k) {
+  out <- numeric(length(r))
+  top <- overlap_a(overlap_kappa_max, k)
+  out[r >= top] <- overlap_kappa_max
+  # a moment shorter than this is the rounding of a sum of cosines, not a concentration
+  open <- which(r > 1e-12 & r < top)
+  if (!length(open)) return(out)
+  ro <- r[open]
+  ko <- k[open]
+  kappa <- vapply(seq_along(open), function(i) {
+    known <- overlap_kappa_table$a[[ko[i]]]
+    j <- findInterval(ro[i], known, all.inside = TRUE)
+    share <- (ro[i] - known[j]) / (known[j + 1] - known[j])
+    overlap_kappa_table$kappa[j] + share * (overlap_kappa_table$kappa[j + 1] - overlap_kappa_table$kappa[j])
+  }, numeric(1))
+  for (step in 1:6) {
+    i0 <- besselI(kappa, 0, expon.scaled = TRUE)
+    ik <- besselI(kappa, ko, expon.scaled = TRUE)
+    slope <- (besselI(kappa, ko - 1, expon.scaled = TRUE) + besselI(kappa, ko + 1, expon.scaled = TRUE)) / (2 * i0) -
+      ik * besselI(kappa, 1, expon.scaled = TRUE) / i0^2
+    moved <- pmin(overlap_kappa_max, pmax(1e-10, kappa - (ik / i0 - ro) / slope))
+    settled <- all(is.finite(moved)) && all(abs(moved - kappa) <= 1e-13 * pmax(1, kappa))
+    kappa <- moved
+    if (settled) break
+  }
+  unsettled <- which(!is.finite(kappa) | abs(overlap_a(kappa, ko) - ro) > 1e-10)
+  for (i in unsettled) {
+    kappa[i] <- stats::uniroot(
+      function(x) overlap_a(x, ko[i]) - ro[i], c(0, overlap_kappa_max), tol = 1e-12
+    )$root
+  }
+  out[open] <- kappa
+  out
+}
+
+# Where Newton's method starts: A_k on a grid of concentrations, for k of 1, 2 and 3.
+overlap_kappa_table <- local({
+  kappa <- c(0, exp(seq(log(1e-4), log(overlap_kappa_max), length.out = 600)))
+  list(kappa = kappa, a = lapply(1:3, function(k) overlap_a(kappa, k)))
+})
+
+# The concentration of the kernel for a sample of `n` times whose first three trigonometric
+# moments have lengths `r`: Taylor's (2008) rule, at the largest of the three concentrations
+# the moments give, times `smooth`. The Bessel functions are scaled, and their scales cancel.
+overlap_nu <- function(n, r, smooth) {
+  kappa <- max(overlap_kappa(r, seq_along(r)))
+  nu <- (3 * n * kappa^2 * besselI(2 * kappa, 2, expon.scaled = TRUE) /
+           (4 * sqrt(pi) * besselI(kappa, 0, expon.scaled = TRUE)^2))^(2 / 5)
+  min(overlap_nu_max, smooth * nu)
+}
+
+# How many terms of the series below a kernel of concentration `nu` needs: A_k falls like
+# exp(-k^2 / (2 nu)), and terms under 1e-12 are left out.
+overlap_terms <- function(nu) {
+  max(3L, as.integer(ceiling(sqrt(2 * nu * 27.7))) + 2L)
+}
+
+# The cosines and sines of k times each detection and each time of the grid, for k up to
+# `terms`: what every resample's densities are computed from. Kept in an environment, so a
+# resample whose kernel needs more terms than there are adds them once, for all that follow.
+overlap_basis <- function(a, b, terms, n_grid = 512) {
+  basis <- new.env(parent = emptyenv())
+  basis$at <- list(a = a, b = b, grid = (seq_len(n_grid) - 1) * 2 * pi / n_grid)
+  basis$terms <- 0L
+  basis$cos <- list(a = NULL, b = NULL, grid = NULL)
+  basis$sin <- list(a = NULL, b = NULL, grid = NULL)
+  overlap_basis_grow(basis, terms)
+  basis
+}
+
+overlap_basis_grow <- function(basis, terms) {
+  if (terms <= basis$terms) return(invisible(basis))
+  # room to spare, so a run of resamples each needing a little more does not grow it each time
+  if (basis$terms > 0) terms <- as.integer(ceiling(1.5 * terms))
+  if (terms * max(lengths(basis$at)) > 5e7) {
+    chk::abort_chk(
+      "The detections are too many and too tightly bunched for this estimate to be computed: a kernel ",
+      "this sharp on this many detections needs more memory than is reasonable."
+    )
+  }
+  k <- seq.int(basis$terms + 1L, terms)
+  for (what in names(basis$at)) {
+    basis$cos[[what]] <- rbind(basis$cos[[what]], cos(outer(k, basis$at[[what]])))
+    basis$sin[[what]] <- rbind(basis$sin[[what]], sin(outer(k, basis$at[[what]])))
+  }
+  basis$terms <- terms
+  invisible(basis)
+}
+
+# One species' kernel density as a trigonometric series, from the weight each of its
+# detections carries (1 / n each for the data, a resample's counts over n for a resample):
+#   f(x) = (1 + 2 sum_k A_k(nu) (c_k cos kx + s_k sin kx)) / (2 pi),
+# where c_k and s_k are the weighted means of cos and sin of k times the detections. It is
+# the sum of von Mises kernels of concentration nu, written by its Fourier coefficients, and
+# equals it to rounding once the terms left out are below 1e-12. Returned as the series'
+# coefficients, each at the basis's full length, so a density is two matrix products.
+overlap_series <- function(basis, which, weight, smooth) {
+  n <- length(basis$at[[which]])
+  moments <- function() {
+    list(cos = drop(basis$cos[[which]] %*% weight), sin = drop(basis$sin[[which]] %*% weight))
+  }
+  m <- moments()
+  first <- seq_len(3)
+  nu <- overlap_nu(n, sqrt(m$cos[first]^2 + m$sin[first]^2), smooth)
+  terms <- overlap_terms(nu)
+  if (terms > basis$terms) {
+    overlap_basis_grow(basis, terms)
+    m <- moments()
+  }
+  a <- numeric(basis$terms)
+  k <- seq_len(terms)
+  a[k] <- 2 * overlap_a(nu, k)
+  list(cos = a * m$cos, sin = a * m$sin, nu = nu)
+}
+
+# That density at the detections of `at` ("a" or "b") or at the grid. A series written before
+# the basis last grew is shorter than it, and its missing terms are zero.
+overlap_density_at <- function(basis, series, at) {
+  short <- basis$terms - length(series$cos)
+  co <- c(series$cos, numeric(short))
+  si <- c(series$sin, numeric(short))
+  (1 + drop(co %*% basis$cos[[at]]) + drop(si %*% basis$sin[[at]])) / (2 * pi)
+}
+
+# The overlap from the weights each species' detections carry, by the estimator named:
+# Ridout and Linkie's (2009) estimator 1, the area under the lower density by the trapezoidal
+# rule, which on a circle is the equal-weight sum over the grid; or their estimator 4, each
+# species' weighted mean of the other's density over its own, capped at 1.
+overlap_estimate <- function(basis, weight_a, weight_b, estimator, smooth = overlap_smooth[[estimator]]) {
+  fa <- overlap_series(basis, "a", weight_a, smooth)
+  fb <- overlap_series(basis, "b", weight_b, smooth)
+  if (estimator == "delta1") {
+    grid <- length(basis$at$grid)
+    lower <- pmin(overlap_density_at(basis, fa, "grid"), overlap_density_at(basis, fb, "grid"))
+    return(min(1, sum(lower) * 2 * pi / grid))
+  }
+  # a density below a spacing of doubles from 0 is rounding: the ratio there is of two noises
+  ratio <- function(other, own) pmin(1, pmax(other, 0) / pmax(own, .Machine$double.xmin))
+  at_a <- ratio(overlap_density_at(basis, fb, "a"), overlap_density_at(basis, fa, "a"))
+  at_b <- ratio(overlap_density_at(basis, fa, "b"), overlap_density_at(basis, fb, "b"))
+  (sum(weight_a * at_a) + sum(weight_b * at_b)) / 2
+}
+
+# The estimate, its bootstrap and the parts of a fit. A resample draws each species'
+# detections again with replacement; it is carried as the count of times each detection was
+# drawn, so the cosines and sines of the detections are computed once.
+overlap_core <- function(a, b, level, nboot) {
+  n_a <- length(a)
+  n_b <- length(b)
+  estimator <- if (min(n_a, n_b) >= overlap_switch) "delta4" else "delta1"
+  smooth <- overlap_smooth[[estimator]]
+  even_a <- rep(1 / n_a, n_a)
+  even_b <- rep(1 / n_b, n_b)
+  # three terms to read the moments from; each kernel adds the terms it needs
+  basis <- overlap_basis(a, b, 3L)
+  estimate <- overlap_estimate(basis, even_a, even_b, estimator)
+  resamples <- vapply(seq_len(nboot), function(i) {
+    overlap_estimate(
+      basis, tabulate(sample.int(n_a, n_a, replace = TRUE), n_a) / n_a,
+      tabulate(sample.int(n_b, n_b, replace = TRUE), n_b) / n_b, estimator
+    )
+  }, numeric(1))
+  tail <- (1 - level) / 2
+  ends <- if (nboot) unname(stats::quantile(resamples, c(tail, 1 - tail))) else c(NA_real_, NA_real_)
+  estimates <- data.frame(
+    parameter = "overlap", estimate = estimate, se = if (nboot) stats::sd(resamples) else NA_real_,
+    lower = ends[1], upper = ends[2]
+  )
+  fa <- overlap_series(basis, "a", even_a, smooth)
+  fb <- overlap_series(basis, "b", even_b, smooth)
+  list(
+    estimates = estimates,
+    fitted = list(
+      estimator = estimator, concentration = c(a = fa$nu, b = fb$nu),
+      density = data.frame(
+        time = basis$at$grid, a = overlap_density_at(basis, fa, "grid"), b = overlap_density_at(basis, fb, "grid")
+      ),
+      resamples = resamples
+    )
+  )
+}
+
+#' @export
+diag_sample.pk_overlap <- function(fit) {
+  n <- c(a = length(fit$data$a), b = length(fit$data$b))
+  note <- function(k) {
+    if (n[[k]] >= overlap_switch) return("")
+    paste0("fewer than ", overlap_switch, " detections: the estimate rests on few, and on the small-sample estimator")
+  }
+  rbind(
+    diagnostics_row("detections_a", n[["a"]], overlap_switch, n[["a"]] >= overlap_switch, note("a")),
+    diagnostics_row("detections_b", n[["b"]], overlap_switch, n[["b"]] >= overlap_switch, note("b"))
+  )
+}
+
+# There is no fitted model of the detections, so no survey can be simulated from one.
+#' @export
+gof_skip.pk_overlap <- function(fit) {
+  "the estimate has no model of the detections behind it, so there is no survey to simulate"
+}

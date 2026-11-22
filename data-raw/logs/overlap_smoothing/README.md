@@ -1,0 +1,22 @@
+# The smoothing of the overlap estimator
+
+Logs of how far `pk_fit_overlap()`'s large-sample estimator sits from the truth, on average,
+as its kernel is made sharper, and of the smoothing and the detections floor chosen from that.
+
+- **What produced these.** `data-raw/overlap_smoothing.R` simulates 1,000 surveys of each of
+  45 pairs of activity patterns at 100, 200 and 400 detections of each species, and estimates
+  every survey at four values of c, the multiplier of the kernel's concentration. It prints,
+  for each size and c, the pair with a true overlap from 0.4 to 0.8 whose mean estimate is
+  furthest from its truth, then the c and the floor that `recovery_smoothing_choose()` takes
+  from that table. It writes `research/recovery_smoothing.csv` and
+  `inst/vignette-data/smoothing_overlap.rds`, which the model's article reads.
+- **The question it answers.** Which smoothing puts the estimator's mean within the bar, and
+  from how many detections (peek#13). The patterns, the sizes, the values of c and the rule
+  were written before the first run.
+- **The filename.** `yyyymmdd_i<N>_overlap_smoothing_bias.txt`: the UTC date the run started,
+  the issue of the branch it was made on, the script, and the quantity it reports.
+- **Why they are kept.** Each is the contemporaneous record of a measurement: the commit it
+  ran at, the machine, and every number `research/recovery.md` states from it. They are
+  evidence, not leftovers.
+
+Naming: `yyyymmdd_i<N>_noun_verb-detail_target.ext` from 2026-11-22, the first file here.
