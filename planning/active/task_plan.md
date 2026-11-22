@@ -143,7 +143,7 @@ with its numbers; no limit moves.
 - [x] `R/recovery-removal.R`: `recovery_rule_removal`, the five designs from their `facts`, `recovery_gof_removal()`, `recovery_gof_sim_removal()`; `recovery_sources$removal` in `R/recovery.R`.
 - [x] `tests/testthat/test-recovery-removal.R`: the designs are the ones fixed here; every standard design meets the rule and every hard one breaks it; 1,000 seeded surveys a design, standard ones held to the bar (p absolute, N relative) with no error and at most 0.05 of fits flagged; each hard case asserts what its first run measures; the goodness-of-fit rejection rates. `test-recovery-bundle.R` holds three bundles.
 - [ ] Removal's rows in `data-raw/recovery_mutate.R` (rows naming `recovery-bundle` run after the logged run, which makes the bundle they need) (simulator, each likelihood term, the starts, the N interval's scale, the zero-catch rule, the boundary reach, the count bar, each sample-check row, the statistic, the designs, the history counts), run by id before the logged runs.
-- [ ] `/code-check` on the diff so far, and its fixes; `lintr` per file against `origin/main`; `devtools::check()`; `data-raw/bayesian_alignment_check.R`; `git merge origin/main` if it moved.
+- [ ] `/code-check` on the diff so far, and its fixes (done: three rounds, ended on an enumeration, `review-verdict.md`); `lintr` per file against `origin/main`; `devtools::check()`; `data-raw/bayesian_alignment_check.R`; `git merge origin/main` if it moved.
 
 ## Phase 8: The logged runs (on m4)
 
