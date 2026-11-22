@@ -16,6 +16,10 @@
 #' Each must be at least 1. Passing means the estimate exists, not that it is precise: see the
 #' interval for that.
 #'
+#' For an overlap fit ([pk_fit_overlap()]) the rows are `detections_a` and `detections_b`, the
+#' detections of each species, and each must be at least 50: below that the estimate rests on
+#' few detections, and on the estimator kept for small samples.
+#'
 #' @param fit A fit returned by a `pk_fit_*()` function.
 #'
 #' @return A data frame with one row per check and the columns of `fit$diagnostics`: `check`,

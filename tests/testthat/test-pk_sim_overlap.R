@@ -57,6 +57,18 @@ test_that("two peaks are drawn in the shares given", {
   expect_lt(abs(mean(x < pi) - 0.75), 4 * sqrt(0.75 * 0.25 / n))
 })
 
+test_that("each of two peaks is drawn at its own concentration", {
+  set.seed(5)
+  n <- 20000
+  # a sharp peak at 06:00 and a broad one at 18:00, half the detections each: the afternoon and
+  # evening hold half of the broad peak's own half-day share, and next to none of the sharp one
+  x <- pk_sim_overlap(n, 2, a = list(mu = c(pi / 2, 3 * pi / 2), kappa = c(60, 1), weight = c(0.5, 0.5)),
+                      b = list(mu = 0, kappa = 1))$a
+  broad <- stats::integrate(function(t) vm_by_hand(t, 3 * pi / 2, 1), pi, 2 * pi)$value
+  expect_lt(broad, 0.9)
+  expect_lt(abs(mean(x > pi) - 0.5 * broad), 4 * sqrt(0.25 / n))
+})
+
 test_that("the true overlap is the area under the lower of the two densities", {
   sim <- function(a, b) attr(pk_sim_overlap(2, 2, a, b), "truth")$overlap
   night <- list(mu = 0, kappa = 2)

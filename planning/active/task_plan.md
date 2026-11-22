@@ -214,9 +214,11 @@ goes to the owner with its numbers; no limit moves.
 ## Phase 3: The fit
 
 - [x] `data-raw/overlap_smoothing.R` by the rule above, run on m1 once the estimator's core exists and before any design is fixed; its log committed; c and the floor written into this file and #13's body; a test holds its bundle to the code by the digest, as the samples bundle is held.
-- [ ] `tests/testthat/test-pk_fit_overlap.R`, red first: the density by hand on three times; it integrates to 1 and wraps at midnight; the coefficient by hand; the small and large rule switches at the paper's count, on the smaller sample; the `estimates` row, `se` and the interval kept by decision 10; `nboot = 0`; the level; `fit$fitted`, `fit$n` (detections of each, resamples), `loglik` and `aic` `NA`; same seed, same interval; refusals (times outside 0 to 2π, a missing time, fewer than two detections, hours passed as radians where that can be told).
-- [ ] Oracles in the same file, each under `skip_if_not_installed()` only: the density against `activity::fitact()` at the same bandwidth, the bandwidth against `activity::bwcalc()`, the coefficient against `overlap::overlapEst()` for each estimator; tolerances stated from Phase 1's measurement, with the reason for any difference.
-- [ ] `R/pk_fit_overlap.R`: `overlap_data()`, `overlap_core()` (bandwidth, densities, coefficient, with the angles between detections computed once and reused by every resample), the bootstrap, and `pk_fit_overlap()` ending in `fit_checked()`. Backend peek. Roxygen in the order of removal's: what it estimates, the interval, the diagnostics, that it is an estimator judged by how it behaves over repeated surveys and not a model checked against the data.
+- [x] `tests/testthat/test-pk_fit_overlap.R`, red first: the density by hand on three times; it integrates to 1 and wraps at midnight; the coefficient by hand; the small and large rule switches at the paper's count, on the smaller sample; the `estimates` row, `se` and the interval kept by decision 10; `nboot = 0`; the level; `fit$fitted`, `fit$n` (detections of each, resamples), `loglik` and `aic` `NA`; same seed, same interval; refusals (times outside 0 to 2π, a missing time, fewer than two detections, hours passed as radians where that can be told).
+- [x] Oracles in the same file, each under `skip_if_not_installed()` only: the density against `activity::fitact()` at the same bandwidth, the bandwidth against `activity::bwcalc()`, the coefficient against `overlap::overlapEst()` for each estimator; tolerances stated from Phase 1's measurement, with the reason for any difference.
+- [x] `R/pk_fit_overlap.R`: `overlap_data()`, `overlap_core()` (bandwidth, densities, coefficient, with the angles between detections computed once and reused by every resample), the bootstrap, and `pk_fit_overlap()` ending in `fit_checked()`. Backend peek. Roxygen in the order of removal's: what it estimates, the interval, the diagnostics, that it is an estimator judged by how it behaves over repeated surveys and not a model checked against the data.
+
+(Phase 3 as landed: the density is computed as a trigonometric series, equal to the kernel sum to rounding, with a resample carried as weights; the concentration's roots are found by Newton's method with `uniroot()` behind it. Measured against the oracles in its tests: activity's density and overlap's to 1e-10, their bandwidths to 1e-4, overlap's two estimators to 1e-6 where it reads the density at the detections.)
 
 ## Phase 4: The shared pieces, model-neutral
 
@@ -230,16 +232,18 @@ goes to the owner with its numbers; no limit moves.
 
 ## Phase 5: The checks
 
-- [ ] Tests, red first: each sample-check row on a survey built to fail it and one built to pass; the goodness-of-fit row says it was not run and why; a fit of `few` fails the sample check and a fit of `night_dusk_100` passes every check that ran.
-- [ ] `diag_sample.pk_overlap` and `gof_skip.pk_overlap`, beside the fit function; `pk_diag_sample()` and `pk_diag_gof()` documentation gains the overlap paragraph.
+- [x] Tests, red first: each sample-check row on a survey built to fail it and one built to pass; the goodness-of-fit row says it was not run and why; a fit of `few` fails the sample check and a fit of `night_dusk_100` passes every check that ran.
+- [x] `diag_sample.pk_overlap` and `gof_skip.pk_overlap`, beside the fit function; `pk_diag_sample()` and `pk_diag_gof()` documentation gains the overlap paragraph.
 
 ## Phase 6: The designs, and recovery run live
 
-- [ ] `R/recovery-overlap.R`: `recovery_rule_overlap`, `recovery_in_rule_overlap()`, the six designs from their `facts` at 200 resamples; `recovery_sources$overlap` in `R/recovery.R`.
-- [ ] `tests/testthat/test-recovery-overlap.R`: the designs are the ones fixed here; each standard design meets the rule and each hard one breaks it; 1,000 seeded surveys a design, standard ones held to the bar with no error; each hard case asserts what its first run measures, with its margin. `test-recovery-bundle.R` holds four bundles.
+- [x] `R/recovery-overlap.R`: `recovery_rule_overlap`, `recovery_in_rule_overlap()`, the six designs from their `facts` at 200 resamples; `recovery_sources$overlap` in `R/recovery.R`.
+- [x] `tests/testthat/test-recovery-overlap.R`: the designs are the ones fixed here; each standard design meets the rule and each hard one breaks it; 1,000 seeded surveys a design, standard ones held to the bar with no error; each hard case asserts what its first run measures, with its margin. `test-recovery-bundle.R` holds four bundles.
 - [ ] Overlap's rows in `data-raw/recovery_mutate.R` (the sampler, the true overlap, the kernel, the wrap at midnight, the bandwidth, each estimator, the rule's switch, each interval end, the resample, the convergence reason, each sample-check row, the designs), run by id before the long runs.
 - [ ] From the review: a `data-raw/` script with a log and a bundle produces the interval's coverage numbers and the 200-against-999 comparison the research section and the article quote; `data-raw/recovery_run.R overlap` run at 20 surveys in a throwaway clone, so a mistake in its no-table branch shows in minutes; the recovery test file under ten minutes on m1, or the question returns to the owner; the live test's seed is not the logged run's. Rows naming `recovery-bundle` run after the logged run, which makes the bundle they need.
 - [ ] `/code-check branch` and its fixes; `lintr` per file against `origin/main`; `devtools::check()`; `data-raw/bayesian_alignment_check.R`; `git merge origin/main` if it moved.
+
+(Phase 6 as landed so far: nine designs, not six, by decision 19; the live file takes 712 s on m1, over the ten minutes the review's fold-in set, with the fit at about 0.08 s for 200 resamples at 400 detections. Kept at nine designs: the three below the floor are the counts the issue asks about. The fast tests of the designs and the rules are in `test-recovery-overlap-designs.R`, so only two mutation rows pay for the live file.)
 
 ## Phase 7: The logged runs (on m4)
 

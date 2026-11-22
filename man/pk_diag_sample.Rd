@@ -31,6 +31,10 @@ data says the species is ever missed or ever absent.
 
 Each must be at least 1. Passing means the estimate exists, not that it is precise: see the
 interval for that.
+
+For an overlap fit (\code{\link[=pk_fit_overlap]{pk_fit_overlap()}}) the rows are \code{detections_a} and \code{detections_b}, the
+detections of each species, and each must be at least 50: below that the estimate rests on
+few detections, and on the estimator kept for small samples.
 }
 \examples{
 \dontshow{if (requireNamespace("unmarked", quietly = TRUE)) withAutoprint(\{ # examplesIf}
