@@ -53,6 +53,8 @@ test_that("every standard design meets the rule, and every hard one breaks it", 
   expect_true(peek:::recovery_in_rule_removal(floor)[["catch"]])
   expect_false(peek:::recovery_in_rule_removal(utils::modifyList(floor, list(N = 38)))[["catch"]])
   expect_false(peek:::recovery_in_rule_removal(utils::modifyList(floor, list(sites = 29)))[["sites"]])
+  # a p that falls by pass breaks the rule even where every pass's p is inside 0.4 to 0.7
+  expect_false(peek:::recovery_in_rule_removal(utils::modifyList(floor, list(p = c(0.6, 0.5, 0.4))))[["p"]])
 })
 
 test_that("a design's survey is the one its facts describe, and its targets hold p and every site's abundance", {
@@ -121,7 +123,7 @@ test_that("capture that falls by pass: abundance runs low and p high, and no che
   skip_on_cran()
   r <- run_design("falling_p")
   s <- r$summary
-  # measured: abundance 12.5% below the truth, with intervals covering 0.848; p read as 0.680,
+  # measured: abundance 12.5% below the truth, with intervals covering 0.586; p read as 0.680,
   # above even the first pass's 0.6 (Peterson et al. 2004 report the same direction)
   abundance <- s[s$parameter == "N", ]
   expect_lt(abundance$bias / abundance$truth, -0.08)

@@ -125,7 +125,7 @@ stopifnot(
   or `r rule[["passes_high"]]` passes; and one capture probability, from `r pct(rule[["p_low"]])`
   to `r pct(rule[["p_high"]])`, for every pass. Capture probability averages
   `r pct(far_p$mean, 1)` at its farthest, where the truth is `r pct(far_p$truth, 1)`, and
-  abundance comes within `r pct(abs(far_n$bias / far_n$truth), 1)` of the truth on average. The
+  abundance comes within `r pct(abs(far_n$bias / far_n$truth), 2)` of the truth on average. The
   intervals, built to hold the truth in 95% of surveys, hold it in `r pct(cover_lo)` to
   `r pct(cover_hi)`.
 - **The other surveys tried show two ways it goes wrong.** With two passes, a capture

@@ -1244,7 +1244,8 @@ Written with the full mutation run (below, Phase 9 of #12).
 - **Real data.** Every survey here is simulated from the model that is then fitted, apart from
   the hard cases that break one assumption on purpose. Heterogeneity among sites, observers
   who differ, and detections that are not independent are not here.
-- **Depletion.** `falling_p` is detection that differs by pass. It has no abundance and no
-  dependence between passes, so it does not answer whether occupancy can be fitted to
-  electrofishing passes; #12's simulator has abundance.
+- **Depletion.** Occupancy's `falling_p` is detection that differs by pass. It has no abundance
+  and no dependence between passes, so it does not answer whether occupancy can be fitted to
+  electrofishing passes; removal's simulator has abundance, and its own `falling_p` is the
+  depletion case ("Removal", above).
 - **Bayesian fits.** None is taken. The convergence checks here are for an optimiser.

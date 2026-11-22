@@ -2230,7 +2230,10 @@ mutations <- list(
   ),
   list(
     id = "rem-rule-one-p", what = "a p that falls by pass read as one p", file = "R/recovery-removal.R",
-    edits = list(c("p = length(facts$p) == 1 && facts$p >= rule", "p = all(facts$p >= rule")),
+    edits = list(c(
+      "p = length(facts$p) == 1 && facts$p >= rule[[\"p_low\"]] && facts$p <= rule[[\"p_high\"]]",
+      "p = all(facts$p >= rule[[\"p_low\"]] & facts$p <= rule[[\"p_high\"]])"
+    )),
     tests = "recovery-removal"
   ),
   list(
@@ -3001,6 +3004,14 @@ main <- function() {
       if (!is.character(e) || length(e) != 2 || anyNA(e)) stop("mutation ", m$id, ": an edit is not two strings")
       n <- count_fixed(text, e[1])
       if (n != 1) stop("mutation ", m$id, ": its source is found ", n, " times in ", m$file, ", not once")
+    }
+    # and the planted file still parses, so a row is noticed by the tests and not by a file R
+    # cannot read (a parenthesis a replacement opens and never closes reads as noticed)
+    if (grepl("[.][rR]$", m$file)) {
+      for (e in m$edits) text <- sub(e[1], e[2], text, fixed = TRUE)
+      if (inherits(tryCatch(parse(text = text, keep.source = FALSE), error = function(err) err), "error")) {
+        stop("mutation ", m$id, ": ", m$file, " does not parse with the mutation applied")
+      }
     }
   }
 
