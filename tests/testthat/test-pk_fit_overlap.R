@@ -156,21 +156,22 @@ test_that("with 50 or more of each it is read at the detections, each species' s
   expect_false(isTRUE(all.equal(delta4_by_hand(y$a, y$b), delta1_by_hand(y$a, y$b), tolerance = 1e-4)))
 })
 
-test_that("the overlap is the same whichever species is called a, and wherever the day is taken to start", {
+test_that("the overlap is the same whichever species is called a; read at the detections, wherever the day starts", {
   turn <- function(y, by) pk_fit_overlap((y$a + by) %% (2 * pi), (y$b + by) %% (2 * pi), nboot = 0)$estimates$estimate
   # read at the detections, it does not know where midnight is
   y <- survey(90, 105, seed = 6)
   one <- pk_fit_overlap(y$a, y$b, nboot = 0)$estimates$estimate
   expect_equal(pk_fit_overlap(y$b, y$a, nboot = 0)$estimates$estimate, one, tolerance = 1e-10)
   expect_equal(turn(y, 2.3), one, tolerance = 1e-10)
-  # summed on 512 times of day, it is the same for a turn of whole steps of that grid; any
-  # other turn moves the grid against the detections, here in the sixth decimal, and by up to
-  # a few parts in 10,000 where detections are few and sharp
+  # summed on 512 times of day, it is the same for a turn of whole steps of that grid. Any
+  # other turn moves the grid against the detections and the estimate with it: on this survey,
+  # by less than 1 part in 100,000 (research/recovery.md has how far it moves on others)
   y <- survey(30, 45, seed = 6)
   one <- pk_fit_overlap(y$a, y$b, nboot = 0)$estimates$estimate
   expect_equal(pk_fit_overlap(y$b, y$a, nboot = 0)$estimates$estimate, one, tolerance = 1e-10)
   expect_equal(turn(y, 100 * 2 * pi / 512), one, tolerance = 1e-10)
-  expect_equal(turn(y, 2.3), one, tolerance = 1e-4)
+  expect_equal(turn(y, 2.3), one, tolerance = 1e-5)
+  expect_false(isTRUE(all.equal(turn(y, 2.3), one, tolerance = 1e-10)))
 })
 
 test_that("a species set against itself overlaps wholly, and two that never meet not at all", {

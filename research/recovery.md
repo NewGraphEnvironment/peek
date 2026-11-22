@@ -1311,8 +1311,12 @@ It is held three ways in `tests/testthat/test-pk_fit_overlap.R`:
 - **By hand:** the density, the concentration, both estimators and a resample are written out
   again by the kernel sum and R's own root-finder, and equal the package's to 1e-8 or better.
   The overlap is the same whichever species is called `a`; Δ̂4 is the same wherever the day is
-  taken to start, and Δ̂1 for a turn of whole steps of its grid, moving in the sixth decimal
-  for any other.
+  taken to start, and Δ̂1 for a turn of whole steps of its grid. Any other turn moves the grid
+  against the detections and Δ̂1 with it: by less than 1 part in 100,000 on the test's survey
+  of 30 and 45 detections, which the test holds, and over 40 surveys and five turns each (code
+  review round 5, `planning/archive`, issue 13) by up to 3.2e-5 on such surveys and up to
+  0.0046 on 10 and 12 detections of concentration 300. That is the grid's error; the estimate's
+  own standard deviation over 200 surveys of the last kind is 0.13.
 - **activity 1.3.4:** the density equals `dvmkern()`'s at the same concentration to 1e-10, and
   the concentration over c equals `bwcalc()` to 1e-4. The difference is its root-finder, which
   stops sooner.
