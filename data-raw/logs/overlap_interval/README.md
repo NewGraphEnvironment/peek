@@ -19,3 +19,7 @@ the truth, on the standard designs, and of the one kept.
   evidence, not leftovers.
 
 Naming: `yyyymmdd_i<N>_noun_verb-detail_target.ext` from 2026-11-22, the first file here.
+
+A sequence segment (`_02_`) tells the runs of one day apart: `20261122_i13_` is the run on the
+Apple M1 Max that chose the interval, and `20261122_i13_02_` the one made again on the Apple
+M4 Max, with the final code, that the bundle is from. Both chose the same.
