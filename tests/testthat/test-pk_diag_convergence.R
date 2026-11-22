@@ -56,3 +56,20 @@ test_that("only a fit is accepted", {
   expect_error(pk_diag_convergence(list(model = "occupancy")), "pk_fit_")
   expect_error(pk_diag_convergence(matrix(0, 2, 2)), "pk_fit_")
 })
+
+test_that("a fit with no optimiser has the three rows, not run, each saying why", {
+  d <- pk_diag_convergence(fit_bare())
+  expect_named(d, diag_cols)
+  expect_identical(d$check, c("optimiser", "hessian", "standard_errors"))
+  expect_identical(d$pass, rep(NA, 3))
+  expect_identical(d$value, rep(NA_real_, 3))
+  expect_identical(d$limit, c(0, 1e-6, 0))
+  expect_identical(d$note, rep("not run: the estimator has no optimiser", 3))
+  # the reason is the fit's own, and a fit with an optimiser is read as before
+  other <- fit_bare()
+  other$convergence$none <- "nothing was searched"
+  expect_identical(pk_diag_convergence(other)$note, rep("not run: nothing was searched", 3))
+  searched <- fit_bare()
+  searched$convergence <- list(code = 0L, hessian = matrix(2, 1, 1), warnings = character())
+  expect_identical(pk_diag_convergence(searched)$pass, c(TRUE, TRUE, TRUE))
+})

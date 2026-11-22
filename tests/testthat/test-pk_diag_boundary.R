@@ -203,3 +203,13 @@ test_that("for detection, a covariate's value at a visit not made is never read"
   expect_true(is.na(d$value[3]))
   expect_identical(d$pass[3], TRUE)
 })
+
+test_that("a fit with no parameter that has a design has no boundary row, and stops nothing", {
+  d <- pk_diag_boundary(fit_bare())
+  expect_named(d, diag_cols)
+  expect_identical(nrow(d), 0L)
+  # an estimate at 1 with no design is not a probability a search stopped at
+  at_one <- fit_bare()
+  at_one$estimates$estimate <- 1
+  expect_identical(nrow(pk_diag_boundary(at_one)), 0L)
+})

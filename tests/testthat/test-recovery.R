@@ -323,3 +323,17 @@ test_that("a library under a home directory is recorded from ~, and any other pa
   expect_identical(peek:::home_tilde(NA_character_, home = "/Users/someone"), NA_character_)
   expect_identical(peek:::home_tilde("/usr/lib/libblas.so", home = ""), "/usr/lib/libblas.so")
 })
+
+test_that("a model has goodness-of-fit scenarios and a statistic, or is named as having no check", {
+  no_gof <- peek:::recovery_no_gof
+  expect_type(no_gof, "character")
+  ns <- asNamespace("peek")
+  for (model in names(peek:::recovery_sources)) {
+    has <- c(
+      scenarios = exists(paste0("recovery_gof_", model), ns, mode = "function"),
+      simulator = exists(paste0("recovery_gof_sim_", model), ns, mode = "function"),
+      statistic = !is.null(utils::getS3method("gof_statistic", paste0("pk_", model), optional = TRUE, envir = ns))
+    )
+    expect_identical(unname(has), rep(!model %in% no_gof, 3), info = model)
+  }
+})

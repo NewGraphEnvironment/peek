@@ -28,6 +28,9 @@ direction, and a standard error on the logit scale would be in the hundreds or m
 \item \code{standard_errors}: the number of coefficients whose standard error is missing or not
 finite, which must be 0.
 }
+
+A fit that searched for nothing has no optimiser to check: \code{\link[=pk_fit_overlap]{pk_fit_overlap()}} computes its
+estimate from the data directly. Its three rows are there, not run, and each \code{note} says why.
 }
 \examples{
 \dontshow{if (requireNamespace("unmarked", quietly = TRUE)) withAutoprint(\{ # examplesIf}

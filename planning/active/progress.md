@@ -23,3 +23,13 @@
 
 - Completed: `pk_sim_overlap()` with its tests, red first (56 expectations).
 - Commits: `9a11754`.
+
+## Phase 4, 2026-11-22 (before Phase 3, as the review's ordering finding asked)
+
+- Completed: a fit with no optimiser has convergence rows that are not run and say why; a fit
+  with no design has no boundary row (it raised) and a `predict()` that says so; the models
+  with no goodness-of-fit check are named once (`recovery_no_gof`), read by the logged-run
+  script, the fingerprint and the bundle test; the merge script takes overlap's clone.
+- The owner's answers (by question): tune the smoothing by a logged run with its rule written
+  first (decision 16); switch at 50 (17); the split issue filed as #55 (18).
+- Next: the fit (`pk_fit_overlap()`), then `data-raw/overlap_smoothing.R` by the written rule.

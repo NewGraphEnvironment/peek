@@ -179,11 +179,13 @@ goes to the owner with its numbers; no limit moves.
 
 ## Phase 4: The shared pieces, model-neutral
 
-- [ ] Tests, red first: `pk_diag_convergence()` gives three "not run" rows, each with the reason, for a fit that says it has no optimiser, and the rows it gave before for every other fit; `fit_checked()` and `print()` on a fit with no design, no coefficient and no likelihood; occupancy, multi-scale and removal fits give the same estimates and diagnostics as before (`helper-fits.R`).
-- [ ] `R/pk_diag_convergence.R` and `R/fit-object.R` (the documentation of `loglik`, `aic` and `predict()` says what a model with no likelihood has).
-- [ ] From the review (`review-13.md`): `pk_diag_boundary()` returns no row for a fit with no design, where it stopped; `predict()` on such a fit says there is nothing to predict; the models with no goodness-of-fit check are written once in `R/recovery.R`, and the script and the bundle test read that, so a model not named there is still held to its table; `data-raw/recovery_run-merge.R` takes overlap's clone; the pages of `pk_diag_boundary()`, `pk_diag_convergence()` and `pk_fit` that say every estimate is a probability with a Wald interval are reworded. The script's no-table branch is shown red by hand.
-- [ ] `data-raw/recovery_run.R`: a model with no `recovery_gof_<model>()` has no goodness-of-fit table, said in the log as the starts are; `tests/testthat/test-recovery-bundle.R` and `data-raw/recovery_tables.R` take a bundle with none. (The version line stays as it is: review, Scope 2.)
-- [ ] Re-point the mutation rows and the alignment check's rows that cite a line this phase moves; run those rows by id; `research/bayesian_alignment.md` follows.
+- [x] Tests, red first: `pk_diag_convergence()` gives three "not run" rows, each with the reason, for a fit that says it has no optimiser, and the rows it gave before for every other fit; `fit_checked()` and `print()` on a fit with no design, no coefficient and no likelihood; occupancy, multi-scale and removal fits give the same estimates and diagnostics as before (`helper-fits.R`).
+- [x] `R/pk_diag_convergence.R` and `R/fit-object.R` (the documentation of `loglik`, `aic` and `predict()` says what a model with no likelihood has).
+- [x] From the review (`review-13.md`): `pk_diag_boundary()` returns no row for a fit with no design, where it stopped; `predict()` on such a fit says there is nothing to predict; the models with no goodness-of-fit check are written once in `R/recovery.R`, and the script and the bundle test read that, so a model not named there is still held to its table; `data-raw/recovery_run-merge.R` takes overlap's clone; the pages of `pk_diag_boundary()`, `pk_diag_convergence()` and `pk_fit` that say every estimate is a probability with a Wald interval are reworded. The script's no-table branch is shown red by hand.
+- [x] `data-raw/recovery_run.R`: a model with no `recovery_gof_<model>()` has no goodness-of-fit table, said in the log as the starts are; `tests/testthat/test-recovery-bundle.R` and `data-raw/recovery_tables.R` take a bundle with none. (The version line stays as it is: review, Scope 2.)
+- [x] Re-point the mutation rows and the alignment check's rows that cite a line this phase moves; run those rows by id; `research/bayesian_alignment.md` follows.
+
+(Phase 4 as landed, 2026-11-22: `fit_checked()` on a fit with no design is tested through `pk_fit_overlap()` in Phase 3, and the script's no-table branch is shown red by hand in Phase 6, when overlap has designs to run. No mutation row cited a line that moved; thirteen alignment rows did and were re-pointed, and the check passes. The suite is 2,701 passes and 7 failures, all the bundle tests that wait for Phase 7's rebuild.)
 
 ## Phase 5: The checks
 

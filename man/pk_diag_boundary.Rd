@@ -12,9 +12,10 @@ pk_diag_boundary(fit, distance = 0.01)
 \item{distance}{How close to 0 or 1 counts as on the boundary. Default 0.01.}
 }
 \value{
-A data frame with one \code{boundary} row per parameter, then one \code{boundary_fitted} row
-per parameter with a covariate, and the columns of \code{fit$diagnostics}: \code{check},
-\code{parameter}, \code{value}, \code{limit}, \code{pass} and \code{note}.
+A data frame with one \code{boundary} row per parameter that has a design, then one
+\code{boundary_fitted} row per parameter with a covariate, and the columns of
+\code{fit$diagnostics}: \code{check}, \code{parameter}, \code{value}, \code{limit}, \code{pass} and \code{note}. It has no
+rows for a fit with no such parameter.
 }
 \description{
 An estimated probability of almost exactly 0 or 1 is usually the data running out, not a
@@ -25,9 +26,11 @@ its search stopped, not a measurement, and this check flags it.
 \details{
 The check has two kinds of row:
 \itemize{
-\item \code{boundary}, one per probability in \code{fit$estimates}: a row whose parameter has a design,
-which in every model so far is each row but abundance. The value is the estimate's
-distance to the nearer of 0 and 1, and the row fails when that is below \code{distance}.
+\item \code{boundary}, one per probability in \code{fit$estimates} that a search could have stopped at: a
+row whose parameter has a design. Abundance has none, and neither has the overlap of
+\code{\link[=pk_fit_overlap]{pk_fit_overlap()}}, which is computed from the data with no search, so a fit of that kind
+has no row here. The value is the estimate's distance to the nearer of 0 and 1, and the
+row fails when that is below \code{distance}.
 \item \code{boundary_fitted}, one per parameter whose formula has a covariate. It reads every fitted
 value of the parameter: each site's occupancy, each visit's detection. Among those within
 \code{distance} of 0 or 1, the value is the smallest ratio of the fitted logit to its standard

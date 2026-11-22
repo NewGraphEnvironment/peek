@@ -2,16 +2,21 @@
 # checkout's research/ (peek#12).
 #
 # Usage, from the package root, with each clone's research/recovery*.csv copied into
-# <dir>/occ/, <dir>/ms/ and <dir>/rem/:
+# <dir>/occ/, <dir>/ms/, <dir>/rem/ and <dir>/ovl/:
 #   Rscript data-raw/recovery_run-merge.R <dir>
+# A model whose directory is not there is left as the checkout has it, and said.
 #
 # The logged runs write their model's rows into the same CSVs, so runs made at once in one
 # checkout would race. Made in separate clones, each clone's rows for its own model are put
 # here by data-raw/recovery_run.R's own rule, in the order the runs would have gone one after
 # another. recovery_tables.R then holds each bundle to its rows.
-args <- commandArgs(TRUE)  # the directory holding occ/, ms/, rem/ copies of research/
+args <- commandArgs(TRUE)  # the directory holding occ/, ms/, rem/, ovl/ copies of research/
 src <- args[1]
-runs <- c(occupancy = "occ", multiscale = "ms", removal = "rem")
+runs <- c(occupancy = "occ", multiscale = "ms", removal = "rem", overlap = "ovl")
+there <- dir.exists(file.path(src, runs))
+if (!any(there)) stop("no clone's research/ under ", src, ": expected ", paste(runs, collapse = ", "))
+for (model in names(runs)[!there]) cat("no", runs[[model]], "under", src, ":", model, "left as it is\n")
+runs <- runs[there]
 files <- c("recovery_designs.csv", "recovery.csv", "recovery_flags.csv", "recovery_gof.csv",
            "recovery_starts.csv", "recovery_states.csv")
 read <- function(path) utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("NA", ""))

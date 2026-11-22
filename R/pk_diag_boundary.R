@@ -7,9 +7,11 @@
 #'
 #' The check has two kinds of row:
 #'
-#' - `boundary`, one per probability in `fit$estimates`: a row whose parameter has a design,
-#'   which in every model so far is each row but abundance. The value is the estimate's
-#'   distance to the nearer of 0 and 1, and the row fails when that is below `distance`.
+#' - `boundary`, one per probability in `fit$estimates` that a search could have stopped at: a
+#'   row whose parameter has a design. Abundance has none, and neither has the overlap of
+#'   [pk_fit_overlap()], which is computed from the data with no search, so a fit of that kind
+#'   has no row here. The value is the estimate's distance to the nearer of 0 and 1, and the
+#'   row fails when that is below `distance`.
 #' - `boundary_fitted`, one per parameter whose formula has a covariate. It reads every fitted
 #'   value of the parameter: each site's occupancy, each visit's detection. Among those within
 #'   `distance` of 0 or 1, the value is the smallest ratio of the fitted logit to its standard
@@ -49,9 +51,10 @@
 #' @param fit A fit returned by a `pk_fit_*()` function.
 #' @param distance How close to 0 or 1 counts as on the boundary. Default 0.01.
 #'
-#' @return A data frame with one `boundary` row per parameter, then one `boundary_fitted` row
-#'   per parameter with a covariate, and the columns of `fit$diagnostics`: `check`,
-#'   `parameter`, `value`, `limit`, `pass` and `note`.
+#' @return A data frame with one `boundary` row per parameter that has a design, then one
+#'   `boundary_fitted` row per parameter with a covariate, and the columns of
+#'   `fit$diagnostics`: `check`, `parameter`, `value`, `limit`, `pass` and `note`. It has no
+#'   rows for a fit with no such parameter.
 #'
 #' @references
 #' Albert, A. and Anderson, J. A. (1984). On the existence of maximum likelihood estimates in
@@ -85,6 +88,8 @@ pk_diag_boundary <- function(fit, distance = 0.01) {
   chk::chk_range(distance, c(0, 0.5))
   # Only a probability has 0 and 1 to sit on: the rows of parameters with a design.
   probability <- fit$estimates[fit$estimates$parameter %in% names(fit$designs), , drop = FALSE]
+  # A fit with no such row searched for nothing, so nothing of it can sit where a search stopped.
+  if (!nrow(probability)) return(diagnostics_empty())
   est <- probability$estimate
   value <- pmin(est, 1 - est)
   rows <- diagnostics_row(

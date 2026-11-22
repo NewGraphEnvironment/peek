@@ -11,7 +11,8 @@
 #   research/recovery.csv        one row per model, design and quantity: bias, coverage, counts
 #   research/recovery_flags.csv  the share of fits each check failed, per design
 #   research/recovery_designs.csv  each design: standard or hard, and what survey it is
-#   research/recovery_gof.csv    how often the goodness-of-fit check rejects, per scenario
+#   research/recovery_gof.csv    how often the goodness-of-fit check rejects, per scenario, for
+#                                a model that has the check
 #   research/recovery_starts.csv how often the fit kept came from the start taken from the data
 #   research/recovery_states.csv the probability that a site with no detection holds the
 #                                species: its bias, coverage and calibration, per design
@@ -145,10 +146,13 @@ if (!is.null(states)) {
 # A fit whose check was not run has no p-value (a survey that stops at a detection, peek#21).
 # The rates are over the surveys the check ran on, counted in `ran`, and a scenario it ran on
 # none of has no rate: not a rate of 0, which would read as a check that ran and never rejected.
-gof_scenarios <- get(paste0("recovery_gof_", model), ns)()
-gof_simulate <- get(paste0("recovery_gof_sim_", model), ns)
+# A model with no check (`recovery_no_gof`, R/recovery.R) has no scenarios, and no table.
+has_gof <- !model %in% get("recovery_no_gof", ns)
+gof_scenarios <- if (has_gof) get(paste0("recovery_gof_", model), ns)()
+gof_simulate <- if (has_gof) get(paste0("recovery_gof_sim_", model), ns)
 fit_model <- get(paste0("pk_fit_", model), ns)
 set.seed(seed)
+if (!has_gof) cat("\nthe model has no goodness-of-fit check: there is no model to simulate a survey from\n")
 gof <- do.call(rbind, lapply(names(gof_scenarios), function(k) {
   s <- gof_scenarios[[k]]
   t0 <- Sys.time()
@@ -239,7 +243,7 @@ keep_others(file.path("research", "recovery_designs.csv"), data.frame(
 ))
 keep_others(file.path("research", "recovery.csv"), round_cols(summary))
 keep_others(file.path("research", "recovery_flags.csv"), round_cols(flags))
-keep_others(file.path("research", "recovery_gof.csv"), round_cols(gof))
+if (!is.null(gof)) keep_others(file.path("research", "recovery_gof.csv"), round_cols(gof))
 if (!is.null(starts)) keep_others(file.path("research", "recovery_starts.csv"), round_cols(starts))
 if (!is.null(states)) keep_others(file.path("research", "recovery_states.csv"), round_cols(states))
 

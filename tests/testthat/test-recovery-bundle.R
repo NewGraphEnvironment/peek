@@ -78,13 +78,18 @@ for (model in models) {
     expect_identical(bundle$bar, peek:::recovery_bar)
     expect_identical(bundle$bar_count, peek:::recovery_bar_count)
     expect_identical(bundle$rule, get(paste0("recovery_rule_", model), asNamespace("peek")))
+    # a model named as having no goodness-of-fit check has no scenarios and no table; every
+    # other model is held to both, so a table that went missing is not one that was never due
+    no_gof <- model %in% peek:::recovery_no_gof
+    expect_identical(is.null(bundle$gof), no_gof)
+    expect_identical(is.null(bundle$gof_scenarios), no_gof)
     # the goodness-of-fit scenarios the bundle's table was measured on are the package's, whole
-    scenarios <- get(paste0("recovery_gof_", model), asNamespace("peek"))()
+    scenarios <- if (!no_gof) get(paste0("recovery_gof_", model), asNamespace("peek"))()
     expect_identical(bundle$gof_scenarios, scenarios)
     expect_identical(bundle$gof$scenario, names(scenarios))
     # each number of a scenario is a column of the table; one with several values in any
     # scenario is written as text in all of them
-    for (field in names(scenarios[[1]])) {
+    for (field in if (no_gof) character() else names(scenarios[[1]])) {
       values <- lapply(scenarios, function(s) s[[field]])
       shown <- if (any(lengths(values) > 1)) {
         vapply(values, function(v) paste(format(v, trim = TRUE), collapse = ", "), "")
@@ -95,9 +100,11 @@ for (model in models) {
     }
     # the check ran on every survey of a scenario, or, where the survey stops at a detection, on
     # none, and a scenario it did not run on has no rate (peek#21)
-    expect_identical(bundle$gof$ran, ifelse(bundle$gof$stop, 0L, bundle$gof$datasets))
-    expect_identical(is.na(bundle$gof$rejected), bundle$gof$stop)
-    expect_identical(is.na(bundle$gof$median_p), bundle$gof$stop)
+    if (!no_gof) {
+      expect_identical(bundle$gof$ran, ifelse(bundle$gof$stop, 0L, bundle$gof$datasets))
+      expect_identical(is.na(bundle$gof$rejected), bundle$gof$stop)
+      expect_identical(is.na(bundle$gof$median_p), bundle$gof$stop)
+    }
     now <- peek:::recovery_fingerprint(model)
     then <- bundle$fingerprint
     expect_named(then, c("summary", "flags", "states", "diagnostics", "statistic", "gof"))
@@ -117,13 +124,20 @@ for (model in models) {
     }
     expect_equal(now$states, then$states, tolerance = 1e-4)
     expect_equal(now$diagnostics, then$diagnostics, tolerance = 1e-4)
-    expect_equal(now$gof[c("check", "value", "limit", "pass")], then$gof[c("check", "value", "limit", "pass")],
-                 tolerance = 1e-8)
-    expect_identical(nrow(then$gof), 1L)
-    expect_false(is.na(then$gof$value))
-    # the statistic itself, since the p-value above is only its rank among 19 simulated surveys
-    expect_true(is.numeric(then$statistic) && length(then$statistic) == 1 && is.finite(then$statistic))
-    expect_equal(now$statistic, then$statistic, tolerance = 1e-6)
+    if (no_gof) {
+      expect_null(then$gof)
+      expect_null(then$statistic)
+      expect_null(now$gof)
+      expect_null(now$statistic)
+    } else {
+      expect_equal(now$gof[c("check", "value", "limit", "pass")], then$gof[c("check", "value", "limit", "pass")],
+                   tolerance = 1e-8)
+      expect_identical(nrow(then$gof), 1L)
+      expect_false(is.na(then$gof$value))
+      # the statistic itself, since the p-value above is only its rank among 19 simulated surveys
+      expect_true(is.numeric(then$statistic) && length(then$statistic) == 1 && is.finite(then$statistic))
+      expect_equal(now$statistic, then$statistic, tolerance = 1e-6)
+    }
     expect_identical(bundle$facts, lapply(designs, function(d) d$facts))
   })
 }

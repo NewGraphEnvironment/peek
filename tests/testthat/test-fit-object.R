@@ -157,3 +157,20 @@ test_that("a fit carries its unseen states as a named list of tables", {
     expect_true(all(c("estimate", "se", "lower", "upper") %in% names(s)))
   }
 })
+
+test_that("predict() on a fit with no design says there is nothing to predict", {
+  expect_error(predict(fit_bare()), "nothing to predict", fixed = TRUE)
+  expect_error(predict(fit_bare(), data.frame(x = 1)), "nothing to predict", fixed = TRUE)
+  expect_error(predict(fit_bare(), parameter = "overlap"), "nothing to predict", fixed = TRUE)
+})
+
+test_that("printing a fit with no design, coefficient or likelihood shows its estimate and its checks", {
+  fit <- fit_bare()
+  fit$diagnostics <- rbind(pk_diag_convergence(fit), pk_diag_boundary(fit))
+  out <- capture.output(print(fit))
+  expect_match(out[1], "<pk_fit> bare", fixed = TRUE)
+  expect_true(any(grepl("100 detections a, 80 detections b", out, fixed = TRUE)))
+  expect_true(any(grepl("overlap", out, fixed = TRUE)))
+  expect_true(any(grepl("3 checks not run", out, fixed = TRUE)))
+  expect_true(any(grepl("not run: the estimator has no optimiser", out, fixed = TRUE)))
+})
