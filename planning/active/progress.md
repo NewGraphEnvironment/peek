@@ -41,3 +41,13 @@
   one pair of 25. The owner was told the result and the alternative not taken.
 - Commits: `061330f` (the fit and the script), this one (the log, the CSV, the bundle, the designs).
 - Next: set c, write the designs and their live test, the mutation rows.
+
+## Phases 3, 5 and most of 6, 2026-11-22
+
+- Completed: `pk_fit_overlap()` and its checks (147 expectations, both oracles); c = 1.5 set;
+  nine designs and their live test; the interval switched by decision 10's rule to the moved
+  percentile (decision 20); 68 mutation rows; `data-raw/overlap_interval.R` with its rule and
+  bundle tests; the logged-run script's new branch shown both ways by hand.
+- Commits: `061330f`, `f6ccbd1`, `a40b262`, `4e68b90`, `039a4a6`, `391d72a`.
+- Running: the interval run (2,000 surveys a standard design) and 64 mutation rows by id.
+- Next: read both; `/code-check branch`; lintr, `devtools::check()`, the alignment check; then m4.

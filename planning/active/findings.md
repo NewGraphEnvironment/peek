@@ -171,9 +171,64 @@ resamples' bias has the estimator's sign (+0.043 where the estimator is +0.031 h
 the corrected estimate over-corrects (−0.011 at 100, −0.016 at 200 on `night` × `dusk`), its
 spread is 12 to 35% wider, and its basic interval covers 0.84 to 0.91. Not better; not pursued.
 
+## The smoothing run, the designs' first run and the interval (2026-11-22)
+
+**The smoothing run** (`data-raw/logs/overlap_smoothing/20261122_i13_*`, commit `061330f`, m1,
+12 minutes): 25 of the 45 pairs have a true overlap from 0.4 to 0.8. The worst pair in range,
+by detections of each species and c:
+
+| detections | c = 1 | c = 1.25 | c = 1.5 | c = 2 |
+|---|---|---|---|---|
+| 100 | 0.0292 | 0.0365 | 0.0423 | 0.0515 |
+| 200 | 0.0253 | 0.0229 | 0.0270 | 0.0334 |
+| 400 | 0.0206 | 0.0155 | 0.0131 | 0.0174 |
+
+At 100 and 200 the worst pair is `dusk_even` × `dusk_wide` (0.794, two peaks each), low at
+every c but the paper's at 200, where `night_2` × `dusk_uneven` (0.477) is 0.0253 high. The
+rule's choice: c = 1.5 and a floor of 400 (7.8 MCSE inside). With the range cut at 0.75, c = 1.5
+is inside at 200 (worst 0.0158); not taken (decision 19).
+
+**The designs' first run** (1,000 surveys, seed 20261123, 200 resamples, c = 1.5; scratchpad
+`first_*.txt`, `iv_*.txt`):
+
+| design | truth | bias (MCSE) | percentile | basic | moved |
+|---|---|---|---|---|---|
+| `one_two_peaks` | 0.5155 | +0.0116 (0.0009) | 0.936 | 0.892 | 0.917 |
+| `shifted` | 0.6494 | +0.0066 (0.0010) | 0.935 | 0.892 | 0.928 |
+| `unequal` | 0.4769 | +0.0106 (0.0008) | 0.932 | 0.897 | 0.923 |
+| `high_end` | 0.7941 | −0.0143 (0.0009) | 0.814 | 0.924 | 0.921 |
+| `few` | 0.5155 | +0.0189 (0.0031) | 0.924 | 0.796 | 0.916 |
+| `hundred` | 0.7941 | −0.0414 (0.0016) | 0.649 | 0.881 | 0.872 |
+| `two_hundred` | 0.7941 | −0.0248 (0.0012) | 0.762 | 0.896 | 0.901 |
+| `sharp_peaks` | 0.2205 | +0.0085 (0.0006) | 0.936 | 0.899 | 0.914 |
+| `identical` | 1 | −0.0663 (0.0006) | 0.000 | 0.661 | 0.006 |
+
+The resamples' own bias is negative on every design (−0.003 to −0.055): a resample repeats
+detections, so its two densities are rougher and overlap less. Where the estimator itself
+runs low (the top of the range) the percentile interval is low twice over, and the move puts
+it back; where the estimator runs high the move costs one to two points of coverage. By
+decision 10's rule the moved percentile is kept (decision 20). A logit-scale version of it
+covered no better (0.899 at `high_end`) and is not a candidate.
+
+**The live test file** takes 712 s on m1. A fit of 200 resamples takes 0.04 to 0.11 s: the
+matrix products are about a quarter of it, the Bessel functions a fifth.
+
+**The logged-run script's branch for a model with no goodness-of-fit check, shown both ways by
+hand** in a throwaway clone at `391d72a`, with the refusal after a missed bar switched off in a
+copy so the branch after it is reached at 30 surveys: with `overlap` named in
+`recovery_no_gof` it prints "the model has no goodness-of-fit check", writes overlap's rows to
+`recovery.csv`, `recovery_designs.csv` and `recovery_flags.csv`, none to `recovery_gof.csv`,
+and a bundle whose `gof`, `gof_scenarios` and fingerprint statistic are `NULL`; with nothing
+named it stops at "object 'recovery_gof_overlap' not found" and writes nothing. The same clone
+at 200 surveys of the logged run's seed was refused, as it should be: `unequal` covered 0.890
+and `high_end` 0.885, each within one Monte Carlo error (0.022) of what 1,000 surveys of
+another seed gave.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | `besselI(1e6, 0, expon.scaled = TRUE)` is 0, so a density at that concentration is `NaN` and an `if` on it stops | The simulator refuses a pattern whose density does not sum to 1 on the grid |
 | The series form was slower than the kernel sum (2.3 s a fit) | Subsetting the rows of the cosine matrix copies it each resample: lay the coefficients out at full length and multiply the whole matrix |
+| A hard case's assertion set at the margin its first run measured (`two_hundred`: 4.0 MCSE past the bar, asserted as more than 4) failed on the next run of the same seed by 6e-6 | Assert well inside what was measured: 2 MCSE past the bar |
+| `overlap_kernels()` took one species' moments before the other species' kernel grew the basis, so the two had different lengths | Find both concentrations first, grow once, then take the moments; caught by the by-hand tests |
