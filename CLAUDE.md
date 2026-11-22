@@ -9,7 +9,7 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
 **Repository:** NewGraphEnvironment/peek
 **Primary Language:** R
 
-- Three models are built. Single-season occupancy (peek#3), as `pk_sim_occupancy()`,
+- Three models and one estimator are built. Single-season occupancy (peek#3), as `pk_sim_occupancy()`,
   `pk_fit_occupancy()` and four `pk_diag_*()` checks, set the pattern every later model
   follows (Working Conventions, below). Multi-scale occupancy (peek#11), as
   `pk_sim_multiscale()` and `pk_fit_multiscale()`, is the first to repeat it, and the first
@@ -17,8 +17,12 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   Removal (peek#12), as `pk_sim_removal()` and `pk_fit_removal()`, is the first with a count
   among its estimates: abundance at each site sits in `fit$estimates` beside `p`, and the
   recovery bar holds a count to 5% of its truth by a target's `scale`.
+  Activity overlap (peek#13), as `pk_sim_overlap()` and `pk_fit_overlap()`, is the first with
+  no model behind it: a kernel estimate with a bootstrap interval and no likelihood, design or
+  goodness-of-fit check, whose smoothing, detections floor and interval were each chosen by a
+  rule written before its run.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The rest is
-  in this repo's open issues: two more models (peek#13, peek#14), the readers, report
+  in this repo's open issues: one more model (peek#14), the readers, report
   outputs, and the platforms and standards it reads and writes.
 - **The pkgdown site is public while the repo is private** (owner, 2026-11-15, peek#3): the
   articles teach and let the owner check the models, and that outweighs a page at a URL nobody
@@ -58,7 +62,7 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 
 `pk_fit_occupancy()`, `pk_sim_occupancy()` and `pk_diag_gof()` exist (peek#3),
 `pk_fit_multiscale()` and `pk_sim_multiscale()` (peek#11), `pk_fit_removal()` and
-`pk_sim_removal()` (peek#12), and so do
+`pk_sim_removal()` (peek#12), `pk_fit_overlap()` and `pk_sim_overlap()` (peek#13), and so do
 `pk_records_check()`, `pk_events_group()`, `pk_effort_tally()` and `pk_history_build()`
 (peek#2). `pk_records_read()` shows the shape: no reader is written yet, and each is named in
 its own issue.
@@ -243,6 +247,32 @@ What peek#12 added (2026-11-22):
 - **A log's date is UTC at the run's start**, and a feature branch's logs carry `i<N>`
   (`data-raw/logs/*/README.md`). The alignment check names its log by date alone, so a branch
   run renames it before commit: written under a date main already has, it overwrites main's log.
+
+What peek#13 added (2026-11-22):
+
+- **Read the paper before a plan takes a number from it.** The plan took the count at which
+  the estimator changes as the paper's; the paper gives a direction and no count, and the
+  number was a package's help page. And an estimator that equals its oracle to rounding can
+  still miss the bar: the paper's smoothing did, so recovery was prototyped before the tests.
+- **A choice made on results is made by a rule written before the run, with a producer.** The
+  smoothing, the detections floor and the interval each have a rule in `R/recovery-overlap.R`
+  (`recovery_smoothing_choose()`, `recovery_interval_choose()`), a `data-raw/` script, a log
+  and a bundle, and a test holds the package's constant to the bundle's choice. Where the
+  rule's answer is not the one the owner was told to expect (a floor of 400, not 200), the
+  rule is followed and the owner is told, with the alternative not taken.
+- **A model with no likelihood says so in three places:** its name in `recovery_no_gof`
+  (`R/recovery.R`), which the logged-run script, the fingerprint and the bundle test read;
+  `convergence$none`, the reason its convergence rows are not run; and no design, so no
+  boundary row and no `predict()`. The script's branch for it departs from "functions, not
+  branches", as the starts block does.
+- **Keep the tests of a model's designs and rules apart from its live runs**
+  (`test-recovery-<model>-designs.R`): a mutation row on a rule then costs seconds, where
+  overlap's live file takes twelve minutes, a bootstrap inside each of 9,000 fits.
+- **Two more bundles follow overlap's sources:** `data-raw/overlap_smoothing.R` and
+  `data-raw/overlap_interval.R` are run again, on the machine the bundles name, after any
+  change to them, and a changed choice goes to the owner.
+- **Assert a hard case well inside what it measured.** One set at the margin of its first run
+  (4.0 Monte Carlo errors, asserted as more than 4) failed on the next run of the same seed.
 
 ### Size a plan to one reviewable pull request
 

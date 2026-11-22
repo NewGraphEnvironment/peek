@@ -51,3 +51,17 @@
 - Commits: `061330f`, `f6ccbd1`, `a40b262`, `4e68b90`, `039a4a6`, `391d72a`.
 - Running: the interval run (2,000 surveys a standard design) and 64 mutation rows by id.
 - Next: read both; `/code-check branch`; lintr, `devtools::check()`, the alignment check; then m4.
+
+## Phase 6 (code review in flight) and the article's draft, 2026-11-22
+
+- The interval run at `391d72a`: the moved percentile, 0.908 to 0.930 on the standard designs at
+  2,000 surveys, 0.934 at 999 resamples. 70 mutation rows run by id, every one noticed.
+- A preview of overlap's logged run in a scratch clone on m1 (the logged run's seed): every
+  standard design meets the bar; coverage 0.9245, 0.9395, 0.9095, 0.9145.
+- `/code-check branch` round 1: five findings, all real, fixed in `a8a232b` (an estimate past
+  0 or 1 by rounding; a true overlap a hair under 1 for one pattern twice; a test that
+  compared a double with an integer; four alignment rows; an assertion that could not fail).
+  Round 2 spawned 2026-11-22T19:08Z.
+- The article, NEWS, README and CLAUDE.md drafted; `recovery_tables.R` writes the smoothing and
+  interval tables.
+- Next: round 2 and on; `devtools::check()`; then the logged runs on m4.
