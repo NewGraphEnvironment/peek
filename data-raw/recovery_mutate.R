@@ -2557,8 +2557,8 @@ mutations <- list(
     id = "ovl-interval-unmoved", what = "the interval left at the resamples' quantiles",
     file = "R/pk_fit_overlap.R",
     edits = list(c(
-      "moved <- unname(stats::quantile(resamples, c(tail, 1 - tail))) - (mean(resamples) - estimate)",
-      "moved <- unname(stats::quantile(resamples, c(tail, 1 - tail)))"
+      "moved = inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))",
+      "moved = inside(c(lower = q[1], upper = q[2]))"
     )),
     tests = "pk_fit_overlap|recovery-overlap$"
   ),
@@ -2566,8 +2566,17 @@ mutations <- list(
     id = "ovl-interval-unclipped", what = "the interval let past 0 or 1",
     file = "R/pk_fit_overlap.R",
     edits = list(c(
-      "pmin(1, pmax(0, moved))",
-      "moved"
+      "inside <- function(x) pmin(1, pmax(0, x))",
+      "inside <- function(x) x"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-interval-none", what = "a fit with no resamples given an interval",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "else c(NA_real_, NA_real_)",
+      "else c(0, 1)"
     )),
     tests = "pk_fit_overlap"
   ),
@@ -2579,6 +2588,24 @@ mutations <- list(
       "tail <- (1 - level)"
     )),
     tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-interval-basic", what = "the basic interval's two ends the wrong way round",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "basic = inside(c(lower = 2 * estimate - q[2], upper = 2 * estimate - q[1])),",
+      "basic = inside(c(lower = 2 * estimate - q[1], upper = 2 * estimate - q[2])),"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-interval-reported", what = "a fit reporting the percentile interval, not the one chosen",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "overlap_interval <- \"moved\"",
+      "overlap_interval <- \"percentile\""
+    )),
+    tests = "pk_fit_overlap|recovery-bundle"
   ),
   list(
     id = "ovl-se-other", what = "the standard error not the resamples' standard deviation",
@@ -2921,6 +2948,42 @@ mutations <- list(
       "2 * pi * hour / 12"
     )),
     tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-interval-bar", what = "an interval kept that misses the bar on a design",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "running <- lowest[lowest$coverage >= bar, , drop = FALSE]",
+      "running <- lowest"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-interval-lowest", what = "an interval scored by its best design, not its worst",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "low <- rows[which.min(rows$coverage), ]",
+      "low <- rows[which.max(rows$coverage), ]"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-interval-tie", what = "no tie among the intervals",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "tied <- running$coverage >= running$coverage[best] - 2 * pmax(running$mcse, running$mcse[best])",
+      "tied <- running$coverage >= running$coverage[best]"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-interval-run", what = "the interval run with a tenth of its surveys",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "reps = 2000L, seed = 20261124L,",
+      "reps = 200L, seed = 20261124L,"
+    )),
+    tests = "recovery-overlap-designs|recovery-bundle"
   ),
   # ---- the detection-record table's check (peek#2). Each guard is one `say()` or `units()`:
   # switched off, the defect it names is let through.
