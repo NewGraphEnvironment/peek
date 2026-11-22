@@ -159,13 +159,13 @@ with its numbers; no limit moves.
 
 ## Phase 10: The article
 
-- [ ] `vignettes/removal.Rmd`, started from `multiscale.Rmd` in the shape `CLAUDE.md` sets: answer first; figure 1 with p on 0–100% and N as a percent of the truth (decision 12); the worked survey as bars of catch by pass; the fit against the truth. Every number from the bundle or the fit under a `stopifnot()`. It says the classic estimators were checked against their restatements, not the originals (decision 6). Title in the "what you get from what you collected" form, with a one-line `description:`. Simulated data only.
-- [ ] `data-raw/vignette_bib.R` writes `vignettes/removal.bib`, each DOI resolved first. Install the branch into a scratch library, build the site, read the page at phone width, and send it for review before the pull request.
+- [x] `vignettes/removal.Rmd`, started from `multiscale.Rmd` in the shape `CLAUDE.md` sets: answer first; figure 1 with p on 0–100% and N as a percent of the truth (decision 12); the worked survey as bars of catch by pass; the fit against the truth. Every number from the bundle or the fit under a `stopifnot()`. It says the classic estimators were checked against their restatements, not the originals (decision 6). Title in the "what you get from what you collected" form, with a one-line `description:`. Simulated data only.
+- [x] `data-raw/vignette_bib.R` writes `vignettes/removal.bib`, each DOI resolved first. Install the branch into a scratch library, build the site, read the page at phone width, and send it for review before the pull request.
 
 ## Phase 11: To the pull request
 
-- [ ] `NEWS.md`; `CLAUDE.md` (three models built, the names that now exist); `README.md` if it lists models; `_pkgdown.yml` reference sections for the new exports.
-- [ ] Draft the follow-up issue (decision 16), show it, file it, and attach it to the `track:detection` umbrella.
+- [x] `NEWS.md`; `CLAUDE.md` (three models built, the names that now exist); `README.md` if it lists models; `_pkgdown.yml` reference sections for the new exports.
+- [x] Draft the follow-up issue (decision 16), show it, file it, and attach it to the `track:detection` umbrella. Filed as #52 (owner, by question), attached to #9.
 - [ ] `devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::check()`, the alignment check, `/code-check branch`. An `R/` fix after the logged runs re-runs them and the mutation table.
 - [ ] `git merge origin/main` if it moved; `/planning-archive` (with Measurement and Evidence in its README); `/gh-pr-push`.
 
