@@ -27,10 +27,12 @@ Imports:
     stats,
     utils
 Suggests:
+    activity,
     bookdown,
     FSA,
     ggplot2,
     knitr,
+    overlap,
     rmarkdown,
     testthat (>= 3.0.0),
     unmarked
