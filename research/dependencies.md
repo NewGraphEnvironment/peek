@@ -1,6 +1,6 @@
 # The packages peek could build on: use, wrap or build
 
-**Verified:** 2026-11-15 · **Issues:** #7 (first worked example of the dependency rule proposed in
+**Verified:** 2026-11-15; removal's verdict settled 2026-11-22 (#12) · **Issues:** #7 (first worked example of the dependency rule proposed in
 soul); it feeds #2, #3, #5 and #11 to #14 · **Produced by:** `data-raw/dependencies_measure.R` over
 `data-raw/dependencies_candidates.csv`, which writes `dependencies.csv`; the tables below are
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
