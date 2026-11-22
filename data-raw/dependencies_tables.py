@@ -48,7 +48,7 @@ VERDICT = {
     "nimbleEcology": "not taken",
     "detect": "not taken",
     "Hmsc": "not taken",
-    "FSA": "build, tested against it (provisional, peek#12)",
+    "FSA": "build, tested against it (peek#12; in Suggests as the oracle)",
     "overlap": "build, tested against it (provisional, peek#13)",
     "activity": "build, tested against it (provisional, peek#13)",
     "iNEXT": "wrap (provisional, peek#14)",

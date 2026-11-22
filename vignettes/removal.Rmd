@@ -106,6 +106,10 @@ stopifnot(
   low$mean / low$truth > 100,
   # a capture probability that falls by pass: abundance low, nothing flagged
   fall$bias / fall$truth < -0.05, flag("falling_p") == 0,
+  # the goodness-of-fit check, not run in the recovery fits, fails more of these surveys than
+  # where the model holds, and still few
+  b$gof$rejected[b$gof$scenario == "p_falls"] > b$gof$rejected[b$gof$scenario == "holds"],
+  b$gof$rejected[b$gof$scenario == "p_falls"] < 0.3,
   # the conditions as the answer gives them
   rule[["sites"]] == 30, rule[["catch"]] == 30, rule[["passes_low"]] == 3, rule[["passes_high"]] == 4
 )
@@ -130,10 +134,11 @@ stopifnot(
   without bound; in the rest it averages `r pct((low$truth + low$bias_rest) / low$truth)` of the
   truth. And where a pass catches fewer of the fish left than the pass before it did, abundance
   averages `r of_truth(fall)` of the truth.
-- **The checks flag only the first.** Every survey whose catch did not fall is flagged. None
-  whose capture probability fell from pass to pass is, and the goodness-of-fit check sees it in
-  `r pct(b$gof$rejected[b$gof$scenario == "p_falls"])` of surveys. A fit can pass every check
-  and still be off.
+- **The checks flag the first and seldom the second.** Every survey whose catch did not fall
+  is flagged. Where the capture probability fell from pass to pass, no check flags a survey but
+  goodness of fit, which fails `r pct(b$gof$rejected[b$gof$scenario == "p_falls"])` of them
+  against `r pct(b$gof$rejected[b$gof$scenario == "holds"])` where the model holds. A fit can
+  pass every check and still be off.
 
 The figure below sets each estimate beside its truth, for the
 `r number_words[length(labels)]` kinds of survey in the two tables of surveys that meet the
@@ -540,7 +545,8 @@ knitr::kable(
   removal estimates there ran low [@peterson2004EvaluationMultipass, p. 462]. The catch then
   falls faster than one capture probability explains, the fit reads capture probability as
   `r pct(fall_p$mean)`, above even the first pass's `r pct(f$falling_p$p[1])`, and abundance
-  averages `r of_truth(fall)` of the truth. No check flags it.
+  averages `r of_truth(fall)` of the truth. No check but goodness of fit flags it, and that one
+  seldom (below).
 
 ### What does the goodness-of-fit check see?
 

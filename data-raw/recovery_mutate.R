@@ -532,8 +532,9 @@ mutations <- list(
     edits = list(c(
       paste0(
         "  fit$estimates[fit$estimates$parameter %in% flagged | (derived & length(flagged) > 0),",
-        " interval_cols] <- NA_real_\n", ""
-      )
+        " interval_cols] <- NA_real_\n"
+      ),
+      ""
     )),
     tests = "pk_fit_occupancy|fit-object|recovery-occupancy"
   ),
@@ -2991,10 +2992,13 @@ main <- function() {
   stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
   cat("recovery_mutate\nstarted", stamp(), "\ncommit", commit, "\n", length(mutations), "mutations\n\n")
 
-  # every mutation applies exactly once, checked before anything runs
+  # every mutation applies exactly once, checked before anything runs; an edit is a source and
+  # its replacement, two strings, so one that lost its replacement (to a rewrap, say) stops here
+  # rather than writing the file as NA
   for (m in mutations) {
     text <- paste(readLines(file.path(tmp, m$file)), collapse = "\n")
     for (e in m$edits) {
+      if (!is.character(e) || length(e) != 2 || anyNA(e)) stop("mutation ", m$id, ": an edit is not two strings")
       n <- count_fixed(text, e[1])
       if (n != 1) stop("mutation ", m$id, ": its source is found ", n, " times in ", m$file, ", not once")
     }

@@ -170,7 +170,7 @@ its visibility. Every candidate with a repo is public.
 | nimbleEcology | 0.5.0, 2024-06-27; OK 13 | 5,735; 0 | GPL-3 | 0 (0) | 9; none published | 1 of 2; 0.3 d | 14; nothing more | unmaintained | not taken |
 | detect | 0.5-2, 2026-09-01; OK 13 | 7,120; 0 | GPL-2 | 8 (1) | 1; 72% | none opened | 2; nothing more | nothing | not taken |
 | Hmsc | 3.3-7, 2025-08-28; OK 8, NOTE 5 | 27,898; 0 | GPL-3 or file LICENSE | 25 (1) | 8; none published | 16 of 25; 0.1 d | 39; nothing more | nothing | not taken |
-| FSA | 0.10.1, 2026-01-10; OK 13 | 239,040; 9 | GPL (>= 2) | 12 (1) | 36; 87.8% | 2 of 3; 0.5 d | 63; nothing more | nothing | build, tested against it (provisional, peek#12) |
+| FSA | 0.10.1, 2026-01-10; OK 13 | 239,040; 9 | GPL (>= 2) | 12 (1) | 36; 87.8% | 2 of 3; 0.5 d | 63; nothing more | nothing | build, tested against it (peek#12; in Suggests as the oracle) |
 | overlap | 0.3.9, 2024-01-19; OK 13 | 19,754; 1 | GPL (>= 3) | no repo read | no repo read | no repo read | 10; compiled, GDAL | nothing; untested: unmaintained | build, tested against it (provisional, peek#13) |
 | activity | 1.3.4, 2023-09-27; OK 11, NOTE 2 | 12,806; 1 | GPL-3 | 0 (0) | 0; none published | none opened | 1; nothing more | unmaintained | build, tested against it (provisional, peek#13) |
 | iNEXT | 3.0.2, 2025-07-30; OK 13 | 70,015; 2 | GPL (>= 3) | 0 (0) | 2; none published | 1 of 2; 0 d | 23; compiled | nothing | wrap (provisional, peek#14) |

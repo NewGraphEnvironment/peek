@@ -1200,7 +1200,9 @@ about one fish in 125 is missed, it holds the truth at nearly every site.
   and p's interval holds the truth in 0.917 of them.
 - **`falling_p`:** p of 0.6, 0.45 and 0.3 on the passes in turn. The fit reads p as 0.680, above
   even the first pass's, and abundance 12.6% low, 34.98 where the truth is 40, with intervals
-  holding the truth at 0.586 of sites. No check flags it. Peterson et al. (2004, p. 462) report
+  holding the truth at 0.586 of sites. None of the six checks the recovery fits run flags it;
+  goodness of fit, not run there, fails 0.115 of such surveys against 0.045 where the model
+  holds (below). Peterson et al. (2004, p. 462) report
   capture efficiency 1.71 times lower with each successive pass in streams with marked fish,
   and removal estimates that ran low.
 
