@@ -2120,6 +2120,17 @@ mutations <- list(
     edits = list(c(" || any(abs(y - round(y)) > 1e-8)", "")),
     tests = "pk_fit_removal"
   ),
+  list(
+    id = "rem-predict-design", what = "p's design read at a mean of 0, so predict() gives one half",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("design$x_mean <- colMeans(design$x)", "design$x_mean <- 0 * colMeans(design$x)")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-sim-truth-p", what = "the truth carrying only the first pass's p", file = "R/pk_sim_removal.R",
+    edits = list(c("attr(y, \"truth\") <- list(N = n_fish, p = p)", "attr(y, \"truth\") <- list(N = n_fish, p = p[1])")),
+    tests = "pk_sim_removal"
+  ),
   # ---- removal: the checks
   list(
     id = "rem-declines-middle", what = "the mean pass held against K / 2, not the middle pass",
