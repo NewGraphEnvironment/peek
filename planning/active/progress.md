@@ -65,3 +65,18 @@
 - The article, NEWS, README and CLAUDE.md drafted; `recovery_tables.R` writes the smoothing and
   interval tables.
 - Next: round 2 and on; `devtools::check()`; then the logged runs on m4.
+
+## Phases 6 to 9, 2026-11-22
+
+- `/code-check branch`: five rounds, ended by enumeration at `ff066a1` (the plan has the
+  count by round). Decision 21 came out of round 3: the smoothing's choice is narrow and
+  turns on the rule's tie unit; the rule as coded before the run is followed, the owner told.
+- The logged runs on m4 at `413bfde` (seven clones, 39 minutes): every standard overlap design
+  meets the bar; the other three models' rows identical; the smoothing and interval runs chose
+  as on m1 and wrote the same CSVs byte for byte. Bundles, CSVs and logs committed at
+  `910b471`, with overlap's section of `research/recovery.md` and its dependency verdict.
+- The article: built by pkgdown from an install of the branch, read at 500 px, and the
+  rendered page sent to the owner. #56 filed for the review against the two books.
+- Running: the full mutation table on m4 at `910b471` (466 rows, started 20:39Z; its baseline
+  of 387 tests passed), and `devtools::check()` on m1.
+- Next: the table's paragraph in the research file; the verdict block again; archive; the pull request.

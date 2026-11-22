@@ -270,12 +270,12 @@ goes to the owner with its numbers; no limit moves.
 ## Phase 9: The article
 
 - [x] `vignettes/overlap.Rmd`, started from `removal.Rmd` (Drafted before the logged run, against a preview of it made in a scratch clone on m1 at 2,000 surveys of the logged run's seed, where every standard design meets the bar: coverage 0.9095 to 0.9395. Its numbers are re-read after the run on m4.) in the shape `CLAUDE.md` sets: the answer first; figure 1 with each simulated survey as a row on a 0 to 100% axis; what it estimates; one survey as bars of detections by hour for the two species; the fitted densities against the true ones, the overlap shaded; how close it comes; where it breaks (few detections, sharp peaks, a truth of 100%). It says once, in plain words, that this is an estimator judged over repeated surveys with no model behind it to check against the data, and cites the page. Every number from the bundle or the fit under a `stopifnot()`. Title in the "what you get from what you collected" form, with a `description:`. Simulated data only.
-- [ ] `data-raw/vignette_bib.R` writes `vignettes/overlap.bib`, each DOI resolved first. Install the branch into a scratch library, build the site, read the page at phone width, and send it for review before the pull request.
+- [x] `data-raw/vignette_bib.R` writes `vignettes/overlap.bib`, each DOI resolved first. (Built by pkgdown against an install of the branch in a scratch library and read at 500 px; the rendered page sent to the owner 2026-11-22.) Install the branch into a scratch library, build the site, read the page at phone width, and send it for review before the pull request.
 
 ## Phase 10: To the pull request
 
 - [x] `NEWS.md`; `CLAUDE.md` (four models built, the names that now exist, what #13 added to the order); `README.md` if it lists models; `_pkgdown.yml` only if `check_pkgdown()` asks.
-- [ ] Draft the follow-up issue for the two books (decision 14), show it, file it, attach it to #9.
+- [x] Draft the follow-up issue for the two books (decision 14), show it, file it, attach it to #9. (Filed as #56 by the owner's answer, 2026-11-22.)
 - [ ] `devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::check()`, the alignment check, `/code-check branch` once more. An `R/` fix after the logged runs re-runs them and the mutation table.
 - [ ] `git merge origin/main` if it moved; `/planning-archive` (Measurement and Evidence in its README); `/gh-pr-push`.
 
@@ -302,6 +302,17 @@ Decisions 1 to 5 of #13 apply. Relates to #13, #9, #25, #28.
 ## Owed at the end (reported, done after merge)
 
 - [ ] peeking's `wi_models.R` moves from `overlap::overlapEst()` to `pk_fit_overlap()`: an issue in peeking, drafted and shown, once this is merged.
+
+## The code review (`/code-check branch`, 2026-11-22)
+
+Five rounds, ended by enumeration at `ff066a1` (`review-verdict.md`). Round 1: five defects,
+two in the estimator's edges (an estimate a rounding hair outside 0 to 1; a true overlap of 1
+that was 1 only where a sum rounded up). Round 2: six claims in the article and the pages that
+said more than was measured. Round 3: eleven more, some inside round 2's fixes, and the
+mechanism: a sentence and its guard are two derivations of one fact. Round 4 enumerated 525
+claims: 379 held, 79 true of fixed code, 46 that assert nothing, 13 failed, 8 true of data
+with no guard. Round 5 re-verdicted those 21: 16 held, 3 acceptable, 2 fixed after it and
+verified by running their test.
 
 ## Validation
 
