@@ -424,6 +424,12 @@ test_that("the density, the bandwidth and both estimators are overlap's", {
   # estimator 4, on 130 detections, where overlap reads the density at each: its `adjust` is 1 / c
   theirs <- overlap::overlapEst(y$a, y$b, adjust = 1 / c4, type = "Dhat4")
   expect_equal(fit$estimates$estimate, unname(theirs), tolerance = 1e-6)
+  # past 140 detections overlap reads estimator 4 off 128 times of day: the same to the third decimal
+  many <- survey(400, 400, seed = 32)
+  ours <- pk_fit_overlap(many$a, many$b, nboot = 0)$estimates$estimate
+  on_grid <- unname(overlap::overlapEst(many$a, many$b, adjust = 1 / c4, type = "Dhat4"))
+  expect_lt(abs(ours - on_grid), 5e-4)
+  expect_gt(abs(ours - on_grid), 1e-6)
   # estimator 1, on its grid made as fine as ours: 513 points from 0 to 2 pi are our 512 and midnight twice
   few <- pk_fit_overlap(y$a[1:40], y$b[1:30], nboot = 0)
   expect_identical(few$fitted$estimator, "delta1")

@@ -44,7 +44,8 @@ recovery_smoothing_overlap <- list(
 # smallest size at which some c is inside at that size and at every larger size run. c is,
 # among those, the one whose largest `worst` over those sizes is smallest; where others come
 # within 2 Monte Carlo standard errors of it, the one nearest the paper's 1 among them. With
-# no c inside at any size the answer is `NULL`, and the table goes to the owner.
+# no c inside at any size the answer is `NULL`, and the table goes to the owner. The answer
+# carries `scores`, the values of c it chose among, each with its largest `worst`.
 recovery_smoothing_choose <- function(table, bar = recovery_bar[["bias"]]) {
   inside <- table$worst + 2 * table$mcse <= bar
   for (floor in sort(unique(table$size))) {
@@ -60,7 +61,10 @@ recovery_smoothing_choose <- function(table, bar = recovery_bar[["bias"]]) {
     tied <- scores$worst <= scores$worst[best] + 2 * pmax(scores$mcse, scores$mcse[best])
     near <- scores[tied, , drop = FALSE]
     chosen <- near[which.min(abs(near$smooth - 1)), ]
-    return(list(smooth = chosen$smooth, floor = floor, worst = chosen$worst, mcse = chosen$mcse))
+    # `scores` is every c inside from the floor up, with its worst cell: what the choice was
+    # made among, so its margin can be read
+    rownames(scores) <- NULL
+    return(list(smooth = chosen$smooth, floor = floor, worst = chosen$worst, mcse = chosen$mcse, scores = scores))
   }
   NULL
 }

@@ -159,6 +159,8 @@ test_that("among the values of c inside, the smallest worst case is taken, and a
   clear <- smoothing_table(c(0.03, 0.03, 0.03, 0.017, 0.016, 0.017, 0.010, 0.009, 0.010, 0.03, 0.03, 0.03))
   expect_identical(choose(clear)[c("smooth", "floor")], list(smooth = 1.5, floor = 100))
   expect_identical(choose(clear)$worst, 0.010)
+  # and the answer carries what it chose among: every c inside from the floor up, with its worst cell
+  expect_identical(choose(clear)$scores, data.frame(smooth = c(1.25, 1.5), worst = c(0.017, 0.010), mcse = 0.001))
   # within two standard errors of each other: the one nearer 1
   close <- smoothing_table(c(0.03, 0.03, 0.03, 0.0115, 0.011, 0.0115, 0.010, 0.009, 0.010, 0.03, 0.03, 0.03))
   expect_identical(choose(close)[c("smooth", "floor")], list(smooth = 1.25, floor = 100))

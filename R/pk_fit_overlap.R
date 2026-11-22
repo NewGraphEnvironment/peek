@@ -23,7 +23,9 @@
 #' activity patterns, at 100, 200 and 400 detections of each species; at 1.5 every pair
 #' simulated with a true overlap from 0.4 to 0.8 averaged within 0.014 of it at 400 detections
 #' (`vignette("overlap")`). `overlap::overlapEst()` gives this estimate with `adjust = 1 / 1.5`,
-#' and the paper's with its default.
+#' and the paper's with its default, to three decimals: once there are more than 140
+#' detections in all it reads the densities off 128 times of day, where this function reads
+#' them at each detection.
 #'
 #' Times of day are angles in radians: 0 is midnight, `pi` is noon, and `2 * pi` is midnight
 #' again. An hour of the day is `2 * pi * hour / 24`.

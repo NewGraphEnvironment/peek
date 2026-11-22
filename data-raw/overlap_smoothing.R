@@ -119,6 +119,16 @@ if (is.null(choice)) {
     "\nCHOICE: c = %s, from %d detections of each species (worst pair %.4f, MCSE %.4f, %.1f MCSE inside the bar)\n",
     format(choice$smooth), choice$floor, choice$worst, choice$mcse, (bar[["bias"]] - choice$worst) / choice$mcse
   ))
+  others <- choice$scores[choice$scores$smooth != choice$smooth, ]
+  if (nrow(others)) {
+    near <- others[which.min(others$worst), ]
+    cat(sprintf(
+      "of %d values of c inside the bar from the floor up; the next, c = %s, has a worst pair %.4f, %.1f standard errors of the difference away\n",
+      nrow(choice$scores), format(near$smooth), near$worst, (near$worst - choice$worst) / sqrt(near$mcse^2 + choice$mcse^2)
+    ))
+  } else {
+    cat("no other value of c is inside the bar from the floor up\n")
+  }
   set <- get("overlap_smooth", ns)[["delta4"]]
   cat("the package's c for estimator 4 is", format(set),
       if (identical(set, choice$smooth)) "(the choice)" else "(NOT the choice)", "\n")
