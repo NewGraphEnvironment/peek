@@ -7,8 +7,9 @@ overlap_hour <- function(hour) {
 }
 
 # The smoothing run (peek#13, decision 16; owner, 2026-11-22). The paper's estimator, with
-# c = 1 for its estimator 4, equals both packages it was written against and misses the bar:
-# it runs high in the middle of the range and low near 1. So c is chosen by a run whose
+# c = 1 for its estimator 4, agrees with both packages it was written against (to the
+# tolerances tests/testthat/test-pk_fit_overlap.R states) and misses the bar: it runs high in
+# the middle of the range and low near 1. So c is chosen by a run whose
 # patterns, sizes, values of c and rule were written, here and in the plan, before it was
 # made (planning/archive, issue 13). `data-raw/overlap_smoothing.R` runs it and
 # `recovery_smoothing_choose()` reads it.

@@ -6,8 +6,9 @@
 #     tee data-raw/logs/overlap_smoothing/<yyyymmdd>_i<N>_overlap_smoothing_bias.txt
 #
 # Ridout and Linkie's (2009) estimator 4, with the kernel's concentration at Taylor's rule
-# (c = 1), equals the overlap and activity packages and misses peek's bar: its mean runs high
-# in the middle of the range. The paper found the best c rises with the number of detections.
+# (c = 1), is the overlap package's (the same number where that package reads the densities at
+# each detection, and within its grid's error past 140 detections) on the activity package's
+# density, and misses peek's bar: its mean runs high in the middle of the range. The paper found the best c rises with the number of detections.
 # So c is set here, by a rule written before this script was first run
 # (`recovery_smoothing_choose()`, R/recovery-overlap.R), on surveys that were fixed then too
 # (`recovery_smoothing_overlap`): ten patterns of activity, all 45 pairs, 100, 200 and 400
@@ -122,9 +123,11 @@ if (is.null(choice)) {
   others <- choice$scores[choice$scores$smooth != choice$smooth, ]
   if (nrow(others)) {
     near <- others[which.min(others$worst), ]
+    # in the unit the rule ties in: twice the larger of the two Monte Carlo standard errors
+    unit <- max(near$mcse, choice$mcse)
     cat(sprintf(
-      "of %d values of c inside the bar from the floor up; the next, c = %s, has a worst pair %.4f, %.1f standard errors of the difference away\n",
-      nrow(choice$scores), format(near$smooth), near$worst, (near$worst - choice$worst) / sqrt(near$mcse^2 + choice$mcse^2)
+      "of %d values of c inside the bar from the floor up; the next, c = %s, has a worst pair %.4f, %.2f MCSE past the tie line\n",
+      nrow(choice$scores), format(near$smooth), near$worst, (near$worst - choice$worst - 2 * unit) / unit
     ))
   } else {
     cat("no other value of c is inside the bar from the floor up\n")

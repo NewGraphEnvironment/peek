@@ -87,7 +87,7 @@ test_that("sharp peaks outside the range are recovered about as well as inside i
   expect_identical(flag_share(r, "any"), 0)
 })
 
-test_that("a true overlap of 1 is estimated low, its interval never reaches it, and no check sees it", {
+test_that("a true overlap of 1 is estimated low, its interval almost never holds it, and no check sees it", {
   skip_on_cran()
   r <- run_design("identical")
   expect_identical(r$errors, 0L)

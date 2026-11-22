@@ -289,9 +289,16 @@ test_that("the estimate and every resample of it stay inside 0 and 1", {
   expect_identical(whole$estimates$upper, 1)
 })
 
-test_that("the interval's upper end is held at 1 in a fit", {
-  # the lower end's hold at 0 is in the test of the three intervals above: in a fit the
-  # resamples sit below the estimate, so the move is upward and does not reach it
+test_that("the interval's ends are held at 0 and at 1 in a fit", {
+  # two species that almost never meet: the resamples cannot go below 0, so here they sit above
+  # the estimate, and the move would carry the lower end below 0
+  apart <- survey(60, 60, seed = 1, a = list(mu = 0, kappa = 6), b = list(mu = pi, kappa = 6))
+  set.seed(101)
+  low <- pk_fit_overlap(apart$a, apart$b, nboot = 100)
+  drawn <- low$fitted$resamples
+  expect_gt(mean(drawn), low$estimates$estimate)
+  expect_lt(unname(stats::quantile(drawn, 0.025)) - (mean(drawn) - low$estimates$estimate), 0)
+  expect_identical(low$estimates$lower, 0)
   # one species against itself: the estimate is 1, and the upper end is held there
   y <- survey(60, 60, seed = 26)
   set.seed(27)
@@ -396,7 +403,8 @@ test_that("a level or a number of resamples that gives no interval is refused", 
 # The two packages peek's estimator was written against. Where they differ from it, the
 # difference is theirs to state: both find the concentration with a looser root-finder (their
 # bandwidths agree with ours to about 1 part in 100,000), and overlap reads estimator 4 off a
-# grid of 128 by interpolation once the detections number more than 140.
+# grid of 128 by interpolation once the detections number more than 140, which moves it in the
+# fourth decimal for smooth patterns and the third for sharp peaks.
 test_that("the density and the bandwidth are activity's", {
   skip_if_not_installed("activity")
   y <- survey(90, 70, seed = 22)
@@ -430,6 +438,13 @@ test_that("the density, the bandwidth and both estimators are overlap's", {
   on_grid <- unname(overlap::overlapEst(many$a, many$b, adjust = 1 / c4, type = "Dhat4"))
   expect_lt(abs(ours - on_grid), 5e-4)
   expect_gt(abs(ours - on_grid), 1e-6)
+  # and to the second for peaks its grid is coarse for: two an hour apart, of concentration 30
+  hour <- 2 * pi / 24
+  peaked <- survey(400, 400, seed = 33, a = list(mu = 0, kappa = 30), b = list(mu = hour, kappa = 30))
+  ours <- pk_fit_overlap(peaked$a, peaked$b, nboot = 0)$estimates$estimate
+  on_grid <- unname(overlap::overlapEst(peaked$a, peaked$b, adjust = 1 / c4, type = "Dhat4"))
+  expect_lt(abs(ours - on_grid), 5e-3)
+  expect_gt(abs(ours - on_grid), 5e-4)
   # estimator 1, on its grid made as fine as ours: 513 points from 0 to 2 pi are our 512 and midnight twice
   few <- pk_fit_overlap(y$a[1:40], y$b[1:30], nboot = 0)
   expect_identical(few$fitted$estimator, "delta1")

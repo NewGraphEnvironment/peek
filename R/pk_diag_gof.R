@@ -17,7 +17,8 @@
 #' positive, among samples with the same number of replicates run.
 #'
 #' An overlap fit ([pk_fit_overlap()]) has no model of the detections behind it, so there is no
-#' survey to simulate from it: its row is not run, at any `nsim`, and says so.
+#' survey to simulate from it: its row is not run at any `nsim`, and says why, or at `nsim = 0`
+#' that none was asked for.
 #'
 #' The check has little power to see some failures. Simulation shows that a state that
 #' changes between visits can pass it (see the occupancy article), so passing is not proof

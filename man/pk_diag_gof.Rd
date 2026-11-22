@@ -39,7 +39,8 @@ observed and expected number of samples with none, one, two and so on of their r
 positive, among samples with the same number of replicates run.
 
 An overlap fit (\code{\link[=pk_fit_overlap]{pk_fit_overlap()}}) has no model of the detections behind it, so there is no
-survey to simulate from it: its row is not run, at any \code{nsim}, and says so.
+survey to simulate from it: its row is not run at any \code{nsim}, and says why, or at \code{nsim = 0}
+that none was asked for.
 
 The check has little power to see some failures. Simulation shows that a state that
 changes between visits can pass it (see the occupancy article), so passing is not proof

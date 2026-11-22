@@ -347,8 +347,8 @@ some repeated and some left out, `r fit$n[["resamples"]]` times, and the overlap
 from each draw. The standard error is how much those estimates vary. The interval runs between
 the values that cut off the lowest and highest 2.5% of them, moved by how far their average
 sits from the estimate itself. A draw that repeats detections makes the two patterns look less
-alike than the data do, so the draws sit a little below the estimate, and the move takes that
-out. "Which interval?" below has the measurement behind that choice. The draws are random, so
+alike than the data do, so the draws mostly sit a little below the estimate, and the move takes
+that out. "Which interval?" below has the measurement behind that choice. The draws are random, so
 the interval changes a little from one run to the next unless `set.seed()` is called first.
 
 ```{r fig-fit, echo = FALSE, fig.height = 4.2, fig.cap = fig_cap}
@@ -420,8 +420,9 @@ it break?" has surveys that pass both and still run low.
 ## How close does it come?
 
 One survey says little about a method. To see how close the estimates come in general, each
-kind of survey in the next two tables was simulated `r reps` times from known patterns and
-fitted each time, with `r f$one_two_peaks$resamples` bootstrap draws a fit. Two numbers
+kind of survey in the two tables of surveys below, those that meet the conditions and those
+that miss one, was simulated `r reps` times from known patterns and fitted each time, with
+`r f$one_two_peaks$resamples` bootstrap draws a fit. Two numbers
 summarise the result [@morris2019UsingSimulation]:
 
 - **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
@@ -507,8 +508,10 @@ affordable, where a fit draws `r check_iv$resamples` unless told otherwise. To s
 coverage is not a matter of `r at_200$resamples` draws, the first survey in the table was run
 again with `r check_iv$resamples`: the interval held the truth in
 `r pct(check_iv$coverage, 1)` of those fits, against `r pct(at_200$coverage, 1)` of another
-set of surveys at `r at_200$resamples`. The two sets differ by no more than chance could
-give, so this says the interval holds at the larger number, and not that more draws help.
+set of surveys at `r at_200$resamples`. The two are different surveys, and their difference
+is `r sprintf("%.1f", abs(draws_apart))` times its standard error, short of the 2 that would
+set it apart from chance: this says the interval holds at the larger number, and does not
+show that more draws help.
 
 ### Why is the smoothing not the paper's?
 
@@ -527,8 +530,11 @@ chosen <- cell(sm$choice$floor, sm$choice$smooth)
 inside_c <- sm$choice$scores
 next_c <- inside_c[inside_c$smooth != sm$choice$smooth, ]
 next_c <- next_c[which.min(next_c$worst), ]
-smooth_apart <- (next_c$worst - sm$choice$worst) / sqrt(next_c$mcse^2 + sm$choice$mcse^2)
-smooth_narrow <- if (smooth_apart < 2) "narrowly" else "clearly"
+# the rule calls two a tie where their worst pairs are within twice the larger of their Monte
+# Carlo standard errors: how far past that line the next one is, in that standard error
+tie_unit <- max(next_c$mcse, sm$choice$mcse)
+tie_clear <- (next_c$worst - sm$choice$worst - 2 * tie_unit) / tie_unit
+smooth_narrow <- if (tie_clear < 2) "narrowly" else "clearly"
 at_200_chosen <- cell(200, sm$choice$smooth)
 # the pairs at 200 detections and the chosen smoothing, in range, that are inside the bar
 rows_200 <- sm$pairs[sm$pairs$in_range & sm$pairs$size == 200 & sm$pairs$smooth == sm$choice$smooth, ]
@@ -538,8 +544,12 @@ stopifnot(
   identical(sm$facts$smooth, c(1, 1.25, 1.5, 2)), !any(paper$inside), chosen$inside,
   sm$choice$smooth == 1.5, sm$choice$floor == 400, !any(w$inside[w$size < 400]),
   all(paper$worst > sm$bar[["bias"]]), nrow(outside_200) == 1, outside_200$bias < 0, outside_200$truth > 0.79,
-  identical(sm$bar, b$bar), sm$facts$reps == 1000, nrow(inside_c) == 3, nrow(next_c) == 1, smooth_apart > 0,
-  next_c$smooth == 1.25
+  identical(sm$bar, b$bar), sm$facts$reps == 1000, nrow(inside_c) == 3, nrow(next_c) == 1, tie_clear > 0,
+  next_c$smooth == 1.25, abs(next_c$smooth - 1) < abs(sm$choice$smooth - 1),
+  # at the paper's smoothing the worst pair is low at 100 detections and high at 200 and 400
+  paper$bias[paper$size == 100] < 0, all(paper$bias[paper$size > 100] > 0), all(w$bias[w$size == 100] < 0),
+  # and at 400 it is past the bar by less than two of its Monte Carlo standard errors
+  (paper$worst[paper$size == 400] - sm$bar[["bias"]]) / paper$mcse[paper$size == 400] < 2
 )
 worst_tab <- data.frame(
   size = format(sm$facts$sizes, big.mark = ","),
@@ -549,11 +559,12 @@ worst_tab <- data.frame(
 )
 ```
 
-With the smoothing as @ridout2009EstimatingOverlap set it, the estimate here is the `overlap`
-package's [@overlap] to three decimals, and the pattern it draws is the one the `activity`
-package draws [@activity]. (Once there are more than 140 detections in all, that package reads
-the patterns off 128 times of day, where this one reads them at each detection.) It also
-misses the bar above. To see by how much, and what would not,
+With the smoothing as @ridout2009EstimatingOverlap set it, the estimate here is the one the
+`overlap` package gives [@overlap], and the pattern it draws is the one the `activity` package
+draws [@activity]. (Once there are more than 140 detections in all, `overlap` reads the
+patterns off 128 times of day, where this package reads them at each detection, and the two
+numbers then differ a little: in the fourth decimal for patterns like those above, and in the
+third for sharp peaks.) It also misses the bar above. To see by how much, and what would not,
 `r nrow(pairs_all)` pairs of patterns were simulated, `r say(sm$facts$reps)` surveys of each at
 `r say(sm$facts$sizes[1])`, `r say(sm$facts$sizes[2])` and `r say(sm$facts$sizes[3])` detections
 of each species, and every survey was estimated four times, with the humps left as the rule
@@ -575,9 +586,12 @@ knitr::kable(
 ```
 
 At the paper's smoothing the worst pair is more than `r bar_pts` percentage points off at every
-number of detections tried: the patterns come out too smooth, which makes two different
-species look more alike than they are. Narrower humps bring that down, and push the estimate
-low where the true overlap is high, since rougher patterns look less alike. The smoothing was
+number of detections tried, though at `r say(max(sm$facts$sizes))` only just. At
+`r say(sm$facts$sizes[2])` and `r say(sm$facts$sizes[3])` detections it is a pair the estimate
+puts too high: the patterns come out too smooth, which makes two different species look more
+alike than they are. Narrower humps bring that down, and push the estimate low where the true
+overlap is high, since rougher patterns look less alike. At `r say(sm$facts$sizes[1])`
+detections the worst pair is one of those, low at every smoothing tried. The smoothing was
 chosen by a rule written before these surveys were run: the smallest number of detections at
 which some smoothing puts every pair within the bar, by twice the uncertainty of the
 simulation, there and at every larger number run; and, of the smoothings that do, the one
@@ -586,13 +600,15 @@ gave `r say(sm$choice$floor)` detections, where `r number_words[nrow(inside_c)]`
 smoothings are within the bar, and of those `r sm$choice$smooth`, whose worst pair is
 `r sprintf("%.1f", 100 * chosen$worst)` points off. That choice was made `r smooth_narrow`:
 the next, `r next_c$smooth`, has a worst pair `r sprintf("%.1f", 100 * next_c$worst)` points
-off, and the two are `r sprintf("%.1f", smooth_apart)` standard errors apart. At `r say(at_200_chosen$size)` detections
+off, just past what the rule counts as a tie, and a tie would have gone to
+`r next_c$smooth` as the nearer the paper's. At `r say(at_200_chosen$size)` detections
 and the same smoothing, `r nrow(rows_200) - nrow(outside_200)` of the `r nrow(rows_200)` pairs
 are within the bar and one is not: two species with two peaks each and a true overlap of
 `r pct(outside_200$truth, 1)`, whose estimates average `r pct(outside_200$mean, 1)`.
 
-So this package's estimate is not the number the `overlap` package gives by default. That
-package gives it, to three decimals, with `adjust = 1 / 1.5`.
+So with `r switch_at` or more detections of each species, this package's estimate is not the
+number the `overlap` package gives for the same estimator by default. That package gives it,
+but for the difference its grid makes, with `adjust = 1 / 1.5`.
 
 ### Which interval?
 
@@ -612,7 +628,11 @@ stopifnot(
 )
 iv_margin <- (iv$choice$coverage - iv$bar[["coverage"]]) / iv$choice$mcse
 iv_narrow <- if (iv_margin < 2) "narrowly" else "clearly"
-stopifnot(iv_margin > 0)
+# the reflected interval's misses, each in its own Monte Carlo standard errors below the bar
+basic_miss <- it[it$interval == "basic" & it$coverage < iv$bar[["coverage"]], ]
+basic_short <- (iv$bar[["coverage"]] - basic_miss$coverage) / basic_miss$mcse
+basic_narrow <- if (all(basic_short < 2)) "narrowly" else "clearly"
+stopifnot(iv_margin > 0, nrow(basic_miss) == 2, all(basic_short > 0))
 ```
 
 A bootstrap's draws can be turned into an interval in more than one way, and three were tried
@@ -633,7 +653,9 @@ knitr::kable(
 ```
 
 Only the last reaches `r pct(iv$bar[["coverage"]])` on all four, `r iv_narrow`, and it is the
-one a fit reports. The first falls to `r pct(lowest[["percentile"]], 1)` on the survey near the top of
+one a fit reports. The second misses it on `r number_words[nrow(basic_miss)]` of the four,
+`r basic_narrow` too, so the choice between those two could go the other way on other
+surveys. The first falls to `r pct(lowest[["percentile"]], 1)` on the survey near the top of
 the range, where the estimate and the draws both lean low.
 
 ## Where does it break?
@@ -672,8 +694,9 @@ knitr::kable(
 )
 ```
 
-- **Few detections.** With `r f$few$n[1]` detections of each species the average is close to
-  the truth, and one survey's estimate need not be: from survey to survey the estimates vary
+- **Few detections.** With `r f$few$n[1]` detections of each species the estimates average
+  `r pct(few$mean, 1)` where the truth is `r pct(few$truth, 1)`, and one survey's estimate can
+  be far from either: from survey to survey the estimates vary
   by about `r sprintf("%.0f", 100 * spread(few))` percentage points (their standard deviation),
   against `r sprintf("%.0f", 100 * spread(row("one_two_peaks")))` at
   `r f$one_two_peaks$n[1]` detections of the same two patterns. Every one of these fits is
@@ -693,9 +716,9 @@ knitr::kable(
 - **The same pattern twice.** Two samples from one pattern never look quite the same, so the
   estimate of an overlap that is truly 100% is below it in every survey, and averages
   `r pct(same$mean, 1)`. The interval holds 100% in `r pct(same$coverage, 1)` of surveys. No
-  check can flag it: nothing about the estimate is wrong but the truth it is near. An estimate
-  in the nineties with an interval that stops short of 100% is what two species with the same
-  pattern give.
+  check can flag it: nothing about the estimate is wrong but the truth it is near. At
+  `r f$identical$n[1]` detections of each, an estimate near `r pct(same$mean)` with an interval
+  that stops short of 100% is what two species with the same pattern give.
 
 ### What was not tried?
 
@@ -717,9 +740,9 @@ overlap below `r pct(min(s$truth), 0)`: the measurement of the smoothing went do
 - **Software.** The R package `peek` [@peek] and, for the figures,
   [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2]. The estimate is checked in the
   package's tests against `overlap` [@overlap], which gives the same number at the same
-  smoothing where it reads the patterns at each detection and the same to the third decimal
-  where it reads them off its grid, and against `activity` [@activity], which draws the same
-  pattern.
+  smoothing where it reads the patterns at each detection and one that differs in the third
+  or fourth decimal where it reads them off its grid, and against `activity` [@activity], which
+  draws the same pattern.
 
 To cite `peek`:
 

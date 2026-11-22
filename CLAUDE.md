@@ -252,8 +252,8 @@ What peek#13 added (2026-11-22):
 
 - **Read the paper before a plan takes a number from it.** The plan took the count at which
   the estimator changes as the paper's; the paper gives a direction and no count, and the
-  number was a package's help page. And an estimator that equals its oracle to rounding can
-  still miss the bar: the paper's smoothing did, so recovery was prototyped before the tests.
+  number was a package's help page. And an estimator that agrees with its oracle can still
+  miss the bar: the paper's smoothing did, so recovery was prototyped before the tests.
 - **A choice made on results is made by a rule written before the run, with a producer.** The
   smoothing, the detections floor and the interval each have a rule in `R/recovery-overlap.R`
   (`recovery_smoothing_choose()`, `recovery_interval_choose()`), a `data-raw/` script, a log

@@ -154,6 +154,18 @@ over the three designs 0.931, against 0.891 and 0.812 for the other two).
     the paper's c and on designs since replaced. The margins are narrow (1.9 to 3.2 Monte
     Carlo errors above 0.90), and the logged run, on another seed, is the test of them.
 
+21. **The margin of c = 1.5 over 1.25 is narrow, and turns on what the rule calls a tie**
+    (code review round 3, 2026-11-22). Three values of c are inside the bar at 400 detections:
+    1.25 (worst pair 0.01545), 1.5 (0.01308) and 2 (0.01743). The rule as committed before the
+    run (`recovery_smoothing_choose()` at `061330f`, the commit the run's log names) ties two
+    values whose worst pairs are within twice the larger of their Monte Carlo standard errors:
+    the gap is 0.00237 against a tie line of 0.00183, so 1.5 stands, 0.59 of a standard error
+    clear. Read instead as twice the standard error of the difference (0.00256), the two would
+    tie and the rule would give 1.25, the nearer the paper's. The plan's words, "within 2
+    MCSE", do not say which; the code written before the run does, and it is followed. **The
+    owner's alone to change**, and told with the result: it would cost every long run again.
+    The article says the choice was narrow and what a tie would have given.
+
 ## The designs, fixed again (decision 19), before any recovery run of the package's code
 
 Standard: at least 400 detections of each species; a true overlap from 0.4 to 0.8; one or two
