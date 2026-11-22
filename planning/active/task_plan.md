@@ -116,10 +116,10 @@ goes to the owner with its numbers; no limit moves.
 
 - [ ] Write decisions 6 to 15 and the designs table into #13's body (`## Decisions`), and take the `pk_history_build()` sentence out of decision 2 with a pointer to the new issue.
 - [ ] Show the draft of the split issue (below), file it, attach it to the detection umbrella (#9).
-- [ ] Spawn the Plan review in the background (`planning/active/review-13.md`); fold in each finding once verified.
+- [x] Spawn the Plan review in the background (`planning/active/review-13.md`); fold in each finding once verified. (Returned 2026-11-22: two blockers, both confirmed. `pk_diag_boundary()` stops on a fit with no design, so Phase 4 changes it and now runs before the fit wrapper; the first design's truth was outside the rule and its peaks moved. The rest are folded into Phases 4, 6, 7 and 10; each verdict is in the review file.)
 - [x] Machine change (decision 15) on m1; add overlap and activity to `Suggests`.
-- [ ] Read Ridout and Linkie (2009) in full, and the paper it takes its bandwidth from, from the Zotero copies or the `statistics` store; resolve each DOI. Write the estimators, the small and large rule, the bandwidth and the floor (decision 13), each with its source, into `findings.md` and #13's body. Commit before any fit.
-- [ ] Prototype in the scratchpad, results in `findings.md`: the density against `activity::fitact()` and the coefficient against `overlap::overlapEst()` on simulated times; the time a fit takes with the pairwise angles reused; bias and coverage of the three intervals on the standard designs (decision 10); coverage at 200 against 999 resamples on one design. Apply decision 10's rule, or put the numbers to the owner.
+- [x] Read Ridout and Linkie (2009) in full, and the paper it takes its bandwidth from, from the Zotero copies or the `statistics` store; resolve each DOI. Write the estimators, the small and large rule, the bandwidth and the floor (decision 13), each with its source, into `findings.md` and #13's body. Commit before any fit.
+- [x] (Measured 2026-11-22: the percentile interval is kept by decision 10's rule; the mean misses 0.02 on two of the three standard designs, and the paper gives no count for small against large, so both are before the owner. `findings.md`.) Prototype in the scratchpad, results in `findings.md`: the density against `activity::fitact()` and the coefficient against `overlap::overlapEst()` on simulated times; the time a fit takes with the pairwise angles reused; bias and coverage of the three intervals on the standard designs (decision 10); coverage at 200 against 999 resamples on one design. Apply decision 10's rule, or put the numbers to the owner.
 
 ## Phase 2: The simulator
 
@@ -136,7 +136,8 @@ goes to the owner with its numbers; no limit moves.
 
 - [ ] Tests, red first: `pk_diag_convergence()` gives three "not run" rows, each with the reason, for a fit that says it has no optimiser, and the rows it gave before for every other fit; `fit_checked()` and `print()` on a fit with no design, no coefficient and no likelihood; occupancy, multi-scale and removal fits give the same estimates and diagnostics as before (`helper-fits.R`).
 - [ ] `R/pk_diag_convergence.R` and `R/fit-object.R` (the documentation of `loglik`, `aic` and `predict()` says what a model with no likelihood has).
-- [ ] `data-raw/recovery_run.R`: a model with no `recovery_gof_<model>()` has no goodness-of-fit table, said in the log as the starts are; `tests/testthat/test-recovery-bundle.R` and `data-raw/recovery_tables.R` take a bundle with none. The version line names the packages a model's fit used.
+- [ ] From the review (`review-13.md`): `pk_diag_boundary()` returns no row for a fit with no design, where it stopped; `predict()` on such a fit says there is nothing to predict; the models with no goodness-of-fit check are written once in `R/recovery.R`, and the script and the bundle test read that, so a model not named there is still held to its table; `data-raw/recovery_run-merge.R` takes overlap's clone; the pages of `pk_diag_boundary()`, `pk_diag_convergence()` and `pk_fit` that say every estimate is a probability with a Wald interval are reworded. The script's no-table branch is shown red by hand.
+- [ ] `data-raw/recovery_run.R`: a model with no `recovery_gof_<model>()` has no goodness-of-fit table, said in the log as the starts are; `tests/testthat/test-recovery-bundle.R` and `data-raw/recovery_tables.R` take a bundle with none. (The version line stays as it is: review, Scope 2.)
 - [ ] Re-point the mutation rows and the alignment check's rows that cite a line this phase moves; run those rows by id; `research/bayesian_alignment.md` follows.
 
 ## Phase 5: The checks
@@ -149,6 +150,7 @@ goes to the owner with its numbers; no limit moves.
 - [ ] `R/recovery-overlap.R`: `recovery_rule_overlap`, `recovery_in_rule_overlap()`, the six designs from their `facts` at 200 resamples; `recovery_sources$overlap` in `R/recovery.R`.
 - [ ] `tests/testthat/test-recovery-overlap.R`: the designs are the ones fixed here; each standard design meets the rule and each hard one breaks it; 1,000 seeded surveys a design, standard ones held to the bar with no error; each hard case asserts what its first run measures, with its margin. `test-recovery-bundle.R` holds four bundles.
 - [ ] Overlap's rows in `data-raw/recovery_mutate.R` (the sampler, the true overlap, the kernel, the wrap at midnight, the bandwidth, each estimator, the rule's switch, each interval end, the resample, the convergence reason, each sample-check row, the designs), run by id before the long runs.
+- [ ] From the review: a `data-raw/` script with a log and a bundle produces the interval's coverage numbers and the 200-against-999 comparison the research section and the article quote; `data-raw/recovery_run.R overlap` run at 20 surveys in a throwaway clone, so a mistake in its no-table branch shows in minutes; the recovery test file under ten minutes on m1, or the question returns to the owner; the live test's seed is not the logged run's. Rows naming `recovery-bundle` run after the logged run, which makes the bundle they need.
 - [ ] `/code-check branch` and its fixes; `lintr` per file against `origin/main`; `devtools::check()`; `data-raw/bayesian_alignment_check.R`; `git merge origin/main` if it moved.
 
 ## Phase 7: The logged runs (on m4)
@@ -170,7 +172,7 @@ goes to the owner with its numbers; no limit moves.
 
 - [ ] `NEWS.md`; `CLAUDE.md` (four models built, the names that now exist, what #13 added to the order); `README.md` if it lists models; `_pkgdown.yml` only if `check_pkgdown()` asks.
 - [ ] Draft the follow-up issue for the two books (decision 14), show it, file it, attach it to #9.
-- [ ] `devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::check()`, the alignment check. An `R/` fix after the logged runs re-runs them and the mutation table.
+- [ ] `devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::check()`, the alignment check, `/code-check branch` once more. An `R/` fix after the logged runs re-runs them and the mutation table.
 - [ ] `git merge origin/main` if it moved; `/planning-archive` (Measurement and Evidence in its README); `/gh-pr-push`.
 
 ## The split issue, as drafted

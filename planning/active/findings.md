@@ -61,7 +61,119 @@ Waits on #3's merge. Split from #3 at its plan gate.
 
 Relates to #3, #8, #9
 
+## The reading (Phase 1, 2026-11-22)
+
+Ridout and Linkie (2009), doi:10.1198/jabes.2009.08038, read in full from the Zotero copy
+(`2S2RHACK`). What it says, against what the plan assumed:
+
+- **The estimators.** Δ̂1 is the integral of the lower of the two kernel densities, by the
+  trapezoidal rule on 512 equally spaced points (Δ̂2 equals it on a circle). Δ̂4 is the mean
+  over each species' detections of the smaller of 1 and the other density over its own, the two
+  means averaged. Δ̂5 is not used.
+- **The density** is a von Mises kernel with concentration ν = c × [3 n κ̂² I₂(2κ̂) /
+  (4 π^½ I₀(κ̂)²)]^(2/5) (Taylor 2008, doi:10.1016/j.csda.2007.11.003, through the paper's
+  eq. 6), where κ̂ is the largest of κ̂₁, κ̂₂, κ̂₃ and κ̂ₖ solves Iₖ(κ)/I₀(κ) = the length of
+  the kth trigonometric moment. c = 1.25 for Δ̂1 and c = 1 for Δ̂4, chosen for root mean squared
+  error over 66 pairs of patterns at 25, 50, 100 and 200 detections each, 100 simulations a
+  cell. "For Δ̂1 and Δ̂4, the optimal choice of c increases with sample size."
+- **The small and large rule has no number.** "it was generally best to use Δ̂1 for small
+  sample sizes and Δ̂4 for large sample sizes". The 50 is the overlap package's help page
+  ("Dhat4 is best when the smallest sample has at least 50 observations"), which names no
+  simulation. Decision 9 took the rule to be the paper's; it is before the owner.
+- **The bootstrap** in the paper gives standard errors, from 200 resamples. It gives no
+  interval.
+- **True overlaps simulated** ran from 0.015 to 0.862. A truth of 1 is outside what the paper
+  measured.
+- **No minimum number of detections** is stated. Rowcliffe et al. (2014,
+  doi:10.1111/2041-210X.12278, Zotero `SW86JDTM`) is about activity level, not overlap: its
+  coefficient of variation fell to about 10% by 100 records. The library holds no other paper
+  on activity sample size. So decision 13's fallback (ours) applies unless the owner says
+  otherwise.
+- Taylor (2008) and Best and Fisher (1979, doi:10.2307/2346732) are cited through their
+  restatements and their DOIs were resolved; neither is in the library and neither was read.
+
+## The prototype (Phase 1, 2026-11-22, scratchpad `proto/`, m1)
+
+**Against the oracles**, on 100 detections each: the density equals `activity::fitact()`'s at
+its own bandwidth to 4e-16 and `overlap::densityFit()`'s to 2e-16; the bandwidth equals
+`overlap::getBandWidth()` and `activity::bwcalc()` to 5e-5 (their root-finders stop sooner);
+Δ̂1 equals `overlapEst(type = "Dhat1")` to 2e-7 on a grid of 513 and to 4e-5 on its default
+128; Δ̂4 differs from `overlapEst(type = "Dhat4")` by 1.5e-4 where the detections number more
+than 140, because the package then reads the density off its grid by interpolation.
+`besselI(x, nu, expon.scaled = TRUE)` returns 0 past about 1.5e5, so a concentration there
+has no density.
+
+**The density as a trigonometric series.** f(x) = (1 + 2 Σₖ Aₖ(ν)(cₖ cos kx + sₖ sin kx)) / 2π,
+with Aₖ = Iₖ/I₀ and cₖ, sₖ the sample's moments, equals the kernel sum to 1e-15 with the terms
+below 1e-12 left out. A resample is then a vector of weights on the detections, and its
+moments are one matrix product: a fit with 200 resamples takes about 0.1 s at 25, 100 and 200
+detections each, against 0.27 and 0.64 s for the kernel sum. In the prototype a resample
+whose bandwidth needed more terms than were laid out was done by the kernel sum (19,237 of
+400,000 at 25 detections); the package lays the terms out for the resample.
+
+**The designs.** `night_dusk_100` as first written (b's peaks at 06:00 and 18:00) has a true
+overlap of 0.398, outside the rule. b's peaks moved to 05:00 and 19:00, before any fit: 0.5155.
+`sharp_peaks` then has 0.2205.
+
+**Recovery, 1,000 surveys a design, 200 resamples** (seed 1300 + the design's place + the
+resamples), Δ̂4 with c = 1 unless said:
+
+| design | truth | mean | bias (MCSE) | percentile | basic | moved percentile |
+|---|---|---|---|---|---|---|
+| `night_dusk_100` | 0.5155 | 0.5404 | +0.0249 (0.0018) | 0.949 | 0.831 | 0.908 |
+| `night_dusk_100`, 999 resamples | 0.5155 | 0.5418 | +0.0264 (0.0017) | 0.953 | 0.855 | 0.930 |
+| `shifted_200` | 0.6900 | 0.7007 | +0.0107 (0.0013) | 0.951 | 0.875 | 0.933 |
+| `unequal` | 0.5155 | 0.5434 | +0.0279 (0.0016) | 0.931 | 0.812 | 0.891 |
+| `few` (Δ̂1, c = 1.25) | 0.5155 | 0.5356 | +0.0201 (0.0031) | 0.916 | 0.776 | 0.912 |
+| `sharp_peaks` | 0.2205 | 0.2429 | +0.0224 (0.0011) | 0.934 | 0.855 | 0.903 |
+| `identical` | 1 | 0.8972 | −0.1028 (0.0011) | 0.000 | 0.000 | 0.000 |
+
+- **The interval, by decision 10's rule: the percentile interval.** Its lowest coverage over
+  the three standard designs is 0.931; the moved percentile's is 0.891 and the basic
+  interval's 0.812. The plain bootstrap's own bias has the other sign from the estimator's
+  (−0.018 where the estimator is +0.025 high), which is why the two intervals that subtract
+  it cover less.
+- **The mean misses 0.02 on `night_dusk_100` and `unequal`.** By decision 10 the numbers go to
+  the owner.
+- **A truth of 1:** the estimates average 0.897, and no interval of any kind covers 1.
+
+**The bias by smoothing and sample size** (1,000 surveys a cell, point estimates only, seed
+77 + n and 900 + n; Δ̂4; MCSE 0.0008 to 0.0025):
+
+| pair | truth | n | c = 1 | c = 1.25 | c = 1.5 | c = 2 |
+|---|---|---|---|---|---|---|
+| one peak × two peaks (`night` × `dusk`) | 0.515 | 50 | +0.023 | +0.011 | +0.002 | −0.011 |
+| | | 100 | +0.027 | +0.017 | +0.010 | +0.001 |
+| | | 200 | +0.024 | +0.017 | +0.012 | +0.005 |
+| | | 400 | +0.021 | +0.015 | +0.012 | +0.007 |
+| one peak × the same 4 h later, κ 2 | 0.516 | 100 | +0.023 | +0.016 | +0.011 | +0.003 |
+| | | 200 | +0.018 | +0.012 | +0.008 | +0.002 |
+| one peak × the same 3 h later, κ 1.5 | 0.690 | 100 | +0.010 | +0.003 | −0.002 | −0.010 |
+| | | 200 | +0.012 | +0.006 | +0.003 | −0.003 |
+| midnight × noon, κ 2 | 0.150 | 100 | +0.004 | +0.001 | −0.001 | −0.004 |
+| two peaks × two uneven peaks | 0.878 | 100 | −0.051 | −0.060 | −0.067 | −0.079 |
+| | | 200 | −0.026 | −0.032 | −0.037 | −0.045 |
+
+Ten more pairs between 0.45 and 0.79 at c = 1 and c = 1.5 (`op_100.txt`, `op_200.txt`):
+at c = 1 the bias runs from −0.014 to +0.025 at 100 detections and from −0.001 to +0.023 at
+200; at c = 1.5, from −0.029 to +0.013 at 100 and from −0.012 to +0.013 at 200. So with the
+paper's c the estimate runs high in the middle of the range, by more than 0.02 for some
+pairs at every size tried, and low above about 0.8; with less smoothing every pair measured
+between 0.45 and 0.79 is within 0.014 at 200 detections, and the high end is lower still.
+
+**Small against large:** at 25 detections each Δ̂1 has the smaller root mean squared error
+(0.099 and 0.101 against 0.104 and 0.106); at 50 the two are level (0.0810 and 0.0807; 0.0734
+and 0.0758); at 75 and 100 Δ̂4 is level or better on one pair and Δ̂1 on the other, within
+0.002.
+
+**A smoothed bootstrap to correct the bias** (400 surveys, 100 resamples, seed 5): the
+resamples' bias has the estimator's sign (+0.043 where the estimator is +0.031 high), but
+the corrected estimate over-corrects (−0.011 at 100, −0.016 at 200 on `night` × `dusk`), its
+spread is 12 to 35% wider, and its basic interval covers 0.84 to 0.91. Not better; not pursued.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `besselI(1e6, 0, expon.scaled = TRUE)` is 0, so a density at that concentration is `NaN` and an `if` on it stops | The simulator refuses a pattern whose density does not sum to 1 on the grid |
+| The series form was slower than the kernel sum (2.3 s a fit) | Subsetting the rows of the cosine matrix copies it each resample: lay the coefficients out at full length and multiply the whole matrix |
