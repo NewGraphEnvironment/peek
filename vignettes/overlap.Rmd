@@ -98,8 +98,8 @@ colour_in <- "#1b6e8a"
 colour_out <- "#c4572b"
 ```
 
-A camera trap records when an animal passed as well as that it did. Over a season the times
-of day add up to a pattern: one species mostly at night, another at dawn and dusk. How far two
+Every camera trap picture has a time on it. Over a season those times of day add up to a
+pattern: one species mostly at night, another at dawn and dusk. How far two
 species' patterns coincide matters to a conservation or restoration decision wherever being
 active at the same time is the question: a predator and its prey, a native species and one
 that displaces it, wildlife and the hours people use a trail. **Overlap** puts a number on it:
