@@ -95,7 +95,9 @@ recovery_in_rule_overlap <- function(facts, rule = recovery_rule_overlap) {
 # built from them.
 recovery_designs_overlap <- function() {
   pattern <- recovery_smoothing_overlap$patterns
-  hours <- function(x) paste(formatC(24 * x$mu / (2 * pi), format = "f", digits = 0, width = 2, flag = "0"), collapse = " and ")
+  hours <- function(x) {
+    paste(formatC(24 * x$mu / (2 * pi), format = "f", digits = 0, width = 2, flag = "0"), collapse = " and ")
+  }
   described <- function(x) {
     paste0(
       if (length(x$mu) == 1) "one peak at " else "peaks at ", hours(x), " h, concentration ",
@@ -125,8 +127,10 @@ recovery_designs_overlap <- function() {
   list(
     one_two_peaks = plain("standard", "One peak against two", c(400, 400), pattern$night_2, pattern$dusk_even),
     shifted = plain("standard", "One peak each, three hours apart", c(400, 400), pattern$night_2, pattern$late),
-    unequal = plain("standard", "Twice the detections of one species", c(400, 800), pattern$night_2, pattern$dusk_uneven),
-    high_end = plain("standard", "Two peaks each, near the top of the range", c(400, 400), pattern$dusk_even, pattern$dusk_wide),
+    unequal = plain("standard", "Twice the detections of one species",
+                    c(400, 800), pattern$night_2, pattern$dusk_uneven),
+    high_end = plain("standard", "Two peaks each, near the top of the range",
+                     c(400, 400), pattern$dusk_even, pattern$dusk_wide),
     few = plain("hard", "Few detections", c(25, 25), pattern$night_2, pattern$dusk_even),
     hundred = plain("hard", "A hundred detections", c(100, 100), pattern$dusk_even, pattern$dusk_wide),
     two_hundred = plain("hard", "Two hundred detections", c(200, 200), pattern$dusk_even, pattern$dusk_wide),

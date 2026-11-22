@@ -229,7 +229,8 @@ overlap_kappa <- function(r, k) {
     known <- overlap_kappa_table$a[[order]]
     j <- findInterval(ro[these], known, all.inside = TRUE)
     share <- (ro[these] - known[j]) / (known[j + 1] - known[j])
-    kappa[these] <- overlap_kappa_table$kappa[j] + share * (overlap_kappa_table$kappa[j + 1] - overlap_kappa_table$kappa[j])
+    at <- overlap_kappa_table$kappa
+    kappa[these] <- at[j] + share * (at[j + 1] - at[j])
   }
   orders <- rep(0:3, m)
   at_k <- cbind(ko + 1L, seq_len(m))

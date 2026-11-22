@@ -79,7 +79,8 @@ run <- function(design, reps, resamples = NULL) {
   cat(sprintf("%s, %d resamples: %.0f s\n", design, resamples, as.numeric(difftime(Sys.time(), t0, units = "secs"))))
   data.frame(
     design = design, resamples = resamples, interval = kinds, coverage = unname(coverage),
-    mcse = unname(sqrt(coverage * (1 - coverage) / reps)), width = unname(rowMeans(hit[4:6, , drop = FALSE])), reps = reps
+    mcse = unname(sqrt(coverage * (1 - coverage) / reps)), width = unname(rowMeans(hit[4:6, , drop = FALSE])),
+    reps = reps
   )
 }
 
@@ -106,7 +107,8 @@ if (is.null(choice)) {
   cat(sprintf("\nCHOICE: the %s interval (lowest coverage %.4f, MCSE %.4f, %.1f MCSE above the bar)\n",
               choice$interval, choice$coverage, choice$mcse, (choice$coverage - bar[["coverage"]]) / choice$mcse))
   set <- get("overlap_interval", ns)
-  cat("the package's interval is", set, if (identical(set, choice$interval)) "(the choice)" else "(NOT the choice)", "\n")
+  cat("the package's interval is", set,
+      if (identical(set, choice$interval)) "(the choice)" else "(NOT the choice)", "\n")
 }
 
 round_cols <- function(x, digits = 5) {

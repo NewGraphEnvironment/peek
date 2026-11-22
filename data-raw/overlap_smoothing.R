@@ -115,16 +115,19 @@ choice <- get("recovery_smoothing_choose", ns)(worst)
 if (is.null(choice)) {
   cat("\nNO CHOICE: no c is inside at any size and every larger one. The table goes to the owner.\n")
 } else {
-  cat(sprintf("\nCHOICE: c = %s, from %d detections of each species (worst pair %.4f, MCSE %.4f, %.1f MCSE inside the bar)\n",
-              format(choice$smooth), choice$floor, choice$worst, choice$mcse, (bar[["bias"]] - choice$worst) / choice$mcse))
+  cat(sprintf(
+    "\nCHOICE: c = %s, from %d detections of each species (worst pair %.4f, MCSE %.4f, %.1f MCSE inside the bar)\n",
+    format(choice$smooth), choice$floor, choice$worst, choice$mcse, (bar[["bias"]] - choice$worst) / choice$mcse
+  ))
   set <- get("overlap_smooth", ns)[["delta4"]]
-  cat("the package's c for estimator 4 is", format(set), if (identical(set, choice$smooth)) "(the choice)" else "(NOT the choice)", "\n")
+  cat("the package's c for estimator 4 is", format(set),
+      if (identical(set, choice$smooth)) "(the choice)" else "(NOT the choice)", "\n")
   rule <- get0("recovery_rule_overlap", ns)
   if (is.null(rule)) {
     cat("the package has no rule for a standard design yet\n")
   } else {
-    cat("the rule's detections floor is", rule[["detections"]],
-        if (identical(as.numeric(rule[["detections"]]), as.numeric(choice$floor))) "(the choice)" else "(NOT the choice)", "\n")
+    same <- identical(as.numeric(rule[["detections"]]), as.numeric(choice$floor))
+    cat("the rule's detections floor is", rule[["detections"]], if (same) "(the choice)" else "(NOT the choice)", "\n")
   }
 }
 
