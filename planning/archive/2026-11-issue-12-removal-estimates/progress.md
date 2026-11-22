@@ -29,3 +29,5 @@
 - Phase 11: NEWS, README, CLAUDE.md (df46a11); follow-up #52 filed and attached to #9; code-check rounds
   4 and 5, verdict 0d275a9.
 - Next: archive, PR.
+
+Review copy: https://claude.ai/artifact/K52LnSUb1nkL74moDmF9hR (vignettes/removal.Rmd, login second@m1)
