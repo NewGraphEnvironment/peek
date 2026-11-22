@@ -28,10 +28,12 @@ test_that("each peak comes out at the place and the concentration put in", {
     x <- pk_sim_overlap(n, 2, a = list(mu = mu, kappa = kappa), b = list(mu = 0, kappa = 1))$a
     a1 <- besselI(kappa, 1) / besselI(kappa, 0)
     a2 <- besselI(kappa, 2) / besselI(kappa, 0)
-    # four standard errors either side of the first two trigonometric moments about the peak
+    a4 <- besselI(kappa, 4) / besselI(kappa, 0)
+    # four standard errors either side of the first two trigonometric moments about the peak:
+    # the variance of cos(k t) is (1 + A_2k) / 2 - A_k^2, and of sin(t), (1 - A_2) / 2
     expect_lt(abs(mean(cos(x - mu)) - a1), 4 * sqrt(((1 + a2) / 2 - a1^2) / n))
     expect_lt(abs(mean(sin(x - mu))), 4 * sqrt((1 - a2) / 2 / n))
-    expect_lt(abs(mean(cos(2 * (x - mu))) - a2), 4 * sqrt(0.5 / n))
+    expect_lt(abs(mean(cos(2 * (x - mu))) - a2), 4 * sqrt(((1 + a4) / 2 - a2^2) / n))
   }
   # no concentration is no peak: every time of day as likely as any other
   u <- pk_sim_overlap(n, 2, a = list(mu = 3, kappa = 0), b = list(mu = 0, kappa = 1))$a

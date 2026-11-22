@@ -333,6 +333,8 @@ stopifnot(
   est1$parameter == "overlap", est1$lower < truth$overlap, truth$overlap < est1$upper,
   abs(est1$estimate - truth$overlap) < 0.06, fit$fitted$estimator == "delta4", fit$n[["resamples"]] == 999,
   nrow(d) == 6, sum(is.na(d$pass)) == 4, all(d$pass[!is.na(d$pass)]),
+  # the draws sit below the estimate here, as the paragraph on the interval says they mostly do
+  mean(fit$fitted$resamples) < est1$estimate,
   # the patterns drawn in the figure are the ones the truth was computed from, on a coarser grid
   abs(sum(pmin(true_dens$a, true_dens$b)) * 2 * pi / nrow(true_dens) - truth$overlap) < 1e-3
 )
@@ -534,7 +536,6 @@ next_c <- next_c[which.min(next_c$worst), ]
 # Carlo standard errors: how far past that line the next one is, in that standard error
 tie_unit <- max(next_c$mcse, sm$choice$mcse)
 tie_clear <- (next_c$worst - sm$choice$worst - 2 * tie_unit) / tie_unit
-smooth_narrow <- if (tie_clear < 2) "narrowly" else "clearly"
 at_200_chosen <- cell(200, sm$choice$smooth)
 # the pairs at 200 detections and the chosen smoothing, in range, that are inside the bar
 rows_200 <- sm$pairs[sm$pairs$in_range & sm$pairs$size == 200 & sm$pairs$smooth == sm$choice$smooth, ]
@@ -544,7 +545,18 @@ stopifnot(
   identical(sm$facts$smooth, c(1, 1.25, 1.5, 2)), !any(paper$inside), chosen$inside,
   sm$choice$smooth == 1.5, sm$choice$floor == 400, !any(w$inside[w$size < 400]),
   all(paper$worst > sm$bar[["bias"]]), nrow(outside_200) == 1, outside_200$bias < 0, outside_200$truth > 0.79,
-  identical(sm$bar, b$bar), sm$facts$reps == 1000, nrow(inside_c) == 3, nrow(next_c) == 1, tie_clear > 0,
+  identical(sm$bar, b$bar), sm$facts$reps == 1000, nrow(inside_c) == 3, nrow(next_c) == 1,
+  # the sentence says the choice was narrow: a run that puts it clear, or ties it, stops here
+  tie_clear > 0, tie_clear < 2,
+  # the pair outside the bar at 200 detections has two peaks for each species
+  all(lengths(lapply(c(outside_200$a, outside_200$b), function(k) sm$facts$patterns[[k]]$mu)) == 2),
+  # narrower humps lower the pair the paper's smoothing puts highest, at every size
+  all(vapply(sm$facts$sizes, function(n) {
+    top <- sm$pairs[sm$pairs$in_range & sm$pairs$size == n & sm$pairs$smooth == 1, ]
+    top <- top[which.max(top$bias), ]
+    same <- sm$pairs[sm$pairs$size == n & sm$pairs$a == top$a & sm$pairs$b == top$b, ]
+    all(diff(same$bias[order(same$smooth)]) < 0)
+  }, logical(1))),
   next_c$smooth == 1.25, abs(next_c$smooth - 1) < abs(sm$choice$smooth - 1),
   # at the paper's smoothing the worst pair is low at 100 detections and high at 200 and 400
   paper$bias[paper$size == 100] < 0, all(paper$bias[paper$size > 100] > 0), all(w$bias[w$size == 100] < 0),
@@ -592,18 +604,19 @@ puts too high: the patterns come out too smooth, which makes two different speci
 alike than they are. Narrower humps bring that down, and push the estimate low where the true
 overlap is high, since rougher patterns look less alike. At `r say(sm$facts$sizes[1])`
 detections the worst pair is one of those, low at every smoothing tried. The smoothing was
-chosen by a rule written before these surveys were run: the smallest number of detections at
-which some smoothing puts every pair within the bar, by twice the uncertainty of the
-simulation, there and at every larger number run; and, of the smoothings that do, the one
-whose worst pair is nearest its truth, a near tie going to the one nearest the paper's. It
-gave `r say(sm$choice$floor)` detections, where `r number_words[nrow(inside_c)]` of the four
-smoothings are within the bar, and of those `r sm$choice$smooth`, whose worst pair is
-`r sprintf("%.1f", 100 * chosen$worst)` points off. That choice was made `r smooth_narrow`:
-the next, `r next_c$smooth`, has a worst pair `r sprintf("%.1f", 100 * next_c$worst)` points
-off, just past what the rule counts as a tie, and a tie would have gone to
-`r next_c$smooth` as the nearer the paper's. At `r say(at_200_chosen$size)` detections
-and the same smoothing, `r nrow(rows_200) - nrow(outside_200)` of the `r nrow(rows_200)` pairs
-are within the bar and one is not: two species with two peaks each and a true overlap of
+chosen by a rule written before these surveys were run, and read on the `r nrow(pairs_in)`
+pairs of the table alone: the smallest number of detections at which some smoothing puts every
+one of them within the bar, by twice the uncertainty of the simulation, there and at every
+larger number run; and, of the smoothings that do, the one whose worst pair is nearest its
+truth, a near tie going to the one nearest the paper's. It gave `r say(sm$choice$floor)`
+detections, where `r number_words[nrow(inside_c)]` of the four smoothings put all
+`r nrow(pairs_in)` within the bar, and of those `r sm$choice$smooth`, whose worst pair is
+`r sprintf("%.1f", 100 * chosen$worst)` points off. That choice was made narrowly: the next,
+`r next_c$smooth`, has a worst pair `r sprintf("%.1f", 100 * next_c$worst)` points off, just
+past what the rule counts as a tie, and a tie would have gone to `r next_c$smooth` as the
+nearer the paper's. At `r say(at_200_chosen$size)` detections and the same smoothing,
+`r nrow(rows_200) - nrow(outside_200)` of the `r nrow(rows_200)` pairs are within the bar and
+one is not: two species with two peaks each and a true overlap of
 `r pct(outside_200$truth, 1)`, whose estimates average `r pct(outside_200$mean, 1)`.
 
 So with `r switch_at` or more detections of each species, this package's estimate is not the
@@ -627,17 +640,16 @@ stopifnot(
   all(it$reps == iv$facts$reps)
 )
 iv_margin <- (iv$choice$coverage - iv$bar[["coverage"]]) / iv$choice$mcse
-iv_narrow <- if (iv_margin < 2) "narrowly" else "clearly"
 # the reflected interval's misses, each in its own Monte Carlo standard errors below the bar
 basic_miss <- it[it$interval == "basic" & it$coverage < iv$bar[["coverage"]], ]
 basic_short <- (iv$bar[["coverage"]] - basic_miss$coverage) / basic_miss$mcse
-basic_narrow <- if (all(basic_short < 2)) "narrowly" else "clearly"
-stopifnot(iv_margin > 0, nrow(basic_miss) == 2, all(basic_short > 0))
+# the sentences below say both were narrow: a run that puts either clear stops here
+stopifnot(iv_margin < 2, nrow(basic_miss) == 2, all(basic_short < 2))
 ```
 
 A bootstrap's draws can be turned into an interval in more than one way, and three were tried
-on the four surveys in the table above, in a run of `r say(iv$facts$reps)` surveys of each,
-separate from the one behind that table. The rule for choosing was written first: the interval
+on the four kinds of survey that meet the conditions, in a run of `r say(iv$facts$reps)`
+surveys of each, separate from the one behind their table. The rule for choosing was written first: the interval
 whose lowest coverage over the four is highest, among those that reach
 `r pct(iv$bar[["coverage"]])` on every one.
 
@@ -652,17 +664,18 @@ knitr::kable(
 )
 ```
 
-Only the last reaches `r pct(iv$bar[["coverage"]])` on all four, `r iv_narrow`, and it is the
+Only the last reaches `r pct(iv$bar[["coverage"]])` on all four, narrowly, and it is the
 one a fit reports. The second misses it on `r number_words[nrow(basic_miss)]` of the four,
-`r basic_narrow` too, so the choice between those two could go the other way on other
+narrowly too, so the choice between those two could go the other way on other
 surveys. The first falls to `r pct(lowest[["percentile"]], 1)` on the survey near the top of
-the range, where the estimate and the draws both lean low.
+the range, where the estimate leans low.
 
 ## Where does it break?
 
 ```{r hard-guards, include = FALSE}
 stopifnot(
-  flag("sharp_peaks") == 0, abs(sharp$bias) <= b$bar[["bias"]], max(f$sharp_peaks$b$kappa) > rule[["kappa"]],
+  flag("sharp_peaks") == 0, abs(sharp$bias) <= b$bar[["bias"]], sharp$coverage >= b$bar[["coverage"]],
+  max(f$sharp_peaks$b$kappa) > rule[["kappa"]],
   sharp$truth < rule[["overlap_low"]], few$coverage >= 0.85, hundred$coverage < b$bar[["coverage"]]
 )
 ```
@@ -714,7 +727,7 @@ knitr::kable(
   made as narrow as the detections call for, and the estimate averages `r pct(sharp$mean, 1)`
   where the truth is `r pct(sharp$truth, 1)`.
 - **The same pattern twice.** Two samples from one pattern never look quite the same, so the
-  estimate of an overlap that is truly 100% is below it in every survey, and averages
+  estimate of an overlap that is truly 100% falls below it, and averages
   `r pct(same$mean, 1)`. The interval holds 100% in `r pct(same$coverage, 1)` of surveys. No
   check can flag it: nothing about the estimate is wrong but the truth it is near. At
   `r f$identical$n[1]` detections of each, an estimate near `r pct(same$mean)` with an interval

@@ -2500,7 +2500,7 @@ mutations <- list(
     tests = "pk_fit_overlap"
   ),
   list(
-    id = "ovl-series-nu", what = "species b's kernel given species a's concentration",
+    id = "ovl-series-nu", what = "species b's concentration reported as species a's",
     file = "R/pk_fit_overlap.R",
     edits = list(c(
       "list(cos = a * moments[[which]]$cos, sin = a * moments[[which]]$sin, nu = nu[[which]])",
@@ -2689,7 +2689,16 @@ mutations <- list(
     tests = "pk_fit_overlap"
   ),
   list(
-    id = "ovl-check-floor", what = "the detections check passing whatever the count",
+    id = "ovl-check-floor-a", what = "species a's detections check passing whatever the count",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "diagnostics_row(\"detections_a\", n[[\"a\"]], overlap_switch, n[[\"a\"]] >= overlap_switch, note(\"a\")),",
+      "diagnostics_row(\"detections_a\", n[[\"a\"]], overlap_switch, TRUE, note(\"a\")),"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-check-floor", what = "species b's detections check passing whatever the count",
     file = "R/pk_fit_overlap.R",
     edits = list(c(
       "diagnostics_row(\"detections_b\", n[[\"b\"]], overlap_switch, n[[\"b\"]] >= overlap_switch, note(\"b\"))",

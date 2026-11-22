@@ -3,7 +3,7 @@
 #' Estimates the overlap of two species' activity through the day from the times of day each
 #' was detected, such as by camera traps: 1 where the two are active at the same times, 0
 #' where they never are. The detections of each species are smoothed into a pattern of
-#' activity round the clock, and the overlap is the area the two patterns share.
+#' activity round the clock, and the overlap is read from the two patterns.
 #'
 #' The estimate is the coefficient of overlapping of Ridout and Linkie (2009). Each species'
 #' pattern is a kernel density on the circle: a von Mises kernel at every detection, whose
@@ -21,7 +21,7 @@
 #' concentration is 1.5 times Taylor's rule, where the paper uses the rule as it is. With the
 #' paper's value the estimates averaged 0.02 or more from the truth for some pairs of activity
 #' patterns, at 100, 200 and 400 detections of each species; at 1.5 every pair simulated with a
-#' true overlap from 0.4 to 0.8 averaged within 0.014 of it at 400 detections
+#' true overlap from 0.4 to 0.8 averaged within 0.02 of it at 400 detections
 #' (`vignette("overlap")`). `overlap::overlapEst()` gives this estimate with `adjust = 1 / 1.5`,
 #' and the paper's with its default, where it reads the densities at each detection. Once
 #' there are more than 140 detections in all it reads them off 128 times of day, and its
@@ -196,8 +196,8 @@ overlap_intervals <- function(estimate, resamples, level) {
 overlap_interval <- "moved"
 
 # The largest concentration a sample's moments are read as, and the largest a kernel is given:
-# past about 1.5e5 R returns a scaled Bessel function of 0, and a kernel that sharp is a spike
-# at each detection whatever its number.
+# past 1e5 R returns a scaled Bessel function of 0, and a kernel that sharp is a spike at each
+# detection whatever its number.
 overlap_kappa_max <- 500
 overlap_nu_max <- 1e5
 
