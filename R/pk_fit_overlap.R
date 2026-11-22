@@ -17,6 +17,14 @@
 #' `fit$fitted$estimator` says which was used. The count of 50 is the one the overlap package
 #' gives; the paper states none.
 #'
+#' One thing differs from the paper. For the estimator read at the detections, the kernel's
+#' concentration is 1.5 times Taylor's rule, where the paper uses the rule as it is. With the
+#' paper's value the estimates averaged more than 0.02 above the truth for some pairs of
+#' activity patterns, at 100, 200 and 400 detections of each species; at 1.5 every pair
+#' simulated with a true overlap from 0.4 to 0.8 averaged within 0.014 of it at 400 detections
+#' (`vignette("overlap")`). `overlap::overlapEst()` gives this estimate with `adjust = 1 / 1.5`,
+#' and the paper's with its default.
+#'
 #' Times of day are angles in radians: 0 is midnight, `pi` is noon, and `2 * pi` is midnight
 #' again. An hour of the day is `2 * pi * hour / 24`.
 #'
@@ -24,10 +32,13 @@
 #'
 #' `fit$estimates` has one row, `overlap`. Its standard error and interval come from a
 #' bootstrap: each species' detections are drawn again with replacement, `nboot` times, and
-#' the overlap is estimated from each draw. `se` is the standard deviation of those estimates,
-#' and the interval runs between their quantiles (the percentile interval). `nboot = 0` gives
-#' the estimate alone. The draws use R's random number generator, so call [set.seed()] first
-#' for an interval that can be reproduced.
+#' the overlap is estimated from each draw. `se` is the standard deviation of those estimates.
+#' The interval runs between their quantiles, moved by how far their mean sits from the
+#' estimate, and kept inside 0 and 1. A draw repeats some detections and leaves others out,
+#' which makes its two patterns look less alike than the data's, so the draws' estimates sit
+#' below the estimate itself; the move takes that out. `nboot = 0` gives the estimate alone.
+#' The draws use R's random number generator, so call [set.seed()] first for an interval that
+#' can be reproduced.
 #'
 #' # What kind of estimate this is
 #'
@@ -152,9 +163,11 @@ overlap_switch <- 50
 
 # How much sharper or flatter than Taylor's rule each estimator's kernel is: the multiplier of
 # the concentration, c in Ridout and Linkie (2009). 1.25 for their estimator 1 is the paper's.
-# For estimator 4 the paper has 1; the value here is the one data-raw/overlap_smoothing.R
-# chooses, by a rule written before it ran.
-overlap_smooth <- c(delta1 = 1.25, delta4 = 1)
+# For estimator 4 the paper has 1, at which the estimate's mean ran more than 0.02 high for
+# some pairs of patterns at every number of detections tried; 1.5 is the value
+# data-raw/overlap_smoothing.R chose, by a rule written before it ran (peek#13, decision 19),
+# and tests/testthat/test-recovery-bundle.R holds it to that run's bundle.
+overlap_smooth <- c(delta1 = 1.25, delta4 = 1.5)
 
 # The largest concentration a sample's moments are read as, and the largest a kernel is given:
 # past about 1.5e5 R returns a scaled Bessel function of 0, and a kernel that sharp is a spike
@@ -169,37 +182,45 @@ overlap_a <- function(kappa, k) {
 }
 
 # The concentration whose kth moment has length `r`: the root of A_k(kappa) = r, for vectors
-# `r` and `k`. A moment of no length is no concentration, and one at or past the length the
-# largest concentration gives is read as that concentration. Newton's method from a start read
-# off a table, then `uniroot()` for any value it has not settled, so the answer never rests on
-# the quicker of the two.
+# `r` and `k`, with k of 1, 2 or 3. A moment of no length is no concentration, and one at or
+# past the length the largest concentration gives is read as that concentration. Newton's
+# method from a start read off a table, every root at once, then `uniroot()` for any it has
+# not settled, so the answer never rests on the quicker of the two.
+#
+# One step needs I_0, I_1, I_(k-1) and I_k at each root's kappa, which is orders 0 to 3: one
+# call. The slope is A_k' = A_(k-1) - (k / kappa) A_k - A_k A_1.
 overlap_kappa <- function(r, k) {
   out <- numeric(length(r))
-  top <- overlap_a(overlap_kappa_max, k)
+  top <- overlap_kappa_table$top[k]
   out[r >= top] <- overlap_kappa_max
   # a moment shorter than this is the rounding of a sum of cosines, not a concentration
   open <- which(r > 1e-12 & r < top)
-  if (!length(open)) return(out)
+  m <- length(open)
+  if (!m) return(out)
   ro <- r[open]
   ko <- k[open]
-  kappa <- vapply(seq_along(open), function(i) {
-    known <- overlap_kappa_table$a[[ko[i]]]
-    j <- findInterval(ro[i], known, all.inside = TRUE)
-    share <- (ro[i] - known[j]) / (known[j + 1] - known[j])
-    overlap_kappa_table$kappa[j] + share * (overlap_kappa_table$kappa[j + 1] - overlap_kappa_table$kappa[j])
-  }, numeric(1))
-  for (step in 1:6) {
-    i0 <- besselI(kappa, 0, expon.scaled = TRUE)
-    ik <- besselI(kappa, ko, expon.scaled = TRUE)
-    slope <- (besselI(kappa, ko - 1, expon.scaled = TRUE) + besselI(kappa, ko + 1, expon.scaled = TRUE)) / (2 * i0) -
-      ik * besselI(kappa, 1, expon.scaled = TRUE) / i0^2
-    moved <- pmin(overlap_kappa_max, pmax(1e-10, kappa - (ik / i0 - ro) / slope))
-    settled <- all(is.finite(moved)) && all(abs(moved - kappa) <= 1e-13 * pmax(1, kappa))
-    kappa <- moved
-    if (settled) break
+  kappa <- numeric(m)
+  for (order in unique(ko)) {
+    these <- which(ko == order)
+    known <- overlap_kappa_table$a[[order]]
+    j <- findInterval(ro[these], known, all.inside = TRUE)
+    share <- (ro[these] - known[j]) / (known[j + 1] - known[j])
+    kappa[these] <- overlap_kappa_table$kappa[j] + share * (overlap_kappa_table$kappa[j + 1] - overlap_kappa_table$kappa[j])
   }
-  unsettled <- which(!is.finite(kappa) | abs(overlap_a(kappa, ko) - ro) > 1e-10)
-  for (i in unsettled) {
+  orders <- rep(0:3, m)
+  at_k <- cbind(ko + 1L, seq_len(m))
+  below_k <- cbind(ko, seq_len(m))
+  settled <- rep(FALSE, m)
+  for (step in 1:8) {
+    b <- matrix(besselI(rep(kappa, each = 4), orders, expon.scaled = TRUE), nrow = 4)
+    a <- b[at_k] / b[1, ]
+    slope <- b[below_k] / b[1, ] - (ko / kappa) * a - a * b[2, ] / b[1, ]
+    moved <- pmin(overlap_kappa_max, pmax(1e-10, kappa - (a - ro) / slope))
+    settled <- is.finite(moved) & abs(moved - kappa) <= 1e-13 * pmax(1, kappa)
+    kappa <- moved
+    if (all(settled)) break
+  }
+  for (i in which(!settled)) {
     kappa[i] <- stats::uniroot(
       function(x) overlap_a(x, ko[i]) - ro[i], c(0, overlap_kappa_max), tol = 1e-12
     )$root
@@ -208,17 +229,17 @@ overlap_kappa <- function(r, k) {
   out
 }
 
-# Where Newton's method starts: A_k on a grid of concentrations, for k of 1, 2 and 3.
+# Where Newton's method starts: A_k on a grid of concentrations, for k of 1, 2 and 3, and the
+# length of each moment at the largest concentration read.
 overlap_kappa_table <- local({
   kappa <- c(0, exp(seq(log(1e-4), log(overlap_kappa_max), length.out = 600)))
-  list(kappa = kappa, a = lapply(1:3, function(k) overlap_a(kappa, k)))
+  list(kappa = kappa, a = lapply(1:3, function(k) overlap_a(kappa, k)), top = overlap_a(overlap_kappa_max, 1:3))
 })
 
-# The concentration of the kernel for a sample of `n` times whose first three trigonometric
-# moments have lengths `r`: Taylor's (2008) rule, at the largest of the three concentrations
-# the moments give, times `smooth`. The Bessel functions are scaled, and their scales cancel.
-overlap_nu <- function(n, r, smooth) {
-  kappa <- max(overlap_kappa(r, seq_along(r)))
+# The concentration of the kernel for a sample of `n` times whose moments give a concentration
+# of `kappa` (the largest of the three its first three moments give): Taylor's (2008) rule,
+# times `smooth`. The Bessel functions are scaled, and their scales cancel.
+overlap_nu <- function(n, kappa, smooth) {
   nu <- (3 * n * kappa^2 * besselI(2 * kappa, 2, expon.scaled = TRUE) /
            (4 * sqrt(pi) * besselI(kappa, 0, expon.scaled = TRUE)^2))^(2 / 5)
   min(overlap_nu_max, smooth * nu)
@@ -245,8 +266,6 @@ overlap_basis <- function(a, b, terms, n_grid = 512) {
 
 overlap_basis_grow <- function(basis, terms) {
   if (terms <= basis$terms) return(invisible(basis))
-  # room to spare, so a run of resamples each needing a little more does not grow it each time
-  if (basis$terms > 0) terms <- as.integer(ceiling(1.5 * terms))
   if (terms * max(lengths(basis$at)) > 5e7) {
     chk::abort_chk(
       "The detections are too many and too tightly bunched for this estimate to be computed: a kernel ",
@@ -262,39 +281,50 @@ overlap_basis_grow <- function(basis, terms) {
   invisible(basis)
 }
 
-# One species' kernel density as a trigonometric series, from the weight each of its
-# detections carries (1 / n each for the data, a resample's counts over n for a resample):
-#   f(x) = (1 + 2 sum_k A_k(nu) (c_k cos kx + s_k sin kx)) / (2 pi),
-# where c_k and s_k are the weighted means of cos and sin of k times the detections. It is
-# the sum of von Mises kernels of concentration nu, written by its Fourier coefficients, and
-# equals it to rounding once the terms left out are below 1e-12. Returned as the series'
-# coefficients, each at the basis's full length, so a density is two matrix products.
-overlap_series <- function(basis, which, weight, smooth) {
-  n <- length(basis$at[[which]])
-  moments <- function() {
-    list(cos = drop(basis$cos[[which]] %*% weight), sin = drop(basis$sin[[which]] %*% weight))
-  }
-  m <- moments()
-  first <- seq_len(3)
-  nu <- overlap_nu(n, sqrt(m$cos[first]^2 + m$sin[first]^2), smooth)
-  terms <- overlap_terms(nu)
-  if (terms > basis$terms) {
-    overlap_basis_grow(basis, terms)
-    m <- moments()
-  }
-  a <- numeric(basis$terms)
-  k <- seq_len(terms)
-  a[k] <- 2 * overlap_a(nu, k)
-  list(cos = a * m$cos, sin = a * m$sin, nu = nu)
+# The weighted means of cos and sin of k times one species' detections, for every k the basis
+# holds: the sample's trigonometric moments, by the weight each detection carries (1 / n each
+# for the data, a resample's counts over n for a resample).
+overlap_moments <- function(basis, which, weight) {
+  list(cos = drop(basis$cos[[which]] %*% weight), sin = drop(basis$sin[[which]] %*% weight))
 }
 
-# That density at the detections of `at` ("a" or "b") or at the grid. A series written before
-# the basis last grew is shorter than it, and its missing terms are zero.
-overlap_density_at <- function(basis, series, at) {
-  short <- basis$terms - length(series$cos)
-  co <- c(series$cos, numeric(short))
-  si <- c(series$sin, numeric(short))
-  (1 + drop(co %*% basis$cos[[at]]) + drop(si %*% basis$sin[[at]])) / (2 * pi)
+# Both species' kernel densities, each as a trigonometric series:
+#   f(x) = (1 + 2 sum_k A_k(nu) (c_k cos kx + s_k sin kx)) / (2 pi),
+# where c_k and s_k are the moments above. It is the sum of von Mises kernels of concentration
+# nu, written by its Fourier coefficients, and equals it to rounding once the terms left out
+# are below 1e-12. Each is returned as the series' coefficients, at the basis's length, so the
+# densities at a set of times are two matrix products. The six concentrations the moments give
+# are found in one call.
+overlap_kernels <- function(basis, weight_a, weight_b, smooth) {
+  moments <- list(a = overlap_moments(basis, "a", weight_a), b = overlap_moments(basis, "b", weight_b))
+  first <- seq_len(3)
+  lengths <- unlist(lapply(moments, function(m) sqrt(m$cos[first]^2 + m$sin[first]^2)), use.names = FALSE)
+  kappa <- overlap_kappa(lengths, c(first, first))
+  nu <- c(
+    a = overlap_nu(length(basis$at$a), max(kappa[first]), smooth),
+    b = overlap_nu(length(basis$at$b), max(kappa[first + 3L]), smooth)
+  )
+  terms <- c(a = overlap_terms(nu[["a"]]), b = overlap_terms(nu[["b"]]))
+  # more terms than the basis holds: it grows, and the moments are taken again at its new length
+  if (max(terms) > basis$terms) {
+    overlap_basis_grow(basis, max(terms))
+    moments <- list(a = overlap_moments(basis, "a", weight_a), b = overlap_moments(basis, "b", weight_b))
+  }
+  lapply(c(a = "a", b = "b"), function(which) {
+    a <- numeric(basis$terms)
+    k <- seq_len(terms[[which]])
+    a[k] <- 2 * overlap_a(nu[[which]], k)
+    list(cos = a * moments[[which]]$cos, sin = a * moments[[which]]$sin, nu = nu[[which]])
+  })
+}
+
+# Both of those densities at the detections of `at` ("a" or "b") or at the grid: a matrix with
+# a row for each species' density. The two series go through each product together.
+overlap_densities_at <- function(basis, kernels, at) {
+  dens <- (1 + rbind(kernels$a$cos, kernels$b$cos) %*% basis$cos[[at]] +
+             rbind(kernels$a$sin, kernels$b$sin) %*% basis$sin[[at]]) / (2 * pi)
+  rownames(dens) <- c("a", "b")
+  dens
 }
 
 # The overlap from the weights each species' detections carry, by the estimator named:
@@ -302,18 +332,24 @@ overlap_density_at <- function(basis, series, at) {
 # rule, which on a circle is the equal-weight sum over the grid; or their estimator 4, each
 # species' weighted mean of the other's density over its own, capped at 1.
 overlap_estimate <- function(basis, weight_a, weight_b, estimator, smooth = overlap_smooth[[estimator]]) {
-  fa <- overlap_series(basis, "a", weight_a, smooth)
-  fb <- overlap_series(basis, "b", weight_b, smooth)
+  kernels <- overlap_kernels(basis, weight_a, weight_b, smooth)
   if (estimator == "delta1") {
-    grid <- length(basis$at$grid)
-    lower <- pmin(overlap_density_at(basis, fa, "grid"), overlap_density_at(basis, fb, "grid"))
-    return(min(1, sum(lower) * 2 * pi / grid))
+    on_grid <- overlap_densities_at(basis, kernels, "grid")
+    return(min(1, sum(pmin(on_grid["a", ], on_grid["b", ])) * 2 * pi / ncol(on_grid)))
   }
-  # a density below a spacing of doubles from 0 is rounding: the ratio there is of two noises
-  ratio <- function(other, own) pmin(1, pmax(other, 0) / pmax(own, .Machine$double.xmin))
-  at_a <- ratio(overlap_density_at(basis, fb, "a"), overlap_density_at(basis, fa, "a"))
-  at_b <- ratio(overlap_density_at(basis, fa, "b"), overlap_density_at(basis, fb, "b"))
-  (sum(weight_a * at_a) + sum(weight_b * at_b)) / 2
+  # Read only at the detections a resample drew: a species' own density is above 0 at each of
+  # those, and at one it did not draw it can be the rounding of a sum that cancels. The other
+  # species' density can be that rounding anywhere, and is counted as 0 where it is below it.
+  share <- function(weight, other, own) {
+    drawn <- weight > 0
+    ratio <- other[drawn] / own[drawn]
+    ratio[ratio > 1] <- 1
+    ratio[ratio < 0] <- 0
+    sum(weight[drawn] * ratio)
+  }
+  at_a <- overlap_densities_at(basis, kernels, "a")
+  at_b <- overlap_densities_at(basis, kernels, "b")
+  (share(weight_a, at_a["b", ], at_a["a", ]) + share(weight_b, at_b["a", ], at_b["b", ])) / 2
 }
 
 # The estimate, its bootstrap and the parts of a fit. A resample draws each species'
@@ -335,21 +371,28 @@ overlap_core <- function(a, b, level, nboot) {
       tabulate(sample.int(n_b, n_b, replace = TRUE), n_b) / n_b, estimator
     )
   }, numeric(1))
+  # The interval: the resamples' quantiles, moved by the bootstrap's own bias (the resamples'
+  # mean less the estimate) and kept inside 0 and 1. Chosen among three by a rule written
+  # before any was measured (peek#13, decisions 10 and 20): of the percentile interval, the
+  # basic interval and this one, it has the highest lowest coverage over the standard designs.
   tail <- (1 - level) / 2
-  ends <- if (nboot) unname(stats::quantile(resamples, c(tail, 1 - tail))) else c(NA_real_, NA_real_)
+  ends <- if (nboot) {
+    moved <- unname(stats::quantile(resamples, c(tail, 1 - tail))) - (mean(resamples) - estimate)
+    pmin(1, pmax(0, moved))
+  } else {
+    c(NA_real_, NA_real_)
+  }
   estimates <- data.frame(
     parameter = "overlap", estimate = estimate, se = if (nboot) stats::sd(resamples) else NA_real_,
     lower = ends[1], upper = ends[2]
   )
-  fa <- overlap_series(basis, "a", even_a, smooth)
-  fb <- overlap_series(basis, "b", even_b, smooth)
+  kernels <- overlap_kernels(basis, even_a, even_b, smooth)
+  on_grid <- overlap_densities_at(basis, kernels, "grid")
   list(
     estimates = estimates,
     fitted = list(
-      estimator = estimator, concentration = c(a = fa$nu, b = fb$nu),
-      density = data.frame(
-        time = basis$at$grid, a = overlap_density_at(basis, fa, "grid"), b = overlap_density_at(basis, fb, "grid")
-      ),
+      estimator = estimator, concentration = c(a = kernels$a$nu, b = kernels$b$nu),
+      density = data.frame(time = basis$at$grid, a = unname(on_grid["a", ]), b = unname(on_grid["b", ])),
       resamples = resamples
     )
   )

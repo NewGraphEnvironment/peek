@@ -41,16 +41,27 @@ density as a share of its own, counted as 1 where it is higher (their estimator 
 \code{fit$fitted$estimator} says which was used. The count of 50 is the one the overlap package
 gives; the paper states none.
 
+One thing differs from the paper. For the estimator read at the detections, the kernel's
+concentration is 1.5 times Taylor's rule, where the paper uses the rule as it is. With the
+paper's value the estimates averaged more than 0.02 above the truth for some pairs of
+activity patterns, at 100, 200 and 400 detections of each species; at 1.5 every pair
+simulated with a true overlap from 0.4 to 0.8 averaged within 0.014 of it at 400 detections
+(\code{vignette("overlap")}). \code{overlap::overlapEst()} gives this estimate with \code{adjust = 1 / 1.5},
+and the paper's with its default.
+
 Times of day are angles in radians: 0 is midnight, \code{pi} is noon, and \code{2 * pi} is midnight
 again. An hour of the day is \code{2 * pi * hour / 24}.
 }
 \section{The interval}{
 \code{fit$estimates} has one row, \code{overlap}. Its standard error and interval come from a
 bootstrap: each species' detections are drawn again with replacement, \code{nboot} times, and
-the overlap is estimated from each draw. \code{se} is the standard deviation of those estimates,
-and the interval runs between their quantiles (the percentile interval). \code{nboot = 0} gives
-the estimate alone. The draws use R's random number generator, so call \code{\link[=set.seed]{set.seed()}} first
-for an interval that can be reproduced.
+the overlap is estimated from each draw. \code{se} is the standard deviation of those estimates.
+The interval runs between their quantiles, moved by how far their mean sits from the
+estimate, and kept inside 0 and 1. A draw repeats some detections and leaves others out,
+which makes its two patterns look less alike than the data's, so the draws' estimates sit
+below the estimate itself; the move takes that out. \code{nboot = 0} gives the estimate alone.
+The draws use R's random number generator, so call \code{\link[=set.seed]{set.seed()}} first for an interval that
+can be reproduced.
 }
 
 \section{What kind of estimate this is}{

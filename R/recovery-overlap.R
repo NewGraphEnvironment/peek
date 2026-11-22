@@ -64,3 +64,73 @@ recovery_smoothing_choose <- function(table, bar = recovery_bar[["bias"]]) {
   }
   NULL
 }
+
+# "Standard" is a rule, not a list, read on the values a survey is drawn from: each species
+# has at least `detections` detections; the true overlap is from `overlap_low` to
+# `overlap_high`; each species' activity is one or two peaks, none sharper than `kappa`. The
+# range of overlap and the limits on the peaks were written at the plan gate; the detections
+# floor is the smoothing run's (`recovery_smoothing_choose()`, above), by a rule written
+# before that run, and tests/testthat/test-recovery-bundle.R holds it to the run's bundle. A
+# hard case is outside the rule; it is held to what it is measured to do.
+#
+# The rule is `recovery_rule_overlap`, and `recovery_in_rule_overlap()` reads a design's
+# facts against it; the tests hold every design to it and the article prints it.
+recovery_rule_overlap <- c(detections = 400, overlap_low = 0.4, overlap_high = 0.8, peaks = 2, kappa = 5)
+
+# Which parts of the rule a design's facts meet, by name.
+recovery_in_rule_overlap <- function(facts, rule = recovery_rule_overlap) {
+  truth <- overlap_true(facts$a, facts$b)
+  c(
+    detections = min(facts$n) >= rule[["detections"]],
+    overlap = truth >= rule[["overlap_low"]] && truth <= rule[["overlap_high"]],
+    peaks = max(length(facts$a$mu), length(facts$b$mu)) <= rule[["peaks"]],
+    kappa = max(facts$a$kappa, facts$b$kappa) <= rule[["kappa"]]
+  )
+}
+
+# The designs were fixed in the plan once the smoothing run had set the floor, and before any
+# recovery run of this code (planning/archive, issue 13). Each design's numbers are written
+# once, in its `facts`: the detections of each species, the two patterns and the resamples a
+# fit draws. The simulator, the truth the estimate is held against and the description are
+# built from them.
+recovery_designs_overlap <- function() {
+  pattern <- recovery_smoothing_overlap$patterns
+  hours <- function(x) paste(formatC(24 * x$mu / (2 * pi), format = "f", digits = 0, width = 2, flag = "0"), collapse = " and ")
+  described <- function(x) {
+    paste0(
+      if (length(x$mu) == 1) "one peak at " else "peaks at ", hours(x), " h, concentration ",
+      paste(format(unique(x$kappa), trim = TRUE), collapse = " and ")
+    )
+  }
+  plain <- function(kind, label, n, a, b, resamples = 200) {
+    facts <- list(n = n, a = a, b = b, resamples = resamples)
+    truth <- overlap_true(a, b)
+    list(
+      kind = kind, facts = facts,
+      description = paste0(
+        label, ": ", n[1], " and ", n[2], " detections; ", described(a), "; ", described(b),
+        "; true overlap ", format(round(truth, 3), nsmall = 3)
+      ),
+      simulate = function() pk_sim_overlap(n[1], n[2], a, b),
+      fit = function(sim) pk_fit_overlap(sim$a, sim$b, nboot = resamples),
+      targets = function(fit, sim) {
+        data.frame(
+          parameter = "overlap", truth = attr(sim, "truth")$overlap,
+          fit$estimates[c("estimate", "lower", "upper")]
+        )
+      }
+    )
+  }
+  sharp <- list(mu = overlap_hour(c(5, 19)), kappa = c(30, 30), weight = c(0.5, 0.5))
+  list(
+    one_two_peaks = plain("standard", "One peak against two", c(400, 400), pattern$night_2, pattern$dusk_even),
+    shifted = plain("standard", "One peak each, three hours apart", c(400, 400), pattern$night_2, pattern$late),
+    unequal = plain("standard", "Twice the detections of one species", c(400, 800), pattern$night_2, pattern$dusk_uneven),
+    high_end = plain("standard", "Two peaks each, near the top of the range", c(400, 400), pattern$dusk_even, pattern$dusk_wide),
+    few = plain("hard", "Few detections", c(25, 25), pattern$night_2, pattern$dusk_even),
+    hundred = plain("hard", "A hundred detections", c(100, 100), pattern$dusk_even, pattern$dusk_wide),
+    two_hundred = plain("hard", "Two hundred detections", c(200, 200), pattern$dusk_even, pattern$dusk_wide),
+    sharp_peaks = plain("hard", "Sharp peaks", c(400, 400), pattern$night_2, sharp),
+    identical = plain("hard", "The same pattern twice", c(400, 400), pattern$night_2, pattern$night_2)
+  )
+}

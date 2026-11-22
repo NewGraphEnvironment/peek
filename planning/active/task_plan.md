@@ -145,6 +145,15 @@ over the three designs 0.931, against 0.891 and 0.812 for the other two).
     take:** a floor of 200 with the range narrowed to 0.4 to 0.75, where c = 1.5 is inside at
     200 (worst 0.0158, 3.5 MCSE inside): it changes a range written before the run.
 
+20. **The interval is the percentile interval moved by the bootstrap's own bias**, by decision
+    10's rule applied again to the standard designs as they now are (c = 1.5, 400 detections).
+    On their first run (1,000 surveys, seed 20261123) the lowest coverage over the four was
+    0.814 for the percentile interval (at `high_end`), 0.892 for the basic interval and 0.917
+    for the moved percentile, which is at or above 0.90 on all four (0.917, 0.928, 0.923,
+    0.921) and the only one that is. Phase 1's prototype had kept the percentile interval, at
+    the paper's c and on designs since replaced. The margins are narrow (1.9 to 3.2 Monte
+    Carlo errors above 0.90), and the logged run, on another seed, is the test of them.
+
 ## The designs, fixed again (decision 19), before any recovery run of the package's code
 
 Standard: at least 400 detections of each species; a true overlap from 0.4 to 0.8; one or two

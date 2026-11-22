@@ -102,7 +102,8 @@ test_that("the kernel's concentration is Taylor's rule at the largest of three m
   large <- pk_fit_overlap(y$a, y$a[1:60], nboot = 0)
   small <- pk_fit_overlap(y$a, y$b, nboot = 0)
   c4 <- peek:::overlap_smooth[["delta4"]]
-  expect_identical(peek:::overlap_smooth[["delta1"]], 1.25)
+  # the paper's c for its estimator 1, and the smoothing run's for its estimator 4
+  expect_identical(peek:::overlap_smooth, c(delta1 = 1.25, delta4 = 1.5))
   expect_equal(large$fitted$concentration[["a"]], nu_by_hand(y$a, c4), tolerance = 1e-8)
   expect_equal(small$fitted$concentration[["a"]], nu_by_hand(y$a, 1.25), tolerance = 1e-8)
   expect_equal(small$fitted$concentration[["b"]], nu_by_hand(y$b, 1.25), tolerance = 1e-8)
@@ -215,22 +216,48 @@ test_that("a resample is the detections drawn again, carried as how often each w
   expect_equal(fit$fitted$resamples, by_hand, tolerance = 1e-8)
 })
 
-test_that("the standard error is the resamples' spread and the interval their quantiles, at the level asked", {
+test_that("the standard error is the resamples' spread, and the interval their quantiles moved by their bias", {
   y <- survey(80, 80, seed = 12)
   set.seed(13)
   fit <- pk_fit_overlap(y$a, y$b, nboot = 300)
   bt <- fit$fitted$resamples
+  est <- fit$estimates$estimate
   expect_length(bt, 300)
   expect_identical(fit$estimates$se, stats::sd(bt))
-  expect_identical(fit$estimates$lower, unname(stats::quantile(bt, 0.025)))
-  expect_identical(fit$estimates$upper, unname(stats::quantile(bt, 0.975)))
+  # the resamples sit below the estimate, and the interval is moved up by that much
+  off <- mean(bt) - est
+  expect_lt(off, 0)
+  expect_equal(fit$estimates$lower, unname(stats::quantile(bt, 0.025)) - off, tolerance = 1e-12)
+  expect_equal(fit$estimates$upper, unname(stats::quantile(bt, 0.975)) - off, tolerance = 1e-12)
+  expect_gt(fit$estimates$lower, unname(stats::quantile(bt, 0.025)))
+  expect_true(fit$estimates$lower < est && est < fit$estimates$upper)
+  # its width is the quantiles' own
+  width <- unname(diff(stats::quantile(bt, c(0.025, 0.975))))
+  expect_equal(fit$estimates$upper - fit$estimates$lower, width, tolerance = 1e-12)
   set.seed(13)
   narrow <- pk_fit_overlap(y$a, y$b, level = 0.8, nboot = 300)
   expect_identical(narrow$fitted$resamples, bt)
-  expect_identical(narrow$estimates$lower, unname(stats::quantile(bt, 0.1)))
-  expect_identical(narrow$estimates$upper, unname(stats::quantile(bt, 0.9)))
-  expect_identical(narrow$estimates$estimate, fit$estimates$estimate)
+  expect_equal(narrow$estimates$lower, unname(stats::quantile(bt, 0.1)) - off, tolerance = 1e-12)
+  expect_equal(narrow$estimates$upper, unname(stats::quantile(bt, 0.9)) - off, tolerance = 1e-12)
+  expect_identical(narrow$estimates$estimate, est)
   expect_identical(narrow$level, 0.8)
+})
+
+test_that("the interval stays inside 0 and 1", {
+  # two species that almost never meet: the move would carry the lower end below 0
+  apart <- survey(60, 60, seed = 24, a = list(mu = 0, kappa = 30), b = list(mu = pi, kappa = 30))
+  set.seed(25)
+  low <- pk_fit_overlap(apart$a, apart$b, nboot = 100)
+  expect_gte(low$estimates$lower, 0)
+  expect_lte(low$estimates$upper, 1)
+  # one species against itself: the estimate is 1, and the upper end is held there
+  y <- survey(60, 60, seed = 26)
+  set.seed(27)
+  high <- pk_fit_overlap(y$a, y$a, nboot = 100)
+  bt <- high$fitted$resamples
+  expect_gt(unname(stats::quantile(bt, 0.975)) - (mean(bt) - 1), 1)
+  expect_identical(high$estimates$upper, 1)
+  expect_lt(high$estimates$lower, 1)
 })
 
 test_that("the same seed gives the same interval, and the estimate needs no seed", {

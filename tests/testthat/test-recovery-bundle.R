@@ -246,3 +246,68 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   # article's section is about
   expect_true(any(k$in_rule & !k$meets))
 })
+
+# The smoothing of the overlap estimator, and the detections floor of its rule, were chosen by
+# data-raw/overlap_smoothing.R (peek#13). The first test holds its bundle to the code, by the
+# digest, where the tests run from a source tree. The second holds what the bundle says of
+# itself, everywhere: its facts and bar are the package's, its table of the worst pair and its
+# choice are recomputed from the rows beside them, and the package's smoothing and floor are
+# that choice. It does not hold the rows: a changed mean is the digest's to catch, by a run of
+# the script.
+test_that("the smoothing bundle was built from the overlap estimator and its script as they are now", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  path <- file.path(root, "inst", "vignette-data", "smoothing_overlap.rds")
+  expect_true(file.exists(path))
+  bundle <- readRDS(path)
+  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+  script <- file.path(root, "data-raw", "overlap_smoothing.R")
+  expect_identical(peek:::recovery_code_digest("overlap", root, script = script), bundle$digest)
+})
+
+test_that("the smoothing bundle's choice is of its own rows, and the package's smoothing and floor are that choice", {
+  path <- system.file("vignette-data", "smoothing_overlap.rds", package = "peek")
+  skip_if(!nzchar(path), "no bundle installed")
+  bundle <- readRDS(path)
+  expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
+  expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
+  expect_named(bundle$built$machine, names(peek:::recovery_machine()))
+  facts <- peek:::recovery_smoothing_overlap
+  expect_identical(bundle$facts, facts)
+  expect_identical(bundle$bar, peek:::recovery_bar)
+  expect_identical(bundle$built$reps, facts$reps)
+  expect_identical(bundle$built$seed, facts$seed)
+  # a row for every pair, size and c, with its truth from the patterns and its place in the range
+  rows <- bundle$pairs
+  expect_identical(nrow(rows), 45L * length(facts$sizes) * length(facts$smooth))
+  expect_false(anyNA(rows))
+  expect_identical(nrow(unique(rows[c("a", "b", "size", "smooth")])), nrow(rows))
+  pairs <- unique(rows[c("a", "b", "truth", "in_range")])
+  expect_identical(nrow(pairs), 45L)
+  expect_setequal(c(pairs$a, pairs$b), names(facts$patterns))
+  truth <- vapply(seq_len(nrow(pairs)), function(i) {
+    attr(pk_sim_overlap(2, 2, facts$patterns[[pairs$a[i]]], facts$patterns[[pairs$b[i]]]), "truth")$overlap
+  }, numeric(1))
+  expect_equal(pairs$truth, truth)
+  expect_identical(pairs$in_range, truth >= facts$range[1] & truth <= facts$range[2])
+  expect_equal(rows$bias, rows$mean - rows$truth)
+  expect_true(all(rows$mcse > 0))
+  # the worst pair in range for each size and c, read again from the rows
+  worst <- bundle$worst
+  expect_identical(nrow(worst), length(facts$sizes) * length(facts$smooth))
+  for (j in seq_len(nrow(worst))) {
+    x <- rows[rows$size == worst$size[j] & rows$smooth == worst$smooth[j] & rows$in_range, ]
+    top <- x[which.max(abs(x$bias)), ]
+    expect_identical(worst$worst[j], abs(top$bias))
+    expect_identical(worst$mcse[j], top$mcse)
+    expect_identical(worst$pair[j], paste(top$a, "x", top$b))
+  }
+  expect_identical(worst$inside, worst$worst + 2 * worst$mcse <= bundle$bar[["bias"]])
+  # the choice is the rule's, on that table; and the package uses it
+  expect_identical(bundle$choice, peek:::recovery_smoothing_choose(worst))
+  expect_false(is.null(bundle$choice))
+  expect_identical(peek:::overlap_smooth[["delta4"]], bundle$choice$smooth)
+  expect_identical(peek:::recovery_rule_overlap[["detections"]], bundle$choice$floor)
+  # the paper's own value, c = 1, is outside the bar at every size: why the smoothing was set
+  expect_false(any(worst$inside[worst$smooth == 1]))
+})
