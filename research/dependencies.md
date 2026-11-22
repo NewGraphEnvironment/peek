@@ -6,8 +6,8 @@ soul); it feeds #2, #3, #5 and #11 to #14 · **Produced by:** `data-raw/dependen
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
 `data-raw/logs/dependencies_measure/20261115_*` · **Status:** reading, simulation and argument
 checks settled. Single-season occupancy is confirmed by its recovery test (#3, `recovery.md`),
-and multi-scale occupancy became our own there; the removal, overlap and richness verdicts are
-provisional until theirs (#12 to #14).
+and multi-scale occupancy became our own there; removal is confirmed as our own by its recovery
+test (#12); the overlap and richness verdicts are provisional until theirs (#13, #14).
 
 ## What was decided
 
@@ -19,9 +19,11 @@ tested against the published package it replaces. #3's recovery test confirmed u
 occupancy, with one change: from its default starting values `occu()` stops at psi = 1 on about
 1 survey in 20 of one camera design, so peek runs it from two starts (`recovery.md`). Multi-scale
 became our own in #3, because `goccu()` cannot fit the 23 samples a site our eDNA design has
-(#11). The removal, overlap and richness choices stay provisional: #12 to #14 each simulate
-surveys from known values, and a package that does not recover them is replaced whatever it
-scored here. Readers, events, effort, detection histories and simulations are our own.
+(#11). Removal's own estimator met the bar on every standard design (#12, `recovery.md`), and
+equals `FSA::removal()`'s Seber estimators on one site and `unmarked::multinomPois()` across
+sites; FSA is in Suggests as that oracle. The overlap and richness choices stay provisional: #13
+and #14 each simulate surveys from known values, and a package that does not recover them is
+replaced whatever it scored here. Readers, events, effort, detection histories and simulations are our own.
 
 The rule below bars about half of the 47 packages measured from being used directly; its
 table counts them and says which. None of the five named above is among them, and each of the

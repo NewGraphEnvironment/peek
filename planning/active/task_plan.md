@@ -147,11 +147,11 @@ with its numbers; no limit moves.
 
 ## Phase 8: The logged runs (on m4)
 
-- [ ] Commit and push. Then on m4, from a fresh clone under `/tmp` with a copy of the script under `caffeinate -i`, run `Rscript data-raw/recovery_run.R occupancy` and `multiscale`. Their rows in `research/recovery*.csv` must come back identical, or the difference is `split`'s and is read against #35.
-- [ ] `Rscript data-raw/multiscale_samples.R` on m4: its bundle digests multi-scale's sources and the bar, both changed in Phase 4 (review, Ordering 1).
-- [ ] Install FSA on m4 (decision 11) before the mutation table runs there, so its oracle tests run rather than skip.
-- [ ] `Rscript data-raw/recovery_run.R removal` on m4: 2,000 surveys a design, refusing on a standard design that misses the bar; `inst/vignette-data/recovery_removal.rds`; logs under `data-raw/logs/recovery_run/` with the `i12` segment. Copy back and check the checksums at both ends.
-- [ ] `data-raw/recovery_tables.R` and `research/recovery.md`: the removal section (machine table, inside the range, outside it, catches that do not decline, goodness of fit, the starts, the oracles), each verdict with its margin in Monte Carlo standard errors. `research/dependencies.md`: removal's verdict is no longer provisional.
+- [x] Commit and push. Then on m4, from a fresh clone under `/tmp` with a copy of the script under `caffeinate -i`, run `Rscript data-raw/recovery_run.R occupancy` and `multiscale`. Their rows in `research/recovery*.csv` must come back identical, or the difference is `split`'s and is read against #35.
+- [x] `Rscript data-raw/multiscale_samples.R` on m4: its bundle digests multi-scale's sources and the bar, both changed in Phase 4 (review, Ordering 1).
+- [x] Install FSA on m4 (decision 11) before the mutation table runs there, so its oracle tests run rather than skip.
+- [x] `Rscript data-raw/recovery_run.R removal` on m4: 2,000 surveys a design, refusing on a standard design that misses the bar; `inst/vignette-data/recovery_removal.rds`; logs under `data-raw/logs/recovery_run/` with the `i12` segment. Copy back and check the checksums at both ends.
+- [x] `data-raw/recovery_tables.R` and `research/recovery.md`: the removal section (machine table, inside the range, outside it, catches that do not decline, goodness of fit, the starts, the oracles), each verdict with its margin in Monte Carlo standard errors. `research/dependencies.md`: removal's verdict is no longer provisional.
 
 ## Phase 9: Each guard shown red
 
