@@ -184,7 +184,7 @@ test_that("a species set against itself overlaps wholly, and two that never meet
 test_that("detections all at one time, or spread evenly, are still estimated", {
   # one instant each: the sharpest kernel read, and no overlap
   fit <- pk_fit_overlap(rep(1, 10), rep(4, 10), nboot = 0)
-  expect_lt(fit$estimates$estimate, 1e-10)
+  expect_identical(fit$estimates$estimate, 0)
   expect_true(all(is.finite(fit$fitted$density$a)))
   expect_equal(sum(fit$fitted$density$a) * 2 * pi / 512, 1, tolerance = 1e-8)
   # eight times evenly round the clock have no first, second or third moment: a flat density
@@ -272,13 +272,26 @@ test_that("the three intervals a bootstrap gives are each as defined, and the fi
   expect_identical(c(fit$estimates$lower, fit$estimates$upper), unname(mine))
 })
 
-test_that("the interval stays inside 0 and 1", {
-  # two species that almost never meet: the move would carry the lower end below 0
-  apart <- survey(60, 60, seed = 24, a = list(mu = 0, kappa = 30), b = list(mu = pi, kappa = 30))
-  set.seed(25)
-  low <- pk_fit_overlap(apart$a, apart$b, nboot = 100)
-  expect_gte(low$estimates$lower, 0)
-  expect_lte(low$estimates$upper, 1)
+test_that("the estimate and every resample of it stay inside 0 and 1", {
+  # two species that never meet, a few detections each: the series a density is summed from
+  # is right to about 1e-12, and an overlap of nothing came out that far below 0 before it was held
+  set.seed(30)
+  none <- pk_fit_overlap(c(1, 1.001, 1.002), c(4, 4.001), nboot = 100)
+  expect_identical(none$estimates$estimate, 0)
+  expect_true(all(none$fitted$resamples >= 0))
+  expect_identical(pk_fit_overlap(c(1, 1.001), c(4, 4.001), nboot = 0)$estimates$estimate, 0)
+  # and one instant against the same instant came out as far above 1
+  set.seed(31)
+  whole <- pk_fit_overlap(rep(1, 60), rep(1, 60), nboot = 100)
+  expect_identical(whole$estimates$estimate, 1)
+  expect_true(all(whole$fitted$resamples <= 1))
+  expect_equal(whole$estimates$lower, 1, tolerance = 1e-12)
+  expect_identical(whole$estimates$upper, 1)
+})
+
+test_that("the interval's upper end is held at 1 in a fit", {
+  # the lower end's hold at 0 is in the test of the three intervals above: in a fit the
+  # resamples sit below the estimate, so the move is upward and does not reach it
   # one species against itself: the estimate is 1, and the upper end is held there
   y <- survey(60, 60, seed = 26)
   set.seed(27)

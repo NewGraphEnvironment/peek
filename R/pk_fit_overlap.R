@@ -179,11 +179,10 @@ overlap_smooth <- c(delta1 = 1.25, delta4 = 1.5)
 overlap_intervals <- function(estimate, resamples, level) {
   tail <- (1 - level) / 2
   q <- unname(stats::quantile(resamples, c(tail, 1 - tail)))
-  inside <- function(x) pmin(1, pmax(0, x))
   rbind(
     percentile = c(lower = q[1], upper = q[2]),
-    basic = inside(c(lower = 2 * estimate - q[2], upper = 2 * estimate - q[1])),
-    moved = inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))
+    basic = overlap_inside(c(lower = 2 * estimate - q[2], upper = 2 * estimate - q[1])),
+    moved = overlap_inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))
   )
 }
 
@@ -360,7 +359,7 @@ overlap_estimate <- function(basis, weight_a, weight_b, estimator, smooth = over
   kernels <- overlap_kernels(basis, weight_a, weight_b, smooth)
   if (estimator == "delta1") {
     on_grid <- overlap_densities_at(basis, kernels, "grid")
-    return(min(1, sum(pmin(on_grid["a", ], on_grid["b", ])) * 2 * pi / ncol(on_grid)))
+    return(overlap_inside(sum(pmin(on_grid["a", ], on_grid["b", ])) * 2 * pi / ncol(on_grid)))
   }
   # Read only at the detections a resample drew: a species' own density is above 0 at each of
   # those, and at one it did not draw it can be the rounding of a sum that cancels. The other
@@ -374,7 +373,13 @@ overlap_estimate <- function(basis, weight_a, weight_b, estimator, smooth = over
   }
   at_a <- overlap_densities_at(basis, kernels, "a")
   at_b <- overlap_densities_at(basis, kernels, "b")
-  (share(weight_a, at_a["b", ], at_a["a", ]) + share(weight_b, at_b["a", ], at_b["b", ])) / 2
+  overlap_inside((share(weight_a, at_a["b", ], at_a["a", ]) + share(weight_b, at_b["a", ], at_b["b", ])) / 2)
+}
+
+# An overlap is a share. The series a density is computed from is right to about 1e-12, so an
+# estimate at 0 or 1 can come out that far past it, and is held there.
+overlap_inside <- function(x) {
+  pmin(1, pmax(0, x))
 }
 
 # The estimate, its bootstrap and the parts of a fit. A resample draws each species'

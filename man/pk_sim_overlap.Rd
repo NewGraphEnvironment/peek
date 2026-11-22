@@ -37,7 +37,8 @@ The true overlap is the coefficient of overlapping (Ridout and Linkie 2009): the
 the lower of the two patterns' densities at every time of day. It is 1 where the patterns
 are the same and 0 where the species are never active at the same time. It is computed from
 the patterns, not from the detections drawn, by the trapezoidal rule on 65,536 equally
-spaced times of day.
+spaced times of day, as 1 less half the area between the two densities, which is the same
+area.
 }
 \examples{
 set.seed(1)

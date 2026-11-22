@@ -353,7 +353,7 @@ test_that("the interval bundle's choice is of its own table, and the package's i
   check <- bundle$check
   expect_identical(check$design, rep(facts$check$design, 3))
   expect_true(all(check$resamples == facts$check$resamples))
-  expect_identical(formals(pk_fit_overlap)$nboot, facts$check$resamples, ignore_attr = TRUE)
+  expect_identical(as.integer(formals(pk_fit_overlap)$nboot), facts$check$resamples)
   # the choice is the rule's, on that table, and the package reports it
   expect_identical(bundle$choice, peek:::recovery_interval_choose(t))
   expect_false(is.null(bundle$choice))

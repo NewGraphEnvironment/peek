@@ -72,8 +72,10 @@ test_that("each of two peaks is drawn at its own concentration", {
 test_that("the true overlap is the area under the lower of the two densities", {
   sim <- function(a, b) attr(pk_sim_overlap(2, 2, a, b), "truth")$overlap
   night <- list(mu = 0, kappa = 2)
-  # the same pattern twice overlaps wholly; sharp peaks at midnight and noon hardly at all
-  expect_equal(sim(night, night), 1, tolerance = 1e-12)
+  # the same pattern twice overlaps wholly, exactly, whatever the pattern; sharp peaks at
+  # midnight and noon hardly at all
+  expect_identical(sim(night, night), 1)
+  for (p in peek:::recovery_smoothing_overlap$patterns) expect_identical(sim(p, p), 1)
   expect_lt(sim(list(mu = 0, kappa = 50), list(mu = pi, kappa = 50)), 1e-12)
   expect_equal(sim(list(mu = 0, kappa = 0), list(mu = 2, kappa = 0)), 1, tolerance = 1e-12)
   # against a sum over a finer grid than the package uses, with the density written out here

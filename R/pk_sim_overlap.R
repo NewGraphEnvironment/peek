@@ -16,7 +16,8 @@
 #' the lower of the two patterns' densities at every time of day. It is 1 where the patterns
 #' are the same and 0 where the species are never active at the same time. It is computed from
 #' the patterns, not from the detections drawn, by the trapezoidal rule on 65,536 equally
-#' spaced times of day.
+#' spaced times of day, as 1 less half the area between the two densities, which is the same
+#' area.
 #'
 #' @param n_a,n_b Number of detections of each species.
 #' @param a,b The activity pattern of each species: a list with `mu`, the time of day of each
@@ -115,8 +116,10 @@ overlap_density <- function(x, pattern) {
   out
 }
 
-# The coefficient of overlapping of two patterns: the area under the lower density. On a
-# circle the trapezoidal rule is the sum over equally spaced points. A peak too sharp for the
+# The coefficient of overlapping of two patterns: the area under the lower density, taken as
+# 1 less half the area between the two, which is the same area for two densities and is
+# exactly 1 for a pattern against itself, where a sum of the lower density is 1 only to
+# rounding. On a circle the trapezoidal rule is the sum over equally spaced points. A peak too sharp for the
 # grid to see gives a density that does not sum to 1, and one past about 1e5 has a Bessel
 # function R returns as 0, so a density with no value: both are refused.
 overlap_true <- function(a, b, n_grid = 2^16) {
@@ -128,7 +131,7 @@ overlap_true <- function(a, b, n_grid = 2^16) {
   if (!sums_to_one(f) || !sums_to_one(g)) {
     chk::abort_chk("A peak is too sharp for the true overlap to be computed: lower its `kappa`.")
   }
-  min(1, sum(pmin(f, g)) * step)
+  max(0, 1 - sum(abs(f - g)) * step / 2)
 }
 
 # `n` times of day from a pattern: each detection belongs to one peak, by the shares.

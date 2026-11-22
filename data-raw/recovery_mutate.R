@@ -2356,11 +2356,11 @@ mutations <- list(
     tests = "pk_sim_overlap"
   ),
   list(
-    id = "ovl-truth-upper", what = "the true overlap taken under the higher density",
+    id = "ovl-truth-upper", what = "the true overlap less the whole area between the densities, not half",
     file = "R/pk_sim_overlap.R",
     edits = list(c(
-      "min(1, sum(pmin(f, g)) * step)",
-      "min(1, sum(pmax(f, g)) * step)"
+      "max(0, 1 - sum(abs(f - g)) * step / 2)",
+      "max(0, 1 - sum(abs(f - g)) * step)"
     )),
     tests = "pk_sim_overlap"
   ),
@@ -2557,17 +2557,17 @@ mutations <- list(
     id = "ovl-interval-unmoved", what = "the interval left at the resamples' quantiles",
     file = "R/pk_fit_overlap.R",
     edits = list(c(
-      "moved = inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))",
-      "moved = inside(c(lower = q[1], upper = q[2]))"
+      "moved = overlap_inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))",
+      "moved = overlap_inside(c(lower = q[1], upper = q[2]))"
     )),
     tests = "pk_fit_overlap|recovery-overlap$"
   ),
   list(
-    id = "ovl-interval-unclipped", what = "the interval let past 0 or 1",
+    id = "ovl-interval-unclipped", what = "an estimate or an interval let past 0 or 1",
     file = "R/pk_fit_overlap.R",
     edits = list(c(
-      "inside <- function(x) pmin(1, pmax(0, x))",
-      "inside <- function(x) x"
+      "overlap_inside <- function(x) {\n  pmin(1, pmax(0, x))",
+      "overlap_inside <- function(x) {\n  x"
     )),
     tests = "pk_fit_overlap"
   ),
@@ -2593,8 +2593,8 @@ mutations <- list(
     id = "ovl-interval-basic", what = "the basic interval's two ends the wrong way round",
     file = "R/pk_fit_overlap.R",
     edits = list(c(
-      "basic = inside(c(lower = 2 * estimate - q[2], upper = 2 * estimate - q[1])),",
-      "basic = inside(c(lower = 2 * estimate - q[1], upper = 2 * estimate - q[2])),"
+      "basic = overlap_inside(c(lower = 2 * estimate - q[2], upper = 2 * estimate - q[1])),",
+      "basic = overlap_inside(c(lower = 2 * estimate - q[1], upper = 2 * estimate - q[2])),"
     )),
     tests = "pk_fit_overlap"
   ),
