@@ -6,6 +6,7 @@
 <url><loc>https://newgraphenvironment.github.io/peek/articles/multiscale.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/articles/occupancy.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/articles/peek.html</loc></url>
+<url><loc>https://newgraphenvironment.github.io/peek/articles/removal.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/authors.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/index.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/news/index.html</loc></url>
@@ -20,9 +21,11 @@
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_fit.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_fit_multiscale.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_fit_occupancy.html</loc></url>
+<url><loc>https://newgraphenvironment.github.io/peek/reference/pk_fit_removal.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_history_build.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_records_check.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_sim_multiscale.html</loc></url>
 <url><loc>https://newgraphenvironment.github.io/peek/reference/pk_sim_occupancy.html</loc></url>
+<url><loc>https://newgraphenvironment.github.io/peek/reference/pk_sim_removal.html</loc></url>
 </urlset>
 

@@ -45,6 +45,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/multiscale.html">Occupancy from Samples and Replicates</a></li>
     <li><a class="dropdown-item" href="articles/occupancy.html">Occupancy from Repeat Visits</a></li>
+    <li><a class="dropdown-item" href="articles/removal.html">Abundance from Removal Passes</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -71,7 +72,7 @@
 <blockquote>
 <p>Turns detection records from any survey into what was there and how often it was missed</p>
 </blockquote>
-<p>Camera traps, electrofishing passes and environmental DNA samples all miss some of what is present, so a species that was not detected is not a species that was absent. Monitoring that informs a conservation or restoration decision has to say where a species occurs and how sure that is. peek fits two models. Single-season occupancy takes repeat visits to each site and estimates the share of sites a species occupies and how often one visit misses it. Multi-scale occupancy takes several samples at each site, each tested several times, as water samples are for environmental DNA, and also estimates how often a sample misses a species that is there. Each fit returns the checks that say whether its estimates can be read, and each model is tested on every build against surveys simulated from known values.</p>
+<p>Camera traps, electrofishing passes and environmental DNA samples all miss some of what is present, so a species that was not detected is not a species that was absent. Monitoring that informs a conservation or restoration decision has to say where a species occurs and how sure that is. peek fits three models. Single-season occupancy takes repeat visits to each site and estimates the share of sites a species occupies and how often one visit misses it. Multi-scale occupancy takes several samples at each site, each tested several times, as water samples are for environmental DNA, and also estimates how often a sample misses a species that is there. Removal takes the catch on repeated passes through a closed site, as in electrofishing, and estimates how many fish each site held and how likely one pass is to catch a fish. Each fit returns the checks that say whether its estimates can be read, and each model is tested on every build against surveys simulated from known values.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -113,7 +114,7 @@
 <span><span class="co">#&gt;  gof                                0.23  0.05  yes</span></span>
 <span><span class="co">#&gt;   gof: chi-square 33.3, c-hat 1.16, 199 simulated surveys</span></span></code></pre></div>
 <p><code>psi</code> is occupancy and <code>p</code> is detection, each with a 95% interval. The checks come back with the fit, and a check that fails is a row in that table, not an error. The two tables are data frames, <code>fit$estimates</code> and <code>fit$diagnostics</code>.</p>
-<p>Fitting single-season occupancy needs the <a href="https://ecoverseR.github.io/unmarked/" class="external-link">unmarked</a> package, which <code>pak::pak("unmarked")</code> installs. <code><a href="reference/pk_sim_multiscale.html">pk_sim_multiscale()</a></code> and <code><a href="reference/pk_fit_multiscale.html">pk_fit_multiscale()</a></code> do the same for multi-scale occupancy, and need no other package.</p>
+<p>Fitting single-season occupancy needs the <a href="https://ecoverseR.github.io/unmarked/" class="external-link">unmarked</a> package, which <code>pak::pak("unmarked")</code> installs. <code><a href="reference/pk_sim_multiscale.html">pk_sim_multiscale()</a></code> and <code><a href="reference/pk_fit_multiscale.html">pk_fit_multiscale()</a></code> do the same for multi-scale occupancy, and <code><a href="reference/pk_sim_removal.html">pk_sim_removal()</a></code> and <code><a href="reference/pk_fit_removal.html">pk_fit_removal()</a></code> for removal; neither needs another package.</p>
 </div>
 <div class="section level2">
 <h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>
@@ -123,6 +124,8 @@
 <a href="https://newgraphenvironment.github.io/peek/articles/occupancy.html">Occupancy from Repeat Visits</a>: what the model estimates, one survey fitted, how close the estimates come on simulated surveys, and where they break.</li>
 <li>
 <a href="https://newgraphenvironment.github.io/peek/articles/multiscale.html">Occupancy from Samples and Replicates</a>: the same for multi-scale occupancy, where a sample can miss the species and a replicate can miss what is in the sample.</li>
+<li>
+<a href="https://newgraphenvironment.github.io/peek/articles/removal.html">Abundance from Removal Passes</a>: the same for removal, where each pass misses some of the fish still there.</li>
 <li>The <a href="https://newgraphenvironment.github.io/peek/reference/index.html">function reference</a>.</li>
 </ul>
 </div>
@@ -132,6 +135,7 @@
 <ul>
 <li>The single-season occupancy model of MacKenzie et al. (2002), <a href="https://doi.org/10.1890/0012-9658(2002)083%5B2248:ESORWD%5D2.0.CO;2" class="external-link">doi:10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2</a>, fitted by <a href="https://ecoverseR.github.io/unmarked/" class="external-link">unmarked</a>.</li>
 <li>The multi-scale occupancy model of Nichols et al. (2008), <a href="https://doi.org/10.1111/j.1365-2664.2008.01509.x" class="external-link">doi:10.1111/j.1365-2664.2008.01509.x</a>, as Schmidt et al. (2013), <a href="https://doi.org/10.1111/2041-210X.12052" class="external-link">doi:10.1111/2041-210X.12052</a>, used it for environmental DNA.</li>
+<li>The multinomial removal model across sites of Royle (2004), <a href="https://doi.org/10.32800/abc.2004.27.0375" class="external-link">doi:10.32800/abc.2004.27.0375</a>, and Dorazio et al. (2005), <a href="https://doi.org/10.1111/j.1541-0420.2005.00360.x" class="external-link">doi:10.1111/j.1541-0420.2005.00360.x</a>, with abundance’s interval as Chao (1987), <a href="https://doi.org/10.2307/2531532" class="external-link">doi:10.2307/2531532</a>, takes it.</li>
 <li>The goodness-of-fit test of MacKenzie and Bailey (2004), <a href="https://doi.org/10.1198/108571104X3361" class="external-link">doi:10.1198/108571104X3361</a>.</li>
 </ul>
 </div>

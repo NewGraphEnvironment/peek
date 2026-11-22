@@ -3,11 +3,15 @@
 column per visit, 1 where the taxon was detected, 0 where the visit was made and it was
 not, and NA where no visit was made or the visit cannot say. The result goes straight
 into pk_fit_occupancy(). With replicate = TRUE each visit's replicates are kept apart,
-as a third dimension, and the result goes straight into pk_fit_multiscale()."><meta property="og:description" content="Turns a table of detection records into the history a fit takes: one row per site, one
+as a third dimension, and the result goes straight into pk_fit_multiscale(). With
+count = TRUE and visit = &quot;replicate&quot; each cell holds the number caught, from the table's
+count, and the result goes straight into pk_fit_removal()."><meta property="og:description" content="Turns a table of detection records into the history a fit takes: one row per site, one
 column per visit, 1 where the taxon was detected, 0 where the visit was made and it was
 not, and NA where no visit was made or the visit cannot say. The result goes straight
 into pk_fit_occupancy(). With replicate = TRUE each visit's replicates are kept apart,
-as a third dimension, and the result goes straight into pk_fit_multiscale()."><meta property="og:image" content="https://newgraphenvironment.github.io/peek/logo.png"><meta name="robots" content="noindex"></head><body>
+as a third dimension, and the result goes straight into pk_fit_multiscale(). With
+count = TRUE and visit = &quot;replicate&quot; each cell holds the number caught, from the table's
+count, and the result goes straight into pk_fit_removal()."><meta property="og:image" content="https://newgraphenvironment.github.io/peek/logo.png"><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -29,6 +33,7 @@ as a third dimension, and the result goes straight into pk_fit_multiscale()."><m
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/multiscale.html">Occupancy from Samples and Replicates</a></li>
     <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
+    <li><a class="dropdown-item" href="../articles/removal.html">Abundance from Removal Passes</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -51,12 +56,14 @@ as a third dimension, and the result goes straight into pk_fit_multiscale()."><m
 column per visit, 1 where the taxon was detected, 0 where the visit was made and it was
 not, and <code>NA</code> where no visit was made or the visit cannot say. The result goes straight
 into <code><a href="pk_fit_occupancy.html">pk_fit_occupancy()</a></code>. With <code>replicate = TRUE</code> each visit's replicates are kept apart,
-as a third dimension, and the result goes straight into <code><a href="pk_fit_multiscale.html">pk_fit_multiscale()</a></code>.</p>
+as a third dimension, and the result goes straight into <code><a href="pk_fit_multiscale.html">pk_fit_multiscale()</a></code>. With
+<code>count = TRUE</code> and <code>visit = "replicate"</code> each cell holds the number caught, from the table's
+<code>count</code>, and the result goes straight into <code><a href="pk_fit_removal.html">pk_fit_removal()</a></code>.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">pk_history_build</span><span class="op">(</span><span class="va">x</span>, <span class="va">taxon</span>, visit <span class="op">=</span> <span class="st">"visit"</span>, replicate <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">pk_history_build</span><span class="op">(</span><span class="va">x</span>, <span class="va">taxon</span>, visit <span class="op">=</span> <span class="st">"visit"</span>, replicate <span class="op">=</span> <span class="cn">FALSE</span>, count <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -89,6 +96,14 @@ numbered 1, 2, 3 at each site and replicates numbered within a sample, give a co
 array; an id unique to each sample or each replicate gives a column or a slice for
 every one in the survey, nearly all of it <code>NA</code>.</p></dd>
 
+
+<dt id="arg-count">count<a class="anchor" aria-label="anchor" href="#arg-count"></a></dt>
+<dd><p><code>TRUE</code> gives the number caught in each cell, from the table's <code>count</code>, for a
+model of counts such as removal: the passes of an electrofishing visit as the columns. It
+needs <code>visit = "replicate"</code>. A cell is the sum of the taxon's counts in its rows, 0 where
+the pass was fished and caught none, and <code>NA</code> where it cannot say. A row that detected
+the taxon with no <code>count</code> is refused. Default <code>FALSE</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -96,7 +111,8 @@ every one in the survey, nearly all of it <code>NA</code>.</p></dd>
 named <code>site / visit</code>, for <code>visit = "replicate"</code>) and one column per visit. With
 <code>replicate = TRUE</code>, an integer array with one row per site, one column per visit and one
 slice per replicate, in the orders above; a visit with fewer replicates than the most has
-<code>NA</code> in the rest.</p>
+<code>NA</code> in the rest. With <code>count = TRUE</code>, the same matrix as <code>visit = "replicate"</code> gives,
+holding the number caught.</p>
     </div>
     <div class="section level2">
     <h2 id="what-a-visit-is">What a visit is<a class="anchor" aria-label="anchor" href="#what-a-visit-is"></a></h2>
@@ -217,6 +233,16 @@ every site.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> a  0  0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> b  0  0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># three electrofishing passes at one reach: the catch on each</span></span></span>
+<span class="r-in"><span><span class="va">ef</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  survey <span class="op">=</span> <span class="st">"creek"</span>, site <span class="op">=</span> <span class="st">"reach 1"</span>, visit <span class="op">=</span> <span class="st">"2024-08"</span>, replicate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="st">"2"</span>, <span class="st">"3"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  start <span class="op">=</span> <span class="va">no_time</span>, end <span class="op">=</span> <span class="va">no_time</span>, effort <span class="op">=</span> <span class="fl">300</span>, effort_unit <span class="op">=</span> <span class="st">"s"</span>, time <span class="op">=</span> <span class="va">no_time</span>,</span></span>
+<span class="r-in"><span>  taxon <span class="op">=</span> <span class="st">"coho"</span>, detected <span class="op">=</span> <span class="fl">1L</span>, count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">23</span>, <span class="fl">9</span>, <span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">pk_history_build</span><span class="op">(</span><span class="va">ef</span>, taxon <span class="op">=</span> <span class="st">"coho"</span>, visit <span class="op">=</span> <span class="st">"replicate"</span>, count <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                    1 2 3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> reach 1 / 2024-08 23 9 4</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

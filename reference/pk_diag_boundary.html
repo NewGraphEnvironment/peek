@@ -27,6 +27,7 @@ its search stopped, not a measurement, and this check flags it."><meta property=
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/multiscale.html">Occupancy from Samples and Replicates</a></li>
     <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
+    <li><a class="dropdown-item" href="../articles/removal.html">Abundance from Removal Passes</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -76,8 +77,9 @@ per parameter with a covariate, and the columns of <code>fit$diagnostics</code>:
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The check has two kinds of row:</p><ul><li><p><code>boundary</code>, one per parameter of <code>fit$estimates</code>. The value is the estimate's distance to
-the nearer of 0 and 1, and the row fails when that is below <code>distance</code>.</p></li>
+    <p>The check has two kinds of row:</p><ul><li><p><code>boundary</code>, one per probability in <code>fit$estimates</code>: a row whose parameter has a design,
+which in every model so far is each row but abundance. The value is the estimate's
+distance to the nearer of 0 and 1, and the row fails when that is below <code>distance</code>.</p></li>
 <li><p><code>boundary_fitted</code>, one per parameter whose formula has a covariate. It reads every fitted
 value of the parameter: each site's occupancy, each visit's detection. Among those within
 <code>distance</code> of 0 or 1, the value is the smallest ratio of the fitted logit to its standard
@@ -98,7 +100,9 @@ of 0 or 1, with intervals that stay on their side, and passes. The rule reads fi
 and not coefficients, so it does not depend on a covariate's units or on how a factor or a
 polynomial is coded.</p>
 <p>A parameter whose <code>boundary</code> row fails keeps its estimate and reports <code>NA</code> for <code>se</code>, <code>lower</code>
-and <code>upper</code>, in <code>fit$estimates</code> and from <a href="pk_fit.html">predict()</a>. A failed <code>boundary_fitted</code> row
+and <code>upper</code>, in <code>fit$estimates</code> and from <a href="pk_fit.html">predict()</a>. A row that is not a
+probability, such as the abundance <code><a href="pk_fit_removal.html">pk_fit_removal()</a></code> gives at each site, is computed from
+the probabilities, so it reports <code>NA</code> for them too where any <code>boundary</code> row fails. A failed <code>boundary_fitted</code> row
 says that some fitted value is stuck, not that all are: <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> applies the same rule to
 each value it returns and gives no interval for one that is itself stuck. So a level of a
 factor that has run away loses its interval, and the other levels keep theirs.

@@ -23,6 +23,7 @@ are parts of it, so there is nothing more to call to read a result:"><meta prope
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/multiscale.html">Occupancy from Samples and Replicates</a></li>
     <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
+    <li><a class="dropdown-item" href="../articles/removal.html">Abundance from Removal Passes</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -90,10 +91,12 @@ returns the fit, invisibly.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
 <ul><li><p><code>fit$estimates</code>: one row per parameter on the probability scale, with its standard error
-and interval. Where a parameter has covariates, the row is its value at the mean of each
-column of the design: the mean of the fitted logits, carried back to a probability. That
-is not the mean over sites or visits, and for a factor it is a value no level has. Use
-<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> for the value at covariates you choose.</p></li>
+and interval. A model that estimates a count adds its rows on the count's own scale, such
+as the abundance at each site of <code><a href="pk_fit_removal.html">pk_fit_removal()</a></code>. Where a parameter has covariates,
+the row is its value at the mean of each column of the design: the mean of the fitted
+logits, carried back to a probability. That is not the mean over sites or visits, and for
+a factor it is a value no level has. Use <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> for the value at covariates you
+choose.</p></li>
 <li><p><code>fit$coefficients</code>: one row per coefficient on the logit scale.</p></li>
 <li><p><code>fit$diagnostics</code>: one row per check, with the value it found, the limit it was held to
 and whether it passed. A check that fails is part of the result, and a check that was not
