@@ -243,6 +243,34 @@ test_that("the standard error is the resamples' spread, and the interval their q
   expect_identical(narrow$level, 0.8)
 })
 
+test_that("the three intervals a bootstrap gives are each as defined, and the fit reports the one chosen", {
+  bt <- c(0.40, 0.44, 0.47, 0.50, 0.52, 0.53, 0.55, 0.58, 0.61, 0.70)
+  est <- 0.56
+  iv <- peek:::overlap_intervals(est, bt, level = 0.8)
+  expect_identical(dimnames(iv), list(c("percentile", "basic", "moved"), c("lower", "upper")))
+  q <- unname(stats::quantile(bt, c(0.1, 0.9)))
+  expect_equal(unname(iv["percentile", ]), q, tolerance = 1e-12)
+  # reflected about the estimate: its lower end is as far below as the upper quantile is above
+  expect_equal(unname(iv["basic", ]), c(2 * est - q[2], 2 * est - q[1]), tolerance = 1e-12)
+  # moved by the resamples' mean less the estimate, which here is below it
+  expect_equal(unname(iv["moved", ]), q - (mean(bt) - est), tolerance = 1e-12)
+  expect_gt(iv["moved", "lower"], iv["percentile", "lower"])
+  # the last two are held inside 0 and 1; the first is the quantiles whatever they are
+  out <- peek:::overlap_intervals(0.99, c(0.80, 0.85, 0.9, 0.95, 0.97), level = 0.8)
+  expect_identical(out[["basic", "upper"]], 1)
+  expect_identical(out[["moved", "upper"]], 1)
+  low <- peek:::overlap_intervals(0.01, c(0.03, 0.05, 0.1, 0.15, 0.2), level = 0.8)
+  expect_identical(low[["basic", "lower"]], 0)
+  expect_identical(low[["moved", "lower"]], 0)
+  # the fit's is the one the rule chose
+  expect_identical(peek:::overlap_interval, "moved")
+  y <- survey(80, 80, seed = 28)
+  set.seed(29)
+  fit <- pk_fit_overlap(y$a, y$b, level = 0.9, nboot = 100)
+  mine <- peek:::overlap_intervals(fit$estimates$estimate, fit$fitted$resamples, 0.9)["moved", ]
+  expect_identical(c(fit$estimates$lower, fit$estimates$upper), unname(mine))
+})
+
 test_that("the interval stays inside 0 and 1", {
   # two species that almost never meet: the move would carry the lower end below 0
   apart <- survey(60, 60, seed = 24, a = list(mu = 0, kappa = 30), b = list(mu = pi, kappa = 30))

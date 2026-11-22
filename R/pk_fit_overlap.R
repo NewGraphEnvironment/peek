@@ -169,6 +169,30 @@ overlap_switch <- 50
 # and tests/testthat/test-recovery-bundle.R holds it to that run's bundle.
 overlap_smooth <- c(delta1 = 1.25, delta4 = 1.5)
 
+# The three intervals a bootstrap of the overlap can give, each from the estimate and its
+# resampled estimates, as a matrix with a row for each and the columns `lower` and `upper`:
+#   percentile  the resamples' quantiles
+#   basic       those quantiles reflected about the estimate
+#   moved       those quantiles moved by the bootstrap's own bias, the resamples' mean less the
+#               estimate (the overlap package's `basic0`)
+# The last two are kept inside 0 and 1. The order is from the simplest.
+overlap_intervals <- function(estimate, resamples, level) {
+  tail <- (1 - level) / 2
+  q <- unname(stats::quantile(resamples, c(tail, 1 - tail)))
+  inside <- function(x) pmin(1, pmax(0, x))
+  rbind(
+    percentile = c(lower = q[1], upper = q[2]),
+    basic = inside(c(lower = 2 * estimate - q[2], upper = 2 * estimate - q[1])),
+    moved = inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))
+  )
+}
+
+# The one a fit reports. Chosen by a rule written before any was measured (peek#13, decisions
+# 10 and 20; `recovery_interval_choose()`, R/recovery-overlap.R): of the three, it has the
+# highest lowest coverage over the standard designs. data-raw/overlap_interval.R measures them,
+# and tests/testthat/test-recovery-bundle.R holds this to that run's bundle.
+overlap_interval <- "moved"
+
 # The largest concentration a sample's moments are read as, and the largest a kernel is given:
 # past about 1.5e5 R returns a scaled Bessel function of 0, and a kernel that sharp is a spike
 # at each detection whatever its number.
@@ -371,20 +395,10 @@ overlap_core <- function(a, b, level, nboot) {
       tabulate(sample.int(n_b, n_b, replace = TRUE), n_b) / n_b, estimator
     )
   }, numeric(1))
-  # The interval: the resamples' quantiles, moved by the bootstrap's own bias (the resamples'
-  # mean less the estimate) and kept inside 0 and 1. Chosen among three by a rule written
-  # before any was measured (peek#13, decisions 10 and 20): of the percentile interval, the
-  # basic interval and this one, it has the highest lowest coverage over the standard designs.
-  tail <- (1 - level) / 2
-  ends <- if (nboot) {
-    moved <- unname(stats::quantile(resamples, c(tail, 1 - tail))) - (mean(resamples) - estimate)
-    pmin(1, pmax(0, moved))
-  } else {
-    c(NA_real_, NA_real_)
-  }
+  ends <- if (nboot) overlap_intervals(estimate, resamples, level)[overlap_interval, ] else c(NA_real_, NA_real_)
   estimates <- data.frame(
     parameter = "overlap", estimate = estimate, se = if (nboot) stats::sd(resamples) else NA_real_,
-    lower = ends[1], upper = ends[2]
+    lower = ends[[1]], upper = ends[[2]]
   )
   kernels <- overlap_kernels(basis, even_a, even_b, smooth)
   on_grid <- overlap_densities_at(basis, kernels, "grid")

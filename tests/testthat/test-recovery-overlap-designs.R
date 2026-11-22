@@ -170,3 +170,45 @@ test_that("among the values of c inside, the smallest worst case is taken, and a
   paper <- smoothing_table(c(0.012, 0.012, 0.012, 0.011, 0.011, 0.011, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03))
   expect_identical(choose(paper)$smooth, 1)
 })
+
+# The rule that chooses the interval (peek#13, decision 10), on tables made here.
+interval_table <- function(percentile, basic, moved, mcse = 0.006) {
+  designs <- paste0("d", seq_along(percentile))
+  data.frame(
+    design = rep(designs, 3), interval = rep(c("percentile", "basic", "moved"), each = length(designs)),
+    coverage = c(percentile, basic, moved), mcse = mcse
+  )
+}
+
+test_that("the interval kept covers the bar on every standard design, and has the highest lowest coverage", {
+  choose <- peek:::recovery_interval_choose
+  # as first measured: the percentile interval misses on one design, the basic on three
+  measured <- interval_table(c(0.936, 0.935, 0.932, 0.814), c(0.892, 0.892, 0.897, 0.924), c(0.917, 0.928, 0.923, 0.921))
+  expect_identical(choose(measured), list(interval = "moved", coverage = 0.917, mcse = 0.006))
+  # an interval below the bar on one design is out, however well it covers the rest
+  one_miss <- interval_table(c(0.96, 0.96, 0.96, 0.89), c(0.91, 0.91, 0.91, 0.91), c(0.85, 0.85, 0.85, 0.85))
+  expect_identical(choose(one_miss)$interval, "basic")
+  # none at the bar on every design: no choice
+  expect_null(choose(interval_table(c(0.95, 0.89), c(0.89, 0.95), c(0.89, 0.89))))
+  # the highest lowest coverage wins where it is clear of the rest
+  clear <- interval_table(c(0.91, 0.91), c(0.95, 0.96), c(0.92, 0.93))
+  expect_identical(choose(clear)$interval, "basic")
+  # within two standard errors of each other, the simplest in the running
+  close <- interval_table(c(0.925, 0.93), c(0.93, 0.94), c(0.935, 0.94))
+  expect_identical(choose(close)$interval, "percentile")
+  # and a simpler one that is tied but below the bar is not in the running
+  tied_out <- interval_table(c(0.899, 0.95), c(0.905, 0.95), c(0.91, 0.95))
+  expect_identical(choose(tied_out)$interval, "basic")
+  # the bar is the package's
+  expect_null(choose(measured, bar = 0.95))
+  expect_identical(formals(choose)$bar, quote(recovery_bar[["coverage"]]))
+  expect_identical(eval(formals(choose)$order), rownames(peek:::overlap_intervals(0.5, c(0.4, 0.5, 0.6), 0.95)))
+})
+
+test_that("the run that chooses the interval is as written", {
+  expect_identical(
+    peek:::recovery_interval_overlap,
+    list(reps = 2000L, seed = 20261124L, check = list(design = "one_two_peaks", resamples = 999L, reps = 1000L))
+  )
+  expect_true(peek:::recovery_interval_overlap$check$design %in% standard)
+})

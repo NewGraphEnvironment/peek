@@ -134,3 +134,35 @@ recovery_designs_overlap <- function() {
     identical = plain("hard", "The same pattern twice", c(400, 400), pattern$night_2, pattern$night_2)
   )
 }
+
+# The run that chooses the interval (peek#13, decisions 10 and 20): every standard design, with
+# the three intervals of `overlap_intervals()` taken from each fit's own resamples, and one
+# design again at the resamples a user's fit draws by default.
+# `data-raw/overlap_interval.R` runs it and `recovery_interval_choose()` reads it. The seed is
+# neither the live tests' nor the logged run's.
+recovery_interval_overlap <- list(
+  reps = 2000L, seed = 20261124L,
+  check = list(design = "one_two_peaks", resamples = 999L, reps = 1000L)
+)
+
+# The rule, written at the plan gate before any interval was measured, read on the run's
+# table: a row for each standard design and each interval, with its `coverage` and that
+# coverage's Monte Carlo standard error, `mcse`. An interval is in the running where it covers
+# at least the bar on every design. Among those, the one whose lowest coverage is highest is
+# kept; where others' lowest coverage comes within 2 Monte Carlo standard errors of it, the
+# simplest of them, by the order of `overlap_intervals()`. With none in the running the answer
+# is `NULL`, and the table goes to the owner.
+recovery_interval_choose <- function(table, bar = recovery_bar[["coverage"]],
+                                     order = c("percentile", "basic", "moved")) {
+  lowest <- do.call(rbind, lapply(order[order %in% table$interval], function(interval) {
+    rows <- table[table$interval == interval, ]
+    low <- rows[which.min(rows$coverage), ]
+    data.frame(interval = interval, coverage = low$coverage, mcse = low$mcse)
+  }))
+  running <- lowest[lowest$coverage >= bar, , drop = FALSE]
+  if (!nrow(running)) return(NULL)
+  best <- which.max(running$coverage)
+  tied <- running$coverage >= running$coverage[best] - 2 * pmax(running$mcse, running$mcse[best])
+  chosen <- running[tied, , drop = FALSE][1, ]
+  list(interval = chosen$interval, coverage = chosen$coverage, mcse = chosen$mcse)
+}

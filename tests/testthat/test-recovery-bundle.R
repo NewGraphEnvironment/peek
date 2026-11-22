@@ -311,3 +311,53 @@ test_that("the smoothing bundle's choice is of its own rows, and the package's s
   # the paper's own value, c = 1, is outside the bar at every size: why the smoothing was set
   expect_false(any(worst$inside[worst$smooth == 1]))
 })
+
+# The interval a fit of the overlap reports was chosen by data-raw/overlap_interval.R (peek#13).
+# Held as the smoothing bundle is: to the code by the digest, from a source tree; and, anywhere,
+# to itself and to the package, whose interval is the bundle's choice.
+test_that("the interval bundle was built from the overlap estimator and its script as they are now", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  path <- file.path(root, "inst", "vignette-data", "interval_overlap.rds")
+  expect_true(file.exists(path))
+  bundle <- readRDS(path)
+  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+  script <- file.path(root, "data-raw", "overlap_interval.R")
+  expect_identical(peek:::recovery_code_digest("overlap", root, script = script), bundle$digest)
+})
+
+test_that("the interval bundle's choice is of its own table, and the package's interval is that choice", {
+  path <- system.file("vignette-data", "interval_overlap.rds", package = "peek")
+  skip_if(!nzchar(path), "no bundle installed")
+  bundle <- readRDS(path)
+  expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
+  expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
+  expect_named(bundle$built$machine, names(peek:::recovery_machine()))
+  facts <- peek:::recovery_interval_overlap
+  expect_identical(bundle$facts, facts)
+  expect_identical(bundle$bar, peek:::recovery_bar)
+  # a row for each standard design and each interval, at the designs' own resamples
+  designs <- peek:::recovery_designs("overlap")
+  standard <- names(designs)[vapply(designs, function(d) d$kind == "standard", logical(1))]
+  kinds <- rownames(peek:::overlap_intervals(0.5, c(0.4, 0.5, 0.6), 0.95))
+  t <- bundle$table
+  expect_identical(t$design, rep(standard, each = 3))
+  expect_identical(t$interval, rep(kinds, length(standard)))
+  expect_identical(t$resamples, rep(vapply(designs[standard], function(d) d$facts$resamples, numeric(1)), each = 3),
+                   ignore_attr = TRUE)
+  expect_true(all(t$reps == facts$reps))
+  expect_equal(t$mcse, sqrt(t$coverage * (1 - t$coverage) / t$reps))
+  # the same three intervals are the same width whichever is read, but for the ends held at 0 or 1
+  expect_true(all(t$width > 0))
+  # one design again at the resamples a fit draws by default
+  check <- bundle$check
+  expect_identical(check$design, rep(facts$check$design, 3))
+  expect_true(all(check$resamples == facts$check$resamples))
+  expect_identical(formals(pk_fit_overlap)$nboot, facts$check$resamples, ignore_attr = TRUE)
+  # the choice is the rule's, on that table, and the package reports it
+  expect_identical(bundle$choice, peek:::recovery_interval_choose(t))
+  expect_false(is.null(bundle$choice))
+  expect_identical(peek:::overlap_interval, bundle$choice$interval)
+  # at 999 resamples the interval kept still covers the bar on that design
+  expect_gte(check$coverage[check$interval == bundle$choice$interval], bundle$bar[["coverage"]])
+})
