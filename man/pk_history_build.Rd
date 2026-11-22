@@ -4,7 +4,7 @@
 \alias{pk_history_build}
 \title{Build a detection history}
 \usage{
-pk_history_build(x, taxon, visit = "visit", replicate = FALSE)
+pk_history_build(x, taxon, visit = "visit", replicate = FALSE, count = FALSE)
 }
 \arguments{
 \item{x}{A data frame of detection records from one survey: see \code{\link[=pk_records_check]{pk_records_check()}},
@@ -25,20 +25,29 @@ label in the table, at every site. So labels shared among sites, such as samples
 numbered 1, 2, 3 at each site and replicates numbered within a sample, give a compact
 array; an id unique to each sample or each replicate gives a column or a slice for
 every one in the survey, nearly all of it \code{NA}.}
+
+\item{count}{\code{TRUE} gives the number caught in each cell, from the table's \code{count}, for a
+model of counts such as removal: the passes of an electrofishing visit as the columns. It
+needs \code{visit = "replicate"}. A cell is the sum of the taxon's counts in its rows, 0 where
+the pass was fished and caught none, and \code{NA} where it cannot say. A row that detected
+the taxon with no \code{count} is refused. Default \code{FALSE}.}
 }
 \value{
 An integer matrix of 0, 1 and \code{NA}, with one row per site (or per site and visit,
 named \code{site / visit}, for \code{visit = "replicate"}) and one column per visit. With
 \code{replicate = TRUE}, an integer array with one row per site, one column per visit and one
 slice per replicate, in the orders above; a visit with fewer replicates than the most has
-\code{NA} in the rest.
+\code{NA} in the rest. With \code{count = TRUE}, the same matrix as \code{visit = "replicate"} gives,
+holding the number caught.
 }
 \description{
 Turns a table of detection records into the history a fit takes: one row per site, one
 column per visit, 1 where the taxon was detected, 0 where the visit was made and it was
 not, and \code{NA} where no visit was made or the visit cannot say. The result goes straight
 into \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}}. With \code{replicate = TRUE} each visit's replicates are kept apart,
-as a third dimension, and the result goes straight into \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}}.
+as a third dimension, and the result goes straight into \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}}. With
+\code{count = TRUE} and \code{visit = "replicate"} each cell holds the number caught, from the table's
+\code{count}, and the result goes straight into \code{\link[=pk_fit_removal]{pk_fit_removal()}}.
 }
 \section{What a visit is}{
 
@@ -109,6 +118,14 @@ pcr <- data.frame(
 )
 pk_history_build(pcr, taxon = "goby") # a sample's replicates read together
 pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart
+
+# three electrofishing passes at one reach: the catch on each
+ef <- data.frame(
+  survey = "creek", site = "reach 1", visit = "2024-08", replicate = c("1", "2", "3"),
+  start = no_time, end = no_time, effort = 300, effort_unit = "s", time = no_time,
+  taxon = "coho", detected = 1L, count = c(23, 9, 4)
+)
+pk_history_build(ef, taxon = "coho", visit = "replicate", count = TRUE)
 }
 \seealso{
 \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}}, \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}}, \code{\link[=pk_records_check]{pk_records_check()}},

@@ -3,10 +3,12 @@
 **Verified:** 2026-11-18; the logged run made again on 2026-11-20 for #21, on the machine the
 table in the Occupancy section names, with every CSV but the goodness-of-fit one byte for byte
 as it was; both models' made again on 2026-11-21, on #11's branch with #21 merged in, with one
-group of cells changed (multi-scale occupancy's goodness of fit under a stopping rule) · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+group of cells changed (multi-scale occupancy's goodness of fit under a stopping rule); all three made on
+2026-11-22 at #12's `524ae86`, on the same machine, occupancy's and multi-scale's rows identical in every
+earlier column and removal's added · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
-#23 (a penalised fit); #11 (multi-scale occupancy); #12 to
+#23 (a penalised fit); #11 (multi-scale occupancy); #12 (removal); #13 and
 #14 add their models; #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
 between two); #40 (a search that stops short) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
@@ -17,9 +19,9 @@ below, bar the boundary rule's, which is typed from #19's probes, are written fr
 run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line each and compares two machines';
 `data-raw/multiscale_time.R` for fit times; `data-raw/multiscale_samples.R` for surveys at the rule's floors
 · **Log:**
-`data-raw/logs/recovery_run/*_occupancy*.txt`, `*_multiscale.txt`, `data-raw/logs/multiscale_time/`,
-`data-raw/logs/multiscale_samples/` · **Status:** occupancy and multi-scale occupancy measured and inside the bar on
-every standard design; three models to come.
+`data-raw/logs/recovery_run/*_occupancy*.txt`, `*_multiscale.txt`, `*_removal.txt`, `data-raw/logs/multiscale_time/`,
+`data-raw/logs/multiscale_samples/` · **Status:** occupancy, multi-scale occupancy and removal measured and inside the bar on
+every standard design; two models to come.
 
 ## What was decided
 
@@ -68,8 +70,8 @@ records it:
 <!-- table: occupancy built -->
 | the logged run | value |
 |---|---|
-| commit | `631ac04` |
-| date | 2026-11-21T07:37:46Z |
+| commit | `524ae86` |
+| date | 2026-11-22T00:40:03Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -802,8 +804,8 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: multiscale built -->
 | the logged run | value |
 |---|---|
-| commit | `631ac04` |
-| date | 2026-11-21T07:56:34Z |
+| commit | `524ae86` |
+| date | 2026-11-22T00:42:33Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -1079,12 +1081,190 @@ That was assumed, not measured; the fourth review round ran the checks and found
 - **A species that arrives or leaves between samples, and a positive from contamination.**
   Neither is simulated.
 
+## Removal
+
+`pk_fit_removal()` (#12) is for catches on repeated passes through a closed site, such as
+electrofishing passes between stop nets. It estimates the capture probability of one pass (p),
+shared by every site and pass, and the abundance at each site (N).
+
+Decided at #12's gate (owner, 2026-11-21, decisions 7 to 15 in the issue): abundance at each
+site with one p across sites; every fit counts; FSA as an oracle; abundance's rows in
+`fit$estimates`, a site with no catch at 0 with no interval; the rule's catch floor from the
+papers. Decided by question during the build, each after a measurement: the likelihood of the
+catches given each site's total (the plan's N at each site as a parameter beside p measured p
+0.447 where the truth is 0.4, the incidental-parameter problem); N's interval on log(N − T)
+widened to whole fish (without it, 0.33 coverage at `four_pass`, since it could never hold
+N = T); and Chao's (1987, eq. 12) spread on that log scale (the first-order step put the upper
+end at 4,260 where 30 sites caught 40, 4, 0). The review against the two books is its own
+issue, as #39 is for multi-scale occupancy.
+
+### The likelihood, and what it is held to
+
+The catches of a site given its total catch T are multinomial over the passes, with
+probabilities p q^(j − 1) / (1 − q^K), q = 1 − p. That is the part of the multinomial removal
+model across sites (Royle 2004; Dorazio et al. 2005) that carries p; abundance is then
+T / (1 − q^K). The model is an exponential family in log q, so its fitted mean pass of capture is
+the observed one, and p has a maximum inside (0, 1) only where the observed mean pass is below
+the middle pass, (K + 1) / 2: the `catch_declines` check reads exactly that. With one parameter
+the search is `stats::optimize()` over logit(p) in [−20, 20], so there are no two starts and
+no starts table: BFGS from zero with a numerical gradient ran to p near 0 on 10 of 1,000 surveys
+of the floor design.
+
+It is held three ways in `tests/testthat/test-pk_fit_removal.R`:
+
+- **By hand:** the log-likelihood at the estimate equals `dmultinom()` summed over sites, to
+  1e-10, and is higher a step either side; abundance, its standard error and Chao's interval
+  are written out again from their formulas.
+- **`FSA::removal()` 0.10.1 on one site:** the fit equals its `Seber2` (two passes) and `Seber3`
+  (three) to 1e-6, N and p both. Zippin's differs by definition, the full likelihood with N a
+  whole number: 85 where ours is 86.29 on (45, 22, 10); Moran's, the same likelihood with N
+  continuous, 84.66; Carle and Strub's, weighed by a prior, 84.
+- **`unmarked::multinomPois()` 1.5.2 across sites:** p, its standard error on the logit scale,
+  and the mean abundance against its lambda, each to 1e-5 or better, at three and four passes.
+  In the Poisson model the catches given each site's total are the same multinomial, so its p
+  is ours by construction.
+
+The code-check rounds (#12's archive) held every expression the fish missed,
+T q^K / (1 − q^K), reaches to a 300-bit reference over p from plogis(−20) to plogis(20), 2 to
+20 passes and catches of 0 to 2e9: all sound where p is between 0.01 and 0.99, the range in
+which an abundance interval reaches a user. Outside it the boundary check flags p and every
+abundance loses its interval.
+
+### The designs, and the rule
+
+The rule for a standard design (`recovery_rule_removal`), written before any result: at least
+30 sites; an expected catch a site of at least 30 fish, N (1 − (1 − p)^K) averaged over sites;
+3 or 4 passes; and one p, from 0.4 to 0.7, for every pass. The catch floor is Riley and Fausch's
+(1992) as Hedger et al. (2013, accepted manuscript lines 94–96) restate it: at least 30
+individuals caught before a multi-pass removal estimate. The original was not read. No paper
+read sets a number of sites; 30 is ours. The floor design moved from the gate's N 20 to N 40
+with it, before any fit.
+
+The logged run every table in this section is from, as its bundle records it:
+
+<!-- table: removal built -->
+| the logged run | value |
+|---|---|
+| commit | `524ae86` |
+| date | 2026-11-22T00:24:21Z |
+| surveys a design | 2000 |
+| seed | 20261115 |
+| R | R version 4.5.2 (2025-10-31) |
+| unmarked | 1.5.2 |
+| platform | aarch64-apple-darwin20 |
+| os | macOS Tahoe 26.6.2 |
+| cpu | Apple M4 Max |
+| blas | /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib |
+| lapack | /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 |
+<!-- end table -->
+
+<!-- table: removal list -->
+| design | kind | what survey it is |
+|---|---|---|
+| `floor` | standard | At the rule's floor: 30 sites, 3 passes, N 40 at each site, p 0.4 |
+| `four_pass` | standard | Four passes, high capture: 30 sites, 4 passes, N 50 at each site, p 0.7 |
+| `varied_n` | standard | Abundance that differs by site: 40 sites, 3 passes, N drawn from a Poisson of mean 40 at each site, p 0.55 |
+| `two_pass_low_p` | hard | Two passes, low capture, few fish: 30 sites, 2 passes, N 10 at each site, p 0.2 |
+| `falling_p` | hard | Capture that falls by pass: 30 sites, 3 passes, N 40 at each site, p 0.60, 0.45, 0.30 by pass |
+<!-- end table -->
+
+### Inside the range, and outside it
+
+<!-- table: removal designs -->
+| design | kind | quantity | truth | bias | MC error | bias / truth | its MC error | coverage | meets the bar | fits with a failed check | checks run | bias among the rest | coverage among the rest |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `floor` | standard | p | 0.400 | +0.001 | 0.001 |  |  | 0.953 | yes | 0.000 | 6 of 7 | +0.001 | 0.953 |
+| `floor` | standard | N | 40.000 | +0.058 | 0.035 | +0.001 | 0.001 | 0.966 | yes | 0.000 | 6 of 7 | +0.058 | 0.966 |
+| `four_pass` | standard | p | 0.700 | +0.000 | 0.000 |  |  | 0.946 | yes | 0.000 | 6 of 7 | +0.000 | 0.946 |
+| `four_pass` | standard | N | 50.000 | +0.003 | 0.003 | +0.000 | 0.000 | 1.000 | yes | 0.000 | 6 of 7 | +0.003 | 1.000 |
+| `varied_n` | standard | p | 0.550 | -0.000 | 0.000 |  |  | 0.957 | yes | 0.000 | 6 of 7 | -0.000 | 0.957 |
+| `varied_n` | standard | N | 39.984 | +0.021 | 0.012 | +0.001 | 0.000 | 0.973 | yes | 0.000 | 6 of 7 | +0.021 | 0.973 |
+| `two_pass_low_p` | hard | p | 0.200 | -0.001 | 0.003 |  |  | 0.798 | no | 0.130 | 6 of 7 | +0.029 | 0.917 |
+| `two_pass_low_p` | hard | N | 10.000 | +94729404.122 | 6049249.057 | +9472940.412 | 604924.906 | 0.843 | no | 0.130 | 6 of 7 | +4.474 | 0.968 |
+| `falling_p` | hard | p | 0.450 | +0.230 | 0.000 |  |  | 0.000 | no | 0.000 | 6 of 7 | +0.230 | 0.000 |
+| `falling_p` | hard | N | 40.000 | -5.021 | 0.011 | -0.126 | 0.000 | 0.586 | no | 0.000 | 6 of 7 | -5.021 | 0.586 |
+<!-- end table -->
+
+For abundance, `truth` is the mean of the sites' truths and `coverage` the share of sites,
+pooled over surveys; the bar is the bias over the truth, 0.05 (decision 4), and its Monte Carlo
+error is taken over surveys, since a survey's sites share its fit. Every standard verdict is at
+least 9 Monte Carlo errors inside its line: the nearest is `four_pass`'s coverage of p, 0.946,
+9.1 standard errors above 0.90. Abundance's coverage runs above 95% (0.966, 1.000, 0.973):
+widened to whole fish, its interval cannot be narrower than a fish, and at `four_pass`, where
+about one fish in 125 is missed, it holds the truth at nearly every site.
+
+- **`two_pass_low_p`:** the catch summed over the sites did not fall in 0.130 of surveys. Those
+  fits put p at its lower edge and abundance without bound (the mean over all fits, near 1e8,
+  is theirs); each is flagged by `catch_declines`, `boundary: p` and `hessian`, and has no
+  interval. Among the rest, abundance runs high, averaging 14.5 fish where the truth is 10,
+  and p's interval holds the truth in 0.917 of them.
+- **`falling_p`:** p of 0.6, 0.45 and 0.3 on the passes in turn. The fit reads p as 0.680, above
+  even the first pass's, and abundance 12.6% low, 34.98 where the truth is 40, with intervals
+  holding the truth at 0.586 of sites. None of the six checks the recovery fits run flags it;
+  goodness of fit, not run there, fails 0.115 of such surveys against 0.045 where the model
+  holds (below). Peterson et al. (2004, p. 462) report
+  capture efficiency 1.71 times lower with each successive pass in streams with marked fish,
+  and removal estimates that ran low.
+
+<!-- table: removal flags -->
+| design | check | share of fits |
+|---|---|---|
+| `two_pass_low_p` | hessian | 0.130 |
+| `two_pass_low_p` | standard_errors | 0.011 |
+| `two_pass_low_p` | boundary: p | 0.130 |
+| `two_pass_low_p` | catch_declines | 0.130 |
+| every design | gof | not run |
+<!-- end table -->
+
+### Goodness of fit
+
+The statistic is a chi-square of the catch on each pass, summed over the sites, against the
+fitted expectation. It has one degree of freedom at three passes, and none at two, where the
+model matches the summed catch exactly: the check is not run there, and its row says so. It is
+not run either where the catch did not fall, since the fit then has no abundance to simulate
+from.
+
+<!-- table: removal gof -->
+| scenario | surveys | the check ran on | simulated surveys each | rejected at 0.05 | median p |
+|---|---|---|---|---|---|
+| model holds: 30 sites, 3 passes, N 40, p 0.5, p_sites 0.5 | 200 | 200 | 99 | 0.045 | 0.51 |
+| p falls by pass: 30 sites, 3 passes, N 40, p 0.60, 0.45, 0.30, p_sites 0.5 | 200 | 200 | 99 | 0.115 | 0.41 |
+| p differs among sites: 30 sites, 3 passes, N 40, p 0.5, p_sites 0.7, 0.3 | 200 | 200 | 99 | 0.180 | 0.20 |
+<!-- end table -->
+
+It holds its level where the model holds, and seldom sees a p that falls by pass or differs
+among sites: summed over the sites, those catches still fall much as one p's would.
+
+### Each guard shown red
+
+Removal added 50 rows: its simulator, likelihood, interval, checks, designs and history counts,
+and what it added to every model's code (the boundary check's reach, the count bar, the Monte
+Carlo error over surveys). At `22c0a06` on 2026-11-22 all 388 defects were noticed, in 3 hours
+37 minutes on the Apple M4 Max (`data-raw/logs/recovery_run/20261122_i12_recovery_mutate_removal.txt`),
+and 316 of the suite's 328 tests turned red. Of the 12 that did not, nine are those above: how a
+fit prints, the naming scheme (2), DESCRIPTION's tagline, four tests that the same seed gives the
+same result, and the comparison with `goccu()` at 23 samples, which is skipped. A tenth is
+removal's own same-seed test, for the same reason as the others. The last two had no row that
+restores a defect they exist to catch: `predict()` on a removal fit, and the simulator's shape
+and truth. Two rows were added after the run, p's design read at a mean of 0 and a truth
+carrying only the first pass's p, and run by id at `088255d` each turns its test red
+(`data-raw/logs/recovery_run/20261122_i12_02_recovery_mutate_removal.txt`).
+
+Two earlier starts of the full table were stopped. Wrapping the rows to the line length left
+`boundary-interval-kept` with one string, so the script wrote `R/fit-object.R` as `NA` and the
+row read as noticed whatever the guard did; and `rem-rule-one-p`'s replacement opened a
+parenthesis it never closed, so its planted file did not parse, with the same result. Both
+were found by code review, not by the script: a row that breaks the file it plants into is
+counted as noticed. The script now refuses, before anything runs, an edit that is not two
+strings and a row whose planted R file does not parse; all 390 rows pass both.
+
 ## What this does not show
 
 - **Real data.** Every survey here is simulated from the model that is then fitted, apart from
   the hard cases that break one assumption on purpose. Heterogeneity among sites, observers
   who differ, and detections that are not independent are not here.
-- **Depletion.** `falling_p` is detection that differs by pass. It has no abundance and no
-  dependence between passes, so it does not answer whether occupancy can be fitted to
-  electrofishing passes; #12's simulator has abundance.
+- **Depletion.** Occupancy's `falling_p` is detection that differs by pass. It has no abundance
+  and no dependence between passes, so it does not answer whether occupancy can be fitted to
+  electrofishing passes; removal's simulator has abundance, and its own `falling_p` is the
+  depletion case ("Removal", above).
 - **Bayesian fits.** None is taken. The convergence checks here are for an optimiser.

@@ -45,3 +45,6 @@ Logs of the check that holds `research/bayesian_alignment.md` to its books and t
   commit. They are evidence, not leftovers.
 
 Naming: `yyyymmdd_noun_verb-detail_target.ext` from 2026-11-16, the first file here.
+From 2026-11-22 a log made on a feature branch carries its issue as `i<N>` after the date
+(`20261122_i12_…`), so two branches logging one run on one day do not collide; earlier files
+are not renamed.

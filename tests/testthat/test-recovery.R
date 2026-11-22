@@ -34,9 +34,10 @@ stub_design <- function(shift = 0, half_width = stats::qnorm(0.975), flag_every 
 test_that("an unbiased estimate with a true 95% interval is reported as that", {
   r <- peek:::recovery_run("stub", stub_design(), reps = 4000, seed = 1)
   s <- r$summary
-  expect_named(s, c("parameter", "truth", "mean", "bias", "mcse", "coverage", "n", "bias_rest", "coverage_rest",
-                    "n_rest"))
+  expect_named(s, c("parameter", "scale", "truth", "mean", "bias", "mcse", "coverage", "n", "bias_rest",
+                    "coverage_rest", "n_rest"))
   expect_identical(s$parameter, "mu")
+  expect_identical(s$scale, "probability")
   expect_identical(s$n, 4000L)
   expect_lt(abs(s$bias), 4 / sqrt(4000))
   # as a ratio: expect_equal() with a tolerance compares numbers this small by their absolute
@@ -145,6 +146,37 @@ test_that("the bar is a comparison that can fail either way", {
   expect_identical(peek:::recovery_meets_bar(transform(ok, bias = NA_real_)), FALSE)
   both <- rbind(ok, transform(ok, bias = 0.5))
   expect_identical(peek:::recovery_meets_bar(both), c(TRUE, FALSE))
+})
+
+test_that("a count is held to its bias as a share of its truth, and a probability beside it as before", {
+  count <- data.frame(parameter = "N", scale = "count", truth = 40, bias = 1.9, coverage = 0.90)
+  expect_identical(peek:::recovery_meets_bar(count), TRUE)
+  expect_identical(peek:::recovery_meets_bar(transform(count, bias = 2.1)), FALSE)
+  expect_identical(peek:::recovery_meets_bar(transform(count, bias = -2.1)), FALSE)
+  expect_identical(peek:::recovery_meets_bar(transform(count, coverage = 0.899)), FALSE)
+  # 1.9 fish is far past a probability's 0.02: only the count's own bar lets it through
+  mixed <- rbind(count, data.frame(parameter = "p", scale = "probability", truth = 0.5, bias = 0.019, coverage = 0.9),
+                 data.frame(parameter = "p2", scale = "probability", truth = 0.5, bias = 0.021, coverage = 0.9))
+  expect_identical(peek:::recovery_meets_bar(mixed), c(TRUE, TRUE, FALSE))
+  expect_identical(peek:::recovery_bar_count, 0.05)
+})
+
+test_that("a count with a row for each site pools them, and takes its Monte Carlo error from each survey's mean", {
+  sites <- 5
+  design <- list(
+    kind = "standard", description = "five sites that share one error a survey",
+    simulate = function() list(shared = stats::rnorm(1), own = stats::rnorm(sites, sd = 0.1)),
+    fit = function(sim) stub_fit(),
+    targets = function(fit, sim) {
+      est <- 40 + sim$shared + sim$own
+      data.frame(parameter = "N", truth = 40, estimate = est, lower = est - 3, upper = est + 3, scale = "count")
+    }
+  )
+  s <- peek:::recovery_run("stub", design, reps = 2000, seed = 2)$summary
+  expect_identical(s$scale, "count")
+  expect_identical(s$n, as.integer(2000 * sites))
+  # the sites of a survey share its error, so the error of the mean is of 2,000 surveys, not 10,000 rows
+  expect_lt(abs(s$mcse * sqrt(2000) / sqrt(1 + 0.01 / sites) - 1), 0.06)
 })
 
 test_that("a model's designs are found by its name, and an unknown name is refused", {

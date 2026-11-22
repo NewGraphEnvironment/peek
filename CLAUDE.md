@@ -9,13 +9,16 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
 **Repository:** NewGraphEnvironment/peek
 **Primary Language:** R
 
-- Two models are built. Single-season occupancy (peek#3), as `pk_sim_occupancy()`,
+- Three models are built. Single-season occupancy (peek#3), as `pk_sim_occupancy()`,
   `pk_fit_occupancy()` and four `pk_diag_*()` checks, set the pattern every later model
   follows (Working Conventions, below). Multi-scale occupancy (peek#11), as
   `pk_sim_multiscale()` and `pk_fit_multiscale()`, is the first to repeat it, and the first
   fitted by peek's own likelihood: `unmarked::goccu()` is its test oracle, not its backend.
+  Removal (peek#12), as `pk_sim_removal()` and `pk_fit_removal()`, is the first with a count
+  among its estimates: abundance at each site sits in `fit$estimates` beside `p`, and the
+  recovery bar holds a count to 5% of its truth by a target's `scale`.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The rest is
-  in this repo's open issues: three more models (peek#12 to peek#14), the readers, report
+  in this repo's open issues: two more models (peek#13, peek#14), the readers, report
   outputs, and the platforms and standards it reads and writes.
 - **The pkgdown site is public while the repo is private** (owner, 2026-11-15, peek#3): the
   articles teach and let the owner check the models, and that outweighs a page at a URL nobody
@@ -54,7 +57,8 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 | `diag` | diagnose | checks returned with a fit | `pk_diag_gof()` |
 
 `pk_fit_occupancy()`, `pk_sim_occupancy()` and `pk_diag_gof()` exist (peek#3),
-`pk_fit_multiscale()` and `pk_sim_multiscale()` (peek#11), and so do
+`pk_fit_multiscale()` and `pk_sim_multiscale()` (peek#11), `pk_fit_removal()` and
+`pk_sim_removal()` (peek#12), and so do
 `pk_records_check()`, `pk_events_group()`, `pk_effort_tally()` and `pk_history_build()`
 (peek#2). `pk_records_read()` shows the shape: no reader is written yet, and each is named in
 its own issue.
@@ -225,6 +229,20 @@ What peek#11 added to that order (2026-11-21):
 - **Render an article for review from an install of the branch in a scratch library**
   (`R CMD INSTALL --library=<scratch> .`, then `R_LIBS=<scratch>`), not `pkgload::load_all()`:
   `citation("peek")` fails under it in a worktree.
+
+What peek#12 added (2026-11-22):
+
+- **Prototype the likelihood against its oracle before writing the tests.** The gate's plan
+  fitted abundance at each site as a parameter beside p; a 400-survey prototype showed p biased
+  high at any number of sites (one parameter per site), and `multinomPois()` disagreed on the
+  first survey. The conditional likelihood replaced it, by question, before a test was written.
+- **The logged runs can run side by side**, each model in its own clone on the machine the
+  bundles name: 36 minutes for three models and the samples run, against about 52 one after
+  another. `data-raw/recovery_run-merge.R` puts each clone's rows into `research/` by the
+  logged-run script's own rule, and `recovery_tables.R` then holds each bundle to them.
+- **A log's date is UTC at the run's start**, and a feature branch's logs carry `i<N>`
+  (`data-raw/logs/*/README.md`). The alignment check names its log by date alone, so a branch
+  run renames it before commit: written under a date main already has, it overwrites main's log.
 
 ### Size a plan to one reviewable pull request
 

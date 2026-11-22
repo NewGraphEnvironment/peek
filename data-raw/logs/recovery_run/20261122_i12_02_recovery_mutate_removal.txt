@@ -1,0 +1,42 @@
+recovery_mutate
+started 2026-11-22T05:16:26Z 
+commit 088255d67e9e0e261060bfee40b8c0153de40eee 
+ 2 mutations
+
+no mutation: 26 tests, 0 failed, 0 errors, 0 skipped  (2026-11-22T05:16:28Z)
+
+rem-predict-design     NOTICED   p's design read at a mean of 0, so predict() gives one half
+   tests: pk_fit_removal; 1 failed, 0 errors of 20  (2026-11-22T05:16:30Z)
+      red: test-pk_fit_removal.R: predict() returns p, and abundance is read from the estimates
+rem-sim-truth-p        NOTICED   the truth carrying only the first pass's p
+   tests: pk_sim_removal; 2 failed, 0 errors of 6  (2026-11-22T05:16:31Z)
+      red: test-pk_sim_removal.R: a simulated survey is a sites x passes matrix of whole catches, with the truth attached
+      red: test-pk_sim_removal.R: p can fall by pass and N can differ by site, and the truth says so
+
+2 of 2 mutations noticed
+
+3 of 26 tests turned red under at least one mutation; 23 under none:
+   test-pk_fit_removal.R: a fit is a pk_fit with p, then abundance at each site, named by the rows of y
+   test-pk_fit_removal.R: a narrower level gives narrower intervals
+   test-pk_fit_removal.R: a simulated survey has the data's shape and comes from the fitted abundance and p
+   test-pk_fit_removal.R: a site with no catch has abundance 0 and no interval, and adds nothing to p
+   test-pk_fit_removal.R: a sound survey passes every check
+   test-pk_fit_removal.R: abundance is each site's catch over the chance of being caught, never below the catch
+   test-pk_fit_removal.R: abundance's standard error takes in the fish missed and p's uncertainty; its interval is on log(N - T)
+   test-pk_fit_removal.R: across sites, p and its standard error are multinomPois()'s, and the mean abundance is its lambda
+   test-pk_fit_removal.R: at many passes and a high p the fish missed are not lost to rounding, and every site keeps its interval
+   test-pk_fit_removal.R: catches past the integer range are fitted, and the check is skipped where the abundance is past it
+   test-pk_fit_removal.R: catches that do not fall put p at the edge: flagged, and every abundance loses its interval
+   test-pk_fit_removal.R: input that is not a sites x passes matrix of whole catches is refused
+   test-pk_fit_removal.R: on one site the fit is Seber's estimator, as FSA computes it, and differs from Zippin's by definition
+   test-pk_fit_removal.R: p is where the likelihood of the catches given each site's total is highest
+   test-pk_fit_removal.R: the goodness-of-fit statistic is a chi-square of the catch on each pass against the fit
+   test-pk_fit_removal.R: the interval for abundance can hold 'every fish was caught'
+   test-pk_fit_removal.R: the same seed gives the same goodness-of-fit p-value
+   test-pk_fit_removal.R: the sample check counts sites with a catch, and reads the mean pass of capture against the middle pass
+   test-pk_fit_removal.R: where few fish are missed the interval for abundance stays near the catch
+   test-pk_sim_removal.R: arguments that make no survey are refused
+   test-pk_sim_removal.R: each pass takes p of the fish still there
+   test-pk_sim_removal.R: no site gives up more fish than it holds, and with p = 1 the first pass takes them all
+   test-pk_sim_removal.R: the same seed gives the same survey
+finished 2026-11-22T05:16:31Z

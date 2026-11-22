@@ -3,7 +3,8 @@
 #
 #   model         the model's name, the <model> of pk_fit_<model>()
 #   backend       the package that fitted it and its version, or peek and its version
-#   estimates     one row per parameter on the probability scale: estimate, se, lower, upper
+#   estimates     one row per parameter on the probability scale: estimate, se, lower, upper;
+#                 a model that estimates a count adds rows on its own scale (removal's N)
 #   coefficients  one row per coefficient on the link scale
 #   vcov          the coefficients' covariance, named "<parameter>:<term>"; NULL if none exists
 #   loglik        the log-likelihood at the estimates
@@ -69,9 +70,13 @@ boundary_flagged <- function(fit) {
 # The last step of every `pk_fit_*()`: the checks, and then what they change. A parameter the
 # boundary check flags loses its standard error and interval here, after the checks have read
 # the rows as the optimiser left them, so `fit$estimates` and `predict()` agree for every model.
+# A row whose parameter has no design, such as abundance at a site, is computed from the
+# parameters that have one, so it loses them where any of those is flagged.
 fit_checked <- function(fit, nsim) {
   fit$diagnostics <- diagnostics_all(fit, nsim)
-  fit$estimates[fit$estimates$parameter %in% boundary_flagged(fit), interval_cols] <- NA_real_
+  flagged <- boundary_flagged(fit)
+  derived <- !fit$estimates$parameter %in% names(fit$designs)
+  fit$estimates[fit$estimates$parameter %in% flagged | (derived & length(flagged) > 0), interval_cols] <- NA_real_
   fit$states <- lapply(fit$states, state_checked, fit = fit)
   fit
 }
@@ -120,10 +125,12 @@ state_checked <- function(table, fit) {
 #' are parts of it, so there is nothing more to call to read a result:
 #'
 #' - `fit$estimates`: one row per parameter on the probability scale, with its standard error
-#'   and interval. Where a parameter has covariates, the row is its value at the mean of each
-#'   column of the design: the mean of the fitted logits, carried back to a probability. That
-#'   is not the mean over sites or visits, and for a factor it is a value no level has. Use
-#'   `predict()` for the value at covariates you choose.
+#'   and interval. A model that estimates a count adds its rows on the count's own scale, such
+#'   as the abundance at each site of [pk_fit_removal()]. Where a parameter has covariates,
+#'   the row is its value at the mean of each column of the design: the mean of the fitted
+#'   logits, carried back to a probability. That is not the mean over sites or visits, and for
+#'   a factor it is a value no level has. Use `predict()` for the value at covariates you
+#'   choose.
 #' - `fit$coefficients`: one row per coefficient on the logit scale.
 #' - `fit$diagnostics`: one row per check, with the value it found, the limit it was held to
 #'   and whether it passed. A check that fails is part of the result, and a check that was not

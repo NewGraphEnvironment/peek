@@ -21,8 +21,8 @@
 # that list is there for a reason said in research/recovery.md (how a fit prints, a seed
 # giving the same result twice, the naming scheme, DESCRIPTION), or it needs a row.
 #
-# A later model adds its rows to `mutations` (peek#12 to #14), as multi-scale occupancy did
-# (peek#11). The rows for the detection-record table and the steps after the read (peek#2)
+# A later model adds its rows to `mutations` (peek#13 and #14), as multi-scale occupancy
+# (peek#11) and removal (peek#12) did. The rows for the detection-record table and the steps after the read (peek#2)
 # follow the models'.
 #
 # Exit status 1 if any mutation goes unnoticed.
@@ -211,7 +211,7 @@ mutations <- list(
   ),
   list(
     id = "bar-reversed", what = "the bar's bias comparison reversed", file = "R/recovery.R",
-    edits = list(c("abs(summary$bias) <= bar[[\"bias\"]]", "abs(summary$bias) >= bar[[\"bias\"]]")),
+    edits = list(c("ok <- off <= limit & summary$coverage", "ok <- off >= limit & summary$coverage")),
     # the bundle's tests too: its record of which designs meet the bar is held to this function
     tests = "recovery$|recovery-bundle"
   ),
@@ -389,7 +389,8 @@ mutations <- list(
   ),
   list(
     id = "harness-mcse", what = "the harness's Monte Carlo error divided by n, not its root", file = "R/recovery.R",
-    edits = list(c("stats::sd(err) / sqrt(nrow(x))", "stats::sd(err) / nrow(x)")), tests = "recovery$"
+    edits = list(c("stats::sd(by_survey) / sqrt(length(by_survey))", "stats::sd(by_survey) / length(by_survey)")),
+    tests = "recovery$"
   ),
   list(
     id = "harness-one-sided", what = "coverage counted from the interval's lower end alone", file = "R/recovery.R",
@@ -529,7 +530,11 @@ mutations <- list(
     id = "boundary-interval-kept", what = "a parameter flagged at a boundary keeping its interval",
     file = "R/fit-object.R",
     edits = list(c(
-      "  fit$estimates[fit$estimates$parameter %in% boundary_flagged(fit), interval_cols] <- NA_real_\n", ""
+      paste0(
+        "  fit$estimates[fit$estimates$parameter %in% flagged | (derived & length(flagged) > 0),",
+        " interval_cols] <- NA_real_\n"
+      ),
+      ""
     )),
     tests = "pk_fit_occupancy|fit-object|recovery-occupancy"
   ),
@@ -1982,6 +1987,328 @@ mutations <- list(
     edits = list(c("startsWith(path, paste0(home, \"/\"))", "startsWith(path, home)")),
     tests = "recovery$"
   ),
+  # ---- removal (peek#12): the simulator
+  list(
+    id = "rem-sim-not-removed", what = "fish caught on a pass left in for the next", file = "R/pk_sim_removal.R",
+    edits = list(c("left <- left - y[, j]", "left <- left")),
+    tests = "pk_sim_removal|recovery-removal"
+  ),
+  list(
+    id = "rem-sim-first-p", what = "every pass drawn with the first pass's p", file = "R/pk_sim_removal.R",
+    edits = list(c("y[, j] <- stats::rbinom(n_site, left, p[j])", "y[, j] <- stats::rbinom(n_site, left, p[1])")),
+    tests = "pk_sim_removal"
+  ),
+  list(
+    id = "rem-sim-one-n", what = "the first site's N given to every site", file = "R/pk_sim_removal.R",
+    edits = list(c(
+      "n_fish <- rep_len(as.integer(round(n_fish)), n_site)",
+      "n_fish <- rep_len(as.integer(round(n_fish[1])), n_site)"
+    )),
+    tests = "pk_sim_removal"
+  ),
+  # ---- removal: the likelihood and the fit
+  list(
+    id = "rem-nll-unconditioned", what = "the catches not conditioned on each site's total",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("-(sum(y) * (log_p - log_caught) + ", "-(sum(y) * log_p + ")),
+    tests = "pk_fit_removal|recovery-removal"
+  ),
+  list(
+    id = "rem-nll-pass-index", what = "the pass counted from 1, not 0, in the likelihood",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("sum(y %*% (seq_len(k) - 1)) * log_q)", "sum(y %*% seq_len(k)) * log_q)")),
+    tests = "pk_fit_removal|recovery-removal"
+  ),
+  list(
+    id = "rem-score-term", what = "the score's term for the fish caught written without K",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("-(sum(y) * (q - k * p * share)", "-(sum(y) * (q - p * share)")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-search-narrow", what = "p searched only between 0.12 and 0.88", file = "R/pk_fit_removal.R",
+    edits = list(c("stats::optimize(removal_nll, c(-20, 20)", "stats::optimize(removal_nll, c(-2, 2)")),
+    tests = "pk_fit_removal|recovery-removal"
+  ),
+  list(
+    id = "rem-n-over-p", what = "abundance as the catch over p, not over the chance of being caught",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("n_hat <- total / caught", "n_hat <- total / p")),
+    tests = "pk_fit_removal|recovery-removal"
+  ),
+  list(
+    id = "rem-se-without-p", what = "abundance's standard error without p's uncertainty", file = "R/pk_fit_removal.R",
+    edits = list(c(" + (total / caught^2)^2 * d_caught^2 * se_b^2", "")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-se-without-missed", what = "abundance's standard error without the fish missed",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("var_n <- total * missed_share / caught^2 + ", "var_n <- ")),
+    tests = "pk_fit_removal|recovery-removal"
+  ),
+  list(
+    id = "rem-interval-continuous", what = "abundance's interval not widened to whole fish",
+    file = "R/pk_fit_removal.R",
+    edits = list(
+      c("lower <- floor(total + missed / spread)", "lower <- total + missed / spread"),
+      c("upper <- ceiling(total + missed * spread)", "upper <- total + missed * spread")
+    ),
+    tests = "pk_fit_removal|recovery-removal"
+  ),
+  list(
+    id = "rem-interval-on-n", what = "abundance's interval taken on N, not on the fish missed",
+    file = "R/pk_fit_removal.R",
+    edits = list(
+      c("lower <- floor(total + missed / spread)", "lower <- floor(n_hat - z * se_n)"),
+      c("upper <- ceiling(total + missed * spread)", "upper <- ceiling(n_hat + z * se_n)")
+    ),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-zero-interval", what = "a site with no catch given an interval", file = "R/pk_fit_removal.R",
+    edits = list(c("abundance <- no_interval(abundance, !is.finite(spread))", "abundance$se[!is.finite(spread)] <- 0")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-interval-first-order", what = "the log scale's spread taken by a first-order step, unbounded",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("spread <- exp(z * sqrt(log(1 + se_n^2 / missed^2)))", "spread <- exp(z * se_n / missed)")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-missed-cancelled", what = "the fish missed taken as N less the catch, which cancels at a high p",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("missed <- total * missed_share / caught", "missed <- n_hat - total")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-level-fixed", what = "abundance's interval always at 95%", file = "R/pk_fit_removal.R",
+    edits = list(c(
+      "  z <- stats::qnorm(1 - (1 - level) / 2)\n  # log(N - T)",
+      "  z <- stats::qnorm(0.975)\n  # log(N - T)"
+    )),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-loglik-kernel", what = "the log-likelihood without its multinomial coefficients",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("loglik <- sum(lgamma(total + 1)) - sum(lgamma(y + 1)) - removal_nll(b, y)",
+                   "loglik <- -removal_nll(b, y)")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-aic", what = "AIC counting two parameters", file = "R/pk_fit_removal.R",
+    edits = list(c("aic = -2 * loglik + 2,", "aic = -2 * loglik + 4,")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-na-let-through", what = "a missing catch not named as missing", file = "R/pk_fit_removal.R",
+    edits = list(c(
+      "  if (anyNA(y)) {\n    chk::abort_chk(\"`y` has a missing catch",
+      "  if (FALSE) {\n    chk::abort_chk(\"`y` has a missing catch"
+    )),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-one-pass", what = "one pass let through", file = "R/pk_fit_removal.R",
+    edits = list(c("if (ncol(y) < 2)", "if (ncol(y) < 1)")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-not-whole", what = "a catch that is not a whole number let through", file = "R/pk_fit_removal.R",
+    edits = list(c(" || any(abs(y - round(y)) > 1e-8)", "")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-predict-design", what = "p's design read at a mean of 0, so predict() gives one half",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("design$x_mean <- colMeans(design$x)", "design$x_mean <- 0 * colMeans(design$x)")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-sim-truth-p", what = "the truth carrying only the first pass's p", file = "R/pk_sim_removal.R",
+    edits = list(c("attr(y, \"truth\") <- list(N = n_fish, p = p)", "attr(y, \"truth\") <- list(N = n_fish, p = p[1])")),
+    tests = "pk_sim_removal"
+  ),
+  # ---- removal: the checks
+  list(
+    id = "rem-declines-middle", what = "the mean pass held against K / 2, not the middle pass",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("middle <- (k + 1) / 2", "middle <- k / 2")),
+    tests = "pk_fit_removal|recovery-removal"
+  ),
+  list(
+    id = "rem-declines-equal", what = "a mean pass at the middle read as a catch that fell",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("!is.na(mean_pass) && mean_pass < middle", "!is.na(mean_pass) && mean_pass <= middle")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-catch-none", what = "a survey that caught nothing passing the sample check", file = "R/pk_fit_removal.R",
+    edits = list(c("diagnostics_row(\"sites_with_catch\", caught, 1, caught >= 1)",
+                   "diagnostics_row(\"sites_with_catch\", caught, 1, caught >= 0)")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-note-flat", what = "a site whose last pass caught as many as its first not counted as flat",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("flat <- sum(total > 0 & y[, k] >= y[, 1])", "flat <- sum(total > 0 & y[, k] > y[, 1])")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-chisq-expected", what = "the expected catch not scaled to the catch on the passes",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("expected <- sum(y) * pi / sum(pi)", "expected <- sum(y) * pi")),
+    tests = "pk_fit_removal|recovery-removal"
+  ),
+  list(
+    id = "rem-gof-never-skipped", what = "the check run where the catch did not fall", file = "R/pk_fit_removal.R",
+    edits = list(c("if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {", "if (FALSE) {")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-gof-two-passes", what = "the check run at two passes, where the fit matches the catch exactly",
+    file = "R/pk_fit_removal.R",
+    edits = list(c(
+      "  if (ncol(y) == 2) return(\"with two passes the model fits the catch on each pass exactly\")\n",
+      ""
+    )),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-gof-past-integers", what = "the check run where a fitted abundance is past the integer range",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("if (any(round(fit$fitted$N) > .Machine$integer.max)) {", "if (FALSE) {")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-gof-sim-p", what = "a simulated survey drawn at p 0.5, not the fitted p", file = "R/pk_fit_removal.R",
+    edits = list(c("n_fish = round(fit$fitted$N), p = fit$fitted$p)", "n_fish = round(fit$fitted$N), p = 0.5)")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-gof-refit-kept", what = "the refit returning the data's fit", file = "R/pk_fit_removal.R",
+    edits = list(c("  removal_core(y, fit$level)$fitted\n", "  fit$fitted\n")),
+    tests = "pk_fit_removal"
+  ),
+  # ---- the pieces removal added to every model's code (peek#12)
+  list(
+    id = "boundary-reads-counts", what = "the boundary check reading abundance as a probability",
+    file = "R/pk_diag_boundary.R",
+    edits = list(c("probability <- fit$estimates[fit$estimates$parameter %in% names(fit$designs), , drop = FALSE]",
+                   "probability <- fit$estimates")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "boundary-derived-kept", what = "abundance keeping its interval when p is flagged", file = "R/fit-object.R",
+    edits = list(c(" | (derived & length(flagged) > 0)", "")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "bar-count-absolute", what = "a count held to the probability's 0.02, not its own 5%", file = "R/recovery.R",
+    edits = list(c("limit[counted] <- count", "limit[counted] <- bar[[\"bias\"]]")),
+    tests = "recovery$"
+  ),
+  list(
+    id = "bar-count-in-units", what = "a count's bias held in fish, not as a share of its truth", file = "R/recovery.R",
+    edits = list(c("off[counted] <- abs(summary$bias[counted]) / summary$truth[counted]",
+                   "off[counted] <- abs(summary$bias[counted])")),
+    tests = "recovery$|recovery-removal"
+  ),
+  list(
+    id = "mcse-per-row", what = "Monte Carlo error over every row, not over surveys", file = "R/recovery.R",
+    edits = list(c("mcse = stats::sd(by_survey) / sqrt(length(by_survey)),", "mcse = stats::sd(err) / sqrt(nrow(x)),")),
+    tests = "recovery$"
+  ),
+  list(
+    id = "scale-default-count", what = "a target with no scale read as a count", file = "R/recovery.R",
+    edits = list(c("est$scale <- \"probability\"", "est$scale <- \"count\"")),
+    tests = "recovery$"
+  ),
+  # ---- removal: the designs
+  list(
+    id = "rem-design-floor", what = "the floor design back at the gate's N 20, under the papers' floor",
+    file = "R/recovery-removal.R",
+    edits = list(c("floor = plain(\"standard\", \"At the rule's floor\", 30, 3, 40, 0.4)",
+                   "floor = plain(\"standard\", \"At the rule's floor\", 30, 3, 20, 0.4)")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-rule-catch", what = "the catch floor not read", file = "R/recovery-removal.R",
+    edits = list(c("catch = facts$N * caught >= rule[[\"catch\"]],", "catch = TRUE,")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-rule-one-p", what = "a p that falls by pass read as one p", file = "R/recovery-removal.R",
+    edits = list(c(
+      "p = length(facts$p) == 1 && facts$p >= rule[[\"p_low\"]] && facts$p <= rule[[\"p_high\"]]",
+      "p = all(facts$p >= rule[[\"p_low\"]] & facts$p <= rule[[\"p_high\"]])"
+    )),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-design-poisson", what = "the design with abundance by site given one N", file = "R/recovery-removal.R",
+    edits = list(c("n <- if (poisson) stats::rpois(sites, n_fish) else n_fish", "n <- n_fish")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-design-p-truth", what = "a falling p held against its first pass", file = "R/recovery-removal.R",
+    edits = list(c("truth = mean(p),", "truth = p[1],")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-gof-groups", what = "the sites' two p's not given to the sites", file = "R/recovery-removal.R",
+    edits = list(c("pk_sim_removal(each, scenario$passes, n_fish = scenario$N, p = p)",
+                   "pk_sim_removal(each, scenario$passes, n_fish = scenario$N, p = scenario$p)")),
+    tests = "recovery-removal"
+  ),
+  # ---- the history counts (peek#12)
+  list(
+    id = "hist-count-max", what = "a pass's rows of the taxon not summed", file = "R/pk_history_build.R",
+    edits = list(c(
+      "sums <- tapply(x$count[detected], ui[detected], sum)",
+      "sums <- tapply(x$count[detected], ui[detected], max)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "hist-count-no-count", what = "a detected row with no count let through", file = "R/pk_history_build.R",
+    edits = list(c("if (anyNA(x$count[detected])) {", "if (FALSE) {")),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "hist-count-not-whole", what = "a count that is not a whole number rounded, not refused",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "if (any(n_caught < 0 | abs(n_caught - round(n_caught)) > 1e-8 | n_caught > .Machine$integer.max)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "hist-count-sum-past-integers", what = "a pass's rows summed past the integer range let through",
+    file = "R/pk_history_build.R",
+    edits = list(c("if (any(sums > .Machine$integer.max)) {", "if (FALSE) {")),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "rem-sim-past-integers", what = "the simulator letting a number of fish past the integer range",
+    file = "R/pk_sim_removal.R",
+    edits = list(c("chk::chk_lte(n_fish, .Machine$integer.max)", "chk::chk_lt(n_fish, Inf)")),
+    tests = "pk_sim_removal"
+  ),
+  list(
+    id = "hist-count-zero", what = "a pass that caught none read as unknown", file = "R/pk_history_build.R",
+    edits = list(c("ifelse(state == 1L, caught, 0))", "ifelse(state == 1L, caught, NA_real_))")),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "hist-count-any-visit", what = "counts given for a visit that is not the replicate",
+    file = "R/pk_history_build.R",
+    edits = list(c("if (count && (replicate || !identical(visit, \"replicate\"))) {", "if (count && replicate) {")),
+    tests = "pk_history_build"
+  ),
   # ---- the detection-record table's check (peek#2). Each guard is one `say()` or `units()`:
   # switched off, the defect it names is let through.
   list(
@@ -2536,8 +2863,14 @@ mutations <- list(
   list(
     id = "history-no-unit-zero", what = "a visit not made read as nothing detected", file = "R/pk_history_build.R",
     edits = list(c(
-      "out <- matrix(NA_integer_, length(rows), length(cols),",
-      "out <- matrix(0L, length(rows), length(cols),"
+      paste0(
+        "out <- matrix(NA_integer_, length(rows), length(cols), dimnames = list(rows, as.character(cols)))\n ",
+        " cell <- (match(col, cols) - 1L) * length(rows) + match(row, rows)\n  hit"
+      ),
+      paste0(
+        "out <- matrix(0L, length(rows), length(cols), dimnames = list(rows, as.character(cols)))\n  cell <-",
+        " (match(col, cols) - 1L) * length(rows) + match(row, rows)\n  hit"
+      )
     )),
     tests = "pk_history_build"
   ),
@@ -2673,12 +3006,23 @@ main <- function() {
   stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
   cat("recovery_mutate\nstarted", stamp(), "\ncommit", commit, "\n", length(mutations), "mutations\n\n")
 
-  # every mutation applies exactly once, checked before anything runs
+  # every mutation applies exactly once, checked before anything runs; an edit is a source and
+  # its replacement, two strings, so one that lost its replacement (to a rewrap, say) stops here
+  # rather than writing the file as NA
   for (m in mutations) {
     text <- paste(readLines(file.path(tmp, m$file)), collapse = "\n")
     for (e in m$edits) {
+      if (!is.character(e) || length(e) != 2 || anyNA(e)) stop("mutation ", m$id, ": an edit is not two strings")
       n <- count_fixed(text, e[1])
       if (n != 1) stop("mutation ", m$id, ": its source is found ", n, " times in ", m$file, ", not once")
+    }
+    # and the planted file still parses, so a row is noticed by the tests and not by a file R
+    # cannot read (a parenthesis a replacement opens and never closes reads as noticed)
+    if (grepl("[.][rR]$", m$file)) {
+      for (e in m$edits) text <- sub(e[1], e[2], text, fixed = TRUE)
+      if (inherits(tryCatch(parse(text = text, keep.source = FALSE), error = function(err) err), "error")) {
+        stop("mutation ", m$id, ": ", m$file, " does not parse with the mutation applied")
+      }
     }
   }
 

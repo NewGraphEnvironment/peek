@@ -7,8 +7,9 @@
 #'
 #' The check has two kinds of row:
 #'
-#' - `boundary`, one per parameter of `fit$estimates`. The value is the estimate's distance to
-#'   the nearer of 0 and 1, and the row fails when that is below `distance`.
+#' - `boundary`, one per probability in `fit$estimates`: a row whose parameter has a design,
+#'   which in every model so far is each row but abundance. The value is the estimate's
+#'   distance to the nearer of 0 and 1, and the row fails when that is below `distance`.
 #' - `boundary_fitted`, one per parameter whose formula has a covariate. It reads every fitted
 #'   value of the parameter: each site's occupancy, each visit's detection. Among those within
 #'   `distance` of 0 or 1, the value is the smallest ratio of the fitted logit to its standard
@@ -32,7 +33,9 @@
 #' polynomial is coded.
 #'
 #' A parameter whose `boundary` row fails keeps its estimate and reports `NA` for `se`, `lower`
-#' and `upper`, in `fit$estimates` and from [predict()][pk_fit]. A failed `boundary_fitted` row
+#' and `upper`, in `fit$estimates` and from [predict()][pk_fit]. A row that is not a
+#' probability, such as the abundance [pk_fit_removal()] gives at each site, is computed from
+#' the probabilities, so it reports `NA` for them too where any `boundary` row fails. A failed `boundary_fitted` row
 #' says that some fitted value is stuck, not that all are: `predict()` applies the same rule to
 #' each value it returns and gives no interval for one that is itself stuck. So a level of a
 #' factor that has run away loses its interval, and the other levels keep theirs.
@@ -80,11 +83,13 @@ pk_diag_boundary <- function(fit, distance = 0.01) {
   check_fit(fit)
   chk::chk_number(distance)
   chk::chk_range(distance, c(0, 0.5))
-  est <- fit$estimates$estimate
+  # Only a probability has 0 and 1 to sit on: the rows of parameters with a design.
+  probability <- fit$estimates[fit$estimates$parameter %in% names(fit$designs), , drop = FALSE]
+  est <- probability$estimate
   value <- pmin(est, 1 - est)
   rows <- diagnostics_row(
     "boundary", value, distance, !is.na(value) & value >= distance,
-    parameter = fit$estimates$parameter
+    parameter = probability$parameter
   )
   # With covariates the headline row is one value. Every fitted value is read too: one within
   # `distance` of 0 or 1 whose own interval, at the fit's level, reaches past one half is where

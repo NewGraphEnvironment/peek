@@ -9,10 +9,12 @@
 Camera traps, electrofishing passes and environmental DNA samples all miss some of what is
 present, so a species that was not detected is not a species that was absent. Monitoring that
 informs a conservation or restoration decision has to say where a species occurs and how sure
-that is. peek fits two models. Single-season occupancy takes repeat visits to each site and
+that is. peek fits three models. Single-season occupancy takes repeat visits to each site and
 estimates the share of sites a species occupies and how often one visit misses it. Multi-scale
 occupancy takes several samples at each site, each tested several times, as water samples are
 for environmental DNA, and also estimates how often a sample misses a species that is there.
+Removal takes the catch on repeated passes through a closed site, as in electrofishing, and
+estimates how many fish each site held and how likely one pass is to catch a fish.
 Each fit returns the checks that say whether its estimates can be read, and each model is
 tested on every build against surveys simulated from known values.
 
@@ -70,7 +72,8 @@ frames, `fit$estimates` and `fit$diagnostics`.
 
 Fitting single-season occupancy needs the [unmarked](https://ecoverseR.github.io/unmarked/)
 package, which `pak::pak("unmarked")` installs. `pk_sim_multiscale()` and `pk_fit_multiscale()`
-do the same for multi-scale occupancy, and need no other package.
+do the same for multi-scale occupancy, and `pk_sim_removal()` and `pk_fit_removal()` for removal;
+neither needs another package.
 
 ## Learn more
 
@@ -80,6 +83,8 @@ do the same for multi-scale occupancy, and need no other package.
 - [Occupancy from Samples and Replicates](https://newgraphenvironment.github.io/peek/articles/multiscale.html):
   the same for multi-scale occupancy, where a sample can miss the species and a replicate can
   miss what is in the sample.
+- [Abundance from Removal Passes](https://newgraphenvironment.github.io/peek/articles/removal.html):
+  the same for removal, where each pass misses some of the fish still there.
 - The [function reference](https://newgraphenvironment.github.io/peek/reference/index.html).
 
 ## Data and methods it builds on
@@ -92,6 +97,11 @@ do the same for multi-scale occupancy, and need no other package.
   Schmidt et al. (2013),
   [doi:10.1111/2041-210X.12052](https://doi.org/10.1111/2041-210X.12052), used it for
   environmental DNA.
+- The multinomial removal model across sites of Royle (2004),
+  [doi:10.32800/abc.2004.27.0375](https://doi.org/10.32800/abc.2004.27.0375), and Dorazio et
+  al. (2005), [doi:10.1111/j.1541-0420.2005.00360.x](https://doi.org/10.1111/j.1541-0420.2005.00360.x),
+  with abundance's interval as Chao (1987),
+  [doi:10.2307/2531532](https://doi.org/10.2307/2531532), takes it.
 - The goodness-of-fit test of MacKenzie and Bailey (2004),
   [doi:10.1198/108571104X3361](https://doi.org/10.1198/108571104X3361).
 

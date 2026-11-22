@@ -9,7 +9,9 @@
 #   simulate     function() returning one simulated survey
 #   fit          function(sim) returning a pk_fit
 #   targets      function(fit, sim) returning a data frame with one row per quantity held to
-#                account: parameter, truth, estimate, lower, upper
+#                account: parameter, truth, estimate, lower, upper, and optionally `scale`,
+#                "probability" (taken where it is left out) or "count". A count may have
+#                several rows a survey, one per site
 #   states       optional. function(fit, sim) returning a data frame with one row per unit whose
 #                state the model sums out: state, detected, truth (the probability of the state
 #                given the unit's data, at the values the survey was simulated from), estimate,
@@ -26,9 +28,21 @@
 # `coverage` of fits.
 recovery_bar <- c(bias = 0.02, coverage = 0.90)
 
-# One TRUE or FALSE per row of a run's summary. A row with no number does not meet the bar.
-recovery_meets_bar <- function(summary, bar = recovery_bar) {
-  ok <- abs(summary$bias) <= bar[["bias"]] & summary$coverage >= bar[["coverage"]]
+# A count is held to its bias as a share of the truth, 5% (peek#3's gate, decision 4; peek#12),
+# with the same coverage.
+recovery_bar_count <- 0.05
+
+# One TRUE or FALSE per row of a run's summary. A row with no number does not meet the bar. A
+# row whose `scale` is "count" is held to its bias over its truth.
+recovery_meets_bar <- function(summary, bar = recovery_bar, count = recovery_bar_count) {
+  off <- abs(summary$bias)
+  limit <- rep(bar[["bias"]], nrow(summary))
+  if ("scale" %in% names(summary)) {
+    counted <- !is.na(summary[["scale"]]) & summary[["scale"]] == "count"
+    off[counted] <- abs(summary$bias[counted]) / summary$truth[counted]
+    limit[counted] <- count
+  }
+  ok <- off <= limit & summary$coverage >= bar[["coverage"]]
   !is.na(ok) & ok
 }
 
@@ -58,6 +72,11 @@ recovery_designs <- function(model) {
 }
 
 # Simulate `reps` surveys of one design, fit each, and summarise.
+#
+# A quantity with several rows a survey, such as abundance at each site, is pooled over them:
+# `bias` and `coverage` are over every row, `truth` and `mean` are means over rows, and `mcse`
+# is taken from each survey's mean error, since the rows of one survey share its fit. `scale`
+# says which bar the row is held to (`recovery_meets_bar()`).
 #
 # Who is counted: every fit returned counts toward `bias` and `coverage`; a fit whose
 # interval is missing counts as not covering; a fit that raised an error is counted in
@@ -109,21 +128,24 @@ recovery_run <- function(model, design, reps = 1000, seed = 1) {
     }
     diag <- fit$diagnostics
     failed <- !is.na(diag$pass) & !diag$pass
-    rows[[r]] <- cbind(d$targets(fit, sim), flagged = any(failed))
+    rows[[r]] <- cbind(d$targets(fit, sim), flagged = any(failed), survey = r)
     key <- ifelse(is.na(diag$parameter), diag$check, paste0(diag$check, ": ", diag$parameter))
     ran <- !is.na(diag$pass)
     checks[[r]] <- data.frame(check = c("any", key), failed = c(any(failed), failed), ran = c(any(ran), ran))
     if (is.function(d$states)) units[[r]] <- states_survey(d$states(fit, sim))
   }
   est <- do.call(rbind, rows)
+  if (!"scale" %in% names(est)) est$scale <- "probability"
   n_fit <- reps - errors
   summary <- do.call(rbind, lapply(split(est, factor(est$parameter, unique(est$parameter))), function(x) {
     err <- x$estimate - x$truth
     covered <- !is.na(x$lower) & !is.na(x$upper) & x$lower <= x$truth & x$truth <= x$upper
     rest <- !x$flagged
+    by_survey <- as.vector(tapply(err, x$survey, mean))
     data.frame(
-      parameter = x$parameter[1], truth = mean(x$truth), mean = mean(x$estimate), bias = mean(err),
-      mcse = stats::sd(err) / sqrt(nrow(x)), coverage = mean(covered), n = nrow(x),
+      parameter = x$parameter[1], scale = x$scale[1],
+      truth = mean(x$truth), mean = mean(x$estimate), bias = mean(err),
+      mcse = stats::sd(by_survey) / sqrt(length(by_survey)), coverage = mean(covered), n = nrow(x),
       bias_rest = if (any(rest)) mean(err[rest]) else NA_real_,
       coverage_rest = if (any(rest)) mean(covered[rest]) else NA_real_,
       n_rest = sum(rest)
@@ -228,6 +250,11 @@ recovery_sources <- list(
   multiscale = c(
     "R/utils.R", "R/fit-object.R", "R/pk_sim_multiscale.R", "R/pk_fit_multiscale.R", "R/pk_diag_convergence.R",
     "R/pk_diag_boundary.R", "R/pk_diag_sample.R", "R/pk_diag_gof.R", "R/recovery.R", "R/recovery-multiscale.R",
+    "data-raw/recovery_run.R"
+  ),
+  removal = c(
+    "R/utils.R", "R/fit-object.R", "R/pk_sim_removal.R", "R/pk_fit_removal.R", "R/pk_diag_convergence.R",
+    "R/pk_diag_boundary.R", "R/pk_diag_sample.R", "R/pk_diag_gof.R", "R/recovery.R", "R/recovery-removal.R",
     "data-raw/recovery_run.R"
   )
 )

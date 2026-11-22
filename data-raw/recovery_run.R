@@ -57,6 +57,7 @@ recovery_designs <- get("recovery_designs", ns)
 recovery_meets_bar <- get("recovery_meets_bar", ns)
 recovery_refused <- get("recovery_refused", ns)
 recovery_bar <- get("recovery_bar", ns)
+recovery_bar_count <- get("recovery_bar_count", ns)
 stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 
 cat("recovery_run", model, "\nstarted", stamp(), "\ncommit", commit, "\ncode digest", digest,
@@ -75,7 +76,8 @@ if (!is.null(replaced) && !identical(replaced, machine)) {
       "     whose fits have no optimum can move with no change in the code (research/recovery.md, `split`):\n",
       paste0("     ", names(replaced), " ", replaced, "\n"), sep = "")
 }
-cat("bar: |bias| <=", recovery_bar[["bias"]], "and coverage >=", recovery_bar[["coverage"]], "\n")
+cat("bar: |bias| <=", recovery_bar[["bias"]], "and coverage >=", recovery_bar[["coverage"]],
+    "; a count: |bias| / truth <=", recovery_bar_count, "\n")
 
 designs <- recovery_designs(model)
 runs <- lapply(names(designs), function(d) {
@@ -112,7 +114,7 @@ rownames(summary) <- rownames(flags) <- NULL
 
 missed <- summary[recovery_refused(summary), ]
 if (nrow(missed)) {
-  print(missed[c("design", "parameter", "bias", "coverage", "errors")], row.names = FALSE)
+  print(missed[c("design", "parameter", "scale", "truth", "bias", "coverage", "errors")], row.names = FALSE)
   stop("a standard design misses the bar or has a fit that raised an error at ", reps, " replicates; ",
        "nothing was written")
 }
@@ -179,17 +181,26 @@ gof <- do.call(rbind, lapply(names(gof_scenarios), function(k) {
 }))
 
 # How often the fit kept is the one started from the data, on each standard design: the share
-# of surveys where the default start alone would have stopped at a worse likelihood.
+# of surveys where the default start alone would have stopped at a worse likelihood. A model
+# whose fit has no starts (removal searches one parameter over an interval) has no table.
 set.seed(seed)
 standard <- names(designs)[vapply(designs, function(d) d$kind == "standard", logical(1))]
-starts <- do.call(rbind, lapply(standard, function(d) {
-  from_data <- vapply(seq_len(reps), function(i) {
-    designs[[d]]$fit(designs[[d]]$simulate())$convergence$start == "data"
-  }, logical(1))
-  data.frame(model = model, design = d, surveys = reps, kept_from_data = mean(from_data))
-}))
-cat("\nfits kept from the start taken from the data, not the default:\n")
-print(starts, row.names = FALSE)
+has_starts <- !is.null(designs[[standard[1]]]$fit(designs[[standard[1]]]$simulate())$convergence$start)
+starts <- if (has_starts) {
+  set.seed(seed)
+  do.call(rbind, lapply(standard, function(d) {
+    from_data <- vapply(seq_len(reps), function(i) {
+      designs[[d]]$fit(designs[[d]]$simulate())$convergence$start == "data"
+    }, logical(1))
+    data.frame(model = model, design = d, surveys = reps, kept_from_data = mean(from_data))
+  }))
+}
+if (has_starts) {
+  cat("\nfits kept from the start taken from the data, not the default:\n")
+  print(starts, row.names = FALSE)
+} else {
+  cat("\nthe fit has no starts to compare\n")
+}
 
 # Two things the tests hold the bundle to (R/recovery.R): this short run of the standard
 # designs and the checks, and, below, a digest of the code that made every number here.
@@ -229,7 +240,7 @@ keep_others(file.path("research", "recovery_designs.csv"), data.frame(
 keep_others(file.path("research", "recovery.csv"), round_cols(summary))
 keep_others(file.path("research", "recovery_flags.csv"), round_cols(flags))
 keep_others(file.path("research", "recovery_gof.csv"), round_cols(gof))
-keep_others(file.path("research", "recovery_starts.csv"), round_cols(starts))
+if (!is.null(starts)) keep_others(file.path("research", "recovery_starts.csv"), round_cols(starts))
 if (!is.null(states)) keep_others(file.path("research", "recovery_states.csv"), round_cols(states))
 
 dir.create(dirname(bundle_path), recursive = TRUE, showWarnings = FALSE)
@@ -238,7 +249,7 @@ bundle <- list(
   fingerprint = fingerprint, digest = digest,
   descriptions = vapply(designs, function(d) d$description, character(1)),
   facts = lapply(designs, function(d) d$facts), rule = get0(paste0("recovery_rule_", model), ns),
-  bar = recovery_bar,
+  bar = recovery_bar, bar_count = recovery_bar_count,
   built = list(commit = commit, date = stamp(), reps = reps, seed = seed,
                unmarked = as.character(utils::packageVersion("unmarked")), r = R.version.string,
                machine = machine)
