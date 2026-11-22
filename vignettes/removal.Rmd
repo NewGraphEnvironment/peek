@@ -1,0 +1,598 @@
+---
+title: "Abundance from Removal Passes"
+description: >
+  What the removal model estimates from catches on repeated passes, one survey fitted, and how well it recovers known values.
+output: bookdown::html_vignette2
+bibliography: removal.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Abundance from Removal Passes}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+# The simulation results are bundled by data-raw/recovery_run.R (2,000 simulated surveys per
+# kind of survey); the worked examples below are simulated and fitted when this article is built.
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.align = "center", dpi = 150)
+options(digits = 3, width = 80)
+library(peek)
+library(ggplot2)
+# Every key this article cites is in its .bib: one added since data-raw/vignette_bib.R last
+# ran would otherwise print as "(key?)". The keys are read as that script reads them. Outside
+# knitr (the code of this article run as a script) there is no article to read.
+if (!is.null(knitr::current_input())) {
+  cited <- peek:::cited_keys(readLines(knitr::current_input()))
+  in_bib <- sub("^@[A-Za-z]+\\{([^,]+),.*$", "\\1", grep("^@", readLines("removal.bib"), value = TRUE))
+  stopifnot(length(cited) >= 5, all(cited %in% in_bib))
+}
+b <- readRDS(system.file("vignette-data", "recovery_removal.rds", package = "peek"))
+s <- b$summary
+stopifnot(nrow(s) > 0, all(s$model == "removal"), all(s$reps == b$built$reps), all(s$errors == 0))
+# the average of a kind of survey's estimates is the truth plus how far the average lands from it
+stopifnot(all(abs(s$mean - s$truth - s$bias) < 1e-6 * pmax(1, abs(s$mean))))
+reps <- format(b$built$reps, big.mark = ",")
+
+# short names for the kinds of survey, in the order they are discussed
+labels <- c(
+  floor = "At the floor of the conditions", four_pass = "Four passes, high capture",
+  varied_n = "Abundance that differs by site", two_pass_low_p = "Two passes, low capture, few fish",
+  falling_p = "Capture that falls by pass"
+)
+stopifnot(identical(names(labels), unique(s$design)), identical(names(labels), names(b$descriptions)))
+s$survey <- factor(labels[s$design], levels = rev(labels))
+std <- s[s$kind == "standard", ]
+hard <- s[s$kind == "hard", ]
+stopifnot(all(std$meets_bar), nrow(std) > 0, nrow(hard) > 0, identical(unique(s$parameter), c("p", "N")))
+
+flag <- function(design, check = "any") {
+  x <- b$flags$share[b$flags$design == design & b$flags$check == check]
+  if (length(x)) x else 0
+}
+row <- function(design, parameter) {
+  out <- s[s$design == design & s$parameter == parameter, ]
+  stopifnot(nrow(out) == 1)
+  out
+}
+# A share is written as a percent, whole unless `digits` says otherwise; the code and what it
+# prints keep decimals (0.6 is 60%). An abundance's average is written as a percent of its truth.
+pct <- function(x, digits = 0) sprintf(paste0("%.", digits, "f%%"), 100 * x)
+of_truth <- function(r, digits = 0) pct(r$mean / r$truth, digits)
+f <- b$facts
+rule <- b$rule
+say <- function(x) paste(format(x, trim = TRUE, big.mark = ","), collapse = ", ")
+number_words <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+stopifnot(
+  identical(names(f), names(labels)),
+  identical(names(rule), c("sites", "catch", "passes_low", "passes_high", "p_low", "p_high"))
+)
+quantity <- c(p = "Capture probability", N = "Abundance")
+
+colour_in <- "#1b6e8a"
+colour_out <- "#c4572b"
+```
+
+Electrofishing a stream reach closed off by nets does not catch every fish. A pass catches
+some, and the next pass, fishing the same water, catches some of those that are left. The
+count of fish caught is therefore less than the fish that were there, and how far less depends
+on how easily they are caught. Monitoring that informs a conservation or restoration decision
+needs both: **abundance**, how many fish a site held, and the **capture probability**, how
+likely one pass is to catch a fish that is still there. How fast the catch falls from pass to
+pass is what tells them apart, and `pk_fit_removal()` in the R package `peek` [@peek] estimates
+both from it. It also returns **checks**: tests the package runs on every fit. Each asks one
+yes-or-no question about whether something looks wrong, such as whether the catch fell at all,
+and passes or fails. Their statistical name is **diagnostics**.
+
+```{r answer-guards, include = FALSE}
+std_p <- std[std$parameter == "p", ]
+std_n <- std[std$parameter == "N", ]
+# the farthest probability, and the abundance farthest from its truth as a share of it
+far_p <- std_p[which.max(abs(std_p$bias)), ]
+far_n <- std_n[which.max(abs(std_n$bias / std_n$truth)), ]
+cover_lo <- min(std$coverage)
+cover_hi <- max(std$coverage)
+std_flagged <- max(vapply(unique(std$design), flag, numeric(1)))
+low <- row("two_pass_low_p", "N")
+low_p <- row("two_pass_low_p", "p")
+fall <- row("falling_p", "N")
+fall_p <- row("falling_p", "p")
+flat <- flag("two_pass_low_p", "catch_declines")
+stopifnot(
+  abs(far_p$bias) <= b$bar[["bias"]], abs(far_n$bias / far_n$truth) <= b$bar_count, abs(far_n$bias / far_n$truth) < 0.01,
+  cover_lo >= b$bar[["coverage"]], cover_lo >= 0.93, std_flagged == 0,
+  # two passes at a low capture probability: some catches do not fall, those fits are flagged
+  # and their abundance runs off, and the rest still run high
+  flat > 0.05, flat < 0.2, flag("two_pass_low_p") == flat, low$bias_rest / low$truth > 0.2,
+  low$mean / low$truth > 100,
+  # a capture probability that falls by pass: abundance low, nothing flagged
+  fall$bias / fall$truth < -0.05, flag("falling_p") == 0,
+  # the conditions as the answer gives them
+  rule[["sites"]] == 30, rule[["catch"]] == 30, rule[["passes_low"]] == 3, rule[["passes_high"]] == 4
+)
+```
+
+**Does it find what was there?** To find out, surveys where the truth is known were simulated,
+`r reps` of each kind, and every one was fitted. The answer depends on the survey:
+
+- **On the `r number_words[length(unique(std$design))]` kinds of survey the model was held to,
+  the estimates are right on average.** Each meets a set of **conditions** on the survey, fixed
+  before any result was seen: at least `r say(rule[["sites"]])` sites; enough fish that
+  `r say(rule[["catch"]])` or more are expected to be caught at a site; `r rule[["passes_low"]]`
+  or `r rule[["passes_high"]]` passes; and one capture probability, from `r pct(rule[["p_low"]])`
+  to `r pct(rule[["p_high"]])`, for every pass. Capture probability averages
+  `r pct(far_p$mean, 1)` at its farthest, where the truth is `r pct(far_p$truth, 1)`, and
+  abundance comes within `r pct(abs(far_n$bias / far_n$truth), 1)` of the truth on average. The
+  intervals, built to hold the truth in 95% of surveys, hold it in `r pct(cover_lo)` to
+  `r pct(cover_hi)`.
+- **The other surveys tried show two ways it goes wrong.** With two passes, a capture
+  probability of `r pct(f$two_pass_low_p$p)` and `r f$two_pass_low_p$N` fish a site, the catch
+  does not fall at all in `r pct(flat)` of surveys, and the estimate of abundance then runs off
+  without bound; in the rest it averages `r pct((low$truth + low$bias_rest) / low$truth)` of the
+  truth. And where a pass catches fewer of the fish left than the pass before it did, abundance
+  averages `r of_truth(fall)` of the truth.
+- **The checks flag only the first.** Every survey whose catch did not fall is flagged. None
+  whose capture probability fell from pass to pass is, and the goodness-of-fit check sees it in
+  `r pct(b$gof$rejected[b$gof$scenario == "p_falls"])` of surveys. A fit can pass every check
+  and still be off.
+
+The figure below sets each estimate beside its truth, for the
+`r number_words[length(labels)]` kinds of survey in the two tables of surveys that meet the
+conditions and surveys that miss one.
+
+```{r fig-estimates, echo = FALSE, fig.height = 5.6, fig.cap = fig_cap}
+est <- s
+est$what <- factor(
+  ifelse(est$parameter == "p", "Capture probability", "Abundance, as a percent of the truth"),
+  levels = c("Capture probability", "Abundance, as a percent of the truth")
+)
+# a probability on its 0-100% scale; an abundance as a percent of its truth, the truth at 100%
+est$truth_x <- ifelse(est$parameter == "p", est$truth, 1)
+est$mean_x <- ifelse(est$parameter == "p", est$mean, est$mean / est$truth)
+# an average past the axis is drawn at its edge as a triangle, and the caption says so
+top <- 2
+est$off <- est$mean_x > top
+est$mean_x <- pmin(est$mean_x, top)
+in_range <- "the conditions above"
+out_range <- "the other surveys tried"
+est$range <- ifelse(est$kind == "standard", in_range, out_range)
+est$y <- as.numeric(est$survey)
+marks <- c("Truth", "Average estimate", "Average, off the axis")
+fig_marks <- rbind(
+  data.frame(est[c("y", "range", "what")], value = est$truth_x, mark = marks[1]),
+  data.frame(est[c("y", "range", "what")], value = est$mean_x, mark = ifelse(est$off, marks[3], marks[2]))
+)
+fig_marks$mark <- factor(fig_marks$mark, marks)
+stopifnot(
+  !anyNA(est$what), sum(est$off) == 1, est$design[est$off] == "two_pass_low_p", est$parameter[est$off] == "N",
+  all(est$mean_x[!est$off] < top), all(est$mean_x > 0)
+)
+fig_cap <- paste0(
+  "Each estimate beside its truth, for each kind of survey: the open circle is the truth and the filled dot ",
+  "the average estimate over ", reps, " simulated surveys, and the line joins them. The longer the line, the ",
+  "farther the estimates land from the truth on average. The top panel is the capture probability; the ",
+  "bottom is abundance, written as a percent of the truth, so the truth is at 100%. The triangle is an ",
+  "average beyond ", pct(top), ": in the survey with two passes, the fits whose catch did not fall put ",
+  "abundance without bound. Blue marks are the kinds of survey that meet the conditions in the answer. Red ",
+  "marks are the other surveys tried. \"How close does it come?\" and \"Where does it break?\" describe each kind."
+)
+mark_guide <- guide_legend(nrow = 2, order = 1)
+ggplot(fig_marks, aes(x = value, y = y, colour = range)) +
+  geom_segment(data = est, aes(x = truth_x, xend = mean_x, yend = y), linewidth = 0.8, alpha = 0.6) +
+  geom_point(aes(shape = mark, size = mark), stroke = 1.1) +
+  facet_wrap(~what, ncol = 1, scales = "free_x") +
+  scale_size_manual(values = stats::setNames(c(4, 1.8, 2.6), marks), name = NULL, guide = mark_guide) +
+  scale_shape_manual(values = stats::setNames(c(1, 16, 17), marks), name = NULL, guide = mark_guide) +
+  scale_colour_manual(
+    values = stats::setNames(c(colour_in, colour_out), c(in_range, out_range)), name = NULL,
+    guide = guide_legend(nrow = 2, order = 2)
+  ) +
+  scale_x_continuous(labels = function(x) paste0(100 * x, "%")) +
+  scale_y_continuous(breaks = seq_along(levels(est$survey)), labels = levels(est$survey)) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(
+    legend.position = "bottom", legend.box = "vertical", panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_blank(), strip.text = element_text(hjust = 0, face = "bold")
+  )
+```
+
+## What does it estimate?
+
+Five words carry the rest of this article.
+
+- **A site** is a stretch of stream closed off so that no fish come or go while it is fished.
+- **A pass** is one sweep of the whole site with the electrofisher, the fish caught kept out of
+  the water until the last pass is done.
+- **The catch** is the number of fish caught on a pass.
+- **Abundance**, written `N` in the code and tables, is the number of fish the site held when
+  the first pass began. The total catch understates it.
+- **Capture probability**, written `p`, is the probability that one pass catches a fish that is
+  still in the site.
+
+This article writes capture probability as a percent. The code and what it prints write a
+decimal, so 60% is `0.6`.
+
+If a pass catches half the fish that are there, a site of 40 gives up about 20 on the first
+pass, 10 on the second and 5 on the third. A low capture probability gives a catch that falls
+slowly, and a high one a catch that falls fast. The model reads capture probability from how
+fast the catch falls, and abundance from the catch and the chance a fish is caught on one of
+the passes.
+
+The model makes three assumptions:
+
+- no fish arrives at the site or leaves it during the passes, which is called **closure**;
+- every fish still in the site has the same chance of being caught on every pass, and that
+  chance is the same at every site;
+- one fish's capture does not depend on another's, which is called **independence**.
+
+It is the multinomial removal model across sites [@royle2004GeneralizedEstimators;
+@dorazio2005ImprovingRemovalbased], fitted by **maximum likelihood**, a search for the values
+under which the data that were seen are most probable. The likelihood is that of each site's
+catches on the passes given its total catch, which is the part of the model that carries
+capture probability; abundance at a site is then its total catch divided by the chance a fish
+is caught on one of the passes. One capture probability is shared by every site, so a site
+whose own catch did not fall is still read with the capture probability the other sites show.
+On a single site it gives the same estimate as the method the `FSA` package calls Seber's.
+The classic single-site estimators are known here through papers that restate them:
+@hedger2013ImprovingAbundance compare Zippin's, Seber's, and Carle and Strub's on electrofishing
+surveys and give the floor on the catch in the conditions below, from Riley and Fausch; and
+@dorazio2005ImprovingRemovalbased start from Moran's and Zippin's model. The original papers
+were not read.
+
+## What does one survey look like?
+
+The data are a table with a row for each site and a column for each pass, holding the catch.
+`pk_sim_removal()` draws one for a survey where the truth is known. Here it is 30 sites and 3
+passes, each site holding a number of fish drawn around 40, and each pass catching half the
+fish still there (`p = 0.5`). These are the first four sites:
+
+```{r example-sim}
+set.seed(12)
+y <- pk_sim_removal(n_site = 30, n_pass = 3, n_fish = rpois(30, 40), p = 0.5)
+head(y, 4)
+```
+
+```{r example-guards, include = FALSE}
+truth <- attr(y, "truth")
+per_pass <- colSums(y)
+never <- sum(truth$N) - sum(y)
+stopifnot(
+  identical(dim(y), c(30L, 3L)), all(truth$p == 0.5), all(diff(per_pass) < 0), never > 50,
+  abs(mean(truth$N) - 40) < 4, length(unique(truth$N)) > 10
+)
+```
+
+The `r sum(truth$N)` fish of the 30 sites gave up `r per_pass[1]` on the first pass,
+`r per_pass[2]` on the second and `r per_pass[3]` on the third. The other `r never` were never
+caught, and the figure below sets them beside the passes.
+
+```{r fig-survey, echo = FALSE, fig.height = 3.6, fig.cap = fig_cap}
+kinds <- c("Caught", "Never caught")
+bars <- data.frame(
+  pass = factor(c(paste("Pass", 1:3), "Not caught"), c(paste("Pass", 1:3), "Not caught")),
+  n = c(per_pass, never), kind = c(rep(kinds[1], 3), kinds[2])
+)
+fig_cap <- paste0(
+  "The catch on each pass of one simulated survey of ", nrow(y), " sites, summed over the sites, and, in orange, ",
+  "the fish the simulation knows were there and no pass caught. A real survey sees only the blue bars."
+)
+ggplot(bars, aes(x = pass, y = n, fill = kind)) +
+  geom_col(width = 0.7) +
+  scale_fill_manual(values = stats::setNames(c("#12394a", "#e0a030"), kinds), name = NULL) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(x = NULL, y = "Fish") +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank(), panel.grid.major.x = element_blank())
+```
+
+The fit takes the table of catches and nothing else:
+
+```{r example-fit}
+fit <- pk_fit_removal(y)
+head(fit$estimates, 4)
+```
+
+```{r fit-guards, include = FALSE}
+est1 <- fit$estimates
+d <- fit$diagnostics
+n_rows <- est1[est1$parameter == "N", ]
+held <- n_rows$lower <= truth$N & truth$N <= n_rows$upper
+stopifnot(
+  identical(est1$parameter, c("p", rep("N", 30))), est1$lower[1] < 0.5, 0.5 < est1$upper[1],
+  all(n_rows$lower >= rowSums(y)), sum(held) >= 26, nrow(d) == 7, !anyNA(d$pass), all(d$pass)
+)
+```
+
+The first row is capture probability, and each row after it is one site's abundance: the
+estimate, its standard error (how much the estimate would move from one survey to the next)
+and the two ends of its 95% confidence interval, which is built to hold the truth in 95% of
+surveys. Here `r sum(held)` of the 30 sites' intervals hold the number of fish the site held.
+An interval for abundance never starts below the catch, since those fish were seen, and it is
+given in whole fish. It takes the log of the fish not caught as normal [@chao1987EstimatingPopulation,
+p. 787], so it reaches further above the estimate than below it. A site where nothing was caught
+has an abundance of 0 and no interval.
+
+```{r fig-fit, echo = FALSE, fig.height = 4.4, fig.cap = fig_cap}
+by_site <- data.frame(truth = truth$N, n_rows[c("estimate", "lower", "upper")], caught = rowSums(y))
+by_site <- by_site[order(by_site$truth, by_site$estimate), ]
+by_site$x <- seq_len(nrow(by_site))
+fig_cap <- paste0(
+  "Abundance at each of the ", nrow(by_site), " sites of the survey above, the sites in order of the fish they ",
+  "held. The line is the truth; each point is the estimate and the bar through it its 95% interval. The grey ",
+  "crosses are the fish caught."
+)
+ggplot(by_site, aes(x = x)) +
+  geom_step(aes(y = truth), colour = "#7fb3c8", linewidth = 1, direction = "mid") +
+  geom_linerange(aes(ymin = lower, ymax = upper), colour = "#12394a", alpha = 0.5) +
+  geom_point(aes(y = estimate), colour = "#12394a", size = 1.6) +
+  geom_point(aes(y = caught), colour = "grey55", shape = 4, size = 1.4) +
+  labs(x = "Site, in order of the fish it held", y = "Fish") +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(), axis.text.x = element_blank())
+```
+
+The checks come back with the fit, in `fit$diagnostics`. Each asks one question:
+
+```{r table-checks, echo = FALSE}
+asks <- c(
+  optimiser = "Did the search for the best-fitting values finish?",
+  hessian = "Do the data pin capture probability down, or would very different values fit as well?",
+  standard_errors = "Could an uncertainty be worked out for capture probability?",
+  `boundary p` = "Is capture probability stuck at 0% or 100%?",
+  sites_with_catch = "Was any fish caught at any site?",
+  catch_declines = "Did the catch fall from pass to pass, over all the sites?",
+  gof = "Do the data look like data this model could have produced?"
+)
+key <- ifelse(is.na(d$parameter), d$check, paste(d$check, d$parameter))
+stopifnot(identical(key, names(asks)))
+knitr::kable(
+  data.frame(check = paste0("`", key, "`"), asks = unname(asks), passed = ifelse(d$pass, "yes", "no")),
+  col.names = c("Check", "What it asks", "Passed"), align = "llc",
+  caption = "The seven checks returned with the example's fit."
+)
+```
+
+All seven pass here. A pass means the check found nothing against its limit. It does not show
+that an estimate is right: "Where does it break?" has surveys that pass the checks and still
+run low.
+
+`catch_declines` reads the pass on which a fish was caught, averaged over every fish caught. Where
+that average is not below the middle pass, the catch did not fall, and the likelihood is highest
+at a capture probability of 0: abundance then has no estimate, only the place the search stopped.
+The fit comes back flagged, with no interval for any estimate. The note beside the check counts
+the sites whose own catch did not fall, and those that caught nothing.
+
+The last check, goodness of fit, compares the catch on each pass, summed over the sites, with
+what the fit expects. It simulates `r formals(pk_fit_removal)$nsim` surveys from the fit and fails
+when the real data fit worse than nearly all of them, a method called a **parametric bootstrap**.
+With two passes the model always matches the summed catch exactly, so the check is not run there,
+and its row says so.
+
+## How close does it come?
+
+One survey says little about a method. To see how close the estimates come in general, each kind
+of survey in the next two tables was simulated `r reps` times from known values and fitted each
+time. Two numbers summarise the result [@morris2019UsingSimulation]:
+
+- **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
+  little high or a little low by chance. Over `r reps` surveys the chance cancels, and what is
+  left is the method leaning one way. The tables below put the truth and the average estimate
+  side by side, so the bias is the distance between them.
+- **Coverage** is the share of surveys whose 95% interval holds the truth. It should be near
+  95%. Well below that, the intervals claim more certainty than the data give; well above, they
+  are wider than they need to be. For abundance it is the share of sites, over every survey.
+
+```{r range-guards, include = FALSE}
+# the worked catch: 40 fish, three passes, each catching 40% of the fish left
+caught_floor <- 1 - (1 - f$floor$p)^f$floor$passes
+expected_floor <- f$floor$N * caught_floor
+bar_pts <- round(100 * b$bar[["bias"]])
+ex_p <- row("floor", "p")$truth
+ex_n <- row("floor", "N")$truth
+stopifnot(
+  f$floor$N == 40, f$floor$p == 0.4, f$floor$passes == 3, pct(caught_floor, 1) == "78.4%",
+  abs(expected_floor - 31.36) < 1e-9, expected_floor >= rule[["catch"]],
+  abs(100 * b$bar[["bias"]] - bar_pts) < 1e-9, bar_pts >= 1, ex_p == 0.4, ex_n == 40, b$bar_count == 0.05
+)
+```
+
+The conditions in the answer above are a rule about the survey, set before any result was seen:
+
+- at least `r say(rule[["sites"]])` sites;
+- `r rule[["passes_low"]]` or `r rule[["passes_high"]]` passes, each with the same capture
+  probability, from `r pct(rule[["p_low"]])` to `r pct(rule[["p_high"]])`;
+- enough fish that `r say(rule[["catch"]])` or more are expected to be caught at a site, on
+  average over the sites.
+
+The floor on the catch is the one @hedger2013ImprovingAbundance give for a removal estimate
+from several passes: at least 30 fish caught. The expected catch is the fish at the site times
+the chance one of them is caught, which is 100% less the chance every pass misses it. With 40
+fish and a capture probability of 40%, three passes all miss a fish 60% of 60% of 60% of the
+time, so `r pct(caught_floor, 1)` of the fish are caught, about `r round(expected_floor, 1)`. No
+paper read sets a number of sites; 30 is this package's.
+
+The surveys in the table below meet those conditions, and each is held to two bars. The average
+estimate of capture probability must sit within `r bar_pts` **percentage points** of the truth,
+a difference measured on the 0–100% scale: where the truth is `r pct(ex_p)` it must fall from
+`r pct(ex_p - b$bar[["bias"]])` to `r pct(ex_p + b$bar[["bias"]])`. That is not `r bar_pts`% of
+the truth, which at `r pct(ex_p)` would be `r pct(ex_p * (1 - b$bar[["bias"]]), 1)` to
+`r pct(ex_p * (1 + b$bar[["bias"]]), 1)`. The average estimate of abundance must sit within
+`r pct(b$bar_count)` of the truth: where the truth is `r ex_n` fish, from
+`r ex_n * (1 - b$bar_count)` to `r ex_n * (1 + b$bar_count)`. And coverage must be at least
+`r pct(b$bar[["coverage"]])`.
+
+```{r table-standard, echo = FALSE}
+design_words <- c(
+  floor = sprintf(
+    "At the floor of the conditions: %s sites, %s passes, %s fish a site, capture %s", say(f$floor$sites),
+    say(f$floor$passes), say(f$floor$N), pct(f$floor$p)
+  ),
+  four_pass = sprintf(
+    "Four passes, high capture: %s sites, %s passes, %s fish a site, capture %s", say(f$four_pass$sites),
+    say(f$four_pass$passes), say(f$four_pass$N), pct(f$four_pass$p)
+  ),
+  varied_n = sprintf(
+    "Abundance that differs by site: %s sites, %s passes, about %s fish a site, capture %s", say(f$varied_n$sites),
+    say(f$varied_n$passes), say(f$varied_n$N), pct(f$varied_n$p)
+  )
+)
+stopifnot(identical(names(design_words), unique(std$design)), isTRUE(f$varied_n$poisson))
+show_value <- function(r, x) ifelse(r$parameter == "p", pct(x, 1), sprintf("%.1f fish", x))
+tab <- data.frame(
+  survey = ifelse(duplicated(std$design), "", design_words[std$design]),
+  quantity = unname(quantity[std$parameter]),
+  truth = show_value(std, std$truth), average = show_value(std, std$mean), coverage = pct(std$coverage)
+)
+knitr::kable(
+  tab, row.names = FALSE,
+  col.names = c("Survey", "Quantity", "Truth", "Average estimate", "Coverage"), align = "llrrr",
+  caption = paste0(
+    "Surveys that meet the conditions, each simulated ", reps, " times. Abundance's truth is the average over ",
+    "the sites; where it differs by site, each site is held to its own."
+  )
+)
+```
+
+```{r standard-prose-guards, include = FALSE}
+four <- row("four_pass", "N")
+stopifnot(all(std$meets_bar), four$coverage > 0.99, four$coverage < 1, std_flagged == 0)
+```
+
+Every row meets both bars, and none of the fits behind the table came back with a failed check.
+Where capture is high, few fish are left after the passes, and the interval for abundance, given
+in whole fish, holds the truth in `r pct(four$coverage, 2)` of sites: it is wider than it needs
+to be, since it cannot be narrower than a fish.
+
+## Where does it break?
+
+```{r hard-guards, include = FALSE}
+g <- b$gof
+gof_rate <- function(scenario) {
+  out <- g$rejected[g$scenario == scenario]
+  stopifnot(length(out) == 1)
+  out
+}
+g_holds <- gof_rate("holds")
+g_falls <- gof_rate("p_falls")
+g_sites <- gof_rate("p_differs")
+falls_p <- as.numeric(strsplit(as.character(g$p[g$scenario == "p_falls"]), ", ", fixed = TRUE)[[1]])
+sites_p <- as.numeric(strsplit(as.character(g$p_sites[g$scenario == "p_differs"]), ", ", fixed = TRUE)[[1]])
+boundary_distance <- formals(pk_diag_boundary)$distance
+stopifnot(
+  !any(g$stop), all(g$ran == g$datasets), !anyNA(g$rejected), abs(g_holds - 0.05) <= 0.04,
+  g_falls < 0.3, g_sites < 0.3, length(falls_p) == 3, length(sites_p) == 2,
+  identical(f$falling_p$p, falls_p), boundary_distance == 0.01,
+  flag("two_pass_low_p", "boundary: p") == flat, low_p$coverage < 0.85
+)
+```
+
+Each row below is a survey that misses at least one of the conditions. For abundance in the
+survey with two passes, the table gives the average over the fits with no failed check, since
+the flagged fits put it without bound.
+
+```{r table-hard, echo = FALSE}
+hard_words <- c(
+  two_pass_low_p = sprintf(
+    "Two passes, low capture, few fish: %s sites, %s passes, %s fish a site, capture %s",
+    say(f$two_pass_low_p$sites), say(f$two_pass_low_p$passes), say(f$two_pass_low_p$N), pct(f$two_pass_low_p$p)
+  ),
+  falling_p = sprintf(
+    "Capture that falls by pass: %s sites, %s passes, %s fish a site, capture %s on the passes in turn",
+    say(f$falling_p$sites), say(f$falling_p$passes), say(f$falling_p$N), paste(pct(f$falling_p$p), collapse = ", ")
+  )
+)
+stopifnot(identical(names(hard_words), unique(hard$design)))
+average <- ifelse(
+  hard$design == "two_pass_low_p" & hard$parameter == "N",
+  sprintf("%.1f fish, among the fits with no failed check", hard$truth + hard$bias_rest),
+  show_value(hard, hard$mean)
+)
+hard_tab <- data.frame(
+  survey = ifelse(duplicated(hard$design), "", hard_words[hard$design]),
+  quantity = unname(quantity[hard$parameter]),
+  truth = ifelse(hard$design == "falling_p" & hard$parameter == "p", paste(pct(hard$truth, 1), "(their average)"),
+                 show_value(hard, hard$truth)),
+  average = average, coverage = pct(hard$coverage),
+  flagged = ifelse(duplicated(hard$design), "", pct(vapply(hard$design, flag, numeric(1))))
+)
+knitr::kable(
+  hard_tab, row.names = FALSE,
+  col.names = c("Survey", "Quantity", "Truth", "Average estimate", "Coverage", "Fits with a failed check"),
+  align = "llrrrr",
+  caption = paste0(
+    "Surveys that miss a condition, each simulated ", reps, " times. A fit that returns no interval counts as ",
+    "not holding the truth. A failed check is any of the checks these fits run, which is every one but ",
+    "goodness of fit."
+  )
+)
+```
+
+- **Two passes, low capture, few fish.** Over two passes, a site of `r f$two_pass_low_p$N` fish
+  caught at `r pct(f$two_pass_low_p$p)` a pass gives up about
+  `r round(f$two_pass_low_p$N * (1 - (1 - f$two_pass_low_p$p)^2), 1)` fish, and in
+  `r pct(flat)` of surveys as many were caught on the second pass as on the first, summed over
+  the sites. Each of those fits is flagged by `catch_declines` and by the `boundary` check, which
+  finds capture probability below `r pct(boundary_distance)`, and comes back with no interval. The
+  fits that pass still run high: abundance averages `r sprintf("%.1f", low$truth + low$bias_rest)`
+  fish where the truth is `r f$two_pass_low_p$N`.
+- **Capture that falls by pass.** In streams where marked fish were counted, each pass caught a
+  smaller share of the fish left than the pass before it, on average 1.71 times smaller, and
+  removal estimates there ran low [@peterson2004EvaluationMultipass, p. 462]. The catch then
+  falls faster than one capture probability explains, the fit reads capture probability as
+  `r pct(fall_p$mean)`, above even the first pass's `r pct(f$falling_p$p[1])`, and abundance
+  averages `r of_truth(fall)` of the truth. No check flags it.
+
+### What does the goodness-of-fit check see?
+
+The last of the checks asks whether the real data look like data the fitted model would produce.
+A pass does not show the model is right. When the model is right, the check fails about 5% of
+surveys, which is how it is set. It seldom sees a capture probability that falls by pass, or one
+that differs among sites: summed over the sites, those catches still fall much as one capture
+probability's would.
+
+```{r table-gof, echo = FALSE}
+gof_tab <- data.frame(
+  survey = c(
+    "The model is right",
+    "Capture probability falls by pass, and the model allows one value for every pass",
+    "Capture probability differs among sites, and the model allows one value for every site"
+  ),
+  failed = pct(c(g_holds, g_falls, g_sites))
+)
+knitr::kable(
+  gof_tab, row.names = FALSE, col.names = c("The survey", "Surveys the check failed"), align = "lr",
+  caption = paste0(
+    "How often the goodness-of-fit check failed, over ", g$datasets[1], " simulated surveys a row, each of ",
+    g$sites[1], " sites, ", g$passes[1], " passes and ", g$N[1], " fish a site. Where capture falls, the passes ",
+    "catch ", paste(pct(falls_p), collapse = ", "), " in turn; where it differs among sites, ", pct(sites_p[1]),
+    " at half the sites and ", pct(sites_p[2]), " at the other half."
+  )
+)
+```
+
+### What was not tried?
+
+Three things. No survey here has fish that move into or out of the site between passes, passes
+that stop once a pass catches nothing, or a capture probability that differs among sites held to
+the bar.
+
+## Data and software
+
+- **Data.** Every survey in this article is simulated by `pk_sim_removal()`. The simulation
+  results were built on `r substr(b$built$date, 1, 10)`.
+- **Software.** The R package `peek` [@peek] and, for the figures,
+  [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2]. The fit is checked in the package's
+  tests against `FSA` [@FSA], whose estimator for one site is the same, and against
+  `multinomPois()` in `unmarked` [@kellner2023UnmarkedPackage], whose capture probability is
+  the same across sites.
+
+To cite `peek`:
+
+```{r citation, echo = FALSE, comment = ""}
+print(citation("peek"), style = "text")
+```
+
+## References
+
+::: {#refs}
+:::

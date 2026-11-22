@@ -25,9 +25,14 @@ literature <- c(
   morris2019UsingSimulation = "10.1002/sim.8086",
   kellner2023UnmarkedPackage = "10.1111/2041-210X.14123",
   nichols2008MultiscaleOccupancy = "10.1111/j.1365-2664.2008.01509.x",
-  schmidt2013SiteOccupancy = "10.1111/2041-210X.12052"
+  schmidt2013SiteOccupancy = "10.1111/2041-210X.12052",
+  royle2004GeneralizedEstimators = "10.32800/abc.2004.27.0375",
+  dorazio2005ImprovingRemovalbased = "10.1111/j.1541-0420.2005.00360.x",
+  hedger2013ImprovingAbundance = "10.1016/j.fishres.2012.09.015",
+  peterson2004EvaluationMultipass = "10.1577/03-044",
+  chao1987EstimatingPopulation = "10.2307/2531532"
 )
-articles <- c("vignettes/occupancy.Rmd", "vignettes/multiscale.Rmd")
+articles <- c("vignettes/occupancy.Rmd", "vignettes/multiscale.Rmd", "vignettes/removal.Rmd")
 
 # every @key in an article's prose, read by the package's own reader, which the article uses
 # when it builds to check itself against the .bib this script writes
@@ -46,6 +51,8 @@ bib_crossref <- function(key, doi) {
   if (res$status_code != 200) stop(key, ": Crossref answered ", res$status_code, " for ", doi)
   m <- jsonlite::fromJSON(rawToChar(res$content), simplifyVector = FALSE)$message
   authors <- vapply(m[["author"]], function(a) paste0(a[["family"]], ", ", a[["given"]]), "")
+  # Crossref lists some works with an author whose names are both empty (Royle 2004)
+  authors <- authors[nzchar(trimws(sub(",", "", authors, fixed = TRUE)))]
   title <- gsub("\\s+", " ", gsub("<[^>]+>", "", m[["title"]][[1]]))
   # Crossref holds some titles and names in capitals
   if (identical(title, toupper(title))) title <- tools::toTitleCase(tolower(title))
