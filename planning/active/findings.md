@@ -188,6 +188,46 @@ ten common species carry nearly every incidence, whatever the twenty rare ones d
 followed: it is a standard design, held to the bar, and its "low coverage flagged" in the
 plan's table was wrong.
 
+## The prototype (Phase 1, 2026-11-23): the standard designs miss the bound's bar
+
+Plain R and iNEXT 3.0.2, no package code: 1,000 surveys a design, `set.seed(20261123)` before
+each design, on the M1 Max. `ChaoRichness()` for richness and its 95% interval; the coverage
+estimate from iNEXT's formula; the truth is 30 species in every design. A fit takes 0.09 ms
+without coverage's bootstrap.
+
+| design | by the rule | observed | at the sites | estimate | bias (in Monte Carlo errors) | interval holds 30 | upper end below 30 |
+|---|---|---|---|---|---|---|---|
+| `sixty` | standard | 16.03 | 29.52 | 24.49 | -5.51 (-18.3) | 0.848 | 0.149 |
+| `one_fifty` | standard | 20.82 | 29.99 | 30.03 | +0.03 (+0.1) | 0.896 | 0.088 |
+| `many_rare` | standard | 12.23 | 28.73 | 15.13 | -14.87 (-93.9) | 0.489 | 0.511 |
+| `few_units` | hard | 10.65 | 23.28 | 15.65 | -14.35 (-71.8) | 0.574 | 0.426 |
+| `repeat_visits` | hard | 19.06 | 23.29 | 24.48 | -5.52 (-26.2) | 0.788 | 0.210 |
+| `even` | hard | 25.28 | 30.00 | 31.70 | +1.70 (+9.0) | 0.875 | 0.016 |
+
+- **Decision 7's bar is missed on all three standard designs**, by its coverage half: 0.848,
+  0.896 and 0.489 against 0.90. `one_fifty` is 0.4 of a Monte Carlo error under the line,
+  which settles nothing at 1,000 surveys. The other half holds: no standard design's mean is
+  above the truth, though `one_fifty`'s is only 1.9 Monte Carlo errors inside that line.
+- **The estimate is not always a lower bound.** With equal detection (`even`) it averages 1.7
+  species above the truth, 9 Monte Carlo errors: the ratio it is built on runs high where few
+  species are seen twice.
+- **Its spread is wide:** a standard deviation of 9.5 species on a truth of 30 at 60 and at
+  150 units; the median interval is 36 to 39 species wide.
+- **No check sees a miss.** Estimated sample coverage is under the 0.9 floor in none of the
+  3,000 standard surveys (it averages 0.968, 0.984 and 0.984), while `many_rare` finds half
+  the community. Coverage counts detections, and the rare species have almost none to count.
+  The other row, a species seen twice, fails in 16%, 5% and 53% of surveys.
+- **Sample coverage itself is close:** its estimate averages within 0.0011 of each survey's
+  true coverage on the three standard designs. With repeat visits it runs 0.013 high, and with
+  equal detection 0.011 low.
+- **Against the species at the sampled sites:** with one visit a site, nearly all 30 are at
+  the sites (29.5 at 60 units), so the two counts differ little. With 15 sites visited 10
+  times, 23.3 are at the sites and the estimate averages 24.5, above that count in 44% of
+  surveys.
+
+Output: the session's scratch directory, `prototype_plain.txt`; the script is `prototype.R`
+there, and is not kept in the repo.
+
 ## Draft of the split issue (decision 8), as approved at the gate
 
 ````markdown

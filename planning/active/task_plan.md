@@ -170,7 +170,7 @@ run measures, well inside its margin.
       from every sampled site is in `richness` and not in `richness_sites`; a seed gives the
       same survey; each bad argument is refused by name.
 - [x] `R/pk_sim_richness.R`, with a runnable example.
-- [ ] `tests/testthat/test-pk_fit_richness.R`, red first: richness equals the paper's formula
+- [x] `tests/testthat/test-pk_fit_richness.R`, red first: richness equals the paper's formula
       worked in the test, in each of its forms (species seen twice, none seen twice, none seen
       once); it equals `iNEXT::ChaoRichness()` and coverage `iNEXT::DataInfo()`; the interval
       at another `level`; `nboot = 0`; a seed gives the same coverage interval; rows of zeros

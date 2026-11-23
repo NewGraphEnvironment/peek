@@ -20,6 +20,11 @@
 #' detections of each species, and each must be at least 50: below that the estimate rests on
 #' few detections, and on the estimator kept for small samples.
 #'
+#' For a richness fit ([pk_fit_richness()]) the rows are `coverage`, the estimated sample
+#' coverage, which must be at least 0.9, and `seen_once` and `seen_twice`, the species detected
+#' in exactly one unit and in exactly two, each of which must be at least 1: the estimate of
+#' the species missed is built from those two counts.
+#'
 #' @param fit A fit returned by a `pk_fit_*()` function.
 #'
 #' @return A data frame with one row per check and the columns of `fit$diagnostics`: `check`,

@@ -35,6 +35,11 @@ interval for that.
 For an overlap fit (\code{\link[=pk_fit_overlap]{pk_fit_overlap()}}) the rows are \code{detections_a} and \code{detections_b}, the
 detections of each species, and each must be at least 50: below that the estimate rests on
 few detections, and on the estimator kept for small samples.
+
+For a richness fit (\code{\link[=pk_fit_richness]{pk_fit_richness()}}) the rows are \code{coverage}, the estimated sample
+coverage, which must be at least 0.9, and \code{seen_once} and \code{seen_twice}, the species detected
+in exactly one unit and in exactly two, each of which must be at least 1: the estimate of
+the species missed is built from those two counts.
 }
 \examples{
 \dontshow{if (requireNamespace("unmarked", quietly = TRUE)) withAutoprint(\{ # examplesIf}
