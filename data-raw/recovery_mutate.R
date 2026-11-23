@@ -3547,6 +3547,12 @@ mutations <- list(
     tests = "recovery-richness-designs"
   ),
   list(
+    id = "rich-range-theirs-resamples", what = "iNEXT's interval measured at resamples it does not draw by default",
+    file = "R/recovery-richness.R",
+    edits = list(c("resamples = 50L,", "resamples = 200L,")),
+    tests = "recovery-richness-designs"
+  ),
+  list(
     id = "rich-spread-tail", what = "the camera spread's rarest share raised",
     file = "R/recovery-richness.R",
     edits = list(
@@ -3720,7 +3726,7 @@ mutations <- list(
         "parameter = \"coverage\", truth = 1,"
       )
     ),
-    tests = "recovery-richness-designs"
+    tests = "recovery-richness-designs|recovery-bundle"
   ),
   list(
     id = "rich-design-scale-point", what = "coverage held as a probability, to an interval it does not have",
