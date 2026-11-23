@@ -5,13 +5,16 @@
 #   Rscript data-raw/recovery_tables.R
 #
 # A table sits between `<!-- table: <model> <which> -->` and `<!-- end table -->`, where
-# <which> is built, list, designs, flags, gof, starts, states, penalised or penalised_boundary. A
-# marker for a model with no rows stops the script. `built` is the one table not read from a
+# <which> is built, list, designs, flags, gof, starts, states, penalised, penalised_boundary,
+# smoothing or interval. A marker for a model with no rows stops the script. `built` is the one table not read from a
 # CSV: it is the commit, date and machine of the logged run, as the model's bundle records
 # them. A bundle that does not name its machine stops the script, and so does one that is not
 # of the run the six CSVs of the logged run are of (peek#35). The flags table
 # lists every check some fits failed, and every check no fit ran, as "not run". The last two
 # read research/recovery_penalised.csv, written by data-raw/recovery_run-penalised.R (peek#23).
+# `smoothing` and `interval` read research/recovery_smoothing.csv and recovery_interval.csv,
+# written by data-raw/overlap_smoothing.R and overlap_interval.R (peek#13), each held to the
+# bundle its run wrote.
 # The prose is not rewritten: read it against the tables after a new run.
 
 path <- file.path("research", "recovery.md")
@@ -25,8 +28,21 @@ csv <- function(name) {
 sources <- list(
   list = csv("recovery_designs.csv"), designs = csv("recovery.csv"), flags = csv("recovery_flags.csv"),
   gof = csv("recovery_gof.csv"), starts = csv("recovery_starts.csv"), penalised = csv("recovery_penalised.csv"),
-  states = csv("recovery_states.csv")
+  states = csv("recovery_states.csv"), smoothing = csv("recovery_smoothing.csv"),
+  interval = csv("recovery_interval.csv")
 )
+# A CSV of a run of its own and that run's bundle are of one run: the same rows, to the five
+# decimals the CSV keeps.
+same_rows <- function(recorded, x, what) {
+  same <- identical(dim(recorded), dim(x)) && identical(names(recorded), names(x)) &&
+    all(vapply(names(x), function(k) {
+      u <- x[[k]]
+      v <- recorded[[k]]
+      if (is.numeric(u) && is.numeric(v)) all(abs(round(u, 5) - v) < 1e-9) else identical(as.character(u), as.character(v))
+    }, logical(1)))
+  if (!same) stop("research/", what, " and its bundle are not of one run")
+  invisible(TRUE)
+}
 signed <- function(x) ifelse(is.na(x), "", sprintf("%+.3f", x))
 share <- function(x) ifelse(is.na(x), "", sprintf("%.3f", x))
 # a check no fit ran has no share in the CSV (it is written empty): it is not a share of 0
@@ -95,7 +111,9 @@ tables <- list(
         identical(described$description, unname(bundle$descriptions))
     )
     # every file read above is held, or is another run's: a file added to `sources` is a stop here
-    unheld <- setdiff(names(sources), c("list", "designs", "flags", "gof", "starts", "states", "penalised"))
+    unheld <- setdiff(
+      names(sources), c("list", "designs", "flags", "gof", "starts", "states", "penalised", "smoothing", "interval")
+    )
     if (length(unheld)) stop("no rule holds ", paste(unheld, collapse = ", "), " to the bundle of ", model)
     if (!all(held)) {
       stop("the bundle of ", model, " and research/", paste(names(held)[!held], collapse = ", "), " are not of one run")
@@ -202,6 +220,38 @@ tables <- list(
     for (k in names(x$fits)) out[[paste0("bias, ", k)]] <- signed(x$fits[[k]]$bias)
     for (k in names(x$fits)) out[[paste0("coverage, ", k)]] <- share(x$fits[[k]]$coverage)
     out
+  },
+  # The smoothing run (peek#13): for each number of detections and each c, the pair of patterns
+  # in range whose mean estimate is furthest from its truth, and whether the cell is inside the
+  # bar by two Monte Carlo errors.
+  smoothing = function(model) {
+    bundle <- readRDS(file.path("inst", "vignette-data", paste0("smoothing_", model, ".rds")))
+    x <- sources$smoothing
+    same_rows(x, bundle$pairs, "recovery_smoothing.csv")
+    cells <- unique(x[c("size", "smooth")])
+    do.call(rbind, lapply(seq_len(nrow(cells)), function(j) {
+      rows <- x[x$size == cells$size[j] & x$smooth == cells$smooth[j] & x$in_range, ]
+      top <- rows[which.max(abs(rows$bias)), ]
+      data.frame(
+        `detections of each` = top$size, c = format(top$smooth), `the pair furthest from its truth` =
+          paste0("`", top$a, "` and `", top$b, "`"),
+        truth = sprintf("%.3f", top$truth), bias = signed(top$bias), `MC error` = sprintf("%.4f", top$mcse),
+        `inside the bar` = if (abs(top$bias) + 2 * top$mcse <= bundle$bar[["bias"]]) "yes" else "no",
+        `lowest bias in range` = signed(min(rows$bias)), `highest` = signed(max(rows$bias)), check.names = FALSE
+      )
+    }))
+  },
+  # The interval run (peek#13): the coverage of each of three intervals on each standard design,
+  # and on one design at the resamples a fit draws by default.
+  interval = function(model) {
+    bundle <- readRDS(file.path("inst", "vignette-data", paste0("interval_", model, ".rds")))
+    x <- sources$interval
+    same_rows(x, rbind(bundle$table, bundle$check), "recovery_interval.csv")
+    data.frame(
+      design = paste0("`", x$design, "`"), resamples = x$resamples, interval = x$interval, coverage = share(x$coverage),
+      `MC error` = sprintf("%.4f", x$mcse), `mean width` = sprintf("%.3f", x$width), surveys = x$reps,
+      check.names = FALSE
+    )
   },
   # The share of fits with occupancy, or detection, within 0.01 of 0 or 1, by design.
   penalised_boundary = function(model) {

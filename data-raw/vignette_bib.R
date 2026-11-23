@@ -30,9 +30,12 @@ literature <- c(
   dorazio2005ImprovingRemovalbased = "10.1111/j.1541-0420.2005.00360.x",
   hedger2013ImprovingAbundance = "10.1016/j.fishres.2012.09.015",
   peterson2004EvaluationMultipass = "10.1577/03-044",
-  chao1987EstimatingPopulation = "10.2307/2531532"
+  chao1987EstimatingPopulation = "10.2307/2531532",
+  ridout2009EstimatingOverlap = "10.1198/jabes.2009.08038",
+  taylor2008AutomaticBandwidth = "10.1016/j.csda.2007.11.003",
+  gelman2013BayesianData = "10.1201/b16018"
 )
-articles <- c("vignettes/occupancy.Rmd", "vignettes/multiscale.Rmd", "vignettes/removal.Rmd")
+articles <- c("vignettes/occupancy.Rmd", "vignettes/multiscale.Rmd", "vignettes/removal.Rmd", "vignettes/overlap.Rmd")
 
 # every @key in an article's prose, read by the package's own reader, which the article uses
 # when it builds to check itself against the .bib this script writes
@@ -61,11 +64,18 @@ bib_crossref <- function(key, doi) {
   authors[authors == "Andrew Royle, J."] <- "Royle, J. Andrew"
   authors <- sub("^Mackenzie, ", "MacKenzie, ", authors)
   year <- m[["issued"]][["date-parts"]][[1]][[1]]
+  # a book has a publisher and no journal (Bayesian Data Analysis, cited by the overlap article)
+  book <- m[["type"]] %in% c("book", "monograph", "edited-book", "reference-book")
   lines <- c(
-    sprintf("@article{%s,", key),
+    sprintf("@%s{%s,", if (book) "book" else "article", key),
     bib_field("author", paste(authors, collapse = " and ")),
     bib_field("title", paste0("{", title, "}")),
-    bib_field("journal", m[["container-title"]][[1]]),
+    # Crossref writes an ampersand in a journal's name as an HTML entity
+    bib_field("journal", if (length(m[["container-title"]])) {
+      gsub("&amp;", "\\&", m[["container-title"]][[1]], fixed = TRUE)
+    }),
+    # in braces, so "Chapman and Hall" is one publisher and not two names
+    bib_field("publisher", if (book) paste0("{", m[["publisher"]], "}")),
     bib_field("year", as.character(year)),
     # `[[`, not `$`: `m$issue` would answer with `issued` for a work that has no issue
     bib_field("volume", m[["volume"]]),

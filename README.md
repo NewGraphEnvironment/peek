@@ -15,7 +15,9 @@ occupancy takes several samples at each site, each tested several times, as wate
 for environmental DNA, and also estimates how often a sample misses a species that is there.
 Removal takes the catch on repeated passes through a closed site, as in electrofishing, and
 estimates how many fish each site held and how likely one pass is to catch a fish.
-Each fit returns the checks that say whether its estimates can be read, and each model is
+peek also estimates how much two species' daily activity overlaps, from the times of day
+each was detected, as camera traps record them.
+Each fit returns the checks that say whether its estimates can be read, and each is
 tested on every build against surveys simulated from known values.
 
 ## Installation
@@ -72,8 +74,9 @@ frames, `fit$estimates` and `fit$diagnostics`.
 
 Fitting single-season occupancy needs the [unmarked](https://ecoverseR.github.io/unmarked/)
 package, which `pak::pak("unmarked")` installs. `pk_sim_multiscale()` and `pk_fit_multiscale()`
-do the same for multi-scale occupancy, and `pk_sim_removal()` and `pk_fit_removal()` for removal;
-neither needs another package.
+do the same for multi-scale occupancy, `pk_sim_removal()` and `pk_fit_removal()` for removal, and
+`pk_sim_overlap()` and `pk_fit_overlap()` for activity overlap; none of the three needs another
+package.
 
 ## Learn more
 
@@ -85,6 +88,8 @@ neither needs another package.
   miss what is in the sample.
 - [Abundance from Removal Passes](https://newgraphenvironment.github.io/peek/articles/removal.html):
   the same for removal, where each pass misses some of the fish still there.
+- [Activity Overlap from Detection Times](https://newgraphenvironment.github.io/peek/articles/overlap.html):
+  the same for the overlap of two species' daily activity, an estimate with no model behind it.
 - The [function reference](https://newgraphenvironment.github.io/peek/reference/index.html).
 
 ## Data and methods it builds on
@@ -102,6 +107,11 @@ neither needs another package.
   al. (2005), [doi:10.1111/j.1541-0420.2005.00360.x](https://doi.org/10.1111/j.1541-0420.2005.00360.x),
   with abundance's interval as Chao (1987),
   [doi:10.2307/2531532](https://doi.org/10.2307/2531532), takes it.
+- The overlap of two activity patterns as Ridout and Linkie (2009),
+  [doi:10.1198/jabes.2009.08038](https://doi.org/10.1198/jabes.2009.08038), estimate it, with
+  the smoothing of each pattern by Taylor's (2008) rule,
+  [doi:10.1016/j.csda.2007.11.003](https://doi.org/10.1016/j.csda.2007.11.003), made sharper
+  than theirs by a measurement the article reports.
 - The goodness-of-fit test of MacKenzie and Bailey (2004),
   [doi:10.1198/108571104X3361](https://doi.org/10.1198/108571104X3361).
 

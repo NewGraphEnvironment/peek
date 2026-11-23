@@ -11,6 +11,9 @@
 #' - `standard_errors`: the number of coefficients whose standard error is missing or not
 #'   finite, which must be 0.
 #'
+#' A fit that searched for nothing has no optimiser to check: [pk_fit_overlap()] computes its
+#' estimate from the data directly. Its three rows are there, not run, and each `note` says why.
+#'
 #' @param fit A fit returned by a `pk_fit_*()` function.
 #'
 #' @return A data frame with one row per check and the columns of `fit$diagnostics`: `check`,
@@ -29,10 +32,20 @@
 pk_diag_convergence <- function(fit) {
   check_fit(fit)
   conv <- fit$convergence
+  limit_hessian <- 1e-6
+  # A fit with no optimiser says so, in `convergence$none`: its rows are not run, which is not
+  # the same as failed.
+  if (!is.null(conv$none)) {
+    why <- paste0("not run: ", conv$none)
+    return(rbind(
+      diagnostics_row("optimiser", NA_real_, 0, NA, why),
+      diagnostics_row("hessian", NA_real_, limit_hessian, NA, why),
+      diagnostics_row("standard_errors", NA_real_, 0, NA, why)
+    ))
+  }
   code <- if (is.null(conv$code)) NA_real_ else conv$code
   note <- paste(unique(conv$warnings), collapse = "; ")
 
-  limit_hessian <- 1e-6
   eig <- NA_real_
   h <- conv$hessian
   if (is.matrix(h) && length(h) && all(is.finite(h))) {

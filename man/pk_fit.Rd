@@ -48,7 +48,8 @@ run is a row that says so. A pass means the check did not flag the fit against i
 It does not say an estimate is sound: a survey too small for the model can pass every
 check and still give an estimate that runs high.
 \item \code{fit$loglik} and \code{fit$aic}: the log-likelihood and Akaike's information criterion, for
-comparing fits of different formulas to the same data.
+comparing fits of different formulas to the same data. A fit with no likelihood, such as
+\code{\link[=pk_fit_overlap]{pk_fit_overlap()}}'s, has \code{NA} for both.
 \item \code{fit$states}: a list with one table for each state the model cannot see and sums out,
 such as whether a site holds the species. A table has one row per unit, with the
 probability of the state given that unit's data (\code{estimate}) and its \code{se}, \code{lower} and
@@ -56,9 +57,13 @@ probability of the state given that unit's data (\code{estimate}) and its \code{
 says which tables it has.
 }
 
-\code{predict()} returns the same kind of table for covariate values you choose.
+\code{predict()} returns the same kind of table for covariate values you choose, for a parameter
+that has a formula. A fit with none, such as \code{\link[=pk_fit_overlap]{pk_fit_overlap()}}'s, has nothing to predict,
+and \code{predict()} says so.
 
-Intervals are Wald intervals taken on the logit scale, so they stay inside 0 and 1. A
+The interval of a probability fitted by likelihood is a Wald interval taken on the logit
+scale, so it stays inside 0 and 1; a model that takes an interval another way says so on
+its own page. A
 standard error that could not be computed gives an estimate with no interval. So does an
 estimate the boundary check flags (\code{\link[=pk_diag_boundary]{pk_diag_boundary()}}): it comes back with \code{NA} for \code{se},
 \code{lower} and \code{upper}, in \code{fit$estimates} and from \code{predict()}, because what a fit returns at

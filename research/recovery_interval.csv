@@ -1,0 +1,16 @@
+"design","resamples","interval","coverage","mcse","width","reps"
+"one_two_peaks",200,"percentile",0.9345,0.00553,0.1088,2000
+"one_two_peaks",200,"basic",0.8885,0.00704,0.1088,2000
+"one_two_peaks",200,"moved",0.9155,0.00622,0.1088,2000
+"shifted",200,"percentile",0.9455,0.00508,0.11352,2000
+"shifted",200,"basic",0.9055,0.00654,0.11352,2000
+"shifted",200,"moved",0.93,0.00571,0.11352,2000
+"unequal",200,"percentile",0.9245,0.00591,0.09294,2000
+"unequal",200,"basic",0.8865,0.00709,0.09294,2000
+"unequal",200,"moved",0.908,0.00646,0.09294,2000
+"high_end",200,"percentile",0.821,0.00857,0.10768,2000
+"high_end",200,"basic",0.911,0.00637,0.10768,2000
+"high_end",200,"moved",0.9185,0.00612,0.10768,2000
+"one_two_peaks",999,"percentile",0.955,0.00656,0.11069,1000
+"one_two_peaks",999,"basic",0.912,0.00896,0.11069,1000
+"one_two_peaks",999,"moved",0.934,0.00785,0.11069,1000

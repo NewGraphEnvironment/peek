@@ -1,0 +1,44 @@
+overlap_interval
+started 2026-11-22T18:21:56Z 
+commit 391d72a5904a2361236f96fff056c5073fd9eb62 
+code digest 223b865adcfcccaeea03d75287d83591 
+reps 2000 seed 20261124 
+R version 4.5.2 (2025-10-31) 
+platform aarch64-apple-darwin20 
+os macOS Sequoia 15.6.1 
+cpu Apple M1 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+bar: coverage >= 0.9 on every standard design
+one_two_peaks, 200 resamples: 192 s
+shifted, 200 resamples: 164 s
+unequal, 200 resamples: 209 s
+high_end, 200 resamples: 148 s
+one_two_peaks, 999 resamples: 331 s
+
+coverage of each interval on each standard design
+        design resamples   interval coverage   mcse  width reps
+ one_two_peaks       200 percentile   0.9345 0.0055 0.1088 2000
+ one_two_peaks       200      basic   0.8885 0.0070 0.1088 2000
+ one_two_peaks       200      moved   0.9155 0.0062 0.1088 2000
+       shifted       200 percentile   0.9455 0.0051 0.1135 2000
+       shifted       200      basic   0.9055 0.0065 0.1135 2000
+       shifted       200      moved   0.9300 0.0057 0.1135 2000
+       unequal       200 percentile   0.9245 0.0059 0.0929 2000
+       unequal       200      basic   0.8865 0.0071 0.0929 2000
+       unequal       200      moved   0.9080 0.0065 0.0929 2000
+      high_end       200 percentile   0.8210 0.0086 0.1077 2000
+      high_end       200      basic   0.9110 0.0064 0.1077 2000
+      high_end       200      moved   0.9185 0.0061 0.1077 2000
+
+and on one_two_peaks at 999 resamples
+        design resamples   interval coverage   mcse  width reps
+ one_two_peaks       999 percentile    0.955 0.0066 0.1107 1000
+ one_two_peaks       999      basic    0.912 0.0090 0.1107 1000
+ one_two_peaks       999      moved    0.934 0.0079 0.1107 1000
+
+CHOICE: the moved interval (lowest coverage 0.9080, MCSE 0.0065, 1.2 MCSE above the bar)
+the package's interval is moved (the choice) 
+wrote research/recovery_interval.csv 
+wrote inst/vignette-data/interval_overlap.rds 
+finished 2026-11-22T18:39:21Z 

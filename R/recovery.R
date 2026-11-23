@@ -65,6 +65,13 @@ recovery_states_meet <- function(states, bar = recovery_bar) {
   !is.na(ok) & ok
 }
 
+# The models with no goodness-of-fit check, written once. An estimator with no model behind it
+# has nothing to simulate a survey from, so the logged run writes it no table and its
+# fingerprint holds no statistic. Every model not named here is held to both
+# (`tests/testthat/test-recovery-bundle.R`), so a table that went missing is not read as one
+# that was never due.
+recovery_no_gof <- "overlap"
+
 recovery_designs <- function(model) {
   f <- get0(paste0("recovery_designs_", model), envir = topenv(), mode = "function")
   if (is.null(f)) chk::abort_chk("No recovery designs are defined for the model ", model, ".")
@@ -226,7 +233,11 @@ recovery_fingerprint <- function(model, reps = 20, seed = 1) {
   first <- designs[[1]]
   set.seed(seed)
   fit <- first$fit(first$simulate())
-  statistic <- tryCatch(gof_statistic(fit, fit$data$y, fit$fitted), error = function(e) NULL)
+  statistic <- if (model %in% recovery_no_gof) {
+    NULL
+  } else {
+    tryCatch(gof_statistic(fit, fit$data$y, fit$fitted), error = function(e) NULL)
+  }
   gof <- if (is.null(statistic)) NULL else pk_diag_gof(fit, nsim = 19)
   list(
     summary = do.call(rbind, lapply(runs, function(r) cbind(design = r$design, r$summary))),
@@ -255,6 +266,11 @@ recovery_sources <- list(
   removal = c(
     "R/utils.R", "R/fit-object.R", "R/pk_sim_removal.R", "R/pk_fit_removal.R", "R/pk_diag_convergence.R",
     "R/pk_diag_boundary.R", "R/pk_diag_sample.R", "R/pk_diag_gof.R", "R/recovery.R", "R/recovery-removal.R",
+    "data-raw/recovery_run.R"
+  ),
+  overlap = c(
+    "R/utils.R", "R/fit-object.R", "R/pk_sim_overlap.R", "R/pk_fit_overlap.R", "R/pk_diag_convergence.R",
+    "R/pk_diag_boundary.R", "R/pk_diag_sample.R", "R/pk_diag_gof.R", "R/recovery.R", "R/recovery-overlap.R",
     "data-raw/recovery_run.R"
   )
 )

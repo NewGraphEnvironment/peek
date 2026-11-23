@@ -1,0 +1,769 @@
+---
+title: "Activity Overlap from Detection Times"
+description: >
+  What the overlap estimate measures from the times of day two species were detected, one survey fitted, and how well it recovers known values.
+output: bookdown::html_vignette2
+bibliography: overlap.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Activity Overlap from Detection Times}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+# The simulation results are bundled by data-raw/recovery_run.R (2,000 simulated surveys per
+# kind of survey), data-raw/overlap_smoothing.R and data-raw/overlap_interval.R; the worked
+# example below is simulated and fitted when this article is built.
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.align = "center", dpi = 150)
+options(digits = 3, width = 80)
+library(peek)
+library(ggplot2)
+# Every key this article cites is in its .bib: one added since data-raw/vignette_bib.R last
+# ran would otherwise print as "(key?)". The keys are read as that script reads them. Outside
+# knitr (the code of this article run as a script) there is no article to read.
+if (!is.null(knitr::current_input())) {
+  cited <- peek:::cited_keys(readLines(knitr::current_input()))
+  in_bib <- sub("^@[A-Za-z]+\\{([^,]+),.*$", "\\1", grep("^@", readLines("overlap.bib"), value = TRUE))
+  stopifnot(length(cited) >= 5, all(cited %in% in_bib))
+}
+bundle <- function(name) readRDS(system.file("vignette-data", name, package = "peek"))
+b <- bundle("recovery_overlap.rds")
+sm <- bundle("smoothing_overlap.rds")
+iv <- bundle("interval_overlap.rds")
+s <- b$summary
+stopifnot(
+  nrow(s) > 0, all(s$model == "overlap"), all(s$reps == b$built$reps), all(s$errors == 0),
+  all(s$parameter == "overlap"), is.null(b$gof)
+)
+# the average of a kind of survey's estimates is the truth plus how far the average lands from it
+stopifnot(all(abs(s$mean - s$truth - s$bias) < 1e-6))
+reps <- format(b$built$reps, big.mark = ",")
+
+# short names for the kinds of survey, in the order they are discussed
+labels <- c(
+  one_two_peaks = "One peak against two", shifted = "One peak each, three hours apart",
+  unequal = "Twice the detections of one species", high_end = "Two peaks each, high overlap",
+  few = "25 detections of each", hundred = "100 detections, high overlap",
+  two_hundred = "200 detections, high overlap", sharp_peaks = "Sharp peaks",
+  identical = "The same pattern twice"
+)
+stopifnot(identical(names(labels), s$design), identical(names(labels), names(b$descriptions)))
+s$survey <- factor(labels[s$design], levels = rev(labels))
+std <- s[s$kind == "standard", ]
+hard <- s[s$kind == "hard", ]
+stopifnot(all(std$meets_bar), nrow(std) == 4, nrow(hard) == 5)
+
+flag <- function(design, check = "any") {
+  x <- b$flags$share[b$flags$design == design & b$flags$check == check]
+  if (length(x) && !is.na(x)) x else 0
+}
+row <- function(design) {
+  out <- s[s$design == design, ]
+  stopifnot(nrow(out) == 1)
+  out
+}
+# A share is written as a percent, whole unless `digits` says otherwise; the code and what it
+# prints keep decimals (0.6 is 60%).
+pct <- function(x, digits = 0) sprintf(paste0("%.", digits, "f%%"), 100 * x)
+f <- b$facts
+rule <- b$rule
+say <- function(x) paste(format(x, trim = TRUE, big.mark = ","), collapse = ", ")
+number_words <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+stopifnot(
+  identical(names(f), names(labels)),
+  identical(names(rule), c("detections", "overlap_low", "overlap_high", "peaks", "kappa")),
+  all(vapply(f, function(x) x$resamples, numeric(1)) == 200)
+)
+# a time of day in radians as an hour of the clock
+hour <- function(x) 24 * x / (2 * pi)
+clock <- function(x) sprintf("%02d:00", round(hour(x)))
+# how wide a peak of a given concentration is at half its height, in hours
+half_width <- function(kappa) hour(2 * acos(1 - log(2) / kappa))
+# the pattern of a species in a kind of survey, in words
+peaks <- function(p) {
+  paste0(
+    if (length(p$mu) == 1) "one peak at " else "peaks at ", paste(clock(p$mu), collapse = " and "),
+    if (length(p$mu) > 1 && diff(range(p$weight)) > 0) {
+      paste0(" (", paste(pct(p$weight), collapse = " and "), " of its detections)")
+    }
+  )
+}
+switch_at <- peek:::overlap_switch
+smooth <- peek:::overlap_smooth
+stopifnot(switch_at == 50, identical(sm$choice$smooth, smooth[["delta4"]]), sm$choice$floor == rule[["detections"]],
+          identical(iv$choice$interval, peek:::overlap_interval))
+
+colour_in <- "#1b6e8a"
+colour_out <- "#c4572b"
+```
+
+Every camera trap picture has a time on it. Over a season those times of day add up to a
+pattern: one species mostly at night, another at dawn and dusk. How far two
+species' patterns coincide matters to a conservation or restoration decision wherever being
+active at the same time is the question: a predator and its prey, a native species and one
+that displaces it, wildlife and the hours people use a trail. **Overlap** puts a number on it:
+100% where the two species are active at the same times of day, 0% where they never are.
+`pk_fit_overlap()` in the R package `peek` [@peek] estimates it from the two species' detection
+times, by the method of @ridout2009EstimatingOverlap with one change this article measures. It
+also returns **checks**: tests the package runs on every fit. Each asks one yes-or-no question
+about whether something looks wrong, and passes or fails. Their statistical name is
+**diagnostics**.
+
+```{r answer-guards, include = FALSE}
+far <- std[which.max(abs(std$bias)), ]
+cover_lo <- min(std$coverage)
+cover_hi <- max(std$coverage)
+std_flagged <- max(vapply(std$design, flag, numeric(1)))
+few <- row("few")
+hundred <- row("hundred")
+two_hundred <- row("two_hundred")
+same <- row("identical")
+sharp <- row("sharp_peaks")
+# an estimate's spread over the surveys of a kind
+spread <- function(r) r$mcse * sqrt(r$n)
+bar_pts <- round(100 * b$bar[["bias"]])
+stopifnot(
+  abs(far$bias) <= b$bar[["bias"]], cover_lo >= b$bar[["coverage"]], std_flagged == 0,
+  abs(100 * b$bar[["bias"]] - bar_pts) < 1e-9,
+  # few detections: every fit flagged, and the estimates three times as loose
+  flag("few") == 1, flag("few", "detections_a") == 1, spread(few) > 2.5 * spread(row("one_two_peaks")),
+  identical(f$few$a, f$one_two_peaks$a), identical(f$few$b, f$one_two_peaks$b), all(f$few$n == 25),
+  # below the floor at the top of the range: low, past the bar, and nothing flagged
+  identical(f$hundred$a, f$high_end$a), identical(f$two_hundred$b, f$high_end$b),
+  all(f$hundred$n == 100), all(f$two_hundred$n == 200),
+  hundred$bias < -b$bar[["bias"]], two_hundred$bias < -b$bar[["bias"]], hundred$bias < two_hundred$bias,
+  flag("hundred") == 0, flag("two_hundred") == 0,
+  # a truth of 100%: low, the interval almost never holds it, nothing flagged
+  same$truth == 1, same$bias < -0.05, same$coverage < 0.05, flag("identical") == 0,
+  rule[["detections"]] == 400, rule[["overlap_low"]] == 0.4, rule[["overlap_high"]] == 0.8, rule[["peaks"]] == 2
+)
+```
+
+**Does it find what was there?** To find out, surveys where the truth is known were simulated,
+`r reps` of each kind, and every one was fitted. The answer depends on the survey:
+
+- **On the `r number_words[nrow(std)]` kinds of survey the estimate was held to, it is right on
+  average.** Each meets a set of **conditions** on the survey: at least
+  `r say(rule[["detections"]])` detections of each species; a true overlap from
+  `r pct(rule[["overlap_low"]])` to `r pct(rule[["overlap_high"]])`; and, for each species, one
+  or two peaks of activity in the day, none narrower than about
+  `r round(half_width(rule[["kappa"]]))` hours. The estimates average `r pct(far$mean, 1)` at
+  their farthest, where the truth is `r pct(far$truth, 1)`. The intervals, built to hold the
+  truth in 95% of surveys, hold it in `r pct(cover_lo)` to `r pct(cover_hi)`.
+- **The other surveys tried show where it goes wrong.** With `r f$few$n[1]` detections of each
+  species the estimates are about `r round(spread(few) / spread(row("one_two_peaks")))` times
+  as scattered from one survey to the next. With `r f$hundred$n[1]` or `r f$two_hundred$n[1]`
+  detections of each, and two species whose patterns nearly coincide, they average
+  `r pct(hundred$mean, 1)` and `r pct(two_hundred$mean, 1)` where the truth is
+  `r pct(hundred$truth, 1)`. And where two species have the same pattern, so the truth is 100%,
+  they average `r pct(same$mean, 1)` at `r f$identical$n[1]` detections of each, and the
+  interval holds the truth in `r pct(same$coverage, 1)` of surveys.
+- **The checks flag the first and not the others.** A fit with fewer than `r switch_at`
+  detections of either species is flagged. No check can see an estimate that runs low because
+  the truth is high. A fit can pass every check and still be off.
+
+The figure below sets each estimate beside its truth, for the `r number_words[length(labels)]`
+kinds of survey in the two tables of surveys that meet the conditions and surveys that miss
+one.
+
+```{r fig-estimates, echo = FALSE, fig.height = 4.6, fig.cap = fig_cap}
+est <- s
+in_range <- "the conditions above"
+out_range <- "the other surveys tried"
+est$range <- ifelse(est$kind == "standard", in_range, out_range)
+est$y <- as.numeric(est$survey)
+marks <- c("Truth", "Average estimate")
+fig_marks <- rbind(
+  data.frame(est[c("y", "range")], value = est$truth, mark = marks[1]),
+  data.frame(est[c("y", "range")], value = est$mean, mark = marks[2])
+)
+fig_marks$mark <- factor(fig_marks$mark, marks)
+stopifnot(all(est$mean > 0), all(est$mean < 1), all(est$truth > 0), all(est$truth <= 1))
+fig_cap <- paste0(
+  "Each estimate of overlap beside its truth, for each kind of survey: the open circle is the truth and the ",
+  "filled dot the average estimate over ", reps, " simulated surveys, and the line joins them. The longer the ",
+  "line, the farther the estimates land from the truth on average. Blue marks are the kinds of survey that ",
+  "meet the conditions in the answer. Red marks are the other surveys tried. \"How close does it come?\" and ",
+  "\"Where does it break?\" describe each kind."
+)
+ggplot(fig_marks, aes(x = value, y = y, colour = range)) +
+  geom_segment(data = est, aes(x = truth, xend = mean, yend = y), linewidth = 0.8, alpha = 0.6) +
+  geom_point(aes(shape = mark, size = mark), stroke = 1.1) +
+  scale_size_manual(values = stats::setNames(c(4, 1.8), marks), name = NULL, guide = guide_legend(order = 1)) +
+  scale_shape_manual(values = stats::setNames(c(1, 16), marks), name = NULL, guide = guide_legend(order = 1)) +
+  scale_colour_manual(
+    values = stats::setNames(c(colour_in, colour_out), c(in_range, out_range)), name = NULL,
+    guide = guide_legend(nrow = 2, order = 2)
+  ) +
+  scale_x_continuous(labels = function(x) paste0(100 * x, "%"), limits = c(0, 1), breaks = seq(0, 1, 0.25)) +
+  scale_y_continuous(breaks = seq_along(levels(est$survey)), labels = levels(est$survey)) +
+  labs(x = "Overlap", y = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(
+    legend.position = "bottom", legend.box = "vertical", panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_blank()
+  )
+```
+
+## What does it estimate?
+
+Four words carry the rest of this article.
+
+- **A detection** is one record of a species at a known time, such as one camera trap event.
+- **A time of day** is where a detection falls on the 24-hour clock, whatever the date. The
+  clock is a circle: 23:00 and 01:00 are two hours apart.
+- **An activity pattern** is how a species' detections are spread round that clock: the share
+  of its activity that falls at each time of day. Its statistical name is a **density**.
+- **Overlap** is the share of the two species' activity that falls at the same times of day:
+  the area under the lower of the two patterns at every time. It is 100% where the patterns
+  are the same and 0% where the species are never active at the same time. Its statistical
+  name is the **coefficient of overlapping** [@ridout2009EstimatingOverlap].
+
+This article writes overlap as a percent and times of day as hours. The code writes a decimal,
+so 60% is `0.6`, and a time of day as an angle in radians, where a whole day is `2 * pi`:
+06:00 is `2 * pi * 6 / 24`.
+
+```{r estimate-guards, include = FALSE}
+stopifnot(smooth[["delta1"]] == 1.25, smooth[["delta4"]] == 1.5, formals(pk_fit_overlap)$nboot == 999)
+```
+
+The estimate is made in two steps. First each species' pattern is drawn from its detections:
+every detection is spread into a small hump on the clock, and the humps are added up. The
+method is called a **kernel density estimate**. How wide the hump is decides how smooth the
+pattern comes out, and it is set from the detections themselves, by a rule for data on a circle
+[@taylor2008AutomaticBandwidth] as @ridout2009EstimatingOverlap apply it. Then the overlap of
+the two drawn patterns is read off. With fewer than `r switch_at` detections of either species
+it is the area the two patterns share. With `r switch_at` or more of each it is read at the
+detections themselves: how high the other species' pattern is, at the times this species was
+detected, against its own. @ridout2009EstimatingOverlap found the first better for small
+samples and the second for large, without giving a count; `r switch_at` is the count the
+`overlap` package gives [@overlap].
+
+One thing differs from the paper. For the estimate read at the detections, the humps here are
+narrower than the rule makes them: the rule's measure of narrowness is multiplied by
+`r smooth[["delta4"]]`, where the paper uses it as it is. "Why is the smoothing not the
+paper's?" below has the measurement that set it.
+
+The estimate takes three things as given:
+
+- each detection is its own event, so a burst of pictures of one animal has been counted once;
+- a species has one pattern over the places and dates the detections come from. Pooling places
+  where its pattern differs makes two species look more alike than they are at any one place
+  [@ridout2009EstimatingOverlap];
+- the times of day are the ones that matter to the animals. Sunrise moves through the year, and
+  this article takes the times as they are given.
+
+Unlike the other estimates in this package, there is no model behind this one: nothing says how
+the detections arose, so nothing is fitted to them and nothing can be checked against them.
+What can be asked is how the estimate behaves over many surveys where the truth is known, which
+is what the rest of this article does. @gelman2013BayesianData [p. 96] find that the less
+satisfactory way to judge a method, beside building a model and checking it against the data.
+It is the only way an estimate of this kind allows.
+
+## What does one survey look like?
+
+The data are two lists of times of day, one for each species. `pk_sim_overlap()` draws them for
+a survey where the truth is known. Here one species is active around midnight and the other at
+dawn and dusk, with `r f$one_two_peaks$n[1]` detections of each. These are the first six
+detections of each species, as hours of the day:
+
+```{r example-sim}
+night <- list(mu = 0, kappa = 2)
+dusk <- list(mu = 2 * pi * c(5, 19) / 24, kappa = c(3, 3), weight = c(0.5, 0.5))
+set.seed(12)
+y <- pk_sim_overlap(n_a = 400, n_b = 400, a = night, b = dusk)
+round(head(y$a) * 24 / (2 * pi), 1)
+round(head(y$b) * 24 / (2 * pi), 1)
+```
+
+```{r example-guards, include = FALSE}
+truth <- attr(y, "truth")
+by_hour <- function(x) tabulate(floor(hour(x)) + 1L, 24)
+counts <- data.frame(
+  hour = rep(0:23, 2), species = rep(c("Species a: active at night", "Species b: active at dawn and dusk"), each = 24),
+  n = c(by_hour(y$a), by_hour(y$b))
+)
+night_a <- sum(by_hour(y$a)[c(22:24, 1:3)])
+night_b <- sum(by_hour(y$b)[c(22:24, 1:3)])
+stopifnot(
+  identical(lengths(y), c(a = 400L, b = 400L)), identical(truth$a[c("mu", "kappa")], f$one_two_peaks$a[c("mu", "kappa")]),
+  identical(truth$b, f$one_two_peaks$b), abs(truth$overlap - row("one_two_peaks")$truth) < 1e-12,
+  night_a > 2 * night_b, sum(counts$n) == 800
+)
+```
+
+Of species a's `r length(y$a)` detections, `r night_a` fall in the six hours around midnight;
+of species b's, `r night_b`. The two patterns the detections were drawn from overlap by
+`r pct(truth$overlap, 1)`, and the figure below counts the detections of each species by the
+hour.
+
+```{r fig-survey, echo = FALSE, fig.height = 4, fig.cap = fig_cap}
+fig_cap <- paste0(
+  "The detections of one simulated survey by hour of the day, ", length(y$a), " of each species. Species a's ",
+  "pattern has one peak at midnight; species b's has peaks at ", paste(clock(truth$b$mu), collapse = " and "), "."
+)
+ggplot(counts, aes(x = hour + 0.5, y = n)) +
+  geom_col(width = 0.9, fill = "#12394a") +
+  facet_wrap(~species, ncol = 1) +
+  scale_x_continuous(breaks = seq(0, 24, 6), labels = sprintf("%02d:00", seq(0, 24, 6) %% 24), limits = c(0, 24)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+  labs(x = "Time of day", y = "Detections") +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        strip.text = element_text(hjust = 0, face = "bold"))
+```
+
+The fit takes the two lists of times and nothing else:
+
+```{r example-fit}
+set.seed(13)
+fit <- pk_fit_overlap(y$a, y$b)
+fit$estimates
+```
+
+```{r fit-guards, include = FALSE}
+est1 <- fit$estimates
+d <- fit$diagnostics
+dens <- fit$fitted$density
+true_dens <- data.frame(
+  time = dens$time, a = peek:::overlap_density(dens$time, truth$a), b = peek:::overlap_density(dens$time, truth$b)
+)
+stopifnot(
+  est1$parameter == "overlap", est1$lower < truth$overlap, truth$overlap < est1$upper,
+  abs(est1$estimate - truth$overlap) < 0.06, fit$fitted$estimator == "delta4", fit$n[["resamples"]] == 999,
+  nrow(d) == 6, sum(is.na(d$pass)) == 4, all(d$pass[!is.na(d$pass)]),
+  # the draws sit below the estimate here, as the paragraph on the interval says they mostly do
+  mean(fit$fitted$resamples) < est1$estimate,
+  # the patterns drawn in the figure are the ones the truth was computed from, on a coarser grid
+  abs(sum(pmin(true_dens$a, true_dens$b)) * 2 * pi / nrow(true_dens) - truth$overlap) < 1e-3
+)
+```
+
+The row is the estimate of overlap, `r pct(est1$estimate, 1)` here where the truth is
+`r pct(truth$overlap, 1)`; its standard error, how much the estimate would move from one
+survey to the next; and the two ends of its 95% confidence interval, which is built to hold
+the truth in 95% of surveys and here runs from `r pct(est1$lower, 1)` to `r pct(est1$upper, 1)`.
+Both come from a **bootstrap**: each species' detections are drawn again from themselves, with
+some repeated and some left out, `r fit$n[["resamples"]]` times, and the overlap is estimated
+from each draw. The standard error is how much those estimates vary. The interval runs between
+the values that cut off the lowest and highest 2.5% of them, moved by how far their average
+sits from the estimate itself. A draw that repeats detections makes the two patterns look less
+alike than the data do, so the draws mostly sit a little below the estimate, and the move takes
+that out. "Which interval?" below has the measurement behind that choice. The draws are random, so
+the interval changes a little from one run to the next unless `set.seed()` is called first.
+
+```{r fig-fit, echo = FALSE, fig.height = 4.2, fig.cap = fig_cap}
+kinds <- c("The truth", "The estimate")
+long <- function(x, kind) {
+  rbind(
+    data.frame(time = hour(x$time), density = x$a, species = "Species a", kind = kind),
+    data.frame(time = hour(x$time), density = x$b, species = "Species b", kind = kind)
+  )
+}
+# the curve is closed at 24:00 with its value at 00:00
+closed <- function(x) rbind(x, transform(x[1, ], time = 2 * pi))
+curves <- rbind(long(closed(true_dens), kinds[1]), long(closed(dens), kinds[2]))
+curves$kind <- factor(curves$kind, kinds)
+# a pattern as a share of the day's activity in each hour
+curves$density <- curves$density * 2 * pi / 24
+shared_area <- sum(pmin(dens$a, dens$b)) * 2 * pi / nrow(dens)
+stopifnot(abs(shared_area - est1$estimate) < 0.03)
+shared <- closed(dens)
+shared <- data.frame(time = hour(shared$time), density = pmin(shared$a, shared$b) * 2 * pi / 24)
+fig_cap <- paste0(
+  "The two species' activity patterns for the survey above: the pale lines are the patterns the detections ",
+  "were drawn from, and the dark lines the patterns estimated from them. The shaded area is what the two ",
+  "estimated patterns share, ", pct(shared_area, 1), " of each species' activity. The estimate of overlap is ",
+  "read at the detections and not off that area, and is ", pct(est1$estimate, 1), ", where the truth is ",
+  pct(truth$overlap, 1), " and the 95% interval runs from ", pct(est1$lower, 1), " to ", pct(est1$upper, 1), "."
+)
+ggplot(curves, aes(x = time, y = density)) +
+  geom_area(data = shared, fill = "grey80") +
+  geom_line(aes(colour = kind, linewidth = kind, group = interaction(species, kind))) +
+  annotate("text", x = c(2.4, 5), y = max(curves$density) * c(0.9, 0.72), label = c("a", "b"),
+           fontface = "bold", colour = "#12394a") +
+  scale_colour_manual(values = stats::setNames(c("#7fb3c8", "#12394a"), kinds), name = NULL) +
+  scale_linewidth_manual(values = stats::setNames(c(1.6, 0.7), kinds), name = NULL) +
+  scale_x_continuous(breaks = seq(0, 24, 6), labels = sprintf("%02d:00", seq(0, 24, 6) %% 24)) +
+  scale_y_continuous(labels = function(x) paste0(100 * x, "%"), expand = expansion(mult = c(0, 0.05))) +
+  labs(x = "Time of day", y = "Share of the day's activity in an hour") +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank())
+```
+
+The checks come back with the fit, in `fit$diagnostics`. Each asks one question:
+
+```{r table-checks, echo = FALSE}
+asks <- c(
+  optimiser = "Did the search for the best-fitting values finish?",
+  hessian = "Do the data pin the estimate down, or would very different values fit as well?",
+  standard_errors = "Could an uncertainty be worked out for every fitted value?",
+  detections_a = paste("Are there at least", switch_at, "detections of species a?"),
+  detections_b = paste("Are there at least", switch_at, "detections of species b?"),
+  gof = "Do the data look like data this model could have produced?"
+)
+stopifnot(identical(d$check, names(asks)), all(is.na(d$parameter)))
+knitr::kable(
+  data.frame(check = paste0("`", d$check, "`"), asks = unname(asks),
+             passed = ifelse(is.na(d$pass), "not run", ifelse(d$pass, "yes", "no"))),
+  col.names = c("Check", "What it asks", "Passed"), align = "llc",
+  caption = "The six checks returned with the example's fit."
+)
+```
+
+Four of the six are not run, and each says why in its row. The first three ask about a search
+for best-fitting values, and this estimate is computed from the detections with no search. The
+last asks whether the data look like data the fitted model would produce, and there is no model
+to produce any. That leaves the two counts of detections, which pass here. A pass means the
+check found nothing against its limit. It does not show that an estimate is right: "Where does
+it break?" has surveys that pass both and still run low.
+
+## How close does it come?
+
+One survey says little about a method. To see how close the estimates come in general, each
+kind of survey in the two tables of surveys below, those that meet the conditions and those
+that miss one, was simulated `r reps` times from known patterns and fitted each time, with
+`r f$one_two_peaks$resamples` bootstrap draws a fit. Two numbers
+summarise the result [@morris2019UsingSimulation]:
+
+- **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
+  little high or a little low by chance. Over `r reps` surveys the chance cancels, and what is
+  left is the method leaning one way. The tables below put the truth and the average estimate
+  side by side, so the bias is the distance between them.
+- **Coverage** is the share of surveys whose 95% interval holds the truth. It should be near
+  95%. Well below that, the intervals claim more certainty than the data give; well above, they
+  are wider than they need to be.
+
+```{r range-guards, include = FALSE}
+ex <- row("one_two_peaks")$truth
+top <- row("high_end")
+stopifnot(abs(ex - 0.5155) < 1e-3, top$truth > 0.79, top$truth < rule[["overlap_high"]], rule[["kappa"]] == 5)
+```
+
+The conditions in the answer above are a rule about the survey:
+
+- at least `r say(rule[["detections"]])` detections of each species;
+- a true overlap from `r pct(rule[["overlap_low"]])` to `r pct(rule[["overlap_high"]])`;
+- for each species, one or two peaks of activity in the day, none narrower than about
+  `r round(half_width(rule[["kappa"]]))` hours across at half its height.
+
+The range of overlap and the limits on the peaks were set before any result was seen. The
+number of detections was not known then: it came out of the measurement in "Why is the
+smoothing not the paper's?", by a rule written before that measurement was made.
+
+The surveys in the table below meet those conditions, and each is held to two bars. The average
+estimate must sit within `r bar_pts` **percentage points** of the truth, a difference measured
+on the 0–100% scale: where the truth is `r pct(ex, 1)` it must fall from
+`r pct(ex - b$bar[["bias"]], 1)` to `r pct(ex + b$bar[["bias"]], 1)`. That is not `r bar_pts`%
+of the truth, which at `r pct(ex, 1)` would be `r pct(ex * (1 - b$bar[["bias"]]), 1)` to
+`r pct(ex * (1 + b$bar[["bias"]]), 1)`. And coverage must be at least
+`r pct(b$bar[["coverage"]])`.
+
+```{r table-standard, echo = FALSE}
+words <- function(design, lead) {
+  x <- f[[design]]
+  sprintf(
+    "%s: %s detections of species a, %s; %s of species b, %s", lead, say(x$n[1]), peaks(x$a), say(x$n[2]),
+    peaks(x$b)
+  )
+}
+design_words <- c(
+  one_two_peaks = words("one_two_peaks", "One peak against two"),
+  shifted = words("shifted", "One peak each, three hours apart"),
+  unequal = words("unequal", "Twice the detections of one species"),
+  high_end = words("high_end", "Two peaks each, high overlap")
+)
+stopifnot(identical(names(design_words), std$design))
+tab <- data.frame(
+  survey = unname(design_words[std$design]), truth = pct(std$truth, 1), average = pct(std$mean, 1),
+  coverage = pct(std$coverage, 1)
+)
+knitr::kable(
+  tab, row.names = FALSE, col.names = c("Survey", "True overlap", "Average estimate", "Coverage"), align = "lrrr",
+  caption = paste0("Surveys that meet the conditions, each simulated ", reps, " times.")
+)
+```
+
+```{r standard-prose-guards, include = FALSE}
+high <- std[std$bias > 0, ]
+stopifnot(all(std$meets_bar), std_flagged == 0, nrow(high) == 3, top$bias < 0, all(high$truth < 0.7))
+# how far inside the coverage bar the nearest row is, in its own Monte Carlo standard errors
+cover_margin <- min((std$coverage - b$bar[["coverage"]]) / sqrt(std$coverage * (1 - std$coverage) / std$n))
+narrow <- if (cover_margin < 2) "narrowly" else "clearly"
+check_iv <- iv$check[iv$check$interval == iv$choice$interval, ]
+at_200 <- iv$table[iv$table$design == check_iv$design & iv$table$interval == iv$choice$interval, ]
+# the two are of different surveys: how far apart they are, in standard errors of their difference
+draws_apart <- (check_iv$coverage - at_200$coverage) / sqrt(check_iv$mcse^2 + at_200$mcse^2)
+stopifnot(
+  cover_margin > 0, check_iv$resamples == 999, at_200$resamples == 200, check_iv$design == "one_two_peaks",
+  check_iv$coverage >= b$bar[["coverage"]], abs(draws_apart) < 2
+)
+```
+
+Every row meets both bars, and none of the fits behind the table came back with a failed check.
+The estimate leans up where the two patterns differ most and down where they nearly coincide:
+the three surveys with a true overlap below 70% average a little above it, and the one near
+80% a little below. Coverage clears its bar `r narrow`: the lowest row is `r pct(cover_lo, 1)`.
+A fit was given `r f$one_two_peaks$resamples` draws here, to keep `r reps` fits of each survey
+affordable, where a fit draws `r check_iv$resamples` unless told otherwise. To see that the
+coverage is not a matter of `r at_200$resamples` draws, the first survey in the table was run
+again with `r check_iv$resamples`: the interval held the truth in
+`r pct(check_iv$coverage, 1)` of those fits, against `r pct(at_200$coverage, 1)` of another
+set of surveys at `r at_200$resamples`. The two are different surveys, and their difference
+is `r sprintf("%.1f", abs(draws_apart))` times its standard error, short of the 2 that would
+set it apart from chance: this says the interval holds at the larger number, and does not
+show that more draws help.
+
+### Why is the smoothing not the paper's?
+
+```{r smoothing-guards, include = FALSE}
+w <- sm$worst
+pairs_in <- unique(sm$pairs[sm$pairs$in_range, c("a", "b")])
+pairs_all <- unique(sm$pairs[c("a", "b")])
+cell <- function(size, smooth) {
+  out <- w[w$size == size & w$smooth == smooth, ]
+  stopifnot(nrow(out) == 1)
+  out
+}
+paper <- w[w$smooth == 1, ]
+chosen <- cell(sm$choice$floor, sm$choice$smooth)
+# the values of c inside the bar from the floor up, and how clear the chosen one is of the next
+inside_c <- sm$choice$scores
+next_c <- inside_c[inside_c$smooth != sm$choice$smooth, ]
+next_c <- next_c[which.min(next_c$worst), ]
+# the rule calls two a tie where their worst pairs are within twice the larger of their Monte
+# Carlo standard errors: how far past that line the next one is, in that standard error
+tie_unit <- max(next_c$mcse, sm$choice$mcse)
+tie_clear <- (next_c$worst - sm$choice$worst - 2 * tie_unit) / tie_unit
+at_200_chosen <- cell(200, sm$choice$smooth)
+# the pairs at 200 detections and the chosen smoothing, in range, that are inside the bar
+rows_200 <- sm$pairs[sm$pairs$in_range & sm$pairs$size == 200 & sm$pairs$smooth == sm$choice$smooth, ]
+outside_200 <- rows_200[abs(rows_200$bias) + 2 * rows_200$mcse > sm$bar[["bias"]], ]
+stopifnot(
+  nrow(pairs_all) == 45, nrow(pairs_in) == 25, identical(sm$facts$sizes, c(100, 200, 400)),
+  identical(sm$facts$smooth, c(1, 1.25, 1.5, 2)), !any(paper$inside), chosen$inside,
+  sm$choice$smooth == 1.5, sm$choice$floor == 400, !any(w$inside[w$size < 400]),
+  all(paper$worst > sm$bar[["bias"]]), nrow(outside_200) == 1, outside_200$bias < 0, outside_200$truth > 0.79,
+  identical(sm$bar, b$bar), sm$facts$reps == 1000, nrow(inside_c) == 3, nrow(next_c) == 1,
+  # the sentence says the choice was narrow: a run that puts it clear, or ties it, stops here
+  tie_clear > 0, tie_clear < 2,
+  # the pair outside the bar at 200 detections has two peaks for each species
+  all(lengths(lapply(c(outside_200$a, outside_200$b), function(k) sm$facts$patterns[[k]]$mu)) == 2),
+  # narrower humps lower the pair the paper's smoothing puts highest, at every size
+  all(vapply(sm$facts$sizes, function(n) {
+    top <- sm$pairs[sm$pairs$in_range & sm$pairs$size == n & sm$pairs$smooth == 1, ]
+    top <- top[which.max(top$bias), ]
+    same <- sm$pairs[sm$pairs$size == n & sm$pairs$a == top$a & sm$pairs$b == top$b, ]
+    all(diff(same$bias[order(same$smooth)]) < 0)
+  }, logical(1))),
+  next_c$smooth == 1.25, abs(next_c$smooth - 1) < abs(sm$choice$smooth - 1),
+  # at the paper's smoothing the worst pair is low at 100 detections and high at 200 and 400
+  paper$bias[paper$size == 100] < 0, all(paper$bias[paper$size > 100] > 0), all(w$bias[w$size == 100] < 0),
+  # and at 400 it is past the bar by less than two of its Monte Carlo standard errors
+  (paper$worst[paper$size == 400] - sm$bar[["bias"]]) / paper$mcse[paper$size == 400] < 2
+)
+worst_tab <- data.frame(
+  size = format(sm$facts$sizes, big.mark = ","),
+  t(vapply(sm$facts$sizes, function(n) {
+    vapply(sm$facts$smooth, function(k) sprintf("%.1f", 100 * cell(n, k)$worst), "")
+  }, character(length(sm$facts$smooth))))
+)
+```
+
+With the smoothing as @ridout2009EstimatingOverlap set it, the estimate here is the one the
+`overlap` package gives [@overlap], and the pattern it draws is the one the `activity` package
+draws [@activity]. (Once there are more than 140 detections in all, `overlap` reads the
+patterns off 128 times of day, where this package reads them at each detection, and the two
+numbers then differ a little: in the fourth decimal for patterns like those above, and in the
+third for sharp peaks.) It also misses the bar above. To see by how much, and what would not,
+`r nrow(pairs_all)` pairs of patterns were simulated, `r say(sm$facts$reps)` surveys of each at
+`r say(sm$facts$sizes[1])`, `r say(sm$facts$sizes[2])` and `r say(sm$facts$sizes[3])` detections
+of each species, and every survey was estimated four times, with the humps left as the rule
+makes them and made narrower by three amounts. The table gives, for the `r nrow(pairs_in)` pairs
+whose true overlap is from `r pct(sm$facts$range[1])` to `r pct(sm$facts$range[2])`, how far
+the worst pair's average estimate sat from its truth.
+
+```{r table-smoothing, echo = FALSE}
+knitr::kable(
+  worst_tab, row.names = FALSE,
+  col.names = c("Detections of each species", "The paper's", paste(sm$facts$smooth[-1], "times")),
+  align = "rrrrr",
+  caption = paste0(
+    "How far the average estimate sat from the truth for the pair of patterns where it sat farthest, in ",
+    "percentage points, by the number of detections and by how many times the rule's measure of narrowness ",
+    "was multiplied: the paper's leaves it as it is."
+  )
+)
+```
+
+At the paper's smoothing the worst pair is more than `r bar_pts` percentage points off at every
+number of detections tried, though at `r say(max(sm$facts$sizes))` only just. At
+`r say(sm$facts$sizes[2])` and `r say(sm$facts$sizes[3])` detections it is a pair the estimate
+puts too high: the patterns come out too smooth, which makes two different species look more
+alike than they are. Narrower humps bring that down, and push the estimate low where the true
+overlap is high, since rougher patterns look less alike. At `r say(sm$facts$sizes[1])`
+detections the worst pair is one of those, low at every smoothing tried. The smoothing was
+chosen by a rule written before these surveys were run, and read on the `r nrow(pairs_in)`
+pairs of the table alone: the smallest number of detections at which some smoothing puts every
+one of them within the bar, by twice the uncertainty of the simulation, there and at every
+larger number run; and, of the smoothings that do, the one whose worst pair is nearest its
+truth, a near tie going to the one nearest the paper's. It gave `r say(sm$choice$floor)`
+detections, where `r number_words[nrow(inside_c)]` of the four smoothings put all
+`r nrow(pairs_in)` within the bar, and of those `r sm$choice$smooth`, whose worst pair is
+`r sprintf("%.1f", 100 * chosen$worst)` points off. That choice was made narrowly: the next,
+`r next_c$smooth`, has a worst pair `r sprintf("%.1f", 100 * next_c$worst)` points off, just
+past what the rule counts as a tie, and a tie would have gone to `r next_c$smooth` as the
+nearer the paper's. At `r say(at_200_chosen$size)` detections and the same smoothing,
+`r nrow(rows_200) - nrow(outside_200)` of the `r nrow(rows_200)` pairs are within the bar and
+one is not: two species with two peaks each and a true overlap of
+`r pct(outside_200$truth, 1)`, whose estimates average `r pct(outside_200$mean, 1)`.
+
+So with `r switch_at` or more detections of each species, this package's estimate is not the
+number the `overlap` package gives for the same estimator by default. That package gives it,
+but for the difference its grid makes, with `adjust = 1 / 1.5`.
+
+### Which interval?
+
+```{r interval-guards, include = FALSE}
+it <- iv$table
+kinds_iv <- c(percentile = "The values that cut off the lowest and highest 2.5% of the draws",
+              basic = "Those values, reflected about the estimate",
+              moved = "Those values, moved by how far the draws' average sits from the estimate")
+lowest <- vapply(names(kinds_iv), function(k) min(it$coverage[it$interval == k]), numeric(1))
+highest <- vapply(names(kinds_iv), function(k) max(it$coverage[it$interval == k]), numeric(1))
+stopifnot(
+  identical(unique(it$interval), names(kinds_iv)), identical(unique(it$design), std$design),
+  iv$choice$interval == "moved", lowest[["moved"]] >= iv$bar[["coverage"]],
+  lowest[["percentile"]] < iv$bar[["coverage"]], lowest[["basic"]] < iv$bar[["coverage"]],
+  it$design[it$interval == "percentile"][which.min(it$coverage[it$interval == "percentile"])] == "high_end",
+  all(it$reps == iv$facts$reps)
+)
+iv_margin <- (iv$choice$coverage - iv$bar[["coverage"]]) / iv$choice$mcse
+# the reflected interval's misses, each in its own Monte Carlo standard errors below the bar
+basic_miss <- it[it$interval == "basic" & it$coverage < iv$bar[["coverage"]], ]
+basic_short <- (iv$bar[["coverage"]] - basic_miss$coverage) / basic_miss$mcse
+# the sentences below say both were narrow: a run that puts either clear stops here
+stopifnot(iv_margin < 2, nrow(basic_miss) == 2, all(basic_short < 2))
+```
+
+A bootstrap's draws can be turned into an interval in more than one way, and three were tried
+on the four kinds of survey that meet the conditions, in a run of `r say(iv$facts$reps)`
+surveys of each, separate from the one behind their table. The rule for choosing was written first: the interval
+whose lowest coverage over the four is highest, among those that reach
+`r pct(iv$bar[["coverage"]])` on every one.
+
+```{r table-interval, echo = FALSE}
+knitr::kable(
+  data.frame(interval = unname(kinds_iv), lowest = pct(lowest, 1), highest = pct(highest, 1)),
+  row.names = FALSE, col.names = c("The interval", "Lowest coverage", "Highest coverage"), align = "lrr",
+  caption = paste0(
+    "The coverage of three intervals taken from the same bootstrap draws, over the four kinds of survey that ",
+    "meet the conditions: the lowest and the highest of the four."
+  )
+)
+```
+
+Only the last reaches `r pct(iv$bar[["coverage"]])` on all four, narrowly, and it is the
+one a fit reports. The second misses it on `r number_words[nrow(basic_miss)]` of the four,
+narrowly too, so the choice between those two could go the other way on other
+surveys. The first falls to `r pct(lowest[["percentile"]], 1)` on the survey near the top of
+the range, where the estimate leans low.
+
+## Where does it break?
+
+```{r hard-guards, include = FALSE}
+stopifnot(
+  flag("sharp_peaks") == 0, abs(sharp$bias) <= b$bar[["bias"]], sharp$coverage >= b$bar[["coverage"]],
+  max(f$sharp_peaks$b$kappa) > rule[["kappa"]],
+  sharp$truth < rule[["overlap_low"]], few$coverage >= 0.85, hundred$coverage < b$bar[["coverage"]]
+)
+```
+
+Each row below is a survey that misses at least one of the conditions.
+
+```{r table-hard, echo = FALSE}
+hard_words <- c(
+  few = words("few", "Few detections"),
+  hundred = words("hundred", "A hundred detections, high overlap"),
+  two_hundred = words("two_hundred", "Two hundred detections, high overlap"),
+  sharp_peaks = sprintf(
+    "Sharp peaks: %s detections of each; species b's two peaks about %.1f hours across",
+    say(f$sharp_peaks$n[1]), half_width(max(f$sharp_peaks$b$kappa))
+  ),
+  identical = sprintf("The same pattern twice: %s detections of each, both with %s", say(f$identical$n[1]),
+                      peaks(f$identical$a))
+)
+stopifnot(identical(names(hard_words), hard$design))
+hard_tab <- data.frame(
+  survey = unname(hard_words[hard$design]), truth = pct(hard$truth, 1), average = pct(hard$mean, 1),
+  coverage = pct(hard$coverage, 1), flagged = pct(vapply(hard$design, flag, numeric(1)))
+)
+knitr::kable(
+  hard_tab, row.names = FALSE,
+  col.names = c("Survey", "True overlap", "Average estimate", "Coverage", "Fits with a failed check"),
+  align = "lrrrr",
+  caption = paste0("Surveys that miss a condition, each simulated ", reps, " times.")
+)
+```
+
+- **Few detections.** With `r f$few$n[1]` detections of each species the estimates average
+  `r pct(few$mean, 1)` where the truth is `r pct(few$truth, 1)`, and one survey's estimate can
+  be far from either: from survey to survey the estimates vary
+  by about `r sprintf("%.0f", 100 * spread(few))` percentage points (their standard deviation),
+  against `r sprintf("%.0f", 100 * spread(row("one_two_peaks")))` at
+  `r f$one_two_peaks$n[1]` detections of the same two patterns. Every one of these fits is
+  flagged by the counts of detections.
+- **A hundred or two hundred detections, high overlap.** These are the two patterns of the
+  last row of the table of surveys that meet the conditions, with fewer detections. The
+  estimate leans low by more the fewer there are: it averages `r pct(hundred$mean, 1)` at
+  `r f$hundred$n[1]` detections of each and `r pct(two_hundred$mean, 1)` at
+  `r f$two_hundred$n[1]`, where the truth is `r pct(hundred$truth, 1)`. No check flags
+  either. Not every pair of patterns does this at these numbers: in the measurement of the
+  smoothing above, `r nrow(rows_200) - nrow(outside_200)` of the `r nrow(rows_200)` pairs with a
+  true overlap from `r pct(sm$facts$range[1])` to `r pct(sm$facts$range[2])` were within the bar
+  at `r say(at_200_chosen$size)` detections.
+- **Sharp peaks.** Peaks narrower than the conditions allow did no harm here: the humps are
+  made as narrow as the detections call for, and the estimate averages `r pct(sharp$mean, 1)`
+  where the truth is `r pct(sharp$truth, 1)`.
+- **The same pattern twice.** Two samples from one pattern never look quite the same, so the
+  estimate of an overlap that is truly 100% falls below it, and averages
+  `r pct(same$mean, 1)`. The interval holds 100% in `r pct(same$coverage, 1)` of surveys. No
+  check can flag it: nothing about the estimate is wrong but the truth it is near. At
+  `r f$identical$n[1]` detections of each, an estimate near `r pct(same$mean)` with an interval
+  that stops short of 100% is what two species with the same pattern give.
+
+### What was not tried?
+
+```{r untried-guards, include = FALSE}
+stopifnot(min(sm$pairs$truth) < min(s$truth), min(s$truth) > 0.2, min(sm$pairs$truth) < 0.1)
+```
+
+Four things. No survey here has detections that come in bursts, one animal pictured many times.
+None pools places or seasons where a species' pattern differs. None has a species with three
+or more peaks of activity. And the interval was checked only on the
+`r number_words[length(labels)]` kinds of survey in the two tables, none of which has a true
+overlap below `r pct(min(s$truth), 0)`: the measurement of the smoothing went down to
+`r pct(min(sm$pairs$truth), 0)`, for the average estimate alone.
+
+## Data and software
+
+- **Data.** Every survey in this article is simulated by `pk_sim_overlap()`. The simulation
+  results were built on `r substr(b$built$date, 1, 10)`.
+- **Software.** The R package `peek` [@peek] and, for the figures,
+  [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2]. The estimate is checked in the
+  package's tests against `overlap` [@overlap], which gives the same number at the same
+  smoothing where it reads the patterns at each detection and one that differs in the third
+  or fourth decimal where it reads them off its grid, and against `activity` [@activity], which
+  draws the same pattern.
+
+To cite `peek`:
+
+```{r citation, echo = FALSE, comment = ""}
+print(citation("peek"), style = "text")
+```
+
+## References
+
+::: {#refs}
+:::

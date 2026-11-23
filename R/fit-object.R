@@ -7,11 +7,12 @@
 #                 a model that estimates a count adds rows on its own scale (removal's N)
 #   coefficients  one row per coefficient on the link scale
 #   vcov          the coefficients' covariance, named "<parameter>:<term>"; NULL if none exists
-#   loglik        the log-likelihood at the estimates
-#   aic           Akaike's information criterion, for comparing fits to the same data
+#   loglik        the log-likelihood at the estimates; NA for a model with no likelihood
+#   aic           Akaike's information criterion, for comparing fits to the same data; NA likewise
 #   n             what the fit was made from
 #   level         the level of every interval
-#   convergence   what the optimiser reported: code, messages, hessian
+#   convergence   what the optimiser reported: code, messages, hessian; or `none`, the reason
+#                 a fit has no optimiser, which makes its convergence rows "not run"
 #   designs       per parameter, the design matrix and what predict() needs to rebuild it
 #   fitted        per parameter, the fitted probability for every row of its design
 #   data          the data as fitted
@@ -138,16 +139,21 @@ state_checked <- function(table, fit) {
 #'   It does not say an estimate is sound: a survey too small for the model can pass every
 #'   check and still give an estimate that runs high.
 #' - `fit$loglik` and `fit$aic`: the log-likelihood and Akaike's information criterion, for
-#'   comparing fits of different formulas to the same data.
+#'   comparing fits of different formulas to the same data. A fit with no likelihood, such as
+#'   [pk_fit_overlap()]'s, has `NA` for both.
 #' - `fit$states`: a list with one table for each state the model cannot see and sums out,
 #'   such as whether a site holds the species. A table has one row per unit, with the
 #'   probability of the state given that unit's data (`estimate`) and its `se`, `lower` and
 #'   `upper`. A unit whose data settle its state has 1, with no uncertainty. Each model's page
 #'   says which tables it has.
 #'
-#' `predict()` returns the same kind of table for covariate values you choose.
+#' `predict()` returns the same kind of table for covariate values you choose, for a parameter
+#' that has a formula. A fit with none, such as [pk_fit_overlap()]'s, has nothing to predict,
+#' and `predict()` says so.
 #'
-#' Intervals are Wald intervals taken on the logit scale, so they stay inside 0 and 1. A
+#' The interval of a probability fitted by likelihood is a Wald interval taken on the logit
+#' scale, so it stays inside 0 and 1; a model that takes an interval another way says so on
+#' its own page. A
 #' standard error that could not be computed gives an estimate with no interval. So does an
 #' estimate the boundary check flags ([pk_diag_boundary()]): it comes back with `NA` for `se`,
 #' `lower` and `upper`, in `fit$estimates` and from `predict()`, because what a fit returns at
@@ -190,6 +196,12 @@ NULL
 #' @export
 predict.pk_fit <- function(object, newdata = NULL, parameter = NULL, level = object$level, ...) {
   parameters <- names(object$designs)
+  if (!length(parameters)) {
+    chk::abort_chk(
+      "A fit of model ", object$model, " has no parameter with a design, so there is nothing to predict: ",
+      "its estimates are in `fit$estimates`."
+    )
+  }
   if (is.null(parameter)) parameter <- parameters[1]
   chk::chk_string(parameter)
   if (!parameter %in% parameters) {

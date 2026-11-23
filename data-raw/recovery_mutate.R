@@ -21,9 +21,9 @@
 # that list is there for a reason said in research/recovery.md (how a fit prints, a seed
 # giving the same result twice, the naming scheme, DESCRIPTION), or it needs a row.
 #
-# A later model adds its rows to `mutations` (peek#13 and #14), as multi-scale occupancy
-# (peek#11) and removal (peek#12) did. The rows for the detection-record table and the steps after the read (peek#2)
-# follow the models'.
+# A later model adds its rows to `mutations` (peek#14), as multi-scale occupancy (peek#11),
+# removal (peek#12) and activity overlap (peek#13) did. The rows for the detection-record table
+# and the steps after the read (peek#2) follow the models'.
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -2308,6 +2308,691 @@ mutations <- list(
     file = "R/pk_history_build.R",
     edits = list(c("if (count && (replicate || !identical(visit, \"replicate\"))) {", "if (count && replicate) {")),
     tests = "pk_history_build"
+  ),
+  # ---- activity overlap (peek#13): the simulator, the estimator, the shared pieces, the designs
+  list(
+    id = "ovl-sim-wrap", what = "a time drawn past midnight left outside 0 to 2 pi",
+    file = "R/pk_sim_overlap.R",
+    edits = list(c(
+      "out <- out %% (2 * pi)",
+      "out <- out + 0"
+    )),
+    tests = "pk_sim_overlap"
+  ),
+  list(
+    id = "ovl-sim-one-side", what = "every draw put after its peak, none before",
+    file = "R/pk_sim_overlap.R",
+    edits = list(c(
+      "ifelse(u3[keep] > 0.5, angle, -angle) + mu",
+      "angle + mu"
+    )),
+    tests = "pk_sim_overlap"
+  ),
+  list(
+    id = "ovl-sim-accept-all", what = "the sampler's envelope drawn from with nothing rejected",
+    file = "R/pk_sim_overlap.R",
+    edits = list(c(
+      "keep <- k * (2 - k) - u2 > 0 | log(k / u2) + 1 - k >= 0",
+      "keep <- rep(TRUE, m)"
+    )),
+    tests = "pk_sim_overlap"
+  ),
+  list(
+    id = "ovl-sim-shares", what = "two peaks drawn in equal shares whatever their weights",
+    file = "R/pk_sim_overlap.R",
+    edits = list(c(
+      "sample.int(peaks, n, replace = TRUE, prob = pattern$weight)",
+      "sample.int(peaks, n, replace = TRUE)"
+    )),
+    tests = "pk_sim_overlap"
+  ),
+  list(
+    id = "ovl-sim-first-kappa", what = "every peak drawn at the first peak's concentration",
+    file = "R/pk_sim_overlap.R",
+    edits = list(c(
+      "overlap_rvm(sum(here), pattern$mu[j], pattern$kappa[j])",
+      "overlap_rvm(sum(here), pattern$mu[j], pattern$kappa[1])"
+    )),
+    tests = "pk_sim_overlap"
+  ),
+  list(
+    id = "ovl-truth-upper", what = "the true overlap less the whole area between the densities, not half",
+    file = "R/pk_sim_overlap.R",
+    edits = list(c(
+      "max(0, 1 - sum(abs(f - g)) * step / 2)",
+      "max(0, 1 - sum(abs(f - g)) * step)"
+    )),
+    tests = "pk_sim_overlap"
+  ),
+  list(
+    id = "ovl-truth-first-peak", what = "the true overlap computed from each pattern's first peak alone",
+    file = "R/pk_sim_overlap.R",
+    edits = list(c(
+      "for (j in seq_along(pattern$mu)) {\n    out <- out + pattern$weight[j] * overlap_dvm(x, pattern$mu[j], pattern$kappa[j])",
+      "for (j in 1) {\n    out <- out + overlap_dvm(x, pattern$mu[j], pattern$kappa[j])"
+    )),
+    tests = "pk_sim_overlap"
+  ),
+  list(
+    id = "ovl-truth-sharp", what = "a peak too sharp to integrate let through",
+    file = "R/pk_sim_overlap.R",
+    edits = list(c(
+      "if (!sums_to_one(f) || !sums_to_one(g)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_sim_overlap"
+  ),
+  list(
+    id = "ovl-sim-weight-sum", what = "shares that do not sum to 1 let through",
+    file = "R/pk_sim_overlap.R",
+    edits = list(c(
+      "abs(sum(weight) - 1) > 1e-8) {",
+      "FALSE) {"
+    )),
+    tests = "pk_sim_overlap"
+  ),
+  list(
+    id = "ovl-sim-truth-swapped", what = "the truth's two patterns given to the wrong species",
+    file = "R/pk_sim_overlap.R",
+    edits = list(c(
+      "attr(y, \"truth\") <- list(overlap = truth, a = a, b = b)",
+      "attr(y, \"truth\") <- list(overlap = truth, a = b, b = a)"
+    )),
+    tests = "pk_sim_overlap"
+  ),
+  list(
+    id = "ovl-sim-lengths", what = "species b drawn with species a's number of detections",
+    file = "R/pk_sim_overlap.R",
+    edits = list(c(
+      "b = overlap_draw(as.integer(round(n_b)), b)",
+      "b = overlap_draw(as.integer(round(n_a)), b)"
+    )),
+    tests = "pk_sim_overlap"
+  ),
+  list(
+    id = "ovl-switch-count", what = "the estimator changed at 60 detections, not 50",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "overlap_switch <- 50",
+      "overlap_switch <- 60"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-switch-larger", what = "the estimator chosen by the commoner species",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "if (min(n_a, n_b) >= overlap_switch) \"delta4\" else \"delta1\"",
+      "if (max(n_a, n_b) >= overlap_switch) \"delta4\" else \"delta1\""
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-smooth-paper", what = "estimator 4's kernel left at the paper's c",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "overlap_smooth <- c(delta1 = 1.25, delta4 = 1.5)",
+      "overlap_smooth <- c(delta1 = 1.25, delta4 = 1)"
+    )),
+    tests = "pk_fit_overlap|recovery-bundle"
+  ),
+  list(
+    id = "ovl-smooth-delta1", what = "estimator 1's kernel at Taylor's rule with no c",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "overlap_smooth <- c(delta1 = 1.25, delta4 = 1.5)",
+      "overlap_smooth <- c(delta1 = 1, delta4 = 1.5)"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-kappa-first", what = "the kernel's concentration from the first moment alone",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "b = overlap_nu(length(basis$at$b), max(kappa[first + 3L]), smooth)",
+      "b = overlap_nu(length(basis$at$b), kappa[4], smooth)"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-taylor-power", what = "Taylor's rule raised to one half",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "(4 * sqrt(pi) * besselI(kappa, 0, expon.scaled = TRUE)^2))^(2 / 5)",
+      "(4 * sqrt(pi) * besselI(kappa, 0, expon.scaled = TRUE)^2))^(1 / 2)"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-taylor-n", what = "Taylor's rule without the number of detections",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "nu <- (3 * n * kappa^2 *",
+      "nu <- (3 * kappa^2 *"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-series-short", what = "the density's series cut at three terms",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "max(3L, as.integer(ceiling(sqrt(2 * nu * 27.7))) + 2L)",
+      "3L"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-series-half", what = "the series' terms at half their size",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "a[k] <- 2 * overlap_a(nu[[which]], k)",
+      "a[k] <- overlap_a(nu[[which]], k)"
+    )),
+    tests = "pk_fit_overlap|recovery-overlap$"
+  ),
+  list(
+    id = "ovl-series-sine", what = "the sine terms multiplied by the cosines of the times",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "rbind(kernels$a$sin, kernels$b$sin) %*% basis$sin[[at]]",
+      "rbind(kernels$a$sin, kernels$b$sin) %*% basis$cos[[at]]"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-series-nu", what = "species b's concentration reported as species a's",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "list(cos = a * moments[[which]]$cos, sin = a * moments[[which]]$sin, nu = nu[[which]])",
+      "list(cos = a * moments[[which]]$cos, sin = a * moments[[which]]$sin, nu = nu[[1]])"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-delta1-upper", what = "estimator 1 summed under the higher density",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "sum(pmin(on_grid[\"a\", ], on_grid[\"b\", ]))",
+      "sum(pmax(on_grid[\"a\", ], on_grid[\"b\", ]))"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-delta4-uncapped", what = "estimator 4's ratio not capped at 1",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "ratio[ratio > 1] <- 1",
+      "ratio[ratio > 1e6] <- 1"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-delta4-one-species", what = "estimator 4 read at species a's detections alone",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "(share(weight_a, at_a[\"b\", ], at_a[\"a\", ]) + share(weight_b, at_b[\"a\", ], at_b[\"b\", ])) / 2",
+      "share(weight_a, at_a[\"b\", ], at_a[\"a\", ])"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-delta4-own", what = "estimator 4's ratio taken the wrong way up",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "(share(weight_a, at_a[\"b\", ], at_a[\"a\", ]) + share(weight_b, at_b[\"a\", ], at_b[\"b\", ])) / 2",
+      "(share(weight_a, at_a[\"a\", ], at_a[\"b\", ]) + share(weight_b, at_b[\"a\", ], at_b[\"b\", ])) / 2"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-resample-b", what = "species b not drawn again in a resample",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "tabulate(sample.int(n_b, n_b, replace = TRUE), n_b) / n_b, estimator",
+      "even_b, estimator"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-interval-unmoved", what = "the interval left at the resamples' quantiles",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "moved = overlap_inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))",
+      "moved = overlap_inside(c(lower = q[1], upper = q[2]))"
+    )),
+    tests = "pk_fit_overlap|recovery-overlap$"
+  ),
+  list(
+    id = "ovl-interval-unclipped", what = "an estimate or an interval let past 0 or 1",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "overlap_inside <- function(x) {\n  pmin(1, pmax(0, x))",
+      "overlap_inside <- function(x) {\n  x"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-interval-none", what = "a fit with no resamples given an interval",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "else c(NA_real_, NA_real_)",
+      "else c(0, 1)"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-interval-tail", what = "the whole of 1 - level put in each tail",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "tail <- (1 - level) / 2",
+      "tail <- (1 - level)"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-interval-basic", what = "the basic interval's two ends the wrong way round",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "basic = overlap_inside(c(lower = 2 * estimate - q[2], upper = 2 * estimate - q[1])),",
+      "basic = overlap_inside(c(lower = 2 * estimate - q[1], upper = 2 * estimate - q[2])),"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-interval-reported", what = "a fit reporting the percentile interval, not the one chosen",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "overlap_interval <- \"moved\"",
+      "overlap_interval <- \"percentile\""
+    )),
+    tests = "pk_fit_overlap|recovery-bundle"
+  ),
+  list(
+    id = "ovl-se-other", what = "the standard error not the resamples' standard deviation",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "se = if (nboot) stats::sd(resamples) else NA_real_",
+      "se = if (nboot) stats::mad(resamples) else NA_real_"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-nboot-few", what = "too few resamples for the interval's ends let through",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "if (nboot > 0 && nboot < needed) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-times-range", what = "times past 2 pi let through",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "if (any(x < 0) || any(x > 2 * pi)) {",
+      "if (any(x < 0)) {"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-times-negative", what = "times below 0 let through",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "if (any(x < 0) || any(x > 2 * pi)) {",
+      "if (any(x > 2 * pi)) {"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-times-shares", what = "shares of a day passed as radians not warned of",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "if (all(x < 1)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-times-midnight", what = "2 pi not read as midnight",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "x[x == 2 * pi] <- 0",
+      "x[x == 4 * pi] <- 0"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-times-two", what = "a single detection let through",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "if (length(x) < 2) bad(",
+      "if (length(x) < 1) bad("
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-kappa-cap", what = "a moment longer than the largest concentration gives read as none",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "out[r >= top] <- overlap_kappa_max",
+      "out[r >= top] <- 0"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-kappa-rounding", what = "a moment that is only rounding read as a concentration",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "open <- which(r > 1e-12 & r < top)",
+      "open <- which(r > 0 & r < top)"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-check-floor-a", what = "species a's detections check passing whatever the count",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "diagnostics_row(\"detections_a\", n[[\"a\"]], overlap_switch, n[[\"a\"]] >= overlap_switch, note(\"a\")),",
+      "diagnostics_row(\"detections_a\", n[[\"a\"]], overlap_switch, TRUE, note(\"a\")),"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-check-floor", what = "species b's detections check passing whatever the count",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "diagnostics_row(\"detections_b\", n[[\"b\"]], overlap_switch, n[[\"b\"]] >= overlap_switch, note(\"b\"))",
+      "diagnostics_row(\"detections_b\", n[[\"b\"]], overlap_switch, TRUE, note(\"b\"))"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-check-species", what = "species b's check counting species a's detections",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "diagnostics_row(\"detections_b\", n[[\"b\"]], overlap_switch, n[[\"b\"]] >= overlap_switch, note(\"b\"))",
+      "diagnostics_row(\"detections_b\", n[[\"a\"]], overlap_switch, n[[\"a\"]] >= overlap_switch, note(\"b\"))"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-conv-searched", what = "the fit saying an optimiser converged",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "convergence = list(none = \"the estimate is computed from the data, with no likelihood to maximise\"),",
+      "convergence = list(code = 0L),"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-gof-asked", what = "the goodness-of-fit row saying none was asked for",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "fit_checked(fit, nsim = 1)",
+      "fit_checked(fit, nsim = 0)"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "ovl-data-kept", what = "the fit keeping species a's times for both",
+    file = "R/pk_fit_overlap.R",
+    edits = list(c(
+      "data = list(a = a, b = b)",
+      "data = list(a = a, b = a)"
+    )),
+    tests = "pk_fit_overlap"
+  ),
+  list(
+    id = "conv-none-read", what = "a fit with no optimiser read as one that failed",
+    file = "R/pk_diag_convergence.R",
+    edits = list(c(
+      "if (!is.null(conv$none)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_diag_convergence|pk_fit_overlap"
+  ),
+  list(
+    id = "conv-none-reason", what = "the rows not run without the fit's reason",
+    file = "R/pk_diag_convergence.R",
+    edits = list(c(
+      "why <- paste0(\"not run: \", conv$none)",
+      "why <- \"not run\""
+    )),
+    tests = "pk_diag_convergence"
+  ),
+  list(
+    id = "boundary-no-design", what = "the boundary check stopping on a fit with no design",
+    file = "R/pk_diag_boundary.R",
+    edits = list(c(
+      "if (!nrow(probability)) return(diagnostics_empty())",
+      "if (FALSE) return(diagnostics_empty())"
+    )),
+    tests = "pk_diag_boundary"
+  ),
+  list(
+    id = "predict-no-design", what = "predict() on a fit with no design not saying so",
+    file = "R/fit-object.R",
+    edits = list(c(
+      "if (!length(parameters)) {",
+      "if (FALSE) {"
+    )),
+    tests = "fit-object"
+  ),
+  list(
+    id = "no-gof-unnamed", what = "no model named as having no goodness-of-fit check",
+    file = "R/recovery.R",
+    edits = list(c(
+      "recovery_no_gof <- \"overlap\"",
+      "recovery_no_gof <- character()"
+    )),
+    tests = "recovery$"
+  ),
+  list(
+    id = "ovl-rule-floor", what = "the rule's floor at 200 detections",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "recovery_rule_overlap <- c(detections = 400,",
+      "recovery_rule_overlap <- c(detections = 200,"
+    )),
+    tests = "recovery-overlap-designs|recovery-bundle"
+  ),
+  list(
+    id = "ovl-rule-commoner", what = "the floor read on the commoner species",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "detections = min(facts$n) >= rule[[\"detections\"]]",
+      "detections = max(facts$n) >= rule[[\"detections\"]]"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-rule-top", what = "the rule with no top to its range",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "truth >= rule[[\"overlap_low\"]] && truth <= rule[[\"overlap_high\"]]",
+      "truth >= rule[[\"overlap_low\"]]"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-rule-bottom", what = "the rule with no bottom to its range",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "truth >= rule[[\"overlap_low\"]] && truth <= rule[[\"overlap_high\"]]",
+      "truth <= rule[[\"overlap_high\"]]"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-rule-peaks", what = "the rule not counting peaks",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "peaks = max(length(facts$a$mu), length(facts$b$mu)) <= rule[[\"peaks\"]]",
+      "peaks = TRUE"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-rule-sharp", what = "the rule not reading species a's concentration",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "kappa = max(facts$a$kappa, facts$b$kappa) <= rule[[\"kappa\"]]",
+      "kappa = max(facts$b$kappa) <= rule[[\"kappa\"]]"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-design-resamples", what = "the designs fitted with 100 resamples",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "plain <- function(kind, label, n, a, b, resamples = 200) {",
+      "plain <- function(kind, label, n, a, b, resamples = 100) {"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-design-pair", what = "the design at the top of the range given another pair",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "c(400, 400), pattern$dusk_even, pattern$dusk_wide),",
+      "c(400, 400), pattern$dusk_even, pattern$dusk_uneven),"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-design-truth", what = "the estimate held against itself, not the truth",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "parameter = \"overlap\", truth = attr(sim, \"truth\")$overlap,",
+      "parameter = \"overlap\", truth = fit$estimates$estimate,"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-design-order", what = "the two species' detections swapped in a design's survey",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "simulate = function() pk_sim_overlap(n[1], n[2], a, b),",
+      "simulate = function() pk_sim_overlap(n[2], n[1], a, b),"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-design-fit-resamples", what = "a design's fit ignoring its number of resamples",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "fit = function(sim) pk_fit_overlap(sim$a, sim$b, nboot = resamples),",
+      "fit = function(sim) pk_fit_overlap(sim$a, sim$b, nboot = 100),"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-choose-errors", what = "a cell inside the bar by its worst pair alone, with no Monte Carlo error",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "inside <- table$worst + 2 * table$mcse <= bar",
+      "inside <- table$worst <= bar"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-choose-larger", what = "the floor not needing the larger sizes inside",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "at <- table$size >= floor",
+      "at <- table$size == floor"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-choose-nearest", what = "a tie not going to the paper's c",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "chosen <- near[which.min(abs(near$smooth - 1)), ]",
+      "chosen <- near[which.min(near$worst), ]"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-choose-score", what = "a c scored by its best size, not its worst",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "top <- which(rows)[which.max(table$worst[rows])]",
+      "top <- which(rows)[which.min(table$worst[rows])]"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-choose-tie", what = "no tie among the values of c",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "tied <- scores$worst <= scores$worst[best] + 2 * pmax(scores$mcse, scores$mcse[best])",
+      "tied <- scores$worst <= scores$worst[best]"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-smoothing-pattern", what = "one of the smoothing run's patterns changed",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "late = list(mu = overlap_hour(3), kappa = 1.5, weight = 1),",
+      "late = list(mu = overlap_hour(3), kappa = 2, weight = 1),"
+    )),
+    tests = "recovery-overlap-designs|recovery-bundle"
+  ),
+  list(
+    id = "ovl-smoothing-sizes", what = "the smoothing run without its largest size",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "sizes = c(100, 200, 400),",
+      "sizes = c(100, 200),"
+    )),
+    tests = "recovery-overlap-designs|recovery-bundle"
+  ),
+  list(
+    id = "ovl-hour", what = "an hour of the day taken as a twelfth of the circle",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "2 * pi * hour / 24",
+      "2 * pi * hour / 12"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-interval-bar", what = "an interval kept that misses the bar on a design",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "running <- lowest[lowest$coverage >= bar, , drop = FALSE]",
+      "running <- lowest"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-interval-lowest", what = "an interval scored by its best design, not its worst",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "low <- rows[which.min(rows$coverage), ]",
+      "low <- rows[which.max(rows$coverage), ]"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-interval-tie", what = "no tie among the intervals",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "tied <- running$coverage >= running$coverage[best] - 2 * pmax(running$mcse, running$mcse[best])",
+      "tied <- running$coverage >= running$coverage[best]"
+    )),
+    tests = "recovery-overlap-designs"
+  ),
+  list(
+    id = "ovl-interval-run", what = "the interval run with a tenth of its surveys",
+    file = "R/recovery-overlap.R",
+    edits = list(c(
+      "reps = 2000L, seed = 20261124L,",
+      "reps = 200L, seed = 20261124L,"
+    )),
+    tests = "recovery-overlap-designs|recovery-bundle"
   ),
   # ---- the detection-record table's check (peek#2). Each guard is one `say()` or `units()`:
   # switched off, the defect it names is let through.

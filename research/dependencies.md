@@ -1,13 +1,14 @@
 # The packages peek could build on: use, wrap or build
 
-**Verified:** 2026-11-15; removal's verdict settled 2026-11-22 (#12) · **Issues:** #7 (first worked example of the dependency rule proposed in
+**Verified:** 2026-11-15; removal's verdict settled 2026-11-22 (#12), and activity overlap's the same day (#13) · **Issues:** #7 (first worked example of the dependency rule proposed in
 soul); it feeds #2, #3, #5 and #11 to #14 · **Produced by:** `data-raw/dependencies_measure.R` over
 `data-raw/dependencies_candidates.csv`, which writes `dependencies.csv`; the tables below are
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
 `data-raw/logs/dependencies_measure/20261115_*` · **Status:** reading, simulation and argument
 checks settled. Single-season occupancy is confirmed by its recovery test (#3, `recovery.md`),
 and multi-scale occupancy became our own there; removal is confirmed as our own by its recovery
-test (#12); the overlap and richness verdicts are provisional until theirs (#13, #14).
+test (#12), and activity overlap by its own (#13), with a smoothing that is not the published
+packages'; the richness verdict is provisional until its test (#14).
 
 ## What was decided
 
@@ -21,9 +22,12 @@ occupancy, with one change: from its default starting values `occu()` stops at p
 became our own in #3, because `goccu()` cannot fit the 23 samples a site our eDNA design has
 (#11). Removal's own estimator met the bar on every standard design (#12, `recovery.md`), and
 equals `FSA::removal()`'s Seber estimators on one site and `unmarked::multinomPois()` across
-sites; FSA is in Suggests as that oracle. The overlap and richness choices stay provisional: #13
-and #14 each simulate surveys from known values, and a package that does not recover them is
-replaced whatever it scored here. Readers, events, effort, detection histories and simulations are our own.
+sites; FSA is in Suggests as that oracle. Activity overlap's own estimator gives the overlap
+package's number and the activity package's density at the published smoothing, where it misses
+the bar; with its kernel made sharper by a logged run it meets the bar on every standard design,
+from 400 detections of each species (#13, `recovery.md`). Both packages are in Suggests as its
+oracles. The richness choice stays provisional: #14 simulates surveys from known values, and a
+package that does not recover them is replaced whatever it scored here. Readers, events, effort, detection histories and simulations are our own.
 
 The rule below bars about half of the 47 packages measured from being used directly; its
 table counts them and says which. None of the five named above is among them, and each of the
@@ -171,8 +175,8 @@ its visibility. Every candidate with a repo is public.
 | detect | 0.5-2, 2026-09-01; OK 13 | 7,120; 0 | GPL-2 | 8 (1) | 1; 72% | none opened | 2; nothing more | nothing | not taken |
 | Hmsc | 3.3-7, 2025-08-28; OK 8, NOTE 5 | 27,898; 0 | GPL-3 or file LICENSE | 25 (1) | 8; none published | 16 of 25; 0.1 d | 39; nothing more | nothing | not taken |
 | FSA | 0.10.1, 2026-01-10; OK 13 | 239,040; 9 | GPL (>= 2) | 12 (1) | 36; 87.8% | 2 of 3; 0.5 d | 63; nothing more | nothing | build, tested against it (peek#12; in Suggests as the oracle) |
-| overlap | 0.3.9, 2024-01-19; OK 13 | 19,754; 1 | GPL (>= 3) | no repo read | no repo read | no repo read | 10; compiled, GDAL | nothing; untested: unmaintained | build, tested against it (provisional, peek#13) |
-| activity | 1.3.4, 2023-09-27; OK 11, NOTE 2 | 12,806; 1 | GPL-3 | 0 (0) | 0; none published | none opened | 1; nothing more | unmaintained | build, tested against it (provisional, peek#13) |
+| overlap | 0.3.9, 2024-01-19; OK 13 | 19,754; 1 | GPL (>= 3) | no repo read | no repo read | no repo read | 10; compiled, GDAL | nothing; untested: unmaintained | build, tested against it (peek#13; in Suggests as an oracle) |
+| activity | 1.3.4, 2023-09-27; OK 11, NOTE 2 | 12,806; 1 | GPL-3 | 0 (0) | 0; none published | none opened | 1; nothing more | unmaintained | build, tested against it (peek#13; in Suggests as an oracle) |
 | iNEXT | 3.0.2, 2025-07-30; OK 13 | 70,015; 2 | GPL (>= 3) | 0 (0) | 2; none published | 1 of 2; 0 d | 23; compiled | nothing | wrap (provisional, peek#14) |
 | iNEXT.3D | 1.0.12, 2025-10-31; OK 13 | 8,699; 2 | GPL (>= 3) | 0 (0) | 2; none published | 0 of 1 | 40; compiled | nothing | not taken |
 | vegan | 2.7-6, 2026-08-31; OK 8, NOTE 5 | 1,548,840; 179 | GPL-2 | 368 (9) | 19; 52% | 23 of 33; 0.1 d | 1; compiled | nothing | not taken |
@@ -219,7 +223,8 @@ short likelihood, so peek builds them and tests against `FSA::removal()` and
 with no commit by a person in the year. overlap was last
 published in January 2024, and CRAN names no repository for it, so its activity could not be
 read. The estimators are kernel densities on a circle. peek builds them and tests against both
-packages.
+packages (#13): its density is theirs to 1e-10, and its two estimators are overlap's to 1e-6
+where that package reads the densities at each detection.
 
 **Richness and coverage.** iNEXT's estimators are intricate and widely used (70,015 downloads in
 the year), so peek wraps it. Two cautions: the repo CRAN names is a fork of the original, with
