@@ -1,0 +1,101 @@
+recovery_run overlap 
+started 2026-11-23T16:34:32Z 
+commit 050c61d5dea8af289c6085409e6a39c46dc19cac 
+code digest 99caaa5a6d5dd95766bc8ca9e6198c89 
+reps 2000 seed 20261115 
+R version 4.5.2 (2025-10-31) 
+peek 0.0.0.9000 
+unmarked 1.5.2 
+iNEXT 3.0.2 
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+bar: |bias| <= 0.02 and coverage >= 0.9 ; a count: |bias| / truth <= 0.05 ; an estimate with no interval: |bias| alone
+
+== one_two_peaks [standard] One peak against two: 400 and 400 detections; one peak at 00 h, concentration 2; peaks at 05 and 19 h, concentration 3; true overlap 0.515
+   252 s, 0 errors, 0.000 of fits with a failed check, of the 2 of 6 checks run
+ parameter       scale  truth   mean   bias  mcse coverage    n bias_rest
+   overlap probability 0.5155 0.5274 0.0119 6e-04   0.9245 2000    0.0119
+ coverage_rest n_rest
+        0.9245   2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== shifted [standard] One peak each, three hours apart: 400 and 400 detections; one peak at 00 h, concentration 2; one peak at 03 h, concentration 1.5; true overlap 0.649
+   283 s, 0 errors, 0.000 of fits with a failed check, of the 2 of 6 checks run
+ parameter       scale  truth   mean   bias  mcse coverage    n bias_rest
+   overlap probability 0.6494 0.6552 0.0057 7e-04   0.9395 2000    0.0057
+ coverage_rest n_rest
+        0.9395   2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== unequal [standard] Twice the detections of one species: 400 and 800 detections; one peak at 00 h, concentration 2; peaks at 06 and 19 h, concentration 4 and 2; true overlap 0.477
+   281 s, 0 errors, 0.000 of fits with a failed check, of the 2 of 6 checks run
+ parameter       scale  truth   mean   bias  mcse coverage    n bias_rest
+   overlap probability 0.4769 0.4882 0.0113 5e-04   0.9095 2000    0.0113
+ coverage_rest n_rest
+        0.9095   2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== high_end [standard] Two peaks each, near the top of the range: 400 and 400 detections; peaks at 05 and 19 h, concentration 3; peaks at 04 and 20 h, concentration 2; true overlap 0.794
+   235 s, 0 errors, 0.000 of fits with a failed check, of the 2 of 6 checks run
+ parameter       scale  truth   mean    bias  mcse coverage    n bias_rest
+   overlap probability 0.7941 0.7795 -0.0146 6e-04   0.9145 2000   -0.0146
+ coverage_rest n_rest
+        0.9145   2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== few [hard] Few detections: 25 and 25 detections; one peak at 00 h, concentration 2; peaks at 05 and 19 h, concentration 3; true overlap 0.515
+   158 s, 0 errors, 1.000 of fits with a failed check, of the 2 of 6 checks run
+ parameter       scale  truth   mean   bias   mcse coverage    n bias_rest
+   overlap probability 0.5155 0.5338 0.0183 0.0022   0.9145 2000        NA
+ coverage_rest n_rest
+            NA      0
+        check share  ran
+ detections_a     1 2000
+ detections_b     1 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== hundred [hard] A hundred detections: 100 and 100 detections; peaks at 05 and 19 h, concentration 3; peaks at 04 and 20 h, concentration 2; true overlap 0.794
+   159 s, 0 errors, 0.000 of fits with a failed check, of the 2 of 6 checks run
+ parameter       scale  truth   mean    bias   mcse coverage    n bias_rest
+   overlap probability 0.7941 0.7512 -0.0429 0.0012   0.8645 2000   -0.0429
+ coverage_rest n_rest
+        0.8645   2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== two_hundred [hard] Two hundred detections: 200 and 200 detections; peaks at 05 and 19 h, concentration 3; peaks at 04 and 20 h, concentration 2; true overlap 0.794
+   329 s, 0 errors, 0.000 of fits with a failed check, of the 2 of 6 checks run
+ parameter       scale  truth   mean    bias  mcse coverage    n bias_rest
+   overlap probability 0.7941 0.7705 -0.0236 9e-04   0.8985 2000   -0.0236
+ coverage_rest n_rest
+        0.8985   2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== sharp_peaks [hard] Sharp peaks: 400 and 400 detections; one peak at 00 h, concentration 2; peaks at 05 and 19 h, concentration 30; true overlap 0.221
+   352 s, 0 errors, 0.000 of fits with a failed check, of the 2 of 6 checks run
+ parameter       scale  truth   mean   bias  mcse coverage    n bias_rest
+   overlap probability 0.2205 0.2289 0.0084 4e-04    0.921 2000    0.0084
+ coverage_rest n_rest
+         0.921   2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== identical [hard] The same pattern twice: 400 and 400 detections; one peak at 00 h, concentration 2; one peak at 00 h, concentration 2; true overlap 1.000
+   160 s, 0 errors, 0.000 of fits with a failed check, of the 2 of 6 checks run
+ parameter       scale truth   mean    bias  mcse coverage    n bias_rest
+   overlap probability     1 0.9328 -0.0672 4e-04   0.0035 2000   -0.0672
+ coverage_rest n_rest
+        0.0035   2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+every standard design meets the bar at 2000 replicates, with no fit that raised an error
+
+the model has no goodness-of-fit check: there is no model to simulate a survey from
+
+the fit has no starts to compare
+wrote research/recovery_designs.csv 
+wrote research/recovery.csv 
+wrote research/recovery_flags.csv 
+wrote inst/vignette-data/recovery_overlap.rds 
+finished 2026-11-23T17:11:27Z 

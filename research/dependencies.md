@@ -1,6 +1,6 @@
 # The packages peek could build on: use, wrap or build
 
-**Verified:** 2026-11-15; removal's verdict settled 2026-11-22 (#12), and activity overlap's the same day (#13) · **Issues:** #7 (first worked example of the dependency rule proposed in
+**Verified:** 2026-11-15; removal's verdict settled 2026-11-22 (#12), activity overlap's the same day (#13), and richness's on 2026-11-23 (#14) · **Issues:** #7 (first worked example of the dependency rule proposed in
 soul); it feeds #2, #3, #5 and #11 to #14 · **Produced by:** `data-raw/dependencies_measure.R` over
 `data-raw/dependencies_candidates.csv`, which writes `dependencies.csv`; the tables below are
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
@@ -8,7 +8,8 @@ written from that file by `data-raw/dependencies_tables.py`; the rule is `data-r
 checks settled. Single-season occupancy is confirmed by its recovery test (#3, `recovery.md`),
 and multi-scale occupancy became our own there; removal is confirmed as our own by its recovery
 test (#12), and activity overlap by its own (#13), with a smoothing that is not the published
-packages'; the richness verdict is provisional until its test (#14).
+packages'; richness is confirmed as a wrap by its own (#14), with two of the things iNEXT
+reports not passed on as it gives them.
 
 ## What was decided
 
@@ -26,8 +27,14 @@ sites; FSA is in Suggests as that oracle. Activity overlap's own estimator gives
 package's number and the activity package's density at the published smoothing, where it misses
 the bar; with its kernel made sharper by a logged run it meets the bar on every standard design,
 from 400 detections of each species (#13, `recovery.md`). Both packages are in Suggests as its
-oracles. The richness choice stays provisional: #14 simulates surveys from known values, and a
-package that does not recover them is replaced whatever it scored here. Readers, events, effort, detection histories and simulations are our own.
+oracles. Richness keeps iNEXT for both of its estimates (#14, `recovery.md`). Its estimate of
+richness meets the bar a count is held to from 600 to 2,000 units of a camera survey's spread
+of detection among species, a range set by a logged run, and its estimate of sample coverage
+sits within 0.001 of the surveys' own. Its two intervals are not reported as it gives them:
+richness's starts at the species observed, where iNEXT's starts above them wherever its
+estimate adds species and held the truth in as few as 61% of surveys; and sample coverage has
+none, since iNEXT's held a survey's own coverage in 70 to 78% of surveys. iNEXT is in Suggests,
+at 3.0.0 or later. Readers, events, effort, detection histories and simulations are our own.
 
 The rule below bars about half of the 47 packages measured from being used directly; its
 table counts them and says which. None of the five named above is among them, and each of the
@@ -177,7 +184,7 @@ its visibility. Every candidate with a repo is public.
 | FSA | 0.10.1, 2026-01-10; OK 13 | 239,040; 9 | GPL (>= 2) | 12 (1) | 36; 87.8% | 2 of 3; 0.5 d | 63; nothing more | nothing | build, tested against it (peek#12; in Suggests as the oracle) |
 | overlap | 0.3.9, 2024-01-19; OK 13 | 19,754; 1 | GPL (>= 3) | no repo read | no repo read | no repo read | 10; compiled, GDAL | nothing; untested: unmaintained | build, tested against it (peek#13; in Suggests as an oracle) |
 | activity | 1.3.4, 2023-09-27; OK 11, NOTE 2 | 12,806; 1 | GPL-3 | 0 (0) | 0; none published | none opened | 1; nothing more | unmaintained | build, tested against it (peek#13; in Suggests as an oracle) |
-| iNEXT | 3.0.2, 2025-07-30; OK 13 | 70,015; 2 | GPL (>= 3) | 0 (0) | 2; none published | 1 of 2; 0 d | 23; compiled | nothing | wrap (provisional, peek#14) |
+| iNEXT | 3.0.2, 2025-07-30; OK 13 | 70,015; 2 | GPL (>= 3) | 0 (0) | 2; none published | 1 of 2; 0 d | 23; compiled | nothing | wrap, its two intervals not as given (peek#14; in Suggests) |
 | iNEXT.3D | 1.0.12, 2025-10-31; OK 13 | 8,699; 2 | GPL (>= 3) | 0 (0) | 2; none published | 0 of 1 | 40; compiled | nothing | not taken |
 | vegan | 2.7-6, 2026-08-31; OK 8, NOTE 5 | 1,548,840; 179 | GPL-2 | 368 (9) | 19; 52% | 23 of 33; 0.1 d | 1; compiled | nothing | not taken |
 | lme4 | 2.1-0, 2026-10-23; OK 11, ERROR 2 | 8,350,464; 341 | GPL (>= 2) | 895 (12); 0 sweep, 18 bot | 99; none published | 18 of 19; 0.1 d | 7; compiled | CRAN check error | not taken |
@@ -229,7 +236,9 @@ where that package reads the densities at each detection.
 **Richness and coverage.** iNEXT's estimators are intricate and widely used (70,015 downloads in
 the year), so peek wraps it. Two cautions: the repo CRAN names is a fork of the original, with
 no commit by a person in the year, and it has 2 test files. #14's simulations are the test it
-does not carry.
+does not carry. They found its two estimates sound inside a measured range and its two
+intervals not (`recovery.md`, "Richness and coverage"): the estimates are kept, and the
+intervals are replaced and left out.
 
 **The model-builder family** (embr, jmbr, smbr, smbr2, tmbr, with mcmcr, mcmcderive,
 universals, term, nlist, extras, newdata and rescale). These are a framework for writing a

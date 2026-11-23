@@ -337,17 +337,17 @@ the bar goes to the owner with its numbers; no limit moves.
 - [x] Rows in `data-raw/recovery_mutate.R` for the simulator, the fit's wrapping and its
       interval, the sample check, the `"point"` scale, the range rule, the rule and the
       designs, each naming the tests that must notice.
-- [ ] Run the new rows by id, with the four rows that quote lines this issue edits; a row no
+- [x] Run the new rows by id, with the four rows that quote lines this issue edits; a row no
       test notices gets a test, before any long run. Rows that name the bundle tests wait for
       the rebuilt bundles.
 
 ## Phase 5: Review, then the long runs
 
-- [ ] `lintr::lint_package()` against `origin/main`, `devtools::document()`,
+- [x] `lintr::lint_package()` against `origin/main`, `devtools::document()`,
       `pkgdown::check_pkgdown()`, the whole suite timed, and the 90-minute limit read again.
 - [ ] `/code-check branch`, with its fixes, then `git merge origin/main`.
-- [ ] `data-raw/bayesian_alignment_check.R`, its log renamed with `i14`.
-- [ ] Logged runs on the M4 Max, side by side in clones: the five models, the samples run,
+- [x] `data-raw/bayesian_alignment_check.R`, its log renamed with `i14`.
+- [x] Logged runs on the M4 Max, side by side in clones: the five models, the samples run,
       overlap's smoothing and interval runs and the range run again; a range choice that
       differs there goes to the owner. Rows merged with `recovery_run-merge.R` and held by
       `recovery_tables.R`; the other models' CSV rows compared with `origin/main`'s column by

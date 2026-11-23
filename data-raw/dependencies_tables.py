@@ -51,7 +51,7 @@ VERDICT = {
     "FSA": "build, tested against it (peek#12; in Suggests as the oracle)",
     "overlap": "build, tested against it (peek#13; in Suggests as an oracle)",
     "activity": "build, tested against it (peek#13; in Suggests as an oracle)",
-    "iNEXT": "wrap (provisional, peek#14)",
+    "iNEXT": "wrap, its two intervals not as given (peek#14; in Suggests)",
     "iNEXT.3D": "not taken",
     "vegan": "not taken",
     "lme4": "not taken",

@@ -31,4 +31,6 @@ the same made again once the rule, the designs and the sample check's rows were 
 interval for richness on every cell, and its interval for the sample coverage on a second,
 smaller run drawn afterwards from another seed. The three runs' cells are the same number for
 number, and all chose 600 to 2,000 units. The first prints a share for a check, `seen_once`,
-that the fit has since dropped.
+that the fit has since dropped. `20261123_i14_04_` is the run made again on the Apple M4 Max,
+with the final code, that the bundle is from: the same choice, and both CSVs byte for byte
+the third run's.

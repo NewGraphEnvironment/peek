@@ -1,0 +1,183 @@
+recovery_run richness 
+started 2026-11-23T16:34:32Z 
+commit 050c61d5dea8af289c6085409e6a39c46dc19cac 
+code digest 0070cd4d904aea653954ebc53dc9a0e5 
+reps 2000 seed 20261115 
+R version 4.5.2 (2025-10-31) 
+peek 0.0.0.9000 
+unmarked 1.5.2 
+iNEXT 3.0.2 
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+bar: |bias| <= 0.02 and coverage >= 0.9 ; a count: |bias| / truth <= 0.05 ; an estimate with no interval: |bias| alone
+
+== six_hundred [standard] At the range's floor: 30 species (camera), 600 sites, one visit each; 27.8 species expected observed, 30.0 at the sites
+   21 s, 0 errors, 0.028 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale   truth    mean   bias   mcse coverage    n bias_rest
+  richness count 30.0000 31.0391 1.0391 0.1004   0.9485 2000    0.8992
+  coverage point  0.9976  0.9976 0.0000 0.0000   0.0000 2000    0.0000
+ coverage_rest n_rest
+         0.947   1944
+         0.000   1944
+      check share  ran
+ seen_twice 0.028 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== thousand [standard] A thousand units: 30 species (camera), 1000 sites, one visit each; 29.1 species expected observed, 30.0 at the sites
+   28 s, 0 errors, 0.057 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale   truth    mean   bias   mcse coverage    n bias_rest
+  richness count 30.0000 30.5722 0.5722 0.0544    0.964 2000    0.5025
+  coverage point  0.9991  0.9992 0.0001 0.0000    0.000 2000    0.0001
+ coverage_rest n_rest
+        0.9618   1886
+        0.0000   1886
+      check share  ran
+ seen_twice 0.057 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== two_thousand [standard] At the range's ceiling: 30 species (camera), 2000 sites, one visit each; 29.9 species expected observed, 30.0 at the sites
+   36 s, 0 errors, 0.032 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale   truth    mean   bias   mcse coverage    n bias_rest
+  richness count 30.0000 30.0634 0.0634 0.0136    0.967 2000    0.0242
+  coverage point  0.9999  0.9999 0.0000 0.0000    0.000 2000    0.0001
+ coverage_rest n_rest
+        0.9659   1937
+        0.0000   1937
+      check  share  ran
+ seen_twice 0.0315 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== sixty [hard] Sixty units: 30 species (camera), 60 sites, one visit each; 16.1 species expected observed, 29.5 at the sites
+   14 s, 0 errors, 0.144 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale  truth    mean    bias   mcse coverage    n bias_rest
+  richness count 30.000 24.4748 -5.5252 0.2063   0.8515 2000   -6.1135
+  coverage point  0.967  0.9674  0.0004 0.0004   0.0000 2000    0.0008
+ coverage_rest n_rest
+        0.8393   1711
+        0.0000   1711
+      check  share  ran
+ seen_twice 0.1445 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== one_fifty [hard] A hundred and fifty units: 30 species (camera), 150 sites, one visit each; 20.9 species expected observed, 30.0 at the sites
+   15 s, 0 errors, 0.042 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale   truth    mean   bias   mcse coverage    n bias_rest
+  richness count 30.0000 30.1435 0.1435 0.2390    0.915 2000   -0.3558
+  coverage point  0.9837  0.9842 0.0004 0.0002    0.000 2000    0.0005
+ coverage_rest n_rest
+        0.9113   1917
+        0.0000   1917
+      check  share  ran
+ seen_twice 0.0415 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== four_hundred [hard] Four hundred units: 30 species (camera), 400 sites, one visit each; 26.1 species expected observed, 30.0 at the sites
+   19 s, 0 errors, 0.017 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale   truth    mean    bias   mcse coverage    n bias_rest
+  richness count 30.0000 31.2204  1.2204 0.1459    0.959 2000    1.0413
+  coverage point  0.9952  0.9951 -0.0001 0.0001    0.000 2000   -0.0001
+ coverage_rest n_rest
+        0.9583   1966
+        0.0000   1966
+      check share  ran
+ seen_twice 0.017 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== few_units [hard] Fifteen units: 30 species (camera), 15 sites, one visit each; 10.6 species expected observed, 23.3 at the sites
+   23 s, 0 errors, 0.507 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale   truth    mean     bias   mcse coverage    n bias_rest
+  richness count 30.0000 15.6881 -14.3119 0.1447   0.5895 2000  -17.9271
+  coverage point  0.9052  0.9059   0.0008 0.0015   0.0000 2000    0.0398
+ coverage_rest n_rest
+        0.2901    986
+        0.0000    986
+      check  share  ran
+   coverage 0.4400 2000
+ seen_twice 0.1615 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== repeat_visits [hard] The same sites visited again: 30 species (camera), 60 sites, 10 visits each; 26.9 species expected observed, 29.5 at the sites
+   25 s, 0 errors, 0.037 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale  truth    mean   bias   mcse coverage    n bias_rest
+  richness count 30.000 30.3200 0.3200 0.1147    0.922 2000    0.1466
+  coverage point  0.996  0.9977 0.0016 0.0001    0.000 2000    0.0016
+ coverage_rest n_rest
+         0.919   1925
+         0.000   1925
+      check  share  ran
+ seen_twice 0.0375 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== repeat_few [hard] Few sites visited again: 30 species (camera), 15 sites, 10 visits each; 19.0 species expected observed, 23.3 at the sites
+   18 s, 0 errors, 0.076 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale   truth    mean    bias   mcse coverage    n bias_rest
+  richness count 30.0000 24.2019 -5.7981 0.1431   0.7715 2000   -5.9512
+  coverage point  0.9758  0.9888  0.0130 0.0003   0.0000 2000    0.0127
+ coverage_rest n_rest
+        0.7549   1848
+        0.0000   1848
+      check share  ran
+ seen_twice 0.076 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== many_rare [hard] Many rare species: 30 species (many_rare), 60 sites, one visit each; 12.2 species expected observed, 28.7 at the sites
+   18 s, 0 errors, 0.360 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale   truth    mean     bias   mcse coverage    n bias_rest
+  richness count 30.0000 15.1200 -14.8800 0.1155    0.503 2000  -15.7489
+  coverage point  0.9827  0.9839   0.0012 0.0003    0.000 2000    0.0049
+ coverage_rest n_rest
+        0.4406   1280
+        0.0000   1280
+      check share  ran
+ seen_twice  0.36 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== many_rare_400 [hard] Many rare species, more units: 30 species (many_rare), 400 sites, one visit each; 21.0 species expected observed, 30.0 at the sites
+   26 s, 0 errors, 0.041 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale  truth    mean   bias   mcse coverage    n bias_rest
+  richness count 30.000 34.7544 4.7544 0.3164    0.963 2000    3.8302
+  coverage point  0.992  0.9920 0.0001 0.0001    0.000 2000    0.0001
+ coverage_rest n_rest
+        0.9614   1918
+        0.0000   1918
+      check share  ran
+ seen_twice 0.041 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== second_survey [hard] A longer tail of rare species: 62 species (camera_62), 250 sites, one visit each; 36.3 species expected observed, 62.0 at the sites
+   30 s, 0 errors, 0.005 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale   truth    mean    bias   mcse coverage    n bias_rest
+  richness count 62.0000 56.0282 -5.9718 0.4512    0.882 2000   -6.1954
+  coverage point  0.9834  0.9834  0.0000 0.0002    0.000 2000    0.0000
+ coverage_rest n_rest
+        0.8813   1989
+        0.0000   1989
+      check  share  ran
+ seen_twice 0.0055 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+== even [hard] Every species detected alike: 30 species (even), 60 sites, one visit each; 25.2 species expected observed, 30.0 at the sites
+   24 s, 0 errors, 0.884 of fits with a failed check, of the 2 of 6 checks run
+ parameter scale   truth    mean    bias   mcse coverage    n bias_rest
+  richness count 30.0000 31.3950  1.3950 0.1303   0.9875 2000   -3.5810
+  coverage point  0.8378  0.8317 -0.0061 0.0020   0.0000 2000    0.0897
+ coverage_rest n_rest
+        0.9134    231
+        0.0000    231
+    check  share  ran
+ coverage 0.8845 2000
+   not run on any fit: optimiser, hessian, standard_errors, gof 
+
+every standard design meets the bar at 2000 replicates, with no fit that raised an error
+
+the model has no goodness-of-fit check: there is no model to simulate a survey from
+
+the fit has no starts to compare
+wrote research/recovery_designs.csv 
+wrote research/recovery.csv 
+wrote research/recovery_flags.csv 
+wrote inst/vignette-data/recovery_richness.rds 
+finished 2026-11-23T16:39:29Z 
