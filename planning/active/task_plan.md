@@ -1,0 +1,257 @@
+# Task: Richness and coverage that show they recover the truth (#14)
+
+peeking calls `iNEXT::iNEXT()` on incidence frequencies (`wi_models.R`). Nothing shows what it returns on a community like ours when many species are rare.
+
+## Context
+
+peeking counts species with `iNEXT::iNEXT()` on incidence frequencies (`wi_models.R`), and
+nothing shows what that returns on a community like ours, where many species are rare. This
+issue adds peek's fifth estimate and the second with no likelihood: the number of species in
+the community a set of units samples, and how complete the sample is, from a wrapped iNEXT
+estimator tested on communities of known size. `research/dependencies.md` holds iNEXT's verdict
+as provisional until this test.
+
+The issue body carries decisions 1 to 5 and a plan; the phases below are that plan, checked
+against `origin/main` `eac8ed0` (2026-11-23 UTC). The issue has no comments. It waited on #3,
+which is merged. Branch `14-richness-and-coverage-that-show-they-rec`, in the worktree
+`peek-23` on the M1 Max; the long runs are made on the M4 Max, which the bundles name.
+
+What was read and measured before this plan (nothing simulated for recovery):
+
+- **`iNEXT::ChaoRichness()` is closed-form**: 45 µs a call, a log-normal interval that starts
+  above the observed count. It rounds what it returns to 3 decimals.
+- **`iNEXT::iNEXT()` bootstraps**, and its richness interval is symmetric: on one test survey
+  with 26 species observed it ran 18.4 to 38.0. peeking calls this one.
+- **Sample coverage's estimate is closed-form** (`DataInfo()`, 85 µs). Its interval exists
+  only in `iNEXT::iNEXT()`'s output: 0.12 s a fit at 50 resamples, 0.27 s at 200.
+  `estimateD()` returns no coverage interval.
+- **iNEXT 3.0.2 is installed on both Macs** (R 4.5.2 on both). No machine change.
+- **The two camera sets** (peeking's saved model outputs, read on the M4 Max): 30 species
+  observed over 565 units and 62 over roughly 1,250, with 6 and about 13 species seen in one
+  unit only; a species is detected in about 8% of units on average. Their units are
+  site-years: the same places in several years.
+- **Overlap (#13) is the precedent** for a fit with no likelihood: `convergence$none`, no
+  boundary row, no `predict()`, `gof_skip`, its name in `recovery_no_gof`. All of that exists.
+- `R/recovery.R` is in every model's `recovery_sources`, and this issue edits it, so **the
+  occupancy, multi-scale, removal and overlap bundles, the samples bundle and overlap's
+  smoothing and interval bundles are rebuilt**, and their rows must come back identical in
+  every column they had.
+
+## Decided at the gate
+
+Decisions 1 to 5 are in the issue body and are not re-asked. By the owner on 2026-11-23 (UTC),
+by question:
+
+6. **The truth is the community the units sample, and both counts are recorded.** The bar
+   holds richness against every species with any chance of detection in a unit, which is what
+   the estimator estimates. The simulator draws presence at each site and then detection on
+   each visit, so it also records the species present at the sampled sites, and the article
+   shows the estimate against both. One hard case has repeat visits to the same sites, as our
+   site-year units are. (The owner asked whether species at the sampled units was the better
+   truth; told it would judge the estimator on a count it is not built for, with the same
+   data.)
+7. **Richness is held to a bound's bar**, written before any result: on a standard design the
+   95% interval covers the truth in at least 90% of fits, as decision 4, and the mean estimate
+   is not above the truth. Decision 4's 5% two-sided limit is not applied to richness. Sample
+   coverage, a share, keeps decision 4's bar in full: mean within 0.02, covered in at least
+   90%. A miss goes to the owner with its numbers; no limit moves.
+8. **Records to the species x units matrix is split out** of decision 2, as #55 was from #13:
+   its own issue under #9. This pull request is the estimator on a matrix of 0 and 1. The
+   draft is at the end of this plan and is filed on approval.
+
+Decided in this plan (mechanism; each is named in the report):
+
+9. **What is wrapped.** Richness and its interval from `iNEXT::ChaoRichness()`; the coverage
+   estimate and the counts of species seen once and twice from `iNEXT::DataInfo()`; coverage's
+   standard error and interval from `iNEXT::iNEXT()` at the units surveyed. peek computes none
+   of them itself. Phase 1 reads each function's source and the papers and says which
+   published estimator and interval each is, before a test names one.
+10. **`pk_fit_richness(y, level = 0.95, nboot = 50)`.** `y` is a species x units matrix of 0
+    and 1 with no `NA` (an unknown cell is the split issue's question, and is refused here
+    with a message). A row with no detection is a species not observed, and is left out.
+    `nboot` is iNEXT's own default; `nboot = 0` gives coverage with no interval.
+11. **What the fit carries.** `fit$estimates` has two rows: `richness`, a count with iNEXT's
+    standard error and interval, and `coverage`, a share. The species observed, the units and
+    the incidences are data, so they are in `fit$n`; the incidence frequencies and the counts
+    seen once and twice are in `fit$fitted`. `loglik` and `aic` are `NA`, `coefficients` has no
+    rows, there is no design, so no boundary row and no `predict()`.
+12. **"Not above the truth", exactly:** the mean estimate less the truth is at or below 2
+    Monte Carlo standard errors. A third `scale`, `"bound"`, in `recovery_meets_bar()` holds a
+    row to that and to the coverage; `"probability"` and `"count"` are unchanged.
+13. **`pk_sim_richness(n_species, n_site, n_visit = 1, psi = 1, p)`**: `psi` is the share of
+    sites each species is present at and `p` its detection probability on one visit, each one
+    number or one per species. It returns the species x units matrix (units are every visit of
+    every site, a row of zeros for a species never detected) with the truth as an attribute:
+    `richness` (the species with `psi * p` above 0), `richness_sites` (those present at one or
+    more sampled sites), `coverage` (the detected species' share of all expected incidences,
+    for this draw), `psi` and `p`.
+14. **Checks.** `diag_sample.pk_richness` has a row for estimated sample coverage against a
+    floor and rows for the species seen once and twice. Phase 1 reads for a published floor on
+    coverage and a published condition on those two counts; where one is found it is used and
+    the designs move with it before any fit. Where none is, the floor is ours and written now:
+    coverage of at least 0.9, and at least one species seen twice. Convergence and
+    goodness-of-fit rows are not run and say why, as overlap's.
+15. **iNEXT goes in `Suggests`**, as unmarked is: the fit asks for it and says how to install
+    it. It brings reshape2 and Rcpp to CI beside ggplot2, which is already there. No second
+    oracle package is added: the tests hold iNEXT's number to the paper's formula worked in
+    the test, and vegan stays out.
+16. **Standard designs fit with 50 resamples; hard designs with 0**, unless a hard case
+    asserts coverage's interval. The live recovery file then adds about 5 minutes on the M1
+    Max (2 designs x 1,000 fits x 0.13 s, the rest in seconds), about 10 on a GitHub runner,
+    where `R-CMD-check` takes 35 to 58 minutes of a 90-minute limit. Phase 5 times it and
+    reads that limit again.
+17. **The review against the two books is a follow-up issue**, as #39, #52 and #56 are; the
+    alignment check's `models` stays as it is and the check still runs before the long runs.
+18. **The camera set's name stays out of the repo.** The designs' numbers are a published
+    camera-trap survey's, read on the M4 Max from peeking's saved tables; the facts, the
+    research section and the article give the numbers and say what kind of survey, no more.
+
+## The rule and the designs, written before any fit
+
+**Standard is a rule on a design's facts:** one visit to each site, so every unit is its own
+site; at least 60 units; and an expected sample coverage, computed from the facts, at or above
+the sample check's floor (decision 14). `recovery_rule_richness` holds it and
+`recovery_in_rule_richness()` reads a design's facts against it.
+
+**The detection spread, by a rule written now:** Phase 1 reads, for the camera set with 30
+species observed, each species' share of units with a detection. Those 30 shares, sorted and
+rounded to 3 decimals, are the spread, used as they are and never tuned. A share is split
+evenly between presence and detection: `psi` and `p` are each its square root.
+
+| design | kind | survey |
+|---|---|---|
+| `sixty` | standard | 30 species, the camera spread, 60 sites, one visit |
+| `one_fifty` | standard | the same over 150 sites |
+| `few_units` | hard | the same over 15 sites: below the rule's units |
+| `many_rare` | hard | 60 sites; 10 species at the spread's ten largest shares and 20 at its smallest: a bound, with low coverage flagged |
+| `repeat_visits` | hard | the spread at 15 sites visited 10 times each: 150 units that are not independent |
+| `even` | hard | 30 species each detected in 3% of units, 60 sites: equal detection, where the bound should be tight |
+
+Phase 1 writes each design's numbers and expected coverage into `task_plan.md` once the spread
+is read, and before any fit. If `sixty` or `one_fifty` falls outside the rule on those
+numbers, that goes to the owner before anything is run. Each hard case asserts what its first
+run measures, well inside its margin.
+
+## Phase 1: Read and prototype, before any test
+
+- [ ] Write the gate's decisions and these phases into #14's body (`## Decisions`, `## Plan`).
+- [ ] File the split issue from the draft below and attach it to the detection track.
+- [ ] Read the primary papers in full, each DOI resolved first: Chao (1987), Chao and Jost
+      (2012), Chao et al. (2014), Colwell et al. (2012), Chao et al. (2009) on sufficient
+      sampling, Hsieh, Ma and Chao (2016). Into `findings.md`: the estimator and its variance,
+      the form used with no species seen twice, the interval, the coverage estimator, what
+      each paper claims a lower bound of and under which assumptions, and any floor on
+      coverage or on the species seen once and twice.
+- [ ] Read iNEXT 3.0.2's source for `ChaoRichness()`, `DataInfo()` and the bootstrap behind
+      `iNEXT()`'s coverage interval; say which paper's formula each is and where it differs.
+- [ ] On the M4 Max, read the camera spread by the rule above; write the 30 numbers and each
+      design's facts and expected coverage into `task_plan.md` and `findings.md`.
+- [ ] Prototype recovery in a scratch script, plain R and iNEXT: 1,000 seeded surveys of each
+      design, with bias, Monte Carlo error, interval coverage and time a fit, for richness and
+      for sample coverage. If a standard design misses decision 7's bar or coverage's, the
+      numbers go to the owner by question, with the issue's choices (our own estimator, a
+      range narrowed by a rule written before a run, reported as measured); commit, and carry
+      on with the phases that do not depend on the answer.
+
+## Phase 2: Tests, the simulator and the fit
+
+- [ ] `tests/testthat/test-pk_sim_richness.R`, red first: the matrix's shape and values; the
+      truth's five parts; `psi = 1` and one visit give independent units; a species absent
+      from every sampled site is in `richness` and not in `richness_sites`; a seed gives the
+      same survey; each bad argument is refused by name.
+- [ ] `R/pk_sim_richness.R`, with a runnable example.
+- [ ] `tests/testthat/test-pk_fit_richness.R`, red first: richness equals the paper's formula
+      worked in the test, in each of its forms (species seen twice, none seen twice, none seen
+      once); it equals `iNEXT::ChaoRichness()` and coverage `iNEXT::DataInfo()`; the interval
+      at another `level`; `nboot = 0`; a seed gives the same coverage interval; rows of zeros
+      change nothing; `NA`, values other than 0 and 1, one unit and no detection are each
+      refused; the message when iNEXT is not installed; the diagnostics rows and their notes.
+- [ ] `R/pk_fit_richness.R` with `diag_sample.pk_richness` and `gof_skip.pk_richness`;
+      `"richness"` in `recovery_no_gof`; `?pk_diag_sample` and `?pk_fit` say what a richness
+      fit has; iNEXT in `Suggests`; `devtools::document()`.
+
+## Phase 3: The bound's bar, the designs and the live recovery tests
+
+- [ ] `tests/testthat/test-recovery.R`, red first: a `"bound"` row meets the bar at 90%
+      coverage with a mean below the truth, misses it with a mean more than 2 Monte Carlo
+      errors above, misses it at 89% coverage, and is not held to 5%.
+- [ ] `recovery_meets_bar()` takes the `"bound"` scale (`R/recovery.R`).
+- [ ] `R/recovery-richness.R`: the rule, `recovery_in_rule_richness()`, the six designs with
+      their `facts`; `richness` in `recovery_sources`.
+- [ ] `tests/testthat/test-recovery-richness-designs.R`: the designs are the plan's, each
+      standard design meets the rule and each hard one breaks it by the part named, and every
+      part of the rule at its edge.
+- [ ] `tests/testthat/test-recovery-richness.R`, live at 1,000 surveys: the standard designs
+      to the bar with no error; each hard case to what its first run measured.
+- [ ] `tests/testthat/test-recovery-bundle.R` holds the richness bundle as it holds overlap's.
+- [ ] One design through `data-raw/recovery_run-fits.R`, to show the logged-run script finds
+      richness's functions by name with no new branch; a branch it needs is named here.
+
+## Phase 4: Mutation rows, run by id
+
+- [ ] Rows in `data-raw/recovery_mutate.R` for the simulator, the fit's wrapping, the sample
+      check, the bound's bar, the rule and the designs, each naming the tests that must notice.
+- [ ] Run the new rows by id; a row no test notices gets a test, before any long run.
+
+## Phase 5: Review, then the long runs
+
+- [ ] `lintr::lint_package()` against `origin/main`, `devtools::document()`,
+      `pkgdown::check_pkgdown()`, the whole suite timed, and the 90-minute limit read again.
+- [ ] `/code-check branch`, with its fixes, then `git merge origin/main`.
+- [ ] `data-raw/bayesian_alignment_check.R`, its log renamed with `i14`.
+- [ ] Logged runs on the M4 Max, side by side in clones: the five models, the samples run and
+      overlap's smoothing and interval runs; rows merged with `recovery_run-merge.R` and held
+      by `recovery_tables.R`; the other models' rows identical in every column they had;
+      bundles and logs committed.
+- [ ] The whole mutation table on the M4 Max, after the bundles are committed; the list of
+      tests no row turned red is read, and each test on it has a reason or gets a row.
+
+## Phase 6: The research section and the article
+
+- [ ] `research/recovery.md`, "Richness and coverage": the machine table, the estimator and
+      what it is held to, the designs and the rule, inside the range and outside it, each
+      guard shown red; "What this does not show". `research/dependencies.md` and its CSV take
+      iNEXT's verdict from provisional to what the run found.
+- [ ] `vignettes/richness.Rmd` in the shape of `multiscale.Rmd`: the answer first, figure 1
+      with each survey as a row as a percent of the truth, then the worked survey, the fit
+      against the truth and against the species at the sampled sites, how close it comes,
+      where it breaks. Every number from the bundle, the fit or the design's facts, held by a
+      `stopifnot()`; `richness.bib` from `data-raw/vignette_bib.R`; rendered from an install of
+      the branch in a scratch library and read at a phone's width.
+- [ ] `NEWS.md`, and `CLAUDE.md`'s list of what is built and what #14 added to the order.
+
+## Phase 7: Archive and pull request
+
+- [ ] `/planning-archive`, its README carrying `Measurement`, `Evidence` and `Owed`.
+- [ ] `/gh-pr-push`, and one report.
+
+## Owed at the end (reported, done after merge)
+
+- [ ] An issue in peeking, drafted and shown: `wi_models.R` moves from `iNEXT::iNEXT()` to
+      `pk_fit_richness()`.
+- [ ] The follow-up issue for the review against the two books (decision 17), drafted and
+      shown.
+
+## Validation
+
+- [ ] Tests pass
+- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [ ] PWF checkboxes match landed work
+- [ ] `/planning-archive` on completion
+
+How each change is proved:
+
+- **The wrapper:** its numbers equal the papers' formulas worked in the tests, and iNEXT's own.
+- **Recovery:** every design live at 1,000 surveys on each check, and logged at 2,000 on the
+  M4 Max; the logged-run script refuses to write if a standard design misses its bar.
+- **Each guard shown red:** the new mutation rows by id, then the whole table, with the count
+  of tests no row reached.
+- **Nothing else moved:** the other four models' logged rows identical in every column they
+  had; `lintr` compared per file against `origin/main`; `R CMD check` and pkgdown green in CI.
+- **The article:** rendered from an install of the branch; every number in its prose held by
+  a `stopifnot()`.
+
+## The split issue (decision 8)
+
+Its draft, as approved at the gate, is in `findings.md` ("Draft of the split issue"); Phase 1
+files it and writes its number here.
