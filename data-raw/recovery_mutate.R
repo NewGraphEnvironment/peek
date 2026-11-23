@@ -3717,6 +3717,8 @@ mutations <- list(
     ),
     tests = "recovery-richness-designs"
   ),
+  # Any edit to R/recovery-richness.R moves the code digest, so with the bundle's tests this row
+  # is read by its `red:` lines, which must name the richness bundle's record of its standard designs.
   list(
     id = "rich-design-coverage-truth", what = "coverage held against 1, not the survey's own",
     file = "R/recovery-richness.R",

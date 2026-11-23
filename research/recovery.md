@@ -1892,7 +1892,7 @@ is worst for its size (36% of `many_rare`), and in 3 to 6% of fits inside the ra
 
 ### Each guard shown red
 
-Richness added 70 rows: on its simulator, the fit's wrapping and its interval, the sample
+Richness added 71 rows, 70 of them before the whole table and one after it: on its simulator, the fit's wrapping and its interval, the sample
 check, the range rule, the spreads, the rule and the designs, and on what it added to every
 model's code (the bar for an estimate with no interval, a scale the bar does not know, its
 name among the fits with no likelihood, and the version a wrapped package is asked for). One row of an earlier model quoted a line this
@@ -1917,7 +1917,7 @@ prints (2), the naming scheme (2), DESCRIPTION's tagline, eight tests that the s
 the same result, richness's simulator's among them, and the comparison with `goccu()` at 23
 samples, which is skipped. The other two were richness's and had no such reason, and each got
 a row. No richness row ran the bundle's tests, so the bundle's record of its standard designs
-was held by none; the row that holds coverage against 1 now runs them. And nothing changed the
+was held by none; the row that holds coverage against 1 now runs them, and since any edit to a source reddens the digest test, that row is read by its `red:` lines, as #35's first row is. And nothing changed the
 resamples of the range run's smaller measurement, which a test holds to iNEXT's default; a new
 row does (`rich-range-theirs-resamples`). Run by id at `51552a4`, both turn their test red.
 
