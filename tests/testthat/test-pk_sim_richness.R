@@ -117,5 +117,5 @@ test_that("arguments that make no survey are refused", {
   expect_error(sim(p = NA_real_), "`p`", fixed = TRUE)
   expect_error(sim(p = c(0.5, 0.4)), "`p`", fixed = TRUE)
   # more cells than a matrix this session should be asked for
-  expect_error(sim(n_species = 1e5, n_site = 1e5), "too large", fixed = TRUE)
+  expect_error(sim(n_species = 1e5, n_site = 1e5), "more cells than a matrix can hold", fixed = TRUE)
 })

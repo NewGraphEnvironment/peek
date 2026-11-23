@@ -334,7 +334,7 @@ the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 4: Mutation rows, run by id
 
-- [ ] Rows in `data-raw/recovery_mutate.R` for the simulator, the fit's wrapping and its
+- [x] Rows in `data-raw/recovery_mutate.R` for the simulator, the fit's wrapping and its
       interval, the sample check, the `"point"` scale, the range rule, the rule and the
       designs, each naming the tests that must notice.
 - [ ] Run the new rows by id, with the four rows that quote lines this issue edits; a row no
