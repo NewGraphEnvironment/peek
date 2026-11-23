@@ -3085,6 +3085,17 @@ mutations <- list(
     tests = "pk_sim_richness"
   ),
   list(
+    id = "rich-sim-truth-p", what = "the truth without the detection probabilities it was drawn from",
+    file = "R/pk_sim_richness.R",
+    edits = list(
+      c(
+        "    psi = psi, p = p\n",
+        "    psi = psi\n"
+      )
+    ),
+    tests = "pk_sim_richness"
+  ),
+  list(
     id = "rich-sim-size", what = "a survey too large for a matrix asked of R anyway",
     file = "R/pk_sim_richness.R",
     edits = list(
@@ -3687,7 +3698,7 @@ mutations <- list(
         "c(\"estimate\", \"lower\", \"upper\")], scale = \"probability\""
       )
     ),
-    tests = "recovery-richness-designs"
+    tests = "recovery-richness"
   ),
   list(
     id = "rich-design-scale-count", what = "richness held as a probability, to 0.02 of a species",
