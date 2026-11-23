@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 4
+rounds: 5
 inside-fix: yes
-reviewed: b02e2b52b52525033b5bd8205f299fdf2a063648
-set: the 11 sentences round 4's fixes change (planning/active/review-enumeration.md), after round 4's 37 rows over the commit that fixed round 3 and round 3's 117 rows over the branch
+reviewed: 362030bb06747b66a40563a24e5726dbf8d31de8
+set: the 12 sentences round 5's fixes change and the 11 round 4's did (planning/active/review-enumeration.md), after round 5's 90 rows over the research section, round 4's 37 over the round 3 fix and round 3's 117 over the branch
