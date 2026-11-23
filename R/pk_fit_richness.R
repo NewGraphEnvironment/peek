@@ -39,8 +39,15 @@
 #' every species, with one still detected in a single unit, gets an interval that cannot hold
 #' the truth: over simulated surveys it held the truth less often the more units a survey had
 #' (`vignette("richness")`). iNEXT rounds richness, its standard error and its upper end to 3
-#' decimals. Where no species was detected in exactly one unit, iNEXT's variance for richness
-#' can come out below zero; richness then has its estimate and no standard error or interval.
+#' decimals.
+#'
+#' Where no species was detected in exactly one unit, or one was and none in exactly two, the
+#' estimate is the species observed, and iNEXT's standard error and upper end are of another
+#' kind, which none of the papers above gives: a normal interval about a count a little above
+#' the species observed. It is short. With no species detected once, nothing in the data says
+#' one was missed, and the interval says so too, whether or not one was. iNEXT's variance can
+#' also come out below zero there; richness then has its estimate and no standard error or
+#' interval.
 #'
 #' `coverage` is an estimate with no standard error and no interval. iNEXT offers one by
 #' bootstrap, built for the coverage surveys like this one have on average; over simulated
@@ -116,7 +123,7 @@
 pk_fit_richness <- function(y, level = 0.95) {
   chk::chk_number(level)
   chk::chk_range(level, c(0, 1), inclusive = FALSE)
-  check_backend("iNEXT")
+  check_backend("iNEXT", richness_inext)
   y <- richness_incidence(y)
   core <- richness_core(y, level)
   fit <- new_pk_fit(
@@ -137,6 +144,11 @@ pk_fit_richness <- function(y, level = 0.95) {
   # reason for not running and not "nsim = 0": none is ever simulated
   fit_checked(fit, nsim = 1)
 }
+
+# The oldest iNEXT the fit's calls work with: `estimateD()` took no `q` and no `nboot` before
+# it (2.0.20, read in CRAN's archive). DESCRIPTION asks for the same, and a test holds the two
+# together.
+richness_inext <- "3.0.0"
 
 # The survey, checked: a species x units matrix of 0 and 1 with two or more units, a detection
 # and nothing missing, returned as integers. An unknown cell is refused: what a unit that

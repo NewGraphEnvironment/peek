@@ -42,6 +42,10 @@ test_that("the spreads are the ones the rule names, and one of them chooses", {
   expect_identical(facts$theirs, list(sizes = c(60, 150, 600), reps = 500L, resamples = 50L, seed = 20261128L))
   expect_true(all(facts$theirs$sizes %in% facts$sizes))
   expect_false(facts$theirs$seed == facts$seed)
+})
+
+test_that("the smaller run draws the resamples iNEXT draws by default", {
+  skip_if_not_installed("iNEXT")
   expect_identical(facts$theirs$resamples, as.integer(formals(iNEXT::iNEXT)$nboot))
 })
 
@@ -214,6 +218,7 @@ test_that("the designs are the ones the plan fixed, each marked standard or hard
 })
 
 test_that("a design simulates the survey its facts describe, and its targets are richness and coverage", {
+  skip_if_not_installed("iNEXT")
   d <- peek:::recovery_designs("richness")
   set.seed(4)
   sim <- d$repeat_visits$simulate()

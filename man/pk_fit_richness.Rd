@@ -62,8 +62,15 @@ is not iNEXT's. Its interval starts above the species observed, so a survey that
 every species, with one still detected in a single unit, gets an interval that cannot hold
 the truth: over simulated surveys it held the truth less often the more units a survey had
 (\code{vignette("richness")}). iNEXT rounds richness, its standard error and its upper end to 3
-decimals. Where no species was detected in exactly one unit, iNEXT's variance for richness
-can come out below zero; richness then has its estimate and no standard error or interval.
+decimals.
+
+Where no species was detected in exactly one unit, or one was and none in exactly two, the
+estimate is the species observed, and iNEXT's standard error and upper end are of another
+kind, which none of the papers above gives: a normal interval about a count a little above
+the species observed. It is short. With no species detected once, nothing in the data says
+one was missed, and the interval says so too, whether or not one was. iNEXT's variance can
+also come out below zero there; richness then has its estimate and no standard error or
+interval.
 
 \code{coverage} is an estimate with no standard error and no interval. iNEXT offers one by
 bootstrap, built for the coverage surveys like this one have on average; over simulated

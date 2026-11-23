@@ -3221,11 +3221,44 @@ mutations <- list(
     file = "R/pk_fit_richness.R",
     edits = list(
       c(
-        "  check_backend(\"iNEXT\")\n",
+        "  check_backend(\"iNEXT\", richness_inext)\n",
         ""
       )
     ),
     tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-backend-version", what = "the fit asking for iNEXT at any version",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "check_backend(\"iNEXT\", richness_inext)",
+        "check_backend(\"iNEXT\")"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-inext-floor", what = "the oldest iNEXT the fit takes not the one DESCRIPTION asks for",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "richness_inext <- \"3.0.0\"",
+        "richness_inext <- \"2.0.0\""
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "backend-version-unasked", what = "a wrapped package's version not asked where one is given",
+    file = "R/utils.R",
+    edits = list(
+      c(
+        "if (!is.null(version) && utils::packageVersion(package) < version) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "utils"
   ),
   list(
     id = "rich-fit-transposed", what = "the species counted as the units",

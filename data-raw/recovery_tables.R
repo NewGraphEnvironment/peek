@@ -275,7 +275,8 @@ tables <- list(
       `interval holds the truth` = share(x$cover), `its MC error` = sprintf("%.4f", x$cover_mcse),
       `iNEXT's own interval holds it` = share(x$cover_inext),
       `coverage estimate off by` = sprintf("%.4f", x$gap), `inside` = ifelse(x$inside, "yes", "no"),
-      `surveys with a failed check` = share(pmax(x$flag_coverage, x$flag_seen_twice)),
+      `fits failing the coverage check` = share(x$flag_coverage),
+      `fits failing seen_twice` = share(x$flag_seen_twice),
       check.names = FALSE
     )
   },

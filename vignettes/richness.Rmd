@@ -260,7 +260,8 @@ adds the square of the first count, divided by twice the second
 the number of units. It is known as **Chao2**. Where
 no species was detected in exactly two units it uses a second form built on the first count
 alone, and where none was detected in exactly one, it adds nothing: the estimate is the count
-observed.
+observed, and its interval is short. With no species found once, nothing in the data says one
+was missed, whether or not one was.
 
 @chao1987EstimatingPopulation derived it as a **lower bound**: a count the community holds at
 least, close to the truth where the species missed are about as hard to detect as the ones

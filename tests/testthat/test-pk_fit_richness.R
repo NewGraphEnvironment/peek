@@ -5,6 +5,9 @@
 # with the same factor on each term, and (eq. 12) an interval that takes the species not seen
 # as log-normal. A fit keeps that interval's upper end and starts its own at the species
 # observed (peek#14, decision 19). Chao et al. (2014), table 2: the sample coverage of T units.
+# Where no species is detected in exactly one unit, or one is and none in exactly two, iNEXT's
+# standard error and upper end are in none of those papers: they are written out below from
+# iNEXT 3.0.2's source, so a change to that branch is seen.
 skip_if_not_installed("iNEXT")
 
 counts_of <- function(y) {
@@ -38,6 +41,17 @@ coverage_by_hand <- function(y) {
     return(1 - n$once / n$incidences * n$units * unseen / (n$units * unseen + n$once))
   }
   1 - n$once / n$incidences * (n$units - 1) * n$once / ((n$units - 1) * n$once + 2 * n$twice)
+}
+# iNEXT's interval where it adds no species to those observed: a normal interval about the
+# species observed over 1 less the mean of exp(-k), k the units a species was detected in.
+no_trace_by_hand <- function(y, level = 0.95) {
+  seen <- rowSums(y)
+  seen <- seen[seen > 0]
+  observed <- length(seen)
+  variance <- sum(exp(-seen) - exp(-2 * seen)) - sum(seen * exp(-seen))^2 / ncol(y)
+  centre <- observed / (1 - sum(exp(-seen)) / observed)
+  half <- stats::qnorm(1 - (1 - level) / 2) * sqrt(variance) / (1 - sum(exp(-seen)) / observed)
+  c(se = sqrt(variance), upper = centre + half)
 }
 # A survey in which each species was detected in the number of units given: the first units.
 detected_in <- function(units_each, n_unit) {
@@ -126,10 +140,19 @@ test_that("richness is the papers' estimator, in each of its three forms", {
   est <- pk_fit_richness(y)$estimates[1, ]
   expect_identical(est$estimate, 5)
   expect_identical(est$lower, 5)
-  expect_gte(est$upper, 5)
+  # its standard error and upper end are iNEXT's for this case, which no paper read gives: a
+  # normal interval about a count a little above the species observed
+  by_hand <- no_trace_by_hand(y)
+  expect_equal(est$se, by_hand[["se"]], tolerance = 1e-3)
+  expect_equal(est$upper, by_hand[["upper"]], tolerance = 1e-4)
+  expect_gt(est$upper, 5)
+  expect_lt(est$upper, 7)
   # one seen once and none twice: the same
   y <- detected_in(c(1, 3, 3, 8, 12), 20)
-  expect_identical(pk_fit_richness(y)$estimates$estimate[1], 5)
+  est <- pk_fit_richness(y)$estimates[1, ]
+  expect_identical(est$estimate, 5)
+  expect_equal(est$upper, no_trace_by_hand(y)[["upper"]], tolerance = 1e-4)
+  expect_equal(pk_fit_richness(y, level = 0.8)$estimates$upper[1], no_trace_by_hand(y, 0.8)[["upper"]], tolerance = 1e-4)
 })
 
 test_that("richness and coverage are iNEXT's own numbers", {
@@ -255,10 +278,20 @@ test_that("where iNEXT's variance is not a number, richness has its estimate and
 })
 
 test_that("without iNEXT the fit says which package it needs", {
-  local_mocked_bindings(check_backend = function(package) stop("asked for ", package))
-  expect_error(pk_fit_richness(survey(18)), "asked for iNEXT", fixed = TRUE)
+  local_mocked_bindings(
+    check_backend = function(package, version = NULL) stop("asked for ", package, " ", version)
+  )
+  # the package, and the oldest version of it the fit's calls work with
+  expect_error(pk_fit_richness(survey(18)), "asked for iNEXT 3.0.0", fixed = TRUE)
   # and the question is put before the survey is read, so a bad survey does not hide it
-  expect_error(pk_fit_richness("not a survey"), "asked for iNEXT", fixed = TRUE)
+  expect_error(pk_fit_richness("not a survey"), "asked for iNEXT 3.0.0", fixed = TRUE)
+})
+
+test_that("the oldest iNEXT the fit asks for is the one DESCRIPTION asks for", {
+  suggests <- utils::packageDescription("peek")$Suggests
+  floor <- regmatches(suggests, regexpr("iNEXT \\(>= [0-9.]+\\)", suggests))
+  expect_identical(floor, paste0("iNEXT (>= ", peek:::richness_inext, ")"))
+  expect_true(utils::packageVersion("iNEXT") >= peek:::richness_inext)
 })
 
 test_that("the checks say how complete the survey is and what the estimate rests on", {

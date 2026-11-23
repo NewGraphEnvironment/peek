@@ -68,12 +68,20 @@ design_build <- function(formula, data) {
   )
 }
 
-# Say which package a wrapped fit needs, when it is not installed.
-check_backend <- function(package) {
+# Say which package a wrapped fit needs, when it is not installed, or is older than the
+# `version` the fit's calls need: an older one passes "is it installed" and then stops inside
+# itself, on an argument it does not have.
+check_backend <- function(package, version = NULL) {
   if (!requireNamespace(package, quietly = TRUE)) {
     chk::abort_chk(
       "This fit needs the ", package, " package, which is not installed. ",
       "Install it with `pak::pak(\"", package, "\")`."
+    )
+  }
+  if (!is.null(version) && utils::packageVersion(package) < version) {
+    chk::abort_chk(
+      "This fit needs ", package, " ", version, " or later, and ", as.character(utils::packageVersion(package)),
+      " is installed. Update it with `pak::pak(\"", package, "\")`."
     )
   }
   invisible(package)

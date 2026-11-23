@@ -11,3 +11,15 @@ test_that("an article's citation keys are read in every form pandoc takes", {
   expect_identical(peek:::cited_keys(c("no citation here", "```", "@inchunk", "```")), character(0))
   expect_identical(peek:::cited_keys(character(0)), character(0))
 })
+
+test_that("a fit that wraps a package says when it is missing, and when it is too old", {
+  expect_error(peek:::check_backend("apackagethatisnotinstalled"), "which is not installed", fixed = TRUE)
+  expect_error(peek:::check_backend("apackagethatisnotinstalled", "1.0"), "which is not installed", fixed = TRUE)
+  expect_identical(peek:::check_backend("stats"), "stats")
+  # a version is asked only where one is given
+  here <- as.character(utils::packageVersion("stats"))
+  expect_identical(peek:::check_backend("stats", here), "stats")
+  expect_identical(peek:::check_backend("stats", "0.1"), "stats")
+  expect_error(peek:::check_backend("stats", "999.0"), "needs stats 999.0 or later", fixed = TRUE)
+  expect_error(peek:::check_backend("stats", "999.0"), paste("and", here, "is installed"), fixed = TRUE)
+})

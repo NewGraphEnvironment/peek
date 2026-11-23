@@ -160,6 +160,8 @@ if (args[[1]] != "compare") {
     all(vapply(setdiff(intersect(names(x), names(now)), by), function(k) {
       u <- if (is.double(x[[k]])) round(x[[k]], 5) else x[[k]]
       v <- if (is.double(now[[k]])) round(now[[k]], 5) else now[[k]]
+      # a column of text, such as the scale a row is held on (peek#12), is the same or it is not
+      if (!is.numeric(u) || !is.numeric(v)) return(identical(as.character(u), as.character(v)))
       all((is.na(u) & is.na(v)) | (!is.na(u) & !is.na(v) & abs(u - v) < 1e-9))
     }, logical(1)))
   }
