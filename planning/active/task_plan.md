@@ -243,9 +243,9 @@ below changes once the run is read.
 ## Phase 3: The range run, by a rule the owner sees first
 
 - [x] The rule and the run's facts, shown to the owner and written here before any run of it.
-- [ ] `tests/testthat/test-recovery.R`, red first, then `recovery_meets_bar()`'s `"point"`
+- [x] `tests/testthat/test-recovery.R`, red first, then `recovery_meets_bar()`'s `"point"`
       scale; `"richness"` in `recovery_no_gof` and `recovery_sources`.
-- [ ] `R/recovery-richness.R`: the spreads, the run's facts and `recovery_range_choose()`,
+- [x] `R/recovery-richness.R`: the spreads, the run's facts and `recovery_range_choose()`,
       with tests on made-up tables in `tests/testthat/test-recovery-richness-designs.R`, red
       first.
 - [ ] `data-raw/richness_range.R` with its log directory and README; the run, on this

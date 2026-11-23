@@ -161,6 +161,47 @@ test_that("a count is held to its bias as a share of its truth, and a probabilit
   expect_identical(peek:::recovery_bar_count, 0.05)
 })
 
+test_that("an estimate reported with no interval is held to its bias alone", {
+  # its interval is missing in every fit, so its coverage is 0: that is not what it is held to
+  point <- data.frame(parameter = "coverage", scale = "point", truth = 0.97, bias = 0.019, coverage = 0)
+  expect_identical(peek:::recovery_meets_bar(point), TRUE)
+  expect_identical(peek:::recovery_meets_bar(transform(point, bias = 0.021)), FALSE)
+  expect_identical(peek:::recovery_meets_bar(transform(point, bias = -0.021)), FALSE)
+  expect_identical(peek:::recovery_meets_bar(transform(point, bias = NA_real_)), FALSE)
+  # the same row as a probability is held to its interval too, and as a count to 5% of its truth
+  expect_identical(peek:::recovery_meets_bar(transform(point, scale = "probability")), FALSE)
+  expect_identical(peek:::recovery_meets_bar(transform(point, scale = "count", coverage = 0.9)), TRUE)
+  expect_identical(peek:::recovery_meets_bar(transform(point, scale = "count", coverage = 0.9, bias = 0.06)), FALSE)
+  # beside rows on the other scales, each is held to its own
+  mixed <- rbind(
+    point, transform(point, bias = 0.03),
+    data.frame(parameter = "S", scale = "count", truth = 30, bias = 1.4, coverage = 0.9),
+    data.frame(parameter = "p", scale = "probability", truth = 0.5, bias = 0.019, coverage = 0.899)
+  )
+  expect_identical(peek:::recovery_meets_bar(mixed), c(TRUE, FALSE, TRUE, FALSE))
+  # a scale the bar does not know is not let through as a probability
+  expect_error(peek:::recovery_meets_bar(transform(point, scale = "bound")), "bound", fixed = TRUE)
+})
+
+test_that("a run of a design whose estimate has no interval says so, and is not refused for it", {
+  design <- list(
+    kind = "standard", description = "a share reported with no interval",
+    simulate = function() stats::rnorm(1, sd = 0.01),
+    fit = function(sim) stub_fit(),
+    targets = function(fit, sim) {
+      data.frame(parameter = "coverage", truth = 0.9, estimate = 0.905 + sim, lower = NA_real_, upper = NA_real_,
+                 scale = "point")
+    }
+  )
+  r <- peek:::recovery_run("stub", design, reps = 400, seed = 3)
+  s <- r$summary
+  expect_identical(s$scale, "point")
+  expect_identical(s$coverage, 0)
+  expect_lt(abs(s$bias - 0.005), 0.002)
+  expect_identical(peek:::recovery_meets_bar(s), TRUE)
+  expect_identical(peek:::recovery_refused(cbind(kind = r$kind, s, errors = r$errors)), FALSE)
+})
+
 test_that("a count with a row for each site pools them, and takes its Monte Carlo error from each survey's mean", {
   sites <- 5
   design <- list(

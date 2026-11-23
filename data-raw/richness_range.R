@@ -1,0 +1,163 @@
+# How close the richness estimate comes at each number of units, and the range of sizes a
+# standard design is held to that follows from it (peek#14, decision 19).
+#
+# Usage, from the package root, with the code committed:
+#   Rscript data-raw/richness_range.R 2>&1 |
+#     tee data-raw/logs/richness_range/<yyyymmdd>_i<N>_richness_range_floor.txt
+#
+# iNEXT's Chao2 estimate, with an interval from the species observed to iNEXT's upper end, is
+# measured on four spreads of detection among species at eight numbers of units, 2,000 surveys
+# a spread and size from one seed (`recovery_range_richness`, R/recovery-richness.R). The camera
+# spread chooses; the other three are run and reported. The spreads, the sizes and the rule
+# (`recovery_range_choose()`) were shown to the owner and written before this script was first
+# run.
+#
+# It prints a row for each spread and size, then what the rule chooses and whether the
+# package's `recovery_rule_richness` is that.
+#
+# Writes research/recovery_range.csv (the rows) and inst/vignette-data/range_richness.rds for
+# the article and the tests: the rows, the choice, the facts of the run, the bar, the commit,
+# date and machine, iNEXT's version, and a digest of the model's sources and of this script as
+# it is running (`recovery_code_digest()`), which tests/testthat/test-recovery-bundle.R holds
+# it to. Run it again after a change to either.
+#
+# It loads the source tree, not the installed package, and refuses to run with uncommitted or
+# untracked changes under R/ or data/, to DESCRIPTION, NAMESPACE or this script, so the commit
+# it records is the code that ran. A fit that raises an error stops it: no cell is read with a
+# survey left out.
+
+this <- file.path("data-raw", "richness_range.R")
+depends <- c("R", "DESCRIPTION", "NAMESPACE", "data", this)
+dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
+if (length(attr(dirty, "status")) || length(dirty)) {
+  stop("commit the changes to ", paste(depends, collapse = ", "), " first: the run records the commit it was made at")
+}
+commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
+if (length(attr(commit, "status")) || length(commit) != 1) stop("git rev-parse HEAD failed")
+pkgload::load_all(quiet = TRUE, helpers = FALSE)
+ns <- asNamespace("peek")
+# (Rscript writes a space in the path as "~+~")
+running <- gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)
+if (length(running) != 1) stop("run this script with Rscript, so it can read its own code")
+digest <- get("recovery_code_digest", ns)("richness", script = running)
+stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+started <- stamp()
+facts <- get("recovery_range_richness", ns)
+bar <- get("recovery_bar", ns)
+count <- get("recovery_bar_count", ns)
+machine <- get("recovery_machine", ns)()
+richness_survey <- get("richness_survey", ns)
+richness_expected <- get("richness_expected", ns)
+inext <- as.character(utils::packageVersion("iNEXT"))
+
+cat("richness_range\nstarted", started, "\ncommit", commit, "\ncode digest", digest,
+    "\nreps", facts$reps, "seed", facts$seed, "\n")
+cat(R.version.string, "\niNEXT", inext, "\n")
+for (k in names(machine)) cat(k, machine[[k]], "\n")
+cat("a size is inside where, each with 2 Monte Carlo standard errors to spare: richness's mean is within",
+    count, "of the truth as a share of it; its interval holds the truth in at least", bar[["coverage"]],
+    "of surveys; the coverage estimate's mean is within", bar[["bias"]], "of the surveys' own\n")
+cat("the spread that chooses:", facts$chooses, "\n")
+
+# One cell: every survey of one spread at one number of units, one visit a site.
+cell <- function(spread, size) {
+  shares <- facts$spreads[[spread]]
+  truth <- length(shares)
+  fits <- t(vapply(seq_len(facts$reps), function(r) {
+    y <- richness_survey(shares, n_site = size)
+    fit <- peek::pk_fit_richness(y)
+    est <- fit$estimates
+    failed <- !fit$diagnostics$pass[match(c("coverage", "seen_once", "seen_twice"), fit$diagnostics$check)]
+    c(
+      observed = fit$n[["species"]], estimate = est$estimate[1], lower = est$lower[1], upper = est$upper[1],
+      coverage = est$estimate[2], own = attr(y, "truth")$coverage, failed
+    )
+  }, numeric(9)))
+  covered <- !is.na(fits[, "lower"]) & !is.na(fits[, "upper"]) & fits[, "lower"] <= truth & truth <= fits[, "upper"]
+  error <- fits[, "estimate"] - truth
+  gap <- fits[, "coverage"] - fits[, "own"]
+  expected <- richness_expected(shares, n_site = size)
+  data.frame(
+    spread = spread, size = size, species = truth,
+    expected_observed = expected$observed, expected_coverage = expected$coverage,
+    observed = mean(fits[, "observed"]), mean = mean(fits[, "estimate"]), bias = mean(error),
+    off = abs(mean(error)) / truth, off_mcse = stats::sd(error) / sqrt(facts$reps) / truth,
+    cover = mean(covered), cover_mcse = sqrt(mean(covered) * (1 - mean(covered)) / facts$reps),
+    upper_below = mean(!is.na(fits[, "upper"]) & fits[, "upper"] < truth), no_interval = mean(is.na(fits[, "upper"])),
+    coverage_own = mean(fits[, "own"]), coverage_mean = mean(fits[, "coverage"]),
+    gap = abs(mean(gap)), gap_mcse = stats::sd(gap) / sqrt(facts$reps),
+    flag_coverage = mean(fits[, 7]), flag_seen_once = mean(fits[, 8]), flag_seen_twice = mean(fits[, 9])
+  )
+}
+
+set.seed(facts$seed)
+rows <- do.call(rbind, lapply(names(facts$spreads), function(spread) {
+  t0 <- Sys.time()
+  out <- do.call(rbind, lapply(facts$sizes, function(size) cell(spread, size)))
+  cat(sprintf("%s: %.0f s\n", spread, as.numeric(difftime(Sys.time(), t0, units = "secs"))))
+  out
+}))
+rownames(rows) <- NULL
+key <- c("off", "off_mcse", "cover", "cover_mcse", "gap", "gap_mcse")
+stopifnot(nrow(rows) == length(facts$spreads) * length(facts$sizes), !anyNA(rows[key]))
+rows$inside <- get("recovery_range_inside", ns)(rows)
+
+cat("\neach spread and size: richness as a share of the truth, its interval, and the coverage estimate\n")
+shown <- rows[c("spread", "size", "species", "observed", "mean", "off", "off_mcse", "cover", "cover_mcse",
+                "gap", "gap_mcse", "inside")]
+num <- vapply(shown, is.double, logical(1))
+shown[num] <- lapply(shown[num], round, 4)
+print(shown, row.names = FALSE)
+cat("\nthe share of surveys each check of the fit failed\n")
+flags <- rows[c("spread", "size", "flag_coverage", "flag_seen_once", "flag_seen_twice", "upper_below", "no_interval")]
+num <- vapply(flags, is.double, logical(1))
+flags[num] <- lapply(flags[num], round, 4)
+print(flags, row.names = FALSE)
+
+choice <- get("recovery_range_choose", ns)(rows)
+if (is.null(choice)) {
+  cat("\nNO CHOICE: the largest size is not inside for", facts$chooses, ". The table goes to the owner.\n")
+} else {
+  cat(sprintf(
+    "\nCHOICE: from %s to %s units, inside by %.1f Monte Carlo errors on richness's mean, %.1f on its interval, %s\n",
+    format(choice$floor), format(choice$ceiling), choice$margin[["richness"]], choice$margin[["interval"]],
+    sprintf("%.1f on coverage", choice$margin[["coverage"]])
+  ))
+  below <- choice$scores[choice$scores$size < choice$floor, ]
+  if (nrow(below)) {
+    last <- below[nrow(below), ]
+    cat(sprintf(
+      "the size below, %s units: richness %.4f of the truth off (error %.4f), interval %.4f (error %.4f), inside: %s\n",
+      format(last$size), last$off, last$off_mcse, last$cover, last$cover_mcse, last$inside
+    ))
+  } else {
+    cat("no smaller size was run\n")
+  }
+  rule <- get0("recovery_rule_richness", ns)
+  if (is.null(rule)) {
+    cat("the package has no rule for a standard design yet\n")
+  } else {
+    same <- identical(as.numeric(rule[["units_low"]]), as.numeric(choice$floor)) &&
+      identical(as.numeric(rule[["units_high"]]), as.numeric(choice$ceiling))
+    cat("the rule's units run from", rule[["units_low"]], "to", rule[["units_high"]],
+        if (same) "(the choice)" else "(NOT the choice)", "\n")
+  }
+}
+
+round_cols <- function(x, digits = 5) {
+  num <- vapply(x, is.double, logical(1))
+  x[num] <- lapply(x[num], round, digits)
+  x
+}
+csv <- file.path("research", "recovery_range.csv")
+utils::write.csv(round_cols(rows), csv, row.names = FALSE, na = "")
+cat("wrote", csv, "\n")
+bundle <- list(
+  cells = rows, choice = choice, facts = facts, bar = bar, bar_count = count,
+  built = list(commit = commit, date = started, reps = facts$reps, seed = facts$seed, r = R.version.string,
+               inext = inext, machine = machine),
+  digest = digest
+)
+bundle_path <- file.path("inst", "vignette-data", "range_richness.rds")
+saveRDS(bundle, bundle_path, version = 2)
+cat("wrote", bundle_path, "\nfinished", stamp(), "\n")
