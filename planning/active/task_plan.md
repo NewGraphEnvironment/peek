@@ -13,7 +13,7 @@ what clears that bar, or what the flip involves.
 No plan gate ran in this pane: the coordinator dispatched the park, and its plan gate reads this
 file and `review-plan.md`. The phases are a draft from exploration on 2026-11-23 (UTC), revised
 by the Plan review (`review-plan.md`, 22 findings: 2 blockers). The questions only the owner can
-answer are under `## Open decisions`.
+answer were under `## Open decisions`; the owner's answers are below.
 
 Mechanism, decided in the plan:
 
@@ -51,13 +51,14 @@ Found while exploring (2026-11-23, each confirmed by the review):
 - The issue holds eight identical dispatch-claim comments about 2 min 17 s apart, 06:32 to
   06:49 UTC 2026-11-23: a dispatch loop re-claimed it. Reported to the owner, not built here.
 
+## Owner's answers (2026-11-23, at the plan gate; the ledger note `decisions:peek#8` and #8's `## Decisions`)
+
+- **1 Scope now: (a)** a readiness PR now: the ledger, the review of what becomes public, the
+  literature-check issue, and #8's body rewritten once. #8 stays open for the flip.
+- **3 `/claude-md-init --pre-public` now: (a)** run it in a follow-up after this PR.
+
 ## Open decisions
 
-1. **Scope now.** The umbrella (#9) lists #8 last, and most of its bar cannot clear today.
-   - (a, recommended) **A readiness PR now:** the ledger, the review of what becomes public, the
-     literature-check issue, and #8's body rewritten once. #8 stays open for the flip.
-   - (b) **Put #8 back:** release the claim, build nothing, dispatch it again after #14 and the
-     readers merge. Costs nothing now; any history problem is found at the flip.
 2. **Remedies, decided after Phase 2's counts.** Not decided by the plan; the counts go to the
    owner with these options per kind:
    - git history (pushed commits, `refs/pull/*`, gh-pages): rewrite with `git filter-repo`
@@ -67,14 +68,10 @@ Found while exploring (2026-11-23, each confirmed by the review):
      revisions one by one in the web UI, or accept;
    - standing names in the tree (the first-user repo's name, host names, the course): rewrite in
      a follow-up PR, or accept as harmless.
-3. **`/claude-md-init --pre-public` now?** It makes every writer treat peek as public from today,
-   so the flip shrinks and no new hit is added; it drops the internal conventions from
-   `CLAUDE.md` while the repo is still private. (a) run it in a follow-up after this PR; (b) not
-   until the flip.
 
 ## Phase 1: The ledger, `research/public.md`
 
-- [ ] Write `research/public.md`: header `**Verified:** <date> · **Issues:** #8, #9 ·
+- [x] Write `research/public.md`: header `**Verified:** <date> · **Issues:** #8, #9 ·
       **Produced by:** the commands in "How the review was made"`, then one row a bar item with
       what clears it, its state, the artifact, and what it waits on:
   - recovery, one row a model: `research/recovery.md`'s section and the bundle
@@ -91,7 +88,7 @@ Found while exploring (2026-11-23, each confirmed by the review):
   - every dependency public, "public" meaning on CRAN or in a public repo: each Imports and
     Suggests package checked on CRAN (`research/dependencies.csv` has no visibility for
     `overlap` and no row for `bookdown`, `ggplot2`, `knitr`, `rmarkdown`, `testthat`).
-- [ ] Add the file to `research/README.md`'s index.
+- [x] Add the file to `research/README.md`'s index.
 
 ## Phase 2: What becomes public
 
@@ -131,7 +128,8 @@ Run every scan after Phase 1's file and the planning files are written, and agai
       public`; (8) then the release, Zenodo (its GitHub integration archives public repos'
       releases; check before relying on it), `Config/DOI`, `/citation-cff`; (9) peek's row in
       soul's `ecosystem.yml`, a PR in soul.
-- [ ] File the literature-check issue (Decided at the gate), its body free of private names.
+- [x] File the literature-check issue (Decided at the gate), its body free of private names:
+      #60, filed during Phase 1 so the ledger could cite it, and attached to #9 after #14.
 - [ ] Rewrite #8's body once: the bar as the ledger's rows, "waits on" corrected (no chef, no
       crate today), the flip pointing at the ledger, the literature issue's number, no private
       repo named.
