@@ -373,7 +373,7 @@ the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 7: Archive and pull request
 
-- [ ] `/planning-archive`, its README carrying `Measurement`, `Evidence` and `Owed`.
+- [x] `/planning-archive`, its README carrying `Measurement`, `Evidence` and `Owed`.
 - [ ] `/gh-pr-push`, and one report.
 
 ## Owed at the end (reported, done after merge)
@@ -388,7 +388,7 @@ the bar goes to the owner with its numbers; no limit moves.
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
