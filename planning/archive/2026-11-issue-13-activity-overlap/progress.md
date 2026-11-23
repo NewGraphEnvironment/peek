@@ -80,3 +80,12 @@
 - Running: the full mutation table on m4 at `910b471` (466 rows, started 20:39Z; its baseline
   of 387 tests passed), and `devtools::check()` on m1.
 - Next: the table's paragraph in the research file; the verdict block again; archive; the pull request.
+
+## Phases 8 and 10, 2026-11-23
+
+- The mutation table on m4 at `910b471`: 466 of 466 noticed in 4 h 7 min; 374 of 387 tests
+  red; the 13 left each have a reason in the research file.
+- `devtools::check()` with every test at `9b0ce3b`: 0 errors, 0 warnings, 0 notes.
+- The owner asked for a plainer first sentence of the article (2026-11-22); `f212afe`.
+- The alignment check passes after four more rows were re-pointed; `e19c3e6`.
+- Next: the pull request.
