@@ -54,7 +54,7 @@ Matching lines, by kind and surface:
 
 What the counts say:
 
-- **Nothing is in the Actions logs**, none of the 19 commits only `gh-pages` holds has a hit,
+- **Nothing is in the 183 Actions logs read**, none of the 19 commits only `gh-pages` holds has a hit,
   and no client or project slug is anywhere.
 - **The names are in all three of the places that cost most to change.** Git history holds
   them in 102 commits; the issues and pull requests in their bodies, comments and earlier
@@ -98,8 +98,13 @@ or accept them. This pull request changes none of them.
   `/Users/` or as the projects folder under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
   GraphQL API: titles, bodies, comments, reviews and their comments, every earlier revision of
   each, and every renamed title. The script stops rather than count a list it could not read
-  whole, and stops on a file in the tree it cannot read. Every Actions run's log is read; a run
-  whose log cannot be read is named with `gh`'s error.
+  whole, and stops on a file in the tree it cannot read. Every Actions run's log is asked for, its latest
+  attempt only; a run whose log cannot be read is named with `gh`'s error.
+- **What it does not read:** the tree's binary files (18 on the day: the bundles and images; the
+  bundles record the machine a run was made on by its CPU, not a host name), and the author and
+  committer of each commit, which name the owner. The totals in "What the counts say" (102
+  commits, 245 and 205 lines, and the 2 and 4) are read from the hits file the run writes, not
+  printed by the script.
 
 ## The flip
 
