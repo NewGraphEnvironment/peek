@@ -352,7 +352,7 @@ the bar goes to the owner with its numbers; no limit moves.
       differs there goes to the owner. Rows merged with `recovery_run-merge.R` and held by
       `recovery_tables.R`; the other models' CSV rows compared with `origin/main`'s column by
       column, by a command the progress log quotes; bundles and logs committed.
-- [ ] The whole mutation table on the M4 Max, after the bundles are committed; the list of
+- [x] The whole mutation table on the M4 Max, after the bundles are committed; the list of
       tests no row turned red is read, and each test on it has a reason or gets a row.
 
 ## Phase 6: The research section and the article

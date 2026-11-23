@@ -1909,8 +1909,17 @@ species is found, so only the row that holds coverage to an interval it does not
 it red. The rows added and changed after that were noticed 7 of 7 at
 `8b2998a`.
 
-The whole table is run on the Apple M4 Max with the logged run's bundles committed; its
-result is added here when it ends.
+With the logged run's bundles committed, at `115ab9c` on 2026-11-23, all 536 defects were
+noticed, in 4 hours 10 minutes on the Apple M4 Max
+(`data-raw/logs/recovery_run/20261123_i14_recovery_mutate_richness.txt`), and 420 of the
+suite's 436 tests turned red. Of the 16 that did not, fourteen are the kinds above: how a fit
+prints (2), the naming scheme (2), DESCRIPTION's tagline, eight tests that the same seed gives
+the same result, richness's simulator's among them, and the comparison with `goccu()` at 23
+samples, which is skipped. The other two were richness's and had no such reason, and each got
+a row. No richness row ran the bundle's tests, so the bundle's record of its standard designs
+was held by none; the row that holds coverage against 1 now runs them. And nothing changed the
+resamples of the range run's smaller measurement, which a test holds to iNEXT's default; a new
+row does (`rich-range-theirs-resamples`). Run by id at `51552a4`, both turn their test red.
 
 ## What this does not show
 

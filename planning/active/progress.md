@@ -169,3 +169,19 @@
 - Agents spawned in this task: 6 (plan review, one web fetch, four review rounds), past the
   working bound of five; round 4 is narrow, on the one commit that fixed round 3.
 
+
+## The whole mutation table, 2026-11-23
+
+- 536 of 536 noticed at `115ab9c` on the M4 Max, 17:19:57Z to 21:30:28Z (4 hours 10
+  minutes); 420 of 436 tests turned red. Of the 16 that did not, 14 are the kinds already
+  given reasons; 2 were richness's with none, and each got a row: `rich-design-coverage-truth`
+  now runs the bundle tests (the fingerprint of the standard designs), and
+  `rich-range-theirs-resamples` is new. Run by id at `51552a4`: both noticed, each turning its
+  test red. Log copied back by `scp`, `md5` equal at both ends; the clone on the M4 Max removed.
+- The table is uneven: the 50 rows naming occupancy's and multi-scale's live files took about
+  90% of its time, so an estimate from its progress overstated the end by hours. Filed #63 to
+  run rows side by side.
+- In measuring that, the script was `source()`d here by mistake, which started a run; stopped
+  within two minutes and its worktree removed. Nothing in the repo changed.
+- A backlog sweep was run while the table ran and reported to the owner; nothing written or
+  filed until the go.
