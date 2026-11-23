@@ -30,3 +30,64 @@ The dependency row reads `DESCRIPTION`, not `research/dependencies.csv`: the sur
 candidates, and has no row for `bookdown`, `ggplot2`, `knitr`, `rmarkdown` or `testthat`. A
 package that is public but not on CRAN keeps peek off CRAN while it is imported, and does not
 keep peek private.
+
+## What becomes public
+
+At the flip the repository turns public whole: its tree, every commit on its branches and pull
+requests, the built site's history on `gh-pages`, every issue and pull request with its earlier
+revisions, and the Actions logs. Each was read on 2026-11-23 for names that must not be
+published. This file records counts only: the places they come from are listed in an issue in
+the private first-user repo, since everything here turns public too.
+
+Matching lines, by kind and surface:
+
+| kind | history | commits holding it | tree | `CLAUDE.md` above the marker | `CLAUDE.md` below it | issues and pull requests | Actions logs |
+|---|---|---|---|---|---|---|---|
+| a private repo's URL | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
+| a private repo's `name#N` | 122 | 32 | 79 | 4 | 1 | 275 | 0 |
+| a private repo's bare name | 41 | 8 | 3 | 0 | 18 | 0 | 0 |
+| the first-user repo's name | 240 | 51 | 122 | 2 | 0 | 324 | 0 |
+| a host name | 119 | 31 | 59 | 0 | 1 | 25 | 0 |
+| the camera-trap course or its instructor | 13 | 7 | 4 | 4 | 0 | 10 | 0 |
+| the owner's login or a home path | 35 | 23 | 32 | 0 | 2 | 0 | 0 |
+| a client or project slug | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+What the counts say:
+
+- **Nothing is in the Actions logs**, none of the 19 commits only `gh-pages` holds has a hit,
+  and no client or project slug is anywhere.
+- **The names are in all three of the places that cost most to change.** Git history holds
+  them in 102 commits; the issues and pull requests in their bodies, comments and earlier
+  revisions; the tree in 299 lines, 247 of them in `planning/archive/`, which cites the hosts
+  a logged run was made on and the first-user repo by name. Of the rest, 2 are comments in
+  `R/` that name the first-user repo, so they ship with the package's source, and 4 are a
+  test's placeholder home path (`/Users/someone`), counted by the pattern and harmless.
+- **`CLAUDE.md` below the marker** is the synced appendix, which `/claude-md-init
+  --public-clean` rebuilds at the flip; its counts go with it.
+- **`CLAUDE.md` above the marker**, read by soul's `check_public_render.sh --above`, has 39
+  lines flagged: 37 cite only peek's own issues, private today and public at the flip, and 2
+  cite other private repos. The course section is above the marker, so the rebuild does not
+  reach it.
+
+What to do about each kind is the owner's, once these counts are read (#8): rewrite history or
+publish a fresh repository, refile issues or delete their revisions, rewrite the standing names
+or accept them. This pull request changes none of them.
+
+### How the review was made
+
+- **When and on what:** 2026-11-23, 16:37 UTC; this branch's tree, and origin's refs after
+  `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`: 481 commits, `origin/main`
+  at `eac8ed0`, no tags; 43 issues and 17 pull requests; 184 Actions runs, the newest log of
+  each of the 4 workflows read.
+- **The command:** `python3 data-raw/public_scan.py --terms <terms.json> --conventions
+  <filter_conventions.sh> --ref HEAD --hits <hits.tsv>`. The private repos are read from GitHub
+  (79 in the organisation on the day, peek excluded) and held to the floor list in soul's
+  `skills/_shared/filter_conventions.sh`, at soul `431d836`; the three forms are those of
+  soul's `private_refs.sh`. The other kinds' patterns are in the terms file, which names what
+  it looks for and so is kept with the places, in the private issue. A host name inside a CPU
+  string is not counted.
+- **What a count is:** lines that match, so one line naming two repos counts once a kind; and
+  "commits holding it" counts commits. Issues and pull requests are read through GitHub's
+  GraphQL API: titles, bodies, comments, review comments, every earlier revision of a body or a
+  comment, and every renamed title. The script stops rather than count a page it could not read
+  whole.

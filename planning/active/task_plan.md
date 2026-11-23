@@ -94,25 +94,26 @@ Found while exploring (2026-11-23, each confirmed by the review):
 
 Run every scan after Phase 1's file and the planning files are written, and again in Phase 3.
 
-- [ ] Ref set: `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`, then scan
+- [x] Ref set: `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`, then scan
       `git log -p --remotes=origin --tags` (not `--all`: that takes the shared stash and unpushed
       local branches). Record the commit count and the SHA of `origin/main`. This covers
       gh-pages and the remote branches.
-- [ ] Kinds, each counted separately: the three forms of soul's `private_refs.sh` (URL, `name#N`,
+- [x] Kinds, each counted separately: the three forms of soul's `private_refs.sh` (URL, `name#N`,
       bare name), read from its private-repo list at a recorded soul SHA and date (record the
       list's size, never its names); host names, from the tailnet hostnames in `CLAUDE.md`'s
       infrastructure section, counted unless inside a CPU or OS string (`Apple M[0-9]`,
       `apple-m[0-9]-`); the camera-trap course and its instructor; `/Users/` and the owner's login
       name; client or project slugs (`<client>_<region>_<year>`). Also run soul's
       `check_public_render.sh --above CLAUDE.md` for the text above the marker.
-- [ ] GitHub text: through GraphQL, titles, bodies, comments, review comments, `userContentEdits`
+- [x] GitHub text: through GraphQL, titles, bodies, comments, review comments, `userContentEdits`
       and `RenamedTitleEvent`s of every issue and PR (42 issues and 17 PRs on 2026-11-23), with
       the same kinds. Known hits already: #25 names a host; #25 and #28 cite the first-user repo;
       #8 cites it and soul.
-- [ ] Actions: count the run logs (`gh run list`), and grep a sample of the newest per workflow.
-- [ ] Write the counts by kind and surface into `research/public.md` ("How the review was made":
+- [x] Actions: count the run logs (`gh run list`), and grep a sample of the newest per workflow.
+- [x] Write the counts by kind and surface into `research/public.md` ("How the review was made":
       commands, soul SHA, date, list size). Put the hit list in one new issue in the private
-      first-user repo.
+      first-user repo. Done by `data-raw/public_scan.py`, which runs every surface in one
+      process (2026-11-23, 16:37 UTC: 481 commits, 43 issues, 17 pull requests, 184 runs).
 
 ## Phase 3: The flip, written as steps checked against the files
 

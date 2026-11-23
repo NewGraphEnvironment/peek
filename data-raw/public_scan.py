@@ -1,0 +1,222 @@
+"""What would turn public at the flip: count the names that must not, by kind and surface (#8).
+
+    python3 data-raw/public_scan.py --terms <terms.json> --conventions <filter_conventions.sh> \
+        --ref <tree-ref> --hits <hits.tsv>
+
+Run from the repository root after
+`git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`, so the history scanned is every
+ref on origin: branches, gh-pages and each pull request's head. Prints one line per kind and
+surface with its count, and writes every hit to `--hits` (kind, surface, where, the line). The
+hits name what must not be published, so the file is kept out of this repository; the counts
+are what `research/public.md` records.
+
+Kinds:
+  - private repos, in the three forms of soul's `private_refs.sh`: a GitHub URL, `<name>#N`, and
+    a bare name for the names in `PUBLIC_LEAK_BARE_NAMES`. The private list is read from GitHub
+    (`gh repo list --visibility private`) and must hold every name in
+    `PUBLIC_LEAK_PRIVATE_REPOS`; this repo's own name is never one of them.
+  - every kind in `--terms`, a JSON object `{"kind": {"pattern": <regex>, "blank": <regex>}}`:
+    `blank` is removed from a line before `pattern` is matched, so a host name inside a CPU
+    string is not counted. The terms are themselves the names, so the file lives outside the
+    repository too.
+
+Surfaces: `history` (every line of `git log -p` over origin's refs, messages included; also
+counted as commits with a hit), `tree` (the files at `--ref`, `CLAUDE.md` apart), `claude_above`
+and `claude_below` (`CLAUDE.md` at `--ref`, either side of its marker), `github` (titles,
+bodies, comments, review comments, every earlier revision and every renamed title of each issue
+and pull request) and `actions` (the log of the newest run of each workflow).
+"""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from collections import Counter
+
+OWNER = "NewGraphEnvironment"
+MARKER = "<!-- BEGIN SOUL CONVENTIONS"
+
+
+def run(*args):
+    p = subprocess.run(args, capture_output=True, text=True, errors="replace")
+    if p.returncode:
+        sys.exit(f"failed: {args[:3]}: {p.stderr[:500]}")
+    return p.stdout
+
+
+def shell_list(path, name):
+    m = re.search(r'^' + name + r'="([^"]*)"', open(path).read(), re.M)
+    if not m:
+        sys.exit(f"{name} not found in {path}")
+    return m.group(1).split()
+
+
+def repo_name():
+    url = run("git", "remote", "get-url", "origin").strip()
+    return re.sub(r"\.git$", "", url).rsplit("/", 1)[-1].rsplit(":", 1)[-1]
+
+
+def kinds_build(args):
+    own = repo_name()
+    private = set(json.loads(run("gh", "repo", "list", OWNER, "--visibility", "private",
+                                 "--limit", "2000", "--json", "name", "--jq", "[.[].name]")))
+    floor = set(shell_list(args.conventions, "PUBLIC_LEAK_PRIVATE_REPOS"))
+    if not floor <= private:
+        sys.exit(f"private repo list short: {len(floor - private)} floor name(s) missing")
+    private.discard(own)
+    bare = [b for b in shell_list(args.conventions, "PUBLIC_LEAK_BARE_NAMES") if b in private]
+    alt = "|".join(re.escape(n) for n in sorted(private, key=len, reverse=True))
+    end = r"(?![A-Za-z0-9_-])"
+    kinds = {
+        "private_url": (re.compile(r"(?:github\.com[/:]|githubusercontent\.com/|api\.github\.com/repos/)"
+                                   + OWNER + r"/(?:" + alt + r")" + end, re.I), None),
+        "private_ref": (re.compile(r"(?<![A-Za-z0-9_.-])(?:" + alt + r")#[0-9]+"), None),
+        "private_bare": (re.compile(r"(?<![A-Za-z0-9_./:-])(?:" + "|".join(map(re.escape, bare))
+                                    + r")(?![A-Za-z0-9_]|::|\.[A-Za-z0-9]|\()"), None),
+    }
+    for k, v in json.load(open(args.terms)).items():
+        kinds[k] = (re.compile(v["pattern"]), re.compile(v["blank"]) if v.get("blank") else None)
+    print(f"private repos: {len(private)} (floor {len(floor)}, bare {len(bare)}); "
+          f"repo itself excluded: {own}")
+    return kinds
+
+
+def scan(kinds, surface, where, text, counts, hits, seen=None):
+    for line in text.splitlines():
+        for k, (pat, blank) in kinds.items():
+            probe = blank.sub("", line) if blank else line
+            if pat.search(probe):
+                counts[(k, surface)] += 1
+                hits.append((k, surface, where, line.strip()[:300]))
+                if seen is not None:
+                    seen.add((k, where))
+
+
+def history(kinds, counts, hits):
+    log = run("git", "log", "-p", "--remotes=origin", "--tags", "--format=@@COMMIT %H%n%B")
+    seen = set()
+    for chunk in log.split("@@COMMIT ")[1:]:
+        sha = chunk[:40]
+        scan(kinds, "history", sha[:9], chunk[41:], counts, hits, seen)
+    for k, _ in seen:
+        counts[(k, "history_commits")] += 1
+
+
+def tree(kinds, ref, counts, hits):
+    for path in run("git", "ls-tree", "-r", "--name-only", ref).splitlines():
+        try:
+            text = run("git", "show", f"{ref}:{path}")
+        except SystemExit:
+            continue
+        if "\0" in text[:8000]:
+            continue
+        if path == "CLAUDE.md":
+            above, _, below = text.partition(MARKER)
+            scan(kinds, "claude_above", path, above, counts, hits)
+            scan(kinds, "claude_below", path, below, counts, hits)
+        else:
+            for i, line in enumerate(text.splitlines(), 1):
+                scan(kinds, "tree", f"{path}:{i}", line, counts, hits)
+
+
+QUERY = """
+query($owner: String!, $name: String!, $cursor: String) {
+  repository(owner: $owner, name: $name) {
+    %s(first: 10, after: $cursor) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number title body
+        userContentEdits(first: 100) { totalCount nodes { diff } }
+        comments(first: 100) { totalCount nodes { body userContentEdits(first: 20) { totalCount nodes { diff } } } }
+        timelineItems(first: 100, itemTypes: [RENAMED_TITLE_EVENT]) {
+          nodes { ... on RenamedTitleEvent { previousTitle currentTitle } }
+        }
+        %s
+      }
+    }
+  }
+}
+"""
+REVIEWS = "reviews(first: 50) { nodes { body comments(first: 100) { nodes { body } } } }"
+
+
+def github(kinds, counts, hits):
+    name = repo_name()
+    n_items = Counter()
+    for field, extra in (("issues", ""), ("pullRequests", REVIEWS)):
+        cursor = None
+        while True:
+            q = QUERY % (field, extra)
+            cmd = ["gh", "api", "graphql", "-f", f"query={q}", "-f", f"owner={OWNER}",
+                   "-f", f"name={name}"]
+            if cursor:
+                cmd += ["-f", f"cursor={cursor}"]
+            page = json.loads(run(*cmd))["data"]["repository"][field]
+            for it in page["nodes"]:
+                n_items[field] += 1
+                where = f"#{it['number']}"
+                cut = [it["userContentEdits"], it["comments"]] + [
+                    c["userContentEdits"] for c in it["comments"]["nodes"]]
+                if any(x["totalCount"] > len(x["nodes"]) for x in cut):
+                    sys.exit(f"{where}: more edits or comments than one page holds")
+                texts = [it["title"], it["body"] or ""]
+                texts += [e["diff"] or "" for e in it["userContentEdits"]["nodes"]]
+                for c in it["comments"]["nodes"]:
+                    texts.append(c["body"] or "")
+                    texts += [e["diff"] or "" for e in c["userContentEdits"]["nodes"]]
+                for r in it["timelineItems"]["nodes"]:
+                    texts += [r.get("previousTitle", ""), r.get("currentTitle", "")]
+                for r in it.get("reviews", {}).get("nodes", []):
+                    texts.append(r["body"] or "")
+                    texts += [c["body"] or "" for c in r["comments"]["nodes"]]
+                scan(kinds, "github", where, "\n".join(texts), counts, hits)
+            if not page["pageInfo"]["hasNextPage"]:
+                break
+            cursor = page["pageInfo"]["endCursor"]
+    print(f"github: {n_items['issues']} issues, {n_items['pullRequests']} pull requests")
+
+
+def actions(kinds, counts, hits):
+    runs = json.loads(run("gh", "run", "list", "--limit", "1000",
+                          "--json", "databaseId,workflowName,createdAt"))
+    newest = {}
+    for r in runs:
+        if r["workflowName"] not in newest or r["createdAt"] > newest[r["workflowName"]]["createdAt"]:
+            newest[r["workflowName"]] = r
+    print(f"actions: {len(runs)} runs listed, {len(newest)} workflows; newest of each read")
+    for wf, r in sorted(newest.items()):
+        try:
+            log = run("gh", "run", "view", str(r["databaseId"]), "--log")
+        except SystemExit:
+            print(f"actions: no log for {wf} run {r['databaseId']}")
+            continue
+        scan(kinds, "actions", f"{wf} {r['databaseId']}", log, counts, hits)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--terms", required=True)
+    ap.add_argument("--conventions", required=True)
+    ap.add_argument("--ref", required=True)
+    ap.add_argument("--hits", required=True)
+    args = ap.parse_args()
+    kinds = kinds_build(args)
+    counts, hits = Counter(), []
+    print("history: origin/main", run("git", "rev-parse", "origin/main").strip(), "commits",
+          run("git", "rev-list", "--count", "--remotes=origin", "--tags").strip())
+    history(kinds, counts, hits)
+    tree(kinds, args.ref, counts, hits)
+    github(kinds, counts, hits)
+    actions(kinds, counts, hits)
+    with open(args.hits, "w") as f:
+        for h in hits:
+            f.write("\t".join(h) + "\n")
+    surfaces = ["history", "history_commits", "tree", "claude_above", "claude_below", "github", "actions"]
+    print("kind\t" + "\t".join(surfaces))
+    for k in kinds:
+        print(k + "\t" + "\t".join(str(counts[(k, s)]) for s in surfaces))
+
+
+if __name__ == "__main__":
+    main()

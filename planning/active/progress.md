@@ -44,3 +44,25 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-11-23
+
+- Resumed at the worktree `peek-8`; nothing moved on main since the park. The owner's answers 1 (a)
+  and 3 (a) recorded from the ledger note; decision 2 stays open until the counts are read.
+- `research/public.md`: the bar as ten rows. Met: the four models' recovery (bundles at
+  `413bfde`) and every dependency public (all on CRAN or base, checked 16:33 UTC). Not met:
+  richness (#14), the literature check, the readers' table checks, the full mutation run after
+  #14, a tagged release.
+- Filed #60, the literature check, and attached it to #9 after #14.
+- Commit: `0cca621`
+
+## Phase 2, 2026-11-23
+
+- `data-raw/public_scan.py`: one process over history (481 commits on origin's refs, pull
+  heads fetched), the tree, `CLAUDE.md` either side of the marker, 43 issues and 17 pull
+  requests through GraphQL (edits and renamed titles included), and the newest Actions log of
+  each workflow. 44 s.
+- First GraphQL run failed: 50 items a page with nested edits over GitHub's node limit. Ten a
+  page, and the script stops if a page is cut.
+- Counts written to `research/public.md`; the places, the terms and the same counts in an issue
+  in the private first-user repo.
