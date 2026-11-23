@@ -35,7 +35,7 @@ keep peek private.
 
 At the flip the repository turns public whole: its tree, every commit on its branches and pull
 requests, the built site's history on `gh-pages`, every issue and pull request with its earlier
-revisions, and the Actions logs. Each was read on 2026-11-23, 16:41 UTC, for names that must not be
+revisions, and the Actions logs. Each was read on 2026-11-23, 16:52 UTC, for names that must not be
 published. This file records counts only: the places they come from are listed in an issue in
 the private first-user repo, since everything here turns public too.
 
@@ -49,7 +49,7 @@ Matching lines, by kind and surface:
 | the first-user repo's name | 240 | 51 | 120 | 2 | 0 | 322 | 0 |
 | a host name | 119 | 31 | 58 | 0 | 1 | 25 | 0 |
 | the course or its instructor | 13 | 7 | 2 | 4 | 0 | 9 | 0 |
-| the owner's login or a home path | 35 | 23 | 31 | 0 | 2 | 0 | 0 |
+| the owner's login or a home path | 49 | 30 | 35 | 0 | 3 | 15 | 0 |
 | a client or project slug | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 What the counts say:
@@ -58,15 +58,16 @@ What the counts say:
   and no client or project slug is anywhere.
 - **The names are in all three of the places that cost most to change.** Git history holds
   them in 102 commits; the issues and pull requests in their bodies, comments and earlier
-  revisions; the tree in 289 lines, 247 of them in `planning/archive/`, which cites the hosts
+  revisions; the tree in 245 lines, 205 of them in `planning/archive/`, which cites the hosts
   a logged run was made on and the first-user repo by name. Of the rest, 2 are comments in
   `R/` that name the first-user repo, so they ship with the package's source, and 4 are a
   test's placeholder home path, counted by the pattern and harmless.
 - **`CLAUDE.md` below the marker** is the synced appendix, which `/claude-md-init
   --public-clean` rebuilds at the flip; its counts go with it.
-- **`CLAUDE.md` above the marker**, read by soul's `check_public_render.sh --above`, has 39
-  lines flagged: 37 cite only peek's own issues, private today and public at the flip, and 2
-  cite other private repos. The course section is above the marker, so the rebuild does not
+- **`CLAUDE.md` above the marker**: soul's `check_public_render.sh --above` flags 39 lines, 37
+  of them citing only peek's own issues, private today and public at the flip, and 2 citing
+  other private repos. It does not flag the first-user repo's `name#N`, which the table's
+  count above the marker includes. The course section is above the marker, so the rebuild does not
   reach it.
 
 What to do about each kind is the owner's, once these counts are read (#8): rewrite history or
@@ -75,24 +76,29 @@ or accept them. This pull request changes none of them.
 
 ### How the review was made
 
-- **When and on what:** 2026-11-23, 16:41 UTC; this branch's tree once its planning files
+- **When and on what:** 2026-11-23, 16:52 UTC; this branch's tree once its planning files
   were cleaned, and origin's refs after
   `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`: 481 commits, `origin/main`
-  at `eac8ed0`, no tags; 43 issues and 17 pull requests; 184 Actions runs, the newest log of
-  each of the 4 workflows read. Origin then held this branch's first commit and not the
+  at `eac8ed0`, no tags; 43 issues and 17 pull requests; 184 Actions runs, 183 logs read (GitHub
+  no longer holds one). Origin then held this branch's first commit and not the
   rest, so the history counts move when it is pushed; the flip's first step counts again.
 - **The command:** `python3 data-raw/public_scan.py --terms <terms.json> --conventions
   <filter_conventions.sh> --ref HEAD --hits <hits.tsv>`. The private repos are read from GitHub
   (79 in the organisation on the day, peek excluded) and held to the floor list in soul's
   `skills/_shared/filter_conventions.sh`, at soul `431d836`; the three forms are those of
-  soul's `private_refs.sh`. The other kinds' patterns are in the terms file, which names what
+  soul's `private_refs.sh`, written again here: the same tree counts as that script's forms
+  give, with the bare form's edges drawn a little differently in history (41 lines against 42
+  on 2026-11-23). The other kinds' patterns are in the terms file, which names what
   it looks for and so is kept with the places, in the private issue. A host name inside a CPU
   string is not counted.
-- **What a count is:** lines that match, so one line naming two repos counts once a kind; and
-  "commits holding it" counts commits. Issues and pull requests are read through GitHub's
-  GraphQL API: titles, bodies, comments, review comments, every earlier revision of a body or a
-  comment, and every renamed title. The script stops rather than count a page it could not read
-  whole.
+- **What a count is:** lines that match, so one line naming two repos counts once a kind, and a
+  line holding two kinds counts in each; "commits holding it" counts commits. The run read the
+  tree before three lines of a planning file holding home paths were removed; the tree's
+  login count here is the run's 38 less those 3. Issues and pull requests are read through GitHub's
+  GraphQL API: titles, bodies, comments, reviews and their comments, every earlier revision of
+  each, and every renamed title. The script stops rather than count a list it could not read
+  whole, and stops on a file in the tree it cannot read. Every Actions run's log is read; a run
+  whose log GitHub no longer holds is counted and reported.
 
 ## The flip
 

@@ -24,7 +24,7 @@ Surfaces: `history` (every line of `git log -p` over origin's refs, messages inc
 counted as commits with a hit), `tree` (the files at `--ref`, `CLAUDE.md` apart), `claude_above`
 and `claude_below` (`CLAUDE.md` at `--ref`, either side of its marker), `github` (titles,
 bodies, comments, review comments, every earlier revision and every renamed title of each issue
-and pull request) and `actions` (the log of the newest run of each workflow).
+and pull request) and `actions` (the log of every run; a run with no log is counted and reported).
 """
 
 import argparse
@@ -71,7 +71,7 @@ def kinds_build(args):
     kinds = {
         "private_url": (re.compile(r"(?:github\.com[/:]|githubusercontent\.com/|api\.github\.com/repos/)"
                                    + OWNER + r"/(?:" + alt + r")" + end, re.I), None),
-        "private_ref": (re.compile(r"(?<![A-Za-z0-9_.-])(?:" + alt + r")#[0-9]+"), None),
+        "private_ref": (re.compile(r"(?<![A-Za-z0-9_.])(?:" + alt + r")#[0-9]+", re.I), None),
         "private_bare": (re.compile(r"(?<![A-Za-z0-9_./:-])(?:" + "|".join(map(re.escape, bare))
                                     + r")(?![A-Za-z0-9_]|::|\.[A-Za-z0-9]|\()"), None),
     }
@@ -94,11 +94,12 @@ def scan(kinds, surface, where, text, counts, hits, seen=None):
 
 
 def history(kinds, counts, hits):
-    log = run("git", "log", "-p", "--remotes=origin", "--tags", "--format=@@COMMIT %H%n%B")
+    # A NUL byte cannot occur in git's text output, so no diff line can fake a boundary.
+    log = run("git", "log", "-p", "--remotes=origin", "--tags", "--format=%x00%H%n%B")
     seen = set()
-    for chunk in log.split("@@COMMIT ")[1:]:
-        sha = chunk[:40]
-        scan(kinds, "history", sha[:9], chunk[41:], counts, hits, seen)
+    for chunk in log.split("\0")[1:]:
+        sha, _, body = chunk.partition("\n")
+        scan(kinds, "history", sha[:9], body, counts, hits, seen)
     for k, _ in seen:
         counts[(k, "history_commits")] += 1
 
@@ -108,7 +109,7 @@ def tree(kinds, ref, counts, hits):
         try:
             text = run("git", "show", f"{ref}:{path}")
         except SystemExit:
-            continue
+            sys.exit(f"tree: cannot read {path} at {ref}")
         if "\0" in text[:8000]:
             continue
         if path == "CLAUDE.md":
@@ -129,7 +130,7 @@ query($owner: String!, $name: String!, $cursor: String) {
         number title body
         userContentEdits(first: 100) { totalCount nodes { diff } }
         comments(first: 100) { totalCount nodes { body userContentEdits(first: 20) { totalCount nodes { diff } } } }
-        timelineItems(first: 100, itemTypes: [RENAMED_TITLE_EVENT]) {
+        timelineItems(first: 100, itemTypes: [RENAMED_TITLE_EVENT]) { filteredCount
           nodes { ... on RenamedTitleEvent { previousTitle currentTitle } }
         }
         %s
@@ -138,7 +139,8 @@ query($owner: String!, $name: String!, $cursor: String) {
   }
 }
 """
-REVIEWS = "reviews(first: 50) { nodes { body comments(first: 100) { nodes { body } } } }"
+REVIEWS = ("reviews(first: 20) { totalCount nodes { body userContentEdits(first: 10) { totalCount nodes { diff } }"
+           " comments(first: 50) { totalCount nodes { body userContentEdits(first: 10) { totalCount nodes { diff } } } } } }")
 
 
 def github(kinds, counts, hits):
@@ -156,8 +158,14 @@ def github(kinds, counts, hits):
             for it in page["nodes"]:
                 n_items[field] += 1
                 where = f"#{it['number']}"
-                cut = [it["userContentEdits"], it["comments"]] + [
+                revs = it.get("reviews", {"totalCount": 0, "nodes": []})
+                tl = it["timelineItems"]  # its totalCount counts every event; filteredCount the renames
+                cut = [it["userContentEdits"], it["comments"], revs,
+                       {"totalCount": tl["filteredCount"], "nodes": tl["nodes"]}] + [
                     c["userContentEdits"] for c in it["comments"]["nodes"]]
+                for rv in revs["nodes"]:
+                    cut += [rv["userContentEdits"], rv["comments"]]
+                    cut += [c["userContentEdits"] for c in rv["comments"]["nodes"]]
                 if any(x["totalCount"] > len(x["nodes"]) for x in cut):
                     sys.exit(f"{where}: more edits or comments than one page holds")
                 texts = [it["title"], it["body"] or ""]
@@ -167,9 +175,12 @@ def github(kinds, counts, hits):
                     texts += [e["diff"] or "" for e in c["userContentEdits"]["nodes"]]
                 for r in it["timelineItems"]["nodes"]:
                     texts += [r.get("previousTitle", ""), r.get("currentTitle", "")]
-                for r in it.get("reviews", {}).get("nodes", []):
-                    texts.append(r["body"] or "")
-                    texts += [c["body"] or "" for c in r["comments"]["nodes"]]
+                for rv in revs["nodes"]:
+                    texts.append(rv["body"] or "")
+                    texts += [e["diff"] or "" for e in rv["userContentEdits"]["nodes"]]
+                    for c in rv["comments"]["nodes"]:
+                        texts.append(c["body"] or "")
+                        texts += [e["diff"] or "" for e in c["userContentEdits"]["nodes"]]
                 scan(kinds, "github", where, "\n".join(texts), counts, hits)
             if not page["pageInfo"]["hasNextPage"]:
                 break
@@ -180,18 +191,15 @@ def github(kinds, counts, hits):
 def actions(kinds, counts, hits):
     runs = json.loads(run("gh", "run", "list", "--limit", "1000",
                           "--json", "databaseId,workflowName,createdAt"))
-    newest = {}
+    missing = 0
     for r in runs:
-        if r["workflowName"] not in newest or r["createdAt"] > newest[r["workflowName"]]["createdAt"]:
-            newest[r["workflowName"]] = r
-    print(f"actions: {len(runs)} runs listed, {len(newest)} workflows; newest of each read")
-    for wf, r in sorted(newest.items()):
         try:
             log = run("gh", "run", "view", str(r["databaseId"]), "--log")
         except SystemExit:
-            print(f"actions: no log for {wf} run {r['databaseId']}")
+            missing += 1
             continue
-        scan(kinds, "actions", f"{wf} {r['databaseId']}", log, counts, hits)
+        scan(kinds, "actions", f"{r['workflowName']} {r['databaseId']}", log, counts, hits)
+    print(f"actions: {len(runs)} runs listed, {len(runs) - missing} logs read, {missing} with no log")
 
 
 def main():
