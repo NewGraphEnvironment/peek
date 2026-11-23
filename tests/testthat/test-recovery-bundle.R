@@ -70,7 +70,7 @@ for (model in models) {
   test_that(paste("the", model, "bundle was built from the designs, the fit and the checks as they are now"), {
     skip_on_cran()
     if (model == "occupancy") skip_if_not_installed("unmarked")
-    if (model == "richness") skip_if_not_installed("iNEXT")
+    if (model == "richness") skip_if_not_installed("iNEXT", minimum_version = peek:::richness_inext)
     path <- system.file("vignette-data", paste0("recovery_", model, ".rds"), package = "peek")
     expect_true(nzchar(path))
     bundle <- readRDS(path)
@@ -372,12 +372,18 @@ test_that("the range bundle's choice is of its own rows, and the package's rule 
   rule <- peek:::recovery_rule_richness
   expect_identical(rule[["units_low"]], bundle$choice$floor)
   expect_identical(rule[["units_high"]], bundle$choice$ceiling)
-  # iNEXT's own interval for richness, measured beside the fit's on the same surveys: it holds
-  # the truth less often in every cell but those where both always or never do, and from the
-  # floor up it is under the bar at one size or more, which is why the fit's starts lower
+  # iNEXT's own interval for richness, measured beside the fit's on the same surveys: it never
+  # holds the truth more often, and from the floor up it is under the bar at one size or more,
+  # which is why the fit's starts lower. What the help page says of the camera spread: iNEXT's
+  # holds the truth in 61 to 91% of surveys by size, and the fit's in 86 to 97%.
   expect_true(all(rows$cover_inext <= rows$cover))
   at_range <- rows[rows$spread == facts$chooses & rows$size >= bundle$choice$floor, ]
   expect_lt(min(at_range$cover_inext), bundle$bar[["coverage"]])
+  cam <- rows[rows$spread == facts$chooses, ]
+  expect_identical(round(100 * range(cam$cover_inext)), c(61, 91))
+  expect_identical(c(floor(100 * min(cam$cover)), round(100 * max(cam$cover))), c(86, 97))
+  # and not less often the more units: it rises again at the largest size
+  expect_gt(cam$cover_inext[cam$size == 2000], cam$cover_inext[cam$size == 1000])
   # and iNEXT's interval for coverage, on the smaller run: a row for each size, each share with
   # its error; it holds a survey's own coverage less often than the bar asks at every size
   theirs <- bundle$theirs

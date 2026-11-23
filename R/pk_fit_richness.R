@@ -35,11 +35,13 @@
 #' `fit$estimates` has two rows. `richness` has iNEXT's standard error and an interval that
 #' runs from the species observed, since the community holds at least those, to the upper end
 #' iNEXT gives, which takes the species not observed as log-normal (Chao 1987). The lower end
-#' is not iNEXT's. Its interval starts above the species observed, so a survey that has found
-#' every species, with one still detected in a single unit, gets an interval that cannot hold
-#' the truth: over simulated surveys it held the truth less often the more units a survey had
-#' (`vignette("richness")`). iNEXT rounds richness, its standard error and its upper end to 3
-#' decimals.
+#' is iNEXT's only where its estimate adds no species to those observed. Where it adds some,
+#' iNEXT's interval starts above the species observed, so a survey that has found every
+#' species, with some still detected in a single unit, gets an interval that is wholly above
+#' the truth. Over simulated surveys of one community iNEXT's interval held the truth in 61 to
+#' 91% of surveys, by the number of units a survey had, where the interval reported here held
+#' it in 86 to 97% (`vignette("richness")`). iNEXT rounds richness, its standard error and its
+#' upper end to 3 decimals.
 #'
 #' Where no species was detected in exactly one unit, or one was and none in exactly two, the
 #' estimate is the species observed, and iNEXT's standard error and upper end are of another
@@ -108,7 +110,7 @@
 #' @seealso [pk_sim_richness()] to draw a survey from a community of known size; [pk_fit] for
 #'   the object returned.
 #' @export
-#' @examplesIf requireNamespace("iNEXT", quietly = TRUE)
+#' @examplesIf requireNamespace("iNEXT", quietly = TRUE) && utils::packageVersion("iNEXT") >= "3.0.0"
 #' set.seed(1)
 #' # 20 species over 40 camera stations: 5 common, 15 detected at about 1 station in 30
 #' y <- pk_sim_richness(n_species = 20, n_site = 40, p = c(rep(0.4, 5), rep(0.03, 15)))
@@ -179,9 +181,10 @@ richness_floor <- c(coverage = 0.9, seen_twice = 1)
 # the number of units each observed species was detected in.
 #
 # Richness's interval runs from the species observed to iNEXT's upper end (peek#14, decision
-# 19). iNEXT's own lower end is above the species observed, so it cannot hold a truth the
-# survey has reached. With no upper end there is no interval: the species observed alone
-# would read as one.
+# 19). Where iNEXT's estimate adds species to those observed, its own lower end is above the
+# species observed, so it cannot hold a truth the survey has reached; where it adds none, its
+# lower end is the species observed, as here. With no upper end there is no interval: the
+# species observed alone would read as one.
 #
 # Coverage has no interval (decision 20): iNEXT's, from `iNEXT::iNEXT()`, held a survey's own
 # coverage in about three surveys in four. Its estimate is `estimateD()`'s at the units

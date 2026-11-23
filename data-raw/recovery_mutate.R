@@ -3247,7 +3247,7 @@ mutations <- list(
         "richness_inext <- \"2.0.0\""
       )
     ),
-    tests = "pk_fit_richness"
+    tests = "utils"
   ),
   list(
     id = "backend-version-unasked", what = "a wrapped package's version not asked where one is given",

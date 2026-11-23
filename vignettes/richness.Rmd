@@ -184,7 +184,7 @@ simulated, `r reps` of each kind, and every one was fitted. The answer depends o
 
 The figure below sets each estimate beside its truth, for the
 `r number_words[length(labels)]` kinds of survey in the two tables of surveys that meet the
-conditions and surveys that miss one.
+conditions and surveys that do not.
 
 ```{r fig-estimates, echo = FALSE, fig.height = 5.6, fig.cap = fig_cap}
 est <- rich
@@ -272,8 +272,9 @@ Two things differ from what `iNEXT` reports, and "How close does it come?" has t
 behind each.
 
 - **The interval for richness starts at the species observed.** The community holds at least
-  those. `iNEXT`'s interval starts above them, so once a survey has found every species it
-  cannot hold the truth. The fit keeps `iNEXT`'s upper end.
+  those. Wherever its estimate adds species, `iNEXT`'s interval starts above them, so for a
+  survey that has found every species it can sit wholly above the truth. The fit keeps
+  `iNEXT`'s upper end.
 - **Sample coverage has no interval.** `iNEXT` offers one, and it held a survey's own coverage
   too rarely to report.
 
@@ -467,8 +468,8 @@ half the community.
 ## How close does it come?
 
 One survey says little about a method. To see how close the estimates come in general, each
-kind of survey in the two tables below, those that meet the conditions and those that miss
-one, was simulated `r reps` times from a known community and fitted each time. Two numbers
+kind of survey in the two tables below, those that meet the conditions and those that do
+not, was simulated `r reps` times from a known community and fitted each time. Two numbers
 summarise the result:
 
 - **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
@@ -577,6 +578,9 @@ stopifnot(
   at(150)$inside, at(250)$inside, !at(60)$inside, !at(100)$inside, all(cam$inside[cam$size >= floor_units]),
   rg$choice$margin[["richness"]] > 2, rg$choice$margin[["interval"]] > 2,
   two_first <= floor_units, sum(many$inside) == 1, many$inside[many$size == max(many$size)],
+  # with both camera communities needed inside, the same range: the smallest size from which
+  # both are inside at every size
+  identical(cam$size, two$size), min(cam$size[rev(cumprod(rev(cam$inside & two$inside))) == 1]) == floor_units,
   max(cam$gap) < 0.001, identical(rg$built$reps, rg$facts$reps), length(others) == 3,
   # low with few units, a little high in the middle
   all(cam$bias[cam$size <= 100] < 0), all(cam$bias[cam$size >= 150] > 0)
@@ -632,8 +636,8 @@ truth.
 
 Three other communities were surveyed at the same sizes and chose nothing. A second
 camera-trap survey's community, of `r two$species[1]` species with a longer tail of rare ones,
-is inside from `r say(two_first)` units, so it would have set the same range. The other two
-are in "Where does it break?".
+is inside from `r say(two_first)` units. Had a size needed both communities inside, the range
+would have been the same. The other two are in "Where does it break?".
 
 ### Why is the interval not iNEXT's?
 
@@ -642,21 +646,26 @@ worst_theirs <- cam[which.min(cam$cover_inext), ]
 stopifnot(
   all(cells$cover_inext <= cells$cover), worst_theirs$size >= floor_units, worst_theirs$cover_inext < 0.7,
   at(worst_theirs$size)$cover > 0.94, max(cam$cover_inext) < 0.93,
-  # theirs rises, then falls, as the units grow: lower at the largest sizes than at 250
-  at(1000)$cover_inext < at(250)$cover_inext, at(2000)$cover_inext < at(250)$cover_inext
+  # theirs rises, then falls, as the units grow: lower at the largest sizes than at 250, and
+  # lowest at neither end
+  at(1000)$cover_inext < at(250)$cover_inext, at(2000)$cover_inext < at(250)$cover_inext,
+  !worst_theirs$size %in% range(cam$size), at(2000)$cover_inext > worst_theirs$cover_inext
 )
 ```
 
 `iNEXT`'s interval for richness takes the number of species not observed as uncertain and adds
-it to the number observed, so its lower end is always above the species observed. For a survey
-that has missed many species that is reasonable. For one that has found them all, and still
-has a species detected in a single unit, the estimate is above the truth and so is the whole
-interval. The more units a survey has, the more often that happens. The last column but one of
-the table above shows it: `iNEXT`'s interval holds the truth in
-`r pct(max(cam$cover_inext), 1)` of surveys at its best, and in
-`r pct(worst_theirs$cover_inext, 1)` at `r say(worst_theirs$size)` units, where the interval
-that starts at the species observed holds it in `r pct(at(worst_theirs$size)$cover, 1)`. The
-two were measured on the same surveys, and share their upper end.
+it to the number observed. Wherever the estimate adds species, the interval's lower end is
+above the species observed. For a survey that has missed many species that is reasonable. For
+one that has found them all, and still has species detected in a single unit, the estimate is
+above the truth and so is the whole interval. That is commonest at the sizes in the middle.
+With few units a survey has not found every species. With very many, no species is left
+detected in a single unit, the estimate adds nothing, and `iNEXT`'s interval starts at the
+species observed as the fit's does. The last column but one of the table above shows it:
+`iNEXT`'s interval holds the truth in `r pct(max(cam$cover_inext), 1)` of surveys at its best,
+and in `r pct(worst_theirs$cover_inext, 1)` at `r say(worst_theirs$size)` units, where the
+interval that starts at the species observed holds it in
+`r pct(at(worst_theirs$size)$cover, 1)`. The two were measured on the same surveys, and share
+their upper end.
 
 ### Why does sample coverage have no interval?
 
@@ -715,13 +724,17 @@ stopifnot(
   flag("few_units", "coverage") > 0.3, flag("repeat_few") < 0.15, flag("many_rare_400") < 0.1,
   # the coverage estimate where richness goes wrong
   max(abs(cov$bias[cov$design != "repeat_few"])) < 0.01, row("repeat_few", cov)$bias > 0.01,
+  # the coverage check fails most under equal detection, and next at 15 units
+  all(vapply(setdiff(rich$design, "even"), function(d) flag(d, "coverage"), 1) < flag("even", "coverage")),
+  # how many conditions each of these surveys misses: one or two, by the package's rule
+  all(vapply(hard$design, function(d) sum(!peek:::recovery_in_rule_richness(f[[d]])), 1) %in% 1:2),
   abs(row("repeat_few", cov)$bias) < b$bar[["bias"]]
 )
 stopifnot(few$bias_rest < few$bias, identical(spreads$many_rare[1:10], camera[1:10]))
 ```
 
-The surveys in the table below each miss one of the conditions. They are held to no bar: the
-table says what the estimate does.
+The surveys in the table below each miss one or two of the conditions. They are held to no
+bar: the table says what the estimate does.
 
 ```{r table-hard, echo = FALSE}
 knitr::kable(
@@ -773,8 +786,8 @@ largest miss in the table.
 **Every species detected alike.** With `r f$even$sites` units and every species detected in
 `r pct(spreads$even[1])` of them, the estimate is close and `r pct(flag("even", "coverage"))` of fits fail the
 coverage check: with no common species, the species still missing carry a real share of the
-detections. This is the one kind of survey where the check fails often, and the estimate holds
-there.
+detections. The check fails this often in no other kind of survey here, and in this one the
+estimate holds.
 
 ### What was not tried?
 

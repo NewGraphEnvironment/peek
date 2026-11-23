@@ -291,9 +291,9 @@ What peek#14 added (2026-11-23):
 - **A bar set at a gate on an expectation is the prototype's first job.** The gate gave
   richness a bar for a lower bound, on the expectation that Chao's estimate sits below the
   truth. The prototype showed it runs 2 to 4% above the truth from about 150 units, and that
-  iNEXT's interval, which starts above the species observed, holds the truth less often the
-  more units a survey has. Both went to the owner by question before a recovery test was
-  written, and the bar, the interval and the range all changed.
+  iNEXT's interval, which starts above the species observed wherever its estimate adds
+  species, holds the truth in as few as 61% of surveys. Both went to the owner by question
+  before a recovery test was written, and the bar, the interval and the range all changed.
 - **A wrapped package's interval is measured before it is reported,** on the truth a reader
   means. iNEXT's interval for sample coverage is built for the coverage surveys have on
   average; against a survey's own coverage it held about three times in four, so a fit

@@ -17,7 +17,8 @@
 #
 # Two things are measured beside the fit's own numbers, and choose nothing. Each cell also has
 # `cover_inext`, how often iNEXT's own interval for richness holds the truth: the fit keeps
-# its upper end and starts at the species observed, where iNEXT's starts above them. And a
+# its upper end and starts at the species observed, where iNEXT's starts above them wherever
+# its estimate adds species. And a
 # second, smaller run (`facts$theirs`), drawn after the first from a seed of its own, measures
 # the interval iNEXT gives for the sample coverage, which the fit does not report: how often
 # it holds each survey's own coverage, and the coverage such surveys are expected to have.

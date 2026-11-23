@@ -10,7 +10,7 @@
 # These take about a minute and a quarter (78 s on an M1 Max, 2026-11-23). They are skipped on
 # CRAN and run everywhere else, CI included. The designs, the rule and the rule that set the
 # range are tested in test-recovery-richness-designs.R, which takes seconds.
-skip_if_not_installed("iNEXT")
+skip_if_not_installed("iNEXT", minimum_version = peek:::richness_inext)
 
 run_design <- function(design) {
   peek:::recovery_run("richness", design, reps = 1000, seed = 20261129)

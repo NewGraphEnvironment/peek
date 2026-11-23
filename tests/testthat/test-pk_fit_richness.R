@@ -8,7 +8,7 @@
 # Where no species is detected in exactly one unit, or one is and none in exactly two, iNEXT's
 # standard error and upper end are in none of those papers: they are written out below from
 # iNEXT 3.0.2's source, so a change to that branch is seen.
-skip_if_not_installed("iNEXT")
+skip_if_not_installed("iNEXT", minimum_version = peek:::richness_inext)
 
 counts_of <- function(y) {
   seen <- rowSums(y)
@@ -140,6 +140,10 @@ test_that("richness is the papers' estimator, in each of its three forms", {
   est <- pk_fit_richness(y)$estimates[1, ]
   expect_identical(est$estimate, 5)
   expect_identical(est$lower, 5)
+  # where iNEXT adds no species its own lower end is the species observed, as the fit's is
+  theirs <- iNEXT::ChaoRichness(c(20, 2, 3, 3, 8, 12), datatype = "incidence_freq")
+  expect_identical(theirs[[4]], theirs[[1]])
+  expect_identical(est$lower, theirs[[4]])
   # its standard error and upper end are iNEXT's for this case, which no paper read gives: a
   # normal interval about a count a little above the species observed
   by_hand <- no_trace_by_hand(y)
@@ -152,7 +156,8 @@ test_that("richness is the papers' estimator, in each of its three forms", {
   est <- pk_fit_richness(y)$estimates[1, ]
   expect_identical(est$estimate, 5)
   expect_equal(est$upper, no_trace_by_hand(y)[["upper"]], tolerance = 1e-4)
-  expect_equal(pk_fit_richness(y, level = 0.8)$estimates$upper[1], no_trace_by_hand(y, 0.8)[["upper"]], tolerance = 1e-4)
+  narrow <- pk_fit_richness(y, level = 0.8)$estimates$upper[1]
+  expect_equal(narrow, no_trace_by_hand(y, 0.8)[["upper"]], tolerance = 1e-4)
 })
 
 test_that("richness and coverage are iNEXT's own numbers", {
@@ -165,7 +170,9 @@ test_that("richness and coverage are iNEXT's own numbers", {
     expect_identical(fit$estimates$estimate[1], theirs[[2]], info = seed)
     expect_identical(fit$estimates$se[1], theirs[[3]], info = seed)
     expect_identical(fit$estimates$upper[1], theirs[[5]], info = seed)
-    # iNEXT's lower end is above the species observed; the fit's is the species observed
+    # these surveys have species seen once, so iNEXT adds some and its lower end is above the
+    # species observed; the fit's is the species observed
+    expect_gt(fit$fitted$once, 1L)
     expect_identical(fit$estimates$lower[1], theirs[[1]], info = seed)
     expect_gt(theirs[[4]], theirs[[1]])
     info <- iNEXT::DataInfo(freq, datatype = "incidence_freq")
@@ -287,12 +294,6 @@ test_that("without iNEXT the fit says which package it needs", {
   expect_error(pk_fit_richness("not a survey"), "asked for iNEXT 3.0.0", fixed = TRUE)
 })
 
-test_that("the oldest iNEXT the fit asks for is the one DESCRIPTION asks for", {
-  suggests <- utils::packageDescription("peek")$Suggests
-  floor <- regmatches(suggests, regexpr("iNEXT \\(>= [0-9.]+\\)", suggests))
-  expect_identical(floor, paste0("iNEXT (>= ", peek:::richness_inext, ")"))
-  expect_true(utils::packageVersion("iNEXT") >= peek:::richness_inext)
-})
 
 test_that("the checks say how complete the survey is and what the estimate rests on", {
   # 4 species seen once and 2 twice: coverage 1 - 4 / 36 * 76 / 80, under the floor of 0.9

@@ -58,11 +58,13 @@ where few species are detected in exactly two units it can run above the truth.
 \code{fit$estimates} has two rows. \code{richness} has iNEXT's standard error and an interval that
 runs from the species observed, since the community holds at least those, to the upper end
 iNEXT gives, which takes the species not observed as log-normal (Chao 1987). The lower end
-is not iNEXT's. Its interval starts above the species observed, so a survey that has found
-every species, with one still detected in a single unit, gets an interval that cannot hold
-the truth: over simulated surveys it held the truth less often the more units a survey had
-(\code{vignette("richness")}). iNEXT rounds richness, its standard error and its upper end to 3
-decimals.
+is iNEXT's only where its estimate adds no species to those observed. Where it adds some,
+iNEXT's interval starts above the species observed, so a survey that has found every
+species, with some still detected in a single unit, gets an interval that is wholly above
+the truth. Over simulated surveys of one community iNEXT's interval held the truth in 61 to
+91\% of surveys, by the number of units a survey had, where the interval reported here held
+it in 86 to 97\% (\code{vignette("richness")}). iNEXT rounds richness, its standard error and its
+upper end to 3 decimals.
 
 Where no species was detected in exactly one unit, or one was and none in exactly two, the
 estimate is the species observed, and iNEXT's standard error and upper end are of another
@@ -99,7 +101,7 @@ the estimate is computed from the data with no search that could stop at a bound
 }
 
 \examples{
-\dontshow{if (requireNamespace("iNEXT", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (requireNamespace("iNEXT", quietly = TRUE) && utils::packageVersion("iNEXT") >= "3.0.0") withAutoprint(\{ # examplesIf}
 set.seed(1)
 # 20 species over 40 camera stations: 5 common, 15 detected at about 1 station in 30
 y <- pk_sim_richness(n_species = 20, n_site = 40, p = c(rep(0.4, 5), rep(0.03, 15)))

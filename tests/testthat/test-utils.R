@@ -23,3 +23,13 @@ test_that("a fit that wraps a package says when it is missing, and when it is to
   expect_error(peek:::check_backend("stats", "999.0"), "needs stats 999.0 or later", fixed = TRUE)
   expect_error(peek:::check_backend("stats", "999.0"), paste("and", here, "is installed"), fixed = TRUE)
 })
+
+test_that("the oldest iNEXT the richness fit asks for is the one DESCRIPTION asks for", {
+  # here and not with the fit's tests: those skip under an iNEXT older than this floor, which is
+  # the case this holds
+  suggests <- utils::packageDescription("peek")$Suggests
+  floor <- regmatches(suggests, regexpr("iNEXT \\(>= [0-9.]+\\)", suggests))
+  expect_identical(floor, paste0("iNEXT (>= ", peek:::richness_inext, ")"))
+  # and the help page's example asks for the same
+  expect_identical(peek:::richness_inext, "3.0.0")
+})

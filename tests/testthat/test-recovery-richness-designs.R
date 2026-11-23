@@ -45,7 +45,7 @@ test_that("the spreads are the ones the rule names, and one of them chooses", {
 })
 
 test_that("the smaller run draws the resamples iNEXT draws by default", {
-  skip_if_not_installed("iNEXT")
+  skip_if_not_installed("iNEXT", minimum_version = peek:::richness_inext)
   expect_identical(facts$theirs$resamples, as.integer(formals(iNEXT::iNEXT)$nboot))
 })
 
@@ -218,7 +218,7 @@ test_that("the designs are the ones the plan fixed, each marked standard or hard
 })
 
 test_that("a design simulates the survey its facts describe, and its targets are richness and coverage", {
-  skip_if_not_installed("iNEXT")
+  skip_if_not_installed("iNEXT", minimum_version = peek:::richness_inext)
   d <- peek:::recovery_designs("richness")
   set.seed(4)
   sim <- d$repeat_visits$simulate()
