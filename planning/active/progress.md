@@ -185,3 +185,21 @@
   within two minutes and its worktree removed. Nothing in the repo changed.
 - A backlog sweep was run while the table ran and reported to the owner; nothing written or
   filed until the go.
+
+## The review of what came after, 2026-11-23
+
+- `/code-check` over `fe53349..HEAD` (the whole table's log, two rows, its paragraph): round 6
+  (two findings: a row count left at 70, and the widened row's verdict read from its `red:`
+  lines with nothing saying so; `b2b228e`), round 7 (two inside that fix: the test named by a
+  paraphrase that fits another, and "any edit reddens the digest test"; `1c6422f`), round 8
+  clean with an enumeration of 14 claims. Verdict rewritten at `1c6422f`.
+- Since `115ab9c`, where `devtools::check()` and the table's baseline passed, `R/` and
+  `tests/` changed only in comments and roxygen; `devtools::document()` writes nothing.
+- Left outside the diff, noted by round 8: #35's comment above `machine-no-cpu` still says
+  "Any edit to R/recovery.R moves the code digest", the wording round 7 corrected here; it
+  predates the branch.
+- The backlog pass landed on `main` (`2521095`): moves #66 to #71, research issues #64 and
+  #65. Move 2 (#67) waits on this branch's pull request; its state is rewritten to name the PR
+  once it is open.
+- Agents in this task: 10 (plan review, one web fetch, eight review rounds), past the bound of
+  five; rounds 6 to 8 were narrow, on two commits.
