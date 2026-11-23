@@ -89,3 +89,8 @@
 - The owner asked for a plainer first sentence of the article (2026-11-22); `f212afe`.
 - The alignment check passes after four more rows were re-pointed; `e19c3e6`.
 - Next: the pull request.
+
+## The pull request, 2026-11-23
+
+- Opened as #57. `/compact-prep` ran first: soul#1142 holds the convention candidates.
+- Review copy: https://claude.ai/artifact/NezrLJRHygcLCHZkWLymiE (vignettes/overlap.Rmd, login second@m1)
