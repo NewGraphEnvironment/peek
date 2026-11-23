@@ -165,11 +165,11 @@ run measures, well inside its margin.
 
 ## Phase 2: Tests, the simulator and the fit
 
-- [ ] `tests/testthat/test-pk_sim_richness.R`, red first: the matrix's shape and values; the
+- [x] `tests/testthat/test-pk_sim_richness.R`, red first: the matrix's shape and values; the
       truth's five parts; `psi = 1` and one visit give independent units; a species absent
       from every sampled site is in `richness` and not in `richness_sites`; a seed gives the
       same survey; each bad argument is refused by name.
-- [ ] `R/pk_sim_richness.R`, with a runnable example.
+- [x] `R/pk_sim_richness.R`, with a runnable example.
 - [ ] `tests/testthat/test-pk_fit_richness.R`, red first: richness equals the paper's formula
       worked in the test, in each of its forms (species seen twice, none seen twice, none seen
       once); it equals `iNEXT::ChaoRichness()` and coverage `iNEXT::DataInfo()`; the interval
