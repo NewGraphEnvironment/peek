@@ -58,6 +58,10 @@ and the choice of c = 1.5 over 1.25, which is narrow and turns on the rule's tie
   overlap of 1 that was 1 only where a sum rounded up). Rounds 2 to 5 found prose claiming
   more than its guard held, three times inside the previous round's fix.
 - **The seven logged runs side by side on m4:** 39 minutes.
+- **Which model builds it** (asked at the gate): no measured comparison of error rates exists.
+  Commits on `origin/main` then were 254 by Fable 5.2, 109 by Opus 5.5 and 11 by Opus 5; #11
+  was 49 Fable commits and #12 was 30 Opus 5.5 and 1 Fable, on different problems. Built on
+  Fable throughout. Review spend: the plan review and five `/code-check` reviewers.
 
 ## Evidence
 
