@@ -228,6 +228,53 @@ without coverage's bootstrap.
 Output: the session's scratch directory, `prototype_plain.txt`; the script is `prototype.R`
 there, and is not kept in the repo.
 
+## The prototype, continued: coverage's interval, and more units (2026-11-23)
+
+All plain R and iNEXT, exploratory, each with its own seed (20261123 to 20261126), so none is
+the run a rule would be read on.
+
+**Sample coverage's interval** (`iNEXT()`, 50 resamples, 1,000 surveys a design, two runs):
+
+| design | holds the survey's own coverage | holds the coverage expected of such a survey |
+|---|---|---|
+| `sixty` | 0.776, 0.774 | 0.885 |
+| `one_fifty` | 0.737, 0.750 | 0.930 |
+| `many_rare` | 0.756, 0.739 | 0.789 |
+
+The interval is the estimate plus or minus a multiple of the estimate's own spread (0.014 at
+60 units). A survey's own coverage moves too (0.010), and the estimate less it spreads 0.020:
+the interval is built for a fixed number and is too narrow for the survey's own. The estimate
+itself averages within 0.001 of the truth either way. A fit with the bootstrap takes 0.08 to
+0.19 s.
+
+**The camera spread at more units** (2,000 surveys each, richness only; the truth is 30):
+
+| units | observed | estimate | off by | iNEXT's interval holds 30 | from the observed count to iNEXT's upper end |
+|---|---|---|---|---|---|
+| 60 | 16.2 | 25.2 | -16.2% | 0.865 | 0.869 |
+| 100 | 18.7 | 28.9 | -3.6% | 0.893 | 0.904 |
+| 150 | 21.0 | 30.5 | +1.7% | 0.897 | 0.924 |
+| 250 | 23.8 | 30.6 | +2.0% | 0.916 | 0.947 |
+| 400 | 26.1 | 31.0 | +3.5% | 0.891 | 0.951 |
+| 565 | 27.6 | 31.0 | +3.4% | 0.832 | 0.948 |
+| 1,000 | 29.1 | 30.7 | +2.4% | 0.605 | 0.966 |
+| 2,000 | 29.9 | 30.1 | +0.2% | 0.760 | 0.966 |
+
+- **iNEXT's interval gets worse with more units.** It starts above the species observed, so
+  once a survey has found every species and one is still seen in a single unit, the interval
+  cannot hold the truth. No number of units holds 90% with room: the best is 0.916 at 250.
+- **The estimate is not a lower bound from about 150 units**: it runs 2 to 4% high (up to 11
+  Monte Carlo errors above the truth). Decision 7's "not above the truth" fails there.
+- **An interval from the species observed to iNEXT's upper end** holds the truth in 0.92 to
+  0.97 from 150 units, with the mean within 5% of the truth: decision 4's own bar, on these
+  exploratory runs.
+- Other spreads: `many_rare` is 50% low at 60 units (interval 0.51 either way), 9.5% high at
+  250 and 4.8% high at 1,000; equal detection at 3% is 4.0% high at 60 units and 1.5% at 150,
+  where iNEXT's interval holds the truth in 0.436 and the other in 0.999; `few_units` is 48%
+  low (0.586); `repeat_visits` is 18% low (0.774).
+
+Output: `prototype2.txt` to `prototype4.txt` in the session's scratch directory.
+
 ## Draft of the split issue (decision 8), as approved at the gate
 
 ````markdown
