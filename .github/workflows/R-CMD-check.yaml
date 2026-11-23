@@ -20,3 +20,17 @@ permissions: read-all
 jobs:
   R-CMD-check:
     uses: NewGraphEnvironment/flows/.github/workflows/r-cmd-check.yaml@v1
+    with:
+      # The shared workflow's 45 minutes is this suite's own length: the live recovery tests
+      # run 1,000 simulated surveys a design. On 2026-11-23 (after peek#13) the check step took
+      # 35 and 42 minutes on two runners started together, and the job was cancelled on main
+      # at 43 with the tests still running. 90 leaves room for a slow setup and a slow runner
+      # in one job, reckoned from the 35-minute run: setup has taken 18 minutes where its
+      # median is under 2 (run 44745017582), and the same code has taken 1.8 times as long on
+      # one runner as on another (runs 44381315634 and 44381355847, 8 and 14 minutes of check
+      # step), which is 61 minutes of check step and 80 in all. When a job times out, its step
+      # times show a slow setup and nothing else: a slow runner, a suite grown too long and a
+      # hung test look the same there, and on 2026-11-23 it was the pull request's two runs
+      # of the same code that told them apart. Compare with a second run before changing a
+      # test or this limit.
+      timeout-minutes: 90
