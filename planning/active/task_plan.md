@@ -214,9 +214,35 @@ run measures, well inside its margin.
       from the species observed to iNEXT's upper end; coverage from `estimateD()` with no
       interval; `nboot` gone.
 
+## The range rule, approved before its run (owner, 2026-11-23, by question)
+
+`data-raw/richness_range.R`, logged under `data-raw/logs/richness_range/`, written to
+`research/recovery_range.csv` and bundled as `inst/vignette-data/range_richness.rds`. Nothing
+below changes once the run is read.
+
+- **The spread that chooses** is the camera spread: the 30 shares (`findings.md`). **Run and
+  reported, choosing nothing:** the second camera survey's 62 shares (0.718 down to 0.001, 20
+  of them 0.001), `many_rare` (the camera spread's ten largest shares and 20 at its smallest)
+  and equal detection (30 species at 0.03). The owner was offered both camera spreads
+  choosing, told the second was expected to run low and might leave no floor, and kept one.
+- **Sizes:** 60, 100, 150, 250, 400, 600, 1,000 and 2,000 units, one visit a site, each share
+  split evenly between presence and detection.
+- **2,000 surveys** a spread and size, seed 20261127, which no exploratory run used, fitted
+  with `pk_fit_richness()` as committed.
+- **A size is inside** where three things hold, each with 2 Monte Carlo standard errors to
+  spare: richness's mean is within 5% of the truth; its interval holds the truth in at least
+  90% of surveys; the coverage estimate's mean is within 0.02 of the surveys' own coverage.
+- **The floor** is the smallest size that is inside at that size and at every larger size run.
+  With none, the table goes to the owner.
+- **Standard is then:** the camera spread, one visit a site, from the floor to 2,000 units.
+  The designs are fixed again once the floor is known, before any recovery run, and written
+  here then.
+- The run is made again on the M4 Max with the final code (Phase 5). A floor that differs
+  there goes to the owner.
+
 ## Phase 3: The range run, by a rule the owner sees first
 
-- [ ] The rule and the run's facts, shown to the owner and written here before any run of it.
+- [x] The rule and the run's facts, shown to the owner and written here before any run of it.
 - [ ] `tests/testthat/test-recovery.R`, red first, then `recovery_meets_bar()`'s `"point"`
       scale; `"richness"` in `recovery_no_gof` and `recovery_sources`.
 - [ ] `R/recovery-richness.R`: the spreads, the run's facts and `recovery_range_choose()`,
