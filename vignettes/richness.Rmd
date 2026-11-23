@@ -677,8 +677,8 @@ stopifnot(
 )
 # how far the coverage estimate's mean is from the surveys' own, as a bound: the largest gap
 # with two of its Monte Carlo errors, in either run of this community at 60 units and more, in
-# percentage points, rounded up to a tenth. At 15 units the gap is smaller than its error, so
-# that size is left out of the sentence, and the guard says so.
+# percentage points, rounded up to a tenth. At 15 units the gap with its two errors is past
+# that bound, so that size is left out of the sentence, and the guard says so.
 from_sixty <- function(d) f[[d]]$spread == "camera" && f[[d]]$visits == 1 && f[[d]]$sites >= 60
 same_community <- cov[vapply(cov$design, from_sixty, TRUE), ]
 gap_cells <- abs(cam$gap) + 2 * cam$gap_mcse
@@ -688,7 +688,7 @@ gap_few <- cov[cov$design == "few_units", ]
 stopifnot(
   nrow(same_community) == 6, min(cam$size) == 60, min(unlist(lapply(same_community$design, units_of))) == 60,
   100 * max(gap_cells) <= gap_bound, 100 * max(gap_designs) <= gap_bound, gap_bound <= 0.3,
-  nrow(gap_few) == 1, gap_few$mcse > abs(gap_few$bias)
+  nrow(gap_few) == 1, 100 * (abs(gap_few$bias) + 2 * gap_few$mcse) > gap_bound
 )
 ```
 

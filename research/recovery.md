@@ -1588,8 +1588,12 @@ standard error or interval.
 
 Sample coverage is `iNEXT::estimateD()` at the units surveyed with no resamples:
 `1 - (Q1 / U) * (T - 1) Q1 / ((T - 1) Q1 + 2 Q2)`, with `U` the detections in all, the
-estimator of Chao et al. (2014, the note to their table 2). `iNEXT::DataInfo()` gives the same
-number rounded to 4 decimals, and gives the fit `Q1` and `Q2`.
+estimator of Chao et al. (2014, the note to their table 2). Where no species is detected in
+exactly two units iNEXT uses another form, with the species not observed counted as in
+richness's second form (`Q0 = (T - 1) / T * Q1 (Q1 - 1) / 2`):
+`1 - (Q1 / U) * T Q0 / (T Q0 + Q1)`, which is 1 where `Q1` is 1 or 0. The test's
+`coverage_by_hand()` writes out both. `iNEXT::DataInfo()` gives the same number rounded to 4
+decimals, and gives the fit `Q1` and `Q2`.
 
 It is held two ways in `tests/testthat/test-pk_fit_richness.R`:
 
@@ -1603,13 +1607,13 @@ It is held two ways in `tests/testthat/test-pk_fit_richness.R`:
 - **iNEXT 3.0.2:** the estimate, the standard error and the upper end are `ChaoRichness()`'s
   number for number, and the coverage is `DataInfo()`'s at its 4 decimals.
 
-Five papers were read: Chao (1987) in full, and the parts on sampling units of Colwell et al.
+Five papers were read: Chao (1987) in full, and the parts this estimate rests on of Colwell et al.
 (2012), Chao et al. (2014), Chao and Jost (2012) and Hsieh, Ma and Chao (2016). Chao et al.
 (2009), on how much sampling the estimator needs, is not in the group library and its
 publisher refused an automated read: nothing is taken from it. Appendices G and H of Chao et
 al. (2014), which hold the bootstrap and the derivations for sampling units, were not read
 either. No paper read gives a floor on sample coverage or on `Q1` and `Q2`, so the two limits
-of the sample check are ours, written at the gate: an estimated coverage of at least 0.9, and
+of the sample check are ours, the first as written at the gate: an estimated coverage of at least 0.9, and
 a species detected in exactly two units where two or more were detected in exactly one. The
 second was two rows at first, one for each count, each failing at 0; the range run showed both
 failing on the best surveys, where nothing is left to find (in every survey of 600 units and
@@ -1631,8 +1635,8 @@ written, at 60 and 150 units of the camera spread and on a spread with many rare
 found three things, each since measured again by a script that is kept
 (`data-raw/richness_range.R`, next section):
 
-- **iNEXT's interval for richness holds the truth too seldom, and least at the sizes in the
-  middle.** `ChaoRichness()` has three branches. In two, where its estimate adds species to
+- **iNEXT's interval for richness holds the truth too seldom, and least at 1,000 units of
+  the eight sizes run.** `ChaoRichness()` has three branches. In two, where its estimate adds species to
   those observed, it takes the species not observed as log-normal and adds them to the species
   observed, so its lower end is above the count observed: a survey that has found every
   species gets an estimate above the truth and an interval that is wholly above it. In the
@@ -1642,7 +1646,7 @@ found three things, each since measured again by a script that is kept
   250, 0.825 at 600, 0.611 at 1,000 and 0.747 at 2,000, where three fits in four are in the
   third branch (code review round 2, on 400 surveys).
 - **The estimate is no lower bound from about 150 units.** Its mean is 2 to 4% above the truth
-  from 150 to 1,000 units of the camera spread, by up to 11 Monte Carlo errors: it divides by
+  from 150 to 1,000 units of the camera spread, by up to 12 Monte Carlo errors: it divides by
   the number of species detected in exactly two units, which is small there.
 - **iNEXT's interval for the sample coverage is too narrow for a survey's own coverage.** It
   is the estimate plus and minus a normal quantile times the spread of the estimate over
@@ -1856,7 +1860,7 @@ are expected at the sites, the mean is 24.2, the interval holds the community in
 0.0016 high with 60 sites.
 
 **Equal detection.** 30 species each in 3% of 60 units: 4.7% above the truth, the interval
-0.9875, and 88% of fits fail the coverage check, the one design where it fails often.
+0.9875, and 88% of fits fail the coverage check, the design where it fails most.
 
 <!-- table: richness flags -->
 | design | check | share of fits |
@@ -1888,20 +1892,21 @@ is worst for its size (36% of `many_rare`), and in 3 to 6% of fits inside the ra
 
 ### Each guard shown red
 
-Richness added 70 rows: 67 on its simulator, the fit's wrapping and its interval, the sample
-check, the range rule, the spreads, the rule and the designs, and 3 on what it added to every
-model's code (the bar for an estimate with no interval, a scale the bar does not know, and
-the version a wrapped package is asked for). One row of an earlier model quoted a line this
+Richness added 70 rows: on its simulator, the fit's wrapping and its interval, the sample
+check, the range rule, the spreads, the rule and the designs, and on what it added to every
+model's code (the bar for an estimate with no interval, a scale the bar does not know, its
+name among the fits with no likelihood, and the version a wrapped package is asked for). One row of an earlier model quoted a line this
 issue changed and was brought to it.
 
 The rows were run by id as they were written, before the long runs: 66 of the first 67 were
 noticed at `93a36af`, in 8 minutes on the Apple M1 Max. The miss was the range rule's margin
 for the interval taken in the mean's Monte Carlo error: the test's made-up table gave both
 errors one value, so the swap changed nothing. The table's errors differ now, and the row is
-noticed. Two tests no row turned red each got one: the simulator's truth losing its detection
-probabilities, and the two-thousand-unit design, whose interval holds the truth at any level
-once every species is found, so that only the row that holds coverage to an interval it does
-not have turns it red. The rows added and changed after that were noticed 7 of 7 at
+noticed. Two tests no row turned red were each given one: a new row for the simulator's
+truth losing its detection probabilities, and for the two-thousand-unit design an existing
+row widened to reach it. That design's interval holds the truth at any level once every
+species is found, so only the row that holds coverage to an interval it does not have turns
+it red. The rows added and changed after that were noticed 7 of 7 at
 `8b2998a`.
 
 The whole table is run on the Apple M4 Max with the logged run's bundles committed; its

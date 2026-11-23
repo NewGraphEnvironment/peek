@@ -345,7 +345,7 @@ the bar goes to the owner with its numbers; no limit moves.
 
 - [x] `lintr::lint_package()` against `origin/main`, `devtools::document()`,
       `pkgdown::check_pkgdown()`, the whole suite timed, and the 90-minute limit read again.
-- [ ] `/code-check branch`, with its fixes, then `git merge origin/main`.
+- [x] `/code-check branch`, with its fixes, then `git merge origin/main`.
 - [x] `data-raw/bayesian_alignment_check.R`, its log renamed with `i14`.
 - [x] Logged runs on the M4 Max, side by side in clones: the five models, the samples run,
       overlap's smoothing and interval runs and the range run again; a range choice that
@@ -362,14 +362,14 @@ the bar goes to the owner with its numbers; no limit moves.
       range and outside it, each guard shown red; "What this does not show".
       `research/dependencies.md` and its CSV take iNEXT's verdict from provisional to what
       was found: wrapped for its estimates, with its richness interval replaced.
-- [ ] `vignettes/richness.Rmd` in the shape of `multiscale.Rmd`: the answer first, figure 1
+- [x] `vignettes/richness.Rmd` in the shape of `multiscale.Rmd`: the answer first, figure 1
       with each survey as a row as a percent of the truth, then the worked survey, the fit
       against the truth and against the species at the sampled sites, how close it comes,
       where it breaks. Every number from a bundle, the fit or a design's facts, held by a
       `stopifnot()`; `richness.bib` from `data-raw/vignette_bib.R`; rendered from an install of
       the branch in a scratch library and read at a phone's width.
 - [x] `NEWS.md`, and `CLAUDE.md`'s list of what is built and what #14 added to the order.
-- [ ] A second `/code-check branch` over what Phase 6 added, as #13 ran.
+- [x] A second `/code-check branch` over what Phase 6 added, as #13 ran.
 
 ## Phase 7: Archive and pull request
 

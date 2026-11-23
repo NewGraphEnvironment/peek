@@ -30,7 +30,7 @@ from 400 detections of each species (#13, `recovery.md`). Both packages are in S
 oracles. Richness keeps iNEXT for both of its estimates (#14, `recovery.md`). Its estimate of
 richness meets the bar a count is held to from 600 to 2,000 units of a camera survey's spread
 of detection among species, a range set by a logged run, and its estimate of sample coverage
-sits within 0.001 of the surveys' own. Its two intervals are not reported as it gives them:
+sits within 0.001 of the surveys' own there. Its two intervals are not reported as it gives them:
 richness's starts at the species observed, where iNEXT's starts above them wherever its
 estimate adds species and held the truth in as few as 61% of surveys; and sample coverage has
 none, since iNEXT's held a survey's own coverage in 70 to 78% of surveys. iNEXT is in Suggests,

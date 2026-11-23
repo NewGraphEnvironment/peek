@@ -147,7 +147,7 @@ test_that("richness is the papers' estimator, in each of its three forms", {
   est <- pk_fit_richness(y)$estimates[1, ]
   expect_identical(est$estimate, 5)
   expect_identical(est$lower, 5)
-  # where iNEXT adds no species its own lower end is the species observed, as the fit's is
+  # on this survey, where iNEXT adds no species, its own lower end is the species observed too
   theirs <- iNEXT::ChaoRichness(c(20, 2, 3, 3, 8, 12), datatype = "incidence_freq")
   expect_identical(theirs[[4]], theirs[[1]])
   expect_identical(est$lower, theirs[[4]])

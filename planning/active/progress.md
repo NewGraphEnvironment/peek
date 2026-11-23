@@ -98,6 +98,25 @@
 - Owed here: the mutation table's paragraph, the second code check's end, the article sent
   to the owner as a page that opens on a phone.
 
+## Phase 5 and 6, continued, 2026-11-23
+
+- Round 4 (on `eca0dd1` alone, 37 rows): two findings inside round 3's fixes and two
+  siblings in `research/recovery.md`; fixed in `b02e2b5`, with `review-enumeration.md`.
+- `devtools::check()` at `115ab9c` on the M1 Max, 17:20Z to 17:48Z: 0 errors, 0 warnings, 1
+  note (unable to verify current time). 27 minutes 48 seconds, 26 of them the tests, with a
+  reviewer's runs on the same machine. `pkgdown::check_pkgdown()`: no problems.
+- Round 5, the plan's second review, on what was committed after `eca0dd1` (90 rows of the
+  research section, round 4's 11 re-run): eight findings, all fragile, one inside round 4's
+  fix (an article guard that held at the logged seed only and would stop the build at 6 of 24
+  seeds). Fixed with this entry; the enumeration has a row for each sentence changed.
+- `git fetch origin`: `main` has not moved since the branch was cut, so there is nothing to
+  merge.
+- The rendered article was sent to the owner at 17:33Z, as a copy with one added style rule
+  so its figures fit a phone: the standalone page's first figure overflowed at 520 px. The
+  site styles images itself. The fixed copy was not screenshotted (headless Chrome hung).
+- Agents in this task: 7 (plan review, one web fetch, five review rounds).
+- Running: the whole mutation table on the M4 Max at `115ab9c`, started 17:20Z.
+
 ## For the final report (kept here so a compaction cannot lose it)
 
 - **A weakness of the interval, to tell the owner, not decided for them.** Where iNEXT's
