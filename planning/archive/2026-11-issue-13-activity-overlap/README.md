@@ -74,6 +74,6 @@ and the choice of c = 1.5 over 1.25, which is narrow and turns on the rule's tie
 
 ## Owed
 
-- peeking's `wi_models.R` moves from `overlap::overlapEst()` to `pk_fit_overlap()`: an issue in peeking, drafted and shown, once this is merged.
+- peeking's `wi_models.R` moves from `overlap::overlapEst()` to `pk_fit_overlap()`: an issue in peeking, drafted and shown, once this is merged. Done: NewGraphEnvironment/peeking#50, filed 2026-11-23.
 
-Closed by: the PR for branch `13-activity-overlap-that-shows-it-recovers`
+Closed by: PR #57, merged 2026-11-23 at `713ab9b`
