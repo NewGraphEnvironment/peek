@@ -1916,8 +1916,11 @@ suite's 436 tests turned red. Of the 16 that did not, fourteen are the kinds abo
 prints (2), the naming scheme (2), DESCRIPTION's tagline, eight tests that the same seed gives
 the same result, richness's simulator's among them, and the comparison with `goccu()` at 23
 samples, which is skipped. The other two were richness's and had no such reason, and each got
-a row. No richness row ran the bundle's tests, so the bundle's record of its standard designs
-was held by none; the row that holds coverage against 1 now runs them, and since any edit to a source reddens the digest test, that row is read by its `red:` lines, as #35's first row is. And nothing changed the
+a row. No richness row ran the bundle's tests, so the test that the richness bundle was built from
+the designs, the fit and the checks as they are now was reached by none; the row that holds
+coverage against 1 now runs them. Its edit, a change to code, also moves the richness and range
+bundles' code digests, so that row is read by its `red:` lines, which must name that test, as
+#35's first row is. And nothing changed the
 resamples of the range run's smaller measurement, which a test holds to iNEXT's default; a new
 row does (`rich-range-theirs-resamples`). Run by id at `51552a4`, both turn their test red.
 
