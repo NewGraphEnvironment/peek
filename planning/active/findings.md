@@ -2,34 +2,55 @@
 
 ## Issue context
 
+#8's body as rewritten on 2026-11-23 (Phase 3); the copy taken at the park named private repos, and `git log -- planning/active/findings.md` keeps it.
+
 **If we do it:** peek goes public only after a release that shows its outputs are valid, and the flip publishes nothing we meant to keep private. **If we never do:** "private until well tested" has no test, and the flip is improvised the day someone needs it.
 
-## Problem
+### Problem
 
-peek is private until "it releases something well tested that sets a high bar for showing its outputs are valid" (owner, 2026-11-14, NewGraphEnvironment/peeking#48 step 7). Nothing says what clears that bar, or what the flip involves.
+peek is private until "it releases something well tested that sets a high bar for showing its outputs are valid" (owner, 2026-11-14). Nothing said what clears that bar, or what the flip involves.
 
-## Proposed Solution
+### Proposed Solution
+
+`research/public.md` is the ledger: the bar row by row, what turns public at the flip, and the steps of the flip. Its first pull request writes it; this issue stays open until the flip.
 
 ### The bar
-- **#3, #11, #12, #13, #14:** every model recovers known values in simulation, with bias and interval coverage asserted, including the hard cases. #3 is single-season occupancy and the pattern; #11 multi-scale occupancy, #12 removal, #13 activity overlap, #14 richness and coverage. The bar itself was set at #3's gate (owner, 2026-11-15): mean estimate within 0.02 of truth on the probability scale (5% relative for counts) and 95% intervals covering truth in at least 90% of fits, on the designs we run.
-- Every method's references, and each model's article, checked against knowledge's `statistics` store once NewGraphEnvironment/knowledge#216 has added the detection literature to it.
-  - #18's read of the pattern against *Statistical Rethinking* and *Bayesian Data Analysis* left six rows the two books do not reach (`research/bayesian_alignment.md`, verdict `outside the books`), for this read: `optimiser_code`, `gof_refit`, `gof_chat`, `bar_refuses`, `no_false_positive`, `visits_independent`. It also left closure by name, counting species never seen (#14), and the form of a penalty on an occupancy fit (#23) to this literature.
-- **#2:** checked against the current tables for Volcán Barva, SIMDeer BC, Elk River FDIS and the fish camera sets, with every difference explained.
-- Each test guard has been shown red with its defect restored.
-- A release tagged, with NEWS describing it.
+
+Each row names what clears it and the artifact it is judged from (`research/public.md`, "The bar"):
+
+- **Every model recovers known values**, held to the bar set at #3's gate (mean estimate within 0.02 of the truth for a probability, 5% of the truth for a count; 95% intervals covering it in at least 90% of fits), with each hard case asserting what it is measured to do: occupancy (#3), multi-scale occupancy (#11), removal (#12) and activity overlap (#13) meet it in their bundles; richness and coverage wait on #14.
+- **Every method's references and each article read against the statistics literature**, including what #18 left outside its two books: #60.
+- **Each reader checked against the real tables**, every difference explained: the comparison step of #25, #26, #27 and #28.
+- **Every guard shown red**: one full `data-raw/recovery_mutate.R` run after #14 merges, every defect noticed, each test no row turned red given a reason in `research/recovery.md`.
+- **A release tagged, with NEWS describing it**; the version is the owner's.
+- **Every dependency public**, on CRAN or in a public repository: met on 2026-11-23 (all on CRAN or shipped with R, no `Remotes:`).
 
 ### What it waits on
-- **chef**, if peek depends on it at release: chef goes public once it is tested and proven reliable (owner, 2026-11-15). After #4 was narrowed, peek may not import chef at all. Check DESCRIPTION when the time comes.
-- Every other dependency must be public. That follows from NewGraphEnvironment/soul#605 rule 2 and #7's survey, which found every candidate with a repo public (`research/dependencies.csv`, `visibility`). crate is public but not on CRAN, so while peek imports it peek cannot go to CRAN.
+
+#14, #60, and the readers #25 to #28. No dependency waits: peek imports neither chef nor crate today. Re-check `DESCRIPTION` whenever it gains a package.
+
+### What turns public
+
+Every surface was read on 2026-11-23 (`data-raw/public_scan.py`): git history on every ref with each pull request's head, the tree, `CLAUDE.md`, every issue and pull request with its earlier revisions, and the Actions logs. `research/public.md`, "What becomes public", holds the counts by kind and surface; the places are listed in an issue in the private first-user repo. What to do about each kind is the owner's (below).
 
 ### The flip
-1. **Review what becomes public.** That means the repo, but also its git history, and `planning/` and `research/` above all. The CLAUDE.md section above the marker names the camera-trap course; check it against the no-upstream rule.
-2. **`/claude-md-init --public-clean`** sets `.claude/visibility` to `public`, rebuilds CLAUDE.md without the internal conventions, and adds the public settings file.
-3. **pkgdown:** remove `noindex: true` and `llm-docs: false` from `_pkgdown.yml`, and the `noindex` job from `.github/workflows/pkgdown.yaml`, together. The site already deploys: the owner decided at #3's gate (2026-11-15) to publish it while the repo is private, kept out of search engines, with one article per model, so that the articles can be read and checked. It goes live with #3's merge.
-4. **README:** drop the private-repo and `GITHUB_PAT` lines.
-5. **Citation:** archive on Zenodo, add `Config/DOI` to DESCRIPTION, and re-run `/citation-cff`.
-6. **ecosystem.yml:** add `showcase` and `readme` to peek's row in soul, if wanted.
-7. **The owner flips it:** `gh repo edit NewGraphEnvironment/peek --visibility public`.
 
-Relates to #2, #3, #4, #7, NewGraphEnvironment/peeking#48, NewGraphEnvironment/soul#605
+`research/public.md`, "The flip", in order: re-run the review at the flip's commit; the remedy for issue and pull-request text; `CLAUDE.md` above the marker, then `/claude-md-init --public-clean`; the site's `noindex` and `llm-docs` lines with the job that guards them, together; the README's install note; remote branches and Actions logs; the owner flips it; the release, Zenodo, `Config/DOI` and `/citation-cff`; the ecosystem registry row.
 
+### Decisions
+
+The owner, 2026-11-23, at the plan gate: build it, with these answers.
+
+- 1 Scope now: a, a readiness PR now, #8 stays open for the flip
+- 2 Remedies: decided after Phase 2's counts (not answered yet)
+- 3 /claude-md-init --pre-public now: a, run it in a follow-up after this PR
+
+Relates to #2, #3, #7, #9, #60
+
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
+| `gh api graphql` exit 1 on the first scan: 50 issues a page, each with 100 comments and 100 edits of each, is over GitHub's node limit | Ten a page, 20 edits a comment, and `totalCount` checked so a cut page stops the script |
+| `sed -i 's/…/'` failed: `sed` here is BSD, not GNU | Edits made with the Edit tool or Python |

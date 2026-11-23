@@ -35,7 +35,7 @@ keep peek private.
 
 At the flip the repository turns public whole: its tree, every commit on its branches and pull
 requests, the built site's history on `gh-pages`, every issue and pull request with its earlier
-revisions, and the Actions logs. Each was read on 2026-11-23 for names that must not be
+revisions, and the Actions logs. Each was read on 2026-11-23, 16:41 UTC, for names that must not be
 published. This file records counts only: the places they come from are listed in an issue in
 the private first-user repo, since everything here turns public too.
 
@@ -44,12 +44,12 @@ Matching lines, by kind and surface:
 | kind | history | commits holding it | tree | `CLAUDE.md` above the marker | `CLAUDE.md` below it | issues and pull requests | Actions logs |
 |---|---|---|---|---|---|---|---|
 | a private repo's URL | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
-| a private repo's `name#N` | 122 | 32 | 79 | 4 | 1 | 275 | 0 |
+| a private repo's `name#N` | 122 | 32 | 75 | 4 | 1 | 272 | 0 |
 | a private repo's bare name | 41 | 8 | 3 | 0 | 18 | 0 | 0 |
-| the first-user repo's name | 240 | 51 | 122 | 2 | 0 | 324 | 0 |
-| a host name | 119 | 31 | 59 | 0 | 1 | 25 | 0 |
-| the camera-trap course or its instructor | 13 | 7 | 4 | 4 | 0 | 10 | 0 |
-| the owner's login or a home path | 35 | 23 | 32 | 0 | 2 | 0 | 0 |
+| the first-user repo's name | 240 | 51 | 120 | 2 | 0 | 322 | 0 |
+| a host name | 119 | 31 | 58 | 0 | 1 | 25 | 0 |
+| the course or its instructor | 13 | 7 | 2 | 4 | 0 | 9 | 0 |
+| the owner's login or a home path | 35 | 23 | 31 | 0 | 2 | 0 | 0 |
 | a client or project slug | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 What the counts say:
@@ -58,10 +58,10 @@ What the counts say:
   and no client or project slug is anywhere.
 - **The names are in all three of the places that cost most to change.** Git history holds
   them in 102 commits; the issues and pull requests in their bodies, comments and earlier
-  revisions; the tree in 299 lines, 247 of them in `planning/archive/`, which cites the hosts
+  revisions; the tree in 289 lines, 247 of them in `planning/archive/`, which cites the hosts
   a logged run was made on and the first-user repo by name. Of the rest, 2 are comments in
   `R/` that name the first-user repo, so they ship with the package's source, and 4 are a
-  test's placeholder home path (`/Users/someone`), counted by the pattern and harmless.
+  test's placeholder home path, counted by the pattern and harmless.
 - **`CLAUDE.md` below the marker** is the synced appendix, which `/claude-md-init
   --public-clean` rebuilds at the flip; its counts go with it.
 - **`CLAUDE.md` above the marker**, read by soul's `check_public_render.sh --above`, has 39
@@ -75,10 +75,12 @@ or accept them. This pull request changes none of them.
 
 ### How the review was made
 
-- **When and on what:** 2026-11-23, 16:37 UTC; this branch's tree, and origin's refs after
+- **When and on what:** 2026-11-23, 16:41 UTC; this branch's tree once its planning files
+  were cleaned, and origin's refs after
   `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`: 481 commits, `origin/main`
   at `eac8ed0`, no tags; 43 issues and 17 pull requests; 184 Actions runs, the newest log of
-  each of the 4 workflows read.
+  each of the 4 workflows read. Origin then held this branch's first commit and not the
+  rest, so the history counts move when it is pushed; the flip's first step counts again.
 - **The command:** `python3 data-raw/public_scan.py --terms <terms.json> --conventions
   <filter_conventions.sh> --ref HEAD --hits <hits.tsv>`. The private repos are read from GitHub
   (79 in the organisation on the day, peek excluded) and held to the floor list in soul's
@@ -91,3 +93,39 @@ or accept them. This pull request changes none of them.
   GraphQL API: titles, bodies, comments, review comments, every earlier revision of a body or a
   comment, and every renamed title. The script stops rather than count a page it could not read
   whole.
+
+## The flip
+
+In this order, each step checked against the files at `eac8ed0`. Line numbers move: find each
+by its text before editing.
+
+1. **Re-run the review at the flip's commit** (`data-raw/public_scan.py`, as above). Go on only
+   when every count is zero or the owner has accepted the kind it counts.
+2. **Apply the owner's remedy to the issues and pull requests**, #8 among them: a body edited
+   keeps its earlier revisions visible, so a remedy is a refile or a deletion of revisions, not
+   an edit.
+3. **`CLAUDE.md`.** Rewrite the text above the marker that states the private condition (lines
+   3 to 5, "private until a well-tested release", and its first user named; lines 27 to 35, the
+   site public while the repo is private) and decide the course section (the heading at line
+   321, which names it), which `/claude-md-init` never rebuilds. Then run
+   `/claude-md-init --public-clean`: it rebuilds the text below the marker, writes
+   `.claude/settings.json` and `.gitignore`, and sets `.claude/visibility` (now `internal`) to
+   `public`. The owner chose to run `/claude-md-init --pre-public` in a follow-up to #8's first
+   pull request, so by the flip the text below the marker is already written as public.
+4. **The site.** Remove `llm-docs: false` (line 8) and `noindex: true` (line 12) from
+   `_pkgdown.yml` with the comment above them (lines 3 to 7), and `params:` (line 11), which
+   is then empty; and from
+   `.github/workflows/pkgdown.yaml` the `noindex` job (lines 22 to 41), `needs: noindex` (line
+   44), and the comments that say the repo is private (lines 1 and 2, 49 to 54). One commit, so
+   the guard never stands without the lines it guards.
+5. **`README.md`.** Replace lines 29 and 30's first sentence, that the repository is private and
+   installing needs a `GITHUB_PAT`; keep the sentence after it, that functions change between
+   releases.
+6. **What else the repository holds.** Delete the remote branches whose pull requests merged;
+   read the Actions logs again, or delete them.
+7. **The owner flips it:** `gh repo edit NewGraphEnvironment/peek --visibility public`.
+8. **The release and its citation:** the release (the bar's last row); a DOI from Zenodo, whose
+   GitHub integration archives a public repository's releases (check it does before relying on
+   it); `Config/DOI` in `DESCRIPTION`; `/citation-cff`.
+9. **peek's row in soul's `ecosystem.yml`**, a pull request in soul, with `showcase` and
+   `readme` if wanted.

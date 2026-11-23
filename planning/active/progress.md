@@ -2,7 +2,7 @@
 
 ## Session 2026-11-23
 
-- Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate (soul#928)
+- Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `8-going-public-the-bar-a-release-clears-fi` off origin/main
 - Scaffolded PWF baseline from issue #8 with the drafted phases
 - Next: parked 2026-11-23; paste the block under ### Resume into a fresh session
@@ -66,3 +66,15 @@ mandate; the merge stays with me.
   page, and the script stops if a page is cut.
 - Counts written to `research/public.md`; the places, the terms and the same counts in an issue
   in the private first-user repo.
+
+## Phase 3, 2026-11-23
+
+- "The flip" in `research/public.md`: nine steps, each line number read from the files at
+  `eac8ed0` (`_pkgdown.yml` 3 to 12; the workflow 1 to 2, 22 to 41, 44, 49 to 54; `README.md`
+  29 to 30; `CLAUDE.md` 3 to 5, 27 to 35, 321).
+- #8's body rewritten once: the bar as the ledger's rows, no chef or crate wait, #60, no private
+  repo named.
+- Planning files cleaned of private names (findings' copy of #8's old body replaced by the new
+  one); the ledger's own descriptive phrases reworded so a re-run does not count them. The scan
+  re-run at 16:41 UTC: no hit in `planning/active/`, `research/public.md` or the script; the
+  ledger and the private issue carry the re-run's counts.

@@ -9,7 +9,7 @@ Verdicts: folded = the plan changed; declined = probed and wrong; held = already
 1. Blocker: Phase 2 never scanned GitHub text (titles, bodies, comments, edit history, renamed
    titles), the most public and costliest to fix. Folded: Phase 2's GitHub-text checkbox; the
    remedy is Open decision 2.
-2. Blocker: the scan could not be run or reproduced (no source for some kinds; `m1` collides with
+2. Blocker: the scan could not be run or reproduced (no source for some kinds; a host name collides with
    CPU labels; the private-repo list is read live). Folded: kinds named, the CPU-string rule, soul
    SHA, date and list size recorded, never the names.
 3. Gap: `git log --all` took the shared stash and unpushed branches and missed `refs/pull/*`.

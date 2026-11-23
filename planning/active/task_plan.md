@@ -102,7 +102,7 @@ Run every scan after Phase 1's file and the planning files are written, and agai
       bare name), read from its private-repo list at a recorded soul SHA and date (record the
       list's size, never its names); host names, from the tailnet hostnames in `CLAUDE.md`'s
       infrastructure section, counted unless inside a CPU or OS string (`Apple M[0-9]`,
-      `apple-m[0-9]-`); the camera-trap course and its instructor; `/Users/` and the owner's login
+      `apple-m[0-9]-`); the course and its instructor; home paths and the owner's login
       name; client or project slugs (`<client>_<region>_<year>`). Also run soul's
       `check_public_render.sh --above CLAUDE.md` for the text above the marker.
 - [x] GitHub text: through GraphQL, titles, bodies, comments, review comments, `userContentEdits`
@@ -117,7 +117,7 @@ Run every scan after Phase 1's file and the planning files are written, and agai
 
 ## Phase 3: The flip, written as steps checked against the files
 
-- [ ] Add "The flip" to `research/public.md`, in this order: (1) re-run Phase 2 at the flip SHA;
+- [x] Add "The flip" to `research/public.md`, in this order: (1) re-run Phase 2 at the flip SHA;
       go on only on zero hits or hits the owner accepted; (2) the GitHub-text remedy for every
       issue and PR, #8 included; (3) rewrite or move the `CLAUDE.md` text above the marker
       (`:3-5`, `:27-35`, `:321`), then `/claude-md-init --public-clean` (it also writes
@@ -131,10 +131,10 @@ Run every scan after Phase 1's file and the planning files are written, and agai
       soul's `ecosystem.yml`, a PR in soul.
 - [x] File the literature-check issue (Decided at the gate), its body free of private names:
       #60, filed during Phase 1 so the ledger could cite it, and attached to #9 after #14.
-- [ ] Rewrite #8's body once: the bar as the ledger's rows, "waits on" corrected (no chef, no
+- [x] Rewrite #8's body once: the bar as the ledger's rows, "waits on" corrected (no chef, no
       crate today), the flip pointing at the ledger, the literature issue's number, no private
       repo named.
-- [ ] Clean the planning files of private names (this file's first-user repo reference is in
+- [x] Clean the planning files of private names (this file's first-user repo reference is in
       words already; check `progress.md` and `findings.md`, whose copy of #8's body names private
       repos) before `/planning-archive`, since `planning/archive/` becomes public.
 
