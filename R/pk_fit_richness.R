@@ -58,13 +58,14 @@
 #' `fit$diagnostics` has one row per check. `coverage` is the estimated sample coverage, and
 #' fails under 0.9: the species detected carry less than nine tenths of the detections. A
 #' high coverage does not say most species were found: coverage counts detections, and rare
-#' species have few to count. `seen_once` and `seen_twice` count the species detected in
-#' exactly one unit and in exactly two, and each fails at 0. With none detected in one unit
-#' the estimate is the count observed, which a complete survey gives and so does one that
-#' missed every rare species. With none detected in two, the estimate rests on the species
-#' detected once alone. The convergence rows and the goodness-of-fit row are there and not
-#' run, and each says why. There is no boundary row: the estimate is computed from the data
-#' with no search that could stop at a boundary.
+#' species have few to count. `seen_twice` counts the species detected in exactly two units,
+#' and fails where there is none and two or more species were detected in exactly one: the
+#' estimate then uses its second form and rests on the species detected once alone. With no
+#' species detected in exactly one unit, or one, the estimate is the count observed, and the
+#' row passes: that is what a survey with nothing left to find looks like, and no check here
+#' can tell it from one that missed every rare species. The convergence rows and the
+#' goodness-of-fit row are there and not run, and each says why. There is no boundary row:
+#' the estimate is computed from the data with no search that could stop at a boundary.
 #'
 #' @param y A species x units matrix of 0 and 1, or of `TRUE` and `FALSE`: one row per
 #'   species and one column per unit, 1 where the unit detected the species. At least two
@@ -157,9 +158,9 @@ richness_incidence <- function(y) {
 }
 
 # The floors of the sample check (peek#14, decision 14): estimated sample coverage, and the
-# species detected in exactly one unit and in exactly two. None is published in the papers
-# the estimator is from, so they are ours, written at the plan gate before any fit.
-richness_floor <- c(coverage = 0.9, seen_once = 1, seen_twice = 1)
+# species detected in exactly two units. Neither is published in the papers the estimator is
+# from, so they are ours, written at the plan gate before any fit.
+richness_floor <- c(coverage = 0.9, seen_twice = 1)
 
 # The estimates and the parts of a fit, each from iNEXT but for the lower end of richness's
 # interval. A survey goes to iNEXT as its incidence frequencies: the number of units, then
@@ -196,16 +197,24 @@ richness_core <- function(y, level) {
   )
 }
 
+# The second row was two at first, one for the species detected in exactly one unit and one
+# for those in exactly two, each failing at 0 (decision 14). The range run showed both failing
+# on the best surveys, where nothing is left to find and so no species is detected once or
+# twice: in every survey of 600 units and more with equal detection, where every estimate was
+# right (decision 27). So the row fails only in the case the estimate is weakest: none
+# detected in exactly two units and two or more in exactly one, where it uses its second form.
 #' @export
 diag_sample.pk_richness <- function(fit) {
   coverage <- fit$estimates$estimate[fit$estimates$parameter == "coverage"]
   once <- fit$fitted$once
   twice <- fit$fitted$twice
   floor <- richness_floor
+  complete <- coverage >= floor[["coverage"]]
+  rests <- twice >= floor[["seen_twice"]] || once < 2
   rbind(
     diagnostics_row(
-      "coverage", coverage, floor[["coverage"]], coverage >= floor[["coverage"]],
-      if (coverage >= floor[["coverage"]]) {
+      "coverage", coverage, floor[["coverage"]], complete,
+      if (complete) {
         ""
       } else {
         paste0(
@@ -215,22 +224,14 @@ diag_sample.pk_richness <- function(fit) {
       }
     ),
     diagnostics_row(
-      "seen_once", once, floor[["seen_once"]], once >= floor[["seen_once"]],
-      if (once >= floor[["seen_once"]]) {
+      "seen_twice", twice, floor[["seen_twice"]], rests,
+      if (rests) {
         ""
       } else {
         paste0(
-          "no species was detected in exactly one unit, so the estimate is the count observed: ",
-          "a complete survey gives that, and so does one that missed every rare species"
+          "no species was detected in exactly two units, and ", once,
+          " in exactly one: the estimate rests on the species detected once alone"
         )
-      }
-    ),
-    diagnostics_row(
-      "seen_twice", twice, floor[["seen_twice"]], twice >= floor[["seen_twice"]],
-      if (twice >= floor[["seen_twice"]]) {
-        ""
-      } else {
-        "no species was detected in exactly two units: the estimate rests on the species detected once alone"
       }
     )
   )

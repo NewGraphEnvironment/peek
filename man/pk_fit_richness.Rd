@@ -81,13 +81,14 @@ from.
 \code{fit$diagnostics} has one row per check. \code{coverage} is the estimated sample coverage, and
 fails under 0.9: the species detected carry less than nine tenths of the detections. A
 high coverage does not say most species were found: coverage counts detections, and rare
-species have few to count. \code{seen_once} and \code{seen_twice} count the species detected in
-exactly one unit and in exactly two, and each fails at 0. With none detected in one unit
-the estimate is the count observed, which a complete survey gives and so does one that
-missed every rare species. With none detected in two, the estimate rests on the species
-detected once alone. The convergence rows and the goodness-of-fit row are there and not
-run, and each says why. There is no boundary row: the estimate is computed from the data
-with no search that could stop at a boundary.
+species have few to count. \code{seen_twice} counts the species detected in exactly two units,
+and fails where there is none and two or more species were detected in exactly one: the
+estimate then uses its second form and rests on the species detected once alone. With no
+species detected in exactly one unit, or one, the estimate is the count observed, and the
+row passes: that is what a survey with nothing left to find looks like, and no check here
+can tell it from one that missed every rare species. The convergence rows and the
+goodness-of-fit row are there and not run, and each says why. There is no boundary row:
+the estimate is computed from the data with no search that could stop at a boundary.
 }
 
 \examples{

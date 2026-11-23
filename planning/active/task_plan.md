@@ -314,7 +314,7 @@ the bar goes to the owner with its numbers; no limit moves.
 - [x] `data-raw/richness_range.R` with its log directory and README; the run, on this
       machine; `research/recovery_range.csv` and `inst/vignette-data/range_richness.rds`. The
       owner is told the choice with its margins, and what was not taken.
-- [ ] The designs, fixed with the floor and written here before any recovery run;
+- [x] The designs, fixed with the floor and written here before any recovery run;
       `recovery_rule_richness` and `recovery_in_rule_richness()`; the designs' tests.
 - [ ] `tests/testthat/test-recovery-richness.R`, live at 1,000 surveys.
 - [ ] `tests/testthat/test-recovery-bundle.R` holds the richness bundle, and the range bundle

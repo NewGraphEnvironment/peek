@@ -267,7 +267,7 @@ test_that("the checks say how complete the survey is and what the estimate rests
   fit <- pk_fit_richness(y)
   d <- fit$diagnostics
   expect_named(d, diag_cols)
-  expect_identical(d$check, c("optimiser", "hessian", "standard_errors", "coverage", "seen_once", "seen_twice", "gof"))
+  expect_identical(d$check, c("optimiser", "hessian", "standard_errors", "coverage", "seen_twice", "gof"))
   # no search, so nothing converged or failed to, and nothing sits where a search stopped
   expect_identical(d$pass[1:3], rep(NA, 3))
   expect_true(all(grepl("^not run: the estimate is computed from the data", d$note[1:3])))
@@ -276,36 +276,46 @@ test_that("the checks say how complete the survey is and what the estimate rests
   expect_identical(d$limit[4], 0.9)
   expect_identical(d$pass[4], FALSE)
   expect_match(d$note[4], "under 0.9", fixed = TRUE)
-  expect_identical(d$value[5:6], c(4, 2))
-  expect_identical(d$limit[5:6], c(1, 1))
-  expect_identical(d$pass[5:6], c(TRUE, TRUE))
-  expect_identical(d$note[5:6], c("", ""))
-  expect_identical(pk_diag_sample(fit), d[4:6, ], ignore_attr = TRUE)
+  expect_identical(d$value[5], 2)
+  expect_identical(d$limit[5], 1)
+  expect_identical(d$pass[5], TRUE)
+  expect_identical(d$note[5], "")
+  expect_identical(pk_diag_sample(fit), d[4:5, ], ignore_attr = TRUE)
   # no fitted detection probabilities, so no survey to simulate
-  expect_identical(d$pass[7], NA)
-  expect_match(d$note[7], "not run: the estimate fits no detection probability", fixed = TRUE)
+  expect_identical(d$pass[6], NA)
+  expect_match(d$note[6], "not run: the estimate fits no detection probability", fixed = TRUE)
 
   # a fuller survey: coverage at or above the floor
   y <- detected_in(c(1, 2, 2, 9, 12, 14, 15, 18), 20)
   d <- pk_fit_richness(y)$diagnostics
   expect_gte(d$value[4], 0.9)
-  expect_identical(d$pass[4:6], c(TRUE, TRUE, TRUE))
+  expect_identical(d$pass[4:5], c(TRUE, TRUE))
   expect_identical(d$note[4], "")
+  expect_identical(peek:::richness_floor, c(coverage = 0.9, seen_twice = 1))
+})
 
-  # none seen twice: the estimate rests on the species seen once alone
-  y <- detected_in(c(1, 1, 1, 4, 6, 10), 20)
-  d <- pk_fit_richness(y)$diagnostics
-  expect_identical(d$value[6], 0)
-  expect_identical(d$pass[6], FALSE)
-  expect_match(d$note[6], "no species was detected in exactly two units", fixed = TRUE)
-  expect_identical(d$pass[5], TRUE)
-
-  # none seen once: nothing in the data says a species was missed
-  y <- detected_in(c(2, 3, 3, 8, 12), 20)
-  d <- pk_fit_richness(y)$diagnostics
-  expect_identical(d$value[5], 0)
-  expect_identical(d$pass[5], FALSE)
-  expect_match(d$note[5], "no species was detected in exactly one unit", fixed = TRUE)
-  # the floor is exact: a coverage of 0.9 passes
-  expect_identical(peek:::richness_floor, c(coverage = 0.9, seen_once = 1, seen_twice = 1))
+test_that("an estimate resting on the species seen once alone is flagged, and a finished survey is not", {
+  seen_twice <- function(units_each) {
+    d <- pk_fit_richness(detected_in(units_each, 20))$diagnostics
+    d[d$check == "seen_twice", ]
+  }
+  # three species in one unit each and none in two: the estimate's second form
+  row <- seen_twice(c(1, 1, 1, 4, 6, 10))
+  expect_identical(row$value, 0)
+  expect_identical(row$pass, FALSE)
+  expect_match(row$note, "no species was detected in exactly two units, and 3 in exactly one", fixed = TRUE)
+  # two in one unit each is the fewest that form takes
+  expect_identical(seen_twice(c(1, 1, 4, 6, 10))$pass, FALSE)
+  # one in one unit and none in two: the estimate is the count observed, and nothing rests on it
+  expect_identical(seen_twice(c(1, 4, 6, 10))$pass, TRUE)
+  expect_identical(seen_twice(c(1, 4, 6, 10))$value, 0)
+  # none in one unit or two: every species found several times over
+  row <- seen_twice(c(3, 3, 8, 12))
+  expect_identical(row$value, 0)
+  expect_identical(row$pass, TRUE)
+  expect_identical(row$note, "")
+  # none in one unit, some in two
+  expect_identical(seen_twice(c(2, 3, 3, 8, 12))$pass, TRUE)
+  # many in one unit, one in two: the first form, which is what the row asks for
+  expect_identical(seen_twice(c(1, 1, 1, 1, 1, 2, 9))$pass, TRUE)
 })

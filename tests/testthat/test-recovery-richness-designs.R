@@ -1,9 +1,16 @@
 # The surveys pk_fit_richness() is measured on, without running them: the spreads, the run
 # that set the standard range and its rule, as the owner approved them before that run (under
-# planning/, issue 14), and what a design's facts say a survey is expected to hold. The run
-# itself is data-raw/richness_range.R.
+# planning/, issue 14), what a design's facts say a survey is expected to hold, and the
+# designs and the rule that makes one standard, as the plan fixed them once that run had set
+# the range. The run itself is data-raw/richness_range.R, and the designs are run in
+# test-recovery-richness.R.
 facts <- peek:::recovery_range_richness
 camera <- facts$spreads$camera
+standard <- c("six_hundred", "thousand", "two_thousand")
+hard <- c(
+  "sixty", "one_fifty", "four_hundred", "few_units", "repeat_visits", "many_rare", "many_rare_400",
+  "second_survey", "even"
+)
 
 test_that("the spreads are the ones the rule names, and one of them chooses", {
   expect_named(facts, c("spreads", "chooses", "sizes", "reps", "seed"))
@@ -160,4 +167,102 @@ test_that("only the spread named chooses: the others are reported", {
   expect_identical(choose(bad_camera, chooses = "other")$floor, 60)
   # a spread the table does not hold is refused
   expect_error(choose(all_in, chooses = "nonesuch"), "nonesuch", fixed = TRUE)
+})
+
+test_that("the designs are the ones the plan fixed, each marked standard or hard", {
+  d <- peek:::recovery_designs("richness")
+  expect_identical(names(d), c(standard, hard))
+  kind <- vapply(d, function(x) x$kind, "")
+  expect_identical(names(kind)[kind == "standard"], standard)
+  expect_identical(names(kind)[kind == "hard"], hard)
+  design_facts <- lapply(d, function(x) x$facts)
+  as_planned <- function(spread, sites, visits = 1) list(spread = spread, sites = sites, visits = visits)
+  expect_identical(design_facts$six_hundred, as_planned("camera", 600))
+  expect_identical(design_facts$thousand, as_planned("camera", 1000))
+  expect_identical(design_facts$two_thousand, as_planned("camera", 2000))
+  expect_identical(design_facts$sixty, as_planned("camera", 60))
+  expect_identical(design_facts$one_fifty, as_planned("camera", 150))
+  expect_identical(design_facts$four_hundred, as_planned("camera", 400))
+  expect_identical(design_facts$few_units, as_planned("camera", 15))
+  expect_identical(design_facts$repeat_visits, as_planned("camera", 60, visits = 10))
+  expect_identical(design_facts$many_rare, as_planned("many_rare", 60))
+  expect_identical(design_facts$many_rare_400, as_planned("many_rare", 400))
+  expect_identical(design_facts$second_survey, as_planned("camera_62", 250))
+  expect_identical(design_facts$even, as_planned("even", 60))
+  # every spread a design names is one of the run's
+  expect_true(all(vapply(design_facts, function(f) f$spread, "") %in% names(facts$spreads)))
+  expect_false(any(vapply(unlist(design_facts, recursive = FALSE), is.function, logical(1))))
+  # a description says what survey it is, from the facts
+  expect_match(d$six_hundred$description, "30 species (camera), 600 sites, one visit each", fixed = TRUE)
+  expect_match(d$repeat_visits$description, "60 sites, 10 visits each", fixed = TRUE)
+  expect_match(d$second_survey$description, "62 species (camera_62), 250 sites", fixed = TRUE)
+  e <- peek:::richness_expected(camera, n_site = 60, n_visit = 10)
+  expect_match(
+    d$repeat_visits$description,
+    paste0(format(round(e$observed, 1), nsmall = 1), " species expected observed, ",
+           format(round(e$at_sites, 1), nsmall = 1), " at the sites"),
+    fixed = TRUE
+  )
+})
+
+test_that("a design simulates the survey its facts describe, and its targets are richness and coverage", {
+  d <- peek:::recovery_designs("richness")
+  set.seed(4)
+  sim <- d$repeat_visits$simulate()
+  expect_identical(dim(sim), c(30L, 600L))
+  expect_equal(attr(sim, "truth")$psi, sqrt(camera), tolerance = 1e-12)
+  expect_equal(attr(sim, "truth")$p, sqrt(camera), tolerance = 1e-12)
+  expect_identical(dim(d$second_survey$simulate()), c(62L, 250L))
+  expect_identical(dim(d$few_units$simulate()), c(30L, 15L))
+  fit <- d$repeat_visits$fit(sim)
+  expect_s3_class(fit, "pk_richness")
+  targets <- d$repeat_visits$targets(fit, sim)
+  expect_named(targets, c("parameter", "truth", "estimate", "lower", "upper", "scale"))
+  expect_identical(targets$parameter, c("richness", "coverage"))
+  expect_identical(targets$scale, c("count", "point"))
+  # richness against the community, coverage against this survey's own
+  expect_identical(targets$truth, c(30, attr(sim, "truth")$coverage))
+  expect_identical(targets$estimate, fit$estimates$estimate)
+  expect_identical(targets$lower, fit$estimates$lower)
+  expect_identical(targets$upper, fit$estimates$upper)
+  expect_true(is.na(targets$lower[2]) && is.na(targets$upper[2]))
+  # the second survey's community is its 62 species
+  sim <- d$second_survey$simulate()
+  expect_identical(d$second_survey$targets(d$second_survey$fit(sim), sim)$truth[1], 62)
+})
+
+test_that("every standard design meets the rule, and every hard one breaks it", {
+  expect_identical(peek:::recovery_rule_richness, c(units_low = 600, units_high = 2000, visits = 1))
+  in_rule <- peek:::recovery_in_rule_richness
+  d <- peek:::recovery_designs("richness")
+  for (design in standard) {
+    expect_identical(in_rule(d[[design]]$facts), c(spread = TRUE, visits = TRUE, units = TRUE), info = design)
+  }
+  breaks <- lapply(d[hard], function(x) names(which(!in_rule(x$facts))))
+  expect_identical(breaks$sixty, "units")
+  expect_identical(breaks$one_fifty, "units")
+  expect_identical(breaks$four_hundred, "units")
+  expect_identical(breaks$few_units, "units")
+  # 600 units of the camera spread: standard but for the visits
+  expect_identical(breaks$repeat_visits, "visits")
+  expect_identical(breaks$many_rare, c("spread", "units"))
+  expect_identical(breaks$many_rare_400, c("spread", "units"))
+  expect_identical(breaks$second_survey, c("spread", "units"))
+  expect_identical(breaks$even, c("spread", "units"))
+  # each part of the rule, at its edge
+  base <- d$six_hundred$facts
+  with <- function(...) utils::modifyList(base, list(...))
+  expect_false(in_rule(with(sites = 599))[["units"]])
+  expect_true(in_rule(with(sites = 600))[["units"]])
+  expect_true(in_rule(with(sites = 2000))[["units"]])
+  expect_false(in_rule(with(sites = 2001))[["units"]])
+  # units are every visit of every site
+  expect_true(in_rule(with(sites = 300, visits = 2))[["units"]])
+  expect_false(in_rule(with(sites = 300, visits = 2))[["visits"]])
+  expect_false(in_rule(with(sites = 1001, visits = 2))[["units"]])
+  expect_false(in_rule(with(spread = "camera_62"))[["spread"]])
+  expect_true(all(in_rule(with(spread = "camera_62"))[c("visits", "units")]))
+  # the spread the rule names is the one the range run chose on
+  expect_true(in_rule(with(spread = facts$chooses))[["spread"]])
+  expect_false(in_rule(base, spread = "even")[["spread"]])
 })

@@ -114,3 +114,81 @@ recovery_range_choose <- function(table, chooses = recovery_range_richness$choos
     scores = scores
   )
 }
+
+# "Standard" is a rule, read on a design's facts: its spread is the one the range run chose
+# on, each site is visited once, and its units are from the floor to the ceiling that run
+# chose (`recovery_range_choose()`, above), by a rule written before it.
+# tests/testthat/test-recovery-bundle.R holds the two numbers to the run's bundle. A hard case
+# is outside the rule; it is held to what it is measured to do.
+#
+# The rule is `recovery_rule_richness`, with the spread named by `recovery_range_richness`,
+# and `recovery_in_rule_richness()` reads a design's facts against it; the tests hold every
+# design to it and the article prints it.
+recovery_rule_richness <- c(units_low = 600, units_high = 2000, visits = 1)
+
+# Which parts of the rule a design's facts meet, by name.
+recovery_in_rule_richness <- function(facts, rule = recovery_rule_richness,
+                                      spread = recovery_range_richness$chooses) {
+  units <- facts$sites * facts$visits
+  c(
+    spread = identical(facts$spread, spread),
+    visits = facts$visits == rule[["visits"]],
+    units = units >= rule[["units_low"]] && units <= rule[["units_high"]]
+  )
+}
+
+# The designs were fixed in the plan once the range run had set the floor, and before any
+# recovery run of them (planning/, issue 14). Each design's numbers are written once, in its
+# `facts`: the spread by name, the sites and the visits to each. The simulator, the truths the
+# estimates are held against and the description are built from them.
+#
+# Richness is a count, held to the truth every survey of a design shares: the species of the
+# spread. Sample coverage is reported with no interval, so it is a point, held to each
+# survey's own coverage.
+recovery_designs_richness <- function() {
+  plain <- function(kind, label, spread, sites, visits = 1) {
+    facts <- list(spread = spread, sites = sites, visits = visits)
+    shares <- recovery_spread_richness[[spread]]
+    expected <- richness_expected(shares, n_site = sites, n_visit = visits)
+    list(
+      kind = kind, facts = facts,
+      description = paste0(
+        label, ": ", length(shares), " species (", spread, "), ", sites, " sites, ",
+        if (visits == 1) "one visit each" else paste(visits, "visits each"), "; ",
+        format(round(expected$observed, 1), nsmall = 1), " species expected observed, ",
+        format(round(expected$at_sites, 1), nsmall = 1), " at the sites"
+      ),
+      simulate = function() richness_survey(shares, n_site = sites, n_visit = visits),
+      fit = function(sim) pk_fit_richness(sim),
+      targets = function(fit, sim) {
+        truth <- attr(sim, "truth")
+        est <- fit$estimates
+        rbind(
+          data.frame(
+            parameter = "richness", truth = truth$richness,
+            est[est$parameter == "richness", c("estimate", "lower", "upper")], scale = "count"
+          ),
+          data.frame(
+            parameter = "coverage", truth = truth$coverage,
+            est[est$parameter == "coverage", c("estimate", "lower", "upper")], scale = "point"
+          ),
+          make.row.names = FALSE
+        )
+      }
+    )
+  }
+  list(
+    six_hundred = plain("standard", "At the range's floor", "camera", 600),
+    thousand = plain("standard", "A thousand units", "camera", 1000),
+    two_thousand = plain("standard", "At the range's ceiling", "camera", 2000),
+    sixty = plain("hard", "Sixty units", "camera", 60),
+    one_fifty = plain("hard", "A hundred and fifty units", "camera", 150),
+    four_hundred = plain("hard", "Four hundred units", "camera", 400),
+    few_units = plain("hard", "Fifteen units", "camera", 15),
+    repeat_visits = plain("hard", "The same sites visited again", "camera", 60, visits = 10),
+    many_rare = plain("hard", "Many rare species", "many_rare", 60),
+    many_rare_400 = plain("hard", "Many rare species, more units", "many_rare", 400),
+    second_survey = plain("hard", "A longer tail of rare species", "camera_62", 250),
+    even = plain("hard", "Every species detected alike", "even", 60)
+  )
+}
