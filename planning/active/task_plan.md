@@ -357,7 +357,7 @@ the bar goes to the owner with its numbers; no limit moves.
 
 ## Phase 6: The research section and the article
 
-- [ ] `research/recovery.md`, "Richness and coverage": the machine table, the estimator and
+- [x] `research/recovery.md`, "Richness and coverage": the machine table, the estimator and
       what it is held to, the range run and its choice, the designs and the rule, inside the
       range and outside it, each guard shown red; "What this does not show".
       `research/dependencies.md` and its CSV take iNEXT's verdict from provisional to what
@@ -368,7 +368,7 @@ the bar goes to the owner with its numbers; no limit moves.
       where it breaks. Every number from a bundle, the fit or a design's facts, held by a
       `stopifnot()`; `richness.bib` from `data-raw/vignette_bib.R`; rendered from an install of
       the branch in a scratch library and read at a phone's width.
-- [ ] `NEWS.md`, and `CLAUDE.md`'s list of what is built and what #14 added to the order.
+- [x] `NEWS.md`, and `CLAUDE.md`'s list of what is built and what #14 added to the order.
 - [ ] A second `/code-check branch` over what Phase 6 added, as #13 ran.
 
 ## Phase 7: Archive and pull request
