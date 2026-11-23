@@ -59,6 +59,10 @@ cat("a size is inside where, each with 2 Monte Carlo standard errors to spare: r
     "of surveys; the coverage estimate's mean is within", bar[["bias"]], "of the surveys' own\n")
 cat("the spread that chooses:", facts$chooses, "\n")
 
+# The checks of a fit that can fail, in the order their shares are kept: a fit that has no
+# row for one of them stops the run below, where a share with no number is refused.
+checks <- c("coverage", "seen_twice")
+
 # One cell: every survey of one spread at one number of units, one visit a site.
 cell <- function(spread, size) {
   shares <- facts$spreads[[spread]]
@@ -67,12 +71,12 @@ cell <- function(spread, size) {
     y <- richness_survey(shares, n_site = size)
     fit <- peek::pk_fit_richness(y)
     est <- fit$estimates
-    failed <- !fit$diagnostics$pass[match(c("coverage", "seen_once", "seen_twice"), fit$diagnostics$check)]
+    failed <- !fit$diagnostics$pass[match(checks, fit$diagnostics$check)]
     c(
       observed = fit$n[["species"]], estimate = est$estimate[1], lower = est$lower[1], upper = est$upper[1],
       coverage = est$estimate[2], own = attr(y, "truth")$coverage, failed
     )
-  }, numeric(9)))
+  }, numeric(6 + length(checks))))
   covered <- !is.na(fits[, "lower"]) & !is.na(fits[, "upper"]) & fits[, "lower"] <= truth & truth <= fits[, "upper"]
   error <- fits[, "estimate"] - truth
   gap <- fits[, "coverage"] - fits[, "own"]
@@ -86,7 +90,7 @@ cell <- function(spread, size) {
     upper_below = mean(!is.na(fits[, "upper"]) & fits[, "upper"] < truth), no_interval = mean(is.na(fits[, "upper"])),
     coverage_own = mean(fits[, "own"]), coverage_mean = mean(fits[, "coverage"]),
     gap = abs(mean(gap)), gap_mcse = stats::sd(gap) / sqrt(facts$reps),
-    flag_coverage = mean(fits[, 7]), flag_seen_once = mean(fits[, 8]), flag_seen_twice = mean(fits[, 9])
+    flag_coverage = mean(fits[, 7]), flag_seen_twice = mean(fits[, 8])
   )
 }
 
@@ -98,8 +102,7 @@ rows <- do.call(rbind, lapply(names(facts$spreads), function(spread) {
   out
 }))
 rownames(rows) <- NULL
-key <- c("off", "off_mcse", "cover", "cover_mcse", "gap", "gap_mcse")
-stopifnot(nrow(rows) == length(facts$spreads) * length(facts$sizes), !anyNA(rows[key]))
+stopifnot(nrow(rows) == length(facts$spreads) * length(facts$sizes), !anyNA(rows))
 rows$inside <- get("recovery_range_inside", ns)(rows)
 
 cat("\neach spread and size: richness as a share of the truth, its interval, and the coverage estimate\n")
@@ -109,7 +112,7 @@ num <- vapply(shown, is.double, logical(1))
 shown[num] <- lapply(shown[num], round, 4)
 print(shown, row.names = FALSE)
 cat("\nthe share of surveys each check of the fit failed\n")
-flags <- rows[c("spread", "size", "flag_coverage", "flag_seen_once", "flag_seen_twice", "upper_below", "no_interval")]
+flags <- rows[c("spread", "size", "flag_coverage", "flag_seen_twice", "upper_below", "no_interval")]
 num <- vapply(flags, is.double, logical(1))
 flags[num] <- lapply(flags[num], round, 4)
 print(flags, row.names = FALSE)
