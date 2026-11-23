@@ -6,7 +6,7 @@
 #
 # A table sits between `<!-- table: <model> <which> -->` and `<!-- end table -->`, where
 # <which> is built, list, designs, flags, gof, starts, states, penalised, penalised_boundary,
-# smoothing, interval or range. A marker for a model with no rows stops the script. `built` is
+# smoothing, interval, range or range_theirs. A marker for a model with no rows stops the script. `built` is
 # the one table not read from a CSV: it is the commit, date and machine of the logged run, as the model's bundle records
 # them. A bundle that does not name its machine stops the script, and so does one that is not
 # of the run the six CSVs of the logged run are of (peek#35). The flags table
@@ -14,8 +14,8 @@
 # read research/recovery_penalised.csv, written by data-raw/recovery_run-penalised.R (peek#23).
 # `smoothing` and `interval` read research/recovery_smoothing.csv and recovery_interval.csv,
 # written by data-raw/overlap_smoothing.R and overlap_interval.R (peek#13), each held to the
-# bundle its run wrote; `range` reads research/recovery_range.csv, written by
-# data-raw/richness_range.R (peek#14), held the same way.
+# bundle its run wrote; `range` and `range_theirs` read research/recovery_range.csv and
+# recovery_range_theirs.csv, written by data-raw/richness_range.R (peek#14), held the same way.
 # The prose is not rewritten: read it against the tables after a new run.
 
 path <- file.path("research", "recovery.md")
@@ -30,7 +30,8 @@ sources <- list(
   list = csv("recovery_designs.csv"), designs = csv("recovery.csv"), flags = csv("recovery_flags.csv"),
   gof = csv("recovery_gof.csv"), starts = csv("recovery_starts.csv"), penalised = csv("recovery_penalised.csv"),
   states = csv("recovery_states.csv"), smoothing = csv("recovery_smoothing.csv"),
-  interval = csv("recovery_interval.csv"), range = csv("recovery_range.csv")
+  interval = csv("recovery_interval.csv"), range = csv("recovery_range.csv"),
+  range_theirs = csv("recovery_range_theirs.csv")
 )
 # A CSV of a run of its own and that run's bundle are of one run: the same rows, to the five
 # decimals the CSV keeps.
@@ -114,7 +115,8 @@ tables <- list(
     # every file read above is held, or is another run's: a file added to `sources` is a stop here
     unheld <- setdiff(
       names(sources),
-      c("list", "designs", "flags", "gof", "starts", "states", "penalised", "smoothing", "interval", "range")
+      c("list", "designs", "flags", "gof", "starts", "states", "penalised", "smoothing", "interval", "range",
+        "range_theirs")
     )
     if (length(unheld)) stop("no rule holds ", paste(unheld, collapse = ", "), " to the bundle of ", model)
     if (!all(held)) {
@@ -271,9 +273,24 @@ tables <- list(
       `observed` = sprintf("%.1f", x$observed), `mean estimate` = sprintf("%.2f", x$mean),
       `off, as a share of the truth` = sprintf("%.4f", x$off), `MC error` = sprintf("%.4f", x$off_mcse),
       `interval holds the truth` = share(x$cover), `its MC error` = sprintf("%.4f", x$cover_mcse),
+      `iNEXT's own interval holds it` = share(x$cover_inext),
       `coverage estimate off by` = sprintf("%.4f", x$gap), `inside` = ifelse(x$inside, "yes", "no"),
       `surveys with a failed check` = share(pmax(x$flag_coverage, x$flag_seen_twice)),
       check.names = FALSE
+    )
+  },
+  # The range run's second measurement (peek#14): how often the interval iNEXT gives for the
+  # sample coverage holds a survey's own coverage, and the coverage such surveys are expected to
+  # have. A fit reports neither.
+  range_theirs = function(model) {
+    bundle <- readRDS(file.path("inst", "vignette-data", paste0("range_", model, ".rds")))
+    x <- sources$range_theirs
+    same_rows(x, bundle$theirs, "recovery_range_theirs.csv")
+    data.frame(
+      spread = paste0("`", x$spread, "`"), units = x$size, surveys = x$reps, resamples = x$resamples,
+      `holds the survey's own coverage` = share(x$holds_own), `MC error` = sprintf("%.4f", x$holds_own_mcse),
+      `holds the coverage expected` = share(x$holds_expected), `its MC error` = sprintf("%.4f", x$holds_expected_mcse),
+      `mean width` = sprintf("%.4f", x$width), check.names = FALSE
     )
   },
   # The share of fits with occupancy, or detection, within 0.01 of 0 or 1, by design.

@@ -60,12 +60,19 @@ richness_expected <- function(shares, n_site, n_visit = 1) {
 # `data-raw/richness_range.R` runs it and `recovery_range_choose()` reads it.
 #
 # The camera spread chooses. The other three are run and reported, and choose nothing.
+#
+# `theirs` is a second, smaller run the same script makes, which chooses nothing either: how
+# often the interval iNEXT gives for the sample coverage holds it, on the camera spread at
+# three sizes. It is the measurement behind reporting coverage with no interval (decision 20),
+# first made in a prototype that was not kept. Its surveys are drawn after the range run's,
+# from a seed of their own, so the bootstrap they need moves no survey the range is read on.
 recovery_range_richness <- list(
   spreads = recovery_spread_richness,
   chooses = "camera",
   sizes = c(60, 100, 150, 250, 400, 600, 1000, 2000),
   reps = 2000L,
-  seed = 20261127L
+  seed = 20261127L,
+  theirs = list(sizes = c(60, 150, 600), reps = 500L, resamples = 50L, seed = 20261128L)
 )
 
 # The rule, read on the run's table: one row for each spread and number of units (`size`),

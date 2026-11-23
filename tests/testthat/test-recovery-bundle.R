@@ -372,6 +372,22 @@ test_that("the range bundle's choice is of its own rows, and the package's rule 
   rule <- peek:::recovery_rule_richness
   expect_identical(rule[["units_low"]], bundle$choice$floor)
   expect_identical(rule[["units_high"]], bundle$choice$ceiling)
+  # iNEXT's own interval for richness, measured beside the fit's on the same surveys: it holds
+  # the truth less often in every cell but those where both always or never do, and from the
+  # floor up it is under the bar at one size or more, which is why the fit's starts lower
+  expect_true(all(rows$cover_inext <= rows$cover))
+  at_range <- rows[rows$spread == facts$chooses & rows$size >= bundle$choice$floor, ]
+  expect_lt(min(at_range$cover_inext), bundle$bar[["coverage"]])
+  # and iNEXT's interval for coverage, on the smaller run: a row for each size, each share with
+  # its error; it holds a survey's own coverage less often than the bar asks at every size
+  theirs <- bundle$theirs
+  expect_identical(theirs$size, facts$theirs$sizes)
+  expect_identical(theirs$spread, rep(facts$chooses, nrow(theirs)))
+  expect_identical(unique(theirs$reps), facts$theirs$reps)
+  expect_identical(unique(theirs$resamples), facts$theirs$resamples)
+  expect_false(anyNA(theirs))
+  expect_equal(theirs$holds_own_mcse, sqrt(theirs$holds_own * (1 - theirs$holds_own) / theirs$reps))
+  expect_true(all(theirs$holds_own + 2 * theirs$holds_own_mcse < bundle$bar[["coverage"]]))
   # the spread that chooses is outside at the first sizes the issue named: why a range was set
   expect_false(rows$inside[rows$spread == facts$chooses & rows$size == 60])
   # and the size below the floor is outside, or the floor would be lower

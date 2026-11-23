@@ -15,7 +15,15 @@
 # It prints a row for each spread and size, then what the rule chooses and whether the
 # package's `recovery_rule_richness` is that.
 #
-# Writes research/recovery_range.csv (the rows) and inst/vignette-data/range_richness.rds for
+# Two things are measured beside the fit's own numbers, and choose nothing. Each cell also has
+# `cover_inext`, how often iNEXT's own interval for richness holds the truth: the fit keeps
+# its upper end and starts at the species observed, where iNEXT's starts above them. And a
+# second, smaller run (`facts$theirs`), drawn after the first from a seed of its own, measures
+# the interval iNEXT gives for the sample coverage, which the fit does not report: how often
+# it holds each survey's own coverage, and the coverage such surveys are expected to have.
+#
+# Writes research/recovery_range.csv (the rows), research/recovery_range_theirs.csv (the
+# second run's) and inst/vignette-data/range_richness.rds for
 # the article and the tests: the rows, the choice, the facts of the run, the bar, the commit,
 # date and machine, iNEXT's version, and a digest of the model's sources and of this script as
 # it is running (`recovery_code_digest()`), which tests/testthat/test-recovery-bundle.R holds
@@ -72,12 +80,19 @@ cell <- function(spread, size) {
     fit <- peek::pk_fit_richness(y)
     est <- fit$estimates
     failed <- !fit$diagnostics$pass[match(checks, fit$diagnostics$check)]
+    # iNEXT's own lower end for richness, on the same survey: its upper end is the fit's
+    theirs <- suppressWarnings(
+      iNEXT::ChaoRichness(c(ncol(y), unname(fit$fitted$incidences)), datatype = "incidence_freq")
+    )
+    stopifnot(isTRUE(all.equal(theirs[[5]], est$upper[1])) || (is.na(est$upper[1]) && !is.finite(theirs[[5]])))
     c(
       observed = fit$n[["species"]], estimate = est$estimate[1], lower = est$lower[1], upper = est$upper[1],
-      coverage = est$estimate[2], own = attr(y, "truth")$coverage, failed
+      coverage = est$estimate[2], own = attr(y, "truth")$coverage, lower_inext = theirs[[4]], failed
     )
-  }, numeric(6 + length(checks))))
+  }, numeric(7 + length(checks))))
   covered <- !is.na(fits[, "lower"]) & !is.na(fits[, "upper"]) & fits[, "lower"] <= truth & truth <= fits[, "upper"]
+  covered_inext <- is.finite(fits[, "lower_inext"]) & !is.na(fits[, "upper"]) & fits[, "lower_inext"] <= truth &
+    truth <= fits[, "upper"]
   error <- fits[, "estimate"] - truth
   gap <- fits[, "coverage"] - fits[, "own"]
   expected <- richness_expected(shares, n_site = size)
@@ -87,10 +102,11 @@ cell <- function(spread, size) {
     observed = mean(fits[, "observed"]), mean = mean(fits[, "estimate"]), bias = mean(error),
     off = abs(mean(error)) / truth, off_mcse = stats::sd(error) / sqrt(facts$reps) / truth,
     cover = mean(covered), cover_mcse = sqrt(mean(covered) * (1 - mean(covered)) / facts$reps),
+    cover_inext = mean(covered_inext),
     upper_below = mean(!is.na(fits[, "upper"]) & fits[, "upper"] < truth), no_interval = mean(is.na(fits[, "upper"])),
     coverage_own = mean(fits[, "own"]), coverage_mean = mean(fits[, "coverage"]),
     gap = abs(mean(gap)), gap_mcse = stats::sd(gap) / sqrt(facts$reps),
-    flag_coverage = mean(fits[, 7]), flag_seen_twice = mean(fits[, 8])
+    flag_coverage = mean(fits[, 8]), flag_seen_twice = mean(fits[, 9])
   )
 }
 
@@ -107,7 +123,7 @@ rows$inside <- get("recovery_range_inside", ns)(rows)
 
 cat("\neach spread and size: richness as a share of the truth, its interval, and the coverage estimate\n")
 shown <- rows[c("spread", "size", "species", "observed", "mean", "off", "off_mcse", "cover", "cover_mcse",
-                "gap", "gap_mcse", "inside")]
+                "cover_inext", "gap", "gap_mcse", "inside")]
 num <- vapply(shown, is.double, logical(1))
 shown[num] <- lapply(shown[num], round, 4)
 print(shown, row.names = FALSE)
@@ -147,6 +163,43 @@ if (is.null(choice)) {
   }
 }
 
+# iNEXT's interval for the sample coverage, which a fit does not report: the estimate plus and
+# minus a normal quantile times the spread of the estimate over bootstrap surveys. Held here
+# against each survey's own coverage and against the coverage such surveys are expected to
+# have, on the spread that chooses. Drawn after the range's surveys, from its own seed.
+theirs <- facts$theirs
+set.seed(theirs$seed)
+shares <- facts$spreads[[facts$chooses]]
+their_rows <- do.call(rbind, lapply(theirs$sizes, function(size) {
+  expected <- richness_expected(shares, n_site = size)$coverage
+  held <- t(vapply(seq_len(theirs$reps), function(r) {
+    y <- richness_survey(shares, n_site = size)
+    seen <- rowSums(y)
+    curve <- suppressWarnings(iNEXT::iNEXT(
+      as.numeric(c(size, seen[seen > 0])), q = 0, datatype = "incidence_freq", size = size, se = TRUE,
+      nboot = theirs$resamples
+    ))$iNextEst$size_based
+    at <- curve[curve$Method == "Observed", ]
+    own <- attr(y, "truth")$coverage
+    c(own = at$SC.LCL <= own && own <= at$SC.UCL, expected = at$SC.LCL <= expected && expected <= at$SC.UCL,
+      width = at$SC.UCL - at$SC.LCL)
+  }, numeric(3)))
+  stopifnot(!anyNA(held))
+  error <- function(x) sqrt(mean(x) * (1 - mean(x)) / theirs$reps)
+  data.frame(
+    spread = facts$chooses, size = size, reps = theirs$reps, resamples = theirs$resamples,
+    expected_coverage = expected, holds_own = mean(held[, "own"]), holds_own_mcse = error(held[, "own"]),
+    holds_expected = mean(held[, "expected"]), holds_expected_mcse = error(held[, "expected"]),
+    width = mean(held[, "width"])
+  )
+}))
+cat("\niNEXT's interval for the sample coverage, on", theirs$reps, "surveys a size at", theirs$resamples,
+    "resamples: how often it holds\n")
+shown <- their_rows
+num <- vapply(shown, is.double, logical(1))
+shown[num] <- lapply(shown[num], round, 4)
+print(shown, row.names = FALSE)
+
 round_cols <- function(x, digits = 5) {
   num <- vapply(x, is.double, logical(1))
   x[num] <- lapply(x[num], round, digits)
@@ -155,8 +208,11 @@ round_cols <- function(x, digits = 5) {
 csv <- file.path("research", "recovery_range.csv")
 utils::write.csv(round_cols(rows), csv, row.names = FALSE, na = "")
 cat("wrote", csv, "\n")
+csv <- file.path("research", "recovery_range_theirs.csv")
+utils::write.csv(round_cols(their_rows), csv, row.names = FALSE, na = "")
+cat("wrote", csv, "\n")
 bundle <- list(
-  cells = rows, choice = choice, facts = facts, bar = bar, bar_count = count,
+  cells = rows, theirs = their_rows, choice = choice, facts = facts, bar = bar, bar_count = count,
   built = list(commit = commit, date = started, reps = facts$reps, seed = facts$seed, r = R.version.string,
                inext = inext, machine = machine),
   digest = digest

@@ -13,7 +13,7 @@ hard <- c(
 )
 
 test_that("the spreads are the ones the rule names, and one of them chooses", {
-  expect_named(facts, c("spreads", "chooses", "sizes", "reps", "seed"))
+  expect_named(facts, c("spreads", "chooses", "sizes", "reps", "seed", "theirs"))
   expect_named(facts$spreads, c("camera", "camera_62", "many_rare", "even"))
   expect_identical(facts$chooses, "camera")
   expect_identical(lengths(facts$spreads), c(camera = 30L, camera_62 = 62L, many_rare = 30L, even = 30L))
@@ -37,6 +37,12 @@ test_that("the spreads are the ones the rule names, and one of them chooses", {
   expect_identical(facts$sizes, c(60, 100, 150, 250, 400, 600, 1000, 2000))
   expect_identical(facts$reps, 2000L)
   expect_identical(facts$seed, 20261127L)
+  # the smaller run of iNEXT's own interval for coverage: sizes the range run has, from a seed
+  # of its own, at the resamples iNEXT draws by default
+  expect_identical(facts$theirs, list(sizes = c(60, 150, 600), reps = 500L, resamples = 50L, seed = 20261128L))
+  expect_true(all(facts$theirs$sizes %in% facts$sizes))
+  expect_false(facts$theirs$seed == facts$seed)
+  expect_identical(facts$theirs$resamples, as.integer(formals(iNEXT::iNEXT)$nboot))
 })
 
 test_that("a survey of a spread splits each share evenly between presence and detection", {
@@ -90,7 +96,8 @@ cells <- function(sizes = c(60, 100, 150, 250), spreads = c("camera", "other")) 
   out$off <- 0.01
   out$off_mcse <- 0.005
   out$cover <- 0.95
-  out$cover_mcse <- 0.005
+  # each quantity has an error of its own size, so a margin taken in another's is seen
+  out$cover_mcse <- 0.004
   out$gap <- 0.001
   out$gap_mcse <- 0.0005
   out
@@ -134,8 +141,8 @@ test_that("the floor is the smallest size inside at that size and at every large
   expect_identical(choice$floor, 60)
   expect_identical(choice$ceiling, 250)
   # how far inside the floor's cell is, in its own Monte Carlo errors: (0.05 - 0.01) / 0.005,
-  # (0.95 - 0.90) / 0.005 and (0.02 - 0.001) / 0.0005
-  expect_equal(choice$margin, c(richness = 8, interval = 10, coverage = 38), tolerance = 1e-10)
+  # (0.95 - 0.90) / 0.004 and (0.02 - 0.001) / 0.0005
+  expect_equal(choice$margin, c(richness = 8, interval = 12.5, coverage = 38), tolerance = 1e-10)
   expect_identical(choice$scores$size, c(60, 100, 150, 250))
   expect_identical(choice$scores$inside, rep(TRUE, 4))
   expect_false("spread" %in% names(choice$scores))
