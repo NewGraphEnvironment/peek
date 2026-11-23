@@ -31,7 +31,7 @@ moves, and #9 points here.
 | move | umbrella | batches | state | lane | waits on | model |
 |---|---|---|---|---|---|---|
 | - [ ] 1 | #66 | 1: the mutation table side by side (1 issue) | open: start here | A | — | opus |
-| - [ ] 2 | #67 | 2: the references (3 issues) | **waiting** on #14's pull request merging (its article is one of the five read) | B | — | fable |
+| - [ ] 2 | #67 | 2: the references (3 issues) | **waiting** on PR #72 | B | — | fable |
 | - [ ] 3 | #68 | 3: multi-scale occupancy and the shared fit code (4 issues) | open | A | 1, 2 | opus |
 | - [ ] 4 | #69 | 4: the models against the two books (4 issues) | open | B | 2 | fable |
 | - [ ] 5 | #70 | 5: the penalised fit, measured further (2 issues) | open | A | 3 | opus |
