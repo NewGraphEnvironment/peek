@@ -106,7 +106,38 @@ Decided in this plan (mechanism; each is named in the report):
     camera-trap survey's, read on the M4 Max from peeking's saved tables; the facts, the
     research section and the article give the numbers and say what kind of survey, no more.
 
-## The rule and the designs, written before any fit
+By the owner on 2026-11-23, by question, after Phase 1's prototype and the plan review
+(`findings.md`, `review-14.md`):
+
+19. **Richness's interval runs from the species observed to iNEXT's upper end, and decision 4's
+    bar is back in place of decision 7's.** iNEXT's interval starts above the observed count,
+    so once a survey has found every species it cannot hold the truth: it held it in 85 to 92%
+    of surveys up to 250 units and 61% at 1,000. And the estimate is no lower bound from about
+    150 units, where it runs 2 to 4% high. So richness is a count held to a mean within 5% of
+    the truth and an interval that holds it in at least 90% of fits, on a standard range
+    **chosen by a rule shown to the owner before a logged run**, as overlap's floor was. Sixty
+    units, many rare species and repeat visits are reported hard cases. Decisions 7 and 12 are
+    overtaken.
+20. **Sample coverage is an estimate with no interval**, held to a mean within 0.02 of the
+    survey's own coverage. iNEXT's bootstrap interval held that in 74 to 78% of surveys. The
+    bootstrap and `nboot` go, so decisions 10 and 16 lose them: `pk_fit_richness(y, level)`,
+    and a fit takes under a millisecond.
+
+Decided here, as mechanism, from the two answers and the review:
+
+21. **The coverage estimate comes from `iNEXT::estimateD()`** at the units surveyed with no
+    resamples: unrounded, where `DataInfo()` rounds to 4 decimals (0.45 ms a call).
+22. **A fourth `scale`, `"point"`, in `recovery_meets_bar()`**: an estimate reported with no
+    interval, held to the bias alone. Richness is a `"count"`, as removal's abundance is, so
+    no `"bound"` scale is written.
+23. **The second truth has no harness row** (review, Gap): the species expected at the
+    sampled sites are computed from a design's facts in closed form, and the article reads
+    them there.
+24. **iNEXT's version goes in the bundle's `built`**, the bundle test skips without iNEXT,
+    `recovery_run-merge.R` gains richness, and the four mutation rows that quote the edited
+    lines of `R/recovery.R` run by id with the new ones (review, Gap).
+
+## The rule and the designs, as first written (overtaken by decisions 19 and 20)
 
 **Standard is a rule on a design's facts:** one visit to each site, so every unit is its own
 site; at least 60 units; and an expected sample coverage, computed from the facts, at or above
@@ -156,7 +187,7 @@ run measures, well inside its margin.
       `iNEXT()`'s coverage interval; say which paper's formula each is and where it differs.
 - [x] On the M4 Max, read the camera spread by the rule above; write the 30 numbers and each
       design's facts and expected coverage into `task_plan.md` and `findings.md`.
-- [ ] Prototype recovery in a scratch script, plain R and iNEXT: 1,000 seeded surveys of each
+- [x] Prototype recovery in a scratch script, plain R and iNEXT: 1,000 seeded surveys of each
       design, with bias, Monte Carlo error, interval coverage and time a fit, for richness and
       for sample coverage. If a standard design misses decision 7's bar or coverage's, the
       numbers go to the owner by question, with the issue's choices (our own estimator, a
@@ -176,32 +207,41 @@ run measures, well inside its margin.
       at another `level`; `nboot = 0`; a seed gives the same coverage interval; rows of zeros
       change nothing; `NA`, values other than 0 and 1, one unit and no detection are each
       refused; the message when iNEXT is not installed; the diagnostics rows and their notes.
-- [ ] `R/pk_fit_richness.R` with `diag_sample.pk_richness` and `gof_skip.pk_richness`;
-      `"richness"` in `recovery_no_gof`; `?pk_diag_sample` and `?pk_fit` say what a richness
-      fit has; iNEXT in `Suggests`; `devtools::document()`.
+- [x] `R/pk_fit_richness.R` with `diag_sample.pk_richness` and `gof_skip.pk_richness`;
+      `?pk_diag_sample` and `?pk_fit` say what a richness fit has; iNEXT in `Suggests`;
+      `devtools::document()`. (As first planned, with iNEXT's intervals: `98996f9`.)
+- [ ] The fit after the prototype (decisions 19 to 21), tests red first: richness's interval
+      from the species observed to iNEXT's upper end; coverage from `estimateD()` with no
+      interval; `nboot` gone.
 
-## Phase 3: The bound's bar, the designs and the live recovery tests
+## Phase 3: The range run, by a rule the owner sees first
 
-- [ ] `tests/testthat/test-recovery.R`, red first: a `"bound"` row meets the bar at 90%
-      coverage with a mean below the truth, misses it with a mean more than 2 Monte Carlo
-      errors above, misses it at 89% coverage, and is not held to 5%.
-- [ ] `recovery_meets_bar()` takes the `"bound"` scale (`R/recovery.R`).
-- [ ] `R/recovery-richness.R`: the rule, `recovery_in_rule_richness()`, the six designs with
-      their `facts`; `richness` in `recovery_sources`.
-- [ ] `tests/testthat/test-recovery-richness-designs.R`: the designs are the plan's, each
-      standard design meets the rule and each hard one breaks it by the part named, and every
-      part of the rule at its edge.
-- [ ] `tests/testthat/test-recovery-richness.R`, live at 1,000 surveys: the standard designs
-      to the bar with no error; each hard case to what its first run measured.
-- [ ] `tests/testthat/test-recovery-bundle.R` holds the richness bundle as it holds overlap's.
-- [ ] One design through `data-raw/recovery_run-fits.R`, to show the logged-run script finds
-      richness's functions by name with no new branch; a branch it needs is named here.
+- [ ] The rule and the run's facts, shown to the owner and written here before any run of it.
+- [ ] `tests/testthat/test-recovery.R`, red first, then `recovery_meets_bar()`'s `"point"`
+      scale; `"richness"` in `recovery_no_gof` and `recovery_sources`.
+- [ ] `R/recovery-richness.R`: the spreads, the run's facts and `recovery_range_choose()`,
+      with tests on made-up tables in `tests/testthat/test-recovery-richness-designs.R`, red
+      first.
+- [ ] `data-raw/richness_range.R` with its log directory and README; the run, on this
+      machine; `research/recovery_range.csv` and `inst/vignette-data/range_richness.rds`. The
+      owner is told the choice with its margins, and what was not taken.
+- [ ] The designs, fixed with the floor and written here before any recovery run;
+      `recovery_rule_richness` and `recovery_in_rule_richness()`; the designs' tests.
+- [ ] `tests/testthat/test-recovery-richness.R`, live at 1,000 surveys.
+- [ ] `tests/testthat/test-recovery-bundle.R` holds the richness bundle, and the range bundle
+      as it holds overlap's smoothing; iNEXT's version in `built`; `recovery_tables.R`;
+      `recovery_run-merge.R`.
+- [ ] `data-raw/recovery_run.R richness` at 20 surveys in a throwaway clone, to show it finds
+      richness's functions by name; a branch it needs is named here.
 
 ## Phase 4: Mutation rows, run by id
 
-- [ ] Rows in `data-raw/recovery_mutate.R` for the simulator, the fit's wrapping, the sample
-      check, the bound's bar, the rule and the designs, each naming the tests that must notice.
-- [ ] Run the new rows by id; a row no test notices gets a test, before any long run.
+- [ ] Rows in `data-raw/recovery_mutate.R` for the simulator, the fit's wrapping and its
+      interval, the sample check, the `"point"` scale, the range rule, the rule and the
+      designs, each naming the tests that must notice.
+- [ ] Run the new rows by id, with the four rows that quote lines this issue edits; a row no
+      test notices gets a test, before any long run. Rows that name the bundle tests wait for
+      the rebuilt bundles.
 
 ## Phase 5: Review, then the long runs
 
@@ -209,26 +249,29 @@ run measures, well inside its margin.
       `pkgdown::check_pkgdown()`, the whole suite timed, and the 90-minute limit read again.
 - [ ] `/code-check branch`, with its fixes, then `git merge origin/main`.
 - [ ] `data-raw/bayesian_alignment_check.R`, its log renamed with `i14`.
-- [ ] Logged runs on the M4 Max, side by side in clones: the five models, the samples run and
-      overlap's smoothing and interval runs; rows merged with `recovery_run-merge.R` and held
-      by `recovery_tables.R`; the other models' rows identical in every column they had;
-      bundles and logs committed.
+- [ ] Logged runs on the M4 Max, side by side in clones: the five models, the samples run,
+      overlap's smoothing and interval runs and the range run again; a range choice that
+      differs there goes to the owner. Rows merged with `recovery_run-merge.R` and held by
+      `recovery_tables.R`; the other models' CSV rows compared with `origin/main`'s column by
+      column, by a command the progress log quotes; bundles and logs committed.
 - [ ] The whole mutation table on the M4 Max, after the bundles are committed; the list of
       tests no row turned red is read, and each test on it has a reason or gets a row.
 
 ## Phase 6: The research section and the article
 
 - [ ] `research/recovery.md`, "Richness and coverage": the machine table, the estimator and
-      what it is held to, the designs and the rule, inside the range and outside it, each
-      guard shown red; "What this does not show". `research/dependencies.md` and its CSV take
-      iNEXT's verdict from provisional to what the run found.
+      what it is held to, the range run and its choice, the designs and the rule, inside the
+      range and outside it, each guard shown red; "What this does not show".
+      `research/dependencies.md` and its CSV take iNEXT's verdict from provisional to what
+      was found: wrapped for its estimates, with its richness interval replaced.
 - [ ] `vignettes/richness.Rmd` in the shape of `multiscale.Rmd`: the answer first, figure 1
       with each survey as a row as a percent of the truth, then the worked survey, the fit
       against the truth and against the species at the sampled sites, how close it comes,
-      where it breaks. Every number from the bundle, the fit or the design's facts, held by a
+      where it breaks. Every number from a bundle, the fit or a design's facts, held by a
       `stopifnot()`; `richness.bib` from `data-raw/vignette_bib.R`; rendered from an install of
       the branch in a scratch library and read at a phone's width.
 - [ ] `NEWS.md`, and `CLAUDE.md`'s list of what is built and what #14 added to the order.
+- [ ] A second `/code-check branch` over what Phase 6 added, as #13 ran.
 
 ## Phase 7: Archive and pull request
 
