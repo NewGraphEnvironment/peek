@@ -140,11 +140,12 @@ Run every scan after Phase 1's file and the planning files are written, and agai
 
 ## Validation
 
-- [ ] Tests pass (no `R/` change is planned; run the suite only if a file it reads changes)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] `private_refs.sh . origin/main HEAD` exits 0 (added 0), and a read of the added lines for
+- [x] Tests pass (no `R/` change is planned; run the suite only if a file it reads changes):
+      no file the suite reads changed, so the suite was not run
+- [x] `/code-check` clean (3 rounds, ended on round 3's enumeration; `review-verdict.md`) (once over the branch with `/code-check branch`)
+- [x] `private_refs.sh . origin/main HEAD` exits 0 (added 0), and a read of the added lines for
       course, host and login words finds none
-- [ ] PWF checkboxes match landed work
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: every ledger row names an artifact a reader can open; the scan's
