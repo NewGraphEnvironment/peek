@@ -123,9 +123,18 @@ evenly between presence and detection: `psi` and `p` are each its square root.
 | `sixty` | standard | 30 species, the camera spread, 60 sites, one visit |
 | `one_fifty` | standard | the same over 150 sites |
 | `few_units` | hard | the same over 15 sites: below the rule's units |
-| `many_rare` | hard | 60 sites; 10 species at the spread's ten largest shares and 20 at its smallest: a bound, with low coverage flagged |
+| `many_rare` | standard (by the rule; see below) | 60 sites; 10 species at the spread's ten largest shares and 20 at its smallest |
 | `repeat_visits` | hard | the spread at 15 sites visited 10 times each: 150 units that are not independent |
 | `even` | hard | 30 species each detected in 3% of units, 60 sites: equal detection, where the bound should be tight |
+
+**Written 2026-11-23, before any fit** (`findings.md`, "The camera spread, and the designs'
+facts"). The 30 shares run from 0.504 to 0.002 and sum to 2.343. Expected sample coverage,
+from the facts: `sixty` 0.9671, `one_fifty` 0.9839, `few_units` 0.9056, `many_rare` 0.9827,
+`repeat_visits` 0.9758, `even` 0.8392. No floor on coverage or on the species seen once and
+twice is published in the five papers read, so decision 14's own stand: 0.9, and one species
+seen twice. **`many_rare` meets every part of the rule** (60 units, one visit, coverage
+0.98), so it is standard and held to the bar: the rule decides, not the table's first label.
+`few_units` breaks the units, `repeat_visits` the one visit, `even` the coverage.
 
 Phase 1 writes each design's numbers and expected coverage into `task_plan.md` once the spread
 is read, and before any fit. If `sixty` or `one_fifty` falls outside the rule on those
@@ -134,17 +143,18 @@ run measures, well inside its margin.
 
 ## Phase 1: Read and prototype, before any test
 
-- [ ] Write the gate's decisions and these phases into #14's body (`## Decisions`, `## Plan`).
-- [ ] File the split issue from the draft below and attach it to the detection track.
-- [ ] Read the primary papers in full, each DOI resolved first: Chao (1987), Chao and Jost
+- [x] Write the gate's decisions and these phases into #14's body (`## Decisions`, `## Plan`).
+- [x] File the split issue from the draft below and attach it to the detection track: #59.
+- [x] Read the primary papers in full, each DOI resolved first: Chao (1987), Chao and Jost
       (2012), Chao et al. (2014), Colwell et al. (2012), Chao et al. (2009) on sufficient
       sampling, Hsieh, Ma and Chao (2016). Into `findings.md`: the estimator and its variance,
       the form used with no species seen twice, the interval, the coverage estimator, what
       each paper claims a lower bound of and under which assumptions, and any floor on
-      coverage or on the species seen once and twice.
-- [ ] Read iNEXT 3.0.2's source for `ChaoRichness()`, `DataInfo()` and the bootstrap behind
+      coverage or on the species seen once and twice. (Five read; Chao et al. 2009 is not in
+      the library and its publisher refused the read: nothing is taken from it.)
+- [x] Read iNEXT 3.0.2's source for `ChaoRichness()`, `DataInfo()` and the bootstrap behind
       `iNEXT()`'s coverage interval; say which paper's formula each is and where it differs.
-- [ ] On the M4 Max, read the camera spread by the rule above; write the 30 numbers and each
+- [x] On the M4 Max, read the camera spread by the rule above; write the 30 numbers and each
       design's facts and expected coverage into `task_plan.md` and `findings.md`.
 - [ ] Prototype recovery in a scratch script, plain R and iNEXT: 1,000 seeded surveys of each
       design, with bias, Monte Carlo error, interval coverage and time a fit, for richness and
@@ -253,5 +263,5 @@ How each change is proved:
 
 ## The split issue (decision 8)
 
-Its draft, as approved at the gate, is in `findings.md` ("Draft of the split issue"); Phase 1
-files it and writes its number here.
+Filed as #59 on 2026-11-23 and attached to #9's track. Its draft, as approved at the gate, is
+in `findings.md` ("Draft of the split issue").

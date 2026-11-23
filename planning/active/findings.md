@@ -92,12 +92,101 @@ decision 18):
 | | units | incidences | observed | seen once, twice | sample coverage | iNEXT's estimate |
 |---|---|---|---|---|---|---|
 | set A | 565 | 1,324 | 30 | 6, 3 | 0.9955 | 36.0 (30 to 54.8) |
-| set B | not read (the table's first row was cut off) | | 62 | | | 95.3 (62 to 140.3) |
+| set B | 1,255 | 3,519 | 62 | 20, 6 | not read | 95.3 (62 to 140.3) |
 
 Set A by elevation band: 227, 67 and 51 units with 23, 19 and 9 species observed and coverage
 0.989, 0.927 and 0.901. Set B by band: 492, 315 and 446 units with 40, 36 and 42 species,
 12 to 13 seen once and 4 to 6 twice, coverage about 0.99. Both sets' units are site-years or
 site-seasons: the same places more than once.
+
+## The papers (Phase 1, read 2026-11-23)
+
+Each DOI resolved at doi.org to the paper named. Five are in the group library and were read
+from its full text; the sixth is not, and its publisher's page refuses an automated read.
+
+| paper | DOI | read |
+|---|---|---|
+| Chao (1987), Biometrics 43, 783-791 | 10.2307/2531532 | in full |
+| Colwell et al. (2012), J. Plant Ecology 5, 3-21 | 10.1093/jpe/rtr044 | the incidence sections |
+| Chao et al. (2014), Ecological Monographs 84, 45-67 | 10.1890/13-0133.1 | the incidence sections; appendices G and H are not in the library |
+| Chao and Jost (2012), Ecology 93, 2533-2547 | 10.1890/11-1952.1 | the coverage estimator (abundance data) |
+| Hsieh, Ma and Chao (2016), Methods Ecol. Evol. 7, 1451-1456 | 10.1111/2041-210X.12613 | what each function is said to return |
+| Chao et al. (2009), Ecology 90, 1125-1133 | 10.1890/07-2147.1 | **not read**: nothing is taken from it |
+
+What they say:
+
+- **The estimator** (Chao 1987, eq. 8): species observed plus `f1^2 / (2 f2)`, with `f1` and `f2`
+  the species caught once and twice. The paper derives it as "a lower bound of the population
+  size", by Jensen's inequality, for capture probabilities that differ among individuals and
+  occasions that are independent. It "relies on the condition that t is large and the p are
+  small"; it recommends at least 5 samples; "if (f3, f4, ...) carry nonnegligible information,
+  our estimator can be regarded only as a lower bound"; and where the average capture
+  probability is large "the present method will fail to work".
+- **Its interval** (Chao 1987, eq. 12, credited to Burnham): the count of species not seen is
+  taken as log-normal, so the interval starts above the species observed. In the paper's own
+  simulations (100 trials each, 5 to 10 occasions, mean capture probability 0.05 or 0.1) that
+  interval covered 73 to 99%, lowest where capture probabilities were most spread and the
+  occasions most, and the estimate ran low as occasions grew. So coverage under 90% on a
+  spread like the camera set's would repeat the paper, not contradict it.
+- **The form for sampling units** (Colwell et al. 2012, eq. 21 and 22): the same with a factor
+  `(T - 1) / T` for `T` units, and `Q1 (Q1 - 1) / 2` in place of `Q1^2 / (2 Q2)` where no
+  species was seen twice. They call it "a minimum estimator of asymptotic species richness"
+  and say that with many rare species another estimator (ICE) "is often a more appropriate"
+  one. Their model is the Bernoulli product model: each species has one probability of being
+  detected in "any randomly selected sampling unit", and cells are independent. Repeat visits
+  to one site are not randomly selected units.
+- **Sample coverage for sampling units** (Chao et al. 2014, table 2's note):
+  `1 - (Q1 / U) * [(T - 1) Q1] / [(T - 1) Q1 + 2 Q2]`, with `U` the incidences. Its intervals
+  are by a bootstrap (appendix G, not read). Richness extrapolated past double the units is
+  called unreliable "because our asymptotic estimator ... is a lower bound only".
+- **No floor is published** in the five read: none on sample coverage, none on the species
+  seen once or twice. By decision 14 the floors are ours: coverage of at least 0.9, and at
+  least one species seen twice.
+
+## iNEXT 3.0.2, read in source (Phase 1)
+
+- `ChaoRichness()`: Colwell et al.'s eq. 21 where `Q1 > 0` and `Q2 > 0`; eq. 22 where
+  `Q1 > 1` and `Q2 = 0`; the species observed otherwise. The variance carries the `(T - 1) / T`
+  factor through Chao (1987)'s; the interval is Chao (1987)'s eq. 12. With no species seen once
+  it uses another variance and a normal interval kept at or above the observed count, which
+  none of the papers read gives. Everything but the observed count is rounded to 3 decimals.
+- `DataInfo()`: `T`, `U`, the species observed, the coverage above rounded to 4 decimals, and
+  the counts of species seen 1 to 10 times.
+- `iNEXT()` (through `iNEXT.Sam()`): at `size = T` it returns the coverage unrounded, with
+  `SC.LCL` and `SC.UCL` as the estimate plus or minus `qnorm` times the standard deviation of
+  the coverage over `nboot` bootstrap communities, cut at 0 and 1. It returns no standard
+  error, so a fit reads it back from the lower end. A bootstrap community
+  (`EstiBootComm.Sam()`) is the observed species with their shares shrunk, plus
+  `ceiling(Q0)` unseen species sharing the estimated missing coverage; each species' count is
+  a binomial draw over the `T` units.
+- So decision 9 is kept with one change of source: the coverage estimate, its standard error
+  and its interval all come from the one `iNEXT()` call (unrounded), and `DataInfo()` gives
+  the counts.
+
+## The camera spread, and the designs' facts (Phase 1, before any fit)
+
+The 30 shares, by the rule in `task_plan.md` (set A, 565 units, sorted, 3 decimals):
+
+    0.504 0.308 0.281 0.280 0.271 0.267 0.083 0.074 0.071 0.062
+    0.028 0.019 0.012 0.012 0.009 0.007 0.007 0.007 0.007 0.005
+    0.005 0.004 0.004 0.004 0.002 0.002 0.002 0.002 0.002 0.002
+
+They sum to 2.343: a unit detects 2.3 species on average. From each design's facts, by
+arithmetic and with no survey drawn:
+
+| design | units | expected coverage | species expected observed | expected at the sampled sites | of |
+|---|---|---|---|---|---|
+| `sixty` | 60 | 0.9671 | 16.12 | 29.50 | 30 |
+| `one_fifty` | 150 | 0.9839 | 20.92 | 29.99 | 30 |
+| `few_units` | 15 | 0.9056 | 10.61 | 23.32 | 30 |
+| `many_rare` | 60 | 0.9827 | 12.21 | 28.72 | 30 |
+| `repeat_visits` | 150 | 0.9758 | 19.05 | 23.32 | 30 |
+| `even` | 60 | 0.8392 | 25.18 | 30.00 | 30 |
+
+**`many_rare` is inside the rule**, which the plan did not expect: its coverage is high because
+ten common species carry nearly every incidence, whatever the twenty rare ones do. The rule is
+followed: it is a standard design, held to the bar, and its "low coverage flagged" in the
+plan's table was wrong.
 
 ## Draft of the split issue (decision 8), as approved at the gate
 
