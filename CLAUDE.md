@@ -273,6 +273,12 @@ What peek#13 added (2026-11-22):
   change to them, and a changed choice goes to the owner.
 - **Assert a hard case well inside what it measured.** One set at the margin of its first run
   (4.0 Monte Carlo errors, asserted as more than 4) failed on the next run of the same seed.
+- **A model's live recovery file is CI time.** After #13 `R-CMD-check` takes 35 to 58 minutes
+  on GitHub's runners (four runs of one suite), where it took 22 before, and the first run on
+  `main` was cancelled at the shared workflow's 45-minute limit: a timeout reads `cancelled`,
+  not failed. The limit is now 90 (`.github/workflows/R-CMD-check.yaml` says how it was
+  sized). Before a model's pull request, time the suite, say at the gate what its live file
+  adds, and read that limit again.
 
 ### Size a plan to one reviewable pull request
 
