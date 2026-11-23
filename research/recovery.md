@@ -1580,9 +1580,10 @@ size of a population whose members differ in how likely they are to be caught, f
 occasions and small probabilities, and says that where the members caught three times and
 more carry information it "can be regarded only as a lower bound". The standard error is
 Chao's (1987) variance with the units' factor carried through its terms, and iNEXT rounds
-the estimate, the standard error and the interval to 3 decimals. With no species detected in
-exactly one unit iNEXT uses another variance and a normal interval, which none of the papers
-read gives; that variance can come out below zero, and a fit then reports the estimate with no
+the estimate, the standard error and the interval to 3 decimals. Where its estimate adds no
+species (none detected in exactly one unit, or one and none in exactly two) iNEXT uses another
+variance and a normal interval, which none of the papers read gives, as none gives the
+variance of its second form; that variance can come out below zero, and a fit then reports the estimate with no
 standard error or interval.
 
 Sample coverage is `iNEXT::estimateD()` at the units surveyed with no resamples:
@@ -1592,11 +1593,13 @@ number rounded to 4 decimals, and gives the fit `Q1` and `Q2`.
 
 It is held two ways in `tests/testthat/test-pk_fit_richness.R`:
 
-- **By hand:** the estimate in each of its three forms, the standard error, the upper end of
-  the interval and the coverage are written out again from the papers' formulas, and equal
-  the fit's to 1e-4 (iNEXT's rounding) for richness and to 1e-12 for coverage. The variance
-  is between Chao's (1987) by the units' factor and by its square, as carrying the factor
-  through its terms implies.
+- **By hand:** the estimate in each of its three forms and the coverage are written out
+  again from the papers' formulas, and so are the first form's standard error and upper end,
+  from Chao's (1987) variance with the units' factor on each term. The second form's
+  variance and the third's standard error and upper end are in no paper read: they are
+  written out from iNEXT 3.0.2's source, so a change to either is seen. Each agrees with
+  the fit's to a relative 1e-4 for richness (1e-3 for the standard error of the second and
+  third forms; iNEXT rounds to 3 decimals) and to 1e-12 for coverage.
 - **iNEXT 3.0.2:** the estimate, the standard error and the upper end are `ChaoRichness()`'s
   number for number, and the coverage is `DataInfo()`'s at its 4 decimals.
 
@@ -1632,10 +1635,10 @@ found three things, each since measured again by a script that is kept
   middle.** `ChaoRichness()` has three branches. In two, where its estimate adds species to
   those observed, it takes the species not observed as log-normal and adds them to the species
   observed, so its lower end is above the count observed: a survey that has found every
-  species gets an estimate above the truth and an interval that is wholly above it. In the third, where no species is detected in exactly one
-  unit (or one is and none in exactly two), the estimate is the species observed and the
-  interval a short normal one that starts there, which none of the papers read gives. On the
-  camera spread iNEXT's interval holds the truth in 0.861 of surveys at 60 units, 0.913 at
+  species gets an estimate above the truth and an interval that is wholly above it. In the
+  third, where no species is detected in exactly one unit (or one is and none in exactly
+  two), the estimate is the species observed and the interval a short normal one, cut off
+  below at the species observed, which none of the papers read gives. On the camera spread iNEXT's interval holds the truth in 0.861 of surveys at 60 units, 0.913 at
   250, 0.825 at 600, 0.611 at 1,000 and 0.747 at 2,000, where three fits in four are in the
   third branch (code review round 2, on 400 surveys).
 - **The estimate is no lower bound from about 150 units.** Its mean is 2 to 4% above the truth

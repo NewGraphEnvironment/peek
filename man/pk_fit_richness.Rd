@@ -57,12 +57,12 @@ where few species are detected in exactly two units it can run above the truth.
 \section{The interval, and what has none}{
 \code{fit$estimates} has two rows. \code{richness} has iNEXT's standard error and an interval that
 runs from the species observed, since the community holds at least those, to the upper end
-iNEXT gives, which takes the species not observed as log-normal (Chao 1987). The lower end
-is iNEXT's only where its estimate adds no species to those observed. Where it adds some,
-iNEXT's interval starts above the species observed, so a survey that has found every
-species gets an interval that is wholly above the truth. Over simulated surveys of one community iNEXT's interval held the truth in 61 to
-91\% of surveys, by the number of units a survey had, where the interval reported here held
-it in 86 to 97\% (\code{vignette("richness")}). iNEXT rounds richness, its standard error and its
+iNEXT gives. Where iNEXT's estimate adds species to those observed, its interval takes
+the species not observed as log-normal (Chao 1987) and starts above the species observed,
+so a survey that has found every species gets an interval that is wholly above the truth.
+Over simulated surveys of one community iNEXT's interval held the truth in 61 to 91\% of
+surveys, by the number of units a survey had, where the interval reported here held it in
+86 to 97\% (\code{vignette("richness")}). iNEXT rounds richness, its standard error and its
 upper end to 3 decimals.
 
 Where no species was detected in exactly one unit, or one was and none in exactly two, the

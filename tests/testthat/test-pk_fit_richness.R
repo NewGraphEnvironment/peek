@@ -3,8 +3,9 @@
 # seen once squared over twice those seen twice, by (T - 1) / T for T units; and where none
 # was seen twice, the species seen once times one fewer, over 2. Chao (1987): the variance of
 # the first form, with the same factor on each term, and (eq. 12) an interval that takes the
-# species not seen as log-normal. The second form's variance is iNEXT's, from its source. A fit keeps that interval's upper end and starts its own at the species
-# observed (peek#14, decision 19). Chao et al. (2014), table 2: the sample coverage of T units.
+# species not seen as log-normal. The second form's variance is iNEXT's, from its source. A
+# fit keeps that interval's upper end and starts its own at the species observed (peek#14,
+# decision 19). Chao et al. (2014), table 2: the sample coverage of T units.
 # Where no species is detected in exactly one unit, or one is and none in exactly two, iNEXT's
 # standard error and upper end are in none of those papers: they are written out below from
 # iNEXT 3.0.2's source, so a change to that branch is seen.

@@ -657,9 +657,9 @@ stopifnot(
 it to the number observed. Wherever the estimate adds species, the interval's lower end is
 above the species observed. For a survey that has missed many species that is reasonable. For
 one that has found them all, the estimate is then above the truth and so is the whole
-interval. That is commonest at the sizes in the middle. With few units a survey has not found
-every species. With very many, the estimate more often adds nothing, and `iNEXT`'s interval
-then starts at the species observed as the fit's does. The last column but one of the table above shows it:
+interval. With few units a survey has not found every species. With very many, the estimate
+more often adds nothing, and `iNEXT`'s interval can then start at the species observed, as
+the fit's does. The last column but one of the table above shows it:
 `iNEXT`'s interval holds the truth in `r pct(max(cam$cover_inext), 1)` of surveys at its best,
 and in `r pct(worst_theirs$cover_inext, 1)` at `r say(worst_theirs$size)` units, where the
 interval that starts at the species observed holds it in
@@ -675,13 +675,20 @@ stopifnot(
   all(th$holds_own + 2 * th$holds_own_mcse < bar_cover), all(th$holds_expected > th$holds_own),
   length(unique(th$reps)) == 1, length(unique(th$resamples)) == 1
 )
-# how far the coverage estimate's mean is from the surveys' own, as a bound: the largest gap in
-# either run of this community, in percentage points, rounded up to a tenth
-same_community <- cov[vapply(cov$design, function(d) f[[d]]$spread == "camera" && f[[d]]$visits == 1, TRUE), ]
-gap_bound <- ceiling(1000 * max(cam$gap, abs(same_community$bias))) / 10
+# how far the coverage estimate's mean is from the surveys' own, as a bound: the largest gap
+# with two of its Monte Carlo errors, in either run of this community at 60 units and more, in
+# percentage points, rounded up to a tenth. At 15 units the gap is smaller than its error, so
+# that size is left out of the sentence, and the guard says so.
+from_sixty <- function(d) f[[d]]$spread == "camera" && f[[d]]$visits == 1 && f[[d]]$sites >= 60
+same_community <- cov[vapply(cov$design, from_sixty, TRUE), ]
+gap_cells <- abs(cam$gap) + 2 * cam$gap_mcse
+gap_designs <- abs(same_community$bias) + 2 * same_community$mcse
+gap_bound <- ceiling(1000 * max(gap_cells, gap_designs)) / 10
+gap_few <- cov[cov$design == "few_units", ]
 stopifnot(
-  nrow(same_community) == 7, 100 * max(cam$gap) <= gap_bound, 100 * max(abs(same_community$bias)) <= gap_bound,
-  gap_bound <= 0.2
+  nrow(same_community) == 6, min(cam$size) == 60, min(unlist(lapply(same_community$design, units_of))) == 60,
+  100 * max(gap_cells) <= gap_bound, 100 * max(gap_designs) <= gap_bound, gap_bound <= 0.3,
+  nrow(gap_few) == 1, gap_few$mcse > abs(gap_few$bias)
 )
 ```
 
@@ -714,8 +721,9 @@ knitr::kable(
 ```
 
 A reader asks how complete their survey is, not how complete surveys like it are on average.
-So the fit reports the estimate, which lands within `r sprintf("%.1f", gap_bound)` percentage
-points of the surveys' own coverage on average at every size, and no interval.
+So the fit reports the estimate, which from `r min(cam$size)` units up lands within
+`r sprintf("%.1f", gap_bound)` percentage points of the surveys' own coverage on average, and
+no interval.
 
 ## Where does it break?
 
