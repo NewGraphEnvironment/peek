@@ -104,7 +104,7 @@ if (args[[1]] != "compare") {
   }
   now <- list(
     code = digest, reps = reps, seed = seed, unmarked = as.character(utils::packageVersion("unmarked")),
-    r = R.version.string, machine = machine
+    inext = as.character(utils::packageVersion("iNEXT")), r = R.version.string, machine = machine
   )
   say("# recovery_run-fits", model, design)
   say("# started", stamp())

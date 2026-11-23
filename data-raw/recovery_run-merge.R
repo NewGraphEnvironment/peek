@@ -10,9 +10,9 @@
 # checkout would race. Made in separate clones, each clone's rows for its own model are put
 # here by data-raw/recovery_run.R's own rule, in the order the runs would have gone one after
 # another. recovery_tables.R then holds each bundle to its rows.
-args <- commandArgs(TRUE)  # the directory holding occ/, ms/, rem/, ovl/ copies of research/
+args <- commandArgs(TRUE)  # the directory holding occ/, ms/, rem/, ovl/, rich/ copies of research/
 src <- args[1]
-runs <- c(occupancy = "occ", multiscale = "ms", removal = "rem", overlap = "ovl")
+runs <- c(occupancy = "occ", multiscale = "ms", removal = "rem", overlap = "ovl", richness = "rich")
 there <- dir.exists(file.path(src, runs))
 if (!any(there)) stop("no clone's research/ under ", src, ": expected ", paste(runs, collapse = ", "))
 for (model in names(runs)[!there]) cat("no", runs[[model]], "under", src, ":", model, "left as it is\n")

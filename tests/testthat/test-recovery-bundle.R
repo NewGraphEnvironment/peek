@@ -70,6 +70,7 @@ for (model in models) {
   test_that(paste("the", model, "bundle was built from the designs, the fit and the checks as they are now"), {
     skip_on_cran()
     if (model == "occupancy") skip_if_not_installed("unmarked")
+    if (model == "richness") skip_if_not_installed("iNEXT")
     path <- system.file("vignette-data", paste0("recovery_", model, ".rds"), package = "peek")
     expect_true(nzchar(path))
     bundle <- readRDS(path)
@@ -310,6 +311,72 @@ test_that("the smoothing bundle's choice is of its own rows, and the package's s
   expect_identical(peek:::recovery_rule_overlap[["detections"]], bundle$choice$floor)
   # the paper's own value, c = 1, is outside the bar at every size: why the smoothing was set
   expect_false(any(worst$inside[worst$smooth == 1]))
+})
+
+# The range of sizes a standard design of richness is held to was chosen by
+# data-raw/richness_range.R (peek#14). Held as the smoothing bundle is: to the code by the
+# digest, from a source tree; and, anywhere, to itself and to the package: its facts and bar
+# are the package's, each cell's place against the bar and the choice are recomputed from its
+# rows, and the package's rule is that choice. It does not hold the rows: a changed mean is the
+# digest's to catch, by a run of the script.
+test_that("the range bundle was built from the richness estimate and its script as they are now", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  path <- file.path(root, "inst", "vignette-data", "range_richness.rds")
+  expect_true(file.exists(path))
+  bundle <- readRDS(path)
+  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+  script <- file.path(root, "data-raw", "richness_range.R")
+  expect_identical(peek:::recovery_code_digest("richness", root, script = script), bundle$digest)
+})
+
+test_that("the range bundle's choice is of its own rows, and the package's rule is that choice", {
+  path <- system.file("vignette-data", "range_richness.rds", package = "peek")
+  skip_if(!nzchar(path), "no bundle installed")
+  bundle <- readRDS(path)
+  expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
+  expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
+  expect_named(bundle$built$machine, names(peek:::recovery_machine()))
+  expect_match(bundle$built$inext, "^[0-9]+[.][0-9]+")
+  facts <- peek:::recovery_range_richness
+  expect_identical(bundle$facts, facts)
+  expect_identical(bundle$bar, peek:::recovery_bar)
+  expect_identical(bundle$bar_count, peek:::recovery_bar_count)
+  expect_identical(bundle$built$reps, facts$reps)
+  expect_identical(bundle$built$seed, facts$seed)
+  # a row for every spread and size, in the run's order, with nothing missing
+  rows <- bundle$cells
+  expect_identical(rows$spread, rep(names(facts$spreads), each = length(facts$sizes)))
+  expect_identical(rows$size, rep(facts$sizes, length(facts$spreads)))
+  expect_false(anyNA(rows))
+  # the truth is the spread's species, and what a survey is expected to hold is its facts'
+  expect_identical(rows$species, unname(lengths(facts$spreads))[match(rows$spread, names(facts$spreads))])
+  for (j in seq_len(nrow(rows))) {
+    e <- peek:::richness_expected(facts$spreads[[rows$spread[j]]], n_site = rows$size[j])
+    expect_equal(rows$expected_observed[j], e$observed, tolerance = 1e-12)
+    expect_equal(rows$expected_coverage[j], e$coverage, tolerance = 1e-12)
+  }
+  # the three quantities the rule reads, from the columns beside them
+  expect_equal(rows$bias, rows$mean - rows$species)
+  expect_equal(rows$off, abs(rows$bias) / rows$species)
+  expect_equal(rows$cover_mcse, sqrt(rows$cover * (1 - rows$cover) / facts$reps))
+  expect_equal(rows$gap, abs(rows$coverage_mean - rows$coverage_own))
+  expect_true(all(rows$off_mcse >= 0 & rows$gap_mcse >= 0))
+  # the surveys' mean observed count is what the facts expect, within its error
+  expect_lt(max(abs(rows$observed - rows$expected_observed)), 0.2)
+  # each cell's place against the bar, and the choice, are the rule's on those rows
+  expect_identical(rows$inside, peek:::recovery_range_inside(rows))
+  expect_identical(bundle$choice, peek:::recovery_range_choose(rows))
+  expect_false(is.null(bundle$choice))
+  # and the package's rule is that choice
+  rule <- peek:::recovery_rule_richness
+  expect_identical(rule[["units_low"]], bundle$choice$floor)
+  expect_identical(rule[["units_high"]], bundle$choice$ceiling)
+  # the spread that chooses is outside at the first sizes the issue named: why a range was set
+  expect_false(rows$inside[rows$spread == facts$chooses & rows$size == 60])
+  # and the size below the floor is outside, or the floor would be lower
+  below <- rows[rows$spread == facts$chooses & rows$size < bundle$choice$floor, ]
+  expect_false(below$inside[which.max(below$size)])
 })
 
 # The interval a fit of the overlap reports was chosen by data-raw/overlap_interval.R (peek#13).
