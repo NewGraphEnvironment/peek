@@ -8,8 +8,8 @@ facts <- peek:::recovery_range_richness
 camera <- facts$spreads$camera
 standard <- c("six_hundred", "thousand", "two_thousand")
 hard <- c(
-  "sixty", "one_fifty", "four_hundred", "few_units", "repeat_visits", "many_rare", "many_rare_400",
-  "second_survey", "even"
+  "sixty", "one_fifty", "four_hundred", "few_units", "repeat_visits", "repeat_few", "many_rare",
+  "many_rare_400", "second_survey", "even"
 )
 
 test_that("the spreads are the ones the rule names, and one of them chooses", {
@@ -185,6 +185,7 @@ test_that("the designs are the ones the plan fixed, each marked standard or hard
   expect_identical(design_facts$four_hundred, as_planned("camera", 400))
   expect_identical(design_facts$few_units, as_planned("camera", 15))
   expect_identical(design_facts$repeat_visits, as_planned("camera", 60, visits = 10))
+  expect_identical(design_facts$repeat_few, as_planned("camera", 15, visits = 10))
   expect_identical(design_facts$many_rare, as_planned("many_rare", 60))
   expect_identical(design_facts$many_rare_400, as_planned("many_rare", 400))
   expect_identical(design_facts$second_survey, as_planned("camera_62", 250))
@@ -245,6 +246,8 @@ test_that("every standard design meets the rule, and every hard one breaks it", 
   expect_identical(breaks$few_units, "units")
   # 600 units of the camera spread: standard but for the visits
   expect_identical(breaks$repeat_visits, "visits")
+  # the same visits to a quarter of the sites: 150 units
+  expect_identical(breaks$repeat_few, c("visits", "units"))
   expect_identical(breaks$many_rare, c("spread", "units"))
   expect_identical(breaks$many_rare_400, c("spread", "units"))
   expect_identical(breaks$second_survey, c("spread", "units"))

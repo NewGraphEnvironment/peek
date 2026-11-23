@@ -186,6 +186,7 @@ recovery_designs_richness <- function() {
     four_hundred = plain("hard", "Four hundred units", "camera", 400),
     few_units = plain("hard", "Fifteen units", "camera", 15),
     repeat_visits = plain("hard", "The same sites visited again", "camera", 60, visits = 10),
+    repeat_few = plain("hard", "Few sites visited again", "camera", 15, visits = 10),
     many_rare = plain("hard", "Many rare species", "many_rare", 60),
     many_rare_400 = plain("hard", "Many rare species, more units", "many_rare", 400),
     second_survey = plain("hard", "A longer tail of rare species", "camera_62", 250),

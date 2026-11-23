@@ -293,10 +293,18 @@ Standard: the camera spread, one visit a site, 600 to 2,000 units
 | `four_hundred` | hard | over 400: the size that keeps 150 and 250 out of the range |
 | `few_units` | hard | over 15 sites |
 | `repeat_visits` | hard | 60 sites visited 10 times each: 600 units, standard but for the visits |
+| `repeat_few` | hard | 15 sites visited 10 times each: the gate's own design, restored after the first run (below) |
 | `many_rare` | hard | `many_rare` over 60 sites: half the community found |
 | `many_rare_400` | hard | `many_rare` over 400: the estimate runs high |
 | `second_survey` | hard | the second camera spread over 250 sites: a longer tail, below where it holds |
 | `even` | hard | equal detection over 60 sites: the coverage check fails and the estimate holds |
+
+**Added after the first recovery run, and said as that:** `repeat_few`, the 15 sites by 10
+visits the gate's table had. `repeat_visits` met the bar on its first run (the mean 0.7% high,
+the interval 0.928): with 60 sites, 29.5 of the 30 species are at one or more of them, so
+visiting again costs nothing. What repeat visits cost shows with few sites, where 23.3 of the
+30 are at the sites. A hard case asserts what it measures and moves no bar, so adding one on
+a result chooses nothing.
 
 `repeat_visits` is 60 sites by 10 visits, not the 15 by 10 first written: at 600 units it
 breaks one part of the rule, the visits, and sits beside `six_hundred`. Each hard case
@@ -316,7 +324,7 @@ the bar goes to the owner with its numbers; no limit moves.
       owner is told the choice with its margins, and what was not taken.
 - [x] The designs, fixed with the floor and written here before any recovery run;
       `recovery_rule_richness` and `recovery_in_rule_richness()`; the designs' tests.
-- [ ] `tests/testthat/test-recovery-richness.R`, live at 1,000 surveys.
+- [x] `tests/testthat/test-recovery-richness.R`, live at 1,000 surveys.
 - [ ] `tests/testthat/test-recovery-bundle.R` holds the richness bundle, and the range bundle
       as it holds overlap's smoothing; iNEXT's version in `built`; `recovery_tables.R`;
       `recovery_run-merge.R`.
