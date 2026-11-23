@@ -24,7 +24,7 @@ Surfaces: `history` (every line of `git log -p` over origin's refs, messages inc
 counted as commits with a hit), `tree` (the files at `--ref`, `CLAUDE.md` apart), `claude_above`
 and `claude_below` (`CLAUDE.md` at `--ref`, either side of its marker), `github` (titles,
 bodies, comments, review comments, every earlier revision and every renamed title of each issue
-and pull request) and `actions` (the log of every run; a run with no log is counted and reported).
+and pull request) and `actions` (the log of every run; a run whose log cannot be read is named, with gh's error).
 """
 
 import argparse
@@ -191,15 +191,16 @@ def github(kinds, counts, hits):
 def actions(kinds, counts, hits):
     runs = json.loads(run("gh", "run", "list", "--limit", "1000",
                           "--json", "databaseId,workflowName,createdAt"))
-    missing = 0
+    missing = []
     for r in runs:
         try:
             log = run("gh", "run", "view", str(r["databaseId"]), "--log")
-        except SystemExit:
-            missing += 1
+        except SystemExit as e:
+            missing.append(r["databaseId"])
+            print(f"actions: run {r['databaseId']} log not read: {e}")
             continue
         scan(kinds, "actions", f"{r['workflowName']} {r['databaseId']}", log, counts, hits)
-    print(f"actions: {len(runs)} runs listed, {len(runs) - missing} logs read, {missing} with no log")
+    print(f"actions: {len(runs)} runs listed, {len(runs) - len(missing)} logs read, {len(missing)} not")
 
 
 def main():

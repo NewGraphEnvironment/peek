@@ -79,8 +79,8 @@ or accept them. This pull request changes none of them.
 - **When and on what:** 2026-11-23, 16:52 UTC; this branch's tree once its planning files
   were cleaned, and origin's refs after
   `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`: 481 commits, `origin/main`
-  at `eac8ed0`, no tags; 43 issues and 17 pull requests; 184 Actions runs, 183 logs read (GitHub
-  no longer holds one). Origin then held this branch's first commit and not the
+  at `eac8ed0`, no tags; 43 issues and 17 pull requests; 184 Actions runs, 183 logs read (one
+  could not be read; that run did not record which or why, and the script now names both). Origin then held this branch's first commit and not the
   rest, so the history counts move when it is pushed; the flip's first step counts again.
 - **The command:** `python3 data-raw/public_scan.py --terms <terms.json> --conventions
   <filter_conventions.sh> --ref HEAD --hits <hits.tsv>`. The private repos are read from GitHub
@@ -94,11 +94,12 @@ or accept them. This pull request changes none of them.
 - **What a count is:** lines that match, so one line naming two repos counts once a kind, and a
   line holding two kinds counts in each; "commits holding it" counts commits. The run read the
   tree before three lines of a planning file holding home paths were removed; the tree's
-  login count here is the run's 38 less those 3. Issues and pull requests are read through GitHub's
+  login count here is the run's 38 less those 3. A home path is counted when written from
+  `/Users/` or as the projects folder under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
   GraphQL API: titles, bodies, comments, reviews and their comments, every earlier revision of
   each, and every renamed title. The script stops rather than count a list it could not read
   whole, and stops on a file in the tree it cannot read. Every Actions run's log is read; a run
-  whose log GitHub no longer holds is counted and reported.
+  whose log cannot be read is named with `gh`'s error.
 
 ## The flip
 
