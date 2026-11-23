@@ -22,4 +22,8 @@ from, at each number of units, and of the range of sizes chosen from that.
 
 Naming: `yyyymmdd_i<N>_noun_verb-detail_target.ext` from 2026-11-23, the first file here.
 
-A sequence segment (`_02_`) tells the runs of one day apart.
+A sequence segment (`_02_`) tells the runs of one day apart: `20261123_i14_` is the run on the
+Apple M1 Max that chose the range, made before the designs were fixed, and `20261123_i14_02_`
+the same made again once the rule, the designs and the sample check's rows were in the code.
+Their cells are the same number for number, and both chose 600 to 2,000 units. The first
+prints a share for a check, `seen_once`, that the fit has since dropped.
