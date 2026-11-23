@@ -240,6 +240,69 @@ below changes once the run is read.
 - The run is made again on the M4 Max with the final code (Phase 5). A floor that differs
   there goes to the owner.
 
+## What the range run chose (2026-11-23, `data-raw/logs/richness_range/20261123_i14_*`)
+
+25. **A standard range of 600 to 2,000 units**, by the rule above, read as written, on the M1
+    Max at `28c52ed`. The camera spread's cells (richness's distance from the truth as a share
+    of it, with its Monte Carlo error; the interval's coverage):
+
+    | units | off | error | interval | inside |
+    |---|---|---|---|---|
+    | 60 | 0.1688 | 0.0070 | 0.8650 | no |
+    | 100 | 0.0393 | 0.0077 | 0.9090 | no |
+    | 150 | 0.0268 | 0.0083 | 0.9265 | yes |
+    | 250 | 0.0237 | 0.0064 | 0.9495 | yes |
+    | 400 | 0.0420 | 0.0052 | 0.9560 | no |
+    | 600 | 0.0377 | 0.0035 | 0.9490 | yes |
+    | 1,000 | 0.0219 | 0.0019 | 0.9735 | yes |
+    | 2,000 | 0.0018 | 0.0004 | 0.9660 | yes |
+
+    At 400 units the mean is 4.2% above the truth: inside the bar's 5% and 0.5 of a Monte
+    Carlo error short of the two to spare, so 400 is outside and the sizes below it do not
+    count. The floor's cell is 3.5 errors inside on the mean and 10 on the interval. The
+    coverage estimate is within 0.0002 of the surveys' own at every size. The exploratory
+    runs had pointed to about 150 units, and the owner is told so with the result. **Not
+    taken, and the owner's alone to take:** a floor of 150, which the rule gives only if 400
+    units is let in, by dropping the two errors to spare (then the floor is 100) or by
+    reading "every larger size" as "that size". Either changes a rule written before the run.
+26. **The second camera spread would have chosen the same floor.** Its own cells are inside
+    from 400 units (0.0329 off at 400, interval 0.927), so with both spreads choosing, as the
+    owner was offered, the floor is still 600. `many_rare` is inside only at 2,000 units: 50%
+    low at 60, 17% high at 400. Equal detection is inside from 100.
+27. **The sample check loses `seen_once` and reads `seen_twice` with it** (mechanism, changing
+    decision 14's rows). The run showed both rows failing on the best surveys: with nothing
+    left to find, no species is seen once or twice. At 2,000 units of the camera spread
+    `seen_once` failed in 62% of surveys and `seen_twice` in 36%; with equal detection both
+    failed in every survey from 600 units, where every estimate was exactly right. So the
+    check is one row, `seen_twice`, which fails where no species was detected in exactly two
+    units and two or more in exactly one: the case in which the estimate uses its other form
+    and rests on the species seen once alone. The count seen once stays in `fit$fitted`.
+
+## The designs, fixed with the range (decision 25), before any recovery run
+
+Standard: the camera spread, one visit a site, 600 to 2,000 units
+(`recovery_rule_richness`). Every share is split evenly between presence and detection.
+
+| design | kind | survey |
+|---|---|---|
+| `six_hundred` | standard | the camera spread over 600 sites: the floor |
+| `thousand` | standard | the same over 1,000 |
+| `two_thousand` | standard | the same over 2,000: the ceiling |
+| `sixty` | hard | the camera spread over 60 sites: the issue's first size, 17% low in the range run |
+| `one_fifty` | hard | over 150: the issue's second size, below the floor and inside the bar in the range run |
+| `four_hundred` | hard | over 400: the size that keeps 150 and 250 out of the range |
+| `few_units` | hard | over 15 sites |
+| `repeat_visits` | hard | 60 sites visited 10 times each: 600 units, standard but for the visits |
+| `many_rare` | hard | `many_rare` over 60 sites: half the community found |
+| `many_rare_400` | hard | `many_rare` over 400: the estimate runs high |
+| `second_survey` | hard | the second camera spread over 250 sites: a longer tail, below where it holds |
+| `even` | hard | equal detection over 60 sites: the coverage check fails and the estimate holds |
+
+`repeat_visits` is 60 sites by 10 visits, not the 15 by 10 first written: at 600 units it
+breaks one part of the rule, the visits, and sits beside `six_hundred`. Each hard case
+asserts what its first run measures, well inside its margin. A standard design that misses
+the bar goes to the owner with its numbers; no limit moves.
+
 ## Phase 3: The range run, by a rule the owner sees first
 
 - [x] The rule and the run's facts, shown to the owner and written here before any run of it.
@@ -248,7 +311,7 @@ below changes once the run is read.
 - [x] `R/recovery-richness.R`: the spreads, the run's facts and `recovery_range_choose()`,
       with tests on made-up tables in `tests/testthat/test-recovery-richness-designs.R`, red
       first.
-- [ ] `data-raw/richness_range.R` with its log directory and README; the run, on this
+- [x] `data-raw/richness_range.R` with its log directory and README; the run, on this
       machine; `research/recovery_range.csv` and `inst/vignette-data/range_richness.rds`. The
       owner is told the choice with its margins, and what was not taken.
 - [ ] The designs, fixed with the floor and written here before any recovery run;
