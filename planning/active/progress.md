@@ -56,24 +56,44 @@
 - Commits: `93a36af`, `f24e4b7`
 - Next: `/code-check branch`, the merge of `main`, the logged runs on the M4 Max.
 
-## Phase 5 and 6, in flight
+## Phase 5, 2026-11-23
 
 - `lintr::lint_package()` per file, linter and line against a worktree of `origin/main`, both
   resolved against an install of the branch in a scratch library: 8 on each side, the same
   set. The branch adds none.
-- `/code-check branch`: round 1 at `f24e4b7` (six findings, fixed in `af464b5`), round 2 at
-  `8b2998a` (six, two of them inside round 1's fixes, fixed in `220dc5d`), round 3 spawned
-  2026-11-23T16:32Z at `220dc5d` with the three mechanisms named and an enumeration asked
-  for. Two defects in `data-raw/recovery_run-fits.R` older than the branch were fixed on the
-  way and shown by hand in a scratch clone: its run mode reproduces the logged rows for
-  `sixty`, and its compare mode reads a fit with no likelihood.
+- `/code-check branch`: round 1 at `f24e4b7` (six findings, fixed in `af464b5`); round 2 at
+  `8b2998a` (six, two inside round 1's fixes, fixed in `220dc5d`); round 3 at `220dc5d`, asked
+  for the mechanisms and an enumeration (117 rows; six that did not hold, all prose and one
+  rule, fixed in `eca0dd1` with every model's code digest unchanged); round 4, narrow, on
+  `eca0dd1` alone, spawned 17:04Z. Two defects in `data-raw/recovery_run-fits.R` older than
+  the branch were fixed on the way and shown by hand in a scratch clone: its run mode
+  reproduces the logged rows for `sixty`, and its compare mode reads a fit with no likelihood.
+- `origin/main` had not moved since the branch was cut (checked 16:32Z and 17:19Z): nothing
+  to merge.
 - The alignment check passes at `af464b5` with six citations renumbered
   (`data-raw/logs/bayesian_alignment/20261123_i14_*`).
 - The rows added or changed after the first by-id run: 7 of 7 noticed at `8b2998a`.
-- The article is drafted against a provisional 2,000-survey bundle made in a scratch clone
-  (`821463e`), with the README, NEWS and `CLAUDE.md`; it waits for the logged run's bundle.
-- `origin/main` has not moved since the branch was cut (checked 16:32Z), so there is nothing
-  to merge.
-- The logged runs were launched on the M4 Max at `220dc5d` at 16:33Z, nine clones side by
-  side under `/tmp/peek-14-runs.*` there, while round 3 reads: if round 3 changes code under
-  `R/`, they are made again.
+- The logged runs on the M4 Max at `050c61d`, nine clones side by side, 16:34Z to 17:16Z (42
+  minutes). The first launch, at `220dc5d`, stopped itself before any run: a planning commit
+  pushed while it was cloning moved the branch tip, and its check of each clone's commit
+  caught it. Every standard design of every model meets its bar; the three choices made by
+  rule are unchanged. Copied back by `tar` over ssh, 181 files, `md5` equal at both ends.
+- The other models' rows, compared with `origin/main`'s by
+  `git show origin/main:research/<file>` read as text beside `research/<file>`, column by
+  column over the rows whose model is not richness: `recovery.csv` (73 rows, 18 columns),
+  `recovery_flags.csv` (324, 5) and `recovery_designs.csv` (34, 4) identical in every column
+  main has; `git diff --stat origin/main` empty for the goodness-of-fit, starts, states,
+  smoothing, interval and penalised CSVs; `git diff --stat HEAD` empty for the range run's
+  two CSVs against the M1 Max run's.
+- All 24 bundle tests pass (432 expectations). Commit: `115ab9c`.
+- Running: the whole mutation table on the M4 Max at `115ab9c` (536 rows, started 17:20Z),
+  and `devtools::check()` here.
+
+## Phase 6, in flight
+
+- `research/recovery.md`, "Richness and coverage", with its tables from
+  `data-raw/recovery_tables.R`; `research/dependencies.md` and its table; the research index.
+- The article renders from an install of the tree with the logged run's bundles, every guard
+  passing; `pkgdown::check_pkgdown()` finds no problems.
+- Owed here: the mutation table's paragraph, the second code check's end, the article sent
+  to the owner as a page that opens on a phone.
