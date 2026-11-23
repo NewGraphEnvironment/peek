@@ -1,0 +1,4 @@
+"spread","size","reps","resamples","expected_coverage","holds_own","holds_own_mcse","holds_expected","holds_expected_mcse","width"
+"camera",60,500,50,0.96705,0.78,0.01853,0.884,0.01432,0.04797
+"camera",150,500,50,0.98393,0.73,0.01985,0.902,0.0133,0.02096
+"camera",600,500,50,0.99759,0.7,0.02049,0.962,0.00855,0.00426
