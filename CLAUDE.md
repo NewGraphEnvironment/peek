@@ -9,7 +9,7 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
 **Repository:** NewGraphEnvironment/peek
 **Primary Language:** R
 
-- Three models and one estimator are built. Single-season occupancy (peek#3), as `pk_sim_occupancy()`,
+- Three models and two estimators are built. Single-season occupancy (peek#3), as `pk_sim_occupancy()`,
   `pk_fit_occupancy()` and four `pk_diag_*()` checks, set the pattern every later model
   follows (Working Conventions, below). Multi-scale occupancy (peek#11), as
   `pk_sim_multiscale()` and `pk_fit_multiscale()`, is the first to repeat it, and the first
@@ -21,8 +21,13 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   no model behind it: a kernel estimate with a bootstrap interval and no likelihood, design or
   goodness-of-fit check, whose smoothing, detections floor and interval were each chosen by a
   rule written before its run.
+  Richness and sample coverage (peek#14), as `pk_sim_richness()` and `pk_fit_richness()`, is
+  the second fit that wraps a package, iNEXT, and the first to set part of what its package
+  reports aside on a measurement: richness's interval starts at the species observed, where
+  iNEXT's starts above them, and sample coverage has no interval. The range of sizes it is held
+  to was chosen by a rule the owner approved before its run.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The rest is
-  in this repo's open issues: one more model (peek#14), the readers, report
+  in this repo's open issues: the readers, report
   outputs, and the platforms and standards it reads and writes.
 - **The pkgdown site is public while the repo is private** (owner, 2026-11-15, peek#3): the
   articles teach and let the owner check the models, and that outweighs a page at a URL nobody
@@ -62,7 +67,8 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 
 `pk_fit_occupancy()`, `pk_sim_occupancy()` and `pk_diag_gof()` exist (peek#3),
 `pk_fit_multiscale()` and `pk_sim_multiscale()` (peek#11), `pk_fit_removal()` and
-`pk_sim_removal()` (peek#12), `pk_fit_overlap()` and `pk_sim_overlap()` (peek#13), and so do
+`pk_sim_removal()` (peek#12), `pk_fit_overlap()` and `pk_sim_overlap()` (peek#13),
+`pk_fit_richness()` and `pk_sim_richness()` (peek#14), and so do
 `pk_records_check()`, `pk_events_group()`, `pk_effort_tally()` and `pk_history_build()`
 (peek#2). `pk_records_read()` shows the shape: no reader is written yet, and each is named in
 its own issue.
@@ -279,6 +285,39 @@ What peek#13 added (2026-11-22):
   not failed. The limit is now 90 (`.github/workflows/R-CMD-check.yaml` says how it was
   sized). Before a model's pull request, time the suite, say at the gate what its live file
   adds, and read that limit again.
+
+What peek#14 added (2026-11-23):
+
+- **A bar set at a gate on an expectation is the prototype's first job.** The gate gave
+  richness a bar for a lower bound, on the expectation that Chao's estimate sits below the
+  truth. The prototype showed it runs 2 to 4% above the truth from about 150 units, and that
+  iNEXT's interval, which starts above the species observed, holds the truth less often the
+  more units a survey has. Both went to the owner by question before a recovery test was
+  written, and the bar, the interval and the range all changed.
+- **A wrapped package's interval is measured before it is reported,** on the truth a reader
+  means. iNEXT's interval for sample coverage is built for the coverage surveys have on
+  average; against a survey's own coverage it held about three times in four, so a fit
+  reports none. Say which truth a number is held against where the two differ.
+- **A number a help page or an article quotes has a producer, a prototype's included.** The two
+  measurements above first lived in a scratch prototype; `data-raw/richness_range.R` now makes
+  both, and its bundle test holds what the help page says of them.
+- **Run a check over the easy end of the range before fixing its rule.** Two rows of the
+  sample check failed on the best surveys, where nothing is left to find and so no species is
+  seen once or twice. The range run, which reached 2,000 units, showed it; the designs first
+  written, at 60 and 150, could not have.
+- **The rule is read as written when it disagrees with the exploratory runs.** They pointed to
+  a floor of about 150 units; the rule, with its two Monte Carlo errors to spare and "at every
+  larger size", gave 600, because 400 is half an error short. The owner is told what was not
+  taken (`research/recovery.md`).
+- **A design labelled hard at the gate is whatever the rule says once its facts are known.**
+  `many_rare` met every part of the rule first written, since its expected coverage is 98%:
+  coverage counts detections, and rare species have few. Compute each design's place against
+  the rule from its facts before any fit.
+- **A script that reads a fit's checks by name refuses a table with a number missing.** The
+  range script named a row the check had dropped and wrote its share as `NA` with no word.
+- **Lint and render against an install of the branch in a scratch library**
+  (`R_LIBS=<scratch>`): the copy of peek in the user library can be older than `main`, and
+  `lintr` then reports names the branch did not add.
 
 ### Size a plan to one reviewable pull request
 

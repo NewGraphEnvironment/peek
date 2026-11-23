@@ -1,0 +1,804 @@
+---
+title: "Species Richness from Detections Across Sites"
+description: >
+  What the richness estimate counts from the species each site detected, one survey fitted, and how well it recovers known values.
+output: bookdown::html_vignette2
+bibliography: richness.bib
+link-citations: true
+vignette: >
+  %\VignetteIndexEntry{Species Richness from Detections Across Sites}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+# The simulation results are bundled by data-raw/recovery_run.R (2,000 simulated surveys per
+# kind of survey) and data-raw/richness_range.R; the worked example below is simulated and
+# fitted when this article is built.
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.align = "center", dpi = 150)
+options(digits = 3, width = 80)
+library(peek)
+library(ggplot2)
+# Every key this article cites is in its .bib: one added since data-raw/vignette_bib.R last
+# ran would otherwise print as "(key?)". The keys are read as that script reads them. Outside
+# knitr (the code of this article run as a script) there is no article to read.
+if (!is.null(knitr::current_input())) {
+  cited <- peek:::cited_keys(readLines(knitr::current_input()))
+  in_bib <- sub("^@[A-Za-z]+\\{([^,]+),.*$", "\\1", grep("^@", readLines("richness.bib"), value = TRUE))
+  stopifnot(length(cited) >= 5, all(cited %in% in_bib))
+}
+bundle <- function(name) readRDS(system.file("vignette-data", name, package = "peek"))
+b <- bundle("recovery_richness.rds")
+rg <- bundle("range_richness.rds")
+s <- b$summary
+stopifnot(
+  nrow(s) > 0, all(s$model == "richness"), all(s$reps == b$built$reps), all(s$errors == 0),
+  identical(unique(s$parameter), c("richness", "coverage")), is.null(b$gof)
+)
+# the average of a kind of survey's estimates is the truth plus how far the average lands from it
+stopifnot(all(abs(s$mean - s$truth - s$bias) < 1e-6))
+reps <- format(b$built$reps, big.mark = ",")
+
+# short names for the kinds of survey, in the order they are discussed
+labels <- c(
+  six_hundred = "600 units", thousand = "1,000 units", two_thousand = "2,000 units",
+  sixty = "60 units", one_fifty = "150 units", four_hundred = "400 units", few_units = "15 units",
+  repeat_visits = "60 sites, 10 visits each", repeat_few = "15 sites, 10 visits each",
+  many_rare = "Many rare species, 60 units", many_rare_400 = "Many rare species, 400 units",
+  second_survey = "A longer tail, 250 units", even = "Every species alike, 60 units"
+)
+rich <- s[s$parameter == "richness", ]
+cov <- s[s$parameter == "coverage", ]
+stopifnot(
+  identical(names(labels), rich$design), identical(names(labels), cov$design),
+  identical(names(labels), names(b$descriptions)), all(rich$scale == "count"), all(cov$scale == "point")
+)
+rich$survey <- factor(labels[rich$design], levels = rev(labels))
+stopifnot(all(s$meets_bar[s$kind == "standard"]), sum(rich$kind == "standard") == 3, sum(rich$kind == "hard") == 10)
+
+flag <- function(design, check = "any") {
+  x <- b$flags$share[b$flags$design == design & b$flags$check == check]
+  if (length(x) && !is.na(x)) x else 0
+}
+row <- function(design, of = rich) {
+  out <- of[of$design == design, ]
+  stopifnot(nrow(out) == 1)
+  out
+}
+# A share is written as a percent, whole unless `digits` says otherwise; the code and what it
+# prints keep decimals (0.6 is 60%). A count of species keeps one decimal where it is an average.
+pct <- function(x, digits = 0) sprintf(paste0("%.", digits, "f%%"), 100 * x)
+sp <- function(x, digits = 1) formatC(x, format = "f", digits = digits)
+say <- function(x) paste(format(x, trim = TRUE, big.mark = ","), collapse = ", ")
+number_words <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                  "eleven", "twelve", "thirteen")
+f <- b$facts
+rule <- b$rule
+spreads <- rg$facts$spreads
+camera <- spreads[[rg$facts$chooses]]
+stopifnot(
+  identical(names(f), names(labels)), identical(names(rule), c("units_low", "units_high", "visits")),
+  all(vapply(f, function(x) x$spread, "") %in% names(spreads)), rg$facts$chooses == "camera",
+  identical(rg$bar, b$bar), identical(rg$bar_count, b$bar_count)
+)
+# what a kind of survey is expected to hold, from its facts: the species it observes, and the
+# species present at one or more of its sites
+expects <- function(design) {
+  x <- f[[design]]
+  peek:::richness_expected(spreads[[x$spread]], n_site = x$sites, n_visit = x$visits)
+}
+rich$observed <- vapply(rich$design, function(d) expects(d)$observed, numeric(1))
+rich$at_sites <- vapply(rich$design, function(d) expects(d)$at_sites, numeric(1))
+std <- rich[rich$kind == "standard", ]
+hard <- rich[rich$kind == "hard", ]
+units_of <- function(design) f[[design]]$sites * f[[design]]$visits
+# how far an average estimate is from the truth, as a share of the truth
+off <- function(r) abs(r$bias) / r$truth
+floor_units <- rule[["units_low"]]
+ceiling_units <- rule[["units_high"]]
+stopifnot(identical(floor_units, rg$choice$floor), identical(ceiling_units, rg$choice$ceiling))
+bar_count <- b$bar_count
+bar_cover <- b$bar[["coverage"]]
+bar_pts <- round(100 * b$bar[["bias"]])
+stopifnot(abs(100 * b$bar[["bias"]] - bar_pts) < 1e-9)
+
+colour_in <- "#1b6e8a"
+colour_out <- "#c4572b"
+```
+
+A survey finds some of the species that are there and misses others, and the ones it misses are
+the rare ones. So the number of species a survey recorded is a floor, and how far below the
+truth it sits depends on how long the survey ran. Two surveys of the same place, one with twice
+the cameras, record different counts. A conservation or restoration decision that compares
+places, or the same place before and after, needs a count that does not move with effort.
+**Species richness** is the number of species in a place, and `pk_fit_richness()` in the R
+package `peek` [@peek] estimates it from which species each unit of a survey detected. It also
+estimates how complete the survey is. Both estimates are computed by the `iNEXT` package
+[@iNEXT; @hsieh2016INEXTPackage], by the method of @chao1987EstimatingPopulation, with two
+changes to what `iNEXT` reports that this article measures. The fit also returns **checks**:
+tests the package runs on every fit. Each asks one yes-or-no question about whether something
+looks wrong, and passes or fails. Their statistical name is **diagnostics**.
+
+```{r answer-guards, include = FALSE}
+far <- std[which.max(off(std)), ]
+cover_lo <- min(std$coverage)
+cover_hi <- max(std$coverage)
+cov_std <- cov[cov$kind == "standard", ]
+sixty <- row("sixty")
+one_fifty <- row("one_fifty")
+four_hundred <- row("four_hundred")
+few <- row("few_units")
+rare <- row("many_rare")
+rare_400 <- row("many_rare_400")
+second <- row("second_survey")
+visits <- row("repeat_visits")
+visits_few <- row("repeat_few")
+alike <- row("even")
+stopifnot(
+  # inside the conditions: within the bar, a little above the truth, and the coverage estimate close
+  off(far) <= bar_count, cover_lo >= bar_cover, all(std$bias > 0), max(abs(cov_std$bias)) < 0.001,
+  all(vapply(std$design, function(d) f[[d]]$spread, "") == "camera"),
+  all(vapply(std$design, function(d) f[[d]]$visits, 1) == 1),
+  identical(range(vapply(std$design, units_of, 1)), c(floor_units, ceiling_units)),
+  # fewer units of the same spread: well short at 60 and at 15, close at 150 and at 400
+  f$sixty$spread == "camera", units_of("sixty") == 60, sixty$bias < -3, sixty$mean > sixty$observed + 5,
+  units_of("few_units") == 15, few$bias < -10,
+  off(one_fifty) < bar_count, off(four_hundred) < bar_count, four_hundred$bias > 0,
+  units_of("one_fifty") == 150, units_of("four_hundred") == 400,
+  # many rare species: half the community at 60 units, too many at 400
+  f$many_rare$spread == "many_rare", units_of("many_rare") == 60, rare$mean < 0.6 * rare$truth,
+  units_of("many_rare_400") == 400, rare_400$bias > 3,
+  # a longer tail: short at 250 units
+  f$second_survey$spread == "camera_62", second$truth == 62, units_of("second_survey") == 250, second$bias < -3,
+  # repeat visits: nothing lost with 60 sites, a fifth with 15, where the estimate sits between
+  # the species at the sites and the community
+  f$repeat_visits$visits == 10, f$repeat_visits$sites == 60, off(visits) < bar_count,
+  f$repeat_few$visits == 10, f$repeat_few$sites == 15, visits_few$bias < -4,
+  visits_few$mean > visits_few$at_sites, visits_few$mean < visits_few$truth,
+  # what the checks see: little, and least where the estimate is furthest off for its size
+  flag("many_rare", "coverage") == 0, flag("sixty", "coverage") == 0, flag("second_survey") < 0.05,
+  flag("few_units") > 0.4, flag("even", "coverage") > 0.8, off(alike) < bar_count
+)
+```
+
+**Does it find what was there?** To find out, surveys of communities of known size were
+simulated, `r reps` of each kind, and every one was fitted. The answer depends on the survey:
+
+- **On the `r number_words[nrow(std)]` kinds of survey the estimate was held to, it is right on
+  average.** Each meets a set of **conditions**: `r say(floor_units)` to `r say(ceiling_units)`
+  units, each at a site of its own, in a community where a few species are detected often and
+  most are detected rarely, as in a camera-trap survey. The estimates average
+  `r sp(far$mean)` species at their farthest, where the truth is `r far$truth`. The intervals,
+  built to hold the truth in 95% of surveys, hold it in `r pct(cover_lo)` to `r pct(cover_hi)`.
+- **The other surveys tried show where it goes wrong.** With `r units_of("sixty")` units of
+  the same community the estimates average `r sp(sixty$mean)` species where the truth is
+  `r sixty$truth`, and with `r units_of("few_units")` units, `r sp(few$mean)`. Where most
+  species are very rare they average `r sp(rare$mean)` at `r units_of("many_rare")` units and
+  `r sp(rare_400$mean)` at `r units_of("many_rare_400")`, where the truth is `r rare$truth`:
+  too few, then too many. Where the same `r f$repeat_few$sites` sites are visited
+  `r f$repeat_few$visits` times each, they average `r sp(visits_few$mean)`.
+- **The checks flag little of this.** A survey of `r units_of("few_units")` units fails a
+  check in `r pct(flag("few_units"))` of cases. A survey that found half the species of a
+  community of rare ones is never flagged as incomplete. A fit can pass every check and still
+  be far off.
+
+The figure below sets each estimate beside its truth, for the
+`r number_words[length(labels)]` kinds of survey in the two tables of surveys that meet the
+conditions and surveys that miss one.
+
+```{r fig-estimates, echo = FALSE, fig.height = 5.6, fig.cap = fig_cap}
+est <- rich
+in_range <- "the conditions above"
+out_range <- "the other surveys tried"
+est$range <- ifelse(est$kind == "standard", in_range, out_range)
+est$y <- as.numeric(est$survey)
+marks <- c("Truth", "Average estimate", "Species observed")
+fig_marks <- rbind(
+  data.frame(est[c("y", "range")], value = 1, mark = marks[1]),
+  data.frame(est[c("y", "range")], value = est$mean / est$truth, mark = marks[2]),
+  data.frame(est[c("y", "range")], value = est$observed / est$truth, mark = marks[3])
+)
+fig_marks$mark <- factor(fig_marks$mark, marks)
+stopifnot(all(est$mean / est$truth < 1.25), all(est$observed <= est$truth), all(est$observed < est$mean))
+fig_cap <- paste0(
+  "Each estimate of richness beside its truth, as a percent of the truth, for each kind of survey: the open ",
+  "circle is the truth, the filled dot the average estimate over ", reps, " simulated surveys, and the line ",
+  "joins them. The longer the line, the farther the estimates land from the truth on average. The cross is ",
+  "the species observed: the number such a survey records on average, which is where an estimate starts. Blue marks ",
+  "are the kinds of survey that meet the conditions in the answer. Red marks are the other surveys tried. ",
+  "\"How close does it come?\" and \"Where does it break?\" describe each kind."
+)
+ggplot(fig_marks, aes(x = value, y = y, colour = range)) +
+  geom_segment(data = est, aes(x = 1, xend = mean / truth, yend = y), linewidth = 0.8, alpha = 0.6) +
+  geom_point(aes(shape = mark, size = mark), stroke = 1.1) +
+  scale_size_manual(values = stats::setNames(c(4, 1.8, 2), marks), name = NULL, guide = guide_legend(order = 1)) +
+  scale_shape_manual(values = stats::setNames(c(1, 16, 4), marks), name = NULL, guide = guide_legend(order = 1)) +
+  scale_colour_manual(
+    values = stats::setNames(c(colour_in, colour_out), c(in_range, out_range)), name = NULL,
+    guide = guide_legend(nrow = 2, order = 2)
+  ) +
+  scale_x_continuous(labels = function(x) paste0(100 * x, "%"), limits = c(0, 1.25), breaks = seq(0, 1.25, 0.25)) +
+  scale_y_continuous(breaks = seq_along(levels(est$survey)), labels = levels(est$survey)) +
+  labs(x = "Species, as a percent of the truth", y = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(
+    legend.position = "bottom", legend.box = "vertical", panel.grid.minor = element_blank(),
+    panel.grid.major.y = element_blank()
+  )
+```
+
+## What does it estimate?
+
+Five words carry the rest of this article.
+
+- **A unit** is one piece of a survey that either detected a species or did not: one camera
+  station, one net set, one water sample. Its statistical name is a **sampling unit**.
+- **A detection** is one species found by one unit. However many times a unit recorded a
+  species, it counts once. Data of this kind are called **incidence** data.
+- **The community** is every species with some chance of being detected by a unit like these:
+  the count a survey with more and more units would level off at. Its statistical name is the
+  **assemblage**.
+- **Species richness** is the number of species in the community.
+- **Sample coverage** is how complete a survey is, as a share: of all the detections a unit is
+  expected to make, the part that belongs to species the survey has already detected
+  [@chao2014RarefactionExtrapolation]. A common species still missing costs a lot of coverage,
+  and a rare one very little.
+
+This article writes sample coverage as a percent. The code writes a decimal, so 98% is `0.98`.
+
+```{r estimate-guards, include = FALSE}
+floor_cover <- peek:::richness_floor[["coverage"]]
+stopifnot(floor_cover == 0.9, identical(names(formals(pk_fit_richness)), c("y", "level")))
+```
+
+The estimate starts from the species a survey observed and adds the species it judges were
+missed. The judgement rests on two counts: the species detected in exactly one unit, and the
+species detected in exactly two. Many species found once and few found twice means the survey
+was still turning up new species when it stopped, so many more are out there. The estimate
+adds the square of the first count, divided by twice the second
+[@chao1987EstimatingPopulation; @colwell2012ModelsEstimators], less a small correction for
+the number of units. It is known as **Chao2**. Where
+no species was detected in exactly two units it uses a second form built on the first count
+alone, and where none was detected in exactly one, it adds nothing: the estimate is the count
+observed.
+
+@chao1987EstimatingPopulation derived it as a **lower bound**: a count the community holds at
+least, close to the truth where the species missed are about as hard to detect as the ones
+found once or twice, and below it where some are much harder. The surveys below show both, and
+show that it is not always a bound: with few species found twice it can land above the truth.
+
+Two things differ from what `iNEXT` reports, and "How close does it come?" has the measurement
+behind each.
+
+- **The interval for richness starts at the species observed.** The community holds at least
+  those. `iNEXT`'s interval starts above them, so once a survey has found every species it
+  cannot hold the truth. The fit keeps `iNEXT`'s upper end.
+- **Sample coverage has no interval.** `iNEXT` offers one, and it held a survey's own coverage
+  too rarely to report.
+
+The estimate takes three things as given:
+
+- each unit is drawn on its own from the places the community lives, so what one unit detects
+  says nothing about another. Repeat visits to one site are not such units: a species absent
+  from every site visited is never found, however many visits are made;
+- a species has one chance of being detected in any unit [@colwell2012ModelsEstimators];
+- the species are told apart correctly, and the community does not change while the survey
+  runs.
+
+No chance of detection is fitted to any species, so there is no model that could be checked
+against the data. What can be asked is how the estimate behaves over many surveys where the
+truth is known, which is what the rest of this article does.
+
+## What does one survey look like?
+
+```{r example-facts, include = FALSE}
+worked <- "six_hundred"
+shares <- spreads[[f[[worked]]$spread]]
+n_species <- length(shares)
+n_site <- f[[worked]]$sites
+stopifnot(f[[worked]]$visits == 1, n_species == 30, n_site == floor_units, identical(shares, camera))
+common <- sum(shares > 0.2)
+rarest <- min(shares)
+stopifnot(common == 6, sum(shares == rarest) == 6, abs(rarest - 0.002) < 1e-12, abs(max(shares) - 0.504) < 1e-12)
+```
+
+The data are a table with a row for each species and a column for each unit: 1 where the unit
+detected the species and 0 where it did not. `pk_sim_richness()` draws one for a survey where
+the truth is known. Here the community has `r n_species` species. `shares` holds the share of
+units each is detected in: `r number_words[common]` species in a fifth of the units or more,
+up to `r pct(max(shares))`, and `r number_words[sum(shares == rarest)]` in `r pct(rarest, 1)`,
+which is one unit in `r round(1 / rarest)`. The shares are those of the species in a published
+camera-trap survey. The survey has `r say(n_site)` units, each at a site of its own. A species
+is present at some of the sites and detected at some of those, and the simulation splits each
+share evenly between the two.
+
+```{r example-shares}
+shares
+n_site
+```
+
+```{r example-sim}
+set.seed(11)
+n_species <- length(shares)
+y <- pk_sim_richness(n_species = n_species, n_site = n_site, psi = sqrt(shares), p = sqrt(shares))
+dim(y)
+
+# the species this survey detected, and the units each was detected in
+found <- rowSums(y)
+sum(found > 0)
+sort(found[found > 0])
+```
+
+```{r example-guards, include = FALSE}
+observed <- sum(found > 0)
+once <- sum(found == 1)
+twice <- sum(found == 2)
+missed <- n_species - observed
+truth <- attr(y, "truth")
+stopifnot(
+  all(dim(y) == c(n_species, n_site)), truth$richness == n_species, missed >= 1, once >= 1, twice >= 1,
+  observed < n_species
+)
+```
+
+This survey detected `r observed` of the `r n_species` species. Of those,
+`r number_words[once]` were detected in one unit only and `r number_words[twice]` in two. The
+figure below counts the
+species by how many units detected them, with the `r number_words[missed]` this survey missed
+at the left.
+
+```{r fig-survey, echo = FALSE, fig.height = 3.8, fig.cap = fig_cap}
+bins <- c("none", "1", "2", "3 to 10", "11 to 100", "over 100")
+bin_of <- cut(found, c(-Inf, 0, 1, 2, 10, 100, Inf), labels = bins)
+counts <- data.frame(units = factor(bins, bins), species = as.vector(table(bin_of)))
+counts$role <- ifelse(counts$units == "none", "missed", ifelse(counts$units %in% c("1", "2"), "used", "other"))
+stopifnot(sum(counts$species) == n_species, counts$species[1] == missed, counts$species[2] == once)
+fig_cap <- paste0(
+  "The example survey's ", n_species, " species, by the number of its ", say(n_site), " units that detected ",
+  "each. The red bar is the species it missed, which only a simulation knows. The blue bars are the species ",
+  "detected in one unit and in two, the two counts the estimate of the missed species is built from. The ",
+  "grey bars are the rest."
+)
+ggplot(counts, aes(x = units, y = species, fill = role)) +
+  geom_col(width = 0.7) +
+  geom_text(aes(label = species), vjust = -0.4, size = 4) +
+  scale_fill_manual(values = c(missed = colour_out, used = colour_in, other = "grey70"), guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(x = "Units that detected the species", y = "Species") +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.minor = element_blank(), panel.grid.major.x = element_blank())
+```
+
+`pk_fit_richness()` takes the table and returns a fit.
+
+```{r example-fit}
+fit <- pk_fit_richness(y)
+fit
+```
+
+```{r fit-guards, include = FALSE}
+e <- fit$estimates
+d <- fit$diagnostics
+stopifnot(
+  identical(e$parameter, c("richness", "coverage")), e$lower[1] == observed, e$upper[1] > e$estimate[1],
+  e$estimate[1] >= observed, all(is.na(e[2, c("se", "lower", "upper")])), fit$fitted$once == once,
+  fit$fitted$twice == twice, e$lower[1] <= n_species, e$upper[1] >= n_species,
+  abs(e$estimate[2] - truth$coverage) < 0.01
+)
+```
+
+The first table has the two estimates. `richness` is the estimate of the species in the
+community: `r sp(e$estimate[1])`, where this survey observed `r observed` and the truth is
+`r n_species`. Its interval runs from the `r observed` observed to `r sp(e$upper[1])`.
+`coverage` is the estimate of the sample coverage, `r pct(e$estimate[2], 1)`: of all the
+detections a unit is expected to make, that share belongs to the species already found. The
+truth for this survey is `r pct(truth$coverage, 1)`. It has no interval.
+
+The code writes both as it stores them: richness as a number of species, and sample coverage
+as a decimal.
+
+The figure below shows what the interval does over thirty surveys of this kind, each drawn
+again from the same community.
+
+```{r fig-fit, echo = FALSE, fig.height = 4.6, fig.cap = fig_cap}
+set.seed(12)
+again <- do.call(rbind, lapply(seq_len(30), function(i) {
+  yi <- if (i == 1) y else pk_sim_richness(n_species, n_site, psi = sqrt(shares), p = sqrt(shares))
+  ei <- pk_fit_richness(yi)$estimates[1, ]
+  data.frame(survey = i, observed = sum(rowSums(yi) > 0), ei[c("estimate", "lower", "upper")])
+}))
+again <- again[order(again$estimate), ]
+again$order <- seq_len(nrow(again))
+again$which <- ifelse(again$survey == 1, "the example", "another survey")
+holds <- sum(again$lower <= n_species & n_species <= again$upper)
+stopifnot(nrow(again) == 30, all(again$lower == again$observed), all(again$estimate >= again$observed))
+fig_cap <- paste0(
+  "Thirty surveys of the example's kind, each drawn from the same community of ", n_species, " species and ",
+  "fitted, in the order of their estimates. The dot is a survey's estimate of richness and the bar its 95% ",
+  "interval, which starts at the species that survey observed. The vertical line is the truth. The example ",
+  "is in blue. The interval holds the truth in ", holds, " of the 30."
+)
+ggplot(again, aes(y = order, colour = which)) +
+  geom_vline(xintercept = n_species, linewidth = 0.6) +
+  geom_segment(aes(x = lower, xend = upper, yend = order), linewidth = 0.8, alpha = 0.7) +
+  geom_point(aes(x = estimate), size = 1.8) +
+  scale_colour_manual(values = c("the example" = colour_in, "another survey" = "grey45"), name = NULL) +
+  scale_y_continuous(breaks = NULL) +
+  labs(x = "Species", y = "Surveys, by their estimate") +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank())
+```
+
+The second table of the fit is its checks.
+
+```{r table-checks, echo = FALSE}
+asks <- c(
+  optimiser = "Did the search for the best-fitting values finish?",
+  hessian = "Do the data pin the estimate down, or would very different values fit as well?",
+  standard_errors = "Could an uncertainty be worked out for every fitted value?",
+  coverage = paste0("Is the estimated sample coverage at least ", pct(floor_cover), "?"),
+  seen_twice = "Was a species detected in exactly two units, where two or more were detected in exactly one?",
+  gof = "Do the data look like data this model could have produced?"
+)
+stopifnot(identical(d$check, names(asks)), all(is.na(d$parameter)))
+knitr::kable(
+  data.frame(check = paste0("`", d$check, "`"), asks = unname(asks),
+             passed = ifelse(is.na(d$pass), "not run", ifelse(d$pass, "yes", "no"))),
+  col.names = c("Check", "What it asks", "Passed"), align = "llc",
+  caption = "The six checks returned with the example's fit."
+)
+```
+
+```{r checks-guards, include = FALSE}
+stopifnot(sum(is.na(d$pass)) == 4, all(d$pass[d$check %in% c("coverage", "seen_twice")]))
+```
+
+Four of the six are not run, and each says why in its row. The first three ask about a search
+for best-fitting values, and this estimate is computed from the counts with no search. The
+last asks whether the data look like data the fitted model would produce, and no model is
+fitted. That leaves two. `coverage` fails where the estimated sample coverage is under
+`r pct(floor_cover)`. `seen_twice` fails where no species was detected in exactly two units
+and two or more were detected in exactly one: the estimate then rests on the species found
+once alone. Both pass here. A pass means the check found nothing against its limit. It does
+not show that an estimate is right: "Where does it break?" has surveys that pass both and miss
+half the community.
+
+## How close does it come?
+
+One survey says little about a method. To see how close the estimates come in general, each
+kind of survey in the two tables below, those that meet the conditions and those that miss
+one, was simulated `r reps` times from a known community and fitted each time. Two numbers
+summarise the result:
+
+- **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
+  little high or a little low by chance. Over `r reps` surveys the chance cancels, and what is
+  left is the method leaning one way. The tables below put the truth and the average estimate
+  side by side, so the bias is the distance between them.
+- **Coverage of the interval** is the share of surveys whose 95% interval holds the truth. It
+  should be near 95%. Well below that, the intervals claim more certainty than the data give.
+  It is a different thing from the sample coverage a fit estimates, and this article gives it
+  its full name each time.
+
+The conditions in the answer above are a rule about the survey:
+
+- the species' chances of detection are spread as in the example: the
+  `r length(camera)` shares of a camera-trap survey;
+- each unit is at a site of its own;
+- `r say(floor_units)` to `r say(ceiling_units)` units.
+
+The first two were set before any result was seen. The number of units was not known then: it
+came out of the measurement in "How was the range of sizes set?", by a rule written before
+that measurement was made.
+
+```{r bar-guards, include = FALSE}
+ex <- far$truth
+stopifnot(ex == 30, bar_count == 0.05, bar_cover == 0.9, bar_pts == 2)
+cov_ex <- row("six_hundred", cov)$truth
+```
+
+The surveys in the table below meet those conditions, and each is held to three bars. The
+average estimate of richness must sit within `r pct(bar_count)` of the truth: where the truth
+is `r ex` species, from `r sp(ex * (1 - bar_count))` to `r sp(ex * (1 + bar_count))`. Its
+interval must hold the truth in at least `r pct(bar_cover)` of surveys. And the average
+estimate of sample coverage must sit within `r bar_pts` **percentage points** of the surveys'
+own coverage, a difference measured on the 0–100% scale: where the coverage is
+`r pct(cov_ex, 1)` it must fall from `r pct(cov_ex - b$bar[["bias"]], 1)` to 100%. That is
+not `r bar_pts`% of the coverage.
+
+```{r table-standard, echo = FALSE}
+table_of <- function(x) {
+  cv <- cov[match(x$design, cov$design), ]
+  data.frame(
+    survey = labels[x$design],
+    truth = x$truth,
+    observed = sp(x$observed),
+    estimate = sp(x$mean),
+    of_truth = pct(x$mean / x$truth, 1),
+    interval = pct(x$coverage, 1),
+    sample = paste(pct(cv$mean, 1), "where it is", pct(cv$truth, 1)),
+    flagged = pct(vapply(x$design, flag, numeric(1)), 1),
+    check.names = FALSE, row.names = NULL
+  )
+}
+head_of <- c(
+  "Kind of survey", "Species", "Observed, on average", "Average estimate", "As a percent of the truth",
+  "Interval holds the truth", "Sample coverage, average estimate", "Fits with a failed check"
+)
+knitr::kable(
+  table_of(std), col.names = head_of, align = "lrrrrrlr",
+  caption = paste0(
+    "The kinds of survey that meet the conditions, over ", reps, " simulated surveys each. Species is the number ",
+    "in the community, the truth. Observed is the number such a survey is expected to record."
+  )
+)
+```
+
+```{r standard-prose-guards, include = FALSE}
+near_bias <- std[which.max(off(std)), ]
+bias_margin <- (bar_count - off(near_bias)) / (near_bias$mcse / near_bias$truth)
+near_cover <- std[which.min(std$coverage), ]
+cover_margin <- (near_cover$coverage - bar_cover) / sqrt(near_cover$coverage * (1 - near_cover$coverage) / near_cover$n)
+std_flag <- max(vapply(std$design, flag, numeric(1)))
+stopifnot(
+  bias_margin > 2, cover_margin > 2, all(std$bias > 0), std_flag < 0.1,
+  all(vapply(std$design, function(d) flag(d, "coverage"), numeric(1)) == 0),
+  # the mean falls toward the truth as the units grow
+  all(diff(std$mean[order(vapply(std$design, units_of, 1))]) < 0)
+)
+```
+
+Every kind meets all three. The average estimate is above the truth in each, by
+`r pct(max(off(std)), 1)` of the truth at most, and closer the more units the survey has: here
+the estimate is not a lower bound. The interval holds the truth in `r pct(cover_lo, 1)` of
+surveys at the least. Up to `r pct(std_flag, 1)` of fits fail a check, each for no species
+detected in exactly two units.
+
+### How was the range of sizes set?
+
+```{r range-guards, include = FALSE}
+cells <- rg$cells
+cam <- cells[cells$spread == rg$facts$chooses, ]
+at <- function(size, of = cam) {
+  out <- of[of$size == size, ]
+  stopifnot(nrow(out) == 1)
+  out
+}
+below <- cam[cam$size < floor_units, ]
+last_out <- below[which.max(below$size), ]
+others <- setdiff(names(spreads), rg$facts$chooses)
+two <- cells[cells$spread == "camera_62", ]
+two_first <- min(two$size[rev(cumprod(rev(two$inside))) == 1])
+many <- cells[cells$spread == "many_rare", ]
+range_reps <- format(rg$built$reps, big.mark = ",")
+stopifnot(
+  identical(cam$size, rg$facts$sizes), !last_out$inside, last_out$size == 400, last_out$off < bar_count,
+  last_out$off + 2 * last_out$off_mcse > bar_count, last_out$mean > last_out$species,
+  at(150)$inside, at(250)$inside, !at(60)$inside, !at(100)$inside, all(cam$inside[cam$size >= floor_units]),
+  rg$choice$margin[["richness"]] > 2, rg$choice$margin[["interval"]] > 2,
+  two_first <= floor_units, sum(many$inside) == 1, many$inside[many$size == max(many$size)],
+  max(cam$gap) < 0.001, identical(rg$built$reps, rg$facts$reps), length(others) == 3,
+  # low with few units, a little high in the middle
+  all(cam$bias[cam$size <= 100] < 0), all(cam$bias[cam$size >= 150] > 0)
+)
+# the range the same rule gives with no room to spare
+plain <- cam$off <= bar_count & cam$cover >= bar_cover & cam$gap <= b$bar[["bias"]]
+plain_floor <- min(cam$size[rev(cumprod(rev(plain))) == 1])
+stopifnot(plain_floor < 150, plain_floor > min(cam$size))
+```
+
+To find the sizes the estimate can be held to, the example's community was surveyed at
+`r number_words[length(rg$facts$sizes)]` sizes from `r min(rg$facts$sizes)` to
+`r say(max(rg$facts$sizes))` units, `r range_reps` surveys a size, and every survey fitted.
+The sizes and the rule for reading them were written before the surveys were drawn. A size is
+inside where all three bars are met with room to spare, the room being twice the
+**Monte Carlo standard error**: how far an average over `r range_reps` surveys can be expected
+to sit from the average over endlessly many. The range starts at the smallest size that is
+inside at that size and at every larger one.
+
+```{r table-range, echo = FALSE}
+knitr::kable(
+  data.frame(
+    units = vapply(cam$size, say, ""),
+    observed = sp(cam$observed), estimate = sp(cam$mean), of_truth = pct(cam$mean / cam$species, 1),
+    error = pct(cam$off_mcse, 1), interval = pct(cam$cover, 1), theirs = pct(cam$cover_inext, 1),
+    inside = ifelse(cam$inside, "yes", "no"), check.names = FALSE
+  ),
+  col.names = c(
+    "Units", "Observed, on average", "Average estimate", "As a percent of the truth",
+    "Its standard error", "Interval holds the truth", "iNEXT's interval holds it", "Inside"
+  ),
+  align = "rrrrrrrc",
+  caption = paste0(
+    "The example's community of ", cam$species[1], " species at each size, over ", range_reps,
+    " simulated surveys a size. The standard error is the Monte Carlo standard error of the average ",
+    "estimate, as a percent of the truth."
+  )
+)
+```
+
+The range starts at `r say(floor_units)` units. At `r say(last_out$size)` the average estimate
+is `r pct(last_out$off, 1)` above the truth, inside the bar's `r pct(bar_count)` but with less
+than two standard errors to spare, so `r say(last_out$size)` is outside, and the sizes below it
+do not count however well they do. At 150 and 250 units the estimate is inside the bars on its
+own. Read without the room to spare, the range would start at `r say(plain_floor)` units. The
+stricter reading is the one that was written first, and it is kept.
+
+The pattern in the table is the estimator's. With few units it runs low, because the species
+it has no trace of are much rarer than the ones it found once or twice. In the middle it runs a
+little high: the estimate divides by the number of species found exactly twice, which is small
+there, and a small count in a divisor pulls an average up. With many units it settles on the
+truth.
+
+Three other communities were surveyed at the same sizes and chose nothing. A second
+camera-trap survey's community, of `r two$species[1]` species with a longer tail of rare ones,
+is inside from `r say(two_first)` units, so it would have set the same range. The other two
+are in "Where does it break?".
+
+### Why is the interval not iNEXT's?
+
+```{r interval-guards, include = FALSE}
+worst_theirs <- cam[which.min(cam$cover_inext), ]
+stopifnot(
+  all(cells$cover_inext <= cells$cover), worst_theirs$size >= floor_units, worst_theirs$cover_inext < 0.7,
+  at(worst_theirs$size)$cover > 0.94, max(cam$cover_inext) < 0.93,
+  # theirs rises, then falls, as the units grow: lower at the largest sizes than at 250
+  at(1000)$cover_inext < at(250)$cover_inext, at(2000)$cover_inext < at(250)$cover_inext
+)
+```
+
+`iNEXT`'s interval for richness takes the number of species not observed as uncertain and adds
+it to the number observed, so its lower end is always above the species observed. For a survey
+that has missed many species that is reasonable. For one that has found them all, and still
+has a species detected in a single unit, the estimate is above the truth and so is the whole
+interval. The more units a survey has, the more often that happens. The last column but one of
+the table above shows it: `iNEXT`'s interval holds the truth in
+`r pct(max(cam$cover_inext), 1)` of surveys at its best, and in
+`r pct(worst_theirs$cover_inext, 1)` at `r say(worst_theirs$size)` units, where the interval
+that starts at the species observed holds it in `r pct(at(worst_theirs$size)$cover, 1)`. The
+two were measured on the same surveys, and share their upper end.
+
+### Why does sample coverage have no interval?
+
+```{r theirs-guards, include = FALSE}
+th <- rg$theirs
+stopifnot(
+  nrow(th) == 3, all(th$spread == rg$facts$chooses), all(th$holds_own < 0.85),
+  all(th$holds_own + 2 * th$holds_own_mcse < bar_cover), all(th$holds_expected > th$holds_own),
+  length(unique(th$reps)) == 1, length(unique(th$resamples)) == 1
+)
+```
+
+`iNEXT` gives sample coverage an interval by a bootstrap: it draws
+`r th$resamples[1]` surveys from the community it has estimated and reads how much the
+coverage estimate moves among them. That measures how far the estimate would move from one
+survey to another. It does not measure how far the estimate is from this survey's own
+coverage, which moves too, with the species this survey happened to find. On
+`r th$reps[1]` surveys at each of three sizes the interval held the survey's own coverage in
+`r pct(min(th$holds_own))` to `r pct(max(th$holds_own))` of them, where an interval built for
+95% should hold it in about that. Against the coverage such surveys have on average, a fixed
+number, it did better: `r pct(min(th$holds_expected))` to `r pct(max(th$holds_expected))`.
+
+```{r table-theirs, echo = FALSE}
+knitr::kable(
+  data.frame(
+    units = vapply(th$size, say, ""), own = pct(th$holds_own, 1), expected = pct(th$holds_expected, 1),
+    width = sprintf("%.1f", 100 * th$width)
+  ),
+  col.names = c(
+    "Units", "Holds the survey's own coverage", "Holds the coverage such surveys average",
+    "Mean width, in percentage points"
+  ),
+  align = "rrrr",
+  caption = paste0(
+    "The interval iNEXT gives for sample coverage, on ", th$reps[1], " simulated surveys of the example's ",
+    "community at each size, with ", th$resamples[1], " bootstrap surveys each. A fit does not report it."
+  )
+)
+```
+
+A reader asks how complete their survey is, not how complete surveys like it are on average.
+So the fit reports the estimate, which lands within `r sprintf("%.2f", 100 * max(cam$gap))`
+percentage points of the surveys' own coverage on average at every size, and no interval.
+
+## Where does it break?
+
+```{r hard-guards, include = FALSE}
+stopifnot(
+  # the four in this table that meet the bars anyway
+  sum(off(hard) <= bar_count & hard$coverage >= bar_cover) == 4,
+  setequal(hard$design[off(hard) <= bar_count & hard$coverage >= bar_cover],
+           c("one_fifty", "four_hundred", "repeat_visits", "even")),
+  # the two halves of "many rare species"
+  rare$coverage < 0.6, rare_400$coverage > 0.9, flag("many_rare", "seen_twice") > 0.3,
+  # what flags
+  flag("few_units", "coverage") > 0.3, flag("repeat_few") < 0.15, flag("many_rare_400") < 0.1,
+  # the coverage estimate where richness goes wrong
+  max(abs(cov$bias[cov$design != "repeat_few"])) < 0.01, row("repeat_few", cov)$bias > 0.01,
+  abs(row("repeat_few", cov)$bias) < b$bar[["bias"]]
+)
+stopifnot(few$bias_rest < few$bias, identical(spreads$many_rare[1:10], camera[1:10]))
+```
+
+The surveys in the table below each miss one of the conditions. They are held to no bar: the
+table says what the estimate does.
+
+```{r table-hard, echo = FALSE}
+knitr::kable(
+  table_of(hard), col.names = head_of, align = "lrrrrrlr",
+  caption = paste0("The other surveys tried, over ", reps, " simulated surveys each.")
+)
+```
+
+**Fewer units of the same community.** At `r units_of("sixty")` units a survey observes
+`r sp(sixty$observed)` species on average and the estimate adds about
+`r round(sixty$mean - sixty$observed)` more, which leaves it at `r sp(sixty$mean)` where the
+truth is `r sixty$truth`. The `r number_words[sum(camera == min(camera))]` rarest species are
+each detected in one unit in `r round(1 / min(camera))`, and a survey of
+`r units_of("sixty")` units has no trace of most of them. At `r units_of("few_units")` units the
+estimate is half the community, and `r pct(flag("few_units"))` of fits fail a check; the ones
+that pass are further off. At `r units_of("one_fifty")` and `r units_of("four_hundred")` units
+the estimate meets the bars: they are outside the conditions only because the range was read
+with room to spare.
+
+**Many rare species.** Here the example's
+`r number_words[sum(spreads$many_rare > min(spreads$many_rare))]` most detected species are
+joined by `r sum(spreads$many_rare == min(spreads$many_rare))` that are each detected in one
+unit in `r round(1 / min(spreads$many_rare))`. At `r units_of("many_rare")` units the estimate averages `r sp(rare$mean)` species of
+`r rare$truth`, and the interval holds the truth in `r pct(rare$coverage)` of surveys. The
+estimated sample coverage is `r pct(row("many_rare", cov)$mean, 1)`, and it is right: the ten
+common species make nearly every detection. A high sample coverage says most detections
+belong to species already found. It does not say most species were found. At
+`r units_of("many_rare_400")` units the estimate averages `r sp(rare_400$mean)`: too many.
+The rare species are now found once often and twice seldom, and the estimate divides by a
+count that is often 1.
+
+**A longer tail.** The second camera-trap survey's community has `r second$truth` species,
+`r sum(spreads$camera_62 == min(spreads$camera_62))` of them detected in about one unit in
+`r say(round(1 / min(spreads$camera_62)))`. At `r units_of("second_survey")` units the
+estimate averages `r sp(second$mean)`, and `r pct(flag("second_survey"), 1)` of fits fail a
+check.
+
+**The same sites visited again.** With `r f$repeat_visits$sites` sites visited
+`r f$repeat_visits$visits` times each, the estimate is as close as with
+`r say(units_of("repeat_visits"))` sites visited once: nearly every species is at one or more
+of `r f$repeat_visits$sites` sites. With `r f$repeat_few$sites` sites it is not.
+`r sp(visits_few$at_sites)` of the `r visits_few$truth` species are expected at one or more of
+them, and the estimates average `r sp(visits_few$mean)`: above the species at the sites, and
+well below the community. Visiting again finds the species that are there and tells nothing of
+the species that are somewhere else. The coverage estimate runs
+`r sprintf("%.1f", 100 * row("repeat_few", cov)$bias)` percentage points high here, its
+largest miss in the table.
+
+**Every species detected alike.** With `r f$even$sites` units and every species detected in
+`r pct(spreads$even[1])` of them, the estimate is close and `r pct(flag("even", "coverage"))` of fits fail the
+coverage check: with no common species, the species still missing carry a real share of the
+detections. This is the one kind of survey where the check fails often, and the estimate holds
+there.
+
+### What was not tried?
+
+Four things. No survey here has units of different sizes, such as cameras left out for
+different lengths of time. None has species mistaken for one another. None has a community
+that changes while the survey runs. And every community has 30 or 62 species: nothing here
+says how the estimate does for a community of five, or of five hundred.
+
+## Data and software
+
+- **Data.** Every survey in this article is simulated by `pk_sim_richness()`. The shares of
+  units each species is detected in are those of two published camera-trap surveys. The
+  simulation results were built on `r substr(b$built$date, 1, 10)`.
+- **Software.** The R package `peek` [@peek], which computes both estimates with `iNEXT`
+  `r b$built$inext` [@iNEXT; @hsieh2016INEXTPackage] and, for the figures,
+  [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2]. The package's tests hold `iNEXT`'s
+  numbers to the formulas of the papers, worked by hand.
+
+To cite `peek`:
+
+```{r citation, echo = FALSE, comment = ""}
+print(citation("peek"), style = "text")
+```
+
+## References
+
+::: {#refs}
+:::

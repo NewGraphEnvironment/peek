@@ -33,9 +33,15 @@ literature <- c(
   chao1987EstimatingPopulation = "10.2307/2531532",
   ridout2009EstimatingOverlap = "10.1198/jabes.2009.08038",
   taylor2008AutomaticBandwidth = "10.1016/j.csda.2007.11.003",
-  gelman2013BayesianData = "10.1201/b16018"
+  gelman2013BayesianData = "10.1201/b16018",
+  colwell2012ModelsEstimators = "10.1093/jpe/rtr044",
+  chao2014RarefactionExtrapolation = "10.1890/13-0133.1",
+  hsieh2016INEXTPackage = "10.1111/2041-210X.12613"
 )
-articles <- c("vignettes/occupancy.Rmd", "vignettes/multiscale.Rmd", "vignettes/removal.Rmd", "vignettes/overlap.Rmd")
+articles <- c(
+  "vignettes/occupancy.Rmd", "vignettes/multiscale.Rmd", "vignettes/removal.Rmd", "vignettes/overlap.Rmd",
+  "vignettes/richness.Rmd"
+)
 
 # every @key in an article's prose, read by the package's own reader, which the article uses
 # when it builds to check itself against the .bib this script writes
