@@ -52,8 +52,8 @@ richness_expected <- function(shares, n_site, n_visit = 1) {
 }
 
 # The range run (peek#14, decision 19; owner, 2026-11-23). iNEXT's interval for richness held
-# the truth less often the more units a survey had, and the estimate is no lower bound from
-# about 150 units, so the bound's bar first written for it could not hold. Richness is held
+# the truth in as few as 61% of surveys, and the estimate is no lower bound from about 150
+# units, so the bound's bar first written for it could not hold. Richness is held
 # to the bar a count is held to, with an interval that starts at the species observed, on a
 # range of sizes chosen by a run whose spreads, sizes and rule were shown to the owner and
 # written, here and in the plan, before it was made (planning/, issue 14).

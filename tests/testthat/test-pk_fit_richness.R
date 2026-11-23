@@ -1,9 +1,9 @@
 # The estimators written out here from the papers, so the tests do not read iNEXT's code or
 # the package's. Colwell et al. (2012), eq. 21 and 22: the species observed, plus the species
 # seen once squared over twice those seen twice, by (T - 1) / T for T units; and where none
-# was seen twice, the species seen once times one fewer, over 2. Chao (1987): the variance,
-# with the same factor on each term, and (eq. 12) an interval that takes the species not seen
-# as log-normal. A fit keeps that interval's upper end and starts its own at the species
+# was seen twice, the species seen once times one fewer, over 2. Chao (1987): the variance of
+# the first form, with the same factor on each term, and (eq. 12) an interval that takes the
+# species not seen as log-normal. The second form's variance is iNEXT's, from its source. A fit keeps that interval's upper end and starts its own at the species
 # observed (peek#14, decision 19). Chao et al. (2014), table 2: the sample coverage of T units.
 # Where no species is detected in exactly one unit, or one is and none in exactly two, iNEXT's
 # standard error and upper end are in none of those papers: they are written out below from
@@ -24,7 +24,9 @@ chao2_by_hand <- function(y, level = 0.95) {
     variance <- n$twice * (k * r^2 / 2 + k^2 * r^3 + k^2 * r^4 / 4)
   } else if (n$once > 1) {
     unseen <- k * n$once * (n$once - 1) / 2
-    variance <- NA_real_
+    # this form's variance is in none of the papers read: it is iNEXT 3.0.2's, from its source
+    variance <- k * n$once * (n$once - 1) / 2 + k^2 * n$once * (2 * n$once - 1)^2 / 4 -
+      k^2 * n$once^4 / 4 / (n$observed + unseen)
   } else {
     return(c(estimate = n$observed, se = NA_real_, lower = NA_real_, upper = NA_real_))
   }
@@ -131,7 +133,11 @@ test_that("richness is the papers' estimator, in each of its three forms", {
   y <- detected_in(c(1, 1, 1, 4, 6, 10), 20)
   est <- pk_fit_richness(y)$estimates[1, ]
   expect_equal(est$estimate, 6 + 19 / 20 * 3, tolerance = 1e-4)
-  expect_equal(est$estimate, chao2_by_hand(y)[["estimate"]], tolerance = 1e-4)
+  by_hand <- chao2_by_hand(y)
+  expect_equal(est$estimate, by_hand[["estimate"]], tolerance = 1e-4)
+  # its standard error and upper end, by iNEXT's own variance for this form
+  expect_equal(est$se, by_hand[["se"]], tolerance = 1e-3)
+  expect_equal(est$upper, by_hand[["upper"]], tolerance = 1e-4)
   expect_identical(est$lower, 6)
   expect_gt(est$upper, est$estimate)
 

@@ -37,8 +37,7 @@
 #' iNEXT gives, which takes the species not observed as log-normal (Chao 1987). The lower end
 #' is iNEXT's only where its estimate adds no species to those observed. Where it adds some,
 #' iNEXT's interval starts above the species observed, so a survey that has found every
-#' species, with some still detected in a single unit, gets an interval that is wholly above
-#' the truth. Over simulated surveys of one community iNEXT's interval held the truth in 61 to
+#' species gets an interval that is wholly above the truth. Over simulated surveys of one community iNEXT's interval held the truth in 61 to
 #' 91% of surveys, by the number of units a survey had, where the interval reported here held
 #' it in 86 to 97% (`vignette("richness")`). iNEXT rounds richness, its standard error and its
 #' upper end to 3 decimals.
@@ -69,10 +68,10 @@
 #' high coverage does not say most species were found: coverage counts detections, and rare
 #' species have few to count. `seen_twice` counts the species detected in exactly two units,
 #' and fails where there is none and two or more species were detected in exactly one: the
-#' estimate then uses its second form and rests on the species detected once alone. With no
-#' species detected in exactly one unit, or one, the estimate is the count observed, and the
-#' row passes: that is what a survey with nothing left to find looks like, and no check here
-#' can tell it from one that missed every rare species. The convergence rows and the
+#' estimate then uses its second form and rests on the species detected once alone. Where the
+#' estimate adds no species to those observed (none detected in exactly one unit, or one and
+#' none in exactly two), the row passes: that is what a survey with nothing left to find looks
+#' like, and no check here can tell it from one that missed every rare species. The convergence rows and the
 #' goodness-of-fit row are there and not run, and each says why. There is no boundary row:
 #' the estimate is computed from the data with no search that could stop at a boundary.
 #'

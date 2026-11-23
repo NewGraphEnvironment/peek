@@ -62,12 +62,12 @@ bib_crossref <- function(key, doi) {
   authors <- vapply(m[["author"]], function(a) paste0(a[["family"]], ", ", a[["given"]]), "")
   # Crossref lists some works with an author whose names are both empty (Royle 2004)
   authors <- authors[nzchar(trimws(sub(",", "", authors, fixed = TRUE)))]
+  title <- gsub("\\s+", " ", gsub("<[^>]+>", "", m[["title"]][[1]]))
   # Crossref sets each tag on lines of its own, a whole word ("environmental\n <scp>DNA</scp>\n
-  # presence") or a word's first letter ("(\n <scp>H</scp>\n ill numbers)"). A tag of one letter
-  # is the second: the break after it goes, so the word comes back whole, and so does a space
-  # left inside an opening bracket.
-  title <- gsub("(<[a-z]+>[A-Za-z]</[a-z]+>)\\s+", "\\1", m[["title"]][[1]])
-  title <- gsub("\\(\\s+", "(", gsub("\\s+", " ", gsub("<[^>]+>", "", title)))
+  # presence") or a word's first letter ("(\n <scp>H</scp>\n ill numbers)"), and the two cannot
+  # be told apart by their shape: a one-letter tag is also how a title sets a symbol. So the one
+  # title that comes back broken is named, as the two authors below are.
+  title <- sub("( H ill numbers)", "(Hill numbers)", title, fixed = TRUE)
   # Crossref holds some titles and names in capitals
   if (identical(title, toupper(title))) title <- tools::toTitleCase(tolower(title))
   authors <- vapply(authors, function(a) if (identical(a, toupper(a))) tools::toTitleCase(tolower(a)) else a, "")

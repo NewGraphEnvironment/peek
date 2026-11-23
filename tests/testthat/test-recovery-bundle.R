@@ -394,6 +394,8 @@ test_that("the range bundle's choice is of its own rows, and the package's rule 
   expect_false(anyNA(theirs))
   expect_equal(theirs$holds_own_mcse, sqrt(theirs$holds_own * (1 - theirs$holds_own) / theirs$reps))
   expect_true(all(theirs$holds_own + 2 * theirs$holds_own_mcse < bundle$bar[["coverage"]]))
+  # "about three times in four", as the help page has it: each size within a tenth of that
+  expect_true(all(abs(theirs$holds_own - 0.75) < 0.1))
   # the spread that chooses is outside at the first sizes the issue named: why a range was set
   expect_false(rows$inside[rows$spread == facts$chooses & rows$size == 60])
   # and the size below the floor is outside, or the floor would be lower

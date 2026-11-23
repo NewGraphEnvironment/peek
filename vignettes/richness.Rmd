@@ -656,11 +656,10 @@ stopifnot(
 `iNEXT`'s interval for richness takes the number of species not observed as uncertain and adds
 it to the number observed. Wherever the estimate adds species, the interval's lower end is
 above the species observed. For a survey that has missed many species that is reasonable. For
-one that has found them all, and still has species detected in a single unit, the estimate is
-above the truth and so is the whole interval. That is commonest at the sizes in the middle.
-With few units a survey has not found every species. With very many, no species is left
-detected in a single unit, the estimate adds nothing, and `iNEXT`'s interval starts at the
-species observed as the fit's does. The last column but one of the table above shows it:
+one that has found them all, the estimate is then above the truth and so is the whole
+interval. That is commonest at the sizes in the middle. With few units a survey has not found
+every species. With very many, the estimate more often adds nothing, and `iNEXT`'s interval
+then starts at the species observed as the fit's does. The last column but one of the table above shows it:
 `iNEXT`'s interval holds the truth in `r pct(max(cam$cover_inext), 1)` of surveys at its best,
 and in `r pct(worst_theirs$cover_inext, 1)` at `r say(worst_theirs$size)` units, where the
 interval that starts at the species observed holds it in
@@ -675,6 +674,14 @@ stopifnot(
   nrow(th) == 3, all(th$spread == rg$facts$chooses), all(th$holds_own < 0.85),
   all(th$holds_own + 2 * th$holds_own_mcse < bar_cover), all(th$holds_expected > th$holds_own),
   length(unique(th$reps)) == 1, length(unique(th$resamples)) == 1
+)
+# how far the coverage estimate's mean is from the surveys' own, as a bound: the largest gap in
+# either run of this community, in percentage points, rounded up to a tenth
+same_community <- cov[vapply(cov$design, function(d) f[[d]]$spread == "camera" && f[[d]]$visits == 1, TRUE), ]
+gap_bound <- ceiling(1000 * max(cam$gap, abs(same_community$bias))) / 10
+stopifnot(
+  nrow(same_community) == 7, 100 * max(cam$gap) <= gap_bound, 100 * max(abs(same_community$bias)) <= gap_bound,
+  gap_bound <= 0.2
 )
 ```
 
@@ -707,8 +714,8 @@ knitr::kable(
 ```
 
 A reader asks how complete their survey is, not how complete surveys like it are on average.
-So the fit reports the estimate, which lands within `r sprintf("%.2f", 100 * max(cam$gap))`
-percentage points of the surveys' own coverage on average at every size, and no interval.
+So the fit reports the estimate, which lands within `r sprintf("%.1f", gap_bound)` percentage
+points of the surveys' own coverage on average at every size, and no interval.
 
 ## Where does it break?
 
@@ -798,13 +805,22 @@ says how the estimate does for a community of five, or of five hundred.
 
 ## Data and software
 
-- **Data.** Every survey in this article is simulated by `pk_sim_richness()`. The shares of
-  units each species is detected in are those of two published camera-trap surveys. The
-  simulation results were built on `r substr(b$built$date, 1, 10)`.
+```{r data-guards, include = FALSE}
+real_spread <- vapply(f, function(x) x$spread %in% c("camera", "camera_62"), logical(1))
+stopifnot(sum(real_spread) == 10, length(real_spread) == 13, identical(spreads$many_rare[1:10], camera[1:10]))
+```
+
+- **Data.** Every survey in this article is simulated by `pk_sim_richness()`. In
+  `r number_words[sum(real_spread)]` of the `r number_words[length(real_spread)]` kinds of
+  survey the shares of units each species is detected in are those of two published
+  camera-trap surveys; the other `r number_words[sum(!real_spread)]` are built from the first
+  of them or set by hand, as "Where does it break?" says. The simulation results were built on
+  `r substr(b$built$date, 1, 10)`.
 - **Software.** The R package `peek` [@peek], which computes both estimates with `iNEXT`
   `r b$built$inext` [@iNEXT; @hsieh2016INEXTPackage] and, for the figures,
-  [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2]. The package's tests hold `iNEXT`'s
-  numbers to the formulas of the papers, worked by hand.
+  [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2]. The package's tests work the estimate
+  of richness, in each of its forms, and the sample coverage by hand from the papers'
+  formulas, and hold `iNEXT`'s numbers to them.
 
 To cite `peek`:
 

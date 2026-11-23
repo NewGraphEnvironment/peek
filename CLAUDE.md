@@ -24,7 +24,8 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   Richness and sample coverage (peek#14), as `pk_sim_richness()` and `pk_fit_richness()`, is
   the second fit that wraps a package, iNEXT, and the first to set part of what its package
   reports aside on a measurement: richness's interval starts at the species observed, where
-  iNEXT's starts above them, and sample coverage has no interval. The range of sizes it is held
+  iNEXT's starts above them wherever its estimate adds species, and sample coverage has no
+  interval. The range of sizes it is held
   to was chosen by a rule the owner approved before its run.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The rest is
   in this repo's open issues: the readers, report
@@ -300,7 +301,7 @@ What peek#14 added (2026-11-23):
   reports none. Say which truth a number is held against where the two differ.
 - **A number a help page or an article quotes has a producer, a prototype's included.** The two
   measurements above first lived in a scratch prototype; `data-raw/richness_range.R` now makes
-  both, and its bundle test holds what the help page says of them.
+  both, and its bundle test holds the numbers the help page gives for each.
 - **Run a check over the easy end of the range before fixing its rule.** Two rows of the
   sample check failed on the best surveys, where nothing is left to find and so no species is
   seen once or twice. The range run, which reached 2,000 units, showed it; the designs first
