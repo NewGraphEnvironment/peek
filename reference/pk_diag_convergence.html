@@ -25,6 +25,7 @@ pin an estimate down."><meta property="og:image" content="https://newgraphenviro
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/multiscale.html">Occupancy from Samples and Replicates</a></li>
     <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
+    <li><a class="dropdown-item" href="../articles/overlap.html">Activity Overlap from Detection Times</a></li>
     <li><a class="dropdown-item" href="../articles/removal.html">Abundance from Removal Passes</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -77,7 +78,9 @@ estimates. It must be above <code>1e-6</code>. At or below that, the likelihood 
 direction, and a standard error on the logit scale would be in the hundreds or more.</p></li>
 <li><p><code>standard_errors</code>: the number of coefficients whose standard error is missing or not
 finite, which must be 0.</p></li>
-</ul></div>
+</ul><p>A fit that searched for nothing has no optimiser to check: <code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code> computes its
+estimate from the data directly. Its three rows are there, not run, and each <code>note</code> says why.</p>
+    </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="pk_diag_boundary.html">pk_diag_boundary()</a></code>, <code><a href="pk_diag_sample.html">pk_diag_sample()</a></code>, <code><a href="pk_diag_gof.html">pk_diag_gof()</a></code></p></div>

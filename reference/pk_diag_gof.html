@@ -31,6 +31,7 @@ that are not independent, a state that changed during the survey."><meta propert
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/multiscale.html">Occupancy from Samples and Replicates</a></li>
     <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
+    <li><a class="dropdown-item" href="../articles/overlap.html">Activity Overlap from Detection Times</a></li>
     <li><a class="dropdown-item" href="../articles/removal.html">Abundance from Removal Passes</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -96,6 +97,9 @@ simulated surveys; a value well above 1 is overdispersion.</p>
 <p>For a multi-scale fit the statistic is a chi-square of the same kind, one level down: the
 observed and expected number of samples with none, one, two and so on of their replicates
 positive, among samples with the same number of replicates run.</p>
+<p>An overlap fit (<code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code>) has no model of the detections behind it, so there is no
+survey to simulate from it: its row is not run at any <code>nsim</code>, and says why, or at <code>nsim = 0</code>
+that none was asked for.</p>
 <p>The check has little power to see some failures. Simulation shows that a state that
 changes between visits can pass it (see the occupancy article), so passing is not proof
 that the model's assumptions hold.</p>

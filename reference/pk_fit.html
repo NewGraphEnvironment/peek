@@ -23,6 +23,7 @@ are parts of it, so there is nothing more to call to read a result:"><meta prope
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/multiscale.html">Occupancy from Samples and Replicates</a></li>
     <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
+    <li><a class="dropdown-item" href="../articles/overlap.html">Activity Overlap from Detection Times</a></li>
     <li><a class="dropdown-item" href="../articles/removal.html">Abundance from Removal Passes</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -104,14 +105,19 @@ run is a row that says so. A pass means the check did not flag the fit against i
 It does not say an estimate is sound: a survey too small for the model can pass every
 check and still give an estimate that runs high.</p></li>
 <li><p><code>fit$loglik</code> and <code>fit$aic</code>: the log-likelihood and Akaike's information criterion, for
-comparing fits of different formulas to the same data.</p></li>
+comparing fits of different formulas to the same data. A fit with no likelihood, such as
+<code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code>'s, has <code>NA</code> for both.</p></li>
 <li><p><code>fit$states</code>: a list with one table for each state the model cannot see and sums out,
 such as whether a site holds the species. A table has one row per unit, with the
 probability of the state given that unit's data (<code>estimate</code>) and its <code>se</code>, <code>lower</code> and
 <code>upper</code>. A unit whose data settle its state has 1, with no uncertainty. Each model's page
 says which tables it has.</p></li>
-</ul><p><code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns the same kind of table for covariate values you choose.</p>
-<p>Intervals are Wald intervals taken on the logit scale, so they stay inside 0 and 1. A
+</ul><p><code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns the same kind of table for covariate values you choose, for a parameter
+that has a formula. A fit with none, such as <code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code>'s, has nothing to predict,
+and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> says so.</p>
+<p>The interval of a probability fitted by likelihood is a Wald interval taken on the logit
+scale, so it stays inside 0 and 1; a model that takes an interval another way says so on
+its own page. A
 standard error that could not be computed gives an estimate with no interval. So does an
 estimate the boundary check flags (<code><a href="pk_diag_boundary.html">pk_diag_boundary()</a></code>): it comes back with <code>NA</code> for <code>se</code>,
 <code>lower</code> and <code>upper</code>, in <code>fit$estimates</code> and from <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, because what a fit returns at

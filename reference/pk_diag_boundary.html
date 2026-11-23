@@ -27,6 +27,7 @@ its search stopped, not a measurement, and this check flags it."><meta property=
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/multiscale.html">Occupancy from Samples and Replicates</a></li>
     <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
+    <li><a class="dropdown-item" href="../articles/overlap.html">Activity Overlap from Detection Times</a></li>
     <li><a class="dropdown-item" href="../articles/removal.html">Abundance from Removal Passes</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -71,15 +72,18 @@ its search stopped, not a measurement, and this check flags it.</p>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame with one <code>boundary</code> row per parameter, then one <code>boundary_fitted</code> row
-per parameter with a covariate, and the columns of <code>fit$diagnostics</code>: <code>check</code>,
-<code>parameter</code>, <code>value</code>, <code>limit</code>, <code>pass</code> and <code>note</code>.</p>
+    <p>A data frame with one <code>boundary</code> row per parameter that has a design, then one
+<code>boundary_fitted</code> row per parameter with a covariate, and the columns of
+<code>fit$diagnostics</code>: <code>check</code>, <code>parameter</code>, <code>value</code>, <code>limit</code>, <code>pass</code> and <code>note</code>. It has no
+rows for a fit with no such parameter.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The check has two kinds of row:</p><ul><li><p><code>boundary</code>, one per probability in <code>fit$estimates</code>: a row whose parameter has a design,
-which in every model so far is each row but abundance. The value is the estimate's
-distance to the nearer of 0 and 1, and the row fails when that is below <code>distance</code>.</p></li>
+    <p>The check has two kinds of row:</p><ul><li><p><code>boundary</code>, one per probability in <code>fit$estimates</code> that a search could have stopped at: a
+row whose parameter has a design. Abundance has none, and neither has the overlap of
+<code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code>, which is computed from the data with no search, so a fit of that kind
+has no row here. The value is the estimate's distance to the nearer of 0 and 1, and the
+row fails when that is below <code>distance</code>.</p></li>
 <li><p><code>boundary_fitted</code>, one per parameter whose formula has a covariate. It reads every fitted
 value of the parameter: each site's occupancy, each visit's detection. Among those within
 <code>distance</code> of 0 or 1, the value is the smallest ratio of the fitted logit to its standard
