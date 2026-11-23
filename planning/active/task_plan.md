@@ -328,8 +328,9 @@ the bar goes to the owner with its numbers; no limit moves.
 - [x] `tests/testthat/test-recovery-bundle.R` holds the richness bundle, and the range bundle
       as it holds overlap's smoothing; iNEXT's version in `built`; `recovery_tables.R`;
       `recovery_run-merge.R`.
-- [ ] `data-raw/recovery_run.R richness` at 20 surveys in a throwaway clone, to show it finds
-      richness's functions by name; a branch it needs is named here.
+- [x] `data-raw/recovery_run.R richness` at 20 surveys in a throwaway clone, to show it finds
+      richness's functions by name; a branch it needs is named here. (Run at 200, where the
+      bar is not a coin toss: 17 s, every standard design inside, no branch needed.)
 
 ## Phase 4: Mutation rows, run by id
 
