@@ -210,7 +210,7 @@ run measures, well inside its margin.
 - [x] `R/pk_fit_richness.R` with `diag_sample.pk_richness` and `gof_skip.pk_richness`;
       `?pk_diag_sample` and `?pk_fit` say what a richness fit has; iNEXT in `Suggests`;
       `devtools::document()`. (As first planned, with iNEXT's intervals: `98996f9`.)
-- [ ] The fit after the prototype (decisions 19 to 21), tests red first: richness's interval
+- [x] The fit after the prototype (decisions 19 to 21), tests red first: richness's interval
       from the species observed to iNEXT's upper end; coverage from `estimateD()` with no
       interval; `nboot` gone.
 

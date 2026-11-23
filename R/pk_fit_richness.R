@@ -25,24 +25,26 @@
 #' visits to the same sites are not such units: a species absent from every site visited is
 #' never detected, however many visits are made.
 #'
-#' Chao (1987) derives the estimate as a lower bound: a count the community is expected to
-#' hold at least, close to the truth where the species missed are about as hard to detect as
-#' those detected once or twice, and below it where some are much harder. Read it as "at
-#' least this many".
+#' Chao (1987) derives the estimate as a lower bound: close to the truth where the species
+#' missed are about as hard to detect as those detected once or twice, and below it where
+#' some are much harder. It is not a bound in every survey, or on average in every design:
+#' where few species are detected in exactly two units it can run above the truth.
 #'
-#' # The intervals
+#' # The interval, and what has none
 #'
-#' `fit$estimates` has two rows. `richness` has iNEXT's standard error and interval: the
-#' species not observed are taken as log-normal (Chao 1987), so the interval starts at or
-#' above the count observed and reaches further above the estimate than below it. `coverage`
-#' has the interval of `iNEXT::iNEXT()`, from `nboot` bootstrap surveys drawn from the
-#' community iNEXT estimates: the estimate plus and minus the normal quantile times their
-#' standard deviation, kept inside 0 and 1. iNEXT returns the interval and no standard error,
-#' so `se` is read back from the lower end. `nboot = 0` gives coverage with no interval. The
-#' draws use R's random number generator, so call [set.seed()] first for an interval that can
-#' be reproduced. iNEXT rounds richness, its standard error and its interval to 3 decimals.
-#' Where no species was detected in exactly one unit, iNEXT's variance for richness can come
-#' out below zero; richness then has its estimate and no standard error or interval.
+#' `fit$estimates` has two rows. `richness` has iNEXT's standard error and an interval that
+#' runs from the species observed, since the community holds at least those, to the upper end
+#' iNEXT gives, which takes the species not observed as log-normal (Chao 1987). The lower end
+#' is not iNEXT's. Its interval starts above the species observed, so a survey that has found
+#' every species, with one still detected in a single unit, gets an interval that cannot hold
+#' the truth: over simulated surveys it held the truth less often the more units a survey had
+#' (`vignette("richness")`). iNEXT rounds richness, its standard error and its upper end to 3
+#' decimals. Where no species was detected in exactly one unit, iNEXT's variance for richness
+#' can come out below zero; richness then has its estimate and no standard error or interval.
+#'
+#' `coverage` is an estimate with no standard error and no interval. iNEXT offers one by
+#' bootstrap, built for the coverage surveys like this one have on average; over simulated
+#' surveys it held a survey's own coverage about three times in four, so it is not reported.
 #'
 #' # What kind of estimate this is
 #'
@@ -68,14 +70,11 @@
 #'   species and one column per unit, 1 where the unit detected the species. At least two
 #'   units, at least one detection, and no missing value. A species with no detection is not a
 #'   species observed, so a row of zeros changes nothing.
-#' @param level The level of both intervals. Default 0.95.
-#' @param nboot Number of bootstrap surveys for the interval of the sample coverage. Default
-#'   50, which is iNEXT's. 0 gives coverage with no standard error or interval; richness's
-#'   interval does not use them.
+#' @param level The level of richness's interval. Default 0.95.
 #'
 #' @return A fit of class `pk_fit` (see [pk_fit]). `fit$estimates` has the rows `richness`, a
-#'   count of species, and `coverage`, a share from 0 to 1. `fit$n` has the species observed,
-#'   the units, the detections (`incidences`) and the bootstrap surveys. `fit$fitted$incidences`
+#'   count of species, and `coverage`, a share from 0 to 1 with no interval. `fit$n` has the
+#'   species observed, the units and the detections (`incidences`). `fit$fitted$incidences`
 #'   is the number of units each observed species was detected in, named where `y` has row
 #'   names, and `fit$fitted$once` and `fit$fitted$twice` the species detected in exactly one
 #'   unit and in exactly two.
@@ -113,18 +112,12 @@
 #'
 #' # the species detected in exactly one station, and in exactly two
 #' fit$fitted[c("once", "twice")]
-pk_fit_richness <- function(y, level = 0.95, nboot = 50) {
+pk_fit_richness <- function(y, level = 0.95) {
   chk::chk_number(level)
   chk::chk_range(level, c(0, 1), inclusive = FALSE)
-  chk::chk_whole_number(nboot)
-  chk::chk_gte(nboot)
-  chk::chk_lte(nboot, .Machine$integer.max)
-  nboot <- as.integer(round(nboot))
-  # the interval is built on the standard deviation of the bootstrap surveys' coverage
-  if (nboot == 1L) chk::abort_chk("`nboot` must be 0, or at least 2 for an interval, not 1.")
   check_backend("iNEXT")
   y <- richness_incidence(y)
-  core <- richness_core(y, level, nboot)
+  core <- richness_core(y, level)
   fit <- new_pk_fit(
     model = "richness",
     backend = c(package = "iNEXT", version = as.character(utils::packageVersion("iNEXT"))),
@@ -134,10 +127,7 @@ pk_fit_richness <- function(y, level = 0.95, nboot = 50) {
       lower = numeric(), upper = numeric()
     ),
     vcov = NULL, loglik = NA_real_, aic = NA_real_,
-    n = c(
-      species = length(core$fitted$incidences), units = ncol(y), incidences = sum(core$fitted$incidences),
-      resamples = nboot
-    ),
+    n = c(species = length(core$fitted$incidences), units = ncol(y), incidences = sum(core$fitted$incidences)),
     level = level,
     convergence = list(none = "the estimate is computed from the data, with no likelihood to maximise"),
     designs = list(), fitted = core$fitted, data = list(y = y)
@@ -171,10 +161,19 @@ richness_incidence <- function(y) {
 # the estimator is from, so they are ours, written at the plan gate before any fit.
 richness_floor <- c(coverage = 0.9, seen_once = 1, seen_twice = 1)
 
-# The estimates and the parts of a fit, each from iNEXT. A survey goes to iNEXT as its
-# incidence frequencies: the number of units, then the number of units each observed species
-# was detected in.
-richness_core <- function(y, level, nboot) {
+# The estimates and the parts of a fit, each from iNEXT but for the lower end of richness's
+# interval. A survey goes to iNEXT as its incidence frequencies: the number of units, then
+# the number of units each observed species was detected in.
+#
+# Richness's interval runs from the species observed to iNEXT's upper end (peek#14, decision
+# 19). iNEXT's own lower end is above the species observed, so it cannot hold a truth the
+# survey has reached. With no upper end there is no interval: the species observed alone
+# would read as one.
+#
+# Coverage has no interval (decision 20): iNEXT's, from `iNEXT::iNEXT()`, held a survey's own
+# coverage in about three surveys in four. Its estimate is `estimateD()`'s at the units
+# surveyed, with no resamples, which is not rounded as `DataInfo()`'s is.
+richness_core <- function(y, level) {
   seen <- rowSums(y)
   incidences <- seen[seen > 0]
   storage.mode(incidences) <- "integer"
@@ -182,38 +181,19 @@ richness_core <- function(y, level, nboot) {
   # iNEXT warns of the square root of a variance below 0; the row below says what that leaves
   chao <- suppressWarnings(iNEXT::ChaoRichness(freq, datatype = "incidence_freq", conf = level))
   info <- iNEXT::DataInfo(freq, datatype = "incidence_freq")
-  # the coverage at the units surveyed, with its interval where bootstrap surveys are asked for
-  curve <- iNEXT::iNEXT(
-    freq, q = 0, datatype = "incidence_freq", size = ncol(y), se = nboot > 0, conf = level,
-    nboot = max(nboot, 2L)
-  )$iNextEst$size_based
-  at <- curve[curve$Method == "Observed", , drop = FALSE]
-  coverage <- richness_coverage(at$SC[1], at$SC.LCL[1], at$SC.UCL[1], level)
-  estimates <- rbind(
-    data.frame(parameter = "richness", estimate = chao[[2]], se = chao[[3]], lower = chao[[4]], upper = chao[[5]]),
-    data.frame(parameter = "coverage", coverage)
+  at <- iNEXT::estimateD(freq, q = 0, datatype = "incidence_freq", base = "size", level = ncol(y), nboot = 0)
+  richness <- data.frame(
+    parameter = "richness", estimate = chao[[2]], se = chao[[3]], lower = as.numeric(chao[[1]]), upper = chao[[5]]
   )
-  rownames(estimates) <- NULL
-  # With no species detected in exactly one unit, iNEXT's variance can come out below 0, and
-  # its standard error and interval are then not numbers: the estimate has none.
-  for (k in interval_cols) estimates[[k]][!is.finite(estimates[[k]])] <- NA_real_
+  if (!is.finite(richness$se) || !is.finite(richness$upper)) richness <- no_interval(richness)
+  estimates <- rbind(
+    richness,
+    data.frame(parameter = "coverage", estimate = at$SC[1], se = NA_real_, lower = NA_real_, upper = NA_real_)
+  )
   list(
     estimates = estimates,
     fitted = list(incidences = incidences, once = as.integer(info$Q1), twice = as.integer(info$Q2))
   )
-}
-
-# Coverage's row, from what iNEXT returns: the estimate and the two ends of its interval. The
-# ends are the estimate plus and minus the normal quantile times a standard deviation, cut at
-# 0 and 1, so the standard error is read back from the lower end, and is not known where that
-# end was cut at 0. With no interval returned there is none.
-richness_coverage <- function(estimate, lower, upper, level) {
-  if (is.na(lower) || is.na(upper)) {
-    return(data.frame(estimate = estimate, se = NA_real_, lower = NA_real_, upper = NA_real_))
-  }
-  z <- stats::qnorm(1 - (1 - level) / 2)
-  se <- if (lower > 0) (estimate - lower) / z else NA_real_
-  data.frame(estimate = estimate, se = se, lower = lower, upper = upper)
 }
 
 #' @export

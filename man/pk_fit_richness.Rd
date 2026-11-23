@@ -4,7 +4,7 @@
 \alias{pk_fit_richness}
 \title{Estimate how many species a community holds, and how complete the survey is}
 \usage{
-pk_fit_richness(y, level = 0.95, nboot = 50)
+pk_fit_richness(y, level = 0.95)
 }
 \arguments{
 \item{y}{A species x units matrix of 0 and 1, or of \code{TRUE} and \code{FALSE}: one row per
@@ -12,16 +12,12 @@ species and one column per unit, 1 where the unit detected the species. At least
 units, at least one detection, and no missing value. A species with no detection is not a
 species observed, so a row of zeros changes nothing.}
 
-\item{level}{The level of both intervals. Default 0.95.}
-
-\item{nboot}{Number of bootstrap surveys for the interval of the sample coverage. Default
-50, which is iNEXT's. 0 gives coverage with no standard error or interval; richness's
-interval does not use them.}
+\item{level}{The level of richness's interval. Default 0.95.}
 }
 \value{
 A fit of class \code{pk_fit} (see \link{pk_fit}). \code{fit$estimates} has the rows \code{richness}, a
-count of species, and \code{coverage}, a share from 0 to 1. \code{fit$n} has the species observed,
-the units, the detections (\code{incidences}) and the bootstrap surveys. \code{fit$fitted$incidences}
+count of species, and \code{coverage}, a share from 0 to 1 with no interval. \code{fit$n} has the
+species observed, the units and the detections (\code{incidences}). \code{fit$fitted$incidences}
 is the number of units each observed species was detected in, named where \code{y} has row
 names, and \code{fit$fitted$once} and \code{fit$fitted$twice} the species detected in exactly one
 unit and in exactly two.
@@ -52,24 +48,26 @@ drawn at random and on its own, with one probability of detecting each species. 
 visits to the same sites are not such units: a species absent from every site visited is
 never detected, however many visits are made.
 
-Chao (1987) derives the estimate as a lower bound: a count the community is expected to
-hold at least, close to the truth where the species missed are about as hard to detect as
-those detected once or twice, and below it where some are much harder. Read it as "at
-least this many".
+Chao (1987) derives the estimate as a lower bound: close to the truth where the species
+missed are about as hard to detect as those detected once or twice, and below it where
+some are much harder. It is not a bound in every survey, or on average in every design:
+where few species are detected in exactly two units it can run above the truth.
 }
 
-\section{The intervals}{
-\code{fit$estimates} has two rows. \code{richness} has iNEXT's standard error and interval: the
-species not observed are taken as log-normal (Chao 1987), so the interval starts at or
-above the count observed and reaches further above the estimate than below it. \code{coverage}
-has the interval of \code{iNEXT::iNEXT()}, from \code{nboot} bootstrap surveys drawn from the
-community iNEXT estimates: the estimate plus and minus the normal quantile times their
-standard deviation, kept inside 0 and 1. iNEXT returns the interval and no standard error,
-so \code{se} is read back from the lower end. \code{nboot = 0} gives coverage with no interval. The
-draws use R's random number generator, so call \code{\link[=set.seed]{set.seed()}} first for an interval that can
-be reproduced. iNEXT rounds richness, its standard error and its interval to 3 decimals.
-Where no species was detected in exactly one unit, iNEXT's variance for richness can come
-out below zero; richness then has its estimate and no standard error or interval.
+\section{The interval, and what has none}{
+\code{fit$estimates} has two rows. \code{richness} has iNEXT's standard error and an interval that
+runs from the species observed, since the community holds at least those, to the upper end
+iNEXT gives, which takes the species not observed as log-normal (Chao 1987). The lower end
+is not iNEXT's. Its interval starts above the species observed, so a survey that has found
+every species, with one still detected in a single unit, gets an interval that cannot hold
+the truth: over simulated surveys it held the truth less often the more units a survey had
+(\code{vignette("richness")}). iNEXT rounds richness, its standard error and its upper end to 3
+decimals. Where no species was detected in exactly one unit, iNEXT's variance for richness
+can come out below zero; richness then has its estimate and no standard error or interval.
+
+\code{coverage} is an estimate with no standard error and no interval. iNEXT offers one by
+bootstrap, built for the coverage surveys like this one have on average; over simulated
+surveys it held a survey's own coverage about three times in four, so it is not reported.
 }
 
 \section{What kind of estimate this is}{
