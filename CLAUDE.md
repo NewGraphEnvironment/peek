@@ -319,6 +319,15 @@ What peek#14 added (2026-11-23):
 - **Lint and render against an install of the branch in a scratch library**
   (`R_LIBS=<scratch>`): the copy of peek in the user library can be older than `main`, and
   `lintr` then reports names the branch did not add.
+- **A wrapped function with branches is described by one condition the code defines, written
+  once and reused** ("where its estimate adds species"). Three review rounds in a row found
+  the same overstatement one clause over, in the help page, the article, NEWS, this file and
+  a comment: grep for the phrase in every file before a round ends.
+- **A bound printed in prose is rounded up at the precision printed, and its guard holds the
+  printed value.** The article printed "within 0.02 percentage points" from a bound rounded
+  down, beside a guard five times looser.
+- **The logged-run scripts print iNEXT's version for every model,** so iNEXT 3.0.0 or later
+  is installed on the machine before any model's logged run, not only richness's.
 
 ### Size a plan to one reviewable pull request
 

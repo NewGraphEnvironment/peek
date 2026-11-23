@@ -97,3 +97,33 @@
   passing; `pkgdown::check_pkgdown()` finds no problems.
 - Owed here: the mutation table's paragraph, the second code check's end, the article sent
   to the owner as a page that opens on a phone.
+
+## For the final report (kept here so a compaction cannot lose it)
+
+- **A weakness of the interval, to tell the owner, not decided for them.** Where iNEXT's
+  estimate adds no species (none detected in exactly one unit, or one and none in exactly
+  two) the fit's upper end is iNEXT's own short normal one, kept because decision 19 says "to
+  iNEXT's upper end". Code review round 1 measured that branch as 0.022, 0.105 and 0.760 of
+  fits at `six_hundred`, `thousand` and `two_thousand` (1,000 surveys each, seed 20261129),
+  and among those fits whose survey had missed a species the interval held the truth in 0.18,
+  0.65 and 0.51. The bar still holds overall (0.9485 to 0.967). No `data-raw/` script
+  measures it, so the article states it without a number (`review-round1.md`).
+- **Not taken, the owner's alone:** a floor of 150 units (or 100 with no errors to spare);
+  the rule gave 600 because 400 is half a Monte Carlo error short (decision 25).
+- **Two defects in `data-raw/recovery_run-fits.R` older than the branch** were fixed and
+  shown by hand for richness only; overlap's outputs were not re-run through it.
+- **CI time:** the live richness file adds 78 s on the M1 Max; `R-CMD-check` took 35 to 58
+  minutes of a 90-minute limit before this branch. Read `devtools::check()`'s time here.
+- **Owed after the merge, each drafted and shown first:** (1) an issue in peeking moving
+  `wi_models.R` and the fish-detection course file from `iNEXT::iNEXT()` to
+  `pk_fit_richness()`: its units are site-years or site-seasons (repeat visits, taken as
+  independent), its sets have 565 and 1,255 units (the first just under the floor of 600),
+  `AsyEst`'s interval is symmetric and went below the observed count on a test survey (18.4
+  to 38.0 around 26 observed), and the fit reports no interval for coverage. (2) "Read
+  richness against Statistical Rethinking and BDA3" (as #39, #52, #56), adding `richness` to
+  the alignment check's `models`: no model fitted, an interval whose lower end was replaced
+  on a measurement, a range chosen by a rule on simulated results, coverage with no interval,
+  and the truth being the community, not the species at the sampled sites.
+- Agents spawned in this task: 6 (plan review, one web fetch, four review rounds), past the
+  working bound of five; round 4 is narrow, on the one commit that fixed round 3.
+
