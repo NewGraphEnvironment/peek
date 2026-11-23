@@ -61,6 +61,19 @@
 - `lintr::lint_package()` per file, linter and line against a worktree of `origin/main`, both
   resolved against an install of the branch in a scratch library: 8 on each side, the same
   set. The branch adds none.
-- `/code-check branch` round 1 spawned 2026-11-23T15:27Z.
+- `/code-check branch`: round 1 at `f24e4b7` (six findings, fixed in `af464b5`), round 2 at
+  `8b2998a` (six, two of them inside round 1's fixes, fixed in `220dc5d`), round 3 spawned
+  2026-11-23T16:32Z at `220dc5d` with the three mechanisms named and an enumeration asked
+  for. Two defects in `data-raw/recovery_run-fits.R` older than the branch were fixed on the
+  way and shown by hand in a scratch clone: its run mode reproduces the logged rows for
+  `sixty`, and its compare mode reads a fit with no likelihood.
+- The alignment check passes at `af464b5` with six citations renumbered
+  (`data-raw/logs/bayesian_alignment/20261123_i14_*`).
+- The rows added or changed after the first by-id run: 7 of 7 noticed at `8b2998a`.
 - The article is drafted against a provisional 2,000-survey bundle made in a scratch clone
-  (`821463e`), with the README and `CLAUDE.md`; it waits for the logged run's bundle.
+  (`821463e`), with the README, NEWS and `CLAUDE.md`; it waits for the logged run's bundle.
+- `origin/main` has not moved since the branch was cut (checked 16:32Z), so there is nothing
+  to merge.
+- The logged runs were launched on the M4 Max at `220dc5d` at 16:33Z, nine clones side by
+  side under `/tmp/peek-14-runs.*` there, while round 3 reads: if round 3 changes code under
+  `R/`, they are made again.
