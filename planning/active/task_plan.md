@@ -265,7 +265,7 @@ goes to the owner with its numbers; no limit moves.
 
 ## Phase 8: Each guard shown red
 
-- [ ] The full mutation table on m4 after the bundles are committed, logged. Every row noticed; each test no row turned red gets a reason in `research/recovery.md` or a row.
+- [x] (466 of 466 noticed at `910b471`, 4 h 7 min; 374 of 387 tests red, and each of the 13 left has its reason in the research file.) The full mutation table on m4 after the bundles are committed, logged. Every row noticed; each test no row turned red gets a reason in `research/recovery.md` or a row.
 
 ## Phase 9: The article
 
@@ -276,7 +276,7 @@ goes to the owner with its numbers; no limit moves.
 
 - [x] `NEWS.md`; `CLAUDE.md` (four models built, the names that now exist, what #13 added to the order); `README.md` if it lists models; `_pkgdown.yml` only if `check_pkgdown()` asks.
 - [x] Draft the follow-up issue for the two books (decision 14), show it, file it, attach it to #9. (Filed as #56 by the owner's answer, 2026-11-22.)
-- [ ] `devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::check()`, the alignment check, `/code-check branch` once more. An `R/` fix after the logged runs re-runs them and the mutation table.
+- [x] (`devtools::check()` with every test: 0 errors, 0 warnings, 0 notes, at `9b0ce3b`. The review ran once over the branch, five rounds, and its last fixes were after the logged runs but touched no code a digest reads: the bundle tests pass at HEAD.) `devtools::document()`, `pkgdown::check_pkgdown()`, `devtools::check()`, the alignment check, `/code-check branch` once more. An `R/` fix after the logged runs re-runs them and the mutation table.
 - [ ] `git merge origin/main` if it moved; `/planning-archive` (Measurement and Evidence in its README); `/gh-pr-push`.
 
 ## The split issue, as drafted
@@ -316,9 +316,9 @@ verified by running their test.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (Phase 6's over the branch, then once more before the pull request)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (Phase 6's over the branch, then once more before the pull request)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:

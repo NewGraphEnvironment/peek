@@ -1511,7 +1511,25 @@ another, has the same design at 0.908.
 
 ### Each guard shown red
 
-MUTATION_PARAGRAPH
+Activity overlap added 76 rows: 71 on its simulator, its estimator, the interval, its checks,
+its designs and the two rules that chose its smoothing and its interval, and 5 on what it added
+to every model's code (a fit with no optimiser, with no design, and with no goodness-of-fit
+check). At `910b471` on 2026-11-22 all 466 defects were noticed, in 4 hours 7 minutes on the
+Apple M4 Max (`data-raw/logs/recovery_run/20261122_i13_recovery_mutate_overlap.txt`), and 374
+of the suite's 387 tests turned red. Of the 13 that did not, ten are the kinds above: how a fit
+prints, the naming scheme (2), DESCRIPTION's tagline, five tests that the same seed gives the
+same result, and the comparison with `goccu()` at 23 samples, which is skipped. The other three
+are overlap's, for the same reasons: its two same-seed tests, the simulator's and the fit's,
+and how a fit with no design prints.
+
+The rows were run by id as they were written, before the long runs, and that found two things
+the full table would have found four hours later. One test, that a fit with no resamples has
+no interval, was turned red by no row, and got one (`ovl-interval-none`). And the row for the
+detections check planted its defect on species b's count alone, so species a's was held by
+nothing but the live runs; it got a test and a row of its own (`ovl-check-floor-a`, code
+review round 4). After the table, code review round 5 tightened one test, a turn of the clock,
+to 1 part in 100,000 on its survey; at `f212afe`, `ovl-delta1-upper` run by id still turns it
+red.
 
 ## What this does not show
 
