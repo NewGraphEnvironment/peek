@@ -328,6 +328,15 @@ What peek#14 added (2026-11-23):
   down, beside a guard five times looser.
 - **The logged-run scripts print iNEXT's version for every model,** so iNEXT 3.0.0 or later
   is installed on the machine before any model's logged run, not only richness's.
+- **An article's guard is held well inside what it measured, as a hard case is.** A guard
+  written in a review fix held at the logged seed by half a Monte Carlo error; the next
+  reviewer ran 24 seeds and it stopped the render at 6. Guard what holds at every seed tried.
+- **Search siblings with line breaks folded.** A sentence removed from the article lived on
+  in `research/recovery.md`, split across a line, where a grep for the phrase could not see
+  it. The research section's prose gets the same review round as the article's.
+- **The copy of an article sent for a phone read needs `img{max-width:100%}` added:** the
+  standalone page's figures overflow a narrow screen, where the site styles them itself.
+  Headless Chrome's window is no narrower than about 500 px, so a 390 px screenshot is a crop.
 
 ### Size a plan to one reviewable pull request
 

@@ -117,6 +117,29 @@
 - Agents in this task: 7 (plan review, one web fetch, five review rounds).
 - Running: the whole mutation table on the M4 Max at `115ab9c`, started 17:20Z.
 
+## Where the run stands, 2026-11-23 18:45Z
+
+- `main` moved at 18:08Z (the pull request for #8: `data-raw/public_scan.py`,
+  `research/public.md`, its archive). Merged in: no file under `R/`, no recovery source and
+  no bundle is touched, so the logged runs and the mutation table stand. `research/public.md`
+  counts what turns public at the flip; this branch adds an article, a help page and NEWS
+  text it did not count.
+- The review ended by enumeration after five rounds (`review-verdict.md`,
+  `review-enumeration.md`).
+- **Running:** the whole mutation table on the M4 Max, in a clone at `115ab9c` under
+  `/tmp/peek-14-mutate.1EfyMa` there (`mutate.log`, and `mutate.rc` when it ends), started
+  17:19:57Z; 113 of 536 rows at 18:41Z, so about 6.5 hours in all at that rate. Since
+  `115ab9c` only comments, roxygen, prose and one article guard changed.
+- **Left, in order:** (1) when `mutate.rc` is 0, copy `mutate.log` back with checksums into
+  `data-raw/logs/recovery_mutate/` under an `i14` name as its README says, read the list of
+  tests no row turned red, and give each a reason or a row; (2) replace "The whole table is
+  run on the Apple M4 Max ... its result is added here when it ends" in
+  `research/recovery.md`, "Each guard shown red", with the counts, and tick the box; (3)
+  remove the clone on the M4 Max in a command of its own; (4) run the verdict block again if
+  anything outside `planning/` was committed after it; (5) `/planning-archive`, its README
+  with `Measurement`, `Evidence` and `Owed`; (6) `/gh-pr-push`; (7) one report, with the
+  list below.
+
 ## For the final report (kept here so a compaction cannot lose it)
 
 - **A weakness of the interval, to tell the owner, not decided for them.** Where iNEXT's
