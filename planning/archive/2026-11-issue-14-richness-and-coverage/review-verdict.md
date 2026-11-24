@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 8
+rounds: 11
 inside-fix: yes
-reviewed: 1c6422fb0146ebafe3942f8f8e85f49794b00fff
-set: every claim in the mutation comment, the two richness rows and the Each guard shown red paragraphs (planning/active/review-round8.md, 14 rows) after rounds 6 to 8 over fe53349..HEAD
+reviewed: f7b306eec59b81b3d30789cc291efff268a4fbb7
+set: every claim round 11's fixes changed, 6 rows, and the reach of its mechanism by search (planning/archive/2026-11-issue-14-richness-and-coverage/review-enumeration-2.md), with round 11's enumeration for the rest of the article changes after PR #72 opened

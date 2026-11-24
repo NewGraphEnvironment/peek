@@ -203,3 +203,15 @@
   once it is open.
 - Agents in this task: 10 (plan review, one web fetch, eight review rounds), past the bound of
   five; rounds 6 to 8 were narrow, on two commits.
+
+## The article after PR #72 opened, 2026-11-24
+
+- Asked by the owner: a unit's definition with its length and independence; Chao2's three forms
+  as bullets; an interval defined; figure 3's example visible. #59 gained two tasks (keep the
+  definition in step with what a unit is; measure pooled visits with a kept script). Decided by
+  question: the repeat-visit surveys are described as counting visits as units, and pooling is
+  measured in #59, not here.
+- Review rounds 9 to 11 on the article, each fixing what the last found; rounds 10 and 11 each
+  found a defect inside the previous fix (the definition paraphrased as asking for pooled
+  visits). Ended on an enumeration (`review-enumeration-2.md`). Agents in this task: 13.
+- Review copy: https://claude.ai/artifact/XMr5gU5uz44wXNrUgh2udu (vignettes/richness.Rmd, login second@m1)
