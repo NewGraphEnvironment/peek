@@ -235,7 +235,8 @@ say("the working tree is ", state)
 say(R.version.string, "; ", suppressWarnings(system2("pdftotext", "-v", stdout = TRUE, stderr = TRUE))[1])
 
 # The copied half starts here and is kept as it was written, so a later diff against its source stays readable.
-# nolint start: semicolon_linter, quotes_linter.
+# The functions it calls from data-raw/pages_read.R are sourced, so the linter sees no definition for them.
+# nolint start: semicolon_linter, quotes_linter, object_usage_linter.
 # ---- text, and a printed page of a PDF: written once, in data-raw/pages_read.R, for this check and the
 # references check (#67)
 source(file.path("data-raw", "pages_read.R"))
@@ -403,7 +404,7 @@ for (e in strict_end) {
 }
 # the chapter a page is in, from its running head, or NA where the head gives none (a chapter's first page)
 page_chapter <- function(key, p) {
-  x <- tryCatch(page_text(key, p)$txt, error = function(e) character())
+  x <- tryCatch(page_text(key, p)$txt, error = function(e) character())   # nolint: object_usage_linter.
   x <- trimws(grep("electronic edition", x[nzchar(trimws(x))], value = TRUE, invert = TRUE))
   # a section head ("4.4. FREQUENCY ..."), a chapter head after the folio ("84   4. ASYMPTOTICS ..."), or a
   # chapter's first page ("Chapter 13"; "2       Small Worlds ...")

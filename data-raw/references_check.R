@@ -19,10 +19,12 @@
 #     its rows may carry a page and a quote, which nothing here can re-read, and are counted;
 #   - a source whose copy is `not read` has only `not read` rows, and no other source has one;
 #   - *Bayesian Data Analysis* has the offset data-raw/bayesian_alignment_check.R gives it.
-# WHAT IT DOES NOT HOLD. That every citation in the articles and the documentation has a row, and that each
-# row's anchor is still in its file: tests/testthat/test-references.R holds those, with no PDF, on every run
-# of the tests. Whether the quote carries the claim, and whether the verdict is right: that is the read, and
-# rests on whoever re-reads the row. A page or quote of a work outside the library.
+# WHAT IT DOES NOT HOLD. That every line of an article that cites a work, and every entry of a function's
+# references, has a row, and that each row's anchor is still in its file: tests/testthat/test-references.R
+# holds those, with no PDF, on every run of the tests. A new mention of a work by author and year in a
+# function's prose, the README or NEWS has no key to be found by, and is held by nothing. Whether the quote
+# carries the claim, and whether the verdict is right: that is the read, and rests on whoever re-reads the
+# row. A page or quote of a work outside the library.
 #
 # INPUT:  research/references.csv, research/references_sources.csv, the PDFs under ZOTERO_DIR/storage
 #         (default ~/Zotero) by the attachments the sources name
@@ -36,6 +38,14 @@ if (!nzchar(Sys.which("pdftotext"))) stop("pdftotext is needed", call. = FALSE)
 
 verdicts <- c("supports", "supports in part", "names the work", "does not say it", "contradicts", "not read")
 frag_min <- 4L
+# The reasons a page or a quote fails. They reach `bad()` through a variable, so they are written once, here:
+# the check uses them by name, and data-raw/references_mutate.R reads this vector and must see each one red.
+reasons <- c(
+  unnumbered = "no number on the page or on either neighbour, so the offset is not held",
+  no_word = "the quote has no word in it",
+  short_run = "a run of the quote under",
+  absent = "the quote is not on the page"
+)
 zot <- path.expand(Sys.getenv("ZOTERO_DIR", "~/Zotero"))
 csv_path <- Sys.getenv("REFERENCES", file.path("research", "references.csv"))
 src_path <- Sys.getenv("REFERENCES_SOURCES", file.path("research", "references_sources.csv"))
@@ -125,6 +135,9 @@ if (bda %in% names(books)) {
   }
 }
 
+# `page_text()`, `clean()`, `tokens()`, `page_tokens()` and `seq_at()` are the sourced reader's, so the linter
+# sees no definition for them here.
+# nolint start: object_usage_linter.
 pages <- new.env()
 page_of <- function(work, p) {
   id <- paste(work, p)
@@ -147,8 +160,8 @@ numbered <- function(work, p) {
 on_page <- function(quote, x) {
   frags <- lapply(strsplit(clean(quote), "…|\\.\\.\\.")[[1]], tokens)
   frags <- frags[lengths(frags) > 0L]
-  if (!length(frags)) return("the quote has no word in it")
-  if (any(lengths(frags) < frag_min)) return(paste0("a run of the quote under ", frag_min, " words"))
+  if (!length(frags)) return(reasons[["no_word"]])
+  if (any(lengths(frags) < frag_min)) return(paste0(reasons[["short_run"]], " ", frag_min, " words"))
   found <- any(vapply(c(page_tokens(x$txt), page_tokens(x$columns)), function(h) {
     at <- 1L
     for (f in frags) {
@@ -158,8 +171,9 @@ on_page <- function(quote, x) {
     }
     TRUE
   }, logical(1)))
-  if (found) NA_character_ else "the quote is not on the page"
+  if (found) NA_character_ else reasons[["absent"]]
 }
+# nolint end
 
 held <- 0L
 for (i in which(rows$work %in% src$work[in_library & !malformed] & rows$verdict %in% verdicts)) {
@@ -180,8 +194,7 @@ for (i in which(rows$work %in% src$work[in_library & !malformed] & rows$verdict 
     next
   }
   by <- if (title_page) "the file's first page, which a row with no page is read on" else numbered(work, p)
-  why <- c(if (is.na(by)) "no number on the page or on either neighbour, so the offset is not held",
-           on_page(rows$quote[i], x))
+  why <- c(if (is.na(by)) reasons[["unnumbered"]], on_page(rows$quote[i], x))
   why <- why[!is.na(why)]
   if (length(why)) {
     bad(where[i], ": p. ", p, ": ", paste(why, collapse = "; "))

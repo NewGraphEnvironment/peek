@@ -5,7 +5,8 @@
 it is a row of #8's bar (`research/public.md`) · **Produced by:** `research/references.csv`,
 one row per citation, and `research/references_sources.csv`, one row per work; every page and
 quote held to its PDF by `data-raw/references_check.R` (log
-`data-raw/logs/references/*_references_check.txt`), every citation held to a row by
+`data-raw/logs/references/*_references_check.txt`); every line of an article that cites a
+work, and every entry of a function's references, held to a row by
 `tests/testthat/test-references.R`; the works searched for in knowledge's `statistics` store
 (md5 `4e2d930649fb1c1d7257781370522fca`, 32 documents, 11,182 chunks) · **Status:** read
 complete for the works the library holds; three works were read from copies outside it and
@@ -15,8 +16,8 @@ books, and its three topics, have a source and a page here.
 ## In brief
 
 The five model articles, the function documentation, the README and NEWS attribute something
-to a published work in 116 places, and the five `.bib` files hold 19 literature entries: 135
-rows. The rows #18 left outside its two books add 12 more, 147 in all. No cited work
+to a published work in 116 places, and the five `.bib` files hold 19 distinct literature
+entries (25 in all, the same text wherever a work is in more than one file): 135 rows. The rows #18 left outside its two books add 12 more, 147 in all. No cited work
 contradicts what is attributed to it, and none fails to say it. 127 rows are supported or
 only name the work as the source of a method, 14 are supported in part, and 6 could not be
 read.
@@ -61,7 +62,8 @@ carry it, and a verdict:
 | `contradicts` | the work says otherwise | 0 |
 | `not read` | no copy of the work could be had | 6 |
 
-A reference entry is a row whose claim is that the entry describes the work: its authors,
+A reference entry is a row whose claim is that the entry describes the work, one row for
+each distinct `.bib` entry and one for each entry of a function's references: its authors,
 year, title, journal, volume and pages against the PDF's first page. A citation of an R
 package by its own `citation()` is not a row.
 
@@ -154,5 +156,8 @@ that is outside the library until NewGraphEnvironment/knowledge#274 files it.
 - That the statistics are right. The read asks whether a cited work says what is attributed
   to it, not whether peek's own claims hold; those are measured in `research/recovery.md`.
 - Statements with no citation. They were not searched for in the store (owner, 2026-11-24).
+- A new mention of a work by author and year in a function's prose, the README or NEWS. It
+  has no key to be found by, so no test notices it; a mention that is already a row is held
+  by its anchor.
 - That a verdict is right. The check holds a quote to its page; whether the quote carries the
   claim rests on whoever reads the row.

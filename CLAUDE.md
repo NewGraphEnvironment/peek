@@ -157,10 +157,12 @@ one pull request per model, so the pattern is read on one model before it is cop
   few words the whole article depends on, each in a sentence or two with its standard name; a
   word one section needs is defined in that section, and a thing the article describes is given
   its standard name once, in bold, where it is described (owner, 2026-11-17). Its `.bib` is
-  written by `data-raw/vignette_bib.R`. Every citation it makes, and every reference a
-  function's documentation gives, has a row in `research/references.csv` with the page that
-  says it (peek#60): `tests/testthat/test-references.R` fails on a citation with no row or a
-  row whose words left its file, so a changed citation moves its row, and
+  written by `data-raw/vignette_bib.R`. Every line of it that cites a work, and every entry of a
+  function's references, has a row in `research/references.csv` with the page that says it
+  (peek#60): `tests/testthat/test-references.R` fails on one with no row anchored on it, or on
+  a row whose words left its file, so a changed citation moves its row. A new mention by
+  author and year in a function's prose, the README or NEWS has no key and is not noticed:
+  add its row by hand.
   `data-raw/references_check.R` then holds the page and quote to the PDF, on a machine that
   has the group library's files.
   **Where it appears on the site** (owner, 2026-11-20, peek#48): `_pkgdown.yml` has no

@@ -75,12 +75,17 @@ bib_field <- function(name, value) {
   sprintf("  %s = {%s},", name, value)
 }
 
-# one field of one entry, with the rows of `fixes` that name it applied
+# One field of one entry, with the rows of `fixes` that name it applied. A row applies where its `from` is in
+# the field. Where its `to` holds its `from` ("783" to "783--791") that test would still pass on a record
+# Crossref had since corrected, and write the range twice, so such a row applies only where the field is
+# its `from` and nothing more. A field Crossref does not return is the empty string here, which no row fits.
 fixed <- function(key, field, value) {
   for (i in which(fixes$key == key & fixes$field == field)) {
-    if (!grepl(fixes$from[i], value, fixed = TRUE)) {
-      stop(key, ": the fix of its ", field, " no longer applies. `fixes` expects \"", fixes$from[i],
-           "\" and the field is now \"", value, "\"")
+    whole <- grepl(fixes$from[i], fixes$to[i], fixed = TRUE)
+    applies <- if (whole) identical(value, fixes$from[i]) else grepl(fixes$from[i], value, fixed = TRUE)
+    if (!applies) {
+      stop(key, ": the fix of its ", field, " no longer applies. `fixes` expects \"", fixes$from[i], "\"",
+           if (whole) " as the whole field", " and the field is now \"", value, "\"")
     }
     value <- sub(fixes$from[i], fixes$to[i], value, fixed = TRUE)
   }
@@ -118,6 +123,8 @@ bib_crossref <- function(key, doi, m) {
   year <- m[["issued"]][["date-parts"]][[1]][[1]]
   # a book has a publisher and no journal (Bayesian Data Analysis, cited by the overlap article)
   book <- m[["type"]] %in% c("book", "monograph", "edited-book", "reference-book")
+  # the dash doubled first, so a row of `fixes` for the pages is written as the .bib prints them
+  pages <- fixed(key, "pages", sub("-", "--", if (is.null(m[["page"]])) "" else m[["page"]], fixed = TRUE))
   lines <- c(
     sprintf("@%s{%s,", if (book) "book" else "article", key),
     bib_field("author", authors),
@@ -132,7 +139,7 @@ bib_crossref <- function(key, doi, m) {
     # `[[`, not `$`: `m$issue` would answer with `issued` for a work that has no issue
     bib_field("volume", m[["volume"]]),
     bib_field("number", m[["issue"]]),
-    bib_field("pages", if (!is.null(m[["page"]])) fixed(key, "pages", sub("-", "--", m[["page"]], fixed = TRUE))),
+    bib_field("pages", pages),
     sprintf("  doi = {%s}", doi),
     "}"
   )

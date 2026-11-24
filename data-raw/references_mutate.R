@@ -20,11 +20,19 @@ rows0 <- read(file.path("research", "references.csv"))
 src0 <- read(file.path("research", "references_sources.csv"))
 tmp <- tempfile("references_mutate")
 dir.create(tmp)
-git <- function(...) paste(suppressWarnings(system2("git", c(...), stdout = TRUE, stderr = FALSE)), collapse = " ")
+# NA where git fails: an empty answer must not read as a clean tree
+git <- function(...) {
+  out <- tryCatch(suppressWarnings(system2("git", c(...), stdout = TRUE, stderr = FALSE)), error = function(e) NULL)
+  if (is.null(out) || length(attr(out, "status"))) NA_character_ else paste(out, collapse = " ")
+}
 cat("references_mutate ", format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), "\n", sep = "")
 cat(check, " md5 ", unname(tools::md5sum(check)), "; HEAD ", git("rev-parse", "HEAD"), "\n", sep = "")
 dirty <- git("status", "--porcelain", "--untracked-files=all")
-cat("the working tree is ", if (nzchar(dirty)) paste0("NOT as committed: ", dirty) else "as committed", "\n", sep = "")
+cat("the working tree is ", if (is.na(dirty)) "of unknown state (git status failed)" else if (nzchar(dirty)) {
+  paste0("NOT as committed: ", dirty)
+} else {
+  "as committed"
+}, "\n", sep = "")
 
 # a row of a work in the library with a page and a quote of ten words or more, and one of each other kind
 lib <- src0$work[nzchar(src0$attachment)]
@@ -76,6 +84,9 @@ run("a source no row names", "is named by no row",
 run("a work with no attachment whose copy says nothing of it", "says neither",
     src = edit(src0, src_of(out), "copy", "a copy found somewhere"))
 run("a source in the library with no offset", "no whole-number offset", src = edit(src0, src_of(long), "offset", ""))
+run("a source in the library with no `ends`", "no whole-number offset", src = edit(src0, src_of(long), "ends", "a few"))
+run("a source whose PDF is not under the storage directory", "no PDF for",
+    src = edit(src0, src_of(long), "attachment", "NOWHERE00/gone.pdf"))
 run("a source in the library whose folio is not TRUE or FALSE", "a `folio` that is not TRUE or",
     src = edit(src0, src_of(long), "folio", "yes"))
 bda <- match("gelman_etal2013Bayesiandata", src0$work)
@@ -114,8 +125,21 @@ pieces <- lapply(calls, function(x) {
   s <- gsub("\\\"", "\"", substr(s, 2L, nchar(s) - 1L), fixed = TRUE)
   s[nchar(trimws(s)) >= 6L]
 })
-reasons <- c("pdftotext failed", "has no page", "so the offset is not held", "the quote is not on the page",
-             "the quote has no word in it", "a run of the quote under")
+# the reasons are read from where they are written: the check's own `reasons`, and every `stop(` of the page
+# reader, whose message `page_of()` hands to `bad()`
+parsed <- parse(check, keep.source = FALSE)
+is_reasons <- vapply(parsed, function(e) {
+  is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("reasons"))
+}, logical(1))
+if (sum(is_reasons) != 1L) stop(check, " does not assign `reasons` once", call. = FALSE)
+reader <- paste(readLines(file.path("data-raw", "pages_read.R"), warn = FALSE), collapse = "\n")
+stop_rx <- "(?<![[:alnum:]_.])stop\\("
+stops <- regmatches(reader, gregexpr(paste0(stop_rx, "(?:[a-z]+, )?\"[^\"]*\""), reader, perl = TRUE))[[1]]
+stops <- trimws(sub("^.*\"([^\"]*)\"$", "\\1", stops))
+if (length(stops) != lengths(regmatches(reader, gregexpr(stop_rx, reader, perl = TRUE)))) {
+  stop("a `stop(` of data-raw/pages_read.R was not read for its message", call. = FALSE)
+}
+reasons <- c(unname(eval(parsed[[which(is_reasons)]][[3]])), stops)
 unreached <- c(
   "no longer gives" = "needs an edit to data-raw/bayesian_alignment_check.R, which no case makes: read by hand"
 )

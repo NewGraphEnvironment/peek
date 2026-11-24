@@ -213,6 +213,37 @@ for `bar_refuses` the nearest source, Morris et al. (2019), is not in the store.
 - **Both checks and the references runner at `1779463`**, each from a tree as committed: `PASS`, `PASS`,
   `23 defects, 23 failed as expected`.
 
+## The branch review (2026-11-24)
+
+### Round 1 (`review-round1.md`, at `56e2580`): 7 findings, all real, all fixed
+
+1. **bug:** the `fixes` row for Chao (1987)'s pages could not stop the run. Its `to` ("783--791") holds its
+   `from` ("783"), so a record Crossref had corrected would pass the containment test and be written
+   "783--791--791". A row whose `to` holds its `from` now applies only to the whole field, and a field the
+   record lacks is the empty string, which no row fits. Shown in a clone against altered records
+   (2026-11-24T18:56:32Z): "783-791", "783-91" and no `page` each stop the run with five files untouched;
+   today's record gives no diff.
+2. **bug:** NEWS said every citation was read; six rows are `not read`. Reworded.
+3. **fragile:** the test held one row per work per file while the prose said every citation. It now holds
+   every citing line of an article and every reference entry to a row anchored on it (195 expectations),
+   shown red on a copy (2026-11-24T19:01:51Z): a second sentence citing a work already cited, a citation of
+   a new work, a second reference entry for a work the file already cites. The five sentences that said
+   more now say what is held, and that a new author-and-year mention in prose is not noticed.
+4. **fragile:** the runner's typed list of reasons missed "no PDF for". The reasons are now read from where
+   they are written (the check's `reasons`, and every `stop(` of the page reader), with a case for a
+   missing file and for a source with no `ends`: 25 defects, 21 of 22 failures seen red.
+5. **fragile:** the runner called a tree clean when `git status` failed. It has the third state now.
+6. **fragile:** the page reader merged stderr into the page's lines for a reason that did not hold
+   (a page past the end exits 99, not 0). It reads stdout alone again.
+7. **fragile:** "19 literature entries" counted distinct works; the files hold 25. Reworded.
+
+Also cleared: seven `object_usage_linter` notes the shared reader brought (functions defined in a sourced
+file), each marked where it is with its reason. `lint_package()` at `origin/main` has 50 lints and the
+branch adds none.
+
+The whole suite at `08081b1`, in a clone: `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 3958 ]` (the skip is the
+`goccu()` oracle's, as on main), 18 minutes.
+
 ## Errors Encountered
 
 | Error | Resolution |
