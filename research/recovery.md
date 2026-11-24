@@ -1930,8 +1930,11 @@ turns red the test that every citing line of an article has a row. `refs-entry` 
 reference entry under `R/` with its row left as it was, and turns red the test that each row's
 anchor is on one line of its file and the test that each entry of a function's references has
 a row. The fourth test, that each literature entry of a `.bib` has a row, reads the `.bib`
-files and the record and nothing under `R/`, which is all a row edits, so no row reaches it:
-it stays on the list of tests no row turns red for that reason, and was shown red by hand
+files, the record, `DESCRIPTION` and the script that writes the `.bib`, and no file under
+`R/`, and it calls no function of the package. A row restores a defect in the package's code
+(the mutation script's own rule: each of its rows edits a file under `R/`), so none is
+written for this test. It stays on the list of tests no row turns red for that reason, and
+was shown red by hand, with the entries' rows taken out of a copy of the record
 (`planning/active/findings.md` on #67's branch, archived with the issue).
 
 ## What this does not show

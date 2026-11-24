@@ -71,7 +71,8 @@ Three readers, each a separate session given one brief and the PDFs, read the ro
 multi-scale, removal, overlap and richness articles and of the documentation; the occupancy
 article was read first, by the session that wrote the brief, to fix the row's shape. Every
 anchor they returned, and every quote from a work in the library, was then held by a check and
-a test they did not write. With the
+a test they did not write; two quotes were first cut to the run of words that is on the page,
+where a margin number or a line of symbols sat between their lines. With the
 rows of the last section, 125 of 125 rows for works in the library are on the page they name.
 
 ## The works
