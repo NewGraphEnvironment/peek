@@ -38,3 +38,9 @@
 - Decided by the owner, 2026-11-24: the verdicts for the rows outside the two books stay in the references
   record (`task_plan.md`, decision 22).
 - Next: the whole suite at the final head, then `/planning-archive` and `/gh-pr-push`.
+
+## Pull request and merge, 2026-11-24
+- Completed: `/gh-pr-push` opened pull request #75; its R-CMD-check and pkgdown runs passed on `ea454d4`; merged as `56ac773`. #60's body carries a State section; #67's the gate decisions and where the work differs from its batch; #62's an as-built note.
+- Review copy: https://claude.ai/artifact/9iuNq8AggJyrSp3nsnPnm6 (vignettes/occupancy.Rmd, login third@m4)
+- Review copy: https://claude.ai/artifact/F5gPMSRSuY3C6U9f6JDBZi (vignettes/richness.Rmd, login third@m4); it replaces https://claude.ai/artifact/XMr5gU5uz44wXNrUgh2udu, published under second@m1, which this login cannot update.
+- Next: the two items under "Owed at the end".

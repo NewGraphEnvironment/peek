@@ -100,7 +100,7 @@ Rewritten 2026-11-24 for decision 22, which replaced decision 10: the alignment 
 - [x] `/code-check branch`, with its fixes; `git merge origin/main`. (Four rounds, 25 findings, all fixed, ended on an enumeration: `review-verdict.md`. `origin/main` had not moved from `4d14dbb` at 2026-11-24T20:30Z, so there was nothing to merge.)
 - [x] After them, on the committed tree: `lintr::lint_package()` against `origin/main`; `devtools::test()`; `pkgdown::check_pkgdown()`; both checks and both planted-defects runners (`data-raw/references_mutate.R`, `data-raw/bayesian_alignment_mutate.py`), their four logs made again after the last fix and committed; the mutation row for the references test run by id. (At `addd6fa`: the whole suite `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 4074 ]` in a clone; both checks `PASS`; 29 of 29 and 104 of 104 planted defects; `keys-first` and `refs-entry` noticed; 50 lints, none added; `check_pkgdown()` clean. Logs in `d260550`.)
 - [x] `/planning-archive`, its README carrying `Measurement` (lines read, by verdict), `Evidence` (the two log prefixes) and `Owed`.
-- [ ] `/gh-pr-push`, and one report.
+- [x] `/gh-pr-push`, and one report.
 
 ## Owed at the end (reported, done after merge)
 
