@@ -127,11 +127,11 @@ state_checked <- function(table, fit) {
 #'
 #' - `fit$estimates`: one row per parameter on the probability scale, with its standard error
 #'   and interval. A model that estimates a count adds its rows on the count's own scale, such
-#'   as the abundance at each site of [pk_fit_removal()]. Where a parameter has covariates,
-#'   the row is its value at the mean of each column of the design: the mean of the fitted
-#'   logits, carried back to a probability. That is not the mean over sites or visits, and for
-#'   a factor it is a value no level has. Use `predict()` for the value at covariates you
-#'   choose.
+#'   as the abundance at each site of [pk_fit_removal()] or the species of [pk_fit_richness()].
+#'   Where a parameter has covariates, the row is its value at the mean of each column of the
+#'   design: the mean of the fitted logits, carried back to a probability. That is not the mean
+#'   over sites or visits, and for a factor it is a value no level has. Use `predict()` for the
+#'   value at covariates you choose.
 #' - `fit$coefficients`: one row per coefficient on the logit scale.
 #' - `fit$diagnostics`: one row per check, with the value it found, the limit it was held to
 #'   and whether it passed. A check that fails is part of the result, and a check that was not
@@ -140,7 +140,7 @@ state_checked <- function(table, fit) {
 #'   check and still give an estimate that runs high.
 #' - `fit$loglik` and `fit$aic`: the log-likelihood and Akaike's information criterion, for
 #'   comparing fits of different formulas to the same data. A fit with no likelihood, such as
-#'   [pk_fit_overlap()]'s, has `NA` for both.
+#'   [pk_fit_overlap()]'s or [pk_fit_richness()]'s, has `NA` for both.
 #' - `fit$states`: a list with one table for each state the model cannot see and sums out,
 #'   such as whether a site holds the species. A table has one row per unit, with the
 #'   probability of the state given that unit's data (`estimate`) and its `se`, `lower` and
@@ -148,8 +148,8 @@ state_checked <- function(table, fit) {
 #'   says which tables it has.
 #'
 #' `predict()` returns the same kind of table for covariate values you choose, for a parameter
-#' that has a formula. A fit with none, such as [pk_fit_overlap()]'s, has nothing to predict,
-#' and `predict()` says so.
+#' that has a formula. A fit with none, such as [pk_fit_overlap()]'s or [pk_fit_richness()]'s,
+#' has nothing to predict, and `predict()` says so.
 #'
 #' The interval of a probability fitted by likelihood is a Wald interval taken on the logit
 #' scale, so it stays inside 0 and 1; a model that takes an interval another way says so on

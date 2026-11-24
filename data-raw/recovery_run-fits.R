@@ -104,7 +104,7 @@ if (args[[1]] != "compare") {
   }
   now <- list(
     code = digest, reps = reps, seed = seed, unmarked = as.character(utils::packageVersion("unmarked")),
-    r = R.version.string, machine = machine
+    inext = as.character(utils::packageVersion("iNEXT")), r = R.version.string, machine = machine
   )
   say("# recovery_run-fits", model, design)
   say("# started", stamp())
@@ -114,6 +114,7 @@ if (args[[1]] != "compare") {
   say("# reps", reps, "seed", seed)
   say("#", now$r)
   say("# unmarked", now$unmarked)
+  say("# iNEXT", now$inext)
   for (k in names(machine)) say("#", k, machine[[k]])
   say(paste(columns, collapse = "\t"))
 
@@ -160,6 +161,8 @@ if (args[[1]] != "compare") {
     all(vapply(setdiff(intersect(names(x), names(now)), by), function(k) {
       u <- if (is.double(x[[k]])) round(x[[k]], 5) else x[[k]]
       v <- if (is.double(now[[k]])) round(now[[k]], 5) else now[[k]]
+      # a column of text, such as the scale a row is held on (peek#12), is the same or it is not
+      if (!is.numeric(u) || !is.numeric(v)) return(identical(as.character(u), as.character(v)))
       all((is.na(u) & is.na(v)) | (!is.na(u) & !is.na(v) & abs(u - v) < 1e-9))
     }, logical(1)))
   }
@@ -226,9 +229,13 @@ read_output <- function(path) {
   }
   # A fit can return a number that is not finite, and the run prints it as it is. The two
   # columns compared as numbers are refused with one, since a count over it would mean nothing.
-  loglik <- suppressWarnings(as.numeric(rows$loglik))
+  # An estimate with no model behind it (overlap, richness) has no likelihood: every line then
+  # says `NA`, which is not a number that failed to be one, and there is none to compare.
+  no_likelihood <- all(rows$loglik == "NA")
+  loglik <- if (no_likelihood) rep(NA_real_, nrow(rows)) else suppressWarnings(as.numeric(rows$loglik))
   estimates <- lapply(parts(rows$estimates), function(x) suppressWarnings(as.numeric(x)))
-  if (any(!is.finite(loglik)) || any(lengths(estimates) == 0) || any(!is.finite(unlist(estimates)))) {
+  if ((!no_likelihood && any(!is.finite(loglik))) || any(lengths(estimates) == 0) ||
+        any(!is.finite(unlist(estimates)))) {
     stop(path, " has a log-likelihood or an estimate that is not a finite number")
   }
   rows$loglik_number <- loglik
@@ -272,8 +279,12 @@ differs <- vapply(columns[-1], function(k) sum(ra[[k]] != rb[[k]]), integer(1))
 cat("fits that differ in any column:", sum(Reduce(`|`, lapply(columns[-1], function(k) ra[[k]] != rb[[k]]))), "\n")
 for (k in names(differs)) cat(sprintf("   %-13s %d\n", k, differs[[k]]))
 gap <- abs(ra$loglik_number - rb$loglik_number)
-cat(sprintf("log-likelihoods apart by more than 0.001: %d; by more than 0.01: %d; the largest: %.5f\n",
-            sum(gap > 1e-3), sum(gap > 1e-2), max(gap)))
+if (all(is.na(ra$loglik_number)) && all(is.na(rb$loglik_number))) {
+  cat("log-likelihoods: the fits have none to compare\n")
+} else {
+  cat(sprintf("log-likelihoods apart by more than 0.001: %d; by more than 0.01: %d; the largest: %.5f\n",
+              sum(gap > 1e-3), sum(gap > 1e-2), max(gap)))
+}
 est_gap <- mapply(function(x, y) max(abs(x - y)), a$estimates[ia], b$estimates[ib])
 cat(sprintf("estimates apart by more than 0.001: %d; the largest: %.5f\n", sum(est_gap > 1e-3), max(est_gap)))
 flip <- which(ra$start != rb$start | ra$code != rb$code | ra$failed != rb$failed | ra$covered != rb$covered)

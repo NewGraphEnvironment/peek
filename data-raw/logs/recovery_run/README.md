@@ -96,3 +96,8 @@ models' runs on peek#11's branch with peek#21 merged in and the multi-scale chec
 replicates stop at a positive, where it had rejected all 200, and every other number in the
 CSVs came back as it was.
 
+`20261123_i14_recovery_run_*.txt` are all five models' runs on peek#14's branch at `050c61d`,
+made side by side in clones on the Apple M4 Max: richness's rows are new, and every row of
+occupancy, multi-scale occupancy, removal and activity overlap came back identical in every
+column it had (`research/recovery.csv`, `recovery_flags.csv` and `recovery_designs.csv`; the
+goodness-of-fit, starts and states CSVs are byte for byte as they were).

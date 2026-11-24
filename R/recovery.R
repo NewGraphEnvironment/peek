@@ -10,8 +10,9 @@
 #   fit          function(sim) returning a pk_fit
 #   targets      function(fit, sim) returning a data frame with one row per quantity held to
 #                account: parameter, truth, estimate, lower, upper, and optionally `scale`,
-#                "probability" (taken where it is left out) or "count". A count may have
-#                several rows a survey, one per site
+#                "probability" (taken where it is left out), "count", or "point" for an
+#                estimate reported with no interval. A count may have several rows a survey,
+#                one per site
 #   states       optional. function(fit, sim) returning a data frame with one row per unit whose
 #                state the model sums out: state, detected, truth (the probability of the state
 #                given the unit's data, at the values the survey was simulated from), estimate,
@@ -32,17 +33,32 @@ recovery_bar <- c(bias = 0.02, coverage = 0.90)
 # with the same coverage.
 recovery_bar_count <- 0.05
 
+# The scales a row of a run's summary can be on. A "point" is an estimate reported with no
+# interval, such as the sample coverage of a richness fit (peek#14, decision 20): it is held
+# to its bias alone, since an interval that is never there covers nothing.
+recovery_scales <- c("probability", "count", "point")
+
 # One TRUE or FALSE per row of a run's summary. A row with no number does not meet the bar. A
-# row whose `scale` is "count" is held to its bias over its truth.
+# row whose `scale` is "count" is held to its bias over its truth, and one whose `scale` is
+# "point" to its bias and not to a coverage. A scale that is none of `recovery_scales` is
+# refused: read as a probability, a row on a scale nobody wrote a bar for would pass or fail
+# by the wrong one.
 recovery_meets_bar <- function(summary, bar = recovery_bar, count = recovery_bar_count) {
   off <- abs(summary$bias)
   limit <- rep(bar[["bias"]], nrow(summary))
+  point <- rep(FALSE, nrow(summary))
   if ("scale" %in% names(summary)) {
+    unknown <- setdiff(summary[["scale"]], c(recovery_scales, NA))
+    if (length(unknown)) {
+      chk::abort_chk("The summary has a scale the bar does not know: ", paste(unknown, collapse = ", "), ".")
+    }
     counted <- !is.na(summary[["scale"]]) & summary[["scale"]] == "count"
     off[counted] <- abs(summary$bias[counted]) / summary$truth[counted]
     limit[counted] <- count
+    point <- !is.na(summary[["scale"]]) & summary[["scale"]] == "point"
   }
   ok <- off <= limit & summary$coverage >= bar[["coverage"]]
+  ok[point] <- (off <= limit)[point]
   !is.na(ok) & ok
 }
 
@@ -70,7 +86,7 @@ recovery_states_meet <- function(states, bar = recovery_bar) {
 # fingerprint holds no statistic. Every model not named here is held to both
 # (`tests/testthat/test-recovery-bundle.R`), so a table that went missing is not read as one
 # that was never due.
-recovery_no_gof <- "overlap"
+recovery_no_gof <- c("overlap", "richness")
 
 recovery_designs <- function(model) {
   f <- get0(paste0("recovery_designs_", model), envir = topenv(), mode = "function")
@@ -271,6 +287,11 @@ recovery_sources <- list(
   overlap = c(
     "R/utils.R", "R/fit-object.R", "R/pk_sim_overlap.R", "R/pk_fit_overlap.R", "R/pk_diag_convergence.R",
     "R/pk_diag_boundary.R", "R/pk_diag_sample.R", "R/pk_diag_gof.R", "R/recovery.R", "R/recovery-overlap.R",
+    "data-raw/recovery_run.R"
+  ),
+  richness = c(
+    "R/utils.R", "R/fit-object.R", "R/pk_sim_richness.R", "R/pk_fit_richness.R", "R/pk_diag_convergence.R",
+    "R/pk_diag_boundary.R", "R/pk_diag_sample.R", "R/pk_diag_gof.R", "R/recovery.R", "R/recovery-richness.R",
     "data-raw/recovery_run.R"
   )
 )

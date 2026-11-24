@@ -64,7 +64,7 @@ stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 cat("recovery_run", model, "\nstarted", stamp(), "\ncommit", commit, "\ncode digest", digest,
     "\nreps", reps, "seed", seed, "\n")
 cat(R.version.string, "\n")
-for (p in c("peek", "unmarked")) cat(p, as.character(utils::packageVersion(p)), "\n")
+for (p in c("peek", "unmarked", "iNEXT")) cat(p, as.character(utils::packageVersion(p)), "\n")
 # The machine, by what can move a number (`recovery_machine()`, peek#35): a hard design's third
 # decimals are this machine's.
 machine <- get("recovery_machine", ns)()
@@ -78,7 +78,7 @@ if (!is.null(replaced) && !identical(replaced, machine)) {
       paste0("     ", names(replaced), " ", replaced, "\n"), sep = "")
 }
 cat("bar: |bias| <=", recovery_bar[["bias"]], "and coverage >=", recovery_bar[["coverage"]],
-    "; a count: |bias| / truth <=", recovery_bar_count, "\n")
+    "; a count: |bias| / truth <=", recovery_bar_count, "; an estimate with no interval: |bias| alone\n")
 
 designs <- recovery_designs(model)
 runs <- lapply(names(designs), function(d) {
@@ -255,7 +255,8 @@ bundle <- list(
   facts = lapply(designs, function(d) d$facts), rule = get0(paste0("recovery_rule_", model), ns),
   bar = recovery_bar, bar_count = recovery_bar_count,
   built = list(commit = commit, date = stamp(), reps = reps, seed = seed,
-               unmarked = as.character(utils::packageVersion("unmarked")), r = R.version.string,
+               unmarked = as.character(utils::packageVersion("unmarked")),
+               inext = as.character(utils::packageVersion("iNEXT")), r = R.version.string,
                machine = machine)
 )
 saveRDS(bundle, bundle_path, version = 2)

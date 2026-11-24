@@ -21,8 +21,8 @@
 # that list is there for a reason said in research/recovery.md (how a fit prints, a seed
 # giving the same result twice, the naming scheme, DESCRIPTION), or it needs a row.
 #
-# A later model adds its rows to `mutations` (peek#14), as multi-scale occupancy (peek#11),
-# removal (peek#12) and activity overlap (peek#13) did. The rows for the detection-record table
+# A later model adds its rows to `mutations`, as multi-scale occupancy (peek#11), removal
+# (peek#12), activity overlap (peek#13) and richness (peek#14) did. The rows for the detection-record table
 # and the steps after the read (peek#2) follow the models'.
 #
 # Exit status 1 if any mutation goes unnoticed.
@@ -2782,7 +2782,7 @@ mutations <- list(
     id = "no-gof-unnamed", what = "no model named as having no goodness-of-fit check",
     file = "R/recovery.R",
     edits = list(c(
-      "recovery_no_gof <- \"overlap\"",
+      "recovery_no_gof <- c(\"overlap\", \"richness\")",
       "recovery_no_gof <- character()"
     )),
     tests = "recovery$"
@@ -2993,6 +2993,787 @@ mutations <- list(
       "reps = 200L, seed = 20261124L,"
     )),
     tests = "recovery-overlap-designs|recovery-bundle"
+  ),
+  # ---- richness and coverage (peek#14): the simulator, the fit and its checks, the bar for an
+  # estimate with no interval, the range rule, the spreads, the rule and the designs
+  list(
+    id = "rich-sim-absent", what = "a species detected at sites that do not hold it",
+    file = "R/pk_sim_richness.R",
+    edits = list(
+      c(
+        "n_species, n_site * n_visit) * at_unit",
+        "n_species, n_site * n_visit)"
+      )
+    ),
+    tests = "pk_sim_richness"
+  ),
+  list(
+    id = "rich-sim-unit-order", what = "a site's visits scattered among the units, not together",
+    file = "R/pk_sim_richness.R",
+    edits = list(
+      c(
+        "held[, rep(seq_len(n_site), each = n_visit), drop = FALSE]",
+        "held[, rep(seq_len(n_site), times = n_visit), drop = FALSE]"
+      )
+    ),
+    tests = "pk_sim_richness"
+  ),
+  list(
+    id = "rich-sim-presence-p", what = "presence drawn with the detection probability",
+    file = "R/pk_sim_richness.R",
+    edits = list(
+      c(
+        "stats::rbinom(n_species * n_site, 1L, psi)",
+        "stats::rbinom(n_species * n_site, 1L, p)"
+      )
+    ),
+    tests = "pk_sim_richness"
+  ),
+  list(
+    id = "rich-sim-truth-sites", what = "the species at the sampled sites counted as the whole community",
+    file = "R/pk_sim_richness.R",
+    edits = list(
+      c(
+        "richness_sites = sum(expected > 0 & rowSums(held) > 0),",
+        "richness_sites = sum(expected > 0),"
+      )
+    ),
+    tests = "pk_sim_richness"
+  ),
+  list(
+    id = "rich-sim-truth-community", what = "the community counting species that cannot be detected",
+    file = "R/pk_sim_richness.R",
+    edits = list(
+      c(
+        "richness = sum(expected > 0),",
+        "richness = n_species,"
+      )
+    ),
+    tests = "pk_sim_richness"
+  ),
+  list(
+    id = "rich-sim-coverage-species", what = "the true coverage as the share of species detected, not of detections",
+    file = "R/pk_sim_richness.R",
+    edits = list(
+      c(
+        "sum(expected[detected]) / sum(expected)",
+        "mean(detected)"
+      )
+    ),
+    tests = "pk_sim_richness"
+  ),
+  list(
+    id = "rich-sim-coverage-none", what = "a coverage of 1 where no species can be detected",
+    file = "R/pk_sim_richness.R",
+    edits = list(
+      c(
+        "/ sum(expected) else NA_real_",
+        "/ sum(expected) else 1"
+      )
+    ),
+    tests = "pk_sim_richness"
+  ),
+  list(
+    id = "rich-sim-length", what = "a psi of the wrong length recycled without a word",
+    file = "R/pk_sim_richness.R",
+    edits = list(
+      c(
+        "if (!length(psi) %in% c(1, n_species)) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_sim_richness"
+  ),
+  list(
+    id = "rich-sim-truth-p", what = "the truth without the detection probabilities it was drawn from",
+    file = "R/pk_sim_richness.R",
+    edits = list(
+      c(
+        "    psi = psi, p = p\n",
+        "    psi = psi\n"
+      )
+    ),
+    tests = "pk_sim_richness"
+  ),
+  list(
+    id = "rich-sim-size", what = "a survey too large for a matrix asked of R anyway",
+    file = "R/pk_sim_richness.R",
+    edits = list(
+      c(
+        "if (n_species * n_site * n_visit > .Machine$integer.max) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_sim_richness"
+  ),
+  list(
+    id = "rich-fit-lower-inext", what = "richness's interval starting where iNEXT's does, above the species observed",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "lower = as.numeric(chao[[1]]), upper = chao[[5]]",
+        "lower = chao[[4]], upper = chao[[5]]"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-level", what = "the level asked for not passed to iNEXT",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "conf = level))",
+        "conf = 0.95))"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-coverage-rounded", what = "coverage taken from DataInfo(), rounded to 4 decimals",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "estimate = at$SC[1]",
+        "estimate = info$SC"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-coverage-interval", what = "coverage given an interval it does not have",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "se = NA_real_, lower = NA_real_, upper = NA_real_)",
+        "se = NA_real_, lower = 0, upper = 1)"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-nan", what = "iNEXT's not-a-number standard error and upper end passed on",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "  if (!is.finite(richness$se) || !is.finite(richness$upper)) richness <- no_interval(richness)\n",
+        ""
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-zero-rows", what = "a species never detected counted among those observed",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "incidences <- seen[seen > 0]",
+        "incidences <- seen"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-na", what = "a missing value in the survey not refused",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "if (anyNA(y)) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-values", what = "a count above 1 in the survey not refused",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "  if (!all(y %in% c(0, 1))) chk::abort_chk(\"`y` must hold only 0 and 1.\")\n",
+        ""
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-units", what = "a survey of one unit not refused",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "if (ncol(y) < 2)",
+        "if (ncol(y) < 1)"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-none", what = "a survey with no detection not refused",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "if (!any(y == 1)) chk::abort_chk(",
+        "if (FALSE) chk::abort_chk("
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-backend", what = "the fit not asking whether iNEXT is installed",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "  check_backend(\"iNEXT\", richness_inext)\n",
+        ""
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-backend-version", what = "the fit asking for iNEXT at any version",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "check_backend(\"iNEXT\", richness_inext)",
+        "check_backend(\"iNEXT\")"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-inext-floor", what = "the oldest iNEXT the fit takes not the one DESCRIPTION asks for",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "richness_inext <- \"3.0.0\"",
+        "richness_inext <- \"2.0.0\""
+      )
+    ),
+    tests = "utils"
+  ),
+  list(
+    id = "backend-version-unasked", what = "a wrapped package's version not asked where one is given",
+    file = "R/utils.R",
+    edits = list(
+      c(
+        "if (!is.null(version) && utils::packageVersion(package) < version) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "utils"
+  ),
+  list(
+    id = "rich-fit-transposed", what = "the species counted as the units",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "freq <- as.numeric(c(ncol(y), unname(incidences)))",
+        "freq <- as.numeric(c(nrow(y), unname(incidences)))"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-n-units", what = "the fit reporting its species as its units",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "units = ncol(y), incidences = sum(core$fitted$incidences)",
+        "units = nrow(y), incidences = sum(core$fitted$incidences)"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-once-twice", what = "the species seen once and seen twice swapped",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "once = as.integer(info$Q1), twice = as.integer(info$Q2)",
+        "once = as.integer(info$Q2), twice = as.integer(info$Q1)"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-fit-dimnames", what = "the species' names dropped from the data as fitted",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "matrix(as.integer(y), nrow(y), ncol(y), dimnames = dimnames(y))",
+        "matrix(as.integer(y), nrow(y), ncol(y))"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-check-floor", what = "the coverage floor at 0.5",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "richness_floor <- c(coverage = 0.9, seen_twice = 1)",
+        "richness_floor <- c(coverage = 0.5, seen_twice = 1)"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-check-coverage-flipped", what = "the coverage check failing above its floor",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "complete <- coverage >= floor[[\"coverage\"]]",
+        "complete <- coverage <= floor[[\"coverage\"]]"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-check-finished", what = "a survey with nothing left to find flagged for no species seen twice",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "rests <- twice >= floor[[\"seen_twice\"]] || once < 2",
+        "rests <- twice >= floor[[\"seen_twice\"]]"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-check-never", what = "the check on the species seen twice never failing",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "rests <- twice >= floor[[\"seen_twice\"]] || once < 2",
+        "rests <- TRUE"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-check-two-once", what = "two species seen once and none twice let through",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "|| once < 2",
+        "|| once < 3"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "rich-gof-skip", what = "the goodness-of-fit check given no reason not to run",
+    file = "R/pk_fit_richness.R",
+    edits = list(
+      c(
+        "\"the estimate fits no detection probability to any species, so there is no survey to simulate\"",
+        "NULL"
+      )
+    ),
+    tests = "pk_fit_richness"
+  ),
+  list(
+    id = "point-held-to-coverage", what = "an estimate with no interval held to a coverage it cannot have",
+    file = "R/recovery.R",
+    edits = list(
+      c(
+        "  ok[point] <- (off <= limit)[point]\n",
+        ""
+      )
+    ),
+    tests = "recovery$"
+  ),
+  list(
+    id = "point-any-bias", what = "an estimate with no interval let through whatever its bias",
+    file = "R/recovery.R",
+    edits = list(
+      c(
+        "ok[point] <- (off <= limit)[point]",
+        "ok[point] <- TRUE"
+      )
+    ),
+    tests = "recovery$"
+  ),
+  list(
+    id = "scale-unknown", what = "a scale the bar does not know read as a probability",
+    file = "R/recovery.R",
+    edits = list(
+      c(
+        "if (length(unknown)) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "recovery$"
+  ),
+  list(
+    id = "rich-no-gof", what = "richness not named as having no goodness-of-fit check",
+    file = "R/recovery.R",
+    edits = list(
+      c(
+        "recovery_no_gof <- c(\"overlap\", \"richness\")",
+        "recovery_no_gof <- \"overlap\""
+      )
+    ),
+    tests = "recovery$"
+  ),
+  list(
+    id = "rich-range-off-margin", what = "a size let in with no Monte Carlo errors to spare on richness's mean",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "table$off + 2 * table$off_mcse <= count",
+        "table$off <= count"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-cover-margin", what = "a size let in with no errors to spare on the interval",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "table$cover - 2 * table$cover_mcse >= bar[[\"coverage\"]]",
+        "table$cover >= bar[[\"coverage\"]]"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-gap", what = "the range chosen without reading the coverage estimate",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        " &\n    table$gap + 2 * table$gap_mcse <= bar[[\"bias\"]]",
+        ""
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-gap-margin", what = "a size let in with no errors to spare on the coverage estimate",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "table$gap + 2 * table$gap_mcse <= bar[[\"bias\"]]",
+        "table$gap <= bar[[\"bias\"]]"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-na", what = "a cell with no number counted as inside",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "!is.na(ok) & ok",
+        "is.na(ok) | ok"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-any-size", what = "the floor at the smallest size inside, whatever the larger ones do",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "held <- rev(cumprod(rev(rows$inside))) == 1",
+        "held <- rows$inside"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-all-spreads", what = "every spread choosing, not the one named",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "rows <- table[table$spread == chooses, , drop = FALSE]",
+        "rows <- table"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-order", what = "the sizes read in the order the table has them",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "  rows <- rows[order(rows$size), , drop = FALSE]\n",
+        ""
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-ceiling", what = "a range with no ceiling",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "ceiling = max(rows$size),",
+        "ceiling = Inf,"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-margin", what = "the interval's margin in the wrong quantity's errors",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "interval = (at$cover - bar[[\"coverage\"]]) / at$cover_mcse,",
+        "interval = (at$cover - bar[[\"coverage\"]]) / at$off_mcse,"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-chooses", what = "the second camera spread choosing",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "chooses = \"camera\",",
+        "chooses = \"camera_62\","
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-sizes", what = "the range run without the size that set the floor",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "sizes = c(60, 100, 150, 250, 400, 600, 1000, 2000),",
+        "sizes = c(60, 100, 150, 250, 600, 1000, 2000),"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-range-theirs-resamples", what = "iNEXT's interval measured at resamples it does not draw by default",
+    file = "R/recovery-richness.R",
+    edits = list(c("resamples = 50L,", "resamples = 200L,")),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-spread-tail", what = "the camera spread's rarest share raised",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "0.005, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002\n  )",
+        "0.005, 0.004, 0.004, 0.004, 0.002, 0.002, 0.002, 0.002, 0.002, 0.003\n  )"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-spread-62", what = "the second spread's tail a species shorter",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "rep(0.002, 10), rep(0.001, 20)",
+        "rep(0.002, 11), rep(0.001, 19)"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-spread-many-rare", what = "many_rare with half its rare species",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "many_rare = c(camera[1:10], rep(min(camera), 20)),",
+        "many_rare = c(camera[1:10], rep(min(camera), 10)),"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-spread-split", what = "a share given whole to presence, with detection certain",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "psi = sqrt(shares), p = sqrt(shares))",
+        "psi = shares, p = 1)"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-expected-visits", what = "what a survey is expected to hold ignoring its repeat visits",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "(1 - (1 - half)^n_visit))^n_site",
+        "(1 - (1 - half)))^n_site"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-expected-sites", what = "the species expected at the sites read from the whole share",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "at_sites = sum(1 - (1 - half)^n_site)",
+        "at_sites = sum(1 - (1 - shares)^n_site)"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-expected-coverage", what = "the expected coverage as the share of species observed",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "coverage = sum(shares * found) / sum(shares),",
+        "coverage = mean(found),"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-rule-floor", what = "the rule's floor at 150 units",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "recovery_rule_richness <- c(units_low = 600,",
+        "recovery_rule_richness <- c(units_low = 150,"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-rule-ceiling", what = "the rule with no ceiling",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        " && units <= rule[[\"units_high\"]]",
+        ""
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-rule-units", what = "the rule counting sites, not units",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "units <- facts$sites * facts$visits",
+        "units <- facts$sites"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-rule-spread", what = "the rule letting any spread in",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "spread = identical(facts$spread, spread),",
+        "spread = TRUE,"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-rule-visits", what = "the rule letting repeat visits in",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "visits = facts$visits == rule[[\"visits\"]],",
+        "visits = TRUE,"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-design-kind", what = "a standard design re-marked hard",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "six_hundred = plain(\"standard\",",
+        "six_hundred = plain(\"hard\","
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-design-spread", what = "the second survey's design given the camera spread",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "\"camera_62\", 250)",
+        "\"camera\", 250)"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-design-visits", what = "a design's survey ignoring its repeat visits",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "richness_survey(shares, n_site = sites, n_visit = visits)",
+        "richness_survey(shares, n_site = sites)"
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  # A change to code in R/recovery-richness.R moves the richness and range bundles' code digests,
+  # so with the bundle's tests this row is read by its `red:` lines, which must name "the richness
+  # bundle was built from the designs, the fit and the checks as they are now".
+  list(
+    id = "rich-design-coverage-truth", what = "coverage held against 1, not the survey's own",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "parameter = \"coverage\", truth = truth$coverage,",
+        "parameter = \"coverage\", truth = 1,"
+      )
+    ),
+    tests = "recovery-richness-designs|recovery-bundle"
+  ),
+  list(
+    id = "rich-design-scale-point", what = "coverage held as a probability, to an interval it does not have",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "c(\"estimate\", \"lower\", \"upper\")], scale = \"point\"",
+        "c(\"estimate\", \"lower\", \"upper\")], scale = \"probability\""
+      )
+    ),
+    tests = "recovery-richness"
+  ),
+  list(
+    id = "rich-design-scale-count", what = "richness held as a probability, to 0.02 of a species",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "c(\"estimate\", \"lower\", \"upper\")], scale = \"count\"",
+        "c(\"estimate\", \"lower\", \"upper\")], scale = \"probability\""
+      )
+    ),
+    tests = "recovery-richness-designs"
+  ),
+  list(
+    id = "rich-design-truth-sites", what = "richness held against the species at the sampled sites",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "parameter = \"richness\", truth = truth$richness,",
+        "parameter = \"richness\", truth = truth$richness_sites,"
+      )
+    ),
+    tests = "recovery-richness"
+  ),
+  list(
+    id = "rich-design-fit-level", what = "a design's fit at a 50% interval",
+    file = "R/recovery-richness.R",
+    edits = list(
+      c(
+        "fit = function(sim) pk_fit_richness(sim),",
+        "fit = function(sim) pk_fit_richness(sim, level = 0.5),"
+      )
+    ),
+    tests = "recovery-richness$"
   ),
   # ---- the detection-record table's check (peek#2). Each guard is one `say()` or `units()`:
   # switched off, the defect it names is let through.

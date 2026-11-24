@@ -33,9 +33,15 @@ literature <- c(
   chao1987EstimatingPopulation = "10.2307/2531532",
   ridout2009EstimatingOverlap = "10.1198/jabes.2009.08038",
   taylor2008AutomaticBandwidth = "10.1016/j.csda.2007.11.003",
-  gelman2013BayesianData = "10.1201/b16018"
+  gelman2013BayesianData = "10.1201/b16018",
+  colwell2012ModelsEstimators = "10.1093/jpe/rtr044",
+  chao2014RarefactionExtrapolation = "10.1890/13-0133.1",
+  hsieh2016INEXTPackage = "10.1111/2041-210X.12613"
 )
-articles <- c("vignettes/occupancy.Rmd", "vignettes/multiscale.Rmd", "vignettes/removal.Rmd", "vignettes/overlap.Rmd")
+articles <- c(
+  "vignettes/occupancy.Rmd", "vignettes/multiscale.Rmd", "vignettes/removal.Rmd", "vignettes/overlap.Rmd",
+  "vignettes/richness.Rmd"
+)
 
 # every @key in an article's prose, read by the package's own reader, which the article uses
 # when it builds to check itself against the .bib this script writes
@@ -57,6 +63,11 @@ bib_crossref <- function(key, doi) {
   # Crossref lists some works with an author whose names are both empty (Royle 2004)
   authors <- authors[nzchar(trimws(sub(",", "", authors, fixed = TRUE)))]
   title <- gsub("\\s+", " ", gsub("<[^>]+>", "", m[["title"]][[1]]))
+  # Crossref sets each tag on lines of its own, a whole word ("environmental\n <scp>DNA</scp>\n
+  # presence") or a word's first letter ("(\n <scp>H</scp>\n ill numbers)"), and the two cannot
+  # be told apart by their shape: a one-letter tag is also how a title sets a symbol. So the one
+  # title that comes back broken is named, as the two authors below are.
+  title <- sub("( H ill numbers)", "(Hill numbers)", title, fixed = TRUE)
   # Crossref holds some titles and names in capitals
   if (identical(title, toupper(title))) title <- tools::toTitleCase(tolower(title))
   authors <- vapply(authors, function(a) if (identical(a, toupper(a))) tools::toTitleCase(tolower(a)) else a, "")

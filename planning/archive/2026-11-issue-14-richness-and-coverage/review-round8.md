@@ -1,0 +1,33 @@
+## Checklist read
+
+- code-check.md: the index, and the prose of all 14 H3s under "## Mechanisms" (table rows skipped). Nothing under "Rules that stand alone" names a tool or shape this diff uses.
+- code-check-r.md, -shell.md, -python.md, -spatial.md: 0 read. The diff is one R comment and one prose paragraph, and none of their headings names anything in it.
+
+Method: `git show 1c6422f`. The mutation list was parsed, not sourced, at `115ab9c` (536 rows, 20 running `recovery-bundle`, none `rich-*`) and at HEAD (537 rows, 21 running `recovery-bundle`, the only `rich-*` one being `rich-design-coverage-truth`). I read the full-run log's summary and its `machine-no-cpu`, `bar-reversed` and `states-*` entries, and the by-id log in full (50 lines). I read `tests/testthat/test-recovery-bundle.R:1-147` and `:318-331`, and `R/recovery.R:223-262` (`recovery_code_digest()` and `recovery_fingerprint()`). `recovery_sources` was read through `load_all()`. `git diff 51552a4 HEAD` shows that only planning files, research prose and three comment lines in `recovery_mutate.R` changed since the by-id run. No R file changed, so the by-id log describes HEAD's code. Nothing was run against the package, and `recovery_mutate.R` was not sourced.
+
+## Clean
+
+1c6422f fixes both of round 7's findings, and its own text holds up against the evidence. The comment and the paragraph now name the test by the exact string the `red:` line prints. "The richness and range bundles' code digests" is exact: `R/recovery-richness.R` is in `recovery_sources` for richness only, and the range digest is richness's sources with `richness_range.R` in place of the logged-run script. Those two digest tests are the only ones the by-id log shows red. "A change to code" now fits `recovery_code_digest()` as it is defined, since comments are left out of the digest.
+
+## Enumeration
+
+Rows taken from round 7 without re-measuring them: rows 1-12 and 16-18 of its table (counts, durations, the 16 white tests, `machine-no-cpu` as #35's first row, the resamples test, the by-id verdicts). 1c6422f changed none of the facts those rows checked. Re-checked here: the counts 536, 420 of 436 and 4:10:31 against the log, and the 537 and 71-row parse at HEAD.
+
+| claim | verdict | evidence |
+|---|---|---|
+| recovery_mutate.R:3720: "A change to code in R/recovery-richness.R moves the richness and range bundles' code digests" | holds | `recovery_sources`: only `richness` lists `R/recovery-richness.R`. test-recovery-bundle.R:330 builds the range digest as `recovery_code_digest("richness", root, script = richness_range.R)`. R/recovery.R:225-226: "with comments left out. Any change to that code changes it". The by-id log `red:` lines include exactly these two digest tests and no other digest |
+| :3721 "so with the bundle's tests this row is read by its `red:` lines" | holds | the two digest tests go red on any code edit, so NOTICED from the bundle file alone proves nothing about the defect |
+| :3721-3722 the lines "must name 'the richness bundle was built from the designs, the fit and the checks as they are now'" | holds | the quoted string is test-recovery-bundle.R:70's `paste("the", model, "bundle was built from the designs, the fit and the checks as they are now")` with `model = "richness"`. It matches the by-id log's `red:` line word for word, and the full log's white list (line 2717) |
+| that test is the one the defect reaches, not a third test that fails on any edit | holds | the line-70 test compares `recovery_fingerprint()` summaries to the bundle (`:109-117`). Coverage held against `truth = 1` moves the summary. Its other checks (descriptions, rule, facts, gof) are untouched by this edit. R/recovery.R:230-234 says the fingerprint is behaviour, not a digest |
+| row `rich-design-coverage-truth`: edit string present once; tests `recovery-richness-designs\|recovery-bundle` | holds | `grep -cF` gives 1 in R/recovery-richness.R at HEAD. The by-id run at `51552a4` ran 34 tests (10 + 24) and gave 4 red: two digests, the line-70 test, and the designs test "a design simulates the survey its facts describe..." |
+| row `rich-range-theirs-resamples`: `resamples = 50L,` → `200L`, tests `recovery-richness-designs` | holds | `grep -cF` gives 1. The by-id log turns "the smaller run draws the resamples iNEXT draws by default" red (round 7 row 19) |
+| research/recovery.md:1918-1919 "No richness row ran the bundle's tests" | holds at `115ab9c` | parse: 20 rows run `recovery-bundle`, none of them `rich-*` |
+| :1919-1920 "so the test that the richness bundle was built from the designs, the fit and the checks as they are now was reached by none" | holds | the full log's white list, line 2717. The 20 non-richness rows ran the whole bundle file (24 tests each, nothing skipped but goccu) and left the test green. "Reached" is the document's own word for "turned red" (:596 "the script counts the tests no row reaches"; :1907 "widened to reach it"), so this does not claim that no row ran the test |
+| :1920-1921 "the row that holds coverage against 1 now runs them" | holds | HEAD parse: `tests = "recovery-richness-designs\|recovery-bundle"`; `what = "coverage held against 1, not the survey's own"` |
+| :1921-1922 "Its edit, a change to code, also moves the richness and range bundles' code digests" | holds | as the first row of this table |
+| :1922 "so that row is read by its `red:` lines, which must name that test" | holds | as the second and third rows of this table |
+| :1922-1923 "as #35's first row is" | holds | recovery_mutate.R:1965-1966: #35's first row, `machine-no-cpu`, "is read by its `red:` lines, which must name the two tests it is for". The full log (1411-1431) shows it turning every digest red, plus test-recovery.R's machine test |
+| :1923-1925 resamples sentence; "Run by id at `51552a4`, both turn their test red" | holds | round 7 rows 17-18, re-read against the by-id log. No R file changed since `51552a4` |
+| :1895-1918 (counts, durations, the 16 white tests) | holds (round 7 rows 1-12) | not touched by 1c6422f. I re-read 536 of 536, 420 of 436, the 16-line list and 17:19:57Z to 21:30:28Z |
+
+Not reached by this diff: #35's own comment at recovery_mutate.R:1965 still says "Any edit to R/recovery.R moves the code digest". Round 7 found the same two words wrong in the richness comment: `machine-no-cpu` turns eight digests red, not one. That line predates the branch and is not touched by 1c6422f. Separately, round 7's row 7 says "all 21 rows that run `recovery-bundle`" for the full run, which had 20 at `115ab9c`. 21 is the count at HEAD. That figure is in the round 7 review file only, not in research/ or the code.
