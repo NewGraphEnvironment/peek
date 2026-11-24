@@ -51,19 +51,19 @@ row is 7.4 min, which sets the floor. Add the 17.5-min no-mutation run.
 
 ## Phase 1: Run the rows side by side
 
-- [ ] Split `run_tests()` into building the code, running it, and parsing the output. The
+- [x] Split `run_tests()` into building the code, running it, and parsing the output. The
       `TEST` line gains the test's `real` seconds, and the parsed result keeps them by file.
-- [ ] Parse `--workers=N` apart from the row ids. Refuse a bad N. Record N and
+- [x] Parse `--workers=N` apart from the row ids. Refuse a bad N. Record N and
       `detectCores()` in the header.
-- [ ] Create one worktree of HEAD per worker (`tempdir()/peek_mutate_<k>`). Each is removed by
+- [x] Create one worktree of HEAD per worker (`tempdir()/peek_mutate_<k>`). Each is removed by
       `git worktree remove --force` on exit, and each must be clean at the end.
-- [ ] Compute each row's expected cost from the no-mutation run and order the rows by it.
-- [ ] The dispatcher: plant the row in a free worker's copy, start its run, and poll the `rc`
+- [x] Compute each row's expected cost from the no-mutation run and order the rows by it.
+- [x] The dispatcher: plant the row in a free worker's copy, start its run, and poll the `rc`
       files every 2 s. When a row ends: restore the file, confirm it equals the original
       (`identical(readLines())`), parse the output, record the result and print the progress
       line. A missing `RESULT` line still reads as "the test run itself stopped".
-- [ ] Print the row blocks in table order, then the counts and the never-red list, unchanged.
-- [ ] Update the header comment: usage with `--workers`, and how a run works now.
+- [x] Print the row blocks in table order, then the counts and the never-red list, unchanged.
+- [x] Update the header comment: usage with `--workers`, and how a run works now.
 
 ## Phase 2: Check it on chosen rows, and show the new guards red
 
