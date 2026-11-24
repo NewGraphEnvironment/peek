@@ -1,6 +1,6 @@
-bayesian_alignment_mutate 2026-11-24T18:19:08Z
-data-raw/bayesian_alignment_check.R md5 ce6f4464ccc6eaa0ccd949e5e7980094; HEAD 2bc2960f0891e603968f7de88c05af3cb0db2211
-data-raw/pages_read.R md5 3f66eb473f2755346a3ee4dd015c69f4
+bayesian_alignment_mutate 2026-11-24T20:28:49Z
+data-raw/bayesian_alignment_check.R md5 d07ddc43df614e79bfa5292f3a9b669a; HEAD addd6fa35507cca831dc9d239360e9f20de75fb5
+data-raw/pages_read.R md5 ae124521988689086f43be832ef6d948
 the working tree is as committed
 as expected | the clean fixture: exit 0; 0 FAIL; PASS
 as expected | a wrong page [file]: exit 1; 1 FAIL; FAILED: 1 problems

@@ -1,5 +1,5 @@
-bayesian_alignment_check 2026-11-24T18:38:49Z
-commit 1779463784ffee74d17da8d814efa63ca94948a4; research/bayesian_alignment.md md5 3964033d34d4edfdfa0515d6a8bdf74a
+bayesian_alignment_check 2026-11-24T20:26:41Z
+commit addd6fa35507cca831dc9d239360e9f20de75fb5; research/bayesian_alignment.md md5 9d3477949f3fbf0537ae188d7b461faa
 the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.08.0
 ok   line 84 mcelreath2020StatisticalRethinking p. 44

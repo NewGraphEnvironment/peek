@@ -1,5 +1,5 @@
-references_check 2026-11-24T18:38:54Z
-commit 1779463784ffee74d17da8d814efa63ca94948a4; research/references.csv md5 7afecbc745826937c49ad26df48d8a6c; research/references_sources.csv md5 ca71cf127589ce2e5f6c9db4e0e30c89
+references_check 2026-11-24T20:26:46Z
+commit addd6fa35507cca831dc9d239360e9f20de75fb5; research/references.csv md5 7afecbc745826937c49ad26df48d8a6c; research/references_sources.csv md5 ca71cf127589ce2e5f6c9db4e0e30c89
 the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.08.0
 ok   mackenzie_bailey2004Assessingfit p. 306 (its number): vignettes/multiscale.Rmd: [@mackenzie2004AssessingFit].
