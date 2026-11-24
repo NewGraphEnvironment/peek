@@ -25,6 +25,7 @@ are parts of it, so there is nothing more to call to read a result:"><meta prope
     <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
     <li><a class="dropdown-item" href="../articles/overlap.html">Activity Overlap from Detection Times</a></li>
     <li><a class="dropdown-item" href="../articles/removal.html">Abundance from Removal Passes</a></li>
+    <li><a class="dropdown-item" href="../articles/richness.html">Species Richness from Detections Across Sites</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -93,11 +94,11 @@ returns the fit, invisibly.</p>
 
 <ul><li><p><code>fit$estimates</code>: one row per parameter on the probability scale, with its standard error
 and interval. A model that estimates a count adds its rows on the count's own scale, such
-as the abundance at each site of <code><a href="pk_fit_removal.html">pk_fit_removal()</a></code>. Where a parameter has covariates,
-the row is its value at the mean of each column of the design: the mean of the fitted
-logits, carried back to a probability. That is not the mean over sites or visits, and for
-a factor it is a value no level has. Use <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> for the value at covariates you
-choose.</p></li>
+as the abundance at each site of <code><a href="pk_fit_removal.html">pk_fit_removal()</a></code> or the species of <code><a href="pk_fit_richness.html">pk_fit_richness()</a></code>.
+Where a parameter has covariates, the row is its value at the mean of each column of the
+design: the mean of the fitted logits, carried back to a probability. That is not the mean
+over sites or visits, and for a factor it is a value no level has. Use <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> for the
+value at covariates you choose.</p></li>
 <li><p><code>fit$coefficients</code>: one row per coefficient on the logit scale.</p></li>
 <li><p><code>fit$diagnostics</code>: one row per check, with the value it found, the limit it was held to
 and whether it passed. A check that fails is part of the result, and a check that was not
@@ -106,15 +107,15 @@ It does not say an estimate is sound: a survey too small for the model can pass 
 check and still give an estimate that runs high.</p></li>
 <li><p><code>fit$loglik</code> and <code>fit$aic</code>: the log-likelihood and Akaike's information criterion, for
 comparing fits of different formulas to the same data. A fit with no likelihood, such as
-<code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code>'s, has <code>NA</code> for both.</p></li>
+<code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code>'s or <code><a href="pk_fit_richness.html">pk_fit_richness()</a></code>'s, has <code>NA</code> for both.</p></li>
 <li><p><code>fit$states</code>: a list with one table for each state the model cannot see and sums out,
 such as whether a site holds the species. A table has one row per unit, with the
 probability of the state given that unit's data (<code>estimate</code>) and its <code>se</code>, <code>lower</code> and
 <code>upper</code>. A unit whose data settle its state has 1, with no uncertainty. Each model's page
 says which tables it has.</p></li>
 </ul><p><code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns the same kind of table for covariate values you choose, for a parameter
-that has a formula. A fit with none, such as <code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code>'s, has nothing to predict,
-and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> says so.</p>
+that has a formula. A fit with none, such as <code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code>'s or <code><a href="pk_fit_richness.html">pk_fit_richness()</a></code>'s,
+has nothing to predict, and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> says so.</p>
 <p>The interval of a probability fitted by likelihood is a Wald interval taken on the logit
 scale, so it stays inside 0 and 1; a model that takes an interval another way says so on
 its own page. A

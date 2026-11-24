@@ -7,7 +7,8 @@ articles:
   overlap: overlap.html
   peek: peek.html
   removal: removal.html
-last_built: 2026-11-23T18:11Z
+  richness: richness.html
+last_built: 2026-11-24T15:11Z
 urls:
   reference: https://newgraphenvironment.github.io/peek/reference
   article: https://newgraphenvironment.github.io/peek/articles

@@ -49,6 +49,7 @@
     <li><a class="dropdown-item" href="../articles/occupancy.html">Occupancy from Repeat Visits</a></li>
     <li><a class="dropdown-item" href="../articles/overlap.html">Activity Overlap from Detection Times</a></li>
     <li><a class="dropdown-item" href="../articles/removal.html">Abundance from Removal Passes</a></li>
+    <li><a class="dropdown-item" href="../articles/richness.html">Species Richness from Detections Across Sites</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -268,59 +269,68 @@ truth is 51.5% and the 95% interval runs from 51.0% to 61.7%.
 </div>
 <p>The checks come back with the fit, in <code>fit$diagnostics</code>.
 Each asks one question:</p>
-<table style="width:100%;" class="table">
+<table class="table">
 <caption>The six checks returned with the example’s fit.</caption>
 <colgroup>
-<col width="16%">
-<col width="74%">
-<col width="8%">
+<col width="9%">
+<col width="40%">
+<col width="4%">
+<col width="45%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Check</th>
 <th align="left">What it asks</th>
 <th align="center">Passed</th>
+<th align="left">Why not run</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left"><code>optimiser</code></td>
 <td align="left">Did the search for the best-fitting values finish?</td>
 <td align="center">not run</td>
+<td align="left">the estimate is computed from the data, with no
+likelihood to maximise</td>
 </tr>
 <tr class="even">
 <td align="left"><code>hessian</code></td>
 <td align="left">Do the data pin the estimate down, or would very
 different values fit as well?</td>
 <td align="center">not run</td>
+<td align="left">the estimate is computed from the data, with no
+likelihood to maximise</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>standard_errors</code></td>
 <td align="left">Could an uncertainty be worked out for every fitted
 value?</td>
 <td align="center">not run</td>
+<td align="left">the estimate is computed from the data, with no
+likelihood to maximise</td>
 </tr>
 <tr class="even">
 <td align="left"><code>detections_a</code></td>
 <td align="left">Are there at least 50 detections of species a?</td>
 <td align="center">yes</td>
+<td align="left"></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>detections_b</code></td>
 <td align="left">Are there at least 50 detections of species b?</td>
 <td align="center">yes</td>
+<td align="left"></td>
 </tr>
 <tr class="even">
 <td align="left"><code>gof</code></td>
 <td align="left">Do the data look like data this model could have
 produced?</td>
 <td align="center">not run</td>
+<td align="left">the estimate has no model of the detections behind it,
+so there is no survey to simulate</td>
 </tr>
 </tbody>
 </table>
-<p>Four of the six are not run, and each says why in its row. The first
-three ask about a search for best-fitting values, and this estimate is
-computed from the detections with no search. The last asks whether the
-data look like data the fitted model would produce, and there is no
-model to produce any. That leaves the two counts of detections, which
+<p>Four of the six are not run, and the last column gives the reason the
+fit records for each. That leaves the two counts of detections, which
 pass here. A pass means the check found nothing against its limit. It
 does not show that an estimate is right: “Where does it break?” has
 surveys that pass both and still run low.</p>
@@ -677,7 +687,7 @@ alone.</p>
 <li>
 <strong>Data.</strong> Every survey in this article is simulated by
 <code><a href="../reference/pk_sim_overlap.html">pk_sim_overlap()</a></code>. The simulation results were built on
-2026-11-22.</li>
+2026-11-23.</li>
 <li>
 <strong>Software.</strong> The R package <code>peek</code> <span class="citation">(<a href="#ref-peek">Irvine 2026</a>)</span> and, for
 the figures, <a href="https://ggplot2.tidyverse.org" class="external-link"><code>ggplot2</code></a> <span class="citation">(<a href="#ref-ggplot2">Wickham 2016</a>)</span>. The
