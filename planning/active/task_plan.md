@@ -77,12 +77,12 @@ row is 7.4 min, which sets the floor. Add the 17.5-min no-mutation run.
 
 ## Phase 3: The comparison script
 
-- [ ] `data-raw/recovery_mutate-compare.R <log a> <log b>` checks:
+- [x] `data-raw/recovery_mutate-compare.R <log a> <log b>` checks:
   - the same rows in the same order, with the same verdict, the same failed, error and test
     counts, and the same red tests for each row;
   - the same noticed count and the same never-red list.
   It exits 1 on any difference and prints each one.
-- [ ] Show it red by hand: two logs that differ in one row's red line.
+- [x] Show it red by hand: two logs that differ in one row's red line.
 
 ## Phase 4: Review, then the two full runs
 

@@ -34,7 +34,16 @@ Relates to #14
 
 From `data-raw/logs/recovery_run/20261123_i14_recovery_mutate_richness.txt` (commit `115ab9c`, M4 Max): no-mutation run 17.45 min; 536 rows, 233.1 min of rows, median 2 s (stamps are whole seconds). 52 rows over 60 s carry 84% of the row time. Longest: `ovl-series-half` and `ovl-interval-unmoved` 446 s (`pk_fit_overlap|recovery-overlap$`), then multi-scale rows at 292 to 323 s. Longest-first greedy over those times, no contention: 2 workers 116.5 min, 4 58.3, 6 38.9, 8 29.1, 10 23.3, 12 19.4, 16 14.6.
 
+## The comparison script shown red by hand (2026-11-24)
+
+`data-raw/recovery_mutate-compare.R` on #14's log (`20261123_i14_recovery_mutate_richness.txt`)
+against itself: SAME, exit 0. Against copies edited by `perl` in one place each, exit 1 every
+time: the first `red:` line removed (`sim-swap: red only in a: ...`); the first verdict flipped
+to UNNOTICED; the first row's failed count set to 0; one test removed from the never-red
+list; and `/dev/null` (no rows). Against #13's log: DIFFERENT, 70 rows only in a.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| The first verdict edit compared SAME | `/usr/bin/sed` is BSD and has no `0,/re/` address, so the "edited" file was byte-identical (`cmp` silent). Edited with `perl` instead; then red. The probe was broken, not the script |
