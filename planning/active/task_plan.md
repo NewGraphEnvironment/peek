@@ -67,10 +67,10 @@ row is 7.4 min, which sets the floor. Add the 17.5-min no-mutation run.
 
 ## Phase 2: Check it on chosen rows, and show the new guards red
 
-- [ ] On m1, by id, about 8 rows mixing fast and slow (including one `recovery-overlap$` row and
+- [x] On m1, by id, about 8 rows (done with 12 fast rows after the first attempt, at 9 rows with the slow ones, outran a loaded m1: `findings.md`) mixing fast and slow (including one `recovery-overlap$` row and
       one `recovery-multiscale` row). Run them at `--workers=1` and at `--workers=3`, and with
       `main`'s script, and compare verdicts, counts and red tests.
-- [ ] Show each new guard red by hand, recording it in `findings.md`: a bad `--workers`; a
+- [x] Show each new guard red by hand, recording it in `findings.md`: a bad `--workers`; a
       worker copy left changed; a row whose `Rscript` dies (a planted `quit(status = 2)` in its
       code) read as stopped, not as hanging the run. (After the plan review: the Rscript is
       killed from outside by its pid; and an interrupt mid-run leaves no Rscript and no worktree.)

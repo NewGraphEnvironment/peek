@@ -42,6 +42,43 @@ time: the first `red:` line removed (`sim-swap: red only in a: ...`); the first 
 to UNNOTICED; the first row's failed count set to 0; one test removed from the never-red
 list; and `/dev/null` (no rows). Against #13's log: DIFFERENT, 70 rows only in a.
 
+## Phase 2, first attempt: m1 too loaded, and the interrupt guard shown (2026-11-24)
+
+Nine rows by id (`sim-swap interval-90 state-gradient-psi-only ms-gof-no-zero ovl-sim-lengths
+point-held-to-coverage effort-period-unsorted ovl-series-half ms-stop-rule`), three runs at
+once from 17:33Z: the new script at `--workers=1` and `--workers=3`, and `main`'s script.
+Each no-mutation run took 35 min (214 tests, 0 failed, 1 skipped as expected). m1's load
+average was 37 on 10 cores (another session's four `build.R` jobs), and the test processes
+got 6 to 11% of a core, so the overlap and multi-scale rows would have outrun the 3 h cap.
+`main`'s script had finished 3 rows, all NOTICED.
+
+The interrupt, shown: `kill -INT` to the two new runs at 18:30Z, during their first rows (four
+test processes between them, all overlap or multi-scale). Within 15 s every test process was
+gone (the wrappers print `Terminated: 15`), the four worktrees were deregistered and their
+temp directories removed, and each run ended `Execution halted`, exit 1. `main`'s script, sent
+the same signal, kept going: R waits out a synchronous `system2()`. Killing its test process
+made it log that row as "the test run itself stopped" and start the next; it was ended with
+TERM and its worktree removed by hand.
+
+## Phase 2, on fast rows: the three ways agree (2026-11-24)
+
+Twelve rows (`state-inputs-no-psi rich-range-margin visit-flatten ms-lik-theta-order
+rich-fit-nan rec-repeat rich-rule-floor ms-lik-hit sim-absent ovl-design-fit-resamples
+rich-design-fit-level bar-count-in-units`) at `8402612`, three runs at once on m1 from 18:32Z:
+the new script at `--workers=1` and `--workers=3`, and `main`'s script. Each: 191 tests with
+no mutation, 0 failed, 1 skipped as expected; 12 of 12 noticed; 52 of 191 tests turned red,
+139 under none. `data-raw/recovery_mutate-compare.R` on each pair (w1 and serial, w3 and
+serial, w1 and w3): SAME. At 3 workers the two rows the run with no mutation priced highest,
+`bar-count-in-units` (303 s) and `rich-design-fit-level` (362 s), started first, at 18:49:45Z,
+and ended last, after the ten others. Times are not comparable here: the three ran at once on
+a loaded machine. Every worktree was removed.
+
+A dying row, shown: `--workers=2` on `rich-design-fit-level sim-absent rich-fit-nan`, and
+`kill -KILL` to the test process of `rich-design-fit-level` 8 s after the run with no
+mutation. The run logged it `NOTICED`, "the test run itself stopped" (11 s), finished the
+other two, exited 0 and removed its worktrees. A stopped run counts as noticed, as it did when
+rows ran one after another.
+
 ## Errors Encountered
 
 | Error | Resolution |
