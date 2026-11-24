@@ -9,10 +9,21 @@
 # printed as each row ends, every stamp and every row's seconds. So a run with rows side by
 # side can be held to a run of the same commit with rows one after another.
 #
-# Exit status 1 if the logs differ in anything compared, or if either holds no rows.
+# Exit status 1 if the logs differ in anything compared, or if either holds no rows or stopped
+# before its end.
 
 mutate_log_read <- function(path) {
   x <- readLines(path, warn = FALSE)
+  # A log that stopped before its end (a stop in the run, a dropped connection) is refused: two
+  # such logs would otherwise agree on every line neither holds.
+  once <- c(base = "^no mutation: ", noticed = "mutations noticed$",
+            reddened = "tests turned red under at least one mutation", finished = "^finished ")
+  at <- vapply(once, function(re) {
+    hit <- grep(re, x)
+    if (length(hit) != 1) stop(path, ": ", length(hit), " lines match '", re, "', not one; is the run finished?")
+    hit
+  }, integer(1))
+  if (is.unsorted(at)) stop(path, ": its closing lines are out of order")
   row_at <- grep("^[^ ]+ +(NOTICED|UNNOTICED) ", x)
   # a row is its verdict line, its tests line and its red lines, up to the next row
   ends <- c(row_at[-1] - 1L, length(x))
@@ -29,18 +40,16 @@ mutate_log_read <- function(path) {
     )
   })
   names(rows) <- vapply(rows, function(r) r$id, "")
-  never_at <- grep("tests turned red under at least one mutation", x)
-  finished <- grep("^finished ", x)
-  never <- if (length(never_at) == 1 && length(finished) == 1 && finished > never_at + 1) {
-    sort(trimws(x[(never_at + 1):(finished - 1)]))
+  never <- if (at[["finished"]] > at[["reddened"]] + 1) {
+    sort(trimws(x[(at[["reddened"]] + 1):(at[["finished"]] - 1)]))
   } else {
     character()
   }
   list(
     rows = rows,
-    base = sub("  [(][^()]*[)]$", "", grep("^no mutation: ", x, value = TRUE)),
-    noticed = grep("mutations noticed$", x, value = TRUE),
-    reddened = if (length(never_at)) x[never_at] else character(),
+    base = sub("  [(][^()]*[)]$", "", x[at[["base"]]]),
+    noticed = x[at[["noticed"]]],
+    reddened = x[at[["reddened"]]],
     never = never
   )
 }

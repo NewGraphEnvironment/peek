@@ -4519,12 +4519,13 @@ main <- function() {
   writeLines(tests_runner, runner)
   outs <- file.path(tempdir(), paste0("peek_mutate_out_", seq_len(workers), ".txt"))
   # A run still going when main() stops (an error, an interrupt) is ended before its copy is
-  # removed; this handler runs first.
+  # removed; this handler runs first. A run is going while its pid is written and its exit
+  # status is not, whatever started it: the run with no mutation as much as a row.
   busy <- vector("list", workers)
   on.exit({
     for (k in seq_len(workers)) {
       pid <- paste0(outs[k], ".pid")
-      if (!is.null(busy[[k]]) && file.exists(pid)) {
+      if (file.exists(pid) && !file.exists(paste0(outs[k], ".rc"))) {
         p <- suppressWarnings(as.integer(readLines(pid, warn = FALSE)))
         if (length(p) == 1 && !is.na(p)) tools::pskill(p)
       }
