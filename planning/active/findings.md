@@ -95,6 +95,24 @@ rows ran one after another.
    worktrees and temp directory are removed. The handler now ends any run whose pid is written
    and whose exit status is not.
 
+## Phase 4: the side-by-side run on the M4 Max (2026-11-24)
+
+At `06c5ff5`, in a fresh clone (`/tmp/peek-63-table.XEiuRQ` on m4), `--workers` at its default
+4, of 16 cores (12 performance, 4 efficiency). Started 19:22:57Z, finished 21:33:24Z: 130.5 min,
+exit 0. No mutation: 436 tests, 0 failed, 1 skipped as expected, 18.0 min. Rows: 112.4 min.
+537 of 537 noticed; 422 of 436 tests turned red, 14 under none. Log copied back, md5
+`43bd100eeb104d46ff10a9608f6600a8` at both ends. Another session ran short R jobs on m4 meanwhile;
+the load average stayed 7 to 9 with this run's four test processes at about 95% each.
+
+Rows ran slower side by side than alone. Against #14's serial run (`115ab9c`, a few rows
+fewer and comment-only changes since): the row seconds sum to 448.5 min here against 233.1
+there. The 52 rows over 60 s there took 374.5 min here against 196.3 (median 1.72 times, from
+1.39 to 3.17); the rest 74 min against 36.7. The longest-first order packed the workers: summed
+row seconds over 4 is 112.1 min against the 112.4 the rows took, and the last row over 60 s
+ended 17.8 min before the run did. So 4 workers gave the whole table 1.9 times, not 4: the
+gate's estimate of 75 min assumed a row runs as fast beside three others as alone. The serial
+run at the same commit, on the same machine, measures the slowdown row by row.
+
 ## Errors Encountered
 
 | Error | Resolution |

@@ -101,3 +101,15 @@ made side by side in clones on the Apple M4 Max: richness's rows are new, and ev
 occupancy, multi-scale occupancy, removal and activity overlap came back identical in every
 column it had (`research/recovery.csv`, `recovery_flags.csv` and `recovery_designs.csv`; the
 goodness-of-fit, starts and states CSVs are byte for byte as they were).
+
+From peek#63 the mutation table runs its rows side by side (`--workers=N`, 4 by default), and
+its log changes in three ways: the header names the workers and the cores; a `done k of n`
+line is printed as each row ends, with its counts; and the rows follow in the table's order,
+each stamped when it ended, not in order, with its own seconds beside the stamp. A row's time
+is those seconds, not the gap between two stamps. `20261124_i63_recovery_mutate_workers4.txt`
+is the whole table at `06c5ff5` that way, on the Apple M4 Max, and
+`20261124_i63_recovery_mutate_serial.txt` is `main`'s serial script, copied out of the tree,
+run on the same commit and machine after it, as the reference: the segment names the workers,
+or `serial`, where a model's log names the model. `data-raw/recovery_mutate-compare.R` holds
+two such logs to the same result in every row, leaving out what only the timing changes;
+it refuses a log that stopped before its closing lines.

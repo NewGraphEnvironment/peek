@@ -468,7 +468,14 @@ their chosen direction. The owner decided on 2026-11-16 to send nothing (peek#17
 ### Each guard shown red
 
 `data-raw/recovery_mutate.R` restores one defect at a time in a worktree of the commit and
-runs the tests named for it, after showing that those tests pass with no defect.
+runs the tests named for it, after showing that those tests pass with no defect. Since #63
+it runs rows side by side, `--workers` at once (4 by default), each worker in a worktree of
+its own and each row's tests in an Rscript of their own, as before. The rows expected to take
+longest start first, priced by what their test files took in the run with no mutation. A row's
+stamp in the log is when it ended, so the stamps are no longer in order and a row's time is
+the seconds printed beside it. Which rows ran beside a row does not change what it finds: at
+#63 a run side by side and a run of `main`'s serial script at one commit were compared row by
+row ("Richness and coverage", "Each guard shown red").
 At `401dad3` on 2026-11-16 all 96 defects were noticed, in 48 minutes
 (`data-raw/logs/recovery_run/20261116_03_recovery_mutate_occupancy.txt`), and 116 of the suite's
 123 tests turned red under at least one of them. The 7 that did not test something no defect
