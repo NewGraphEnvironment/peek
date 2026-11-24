@@ -99,7 +99,7 @@ Rewritten 2026-11-24 for decision 22, which replaced decision 10: the alignment 
 - [x] `research/public.md`: the row's state and artifact. `research/README.md`: rows for the two new files. `CLAUDE.md`: the references check beside `vignette_bib.R` in "One article per model", and when to run it. `NEWS.md` if a published page changed.
 - [x] `/code-check branch`, with its fixes; `git merge origin/main`. (Four rounds, 25 findings, all fixed, ended on an enumeration: `review-verdict.md`. `origin/main` had not moved from `4d14dbb` at 2026-11-24T20:30Z, so there was nothing to merge.)
 - [x] After them, on the committed tree: `lintr::lint_package()` against `origin/main`; `devtools::test()`; `pkgdown::check_pkgdown()`; both checks and both planted-defects runners (`data-raw/references_mutate.R`, `data-raw/bayesian_alignment_mutate.py`), their four logs made again after the last fix and committed; the mutation row for the references test run by id. (At `addd6fa`: the whole suite `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 4074 ]` in a clone; both checks `PASS`; 29 of 29 and 104 of 104 planted defects; `keys-first` and `refs-entry` noticed; 50 lints, none added; `check_pkgdown()` clean. Logs in `d260550`.)
-- [ ] `/planning-archive`, its README carrying `Measurement` (lines read, by verdict), `Evidence` (the two log prefixes) and `Owed`.
+- [x] `/planning-archive`, its README carrying `Measurement` (lines read, by verdict), `Evidence` (the two log prefixes) and `Owed`.
 - [ ] `/gh-pr-push`, and one report.
 
 ## Owed at the end (reported, done after merge)
@@ -112,7 +112,7 @@ Rewritten 2026-11-24 for decision 22, which replaced decision 10: the alignment 
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`) (ended on an enumeration after four rounds, `review-verdict.md`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: the bib script by an empty diff on a good run and by its two refusals shown red in a clone; the log name by a run in each of the three states; the page reader's move by the 36 planted defects failing as before; the references check by a planted defect for each of its failures; the alignment section by the extended check and its new planted cases; the article edits by a text diff of the rendered pages; the whole by `devtools::test()` and the two checks passing on the committed tree, each log saying the tree was as committed.
 

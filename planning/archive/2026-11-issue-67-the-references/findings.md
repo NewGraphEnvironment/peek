@@ -100,7 +100,7 @@ Relates to #12
 
 What Crossref returns today, one request a DOI (saved for the proofs below): `mackenzie2002EstimatingSite` has the author "Andrew Royle, J." and its title in capitals; `mackenzie2005DesigningOccupancy` has both authors in capitals, so the capitals rule writes "Mackenzie"; `hsieh2016INEXTPackage`'s title has `<scp>H</scp>` on a line of its own; `schmidt2013SiteOccupancy`'s has `<scp>DNA</scp>` the same way and reads right once the tags and line breaks go; `royle2004GeneralizedEstimators` has an author with two empty names. So `fixes` has three rows, and the old `sub("^Mackenzie, ", ...)` on every author of every entry is one of them.
 
-- A real run on the working tree met a 429 from Crossref on its own (`peterson2004EvaluationMultipass: Crossref answered 429; asking again in 10 s (2 of 5)`), went on, and left `git diff --stat -- vignettes/` empty: the five files are byte for byte what `origin/main` has. 19 requests where the old script made 31.
+- A real run on the working tree met a 429 from Crossref on its own (`peterson2004EvaluationMultipass: Crossref answered 429; asking again in 10 s (2 of 5)`), went on, and left `git diff --stat -- vignettes/` empty: the five files are byte for byte what `origin/main` has. 19 requests where the old script made 25, one for each entry of each file (first written here as 31, a number nobody counted).
 - Refusals, in a clone, against the saved records, each run starting from five `.bib` files emptied to 10 bytes (2026-11-24T17:59:56Z):
 
 | run | result | bytes after (multiscale, occupancy, overlap, removal, richness) |
