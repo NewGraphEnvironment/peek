@@ -429,11 +429,15 @@ fig_cap <- paste0(
   "interval, which starts at the species that survey observed. The vertical line is the truth. The example ",
   "is in blue. The interval holds the truth in ", holds, " of the 30."
 )
-ggplot(again, aes(y = order, colour = which)) +
+# the example drawn last and larger, over lighter grey, so it stands off the truth's line
+ex <- again$which == "the example"
+ggplot(mapping = aes(y = order, colour = which)) +
   geom_vline(xintercept = n_species, linewidth = 0.6) +
-  geom_segment(aes(x = lower, xend = upper, yend = order), linewidth = 0.8, alpha = 0.7) +
-  geom_point(aes(x = estimate), size = 1.8) +
-  scale_colour_manual(values = c("the example" = colour_in, "another survey" = "grey45"), name = NULL) +
+  geom_segment(aes(x = lower, xend = upper, yend = order), data = again[!ex, ], linewidth = 0.8) +
+  geom_point(aes(x = estimate), data = again[!ex, ], size = 1.8) +
+  geom_segment(aes(x = lower, xend = upper, yend = order), data = again[ex, ], linewidth = 1.4) +
+  geom_point(aes(x = estimate), data = again[ex, ], size = 3.4) +
+  scale_colour_manual(values = c("the example" = colour_in, "another survey" = "grey70"), name = NULL) +
   scale_y_continuous(breaks = NULL) +
   labs(x = "Species", y = "Surveys, by their estimate") +
   theme_minimal(base_size = 13) +
