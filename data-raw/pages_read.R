@@ -40,9 +40,14 @@ page_text <- function(key, p, columns = FALSE) {
   pdf <- file.path(zot, "storage", b$file)
   if (!file.exists(pdf)) stop("no PDF for ", key, " under ZOTERO_DIR/storage", call. = FALSE)
   pp <- p + b$offset
+  # pdftotext prints the whole file for a page below 1 and an error line, with status 0, for one past the end
+  if (pp < 1L) stop(key, " has no page ", p, ": it would be page ", pp, " of the file", call. = FALSE)
   read <- function(...) {
-    out <- system2("pdftotext", c(..., "-enc", "UTF-8", "-f", pp, "-l", pp, shQuote(pdf), "-"), stdout = TRUE)
-    if (!is.null(attr(out, "status"))) stop("pdftotext failed on ", key, " page ", p, call. = FALSE)
+    out <- system2("pdftotext", c(..., "-enc", "UTF-8", "-f", pp, "-l", pp, shQuote(pdf), "-"), stdout = TRUE,
+                   stderr = TRUE)
+    if (!is.null(attr(out, "status")) || any(grepl("^Command Line Error", out))) {
+      stop("pdftotext failed on ", key, " page ", p, call. = FALSE)
+    }
     gsub("\f", "", out, fixed = TRUE)   # the page break pdftotext ends a page with
   }
   txt <- read("-layout")

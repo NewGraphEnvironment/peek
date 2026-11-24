@@ -721,26 +721,12 @@ say("The starting list: ", n_start, " rows")
 say(if (fail) paste0("FAILED: ", fail, " problems") else "PASS")
 
 if (!nzchar(Sys.getenv("MD"))) {
-  # The log's name says which branch made it (#54): nothing after the date on the default branch, the issue as
-  # `i<N>` on a branch named `<N>-...`. Anywhere else no name is safe from another run's, so no log is written.
-  branch <- git("symbolic-ref", "--short", "-q", "HEAD")
-  default <- sub("^origin/", "", git("symbolic-ref", "--short", "-q", "refs/remotes/origin/HEAD"))
-  if (is.na(default) || !nzchar(default)) default <- "main"
-  segment <- if (is.na(branch)) {
-    NA_character_
-  } else if (identical(branch, default)) {
-    ""
-  } else if (grepl("^[0-9]+-", branch)) {
-    paste0("_i", sub("-.*$", "", branch))
+  # the log's name says which branch made it (#54), by the rule both checks share
+  source(file.path("data-raw", "log_name.R"))
+  out <- log_path("bayesian_alignment", "bayesian_alignment_check")
+  if (is.na(out)) {
+    cat("no log written: ", attr(out, "why"), "\n", sep = "")
   } else {
-    NA_character_
-  }
-  if (is.na(segment)) {
-    cat("no log written: ", if (is.na(branch)) "HEAD is detached" else paste0("the branch ", branch,
-        " is not ", default, " and its name starts with no issue number"), "\n", sep = "")
-  } else {
-    day <- format(Sys.time(), "%Y%m%d", tz = "UTC")
-    out <- file.path("data-raw", "logs", "bayesian_alignment", paste0(day, segment, "_bayesian_alignment_check.txt"))
     dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
     writeLines(log, out)
     cat("log: ", out, "\n", sep = "")

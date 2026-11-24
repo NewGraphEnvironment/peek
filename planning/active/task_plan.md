@@ -10,8 +10,8 @@ What exploration measured (2026-11-24, m4):
 
 - The five articles cite the literature on 34 lines, 19 distinct works. Function documentation under `R/` carries 13 `@references` blocks, 30 entries, 21 distinct DOIs, and the README about 6 more lines.
 - 16 of the 19 works are in the Zotero group library with a PDF (read-only query of `zotero.sqlite` by DOI). Morris et al. 2019, Kellner et al. 2023 and Taylor 2008 are not.
-- `recovery_code_digest()` parses and deparses, so a comment does not move it: a fix to a roxygen reference costs no logged run and no mutation table. Nothing in `data-raw/recovery_mutate.R` or `tests/` names a file this move edits.
-- `data-raw/bayesian_alignment_check.R` fails on any page citation that is not one of its two books, pins the count of quotes (27) and pages (124), and is held by 36 planted defects in `data-raw/bayesian_alignment_mutate.py`. Writing a paper's page into `research/bayesian_alignment.md` therefore means teaching the check that paper.
+- `recovery_code_digest()` parses and deparses, so a comment does not move it: a fix to a roxygen reference costs no logged run and no mutation table. `data-raw/recovery_mutate.R` names 26 files under `R/`, and no row's text holds a `#'` line; no test reads documentation, an article, a `.bib` or the README (reworded after the plan review).
+- `data-raw/bayesian_alignment_check.R` fails on any page citation that is not one of its two books, pins the count of quotes (27) and pages (124), and is held by 104 planted defects in `data-raw/bayesian_alignment_mutate.py` (first written here as 36; the plan review counted). Writing a paper's page into `research/bayesian_alignment.md` therefore means teaching the check that paper.
 - The store is read with `cred::crd_search()` (cred 0.7.0, ragnar 0.4.0 installed); knowledge's main checkout has no `data/rag/`, a worktree does. knowledge#223 (Hedger et al. 2013 into the store) closed 2026-11-21.
 
 ## Decided at the gate
@@ -38,6 +38,24 @@ Decided in the plan, as mechanism:
 12. **The alignment log**: `i<N>` after the date on a branch named `<N>-…`, no segment on the default branch, and anywhere else (a detached HEAD, a branch with no number) the script writes no log and says why.
 13. **knowledge is public**, so its issue names the works and what they are for, and no private repository.
 
+Changed after the plan review (2026-11-24, `review-plan.md`), as mechanism:
+
+14. **The log's name is written once**, in `data-raw/log_name.R`, for both checks, and reads the issue number before the default branch: a clone of a checkout on a feature branch has `origin/HEAD` on that branch.
+15. **The page reader does more than move.** A source says how many lines at each end of a page hold its number (`ends`), or that its copy prints none (`folio = FALSE`); a page is read again in reading order for two columns; a page index outside the file stops the read. The two books give none of these, so the alignment check reads them as before.
+16. **The record is two files and its check is two halves.** `research/references_sources.csv` holds each work once (its library key, the articles' key, DOI, attachment, offset, what the copy is). `tests/testthat/test-references.R` holds what needs no PDF, on every run of the tests: every cited key and every DOI in a `@references` block has a row, and every anchor is in its file. `data-raw/references_check.R` holds the pages and quotes.
+17. **The verdicts are a fixed set:** `supports`, `supports in part`, `names the work`, `does not say it`, `contradicts`, `not read`. Every row for a work in the library has a page and a quote. Package keys are not rows.
+18. **A work outside the library is a source with no attachment**, so the list cannot grow unseen; its page and quote are recorded and held by nothing.
+19. **`NEWS.md`'s attributions and each `.bib` entry join the read** (#60's step 1, and decision 5).
+20. **#8's row is met when no row of the record is `not read` and no work is outside the library.** Until then the pull request relates to #60 and does not close it, and the backlog's state cell says what is owed.
+21. **The planted-defects runner's one stale case is repaired here.** "A model named that the package does not list" planted `multiscale`, which the package has listed since #11; it fails the same way at `origin/main` `4d14dbb`.
+
+## Open decisions
+
+- **Where the literature verdicts for the six `outside the books` rows and three topics go** (asked 2026-11-24, in chat; the plan review's Scope and G1). Phase 4 waits on it; Phases 2, 3 and 5 do not.
+  1. In `research/references.csv`, held by the references check, with a pointer from `research/bayesian_alignment.md` (recommended): one pull request, the alignment check's logic and its 104 cases untouched. It departs from #60's wording, which names the alignment file.
+  2. As decision 10: in `research/bayesian_alignment.md`, with the alignment check taught journal papers (the review counts 11 places that misread one, in the file move 4 consolidates next).
+  3. Split: the rows and topics become their own issue naming move 2.
+
 ## Phase 1: The two scripts (#62, #54)
 
 - [x] `data-raw/vignette_bib.R`: read every article's keys and stop on an unknown one before any request; fetch each DOI once; retry a 429 after the wait Crossref names, a bounded number of times; build every entry in memory and write the five files only when all have come back.
@@ -48,18 +66,19 @@ Decided in the plan, as mechanism:
 
 ## Phase 2: The record and its check, on one article first
 
-- [ ] Pre-flight into `findings.md`: the store connected by `cred` with its md5, document and chunk counts; a test query whose every row is `hybrid`; the attachment key and printed-page offset of each of the 16 works; every DOI in `R/` and the README looked up in the library the same way; a free copy of the version of record sought for each work not in it.
-- [ ] `data-raw/pages_read.R` (decision 9); the alignment check sources it; the check passes and `data-raw/bayesian_alignment_mutate.py` is run again, its log kept as `…_i67_…_planted-defects-pages-read.txt`.
+- [ ] Pre-flight into `findings.md`: the store pulled from the bucket by `cred` (expected: 32 documents, 11,182 chunks, knowledge#223), with its md5; a test query whose every row is `hybrid`; the attachment key and printed-page offset of each of the 16 works; every DOI in `R/` and the README looked up in the library the same way; a free copy of the version of record sought for each work not in it.
+- [ ] `data-raw/pages_read.R` (decision 9); the alignment check sources it; the check passes and `data-raw/bayesian_alignment_mutate.py` is run again on the committed tree, writing outside the tree, its last line `104 defects, 104 failed as expected`, its log kept as `…_i67_…_planted-defects-pages-read.txt`.
 - [ ] Read `vignettes/occupancy.Rmd`'s 7 citing lines against their pages; write their rows and `research/references.md`'s first section.
-- [ ] `data-raw/references_check.R` (decision 8) on those rows, with `data-raw/logs/references/README.md`. Each failure it can report is shown red once by a planted defect in a worktree copy, logged beside its passing run.
+- [ ] `data-raw/references_check.R` and `tests/testthat/test-references.R` (decisions 8 and 16) on those rows, with `data-raw/logs/references/README.md`. Each failure the check can report is shown red once by a planted defect on a copy of the record, a wrong offset among them, logged beside its passing run; the test is shown red by a citation with no row and by an anchor that is gone.
+- [ ] `data-raw/log_name.R` (decision 14), with the clone case shown.
 
 ## Phase 3: The read
 
 - [ ] The other four articles: multi-scale occupancy (4 lines), removal (9), activity overlap (8), richness (6).
-- [ ] The `@references` blocks and the author-year prose of the 13 files under `R/`, and the README's method list.
+- [ ] The `@references` blocks and the author-year prose of the 13 files under `R/`, the README's method list, `NEWS.md`'s attributions, and each literature entry of the five `.bib` files against its PDF's title page.
 - [ ] One store query per model for its primary method papers; any the article should cite and does not is named in `research/references.md`.
 - [ ] The works not in the library, each from its free copy or recorded as not read.
-- [ ] The knowledge issue, filed (decisions 3 and 13); the split issue for the bib from the library, filed naming move 2 and placed nowhere in `planning/backlog.md`.
+- [ ] The knowledge issue, filed (decisions 3 and 13); the split issue for the bib from the library, filed naming move 2 and placed nowhere in `planning/backlog.md`; `data-raw/vignette_bib.R`'s header says the literature is filed and names that issue.
 
 ## Phase 4: The six rows and three topics
 
@@ -70,16 +89,16 @@ Decided in the plan, as mechanism:
 
 ## Phase 5: What the read changes
 
-- [ ] Each wrong or missing citation corrected in its article, roxygen block or the README; new keys added to `literature`; `Rscript data-raw/vignette_bib.R`; `devtools::document()`; the alignment check's cited lines renumbered where a documentation edit moved them.
+- [ ] Each wrong or missing citation corrected in its article, roxygen block or the README; new keys added to `literature`; `Rscript data-raw/vignette_bib.R`; `devtools::document()`; a documentation fix keeps its line count where it can; the alignment check's cited lines are renumbered where one moved them, and the `file:line` citations in `research/bayesian_alignment.md`'s prose, which no check holds, are read again by hand for each file edited.
 - [ ] Each changed article rendered before and after from an install of the branch in a scratch library, stripped to text and diffed: only the citations differ.
 - [ ] Each statement the literature contradicts filed as its own issue, shown in the report.
-- [ ] `research/references.csv` updated to the corrected text; the references check run on the committed tree.
+- [ ] `research/references.csv` updated to the corrected text; the references check and the alignment check run on the committed tree, and their logs committed.
 
 ## Phase 6: The record, review and pull request
 
 - [ ] `research/public.md`: the row's state and artifact. `research/README.md`: rows for the two new files. `CLAUDE.md`: the references check beside `vignette_bib.R` in "One article per model", and when to run it. `NEWS.md` if a published page changed.
-- [ ] `lintr::lint_package()` against `origin/main`; `devtools::test()`; `pkgdown::check_pkgdown()`.
-- [ ] `/code-check branch`, with its fixes; `git merge origin/main`; both checks run again if the merge touched a file they read.
+- [ ] `/code-check branch`, with its fixes; `git merge origin/main`.
+- [ ] After them: `lintr::lint_package()` against `origin/main`; `devtools::test()`; `pkgdown::check_pkgdown()`; both checks on the committed tree; the mutation row for the references test run by id.
 - [ ] `/planning-archive`, its README carrying `Measurement` (lines read, by verdict), `Evidence` (the two log prefixes) and `Owed`.
 - [ ] `/gh-pr-push`, and one report.
 
