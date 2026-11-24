@@ -79,8 +79,25 @@ mutation. The run logged it `NOTICED`, "the test run itself stopped" (11 s), fin
 other two, exited 0 and removed its worktrees. A stopped run counts as noticed, as it did when
 rows ran one after another.
 
+## Code review round 1: two findings, both reproduced and fixed (2026-11-24)
+
+1. The comparison script read two logs cut short before their closing lines as SAME (two
+   copies of #14's log cut before `mutations noticed`: SAME, exit 0, reproduced). It now
+   refuses a log without exactly one `no mutation:`, noticed, turned-red and `finished` line,
+   in that order: the cut copies stop with exit 1; the whole log against itself, the edited
+   red line and the Phase 2 pairs read as before.
+2. On a stop during the run with no mutation, the handler that ends running tests skipped it,
+   since it read only `busy`. Shown: `--workers=2 rich-design-fit-level sim-absent`, INT to the
+   main R once the run's pid file existed. At `fabd08e` (before) the log has no `Terminated`:
+   the test process was not ended; its wrapper failed only because the temp directory had gone
+   (`rc.tmp: No such file or directory`), which a run past loading would not notice. At
+   `3337bb3` (after) the log has `Terminated: 15`, the process is gone within 15 s, and the
+   worktrees and temp directory are removed. The handler now ends any run whose pid is written
+   and whose exit status is not.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | The first verdict edit compared SAME | `/usr/bin/sed` is BSD and has no `0,/re/` address, so the "edited" file was byte-identical (`cmp` silent). Edited with `perl` instead; then red. The probe was broken, not the script |
+| A first interrupt probe hit the run before its worktrees existed | On the loaded m1 the run took longer than 25 s to set up; the probe now waits for the worktree and the pid file |
