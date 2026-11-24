@@ -404,15 +404,19 @@ asks <- c(
   gof = "Do the data look like data this model could have produced?"
 )
 stopifnot(identical(d$check, names(asks)), all(is.na(d$parameter)))
+# the fit's own reason for each check it did not run, as its `note` gives it
+not_run <- is.na(d$pass)
+stopifnot(all(startsWith(d$note[not_run], "not run: ")))
+why <- ifelse(not_run, sub("^not run: ", "", d$note), "")
 knitr::kable(
   data.frame(check = paste0("`", d$check, "`"), asks = unname(asks),
-             passed = ifelse(is.na(d$pass), "not run", ifelse(d$pass, "yes", "no"))),
-  col.names = c("Check", "What it asks", "Passed"), align = "llc",
+             passed = ifelse(not_run, "not run", ifelse(d$pass, "yes", "no")), why = why),
+  col.names = c("Check", "What it asks", "Passed", "Why not run"), align = "llcl",
   caption = "The six checks returned with the example's fit."
 )
 ```
 
-Four of the six are not run, and each says why in its row. The first three ask about a search
+Four of the six are not run, and the last column gives the reason the fit records for each. The first three ask about a search
 for best-fitting values, and this estimate is computed from the detections with no search. The
 last asks whether the data look like data the fitted model would produce, and there is no model
 to produce any. That leaves the two counts of detections, which pass here. A pass means the
