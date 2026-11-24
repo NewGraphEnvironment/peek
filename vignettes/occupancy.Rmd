@@ -753,7 +753,7 @@ knitr::kable(
   the two things it might be read as. The estimates average `r pct(clo_visit$mean)`, where the
   share of sites holding the species at any one visit is `r pct(clo_visit$truth)` and the share
   it used at some point in the survey, which is called **use**, is `r pct(clo_used$truth)`
-  [@rota2009OccupancyEstimation]. `r pct(flag("closure"))` of these fits fail one of the checks
+  [@mackenzie2005DesigningOccupancy; @rota2009OccupancyEstimation]. `r pct(flag("closure"))` of these fits fail one of the checks
   run.
 - **Detection falling by pass.** Fitted as if every pass had the same detection, occupancy runs
   high: `r pct(fall$mean)` where the truth is `r pct(fall$truth)`. Fitted with a detection for each pass (`p = ~pass`), it meets the bar. These surveys

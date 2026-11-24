@@ -125,8 +125,87 @@ The working script run in the clone (2026-11-24T18:00:34Z), `origin/HEAD` set to
 | `main` | `log: data-raw/logs/bayesian_alignment/20261124_bayesian_alignment_check.txt` |
 | branch `67-x` | `log: data-raw/logs/bayesian_alignment/20261124_i67_bayesian_alignment_check.txt` |
 
+## The plan review (2026-11-24)
+
+`review-plan.md` has every finding, the probe made of it and what was done. Two of its findings were
+reproduced before anything was changed: a clone of a checkout on `67-…` has `origin/HEAD` on that branch,
+and the check there printed `log: …/20261124_bayesian_alignment_check.txt`, main's name; and
+`pdftotext -f -5 -l -5` on a 9-page paper prints all 469 lines of it with status 0.
+
+## Phase 2 and 3: the read (2026-11-24)
+
+### Pre-flight
+
+- **The store.** `cred::crd_store_connect("statistics", source = "s3://fresh-bc/rag/")` into the session's
+  scratch folder (cred 0.7.0, ragnar 0.4.0, duckdb 1.5.6): 32 documents, 11,182 chunks, md5
+  `4e2d930649fb1c1d7257781370522fca`; a test query returned 10 rows, all `hybrid`. The only copy on this
+  machine's disk before that was the four-document store of #18 in a knowledge worktree.
+- **The PDFs.** 17 cited works are in the group library (4733734) with a PDF, found by DOI in a read-only
+  query of `zotero.sqlite`; each one's offset is in `research/references_sources.csv` (file page = printed
+  page + offset), read from the head and foot of its first pages. Hedger et al. (2013) is an accepted
+  manuscript and Ridout and Linkie (2009) a preprint, each with its own page numbers.
+- **Free copies of works not in the library** (Unpaywall and OpenAlex, 2026-11-24): Kellner et al. (2023),
+  the published article from the authors' Zenodo deposit; Taylor (2008), the accepted manuscript from White
+  Rose; Morris et al. (2019), the published text from Europe PMC's XML, since the publisher (403), Europe
+  PMC's PDF render (403) and PMC (a bot page) each refused the PDF. Best and Fisher (1979), O'Brien et al.
+  (2003) and Albert and Anderson (1984) are closed, and Seber (1982) is a book: not read.
+
+### The readers
+
+Occupancy's seven citing lines were read first, by this session, and fixed the row's shape. Three unnamed
+`general-purpose` agents then read the rest in parallel, each from one brief (kept in the session's scratch
+folder: what a row is, the verdicts, one contiguous quote from one page, edit nothing): removal with the
+README (36 rows), overlap and richness (43), and multi-scale with the occupancy-side documentation, NEWS
+and the `.bib` entries (46). They returned JSON lines, merged into the two CSVs by a scratch script that
+refused a row whose anchor was not on its line or whose PDF page disagreed with its source's offset: 0
+refusals.
+
+`data-raw/references_check.R`, written without sight of the readers' own checks, held 74 of 75 library rows
+on its first run over the first two readers' rows and 111 of 112 over all. The two it did not find were
+quotes split by something set between their lines (a manuscript's margin line number; a line of estimator
+hats), each now written as the run that is on the page.
+
+### What the read found
+
+135 rows: 83 `supports`, 32 `names the work`, 14 `supports in part`, 6 `not read`, none `does not say it`
+or `contradicts` (`research/references.md`). Corrected here: two citations added (the name "use" to
+MacKenzie and Royle 2005, p. 1108; sample coverage to Chao et al. 2014), three reference entries given an
+author's suffix, and Chao (1987)'s pages in the `.bib`. Filed: #74 (four statements that say more than their
+page), #73 (the bib from the library, split from move 2), NewGraphEnvironment/knowledge#274 (seven works).
+
+One query of the store per model for primary method papers: Tyre et al. (2003), Royle and Nichols (2003),
+Dorazio and Erickson (2018) and Rowcliffe et al. (2014) are in the store and cited by no article; none is
+the source of a statement an article makes.
+
+### Guards shown red
+
+- `tests/testthat/test-references.R`, on a copy of the working tree (2026-11-24T18:30:46Z): a citation
+  added to an article with no row (1 failure), a cited sentence reworded (1), a citation removed with its
+  row left (2), a reference added to a function with no row (1); 149 expectations pass as it stands. Before
+  the third reader's rows were merged it failed 8 ways, each a function whose references had no row yet.
+- `data-raw/references_mutate.R`: 23 planted defects, 23 failed as expected; 20 of the check's 21 failures
+  seen red, and the one that is not needs an edit to the alignment check and is read by hand.
+- The alignment check's planted defects after the page reader moved (`d8cf6c9`): 103 of 104. The one case,
+  "a model named that the package does not list", fails the same way at `origin/main` `4d14dbb` in a clone:
+  it plants `multiscale`, which the package has listed since #11. With the case planting a name no model
+  has, the run at `2bc2960` in a fresh clone ends `104 defects, 104 failed as expected; ALL AS EXPECTED`.
+
+### The six rows and three topics, as far as the search went
+
+Queries of the store (all rows `hybrid`), before the open decision on where their verdicts are written:
+MacKenzie and Bailey (2004, p. 306) has the parametric bootstrap and c-hat, the statistic over its bootstrap
+mean, as a variance inflation factor (`gof_refit`, `gof_chat`); MacKenzie et al. (2002, p. 2249) states no
+false detection and independence among sites (`no_false_positive`; for `visits_independent` the paper says
+it of sites, and of a site's visits only through the likelihood's product); Rota et al. (2009) and MacKenzie
+and Royle (2005, p. 1108) bear on closure; Chao (1987) and Chao et al. (2014) on species never seen;
+Hutchinson et al. (2015) on the penalty. For `optimiser_code` the search returned no detection paper, and
+for `bar_refuses` the nearest source, Morris et al. (2019), is not in the store.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | Every stubbed run of the bib script halted with `no package 'peek' was found` | Clone into a directory named `peek`: `citation()` under `load_all()` reads the parent directory as the library |
+| The alignment check's planted-defects run ended 103 of 104 after the page reader moved | Run at `origin/main` in a clone first: the same case fails there, so it predates the branch. The case planted a model the package has since gained |
+| Wiley's PDF, Europe PMC's PDF render and PMC each refused a scripted download of Morris et al. (2019) | Europe PMC's REST full text (`/webservices/rest/PMC6492164/fullTextXML`) gave the published text, without pages |
+| A `sed` that put quote marks into a JSON-lines file broke its JSON | Rewrote the line through `json`, and edited the record with the `csv` module from then on |

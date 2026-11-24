@@ -17,10 +17,10 @@
 # `tries` times in all, and any other refusal stops the run. The files are written only once
 # every entry has come back, each beside its target and then moved over it.
 #
-# The literature is taken from Crossref by DOI, not from the Zotero group library, because the
-# detection literature is not filed there yet (NewGraphEnvironment/knowledge#216). Once it is,
-# this script reads the library as knowledge's `data-raw/vignette_bib.R` does, and the keys
-# become the library's.
+# The literature is taken from Crossref by DOI, not from the Zotero group library. The detection
+# literature has been filed there since 2026-11-17 (NewGraphEnvironment/knowledge#216), and reading
+# it from the library, as knowledge's `data-raw/vignette_bib.R` does, with the keys becoming the
+# library's, is peek#73 (owner, 2026-11-24, at peek#67's gate).
 
 literature <- c(
   mackenzie2002EstimatingSite = "10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2",
@@ -53,13 +53,15 @@ articles <- c(
 # each tag of a title on lines of its own, a whole word ("environmental\n <scp>DNA</scp>\n
 # presence") or a word's first letter ("(\n <scp>H</scp>\n ill numbers)"), and the two cannot be
 # told apart by their shape: a one-letter tag is also how a title sets a symbol. So a title
-# that comes back broken is a row here, as a name is. A row whose `from` is not in the field
+# that comes back broken is a row here, as a name is, and as the pages of Chao (1987) are, which Crossref
+# gives as the first page alone where the paper's head prints 783-791. A row whose `from` is not in the field
 # stops the run: Crossref has changed its record, and the row goes or is rewritten.
 fixes <- data.frame(
-  key = c("mackenzie2002EstimatingSite", "mackenzie2005DesigningOccupancy", "hsieh2016INEXTPackage"),
-  field = c("author", "author", "title"),
-  from = c("Andrew Royle, J.", "Mackenzie, Darryl I.", "( H ill numbers)"),
-  to = c("Royle, J. Andrew", "MacKenzie, Darryl I.", "(Hill numbers)")
+  key = c("mackenzie2002EstimatingSite", "mackenzie2005DesigningOccupancy", "hsieh2016INEXTPackage",
+          "chao1987EstimatingPopulation"),
+  field = c("author", "author", "title", "pages"),
+  from = c("Andrew Royle, J.", "Mackenzie, Darryl I.", "( H ill numbers)", "783"),
+  to = c("Royle, J. Andrew", "MacKenzie, Darryl I.", "(Hill numbers)", "783--791")
 )
 tries <- 5L   # requests made of one DOI before a 429 that persists stops the run
 
@@ -130,7 +132,7 @@ bib_crossref <- function(key, doi, m) {
     # `[[`, not `$`: `m$issue` would answer with `issued` for a work that has no issue
     bib_field("volume", m[["volume"]]),
     bib_field("number", m[["issue"]]),
-    bib_field("pages", if (is.null(m[["page"]])) NULL else sub("-", "--", m[["page"]], fixed = TRUE)),
+    bib_field("pages", if (!is.null(m[["page"]])) fixed(key, "pages", sub("-", "--", m[["page"]], fixed = TRUE))),
     sprintf("  doi = {%s}", doi),
     "}"
   )
@@ -166,7 +168,9 @@ pkg <- unique(unlist(lapply(cited, `[[`, "pkg"), use.names = FALSE))
 if (anyDuplicated(fixes[c("key", "field", "from")])) stop("`fixes` names one text of one field twice")
 stray <- setdiff(fixes$key, lit)
 if (length(stray)) stop("`fixes` names ", paste(stray, collapse = ", "), ", which no article cites: take its row out")
-if (!all(fixes$field %in% c("title", "author"))) stop("`fixes` mends a title or an author, no other field")
+if (!all(fixes$field %in% c("title", "author", "pages"))) {
+  stop("`fixes` mends a title, an author or the pages, no other field")
+}
 
 # ---- every entry, each DOI asked once; nothing is written until all have come back
 entries <- c(
