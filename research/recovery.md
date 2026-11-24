@@ -1924,6 +1924,19 @@ bundles' code digests, so that row is read by its `red:` lines, which must name 
 resamples of the range run's smaller measurement, which a test holds to iNEXT's default; a new
 row does (`rich-range-theirs-resamples`). Run by id at `51552a4`, both turn their test red.
 
+The references record (#60, #67) added four tests in `tests/testthat/test-references.R`, and
+two rows. `keys-first` restores a citation reader that returns only an article's first key, and
+turns red the test that every citing line of an article has a row. `refs-entry` rewords a
+reference entry under `R/` with its row left as it was, and turns red the test that each row's
+anchor is on one line of its file and the test that each entry of a function's references has
+a row. The fourth test, that each literature entry of a `.bib` has a row, reads the `.bib`
+files, the record, `DESCRIPTION` and the script that writes the `.bib`, and no file under
+`R/`, and it calls no function of the package. A row restores a defect in the package's code
+(the mutation script's own rule: each of its rows edits a file under `R/`), so none is
+written for this test. It stays on the list of tests no row turns red for that reason, and
+was shown red by hand, with the entries' rows taken out of a copy of the record
+(`planning/active/findings.md` on #67's branch, archived with the issue).
+
 ## What this does not show
 
 - **Real data.** Every survey here is simulated from the model that is then fitted, apart from

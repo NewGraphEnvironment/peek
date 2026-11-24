@@ -157,7 +157,16 @@ one pull request per model, so the pattern is read on one model before it is cop
   few words the whole article depends on, each in a sentence or two with its standard name; a
   word one section needs is defined in that section, and a thing the article describes is given
   its standard name once, in bold, where it is described (owner, 2026-11-17). Its `.bib` is
-  written by `data-raw/vignette_bib.R`.
+  written by `data-raw/vignette_bib.R`. Its citations are read against the page that says it and kept
+  as rows of `research/references.csv` (peek#60). `tests/testthat/test-references.R` fails
+  when a line of an article that cites a work by its key, an entry of a function's references
+  or a literature entry of a `.bib` has no row, and when a row's anchor is not on exactly one
+  line of its file. It holds lines, not sentences, and finds a citation only by a key in
+  prose or by an entry: its header lists the changes it is known not to see (a reworded
+  sentence beside its anchor, a mention by author and year, a key in a chunk's caption).
+  After such an edit, read the row again or add one by hand. `data-raw/references_check.R` then holds
+  the page and quote of each row for a work in the group library to its PDF, on a machine
+  that has the library's files.
   **Where it appears on the site** (owner, 2026-11-20, peek#48): `_pkgdown.yml` has no
   `articles:` block, so pkgdown lists every article in the navbar's Articles dropdown, by file
   name, with no index page between; never add one. The pipeline article is `vignettes/peek.Rmd`,
@@ -252,8 +261,8 @@ What peek#12 added (2026-11-22):
   another. `data-raw/recovery_run-merge.R` puts each clone's rows into `research/` by the
   logged-run script's own rule, and `recovery_tables.R` then holds each bundle to them.
 - **A log's date is UTC at the run's start**, and a feature branch's logs carry `i<N>`
-  (`data-raw/logs/*/README.md`). The alignment check names its log by date alone, so a branch
-  run renames it before commit: written under a date main already has, it overwrites main's log.
+  (`data-raw/logs/*/README.md`). The alignment check adds it itself from the branch's name
+  (peek#54), and writes no log where it cannot tell which branch it is on.
 
 What peek#13 added (2026-11-22):
 
@@ -337,6 +346,22 @@ What peek#14 added (2026-11-23):
 - **The copy of an article sent for a phone read needs `img{max-width:100%}` added:** the
   standalone page's figures overflow a narrow screen, where the site styles them itself.
   Headless Chrome's window is no narrower than about 500 px, so a 390 px screenshot is a crop.
+
+What peek#67 added (2026-11-24, the references):
+
+- **Run a sentence over what it names before it is written.** "Every citation", "each page and
+  quote", "no row can reach them": four review rounds each found such sentences untrue, most
+  of them inside the round before's fix, and one was a reviewer's own wording taken in unrun.
+  Derive the count, plant the case, and search for the sentence's copies by its words, not
+  by the file it was first found in. Where rounds keep rewording a claim, cut it back to
+  what was run, or point at the one place that holds the list.
+- **Read an edit back.** A scripted replacement recorded as made had not landed, and the next
+  round found the old sentence. Assert the new text is in the file after writing it.
+- **A clone used to show a script red is named `peek`:** `citation("peek")` under
+  `pkgload::load_all()` reads the checkout's parent directory as the library.
+- **The alignment check's planted defects are run after a change to what they plant.** One
+  case planted a model the package had since gained, and was failing on `main` (103 of 104 at
+  `4d14dbb`) when this branch ran the runner.
 
 ### Size a plan to one reviewable pull request
 

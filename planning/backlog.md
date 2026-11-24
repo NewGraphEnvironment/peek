@@ -31,7 +31,7 @@ moves, and #9 points here.
 | move | umbrella | batches | state | lane | waits on | model |
 |---|---|---|---|---|---|---|
 | - [ ] 1 | #66 | 1: the mutation table side by side (1 issue) | open: start here | A | — | opus |
-| - [ ] 2 | #67 | 2: the references (3 issues) | open: PR #72 merged | B | — | fable |
+| - [ ] 2 | #67 | 2: the references (3 issues) | in flight on its branch since 2026-11-24; #73 was split from it at its gate, and #74 filed by its read; #60 stays open after it until the works the library lacks are read (NewGraphEnvironment/knowledge#274) | B | — | fable |
 | - [ ] 3 | #68 | 3: multi-scale occupancy and the shared fit code (4 issues) | open | A | 1, 2 | opus |
 | - [ ] 4 | #69 | 4: the models against the two books (4 issues) | open | B | 2 | fable |
 | - [ ] 5 | #70 | 5: the penalised fit, measured further (2 issues) | open | A | 3 | opus |

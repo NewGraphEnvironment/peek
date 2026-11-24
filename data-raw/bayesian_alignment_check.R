@@ -68,8 +68,10 @@
 #
 # INPUT:  research/bayesian_alignment.md (or MD=<path>); the files the anchors name; the two PDFs under
 #         ZOTERO_DIR/storage (default ~/Zotero), by the attachment keys below
-# OUTPUT: data-raw/logs/bayesian_alignment/<yyyymmdd>_bayesian_alignment_check.txt (not with MD= set);
-#         exits 1 on any failure
+# OUTPUT: data-raw/logs/bayesian_alignment/<yyyymmdd>_bayesian_alignment_check.txt on the default branch, and
+#         <yyyymmdd>_i<N>_bayesian_alignment_check.txt on a branch named <N>-..., so a branch's run never writes
+#         over the default branch's log of the same day (#54); no log with MD= set, or where
+#         data-raw/log_name.R finds no safe name; exits 1 on any failure
 # RUN:    Rscript data-raw/bayesian_alignment_check.R   (from the package root; needs pdftotext, and pkgload and
 #         unmarked to load the package and fit one small survey)
 # ---------------------------------------------------------------------------
@@ -233,45 +235,11 @@ say("the working tree is ", state)
 say(R.version.string, "; ", suppressWarnings(system2("pdftotext", "-v", stdout = TRUE, stderr = TRUE))[1])
 
 # The copied half starts here and is kept as it was written, so a later diff against its source stays readable.
-# nolint start: semicolon_linter, quotes_linter.
-# ---- text, cleaned as the script this half was copied from cleans it
-clean <- function(x) {
-  x <- chartr("‘’‚′`“”„″", "''''\"\"\"\"\"", x)
-  x <- gsub("[‐-―−]", "-", x)
-  x <- gsub("[­​-‍﻿]", "", x)
-  x <- gsub("ﬀ", "ff", x); x <- gsub("ﬁ", "fi", x); x <- gsub("ﬂ", "fl", x)
-  x <- gsub("ﬃ", "ffi", x); x <- gsub("ﬄ", "ffl", x)
-  tolower(x)
-}
-tokens <- function(x) regmatches(x, gregexpr("[0-9]+(?:[.,][0-9]+)*|[[:alpha:]]+", x, perl = TRUE))[[1]]
-# the page's tokens in two readings: line-end hyphens between letters joined, and kept
-page_tokens <- function(txt) {
-  x <- clean(paste(txt, collapse = "\n"))
-  list(tokens(gsub("([[:alpha:]])-[ \t]*\n[ \t]*([[:alpha:]])", "\\1\\2", x, perl = TRUE)), tokens(x))
-}
-# where `q` sits contiguous in `p` at or after position `from`, or NA
-seq_at <- function(q, p, from = 1L) {
-  n <- length(q)
-  if (!n || length(p) < n) return(NA_integer_)
-  for (i in which(p == q[1])) {
-    if (i < from || i + n - 1L > length(p)) next
-    if (identical(p[i:(i + n - 1L)], q)) return(i)
-  }
-  NA_integer_
-}
-page_text <- function(key, p) {
-  b <- books[[key]]
-  pdf <- file.path(zot, "storage", b$file)
-  if (!file.exists(pdf)) stop("no PDF for ", key, " under ZOTERO_DIR/storage", call. = FALSE)
-  pp <- p + b$offset
-  txt <- system2("pdftotext", c("-layout", "-enc", "UTF-8", "-f", pp, "-l", pp, shQuote(pdf), "-"), stdout = TRUE)
-  if (!is.null(attr(txt, "status"))) stop("pdftotext failed on ", key, " page ", p, call. = FALSE)
-  txt <- gsub("\f", "", txt, fixed = TRUE)   # the page break pdftotext ends a page with
-  # the folio, in the running head or at the foot, past BDA3's one-line notice of its free electronic edition
-  lines <- grep("electronic edition", txt[nzchar(trimws(txt))], value = TRUE, invert = TRUE)
-  ends <- trimws(c(utils::head(lines, 1), utils::tail(lines, 1)))
-  list(txt = txt, folio = any(grepl(paste0("(^|\\s)", p, "(\\s|$)"), ends)))
-}
+# The functions it calls from data-raw/pages_read.R are sourced, so the linter sees no definition for them.
+# nolint start: semicolon_linter, quotes_linter, object_usage_linter.
+# ---- text, and a printed page of a PDF: written once, in data-raw/pages_read.R, for this check and the
+# references check (#67)
+source(file.path("data-raw", "pages_read.R"))
 
 # ---- quotes
 # the file as one string, line breaks as spaces, so a quote wrapped across lines is one match; `line_at` maps a
@@ -436,7 +404,7 @@ for (e in strict_end) {
 }
 # the chapter a page is in, from its running head, or NA where the head gives none (a chapter's first page)
 page_chapter <- function(key, p) {
-  x <- tryCatch(page_text(key, p)$txt, error = function(e) character())
+  x <- tryCatch(page_text(key, p)$txt, error = function(e) character())   # nolint: object_usage_linter.
   x <- trimws(grep("electronic edition", x[nzchar(trimws(x))], value = TRUE, invert = TRUE))
   # a section head ("4.4. FREQUENCY ..."), a chapter head after the folio ("84   4. ASYMPTOTICS ..."), or a
   # chapter's first page ("Chapter 13"; "2       Small Worlds ...")
@@ -754,9 +722,15 @@ say("The starting list: ", n_start, " rows")
 say(if (fail) paste0("FAILED: ", fail, " problems") else "PASS")
 
 if (!nzchar(Sys.getenv("MD"))) {
-  day <- format(Sys.time(), "%Y%m%d", tz = "UTC")
-  out <- file.path("data-raw", "logs", "bayesian_alignment", paste0(day, "_bayesian_alignment_check.txt"))
-  dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
-  writeLines(log, out)
+  # the log's name says which branch made it (#54), by the rule both checks share
+  source(file.path("data-raw", "log_name.R"))
+  out <- log_path("bayesian_alignment", "bayesian_alignment_check")
+  if (is.na(out)) {
+    cat("no log written: ", attr(out, "why"), "\n", sep = "")
+  } else {
+    dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
+    writeLines(log, out)
+    cat("log: ", out, "\n", sep = "")
+  }
 }
 if (fail) quit(status = 1L)
