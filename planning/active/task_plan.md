@@ -49,12 +49,9 @@ Changed after the plan review (2026-11-24, `review-plan.md`), as mechanism:
 20. **#8's row is met when no row of the record is `not read` and no work is outside the library.** Until then the pull request relates to #60 and does not close it, and the backlog's state cell says what is owed.
 21. **The planted-defects runner's one stale case is repaired here.** "A model named that the package does not list" planted `multiscale`, which the package has listed since #11; it fails the same way at `origin/main` `4d14dbb`.
 
-## Open decisions
+By the owner, 2026-11-24, in chat, after the branch review (asked 2026-11-24 when the plan review raised it):
 
-- **Where the literature verdicts for the six `outside the books` rows and three topics go** (asked 2026-11-24, in chat; the plan review's Scope and G1). No answer had come when Phases 2, 3 and 5 were done, so choice 1 is built, as mechanism, in a commit of its own that can be dropped: it keeps the approved scope (one pull request, every row and topic with a source and a page) and changes only which file holds the verdicts and which check holds them. The owner can still choose otherwise before the merge.
-  1. **Built:** in `research/references.md` and `research/references.csv`, held by the references check, with a pointer from `research/bayesian_alignment.md`. The alignment check's logic and its 104 cases are untouched. It departs from #60's wording, which names the alignment file.
-  2. As decision 10: in `research/bayesian_alignment.md`, with the alignment check taught journal papers (the review counts 11 places that misread one, in the file move 4 consolidates next).
-  3. Split: the rows and topics become their own issue naming move 2.
+22. **The literature verdicts for the six `outside the books` rows and the three topics live in the references record** (`research/references.md` and `research/references.csv`), held by the references check, with a pointer from `research/bayesian_alignment.md`. The alignment check's logic and its 104 cases stay as they are. This replaces decision 10, and departs from #60's wording, which names the alignment file; #60's body says so. Not taken: teaching the alignment check journal papers (the review counted 11 places that misread one), and splitting the rows into their own issue.
 
 ## Phase 1: The two scripts (#62, #54)
 
@@ -82,7 +79,7 @@ Changed after the plan review (2026-11-24, `review-plan.md`), as mechanism:
 
 ## Phase 4: The six rows and three topics
 
-Rewritten 2026-11-24 for choice 1 of the open decision; the boxes of decision 10 (the alignment check taught papers, its fixture and planted defects, `n_quotes` and `n_pages` raised) are not done and wait on the owner's answer.
+Rewritten 2026-11-24 for decision 22, which replaced decision 10: the alignment check is not taught papers, and its fixture, its planted defects, `n_quotes` and `n_pages` stand as they were.
 
 - [x] Query the store for `optimiser_code`, `gof_refit`, `gof_chat`, `bar_refuses`, `no_false_positive`, `visits_independent`, closure, species never seen and the form of a penalty; read each page found in its PDF.
 - [x] A section of `research/references.md` with each row and topic, what the literature says, its source and page, and a reading; 12 rows in `research/references.csv`, anchored to that section; Tyre et al. (2003) and Hutchinson et al. (2015) join the sources.
@@ -100,8 +97,8 @@ Rewritten 2026-11-24 for choice 1 of the open decision; the boxes of decision 10
 ## Phase 6: The record, review and pull request
 
 - [x] `research/public.md`: the row's state and artifact. `research/README.md`: rows for the two new files. `CLAUDE.md`: the references check beside `vignette_bib.R` in "One article per model", and when to run it. `NEWS.md` if a published page changed.
-- [ ] `/code-check branch`, with its fixes; `git merge origin/main`.
-- [ ] After them, on the committed tree: `lintr::lint_package()` against `origin/main`; `devtools::test()`; `pkgdown::check_pkgdown()`; both checks and both planted-defects runners (`data-raw/references_mutate.R`, `data-raw/bayesian_alignment_mutate.py`), their four logs made again after the last fix and committed; the mutation row for the references test run by id.
+- [x] `/code-check branch`, with its fixes; `git merge origin/main`. (Four rounds, 25 findings, all fixed, ended on an enumeration: `review-verdict.md`. `origin/main` had not moved from `4d14dbb` at 2026-11-24T20:30Z, so there was nothing to merge.)
+- [x] After them, on the committed tree: `lintr::lint_package()` against `origin/main`; `devtools::test()`; `pkgdown::check_pkgdown()`; both checks and both planted-defects runners (`data-raw/references_mutate.R`, `data-raw/bayesian_alignment_mutate.py`), their four logs made again after the last fix and committed; the mutation row for the references test run by id. (At `addd6fa`: the whole suite `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 4074 ]` in a clone; both checks `PASS`; 29 of 29 and 104 of 104 planted defects; `keys-first` and `refs-entry` noticed; 50 lints, none added; `check_pkgdown()` clean. Logs in `d260550`.)
 - [ ] `/planning-archive`, its README carrying `Measurement` (lines read, by verdict), `Evidence` (the two log prefixes) and `Owed`.
 - [ ] `/gh-pr-push`, and one report.
 
@@ -112,9 +109,9 @@ Rewritten 2026-11-24 for choice 1 of the open decision; the boxes of decision 10
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`) (ended on an enumeration after four rounds, `review-verdict.md`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the bib script by an empty diff on a good run and by its two refusals shown red in a clone; the log name by a run in each of the three states; the page reader's move by the 36 planted defects failing as before; the references check by a planted defect for each of its failures; the alignment section by the extended check and its new planted cases; the article edits by a text diff of the rendered pages; the whole by `devtools::test()` and the two checks passing on the committed tree, each log saying the tree was as committed.

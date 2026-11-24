@@ -24,3 +24,17 @@
   decisions"), asked in chat 2026-11-24. Phase 4 waits on it.
 - Next: the two checks and the planted defects on the committed tree, their logs committed; the two changed
   articles rendered before and after; then Phase 4 by the owner's answer, and Phase 6.
+
+## Phase 4 and the branch review, 2026-11-24
+
+- Completed: the six rows and three topics, by choice 1 of the open decision, in a commit of its own
+  (`1779463`); `/code-check branch`, four rounds (`review-round1.md` to `review-round4.md`), 7, 8, 5 and 5
+  findings, 3 of them bugs, all fixed (`5458472`, `3e63835`, `245edee`, `28bd5bd`, `addd6fa`), ended on an
+  enumeration (`review-enumeration.md`, `review-verdict.md`); the four logs made again at `addd6fa`
+  (`d260550`); two mutation rows, both noticed by id; `lint_package()` adds nothing to `origin/main`'s 50;
+  `pkgdown::check_pkgdown()` finds no problem.
+- Spawned in all: one `Plan` review, three readers and four review rounds, eight agents, never more than
+  three at once.
+- Decided by the owner, 2026-11-24: the verdicts for the rows outside the two books stay in the references
+  record (`task_plan.md`, decision 22).
+- Next: the whole suite at the final head, then `/planning-archive` and `/gh-pr-push`.

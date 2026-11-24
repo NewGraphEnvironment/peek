@@ -309,6 +309,15 @@ plants go red (`review-enumeration.md`, "After round 4").
 
 The review ended there, on the enumeration: four rounds, 25 findings, 3 bugs, all fixed.
 
+### The final tree (2026-11-24)
+
+At `addd6fa`, the last commit that changed code, each from a tree as committed: the whole suite in a clone,
+`[ FAIL 0 | WARN 0 | SKIP 1 | PASS 4074 ]` (20:26Z to 20:45Z; the skip is the `goccu()` oracle's, as on
+main); `data-raw/references_check.R` `PASS`, 125 of 125 rows of works in the library; `data-raw/references_mutate.R`
+29 defects, 29 as expected; `data-raw/bayesian_alignment_check.R` `PASS`; `data-raw/bayesian_alignment_mutate.py`
+104 defects, 104 as expected; the mutation rows `keys-first` and `refs-entry` noticed by id; `lint_package()`
+50 lints, none not on `origin/main`; `pkgdown::check_pkgdown()` no problems. `origin/main` was still `4d14dbb`.
+
 ## Errors Encountered
 
 | Error | Resolution |
