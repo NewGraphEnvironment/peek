@@ -298,6 +298,17 @@ files as they are.
 
 The whole suite at `3e63835`, in a clone: `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 4069 ]`.
 
+### Round 4 (`review-round4.md`, at `28bd5bd`): 5 findings, all fragile, all inside or beside round 3's fix
+
+It ran the 27 quantified sentences round 3's fix added: 20 hold. Fixed: the references logs' README, which
+was recorded as reworded and had not been; two places that listed two no-log states; the list of what the
+test cannot see, now given as the cases met so far, with a key in a chunk's caption and the later lines of
+a reference entry; the runner, which held a reader's `stop()` to its first string; the `.bib` test's
+premise that a key is one text in every file, now tested; one clause of the research index. Both of its
+plants go red (`review-enumeration.md`, "After round 4").
+
+The review ended there, on the enumeration: four rounds, 25 findings, 3 bugs, all fixed.
+
 ## Errors Encountered
 
 | Error | Resolution |
@@ -306,3 +317,4 @@ The whole suite at `3e63835`, in a clone: `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 406
 | The alignment check's planted-defects run ended 103 of 104 after the page reader moved | Run at `origin/main` in a clone first: the same case fails there, so it predates the branch. The case planted a model the package has since gained |
 | Wiley's PDF, Europe PMC's PDF render and PMC each refused a scripted download of Morris et al. (2019) | Europe PMC's REST full text (`/webservices/rest/PMC6492164/fullTextXML`) gave the published text, without pages |
 | A `sed` that put quote marks into a JSON-lines file broke its JSON | Rewrote the line through `json`, and edited the record with the `csv` module from then on |
+| An edit to the references logs' README was recorded as made and had not landed | Every later edit asserts its new text is in the file after writing it |

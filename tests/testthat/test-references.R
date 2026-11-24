@@ -8,12 +8,17 @@
 # article that cites a work by its key, each entry of a function's `@references` and each
 # literature entry of a `.bib` has a row.
 #
-# What it cannot see, so that such a row is read again, or added, by hand:
+# It finds a citation by a key in an article's prose, by an entry of a `@references` block and
+# by an entry of a `.bib`, and holds a row to the one line its anchor is on. So there are
+# citations it does not find and changes it does not see, and such a row is read again, or
+# added, by hand. Those met so far (peek#67's review planted each, and all stayed green):
 #   - a work named by author and year in prose (an article's, a function's, the README's or
-#     NEWS's): it has no key to be found by, and a row for one is held only by its anchor;
-#   - a change beside an anchor: the unit held is a line, not a sentence. A second claim put
-#     on a line that already cites the work, a sentence reworded above a line that holds only
-#     its citation, and a `.bib` entry whose fields change under its title leave the row as it was;
+#     NEWS's), which has no key;
+#   - a key in a caption written inside a chunk (`fig.cap`, `caption =`), which pandoc renders
+#     as a citation and the package's reader, which skips chunks, does not return;
+#   - a change beside an anchor: a second claim put on a line that already cites the work, a
+#     sentence reworded above a line that holds only its citation, the later lines of a
+#     reference entry, and a `.bib` entry's fields other than its title;
 #   - two entries of a `@references` block with no blank line between them, which read as one.
 
 references <- function() {
@@ -134,19 +139,28 @@ test_that("every entry of a function's references has a row anchored on it", {
   expect_gt(found, 0)
 })
 
-test_that("every literature entry of a .bib file has a row", {
+# the entries of a .bib file, each from its `@type{key,` line to the line before the next entry or the end
+bib_entries <- function(lines) {
+  at <- grep("^@", lines)
+  text <- mapply(function(from, to) paste(trimws(lines[from:to])[nzchar(trimws(lines[from:to]))], collapse = "\n"),
+                 at, c(at[-1] - 1L, length(lines)))
+  stats::setNames(text, sub("^@[A-Za-z]+\\{([^,]+),.*$", "\\1", lines[at]))
+}
+
+test_that("every literature entry of a .bib file has a row, and is one text in every file that holds it", {
   ref <- references()
   bibs <- list.files(file.path(ref$root, "vignettes"), pattern = "[.]bib$")
   expect_gt(length(bibs), 0)
-  entered <- character()
-  for (bib in bibs) {
-    lines <- readLines(file.path(ref$root, "vignettes", bib), warn = FALSE, encoding = "UTF-8")
-    entered <- c(entered, sub("^@[A-Za-z]+\\{([^,]+),.*$", "\\1", grep("^@", lines, value = TRUE)))
-  }
-  # the record has one row for each distinct entry, in one of the files that hold it: the same key is the
-  # same text wherever it is, written from one answer of Crossref's
-  entered <- intersect(unique(entered), names(ref$literature))
-  expect_gt(length(entered), 0)
+  entries <- unlist(lapply(bibs, function(bib) {
+    bib_entries(readLines(file.path(ref$root, "vignettes", bib), warn = FALSE, encoding = "UTF-8"))
+  }))
+  entries <- entries[names(entries) %in% names(ref$literature)]
+  expect_gt(length(entries), 0)
+  # the record has one row for each distinct entry, in one of the files that hold it, so the copies of an
+  # entry must be one text: a copy that differs from the one its row read has no row of its own
+  differing <- names(which(vapply(split(unname(entries), names(entries)), function(x) length(unique(x)) > 1L, NA)))
+  expect_identical(differing, character(0), info = "a key whose entry differs between two .bib files")
+  entered <- unique(names(entries))
   rows <- ref$rows[grepl("[.]bib$", ref$rows$file), ]
   row_keys <- ref$src$key[match(rows$work, ref$src$work)]
   expect_identical(setdiff(entered, row_keys), character(0), info = "a .bib entry with no row")

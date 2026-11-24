@@ -150,7 +150,8 @@ is_reasons <- vapply(parsed, function(e) {
 if (sum(is_reasons) != 1L) stop(check, " does not assign `reasons` once", call. = FALSE)
 rd <- utils::getParseData(parse(file.path("data-raw", "pages_read.R"), keep.source = TRUE), includeText = TRUE)
 stop_calls <- rd$parent[match(rd$parent[rd$token == "SYMBOL_FUNCTION_CALL" & rd$text == "stop"], rd$id)]
-stops <- vapply(stop_calls, function(id) {
+# every string of a call, as the calls of `bad` are held: two `stop()`s that open with the same words are two
+stops <- lapply(stop_calls, function(id) {
   kids <- integer()
   todo <- id
   while (length(todo)) {
@@ -159,13 +160,12 @@ stops <- vapply(stop_calls, function(id) {
   }
   x <- rd[rd$id %in% kids & rd$token == "STR_CONST", "text"]
   x <- trimws(vapply(x, function(t) eval(parse(text = t)), "", USE.NAMES = FALSE))
-  x <- x[nchar(x) >= 6L]
-  if (length(x)) x[[1]] else NA_character_
-}, "")
-if (!length(stops) || anyNA(stops)) {
+  x[nchar(x) >= 6L]
+})
+if (!length(stops) || any(lengths(stops) == 0L)) {
   stop("a `stop()` of data-raw/pages_read.R has no message to look for", call. = FALSE)
 }
-reasons <- c(unname(eval(parsed[[which(is_reasons)]][[3]])), stops)
+reasons <- c(as.list(unname(eval(parsed[[which(is_reasons)]][[3]]))), stops)
 unreached <- c(
   "no longer gives" = "needs an edit to data-raw/bayesian_alignment_check.R, which no case makes: read by hand"
 )
@@ -181,7 +181,9 @@ for (i in which(!red & !by_variable)) {
   cat("    not seen red: ", gsub("\\s+", " ", substr(calls[i], 1L, 110L)),
       if (excused[i]) paste0(" (", unreached[[1]], ")") else " (NO REASON GIVEN)", "\n", sep = "")
 }
-for (r in reasons[!reason_red]) cat("    not seen red: the reason \"", r, "\" (NO REASON GIVEN)\n", sep = "")
+for (r in reasons[!reason_red]) {
+  cat("    not seen red: the reason \"", paste(r, collapse = " ... "), "\" (NO REASON GIVEN)\n", sep = "")
+}
 all_good <- clean_ok && ok == n && all(red | excused | by_variable) && all(reason_red)
 cat(n, " defects, ", ok, " failed as expected; ", if (all_good) "ALL AS EXPECTED" else "NOT AS EXPECTED", "\n",
     sep = "")

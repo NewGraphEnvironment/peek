@@ -135,3 +135,35 @@ in prose; a change beside an anchor; two reference entries with no blank line be
 page's number alone; a quote's punctuation; a move of a `.bib` that fails partway; a branch
 whose name starts with digits that are not an issue; a page or quote of a work outside the
 library.
+
+## After round 4: the last fix, sentence by sentence
+
+Round 4 was pointed at round 3's fix first. It listed the 27 sentences that fix added or
+reworded that state a quantity or a scope and ran each (`review-round4.md`, "The sentences of
+round 3's fix, each run"): 20 hold, and its five findings are the rest, all `fragile`, none a
+bug. One of them was a row of this file: the references logs' README was recorded above as
+reworded and had not been (the edit did not land and was not read back). Every edit of this
+round was read back from the file after it was made.
+
+| round 4's finding | now |
+|---|---|
+| copies of sentences round 3 named and did not change: the references logs' README ("every failure the check can report"; "confirms the page carries its printed number"), and two places that list two no-log states where `log_name.R` has three | the README says each failure is seen red or excused in `unreached`, and sends the reader to the script's header for what places a page; the other two send the reader to `log_name.R`'s header and list no cases of their own |
+| the list of what the test cannot see was short by two: a key in a caption written in a chunk, and the later lines of a reference entry | the header gives the list as the cases met so far and names both; `CLAUDE.md` and the write-up point at the header and give no list of their own |
+| the runner held a reader's `stop()` to its first string | every string of the call, as a call of `bad` is; round 4's plant (a fourth `stop()` opening as another does, reached by no case) ends `NOT AS EXPECTED` |
+| the fourth test's premise, that a key is one text in every `.bib`, was held by nothing | the test fails on a key whose entry differs between two files; round 4's plant (one copy's title changed) fails it |
+| `research/README.md`: "where the work was read, its page and words from it" (132 of 141 read rows carry a page) | "words from it and the page they are on where the copy has pages" |
+
+This round's fixes add no sentence of the kind the rounds kept finding untrue: two lists are
+replaced by a pointer to the one place that holds them, one clause is cut to the record, and
+two are code, each run against the reviewer's own plant.
+
+## How the review ended
+
+Four rounds: 7, 8, 5 and 5 findings, 25 in all, 3 of them bugs (rounds 1 and 3), every one
+fixed. Rounds 2, 3 and 4 each found most of theirs inside the round before's fix, so the
+review ends on an enumeration and not on a quiet round. The enumeration is round 3's two
+tables (23 sentences and 7 guard sets) and round 4's (27 sentences of round 3's fix), 57 rows,
+with each row that did not hold fixed and run again above, and the 66 guard calls the branch
+adds. A fifth reviewer was not spawned: round 4's findings were of falling weight (no bug, no
+guard that passes what it should fail outside the two it planted), and its own tables are the
+measurement that the sentences now stand on what was run.

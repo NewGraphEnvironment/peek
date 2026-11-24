@@ -70,8 +70,8 @@
 #         ZOTERO_DIR/storage (default ~/Zotero), by the attachment keys below
 # OUTPUT: data-raw/logs/bayesian_alignment/<yyyymmdd>_bayesian_alignment_check.txt on the default branch, and
 #         <yyyymmdd>_i<N>_bayesian_alignment_check.txt on a branch named <N>-..., so a branch's run never writes
-#         over the default branch's log of the same day (#54); no log with MD= set, on a detached HEAD or on a
-#         branch whose name starts with no issue number; exits 1 on any failure
+#         over the default branch's log of the same day (#54); no log with MD= set, or where
+#         data-raw/log_name.R finds no safe name; exits 1 on any failure
 # RUN:    Rscript data-raw/bayesian_alignment_check.R   (from the package root; needs pdftotext, and pkgload and
 #         unmarked to load the package and fit one small survey)
 # ---------------------------------------------------------------------------

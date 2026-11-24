@@ -161,9 +161,10 @@ one pull request per model, so the pattern is read on one model before it is cop
   as rows of `research/references.csv` (peek#60). `tests/testthat/test-references.R` fails
   when a line of an article that cites a work by its key, an entry of a function's references
   or a literature entry of a `.bib` has no row, and when a row's anchor is not on exactly one
-  line of its file. It holds lines, not sentences: after editing a cited sentence, a `.bib`
-  entry's fields, or a mention of a work by author and year in prose, which has no key to be
-  found by, read the row again or add one by hand. `data-raw/references_check.R` then holds
+  line of its file. It holds lines, not sentences, and finds a citation only by a key in
+  prose or by an entry: its header lists the changes it is known not to see (a reworded
+  sentence beside its anchor, a mention by author and year, a key in a chunk's caption).
+  After such an edit, read the row again or add one by hand. `data-raw/references_check.R` then holds
   the page and quote of each row for a work in the group library to its PDF, on a machine
   that has the library's files.
   **Where it appears on the site** (owner, 2026-11-20, peek#48): `_pkgdown.yml` has no

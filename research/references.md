@@ -158,14 +158,11 @@ that is outside the library until NewGraphEnvironment/knowledge#274 files it.
 - That the statistics are right. The read asks whether a cited work says what is attributed
   to it, not whether peek's own claims hold; those are measured in `research/recovery.md`.
 - Statements with no citation. They were not searched for in the store (owner, 2026-11-24).
-- A citation the test cannot find. It finds one in an article by its key, in a function's
-  documentation by its `@references` entry, and in a `.bib` by its entry. A work named by
-  author and year in prose (an article's, a function's, the README's or NEWS's) has no key: a
-  new one gets no row unless someone adds it, and one that is a row is held only by its anchor
-  still being in its file.
-- A change beside an anchor. A row is held to one line of its file, not to a sentence. A
-  second claim put on a line that already cites the work, a sentence reworded above a line
-  that holds only its citation, and a `.bib` entry whose fields change under its title each
-  leave their row as it was. Such a row is read again by hand.
+- A citation the test does not find, or a change it does not see. It finds a citation by a
+  key in an article's prose, by an entry of a function's references and by an entry of a
+  `.bib`, and holds a row to the one line its anchor is on. A work named by author and year
+  has no key, a key in a caption written inside a chunk is skipped with the chunk, and a
+  sentence reworded beside its anchor leaves its row as it was. The test's header lists the
+  cases the review planted; such a row is read again, or added, by hand.
 - That a verdict is right. The check holds a quote to its page; whether the quote carries the
   claim rests on whoever reads the row.
