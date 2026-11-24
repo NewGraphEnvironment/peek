@@ -4426,7 +4426,8 @@ count_fixed <- function(text, piece) {
 
 # What one test run executes, as its own Rscript: the test files whose names match the filter
 # (all of them when it is empty) in the package at the path given, one RESULT line of failed,
-# errored, run and skipped counts, then one TEST line a test with its state and its seconds.
+# errored, run and skipped counts, then one TEST line a test: its state, its seconds, its file
+# and its name, the name last since it is free text.
 tests_runner <- c(
   "a <- commandArgs(trailingOnly = TRUE)",
   "r <- as.data.frame(devtools::test(a[1], filter = if (nzchar(a[2])) a[2], reporter = 'silent',",
@@ -4434,17 +4435,18 @@ tests_runner <- c(
   "cat('RESULT', sum(r$failed), sum(r$error), nrow(r), sum(r$skipped), '\\n')",
   "bad <- r$failed > 0 | r$error",
   "state <- ifelse(bad, 'red', ifelse(r$skipped, 'skip', 'green'))",
-  "cat(paste0('TEST\\t', state, '\\t', r$file, '\\t', r$test, '\\t', r$real), sep = '\\n')"
+  "cat(paste0('TEST\\t', state, '\\t', r$real, '\\t', r$file, '\\t', r$test), sep = '\\n')"
 )
 
 # Start a test run of `pkg` without waiting for it: its output goes to `out`, its process id to
-# `out.pid`, and its exit status to `out.rc` once it has ended, so the file `out.rc` exists only
-# after the run is over, however it ended.
+# `out.pid`, and its exit status to `out.rc` once it has ended: written to another name and
+# then moved, so `out.rc` exists only when the run is over, however it ended, and is never
+# seen half written.
 tests_start <- function(runner, pkg, filter, out) {
-  unlink(paste0(out, c("", ".pid", ".rc")))
+  unlink(paste0(out, c("", ".pid", ".rc", ".rc.tmp")))
   sh <- paste(
     'NOT_CRAN=true Rscript --vanilla "$1" "$2" "$3" > "$4" 2>&1 &',
-    'echo $! > "$4.pid"; wait $!; echo $? > "$4.rc"'
+    'echo $! > "$4.pid"; wait $!; echo $? > "$4.rc.tmp"; mv "$4.rc.tmp" "$4.rc"'
   )
   system2("sh", c("-c", shQuote(sh), "sh", shQuote(runner), shQuote(pkg), shQuote(if (is.null(filter)) "" else filter),
                   shQuote(out)), wait = FALSE)
@@ -4462,11 +4464,11 @@ tests_read <- function(out) {
   }
   n <- as.integer(strsplit(line, " ")[[1]][2:5])
   each <- strsplit(grep("^TEST\t", out, value = TRUE), "\t", fixed = TRUE)
-  name <- vapply(each, function(x) paste0(x[3], ": ", x[4]), "")
+  name <- vapply(each, function(x) paste0(x[4], ": ", x[5]), "")
   red <- vapply(each, function(x) x[2] == "red", logical(1))
   skip <- vapply(each, function(x) x[2] == "skip", logical(1))
-  file <- vapply(each, function(x) x[3], "")
-  real <- vapply(each, function(x) as.numeric(x[5]), numeric(1))
+  file <- vapply(each, function(x) x[4], "")
+  real <- vapply(each, function(x) as.numeric(x[3]), numeric(1))
   list(failed = n[1], error = n[2], tests = n[3], skipped = n[4], crashed = FALSE,
        all = unique(name), red = unique(name[red]), skips = unique(name[skip]),
        files = unique(file), seconds = tapply(real, file, sum))
@@ -4620,8 +4622,12 @@ main <- function() {
       results[[b$i]] <- res
       busy[k] <- list(NULL)
       done <- done + 1L
-      cat(sprintf("done %d of %d: %s %s  (%s, %d s)\n", done, length(mutations), mutations[[b$i]]$id,
-                  if (res$noticed) "NOTICED" else "UNNOTICED", res$stamp, res$seconds_row))
+      # with its counts, so a run stopped part-way still says what each finished row found
+      cat(sprintf("done %d of %d: %s %s, %s  (%s, %d s)\n", done, length(mutations), mutations[[b$i]]$id,
+                  if (res$noticed) "NOTICED" else "UNNOTICED",
+                  if (isTRUE(res$crashed)) "the test run itself stopped" else
+                    sprintf("%d failed, %d errors of %d", res$failed, res$error, res$tests),
+                  res$stamp, res$seconds_row))
     }
   }
   cat("\n")

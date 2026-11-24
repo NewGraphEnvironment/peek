@@ -72,7 +72,8 @@ row is 7.4 min, which sets the floor. Add the 17.5-min no-mutation run.
       `main`'s script, and compare verdicts, counts and red tests.
 - [ ] Show each new guard red by hand, recording it in `findings.md`: a bad `--workers`; a
       worker copy left changed; a row whose `Rscript` dies (a planted `quit(status = 2)` in its
-      code) read as stopped, not as hanging the run.
+      code) read as stopped, not as hanging the run. (After the plan review: the Rscript is
+      killed from outside by its pid; and an interrupt mid-run leaves no Rscript and no worktree.)
 
 ## Phase 3: The comparison script
 
@@ -104,6 +105,9 @@ row is 7.4 min, which sets the floor. Add the 17.5-min no-mutation run.
       to run the table: give `--workers` and the new time.
 - [ ] `data-raw/logs/recovery_run/README.md`: the `_workers<N>` and `_serial` segments, and the
       comparison script.
+- [ ] (After the plan review) `research/public.md`, "Every guard shown red": the serial run is one
+      full run at a named commit after #14 merged; record it there with its result.
+- [ ] (After the plan review) say where the new log's stamps are each row's finish time.
 
 ## Owed at the end (reported, done after merge)
 
