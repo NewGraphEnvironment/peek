@@ -80,6 +80,9 @@ Wrong turns, kept:
   each row, and how the review ended.
 - `findings.md` has each guard's red run with its time, and the commands' results on the
   final tree.
+- `reader/`: the brief the three reading agents were given, the two page helpers it names
+  (`pg.py`, `sent.py`, run from a session's scratch folder) and the script that merged their
+  rows. Kept for the read of the works knowledge#274 asks for.
 
 The verdict layer is `research/references.md`; the reason two of the references tests have a
 mutation row and one has not is in `research/recovery.md`.
@@ -87,7 +90,8 @@ mutation row and one has not is in `research/recovery.md`.
 ## Owed
 
 - Once knowledge has the missing works in its store: read them there, replace their rows, run the references check, and update #8's row.
-- Any row or topic of decision 11 goes to the owner with its queries.
+- Any row or topic of decision 11 goes to the owner with its queries. Done 2026-11-24, with the
+  merge's report: `optimiser_code` and `bar_refuses`, both in #60's State section.
 
 Closed by: the pull request for branch `67-backlog-move-2-the-references-waiting`, which
 fixes #62 and #54 and relates to #60.

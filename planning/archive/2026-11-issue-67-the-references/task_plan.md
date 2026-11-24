@@ -105,7 +105,7 @@ Rewritten 2026-11-24 for decision 22, which replaced decision 10: the alignment 
 ## Owed at the end (reported, done after merge)
 
 - [ ] Once knowledge has the missing works in its store: read them there, replace their rows, run the references check, and update #8's row.
-- [ ] Any row or topic of decision 11 goes to the owner with its queries.
+- [x] Any row or topic of decision 11 goes to the owner with its queries.
 
 ## Validation
 
