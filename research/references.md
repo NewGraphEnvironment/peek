@@ -126,7 +126,7 @@ None is the source of a statement an article makes, so none was added. Guillera-
 al. (2010) is cited by `pk_diag_boundary()` for estimates at a boundary and not by the
 occupancy article, which describes a boundary estimate without a citation.
 
-## The rows #18 left outside its two books
+## What the literature says of the rows outside the two books
 
 `research/bayesian_alignment.md` reads the pattern against *Statistical Rethinking* and *Bayesian
 Data Analysis*. Six of its rows have the verdict `outside the books`, and it left three topics

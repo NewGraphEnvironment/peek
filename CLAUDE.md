@@ -347,6 +347,22 @@ What peek#14 added (2026-11-23):
   standalone page's figures overflow a narrow screen, where the site styles them itself.
   Headless Chrome's window is no narrower than about 500 px, so a 390 px screenshot is a crop.
 
+What peek#67 added (2026-11-24, the references):
+
+- **Run a sentence over what it names before it is written.** "Every citation", "each page and
+  quote", "no row can reach them": four review rounds each found such sentences untrue, most
+  of them inside the round before's fix, and one was a reviewer's own wording taken in unrun.
+  Derive the count, plant the case, and search for the sentence's copies by its words, not
+  by the file it was first found in. Where rounds keep rewording a claim, cut it back to
+  what was run, or point at the one place that holds the list.
+- **Read an edit back.** A scripted replacement recorded as made had not landed, and the next
+  round found the old sentence. Assert the new text is in the file after writing it.
+- **A clone used to show a script red is named `peek`:** `citation("peek")` under
+  `pkgload::load_all()` reads the checkout's parent directory as the library.
+- **The alignment check's planted defects are run after a change to what they plant.** One
+  case planted a model the package had since gained, and was failing on `main` (103 of 104 at
+  `4d14dbb`) when this branch ran the runner.
+
 ### Size a plan to one reviewable pull request
 
 When an issue lists several independent deliverables, propose the split at the plan gate: the
