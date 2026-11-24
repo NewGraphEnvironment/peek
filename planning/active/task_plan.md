@@ -51,8 +51,8 @@ Changed after the plan review (2026-11-24, `review-plan.md`), as mechanism:
 
 ## Open decisions
 
-- **Where the literature verdicts for the six `outside the books` rows and three topics go** (asked 2026-11-24, in chat; the plan review's Scope and G1). Phase 4 waits on it; Phases 2, 3 and 5 do not.
-  1. In `research/references.csv`, held by the references check, with a pointer from `research/bayesian_alignment.md` (recommended): one pull request, the alignment check's logic and its 104 cases untouched. It departs from #60's wording, which names the alignment file.
+- **Where the literature verdicts for the six `outside the books` rows and three topics go** (asked 2026-11-24, in chat; the plan review's Scope and G1). No answer had come when Phases 2, 3 and 5 were done, so choice 1 is built, as mechanism, in a commit of its own that can be dropped: it keeps the approved scope (one pull request, every row and topic with a source and a page) and changes only which file holds the verdicts and which check holds them. The owner can still choose otherwise before the merge.
+  1. **Built:** in `research/references.md` and `research/references.csv`, held by the references check, with a pointer from `research/bayesian_alignment.md`. The alignment check's logic and its 104 cases are untouched. It departs from #60's wording, which names the alignment file.
   2. As decision 10: in `research/bayesian_alignment.md`, with the alignment check taught journal papers (the review counts 11 places that misread one, in the file move 4 consolidates next).
   3. Split: the rows and topics become their own issue naming move 2.
 
@@ -82,10 +82,13 @@ Changed after the plan review (2026-11-24, `review-plan.md`), as mechanism:
 
 ## Phase 4: The six rows and three topics
 
-- [ ] Query the store for `optimiser_code`, `gof_refit`, `gof_chat`, `bar_refuses`, `no_false_positive`, `visits_independent`, closure, species never seen and the form of a penalty; read each page found in its PDF.
-- [ ] The alignment check gains the papers as sources and the rule of decision 10; the fixture and the planted defects gain a case for each failure added.
-- [ ] Write the section; raise `n_quotes` and `n_pages`; list the pages under "The pages read"; update "In brief", "Limits of this review", the header line, and the sentences of "What this means for each model" that send a reader to #8 for these rows.
-- [ ] Run the alignment check and the planted defects on the committed tree; both logs carry `i67`.
+Rewritten 2026-11-24 for choice 1 of the open decision; the boxes of decision 10 (the alignment check taught papers, its fixture and planted defects, `n_quotes` and `n_pages` raised) are not done and wait on the owner's answer.
+
+- [x] Query the store for `optimiser_code`, `gof_refit`, `gof_chat`, `bar_refuses`, `no_false_positive`, `visits_independent`, closure, species never seen and the form of a penalty; read each page found in its PDF.
+- [x] A section of `research/references.md` with each row and topic, what the literature says, its source and page, and a reading; 12 rows in `research/references.csv`, anchored to that section; Tyre et al. (2003) and Hutchinson et al. (2015) join the sources.
+- [x] `research/bayesian_alignment.md` points at it in the two sentences that sent these rows to #8, with no page citation, so the alignment check's counts stand.
+- [x] Two of the nine have no source in the store (decision 11): `optimiser_code`, and `bar_refuses`, which rests on Morris et al. (2019), outside the library.
+- [ ] Both checks and the references runner on the committed tree; logs committed.
 
 ## Phase 5: What the read changes
 

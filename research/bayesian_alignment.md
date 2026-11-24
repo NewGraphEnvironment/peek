@@ -69,7 +69,8 @@ measured. The section below says what a fair measurement needs.
 
 **What this is not.** A refit of anything, or a judgement that maximum likelihood is the
 wrong choice. Neither book teaches occupancy models, closure, the parametric bootstrap or
-c-hat; those rows say so and stop, and wait on the detection literature (#8).
+c-hat; those rows say so and stop, and what the detection literature says of each is in
+`research/references.md` (#60).
 
 ## The questions, one at a time
 
@@ -642,8 +643,9 @@ species at these sites or in a wider pool, and the gate should say which
   probes to show a behaviour, not to size it. Their code is in the review's findings, archived
   under `planning/archive/` with issue 18.
 - Occupancy models, closure, independence of visits, the parametric bootstrap, c-hat and
-  false detections are not in the two books. Those rows are `outside the books` and wait on
-  the detection literature (#8).
+  false detections are not in the two books. Those rows are `outside the books`. What the
+  detection literature says of each, and of closure, species never seen and a penalty's form,
+  is in `research/references.md`, each with its source (#60).
 - A page cited without a quote is checked to exist, to be in the chapter named where the
   page's running head gives one, and to be listed below; its meaning rests on the review that
   re-read it.

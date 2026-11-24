@@ -9,15 +9,17 @@ quote held to its PDF by `data-raw/references_check.R` (log
 `tests/testthat/test-references.R`; the works searched for in knowledge's `statistics` store
 (md5 `4e2d930649fb1c1d7257781370522fca`, 32 documents, 11,182 chunks) · **Status:** read
 complete for the works the library holds; three works were read from copies outside it and
-four are not read, so #8's row is not met yet.
+four are not read, so #8's row is not met yet. The six rows #18 left outside its two
+books, and its three topics, have a source and a page here.
 
 ## In brief
 
 The five model articles, the function documentation, the README and NEWS attribute something
 to a published work in 116 places, and the five `.bib` files hold 19 literature entries: 135
-rows. No cited work contradicts what is attributed to it, and none fails to say it. 115 rows
-are supported or only name the work as the source of a method, 14 are supported in part, and
-6 could not be read.
+rows. The rows #18 left outside its two books add 12 more, 147 in all. No cited work
+contradicts what is attributed to it, and none fails to say it. 127 rows are supported or
+only name the work as the source of a method, 14 are supported in part, and 6 could not be
+read.
 
 What the read changed, in #67's pull request:
 
@@ -52,7 +54,7 @@ carry it, and a verdict:
 
 | verdict | meaning | rows |
 |---|---|---:|
-| `supports` | the page says what the file attributes to the work | 83 |
+| `supports` | the page says what the file attributes to the work | 95 |
 | `names the work` | the file names the work as the source of a model, a method or software, and the page is where the work presents it | 32 |
 | `supports in part` | the page says some of it, or the copy read cannot show the rest | 14 |
 | `does not say it` | the whole work was searched and does not say it | 0 |
@@ -66,22 +68,24 @@ package by its own `citation()` is not a row.
 Three readers, each a separate session given one brief and the PDFs, read the rows of the
 multi-scale, removal, overlap and richness articles and of the documentation; the occupancy
 article was read first, by the session that wrote the brief, to fix the row's shape. Every
-quote and every anchor they returned was then held by a check they did not write: 114 of 114
-rows for works in the library are on the page they name.
+quote and every anchor they returned was then held by a check they did not write. With the
+rows of the last section, 125 of 125 rows for works in the library are on the page they name.
 
 ## The works
 
-24 works are cited. 17 are in the Zotero group library with a PDF, and their rows are held to
-a page. Of those copies, 14 are the version of record; Hedger et al. (2013) is the accepted
+The record names 26 works: the 24 that the articles and documentation cite, and two more
+that the last section reads (Tyre et al. 2003 and Hutchinson et al. 2015). 19 are in the
+Zotero group library with a PDF, and their rows are held to a page. Of those copies, 16 are
+the version of record; Hedger et al. (2013) is the accepted
 manuscript and Ridout and Linkie (2009) the authors' preprint, so their pages are the
 manuscript's own and their reference entries could be checked for authors and title only;
 *Bayesian Data Analysis* is the authors' electronic edition.
 
 Three works are not in the library and were read from copies fetched for this read, which no
-check here can read again (15 rows):
+check here can read again (16 rows):
 
 - Morris, White and Crowther (2019), from Europe PMC's full text of the published article. It
-  has no pages, so its five rows name a section. The publisher and PubMed Central both
+  has no pages, so its six rows name a section. The publisher and PubMed Central both
   refused a scripted download of the PDF.
 - Kellner et al. (2023), from the authors' deposit of the published article.
 - Taylor (2008), from the author's accepted manuscript.
@@ -118,6 +122,33 @@ None is the source of a statement an article makes, so none was added. Guillera-
 al. (2010) is cited by `pk_diag_boundary()` for estimates at a boundary and not by the
 occupancy article, which describes a boundary estimate without a citation.
 
+## The rows #18 left outside its two books
+
+`research/bayesian_alignment.md` reads the pattern against *Statistical Rethinking* and *Bayesian
+Data Analysis*. Six of its rows have the verdict `outside the books`, and it left three topics
+to the detection literature. Each was searched for in the store and read on its page. The
+verdicts stay in that file as they are, since they are about the two books; what the
+literature says is here, where the check that holds a paper's page can hold it. The last
+column reads the row the way that file reads a book: `aligned` where peek does what the page
+says, `differs` where it does not, `differs by design` where the difference was chosen.
+
+| row or topic | what the literature says | source | reading |
+|---|---|---|---|
+| `gof_refit` | Each simulated survey is fitted again before its statistic is taken: the parametric bootstrap as MacKenzie and Bailey give it, step by step. | MacKenzie and Bailey (2004), p. 306 | aligned |
+| `gof_chat` | c-hat is the observed statistic over the mean of the simulated ones, and the paper uses it to widen standard errors and adjust model selection. peek prints it and uses it for nothing. | MacKenzie and Bailey (2004), p. 306 | differs |
+| `no_false_positive` | The model assumes it, in the paper's own words. | MacKenzie et al. (2002), p. 2249 | aligned |
+| `visits_independent` | Repeat surveys of a site must be independent of one another. MacKenzie et al. (2002) say it of sites, and of a site's visits only through the likelihood's product; Tyre et al. say it of the visits, and Rota et al. that it is hard to assure for surveys in quick succession. | Tyre et al. (2003), p. 1799; Rota et al. (2009), p. 1174 | aligned |
+| `optimiser_code` | No work in the store treats an optimiser's own code, or says that a code of 0 is not enough. The nearest is a report of a likelihood that failed to converge where a species was at every site. | Tyre et al. (2003), p. 1796 | no source in the store |
+| `bar_refuses` | No work in the store sets such a rule. Morris et al., read outside it, ask for a simulation's protocol to be written before its code, so that favourable results are not chosen afterwards: the reason peek fixes a design's rule and its limits before a run. | Morris et al. (2019), "Future directions" | aligned, on a source outside the store |
+| closure | Occupancy estimates are sensitive to a broken closure assumption and run high; where occupancy changes at random between surveys the estimate is to be read as use. peek measures the first on its closure design and names the second. | Rota et al. (2009), p. 1179; MacKenzie and Royle (2005), p. 1108 | aligned |
+| species never seen | The estimator peek wraps is a lower bound on the number never seen, from those seen once and twice. The paper derives it for animals in a closed population; Colwell et al. (2012) give the form for sampling units. | Chao (1987), p. 787 | aligned |
+| the form of a penalty | A penalty is added to the likelihood to encode which parameter values are undesirable; the paper introduces two for occupancy, with analogues in ridge regression and Bayesian approaches, and compares a third from earlier work. peek stays maximum likelihood (owner, 2026-11-16) and measured all three as checks (`research/recovery.md`, "A penalised fit"). | Hutchinson et al. (2015), p. 949 | differs by design |
+
+Two of the nine have no source in the store. `optimiser_code` has none anywhere we read: the
+rule that a code of 0 is not enough is peek's own, from its measurement that a fit can stop at
+an occupancy of 1 with a code of 0 (`research/recovery.md`). `bar_refuses` rests on a work
+that is outside the library until NewGraphEnvironment/knowledge#274 files it.
+
 ## What this does not show
 
 - That the statistics are right. The read asks whether a cited work says what is attributed
@@ -125,5 +156,3 @@ occupancy article, which describes a boundary estimate without a citation.
 - Statements with no citation. They were not searched for in the store (owner, 2026-11-24).
 - That a verdict is right. The check holds a quote to its page; whether the quote carries the
   claim rests on whoever reads the row.
-- The six rows #18 left outside its two books, closure, species never seen and the form of a
-  penalty: where their verdicts are written is an open decision of #67.
