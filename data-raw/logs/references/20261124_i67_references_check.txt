@@ -1,0 +1,123 @@
+references_check 2026-11-24T18:34:13Z
+commit 43463a2aabfb463d077110b50a88808ad76574cc; research/references.csv md5 baa512527b48452a7277dc179dfd1ea5; research/references_sources.csv md5 7cfbbcadd0440dc2a22e56ffad531d20
+the working tree is as committed
+R version 4.5.2 (2025-10-31); pdftotext version 26.08.0
+ok   mackenzie_bailey2004Assessingfit p. 306 (its number): vignettes/multiscale.Rmd: [@mackenzie2004AssessingFit].
+ok   nichols_etal2008Multiscaleoccupancy p. 1321 (p. 1322's number, having none of its own): vignettes/multiscale.Rmd: It is the multi-scale occupancy model [@nichols200
+ok   schmidt_etal2013Siteoccupancy p. 648 (its number): vignettes/multiscale.Rmd: @schmidt2013SiteOccupancy applied to environmental
+ok   nichols_etal2008Multiscaleoccupancy p. 1321 (p. 1322's number, having none of its own): vignettes/multiscale.bib: title = {{Multi‐scale occupancy estimation and mod
+ok   schmidt_etal2013Siteoccupancy p. 646 (p. 647's number, having none of its own): vignettes/multiscale.bib: title = {{Site occupancy models in the analysis of
+ok   mackenzie_bailey2004Assessingfit p. 306 (its number): vignettes/occupancy.Rmd: **parametric bootstrap** [@mackenzie2004AssessingF
+ok   mackenzie_etal2002EstimatingSite p. 2249 (its number): vignettes/occupancy.Rmd: It is the single-season occupancy model [@mackenzi
+ok   mackenzie_royle2005Designingoccupancy p. 1108 (its number): vignettes/occupancy.Rmd: [@mackenzie2005DesigningOccupancy; @rota2009Occupa
+ok   mackenzie_royle2005Designingoccupancy p. 1110 (its number): vignettes/occupancy.Rmd: the species show it. @mackenzie2005DesigningOccupa
+ok   mackenzie_royle2005Designingoccupancy p. 1109 (its number): vignettes/occupancy.Rmd: the species show it. @mackenzie2005DesigningOccupa
+ok   rota_etal2009Occupancyestimation p. 1175 (its number): vignettes/occupancy.Rmd: [@mackenzie2005DesigningOccupancy; @rota2009Occupa
+ok   mackenzie_bailey2004Assessingfit p. 300 (its number): vignettes/occupancy.bib: title = {{Assessing the fit of site-occupancy mode
+ok   mackenzie_etal2002EstimatingSite p. 2248 (its number): vignettes/occupancy.bib: title = {{Estimating Site Occupancy Rates when Det
+ok   mackenzie_royle2005Designingoccupancy p. 1105 (p. 1106's number, having none of its own): vignettes/occupancy.bib: title = {{Designing occupancy studies: general adv
+ok   rota_etal2009Occupancyestimation p. 1173 (p. 1174's number, having none of its own): vignettes/occupancy.bib: title = {{Occupancy estimation and the closure ass
+ok   gelman_etal2013Bayesiandata p. 96 (its number): vignettes/overlap.Rmd: @gelman2013BayesianData [p. 96] find that the less
+ok   ridout_linkie2009Estimatingoverlap p. 21 (its number): vignettes/overlap.Rmd: With the smoothing as @ridout2009EstimatingOverlap
+ok   ridout_linkie2009Estimatingoverlap p. 12 (its number): vignettes/overlap.Rmd: [@ridout2009EstimatingOverlap];
+ok   ridout_linkie2009Estimatingoverlap p. 7 (its number): vignettes/overlap.Rmd: as @ridout2009EstimatingOverlap apply it. Then the
+ok   ridout_linkie2009Estimatingoverlap p. 2 (its number): vignettes/overlap.Rmd: by the method of @ridout2009EstimatingOverlap with
+ok   ridout_linkie2009Estimatingoverlap p. 11 (its number): vignettes/overlap.Rmd: detected, against its own. @ridout2009EstimatingOv
+ok   ridout_linkie2009Estimatingoverlap p. 4 (its number): vignettes/overlap.Rmd: name is the **coefficient of overlapping** [@ridou
+ok   gelman_etal2013Bayesiandata title page (the file's first page, which a row with no page is read on): vignettes/overlap.bib: title = {{Bayesian Data Analysis}},
+ok   ridout_linkie2009Estimatingoverlap p. 1 (its number): vignettes/overlap.bib: title = {{Estimating overlap of daily activity pat
+ok   chao1987EstimatingPopulation p. 787 (its number): vignettes/removal.Rmd: the log of the fish not caught as normal [@chao198
+ok   dorazio_etal2005ImprovingRemovalBased p. 1093 (its number): vignettes/removal.Rmd: @dorazio2005ImprovingRemovalbased start from Moran
+ok   dorazio_etal2005ImprovingRemovalBased p. 1094 (its number): vignettes/removal.Rmd: @dorazio2005ImprovingRemovalbased], fitted by **ma
+ok   hedger_etal2013Improvingabundance p. 5 (its number): vignettes/removal.Rmd: @hedger2013ImprovingAbundance compare Zippin's, Se
+ok   hedger_etal2013Improvingabundance p. 4 (its number): vignettes/removal.Rmd: the one @hedger2013ImprovingAbundance give for a r
+ok   peterson_etal2004EvaluationMultipass p. 462 (its number): vignettes/removal.Rmd: removal estimates there ran low [@peterson2004Eval
+ok   royle2004Generalizedestimators p. 378 (its number): vignettes/removal.Rmd: It is the multinomial removal model across sites [
+ok   chao1987EstimatingPopulation p. 783 (its number): vignettes/removal.bib: title = {{Estimating the Population Size for Captu
+ok   dorazio_etal2005ImprovingRemovalBased p. 1093 (its number): vignettes/removal.bib: title = {{Improving Removal‐Based Estimates of Abu
+ok   hedger_etal2013Improvingabundance p. 1 (its number): vignettes/removal.bib: title = {{Improving abundance estimates from elect
+ok   peterson_etal2004EvaluationMultipass p. 462 (its number): vignettes/removal.bib: title = {{An Evaluation of Multipass Electrofishin
+ok   royle2004Generalizedestimators p. 375 (its number): vignettes/removal.bib: title = {{Generalized estimators of avian abundanc
+ok   chao1987EstimatingPopulation p. 787 (its number): vignettes/richness.Rmd: @chao1987EstimatingPopulation derived it as a **lo
+ok   chao1987EstimatingPopulation p. 783 (its number): vignettes/richness.Rmd: [@iNEXT; @hsieh2016INEXTPackage], by the methods o
+ok   chao1987EstimatingPopulation p. 786 (its number): vignettes/richness.Rmd: known as **Chao2** [@chao1987EstimatingPopulation;
+ok   chao_etal2014Rarefactionextrapolation p. 54 (its number): vignettes/richness.Rmd: @chao2014RarefactionExtrapolation, with two
+ok   chao_etal2014Rarefactionextrapolation p. 54 (its number): vignettes/richness.Rmd: [@chao2014RarefactionExtrapolation]. A common spec
+ok   colwell_etal2012Modelsestimators p. 10 (its number): vignettes/richness.Rmd: [@chao1987EstimatingPopulation; @colwell2012Models
+ok   colwell_etal2012Modelsestimators p. 6 (its number): vignettes/richness.Rmd: one chance of being detected in any unit [@colwell
+ok   hsieh_etal2016iNEXTpackage p. 1451 (p. 1452's number, having none of its own): vignettes/richness.Rmd: [@iNEXT; @hsieh2016INEXTPackage] and, for the figu
+ok   hsieh_etal2016iNEXTpackage p. 1451 (p. 1452's number, having none of its own): vignettes/richness.Rmd: [@iNEXT; @hsieh2016INEXTPackage], by the methods o
+ok   chao_etal2014Rarefactionextrapolation p. 45 (its number): vignettes/richness.bib: title = {{Rarefaction and extrapolation with Hill 
+ok   colwell_etal2012Modelsestimators p. 3 (p. 4's number, having none of its own): vignettes/richness.bib: title = {{Models and estimators linking individual
+ok   hsieh_etal2016iNEXTpackage p. 1451 (p. 1452's number, having none of its own): vignettes/richness.bib: title = {{iNEXT: an R package for rarefaction and 
+ok   guillera-arroita_etal2010Designoccupancy p. 131 (p. 132's number, having none of its own): R/pk_diag_boundary.R: Guillera-Arroita, G., Ridout, M. S. and Morgan, B.
+ok   mackenzie_bailey2004Assessingfit p. 300 (its number): R/pk_diag_gof.R: MacKenzie, D. I. and Bailey, L. L. (2004). Assessi
+ok   mackenzie_bailey2004Assessingfit p. 305 (its number): R/pk_diag_gof.R: the statistic is the chi-square of MacKenzie and B
+ok   nichols_etal2008Multiscaleoccupancy p. 1321 (p. 1322's number, having none of its own): R/pk_fit_multiscale.R: Nichols, J. D., Bailey, L. L., O'Connell, A. F., J
+ok   nichols_etal2008Multiscaleoccupancy p. 1321 (p. 1322's number, having none of its own): R/pk_fit_multiscale.R: The model is the multi-scale occupancy model of Ni
+ok   schmidt_etal2013Siteoccupancy p. 646 (p. 647's number, having none of its own): R/pk_fit_multiscale.R: Schmidt, B. R., Kery, M., Ursenbacher, S., Hyman, 
+ok   schmidt_etal2013Siteoccupancy p. 648 (its number): R/pk_fit_multiscale.R: environmental DNA by Schmidt et al. (2013), fitted
+ok   mackenzie_etal2002EstimatingSite p. 2248 (its number): R/pk_fit_occupancy.R: MacKenzie, D. I., Nichols, J. D., Lachman, G. B., 
+ok   mackenzie_etal2002EstimatingSite p. 2248 (its number): R/pk_fit_occupancy.R: The model is the single-season occupancy model of 
+ok   mackenzie_royle2005Designingoccupancy p. 1105 (p. 1106's number, having none of its own): R/pk_fit_occupancy.R: MacKenzie, D. I. and Royle, J. A. (2005). Designin
+ok   mackenzie_royle2005Designingoccupancy p. 1113 (its number): R/pk_fit_occupancy.R: Royle (2005) call this a removal design, and note 
+ok   ridout_linkie2009Estimatingoverlap p. 1 (its number): R/pk_fit_overlap.R: Ridout, M. S. and Linkie, M. (2009). Estimating ov
+ok   ridout_linkie2009Estimatingoverlap p. 2 (its number): R/pk_fit_overlap.R: The estimate is the coefficient of overlapping of 
+ok   ridout_linkie2009Estimatingoverlap p. 6 (its number): R/pk_fit_overlap.R: counted as 1 where it is higher (their estimator 4
+ok   ridout_linkie2009Estimatingoverlap p. 6 (its number): R/pk_fit_overlap.R: equally spaced times of day (their estimator 1). W
+ok   ridout_linkie2009Estimatingoverlap p. 13 (its number): R/pk_fit_overlap.R: estimators are used, as Ridout and Linkie recommen
+ok   ridout_linkie2009Estimatingoverlap p. 10 (its number): R/pk_fit_overlap.R: gives; the paper states none.
+ok   ridout_linkie2009Estimatingoverlap p. 21 (its number): R/pk_fit_overlap.R: where the paper uses the rule as it is.
+ok   chao1987EstimatingPopulation p. 787 (its number): R/pk_fit_removal.R: (`N` less the catch) as normal, as Chao (1987) doe
+ok   chao1987EstimatingPopulation p. 783 (its number): R/pk_fit_removal.R: Chao, A. (1987). Estimating the population size fo
+ok   dorazio_etal2005ImprovingRemovalBased p. 1093 (its number): R/pk_fit_removal.R: Dorazio, R. M., Jelks, H. L. and Jordan, F. (2005)
+ok   dorazio_etal2005ImprovingRemovalBased p. 1094 (its number): R/pk_fit_removal.R: multinomial removal model across sites (Royle 2004
+ok   hedger_etal2013Improvingabundance p. 1 (its number): R/pk_fit_removal.R: Hedger, R. D., de Eyto, E., Dillane, M., Diserud, 
+ok   hedger_etal2013Improvingabundance p. 3 (its number): R/pk_fit_removal.R: Seber's estimator (Seber 1982, through its restate
+ok   peterson_etal2004EvaluationMultipass p. 462 (its number): R/pk_fit_removal.R: Peterson, J. T., Thurow, R. F. and Guzevich, J. W.
+ok   peterson_etal2004EvaluationMultipass p. 473 (its number): R/pk_fit_removal.R: the abundance then comes out low (Peterson et al. 
+ok   royle2004Generalizedestimators p. 375 (its number): R/pk_fit_removal.R: Royle, J. A. (2004). Generalized estimators of avi
+ok   royle2004Generalizedestimators p. 378 (its number): R/pk_fit_removal.R: multinomial removal model across sites (Royle 2004
+ok   chao1987EstimatingPopulation p. 787 (its number): R/pk_fit_richness.R: Chao (1987) derives the estimate as a lower bound:
+ok   chao1987EstimatingPopulation p. 783 (its number): R/pk_fit_richness.R: Chao, A. (1987). Estimating the population size fo
+ok   chao1987EstimatingPopulation p. 786 (its number): R/pk_fit_richness.R: the estimator of Chao (1987), known as
+ok   chao1987EstimatingPopulation p. 787 (its number): R/pk_fit_richness.R: the species not observed as log-normal (Chao 1987)
+ok   chao_etal2014Rarefactionextrapolation p. 45 (its number): R/pk_fit_richness.R: Chao, A., Gotelli, N. J., Hsieh, T. C., Sander, E.
+ok   chao_etal2014Rarefactionextrapolation p. 56 (its number): R/pk_fit_richness.R: Coverage is the estimator of Chao et al. (2014) fo
+ok   colwell_etal2012Modelsestimators p. 10 (its number): R/pk_fit_richness.R: Chao2, in the form Colwell et al. (2012) give for 
+ok   colwell_etal2012Modelsestimators p. 3 (p. 4's number, having none of its own): R/pk_fit_richness.R: Colwell, R. K., Chao, A., Gotelli, N. J., Lin, S.-
+ok   hsieh_etal2016iNEXTpackage p. 1451 (p. 1452's number, having none of its own): R/pk_fit_richness.R: Hsieh, T. C., Ma, K. H. and Chao, A. (2016). iNEXT
+ok   hsieh_etal2016iNEXTpackage p. 1453 (its number): R/pk_fit_richness.R: computed by the iNEXT package (Hsieh, Ma and Chao 
+ok   nichols_etal2008Multiscaleoccupancy p. 1321 (p. 1322's number, having none of its own): R/pk_sim_multiscale.R: Nichols, J. D., Bailey, L. L., O'Connell, A. F., J
+ok   schmidt_etal2013Siteoccupancy p. 646 (p. 647's number, having none of its own): R/pk_sim_multiscale.R: Schmidt, B. R., Kery, M., Ursenbacher, S., Hyman, 
+ok   mackenzie_etal2002EstimatingSite p. 2248 (its number): R/pk_sim_occupancy.R: MacKenzie, D. I., Nichols, J. D., Lachman, G. B., 
+ok   rota_etal2009Occupancyestimation p. 1173 (p. 1174's number, having none of its own): R/pk_sim_occupancy.R: Rota, C. T., Fletcher, R. J., Jr., Dorazio, R. M. 
+ok   ridout_linkie2009Estimatingoverlap p. 1 (its number): R/pk_sim_overlap.R: Ridout, M. S. and Linkie, M. (2009). Estimating ov
+ok   ridout_linkie2009Estimatingoverlap p. 4 (its number): R/pk_sim_overlap.R: the coefficient of overlapping (Ridout and Linkie 
+ok   peterson_etal2004EvaluationMultipass p. 462 (its number): R/pk_sim_removal.R: Peterson, J. T., Thurow, R. F. and Guzevich, J. W.
+ok   peterson_etal2004EvaluationMultipass p. 472 (its number): R/pk_sim_removal.R: assumption (Peterson et al. 2004).
+ok   royle2004Generalizedestimators p. 375 (its number): R/pk_sim_removal.R: Royle, J. A. (2004). Generalized estimators of avi
+ok   chao_etal2014Rarefactionextrapolation p. 45 (its number): R/pk_sim_richness.R: Chao, A., Gotelli, N. J., Hsieh, T. C., Sander, E.
+ok   chao_etal2014Rarefactionextrapolation p. 54 (its number): R/pk_sim_richness.R: species this survey detected (Chao et al. 2014). A
+ok   colwell_etal2012Modelsestimators p. 3 (p. 4's number, having none of its own): R/pk_sim_richness.R: Colwell, R. K., Chao, A., Gotelli, N. J., Lin, S.-
+ok   colwell_etal2012Modelsestimators p. 6 (its number): R/pk_sim_richness.R: assumes (the Bernoulli product model of Colwell et
+ok   chao1987EstimatingPopulation p. 786 (its number): README.md: The richness estimator of Chao (1987),
+ok   chao1987EstimatingPopulation p. 787 (its number): README.md: with abundance's interval as Chao (1987),
+ok   chao_etal2014Rarefactionextrapolation p. 55 (its number): README.md: the sample coverage of Chao et al. (2014),
+ok   colwell_etal2012Modelsestimators p. 10 (its number): README.md: in the form Colwell et al. (2012),
+ok   dorazio_etal2005ImprovingRemovalBased p. 1094 (its number): README.md: [doi:10.32800/abc.2004.27.0375](https://doi.org/10
+ok   hsieh_etal2016iNEXTpackage p. 1451 (p. 1452's number, having none of its own): README.md: [iNEXT](https://cran.r-project.org/package=iNEXT) 
+ok   mackenzie_bailey2004Assessingfit p. 300 (its number): README.md: The goodness-of-fit test of MacKenzie and Bailey (
+ok   mackenzie_etal2002EstimatingSite p. 2248 (its number): README.md: The single-season occupancy model of MacKenzie et 
+ok   nichols_etal2008Multiscaleoccupancy p. 1321 (p. 1322's number, having none of its own): README.md: The multi-scale occupancy model of Nichols et al. 
+ok   ridout_linkie2009Estimatingoverlap p. 2 (its number): README.md: The overlap of two activity patterns as Ridout and
+ok   royle2004Generalizedestimators p. 378 (its number): README.md: The multinomial removal model across sites of Royl
+ok   schmidt_etal2013Siteoccupancy p. 648 (its number): README.md: Schmidt et al. (2013),
+ok   chao1987EstimatingPopulation p. 783 (its number): NEWS.md: Both are computed by iNEXT (3.0.0 or later), as Ch
+ok   chao_etal2014Rarefactionextrapolation p. 56 (its number): NEWS.md: and the sample coverage of Chao et al. (2014).
+ok   ridout_linkie2009Estimatingoverlap p. 12 (its number): NEWS.md: Its smoothing is not Ridout and Linkie's (2009): w
+rows: 135; held to a page and a quote: 114 of 114 in 17 works of the library
+outside the library, read and held by nothing here: 15 rows in 3 works (morris_etal2019, kellner_etal2023, taylor2008)
+not read: 6 rows in 4 works (best_fisher1979, obrien_etal2003, albert_anderson1984, seber1982)
+verdicts: supports 83; supports in part 14; names the work 32; does not say it 0; contradicts 0; not read 6
+PASS
