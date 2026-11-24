@@ -273,6 +273,31 @@ before and after. The references runner: 29 defects, 29 as expected, 21 of 22 fa
 While the enumeration was written, one more stand-in was found and fixed: a `@references` tag with text on
 its own line was skipped.
 
+### Round 3 (`review-round3.md`, at `3e63835`): 5 findings, all inside or beside earlier fixes
+
+Round 3 was asked for the mechanism and to audit the enumeration. Its answer is wider than the
+enumeration's: a sentence never run over the things it names. It ran 23 such sentences and 7 guard sets;
+10 sentences did not hold. Every one is fixed by cutting the sentence back, not by a new claim
+(`review-enumeration.md`, "After round 3", has each row and what was done).
+
+1. **bug:** `research/recovery.md` said no mutation row can reach two of the tests. One does: a reference
+   entry reworded under `R/`. The row is added (`refs-entry`) and the paragraph corrected.
+2. Copies of "every citation … read" and "each with its source" that rounds 1 and 2 fixed only where they
+   were named. Found by the sentence, not the file, and reworded in each.
+3. Six more quantified sentences the record does not bear out (a row "with the page that says it", the
+   check holding "each page and quote", "its six rows name a section"). Each cut back to the record.
+4. The tests hold a line and spoke of a sentence. They say line now, and list what a line cannot see.
+5. The list of what no test sees was short. It names an article's prose and a change beside an anchor
+   too, and the `.bib` entries have a test of their own, shown red (2026-11-24T19:58:51Z) with the 19
+   rows removed and with one removed.
+
+Also from its audit: the enumeration's count was 61, not 59; `log_name.R` has a third state where git does
+not answer; the runner reads the reader's `stop()`s from the parse tree; the bib script and the test use
+one rule for a package key (DESCRIPTION), and a stubbed run of the script still leaves the committed `.bib`
+files as they are.
+
+The whole suite at `3e63835`, in a clone: `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 4069 ]`.
+
 ## Errors Encountered
 
 | Error | Resolution |

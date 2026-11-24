@@ -1,13 +1,13 @@
-# Every citation, read against the page that says it
+# The citations, read against the page that says it
 
 **Verified:** 2026-11-24 · **Issues:** #60 (this read), #67 (the move that made it), #62 (the
 `.bib` files it reads); what it leaves open is #74, #73 and NewGraphEnvironment/knowledge#274;
 it is a row of #8's bar (`research/public.md`) · **Produced by:** `research/references.csv`,
-one row per citation, and `research/references_sources.csv`, one row per work; every page and
-quote held to its PDF by `data-raw/references_check.R` (log
-`data-raw/logs/references/*_references_check.txt`); every line of an article that cites a
-work, and every entry of a function's references, held to a row by
-`tests/testthat/test-references.R`; the works searched for in knowledge's `statistics` store
+one row per citation, and `research/references_sources.csv`, one row per work; the page and
+quote of each row for a work in the group library held to its PDF by
+`data-raw/references_check.R` (log `data-raw/logs/references/*_references_check.txt`); each
+line of an article that cites a work by its key, each entry of a function's references and
+each literature entry of a `.bib` held to a row by `tests/testthat/test-references.R`; the works searched for in knowledge's `statistics` store
 (md5 `4e2d930649fb1c1d7257781370522fca`, 32 documents, 11,182 chunks) · **Status:** read
 complete for the works the library holds; three works were read from copies outside it and
 four are not read, so #8's row is not met yet. What the literature says of the six rows #18
@@ -70,7 +70,8 @@ package by its own `citation()` is not a row.
 Three readers, each a separate session given one brief and the PDFs, read the rows of the
 multi-scale, removal, overlap and richness articles and of the documentation; the occupancy
 article was read first, by the session that wrote the brief, to fix the row's shape. Every
-quote and every anchor they returned was then held by a check they did not write. With the
+anchor they returned, and every quote from a work in the library, was then held by a check and
+a test they did not write. With the
 rows of the last section, 125 of 125 rows for works in the library are on the page they name.
 
 ## The works
@@ -87,7 +88,7 @@ Three works are not in the library and were read from copies fetched for this re
 check here can read again (16 rows):
 
 - Morris, White and Crowther (2019), from Europe PMC's full text of the published article. It
-  has no pages, so its six rows name a section. The publisher and PubMed Central both
+  has no pages, so five of its six rows name a section; the sixth is its `.bib` entry's. The publisher and PubMed Central both
   refused a scripted download of the PDF.
 - Kellner et al. (2023), from the authors' deposit of the published article.
 - Taylor (2008), from the author's accepted manuscript.
@@ -156,8 +157,14 @@ that is outside the library until NewGraphEnvironment/knowledge#274 files it.
 - That the statistics are right. The read asks whether a cited work says what is attributed
   to it, not whether peek's own claims hold; those are measured in `research/recovery.md`.
 - Statements with no citation. They were not searched for in the store (owner, 2026-11-24).
-- A new mention of a work by author and year in a function's prose, the README or NEWS. It
-  has no key to be found by, so no test notices it; a mention that is already a row is held
-  by its anchor.
+- A citation the test cannot find. It finds one in an article by its key, in a function's
+  documentation by its `@references` entry, and in a `.bib` by its entry. A work named by
+  author and year in prose (an article's, a function's, the README's or NEWS's) has no key: a
+  new one gets no row unless someone adds it, and one that is a row is held only by its anchor
+  still being in its file.
+- A change beside an anchor. A row is held to one line of its file, not to a sentence. A
+  second claim put on a line that already cites the work, a sentence reworded above a line
+  that holds only its citation, and a `.bib` entry whose fields change under its title each
+  leave their row as it was. Such a row is read again by hand.
 - That a verdict is right. The check holds a quote to its page; whether the quote carries the
   claim rests on whoever reads the row.

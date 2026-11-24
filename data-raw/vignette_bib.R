@@ -4,8 +4,8 @@
 # Usage, from the package root, after any change to an article's citations:
 #   Rscript data-raw/vignette_bib.R
 #
-# The keys are the article's: every `@key` in its text. A key that names an installed package
-# is that package's own first citation() entry. Every other key must be in `literature` below,
+# The keys are the article's: every `@key` in its text. A key that names a package DESCRIPTION
+# names is that package's own first citation() entry. Every other key must be in `literature` below,
 # with its DOI, and its entry is written from Crossref's record of that DOI. A key in neither
 # stops the script. The article checks, when it builds, that every key it cites is in its
 # .bib, so a citation added since this script last ran stops the build and is not printed as
@@ -94,7 +94,7 @@ fixed <- function(key, field, value) {
 }
 
 # Crossref's record of one DOI. A 429 is asked again after the wait its Retry-After header names
-# (10 s a try where it names none), and stops the run when the last try is refused too.
+# (10 s more each try where it names none), and stops the run when the last try is refused too.
 crossref_get <- function(key, doi) {
   url <- paste0("https://api.crossref.org/works/", utils::URLencode(doi, reserved = TRUE))
   for (i in seq_len(tries)) {
@@ -161,14 +161,21 @@ bib_package <- function(key) {
 }
 
 # ---- every article's keys, read before any request
+# A key is a package's own citation where DESCRIPTION names the package (itself, an import or a suggestion),
+# the rule tests/testthat/test-references.R reads too; every other key must be in `literature`.
+dcf <- read.dcf("DESCRIPTION", fields = c("Package", "Imports", "Suggests"))
+packages <- trimws(sub("\\(.*$", "", unlist(strsplit(dcf[!is.na(dcf)], ","))))
 cited <- lapply(stats::setNames(articles, articles), function(rmd) {
   keys <- keys_cited(rmd)
   if (!length(keys)) stop("no citation in ", rmd)
-  is_pkg <- vapply(keys, function(k) nzchar(system.file(package = k)), logical(1))
+  is_pkg <- keys %in% packages
   unknown <- setdiff(keys[!is_pkg], names(literature))
   if (length(unknown)) {
-    stop(rmd, " cites ", paste(unknown, collapse = ", "), ", which is neither a package nor in `literature`")
+    stop(rmd, " cites ", paste(unknown, collapse = ", "), ", which is neither a package DESCRIPTION names nor in ",
+         "`literature`")
   }
+  missing <- keys[is_pkg & !vapply(keys, function(k) nzchar(system.file(package = k)), logical(1))]
+  if (length(missing)) stop(rmd, " cites ", paste(missing, collapse = ", "), ", which is not installed")
   list(pkg = keys[is_pkg], lit = keys[!is_pkg])
 })
 lit <- unique(unlist(lapply(cited, `[[`, "lit"), use.names = FALSE))

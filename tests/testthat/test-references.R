@@ -1,12 +1,20 @@
-# research/references.csv is the record of every citation read against the page that says it
-# (peek#60). `data-raw/references_check.R` holds each row's page and quote to the PDF, on a
-# machine that has the PDFs. This file holds the half that needs none, on every run of the
-# tests from a source tree: that every line of an article that cites a work, and every entry
-# of a function's references, has a row anchored on it, and that each row's anchor is on one
-# line of its file and no other, so a row says which sentence it is about. What it cannot
-# see: a new mention of a work by author and year in a function's prose, the README or NEWS,
-# which carries no key to find it by. A built package has no research/, so there the tests
-# are skipped.
+# research/references.csv is the record of the citations read against the page that says it
+# (peek#60). `data-raw/references_check.R` holds the page and quote of each row for a work in
+# the group library to its PDF, on a machine that has the PDFs. This file holds the half that
+# needs none, on every run of the tests from a source tree. A built package has no research/,
+# so there the tests are skipped.
+#
+# What it holds: each row's anchor is on one line of its file and no other; each line of an
+# article that cites a work by its key, each entry of a function's `@references` and each
+# literature entry of a `.bib` has a row.
+#
+# What it cannot see, so that such a row is read again, or added, by hand:
+#   - a work named by author and year in prose (an article's, a function's, the README's or
+#     NEWS's): it has no key to be found by, and a row for one is held only by its anchor;
+#   - a change beside an anchor: the unit held is a line, not a sentence. A second claim put
+#     on a line that already cites the work, a sentence reworded above a line that holds only
+#     its citation, and a `.bib` entry whose fields change under its title leave the row as it was;
+#   - two entries of a `@references` block with no blank line between them, which read as one.
 
 references <- function() {
   root <- testthat::test_path("..", "..")
@@ -42,8 +50,8 @@ test_that("every row of the references record names a source and is anchored on 
     on <- vapply(anchors, function(a) sum(grepl(a, lines, fixed = TRUE)), integer(1))
     expect_identical(unname(anchors[on == 0L]), character(0),
                      info = paste0(file, ": a row is anchored to words the file no longer has"))
-    # an anchor on two lines cannot say which sentence its row read: a second sentence that ends as a cited
-    # one does would otherwise pass as that sentence's row
+    # an anchor on two lines cannot say which line its row read: a second line that ends as a cited one does
+    # would otherwise pass as that line's row
     expect_identical(unname(anchors[on > 1L]), character(0),
                      info = paste0(file, ": a row's anchor is on more than one line of the file"))
   }
@@ -77,7 +85,7 @@ test_that("every line of an article that cites a work has a row anchored on it",
     expect_identical(setdiff(cited, row_keys), character(0), info = paste0(rmd, ": cited, with no row"))
     expect_identical(setdiff(row_keys[nzchar(row_keys)], cited), character(0),
                      info = paste0(rmd, ": a row for a key it does not cite"))
-    # and line by line: a second sentence citing a work the article already cites needs its own row
+    # and line by line: a second line citing a work the article already cites needs its own row
     for (i in grep("@", lines, fixed = TRUE)) {
       for (key in intersect(keys_on_line(lines, i), cited)) {
         citing <- citing + 1L
@@ -124,4 +132,23 @@ test_that("every entry of a function's references has a row anchored on it", {
     }
   }
   expect_gt(found, 0)
+})
+
+test_that("every literature entry of a .bib file has a row", {
+  ref <- references()
+  bibs <- list.files(file.path(ref$root, "vignettes"), pattern = "[.]bib$")
+  expect_gt(length(bibs), 0)
+  entered <- character()
+  for (bib in bibs) {
+    lines <- readLines(file.path(ref$root, "vignettes", bib), warn = FALSE, encoding = "UTF-8")
+    entered <- c(entered, sub("^@[A-Za-z]+\\{([^,]+),.*$", "\\1", grep("^@", lines, value = TRUE)))
+  }
+  # the record has one row for each distinct entry, in one of the files that hold it: the same key is the
+  # same text wherever it is, written from one answer of Crossref's
+  entered <- intersect(unique(entered), names(ref$literature))
+  expect_gt(length(entered), 0)
+  rows <- ref$rows[grepl("[.]bib$", ref$rows$file), ]
+  row_keys <- ref$src$key[match(rows$work, ref$src$work)]
+  expect_identical(setdiff(entered, row_keys), character(0), info = "a .bib entry with no row")
+  expect_identical(setdiff(row_keys, entered), character(0), info = "a row for a .bib entry that is in no file")
 })

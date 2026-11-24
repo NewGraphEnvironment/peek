@@ -157,15 +157,15 @@ one pull request per model, so the pattern is read on one model before it is cop
   few words the whole article depends on, each in a sentence or two with its standard name; a
   word one section needs is defined in that section, and a thing the article describes is given
   its standard name once, in bold, where it is described (owner, 2026-11-17). Its `.bib` is
-  written by `data-raw/vignette_bib.R`. Every line of it that cites a work, and every entry of a
-  function's references, has a row in `research/references.csv` with the page that says it
-  (peek#60): `tests/testthat/test-references.R` fails on one with no row anchored on it, and on
-  a row whose anchor is not on exactly one line of its file, so a changed citation moves its
-  row and a second sentence ending as a cited one does needs its own. A new mention by
-  author and year in a function's prose, the README or NEWS has no key and is not noticed:
-  add its row by hand.
-  `data-raw/references_check.R` then holds the page and quote to the PDF, on a machine that
-  has the group library's files.
+  written by `data-raw/vignette_bib.R`. Its citations are read against the page that says it and kept
+  as rows of `research/references.csv` (peek#60). `tests/testthat/test-references.R` fails
+  when a line of an article that cites a work by its key, an entry of a function's references
+  or a literature entry of a `.bib` has no row, and when a row's anchor is not on exactly one
+  line of its file. It holds lines, not sentences: after editing a cited sentence, a `.bib`
+  entry's fields, or a mention of a work by author and year in prose, which has no key to be
+  found by, read the row again or add one by hand. `data-raw/references_check.R` then holds
+  the page and quote of each row for a work in the group library to its PDF, on a machine
+  that has the library's files.
   **Where it appears on the site** (owner, 2026-11-20, peek#48): `_pkgdown.yml` has no
   `articles:` block, so pkgdown lists every article in the navbar's Articles dropdown, by file
   name, with no index page between; never add one. The pipeline article is `vignettes/peek.Rmd`,

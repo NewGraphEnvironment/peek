@@ -645,7 +645,7 @@ species at these sites or in a wider pool, and the gate should say which
 - Occupancy models, closure, independence of visits, the parametric bootstrap, c-hat and
   false detections are not in the two books. Those rows are `outside the books`. What the
   detection literature says of each, and of closure, species never seen and a penalty's form,
-  is in `research/references.md`, each with its source (#60).
+  is in `research/references.md`, with its source where the store has one (#60).
 - A page cited without a quote is checked to exist, to be in the chapter named where the
   page's running head gives one, and to be listed below; its meaning rests on the review that
   re-read it.

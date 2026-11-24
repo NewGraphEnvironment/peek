@@ -81,14 +81,57 @@ year in prose has no key. The file's header and `CLAUDE.md` say the second; the 
 | HEAD is detached | no branch names the run | no symbolic ref | is |
 | a branch with no issue number | the log's name is safe from another run's | the branch's name does not start with digits and a dash, and is not the default | stand-in, stated (a branch named `2026-plan` would read as issue 2026: the rule is the repo's `<N>-slug` convention, said in the file's header) |
 
-## Count
+## Count, as round 3 corrected it
 
-59 guards, tallied from the tables: 48 test the property (16, 18, 3, 7, 3 and 1 by file, in
-the order above); 8 tested a stand-in and are fixed (4, 2, 1 and 1: the citing line, the
-anchor's line, the package key and the reference entry; the two whole numbers; the runner's
-enumeration; the fix that no longer applies); 3 test less than the property and say so beside
-the guard (the page-and-quote call, the move, the branch's name). None is left testing a
-stand-in in silence.
+At the commit of round 2's fixes (`3e63835`) the candidate set by the rule above was 61 calls,
+not the 59 this file first said: it left out `quit(status = 1L)` at the end of
+`data-raw/references_check.R` and a `stopifnot()` in `data-raw/references_mutate.R`, both of
+which test what they say. Round 3 found the first tally's closing sentence untrue ("none is
+left testing a stand-in in silence"): the two tests about lines spoke of sentences, and one
+verdict here (`HEAD is detached`) held only as this file reworded it.
 
-Beside the guards, two sentences were stand-ins of the same kind and are fixed: "every citation
-was read" (NEWS in round 1, `research/public.md` in round 2), where six rows are `not read`.
+## After round 3: the sentences, not only the guards
+
+Round 3 named the wider mechanism: **a sentence that was never run over the things it names.**
+A guard that tests a stand-in is that mechanism where it lands on a guard, and it explains 8
+of the 15 findings of rounds 1 and 2; the other 7 were sentences. Each fix had swapped in a
+nearer index and written a new sentence about it, no more executed than the old one. Round 3
+ran 23 sentences that state a quantity or a scope, and 7 of the sets the guards walk
+(`review-round3.md`, "Mechanism"), and found 10 sentences that do not hold. So this round's
+fixes cut sentences back to what was run, and say what is not held where the guard is
+described, in place of a seventh rewording.
+
+What was done with each row of round 3's two tables, and how each is re-run:
+
+| round 3's row | verdict there | now |
+|---|---|---|
+| `research/recovery.md`: no row can reach two of the tests | does not hold | a row does: `refs-entry` rewords a reference entry under `R/`; the paragraph says which test each row reaches, and that only the `.bib` test reads nothing under `R/` |
+| "Every citation … read against the page" in four places | does not hold | reworded in each: "the citations … wherever a copy of the work could be had"; `git grep -i "every citation"` outside `planning/` finds only `R/utils.R`'s comment on citation keys |
+| "each with its source" in the alignment file | does not hold | "with its source where the store has one" |
+| a row "with the page that says it" (`CLAUDE.md`) | does not hold (15 rows have no page) | the sentence is gone; the paragraph says what the test fails on |
+| the check holds "each" or "every" page and quote, in three places | does not hold (125 of 147) | "the page and quote of each row for a work in the group library" |
+| "one row per citation, with its page, the words on it" | does not hold | "with a verdict and, where the work was read, its page and words from it" |
+| "Every quote and every anchor they returned was then held" | does not hold | "every anchor they returned, and every quote from a work in the library" |
+| Morris et al.: "its six rows name a section" | does not hold (5 of 6) | "five of its six rows name a section; the sixth is its `.bib` entry's" |
+| a row "says which sentence it is about" | does not hold (the unit is the line) | the test's header, its comments and `CLAUDE.md` say line, and list the three changes a line cannot see |
+| what no test sees: "a function's prose, the README or NEWS" | the list is short | the test's header and the write-up list an article's prose too, a change beside an anchor, and two entries with no blank line between them |
+| "one row for each distinct `.bib` entry" | holds, held by nothing | held: a fourth test, shown red with the 19 rows removed and with one removed |
+| a package key: installed in the script, in DESCRIPTION in the test | holds, held by nothing | one rule: both read DESCRIPTION |
+| the runner "ends by holding every failure the check can report" | holds less one | the README says each is seen red or excused in `unreached` with its reason |
+| `vignette_bib.R`: a 429 waits "10 s a try" | does not hold | "10 s more each try" |
+| `log_name.R`: "HEAD is detached" where git cannot answer | the reason printed is wrong there | a third state, "git did not answer here", shown from a directory outside any repository |
+| the runner reads the reader's `stop(`s by a text pattern | fails toward refusal | read from the parse tree, as the calls of `bad` are |
+| the 13 rows that hold | holds | unchanged; the record's numbers derived again at this commit: 147 rows as 116 + 19 + 12; 95, 32, 14, 6; 26 works, 19 in the library with 125 rows, 3 outside with 16, 4 not read with 6; 15 rows with no page and 6 with no quote; 129 of 135 citations read; 11 of the 12 rows of the last section with a page; 16 versions of record; 25 `.bib` entries as 4, 6, 4, 7, 4 |
+
+The guards at this commit, by the same rule with `quit` and `stopifnot` counted in every file:
+66 calls (24, 22, 5, 10, 3 and 2). The five added since the first tally are the four of the
+`.bib` test and the script's stop on a package that is not installed; each tests what its
+message says. Of the first tally's verdicts, two change: the citing-line and one-line tests
+are `stand-in, stated` (a line for a sentence, said in the test's header), and `HEAD is
+detached` is `is` now that git's silence has its own reason.
+
+What stays unheld, and is said where the guard is described: a work named by author and year
+in prose; a change beside an anchor; two reference entries with no blank line between them; a
+page's number alone; a quote's punctuation; a move of a `.bib` that fails partway; a branch
+whose name starts with digits that are not an issue; a page or quote of a work outside the
+library.

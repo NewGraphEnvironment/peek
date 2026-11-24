@@ -148,12 +148,22 @@ is_reasons <- vapply(parsed, function(e) {
   is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("reasons"))
 }, logical(1))
 if (sum(is_reasons) != 1L) stop(check, " does not assign `reasons` once", call. = FALSE)
-reader <- paste(readLines(file.path("data-raw", "pages_read.R"), warn = FALSE), collapse = "\n")
-stop_rx <- "(?<![[:alnum:]_.])stop\\("
-stops <- regmatches(reader, gregexpr(paste0(stop_rx, "(?:[a-z]+, )?\"[^\"]*\""), reader, perl = TRUE))[[1]]
-stops <- trimws(sub("^.*\"([^\"]*)\"$", "\\1", stops))
-if (length(stops) != lengths(regmatches(reader, gregexpr(stop_rx, reader, perl = TRUE)))) {
-  stop("a `stop(` of data-raw/pages_read.R was not read for its message", call. = FALSE)
+rd <- utils::getParseData(parse(file.path("data-raw", "pages_read.R"), keep.source = TRUE), includeText = TRUE)
+stop_calls <- rd$parent[match(rd$parent[rd$token == "SYMBOL_FUNCTION_CALL" & rd$text == "stop"], rd$id)]
+stops <- vapply(stop_calls, function(id) {
+  kids <- integer()
+  todo <- id
+  while (length(todo)) {
+    todo <- rd$id[rd$parent %in% todo]
+    kids <- c(kids, todo)
+  }
+  x <- rd[rd$id %in% kids & rd$token == "STR_CONST", "text"]
+  x <- trimws(vapply(x, function(t) eval(parse(text = t)), "", USE.NAMES = FALSE))
+  x <- x[nchar(x) >= 6L]
+  if (length(x)) x[[1]] else NA_character_
+}, "")
+if (!length(stops) || anyNA(stops)) {
+  stop("a `stop()` of data-raw/pages_read.R has no message to look for", call. = FALSE)
 }
 reasons <- c(unname(eval(parsed[[which(is_reasons)]][[3]])), stops)
 unreached <- c(

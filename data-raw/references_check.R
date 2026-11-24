@@ -1,6 +1,6 @@
 # data-raw/references_check.R
 # ---------------------------------------------------------------------------
-# Holds research/references.csv, the record of every citation read against the page that says it (#60), to
+# Holds research/references.csv, the record of the citations read against the page that says it (#60), to
 # the PDFs it names. Each row is one place a file attributes something to a published work.
 #
 # WHAT IT HOLDS, for a work in the Zotero group library (a row of research/references_sources.csv with an
@@ -8,7 +8,7 @@
 #   - the page is one the PDF has, at the source's offset, and carries its printed number in its first or last
 #     `ends` lines. A page that prints none (an article's first page) is held by a neighbour that prints its
 #     own; a copy that prints none at all says so (`folio = FALSE`) and is held by the offset alone. A row with
-#     a quote and no page is read on the file's first page: a title page, which prints no number;
+#     a quote and no page is read on the file's first page, with no number asked of it: a title page;
 #   - the quote is on that page: its words, in order, in one run, in either reading of the page (as laid out,
 #     and in reading order for a page set in two columns). An ellipsis splits a quote into runs that must
 #     follow one another, each of `frag_min` words or more;
@@ -19,11 +19,10 @@
 #     its rows may carry a page and a quote, which nothing here can re-read, and are counted;
 #   - a source whose copy is `not read` has only `not read` rows, and no other source has one;
 #   - *Bayesian Data Analysis* has the offset data-raw/bayesian_alignment_check.R gives it.
-# WHAT IT DOES NOT HOLD. That every line of an article that cites a work, and every entry of a function's
-# references, has a row, and that each row's anchor is still in its file: tests/testthat/test-references.R
-# holds those, with no PDF, on every run of the tests. A new mention of a work by author and year in a
-# function's prose, the README or NEWS has no key to be found by, and is held by nothing. Whether the quote
-# carries the claim, and whether the verdict is right: that is the read, and rests on whoever re-reads the
+# WHAT IT DOES NOT HOLD. That a citation has a row, and that each row's anchor is still in its file:
+# tests/testthat/test-references.R holds those, with no PDF, on every run of the tests, and its header says
+# which citations it can find and which it cannot. Whether the quote carries the claim, and whether the
+# verdict is right: that is the read, and rests on whoever re-reads the
 # row. A page or quote of a work outside the library. And the page's number alone does not place a row: a
 # small number can sit in the first or last lines of the page beside it in a manuscript (measured at #67's
 # review, 4 of the 55 cited pages pass that half one page off), so it is the quote that places such a row.
