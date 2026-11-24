@@ -229,7 +229,7 @@ ggplot(fig_marks, aes(x = value, y = y, colour = range)) +
 
 ## What does it estimate?
 
-Five words carry the rest of this article.
+Six words carry the rest of this article.
 
 - **A unit** is one piece of a survey that either detected a species or did not, over however
   long it ran: one camera station across its whole deployment, one net set, one water sample.
@@ -245,6 +245,10 @@ Five words carry the rest of this article.
   expected to make, the part that belongs to species the survey has already detected
   [@chao2014RarefactionExtrapolation]. A common species still missing costs a lot of coverage,
   and a rare one very little.
+- **An interval** is a range around an estimate, meant to hold the true number in 95% of
+  surveys. Its statistical name is a **confidence interval**. For richness it
+  runs from the species the survey observed, which the community holds at least, to an upper
+  end `iNEXT` computes. Sample coverage is reported with no interval.
 
 This article writes sample coverage as a percent. The code writes a decimal, so 98% is `0.98`.
 
@@ -260,7 +264,7 @@ was still turning up new species when it stopped, so many more are out there. Th
 known as **Chao2** [@chao1987EstimatingPopulation; @colwell2012ModelsEstimators], takes one of
 three forms, by those two counts:
 
-- **Some species found twice.** It adds the square of the first count, divided by twice the
+- **Some species found once and some twice.** It adds the square of the first count, divided by twice the
   second, less a small correction for the number of units.
 - **Two or more found once and none twice.** It uses a second form, built on the first count
   alone.
@@ -792,14 +796,17 @@ count that is often 1.
 estimate averages `r sp(second$mean)`, and `r pct(flag("second_survey"), 1)` of fits fail a
 check.
 
-**The same sites visited again.** With `r f$repeat_visits$sites` sites visited
+**The same sites visited again.** These two surveys count each visit as a unit of its own, as
+`pk_sim_richness()` does, where the definition of a unit above counts a site's visits as one:
+they measure what counting visits as units costs. With `r f$repeat_visits$sites` sites visited
 `r f$repeat_visits$visits` times each, the estimate is as close as with
 `r say(units_of("repeat_visits"))` sites visited once: nearly every species is at one or more
 of `r f$repeat_visits$sites` sites. With `r f$repeat_few$sites` sites it is not.
 `r sp(visits_few$at_sites)` of the `r visits_few$truth` species are expected at one or more of
 them, and the estimates average `r sp(visits_few$mean)`: above the species at the sites, and
 well below the community. Visiting again finds the species that are there and tells nothing of
-the species that are somewhere else. The coverage estimate runs
+the species that are somewhere else. Pooling each site's visits into one unit was not measured
+here. The coverage estimate runs
 `r sprintf("%.1f", 100 * row("repeat_few", cov)$bias)` percentage points high here, its
 largest miss in the table.
 
