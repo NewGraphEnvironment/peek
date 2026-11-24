@@ -231,8 +231,10 @@ ggplot(fig_marks, aes(x = value, y = y, colour = range)) +
 
 Five words carry the rest of this article.
 
-- **A unit** is one piece of a survey that either detected a species or did not: one camera
-  station, one net set, one water sample. Its statistical name is a **sampling unit**.
+- **A unit** is one piece of a survey that either detected a species or did not, over however
+  long it ran: one camera station across its whole deployment, one net set, one water sample.
+  The estimate takes units to be independent, each sampling the community afresh, so one
+  station's 30 days are one unit, not 30. Its statistical name is a **sampling unit**.
 - **A detection** is one species found by one unit. However many times a unit recorded a
   species, it counts once. Data of this kind are called **incidence** data.
 - **The community** is every species with some chance of being detected by a unit like these:
@@ -254,14 +256,17 @@ stopifnot(floor_cover == 0.9, identical(names(formals(pk_fit_richness)), c("y", 
 The estimate starts from the species a survey observed and adds the species it judges were
 missed. The judgement rests on two counts: the species detected in exactly one unit, and the
 species detected in exactly two. Many species found once and few found twice means the survey
-was still turning up new species when it stopped, so many more are out there. The estimate
-adds the square of the first count, divided by twice the second
-[@chao1987EstimatingPopulation; @colwell2012ModelsEstimators], less a small correction for
-the number of units. It is known as **Chao2**. Where
-no species was detected in exactly two units it uses a second form built on the first count
-alone, and where none was detected in exactly one, it adds nothing: the estimate is the count
-observed, and its interval is short. With no species found once, nothing in the data says one
-was missed, whether or not one was.
+was still turning up new species when it stopped, so many more are out there. The estimate,
+known as **Chao2** [@chao1987EstimatingPopulation; @colwell2012ModelsEstimators], takes one of
+three forms, by those two counts:
+
+- **Some species found twice.** It adds the square of the first count, divided by twice the
+  second, less a small correction for the number of units.
+- **Two or more found once and none twice.** It uses a second form, built on the first count
+  alone.
+- **None found once, or one found once and none twice.** It adds nothing: the estimate is the
+  count observed, and its interval is short. With no species found once, nothing in the data
+  says one was missed, whether or not one was.
 
 @chao1987EstimatingPopulation derived it as a **lower bound**: a count the community holds at
 least, close to the truth where the species missed are about as hard to detect as the ones
