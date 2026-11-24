@@ -22,3 +22,14 @@ of a unit"` over `vignettes/`, `R/`, `man/`, `research/` and `NEWS.md` returns 0
 Every other claim in the changed passages: `review-round11.md`'s enumeration, unchanged by
 these fixes (figure 3, the three Chao2 bullets, the unit definition, "Six words", "Five
 things").
+
+## After round 12 (`b1d5559`, the checks table's reason column)
+
+Round 12's enumeration (`review-round12.md`, 16 rows) covers the column. Its two findings were
+fixed in the next commit; the claims those fixes change:
+
+| claim | verdict | evidence |
+|---|---|---|
+| Every not-run row prints a reason | holds, and now guarded against an empty one | `stopifnot(all(nzchar(trimws(why[not_run]))))` in both articles; shown red by hand on notes `"not run: "` and `""` (it stops) |
+| The prose under each table no longer restates the reasons | holds | both paragraphs now go from "the last column gives the reason the fit records for each" straight to the run checks; the reasons appear once, in the column, from `diagnostics$note` |
+| "That leaves two" (richness) / "the two counts of detections, which pass here" (overlap) | holds | round 12's rows for the run checks, unchanged; existing guards `sum(is.na(d$pass)) == 4` and the pass guards |

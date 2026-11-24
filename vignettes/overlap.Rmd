@@ -408,6 +408,7 @@ stopifnot(identical(d$check, names(asks)), all(is.na(d$parameter)))
 not_run <- is.na(d$pass)
 stopifnot(all(startsWith(d$note[not_run], "not run: ")))
 why <- ifelse(not_run, sub("^not run: ", "", d$note), "")
+stopifnot(all(nzchar(trimws(why[not_run]))))
 knitr::kable(
   data.frame(check = paste0("`", d$check, "`"), asks = unname(asks),
              passed = ifelse(not_run, "not run", ifelse(d$pass, "yes", "no")), why = why),
@@ -416,10 +417,8 @@ knitr::kable(
 )
 ```
 
-Four of the six are not run, and the last column gives the reason the fit records for each. The first three ask about a search
-for best-fitting values, and this estimate is computed from the detections with no search. The
-last asks whether the data look like data the fitted model would produce, and there is no model
-to produce any. That leaves the two counts of detections, which pass here. A pass means the
+Four of the six are not run, and the last column gives the reason the fit records for each.
+That leaves the two counts of detections, which pass here. A pass means the
 check found nothing against its limit. It does not show that an estimate is right: "Where does
 it break?" has surveys that pass both and still run low.
 

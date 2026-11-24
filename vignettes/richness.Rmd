@@ -463,6 +463,7 @@ stopifnot(identical(d$check, names(asks)), all(is.na(d$parameter)))
 not_run <- is.na(d$pass)
 stopifnot(all(startsWith(d$note[not_run], "not run: ")))
 why <- ifelse(not_run, sub("^not run: ", "", d$note), "")
+stopifnot(all(nzchar(trimws(why[not_run]))))
 knitr::kable(
   data.frame(check = paste0("`", d$check, "`"), asks = unname(asks),
              passed = ifelse(not_run, "not run", ifelse(d$pass, "yes", "no")), why = why),
@@ -475,10 +476,8 @@ knitr::kable(
 stopifnot(sum(is.na(d$pass)) == 4, all(d$pass[d$check %in% c("coverage", "seen_twice")]))
 ```
 
-Four of the six are not run, and the last column gives the reason the fit records for each. The first three ask about a search
-for best-fitting values, and this estimate is computed from the counts with no search. The
-last asks whether the data look like data the fitted model would produce, and no model is
-fitted. That leaves two. `coverage` fails where the estimated sample coverage is under
+Four of the six are not run, and the last column gives the reason the fit records for each.
+That leaves two. `coverage` fails where the estimated sample coverage is under
 `r pct(floor_cover)`. `seen_twice` fails where no species was detected in exactly two units
 and two or more were detected in exactly one: the estimate then rests on the species found
 once alone. Both pass here. A pass means the check found nothing against its limit. It does
