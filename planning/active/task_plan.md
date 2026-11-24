@@ -93,9 +93,9 @@ Rewritten 2026-11-24 for choice 1 of the open decision; the boxes of decision 10
 ## Phase 5: What the read changes
 
 - [x] Each wrong or missing citation corrected in its article, roxygen block or the README; new keys added to `literature`; `Rscript data-raw/vignette_bib.R`; `devtools::document()`; a documentation fix keeps its line count where it can; the alignment check's cited lines are renumbered where one moved them, and the `file:line` citations in `research/bayesian_alignment.md`'s prose, which no check holds, are read again by hand for each file edited.
-- [ ] Each changed article rendered before and after from an install of the branch in a scratch library, stripped to text and diffed: only the citations differ.
+- [x] Each changed article rendered before and after from an install of the branch in a scratch library, stripped to text and diffed: only the citations differ.
 - [x] Each statement the literature contradicts filed as its own issue, shown in the report. (None is contradicted; the four the page supports only in part are #74.)
-- [ ] `research/references.csv` updated to the corrected text; the references check and the alignment check run on the committed tree, and their logs committed.
+- [x] `research/references.csv` updated to the corrected text; the references check and the alignment check run on the committed tree, and their logs committed.
 
 ## Phase 6: The record, review and pull request
 

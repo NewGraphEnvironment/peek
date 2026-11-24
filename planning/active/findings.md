@@ -201,6 +201,18 @@ and Royle (2005, p. 1108) bear on closure; Chao (1987) and Chao et al. (2014) on
 Hutchinson et al. (2015) on the penalty. For `optimiser_code` the search returned no detection paper, and
 for `bar_refuses` the nearest source, Morris et al. (2019), is not in the store.
 
+### After the corrections (2026-11-24)
+
+- **The two changed articles, rendered from an install of `origin/main` and of the branch (`08081b1`) in
+  scratch libraries, stripped to text and compared word by word.** Occupancy: 4,371 words against 4,375,
+  one change, "(Rota" to "(MacKenzie and Royle 2005; Rota". Richness: 5,022 against 5,027, three changes:
+  "method" to "methods", "(1987)," to "(1987) and Chao et al. (2014),", and the reference list's "783."
+  to "783–91.". Nothing else differs.
+- **The mutation row `keys-first`** (the citation reader returns only an article's first key), run by id in
+  a clone at `08081b1`: `NOTICED`, `tests: references; 6 failed, 0 errors of 3`.
+- **Both checks and the references runner at `1779463`**, each from a tree as committed: `PASS`, `PASS`,
+  `23 defects, 23 failed as expected`.
+
 ## Errors Encountered
 
 | Error | Resolution |
