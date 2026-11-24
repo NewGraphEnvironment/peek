@@ -157,6 +157,7 @@ stopifnot(
   visits_few$mean > visits_few$at_sites, visits_few$mean < visits_few$truth,
   # the same 150 units at sites of their own come close
   units_of("repeat_few") == units_of("one_fifty"), one_fifty$mean - visits_few$mean > 3,
+  f$one_fifty$visits == 1, f$one_fifty$spread == f$repeat_few$spread,
   # what the checks see: little, and least where the estimate is furthest off for its size
   flag("many_rare", "coverage") == 0, flag("sixty", "coverage") == 0, flag("second_survey") < 0.05,
   flag("few_units") > 0.4, flag("even", "coverage") > 0.8, off(alike) < bar_count
@@ -248,9 +249,9 @@ Six words carry the rest of this article.
   [@chao2014RarefactionExtrapolation]. A common species still missing costs a lot of coverage,
   and a rare one very little.
 - **An interval** is a range around an estimate, meant to hold the true number in 95% of
-  surveys. Its statistical name is a **confidence interval**. For richness it
-  runs from the species the survey observed, which the community holds at least, to an upper
-  end `iNEXT` computes, where it can compute one. Sample coverage is reported with no interval.
+  surveys. Its statistical name is a **confidence interval**. For richness, where `iNEXT` can
+  compute one, it runs from the species the survey observed, which the community holds at
+  least, to an upper end `iNEXT` computes. Sample coverage is reported with no interval.
 
 This article writes sample coverage as a percent. The code writes a decimal, so 98% is `0.98`.
 
@@ -829,8 +830,8 @@ Five things. No survey here has units of different sizes, such as cameras left o
 different lengths of time. None has species mistaken for one another. None has a community
 that changes while the survey runs. And every community has 30 or 62 species: nothing here
 says how the estimate does for a community of five, or of five hundred. Nor does any survey pool
-each site's visits into one unit, as the definition of a unit asks: the two that visit sites
-again count each visit as a unit.
+each site's visits into one unit, which would make the units independent: the two that visit
+sites again count each visit as a unit.
 
 ## Data and software
 
