@@ -236,44 +236,9 @@ say(R.version.string, "; ", suppressWarnings(system2("pdftotext", "-v", stdout =
 
 # The copied half starts here and is kept as it was written, so a later diff against its source stays readable.
 # nolint start: semicolon_linter, quotes_linter.
-# ---- text, cleaned as the script this half was copied from cleans it
-clean <- function(x) {
-  x <- chartr("‘’‚′`“”„″", "''''\"\"\"\"\"", x)
-  x <- gsub("[‐-―−]", "-", x)
-  x <- gsub("[­​-‍﻿]", "", x)
-  x <- gsub("ﬀ", "ff", x); x <- gsub("ﬁ", "fi", x); x <- gsub("ﬂ", "fl", x)
-  x <- gsub("ﬃ", "ffi", x); x <- gsub("ﬄ", "ffl", x)
-  tolower(x)
-}
-tokens <- function(x) regmatches(x, gregexpr("[0-9]+(?:[.,][0-9]+)*|[[:alpha:]]+", x, perl = TRUE))[[1]]
-# the page's tokens in two readings: line-end hyphens between letters joined, and kept
-page_tokens <- function(txt) {
-  x <- clean(paste(txt, collapse = "\n"))
-  list(tokens(gsub("([[:alpha:]])-[ \t]*\n[ \t]*([[:alpha:]])", "\\1\\2", x, perl = TRUE)), tokens(x))
-}
-# where `q` sits contiguous in `p` at or after position `from`, or NA
-seq_at <- function(q, p, from = 1L) {
-  n <- length(q)
-  if (!n || length(p) < n) return(NA_integer_)
-  for (i in which(p == q[1])) {
-    if (i < from || i + n - 1L > length(p)) next
-    if (identical(p[i:(i + n - 1L)], q)) return(i)
-  }
-  NA_integer_
-}
-page_text <- function(key, p) {
-  b <- books[[key]]
-  pdf <- file.path(zot, "storage", b$file)
-  if (!file.exists(pdf)) stop("no PDF for ", key, " under ZOTERO_DIR/storage", call. = FALSE)
-  pp <- p + b$offset
-  txt <- system2("pdftotext", c("-layout", "-enc", "UTF-8", "-f", pp, "-l", pp, shQuote(pdf), "-"), stdout = TRUE)
-  if (!is.null(attr(txt, "status"))) stop("pdftotext failed on ", key, " page ", p, call. = FALSE)
-  txt <- gsub("\f", "", txt, fixed = TRUE)   # the page break pdftotext ends a page with
-  # the folio, in the running head or at the foot, past BDA3's one-line notice of its free electronic edition
-  lines <- grep("electronic edition", txt[nzchar(trimws(txt))], value = TRUE, invert = TRUE)
-  ends <- trimws(c(utils::head(lines, 1), utils::tail(lines, 1)))
-  list(txt = txt, folio = any(grepl(paste0("(^|\\s)", p, "(\\s|$)"), ends)))
-}
+# ---- text, and a printed page of a PDF: written once, in data-raw/pages_read.R, for this check and the
+# references check (#67)
+source(file.path("data-raw", "pages_read.R"))
 
 # ---- quotes
 # the file as one string, line breaks as spaces, so a quote wrapped across lines is one match; `line_at` maps a
