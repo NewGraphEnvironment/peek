@@ -214,4 +214,5 @@
 - Review rounds 9 to 11 on the article, each fixing what the last found; rounds 10 and 11 each
   found a defect inside the previous fix (the definition paraphrased as asking for pooled
   visits). Ended on an enumeration (`review-enumeration-2.md`). Agents in this task: 13.
+- Round 12, after the owner saw no reasons in the checks table: a column of the fit's own notes, in this article and the overlap article; ended on an enumeration. Pushed with `[skip ci]`: R CMD check passed at `847a88d`, and the change is two articles rendered here from an install of the branch; main runs the full check after the merge. Agents in this task: 14.
 - Review copy: https://claude.ai/artifact/XMr5gU5uz44wXNrUgh2udu (vignettes/richness.Rmd, login second@m1)
