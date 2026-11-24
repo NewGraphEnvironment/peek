@@ -31,7 +31,7 @@ moves, and #9 points here.
 | move | umbrella | batches | state | lane | waits on | model |
 |---|---|---|---|---|---|---|
 | - [ ] 1 | #66 | 1: the mutation table side by side (1 issue) | open: start here | A | — | opus |
-| - [ ] 2 | #67 | 2: the references (3 issues) | in flight on its branch since 2026-11-24; #73 was split from it at its gate, and #74 filed by its read; #60 stays open after it until the works the library lacks are read (NewGraphEnvironment/knowledge#274) | B | — | fable |
+| - [x] 2 | #67 | 2: the references (3 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/75 | B | — | fable |
 | - [ ] 3 | #68 | 3: multi-scale occupancy and the shared fit code (4 issues) | open | A | 1, 2 | opus |
 | - [ ] 4 | #69 | 4: the models against the two books (4 issues) | open | B | 2 | fable |
 | - [ ] 5 | #70 | 5: the penalised fit, measured further (2 issues) | open | A | 3 | opus |
@@ -63,7 +63,7 @@ is a daily driver), and a serial and a parallel run of one commit compared row b
 
 ### 2. The references
 
-- [ ] Carried by move 2, #67
+- [x] Carried by move 2, #67 (merged in https://github.com/NewGraphEnvironment/peek/pull/75)
 
 **Touches:** `data-raw/vignette_bib.R`, `vignettes/`, `research/bayesian_alignment.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/logs/bayesian_alignment/`
 
