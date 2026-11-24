@@ -1,34 +1,34 @@
-bayesian_alignment_check 2026-11-24T18:34:07Z
-commit 43463a2aabfb463d077110b50a88808ad76574cc; research/bayesian_alignment.md md5 05e902fc42911d6563e47cc2d610c504
+bayesian_alignment_check 2026-11-24T18:38:49Z
+commit 1779463784ffee74d17da8d814efa63ca94948a4; research/bayesian_alignment.md md5 3964033d34d4edfdfa0515d6a8bdf74a
 the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.08.0
-ok   line 83 mcelreath2020StatisticalRethinking p. 44
-ok   line 88 mcelreath2020StatisticalRethinking p. 44
-ok   line 98 gelman_etal2013Bayesiandata p. 412
-ok   line 115 mcelreath2020StatisticalRethinking p. 56
-ok   line 124 gelman_etal2013Bayesiandata p. 202
-ok   line 155 mcelreath2020StatisticalRethinking p. 376
-ok   line 159 mcelreath2020StatisticalRethinking p. 499
-ok   line 164 mcelreath2020StatisticalRethinking p. 517
-ok   line 195 mcelreath2020StatisticalRethinking p. 56
-ok   line 202 gelman_etal2013Bayesiandata p. 313
-ok   line 225 gelman_etal2013Bayesiandata p. 311
-ok   line 227 gelman_etal2013Bayesiandata p. 312
-ok   line 258 gelman_etal2013Bayesiandata p. 150
-ok   line 305 mcelreath2020StatisticalRethinking p. 61
-ok   line 309 gelman_etal2013Bayesiandata p. 270
-ok   line 313 gelman_etal2013Bayesiandata p. 91
-ok   line 319 mcelreath2020StatisticalRethinking p. 61
-ok   line 369 mcelreath2020StatisticalRethinking p. 161
-ok   line 375 mcelreath2020StatisticalRethinking p. 357
-ok   line 379 mcelreath2020StatisticalRethinking p. 499
-ok   line 406 mcelreath2020StatisticalRethinking p. 19
-ok   line 408 gelman_etal2013Bayesiandata p. 151
-ok   line 428 mcelreath2020StatisticalRethinking p. 408
-ok   line 430 gelman_etal2013Bayesiandata p. 115
-ok   line 443 mcelreath2020StatisticalRethinking p. 219
-ok   line 616 gelman_etal2013Bayesiandata p. 96
-ok   line 622 gelman_etal2013Bayesiandata p. 90
+ok   line 84 mcelreath2020StatisticalRethinking p. 44
+ok   line 89 mcelreath2020StatisticalRethinking p. 44
+ok   line 99 gelman_etal2013Bayesiandata p. 412
+ok   line 116 mcelreath2020StatisticalRethinking p. 56
+ok   line 125 gelman_etal2013Bayesiandata p. 202
+ok   line 156 mcelreath2020StatisticalRethinking p. 376
+ok   line 160 mcelreath2020StatisticalRethinking p. 499
+ok   line 165 mcelreath2020StatisticalRethinking p. 517
+ok   line 196 mcelreath2020StatisticalRethinking p. 56
+ok   line 203 gelman_etal2013Bayesiandata p. 313
+ok   line 226 gelman_etal2013Bayesiandata p. 311
+ok   line 228 gelman_etal2013Bayesiandata p. 312
+ok   line 259 gelman_etal2013Bayesiandata p. 150
+ok   line 306 mcelreath2020StatisticalRethinking p. 61
+ok   line 310 gelman_etal2013Bayesiandata p. 270
+ok   line 314 gelman_etal2013Bayesiandata p. 91
+ok   line 320 mcelreath2020StatisticalRethinking p. 61
+ok   line 370 mcelreath2020StatisticalRethinking p. 161
+ok   line 376 mcelreath2020StatisticalRethinking p. 357
+ok   line 380 mcelreath2020StatisticalRethinking p. 499
+ok   line 407 mcelreath2020StatisticalRethinking p. 19
+ok   line 409 gelman_etal2013Bayesiandata p. 151
+ok   line 429 mcelreath2020StatisticalRethinking p. 408
+ok   line 431 gelman_etal2013Bayesiandata p. 115
+ok   line 444 mcelreath2020StatisticalRethinking p. 219
+ok   line 617 gelman_etal2013Bayesiandata p. 96
+ok   line 623 gelman_etal2013Bayesiandata p. 90
 quotes: 27 checked in research/bayesian_alignment.md
 pages: Rethinking 15 cited, 15 listed
 pages: BDA3 24 cited, 24 listed

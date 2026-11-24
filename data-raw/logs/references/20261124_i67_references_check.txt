@@ -1,5 +1,5 @@
-references_check 2026-11-24T18:34:13Z
-commit 43463a2aabfb463d077110b50a88808ad76574cc; research/references.csv md5 baa512527b48452a7277dc179dfd1ea5; research/references_sources.csv md5 7cfbbcadd0440dc2a22e56ffad531d20
+references_check 2026-11-24T18:38:54Z
+commit 1779463784ffee74d17da8d814efa63ca94948a4; research/references.csv md5 7afecbc745826937c49ad26df48d8a6c; research/references_sources.csv md5 ca71cf127589ce2e5f6c9db4e0e30c89
 the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.08.0
 ok   mackenzie_bailey2004Assessingfit p. 306 (its number): vignettes/multiscale.Rmd: [@mackenzie2004AssessingFit].
@@ -116,8 +116,19 @@ ok   schmidt_etal2013Siteoccupancy p. 648 (its number): README.md: Schmidt et al
 ok   chao1987EstimatingPopulation p. 783 (its number): NEWS.md: Both are computed by iNEXT (3.0.0 or later), as Ch
 ok   chao_etal2014Rarefactionextrapolation p. 56 (its number): NEWS.md: and the sample coverage of Chao et al. (2014).
 ok   ridout_linkie2009Estimatingoverlap p. 12 (its number): NEWS.md: Its smoothing is not Ridout and Linkie's (2009): w
-rows: 135; held to a page and a quote: 114 of 114 in 17 works of the library
-outside the library, read and held by nothing here: 15 rows in 3 works (morris_etal2019, kellner_etal2023, taylor2008)
+ok   chao1987EstimatingPopulation p. 787 (its number): research/references.md: | species never seen | The estimator peek wraps is
+ok   hutchinson_etal2015Penalizedlikelihood p. 949 (p. 950's number, having none of its own): research/references.md: | the form of a penalty | A penalty is added to th
+ok   hutchinson_etal2015Penalizedlikelihood p. 949 (p. 950's number, having none of its own): research/references.md: | the form of a penalty | A penalty is added to th
+ok   mackenzie_bailey2004Assessingfit p. 306 (its number): research/references.md: | `gof_chat` | c-hat is the observed statistic ove
+ok   mackenzie_bailey2004Assessingfit p. 306 (its number): research/references.md: | `gof_refit` | Each simulated survey is fitted ag
+ok   mackenzie_etal2002EstimatingSite p. 2249 (its number): research/references.md: | `no_false_positive` | The model assumes it, in t
+ok   mackenzie_royle2005Designingoccupancy p. 1108 (its number): research/references.md: | closure | Occupancy estimates are sensitive to a
+ok   rota_etal2009Occupancyestimation p. 1174 (its number): research/references.md: | `visits_independent` | Repeat surveys of a site 
+ok   rota_etal2009Occupancyestimation p. 1179 (its number): research/references.md: | closure | Occupancy estimates are sensitive to a
+ok   tyre_etal2003ImprovingPrecision p. 1796 (its number): research/references.md: | `optimiser_code` | No work in the store treats a
+ok   tyre_etal2003ImprovingPrecision p. 1799 (its number): research/references.md: | `visits_independent` | Repeat surveys of a site 
+rows: 147; held to a page and a quote: 125 of 125 in 19 works of the library
+outside the library, read and held by nothing here: 16 rows in 3 works (morris_etal2019, kellner_etal2023, taylor2008)
 not read: 6 rows in 4 works (best_fisher1979, obrien_etal2003, albert_anderson1984, seber1982)
-verdicts: supports 83; supports in part 14; names the work 32; does not say it 0; contradicts 0; not read 6
+verdicts: supports 95; supports in part 14; names the work 32; does not say it 0; contradicts 0; not read 6
 PASS

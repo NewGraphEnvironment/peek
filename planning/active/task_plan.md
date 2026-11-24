@@ -88,7 +88,7 @@ Rewritten 2026-11-24 for choice 1 of the open decision; the boxes of decision 10
 - [x] A section of `research/references.md` with each row and topic, what the literature says, its source and page, and a reading; 12 rows in `research/references.csv`, anchored to that section; Tyre et al. (2003) and Hutchinson et al. (2015) join the sources.
 - [x] `research/bayesian_alignment.md` points at it in the two sentences that sent these rows to #8, with no page citation, so the alignment check's counts stand.
 - [x] Two of the nine have no source in the store (decision 11): `optimiser_code`, and `bar_refuses`, which rests on Morris et al. (2019), outside the library.
-- [ ] Both checks and the references runner on the committed tree; logs committed.
+- [x] Both checks and the references runner on the committed tree (`1779463`); logs committed.
 
 ## Phase 5: What the read changes
 

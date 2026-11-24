@@ -1,9 +1,9 @@
-references_mutate 2026-11-24T18:34:16Z
-data-raw/references_check.R md5 05b483143877f2d82a5b64197713c6cf; HEAD 43463a2aabfb463d077110b50a88808ad76574cc
+references_mutate 2026-11-24T18:38:58Z
+data-raw/references_check.R md5 05b483143877f2d82a5b64197713c6cf; HEAD 1779463784ffee74d17da8d814efa63ca94948a4
 the working tree is as committed
 as expected | the record as it stands: exit 0; 0 FAIL; PASS
-as expected | no row at all: exit 1; 25 FAIL; FAILED: 25 problems
-    FAIL /var/folders/mg/h910y2c54fsc99qj74dyrjph0000gn/T//Rtmp58yOZA/references_mutate9d6e57891532/rows.csv has no row: nothing was read
+as expected | no row at all: exit 1; 27 FAIL; FAILED: 27 problems
+    FAIL /var/folders/mg/h910y2c54fsc99qj74dyrjph0000gn/T//RtmpLDt0yM/references_mutate1867c129ea1e0/rows.csv has no row: nothing was read
     FAIL the source mackenzie_etal2002EstimatingSite is named by no row
 as expected | a source written twice: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the source mackenzie_etal2002EstimatingSite is written twice
@@ -12,7 +12,7 @@ as expected | a row written twice: exit 1; 1 FAIL; FAILED: 1 problems
 as expected | a verdict outside the set: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: the verdict "agrees" is not one of the set
 as expected | a row for a work that is no source: exit 1; 1 FAIL; FAILED: 1 problems
-    FAIL vignettes/multiscale.Rmd [nobody2020] [@mackenzie2004AssessingFit].: the work is no source in /var/folders/mg/h910y2c54fsc99qj74dyrjph0000gn/T//Rtmp58yOZA/references_mutate9d6e57891532/src.csv
+    FAIL vignettes/multiscale.Rmd [nobody2020] [@mackenzie2004AssessingFit].: the work is no source in /var/folders/mg/h910y2c54fsc99qj74dyrjph0000gn/T//RtmpLDt0yM/references_mutate1867c129ea1e0/src.csv
 as expected | a row with no claim: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: no claim
 as expected | a source no row names: exit 1; 1 FAIL; FAILED: 1 problems
@@ -34,10 +34,10 @@ as expected | a page that is not a number: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: a work in the library with no quote, or a page that is not a whole number
 as expected | a page past the end of the file: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: p. 99999: pdftotext failed on mackenzie_bailey2004Assessingfit page 99999
-as expected | a page before the first of the file: exit 1; 6 FAIL; FAILED: 6 problems
+as expected | a page before the first of the file: exit 1; 8 FAIL; FAILED: 8 problems
     FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: p. 1: mackenzie_bailey2004Assessingfit has no page 1: it would be page -4999 of the file
     FAIL vignettes/occupancy.Rmd [mackenzie_bailey2004Assessingfit] **parametric bootstrap** [@mackenzie2004: p. 306: mackenzie_bailey2004Assessingfit has no page 306: it would be page -4694 of the file
-as expected | a source one page off its offset: exit 1; 6 FAIL; FAILED: 6 problems
+as expected | a source one page off its offset: exit 1; 8 FAIL; FAILED: 8 problems
     FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: p. 306: no number on the page or on either neighbour, so the offset is not held; the quote is not on the
     FAIL vignettes/occupancy.Rmd [mackenzie_bailey2004Assessingfit] **parametric bootstrap** [@mackenzie2004: p. 306: no number on the page or on either neighbour, so the offset is not held; the quote is 
 as expected | a quote with a word changed: exit 1; 1 FAIL; FAILED: 1 problems

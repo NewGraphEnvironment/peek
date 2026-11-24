@@ -409,6 +409,15 @@ mutations <- list(
     edits = list(c("lines[!fence & !yaml])", "lines[!fence])")), tests = "utils"
   ),
   list(
+    id = "keys-first", what = "only an article's first citation key read, so the rest have no row to answer to",
+    file = "R/utils.R",
+    edits = list(c(
+      "sort(unique(sub(\"^@\", \"\", keys)), method = \"radix\")",
+      "sort(unique(sub(\"^@\", \"\", keys)), method = \"radix\")[1]"
+    )),
+    tests = "references"
+  ),
+  list(
     id = "bundle-hard-moved", what = "a change only a hard design meets, after the bundle was built",
     file = "R/pk_sim_occupancy.R",
     edits = list(c("if (turnover > 0) {", "if (FALSE) {")), tests = "recovery-bundle"
