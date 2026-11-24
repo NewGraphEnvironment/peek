@@ -252,8 +252,8 @@ What peek#12 added (2026-11-22):
   another. `data-raw/recovery_run-merge.R` puts each clone's rows into `research/` by the
   logged-run script's own rule, and `recovery_tables.R` then holds each bundle to them.
 - **A log's date is UTC at the run's start**, and a feature branch's logs carry `i<N>`
-  (`data-raw/logs/*/README.md`). The alignment check names its log by date alone, so a branch
-  run renames it before commit: written under a date main already has, it overwrites main's log.
+  (`data-raw/logs/*/README.md`). The alignment check adds it itself from the branch's name
+  (peek#54), and writes no log where it cannot tell which branch it is on.
 
 What peek#13 added (2026-11-22):
 

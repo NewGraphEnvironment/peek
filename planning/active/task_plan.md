@@ -40,11 +40,11 @@ Decided in the plan, as mechanism:
 
 ## Phase 1: The two scripts (#62, #54)
 
-- [ ] `data-raw/vignette_bib.R`: read every article's keys and stop on an unknown one before any request; fetch each DOI once; retry a 429 after the wait Crossref names, a bounded number of times; build every entry in memory and write the five files only when all have come back.
-- [ ] The named fixes in one table (key, field, from, to), each applied by an exact match, with a stop naming any fix whose `from` Crossref no longer returns. The general rules (capitals, an author with empty names) stay rules.
-- [ ] Shown: a run on a clean tree leaves `git diff vignettes/*.bib` empty. Shown red in a clone: a copy whose fetch refuses the Nth request leaves no file changed, where the script at `origin/main` under the same refusal rewrites some; a fix with a `from` that does not match stops the run.
-- [ ] `data-raw/bayesian_alignment_check.R`: the log's name by decision 12. Shown on the branch (the file carries `i67`), on a detached worktree (no log, with the reason) and by the default branch's rule read from a clone on `main`.
-- [ ] `data-raw/logs/bayesian_alignment/README.md` says the new rule; the rename sentence leaves `CLAUDE.md` ("What peek#12 added").
+- [x] `data-raw/vignette_bib.R`: read every article's keys and stop on an unknown one before any request; fetch each DOI once; retry a 429 after the wait Crossref names, a bounded number of times; build every entry in memory and write the five files only when all have come back.
+- [x] The named fixes in one table (key, field, from, to), each applied by an exact match, with a stop naming any fix whose `from` Crossref no longer returns. The general rules (capitals, an author with empty names) stay rules.
+- [x] Shown: a run on a clean tree leaves `git diff vignettes/*.bib` empty. Shown red in a clone: a copy whose fetch refuses the Nth request leaves no file changed, where the script at `origin/main` under the same refusal rewrites some; a fix with a `from` that does not match stops the run.
+- [x] `data-raw/bayesian_alignment_check.R`: the log's name by decision 12. Shown on the branch (the file carries `i67`), on a detached worktree (no log, with the reason) and by the default branch's rule read from a clone on `main`.
+- [x] `data-raw/logs/bayesian_alignment/README.md` says the new rule; the rename sentence leaves `CLAUDE.md` ("What peek#12 added").
 
 ## Phase 2: The record and its check, on one article first
 

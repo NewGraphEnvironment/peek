@@ -68,8 +68,10 @@
 #
 # INPUT:  research/bayesian_alignment.md (or MD=<path>); the files the anchors name; the two PDFs under
 #         ZOTERO_DIR/storage (default ~/Zotero), by the attachment keys below
-# OUTPUT: data-raw/logs/bayesian_alignment/<yyyymmdd>_bayesian_alignment_check.txt (not with MD= set);
-#         exits 1 on any failure
+# OUTPUT: data-raw/logs/bayesian_alignment/<yyyymmdd>_bayesian_alignment_check.txt on the default branch, and
+#         <yyyymmdd>_i<N>_bayesian_alignment_check.txt on a branch named <N>-..., so a branch's run never writes
+#         over the default branch's log of the same day (#54); no log with MD= set, on a detached HEAD or on a
+#         branch whose name starts with no issue number; exits 1 on any failure
 # RUN:    Rscript data-raw/bayesian_alignment_check.R   (from the package root; needs pdftotext, and pkgload and
 #         unmarked to load the package and fit one small survey)
 # ---------------------------------------------------------------------------
@@ -754,9 +756,29 @@ say("The starting list: ", n_start, " rows")
 say(if (fail) paste0("FAILED: ", fail, " problems") else "PASS")
 
 if (!nzchar(Sys.getenv("MD"))) {
-  day <- format(Sys.time(), "%Y%m%d", tz = "UTC")
-  out <- file.path("data-raw", "logs", "bayesian_alignment", paste0(day, "_bayesian_alignment_check.txt"))
-  dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
-  writeLines(log, out)
+  # The log's name says which branch made it (#54): nothing after the date on the default branch, the issue as
+  # `i<N>` on a branch named `<N>-...`. Anywhere else no name is safe from another run's, so no log is written.
+  branch <- git("symbolic-ref", "--short", "-q", "HEAD")
+  default <- sub("^origin/", "", git("symbolic-ref", "--short", "-q", "refs/remotes/origin/HEAD"))
+  if (is.na(default) || !nzchar(default)) default <- "main"
+  segment <- if (is.na(branch)) {
+    NA_character_
+  } else if (identical(branch, default)) {
+    ""
+  } else if (grepl("^[0-9]+-", branch)) {
+    paste0("_i", sub("-.*$", "", branch))
+  } else {
+    NA_character_
+  }
+  if (is.na(segment)) {
+    cat("no log written: ", if (is.na(branch)) "HEAD is detached" else paste0("the branch ", branch,
+        " is not ", default, " and its name starts with no issue number"), "\n", sep = "")
+  } else {
+    day <- format(Sys.time(), "%Y%m%d", tz = "UTC")
+    out <- file.path("data-raw", "logs", "bayesian_alignment", paste0(day, segment, "_bayesian_alignment_check.txt"))
+    dir.create(dirname(out), recursive = TRUE, showWarnings = FALSE)
+    writeLines(log, out)
+    cat("log: ", out, "\n", sep = "")
+  }
 }
 if (fail) quit(status = 1L)

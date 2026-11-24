@@ -84,3 +84,49 @@ Have the script add `i<N>` when run off the default branch (from the branch name
 
 Relates to #12
 
+
+## What exploration measured (2026-11-24, m4)
+
+- Citing lines by article (literature keys only): occupancy 7, multi-scale 4, removal 9, overlap 8, richness 6: 34 lines, 19 distinct works. `guilleraarroita2010DesignOccupancy` is in the script's `literature` and cited by no article.
+- Under `R/`: 13 `@references` blocks, 30 entries with a DOI, 21 distinct DOIs, about 22 lines of author-year prose. The README's method list cites about 6 more lines.
+- The Zotero group library (4733734), read from `zotero.sqlite` read-only by DOI: 16 of the 19 works have a PDF. Not there: Morris et al. 2019 (`10.1002/sim.8086`), Kellner et al. 2023 (`10.1111/2041-210X.14123`), Taylor 2008 (`10.1016/j.csda.2007.11.003`). The library's keys differ from the articles' (`mackenzie_etal2002EstimatingSite` against `mackenzie2002EstimatingSite`).
+- The MCP `zotero_*` tools answered "No items found" for all three and are not a route (soul's `/zotero-api`); the owner said to use the Zotero and lit-search skills.
+- `recovery_code_digest()` (`R/recovery.R:303`) parses and deparses, so a comment moves nothing; no row of `data-raw/recovery_mutate.R` and no test names a file this move edits.
+- The alignment check takes about 5 s a run on this machine.
+
+## Phase 1 (2026-11-24)
+
+### `data-raw/vignette_bib.R` (#62)
+
+What Crossref returns today, one request a DOI (saved for the proofs below): `mackenzie2002EstimatingSite` has the author "Andrew Royle, J." and its title in capitals; `mackenzie2005DesigningOccupancy` has both authors in capitals, so the capitals rule writes "Mackenzie"; `hsieh2016INEXTPackage`'s title has `<scp>H</scp>` on a line of its own; `schmidt2013SiteOccupancy`'s has `<scp>DNA</scp>` the same way and reads right once the tags and line breaks go; `royle2004GeneralizedEstimators` has an author with two empty names. So `fixes` has three rows, and the old `sub("^Mackenzie, ", ...)` on every author of every entry is one of them.
+
+- A real run on the working tree met a 429 from Crossref on its own (`peterson2004EvaluationMultipass: Crossref answered 429; asking again in 10 s (2 of 5)`), went on, and left `git diff --stat -- vignettes/` empty: the five files are byte for byte what `origin/main` has. 19 requests where the old script made 31.
+- Refusals, in a clone, against the saved records, each run starting from five `.bib` files emptied to 10 bytes (2026-11-24T17:59:56Z):
+
+| run | result | bytes after (multiscale, occupancy, overlap, removal, richness) |
+|---|---|---|
+| new script, request 8 answers 503 | stops | 10 10 10 10 10 |
+| new script, request 8 answers 429 on every try | stops after 5 tries | 10 10 10 10 10 |
+| new script, request 8 answers 429 twice, then answers | writes all five, equal to the committed files | 2281 2897 2421 3472 2412 |
+| `origin/main`'s script, request 8 answers 429 | stops with `occupancy.bib` rewritten | 10 2897 10 10 10 |
+| new script, a fix whose `from` Crossref does not return | stops in `fixed()` | 10 10 10 10 10 |
+| new script, a fix naming a key no article cites | stops before any request | 10 10 10 10 10 |
+
+`citation("peek")` fails under `pkgload::load_all()` unless the checkout's directory is named `peek` (it reads `dirname()` as the library), so the clone is `<scratch>/c/peek`. The first try, in a directory named `clone`, stopped every run at `bib_package("peek")` and proved nothing.
+
+### The alignment check's log name (#54)
+
+The working script run in the clone (2026-11-24T18:00:34Z), `origin/HEAD` set to `main`:
+
+| state | what the script printed |
+|---|---|
+| detached HEAD | `no log written: HEAD is detached` |
+| branch `nonumber` | `no log written: the branch nonumber is not main and its name starts with no issue number` |
+| `main` | `log: data-raw/logs/bayesian_alignment/20261124_bayesian_alignment_check.txt` |
+| branch `67-x` | `log: data-raw/logs/bayesian_alignment/20261124_i67_bayesian_alignment_check.txt` |
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
+| Every stubbed run of the bib script halted with `no package 'peek' was found` | Clone into a directory named `peek`: `citation()` under `load_all()` reads the parent directory as the library |
