@@ -86,7 +86,8 @@ row is 7.4 min, which sets the floor. Add the 17.5-min no-mutation run.
 
 ## Phase 4: Review, then the two full runs
 
-- [ ] `/code-check branch`, then merge `origin/main` (before the long runs, as `CLAUDE.md` says).
+- [x] `/code-check branch`, then merge `origin/main` (before the long runs, as `CLAUDE.md` says).
+      Clean after 3 rounds (round 1: two findings, fixed; rounds 2 and 3 clean); `main` had not moved.
 - [ ] Push. On the M4 Max, in a fresh clone under `/tmp` at the tip:
   - the parallel run at the default of 4 workers →
     `data-raw/logs/recovery_run/<date>_i63_recovery_mutate_workers4.txt`;
