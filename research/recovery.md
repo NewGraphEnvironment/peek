@@ -1924,6 +1924,16 @@ bundles' code digests, so that row is read by its `red:` lines, which must name 
 resamples of the range run's smaller measurement, which a test holds to iNEXT's default; a new
 row does (`rich-range-theirs-resamples`). Run by id at `51552a4`, both turn their test red.
 
+The references record (#60, #67) added three tests in `tests/testthat/test-references.R`. One
+of them reads the articles with the package's own citation reader, and a row turns it red
+(`keys-first`, the reader returning only an article's first key: noticed by id at `5458472`).
+The other two call nothing under `R/`: they hold `research/references.csv` to the files it
+names, each row's anchor on one line of its file and each entry of a function's references
+with a row. No row can reach them, since a row edits the package's code, so they stay on the
+list of tests no row turns red for that reason, as the naming scheme's and the tagline's do.
+Each was shown red by hand on a copy of the tree, by a planted citation, a reworded sentence
+and a planted reference entry (#67's archive).
+
 ## What this does not show
 
 - **Real data.** Every survey here is simulated from the model that is then fitted, apart from

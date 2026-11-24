@@ -7,7 +7,9 @@
 #   data-raw/logs/<directory>/<yyyymmdd>_<stem>.txt        on the default branch
 #   data-raw/logs/<directory>/<yyyymmdd>_i<N>_<stem>.txt   on a branch named <N>-...
 # and NA, with the reason as its `why`, on a detached HEAD or a branch whose name starts with no issue number:
-# no name is then safe from another run's, so the caller writes no log. The date is UTC.
+# no name is then safe from another run's, so the caller writes no log. The date is UTC. A branch whose name
+# starts with digits and a dash is read as that issue's, whatever the digits mean: the repo names a feature
+# branch `<N>-slug`.
 #
 # The issue number is read before the default branch: in a clone of a checkout that sits on a feature branch,
 # `origin/HEAD` names that branch, and the other order would give its run the default branch's name.

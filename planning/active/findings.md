@@ -244,6 +244,35 @@ branch adds none.
 The whole suite at `08081b1`, in a clone: `[ FAIL 0 | WARN 0 | SKIP 1 | PASS 3958 ]` (the skip is the
 `goccu()` oracle's, as on main), 18 minutes.
 
+### Round 2 (`review-round2.md`, at `5458472`): 8 findings, all fragile, 4 inside round 1's fixes
+
+Each was real. The four inside a fix are the reason the review ends on an enumeration
+(`review-enumeration.md`) and not on a quiet round.
+
+1. **Inside a fix:** a second sentence ending as a cited one does (`[@key].`) passed as that sentence's row,
+   because any row's anchor on the line was enough. An anchor must now be on exactly one line of its file.
+2. **Inside a fix:** the four logs were of code the fix commit then changed. They are made again after the
+   last fix, and the plan's box names both runners.
+3. **Inside a fix:** the runner counted a comment as a call of `bad`. It reads the calls from the parse tree.
+4. `as.integer()` cut "-299.9" and "306.7" to whole numbers and took `ends = -1`. The check reads them as
+   text, with `ends` from 1 to 9; four cases plant them.
+5. `research/public.md` and the write-up's status line still said every citation was read, and that all
+   twelve rows have a page. Reworded to the record: 129 of 135 read, 11 of 12 with a page.
+6. Two of the three tests call nothing under `R/`, so no mutation row can reach them; `research/recovery.md`
+   now gives that reason.
+7. **Inside a fix:** a reference entry was a `\doi{` line. Entries are now read from each `@references`
+   block, with or without a DOI.
+8. A key was a package's when the package was installed. It is one now when DESCRIPTION names it, and the
+   literature keys are read from `literature` in the script that writes the `.bib`, whose DOIs the test
+   holds to the record's.
+
+Shown red on a copy (2026-11-24T19:25:06Z): the reviewer's three sentences, a reference entry with no DOI,
+a key neither literature nor a package, a DOI changed in the sources; 263 expectations pass as it stands,
+before and after. The references runner: 29 defects, 29 as expected, 21 of 22 failures seen red.
+
+While the enumeration was written, one more stand-in was found and fixed: a `@references` tag with text on
+its own line was skipped.
+
 ## Errors Encountered
 
 | Error | Resolution |

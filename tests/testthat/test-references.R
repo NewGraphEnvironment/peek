@@ -2,10 +2,11 @@
 # (peek#60). `data-raw/references_check.R` holds each row's page and quote to the PDF, on a
 # machine that has the PDFs. This file holds the half that needs none, on every run of the
 # tests from a source tree: that every line of an article that cites a work, and every entry
-# of a function's references, has a row anchored on it, and that the words each row is anchored
-# to are still in its file. What it cannot see: a new mention of a work by author and year in
-# a function's prose, the README or NEWS, which carries no key to find it by. A built package
-# has no research/, so there the tests are skipped.
+# of a function's references, has a row anchored on it, and that each row's anchor is on one
+# line of its file and no other, so a row says which sentence it is about. What it cannot
+# see: a new mention of a work by author and year in a function's prose, the README or NEWS,
+# which carries no key to find it by. A built package has no research/, so there the tests
+# are skipped.
 
 references <- function() {
   root <- testthat::test_path("..", "..")
@@ -14,10 +15,20 @@ references <- function() {
   read <- function(p) {
     utils::read.csv(p, colClasses = "character", na.strings = character(), encoding = "UTF-8", check.names = FALSE)
   }
-  list(root = root, rows = read(path), src = read(file.path(root, "research", "references_sources.csv")))
+  # the keys that are literature, from the one place they are written: `literature` in the script that
+  # writes the .bib files. Every other key an article cites is a package's own citation.
+  bib <- parse(file.path(root, "data-raw", "vignette_bib.R"), keep.source = FALSE)
+  is_lit <- vapply(bib, function(e) {
+    is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("literature"))
+  }, logical(1))
+  stopifnot(sum(is_lit) == 1L)
+  dcf <- read.dcf(file.path(root, "DESCRIPTION"), fields = c("Package", "Imports", "Suggests"))
+  packages <- trimws(sub("\\(.*$", "", unlist(strsplit(dcf[!is.na(dcf)], ","))))
+  list(root = root, rows = read(path), src = read(file.path(root, "research", "references_sources.csv")),
+       literature = eval(bib[[which(is_lit)]][[3]]), packages = packages)
 }
 
-test_that("every row of the references record names a source and is anchored in its file", {
+test_that("every row of the references record names a source and is anchored on one line of its file", {
   ref <- references()
   expect_gt(nrow(ref$rows), 0)
   expect_identical(setdiff(ref$rows$work, ref$src$work), character(0))
@@ -28,8 +39,13 @@ test_that("every row of the references record names a source and is anchored in 
     lines <- if (file.exists(path)) readLines(path, warn = FALSE, encoding = "UTF-8") else character()
     anchors <- unique(ref$rows$anchor[ref$rows$file == file])
     expect_true(all(nzchar(trimws(anchors))), info = file)
-    gone <- anchors[!vapply(anchors, function(a) any(grepl(a, lines, fixed = TRUE)), logical(1))]
-    expect_identical(gone, character(0), info = paste0(file, ": a row is anchored to words the file no longer has"))
+    on <- vapply(anchors, function(a) sum(grepl(a, lines, fixed = TRUE)), integer(1))
+    expect_identical(unname(anchors[on == 0L]), character(0),
+                     info = paste0(file, ": a row is anchored to words the file no longer has"))
+    # an anchor on two lines cannot say which sentence its row read: a second sentence that ends as a cited
+    # one does would otherwise pass as that sentence's row
+    expect_identical(unname(anchors[on > 1L]), character(0),
+                     info = paste0(file, ": a row's anchor is on more than one line of the file"))
   }
 })
 
@@ -50,8 +66,12 @@ test_that("every line of an article that cites a work has a row anchored on it",
   for (rmd in articles) {
     lines <- readLines(file.path(ref$root, "vignettes", rmd), warn = FALSE)
     keys <- cited_keys(lines)
-    # a key that names an installed package is that package's own citation, as data-raw/vignette_bib.R reads it
-    cited <- keys[!vapply(keys, function(k) nzchar(system.file(package = k)), logical(1))]
+    cited <- intersect(keys, names(ref$literature))
+    expect_identical(setdiff(keys, c(cited, ref$packages)), character(0),
+                     info = paste0(rmd, ": a key that is neither in `literature` nor a package DESCRIPTION names"))
+    # one fact in two files: a cited key's DOI in the script that writes the .bib and in the record's sources
+    expect_identical(tolower(ref$src$doi[match(cited, ref$src$key)]), tolower(unname(ref$literature[cited])),
+                     info = paste0(rmd, ": a cited key's DOI differs between `literature` and the record's sources"))
     here <- ref$rows[ref$rows$file == file.path("vignettes", rmd), ]
     row_keys <- ref$src$key[match(here$work, ref$src$work)]
     expect_identical(setdiff(cited, row_keys), character(0), info = paste0(rmd, ": cited, with no row"))
@@ -69,23 +89,38 @@ test_that("every line of an article that cites a work has a row anchored on it",
   expect_gt(citing, 0)
 })
 
+# the entries of a file's `@references` blocks: what follows the tag on its own line and the roxygen lines
+# after it, up to the next tag or the end of the block, cut into entries at each blank roxygen line
+reference_entries <- function(lines) {
+  entries <- list()
+  for (at in grep("^#'\\s*@references\\b", lines)) {
+    rest <- lines[seq_len(length(lines) - at) + at]
+    stop_at <- which(!grepl("^#'", rest) | grepl("^#'\\s*@", rest))
+    rest <- rest[seq_len(if (length(stop_at)) stop_at[1] - 1L else length(rest))]
+    block <- sub("^#' ?", "", c(sub("@references\\b", "", lines[at]), rest))
+    filled <- nzchar(trimws(block))
+    entries <- c(entries, unname(lapply(split(block[filled], cumsum(!filled)[filled]), paste, collapse = "\n")))
+  }
+  entries
+}
+
 test_that("every entry of a function's references has a row anchored on it", {
   ref <- references()
   files <- list.files(file.path(ref$root, "R"), pattern = "[.]R$")
   found <- 0L
   for (f in files) {
-    lines <- readLines(file.path(ref$root, "R", f), warn = FALSE)
     here <- ref$rows[ref$rows$file == file.path("R", f), ]
-    for (j in grep("^#'.*\\\\doi\\{", lines)) {
-      doi <- regmatches(lines[j], regexpr("(?<=\\\\doi\\{)[^}]+(?=\\})", lines[j], perl = TRUE))
+    for (entry in reference_entries(readLines(file.path(ref$root, "R", f), warn = FALSE))) {
       found <- found + 1L
+      what <- paste0(f, ": the reference entry \"", substr(entry, 1L, 40L), "\"")
+      mine <- here[vapply(here$anchor, grepl, logical(1), x = entry, fixed = TRUE), ]
+      expect_true(nrow(mine) > 0L, info = paste0(what, " has no row anchored on it"))
+      # an entry with a DOI is the work of that DOI, and its row must be that work's
+      doi <- unlist(regmatches(entry, gregexpr("(?<=\\\\doi\\{)[^}]+(?=\\})", entry, perl = TRUE)))
       work <- ref$src$work[match(tolower(doi), tolower(ref$src$doi))]
-      expect_false(is.na(work), info = paste0(f, ": ", doi, " is no source in research/references_sources.csv"))
-      # the entry: the roxygen lines from the one after the last blank or `@references` line to its DOI
-      breaks <- grep("^#'\\s*$|@references", lines[seq_len(j)])
-      entry <- paste(lines[seq(max(c(0L, breaks)) + 1L, j)], collapse = "\n")
-      expect_true(!is.na(work) && anchored_on(here$anchor[here$work == work], entry),
-                  info = paste0(f, " line ", j, ": the reference entry for ", doi, " has no row anchored on it"))
+      expect_false(anyNA(work), info = paste0(what, " has a DOI that is no source in research/references_sources.csv"))
+      expect_identical(setdiff(work[!is.na(work)], mine$work), character(0),
+                       info = paste0(what, " has no row for the work its DOI names"))
     }
   }
   expect_gt(found, 0)

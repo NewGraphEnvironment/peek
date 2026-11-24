@@ -24,7 +24,9 @@
 # holds those, with no PDF, on every run of the tests. A new mention of a work by author and year in a
 # function's prose, the README or NEWS has no key to be found by, and is held by nothing. Whether the quote
 # carries the claim, and whether the verdict is right: that is the read, and rests on whoever re-reads the
-# row. A page or quote of a work outside the library.
+# row. A page or quote of a work outside the library. And the page's number alone does not place a row: a
+# small number can sit in the first or last lines of the page beside it in a manuscript (measured at #67's
+# review, 4 of the 55 cited pages pass that half one page off), so it is the quote that places such a row.
 #
 # INPUT:  research/references.csv, research/references_sources.csv, the PDFs under ZOTERO_DIR/storage
 #         (default ~/Zotero) by the attachments the sources name
@@ -38,8 +40,8 @@ if (!nzchar(Sys.which("pdftotext"))) stop("pdftotext is needed", call. = FALSE)
 
 verdicts <- c("supports", "supports in part", "names the work", "does not say it", "contradicts", "not read")
 frag_min <- 4L
-# The reasons a page or a quote fails. They reach `bad()` through a variable, so they are written once, here:
-# the check uses them by name, and data-raw/references_mutate.R reads this vector and must see each one red.
+# The reasons a page or a quote fails. They are reported through a variable, so they are written once,
+# here: the check uses them by name, and data-raw/references_mutate.R reads this vector and must see each red.
 reasons <- c(
   unnumbered = "no number on the page or on either neighbour, so the offset is not held",
   no_word = "the quote has no word in it",
@@ -105,11 +107,13 @@ outside <- !in_library & !not_read
 for (w in src$work[!in_library & !grepl("^(not read|outside the library)", src$copy)]) {
   bad("the source ", w, " has no attachment, and its copy says neither \"outside the library\" nor \"not read\"")
 }
-whole <- function(x) !is.na(suppressWarnings(as.integer(x)))
-malformed <- in_library & !(whole(src$offset) & whole(src$ends) & src$folio %in% c("TRUE", "FALSE"))
+# read as text: `as.integer()` cuts "-299.9" to -299 and "306.7" to 306 with no warning. `ends` is a few lines:
+# a negative one, or one past the page's length, would hand the whole page to the search for its number.
+whole <- function(x) grepl("^-?[0-9]+$", x)
+malformed <- in_library & !(whole(src$offset) & grepl("^[1-9]$", src$ends) & src$folio %in% c("TRUE", "FALSE"))
 for (w in src$work[malformed]) {
-  bad("the source ", w, " has an attachment and no whole-number offset, no `ends`, or a `folio` that is not TRUE or ",
-      "FALSE")
+  bad("the source ", w, " has an attachment and no whole-number offset, no `ends` from 1 to 9, or a `folio` that ",
+      "is not TRUE or FALSE")
 }
 
 # ---- the pages, read by the reader both checks share
@@ -183,7 +187,13 @@ for (i in which(rows$work %in% src$work[in_library & !malformed] & rows$verdict 
     next
   }
   title_page <- !nzchar(trimws(rows$page[i]))
-  p <- if (title_page) 1L - books[[work]]$offset else suppressWarnings(as.integer(rows$page[i]))
+  p <- if (title_page) {
+    1L - books[[work]]$offset
+  } else if (grepl("^[0-9]+$", trimws(rows$page[i]))) {
+    as.integer(rows$page[i])
+  } else {
+    NA_integer_
+  }
   if (is.na(p) || !nzchar(trimws(rows$quote[i]))) {
     bad(where[i], ": a work in the library with no quote, or a page that is not a whole number")
     next

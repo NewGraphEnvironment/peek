@@ -101,7 +101,7 @@ Rewritten 2026-11-24 for choice 1 of the open decision; the boxes of decision 10
 
 - [x] `research/public.md`: the row's state and artifact. `research/README.md`: rows for the two new files. `CLAUDE.md`: the references check beside `vignette_bib.R` in "One article per model", and when to run it. `NEWS.md` if a published page changed.
 - [ ] `/code-check branch`, with its fixes; `git merge origin/main`.
-- [ ] After them: `lintr::lint_package()` against `origin/main`; `devtools::test()`; `pkgdown::check_pkgdown()`; both checks on the committed tree; the mutation row for the references test run by id.
+- [ ] After them, on the committed tree: `lintr::lint_package()` against `origin/main`; `devtools::test()`; `pkgdown::check_pkgdown()`; both checks and both planted-defects runners (`data-raw/references_mutate.R`, `data-raw/bayesian_alignment_mutate.py`), their four logs made again after the last fix and committed; the mutation row for the references test run by id.
 - [ ] `/planning-archive`, its README carrying `Measurement` (lines read, by verdict), `Evidence` (the two log prefixes) and `Owed`.
 - [ ] `/gh-pr-push`, and one report.
 

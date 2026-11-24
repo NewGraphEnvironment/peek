@@ -10,8 +10,8 @@ work, and every entry of a function's references, held to a row by
 `tests/testthat/test-references.R`; the works searched for in knowledge's `statistics` store
 (md5 `4e2d930649fb1c1d7257781370522fca`, 32 documents, 11,182 chunks) · **Status:** read
 complete for the works the library holds; three works were read from copies outside it and
-four are not read, so #8's row is not met yet. The six rows #18 left outside its two
-books, and its three topics, have a source and a page here.
+four are not read, so #8's row is not met yet. What the literature says of the six rows #18
+left outside its two books, and of its three topics, is here; one of the nine has no source.
 
 ## In brief
 

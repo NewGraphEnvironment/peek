@@ -85,6 +85,10 @@ run("a work with no attachment whose copy says nothing of it", "says neither",
     src = edit(src0, src_of(out), "copy", "a copy found somewhere"))
 run("a source in the library with no offset", "no whole-number offset", src = edit(src0, src_of(long), "offset", ""))
 run("a source in the library with no `ends`", "no whole-number offset", src = edit(src0, src_of(long), "ends", "a few"))
+run("an offset that is a number and not whole", "no whole-number offset",
+    src = edit(src0, src_of(long), "offset", paste0(src0$offset[src_of(long)], ".9")))
+run("a negative `ends`", "no `ends` from 1 to 9", src = edit(src0, src_of(long), "ends", "-1"))
+run("an `ends` longer than a page", "no `ends` from 1 to 9", src = edit(src0, src_of(long), "ends", "400"))
 run("a source whose PDF is not under the storage directory", "no PDF for",
     src = edit(src0, src_of(long), "attachment", "NOWHERE00/gone.pdf"))
 run("a source in the library whose folio is not TRUE or FALSE", "a `folio` that is not TRUE or",
@@ -96,6 +100,8 @@ run("a work in the library marked not read", "`not read`, and the work is in the
     rows = edit(rows0, long, "verdict", "not read"))
 run("a work in the library with no quote", "with no quote", rows = edit(rows0, long, "quote", ""))
 run("a page that is not a number", "not a whole number", rows = edit(rows0, long, "page", "iv"))
+run("a page that is a number and not whole", "not a whole number",
+    rows = edit(rows0, long, "page", paste0(rows0$page[long], ".7")))
 run("a page past the end of the file", "pdftotext failed", rows = edit(rows0, long, "page", "99999"))
 run("a page before the first of the file", "has no page", rows = edit(rows0, long, "page", "1"),
     src = edit(src0, src_of(long), "offset", "-5000"))
@@ -114,16 +120,26 @@ run("a work read outside the library marked not read", "the source names a copy 
     rows = edit(rows0, out, "verdict", "not read"))
 
 # every failure the check can report, held to the cases
-# Every `bad(` call, wherever it sits on its line, and the text each writes. A call whose text is all in a
-# variable (the reason a page could not be read, or the reasons a page or a quote fails) is held through
-# `reasons`, each of which must be seen too.
-code <- paste(readLines(check, warn = FALSE), collapse = "\n")
-at <- gregexpr("(?<![[:alnum:]_.])bad\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\)", code, perl = TRUE)
-calls <- regmatches(code, at)[[1]]
-pieces <- lapply(calls, function(x) {
-  s <- unlist(regmatches(x, gregexpr("\"(?:[^\"\\\\]|\\\\.)*\"", x, perl = TRUE)))
-  s <- gsub("\\\"", "\"", substr(s, 2L, nchar(s) - 1L), fixed = TRUE)
-  s[nchar(trimws(s)) >= 6L]
+# Every call of `bad` in the check, from its parse tree, so that a comment naming the function is not one and
+# a call is not missed for how its text is bracketed; and the text each writes, from the call's own string
+# constants. A call with no text of its own (the reason a page could not be read, or the reasons a page or a
+# quote fails) reports through a variable, and is held through `reasons`, each of which must be seen too.
+pd <- utils::getParseData(parse(check, keep.source = TRUE), includeText = TRUE)
+below <- function(id) {
+  out <- integer()
+  while (length(id)) {
+    id <- pd$id[pd$parent %in% id]
+    out <- c(out, id)
+  }
+  out
+}
+called <- pd$id[pd$token == "SYMBOL_FUNCTION_CALL" & pd$text == "bad"]
+call_ids <- pd$parent[match(pd$parent[match(called, pd$id)], pd$id)]
+calls <- vapply(call_ids, function(id) utils::getParseText(pd, id), "")
+pieces <- lapply(call_ids, function(id) {
+  x <- pd[pd$id %in% below(id) & pd$token == "STR_CONST", "text"]
+  x <- vapply(x, function(t) eval(parse(text = t)), "", USE.NAMES = FALSE)
+  x[nchar(trimws(x)) >= 6L]
 })
 # the reasons are read from where they are written: the check's own `reasons`, and every `stop(` of the page
 # reader, whose message `page_of()` hands to `bad()`

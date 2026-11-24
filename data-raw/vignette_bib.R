@@ -15,7 +15,8 @@
 # and an unknown one stops the run before any request. Each DOI is then asked of Crossref once,
 # whatever the number of articles citing it; a 429 is asked again after the wait Crossref names,
 # `tries` times in all, and any other refusal stops the run. The files are written only once
-# every entry has come back, each beside its target and then moved over it.
+# every entry has come back, each beside its target and then moved over it. A move that fails partway is
+# the one way left to a half-rewritten set, and the run then names the files it did not move.
 #
 # The literature is taken from Crossref by DOI, not from the Zotero group library. The detection
 # literature has been filed there since 2026-11-17 (NewGraphEnvironment/knowledge#216), and reading
