@@ -282,8 +282,8 @@ wi_fixes_read <- function(fixes) {
   if (is.character(fixes)) {
     chk::chk_string(fixes, x_name = "`fixes`")
     if (!file.exists(fixes)) wi_abort("`fixes` names no file: ", fixes, ".")
-    fixes <- utils::read.csv(fixes, colClasses = "character", na.strings = character(), encoding = "UTF-8", fill = FALSE,
-                             stringsAsFactors = FALSE)
+    fixes <- utils::read.csv(fixes, colClasses = "character", na.strings = character(), encoding = "UTF-8",
+                             fill = FALSE, stringsAsFactors = FALSE)
   }
   if (!is.data.frame(fixes)) wi_abort("`fixes` must be a data frame, the path to a CSV, or NULL.")
   need <- c("deployment_id", "field", "from", "to", "reason")
