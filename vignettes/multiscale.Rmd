@@ -259,6 +259,11 @@ stopifnot(
   cell(floor_grid, top, 40)$meets, cell(floor_grid, top, 40)$margin < 2, cell(floor_grid, top, 60)$inside,
   # and below it no survey of 35 or 40 sites meets the bars
   !any(floor_grid$meets[floor_grid$detection < top & floor_grid$sites < 60]),
+  # below the floor what is nearest its line is the site state, in every kind, and occupancy
+  # runs high in every kind
+  all(grid_kinds$nearest[grid_kinds$site_detection < top - 1e-9] %in% c("site_bias", "site_calibration")),
+  all(grid_kinds$bias[grid_kinds$site_detection < top - 1e-9] > 0),
+  all(grid_kinds$site_bias[grid_kinds$site_detection < top - 1e-9] > 0),
   # what is nearest its line at the floor is a coverage, and theta is stuck at its edge in some fits
   all(grid_kinds$nearest[abs(grid_kinds$site_detection - top) < 1e-9] == "sample_coverage"),
   nrow(top_kind(35)) == 1, top_kind(35)$theta > 0.85, top_kind(35)$theta < 0.86,
@@ -931,8 +936,17 @@ stopifnot(
   weak_detection < rule[["detected"]], weak_detection >= first_floor, pct(weak_detection) == "84%",
   f$long_weak$samples == 12, weak_psi$meets_bar, weak_theta$meets_bar, row("long_weak", "p")$meets_bar,
   flag("long_weak") == 0, weak_site$meets_rule, state("long_weak", "sample")$meets_rule,
-  # the site state is what comes nearest its line, and it leans high
+  # the site state is what comes nearest its line, in Monte Carlo errors, of every number this
+  # survey is held to, and it leans high
   weak_site$bias > 0.015, weak_site$bias <= b$bar[["bias"]],
+  min(
+    (b$bar[["bias"]] - abs(weak_site$bias)) / weak_site$mcse,
+    (b$bar[["bias"]] - abs(weak_site$calibration)) / weak_site$calibration_mcse
+  ) < min(
+    (b$bar[["bias"]] - abs(s$bias[s$design == "long_weak"])) / s$mcse[s$design == "long_weak"],
+    (b$bar[["bias"]] - abs(state("long_weak", "sample")$bias)) / state("long_weak", "sample")$mcse
+  ),
+  all(s$coverage[s$design == "long_weak"] > 0.95), weak_site$coverage > 0.95,
   abs(weak_site$mean - weak_site$truth - weak_site$bias) < 1e-9,
   round(100 * weak_site$mean, 1) > round(100 * weak_site$truth, 1)
 )
@@ -1070,13 +1084,13 @@ knitr::kable(
 )
 ```
 
-Where most samples carry the DNA, three samples a site are the fewest that meet the bars, and
-they meet them narrowly: what comes close to missing is the answer to "was it here?". A third
-sample there narrows the estimates markedly over two, and a fifth adds little; the row with
-five is the balanced survey of the first table, measured again. Where few samples carry the
-DNA, none of these surveys meets the bars. With two samples a site there,
-`r pct(few$two$flagged)` of fits fail a check, and the fit reports no interval for occupancy
-on nearly as many.
+Where `r pct(most$two$theta)` of samples carry the DNA, three samples a site are the fewest in
+the table that meet the bars, and they meet them narrowly: what comes close to missing is the
+answer to "was it here?". A third sample there narrows the estimates markedly over two, and a
+fifth adds little; the row with five is the balanced survey of the first table, measured again.
+Where few samples carry the DNA, none of these surveys meets the bars. With two samples a site
+there, `r pct(few$two$flagged)` of fits fail a check, and the fit reports no interval for
+occupancy on nearly as many.
 
 Two rows are why one condition changed. The conditions first asked that a site holding the
 species give a positive at least `r pct(first_floor)` of the time. Two samples where
@@ -1245,6 +1259,8 @@ half <- paired[paired$correlation == 0.5, ]
 same <- paired[paired$correlation == 1, ]
 level <- formals(pk_fit_multiscale)$level
 too_narrow <- same$psi_sd / same$psi_se
+little <- 0.02
+little_pts <- round(100 * little)
 stopifnot(
   identical(sh$bar, b$bar), identical(sh$rule, b$rule), all(shk$n == sh$built$reps), all(shk$errors == 0),
   identical(paired$correlation, c(0, 0.25, 0.5, 0.75, 1)), identical(carried$carry, c(0.25, 0.5, 1)),
@@ -1267,7 +1283,15 @@ stopifnot(
   # the other two estimates and both states keep their coverage, and no fit fails a check
   all(paired$theta_coverage > 0.94), all(paired$p_coverage > 0.94), all(paired$site_coverage > 0.93),
   all(paired$sample_coverage > 0.93), all(shk$flagged == 0), all(paired$states_meet),
-  all(abs(paired$site_coverage - alone$site_coverage) < 0.02),
+  # "little changed": the coverage of the other two estimates and of both states within 2
+  # points of the control's at every correlation, and their biases as small as the control's
+  all(abs(paired$theta_coverage - alone$theta_coverage) < little),
+  all(abs(paired$p_coverage - alone$p_coverage) < little),
+  all(abs(paired$site_coverage - alone$site_coverage) < little),
+  all(abs(paired$sample_coverage - alone$sample_coverage) < little),
+  all(abs(paired$site_bias) < 0.005), all(abs(paired$sample_bias) < 0.005),
+  # carried DNA moves DNA in a sample either way from the share a site's own DNA gives
+  min(carried$theta_mean) < sh$facts$theta, max(carried$theta_mean) > sh$facts$theta,
   # carried DNA: occupancy runs high against the share of sites that hold the species, more
   # the more is carried, and some sites with a positive do not hold it
   all(diff(carried$psi_mean) > 0), all(carried$psi_mean - sh$facts$psi > 0.06),
@@ -1321,8 +1345,10 @@ ggplot(paired, aes(x = correlation, y = psi_coverage)) +
 At a correlation of 0.5 the interval holds the truth in `r pct(half$psi_coverage, 1)` of
 surveys, narrowly under the bar. Where the two sites of a pair always agree it holds it in
 `r pct(same$psi_coverage, 1)`: the estimates then spread `r pct(too_narrow - 1)` wider from
-survey to survey than the standard error the fit reports. DNA in a sample and detection in a
-replicate are unaffected, and the answers to "was it here?" are little changed.
+survey to survey than the standard error the fit reports. DNA in a sample, detection in a
+replicate and the answers to "was it here?" are little changed: at every correlation their
+averages stay where they were, and their intervals hold the truth within
+`r little_pts` percentage points of as often as with independent sites.
 
 **DNA carried downstream.** Here the two sites of a pair hold the species independently, but
 water carries DNA from an upper site that holds it into the lower site's samples. The amount
@@ -1345,17 +1371,20 @@ knitr::kable(
   caption = paste0(
     "Surveys of ", sh$facts$pairs, " pairs of sites where water carries DNA from the upper site into the lower ",
     "site's samples. Each estimate is held against where the species is: it is at ", pct(sh$facts$psi),
-    " of sites, and its DNA is in ", pct(sh$facts$theta), " of the samples taken at a site that holds it."
+    " of sites, and a site that holds it puts its DNA in ", pct(sh$facts$theta),
+    " of the samples taken there, before any that is carried in."
   )
 )
 ```
 
 The fit answers where the DNA is, and the table holds it to where the species is. A positive
 at a lower site is read as the species at that site, so occupancy runs high, by
-`r round(100 * (min(carried$psi_mean) - sh$facts$psi))` to
-`r round(100 * (max(carried$psi_mean) - sh$facts$psi))` percentage points, and
-`r pct(min(carried$false_presence))` to `r pct(max(carried$false_presence))` of the sites with
-a positive did not hold the species.
+`r sprintf("%.1f", 100 * (min(carried$psi_mean) - sh$facts$psi))` to
+`r sprintf("%.1f", 100 * (max(carried$psi_mean) - sh$facts$psi))` percentage points, and
+`r pct(min(carried$false_presence), 1)` to `r pct(max(carried$false_presence), 1)` of the sites
+with a positive did not hold the species. DNA in a sample moves too, either way: it averages
+`r pct(min(carried$theta_mean), 1)` to `r pct(max(carried$theta_mean), 1)` where a site's own
+DNA is in `r pct(sh$facts$theta)` of its samples.
 
 **No check sees either.** No fit in any of these surveys failed a check: nothing in a survey's
 results says its sites were paired, or which way the water runs. The fit does not correct for
@@ -1364,10 +1393,13 @@ either. It treats every site as independent, and a positive as the species at th
 ### What was not tried?
 
 ```{r untried-guards, include = FALSE}
-# occupancy is 50% in every survey of this article: each design, the samples' kinds, the pairs
+# occupancy is 50% in every survey measured for this article: each design, the kinds of the
+# samples measurement and its grid, the pairs, and the goodness-of-fit check's scenarios
 design_psi <- unlist(lapply(f, function(x) x$psi))
+scenario_psi <- unlist(lapply(b$gof_scenarios, function(x) x$psi))
 stopifnot(
-  all(design_psi == 0.5), shared$psi == 0.5, sh$facts$psi == 0.5, rule[["psi_low"]] < 0.5, rule[["psi_high"]] > 0.5
+  length(design_psi) == length(f), all(design_psi == 0.5), shared$psi == 0.5, sh$facts$psi == 0.5,
+  length(scenario_psi) == nrow(g), all(scenario_psi == 0.5), rule[["psi_low"]] < 0.5, rule[["psi_high"]] > 0.5
 )
 ```
 

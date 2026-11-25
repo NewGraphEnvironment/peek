@@ -6,7 +6,7 @@ as it was; both models' made again on 2026-11-21, on #11's branch with #21 merge
 group of cells changed (multi-scale occupancy's goodness of fit under a stopping rule); all three made on
 2026-11-22 at #12's `524ae86`, on the same machine, occupancy's and multi-scale's rows identical in every
 earlier column and removal's added; all four made the same day at #13's `413bfde`, on the same machine, the
-three earlier models' rows identical in every column and activity overlap's added; all five made on 2026-11-23 at #14's `050c61d`, on the same machine, the four earlier models' rows identical in every column they had and richness's added; all five made on 2026-11-25 at #68's `867fa09`, on the same machine, with occupancy's, removal's, activity overlap's and richness's rows identical in every column and multi-scale's changed in one cell, the kind of `long_weak` · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+three earlier models' rows identical in every column and activity overlap's added; all five made on 2026-11-23 at #14's `050c61d`, on the same machine, the four earlier models' rows identical in every column they had and richness's added; all five made on 2026-11-25 at #68's `867fa09`, on the same machine, with occupancy's, removal's, activity overlap's and richness's rows identical in every column and multi-scale's changed only for `long_weak`: its kind, in the three CSVs that carry one, and its row gone from the starts table, which lists standard designs · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
 #23 (a penalised fit); #11 (multi-scale occupancy); #12 (removal); #13 (activity overlap, an
@@ -917,9 +917,9 @@ measured in #18's review.
 
 ### Outside it
 
-- **`long_weak`.** Twelve samples a site with theta 0.15 give a site detection of 0.836, under
+- **`long_weak`.** Twelve samples a site with theta 0.15 give a site detection of 0.837, under
   the rule's 0.96 (#49). It meets the bar all the same: psi +0.008, theta +0.000, p -0.001,
-  coverage 0.959 or more, and no fit with a failed check. What sits near its line is its site
+  coverage 0.958 or more, and no fit with a failed check. What sits near its line is its site
   state, below. Its test asserts that the estimates meet the bar and that the site state runs
   high and under 0.03, as its 1,000 live surveys measure (+0.015, Monte Carlo error 0.002),
   not that the state meets its rule.
@@ -1056,13 +1056,15 @@ On the designs the second start never ends anywhere else: 0 of 2,000 on every st
 0 of 400 `theta_high` surveys and 0 of 150 on each of five weak or unscaled designs tried by
 hand for #11. It is kept because the gate chose it, and because of what follows.
 
-**It matters where theta is near 1.** From zero the search runs theta to 1 and stops there
-without converging, and the search from the data ends higher. In a scan for #68's first
-review, 80 sites, 4 samples and 3 replicates with theta from 0.9 to 1 (24 settings of theta,
-psi and p, 25 surveys each), the data's start ended more than 0.001 ahead and was kept in 46
-of 600 surveys, 11 of them fits with no failed check; the start of zeros was more than 0.001
-ahead in 86. One of the 46 is a test: 6.2 in log-likelihood, theta 0.98 from the data against
-a search stopped at 1, and no check failed. `theta_high`, at 0.97 with 40 sites and 5
+**It matters where theta is near 1.** One of the two searches can end with theta at 1, short
+of where the other ends, and it can be either. In a scan for #68's first review, 80 sites, 4
+samples and 3 replicates with theta from 0.9 to 1 (24 settings of theta, psi and p, 25 surveys
+each), the data's start ended more than 0.001 ahead and was kept in 46 of 600 surveys, 11 of
+them fits with no failed check; the start of zeros was more than 0.001 ahead in 86. One of the
+46 is a test: there the search from zero stops at a theta of 1 without converging, 6.2 lower
+in log-likelihood than the search from the data ends, at 0.98, with no check failed. The
+optimiser's code does not mark the search that stopped short: the fourth review's scan had it
+at 0 in 45 of the 50 surveys where the data's start was ahead. `theta_high`, at 0.97 with 40 sites and 5
 samples, is not such a design. The scan is in #68's archive (`review-round1.md`).
 
 **It used to matter on an uncentred polynomial, and no longer does (#40).** With
@@ -1084,9 +1086,9 @@ it was, and the Hessian a fit keeps, the search's, has its eigenvalues on the sc
 for a fit with no covariate. Measured on the same 120 surveys (2026-11-25, #68's archive,
 `findings.md`, "Phase 2"):
 
-- the fit of `x + I(x^2)` is within 8.8e-9 of the log-likelihood a search on `poly(x, 2)`'s
-  own columns reaches, in all 120; the gate's rule asked for 1e-6 wherever `poly`'s fit fails
-  no check, which is 101 of them;
+- the fit of `x + I(x^2)` is never more than 8.8e-9 short of the log-likelihood a search on
+  `poly(x, 2)`'s own columns reaches, and is above it by up to 3.6e-7, over all 120; the
+  gate's rule asked for 1e-6 wherever `poly`'s fit fails no check, which is 101 of them;
 - the two starts end within 1e-6 of each other in all 120, and in all 900 surveys of #11's
   six weak or unscaled settings they end within 0.001;
 - 19 fits fail a check, the same 19 as with `poly(x, 2)`, none of them on the Hessian, a
@@ -1095,7 +1097,7 @@ for a fit with no covariate. Measured on the same 120 surveys (2026-11-25, #68's
 
 A design of one column is searched as written, so a fit with no covariate is the fit it was,
 to the last bit. The logged run shows it: seven of the eight designs have no covariate and
-came back identical in every number, and `theta_covariate` moved by at most 1.2e-8.
+came back identical in every number, and `theta_covariate` moved by at most 1.3e-8.
 
 Three kinds of formula are still searched as written, and `?pk_fit_multiscale` names them: one
 column with no intercept, where the covariate's units do matter; terms that repeat one
@@ -1130,7 +1132,8 @@ it and at every larger value meets what a standard design is held to with a marg
 2 Monte Carlo errors, at every number of sites; where no value qualifies, 0.96. The margin is
 of the number nearest its line among all the verdict reads: the bias and the coverage of psi,
 theta and p, and the bias, calibration and coverage of both states. Until #68 it left
-coverage out, which was far from its line in every kind then measured.
+coverage out: no verdict then measured turned on one, each kind that missed having a bias
+further outside its line.
 
 Measured on 2026-11-25 (`data-raw/logs/multiscale_samples/20261125_i68_*`: the first is the
 run the floor was read from, at `8429ed8` with the floor still 0.8; `_02_` is the bundle's, at
@@ -1157,7 +1160,7 @@ run the floor was read from, at `8429ed8` with the floor still 0.8; `_02_` is th
   floor and "at least half the sites sampled twice or more". A rule that asked for three
   samples at a site and 0.93 would name only kinds measured to meet with room on this grid.
   That is a change of form and the owner's, not made here.
-- **What the floor costs.** `long_weak` (12 samples, theta 0.15, a site detection of 0.836)
+- **What the floor costs.** `long_weak` (12 samples, theta 0.15, a site detection of 0.837)
   meets the bar and is outside the rule. One number cannot say that many samples of low theta
   do better than two of high theta at the same site detection: a probe at 2,000 surveys had
   12 samples a site at 35 sites meeting at 0.90, narrowly, and at 0.93.
@@ -1192,7 +1195,9 @@ errors. Theta, p and both states stay inside their lines.
 
 **DNA carried downstream.** The states are independent, and a sample at a lower site also
 holds DNA from an upper site that holds the species, with a probability that is a share of
-theta. Each estimate is held against where the species is, not where its DNA is.
+theta. Each estimate is held against where the species is, not where its DNA is: psi against
+the share of sites that hold it, and theta against the 0.6 a site's own DNA gives, though with
+DNA carried in more samples than that hold it at a site with the species.
 
 | share of theta carried | psi, mean (0.5) | coverage of psi | theta, mean (0.6) | sites with a positive that did not hold the species |
 |---|---|---|---|---|
@@ -1213,8 +1218,8 @@ hard case and no row of the sample check.
 - **The other corners of the rule.** No design is near the high end of theta or the floors on
   sample detection and on sites sampled twice. The floor on site detection is measured
   ("The floor on site detection", above), with two and with three samples a site and no more.
-- **Sites with one sample beside sites with three.** The same run has three samples at 12 of
-  40 sites, and at 30 of 100, and one at the rest. Both are outside the rule on site detection
+- **Sites with one sample beside sites with three.** The samples measurement
+  (`data-raw/multiscale_samples.R`) has three samples at 12 of 40 sites, and at 30 of 100, and one at the rest. Both are outside the rule on site detection
   (0.668 with theta 0.6, 0.385 with theta 0.3) and on the share of sites sampled twice (0.3).
   With theta 0.6 the bias of psi is +0.028 at 40 sites, which misses the bar, and +0.008 at
   100, which meets it with both states; 305 and 5 of the 10,000 fits fail a check. With theta

@@ -124,7 +124,7 @@ made side by side in clones on the Apple M4 Max, because `R/utils.R`, which ever
 sources hold, gained the check of a formula's terms (peek#44). Occupancy's, removal's,
 activity overlap's and richness's bundles came back with every number as it was. So did seven
 of multi-scale's eight designs, those with no covariate, which the fit searches as it did.
-`theta_covariate`, the one design searched on the new form (peek#40), moved by at most 1.2e-8,
+`theta_covariate`, the one design searched on the new form (peek#40), moved by at most 1.3e-8,
 under the five decimals the CSVs keep. `long_weak` is a hard case since the rule's floor on
 site detection rose to 0.96 (peek#49), so its rows say `hard` and it left the starts table,
 which lists standard designs.

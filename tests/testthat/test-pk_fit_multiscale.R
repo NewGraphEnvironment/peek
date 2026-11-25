@@ -586,8 +586,8 @@ test_that("the form a design is searched on has orthogonal columns of mean squar
 
 test_that("a polynomial of a covariate far from zero is fitted as poly() of it is", {
   # x near 30 and its square move together. Searched on the design as written, the search
-  # stops short of the top in these two surveys, and the fit failed its Hessian check with no
-  # standard errors (#40). How far short is not asserted: it turns on the last bits of a
+  # stops short of the top in these two surveys, and the fit failed its Hessian check with
+  # standard errors missing (#40). How far short is not asserted: it turns on the last bits of a
   # matrix product, 0.47 and 0.56 from the worse start on the machine this was written on and
   # 0.47 and 0.08 on the same machine with R's own matrix product.
   for (seed in c(30, 71)) {

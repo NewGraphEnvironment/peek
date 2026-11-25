@@ -79,3 +79,7 @@ mandate; the merge stays with me.
 - Completed: the article rewritten for the floor, the grid, `long_weak` and sites that share water, its new guards shown red on eight wrong bundles; `research/recovery.md`'s multi-scale prose and header; NEWS; the alignment check's 23 citations renumbered, and it passes; #85 and #86 filed.
 - Left of this phase: the alignment check's planted cases, and what the mutation table's list asks of `research/recovery.md`.
 
+## Phase 9, 2026-11-25 (in progress)
+- `R CMD check` on a clone at `55aad49`: 0 errors, 0 warnings, 0 notes, 20 minutes 17 seconds beside the mutation table. `pkgdown::check_pkgdown()` clean. Lints by file, linter and line against `origin/main`: 8 on both, none new. The alignment check's planted cases: 104 of 104 as expected.
+- Round 4, one reviewer at `55aad49`, on what was written after the long runs: 12 findings, 4 of them wrong statements (three bare line references in the alignment file's prose, missed by the renumbering because the check does not hold prose; `long_weak`'s site detection typed as 0.836 where it is 0.837; a caption saying DNA is in 60% of samples at a site that holds the species, untrue where DNA is carried in; "within 8.8e-9" where the fit is also up to 3.6e-7 above). The rest: sentences whose guard held less than they said, bounds rounded the wrong way, a header that said one cell changed, a lost antecedent. Fixed in the next commit, the article's five new guards shown red.
+

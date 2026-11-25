@@ -236,9 +236,9 @@ is flat in some direction means the data cannot settle the parameter (BDA3 ch. 4
 *What peek does.* Two starts, unmarked's default and one from the share of sites with a
 detection and the detection rate at those sites; the default's fit is kept unless the other's
 log-likelihood is more than `0.001` higher, and a start that errors is dropped
-(`R/pk_fit_occupancy.R:362`, `:337`). Then three checks: the optimiser's own code, the smallest
+(`R/pk_fit_occupancy.R:362`, `:330`). Then three checks: the optimiser's own code, the smallest
 eigenvalue of the Hessian against `1e-6`, and no standard error missing
-(`R/pk_diag_convergence.R:48`, `:35`, `:46`). Three counts say whether the data can inform
+(`R/pk_diag_convergence.R:48`, `:39`, `:50`). Three counts say whether the data can inform
 the estimates at all (`R/pk_fit_occupancy.R:459`).
 
 *Where it stands.* **Aligned**, and the pattern's own history is the book's point made by

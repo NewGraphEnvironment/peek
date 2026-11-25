@@ -1,6 +1,6 @@
-bayesian_alignment_check 2026-11-25T20:13:26Z
-commit 34ba4bbb091ec83b8185c40181b64b8d49f24ec5; research/bayesian_alignment.md md5 8f558125f6c3905e53835de9e284a74f
-the working tree is NOT as committed:  M NEWS.md  M data-raw/bayesian_alignment_check.R  M research/bayesian_alignment.md  M research/recovery.md  M vignettes/multiscale.Rmd ?? data-raw/logs/bayesian_alignment/20261125_i68_bayesian_alignment_check.txt 
+bayesian_alignment_check 2026-11-25T20:44:55Z
+commit 55aad49dc6d621b5eb190f22f012793efd269cea; research/bayesian_alignment.md md5 eef0448e0774a9650ea97f530c508fa2
+the working tree is NOT as committed:  M NEWS.md  M data-raw/logs/recovery_run/README.md  M research/bayesian_alignment.md  M research/public.md  M research/recovery.md  M tests/testthat/test-pk_fit_multiscale.R  M vignettes/multiscale.Rmd ?? planning/active/review-round4.md 
 R version 4.5.2 (2025-10-31); pdftotext version 26.08.0
 ok   line 84 mcelreath2020StatisticalRethinking p. 44
 ok   line 89 mcelreath2020StatisticalRethinking p. 44
