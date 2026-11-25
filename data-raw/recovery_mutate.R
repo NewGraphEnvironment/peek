@@ -4853,12 +4853,13 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
-    id = "wi-fill-short", what = "a line cut short padded and read as a row",
+    id = "wi-short-line", what = "a line cut short read, both guards on it (field count, fill = FALSE) removed",
     file = "R/records-wi.R",
-    edits = list(c(
-      "stringsAsFactors = FALSE, encoding = \"UTF-8\", fill = FALSE",
-      "stringsAsFactors = FALSE, encoding = \"UTF-8\", fill = TRUE"
-    )),
+    edits = list(
+      c("stringsAsFactors = FALSE, encoding = \"UTF-8\", fill = FALSE",
+        "stringsAsFactors = FALSE, encoding = \"UTF-8\", fill = TRUE"),
+      c("  if (any(n_fields != fields(head_text))) {\n", "  if (FALSE) {\n")
+    ),
     tests = "pk_records_wi"
   ),
   list(
