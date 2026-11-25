@@ -59,3 +59,25 @@
   `records-readers-missing` and `wi-initial-kept` rerun after the wrap: 2 of 2 noticed.
 - Alignment check: PASS (`data-raw/logs/bayesian_alignment/20261125_i25_*`).
 - `/code-check branch` round 1 spawned 15:20:50 UTC.
+
+## Code-check, 2026-11-25 (five rounds, ended on an enumeration)
+- Round 1 (15:20 UTC): 2 bugs and 3 fragile spots, all fixed (names of spaces, an empty
+  fuzzed flag, fill = TRUE, orphan count, places with no coordinates).
+- Round 2 (15:30): 5. One was inside round 1's fix: fill = FALSE missed a file cut inside a
+  quoted field and a stray quote, both seen only as read.csv warnings. Plus the encoding of
+  a fixes data frame, the comparison reading the report side through the reader's helpers, no
+  deployments, and a truncated is_blank.
+- Round 3 (15:43): named the mechanism (a guard tests one representation of missing or
+  malformed, not the property). Enumerated 41 places; 7 unhandled. `wi_csv_read()` now tests
+  the property on the bytes: records split where the quotes balance, an RFC 4180 grammar per
+  record, the final newline supplied, every warning stopping, rows read equal to records.
+- Round 4 (15:59): 60 places; 6 unhandled, none seen in a bundle (UTF-8, the field count,
+  repeated names, hour 24, whole counts, any white space).
+- Round 5 (16:19): 75 places; 3 unhandled, one class (round 4's white-space fix reached one
+  of five tests), plus carriage-return line ends reaching a guard called unreachable.
+- Ended on the enumeration in review-enumeration.md. The mutation rows: 53 of 53 noticed
+  (`data-raw/logs/recovery_run/20261125_i25_recovery_mutate_wi.txt`).
+- Cost: six reviewer agents with the plan review, past the bound of five; rounds 2 to 5 each
+  found real defects in the CSV read.
+- The real bundles still read with the same counts; SIMDeer BC's read went from 43 s to 65 s
+  with the byte checks. The comparison logs were rerun at de188e6: no difference without a cause.

@@ -1,5 +1,5 @@
-records_wi_compare 2026-11-25T14:58:26Z dataset wi_simdeer_bc 
-peek at 89a31d7 
+records_wi_compare 2026-11-25T16:36:21Z dataset wi_simdeer_bc 
+peek at de188e6 
 deployments         sha256 e2cc52603f406f7d311b791f7fd1b65eb0b80536e6edc82ad22002e0614224e4  deployments.csv
 fixes               sha256 48c3ac4904dd1108f096812720f22a6514f3f0913b38fb3eb220dc0ad9a10460  wi_fixes.csv
 report_deployments  sha256 77788c21b828d2775251c1fd16083fd4602b7affa574102bb122a39275b0a761  deployments.csv
@@ -11,7 +11,7 @@ images              sha256 cddd199f7ba7970e12a7409874fe1309994d80ab362f8cb76ab5d
 images              sha256 a8e56334899d90e8f301b01fb420ae0ab953f669495a7509252292f2c30de5bf  images_4.csv
 images              sha256 ef1b0f606da1e7587b5d0de9df59ae03e2fd781551737ef3b4cc8503256d4719  images_5.csv
 
-reader: 594224 rows, 594222 detections, 618 deployments at 233 sites, in 42 s; fixes given: 17 
+reader: 594224 rows, 594222 detections, 618 deployments at 233 sites, in 65 s; fixes given: 17 
 report:  1332 units from 618 deployments; 2631671 pictures
 
 == 1. deployments
@@ -30,7 +30,7 @@ total effort: report 112650 camera dates; reader 112650 camera days
 
 == 4. detections
 report pictures: 2631671 ; blank: 1969398 ; given as blank (is_blank 1): 1969398 
-pictures not blank of a deployment the bundle lacks: 0 ; the reader's count: 0 
+pictures of a deployment the bundle lacks: 0 ; the reader's count: 0 
 pictures not blank: 662273 ; naming no taxon and no label: 0 ; the reader's count of those: 0 
 outside their deployment's start and end: 14637 ; the reader's count: 14637 
 rows repeating a taxon in a second of their deployment: 53414 ; the reader's count: 53414 
