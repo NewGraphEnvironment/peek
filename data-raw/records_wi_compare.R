@@ -47,8 +47,9 @@ sha <- function(p) as.character(openssl::sha256(file(p)))
 for (i in seq_along(f)) cat(sprintf("%-19s sha256 %s  %s\n", names(f)[i], sha(f[[i]]), basename(f[[i]])))
 for (p in images_files) cat(sprintf("%-19s sha256 %s  %s\n", "images", sha(p), basename(p)))
 
-fixes <- utils::read.csv(path_fixes, colClasses = "character", na.strings = character(), encoding = "UTF-8")
-fixes <- fixes[fixes$dataset == dataset, , drop = FALSE]
+fixes <- peek:::wi_csv_read(path_fixes)
+if (!"dataset" %in% names(fixes)) stop("the fixes file has no `dataset` column")
+fixes <- fixes[fixes$dataset %in% dataset, , drop = FALSE]
 t0 <- Sys.time()
 x <- pk_records_wi(dir_bundle, survey = dataset, fixes = fixes)
 cat("\nreader:", nrow(x), "rows,", sum(x$detected == 1), "detections,", length(unique(x$visit)), "deployments at",

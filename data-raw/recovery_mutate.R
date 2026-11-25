@@ -4613,7 +4613,7 @@ mutations <- list(
     id = "wi-image-key-id", what = "pictures with no image id taken for one image",
     file = "R/pk_records_wi.R",
     edits = list(c(
-      "ifelse(!is.na(det$filename), paste0(\"file:\", det$filename), paste0(\"row:\", seq_len(nrow(det)))))",
+      "ifelse(usable(det$filename), paste0(\"file:\", det$filename), paste0(\"row:\", seq_len(nrow(det)))))",
       "\"id:NA\")"
     )),
     tests = "pk_records_wi"
@@ -4820,8 +4820,8 @@ mutations <- list(
     id = "wi-csv-literal-na", what = "a literal \"NA\" in a bundle's text read as missing",
     file = "R/records-wi.R",
     edits = list(c(
-      "f, colClasses = \"character\", na.strings = \"\", check.names = FALSE,",
-      "f, colClasses = \"character\", na.strings = c(\"\", \"NA\"), check.names = FALSE,"
+      "src, colClasses = \"character\", na.strings = \"\", check.names = FALSE,",
+      "src, colClasses = \"character\", na.strings = c(\"\", \"NA\"), check.names = FALSE,"
     )),
     tests = "pk_records_wi"
   ),
@@ -4889,20 +4889,11 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
-    id = "wi-warning-unended", what = "the incomplete-final-line warning muffled whatever the file's last byte",
-    file = "R/records-wi.R",
-    edits = list(c(
-      "if (unended && grepl(\"incomplete final line\", conditionMessage(w), fixed = TRUE)) {",
-      "if (grepl(\"incomplete final line\", conditionMessage(w), fixed = TRUE)) {"
-    )),
-    tests = "pk_records_wi"
-  ),
-  list(
     id = "wi-warning-passed", what = "a warning from read.csv let through",
     file = "R/records-wi.R",
     edits = list(c(
-      "        stop(conditionMessage(w), call. = FALSE)\n",
-      "        invisible(NULL)\n"
+      "      warning = function(w) stop(conditionMessage(w), call. = FALSE)",
+      "      warning = function(w) invokeRestart(\"muffleWarning\")"
     )),
     tests = "pk_records_wi"
   ),
@@ -4930,6 +4921,51 @@ mutations <- list(
     edits = list(c(
       "  if (!nrow(dep)) wi_abort(",
       "  if (FALSE) wi_abort("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-shape", what = "a record with a stray quote read",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (!all(shape)) {\n",
+      "  if (FALSE) {\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-count", what = "rows read.csv skipped left uncounted",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (nrow(out) != n_records - 1L) bad(",
+      "  if (FALSE) bad("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-key-usable", what = "an image id of spaces or the text NA taken as an id",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "  usable <- function(v) !is.na(v) & !trimws(v) %in% c(\"\", \"NA\")\n",
+      "  usable <- function(v) !is.na(v)\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fix-empty-to", what = "a fix's empty to written as empty text",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "    to <- if (nzchar(trimws(fx$to))) fx$to else NA_character_\n",
+      "    to <- fx$to\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fixes-csv", what = "the fixes file read without the bundle's check",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "    fixes <- wi_csv_read(fixes)\n",
+      "    fixes <- utils::read.csv(fixes, colClasses = \"character\", na.strings = character())\n"
     )),
     tests = "pk_records_wi"
   ),

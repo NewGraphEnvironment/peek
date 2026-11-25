@@ -619,3 +619,85 @@ test_that("a fixes data frame read by base read.csv(), with text of unknown enco
   x <- read_wi(fixes = fx)
   expect_identical(unique(x$site[x$visit %in% c("d1", "d4")]), "\u00c1rbol")
 })
+
+# Every file of a bundle written without its final newline, as the platform writes them.
+unend <- function(d) {
+  for (f in list.files(d, full.names = TRUE)) {
+    b <- readBin(f, "raw", n = file.size(f))
+    writeBin(b[-length(b)], f)
+  }
+}
+
+test_that("a bundle whose files end without a newline reads as one whose files have it", {
+  expect_identical(wi_plain(read_wi(after = unend)), wi_plain(read_wi()))
+  expect_identical(wi_plain(read_wi(split = 2L, after = unend)), wi_plain(read_wi()))
+})
+
+test_that("a stray quote stops the read wherever it sits, and two of them cannot pair", {
+  stray <- function(id, to) {
+    function(d) {
+      f <- file.path(d, "images.csv")
+      l <- readLines(f)
+      for (k in seq_along(id)) {
+        i <- grep(paste0('"', id[k], '.JPG"'), l, fixed = TRUE)
+        stopifnot(length(i) == 1)
+        l[i] <- sub(paste0('"', id[k], '.JPG"'), to[k], l[i], fixed = TRUE)
+      }
+      writeLines(l, f)
+    }
+  }
+  named <- function(x) {
+    x$images$filename <- paste0(x$images$image_id, ".JPG")
+    x$images$filename[4] <- "i3b.JPG"
+    x
+  }
+  # in an unended file, in the first data row
+  expect_error(read_wi(named, after = function(d) {
+    stray("i1", 'IMG"1.JPG')(d)
+    unend(d)
+  }), "could not be read")
+  # two on different rows, which read.csv pairs into one field, swallowing the rows between
+  expect_error(read_wi(named, after = stray(c("i5", "i8"), c('IMG"5.JPG', 'IMG"8.JPG'))), "could not be read")
+  # the same two, in quoted fields
+  expect_error(read_wi(named, after = stray(c("i5", "i8"), c('"IMG"5.JPG"', '"IMG"8.JPG"'))), "could not be read")
+  # a quote doubled inside a quoted field is text
+  x <- read_wi(function(x) {
+    x$images$individual_animal_notes[1] <- 'a "quoted" note, with a comma'
+    x
+  }, after = unend)
+  expect_identical(wi_plain(x), wi_plain(read_wi()))
+})
+
+test_that("the fixes file is read as the bundle is, and a stray quote in it stops", {
+  f <- tempfile(fileext = ".csv")
+  writeLines(c("deployment_id,field,from,to,reason", "d3,drop,,,moved 5\" north", "d4,placename,P1,P4,r"), f)
+  expect_error(read_wi(fixes = f), "could not be read")
+})
+
+test_that("an image id of spaces, or the text NA, is no id", {
+  x <- read_wi(function(x) {
+    x$images$image_id[1:2] <- c(" ", "NA")
+    x$images$filename[1:2] <- c("a.JPG", "b.JPG")
+    x
+  })
+  # two files of one second: the larger, not the sum
+  expect_identical(x$count[x$taxon %in% "Tapirus bairdii"], 2)
+})
+
+test_that("a fix with an empty to clears the value, as an empty field in the bundle does", {
+  x <- read_wi(fixes = wi_fixes(
+    c("d2", "longitude", "-84.02", "", "r"), c("d2", "feature_type", "Road dirt", "", "r")
+  ))
+  dep <- attr(x, "deployments")
+  expect_true(is.na(dep$longitude[dep$deployment_id == "d2"]))
+  expect_true(is.na(dep$feature_type[dep$deployment_id == "d2"]))
+  expect_identical(wi_check(x, "coord_missing")$n, 1)
+})
+
+test_that("a blank line in the middle of a file, which read.csv skips, stops the read", {
+  expect_error(read_wi(after = function(d) {
+    f <- file.path(d, "images.csv")
+    l <- readLines(f)
+    writeLines(append(l, "", after = 4), f)
+  }), "rows read from")
+})

@@ -94,37 +94,58 @@ wi_fix_fields <- c("start_date", "end_date", "placename", "longitude", "latitude
 # Stop with one message, naming the bundle.
 wi_abort <- function(...) chk::abort_chk(..., tidy = FALSE)
 
-# A bundle CSV, every field as text, an empty field `NA` and a literal "NA" text. A file that
-# read.csv cannot read cleanly stops the read: a line with fewer fields than the header (a
-# download or unzip cut short, where read.csv's default pads it with `NA`), a file cut inside a
-# quoted field, a stray quote that swallows the rows after it. Each raises an error or a
-# warning, and every warning stops the read but one: the bundles' small tables end without a
-# newline, and read.csv warns of an incomplete final line, which is muffled only where the
-# file's last byte is indeed not a newline (a stray quote raises the same words).
+# A bundle CSV, every field as text, an empty field `NA` and a literal "NA" text. The read
+# stops unless every line of the file is accounted for as a record, a property tested on the
+# file's own bytes before read.csv sees them, not on what read.csv says: a stray quote can
+# swallow the rows after it, or pair with another to swallow the rows between, with no warning,
+# and a file cut short can be padded into a row. So the text is cut into records where its
+# quotes balance, each record must be fields that are either unquoted with no quote in them or
+# quoted with any quote inside doubled, and read.csv must return one row for each record after
+# the header. The bundles end without a newline, which is supplied before parsing; any warning
+# read.csv still raises then stops the read, with no message text matched (R translates them).
 wi_csv_read <- function(f) {
   if (!file.exists(f)) wi_abort("The bundle has no ", basename(f), ": ", f, ".")
+  bad <- function(why) wi_abort("The bundle's ", basename(f), " could not be read: ", why, ".")
   size <- file.size(f)
-  con <- file(f, "rb")
-  if (size > 1) seek(con, size - 1L)
-  last <- readBin(con, "raw", n = 1L)
-  close(con)
-  unended <- !identical(last, as.raw(10L))
+  bytes <- readBin(f, "raw", n = size)
+  src <- f
+  if (length(bytes) && bytes[length(bytes)] != as.raw(10L)) {
+    bytes <- c(bytes, as.raw(10L))
+    src <- tempfile(fileext = ".csv")
+    on.exit(unlink(src), add = TRUE)
+    writeBin(bytes, src)
+  }
+  text <- rawToChar(bytes)
+  lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
+  lines <- sub("\r$", "", lines, useBytes = TRUE)
+  if (!length(lines)) bad("it is empty")
+  quotes <- nchar(lines, type = "bytes") - nchar(gsub("\"", "", lines, fixed = TRUE, useBytes = TRUE), type = "bytes")
+  # a record runs on while its quotes are unbalanced; one still open at the end of the file
+  # fails the shape below, as a stray quote does
+  open <- cumsum(quotes) %% 2 == 1
+  record <- cumsum(c(1L, !open[-length(open)]))
+  multi <- duplicated(record) | duplicated(record, fromLast = TRUE)
+  rec_text <- lines[!multi]
+  if (any(multi)) rec_text <- c(rec_text, vapply(split(lines[multi], record[multi]), paste, "", collapse = "\n"))
+  field <- "(?:[^\",]*|\"(?:[^\"]|\"\")*\")"
+  shape <- grepl(paste0("^", field, "(?:,", field, ")*$"), rec_text, perl = TRUE, useBytes = TRUE)
+  if (!all(shape)) {
+    bad(paste0(sum(!shape), " records hold a quote that is neither around a field nor doubled inside one"))
+  }
+  rm(text, bytes)
   out <- tryCatch(
     withCallingHandlers(
       utils::read.csv(
-        f, colClasses = "character", na.strings = "", check.names = FALSE, comment.char = "",
+        src, colClasses = "character", na.strings = "", check.names = FALSE, comment.char = "",
         stringsAsFactors = FALSE, encoding = "UTF-8", fill = FALSE
       ),
-      warning = function(w) {
-        if (unended && grepl("incomplete final line", conditionMessage(w), fixed = TRUE)) {
-          invokeRestart("muffleWarning")
-        }
-        stop(conditionMessage(w), call. = FALSE)
-      }
+      warning = function(w) stop(conditionMessage(w), call. = FALSE)
     ),
     error = function(e) e
   )
-  if (inherits(out, "error")) wi_abort("The bundle's ", basename(f), " could not be read: ", conditionMessage(out))
+  if (inherits(out, "error")) bad(conditionMessage(out))
+  n_records <- max(record)
+  if (nrow(out) != n_records - 1L) bad(paste(nrow(out), "rows read from", n_records - 1L, "records"))
   out
 }
 
@@ -282,8 +303,7 @@ wi_fixes_read <- function(fixes) {
   if (is.character(fixes)) {
     chk::chk_string(fixes, x_name = "`fixes`")
     if (!file.exists(fixes)) wi_abort("`fixes` names no file: ", fixes, ".")
-    fixes <- utils::read.csv(fixes, colClasses = "character", na.strings = character(), encoding = "UTF-8",
-                             fill = FALSE, stringsAsFactors = FALSE)
+    fixes <- wi_csv_read(fixes)
   }
   if (!is.data.frame(fixes)) wi_abort("`fixes` must be a data frame, the path to a CSV, or NULL.")
   need <- c("deployment_id", "field", "from", "to", "reason")
@@ -328,8 +348,10 @@ wi_fixes_apply <- function(b, fixes) {
         "' as the fix says."
       )
     }
-    if (fx$field %in% c("longitude", "latitude")) wi_num(fx$to, paste("`fixes`", fx$field))
-    dep[[fx$field]][k] <- fx$to
+    # an empty `to` clears the value, as an empty field in the bundle is missing
+    to <- if (nzchar(trimws(fx$to))) fx$to else NA_character_
+    if (fx$field %in% c("longitude", "latitude")) wi_num(to, paste("`fixes`", fx$field))
+    dep[[fx$field]][k] <- to
   }
   # a place name fixed to nothing is no place name, as one written as spaces is
   dep$placename <- wi_trim(dep$placename)

@@ -184,8 +184,10 @@ wi_second_merge <- function(det) {
   t <- as.numeric(det$timestamp)
   second <- paste(det$deployment_id, det$taxon, format(t, scientific = FALSE), sep = "\002")
   # an image is its id, else its file (the bundles leave many ids empty), else its own row
-  key <- ifelse(!is.na(det$image_id), paste0("id:", det$image_id),
-                ifelse(!is.na(det$filename), paste0("file:", det$filename), paste0("row:", seq_len(nrow(det)))))
+  # (an id of spaces, or the text "NA" the reader keeps, is no id)
+  usable <- function(v) !is.na(v) & !trimws(v) %in% c("", "NA")
+  key <- ifelse(usable(det$image_id), paste0("id:", det$image_id),
+                ifelse(usable(det$filename), paste0("file:", det$filename), paste0("row:", seq_len(nrow(det)))))
   image <- paste(second, key, sep = "\002")
   per_image <- tapply(det$number_of_objects, image, sum_known)
   img_second <- second[match(names(per_image), image)]
