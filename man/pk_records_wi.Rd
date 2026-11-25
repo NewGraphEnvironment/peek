@@ -69,7 +69,8 @@ its header, a header that repeats a column, lines ended by a carriage return alo
 byte, text that is not UTF-8); image files split as
 \code{images_0.csv}, \code{images_1.csv}, ... that do not share one header, skip a number, or sit
 beside an \code{images.csv}; a column the reader reads that is missing; a filled date, number or
-flag that does not parse, or a count that is not a whole number; an \code{is_blank} that disagrees with the label; a \code{class} that is
+flag that does not parse, or a count that is not a whole number; an \code{is_blank} that
+disagrees with the label; a \code{class} that is
 neither a taxon nor one of the model's codes; a repeated \code{deployment_id}; no deployment at
 all; a deployment with no start or end, or ending before it starts; a deployment with no
 place name whose \code{deployment_id} is another deployment's place name; and a fix that does not

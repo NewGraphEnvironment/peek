@@ -61,11 +61,11 @@ wi_checks <- function(b, rec) {
   # a named place: not fuzzed, with a place name; its coordinates are checked where it has both
   named <- dep$fuzzed %in% FALSE & !is.na(dep$placename)
   located <- named & !is.na(dep$longitude) & !is.na(dep$latitude)
+  unplaced <- dep$deployment_id[named & !located]
   add("coord_missing", "coordinates", "deployments at a named place with no longitude or latitude",
-      paste0(sum(named & !located), " of ", sum(named),
-             if (any(named & !located)) paste0(": ", paste(utils::head(dep$deployment_id[named & !located], 5),
-                                                          collapse = ", ")) else ""),
-      seen(sum(named & !located)), sum(named & !located))
+      paste0(length(unplaced), " of ", sum(named),
+             if (length(unplaced)) paste0(": ", paste(utils::head(unplaced, 5), collapse = ", ")) else ""),
+      seen(length(unplaced)), length(unplaced))
   n <- dep[located, , drop = FALSE]
   key <- paste(format(n$longitude, digits = 15), format(n$latitude, digits = 15))
   pts <- tapply(key, n$placename, function(x) length(unique(x)))

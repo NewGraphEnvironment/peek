@@ -45,7 +45,8 @@
 #' byte, text that is not UTF-8); image files split as
 #' `images_0.csv`, `images_1.csv`, ... that do not share one header, skip a number, or sit
 #' beside an `images.csv`; a column the reader reads that is missing; a filled date, number or
-#' flag that does not parse, or a count that is not a whole number; an `is_blank` that disagrees with the label; a `class` that is
+#' flag that does not parse, or a count that is not a whole number; an `is_blank` that
+#' disagrees with the label; a `class` that is
 #' neither a taxon nor one of the model's codes; a repeated `deployment_id`; no deployment at
 #' all; a deployment with no start or end, or ending before it starts; a deployment with no
 #' place name whose `deployment_id` is another deployment's place name; and a fix that does not
