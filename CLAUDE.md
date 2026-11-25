@@ -399,6 +399,26 @@ What peek#26 added (2026-11-25, the first reader):
   Passes are numbered across a visit's methods, and some visits give each pass its own method,
   so "a pass numbered 3" is not "three passes of one method".
 
+What peek#25 added (2026-11-25, the second reader):
+
+- **A reader of a CSV tests that every line is a record, on the file's bytes, not what
+  read.csv says.** Five review rounds found one mechanism: each guard tested one form of
+  "missing" or "malformed" (an empty field, an error, one warning's English text, an
+  `as.integer()`). A stray quote swallows rows with no warning, and two of them pair across
+  lines. `wi_csv_read()` (`R/records-wi.R`) cuts records where quotes balance and holds each
+  to the field grammar and the header's field count. It supplies the missing final newline,
+  stops on every warning, and requires rows read to equal records. The Wildlife Insights
+  bundles quote only where needed and end without a newline.
+- **One pattern for "white space alone".** A no-break-space fix reached the trim and missed
+  four other tests of an empty name, id, reason or fix. They now share `wi_space`.
+- **Measure the source before the gate's questions.** Counting the real bundles before
+  asking turned two vague questions into numbered ones: how many pictures fall outside a
+  deployment, and how many repeat a taxon in a second. It also found the second question,
+  which the issue had not asked.
+- **A test plants its defect, and a mutation row proves it did.** Three tests, one each for
+  the genus initial, a stray quote and an encoding, planted nothing their guard catches, and
+  passed. Only an unnoticed row showed it.
+
 ### Size a plan to one reviewable pull request
 
 When an issue lists several independent deliverables, propose the split at the plan gate: the
