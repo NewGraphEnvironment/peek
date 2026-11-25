@@ -1,0 +1,13 @@
+# DEPENDENCIES_ONLY=knowledge DEPENDENCIES_OUT=<scratch> Rscript data-raw/dependencies_measure.R (peek#26), at f3cb6d7 with knowledge added to the candidates
+# its log:
+dependencies_measure: 1 candidates, as of 2026-11-24, commits since 2025-11-24
+GitHub core requests remaining at start: 4197
+[1/1] knowledge
+  could not read coverage of NewGraphEnvironment/knowledge: HTTP 403 from https://api.codecov.io/api/v2/github/NewGraphEnvironment/repos/knowledge/
+wrote research/dependencies.csv: 1 rows, 59 columns, 0 on CRAN, 1 with a GitHub repo read
+sweep commits (a person's commit whose message is in >= 3 of the owner's candidate repos within 3 days), by the day each landed:
+  none
+GitHub core requests remaining at end: 4175
+# the row it wrote (not merged into research/dependencies.csv, which is measured on one day):
+"package","role","origin","measured_on","on_cran","cran_version","cran_published","cran_checks","cran_flavors","downloads_year","revdeps_strong","licence","needs_compilation","system_requirements","linking_to","deps_installed","deps_unresolved","system_requirements_deps","repo_named","gh_found","repo","visibility","cran_names_repo","repo_behind_cran","r_universe","r_universe_usedby","fork","archived","mirror","description_read","description_package","repo_version","repo_licence","repo_system_requirements","tree_read","has_src","test_files","has_news","coverage_read","coverage_pct","coverage_stamp","releases","release_latest","tags","last_push","commits_read","owner_commits_read","commits_people","commit_authors","commit_months","commits_bot","commits_sweep","response_read","outside_items","outside_answered","response_days_median","rule_untested","rule_out","needs_named"
+"knowledge","our own","issue","2026-11-24",FALSE,,,,,,,,,,,42,"crate","lubridate: A system with zoneinfo data (e.g. /usr/share/zoneinfo). On Windows the zoneinfo included with R is used. || stringi: ICU4C (>= 61, optional) || timechange: A system with zoneinfo data (e.g. /usr/share/zoneinfo). On Windows the zoneinfo included with R is used. || sf: GDAL (>= 2.0.1), GEOS (>= 3.4.0), PROJ (>= 4.8.0), sqlite3 || s2: cmake, OpenSSL >= 1.0.1, Abseil >= 20230802.0 || units: udunits-2","NewGraphEnvironment/knowledge",TRUE,"NewGraphEnvironment/knowledge","public",,,FALSE,,FALSE,FALSE,FALSE,TRUE,"knowledge","0.4.50","MIT + file LICENSE",,TRUE,FALSE,56,TRUE,FALSE,,,50,"2026-11-23",50,"2026-11-25",TRUE,TRUE,1634,2,5,43,0,TRUE,0,0,,"what crate would bring","","GDAL"

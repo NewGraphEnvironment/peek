@@ -265,9 +265,10 @@ recovery_fingerprint <- function(model, reps = 20, seed = 1) {
 }
 
 # The source files a model's recovery results depend on, by model, relative to the package
-# root. A file under R/ belongs to some model's list or to `recovery_sources_none`, and
-# `tests/testthat/test-recovery-bundle.R` fails on one that is in neither, so a new file is a
-# decision and not an oversight.
+# root. A file under R/ belongs to some model's list, to `recovery_sources_none`, or, for a
+# reader, to `records_readers` (R/records-columns.R, which no digest reads), and
+# `tests/testthat/test-recovery-bundle.R` fails on one that is in none of them, so a new file
+# is a decision and not an oversight.
 recovery_sources <- list(
   occupancy = c(
     "R/utils.R", "R/fit-object.R", "R/pk_sim_occupancy.R", "R/pk_fit_occupancy.R", "R/pk_diag_convergence.R",

@@ -1,11 +1,13 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16 · **Issues:** #2 · **Produced by:** the reading scripts in peeking at
-`9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`, `fdis_passes.R`, `fdis_functions.R`,
-`goby_occupancy.R`, `pike_occupancy.R`, `andreafsky_to_wi.R`), read for the columns each one
-builds; no reader exists in peek yet, so each mapping is on paper · **Status:** columns settled
-at #2's plan gate (owner, 2026-11-16); the mappings are confirmed or corrected by each
-reader's issue.
+**Verified:** 2026-11-16; electrofishing 2026-11-25 (#26) · **Issues:** #2, #26 · **Produced
+by:** the reading scripts in peeking at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
+`fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
+`andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
+`pk_records_fdis()` and `data-raw/records_fdis_compare.R` (log
+`data-raw/logs/records_fdis_compare/20261125_i26_*`) · **Status:** columns settled at #2's plan
+gate (owner, 2026-11-16). Electrofishing is read by `pk_records_fdis()`; the other mappings are
+on paper until each reader's issue confirms or corrects them.
 
 ## What a row is
 
@@ -75,21 +77,42 @@ A camera swapped at one place is two visits at one site. Visits for a history ar
 
 ### Electrofishing passes
 
+Read by `pk_records_fdis()` (#26) from the files knowledge writes from the provincial export
+(`fdis_passes.csv`, `fdis_pass_catch.csv`, `fdis_sites.csv` and its species-code table), not
+from the export itself: knowledge keeps one parser of it.
+
 | column | from |
 |---|---|
 | `survey` | the dataset's name |
-| `site` | the visit's UTM point |
+| `site` | the visit's UTM point, written in full as `zone_easting_northing`; a visit knowledge flags `flag_no_utm` is its own site, named by its site visit |
 | `visit` | the site visit (the first three parts of the export's `KEY`) |
-| `replicate` | the pass, numbered by method then haul |
-| `start`, `end` | the pass date, both |
-| `effort`, `effort_unit` | fishing time, in `s`; fished length and area ride as extra columns |
+| `replicate` | the pass, numbered by method then haul (knowledge's `pass_index`) |
+| `start`, `end` | the pass date at midnight UTC, both; `NA` where knowledge flags `flag_junk_date` |
+| `effort`, `effort_unit` | fishing time, in `s`; fished length, width and area ride as extra columns, read from knowledge's text by R (an area can land one unit in its last binary digit off) |
 | `time` | `NA` |
 | `taxon` | the species code |
 | `detected` | 1 caught, 0 absent, `NA` where another code on the pass hides the species |
-| `count` | the number caught |
+| `count` | the number caught, `NA` where the count was a sentinel |
 
 A pass where only "no fish caught" is recorded is one no-taxon row with 0. A pass with no
-catch record, or in a visit whose catch is unknown, is one no-taxon row with `NA`.
+catch record, or in a visit whose catch is unknown, is one no-taxon row with `NA`: in
+knowledge's files every pass of a visit whose catch is unknown already has no catch record.
+Which species a code hides is knowledge's rule (`knw_fdis_species()`, run on each pass, with no
+pooling of Dolly Varden into bull trout), and its code table blocks absences only for the
+species knowledge models. A width recorded as 0 is kept as 0, with an area of 0, as knowledge
+keeps it.
+
+Against peeking's own pass tables on the Elk River group (2,930 passes), the reader agrees on
+every pass's replicate, site, date, fishing time and length, on every pass's status, on every
+catch by pass and code, and on every row it writes for WCT, BT, EB and MW where a code hid them,
+once peeking's overlay for EB and MW is applied to the code table. Four differences have
+causes: one visit knowledge's newer placement leaves outside the group (its one pass and catch
+are peeking's alone in that cut); 143 areas one unit apart in their last binary digit, where R's own reading of knowledge's
+17-digit text lands one unit off (it does on 1,323 of the province's 52,672 areas); two passes
+peeking calls `unknown` where the reader writes no record, which says the same; and, without
+the overlay, 15 rows for EB and MW that peeking writes and the reader does not (owner,
+2026-11-24: that rule goes to knowledge's code table). The whole province reads with no
+refusal: 61,388 passes in 51,587 visits at 41,691 sites.
 
 A removal fit reads these with `pk_history_build(x, taxon, visit = "replicate", count = TRUE)`
 (#12): one row per site and visit, one column per pass, each cell the `count` of the taxon,

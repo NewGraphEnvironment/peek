@@ -27,8 +27,9 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   iNEXT's starts above them wherever its estimate adds species, and sample coverage has no
   interval. The range of sizes it is held
   to was chosen by a rule the owner approved before its run.
-  peek#1 scaffolded the package and peek#7 set its names, families and boundary. The rest is
-  in this repo's open issues: the readers, report
+  peek#1 scaffolded the package and peek#7 set its names, families and boundary. The first
+  reader, `pk_records_fdis()` (peek#26), reads electrofishing passes from knowledge's per-pass
+  files. The rest is in this repo's open issues: the other readers, report
   outputs, and the platforms and standards it reads and writes.
 - **The pkgdown site is public while the repo is private** (owner, 2026-11-15, peek#3): the
   articles teach and let the owner check the models, and that outweighs a page at a URL nobody
@@ -71,8 +72,9 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 `pk_sim_removal()` (peek#12), `pk_fit_overlap()` and `pk_sim_overlap()` (peek#13),
 `pk_fit_richness()` and `pk_sim_richness()` (peek#14), and so do
 `pk_records_check()`, `pk_events_group()`, `pk_effort_tally()` and `pk_history_build()`
-(peek#2). `pk_records_read()` shows the shape: no reader is written yet, and each is named in
-its own issue.
+(peek#2). The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
+files knowledge writes. `pk_records_read()` in the table shows the shape; each other reader is
+named in its own issue.
 
 **The detection-record table** (peek#2): its columns are written once, in
 `R/records-columns.R`, and `research/records.md` holds what a row is and how each source
@@ -378,6 +380,23 @@ What peek#63 added (2026-11-25):
 - **`main` can move during the long runs**: fetch and merge it before writing their results,
   run any rows it added by id, and name the commit a copied script came from (`main`'s
   serial script at `4d14dbb`, not "`main`'s script").
+
+What peek#26 added (2026-11-25, the first reader):
+
+- **A new file under `R/` that no model's recovery reads goes in a list outside the digests.**
+  `recovery_sources_none` sits in `R/recovery.R`, which every model's digest reads, so a line
+  there costs every logged run; a reader goes in `records_readers` (`R/records-columns.R`), which
+  the bundle test reads beside it. A comment in `R/recovery.R` moves no digest.
+- **A reader is tested on empty input and on each value its source can write.** Two review rounds
+  found a scalar beside a zero-length column and an `ifelse()` returning logical at zero length;
+  knowledge's files restored through arrow write flags as `true`; `strptime()` read
+  `2010-08-01junk` as a date. Run the reader on a cut with no catch and a file with no rows.
+- **R's `as.numeric()` reads some 17-digit text one unit in the last place off**
+  (`as.numeric(sprintf("%.17g", 192 * 2.1)) == 192 * 2.1` is FALSE on R 4.5.2): measure a
+  difference in units, never with a tolerance named as if it were one.
+- **A count of a source's units is taken on the property, not a label that stands in for it.**
+  Passes are numbered across a visit's methods, and some visits give each pass its own method,
+  so "a pass numbered 3" is not "three passes of one method".
 
 ### Size a plan to one reviewable pull request
 

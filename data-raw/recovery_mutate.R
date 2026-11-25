@@ -29,7 +29,8 @@
 #
 # A later model adds its rows to `mutations`, as multi-scale occupancy (peek#11), removal
 # (peek#12), activity overlap (peek#13) and richness (peek#14) did. The rows for the detection-record table
-# and the steps after the read (peek#2) follow the models'.
+# and the steps after the read (peek#2) follow the models', and the electrofishing reader's (peek#26)
+# follow those.
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -4422,6 +4423,142 @@ mutations <- list(
   list(
     id = "history-end-instant", what = "a detection on the instant its unit ended lost", file = "R/pk_history_build.R",
     edits = list(c("  at <- pmin(at, last[ui[d]])\n", "")), tests = "pk_history_build"
+  ),
+  # ---- the electrofishing reader (peek#26)
+  list(
+    id = "fdis-no-record-zero", what = "a pass with no catch record read as no fish caught",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "detected = as.integer(ifelse(p$pass_status[empty] == \"nfc\", 0L, NA_integer_)),",
+      "detected = as.integer(ifelse(p$pass_status[empty] == \"nfc\", 0L, 0L)),"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-hidden-dropped", what = "a species a code hid left as an absence",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "hid <- d[d$status %in% \"blocked\", ]",
+      "hid <- d[FALSE, ]"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-pass-order", what = "passes not numbered by method, then haul, let through",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "want <- stats::ave(seq_along(o), p$site_visit[o], FUN = seq_along)",
+      "want <- p$pass_index[o]"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-utm-flag", what = "UTM numbers trusted over knowledge's flag that the point is unusable",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "point <- !sv$flag_no_utm & !is.na(sv$utm_zone)",
+      "point <- !is.na(sv$utm_zone)"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-effort-unit", what = "a unit of effort written beside no effort",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "effort_unit = as.character(ifelse(is.na(p$fishing_time_s), NA_character_, \"s\")),",
+      "effort_unit = \"s\","
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-sentinel-zero", what = "a catch of unknown size written as 0",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "count = pc$n_caught,",
+      "count = ifelse(is.na(pc$n_caught), 0, pc$n_caught),"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-junk-date", what = "a date knowledge flags as junk kept",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "day[sv$flag_junk_date] <- NA",
+      "day[FALSE] <- NA"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-taxa-caught", what = "the default taxa narrowed to the codes caught",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "taxa <- if (is.null(taxa)) fish_codes else unique(taxa)",
+      "taxa <- if (is.null(taxa)) unique(pc$species_code) else unique(taxa)"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-taxa-repeat", what = "a taxon named twice given two rows",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "taxa <- if (is.null(taxa)) fish_codes else unique(taxa)",
+      "taxa <- if (is.null(taxa)) fish_codes else taxa"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-flag-case", what = "a flag written in lower case refused",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "ok <- toupper(x[[col]]) %in% c(\"TRUE\", \"FALSE\")",
+      "ok <- x[[col]] %in% c(\"TRUE\", \"FALSE\")"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-utm-short", what = "a UTM part written as R prints it, not in full",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "fdis_number <- function(v) sprintf(\"%.15g\", v)",
+      "fdis_number <- function(v) as.character(v)"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-negative-time", what = "a negative fishing time let through",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "negative <- p$fishing_time_s < 0 & !is.na(p$fishing_time_s)",
+      "negative <- FALSE & !is.na(p$fishing_time_s)"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "fdis-no-knowledge", what = "the reader run without asking whether knowledge is installed",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "if (!fdis_knowledge_installed()) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_fdis"
+  ),
+  list(
+    id = "records-readers-missing", what = "a reader in no list of files outside the recovery sources",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "records_readers <- c(\"R/pk_records_fdis.R\")",
+      "records_readers <- character()"
+    )),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "fdis-catch-first-pass", what = "each catch put on its visit's first pass",
+    file = "R/pk_records_fdis.R",
+    edits = list(c(
+      "at <- match(pc$KEY, p$KEY)",
+      "at <- match(pc$site_visit, p$site_visit)"
+    )),
+    tests = "pk_records_fdis"
   )
 )
 

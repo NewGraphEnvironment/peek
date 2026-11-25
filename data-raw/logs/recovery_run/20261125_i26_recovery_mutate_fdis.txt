@@ -1,0 +1,122 @@
+recovery_mutate
+started 2026-11-25T14:10:54Z 
+commit 7d1e36ced4d2cce6528932ddaea6a7711d6efb58 
+ 15 mutations
+ 4 workers side by side, of 16 cores
+
+no mutation: 36 tests, 0 failed, 0 errors, 0 skipped  (2026-11-25T14:11:06Z)
+
+done 1 of 15: fdis-no-record-zero NOTICED, 3 failed, 0 errors of 12  (2026-11-25T14:11:09Z, 2 s)
+done 2 of 15: fdis-hidden-dropped NOTICED, 8 failed, 0 errors of 12  (2026-11-25T14:11:09Z, 2 s)
+done 3 of 15: fdis-pass-order NOTICED, 1 failed, 0 errors of 12  (2026-11-25T14:11:09Z, 2 s)
+done 4 of 15: fdis-utm-flag NOTICED, 1 failed, 0 errors of 12  (2026-11-25T14:11:11Z, 2 s)
+done 5 of 15: fdis-effort-unit NOTICED, 0 failed, 9 errors of 12  (2026-11-25T14:11:11Z, 2 s)
+done 6 of 15: fdis-sentinel-zero NOTICED, 1 failed, 1 errors of 12  (2026-11-25T14:11:11Z, 2 s)
+done 7 of 15: fdis-junk-date NOTICED, 1 failed, 1 errors of 12  (2026-11-25T14:11:13Z, 2 s)
+done 8 of 15: fdis-taxa-caught NOTICED, 4 failed, 0 errors of 12  (2026-11-25T14:11:13Z, 2 s)
+done 9 of 15: fdis-taxa-repeat NOTICED, 0 failed, 1 errors of 12  (2026-11-25T14:11:13Z, 2 s)
+done 10 of 15: fdis-flag-case NOTICED, 0 failed, 1 errors of 12  (2026-11-25T14:11:15Z, 2 s)
+done 11 of 15: fdis-utm-short NOTICED, 2 failed, 1 errors of 12  (2026-11-25T14:11:15Z, 2 s)
+done 12 of 15: fdis-negative-time NOTICED, 0 failed, 1 errors of 12  (2026-11-25T14:11:15Z, 2 s)
+done 13 of 15: fdis-no-knowledge NOTICED, 1 failed, 0 errors of 12  (2026-11-25T14:11:17Z, 2 s)
+done 14 of 15: fdis-catch-first-pass NOTICED, 0 failed, 9 errors of 12  (2026-11-25T14:11:17Z, 2 s)
+done 15 of 15: records-readers-missing NOTICED, 5 failed, 0 errors of 24  (2026-11-25T14:11:19Z, 12 s)
+
+fdis-no-record-zero    NOTICED   a pass with no catch record read as no fish caught
+   tests: pk_records_fdis; 3 failed, 0 errors of 12  (2026-11-25T14:11:09Z, 2 s)
+      red: test-pk_records_fdis.R: each pass says what it caught, what it could not assess, and nothing more
+      red: test-pk_records_fdis.R: an occupancy history keeps a hidden species unknown
+      red: test-pk_records_fdis.R: files with no catch, or no passes, still read
+fdis-hidden-dropped    NOTICED   a species a code hid left as an absence
+   tests: pk_records_fdis; 8 failed, 0 errors of 12  (2026-11-25T14:11:09Z, 2 s)
+      red: test-pk_records_fdis.R: each pass says what it caught, what it could not assess, and nothing more
+      red: test-pk_records_fdis.R: a code that could be bull trout hides it, and hides no Dolly Varden
+      red: test-pk_records_fdis.R: taxa names the species that get rows where a code hid them
+      red: test-pk_records_fdis.R: an occupancy history keeps a hidden species unknown
+fdis-pass-order        NOTICED   passes not numbered by method, then haul, let through
+   tests: pk_records_fdis; 1 failed, 0 errors of 12  (2026-11-25T14:11:09Z, 2 s)
+      red: test-pk_records_fdis.R: the files are refused, with the reason, where they are not knowledge's
+fdis-utm-flag          NOTICED   UTM numbers trusted over knowledge's flag that the point is unusable
+   tests: pk_records_fdis; 1 failed, 0 errors of 12  (2026-11-25T14:11:11Z, 2 s)
+      red: test-pk_records_fdis.R: a pass is a replicate of its site visit, at the visit's UTM point
+fdis-effort-unit       NOTICED   a unit of effort written beside no effort
+   tests: pk_records_fdis; 0 failed, 9 errors of 12  (2026-11-25T14:11:11Z, 2 s)
+      red: test-pk_records_fdis.R: each pass says what it caught, what it could not assess, and nothing more
+      red: test-pk_records_fdis.R: a pass is a replicate of its site visit, at the visit's UTM point
+      red: test-pk_records_fdis.R: the pass's date, fishing time and fished area carry over
+      red: test-pk_records_fdis.R: the table is a detection-record table, columns in order then the extra ones
+      red: test-pk_records_fdis.R: a code that could be bull trout hides it, and hides no Dolly Varden
+      red: test-pk_records_fdis.R: taxa names the species that get rows where a code hid them
+      red: test-pk_records_fdis.R: an occupancy history keeps a hidden species unknown
+      red: test-pk_records_fdis.R: files with no catch, or no passes, still read
+      red: test-pk_records_fdis.R: flags read in either case, as readr and arrow write them
+fdis-sentinel-zero     NOTICED   a catch of unknown size written as 0
+   tests: pk_records_fdis; 1 failed, 1 errors of 12  (2026-11-25T14:11:11Z, 2 s)
+      red: test-pk_records_fdis.R: each pass says what it caught, what it could not assess, and nothing more
+      red: test-pk_records_fdis.R: files with no catch, or no passes, still read
+fdis-junk-date         NOTICED   a date knowledge flags as junk kept
+   tests: pk_records_fdis; 1 failed, 1 errors of 12  (2026-11-25T14:11:13Z, 2 s)
+      red: test-pk_records_fdis.R: the pass's date, fishing time and fished area carry over
+      red: test-pk_records_fdis.R: files with no catch, or no passes, still read
+fdis-taxa-caught       NOTICED   the default taxa narrowed to the codes caught
+   tests: pk_records_fdis; 4 failed, 0 errors of 12  (2026-11-25T14:11:13Z, 2 s)
+      red: test-pk_records_fdis.R: each pass says what it caught, what it could not assess, and nothing more
+      red: test-pk_records_fdis.R: an occupancy history keeps a hidden species unknown
+fdis-taxa-repeat       NOTICED   a taxon named twice given two rows
+   tests: pk_records_fdis; 0 failed, 1 errors of 12  (2026-11-25T14:11:13Z, 2 s)
+      red: test-pk_records_fdis.R: taxa names the species that get rows where a code hid them
+fdis-flag-case         NOTICED   a flag written in lower case refused
+   tests: pk_records_fdis; 0 failed, 1 errors of 12  (2026-11-25T14:11:15Z, 2 s)
+      red: test-pk_records_fdis.R: flags read in either case, as readr and arrow write them
+fdis-utm-short         NOTICED   a UTM part written as R prints it, not in full
+   tests: pk_records_fdis; 2 failed, 1 errors of 12  (2026-11-25T14:11:15Z, 2 s)
+      red: test-pk_records_fdis.R: a pass is a replicate of its site visit, at the visit's UTM point
+      red: test-pk_records_fdis.R: an occupancy history keeps a hidden species unknown
+fdis-negative-time     NOTICED   a negative fishing time let through
+   tests: pk_records_fdis; 0 failed, 1 errors of 12  (2026-11-25T14:11:15Z, 2 s)
+      red: test-pk_records_fdis.R: the files are refused, with the reason, where they are not knowledge's
+fdis-no-knowledge      NOTICED   the reader run without asking whether knowledge is installed
+   tests: pk_records_fdis; 1 failed, 0 errors of 12  (2026-11-25T14:11:17Z, 2 s)
+      red: test-pk_records_fdis.R: without knowledge the reader says what to install
+records-readers-missing NOTICED   a reader in no list of files outside the recovery sources
+   tests: recovery-bundle; 5 failed, 0 errors of 24  (2026-11-25T14:11:19Z, 12 s)
+      red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the multiscale bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the removal bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the overlap bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the richness bundle was built from the code as it is now
+fdis-catch-first-pass  NOTICED   each catch put on its visit's first pass
+   tests: pk_records_fdis; 0 failed, 9 errors of 12  (2026-11-25T14:11:17Z, 2 s)
+      red: test-pk_records_fdis.R: each pass says what it caught, what it could not assess, and nothing more
+      red: test-pk_records_fdis.R: a pass is a replicate of its site visit, at the visit's UTM point
+      red: test-pk_records_fdis.R: the pass's date, fishing time and fished area carry over
+      red: test-pk_records_fdis.R: the table is a detection-record table, columns in order then the extra ones
+      red: test-pk_records_fdis.R: a code that could be bull trout hides it, and hides no Dolly Varden
+      red: test-pk_records_fdis.R: taxa names the species that get rows where a code hid them
+      red: test-pk_records_fdis.R: a removal history and its fit read the passes as they were written
+      red: test-pk_records_fdis.R: an occupancy history keeps a hidden species unknown
+      red: test-pk_records_fdis.R: flags read in either case, as readr and arrow write them
+
+15 of 15 mutations noticed
+
+17 of 36 tests turned red under at least one mutation; 19 under none:
+   test-recovery-bundle.R: the code digest moves with the code and with nothing else
+   test-recovery-bundle.R: the interval bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the interval bundle's choice is of its own table, and the package's interval is that choice
+   test-recovery-bundle.R: the multiscale bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the multiscale bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the occupancy bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the overlap bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the overlap bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the range bundle was built from the richness estimate and its script as they are now
+   test-recovery-bundle.R: the range bundle's choice is of its own rows, and the package's rule is that choice
+   test-recovery-bundle.R: the removal bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the removal bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the richness bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the richness bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the samples bundle was built from the multi-scale fit and its script as they are now
+   test-recovery-bundle.R: the samples bundle's rule and bar are the package's, and its margins and verdicts are of its numbers
+   test-recovery-bundle.R: the smoothing bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the smoothing bundle's choice is of its own rows, and the package's smoothing and floor are that choice
+finished 2026-11-25T14:11:19Z

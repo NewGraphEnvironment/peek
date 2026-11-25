@@ -15,6 +15,10 @@ candidates, with the row the script then wrote and what the rule and the tables 
 `yyyymmdd_dependencies_rule_mutate_rule.txt` is the output of `data-raw/dependencies_rule_mutate.py`:
 how many defects, restored one at a time in a copy of the rule, its check noticed.
 
+`yyyymmdd_i<N>_dependencies_measure_<package>.txt` is one candidate measured alone
+(`DEPENDENCIES_ONLY`) on a feature branch, with the row it wrote: kept out of
+`research/dependencies.csv`, whose rows are measured on one day, until the next full survey.
+
 Naming: `yyyymmdd_dependencies_measure_candidates.txt`,
 `yyyymmdd_dependencies_fail_check_three-candidates.txt` and
-`yyyymmdd_dependencies_rule_mutate_rule.txt`, from 2026-11-15.
+`yyyymmdd_dependencies_rule_mutate_rule.txt`, from 2026-11-15; `yyyymmdd_i<N>_dependencies_measure_<package>.txt` from 2026-11-24.

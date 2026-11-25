@@ -236,8 +236,9 @@ several water samples at a site and several PCR replicates of each, keeps them a
 
 ## What does it not do?
 
-- **It does not read files.** The table is the starting point: peek has no reader for a
-  camera-trap platform, electrofishing records or eDNA results.
+- **It reads one source so far.** `pk_records_fdis()` reads electrofishing passes from the
+  files the knowledge package writes from the provincial electrofishing export. A camera-trap
+  platform and eDNA results have no reader yet, and for them the table is the starting point.
 - **It does not guess a zero.** A unit in the table was surveyed, and a taxon it does not
   name was not detected there. Where a survey could not have recorded a species (an assay
   not run, a catch too mixed to tell), the table needs a row for that species with `detected`
@@ -245,5 +246,6 @@ several water samples at a site and several PCR replicates of each, keeps them a
 - **A visit of days counts any part of a period.** A camera set two days before a period
   ends has a first visit of two days, and it is a visit like the others. The days
   `pk_effort_tally(by = "day")` gives, added up over a period, show how much looking it holds.
-- **Two history shapes.** Sites by visits, for occupancy, and sites by visits by replicates,
-  for multi-scale occupancy. It does not build counts by pass or detection times.
+- **Two history shapes.** Sites by visits, for occupancy (or the catch on each pass, with
+  `count = TRUE`, for a removal fit), and sites by visits by replicates, for multi-scale
+  occupancy. It does not build detection times.

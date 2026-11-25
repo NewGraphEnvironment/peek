@@ -13,8 +13,11 @@ for (model in models) {
     path <- file.path(root, "inst", "vignette-data", paste0("recovery_", model, ".rds"))
     expect_true(file.exists(path))
     bundle <- readRDS(path)
-    # every file under R/ is in a model's list of sources, or in the list of those in none
-    listed <- c(unlist(peek:::recovery_sources, use.names = FALSE), peek:::recovery_sources_none)
+    # every file under R/ is in a model's list of sources, or in the list of those in none, or
+    # is a reader (`records_readers`, kept outside every digest, so a new reader moves none)
+    listed <- c(
+      unlist(peek:::recovery_sources, use.names = FALSE), peek:::recovery_sources_none, peek:::records_readers
+    )
     expect_setequal(file.path("R", list.files(file.path(root, "R"))), grep("^R/", listed, value = TRUE))
     # the digest reads code as this R deparses it, so it is compared under the R that built it
     skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")

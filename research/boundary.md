@@ -4,7 +4,8 @@
 **Produced by:** each tool's `NAMESPACE` on its default branch, read through the GitHub API, and
 the `kind: tool` rows of soul's `ecosystem.yml` at `origin/main` · **Status:** settled at #7's
 plan gate. Question 5 below was settled at #3's gate (2026-11-15), and questions 1 and 2 at
-#2's (2026-11-16); questions 3 and 4 go to the gates of #4 and #5.
+#2's (2026-11-16); questions 3 and 4 go to the gates of #4 and #5. Question 1's reader was built
+in #26 (2026-11-25), whose gate also placed catch per length and the code overlay.
 
 ## One subject
 
@@ -84,19 +85,20 @@ peeking's `origin/main` at `9f3efd3`, by the functions each script defines.
 |---|---|---|
 | `wi_bundle_read.R`, `wi_checks.R` (`wi_checks`, `wi_dms_res`) | read and check a Wildlife Insights bundle | `records` |
 | `andreafsky_to_wi.R`, `bruv_to_wi.R`, `lhoste_to_wi.R` | read three other sources into the same shape | `records` |
-| `fdis_passes.R` | read electrofishing passes | `records`, subject to question 1 |
+| `fdis_passes.R` | read electrofishing passes | `records`: `pk_records_fdis()` (#26), from knowledge's per-pass files |
 | `wi_course_tables.R` | independent events, effort and detection histories by season | `events`, `effort`, `history` |
-| `fdis_functions.R` (`fdis_detect`), `occupancy_by_days.R` | histories from passes; visit length | `history` |
+| `fdis_functions.R` (`fdis_detect`), `occupancy_by_days.R` | histories from passes; visit length | `history`; `fdis_detect()`'s rows for a species a code hid are written by `pk_records_fdis()` (#26) |
 | `goby_occupancy.R`, `pike_occupancy.R`, `bruv_occupancy.R`, `wi_models.R`, `activity_by_hour.R` | the fits | `fit`: single-season occupancy is `pk_fit_occupancy()` (#3); multi-scale occupancy #11, activity overlap #13, richness #14. Removal (#12) has no script in peeking |
 | `goccu_check.R` (`sim`, `nll_product`) | a simulation and our own likelihood | `sim`, `fit` (#11) |
 | `wi_models.R` (`mcmc_check`), `wi_occupancy_plots.R` (`occ_ppc`) | convergence and posterior predictive checks | `diag`, once a Bayesian backend is taken; none is (#3) |
 | `wi_checks.R` (`wi_country_get`, `wi_wdpa_get`), `wi_bundle_read.R` (`wi_public_counts`), `data_fetch.R` | fetch over the network | out: bag |
 | `species_table.R`, `species_taxa.R`, `species_names_check.R` | species names and taxonomy, looked up over the network | out, home not settled: question 2 |
 | `wi_occupancy_plots.R` (the plots), `*_render.R`, `*_bib.R`, `site_*.R`, `deck_text.R`, `references_write.R` | figures, report and site assembly | out: gq, logic#90, or peeking's own |
-| `wi_covariates.R`, `fdis_covariates.R`, `fdis_functions.R` (`fdis_codes_overlay`, `fdis_access_mask`) | join covariates to sites | **no family: question 3** |
+| `wi_covariates.R`, `fdis_covariates.R`, `fdis_functions.R` (`fdis_access_mask`) | join covariates to sites | **no family: question 3** |
+| `fdis_functions.R` (`fdis_codes_overlay`) | which codes hide brook trout and mountain whitefish | out: knowledge's code table (owner, 2026-11-24, #26), asked for in knowledge's issue tracker |
 | `wi_write.R` (`write_wi`), `wi_course_tables.R` (`wi_course_tables_write`) | write records out, to a platform's format | **no family: question 4** |
 | `goby_occupancy.R`, `pike_occupancy.R` (`ci`, `fit_row`, `mm_row`), `wi_occupancy_plots.R` (`occ_samples`, `occ_vs_elevation`, `det_vs_effort`) | estimate and prediction tables from a fit | on the fit: `fit$estimates`, `fit$coefficients` and `predict()` (question 5, settled). The model-comparison rows (`fit_row`, `mm_row`) read `fit$aic` |
-| `fdis_functions.R` (`fdis_catch_per_length`) | catch per length of stream fished | **no family.** It is not a table from a fit, so question 5 does not cover it; it goes to #2's gate with the FDIS reader (question 1) |
+| `fdis_functions.R` (`fdis_catch_per_length`) | catch per length of stream fished | out (owner, 2026-11-24, #26): no family takes it; the reader keeps fished length, width and area on every pass, so a caller computes it |
 
 ## Open questions
 
@@ -104,8 +106,9 @@ peeking's `origin/main` at `9f3efd3`, by the functions each script defines.
    Measured on knowledge 0.4.42: its tables sum catch and effort over a visit's passes
    (`scripts/0230-fdis-load.R`, "Catch and effort sum over passes"; `knw_fiss_visits()` sums
    `ef_seconds`), so they cannot feed a removal estimate. Its load script builds the per-pass
-   table before it sums. An issue there asks for it to be published; peek's electrofishing
-   reader waits on it, and the ecosystem keeps one parser of the export.
+   table before it sums. knowledge published it from 0.4.46 (`knw_fdis_passes()`), and peek's
+   reader, `pk_records_fdis()` (#26), reads those files: the ecosystem keeps one parser of the
+   export.
 2. **Settled: bag fetches names, and peek joins a file** (owner, 2026-11-16, #2's gate).
    peeking's `species_table.R`, `species_taxa.R` and `species_names_check.R` look names up
    through rgbif and iNaturalist. A lookup over the network is a fetch, so it is bag's. peek

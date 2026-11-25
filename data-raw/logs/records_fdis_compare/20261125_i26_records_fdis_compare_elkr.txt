@@ -1,0 +1,65 @@
+records_fdis_compare 2026-11-25T02:02:26Z 
+peek at 619cb58 ; knowledge 0.4.50 
+
+passes          sha256 925c7156a35ae95720939036a9a0e7c7153b7fcf1cb14bef69a40dc2ac1e8ac0  fdis_passes.csv
+pass_catch      sha256 6c5c4942405ddab64894fed79b200180bbf0c1550f29aeaf8a28be855c2ec093  fdis_pass_catch.csv
+sites           sha256 04efee2e35cc11701bd43a15580fe05040afcee094daf93562b6da38eb374ab1  fdis_sites.csv
+codes           sha256 e5a6063ddefd3c33ce8ea3b14d3fe4fafafa6b4bb2c4d128f4458f77a7ef92e6  codes.csv
+peeking_passes  sha256 6ffecfb0311d63a4bc92f03586908c05a9421c88a7682473b1b069d5daad5bc2  passes.parquet
+peeking_catch   sha256 721c1818d34ba8a54e3739c4d0ca39ff1b8025ef420b2ec324e9c05772bd153e  pass_catch.parquet
+
+reader, every kept pass in the province: 118333 rows, 61388 passes in 51587 visits at 41691 sites, 37.4 s
+  no-taxon rows: 0 25279 ; NA 467  | caught rows 73567 (count unknown on 58 )  | rows for a species a code hid 19020 
+  visits that are their own site (no usable point): 1037 ; passes with no date: 26 ; with no effort: 2630 
+
+reader, knowledge's code table: 3831 rows, 2930 passes in 1696 visits, 2.5 s
+reader, with peeking's overlay: 3846 rows
+peeking: 2931 passes in 1697 visits
+
+== 1. passes
+passes only in the reader: 0  only in peeking: 1 
+  of peeking's, in a visit knowledge's newer placement puts outside ELKR : 1 
+            KEY     visit group_now
+1 38570_3_1_1_1 38570_3_1      <NA>
+  replicate           0 of 2930 differ
+  visit               0 of 2930 differ
+  site                0 of 2930 differ
+  date                0 of 2930 differ
+  fishing time        0 of 2930 differ
+  fished length       0 of 2930 differ
+  area              143 of 2930 differ
+    of them one unit in the last binary digit: 143 ; a width of 0: 0 
+
+== 2. passes with no fish
+           peeking
+reader      fish  nfc no_record unknown
+  fish      2051    0         0       0
+  nfc          0  873         0       0
+  no_record    0    0         4       2
+
+== 3. catch by pass and code
+
+only in peeking            same 
+              1            2743 
+               KEY taxon count_ours count_theirs           cause
+2575 38570_3_1_1_1   LSU         NA            1 only in peeking
+
+== 4. rows for a species a code hid
+with knowledge's table: 209  with the overlay: 224 
+added by the overlay, by species:
+extra
+EB MW 
+ 7  8 
+the four species, blocked: reader with overlay 64 ; peeking 64 ; only in the reader 0 ; only in peeking 0 
+         species
+status      BT   EB   MW  WCT
+  absent  2428 2759 2764 1299
+  blocked    8    7    8   41
+  present  489  159  153 1585
+  unknown    6    6    6    6
+
+== 5. into a removal history
+site visits with three or more passes, each under its own method number: 12 
+site visits with three or more passes of method 1: 369 ; with a BT catch known on its first three: 369 
+
+== differences with no cause: none 
