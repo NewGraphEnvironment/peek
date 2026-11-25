@@ -79,4 +79,28 @@
   not by planted cases.
 - In step: the pattern file's "The models", `research/README.md`, `CLAUDE.md`, the check's
   header, the logs' README.
-- Next: Phase 4, `/code-check branch`.
+
+## Phase 4, 2026-11-25
+
+- Completed: `/code-check branch`, six rounds (16:17 to 18:29 UTC), each round's reviewers in
+  clones; findings 17, 13, 6, 6, 3 and 6, every one read against what it names and fixed.
+  Rounds 1 and 2 had a reviewer of the scripts and a reader of the files; rounds 3 to 6 one
+  reviewer each.
+- The scripts: three guards that failed toward pass, each with a planted case now (a tripwire
+  that reached only the pattern's files; an entry no run read; a tripwire's words written
+  twice). 116 planted defects, 68 failures the check can report, 66 seen red, 2 excused.
+- The files: about twenty sentences cut back to what was measured or read; four facts written
+  back into rows of the pattern file; and two rows' sentences on what the books lack deleted
+  after their rewordings were each found short of a page again. #83 lists the passages and
+  asks the owner both verdicts.
+- The loop was stopped by decision, not by a clean round. `review-enumeration.md` lists every
+  sentence the branch wrote or changed, 250, with what each rests on; round 4 ran all 241
+  then in it, and rounds 5 and 6 what changed after. Round 6 found nothing untrue of the code,
+  the books or the measurements. `review-verdict.md` records the stop.
+- Nine agents: the plan review and eight reviewers, past the working bound of about five.
+- Final: the check PASS on both models at `a116249`, each log's md5 equal to its file's; the
+  planted defects at the commit after; no lint the scripts did not have on `origin/main`
+  (none on either); no file under `R/` or `tests/` in the diff; `origin/main` unmoved.
+- Filed in this work: #80 (richness's read), #81 (a second goodness-of-fit statistic for
+  multi-scale), #83 (two verdicts of the pattern file).
+- Next: `/planning-archive`, then `/gh-pr-push`.

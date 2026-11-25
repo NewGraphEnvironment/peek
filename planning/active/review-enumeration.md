@@ -397,7 +397,7 @@ the decision rests on:
   file's header, which did not name #83.
 - The scripts were last found wanting at round 2. Round 3 planted a disagreement in five of
   the pairs the table below says the check holds, and each failed as it should. Rounds 4 to
-  6 did not read the scripts, which have changed since round 2 only in the two pinned counts
+  6 did not read the scripts, which have changed since round 2 only in their pinned counts
   of page citations.
 - What round 6's fixes changed has had no fresh reader. It is: three clauses in the pattern
   file and one in the new file's header, each naming #83 or #18; four sentences of #83; and

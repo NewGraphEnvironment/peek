@@ -206,15 +206,24 @@ pattern) are guards only a second model reaches, and are written in Phase 3 with
 
 ## Phase 4: review and close
 
-- [ ] `/code-check branch`: three rounds at least, reviewers in clones, with a reader of
+- [x] `/code-check branch`: three rounds at least, reviewers in clones, with a reader of
       the two research files for meaning as #18 had; each round's file in the commit that
       fixes its findings
-- [ ] `git diff --stat origin/main...HEAD -- R tests` is empty, so no bundle, logged run
+- [x] `git diff --stat origin/main...HEAD -- R tests` is empty, so no bundle, logged run
       or mutation table is owed; `lintr::lint()` on the changed `data-raw/` R scripts adds
       no lint the files did not have on `origin/main`
-- [ ] `git fetch` and merge `origin/main` if it moved; re-run the check and the planted
+- [x] `git fetch` and merge `origin/main` if it moved; re-run the check and the planted
       defects if the merge touched a file a row cites
 - [ ] `/planning-archive`, then `/gh-pr-push`
+
+## How Phase 4 went, against its boxes
+
+Six rounds, nine agents with the plan review, and no round clean: the loop was stopped by
+decision after round 6, whose findings were in the review's account of itself and not in what
+the files say of the code, the books or the measurements (`review-enumeration.md`, "How the
+loop ended"; `review-verdict.md`). `origin/main` did not move while the branch was built, so
+nothing was merged in. The check's log and the planted defects' are of the last commit that
+changed a file either reads (`a116249` and the commit after it).
 
 ## Owed at the end (reported, done after merge)
 
@@ -226,11 +235,16 @@ pattern) are guards only a second model reaches, and are written in Phase 3 with
       paragraph below it is the section as it stood (review, round 1)
 - [ ] `CLAUDE.md` dates #21's answer 2026-11-20 and the pattern file 2026-11-18, both from
       before this branch: read which is meant and make them agree
+- [ ] #83, the two verdicts the review found pages against: the owner's, and one short pull
+      request once answered
+- [ ] `research/recovery.md` still says of a rule that stops after a batch that "the check
+      fails its sound surveys", the sentence round 3 cut back in the new file to the 20
+      surveys measured; it is not in this branch's diff (round 5)
 
 ## Validation
 
 - [ ] Tests pass (CI's `R-CMD-check` on the pull request; nothing under `R/` or `tests/` moves)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
