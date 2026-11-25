@@ -160,8 +160,10 @@ ours_status <- ifelse(u$KEY %in% blank$KEY[blank$detected %in% 0], "nfc",
                       ifelse(u$KEY %in% blank$KEY[is.na(blank$detected)], "no_record", "fish"))
 theirs_status <- pp$pass_status[match(u$KEY, pp$KEY)]
 print(table(reader = ours_status, peeking = theirs_status, useNA = "ifany"))
-agree <- ours_status == theirs_status | (ours_status == "no_record" & theirs_status == "unknown")
-explain(sum(!agree), "passes whose status differs")
+# a pass only one side holds is counted in section 1; here only the passes both hold
+held <- !is.na(theirs_status)
+agree <- held & (ours_status == theirs_status | (ours_status == "no_record" & theirs_status == "unknown"))
+explain(sum(held & !agree), "passes whose status differs")
 
 # ---- 3. the catch -----------------------------------------------------------------------------
 cat("\n== 3. catch by pass and code\n")
@@ -172,7 +174,8 @@ m <- merge(ours_catch, theirs_catch, by = c("KEY", "taxon"), all = TRUE, suffixe
 m$cause <- ifelse(is.na(m$count_ours) & !paste(m$KEY, m$taxon) %in% paste(ours_catch$KEY, ours_catch$taxon),
                   "only in peeking",
                   ifelse(!paste(m$KEY, m$taxon) %in% paste(theirs_catch$KEY, theirs_catch$taxon), "only in the reader",
-                         ifelse(m$count_ours == m$count_theirs | (is.na(m$count_ours) & is.na(m$count_theirs)),
+                         ifelse((is.na(m$count_ours) & is.na(m$count_theirs)) |
+                                  (!is.na(m$count_ours) & !is.na(m$count_theirs) & m$count_ours == m$count_theirs),
                                 "same", "count differs")))
 print(table(m$cause))
 if (any(m$cause != "same")) print(head(m[m$cause != "same", ], 20))
