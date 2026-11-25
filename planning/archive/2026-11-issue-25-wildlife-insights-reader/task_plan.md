@@ -103,9 +103,9 @@ None.
 - [x] Tests pass (`devtools::test()`), with the whole suite timed against CI's 90-minute limit
 - [x] Per-file `lintr` diff against `origin/main`, the package installed in a scratch library; `devtools::document()`; `pkgdown::check_pkgdown()`
 - [x] `data-raw/bayesian_alignment_check.R` still passes
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 - each test is shown red against the defect it names (the mutation rows);
