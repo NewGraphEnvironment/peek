@@ -317,7 +317,8 @@ def main():
     # failed for other reasons than the one it plants (found at peek#67). A model in `models` with no entry of
     # its own is not run, so one failure says so (peek#69); a model the package does not list is a `code` case
     run("a model named that has no entry", "is in `models` and has no entry in `reviews`",
-        scr=setting("models <- \"occupancy\"", "models <- c(\"occupancy\", \"nomodel\")", entry=None), where="script")
+        scr=setting("models <- c(\"occupancy\", \"multiscale\")",
+                    "models <- c(\"occupancy\", \"multiscale\", \"nomodel\")", entry=None), where="script")
     run("a model whose file is not there", "has no file at", md_at=os.path.join(TMP, "no_such_file.md"))
     run("a model with no small fit to ask", "has no entry in `tiny_fit`",
         scr=setting("    occupancy = function(ns) {\n      set.seed(1)",
