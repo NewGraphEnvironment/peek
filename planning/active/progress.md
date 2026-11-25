@@ -6,3 +6,35 @@
 - Created branch `68-backlog-move-3-multi-scale-occupancy-and` off origin/main
 - Scaffolded PWF baseline from issue #68 with approved phases
 - Next: parked 2026-11-25; paste the block under ### Resume into a fresh session
+
+### Resume
+
+```
+Continue peek#68 from its parked PWF baseline. Repo ~/Projects/repo/peek, branch `68-backlog-move-3-multi-scale-occupancy-and`,
+parked 2026-11-25 by `/planning-init peek#68 park`, branched from origin/main at d13a138.
+Run these in order, and stop at the first that fails; each failure means what it says:
+
+cd ~/Projects/repo/peek && git fetch -q origin
+git worktree list | grep -F '[68-backlog-move-3-multi-scale-occupancy-and]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
+git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../peek-68 68-backlog-move-3-multi-scale-occupancy-and and cd there
+git checkout 68-backlog-move-3-multi-scale-occupancy-and   # fails: the branch is not on origin
+git pull --ff-only   # fails: this machine has commits origin lacks; resume where they were made
+git merge origin/main   # a conflict: main moved meanwhile; resolve it, commit, and go on
+
+Then read planning/active/task_plan.md, findings.md, progress.md and review-plan.md if present.
+The gate decisions are settled: do not re-plan and do not re-ask them. The Plan-agent
+review has not run: spawn it in the background as you start Phase 1 (planning.md
+item 3), and fold its findings in when it lands.
+One exception: anything task_plan.md lists under its "## Open decisions" heading is not
+settled. Ask me each before the phase that needs it, move it to the decisions once I
+answer (when the last item moves out, delete the heading), and write a fork you meet
+yourself under that same heading.
+Where ~/Projects/repo/soul/skills/_shared/coordinator_lease.sh ledger holds a
+`decisions:peek#68` note, its newest one dated 2026-11-25 UTC or later holds my answers
+(a row's first column is epoch seconds: read it in UTC), joined by " | ": each is a
+decision's number, its first words and my option. Record each under the decisions and do
+not ask it. One whose words do not match its numbered decision is not an answer: ask that one.
+Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archive,
+/gh-pr-push). This message is the resume instruction that starts the run-to-PR
+mandate; the merge stays with me.
+```
