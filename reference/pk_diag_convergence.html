@@ -76,7 +76,11 @@ the first row's <code>note</code>.</p>
 <ul><li><p><code>optimiser</code>: the optimiser's own convergence code, which is 0 when it converged.</p></li>
 <li><p><code>hessian</code>: the smallest eigenvalue of the Hessian of the negative log-likelihood at the
 estimates. It must be above <code>1e-6</code>. At or below that, the likelihood is flat in some
-direction, and a standard error on the logit scale would be in the hundreds or more.</p></li>
+direction, and a standard error on the logit scale would be in the hundreds or more.
+For <code><a href="pk_fit_multiscale.html">pk_fit_multiscale()</a></code> it is the Hessian of the coefficients the fit searched on.
+Where a formula gives two or more columns those are of columns on one scale that do not
+move together, so there the check does not turn on the units of a covariate; see
+"Covariates" on that page for the formulas searched as written.</p></li>
 <li><p><code>standard_errors</code>: the number of coefficients whose standard error is missing or not
 finite, which must be 0.</p></li>
 </ul><p>A fit that searched for nothing has no optimiser to check: <code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code> computes its

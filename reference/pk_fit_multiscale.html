@@ -188,6 +188,21 @@ the samples with a replicate that was run for <code>theta</code>, the replicates
 <code>p</code>. A value where there is no data changes nothing, whatever it is, missing included.
 A function of a covariate, such as <code><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale()</a></code> or <code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>, is worked out from those data
 alone, and <a href="pk_fit.html">predict()</a> carries it to new values.</p>
+<p>Wherever a formula gives two or more columns, an intercept included, the search is made
+on columns built from them that are on one scale and do not move together, and the
+coefficients and their intervals are then given for the formula as written. So with an
+intercept in the formula the units of a covariate do not change the fit, and
+<code>~ x + I(x^2)</code> with <code>x</code> far from zero is the fit <code>~ poly(x, 2)</code> gives:
+<a href="pk_fit.html">predict()</a> says the same from either. Its coefficients are still those of <code>x</code> and
+of its square, which move together: each has a wide interval and none can be read alone.
+Where a coefficient is what is wanted, centre the covariate before squaring it, or write
+<code>poly(x, 2)</code>.</p>
+<p>Three formulas are searched as written. One with a single column and no intercept, such
+as <code>~ 0 + x</code>: there the units of <code>x</code> do matter, so keep its values near 1. One whose terms
+repeat one another, such as a covariate entered twice: no search can tell them apart, and
+the fit fails its <code>hessian</code> check. And one with a covariate whose spread is a tiny share of
+its distance from zero, beside its square: the two are then the same column to within R's
+tolerance, and the fit fails the same check. Centre such a covariate.</p>
 <p>An offset and a random-effect term (<code>(1 | g)</code>) are refused.</p>
     </div>
     <div class="section level2">
@@ -249,8 +264,8 @@ returned.</p></div>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">pk_fit_multiscale</span><span class="op">(</span><span class="va">y</span>, theta <span class="op">=</span> <span class="op">~</span><span class="va">litres</span>, sample <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>litres <span class="op">=</span> <span class="va">litres</span><span class="op">)</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>litres <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>, parameter <span class="op">=</span> <span class="st">"theta"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   litres  estimate         se     lower     upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    0.5 0.4117598 0.08383584 0.2620995 0.5797371</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    2.0 0.8038031 0.06580012 0.6439299 0.9027367</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    0.5 0.4117620 0.08383598 0.2621013 0.5797394</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    2.0 0.8038017 0.06580037 0.6439281 0.9027358</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># two methods on each sample: a replicate covariate says which</span></span></span>
 <span class="r-in"><span><span class="va">method</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pcr"</span>, <span class="st">"seine"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">300</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">5</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -258,8 +273,8 @@ returned.</p></div>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">pk_fit_multiscale</span><span class="op">(</span><span class="va">y</span>, p <span class="op">=</span> <span class="op">~</span><span class="va">method</span>, replicate <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>method <span class="op">=</span> <span class="va">method</span><span class="op">)</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pcr"</span>, <span class="st">"seine"</span><span class="op">)</span><span class="op">)</span>, parameter <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   method  estimate         se     lower     upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    pcr 0.7142855 0.08537343 0.5240760 0.8502038</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  seine 0.2985071 0.05590510 0.2013816 0.4179604</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    pcr 0.7142857 0.08537347 0.5240761 0.8502041</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  seine 0.2985075 0.05590514 0.2013818 0.4179607</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
