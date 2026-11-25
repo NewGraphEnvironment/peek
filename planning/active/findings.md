@@ -90,6 +90,46 @@ knowledge's `statistics` store is in that repo's main checkout there
 (`data/rag/statistics.duckdb`); its md5 is read in Phase 3 against the one the file's header
 names.
 
+## Phase 1: the rule the consolidation follows, written before the edit (2026-11-25)
+
+**The rule.** A fact is said once.
+
+1. What the code does, and the line that does it, live in the row of "The choices", which the
+   check holds to that line. A `file:line` in the prose is held by nothing: two had gone stale
+   by 2026-11-18, and at `d13a138` fourteen of the 41 no longer name the line their sentence
+   is about, each read against its file today. The prose cites `R/pk_diag_boundary.R:88` and
+   `:82`, `R/pk_diag_convergence.R:44` and `:46`, `R/pk_diag_gof.R:82`, `:89`, `:65` and `:91`,
+   `R/recovery.R:29` and `:143`, `R/fit-object.R:76` and `:45`, and
+   `data-raw/recovery_run.R:118`, where the rows for the same choices, which the check holds,
+   cite `:93`, `:85`, `:57`, `:59`, `:86`, `:93`, `:69`, `:95`, `:30`, `:166`, `:77`, `:46` and
+   `:119`; and `R/recovery.R:216`, cited for a check that differs between platforms, is a line
+   of the state table's summary. So no `file:line` stays in the prose.
+2. The prose keeps each principle with its quotes and pages, and the reading across rows: which
+   rows a principle bears on, what they add up to, and what was measured that no one row holds.
+3. A sentence is deleted only when a named row restates it or a named place outside the file
+   keeps it. A fact in a deleted sentence that no row holds is first written into the row it
+   belongs to.
+4. A row states one current verdict. "Until #N" and "changed by #N" stay only where the row
+   would otherwise misread; the story of how a row came to its verdict is #18's archive and the
+   issues it filed.
+5. The word count that results is reported, not aimed at.
+
+**Before** (`origin/main` at `d13a138`): 6,955 prose words by `research_check.sh`; 53 rows, 27
+quotes, 124 page citations, 15 pages of Rethinking and 24 of BDA3 listed. In "The questions,
+one at a time": 1,433 words of principle with its quotes, 841 of *What peek does*, 1,762 of
+*Where it stands*, 184 of headings and lead-in. The prose above the table makes 41 `file:line`
+citations.
+
+**The estimate at the gate was low.** 3,200 to 3,500 words assumed *Where it stands* would
+shrink with *What peek does*. Deleting *What peek does* alone takes 841 words; the principles
+and their quotes are 1,433 and are kept whole, so the floor is set by them and by whatever of
+*Where it stands* no row restates.
+
+**The four paragraphs of "What this means for each model"** are in the bodies of #11, #12, #13
+and #14, each under a sentence that names this file's section (read 2026-11-25): #11's line 17,
+#12's line 15 (which also says what decision 17 superseded), #13's line 15, #14's line 15. So
+the section can go; those four bodies are the place that keeps it.
+
 ## Errors Encountered
 
 | Error | Resolution |

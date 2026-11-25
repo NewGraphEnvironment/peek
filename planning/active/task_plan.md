@@ -69,12 +69,12 @@ names), 16 of removal, 14 of overlap and 13 of richness.
 
 ## Phase 1: consolidate the pattern file (#64)
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 69 69-backlog-move-4-the-models-against-the-tw --batch 4`
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 69 69-backlog-move-4-the-models-against-the-tw --batch 4`
       (T from `soul_published_tree`); any line but `FREE`, or a non-zero exit, stops the
       phase and goes under `## Open decisions`
-- [ ] Write the rule of decision 3 into `findings.md`, with the before counts: words by
+- [x] Write the rule of decision 3 into `findings.md`, with the before counts: words by
       section, 53 rows, 27 quotes, 124 page citations, 39 pages listed
-- [ ] Confirm the four paragraphs of "What this means for each model" are in the bodies of
+- [x] Confirm the four paragraphs of "What this means for each model" are in the bodies of
       #11, #12, #13 and #14 (owed by #18's archive) before deleting the section; a
       paragraph that is not there is written into its issue first
 - [ ] Revise `research/bayesian_alignment.md` by the rule:
