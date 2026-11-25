@@ -81,3 +81,5 @@
   found real defects in the CSV read.
 - The real bundles still read with the same counts; SIMDeer BC's read went from 43 s to 65 s
   with the byte checks. The comparison logs were rerun at de188e6: no difference without a cause.
+
+Review copy: https://claude.ai/artifact/BAHUCAehrssX1Y3XHqdWK1 (vignettes/wildlife-insights.Rmd, login third@m4)
