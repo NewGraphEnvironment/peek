@@ -27,8 +27,8 @@ Where each defect is planted is in its line: `file` in the fixture research file
 the end. The repo's own files are not touched. The check is two files: its settings and the loop over models
 (data-raw/bayesian_alignment_check.R, which each case copies), and the body it sources once a model
 (data-raw/bayesian_alignment_check-model.R, which no case edits). Every run uses a copy of the first with the
-pattern's `n_quotes` set to the fixture's 2 (and its `n_pages` to the count each case's file makes), and names
-one model. Most name the pattern's (`MODEL`) and pass the fixture as `MD=`, which stands in for its file; one of
+pattern's `n_quotes` set to the fixture's 2 (and its `n_pages` to the count the fixture makes in that case; a run
+of another model does not read the pattern's pins), and names one model. Most name the pattern's (`MODEL`) and pass the fixture as `MD=`, which stands in for its file; one of
 those passes a path that is not there. The cases of a model beside the pattern name that model and pass its own
 research file, as it stands in the tree the case runs in. A setting is changed inside the entry
 of the model it is that model's, between the entry's two marker lines, and must be there once: a string that is
@@ -111,7 +111,8 @@ def main():
 
     def run(name, expect=None, md=None, scr=None, cwd=ROOT, where="file", at_least=None, pages=4, md_at=MD,
             model=MODEL):
-        """`pages` is the count of page citations the case's file makes, as its author would have pinned it.
+        """`pages` is the count of page citations the fixture makes in this case, as its author would have pinned
+        it: the pattern's `n_pages` is set to it, and is read only when the pattern is the model run.
         `md_at` is the path passed as `MD=`: the fixture's, unless the case is a file that is not there, or a
         case of the second model, which is run on its own file as it stands. `model` is the one model run."""
         open(MD, "w", encoding="utf-8").write(clean if md is None else md)
@@ -294,7 +295,7 @@ def main():
     run("the choices heading gone", at_least="no single section \"## The choices\": it is there 0 times",
         md=sub("## The choices\n", ""))
     # --- what the code does not do, and what every line does
-    run("a count of mentions that is not the code's", "lines of the models' code match /aic/",
+    run("a count of mentions that is not the code's", "lines of this model's code match /aic/",
         scr=setting("aic = c(\"aic\", 4)", "aic = c(\"aic\", 3)"), where="script")
     run("a tripwire for an id that is no choice", "`mentions` names",
         scr=setting("  aic = c(\"aic\", 4),", "  aic = c(\"aic\", 4),\n  old_choice = c(\"zzzz\", 0),"), where="script")
@@ -332,8 +333,9 @@ def main():
     run("a small fit that fails", "the small fit of occupancy failed",
         scr=setting("      set.seed(1)\n", "      stop(\"planted\")\n"), where="script")
     # --- a model read beside the pattern (peek#69): multi-scale occupancy, run on its own file as it stands, with
-    # one setting of its entry changed a case. The fixture is the pattern's and is not read here, but for the
-    # pattern's rows, which a model's run reads from the pattern's own file
+    # one setting of its entry changed a case. The fixture is not read in these runs: it stands in for the
+    # pattern's file only when the pattern is the model run, and here the pattern's rows are read from the
+    # pattern's own file in the tree
     second, its = "multiscale", os.path.join(ROOT, "research", "bayesian_alignment_multiscale.md")
 
     def theirs(name, expect, old, new, where="script"):
@@ -359,6 +361,11 @@ def main():
            "  pattern <- c(\n    \"interval_level\",", "  pattern <- c(\n    \"old_choice\", \"interval_level\",")
     theirs("a pattern's choice listed that this model does not make", "which is not a choice of this model's",
            "  pattern <- c(\n    \"interval_level\",", "  pattern <- c(\n    \"gof_chat\", \"interval_level\",")
+    # one row's words written twice (peek#69's review, round 2): the pattern's tripwires are not counted over a
+    # model's own files for a name that model carries, so the two copies of its words must be the same
+    theirs("a tripwire under a pattern's name whose words are not the pattern's",
+           "one row's words, written twice, that differ",
+           "likelihood_no_prior = c(\"penal|prior|occuPEN\", 0)", "likelihood_no_prior = c(\"penal|prior\", 0)")
     theirs("a row with a pattern's name that the list leaves out",
            "has the name of a choice of the pattern's, and `pattern` does not list it", "\"no_pooling\",", "")
 
@@ -423,11 +430,11 @@ def main():
          "  limit_hessian <- 1e-6\n", "  limit_hessian <- 1e-8 # was limit_hessian <- 1e-6\n")
     code("a value changed to one the old text is part of", "0 times, not once", "R/pk_fit_occupancy.R",
          "  margin <- 1e-3\n", "  margin <- 1e-30\n")
-    code("a function that compares two fits by aic", "lines of the models' code match /aic/", "R/utils.R",
+    code("a function that compares two fits by aic", "lines of this model's code match /aic/", "R/utils.R",
          None, "\npk_compare <- function(a, b) a$aic - b$aic\n")
-    code("a function that fits with a penalty", "lines of the models' code match /penal", "R/utils.R",
+    code("a function that fits with a penalty", "lines of this model's code match /penal", "R/utils.R",
          None, "\nfit_pen <- function(f, u) unmarked::occuPEN(f, u)\n")
-    code("a line that uses c-hat", "lines of the models' code match /c.?hat/", "R/utils.R",
+    code("a line that uses c-hat", "lines of this model's code match /c.?hat/", "R/utils.R",
          None, "\ninflate <- function(se, c_hat) se * sqrt(c_hat)\n")
     # the same line in a file that is the second model's alone: no model's own tripwire counts it, and it
     # passed until the pattern's tripwires were counted over such files (peek#69's review, round 1)
@@ -459,7 +466,7 @@ def main():
     # the package's own list of a model's files no longer names the model: nothing is then the model's, so its
     # tripwires count no line and its exports' defaults are settings no longer
     code("a model the package's list of sources does not name",
-         ("which the package's `recovery_sources` does not list", "lines of the models' code match",
+         ("which the package's `recovery_sources` does not list", "lines of this model's code match",
           "which the code no longer has"),
          "R/recovery.R", "recovery_sources <- list(\n  occupancy = c(", "recovery_sources <- list(\n  occupancy_x = c(")
     code("code that will not load", at_least="the package could not be loaded", path="R/utils.R",

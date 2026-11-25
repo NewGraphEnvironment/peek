@@ -78,7 +78,8 @@
 # WHAT IT CANNOT SEE. Whether a row's words are true of its line or its page; whether a value a row holds is said
 # of the right thing; a page cited without a quote, beyond its existing in its chapter; a page written in a way
 # nothing here recognises, when `n_pages` was not raised for it; a function's meaning changing around a line that
-# stands. data-raw/bayesian_alignment_mutate.py plants a defect for each failure this script reports.
+# stands. data-raw/bayesian_alignment_mutate.py plants a defect for each failure this check reports that a defect
+# can produce, and lists the others with the reason no defect can.
 #
 # INPUT:  each model's file, named in its entry (MD=<path> stands in for one model's, and that one model must then
 #         be named); the files the anchors name; the two PDFs under ZOTERO_DIR/storage (default ~/Zotero), by
@@ -287,8 +288,10 @@ reviews$multiscale <- local({
     low_p_case              = c("R/recovery-multiscale.R", "low_p = plain(\"hard\", \"Few replicates, low detection\", 40, 5, 3, 0.5, 0.6, 0.15)")
   )
   # nolint end
-  # counted over this model's files under R/, the ones every model shares among them: aic is made on one line of
-  # the fit and passed on one, and passed on two of R/fit-object.R; no line names a prior, a penalty or a penalised fit
+  # the words of a tripwire carried under one of the pattern's names are the pattern's, and the check holds the
+  # two copies equal. Counted over this model's files under R/, the ones every model shares among them: aic is
+  # made on one line of the fit and passed on one, and passed on two of R/fit-object.R; no line names a prior,
+  # a penalty or a penalised fit
   mentions <- list(
     likelihood_no_prior = c("penal|prior|occuPEN", 0),
     aic = c("aic", 4)

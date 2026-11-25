@@ -369,7 +369,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `gof_statistic` | `R/pk_fit_occupancy.R:496` | One statistic, a chi-square over detection histories, where the book picks a measure for each aspect of the data that matters (BDA3 ch. 6, p. 146). It sees detection that differs among sites and not broken closure. The statistic itself is the occupancy literature's. | differs |
 | `gof_simulate_plugin` | `R/pk_fit_occupancy.R:539` | Surveys are simulated from one set of fitted values, where a predictive check averages over what the parameters might be (BDA3 ch. 6, p. 146). Follows from maximum likelihood: owner, 2026-11-16, #18. | differs by design |
 | `gof_keeps_missing` | `R/pk_fit_occupancy.R:541` | A simulated survey is given the data's missing visits, not the rule that made them, where simulating data as observed depends on how they were collected (BDA3 ch. 8, p. 202). Under a protocol that stops after a first detection the fit is sound (BDA3 ch. 18, p. 450) and the check rejected 12 of 12 sound surveys (measured for this review). The check is not run where no site was visited after its first detection and some site had an occasion left, and its row and its documentation say what it assumes (#21). The simulation does not apply the rule; whether a fit should name one is #38. | differs |
-| `gof_refit` | `R/pk_diag_gof.R:86` | Each simulated survey is refitted before its statistic is taken: the parametric bootstrap, which neither book teaches (BDA3 ch. 4, p. 96 names the bootstrap and sets it aside). A simulated survey that cannot be refitted is left out, and the note counts them. | outside the books |
+| `gof_refit` | `R/pk_diag_gof.R:86` | Each simulated survey is refitted before its statistic is taken: the parametric bootstrap, which neither book teaches (BDA3 ch. 4, p. 96 names the bootstrap only). A simulated survey that cannot be refitted is left out, and the note counts them. | outside the books |
 | `gof_p_value` | `R/pk_diag_gof.R:93` | The p-value is the share of simulated surveys at least as far from their fit as the data, from 199 by default: the book's estimate (BDA3 ch. 6, p. 146). Counting the data among them is the simulation test's convention and is not on that page. It cannot be smaller than 1 in 200; at the 39 the tests use, 1 in 40. | aligned |
 | `gof_alpha` | `R/pk_diag_gof.R:69` | `gof` passes at 0.05 or above, and only a large statistic fails. The book reads both tails, and offers 0.05 to 0.95 as a reasonable range (BDA3 ch. 6, p. 150 and BDA3 ch. 6, p. 151). peek's number is a calibrated classical test, 0.040 rejected where the model holds, not the posterior quantity the book's caution about accepting a model is written for. | differs |
 | `gof_chat` | `R/pk_diag_gof.R:95` | c-hat, the statistic over its simulated mean, is printed in the note and used for nothing. Neither book has it. | outside the books |
@@ -422,8 +422,8 @@ penalty does to the hard designs and to every standard design was measured at #2
 wrapped package's own penalised fit (`unmarked::occuPEN()`), so that no code under `R/`
 changed; how the measurement was made, and its tables, are in `research/recovery.md`, "A
 penalised fit". At the three scales (sd 10, 2.5, 1.5) every standard design still meets the
-bar, and at sd 2.5 and 1.5 the boundary check stops firing (at sd 10 it flags at most 0.002 of
-fits). On the three low-detection designs every penalty lowers mean occupancy and raises mean
+bar, and at sd 2.5 and 1.5 the boundary check stops firing (at sd 10 it flags at most 0.002 of fits,
+apart from the design `split`, where it flags 0.027). On the three low-detection designs every penalty lowers mean occupancy and raises mean
 detection whatever the truth, so the bias falls where occupancy is 0.2 and grows where it is
 0.8, and no scale brings all three within the bar. Decided (owner, 2026-11-16): peek stays
 maximum likelihood. A weak penalty used as a check rather than an estimator is #33.
@@ -433,7 +433,7 @@ maximum likelihood. A weak penalty used as a check rather than an estimator is #
 The pattern is read here on single-season occupancy. Each other model's own read is a file
 beside this one, held by the same check. A row there that makes one of these choices in the
 model's own code carries the name it has here, and a setting made in a file every model shares
-is held to its row here, for every model.
+is held to its row here, for each model the check reads.
 
 - Multi-scale occupancy: `research/bayesian_alignment_multiscale.md` (#39).
 - Removal: not yet read (#52).

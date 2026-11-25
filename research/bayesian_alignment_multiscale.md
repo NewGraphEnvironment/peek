@@ -9,8 +9,8 @@ search of the two books' text by page and then read on its printed page (knowled
 `statistics` store, md5 `a607e293b0457eb04cbb274c92a50caa` on 2026-11-25, was searched for the
 first of them, and gives a chapter and no page); every quote, page and row held by
 `data-raw/bayesian_alignment_check.R`, and each number written to three or more decimals held
-to a cell of the recovery CSVs or to the one exception its entry names · **Status:** read
-complete; one row should change, and its issue was open before this read.
+to a cell of the recovery CSVs or to an exception its entry names · **Status:** read complete;
+one row should change, and its issue was open before this read.
 
 The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking) and Gelman et
 al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones, and each quote
@@ -29,20 +29,21 @@ Thirty-seven choices were each tied to the line of code that makes them: twenty-
 of the pattern made again in this model's code, under the pattern's names, and eleven are its
 own.
 
-**What stands.** What is new here is what both books ask of a fit made by hand. The likelihood
-is computed on the log scale, its gradient is written out, the search is a method the book
-names, and it is run from two starts. Both states the likelihood sums out are given back, each
-with an interval, and where one parameter is stuck at a boundary only the states computed from
-it lose theirs. The three hard designs each say what the estimate means where the model cannot
-work, and the fit under a protocol that stops at a positive is held to the bar, where
-occupancy's was shown by a probe.
+**What stands.** What is new here follows the books where they speak to a fit made by hand. The
+likelihood is computed on the log scale, as both books compute; its gradient is written out,
+where BDA3 takes a written or a numerical one; the search is a method BDA3 names; and it is run
+from two starts, which BDA3 asks for sometimes. Both states the likelihood sums out are given
+back, each with an interval, and where one parameter is stuck at a boundary only the states
+computed from it lose theirs. The three hard designs each say what the estimate means where the
+model cannot work, and the fit under a protocol that stops at a positive is held to the bar,
+where occupancy's was shown by a probe.
 
 **Where it differs.** As the pattern does, in the same rows and for the same reasons: no prior,
 a goodness-of-fit check simulated from one set of fitted values with the data's missing
-replicates, one statistic, no pooling, an offset refused. One of those is sharper here. The
-statistic cannot see theta that differs among sites, a misfit only a model with a second level
-can have and the one measured that the check does not see, and that is algebra and not a lack
-of power.
+replicates, one statistic, no pooling, an offset refused. One of those is sharper here. With
+equal samples and replicates the statistic cannot see theta that differs among sites, a misfit
+only a model with a second level can have and the one measured that the check does not see, and
+that is algebra and not a lack of power.
 
 **What should change.** One row: the rule that calls a design standard has a floor on site
 detection below where the bar is measured to hold (`standard_rule`, #49). The issue was open
@@ -73,13 +74,14 @@ A quantity the fit reproduces will sit near its observed value whatever else is 
 the book's own example is the case. With equal samples and replicates the number of samples
 with a positive is reproduced by the fit, so the statistic's zero class adds nothing, and what
 is left compares positive replicates among positive samples with one detection. It sees
-replicates of a sample that agree more than one detection allows, and rejects every such
-survey. It cannot see theta that differs among sites, and rejects those surveys no more often
-than sound ones. The article says so; the help pages do not. A measure for that aspect would be
-one the fit does not reproduce, such as the spread among sites of the share of their samples
-with a positive; whether to add one is a question about what a fit reports, and is filed as
-that (#81). The rest of the check is the pattern's (`gof_simulate_plugin`, `gof_keeps_missing`,
-and the shared rows of the pattern file).
+replicates of a sample that agree more than one detection allows: in the one such scenario
+measured it rejected each of 200 surveys. It cannot see theta that differs among sites, and in
+the scenario measured it rejected such surveys no more often than sound ones. The article says
+so; the help pages do not. A measure for that aspect would be one the fit does not reproduce,
+such as the spread among sites of the share of their samples with a positive; whether to add
+one is a question about what a fit reports, and is filed as that (#81). The rest of the check
+is the pattern's (`gof_simulate_plugin`, `gof_keeps_missing`, and the shared rows of the
+pattern file).
 
 ### Is the optimiser believed, when it is peek's own? (Rethinking ch. 7; BDA3 ch. 10, 13)
 
@@ -95,7 +97,7 @@ BDA3 is indifferent to how they are had:
 
 BFGS is among the methods it names for a search that uses the gradient alone (BDA3 ch. 13, p.
 313). And more than one start is a practice for when it is needed: the pattern file quotes the
-sentence, whose first word is sometimes (BDA3 ch. 13, p. 311).
+clause, which opens with the word sometimes (BDA3 ch. 13, p. 311).
 
 *Where it stands.* **Aligned** (`log_scale`, `gradient_analytic`, `optimiser_limits`,
 `covariance_from_hessian`, `two_starts`, `start_from_data`). The second start does different
@@ -164,7 +166,7 @@ page; `differs by design` names where the decision is recorded.
 |---|---|---|---|
 | `interval_level` | `R/pk_fit_multiscale.R:157` | Intervals default to 0.95, as occupancy's do, and `level` is an argument. One interval at that level is a convention the book declines to defend (Rethinking ch. 3, p. 56). | differs |
 | `estimate_at_mean` | `R/pk_fit_multiscale.R:513` | With covariates each of the three `estimates` rows is the model's value at the mean of that part's design over the rows with data: the mean fitted logit carried back, the pattern's convention kept (owner, 2026-11-16, #19), where BDA3 ch. 8, p. 202 gives the case for an estimand defined on units. A slope is held to the bar through `predict()`, as theta's is on the design with a covariate. | differs by design |
-| `likelihood_no_prior` | `R/pk_fit_multiscale.R:474` | Maximum likelihood with no penalty, searched by `optim()`: the mode under a flat prior (Rethinking ch. 2, p. 44), where BDA3's advice for a logistic coefficient is a weak prior that keeps the estimate finite (BDA3 ch. 16, p. 412). What it costs here is in the rows `theta_high_case` and `low_p_case`. Decided for every model: owner, 2026-11-16, #18. | differs by design |
+| `likelihood_no_prior` | `R/pk_fit_multiscale.R:474` | Maximum likelihood with no penalty, searched by `optim()`: the mode under a flat prior (Rethinking ch. 2, p. 44), where BDA3's advice for a logistic coefficient is a weak prior that keeps the estimate finite (BDA3 ch. 16, p. 412). What it costs here is in the rows `theta_high_case` and `low_p_case`. Decided for peek: owner, 2026-11-16, #18. | differs by design |
 | `likelihood_product` | `R/pk_fit_multiscale.R:407` | peek's own likelihood, where occupancy's is a wrapped package's. With the site's state and each sample's summed out, the sum over every pattern of a site's samples is a product over its samples, since a sample holds or lacks the DNA apart from the site's others. Summing a discrete state out is the book's way to fit such a model (Rethinking ch. 15, p. 517), with an unobserved indicator a unit (BDA3 ch. 22, p. 520). `unmarked::goccu()` is its test oracle and not its backend. | aligned |
 | `log_scale` | `R/pk_fit_multiscale.R:381` | Every term of the likelihood is kept on the log scale, and two are added there without leaving it, so a site with many samples cannot underflow (BDA3 ch. 10, p. 261). Rethinking's code adds on the log scale the same way (Rethinking ch. 7, p. 211). | aligned |
 | `gradient_analytic` | `R/pk_fit_multiscale.R:435` | The gradient is written out and not differenced: on the logit of each probability, what the data say less what the model expects. Either way is the book's (BDA3 ch. 13, p. 312), and the tests hold this one to a central difference. | aligned |
@@ -213,8 +215,9 @@ One row. It is an issue, so it is planned and reviewed on its own.
 - It reads the choices this model makes in its own code. A choice made in a file every model
   shares is read once, in the pattern file, and the check holds a setting made there to the
   pattern file's row.
-- It fits nothing new. Every number is the logged run's, or `data-raw/multiscale_samples.R`'s
-  where a sentence names that script.
+- It fits nothing new. A measured number is the logged run's unless its sentence says where
+  else it is from: `data-raw/multiscale_samples.R`, or a measurement by hand that
+  `research/recovery.md` records.
 - A page cited without a quote is checked to exist, to be in the chapter named where the page's
   running head gives one, and to be listed below; its meaning rests on the read. Each page
   listed was read for this file's rows, the ones the pattern file also cites among them.

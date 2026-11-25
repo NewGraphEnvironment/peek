@@ -1,12 +1,11 @@
 # data-raw/bayesian_alignment_check-model.R
 # ---------------------------------------------------------------------------
 # The body of data-raw/bayesian_alignment_check.R: one model's research file held to its books and to the code.
-# That script sources this once for each model it runs, after putting the model's settings where this reads them
-# (`md_path`, `n_quotes`, `n_pages`, `numbers_other`, `choices`, `mentions`, `tiny_fit`, `every`, `owners`, for a
-# model beside the pattern its `pattern`, and `models`, which holds the one model). It also reads `reviews`, every
-# model's settings, and `pattern_model`, the name of the first, for what a model beside the pattern is held to
-# in the pattern's entry and file. It is not run on its own: `say()`, `bad()`, the books and the page reader are
-# that script's, and so are the count of failures and the log.
+# That script sources this once for each model it runs, after putting where this reads them the settings that
+# model's entry assigns, the file to read as `md_path`, and the one model as `models`. This reads that script's
+# other globals too: the constants it sets above its entries, `reviews` and `pattern_model` for what a model
+# beside the pattern is held to in the pattern's entry and file, and `say()`, `bad()` and the page reader. So it
+# is not run on its own, and the count of failures and the log are that script's.
 # ---------------------------------------------------------------------------
 # The quote half is kept as it was written in the script it was copied from (that script's header says which),
 # so a later diff against its source stays readable. The functions it calls are data-raw/pages_read.R's.
@@ -386,7 +385,7 @@ lines_with <- function(files, rx) {
 for (k in names(mentions)) {
   hit <- lines_with(r_files, mentions[[k]][1])
   if (length(hit) != as.integer(mentions[[k]][2])) {
-    bad("choice ", k, ": ", length(hit), " lines of the models' code match /", mentions[[k]][1],
+    bad("choice ", k, ": ", length(hit), " lines of this model's code match /", mentions[[k]][1],
         "/, where its row was written against ", mentions[[k]][2],
         if (length(hit)) paste0(": ", paste(hit, collapse = " ;; ")))
   }
@@ -399,6 +398,16 @@ for (k in names(mentions)) {
 if (models != pattern_model && !is.null(ns)) {
   pattern_mentions <- get("mentions", envir = reviews[[pattern_model]])
   own_files <- setdiff(r_files, unlist(listed[intersect(pattern_model, names(listed))]))
+  # A tripwire this model carries under one of the pattern's names is counted by the model's own entry, over
+  # all its files, so the count here leaves it out. That is sound only while the two entries hold the same
+  # words for it: a word added to the pattern's copy alone would be looked for in no file of this model's own
+  # (round 2 of the same review planted one, and it passed).
+  for (k in intersect(names(pattern_mentions), names(mentions))) {
+    if (!identical(pattern_mentions[[k]][1], mentions[[k]][1])) {
+      bad("the tripwire ", k, " looks for /", mentions[[k]][1], "/ in this model's entry and for /",
+          pattern_mentions[[k]][1], "/ in the pattern's: one row's words, written twice, that differ")
+    }
+  }
   for (k in setdiff(names(pattern_mentions), names(mentions))) {
     hit <- lines_with(own_files, pattern_mentions[[k]][1])
     if (length(hit)) {

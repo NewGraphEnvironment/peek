@@ -180,7 +180,7 @@ Each group that left, and the row or place that keeps it:
 | the header's "its rows outside the two books go to #8", and "(#8)" twice more | superseded, not kept: "Limits" sends those topics to `research/references.md` (#60), which holds them since move 2 |
 | "the gate's decision on covariates says nothing of pooling" | `no_pooling`, written in at round 1 |
 | "on the six standard designs" | `interval_wald_logit`, written in at round 1 |
-| the bootstrap's page "sets it aside" | `gof_refit`, written in at round 1 (it had "names the bootstrap only") |
+| the bootstrap's page "sets it aside" | not kept, and rightly: `gof_refit` says "names the bootstrap only". Round 1's fix wrote the old prose's words into the row without opening the page; round 2 did, and BDA3 p. 96 names the bootstrap among methods that avoid a full probability model and says its purpose is not to dismiss them. The row is as Phase 1 left it |
 | "in peek's own code the mixture is in the expected counts of the goodness-of-fit statistic" | `state_summed_out`, written in at round 1: its anchor is that line of the statistic, and without the clause read as the likelihood |
 
 One sentence was changed because it was no longer true, not because a row restates it: "What a
@@ -211,11 +211,13 @@ committed: PASS, 25 quotes, 119 citations, 53 rows, 24 settings, 30 numbers to t
 
 **The table's words**, which `research_check.sh` does not count: 3,398 before and 3,465 after
 Phase 1, and 3,508 after the review's round 1, which found four more facts that had left with
-no row holding them. Ten rows carry a fact a deleted sentence held: `estimate_at_mean`,
+no row holding them. Eight rows carry a fact a deleted sentence held: `estimate_at_mean`,
 `no_site_state`, `closure_case`, `heterogeneity_case` and `falling_p_case` ("brings every
 quantity inside the bar", written in when the plan review found it, and left out of this list
-until round 1 counted) from Phase 1, and `state_summed_out`, `interval_wald_logit`, `gof_refit`
-and `no_pooling` from round 1; the tenth is the table's own lead-in. So the 2,367 prose words that left are not words moved out
+until round 1 counted) from Phase 1, and `state_summed_out`, `interval_wald_logit` and
+`no_pooling` from round 1. The table's lead-in gained a sentence too, and is no row. (Round 1's
+fix said ten rows and named nine and the lead-in; round 2 counted. And `gof_refit`, one of
+the nine, was put back as it was: next line but one.) So the 2,367 prose words that left are not words moved out
 of the count's sight.
 
 **The planted defects**, numbers stated before the run: 103 cases (104 less the starting
@@ -453,7 +455,9 @@ never, against what it rests on:
 | the fit under a stopping rule is held to the bar, where occupancy's was shown by a probe | `stop_case`, a standard design of the logged run; the pattern file's 200 surveys "measured for this review" | yes |
 | it differs as the pattern does, in the same rows | a script over both tables: every row here that differs or differs by design has a pattern's name, and 25 of the 26 shared names have the pattern's verdict | yes; the 26th is `standard_rule` |
 | the statistic cannot see theta that differs among sites: algebra, not power | `research/recovery.md`, "Goodness of fit"; 0.020 rejected against 0.045 where the model holds | yes |
-| it rejects every survey where detection differs among samples | 1.000 of 200 in `research/recovery_gof.csv` | yes |
+| in the one such scenario measured it rejected each of 200 surveys where detection differs among samples | 1.000 of 200 in `research/recovery_gof.csv`: detection of 0.9 and 0.2 by sample, 40 sites, 5 samples, 6 replicates | yes. As first written it was "rejects every such survey", the same overreach as "on every such fit", which round 1 cut back while this row said yes. Cut back at round 2 |
+| what is new follows the books where they speak to a fit made by hand: the log scale as both compute, a gradient where BDA3 takes either kind, a method BDA3 names, two starts which BDA3 asks for sometimes | Rethinking p. 211 and BDA3 p. 261; BDA3 pp. 312, 313 and 311 | yes. As first written it was "what both books ask of a fit made by hand": one of the four is cited to both books, and BDA3 does not ask for a written gradient. Reworded at round 2; this table had no row for the sentence |
+| a number is the logged run's unless its sentence says where else it is from | every number of the file listed with its source, in `review-enumeration.md` | see there. As round 1 left it, it named two sources where the fix beside it had brought in a third (120 fits and a covariate around 30, by hand) |
 | the second start almost never ends elsewhere, on any standard design | 0.000 on each of the five in `research/recovery_starts.csv`; `research/recovery.md` has the one of 150 by hand | yes |
 | occupancy's default start stops at a worse answer on about one survey in twenty of one design | 0.049 in occupancy's rows of `research/recovery_starts.csv` | yes |
 | with an uncentred quadratic of a covariate around 30 both starts stopped short, and the Hessian check failed in each of the 120 fits measured | `research/recovery.md`, "The two starts" | yes. As first written it was "on every such fit", which reads as every fit of the kind; one construction was measured. Cut back at round 1 |
@@ -510,6 +514,44 @@ report (63 `bad()` calls and the 4 reasons a quote fails), 65 seen red, 2 excuse
 calls and two cases more than Phase 3's, one each for the entry `models` does not name and
 for the pattern's tripwire over a model's own files.
 
+## Phase 4: round 2, and the enumeration (2026-11-25)
+
+Two fresh reviewers at `b2e83dc`, spawned 16:41 UTC and back by 17:00: the scripts
+(`review-round2.md`, 5 findings, all fragile, 4 inside round 1's fixes or left over from one)
+and the meaning (`review-round2b.md`, 8 findings, all fragile, 4 inside round 1's fixes). Both
+of round 1's code fixes held under planting and under deletion of the guard. All 13 stood when
+read against what they name, and are fixed:
+
+- **Inside round 1's fixes, the scripts:** the new count of the pattern's tripwires left out
+  any name a model carries itself, whatever words its own copy holds (a word added to the
+  pattern's copy alone passed): two entries that share a tripwire's name must now hold the same
+  words, with a planted case. The failure's words still said "the models' code". The body's
+  rewritten header list was four names short, so it lists none. Two sentences of the runner
+  about the second model's runs said what the fixture and the pin do not do there.
+- **Inside round 1's fixes, the files:** "the one exception its entry names", where the same
+  commit made two; a limit naming two sources of numbers where the fix beside it brought a
+  third; "sets it aside", put into a row from deleted prose without opening the page, which
+  does not set the bootstrap aside (the row is as Phase 1 left it); and a count of rows in
+  these notes that named nine and said ten.
+- **Outside them:** "what both books ask of a fit made by hand" (one of four is both books');
+  "rejects every such survey" (one scenario of 200 surveys), the sibling of a sentence round 1
+  cut back while the claim table marked this one yes; a sentence carried from `main` that left
+  out an exception its source gives (the boundary check under a penalty: at most 0.002, apart
+  from one design at 0.027); and which word a quoted clause opens with.
+
+**Since defects were found inside fixes, a quiet round cannot end the loop.**
+`review-enumeration.md` is the enumeration: the mechanism, the 159 sentences that count or
+quantify in what the branch wrote or changed, each with what it rests on, every measured number
+of the new file with its source, and for the scripts every fact written in two places with
+what holds the copies equal. Making it changed three more sentences, named there. Round 3 is
+asked to break it: a sentence of the kind that the set lacks, or a row whose evidence does not
+hold.
+
+**The planted defects, numbers stated before the run:** 116 cases, 68 failures the check can
+report (64 `bad()` calls and the 4 reasons a quote fails), 66 seen red, 2 excused: one `bad()`
+call and one case more than round 1's, for a tripwire whose words differ between two entries.
+Five cases' expected words change with the failure they expect ("this model's code").
+
 ## Errors Encountered
 
 | Error | Resolution |
@@ -519,3 +561,4 @@ for the pattern's tripwire over a model's own files.
 | The planted-defects runner failed all 105 cases after the split: the check printed a line after its verdict | The check is silent after PASS or FAILED with `MD=` set |
 | GitHub answered `gh issue create` with a GraphQL error when #81 was filed | Listed the newest issues to see it had not landed, then filed through the REST API |
 | The runner stopped on an assert after `models` gained a second model: one case edited the one-model line | The case edits the two-model line |
+| A script named `enum.py` in the scratch folder would not start: Python's `re` imports the standard library's `enum`, and found the script | Renamed; `code-check-python.md` has the rule |
