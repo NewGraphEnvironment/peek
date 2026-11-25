@@ -55,15 +55,15 @@ names), 16 of removal, 14 of overlap and 13 of richness.
 
 ## Phase 0: the split, on record
 
-- [ ] Edit #69's body: `## Decisions` (1, 2, 5 above), the member table cut to #64 and
+- [x] Edit #69's body: `## Decisions` (1, 2, 5 above), the member table cut to #64 and
       #39, and one line naming #52, #56 and the richness issue as split from move 4
-- [ ] File the richness review issue (draft below), after re-reading each number in it
+- [x] File the richness review issue (draft below), after re-reading each number in it
       against `research/recovery.md`, "Richness and coverage"; attach it to the
       `track:detection` umbrella with `umbrella.sh attach`
-- [ ] Edit #64, #39, #52 and #56: a `## Decisions` line each for the layout (decision 2)
+- [x] Edit #64, #39, #52 and #56: a `## Decisions` line each for the layout (decision 2)
       and, for #52 and #56, that each is its own pull request after this one and follows
       what #39 sets
-- [ ] `planning/backlog.md`: record the split by number in move 4's carry line only, then
+- [x] `planning/backlog.md`: record the split by number in move 4's carry line only, then
       run `backlog_moves.sh list` and `unplaced` to show the table still parses and the
       three issues read as unplaced
 

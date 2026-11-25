@@ -33,7 +33,7 @@ moves, and #9 points here.
 | - [x] 1 | #66 | 1: the mutation table side by side (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/78 | A | — | opus |
 | - [x] 2 | #67 | 2: the references (3 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/75 | B | — | fable |
 | - [ ] 3 | #68 | 3: multi-scale occupancy and the shared fit code (4 issues) | open | A | 1, 2 | opus |
-| - [ ] 4 | #69 | 4: the models against the two books (4 issues) | open | B | 2 | fable |
+| - [ ] 4 | #69 | 4: the models against the two books (2 issues) | open | B | 2 | fable |
 | - [ ] 5 | #70 | 5: the penalised fit, measured further (2 issues) | open | A | 3 | opus |
 | - [ ] 6 | #71 | 6: estimator inputs from records (2 issues) | open (#59 also needs #14 merged, which move 2 waits on) | A | 2, 3 | opus |
 
@@ -47,7 +47,7 @@ release. #8, going public, stays open until the flip and is last on it. #14 is i
 | 1 | #66 | the mutation table side by side: #63 | 1 | worker count and its default; the proof that only time changes | moves 3 and 4 each end on the whole table, 4 hours on one core at #14 |
 | 2 | #67 | the references: #62, #60, #54 | 3 | how much of the statistics store each article's read takes | #60 is on #8's bar and reads every `.bib` #62's script writes; #54 rides with the check this move runs |
 | 3 | #68 | multi-scale occupancy and the shared fit code: #44, #40, #49, #50 | 4 | #40's remedy; #49's floor; #50's outcome | one occupancy and one multi-scale logged run, the samples run and the table, paid once |
-| 4 | #69 | the models against the two books: #39, #52, #56, #64 | 4 | one pull request for all, or the first two and the rest split | one read of the books, one consolidation, the check's `models` extended once |
+| 4 | #69 | the models against the two books: #64, #39 | 2 | one pull request for all, or the first two and the rest split; answered 2026-11-25: the first two, with #52, #56 and #80 split | one consolidation, the check made to take a file per model, the first model read as the pattern |
 | 5 | #70 | the penalised fit, measured further: #31, #33 | 2 | #31's survey count against its cost; #33's cut-off rule before results | both run `data-raw/recovery_run-penalised.R` on #23's designs |
 | 6 | #71 | estimator inputs from records: #55, #59 | 2 | a mode of `pk_history_build()` or a function of its own, asked once | both in the `history` family, both write `research/records.md` |
 
@@ -85,13 +85,13 @@ that share water. One occupancy and one multi-scale logged run, the samples run 
 
 ### 4. The models against the two books
 
-- [ ] Carried by move 4, #69
+- [ ] Carried by move 4, #69 (#64 and #39; #52, #56 and #80 were split from it at its gate, 2026-11-25, each its own pull request)
 
-**Touches:** `research/bayesian_alignment.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/logs/bayesian_alignment/`
+**Touches:** `research/bayesian_alignment.md`, `research/bayesian_alignment_multiscale.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/bayesian_alignment_mutate.py`, `data-raw/bayesian_alignment_fixture.R`, `data-raw/logs/bayesian_alignment/`
 
-#64 consolidates the file first; then #39, #52 and #56 add multi-scale occupancy, removal and
-activity overlap to the check's `models`, with richness's review joining once it is filed after
-#14 merges. After move 2, which writes the same file.
+#64 consolidates the file first; then #39 adds multi-scale occupancy to the check's `models`, in a
+research file of its own, as the pattern the reads of removal, activity overlap and richness
+follow. After move 2, which writes the same file.
 
 ### 5. The penalised fit, measured further
 
