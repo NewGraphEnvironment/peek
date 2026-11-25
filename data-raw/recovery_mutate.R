@@ -4814,6 +4814,33 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
+    id = "wi-csv-literal-na", what = "a literal \"NA\" in a bundle's text read as missing",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "f, colClasses = \"character\", na.strings = \"\", check.names = FALSE,",
+      "f, colClasses = \"character\", na.strings = c(\"\", \"NA\"), check.names = FALSE,"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dms-short", what = "a coordinate of few decimals judged a conversion from degrees, minutes and seconds",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "ifelse(dec < 5, NA_real_,",
+      "ifelse(dec < 0, NA_real_,"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dir-exists", what = "a directory that does not exist reported as a missing file",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "if (!dir.exists(dir)) wi_abort(",
+      "if (FALSE) wi_abort("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
     id = "wi-check-close", what = "places closer than 100 m not found",
     file = "R/records-wi-checks.R",
     edits = list(c(

@@ -110,15 +110,16 @@ test_that("names are trimmed, and a genus initial is removed and counted", {
     x$deployments$placename[1] <- "P1\t"
     x$images$species[9] <- "C. concolor"
     x$images$genus[1] <- " Tapirus "
-    x$images$species[3] <- "O. virginianus"
+    x$images$species[3:4] <- "O. virginianus"
     x
   })
   expect_identical(unique(x$site[x$visit == "d1"]), "P1")
   expect_true("Odocoileus virginianus" %in% x$taxon)
+  expect_false("Odocoileus O. virginianus" %in% x$taxon)
   expect_true("Tapirus bairdii" %in% x$taxon)
   # an initial that is not the genus's is the source's own text
   expect_true("Puma C. concolor" %in% x$taxon)
-  expect_identical(wi_check(x, "read_initial")$n, 1)
+  expect_identical(wi_check(x, "read_initial")$n, 2)
   expect_identical(wi_check(x, "read_padded_placename")$n, 1)
   expect_identical(wi_check(x, "read_padded_label")$n, 1)
 })
@@ -418,7 +419,7 @@ test_that("a bundle with no images, or only blanks, keeps a no-taxon row for eac
 
 test_that("arguments are checked", {
   d <- wi_write()
-  expect_error(pk_records_wi(file.path(d, "nope"), "wi"), "nope")
+  expect_error(pk_records_wi(file.path(d, "nope"), "wi"), "names no directory")
   expect_error(pk_records_wi(d, c("a", "b")), "survey")
   expect_error(pk_records_wi(d, "wi", fixes = 3), "fixes")
   expect_error(pk_records_wi(d, "wi", fixes = file.path(d, "nofile.csv")), "nofile")
