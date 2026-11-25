@@ -4,7 +4,7 @@
 # they differ, the difference is counted under its cause here.
 #
 # Usage, from the package root, with the code committed:
-#   WI_BUNDLE=<the unzipped bundle> WI_COURSE=<the directory holding the report's four tables> \
+#   WI_BUNDLE=<the unzipped bundle> WI_REPORT=<the directory holding the report's four tables> \
 #   WI_FIXES=<the fixes CSV> WI_DATASET=<its `dataset` value, and the survey's name> \
 #   Rscript data-raw/records_wi_compare.R 2>&1 |
 #     tee data-raw/logs/records_wi_compare/<yyyymmdd>_i25_records_wi_compare_<name>.txt
@@ -29,13 +29,13 @@
 
 pkgload::load_all(quiet = TRUE)
 dir_bundle <- Sys.getenv("WI_BUNDLE")
-dir_course <- Sys.getenv("WI_COURSE")
+dir_report <- Sys.getenv("WI_REPORT")
 path_fixes <- Sys.getenv("WI_FIXES")
 dataset <- Sys.getenv("WI_DATASET")
 if (!nzchar(dataset)) stop("set WI_DATASET")
 f <- c(
   deployments = file.path(dir_bundle, "deployments.csv"), fixes = path_fixes,
-  course_deployments = file.path(dir_course, "deployments.csv"), course_images = file.path(dir_course, "images.csv")
+  report_deployments = file.path(dir_report, "deployments.csv"), report_images = file.path(dir_report, "images.csv")
 )
 absent <- f[!file.exists(f)]
 if (length(absent)) stop("no file at: ", paste(names(absent), collapse = ", "))
@@ -57,8 +57,8 @@ cat("\nreader:", nrow(x), "rows,", sum(x$detected == 1), "detections,", length(u
 dep <- attr(x, "deployments")
 ch <- attr(x, "checks")
 
-cd <- peek:::wi_csv_read(f[["course_deployments"]])
-ci <- peek:::wi_csv_read(f[["course_images"]])
+cd <- peek:::wi_csv_read(f[["report_deployments"]])
+ci <- peek:::wi_csv_read(f[["report_images"]])
 own <- if ("wi_deployment_id" %in% names(cd)) cd$wi_deployment_id else cd$deployment_id
 cat("report: ", nrow(cd), "units from", length(unique(own)), "deployments;", nrow(ci), "pictures\n")
 unexplained <- character()
