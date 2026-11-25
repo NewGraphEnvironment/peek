@@ -110,7 +110,6 @@ E = [
  ("One row.", "the check: 1 row, 1 named"),
  ("A choice made in a file every model shares is read once", "the entry's eleven `pattern:` owners, held to the pattern file's rows"),
  ("Each page listed was read for this file's rows", "30 lookups by the page's words and one by eye before the rows were written; the three pages added since (Rethinking p. 49, BDA3 pp. 16 and 245) opened when their row was; round 4 opened the page behind every entry"),
- ("Occupancy at two scales and a species that arrives or leaves between samples are in neither book", "both books' text searched for multi-scale, eDNA, occupancy, closure and closed population; the row named"),
  ("Move 3 of the backlog (#68) edits what several rows are anchored to", "#44 moves `check_terms()`, where `offset_refused` and `no_pooling` are anchored; #49 the rule, `standard_rule`'s anchor"),
  ("Every page cited above, as the check enumerates them.", f"the check: {PAGES} cited, {PAGES} listed"),
  # ---- the pattern file
@@ -254,19 +253,22 @@ E = [
  ("Held by the same check, as its second model", "`models`"),
  ("Before a model's plan, read its rows and what the issues the review filed settled", "#19 to #23; #21 closed 2026-11-20, #38 open"),
  ("A model's own read is a file beside the pattern's", "the two files; the pattern file's section of that name"),
- ("Occupancy models beyond their name, closure, independence of visits", "both books' text searched for each: occupancy is named on Rethinking pp. 249 and 499; parametric bootstrap, c-hat, closure and a convergence code have no page"),
  # ---- round 4
- ("The books have a false positive as a test's, in examples of Bayes' rule", "Rethinking p. 49 (a test for vampirism) and BDA3 p. 245 (bronchoscopy, a 2% chance of falsely finding cancer), each in a worked use of Bayes' rule; BDA3 pp. 16 to 19, the false-match rate of record linkage. Each page read; none is a model in which a survey detects or misses. It said neither book treats one in a model of this kind and named Rethinking's alone: round 4 found the two BDA3 passages. Whether the record-linkage mixture is near enough to change the verdict is put to the owner in the pull request"),
  ("It fits nothing new.", "the diff: no file under `R/` or `tests/` changes, and no script of a run"),
  ("A page cited without a quote is checked to exist", "the check's pages section; its header"),
  ("Statements about the code hold at this file's commit.", "the check's anchors, at the commit its log names"),
- ("Neither book sets such a rule for a simulation.", "both books' text searched for a rule that refuses a result or fixes a limit before a run (preregist-, before seeing the data, registered): Rethinking p. 555 is of a study's analysis, the BDA3 hits are of priors chosen before data"),
- ("The nearest are a worry and a warning:", "the two pages after it"),
- ("BDA3 ch. 6, p. 150 raises the worry of a test chosen after seeing the data", "BDA3 p. 150, as on `main`; Rethinking p. 555: an analysis not designed before the data are seen may overfit them. The row named BDA3 alone and said neither book sets such a rule; round 4 found the nearer page. Its verdict is unchanged and is put to the owner in the pull request"),
  ("The model's assumption.", "`?pk_fit_occupancy`"),
  ("Removal: not yet read (#52).", "#52, open"),
  ("Activity overlap: not yet read (#56).", "#56, open"),
  ("Richness and sample coverage: not yet read (#80).", "#80, open"),
+ # ---- round 5: the two rows say what the code does and point at the question
+ ("The verdict is the pattern's row's, and whether it stands with the passages found since is #83.", "#83, which lists each passage with its page; the pattern's row of the same name"),
+ ("The verdict is #18's, and whether it stands with the passages found since is #83.", "#83; the verdict is as on `main`. The sentence about the books that stood here was reworded at rounds 3 and 4 and found short each time, and is cut"),
+ ("Occupancy at two scales and a species that arrives or leaves between samples are in neither book.", "both books' text searched for multi-scale, eDNA, occupancy, closure and closed population (round 4 searched again)"),
+ ("Occupancy models beyond their name, closure, independence of visits, the parametric bootstrap and c-hat are not in the two books.", "the table of negatives below; as on `main` but for beyond their name and a false detection, which is no longer in the list"),
+ ("Those rows are `outside the books`.", "as on `main`"),
+ ("The rows `no_false_positive` and `bar_refuses` carry that verdict from #18 too", "both rows' verdict cells; #83"),
+ ("What the detection literature says of each, and of closure", "`research/references.md`, as on `main`"),
 ]
 used = [0] * len(E)
 out = []

@@ -31,10 +31,10 @@ sentence** of `research/bayesian_alignment_multiscale.md`, and every sentence of
 `data-raw/logs/bayesian_alignment/README.md` that is not in that file word for word at the
 base (`d13a138`). Nothing is left out for its words. Left out by kind: headings, the quotations
 (the check finds each on its page), and the two lists of pages. A table row is split into its
-sentences and keeps its row's name; a list is one entry. `enumeration_write.py` beside it holds
+sentences and keeps its row's name, and so is each item of a list. `enumeration_write.py` beside it holds
 what each rests on and prints any sentence with no entry.
 
-**251 entries: 155 in the multi-scale file, 83 in the pattern file, 4 in `CLAUDE.md`,
+**250 entries: 155 in the multi-scale file, 82 in the pattern file, 4 in `CLAUDE.md`,
 9 in the two READMEs.** Each was read against what the last column names. Where a reading
 changed the sentence, the column says at which round.
 
@@ -63,16 +63,21 @@ again with words of its own, and its findings are in the last column.
 | neither book teaches occupancy models beyond their name, closure, the parametric bootstrap or c-hat | pattern, "In brief", the part on what is not detected, `gof_refit`, `gof_chat`, `closure_case`, the limits | occupancy; closure, closed population; parametric bootstrap; c-hat, overdispersion factor, variance inflation | the two namings above; BDA3 p. 96 names the bootstrap; nothing for the others. Holds |
 | neither book says anything about an optimiser's convergence code | pattern, the part on the optimiser, `optimiser_code` | convergence code, return code, exit code, convergence flag | nothing. Holds |
 | the eigenvalue's limit, and the cuts of the checks, are numbers neither book sets | pattern, `hessian_limit`, `diag_pass_fail` | eigenvalue; round 4 its own words | BDA3 p. 318, of a prior's eigenvalues. Holds |
-| neither book sets a rule that refuses a result, for a simulation | pattern, `bar_refuses` | preregist-, before seeing the data, registered | BDA3 p. 150 (a test chosen after seeing the data) and Rethinking p. 555 (an analysis not designed before the data), both now in the row. Holds with "for a simulation", which round 4's page added |
 | neither book treats independence of visits, or of samples and replicates, for this model | both files, `visits_independent` | round 4's words | holds |
 | counting the data among the simulated surveys is not on BDA3 p. 146 | pattern, `gof_p_value` | the page, read | holds (round 4) |
 | how a log records a check not run is not a question either book takes up | pattern, `recovery_gof_off` | round 4's words | holds |
 
-Two sentences were negatives and are not now, having failed: the search's limits are "the
-fit's own" (it was "numbers neither book sets", and BDA3 p. 465 sets a tolerance), and a false
-positive is said to be in the books as a test's and as a record match's, with its three pages
-(it was "outside both books", then "neither book treats one in a model of this kind", naming
-Rethinking's alone).
+Three sentences were negatives and are in neither file now, having failed. The search's
+limits are "the fit's own" (it was "numbers neither book sets", and BDA3 p. 465 sets a
+tolerance). And two rows of the pattern file, `no_false_positive` and `bar_refuses`, with the
+new file's row of the first name, say what the code does and that their verdict is #18's:
+each had a sentence on what the books lack, three rounds reworded it, and each rewording was
+found short of a passage (round 3: Rethinking p. 49; round 4: BDA3 pp. 245 and 16 to 19, and
+Rethinking p. 555; round 5: Rethinking pp. 8 to 9, 521, 554 and 97). A sentence that three
+readers in a row find a page against is not one more rewording from true. So the rows claim
+nothing of the books, the passages are listed once, in #83, each quotation there found on its
+page by a script before the issue was filed, and whether either verdict changes is asked of
+the owner there.
 
 | # | where | sentence | rests on |
 |---|---|---|---|
@@ -197,7 +202,7 @@ Rethinking's alone).
 | 119 | multiscale `visits_independent` | Neither book treats them for this model. | as occupancy's row; neither book teaches the model |
 | 120 | multiscale `no_false_positive` | Nothing is detected where the species or its DNA is absent, at either scale. | `pk_sim_multiscale()`: `* z` and `* rep(a, n_replicate)` |
 | 121 | multiscale `no_false_positive` | A positive from contamination is outside the model. | `?pk_fit_multiscale` |
-| 122 | multiscale `no_false_positive` | The books have a false positive as a test's, in examples of Bayes' rule (Rethinking ch. 3, p. 49 and BDA3 ch. 9, p. 245), and as a false match betw... | Rethinking p. 49 (a test for vampirism) and BDA3 p. 245 (bronchoscopy, a 2% chance of falsely finding cancer), each in a worked use of Bayes' rule; BDA3 pp. 16 to 19, the false-match rate of record linkage. Each page read; none is a model in which a survey detects or misses. It said neither book treats one in a model of this kind and named Rethinking's alone: round 4 found the two BDA3 passages. Whether the record-linkage mixture is near enough to change the verdict is put to the owner in the pull request |
+| 122 | multiscale `no_false_positive` | The verdict is the pattern's row's, and whether it stands with the passages found since is #83. | #83, which lists each passage with its page; the pattern's row of the same name |
 | 123 | multiscale `sim_truth` | A simulated survey carries the values it was drawn from and both states the simulator drew; replicates not run default to 0. | the anchor: `z` and `a`; `missing = 0`, which the check holds |
 | 124 | multiscale `sim_truth` | Dummy data from a known model (Rethinking ch. 3, p. 61). | Rethinking p. 61, as the pattern's row |
 | 125 | multiscale `standard_rule` | A design is standard with at least 35 sites, psi from 0.3 to 0.7, theta from 0.1 to 0.9, a chance of at least 0.8 that a site holding the species g... | the eight values, each held by the check to this row; the file's header comment |
@@ -229,8 +234,8 @@ Rethinking's alone).
 | 151 | multiscale | Each page listed was read for this file's rows, the ones the pattern file also cites among them. | 30 lookups by the page's words and one by eye before the rows were written; the three pages added since (Rethinking p. 49, BDA3 pp. 16 and 245) opened when their row was; round 4 opened the page behind every entry |
 | 152 | multiscale | Statements about the code hold at this file's commit. | the check's anchors, at the commit its log names |
 | 153 | multiscale | Move 3 of the backlog (#68) edits what several rows are anchored to, and whichever of the two pull requests merges second runs the check and reads ... | #44 moves `check_terms()`, where `offset_refused` and `no_pooling` are anchored; #49 the rule, `standard_rule`'s anchor |
-| 154 | multiscale | Occupancy at two scales and a species that arrives or leaves between samples are in neither book, and a false positive is in them only as a test's ... | both books' text searched for multi-scale, eDNA, occupancy, closure and closed population; the row named |
-| 155 | multiscale | Every page cited above, as the check enumerates them. | the check: 14 and 17 cited, 14 and 17 listed |
+| 154 | multiscale | Occupancy at two scales and a species that arrives or leaves between samples are in neither book. | both books' text searched for multi-scale, eDNA, occupancy, closure and closed population (round 4 searched again) |
+| 155 | multiscale | Every page cited above, as the check enumerates them. | the check: 13 and 15 cited, 13 and 15 listed |
 | 156 | pattern | **Verified:** 2026-11-25 by the check, every quote on its page and every row on its line, when the file was consolidated (#64); the verdicts are as... | the check's log |
 | 157 | pattern | Six rows did, and each was changed by its issue: what a fit reports at a boundary and what the boundary check reads with covariates (#19), the stat... | the six rows the file before named: two by #19, one by #20, one by #21, two by #22 |
 | 158 | pattern | What #21 left open is #38. | the file before |
@@ -283,50 +288,49 @@ Rethinking's alone).
 | 205 | pattern `estimate_at_mean` | With covariates the `estimates` row is the mean of the fitted logits carried back to a probability: for a factor a value no visit has, and not the ... | the file before: the row and the deleted sentence joined |
 | 206 | pattern `gof_keeps_missing` | The check is not run where no site was visited after its first detection and some site had an occasion left, and its row and its documentation say ... | the file before, 'Since #21' moved to the end |
 | 207 | pattern `bar_errors_left_out` | The logged run writes nothing if a standard design has one, and the tests assert none there, so the selection never reaches a design held to the ba... | the file before, 'Changed by #22' shortened |
-| 208 | pattern `bar_refuses` | Neither book sets such a rule for a simulation. | both books' text searched for a rule that refuses a result or fixes a limit before a run (preregist-, before seeing the data, registered): Rethinking p. 555 is of a study's analysis, the BDA3 hits are of priors chosen before data |
-| 209 | pattern `bar_refuses` | The nearest are a worry and a warning: | the two pages after it |
-| 210 | pattern `bar_refuses` | BDA3 ch. 6, p. 150 raises the worry of a test chosen after seeing the data, and does not adjust for it, and Rethinking ch. 17, p. 555 warns that an... | BDA3 p. 150, as on `main`; Rethinking p. 555: an analysis not designed before the data are seen may overfit them. The row named BDA3 alone and said neither book sets such a rule; round 4 found the nearer page. Its verdict is unchanged and is put to the owner in the pull request |
-| 211 | pattern `recovery_gof_off` | How a log records a check not run is not a question either book takes up (#22). | the file before, 'Changed by #22' shortened |
-| 212 | pattern `state_summed_out` | The likelihood is the wrapped package's, with the state summed out; in peek's own code the mixture is in the expected counts of the goodness-of-fit... | the file before's prose, written into the row at round 1; `R/pk_fit_occupancy.R:494` is in the statistic |
-| 213 | pattern `state_summed_out` | A history with no detection is absent or missed: a mixture (Rethinking ch. 12, p. 376), named for this case (Rethinking ch. 15, p. 499), with one u... | the file before; its new first clause is of line 494, read at rounds 1 and 2 |
-| 214 | pattern `no_site_state` | Its interval is a Wald interval on the logit, from every coefficient; a site with no detection has none where the boundary check flags the estimate... | the file before, and 'where the fit has no covariance' from its prose |
-| 215 | pattern `no_site_state` | Recovery holds it on every design against the same formula at the simulated values and against the states the simulator drew (#20). | the file before, 'Changed by #20' shortened |
-| 216 | pattern `no_false_positive` | The model's assumption. | `?pk_fit_occupancy` |
-| 217 | pattern `no_false_positive` | The books have a false positive as a test's, in examples of Bayes' rule (Rethinking ch. 3, p. 49 and BDA3 ch. 9, p. 245), and as a false match betw... | Rethinking p. 49 (a test for vampirism) and BDA3 p. 245 (bronchoscopy, a 2% chance of falsely finding cancer), each in a worked use of Bayes' rule; BDA3 pp. 16 to 19, the false-match rate of record linkage. Each page read; none is a model in which a survey detects or misses. It said neither book treats one in a model of this kind and named Rethinking's alone: round 4 found the two BDA3 passages. Whether the record-linkage mixture is near enough to change the verdict is put to the owner in the pull request |
-| 218 | pattern `closure_case` | Closure broken on purpose: occupancy +0.273 against occupancy at a visit, with the interval holding it in 0.029 of fits; 0.1175 of fits flagged, an... | the file before: the row and the deleted sentence joined; each number a cell of the CSVs |
-| 219 | pattern `heterogeneity_case` | The goodness-of-fit check's power is measured on four scenarios, 200 surveys each: 0.040 rejected where the model holds, 0.545 and 1.000 where dete... | the file before; `research/recovery_gof.csv`: 200 in each of occupancy's rows |
-| 220 | pattern `falling_p_case` | Detection that falls by pass, fitted with one value, biases occupancy +0.057; a value for each pass brings every quantity inside the bar: a failure... | the file before's prose; all four rows of `falling_p_by_pass` meet the bar (round 1's reader) |
-| 221 | pattern `no_pooling` | No decision not to pool is recorded: the term was refused in #3's last review round because the fit's own design read it as something else, and the... | the file before; #3's plan, decision 3 (round 2's reader) |
-| 222 | pattern | A row whose verdict is should change names its issue and is listed here by its name. | the check's last block |
-| 223 | pattern | Six rows were, after #18, and each was changed by its issue: what a fit reports at a boundary and what the boundary check reads with covariates (#1... | as above; the dates are the file before's |
-| 224 | pattern | What a weak penalty does to the hard designs and to every standard design was measured at #23 with the wrapped package's own penalised fit (`unmark... | the file before; `research/recovery.md`, A penalised fit |
-| 225 | pattern | At the three scales (sd 10, 2.5, 1.5) every standard design still meets the bar, and at sd 2.5 and 1.5 the boundary check stops firing (at sd 10 it... | `research/recovery.md`: at most 0.002, apart from `split`, 0.027 (the exception written in at round 2; the sentence stood without it on `main`) |
-| 226 | pattern | Decided (owner, 2026-11-16): peek stays maximum likelihood. | the file before |
-| 227 | pattern | A weak penalty used as a check rather than an estimator is #33. | the file before |
-| 228 | pattern | The pattern is read here on single-season occupancy. | `models[1]` |
-| 229 | pattern | Each other model's own read is a file beside this one, held by the same check. | one such file, which the check reads |
-| 230 | pattern | A row there that makes one of these choices in the model's own code carries the name it has here, and a setting made in a file every model shares i... | the entry's `pattern` and its `pattern:` owners (reworded here: for each model the check reads) |
-| 231 | pattern | Multi-scale occupancy: `research/bayesian_alignment_multiscale.md` (#39). | the file, and #52, #56 and #80, each open and unread |
-| 232 | pattern | Removal: not yet read (#52). | #52, open |
-| 233 | pattern | Activity overlap: not yet read (#56). | #56, open |
-| 234 | pattern | Richness and sample coverage: not yet read (#80). | #80, open |
-| 235 | pattern | The bodies of #11, #12, #13 and #14 hold what this review said to each model before it was built. | each body read 2026-11-25; round 1's reader read them again |
-| 236 | pattern | Occupancy models beyond their name, closure, independence of visits, the parametric bootstrap and c-hat are not in the two books, and a false detec... | both books' text searched for each: occupancy is named on Rethinking pp. 249 and 499; parametric bootstrap, c-hat, closure and a convergence code have no page |
-| 237 | pattern | The prose above the table cites no line of code: a row's is the only one, and the check holds it. | the same script |
-| 238 | pattern | It covers occupancy: each other model's read is its own file ("The models", above). | `models` |
-| 239 | README.md [`bayesian_alignment.md`](bayesian_alignment.md) | The pattern every model follows, read against *Statistical Rethinking* and *Bayesian Data Analysis*: 53 choices, each tied to its line of code, wit... | 53 rows; the pattern file's sections as they stand (reworded in Phase 1) |
-| 240 | README.md [`bayesian_alignment.md`](bayesian_alignment.md) | Read on single-season occupancy. | the same |
-| 241 | README.md [`bayesian_alignment_multiscale.md`](bayesian_alignment_multiscale.md) | Multi-scale occupancy read against the same two books: 37 choices, 26 of them the pattern's made again in this model's own code and 11 its own (amo... | the counts of this table's row for the same sentence; 3 rows cite no page, which the sentence allows (reworded at round 1); its list of the 11 says among them since round 4, having named ten |
-| 242 | README.md [`bayesian_alignment_multiscale.md`](bayesian_alignment_multiscale.md) | Held by the same check, as its second model | `models` |
-| 243 | CLAUDE.md | **Read against two books before it is copied** (peek#18): `research/bayesian_alignment.md` holds every choice in this pattern against *Statistical ... | the pattern file's 53 rows, each with one verdict (the check) |
-| 244 | CLAUDE.md | Before a model's plan, read its rows and what the issues the review filed settled (peek#19 to peek#23): four of them were questions about what a `p... | #19 to #23; #21 closed 2026-11-20, #38 open |
-| 245 | CLAUDE.md | A model's own read is a file beside the pattern's (`research/bayesian_alignment_<model>.md`, owner, 2026-11-25, peek#69), and "The models" in the p... | the two files; the pattern file's section of that name |
-| 246 | CLAUDE.md | The check (`data-raw/bayesian_alignment_check.R`, with the body it sources once a model, `data-raw/bayesian_alignment_check-model.R`) covers occupa... | `models`; the entry's `owners` and `pattern`; both reviewers of round 2 read it against the code |
-| 247 | README.md | From 2026-11-25 (#69) the check reads a file for each model in its `models`, and a log has a block a model, headed `== <model>: <file> md5 <md5>`, ... | the driver's loop and its `say()` lines; the log |
-| 248 | README.md | A run with `MD=` set, or of fewer models than `models` holds, writes no log, so a day's file is always of every model. | the driver's last block; shown by hand and by both code reviewers |
-| 249 | README.md | The check is two files from that date, `data-raw/bayesian_alignment_check.R` (each model's settings, and the loop) and `data-raw/bayesian_alignment... | the runner prints both md5s |
-| 250 | README.md | `20261125_i69_bayesian_alignment_check.txt` and `20261125_i69_bayesian_alignment_check_planted-defects.txt` were each written more than once that d... | `git log --follow` on each; true of 'through that branch's review' once the last logs are committed |
-| 251 | README.md | `git log --follow` on each file has every one; the file is the last, and names the commit it ran at. | the same |
+| 208 | pattern `bar_refuses` | The verdict is #18's, and whether it stands with the passages found since is #83. | #83; the verdict is as on `main`. The sentence about the books that stood here was reworded at rounds 3 and 4 and found short each time, and is cut |
+| 209 | pattern `recovery_gof_off` | How a log records a check not run is not a question either book takes up (#22). | the file before, 'Changed by #22' shortened |
+| 210 | pattern `state_summed_out` | The likelihood is the wrapped package's, with the state summed out; in peek's own code the mixture is in the expected counts of the goodness-of-fit... | the file before's prose, written into the row at round 1; `R/pk_fit_occupancy.R:494` is in the statistic |
+| 211 | pattern `state_summed_out` | A history with no detection is absent or missed: a mixture (Rethinking ch. 12, p. 376), named for this case (Rethinking ch. 15, p. 499), with one u... | the file before; its new first clause is of line 494, read at rounds 1 and 2 |
+| 212 | pattern `no_site_state` | Its interval is a Wald interval on the logit, from every coefficient; a site with no detection has none where the boundary check flags the estimate... | the file before, and 'where the fit has no covariance' from its prose |
+| 213 | pattern `no_site_state` | Recovery holds it on every design against the same formula at the simulated values and against the states the simulator drew (#20). | the file before, 'Changed by #20' shortened |
+| 214 | pattern `no_false_positive` | The model's assumption. | `?pk_fit_occupancy` |
+| 215 | pattern `no_false_positive` | The verdict is #18's, and whether it stands with the passages found since is #83. | #83; the verdict is as on `main`. The sentence about the books that stood here was reworded at rounds 3 and 4 and found short each time, and is cut |
+| 216 | pattern `closure_case` | Closure broken on purpose: occupancy +0.273 against occupancy at a visit, with the interval holding it in 0.029 of fits; 0.1175 of fits flagged, an... | the file before: the row and the deleted sentence joined; each number a cell of the CSVs |
+| 217 | pattern `heterogeneity_case` | The goodness-of-fit check's power is measured on four scenarios, 200 surveys each: 0.040 rejected where the model holds, 0.545 and 1.000 where dete... | the file before; `research/recovery_gof.csv`: 200 in each of occupancy's rows |
+| 218 | pattern `falling_p_case` | Detection that falls by pass, fitted with one value, biases occupancy +0.057; a value for each pass brings every quantity inside the bar: a failure... | the file before's prose; all four rows of `falling_p_by_pass` meet the bar (round 1's reader) |
+| 219 | pattern `no_pooling` | No decision not to pool is recorded: the term was refused in #3's last review round because the fit's own design read it as something else, and the... | the file before; #3's plan, decision 3 (round 2's reader) |
+| 220 | pattern | A row whose verdict is should change names its issue and is listed here by its name. | the check's last block |
+| 221 | pattern | Six rows were, after #18, and each was changed by its issue: what a fit reports at a boundary and what the boundary check reads with covariates (#1... | as above; the dates are the file before's |
+| 222 | pattern | What a weak penalty does to the hard designs and to every standard design was measured at #23 with the wrapped package's own penalised fit (`unmark... | the file before; `research/recovery.md`, A penalised fit |
+| 223 | pattern | At the three scales (sd 10, 2.5, 1.5) every standard design still meets the bar, and at sd 2.5 and 1.5 the boundary check stops firing (at sd 10 it... | `research/recovery.md`: at most 0.002, apart from `split`, 0.027 (the exception written in at round 2; the sentence stood without it on `main`) |
+| 224 | pattern | Decided (owner, 2026-11-16): peek stays maximum likelihood. | the file before |
+| 225 | pattern | A weak penalty used as a check rather than an estimator is #33. | the file before |
+| 226 | pattern | The pattern is read here on single-season occupancy. | `models[1]` |
+| 227 | pattern | Each other model's own read is a file beside this one, held by the same check. | one such file, which the check reads |
+| 228 | pattern | A row there that makes one of these choices in the model's own code carries the name it has here, and a setting made in a file every model shares i... | the entry's `pattern` and its `pattern:` owners (reworded here: for each model the check reads) |
+| 229 | pattern | Multi-scale occupancy: `research/bayesian_alignment_multiscale.md` (#39). | the file, and #52, #56 and #80, each open and unread |
+| 230 | pattern | Removal: not yet read (#52). | #52, open |
+| 231 | pattern | Activity overlap: not yet read (#56). | #56, open |
+| 232 | pattern | Richness and sample coverage: not yet read (#80). | #80, open |
+| 233 | pattern | The bodies of #11, #12, #13 and #14 hold what this review said to each model before it was built. | each body read 2026-11-25; round 1's reader read them again |
+| 234 | pattern | Occupancy models beyond their name, closure, independence of visits, the parametric bootstrap and c-hat are not in the two books. | the table of negatives below; as on `main` but for beyond their name and a false detection, which is no longer in the list |
+| 235 | pattern | The rows `no_false_positive` and `bar_refuses` carry that verdict from #18 too, and #83 asks it of each again, with the passages a later search of ... | both rows' verdict cells; #83 |
+| 236 | pattern | The prose above the table cites no line of code: a row's is the only one, and the check holds it. | the same script |
+| 237 | pattern | It covers occupancy: each other model's read is its own file ("The models", above). | `models` |
+| 238 | README.md [`bayesian_alignment.md`](bayesian_alignment.md) | The pattern every model follows, read against *Statistical Rethinking* and *Bayesian Data Analysis*: 53 choices, each tied to its line of code, wit... | 53 rows; the pattern file's sections as they stand (reworded in Phase 1) |
+| 239 | README.md [`bayesian_alignment.md`](bayesian_alignment.md) | Read on single-season occupancy. | the same |
+| 240 | README.md [`bayesian_alignment_multiscale.md`](bayesian_alignment_multiscale.md) | Multi-scale occupancy read against the same two books: 37 choices, 26 of them the pattern's made again in this model's own code and 11 its own (amo... | the counts of this table's row for the same sentence; 4 rows cite no page, which the sentence allows (reworded at round 1); its list of the 11 says among them since round 4, having named ten |
+| 241 | README.md [`bayesian_alignment_multiscale.md`](bayesian_alignment_multiscale.md) | Held by the same check, as its second model | `models` |
+| 242 | CLAUDE.md | **Read against two books before it is copied** (peek#18): `research/bayesian_alignment.md` holds every choice in this pattern against *Statistical ... | the pattern file's 53 rows, each with one verdict (the check) |
+| 243 | CLAUDE.md | Before a model's plan, read its rows and what the issues the review filed settled (peek#19 to peek#23): four of them were questions about what a `p... | #19 to #23; #21 closed 2026-11-20, #38 open |
+| 244 | CLAUDE.md | A model's own read is a file beside the pattern's (`research/bayesian_alignment_<model>.md`, owner, 2026-11-25, peek#69), and "The models" in the p... | the two files; the pattern file's section of that name |
+| 245 | CLAUDE.md | The check (`data-raw/bayesian_alignment_check.R`, with the body it sources once a model, `data-raw/bayesian_alignment_check-model.R`) covers occupa... | `models`; the entry's `owners` and `pattern`; both reviewers of round 2 read it against the code |
+| 246 | README.md | From 2026-11-25 (#69) the check reads a file for each model in its `models`, and a log has a block a model, headed `== <model>: <file> md5 <md5>`, ... | the driver's loop and its `say()` lines; the log |
+| 247 | README.md | A run with `MD=` set, or of fewer models than `models` holds, writes no log, so a day's file is always of every model. | the driver's last block; shown by hand and by both code reviewers |
+| 248 | README.md | The check is two files from that date, `data-raw/bayesian_alignment_check.R` (each model's settings, and the loop) and `data-raw/bayesian_alignment... | the runner prints both md5s |
+| 249 | README.md | `20261125_i69_bayesian_alignment_check.txt` and `20261125_i69_bayesian_alignment_check_planted-defects.txt` were each written more than once that d... | `git log --follow` on each; true of 'through that branch's review' once the last logs are committed |
+| 250 | README.md | `git log --follow` on each file has every one; the file is the last, and names the commit it ran at. | the same |
 
 ## What making the enumeration changed
 
@@ -345,6 +349,21 @@ pattern file names Rethinking p. 555 beside BDA3 p. 150 and says "for a simulati
 `gof_keeps_missing` in the new file names the test file its 20 surveys are from; the new
 file's "Where it differs" and the index's row each say "among them" before a list that is not
 the whole.
+
+Round 5, which read only what round 4's fixes changed (23 entries; 19 held): the two limits
+that said a false positive is in the books "only as a test's or a record match's" are cut,
+and the two rows' sentences on the books with them (above); and this file said a list is one
+entry after the lister had stopped making it one.
+
+## How the loop ended
+
+Five rounds. Each of rounds 2 to 5 found defects inside the fix before it, in falling number
+and narrowing place: 8 of 13, then 4 of 6 with the first enumeration broken, then 2 of 6 with
+every entry of the second run and 234 of 241 holding, then 3 of 3, all in two rows' sentences
+about what the books lack and in one stale line here. Those sentences are deleted, not
+reworded, and what replaced them is checked by script (the quotations of #83 on their pages)
+and by the check (both files' rows, pages and pins). The last commit's own changes have had no
+fresh reader: they are deletions, two sentences that point at #83, and this file.
 
 ## Every measured number of the multi-scale file, with its source
 

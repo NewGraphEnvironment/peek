@@ -596,8 +596,8 @@ and are fixed:
   else it is from. Round 3's commit wrote both. The row names the test file now.
 - **The false positive, again:** "neither book treats one in a model of this kind", naming
   Rethinking's alone, missed BDA3's two (a test in a decision analysis, p. 245; a false-match
-  rate in record linkage, pp. 16 to 19). Both rows now say what the books have, with the three
-  pages, and claim no absence beyond "none of the three is a model of detection".
+  rate in record linkage, pp. 16 to 19). Both rows were made to say what the books have, with
+  the three pages; the two limits beside them still said "only", which round 5 found untrue.
 - **A sentence from `main`:** `bar_refuses` said neither book sets such a rule and cited BDA3
   p. 150; Rethinking p. 555 is nearer (an analysis not designed before the data are seen). The
   row has both pages and says "for a simulation". Its verdict is unchanged.
@@ -611,6 +611,40 @@ The pattern file now makes 123 page citations over 17 pages of Rethinking and 26
 the new file 60 over 14 and 17. Two verdicts are put to the owner in the pull request, since
 each is a reading with a page newly open and neither is this branch's to change: whether a
 false detection is still `outside the books`, and whether `bar_refuses` is.
+
+## Phase 4: round 5, and how the loop ended (2026-11-25)
+
+One fresh reviewer at `776cf30`, spawned 18:01 UTC and back at 18:13, held to what round 4's
+fixes changed (`review-round5.md`). The check passed in its clone, the set regenerated to 251
+with no mismatch, and of 23 changed entries 19 held. Three findings, all inside round 4's
+fixes:
+
+- **"only as a test's or a record match's"** (a false positive, in both files' limits) is
+  untrue of Rethinking, which has an observer's false detection of a species (ch. 1, pp. 8 to
+  9), "most findings will be false positives" (p. 554), and a discrete error in a recorded
+  presence (p. 521).
+- **"The nearest are a worry and a warning"** (`bar_refuses`): Rethinking p. 555 itself goes on
+  to set the rule for a study (plan, register, analyse as planned, document a change), and p.
+  97 is on p-hacking.
+- A line of the enumeration said a list is one entry, after round 4's fix.
+
+**These two sentences were reworded at rounds 3, 4 and 5 and found short of a page each
+time.** `planning.md` and this repo's notes from #67 both say what that calls for: cut the
+claim back to what was run, and point at the one place that holds the list. Both rows now say
+what the code does and that their verdict is #18's; the limits say nothing of a false
+detection; and #83 lists every passage, each quotation found on its page by a script before
+filing (17 of 17 phrases; BDA3 p. 150's sentence read by eye), and asks the owner whether
+either verdict changes. The pattern file is back to 118 page citations over 15 and 24 pages,
+and the new file to 57 over 13 and 15.
+
+**The loop ends on the enumeration** (`review-enumeration.md`, "How the loop ended"): every
+sentence the branch wrote or changed, 250 entries, all 241 of its second form run by round 4
+and the 23 that changed after it by round 5. What round 5's fixes changed has had no fresh
+reader, and is deletions, two sentences that point at #83, and the enumeration's own text.
+Eight agents so far: the plan review, two reviewers in each of rounds 1 and 2, one in each
+of rounds 3, 4 and 5, which is past the working bound of about five a task. Round 6 reads
+this last fix, since the rule is to go on while a round finds a defect inside the fix before
+it, and round 5 did.
 
 ## Errors Encountered
 

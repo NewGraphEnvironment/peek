@@ -2,10 +2,10 @@
 
 **Verified:** 2026-11-25 · **Issues:** #39 (this read), on #69's branch; #11 built what it
 reads; #18 read the pattern it copies, in `research/bayesian_alignment.md`, the pattern file
-below; #49 is the row that should change, #81 the question this read files, and #38 and #40 are
-open beside them · **Produced by:** the code at this file's commit, read line by line; the
-logged run behind `research/recovery.md`'s section on this model; each passage found by a
-search of the two books' text by page and then read on its printed page (knowledge's
+below; #49 is the row that should change, #81 and #83 the questions this read files, and #38
+and #40 are open beside them · **Produced by:** the code at this file's commit, read line by
+line; the logged run behind `research/recovery.md`'s section on this model; each passage found
+by a search of the two books' text by page and then read on its printed page (knowledge's
 `statistics` store, md5 `a607e293b0457eb04cbb274c92a50caa` on 2026-11-25, was searched for the
 first of them, and gives a chapter and no page); every quote, page and row held by
 `data-raw/bayesian_alignment_check.R`, and each number written to three or more decimals
@@ -190,7 +190,7 @@ page; `differs by design` names where the decision is recorded.
 | `missing_visit` | `R/pk_fit_multiscale.R:401` | A replicate not run adds nothing to the likelihood, a sample with none was not taken, and a site with no sample is left out with a warning: sound when whether a replicate was run does not depend on what it would have shown, and it may depend on what earlier ones showed (BDA3 ch. 18, p. 450). | aligned |
 | `missing_covariate` | `R/pk_fit_multiscale.R:296` | A covariate missing where there is data is refused, at each of the three levels: neither dropped nor filled within the model, which is the book's own answer (Rethinking ch. 15, p. 499). | differs |
 | `visits_independent` | `R/pk_fit_multiscale.R:11` | Samples are independent given the site's state and replicates given the sample's, and a site's state does not change between samples: the model's assumptions, stated in the documentation. Neither book treats them for this model. | outside the books |
-| `no_false_positive` | `R/pk_sim_multiscale.R:125` | Nothing is detected where the species or its DNA is absent, at either scale. A positive from contamination is outside the model. The books have a false positive as a test's, in examples of Bayes' rule (Rethinking ch. 3, p. 49 and BDA3 ch. 9, p. 245), and as a false match between two records (BDA3 ch. 1, p. 16), and in none of the three as part of a model of detection. | outside the books |
+| `no_false_positive` | `R/pk_sim_multiscale.R:125` | Nothing is detected where the species or its DNA is absent, at either scale. A positive from contamination is outside the model. The verdict is the pattern's row's, and whether it stands with the passages found since is #83. | outside the books |
 | `sim_truth` | `R/pk_sim_multiscale.R:134` | A simulated survey carries the values it was drawn from and both states the simulator drew; replicates not run default to 0. Dummy data from a known model (Rethinking ch. 3, p. 61). | aligned |
 | `standard_rule` | `R/recovery-multiscale.R:18` | A design is standard with at least 35 sites, psi from 0.3 to 0.7, theta from 0.1 to 0.9, a chance of at least 0.8 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least 0.5 of the sites sampled twice: written before the results. Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and `data-raw/multiscale_samples.R` then put four surveys at the rule's floor on the first of those chances outside what a standard design is held to, with psi up to +0.035 high. No recovery design is such a survey. Issue #49. | should change |
 | `recovery_gof_off` | `R/recovery-multiscale.R:40` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
@@ -223,12 +223,11 @@ One row. It is an issue, so it is planned and reviewed on its own.
   several rows are anchored to, and whichever of the two pull requests merges second runs the
   check and reads those rows again.
 - Occupancy at two scales and a species that arrives or leaves between samples are in neither
-  book, and a false positive is in them only as a test's or a record match's (the row
-  `no_false_positive`).
+  book.
 
 ## The pages read
 
 Every page cited above, as the check enumerates them.
 
-- Rethinking: 44, 49, 56, 61, 161, 169, 185, 211, 219, 357, 376, 408, 499, 517
-- BDA3: 16, 84, 89, 91, 115, 146, 172, 202, 245, 261, 270, 311, 312, 313, 412, 450, 520
+- Rethinking: 44, 56, 61, 161, 169, 185, 211, 219, 357, 376, 408, 499, 517
+- BDA3: 84, 89, 91, 115, 146, 172, 202, 261, 270, 311, 312, 313, 412, 450, 520
