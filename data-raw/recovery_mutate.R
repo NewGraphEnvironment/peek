@@ -4929,7 +4929,7 @@ mutations <- list(
     id = "wi-key-usable", what = "an image id of spaces or the text NA taken as an id",
     file = "R/pk_records_wi.R",
     edits = list(c(
-      "  usable <- function(v) !is.na(v) & !trimws(v) %in% c(\"\", \"NA\")\n",
+      "  usable <- function(v) !is.na(v) & !wi_strip(v) %in% c(\"\", \"NA\")\n",
       "  usable <- function(v) !is.na(v)\n"
     )),
     tests = "pk_records_wi"
@@ -4938,7 +4938,7 @@ mutations <- list(
     id = "wi-fix-empty-to", what = "a fix's empty to written as empty text",
     file = "R/records-wi.R",
     edits = list(c(
-      "    to <- if (nzchar(trimws(fx$to))) fx$to else NA_character_\n",
+      "    to <- if (nzchar(wi_strip(fx$to))) fx$to else NA_character_\n",
       "    to <- fx$to\n"
     )),
     tests = "pk_records_wi"
@@ -5007,11 +5007,20 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
-    id = "wi-trim-nbsp", what = "a no-break space left on a label",
+    id = "wi-space-shared", what = "white space taken as ASCII alone, so a no-break space is a name, an id or a reason",
     file = "R/records-wi.R",
     edits = list(c(
-      "x <- trimws(x, whitespace = \"[\\\\h\\\\v]\")",
-      "x <- trimws(x)"
+      "wi_space <- \"[\\\\h\\\\v]\"\n",
+      "wi_space <- \"[ \\t\\r\\n]\"\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-cr-only", what = "a file of carriage-return line ends left to an unclear stop",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (any(bytes == as.raw(13L)) && !any(bytes == as.raw(10L))) bad(",
+      "  if (FALSE) bad("
     )),
     tests = "pk_records_wi"
   ),

@@ -765,3 +765,35 @@ test_that("a no-break space is trimmed as a space is", {
   expect_false(any(grepl("Blank", x$taxon)))
   expect_true("Tapirus bairdii" %in% x$taxon)
 })
+
+test_that("every test of white space alone counts a no-break space as white space", {
+  nb <- "\u00a0"
+  # what was trimmed is counted with the same pattern that trimmed it
+  x <- read_wi(function(x) {
+    x$images$common_name[5] <- paste0("Blank", nb)
+    x$deployments$placename[2] <- paste0("P2", nb)
+    x
+  })
+  expect_identical(wi_check(x, "read_padded_label")$n, 1)
+  expect_identical(wi_check(x, "read_padded_placename")$n, 1)
+  # an image id of a no-break space alone is no id
+  y <- read_wi(function(x) {
+    x$images$image_id[1:2] <- nb
+    x$images$filename[1:2] <- c("a.JPG", "b.JPG")
+    x
+  })
+  expect_identical(y$count[y$taxon %in% "Tapirus bairdii"], 2)
+  # a fix's reason or to of a no-break space alone is none
+  expect_error(read_wi(fixes = wi_fixes(c("d1", "placename", "P1", "P9", nb))), "a fix with no reason")
+  z <- read_wi(fixes = wi_fixes(c("d2", "feature_type", "Road dirt", nb, "r")))
+  dep <- attr(z, "deployments")
+  expect_true(is.na(dep$feature_type[dep$deployment_id == "d2"]))
+})
+
+test_that("a file whose lines end in a carriage return alone stops with a message that says so", {
+  expect_error(read_wi(after = function(d) {
+    f <- file.path(d, "cameras.csv")
+    l <- readLines(f)
+    writeChar(paste(l, collapse = "\r"), f, eos = NULL)
+  }), "carriage return alone")
+})

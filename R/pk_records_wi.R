@@ -185,7 +185,7 @@ wi_second_merge <- function(det) {
   second <- paste(det$deployment_id, det$taxon, format(t, scientific = FALSE), sep = "\002")
   # an image is its id, else its file (the bundles leave many ids empty), else its own row
   # (an id of spaces, or the text "NA" the reader keeps, is no id)
-  usable <- function(v) !is.na(v) & !trimws(v) %in% c("", "NA")
+  usable <- function(v) !is.na(v) & !wi_strip(v) %in% c("", "NA")
   key <- ifelse(usable(det$image_id), paste0("id:", det$image_id),
                 ifelse(usable(det$filename), paste0("file:", det$filename), paste0("row:", seq_len(nrow(det)))))
   image <- paste(second, key, sep = "\002")

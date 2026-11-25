@@ -111,7 +111,7 @@ ci$deployment <- own[match(ci$deployment_id, cd$deployment_id)]
 # written here, not taken from the reader, so a defect in the reader's trim or its blank labels
 # cannot move both sides of the comparison together
 for (k2 in c("genus", "species", "common_name")) {
-  ci[[k2]] <- trimws(ci[[k2]])
+  ci[[k2]] <- trimws(ci[[k2]], whitespace = "[\\h\\v]")
   ci[[k2]][ci[[k2]] %in% ""] <- NA
 }
 blank <- ci$common_name %in% c("Blank", "No CV Result", "CV Failed")

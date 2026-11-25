@@ -108,6 +108,8 @@ wi_csv_read <- function(f) {
   bad <- function(why) wi_abort("The bundle's ", basename(f), " could not be read: ", why, ".")
   size <- file.size(f)
   bytes <- readBin(f, "raw", n = size)
+  # lines ended by a carriage return alone are one line to the split below
+  if (any(bytes == as.raw(13L)) && !any(bytes == as.raw(10L))) bad("its lines end in a carriage return alone")
   src <- f
   if (length(bytes) && bytes[length(bytes)] != as.raw(10L)) {
     bytes <- c(bytes, as.raw(10L))
@@ -160,15 +162,22 @@ wi_csv_read <- function(f) {
   if (inherits(out, "error")) bad(conditionMessage(out))
   if (anyDuplicated(names(out))) bad(paste("its header repeats a column:", names(out)[duplicated(names(out))][1]))
   # the property itself; no input is known to reach it once the shape and the field counts hold
+  # and a file of carriage-return line ends is refused above
   n_records <- max(record)
   if (nrow(out) != n_records - 1L) bad(paste(nrow(out), "rows read from", n_records - 1L, "records"))
   out
 }
 
-# Text trimmed of surrounding white space (a no-break space included), and missing where
-# nothing is left: a cell of spaces alone says no more than an empty one.
+# White space, a no-break space included: the one pattern every test of "white space alone"
+# in the reader uses, so the trim, the count of what was trimmed and the tests of an empty id,
+# reason or fix cannot disagree.
+wi_space <- "[\\h\\v]"
+wi_strip <- function(x) trimws(x, whitespace = wi_space)
+
+# Text trimmed of surrounding white space, and missing where nothing is left: a cell of spaces
+# alone says no more than an empty one.
 wi_trim <- function(x) {
-  x <- trimws(x, whitespace = "[\\h\\v]")
+  x <- wi_strip(x)
   x[x %in% ""] <- NA
   x
 }
@@ -278,11 +287,11 @@ wi_bundle_read <- function(dir) {
   if (anyDuplicated(dep$deployment_id)) {
     wi_abort("deployments.csv repeats a deployment_id: ", dep$deployment_id[duplicated(dep$deployment_id)][1], ".")
   }
-  padded_placename <- sum(!is.na(dep$placename) & dep$placename != trimws(dep$placename))
+  padded_placename <- sum(!is.na(dep$placename) & dep$placename != wi_strip(dep$placename))
   dep$placename <- wi_trim(dep$placename)
   dep$fuzzed <- wi_flag(dep$fuzzed, "deployments fuzzed")
   padded <- sum(vapply(intersect(wi_label_columns, names(img)), function(k) {
-    sum(!is.na(img[[k]]) & img[[k]] != trimws(img[[k]]))
+    sum(!is.na(img[[k]]) & img[[k]] != wi_strip(img[[k]]))
   }, 1L))
   for (k in intersect(wi_label_columns, names(img))) img[[k]] <- wi_trim(img[[k]])
   # an epithet written with its genus's initial ("U. arctos" under Ursus) would make a second
@@ -294,7 +303,7 @@ wi_bundle_read <- function(dir) {
   # ("2.5", "0x10")
   n_text <- img$number_of_objects
   img$number_of_objects <- wi_num(n_text, "images number_of_objects")
-  odd_n <- !is.na(n_text) & !grepl("^[0-9]+$", trimws(n_text))
+  odd_n <- !is.na(n_text) & !grepl("^[0-9]+$", wi_strip(n_text))
   if (any(odd_n)) {
     wi_abort("images number_of_objects: ", sum(odd_n), " values are not a whole count, for example '",
              n_text[odd_n][1], "'.")
@@ -342,7 +351,7 @@ wi_fixes_read <- function(fixes) {
     v[is.na(v)] <- ""
     v
   }), stringsAsFactors = FALSE)
-  if (any(!nzchar(trimws(f$reason)))) wi_abort("`fixes` has a fix with no reason.")
+  if (any(!nzchar(wi_strip(f$reason)))) wi_abort("`fixes` has a fix with no reason.")
   bad <- setdiff(f$field, wi_fix_fields)
   if (length(bad)) wi_abort("`fixes` has a field the reader cannot fix: ", paste(bad, collapse = ", "), ".")
   ch <- f[f$field != "accept", , drop = FALSE]
@@ -362,7 +371,9 @@ wi_fixes_apply <- function(b, fixes) {
     k <- match(fx$deployment_id, dep$deployment_id)
     if (is.na(k)) wi_abort("`fixes` names a deployment the bundle lacks: ", fx$deployment_id, ".")
     if (fx$field == "drop") {
-      if (nzchar(fx$from) || nzchar(fx$to)) wi_abort("`fixes` drops ", fx$deployment_id, " with a from or a to.")
+      if (nzchar(wi_strip(fx$from)) || nzchar(wi_strip(fx$to))) {
+        wi_abort("`fixes` drops ", fx$deployment_id, " with a from or a to.")
+      }
       next
     }
     now <- dep[[fx$field]][k]
@@ -374,7 +385,7 @@ wi_fixes_apply <- function(b, fixes) {
       )
     }
     # an empty `to` clears the value, as an empty field in the bundle is missing
-    to <- if (nzchar(trimws(fx$to))) fx$to else NA_character_
+    to <- if (nzchar(wi_strip(fx$to))) fx$to else NA_character_
     if (fx$field %in% c("longitude", "latitude")) wi_num(to, paste("`fixes`", fx$field))
     dep[[fx$field]][k] <- to
   }
