@@ -56,6 +56,11 @@ The counts above read a model's own three files only, so they are a floor for ea
   `/aic/` matches 2 lines of `R/pk_fit_multiscale.R`, 2 of `R/pk_fit_removal.R`, 1 of
   `R/pk_fit_overlap.R`, 1 of `R/pk_fit_richness.R`; `/penal|prior|occuPEN/` and `/c.?hat/`
   match none in any of the four.
+  Corrected by the plan review: the tripwire reads every file of a model under `R/`, the
+  shared ones too. So multi-scale's counts are `/aic/` 4 (2 more in `R/fit-object.R`),
+  `/c.?hat/` 1 (`R/pk_diag_gof.R`) and the prior's words 0, counted again 2026-11-25. And the
+  settings the check would ask of multi-scale are 29, not 25: 9 defaults, 2 elements of
+  `recovery_bar`, 8 of the rule, 10 check names.
 
 **The alignment file by section** (words, table rows included; `research_check.sh` counts
 6,955 prose words, rows opening with `|` left out, against its line of 3,000):
@@ -198,6 +203,14 @@ cited somewhere, so the two lists under "The pages read" did not change.
 committed: PASS, 25 quotes, 119 citations, 53 rows, 24 settings, 30 numbers to three decimals
 (34 before: 0.999, 0.492 and 0.348 left with the probe, and 0.2835 with the starting list), in
 8 seconds by `date -u`.
+
+**The table's words**, which `research_check.sh` does not count: 3,398 before and 3,465 after,
+the six facts written into rows. So the 2,367 prose words that left are not words moved out
+of the count's sight.
+
+**The planted defects**, numbers stated before the run: 103 cases (104 less the starting
+list's), 58 failures the check can report (59 less that guard), 56 seen red, 2 excused. The
+run from the committed tree gave those, in 2 minutes 45 seconds by `date -u`.
 
 ## Errors Encountered
 

@@ -36,7 +36,8 @@ names), 16 of removal, 14 of overlap and 13 of richness.
    `research/bayesian_alignment_<model>.md`. This departs from #64's wording ("the file"),
    and #64's body is edited to say so.
 3. **What the consolidation cuts is decided by a rule written before the edit** (mine,
-   mechanism): a fact is said once. What the code does, and its line, live in the row the
+   mechanism): a fact is said once, and a fact only a deleted sentence held is first
+   written into the row it belongs to (the review's Gap 7; `findings.md` has the rule whole). What the code does, and its line, live in the row the
    check holds; the prose keeps each principle with its quotes and the reading across rows.
    A sentence is deleted only when a named row restates it or a named place outside the
    file keeps it. The word count that results is reported, not aimed at: my estimate is
@@ -45,7 +46,9 @@ names), 16 of removal, 14 of overlap and 13 of richness.
    model's settings (file, pinned counts, choices, owners, small fit) sit in one named list;
    `Rscript data-raw/bayesian_alignment_check.R [model ...]` runs those named, every model
    by default; one log with a block per model. Every setting of a model is owned by a row
-   in that model's own file, a check it shares with occupancy included.
+   of that model's own file, or, where the code that makes it is in a file every model
+   shares, by the pattern file's row (revised 2026-11-25 on the plan review's Scope 1: as
+   first written, about seven pattern rows would have been repeated in every model's file).
 5. **A `should change` verdict is filed as an issue, not fixed here**, as #18 did (#19 to
    #23). What a `pk_fit` carries or reports is filed as a question with options.
 6. **Richness's review issue is filed from the draft at the foot of this plan**: approving
@@ -104,26 +107,45 @@ names), 16 of removal, 14 of overlap and 13 of richness.
 
 ## Phase 2: the check takes a file per model
 
+Revised 2026-11-25 by the plan review (`review-plan.md`): its Gaps 1 to 5, 9 and 10, Ordering 1,
+Scope 1 and Acceptance 1 to 3 and 7 each changed a box here. The second model's planted cases
+moved to Phase 3, since a model the check can run has to be one the package lists.
+
 - [ ] In `data-raw/bayesian_alignment_check.R`, move occupancy's settings (`md`,
       `n_quotes`, `n_pages`, `numbers_other`, `choices`, `mentions`, `every`, `owners`,
       `tiny_fit`) into one entry of a named list, and run the body once per model named on
       the command line, every model in `models` by default. The `books` list keeps one
       line a book: `data-raw/references_check.R` reads it
+- [ ] The pinned counts are held for every model's file, whatever it is called: the test
+      of the file's name on both counts goes (review, Gap 1)
+- [ ] `MD=<file>` stands in for one model's file, and is refused unless exactly one model
+      is named; the runner names `occupancy`. A run with `MD=`, or of fewer models than
+      `models` holds, writes no log, and a log's head names the models it ran (Gaps 2, 4)
 - [ ] Per model: its file must exist; the numbers pool is that model's rows of the five
-      CSVs; `mentions` counts that model's files under `R/`; every default, rule element
-      and check name of that model is owned by a row of that model's file
-- [ ] A model's file may reuse a pattern row's id for the same choice in its own code;
-      ids declared that way are held to the pattern's `choices`, so a renamed pattern row
-      fails the model's file
+      CSVs and the pattern model's (Gap 5: a model is read beside occupancy); `mentions`
+      counts every file of that model under `R/`, the shared ones included, as it does
+      now (Gap 3)
+- [ ] Every default, rule element and check name of a model is owned by a row of that
+      model's file, or, where the code that makes it is in a file every model shares, by
+      a row of the pattern file that the model's entry names, held to that file's row
+      (Scope 1: 11 of multi-scale's 29 settings are shared, and a second row for each
+      would say a fact twice)
+- [ ] A model's file may reuse a pattern row's id for the same choice in its own code. The
+      model's entry lists them (`pattern = c(...)`), both ways: each listed id is one of
+      the pattern's `choices`, and every id the file shares with the pattern is listed
+      (Gap 10, Acceptance 7)
 - [ ] The log: one file a run, a block per model headed by its name, one closing PASS or
       FAILED; `data-raw/log_name.R` unchanged
-- [ ] Shown to move nothing: the occupancy block of this phase's log equals Phase 1's log
-      line for line, the header lines aside (`diff`, result in `findings.md`)
-- [ ] `data-raw/bayesian_alignment_mutate.py` and the fixture: a second small fixture
-      model, and a case for each new failure (a model with no entry, a model whose file is
-      missing, a setting of the second model no row of its file owns, an id declared the
-      pattern's that the pattern lacks). The run's closing count of failures seen red
-      names none unseen without its reason
+- [ ] Shown to move nothing: the planted-defects run on Phase 1's check and on this
+      phase's, diffed, gives the same cases with the same FAIL lines, and the check's log
+      for occupancy is equal line for line, the head aside. Stated before the run: 103
+      cases, as Phase 1's, plus one for each failure this phase adds (Acceptance 1, 2)
+- [ ] In `data-raw/bayesian_alignment_mutate.py`: each substitution into the check's text
+      asserts one match inside the entry it means; its count of the check's `bad()` calls
+      reads every file the check's code is in; a case for each failure this phase adds
+      that one model can show (a model with no entry, `MD=` with no model or two). Its
+      docstring and the check's header say what is so after this phase (Gap 9,
+      Acceptance 3)
 - [ ] `data-raw/logs/bayesian_alignment/README.md`: what a log holds from this date
 
 ## Phase 3: multi-scale occupancy against the two books (#39)
@@ -132,7 +154,9 @@ names), 16 of removal, 14 of overlap and 13 of richness.
 - [ ] Read `R/pk_fit_multiscale.R`, `R/pk_sim_multiscale.R`, `R/recovery-multiscale.R`,
       the multi-scale recovery tests, `data-raw/multiscale_samples.R` and
       `research/recovery.md`'s multi-scale section line by line, and write the starting
-      list into `findings.md` before a book is opened: the 25 settings, and each choice the
+      list into `findings.md` before a book is opened: the 29 settings (the review's count
+      from the check's code: 9 defaults, 2 elements of the bar, 8 of the rule, 10 check
+      names; 11 of them made in files every model shares), and each choice the
       code makes that no setting names (its own likelihood on the log scale with an
       analytic gradient; BFGS with its limits; a zero start and a crude one, kept by a
       margin of `1e-3`; the Hessian inverted for the covariance; three headline rows at
@@ -150,11 +174,21 @@ names), 16 of removal, 14 of overlap and 13 of richness.
 - [ ] Write `research/bayesian_alignment_multiscale.md`: the header line; in brief; the
       model's questions; "The choices" (a row for each pattern choice the model makes in
       its own code, by the pattern's id, and a row for each choice of its own); what
-      should change; limits; the pages read
-- [ ] Every number to three decimals is a cell of multi-scale's rows of the recovery CSVs,
-      or is in `numbers_other` with the script that produced it named
-- [ ] Add `multiscale` to `models` with its entry: anchors, owners for all 25 settings,
-      its small fit, its `mentions` counts, its pinned quotes and pages
+      should change; limits; the pages read. What the check asks of any file (review,
+      Gap 6): a row that is aligned, differs or differs by design cites its page in the
+      row; each book has a page cited; "What should change" is there even when empty; "The
+      pages read" is last and lists only pages read for this file's rows
+- [ ] Every number to three decimals is a cell of multi-scale's or occupancy's rows of the
+      recovery CSVs, or is in `numbers_other` with the script that produced it named
+- [ ] Add `multiscale` to `models` with its entry: anchors, owners for all 29 settings,
+      its small fit, its `mentions` counts (`/aic/` 4, `/c.?hat/` 1, the prior's words 0,
+      counted 2026-11-25), its pinned quotes and pages
+- [ ] The planted cases two models make possible, moved here from Phase 2 (review,
+      Ordering 1): a pin of each count wrong on the second file; a setting of the second
+      model no row owns; a pattern row named as owner that the pattern lacks; an id listed
+      as the pattern's that it lacks; a shared id not listed; a model whose file is
+      missing. The run's closing count names no failure unseen without its reason, and
+      its numbers are stated in `findings.md` before it is run
 - [ ] File an issue for each `should change` row (decision 5) and name it in the row
 - [ ] Run the check for both models (PASS) and the planted defects (ALL AS EXPECTED) from
       a tree as committed; commit the logs `<date>_i69_*`

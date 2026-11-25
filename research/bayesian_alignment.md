@@ -5,9 +5,9 @@ the file was consolidated (#64); the verdicts are as read on 2026-11-16, and the
 goodness-of-fit rows as read again on 2026-11-18 after #21 · **Issues:** #18 (the review); #3
 built what it reads; #19, #20, #21 and #22 changed the six rows it found should change, and #23
 made the measurement it asked for; #38 and #33 are what is open · **Produced by:** the code at
-this file's commit, read line by line; knowledge's `statistics` store (McElreath 2020 and
-Gelman et al. 2013; md5 `75f15d9af1d6de482b73dc8330343135`, 4 documents, 6,579 chunks),
-searched to find each passage; every passage then read on its printed page, and every quote,
+this file's commit, read line by line; knowledge's `statistics` store as it was on 2026-11-16
+(McElreath 2020 and Gelman et al. 2013; md5 `75f15d9af1d6de482b73dc8330343135`, 4 documents,
+6,579 chunks), searched to find each passage; every passage then read on its printed page, and every quote,
 page and row held by `data-raw/bayesian_alignment_check.R` (log
 `data-raw/logs/bayesian_alignment/*_bayesian_alignment_check.txt`) · **Status:** review
 complete; nothing in it should change now.
@@ -402,7 +402,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `visits_independent` | `R/pk_fit_occupancy.R:10` | Visits are independent given the site's state. The third of the model's assumptions, stated in the documentation and not tested in recovery; neither book treats it for this model. | outside the books |
 | `closure_case` | `R/recovery-occupancy.R:47` | Closure broken on purpose: occupancy +0.273 against occupancy at a visit, with the interval holding it in 0.029 of fits; 0.1175 of fits flagged, and among the rest +0.243 with coverage 0.033, so none of the eight checks that ran finds it. What an estimate means outside the model's world, measured (Rethinking ch. 2, p. 19 and BDA3 ch. 6, p. 151). Closure by name is in neither book. | aligned |
 | `heterogeneity_case` | `R/recovery-occupancy.R:224` | The goodness-of-fit check's power is measured on four scenarios, 200 surveys each: 0.040 rejected where the model holds, 0.545 and 1.000 where detection differs, 0.130 with closure broken. A fifth, where visits stop at a detection, is one the check is not run on (#21). A check's operating characteristic (BDA3 ch. 4, p. 91), at 99 simulated surveys, not the default. | aligned |
-| `falling_p_case` | `R/recovery-occupancy.R:48` | Detection that falls by pass, fitted with one value, biases occupancy +0.057; a value for each pass brings it inside the bar: a failure met by making the model larger (BDA3 ch. 6, p. 150). | aligned |
+| `falling_p_case` | `R/recovery-occupancy.R:48` | Detection that falls by pass, fitted with one value, biases occupancy +0.057; a value for each pass brings every quantity inside the bar: a failure met by making the model larger (BDA3 ch. 6, p. 150). | aligned |
 | `no_pooling` | `R/pk_fit_occupancy.R:182` | A random-effect term is refused, and each fit stands alone: no pooling, one end of a range (Rethinking ch. 13, p. 408 and BDA3 ch. 5, p. 115). No decision not to pool is recorded: the term was refused in #3's last review round because the fit's own design read it as something else. | differs |
 
 ## What should change
