@@ -1,8 +1,8 @@
-bayesian_alignment_check 2026-11-25T16:08:35Z
-commit 7db90b193ac4dfbced40922d1d4fd6c50c0b6ccd; models occupancy, multiscale
+bayesian_alignment_check 2026-11-25T18:31:34Z
+commit a1162495b8b1eed9f5ba2aeaff7b102278bcbe5e; models occupancy, multiscale
 the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
-== occupancy: research/bayesian_alignment.md md5 d968ab4a9e572bb3e20dc3e33cec30b7
+== occupancy: research/bayesian_alignment.md md5 297f21f6c2453dc027b085d37c74deea
 ok   line 75 mcelreath2020StatisticalRethinking p. 44
 ok   line 80 mcelreath2020StatisticalRethinking p. 44
 ok   line 90 gelman_etal2013Bayesiandata p. 412
@@ -31,21 +31,21 @@ ok   line 340 mcelreath2020StatisticalRethinking p. 219
 quotes: 25 checked in research/bayesian_alignment.md
 pages: Rethinking 15 cited, 15 listed
 pages: BDA3 24 cited, 24 listed
-pages: 119 citations read; the chapter of 97 pages held to the running head
-numbers: 30 written to three or more decimals
+pages: 118 citations read; the chapter of 96 pages held to the running head
+numbers: 31 written to three or more decimals
 The choices: 53 rows for 53; aligned 31, differs 9, differs by design 4, no bearing 3, outside the books 6
 settings: 24 asked of the package, each owned by a row
 What should change: 0 rows, 0 named
-== multiscale: research/bayesian_alignment_multiscale.md md5 2e15706a909e934a3bf5a4d893bbecc3
-ok   line 65 gelman_etal2013Bayesiandata p. 146
-ok   line 85 gelman_etal2013Bayesiandata p. 261
-ok   line 91 gelman_etal2013Bayesiandata p. 312
-ok   line 128 mcelreath2020StatisticalRethinking p. 169
+== multiscale: research/bayesian_alignment_multiscale.md md5 c53fbc653e3c7ceb2fe1556719bc6442
+ok   line 70 gelman_etal2013Bayesiandata p. 146
+ok   line 91 gelman_etal2013Bayesiandata p. 261
+ok   line 97 gelman_etal2013Bayesiandata p. 312
+ok   line 134 mcelreath2020StatisticalRethinking p. 169
 quotes: 4 checked in research/bayesian_alignment_multiscale.md
 pages: Rethinking 13 cited, 13 listed
 pages: BDA3 15 cited, 15 listed
 pages: 57 citations read; the chapter of 53 pages held to the running head
-numbers: 18 written to three or more decimals
+numbers: 19 written to three or more decimals
 The choices: 37 rows for 37; aligned 22, differs 7, differs by design 3, no bearing 2, outside the books 2, should change 1
 settings: 29 asked of the package, each owned by a row
 What should change: 1 rows, 1 named
