@@ -221,9 +221,11 @@ replicates, which is what <code><a href="../reference/pk_fit_multiscale.html">pk
 </h2>
 <ul>
 <li>
-<strong>It does not read files.</strong> The table is the starting
-point: peek has no reader for a camera-trap platform, electrofishing
-records or eDNA results.</li>
+<strong>It reads one source so far.</strong>
+<code><a href="../reference/pk_records_fdis.html">pk_records_fdis()</a></code> reads electrofishing passes from the
+files the knowledge package writes from the provincial electrofishing
+export. A camera-trap platform and eDNA results have no reader yet, and
+for them the table is the starting point.</li>
 <li>
 <strong>It does not guess a zero.</strong> A unit in the table was
 surveyed, and a taxon it does not name was not detected there. Where a
@@ -238,9 +240,10 @@ and it is a visit like the others. The days
 <code>pk_effort_tally(by = "day")</code> gives, added up over a period,
 show how much looking it holds.</li>
 <li>
-<strong>Two history shapes.</strong> Sites by visits, for occupancy,
-and sites by visits by replicates, for multi-scale occupancy. It does
-not build counts by pass or detection times.</li>
+<strong>Two history shapes.</strong> Sites by visits, for occupancy
+(or the catch on each pass, with <code>count = TRUE</code>, for a
+removal fit), and sites by visits by replicates, for multi-scale
+occupancy. It does not build detection times.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
