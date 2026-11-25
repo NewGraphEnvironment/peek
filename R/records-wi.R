@@ -94,20 +94,34 @@ wi_fix_fields <- c("start_date", "end_date", "placename", "longitude", "latitude
 # Stop with one message, naming the bundle.
 wi_abort <- function(...) chk::abort_chk(..., tidy = FALSE)
 
-# A bundle CSV, every field as text, an empty field `NA` and a literal "NA" text. The
-# bundles' small tables end without a newline, which read.csv warns about; only that is
-# muffled.
+# A bundle CSV, every field as text, an empty field `NA` and a literal "NA" text. A line with
+# fewer fields than the header (a download or unzip cut short) stops the read, where
+# read.csv's default would pad it with `NA` and read it as a row. The bundles' small tables
+# end without a newline, which read.csv warns about; only that is muffled.
 wi_csv_read <- function(f) {
   if (!file.exists(f)) wi_abort("The bundle has no ", basename(f), ": ", f, ".")
-  withCallingHandlers(
-    utils::read.csv(
-      f, colClasses = "character", na.strings = "", check.names = FALSE, comment.char = "",
-      stringsAsFactors = FALSE, encoding = "UTF-8"
+  out <- tryCatch(
+    withCallingHandlers(
+      utils::read.csv(
+        f, colClasses = "character", na.strings = "", check.names = FALSE, comment.char = "",
+        stringsAsFactors = FALSE, encoding = "UTF-8", fill = FALSE
+      ),
+      warning = function(w) {
+        if (grepl("incomplete final line", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+      }
     ),
-    warning = function(w) {
-      if (grepl("incomplete final line", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
-    }
+    error = function(e) e
   )
+  if (inherits(out, "error")) wi_abort("The bundle's ", basename(f), " could not be read: ", conditionMessage(out))
+  out
+}
+
+# Text trimmed of surrounding spaces, and missing where nothing is left: a cell of spaces alone
+# says no more than an empty one.
+wi_trim <- function(x) {
+  x <- trimws(x)
+  x[x %in% ""] <- NA
+  x
 }
 
 # The image table's files: `images.csv`, or in a large bundle `images_0.csv`, `images_1.csv`,
@@ -215,12 +229,12 @@ wi_bundle_read <- function(dir) {
     wi_abort("deployments.csv repeats a deployment_id: ", dep$deployment_id[duplicated(dep$deployment_id)][1], ".")
   }
   padded_placename <- sum(!is.na(dep$placename) & dep$placename != trimws(dep$placename))
-  dep$placename <- trimws(dep$placename)
+  dep$placename <- wi_trim(dep$placename)
   dep$fuzzed <- wi_flag(dep$fuzzed, "deployments fuzzed")
   padded <- sum(vapply(intersect(wi_label_columns, names(img)), function(k) {
     sum(!is.na(img[[k]]) & img[[k]] != trimws(img[[k]]))
   }, 1L))
-  for (k in intersect(wi_label_columns, names(img))) img[[k]] <- trimws(img[[k]])
+  for (k in intersect(wi_label_columns, names(img))) img[[k]] <- wi_trim(img[[k]])
   # an epithet written with its genus's initial ("U. arctos" under Ursus) would make a second
   # species of one
   initial <- !is.na(img$species) & !is.na(img$genus) & startsWith(img$species, paste0(substr(img$genus, 1, 1), ". "))
@@ -256,7 +270,7 @@ wi_fixes_read <- function(fixes) {
   if (is.character(fixes)) {
     chk::chk_string(fixes, x_name = "`fixes`")
     if (!file.exists(fixes)) wi_abort("`fixes` names no file: ", fixes, ".")
-    fixes <- utils::read.csv(fixes, colClasses = "character", na.strings = character(), encoding = "UTF-8",
+    fixes <- utils::read.csv(fixes, colClasses = "character", na.strings = character(), encoding = "UTF-8", fill = FALSE,
                              stringsAsFactors = FALSE)
   }
   if (!is.data.frame(fixes)) wi_abort("`fixes` must be a data frame, the path to a CSV, or NULL.")
@@ -303,6 +317,8 @@ wi_fixes_apply <- function(b, fixes) {
     if (fx$field %in% c("longitude", "latitude")) wi_num(fx$to, paste("`fixes`", fx$field))
     dep[[fx$field]][k] <- fx$to
   }
+  # a place name fixed to nothing is no place name, as one written as spaces is
+  dep$placename <- wi_trim(dep$placename)
   drop <- ch$deployment_id[ch$field == "drop"]
   b$deployments <- dep[!dep$deployment_id %in% drop, , drop = FALSE]
   b$images <- b$images[!b$images$deployment_id %in% drop, , drop = FALSE]

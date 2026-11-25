@@ -46,18 +46,27 @@ wi_checks <- function(b, rec) {
       if (length(rd$labels_new)) paste(wi_f0(rd$labels_new_rows), "images:", paste(rd$labels_new, collapse = ", ")) else
         "none",
       seen(length(rd$labels_new)), length(rd$labels_new))
-  add("read_fuzzed", "read", "deployments fuzzed (their place hidden), each its own site",
-      paste(sum(dep$fuzzed), "of", nrow(dep)), "info", sum(dep$fuzzed))
+  add("read_fuzzed", "read", "deployments fuzzed (their place hidden); not recorded either way",
+      paste(sum(dep$fuzzed %in% TRUE), "of", nrow(dep), "; not recorded:", sum(is.na(dep$fuzzed))),
+      if (any(is.na(dep$fuzzed))) "found" else "info", sum(dep$fuzzed %in% TRUE))
   nameless <- is.na(dep$placename)
   add("read_no_placename", "read", "deployments with no place name, each its own site",
-      paste(sum(nameless), "of", nrow(dep), "; of them fuzzed:", sum(nameless & dep$fuzzed)), "info", sum(nameless))
+      paste(sum(nameless), "of", nrow(dep), "; of them fuzzed:", sum(nameless & dep$fuzzed %in% TRUE)), "info",
+      sum(nameless))
   add("read_fixes", "read", "fixes that changed or dropped a deployment", b$fixes$changed, "info", b$fixes$changed)
   add("read_fixes_accept", "read", "fixes that accept another tool's check, changing nothing here",
       b$fixes$accept, "info", b$fixes$accept)
 
   ## Coordinates -----------------------------------------------------------------------------
-  named <- !dep$fuzzed & !is.na(dep$placename)
-  n <- dep[named, , drop = FALSE]
+  # a named place: not fuzzed, with a place name; its coordinates are checked where it has both
+  named <- dep$fuzzed %in% FALSE & !is.na(dep$placename)
+  located <- named & !is.na(dep$longitude) & !is.na(dep$latitude)
+  add("coord_missing", "coordinates", "deployments at a named place with no longitude or latitude",
+      paste0(sum(named & !located), " of ", sum(named),
+             if (any(named & !located)) paste0(": ", paste(utils::head(dep$deployment_id[named & !located], 5),
+                                                          collapse = ", ")) else ""),
+      seen(sum(named & !located)), sum(named & !located))
+  n <- dep[located, , drop = FALSE]
   key <- paste(format(n$longitude, digits = 15), format(n$latitude, digits = 15))
   pts <- tapply(key, n$placename, function(x) length(unique(x)))
   moved <- names(pts)[pts > 1]
@@ -157,7 +166,8 @@ wi_checks <- function(b, rec) {
       paste(wi_f0(sum(bad_yr)), "images"), seen(sum(bad_yr)), sum(bad_yr))
 
   ## Effort ----------------------------------------------------------------------------------
-  o <- n[order(n$placename, n$start, method = "radix"), , drop = FALSE]
+  at_place <- dep[named, , drop = FALSE]
+  o <- at_place[order(at_place$placename, at_place$start, method = "radix"), , drop = FALSE]
   ov <- logical(nrow(o))
   handover <- 0L
   o_sd <- as.Date(o$start, tz = "UTC")
@@ -203,8 +213,9 @@ wi_checks <- function(b, rec) {
       seen(sum(no_img)), sum(no_img))
 
   ## Equipment -------------------------------------------------------------------------------
+  cams <- tapply(dep$camera_id[named], dep$placename[named], function(x) length(unique(stats::na.omit(x))))
   add("equip_cameras", "equipment", "named places with more than one camera over their deployments",
-      paste(sum(places$cameras > 1), "of", nrow(places)), "info", sum(places$cameras > 1))
+      paste(sum(cams > 1), "of", length(cams)), "info", sum(cams > 1))
   cam <- b$cameras
   models <- sort(unique(stats::na.omit(cam$model)), method = "radix")
   add("equip_model", "equipment", "cameras with a model recorded",

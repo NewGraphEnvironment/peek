@@ -50,3 +50,12 @@
 - The comparison script's variables renamed from "course" to "report", and both logs rerun:
   no difference without a cause.
 - Follow-up #79 filed (history units and short visits) and attached to #9.
+
+## Validation, 2026-11-25
+- Whole suite: 482 tests, 0 failed, 1 skipped (goccu() at 23 samples, expected), 17.5 minutes
+  on m4 (15:00:56 to 15:18:34 UTC). The reader's file runs in seconds, so CI's 90-minute limit
+  is not moved.
+- lintr per file against origin/main: the branch added only line-length lints, all wrapped.
+  `records-readers-missing` and `wi-initial-kept` rerun after the wrap: 2 of 2 noticed.
+- Alignment check: PASS (`data-raw/logs/bayesian_alignment/20261125_i25_*`).
+- `/code-check branch` round 1 spawned 15:20:50 UTC.

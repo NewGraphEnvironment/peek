@@ -118,11 +118,11 @@ pk_records_wi <- function(dir, survey, fixes = NULL) {
   b$deployments <- dep
 
   img <- b$images
-  det <- img[img$is_blank == 0L, , drop = FALSE]
   rec <- list()
-  orphan <- !det$deployment_id %in% dep$deployment_id
+  # an image of a deployment the bundle lacks has no unit, blank or not: each is counted
+  orphan <- !img$deployment_id %in% dep$deployment_id
   rec$orphan <- sum(orphan)
-  det <- det[!orphan, , drop = FALSE]
+  det <- img[!orphan & img$is_blank == 0L, , drop = FALSE]
   no_ts <- is.na(det$timestamp)
   rec$no_timestamp <- sum(no_ts)
   det <- det[!no_ts, , drop = FALSE]

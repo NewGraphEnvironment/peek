@@ -107,17 +107,16 @@ cat("total effort: report", sum(whole, na.rm = TRUE), "camera dates; reader", ro
 cat("\n== 4. detections\n")
 # the report's pictures as the reader reads them, step by step, each step a cause
 ci$deployment <- own[match(ci$deployment_id, cd$deployment_id)]
-for (k2 in c("genus", "species", "common_name")) ci[[k2]] <- trimws(ci[[k2]])
+for (k2 in c("genus", "species", "common_name")) ci[[k2]] <- peek:::wi_trim(ci[[k2]])
 blank <- ci$common_name %in% peek:::wi_blank_labels
 cat("report pictures:", nrow(ci), "; blank:", sum(blank), "; given as blank (is_blank 1):", sum(ci$is_blank == "1"),
     "\n")
 miss("pictures blank by one reading and not the other", sum(blank != (ci$is_blank == "1")))
-det <- ci[!blank, ]
-orphan <- is.na(det$deployment)
-cat("pictures not blank of a deployment the bundle lacks:", sum(orphan), "; the reader's count:",
+orphan <- is.na(ci$deployment)
+cat("pictures of a deployment the bundle lacks:", sum(orphan), "; the reader's count:",
     ch$n[ch$id == "rec_orphan"], "\n")
 miss("pictures of a missing deployment, counted differently", sum(orphan) - ch$n[ch$id == "rec_orphan"])
-det <- det[!orphan, ]
+det <- ci[!blank & !orphan, ]
 det$taxon <- ifelse(!is.na(det$genus) & !is.na(det$species), paste(det$genus, det$species), det$common_name)
 no_name <- is.na(det$taxon)
 cat("pictures not blank:", nrow(det), "; naming no taxon and no label:", sum(no_name),

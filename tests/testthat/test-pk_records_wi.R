@@ -496,3 +496,65 @@ test_that("the deployments carry the bundle's event name", {
   }), "deployments")
   expect_identical(dep$event_name, c("2020", "2020", "2020", "2021"))
 })
+
+test_that("a label or place name of spaces alone is no name", {
+  x <- read_wi(function(x) {
+    # the setup shot's label, and the tapir's genus and species, written as spaces
+    x$images$common_name[7] <- "   "
+    x$images[1:2, c("genus", "species", "common_name")] <- " "
+    x
+  })
+  expect_false(any(x$taxon %in% c("", " ")))
+  expect_identical(wi_check(x, "rec_no_name")$n, 3)
+  y <- read_wi(function(x) {
+    x$deployments$placename[2] <- "  "
+    x
+  })
+  expect_identical(unique(y$site[y$visit == "d2"]), "d2")
+  # a place name fixed to nothing is no place name
+  z <- read_wi(fixes = wi_fixes(c("d2", "placename", "P2", "", "r")))
+  expect_identical(unique(z$site[z$visit == "d2"]), "d2")
+})
+
+test_that("a fuzzed flag not recorded is reported, and the checks still run", {
+  x <- read_wi(function(x) {
+    x$deployments$fuzzed[2] <- NA
+    x
+  })
+  expect_identical(wi_check(x, "read_fuzzed")$verdict, "found")
+  expect_match(wi_check(x, "read_fuzzed")$value, "not recorded: 1")
+  expect_identical(unique(x$site[x$visit == "d2"]), "P2")
+})
+
+test_that("a named place with no coordinates is reported, and the spacing reads the others", {
+  x <- read_wi(function(x) {
+    x$deployments[2, c("longitude", "latitude")] <- NA
+    x
+  })
+  expect_identical(wi_check(x, "coord_missing")$n, 1)
+  expect_identical(wi_check(x, "coord_missing")$verdict, "found")
+  expect_true(is.na(wi_check(x, "coord_spacing")$n))
+  expect_identical(wi_check(read_wi(), "coord_missing")$n, 0)
+  expect_no_warning(read_wi(function(x) {
+    x$deployments[2, c("longitude", "latitude")] <- NA
+    x
+  }))
+})
+
+test_that("a line cut short stops the read", {
+  expect_error(read_wi(after = function(d) {
+    f <- file.path(d, "images.csv")
+    l <- readLines(f)
+    l[length(l)] <- paste(strsplit(l[length(l)], ",")[[1]][1:5], collapse = ",")
+    writeLines(l, f)
+  }), "images.csv could not be read")
+})
+
+test_that("every image of a deployment the bundle lacks is counted, blank or not", {
+  x <- read_wi(function(x) {
+    x$images$deployment_id[11] <- "dy"
+    x
+  })
+  # the puma of dx and the blank of dy
+  expect_identical(wi_check(x, "rec_orphan")$n, 2)
+})

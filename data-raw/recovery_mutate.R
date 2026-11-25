@@ -4844,6 +4844,51 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
+    id = "wi-trim-empty", what = "a label or place name of spaces alone taken as a name",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  x[x %in% \"\"] <- NA\n",
+      "  x[FALSE] <- NA\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fill-short", what = "a line cut short padded and read as a row",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "stringsAsFactors = FALSE, encoding = \"UTF-8\", fill = FALSE",
+      "stringsAsFactors = FALSE, encoding = \"UTF-8\", fill = TRUE"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-orphan-blank", what = "a blank image of a missing deployment left uncounted",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "  orphan <- !img$deployment_id %in% dep$deployment_id\n",
+      "  orphan <- !img$deployment_id %in% dep$deployment_id & img$is_blank == 0L\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-coord-missing", what = "a named place with no coordinates taken into the spacing",
+    file = "R/records-wi-checks.R",
+    edits = list(c(
+      "  located <- named & !is.na(dep$longitude) & !is.na(dep$latitude)\n",
+      "  located <- named\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fuzzed-unrecorded", what = "a fuzzed flag not recorded left unreported",
+    file = "R/records-wi-checks.R",
+    edits = list(c(
+      "      if (any(is.na(dep$fuzzed))) \"found\" else \"info\",",
+      "      \"info\","
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
     id = "wi-check-close", what = "places closer than 100 m not found",
     file = "R/records-wi-checks.R",
     edits = list(c(

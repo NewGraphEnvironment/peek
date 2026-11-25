@@ -100,9 +100,9 @@ None.
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`), with the whole suite timed against CI's 90-minute limit
-- [ ] Per-file `lintr` diff against `origin/main`, the package installed in a scratch library; `devtools::document()`; `pkgdown::check_pkgdown()`
-- [ ] `data-raw/bayesian_alignment_check.R` still passes
+- [x] Tests pass (`devtools::test()`), with the whole suite timed against CI's 90-minute limit
+- [x] Per-file `lintr` diff against `origin/main`, the package installed in a scratch library; `devtools::document()`; `pkgdown::check_pkgdown()`
+- [x] `data-raw/bayesian_alignment_check.R` still passes
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
