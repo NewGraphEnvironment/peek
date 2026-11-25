@@ -27,8 +27,10 @@ Where each defect is planted is in its line: `file` in the fixture research file
 the end. The repo's own files are not touched. The check is two files: its settings and the loop over models
 (data-raw/bayesian_alignment_check.R, which each case copies), and the body it sources once a model
 (data-raw/bayesian_alignment_check-model.R, which no case edits). Every run uses a copy of the first with the
-pattern's `n_quotes` set to the fixture's 2 (and its `n_pages` to the count each case's file makes), names the one
-model the fixture stands in for (`MODEL`), and passes the fixture as `MD=`. A setting is changed inside the entry
+pattern's `n_quotes` set to the fixture's 2 (and its `n_pages` to the count each case's file makes), and names
+one model. Most name the pattern's (`MODEL`) and pass the fixture as `MD=`, which stands in for its file; one of
+those passes a path that is not there. The cases of a model beside the pattern name that model and pass its own
+research file, as it stands in the tree the case runs in. A setting is changed inside the entry
 of the model it is that model's, between the entry's two marker lines, and must be there once: a string that is
 in two models' entries cannot be changed in the wrong one. The copy is of the script as it stands; the body, the
 page reader and the package's code are the working tree's, except in the `code` cases, where they are HEAD's.
@@ -76,7 +78,7 @@ print("the working tree is " + ("of unknown state (git status failed)" if dirty.
                                 if dirty.stdout.strip() else "as committed"))
 
 TMP = tempfile.mkdtemp(prefix="bayesian_alignment_mutate.")
-MD = os.path.join(TMP, "bayesian_alignment.md")   # named as the real file, so the quote count is held
+MD = os.path.join(TMP, "bayesian_alignment.md")   # the fixture: the pattern's file, for the runs that name it
 WT = os.path.join(TMP, "wt")
 COPY = "check_copy.R"
 results = []
@@ -320,6 +322,10 @@ def main():
         scr=setting("models <- c(\"occupancy\", \"multiscale\")",
                     "models <- c(\"occupancy\", \"multiscale\", \"nomodel\")", entry=None), where="script")
     run("a model whose file is not there", "has no file at", md_at=os.path.join(TMP, "no_such_file.md"))
+    # the other way (peek#69's review, round 1): an entry that `models` does not name passed, read by no run
+    run("an entry that the list of models does not name", "of `reviews` is not in `models`, so no run reads it",
+        scr=setting("models <- c(\"occupancy\", \"multiscale\")", "models <- \"occupancy\"", entry=None),
+        where="script")
     run("a model with no small fit to ask", "has no entry in `tiny_fit`",
         scr=setting("    occupancy = function(ns) {\n      set.seed(1)",
                     "    occupancy_old = function(ns) {\n      set.seed(1)"), where="script")
@@ -375,14 +381,15 @@ def main():
     # --- defects in the package's code, in a worktree of HEAD
     subprocess.run(["git", "worktree", "add", "--detach", "-q", WT, "HEAD"], check=True)
 
-    def code(name, expect=None, path=None, old=None, new=None, at_least=None):
-        """Plant one change in the worktree's copy of `path`, run the check there, and put the file back."""
+    def code(name, expect=None, path=None, old=None, new=None, at_least=None, **which):
+        """Plant one change in the worktree's copy of `path`, run the check there, and put the file back.
+        `which` names another model and its file, for a case of a model beside the pattern."""
         full = os.path.join(WT, path)
         text = open(full, encoding="utf-8").read()
         assert old is None or text.count(old) == 1, (path, old)
         open(full, "w", encoding="utf-8").write(text + new if old is None else text.replace(old, new))
         try:
-            run(name, expect, cwd=WT, where="code", at_least=at_least)
+            run(name, expect, cwd=WT, where="code", at_least=at_least, **which)
         finally:
             open(full, "w", encoding="utf-8").write(text)
 
@@ -422,6 +429,12 @@ def main():
          None, "\nfit_pen <- function(f, u) unmarked::occuPEN(f, u)\n")
     code("a line that uses c-hat", "lines of the models' code match /c.?hat/", "R/utils.R",
          None, "\ninflate <- function(se, c_hat) se * sqrt(c_hat)\n")
+    # the same line in a file that is the second model's alone: no model's own tripwire counts it, and it
+    # passed until the pattern's tripwires were counted over such files (peek#69's review, round 1)
+    code("a line that uses c-hat, in a file of the second model's alone",
+         "lines of this model's own files match /c.?hat/", "R/pk_fit_multiscale.R",
+         None, "\ninflate_ms <- function(se, c_hat) se * sqrt(c_hat)\n",
+         model=second, md_at=os.path.join(WT, "research", "bayesian_alignment_multiscale.md"))
     code("an exported function gains a default that is a variable", "no row owns it", "R/pk_diag_sample.R",
          "pk_diag_sample <- function(fit) {", "pk_diag_sample <- function(fit, floor = floor_default) {")
     # a new row in the middle of the table also moves the line of the row after it, which its anchor sees

@@ -7,9 +7,10 @@ open beside them · **Produced by:** the code at this file's commit, read line b
 logged run behind `research/recovery.md`'s section on this model; each passage found by a
 search of the two books' text by page and then read on its printed page (knowledge's
 `statistics` store, md5 `a607e293b0457eb04cbb274c92a50caa` on 2026-11-25, was searched for the
-first of them, and gives a chapter and no page); every quote, page, row and number held by
-`data-raw/bayesian_alignment_check.R` · **Status:** read complete; one row should change, and
-its issue was open before this read.
+first of them, and gives a chapter and no page); every quote, page and row held by
+`data-raw/bayesian_alignment_check.R`, and each number written to three or more decimals held
+to a cell of the recovery CSVs or to the one exception its entry names · **Status:** read
+complete; one row should change, and its issue was open before this read.
 
 The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking) and Gelman et
 al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones, and each quote
@@ -39,8 +40,9 @@ occupancy's was shown by a probe.
 **Where it differs.** As the pattern does, in the same rows and for the same reasons: no prior,
 a goodness-of-fit check simulated from one set of fitted values with the data's missing
 replicates, one statistic, no pooling, an offset refused. One of those is sharper here. The
-statistic cannot see theta that differs among sites, the one kind of misfit this model's second
-level adds, and that is algebra and not a lack of power.
+statistic cannot see theta that differs among sites, a misfit only a model with a second level
+can have and the one measured that the check does not see, and that is algebra and not a lack
+of power.
 
 **What should change.** One row: the rule that calls a design standard has a floor on site
 detection below where the bar is measured to hold (`standard_rule`, #49). The issue was open
@@ -73,11 +75,11 @@ with a positive is reproduced by the fit, so the statistic's zero class adds not
 is left compares positive replicates among positive samples with one detection. It sees
 replicates of a sample that agree more than one detection allows, and rejects every such
 survey. It cannot see theta that differs among sites, and rejects those surveys no more often
-than sound ones. The documentation says so. A measure for that aspect would be one the fit does
-not reproduce, such as the spread among sites of the share of their samples with a positive;
-whether to add one is a question about what a fit reports, and is filed as that (#81). The rest
-of the check is the pattern's (`gof_simulate_plugin`, `gof_keeps_missing`, and the shared rows
-of the pattern file).
+than sound ones. The article says so; the help pages do not. A measure for that aspect would be
+one the fit does not reproduce, such as the spread among sites of the share of their samples
+with a positive; whether to add one is a question about what a fit reports, and is filed as
+that (#81). The rest of the check is the pattern's (`gof_simulate_plugin`, `gof_keeps_missing`,
+and the shared rows of the pattern file).
 
 ### Is the optimiser believed, when it is peek's own? (Rethinking ch. 7; BDA3 ch. 10, 13)
 
@@ -101,9 +103,9 @@ work here than for occupancy. There the default start stops at a worse answer on
 survey in twenty of one design, and the second start is the remedy. Here it almost never ends
 elsewhere, on any standard design, and it is kept because it costs one more search. Where it
 does matter the rule keeps the better of two ends and does not find the top: with an uncentred
-polynomial of a covariate far from zero both starts stop short, and the checks say so on every
-such fit (`research/recovery.md`, measured by hand; the remedy is #40). The limits on the
-search are numbers neither book sets.
+quadratic of a covariate drawn around 30 both starts stopped short, and the Hessian check
+failed in each of the 120 fits measured (`research/recovery.md`, by hand; the remedy is #40).
+The limits on the search are numbers neither book sets.
 
 ### Which state does an interval answer for? (Rethinking ch. 15; BDA3 ch. 16, 22)
 
@@ -143,13 +145,13 @@ quotes (Rethinking ch. 3, p. 61).
 
 *Where it stands.* The rule was written before any result, which is the pattern's practice, and
 every standard design meets the bar: the largest bias is +0.008 and the lowest coverage 0.943.
-But the rule also says where a design is standard, and a later measurement put surveys at its
-floor outside the bar: with 3 replicates, at the least site detection the rule allows,
-occupancy ran high at 35, 40 and 60 sites with two samples a site. So the rule names surveys
-the bar does not hold on, and it **should change** (`standard_rule`, #49). The article claims
-the kinds of survey tested and not the range, so nothing published says otherwise. The hard
-designs are **aligned** (`theta_high_case`, `low_p_case`): each measures what the estimate
-means outside the range and says it.
+But the rule also says where a design is standard, and `data-raw/multiscale_samples.R` then put
+surveys at its floor outside the bar: with 3 replicates, at the rule's floor on site detection
+(0.808 against 0.8), occupancy ran high at 35, 40 and 60 sites with two samples a site. So the
+rule names surveys the bar does not hold on, and it **should change** (`standard_rule`, #49).
+The article claims the kinds of survey tested and not the range, so nothing published says
+otherwise. The hard designs are **aligned** (`theta_high_case`, `low_p_case`): each measures
+what the estimate means outside the range and says it.
 
 ## The choices
 
@@ -188,7 +190,7 @@ page; `differs by design` names where the decision is recorded.
 | `visits_independent` | `R/pk_fit_multiscale.R:11` | Samples are independent given the site's state and replicates given the sample's, and a site's state does not change between samples: the model's assumptions, stated in the documentation. Neither book treats them for this model. | outside the books |
 | `no_false_positive` | `R/pk_sim_multiscale.R:125` | Nothing is detected where the species or its DNA is absent, at either scale. A positive from contamination is outside the model and outside both books. | outside the books |
 | `sim_truth` | `R/pk_sim_multiscale.R:134` | A simulated survey carries the values it was drawn from and both states the simulator drew; replicates not run default to 0. Dummy data from a known model (Rethinking ch. 3, p. 61). | aligned |
-| `standard_rule` | `R/recovery-multiscale.R:18` | A design is standard with at least 35 sites, psi from 0.3 to 0.7, theta from 0.1 to 0.9, a chance of at least 0.8 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least 0.5 of the sites sampled twice: written before the results. Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and a later one put four surveys at the rule's floor on the first of those chances outside what a standard design is held to, with psi up to +0.035 high. No recovery design is such a survey. Issue #49. | should change |
+| `standard_rule` | `R/recovery-multiscale.R:18` | A design is standard with at least 35 sites, psi from 0.3 to 0.7, theta from 0.1 to 0.9, a chance of at least 0.8 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least 0.5 of the sites sampled twice: written before the results. Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and `data-raw/multiscale_samples.R` then put four surveys at the rule's floor on the first of those chances outside what a standard design is held to, with psi up to +0.035 high. No recovery design is such a survey. Issue #49. | should change |
 | `recovery_gof_off` | `R/recovery-multiscale.R:40` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
 | `recovery_live` | `tests/testthat/test-recovery-multiscale.R:11` | 1,000 surveys a design, live, from the logged run's seed: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
 | `estimand_parameter` | `R/recovery-multiscale.R:42` | The truth an estimate is held to is the value a survey was simulated from (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). With one sample a site the product of psi and theta is held too. | aligned |

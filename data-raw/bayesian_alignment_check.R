@@ -26,7 +26,8 @@
 # a citation, before or after it, fails. So a quote with no checked form of its own fails, and no pairing of quote
 # marks is trusted. The enumeration reads "p 0.3" as a page citation too, so the research file writes a detection
 # probability as `p = 0.3` or in backticks. The number of checked quotes must be the model's `n_quotes`, so a
-# quote that slips out of the form, or a reflow that breaks one, fails. A page cited without a quote is not checked here: the review
+# quote that slips out of the form, or a reflow that breaks one, fails. A page cited without a quote is not
+# checked here: the review
 # re-reads it, and the file lists the pages re-read.
 # A GUARD AND ITS COUNT. A guard that finds things by how they are written sees only what it recognises. The
 # guards here that can be closed are held to a count from somewhere else, both ways: the quotes and the page
@@ -52,8 +53,10 @@
 # ("Issue #N") and is listed, by its id and with that number, under "## What should change"; an id listed there
 # with another verdict fails.
 # Two tripwires on what the code does: a row about what the code does not do is held by a count of the lines of
-# code in the models' source files under R/ holding one of its words (`mentions`), and a row about every one of several
-# lines by a text match in one file (`every`). Code that does the thing in other words, or elsewhere, is not seen.
+# code in the model's source files under R/ holding one of its words (`mentions`), and a row about every one of
+# several lines by a text match in one file (`every`). Code that does the thing in other words, or elsewhere, is
+# not seen. A `mentions` of the pattern's that a model beside it does not carry is also counted over the files
+# that are that model's and not the pattern's, where there must be no such line.
 # THE DENOMINATOR. The ids are the author's, so the check also asks the package, loaded, for what a review of it
 # must not miss, for each model in `models`: every default but `NULL` of every exported function
 # defined in one of the model's source files (`export()`; a method registered for a generic is not one), every
@@ -183,7 +186,7 @@ reviews$occupancy <- local({
   )
   # nolint end
   # what the code does not do, by choice. A row that says nothing compares two fits cannot be held by a pattern for
-  # every way of comparing them, so the check is a tripwire: it counts the lines of the models' files under R/ that
+  # every way of comparing them, so the check is a tripwire: it counts the lines of this model's files under R/ that
   # hold one of the row's words (any case) and holds the count the row was written against. aic is made on one line
   # and passed on three; c-hat is on the one line that prints it; no line names a prior, a penalty or a penalised
   # fit. (A state given back was held here at no line until peek#20, which gives it back.)
@@ -229,9 +232,10 @@ reviews$multiscale <- local({
   file <- "research/bayesian_alignment_multiscale.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
   n_pages <- 57L    # the page citations its file makes; change it with the file
-  # numbers to three or more decimals that are in no recovery CSV: the bias of occupancy at the rule's floor on site
-  # detection, which is data-raw/multiscale_samples.R's (its bundle, and research/recovery.md, which gives it to four)
-  numbers_other <- c("+0.035")
+  # numbers to three or more decimals that are in no recovery CSV, both data-raw/multiscale_samples.R's (its
+  # bundle, and research/recovery.md): the site detection of its surveys at the rule's floor, and the bias of
+  # occupancy there, which that file gives to four decimals
+  numbers_other <- c("0.808", "+0.035")
   # the choices this file makes again from the pattern's, under the pattern's names: each is one of the pattern's
   # `choices`, and every name this file shares with the pattern is listed
   pattern <- c(
@@ -373,6 +377,10 @@ source(file.path("data-raw", "pages_read.R"))
 
 # ---- one model at a time: its settings put where the body reads them, and the body run
 for (m in setdiff(models_all, names(reviews))) bad("the model ", m, " is in `models` and has no entry in `reviews`")
+# and the other way: an entry `models` does not name is read by no run, and cannot be named as an argument
+for (m in setdiff(names(reviews), models_all)) {
+  bad("the entry ", m, " of `reviews` is not in `models`, so no run reads it")
+}
 for (this in intersect(run_models, names(reviews))) {
   entry <- reviews[[this]]
   # a setting one model's entry has and this one lacks does not stay behind from the model before

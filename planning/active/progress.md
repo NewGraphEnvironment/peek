@@ -72,8 +72,9 @@
   among sites.
 - Measured: the check PASS on both models; the planted defects 113 of 113, 65 failures, 63
   seen red, 2 excused, as stated before the run; every earlier case's lines unchanged.
-- Not as the plan asked: the store was tried on six topics before the starting list was
-  written (`findings.md` says which pages that gave, and that no row came from them). And the
+- Not as the plan asked: the books were searched on six topics before the starting list was
+  written, and by the PDFs' own text, the store being searched once (`findings.md` says which
+  pages that gave, and that no row came from them). And the
   plan's "a run of fewer models writes no log" and the two `MD=` refusals are shown by hand,
   not by planted cases.
 - In step: the pattern file's "The models", `research/README.md`, `CLAUDE.md`, the check's

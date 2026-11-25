@@ -2,9 +2,11 @@
 # ---------------------------------------------------------------------------
 # The body of data-raw/bayesian_alignment_check.R: one model's research file held to its books and to the code.
 # That script sources this once for each model it runs, after putting the model's settings where this reads them
-# (`md_path`, `n_quotes`, `n_pages`, `numbers_other`, `choices`, `mentions`, `tiny_fit`, `every`, `owners`, and
-# `models`, which holds the one model). It is not run on its own: `say()`, `bad()`, the books and the page reader
-# are that script's, and so are the count of failures and the log.
+# (`md_path`, `n_quotes`, `n_pages`, `numbers_other`, `choices`, `mentions`, `tiny_fit`, `every`, `owners`, for a
+# model beside the pattern its `pattern`, and `models`, which holds the one model). It also reads `reviews`, every
+# model's settings, and `pattern_model`, the name of the first, for what a model beside the pattern is held to
+# in the pattern's entry and file. It is not run on its own: `say()`, `bad()`, the books and the page reader are
+# that script's, and so are the count of failures and the log.
 # ---------------------------------------------------------------------------
 # The quote half is kept as it was written in the script it was copied from (that script's header says which),
 # so a later diff against its source stays readable. The functions it calls are data-raw/pages_read.R's.
@@ -273,7 +275,7 @@ say("numbers: ", length(nums), " written to three or more decimals")
 section <- function(heading, md = get("md", envir = globalenv())) {
   h <- which(md == paste("##", heading))
   if (length(h) != 1L) {
-    bad("no single section \"## ", heading, "\": it is there ", length(h), " times")
+    bad("no single section \"## ", heading, "\": it is there ", length(h), " times")   # nolint: object_usage_linter.
     return(character())
   }
   nxt <- grep("^## ", md)
@@ -369,23 +371,42 @@ if (!is.null(ns)) {
   model_files <- unique(unlist(listed[intersect(models, names(listed))]))
 }
 r_files <- intersect(list.files("R", pattern = "\\.R$", full.names = TRUE), model_files)
-# a row about something the code does not do: a tripwire, not a proof. The lines of the models' source files
-# under R/ (not the logged-run script, which the package also lists as a source) that hold one of the row's words
-# are counted, and the count is the one the row was written against, so a new line
-# with one of those words fails here until the row is read again. Code that does the thing in other words is not
-# seen.
-for (k in names(mentions)) {
-  hit <- unlist(lapply(r_files, function(f) {
+# a row about something the code does not do: a tripwire, not a proof. The lines of this model's source files
+# under R/ (not the logged-run script, which the package also lists as a source), the ones every model shares
+# among them, that hold one of the row's words are counted, and the count is the one the row was written
+# against, so a new line with one of those words fails here until the row is read again. Code that does the thing
+# in other words is not seen.
+lines_with <- function(files, rx) {
+  unlist(lapply(files, function(f) {
     x <- code_lines(f)
-    x <- trimws(x[grepl(mentions[[k]][1], x, perl = TRUE, ignore.case = TRUE)])
+    x <- trimws(x[grepl(rx, x, perl = TRUE, ignore.case = TRUE)])
     if (length(x)) paste0(f, ": ", x) else character()
   }))
+}
+for (k in names(mentions)) {
+  hit <- lines_with(r_files, mentions[[k]][1])
   if (length(hit) != as.integer(mentions[[k]][2])) {
     bad("choice ", k, ": ", length(hit), " lines of the models' code match /", mentions[[k]][1],
         "/, where its row was written against ", mentions[[k]][2],
         if (length(hit)) paste0(": ", paste(hit, collapse = " ;; ")))
   }
   if (!k %in% names(choices)) bad("`mentions` names ", k, ", which is not a choice")
+}
+# A tripwire of the pattern's that a model beside it does not carry is on a row only the pattern's file has, and
+# was counted over the pattern's files. A line with its words in a file that is this model's and not the
+# pattern's would be counted by neither (peek#69, round 1 of its review: a use of c-hat in multi-scale's fit
+# passed). So it is counted here, and there must be none: the pattern's row was not written against such a line.
+if (models != pattern_model && !is.null(ns)) {
+  pattern_mentions <- get("mentions", envir = reviews[[pattern_model]])
+  own_files <- setdiff(r_files, unlist(listed[intersect(pattern_model, names(listed))]))
+  for (k in setdiff(names(pattern_mentions), names(mentions))) {
+    hit <- lines_with(own_files, pattern_mentions[[k]][1])
+    if (length(hit)) {
+      bad("the pattern's choice ", k, ": ", length(hit), " lines of this model's own files match /",
+          pattern_mentions[[k]][1], "/, and its row was written against none of them: ",
+          paste(hit, collapse = " ;; "))
+    }
+  }
 }
 # a row about every one of several lines: each line holding the first text holds the second
 for (k in names(every)) {

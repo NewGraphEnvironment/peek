@@ -171,7 +171,8 @@ pattern) are guards only a second model reaches, and are written in Phase 3 with
       state table whose rows name their own parameters
 - [x] Find each passage in knowledge's `statistics` store (its md5 recorded; the header
       says so if it is no longer `75f15d9a…`), then read it on its printed page in the
-      PDF. A quote only where a passage decides a row; a principle the pattern file
+      PDF. (Done otherwise: the store was searched once and gives no page, so each
+      passage was found in the PDFs' own text by page; `findings.md`, Phase 3.) A quote only where a passage decides a row; a principle the pattern file
       already quotes is cited to that file's section, not quoted again
 - [x] Write `research/bayesian_alignment_multiscale.md`: the header line; in brief; the
       model's questions; "The choices" (a row for each pattern choice the model makes in
@@ -184,7 +185,10 @@ pattern) are guards only a second model reaches, and are written in Phase 3 with
       recovery CSVs, or is in `numbers_other` with the script that produced it named
 - [x] Add `multiscale` to `models` with its entry: anchors, owners for all 29 settings,
       its small fit, its `mentions` counts (`/aic/` 4, `/c.?hat/` 1, the prior's words 0,
-      counted 2026-11-25), its pinned quotes and pages
+      counted 2026-11-25), its pinned quotes and pages. (The entry carries the first and
+      third: `/c.?hat/` is the pattern's row, which this file has not. Round 1 of the
+      review found a c-hat line in multi-scale's own file then passed; the pattern's
+      tripwires are now counted over a model's own files, where there must be none.)
 - [x] The planted cases two models make possible, moved here from Phase 2 (review,
       Ordering 1): a pin of each count wrong on the second file; a setting of the second
       model no row owns; a pattern row named as owner that the pattern lacks; an id listed
@@ -217,6 +221,11 @@ pattern) are guards only a second model reaches, and are written in Phase 3 with
 - [ ] The next `/backlog-sweep` places #52, #56 and the richness issue: this plan leaves
       them unplaced by the backlog's own rule
 - [ ] `/gh-pr-merge` ticks move 4; mark #69 done by hand only if the tick leaves it open
+- [ ] The bodies of #11, #12, #13 and #14 each send a reader to the section "What this means
+      for each model", which is gone once this merges: a word in each lead-in, that the
+      paragraph below it is the section as it stood (review, round 1)
+- [ ] `CLAUDE.md` dates #21's answer 2026-11-20 and the pattern file 2026-11-18, both from
+      before this branch: read which is meant and make them agree
 
 ## Validation
 

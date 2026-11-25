@@ -177,6 +177,11 @@ Each group that left, and the row or place that keeps it:
 | "The starting list", whole | `planning/archive/2026-11-issue-18-bayesian-alignment/starting-list.md`, moved there as it stood |
 | "What this means for each model", whole | the bodies of #11, #12, #13 and #14, each under a sentence naming the section |
 | "Limits": the prose's line citations held by nothing | replaced: the prose cites no line |
+| the header's "its rows outside the two books go to #8", and "(#8)" twice more | superseded, not kept: "Limits" sends those topics to `research/references.md` (#60), which holds them since move 2 |
+| "the gate's decision on covariates says nothing of pooling" | `no_pooling`, written in at round 1 |
+| "on the six standard designs" | `interval_wald_logit`, written in at round 1 |
+| the bootstrap's page "sets it aside" | `gof_refit`, written in at round 1 (it had "names the bootstrap only") |
+| "in peek's own code the mixture is in the expected counts of the goodness-of-fit statistic" | `state_summed_out`, written in at round 1: its anchor is that line of the statistic, and without the clause read as the likelihood |
 
 One sentence was changed because it was no longer true, not because a row restates it: "What a
 weak penalty does to the hard designs is a measurement nobody has made" (under "Can an
@@ -204,8 +209,13 @@ committed: PASS, 25 quotes, 119 citations, 53 rows, 24 settings, 30 numbers to t
 (34 before: 0.999, 0.492 and 0.348 left with the probe, and 0.2835 with the starting list), in
 8 seconds by `date -u`.
 
-**The table's words**, which `research_check.sh` does not count: 3,398 before and 3,465 after,
-the six facts written into rows. So the 2,367 prose words that left are not words moved out
+**The table's words**, which `research_check.sh` does not count: 3,398 before and 3,465 after
+Phase 1, and 3,508 after the review's round 1, which found four more facts that had left with
+no row holding them. Ten rows carry a fact a deleted sentence held: `estimate_at_mean`,
+`no_site_state`, `closure_case`, `heterogeneity_case` and `falling_p_case` ("brings every
+quantity inside the bar", written in when the plan review found it, and left out of this list
+until round 1 counted) from Phase 1, and `state_summed_out`, `interval_wald_logit`, `gof_refit`
+and `no_pooling` from round 1; the tenth is the table's own lead-in. So the 2,367 prose words that left are not words moved out
 of the count's sight.
 
 **The planted defects**, numbers stated before the run: 103 cases (104 less the starting
@@ -280,11 +290,14 @@ Written from the code and `research/recovery.md`, "Multi-scale occupancy", read 
 (`R/pk_fit_multiscale.R` whole, `R/pk_sim_multiscale.R`, `R/recovery-multiscale.R`, the
 assertions of `tests/testthat/test-recovery-multiscale.R`, the head of
 `data-raw/multiscale_samples.R`). **Not before a book was opened, as the plan asked:** the
-store's search was tried first, on six topics (a statistic the model fits exactly; computing
-on the log scale; derivatives; a model that is not identified; marginalising a discrete state;
-a stopping rule), to see that it answers. Those gave pages (BDA3 pp. 146, 261, 312, 313 and
-89; Rethinking pp. 169, 211 and 518) and no row below was added or dropped for them: each is a
-choice the code makes, found in the code.
+books were searched first, on six topics (a statistic the model fits exactly; computing on the
+log scale; derivatives; a model that is not identified; marginalising a discrete state; a
+stopping rule), to see that the search answers: the store once, for the first topic, and then
+the two PDFs' own text by page. The PDFs' text gave pages (BDA3 pp. 146, 261, 312, 313 and 89;
+Rethinking pp. 169, 211 and 518) and no row below was added or dropped for them: each is a
+choice the code makes, found in the code. (This paragraph first said the store gave those
+pages; it gives none, as the next paragraph says. Round 1 of the review found the two accounts
+side by side.)
 
 **How a passage was found, which is not all as the plan asked.** The plan said each passage
 is found in the store and then read on its page. The store was searched once (a statistic the
@@ -417,9 +430,12 @@ multiscale` printed PASS and "no log written: not every model in `models` was ru
 **Against Phase 2's planted-defects log,** by `/usr/bin/diff` under each head: 2 lines out,
 the two closing counts, and 20 in, the nine new cases with the FAIL lines printed for them and
 the two counts. Every case of Phase 2's log has its line and its FAIL lines unchanged. The
-logs committed are of the final files, run again after the three sentences below were
-tightened: the check at the commit before its log, the planted defects at the commit before
-theirs, each from a tree as committed.
+logs committed then were run after the three sentences below were tightened, each from a tree
+as committed. They were not the last word: the commit after them (`499c2dc`) edited the new
+file's header, so the check's log named a file one commit old, and this paragraph, which said
+"the logs committed are of the final files", was untrue from that commit on. Both reviewers of
+round 1 found it. The logs are written last, after the review's fixes, and a line of Phase 4
+holds each file's md5 to the log's.
 
 ### Claim by evidence, for `research/bayesian_alignment_multiscale.md`
 
@@ -440,14 +456,59 @@ never, against what it rests on:
 | it rejects every survey where detection differs among samples | 1.000 of 200 in `research/recovery_gof.csv` | yes |
 | the second start almost never ends elsewhere, on any standard design | 0.000 on each of the five in `research/recovery_starts.csv`; `research/recovery.md` has the one of 150 by hand | yes |
 | occupancy's default start stops at a worse answer on about one survey in twenty of one design | 0.049 in occupancy's rows of `research/recovery_starts.csv` | yes |
-| with an uncentred polynomial both starts stop short, and the checks say so on every such fit | `research/recovery.md`, "The two starts": the Hessian check fails in 120 of 120 | yes, measured by hand there |
+| with an uncentred quadratic of a covariate around 30 both starts stopped short, and the Hessian check failed in each of the 120 fits measured | `research/recovery.md`, "The two starts" | yes. As first written it was "on every such fit", which reads as every fit of the kind; one construction was measured. Cut back at round 1 |
 | one sample a site: the sample check fails on every such fit | `sites_resampled` 1.000 in `research/recovery_flags.csv` | yes |
 | sites with one sample beside sites with three: missed at 40 sites and met at 100 with DNA in most samples, missed at both with DNA in few | `research/recovery.md`: +0.028 and +0.008 with theta 0.6, +0.118 and +0.070 with theta 0.3 | yes. As first written it said occupancy ran high, then that it missed at 40 and met at 100, which is theta 0.6 only. Reworded twice |
 | every standard design meets the bar: largest bias +0.008, lowest coverage 0.943 | `research/recovery.csv`, multi-scale's standard rows | yes |
-| at the rule's floor occupancy ran high at 35, 40 and 60 sites with two samples a site | `research/recovery.md`: +0.0354, +0.0318, +0.0203, each outside 0.02 | yes |
+| at the rule's floor on site detection (0.808 against 0.8) occupancy ran high at 35, 40 and 60 sites with two samples a site | `research/recovery.md`: +0.0354, +0.0318, +0.0203, each outside 0.02, from `data-raw/multiscale_samples.R`, which the sentence now names | yes. As first written it was "at the least site detection the rule allows", exact where its source is not. Reworded at round 1 |
 | four surveys at the floor are outside what a standard design is held to, with psi up to +0.035 high | the same paragraph: none meets it (the fourth, +0.0199, misses on the site state) | yes |
+| theta that differs among sites is a misfit only a model with a second level can have, and the one measured that the check does not see | theta is the second level's parameter; of the four scenarios of `recovery_gof_multiscale()` one holds, one is seen (1.000), one is not run, and this one is rejected at 0.020 | yes. As first written it was "the one kind of misfit this model's second level adds", which nothing measures and the file's own first question contradicts (detection that differs among samples is another). Reworded at round 1 |
+| the article says the statistic cannot see it; the help pages do not | `vignettes/multiscale.Rmd` ("It does not see DNA that is commoner at some sites than others"); `?pk_diag_gof` names only a state that changes between visits, and `?pk_fit_multiscale` nothing | yes. As first written it was "The documentation says so", untrue of the help pages. Reworded at round 1, and #81 with it |
 | neither book teaches occupancy at two scales | both books' text searched for multi-scale, eDNA and occupancy model: Rethinking names occupancy models on p. 499 and in its index; BDA3's one "multiscale" is of Gaussian processes (p. 502) | yes |
 | the article claims the kinds of survey tested and not the range | `research/recovery.md`, "What this does not show for multi-scale occupancy" | as that file says; the article was not opened for this |
+
+## Phase 4: the branch review, round 1 (2026-11-25)
+
+Two reviewers, each in a clone, spawned 16:17 UTC and back by 16:35: one on the scripts
+(`review-round1.md`, 5 findings, all fragile) and one on the two research files' meaning
+(`review-round1b.md`, 12 findings, one a bug). Each claim was read against the file it names
+before it was fixed; all 17 stood.
+
+- **The scripts.** A tripwire of the pattern's reached only the pattern's files, so a use of
+  c-hat in multi-scale's own fit passed (the reviewer planted it): the pattern's tripwires a
+  model does not carry are now counted over that model's own files, where there must be none.
+  An entry of `reviews` that `models` does not name was read by no run and passed: it fails
+  now. Three comments said what the code no longer does, and the logs' README counted the
+  check's log as written three times where `git log` has four: the comments say what is so,
+  and the README no longer counts.
+- **The log named a file one commit old** (both reviewers): `499c2dc` edited the new file's
+  header after the logs were committed. The logs are written last.
+- **Seven sentences of the new file, its index row and #81 said more than was run or read:**
+  "the documentation says so" (the article does, the help pages do not); "every ... number held
+  by" the check (three decimals and more, against a pool); "the one kind of misfit" (a
+  misfit, and the one measured that the check does not see); "on every such fit" (120 fits of
+  one construction); "at the least site detection the rule allows" (0.808 against 0.8); "each
+  with ... a page" (four rows cite none); and a limit that said a sentence names the script
+  where two did not. Each is cut back to what was read, and the claim-by-evidence table has
+  the three it lacked.
+- **Five facts had left the pattern file with no row holding them**, against rule 3: where
+  the mixture is in peek's own code (`state_summed_out`, whose anchor otherwise reads as the
+  likelihood), "six" standard designs, the bootstrap "set aside", the gate's decision saying
+  nothing of pooling, and the #8 pointer, which is superseded. Four are written into their
+  rows and the table of what left has all five.
+- **The accounts of how passages were found disagreed** in four places; they now say one
+  thing, which is what happened.
+- Two lints against `origin/main`, found by a per-line comparison before the round returned
+  (a comment over 120 columns, and `bad()` seen as undefined in the body): both gone.
+
+The mechanism, as far as round 1 shows it: a sentence written from memory of a neighbouring
+sentence (the plan's box, an earlier findings paragraph, the pattern file's header) and not
+run over what it names. Round 2 is asked for defects inside these fixes.
+
+**The planted defects, numbers stated before the run:** 115 cases, 67 failures the check can
+report (63 `bad()` calls and the 4 reasons a quote fails), 65 seen red, 2 excused: two `bad()`
+calls and two cases more than Phase 3's, one each for the entry `models` does not name and
+for the pattern's tripwire over a model's own files.
 
 ## Errors Encountered
 
