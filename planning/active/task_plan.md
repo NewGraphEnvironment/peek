@@ -149,10 +149,10 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 
 ## Phase 3: The `NA` rows through knowledge
 
-- [ ] Machine change: knowledge upgraded on m4 and m1 (table above).
-- [ ] `knw_fdis_species()` per pass (KEY as its unit, empty `fish` and `breaks`, as peeking's
+- [x] Machine change: knowledge upgraded on m4 and m1 (table above).
+- [x] `knw_fdis_species()` per pass (KEY as its unit, empty `fish` and `breaks`, as peeking's
   `fdis_detect()` does); a `blocked` status with no catch row of that taxon becomes an `NA` row.
-- [ ] Tests: CT hides WCT; AF hides BT and the others it names; a `char` code hides BT; DV
+- [x] Tests: CT hides WCT; AF hides BT and the others it names; a `char` code hides BT; DV
   without pooling is a BT absence; a taxon caught on a pass is never also `NA` there; a
   `no_record` pass gets no per-taxon rows beside its no-taxon `NA`.
 
