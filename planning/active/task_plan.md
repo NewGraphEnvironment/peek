@@ -27,8 +27,10 @@ What exploration found, and why the plan is shaped as it is:
   `R/recovery.R`, which is in all five models' code digests.** One line there invalidates all
   five recovery bundles and costs every logged run. The plan keeps `R/recovery.R`'s code
   untouched (decision 6).
-- knowledge imports sf (GDAL). Under the dependency rule that makes it **wrap at most, so it
-  goes in Suggests**, with `Remotes:`. It is our own, so being off CRAN does not rule it out.
+- knowledge imports sf, crate, DBI, dplyr, janitor, readxl and more, for the one function the
+  reader calls, so it **goes in Suggests**, with `Remotes:`. (The plan first said GDAL made it
+  wrap at most; the rule's own text says GDAL does not trigger that clause, so the reason is
+  weight. Plan review, 2026-11-25.)
 
 ## Decided at the gate
 
@@ -53,7 +55,8 @@ Mechanism, decided here (one line of why each):
    `fdis_sites.csv` and `fdis_species_codes.csv`. The names follow `pk_records_<detail>`, as
    #25's body sets. **CSV only**: it is the form `0240` writes and `0299 PULL=TRUE` restores,
    and reading Parquet would add arrow for a version (v3) not yet published.
-4. **knowledge in Suggests** (`knowledge (>= 0.4.46)`, `Remotes: NewGraphEnvironment/knowledge`).
+4. **knowledge in Suggests** (`knowledge`, no floor: nothing the reader calls changed after
+   0.4.3, and a Suggests floor is not enforced; `Remotes: NewGraphEnvironment/knowledge`).
    The reader stops with a message naming the install when knowledge is absent. Tests use
    `skip_if_not_installed("knowledge")`, and Phase 5 checks that CI actually ran them rather
    than skipping (a skip that hides a test is the trap).
@@ -113,12 +116,20 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 >
 > ## Problem
 > `blocks_absence_of` names only the species knowledge tunes. SP and AF ("could be anything")
-> do not block EB or MW, WF (whitefish, general) does not block MW, and TR and SLV block `char`,
-> which `knw_fdis_species()` reads as BT's group, not EB's.
+> do not block EB or MW, or any other species outside that set (CT, the suckers); WF
+> (whitefish, general) does not block MW; TR blocks `char`, which `knw_fdis_species()` reads as
+> BT's group, not EB's; SLV blocks nothing in the table and hides BT only through the function's
+> own rule for BT. That rule is BT's alone, so a pass that caught only `BT/DV` or `DV/BT` hides
+> BT and reads as a DV absence.
 >
 > ## Proposed Solution
 > Add `EB;MW` to SP and AF, `MW` to WF, and `EB` to TR and SLV, with the reasons the table
-> already gives for its own species. Whether EB belongs in group `char` is a separate question.
+> already gives for its own species. Whether "could be anything" should block every fish
+> species, whether EB belongs in group `char`, and whether the BT rule should hold for DV too,
+> are questions for the table's owner.
+>
+> (Draft corrected after the plan review, 2026-11-25: SLV's list is empty, and the gap is wider
+> than EB and MW.)
 
 ## Phase 1: Tests first, on passes written by hand
 
@@ -173,13 +184,18 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 
 - [ ] Mutation rows in `data-raw/recovery_mutate.R` for each rule (no-taxon `NA` written as 0,
   blocked rows dropped, replicate not ordered by method then haul, no-UTM visit dropped, effort
-  unit kept with no effort, a sentinel count written as 0), run by id
+  unit kept with no effort, a sentinel count written as 0; and after the plan review: a junk
+  date kept, the UTM numbers trusted over `flag_no_utm`, the `taxa` default narrowed to codes
+  caught, a reader missing from `records_readers`, flags read in one case only, an easting not
+  written in full), run by id on a machine with knowledge installed
   (`Rscript data-raw/recovery_mutate.R <id> ...`); the comparison script's refusals shown red by hand.
 - [ ] `research/boundary.md`: question 1's reader is built, and the catch-per-length row records
   decision 1. `research/dependencies.md`: knowledge's verdict (wrap: GDAL through sf), plus a
   candidate row measured with `DEPENDENCIES_ONLY=knowledge` into a scratch `DEPENDENCIES_OUT`,
   merged into `research/dependencies.csv`.
-- [ ] `NEWS.md` bullet; CLAUDE.md's line on what exists (`pk_records_fdis()`, #26).
+- [ ] `NEWS.md` bullet (naming no private repo); CLAUDE.md's two lines on what exists
+  (`pk_records_fdis()`, #26); `vignettes/peek.Rmd`'s "does not read files" and "counts by
+  pass" bullets (plan review).
 - [ ] File the knowledge issue (draft above).
 - [ ] Alignment check run (`data-raw/bayesian_alignment_check.R`), since its rows cite `R/` and
   the recovery tests.

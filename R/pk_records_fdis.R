@@ -27,9 +27,16 @@
 #' species is decided by `knowledge::knw_fdis_species()` from the code table given in `codes`,
 #' run on each pass as its own unit, with no pooling of Dolly Varden into bull trout: a Dolly
 #' Varden caught alone counts as a bull trout absence, as knowledge counts it where it does not
-#' pool. The code table blocks absences only for the species knowledge models, so a pass that
-#' caught only an unidentified fish says nothing is hidden for a species outside them (brook
-#' trout, mountain whitefish, the suckers), and such a species reads as absent there.
+#' pool. Only a pass that caught a fish is asked, and as one whose catch is known.
+#'
+#' Two consequences of those rules are worth knowing before a history is read. The code table
+#' blocks absences only for the species knowledge models, so a pass that caught only an
+#' unidentified fish hides nothing outside them (brook trout, mountain whitefish, the suckers),
+#' and such a species reads as absent there. And the rule that any other char code hides bull
+#' trout is bull trout's alone: Dolly Varden and the other char codes are hidden only by a code
+#' whose list names `char` (all fish, an unidentified fish, trout fry), so a pass that caught
+#' only fish noted as either bull trout or Dolly Varden (`BT/DV`, `DV/BT`) reads as a Dolly
+#' Varden absence.
 #'
 #' Species codes are kept as the source wrote them. A names file is joined by the caller.
 #'
@@ -39,6 +46,13 @@
 #' `flag_effort_sentinel`. A visit fished by more than one method keeps all its passes, and
 #' `method_number` says which is which: which passes form one closed population, for a removal
 #' estimate, is the caller's choice.
+#'
+#' @section From the table to a removal fit:
+#' `pk_history_build(x, taxon, visit = "replicate", count = TRUE)` gives each site visit's
+#' catch on each pass. It refuses a taxon with any detection whose count is not known, so a
+#' catch of unknown size anywhere in the table is settled first. [pk_fit_removal()] needs a
+#' catch on every pass of every site, so visits with fewer passes than the others, and the
+#' passes of a second method, are left out first, by `replicate` and `method_number`.
 #'
 #' @param passes Path to knowledge's `fdis_passes.csv`: one row per pass of a kept site visit.
 #' @param pass_catch Path to knowledge's `fdis_pass_catch.csv`: one row per pass and species
@@ -131,7 +145,7 @@ pk_records_fdis <- function(passes, pass_catch, sites, codes, survey, taxa = NUL
   fdis_refuse(p, pc, s, cd)
 
   fish_codes <- cd$code[cd$catch_class %in% "fish"]
-  if (is.null(taxa)) taxa <- fish_codes
+  taxa <- if (is.null(taxa)) fish_codes else unique(taxa)
   not_fish <- setdiff(taxa, fish_codes)
   if (length(not_fish)) {
     chk::abort_chk(
@@ -211,9 +225,10 @@ fdis_typed <- function(x, arg, integer = character(), number = character(), flag
     x[[col]] <- if (col %in% integer) as.integer(v) else v
   }
   for (col in flag) {
-    ok <- x[[col]] %in% c("TRUE", "FALSE")
+    # in any case: arrow writes `true` where readr writes `TRUE`
+    ok <- toupper(x[[col]]) %in% c("TRUE", "FALSE")
     wrong(col, stats::setNames(ok, rep("flag", length(ok))))
-    x[[col]] <- x[[col]] == "TRUE"
+    x[[col]] <- toupper(x[[col]]) == "TRUE"
   }
   x
 }
@@ -223,6 +238,8 @@ fdis_refuse <- function(p, pc, s, cd) {
   bad <- character()
   add <- function(n, ...) if (n > 0) bad <<- c(bad, paste0(...))
   add(anyDuplicated(p$KEY), "`passes` repeats a `KEY`, for example ", p$KEY[anyDuplicated(p$KEY)], ".")
+  negative <- p$fishing_time_s < 0 & !is.na(p$fishing_time_s)
+  add(sum(negative), sum(negative), " passes with a negative `fishing_time_s`, for example ", p$KEY[negative][1], ".")
   add(anyDuplicated(s$site_visit), "`sites` repeats a `site_visit`, for example ",
       s$site_visit[anyDuplicated(s$site_visit)], ".")
   add(anyNA(p$KEY) + anyNA(p$site_visit) + anyNA(p$pass_index), "`passes` has a pass with no `KEY`, ",

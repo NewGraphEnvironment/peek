@@ -58,9 +58,16 @@ that pass, and the reader writes a row for it with \code{detected} \code{NA}. Wh
 species is decided by \code{knowledge::knw_fdis_species()} from the code table given in \code{codes},
 run on each pass as its own unit, with no pooling of Dolly Varden into bull trout: a Dolly
 Varden caught alone counts as a bull trout absence, as knowledge counts it where it does not
-pool. The code table blocks absences only for the species knowledge models, so a pass that
-caught only an unidentified fish says nothing is hidden for a species outside them (brook
-trout, mountain whitefish, the suckers), and such a species reads as absent there.
+pool. Only a pass that caught a fish is asked, and as one whose catch is known.
+
+Two consequences of those rules are worth knowing before a history is read. The code table
+blocks absences only for the species knowledge models, so a pass that caught only an
+unidentified fish hides nothing outside them (brook trout, mountain whitefish, the suckers),
+and such a species reads as absent there. And the rule that any other char code hides bull
+trout is bull trout's alone: Dolly Varden and the other char codes are hidden only by a code
+whose list names \code{char} (all fish, an unidentified fish, trout fry), so a pass that caught
+only fish noted as either bull trout or Dolly Varden (\code{BT/DV}, \code{DV/BT}) reads as a Dolly
+Varden absence.
 
 Species codes are kept as the source wrote them. A names file is joined by the caller.
 }
@@ -72,6 +79,15 @@ Beyond the table's columns, each row keeps its pass's \code{KEY} (the export's i
 \code{flag_effort_sentinel}. A visit fished by more than one method keeps all its passes, and
 \code{method_number} says which is which: which passes form one closed population, for a removal
 estimate, is the caller's choice.
+}
+
+\section{From the table to a removal fit}{
+
+\code{pk_history_build(x, taxon, visit = "replicate", count = TRUE)} gives each site visit's
+catch on each pass. It refuses a taxon with any detection whose count is not known, so a
+catch of unknown size anywhere in the table is settled first. \code{\link[=pk_fit_removal]{pk_fit_removal()}} needs a
+catch on every pass of every site, so visits with fewer passes than the others, and the
+passes of a second method, are left out first, by \code{replicate} and \code{method_number}.
 }
 
 \examples{

@@ -63,4 +63,5 @@ records_unit_label <- function(key) {
 # and they are listed here rather than in `recovery_sources_none`: that list sits in
 # R/recovery.R, which every model's code digest reads, so adding a reader there would call for
 # every logged recovery run again. `tests/testthat/test-recovery-bundle.R` reads both lists.
+# Unlike the columns above, it stays here when the schema moves to crate: it is peek's own.
 records_readers <- c("R/pk_records_fdis.R")

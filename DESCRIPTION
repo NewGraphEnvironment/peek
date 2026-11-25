@@ -33,7 +33,7 @@ Suggests:
     ggplot2,
     iNEXT (>= 3.0.0),
     knitr,
-    knowledge (>= 0.4.46),
+    knowledge,
     overlap,
     rmarkdown,
     testthat (>= 3.1.7),

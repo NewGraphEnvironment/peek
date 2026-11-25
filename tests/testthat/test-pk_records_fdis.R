@@ -83,6 +83,19 @@ test_that("the table is a detection-record table, columns in order then the extr
   )
 })
 
+test_that("a code that could be bull trout hides it, and hides no Dolly Varden", {
+  skip_if_not_installed("knowledge")
+  t <- fdis_tables()
+  t$codes <- rbind(t$codes, data.frame(code = "BT/DV", name = "Either, suspect BT", catch_class = "fish",
+                                       species_group = "char", blocks_absence_of = NA))
+  t$pass_catch$species_code[t$pass_catch$KEY == "1_1_1_1_3"] <- "BT/DV"
+  x <- read_fdis(t)
+  expect_identical(
+    pass_rows(x, "1_1_1_1_3"),
+    data.frame(taxon = c("BT", "BT/DV"), detected = c(NA, 1L), count = c(NA, 2), stringsAsFactors = FALSE)
+  )
+})
+
 test_that("taxa names the species that get rows where a code hid them", {
   skip_if_not_installed("knowledge")
   x <- read_fdis(taxa = "WCT")
@@ -94,6 +107,8 @@ test_that("taxa names the species that get rows where a code hid them", {
   expect_error(read_fdis(taxa = "XX"), "XX")
   expect_error(read_fdis(taxa = "NFC"), "NFC")
   expect_error(read_fdis(taxa = c("BT", NA)), "taxa")
+  # a code named twice is one taxon
+  expect_identical(read_fdis(taxa = c("WCT", "WCT")), x)
 })
 
 test_that("a removal history and its fit read the passes as they were written", {
@@ -168,6 +183,23 @@ test_that("the files are refused, with the reason, where they are not knowledge'
     p
   })), "fishing_time_s")
   expect_error(read_fdis(edit("passes", function(p) rbind(p, p[1, ]))), "KEY")
+  expect_error(read_fdis(edit("passes", function(p) {
+    p$fishing_time_s[1] <- -5
+    p
+  })), "negative")
+  expect_error(read_fdis(edit("pass_catch", function(pc) rbind(pc, pc[1, ]))), "repeats a pass and species code")
+})
+
+test_that("flags read in either case, as readr and arrow write them", {
+  skip_if_not_installed("knowledge")
+  t <- fdis_tables()
+  lower <- function(v) tolower(as.character(v))
+  t$passes$flag_effort_sentinel <- lower(t$passes$flag_effort_sentinel)
+  t$sites$flag_no_utm <- lower(t$sites$flag_no_utm)
+  t$sites$flag_junk_date <- lower(t$sites$flag_junk_date)
+  expect_identical(read_fdis(t), read_fdis())
+  t$sites$flag_no_utm[1] <- "yes"
+  expect_error(read_fdis(t), "flag_no_utm")
 })
 
 test_that("without knowledge the reader says what to install", {
