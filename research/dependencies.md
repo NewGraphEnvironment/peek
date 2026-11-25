@@ -1,6 +1,6 @@
 # The packages peek could build on: use, wrap or build
 
-**Verified:** 2026-11-15; removal's verdict settled 2026-11-22 (#12), activity overlap's the same day (#13), and richness's on 2026-11-23 (#14) · **Issues:** #7 (first worked example of the dependency rule proposed in
+**Verified:** 2026-11-15; removal's verdict settled 2026-11-22 (#12), activity overlap's the same day (#13), richness's on 2026-11-23 (#14), and knowledge's on 2026-11-24 (#26) · **Issues:** #7 (first worked example of the dependency rule proposed in
 soul); it feeds #2, #3, #5 and #11 to #14 · **Produced by:** `data-raw/dependencies_measure.R` over
 `data-raw/dependencies_candidates.csv`, which writes `dependencies.csv`; the tables below are
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
@@ -35,6 +35,15 @@ richness's starts at the species observed, where iNEXT's starts above them where
 estimate adds species and held the truth in as few as 61% of surveys; and sample coverage has
 none, since iNEXT's held a survey's own coverage in 70 to 78% of surveys. iNEXT is in Suggests,
 at 3.0.0 or later. Readers, events, effort, detection histories and simulations are our own.
+
+knowledge, our own, is in Suggests for the electrofishing reader (#26), which calls one of its
+functions, `knw_fdis_species()`, for the rules on which species a catch code hides. It is
+suggested rather than imported for its weight: it imports sf, crate, DBI, dplyr, janitor,
+readxl and more, for that one call. Measured alone on 2026-11-24 it passes every clause of
+the rule, with what crate brings untested
+(`data-raw/logs/dependencies_measure/20261124_i26_dependencies_measure_knowledge.txt`). Its row
+joins `dependencies.csv` and the tables at the next full survey (#15), since every row there is
+measured on one day.
 
 The rule below bars about half of the 47 packages measured from being used directly; its
 table counts them and says which. None of the five named above is among them, and each of the

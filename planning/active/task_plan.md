@@ -182,21 +182,23 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 
 ## Phase 5: Guards shown red, docs, and the knowledge issue
 
-- [ ] Mutation rows in `data-raw/recovery_mutate.R` for each rule (no-taxon `NA` written as 0,
+- [x] Mutation rows in `data-raw/recovery_mutate.R` for each rule (no-taxon `NA` written as 0,
   blocked rows dropped, replicate not ordered by method then haul, no-UTM visit dropped, effort
   unit kept with no effort, a sentinel count written as 0; and after the plan review: a junk
   date kept, the UTM numbers trusted over `flag_no_utm`, the `taxa` default narrowed to codes
   caught, a reader missing from `records_readers`, flags read in one case only, an easting not
   written in full), run by id on a machine with knowledge installed
   (`Rscript data-raw/recovery_mutate.R <id> ...`); the comparison script's refusals shown red by hand.
-- [ ] `research/boundary.md`: question 1's reader is built, and the catch-per-length row records
+- [x] `research/boundary.md`: question 1's reader is built, and the catch-per-length row records
   decision 1. `research/dependencies.md`: knowledge's verdict (wrap: GDAL through sf), plus a
   candidate row measured with `DEPENDENCIES_ONLY=knowledge` into a scratch `DEPENDENCIES_OUT`,
-  merged into `research/dependencies.csv`.
-- [ ] `NEWS.md` bullet (naming no private repo); CLAUDE.md's two lines on what exists
+  merged into `research/dependencies.csv`. (Changed: `dependencies_rule_check.R` refuses a
+  table measured on two dates, so the row stays out of the CSV until #15's full re-measure,
+  which now carries it in its body; the one-package log is committed and the verdict is prose.)
+- [x] `NEWS.md` bullet (naming no private repo); CLAUDE.md's two lines on what exists
   (`pk_records_fdis()`, #26); `vignettes/peek.Rmd`'s "does not read files" and "counts by
   pass" bullets (plan review).
-- [ ] File the knowledge issue (draft above).
+- [x] File the knowledge issue (draft above): filed in knowledge's tracker, 2026-11-25.
 - [ ] Alignment check run (`data-raw/bayesian_alignment_check.R`), since its rows cite `R/` and
   the recovery tests.
 - [ ] Suite timed; CI's run checked to show the reader's tests ran, not skipped (decision 4).
