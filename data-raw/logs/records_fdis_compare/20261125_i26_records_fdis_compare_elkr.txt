@@ -1,5 +1,5 @@
-records_fdis_compare 2026-11-25T00:47:36Z 
-peek at 2beb4d5 ; knowledge 0.4.50 
+records_fdis_compare 2026-11-25T01:08:14Z 
+peek at 92cf52b ; knowledge 0.4.50 
 
 passes          sha256 925c7156a35ae95720939036a9a0e7c7153b7fcf1cb14bef69a40dc2ac1e8ac0  fdis_passes.csv
 pass_catch      sha256 6c5c4942405ddab64894fed79b200180bbf0c1550f29aeaf8a28be855c2ec093  fdis_pass_catch.csv
@@ -8,11 +8,11 @@ codes           sha256 e5a6063ddefd3c33ce8ea3b14d3fe4fafafa6b4bb2c4d128f4458f77a
 peeking_passes  sha256 6ffecfb0311d63a4bc92f03586908c05a9421c88a7682473b1b069d5daad5bc2  passes.parquet
 peeking_catch   sha256 721c1818d34ba8a54e3739c4d0ca39ff1b8025ef420b2ec324e9c05772bd153e  pass_catch.parquet
 
-reader, every kept pass in the province: 118333 rows, 61388 passes in 51587 visits at 41691 sites, 39.6 s
+reader, every kept pass in the province: 118333 rows, 61388 passes in 51587 visits at 41691 sites, 38.5 s
   no-taxon rows: 0 25279 ; NA 467  | caught rows 73567 (count unknown on 58 )  | rows for a species a code hid 19020 
   visits that are their own site (no usable point): 1037 ; passes with no date: 26 ; with no effort: 2630 
 
-reader, knowledge's code table: 3831 rows, 2930 passes in 1696 visits, 2.7 s
+reader, knowledge's code table: 3831 rows, 2930 passes in 1696 visits, 2.6 s
 reader, with peeking's overlay: 3846 rows
 peeking: 2931 passes in 1697 visits
 
