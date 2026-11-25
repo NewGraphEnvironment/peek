@@ -106,6 +106,20 @@ m1; the code table identical at peeking's fetch commit and knowledge main.
   Elk River fishing time changed in a copy of the passes ends it with "1 passes whose fishing
   time differs" (exit 1).
 
+## The review rounds (2026-11-25)
+
+- Round 4 found the comparison's removal cut took "a pass numbered 3" for "three passes of
+  method 1". Passes are numbered across a visit's methods, and 12 of the Elk River visits with
+  three or more passes give each pass its own method number. Selected on the property, 369
+  visits have three or more method-1 passes, and every one has a BT catch known on its first
+  three. The help page's removal paragraph had said to leave out the passes of a second method,
+  which would cut those 12 visits to one pass; it now says the caller chooses the passes of one
+  closed population, and why keeping only the first method can fail. Whether those 12 are one
+  depletion recorded as several methods is not something the files say.
+- `R CMD check` at `a493d5a`: 0 errors, 0 warnings, 0 notes, 19 minutes. The suite after round 1's
+  fixes: 452 tests, 0 failed, 0 errors, one skip (`goccu()` at 23 samples, unmarked 1.5.2), 18
+  minutes on m4.
+
 ## Errors Encountered
 
 | Error | Resolution |
