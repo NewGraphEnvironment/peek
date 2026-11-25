@@ -178,13 +178,15 @@ for (model in models) {
   })
 }
 
-# The article's table of what more samples at a site buy is bundled by
-# data-raw/multiscale_samples.R. The first test holds it to the code, by the digest, where the
-# tests run from a source tree; under R CMD check nothing compares it with the code. The second
-# holds only what the bundle says of itself: that its rule and bar are the package's, and that
-# each kind's place against the rule, its margin and its verdict are recomputed from the
-# numbers beside them. It does not hold those numbers: a changed bias, flag share or quantile
-# is the digest's to catch, by a run of the script.
+# The article's table of what more samples at a site buy, and the grid the rule's floor on site
+# detection was chosen on (peek#49), are bundled by data-raw/multiscale_samples.R. The first
+# test holds the bundle to the code, by the digest, where the tests run from a source tree;
+# under R CMD check nothing compares it with the code. The second holds what the bundle says of
+# itself: that its rule and bar are the package's, and that each kind's place against the
+# rule, its margin and its verdict are recomputed from the numbers beside them. The third
+# holds the floor: the grid is the package's, the answer is the rule's on the grid's rows, and
+# the package's floor is that answer. None holds the numbers themselves: a changed bias, flag
+# share or quantile is the digest's to catch, by a run of the script.
 test_that("the samples bundle was built from the multi-scale fit and its script as they are now", {
   root <- testthat::test_path("..", "..")
   skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
@@ -216,6 +218,7 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   expect_true(all(k$n == bundle$built$reps))
   expect_gte(bundle$built$reps, 10000)
   expect_true(all(k$errors == 0))
+  expect_true(all(k$line %in% c("table", "grid", "context")))
   # the rule, read again from each kind's own sites, samples and theta
   shows <- 1 - (1 - f$p)^f$replicates
   one <- function(samples) 1 - (1 - k$theta * shows)^samples
@@ -228,27 +231,62 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
     k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & detection >= rule[["detected"]] &
     shows >= rule[["sample_detected"]] & k$resampled >= rule[["resampled"]]
   expect_identical(k$in_rule, in_rule)
-  # The verdicts are of the numbers beside them. The margin is the least of the three distances
-  # the bundle keeps (occupancy's bias, the site state's bias and its calibration, each in its
-  # own Monte Carlo errors), and a kind meets exactly where it is positive. Both hold while the
-  # nearest number of every kind is one of those three and none misses on coverage alone: a run
-  # where theta, p, the sample state or a coverage decides a verdict fails here, and the script
-  # must then keep that number.
+  # The verdicts are of the numbers beside them. The margin is the least distance of a number
+  # the verdict reads from its line, in that number's Monte Carlo errors: the bias and the
+  # coverage of the three estimates, and the bias, the calibration and the coverage of both
+  # states. A coverage of an estimate is a share of fits, so its error is a share's; a state's
+  # is kept beside it. A kind meets exactly where the margin is positive.
   expect_identical(k$meets, k$estimates_meet & k$states_meet)
   line <- bar[["bias"]]
-  kept <- pmin(
-    (line - abs(k$bias)) / k$mcse, (line - abs(k$site_bias)) / k$site_mcse,
-    (line - abs(k$site_calibration)) / k$site_calibration_mcse
+  least <- bar[["coverage"]]
+  share <- function(x) sqrt(x * (1 - x) / bundle$built$reps)
+  distances <- cbind(
+    psi_bias = (line - abs(k$bias)) / k$mcse,
+    theta_bias = (line - abs(k$theta_bias)) / k$theta_mcse,
+    p_bias = (line - abs(k$p_bias)) / k$p_mcse,
+    psi_coverage = (k$coverage - least) / share(k$coverage),
+    theta_coverage = (k$theta_coverage - least) / share(k$theta_coverage),
+    p_coverage = (k$p_coverage - least) / share(k$p_coverage),
+    site_bias = (line - abs(k$site_bias)) / k$site_mcse,
+    site_calibration = (line - abs(k$site_calibration)) / k$site_calibration_mcse,
+    site_coverage = (k$site_coverage - least) / k$site_coverage_mcse,
+    sample_bias = (line - abs(k$sample_bias)) / k$sample_mcse,
+    sample_calibration = (line - abs(k$sample_calibration)) / k$sample_calibration_mcse,
+    sample_coverage = (k$sample_coverage - least) / k$sample_coverage_mcse
   )
-  expect_equal(k$margin, kept)
+  expect_equal(k$margin, apply(distances, 1, min))
+  expect_identical(k$nearest, colnames(distances)[apply(distances, 1, which.min)])
   expect_identical(k$meets, k$margin > 0)
-  expect_true(all(k$coverage >= bar[["coverage"]] | !k$meets))
-  expect_true(all(abs(k$sample_bias) <= line | !k$meets))
   expect_equal(k$mean - f$psi, k$bias)
   expect_equal(k$site_mean - k$site_truth, k$site_bias)
-  # a survey inside the rule that does not meet what a standard design is held to is what the
-  # article's section is about
-  expect_true(any(k$in_rule & !k$meets))
+})
+
+test_that("the floor in the samples bundle is the rule's answer on its grid, and the package's floor is that answer", {
+  path <- system.file("vignette-data", "samples_multiscale.rds", package = "peek")
+  skip_if(!nzchar(path), "no bundle installed")
+  bundle <- readRDS(path)
+  facts <- peek:::recovery_floor_multiscale
+  expect_identical(bundle$floor$facts, facts)
+  k <- bundle$kinds
+  f <- bundle$facts
+  shows <- 1 - (1 - f$p)^f$replicates
+  cells <- expand.grid(sites = sort(facts$sites), detection = sort(facts$detection))
+  # each line is the whole grid, in its order: a kind for every site detection at every number
+  # of sites, with that line's samples at every site and the theta that gives the detection
+  read <- function(line, samples) {
+    on <- k[k$line == line, ]
+    expect_identical(on$sites, as.integer(cells$sites))
+    expect_identical(on$samples, rep(as.character(samples), nrow(cells)))
+    expect_identical(on$several, on$sites)
+    expect_equal(1 - (1 - on$theta * shows)^samples, cells$detection, tolerance = 1e-12)
+    expect_equal(on$site_detection, cells$detection, tolerance = 1e-12)
+    cbind(cells[c("detection", "sites")], on[c("meets", "margin")])
+  }
+  # the answer is the rule's, on those rows; and the same rule's on the context line
+  expect_identical(bundle$floor$choice, peek:::recovery_floor_choose(read("grid", facts$samples)))
+  expect_identical(bundle$floor$context, peek:::recovery_floor_choose(read("context", facts$context)))
+  # and the package's floor is the answer
+  expect_identical(peek:::recovery_rule_multiscale[["detected"]], bundle$floor$choice$floor)
 })
 
 # The smoothing of the overlap estimator, and the detections floor of its rule, were chosen by

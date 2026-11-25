@@ -19,6 +19,50 @@ recovery_rule_multiscale <- c(
   sample_detected = 0.8, resampled = 0.5
 )
 
+# The floor on site detection, `detected`, is not a number written before any result as the
+# rest of the rule is. Surveys measured at the floor first written, 0.8, missed what a standard
+# design is held to (peek#49), so the floor is chosen by a rule, written with its grid at
+# peek#68's gate before the grid was run: `data-raw/multiscale_samples.R` measures the grid,
+# `recovery_floor_choose()` reads it, and tests/testthat/test-recovery-bundle.R holds
+# `recovery_rule_multiscale[["detected"]]` to the answer.
+#
+# The grid: each site detection at each number of sites, with `samples` samples at every site
+# and theta solved for the detection, the surveys' other values being the samples script's
+# (3 replicates, psi 0.5, p 0.6). `context` is a second number of samples a site, measured at
+# the same values and read by the same rule beside the first, which sets nothing.
+recovery_floor_multiscale <- list(
+  detection = c(0.84, 0.87, 0.90, 0.93, 0.96), sites = c(35, 40, 60), samples = 2, margin = 2,
+  fallback = 0.96, context = 3
+)
+
+# The rule, read on the grid's table: one row for each site detection and number of sites,
+# with `meets`, whether that kind of survey meets what a standard design is held to, and
+# `margin`, how far the nearest number its verdict reads is from its line, in that number's
+# Monte Carlo standard errors.
+#
+# A cell is inside where it meets with a margin of at least `margin`. The floor is the lowest
+# site detection at which every cell at it and at every larger value is inside, at every
+# number of sites. Where no value qualifies the floor is `fallback`, and `qualified` is FALSE:
+# the owner is told. The answer carries the table with each cell's place.
+recovery_floor_choose <- function(table, facts = recovery_floor_multiscale) {
+  cols <- c("detection", "sites", "meets", "margin")
+  if (!all(cols %in% names(table))) {
+    chk::abort_chk("The table must have the columns ", paste(cols, collapse = ", "), ".")
+  }
+  cells <- table[order(table$detection, table$sites), cols]
+  rownames(cells) <- NULL
+  grid <- expand.grid(sites = sort(facts$sites), detection = sort(facts$detection))
+  if (nrow(cells) != nrow(grid) || !all(cells$detection == grid$detection) || !all(cells$sites == grid$sites)) {
+    chk::abort_chk("The table must have one row for each site detection and site count of the grid.")
+  }
+  if (anyNA(cells$meets) || anyNA(cells$margin)) chk::abort_chk("The table has a verdict or a margin missing.")
+  cells$inside <- cells$meets & cells$margin >= facts$margin
+  for (floor in sort(facts$detection)) {
+    if (all(cells$inside[cells$detection >= floor])) return(list(floor = floor, qualified = TRUE, cells = cells))
+  }
+  list(floor = facts$fallback, qualified = FALSE, cells = cells)
+}
+
 recovery_designs_multiscale <- function() {
   show <- function(x) paste(format(x, trim = TRUE), collapse = ", ")
   pick <- function(est, i = seq_len(nrow(est))) est[i, c("estimate", "lower", "upper")]

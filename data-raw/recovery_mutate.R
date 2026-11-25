@@ -1830,6 +1830,108 @@ mutations <- list(
     ),
     tests = "recovery-multiscale"
   ),
+  # the rule that chose the floor on site detection, and its grid (peek#49): its own tests are
+  # apart from the live runs, so each of these costs seconds
+  list(
+    id = "ms-floor-margin",
+    what = "the floor's rule taking a kind that meets with any margin",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$meets"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-meets",
+    what = "the floor's rule taking a margin from a kind that does not meet",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$margin >= facts$margin"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-strict",
+    what = "the floor's rule leaving out a margin of exactly its own",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$meets & cells$margin > facts$margin"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-above",
+    what = "the floor's rule reading a site detection without the larger values",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "if (all(cells$inside[cells$detection >= floor]))",
+      "if (all(cells$inside[cells$detection == floor]))"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-highest",
+    what = "the floor's rule taking the highest value that qualifies",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "for (floor in sort(facts$detection)) {",
+      "for (floor in rev(sort(facts$detection))) {"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-fallback",
+    what = "the floor's rule falling back to the grid's top value, not the fallback written",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "list(floor = facts$fallback, qualified = FALSE, cells = cells)",
+      "list(floor = max(cells$detection), qualified = FALSE, cells = cells)"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-fallback-unsaid",
+    what = "a floor from the fallback returned as one that qualified",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "list(floor = facts$fallback, qualified = FALSE, cells = cells)",
+      "list(floor = facts$fallback, qualified = TRUE, cells = cells)"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-grid-unchecked",
+    what = "the floor's rule read on a table that is not the whole grid",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "if (nrow(cells) != nrow(grid) || !all(cells$detection == grid$detection) || !all(cells$sites == grid$sites)) {",
+      "if (FALSE) {"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-missing",
+    what = "the floor's rule read on a table with a verdict or a margin missing",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "if (anyNA(cells$meets) || anyNA(cells$margin)) chk::abort_chk",
+      "if (FALSE) chk::abort_chk"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-facts",
+    what = "the floor's rule asking for a margin of one Monte Carlo error",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "sites = c(35, 40, 60), samples = 2, margin = 2,",
+      "sites = c(35, 40, 60), samples = 2, margin = 1,"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
   list(
     id = "ms-design-samples", what = "the design with samples that differ in number given eight at every site",
     file = "R/recovery-multiscale.R",
