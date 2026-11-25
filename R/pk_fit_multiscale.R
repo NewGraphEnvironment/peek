@@ -79,6 +79,23 @@
 #' A function of a covariate, such as `scale()` or `poly()`, is worked out from those data
 #' alone, and [predict()][pk_fit] carries it to new values.
 #'
+#' Wherever a formula gives two or more columns, an intercept included, the search is made
+#' on columns built from them that are on one scale and do not move together, and the
+#' coefficients and their intervals are then given for the formula as written. So with an
+#' intercept in the formula the units of a covariate do not change the fit, and
+#' `~ x + I(x^2)` with `x` far from zero is the fit `~ poly(x, 2)` gives:
+#' [predict()][pk_fit] says the same from either. Its coefficients are still those of `x` and
+#' of its square, which move together: each has a wide interval and none can be read alone.
+#' Where a coefficient is what is wanted, centre the covariate before squaring it, or write
+#' `poly(x, 2)`.
+#'
+#' Three formulas are searched as written. One with a single column and no intercept, such
+#' as `~ 0 + x`: there the units of `x` do matter, so keep its values near 1. One whose terms
+#' repeat one another, such as a covariate entered twice: no search can tell them apart, and
+#' the fit fails its `hessian` check. And one with a covariate whose spread is a tiny share of
+#' its distance from zero, beside its square: the two are then the same column to within R's
+#' tolerance, and the fit fails the same check. Centre such a covariate.
+#'
 #' An offset and a random-effect term (`(1 | g)`) are refused.
 #'
 #' # Starting values
@@ -175,21 +192,6 @@ pk_fit_multiscale <- function(y, psi = ~1, theta = ~1, p = ~1, site = NULL, samp
     states = multiscale_states(d, core, level)
   )
   fit_checked(fit, nsim)
-}
-
-# Two things a formula can ask for that a design matrix cannot hold. Each would otherwise fit,
-# as a different model from the one written.
-check_terms <- function(formula, name) {
-  if (!is.null(attr(stats::terms(formula), "offset"))) {
-    chk::abort_chk("The formula for `", name, "` has an offset, which is not supported.")
-  }
-  if (any(c("|", "||") %in% all.names(formula))) {
-    chk::abort_chk(
-      "The formula for `", name, "` has a `|`. Random effects are not fitted; for a logical \"or\", ",
-      "make the covariate before the fit."
-    )
-  }
-  invisible(formula)
 }
 
 # The design of one part of the model, built from the rows of `data` that hold data and set
@@ -459,19 +461,71 @@ multiscale_start <- function(d, layout) {
   from_data
 }
 
+# The form of a design the search is made on (peek#40). Columns that move together, as a
+# covariate far from zero and its square do, leave a search short of the top and its Hessian
+# too ill-conditioned for a standard error, though the model is the same whatever basis its
+# columns are written in. So a design of two or more columns is searched on Q * sqrt(n) of its
+# QR decomposition over the `rows` with data, n of them: columns that are orthogonal, each
+# with a mean square of 1. `r` is what is left of the decomposition, with the design as
+# written equal to the form times `r`: a coefficient vector b of the form is solve(r, b) of
+# the design as written.
+#
+# The scale is chosen for the Hessian check, whose limit is one number: on this form an
+# intercept is the column of ones it was (the first row of `r` starts with 1, and its diagonal
+# is positive), so a Hessian's eigenvalues are on the scale they have for a fit with no
+# covariate, and the start taken from the data, a value on each intercept and zero elsewhere,
+# is the same point on the form as on the design.
+#
+# A design of one column is searched as it is, so a fit with no covariate is the fit it was,
+# to the last bit. So is a design whose columns are linearly dependent: it has no such form,
+# and the fit fails the checks it failed before. `r` is then NULL.
+design_search <- function(x, rows) {
+  as_is <- list(x = x, r = NULL)
+  if (ncol(x) < 2L) return(as_is)
+  q <- qr(x[rows, , drop = FALSE])
+  if (q$rank < ncol(x)) return(as_is)
+  n <- sum(rows)
+  r <- qr.R(q) / sqrt(n)
+  flip <- ifelse(diag(r) < 0, -1, 1)
+  form <- x
+  form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)
+  list(x = form, r = unname(r * flip))
+}
+
+# Which of the two searches is kept: the one from zero, unless the one from the data ended
+# with a log-likelihood more than `margin` higher. `nll` is each search's negative
+# log-likelihood, named for its start, the one from zero first; a search that raised an error
+# is not in it.
+multiscale_keep <- function(nll, margin = 1e-3) {
+  if (length(nll) == 2 && nll[["data"]] < nll[["default"]] - margin) "data" else names(nll)[1]
+}
+
 # Fit `y` and return the parts of a fit. `y` is passed apart from the checked data so the
 # goodness-of-fit check can refit simulated surveys on the same designs.
 multiscale_core <- function(d, y, level) {
   layout <- multiscale_layout(y)
+  parameters <- names(d$index)
+  # each design as it is searched (`design_search()`), and `back`, which takes the searched
+  # coefficients to those of the designs as written
+  rows <- list(psi = rep(TRUE, nrow(d$psi$x)), theta = as.vector(layout$taken), p = as.vector(layout$run))
+  searched <- d
+  back <- diag(length(unlist(d$index)))
+  for (k in parameters) {
+    form <- design_search(d[[k]]$x, rows[[k]])
+    if (is.null(form$r)) next
+    searched[[k]]$x <- form$x
+    back[d$index[[k]], d$index[[k]]] <- backsolve(form$r, diag(ncol(form$r)))
+  }
   # Two starting points, as for occupancy: every coefficient at zero, and a crude estimate
-  # from the data. The first is kept unless the second is better by more than `margin`.
+  # from the data. The first is kept unless the second is better by more than a margin
+  # (`multiscale_keep()`).
   starts <- list(default = rep(0, length(unlist(d$index))), data = multiscale_start(d, layout))
   messages <- list(default = character(), data = character())
   fit_from <- function(start) {
     tryCatch(
       withCallingHandlers(
         stats::optim(
-          starts[[start]], multiscale_nll, multiscale_gradient, d = d, layout = layout, method = "BFGS",
+          starts[[start]], multiscale_nll, multiscale_gradient, d = searched, layout = layout, method = "BFGS",
           hessian = TRUE, control = list(maxit = 1000, reltol = 1e-12)
         ),
         warning = function(w) {
@@ -490,14 +544,15 @@ multiscale_core <- function(d, y, level) {
   if (!length(fits)) {
     chk::abort_chk("The model could not be fitted: ", paste(unique(unlist(messages)), collapse = "; "))
   }
-  margin <- 1e-3
-  nll <- vapply(fits, function(f) f$value, numeric(1))
-  start <- names(fits)[1]
-  if (length(fits) == 2 && nll[["data"]] < nll[["default"]] - margin) start <- "data"
+  start <- multiscale_keep(vapply(fits, function(f) f$value, numeric(1)))
   m <- fits[[start]]
-  parameters <- names(d$index)
   key <- unlist(lapply(parameters, function(k) paste0(k, ":", colnames(d[[k]]$x))))
+  # The coefficients of the designs as written, and their covariance: the search's, carried
+  # back by a linear map, so both are exact. The Hessian stays the search's
+  # (`convergence$hessian`): that is the scale its check reads.
+  par <- drop(back %*% m$par)
   v <- tryCatch(solve((m$hessian + t(m$hessian)) / 2), error = function(e) NULL)
+  if (!is.null(v)) v <- back %*% v %*% t(back)
   if (!is.null(v) && !all(is.finite(v))) v <- NULL
   if (!is.null(v)) dimnames(v) <- list(key, key)
   se <- if (is.null(v)) rep(NA_real_, length(key)) else suppressWarnings(sqrt(diag(v)))
@@ -507,15 +562,15 @@ multiscale_core <- function(d, y, level) {
       parameter = rep(parameters, lengths(d$index)),
       term = unlist(lapply(parameters, function(k) colnames(d[[k]]$x)))
     ),
-    wald_link(m$par, unname(se), level)
+    wald_link(par, unname(se), level)
   )
   at_mean <- function(k) {
     x <- matrix(d[[k]]$x_mean, nrow = 1)
     i <- d$index[[k]]
-    wald_logit(drop(x %*% m$par[i]), se_linear(x, if (is.null(v)) NULL else v[i, i, drop = FALSE]), level)
+    wald_logit(drop(x %*% par[i]), se_linear(x, if (is.null(v)) NULL else v[i, i, drop = FALSE]), level)
   }
   estimates <- cbind(data.frame(parameter = parameters), do.call(rbind, lapply(parameters, at_mean)))
-  eta <- multiscale_terms(m$par, d, layout)$eta
+  eta <- multiscale_terms(par, d, layout)$eta
   dims <- dim(y)
   theta_fitted <- matrix(stats::plogis(eta$theta), dims[1], dims[2])
   theta_fitted[!layout$taken] <- NA_real_

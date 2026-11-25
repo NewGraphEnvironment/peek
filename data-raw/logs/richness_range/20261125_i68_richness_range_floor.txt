@@ -1,0 +1,139 @@
+richness_range
+started 2026-11-25T19:20:00Z 
+commit 867fa09578ac789bcf805dca7584c35f6585b6cd 
+code digest f052696c72f2684272e356f3f211999d 
+reps 2000 seed 20261127 
+R version 4.5.2 (2025-10-31) 
+iNEXT 3.0.2 
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+a size is inside where, each with 2 Monte Carlo standard errors to spare: richness's mean is within 0.05 of the truth as a share of it; its interval holds the truth in at least 0.9 of surveys; the coverage estimate's mean is within 0.02 of the surveys' own
+the spread that chooses: camera 
+camera: 192 s
+camera_62: 303 s
+many_rare: 178 s
+even: 151 s
+
+each spread and size: richness as a share of the truth, its interval, and the coverage estimate
+    spread size species observed    mean    off off_mcse  cover cover_mcse
+    camera   60      30  16.1170 24.9362 0.1688   0.0070 0.8650     0.0076
+    camera  100      30  18.7115 28.8213 0.0393   0.0077 0.9090     0.0064
+    camera  150      30  20.9220 30.8031 0.0268   0.0083 0.9265     0.0058
+    camera  250      30  23.7660 30.7106 0.0237   0.0064 0.9495     0.0049
+    camera  400      30  26.1805 31.2607 0.0420   0.0052 0.9560     0.0046
+    camera  600      30  27.7750 31.1300 0.0377   0.0035 0.9490     0.0049
+    camera 1000      30  29.1190 30.6583 0.0219   0.0019 0.9735     0.0036
+    camera 2000      30  29.8850 30.0532 0.0018   0.0004 0.9660     0.0041
+ camera_62   60      62  22.4245 38.3352 0.3817   0.0059 0.6235     0.0108
+ camera_62  100      62  26.7385 47.8201 0.2287   0.0074 0.7850     0.0092
+ camera_62  150      62  30.7395 52.9049 0.1467   0.0083 0.8265     0.0085
+ camera_62  250      62  36.3615 56.4375 0.0897   0.0076 0.8780     0.0073
+ camera_62  400      62  41.9615 59.9602 0.0329   0.0065 0.9270     0.0058
+ camera_62  600      62  47.0780 62.1113 0.0018   0.0050 0.9685     0.0039
+ camera_62 1000      62  53.1135 62.8820 0.0142   0.0031 0.9720     0.0037
+ camera_62 2000      62  59.1160 63.0361 0.0167   0.0018 0.9820     0.0030
+ many_rare   60      30  12.1940 15.0589 0.4980   0.0036 0.5120     0.0112
+ many_rare  100      30  13.6560 19.2902 0.3570   0.0056 0.7225     0.0100
+ many_rare  150      30  15.2320 25.1930 0.1602   0.0079 0.8875     0.0071
+ many_rare  250      30  17.8585 32.5198 0.0840   0.0101 0.9500     0.0049
+ many_rare  400      30  21.0580 35.0219 0.1674   0.0106 0.9715     0.0037
+ many_rare  600      30  23.9250 33.1250 0.1042   0.0078 0.9800     0.0031
+ many_rare 1000      30  27.2725 31.4667 0.0489   0.0040 0.9785     0.0032
+ many_rare 2000      30  29.6255 30.4330 0.0144   0.0012 0.9955     0.0015
+      even   60      30  25.1990 31.4278 0.0476   0.0043 0.9900     0.0022
+      even  100      30  28.5765 30.6419 0.0214   0.0020 0.9800     0.0031
+      even  150      30  29.6945 30.4373 0.0146   0.0012 0.9985     0.0009
+      even  250      30  29.9885 30.0080 0.0003   0.0001 0.9970     0.0012
+      even  400      30  30.0000 30.0000 0.0000   0.0000 1.0000     0.0000
+      even  600      30  30.0000 30.0000 0.0000   0.0000 1.0000     0.0000
+      even 1000      30  30.0000 30.0000 0.0000   0.0000 1.0000     0.0000
+      even 2000      30  30.0000 30.0000 0.0000   0.0000 1.0000     0.0000
+ cover_inext    gap gap_mcse inside
+      0.8605 0.0000    4e-04  FALSE
+      0.8955 0.0002    3e-04  FALSE
+      0.8980 0.0000    2e-04   TRUE
+      0.9130 0.0001    1e-04   TRUE
+      0.8805 0.0001    1e-04  FALSE
+      0.8250 0.0000    0e+00   TRUE
+      0.6105 0.0000    0e+00   TRUE
+      0.7465 0.0000    0e+00   TRUE
+      0.6235 0.0003    5e-04  FALSE
+      0.7815 0.0002    3e-04  FALSE
+      0.8225 0.0004    2e-04  FALSE
+      0.8720 0.0001    1e-04  FALSE
+      0.9125 0.0000    1e-04   TRUE
+      0.9450 0.0001    1e-04   TRUE
+      0.9265 0.0001    0e+00   TRUE
+      0.8580 0.0000    0e+00   TRUE
+      0.5120 0.0007    3e-04  FALSE
+      0.7225 0.0002    2e-04  FALSE
+      0.8795 0.0001    2e-04  FALSE
+      0.9230 0.0001    1e-04  FALSE
+      0.9095 0.0000    1e-04  FALSE
+      0.9045 0.0001    1e-04  FALSE
+      0.8405 0.0000    0e+00  FALSE
+      0.4560 0.0000    0e+00   TRUE
+      0.9125 0.0067    2e-03  FALSE
+      0.7150 0.0013    1e-03   TRUE
+      0.4370 0.0007    5e-04   TRUE
+      0.9610 0.0002    1e-04   TRUE
+      1.0000 0.0000    0e+00   TRUE
+      1.0000 0.0000    0e+00   TRUE
+      1.0000 0.0000    0e+00   TRUE
+      1.0000 0.0000    0e+00   TRUE
+
+the share of surveys each check of the fit failed
+    spread size flag_coverage flag_seen_twice upper_below no_interval
+    camera   60        0.0000          0.1730      0.1350           0
+    camera  100        0.0000          0.0985      0.0910           0
+    camera  150        0.0000          0.0505      0.0735           0
+    camera  250        0.0000          0.0185      0.0505           0
+    camera  400        0.0000          0.0160      0.0440           0
+    camera  600        0.0000          0.0260      0.0510           0
+    camera 1000        0.0000          0.0565      0.0265           0
+    camera 2000        0.0000          0.0265      0.0340           0
+ camera_62   60        0.0020          0.0450      0.3765           0
+ camera_62  100        0.0000          0.0485      0.2150           0
+ camera_62  150        0.0000          0.0120      0.1735           0
+ camera_62  250        0.0000          0.0065      0.1220           0
+ camera_62  400        0.0000          0.0015      0.0730           0
+ camera_62  600        0.0000          0.0000      0.0315           0
+ camera_62 1000        0.0000          0.0000      0.0280           0
+ camera_62 2000        0.0000          0.0010      0.0180           0
+ many_rare   60        0.0000          0.3745      0.4880           0
+ many_rare  100        0.0000          0.5770      0.2775           0
+ many_rare  150        0.0000          0.4770      0.1125           0
+ many_rare  250        0.0000          0.2025      0.0500           0
+ many_rare  400        0.0000          0.0445      0.0285           0
+ many_rare  600        0.0000          0.0045      0.0200           0
+ many_rare 1000        0.0000          0.0020      0.0215           0
+ many_rare 2000        0.0000          0.0145      0.0045           0
+      even   60        0.8870          0.0000      0.0100           0
+      even  100        0.0355          0.0015      0.0200           0
+      even  150        0.0000          0.0175      0.0015           0
+      even  250        0.0000          0.0030      0.0030           0
+      even  400        0.0000          0.0000      0.0000           0
+      even  600        0.0000          0.0000      0.0000           0
+      even 1000        0.0000          0.0000      0.0000           0
+      even 2000        0.0000          0.0000      0.0000           0
+
+CHOICE: from 600 to 2000 units, inside by 3.5 Monte Carlo errors on richness's mean, 10.0 on its interval, 408.2 on coverage
+the size below, 400 units: richness 0.0420 of the truth off (error 0.0052), interval 0.9560 (error 0.0046), inside: FALSE
+the rule's units run from 600 to 2000 (the choice) 
+
+iNEXT's interval for the sample coverage, on 500 surveys a size at 50 resamples: how often it holds
+ spread size reps resamples expected_coverage holds_own holds_own_mcse
+ camera   60  500        50            0.9671      0.78         0.0185
+ camera  150  500        50            0.9839      0.73         0.0199
+ camera  600  500        50            0.9976      0.70         0.0205
+ holds_expected holds_expected_mcse  width
+          0.884              0.0143 0.0480
+          0.902              0.0133 0.0210
+          0.962              0.0086 0.0043
+wrote research/recovery_range.csv 
+wrote research/recovery_range_theirs.csv 
+wrote inst/vignette-data/range_richness.rds 
+finished 2026-11-25T19:42:16Z 

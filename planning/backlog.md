@@ -32,7 +32,7 @@ moves, and #9 points here.
 |---|---|---|---|---|---|---|
 | - [x] 1 | #66 | 1: the mutation table side by side (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/78 | A | — | opus |
 | - [x] 2 | #67 | 2: the references (3 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/75 | B | — | fable |
-| - [ ] 3 | #68 | 3: multi-scale occupancy and the shared fit code (4 issues) | open | A | 1, 2 | opus |
+| - [x] 3 | #68 | 3: multi-scale occupancy and the shared fit code (4 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/87 | A | 1, 2 | opus |
 | - [ ] 4 | #69 | 4: the models against the two books (4 issues) | open | B | 2 | fable |
 | - [ ] 5 | #70 | 5: the penalised fit, measured further (2 issues) | open | A | 3 | opus |
 | - [ ] 6 | #71 | 6: estimator inputs from records (2 issues) | open (#59 also needs #14 merged, which move 2 waits on) | A | 2, 3 | opus |
@@ -74,7 +74,7 @@ verdict with a source), and #54 (the check's log named `i<N>` off the default br
 
 ### 3. Multi-scale occupancy and the shared fit code
 
-- [ ] Carried by move 3, #68
+- [x] Carried by move 3, #68 (merged in https://github.com/NewGraphEnvironment/peek/pull/87)
 
 **Touches:** `R/pk_fit_multiscale.R`, `R/pk_fit_occupancy.R`, `R/utils.R`, `R/recovery-multiscale.R`, `data-raw/multiscale_samples.R`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `vignettes/multiscale.Rmd`, `inst/vignette-data/`
 

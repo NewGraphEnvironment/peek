@@ -12,6 +12,23 @@ test_that("an article's citation keys are read in every form pandoc takes", {
   expect_identical(peek:::cited_keys(character(0)), character(0))
 })
 
+test_that("a formula's terms are checked for what a design matrix cannot hold, naming the argument", {
+  # an offset is left out of a design matrix, so the fit would be the model without it
+  expect_error(peek:::check_terms(~ x + offset(log(e)), "p"), "formula for `p` has an offset", fixed = TRUE)
+  expect_error(peek:::check_terms(~ offset(x), "psi"), "formula for `psi` has an offset", fixed = TRUE)
+  # R reads `|` in a formula as a logical "or", so a random-effect term would fit as a covariate
+  expect_error(peek:::check_terms(~ (1 | g), "theta"), "formula for `theta` has a `|`", fixed = TRUE)
+  expect_error(peek:::check_terms(~ x + (x || g), "p"), "formula for `p` has a `|`", fixed = TRUE)
+  expect_error(peek:::check_terms(~ a | b, "psi"), "Random effects are not fitted", fixed = TRUE)
+  # the offset is named first where a formula has both
+  expect_error(peek:::check_terms(~ offset(x) + (1 | g), "psi"), "has an offset", fixed = TRUE)
+  # anything else passes, and comes back as it was, invisibly
+  plain <- ~ x + I(x^2) + poly(z, 2) + a:b
+  expect_identical(peek:::check_terms(plain, "psi"), plain)
+  expect_invisible(peek:::check_terms(~1, "p"))
+  expect_identical(peek:::check_terms(~ 0 + x, "theta"), ~ 0 + x)
+})
+
 test_that("a fit that wraps a package says when it is missing, and when it is too old", {
   expect_error(peek:::check_backend("apackagethatisnotinstalled"), "which is not installed", fixed = TRUE)
   expect_error(peek:::check_backend("apackagethatisnotinstalled", "1.0"), "which is not installed", fixed = TRUE)

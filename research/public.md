@@ -1,6 +1,6 @@
 # Going public: the bar a release clears first, and the flip
 
-**Verified:** 2026-11-23, at `eac8ed0` on `main`; the richness row on 2026-11-24, at #14's head, the references row the same day, at #67's, and the guard row the same day, at `06c5ff5` (#63), with #67's rows at `38da9ef` on 2026-11-25 · **Issues:** #8 (the bar and the flip), #9
+**Verified:** 2026-11-23, at `eac8ed0` on `main`; the richness row on 2026-11-24, at #14's head, the references row the same day, at #67's, and the guard row the same day, at `06c5ff5` (#63), with #67's rows at `38da9ef` on 2026-11-25, and the multi-scale row's counts at #68's `867fa09` the same day · **Issues:** #8 (the bar and the flip), #9
 (the umbrella), #60 (the literature check) · **Produced by:** the artifact each row names, and
 the commands in "How the review was made" · **Status:** the bar is not met: three of its ten rows are not met, each waiting on work still open; nothing has been flipped.
 
@@ -14,8 +14,8 @@ A row is met when the artifact it names shows it. "Waits on" is what has to land
 
 | row | what clears it | state on 2026-11-23 | artifact | waits on |
 |---|---|---|---|---|
-| Occupancy recovers known values | every standard design inside the bar set at #3's gate: mean estimate within 0.02 of the truth for a probability (5% of the truth for a count), 95% interval covering it in at least 90% of fits; each hard design asserts what it is measured to do | met: 6 standard designs, 17 quantities, all inside; 6 hard designs | `research/recovery.md`, "Occupancy"; `inst/vignette-data/recovery_occupancy.rds`, rebuilt at `050c61d` on 2026-11-23 (#14) with every row as before, 2,000 surveys a design | |
-| Multi-scale occupancy recovers known values | the same bar | met: 5 standard designs, 17 quantities, all inside; 3 hard designs | `research/recovery.md`, "Multi-scale occupancy"; `inst/vignette-data/recovery_multiscale.rds`, the same build | |
+| Occupancy recovers known values | every standard design inside the bar set at #3's gate: mean estimate within 0.02 of the truth for a probability (5% of the truth for a count), 95% interval covering it in at least 90% of fits; each hard design asserts what it is measured to do | met: 6 standard designs, 17 quantities, all inside; 6 hard designs | `research/recovery.md`, "Occupancy"; `inst/vignette-data/recovery_occupancy.rds`, rebuilt at `867fa09` on 2026-11-25 (#68) with every row as before, 2,000 surveys a design | |
+| Multi-scale occupancy recovers known values | the same bar | met: 4 standard designs, 14 quantities, all inside; 4 hard designs (one, `long_weak`, was standard until the rule's floor on site detection rose to 0.96, #49) | `research/recovery.md`, "Multi-scale occupancy"; `inst/vignette-data/recovery_multiscale.rds`, the same build | |
 | Removal recovers known values | the same bar | met: 3 standard designs, 6 quantities, all inside; 2 hard designs | `research/recovery.md`, "Removal"; `inst/vignette-data/recovery_removal.rds`, the same build | |
 | Activity overlap recovers known values | the same bar | met: 4 standard designs, 4 quantities, all inside; 5 hard designs | `research/recovery.md`, "Activity overlap"; `inst/vignette-data/recovery_overlap.rds`, the same build | |
 | Richness and coverage recover known values | the same bar, with sample coverage held to its bias alone, since it is reported with no interval (#14, decision 20) | met: 3 standard designs, 6 quantities, all inside; 10 hard designs | `research/recovery.md`, "Richness and coverage"; `inst/vignette-data/recovery_richness.rds`, the same build | |

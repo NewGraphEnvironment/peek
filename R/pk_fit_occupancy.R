@@ -79,6 +79,10 @@
 #' that takes a summary of the covariate itself, such as `I(x > median(x))`, is worked out
 #' again from the new values, as in any R model: give it the cut-off as a number.
 #'
+#' Centre a covariate before squaring it, or write `poly(x, 2)`. The search is made on the
+#' columns as written, and columns that move together, as a covariate far from zero and its
+#' square do, can leave it short of the best fit with every check passing.
+#'
 #' An offset and a random-effect term (`(1 | g)`) are refused.
 #'
 #' # Starting values
@@ -173,19 +177,8 @@ occupancy_data <- function(y, psi, p, site, visit) {
   if (!all(y %in% c(0, 1, NA))) chk::abort_chk("`y` must hold only 0, 1 and NA.")
   check_formula(psi, "psi")
   check_formula(p, "p")
-  # Two things a formula can ask for that a design matrix cannot hold. Each would otherwise
-  # fit, as a different model from the one written.
-  for (part in list(list("psi", psi), list("p", p))) {
-    if (!is.null(attr(stats::terms(part[[2]]), "offset"))) {
-      chk::abort_chk("The formula for `", part[[1]], "` has an offset, which is not supported.")
-    }
-    if (any(c("|", "||") %in% all.names(part[[2]]))) {
-      chk::abort_chk(
-        "The formula for `", part[[1]], "` has a `|`. Random effects are not fitted; for a logical \"or\", ",
-        "make the covariate before the fit."
-      )
-    }
-  }
+  check_terms(psi, "psi")
+  check_terms(p, "p")
   n_site <- nrow(y)
   n_visit <- ncol(y)
   attr(y, "truth") <- NULL
