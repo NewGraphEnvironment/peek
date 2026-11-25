@@ -4432,7 +4432,7 @@ mutations <- list(
     id = "fdis-hidden-dropped", what = "a species a code hid left as an absence",
     file = "R/pk_records_fdis.R",
     edits = list(c(
-      "hid <- d[d$status == \"blocked\", ]",
+      "hid <- d[d$status %in% \"blocked\", ]",
       "hid <- d[FALSE, ]"
     )),
     tests = "pk_records_fdis"

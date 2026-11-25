@@ -112,8 +112,9 @@ fdis_from_catches <- function(y, taxon = "BT") {
   )
   hit <- caught > 0
   t$pass_catch <- data.frame(
-    KEY = key[hit], site_visit = visit[hit], species_code = taxon, n_counted = caught[hit],
-    n_measured = 0L, n_caught = caught[hit], flag_count_sentinel = FALSE, flag_counts_lt_measured = FALSE,
+    KEY = key[hit], site_visit = visit[hit], species_code = rep(taxon, sum(hit)), n_counted = caught[hit],
+    n_measured = rep(0L, sum(hit)), n_caught = caught[hit], flag_count_sentinel = rep(FALSE, sum(hit)),
+    flag_counts_lt_measured = rep(FALSE, sum(hit)),
     stringsAsFactors = FALSE
   )
   t$sites <- data.frame(

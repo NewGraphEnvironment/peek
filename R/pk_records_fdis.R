@@ -296,14 +296,14 @@ fdis_hidden <- function(p, pc, sv, cd, taxa) {
   d <- as.data.frame(knowledge::knw_fdis_species(units, catch, fish_rows, cd, breaks, species = taxa))
   said <- paste(d$site_visit, d$species_code, sep = "\002")
   seen <- paste(pc$KEY, pc$species_code, sep = "\002")
-  claimed <- said[d$status == "present" & !said %in% seen]
+  claimed <- said[d$status %in% "present" & !said %in% seen]
   if (length(claimed)) {
     chk::abort_chk(
       "knowledge says a species was caught on a pass where its code was not: ",
       sub("\002", " ", claimed[1]), ", and ", length(claimed) - 1, " more."
     )
   }
-  hid <- d[d$status == "blocked", ]
+  hid <- d[d$status %in% "blocked", ]
   if (!nrow(hid)) return(none)
   data.frame(row = match(hid$site_visit, p$KEY), taxon = hid$species_code, detected = NA_integer_,
              count = NA_real_, stringsAsFactors = FALSE)
