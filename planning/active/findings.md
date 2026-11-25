@@ -552,6 +552,37 @@ report (64 `bad()` calls and the 4 reasons a quote fails), 66 seen red, 2 excuse
 call and one case more than round 1's, for a tripwire whose words differ between two entries.
 Five cases' expected words change with the failure they expect ("this model's code").
 
+## Phase 4: round 3, and the enumeration's second form (2026-11-25)
+
+One fresh reviewer at `86d6525`, spawned 17:07 UTC and back at 17:30, asked to name the
+mechanism and to break the enumeration (`review-round3.md`): no bug, six fragile findings, one
+inside a round-2 fix, three inside the enumeration. It ran 78 of the 159 rows over what each
+names, and three did not hold. All six stood and are fixed:
+
+- **"numbers neither book sets"**, of the search's limits, and the enumeration's own claim that
+  no page of either book names a tolerance: BDA3 p. 465 sets one, for an EM example. The search
+  made for the enumeration looked for three phrases; the word alone finds the page. The two
+  sentences now say the limits are the fit's own.
+- **"the check fails its sound surveys"**, of a rule that stops after a batch: one
+  construction, 20 of 20. Cut back. The set lacked it, having no word of the list.
+- **The header's "each number written to three or more decimals"**, inside round 2's fix: a
+  number in a code span is read by nothing (planted, and it passed). It says "outside a code
+  span".
+- **The set read no row of `research/README.md`**, which its own paragraph said it covered.
+- **One limit written twice and fixed once** ("the numbers are ..."): said once now.
+- **#81's body** still had "every such survey rejected".
+
+**The enumeration was rebuilt with no filter:** every sentence of the new file and every
+changed sentence of the others, 241 entries, each with what it rests on. Then every universal
+negative about the books was run over the whole text of both. That found one more, which no
+reviewer had: "outside both books", of a false positive, in the new file's row and in the
+pattern file's since #18, where Rethinking p. 49 has a diagnostic test's false positives. Both
+rows are narrowed to a model of this kind and cite the page, so the pattern file has 120 page
+citations and 16 pages of Rethinking, and the new one 58 and 14.
+
+No script changed in this round but the two pins, so the planted defects are expected as
+round 2 left them: 116 cases, 68 failures, 66 seen red, 2 excused.
+
 ## Errors Encountered
 
 | Error | Resolution |

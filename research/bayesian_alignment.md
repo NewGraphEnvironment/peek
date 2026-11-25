@@ -398,7 +398,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `missing_covariate` | `R/pk_fit_occupancy.R:247` | A covariate missing where there is data is refused: neither dropped nor filled, the two treatments the book calls unsafe. The book's own answer, to fill it within the model (Rethinking ch. 15, p. 499), is not offered. | differs |
 | `state_summed_out` | `R/pk_fit_occupancy.R:494` | The likelihood is the wrapped package's, with the state summed out; in peek's own code the mixture is in the expected counts of the goodness-of-fit statistic, which is the line cited. A history with no detection is absent or missed: a mixture (Rethinking ch. 12, p. 376), named for this case (Rethinking ch. 15, p. 499), with one unobserved indicator a unit (BDA3 ch. 22, p. 520). | aligned |
 | `no_site_state` | `R/pk_fit_occupancy.R:436` | The fit carries, for every fitted site, the probability that it holds the species given what its visits showed (`fit$states$site`): 1 at a site with a detection, and at a site with none the state that was summed out, computed afterwards, so nothing is given up (Rethinking ch. 15, p. 517). Its interval is a Wald interval on the logit, from every coefficient; a site with no detection has none where the boundary check flags the estimate of occupancy or detection, where its value or a fitted value behind it is stuck, or where the fit has no covariance. Recovery holds it on every design against the same formula at the simulated values and against the states the simulator drew (#20). | aligned |
-| `no_false_positive` | `R/pk_sim_occupancy.R:96` | Nothing is detected where the species is absent. The model's assumption; neither book treats a false detection. | outside the books |
+| `no_false_positive` | `R/pk_sim_occupancy.R:96` | Nothing is detected where the species is absent. The model's assumption; neither book treats a false detection in a model of this kind, and Rethinking's false positive is a diagnostic test's, in its example of Bayes' theorem (Rethinking ch. 3, p. 49). | outside the books |
 | `visits_independent` | `R/pk_fit_occupancy.R:10` | Visits are independent given the site's state. The third of the model's assumptions, stated in the documentation and not tested in recovery; neither book treats it for this model. | outside the books |
 | `closure_case` | `R/recovery-occupancy.R:47` | Closure broken on purpose: occupancy +0.273 against occupancy at a visit, with the interval holding it in 0.029 of fits; 0.1175 of fits flagged, and among the rest +0.243 with coverage 0.033, so none of the eight checks that ran finds it. What an estimate means outside the model's world, measured (Rethinking ch. 2, p. 19 and BDA3 ch. 6, p. 151). Closure by name is in neither book. | aligned |
 | `heterogeneity_case` | `R/recovery-occupancy.R:224` | The goodness-of-fit check's power is measured on four scenarios, 200 surveys each: 0.040 rejected where the model holds, 0.545 and 1.000 where detection differs, 0.130 with closure broken. A fifth, where visits stop at a detection, is one the check is not run on (#21). A check's operating characteristic (BDA3 ch. 4, p. 91), at 99 simulated surveys, not the default. | aligned |
@@ -450,8 +450,8 @@ built.
   the fit and the goodness-of-fit check under a stop-after-detection protocol) are small
   probes to show a behaviour, not to size it. Their code is in the review's findings, archived
   under `planning/archive/` with issue 18.
-- Occupancy models, closure, independence of visits, the parametric bootstrap, c-hat and
-  false detections are not in the two books. Those rows are `outside the books`. What the
+- Occupancy models beyond their name, closure, independence of visits, the parametric
+  bootstrap, c-hat and false detections in such a model are not in the two books. Those rows are `outside the books`. What the
   detection literature says of each, and of closure, species never seen and a penalty's form,
   is in `research/references.md`, with its source where the store has one (#60).
 - A page cited without a quote is checked to exist, to be in the chapter named where the
@@ -473,5 +473,5 @@ built.
 
 Every page cited above, as the check enumerates them.
 
-- Rethinking: 19, 42, 43, 44, 56, 61, 161, 185, 214, 219, 357, 376, 408, 499, 517
+- Rethinking: 19, 42, 43, 44, 49, 56, 61, 161, 185, 214, 219, 357, 376, 408, 499, 517
 - BDA3: 84, 89, 90, 91, 92, 96, 115, 146, 150, 151, 172, 202, 267, 270, 311, 312, 313, 314, 315, 316, 317, 412, 450, 520

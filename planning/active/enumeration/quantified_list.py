@@ -1,6 +1,9 @@
-"""List every sentence that counts or quantifies, in the text this branch wrote or changed.
-Candidates: the whole of the multi-scale file; in the pattern file, README, CLAUDE.md and the logs' README, the
-sentences of paragraphs or rows the branch added or changed (a sentence not in the file at the base)."""
+"""List every sentence the branch wrote or changed, in the files a reader takes as what is known.
+The whole of the multi-scale file; in the pattern file, research/README.md, CLAUDE.md above the conventions and
+the logs' README, each sentence that is not in the file at the base word for word. No sentence is left out for
+its words: the first version kept only sentences with a counting or quantifying word, and round 3 of the review
+found that filter passing over the kind of sentence it was built to catch. Headings, quotations and the two
+lists of pages are not sentences of ours and are left out."""
 import re, subprocess, sys
 BASE = "d13a138"
 Q = re.compile(r"\b(every|each|all|only|never|none|always|almost never|the one|both|any|nothing|neither|no more|no one|whatever|alone|whole|once)\b|\bno [a-z]+\b|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty-six|thirty-seven|fifty-three)\b|\b\d[\d,.]*\b", re.I)
@@ -10,12 +13,12 @@ def sentences(text):
     out = []
     for block in re.split(r"\n\s*\n", text):
         if block.lstrip().startswith(("#", ">", "|---")): continue
-        rows = [l for l in block.split("\n") if l.startswith("| `")]
+        rows = [l for l in block.split("\n") if l.startswith(("| `", "| ["))]
         if rows:
             for r in rows:
                 cells = [c.strip() for c in r.strip("|").split("|")]
                 rid = cells[0]
-                for s in re.split(r"(?<=[.:;]) (?=[A-Z`])", cells[2] if len(cells) > 2 else ""):
+                for s in re.split(r"(?<=[.:;]) (?=[A-Z`])", cells[2] if len(cells) > 3 else cells[-1]):
                     out.append((rid, s.strip()))
             continue
         flat = " ".join(l.strip() for l in block.split("\n") if not l.startswith("|"))
@@ -36,6 +39,6 @@ for path, stop in files:
     old = norm(base(path))
     for rid, s in sentences(text):
         if norm(s) in old: continue            # stood at the base, word for word
-        if not (WORDS.search(s) or COUNT.search(s)): continue
+        if s.startswith(("- Rethinking:", "- BDA3:", "Rethinking: ")) or re.fullmatch(r"[\W\d]*", s): continue
         n += 1
         print(f"{n}\t{path.split('/')[-1]}\t{rid}\t{s}")
