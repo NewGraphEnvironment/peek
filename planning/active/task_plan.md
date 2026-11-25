@@ -97,7 +97,7 @@ names), 16 of removal, 14 of overlap and 13 of richness.
       guard removed, the header comment brought in step; in
       `data-raw/bayesian_alignment_fixture.R` and `data-raw/bayesian_alignment_mutate.py`,
       the twelve starting rows and the "eleven starting rows" case removed
-- [ ] `Rscript data-raw/bayesian_alignment_check.R` prints PASS with 53 rows and 24
+- [x] `Rscript data-raw/bayesian_alignment_check.R` prints PASS with 53 rows and 24
       settings, and `python3 data-raw/bayesian_alignment_mutate.py` ends ALL AS EXPECTED
 - [x] `research_check.sh research/bayesian_alignment.md`: the word count, into
       `findings.md` beside the estimate

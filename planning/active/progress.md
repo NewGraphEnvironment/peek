@@ -25,3 +25,21 @@
 - Plan review: spawned in the background at 15:17 UTC, a Plan agent, read-only; not waited on.
 - Commits: this one.
 - Next: Phase 1, the consolidation of `research/bayesian_alignment.md` (#64).
+
+## Phase 1, 2026-11-25
+
+- Completed: `research/bayesian_alignment.md` consolidated by a rule committed before the edit
+  (`3d1e699`): 6,955 prose words to 4,588, 53 rows with the same verdicts, 27 quotes to 25, 124
+  page citations to 119, no `file:line` left in the prose. The starting list is in #18's
+  archive; "The models" replaces the four paragraphs written before the models were built. The
+  check lost its starting-list guard, with the fixture's rows and the planted case.
+- Measured: the check PASS at `908292c` and the planted defects 103 of 103 at the commit after
+  it, each from a tree as committed (`data-raw/logs/bayesian_alignment/20261125_i69_*`); the
+  check takes 8 seconds and the planted defects 2 minutes 45 seconds on the M1 Max.
+- The gate's estimate of 3,200 to 3,500 words was low: the principles and their quotes are
+  1,433 words kept whole, and the file is still above the research check's line of 3,000.
+- Plan review: returned during this phase, no blocker; `review-plan.md` has each finding with
+  its verdict, and Phase 2's boxes were rewritten for it (`908292c`). #68, #69 and #39 carry
+  what it decided. #14's owed box for the richness issue is ticked in its body (#80).
+- Commits: `3d1e699`, `77ffdd3`, `908292c`, the check's log, and this one.
+- Next: Phase 2, the check run once per model's file.
