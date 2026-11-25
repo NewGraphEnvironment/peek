@@ -32,5 +32,10 @@ interval for richness on every cell, and its interval for the sample coverage on
 smaller run drawn afterwards from another seed. The three runs' cells are the same number for
 number, and all chose 600 to 2,000 units. The first prints a share for a check, `seen_once`,
 that the fit has since dropped. `20261123_i14_04_` is the run made again on the Apple M4 Max,
-with the final code, that the bundle is from: the same choice, and both CSVs byte for byte
-the third run's.
+with the final code: the same choice, and both CSVs byte for byte the third run's.
+
+`20261125_i68_` is the run made again on the Apple M4 Max on peek#68's branch at `867fa09`,
+which edits a file every model's recovery code rests on (`R/utils.R`): the same choice, and
+both CSVs byte for byte as they were. Which run the bundle is from is in the bundle itself
+(`built$commit`, `built$date`): it is rebuilt after every change to the estimate's sources or
+the script, so no line here names it.

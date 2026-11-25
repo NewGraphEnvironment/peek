@@ -101,7 +101,7 @@ coefficient has no finite maximum, fitted by software that returned one anyway:
 *What peek does.* The interval is the logit-scale interval with its ends carried back to
 probabilities (`R/utils.R:13`), so it stays inside 0 and 1. The `se` column is moved across by
 the delta method (`R/utils.R:12`). A coefficient gets the plain interval on the logit scale
-(`R/utils.R:46`). The level defaults to 0.95 (`R/pk_fit_occupancy.R:146`).
+(`R/utils.R:46`). The level defaults to 0.95 (`R/pk_fit_occupancy.R:150`).
 
 *Where it stands.* Taking the interval on the logit scale is **aligned**: it is the book's
 approximation on the scale where it is better, and on the six standard designs it covers the
@@ -125,7 +125,7 @@ and BDA3 gives the case for the second:
 > "Estimands defined from predictive distributions are of special interest because they are not tied to any particular parametric model" (gelman_etal2013Bayesiandata, p. 202)
 
 *What peek does.* With covariates, the `estimates` row is the model's value at the mean of
-each column of the design matrix (`R/pk_fit_occupancy.R:275`), which is the mean of the
+each column of the design matrix (`R/pk_fit_occupancy.R:268`), which is the mean of the
 fitted logits carried back to a probability. It does not depend on how the design is coded.
 For a factor it is a value no visit has: with a detection for each of three passes, the row
 reported 0.306 where the passes were 0.529, 0.253 and 0.184 and the mean of the fitted values
@@ -168,9 +168,9 @@ BDA3 writes the same structure as unobserved indicators, one per unit (BDA3 ch. 
 
 *What peek does.* The likelihood is unmarked's, with the state summed out; in peek's own
 code the mixture is in the expected counts of the goodness-of-fit statistic
-(`R/pk_fit_occupancy.R:494`). The fit carries occupancy for every site, and since #20 the
+(`R/pk_fit_occupancy.R:487`). The fit carries occupancy for every site, and since #20 the
 state given back: `fit$states$site` has, for each fitted site, the probability that it holds
-the species given what its visits showed (`R/pk_fit_occupancy.R:436`), which is 1 at a site
+the species given what its visits showed (`R/pk_fit_occupancy.R:429`), which is 1 at a site
 with a detection.
 
 *Where it stands.* The mixture is **aligned**, and so is giving the state back (#20): it is
@@ -206,7 +206,7 @@ and gives priors that keep a mode off the edge, made for penalised likelihood, i
 setting: the variance and the correlation of a hierarchical model (BDA3 ch. 13, pp. 314-317).
 That second passage is an analogy here, not the case.
 
-*What peek does.* Maximum likelihood with no penalty (`R/pk_fit_occupancy.R:346`). An
+*What peek does.* Maximum likelihood with no penalty (`R/pk_fit_occupancy.R:339`). An
 estimate within 0.01 of 0 or 1 fails the boundary check (`R/pk_diag_boundary.R:82`). On the
 hard design with low detection and few visits, 0.2815 of fits fail it, occupancy is biased
 +0.122 over all fits, and among the fits with no failed check it is biased -0.027.
@@ -236,10 +236,10 @@ is flat in some direction means the data cannot settle the parameter (BDA3 ch. 4
 *What peek does.* Two starts, unmarked's default and one from the share of sites with a
 detection and the detection rate at those sites; the default's fit is kept unless the other's
 log-likelihood is more than `0.001` higher, and a start that errors is dropped
-(`R/pk_fit_occupancy.R:369`, `:337`). Then three checks: the optimiser's own code, the smallest
+(`R/pk_fit_occupancy.R:362`, `:330`). Then three checks: the optimiser's own code, the smallest
 eigenvalue of the Hessian against `1e-6`, and no standard error missing
-(`R/pk_diag_convergence.R:44`, `:35`, `:46`). Three counts say whether the data can inform
-the estimates at all (`R/pk_fit_occupancy.R:466`).
+(`R/pk_diag_convergence.R:48`, `:39`, `:50`). Three counts say whether the data can inform
+the estimates at all (`R/pk_fit_occupancy.R:459`).
 
 *Where it stands.* **Aligned**, and the pattern's own history is the book's point made by
 measurement: on one standard design 0.049 of fits are kept from the second start, because
@@ -266,9 +266,9 @@ p. 146). And simulating data as they would be observed, not as they would be if 
 depends on how the data were collected (BDA3 ch. 8, p. 202).
 
 *What peek does.* One statistic, a chi-square over detection histories
-(`R/pk_fit_occupancy.R:496`); surveys simulated from the fitted values, one set of them
-(`R/pk_fit_occupancy.R:539`), each given the data's own missing visits
-(`R/pk_fit_occupancy.R:541`), and none simulated where no site was visited after its first
+(`R/pk_fit_occupancy.R:489`); surveys simulated from the fitted values, one set of them
+(`R/pk_fit_occupancy.R:532`), each given the data's own missing visits
+(`R/pk_fit_occupancy.R:534`), and none simulated where no site was visited after its first
 detection and some site had an occasion left, where the row says the check was not run; each
 simulated survey refitted (`R/pk_diag_gof.R:82`); the
 p-value as the share at least as far from their own fit, counting the data
@@ -350,8 +350,8 @@ fits with a failed check is over the checks that ran.
 calls it the selection-distortion effect (Rethinking ch. 6, p. 161).
 
 *What peek does.* Nothing is dropped: a failed check is a row on the fit
-(`R/fit-object.R:76`), with the value it found and the limit beside the verdict
-(`R/fit-object.R:45`). Recovery reports every quantity twice, over all fits and among the
+(`R/fit-object.R:78`), with the value it found and the limit beside the verdict
+(`R/fit-object.R:47`). Recovery reports every quantity twice, over all fits and among the
 fits with no failed check (`R/recovery.R:143`), and the bar is on all fits.
 
 *Where it stands.* **Aligned**, and the second column is selection measured: on the
@@ -384,10 +384,10 @@ depend on the missing value itself; it may depend on values that were observed (
 p. 450).
 
 *What peek does.* Occupancy may use site covariates only, detection may use site and visit
-covariates (`R/pk_fit_occupancy.R:218`); an offset is refused (`R/pk_fit_occupancy.R:179`); a
-visit not made is left out of the likelihood (`R/pk_fit_occupancy.R:263`); a covariate
+covariates (`R/pk_fit_occupancy.R:211`); an offset is refused (`R/utils.R:61`); a
+visit not made is left out of the likelihood (`R/pk_fit_occupancy.R:256`); a covariate
 missing where there is data is refused, never dropped or filled
-(`R/pk_fit_occupancy.R:247`).
+(`R/pk_fit_occupancy.R:240`).
 
 *Where it stands.* Nothing in peek says which covariate belongs on occupancy and which on
 detection when one could drive both, as elevation can: **differs**, and it is a sentence for
@@ -430,10 +430,10 @@ Closure itself is **outside the books**.
 
 > "But we are not forced to choose between complete pooling and none at all." (gelman_etal2013Bayesiandata, p. 115)
 
-*What peek does.* A random-effect term is refused by name (`R/pk_fit_occupancy.R:182`).
+*What peek does.* A random-effect term is refused by name (`R/utils.R:64`).
 Within a fit, sites with the same covariates share one occupancy and one detection; across
 species and surveys each fit stands alone. AIC is on every fit
-(`R/pk_fit_occupancy.R:403`) and nothing in peek compares two fits.
+(`R/pk_fit_occupancy.R:396`) and nothing in peek compares two fits.
 
 *Where it stands.* No pooling **differs**, and no decision not to pool is on record: the term was refused in
 #3's last review round because the fit's own design read it as something else, and the gate's
@@ -458,27 +458,27 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `interval_wald_logit` | `R/utils.R:13` | The interval is the logit-scale normal interval with its ends carried back, so it stays inside 0 and 1: the quadratic approximation (Rethinking ch. 2, p. 44) on the scale where it is better (BDA3 ch. 4, p. 84), where on the probability scale it gives weight to a value the data rule out (Rethinking ch. 2, p. 43). Coverage 0.942 to 0.966 on standard designs. | aligned |
 | `se_delta` | `R/utils.R:12` | The `se` column is the logit standard error times a slope that goes to zero at 0 and 1, so at a boundary it would print a value near zero beside an interval of nearly the whole scale. Neither is a measurement there: both are where the optimiser stopped (BDA3 ch. 16, p. 412). So an estimate the boundary check flags keeps its value and reports no standard error and no interval, from the fit and from `predict()`, as does a prediction that is itself stuck at 0 or 1; the coefficient table keeps both (owner, 2026-11-16, #19). | aligned |
 | `interval_coefficient` | `R/utils.R:46` | A coefficient gets the plain normal interval on the logit scale, the scale it was estimated on (Rethinking ch. 2, p. 42). | aligned |
-| `interval_level` | `R/pk_fit_occupancy.R:146` | Intervals default to 0.95. One interval at that level is a convention the book declines to defend, and it suggests several nested ones (Rethinking ch. 3, p. 56). `level` is an argument. | differs |
+| `interval_level` | `R/pk_fit_occupancy.R:150` | Intervals default to 0.95. One interval at that level is a convention the book declines to defend, and it suggests several nested ones (Rethinking ch. 3, p. 56). `level` is an argument. | differs |
 | `interval_missing` | `R/utils.R:9` | A standard error that is not finite gives an estimate with no interval, not a made one: the curvature could not be computed (Rethinking ch. 2, p. 44), and recovery counts it as not covering. | aligned |
-| `estimate_at_mean` | `R/pk_fit_occupancy.R:275` | With covariates the `estimates` row is the mean of the fitted logits carried back to a probability: for a factor a value no visit has, and not the mean of the fitted values (0.306 against 0.322 in one fit). It does not depend on how the design is coded. A convention, documented, and the wrapped package's; BDA3 ch. 8, p. 202 gives the case for an estimand defined on units. No recovery target holds this row when a formula has covariates. Kept, with what it is said where the fit is documented: owner, 2026-11-16, #19. | differs by design |
-| `likelihood_no_prior` | `R/pk_fit_occupancy.R:346` | Maximum likelihood with no penalty, so an estimate can be 0 or 1: the mode under a flat prior (Rethinking ch. 2, p. 44), where Rethinking's standing advice is a prior that slows learning (Rethinking ch. 7, p. 214) and BDA3's for a logistic coefficient is a weak prior that keeps the estimate finite (BDA3 ch. 16, p. 412). Decided: owner, 2026-11-16, #18. | differs by design |
+| `estimate_at_mean` | `R/pk_fit_occupancy.R:268` | With covariates the `estimates` row is the mean of the fitted logits carried back to a probability: for a factor a value no visit has, and not the mean of the fitted values (0.306 against 0.322 in one fit). It does not depend on how the design is coded. A convention, documented, and the wrapped package's; BDA3 ch. 8, p. 202 gives the case for an estimand defined on units. No recovery target holds this row when a formula has covariates. Kept, with what it is said where the fit is documented: owner, 2026-11-16, #19. | differs by design |
+| `likelihood_no_prior` | `R/pk_fit_occupancy.R:339` | Maximum likelihood with no penalty, so an estimate can be 0 or 1: the mode under a flat prior (Rethinking ch. 2, p. 44), where Rethinking's standing advice is a prior that slows learning (Rethinking ch. 7, p. 214) and BDA3's for a logistic coefficient is a weak prior that keeps the estimate finite (BDA3 ch. 16, p. 412). Decided: owner, 2026-11-16, #18. | differs by design |
 | `boundary_limit` | `R/pk_diag_boundary.R:85` | `boundary` fails an estimate within 0.01 of 0 or 1. The right flag: an estimate there and its standard error are where the optimiser stopped (BDA3 ch. 16, p. 412), and a mode at the edge is a poor summary of a skewed likelihood (BDA3 ch. 13, p. 313). 0.2815 of low-detection fits fail it. | aligned |
 | `boundary_reads_headline` | `R/pk_diag_boundary.R:93` | The `boundary` rows read the `estimates` row of each probability (an abundance row has no 0 and 1 to sit on, and loses its interval when a probability it is computed from is flagged; #12), which with covariates is one value a parameter and does not see a slope or a factor level that has run away, as under separation (BDA3 ch. 16, p. 412). So a parameter with a covariate has a second row, `boundary_fitted`, which reads every fitted value: one within the same distance of 0 or 1 whose interval, at the fit's level, reaches past one half fails. It reads fitted values and not coefficients, so it does not depend on how a design is coded (owner, 2026-11-16, #19; the rule and what it was measured to catch are in `research/recovery.md`). | aligned |
-| `two_starts` | `R/pk_fit_occupancy.R:369` | Fitted from two starts; the default's fit kept unless the other is better by more than `0.001` in log-likelihood; a start that errors is dropped. Running a mode-finder from more than one start, to be sure of the mode found, is the book's practice (BDA3 ch. 13, p. 311), and a failed run heading for the edge is its description of what was found (BDA3 ch. 13, p. 313). Recorded in `research/recovery.md`. | aligned |
-| `start_from_data` | `R/pk_fit_occupancy.R:337` | The second start is a crude estimate from the data: the share of sites with a detection and the detection rate there (BDA3 ch. 13, p. 312). | aligned |
-| `optimiser_code` | `R/pk_diag_convergence.R:57` | `optimiser` fails unless the optimiser's own code is 0. Neither book treats a convergence code; peek measured that a code of 0 does not show a fit is right. | outside the books |
-| `hessian_limit` | `R/pk_diag_convergence.R:35` | `hessian` fails unless the smallest eigenvalue is above `1e-6`: at an interior mode the matrix is positive definite (BDA3 ch. 4, p. 84), and the standard error comes from it (Rethinking ch. 2, p. 44). The limit is a number neither book sets. | aligned |
-| `se_finite` | `R/pk_diag_convergence.R:59` | `standard_errors` counts coefficients with no standard error and must be 0: the computation the book says can go wrong (Rethinking ch. 2, p. 44). At an occupancy of 1 this check turns on the sign of an eigenvalue near zero, so it differs by platform; the row for occupancy has no interval there on any platform, since the boundary check flags it. | aligned |
-| `sample_checks` | `R/pk_fit_occupancy.R:466` | `sites_with_detection`, `sites_revisited` and `visits_without_detection` must each be at least 1. With none of the first or the second the likelihood is flat in some direction, so no estimate exists (BDA3 ch. 4, p. 89); with none of the third the estimate is at the edge of its space, where the approximation behind its interval does not hold (BDA3 ch. 4, p. 91). | aligned |
-| `gof_statistic` | `R/pk_fit_occupancy.R:496` | One statistic, a chi-square over detection histories, where the book picks a measure for each aspect of the data that matters (BDA3 ch. 6, p. 146). It sees detection that differs among sites and not broken closure. The statistic itself is the occupancy literature's. | differs |
-| `gof_simulate_plugin` | `R/pk_fit_occupancy.R:539` | Surveys are simulated from one set of fitted values, where a predictive check averages over what the parameters might be (BDA3 ch. 6, p. 146). Follows from maximum likelihood: owner, 2026-11-16, #18. | differs by design |
-| `gof_keeps_missing` | `R/pk_fit_occupancy.R:541` | A simulated survey is given the data's missing visits, not the rule that made them, where simulating data as observed depends on how they were collected (BDA3 ch. 8, p. 202). Under a protocol that stops after a first detection the fit is sound (BDA3 ch. 18, p. 450) and the check rejected 12 of 12 sound surveys (measured for this review). Since #21 the check is not run where no site was visited after its first detection and some site had an occasion left, and its row and its documentation say what it assumes. The simulation does not apply the rule; whether a fit should name one is #38. | differs |
+| `two_starts` | `R/pk_fit_occupancy.R:362` | Fitted from two starts; the default's fit kept unless the other is better by more than `0.001` in log-likelihood; a start that errors is dropped. Running a mode-finder from more than one start, to be sure of the mode found, is the book's practice (BDA3 ch. 13, p. 311), and a failed run heading for the edge is its description of what was found (BDA3 ch. 13, p. 313). Recorded in `research/recovery.md`. | aligned |
+| `start_from_data` | `R/pk_fit_occupancy.R:330` | The second start is a crude estimate from the data: the share of sites with a detection and the detection rate there (BDA3 ch. 13, p. 312). | aligned |
+| `optimiser_code` | `R/pk_diag_convergence.R:61` | `optimiser` fails unless the optimiser's own code is 0. Neither book treats a convergence code; peek measured that a code of 0 does not show a fit is right. | outside the books |
+| `hessian_limit` | `R/pk_diag_convergence.R:39` | `hessian` fails unless the smallest eigenvalue is above `1e-6`: at an interior mode the matrix is positive definite (BDA3 ch. 4, p. 84), and the standard error comes from it (Rethinking ch. 2, p. 44). The limit is a number neither book sets. | aligned |
+| `se_finite` | `R/pk_diag_convergence.R:63` | `standard_errors` counts coefficients with no standard error and must be 0: the computation the book says can go wrong (Rethinking ch. 2, p. 44). At an occupancy of 1 this check turns on the sign of an eigenvalue near zero, so it differs by platform; the row for occupancy has no interval there on any platform, since the boundary check flags it. | aligned |
+| `sample_checks` | `R/pk_fit_occupancy.R:459` | `sites_with_detection`, `sites_revisited` and `visits_without_detection` must each be at least 1. With none of the first or the second the likelihood is flat in some direction, so no estimate exists (BDA3 ch. 4, p. 89); with none of the third the estimate is at the edge of its space, where the approximation behind its interval does not hold (BDA3 ch. 4, p. 91). | aligned |
+| `gof_statistic` | `R/pk_fit_occupancy.R:489` | One statistic, a chi-square over detection histories, where the book picks a measure for each aspect of the data that matters (BDA3 ch. 6, p. 146). It sees detection that differs among sites and not broken closure. The statistic itself is the occupancy literature's. | differs |
+| `gof_simulate_plugin` | `R/pk_fit_occupancy.R:532` | Surveys are simulated from one set of fitted values, where a predictive check averages over what the parameters might be (BDA3 ch. 6, p. 146). Follows from maximum likelihood: owner, 2026-11-16, #18. | differs by design |
+| `gof_keeps_missing` | `R/pk_fit_occupancy.R:534` | A simulated survey is given the data's missing visits, not the rule that made them, where simulating data as observed depends on how they were collected (BDA3 ch. 8, p. 202). Under a protocol that stops after a first detection the fit is sound (BDA3 ch. 18, p. 450) and the check rejected 12 of 12 sound surveys (measured for this review). Since #21 the check is not run where no site was visited after its first detection and some site had an occasion left, and its row and its documentation say what it assumes. The simulation does not apply the rule; whether a fit should name one is #38. | differs |
 | `gof_refit` | `R/pk_diag_gof.R:86` | Each simulated survey is refitted before its statistic is taken: the parametric bootstrap, which neither book teaches (BDA3 ch. 4, p. 96 names the bootstrap only). A simulated survey that cannot be refitted is left out, and the note counts them. | outside the books |
 | `gof_p_value` | `R/pk_diag_gof.R:93` | The p-value is the share of simulated surveys at least as far from their fit as the data, from 199 by default: the book's estimate (BDA3 ch. 6, p. 146). Counting the data among them is the simulation test's convention and is not on that page. It cannot be smaller than 1 in 200; at the 39 the tests use, 1 in 40. | aligned |
 | `gof_alpha` | `R/pk_diag_gof.R:69` | `gof` passes at 0.05 or above, and only a large statistic fails. The book reads both tails, and offers 0.05 to 0.95 as a reasonable range (BDA3 ch. 6, p. 150 and BDA3 ch. 6, p. 151). peek's number is a calibrated classical test, 0.040 rejected where the model holds, not the posterior quantity the book's caution about accepting a model is written for. | differs |
 | `gof_chat` | `R/pk_diag_gof.R:95` | c-hat, the statistic over its simulated mean, is printed in the note and used for nothing. Neither book has it. | outside the books |
-| `diag_pass_fail` | `R/fit-object.R:46` | Every check is a pass or a fail against a fixed limit, with the value and the limit kept beside it. Five of the nine are exact conditions (a code and four counts); three are cuts on a continuous value (the eigenvalue, and each estimate's distance from 0 or 1), at limits neither book sets; for the one that is a test, the book reads its size and what it says of the model (BDA3 ch. 6, p. 150). A fit with covariates has one more cut for each parameter that has them. A pass does not say an estimate is sound, and the column keeps its name with that said where the fit is documented (owner, 2026-11-16, #19). | differs |
-| `diag_with_every_fit` | `R/fit-object.R:77` | Every fit comes back with its checks; a failed one is a row and stops nothing. Checking a fit after it is made is the practice (Rethinking ch. 3, p. 61), and a failed check is not the end of an analysis (BDA3 ch. 6, p. 151). | aligned |
+| `diag_pass_fail` | `R/fit-object.R:48` | Every check is a pass or a fail against a fixed limit, with the value and the limit kept beside it. Five of the nine are exact conditions (a code and four counts); three are cuts on a continuous value (the eigenvalue, and each estimate's distance from 0 or 1), at limits neither book sets; for the one that is a test, the book reads its size and what it says of the model (BDA3 ch. 6, p. 150). A fit with covariates has one more cut for each parameter that has them. A pass does not say an estimate is sound, and the column keeps its name with that said where the fit is documented (owner, 2026-11-16, #19). | differs |
+| `diag_with_every_fit` | `R/fit-object.R:79` | Every fit comes back with its checks; a failed one is a row and stops nothing. Checking a fit after it is made is the practice (Rethinking ch. 3, p. 61), and a failed check is not the end of an analysis (BDA3 ch. 6, p. 151). | aligned |
 | `bar` | `R/recovery.R:30` | A standard design must show a mean error within 0.02 and a 95% interval covering in at least 0.90 of fits: recovery of known values (Rethinking ch. 3, p. 61), by errors and coverage (BDA3 ch. 10, p. 270), a frequency evaluation both books use (BDA3 ch. 4, p. 91). | aligned |
 | `bar_mean_error` | `R/recovery.R:170` | Bias is the mean error on the probability scale, and for a count (removal's abundance, #12) the mean error over the truth: the book's zero-mean check (BDA3 ch. 10, p. 270). Spread is not held; BDA3 ch. 4, p. 92 defines efficiency by mean squared error. | aligned |
 | `bar_coverage` | `R/recovery.R:165` | Coverage is the share of intervals holding the truth; a missing interval is a miss, and a fit flagged at a boundary has none. The bar is a floor below the level the interval claims, with no ceiling, where the classical definition is at least the claimed level (BDA3 ch. 4, p. 92) and the book's check is the correct coverage (BDA3 ch. 10, p. 270). On the low-detection design 0.635 over all fits, 0.883 among the rest. A floor, not a claim of 95%: owner, 2026-11-15, #3's gate. | differs by design |
@@ -494,20 +494,20 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `hard_case_measured` | `tests/testthat/test-recovery-occupancy.R:155` | A hard case asserts the direction and rough size it was measured to have. Its limits were set from the first run, so they guard against change and are not a bar. | no bearing |
 | `estimand_parameter` | `R/recovery-occupancy.R:39` | The truth a fit is held to is the parameter a survey was simulated from, which is what both books' recovery checks compare with (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). The one exception is broken closure, also held to the share of its sites ever used. | aligned |
 | `sim_truth` | `R/pk_sim_occupancy.R:102` | A simulated survey carries the values it was drawn from; missing visits and turnover default to 0. Dummy data from a known model (Rethinking ch. 3, p. 61). | aligned |
-| `aic` | `R/pk_fit_occupancy.R:403` | AIC is on every fit and nothing compares two fits. It is defined for a point estimate such as this one (BDA3 ch. 7, p. 172). Rethinking gives three conditions for trusting it, of which a fit at a boundary fails one, and says newer criteria do better in every context (Rethinking ch. 7, p. 219). | aligned |
-| `covariate_place` | `R/pk_fit_occupancy.R:218` | Occupancy takes site covariates only; detection takes site and visit covariates; each formula defaults to `~1`, one value for every site and visit. Nothing says which a covariate belongs to when it could drive both, a causal question no formula settles (Rethinking ch. 6, p. 161 and Rethinking ch. 6, p. 185). | differs |
-| `design_from_kept_data` | `R/pk_fit_occupancy.R:286` | A function of a covariate is worked out from the data the fit keeps. For a rescaling that changes coefficients, not the model; for a split at the median or a spline's knots the model is the one the kept data define, as the documentation says. | no bearing |
-| `offset_refused` | `R/pk_fit_occupancy.R:179` | An offset is refused, so effort enters with a free coefficient: the hypothesis the book names beside the offset, for a rate (Rethinking ch. 11, p. 357); on a logit an offset has no such exact meaning. Refused in #3's last review round, because the fit's own design had dropped it silently; no decision about effort is recorded. | differs |
-| `missing_visit` | `R/pk_fit_occupancy.R:263` | A visit not made is left out of the likelihood, and a site with no visit out of the fit: sound when whether a visit was made does not depend on what it would have found, and it may depend on what earlier visits found (BDA3 ch. 18, p. 450). Tested here: visits missing completely at random and by design. | aligned |
-| `missing_covariate` | `R/pk_fit_occupancy.R:247` | A covariate missing where there is data is refused: neither dropped nor filled, the two treatments the book calls unsafe. The book's own answer, to fill it within the model (Rethinking ch. 15, p. 499), is not offered. | differs |
-| `state_summed_out` | `R/pk_fit_occupancy.R:494` | A history with no detection is absent or missed, the state summed out: a mixture (Rethinking ch. 12, p. 376), named for this case (Rethinking ch. 15, p. 499), with one unobserved indicator a unit (BDA3 ch. 22, p. 520). | aligned |
-| `no_site_state` | `R/pk_fit_occupancy.R:436` | The fit carries, for every fitted site, the probability that it holds the species given what its visits showed (`fit$states$site`): 1 at a site with a detection, and at a site with none the state that was summed out, computed afterwards, so nothing is given up (Rethinking ch. 15, p. 517). Its interval is a Wald interval on the logit, from every coefficient; a site with no detection has none where the boundary check flags the estimate of occupancy or detection, or where its value or a fitted value behind it is stuck. Recovery holds it on every design against the same formula at the simulated values and against the states the simulator drew. Changed by #20. | aligned |
+| `aic` | `R/pk_fit_occupancy.R:396` | AIC is on every fit and nothing compares two fits. It is defined for a point estimate such as this one (BDA3 ch. 7, p. 172). Rethinking gives three conditions for trusting it, of which a fit at a boundary fails one, and says newer criteria do better in every context (Rethinking ch. 7, p. 219). | aligned |
+| `covariate_place` | `R/pk_fit_occupancy.R:211` | Occupancy takes site covariates only; detection takes site and visit covariates; each formula defaults to `~1`, one value for every site and visit. Nothing says which a covariate belongs to when it could drive both, a causal question no formula settles (Rethinking ch. 6, p. 161 and Rethinking ch. 6, p. 185). | differs |
+| `design_from_kept_data` | `R/pk_fit_occupancy.R:279` | A function of a covariate is worked out from the data the fit keeps. For a rescaling that changes coefficients, not the model; for a split at the median or a spline's knots the model is the one the kept data define, as the documentation says. | no bearing |
+| `offset_refused` | `R/utils.R:61` | An offset is refused, so effort enters with a free coefficient: the hypothesis the book names beside the offset, for a rate (Rethinking ch. 11, p. 357); on a logit an offset has no such exact meaning. Refused in #3's last review round, because the fit's own design had dropped it silently; no decision about effort is recorded. | differs |
+| `missing_visit` | `R/pk_fit_occupancy.R:256` | A visit not made is left out of the likelihood, and a site with no visit out of the fit: sound when whether a visit was made does not depend on what it would have found, and it may depend on what earlier visits found (BDA3 ch. 18, p. 450). Tested here: visits missing completely at random and by design. | aligned |
+| `missing_covariate` | `R/pk_fit_occupancy.R:240` | A covariate missing where there is data is refused: neither dropped nor filled, the two treatments the book calls unsafe. The book's own answer, to fill it within the model (Rethinking ch. 15, p. 499), is not offered. | differs |
+| `state_summed_out` | `R/pk_fit_occupancy.R:487` | A history with no detection is absent or missed, the state summed out: a mixture (Rethinking ch. 12, p. 376), named for this case (Rethinking ch. 15, p. 499), with one unobserved indicator a unit (BDA3 ch. 22, p. 520). | aligned |
+| `no_site_state` | `R/pk_fit_occupancy.R:429` | The fit carries, for every fitted site, the probability that it holds the species given what its visits showed (`fit$states$site`): 1 at a site with a detection, and at a site with none the state that was summed out, computed afterwards, so nothing is given up (Rethinking ch. 15, p. 517). Its interval is a Wald interval on the logit, from every coefficient; a site with no detection has none where the boundary check flags the estimate of occupancy or detection, or where its value or a fitted value behind it is stuck. Recovery holds it on every design against the same formula at the simulated values and against the states the simulator drew. Changed by #20. | aligned |
 | `no_false_positive` | `R/pk_sim_occupancy.R:96` | Nothing is detected where the species is absent. The model's assumption; neither book treats a false detection. | outside the books |
 | `visits_independent` | `R/pk_fit_occupancy.R:10` | Visits are independent given the site's state. The third of the model's assumptions, stated in the documentation and not tested in recovery; neither book treats it for this model. | outside the books |
 | `closure_case` | `R/recovery-occupancy.R:47` | Closure broken on purpose: occupancy +0.273 against occupancy at a visit, 0.1175 of fits flagged, +0.243 among the rest. What an estimate means outside the model's world, measured (Rethinking ch. 2, p. 19 and BDA3 ch. 6, p. 151). Closure by name is in neither book. | aligned |
 | `heterogeneity_case` | `R/recovery-occupancy.R:224` | The goodness-of-fit check's power is measured on four scenarios: 0.040 rejected where the model holds, 0.545 and 1.000 where detection differs, 0.130 with closure broken. A fifth, where visits stop at a detection, is one the check is not run on (#21). A check's operating characteristic (BDA3 ch. 4, p. 91), at 99 simulated surveys, not the default. | aligned |
 | `falling_p_case` | `R/recovery-occupancy.R:48` | Detection that falls by pass, fitted with one value, biases occupancy +0.057; a value for each pass brings it inside the bar: a failure met by making the model larger (BDA3 ch. 6, p. 150). | aligned |
-| `no_pooling` | `R/pk_fit_occupancy.R:182` | A random-effect term is refused, and each fit stands alone: no pooling, one end of a range (Rethinking ch. 13, p. 408 and BDA3 ch. 5, p. 115). No decision not to pool is recorded: the term was refused in #3's last review round because the fit's own design read it as something else. | differs |
+| `no_pooling` | `R/utils.R:64` | A random-effect term is refused, and each fit stands alone: no pooling, one end of a range (Rethinking ch. 13, p. 408 and BDA3 ch. 5, p. 115). No decision not to pool is recorded: the term was refused in #3's last review round because the fit's own design read it as something else. | differs |
 
 ## What should change
 

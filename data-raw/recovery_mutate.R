@@ -490,14 +490,38 @@ mutations <- list(
     tests = "recovery-bundle"
   ),
   # ---- rows added after review round 6
+  # The two refusals are one helper's, which both fits that take a formula call (peek#44). A
+  # row is noticed when any test it names goes red, so the helper is broken once for each test
+  # that must notice it: its own, occupancy's and multi-scale's. Two more rows drop each fit's
+  # call.
   list(
-    id = "offset-accepted", what = "a formula with an offset fitted without it", file = "R/pk_fit_occupancy.R",
-    edits = list(c("if (!is.null(attr(stats::terms(part[[2]]), \"offset\"))) {", "if (FALSE) {")),
+    id = "offset-accepted", what = "a formula with an offset fitted without it, in occupancy's test",
+    file = "R/utils.R",
+    edits = list(c("if (!is.null(attr(stats::terms(formula), \"offset\"))) {", "if (FALSE) {")),
     tests = "pk_fit_occupancy"
   ),
   list(
-    id = "bar-accepted", what = "a random-effect term read as a logical or", file = "R/pk_fit_occupancy.R",
-    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(part[[2]]))) {", "if (FALSE) {")),
+    id = "bar-accepted", what = "a random-effect term read as a logical or, in occupancy's test",
+    file = "R/utils.R",
+    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(formula))) {", "if (FALSE) {")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "terms-offset-accepted", what = "a formula with an offset let through the check of its terms",
+    file = "R/utils.R",
+    edits = list(c("if (!is.null(attr(stats::terms(formula), \"offset\"))) {", "if (FALSE) {")),
+    tests = "utils"
+  ),
+  list(
+    id = "terms-bar-accepted", what = "a formula with a `|` let through the check of its terms",
+    file = "R/utils.R",
+    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(formula))) {", "if (FALSE) {")),
+    tests = "utils"
+  ),
+  list(
+    id = "terms-unchecked", what = "occupancy's formulas not checked for an offset or a `|`",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("  check_terms(psi, \"psi\")\n  check_terms(p, \"p\")\n", "")),
     tests = "pk_fit_occupancy"
   ),
   list(
@@ -1033,13 +1057,17 @@ mutations <- list(
     tests = "pk_fit_multiscale"
   ),
   # ---- multi-scale occupancy: the two starts
+  # The rule that chooses between the two searches is a function, shown red on its own, and
+  # one more row drops the fit's use of it. Both are also noticed on a survey whose search
+  # from the data ends higher (theta near 1): with each design searched on its form (peek#40)
+  # the uncentred quadratic that showed it before no longer does.
   list(
     id = "ms-one-start", what = "the fit kept from the start of zeros alone",
     file = "R/pk_fit_multiscale.R",
     edits = list(
       c(
-        "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"",
-        "if (FALSE) start <- \"data\""
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]",
+        "names(nll)[1]"
       )
     ),
     tests = "pk_fit_multiscale"
@@ -1049,10 +1077,118 @@ mutations <- list(
     file = "R/pk_fit_multiscale.R",
     edits = list(
       c(
-        "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"",
-        "if (length(fits) == 2) start <- \"data\""
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]",
+        "if (length(nll) == 2) \"data\" else names(nll)[1]"
       )
     ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-start-margin", what = "the data's start kept on any gain, however small",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]",
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]]) \"data\" else names(nll)[1]"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-keep-ignored", what = "the fit taking the first search whatever the rule says",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "start <- multiscale_keep(vapply(fits, function(f) f$value, numeric(1)))",
+        "start <- names(fits)[1]"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  # ---- multi-scale occupancy: the form each design is searched on (peek#40)
+  list(
+    id = "ms-search-as-written", what = "every design searched as written, however its columns move together",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "  if (TRUE) return(as_is)\n")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-one-column", what = "a design of one column given a form of its own",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-deficient", what = "a design with linearly dependent columns given a form",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (q$rank < ncol(x)) return(as_is)\n", "")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-norm-one", what = "the form left with columns of length 1, not of mean square 1",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c("  r <- qr.R(q) / sqrt(n)\n", "  r <- qr.R(q)\n"),
+      c("  form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)\n", "  form[rows, ] <- t(t(qr.Q(q)) * flip)\n")
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-rows-all", what = "the form scaled by every row of the design, those with no data included",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  n <- sum(rows)\n  r <- qr.R(q) / sqrt(n)", "  n <- length(rows)\n  r <- qr.R(q) / sqrt(n)")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-rows-theta", what = "theta's form scaled by every sample, taken or not",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c(
+      "theta = as.vector(layout$taken), p = as.vector(layout$run))",
+      "theta = rep(TRUE, length(layout$taken)), p = as.vector(layout$run))"
+    )),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-rows-p", what = "p's form scaled by every replicate, run or not",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c(
+      "theta = as.vector(layout$taken), p = as.vector(layout$run))",
+      "theta = as.vector(layout$taken), p = rep(TRUE, length(layout$run)))"
+    )),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-sign", what = "the form's columns left pointing whichever way the decomposition gave",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("flip <- ifelse(diag(r) < 0, -1, 1)", "flip <- rep(1, ncol(r))")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-coefficients", what = "the searched coefficients returned as those of the design as written",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  par <- drop(back %*% m$par)\n", "  par <- m$par\n")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-covariance",
+    what = "the searched coefficients' covariance returned as that of the design as written",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (!is.null(v)) v <- back %*% v %*% t(back)\n", "")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-forward", what = "coefficients carried back by r, not by its inverse",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("<- backsolve(form$r, diag(ncol(form$r)))", "<- form$r")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-forms-unused", what = "the designs as written handed to the search, their forms unused",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c(
+      "starts[[start]], multiscale_nll, multiscale_gradient, d = searched, layout = layout",
+      "starts[[start]], multiscale_nll, multiscale_gradient, d = d, layout = layout"
+    )),
     tests = "pk_fit_multiscale"
   ),
   list(
@@ -1223,23 +1359,24 @@ mutations <- list(
     tests = "pk_fit_multiscale"
   ),
   list(
-    id = "ms-offset-accepted", what = "a formula with an offset fitted without it",
-    file = "R/pk_fit_multiscale.R",
-    edits = list(
-      c(
-        "if (!is.null(attr(stats::terms(formula), \"offset\"))) {",
-        "if (FALSE) {"
-      )
-    ),
+    id = "ms-offset-accepted", what = "a formula with an offset fitted without it, in multi-scale's test",
+    file = "R/utils.R",
+    edits = list(c("if (!is.null(attr(stats::terms(formula), \"offset\"))) {", "if (FALSE) {")),
     tests = "pk_fit_multiscale"
   ),
   list(
-    id = "ms-bar-accepted", what = "a formula with a `|` fitted as a logical or",
+    id = "ms-bar-accepted", what = "a formula with a `|` fitted as a logical or, in multi-scale's test",
+    file = "R/utils.R",
+    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(formula))) {", "if (FALSE) {")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-terms-unchecked", what = "multi-scale's formulas not checked for an offset or a `|`",
     file = "R/pk_fit_multiscale.R",
     edits = list(
       c(
-        "if (any(c(\"|\", \"||\") %in% all.names(formula))) {",
-        "if (FALSE) {"
+        "    check_terms(formulas[[k]], k)\n",
+        ""
       )
     ),
     tests = "pk_fit_multiscale"
@@ -1740,6 +1877,132 @@ mutations <- list(
     ),
     tests = "recovery-multiscale"
   ),
+  # the rule that chose the floor on site detection, and its grid (peek#49): its own tests are
+  # apart from the live runs, so each of these costs seconds
+  list(
+    id = "ms-floor-margin",
+    what = "the floor's rule taking a kind that meets with any margin",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$meets"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-meets",
+    what = "the floor's rule taking a margin from a kind that does not meet",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$margin >= facts$margin"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-strict",
+    what = "the floor's rule leaving out a margin of exactly its own",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$meets & cells$margin > facts$margin"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-above",
+    what = "the floor's rule reading a site detection without the larger values",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "if (all(cells$inside[cells$detection >= floor]))",
+      "if (all(cells$inside[cells$detection == floor]))"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-highest",
+    what = "the floor's rule taking the highest value that qualifies",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "for (floor in sort(facts$detection)) {",
+      "for (floor in rev(sort(facts$detection))) {"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-fallback",
+    what = "the floor's rule falling back to the grid's top value, not the fallback written",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "list(floor = facts$fallback, qualified = FALSE, cells = cells)",
+      "list(floor = max(cells$detection), qualified = FALSE, cells = cells)"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-fallback-unsaid",
+    what = "a floor from the fallback returned as one that qualified",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "list(floor = facts$fallback, qualified = FALSE, cells = cells)",
+      "list(floor = facts$fallback, qualified = TRUE, cells = cells)"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-grid-unchecked",
+    what = "the floor's rule read on a table that is not the whole grid",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "if (nrow(cells) != nrow(grid) || !all(cells$detection == grid$detection) || !all(cells$sites == grid$sites)) {",
+      "if (FALSE) {"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-missing",
+    what = "the floor's rule read on a table with a verdict or a margin missing",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "if (anyNA(cells$meets) || anyNA(cells$margin)) chk::abort_chk",
+      "if (FALSE) chk::abort_chk"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-facts",
+    what = "the floor's rule asking for a margin of one Monte Carlo error",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "sites = c(35, 40, 60), samples = 2, margin = 2,",
+      "sites = c(35, 40, 60), samples = 2, margin = 1,"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  # The bundle's test holds the package's floor to the rule's answer on the measured grid. The
+  # rows above name the rule's own tests, so the whole table left that test green (peek#68):
+  # these two name the bundle's tests. Each edits a file the bundles' digests read, so each is
+  # read by its `red:` lines, which must name the floor's test.
+  list(
+    id = "ms-floor-bundle-value",
+    what = "the package's floor on site detection set apart from the rule's answer on the grid",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "theta_high = 0.9, detected = 0.96,",
+      "theta_high = 0.9, detected = 0.93,"
+    )),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "ms-floor-bundle-rule",
+    what = "the floor's rule changed under the bundle that carries its answer",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$meets"
+    )),
+    tests = "recovery-bundle"
+  ),
   list(
     id = "ms-design-samples", what = "the design with samples that differ in number given eight at every site",
     file = "R/recovery-multiscale.R",
@@ -1780,6 +2043,28 @@ mutations <- list(
       c(
         "plain(\"hard\", \"Few replicates, low detection\", 40, 5, 3, 0.5, 0.6, 0.15)",
         "plain(\"hard\", \"Few replicates, low detection\", 40, 5, 3, 0.5, 0.6, 0.6)"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-rule-detected", what = "the rule for a standard design back at its first floor on site detection",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "theta_high = 0.9, detected = 0.96,",
+        "theta_high = 0.9, detected = 0.8,"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-design-hard-weak", what = "the design with DNA in few samples given a theta that puts it inside the rule",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "plain(\"hard\", \"Many samples, DNA in few\", 60, 12, 3, 0.5, 0.15, 0.6)",
+        "plain(\"hard\", \"Many samples, DNA in few\", 60, 12, 3, 0.5, 0.3, 0.6)"
       )
     ),
     tests = "recovery-multiscale"

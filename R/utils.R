@@ -54,6 +54,22 @@ check_formula <- function(x, x_name) {
   invisible(x)
 }
 
+# Two things a formula can ask for that a design matrix cannot hold. Each would otherwise fit,
+# as a different model from the one written. Every fit that takes a formula calls this on each
+# (peek#44).
+check_terms <- function(formula, name) {
+  if (!is.null(attr(stats::terms(formula), "offset"))) {
+    chk::abort_chk("The formula for `", name, "` has an offset, which is not supported.")
+  }
+  if (any(c("|", "||") %in% all.names(formula))) {
+    chk::abort_chk(
+      "The formula for `", name, "` has a `|`. Random effects are not fitted; for a logical \"or\", ",
+      "make the covariate before the fit."
+    )
+  }
+  invisible(formula)
+}
+
 # The design matrix of one part of a model, with what `predict()` needs to rebuild it for new
 # values. `data` has one row per row of the design. Missing values pass through as `NA` rows,
 # so the caller decides which rows may be missing.
