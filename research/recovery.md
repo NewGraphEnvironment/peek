@@ -1962,6 +1962,9 @@ files, the record, `DESCRIPTION` and the script that writes the `.bib`, and no f
 written for this test. It stays on the list of tests no row turns red for that reason, and
 was shown red by hand, with the entries' rows taken out of a copy of the record
 (`planning/active/findings.md` on #67's branch, archived with the issue).
+Both rows came after #63's two runs of the whole table, above; run by id at its merge with
+`main`, `38da9ef`, both were noticed
+(`data-raw/logs/recovery_run/20261125_i63_recovery_mutate_references.txt`).
 
 ## What this does not show
 

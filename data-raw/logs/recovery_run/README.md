@@ -115,3 +115,6 @@ two such logs to the same result in every row, leaving out what only the timing 
 it refuses a log that stopped before its closing lines.
 `20261124_i63_recovery_mutate-compare_workers4-serial.txt` is its output on those two: the same
 in every row.
+`20261125_i63_recovery_mutate_references.txt` is the two rows #67 added (`keys-first`,
+`refs-entry`), run by id at the merge of `main` into #63's branch, `38da9ef`, since they came
+after the two runs above.

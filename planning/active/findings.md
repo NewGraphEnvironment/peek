@@ -138,6 +138,21 @@ serial log, a full run at a named commit after #14 merged.
 One line of `data-raw/recovery_mutate.R` (the restore check) was wrapped after the runs for
 lintr's 120 characters; no behaviour changed, and the logs name `06c5ff5`, where they ran.
 
+## Code review round 4 (the docs after the runs), and `main` merged in (2026-11-25)
+
+Four findings, each checked and taken. (1) "2 hours 11 minutes" was 130.45 min rounded twice:
+now 2 hours 10 minutes in `research/recovery.md` and `CLAUDE.md`. (2) The slowdown was put down
+to the rows alone, on idle cores; other work ran on the M4 Max during both runs, so the 1.79 is
+now stated as measured, with what it does not separate. (3) `main` had moved: #67 (PR #75) added
+two rows (`keys-first`, `refs-entry`; 539 rows), four tests and a paragraph to richness's "Each
+guard shown red". Merged at `38da9ef`: `research/public.md`'s header and `research/recovery.md`'s
+paragraph conflicted and were joined, ours first, saying the run came before #67's rows. `main`'s
+changes under `R/` are comments only. The two rows run by id at `38da9ef` on m1: both noticed,
+three of the four references tests red, the fourth the `.bib` test #67 gave its reason for
+(`20261125_i63_recovery_mutate_references.txt`). The guard row names it, and its "waits on"
+cell now says any change that adds rows is run by id and the whole table again before the flip.
+(4) "the fourteen kinds above" named tests, not kinds: now "the fourteen tests".
+
 ## Errors Encountered
 
 | Error | Resolution |
