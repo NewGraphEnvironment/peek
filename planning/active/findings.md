@@ -78,8 +78,37 @@ Relates to #2, #12
 - Machine change on m4: knowledge 0.4.41 to 0.4.50; pak also updated crate to 0.21.0, which
   knowledge requires.
 
+## The Elk River comparison (Phase 4, 2026-11-25)
+
+Log `data-raw/logs/records_fdis_compare/20261125_i26_records_fdis_compare_elkr.txt`, at
+`2beb4d5`, knowledge 0.4.50; inputs copied from m1 with sha256 equal at both ends (passes
+`925c7156…`, pass_catch `6c5c4942…`, sites `04efee2e…`); peeking's parquet identical on m4 and
+m1; the code table identical at peeking's fetch commit and knowledge main.
+
+- Province: 118,333 rows, 61,388 passes, 51,587 visits, 41,691 sites, about 40 s; 1,037 visits
+  their own site, 26 passes with no date, 2,630 with no effort; 19,020 rows for a species a code
+  hid (default taxa: every fish code in the table).
+- Elk River: 2,930 passes against peeking's 2,931. The one more is `38570_3_1_1_1`: knowledge's
+  v3 placement leaves its visit with no watershed group, where v2 put it in ELKR, so cutting by
+  each side's own group drops it from the reader's side. The reader keeps it province-wide.
+- Replicate, visit, site, date, fishing time, length: no difference. Area: 143 differ, all in
+  the last binary digit (largest relative difference 2.2e-16 province-wide).
+- Status: identical but for two passes peeking calls `unknown` (visit catch unknown), which
+  the reader writes as no record: the same `NA`.
+- Catch: 2,743 pass x code rows the same; one only in peeking, the dropped visit's.
+- Hidden rows: with peeking's overlay, the reader and peeking's own reading block the same 64
+  rows for WCT, BT, EB and MW; the overlay adds 7 EB and 8 MW rows over knowledge's table.
+- Removal: 381 Elk River visits have a third pass of method 1; 369 have a BT catch known on
+  every pass.
+- Province-wide, 39 passes have a recorded width of 0: knowledge keeps it with an area of 0,
+  peeking made it missing. None in the Elk River group; the reader carries knowledge's.
+- The two refusals of the script shown red by hand: a missing input stops it (exit 1), and one
+  Elk River fishing time changed in a copy of the passes ends it with "1 passes whose fishing
+  time differs" (exit 1).
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | Auto mode refused steps 5 and 5b run as one script extracted from the skill | Ran each command written out |
+| The comparison's first message named a column by its variable (`eff`) | Labels in words; logged run redone at `2beb4d5` |

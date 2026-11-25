@@ -169,15 +169,15 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 
 ## Phase 4: Against peeking's passes on the Elk River group
 
-- [ ] Copy m1's three knowledge CSVs to a scratch directory on m4, with sha256 recorded at both ends.
-- [ ] `data-raw/records_fdis_compare.R`: reads the copy with the reader, once with knowledge's
+- [x] Copy m1's three knowledge CSVs to a scratch directory on m4, with sha256 recorded at both ends.
+- [x] `data-raw/records_fdis_compare.R`: reads the copy with the reader, once with knowledge's
   code table and once with peeking's overlay applied to it. Over ELKR (2,930 passes) it compares
   against peeking's `passes.parquet` and `pass_catch.parquet`: units, pass status as no-taxon
   rows, counts by KEY and code, and `NA` rows against `fdis_detect()`'s blocked statuses
   (computed in the script from peeking's pass_catch). It names and counts every difference by
   cause. Log: `data-raw/logs/records_fdis_compare/<date>_i26_records_fdis_compare_elkr.txt`,
   with the logs directory's README.
-- [ ] Every difference explained in `findings.md`, then in `research/records.md`'s
+- [x] Every difference explained in `findings.md`, then in `research/records.md`'s
   electrofishing section (mapping confirmed or corrected, Verified line).
 
 ## Phase 5: Guards shown red, docs, and the knowledge issue
