@@ -374,6 +374,13 @@ test_that("the shared-water bundle's kinds are its facts', and its margins and v
   # a site with a positive that did not hold the species needs carried DNA
   expect_identical(k$false_presence[k$carry == 0], rep(0, length(f$correlations)))
   expect_true(all(k$false_presence[k$carry > 0] > 0))
+  # and each kind's surveys were drawn with the dependence it names: the correlation between
+  # the two states of a pair over every pair drawn, and the share of theta carried into a
+  # lower site's samples. The control cannot see a fault in either; these can.
+  expect_equal(unique(k$drawn_pairs), bundle$built$reps * f$pairs)
+  expect_lt(max(abs(k$pair_correlation - k$correlation)), 0.01)
+  expect_lt(max(abs(k$carried - k$carry)), 0.01)
+  expect_identical(k$drawn_below[k$correlation == 1], 0)
 })
 
 # The smoothing of the overlap estimator, and the detections floor of its rule, were chosen by

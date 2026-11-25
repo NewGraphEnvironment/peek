@@ -490,17 +490,33 @@ mutations <- list(
     tests = "recovery-bundle"
   ),
   # ---- rows added after review round 6
-  # the two refusals are one helper's, which both fits that take a formula call (peek#44): its
-  # own test and each fit's must notice it broken, and each fit's must notice its call dropped
+  # The two refusals are one helper's, which both fits that take a formula call (peek#44). A
+  # row is noticed when any test it names goes red, so the helper is broken once for each test
+  # that must notice it: its own, occupancy's and multi-scale's. Two more rows drop each fit's
+  # call.
   list(
-    id = "offset-accepted", what = "a formula with an offset fitted without it", file = "R/utils.R",
+    id = "offset-accepted", what = "a formula with an offset fitted without it, in occupancy's test",
+    file = "R/utils.R",
     edits = list(c("if (!is.null(attr(stats::terms(formula), \"offset\"))) {", "if (FALSE) {")),
-    tests = "utils|pk_fit_occupancy|pk_fit_multiscale"
+    tests = "pk_fit_occupancy"
   ),
   list(
-    id = "bar-accepted", what = "a random-effect term read as a logical or", file = "R/utils.R",
+    id = "bar-accepted", what = "a random-effect term read as a logical or, in occupancy's test",
+    file = "R/utils.R",
     edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(formula))) {", "if (FALSE) {")),
-    tests = "utils|pk_fit_occupancy|pk_fit_multiscale"
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "terms-offset-accepted", what = "a formula with an offset let through the check of its terms",
+    file = "R/utils.R",
+    edits = list(c("if (!is.null(attr(stats::terms(formula), \"offset\"))) {", "if (FALSE) {")),
+    tests = "utils"
+  ),
+  list(
+    id = "terms-bar-accepted", what = "a formula with a `|` let through the check of its terms",
+    file = "R/utils.R",
+    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(formula))) {", "if (FALSE) {")),
+    tests = "utils"
   ),
   list(
     id = "terms-unchecked", what = "occupancy's formulas not checked for an offset or a `|`",
@@ -1340,6 +1356,18 @@ mutations <- list(
         "if (FALSE) {"
       )
     ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-offset-accepted", what = "a formula with an offset fitted without it, in multi-scale's test",
+    file = "R/utils.R",
+    edits = list(c("if (!is.null(attr(stats::terms(formula), \"offset\"))) {", "if (FALSE) {")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-bar-accepted", what = "a formula with a `|` fitted as a logical or, in multi-scale's test",
+    file = "R/utils.R",
+    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(formula))) {", "if (FALSE) {")),
     tests = "pk_fit_multiscale"
   ),
   list(

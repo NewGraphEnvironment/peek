@@ -7,9 +7,8 @@
 # replicates the protocol planned: at least 35 sites; psi from 0.3 to 0.7; theta from 0.1 to
 # 0.9; a probability of at least 0.96 that the samples and replicates taken at a site detect
 # the species where it is; a probability of at least 0.8 that a sample's replicates show DNA
-# that is in it; and at least half the sites with two or more samples. That describes the
-# eDNA surveys peeking fits. A hard case is outside the rule; it is held to what it is
-# measured to do.
+# that is in it; and at least half the sites with two or more samples. A hard case is outside
+# the rule; it is held to what it is measured to do.
 #
 # The rule is `recovery_rule_multiscale`, below; the tests hold every design to it and the
 # article prints it.
@@ -28,7 +27,7 @@ recovery_rule_multiscale <- c(
 # `recovery_floor_choose()` reads it, and tests/testthat/test-recovery-bundle.R holds
 # `recovery_rule_multiscale[["detected"]]` to the answer. The answer was 0.96, by the
 # fallback: with two samples a site no value of the grid qualifies (at 0.96 a survey of 35
-# sites misses on the coverage of the sample state, with theta at 0.86, near its ceiling). On
+# sites misses on the coverage of the sample state, with theta at 0.85, near its ceiling). On
 # the context line, three samples a site, the same rule reads 0.93. research/recovery.md has
 # the table.
 #

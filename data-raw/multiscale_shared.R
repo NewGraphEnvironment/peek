@@ -4,7 +4,7 @@
 #
 # Usage, from the package root, with the code committed:
 #   Rscript data-raw/multiscale_shared.R 2>&1 |
-#     tee data-raw/logs/multiscale_shared/<yyyymmdd>_multiscale_shared_pairs.txt
+#     tee data-raw/logs/multiscale_shared/<yyyymmdd>_i<N>_multiscale_shared_pairs.txt
 #
 # `pk_fit_multiscale()` multiplies its likelihood over sites, so it takes one site's state to
 # say nothing of another's. Two questions, each on surveys drawn here and fitted as the
@@ -23,7 +23,12 @@
 #                 1 - (1 - theta * z_lower) * (1 - carry * theta * z_upper)
 # The two are varied one at a time. The kind with neither is the control: its sites are
 # independent and the model holds, and the script stops unless it meets what a standard
-# design is held to, so a fault in the draw below cannot read as an effect of dependence.
+# design is held to, so a fault in the surveys every kind shares cannot read as an effect of
+# dependence. The control cannot see a fault in the dependence itself, so each kind also
+# reports what was drawn, and the script stops unless that is what the kind names:
+#   pair_correlation   the correlation between the two states of a pair, over every pair drawn
+#   carried            at a lower site without the species below an upper site with it, the
+#                      share of samples that held DNA, over theta (0 where no pair is such)
 #
 # Each kind is a recovery design built here and run by the package's own harness
 # (`recovery_run()`), `reps` surveys from one seed. Samples and replicates are drawn by
@@ -128,6 +133,10 @@ run_kind <- function(kind, shared) {
   kept$se <- numeric()
   kept$positive <- 0
   kept$false <- 0
+  # what was drawn: sums over pairs of the upper state, the lower and their product, and the
+  # samples at a lower site without the species below an upper site with it, with those of
+  # them that held DNA
+  kept$drawn <- c(pairs = 0, upper = 0, lower = 0, both = 0, below = 0, holding = 0)
   kept$covered <- NULL
   states_of <- get("states_multiscale", ns)
   states_survey <- get("states_survey", ns)
@@ -157,6 +166,13 @@ run_kind <- function(kind, shared) {
       truth$theta <- matrix(shared$theta, n_site, shared$samples)
       truth$z <- as.integer(z)
       attr(y, "truth") <- truth
+      z_upper <- z[!lower]
+      z_lower <- z[lower]
+      below <- which(lower)[z_upper == 1L & z_lower == 0L]
+      kept$drawn <- kept$drawn + c(
+        shared$pairs, sum(z_upper), sum(z_lower), sum(z_upper * z_lower), length(below) * shared$samples,
+        sum(truth$a[below, ])
+      )
       y
     },
     fit = function(sim) peek::pk_fit_multiscale(sim, nsim = 0),
@@ -210,6 +226,13 @@ run_kind <- function(kind, shared) {
     sample_calibration = state("sample")$calibration, sample_calibration_mcse = state("sample")$calibration_mcse,
     sample_coverage = state("sample")$coverage, sample_coverage_mcse = cover_mcse(state_cover("sample")),
     false_presence = kept$false / kept$positive,
+    pair_correlation = {
+      m <- kept$drawn / kept$drawn[["pairs"]]
+      (m[["both"]] - m[["upper"]] * m[["lower"]]) /
+        sqrt(m[["upper"]] * (1 - m[["upper"]]) * m[["lower"]] * (1 - m[["lower"]]))
+    },
+    carried = if (kept$drawn[["below"]] > 0) kept$drawn[["holding"]] / kept$drawn[["below"]] / shared$theta else 0,
+    drawn_pairs = kept$drawn[["pairs"]], drawn_below = kept$drawn[["below"]],
     estimates_meet = all(get("recovery_meets_bar", ns)(s)), states_meet = all(get("recovery_states_meet", ns)(st))
   )
   # How far each number the verdict reads is from its line, in its own Monte Carlo errors. A
@@ -264,6 +287,20 @@ stopifnot(
   # with no carried DNA every site with a positive held the species
   all(out$false_presence[out$carry == 0] == 0)
 )
+# What was drawn is what each kind names, within six of its Monte Carlo standard errors: a
+# correlation's error over the pairs drawn, and a share's over the samples it was counted in.
+drawn_off <- data.frame(
+  correlation = abs(out$pair_correlation - out$correlation),
+  correlation_allowed = pmax(1e-9, 6 * (1 - out$correlation^2) / sqrt(out$drawn_pairs)),
+  carried = abs(out$carried - out$carry),
+  carried_allowed = pmax(
+    1e-9, 6 * sqrt(out$carry * theta * (1 - out$carry * theta) / pmax(out$drawn_below, 1)) / theta
+  )
+)
+if (any(drawn_off$correlation > drawn_off$correlation_allowed | drawn_off$carried > drawn_off$carried_allowed)) {
+  print(cbind(out[c("correlation", "carry", "pair_correlation", "carried")], drawn_off))
+  stop("a kind's surveys were not drawn with the correlation or the carried share it names")
+}
 if (!out$meets[control]) {
   stop("the control, pairs with independent states and no carried DNA, misses what a standard design is held to")
 }
