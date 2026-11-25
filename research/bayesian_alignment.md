@@ -431,10 +431,11 @@ maximum likelihood. A weak penalty used as a check rather than an estimator is #
 ## The models
 
 The pattern is read here on single-season occupancy. Each other model's own read is a file
-beside this one, held by the same check; a row there that makes one of these choices in the
-model's own code carries the name it has here.
+beside this one, held by the same check. A row there that makes one of these choices in the
+model's own code carries the name it has here, and a setting made in a file every model shares
+is held to its row here, for every model.
 
-- Multi-scale occupancy: not yet read (#39).
+- Multi-scale occupancy: `research/bayesian_alignment_multiscale.md` (#39).
 - Removal: not yet read (#52).
 - Activity overlap: not yet read (#56).
 - Richness and sample coverage: not yet read (#80).

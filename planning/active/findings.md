@@ -397,6 +397,43 @@ three that reach guards Phase 2 could not show on a second file: a wrong pin of 
 and a setting of the second model no row owns. The second model's own file is also run clean.
 Every case of Phase 2's log is expected to give the lines it gave there.
 
+**The run gave the numbers stated:** 113 of 113, 65 failures, 63 seen red, 2 excused, 3
+minutes 14 seconds. One wrong turn first: the runner stopped on its own assert, because its
+case of a model with no entry still edited `models <- "occupancy"`, a line that now names two
+models.
+
+**A run of one model writes no log,** by hand: `Rscript data-raw/bayesian_alignment_check.R
+multiscale` printed PASS and "no log written: not every model in `models` was run", and left
+`data-raw/logs/` as committed.
+
+### Claim by evidence, for `research/bayesian_alignment_multiscale.md`
+
+What the check cannot see is whether a sentence is true of its row, its page or its number.
+Each sentence of "In brief", and each sentence elsewhere that counts or says every, only or
+never, against what it rests on:
+
+| sentence | rests on | holds |
+|---|---|---|
+| 37 choices, 26 the pattern's made again, 11 its own | the table's rows, and the entry's `pattern`, which the check holds both ways | yes: written by the script that writes the table |
+| the likelihood and the optimiser are peek's own, where occupancy's are a wrapped package's | `likelihood_product`, `optimiser_limits`; the pattern's `likelihood_no_prior` is anchored on `unmarked::occu(` | yes |
+| log scale, gradient written out, a method the book names, two starts | `log_scale` (BDA3 p. 261), `gradient_analytic` (p. 312), `optimiser_limits` (p. 313), `two_starts` (p. 311) | yes |
+| where one parameter is stuck at a boundary only the states computed from it lose their interval | `state_reads_by_row`; `?pk_fit_multiscale`, "Was it here?"; `research/recovery.md`: 99 empty samples beside a positive kept theirs and 236 at sites with none lost it | yes. As first written it said an interval is blanked only where a parameter is stuck, which is untrue: a state also has none where its own value is stuck or the fit has no covariance. Reworded |
+| the three hard designs each say what the estimate means | `one_sample_case`, `theta_high_case`, `low_p_case` | yes |
+| the fit under a stopping rule is held to the bar, where occupancy's was shown by a probe | `stop_case`, a standard design of the logged run; the pattern file's 200 surveys "measured for this review" | yes |
+| it differs as the pattern does, in the same rows | a script over both tables: every row here that differs or differs by design has a pattern's name, and 25 of the 26 shared names have the pattern's verdict | yes; the 26th is `standard_rule` |
+| the statistic cannot see theta that differs among sites: algebra, not power | `research/recovery.md`, "Goodness of fit"; 0.020 rejected against 0.045 where the model holds | yes |
+| it rejects every survey where detection differs among samples | 1.000 of 200 in `research/recovery_gof.csv` | yes |
+| the second start almost never ends elsewhere, on any standard design | 0.000 on each of the five in `research/recovery_starts.csv`; `research/recovery.md` has the one of 150 by hand | yes |
+| occupancy's default start stops at a worse answer on about one survey in twenty of one design | 0.049 in occupancy's rows of `research/recovery_starts.csv` | yes |
+| with an uncentred polynomial both starts stop short, and the checks say so on every such fit | `research/recovery.md`, "The two starts": the Hessian check fails in 120 of 120 | yes, measured by hand there |
+| one sample a site: the sample check fails on every such fit | `sites_resampled` 1.000 in `research/recovery_flags.csv` | yes |
+| sites with one sample beside sites with three: missed at 40 sites and met at 100 with DNA in most samples, missed at both with DNA in few | `research/recovery.md`: +0.028 and +0.008 with theta 0.6, +0.118 and +0.070 with theta 0.3 | yes. As first written it said occupancy ran high, then that it missed at 40 and met at 100, which is theta 0.6 only. Reworded twice |
+| every standard design meets the bar: largest bias +0.008, lowest coverage 0.943 | `research/recovery.csv`, multi-scale's standard rows | yes |
+| at the rule's floor occupancy ran high at 35, 40 and 60 sites with two samples a site | `research/recovery.md`: +0.0354, +0.0318, +0.0203, each outside 0.02 | yes |
+| four surveys at the floor are outside what a standard design is held to, with psi up to +0.035 high | the same paragraph: none meets it (the fourth, +0.0199, misses on the site state) | yes |
+| neither book teaches occupancy at two scales | both books' text searched for multi-scale, eDNA and occupancy model: Rethinking names occupancy models on p. 499 and in its index; BDA3's one "multiscale" is of Gaussian processes (p. 502) | yes |
+| the article claims the kinds of survey tested and not the range | `research/recovery.md`, "What this does not show for multi-scale occupancy" | as that file says; the article was not opened for this |
+
 ## Errors Encountered
 
 | Error | Resolution |
@@ -404,3 +441,5 @@ Every case of Phase 2's log is expected to give the lines it gave there.
 | GitHub answered HTTP 503 twice for #64's comments while the plan was being read | Read again a few minutes later: no comments |
 | `diff` is a shell function in this session (it prints a coloured `git diff`), so `diff a b | grep '^[<>]'` counted 0 lines on two files that differ | `/usr/bin/diff`; the two comparisons made before it was noticed were made again |
 | The planted-defects runner failed all 105 cases after the split: the check printed a line after its verdict | The check is silent after PASS or FAILED with `MD=` set |
+| GitHub answered `gh issue create` with a GraphQL error when #81 was filed | Listed the newest issues to see it had not landed, then filed through the REST API |
+| The runner stopped on an assert after `models` gained a second model: one case edited the one-model line | The case edits the two-model line |

@@ -30,10 +30,10 @@ own.
 **What stands.** What is new here is what both books ask of a fit made by hand. The likelihood
 is computed on the log scale, its gradient is written out, the search is a method the book
 names, and it is run from two starts. Both states the likelihood sums out are given back, each
-with an interval that is blanked only where a parameter it was computed from is stuck. The
-three hard designs each say what the estimate means where the model cannot work, and the fit
-under a protocol that stops at a positive is held to the bar, where occupancy's was shown by a
-probe.
+with an interval, and where one parameter is stuck at a boundary only the states computed from
+it lose theirs. The three hard designs each say what the estimate means where the model cannot
+work, and the fit under a protocol that stops at a positive is held to the bar, where
+occupancy's was shown by a probe.
 
 **Where it differs.** As the pattern does, in the same rows and for the same reasons: no prior,
 a goodness-of-fit check simulated from one set of fitted values with the data's missing
@@ -131,9 +131,9 @@ values (BDA3 ch. 4, p. 89), and no amount of care in fitting changes that:
 only the product of occupancy and theta is in the data. The fit recovers the product, reports a
 split that is where the search stopped, and fails the sample check on every such fit. The check
 asks for one site sampled twice, which says the two can be told apart and not that they are
-told apart well: sites with one sample beside sites with three were measured outside the rule,
-and occupancy missed the bar at 40 sites and met it at 100 (`research/recovery.md`, from
-`data-raw/multiscale_samples.R`).
+told apart well: sites with one sample beside sites with three were measured outside the rule:
+with DNA in most samples occupancy missed the bar at 40 sites and met it at 100, and with DNA
+in few it missed at both (`research/recovery.md`, from `data-raw/multiscale_samples.R`).
 
 ### Does the rule name where the model works? (Rethinking ch. 3)
 
@@ -173,7 +173,7 @@ page; `differs by design` names where the decision is recorded.
 | `state_summed_out` | `R/pk_fit_multiscale.R:409` | A site with no positive is empty or missed, and so is a sample: two mixtures, one inside the other (Rethinking ch. 12, p. 376 and BDA3 ch. 22, p. 520). | aligned |
 | `no_site_state` | `R/pk_fit_multiscale.R:586` | `fit$states$site` gives each fitted site the probability that it holds the species given its samples: 1 with a positive, and with none the state that was summed out, computed afterwards (Rethinking ch. 15, p. 517), with a Wald interval on its own logit from every coefficient. Recovery holds it on every design. | aligned |
 | `sample_state` | `R/pk_fit_multiscale.R:605` | The second unseen state is given back too: `fit$states$sample` has, for each sample taken, the probability that it held the DNA, 1 with a positive (Rethinking ch. 15, p. 517). At a site with no positive it is the site's state times the sample's. | aligned |
-| `state_reads_by_row` | `R/pk_fit_multiscale.R:639` | A state names the parameters it was computed from, row by row: an empty sample beside a positive one reads theta and p only, and one at a site with no positive reads all three. So a state loses its interval only where a parameter it reads is flagged at a boundary, since only that number is where the search stopped (BDA3 ch. 16, p. 412). | aligned |
+| `state_reads_by_row` | `R/pk_fit_multiscale.R:639` | A state names the parameters it was computed from, row by row: an empty sample beside a positive one reads theta and p only, and one at a site with no positive reads all three. So where one parameter is flagged at a boundary, only the states that read it lose their interval for that, since only that number is where the search stopped (BDA3 ch. 16, p. 412). | aligned |
 | `gof_statistic` | `R/pk_fit_multiscale.R:695` | One statistic: the samples with 0, 1, up to k positive replicates against what the fitted values expect. With equal samples and replicates the fitted number of samples with a positive equals the observed number at the maximum, so the statistic cannot see theta that differs among sites: a quantity the fit reproduces is no test of the model (BDA3 ch. 6, p. 146). It rejects 0.020 of such surveys, 0.045 where the model holds and 1.000 where detection differs among samples. Whether a second statistic is wanted is #81. | differs |
 | `gof_simulate_plugin` | `R/pk_fit_multiscale.R:744` | Surveys are simulated from one set of fitted values, 199 of them by default, where a predictive check averages over what the parameters might be (BDA3 ch. 6, p. 146). Follows from maximum likelihood: owner, 2026-11-16, #18. | differs by design |
 | `gof_keeps_missing` | `R/pk_fit_multiscale.R:746` | A simulated survey is given the data's replicates not run, not the rule that left them out, where simulating data as observed depends on how they were collected (BDA3 ch. 8, p. 202). Under a protocol that stops a sample's replicates at its first positive the fit is sound (BDA3 ch. 18, p. 450; the row `stop_case`), and the check is not run where a survey shows that pattern. A rule that stops after a batch is not read, and the check fails its sound surveys; naming a rule is #38. | differs |

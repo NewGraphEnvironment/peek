@@ -64,6 +64,14 @@
 # model's export put in a file occupancy lists is asked for a row. Each setting must be owned by a row (`owners`)
 # whose text holds its value. A constant inside a function body is not a setting: it is
 # held only where a row anchors its line.
+# A MODEL BESIDE THE PATTERN. The first model in `models` is the pattern's, and the others are read beside it. A
+# setting made in a file every model shares (the bar, the goodness-of-fit bootstrap's defaults, a check every
+# model's fit comes back with) is said once, in the pattern's file: such a model's entry names its owner
+# `pattern:<row>`, and the value is held to that row of the pattern's file. Whether a setting owned that way is
+# one a shared file makes is not checked: an entry could hand the pattern a setting of the model's own, and the
+# review reads that. A model's row may take a pattern row's name where it makes the same choice in its own code;
+# the entry lists those names (`pattern`), each must be a choice of both, and every name the two share must be
+# listed. The numbers pool for such a model is its rows of the CSVs and the pattern's.
 # WHAT IT CANNOT SEE. Whether a row's words are true of its line or its page; whether a value a row holds is said
 # of the right thing; a page cited without a quote, beyond its existing in its chapter; a page written in a way
 # nothing here recognises, when `n_pages` was not raised for it; a function's meaning changing around a line that
