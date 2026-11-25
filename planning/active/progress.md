@@ -58,4 +58,24 @@
 - Left for Phase 3, with their planted cases: a setting owned by a pattern row, and the ids a
   model's file reuses from the pattern.
 - Commits: `02c2f09`, `b6708e4` and its neighbours, the two logs, and this one.
-- Next: Phase 3, multi-scale occupancy against the two books (#39).
+
+## Phase 3, 2026-11-25
+
+- Completed: `research/bayesian_alignment_multiscale.md`, 37 rows (26 under a pattern's name,
+  11 its own), four new quotes, 57 page citations, 1,999 prose words; `multiscale` is the
+  check's second model, with 29 settings, 18 owned by its own rows and 11 by the pattern's; the
+  two guards Phase 2 left (a setting owned by a pattern row; the names a file takes from the
+  pattern) are in the body with their planted cases.
+- Verdicts: aligned 22, differs 7, differs by design 3, no bearing 2, outside the books 2,
+  should change 1 (`standard_rule`, #49, open before the read). Filed: #81, whether a second
+  goodness-of-fit statistic is wanted, since the one there is cannot see theta that differs
+  among sites.
+- Measured: the check PASS on both models; the planted defects 113 of 113, 65 failures, 63
+  seen red, 2 excused, as stated before the run; every earlier case's lines unchanged.
+- Not as the plan asked: the store was tried on six topics before the starting list was
+  written (`findings.md` says which pages that gave, and that no row came from them). And the
+  plan's "a run of fewer models writes no log" and the two `MD=` refusals are shown by hand,
+  not by planted cases.
+- In step: the pattern file's "The models", `research/README.md`, `CLAUDE.md`, the check's
+  header, the logs' README.
+- Next: Phase 4, `/code-check branch`.

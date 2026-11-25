@@ -127,12 +127,12 @@ pattern) are guards only a second model reaches, and are written in Phase 3 with
       CSVs and the pattern model's (Gap 5: a model is read beside occupancy); `mentions`
       counts every file of that model under `R/`, the shared ones included, as it does
       now (Gap 3)
-- [ ] Every default, rule element and check name of a model is owned by a row of that
+- [x] Every default, rule element and check name of a model is owned by a row of that
       model's file, or, where the code that makes it is in a file every model shares, by
       a row of the pattern file that the model's entry names, held to that file's row
       (Scope 1: 11 of multi-scale's 29 settings are shared, and a second row for each
       would say a fact twice)
-- [ ] A model's file may reuse a pattern row's id for the same choice in its own code. The
+- [x] A model's file may reuse a pattern row's id for the same choice in its own code. The
       model's entry lists them (`pattern = c(...)`), both ways: each listed id is one of
       the pattern's `choices`, and every id the file shares with the pattern is listed
       (Gap 10, Acceptance 7)
@@ -152,8 +152,8 @@ pattern) are guards only a second model reaches, and are written in Phase 3 with
 
 ## Phase 3: multi-scale occupancy against the two books (#39)
 
-- [ ] Before building: the member re-check of Phase 1, run again
-- [ ] Read `R/pk_fit_multiscale.R`, `R/pk_sim_multiscale.R`, `R/recovery-multiscale.R`,
+- [x] Before building: the member re-check of Phase 1, run again
+- [x] Read `R/pk_fit_multiscale.R`, `R/pk_sim_multiscale.R`, `R/recovery-multiscale.R`,
       the multi-scale recovery tests, `data-raw/multiscale_samples.R` and
       `research/recovery.md`'s multi-scale section line by line, and write the starting
       list into `findings.md` before a book is opened: the 29 settings (the review's count
@@ -166,37 +166,37 @@ pattern) are guards only a second model reaches, and are written in Phase 3 with
       over each sample's count of positive replicates; `gof_skip` where replicates stop
       at a positive; four sample checks; the rule's eight elements; the hard cases;
       `goccu()` as oracle and not backend)
-- [ ] The three things #39 names are each a question of the file: a statistic blind to
+- [x] The three things #39 names are each a question of the file: a statistic blind to
       theta that differs among sites; a second start that almost never ends elsewhere; a
       state table whose rows name their own parameters
-- [ ] Find each passage in knowledge's `statistics` store (its md5 recorded; the header
+- [x] Find each passage in knowledge's `statistics` store (its md5 recorded; the header
       says so if it is no longer `75f15d9a…`), then read it on its printed page in the
       PDF. A quote only where a passage decides a row; a principle the pattern file
       already quotes is cited to that file's section, not quoted again
-- [ ] Write `research/bayesian_alignment_multiscale.md`: the header line; in brief; the
+- [x] Write `research/bayesian_alignment_multiscale.md`: the header line; in brief; the
       model's questions; "The choices" (a row for each pattern choice the model makes in
       its own code, by the pattern's id, and a row for each choice of its own); what
       should change; limits; the pages read. What the check asks of any file (review,
       Gap 6): a row that is aligned, differs or differs by design cites its page in the
       row; each book has a page cited; "What should change" is there even when empty; "The
       pages read" is last and lists only pages read for this file's rows
-- [ ] Every number to three decimals is a cell of multi-scale's or occupancy's rows of the
+- [x] Every number to three decimals is a cell of multi-scale's or occupancy's rows of the
       recovery CSVs, or is in `numbers_other` with the script that produced it named
-- [ ] Add `multiscale` to `models` with its entry: anchors, owners for all 29 settings,
+- [x] Add `multiscale` to `models` with its entry: anchors, owners for all 29 settings,
       its small fit, its `mentions` counts (`/aic/` 4, `/c.?hat/` 1, the prior's words 0,
       counted 2026-11-25), its pinned quotes and pages
-- [ ] The planted cases two models make possible, moved here from Phase 2 (review,
+- [x] The planted cases two models make possible, moved here from Phase 2 (review,
       Ordering 1): a pin of each count wrong on the second file; a setting of the second
       model no row owns; a pattern row named as owner that the pattern lacks; an id listed
       as the pattern's that it lacks; a shared id not listed; a model whose file is
       missing. The run's closing count names no failure unseen without its reason, and
       its numbers are stated in `findings.md` before it is run
-- [ ] File an issue for each `should change` row (decision 5) and name it in the row
-- [ ] Run the check for both models (PASS) and the planted defects (ALL AS EXPECTED) from
+- [x] File an issue for each `should change` row (decision 5) and name it in the row
+- [x] Run the check for both models (PASS) and the planted defects (ALL AS EXPECTED) from
       a tree as committed; commit the logs `<date>_i69_*`
-- [ ] A claim-by-evidence list in `findings.md`: every sentence of "In brief" and every
+- [x] A claim-by-evidence list in `findings.md`: every sentence of "In brief" and every
       quantified sentence of the new file against its row, page or CSV cell
-- [ ] In step: "The models" line in the pattern file, `research/README.md`'s new row,
+- [x] In step: "The models" line in the pattern file, `research/README.md`'s new row,
       `CLAUDE.md`'s paragraph (the check covers occupancy and multi-scale; a model's read
       is its own file), and #39's body
 

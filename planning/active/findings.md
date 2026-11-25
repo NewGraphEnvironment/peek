@@ -406,6 +406,13 @@ models.
 multiscale` printed PASS and "no log written: not every model in `models` was run", and left
 `data-raw/logs/` as committed.
 
+**Against Phase 2's planted-defects log,** by `/usr/bin/diff` under each head: 2 lines out,
+the two closing counts, and 20 in, the nine new cases with the FAIL lines printed for them and
+the two counts. Every case of Phase 2's log has its line and its FAIL lines unchanged. The
+logs committed are of the final files, run again after the three sentences below were
+tightened: the check at the commit before its log, the planted defects at the commit before
+theirs, each from a tree as committed.
+
 ### Claim by evidence, for `research/bayesian_alignment_multiscale.md`
 
 What the check cannot see is whether a sentence is true of its row, its page or its number.
