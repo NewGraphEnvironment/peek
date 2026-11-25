@@ -5,7 +5,7 @@ test_that("each pass says what it caught, what it could not assess, and nothing 
   skip_if_not_installed("knowledge")
   x <- read_fdis()
   row <- function(taxon, detected, count = NA_real_) {
-    data.frame(taxon = taxon, detected = as.integer(detected), count = count, stringsAsFactors = FALSE)
+    data.frame(taxon = taxon, detected = as.integer(detected), count = as.numeric(count), stringsAsFactors = FALSE)
   }
   same <- function(key, ...) expect_identical(pass_rows(x, key), do.call(rbind, list(...)), label = key)
   # BT on every pass, CT on the first, which hides WCT there
@@ -40,8 +40,13 @@ test_that("a pass is a replicate of its site visit, at the visit's UTM point", {
     c("11_600000_5500000", "11_601000_5501000", "11_602000_5502000", "5_1_1", "11_604000_5504000",
       "11_605000_5505000")
   )
+  # a point a CSV writer shortened is the same point, written in full
+  t <- fdis_tables()
+  t$sites$utm_easting[2] <- "6e5"
+  y <- read_fdis(t)
+  expect_identical(unique(y$site[y$visit %in% c("1_1_1", "2_1_1")]), "11_600000_5500000")
   # passes numbered by method, then haul: method 2 comes after both hauls of method 1
-  expect_identical(one$replicate[one$site_visit == "4_1_1"], c("1", "2", "3"))
+  expect_identical(one$replicate[one$visit == "4_1_1"], c("1", "2", "3"))
   expect_identical(one$replicate[one$KEY == "4_1_1_2_1"], "3")
   expect_identical(one$method_number[one$visit == "4_1_1"], c(1L, 1L, 2L))
   expect_identical(one$haul_or_pass[one$visit == "4_1_1"], c(1L, 2L, 1L))
@@ -94,14 +99,18 @@ test_that("taxa names the species that get rows where a code hid them", {
 test_that("a removal history and its fit read the passes as they were written", {
   skip_if_not_installed("knowledge")
   set.seed(26)
-  y <- pk_sim_removal(12, 3, n_fish = 25, p = 0.5)
+  y <- pk_sim_removal(12, 3, n_fish = 6, p = 0.5)
   expect_true(any(y == 0))
   x <- read_fdis(fdis_from_catches(y))
   h <- pk_history_build(x, taxon = "BT", visit = "replicate", count = TRUE)
   expect_identical(unname(h), unname(unclass(y)[, , drop = FALSE]) + 0L)
   expect_identical(colnames(h), c("1", "2", "3"))
   attr(y, "truth") <- NULL
-  expect_equal(pk_fit_removal(h, nsim = 0)$estimates, pk_fit_removal(y, nsim = 0)$estimates, ignore_attr = TRUE)
+  ours <- pk_fit_removal(h, nsim = 0)$estimates
+  theirs <- pk_fit_removal(y, nsim = 0)$estimates
+  # the same numbers; each site's abundance is named by its point and visit, not its row number
+  expect_identical(ours[names(ours) != "site"], theirs[names(theirs) != "site"])
+  expect_identical(ours$site[ours$parameter == "N"], rownames(h))
 })
 
 test_that("an occupancy history keeps a hidden species unknown", {

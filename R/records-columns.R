@@ -57,3 +57,10 @@ records_unit_key <- function(x) {
 records_unit_label <- function(key) {
   gsub("\002", " / ", key, fixed = TRUE)
 }
+
+# The readers: each turns one source's files on disk into the table. No reader is on a fit's
+# path, so none is in a model's list of recovery sources (`recovery_sources`, R/recovery.R),
+# and they are listed here rather than in `recovery_sources_none`: that list sits in
+# R/recovery.R, which every model's code digest reads, so adding a reader there would call for
+# every logged recovery run again. `tests/testthat/test-recovery-bundle.R` reads both lists.
+records_readers <- c("R/pk_records_fdis.R")

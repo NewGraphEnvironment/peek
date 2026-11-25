@@ -55,6 +55,29 @@ Relates to #2, #12
 - Installed knowledge: m4 0.4.41, m1 0.4.40; main 0.4.50.
 - `recovery_sources_none` lives in `R/recovery.R`, in every model's digest (decision 6).
 
+## Building the reader (Phase 2, 2026-11-25)
+
+- `knw_fdis_species()` per pass, on the hand-written fixture, gives what its documentation says:
+  CT blocks WCT; AF blocks the species it names and SLV through `char`; an SLV pass blocks BT;
+  DV alone is a BT absence with no pooling; a species caught on the pass is present, never
+  blocked. It also shows the code table blocks only for the species knowledge models: an AF pass
+  says CT and LSU absent, as it says EB and MW absent. So decision 2's gap is wider than EB and
+  MW, and the knowledge issue says so.
+- On m1's files: 90 of the 110 passes flagged `flag_effort_sentinel` have a fishing time (the
+  flag also covers a sentinel length; the largest time is 9,995 s), so effort is the time as
+  given and the flag rides as a column. Five passes have dates with a 3-digit year
+  (`200-07-17`); knowledge flags them `flag_junk_date`, and the reader gives them no `start` or
+  `end`. 53 visits flagged `flag_no_utm` still carry UTM numbers: the flag decides, not the
+  numbers.
+- The empty-pass rows were built with a length-1 `NA` beside a zero-length vector, which failed
+  on a survey where every pass caught a fish. The round-trip test found it.
+- The example found the second bug: `write.csv` wrote an easting of 600000 as `6e+05`, so the
+  site read as `11_6e+05_5500000`. readr shortens numbers too, so the UTM parts are now read as
+  numbers and written in full.
+- All five recovery digests are unchanged with the reader and `records_readers` added.
+- Machine change on m4: knowledge 0.4.41 to 0.4.50; pak also updated crate to 0.21.0, which
+  knowledge requires.
+
 ## Errors Encountered
 
 | Error | Resolution |

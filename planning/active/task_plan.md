@@ -61,16 +61,22 @@ Mechanism, decided here (one line of why each):
    - `site` is the UTM point (`zone_easting_northing`); a visit with no point is its own site,
      keyed by `site_visit`, as a fuzzed camera deployment is.
    - `visit` is `site_visit`, and `replicate` is `pass_index` as text.
-   - `start` and `end` are the pass date at UTC midnight.
+   - `start` and `end` are the pass date at UTC midnight, `NA` where knowledge flags the date
+     as junk (`flag_junk_date`, added in Phase 2: five passes carry years like 200 or 999).
+   - A UTM part is read as a number and written in full (added in Phase 2: a CSV writer can
+     shorten 600000 to `6e5`).
    - `effort` is `fishing_time_s` in `s`; a missing time gives `effort` and `effort_unit` both `NA`.
    - Rows: each fish code caught is a row with `detected` 1 and `count` = `n_caught` (`NA` for a
      sentinel); an `nfc` pass gets one no-taxon row with 0; a `no_record` pass gets one no-taxon
      row with `NA`.
    - `NA` rows: for each taxon in `taxa` that `knw_fdis_species()`, run per pass (KEY as its
      unit, `pooled = NULL`), says is `blocked` on a pass that did not catch that taxon.
-   - `taxa = NULL` means every fish code caught in the files.
+   - `taxa = NULL` means every fish code in the code table (changed in Phase 2 from "every fish
+     code caught in the files": that default gave a species never caught in the survey no `NA`
+     row where a code hid it, so its history read 0 there).
    - Extra columns: `KEY`, `method_number`, `haul_or_pass`, `fished_length_m`,
-     `fished_width_m`, `area_m2`. Multi-method visits are kept and `method_number` rides along,
+     `fished_width_m`, `area_m2`, and `flag_effort_sentinel` (added in Phase 2: the flag also
+     marks a sentinel length, while a sentinel time is already `NA`). Multi-method visits are kept and `method_number` rides along,
      since knowledge leaves which passes form one closed population to the caller.
    - DV is not pooled into BT: names stay as the source wrote them.
    - The reader ends in `pk_records_check()`.
@@ -130,15 +136,16 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 
 ## Phase 2: The reader
 
-- [ ] `R/pk_records_fdis.R`: argument checks with chk; read the four CSVs as character, then
+- [x] `R/pk_records_fdis.R`: argument checks with chk; read the four CSVs as character, then
   type them; join `sites` for the point, watershed group and year; build the unit rows and the
   catch rows.
-- [ ] `records_readers` in `R/records-columns.R`; `R/recovery.R`'s comment names it.
-- [ ] Roxygen with a runnable example from the hand-written files (wrapped in
+- [x] `records_readers` in `R/records-columns.R`; `R/recovery.R`'s comment names it.
+- [x] Roxygen with a runnable example from the hand-written files (wrapped in
   `requireNamespace("knowledge")`), simulated data only, since the site is public; the help page
   states decision 2's interim effect.
-- [ ] `DESCRIPTION` (Suggests, Remotes); `_pkgdown.yml` `records` section; `devtools::document()`;
-  `pkgdown::check_pkgdown()`.
+- [x] `DESCRIPTION` (Suggests, Remotes); `_pkgdown.yml` `records` section; `devtools::document()`;
+  `pkgdown::check_pkgdown()`. (`_pkgdown.yml` already selects
+  `starts_with("pk_records_")`, so it needed no edit.)
 
 ## Phase 3: The `NA` rows through knowledge
 
