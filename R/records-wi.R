@@ -94,12 +94,21 @@ wi_fix_fields <- c("start_date", "end_date", "placename", "longitude", "latitude
 # Stop with one message, naming the bundle.
 wi_abort <- function(...) chk::abort_chk(..., tidy = FALSE)
 
-# A bundle CSV, every field as text, an empty field `NA` and a literal "NA" text. A line with
-# fewer fields than the header (a download or unzip cut short) stops the read, where
-# read.csv's default would pad it with `NA` and read it as a row. The bundles' small tables
-# end without a newline, which read.csv warns about; only that is muffled.
+# A bundle CSV, every field as text, an empty field `NA` and a literal "NA" text. A file that
+# read.csv cannot read cleanly stops the read: a line with fewer fields than the header (a
+# download or unzip cut short, where read.csv's default pads it with `NA`), a file cut inside a
+# quoted field, a stray quote that swallows the rows after it. Each raises an error or a
+# warning, and every warning stops the read but one: the bundles' small tables end without a
+# newline, and read.csv warns of an incomplete final line, which is muffled only where the
+# file's last byte is indeed not a newline (a stray quote raises the same words).
 wi_csv_read <- function(f) {
   if (!file.exists(f)) wi_abort("The bundle has no ", basename(f), ": ", f, ".")
+  size <- file.size(f)
+  con <- file(f, "rb")
+  if (size > 1) seek(con, size - 1L)
+  last <- readBin(con, "raw", n = 1L)
+  close(con)
+  unended <- !identical(last, as.raw(10L))
   out <- tryCatch(
     withCallingHandlers(
       utils::read.csv(
@@ -107,7 +116,10 @@ wi_csv_read <- function(f) {
         stringsAsFactors = FALSE, encoding = "UTF-8", fill = FALSE
       ),
       warning = function(w) {
-        if (grepl("incomplete final line", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+        if (unended && grepl("incomplete final line", conditionMessage(w), fixed = TRUE)) {
+          invokeRestart("muffleWarning")
+        }
+        stop(conditionMessage(w), call. = FALSE)
       }
     ),
     error = function(e) e
@@ -195,8 +207,8 @@ wi_flag <- function(x, what) {
 wi_is_blank <- function(img) {
   rule <- as.integer(img$common_name %in% wi_blank_labels)
   filled <- !is.na(img$is_blank)
-  given <- suppressWarnings(as.integer(img$is_blank[filled]))
-  if (anyNA(given) || any(!given %in% 0:1)) wi_abort("images is_blank holds values other than 0 and 1.")
+  if (any(!img$is_blank[filled] %in% c("0", "1"))) wi_abort("images is_blank holds values other than 0 and 1.")
+  given <- as.integer(img$is_blank[filled])
   off <- given != rule[filled]
   if (any(off)) {
     wi_abort(
@@ -278,8 +290,10 @@ wi_fixes_read <- function(fixes) {
   if (!all(need %in% names(fixes))) {
     wi_abort("`fixes` must have the columns ", paste(need, collapse = ", "), ".")
   }
+  # as UTF-8, as the bundle is read: a data frame from read.csv() carries text of unknown
+  # encoding, which a radix sort of the place names refuses
   f <- as.data.frame(lapply(fixes[need], function(v) {
-    v <- as.character(v)
+    v <- enc2utf8(as.character(v))
     v[is.na(v)] <- ""
     v
   }), stringsAsFactors = FALSE)

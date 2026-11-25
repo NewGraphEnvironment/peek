@@ -558,3 +558,56 @@ test_that("every image of a deployment the bundle lacks is counted, blank or not
   # the puma of dx and the blank of dy
   expect_identical(wi_check(x, "rec_orphan")$n, 2)
 })
+
+test_that("a file that does not read cleanly as a CSV stops the read", {
+  # cut inside a quoted field
+  cut <- function(d) {
+    f <- file.path(d, "images.csv")
+    l <- readLines(f)
+    l[length(l)] <- paste0(sub(",[^,]*$", "", l[length(l)]), ',"seen, th')
+    writeLines(l, f)
+  }
+  expect_error(read_wi(function(x) {
+    x$images$individual_animal_notes <- "a note"
+    x
+  }, after = cut), "images.csv could not be read")
+  # a stray quote inside a field, which swallows the rows after it
+  expect_error(read_wi(after = function(d) {
+    f <- file.path(d, "images.csv")
+    l <- readLines(f)
+    i <- grep('"i4"', l, fixed = TRUE)
+    stopifnot(length(i) == 1)
+    l[i] <- sub('"i4"', '"i"4"', l[i], fixed = TRUE)
+    writeLines(l, f)
+  }), "images.csv could not be read")
+  # a small table with no newline at its end reads
+  x <- read_wi(after = function(d) {
+    f <- file.path(d, "projects.csv")
+    l <- readLines(f)
+    writeChar(paste(l, collapse = "\n"), f, eos = NULL)
+  })
+  expect_identical(wi_plain(x), wi_plain(read_wi()))
+})
+
+test_that("a filled is_blank that is not 0 or 1 stops, whatever as.integer() makes of it", {
+  expect_error(read_wi(function(x) {
+    x$images$is_blank <- ifelse(x$images$common_name %in% "Blank", "1", "0")
+    x$images$is_blank[1] <- "0.7"
+    x
+  }), "is_blank holds values other than 0 and 1")
+})
+
+test_that("a bundle with no deployments stops with a message that says so", {
+  expect_error(read_wi(function(x) {
+    x$deployments <- x$deployments[0, ]
+    x
+  }), "has no deployments")
+})
+
+test_that("a fixes data frame with text of unknown encoding reads", {
+  fx <- wi_fixes(c("d4", "placename", "P1", "\u00c1rbol", "r"))
+  fx$to <- iconv(fx$to, "UTF-8", "UTF-8")
+  Encoding(fx$to) <- "unknown"
+  x <- read_wi(fixes = fx)
+  expect_identical(unique(x$site[x$visit == "d4"]), "\u00c1rbol")
+})

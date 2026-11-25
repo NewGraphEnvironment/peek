@@ -4889,6 +4889,51 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
+    id = "wi-warning-unended", what = "the incomplete-final-line warning muffled whatever the file's last byte",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (unended && grepl(\"incomplete final line\", conditionMessage(w), fixed = TRUE)) {",
+      "if (grepl(\"incomplete final line\", conditionMessage(w), fixed = TRUE)) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-warning-passed", what = "a warning from read.csv let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "        stop(conditionMessage(w), call. = FALSE)\n",
+      "        invisible(NULL)\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-blank-text", what = "a filled is_blank checked after as.integer() truncates it",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (any(!img$is_blank[filled] %in% c(\"0\", \"1\"))) wi_abort(",
+      "if (FALSE) wi_abort("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fixes-utf8", what = "a fixes data frame's text left in an unknown encoding",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "    v <- enc2utf8(as.character(v))\n",
+      "    v <- as.character(v)\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-no-deployments", what = "a bundle with no deployments read to an unclear stop",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "  if (!nrow(dep)) wi_abort(",
+      "  if (FALSE) wi_abort("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
     id = "wi-check-close", what = "places closer than 100 m not found",
     file = "R/records-wi-checks.R",
     edits = list(c(
