@@ -1996,6 +1996,28 @@ mutations <- list(
     tests = "recovery-multiscale"
   ),
   list(
+    id = "ms-rule-detected", what = "the rule for a standard design back at its first floor on site detection",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "theta_high = 0.9, detected = 0.96,",
+        "theta_high = 0.9, detected = 0.8,"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-design-hard-weak", what = "the design with DNA in few samples given a theta that puts it inside the rule",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "plain(\"hard\", \"Many samples, DNA in few\", 60, 12, 3, 0.5, 0.15, 0.6)",
+        "plain(\"hard\", \"Many samples, DNA in few\", 60, 12, 3, 0.5, 0.3, 0.6)"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
     id = "ms-design-hard-one", what = "the design with one sample a site given two",
     file = "R/recovery-multiscale.R",
     edits = list(

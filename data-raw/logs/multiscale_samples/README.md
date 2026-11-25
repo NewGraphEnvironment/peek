@@ -1,19 +1,27 @@
 # Occupancy by the samples taken at a site
 
 Logs of what `pk_fit_multiscale()` estimates as the samples at a site go from two to five, and
-where only some sites have more than one.
+where only some sites have more than one; and, from 2026-11-25, of the grid the rule's floor on
+site detection was chosen on.
 
 - **What produced these.** `data-raw/multiscale_samples.R` builds each kind of survey as a
   recovery design (3 replicates of each sample, occupancy 0.5, detection in a replicate 0.6)
   and runs it through the package's harness, `recovery_run()`, 10,000 surveys a kind. It prints
-  a line a kind: where the survey sits against the rule for a standard design, the bias and
-  coverage of occupancy, the 5% and 95% points of its estimates, the share of fits with a
-  failed check, the site state's bias and calibration, and whether the survey meets what a
-  standard design is held to. It writes the same table to
+  the kinds as one table, wrapped over several blocks of columns: where the survey sits against
+  the rule for a standard design, the bias and coverage of the three estimates, the 5% and 95%
+  points of the estimates of occupancy, the share of fits with a failed check, the bias,
+  calibration and coverage of both unseen states, and whether the survey meets what a standard
+  design is held to, with its margin and the number nearest its line. From 2026-11-25 a kind is
+  on one of three lines: `table`, the kinds of the article's table; `grid`, a site detection
+  from 0.84 to 0.96 at 35, 40 and 60 sites with two samples a site; `context`, the same with
+  three. After the table it prints the grid as the floor's rule reads it
+  (`recovery_floor_choose()` in `R/recovery-multiscale.R`), the rule's answer, and the same
+  reading of the context line. It writes the table, the rule's facts and both readings to
   `inst/vignette-data/samples_multiscale.rds`, which the model's article reads.
-- **The questions it answers.** Whether a survey at the floors of the rule for a standard
-  design meets the bar the standard designs are held to (no recovery design sits at those
-  floors), and how much a second, a third and a fifth sample at a site buy (peek#11).
+- **The questions it answers.** How much a second, a third and a fifth sample at a site buy
+  (peek#11); whether a survey at the floors the rule for a standard design first had meets the
+  bar the standard designs are held to (it does not: peek#49); and where the floor on site
+  detection belongs, by a rule written before the grid was run (peek#68).
 - **The filename.** `yyyymmdd_multiscale_samples_occupancy.txt`: the UTC date the run started,
   the script, and the quantity it reports first. A sequence segment (`_02_`) tells the runs of
   one day apart.
@@ -37,3 +45,9 @@ are not renamed.
 
 `20261123_i14_multiscale_samples_occupancy.txt` is the run made again on the Apple M4 Max on
 peek#14's branch, which edits a file every model's recovery code rests on (`R/recovery.R`).
+
+`20261125_i68_multiscale_samples_occupancy.txt` is the run the floor was chosen on (peek#49,
+on peek#68's branch at `8429ed8`, with the rule's floor still 0.8). With two samples a site no
+value of the grid qualifies, so the rule gives its fallback, 0.96; read on three samples a
+site it gives 0.93. The bundle is from a later run, made after the floor was applied, since
+the rule is part of the code the bundle is held to.

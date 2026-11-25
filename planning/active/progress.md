@@ -56,3 +56,16 @@ mandate; the merge stays with me.
 - Found: occupancy stops short on an uncentred quadratic with every check passing (119 of 120 surveys). Held out of this pull request; an issue is owed.
 - Commits: `8ddc681`
 - Next: Phase 3.
+
+## Phase 3, 2026-11-25
+- Completed: the floor's rule and grid as code with their tests and rows; the samples script's grid, context line and full margin; the evidence run (the first launch failed at once on its workers' connection and was run again unchanged); the floor applied at 0.96, by the fallback, and `long_weak` made a hard case.
+- Commits: `8429ed8` (the rule and the script), the commit after `61d8391` (the floor applied)
+- Next: the rest of the code review, then the logged runs.
+
+## Phase 4, 2026-11-25
+- Completed: `data-raw/multiscale_shared.R`, its bundle tests and log README; its two refusals shown red by hand. The bundle is made with the logged runs.
+- Commits: `a535dde`
+
+## Phase 5, 2026-11-25 (in progress)
+- Round 1, two reviewers: six fragile findings, fixed in `61d8391`.
+

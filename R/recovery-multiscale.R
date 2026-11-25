@@ -1,9 +1,11 @@
 # The surveys multi-scale occupancy is tested on (peek#11). The numbers and the rule were
-# fixed in the plan, at its gate, before any recovery result of this code existed.
+# fixed in the plan, at its gate, before any recovery result of this code existed, but for
+# one: the floor on site detection, first 0.8, was chosen later by a rule of its own
+# (`recovery_floor_choose()`, below; peek#49).
 #
 # "Standard" is a rule, not a list, read on a survey's mean over its sites and on the
 # replicates the protocol planned: at least 35 sites; psi from 0.3 to 0.7; theta from 0.1 to
-# 0.9; a probability of at least 0.8 that the samples and replicates taken at a site detect
+# 0.9; a probability of at least 0.96 that the samples and replicates taken at a site detect
 # the species where it is; a probability of at least 0.8 that a sample's replicates show DNA
 # that is in it; and at least half the sites with two or more samples. That describes the
 # eDNA surveys peeking fits. A hard case is outside the rule; it is held to what it is
@@ -15,7 +17,7 @@
 # Each design's numbers are written once, in its `facts`. The simulator, the truth the
 # estimates are held against and the description are all built from them.
 recovery_rule_multiscale <- c(
-  sites = 35, psi_low = 0.3, psi_high = 0.7, theta_low = 0.1, theta_high = 0.9, detected = 0.8,
+  sites = 35, psi_low = 0.3, psi_high = 0.7, theta_low = 0.1, theta_high = 0.9, detected = 0.96,
   sample_detected = 0.8, resampled = 0.5
 )
 
@@ -24,7 +26,11 @@ recovery_rule_multiscale <- c(
 # design is held to (peek#49), so the floor is chosen by a rule, written with its grid at
 # peek#68's gate before the grid was run: `data-raw/multiscale_samples.R` measures the grid,
 # `recovery_floor_choose()` reads it, and tests/testthat/test-recovery-bundle.R holds
-# `recovery_rule_multiscale[["detected"]]` to the answer.
+# `recovery_rule_multiscale[["detected"]]` to the answer. The answer was 0.96, by the
+# fallback: with two samples a site no value of the grid qualifies (at 0.96 a survey of 35
+# sites misses on the coverage of the sample state, with theta at 0.86, near its ceiling). On
+# the context line, three samples a site, the same rule reads 0.93. research/recovery.md has
+# the table.
 #
 # The grid: each site detection at each number of sites, with `samples` samples at every site
 # and theta solved for the detection, the surveys' other values being the samples script's
@@ -129,7 +135,8 @@ recovery_designs_multiscale <- function() {
         )
       }
     ),
-    long_weak = plain("standard", "Many samples, DNA in few", 60, 12, 3, 0.5, 0.15, 0.6),
+    # outside the rule since its floor on site detection rose to 0.96 (peek#49): 0.84 here
+    long_weak = plain("hard", "Many samples, DNA in few", 60, 12, 3, 0.5, 0.15, 0.6),
     stop_after_positive = list(
       kind = "standard", facts = stops,
       description = paste0(

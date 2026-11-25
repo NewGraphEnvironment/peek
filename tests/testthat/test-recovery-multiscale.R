@@ -14,8 +14,8 @@ flag_share <- function(run, check) {
   out <- run$flags$share[run$flags$check == check]
   if (length(out)) out else 0
 }
-standard <- c("goby_like", "balanced", "theta_covariate", "long_weak", "stop_after_positive")
-hard <- c("one_sample", "theta_high", "low_p")
+standard <- c("goby_like", "balanced", "theta_covariate", "stop_after_positive")
+hard <- c("long_weak", "one_sample", "theta_high", "low_p")
 
 test_that("the designs are the ones the plan fixed, each marked standard or hard", {
   d <- peek:::recovery_designs("multiscale")
@@ -75,14 +75,17 @@ meets_rule <- function(design) {
 test_that("every standard design meets the rule, and every hard one breaks it", {
   expect_identical(
     peek:::recovery_rule_multiscale,
-    c(sites = 35, psi_low = 0.3, psi_high = 0.7, theta_low = 0.1, theta_high = 0.9, detected = 0.8,
+    c(sites = 35, psi_low = 0.3, psi_high = 0.7, theta_low = 0.1, theta_high = 0.9, detected = 0.96,
       sample_detected = 0.8, resampled = 0.5)
   )
   for (design in standard) {
     expect_identical(unname(meets_rule(design)), rep(TRUE, 6), info = design)
   }
   breaks <- lapply(stats::setNames(hard, hard), function(design) names(which(!meets_rule(design))))
-  # one sample a site; DNA in nearly every sample; replicates that seldom show the DNA
+  # many samples with DNA in few of them, which together give a site a positive 84% of the
+  # time, under the floor of 96% the rule has had since peek#49; one sample a site; DNA in
+  # nearly every sample; replicates that seldom show the DNA
+  expect_identical(breaks$long_weak, "detected")
   expect_identical(breaks$one_sample, c("detected", "resampled"))
   expect_identical(breaks$theta_high, "theta")
   expect_identical(breaks$low_p, c("detected", "sample_detected"))
@@ -188,6 +191,33 @@ for (design in standard) {
     expect_true(all(st$blank <= 0.01))
   })
 }
+
+test_that("many samples with DNA in few: outside the rule on site detection, and the site state runs a little high", {
+  skip_on_cran()
+  # A standard design until the rule's floor on site detection rose from 0.8 to 0.96 (peek#49):
+  # its twelve samples give a site that holds the species a positive 84% of the time. Measured
+  # on these 1,000 surveys: psi +0.007 (standard error 0.003), theta +0.001, p -0.001, coverage
+  # 0.954 or more, and no fit with a failed check.
+  r <- run_design("long_weak")
+  expect_identical(r$errors, 0L)
+  s <- r$summary
+  expect_identical(peek:::recovery_meets_bar(s), rep(TRUE, 3))
+  expect_lt(abs(s$bias[s$parameter == "psi"]), 0.015)
+  expect_lte(flag_share(r, "any"), 0.01)
+  # The site state is what sits near its line: a site with no positive is given 0.155 where the
+  # true values give 0.140, +0.015 (standard error 0.002) against the rule's 0.02, and holds
+  # the species 0.016 less often than it is given. Asserted as running high, and under 0.03.
+  site <- r$states[r$states$state == "site", ]
+  expect_gt(site$bias, 0.005)
+  expect_lt(site$bias, 0.03)
+  expect_gt(site$calibration, 0.005)
+  expect_lt(site$calibration, 0.03)
+  expect_gte(site$coverage, 0.93)
+  # and the sample state is sound: +0.0004, coverage 0.959
+  sample <- r$states[r$states$state == "sample", ]
+  expect_true(peek:::recovery_states_meet(sample))
+  expect_identical(r$states$blank, c(0, 0))
+})
 
 test_that("one sample a site: only the product of psi and theta is estimated, and the fit says so", {
   skip_on_cran()

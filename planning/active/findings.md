@@ -341,10 +341,14 @@ What else it measured:
 - **The two starts.** Today they end more than 0.001 apart in 46 of the 120 and the data's is
   kept in 21. On the QR build they end more than 1e-6 apart in 0 of the 120, and more than
   0.001 apart in 0 of 900 surveys of #11's six weak or unscaled settings (today: 1, an
-  uncentred quadratic around 10). No survey is known on which the second start matters. The
-  choice between the ends is `multiscale_keep()`, tested on its own and through the fit with
-  the function mocked. Whether a second start is kept at all is #11's gate decision, left as
-  it is, and the owner is told.
+  uncentred quadratic around 10). ~~No survey is known on which the second start matters.~~
+  **Corrected 2026-11-25T17:55Z, by the first review round:** that was read off scans that
+  were all away from a boundary. With DNA in nearly every sample the search from zero runs
+  theta to 1 and stops short, and the data's start is kept: 46 of 600 surveys with theta from
+  0.9 to 1 in the reviewer's scan (`review-round1.md`), 11 of them with no check failed. One
+  is now a test (seed 1607: 6.2 higher in log-likelihood from the data, no check failed). So
+  the second start earns its place, near theta's ceiling. The choice between the ends is
+  `multiscale_keep()`, tested on its own and on that survey.
 - **`predict()`** of `~ x + I(x^2)` against `poly(x, 2)`'s, at nine values of x, where `poly`
   fails no check: at most 2.5e-8 apart in the estimate and 3.7e-8 in a bound on the QR build,
   with the same rows blank in 101 of 101. Today: up to 0.23 apart, the same rows blank in 71.
@@ -594,7 +598,130 @@ relation within 2.2e-7 against 1e-5 and 1e-4.
 ends, ten on the form, and the three on the data's start, whose file changed around them).
 Phase 1's four at `803a1e9`: 4 of 4.
 
+## Phase 3: the floor on site detection, measured (2026-11-25)
+
+The evidence run of `data-raw/multiscale_samples.R`, 10,000 surveys a kind, in a clean clone of
+the branch at `8429ed8` on the Apple M4 Max, 17:27Z to 18:05Z (37 minutes, with two reviewers
+running tests beside it). Log: `data-raw/logs/multiscale_samples/20261125_i68_*`. The rule's
+floor in the package was still 0.8 when it ran.
+
+```
+the floor on site detection, by the rule: 2 samples a site, a margin of 2 Monte Carlo errors
+ detection sites meets  margin inside
+      0.84    35 FALSE -19.468  FALSE
+      0.84    40 FALSE -17.713  FALSE
+      0.84    60 FALSE  -9.434  FALSE
+      0.87    35 FALSE -15.452  FALSE
+      0.87    40 FALSE -14.071  FALSE
+      0.87    60 FALSE  -4.365  FALSE
+      0.90    35 FALSE -10.840  FALSE
+      0.90    40 FALSE  -9.363  FALSE
+      0.90    60  TRUE   2.083   TRUE
+      0.93    35 FALSE  -4.090  FALSE
+      0.93    40 FALSE  -0.771  FALSE
+      0.93    60  TRUE  10.172   TRUE
+      0.96    35 FALSE  -2.991  FALSE
+      0.96    40  TRUE   0.788  FALSE
+      0.96    60  TRUE  13.135   TRUE
+floor 0.96, by the fallback: no value of the grid qualifies
+
+the same rule read on 3 samples a site, which sets nothing
+ detection sites meets  margin inside
+      0.84    35 FALSE -16.094  FALSE
+      0.84    40 FALSE -14.475  FALSE
+      0.84    60 FALSE  -2.938  FALSE
+      0.87    35 FALSE -11.776  FALSE
+      0.87    40 FALSE  -9.473  FALSE
+      0.87    60  TRUE   0.676  FALSE
+      0.90    35 FALSE  -6.621  FALSE
+      0.90    40 FALSE  -2.573  FALSE
+      0.90    60  TRUE   7.175   TRUE
+      0.93    35  TRUE   3.331   TRUE
+      0.93    40  TRUE   5.866   TRUE
+      0.93    60  TRUE  16.735   TRUE
+      0.96    35  TRUE  17.258   TRUE
+      0.96    40  TRUE  18.638   TRUE
+      0.96    60  TRUE  24.184   TRUE
+floor 0.93
+the rule's floor in the package as it ran: 0.8
+```
+
+**The rule's answer: 0.96, by the fallback.** No value of the gate's grid qualifies with two
+samples a site. Up to 0.93 a survey of 35 or 40 sites misses on the site state (its bias or its
+calibration, 0.020 to 0.055 against 0.02). At 0.96, where theta is 0.855:
+
+| sites | meets | margin | the number nearest its line |
+|---|---|---|---|
+| 35 | no | -3.0 | the sample state's coverage, 0.891 against 0.90; theta's is 0.896 |
+| 40 | yes | +0.8 | the sample state's coverage, 0.902 |
+| 60 | yes | +13.1 | the sample state's coverage, 0.931 |
+
+At 35 and 40 sites 7.0% and 5.9% of fits fail a check there (theta at its boundary), and those
+fits report no interval. So at the floor the rule now has, a survey of two samples a site and
+35 sites still misses what a standard design is held to, on coverage, and one of 40 sites
+meets it narrowly. That is the gate's own fallback, followed as written: "If no grid value
+qualifies, the floor goes to 0.96 and the owner is told."
+
+**What was not taken.** Read on three samples a site the same rule gives **0.93**, with room:
+margins of 3.3, 5.9 and 16.7 Monte Carlo errors at 35, 40 and 60 sites, and 17 or more at 0.96.
+A rule that asked for three samples at a site and a site detection of 0.93 would name only
+surveys measured to meet the bars with room on this grid. The gate kept the rule's form (one
+number, half the sites sampled twice or more), so that is for the owner, and is not done here.
+
+**A correction to the plan review.** `review-plan.md` says the rule read on three samples a
+site "also gives 0.96". That was the probe at 2,000 surveys, where 0.93 at 35 sites had a
+margin of 0.7. At 10,000 it is 3.3, and the reading is 0.93.
+
+**Applied.** `recovery_rule_multiscale[["detected"]]` is 0.96. `long_weak` (60 sites, 12
+samples, theta 0.15: a site detection of 0.836) is outside the rule and is a hard case. On its
+live run of 1,000 surveys (seed 20261115) it meets the bars: psi +0.0074 (Monte Carlo error
+0.0026), theta +0.0008, p -0.0014, coverage 0.954 to 0.966, no fit with a failed check; the
+site state +0.0155 (0.0023) with calibration +0.0164 (0.0030) and coverage 0.968; the sample
+state +0.0004. Its test asserts the estimates meet the bar and the site state runs high and
+under 0.03 (6 errors from the measurement on each side), not that the site state meets its
+rule, which it does by 2 errors. The other four standard designs stay inside the rule (the
+test reads each against it).
+
+The dry run of the script at 200 surveys a kind in a scratch clone took 33 seconds and showed
+the table and both readings whole before the long run. The ten rows on the rule: 10 of 10
+noticed by id at `8429ed8`, about 2 seconds each.
+
+## Phase 4: the script for sites that share water (2026-11-25)
+
+`data-raw/multiscale_shared.R`, tried at 300 surveys a kind in a scratch clone (6 seconds):
+with the states of a pair correlated at 0, 0.25, 0.5, 0.75 and 1 the coverage of occupancy was
+0.950, 0.940, 0.893, 0.893 and 0.870 with its bias within 0.007; with DNA carried at 0.25, 0.5
+and 1 of theta occupancy averaged 0.570, 0.604 and 0.619 where the species is at 0.5, and 12%,
+17% and 20% of the sites with a positive did not hold the species. Those are 300 surveys: the
+numbers the article quotes are the logged run's.
+
+Shown red by hand in that clone: with `# touched` appended to `R/utils.R` the script stops
+with "commit the changes to R, DESCRIPTION, NAMESPACE, data, data-raw/multiscale_shared.R
+first"; with the upper site drawn at psi + 0.2 it stops with "the control, pairs with
+independent states and no carried DNA, misses what a standard design is held to".
+
+## The first review round (2026-11-25)
+
+Two reviewers at `a535dde`, 17:29Z to 17:53Z (`review-round1.md`, `review-round1b.md`). No
+bug; six fragile findings, each reproduced or planted before it was fixed in `61d8391`:
+
+- the sentence that no survey has the two starts end apart was false (a survey with theta
+  near 1 is now a test);
+- the rows each design's form is scaled by had no test (the Hessian test's survey is now
+  sparse, with a covariate on each part, and two rows plant the defect);
+- the help said units never change the fit (true with an intercept; three kinds of formula
+  are searched as written, and the help names them);
+- "meets exactly where the margin is positive" was strict in both scripts and both bundle
+  tests where the bar reads at or inside its line;
+- `qr()`'s tolerance takes a covariate whose spread is a tiny share of its distance from zero,
+  with its square, as dependent columns (now in the help; the fit fails loudly there);
+- the samples log README described the script as it was (rewritten with the evidence log).
+
+Rows run by id after the fixes: 8 of 8 noticed, `ms-one-start` and `ms-keep-ignored` now by the
+fit of a real survey.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `Cluster setup failed. 14 of 14 workers failed to connect.` from `parallel::makeCluster()` at the start of the evidence run of `data-raw/multiscale_samples.R` (2026-11-25T17:22Z, four minutes in, nothing measured) | Not explained: the same command connected 14 workers a minute later, in the foreground and in the background. Run again unchanged, it ran. For the side-by-side runs each script that makes workers gets a port of its own (`R_PARALLEL_PORT`), so two cannot take one, and each log is read for this line before the wait. |
