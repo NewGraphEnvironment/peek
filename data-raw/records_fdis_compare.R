@@ -223,9 +223,17 @@ explain(length(setdiff(ours_hidden, theirs_hidden)) + length(setdiff(theirs_kept
 
 # ---- 5. a removal history from the group ------------------------------------------------------
 cat("\n== 5. into a removal history\n")
-multi <- x[x$visit %in% unique(x$visit[x$replicate == "3"]) & x$method_number %in% 1, ]
+# passes are numbered across a visit's methods, so a visit is chosen by its count of method-1 passes,
+# not by holding a pass numbered 3: some visits record each pass under its own method number
+one <- x[!duplicated(x$KEY) & x$method_number %in% 1, ]
+n_m1 <- table(one$visit)
+third <- names(n_m1)[n_m1 >= 3]
+spread <- tapply(x$method_number[!duplicated(x$KEY)], x$visit[!duplicated(x$KEY)],
+                 function(m) length(m) >= 3 && !anyNA(m) && !anyDuplicated(m))
+cat("site visits with three or more passes, each under its own method number:", sum(spread), "\n")
+multi <- x[x$visit %in% third & x$method_number %in% 1, ]
 h <- pk_history_build(multi, taxon = "BT", visit = "replicate", count = TRUE)
-cat("site visits with a third pass of method 1:", nrow(h), "; with a catch known on every pass:",
+cat("site visits with three or more passes of method 1:", nrow(h), "; with a BT catch known on its first three:",
     sum(stats::complete.cases(h[, 1:3])), "\n")
 
 cat("\n== differences with no cause:", if (length(unexplained)) "" else "none", "\n")
