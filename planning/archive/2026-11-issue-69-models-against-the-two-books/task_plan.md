@@ -214,7 +214,7 @@ pattern) are guards only a second model reaches, and are written in Phase 3 with
       no lint the files did not have on `origin/main`
 - [x] `git fetch` and merge `origin/main` if it moved; re-run the check and the planted
       defects if the merge touched a file a row cites
-- [ ] `/planning-archive`, then `/gh-pr-push`
+- [x] `/planning-archive`, then `/gh-pr-push`
 
 ## How Phase 4 went, against its boxes
 
@@ -245,8 +245,8 @@ changed a file either reads (`a116249` and the commit after it).
 
 - [ ] Tests pass (CI's `R-CMD-check` on the pull request; nothing under `R/` or `tests/` moves)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
