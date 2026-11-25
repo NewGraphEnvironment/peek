@@ -571,15 +571,20 @@ test_that("a file that does not read cleanly as a CSV stops the read", {
     x$images$individual_animal_notes <- "a note"
     x
   }, after = cut), "images.csv could not be read")
-  # a stray quote inside a field, which swallows the rows after it
-  expect_error(read_wi(after = function(d) {
+  # a stray quote in an unquoted field, which swallows the rows after it: read.csv's only word
+  # of it is that the final line is incomplete, though the file ends in a newline
+  stray <- function(d) {
     f <- file.path(d, "images.csv")
     l <- readLines(f)
-    i <- grep('"i4"', l, fixed = TRUE)
+    i <- grep('"IMGX4.JPG"', l, fixed = TRUE)
     stopifnot(length(i) == 1)
-    l[i] <- sub('"i4"', '"i"4"', l[i], fixed = TRUE)
+    l[i] <- sub('"IMGX4.JPG"', 'IMG"4.JPG', l[i], fixed = TRUE)
     writeLines(l, f)
-  }), "images.csv could not be read")
+  }
+  expect_error(read_wi(function(x) {
+    x$images$filename[x$images$image_id == "i4"] <- "IMGX4.JPG"
+    x
+  }, after = stray), "images.csv could not be read")
   # a small table with no newline at its end reads
   x <- read_wi(after = function(d) {
     f <- file.path(d, "projects.csv")
@@ -604,10 +609,12 @@ test_that("a bundle with no deployments stops with a message that says so", {
   }), "has no deployments")
 })
 
-test_that("a fixes data frame with text of unknown encoding reads", {
-  fx <- wi_fixes(c("d4", "placename", "P1", "\u00c1rbol", "r"))
-  fx$to <- iconv(fx$to, "UTF-8", "UTF-8")
-  Encoding(fx$to) <- "unknown"
+test_that("a fixes data frame read by base read.csv(), with text of unknown encoding, reads", {
+  # the place that sorts first is the one a radix sort checks, so P1's two deployments move
+  f <- tempfile(fileext = ".csv")
+  writeLines(c("deployment_id,field,from,to,reason", "d1,placename,P1,\u00c1rbol,r", "d4,placename,P1,\u00c1rbol,r"),
+             f, useBytes = TRUE)
+  fx <- utils::read.csv(f, colClasses = "character")
   x <- read_wi(fixes = fx)
-  expect_identical(unique(x$site[x$visit == "d4"]), "\u00c1rbol")
+  expect_identical(unique(x$site[x$visit %in% c("d1", "d4")]), "\u00c1rbol")
 })
