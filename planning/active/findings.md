@@ -113,6 +113,31 @@ ended 17.8 min before the run did. So 4 workers gave the whole table 1.9 times, 
 gate's estimate of 75 min assumed a row runs as fast beside three others as alone. The serial
 run at the same commit, on the same machine, measures the slowdown row by row.
 
+## Phase 4: the serial reference, and the comparison (2026-11-25)
+
+`main`'s script (`git show origin/main:data-raw/recovery_mutate.R`, `mutations` digest
+`138d19df644888db936894a47dcca36d`, 537 rows, the same as the branch's) run in the same clone at
+`06c5ff5` after the side-by-side run: started 21:33:30Z, finished 02:02:02Z, exit 0. No mutation
+17.9 min (436 tests, 0 failed, 1 skipped as expected), rows 250.7 min, whole 268.5 min. 537 of
+537 noticed; 422 of 436 turned red, the same 14 under none. md5 `85de000d9c99f989cded3968b4f62382`
+at both ends. `data-raw/recovery_mutate-compare.R` on the two logs: SAME, exit 0, saved as
+`20261124_i63_recovery_mutate-compare_workers4-serial.txt`. Both logs name `06c5ff5`.
+
+Time, same commit and machine: 130.5 min against 268.5 (2.06 times), rows 112.4 against 250.7
+(2.23 times). Row seconds side by side 448.5 min against 250.7 serial: 1.79 times as long. The 52
+rows over 60 s serial (84% of serial row time): median 1.66 times, 1.19 to 3.06. The other rows
+74.0 min against 39.1. Longest row serial `ovl-series-half` 484 s; side by side
+`ovl-interval-unmoved` 827 s. The serial run's rows were a median 5% slower than #14's (another
+session's test suite held one core for part of it).
+
+The 14 tests no row turned red are each a kind `research/recovery.md` gives a reason for (how
+a fit prints 2, the naming scheme 2, DESCRIPTION's tagline 1, eight same-seed tests, `goccu()`
+at 23 samples, skipped), so `research/public.md`'s "Every guard shown red" row is met by the
+serial log, a full run at a named commit after #14 merged.
+
+One line of `data-raw/recovery_mutate.R` (the restore check) was wrapped after the runs for
+lintr's 120 characters; no behaviour changed, and the logs name `06c5ff5`, where they ran.
+
 ## Errors Encountered
 
 | Error | Resolution |

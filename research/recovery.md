@@ -10,7 +10,7 @@ three earlier models' rows identical in every column and activity overlap's adde
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
 #23 (a penalised fit); #11 (multi-scale occupancy); #12 (removal); #13 (activity overlap, an
-estimate with no model behind it; #55 for the step from records to its times of day); #14 (richness and sample coverage, wrapping iNEXT; #59 for the step from records to its matrix); #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
+estimate with no model behind it; #55 for the step from records to its times of day); #14 (richness and sample coverage, wrapping iNEXT; #59 for the step from records to its matrix); #63 (the mutation table's rows side by side, and the whole table run twice at `06c5ff5` on 2026-11-24); #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
 between two); #40 (a search that stops short) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
 `recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
@@ -1930,6 +1930,22 @@ bundles' code digests, so that row is read by its `red:` lines, which must name 
 #35's first row is. And nothing changed the
 resamples of the range run's smaller measurement, which a test holds to iNEXT's default; a new
 row does (`rich-range-theirs-resamples`). Run by id at `51552a4`, both turn their test red.
+
+After #14 merged, #63 ran the whole table twice at `06c5ff5` on 2026-11-24, on the Apple M4 Max:
+with its rows side by side at 4 workers, then with `main`'s serial script, copied out of the
+tree and run on the same commit. Both noticed all 537 defects, and in both 422 of the suite's
+436 tests turned red. The 14 that did not are the fourteen kinds above, and no other. The two
+logs agree row by row in every verdict, count and red test
+(`data-raw/logs/recovery_run/20261124_i63_recovery_mutate_workers4.txt`,
+`20261124_i63_recovery_mutate_serial.txt`, and `data-raw/recovery_mutate-compare.R`'s output,
+`20261124_i63_recovery_mutate-compare_workers4-serial.txt`). Side by side the table took 2 hours
+11 minutes against 4 hours 29 minutes one row after another: 18 minutes each for the run with no
+mutation, then 112 minutes of rows against 251. That is 2.1 times as fast with 4 workers, not 4,
+because a row runs slower beside three others than alone, on cores that are otherwise idle:
+1.79 times as long over all the rows, a median 1.66 times (1.19 to 3.06) for the 52 rows that
+take over a minute alone, which are 84% of the time. The rows that take longest start first,
+and they packed the four workers: the rows' seconds over 4 come to 112.1 minutes against the
+112.4 the rows took.
 
 ## What this does not show
 

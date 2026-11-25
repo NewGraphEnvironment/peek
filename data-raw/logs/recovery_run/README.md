@@ -113,3 +113,5 @@ run on the same commit and machine after it, as the reference: the segment names
 or `serial`, where a model's log names the model. `data-raw/recovery_mutate-compare.R` holds
 two such logs to the same result in every row, leaving out what only the timing changes;
 it refuses a log that stopped before its closing lines.
+`20261124_i63_recovery_mutate-compare_workers4-serial.txt` is its output on those two: the same
+in every row.

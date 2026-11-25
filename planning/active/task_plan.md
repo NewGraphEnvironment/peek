@@ -88,27 +88,27 @@ row is 7.4 min, which sets the floor. Add the 17.5-min no-mutation run.
 
 - [x] `/code-check branch`, then merge `origin/main` (before the long runs, as `CLAUDE.md` says).
       Clean after 3 rounds (round 1: two findings, fixed; rounds 2 and 3 clean); `main` had not moved.
-- [ ] Push. On the M4 Max, in a fresh clone under `/tmp` at the tip:
+- [x] Push. On the M4 Max, in a fresh clone under `/tmp` at the tip:
   - the parallel run at the default of 4 workers →
     `data-raw/logs/recovery_run/<date>_i63_recovery_mutate_workers4.txt`;
   - then `main`'s script, copied out, at the same commit →
     `<date>_i63_recovery_mutate_serial.txt`.
   Before the serial run, check the copied script's `mutations` list against the branch's by
   `digest`.
-- [ ] Copy both logs back with checksums, run the comparison, and commit the logs with its
+- [x] Copy both logs back with checksums, run the comparison, and commit the logs with its
       output.
 
 ## Phase 5: What the repo says about the table
 
-- [ ] `research/recovery.md`, "Each guard shown red": how the table runs now, the timing at 4
+- [x] `research/recovery.md`, "Each guard shown red": how the table runs now, the timing at 4
       workers against the serial run's, and the row-by-row result.
-- [ ] `CLAUDE.md`: the timing in "What peek#11 added" (211 min at 338 rows) and the instruction
+- [x] `CLAUDE.md`: the timing in "What peek#11 added" (211 min at 338 rows) and the instruction
       to run the table: give `--workers` and the new time.
-- [ ] `data-raw/logs/recovery_run/README.md`: the `_workers<N>` and `_serial` segments, and the
+- [x] `data-raw/logs/recovery_run/README.md`: the `_workers<N>` and `_serial` segments, and the
       comparison script.
-- [ ] (After the plan review) `research/public.md`, "Every guard shown red": the serial run is one
+- [x] (After the plan review) `research/public.md`, "Every guard shown red": the serial run is one
       full run at a named commit after #14 merged; record it there with its result.
-- [ ] (After the plan review) say where the new log's stamps are each row's finish time.
+- [x] (After the plan review) say where the new log's stamps are each row's finish time.
 
 ## Owed at the end (reported, done after merge)
 
@@ -116,9 +116,9 @@ row is 7.4 min, which sets the floor. Add the 17.5-min no-mutation run.
 
 ## Validation
 
-- [ ] Tests pass (the suite is unchanged; the no-mutation run in Phase 4 is the full suite)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (the suite is unchanged; the no-mutation run in Phase 4 is the full suite)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 The proof is the Phase 4 comparison: every row's verdict, counts and red tests, and the
