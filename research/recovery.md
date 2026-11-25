@@ -6,25 +6,25 @@ as it was; both models' made again on 2026-11-21, on #11's branch with #21 merge
 group of cells changed (multi-scale occupancy's goodness of fit under a stopping rule); all three made on
 2026-11-22 at #12's `524ae86`, on the same machine, occupancy's and multi-scale's rows identical in every
 earlier column and removal's added; all four made the same day at #13's `413bfde`, on the same machine, the
-three earlier models' rows identical in every column and activity overlap's added; all five made on 2026-11-23 at #14's `050c61d`, on the same machine, the four earlier models' rows identical in every column they had and richness's added · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+three earlier models' rows identical in every column and activity overlap's added; all five made on 2026-11-23 at #14's `050c61d`, on the same machine, the four earlier models' rows identical in every column they had and richness's added; all five made on 2026-11-25 at #68's `867fa09`, on the same machine, with occupancy's, removal's, activity overlap's and richness's rows identical in every column and multi-scale's changed in one cell, the kind of `long_weak` · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
 #23 (a penalised fit); #11 (multi-scale occupancy); #12 (removal); #13 (activity overlap, an
 estimate with no model behind it; #55 for the step from records to its times of day); #14 (richness and sample coverage, wrapping iNEXT; #59 for the step from records to its matrix); #63 (the mutation table's rows side by side, and the whole table run twice at `06c5ff5` on 2026-11-24); #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
-between two); #40 (a search that stops short) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
+between two); #40 (a search that stops short: fixed for multi-scale occupancy in #68, and #85 for occupancy); #68 (with #40: one check of a formula's terms, #44; the rule's floor on site detection, #49, and #86 for its range of psi; sites that share water, #50) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
 `recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
 `recovery_penalised.csv`; the tables
 below, bar the boundary rule's, which is typed from #19's probes, are written from those by
 `data-raw/recovery_tables.R`, and one, of where the logged run was made, from the
 run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line each and compares two machines';
-`data-raw/multiscale_time.R` for fit times; `data-raw/multiscale_samples.R` for surveys at the rule's floors;
+`data-raw/multiscale_time.R` for fit times; `data-raw/multiscale_samples.R` for surveys at the rule's floors and the grid its floor on site detection was chosen on; `data-raw/multiscale_shared.R` for sites that share water;
 `data-raw/overlap_smoothing.R` and `data-raw/overlap_interval.R`, which write `recovery_smoothing.csv` and
 `recovery_interval.csv`, for the smoothing, the detections floor and the interval of activity overlap;
 `data-raw/richness_range.R`, which writes `recovery_range.csv` and `recovery_range_theirs.csv`, for the range of sizes richness is held to and for what iNEXT's own two intervals do
 · **Log:**
 `data-raw/logs/recovery_run/*_occupancy*.txt`, `*_multiscale.txt`, `*_removal.txt`, `*_overlap.txt`, `*_richness.txt`,
-`data-raw/logs/multiscale_time/`, `data-raw/logs/multiscale_samples/`, `data-raw/logs/overlap_smoothing/`,
+`data-raw/logs/multiscale_time/`, `data-raw/logs/multiscale_samples/`, `data-raw/logs/multiscale_shared/`, `data-raw/logs/overlap_smoothing/`,
 `data-raw/logs/overlap_interval/`, `data-raw/logs/richness_range/` · **Status:** occupancy, multi-scale occupancy, removal, activity overlap
 and richness measured and inside the bar on every standard design.
 
@@ -813,9 +813,14 @@ Where both ran, the coefficients agreed to 4.8e-4 or better and the log-likeliho
 The rule for a standard design, written in #11's plan before any result
 (`recovery_rule_multiscale`), read on a survey's mean over its sites and on the replicates the
 protocol planned: at least 35 sites; psi from 0.3 to 0.7; theta from 0.1 to 0.9; a probability
-of at least 0.8 that the samples and replicates taken at a site detect the species where it is;
+of at least 0.96 that the samples and replicates taken at a site detect the species where it is;
 at least 0.8 that a sample's replicates show DNA that is in it; and at least half the sites
 with two or more samples.
+
+One number of it is not from #11's plan. The floor on site detection was 0.8 there, and #68
+raised it to 0.96 by a rule of its own ("The floor on site detection", below). That put
+`long_weak`, at 0.84, outside the rule: it is a hard case from #68 on, with every number it
+had as a standard design.
 
 The logged run every table in this section is from, as its bundle records it:
 
@@ -900,9 +905,9 @@ The checks a fit failed, by design:
 
 ### Inside the range
 
-Every quantity on every standard design meets the bar. The largest bias is +0.008 (occupancy
-on `long_weak`) and the lowest coverage 0.943, and no fit on a standard design failed a check
-among the ten run (eleven with the covariate).
+Every quantity on every standard design meets the bar. The largest bias is +0.004 (theta on
+`stop_after_positive`) and the lowest coverage 0.943, and no fit on a standard design failed a
+check among the ten run (eleven with the covariate).
 
 `stop_after_positive` runs a sample's replicates only to its first positive. What is skipped
 depends only on what earlier replicates showed, so the likelihood of what was run is the
@@ -912,6 +917,12 @@ measured in #18's review.
 
 ### Outside it
 
+- **`long_weak`.** Twelve samples a site with theta 0.15 give a site detection of 0.836, under
+  the rule's 0.96 (#49). It meets the bar all the same: psi +0.008, theta +0.000, p -0.001,
+  coverage 0.959 or more, and no fit with a failed check. What sits near its line is its site
+  state, below. Its test asserts that the estimates meet the bar and that the site state runs
+  high and under 0.03, as its 1,000 live surveys measure (+0.015, Monte Carlo error 0.002),
+  not that the state meets its rule.
 - **`one_sample`.** With one sample a site the data hold how often a site shows a positive,
   which is psi times theta, and nothing that separates the two. The product is recovered
   (-0.000, Monte Carlo error 0.002). The split is where the search happened to stop: the
@@ -963,12 +974,14 @@ least 0.90, over a survey's units with no positive.
 | `low_p` | hard | sample | 0.209 | +0.050 | 0.003 | 0.753 | +0.050 | 0.003 | 0.218 | no |
 <!-- end table -->
 
-Every standard design meets the rule for both states. `long_weak`'s site state is the narrow
-one: +0.0175 (Monte Carlo error 0.0017), with a calibration of +0.0171 (0.0021), against 0.02.
-The plan review's probe had put it at about +0.019 and a miss at three or four seeds in ten.
-The design was fixed at the gate and was not moved; it is inside the rule at the logged seed
-by about one and a half standard errors, and occupancy's `long_weak` sits in the same place
-(+0.017). A run at another seed may read it over.
+Every standard design meets the rule for both states, none nearer than +0.004 (the site state
+of `balanced`). `long_weak`'s site state is the narrow one, as it was while the design was
+standard: +0.0175 (Monte Carlo error 0.0017), with a calibration of +0.0171 (0.0021), against
+0.02. #11's plan review had put it at about +0.019 and a miss at three or four seeds in ten.
+It is inside the states' rule at the logged seed by about one and a half standard errors, and
+occupancy's `long_weak` sits in the same place (+0.017). A run at another seed may read it
+over, and since #68 that would refuse nothing: the design is outside the rule on site
+detection, and a hard case is logged for what it shows.
 
 **A state table names its parameters row by row.** An empty sample beside a positive one is
 computed from theta and p only, so it keeps its interval when occupancy alone is at a
@@ -1039,49 +1052,167 @@ does. How often the kept fit came from the data:
 | `stop_after_positive` | 2000 | 0.000 |
 <!-- end table -->
 
-With this likelihood the second start almost never ends anywhere else: 0 of 2,000 on every
-standard design, 0 of 400 `theta_high` surveys, 0 of 150 on each of five weak or unscaled
-designs tried by hand, and 1 of 150 with an uncentred quadratic on a covariate around 10. It is
-kept because the gate chose it and it costs one more search.
+On the designs the second start never ends anywhere else: 0 of 2,000 on every standard design,
+0 of 400 `theta_high` surveys and 0 of 150 on each of five weak or unscaled designs tried by
+hand for #11. It is kept because the gate chose it, and because of what follows.
 
-It matters where the search stops short from either start. With `psi ~ x + I(x^2)` and x drawn
-around 30, of 120 surveys the data's start ended more than 0.001 ahead in 21 and the start of
-zeros in 25, by up to 0.24 and 0.35 in log-likelihood. The rule keeps the better end; it does
-not find the top. The checks say so: the kept fit fails the Hessian check and has a standard
-error it could not compute in 120 of the 120, and the optimiser's own check in 17. With the
-covariate centred, or written `poly(x, 2)`, 6 of 60 fits fail a check, each on a fitted
-occupancy that is stuck. Two of the surveys are a test, and what to do for a covariate far from zero is
-#40. Measured by hand on 2026-11-18; the code is in #11's findings, archived under
-`planning/archive/`.
+**It matters where theta is near 1.** From zero the search runs theta to 1 and stops there
+without converging, and the search from the data ends higher. In a scan for #68's first
+review, 80 sites, 4 samples and 3 replicates with theta from 0.9 to 1 (24 settings of theta,
+psi and p, 25 surveys each), the data's start ended more than 0.001 ahead and was kept in 46
+of 600 surveys, 11 of them fits with no failed check; the start of zeros was more than 0.001
+ahead in 86. One of the 46 is a test: 6.2 in log-likelihood, theta 0.98 from the data against
+a search stopped at 1, and no check failed. `theta_high`, at 0.97 with 40 sites and 5
+samples, is not such a design. The scan is in #68's archive (`review-round1.md`).
 
-An earlier draft of this paragraph, and #40 as first filed, said these fits passed every check.
-That was assumed, not measured; the fourth review round ran the checks and found it false.
+**It used to matter on an uncentred polynomial, and no longer does (#40).** With
+`psi ~ x + I(x^2)` and x drawn around 30, the search on the design as written stopped short of
+the top from either start, at a different place from each. Of 120 surveys the data's start
+ended more than 0.001 ahead in 21 and the start of zeros in 25, by up to 0.24 and 0.35 in
+log-likelihood, and the kept fit failed the Hessian check, with a standard error it could not
+compute, in all 120. An earlier draft of this paragraph, and #40 as first filed, said these
+fits passed every check. That was assumed, not measured; #11's fourth review round ran the
+checks and found it false.
+
+The fit now searches each design of two or more columns on an orthogonal form of its columns
+(`design_search()` in `R/pk_fit_multiscale.R`): Q of the design's QR decomposition over its
+rows with data, scaled so that each column has a mean square of 1. The coefficients and their
+covariance are carried back to the design as written, so `fit$coefficients`, `fit$vcov`,
+`predict()` and the states are of the formula the reader wrote. The scale is not 1 because
+the Hessian check's limit is an absolute 1e-6: on this form an intercept is the column of ones
+it was, and the Hessian a fit keeps, the search's, has its eigenvalues on the scale they have
+for a fit with no covariate. Measured on the same 120 surveys (2026-11-25, #68's archive,
+`findings.md`, "Phase 2"):
+
+- the fit of `x + I(x^2)` is within 8.8e-9 of the log-likelihood a search on `poly(x, 2)`'s
+  own columns reaches, in all 120; the gate's rule asked for 1e-6 wherever `poly`'s fit fails
+  no check, which is 101 of them;
+- the two starts end within 1e-6 of each other in all 120, and in all 900 surveys of #11's
+  six weak or unscaled settings they end within 0.001;
+- 19 fits fail a check, the same 19 as with `poly(x, 2)`, none of them on the Hessian, a
+  standard error or the optimiser;
+- `predict()` from the two formulas agrees to 2.5e-8.
+
+A design of one column is searched as written, so a fit with no covariate is the fit it was,
+to the last bit. The logged run shows it: seven of the eight designs have no covariate and
+came back identical in every number, and `theta_covariate` moved by at most 1.2e-8.
+
+Three kinds of formula are still searched as written, and `?pk_fit_multiscale` names them: one
+column with no intercept, where the covariate's units do matter; terms that repeat one
+another; and a covariate whose spread is a tiny share of its distance from zero, beside its
+square, which are one column to `qr()`'s tolerance of 1e-7 (x around 10,000 with a standard
+deviation of 1 is such; around 3,000 it is not). The last two fail the Hessian check.
+
+`pk_fit_occupancy()` is not changed, and has the defect quietly. On 120 surveys of its own with
+the same covariate (150 sites, 5 visits, p 0.4), `psi ~ x + I(x^2)` ends lower in
+log-likelihood than `poly(x, 2)` by more than 0.001 in 119, by up to 5.96, and fails a check
+in 17. In the 89 where neither fit fails a check it is short in all 89 (median 0.38), and its
+fitted occupancy at x of 29, 30 or 31 differs from `poly`'s by more than 0.02 in 62. Its help
+says to centre a covariate before squaring it; the search is #85.
+
+### The floor on site detection
+
+The rule's floor on site detection was 0.8 when #11's plan wrote it. No standard design sat
+there, and `data-raw/multiscale_samples.R` then measured surveys that did, 10,000 each, with 3
+replicates, psi 0.5 and p 0.6 (#43; `data-raw/logs/multiscale_samples/20261120_04_*`). Four
+sat at 0.808: two samples a site with theta 0.6 at 35, 40 and 60 sites, and five samples with
+theta 0.3 at 40 sites. **None met what a standard design is held to.** The bias of psi was
++0.0354, +0.0318, +0.0203 and +0.0199 (Monte Carlo error 0.0015, 0.0014, 0.0011 and 0.0012),
+and the site state's +0.069, +0.060, +0.040 and +0.041 against its rule's 0.02. Three samples
+a site with theta 0.6 at 40 sites, a site detection of 0.916, met it by 1.4 errors. So the
+floor was below where the bar holds, which is #49.
+
+**The rule that chose the new floor** was written at #68's gate before its grid was run, and
+is code (`recovery_floor_multiscale`, `recovery_floor_choose()` in `R/recovery-multiscale.R`).
+The grid: a site detection of 0.84, 0.87, 0.90, 0.93 and 0.96 at 35, 40 and 60 sites, with two
+samples a site and theta solved for each. The floor is the lowest value at which every kind at
+it and at every larger value meets what a standard design is held to with a margin of at least
+2 Monte Carlo errors, at every number of sites; where no value qualifies, 0.96. The margin is
+of the number nearest its line among all the verdict reads: the bias and the coverage of psi,
+theta and p, and the bias, calibration and coverage of both states. Until #68 it left
+coverage out, which was far from its line in every kind then measured.
+
+Measured on 2026-11-25 (`data-raw/logs/multiscale_samples/20261125_i68_*`: the first is the
+run the floor was read from, at `8429ed8` with the floor still 0.8; `_02_` is the bundle's, at
+`867fa09`, with every number the same). "yes" is inside, with a margin of 2 or more:
+
+| site detection | 2 samples: 35, 40, 60 sites | 3 samples: 35, 40, 60 sites |
+|---|---|---|
+| 0.84 | no (-19.5), no (-17.7), no (-9.4) | no (-16.1), no (-14.5), no (-2.9) |
+| 0.87 | no (-15.5), no (-14.1), no (-4.4) | no (-11.8), no (-9.5), meets, narrowly (+0.7) |
+| 0.90 | no (-10.8), no (-9.4), yes (+2.1) | no (-6.6), no (-2.6), yes (+7.2) |
+| 0.93 | no (-4.1), no (-0.8), yes (+10.2) | yes (+3.3), yes (+5.9), yes (+16.7) |
+| 0.96 | no (-3.0), meets, narrowly (+0.8), yes (+13.1) | yes (+17.3), yes (+18.6), yes (+24.2) |
+
+- **With two samples a site no value qualifies, so the floor is the fallback, 0.96.** Up to
+  0.93 a survey of 35 or 40 sites misses on the site state, as at 0.808: its bias or
+  calibration is 0.020 to 0.055. At 0.96 the bias is inside with room, and what misses is
+  coverage. Two samples reach 0.96 only with theta at 0.855, and theta is then estimated at
+  its boundary in some fits, which report no interval: 7.0% of fits of 35 sites and 5.9% of 40
+  fail a check, theta's coverage is 0.896 and 0.904, and the sample state's 0.891 and 0.902,
+  against 0.90. So at the floor it now has, the rule still names a survey measured to miss
+  (35 sites, two samples) and one that meets by 0.8 errors (40 sites).
+- **With three samples a site the same rule reads 0.93**, and every kind from there up is
+  inside by 3.3 errors or more. That reading sets nothing: the gate kept the rule's form, one
+  floor and "at least half the sites sampled twice or more". A rule that asked for three
+  samples at a site and 0.93 would name only kinds measured to meet with room on this grid.
+  That is a change of form and the owner's, not made here.
+- **What the floor costs.** `long_weak` (12 samples, theta 0.15, a site detection of 0.836)
+  meets the bar and is outside the rule. One number cannot say that many samples of low theta
+  do better than two of high theta at the same site detection: a probe at 2,000 surveys had
+  12 samples a site at 35 sites meeting at 0.90, narrowly, and at 0.93.
+
+The grid is at psi 0.5 and p 0.6, like the rest of the measurement.
+
+### Sites that share water
+
+The fit multiplies its likelihood over sites. `data-raw/multiscale_shared.R` (#50) measures
+what that costs where sites come in pairs on one stream: 40 pairs, an upper and a lower site,
+each with the balanced design's 5 samples, 3 replicates, psi 0.5, theta 0.6 and p 0.6, 10,000
+surveys a kind through the recovery harness (`data-raw/logs/multiscale_shared/20261125_i68_*`,
+bundled as `inst/vignette-data/shared_multiscale.rds`). The kind with no dependence is its
+control and meets the bar by 22 errors, and the script stops unless each kind's surveys were
+drawn with the dependence it names.
+
+**States that go together.** The lower site takes the upper's state with a probability, the
+correlation between the two.
+
+| correlation | psi, mean | coverage of psi | spread of the estimates | mean reported standard error |
+|---|---|---|---|---|
+| 0 | 0.501 | 0.953 | 0.0570 | 0.0567 |
+| 0.25 | 0.502 | 0.928 | 0.0636 | 0.0566 |
+| 0.5 | 0.500 | 0.899 | 0.0694 | 0.0565 |
+| 0.75 | 0.503 | 0.870 | 0.0750 | 0.0564 |
+| 1 | 0.502 | 0.851 | 0.0794 | 0.0563 |
+
+The estimates do not move. The interval is too narrow, since the standard error is that of 80
+independent sites whatever the pairs do: at a correlation of 1 the estimates spread 1.41 times
+it, the square root of 2. Coverage is under the bar from 0.5 on, there by 0.3 Monte Carlo
+errors. Theta, p and both states stay inside their lines.
+
+**DNA carried downstream.** The states are independent, and a sample at a lower site also
+holds DNA from an upper site that holds the species, with a probability that is a share of
+theta. Each estimate is held against where the species is, not where its DNA is.
+
+| share of theta carried | psi, mean (0.5) | coverage of psi | theta, mean (0.6) | sites with a positive that did not hold the species |
+|---|---|---|---|---|
+| 0.25 | 0.573 | 0.748 | 0.572 | 0.118 |
+| 0.5 | 0.607 | 0.543 | 0.582 | 0.169 |
+| 1 | 0.623 | 0.427 | 0.651 | 0.199 |
+
+**No fit in either set failed a check**: 0 of 80,000. Nothing in a fit says its sites were
+paired. The gate's outcome for #50 was this measurement and the article's section, with no
+hard case and no row of the sample check.
 
 ### What this does not show for multi-scale occupancy
 
-- **The corners of the rule.** The standard designs come near three of the rule's floors: the
-  number of sites (39 and 40), the low end of theta (0.15) and site detection (0.84), the last
-  two in one design of 60 sites. None is near the floor on sites and the floor on detection at
-  once: the designs with 39 and 40 sites have a site detection of 0.97 or more. The plan
-  review's probe, with its own likelihood, pointed there. Measured with peek's code on
-  2026-11-20: `data-raw/multiscale_samples.R` runs each kind of survey through `recovery_run()`,
-  10,000 surveys each (`data-raw/logs/multiscale_samples/20261120_04_*`, and the bundle the
-  article reads). Four surveys sit at the rule's floor on site detection, 0.808 against 0.8,
-  with 3 replicates, psi 0.5 and p 0.6: two samples a site with theta 0.6 at 35, 40 and 60
-  sites, and five samples a site with theta 0.3 at 40 sites. **None meets what a standard
-  design is held to.** The bias of psi is +0.0354, +0.0318, +0.0203 and +0.0199 (Monte Carlo
-  error 0.0015, 0.0014, 0.0011 and 0.0012): outside the bar's 0.02 in the first three and just
-  inside it in the last. The site state's bias is +0.069, +0.060, +0.040 and +0.041 against its
-  rule's 0.02, so each misses there by twice the rule or more. Three samples a site with theta
-  0.6 at 40 sites, a site detection of 0.916, meet it, narrowly: psi +0.008, the site state's
-  bias +0.018 and its calibration +0.019 (Monte Carlo error 0.0009), which is 1.4 errors inside
-  the rule. Another seed could read that one outside. So the rule's floor on site detection is
-  below where the bar holds at these sizes, with two samples a site and with five, and the bar
-  is only just met some way above it.
-  No recovery design is such a survey, so no logged run refused. Whether the rule should ask
-  for more is the owner's, and is not settled here. The article says what was measured, and
-  claims the kinds of survey tested, not the range. psi is 0.5 in every design, and no design
-  is near the high end of theta or the floors on sample detection and on sites sampled twice.
+- **Occupancy away from 0.5.** psi is 0.5 in every design and in every survey measured,
+  though the rule allows 0.3 to 0.7. A probe for #68's plan review (2,000 surveys, not a
+  measurement) put two samples a site at the floor, 35 sites, outside the site state's rule at
+  psi 0.7 (+0.026). #86.
+- **The other corners of the rule.** No design is near the high end of theta or the floors on
+  sample detection and on sites sampled twice. The floor on site detection is measured
+  ("The floor on site detection", above), with two and with three samples a site and no more.
 - **Sites with one sample beside sites with three.** The same run has three samples at 12 of
   40 sites, and at 30 of 100, and one at the rest. Both are outside the rule on site detection
   (0.668 with theta 0.6, 0.385 with theta 0.3) and on the share of sites sampled twice (0.3).
@@ -1097,7 +1228,8 @@ That was assumed, not measured; the fourth review round ran the checks and found
 - **A stuck fitted value for theta or p**, and **a replicate covariate held to the bar.** The
   tests have surveys of each; no recovery design does.
 - **A species that arrives or leaves between samples, and a positive from contamination.**
-  Neither is simulated.
+  Neither is simulated. Sites that are not independent are measured ("Sites that share
+  water", above), for pairs and for DNA carried downstream, and no further.
 
 ## Removal
 

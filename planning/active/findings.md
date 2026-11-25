@@ -824,6 +824,52 @@ No fit fails a check here either. What was drawn is what each kind names: the co
 came out at -0.0004, 0.2491, 0.5001, 0.7506 and 1, and the shares carried at 0.249, 0.501 and
 1.000.
 
+## Phase 8: the article, the research file, the alignment check (2026-11-25)
+
+**The article** (`vignettes/multiscale.Rmd`), rendered from an install of the branch in a
+scratch library. What changed: the answer (four kinds held to the conditions; one condition
+set by measurement; a fourth survey that misses a condition and meets the bars); the
+conditions, with the two detection floors apart; `long_weak` in the table of surveys that miss
+a condition, with its own paragraph; "How many samples does a site need?" with the two rows
+at the first floor, the grid as a table for two and for three samples a site, and what still
+misses at 96%; a new section, "What do sites that share water do?", with a figure of coverage
+against the correlation in a pair and a table for carried DNA; and "What was not tried?"
+without it, and with occupancy at 50% in every survey said.
+
+Its new guards were shown red by hand: eight bundles with one number wrong, each in a copy of
+the scratch library, each stopped the render at a guard (`red.R` in the session's scratchpad):
+
+| wrong bundle | the guard that stopped it |
+|---|---|
+| the floor said to have qualified | `!fl$choice$qualified` |
+| three samples a site reading 0.96 | `abs(fl$context$floor - 0.93) < 1e-09` |
+| the 35-site kind at the floor meeting the bars | `!cell(floor_grid, top, 35)$meets` |
+| `long_weak`'s site state outside its rule | `b$states$meets_rule[b$states$design == "long_weak"]` |
+| coverage flat as the pairs agree | `all(diff(paired$psi_coverage) < 0)` |
+| a fit with a failed check among the paired surveys | `all(shk$flagged == 0)` |
+| carried DNA leaving occupancy where it was | `all(diff(carried$psi_mean) > 0)` |
+| a design with occupancy off 0.5 | `f$balanced$psi == shared$psi` |
+
+One sentence was checked by a probe before it was written. The article says a fit whose
+estimate of DNA in a sample is stuck at the edge of its range fails the `boundary` check, and
+gives the share of fits with a failed check at the grid's top value. In 600 surveys of that
+kind (35 sites, two samples, theta 0.855), 46 fits failed a check and all 46 failed
+`boundary: theta`.
+
+**The alignment check.** It failed with 23 problems before this phase, all of them citations
+whose line moved: 21 by a count of lines (the inline refusals gone from
+`R/pk_fit_occupancy.R`, four lines of help added there and in `R/pk_diag_convergence.R`, two
+in `R/fit-object.R`), and two, `offset_refused` and `no_pooling`, whose anchor is now the
+shared helper in `R/utils.R`. Each was renumbered from the check's own output, the same
+citations where the file's prose repeats them (16), and three prose citations that are no
+row's anchor (found by reading each prose citation into a changed file against
+`origin/main`'s line). The two rows whose anchor changed were read again: each still says
+what the code does. The check passes (`data-raw/logs/bayesian_alignment/20261125_i68_*`).
+
+**Issues filed:** #85 (occupancy's search stops short on an uncentred polynomial with every
+check passing) and #86 (the rule's range of psi has not been measured away from 0.5), each
+naming move 3.
+
 ## Errors Encountered
 
 | Error | Resolution |

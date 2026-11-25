@@ -75,3 +75,7 @@ mandate; the merge stays with me.
 - Completed: ten logged runs side by side at `867fa09`, 41 minutes; every bundle rebuilt; the four other models and seven of multi-scale's eight designs identical in every number; the floor's answer unchanged; the shared-water bundle made; log READMEs and `research/public.md` brought up to date; the tables of `research/recovery.md` rewritten from the rows.
 - Next: the mutation table (Phase 7) beside the article and research prose (Phase 8).
 
+## Phase 8, 2026-11-25
+- Completed: the article rewritten for the floor, the grid, `long_weak` and sites that share water, its new guards shown red on eight wrong bundles; `research/recovery.md`'s multi-scale prose and header; NEWS; the alignment check's 23 citations renumbered, and it passes; #85 and #86 filed.
+- Left of this phase: the alignment check's planted cases, and what the mutation table's list asks of `research/recovery.md`.
+
