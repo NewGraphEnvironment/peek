@@ -366,6 +366,19 @@ What peek#67 added (2026-11-24, the references):
   case planted a model the package had since gained, and was failing on `main` (103 of 104 at
   `4d14dbb`) when this branch ran the runner.
 
+What peek#63 added (2026-11-25):
+
+- **Budget the whole table at about 2 hours 10 minutes at 4 workers on the M4 Max**, not a
+  quarter of the serial time: a row ran 1.79 times as long beside three others, so the rows
+  took 112 minutes against 251. `--workers` above 4 is untested.
+- **Check the driver on short rows, and check the machine's load first** (`uptime`). Chosen
+  rows run every file they name with no mutation first, so nine rows naming the live overlap
+  and multi-scale files took 35 minutes before their first row on the M1 Max at a load of 37,
+  and would have outrun a 3-hour cap. Leave the slow rows to the full run.
+- **`main` can move during the long runs**: fetch and merge it before writing their results,
+  run any rows it added by id, and name the commit a copied script came from (`main`'s
+  serial script at `4d14dbb`, not "`main`'s script").
+
 ### Size a plan to one reviewable pull request
 
 When an issue lists several independent deliverables, propose the split at the plan gate: the
