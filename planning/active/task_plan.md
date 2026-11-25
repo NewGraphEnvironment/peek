@@ -201,7 +201,7 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 - [x] File the knowledge issue (draft above): filed in knowledge's tracker, 2026-11-25.
 - [x] Alignment check run (`data-raw/bayesian_alignment_check.R`), since its rows cite `R/` and
   the recovery tests.
-- [ ] Suite timed; CI's run checked to show the reader's tests ran, not skipped (decision 4).
+- [ ] Suite timed (18 min 8 s on m4, 452 tests, 0 failed); CI's run checked to show the reader's tests ran, not skipped (decision 4): after the push.
 
 ## Owed at the end (reported, done after merge)
 
@@ -210,9 +210,9 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:
