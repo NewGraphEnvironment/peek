@@ -1933,7 +1933,8 @@ row does (`rich-range-theirs-resamples`). Run by id at `51552a4`, both turn thei
 
 After #14 merged, #63 ran the whole table twice at `06c5ff5` on 2026-11-24, on the Apple M4 Max,
 before #67's rows and tests (below) had reached its branch: with its rows side by side at 4
-workers, then with `main`'s serial script, copied out of the tree and run on the same commit.
+workers, then with `main`'s serial script as it was at `4d14dbb`, before #67, copied out of the
+tree and run on the same commit.
 Both noticed all 537 defects, and in both 422 of the suite's 436 tests turned red. The 14 that
 did not are the fourteen tests the paragraph above names, and no other. The two logs agree row
 by row in every verdict, count and red test
