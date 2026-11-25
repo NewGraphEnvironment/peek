@@ -1979,6 +1979,30 @@ mutations <- list(
     )),
     tests = "recovery-multiscale-designs"
   ),
+  # The bundle's test holds the package's floor to the rule's answer on the measured grid. The
+  # rows above name the rule's own tests, so the whole table left that test green (peek#68):
+  # these two name the bundle's tests. Each edits a file the bundles' digests read, so each is
+  # read by its `red:` lines, which must name the floor's test.
+  list(
+    id = "ms-floor-bundle-value",
+    what = "the package's floor on site detection set apart from the rule's answer on the grid",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "theta_high = 0.9, detected = 0.96,",
+      "theta_high = 0.9, detected = 0.93,"
+    )),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "ms-floor-bundle-rule",
+    what = "the floor's rule changed under the bundle that carries its answer",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$meets"
+    )),
+    tests = "recovery-bundle"
+  ),
   list(
     id = "ms-design-samples", what = "the design with samples that differ in number given eight at every site",
     file = "R/recovery-multiscale.R",
