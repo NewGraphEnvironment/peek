@@ -1041,13 +1041,16 @@ mutations <- list(
     tests = "pk_fit_multiscale"
   ),
   # ---- multi-scale occupancy: the two starts
+  # No survey is known on which the two searches end apart once each design is searched on its
+  # form (peek#40), so the rule that chooses between them is a function, shown red on its own,
+  # and one more row drops the fit's use of it.
   list(
     id = "ms-one-start", what = "the fit kept from the start of zeros alone",
     file = "R/pk_fit_multiscale.R",
     edits = list(
       c(
-        "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"",
-        "if (FALSE) start <- \"data\""
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]",
+        "names(nll)[1]"
       )
     ),
     tests = "pk_fit_multiscale"
@@ -1057,10 +1060,100 @@ mutations <- list(
     file = "R/pk_fit_multiscale.R",
     edits = list(
       c(
-        "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"",
-        "if (length(fits) == 2) start <- \"data\""
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]",
+        "if (length(nll) == 2) \"data\" else names(nll)[1]"
       )
     ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-start-margin", what = "the data's start kept on any gain, however small",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]",
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]]) \"data\" else names(nll)[1]"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-keep-ignored", what = "the fit taking the first search whatever the rule says",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "start <- multiscale_keep(vapply(fits, function(f) f$value, numeric(1)))",
+        "start <- names(fits)[1]"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  # ---- multi-scale occupancy: the form each design is searched on (peek#40)
+  list(
+    id = "ms-search-as-written", what = "every design searched as written, however its columns move together",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "  if (TRUE) return(as_is)\n")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-one-column", what = "a design of one column given a form of its own",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-deficient", what = "a design with linearly dependent columns given a form",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (q$rank < ncol(x)) return(as_is)\n", "")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-norm-one", what = "the form left with columns of length 1, not of mean square 1",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c("  r <- qr.R(q) / sqrt(n)\n", "  r <- qr.R(q)\n"),
+      c("  form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)\n", "  form[rows, ] <- t(t(qr.Q(q)) * flip)\n")
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-rows-all", what = "the form scaled by every row of the design, those with no data included",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  n <- sum(rows)\n  r <- qr.R(q) / sqrt(n)", "  n <- length(rows)\n  r <- qr.R(q) / sqrt(n)")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-sign", what = "the form's columns left pointing whichever way the decomposition gave",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("flip <- ifelse(diag(r) < 0, -1, 1)", "flip <- rep(1, ncol(r))")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-coefficients", what = "the searched coefficients returned as those of the design as written",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  par <- drop(back %*% m$par)\n", "  par <- m$par\n")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-covariance",
+    what = "the searched coefficients' covariance returned as that of the design as written",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (!is.null(v)) v <- back %*% v %*% t(back)\n", "")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-forward", what = "coefficients carried back by r, not by its inverse",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("<- backsolve(form$r, diag(ncol(form$r)))", "<- form$r")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-forms-unused", what = "the designs as written handed to the search, their forms unused",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c(
+      "starts[[start]], multiscale_nll, multiscale_gradient, d = searched, layout = layout",
+      "starts[[start]], multiscale_nll, multiscale_gradient, d = d, layout = layout"
+    )),
     tests = "pk_fit_multiscale"
   ),
   list(

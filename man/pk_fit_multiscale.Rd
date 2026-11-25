@@ -129,6 +129,17 @@ the samples with a replicate that was run for \code{theta}, the replicates that 
 A function of a covariate, such as \code{scale()} or \code{poly()}, is worked out from those data
 alone, and \link[=pk_fit]{predict()} carries it to new values.
 
+The units of a covariate do not change the fit. Wherever a formula gives two or more
+columns, an intercept included, the search is made on columns built from them that do not
+move together, and the coefficients and their intervals are then given for the formula as
+written. So \code{~ x + I(x^2)} with \code{x} far
+from zero is the fit \code{~ poly(x, 2)} gives, and \link[=pk_fit]{predict()} says the same from
+either. Its coefficients are still those of \code{x} and of its square, which move together:
+each has a wide interval and none can be read alone. Where a coefficient is what is wanted,
+centre the covariate before squaring it, or write \code{poly(x, 2)}. Terms that repeat one
+another, such as a covariate entered twice, cannot be told apart by any search, and the
+fit fails its \code{hessian} check.
+
 An offset and a random-effect term (\code{(1 | g)}) are refused.
 }
 

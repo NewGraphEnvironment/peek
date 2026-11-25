@@ -79,6 +79,10 @@
 #' that takes a summary of the covariate itself, such as `I(x > median(x))`, is worked out
 #' again from the new values, as in any R model: give it the cut-off as a number.
 #'
+#' Centre a covariate before squaring it, or write `poly(x, 2)`. The search is made on the
+#' columns as written, and columns that move together, as a covariate far from zero and its
+#' square do, can leave it short of the best fit with every check passing.
+#'
 #' An offset and a random-effect term (`(1 | g)`) are refused.
 #'
 #' # Starting values

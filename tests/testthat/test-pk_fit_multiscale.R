@@ -536,29 +536,162 @@ test_that("a level of a factor with DNA in every sample is flagged by its fitted
   expect_true(all(is.na(each[2, c("se", "lower", "upper")])))
 })
 
-test_that("where the two starts stop at different places, the better one is kept", {
-  # An uncentred quadratic: x near 30 and its square move together, and the search stops short
-  # of the top from either start, at a different place from each. Measured here: from the data
-  # 0.24 ahead in the first survey, and from zero 0.35 ahead in the second.
+# What the fit searches on (peek#40): each design of two or more columns on the form
+# `design_search()` gives it, with the coefficients and their covariance carried back to the
+# design as written. A search on a design as written is made here with optim() on the package's
+# own likelihood, the search the fit made before it had a form.
+search_written <- function(d, start = NULL) {
+  layout <- peek:::multiscale_layout(d$y)
+  if (is.null(start)) start <- rep(0, length(unlist(d$index)))
+  stats::optim(
+    start, peek:::multiscale_nll, peek:::multiscale_gradient, d = d, layout = layout, method = "BFGS",
+    hessian = TRUE, control = list(maxit = 1000, reltol = 1e-12)
+  )
+}
+
+test_that("the form a design is searched on has orthogonal columns of mean square 1, and gives the design back", {
+  set.seed(40)
+  x <- stats::rnorm(60, 30, 1)
+  design <- cbind(`(Intercept)` = 1, x = x, `I(x^2)` = x^2)
+  # in a fit's design a row with no data is zero: it stays zero, and is not counted
+  rows <- rep(c(TRUE, TRUE, FALSE), 20)
+  design[!rows, ] <- 0
+  f <- peek:::design_search(design, rows)
+  n <- sum(rows)
+  expect_identical(dimnames(f$x), dimnames(design))
+  expect_equal(unname(crossprod(f$x[rows, ])) / n, diag(3), tolerance = 1e-10)
+  expect_identical(unname(f$x[!rows, ]), matrix(0, sum(!rows), 3))
+  # the design as written is the form times r, an upper triangle with a positive diagonal
+  expect_equal(unname(f$x %*% f$r), unname(design), tolerance = 1e-12)
+  expect_identical(f$r[lower.tri(f$r)], rep(0, 3))
+  expect_true(all(diag(f$r) > 0))
+  # an intercept is the column of ones it was, so a value on the intercept alone, which is all
+  # the start taken from the data holds, is the same point on the form
+  expect_equal(unname(f$x[rows, 1]), rep(1, n), tolerance = 1e-12)
+  expect_equal(f$r[, 1], c(1, 0, 0), tolerance = 1e-12)
+  expect_equal(drop(f$r %*% c(0.7, 0, 0)), c(0.7, 0, 0), tolerance = 1e-12)
+  # the columns as written move together; the form's do not
+  expect_gt(abs(stats::cor(design[rows, 2], design[rows, 3])), 0.999)
+  expect_lt(abs(stats::cor(f$x[rows, 2], f$x[rows, 3])), 1e-8)
+  # one column is searched as it is, and so are columns that are linearly dependent
+  one <- design[, 1, drop = FALSE]
+  expect_identical(peek:::design_search(one, rows), list(x = one, r = NULL))
+  dependent <- cbind(design[, 1:2], twice = 2 * design[, 2])
+  expect_identical(peek:::design_search(dependent, rows), list(x = dependent, r = NULL))
+})
+
+test_that("a polynomial of a covariate far from zero is fitted as poly() of it is", {
+  # x near 30 and its square move together. Searched on the design as written, the search
+  # stopped short of the top in these two surveys, by 0.24 and 0.35 in log-likelihood from one
+  # start or the other, and the fit failed its Hessian check with no standard errors (#40).
   for (seed in c(30, 71)) {
     set.seed(seed)
     x <- stats::rnorm(150, 30, 1)
     y <- pk_sim_multiscale(150, 3, 3, psi = stats::plogis(1.5 * (x - 30)), theta = 0.6, p = 0.6)
-    fit <- pk_fit_multiscale(y, psi = ~ x + I(x^2), site = data.frame(x = x), nsim = 0)
-    d <- peek:::multiscale_data(y, ~ x + I(x^2), ~1, ~1, data.frame(x = x), NULL, NULL)
-    layout <- peek:::multiscale_layout(d$y)
-    alone <- vapply(list(default = rep(0, 5), data = peek:::multiscale_start(d, layout)), function(start) {
-      -stats::optim(
-        start, peek:::multiscale_nll, peek:::multiscale_gradient, d = d, layout = layout, method = "BFGS",
-        control = list(maxit = 1000, reltol = 1e-12)
-      )$value
-    }, numeric(1))
-    # the fit from zero is kept unless the other is more than 0.001 higher
-    kept <- if (alone[["data"]] > alone[["default"]] + 1e-3) "data" else "default"
-    expect_identical(fit$convergence$start, kept)
-    expect_equal(fit$loglik, alone[[kept]], tolerance = 1e-12)
-    expect_gte(fit$loglik, max(alone) - 1e-3)
+    site <- data.frame(x = x)
+    raw <- pk_fit_multiscale(y, psi = ~ x + I(x^2), site = site, nsim = 0)
+    # poly(x, 2) spans the same columns, so the two models have one maximum: found here by a
+    # search on poly's own columns, as written
+    d_poly <- peek:::multiscale_data(y, ~ poly(x, 2), ~1, ~1, site, NULL, NULL)
+    top <- -search_written(d_poly)$value
+    expect_lt(abs(raw$loglik - top), 1e-6)
+    # which the search on the design as written does not reach
+    d_raw <- peek:::multiscale_data(y, ~ x + I(x^2), ~1, ~1, site, NULL, NULL)
+    short <- -vapply(
+      list(rep(0, 5), peek:::multiscale_start(d_raw, peek:::multiscale_layout(d_raw$y))),
+      function(start) search_written(d_raw, start)$value, numeric(1)
+    )
+    expect_gt(top - min(short), 0.2)
+    # every check of the search passes, and every coefficient has a standard error
+    checks <- raw$diagnostics
+    expect_identical(checks$pass[checks$check %in% c("optimiser", "hessian", "standard_errors")], rep(TRUE, 3))
+    expect_false(anyNA(raw$coefficients))
+    # the log-likelihood is that of the coefficients returned, on the design as written
+    written <- peek:::multiscale_nll(raw$coefficients$estimate, d_raw, peek:::multiscale_layout(d_raw$y))
+    expect_lt(abs(raw$loglik + written), 1e-8)
+    # and the fit says of occupancy at any x what the fit of poly(x, 2) says
+    orthogonal <- pk_fit_multiscale(y, psi = ~ poly(x, 2), site = site, nsim = 0)
+    at <- data.frame(x = c(28.5, 30, 31.5))
+    expect_equal(stats::predict(raw, at), stats::predict(orthogonal, at), tolerance = 1e-6)
+    expect_equal(raw$estimates, orthogonal$estimates, tolerance = 1e-6)
+    expect_equal(raw$states$site, orthogonal$states$site, tolerance = 1e-6)
   }
+})
+
+test_that("the search on a design's form gives the coefficients and covariance of a search on the design as written", {
+  # covariates near zero on a scale near 1: the design as written is searched well, and the
+  # two searches must agree
+  y <- sim_survey(n_site = 100, psi = 0.5, theta = 0.6, p = 0.5, missing = 0.1, seed = 41)
+  set.seed(42)
+  site <- data.frame(elev = stats::rnorm(100))
+  litres <- matrix(stats::runif(400, 0.5, 2), 100, 4)
+  fit <- pk_fit_multiscale(y, psi = ~elev, theta = ~litres, site = site, sample = list(litres = litres), nsim = 0)
+  d <- peek:::multiscale_data(y, ~elev, ~litres, ~1, site, list(litres = litres), NULL)
+  written <- search_written(d)
+  expect_lt(abs(fit$loglik + written$value), 1e-8)
+  expect_equal(fit$coefficients$estimate, written$par, tolerance = 1e-5)
+  expect_equal(unname(fit$vcov), solve(written$hessian), tolerance = 1e-4)
+  # The Hessian the fit keeps is the search's, which is what its check reads. With R the three
+  # designs' `r` side by side (p has one column, so its own is 1), the Hessian of the design
+  # as written is t(R) %*% H %*% R.
+  layout <- peek:::multiscale_layout(d$y)
+  r_all <- diag(5)
+  r_all[1:2, 1:2] <- peek:::design_search(d$psi$x, rep(TRUE, 100))$r
+  r_all[3:4, 3:4] <- peek:::design_search(d$theta$x, as.vector(layout$taken))$r
+  kept <- fit$convergence$hessian
+  expect_equal(t(r_all) %*% kept %*% r_all, written$hessian, tolerance = 1e-4)
+  expect_gt(max(abs(kept - written$hessian)), 1)
+})
+
+test_that("a fit with no covariate is searched as it was, to the last bit", {
+  y <- sim_survey(missing = 0.1)
+  fit <- pk_fit_multiscale(y, nsim = 0)
+  written <- search_written(peek:::multiscale_data(y, ~1, ~1, ~1, NULL, NULL, NULL))
+  expect_identical(fit$convergence$start, "default")
+  expect_identical(fit$coefficients$estimate, written$par)
+  expect_identical(fit$loglik, -written$value)
+  expect_identical(fit$convergence$hessian, written$hessian)
+  expect_identical(unname(fit$vcov), solve((written$hessian + t(written$hessian)) / 2))
+})
+
+test_that("a design whose columns are linearly dependent is searched as written, and fails the checks it failed", {
+  y <- sim_survey(n_site = 80, seed = 43)
+  set.seed(44)
+  site <- data.frame(x = stats::rnorm(80))
+  fit <- pk_fit_multiscale(y, psi = ~ x + I(2 * x), site = site, nsim = 0)
+  written <- search_written(peek:::multiscale_data(y, ~ x + I(2 * x), ~1, ~1, site, NULL, NULL))
+  expect_identical(fit$coefficients$estimate, written$par)
+  expect_identical(fit$convergence$hessian, written$hessian)
+  checks <- fit$diagnostics
+  expect_false(checks$pass[checks$check == "hessian"])
+})
+
+test_that("the search from zero is kept unless the one from the data ends more than 0.001 higher", {
+  keep <- peek:::multiscale_keep
+  # a negative log-likelihood for each search, named for its start
+  expect_identical(keep(c(default = 100, data = 100)), "default")
+  expect_identical(keep(c(default = 100, data = 99.9995)), "default")
+  expect_identical(keep(c(default = 100, data = 99.998)), "data")
+  expect_identical(keep(c(default = 100, data = 101)), "default")
+  expect_identical(keep(c(default = 100, data = 99.9), margin = 0.5), "default")
+  # a search that raised an error is not there to be chosen
+  expect_identical(keep(c(data = 100)), "data")
+  expect_identical(keep(c(default = 100)), "default")
+})
+
+test_that("the fit is the search that rule keeps", {
+  # No survey is known on which the two searches end apart (#40: 0 of 120 uncentred quadratics
+  # and 0 of 900 weak or unscaled surveys), so the rule is given its other answer here.
+  y <- sim_survey(missing = 0.1)
+  d <- peek:::multiscale_data(y, ~1, ~1, ~1, NULL, NULL, NULL)
+  expect_identical(pk_fit_multiscale(y, nsim = 0)$convergence$start, "default")
+  local_mocked_bindings(multiscale_keep = function(nll, margin = 1e-3) "data")
+  fit <- pk_fit_multiscale(y, nsim = 0)
+  expect_identical(fit$convergence$start, "data")
+  from_data <- search_written(d, peek:::multiscale_start(d, peek:::multiscale_layout(d$y)))
+  expect_identical(fit$coefficients$estimate, from_data$par)
+  expect_identical(fit$loglik, -from_data$value)
+  expect_identical(fit$convergence$hessian, from_data$hessian)
 })
 
 test_that("the start taken from the data is the three shares the data show, on each intercept", {

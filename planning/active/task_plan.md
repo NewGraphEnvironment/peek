@@ -42,8 +42,8 @@ Each is a detail a gate decision left open, settled here with one line of why. T
 ## Phase 1: #44, one check of a formula's terms
 - [x] Test first: `test-utils.R` tests `check_terms()` (an offset refused, `|` and `||` refused, each naming the argument; a plain formula returned invisibly). Occupancy and multi-scale keep their own refusal tests.
 - [x] Move `check_terms()` from `R/pk_fit_multiscale.R` to `R/utils.R`, and replace occupancy's inline loop (`R/pk_fit_occupancy.R:178-188`) with `check_terms(psi, "psi"); check_terms(p, "p")`.
-- [ ] Mutation rows: `offset-accepted` and `bar-accepted` re-pointed at the helper in `R/utils.R` (tests `utils|pk_fit_occupancy|pk_fit_multiscale`); two rows that drop each fit's call. Run the four by id.
-- [ ] The three files' tests and lint. From this commit to Phase 6, nine tests of `test-recovery-bundle.R` fail on the digest (five models, the samples bundle, both overlap bundles, the richness range): expected, and not repaired before the runs.
+- [x] Mutation rows: `offset-accepted` and `bar-accepted` re-pointed at the helper in `R/utils.R` (tests `utils|pk_fit_occupancy|pk_fit_multiscale`); two rows that drop each fit's call. Run the four by id.
+- [x] The three files' tests and lint. From this commit to Phase 6, nine tests of `test-recovery-bundle.R` fail on the digest (five models, the samples bundle, both overlap bundles, the richness range): expected, and not repaired before the runs.
 
 ## Phase 2: #40, prototype, then the QR search or docs
 - [ ] Prototype in a scratch clone named `peek` (not committed), with the search as "Decided in the plan review" has it. On the issue's 120 surveys: failed checks and the gap to `poly(x, 2)` under today's fit and under the QR search, both starts. The whole of `test-pk_fit_multiscale.R` on the QR build, with what fails and why. A scan for a survey whose two QR searches end more than 0.001 apart (the 120, and the six settings of #11's scan). Occupancy on surveys of its own with the same covariate. The tolerance at which `predict()` of the raw polynomial agrees with `poly()`'s. Apply the gate's rule; numbers and code in `findings.md`.
