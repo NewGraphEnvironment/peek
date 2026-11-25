@@ -158,13 +158,13 @@ pk_records_fdis <- function(passes, pass_catch, sites, codes, survey, taxa = NUL
   point <- !sv$flag_no_utm & !is.na(sv$utm_zone) & !is.na(sv$utm_easting) & !is.na(sv$utm_northing)
   day <- as.POSIXct(p$date, tz = "UTC", format = "%Y-%m-%d")
   day[sv$flag_junk_date] <- NA
+  # written in full, so a point a CSV writer shortened ("6e5") is the same site as one it did not
+  at_point <- paste(fdis_number(sv$utm_zone), fdis_number(sv$utm_easting), fdis_number(sv$utm_northing), sep = "_")
   unit <- data.frame(
-    survey = survey,
-    # written in full, so a point a CSV writer shortened ("6e5") is the same site as one it did not
-    site = ifelse(point, paste(fdis_number(sv$utm_zone), fdis_number(sv$utm_easting), fdis_number(sv$utm_northing),
-                               sep = "_"), p$site_visit),
+    survey = rep(survey, nrow(p)),
+    site = as.character(ifelse(point, at_point, p$site_visit)),
     visit = p$site_visit, replicate = as.character(p$pass_index), start = day, end = day,
-    effort = p$fishing_time_s, effort_unit = ifelse(is.na(p$fishing_time_s), NA_character_, "s"),
+    effort = p$fishing_time_s, effort_unit = as.character(ifelse(is.na(p$fishing_time_s), NA_character_, "s")),
     stringsAsFactors = FALSE
   )
   extra <- p[c("KEY", "method_number", "haul_or_pass", "fished_length_m", "fished_width_m", "area_m2",
@@ -172,19 +172,19 @@ pk_records_fdis <- function(passes, pass_catch, sites, codes, survey, taxa = NUL
 
   # what each pass caught
   at <- match(pc$KEY, p$KEY)
-  caught <- data.frame(row = at, taxon = pc$species_code, detected = 1L, count = pc$n_caught,
+  caught <- data.frame(row = at, taxon = pc$species_code, detected = rep(1L, length(at)), count = pc$n_caught,
                        stringsAsFactors = FALSE)
   # a pass with no fish: "no fish caught" says 0, no record says unknown
   empty <- which(p$pass_status != "fish")
   nothing <- data.frame(row = empty, taxon = rep(NA_character_, length(empty)),
-                        detected = ifelse(p$pass_status[empty] == "nfc", 0L, NA_integer_),
+                        detected = as.integer(ifelse(p$pass_status[empty] == "nfc", 0L, NA_integer_)),
                         count = rep(NA_real_, length(empty)), stringsAsFactors = FALSE)
   hidden <- fdis_hidden(p, pc, sv, cd, taxa)
 
   rows <- rbind(caught, nothing, hidden)
   rows <- rows[order(rows$row, rows$taxon, method = "radix", na.last = FALSE), ]
-  x <- cbind(unit[rows$row, ], time = as.POSIXct(NA_real_, tz = "UTC"), rows[c("taxon", "detected", "count")],
-             extra[rows$row, ])
+  no_time <- rep(as.POSIXct(NA_real_, tz = "UTC"), nrow(rows))
+  x <- cbind(unit[rows$row, ], time = no_time, rows[c("taxon", "detected", "count")], extra[rows$row, ])
   rownames(x) <- NULL
   pk_records_check(x)
 }
@@ -247,7 +247,11 @@ fdis_refuse <- function(p, pc, s, cd) {
   status <- !p$pass_status %in% c("fish", "nfc", "no_record")
   add(sum(status), "`passes` has a `pass_status` other than fish, nfc or no_record, for example \"",
       p$pass_status[status][1], "\".")
-  odd <- !is.na(p$date) & is.na(as.POSIXct(p$date, tz = "UTC", format = "%Y-%m-%d"))
+  # the whole field, since strptime() reads "2010-08-01junk" as 2010-08-01; a date knowledge flags
+  # as junk ("200-07-17") is read as no date, so it is not held to the shape
+  junk <- s$flag_junk_date[match(p$site_visit, s$site_visit)] %in% TRUE
+  odd <- !is.na(p$date) & !junk &
+    (!grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", p$date) | is.na(as.POSIXct(p$date, tz = "UTC", format = "%Y-%m-%d")))
   add(sum(odd), sum(odd), " passes with a `date` that is not a date, for example \"", p$date[odd][1], "\".")
   lost <- setdiff(p$site_visit, s$site_visit)
   add(length(lost), length(lost), " site visits with passes and no row in `sites`, for example ", lost[1], ".")

@@ -178,6 +178,13 @@ test_that("the files are refused, with the reason, where they are not knowledge'
     p$date[1] <- "1 Aug 2010"
     p
   })), "date")
+  # a date with more after it is not read as the date it starts with
+  for (bad in c("2010-08-01junk", "2010-08-011")) {
+    expect_error(read_fdis(edit("passes", function(p) {
+      p$date[1] <- bad
+      p
+    })), "date")
+  }
   expect_error(read_fdis(edit("passes", function(p) {
     p$fishing_time_s[1] <- "ten minutes"
     p
@@ -188,6 +195,24 @@ test_that("the files are refused, with the reason, where they are not knowledge'
     p
   })), "negative `fishing_time_s`")
   expect_error(read_fdis(edit("pass_catch", function(pc) rbind(pc, pc[1, ]))), "repeats a pass and species code")
+})
+
+test_that("files with no catch, or no passes, still read", {
+  skip_if_not_installed("knowledge")
+  t <- fdis_tables()
+  empty <- c("2_1_1", "3_1_1", "6_1_1")
+  t$passes <- t$passes[t$passes$site_visit %in% empty, ]
+  t$pass_catch <- t$pass_catch[0, ]
+  x <- read_fdis(t)
+  expect_identical(x$KEY, c("2_1_1_1_1", "3_1_1_1_1", "6_1_1_1_1"))
+  expect_identical(x$detected, c(0L, NA, 0L))
+  expect_true(all(is.na(x$taxon)))
+  # no passes at all: an empty table with every column
+  t$passes <- t$passes[0, ]
+  none <- read_fdis(t)
+  expect_identical(nrow(none), 0L)
+  expect_identical(names(none), names(x))
+  expect_identical(pk_records_check(none), none)
 })
 
 test_that("flags read in either case, as readr and arrow write them", {

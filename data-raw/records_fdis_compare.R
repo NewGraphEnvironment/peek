@@ -53,7 +53,8 @@ all <- pk_records_fdis(f[["passes"]], f[["pass_catch"]], f[["sites"]], f[["codes
 cat("\nreader, every kept pass in the province:", nrow(all), "rows,", length(unique(all$KEY)), "passes in",
     length(unique(all$visit)), "visits at", length(unique(all$site)), "sites,",
     round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1), "s\n")
-cat("  no-taxon rows: 0", sum(is.na(all$taxon) & all$detected %in% 0), "; NA", sum(is.na(all$taxon) & is.na(all$detected)),
+blank_all <- is.na(all$taxon)
+cat("  no-taxon rows: 0", sum(blank_all & all$detected %in% 0), "; NA", sum(blank_all & is.na(all$detected)),
     " | caught rows", sum(all$detected %in% 1), "(count unknown on", sum(all$detected %in% 1 & is.na(all$count)), ")",
     " | rows for a species a code hid", sum(!is.na(all$taxon) & is.na(all$detected)), "\n")
 cat("  visits that are their own site (no usable point):", length(unique(all$visit[all$site == all$visit])),
@@ -147,7 +148,9 @@ for (d in names(said)) explain(length(get(d)), paste("passes whose", said[[d]], 
 if (length(d_site)) print(data.frame(KEY = a$KEY, ours = a$site, theirs = peeking_site)[head(d_site, 10), ])
 if (length(d_date)) print(data.frame(KEY = a$KEY, ours = a$start, theirs = b$date)[head(d_date, 10), ])
 if (length(d_eff)) print(data.frame(KEY = a$KEY, ours = a$effort, theirs = b$fishing_time_s)[head(d_eff, 10), ])
-if (length(d_len)) print(data.frame(KEY = a$KEY, ours = a$fished_length_m, theirs = b$fished_length_m)[head(d_len, 10), ])
+if (length(d_len)) {
+  print(data.frame(KEY = a$KEY, ours = a$fished_length_m, theirs = b$fished_length_m)[head(d_len, 10), ])
+}
 if (length(d_area)) print(data.frame(KEY = a$KEY, ours = a$area_m2, theirs = b$area_m2)[head(d_area, 10), ])
 
 # ---- 2. what a pass with no fish says ---------------------------------------------------------
@@ -210,8 +213,9 @@ cat("the four species, blocked: reader with overlay", length(ours_hidden), "; pe
     "; only in the reader", length(setdiff(ours_hidden, theirs_hidden)), "; only in peeking",
     length(setdiff(theirs_hidden, ours_hidden)), "\n")
 print(table(status = det$status, species = det$species_code))
-explain(length(setdiff(ours_hidden, setdiff(theirs_hidden, paste(only_peeking, rep(sp, each = length(only_peeking)))))) +
-          length(setdiff(theirs_hidden[!sub(" .*", "", theirs_hidden) %in% only_peeking], ours_hidden)),
+# peeking's rows on a pass the reader's cut does not hold are counted with that pass, above
+theirs_kept <- theirs_hidden[!sub(" .*", "", theirs_hidden) %in% only_peeking]
+explain(length(setdiff(ours_hidden, theirs_hidden)) + length(setdiff(theirs_kept, ours_hidden)),
         "rows for the four species hidden on one side only")
 
 # ---- 5. a removal history from the group ------------------------------------------------------
