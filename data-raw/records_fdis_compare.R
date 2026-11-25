@@ -223,7 +223,7 @@ explain(length(setdiff(ours_hidden, theirs_hidden)) + length(setdiff(theirs_kept
 
 # ---- 5. a removal history from the group ------------------------------------------------------
 cat("\n== 5. into a removal history\n")
-multi <- x[x$visit %in% unique(x$visit[x$replicate == "3"]) & x$method_number == 1, ]
+multi <- x[x$visit %in% unique(x$visit[x$replicate == "3"]) & x$method_number %in% 1, ]
 h <- pk_history_build(multi, taxon = "BT", visit = "replicate", count = TRUE)
 cat("site visits with a third pass of method 1:", nrow(h), "; with a catch known on every pass:",
     sum(stats::complete.cases(h[, 1:3])), "\n")
