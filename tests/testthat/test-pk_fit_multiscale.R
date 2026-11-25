@@ -373,7 +373,7 @@ test_that("scale() in a formula is that of the data the fit keeps, checked by ha
   # Two searches, on columns that agree to their last places and no further. Where each stops
   # is its own, so they are held to 1e-6, not to 1e-8: moved by 1 to 60 units in the last
   # place, the hand-scaled column put the two more than 1e-8 apart in over half of 60 tries
-  # (peek#68's third review). The defects this test is for move a coefficient by 0.005 or more.
+  # (peek#68's third review). The defects this test is for move a coefficient by 0.004 or more.
   expect_equal(fit$coefficients$estimate, hand$coefficients$estimate, tolerance = 1e-6)
   # for p the data are the replicates run, so a sample's value counts once for each
   run_in <- apply(!is.na(y), c(1, 2), sum)

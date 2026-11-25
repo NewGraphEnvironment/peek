@@ -374,13 +374,28 @@ test_that("the shared-water bundle's kinds are its facts', and its margins and v
   # a site with a positive that did not hold the species needs carried DNA
   expect_identical(k$false_presence[k$carry == 0], rep(0, length(f$correlations)))
   expect_true(all(k$false_presence[k$carry > 0] > 0))
-  # and each kind's surveys were drawn with the dependence it names: the correlation between
-  # the two states of a pair over every pair drawn, and the share of theta carried into a
-  # lower site's samples. The control cannot see a fault in either; these can.
+  # And each kind's surveys were drawn with the dependence it names, which the control cannot
+  # see: the correlation between the two states of a pair over every pair drawn, and the
+  # share of samples that held DNA at each of the six classes of site the draw tells apart,
+  # an upper site with the species and without, and a lower site by its own state and the
+  # upper's. Worked out again here from the facts.
   expect_equal(unique(k$drawn_pairs), bundle$built$reps * f$pairs)
   expect_lt(max(abs(k$pair_correlation - k$correlation)), 0.01)
+  named <- cbind(
+    upper_with = f$theta, upper_without = 0, lower_own = f$theta, lower_carried = k$carry * f$theta,
+    lower_both = 1 - (1 - f$theta) * (1 - k$carry * f$theta), lower_neither = 0
+  )
+  classes <- colnames(named)
+  drawn <- as.matrix(k[paste0("held_", classes)])
+  samples <- as.matrix(k[paste0("drawn_", classes)])
+  # every site's samples are in one class
+  expect_equal(unname(rowSums(samples)), rep(bundle$built$reps * 2 * f$pairs * f$samples, nrow(k)))
+  # a class with no site (a lower site apart from its upper, where the two always agree) has no share
+  expect_identical(unname(samples[k$correlation == 1, c("lower_own", "lower_carried")]), matrix(0, 1, 2))
+  expect_lt(max(abs(drawn - named)[samples > 0]), 0.01)
+  expect_identical(unname(drawn[, c("upper_without", "lower_neither")]), matrix(0, nrow(k), 2))
+  expect_equal(k$carried, k$held_lower_carried / f$theta)
   expect_lt(max(abs(k$carried - k$carry)), 0.01)
-  expect_identical(k$drawn_below[k$correlation == 1], 0)
 })
 
 # The smoothing of the overlap estimator, and the detections floor of its rule, were chosen by

@@ -27,8 +27,14 @@
 # dependence. The control cannot see a fault in the dependence itself, so each kind also
 # reports what was drawn, and the script stops unless that is what the kind names:
 #   pair_correlation   the correlation between the two states of a pair, over every pair drawn
-#   carried            at a lower site without the species below an upper site with it, the
-#                      share of samples that held DNA, over theta (0 where no pair is such)
+#   held_*, drawn_*    the share of samples that held DNA, and the samples it is of, at each of
+#                      the six classes of site the draw tells apart: an upper site with the
+#                      species (theta) and without (none); and a lower site by its own state
+#                      and the upper's, with the species alone (theta), with DNA carried in
+#                      alone (carry * theta), with both (the two sources together) and with
+#                      neither (none)
+#   carried            `held_lower_carried` over theta: the share carried, as drawn (0 where
+#                      no pair is such)
 #
 # Each kind is a recovery design built here and run by the package's own harness
 # (`recovery_run()`), `reps` surveys from one seed. Samples and replicates are drawn by
@@ -133,10 +139,12 @@ run_kind <- function(kind, shared) {
   kept$se <- numeric()
   kept$positive <- 0
   kept$false <- 0
-  # what was drawn: sums over pairs of the upper state, the lower and their product, and the
-  # samples at a lower site without the species below an upper site with it, with those of
-  # them that held DNA
-  kept$drawn <- c(pairs = 0, upper = 0, lower = 0, both = 0, below = 0, holding = 0)
+  # what was drawn: sums over pairs of the upper state, the lower and their product; and, for
+  # each of the six classes of site the draw tells apart, its samples and those that held DNA
+  kept$drawn <- c(pairs = 0, upper = 0, lower = 0, both = 0)
+  classes <- c("upper_with", "upper_without", "lower_own", "lower_carried", "lower_both", "lower_neither")
+  kept$samples <- stats::setNames(numeric(6), classes)
+  kept$holding <- stats::setNames(numeric(6), classes)
   kept$covered <- NULL
   states_of <- get("states_multiscale", ns)
   states_survey <- get("states_survey", ns)
@@ -168,11 +176,18 @@ run_kind <- function(kind, shared) {
       attr(y, "truth") <- truth
       z_upper <- z[!lower]
       z_lower <- z[lower]
-      below <- which(lower)[z_upper == 1L & z_lower == 0L]
-      kept$drawn <- kept$drawn + c(
-        shared$pairs, sum(z_upper), sum(z_lower), sum(z_upper * z_lower), length(below) * shared$samples,
-        sum(truth$a[below, ])
+      kept$drawn <- kept$drawn + c(shared$pairs, sum(z_upper), sum(z_lower), sum(z_upper * z_lower))
+      # the sites of each class, by the states drawn, and the samples there that held DNA
+      sites <- list(
+        upper_with = which(!lower)[z_upper == 1L], upper_without = which(!lower)[z_upper == 0L],
+        lower_own = which(lower)[z_lower == 1L & z_upper == 0L],
+        lower_carried = which(lower)[z_lower == 0L & z_upper == 1L],
+        lower_both = which(lower)[z_lower == 1L & z_upper == 1L],
+        lower_neither = which(lower)[z_lower == 0L & z_upper == 0L]
       )
+      stopifnot(identical(names(sites), classes), sum(lengths(sites)) == n_site)
+      kept$samples <- kept$samples + lengths(sites) * shared$samples
+      kept$holding <- kept$holding + vapply(sites, function(i) sum(truth$a[i, ]), numeric(1))
       y
     },
     fit = function(sim) peek::pk_fit_multiscale(sim, nsim = 0),
@@ -231,8 +246,7 @@ run_kind <- function(kind, shared) {
       (m[["both"]] - m[["upper"]] * m[["lower"]]) /
         sqrt(m[["upper"]] * (1 - m[["upper"]]) * m[["lower"]] * (1 - m[["lower"]]))
     },
-    carried = if (kept$drawn[["below"]] > 0) kept$drawn[["holding"]] / kept$drawn[["below"]] / shared$theta else 0,
-    drawn_pairs = kept$drawn[["pairs"]], drawn_below = kept$drawn[["below"]],
+    drawn_pairs = kept$drawn[["pairs"]],
     estimates_meet = all(get("recovery_meets_bar", ns)(s)), states_meet = all(get("recovery_states_meet", ns)(st))
   )
   # How far each number the verdict reads is from its line, in its own Monte Carlo errors. A
@@ -257,7 +271,18 @@ run_kind <- function(kind, shared) {
   out$margin <- min(distances)
   out$nearest <- names(distances)[which.min(distances)]
   out$meets <- out$estimates_meet && out$states_meet && out$errors == 0
+  # what was drawn, class by class: a class no site fell in has a share of 0
+  held <- ifelse(kept$samples > 0, kept$holding / pmax(kept$samples, 1), 0)
+  out[paste0("held_", classes)] <- as.list(held)
+  out[paste0("drawn_", classes)] <- as.list(kept$samples)
+  out$carried <- out$held_lower_carried / shared$theta
   out
+}
+
+# The share of samples the draw gives DNA at each class of site, for a kind.
+shares_expected <- function(carry, theta) {
+  c(upper_with = theta, upper_without = 0, lower_own = theta, lower_carried = carry * theta,
+    lower_both = 1 - (1 - theta) * (1 - carry * theta), lower_neither = 0)
 }
 
 shared <- list(
@@ -287,19 +312,30 @@ stopifnot(
   # with no carried DNA every site with a positive held the species
   all(out$false_presence[out$carry == 0] == 0)
 )
-# What was drawn is what each kind names, within six of its Monte Carlo standard errors: a
-# correlation's error over the pairs drawn, and a share's over the samples it was counted in.
-drawn_off <- data.frame(
-  correlation = abs(out$pair_correlation - out$correlation),
-  correlation_allowed = pmax(1e-9, 6 * (1 - out$correlation^2) / sqrt(out$drawn_pairs)),
-  carried = abs(out$carried - out$carry),
-  carried_allowed = pmax(
-    1e-9, 6 * sqrt(out$carry * theta * (1 - out$carry * theta) / pmax(out$drawn_below, 1)) / theta
+# What was drawn is what each kind names, within six of its Monte Carlo standard errors. The
+# correlation of two 0/1 states that each hold with probability one half has a standard error
+# of sqrt((1 - rho^2) / pairs). The share of samples holding DNA at each class of site has a
+# share's, over the samples of that class; a class with no site, and a share that must be 0,
+# are held exactly.
+stopifnot(psi == 0.5)
+classes <- names(shares_expected(0, theta))
+drawn_off <- do.call(rbind, lapply(seq_len(nrow(out)), function(i) {
+  expected <- shares_expected(out$carry[i], theta)
+  n <- unlist(out[i, paste0("drawn_", classes)])
+  got <- unlist(out[i, paste0("held_", classes)])
+  allowed <- ifelse(n > 0, pmax(1e-9, 6 * sqrt(expected * (1 - expected) / pmax(n, 1))), 1e-9)
+  data.frame(
+    correlation = out$correlation[i], carry = out$carry[i],
+    what = c("correlation", classes),
+    drawn = c(out$pair_correlation[i], got),
+    named = c(out$correlation[i], ifelse(n > 0, expected, 0)),
+    allowed = c(max(1e-9, 6 * sqrt((1 - out$correlation[i]^2) / out$drawn_pairs[i])), allowed)
   )
-)
-if (any(drawn_off$correlation > drawn_off$correlation_allowed | drawn_off$carried > drawn_off$carried_allowed)) {
-  print(cbind(out[c("correlation", "carry", "pair_correlation", "carried")], drawn_off))
-  stop("a kind's surveys were not drawn with the correlation or the carried share it names")
+}))
+drawn_off$off <- abs(drawn_off$drawn - drawn_off$named)
+if (any(drawn_off$off > drawn_off$allowed)) {
+  print(drawn_off[drawn_off$off > drawn_off$allowed, ], row.names = FALSE)
+  stop("a kind's surveys were not drawn with the correlation or the shares of samples holding DNA it names")
 }
 if (!out$meets[control]) {
   stop("the control, pairs with independent states and no carried DNA, misses what a standard design is held to")

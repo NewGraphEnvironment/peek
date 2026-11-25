@@ -143,7 +143,8 @@ stopifnot(
   # the range as the answer gives it: half the sites sampled twice, and a higher floor for a site's
   # detection than for a sample's
   rule[["resampled"]] == 0.5, rule[["detected"]] > rule[["sample_detected"]],
-  # the fourth of the other surveys tried misses a condition and meets the bars
+  # the fourth of the other surveys tried misses a condition and meets the bars (how narrowly
+  # is held where its row is described, under "Where does it break?")
   all(s$meets_bar[s$design == "long_weak"]), b$states$meets_rule[b$states$design == "long_weak"],
   identical(unique(hard$design), c("long_weak", "one_sample", "theta_high", "low_p"))
 )
@@ -313,7 +314,7 @@ The answer depends on the survey:
   of its range in `r pct(flag("theta_high", "boundary: theta"))` of surveys, with no interval.
   And with few replicates that seldom show the DNA, occupancy averages `r pct(low_psi$mean)`
   where the truth is `r pct(low_psi$truth)`. A fourth survey misses the condition on site
-  detection and meets the bars all the same: twelve samples a site, with DNA in
+  detection and still meets the bars, narrowly: twelve samples a site, with DNA in
   `r pct(f$long_weak$theta)` of them.
 - **The checks flag only some of those.** They flag every survey with one sample a site and
   every fit with a share stuck at the edge, `r pct(few$two$flagged)` of the surveys with two
@@ -929,6 +930,11 @@ Each row below is a survey that misses at least one of the conditions.
 weak_psi <- row("long_weak", "psi")
 weak_theta <- row("long_weak", "theta")
 weak_site <- state("long_weak", "site")
+weak_sample <- state("long_weak", "sample")
+weak_margin <- min(
+  (b$bar[["bias"]] - abs(weak_site$bias)) / weak_site$mcse,
+  (b$bar[["bias"]] - abs(weak_site$calibration)) / weak_site$calibration_mcse
+)
 weak_shows <- 1 - (1 - f$long_weak$p)^f$long_weak$replicates
 weak_detection <- 1 - (1 - f$long_weak$theta * weak_shows)^f$long_weak$samples
 stopifnot(
@@ -936,17 +942,16 @@ stopifnot(
   weak_detection < rule[["detected"]], weak_detection >= first_floor, pct(weak_detection) == "84%",
   f$long_weak$samples == 12, weak_psi$meets_bar, weak_theta$meets_bar, row("long_weak", "p")$meets_bar,
   flag("long_weak") == 0, weak_site$meets_rule, state("long_weak", "sample")$meets_rule,
-  # the site state is what comes nearest its line, in Monte Carlo errors, of every number this
-  # survey is held to, and it leans high
-  weak_site$bias > 0.015, weak_site$bias <= b$bar[["bias"]],
-  min(
-    (b$bar[["bias"]] - abs(weak_site$bias)) / weak_site$mcse,
-    (b$bar[["bias"]] - abs(weak_site$calibration)) / weak_site$calibration_mcse
-  ) < min(
+  # It meets the bars narrowly: its site state is within two Monte Carlo errors of its line.
+  # That state is what comes nearest a line, of every bias and calibration this survey is held
+  # to; every coverage it is held to is five points or more inside the bar, far from its line.
+  weak_site$bias > 0.015, weak_site$bias <= b$bar[["bias"]], weak_margin > 0, weak_margin < 2,
+  weak_margin < min(
     (b$bar[["bias"]] - abs(s$bias[s$design == "long_weak"])) / s$mcse[s$design == "long_weak"],
-    (b$bar[["bias"]] - abs(state("long_weak", "sample")$bias)) / state("long_weak", "sample")$mcse
+    (b$bar[["bias"]] - abs(weak_sample$bias)) / weak_sample$mcse,
+    (b$bar[["bias"]] - abs(weak_sample$calibration)) / weak_sample$calibration_mcse
   ),
-  all(s$coverage[s$design == "long_weak"] > 0.95), weak_site$coverage > 0.95,
+  all(s$coverage[s$design == "long_weak"] >= 0.95), weak_site$coverage >= 0.95, weak_sample$coverage >= 0.95,
   abs(weak_site$mean - weak_site$truth - weak_site$bias) < 1e-9,
   round(100 * weak_site$mean, 1) > round(100 * weak_site$truth, 1)
 )
@@ -1006,11 +1011,11 @@ knitr::kable(
   The `boundary` check flags DNA in a sample in `r pct(flag("low_p", "boundary: theta"))` of
   these surveys; among the fits with no failed check it runs low, averaging
   `r pct(low_theta$truth + low_theta$bias_rest)` where the truth is `r pct(low_theta$truth)`.
-- **Many samples, DNA in few.** This survey misses one condition and meets both bars. Its
-  twelve samples give a site that holds the species a positive `r pct(weak_detection)` of the
-  time, under the `r pct(rule[["detected"]])` the conditions ask, and no fit fails a check.
-  What comes nearest a bar is the answer to "was it here?": at the sites with no positive the
-  fit gives `r pct(weak_site$mean, 1)` on average where the true values give
+- **Many samples, DNA in few.** This survey misses one condition and meets the bars, narrowly.
+  Its twelve samples give a site that holds the species a positive `r pct(weak_detection)` of
+  the time, under the `r pct(rule[["detected"]])` the conditions ask, and no fit fails a check.
+  What comes close to missing is the answer to "was it here?": at the sites with no positive
+  the fit gives `r pct(weak_site$mean, 1)` on average where the true values give
   `r pct(weak_site$truth, 1)`. It was held to the bars as a survey that met the conditions
   until the floor on site detection was raised.
 
@@ -1259,7 +1264,9 @@ half <- paired[paired$correlation == 0.5, ]
 same <- paired[paired$correlation == 1, ]
 level <- formals(pk_fit_multiscale)$level
 too_narrow <- same$psi_sd / same$psi_se
-little <- 0.02
+# "little changed": within 3 points, twice what any of them moves and four or more Monte Carlo
+# errors from the largest move
+little <- 0.03
 little_pts <- round(100 * little)
 stopifnot(
   identical(sh$bar, b$bar), identical(sh$rule, b$rule), all(shk$n == sh$built$reps), all(shk$errors == 0),
@@ -1271,6 +1278,8 @@ stopifnot(
   sh$facts$theta == f$balanced$theta, sh$facts$p == f$balanced$p, alone$meets, alone$margin > 2,
   # what was drawn is what each kind names
   all(abs(shk$pair_correlation - shk$correlation) < 0.01), all(abs(shk$carried - shk$carry) < 0.01),
+  # "at a half": one kind carries a half, and the samples there held DNA as often as that gives
+  0.5 %in% carried$carry, all(abs(carried$held_lower_carried - carried$carry * sh$facts$theta) < 0.005),
   # pairs that agree: the estimates stay where they were, at every correlation
   all(abs(paired$psi_bias) < 0.005), all(abs(paired$theta_bias) < 0.005), all(abs(paired$p_bias) < 0.005),
   # the coverage of occupancy's interval falls as they agree more, from the level it is built for
@@ -1283,8 +1292,8 @@ stopifnot(
   # the other two estimates and both states keep their coverage, and no fit fails a check
   all(paired$theta_coverage > 0.94), all(paired$p_coverage > 0.94), all(paired$site_coverage > 0.93),
   all(paired$sample_coverage > 0.93), all(shk$flagged == 0), all(paired$states_meet),
-  # "little changed": the coverage of the other two estimates and of both states within 2
-  # points of the control's at every correlation, and their biases as small as the control's
+  # "little changed": the coverage of the other two estimates and of both states within
+  # `little` of the control's at every correlation, and their biases as small as the control's
   all(abs(paired$theta_coverage - alone$theta_coverage) < little),
   all(abs(paired$p_coverage - alone$p_coverage) < little),
   all(abs(paired$site_coverage - alone$site_coverage) < little),
@@ -1352,9 +1361,9 @@ averages stay where they were, and their intervals hold the truth within
 
 **DNA carried downstream.** Here the two sites of a pair hold the species independently, but
 water carries DNA from an upper site that holds it into the lower site's samples. The amount
-carried is given as a share of what a sample takes from its own site: at a half, a sample from
-a lower site without the species, below an upper site with it, carries DNA half as often as a
-sample from a site that holds the species.
+carried is given as a share of the `r pct(sh$facts$theta)` of samples a site's own DNA is in:
+at a half, `r pct(0.5 * sh$facts$theta)` of the samples at a lower site without the species,
+below an upper site with it, carry DNA.
 
 ```{r table-carried, echo = FALSE}
 knitr::kable(

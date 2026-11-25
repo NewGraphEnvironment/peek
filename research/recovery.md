@@ -1093,7 +1093,8 @@ for a fit with no covariate. Measured on the same 120 surveys (2026-11-25, #68's
   six weak or unscaled settings they end within 0.001;
 - 19 fits fail a check, the same 19 as with `poly(x, 2)`, none of them on the Hessian, a
   standard error or the optimiser;
-- `predict()` from the two formulas agrees to 2.5e-8.
+- `predict()` from the two formulas agrees to 2.5e-8 in the estimate and 3.7e-8 in a bound of
+  its interval, where `poly`'s fit fails no check.
 
 A design of one column is searched as written, so a fit with no covariate is the fit it was,
 to the last bit. The logged run shows it: seven of the eight designs have no covariate and
@@ -1132,8 +1133,8 @@ it and at every larger value meets what a standard design is held to with a marg
 2 Monte Carlo errors, at every number of sites; where no value qualifies, 0.96. The margin is
 of the number nearest its line among all the verdict reads: the bias and the coverage of psi,
 theta and p, and the bias, calibration and coverage of both states. Until #68 it left
-coverage out: no verdict then measured turned on one, each kind that missed having a bias
-further outside its line.
+coverage out: no verdict then measured needed one, each kind that missed having a bias or a
+calibration outside its line.
 
 Measured on 2026-11-25 (`data-raw/logs/multiscale_samples/20261125_i68_*`: the first is the
 run the floor was read from, at `8429ed8` with the floor still 0.8; `_02_` is the bundle's, at
@@ -1174,8 +1175,11 @@ what that costs where sites come in pairs on one stream: 40 pairs, an upper and 
 each with the balanced design's 5 samples, 3 replicates, psi 0.5, theta 0.6 and p 0.6, 10,000
 surveys a kind through the recovery harness (`data-raw/logs/multiscale_shared/20261125_i68_*`,
 bundled as `inst/vignette-data/shared_multiscale.rds`). The kind with no dependence is its
-control and meets the bar by 22 errors, and the script stops unless each kind's surveys were
-drawn with the dependence it names.
+control and meets the bar by 22 errors. A control cannot see a fault in the dependence
+itself, so the script also stops unless each kind's surveys were drawn as it names: the
+correlation between a pair's states, and the share of samples that held DNA at each of the six
+classes of site the draw tells apart (an upper site with the species and without; a lower
+site by its own state and the upper's).
 
 **States that go together.** The lower site takes the upper's state with a probability, the
 correlation between the two.
