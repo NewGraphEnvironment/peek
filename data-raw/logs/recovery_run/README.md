@@ -128,3 +128,9 @@ of multi-scale's eight designs, those with no covariate, which the fit searches 
 under the five decimals the CSVs keep. `long_weak` is a hard case since the rule's floor on
 site detection rose to 0.96 (peek#49), so its rows say `hard` and it left the starts table,
 which lists standard designs.
+
+`20261125_i68_recovery_mutate_multiscale.txt` is the whole table on peek#68's branch at
+`34ba4bb`, with every bundle rebuilt: 584 of 584 noticed in 1 hour 31 minutes at 4 workers on
+the Apple M4 Max, and 452 of 468 tests turned red. `20261125_i68_recovery_mutate_floor.txt` is
+the two rows added for the one test of this branch's that the table left green, run by id at
+`737ed6e`.

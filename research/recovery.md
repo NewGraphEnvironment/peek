@@ -2107,6 +2107,31 @@ Both rows came after #63's two runs of the whole table, above; run by id at its 
 `main`, `38da9ef`, both were noticed
 (`data-raw/logs/recovery_run/20261125_i63_recovery_mutate_references.txt`).
 
+#68 took the table from 537 rows to 586. Its rows are for the check of a formula's terms that
+occupancy and multi-scale occupancy now share (#44: the helper broken once for each test that
+must notice it, its own and each fit's, and each fit's call dropped); the form a multi-scale
+design is searched on and the rule that keeps one of two searches (#40); and the rule that
+chose the floor on site detection, with its grid, the floor itself and the design it put
+outside the rule (#49). Each was run by id as it was written, and all were noticed.
+
+With every bundle rebuilt, at `34ba4bb` on 2026-11-25, the whole table noticed 584 of 584
+defects, in 1 hour 31 minutes at 4 workers on the Apple M4 Max
+(`data-raw/logs/recovery_run/20261125_i68_recovery_mutate_multiscale.txt`): 18 minutes for the
+run with no mutation and 73 for the rows. 452 of the suite's 468 tests turned red. Of the 16
+that did not, fifteen are the kinds above: the fourteen, and the test of each `.bib`'s
+literature entries. The sixteenth was this branch's: the bundle test that holds the package's
+floor on site detection to the rule's answer on the measured grid. The rule's rows name the
+rule's own tests, kept apart from the live runs so that each costs seconds, and so none ran
+the bundle's. Two rows now do (`ms-floor-bundle-value`, `ms-floor-bundle-rule`). Each edits a
+file the bundles' digests read, so, as #35's first row is, each is read by its `red:` lines,
+which name that test: run by id at `737ed6e`, both do
+(`data-raw/logs/recovery_run/20261125_i68_recovery_mutate_floor.txt`). The tests of the
+shared-water bundle (#50) are turned red by those two rows as well.
+
+What no row reaches are the guards that are not tests of `R/`: the article's `stopifnot()`s,
+shown red on thirteen wrong bundles, and the two scripts' own refusals, the shared-water
+script's on five faults planted in its draw. Those are in #68's archive (`findings.md`).
+
 ## What this does not show
 
 - **Real data.** Every survey here is simulated from the model that is then fitted, apart from

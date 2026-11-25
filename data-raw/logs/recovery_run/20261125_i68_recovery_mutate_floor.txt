@@ -1,0 +1,51 @@
+recovery_mutate
+started 2026-11-25T21:35:39Z 
+commit 737ed6efd9054e778195e84c4eaa29759f816190 
+ 2 mutations
+ 2 workers side by side, of 16 cores
+
+no mutation: 27 tests, 0 failed, 0 errors, 0 skipped  (2026-11-25T21:35:51Z)
+
+done 1 of 2: ms-floor-bundle-rule NOTICED, 5 failed, 0 errors of 27  (2026-11-25T21:36:03Z, 12 s)
+done 2 of 2: ms-floor-bundle-value NOTICED, 8 failed, 0 errors of 27  (2026-11-25T21:36:05Z, 14 s)
+
+ms-floor-bundle-value  NOTICED   the package's floor on site detection set apart from the rule's answer on the grid
+   tests: recovery-bundle; 8 failed, 0 errors of 27  (2026-11-25T21:36:05Z, 14 s)
+      red: test-recovery-bundle.R: the multiscale bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the multiscale bundle was built from the designs, the fit and the checks as they are now
+      red: test-recovery-bundle.R: the samples bundle was built from the multi-scale fit and its script as they are now
+      red: test-recovery-bundle.R: the samples bundle's rule and bar are the package's, and its margins and verdicts are of its numbers
+      red: test-recovery-bundle.R: the floor in the samples bundle is the rule's answer on its grid, and the package's floor is that answer
+      red: test-recovery-bundle.R: the shared-water bundle was built from the multi-scale fit and its script as they are now
+      red: test-recovery-bundle.R: the shared-water bundle's kinds are its facts', and its margins and verdicts are of its numbers
+ms-floor-bundle-rule   NOTICED   the floor's rule changed under the bundle that carries its answer
+   tests: recovery-bundle; 5 failed, 0 errors of 27  (2026-11-25T21:36:03Z, 12 s)
+      red: test-recovery-bundle.R: the multiscale bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the samples bundle was built from the multi-scale fit and its script as they are now
+      red: test-recovery-bundle.R: the floor in the samples bundle is the rule's answer on its grid, and the package's floor is that answer
+      red: test-recovery-bundle.R: the shared-water bundle was built from the multi-scale fit and its script as they are now
+
+2 of 2 mutations noticed
+
+7 of 27 tests turned red under at least one mutation; 20 under none:
+   test-recovery-bundle.R: the code digest moves with the code and with nothing else
+   test-recovery-bundle.R: the interval bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the interval bundle's choice is of its own table, and the package's interval is that choice
+   test-recovery-bundle.R: the multiscale bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the occupancy bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
+   test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the overlap bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the overlap bundle was built from the code as it is now
+   test-recovery-bundle.R: the overlap bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the range bundle was built from the richness estimate and its script as they are now
+   test-recovery-bundle.R: the range bundle's choice is of its own rows, and the package's rule is that choice
+   test-recovery-bundle.R: the removal bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the removal bundle was built from the code as it is now
+   test-recovery-bundle.R: the removal bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the richness bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the richness bundle was built from the code as it is now
+   test-recovery-bundle.R: the richness bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the smoothing bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the smoothing bundle's choice is of its own rows, and the package's smoothing and floor are that choice
+finished 2026-11-25T21:36:05Z

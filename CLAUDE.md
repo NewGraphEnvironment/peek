@@ -443,7 +443,12 @@ What peek#68 added (2026-11-25, multi-scale occupancy's open questions in one br
   samples at a site that holds it" was a site's own share, and untrue once DNA is carried in.
 - **The ten runs side by side took 41 minutes**, each in its own clone, with a port each
   (`R_PARALLEL_PORT`) for the two scripts that make workers; the samples script, 42 kinds, was
-  the last to end. A launch whose workers fail to connect at once is run again unchanged.
+  the last to end. A launch whose workers fail to connect at once is run again unchanged. The
+  whole mutation table, 584 rows, took 1 hour 31 minutes at 4 workers, against 2 hours 10 for
+  537 at peek#63, when more else ran on the machine.
+- **A rule's rows that name its own fast tests leave the bundle's test green.** The whole
+  table found it: the test holding the package's floor to the bundle's answer was reached by
+  no row until two named the bundle's tests.
 
 ### Size a plan to one reviewable pull request
 

@@ -85,3 +85,7 @@ mandate; the merge stays with me.
 - Round 5, one reviewer at `87242be`, on the fixes of rounds 3 and 4, with a claim-by-evidence list of 207 rows for the new prose (203 held). No bug; eight fragile points, five of them inside those fixes: the shared-water script's guard read one of the places its carried draw acts (two more faults planted by the reviewer ran to the end); the correlation's allowance used a formula for normal data; a sentence on what the margin left out was wrong the other way round; a guard said "every number" and read some; two guards held by about one Monte Carlo error. Fixed in the next commit: the guard now reads all six classes of site and is shown red on five planted faults, one for each place the draw acts. The script changed, so its bundle is made again.
 - Six reviewer agents in all on this branch, one over the usual bound of about five: the fifth round was added because the fourth found twelve problems in new prose.
 
+## Phase 7, 2026-11-25
+- Completed: the whole mutation table at `34ba4bb`, 584 of 584 noticed in 1 hour 31 minutes; 452 of 468 tests red; the one test of this branch's left green given two rows, both noticed by id at `737ed6e`.
+- Round 5's fixes: the shared-water script's guard on its whole draw, the bundle made again at `f619971` with every earlier number as it was.
+
