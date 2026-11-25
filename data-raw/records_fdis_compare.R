@@ -141,9 +141,9 @@ last_digit <- !is.na(a$area_m2) & !is.na(b$area_m2) & abs(a$area_m2 - b$area_m2)
 zero_width <- a$fished_width_m %in% 0 & is.na(b$fished_width_m)
 cat("    of them in the last binary digit:", sum(last_digit[d_area]), "; a width of 0:", sum(zero_width[d_area]), "\n")
 d_area <- d_area[!last_digit[d_area] & !zero_width[d_area]]
-for (d in c("d_rep", "d_visit", "d_site", "d_date", "d_eff", "d_len", "d_area")) {
-  explain(length(get(d)), paste("passes whose", sub("d_", "", d), "differs"))
-}
+said <- c(d_rep = "replicate", d_visit = "visit", d_site = "site", d_date = "date", d_eff = "fishing time",
+          d_len = "fished length", d_area = "area")
+for (d in names(said)) explain(length(get(d)), paste("passes whose", said[[d]], "differs"))
 if (length(d_site)) print(data.frame(KEY = a$KEY, ours = a$site, theirs = peeking_site)[head(d_site, 10), ])
 if (length(d_date)) print(data.frame(KEY = a$KEY, ours = a$start, theirs = b$date)[head(d_date, 10), ])
 if (length(d_eff)) print(data.frame(KEY = a$KEY, ours = a$effort, theirs = b$fishing_time_s)[head(d_eff, 10), ])
