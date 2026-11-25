@@ -365,6 +365,23 @@ What peek#67 added (2026-11-24, the references):
   case planted a model the package had since gained, and was failing on `main` (103 of 104 at
   `4d14dbb`) when this branch ran the runner.
 
+What peek#26 added (2026-11-25, the first reader):
+
+- **A new file under `R/` that no model's recovery reads goes in a list outside the digests.**
+  `recovery_sources_none` sits in `R/recovery.R`, which every model's digest reads, so a line
+  there costs every logged run; a reader goes in `records_readers` (`R/records-columns.R`), which
+  the bundle test reads beside it. A comment in `R/recovery.R` moves no digest.
+- **A reader is tested on empty input and on each value its source can write.** Two review rounds
+  found a scalar beside a zero-length column and an `ifelse()` returning logical at zero length;
+  knowledge's files restored through arrow write flags as `true`; `strptime()` read
+  `2010-08-01junk` as a date. Run the reader on a cut with no catch and a file with no rows.
+- **R's `as.numeric()` reads some 17-digit text one unit in the last place off**
+  (`as.numeric(sprintf("%.17g", 192 * 2.1)) == 192 * 2.1` is FALSE on R 4.5.2): measure a
+  difference in units, never with a tolerance named as if it were one.
+- **A count of a source's units is taken on the property, not a label that stands in for it.**
+  Passes are numbered across a visit's methods, and some visits give each pass its own method,
+  so "a pass numbered 3" is not "three passes of one method".
+
 ### Size a plan to one reviewable pull request
 
 When an issue lists several independent deliverables, propose the split at the plan gate: the
