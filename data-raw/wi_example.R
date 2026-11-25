@@ -30,7 +30,12 @@ frame <- function(table, ...) {
   x
 }
 stamp <- function(t) format(t, "%Y-%m-%d %H:%M:%S", tz = "UTC")
-utc <- function(x) as.POSIXct(x, tz = "UTC")
+# each element parsed alone: as.POSIXct() picks one format for a whole vector, and would drop
+# the times of a vector that mixes dates and times
+utc <- function(x) {
+  x <- ifelse(nchar(x) == 10, paste(x, "00:00:00"), x)
+  as.POSIXct(x, format = "%Y-%m-%d %H:%M:%S", tz = "UTC")
+}
 
 projects <- frame(
   "projects", project_id = "9000001", project_name = "Simulated camera survey",
@@ -90,7 +95,8 @@ for (i in seq_len(nrow(dep))) {
   days <- as.numeric(difftime(d$end, d$start, units = "days"))
   # set-up and take-down shots, on the first and last dates, inside the deployment's times
   for (t in if (d$deployment_id != "P05_a") c(d$start + 600, d$end - 900)) {
-    add(deployment_id = d$deployment_id, image_id = next_image(), timestamp = stamp(utc(t)), class = NA,
+    add(deployment_id = d$deployment_id, image_id = next_image(), timestamp = stamp(as.POSIXct(t, origin = "1970-01-01", tz = "UTC")),
+        class = NA,
         genus = NA, species = NA, family = NA, order = NA, common_name = "Setup_Pickup",
         wi_taxon_id = id_of("Setup_Pickup"), number_of_objects = "1", identified_by = "Person")
   }

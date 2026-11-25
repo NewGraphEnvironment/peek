@@ -33,3 +33,20 @@
   counts; the readers' bar row in `research/public.md` updated for #26 and #25.
 - Commits: 1a502e5 (script); this commit (logs, research)
 - Next: Phase 6
+
+## Phase 6, 2026-11-25
+- Mutation rows by id: the first run noticed 29 of 30; `wi-initial-kept` slipped past, since the
+  test's second row of the same image kept the plain epithet. The test was fixed, and three rows
+  were added for tests no row reached (a literal "NA", short decimals, a missing directory). The
+  stop tests are held to the reader's own words, so a guard removed cannot pass on
+  `pk_records_check()`'s message. Second run: 33 of 33 noticed, every reader test red under at
+  least one (`data-raw/logs/recovery_run/20261125_i25_recovery_mutate_wi.txt`). The
+  `records-readers-missing` row is updated to the new readers line.
+- The article `vignettes/wildlife-insights.Rmd`. Its guards caught two things the example got
+  wrong: 7 sites, not 8, since P01 holds two deployments; and no real-time deployment, because
+  `as.POSIXct()` chose one format for the whole vector in `data-raw/wi_example.R` and dropped
+  P04's times. The example was regenerated with each date parsed alone.
+- Get started's "reads one source so far" became two. NEWS bullet; CLAUDE.md names the reader.
+- The comparison script's variables renamed from "course" to "report", and both logs rerun:
+  no difference without a cause.
+- Follow-up #79 filed (history units and short visits) and attached to #9.

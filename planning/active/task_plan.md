@@ -86,13 +86,13 @@ Mechanism, decided here (promoted class; the owner can overturn any at the revie
 - [x] Logs go under `data-raw/logs/records_wi_compare/` as `yyyymmdd_i25_…`, with a README. `research/records.md` explains every difference, and the bar row for readers in `research/public.md` is updated for #25.
 
 ## Phase 6: Guards shown red, the article, the follow-up
-- [ ] Mutation rows in `data-raw/recovery_mutate.R` for the reader's guards: each stop, the midnight rule, the merge and the drops. Run by id.
-- [ ] `vignettes/wildlife-insights.Rmd`, "Detection Records from a Wildlife Insights Download", with a `description:`:
+- [x] Mutation rows in `data-raw/recovery_mutate.R` for the reader's guards: each stop, the midnight rule, the merge and the drops. Run by id.
+- [x] `vignettes/wildlife-insights.Rmd`, "Detection Records from a Wildlife Insights Download", with a `description:`:
   - it runs on the example bundle only;
   - every number in its prose is held by a `stopifnot()`;
   - citations get rows in `research/references.csv`, and the `.bib` is written by `data-raw/vignette_bib.R`.
-- [ ] Roxygen with a runnable example on the example bundle, a `NEWS.md` bullet, and `pk_records_wi()` named in CLAUDE.md's lists of built functions.
-- [ ] File the follow-up issue (season units, and a minimum share for a part period, in `pk_history_build()`) and attach it to the `track:detection` umbrella.
+- [x] Roxygen with a runnable example on the example bundle, a `NEWS.md` bullet, and `pk_records_wi()` named in CLAUDE.md's lists of built functions.
+- [x] File the follow-up issue (season units, and a minimum share for a part period, in `pk_history_build()`) and attach it to the `track:detection` umbrella. Filed as #79, attached to #9 after #25; it names the site-year unit too (plan review).
 
 ## Owed at the end (reported, done after merge)
 

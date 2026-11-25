@@ -29,7 +29,8 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   to was chosen by a rule the owner approved before its run.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The first
   reader, `pk_records_fdis()` (peek#26), reads electrofishing passes from knowledge's per-pass
-  files. The rest is in this repo's open issues: the other readers, report
+  files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
+  with its checks as an attribute. The rest is in this repo's open issues: the other readers, report
   outputs, and the platforms and standards it reads and writes.
 - **The pkgdown site is public while the repo is private** (owner, 2026-11-15, peek#3): the
   articles teach and let the owner check the models, and that outweighs a page at a URL nobody
@@ -73,8 +74,8 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 `pk_fit_richness()` and `pk_sim_richness()` (peek#14), and so do
 `pk_records_check()`, `pk_events_group()`, `pk_effort_tally()` and `pk_history_build()`
 (peek#2). The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
-files knowledge writes. `pk_records_read()` in the table shows the shape; each other reader is
-named in its own issue.
+files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle.
+`pk_records_read()` in the table shows the shape; each other reader is named in its own issue.
 
 **The detection-record table** (peek#2): its columns are written once, in
 `R/records-columns.R`, and `research/records.md` holds what a row is and how each source

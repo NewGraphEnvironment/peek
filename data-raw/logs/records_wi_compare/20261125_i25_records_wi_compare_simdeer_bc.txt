@@ -1,9 +1,9 @@
-records_wi_compare 2026-11-25T14:49:47Z dataset wi_simdeer_bc 
-peek at 1a502e5 
+records_wi_compare 2026-11-25T14:58:26Z dataset wi_simdeer_bc 
+peek at 89a31d7 
 deployments         sha256 e2cc52603f406f7d311b791f7fd1b65eb0b80536e6edc82ad22002e0614224e4  deployments.csv
 fixes               sha256 48c3ac4904dd1108f096812720f22a6514f3f0913b38fb3eb220dc0ad9a10460  wi_fixes.csv
-course_deployments  sha256 77788c21b828d2775251c1fd16083fd4602b7affa574102bb122a39275b0a761  deployments.csv
-course_images       sha256 5df363c065a97e0134796ae6457ce7b086f78123afee50cb0df9576351d393ef  images.csv
+report_deployments  sha256 77788c21b828d2775251c1fd16083fd4602b7affa574102bb122a39275b0a761  deployments.csv
+report_images       sha256 5df363c065a97e0134796ae6457ce7b086f78123afee50cb0df9576351d393ef  images.csv
 images              sha256 1c1d81436170ce14628a929a7e44d6e1775d11de3aa9c0f5615b560fe484f74e  images_0.csv
 images              sha256 f5ad74b93bf7da257bb84fdb8ce72d3e966b310575087193b7c2288ef5eeba47  images_1.csv
 images              sha256 0a34ae5e40c014a677bc777603e2bcbab29ac5d07e9055174c1a016c2d9736b8  images_2.csv
@@ -11,7 +11,7 @@ images              sha256 cddd199f7ba7970e12a7409874fe1309994d80ab362f8cb76ab5d
 images              sha256 a8e56334899d90e8f301b01fb420ae0ab953f669495a7509252292f2c30de5bf  images_4.csv
 images              sha256 ef1b0f606da1e7587b5d0de9df59ae03e2fd781551737ef3b4cc8503256d4719  images_5.csv
 
-reader: 594224 rows, 594222 detections, 618 deployments at 233 sites, in 45 s; fixes given: 17 
+reader: 594224 rows, 594222 detections, 618 deployments at 233 sites, in 42 s; fixes given: 17 
 report:  1332 units from 618 deployments; 2631671 pictures
 
 == 1. deployments
