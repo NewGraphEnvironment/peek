@@ -38,3 +38,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Plan review, 2026-11-25
+
+- Resumed from the parked baseline in the worktree that holds the branch; `origin/main` had not moved (`d13a138`); the ledger held no `decisions:peek#68` note.
+- Read the plan against #68, #44, #40, #49, #50 and the code each phase names; ran three probes (`findings.md`, "Probes for the plan review").
+- Completed: `review-plan.md` (the verdict on each finding) and the rewritten phases of `task_plan.md`, with the mechanism settled under "Decided in the plan review". No gate decision changed and no open decision raised.
+- Next: Phase 1 (#44).
