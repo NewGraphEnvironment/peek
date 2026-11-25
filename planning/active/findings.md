@@ -245,6 +245,13 @@ does not name", planted in the package's code, which keeps the message the first
 longer gives); and two `bad()` calls are new, one for each of the first two. Every other
 case is expected to give the FAIL lines it gave in Phase 1's log.
 
+**The runner's first run on the split check: 0 of 105 as expected, the clean fixture among
+them.** Each case gave the FAIL lines it should; what failed was the runner's reading of the
+verdict. It takes the last line printed as PASS or FAILED, and the split check printed "no log
+written: MD= is set" after it, a line the check did not print before. The check is silent
+again with `MD=` set, and says "no log written" only for a run of fewer models. A run in which
+every case fails the same way is the runner's own guard working: it trusts no exit code alone.
+
 ## Errors Encountered
 
 | Error | Resolution |

@@ -281,9 +281,12 @@ for (this in intersect(run_models, names(reviews))) {
 
 say(if (fail) paste0("FAILED: ", fail, " problems") else "PASS")
 
-if (nzchar(md_env) || !identical(run_models, models_all)) {
-  cat("no log written: ", if (nzchar(md_env)) "MD= is set" else "not every model in `models` was run", "\n", sep = "")
-} else {
+# A log is the record that every model's file was held, on a branch, on a day. With MD= set the run was of a
+# stand-in file, and says nothing more (the planted-defects runner reads the verdict as the last line). A run of
+# fewer models than `models` holds would stand as the day's log of them all, so it writes none and says so.
+if (!nzchar(md_env) && !identical(run_models, models_all)) {
+  cat("no log written: not every model in `models` was run\n")
+} else if (!nzchar(md_env)) {
   # the log's name says which branch made it (#54), by the rule both checks share
   source(file.path("data-raw", "log_name.R"))
   out <- log_path("bayesian_alignment", "bayesian_alignment_check")
