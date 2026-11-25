@@ -299,7 +299,6 @@ def main():
     run("a should change not listed", "no mention of aic", sub(item, "- nothing."))
     run("listed under What should change with another verdict", "whose verdict is not should change",
         sub(item, item + "\n- `bar`: loosen it."))
-    run("eleven starting rows", "11 rows, not 12", sub("| 12 | a row | what the code does |\n", ""))
 
     # --- defects in the package's code, in a worktree of HEAD
     subprocess.run(["git", "worktree", "add", "--detach", "-q", WT, "HEAD"], check=True)

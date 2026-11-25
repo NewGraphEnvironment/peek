@@ -214,13 +214,14 @@ one pull request per model, so the pattern is read on one model before it is cop
 
 **Read against two books before it is copied** (peek#18): `research/bayesian_alignment.md`
 holds every choice in this pattern against *Statistical Rethinking* and *Bayesian Data
-Analysis*, with a verdict each. Before a model's plan, read its paragraph there ("What this
-means for each model") and the issues the review filed (peek#19 to peek#23): four of them are
-questions about what a `pk_fit` carries, and a model that copies the pattern before they are
-answered copies what they ask about. The review and its check
+Analysis*, with a verdict each, read on occupancy. Before a model's plan, read its rows and what
+the issues the review filed settled (peek#19 to peek#23): four of them were questions about
+what a `pk_fit` carries, the last answered by peek#21 (2026-11-20), and what that left open is
+peek#38. A model's own read is a file beside the pattern's
+(`research/bayesian_alignment_<model>.md`, owner, 2026-11-25, peek#69), and "The models" in the
+pattern file says which are read. The review and its check
 (`data-raw/bayesian_alignment_check.R`) cover occupancy; a model's issue decides at its gate
-whether to add its own rows, by adding the model to the check's `models` (owner, 2026-11-16). The
-last of those questions was answered by peek#21 (2026-11-20); what it left open is peek#38.
+whether to add its own rows, by adding the model to the check's `models` (owner, 2026-11-16).
 **Run the check after any change to a file its rows cite** (`R/`, `data-raw/recovery_run.R`,
 the recovery tests): it is not a test and CI does not run it, so peek#35 merged with one cited
 line moved, and the next branch found the check failing on `main`.

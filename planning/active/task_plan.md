@@ -77,7 +77,7 @@ names), 16 of removal, 14 of overlap and 13 of richness.
 - [x] Confirm the four paragraphs of "What this means for each model" are in the bodies of
       #11, #12, #13 and #14 (owed by #18's archive) before deleting the section; a
       paragraph that is not there is written into its issue first
-- [ ] Revise `research/bayesian_alignment.md` by the rule:
+- [x] Revise `research/bayesian_alignment.md` by the rule:
       - "In brief" says what stands now; the account of six settled rows goes
       - each question keeps *The principle* with its quotes and *Where it stands*; *What
         peek does* goes, with its `file:line` citations that no check holds
@@ -88,17 +88,17 @@ names), 16 of removal, 14 of overlap and 13 of richness.
         its file, or that it is not yet read and which issue reads it
       - "What should change" and "What to measure" are cut to what is open now (#38, #33)
       - the header line carries today's date, the issues and what produced the file
-- [ ] `findings.md` lists every deleted sentence group against the row or place that keeps
+- [x] `findings.md` lists every deleted sentence group against the row or place that keeps
       it, and every quote or page citation that left, with why
-- [ ] In the check: `n_quotes` and `n_pages` re-pinned to the file, `n_starting` and its
+- [x] In the check: `n_quotes` and `n_pages` re-pinned to the file, `n_starting` and its
       guard removed, the header comment brought in step; in
       `data-raw/bayesian_alignment_fixture.R` and `data-raw/bayesian_alignment_mutate.py`,
       the twelve starting rows and the "eleven starting rows" case removed
 - [ ] `Rscript data-raw/bayesian_alignment_check.R` prints PASS with 53 rows and 24
       settings, and `python3 data-raw/bayesian_alignment_mutate.py` ends ALL AS EXPECTED
-- [ ] `research_check.sh research/bayesian_alignment.md`: the word count, into
+- [x] `research_check.sh research/bayesian_alignment.md`: the word count, into
       `findings.md` beside the estimate
-- [ ] Bring what cites the file in step: `research/README.md`'s row, and `CLAUDE.md`'s
+- [x] Bring what cites the file in step: `research/README.md`'s row, and `CLAUDE.md`'s
       "Read against two books" paragraph, which sends a model's plan to a section this
       phase removes
 

@@ -130,6 +130,75 @@ and #14, each under a sentence that names this file's section (read 2026-11-25):
 #12's line 15 (which also says what decision 17 superseded), #13's line 15, #14's line 15. So
 the section can go; those four bodies are the place that keeps it.
 
+## Phase 1: what left the file, and what keeps it (2026-11-25)
+
+**After:** 4,588 prose words by `research_check.sh` (6,955 before), still above its line of
+3,000; 53 rows with the same verdicts (aligned 31, differs 9, differs by design 4, no bearing
+3, outside the books 6), 25 quotes, 119 page citations, the same 15 pages of Rethinking and 24
+of BDA3, 24 settings. No `file:line` is left in the prose above the table (41 before).
+The gate's estimate of 3,200 to 3,500 was low by about 1,100 words. What set the floor: the
+eleven principles with their quotes are kept byte for byte (1,433 words), and *Where it
+stands* came to 1,399 words from 1,762 by the same count, since most of what it says is a reading across
+rows that no one row holds (the probes, which rows a principle bears on, what they add up to).
+The header and "In brief" are 708 words, the four closing sections 735, and the headings and
+lead-in of the questions 207.
+
+Each group that left, and the row or place that keeps it:
+
+| what left | kept by |
+|---|---|
+| "In brief": the account of the six rows that changed, a paragraph | the rows `gof_keeps_missing`, `no_site_state`, `recovery_gof_off`, `bar_errors_left_out`, `se_delta`, `boundary_reads_headline`; one sentence naming #19 to #22 stays |
+| *What peek does*, interval | `interval_wald_logit`, `se_delta`, `interval_coefficient`, `interval_level` |
+| *What peek does*, headline estimate | `estimate_at_mean` (the three passes' values 0.529, 0.253 and 0.184 were only in the prose: written into the row), `boundary_reads_headline`, `estimand_parameter` |
+| *What peek does*, not detected | `state_summed_out`, `no_site_state` |
+| *What peek does*, 0 or 1 | `likelihood_no_prior`, `boundary_limit` (0.2815), `bar_among_the_rest` (+0.122, -0.027) |
+| *What peek does*, optimiser | `two_starts`, `start_from_data`, `optimiser_code`, `hessian_limit`, `se_finite`, `sample_checks` |
+| *What peek does*, goodness of fit | `gof_statistic`, `gof_simulate_plugin`, `gof_keeps_missing`, `gof_refit`, `gof_p_value`, `gof_alpha`, `gof_chat`, `heterogeneity_case` ("200 surveys a scenario" was only in the prose: written into the row) |
+| *What peek does*, the bar | `bar`, `recovery_live`, `recovery_logged`, `standard_rule`, `hard_case_measured`, `bar_refuses` |
+| *What peek does*, fits that fail a check | `diag_with_every_fit`, `diag_pass_fail`, `bar_among_the_rest` |
+| *What peek does*, covariates | `covariate_place`, `offset_refused`, `missing_visit`, `missing_covariate` |
+| *What peek does*, the model wrong | `closure_case` (coverage 0.029 over all fits and 0.033 among the rest, and "none of the eight checks that ran finds it", were only in the prose: written into the row), `falling_p_case` |
+| *What peek does*, borrowing strength | `no_pooling`, `aic`; "sites with the same covariates share one occupancy" moved into *Where it stands* |
+| *Where it stands*, interval: coverage 0.942 to 0.966 | `interval_wald_logit` |
+| *Where it stands*, headline: the pages both books' recovery checks compare with | `estimand_parameter` |
+| *Where it stands*, not detected: where a site has no interval | `no_site_state` ("or where the fit has no covariance" was only in the prose: written into the row) |
+| *Where it stands*, optimiser: the eigenvalue's limit, and the check that differs by platform | `hessian_limit`, `se_finite` |
+| *Where it stands*, goodness of fit: the bootstrap's page, the cut as a calibrated test, 12 of 12 | `gof_refit`, `gof_alpha`, `gof_keeps_missing` |
+| *Where it stands*, the bar: the five details in full | `bar_coverage`, `bar_mc_error`, `recovery_live`, `bar_errors_left_out`, `recovery_gof_off`; a clause each stays |
+| *Where it stands*, covariates: why an offset was refused, what is tested of missing visits | `offset_refused`, `missing_visit` |
+| *Where it stands*, borrowing strength: why the term was refused | `no_pooling` |
+| "What should change": three paragraphs on #19, #20, #21 | the rows above; one paragraph stays |
+| "What to measure": how a fair measurement should be made, with the occuPEN probe (0.999, 0.492, 0.348) | `research/recovery.md`, "A penalised fit" (the penalty, the three scales fixed before any result); #18's archive README, "Measurement", has the probe |
+| "The starting list", whole | `planning/archive/2026-11-issue-18-bayesian-alignment/starting-list.md`, moved there as it stood |
+| "What this means for each model", whole | the bodies of #11, #12, #13 and #14, each under a sentence naming the section |
+| "Limits": the prose's line citations held by nothing | replaced: the prose cites no line |
+
+One sentence was changed because it was no longer true, not because a row restates it: "What a
+weak penalty does to the hard designs is a measurement nobody has made" (under "Can an
+estimate sit at 0 or 1?"). #23 made it, and the file's own "What to measure" said so further
+down. And `## What to measure` is now `## What was measured`.
+
+Row text that changed for rule 4, with no fact moved: "Changed by #22." (twice) and "Changed
+by #20." became "(#22)" and "(#20)", and "Since #21 the check is not run where" became "The
+check is not run where ... (#21)".
+
+**The two quotes that left** (27 to 25) were both in "What this means for each model", in the
+paragraph for activity overlap: BDA3 p. 96 ("we find it more satisfactory to construct a joint
+probability distribution ...") and BDA3 p. 90 ("the normal distribution will not necessarily
+be appropriate, even in the limit"). Both are in #13's body, and are #56's to quote in
+overlap's own file.
+
+**The five page citations that left** (124 to 119), counted apart from the check by a script
+of its own, which also read 124 before: those two quotes' citations; "BDA3 ch. 4, p. 96"
+under goodness of fit (`gof_refit` cites it); and "Rethinking ch. 3, p. 61" and "BDA3 ch. 10,
+p. 270" under the headline estimate (`estimand_parameter` cites both). Every page is still
+cited somewhere, so the two lists under "The pages read" did not change.
+
+**The check after the edit**, run with `MD=` set so it wrote no log, on a tree not yet
+committed: PASS, 25 quotes, 119 citations, 53 rows, 24 settings, 30 numbers to three decimals
+(34 before: 0.999, 0.492 and 0.348 left with the probe, and 0.2835 with the starting list), in
+8 seconds by `date -u`.
+
 ## Errors Encountered
 
 | Error | Resolution |

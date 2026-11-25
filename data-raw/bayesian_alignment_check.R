@@ -47,7 +47,7 @@
 # anchor must be one whole line of its file, there once, and the row's `file:line` names the first. A verdict of
 # aligned, differs by design or differs cites a page. A row whose verdict is "should change" names its issue
 # ("Issue #N") and is listed, by its id and with that number, under "## What should change"; an id listed there
-# with another verdict fails. The table under "## The starting list" has `n_starting` rows.
+# with another verdict fails.
 # Two tripwires on what the code does: a row about what the code does not do is held by a count of the lines of
 # code in the models' source files under R/ holding one of its words (`mentions`), and a row about every one of several
 # lines by a text match in one file (`every`). Code that does the thing in other words, or elsewhere, is not seen.
@@ -90,18 +90,16 @@ needs_page <- c("aligned", "differs by design", "differs")
 book_names <- c(mcelreath2020StatisticalRethinking = "Rethinking", gelman_etal2013Bayesiandata = "BDA3")
 frag_min <- 4L
 near <- 200L      # characters either side of a page citation in which a quote mark makes the page a quote's
-n_quotes <- 27L   # the quotes research/bayesian_alignment.md checks; change it with the file
-n_pages <- 124L    # the page citations research/bayesian_alignment.md makes; change it with the file
-n_starting <- 12L # the rows of the issue's starting list
+n_quotes <- 25L   # the quotes research/bayesian_alignment.md checks; change it with the file
+n_pages <- 119L    # the page citations research/bayesian_alignment.md makes; change it with the file
 # the models this file reviews. The denominator and the tripwires below ask about these models' functions and
 # source files only (the package's `recovery_sources` says which files are a model's), so another model's or a
 # reader's functions ask for no row here. A model whose issue decides to add its rows is added to this vector.
 models <- "occupancy"
 # numbers written to three or more decimals that are in no CSV: small probes made for the review to show a
 # behaviour (a standard error at a boundary; the `estimates` row with a detection for each of three passes; the fit
-# under a stop-after-detection protocol; one survey under a penalised fit). Their code is in the review's findings
-# (planning/archive, issue 18).
-numbers_other <- c("0.0009", "0.306", "0.529", "0.253", "0.184", "0.322", "0.505", "0.945", "0.999", "0.492", "0.348")
+# under a stop-after-detection protocol). Their code is in the review's findings (planning/archive, issue 18).
+numbers_other <- c("0.0009", "0.306", "0.529", "0.253", "0.184", "0.322", "0.505", "0.945")
 # the pattern's choices, each with its file and the lines of code that make it: the row cites the first, and every one
 # must be one whole line of the file (its indent aside), there once. So these lines are as long as the code's.
 # nolint start: line_length_linter.
@@ -714,10 +712,6 @@ listed <- intersect(unbacktick(unique(listed)), names(choices))
 for (k in setdiff(change, listed)) bad("What should change: no mention of ", k, ", whose verdict is should change")
 for (k in setdiff(listed, change)) bad("What should change: names ", k, ", whose verdict is not should change")
 say("What should change: ", length(change), " rows, ", length(listed), " named")
-
-n_start <- length(table_rows("The starting list"))
-if (n_start != n_starting) bad("The starting list: ", n_start, " rows, not ", n_starting)
-say("The starting list: ", n_start, " rows")
 
 say(if (fail) paste0("FAILED: ", fail, " problems") else "PASS")
 
