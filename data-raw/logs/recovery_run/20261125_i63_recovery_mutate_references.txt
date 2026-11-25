@@ -1,0 +1,24 @@
+recovery_mutate
+started 2026-11-25T02:09:43Z 
+commit 38da9ef5546df15c7385f85b72f8127bf7ab7db0 
+ 2 mutations
+ 2 workers side by side, of 10 cores
+
+no mutation: 4 tests, 0 failed, 0 errors, 0 skipped  (2026-11-25T02:09:45Z)
+
+done 1 of 2: keys-first NOTICED, 6 failed, 0 errors of 4  (2026-11-25T02:09:47Z, 2 s)
+done 2 of 2: refs-entry NOTICED, 3 failed, 0 errors of 4  (2026-11-25T02:09:47Z, 2 s)
+
+keys-first             NOTICED   only an article's first citation key read, so the rest have no row to answer to
+   tests: references; 6 failed, 0 errors of 4  (2026-11-25T02:09:47Z, 2 s)
+      red: test-references.R: every line of an article that cites a work has a row anchored on it
+refs-entry             NOTICED   a reference entry reworded with its row left as it was
+   tests: references; 3 failed, 0 errors of 4  (2026-11-25T02:09:47Z, 2 s)
+      red: test-references.R: every row of the references record names a source and is anchored on one line of its file
+      red: test-references.R: every entry of a function's references has a row anchored on it
+
+2 of 2 mutations noticed
+
+3 of 4 tests turned red under at least one mutation; 1 under none:
+   test-references.R: every literature entry of a .bib file has a row, and is one text in every file that holds it
+finished 2026-11-25T02:09:47Z

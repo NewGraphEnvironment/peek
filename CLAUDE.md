@@ -136,7 +136,10 @@ one pull request per model, so the pattern is read on one model before it is cop
   the tests no row turned red). Add a row with a test, and read that list: a test stays on it
   only for a reason `research/recovery.md` gives. Run it after the logged run's bundle is
   committed: it first runs the whole suite at HEAD and stops unless every test passes, the
-  bundle's included (peek#21). A guard that is not a test of `R/` (an
+  bundle's included (peek#21). Its rows run side by side, `--workers=N` at once (4 by default,
+  peek#63): at 537 rows the whole table took 2 hours 10 minutes that way on the M4 Max, against
+  4 hours 29 minutes one after another, since its rows ran about 1.8 times slower side by side
+  (`research/recovery.md`, "Richness and coverage"). A guard that is not a test of `R/` (an
   article's `stopifnot()`, a script's refusal, the workflow job) is shown red by hand when it
   is written. **The evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
   a standard design misses the bar, into `research/recovery*.csv` and the article's bundle).
@@ -236,8 +239,8 @@ What peek#11 added to that order (2026-11-21):
 
 - **Run a model's new mutation rows by id before the logged runs**
   (`Rscript data-raw/recovery_mutate.R <id> ...`): a row no test notices is found in minutes
-  that way, and a test added for it after the long runs costs them again. The whole table took
-  211 minutes at 338 rows, and both logged runs with the samples measurement 52 minutes.
+  that way, and a test added for it after the long runs costs them again. Both logged runs with
+  the samples measurement took 52 minutes.
 - **A new model adds functions, not branches in the logged-run script**:
   `data-raw/recovery_run.R <model>` finds `recovery_gof_<model>()`, `recovery_gof_sim_<model>`,
   `pk_fit_<model>` and `recovery_rule_<model>` by name.
