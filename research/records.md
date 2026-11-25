@@ -88,7 +88,7 @@ from the export itself: knowledge keeps one parser of it.
 | `visit` | the site visit (the first three parts of the export's `KEY`) |
 | `replicate` | the pass, numbered by method then haul (knowledge's `pass_index`) |
 | `start`, `end` | the pass date at midnight UTC, both; `NA` where knowledge flags `flag_junk_date` |
-| `effort`, `effort_unit` | fishing time, in `s`; fished length, width and area ride as extra columns, as knowledge wrote them |
+| `effort`, `effort_unit` | fishing time, in `s`; fished length, width and area ride as extra columns, read from knowledge's text by R (an area can land one unit in its last binary digit off) |
 | `time` | `NA` |
 | `taxon` | the species code |
 | `detected` | 1 caught, 0 absent, `NA` where another code on the pass hides the species |
@@ -107,7 +107,8 @@ every pass's replicate, site, date, fishing time and length, on every pass's sta
 catch by pass and code, and on every row it writes for WCT, BT, EB and MW where a code hid them,
 once peeking's overlay for EB and MW is applied to the code table. Four differences have
 causes: one visit knowledge's newer placement leaves outside the group (its one pass and catch
-are peeking's alone in that cut); 143 areas that differ in their last binary digit; two passes
+are peeking's alone in that cut); 143 areas one unit apart in their last binary digit, where R's own reading of knowledge's
+17-digit text lands one unit off (it does on 1,323 of the province's 52,672 areas); two passes
 peeking calls `unknown` where the reader writes no record, which says the same; and, without
 the overlay, 15 rows for EB and MW that peeking writes and the reader does not (owner,
 2026-11-24: that rule goes to knowledge's code table). The whole province reads with no

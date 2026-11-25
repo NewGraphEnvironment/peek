@@ -19,8 +19,9 @@
 # difference it has no cause for. The causes it knows, each counted where it is found:
 #   - a visit knowledge's newer placement (its v3 set) puts outside the group, where the v2 set
 #     peeking read put it inside: its passes and catch are peeking's alone in this cut;
-#   - an area that differs in its last binary digit (knowledge and peeking multiply the same
-#     length and width, in two programs);
+#   - an area one unit in its last binary digit from peeking's: both are length times width,
+#     knowledge writes that double as 17 significant digits, and R's own reading of such text
+#     (`as.numeric()`, used by `read.csv()` and the reader) can land one unit off;
 #   - a width recorded as 0: knowledge keeps it, with an area of 0, and peeking made it missing;
 #   - a pass in a visit whose catch is unknown: peeking calls it `unknown`, the reader writes the
 #     no-taxon `NA` row it writes for no record, which says the same thing.
@@ -138,9 +139,12 @@ d_date <- differ("date", format(a$start, "%Y-%m-%d"), ifelse(b$flag_junk_date, N
 d_eff <- differ("fishing time", a$effort, b$fishing_time_s)
 d_len <- differ("fished length", a$fished_length_m, b$fished_length_m)
 d_area <- differ("area", a$area_m2, b$area_m2)
-last_digit <- !is.na(a$area_m2) & !is.na(b$area_m2) & abs(a$area_m2 - b$area_m2) <= 1e-12 * pmax(1, abs(b$area_m2))
+# one unit in the last place of peeking's value, measured, not a tolerance standing in for it
+ulp <- 2^(floor(log2(abs(b$area_m2))) - 52)
+last_digit <- !is.na(a$area_m2) & !is.na(b$area_m2) & b$area_m2 != 0 & abs(a$area_m2 - b$area_m2) == ulp
 zero_width <- a$fished_width_m %in% 0 & is.na(b$fished_width_m)
-cat("    of them in the last binary digit:", sum(last_digit[d_area]), "; a width of 0:", sum(zero_width[d_area]), "\n")
+cat("    of them one unit in the last binary digit:", sum(last_digit[d_area]), "; a width of 0:",
+    sum(zero_width[d_area]), "\n")
 d_area <- d_area[!last_digit[d_area] & !zero_width[d_area]]
 said <- c(d_rep = "replicate", d_visit = "visit", d_site = "site", d_date = "date", d_eff = "fishing time",
           d_len = "fished length", d_area = "area")

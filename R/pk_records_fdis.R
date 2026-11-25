@@ -50,7 +50,7 @@
 #' @section From the table to a removal fit:
 #' `pk_history_build(x, taxon, visit = "replicate", count = TRUE)` gives each site visit's
 #' catch on each pass. It refuses a taxon with any detection whose count is not known, so a
-#' catch of unknown size anywhere in the table is settled first. [pk_fit_removal()] needs a
+#' catch of that taxon of unknown size anywhere in the table is settled first. [pk_fit_removal()] needs a
 #' catch on every pass of every site, so the passes that form one closed population are
 #' chosen first, by `replicate` and `method_number`, and a visit with fewer of them than the
 #' others is left out. `replicate` numbers a visit's passes across all its methods, and some
