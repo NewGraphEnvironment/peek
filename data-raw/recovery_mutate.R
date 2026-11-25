@@ -4925,15 +4925,6 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
-    id = "wi-csv-count", what = "rows read.csv skipped left uncounted",
-    file = "R/records-wi.R",
-    edits = list(c(
-      "  if (nrow(out) != n_records - 1L) bad(",
-      "  if (FALSE) bad("
-    )),
-    tests = "pk_records_wi"
-  ),
-  list(
     id = "wi-key-usable", what = "an image id of spaces or the text NA taken as an id",
     file = "R/pk_records_wi.R",
     edits = list(c(
@@ -4966,6 +4957,60 @@ mutations <- list(
     edits = list(c(
       "  if (any(bytes == as.raw(0L))) bad(\"it holds a NUL byte\")",
       "  if (FALSE) bad(\"it holds a NUL byte\")"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-utf8", what = "a file that is not UTF-8 text read",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (!all(validUTF8(lines))) bad(",
+      "  if (FALSE) bad("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-fields", what = "a record with a field more than the header read as row names",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (any(n_fields != fields(head_text))) {\n",
+      "  if (FALSE) {\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-dup-name", what = "a header that repeats a column let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (anyDuplicated(names(out))) bad(",
+      "  if (FALSE) bad("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-time-hour", what = "an hour of 24 read as the next date's midnight",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$",
+      "[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-count-whole", what = "a count that is not a whole number let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (any(odd_n)) {\n",
+      "  if (FALSE) {\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-trim-nbsp", what = "a no-break space left on a label",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "x <- trimws(x, whitespace = \"[\\\\h\\\\v]\")",
+      "x <- trimws(x)"
     )),
     tests = "pk_records_wi"
   ),

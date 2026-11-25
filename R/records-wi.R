@@ -117,9 +117,10 @@ wi_csv_read <- function(f) {
   }
   if (any(bytes == as.raw(0L))) bad("it holds a NUL byte")
   text <- rawToChar(bytes)
-  lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
+  lines <- strsplit(text, "\n", fixed = TRUE, useBytes = TRUE)[[1]]
   lines <- sub("\r$", "", lines, useBytes = TRUE)
   if (!length(lines)) bad("it is empty")
+  if (!all(validUTF8(lines))) bad(paste(sum(!validUTF8(lines)), "lines are not UTF-8 text"))
   quotes <- nchar(lines, type = "bytes") - nchar(gsub("\"", "", lines, fixed = TRUE, useBytes = TRUE), type = "bytes")
   # a record runs on while its quotes are unbalanced; one still open at the end of the file
   # fails the shape below, as a stray quote does
@@ -132,6 +133,17 @@ wi_csv_read <- function(f) {
   shape <- grepl(paste0("^", field, "(?:,", field, ")*$"), rec_text, perl = TRUE, useBytes = TRUE)
   if (!all(shape)) {
     bad(paste0(sum(!shape), " records hold a quote that is neither around a field nor doubled inside one"))
+  }
+  # every record has the header's number of fields: one more than its commas outside quotes.
+  # read.csv would otherwise take a first column of row names from rows one field longer.
+  fields <- function(r) {
+    bare <- gsub("\"(?:[^\"]|\"\")*\"", "", r, perl = TRUE, useBytes = TRUE)
+    1L + nchar(bare, type = "bytes") - nchar(gsub(",", "", bare, fixed = TRUE, useBytes = TRUE), type = "bytes")
+  }
+  head_text <- if (!multi[1]) lines[1] else paste(lines[record == 1L], collapse = "\n")
+  n_fields <- fields(rec_text)
+  if (any(n_fields != fields(head_text))) {
+    bad(paste(sum(n_fields != fields(head_text)), "records have a different number of fields from the header"))
   }
   rm(text, bytes)
   out <- tryCatch(
@@ -146,15 +158,17 @@ wi_csv_read <- function(f) {
     error = function(e) e
   )
   if (inherits(out, "error")) bad(conditionMessage(out))
+  if (anyDuplicated(names(out))) bad(paste("its header repeats a column:", names(out)[duplicated(names(out))][1]))
+  # the property itself; no input is known to reach it once the shape and the field counts hold
   n_records <- max(record)
   if (nrow(out) != n_records - 1L) bad(paste(nrow(out), "rows read from", n_records - 1L, "records"))
   out
 }
 
-# Text trimmed of surrounding spaces, and missing where nothing is left: a cell of spaces alone
-# says no more than an empty one.
+# Text trimmed of surrounding white space (a no-break space included), and missing where
+# nothing is left: a cell of spaces alone says no more than an empty one.
 wi_trim <- function(x) {
-  x <- trimws(x)
+  x <- trimws(x, whitespace = "[\\h\\v]")
   x[x %in% ""] <- NA
   x
 }
@@ -202,7 +216,8 @@ wi_parse <- function(x, parse, what) {
 # alone reads a date with text after it.
 wi_time <- function(x, what) {
   wi_parse(x, function(v) {
-    whole <- grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$", v)
+    # hours to 23: strptime reads 24:00:00 as the next date's midnight
+    whole <- grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$", v)
     out <- as.POSIXct(v, format = "%Y-%m-%d %H:%M:%S", tz = "UTC")
     out[!whole] <- NA
     out
@@ -275,7 +290,15 @@ wi_bundle_read <- function(dir) {
   initial <- !is.na(img$species) & !is.na(img$genus) & startsWith(img$species, paste0(substr(img$genus, 1, 1), ". "))
   img$species[initial] <- substring(img$species[initial], 4)
   img$timestamp <- wi_time(img$timestamp, "images timestamp")
-  img$number_of_objects <- wi_num(img$number_of_objects, "images number_of_objects")
+  # a count is a whole number written in digits, which as.numeric() alone does not hold
+  # ("2.5", "0x10")
+  n_text <- img$number_of_objects
+  img$number_of_objects <- wi_num(n_text, "images number_of_objects")
+  odd_n <- !is.na(n_text) & !grepl("^[0-9]+$", trimws(n_text))
+  if (any(odd_n)) {
+    wi_abort("images number_of_objects: ", sum(odd_n), " values are not a whole count, for example '",
+             n_text[odd_n][1], "'.")
+  }
   odd <- setdiff(stats::na.omit(img$class), wi_blank_labels)
   odd <- odd[!grepl("^[A-Z][a-z]+$", odd)]
   if (length(odd)) {

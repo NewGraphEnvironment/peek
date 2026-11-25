@@ -709,5 +709,59 @@ test_that("a blank line in the middle of a file, which read.csv skips, stops the
     f <- file.path(d, "images.csv")
     l <- readLines(f)
     writeLines(append(l, "", after = 4), f)
-  }), "rows read from")
+  }), "images.csv could not be read: 1 records have a different number of fields")
+})
+
+test_that("a file that is not UTF-8 text stops the read with a message that says so", {
+  expect_error(read_wi(after = function(d) {
+    f <- file.path(d, "cameras.csv")
+    l <- readLines(f)
+    l[2] <- sub("Maker", "Mak\xe9r", l[2], useBytes = TRUE)
+    writeLines(l, f, useBytes = TRUE)
+  }), "lines are not UTF-8 text")
+})
+
+test_that("a record with a field more or less than the header stops the read", {
+  # every row one field longer, which read.csv would read as row names, shifting each column
+  expect_error(read_wi(after = function(d) {
+    f <- file.path(d, "cameras.csv")
+    l <- readLines(f)
+    l[-1] <- paste0(l[-1], ",")
+    writeLines(l, f)
+  }), "different number of fields from the header")
+})
+
+test_that("a header that repeats a column stops the read", {
+  expect_error(read_wi(after = function(d) {
+    f <- file.path(d, "cameras.csv")
+    l <- readLines(f)
+    l[1] <- sub('"make"', '"model"', l[1], fixed = TRUE)
+    writeLines(l, f)
+  }), "repeats a column: model")
+})
+
+test_that("an hour past 23 does not parse", {
+  expect_error(read_wi(function(x) {
+    x$deployments$end_date[2] <- "2020-01-19 24:00:00"
+    x
+  }), "deployments end_date: 1 values do not parse")
+})
+
+test_that("a count that is not a whole number written in digits stops the read", {
+  for (n in c("2.5", "0x10", "-1")) {
+    expect_error(read_wi(function(x) {
+      x$images$number_of_objects[1] <- n
+      x
+    }), "not a whole count", label = n)
+  }
+})
+
+test_that("a no-break space is trimmed as a space is", {
+  x <- read_wi(function(x) {
+    x$images$common_name[5] <- "Blank\u00a0"
+    x$images$genus[1] <- "\u00a0Tapirus"
+    x
+  })
+  expect_false(any(grepl("Blank", x$taxon)))
+  expect_true("Tapirus bairdii" %in% x$taxon)
 })
