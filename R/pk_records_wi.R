@@ -39,11 +39,13 @@
 #' end. Set-up shots taken before a camera's recorded start are most of the last.
 #'
 #' @section What stops the read:
-#' Only what would make the table wrong: a missing file; a file that does not read cleanly as a
-#' CSV (a line or a quoted field cut short, a stray quote); image files split as
+#' Only what would make the table wrong: a missing file; a file that is not clean CSV in UTF-8
+#' (a line or a quoted field cut short, a stray quote, a record with more or fewer fields than
+#' its header, a header that repeats a column, lines ended by a carriage return alone, a NUL
+#' byte, text that is not UTF-8); image files split as
 #' `images_0.csv`, `images_1.csv`, ... that do not share one header, skip a number, or sit
 #' beside an `images.csv`; a column the reader reads that is missing; a filled date, number or
-#' flag that does not parse; an `is_blank` that disagrees with the label; a `class` that is
+#' flag that does not parse, or a count that is not a whole number; an `is_blank` that disagrees with the label; a `class` that is
 #' neither a taxon nor one of the model's codes; a repeated `deployment_id`; no deployment at
 #' all; a deployment with no start or end, or ending before it starts; a deployment with no
 #' place name whose `deployment_id` is another deployment's place name; and a fix that does not
