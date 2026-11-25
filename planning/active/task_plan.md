@@ -199,7 +199,7 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
   (`pk_records_fdis()`, #26); `vignettes/peek.Rmd`'s "does not read files" and "counts by
   pass" bullets (plan review).
 - [x] File the knowledge issue (draft above): filed in knowledge's tracker, 2026-11-25.
-- [ ] Alignment check run (`data-raw/bayesian_alignment_check.R`), since its rows cite `R/` and
+- [x] Alignment check run (`data-raw/bayesian_alignment_check.R`), since its rows cite `R/` and
   the recovery tests.
 - [ ] Suite timed; CI's run checked to show the reader's tests ran, not skipped (decision 4).
 
