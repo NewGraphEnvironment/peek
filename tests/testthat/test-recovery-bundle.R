@@ -388,12 +388,13 @@ test_that("the shared-water bundle's kinds are its facts', and its margins and v
   classes <- colnames(named)
   drawn <- as.matrix(k[paste0("held_", classes)])
   samples <- as.matrix(k[paste0("drawn_", classes)])
+  dimnames(drawn) <- dimnames(samples) <- list(NULL, classes)
   # every site's samples are in one class
   expect_equal(unname(rowSums(samples)), rep(bundle$built$reps * 2 * f$pairs * f$samples, nrow(k)))
   # a class with no site (a lower site apart from its upper, where the two always agree) has no share
-  expect_identical(unname(samples[k$correlation == 1, c("lower_own", "lower_carried")]), matrix(0, 1, 2))
+  expect_identical(unname(samples[k$correlation == 1, c("lower_own", "lower_carried"), drop = FALSE]), matrix(0, 1, 2))
   expect_lt(max(abs(drawn - named)[samples > 0]), 0.01)
-  expect_identical(unname(drawn[, c("upper_without", "lower_neither")]), matrix(0, nrow(k), 2))
+  expect_identical(unname(drawn[, c("upper_without", "lower_neither"), drop = FALSE]), matrix(0, nrow(k), 2))
   expect_equal(k$carried, k$held_lower_carried / f$theta)
   expect_lt(max(abs(k$carried - k$carry)), 0.01)
 })

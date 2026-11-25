@@ -1,0 +1,54 @@
+multiscale_shared
+started 2026-11-25T21:19:23Z 
+commit f619971e9d8a016484382d677cbfd3eaa3da31f0 
+code digest 124544618d223c6ae5b42a1c403aec53 
+reps 10000 seed 20261125 
+R version 4.5.2 (2025-10-31) 
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+rule: sites 35, psi_low 0.3, psi_high 0.7, theta_low 0.1, theta_high 0.9, detected 0.96, sample_detected 0.8, resampled 0.5 
+bar: bias 0.02, coverage 0.9 
+pairs 40 samples 5 replicates 3 psi 0.5 theta 0.6 p 0.6 site detection 0.9838 
+
+ correlation carry     n errors psi_mean psi_bias psi_mcse psi_coverage psi_sd psi_se theta_mean theta_bias theta_mcse theta_coverage p_mean    p_bias   p_mcse p_coverage flagged site_truth site_mean
+        0.00  0.00 10000      0    0.501 0.001318 0.000570        0.953 0.0570 0.0567      0.601   0.001330   0.000414          0.951  0.599 -0.000600 0.000314      0.949       0     0.0159    0.0176
+        0.25  0.00 10000      0    0.502 0.002042 0.000636        0.928 0.0636 0.0566      0.601   0.000824   0.000413          0.951  0.599 -0.000850 0.000316      0.949       0     0.0159    0.0179
+        0.50  0.00 10000      0    0.500 0.000297 0.000694        0.899 0.0694 0.0565      0.600   0.000338   0.000413          0.953  0.600 -0.000137 0.000319      0.950       0     0.0159    0.0179
+        0.75  0.00 10000      0    0.503 0.002621 0.000750        0.870 0.0750 0.0564      0.601   0.000856   0.000411          0.956  0.599 -0.000612 0.000316      0.949       0     0.0159    0.0181
+        1.00  0.00 10000      0    0.502 0.001985 0.000794        0.851 0.0794 0.0563      0.601   0.000881   0.000405          0.960  0.599 -0.001102 0.000316      0.949       0     0.0159    0.0181
+        0.00  0.25 10000      0    0.573 0.073050 0.000637        0.748 0.0637 0.0567      0.572  -0.028493   0.000423          0.862  0.599 -0.000934 0.000303      0.950       0     0.0159    0.0320
+        0.00  0.50 10000      0    0.607 0.107435 0.000659        0.543 0.0659 0.0558      0.582  -0.017569   0.000405          0.905  0.599 -0.000833 0.000290      0.953       0     0.0159    0.0330
+        0.00  1.00 10000      0    0.623 0.123264 0.000661        0.427 0.0661 0.0544      0.651   0.051251   0.000370          0.714  0.599 -0.000937 0.000272      0.948       0     0.0159    0.0168
+ site_bias site_mcse site_calibration site_calibration_mcse site_coverage site_coverage_mcse sample_bias sample_mcse sample_calibration sample_calibration_mcse sample_coverage sample_coverage_mcse
+  0.001691  8.76e-05         0.001332              0.000219         0.950            0.00218    0.000918    7.93e-05           0.000820                0.000122           0.951              0.00165
+  0.001933  9.04e-05         0.001691              0.000221         0.946            0.00226    0.000934    7.91e-05           0.000952                0.000122           0.946              0.00175
+  0.001953  9.25e-05         0.001480              0.000223         0.945            0.00228    0.000774    8.01e-05           0.000787                0.000123           0.941              0.00185
+  0.002194  9.73e-05         0.001951              0.000223         0.935            0.00247    0.000923    8.00e-05           0.000945                0.000125           0.937              0.00190
+  0.002196  9.74e-05         0.001789              0.000223         0.934            0.00249    0.001007    7.92e-05           0.000941                0.000122           0.934              0.00194
+  0.016066  1.65e-04         0.015553              0.000270         0.711            0.00453   -0.001834    8.73e-05           0.001039                0.000132           0.836              0.00262
+  0.017099  1.70e-04         0.016503              0.000280         0.683            0.00465   -0.000658    9.38e-05           0.001013                0.000143           0.814              0.00267
+  0.000879  8.72e-05         0.000292              0.000249         0.937            0.00243    0.008697    1.10e-04           0.001270                0.000165           0.908              0.00202
+ false_presence pair_correlation drawn_pairs estimates_meet states_meet   margin      nearest meets held_upper_with held_upper_without held_lower_own held_lower_carried held_lower_both
+          0.000        -0.000420       4e+05           TRUE        TRUE   22.405   p_coverage  TRUE           0.601                  0          0.601              0.000           0.600
+          0.000         0.249100       4e+05           TRUE        TRUE   10.696 psi_coverage  TRUE           0.600                  0          0.600              0.000           0.600
+          0.000         0.500126       4e+05          FALSE        TRUE   -0.299 psi_coverage FALSE           0.600                  0          0.600              0.000           0.600
+          0.000         0.750627       4e+05          FALSE        TRUE   -8.867 psi_coverage FALSE           0.600                  0          0.599              0.000           0.601
+          0.000         1.000000       4e+05          FALSE        TRUE  -13.736 psi_coverage FALSE           0.600                  0          0.000              0.000           0.600
+          0.118        -0.000516       4e+05          FALSE       FALSE  -83.256     psi_bias FALSE           0.600                  0          0.600              0.150           0.660
+          0.169        -0.000516       4e+05          FALSE       FALSE -132.674     psi_bias FALSE           0.600                  0          0.600              0.301           0.720
+          0.199        -0.000516       4e+05          FALSE        TRUE -156.130     psi_bias FALSE           0.600                  0          0.600              0.600           0.840
+ held_lower_neither drawn_upper_with drawn_upper_without drawn_lower_own drawn_lower_carried drawn_lower_both drawn_lower_neither carried
+                  0          1003450              996550          498485              501935           501515              498065   0.000
+                  0          1001950              998050          376325              374570           627380              621725   0.000
+                  0           998695             1001305          250825              249050           749645              750480   0.000
+                  0          1003310              996690          125135              124235           879075              871555   0.000
+                  0          1002625              997375               0                   0          1002625              997375   0.000
+                  0          1000255              999745          501270              499245           501010              498475   0.249
+                  0          1000255              999745          501270              499245           501010              498475   0.501
+                  0          1000255              999745          501270              499245           501010              498475   1.000
+
+wrote inst/vignette-data/shared_multiscale.rds 
+finished 2026-11-25T21:23:28Z 

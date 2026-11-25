@@ -870,6 +870,50 @@ what the code does. The check passes (`data-raw/logs/bayesian_alignment/20261125
 check passing) and #86 (the rule's range of psi has not been measured away from 0.5), each
 naming move 3.
 
+## Phase 9: the second review, and what it changed (2026-11-25)
+
+**Round 4** (one reviewer at `55aad49`, on what was written after the long runs): 12 findings,
+fixed in `87242be`. Four were wrong statements: three bare line references in
+`research/bayesian_alignment.md`'s prose that the renumbering missed, because the check holds
+the table's anchors and not the prose; `long_weak`'s site detection typed as 0.836 where its
+facts give 0.837; a caption that said the species' DNA is in 60% of the samples at a site that
+holds it, which is a site's own share and not true where DNA is carried in; and "within
+8.8e-9" for a fit that is also up to 3.6e-7 above. The rest were sentences whose guard held
+less than they said, bounds rounded the wrong way, and stale words. Five new guards in the
+article were shown red on five wrong bundles.
+
+**Round 5** (one reviewer at `87242be`, on the fixes of rounds 3 and 4, with a
+claim-by-evidence list of the new prose: 207 rows, 203 held): 8 findings, fixed in `f619971`.
+The one that changed code: the shared-water script's guard on what it drew read one class of
+site. It now reads the share of samples that held DNA at all six classes the draw tells apart,
+with the correlation's allowance that of 0/1 states. Shown red by hand at 400 surveys a kind,
+one fault for each place the draw acts:
+
+| planted | what stopped the script |
+|---|---|
+| the correlation reversed | the correlation drawn, at six kinds |
+| half the share carried | `lower_carried` and `lower_both` |
+| DNA carried at the upper site too | `upper_with` |
+| no second source at a lower site that holds the species | `lower_both` |
+| DNA carried whatever the upper site holds | an earlier guard (a margin not finite) |
+
+The script changed, so it was run again at `f619971` (four minutes): every column the two
+bundles share is identical, and the bundle test, which now works the six shares out again
+from the facts, goes red on four doctored bundles.
+
+**How the review ended.** A round found a defect inside an earlier round's fix three times
+(rounds 2, 4 and 5), so the loop ends on an enumeration and not on a quiet round: round 3's 31
+places for the code and its tests, round 5's 207 claims for the prose, and the six classes of
+site for the one guard round 5 found short. Six reviewer agents in all.
+
+**Checks before the pull request.** `R CMD check` on a clone at `55aad49`: 0 errors, 0
+warnings, 0 notes, 20 minutes 17 seconds beside the mutation table and a reviewer (at #14 it
+took 35 to 58 minutes on GitHub's runners, against the workflow's limit of 90; this branch
+adds no live recovery run, only the assertions of one that moved from the standard loop to a
+test of its own). `pkgdown::check_pkgdown()`: no problems. Lints by file, linter and source
+line against `origin/main`: 8 on both sides, none new. The alignment check passes and its
+planted cases ran 104 of 104 as expected.
+
 ## Errors Encountered
 
 | Error | Resolution |
