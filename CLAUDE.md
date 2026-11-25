@@ -137,9 +137,9 @@ one pull request per model, so the pattern is read on one model before it is cop
   only for a reason `research/recovery.md` gives. Run it after the logged run's bundle is
   committed: it first runs the whole suite at HEAD and stops unless every test passes, the
   bundle's included (peek#21). Its rows run side by side, `--workers=N` at once (4 by default,
-  peek#63): at 537 rows the whole table took 2 hours 11 minutes that way on the M4 Max, against
-  4 hours 29 minutes one after another, since a row runs about 1.8 times slower beside three
-  others. A guard that is not a test of `R/` (an
+  peek#63): at 537 rows the whole table took 2 hours 10 minutes that way on the M4 Max, against
+  4 hours 29 minutes one after another, since its rows ran about 1.8 times slower side by side
+  (`research/recovery.md`, "Richness and coverage"). A guard that is not a test of `R/` (an
   article's `stopifnot()`, a script's refusal, the workflow job) is shown red by hand when it
   is written. **The evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
   a standard design misses the bar, into `research/recovery*.csv` and the article's bundle).
@@ -160,7 +160,16 @@ one pull request per model, so the pattern is read on one model before it is cop
   few words the whole article depends on, each in a sentence or two with its standard name; a
   word one section needs is defined in that section, and a thing the article describes is given
   its standard name once, in bold, where it is described (owner, 2026-11-17). Its `.bib` is
-  written by `data-raw/vignette_bib.R`.
+  written by `data-raw/vignette_bib.R`. Its citations are read against the page that says it and kept
+  as rows of `research/references.csv` (peek#60). `tests/testthat/test-references.R` fails
+  when a line of an article that cites a work by its key, an entry of a function's references
+  or a literature entry of a `.bib` has no row, and when a row's anchor is not on exactly one
+  line of its file. It holds lines, not sentences, and finds a citation only by a key in
+  prose or by an entry: its header lists the changes it is known not to see (a reworded
+  sentence beside its anchor, a mention by author and year, a key in a chunk's caption).
+  After such an edit, read the row again or add one by hand. `data-raw/references_check.R` then holds
+  the page and quote of each row for a work in the group library to its PDF, on a machine
+  that has the library's files.
   **Where it appears on the site** (owner, 2026-11-20, peek#48): `_pkgdown.yml` has no
   `articles:` block, so pkgdown lists every article in the navbar's Articles dropdown, by file
   name, with no index page between; never add one. The pipeline article is `vignettes/peek.Rmd`,
@@ -255,8 +264,8 @@ What peek#12 added (2026-11-22):
   another. `data-raw/recovery_run-merge.R` puts each clone's rows into `research/` by the
   logged-run script's own rule, and `recovery_tables.R` then holds each bundle to them.
 - **A log's date is UTC at the run's start**, and a feature branch's logs carry `i<N>`
-  (`data-raw/logs/*/README.md`). The alignment check names its log by date alone, so a branch
-  run renames it before commit: written under a date main already has, it overwrites main's log.
+  (`data-raw/logs/*/README.md`). The alignment check adds it itself from the branch's name
+  (peek#54), and writes no log where it cannot tell which branch it is on.
 
 What peek#13 added (2026-11-22):
 
@@ -340,6 +349,22 @@ What peek#14 added (2026-11-23):
 - **The copy of an article sent for a phone read needs `img{max-width:100%}` added:** the
   standalone page's figures overflow a narrow screen, where the site styles them itself.
   Headless Chrome's window is no narrower than about 500 px, so a 390 px screenshot is a crop.
+
+What peek#67 added (2026-11-24, the references):
+
+- **Run a sentence over what it names before it is written.** "Every citation", "each page and
+  quote", "no row can reach them": four review rounds each found such sentences untrue, most
+  of them inside the round before's fix, and one was a reviewer's own wording taken in unrun.
+  Derive the count, plant the case, and search for the sentence's copies by its words, not
+  by the file it was first found in. Where rounds keep rewording a claim, cut it back to
+  what was run, or point at the one place that holds the list.
+- **Read an edit back.** A scripted replacement recorded as made had not landed, and the next
+  round found the old sentence. Assert the new text is in the file after writing it.
+- **A clone used to show a script red is named `peek`:** `citation("peek")` under
+  `pkgload::load_all()` reads the checkout's parent directory as the library.
+- **The alignment check's planted defects are run after a change to what they plant.** One
+  case planted a model the package had since gained, and was failing on `main` (103 of 104 at
+  `4d14dbb`) when this branch ran the runner.
 
 ### Size a plan to one reviewable pull request
 
@@ -1776,6 +1801,12 @@ Write a JSON object with an empty key as text, not through `toJSON()`.
 ### Probing a TMB objective can break `vcov()` on the fit
 Compute `vcov()` and `SE()` before probing a TMB objective, or save and restore `env$last.par.best` and `env$value.best` around the probe.
 
+### Numeric routines that err at their edge, and `round()`
+`besselI(x, nu, expon.scaled = TRUE)` returns 0 with no warning for large `x`.
+
+### knitr and pandoc rewrite a caption: `fig.cap` is evaluated late, and `alt` copies it
+Set `fig.alt` from a call, not from the caption's value.
+
 # Code Check — Shell
 Tool-level traps in bash, sed, git and `gh`, and in the host toolchain those commands depend on.
 
@@ -1860,7 +1891,7 @@ Wait on the PIDs you started (`wait "$pid"`), because a bare `wait` also blocks 
 Inside the branch, `$?` is the status of the `!` compound — which is **0 by construction**, because the negation succeeded.
 
 ### A `pgrep -f` waiter matches a waiter's command line, so it never exits
-Wait on a PID with `while kill -0 "$PID"; do sleep 30; done`, never on `pgrep -f "job"`, whose pattern matches a waiting loop's command line so it never exits.
+Wait on a PID with `while ps -p "$PID" >/dev/null 2>&1; do sleep 30; done`, never on `pgrep -f "job"`, whose pattern matches a waiting loop's command line so it never exits.
 
 ### `timeout` is GNU coreutils — a portable deadline
 An assertion around something that might hang can only pass or hang, never fail (`code-check.md`, "Restore the bug and prove the guard fires").
@@ -1999,6 +2030,12 @@ Give each setup step its own `|| exit 1` and branch with `if`.
 
 ### An Actions `run:` step with no `shell:` has no `pipefail`
 Set `defaults: run: shell: bash` on the job, since a Linux step with no `shell:` runs `bash -e {0}`.
+
+### `git mv -k` on an untracked file exits 0 and moves nothing
+Rename an untracked file with `mv` and a tracked one with `git mv` without `-k`, then check the new path exists.
+
+### `pipefail` fails `cmd | head -N | grep -q` on SIGPIPE
+Capture the output first (`out=$(cmd 2>&1)`) and test the variable, or run the probe without `pipefail`.
 
 # Code Check — Spatial
 terra, sf, bcdata, GDAL/OGR CLIs.
@@ -2293,6 +2330,12 @@ Before calling two DEMs the same surface, regress their difference on the refere
 ### A nodata value written to PNG comes back from magick as alpha
 Read a PNG that terra or GDAL wrote with `magick::image_convert(magick::image_read(f), matte = FALSE)`: their nodata becomes a tRNS chunk, which magick reads as alpha.
 
+### An ogr2ogr load's column order depends on whether it was the database's first
+Set a loaded table's column order yourself when anything hashes its rows: the first load into a database puts the geometry last, every later one second.
+
+### Headless Chrome's `--screenshot` captures a MapLibre map before it draws
+Capture a mapgl or MapLibre page after a real wait (`chromote`, `Sys.sleep(15)`), never with Chrome's `--screenshot --virtual-time-budget`.
+
 # Code Check Conventions
 Structured checklist for reviewing diffs before commit.
 
@@ -2460,10 +2503,10 @@ Before opening a PR, and again before merging:
 ```bash
 git fetch -q origin
 git log --oneline HEAD..origin/main          # what landed while you worked
-git diff origin/main -- DESCRIPTION NEWS.md  # a version you did not bump
+git diff origin/main -- DESCRIPTION NEWS.md  # a NEWS bullet you did not write
 ```
 
-**A version bump you did not make is the tell**, and usually the only one — the tree is
+**A release you did not make is the tell**, and usually the only one — the tree is
 clean, the branch is healthy, and nothing in git hints that someone solved your problem
 an hour ago.
 
@@ -4021,7 +4064,8 @@ Then keep the vignette and its bundle true as both move:
 3. **Check every number the prose quotes** with a `stopifnot()` in the chunk that computes
    it, so the build fails when the data no longer supports the sentence.
 4. **Prove a refactor did not move the numbers:** render before and after, strip the HTML
-   to text, and diff. Only the prose you meant to change differs.
+   to text, and diff, then compare `alt`, `title`, `aria-label`, `id` and `href` as well: a
+   text diff is blind to attributes. Only the prose you meant to change differs.
 5. **The bundle carries provenance**, the commit and date it was built at, which the
    vignette prints. A regeneration forced by a script change asserts every other element
    `identical()` to the old bundle; rebuild where it was built when values pass through BLAS.
@@ -4030,7 +4074,7 @@ Then keep the vignette and its bundle true as both move:
    installed copy's bundle, while `rmarkdown::render()` after `pkgload::load_all()` reads
    the source tree's: the same article can pass one way and fail the other.
 
-*13 lines of evidence for this rule are in `conventions/r-packages.md`.*
+*14 lines of evidence for this rule are in `conventions/r-packages.md`.*
 
 ### Test data
 
@@ -4109,9 +4153,10 @@ exclusions: list(
      Link to the pkgdown reference page for details — don't duplicate it.
    - Don't list every function; the pkgdown reference page is the single
      source of truth for what's in the package.
-2. Bump version in `DESCRIPTION` (e.g., `0.0.0.9000` → `0.1.0`) — as the **final** commit of the branch, after verification numbers/tests are final. Mid-branch bumps are premature and churn: additional code changes end up bundled inside a "release" that already claimed the version.
-3. Commit as "Release vX.Y.Z"
-4. Tag: `git tag vX.Y.Z && git push && git push --tags`
+2. **Leave the version to the merge:** add the bullet under the development heading, change no
+   version, and put `Bump: major|minor|patch` on its own line in the PR body; `/gh-pr-merge`
+   releases (the first: `first-release=0.1.0`).
+3. With no merge: commit "Release vX.Y.Z", then `git tag vX.Y.Z && git push && git push --tags`.
 
 ## Repository Setup
 

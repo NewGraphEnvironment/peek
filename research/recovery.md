@@ -1931,21 +1931,37 @@ bundles' code digests, so that row is read by its `red:` lines, which must name 
 resamples of the range run's smaller measurement, which a test holds to iNEXT's default; a new
 row does (`rich-range-theirs-resamples`). Run by id at `51552a4`, both turn their test red.
 
-After #14 merged, #63 ran the whole table twice at `06c5ff5` on 2026-11-24, on the Apple M4 Max:
-with its rows side by side at 4 workers, then with `main`'s serial script, copied out of the
-tree and run on the same commit. Both noticed all 537 defects, and in both 422 of the suite's
-436 tests turned red. The 14 that did not are the fourteen kinds above, and no other. The two
-logs agree row by row in every verdict, count and red test
+After #14 merged, #63 ran the whole table twice at `06c5ff5` on 2026-11-24, on the Apple M4 Max,
+before #67's rows and tests (below) had reached its branch: with its rows side by side at 4
+workers, then with `main`'s serial script, copied out of the tree and run on the same commit.
+Both noticed all 537 defects, and in both 422 of the suite's 436 tests turned red. The 14 that
+did not are the fourteen tests the paragraph above names, and no other. The two logs agree row
+by row in every verdict, count and red test
 (`data-raw/logs/recovery_run/20261124_i63_recovery_mutate_workers4.txt`,
 `20261124_i63_recovery_mutate_serial.txt`, and `data-raw/recovery_mutate-compare.R`'s output,
 `20261124_i63_recovery_mutate-compare_workers4-serial.txt`). Side by side the table took 2 hours
-11 minutes against 4 hours 29 minutes one row after another: 18 minutes each for the run with no
-mutation, then 112 minutes of rows against 251. That is 2.1 times as fast with 4 workers, not 4,
-because a row runs slower beside three others than alone, on cores that are otherwise idle:
-1.79 times as long over all the rows, a median 1.66 times (1.19 to 3.06) for the 52 rows that
-take over a minute alone, which are 84% of the time. The rows that take longest start first,
+10 minutes against 4 hours 29 minutes one row after another: 18 minutes each for the run with no
+mutation, then 112 minutes of rows against 251. That is 2.1 times as fast with 4 workers, not 4:
+the rows' own seconds side by side came to 1.79 times what they took one after another, a
+median 1.66 times (1.19 to 3.06) for the 52 rows that take over a minute alone, which are 84% of
+the time. Each of the four test processes had a core to itself, but other work ran on the
+machine during both runs (another session's R jobs), and how much of the 1.79 is the rows
+slowing one another was not measured apart from it. The rows that take longest start first,
 and they packed the four workers: the rows' seconds over 4 come to 112.1 minutes against the
 112.4 the rows took.
+
+The references record (#60, #67) added four tests in `tests/testthat/test-references.R`, and
+two rows. `keys-first` restores a citation reader that returns only an article's first key, and
+turns red the test that every citing line of an article has a row. `refs-entry` rewords a
+reference entry under `R/` with its row left as it was, and turns red the test that each row's
+anchor is on one line of its file and the test that each entry of a function's references has
+a row. The fourth test, that each literature entry of a `.bib` has a row, reads the `.bib`
+files, the record, `DESCRIPTION` and the script that writes the `.bib`, and no file under
+`R/`, and it calls no function of the package. A row restores a defect in the package's code
+(the mutation script's own rule: each of its rows edits a file under `R/`), so none is
+written for this test. It stays on the list of tests no row turns red for that reason, and
+was shown red by hand, with the entries' rows taken out of a copy of the record
+(`planning/active/findings.md` on #67's branch, archived with the issue).
 
 ## What this does not show
 

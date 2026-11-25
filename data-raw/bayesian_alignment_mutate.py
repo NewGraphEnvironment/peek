@@ -18,7 +18,8 @@ of some case holds every piece of text the call writes, and the four reasons a q
 through a variable, are held by name. A call no case produced is listed, and the run fails unless `UNREACHED`
 gives the reason it cannot be planted. What this shows is that each failure can be produced. It does not show that
 every arm of every condition or pattern is needed (an arm taken out of the check can leave every case red for
-another arm's reason), and the check's four `stop()` calls, which end a run that cannot start, are outside it.
+another arm's reason), and the `stop()` calls that end a run that cannot start (two in the check, three in
+data-raw/pages_read.R, which the check sources for its reading of a page) are outside it.
 
 Where each defect is planted is in its line: `file` in the fixture research file, `script` in the copy of the check
 (its settings, never its logic), `code` in the package's code, in a detached worktree of HEAD that is removed at
@@ -54,6 +55,10 @@ script = open(SCRIPT, encoding="utf-8").read()
 head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
 print("bayesian_alignment_mutate " + datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 print(f"{SCRIPT} md5 {hashlib.md5(script.encode('utf-8')).hexdigest()}; HEAD {head}")
+# the check sources its page reader, which no case edits: a copy of the check reads the working tree's, and
+# HEAD's in the `code` cases
+READER = "data-raw/pages_read.R"
+print(f"{READER} md5 {hashlib.md5(open(READER, 'rb').read()).hexdigest()}")
 dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], capture_output=True, text=True)
 print("the working tree is " + ("of unknown state (git status failed)" if dirty.returncode else
                                 "NOT as committed: " + " ".join(dirty.stdout.split("\n")).strip()
@@ -268,10 +273,12 @@ def main():
     run("an owner for a setting the package does not have", "which the code no longer has",
         scr=setting("  \"recovery_bar[bias]\" = \"bar\",", "  \"recovery_bar[bias]\" = \"bar\", \"recovery_bar[width]\" = \"bar\","),
         where="script")
+    # a name no model has: `multiscale` stood here until the package listed it (peek#11), and the case then
+    # failed for other reasons than the one it plants (found at peek#67)
     run("a model named that the package does not list", ("which the package's `recovery_sources` does not list",
-                                                         "the package has no `recovery_rule_multiscale`",
+                                                         "the package has no `recovery_rule_nomodel`",
                                                          "has no entry in `tiny_fit`"),
-        scr=setting("models <- \"occupancy\"", "models <- c(\"occupancy\", \"multiscale\")"), where="script")
+        scr=setting("models <- \"occupancy\"", "models <- c(\"occupancy\", \"nomodel\")"), where="script")
     run("a model with no small fit to ask", "has no entry in `tiny_fit`",
         scr=setting("  occupancy = function(ns) {\n    set.seed(1)", "  occupancy_old = function(ns) {\n    set.seed(1)"),
         where="script")

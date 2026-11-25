@@ -1,0 +1,70 @@
+references_mutate 2026-11-24T20:26:50Z
+data-raw/references_check.R md5 58001f80daae3edcf5409426447220d4; HEAD addd6fa35507cca831dc9d239360e9f20de75fb5
+the working tree is as committed
+as expected | the record as it stands: exit 0; 0 FAIL; PASS
+as expected | no row at all: exit 1; 27 FAIL; FAILED: 27 problems
+    FAIL /var/folders/mg/h910y2c54fsc99qj74dyrjph0000gn/T//RtmpyLGqv3/references_mutateb2006a8883bd/rows.csv has no row: nothing was read
+    FAIL the source mackenzie_etal2002EstimatingSite is named by no row
+as expected | a source written twice: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the source mackenzie_etal2002EstimatingSite is written twice
+as expected | a row written twice: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL a row written twice: vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].
+as expected | a verdict outside the set: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: the verdict "agrees" is not one of the set
+as expected | a row for a work that is no source: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [nobody2020] [@mackenzie2004AssessingFit].: the work is no source in /var/folders/mg/h910y2c54fsc99qj74dyrjph0000gn/T//RtmpyLGqv3/references_mutateb2006a8883bd/src.csv
+as expected | a row with no claim: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: no claim
+as expected | a source no row names: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the source unused_etal2000 is named by no row
+as expected | a work with no attachment whose copy says nothing of it: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the source morris_etal2019 has no attachment, and its copy says neither "outside the library" nor "not read"
+as expected | a source in the library with no offset: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the source mackenzie_bailey2004Assessingfit has an attachment and no whole-number offset, no `ends` from 1 to 9, or a `folio` that is not TRUE or FALSE
+as expected | a source in the library with no `ends`: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the source mackenzie_bailey2004Assessingfit has an attachment and no whole-number offset, no `ends` from 1 to 9, or a `folio` that is not TRUE or FALSE
+as expected | an offset that is a number and not whole: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the source mackenzie_bailey2004Assessingfit has an attachment and no whole-number offset, no `ends` from 1 to 9, or a `folio` that is not TRUE or FALSE
+as expected | a negative `ends`: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the source mackenzie_bailey2004Assessingfit has an attachment and no whole-number offset, no `ends` from 1 to 9, or a `folio` that is not TRUE or FALSE
+as expected | an `ends` longer than a page: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the source mackenzie_bailey2004Assessingfit has an attachment and no whole-number offset, no `ends` from 1 to 9, or a `folio` that is not TRUE or FALSE
+as expected | a source whose PDF is not under the storage directory: exit 1; 8 FAIL; FAILED: 8 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: p. 306: no PDF for mackenzie_bailey2004Assessingfit under ZOTERO_DIR/storage
+    FAIL vignettes/occupancy.Rmd [mackenzie_bailey2004Assessingfit] **parametric bootstrap** [@mackenzie2004: p. 306: no PDF for mackenzie_bailey2004Assessingfit under ZOTERO_DIR/storage
+as expected | a source in the library whose folio is not TRUE or FALSE: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the source mackenzie_bailey2004Assessingfit has an attachment and no whole-number offset, no `ends` from 1 to 9, or a `folio` that is not TRUE or FALSE
+as expected | the book at another offset than the alignment check gives it: exit 1; 2 FAIL; FAILED: 2 problems
+    FAIL gelman_etal2013Bayesiandata is JP3BM8T9/BDA3.pdf at offset 11 here and JP3BM8T9/BDA3.pdf at 10 in data-raw/bayesian_alignment_check.R
+    FAIL vignettes/overlap.Rmd [gelman_etal2013Bayesiandata] @gelman2013BayesianData [p. 96] find tha: p. 96: no number on the page or on either neighbour, so the offset is not held; the quote is not on t
+as expected | a work in the library marked not read: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: `not read`, and the work is in the library
+as expected | a work in the library with no quote: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: a work in the library with no quote, or a page that is not a whole number
+as expected | a page that is not a number: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: a work in the library with no quote, or a page that is not a whole number
+as expected | a page that is a number and not whole: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: a work in the library with no quote, or a page that is not a whole number
+as expected | a page past the end of the file: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: p. 99999: pdftotext failed on mackenzie_bailey2004Assessingfit page 99999
+as expected | a page before the first of the file: exit 1; 8 FAIL; FAILED: 8 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: p. 1: mackenzie_bailey2004Assessingfit has no page 1: it would be page -4999 of the file
+    FAIL vignettes/occupancy.Rmd [mackenzie_bailey2004Assessingfit] **parametric bootstrap** [@mackenzie2004: p. 306: mackenzie_bailey2004Assessingfit has no page 306: it would be page -4694 of the file
+as expected | a source one page off its offset: exit 1; 8 FAIL; FAILED: 8 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: p. 306: no number on the page or on either neighbour, so the offset is not held; the quote is not on the
+    FAIL vignettes/occupancy.Rmd [mackenzie_bailey2004Assessingfit] **parametric bootstrap** [@mackenzie2004: p. 306: no number on the page or on either neighbour, so the offset is not held; the quote is 
+as expected | a quote with a word changed: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: p. 306: the quote is not on the page
+as expected | a quote from another page of the same work: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: p. 307: the quote is not on the page
+as expected | a quote with no word in it: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: p. 306: the quote has no word in it
+as expected | a quote cut into runs too short to place: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [mackenzie_bailey2004Assessingfit] [@mackenzie2004AssessingFit].: p. 306: a run of the quote under 4 words
+as expected | a verdict on a work whose copy is not read: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL R/pk_diag_boundary.R [albert_anderson1984] Albert, A. and Anderson, J. A. (1984). O: the source's copy is `not read` and the row's verdict is "supports"
+as expected | a work read outside the library marked not read: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL vignettes/multiscale.Rmd [morris_etal2019] Two numbers summarise the result [@morri: `not read`, and the source names a copy that was read
+failures the check can report: 15 `bad()` calls with their own text and 7 reasons that reach `bad()` through a variable (2 calls); 21 seen red in a case
+    not seen red: bad("data-raw/bayesian_alignment_check.R no longer gives ", bda, " a file and an offset on one line") (needs an edit to data-raw/bayesian_alignment_check.R, which no case makes: read by hand)
+29 defects, 29 failed as expected; ALL AS EXPECTED

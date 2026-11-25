@@ -62,7 +62,7 @@ y <- pk_sim_multiscale(3, n_sample = c(1, 3, 5), n_replicate = 2, psi = 0.6, the
 apply(!is.na(y), c(1, 2), all)
 }
 \references{
-Nichols, J. D., Bailey, L. L., O'Connell, A. F., Talancy, N. W., Campbell Grant, E. H.,
+Nichols, J. D., Bailey, L. L., O'Connell, A. F., Jr., Talancy, N. W., Campbell Grant, E. H.,
 Gilbert, A. T., Annand, E. M., Husband, T. P. and Hines, J. E. (2008). Multi-scale occupancy
 estimation and modelling using multiple detection methods. \emph{Journal of Applied Ecology} 45,
 1321-1329. \doi{10.1111/j.1365-2664.2008.01509.x}

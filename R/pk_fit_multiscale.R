@@ -115,7 +115,7 @@
 #'   out, with a warning.
 #'
 #' @references
-#' Nichols, J. D., Bailey, L. L., O'Connell, A. F., Talancy, N. W., Campbell Grant, E. H.,
+#' Nichols, J. D., Bailey, L. L., O'Connell, A. F., Jr., Talancy, N. W., Campbell Grant, E. H.,
 #' Gilbert, A. T., Annand, E. M., Husband, T. P. and Hines, J. E. (2008). Multi-scale occupancy
 #' estimation and modelling using multiple detection methods. *Journal of Applied Ecology* 45,
 #' 1321-1329. \doi{10.1111/j.1365-2664.2008.01509.x}

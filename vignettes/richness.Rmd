@@ -114,7 +114,8 @@ places, or the same place before and after, needs a count that does not move wit
 **Species richness** is the number of species in a place, and `pk_fit_richness()` in the R
 package `peek` [@peek] estimates it from which species each unit of a survey detected. It also
 estimates how complete the survey is. Both estimates are computed by the `iNEXT` package
-[@iNEXT; @hsieh2016INEXTPackage], by the method of @chao1987EstimatingPopulation, with two
+[@iNEXT; @hsieh2016INEXTPackage], by the methods of @chao1987EstimatingPopulation and
+@chao2014RarefactionExtrapolation, with two
 changes to what `iNEXT` reports that this article measures. The fit also returns **checks**:
 tests the package runs on every fit. Each asks one yes-or-no question about whether something
 looks wrong, and passes or fails. Their statistical name is **diagnostics**.

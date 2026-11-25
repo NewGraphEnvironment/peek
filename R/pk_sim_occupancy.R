@@ -34,7 +34,7 @@
 #' C. A. (2002). Estimating site occupancy rates when detection probabilities are less than
 #' one. *Ecology* 83, 2248-2255. \doi{10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2}
 #'
-#' Rota, C. T., Fletcher, R. J., Dorazio, R. M. and Betts, M. G. (2009). Occupancy estimation
+#' Rota, C. T., Fletcher, R. J., Jr., Dorazio, R. M. and Betts, M. G. (2009). Occupancy estimation
 #' and the closure assumption. *Journal of Applied Ecology* 46, 1173-1181.
 #' \doi{10.1111/j.1365-2664.2009.01734.x}
 #'
