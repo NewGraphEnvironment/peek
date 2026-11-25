@@ -4546,7 +4546,7 @@ mutations <- list(
     id = "records-readers-missing", what = "a reader in no list of files outside the recovery sources",
     file = "R/records-columns.R",
     edits = list(c(
-      "records_readers <- c(\"R/pk_records_fdis.R\")",
+      "records_readers <- c(\"R/pk_records_fdis.R\", \"R/pk_records_wi.R\", \"R/records-wi.R\", \"R/records-wi-checks.R\")",
       "records_readers <- character()"
     )),
     tests = "recovery-bundle"
@@ -4559,6 +4559,268 @@ mutations <- list(
       "at <- match(pc$site_visit, p$site_visit)"
     )),
     tests = "pk_records_fdis"
+  ),
+  # ---- the Wildlife Insights reader (peek#25)
+  list(
+    id = "wi-midnight-end", what = "an end written at midnight read as that instant",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "dep$end <- dep$end_written + ifelse(dep$midnight_end, 86399, 0)",
+      "dep$end <- dep$end_written + 0"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-real-end-widened", what = "an end with a real time widened to the end of its date",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "dep$midnight_end <- format(dep$end_written, \"%H:%M:%S\", tz = \"UTC\") == \"00:00:00\"",
+      "dep$midnight_end <- !is.na(dep$end_written)"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-outside-kept", what = "a detection outside its deployment kept",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "outside <- det$timestamp < dep$start[k] | det$timestamp > dep$end[k]",
+      "outside <- rep(FALSE, nrow(det))"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-merge-second-sum", what = "the images of one second added up",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "per_second <- tapply(as.numeric(per_image), img_second, max_known)",
+      "per_second <- tapply(as.numeric(per_image), img_second, sum_known)"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-merge-image-max", what = "the rows of one image given the largest, not their sum",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "per_image <- tapply(det$number_of_objects, image, sum_known)",
+      "per_image <- tapply(det$number_of_objects, image, max_known)"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-image-key-id", what = "pictures with no image id taken for one image",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "ifelse(!is.na(det$filename), paste0(\"file:\", det$filename), paste0(\"row:\", seq_len(nrow(det)))))",
+      "\"id:NA\")"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-blank-label", what = "a model failure read as a detection",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "rule <- as.integer(img$common_name %in% wi_blank_labels)",
+      "rule <- as.integer(img$common_name %in% \"Blank\")"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-no-name-kept", what = "an image that names nothing kept as a detection",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "det <- det[!no_name, , drop = FALSE]",
+      "det <- det"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-initial-kept", what = "an epithet's genus initial kept",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "img$species[initial] <- substring(img$species[initial], 4)",
+      "img$species[initial] <- img$species[initial]"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-nameless-one-site", what = "every deployment with no place name put at one site",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "dep$site <- ifelse(is.na(dep$placename), dep$deployment_id, dep$placename)",
+      "dep$site <- ifelse(is.na(dep$placename), \"unnamed\", dep$placename)"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-site-clash", what = "a nameless deployment's id that is another's place name let through",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "clash <- is.na(dep$placename) & dep$deployment_id %in% dep$placename",
+      "clash <- FALSE & dep$deployment_id %in% dep$placename"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-time-whole", what = "a time with text after it read as a time",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "out[!whole] <- NA",
+      "out[FALSE] <- NA"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-number-finite", what = "an infinite number let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "out[!is.finite(out)] <- NA",
+      "out[FALSE] <- NA"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-flag-case", what = "a flag in upper case refused",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "v <- tolower(x)",
+      "v <- x"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-blank-agree", what = "an is_blank that disagrees with the label let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  off <- given != rule[filled]\n  if (any(off)) {",
+      "  off <- given != rule[filled]\n  if (FALSE) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-class-code", what = "a class that is neither a taxon nor a known code let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "odd <- odd[!grepl(\"^[A-Z][a-z]+$\", odd)]",
+      "odd <- character()"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-deployment-repeat", what = "a repeated deployment_id let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (anyDuplicated(dep$deployment_id)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-no-start", what = "a deployment with no end let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "none <- is.na(dep$start) | is.na(dep$end_written)",
+      "none <- rep(FALSE, nrow(dep))"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-end-before", what = "a deployment ending before it starts let through to the table's check",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "back <- dep$end < dep$start",
+      "back <- FALSE & dep$end < dep$start"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fix-from", what = "a fix applied to a bundle that moved under it",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (!identical(now, fx$from)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fix-unknown", what = "a fix for a deployment the bundle lacks reported as a from mismatch",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (is.na(k)) wi_abort(\"`fixes` names a deployment the bundle lacks: \", fx$deployment_id, \".\")",
+      "if (FALSE) wi_abort(\"\")"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fix-twice", what = "one field of one deployment fixed twice",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (anyDuplicated(paste(ch$deployment_id, ch$field))) wi_abort",
+      "if (FALSE) wi_abort"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-split-gap", what = "split image files with a gap in their numbers read",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (!identical(sort(n), seq.int(0L, length(n) - 1L))) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-split-header", what = "split image files with different headers joined",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (length(unique(head)) != 1L) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-no-detection-row", what = "a deployment with no detection left with no row",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "empty <- dep$deployment_id[!dep$deployment_id %in% found$deployment_id]",
+      "empty <- character()"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-label-new", what = "a label the reader has not seen left unreported",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "unknown <- no_class & !img$wi_taxon_id %in% wi_labels$wi_taxon_id",
+      "unknown <- FALSE & no_class"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-check-overlap", what = "deployments overlapping at one place not found",
+    file = "R/records-wi-checks.R",
+    edits = list(c(
+      "ov[i] <- rowSums(hit) > 0",
+      "ov[i] <- FALSE"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-check-outside-dates", what = "an image after its deployment's end date not counted",
+    file = "R/records-wi-checks.R",
+    edits = list(c(
+      "off_date <- td < sd | td > ed",
+      "off_date <- td < sd"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-check-close", what = "places closer than 100 m not found",
+    file = "R/records-wi-checks.R",
+    edits = list(c(
+      "close <- which(dm < 100, arr.ind = TRUE)",
+      "close <- which(dm < 0, arr.ind = TRUE)"
+    )),
+    tests = "pk_records_wi"
   )
 )
 

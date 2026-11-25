@@ -101,7 +101,7 @@ test_that("a deployment with no place name is its own site, named by its deploym
       x$deployments$placename[2] <- "d3"
       x
     }),
-    "d3"
+    "Deployment d3 has no place name.*would be one site"
   )
 })
 
@@ -132,11 +132,11 @@ test_that("is_blank follows the label, and a filled one must agree", {
   expect_error(read_wi(function(x) {
     x$images$is_blank[5] <- "0"
     x
-  }), "is_blank")
+  }), "is_blank disagrees with common_name in 1 rows")
   expect_error(read_wi(function(x) {
     x$images$is_blank[1] <- "yes"
     x
-  }), "is_blank")
+  }), "is_blank holds values other than 0 and 1")
   # CV Failed is a blank too
   y <- read_wi(function(x) {
     x$images[1:2, c("class", "common_name")] <- "CV Failed"
@@ -151,51 +151,51 @@ test_that("the read stops where the table it would return would be wrong", {
   stops(function(x) {
     x$deployments$placename <- NULL
     x
-  }, "placename")
+  }, "lacks columns the reader reads: deployments.csv: placename")
   stops(function(x) {
     x$images$timestamp[1] <- "2020-13-45 25:00:00"
     x
-  }, "timestamp")
+  }, "images timestamp: 1 values do not parse")
   stops(function(x) {
     x$deployments$start_date[1] <- "2020-01-01"
     x
-  }, "start_date")
+  }, "deployments start_date: 1 values do not parse")
   stops(function(x) {
     x$images$timestamp[1] <- "2020-01-05 10:00:00junk"
     x
-  }, "timestamp")
+  }, "images timestamp: 1 values do not parse")
   stops(function(x) {
     x$deployments$longitude[1] <- "84.0W"
     x
-  }, "longitude")
+  }, "deployments longitude: 1 values do not parse")
   stops(function(x) {
     x$deployments$latitude[1] <- "Inf"
     x
-  }, "latitude")
+  }, "deployments latitude: 1 values do not parse")
   stops(function(x) {
     x$images$number_of_objects[1] <- "two"
     x
-  }, "number_of_objects")
+  }, "images number_of_objects: 1 values do not parse")
   stops(function(x) {
     x$images$class[1] <- "CV Timeout"
     x
-  }, "CV Timeout")
+  }, "neither a taxon nor a known code: CV Timeout")
   stops(function(x) {
     x$deployments$fuzzed[1] <- "yes"
     x
-  }, "fuzzed")
+  }, "deployments fuzzed: values other than true and false: yes")
   stops(function(x) {
     x$deployments$deployment_id[2] <- "d1"
     x
-  }, "d1")
+  }, "repeats a deployment_id: d1")
   stops(function(x) {
     x$deployments$end_date[1] <- NA
     x
-  }, "end")
+  }, "deployments with no start or end, for example d1")
   stops(function(x) {
     x$deployments$end_date[1] <- "2019-12-31 00:00:00"
     x
-  }, "before")
+  }, "ending before they start, for example d1")
 })
 
 test_that("flags are read in either case", {
@@ -226,16 +226,16 @@ test_that("a split image table reads as the same bundle joined", {
   }
   expect_identical(read_wi(awkward, split = 3L), read_wi(awkward))
   stops <- function(after, pattern) expect_error(read_wi(split = 2L, after = after), pattern)
-  stops(function(d) file.copy(file.path(d, "images_0.csv"), file.path(d, "images.csv")), "both")
+  stops(function(d) file.copy(file.path(d, "images_0.csv"), file.path(d, "images.csv")), "both images.csv and images_<n>.csv")
   stops(function(d) {
     f <- file.path(d, "images_1.csv")
     l <- readLines(f)
     l[1] <- sub("license", "licence", l[1])
     writeLines(l, f)
-  }, "header")
-  stops(function(d) file.rename(file.path(d, "images_1.csv"), file.path(d, "images_2.csv")), "0, 2")
-  stops(function(d) file.remove(file.path(d, c("images_0.csv", "images_1.csv"))), "images")
-  expect_error(read_wi(after = function(d) file.remove(file.path(d, "cameras.csv"))), "cameras")
+  }, "do not share one header")
+  stops(function(d) file.rename(file.path(d, "images_1.csv"), file.path(d, "images_2.csv")), "numbered 0, 2, not 0 to 1")
+  stops(function(d) file.remove(file.path(d, c("images_0.csv", "images_1.csv"))), "no images.csv and no images_<n>.csv")
+  expect_error(read_wi(after = function(d) file.remove(file.path(d, "cameras.csv"))), "has no cameras.csv")
 })
 
 test_that("the image text is read as written: quotes, a literal NA, spaces", {
@@ -273,14 +273,14 @@ test_that("fixes change the deployments, drop what they name, and stop on a bund
   dep <- attr(y, "deployments")
   expect_identical(dep$latitude[dep$deployment_id == "d4"], 10.5)
   stops <- function(fixes, pattern) expect_error(read_wi(fixes = fixes), pattern)
-  stops(wi_fixes(c("d1", "end_date", "1999-01-01 00:00:00", "x", "r")), "1999-01-01 00:00:00")
-  stops(wi_fixes(c("nope", "placename", "a", "b", "r")), "nope")
-  stops(wi_fixes(c("d1", "placename", "P1", "b", " ")), "reason")
-  stops(wi_fixes(c("d1", "camera_id", "c1", "b", "r")), "camera_id")
-  stops(wi_fixes(c("d1", "placename", "P1", "b", "r"), c("d1", "placename", "b", "c", "r")), "twice")
-  stops(wi_fixes(c("d1", "drop", "x", "", "r")), "drop")
-  stops(wi_fixes(c("d1", "latitude", "10.4", "north", "r")), "latitude")
-  stops(data.frame(deployment_id = "d1", field = "drop"), "reason")
+  stops(wi_fixes(c("d1", "end_date", "1999-01-01 00:00:00", "x", "r")), "not '1999-01-01 00:00:00' as the fix says")
+  stops(wi_fixes(c("nope", "placename", "a", "b", "r")), "a deployment the bundle lacks: nope")
+  stops(wi_fixes(c("d1", "placename", "P1", "b", " ")), "a fix with no reason")
+  stops(wi_fixes(c("d1", "camera_id", "c1", "b", "r")), "cannot fix: camera_id")
+  stops(wi_fixes(c("d1", "placename", "P1", "b", "r"), c("d1", "placename", "b", "c", "r")), "changes one field of one deployment twice")
+  stops(wi_fixes(c("d1", "drop", "x", "", "r")), "drops d1 with a from or a to")
+  stops(wi_fixes(c("d1", "latitude", "10.4", "north", "r")), "`fixes` latitude: 1 values do not parse")
+  stops(data.frame(deployment_id = "d1", field = "drop"), "must have the columns")
   expect_identical(wi_plain(read_wi(fixes = fx[0, ])), wi_plain(base))
 })
 
