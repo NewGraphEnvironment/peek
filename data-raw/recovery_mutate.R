@@ -4475,6 +4475,10 @@ mutations <- list(
   list(
     id = "records-readers-missing", what = "a reader in no list of files outside the recovery sources", file = "R/records-columns.R",
     edits = list(c("records_readers <- c(\"R/pk_records_fdis.R\")", "records_readers <- character()")), tests = "recovery-bundle"
+  ),
+  list(
+    id = "fdis-catch-first-pass", what = "each catch put on its visit's first pass", file = "R/pk_records_fdis.R",
+    edits = list(c("at <- match(pc$KEY, p$KEY)", "at <- match(pc$site_visit, p$site_visit)")), tests = "pk_records_fdis"
   )
 )
 

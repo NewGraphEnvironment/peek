@@ -186,7 +186,7 @@ test_that("the files are refused, with the reason, where they are not knowledge'
   expect_error(read_fdis(edit("passes", function(p) {
     p$fishing_time_s[1] <- -5
     p
-  })), "negative")
+  })), "negative `fishing_time_s`")
   expect_error(read_fdis(edit("pass_catch", function(pc) rbind(pc, pc[1, ]))), "repeats a pass and species code")
 })
 
