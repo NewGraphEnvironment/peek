@@ -4615,7 +4615,9 @@ main <- function() {
       b <- busy[[k]]
       if (is.null(b) || !file.exists(paste0(outs[k], ".rc"))) next
       writeLines(b$original, b$path)
-      if (!identical(readLines(b$path), b$original)) stop("mutation ", mutations[[b$i]]$id, ": its file was not restored")
+      if (!identical(readLines(b$path), b$original)) {
+        stop("mutation ", mutations[[b$i]]$id, ": its file was not restored")
+      }
       res <- tests_read(outs[k])
       res$seconds_row <- round(as.numeric(difftime(Sys.time(), b$started, units = "secs")))
       res$stamp <- stamp()
