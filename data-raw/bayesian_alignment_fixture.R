@@ -10,8 +10,11 @@
 # ---------------------------------------------------------------------------
 a <- commandArgs(TRUE)
 script <- readLines(a[1], warn = FALSE)
-from <- grep("^choices <- list\\($", script)
-to <- grep("^# nolint end$", script)[1] - 1L
+# the pattern's entry, between its marker lines: its `choices` are the rows the fixture writes
+entry <- seq(which(script == "# entry: occupancy"), which(script == "# end entry: occupancy"))
+from <- entry[grep("^  choices <- list\\($", script[entry])]
+to <- entry[grep("^  # nolint end$", script[entry])] - 1L
+stopifnot(length(from) == 1L, length(to) == 1L)
 eval(parse(text = script[from:to]))
 says <- c(
   interval_level = "The default is 0.95.", gof_p_value = "199 simulated surveys by default.",

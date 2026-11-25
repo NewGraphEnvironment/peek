@@ -212,6 +212,39 @@ of the count's sight.
 list's), 58 failures the check can report (59 less that guard), 56 seen red, 2 excused. The
 run from the committed tree gave those, in 2 minutes 45 seconds by `date -u`.
 
+## Phase 2: the check as two files (2026-11-25)
+
+**The shape.** `data-raw/bayesian_alignment_check.R` keeps the settings and gains the loop:
+each model's settings are one entry of `reviews`, between two marker lines, written as the
+plain assignments they were (`n_quotes <- 25L`, `choices <- list(...)`), so the text of a
+setting did not change beyond two spaces of indent. The check of one model's file moved, as
+text, to `data-raw/bayesian_alignment_check-model.R`, which the first sources once a model.
+Four edits to the moved text: the two tests of the file's name on the pinned counts went; the
+numbers pool takes the model's rows and the pattern's; and the file is read at the top of the
+body. A function wrapped round the body was the other way: it re-indents about 480 lines and
+puts the lines written to 118 columns past the linter's 120.
+
+**First run after the split: every guard red at once.** The line that reads the file fell in
+the gap between two cuts, and the entry's `md` (a path) took the name the body uses for the
+file's lines: 87 failures, the first "0 quotes checked where 25 are expected". Fixed by
+naming the entry's path `file` and reading the file at the top of the body. The check's own
+count caught it; nothing else would have been needed.
+
+**Occupancy's output is unchanged.** `MD=research/bayesian_alignment.md Rscript
+data-raw/bayesian_alignment_check.R occupancy`, against Phase 1's log (`0cf3898`): equal line
+for line from the first quote to PASS, by `diff`. The head differs as meant: "commit <sha>;
+models occupancy", and a line "== occupancy: <file> md5 <md5>" in place of the file's md5 on
+the commit line.
+
+**The planted defects, numbers stated before the run:** 105 cases, 60 failures the check can
+report (56 `bad()` calls and the 4 reasons a quote fails), 58 seen red, 2 excused. From
+Phase 1's 103 and 58: "a model named that the package does not list" is now "a model named
+that has no entry", one message where it gave three, since a model with no entry is not run;
+two cases are new ("a model whose file is not there"; "a model the package's list of sources
+does not name", planted in the package's code, which keeps the message the first case no
+longer gives); and two `bad()` calls are new, one for each of the first two. Every other
+case is expected to give the FAIL lines it gave in Phase 1's log.
+
 ## Errors Encountered
 
 | Error | Resolution |
