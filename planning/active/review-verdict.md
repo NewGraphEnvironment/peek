@@ -1,7 +1,8 @@
 # /code-check verdict (#63)
 
 mode: branch
-ended: clean
-rounds: 3
-inside-fix: no
-reviewed: 5ba512b794351ff125450281d55c51c2541839bb
+ended: enumeration
+rounds: 6
+inside-fix: yes
+reviewed: bbd12f831396954804cd9bd32eb81398e4600ace
+set: the 15 places in the branch's own changes that state a count, a time, a commit or main's, tabled in review-round6.md, each anchored and true after its 3 fixes
