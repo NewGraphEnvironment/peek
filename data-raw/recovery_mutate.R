@@ -4889,15 +4889,6 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
-    id = "wi-warning-passed", what = "a warning from read.csv let through",
-    file = "R/records-wi.R",
-    edits = list(c(
-      "      warning = function(w) stop(conditionMessage(w), call. = FALSE)",
-      "      warning = function(w) invokeRestart(\"muffleWarning\")"
-    )),
-    tests = "pk_records_wi"
-  ),
-  list(
     id = "wi-blank-text", what = "a filled is_blank checked after as.integer() truncates it",
     file = "R/records-wi.R",
     edits = list(c(
@@ -4966,6 +4957,15 @@ mutations <- list(
     edits = list(c(
       "    fixes <- wi_csv_read(fixes)\n",
       "    fixes <- utils::read.csv(fixes, colClasses = \"character\", na.strings = character())\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-nul", what = "a NUL byte left to an unclear error",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (any(bytes == as.raw(0L))) bad(\"it holds a NUL byte\")",
+      "  if (FALSE) bad(\"it holds a NUL byte\")"
     )),
     tests = "pk_records_wi"
   ),

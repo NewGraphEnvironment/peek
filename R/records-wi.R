@@ -115,6 +115,7 @@ wi_csv_read <- function(f) {
     on.exit(unlink(src), add = TRUE)
     writeBin(bytes, src)
   }
+  if (any(bytes == as.raw(0L))) bad("it holds a NUL byte")
   text <- rawToChar(bytes)
   lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
   lines <- sub("\r$", "", lines, useBytes = TRUE)
@@ -139,6 +140,7 @@ wi_csv_read <- function(f) {
         src, colClasses = "character", na.strings = "", check.names = FALSE, comment.char = "",
         stringsAsFactors = FALSE, encoding = "UTF-8", fill = FALSE
       ),
+      # no input is known to reach this once the shape above holds; a warning still stops
       warning = function(w) stop(conditionMessage(w), call. = FALSE)
     ),
     error = function(e) e

@@ -675,13 +675,23 @@ test_that("the fixes file is read as the bundle is, and a stray quote in it stop
 })
 
 test_that("an image id of spaces, or the text NA, is no id", {
-  x <- read_wi(function(x) {
-    x$images$image_id[1:2] <- c(" ", "NA")
-    x$images$filename[1:2] <- c("a.JPG", "b.JPG")
-    x
-  })
-  # two files of one second: the larger, not the sum
-  expect_identical(x$count[x$taxon %in% "Tapirus bairdii"], 2)
+  # two files of one second sharing an id that is no id: the larger, not their sum
+  for (id in c(" ", "NA")) {
+    x <- read_wi(function(x) {
+      x$images$image_id[1:2] <- id
+      x$images$filename[1:2] <- c("a.JPG", "b.JPG")
+      x
+    })
+    expect_identical(x$count[x$taxon %in% "Tapirus bairdii"], 2, label = paste0("id '", id, "'"))
+  }
+})
+
+test_that("a NUL byte stops the read with a message that says so", {
+  expect_error(read_wi(after = function(d) {
+    f <- file.path(d, "cameras.csv")
+    b <- readBin(f, "raw", n = file.size(f))
+    writeBin(c(b[1:40], as.raw(0L), b[41:length(b)]), f)
+  }), "NUL byte")
 })
 
 test_that("a fix with an empty to clears the value, as an empty field in the bundle does", {
