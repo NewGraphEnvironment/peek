@@ -583,6 +583,35 @@ citations and 16 pages of Rethinking, and the new one 58 and 14.
 No script changed in this round but the two pins, so the planted defects are expected as
 round 2 left them: 116 cases, 68 failures, 66 seen red, 2 excused.
 
+## Phase 4: round 4 (2026-11-25)
+
+One fresh reviewer at `d302151`, spawned 17:38 UTC and back at 17:58, asked to run the
+enumeration's entries (`review-round4.md`). It ran all 241 against what each names: 234 held.
+It regenerated the set and found it complete as the lister defines it, and searched both books
+whole for every negative. Six findings, one a bug, two made by round 3's own commit. All stood
+and are fixed:
+
+- **A number with no source** (the bug): "rejected each of 20 sound surveys", in a row, where
+  the file's opening says a measured number is the logged run's unless its sentence says where
+  else it is from. Round 3's commit wrote both. The row names the test file now.
+- **The false positive, again:** "neither book treats one in a model of this kind", naming
+  Rethinking's alone, missed BDA3's two (a test in a decision analysis, p. 245; a false-match
+  rate in record linkage, pp. 16 to 19). Both rows now say what the books have, with the three
+  pages, and claim no absence beyond "none of the three is a model of detection".
+- **A sentence from `main`:** `bar_refuses` said neither book sets such a rule and cited BDA3
+  p. 150; Rethinking p. 555 is nearer (an analysis not designed before the data are seen). The
+  row has both pages and says "for a simulation". Its verdict is unchanged.
+- **A list that was not the whole:** "Where it differs" names six of ten rows, and the index
+  ten of eleven; each says "among them".
+- **In the enumeration:** two cells of evidence that stated counts round 3's fix had moved
+  (now read from the files), and list items glued to the sentence before them (now entries of
+  their own: 251).
+
+The pattern file now makes 123 page citations over 17 pages of Rethinking and 26 of BDA3, and
+the new file 60 over 14 and 17. Two verdicts are put to the owner in the pull request, since
+each is a reading with a page newly open and neither is this branch's to change: whether a
+false detection is still `outside the books`, and whether `bar_refuses` is.
+
 ## Errors Encountered
 
 | Error | Resolution |

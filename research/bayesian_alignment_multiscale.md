@@ -38,12 +38,12 @@ computed from it lose theirs. The three hard designs each say what the estimate 
 model cannot work, and the fit under a protocol that stops at a positive is held to the bar,
 where occupancy's was shown by a probe.
 
-**Where it differs.** As the pattern does, in the same rows and for the same reasons: no prior,
-a goodness-of-fit check simulated from one set of fitted values with the data's missing
-replicates, one statistic, no pooling, an offset refused. One of those is sharper here. With
-equal samples and replicates the statistic cannot see theta that differs among sites, a misfit
-only a model with a second level can have and the one measured that the check does not see, and
-that is algebra and not a lack of power.
+**Where it differs.** As the pattern does, in the same rows and for the same reasons, among
+them no prior, a goodness-of-fit check simulated from one set of fitted values with the data's
+missing replicates, one statistic, no pooling, an offset refused. One of those is sharper here.
+With equal samples and replicates the statistic cannot see theta that differs among sites, a
+misfit only a model with a second level can have and the one measured that the check does not
+see, and that is algebra and not a lack of power.
 
 **What should change.** One row: the rule that calls a design standard has a floor on site
 detection below where the bar is measured to hold (`standard_rule`, #49). The issue was open
@@ -181,7 +181,7 @@ page; `differs by design` names where the decision is recorded.
 | `state_reads_by_row` | `R/pk_fit_multiscale.R:639` | A state names the parameters it was computed from, row by row: an empty sample beside a positive one reads theta and p only, and one at a site with no positive reads all three. So where one parameter is flagged at a boundary, only the states that read it lose their interval for that, since only that number is where the search stopped (BDA3 ch. 16, p. 412). | aligned |
 | `gof_statistic` | `R/pk_fit_multiscale.R:695` | One statistic: the samples with 0, 1, up to k positive replicates against what the fitted values expect. With equal samples and replicates the fitted number of samples with a positive equals the observed number at the maximum, so the statistic cannot see theta that differs among sites: a quantity the fit reproduces is no test of the model (BDA3 ch. 6, p. 146). It rejects 0.020 of such surveys, 0.045 where the model holds and 1.000 where detection differs among samples. Whether a second statistic is wanted is #81. | differs |
 | `gof_simulate_plugin` | `R/pk_fit_multiscale.R:744` | Surveys are simulated from one set of fitted values, 199 of them by default, where a predictive check averages over what the parameters might be (BDA3 ch. 6, p. 146). Follows from maximum likelihood: owner, 2026-11-16, #18. | differs by design |
-| `gof_keeps_missing` | `R/pk_fit_multiscale.R:746` | A simulated survey is given the data's replicates not run, not the rule that left them out, where simulating data as observed depends on how they were collected (BDA3 ch. 8, p. 202). Under a protocol that stops a sample's replicates at its first positive the fit is sound (BDA3 ch. 18, p. 450; the row `stop_case`), and the check is not run where a survey shows that pattern. A rule that stops after a batch is not read: in the one such construction measured the check rejected each of 20 sound surveys. Naming a rule is #38. | differs |
+| `gof_keeps_missing` | `R/pk_fit_multiscale.R:746` | A simulated survey is given the data's replicates not run, not the rule that left them out, where simulating data as observed depends on how they were collected (BDA3 ch. 8, p. 202). Under a protocol that stops a sample's replicates at its first positive the fit is sound (BDA3 ch. 18, p. 450; the row `stop_case`), and the check is not run where a survey shows that pattern. A rule that stops after a batch is not read: in the one such construction measured, in `tests/testthat/test-recovery-multiscale.R`, the check rejected each of 20 sound surveys. Naming a rule is #38. | differs |
 | `aic` | `R/pk_fit_multiscale.R:526` | AIC is on every fit and nothing compares two fits: it is defined for a point estimate such as this one (BDA3 ch. 7, p. 172), and Rethinking gives three conditions for trusting it (Rethinking ch. 7, p. 219). | aligned |
 | `covariate_place` | `R/pk_fit_multiscale.R:274` | Each formula defaults to `~1`. Occupancy takes site covariates, theta those and sample covariates, detection those and replicate covariates; nothing says which part a covariate belongs to when it could drive more than one, a causal question no formula settles (Rethinking ch. 6, p. 161 and Rethinking ch. 6, p. 185). | differs |
 | `design_from_kept_data` | `R/pk_fit_multiscale.R:203` | Each design is built from the rows that hold data: the sites with a sample, the samples taken, the replicates run. A function of a covariate is worked out from those rows alone, as the documentation says. | no bearing |
@@ -190,7 +190,7 @@ page; `differs by design` names where the decision is recorded.
 | `missing_visit` | `R/pk_fit_multiscale.R:401` | A replicate not run adds nothing to the likelihood, a sample with none was not taken, and a site with no sample is left out with a warning: sound when whether a replicate was run does not depend on what it would have shown, and it may depend on what earlier ones showed (BDA3 ch. 18, p. 450). | aligned |
 | `missing_covariate` | `R/pk_fit_multiscale.R:296` | A covariate missing where there is data is refused, at each of the three levels: neither dropped nor filled within the model, which is the book's own answer (Rethinking ch. 15, p. 499). | differs |
 | `visits_independent` | `R/pk_fit_multiscale.R:11` | Samples are independent given the site's state and replicates given the sample's, and a site's state does not change between samples: the model's assumptions, stated in the documentation. Neither book treats them for this model. | outside the books |
-| `no_false_positive` | `R/pk_sim_multiscale.R:125` | Nothing is detected where the species or its DNA is absent, at either scale. A positive from contamination is outside the model. Neither book treats a false positive in a model of this kind: Rethinking's is a diagnostic test's, in its example of Bayes' theorem (Rethinking ch. 3, p. 49). | outside the books |
+| `no_false_positive` | `R/pk_sim_multiscale.R:125` | Nothing is detected where the species or its DNA is absent, at either scale. A positive from contamination is outside the model. The books have a false positive as a test's, in examples of Bayes' rule (Rethinking ch. 3, p. 49 and BDA3 ch. 9, p. 245), and as a false match between two records (BDA3 ch. 1, p. 16), and in none of the three as part of a model of detection. | outside the books |
 | `sim_truth` | `R/pk_sim_multiscale.R:134` | A simulated survey carries the values it was drawn from and both states the simulator drew; replicates not run default to 0. Dummy data from a known model (Rethinking ch. 3, p. 61). | aligned |
 | `standard_rule` | `R/recovery-multiscale.R:18` | A design is standard with at least 35 sites, psi from 0.3 to 0.7, theta from 0.1 to 0.9, a chance of at least 0.8 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least 0.5 of the sites sampled twice: written before the results. Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and `data-raw/multiscale_samples.R` then put four surveys at the rule's floor on the first of those chances outside what a standard design is held to, with psi up to +0.035 high. No recovery design is such a survey. Issue #49. | should change |
 | `recovery_gof_off` | `R/recovery-multiscale.R:40` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
@@ -223,7 +223,7 @@ One row. It is an issue, so it is planned and reviewed on its own.
   several rows are anchored to, and whichever of the two pull requests merges second runs the
   check and reads those rows again.
 - Occupancy at two scales and a species that arrives or leaves between samples are in neither
-  book, and a false positive is in neither as part of such a model (the row
+  book, and a false positive is in them only as a test's or a record match's (the row
   `no_false_positive`).
 
 ## The pages read
@@ -231,4 +231,4 @@ One row. It is an issue, so it is planned and reviewed on its own.
 Every page cited above, as the check enumerates them.
 
 - Rethinking: 44, 49, 56, 61, 161, 169, 185, 211, 219, 357, 376, 408, 499, 517
-- BDA3: 84, 89, 91, 115, 146, 172, 202, 261, 270, 311, 312, 313, 412, 450, 520
+- BDA3: 16, 84, 89, 91, 115, 146, 172, 202, 245, 261, 270, 311, 312, 313, 412, 450, 520

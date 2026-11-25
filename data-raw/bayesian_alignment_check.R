@@ -122,7 +122,7 @@ reviews <- list()
 reviews$occupancy <- local({
   file <- "research/bayesian_alignment.md"
   n_quotes <- 25L   # the quotes its file checks; change it with the file
-  n_pages <- 120L    # the page citations its file makes; change it with the file
+  n_pages <- 123L    # the page citations its file makes; change it with the file
   # numbers written to three or more decimals that are in no CSV: small probes made for the review to show a
   # behaviour (a standard error at a boundary; the `estimates` row with a detection for each of three passes; the fit
   # under a stop-after-detection protocol). Their code is in the review's findings (planning/archive, issue 18).
@@ -232,7 +232,7 @@ reviews$occupancy <- local({
 reviews$multiscale <- local({
   file <- "research/bayesian_alignment_multiscale.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
-  n_pages <- 58L    # the page citations its file makes; change it with the file
+  n_pages <- 60L    # the page citations its file makes; change it with the file
   # numbers to three or more decimals that are in no recovery CSV, both data-raw/multiscale_samples.R's (its
   # bundle, and research/recovery.md): the site detection of its surveys at the rule's floor, and the bias of
   # occupancy there, which that file gives to four decimals

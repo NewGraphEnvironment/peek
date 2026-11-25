@@ -21,10 +21,18 @@ def sentences(text):
                 for s in re.split(r"(?<=[.:;]) (?=[A-Z`])", cells[2] if len(cells) > 3 else cells[-1]):
                     out.append((rid, s.strip()))
             continue
-        flat = " ".join(l.strip() for l in block.split("\n") if not l.startswith("|"))
-        flat = re.sub(r"^- ", "", flat)
-        for s in re.split(r"(?<=[.]) (?=[A-Z`*])", flat):
-            if s.strip(): out.append(("", s.strip()))
+        lines = [l for l in block.split("\n") if not l.startswith("|")]
+        # a list's items are entries of their own, each split into its sentences (round 4 of the review found
+        # an item glued to the sentence before it, so that one cell of evidence answered for several claims)
+        items, cur = [], []
+        for l in lines:
+            if l.startswith("- ") and cur:
+                items.append(cur); cur = []
+            cur.append(re.sub(r"^- ", "", l).strip())
+        if cur: items.append(cur)
+        for it in items:
+            for s in re.split(r"(?<=[.]) (?=[A-Z`*])", " ".join(it)):
+                if s.strip(): out.append(("", s.strip()))
     return out
 def base(path):
     r = subprocess.run(["git", "show", f"{BASE}:{path}"], capture_output=True, text=True)
@@ -39,6 +47,6 @@ for path, stop in files:
     old = norm(base(path))
     for rid, s in sentences(text):
         if norm(s) in old: continue            # stood at the base, word for word
-        if s.startswith(("- Rethinking:", "- BDA3:", "Rethinking: ")) or re.fullmatch(r"[\W\d]*", s): continue
+        if s.startswith(("- Rethinking:", "- BDA3:", "Rethinking: ", "BDA3: ")) or re.fullmatch(r"[\W\d]*", s): continue
         n += 1
         print(f"{n}\t{path.split('/')[-1]}\t{rid}\t{s}")

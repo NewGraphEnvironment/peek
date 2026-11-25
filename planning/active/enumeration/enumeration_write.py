@@ -1,5 +1,13 @@
-import sys
+import re, sys
 S = sys.argv[1]
+# counts a cell of evidence states are read from the files here, not typed: round 4 found two cells that
+# round 3's own fix had left behind
+_ms = open('research/bayesian_alignment_multiscale.md', encoding='utf-8').read()
+_rows = [l for l in _ms.split('\n') if l.startswith('| `')]
+_page = re.compile(r'(Rethinking|BDA3) ch\. [0-9]+, pp?\. [0-9]+')
+NO_PAGE = sum(1 for l in _rows if not _page.search(l))
+_lists = {m.group(1): len(m.group(2).split(',')) for m in re.finditer(r'^- (Rethinking|BDA3): ([0-9, ]+)$', _ms, re.M)}
+PAGES = f"{_lists['Rethinking']} and {_lists['BDA3']}"
 rows = [l.rstrip("\n").split("\t") for l in open(f"{S}/quantified.tsv", encoding="utf-8")]
 # (substring of the sentence, what it rests on). First match wins; each must match at least one sentence.
 E = [
@@ -12,7 +20,7 @@ E = [
  ("The likelihood is computed on the log scale, as both books compute", "BDA3 p. 261 and Rethinking p. 211; BDA3 pp. 312, 313, 311 (reworded at round 2)"),
  ("Both states the likelihood sums out are given back", "`no_site_state`, `sample_state`, `state_reads_by_row`; `?pk_fit_multiscale`; 99 kept and 236 lost in `research/recovery.md` (reworded at round 1)"),
  ("The three hard designs each say", "`one_sample_case`, `theta_high_case`, `low_p_case`; `stop_case` is a standard design of the logged run"),
- ("**Where it differs.** As the pattern does", "a script over both tables: each row here that differs or differs by design has a pattern's name and the pattern's verdict"),
+ ("**Where it differs.** As the pattern does", "a script over both tables: each of the ten rows here that differs or differs by design has a pattern's name and the pattern's verdict. The sentence names six of the ten, and says among them since round 4"),
  ("One of those is sharper here.", "the next sentence"),
  ("With equal samples and replicates the statistic cannot see theta", "`research/recovery.md`, Goodness of fit; of four scenarios one holds, one is seen, one is not run, this one is rejected at 0.020 (reworded at rounds 1 and 2)"),
  ("**What should change.** One row", "the table's one `should change`, which the check counts and holds to #49"),
@@ -84,7 +92,6 @@ E = [
  ("Neither book treats them for this model.", "as occupancy's row; neither book teaches the model"),
  ("Nothing is detected where the species or its DNA is absent, at either scale.", "`pk_sim_multiscale()`: `* z` and `* rep(a, n_replicate)`"),
  ("A positive from contamination is outside the model.", "`?pk_fit_multiscale`"),
- ("Neither book treats a false positive in a model of this kind", "both books' text searched for false positive, false detection and contaminat-: Rethinking pp. 8, 49, 51 and 554, a test's or a finding's; BDA3's contaminated is of a robust error model. It said outside both books, which p. 49 does not bear out (found by this enumeration's own search, after round 3 showed the first search too narrow)"),
  ("A simulated survey carries the values it was drawn from and both states", "the anchor: `z` and `a`; `missing = 0`, which the check holds"),
  ("A design is standard with at least 35 sites", "the eight values, each held by the check to this row; the file's header comment"),
  ("Simulation is how a design is shown to work", "Rethinking p. 61; `research/recovery.md`: none of the four meets what a standard design is held to, the largest bias +0.0354"),
@@ -102,10 +109,10 @@ E = [
  # ---- its closing sections
  ("One row.", "the check: 1 row, 1 named"),
  ("A choice made in a file every model shares is read once", "the entry's eleven `pattern:` owners, held to the pattern file's rows"),
- ("Each page listed was read for this file's rows", "30 lookups by the page's words and one by eye before the rows were written; rounds 1 and 2 opened 28 and 12 of them"),
+ ("Each page listed was read for this file's rows", "30 lookups by the page's words and one by eye before the rows were written; the three pages added since (Rethinking p. 49, BDA3 pp. 16 and 245) opened when their row was; round 4 opened the page behind every entry"),
  ("Occupancy at two scales and a species that arrives or leaves between samples are in neither book", "both books' text searched for multi-scale, eDNA, occupancy, closure and closed population; the row named"),
  ("Move 3 of the backlog (#68) edits what several rows are anchored to", "#44 moves `check_terms()`, where `offset_refused` and `no_pooling` are anchored; #49 the rule, `standard_rule`'s anchor"),
- ("Every page cited above, as the check enumerates them.", "the check: 13 and 15 cited, 13 and 15 listed"),
+ ("Every page cited above, as the check enumerates them.", f"the check: {PAGES} cited, {PAGES} listed"),
  # ---- the pattern file
  ("**Verified:** 2026-11-25 by the check, every quote on its page and every row on its line", "the check's log"),
  ("Six rows did, and each was changed by its issue", "the six rows the file before named: two by #19, one by #20, one by #21, two by #22"),
@@ -205,7 +212,7 @@ E = [
  ("Follows from maximum likelihood: owner, 2026-11-16, #18.", "the pattern's row of the same name"),
  ("A simulated survey is given the data's replicates not run, not the rule that left them out", "`gof_simulate.pk_multiscale()`; BDA3 p. 202"),
  ("Under a protocol that stops a sample's replicates at its first positive the fit is sound", "`stop_after_positive` meets the bar; `gof_skip.pk_multiscale()`; BDA3 p. 450"),
- ("A rule that stops after a batch is not read: in the one such construction measured", "`research/recovery.md`, Goodness of fit: 20 of 20, seed 61 (cut back at round 3; it said the check fails its sound surveys)"),
+ ("A rule that stops after a batch is not read: in the one such construction measured", "`tests/testthat/test-recovery-multiscale.R`, named in the sentence since round 4: 20 of 20, seed 61, as `research/recovery.md` records (cut back at round 3; it said the check fails its sound surveys)"),
  ("Naming a rule is #38.", "#38"),
  ("A site's samples share its state, which is the model's own structure", "the likelihood: one state a site; a reading"),
  ("Samples are independent given the site's state and replicates given the sample's", "`?pk_fit_multiscale`, its second paragraph"),
@@ -243,16 +250,23 @@ E = [
  ("Multi-scale occupancy: `research/bayesian_alignment_multiscale.md` (#39).", "the file, and #52, #56 and #80, each open and unread"),
  ("The pattern every model follows, read against *Statistical Rethinking*", "53 rows; the pattern file's sections as they stand (reworded in Phase 1)"),
  ("Read on single-season occupancy.", "the same"),
- ("Multi-scale occupancy read against the same two books: 37 choices", "the counts of this table's row for the same sentence; four rows cite no page, which the sentence allows (reworded at round 1). Round 3 ran both README rows by hand, since the first set lacked them"),
+ ("Multi-scale occupancy read against the same two books: 37 choices", "the counts of this table's row for the same sentence; " + str(NO_PAGE) + " rows cite no page, which the sentence allows (reworded at round 1); its list of the 11 says among them since round 4, having named ten"),
  ("Held by the same check, as its second model", "`models`"),
  ("Before a model's plan, read its rows and what the issues the review filed settled", "#19 to #23; #21 closed 2026-11-20, #38 open"),
  ("A model's own read is a file beside the pattern's", "the two files; the pattern file's section of that name"),
- ("Nothing is detected where the species is absent.", "the anchor: `* z`"),
- ("The model's assumption; neither book treats a false detection in a model of this kind", "as the multi-scale file's row; on `main` it said neither book treats a false detection, with no condition"),
  ("Occupancy models beyond their name, closure, independence of visits", "both books' text searched for each: occupancy is named on Rethinking pp. 249 and 499; parametric bootstrap, c-hat, closure and a convergence code have no page"),
- ("Those rows are `outside the books`.", "the six rows of that verdict"),
- ("What the detection literature says of each", "`research/references.md`, as on `main`"),
- ("Rethinking's is a diagnostic test's, in its example of Bayes' theorem", "Rethinking p. 49: a test that detects vampirism, and its false positives"),
+ # ---- round 4
+ ("The books have a false positive as a test's, in examples of Bayes' rule", "Rethinking p. 49 (a test for vampirism) and BDA3 p. 245 (bronchoscopy, a 2% chance of falsely finding cancer), each in a worked use of Bayes' rule; BDA3 pp. 16 to 19, the false-match rate of record linkage. Each page read; none is a model in which a survey detects or misses. It said neither book treats one in a model of this kind and named Rethinking's alone: round 4 found the two BDA3 passages. Whether the record-linkage mixture is near enough to change the verdict is put to the owner in the pull request"),
+ ("It fits nothing new.", "the diff: no file under `R/` or `tests/` changes, and no script of a run"),
+ ("A page cited without a quote is checked to exist", "the check's pages section; its header"),
+ ("Statements about the code hold at this file's commit.", "the check's anchors, at the commit its log names"),
+ ("Neither book sets such a rule for a simulation.", "both books' text searched for a rule that refuses a result or fixes a limit before a run (preregist-, before seeing the data, registered): Rethinking p. 555 is of a study's analysis, the BDA3 hits are of priors chosen before data"),
+ ("The nearest are a worry and a warning:", "the two pages after it"),
+ ("BDA3 ch. 6, p. 150 raises the worry of a test chosen after seeing the data", "BDA3 p. 150, as on `main`; Rethinking p. 555: an analysis not designed before the data are seen may overfit them. The row named BDA3 alone and said neither book sets such a rule; round 4 found the nearer page. Its verdict is unchanged and is put to the owner in the pull request"),
+ ("The model's assumption.", "`?pk_fit_occupancy`"),
+ ("Removal: not yet read (#52).", "#52, open"),
+ ("Activity overlap: not yet read (#56).", "#56, open"),
+ ("Richness and sample coverage: not yet read (#80).", "#80, open"),
 ]
 used = [0] * len(E)
 out = []
