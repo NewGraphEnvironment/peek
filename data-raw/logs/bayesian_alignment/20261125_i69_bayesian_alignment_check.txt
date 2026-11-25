@@ -1,7 +1,8 @@
-bayesian_alignment_check 2026-11-25T15:32:46Z
-commit 908292c42281bcc7343530091fa1ae5b578d9922; research/bayesian_alignment.md md5 46f6112060306487ad653539a2d7b5a7
+bayesian_alignment_check 2026-11-25T15:46:56Z
+commit b6708e4756b4e571e9587efb0748740a601cbad2; models occupancy
 the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
+== occupancy: research/bayesian_alignment.md md5 46f6112060306487ad653539a2d7b5a7
 ok   line 75 mcelreath2020StatisticalRethinking p. 44
 ok   line 80 mcelreath2020StatisticalRethinking p. 44
 ok   line 90 gelman_etal2013Bayesiandata p. 412
