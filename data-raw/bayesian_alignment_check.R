@@ -100,7 +100,7 @@ near <- 200L      # characters either side of a page citation in which a quote m
 # the models this file reviews. The denominator and the tripwires below ask about these models' functions and
 # source files only (the package's `recovery_sources` says which files are a model's), so another model's or a
 # reader's functions ask for no row here. A model whose issue decides to add its rows is added to this vector.
-models <- "occupancy"
+models <- c("occupancy", "multiscale")
 # Each model's settings are one entry of `reviews`, between its two marker lines, written as plain assignments so
 # that a setting reads as it always did. `models` says which entries a run with no argument reads, in order, and
 # the first is the pattern's: the file the others' rows may name a choice of.
@@ -215,6 +215,105 @@ reviews$occupancy <- local({
   environment()
 })
 # end entry: occupancy
+# entry: multiscale
+# Multi-scale occupancy (#39): research/bayesian_alignment_multiscale.md.
+reviews$multiscale <- local({
+  file <- "research/bayesian_alignment_multiscale.md"
+  n_quotes <- 4L   # the quotes its file checks; change it with the file
+  n_pages <- 57L    # the page citations its file makes; change it with the file
+  # numbers to three or more decimals that are in no recovery CSV: the bias of occupancy at the rule's floor on site
+  # detection, which is data-raw/multiscale_samples.R's (its bundle, and research/recovery.md, which gives it to four)
+  numbers_other <- c("+0.035")
+  # the choices this file makes again from the pattern's, under the pattern's names: each is one of the pattern's
+  # `choices`, and every name this file shares with the pattern is listed
+  pattern <- c(
+    "interval_level", "estimate_at_mean", "likelihood_no_prior", "two_starts", "start_from_data", "sample_checks",
+    "state_summed_out", "no_site_state", "gof_statistic", "gof_simulate_plugin", "gof_keeps_missing", "aic",
+    "covariate_place", "design_from_kept_data", "offset_refused", "no_pooling", "missing_visit",
+    "missing_covariate", "visits_independent", "no_false_positive", "sim_truth", "standard_rule",
+    "recovery_gof_off", "recovery_live", "estimand_parameter", "heterogeneity_case"
+  )
+  # each choice with its file and the lines of code that make it, as the pattern's are written
+  # nolint start: line_length_linter.
+  choices <- list(
+    interval_level          = c("R/pk_fit_multiscale.R", "level = 0.95, nsim = 199) {"),
+    estimate_at_mean        = c("R/pk_fit_multiscale.R", "x <- matrix(d[[k]]$x_mean, nrow = 1)"),
+    likelihood_no_prior     = c("R/pk_fit_multiscale.R", "starts[[start]], multiscale_nll, multiscale_gradient, d = d, layout = layout, method = \"BFGS\","),
+    likelihood_product      = c("R/pk_fit_multiscale.R", "log_sample <- ifelse(layout$positive, with_dna, log_add(with_dna, without))"),
+    log_scale               = c("R/pk_fit_multiscale.R", "log_add <- function(a, b) pmax(a, b) + log1p(exp(-abs(a - b)))"),
+    gradient_analytic       = c("R/pk_fit_multiscale.R", "multiscale_gradient <- function(par, d, layout) {"),
+    optimiser_limits        = c("R/pk_fit_multiscale.R", "hessian = TRUE, control = list(maxit = 1000, reltol = 1e-12)"),
+    two_starts              = c("R/pk_fit_multiscale.R", "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"", "margin <- 1e-3", "fits <- fits[!vapply(fits, is.null, logical(1))]"),
+    start_from_data         = c("R/pk_fit_multiscale.R", "set(\"psi\", mean(layout$detected))"),
+    covariance_from_hessian = c("R/pk_fit_multiscale.R", "v <- tryCatch(solve((m$hessian + t(m$hessian)) / 2), error = function(e) NULL)"),
+    sample_checks           = c("R/pk_fit_multiscale.R", "diagnostics_row(\"sites_resampled\", resampled, 1, resampled >= 1),"),
+    state_summed_out        = c("R/pk_fit_multiscale.R", "held <- stats::plogis(eta_psi, log.p = TRUE) + rowSums(log_sample)"),
+    no_site_state           = c("R/pk_fit_multiscale.R", "site <- wald_logit(terms$logit_site, se_linear(grad_w, core$vcov), level)"),
+    sample_state            = c("R/pk_fit_multiscale.R", "sample <- wald_logit(eta, se_eta, level)"),
+    state_reads_by_row      = c("R/pk_fit_multiscale.R", "reads <- ifelse(both, list(parameters), list(setdiff(parameters, \"psi\")))"),
+    gof_statistic           = c("R/pk_fit_multiscale.R", "total <- total + sum(((observed - expected)^2 / expected)[expected > 0])"),
+    gof_simulate_plugin     = c("R/pk_fit_multiscale.R", "sim <- pk_sim_multiscale(dim(y)[1], dim(y)[2], dim(y)[3], psi = fit$fitted$psi, theta = theta, p = p)"),
+    gof_keeps_missing       = c("R/pk_fit_multiscale.R", "sim[is.na(y)] <- NA_integer_", "if (!multiscale_stopped(fit$data$y)) return(NULL)"),
+    aic                     = c("R/pk_fit_multiscale.R", "aic = 2 * m$value + 2 * length(key),"),
+    covariate_place         = c("R/pk_fit_multiscale.R", "if (length(bad <- intersect(vars$psi, c(names(sample), names(replicate))))) {"),
+    design_from_kept_data   = c("R/pk_fit_multiscale.R", "design <- design_build(formula, kept)"),
+    offset_refused          = c("R/pk_fit_multiscale.R", "if (!is.null(attr(stats::terms(formula), \"offset\"))) {"),
+    no_pooling              = c("R/pk_fit_multiscale.R", "if (any(c(\"|\", \"||\") %in% all.names(formula))) {"),
+    missing_visit           = c("R/pk_fit_multiscale.R", "cell[!layout$run] <- 0", "sampled <- rowSums(layout$taken) > 0"),
+    missing_covariate       = c("R/pk_fit_multiscale.R", "if (anyNA(sample[[k]][layout$taken])) {"),
+    visits_independent      = c("R/pk_fit_multiscale.R", "#' site's state does not change between samples, that samples are independent given the"),
+    no_false_positive       = c("R/pk_sim_multiscale.R", "y <- array(stats::rbinom(prod(shape), 1L, p_arr), shape) * rep(a, n_replicate)"),
+    sim_truth               = c("R/pk_sim_multiscale.R", "attr(y, \"truth\") <- list(psi = psi, theta = theta_mat, p = p_arr, z = z, a = a)"),
+    standard_rule           = c("R/recovery-multiscale.R", "sites = 35, psi_low = 0.3, psi_high = 0.7, theta_low = 0.1, theta_high = 0.9, detected = 0.8,", "sample_detected = 0.8, resampled = 0.5"),
+    recovery_gof_off        = c("R/recovery-multiscale.R", "fit = function(sim) pk_fit_multiscale(sim, nsim = 0),"),
+    recovery_live           = c("tests/testthat/test-recovery-multiscale.R", "peek:::recovery_run(\"multiscale\", design, reps = 1000, seed = 20261115)"),
+    estimand_parameter      = c("R/recovery-multiscale.R", "cbind(data.frame(parameter = three, truth = c(psi, theta, p)), pick(fit$estimates))"),
+    heterogeneity_case      = c("R/recovery-multiscale.R", "theta_differs = with(\"theta differs among sites\", theta = c(0.9, 0.2)),"),
+    stop_case               = c("R/recovery-multiscale.R", "stops <- list(sites = 40, samples = 5, replicates = 6, psi = 0.5, theta = 0.6, p = 0.4)"),
+    one_sample_case         = c("R/recovery-multiscale.R", "one_sample = plain(\"hard\", \"One sample a site\", 40, 1, 6, 0.5, 0.6, 0.6),"),
+    theta_high_case         = c("R/recovery-multiscale.R", "theta_high = plain(\"hard\", \"DNA in nearly every sample\", 40, 5, 3, 0.5, 0.97, 0.6),"),
+    low_p_case              = c("R/recovery-multiscale.R", "low_p = plain(\"hard\", \"Few replicates, low detection\", 40, 5, 3, 0.5, 0.6, 0.15)")
+  )
+  # nolint end
+  # counted over this model's files under R/, the ones every model shares among them: aic is made on one line of
+  # the fit and passed on one, and passed on two of R/fit-object.R; no line names a prior, a penalty or a penalised fit
+  mentions <- list(
+    likelihood_no_prior = c("penal|prior|occuPEN", 0),
+    aic = c("aic", 4)
+  )
+  tiny_fit <- list(
+    multiscale = function(ns) {
+      set.seed(1)
+      sim <- get("pk_sim_multiscale", envir = ns)(30, 3, 3, psi = 0.5, theta = 0.5, p = 0.5)
+      get("pk_fit_multiscale", envir = ns)(sim, nsim = 0)
+    }
+  )
+  every <- list(
+    recovery_gof_off = c("R/recovery-multiscale.R", "pk_fit_multiscale(", "nsim = 0")
+  )
+  # A setting made in this model's own files is owned by a row of its file. One made in a file every model shares
+  # is owned by the pattern's row, written `pattern:<its name>` and held to the pattern's file
+  owners <- c(
+    "pk_fit_multiscale(psi)" = "covariate_place", "pk_fit_multiscale(theta)" = "covariate_place",
+    "pk_fit_multiscale(p)" = "covariate_place", "pk_fit_multiscale(level)" = "interval_level",
+    "pk_fit_multiscale(nsim)" = "gof_simulate_plugin", "pk_sim_multiscale(missing)" = "sim_truth",
+    "pk_diag_gof(nsim)" = "pattern:gof_p_value", "pk_diag_gof(alpha)" = "pattern:gof_alpha",
+    "pk_diag_boundary(distance)" = "pattern:boundary_limit",
+    "recovery_bar[bias]" = "pattern:bar", "recovery_bar[coverage]" = "pattern:bar",
+    "recovery_rule_multiscale[sites]" = "standard_rule", "recovery_rule_multiscale[psi_low]" = "standard_rule",
+    "recovery_rule_multiscale[psi_high]" = "standard_rule", "recovery_rule_multiscale[theta_low]" = "standard_rule",
+    "recovery_rule_multiscale[theta_high]" = "standard_rule", "recovery_rule_multiscale[detected]" = "standard_rule",
+    "recovery_rule_multiscale[sample_detected]" = "standard_rule",
+    "recovery_rule_multiscale[resampled]" = "standard_rule",
+    "check: optimiser" = "pattern:optimiser_code", "check: hessian" = "pattern:hessian_limit",
+    "check: standard_errors" = "pattern:se_finite", "check: boundary" = "pattern:boundary_limit",
+    "check: boundary_fitted" = "pattern:boundary_reads_headline", "check: gof" = "pattern:gof_alpha",
+    "check: sites_with_detection" = "sample_checks", "check: sites_resampled" = "sample_checks",
+    "check: samples_replicated" = "sample_checks", "check: replicates_without_detection" = "sample_checks"
+  )
+  environment()
+})
+# end entry: multiscale
 
 # ---- which models, and which file each is read from
 args <- commandArgs(trailingOnly = TRUE)
@@ -268,6 +367,8 @@ source(file.path("data-raw", "pages_read.R"))
 for (m in setdiff(models_all, names(reviews))) bad("the model ", m, " is in `models` and has no entry in `reviews`")
 for (this in intersect(run_models, names(reviews))) {
   entry <- reviews[[this]]
+  # a setting one model's entry has and this one lacks does not stay behind from the model before
+  rm(list = intersect(unique(unlist(lapply(reviews, ls))), ls()))
   for (v in ls(entry)) assign(v, get(v, envir = entry))
   models <- this   # the body asks the package about the models in `models`: one, here
   md_path <- if (nzchar(md_env)) md_env else file

@@ -359,6 +359,44 @@ its issue exists (#49: four measured surveys at the rule's floor miss the bar). 
 differs, as occupancy's does, and more sharply. The rest follow the pattern's verdicts, and
 the model's own optimiser rows are aligned.
 
+## Phase 3: the file, its entry, and the second model's planted cases (2026-11-25)
+
+**The file.** `research/bayesian_alignment_multiscale.md`: 37 rows (aligned 22, differs 7,
+differs by design 3, no bearing 2, outside the books 2, should change 1), four quotes (BDA3
+pp. 146, 261 and 312; Rethinking p. 169), 57 page citations over 13 pages of Rethinking and 15
+of BDA3, 1,999 prose words by `research_check.sh`, which does not flag it (the gate's estimate
+was 1,000 to 1,500). The file is written by a script from one table of rows, so a row's line
+is read from the code and not typed.
+
+**The check's first run on both models: PASS**, with the counts a script of its own had made
+of the new file before the run (57 citations, 4 quotes, 13 and 15 pages), 29 settings asked of
+the package for multi-scale (the plan review's count, made from the check's code and not a
+run), and 18 numbers to three decimals, each a cell of the recovery CSVs but +0.035, which is
+`data-raw/multiscale_samples.R`'s and is in the entry's `numbers_other` with that said.
+
+**Every page was read for its row.** The 28 pages were each opened in the PDF's text and the
+passage found by its words before the rows were written (a table of page, words and hit, run
+once: 30 lookups hit, and the 31st, Rethinking p. 185, was looked up by any word at all, so it
+was read by eye: the page of the four patterns of confounding). 25 of the 28 are pages the
+pattern file also cites, read again for this model's rows. The three new ones are BDA3 p. 261
+and Rethinking pp. 169 and 211. On three of the shared pages a row rests on a sentence the
+pattern does not use: BDA3 p. 146 (a sufficient statistic as a test statistic), p. 312 (how the
+derivatives are had) and p. 313 (BFGS).
+
+**Filed:** #81, the question the read raises (a second goodness-of-fit statistic that can see
+theta differing among sites, or one statistic as now), attached to the detection track after
+#80. `standard_rule`'s issue, #49, was open before the read.
+
+**The planted defects, numbers stated before the run:** 113 cases, 65 failures the check can
+report (61 `bad()` calls and the 4 reasons a quote fails), 63 seen red, 2 excused. From Phase
+2's 105 and 60: five `bad()` calls are new (a name `pattern` lists that the pattern lacks; one
+it lists that this model does not make; a row with a pattern's name the list leaves out; a
+setting owned by a pattern row the pattern's file lacks; one whose pattern row holds another
+value), and eight cases are new, those five (the first of them showing two failures) and
+three that reach guards Phase 2 could not show on a second file: a wrong pin of each count,
+and a setting of the second model no row owns. The second model's own file is also run clean.
+Every case of Phase 2's log is expected to give the lines it gave there.
+
 ## Errors Encountered
 
 | Error | Resolution |

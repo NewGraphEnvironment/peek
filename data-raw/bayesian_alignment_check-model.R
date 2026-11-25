@@ -270,7 +270,7 @@ say("numbers: ", length(nums), " written to three or more decimals")
 
 # ---- coverage
 # the lines under one `##` heading, up to the next
-section <- function(heading) {
+section <- function(heading, md = get("md", envir = globalenv())) {
   h <- which(md == paste("##", heading))
   if (length(h) != 1L) {
     bad("no single section \"## ", heading, "\": it is there ", length(h), " times")
@@ -281,8 +281,8 @@ section <- function(heading) {
   if (end > h) md[seq.int(h + 1L, end)] else character()
 }
 # the table rows of a section, as cells, the header and separator rows left out
-table_rows <- function(heading) {
-  r <- grep("^\\|", section(heading), value = TRUE)
+table_rows <- function(heading, md = get("md", envir = globalenv())) {
+  r <- grep("^\\|", section(heading, md), value = TRUE)
   r <- r[!grepl("^\\|[\\s:|-]+\\|?\\s*$", r, perl = TRUE)]
   lapply(r[-1], function(x) trimws(strsplit(sub("^\\|", "", sub("\\|\\s*$", "", x)), "|", fixed = TRUE)[[1]]))
 }
@@ -303,6 +303,27 @@ page_rx <- paste0("(Rethinking|BDA3) ch\\. [0-9]+, pp?\\. [0-9]+|\\((", paste(na
                   "), pp?\\. [0-9]+")
 for (j in which(vd %in% needs_page & !grepl(page_rx, gsub("`[^`]*`", "", text)))) {
   bad("The choices: ", ids[j], " is ", vd[j], " and cites no page")
+}
+# The pattern's rows, for a model read beside it: the pattern's own file, whatever stands in for this model's.
+# A model may make one of the pattern's choices again in its own code and give the row the pattern's name; its
+# entry lists those names in `pattern`, and the list is held both ways, so a row cannot take a pattern's name
+# unsaid, and a name the pattern has since dropped or changed fails here. For the pattern itself these are its
+# own rows and there is nothing to list.
+pattern_ids <- ids
+pattern_text <- text
+if (models != pattern_model) {
+  pattern_entry <- reviews[[pattern_model]]
+  pattern_md <- readLines(get("file", envir = pattern_entry), warn = FALSE, encoding = "UTF-8")
+  pattern_rows <- table_rows("The choices", pattern_md)
+  pattern_ids <- vapply(pattern_rows, function(x) unbacktick(x[1]), character(1))
+  pattern_text <- vapply(pattern_rows, function(x) if (length(x) >= 3L) x[3] else "", character(1))
+  pattern_choices <- names(get("choices", envir = pattern_entry))
+  reused <- if (exists("pattern", inherits = FALSE)) pattern else character()
+  for (k in setdiff(reused, pattern_choices)) bad("`pattern` lists ", k, ", which is not a choice of the pattern's")
+  for (k in setdiff(reused, names(choices))) bad("`pattern` lists ", k, ", which is not a choice of this model's")
+  for (k in setdiff(intersect(names(choices), pattern_choices), reused)) {
+    bad("the choice ", k, " has the name of a choice of the pattern's, and `pattern` does not list it")
+  }
 }
 say("The choices: ", length(rows), " rows for ", length(choices), "; ",
     paste(names(table(vd)), table(vd), sep = " ", collapse = ", "))
@@ -435,26 +456,40 @@ if (is.null(ns)) {
   flag_checks <- sub(": .*$", "", flags_csv$check[flags_csv$model %in% models])
   for (k in setdiff(unique(c(check_names, flag_checks)), "any")) settings[[paste0("check: ", k)]] <- paste0("`", k, "`")
 }
+# A setting is owned by a row of this model's file, or, written `pattern:<name>`, by a row of the pattern's file:
+# for one made in a file every model shares, which the pattern's row already holds. Whether a setting owned that
+# way is one a shared file makes is the review's to read; the check holds the value to the row named.
 for (k in names(settings)) {
   own <- if (k %in% names(owners)) owners[[k]] else NA_character_
   if (is.na(own)) {
     bad("the code has the setting ", k, " (", format(settings[[k]]), ") and no row owns it")
     next
   }
-  j <- match(own, ids)
+  theirs <- startsWith(own, "pattern:")
+  own <- sub("^pattern:", "", own)
+  j <- match(own, if (theirs) pattern_ids else ids)
   if (is.na(j)) {
-    bad("the setting ", k, " is owned by ", own, ", which has no row")
+    if (theirs) {
+      bad("the setting ", k, " is owned by the pattern's row ", own, ", and the pattern's file has no such row")
+    } else {
+      bad("the setting ", k, " is owned by ", own, ", which has no row")
+    }
     next
   }
+  held_by <- if (theirs) pattern_text[j] else text[j]
   want <- settings[[k]]
   if (is.character(want)) {
-    found <- grepl(want, text[j], fixed = TRUE)   # a check's name or a default's text, in backticks
+    found <- grepl(want, held_by, fixed = TRUE)   # a check's name or a default's text, in backticks
   } else {
     # numbers as written, a thousands separator read as part of its number ("1,000" is 1000, not 1 and 0)
-    said <- regmatches(text[j], gregexpr("[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?(?:e-?[0-9]+)?", text[j], perl = TRUE))[[1]]
+    said <- regmatches(held_by, gregexpr("[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?(?:e-?[0-9]+)?", held_by, perl = TRUE))[[1]]
     found <- any(abs(suppressWarnings(as.numeric(gsub(",", "", said))) - want) < 1e-12, na.rm = TRUE)
   }
-  if (!found) bad("the setting ", k, " is ", format(want), " in the code, and its row ", own, " does not hold it")
+  if (!found && theirs) {
+    bad("the setting ", k, " is ", format(want), " in the code, and the pattern's row ", own, " does not hold it")
+  } else if (!found) {
+    bad("the setting ", k, " is ", format(want), " in the code, and its row ", own, " does not hold it")
+  }
 }
 for (k in setdiff(names(owners), names(settings))) {
   bad("`owners` names the setting ", k, ", which the code no longer has")

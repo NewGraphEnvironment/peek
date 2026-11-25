@@ -107,14 +107,16 @@ def main():
     subprocess.run(["Rscript", "--vanilla", FIXTURE, SCRIPT, MD], check=True)
     clean = open(MD, encoding="utf-8").read()
 
-    def run(name, expect=None, md=None, scr=None, cwd=ROOT, where="file", at_least=None, pages=4, md_at=MD):
+    def run(name, expect=None, md=None, scr=None, cwd=ROOT, where="file", at_least=None, pages=4, md_at=MD,
+            model=MODEL):
         """`pages` is the count of page citations the case's file makes, as its author would have pinned it.
-        `md_at` is the path passed as `MD=`: the fixture's, unless the case is a file that is not there."""
+        `md_at` is the path passed as `MD=`: the fixture's, unless the case is a file that is not there, or a
+        case of the second model, which is run on its own file as it stands. `model` is the one model run."""
         open(MD, "w", encoding="utf-8").write(clean if md is None else md)
         copy = pin(base_script if scr is None else scr, "n_pages", pages)
         open(os.path.join(TMP if cwd == ROOT else cwd, COPY), "w", encoding="utf-8").write(copy)
         path = os.path.join(TMP, COPY) if cwd == ROOT else COPY
-        r = subprocess.run(["Rscript", "--vanilla", path, MODEL], env={**os.environ, "MD": md_at},
+        r = subprocess.run(["Rscript", "--vanilla", path, model], env={**os.environ, "MD": md_at},
                            capture_output=True, text=True, cwd=cwd)
         out = r.stdout.strip().splitlines()
         fails = [ln for ln in out if ln.startswith("FAIL ")]
@@ -322,6 +324,37 @@ def main():
                     "    occupancy_old = function(ns) {\n      set.seed(1)"), where="script")
     run("a small fit that fails", "the small fit of occupancy failed",
         scr=setting("      set.seed(1)\n", "      stop(\"planted\")\n"), where="script")
+    # --- a model read beside the pattern (peek#69): multi-scale occupancy, run on its own file as it stands, with
+    # one setting of its entry changed a case. The fixture is the pattern's and is not read here, but for the
+    # pattern's rows, which a model's run reads from the pattern's own file
+    second, its = "multiscale", os.path.join(ROOT, "research", "bayesian_alignment_multiscale.md")
+
+    def theirs(name, expect, old, new, where="script"):
+        run(name, expect, scr=setting(old, new, entry=second), where=where, md_at=its, model=second)
+
+    def pinned(name):
+        return int(re.search(rf"{name} <- (\d+)L", script[script.index(f"# entry: {second}\n"):]).group(1))
+    run("the second model's own file", md_at=its, model=second)
+    q, p = pinned("n_quotes"), pinned("n_pages")
+    theirs("a pin of the second model's quotes that is not its file's", f"quotes checked where {q + 1} are expected",
+           f"n_quotes <- {q}L", f"n_quotes <- {q + 1}L")
+    theirs("a pin of the second model's page citations that is not its file's",
+           f"page citations read where {p + 1} are expected", f"n_pages <- {p}L", f"n_pages <- {p + 1}L")
+    theirs("a setting of the second model that no row owns", "no row owns it",
+           ", \"pk_sim_multiscale(missing)\" = \"sim_truth\"", "")
+    theirs("a setting owned by a row the pattern's file does not have", "and the pattern's file has no such row",
+           "\"pk_diag_gof(alpha)\" = \"pattern:gof_alpha\"", "\"pk_diag_gof(alpha)\" = \"pattern:old_choice\"")
+    theirs("a setting owned by a row of the pattern's that holds another value",
+           "and the pattern's row aic does not hold it",
+           "\"recovery_bar[bias]\" = \"pattern:bar\"", "\"recovery_bar[bias]\" = \"pattern:aic\"")
+    theirs("a name listed as the pattern's that is no choice of anyone's",
+           ("which is not a choice of the pattern's", "which is not a choice of this model's"),
+           "  pattern <- c(\n    \"interval_level\",", "  pattern <- c(\n    \"old_choice\", \"interval_level\",")
+    theirs("a pattern's choice listed that this model does not make", "which is not a choice of this model's",
+           "  pattern <- c(\n    \"interval_level\",", "  pattern <- c(\n    \"gof_chat\", \"interval_level\",")
+    theirs("a row with a pattern's name that the list leaves out",
+           "has the name of a choice of the pattern's, and `pattern` does not list it", "\"no_pooling\",", "")
+
     # --- what should change
     run("a should change that names no issue", "names no issue", sub(aic, aic.replace(" Issue #99.", "")))
     run("a should change that cites another issue only in passing", "names no issue",

@@ -1,0 +1,229 @@
+# Multi-scale occupancy against the two books
+
+**Verified:** 2026-11-25 · **Issues:** #39 (this read), on #69's branch; #11 built what it
+reads; #18 read the pattern it copies, in `research/bayesian_alignment.md`, the pattern file
+below; #49 is the row that should change, #81 the question this read files, and #38 and #40 are
+open beside them · **Produced by:** the code at this file's commit, read line by line; the
+logged run behind `research/recovery.md`'s section on this model; knowledge's `statistics`
+store (md5 `a607e293b0457eb04cbb274c92a50caa` on 2026-11-25), searched to find each passage,
+and each passage then read on its printed page; every quote, page, row and number held by
+`data-raw/bayesian_alignment_check.R` · **Status:** read complete; one row should change, and
+its issue was open before this read.
+
+The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking) and Gelman et
+al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones, and each quote
+carries its citekey, the form the check reads. A principle the pattern file quotes is cited
+here by its page and not quoted again. The numbers are multi-scale's rows of
+`research/recovery*.csv`, the logged run of `research/recovery.md`, unless a sentence says they
+are occupancy's or names another run.
+
+## In brief
+
+**What was read.** `pk_fit_multiscale()` estimates occupancy, the probability that a sample
+from an occupied site holds the species' DNA (theta), and the probability that a replicate of
+such a sample shows it. It copies the pattern occupancy set, with one difference in kind: the
+likelihood and the optimiser are peek's own, where occupancy's are a wrapped package's.
+Thirty-seven choices were each tied to the line of code that makes them: twenty-six are choices
+of the pattern made again in this model's code, under the pattern's names, and eleven are its
+own.
+
+**What stands.** What is new here is what both books ask of a fit made by hand. The likelihood
+is computed on the log scale, its gradient is written out, the search is a method the book
+names, and it is run from two starts. Both states the likelihood sums out are given back, each
+with an interval that is blanked only where a parameter it was computed from is stuck. The
+three hard designs each say what the estimate means where the model cannot work, and the fit
+under a protocol that stops at a positive is held to the bar, where occupancy's was shown by a
+probe.
+
+**Where it differs.** As the pattern does, in the same rows and for the same reasons: no prior,
+a goodness-of-fit check simulated from one set of fitted values with the data's missing
+replicates, one statistic, no pooling, an offset refused. One of those is sharper here. The
+statistic cannot see theta that differs among sites, the one kind of misfit this model's second
+level adds, and that is algebra and not a lack of power.
+
+**What should change.** One row: the rule that calls a design standard has a floor on site
+detection below where the bar is measured to hold (`standard_rule`, #49). The issue was open
+before this read, and the read agrees with it.
+
+**What this is not.** A refit of anything, or a second read of the choices made in code every
+model shares: the interval's arithmetic, the boundary and convergence checks, the
+goodness-of-fit bootstrap and the bar are the pattern file's rows, and this model changes
+nothing in them. Neither book teaches occupancy at two scales.
+
+## The questions, one at a time
+
+Each part gives the principle first, then where this model stands against it. What the code
+does, and the line that does it, is in the table of choices below.
+
+### Can the check see what the model adds? (BDA3 ch. 6)
+
+*The principle.* A model is checked on a measure of the distance between the data and what the
+model would produce, chosen for an aspect of the data that matters (BDA3 ch. 6, p. 146). The
+same page says what makes a measure useless, in its example of a normal model checked on its
+own variance:
+
+> "The sample variance does not make a good test statistic because it is a sufficient statistic of the model" (gelman_etal2013Bayesiandata, p. 146)
+
+A quantity the fit reproduces will sit near its observed value whatever else is wrong.
+
+*Where it stands.* The statistic **differs** (`gof_statistic`), as occupancy's does, and here
+the book's own example is the case. With equal samples and replicates the number of samples
+with a positive is reproduced by the fit, so the statistic's zero class adds nothing, and what
+is left compares positive replicates among positive samples with one detection. It sees
+replicates of a sample that agree more than one detection allows, and rejects every such
+survey. It cannot see theta that differs among sites, and rejects those surveys no more often
+than sound ones. The documentation says so. A measure for that aspect would be one the fit does
+not reproduce, such as the spread among sites of the share of their samples with a positive;
+whether to add one is a question about what a fit reports, and is filed as that (#81). The rest
+of the check is the pattern's (`gof_simulate_plugin`, `gof_keeps_missing`, and the shared rows
+of the pattern file).
+
+### Is the optimiser believed, when it is peek's own? (Rethinking ch. 7; BDA3 ch. 10, 13)
+
+*The principle.* Both books compute on the log scale:
+
+> "To avoid computational overflows and underflows, one should compute with the logarithms of posterior densities whenever possible." (gelman_etal2013Bayesiandata, p. 261)
+
+Rethinking adds log-probabilities with a function that does it in a way that is numerically
+stable (Rethinking ch. 7, p. 211). A mode is found from the derivatives of the log density, and
+BDA3 is indifferent to how they are had:
+
+> "The derivatives can be determined analytically or numerically." (gelman_etal2013Bayesiandata, p. 312)
+
+BFGS is among the methods it names for a search that uses the gradient alone (BDA3 ch. 13, p.
+313). And more than one start is a practice for when it is needed: the pattern file quotes the
+sentence, whose first word is sometimes (BDA3 ch. 13, p. 311).
+
+*Where it stands.* **Aligned** (`log_scale`, `gradient_analytic`, `optimiser_limits`,
+`covariance_from_hessian`, `two_starts`, `start_from_data`). The second start does different
+work here than for occupancy. There the default start stops at a worse answer on about one
+survey in twenty of one design, and the second start is the remedy. Here it almost never ends
+elsewhere, on any standard design, and it is kept because it costs one more search. Where it
+does matter the rule keeps the better of two ends and does not find the top: with an uncentred
+polynomial of a covariate far from zero both starts stop short, and the checks say so on every
+such fit (`research/recovery.md`, measured by hand; the remedy is #40). The limits on the
+search are numbers neither book sets.
+
+### Which state does an interval answer for? (Rethinking ch. 15; BDA3 ch. 16, 22)
+
+*The principle.* A discrete state summed out of the likelihood loses nothing, because it can be
+computed afterwards (Rethinking ch. 15, p. 517), and BDA3 writes the same structure as an
+unobserved indicator a unit (BDA3 ch. 22, p. 520). An estimate that has run to the edge is
+where the search stopped, and its standard error with it (BDA3 ch. 16, p. 412).
+
+*Where it stands.* **Aligned** (`state_summed_out`, `no_site_state`, `sample_state`,
+`state_reads_by_row`). The model has two unseen states where occupancy has one, and both are
+given back. What this model adds to the pattern is which rows lose their interval at a
+boundary. An empty sample beside a positive one is computed from theta and detection alone, so
+it keeps its interval when only occupancy is stuck; a sample at a site with no positive reads
+all three and loses it. That follows the passage more closely than blanking a whole table
+would: only the number that is where the search stopped, and what is computed from it, is no
+measurement.
+
+### What can one sample a site say? (BDA3 ch. 4; Rethinking ch. 6)
+
+*The principle.* A model is underidentified where the likelihood is equal over a range of
+values (BDA3 ch. 4, p. 89), and no amount of care in fitting changes that:
+
+> "Nature does not owe us easy inference, even when the model is correct." (mcelreath2020StatisticalRethinking, p. 169)
+
+*Where it stands.* **Aligned** (`sample_checks`, `one_sample_case`). With one sample a site
+only the product of occupancy and theta is in the data. The fit recovers the product, reports a
+split that is where the search stopped, and fails the sample check on every such fit. The check
+asks for one site sampled twice, which says the two can be told apart and not that they are
+told apart well: sites with one sample beside sites with three were measured outside the rule,
+and occupancy missed the bar at 40 sites and met it at 100 (`research/recovery.md`, from
+`data-raw/multiscale_samples.R`).
+
+### Does the rule name where the model works? (Rethinking ch. 3)
+
+*The principle.* Whether a design can work is found by simulating it, as the pattern file
+quotes (Rethinking ch. 3, p. 61).
+
+*Where it stands.* The rule was written before any result, which is the pattern's practice, and
+every standard design meets the bar: the largest bias is +0.008 and the lowest coverage 0.943.
+But the rule also says where a design is standard, and a later measurement put surveys at its
+floor outside the bar: with 3 replicates, at the least site detection the rule allows,
+occupancy ran high at 35, 40 and 60 sites with two samples a site. So the rule names surveys
+the bar does not hold on, and it **should change** (`standard_rule`, #49). The article claims
+the kinds of survey tested and not the range, so nothing published says otherwise. The hard
+designs are **aligned** (`theta_high_case`, `low_p_case`): each measures what the estimate
+means outside the range and says it.
+
+## The choices
+
+One row per choice, with the line of code that makes it, which the check holds: no other part
+of this file cites a line. A row whose name is one of the pattern file's makes that choice
+again in this model's own code. A verdict of aligned, differs by design or differs cites a
+page; `differs by design` names where the decision is recorded.
+
+| choice | where | what it does, against the books | verdict |
+|---|---|---|---|
+| `interval_level` | `R/pk_fit_multiscale.R:157` | Intervals default to 0.95, as occupancy's do, and `level` is an argument. One interval at that level is a convention the book declines to defend (Rethinking ch. 3, p. 56). | differs |
+| `estimate_at_mean` | `R/pk_fit_multiscale.R:513` | With covariates each of the three `estimates` rows is the model's value at the mean of that part's design over the rows with data: the mean fitted logit carried back, the pattern's convention kept (owner, 2026-11-16, #19), where BDA3 ch. 8, p. 202 gives the case for an estimand defined on units. A slope is held to the bar through `predict()`, as theta's is on the design with a covariate. | differs by design |
+| `likelihood_no_prior` | `R/pk_fit_multiscale.R:474` | Maximum likelihood with no penalty, searched by `optim()`: the mode under a flat prior (Rethinking ch. 2, p. 44), where BDA3's advice for a logistic coefficient is a weak prior that keeps the estimate finite (BDA3 ch. 16, p. 412). What it costs here is in the rows `theta_high_case` and `low_p_case`. Decided for every model: owner, 2026-11-16, #18. | differs by design |
+| `likelihood_product` | `R/pk_fit_multiscale.R:407` | peek's own likelihood, where occupancy's is a wrapped package's. With the site's state and each sample's summed out, the sum over every pattern of a site's samples is a product over its samples, since a sample holds or lacks the DNA apart from the site's others. Summing a discrete state out is the book's way to fit such a model (Rethinking ch. 15, p. 517), with an unobserved indicator a unit (BDA3 ch. 22, p. 520). `unmarked::goccu()` is its test oracle and not its backend. | aligned |
+| `log_scale` | `R/pk_fit_multiscale.R:381` | Every term of the likelihood is kept on the log scale, and two are added there without leaving it, so a site with many samples cannot underflow (BDA3 ch. 10, p. 261). Rethinking's code adds on the log scale the same way (Rethinking ch. 7, p. 211). | aligned |
+| `gradient_analytic` | `R/pk_fit_multiscale.R:435` | The gradient is written out and not differenced: on the logit of each probability, what the data say less what the model expects. Either way is the book's (BDA3 ch. 13, p. 312), and the tests hold this one to a central difference. | aligned |
+| `optimiser_limits` | `R/pk_fit_multiscale.R:475` | The search is BFGS, which the book names among the methods that find a mode from gradients alone (BDA3 ch. 13, p. 313), stopped at 1000 iterations or a relative change of `1e-12`, numbers neither book sets. `optim()`'s own code is read by the check the pattern's row `optimiser_code` holds. | aligned |
+| `two_starts` | `R/pk_fit_multiscale.R:496` | Fitted from two starts, every coefficient at zero and a crude estimate from the data; the first is kept unless the other's log-likelihood is more than `0.001` higher, and a start that errors is dropped. The book asks for more than one start sometimes, not always (BDA3 ch. 13, p. 311). With this likelihood the second almost never ends elsewhere: it is the kept fit in 0.000 of fits on every standard design, where occupancy's is in 0.049 of fits on one. | aligned |
+| `start_from_data` | `R/pk_fit_multiscale.R:456` | The second start is a crude estimate from the data, each on its intercept: the share of sites with a positive, of their samples with one, and of those samples' replicates that were positive (BDA3 ch. 13, p. 312). | aligned |
+| `covariance_from_hessian` | `R/pk_fit_multiscale.R:500` | The covariance is the inverse of the Hessian `optim()` returns at the kept fit, made symmetric first; where it cannot be inverted the fit has no standard errors, and the pattern's checks say so. The curvature at the mode is where a standard error comes from (Rethinking ch. 2, p. 44 and BDA3 ch. 4, p. 84). | aligned |
+| `sample_checks` | `R/pk_fit_multiscale.R:657` | `sites_with_detection`, `sites_resampled`, `samples_replicated` and `replicates_without_detection` must each be at least 1. With no site sampled twice only the product of psi and theta is in the likelihood, and with no sample replicated only that of theta and p: the likelihood is flat in a direction (BDA3 ch. 4, p. 89). One such site or sample passes the check, which says the split exists and not that it is well estimated. | aligned |
+| `state_summed_out` | `R/pk_fit_multiscale.R:409` | A site with no positive is empty or missed, and so is a sample: two mixtures, one inside the other (Rethinking ch. 12, p. 376 and BDA3 ch. 22, p. 520). | aligned |
+| `no_site_state` | `R/pk_fit_multiscale.R:586` | `fit$states$site` gives each fitted site the probability that it holds the species given its samples: 1 with a positive, and with none the state that was summed out, computed afterwards (Rethinking ch. 15, p. 517), with a Wald interval on its own logit from every coefficient. Recovery holds it on every design. | aligned |
+| `sample_state` | `R/pk_fit_multiscale.R:605` | The second unseen state is given back too: `fit$states$sample` has, for each sample taken, the probability that it held the DNA, 1 with a positive (Rethinking ch. 15, p. 517). At a site with no positive it is the site's state times the sample's. | aligned |
+| `state_reads_by_row` | `R/pk_fit_multiscale.R:639` | A state names the parameters it was computed from, row by row: an empty sample beside a positive one reads theta and p only, and one at a site with no positive reads all three. So a state loses its interval only where a parameter it reads is flagged at a boundary, since only that number is where the search stopped (BDA3 ch. 16, p. 412). | aligned |
+| `gof_statistic` | `R/pk_fit_multiscale.R:695` | One statistic: the samples with 0, 1, up to k positive replicates against what the fitted values expect. With equal samples and replicates the fitted number of samples with a positive equals the observed number at the maximum, so the statistic cannot see theta that differs among sites: a quantity the fit reproduces is no test of the model (BDA3 ch. 6, p. 146). It rejects 0.020 of such surveys, 0.045 where the model holds and 1.000 where detection differs among samples. Whether a second statistic is wanted is #81. | differs |
+| `gof_simulate_plugin` | `R/pk_fit_multiscale.R:744` | Surveys are simulated from one set of fitted values, 199 of them by default, where a predictive check averages over what the parameters might be (BDA3 ch. 6, p. 146). Follows from maximum likelihood: owner, 2026-11-16, #18. | differs by design |
+| `gof_keeps_missing` | `R/pk_fit_multiscale.R:746` | A simulated survey is given the data's replicates not run, not the rule that left them out, where simulating data as observed depends on how they were collected (BDA3 ch. 8, p. 202). Under a protocol that stops a sample's replicates at its first positive the fit is sound (BDA3 ch. 18, p. 450; the row `stop_case`), and the check is not run where a survey shows that pattern. A rule that stops after a batch is not read, and the check fails its sound surveys; naming a rule is #38. | differs |
+| `aic` | `R/pk_fit_multiscale.R:526` | AIC is on every fit and nothing compares two fits: it is defined for a point estimate such as this one (BDA3 ch. 7, p. 172), and Rethinking gives three conditions for trusting it (Rethinking ch. 7, p. 219). | aligned |
+| `covariate_place` | `R/pk_fit_multiscale.R:274` | Each formula defaults to `~1`. Occupancy takes site covariates, theta those and sample covariates, detection those and replicate covariates; nothing says which part a covariate belongs to when it could drive more than one, a causal question no formula settles (Rethinking ch. 6, p. 161 and Rethinking ch. 6, p. 185). | differs |
+| `design_from_kept_data` | `R/pk_fit_multiscale.R:203` | Each design is built from the rows that hold data: the sites with a sample, the samples taken, the replicates run. A function of a covariate is worked out from those rows alone, as the documentation says. | no bearing |
+| `offset_refused` | `R/pk_fit_multiscale.R:183` | An offset is refused in each of the three formulas, as the pattern refuses it, so effort enters with a free coefficient (Rethinking ch. 11, p. 357). | differs |
+| `no_pooling` | `R/pk_fit_multiscale.R:186` | A random-effect term is refused and each fit stands alone (Rethinking ch. 13, p. 408 and BDA3 ch. 5, p. 115). A site's samples share its state, which is the model's own structure and not pooling across sites. | differs |
+| `missing_visit` | `R/pk_fit_multiscale.R:401` | A replicate not run adds nothing to the likelihood, a sample with none was not taken, and a site with no sample is left out with a warning: sound when whether a replicate was run does not depend on what it would have shown, and it may depend on what earlier ones showed (BDA3 ch. 18, p. 450). | aligned |
+| `missing_covariate` | `R/pk_fit_multiscale.R:296` | A covariate missing where there is data is refused, at each of the three levels: neither dropped nor filled within the model, which is the book's own answer (Rethinking ch. 15, p. 499). | differs |
+| `visits_independent` | `R/pk_fit_multiscale.R:11` | Samples are independent given the site's state and replicates given the sample's, and a site's state does not change between samples: the model's assumptions, stated in the documentation. Neither book treats them for this model. | outside the books |
+| `no_false_positive` | `R/pk_sim_multiscale.R:125` | Nothing is detected where the species or its DNA is absent, at either scale. A positive from contamination is outside the model and outside both books. | outside the books |
+| `sim_truth` | `R/pk_sim_multiscale.R:134` | A simulated survey carries the values it was drawn from and both states the simulator drew; replicates not run default to 0. Dummy data from a known model (Rethinking ch. 3, p. 61). | aligned |
+| `standard_rule` | `R/recovery-multiscale.R:18` | A design is standard with at least 35 sites, psi from 0.3 to 0.7, theta from 0.1 to 0.9, a chance of at least 0.8 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least 0.5 of the sites sampled twice: written before the results. Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and a later one put four surveys at the rule's floor on the first of those chances outside what a standard design is held to, with psi up to +0.035 high. No recovery design is such a survey. Issue #49. | should change |
+| `recovery_gof_off` | `R/recovery-multiscale.R:40` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
+| `recovery_live` | `tests/testthat/test-recovery-multiscale.R:11` | 1,000 surveys a design, live, from the logged run's seed: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
+| `estimand_parameter` | `R/recovery-multiscale.R:42` | The truth an estimate is held to is the value a survey was simulated from (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). With one sample a site the product of psi and theta is held too. | aligned |
+| `heterogeneity_case` | `R/recovery-multiscale.R:185` | The goodness-of-fit check's power is measured on three scenarios, with a fourth it is not run on: its operating characteristic (BDA3 ch. 4, p. 91), at 99 simulated surveys each. | aligned |
+| `stop_case` | `R/recovery-multiscale.R:49` | A standard design stops a sample's replicates at its first positive, and its estimates meet the bar (biases of +0.000, +0.004 and +0.003): measured for this model on a design held to the bar, where the pattern measured occupancy by a probe. What is skipped depends only on what earlier replicates showed (BDA3 ch. 18, p. 450). | aligned |
+| `one_sample_case` | `R/recovery-multiscale.R:107` | One sample a site: only the product of psi and theta is in the data. It is recovered, and the split is where the search stopped (psi +0.043, theta -0.057), with `sites_resampled` failing on every fit. A parameter the data cannot settle, measured and said (BDA3 ch. 4, p. 89 and Rethinking ch. 6, p. 169). | aligned |
+| `theta_high_case` | `R/recovery-multiscale.R:108` | DNA in nearly every sample: theta is flagged at its boundary in 0.316 of fits, which report no interval for it, so its coverage is 0.617 over all fits and 0.902 among the rest. The flag is the right one for an estimate at the edge (BDA3 ch. 16, p. 412). | aligned |
+| `low_p_case` | `R/recovery-multiscale.R:109` | Few replicates at low detection: psi runs +0.039 high over all fits and +0.037 among the fits with no failed check, so for most of them no check says so. Found by simulating the design (Rethinking ch. 3, p. 61); a pass is not a statement that an estimate is sound. | aligned |
+
+## What should change
+
+One row. It is an issue, so it is planned and reviewed on its own.
+
+- `standard_rule`: the rule's floor on site detection is below where the bar is measured to
+  hold. Whether the rule asks for more, or the claim is narrowed to the surveys measured, is
+  the owner's (#49).
+
+## Limits of this read
+
+- It reads the choices this model makes in its own code. A choice made in a file every model
+  shares is read once, in the pattern file, and the check holds a setting made there to the
+  pattern file's row.
+- It fits nothing new. Every number is the logged run's, or `data-raw/multiscale_samples.R`'s
+  where a sentence names that script.
+- A page cited without a quote is checked to exist, to be in the chapter named where the page's
+  running head gives one, and to be listed below; its meaning rests on the read. Each page
+  listed was read for this file's rows, the ones the pattern file also cites among them.
+- Statements about the code hold at this file's commit. Move 3 of the backlog (#68) edits what
+  several rows are anchored to, and whichever of the two pull requests merges second runs the
+  check and reads those rows again.
+- Occupancy at two scales, a positive from contamination and a species that arrives or leaves
+  between samples are in neither book.
+
+## The pages read
+
+Every page cited above, as the check enumerates them.
+
+- Rethinking: 44, 56, 61, 161, 169, 185, 211, 219, 357, 376, 408, 499, 517
+- BDA3: 84, 89, 91, 115, 146, 172, 202, 261, 270, 311, 312, 313, 412, 450, 520
