@@ -52,3 +52,8 @@ on peek#68's branch at `8429ed8`, with the rule's floor still 0.8). With two sam
 value of the grid qualifies, so the rule gives its fallback, 0.96; read on three samples a
 site it gives 0.93. The bundle is not from this run: the rule is part of the code the bundle
 is held to, so the script is run again once the floor is applied.
+
+`20261125_i68_02_` is the same script at `867fa09`, with the floor applied: every number of
+every kind as the run before it printed, the rule's answer again 0.96 by the fallback, and
+seven kinds inside the rule where there were more: five samples a site with theta 0.6, of the
+table's, and the three of each line at a site detection of 0.96.

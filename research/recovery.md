@@ -80,8 +80,8 @@ records it:
 <!-- table: occupancy built -->
 | the logged run | value |
 |---|---|
-| commit | `050c61d` |
-| date | 2026-11-23T17:14:31Z |
+| commit | `867fa09` |
+| date | 2026-11-25T19:50:28Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -822,8 +822,8 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: multiscale built -->
 | the logged run | value |
 |---|---|
-| commit | `050c61d` |
-| date | 2026-11-23T17:16:21Z |
+| commit | `867fa09` |
+| date | 2026-11-25T19:52:11Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -842,7 +842,7 @@ The logged run every table in this section is from, as its bundle records it:
 | `goby_like` | standard | Samples that differ in number: 39 sites, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 23 samples in turn, 6 replicates, psi 0.5, theta 0.75, p 0.75 |
 | `balanced` | standard | A balanced survey: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.6, p 0.6 |
 | `theta_covariate` | standard | A covariate on theta: 60 sites, 6 samples, 3 replicates, 0.1 of replicates not run, psi 0.5, logit theta = 0.3 + 0.8 * x, x standard normal by sample, p 0.6 |
-| `long_weak` | standard | Many samples, DNA in few: 60 sites, 12 samples, 3 replicates, psi 0.5, theta 0.15, p 0.6 |
+| `long_weak` | hard | Many samples, DNA in few: 60 sites, 12 samples, 3 replicates, psi 0.5, theta 0.15, p 0.6 |
 | `stop_after_positive` | standard | Replicates stopped at a sample's first positive: 40 sites, 5 samples, 6 replicates planned, psi 0.5, theta 0.6, p 0.4 |
 | `one_sample` | hard | One sample a site: 40 sites, 1 sample, 6 replicates, psi 0.5, theta 0.6, p 0.6 |
 | `theta_high` | hard | DNA in nearly every sample: 40 sites, 5 samples, 3 replicates, psi 0.5, theta 0.97, p 0.6 |
@@ -863,9 +863,9 @@ The logged run every table in this section is from, as its bundle records it:
 | `theta_covariate` | standard | theta at x 0 | 0.574 | +0.002 | 0.001 | 0.948 | yes | 0.000 | 11 of 12 | +0.002 | 0.948 |
 | `theta_covariate` | standard | theta at x 1 | 0.750 | +0.003 | 0.001 | 0.953 | yes | 0.000 | 11 of 12 | +0.003 | 0.953 |
 | `theta_covariate` | standard | p | 0.600 | +0.003 | 0.001 | 0.943 | yes | 0.000 | 11 of 12 | +0.003 | 0.943 |
-| `long_weak` | standard | psi | 0.500 | +0.008 | 0.002 | 0.966 | yes | 0.000 | 10 of 11 | +0.008 | 0.966 |
-| `long_weak` | standard | theta | 0.150 | +0.000 | 0.001 | 0.959 | yes | 0.000 | 10 of 11 | +0.000 | 0.959 |
-| `long_weak` | standard | p | 0.600 | -0.001 | 0.001 | 0.959 | yes | 0.000 | 10 of 11 | -0.001 | 0.959 |
+| `long_weak` | hard | psi | 0.500 | +0.008 | 0.002 | 0.966 | yes | 0.000 | 10 of 11 | +0.008 | 0.966 |
+| `long_weak` | hard | theta | 0.150 | +0.000 | 0.001 | 0.959 | yes | 0.000 | 10 of 11 | +0.000 | 0.959 |
+| `long_weak` | hard | p | 0.600 | -0.001 | 0.001 | 0.959 | yes | 0.000 | 10 of 11 | -0.001 | 0.959 |
 | `stop_after_positive` | standard | psi | 0.500 | +0.000 | 0.002 | 0.958 | yes | 0.000 | 10 of 11 | +0.000 | 0.958 |
 | `stop_after_positive` | standard | theta | 0.600 | +0.004 | 0.001 | 0.960 | yes | 0.000 | 10 of 11 | +0.004 | 0.960 |
 | `stop_after_positive` | standard | p | 0.400 | +0.003 | 0.001 | 0.949 | yes | 0.000 | 10 of 11 | +0.003 | 0.949 |
@@ -951,8 +951,8 @@ least 0.90, over a survey's units with no positive.
 | `balanced` | standard | sample | 0.027 | +0.002 | 0.000 | 0.953 | +0.002 | 0.000 | 0.000 | yes |
 | `theta_covariate` | standard | site | 0.014 | +0.002 | 0.000 | 0.946 | +0.002 | 0.001 | 0.000 | yes |
 | `theta_covariate` | standard | sample | 0.037 | +0.000 | 0.000 | 0.950 | +0.001 | 0.000 | 0.000 | yes |
-| `long_weak` | standard | site | 0.140 | +0.018 | 0.002 | 0.969 | +0.017 | 0.002 | 0.000 | yes |
-| `long_weak` | standard | sample | 0.005 | +0.000 | 0.000 | 0.959 | +0.000 | 0.000 | 0.000 | yes |
+| `long_weak` | hard | site | 0.140 | +0.018 | 0.002 | 0.969 | +0.017 | 0.002 | 0.000 | yes |
+| `long_weak` | hard | sample | 0.005 | +0.000 | 0.000 | 0.959 | +0.000 | 0.000 | 0.000 | yes |
 | `stop_after_positive` | standard | site | 0.014 | +0.003 | 0.000 | 0.951 | +0.003 | 0.001 | 0.000 | yes |
 | `stop_after_positive` | standard | sample | 0.020 | +0.003 | 0.000 | 0.956 | +0.003 | 0.000 | 0.000 | yes |
 | `one_sample` | hard | site | 0.287 | +0.065 | 0.001 | 0.156 | +0.065 | 0.002 | 0.844 | no |
@@ -1036,7 +1036,6 @@ does. How often the kept fit came from the data:
 | `goby_like` | 2000 | 0.000 |
 | `balanced` | 2000 | 0.000 |
 | `theta_covariate` | 2000 | 0.000 |
-| `long_weak` | 2000 | 0.000 |
 | `stop_after_positive` | 2000 | 0.000 |
 <!-- end table -->
 
@@ -1164,8 +1163,8 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: removal built -->
 | the logged run | value |
 |---|---|
-| commit | `050c61d` |
-| date | 2026-11-23T16:37:20Z |
+| commit | `867fa09` |
+| date | 2026-11-25T19:23:20Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -1450,8 +1449,8 @@ The logged run every table below is from, as its bundle records it:
 <!-- table: overlap built -->
 | the logged run | value |
 |---|---|
-| commit | `050c61d` |
-| date | 2026-11-23T17:11:27Z |
+| commit | `867fa09` |
+| date | 2026-11-25T19:47:27Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -1773,8 +1772,8 @@ The logged run every table below is from, as its bundle records it:
 <!-- table: richness built -->
 | the logged run | value |
 |---|---|
-| commit | `050c61d` |
-| date | 2026-11-23T16:39:29Z |
+| commit | `867fa09` |
+| date | 2026-11-25T19:25:33Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |

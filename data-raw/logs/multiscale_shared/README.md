@@ -24,3 +24,6 @@ site into the lower site's samples.
 
 Naming: `yyyymmdd_noun_verb-detail_target.ext`, with `i<N>` after the date on a feature
 branch, from 2026-11-25, the first file here.
+
+`20261125_i68_multiscale_shared_pairs.txt` is the first run, on peek#68's branch at `867fa09`
+on the Apple M4 Max.

@@ -720,8 +720,113 @@ bug; six fragile findings, each reproduced or planted before it was fixed in `61
 Rows run by id after the fixes: 8 of 8 noticed, `ms-one-start` and `ms-keep-ignored` now by the
 fit of a real survey.
 
+## Phase 6: the logged runs (2026-11-25)
+
+Ten runs side by side on the Apple M4 Max, each in its own clone of the branch at `867fa09`,
+19:20Z to 20:01Z (41 minutes; the samples script was the last to end): `recovery_run.R` for the
+five models, `multiscale_samples.R`, `multiscale_shared.R`, `overlap_smoothing.R`,
+`overlap_interval.R` and `richness_range.R`. The two scripts that make workers were given a
+port each. Every run ended with status 0. Logs: `data-raw/logs/*/20261125_i68_*` (the samples
+script's is `_02_`, the evidence run being the day's first). The first launch stopped at its
+first checkout, before any run: the commit id was mistyped on its command line.
+
+**What had to hold, and did** (each rebuilt bundle against the one before, by a script):
+
+```
+recovery_occupancy   identical but for commit, date and digest: TRUE; machine the same: TRUE ; digest moved: TRUE 
+recovery_removal     identical but for commit, date and digest: TRUE; machine the same: TRUE ; digest moved: TRUE 
+recovery_overlap     identical but for commit, date and digest: TRUE; machine the same: TRUE ; digest moved: TRUE 
+recovery_richness    identical but for commit, date and digest: TRUE; machine the same: TRUE ; digest moved: TRUE 
+smoothing_overlap    identical but for commit, date and digest: TRUE; machine the same: TRUE ; digest moved: TRUE 
+interval_overlap     identical but for commit, date and digest: TRUE; machine the same: TRUE ; digest moved: TRUE 
+range_richness       identical but for commit, date and digest: TRUE; machine the same: TRUE ; digest moved: TRUE 
+
+multi-scale: parts of the bundle that differ: summary, states, starts, fingerprint, rule 
+  summary  goby_like            numbers identical: TRUE
+  summary  balanced             numbers identical: TRUE
+  summary  theta_covariate      numbers identical: FALSE
+  summary  long_weak            numbers identical: TRUE; kind standard -> hard
+  summary  stop_after_positive  numbers identical: TRUE
+  summary  one_sample           numbers identical: TRUE
+  summary  theta_high           numbers identical: TRUE
+  summary  low_p                numbers identical: TRUE
+  flags    goby_like            numbers identical: TRUE
+  flags    balanced             numbers identical: TRUE
+  flags    theta_covariate      numbers identical: TRUE
+  flags    long_weak            numbers identical: TRUE
+  flags    stop_after_positive  numbers identical: TRUE
+  flags    one_sample           numbers identical: TRUE
+  flags    theta_high           numbers identical: TRUE
+  flags    low_p                numbers identical: TRUE
+  states   goby_like            numbers identical: TRUE
+  states   balanced             numbers identical: TRUE
+  states   theta_covariate      numbers identical: FALSE
+  states   long_weak            numbers identical: TRUE; kind standard -> hard
+  states   stop_after_positive  numbers identical: TRUE
+  states   one_sample           numbers identical: TRUE
+  states   theta_high           numbers identical: TRUE
+  states   low_p                numbers identical: TRUE
+   starts : designs before goby_like, balanced, theta_covariate, long_weak, stop_after_positive ; now goby_like, balanced, theta_covariate, stop_after_positive 
+  starts   goby_like            numbers identical: TRUE
+  starts   balanced             numbers identical: TRUE
+  starts   theta_covariate      numbers identical: TRUE
+  starts   stop_after_positive  numbers identical: FALSE
+  theta_covariate, largest change in any number of its summary: 1.231735e-08 
+  theta_covariate, largest change in any number of its states: 1.866237e-09 
+  gof identical: TRUE ; fingerprint identical: FALSE ; rule: sites 35 psi_low 0.3 psi_high 0.7 theta_low 0.1 theta_high 0.9 detected 0.96 sample_detected 0.8 resampled 0.5 
+
+samples: the 12 kinds of the table, columns in common but in_rule and margin, identical: TRUE 
+  margin identical: FALSE ; largest change 15.21183 
+  in_rule before: TRUE TRUE TRUE FALSE TRUE TRUE FALSE FALSE FALSE TRUE FALSE FALSE 
+  in_rule now:    FALSE FALSE TRUE FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE 
+  floor: 0.96 qualified FALSE ; context 0.93 qualified TRUE
+```
+
+(`starts`, `stop_after_positive`, "numbers identical: FALSE" is the comparison's own: the rows
+were compared with their row names, which moved when `long_weak` left that table. The CSV's
+diff is the one row removed.)
+
+- Occupancy, removal, activity overlap and richness, and the two overlap bundles and the
+  richness range: every number as it was, on the same machine. Only commit, date and digest
+  differ. `research/recovery_flags.csv`, `recovery_gof.csv`, `recovery_smoothing.csv`,
+  `recovery_interval.csv`, `recovery_range.csv` and `recovery_range_theirs.csv` are byte for
+  byte as they were.
+- Multi-scale: the seven designs with no covariate have every number as it was, which is the
+  search's promise for a design of one column. `theta_covariate` moved by at most 1.2e-8,
+  under what the CSVs print. `long_weak` is `hard`.
+- The samples bundle: the 12 kinds of the article's table are as they were in every column
+  the two bundles share but `in_rule` (the floor moved) and `margin` (it now reads coverage,
+  which is nearer its line than a bias on the kinds that miss). The rule's answer is 0.96 by
+  the fallback, as on the evidence run, and the bundle's tests hold the package's floor to it.
+
+**Sites that share water, measured** (`inst/vignette-data/shared_multiscale.rds`; 40 pairs, 5
+samples, 3 replicates, psi 0.5, theta 0.6, p 0.6; 10,000 surveys a kind):
+
+| correlation in a pair | occupancy, mean | its interval's coverage | spread of estimates / reported standard error |
+|---|---|---|---|
+| 0 | 0.501 | 0.953 | 0.0570 / 0.0567 |
+| 0.25 | 0.502 | 0.928 | 0.0636 / 0.0566 |
+| 0.5 | 0.500 | 0.899 | 0.0694 / 0.0565 |
+| 0.75 | 0.503 | 0.870 | 0.0750 / 0.0564 |
+| 1 | 0.502 | 0.851 | 0.0794 / 0.0563 |
+
+The estimates do not move; the interval is too narrow, by the ratio in the last column (1.41
+at a correlation of 1, the square root of 2). Theta, p and both states stay inside their
+lines, and no fit fails a check.
+
+| share of theta carried downstream | occupancy, mean (species at 0.5) | coverage | theta, mean (0.6) | sites with a positive that did not hold the species |
+|---|---|---|---|---|
+| 0.25 | 0.573 | 0.748 | 0.572 | 0.118 |
+| 0.5 | 0.607 | 0.543 | 0.582 | 0.169 |
+| 1 | 0.623 | 0.427 | 0.651 | 0.199 |
+
+No fit fails a check here either. What was drawn is what each kind names: the correlations
+came out at -0.0004, 0.2491, 0.5001, 0.7506 and 1, and the shares carried at 0.249, 0.501 and
+1.000.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
+| `fatal: unable to read tree (867fa09d78ac…)`, `checkout failed for occ` from the launcher of the logged runs | The commit id was typed, with one character wrong. Launched again with the id from `git rev-parse HEAD`. Nothing had run. |
 | `Cluster setup failed. 14 of 14 workers failed to connect.` from `parallel::makeCluster()` at the start of the evidence run of `data-raw/multiscale_samples.R` (2026-11-25T17:22Z, four minutes in, nothing measured) | Not explained: the same command connected 14 workers a minute later, in the foreground and in the background. Run again unchanged, it ran. For the side-by-side runs each script that makes workers gets a port of its own (`R_PARALLEL_PORT`), so two cannot take one, and each log is read for this line before the wait. |

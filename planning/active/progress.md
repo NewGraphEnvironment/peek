@@ -70,3 +70,8 @@ mandate; the merge stays with me.
 - Round 1, two reviewers: six fragile findings, fixed in `61d8391`.
 - Round 2, one reviewer at `80ee742`: three fragile findings (a test asserting how far an ill-conditioned search stops short, which read the machine's matrix product; a test file's header; two sentences of a log README, one of them inside round 1's fix). Fixed in the next commit, with the class of the last enumerated: every sentence saying which run a bundle is from, 4 READMEs, of which three come due when the logged runs are made again.
 - Round 3, one reviewer at `9339d6a`, asked for the mechanism: a sentence or an assertion made from the one case in hand and worded for every case, along an axis that case could not vary. It moved that axis at 31 places in the diff and beside it: 25 held, 6 did not (`review-round3.md`), and the six are fixed in the next commit. None was inside round 2's fixes. The review of the code ends on that enumeration; what is written after the long runs gets the second review.
+
+## Phase 6, 2026-11-25
+- Completed: ten logged runs side by side at `867fa09`, 41 minutes; every bundle rebuilt; the four other models and seven of multi-scale's eight designs identical in every number; the floor's answer unchanged; the shared-water bundle made; log READMEs and `research/public.md` brought up to date; the tables of `research/recovery.md` rewritten from the rows.
+- Next: the mutation table (Phase 7) beside the article and research prose (Phase 8).
+

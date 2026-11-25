@@ -118,3 +118,13 @@ in every row.
 `20261125_i63_recovery_mutate_references.txt` is the two rows #67 added (`keys-first`,
 `refs-entry`), run by id at the merge of `main` into #63's branch, `38da9ef`, since they came
 after the two runs above.
+
+`20261125_i68_recovery_run_*.txt` are all five models' runs on peek#68's branch at `867fa09`,
+made side by side in clones on the Apple M4 Max, because `R/utils.R`, which every model's
+sources hold, gained the check of a formula's terms (peek#44). Occupancy's, removal's,
+activity overlap's and richness's bundles came back with every number as it was. So did seven
+of multi-scale's eight designs, those with no covariate, which the fit searches as it did.
+`theta_covariate`, the one design searched on the new form (peek#40), moved by at most 1.2e-8,
+under the five decimals the CSVs keep. `long_weak` is a hard case since the rule's floor on
+site detection rose to 0.96 (peek#49), so its rows say `hard` and it left the starts table,
+which lists standard designs.

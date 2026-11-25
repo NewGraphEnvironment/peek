@@ -62,18 +62,18 @@ Each is a detail a gate decision left open, settled here with one line of why. T
 
 ## Phase 4: #50, sites that share water
 - [x] `data-raw/multiscale_shared.R`: 40 pairs, 5 samples, 3 replicates, psi 0.5, theta 0.6, p 0.6. Five kinds with the pair's states correlated at 0, 0.25, 0.5, 0.75 and 1; three with carried DNA at 0.25, 0.5 and 1 of theta and independent states. 10,000 surveys a kind through `recovery_run()`, fitted as the package fits today. A line a kind: bias and coverage of psi, theta and p, both states, the share of sites with a positive that did not hold the species, the verdict and its margin with coverage in it. Guards as in `multiscale_samples.R` (a dirty tree refused, the digest of the sources and of the script as it runs), and the control kind must meet. No change under `R/`.
-- [ ] Bundle `inst/vignette-data/shared_multiscale.rds`, held in `test-recovery-bundle.R` to the code by the digest and to itself (its facts, bar, verdicts and margins recomputed from its numbers). Log directory `data-raw/logs/multiscale_shared/` with a README. The script's refusals shown red by hand in a clone.
+- [x] Bundle `inst/vignette-data/shared_multiscale.rds`, held in `test-recovery-bundle.R` to the code by the digest and to itself (its facts, bar, verdicts and margins recomputed from its numbers). Log directory `data-raw/logs/multiscale_shared/` with a README. The script's refusals shown red by hand in a clone.
 - [x] A short run of the script's kinds in a scratch copy (a few hundred surveys) to see the table whole before the long run.
 
 ## Phase 5: review the code, before the long runs
 - [x] `/code-check branch`, asked to read by issue (#44, #40, #49, #50); fix to convergence, with each row a fix adds run by id. Merge `origin/main`.
 
 ## Phase 6: the logged runs (this Mac, each in its own clone, after the code is committed)
-- [ ] Side by side: `recovery_run.R` for the five models, `multiscale_samples.R`, `multiscale_shared.R`, `overlap_smoothing.R`, `overlap_interval.R`, `richness_range.R`; then `recovery_run-merge.R` and `recovery_tables.R`. Logs named `i68`.
-- [ ] Hold what must not move: occupancy, removal, overlap and richness and the two overlap bundles and the richness range equal their bundles in every number; the seven multi-scale designs with no covariate equal theirs; only `theta_covariate`, the samples kinds added and a reclassified design's `kind` differ. The samples bundle's choice is the floor applied in Phase 3, or the rule is followed again and the owner told.
-- [ ] Each log directory's README gets a line for its new log, and any sentence there saying which run a bundle is from is made true again (round 2 found two in `multiscale_samples`; `overlap_smoothing`, `overlap_interval` and `richness_range` each name #14's run).
-- [ ] `research/public.md`'s row of counts for multi-scale (5 standard designs, 17 quantities, 3 hard) made true of the rebuilt bundle (round 3), and the shared-water README's cutover date read from its first log.
-- [ ] Commit the bundles, CSVs and logs. The whole suite passes.
+- [x] Side by side: `recovery_run.R` for the five models, `multiscale_samples.R`, `multiscale_shared.R`, `overlap_smoothing.R`, `overlap_interval.R`, `richness_range.R`; then `recovery_run-merge.R` and `recovery_tables.R`. Logs named `i68`.
+- [x] Hold what must not move: occupancy, removal, overlap and richness and the two overlap bundles and the richness range equal their bundles in every number; the seven multi-scale designs with no covariate equal theirs; only `theta_covariate`, the samples kinds added and a reclassified design's `kind` differ. The samples bundle's choice is the floor applied in Phase 3, or the rule is followed again and the owner told.
+- [x] Each log directory's README gets a line for its new log, and any sentence there saying which run a bundle is from is made true again (round 2 found two in `multiscale_samples`; `overlap_smoothing`, `overlap_interval` and `richness_range` each name #14's run).
+- [x] `research/public.md`'s row of counts for multi-scale (5 standard designs, 17 quantities, 3 hard) made true of the rebuilt bundle (round 3), and the shared-water README's cutover date read from its first log.
+- [x] Commit the bundles, CSVs and logs. The whole suite passes.
 
 ## Phase 7: the mutation table
 - [ ] `recovery_mutate.R --workers=4` (about 2 h 10 m; `uptime` first). Read the list of tests no row turned red; a test left on it gets a row or a reason in `research/recovery.md`. It runs in worktrees of HEAD, so Phase 8 is written beside it; `data-raw/recovery_mutate.R` is not edited while it runs.
