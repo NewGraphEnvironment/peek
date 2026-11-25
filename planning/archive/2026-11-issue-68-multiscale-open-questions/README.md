@@ -93,4 +93,4 @@ What the owner is told, none of it asked as a question since each was foreseen a
 
 - Mark #44, #40, #49 and #50 done by hand once the PR merges (the PR body uses `Relates to`, so the merge cannot close them before the work has landed).
 
-Closed by: the pull request from branch `68-backlog-move-3-multi-scale-occupancy-and`.
+Closed by: PR #87.

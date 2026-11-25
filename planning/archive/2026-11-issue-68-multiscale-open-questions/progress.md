@@ -93,4 +93,4 @@ mandate; the merge stays with me.
 - The whole suite on a clone at `fea3b89`: 468 tests, 4,286 expectations, 0 failed, 0 errors, 1 skipped (the comparison with `goccu()` at 23 samples, skipped on `main` too), in 18 minutes.
 - The review's verdict: five rounds, ended on an enumeration (`review-verdict.md`).
 - Archived; the pull request follows. The merge is the owner's.
-
+- The pull request is #87. Review copy: https://claude.ai/artifact/Frx7QPmpLgVDLYcqhTvg5G (vignettes/multiscale.Rmd, login third@m4); it replaces https://claude.ai/artifact/PshhME71p16TgDR1BXu8to, recorded in #11's archive with no login named, which this login cannot read.
