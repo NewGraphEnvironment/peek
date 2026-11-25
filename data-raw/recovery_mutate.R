@@ -4546,7 +4546,10 @@ mutations <- list(
     id = "records-readers-missing", what = "a reader in no list of files outside the recovery sources",
     file = "R/records-columns.R",
     edits = list(c(
-      "records_readers <- c(\"R/pk_records_fdis.R\", \"R/pk_records_wi.R\", \"R/records-wi.R\", \"R/records-wi-checks.R\")",
+      paste0(
+        "records_readers <- c(\"R/pk_records_fdis.R\", \"R/pk_records_wi.R\", \"R/records-wi.R\", ",
+        "\"R/records-wi-checks.R\")"
+      ),
       "records_readers <- character()"
     )),
     tests = "recovery-bundle"

@@ -95,7 +95,8 @@ for (i in seq_len(nrow(dep))) {
   days <- as.numeric(difftime(d$end, d$start, units = "days"))
   # set-up and take-down shots, on the first and last dates, inside the deployment's times
   for (t in if (d$deployment_id != "P05_a") c(d$start + 600, d$end - 900)) {
-    add(deployment_id = d$deployment_id, image_id = next_image(), timestamp = stamp(as.POSIXct(t, origin = "1970-01-01", tz = "UTC")),
+    add(deployment_id = d$deployment_id, image_id = next_image(),
+        timestamp = stamp(as.POSIXct(t, origin = "1970-01-01", tz = "UTC")),
         class = NA,
         genus = NA, species = NA, family = NA, order = NA, common_name = "Setup_Pickup",
         wi_taxon_id = id_of("Setup_Pickup"), number_of_objects = "1", identified_by = "Person")

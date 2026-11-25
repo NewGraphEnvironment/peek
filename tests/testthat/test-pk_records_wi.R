@@ -227,14 +227,16 @@ test_that("a split image table reads as the same bundle joined", {
   }
   expect_identical(read_wi(awkward, split = 3L), read_wi(awkward))
   stops <- function(after, pattern) expect_error(read_wi(split = 2L, after = after), pattern)
-  stops(function(d) file.copy(file.path(d, "images_0.csv"), file.path(d, "images.csv")), "both images.csv and images_<n>.csv")
+  stops(function(d) file.copy(file.path(d, "images_0.csv"), file.path(d, "images.csv")),
+        "both images.csv and images_<n>.csv")
   stops(function(d) {
     f <- file.path(d, "images_1.csv")
     l <- readLines(f)
     l[1] <- sub("license", "licence", l[1])
     writeLines(l, f)
   }, "do not share one header")
-  stops(function(d) file.rename(file.path(d, "images_1.csv"), file.path(d, "images_2.csv")), "numbered 0, 2, not 0 to 1")
+  stops(function(d) file.rename(file.path(d, "images_1.csv"), file.path(d, "images_2.csv")),
+        "numbered 0, 2, not 0 to 1")
   stops(function(d) file.remove(file.path(d, c("images_0.csv", "images_1.csv"))), "no images.csv and no images_<n>.csv")
   expect_error(read_wi(after = function(d) file.remove(file.path(d, "cameras.csv"))), "has no cameras.csv")
 })
@@ -278,7 +280,8 @@ test_that("fixes change the deployments, drop what they name, and stop on a bund
   stops(wi_fixes(c("nope", "placename", "a", "b", "r")), "a deployment the bundle lacks: nope")
   stops(wi_fixes(c("d1", "placename", "P1", "b", " ")), "a fix with no reason")
   stops(wi_fixes(c("d1", "camera_id", "c1", "b", "r")), "cannot fix: camera_id")
-  stops(wi_fixes(c("d1", "placename", "P1", "b", "r"), c("d1", "placename", "b", "c", "r")), "changes one field of one deployment twice")
+  stops(wi_fixes(c("d1", "placename", "P1", "b", "r"), c("d1", "placename", "b", "c", "r")),
+        "changes one field of one deployment twice")
   stops(wi_fixes(c("d1", "drop", "x", "", "r")), "drops d1 with a from or a to")
   stops(wi_fixes(c("d1", "latitude", "10.4", "north", "r")), "`fixes` latitude: 1 values do not parse")
   stops(data.frame(deployment_id = "d1", field = "drop"), "must have the columns")

@@ -109,7 +109,8 @@ cat("\n== 4. detections\n")
 ci$deployment <- own[match(ci$deployment_id, cd$deployment_id)]
 for (k2 in c("genus", "species", "common_name")) ci[[k2]] <- trimws(ci[[k2]])
 blank <- ci$common_name %in% peek:::wi_blank_labels
-cat("report pictures:", nrow(ci), "; blank:", sum(blank), "; given as blank (is_blank 1):", sum(ci$is_blank == "1"), "\n")
+cat("report pictures:", nrow(ci), "; blank:", sum(blank), "; given as blank (is_blank 1):", sum(ci$is_blank == "1"),
+    "\n")
 miss("pictures blank by one reading and not the other", sum(blank != (ci$is_blank == "1")))
 det <- ci[!blank, ]
 orphan <- is.na(det$deployment)
@@ -126,7 +127,8 @@ det <- det[!no_name, ]
 det$time <- as.POSIXct(det$timestamp, format = "%Y-%m-%d %H:%M:%S", tz = "UTC")
 k <- match(det$deployment, dep$deployment_id)
 outside <- det$time < dep$start[k] | det$time > dep$end[k]
-cat("outside their deployment's start and end:", sum(outside), "; the reader's count:", ch$n[ch$id == "rec_outside"], "\n")
+cat("outside their deployment's start and end:", sum(outside), "; the reader's count:", ch$n[ch$id == "rec_outside"],
+    "\n")
 miss("pictures outside their deployment, counted differently", sum(outside) - ch$n[ch$id == "rec_outside"])
 det <- det[!outside, ]
 key <- paste(det$deployment, det$taxon, as.numeric(det$time), sep = "\002")
