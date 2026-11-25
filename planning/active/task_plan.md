@@ -23,27 +23,28 @@ Mechanism, decided here (promoted class; the owner can overturn any at the revie
    - a filled value (date, number or flag) that does not parse;
    - an `is_blank` that disagrees with the rule;
    - a `class` that is neither a taxon nor a known model code;
-   - a label with no class that the shipped label table does not type;
    - a repeated `deployment_id`;
    - a deployment with no start or end;
    - a fix whose `from` is not the bundle's text.
+
+   Plan review (2026-11-25): a label with no class that the reader has not seen is a `found` row (`read_labels_new`), not a stop. It enters the table under its own name, as Vehicle does, so the table is not wrong. Also stops: a deployment ending before it starts, and a nameless deployment whose id is another deployment's place name. A fix naming an unknown deployment stops, and so does a drop with a from or a to.
 
    Everything else is a row of a checks table with columns `id`, `group`, `check`, `value`, `verdict` (`pass`, `found` or `info`) and `n`. That includes peeking's three `stop` verdicts (one point per place, two names on one point, deployments that overlap at a place), which become `found`.
 6. **Checks left to the caller:** inside the country's outline, and inside a protected area. Both need sf and a boundary file. Spacing and close pairs use a haversine distance in base R.
 7. **The name and the return value.** Corrected before the baseline: #26 merged during the gate with `pk_records_fdis()`, which returns the table itself. The gate's draft had `pk_records_read_wi()` returning a list. So the reader is `pk_records_wi(dir, survey, fixes = NULL)`. It returns the detection-record table, which passes `pk_records_check()`, with two attributes:
    - `checks`;
-   - `deployments`: one row per visit, with site, coordinates, `fuzzed`, `camera_id` and `feature_type`, for covariates later.
+   - `deployments`: one row per visit, with site, coordinates, `fuzzed`, `camera_id`, `feature_type` and `event_name` (added at the plan review, so a caller can build site-years), for covariates later.
 
    Coordinates stay out of the table by design. The attribute follows the pattern of a simulation's truth.
 
    `fixes` is a data frame or a CSV path with columns `deployment_id`, `field`, `from`, `to` and `reason`, holding the bundle's own rows. Its fields are `start_date`, `end_date`, `placename`, `longitude`, `latitude`, `feature_type` and `drop`. `accept` rows are skipped and counted.
-8. **Taxon:** genus and species where both are given, otherwise the label (`common_name`). Every image that is not blank is a detection, Setup_Pickup, Human and Vehicle included. A row with no timestamp, and an image whose deployment is not in `deployments.csv`, are dropped and counted.
+8. **Taxon:** genus and species where both are given, otherwise the label (`common_name`). Every image that is not blank is a detection, Setup_Pickup, Human and Vehicle included. Plan review: decision 2's image is keyed by its `image_id`, else its `filename`, else its own row, since the bundles leave many ids empty. A count no row gives is left out of the sum and the max, and is `NA` where no row gives one. A row with no timestamp, and an image whose deployment is not in `deployments.csv`, are dropped and counted.
 9. **The example bundle is simulated** (`data-raw/wi_example.R` writes `inst/extdata/wi_example/`). The real bundles are read only in Phase 5, and nothing from them ships.
 10. **The known and required columns, and the label types,** are internal constants in `R/records-wi.R`, measured from the four held bundles. Peeking's `wi_columns.csv` carries course references.
 11. **`R/pk_records_wi.R` and `R/records-wi.R` go in `records_readers`** (`R/records-columns.R`), outside every model's digest, as #26 set up. No recovery bundle is rebuilt.
 
 ## Phase 1: Tests and the example bundle
-- [ ] `data-raw/wi_example.R`: a seeded, simulated bundle written to `inst/extdata/wi_example/`, with one of each case the reader handles:
+- [x] `data-raw/wi_example.R`: a seeded, simulated bundle written to `inst/extdata/wi_example/`, with one of each case the reader handles:
   - a fuzzed deployment with no placename, and a padded placename;
   - a "U. arctos" epithet;
   - Blank, No CV Result and CV Failed, and a Setup_Pickup;
@@ -51,32 +52,33 @@ Mechanism, decided here (promoted class; the owner can overturn any at the revie
   - a midnight end with a detection on the end date, and a detection on a date outside its deployment;
   - an orphan image, and an image with no timestamp;
   - a deployment with only blanks, and a deployment with no images.
-- [ ] `tests/testthat/helper-wi.R`: writes a bundle to a tempdir from data frames, split image files included.
-- [ ] `tests/testthat/test-pk_records_wi.R`: the applicable assertions of peeking's `wi_bundle_read_test.R` and `wi_checks_test.R` (52 between them), one test per decision above, and empty input (a bundle with no images; an image table with only blanks). Run red.
+- [x] `tests/testthat/helper-wi.R`: writes a bundle to a tempdir from data frames, split image files included.
+- [x] `tests/testthat/test-pk_records_wi.R`: the applicable assertions of peeking's `wi_bundle_read_test.R` and `wi_checks_test.R` (about 71 between them; not ported: the course-data is_blank test, the sf country and protected-area checks, and the course tables), plus a timestamp on a deployment's first and last second, one test per decision above, and empty input (a bundle with no images; an image table with only blanks). Run red.
 
 ## Phase 2: The reader
-- [ ] `R/records-wi.R`:
+- [x] `R/records-wi.R`:
   - constants: the known and required columns per table, the model codes, the label types;
   - internal readers for the files, the split images, the text read, parse-or-stop, the trims, the genus initial, the `is_blank` rule, and the class and label checks.
-- [ ] The fixes:
+- [x] The fixes:
   - read and validate them: one reason a row, known fields, and no field of one deployment changed twice;
   - apply them, with `from` checked against the bundle's text, then the drops.
 
 ## Phase 3: The checks
-- [ ] One table in groups: structure, coordinates, time, effort, equipment and identifications. Peeking's checks are ported without sf or the network, with decision 5's verdicts, and with the counts of what the mapping dropped.
+- [x] One table in groups: structure, coordinates, time, effort, equipment and identifications. Peeking's checks are ported without sf or the network, with decision 5's verdicts, and with the counts of what the mapping dropped.
 
 ## Phase 4: The mapping to the detection-record table
-- [ ] `R/pk_records_wi.R` maps the bundle to the table:
+- [x] `R/pk_records_wi.R` maps the bundle to the table:
   - site: the trimmed placename, or the `deployment_id` where a deployment has none;
   - visit, the midnight-end rule, and effort in days;
   - time, taxon, detected, and count with the same-second merge;
   - a no-taxon row with `detected` 0 for each deployment with no detection;
   - drops counted in the checks.
-- [ ] The two new files go in `records_readers`.
-- [ ] `pk_records_check()` passes on the example bundle and on both real bundles.
+- [x] The three new files go in `records_readers`.
+- [x] `pk_records_check()` passes on the example bundle (the real bundles: Phase 5, by the plan review).
 - [ ] `research/records.md`, Wildlife Insights section: the midnight rule, the merge rule, the drops and the taxon fallback, with the measurements.
 
 ## Phase 5: Compare against the current tables (on m4)
+- [ ] `pk_records_check()` passes on both real bundles through the reader.
 - [ ] `data-raw/records_wi_compare.R`, its inputs given as environment variables, as `records_fdis_compare.R` takes them:
   - it compares the reader's output for Volcán Barva and SIMDeer BC with the tables the owner uses now;
   - it compares deployments, sites, effort days, and detections by deployment and taxon;

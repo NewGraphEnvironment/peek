@@ -1,0 +1,9 @@
+"project_id","deployment_id","placename","longitude","latitude","start_date","end_date","bait_type","bait_description","feature_type","feature_type_methodology","camera_id","camera_name","quiet_period","camera_functioning","sensor_height","height_other","sensor_orientation","orientation_other","plot_treatment","plot_treatment_description","detection_distance","subproject_name","subproject_design","event_name","event_description","event_type","recorded_by","fuzzed","deployment_fuzzed","remarks"
+"9000001","P01_a","P01","-84.0012","10.4021","2021-03-01 00:00:00","2021-04-15 00:00:00",,,"Trail game",,"cam01","Camera 1",,,"Knee height",,"Parallel",,,,,,,,,,,"false","false",
+"9000001","P01_b","P01","-84.0012","10.4021","2021-04-15 00:00:00","2021-05-30 00:00:00",,,"Trail game",,"cam02","Camera 2",,,"Knee height",,"Parallel",,,,,,,,,,,"false","false",
+"9000001","P02_a","P02","-84.0148","10.4113","2021-03-02 00:00:00","2021-05-28 00:00:00",,,"Road dirt",,"cam03","Camera 3",,,"Knee height",,"Parallel",,,,,,,,,,,"false","false",
+"9000001","P03_a","P03	","-84.0275","10.3987","2021-03-02 00:00:00","2021-05-27 00:00:00",,,"Trail game",,"cam04","Camera 4",,,"Knee height",,"Parallel",,,,,,,,,,,"false","false",
+"9000001","P04_a","P04","-84.0093","10.4246","2021-03-03 00:00:00","2021-05-26 00:00:00",,,"Water source",,"cam05","Camera 5",,,"Knee height",,"Parallel",,,,,,,,,,,"false","false",
+"9000001","P05_a","P05","-84.0331","10.4152","2021-03-03 00:00:00","2021-05-26 00:00:00",,,"Trail game",,"cam06","Camera 6",,,"Knee height",,"Parallel",,,,,,,,,,,"false","false",
+"9000001","P06_a","P06","-84.0189","10.3902","2021-03-04 00:00:00","2021-05-25 00:00:00",,,"Trail game",,"cam07","Camera 7",,,"Knee height",,"Parallel",,,,,,,,,,,"false","false",
+"9000001","F01_a",,"-84","10","2021-03-05 00:00:00","2021-05-20 00:00:00",,,"Trail game",,"cam08","Camera 8",,,"Knee height",,"Parallel",,,,,,,,,,,"true","false",

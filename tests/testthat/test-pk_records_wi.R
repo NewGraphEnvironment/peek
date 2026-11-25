@@ -1,0 +1,494 @@
+# pk_records_wi() on Wildlife Insights bundles written by hand (helper-wi.R): every rule of the
+# reader has a case whose answer is written below, not computed.
+
+utc <- function(x) as.POSIXct(x, tz = "UTC", format = "%Y-%m-%d %H:%M:%S")
+
+test_that("each deployment says what it detected, once a second, and nothing more", {
+  x <- read_wi()
+  got <- x[c("site", "visit", "time", "taxon", "detected", "count")]
+  want <- data.frame(
+    site = c("P1", "P1", "P1", "P2", "d3", "P1"),
+    visit = c("d1", "d1", "d1", "d2", "d3", "d4"),
+    time = utc(c("2020-01-05 10:00:00", "2020-01-06 12:00:00", "2020-01-08 08:30:00", "2020-01-20 15:00:00",
+                 "2020-02-03 22:00:00", NA)),
+    # the tapir burst keeps its larger image; the deer image's two rows are two animals
+    taxon = c("Tapirus bairdii", "Odocoileus virginianus", "Setup_Pickup", "Puma concolor", "Panthera onca", NA),
+    detected = c(1L, 1L, 1L, 1L, 1L, 0L),
+    count = c(2, 2, 1, 1, 1, NA),
+    stringsAsFactors = FALSE
+  )
+  expect_identical(got, want)
+  expect_identical(unique(x$survey), "wi")
+  expect_true(all(is.na(x$replicate)))
+})
+
+test_that("the table is a detection-record table, in the table's columns alone", {
+  x <- read_wi()
+  expect_identical(names(x), peek:::records_columns$name)
+  expect_identical(pk_records_check(x), wi_plain(x))
+  expect_s3_class(x, "data.frame")
+})
+
+test_that("an end written at midnight is a date; a real time is kept", {
+  x <- read_wi()
+  one <- x[!duplicated(x$visit), ]
+  expect_identical(one$start, utc(c("2020-01-01 08:00:00", "2020-01-01 00:00:00", "2020-02-01 00:00:00",
+                                    "2020-02-01 00:00:00")))
+  expect_identical(one$end, utc(c("2020-01-31 17:00:00", "2020-01-20 23:59:59", "2020-02-10 23:59:59",
+                                  "2020-02-28 23:59:59")))
+  # in seconds: the last second of a date written at midnight is in the deployment
+  expect_identical(round(one$effort * 86400), c(2624400, 1727999, 863999, 2419199))
+  expect_identical(unique(x$effort_unit), "day")
+  expect_identical(wi_check(x, "rec_midnight_end")$n, 3)
+})
+
+test_that("what has no place in a deployment is dropped, and counted", {
+  x <- read_wi()
+  # the person before d1's start time, and the puma five days after d2's end date
+  expect_identical(wi_check(x, "rec_outside")$n, 2)
+  expect_false(any(x$taxon %in% "Homo sapiens"))
+  expect_identical(sum(x$taxon %in% "Puma concolor"), 1L)
+  # the image of a deployment the bundle lacks, and the picture with no time
+  expect_identical(wi_check(x, "rec_orphan")$n, 1)
+  expect_identical(wi_check(x, "rec_no_timestamp")$n, 1)
+  expect_identical(wi_check(x, "rec_merged")$n, 2)
+  expect_false("dx" %in% x$visit)
+  # a deployment left with nothing it detected keeps one no-taxon row that says 0
+  expect_identical(wi_check(x, "rec_no_detection")$n, 1)
+})
+
+test_that("an image that names nothing is dropped and counted, never a detection with no taxon", {
+  x <- read_wi(function(x) {
+    i <- 3:4
+    x$images[i, c("class", "genus", "species", "common_name", "wi_taxon_id")] <- NA
+    x
+  })
+  expect_false(any(x$detected %in% 1 & is.na(x$taxon)))
+  expect_identical(wi_check(x, "rec_no_name")$n, 2)
+  expect_false("Odocoileus virginianus" %in% x$taxon)
+})
+
+test_that("the count of one second: summed within an image, the largest across images", {
+  x <- read_wi(function(x) {
+    # a third tapir image in the same second, written as two rows of 2 and 2
+    extra <- x$images[c(1, 1), ]
+    extra$image_id <- "i1b"
+    extra$number_of_objects <- c("2", "2")
+    x$images <- rbind(x$images, extra)
+    x
+  })
+  expect_identical(x$count[x$taxon %in% "Tapirus bairdii"], 4)
+  # a count known on no row of the second is not known
+  y <- read_wi(function(x) {
+    x$images$number_of_objects[1:2] <- NA
+    x
+  })
+  expect_identical(y$count[y$taxon %in% "Tapirus bairdii"], NA_real_)
+  # one image's count unknown, another's known: the known one
+  z <- read_wi(function(x) {
+    x$images$number_of_objects[2] <- NA
+    x
+  })
+  expect_identical(z$count[z$taxon %in% "Tapirus bairdii"], 1)
+})
+
+test_that("a deployment with no place name is its own site, named by its deployment", {
+  x <- read_wi()
+  expect_identical(unique(x$site[x$visit == "d3"]), "d3")
+  # a place name that collides with such a deployment would join two places
+  expect_error(
+    read_wi(function(x) {
+      x$deployments$placename[2] <- "d3"
+      x
+    }),
+    "d3"
+  )
+})
+
+test_that("names are trimmed, and a genus initial is removed and counted", {
+  x <- read_wi(function(x) {
+    x$deployments$placename[1] <- "P1\t"
+    x$images$species[9] <- "C. concolor"
+    x$images$genus[1] <- " Tapirus "
+    x$images$species[3] <- "O. virginianus"
+    x
+  })
+  expect_identical(unique(x$site[x$visit == "d1"]), "P1")
+  expect_true("Odocoileus virginianus" %in% x$taxon)
+  expect_true("Tapirus bairdii" %in% x$taxon)
+  # an initial that is not the genus's is the source's own text
+  expect_true("Puma C. concolor" %in% x$taxon)
+  expect_identical(wi_check(x, "read_initial")$n, 1)
+  expect_identical(wi_check(x, "read_padded_placename")$n, 1)
+  expect_identical(wi_check(x, "read_padded_label")$n, 1)
+})
+
+test_that("is_blank follows the label, and a filled one must agree", {
+  ok <- read_wi(function(x) {
+    x$images$is_blank <- ifelse(x$images$common_name %in% c("Blank", "No CV Result", "CV Failed"), "1", "0")
+    x
+  })
+  expect_identical(wi_plain(ok), wi_plain(read_wi()))
+  expect_error(read_wi(function(x) {
+    x$images$is_blank[5] <- "0"
+    x
+  }), "is_blank")
+  expect_error(read_wi(function(x) {
+    x$images$is_blank[1] <- "yes"
+    x
+  }), "is_blank")
+  # CV Failed is a blank too
+  y <- read_wi(function(x) {
+    x$images[1:2, c("class", "common_name")] <- "CV Failed"
+    x$images[1:2, c("genus", "species", "wi_taxon_id")] <- NA
+    x
+  })
+  expect_false("Tapirus bairdii" %in% y$taxon)
+})
+
+test_that("the read stops where the table it would return would be wrong", {
+  stops <- function(edit, pattern, ...) expect_error(read_wi(edit, ...), pattern)
+  stops(function(x) {
+    x$deployments$placename <- NULL
+    x
+  }, "placename")
+  stops(function(x) {
+    x$images$timestamp[1] <- "2020-13-45 25:00:00"
+    x
+  }, "timestamp")
+  stops(function(x) {
+    x$deployments$start_date[1] <- "2020-01-01"
+    x
+  }, "start_date")
+  stops(function(x) {
+    x$images$timestamp[1] <- "2020-01-05 10:00:00junk"
+    x
+  }, "timestamp")
+  stops(function(x) {
+    x$deployments$longitude[1] <- "84.0W"
+    x
+  }, "longitude")
+  stops(function(x) {
+    x$deployments$latitude[1] <- "Inf"
+    x
+  }, "latitude")
+  stops(function(x) {
+    x$images$number_of_objects[1] <- "two"
+    x
+  }, "number_of_objects")
+  stops(function(x) {
+    x$images$class[1] <- "CV Timeout"
+    x
+  }, "CV Timeout")
+  stops(function(x) {
+    x$deployments$fuzzed[1] <- "yes"
+    x
+  }, "fuzzed")
+  stops(function(x) {
+    x$deployments$deployment_id[2] <- "d1"
+    x
+  }, "d1")
+  stops(function(x) {
+    x$deployments$end_date[1] <- NA
+    x
+  }, "end")
+  stops(function(x) {
+    x$deployments$end_date[1] <- "2019-12-31 00:00:00"
+    x
+  }, "before")
+})
+
+test_that("flags are read in either case", {
+  x <- read_wi(function(x) {
+    x$deployments$fuzzed <- toupper(x$deployments$fuzzed)
+    x
+  })
+  expect_identical(x, read_wi())
+})
+
+test_that("a column the reader does not know is reported, not stopped on", {
+  x <- read_wi(function(x) {
+    x$images$new_col <- "a"
+    x
+  })
+  expect_identical(wi_check(x, "read_columns_new")$verdict, "found")
+  expect_match(wi_check(x, "read_columns_new")$value, "new_col")
+  expect_identical(wi_check(read_wi(), "read_columns_new")$verdict, "pass")
+  # and the records are the same
+  expect_identical(wi_plain(x), wi_plain(read_wi()))
+})
+
+test_that("a split image table reads as the same bundle joined", {
+  awkward <- function(x) {
+    n <- c('No "End" image, from camera pickup.', "NA", "  padded  ", "two\nlines")
+    x$images$individual_animal_notes[seq_along(n)] <- n
+    x
+  }
+  expect_identical(read_wi(awkward, split = 3L), read_wi(awkward))
+  stops <- function(after, pattern) expect_error(read_wi(split = 2L, after = after), pattern)
+  stops(function(d) file.copy(file.path(d, "images_0.csv"), file.path(d, "images.csv")), "both")
+  stops(function(d) {
+    f <- file.path(d, "images_1.csv")
+    l <- readLines(f)
+    l[1] <- sub("license", "licence", l[1])
+    writeLines(l, f)
+  }, "header")
+  stops(function(d) file.rename(file.path(d, "images_1.csv"), file.path(d, "images_2.csv")), "0, 2")
+  stops(function(d) file.remove(file.path(d, c("images_0.csv", "images_1.csv"))), "images")
+  expect_error(read_wi(after = function(d) file.remove(file.path(d, "cameras.csv"))), "cameras")
+})
+
+test_that("the image text is read as written: quotes, a literal NA, spaces", {
+  x <- wi_tables()
+  x$images$individual_animal_notes[1:3] <- c('No "End" image', "NA", "  padded  ")
+  d <- wi_write(x)
+  got <- peek:::wi_csv_read(file.path(d, "images.csv"))
+  expect_identical(got$individual_animal_notes[1:3], c('No "End" image', "NA", "  padded  "))
+  expect_true(is.na(got$individual_animal_notes[4]))
+})
+
+test_that("fixes change the deployments, drop what they name, and stop on a bundle that moved", {
+  base <- read_wi()
+  fx <- wi_fixes(
+    c("d1", "end_date", "2020-01-31 17:00:00", "2020-01-04 17:00:00", "a reason"),
+    c("d3", "drop", "", "", "a reason"),
+    c("", "accept", "coord_in_country", "P1", "a reason")
+  )
+  x <- read_wi(fixes = fx)
+  expect_identical(unique(x$end[x$visit == "d1"]), utc("2020-01-04 17:00:00"))
+  # its detections after the new end are outside it now
+  expect_false(any(x$taxon %in% "Setup_Pickup"))
+  expect_false("d3" %in% x$visit)
+  expect_identical(wi_check(x, "read_fixes")$n, 2)
+  expect_identical(wi_check(x, "read_fixes_accept")$n, 1)
+  # a path to the same file reads the same
+  f <- tempfile(fileext = ".csv")
+  utils::write.csv(fx, f, row.names = FALSE)
+  expect_identical(read_wi(fixes = f), x)
+  # a placename fix moves the deployment to another site; a coordinate fix moves its point
+  y <- read_wi(fixes = wi_fixes(
+    c("d4", "placename", "P1", "P4", "r"), c("d4", "latitude", "10.4", "10.5", "r")
+  ))
+  expect_identical(unique(y$site[y$visit == "d4"]), "P4")
+  dep <- attr(y, "deployments")
+  expect_identical(dep$latitude[dep$deployment_id == "d4"], 10.5)
+  stops <- function(fixes, pattern) expect_error(read_wi(fixes = fixes), pattern)
+  stops(wi_fixes(c("d1", "end_date", "1999-01-01 00:00:00", "x", "r")), "1999-01-01 00:00:00")
+  stops(wi_fixes(c("nope", "placename", "a", "b", "r")), "nope")
+  stops(wi_fixes(c("d1", "placename", "P1", "b", " ")), "reason")
+  stops(wi_fixes(c("d1", "camera_id", "c1", "b", "r")), "camera_id")
+  stops(wi_fixes(c("d1", "placename", "P1", "b", "r"), c("d1", "placename", "b", "c", "r")), "twice")
+  stops(wi_fixes(c("d1", "drop", "x", "", "r")), "drop")
+  stops(wi_fixes(c("d1", "latitude", "10.4", "north", "r")), "latitude")
+  stops(data.frame(deployment_id = "d1", field = "drop"), "reason")
+  expect_identical(wi_plain(read_wi(fixes = fx[0, ])), wi_plain(base))
+})
+
+test_that("the deployments come back beside the records, with their place and camera", {
+  dep <- attr(read_wi(), "deployments")
+  expect_identical(dep$deployment_id, c("d1", "d2", "d3", "d4"))
+  expect_identical(dep$site, c("P1", "P2", "d3", "P1"))
+  expect_identical(dep$longitude, c(-84.01, -84.02, -84, -84.01))
+  expect_identical(dep$fuzzed, c(FALSE, FALSE, TRUE, FALSE))
+  expect_identical(dep$camera_id, c("c1", "c2", "c3", "c2"))
+  expect_identical(dep$feature_type, c("Trail game", "Road dirt", "None", "Trail game"))
+})
+
+test_that("the checks are a table of rows, one verdict each, and none stops the read", {
+  ch <- attr(read_wi(), "checks")
+  expect_identical(names(ch), c("id", "group", "check", "value", "verdict", "n"))
+  expect_false(anyDuplicated(ch$id) > 0)
+  expect_true(all(ch$verdict %in% c("pass", "found", "info")))
+  expect_true(all(ch$group %in% c("read", "coordinates", "time", "effort", "equipment", "identifications",
+                                  "records")))
+  expect_type(ch$n, "double")
+})
+
+test_that("the coordinate checks find places that move, share a point or sit close", {
+  base <- read_wi()
+  expect_identical(wi_check(base, "coord_one_point")$verdict, "pass")
+  moved <- read_wi(function(x) {
+    x$deployments$latitude[4] <- "10.5"
+    x
+  })
+  expect_identical(wi_check(moved, "coord_one_point")$verdict, "found")
+  expect_identical(wi_check(moved, "coord_one_point")$n, 1)
+  shared <- read_wi(function(x) {
+    x$deployments[2, c("longitude", "latitude")] <- c("-84.01", "10.4")
+    x
+  })
+  expect_identical(wi_check(shared, "coord_shared_point")$verdict, "found")
+  close <- read_wi(function(x) {
+    x$deployments[2, c("longitude", "latitude")] <- c("-84.01", "10.4004")
+    x
+  })
+  expect_identical(wi_check(close, "coord_close_pairs")$n, 1)
+  # 0.0004 degrees of latitude is about 44 m
+  expect_match(wi_check(close, "coord_close_pairs")$value, "44 m")
+  expect_identical(wi_check(base, "coord_close_pairs")$n, 0)
+  # the fuzzed deployment is not a named place
+  expect_identical(wi_check(base, "coord_spacing")$n, round(peek:::wi_haversine(-84.01, 10.4, -84.02, 10.41)))
+})
+
+test_that("degrees-minutes-seconds resolutions are recognised from the text", {
+  res <- peek:::wi_dms_res
+  expect_identical(res(c("8.91111111", "-82.8628333", "10.4223097", "8.9")), c(1, 0.1, NA, NA))
+  expect_identical(res(c("10.42528", "10.425278", "10.4252778", "10.42527778")), c(1, 1, 1, 1))
+  expect_true(is.na(res("8.91234")))
+})
+
+test_that("the time checks count rows outside their deployment's dates and times", {
+  x <- read_wi()
+  # the puma five days after d2's end date; the person half an hour before d1's start time
+  expect_identical(wi_check(x, "time_outside_dates")$n, 1)
+  expect_identical(wi_check(x, "time_outside_times")$n, 1)
+  expect_identical(wi_check(x, "time_max_offset")$n, 5)
+  expect_identical(wi_check(x, "time_no_timestamp")$n, 1)
+  clock <- read_wi(function(x) {
+    i <- x$images$deployment_id == "d2"
+    x$images$timestamp[i] <- sub("^2020", "2018", x$images$timestamp[i])
+    x
+  })
+  expect_identical(wi_check(clock, "time_clock")$n, 1)
+  expect_identical(wi_check(clock, "time_years")$n, 3)
+})
+
+test_that("the effort checks find overlaps, handovers, one-date deployments and silent cameras", {
+  base <- read_wi()
+  expect_identical(wi_check(base, "effort_overlap")$verdict, "pass")
+  over <- read_wi(function(x) {
+    x$deployments$start_date[4] <- "2020-01-20 00:00:00"
+    x
+  })
+  expect_identical(wi_check(over, "effort_overlap")$verdict, "found")
+  expect_identical(wi_check(over, "effort_overlap")$n, 2)
+  # one deployment ends on the date the next starts: a handover, not an overlap
+  hand <- read_wi(function(x) {
+    x$deployments$start_date[4] <- "2020-01-31 00:00:00"
+    x
+  })
+  expect_identical(wi_check(hand, "effort_overlap")$verdict, "pass")
+  expect_identical(wi_check(hand, "effort_handover")$n, 1)
+  one <- read_wi(function(x) {
+    x$deployments$end_date[3] <- "2020-02-01 00:00:00"
+    x$images$timestamp[12] <- "2020-02-01 22:00:00"
+    x
+  })
+  expect_identical(wi_check(one, "effort_one_date")$n, 1)
+  silent <- read_wi(function(x) {
+    x$images <- x$images[x$images$deployment_id != "d3", ]
+    x
+  })
+  expect_identical(wi_check(silent, "effort_no_images")$n, 1)
+  # a picture with no time is still a picture
+  expect_identical(wi_check(base, "effort_no_images")$n, 0)
+})
+
+test_that("the equipment and identification checks count what the bundle says", {
+  x <- read_wi()
+  expect_identical(wi_check(x, "equip_model")$n, 2)
+  expect_identical(wi_check(x, "equip_cameras")$n, 1)
+  # model-only identifications of an animal species: the bundle has none
+  expect_identical(wi_check(x, "id_model")$n, 0)
+  y <- read_wi(function(x) {
+    x$images$identified_by[1:3] <- "Computer vision"
+    x
+  })
+  expect_identical(wi_check(y, "id_model")$n, 3)
+})
+
+test_that("a bundle with no images, or only blanks, keeps a no-taxon row for each deployment", {
+  none <- read_wi(function(x) {
+    x$images <- x$images[0, ]
+    x
+  })
+  expect_identical(nrow(none), 4L)
+  expect_true(all(none$detected == 0 & is.na(none$taxon)))
+  expect_identical(pk_records_check(none), wi_plain(none))
+  expect_identical(wi_check(none, "effort_no_images")$n, 4)
+  blank <- read_wi(function(x) {
+    x$images$common_name <- "Blank"
+    x$images[c("class", "genus", "species")] <- NA
+    x$images$wi_taxon_id <- "f1856211-cfb7-4a5b-9158-c0f72fd09ee6"
+    x
+  })
+  expect_identical(nrow(blank), 4L)
+  expect_true(all(blank$detected == 0))
+})
+
+test_that("arguments are checked", {
+  d <- wi_write()
+  expect_error(pk_records_wi(file.path(d, "nope"), "wi"), "nope")
+  expect_error(pk_records_wi(d, c("a", "b")), "survey")
+  expect_error(pk_records_wi(d, "wi", fixes = 3), "fixes")
+  expect_error(pk_records_wi(d, "wi", fixes = file.path(d, "nofile.csv")), "nofile")
+})
+
+test_that("the example bundle reads into a detection-record table", {
+  d <- system.file("extdata", "wi_example", package = "peek")
+  expect_true(nzchar(d))
+  x <- pk_records_wi(d, survey = "example")
+  expect_identical(pk_records_check(x), wi_plain(x))
+  expect_gt(sum(x$detected == 1), 0)
+})
+
+test_that("a label with no class the reader has not seen is a taxon under its name, and reported", {
+  x <- read_wi(function(x) {
+    x$images$common_name[7] <- "Drone"
+    x$images$wi_taxon_id[7] <- "00000000-0000-0000-0000-000000000000"
+    x
+  })
+  expect_true("Drone" %in% x$taxon)
+  expect_identical(wi_check(x, "read_labels_new")$verdict, "found")
+  expect_match(wi_check(x, "read_labels_new")$value, "Drone")
+  expect_identical(wi_check(read_wi(), "read_labels_new")$verdict, "pass")
+})
+
+test_that("an image is its file where the bundle leaves its id empty", {
+  # the two tapir pictures of one second with no id: two files, the larger kept, not their sum
+  x <- read_wi(function(x) {
+    x$images$image_id[1:2] <- NA
+    x$images$filename[1:2] <- c("a.JPG", "b.JPG")
+    x$images$image_id[3:4] <- NA
+    x$images$filename[3:4] <- "c.JPG"
+    x
+  })
+  expect_identical(x$count[x$taxon %in% "Tapirus bairdii"], 2)
+  # one file written as two rows: two animals
+  expect_identical(x$count[x$taxon %in% "Odocoileus virginianus"], 2)
+  # with neither, each row is its own picture
+  y <- read_wi(function(x) {
+    x$images$image_id[1:2] <- NA
+    x$images$filename[1:2] <- NA
+    x
+  })
+  expect_identical(y$count[y$taxon %in% "Tapirus bairdii"], 2)
+})
+
+test_that("a detection on a deployment's first or last second is in it", {
+  x <- read_wi(function(x) {
+    x$images$timestamp[1:2] <- "2020-01-01 08:00:00"
+    x$images$timestamp[9] <- "2020-01-20 23:59:59"
+    x
+  })
+  expect_true(utc("2020-01-01 08:00:00") %in% x$time[x$taxon %in% "Tapirus bairdii"])
+  expect_true(utc("2020-01-20 23:59:59") %in% x$time[x$taxon %in% "Puma concolor"])
+  expect_identical(wi_check(x, "rec_outside")$n, 2)
+})
+
+test_that("a deployment whose every detection is dropped keeps its no-taxon row", {
+  x <- read_wi(function(x) {
+    x$images$timestamp[12] <- "2020-03-01 00:00:00"
+    x
+  })
+  expect_identical(x$detected[x$visit == "d3"], 0L)
+  expect_true(is.na(x$taxon[x$visit == "d3"]))
+})
+
+test_that("the deployments carry the bundle's event name", {
+  dep <- attr(read_wi(function(x) {
+    x$deployments$event_name <- c("2020", "2020", "2020", "2021")
+    x
+  }), "deployments")
+  expect_identical(dep$event_name, c("2020", "2020", "2020", "2021"))
+})
