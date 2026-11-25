@@ -257,8 +257,9 @@ print(format(out, digits = 3), row.names = FALSE)
 control <- out$correlation == 0 & out$carry == 0
 stopifnot(
   nrow(out) == length(kinds), !anyNA(out), all(out$n == reps), all(out$errors == 0), all(is.finite(out$margin)),
-  # a kind that meets has every number inside its line, and one outside does not meet
-  all(out$margin[out$meets] > 0), !any(out$meets[out$margin < 0]),
+  # a kind meets exactly where no number is outside its line: one on its line meets, as the
+  # bar reads it, with a margin of 0 (a coverage of 9,000 fits of 10,000 is such a number)
+  identical(out$meets, out$margin >= 0),
   !anyDuplicated(out[c("correlation", "carry")]), sum(control) == 1,
   # with no carried DNA every site with a positive held the species
   all(out$false_presence[out$carry == 0] == 0)

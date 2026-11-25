@@ -1041,9 +1041,10 @@ mutations <- list(
     tests = "pk_fit_multiscale"
   ),
   # ---- multi-scale occupancy: the two starts
-  # No survey is known on which the two searches end apart once each design is searched on its
-  # form (peek#40), so the rule that chooses between them is a function, shown red on its own,
-  # and one more row drops the fit's use of it.
+  # The rule that chooses between the two searches is a function, shown red on its own, and
+  # one more row drops the fit's use of it. Both are also noticed on a survey whose search
+  # from the data ends higher (theta near 1): with each design searched on its form (peek#40)
+  # the uncentred quadratic that showed it before no longer does.
   list(
     id = "ms-one-start", what = "the fit kept from the start of zeros alone",
     file = "R/pk_fit_multiscale.R",
@@ -1120,6 +1121,24 @@ mutations <- list(
     id = "ms-search-rows-all", what = "the form scaled by every row of the design, those with no data included",
     file = "R/pk_fit_multiscale.R",
     edits = list(c("  n <- sum(rows)\n  r <- qr.R(q) / sqrt(n)", "  n <- length(rows)\n  r <- qr.R(q) / sqrt(n)")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-rows-theta", what = "theta's form scaled by every sample, taken or not",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c(
+      "theta = as.vector(layout$taken), p = as.vector(layout$run))",
+      "theta = rep(TRUE, length(layout$taken)), p = as.vector(layout$run))"
+    )),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-rows-p", what = "p's form scaled by every replicate, run or not",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c(
+      "theta = as.vector(layout$taken), p = as.vector(layout$run))",
+      "theta = as.vector(layout$taken), p = rep(TRUE, length(layout$run)))"
+    )),
     tests = "pk_fit_multiscale"
   ),
   list(

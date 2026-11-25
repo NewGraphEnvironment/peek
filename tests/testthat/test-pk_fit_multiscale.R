@@ -619,28 +619,45 @@ test_that("a polynomial of a covariate far from zero is fitted as poly() of it i
 })
 
 test_that("the search on a design's form gives the coefficients and covariance of a search on the design as written", {
-  # covariates near zero on a scale near 1: the design as written is searched well, and the
-  # two searches must agree
-  y <- sim_survey(n_site = 100, psi = 0.5, theta = 0.6, p = 0.5, missing = 0.1, seed = 41)
-  set.seed(42)
-  site <- data.frame(elev = stats::rnorm(100))
+  # Covariates near zero on a scale near 1: the design as written is searched well, and the
+  # two searches must agree. The survey is sparse on purpose: half the sites have two samples
+  # and half four, and some replicates were not run, so each of the three designs has its own
+  # rows with data, and a form scaled by the wrong ones would show.
+  set.seed(41)
+  elev <- stats::rnorm(100)
   litres <- matrix(stats::runif(400, 0.5, 2), 100, 4)
-  fit <- pk_fit_multiscale(y, psi = ~elev, theta = ~litres, site = site, sample = list(litres = litres), nsim = 0)
-  d <- peek:::multiscale_data(y, ~elev, ~litres, ~1, site, list(litres = litres), NULL)
+  temp <- array(stats::rnorm(1200), c(100, 4, 3))
+  y <- pk_sim_multiscale(
+    100, rep(c(2L, 4L), 50), 3, psi = stats::plogis(0.6 * elev), theta = stats::plogis(-0.3 + 0.6 * litres),
+    p = stats::plogis(0.2 + 0.5 * temp), missing = 0.15
+  )
+  site <- data.frame(elev = elev)
+  fit <- pk_fit_multiscale(
+    y, psi = ~elev, theta = ~litres, p = ~temp, site = site, sample = list(litres = litres),
+    replicate = list(temp = temp), nsim = 0
+  )
+  d <- peek:::multiscale_data(y, ~elev, ~litres, ~temp, site, list(litres = litres), list(temp = temp))
+  layout <- peek:::multiscale_layout(d$y)
+  # of 400 cells about 300 hold a sample taken, and those samples lack some replicates
+  expect_lt(sum(layout$taken), 320)
+  expect_lt(sum(layout$run), 0.9 * 3 * sum(layout$taken))
   written <- search_written(d)
   expect_lt(abs(fit$loglik + written$value), 1e-8)
   expect_equal(fit$coefficients$estimate, written$par, tolerance = 1e-5)
   expect_equal(unname(fit$vcov), solve(written$hessian), tolerance = 1e-4)
   # The Hessian the fit keeps is the search's, which is what its check reads. With R the three
-  # designs' `r` side by side (p has one column, so its own is 1), the Hessian of the design
-  # as written is t(R) %*% H %*% R.
-  layout <- peek:::multiscale_layout(d$y)
-  r_all <- diag(5)
+  # designs' `r` side by side, each from its own rows with data (every site; the samples
+  # taken; the replicates run), the Hessian of the design as written is t(R) %*% H %*% R.
+  r_all <- diag(6)
   r_all[1:2, 1:2] <- peek:::design_search(d$psi$x, rep(TRUE, 100))$r
   r_all[3:4, 3:4] <- peek:::design_search(d$theta$x, as.vector(layout$taken))$r
+  r_all[5:6, 5:6] <- peek:::design_search(d$p$x, as.vector(layout$run))$r
   kept <- fit$convergence$hessian
   expect_equal(t(r_all) %*% kept %*% r_all, written$hessian, tolerance = 1e-4)
   expect_gt(max(abs(kept - written$hessian)), 1)
+  # and the check's own number is the smallest eigenvalue of the one kept
+  smallest <- min(eigen((kept + t(kept)) / 2, symmetric = TRUE, only.values = TRUE)$values)
+  expect_identical(fit$diagnostics$value[fit$diagnostics$check == "hessian"], smallest)
 })
 
 test_that("a fit with no covariate is searched as it was, to the last bit", {
@@ -679,19 +696,27 @@ test_that("the search from zero is kept unless the one from the data ends more t
   expect_identical(keep(c(default = 100)), "default")
 })
 
-test_that("the fit is the search that rule keeps", {
-  # No survey is known on which the two searches end apart (#40: 0 of 120 uncentred quadratics
-  # and 0 of 900 weak or unscaled surveys), so the rule is given its other answer here.
-  y <- sim_survey(missing = 0.1)
+test_that("where the search from the data ends higher, the fit is that search", {
+  # DNA in nearly every sample. From zero the search runs theta to 1 and stops there, without
+  # converging; from the data it ends 6.2 higher in log-likelihood, at a theta of 0.98, and
+  # that fit fails no check. (peek#68's first review found the survey: of 600 such, with theta
+  # from 0.9 to 1, the data's start was kept in 46.)
+  set.seed(1607)
+  y <- pk_sim_multiscale(80, 4, 3, psi = 0.5, theta = 0.997, p = 0.9)
   d <- peek:::multiscale_data(y, ~1, ~1, ~1, NULL, NULL, NULL)
-  expect_identical(pk_fit_multiscale(y, nsim = 0)$convergence$start, "default")
-  local_mocked_bindings(multiscale_keep = function(nll, margin = 1e-3) "data")
+  from_zero <- search_written(d)
+  from_data <- search_written(d, peek:::multiscale_start(d, peek:::multiscale_layout(d$y)))
+  expect_gt(from_zero$value - from_data$value, 3)
   fit <- pk_fit_multiscale(y, nsim = 0)
   expect_identical(fit$convergence$start, "data")
-  from_data <- search_written(d, peek:::multiscale_start(d, peek:::multiscale_layout(d$y)))
   expect_identical(fit$coefficients$estimate, from_data$par)
   expect_identical(fit$loglik, -from_data$value)
   expect_identical(fit$convergence$hessian, from_data$hessian)
+  expect_identical(fit$convergence$code, 0L)
+  checks <- fit$diagnostics
+  expect_false(any(!checks$pass, na.rm = TRUE))
+  # and where the search from zero ends as high, it is the one kept
+  expect_identical(pk_fit_multiscale(sim_survey(missing = 0.1), nsim = 0)$convergence$start, "default")
 })
 
 test_that("the start taken from the data is the three shares the data show, on each intercept", {

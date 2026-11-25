@@ -25,9 +25,10 @@ pin an estimate down.
 \item \code{hessian}: the smallest eigenvalue of the Hessian of the negative log-likelihood at the
 estimates. It must be above \code{1e-6}. At or below that, the likelihood is flat in some
 direction, and a standard error on the logit scale would be in the hundreds or more.
-For \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}} it is the Hessian of the coefficients the fit searched on,
-whose columns are on one scale and do not move together, so the check does not turn on
-the units of a covariate.
+For \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}} it is the Hessian of the coefficients the fit searched on.
+Where a formula gives two or more columns those are of columns on one scale that do not
+move together, so there the check does not turn on the units of a covariate; see
+"Covariates" on that page for the formulas searched as written.
 \item \code{standard_errors}: the number of coefficients whose standard error is missing or not
 finite, which must be 0.
 }

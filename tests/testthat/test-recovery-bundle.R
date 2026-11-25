@@ -235,7 +235,8 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   # the verdict reads from its line, in that number's Monte Carlo errors: the bias and the
   # coverage of the three estimates, and the bias, the calibration and the coverage of both
   # states. A coverage of an estimate is a share of fits, so its error is a share's; a state's
-  # is kept beside it. A kind meets exactly where the margin is positive.
+  # is kept beside it. A kind meets exactly where the margin is not negative: the bar reads
+  # "at or inside its line", so a number on its line meets, with a margin of 0.
   expect_identical(k$meets, k$estimates_meet & k$states_meet)
   line <- bar[["bias"]]
   least <- bar[["coverage"]]
@@ -256,7 +257,7 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   )
   expect_equal(k$margin, apply(distances, 1, min))
   expect_identical(k$nearest, colnames(distances)[apply(distances, 1, which.min)])
-  expect_identical(k$meets, k$margin > 0)
+  expect_identical(k$meets, k$margin >= 0)
   expect_equal(k$mean - f$psi, k$bias)
   expect_equal(k$site_mean - k$site_truth, k$site_bias)
 })
@@ -345,7 +346,8 @@ test_that("the shared-water bundle's kinds are its facts', and its margins and v
   expect_equal(k$p_mean - f$p, k$p_bias)
   expect_equal(k$site_mean - k$site_truth, k$site_bias)
   # the margin is the least distance of a number the verdict reads from its line, in that
-  # number's Monte Carlo errors, coverage included, and a kind meets exactly where it is positive
+  # number's Monte Carlo errors, coverage included, and a kind meets exactly where it is not
+  # negative
   line <- bar[["bias"]]
   least <- bar[["coverage"]]
   share <- function(x) sqrt(x * (1 - x) / bundle$built$reps)
@@ -366,7 +368,7 @@ test_that("the shared-water bundle's kinds are its facts', and its margins and v
   expect_equal(k$margin, apply(distances, 1, min))
   expect_identical(k$nearest, colnames(distances)[apply(distances, 1, which.min)])
   expect_identical(k$meets, k$estimates_meet & k$states_meet)
-  expect_identical(k$meets, k$margin > 0)
+  expect_identical(k$meets, k$margin >= 0)
   # the control meets what a standard design is held to: the draw the kinds share is sound
   expect_true(k$meets[1])
   # a site with a positive that did not hold the species needs carried DNA

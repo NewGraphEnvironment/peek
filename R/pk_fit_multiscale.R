@@ -79,16 +79,22 @@
 #' A function of a covariate, such as `scale()` or `poly()`, is worked out from those data
 #' alone, and [predict()][pk_fit] carries it to new values.
 #'
-#' The units of a covariate do not change the fit. Wherever a formula gives two or more
-#' columns, an intercept included, the search is made on columns built from them that do not
-#' move together, and the coefficients and their intervals are then given for the formula as
-#' written. So `~ x + I(x^2)` with `x` far
-#' from zero is the fit `~ poly(x, 2)` gives, and [predict()][pk_fit] says the same from
-#' either. Its coefficients are still those of `x` and of its square, which move together:
-#' each has a wide interval and none can be read alone. Where a coefficient is what is wanted,
-#' centre the covariate before squaring it, or write `poly(x, 2)`. Terms that repeat one
-#' another, such as a covariate entered twice, cannot be told apart by any search, and the
-#' fit fails its `hessian` check.
+#' Wherever a formula gives two or more columns, an intercept included, the search is made
+#' on columns built from them that are on one scale and do not move together, and the
+#' coefficients and their intervals are then given for the formula as written. So with an
+#' intercept in the formula the units of a covariate do not change the fit, and
+#' `~ x + I(x^2)` with `x` far from zero is the fit `~ poly(x, 2)` gives:
+#' [predict()][pk_fit] says the same from either. Its coefficients are still those of `x` and
+#' of its square, which move together: each has a wide interval and none can be read alone.
+#' Where a coefficient is what is wanted, centre the covariate before squaring it, or write
+#' `poly(x, 2)`.
+#'
+#' Three formulas are searched as written. One with a single column and no intercept, such
+#' as `~ 0 + x`: there the units of `x` do matter, so keep its values near 1. One whose terms
+#' repeat one another, such as a covariate entered twice: no search can tell them apart, and
+#' the fit fails its `hessian` check. And one with a covariate whose spread is a tiny share of
+#' its distance from zero, beside its square: the two are then the same column to within R's
+#' tolerance, and the fit fails the same check. Centre such a covariate.
 #'
 #' An offset and a random-effect term (`(1 | g)`) are refused.
 #'

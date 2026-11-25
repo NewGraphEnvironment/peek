@@ -48,8 +48,9 @@
 #                                        errors, and which number it is: over the bias and the
 #                                        coverage of psi, theta and p, and the bias, the
 #                                        calibration and the coverage of both states (the
-#                                        columns named for each). Positive where every one is
-#                                        inside. A verdict with a margin under 2 could read
+#                                        columns named for each). Not negative where the kind
+#                                        meets: a number on its line meets, with a margin of
+#                                        0. A verdict with a margin under 2 could read
 #                                        the other way from another seed. Coverage is in it
 #                                        since the grid (peek#68): with two samples a site and
 #                                        theta near its ceiling, coverage is what decides.
@@ -246,8 +247,9 @@ options(width = 200)
 print(format(out, digits = 3), row.names = FALSE)
 stopifnot(
   nrow(out) == length(kinds), !anyNA(out), all(out$n == reps), all(out$errors == 0), all(is.finite(out$margin)),
-  # a kind that meets has every number inside its line, and one outside does not meet
-  all(out$margin[out$meets] > 0), !any(out$meets[out$margin < 0]),
+  # a kind meets exactly where no number is outside its line: one on its line meets, as the
+  # bar reads it, with a margin of 0 (a coverage of 9,000 fits of 10,000 is such a number)
+  identical(out$meets, out$margin >= 0),
   !anyDuplicated(out[c("sites", "samples", "several", "theta")])
 )
 
