@@ -201,7 +201,7 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 - [x] File the knowledge issue (draft above): filed in knowledge's tracker, 2026-11-25.
 - [x] Alignment check run (`data-raw/bayesian_alignment_check.R`), since its rows cite `R/` and
   the recovery tests.
-- [ ] Suite timed (18 min 8 s on m4, 452 tests, 0 failed); CI's run checked to show the reader's tests ran, not skipped (decision 4): after the push.
+- [x] Suite timed (18 min 8 s on m4, 452 tests, 0 failed); CI's run checked to show the reader's tests ran, not skipped (decision 4): R-CMD-check run 45530554217 passed in 45 min with knowledge 0.4.50 installed from Remotes, 16 skips (the goccu() case and 15 that need a source tree), none in the reader's file.
 
 ## Owed at the end (reported, done after merge)
 

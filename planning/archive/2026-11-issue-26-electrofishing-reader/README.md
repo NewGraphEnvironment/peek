@@ -38,6 +38,8 @@ The research verdict is `research/records.md`'s electrofishing section.
   reworded because of those 12.
 - The whole province reads with no refusal: 118,333 rows, 61,388 passes, 51,587 visits, 41,691
   sites, about 40 s on m4.
+- CI on PR #77: R-CMD-check passed in 45 min with knowledge installed from `Remotes:`, none of
+  the reader's tests skipped; pkgdown passed.
 - Suite 452 tests, 0 failed, one known skip, 18 min 8 s; `R CMD check` 0/0/0 in 19 min at
   `a493d5a`; 15 mutation rows run by id, all noticed; the alignment check PASS.
 - `/code-check branch`: five rounds, each finding fixed, none inside a previous fix; ended on
@@ -57,6 +59,5 @@ The research verdict is `research/records.md`'s electrofishing section.
   for peeking's own backlog, with no issue filed from here.
 - knowledge's row in `research/dependencies.csv` and the tables, at the next full survey (#15,
   whose body now carries it).
-- CI's first run on the pull request is read to show the reader's tests ran, not skipped.
 
 Closed by: the pull request for #26.
