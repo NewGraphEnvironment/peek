@@ -274,6 +274,91 @@ file reuses from the pattern, are guards only a second model can reach. The runn
 exists. And "a run of fewer models than `models` holds writes no log" cannot be shown while
 `models` holds one.
 
+## Phase 3: multi-scale's starting list (2026-11-25)
+
+Written from the code and `research/recovery.md`, "Multi-scale occupancy", read line by line
+(`R/pk_fit_multiscale.R` whole, `R/pk_sim_multiscale.R`, `R/recovery-multiscale.R`, the
+assertions of `tests/testthat/test-recovery-multiscale.R`, the head of
+`data-raw/multiscale_samples.R`). **Not before a book was opened, as the plan asked:** the
+store's search was tried first, on six topics (a statistic the model fits exactly; computing
+on the log scale; derivatives; a model that is not identified; marginalising a discrete state;
+a stopping rule), to see that it answers. Those gave pages (BDA3 pp. 146, 261, 312, 313 and
+89; Rethinking pp. 169, 211 and 518) and no row below was added or dropped for them: each is a
+choice the code makes, found in the code.
+
+**The store.** knowledge's `statistics.duckdb` in that repo's main checkout, md5
+`a607e293b0457eb04cbb274c92a50caa` (not the `75f15d9a…` of 2026-11-16), opened read-only with
+verification off, cred 0.8.0, every row `hybrid`. Its rows carry no page, so it locates a
+passage and the page is found and read in the PDF's text (`pdftotext -layout`, the printed
+page being the PDF's less 16 for Rethinking and 10 for BDA3, the check's offsets).
+
+**The 29 settings and who owns each.** Made in the model's own files, so a row of its own
+file: the three formulas' `~1` (`covariate_place`), `level` 0.95 (`interval_level`), `nsim`
+199 (`gof_simulate_plugin`), `pk_sim_multiscale(missing)` 0 (`sim_truth`), the rule's eight
+elements (`standard_rule`), and the four checks of its sample check (`sample_checks`). Made in
+a file every model shares, so the pattern's row: `pk_diag_gof(nsim)` and `(alpha)`,
+`pk_diag_boundary(distance)`, the two elements of `recovery_bar`, and the checks `optimiser`,
+`hessian`, `standard_errors`, `boundary`, `boundary_fitted` and `gof`. That is 18 and 11.
+
+**The choices: 37, of which 26 are a pattern choice made again in this model's code**
+and carry the pattern's id, and 11 are its own. Each anchor is one whole line of its file, there once
+(held by a script before the file was written, as the check holds it after).
+
+| choice | whose | where |
+|---|---|---|
+| `interval_level` | pattern | `R/pk_fit_multiscale.R:157` |
+| `estimate_at_mean` | pattern | `R/pk_fit_multiscale.R:513` |
+| `likelihood_no_prior` | pattern | `R/pk_fit_multiscale.R:474` |
+| `likelihood_product` | its own | `R/pk_fit_multiscale.R:407` |
+| `log_scale` | its own | `R/pk_fit_multiscale.R:381` |
+| `gradient_analytic` | its own | `R/pk_fit_multiscale.R:435` |
+| `optimiser_limits` | its own | `R/pk_fit_multiscale.R:475` |
+| `two_starts` | pattern | `R/pk_fit_multiscale.R:496` |
+| `start_from_data` | pattern | `R/pk_fit_multiscale.R:456` |
+| `covariance_from_hessian` | its own | `R/pk_fit_multiscale.R:500` |
+| `sample_checks` | pattern | `R/pk_fit_multiscale.R:657` |
+| `state_summed_out` | pattern | `R/pk_fit_multiscale.R:409` |
+| `no_site_state` | pattern | `R/pk_fit_multiscale.R:586` |
+| `sample_state` | its own | `R/pk_fit_multiscale.R:605` |
+| `state_reads_by_row` | its own | `R/pk_fit_multiscale.R:639` |
+| `gof_statistic` | pattern | `R/pk_fit_multiscale.R:695` |
+| `gof_simulate_plugin` | pattern | `R/pk_fit_multiscale.R:744` |
+| `gof_keeps_missing` | pattern | `R/pk_fit_multiscale.R:746` |
+| `aic` | pattern | `R/pk_fit_multiscale.R:526` |
+| `covariate_place` | pattern | `R/pk_fit_multiscale.R:274` |
+| `design_from_kept_data` | pattern | `R/pk_fit_multiscale.R:203` |
+| `offset_refused` | pattern | `R/pk_fit_multiscale.R:183` |
+| `no_pooling` | pattern | `R/pk_fit_multiscale.R:186` |
+| `missing_visit` | pattern | `R/pk_fit_multiscale.R:401` |
+| `missing_covariate` | pattern | `R/pk_fit_multiscale.R:296` |
+| `visits_independent` | pattern | `R/pk_fit_multiscale.R:11` |
+| `no_false_positive` | pattern | `R/pk_sim_multiscale.R:125` |
+| `sim_truth` | pattern | `R/pk_sim_multiscale.R:134` |
+| `standard_rule` | pattern | `R/recovery-multiscale.R:18` |
+| `recovery_gof_off` | pattern | `R/recovery-multiscale.R:40` |
+| `recovery_live` | pattern | `tests/testthat/test-recovery-multiscale.R:11` |
+| `estimand_parameter` | pattern | `R/recovery-multiscale.R:42` |
+| `heterogeneity_case` | pattern | `R/recovery-multiscale.R:185` |
+| `stop_case` | its own | `R/recovery-multiscale.R:49` |
+| `one_sample_case` | its own | `R/recovery-multiscale.R:107` |
+| `theta_high_case` | its own | `R/recovery-multiscale.R:108` |
+| `low_p_case` | its own | `R/recovery-multiscale.R:109` |
+
+Pattern choices with no row here, because the code that makes them is in a file every model
+shares and this model changes nothing in it: the interval's arithmetic (`R/utils.R`), the
+boundary check, the convergence checks, the goodness-of-fit bootstrap's refit, p-value, cut and
+c-hat (`R/pk_diag_gof.R`), the checks as rows of a fit (`R/fit-object.R`), and the bar
+(`R/recovery.R`, `data-raw/recovery_run.R`). The pattern file's rows hold those.
+
+**What #39 names, and the row each lands in:** a statistic blind to theta that differs among
+sites, `gof_statistic`; a second start that almost never ends elsewhere, `two_starts`; a state
+table that names its parameters row by row, `state_reads_by_row`.
+
+**Predictions, before the pages are read for the rows:** `standard_rule` should change, and
+its issue exists (#49: four measured surveys at the rule's floor miss the bar). `gof_statistic`
+differs, as occupancy's does, and more sharply. The rest follow the pattern's verdicts, and
+the model's own optimiser rows are aligned.
+
 ## Errors Encountered
 
 | Error | Resolution |
