@@ -32,3 +32,5 @@
   place); none inside a previous fix; ended on round 5's enumeration of 28 claims with round 3's
   16 comparisons. Six review agents in all with the plan review.
 - Next: archive, PR, then check CI ran the reader's tests.
+
+Review copy: https://claude.ai/artifact/GozccNSrCxGgoVYoM5UCsm (vignettes/peek.Rmd, login third@m4)
