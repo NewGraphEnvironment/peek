@@ -2,11 +2,17 @@
 # the tests do not notice (peek#3, and the bar for going public, peek#8).
 #
 # Usage, from the package root, with the code committed:
-#   Rscript data-raw/recovery_mutate.R 2>&1 |
+#   Rscript data-raw/recovery_mutate.R [--workers=N] [<id> ...] 2>&1 |
 #     tee data-raw/logs/recovery_run/<yyyymmdd>_recovery_mutate_occupancy.txt
 #
 # The copy is a git worktree of HEAD in a temporary directory, so the checkout is never edited
-# and a test run here cannot meet a planted defect. Each mutation is an exact piece of source
+# and a test run here cannot meet a planted defect. Rows run side by side, `--workers` of them
+# at once (4 by default, and never more than the machine's cores), each worker with a worktree
+# of its own, since a row edits a file in place. Each row's tests are a separate Rscript, as
+# they were when rows ran one after another, so a row's result does not depend on which ran
+# beside it. The rows expected to take longest start first, by what their test files took in
+# the run with no mutation. The log prints a line as each row ends, then every row in the
+# table's order. Each mutation is an exact piece of source
 # and what replaces it. A mutation whose source is not found exactly once stops the script: the
 # list cannot go stale quietly. The tests named for a mutation are run first with no mutation,
 # and must pass, or "noticed" would mean nothing.
@@ -4570,59 +4576,117 @@ count_fixed <- function(text, piece) {
   if (hits[1] == -1) 0L else length(hits)
 }
 
-# Run the test files whose names match `filter` in the package at `pkg`; return failed and
-# errored expectation counts and the number of tests run.
-run_tests <- function(pkg, filter) {
-  code <- sprintf(
-    # deparse(NULL) is "NULL", which devtools::test() reads as no filter: every test file
-    paste0(
-      "r <- as.data.frame(devtools::test(%s, filter = %s, reporter = 'silent', stop_on_failure = FALSE));",
-      "cat('RESULT', sum(r$failed), sum(r$error), nrow(r), sum(r$skipped), '\\n');",
-      "bad <- r$failed > 0 | r$error;",
-      "state <- ifelse(bad, 'red', ifelse(r$skipped, 'skip', 'green'));",
-      "cat(paste0('TEST\\t', state, '\\t', r$file, '\\t', r$test), sep = '\\n')"
-    ),
-    deparse(pkg), deparse(filter)
+# What one test run executes, as its own Rscript: the test files whose names match the filter
+# (all of them when it is empty) in the package at the path given, one RESULT line of failed,
+# errored, run and skipped counts, then one TEST line a test: its state, its seconds, its file
+# and its name, the name last since it is free text.
+tests_runner <- c(
+  "a <- commandArgs(trailingOnly = TRUE)",
+  "r <- as.data.frame(devtools::test(a[1], filter = if (nzchar(a[2])) a[2], reporter = 'silent',",
+  "                                  stop_on_failure = FALSE))",
+  "cat('RESULT', sum(r$failed), sum(r$error), nrow(r), sum(r$skipped), '\\n')",
+  "bad <- r$failed > 0 | r$error",
+  "state <- ifelse(bad, 'red', ifelse(r$skipped, 'skip', 'green'))",
+  "cat(paste0('TEST\\t', state, '\\t', r$real, '\\t', r$file, '\\t', r$test), sep = '\\n')"
+)
+
+# Start a test run of `pkg` without waiting for it: its output goes to `out`, its process id to
+# `out.pid`, and its exit status to `out.rc` once it has ended: written to another name and
+# then moved, so `out.rc` exists only when the run is over, however it ended, and is never
+# seen half written.
+tests_start <- function(runner, pkg, filter, out) {
+  unlink(paste0(out, c("", ".pid", ".rc", ".rc.tmp")))
+  sh <- paste(
+    'NOT_CRAN=true Rscript --vanilla "$1" "$2" "$3" > "$4" 2>&1 &',
+    'echo $! > "$4.pid"; wait $!; echo $? > "$4.rc.tmp"; mv "$4.rc.tmp" "$4.rc"'
   )
-  out <- suppressWarnings(system2(
-    "Rscript", c("--vanilla", "-e", shQuote(code)), stdout = TRUE, stderr = TRUE, env = "NOT_CRAN=true"
-  ))
+  system2("sh", c("-c", shQuote(sh), "sh", shQuote(runner), shQuote(pkg), shQuote(if (is.null(filter)) "" else filter),
+                  shQuote(out)), wait = FALSE)
+  invisible(out)
+}
+
+# Read a finished test run's output: failed and errored expectation counts, the tests run, and
+# the seconds each test file took. With no RESULT line the run itself stopped.
+tests_read <- function(out) {
+  out <- if (file.exists(out)) readLines(out, warn = FALSE) else character()
   line <- grep("^RESULT ", out, value = TRUE)
   if (length(line) != 1) {
     return(list(failed = NA_integer_, error = NA_integer_, tests = 0L, skipped = NA_integer_, crashed = TRUE,
-                skips = character(), files = character()))
+                skips = character(), files = character(), seconds = numeric()))
   }
   n <- as.integer(strsplit(line, " ")[[1]][2:5])
   each <- strsplit(grep("^TEST\t", out, value = TRUE), "\t", fixed = TRUE)
-  name <- vapply(each, function(x) paste0(x[3], ": ", x[4]), "")
+  name <- vapply(each, function(x) paste0(x[4], ": ", x[5]), "")
   red <- vapply(each, function(x) x[2] == "red", logical(1))
   skip <- vapply(each, function(x) x[2] == "skip", logical(1))
+  file <- vapply(each, function(x) x[4], "")
+  real <- vapply(each, function(x) as.numeric(x[3]), numeric(1))
   list(failed = n[1], error = n[2], tests = n[3], skipped = n[4], crashed = FALSE,
        all = unique(name), red = unique(name[red]), skips = unique(name[skip]),
-       files = unique(vapply(each, function(x) x[3], "")))
+       files = unique(file), seconds = tapply(real, file, sum))
 }
 
 main <- function() {
-  # with ids on the command line, only those mutations are run (a quick look; the logged run is all of them)
-  only <- commandArgs(trailingOnly = TRUE)
+  # with ids on the command line, only those mutations are run (a quick look; the logged run is
+  # all of them); --workers=N sets how many run side by side
+  args <- commandArgs(trailingOnly = TRUE)
+  flags <- grepl("^--", args)
+  cores <- parallel::detectCores()
+  workers <- min(4L, if (is.na(cores)) 4L else cores)
+  for (f in args[flags]) {
+    v <- sub("^--workers=", "", f)
+    if (identical(v, f)) stop("no option called ", f, "; the one option is --workers=N")
+    if (!grepl("^[0-9]+$", v) || as.numeric(v) < 1 || (!is.na(cores) && as.numeric(v) > cores)) {
+      stop("--workers takes a whole number from 1 to the ", cores, " cores here, not ", v)
+    }
+    workers <- as.integer(v)
+  }
+  only <- args[!flags]
   if (length(only)) {
     known <- vapply(mutations, function(m) m$id, "")
     if (!all(only %in% known)) stop("no mutation called ", paste(setdiff(only, known), collapse = ", "))
     mutations <- mutations[known %in% only]
   }
+  workers <- min(workers, length(mutations))
   depends <- c("R", "tests", file.path("data-raw", "recovery_mutate.R"))
   dirty <- system2("git", c("status", "--porcelain", "--untracked-files=all", "--", depends), stdout = TRUE)
   if (length(attr(dirty, "status")) || length(dirty)) {
     stop("commit the changes to ", paste(depends, collapse = ", "), " first")
   }
   commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
-  tmp <- file.path(tempdir(), "peek_mutate")
-  if (system2("git", c("worktree", "add", "--detach", shQuote(tmp), "HEAD"), stdout = FALSE, stderr = FALSE) != 0) {
-    stop("could not add a worktree at ", tmp)
+  # One worktree of HEAD a worker: a row plants its defect in a file of its worker's copy, so two
+  # rows cannot share one. Each is removed when main() returns, however it returns.
+  copies <- file.path(tempdir(), paste0("peek_mutate_", seq_len(workers)))
+  made <- character()
+  on.exit(for (d in made) {
+    system2("git", c("worktree", "remove", "--force", shQuote(d)), stdout = FALSE, stderr = FALSE)
+  }, add = TRUE)
+  for (tmp in copies) {
+    if (system2("git", c("worktree", "add", "--detach", shQuote(tmp), "HEAD"), stdout = FALSE, stderr = FALSE) != 0) {
+      stop("could not add a worktree at ", tmp)
+    }
+    made <- c(made, tmp)
   }
-  on.exit(system2("git", c("worktree", "remove", "--force", shQuote(tmp)), stdout = FALSE, stderr = FALSE), add = TRUE)
+  runner <- file.path(tempdir(), "peek_mutate_runner.R")
+  writeLines(tests_runner, runner)
+  outs <- file.path(tempdir(), paste0("peek_mutate_out_", seq_len(workers), ".txt"))
+  # A run still going when main() stops (an error, an interrupt) is ended before its copy is
+  # removed; this handler runs first. A run is going while its pid is written and its exit
+  # status is not, whatever started it: the run with no mutation as much as a row.
+  busy <- vector("list", workers)
+  on.exit({
+    for (k in seq_len(workers)) {
+      pid <- paste0(outs[k], ".pid")
+      if (file.exists(pid) && !file.exists(paste0(outs[k], ".rc"))) {
+        p <- suppressWarnings(as.integer(readLines(pid, warn = FALSE)))
+        if (length(p) == 1 && !is.na(p)) tools::pskill(p)
+      }
+    }
+  }, add = TRUE, after = FALSE)
   stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
-  cat("recovery_mutate\nstarted", stamp(), "\ncommit", commit, "\n", length(mutations), "mutations\n\n")
+  cat("recovery_mutate\nstarted", stamp(), "\ncommit", commit, "\n", length(mutations), "mutations\n")
+  cat(" ", workers, " workers side by side, of ", cores, " cores\n\n", sep = "")
+  tmp <- copies[1]
 
   # every mutation applies exactly once, checked before anything runs; an edit is a source and
   # its replacement, two strings, so one that lost its replacement (to a rewrap, say) stops here
@@ -4644,12 +4708,15 @@ main <- function() {
     }
   }
 
-  # the tests with no mutation: they must pass, and none may be skipped but those expected to be
-  # With every row, the whole suite: the list at the end is then of every test there is, the
-  # ones no row names included. With chosen rows, only the files those rows name.
+  # the tests with no mutation, in one run in the first copy: they must pass, and none may be
+  # skipped but those expected to be. With every row, the whole suite: the list at the end is
+  # then of every test there is, the ones no row names included. With chosen rows, only the
+  # files those rows name.
   filters <- unique(vapply(mutations, function(m) m$tests, ""))
   all_filter <- if (length(only)) paste(unique(unlist(strsplit(filters, "|", fixed = TRUE))), collapse = "|")
-  base <- run_tests(tmp, all_filter)
+  tests_start(runner, tmp, all_filter, outs[1])
+  while (!file.exists(paste0(outs[1], ".rc"))) Sys.sleep(2)
+  base <- tests_read(outs[1])
   cat(sprintf("no mutation: %d tests, %d failed, %d errors, %d skipped  (%s)\n\n", base$tests, base$failed,
               base$error, base$skipped, stamp()))
   unexpected <- setdiff(base$skips, names(expected_skips))
@@ -4667,31 +4734,80 @@ main <- function() {
     stop("the tests do not pass clean with no mutation, so a mutation's failures would mean nothing")
   }
   for (k in base$skips) cat("skipped, as expected: ", k, "\n   ", expected_skips[[k]], "\n\n", sep = "")
-  reddened <- character()
 
+  # The longest rows start first, so none is left to run alone at the end: a row is expected to
+  # take what its test files took in the run above. Rows of equal cost keep the table's order.
+  cost <- vapply(mutations, function(m) {
+    s <- base$seconds[intersect(test_files[grepl(m$tests, stems)], names(base$seconds))]
+    sum(s)
+  }, numeric(1))
+  queue <- order(-cost, seq_along(mutations))
+
+  # Each worker takes the next row: plant it in its copy, start the row's tests and come back;
+  # a finished row has its file restored, held to the original, and its result kept by its place
+  # in the table.
+  results <- vector("list", length(mutations))
+  done <- 0L
+  while (done < length(mutations)) {
+    for (k in seq_len(workers)) {
+      if (!is.null(busy[[k]]) || !length(queue)) next
+      i <- queue[1]
+      queue <- queue[-1]
+      m <- mutations[[i]]
+      path <- file.path(copies[k], m$file)
+      original <- readLines(path)
+      text <- paste(original, collapse = "\n")
+      for (e in m$edits) text <- sub(e[1], e[2], text, fixed = TRUE)
+      writeLines(text, path)
+      tests_start(runner, copies[k], m$tests, outs[k])
+      busy[[k]] <- list(i = i, path = path, original = original, started = Sys.time())
+    }
+    Sys.sleep(2)
+    for (k in seq_len(workers)) {
+      b <- busy[[k]]
+      if (is.null(b) || !file.exists(paste0(outs[k], ".rc"))) next
+      writeLines(b$original, b$path)
+      if (!identical(readLines(b$path), b$original)) {
+        stop("mutation ", mutations[[b$i]]$id, ": its file was not restored")
+      }
+      res <- tests_read(outs[k])
+      res$seconds_row <- round(as.numeric(difftime(Sys.time(), b$started, units = "secs")))
+      res$stamp <- stamp()
+      res$noticed <- isTRUE(res$crashed) || (res$failed + res$error) > 0
+      results[[b$i]] <- res
+      busy[k] <- list(NULL)
+      done <- done + 1L
+      # with its counts, so a run stopped part-way still says what each finished row found
+      cat(sprintf("done %d of %d: %s %s, %s  (%s, %d s)\n", done, length(mutations), mutations[[b$i]]$id,
+                  if (res$noticed) "NOTICED" else "UNNOTICED",
+                  if (isTRUE(res$crashed)) "the test run itself stopped" else
+                    sprintf("%d failed, %d errors of %d", res$failed, res$error, res$tests),
+                  res$stamp, res$seconds_row))
+    }
+  }
+  cat("\n")
+
+  # the rows in the table's order, so a log reads as the ones before it
+  reddened <- character()
   unnoticed <- character()
-  for (m in mutations) {
-    path <- file.path(tmp, m$file)
-    original <- readLines(path)
-    text <- paste(original, collapse = "\n")
-    for (e in m$edits) text <- sub(e[1], e[2], text, fixed = TRUE)
-    writeLines(text, path)
-    res <- run_tests(tmp, m$tests)
-    writeLines(original, path)
-    noticed <- isTRUE(res$crashed) || (res$failed + res$error) > 0
+  for (i in seq_along(mutations)) {
+    m <- mutations[[i]]
+    res <- results[[i]]
     outcome <- if (isTRUE(res$crashed)) {
       "the test run itself stopped"
     } else {
       sprintf("%d failed, %d errors of %d", res$failed, res$error, res$tests)
     }
-    cat(sprintf("%-22s %-9s %s\n   tests: %s; %s  (%s)\n", m$id, if (noticed) "NOTICED" else "UNNOTICED", m$what,
-                m$tests, outcome, stamp()))
+    cat(sprintf("%-22s %-9s %s\n   tests: %s; %s  (%s, %d s)\n", m$id, if (res$noticed) "NOTICED" else "UNNOTICED",
+                m$what, m$tests, outcome, res$stamp, res$seconds_row))
     if (length(res$red)) cat(paste0("      red: ", res$red), sep = "\n")
     reddened <- union(reddened, res$red)
-    if (!noticed) unnoticed <- c(unnoticed, m$id)
+    if (!res$noticed) unnoticed <- c(unnoticed, m$id)
   }
-  left <- system2("git", c("-C", shQuote(tmp), "status", "--porcelain"), stdout = TRUE)
-  if (length(left)) stop("the copy was left changed: ", paste(left, collapse = "; "))
+  for (tmp in copies) {
+    left <- system2("git", c("-C", shQuote(tmp), "status", "--porcelain"), stdout = TRUE)
+    if (length(left)) stop("the copy ", basename(tmp), " was left changed: ", paste(left, collapse = "; "))
+  }
   cat(sprintf("\n%d of %d mutations noticed\n", length(mutations) - length(unnoticed), length(mutations)))
   # The claim this script supports is about tests, so it ends by measuring it: of the tests in
   # the files the rows name, which did no row turn red?
@@ -4704,6 +4820,6 @@ main <- function() {
   invisible(unnoticed)
 }
 
-# quit() does not run on.exit(), so the copy is removed by main() returning before this.
+# quit() does not run on.exit(), so the copies are removed by main() returning before this.
 unnoticed <- main()
 if (length(unnoticed)) quit(status = 1)

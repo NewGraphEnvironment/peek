@@ -10,7 +10,7 @@ three earlier models' rows identical in every column and activity overlap's adde
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
 #23 (a penalised fit); #11 (multi-scale occupancy); #12 (removal); #13 (activity overlap, an
-estimate with no model behind it; #55 for the step from records to its times of day); #14 (richness and sample coverage, wrapping iNEXT; #59 for the step from records to its matrix); #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
+estimate with no model behind it; #55 for the step from records to its times of day); #14 (richness and sample coverage, wrapping iNEXT; #59 for the step from records to its matrix); #63 (the mutation table's rows side by side, and the whole table run twice at `06c5ff5` on 2026-11-24); #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
 between two); #40 (a search that stops short) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
 `recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
@@ -468,7 +468,14 @@ their chosen direction. The owner decided on 2026-11-16 to send nothing (peek#17
 ### Each guard shown red
 
 `data-raw/recovery_mutate.R` restores one defect at a time in a worktree of the commit and
-runs the tests named for it, after showing that those tests pass with no defect.
+runs the tests named for it, after showing that those tests pass with no defect. Since #63
+it runs rows side by side, `--workers` at once (4 by default), each worker in a worktree of
+its own and each row's tests in an Rscript of their own, as before. The rows expected to take
+longest start first, priced by what their test files took in the run with no mutation. A row's
+stamp in the log is when it ended, so the stamps are no longer in order and a row's time is
+the seconds printed beside it. Which rows ran beside a row does not change what it finds: at
+#63 a run side by side and a run of the serial script from `main` at `4d14dbb`, both at `06c5ff5`, were compared row by
+row ("Richness and coverage", "Each guard shown red").
 At `401dad3` on 2026-11-16 all 96 defects were noticed, in 48 minutes
 (`data-raw/logs/recovery_run/20261116_03_recovery_mutate_occupancy.txt`), and 116 of the suite's
 123 tests turned red under at least one of them. The 7 that did not test something no defect
@@ -1924,6 +1931,26 @@ bundles' code digests, so that row is read by its `red:` lines, which must name 
 resamples of the range run's smaller measurement, which a test holds to iNEXT's default; a new
 row does (`rich-range-theirs-resamples`). Run by id at `51552a4`, both turn their test red.
 
+After #14 merged, #63 ran the whole table twice at `06c5ff5` on 2026-11-24, on the Apple M4 Max,
+before #67's rows and tests (below) had reached its branch: with its rows side by side at 4
+workers, then with `main`'s serial script as it was at `4d14dbb`, before #67, copied out of the
+tree and run on the same commit.
+Both noticed all 537 defects, and in both 422 of the suite's 436 tests turned red. The 14 that
+did not are the fourteen tests the paragraph above names, and no other. The two logs agree row
+by row in every verdict, count and red test
+(`data-raw/logs/recovery_run/20261124_i63_recovery_mutate_workers4.txt`,
+`20261124_i63_recovery_mutate_serial.txt`, and `data-raw/recovery_mutate-compare.R`'s output,
+`20261124_i63_recovery_mutate-compare_workers4-serial.txt`). Side by side the table took 2 hours
+10 minutes against 4 hours 29 minutes one row after another: 18 minutes each for the run with no
+mutation, then 112 minutes of rows against 251. That is 2.1 times as fast with 4 workers, not 4:
+the rows' own seconds side by side came to 1.79 times what they took one after another, a
+median 1.66 times (1.19 to 3.06) for the 52 rows that take over a minute alone, which are 84% of
+the time. Each of the four test processes had a core to itself, but other work ran on the
+machine during both runs (another session's R jobs), and how much of the 1.79 is the rows
+slowing one another was not measured apart from it. The rows that take longest start first,
+and they packed the four workers: the rows' seconds over 4 come to 112.1 minutes against the
+112.4 the rows took.
+
 The references record (#60, #67) added four tests in `tests/testthat/test-references.R`, and
 two rows. `keys-first` restores a citation reader that returns only an article's first key, and
 turns red the test that every citing line of an article has a row. `refs-entry` rewords a
@@ -1936,6 +1963,9 @@ files, the record, `DESCRIPTION` and the script that writes the `.bib`, and no f
 written for this test. It stays on the list of tests no row turns red for that reason, and
 was shown red by hand, with the entries' rows taken out of a copy of the record
 (`planning/active/findings.md` on #67's branch, archived with the issue).
+Both rows came after #63's two runs of the whole table, above; run by id at its merge with
+`main`, `38da9ef`, both were noticed
+(`data-raw/logs/recovery_run/20261125_i63_recovery_mutate_references.txt`).
 
 ## What this does not show
 

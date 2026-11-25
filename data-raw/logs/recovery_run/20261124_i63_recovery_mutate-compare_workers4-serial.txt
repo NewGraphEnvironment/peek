@@ -1,0 +1,4 @@
+a: data-raw/logs/recovery_run/20261124_i63_recovery_mutate_workers4.txt 
+b: data-raw/logs/recovery_run/20261124_i63_recovery_mutate_serial.txt 
+537 rows in a, 537 in b; 14 tests no row turned red in a, 14 in b
+SAME: every row's verdict, tests, counts and red tests, the run with no mutation, the noticed count and the tests no row turned red
