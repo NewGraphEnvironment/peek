@@ -116,16 +116,16 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 
 ## Phase 1: Tests first, on passes written by hand
 
-- [ ] `tests/testthat/helper-fdis.R`: writes small CSVs to a temp directory, in knowledge's
+- [x] `tests/testthat/helper-fdis.R`: writes small CSVs to a temp directory, in knowledge's
   column shapes. Cases: a fish pass; an `nfc` pass; a `no_record` pass; a pass with a blocking
   code (CT → WCT `NA`; AF → BT `NA`); a multi-method visit; a sentinel catch (`count` `NA`); a
   visit with no UTM; a pass with no fishing time; a pass with `flag_nfc_conflict`.
-- [ ] `tests/testthat/test-pk_records_fdis.R`: every rule in decision 5, row by row; the output
+- [x] `tests/testthat/test-pk_records_fdis.R`: every rule in decision 5, row by row; the output
   passes `pk_records_check()`; a 3-pass depletion runs through
   `pk_history_build(x, taxon, visit = "replicate", count = TRUE)` into `pk_fit_removal()`,
   and occupancy's history builds; refusals (missing file, missing column, a code not in the
   table, knowledge absent through a mocked `requireNamespace`).
-- [ ] The bundle test reads `records_readers` (decision 6) and stays green with the digests
+- [x] The bundle test reads `records_readers` (decision 6) and stays green with the digests
   unmoved.
 
 ## Phase 2: The reader

@@ -1,0 +1,168 @@
+# pk_records_fdis() on knowledge's per-pass files written by hand (helper-fdis.R): every rule
+# of the reader has a case whose answer is written below, not computed.
+
+test_that("each pass says what it caught, what it could not assess, and nothing more", {
+  skip_if_not_installed("knowledge")
+  x <- read_fdis()
+  row <- function(taxon, detected, count = NA_real_) {
+    data.frame(taxon = taxon, detected = as.integer(detected), count = count, stringsAsFactors = FALSE)
+  }
+  same <- function(key, ...) expect_identical(pass_rows(x, key), do.call(rbind, list(...)), label = key)
+  # BT on every pass, CT on the first, which hides WCT there
+  same("1_1_1_1_1", row("BT", 1, 10), row("CT", 1, 1), row("WCT", NA))
+  same("1_1_1_1_2", row("BT", 1, 5))
+  same("1_1_1_1_3", row("BT", 1, 2))
+  # "no fish caught": one no-taxon row that says 0; no catch record: one that says unknown
+  same("2_1_1_1_1", row("", 0))
+  same("3_1_1_1_1", row("", NA))
+  # DV alone is a BT absence (no pooling); AF hides every species it names, and SLV through `char`
+  same("4_1_1_1_1", row("DV", 1, 3))
+  same("4_1_1_1_2", row("DV", 1, 1))
+  same("4_1_1_2_1", row("AF", 1, 2), row("BT", NA), row("DV", 1, 4), row("RB", NA), row("SLV", NA), row("WCT", NA))
+  # a catch of unknown size is a detection with no count
+  same("5_1_1_1_1", row("RB", 1, NA))
+  same("6_1_1_1_1", row("", 0))
+  # a fish and "no fish caught" on one pass: the fish; SLV, another char code, hides BT
+  same("7_1_1_1_1", row("BT", NA), row("SLV", 1, 1))
+  expect_setequal(unique(x$KEY), fdis_tables()$passes$KEY)
+})
+
+test_that("a pass is a replicate of its site visit, at the visit's UTM point", {
+  skip_if_not_installed("knowledge")
+  x <- read_fdis()
+  one <- x[!duplicated(x$KEY), ]
+  one <- one[match(fdis_tables()$passes$KEY, one$KEY), ]
+  expect_identical(one$survey, rep("fdis", 11))
+  expect_identical(one$visit, fdis_tables()$passes$site_visit)
+  # two visits at one point are one site; a visit with no usable point is its own site
+  expect_identical(
+    unique(one$site),
+    c("11_600000_5500000", "11_601000_5501000", "11_602000_5502000", "5_1_1", "11_604000_5504000",
+      "11_605000_5505000")
+  )
+  # passes numbered by method, then haul: method 2 comes after both hauls of method 1
+  expect_identical(one$replicate[one$site_visit == "4_1_1"], c("1", "2", "3"))
+  expect_identical(one$replicate[one$KEY == "4_1_1_2_1"], "3")
+  expect_identical(one$method_number[one$visit == "4_1_1"], c(1L, 1L, 2L))
+  expect_identical(one$haul_or_pass[one$visit == "4_1_1"], c(1L, 2L, 1L))
+})
+
+test_that("the pass's date, fishing time and fished area carry over", {
+  skip_if_not_installed("knowledge")
+  x <- read_fdis()
+  one <- x[match(fdis_tables()$passes$KEY, x$KEY), ]
+  midnight <- as.POSIXct("2010-08-01 00:00:00", tz = "UTC")
+  expect_identical(one$start[1], midnight)
+  expect_identical(one$end[1], midnight)
+  # a date knowledge flags as junk is no date
+  expect_true(is.na(one$start[one$visit == "6_1_1"]) && is.na(one$end[one$visit == "6_1_1"]))
+  expect_identical(one$effort[1:3], c(600, 550, 500))
+  expect_identical(one$effort_unit[1], "s")
+  # no fishing time: no effort, and no unit beside it
+  expect_true(is.na(one$effort[one$visit == "5_1_1"]) && is.na(one$effort_unit[one$visit == "5_1_1"]))
+  expect_identical(one$fished_length_m[1], 100)
+  expect_identical(one$fished_width_m[1], 5)
+  expect_identical(one$area_m2[1], 500)
+  expect_identical(one$flag_effort_sentinel[one$visit == "5_1_1"], TRUE)
+  expect_true(all(is.na(x$time)))
+})
+
+test_that("the table is a detection-record table, columns in order then the extra ones", {
+  skip_if_not_installed("knowledge")
+  x <- read_fdis()
+  expect_identical(pk_records_check(x), x)
+  expect_identical(
+    names(x),
+    c(peek:::records_columns$name, "KEY", "method_number", "haul_or_pass", "fished_length_m", "fished_width_m",
+      "area_m2", "flag_effort_sentinel")
+  )
+})
+
+test_that("taxa names the species that get rows where a code hid them", {
+  skip_if_not_installed("knowledge")
+  x <- read_fdis(taxa = "WCT")
+  unknown <- x[!is.na(x$taxon) & is.na(x$detected), ]
+  expect_identical(unknown$taxon, c("WCT", "WCT"))
+  expect_identical(unknown$KEY, c("1_1_1_1_1", "4_1_1_2_1"))
+  # what was caught stays, whatever taxa says
+  expect_identical(sum(x$detected %in% 1), nrow(fdis_tables()$pass_catch))
+  expect_error(read_fdis(taxa = "XX"), "XX")
+  expect_error(read_fdis(taxa = "NFC"), "NFC")
+  expect_error(read_fdis(taxa = c("BT", NA)), "taxa")
+})
+
+test_that("a removal history and its fit read the passes as they were written", {
+  skip_if_not_installed("knowledge")
+  set.seed(26)
+  y <- pk_sim_removal(12, 3, n_fish = 25, p = 0.5)
+  expect_true(any(y == 0))
+  x <- read_fdis(fdis_from_catches(y))
+  h <- pk_history_build(x, taxon = "BT", visit = "replicate", count = TRUE)
+  expect_identical(unname(h), unname(unclass(y)[, , drop = FALSE]) + 0L)
+  expect_identical(colnames(h), c("1", "2", "3"))
+  attr(y, "truth") <- NULL
+  expect_equal(pk_fit_removal(h, nsim = 0)$estimates, pk_fit_removal(y, nsim = 0)$estimates, ignore_attr = TRUE)
+})
+
+test_that("an occupancy history keeps a hidden species unknown", {
+  skip_if_not_installed("knowledge")
+  h <- pk_history_build(read_fdis(), taxon = "WCT", visit = "replicate")
+  expect_identical(unname(h["11_600000_5500000 / 1_1_1", ]), c(NA, 0L, 0L))
+  expect_identical(unname(h["11_602000_5502000 / 4_1_1", ]), c(0L, 0L, NA))
+  expect_identical(unname(h["11_601000_5501000 / 3_1_1", 1]), NA_integer_)
+})
+
+test_that("the files are refused, with the reason, where they are not knowledge's", {
+  skip_if_not_installed("knowledge")
+  f <- fdis_files()
+  expect_error(pk_records_fdis(file.path(tempdir(), "none.csv"), f$pass_catch, f$sites, f$codes, survey = "s"),
+               "none.csv")
+  expect_error(pk_records_fdis(f$passes, f$pass_catch, f$sites, f$codes, survey = NA_character_), "survey")
+  edit <- function(table, fun) {
+    t <- fdis_tables()
+    t[[table]] <- fun(t[[table]])
+    t
+  }
+  # a column missing
+  expect_error(read_fdis(edit("passes", function(p) p[setdiff(names(p), "pass_status")])), "pass_status")
+  expect_error(read_fdis(edit("sites", function(s) s[setdiff(names(s), "flag_no_utm")])), "flag_no_utm")
+  # a code the code table does not hold
+  expect_error(read_fdis(edit("pass_catch", function(pc) {
+    pc$species_code[1] <- "QQ"
+    pc
+  })), "QQ")
+  # a pass status knowledge does not write
+  expect_error(read_fdis(edit("passes", function(p) {
+    p$pass_status[4] <- "zero"
+    p
+  })), "pass_status")
+  # passes not numbered by method, then haul
+  expect_error(read_fdis(edit("passes", function(p) {
+    p$pass_index[6:8] <- c(1L, 3L, 2L)
+    p
+  })), "method")
+  # a pass that caught a fish with no catch row, and a catch row on a pass with none
+  expect_error(read_fdis(edit("passes", function(p) {
+    p$pass_status[2] <- "nfc"
+    p
+  })), "catch")
+  expect_error(read_fdis(edit("pass_catch", function(pc) pc[-3, ])), "catch")
+  # a pass whose site visit has no row in the site table
+  expect_error(read_fdis(edit("sites", function(s) s[-1, ])), "1_1_1")
+  # a date that is not one, and a number that is not one
+  expect_error(read_fdis(edit("passes", function(p) {
+    p$date[1] <- "1 Aug 2010"
+    p
+  })), "date")
+  expect_error(read_fdis(edit("passes", function(p) {
+    p$fishing_time_s[1] <- "ten minutes"
+    p
+  })), "fishing_time_s")
+  expect_error(read_fdis(edit("passes", function(p) rbind(p, p[1, ]))), "KEY")
+})
+
+test_that("without knowledge the reader says what to install", {
+  local_mocked_bindings(fdis_knowledge_installed = function() FALSE)
+  f <- fdis_files()
+  expect_error(pk_records_fdis(f$passes, f$pass_catch, f$sites, f$codes, survey = "s"), "knowledge")
+})
