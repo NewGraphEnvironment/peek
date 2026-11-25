@@ -88,15 +88,15 @@ Each is a detail a gate decision left open, settled here with one line of why. T
 - [x] `/code-check` over what Phase 6 to Phase 8 added (the article, `research/recovery.md`, NEWS, bundle tests), to convergence.
 - [x] Time the whole suite and read the workflow's limit (`.github/workflows/R-CMD-check.yaml`); `lintr` against an install of the branch; `pkgdown::check_pkgdown()`; `devtools::check()`.
 - [x] File the issue for the rule's range of psi (and occupancy's search, if Phase 2 measured a failure), each naming move 3. Filed: #86 and #85.
-- [ ] `/planning-archive`, `/gh-pr-push` (`Relates to` each of #44, #40, #49, #50; `Bump: minor`).
+- [x] `/planning-archive`, `/gh-pr-push` (`Relates to` each of #44, #40, #49, #50; `Bump: minor`).
 
 ## Owed at the end (reported, done after merge)
 - [ ] Mark #44, #40, #49 and #50 done by hand once the PR merges (the PR body uses `Relates to`, so the merge cannot close them before the work has landed).
 
 ## Validation
-- [ ] Tests pass (whole suite, bundles included)
-- [ ] `/code-check` clean, twice: over the code before the runs, and over what was written after them
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass (whole suite, bundles included)
+- [x] `/code-check` clean, twice: over the code before the runs, and over what was written after them
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Verification: #44, the occupancy logged run's numbers equal to its bundle, and its four rows noticed. #40, the prototype's counts under the gate's rule in `findings.md`, the goccu oracle tests, the far-from-zero test, and seven designs' rows unmoved. #49, the evidence log and the rule's function applied as written, the bundle's choice equal to the package's floor, and the designs test holding each standard design to the new rule. #50, the control kind meeting and the bundle test. Every guard shown red by its mutation row or by hand.

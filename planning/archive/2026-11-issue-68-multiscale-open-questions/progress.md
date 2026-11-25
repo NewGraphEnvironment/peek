@@ -89,3 +89,8 @@ mandate; the merge stays with me.
 - Completed: the whole mutation table at `34ba4bb`, 584 of 584 noticed in 1 hour 31 minutes; 452 of 468 tests red; the one test of this branch's left green given two rows, both noticed by id at `737ed6e`.
 - Round 5's fixes: the shared-water script's guard on its whole draw, the bundle made again at `f619971` with every earlier number as it was.
 
+## Phase 9, closed 2026-11-25
+- The whole suite on a clone at `fea3b89`: 468 tests, 4,286 expectations, 0 failed, 0 errors, 1 skipped (the comparison with `goccu()` at 23 samples, skipped on `main` too), in 18 minutes.
+- The review's verdict: five rounds, ended on an enumeration (`review-verdict.md`).
+- Archived; the pull request follows. The merge is the owner's.
+
