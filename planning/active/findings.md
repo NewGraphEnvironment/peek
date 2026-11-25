@@ -306,6 +306,294 @@ calibration of both states, and not over coverage. At a site detection of 0.96 w
 samples it is positive at 35 and 40 sites and the verdict is no, on the coverage of theta
 (0.897, 0.908) and of the sample state (0.888, 0.900).
 
+## Phase 2: the prototype for #40 (2026-11-25)
+
+Run before any test or code of the search was written in the branch, on the Apple M4 Max. Two
+trees: the branch at `803a1e9` ("today"), and a scratch clone of it with the search written into
+`multiscale_core()` as "Decided in the plan review" has it ("qr"; the code that then became
+`8ddc681`, where `design_search()` and `multiscale_keep()` are). `<checkout>` stands for the
+branch's checkout.
+
+**The gate's rule, applied.** Ship the search if, on the issue's 120 surveys, `~ x + I(x^2)`
+reaches the log-likelihood of `poly(x, 2)` within 1e-6 on every survey where `poly`'s fit
+fails no check, and every goccu oracle test passes.
+
+- `poly(x, 2)` fails no check in 101 of the 120 surveys, under either tree.
+- Against today's fit of `poly(x, 2)`, a search on `poly`'s own columns and so independent of
+  the new one, the QR build's `~ x + I(x^2)` is short by more than 1e-6 in **0 of 101**: the
+  largest shortfall is 8.8e-9 and the largest lead 6.0e-8 (3.6e-7 over all 120). Read
+  one-sided, as the plan review settled, or two-sided, the rule is met.
+- Against the QR build's own fit of `poly(x, 2)` the two agree to 1.4e-12, which shows less:
+  both then run the same search.
+- The whole of `test-pk_fit_multiscale.R`, with the tests of the checks, the fit object and
+  the simulator, on the QR build: 114 tests, 723 expectations, 3 failed, 1 skipped (goccu at
+  23 samples, skipped before too). The 3 are one test, "where the two starts stop at different
+  places, the better one is kept". Every goccu test passes.
+
+**So the search ships.**
+
+What else it measured:
+
+- **Today's fit** of `~ x + I(x^2)`: a failed check in 120 of 120 (`hessian` 120,
+  `standard_errors` 120, `optimiser` 17), short of `poly` by more than 0.001 in 26 and by up to
+  1.81. **The QR build's**: a failed check in 19, the same 19 surveys as its `poly` fit, none of
+  them `hessian`, `standard_errors` or `optimiser`.
+- **The two starts.** Today they end more than 0.001 apart in 46 of the 120 and the data's is
+  kept in 21. On the QR build they end more than 1e-6 apart in 0 of the 120, and more than
+  0.001 apart in 0 of 900 surveys of #11's six weak or unscaled settings (today: 1, an
+  uncentred quadratic around 10). No survey is known on which the second start matters. The
+  choice between the ends is `multiscale_keep()`, tested on its own and through the fit with
+  the function mocked. Whether a second start is kept at all is #11's gate decision, left as
+  it is, and the owner is told.
+- **`predict()`** of `~ x + I(x^2)` against `poly(x, 2)`'s, at nine values of x, where `poly`
+  fails no check: at most 2.5e-8 apart in the estimate and 3.7e-8 in a bound on the QR build,
+  with the same rows blank in 101 of 101. Today: up to 0.23 apart, the same rows blank in 71.
+- **Occupancy**, 150 sites, 5 visits, the same `x`, p 0.4, seeds 1 to 120:
+  `pk_fit_occupancy(psi = ~ x + I(x^2))` ends lower in log-likelihood than `poly(x, 2)` by more
+  than 0.001 in 119 of 120, by up to 5.96, and fails a check in 17. In the 89 surveys where
+  neither fit fails a check it is short in all 89, by more than 0.1 in 66 and more than 1 in
+  15 (median 0.38), and its fitted occupancy at x = 29, 30 or 31 differs from `poly`'s by more
+  than 0.02 in 62 and more than 0.05 in 21 (largest 0.10). So in occupancy an uncentred
+  quadratic stops short **with every check passing**, which is what #40 first said of
+  multi-scale and was not true there. `?pk_fit_occupancy` now says to centre or use `poly()`;
+  the search is a new issue naming move 3 (the plan review held it out of this pull request).
+
+The prototype, run once on each tree (`Rscript prototype40.R <tree> <label>`):
+
+```r
+# The prototype for #40 (peek#68, Phase 2). Run once on each tree:
+#   Rscript prototype40.R <tree> <label>
+# <tree> is a checkout of the package: the branch as it is ("today"), or a clone with the QR
+# search written into multiscale_core() ("qr"). Writes <label>.rds beside this script.
+args <- commandArgs(TRUE)
+tree <- args[1]; label <- args[2]
+suppressMessages(pkgload::load_all(tree, quiet = TRUE))
+par_lapply <- function(x, f) {
+  cl <- parallel::makeCluster(10)
+  on.exit(parallel::stopCluster(cl))
+  parallel::clusterCall(cl, function(tree) suppressMessages(pkgload::load_all(tree, quiet = TRUE)), tree)
+  parallel::clusterExport(cl, setdiff(ls(globalenv()), "par_lapply"), envir = globalenv())
+  parallel::parLapplyLB(cl, x, f)
+}
+failed <- function(fit, check = NULL) {
+  d <- fit$diagnostics
+  bad <- !is.na(d$pass) & !d$pass
+  if (is.null(check)) any(bad) else any(bad & d$check == check)
+}
+# where the search from each start ends, on this tree's search: the designs as they are, or,
+# where the tree has it, each design's form for the search
+both_ends <- function(d) {
+  lay <- multiscale_layout(d$y)
+  start <- multiscale_start(d, lay)
+  searched <- d
+  if (exists("design_search")) {
+    rows <- list(psi = rep(TRUE, nrow(d$psi$x)), theta = as.vector(lay$taken), p = as.vector(lay$run))
+    for (k in names(d$index)) {
+      f <- design_search(d[[k]]$x, rows[[k]])
+      searched[[k]]$x <- f$x
+      if (!is.null(f$r)) start[d$index[[k]]] <- drop(f$r %*% start[d$index[[k]]])
+    }
+  }
+  run <- function(s) tryCatch(stats::optim(s, multiscale_nll, multiscale_gradient, d = searched, layout = lay,
+                                           method = "BFGS", control = list(maxit = 1000, reltol = 1e-12)),
+                              error = function(e) list(value = NA_real_, convergence = -1L))
+  a <- run(rep(0, length(start))); b <- run(start)
+  c(zero = -a$value, data = -b$value, code_zero = a$convergence, code_data = b$convergence)
+}
+quadratic <- function(seed) {
+  set.seed(seed)
+  x <- rnorm(150, 30, 1)
+  y <- pk_sim_multiscale(150, 3, 3, psi = plogis(1.5 * (x - 30)), theta = 0.6, p = 0.6)
+  site <- data.frame(x = x)
+  raw <- pk_fit_multiscale(y, psi = ~ x + I(x^2), site = site, nsim = 0)
+  pol <- pk_fit_multiscale(y, psi = ~ poly(x, 2), site = site, nsim = 0)
+  ends <- both_ends(multiscale_data(y, ~ x + I(x^2), ~1, ~1, site, NULL, NULL))
+  at <- data.frame(x = seq(28, 32, by = 0.5))
+  pr <- predict(raw, at, parameter = "psi"); pp <- predict(pol, at, parameter = "psi")
+  gap <- function(k) suppressWarnings(max(abs(pr[[k]] - pp[[k]]), na.rm = TRUE))
+  data.frame(
+    seed = seed, raw = raw$loglik, poly = pol$loglik, raw_any = failed(raw), raw_optimiser = failed(raw, "optimiser"),
+    raw_hessian = failed(raw, "hessian"), raw_se = failed(raw, "standard_errors"), poly_any = failed(pol),
+    zero = ends[["zero"]], data = ends[["data"]], kept = raw$convergence$start,
+    predict_estimate = gap("estimate"), predict_se = gap("se"), predict_lower = gap("lower"), predict_upper = gap("upper"),
+    blank_same = identical(is.na(pr$lower), is.na(pp$lower))
+  )
+}
+# #11's scan of weak or unscaled settings, 150 surveys each (planning/archive, issue 11, findings.md)
+settings <- list(
+  low_p = function() list(y = pk_sim_multiscale(40, 5, 3, psi = 0.5, theta = 0.6, p = 0.15)),
+  very_weak = function() list(y = pk_sim_multiscale(60, 12, 2, psi = 0.5, theta = 0.05, p = 0.3)),
+  quadratic_10 = function() { x <- rnorm(150, 10, 1); list(y = pk_sim_multiscale(150, 3, 3, psi = plogis(1.5 * (x - 10)), theta = 0.6, p = 0.6), psi = ~ x + I(x^2), site = data.frame(x = x)) },
+  theta_ml = function() { ml <- matrix(runif(400, 500, 2000), 100, 4); list(y = pk_sim_multiscale(100, 4, 3, psi = 0.6, theta = plogis(-2 + 0.002 * ml), p = 0.6), theta = ~ml, sample = list(ml = ml)) },
+  p_temp = function() { temp <- array(rnorm(1200, 300, 5), c(100, 4, 3)); list(y = pk_sim_multiscale(100, 4, 3, psi = 0.6, theta = 0.6, p = plogis(0.1 * (temp - 300))), p = ~temp, replicate = list(temp = temp)) },
+  psi_high = function() list(y = pk_sim_multiscale(60, 4, 2, psi = 0.95, theta = 0.2, p = 0.2))
+)
+scan_one <- function(job) {
+  set.seed(job$seed)
+  a <- settings[[job$setting]]()
+  full <- utils::modifyList(list(psi = ~1, theta = ~1, p = ~1, site = NULL, sample = NULL, replicate = NULL), a)
+  d <- multiscale_data(full$y, full$psi, full$theta, full$p, full$site, full$sample, full$replicate)
+  e <- both_ends(d)
+  data.frame(setting = job$setting, seed = job$seed, zero = e[["zero"]], data = e[["data"]],
+             code_zero = e[["code_zero"]], code_data = e[["code_data"]])
+}
+occupancy <- function(seed) {
+  set.seed(seed)
+  x <- rnorm(150, 30, 1)
+  y <- pk_sim_occupancy(150, 5, psi = plogis(1.5 * (x - 30)), p = 0.4)
+  site <- data.frame(x = x)
+  raw <- pk_fit_occupancy(y, psi = ~ x + I(x^2), site = site, nsim = 0)
+  pol <- pk_fit_occupancy(y, psi = ~ poly(x, 2), site = site, nsim = 0)
+  data.frame(seed = seed, raw = raw$loglik, poly = pol$loglik, raw_any = failed(raw), raw_optimiser = failed(raw, "optimiser"),
+             raw_hessian = failed(raw, "hessian"), raw_se = failed(raw, "standard_errors"), poly_any = failed(pol))
+}
+jobs <- unlist(lapply(names(settings), function(k) lapply(1:150, function(s) list(setting = k, seed = s))), recursive = FALSE)
+out <- list(
+  quadratic = do.call(rbind, par_lapply(1:120, quadratic)),
+  scan = do.call(rbind, par_lapply(jobs, scan_one)),
+  occupancy = do.call(rbind, par_lapply(1:120, occupancy))
+)
+saveRDS(out, paste0(label, ".rds"))
+
+q <- out$quadratic
+cat("==", label, "==\n")
+cat("the quadratic, x ~ N(30, 1), 120 surveys\n")
+cat("  poly(x, 2) fits that fail no check:", sum(!q$poly_any), "\n")
+cat("  x + I(x^2) fits that fail a check:", sum(q$raw_any), "; hessian", sum(q$raw_hessian), "; standard_errors",
+    sum(q$raw_se), "; optimiser", sum(q$raw_optimiser), "\n")
+ok <- q[!q$poly_any, ]
+short <- ok$poly - ok$raw
+cat("  where poly fails no check: the fit short of poly by more than 1e-6 in", sum(short > 1e-6), "of", nrow(ok),
+    "; largest shortfall", format(max(short)), "; largest lead", format(max(-short)), "\n")
+cat("  every survey: short by more than 1e-6 in", sum(q$poly - q$raw > 1e-6), "; by more than 1e-3 in",
+    sum(q$poly - q$raw > 1e-3), "; largest", format(max(q$poly - q$raw)), "\n")
+cat("  the two starts end more than 1e-3 apart in", sum(abs(q$zero - q$data) > 1e-3), "; more than 1e-6 in",
+    sum(abs(q$zero - q$data) > 1e-6), "; kept from the data in", sum(q$kept == "data"), "\n")
+cat("  where poly fails no check, predict() of the two differs by at most: estimate", format(max(ok$predict_estimate)),
+    "se", format(max(ok$predict_se)), "lower", format(max(ok$predict_lower)), "upper", format(max(ok$predict_upper)),
+    "; the same rows with no interval in", sum(ok$blank_same), "of", nrow(ok), "\n")
+cat("the scan, 150 surveys a setting: the two starts end more than 1e-3 apart in\n")
+s <- out$scan
+print(tapply(abs(s$zero - s$data) > 1e-3, s$setting, sum))
+cat("  a search that raised an error:", sum(is.na(s$zero) | is.na(s$data)), "\n")
+far <- s[which(abs(s$zero - s$data) > 1e-3), ]
+if (nrow(far)) print(far[order(-abs(far$zero - far$data)), ][seq_len(min(8, nrow(far))), ], digits = 10)
+o <- out$occupancy
+cat("occupancy, 150 sites, 5 visits, x ~ N(30, 1), p 0.4, 120 surveys\n")
+cat("  poly(x, 2) fits that fail no check:", sum(!o$poly_any), "\n")
+cat("  x + I(x^2) fits that fail a check:", sum(o$raw_any), "; hessian", sum(o$raw_hessian), "; standard_errors",
+    sum(o$raw_se), "; optimiser", sum(o$raw_optimiser), "\n")
+cat("  short of poly by more than 1e-6 in", sum(o$poly - o$raw > 1e-6), "; by more than 1e-3 in",
+    sum(o$poly - o$raw > 1e-3), "; largest", format(max(o$poly - o$raw)), "\n")
+```
+
+Today's tree:
+
+```
+== today ==
+the quadratic, x ~ N(30, 1), 120 surveys
+  poly(x, 2) fits that fail no check: 101 
+  x + I(x^2) fits that fail a check: 120 ; hessian 120 ; standard_errors 120 ; optimiser 17 
+  where poly fails no check: the fit short of poly by more than 1e-6 in 98 of 101 ; largest shortfall 1.814401 ; largest lead -1.432169e-07 
+  every survey: short by more than 1e-6 in 116 ; by more than 1e-3 in 26 ; largest 1.814401 
+  the two starts end more than 1e-3 apart in 46 ; more than 1e-6 in 116 ; kept from the data in 21 
+  where poly fails no check, predict() of the two differs by at most: estimate 0.2326093 se 0.2179935 lower 0.6302154 upper 0.4849315 ; the same rows with no interval in 71 of 101 
+the scan, 150 surveys a setting: the two starts end more than 1e-3 apart in
+       low_p       p_temp     psi_high quadratic_10     theta_ml    very_weak 
+           0            0            0            1            0            0 
+  a search that raised an error: 0 
+         setting seed        zero        data code_zero code_data
+393 quadratic_10   93 -495.306141 -495.303921         0         0
+occupancy, 150 sites, 5 visits, x ~ N(30, 1), p 0.4, 120 surveys
+  poly(x, 2) fits that fail no check: 103 
+  x + I(x^2) fits that fail a check: 17 ; hessian 14 ; standard_errors 13 ; optimiser 2 
+  short of poly by more than 1e-6 in 120 ; by more than 1e-3 in 119 ; largest 5.960689 
+rc=0
+```
+
+The QR build:
+
+```
+== qr2 ==
+the quadratic, x ~ N(30, 1), 120 surveys
+  poly(x, 2) fits that fail no check: 101 
+  x + I(x^2) fits that fail a check: 19 ; hessian 0 ; standard_errors 0 ; optimiser 0 
+  where poly fails no check: the fit short of poly by more than 1e-6 in 0 of 101 ; largest shortfall 6.82121e-13 ; largest lead 1.364242e-12 
+  every survey: short by more than 1e-6 in 0 ; by more than 1e-3 in 0 ; largest 6.82121e-13 
+  the two starts end more than 1e-3 apart in 0 ; more than 1e-6 in 0 ; kept from the data in 0 
+  where poly fails no check, predict() of the two differs by at most: estimate 2.475062e-08 se 1.085052e-08 lower 3.656252e-08 upper 2.764806e-08 ; the same rows with no interval in 101 of 101 
+the scan, 150 surveys a setting: the two starts end more than 1e-3 apart in
+       low_p       p_temp     psi_high quadratic_10     theta_ml    very_weak 
+           0            0            0            0            0            0 
+  a search that raised an error: 0 
+occupancy, 150 sites, 5 visits, x ~ N(30, 1), p 0.4, 120 surveys
+  poly(x, 2) fits that fail no check: 103 
+  x + I(x^2) fits that fail a check: 17 ; hessian 14 ; standard_errors 13 ; optimiser 2 
+  short of poly by more than 1e-6 in 120 ; by more than 1e-3 in 119 ; largest 5.960689
+```
+
+The QR build's `~ x + I(x^2)` against today's `poly(x, 2)` (`cross.R`, from the two `.rds`):
+
+```
+the QR build's x + I(x^2) against today's poly(x, 2), an independent search
+  today's poly fits that fail no check: 101 
+  among them, short by more than 1e-6 in 0 ; largest shortfall 8.77418e-09 ; largest lead 5.976926e-08 
+  every survey: short by more than 1e-6 in 0 ; largest shortfall 8.77418e-09 ; largest lead 3.557141e-07 
+  the QR build's poly against today's poly: largest difference 3.55714e-07 
+  the QR build's x + I(x^2) fits that fail a check: 19 ; its poly fits that do: 19 ; the same surveys: TRUE
+```
+
+Occupancy, further (`occ.R`, on the branch's tree):
+
+```r
+# How far occupancy's estimates are from the top with an uncentred quadratic (peek#68, Phase 2)
+suppressMessages(pkgload::load_all("<checkout>", quiet = TRUE))
+out <- do.call(rbind, lapply(1:120, function(seed) {
+  set.seed(seed)
+  x <- rnorm(150, 30, 1)
+  y <- pk_sim_occupancy(150, 5, psi = plogis(1.5 * (x - 30)), p = 0.4)
+  site <- data.frame(x = x)
+  raw <- pk_fit_occupancy(y, psi = ~ x + I(x^2), site = site, nsim = 0)
+  pol <- pk_fit_occupancy(y, psi = ~ poly(x, 2), site = site, nsim = 0)
+  at <- data.frame(x = c(29, 30, 31))
+  pr <- predict(raw, at, parameter = "psi"); pp <- predict(pol, at, parameter = "psi")
+  bad <- function(f) any(!is.na(f$diagnostics$pass) & !f$diagnostics$pass)
+  data.frame(seed = seed, gap = pol$loglik - raw$loglik, raw_bad = bad(raw), pol_bad = bad(pol),
+             psi_diff = max(abs(pr$estimate - pp$estimate)), raw_start = raw$convergence$start,
+             headline = abs(raw$estimates$estimate[1] - pol$estimates$estimate[1]))
+}))
+clean <- out[!out$raw_bad & !out$pol_bad, ]
+cat("both fits fail no check in", nrow(clean), "of 120\n")
+cat("  among them: x + I(x^2) short of poly's log-likelihood by more than 0.001 in", sum(clean$gap > 1e-3),
+    "; by more than 0.1 in", sum(clean$gap > 0.1), "; by more than 1 in", sum(clean$gap > 1), "; median", format(median(clean$gap)), "; largest", format(max(clean$gap)), "\n")
+cat("  fitted occupancy at x = 29, 30, 31 differs between the two by more than 0.02 in", sum(clean$psi_diff > 0.02),
+    "; by more than 0.05 in", sum(clean$psi_diff > 0.05), "; median", format(median(clean$psi_diff)), "; largest", format(max(clean$psi_diff)), "\n")
+print(quantile(clean$gap, c(0.1, 0.25, 0.5, 0.75, 0.9)))
+saveRDS(out, "occ.rds")
+```
+
+```
+x + I(x^2) fits that fail a check: 17 ; poly fits that do: 17 ; either: 31 
+every survey: short of poly by more than 0.001 in 119 of 120
+both fits fail no check in 89 of 120
+  among them: x + I(x^2) short of poly's log-likelihood by more than 0.001 in 89 ; by more than 0.1 in 66 ; by more than 1 in 15 ; median 0.3789507 ; largest 5.960689 
+  fitted occupancy at x = 29, 30, 31 differs between the two by more than 0.02 in 62 ; by more than 0.05 in 21 ; median 0.02960624 ; largest 0.09956445 
+       10%        25%        50%        75%        90% 
+0.03378656 0.09041393 0.37895068 0.78060562 1.55395874
+```
+
+**How far inside the new tests' tolerances the QR build sits** (`measure_tests.R`, seeds 30 and
+71 of the quadratic, and the well-conditioned survey of the third test): the log-likelihood
+within 6.0e-8 of the top against the 1e-6 asserted; the search as written short of the top by
+0.47 and 0.56 from its worse start against the 0.2 asserted; the log-likelihood of the
+coefficients returned within 4.0e-13 against 1e-8; `predict()`, the estimates and the site
+states within 1.1e-8 (relative) against 1e-6; coefficients, covariance and the Hessian's
+relation within 2.2e-7 against 1e-5 and 1e-4.
+
+**Mutation rows by id, at `8ddc681`:** 17 of 17 noticed (the four on the choice between
+ends, ten on the form, and the three on the data's start, whose file changed around them).
+Phase 1's four at `803a1e9`: 4 of 4.
+
 ## Errors Encountered
 
 | Error | Resolution |

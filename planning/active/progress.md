@@ -45,3 +45,14 @@ mandate; the merge stays with me.
 - Read the plan against #68, #44, #40, #49, #50 and the code each phase names; ran three probes (`findings.md`, "Probes for the plan review").
 - Completed: `review-plan.md` (the verdict on each finding) and the rewritten phases of `task_plan.md`, with the mechanism settled under "Decided in the plan review". No gate decision changed and no open decision raised.
 - Next: Phase 1 (#44).
+
+## Phase 1, 2026-11-25
+- Completed: `check_terms()` in `R/utils.R`, called by both fits that take a formula; its test; the four mutation rows, 4 of 4 noticed by id.
+- Commits: `803a1e9`
+- Next: Phase 2.
+
+## Phase 2, 2026-11-25
+- Completed: the prototype (`findings.md`); the gate's rule met on 101 of 101 surveys, so the search ships: `design_search()`, `multiscale_keep()`, the coefficients and covariance carried back; tests first, red on `803a1e9` and green on the build; help for the fit, the check and occupancy; 17 of 17 mutation rows noticed by id.
+- Found: occupancy stops short on an uncentred quadratic with every check passing (119 of 120 surveys). Held out of this pull request; an issue is owed.
+- Commits: `8ddc681`
+- Next: Phase 3.
