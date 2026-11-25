@@ -490,14 +490,22 @@ mutations <- list(
     tests = "recovery-bundle"
   ),
   # ---- rows added after review round 6
+  # the two refusals are one helper's, which both fits that take a formula call (peek#44): its
+  # own test and each fit's must notice it broken, and each fit's must notice its call dropped
   list(
-    id = "offset-accepted", what = "a formula with an offset fitted without it", file = "R/pk_fit_occupancy.R",
-    edits = list(c("if (!is.null(attr(stats::terms(part[[2]]), \"offset\"))) {", "if (FALSE) {")),
-    tests = "pk_fit_occupancy"
+    id = "offset-accepted", what = "a formula with an offset fitted without it", file = "R/utils.R",
+    edits = list(c("if (!is.null(attr(stats::terms(formula), \"offset\"))) {", "if (FALSE) {")),
+    tests = "utils|pk_fit_occupancy|pk_fit_multiscale"
   ),
   list(
-    id = "bar-accepted", what = "a random-effect term read as a logical or", file = "R/pk_fit_occupancy.R",
-    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(part[[2]]))) {", "if (FALSE) {")),
+    id = "bar-accepted", what = "a random-effect term read as a logical or", file = "R/utils.R",
+    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(formula))) {", "if (FALSE) {")),
+    tests = "utils|pk_fit_occupancy|pk_fit_multiscale"
+  ),
+  list(
+    id = "terms-unchecked", what = "occupancy's formulas not checked for an offset or a `|`",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("  check_terms(psi, \"psi\")\n  check_terms(p, \"p\")\n", "")),
     tests = "pk_fit_occupancy"
   ),
   list(
@@ -1223,23 +1231,12 @@ mutations <- list(
     tests = "pk_fit_multiscale"
   ),
   list(
-    id = "ms-offset-accepted", what = "a formula with an offset fitted without it",
+    id = "ms-terms-unchecked", what = "multi-scale's formulas not checked for an offset or a `|`",
     file = "R/pk_fit_multiscale.R",
     edits = list(
       c(
-        "if (!is.null(attr(stats::terms(formula), \"offset\"))) {",
-        "if (FALSE) {"
-      )
-    ),
-    tests = "pk_fit_multiscale"
-  ),
-  list(
-    id = "ms-bar-accepted", what = "a formula with a `|` fitted as a logical or",
-    file = "R/pk_fit_multiscale.R",
-    edits = list(
-      c(
-        "if (any(c(\"|\", \"||\") %in% all.names(formula))) {",
-        "if (FALSE) {"
+        "    check_terms(formulas[[k]], k)\n",
+        ""
       )
     ),
     tests = "pk_fit_multiscale"

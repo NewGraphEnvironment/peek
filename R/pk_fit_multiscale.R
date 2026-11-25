@@ -177,21 +177,6 @@ pk_fit_multiscale <- function(y, psi = ~1, theta = ~1, p = ~1, site = NULL, samp
   fit_checked(fit, nsim)
 }
 
-# Two things a formula can ask for that a design matrix cannot hold. Each would otherwise fit,
-# as a different model from the one written.
-check_terms <- function(formula, name) {
-  if (!is.null(attr(stats::terms(formula), "offset"))) {
-    chk::abort_chk("The formula for `", name, "` has an offset, which is not supported.")
-  }
-  if (any(c("|", "||") %in% all.names(formula))) {
-    chk::abort_chk(
-      "The formula for `", name, "` has a `|`. Random effects are not fitted; for a logical \"or\", ",
-      "make the covariate before the fit."
-    )
-  }
-  invisible(formula)
-}
-
 # The design of one part of the model, built from the rows of `data` that hold data and set
 # into a matrix with a row for every unit: zero where there is none, so those rows weigh
 # nothing. `x_mean` is the mean over the rows with data. A factor level that occurs only where

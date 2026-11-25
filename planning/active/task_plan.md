@@ -40,8 +40,8 @@ Each is a detail a gate decision left open, settled here with one line of why. T
 **Expected, and told to the owner before the run:** #40's rule ships the QR search (the probe is within 8.8e-9 of `poly` on all 120 surveys). #49's floor comes out at 0.96, most likely by the gate's fallback, and `long_weak` becomes a hard case.
 
 ## Phase 1: #44, one check of a formula's terms
-- [ ] Test first: `test-utils.R` tests `check_terms()` (an offset refused, `|` and `||` refused, each naming the argument; a plain formula returned invisibly). Occupancy and multi-scale keep their own refusal tests.
-- [ ] Move `check_terms()` from `R/pk_fit_multiscale.R` to `R/utils.R`, and replace occupancy's inline loop (`R/pk_fit_occupancy.R:178-188`) with `check_terms(psi, "psi"); check_terms(p, "p")`.
+- [x] Test first: `test-utils.R` tests `check_terms()` (an offset refused, `|` and `||` refused, each naming the argument; a plain formula returned invisibly). Occupancy and multi-scale keep their own refusal tests.
+- [x] Move `check_terms()` from `R/pk_fit_multiscale.R` to `R/utils.R`, and replace occupancy's inline loop (`R/pk_fit_occupancy.R:178-188`) with `check_terms(psi, "psi"); check_terms(p, "p")`.
 - [ ] Mutation rows: `offset-accepted` and `bar-accepted` re-pointed at the helper in `R/utils.R` (tests `utils|pk_fit_occupancy|pk_fit_multiscale`); two rows that drop each fit's call. Run the four by id.
 - [ ] The three files' tests and lint. From this commit to Phase 6, nine tests of `test-recovery-bundle.R` fail on the digest (five models, the samples bundle, both overlap bundles, the richness range): expected, and not repaired before the runs.
 
