@@ -1,13 +1,16 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing 2026-11-25 (#26) · **Issues:** #2, #26 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25) · **Issues:** #2, #26, #25 · **Produced
 by:** the reading scripts in peeking at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
 `pk_records_fdis()` and `data-raw/records_fdis_compare.R` (log
-`data-raw/logs/records_fdis_compare/20261125_i26_*`) · **Status:** columns settled at #2's plan
-gate (owner, 2026-11-16). Electrofishing is read by `pk_records_fdis()`; the other mappings are
-on paper until each reader's issue confirms or corrects them.
+`data-raw/logs/records_fdis_compare/20261125_i26_*`); for Wildlife Insights, the reader
+`pk_records_wi()` and `data-raw/records_wi_compare.R` (logs
+`data-raw/logs/records_wi_compare/20261125_i25_*`) · **Status:** columns settled at #2's plan
+gate (owner, 2026-11-16). Electrofishing is read by `pk_records_fdis()` and Wildlife Insights
+bundles by `pk_records_wi()`; the other mappings are on paper until each reader's issue
+confirms or corrects them.
 
 ## What a row is
 
@@ -59,21 +62,58 @@ measure or a source's own identifier rides.
 
 ### A Wildlife Insights bundle (cameras)
 
+Read by `pk_records_wi()` (#25) from the platform's public download (`projects.csv`,
+`cameras.csv`, `deployments.csv`, and `images.csv` or `images_0.csv`, `images_1.csv`, ...).
+
 | column | from |
 |---|---|
 | `survey` | the dataset's name, given by the caller |
-| `site` | `deployments.placename`, trimmed; a fuzzed deployment has none and is its own site, keyed by `deployment_id` |
+| `site` | `deployments.placename`, trimmed; a deployment with none (every fuzzed one) is its own site, keyed by `deployment_id` |
 | `visit` | `deployments.deployment_id` |
 | `replicate` | `NA` |
-| `start`, `end` | `deployments.start_date`, `end_date`, read as UTC wall-clock time |
+| `start`, `end` | `deployments.start_date`, `end_date`, read as UTC wall-clock time; an end written at `00:00:00` is a date, read as its last second |
 | `effort`, `effort_unit` | `end` minus `start`, in `day` |
 | `time` | `images.timestamp` |
-| `taxon` | `images.genus` and `species`, or the label where no taxon is given |
-| `detected` | 1 for each image that is not blank; a deployment with no such image keeps one no-taxon row with 0 |
-| `count` | `images.number_of_objects` |
+| `taxon` | `images.genus` and `species` where both are given, otherwise the label (`common_name`) |
+| `detected` | 1 for each taxon and second of an image that is not blank; a deployment with no such row keeps one no-taxon row with 0 |
+| `count` | `images.number_of_objects`, summed over an image's rows and the largest kept across the images of one second |
 
 A camera swapped at one place is two visits at one site. Visits for a history are cut from
-`start` and `end` by a length in days, so a deployment is not itself the repeat.
+`start` and `end` by a length in days, so a deployment is not itself the repeat. The
+deployments come back beside the table (its `deployments` attribute) with their coordinates,
+camera, feature type and event name, for covariates and for grouping visits into units such as
+site-years.
+
+Five rules were set at #25's gate and plan review (owner and plan review, 2026-11-25), each
+from a count on the four bundles held for the first user:
+
+- **An end written at midnight is a date.** Two of the four bundles write every start and end at
+  midnight, and a third every start and two thirds of its ends; the fourth writes real times.
+  Read strictly, every picture on an end date falls outside its deployment.
+- **Pictures outside their deployment are dropped and counted.** In the bundle with real times,
+  5,958 of 53,533 pictures that are not blank fall outside their deployment's times, and 5,759
+  of those are set-up shots. In the largest bundle, 14,637 of 662,273 fall outside once the
+  midnight rule is applied.
+- **One row per taxon and second.** Bursts and images written as several rows (an image's sex
+  and age classes) repeat a taxon at one second: 7,584 rows in one bundle and 53,414 in
+  another, after the drops. `pk_records_check()` refuses such repeats. The count sums
+  `number_of_objects` within an image and keeps the largest across the images of the second.
+  An image is its `image_id`, else its `filename`, since the bundles leave the id empty on
+  thousands of rows.
+- **A picture that names nothing is dropped and counted.** One bundle has 10,756 pictures that
+  are not blank and carry no class, taxon, label or count, all written by the model.
+- **Every other picture that is not blank is a detection,** set-up shots, people and vehicles
+  included, under their labels. Choose the taxon when a history is built.
+
+**Checked against the tables the first user reads now** (`data-raw/records_wi_compare.R`,
+2026-11-25, two bundles, the earlier reader's fixes applied to both sides). There was no
+difference without a cause in any of: the deployments, each deployment's place and first and
+last dates, the blank pictures, the pictures dropped and merged, the number of detections of
+each taxon in each deployment, or the count of a second with one picture. The report counts
+effort in whole dates, so the reader's effort is 0.16 to 1.57 days less a deployment where the
+bundle writes real times, and one second less where it writes dates. Its units (a place by
+year, or by season) are built from the deployments, and that is a history question, not the
+reader's.
 
 ### Electrofishing passes
 

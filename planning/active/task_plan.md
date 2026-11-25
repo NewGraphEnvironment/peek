@@ -75,15 +75,15 @@ Mechanism, decided here (promoted class; the owner can overturn any at the revie
   - drops counted in the checks.
 - [x] The three new files go in `records_readers`.
 - [x] `pk_records_check()` passes on the example bundle (the real bundles: Phase 5, by the plan review).
-- [ ] `research/records.md`, Wildlife Insights section: the midnight rule, the merge rule, the drops and the taxon fallback, with the measurements.
+- [x] `research/records.md`, Wildlife Insights section: the midnight rule, the merge rule, the drops and the taxon fallback, with the measurements.
 
 ## Phase 5: Compare against the current tables (on m4)
-- [ ] `pk_records_check()` passes on both real bundles through the reader.
-- [ ] `data-raw/records_wi_compare.R`, its inputs given as environment variables, as `records_fdis_compare.R` takes them:
+- [x] `pk_records_check()` passes on both real bundles through the reader.
+- [x] `data-raw/records_wi_compare.R`, its inputs given as environment variables, as `records_fdis_compare.R` takes them:
   - it compares the reader's output for Volcán Barva and SIMDeer BC with the tables the owner uses now;
   - it compares deployments, sites, effort days, and detections by deployment and taxon;
   - every difference is counted under a named cause, and the script ends with an error on a difference it has no cause for.
-- [ ] Logs go under `data-raw/logs/records_wi_compare/` as `yyyymmdd_i25_…`, with a README. `research/records.md` explains every difference, and the bar row for readers in `research/public.md` is updated for #25.
+- [x] Logs go under `data-raw/logs/records_wi_compare/` as `yyyymmdd_i25_…`, with a README. `research/records.md` explains every difference, and the bar row for readers in `research/public.md` is updated for #25.
 
 ## Phase 6: Guards shown red, the article, the follow-up
 - [ ] Mutation rows in `data-raw/recovery_mutate.R` for the reader's guards: each stop, the midnight rule, the merge and the drops. Run by id.
