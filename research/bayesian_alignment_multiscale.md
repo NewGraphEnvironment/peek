@@ -4,9 +4,10 @@
 reads; #18 read the pattern it copies, in `research/bayesian_alignment.md`, the pattern file
 below; #49 is the row that should change, #81 the question this read files, and #38 and #40 are
 open beside them · **Produced by:** the code at this file's commit, read line by line; the
-logged run behind `research/recovery.md`'s section on this model; knowledge's `statistics`
-store (md5 `a607e293b0457eb04cbb274c92a50caa` on 2026-11-25), searched to find each passage,
-and each passage then read on its printed page; every quote, page, row and number held by
+logged run behind `research/recovery.md`'s section on this model; each passage found by a
+search of the two books' text by page and then read on its printed page (knowledge's
+`statistics` store, md5 `a607e293b0457eb04cbb274c92a50caa` on 2026-11-25, was searched for the
+first of them, and gives a chapter and no page); every quote, page, row and number held by
 `data-raw/bayesian_alignment_check.R` · **Status:** read complete; one row should change, and
 its issue was open before this read.
 

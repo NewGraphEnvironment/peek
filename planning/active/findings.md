@@ -286,6 +286,14 @@ a stopping rule), to see that it answers. Those gave pages (BDA3 pp. 146, 261, 3
 89; Rethinking pp. 169, 211 and 518) and no row below was added or dropped for them: each is a
 choice the code makes, found in the code.
 
+**How a passage was found, which is not all as the plan asked.** The plan said each passage
+is found in the store and then read on its page. The store was searched once (a statistic the
+model fits exactly) and returned BDA3's chapter 6 with no page. From there each passage was
+located by searching the two PDFs' own text by page, which gives the printed page at once, and
+then read on that page. The store's part in this read is that one search, and the new file's
+header says so (it first said the store was searched for each passage; corrected before the
+branch review).
+
 **The store.** knowledge's `statistics.duckdb` in that repo's main checkout, md5
 `a607e293b0457eb04cbb274c92a50caa` (not the `75f15d9a…` of 2026-11-16), opened read-only with
 verification off, cred 0.8.0, every row `hybrid`. Its rows carry no page, so it locates a
