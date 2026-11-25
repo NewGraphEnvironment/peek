@@ -289,6 +289,91 @@ test_that("the floor in the samples bundle is the rule's answer on its grid, and
   expect_identical(peek:::recovery_rule_multiscale[["detected"]], bundle$floor$choice$floor)
 })
 
+# What sites that share water do to a multi-scale fit is bundled by
+# data-raw/multiscale_shared.R (peek#50). Held as the samples bundle is: to the code by the
+# digest, from a source tree; and, anywhere, to itself: its kinds are its facts', its rule and
+# bar the package's, and each kind's margin and verdict are recomputed from the numbers beside
+# them. It does not hold those numbers: a changed coverage is the digest's to catch, by a run
+# of the script.
+test_that("the shared-water bundle was built from the multi-scale fit and its script as they are now", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  path <- file.path(root, "inst", "vignette-data", "shared_multiscale.rds")
+  expect_true(file.exists(path))
+  skip_if_not(file.exists(path), "no bundle in the source tree")
+  bundle <- readRDS(path)
+  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+  script <- file.path(root, "data-raw", "multiscale_shared.R")
+  expect_identical(peek:::recovery_code_digest("multiscale", root, script = script), bundle$digest)
+})
+
+test_that("the shared-water bundle's kinds are its facts', and its margins and verdicts are of its numbers", {
+  path <- system.file("vignette-data", "shared_multiscale.rds", package = "peek")
+  skip_if(!nzchar(path), "no bundle installed")
+  bundle <- readRDS(path)
+  expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
+  expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
+  expect_named(bundle$built$machine, names(peek:::recovery_machine()))
+  rule <- peek:::recovery_rule_multiscale
+  bar <- peek:::recovery_bar
+  expect_identical(bundle$rule, rule)
+  expect_identical(bundle$bar, bar)
+  k <- bundle$kinds
+  f <- bundle$facts
+  expect_named(f, c("pairs", "samples", "replicates", "psi", "theta", "p", "correlations", "carries"))
+  # a kind for each correlation with no carried DNA, then one for each share carried with
+  # independent states; the first is the control, with neither
+  expect_identical(k$correlation, c(f$correlations, rep(0, length(f$carries))))
+  expect_identical(k$carry, c(rep(0, length(f$correlations)), f$carries))
+  expect_identical(f$correlations[1], 0)
+  expect_true(all(f$carries > 0))
+  expect_false(anyNA(k))
+  expect_true(all(k$n == bundle$built$reps))
+  expect_gte(bundle$built$reps, 10000)
+  expect_true(all(k$errors == 0))
+  # the survey every kind varies is inside the rule for a standard design
+  shows <- 1 - (1 - f$p)^f$replicates
+  expect_true(
+    2 * f$pairs >= rule[["sites"]] && f$psi >= rule[["psi_low"]] && f$psi <= rule[["psi_high"]] &&
+      f$theta >= rule[["theta_low"]] && f$theta <= rule[["theta_high"]] &&
+      1 - (1 - f$theta * shows)^f$samples >= rule[["detected"]] && shows >= rule[["sample_detected"]] &&
+      f$samples >= 2
+  )
+  # each estimate's bias is its mean less the value the surveys were drawn from
+  expect_equal(k$psi_mean - f$psi, k$psi_bias)
+  expect_equal(k$theta_mean - f$theta, k$theta_bias)
+  expect_equal(k$p_mean - f$p, k$p_bias)
+  expect_equal(k$site_mean - k$site_truth, k$site_bias)
+  # the margin is the least distance of a number the verdict reads from its line, in that
+  # number's Monte Carlo errors, coverage included, and a kind meets exactly where it is positive
+  line <- bar[["bias"]]
+  least <- bar[["coverage"]]
+  share <- function(x) sqrt(x * (1 - x) / bundle$built$reps)
+  distances <- cbind(
+    psi_bias = (line - abs(k$psi_bias)) / k$psi_mcse,
+    theta_bias = (line - abs(k$theta_bias)) / k$theta_mcse,
+    p_bias = (line - abs(k$p_bias)) / k$p_mcse,
+    psi_coverage = (k$psi_coverage - least) / share(k$psi_coverage),
+    theta_coverage = (k$theta_coverage - least) / share(k$theta_coverage),
+    p_coverage = (k$p_coverage - least) / share(k$p_coverage),
+    site_bias = (line - abs(k$site_bias)) / k$site_mcse,
+    site_calibration = (line - abs(k$site_calibration)) / k$site_calibration_mcse,
+    site_coverage = (k$site_coverage - least) / k$site_coverage_mcse,
+    sample_bias = (line - abs(k$sample_bias)) / k$sample_mcse,
+    sample_calibration = (line - abs(k$sample_calibration)) / k$sample_calibration_mcse,
+    sample_coverage = (k$sample_coverage - least) / k$sample_coverage_mcse
+  )
+  expect_equal(k$margin, apply(distances, 1, min))
+  expect_identical(k$nearest, colnames(distances)[apply(distances, 1, which.min)])
+  expect_identical(k$meets, k$estimates_meet & k$states_meet)
+  expect_identical(k$meets, k$margin > 0)
+  # the control meets what a standard design is held to: the draw the kinds share is sound
+  expect_true(k$meets[1])
+  # a site with a positive that did not hold the species needs carried DNA
+  expect_identical(k$false_presence[k$carry == 0], rep(0, length(f$correlations)))
+  expect_true(all(k$false_presence[k$carry > 0] > 0))
+})
+
 # The smoothing of the overlap estimator, and the detections floor of its rule, were chosen by
 # data-raw/overlap_smoothing.R (peek#13). The first test holds its bundle to the code, by the
 # digest, where the tests run from a source tree. The second holds what the bundle says of
