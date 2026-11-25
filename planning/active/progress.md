@@ -68,4 +68,4 @@ mandate; the merge stays with me.
 
 ## Phase 5, 2026-11-25 (in progress)
 - Round 1, two reviewers: six fragile findings, fixed in `61d8391`.
-
+- Round 2, one reviewer at `80ee742`: three fragile findings (a test asserting how far an ill-conditioned search stops short, which read the machine's matrix product; a test file's header; two sentences of a log README, one of them inside round 1's fix). Fixed in the next commit, with the class of the last enumerated: every sentence saying which run a bundle is from, 4 READMEs, of which three come due when the logged runs are made again.

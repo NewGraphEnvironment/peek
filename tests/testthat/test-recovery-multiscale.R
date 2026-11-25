@@ -1,9 +1,12 @@
 # Does pk_fit_multiscale() recover the values a survey was simulated from? Each design is run
 # live, 1,000 seeded surveys, on every check. The designs, the rule that makes one standard
 # and what each must show were fixed in peek#11's plan (under planning/archive/) before these
-# results existed; the numbers the hard cases assert are from the first run of them
-# (2026-11-18), each several Monte Carlo standard errors inside what is asserted.
-# research/recovery.md has the 2,000-replicate run.
+# results existed, but for one number of the rule: its floor on site detection, first 0.8, was
+# chosen on a grid measured later, by a rule written before that grid was run (peek#49;
+# tests/testthat/test-recovery-multiscale-designs.R has that rule's tests). It put one design,
+# `long_weak`, outside the rule. The numbers the hard cases assert are from the first run of
+# them (2026-11-18; `long_weak`'s from 2026-11-25), each several Monte Carlo standard errors
+# inside what is asserted. research/recovery.md has the 2,000-replicate run.
 #
 # These take about five minutes. They are skipped on CRAN and run everywhere else, CI
 # included.
@@ -20,6 +23,8 @@ hard <- c("long_weak", "one_sample", "theta_high", "low_p")
 test_that("the designs are the ones the plan fixed, each marked standard or hard", {
   d <- peek:::recovery_designs("multiscale")
   expect_setequal(names(d), c(standard, hard))
+  # which is standard and which hard is the rule's verdict on each, read in the next test:
+  # `long_weak` was standard until the rule's floor on site detection rose (peek#49)
   kind <- vapply(d, function(x) x$kind, "")
   expect_identical(sort(names(kind)[kind == "standard"]), sort(standard))
   expect_identical(sort(names(kind)[kind == "hard"]), sort(hard))

@@ -71,6 +71,7 @@ Each is a detail a gate decision left open, settled here with one line of why. T
 ## Phase 6: the logged runs (this Mac, each in its own clone, after the code is committed)
 - [ ] Side by side: `recovery_run.R` for the five models, `multiscale_samples.R`, `multiscale_shared.R`, `overlap_smoothing.R`, `overlap_interval.R`, `richness_range.R`; then `recovery_run-merge.R` and `recovery_tables.R`. Logs named `i68`.
 - [ ] Hold what must not move: occupancy, removal, overlap and richness and the two overlap bundles and the richness range equal their bundles in every number; the seven multi-scale designs with no covariate equal theirs; only `theta_covariate`, the samples kinds added and a reclassified design's `kind` differ. The samples bundle's choice is the floor applied in Phase 3, or the rule is followed again and the owner told.
+- [ ] Each log directory's README gets a line for its new log, and any sentence there saying which run a bundle is from is made true again (round 2 found two in `multiscale_samples`; `overlap_smoothing`, `overlap_interval` and `richness_range` each name #14's run).
 - [ ] Commit the bundles, CSVs and logs. The whole suite passes.
 
 ## Phase 7: the mutation table

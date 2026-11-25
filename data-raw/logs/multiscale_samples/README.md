@@ -29,9 +29,10 @@ site detection was chosen on.
   ran at, the machine, and every number `research/recovery.md` states from it. They are
   evidence, not leftovers.
 
-`20261121_` is the run the bundle is from, made again because the model's sources changed
-(peek#21's `gof_skip`): its table is the one `20261120_04_` printed, which `research/recovery.md`
-cites. `_03_` is the same
+`20261121_` is the run made again because the model's sources changed (peek#21's `gof_skip`):
+its table is the one `20261120_04_` printed. Which run the bundle is from is in the bundle
+itself (`built$commit`, `built$date`): it is rebuilt after every change to the model's sources
+or the script, so no line here names it. `_03_` is the same
 surveys without the margin of each verdict from its line. The two before that
 are the script before it used the harness: its own tally of occupancy alone, with 2,000
 surveys for the kinds where few samples carry the DNA. They are kept because they put one
@@ -49,5 +50,5 @@ peek#14's branch, which edits a file every model's recovery code rests on (`R/re
 `20261125_i68_multiscale_samples_occupancy.txt` is the run the floor was chosen on (peek#49,
 on peek#68's branch at `8429ed8`, with the rule's floor still 0.8). With two samples a site no
 value of the grid qualifies, so the rule gives its fallback, 0.96; read on three samples a
-site it gives 0.93. The bundle is from a later run, made after the floor was applied, since
-the rule is part of the code the bundle is held to.
+site it gives 0.93. The bundle is not from this run: the rule is part of the code the bundle
+is held to, so the script is run again once the floor is applied.

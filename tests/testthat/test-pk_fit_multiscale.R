@@ -582,8 +582,10 @@ test_that("the form a design is searched on has orthogonal columns of mean squar
 
 test_that("a polynomial of a covariate far from zero is fitted as poly() of it is", {
   # x near 30 and its square move together. Searched on the design as written, the search
-  # stopped short of the top in these two surveys, by 0.24 and 0.35 in log-likelihood from one
-  # start or the other, and the fit failed its Hessian check with no standard errors (#40).
+  # stops short of the top in these two surveys, and the fit failed its Hessian check with no
+  # standard errors (#40). How far short is not asserted: it turns on the last bits of a
+  # matrix product, 0.47 and 0.56 from the worse start on the machine this was written on and
+  # 0.47 and 0.08 on the same machine with R's own matrix product.
   for (seed in c(30, 71)) {
     set.seed(seed)
     x <- stats::rnorm(150, 30, 1)
@@ -595,13 +597,7 @@ test_that("a polynomial of a covariate far from zero is fitted as poly() of it i
     d_poly <- peek:::multiscale_data(y, ~ poly(x, 2), ~1, ~1, site, NULL, NULL)
     top <- -search_written(d_poly)$value
     expect_lt(abs(raw$loglik - top), 1e-6)
-    # which the search on the design as written does not reach
     d_raw <- peek:::multiscale_data(y, ~ x + I(x^2), ~1, ~1, site, NULL, NULL)
-    short <- -vapply(
-      list(rep(0, 5), peek:::multiscale_start(d_raw, peek:::multiscale_layout(d_raw$y))),
-      function(start) search_written(d_raw, start)$value, numeric(1)
-    )
-    expect_gt(top - min(short), 0.2)
     # every check of the search passes, and every coefficient has a standard error
     checks <- raw$diagnostics
     expect_identical(checks$pass[checks$check %in% c("optimiser", "hessian", "standard_errors")], rep(TRUE, 3))
