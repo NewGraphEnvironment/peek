@@ -628,11 +628,12 @@ fixes:
   97 is on p-hacking.
 - A line of the enumeration said a list is one entry, after round 4's fix.
 
-**These two sentences were reworded at rounds 3, 4 and 5 and found short of a page each
-time.** `planning.md` and this repo's notes from #67 both say what that calls for: cut the
+**Each row's sentence was reworded and then found short of a page again** (`no_false_positive`
+twice, `bar_refuses` once; `review-enumeration.md` has each step from `git log`; this line
+first said rounds 3, 4 and 5 for both, which round 6 read against the commits). `planning.md` and this repo's notes from #67 both say what that calls for: cut the
 claim back to what was run, and point at the one place that holds the list. Both rows now say
 what the code does and that their verdict is #18's; the limits say nothing of a false
-detection; and #83 lists every passage, each quotation found on its page by a script before
+detection; and #83 lists the passages found, each quotation found on its page by a script before
 filing (17 of 17 phrases; BDA3 p. 150's sentence read by eye), and asks the owner whether
 either verdict changes. The pattern file is back to 118 page citations over 15 and 24 pages,
 and the new file to 57 over 13 and 15.
@@ -641,10 +642,40 @@ and the new file to 57 over 13 and 15.
 sentence the branch wrote or changed, 250 entries, all 241 of its second form run by round 4
 and the 23 that changed after it by round 5. What round 5's fixes changed has had no fresh
 reader, and is deletions, two sentences that point at #83, and the enumeration's own text.
-Eight agents so far: the plan review, two reviewers in each of rounds 1 and 2, one in each
-of rounds 3, 4 and 5, which is past the working bound of about five a task. Round 6 reads
+Eight agents to that point: the plan review, two reviewers in each of rounds 1 and 2, one in
+each of rounds 3, 4 and 5, which is past the working bound of about five a task. Round 6 read
 this last fix, since the rule is to go on while a round finds a defect inside the fix before
 it, and round 5 did.
+
+## Phase 4: round 6, and the stop (2026-11-25)
+
+One fresh reviewer at `6f04e8b`, spawned 18:17 UTC and back at 18:29, held to what round 5's
+fixes changed and to #83's body (`review-round6.md`). The check passed in its clone; #83's
+eleven quotations are on their pages word for word; the set regenerates byte for byte; and
+"carry that verdict from #18" is true at #18's own commits. Six findings, all fragile, all
+inside round 5's fix, and **none in a sentence that says what a book has or lacks, or what the
+code or a measurement does**:
+
+- four statements about the review itself, written from the round before's report and not
+  from `git`: how often each row's sentence was reworded (said as three rounds for both; it
+  was twice for one and once for the other), that the findings fell in number (they did not:
+  17, 13, 6, 6, 3, 6), that #83 lists every passage (it lacked Rethinking p. 319, which round
+  5's own file names), and that BDA3 p. 150 "is the row's page since #18" (the row cites no
+  page now);
+- one sentence of the pattern file's prose that gave `no_false_positive`'s verdict flat, where
+  the row beside it says #83 asks it again;
+- the pattern file's header, which did not name #83.
+
+All six are fixed, the narration by taking it from `git log` and from each round's file, and
+by cutting the trend. The commit message of `6f04e8b` carries the first of them and cannot be
+changed: it says three readers in a row found a page against "a sentence", which is true of
+one row's and not of the other's.
+
+**The loop is stopped here by decision, with no clean round**, and
+`review-enumeration.md`, "How the loop ended", says what that rests on and what has had no
+fresh reader. Nine agents: the plan review, two reviewers in each of rounds 1 and 2, and one
+in each of rounds 3 to 6. Whether a seventh round is wanted is put to the owner in the pull
+request, with #83's two verdicts.
 
 ## Errors Encountered
 

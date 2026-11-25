@@ -59,7 +59,7 @@ again with words of its own, and its findings are in the last column.
 
 | sentence | where | searched for | what the books have |
 |---|---|---|---|
-| neither book teaches occupancy at two scales | multi-scale, "In brief" and its limits; `visits_independent` follows from it | multi-scale, multiscale, environmental DNA, eDNA, occupancy | Rethinking names occupancy models (pp. 249, 499, and its index); BDA3's one multiscale is of Gaussian processes (p. 502). Holds |
+| neither book teaches occupancy at two scales | multi-scale, "In brief" and its limits; `visits_independent` follows from it | multi-scale, multiscale, environmental DNA, eDNA, occupancy | Rethinking names occupancy models (pp. 249 and 499, with a bibliography entry on p. 578 and its index); BDA3's one multiscale is of Gaussian processes (p. 502). Holds |
 | neither book teaches occupancy models beyond their name, closure, the parametric bootstrap or c-hat | pattern, "In brief", the part on what is not detected, `gof_refit`, `gof_chat`, `closure_case`, the limits | occupancy; closure, closed population; parametric bootstrap; c-hat, overdispersion factor, variance inflation | the two namings above; BDA3 p. 96 names the bootstrap; nothing for the others. Holds |
 | neither book says anything about an optimiser's convergence code | pattern, the part on the optimiser, `optimiser_code` | convergence code, return code, exit code, convergence flag | nothing. Holds |
 | the eigenvalue's limit, and the cuts of the checks, are numbers neither book sets | pattern, `hessian_limit`, `diag_pass_fail` | eigenvalue; round 4 its own words | BDA3 p. 318, of a prior's eigenvalues. Holds |
@@ -67,17 +67,26 @@ again with words of its own, and its findings are in the last column.
 | counting the data among the simulated surveys is not on BDA3 p. 146 | pattern, `gof_p_value` | the page, read | holds (round 4) |
 | how a log records a check not run is not a question either book takes up | pattern, `recovery_gof_off` | round 4's words | holds |
 
-Three sentences were negatives and are in neither file now, having failed. The search's
-limits are "the fit's own" (it was "numbers neither book sets", and BDA3 p. 465 sets a
-tolerance). And two rows of the pattern file, `no_false_positive` and `bar_refuses`, with the
-new file's row of the first name, say what the code does and that their verdict is #18's:
-each had a sentence on what the books lack, three rounds reworded it, and each rewording was
-found short of a passage (round 3: Rethinking p. 49; round 4: BDA3 pp. 245 and 16 to 19, and
-Rethinking p. 555; round 5: Rethinking pp. 8 to 9, 521, 554 and 97). A sentence that three
-readers in a row find a page against is not one more rewording from true. So the rows claim
-nothing of the books, the passages are listed once, in #83, each quotation there found on its
-page by a script before the issue was filed, and whether either verdict changes is asked of
-the owner there.
+Three sentences on what the books lack are gone, having failed. The search's limits are "the
+fit's own" (it was "numbers neither book sets", and BDA3 p. 465 sets a tolerance). And two
+rows of the pattern file, `no_false_positive` and `bar_refuses`, with the new file's row of
+the first name, say what the code does and that their verdict is #18's. What became of each
+row's sentence, from `git log -p` on the file:
+
+- `no_false_positive` stood as on `main` through round 3 ("neither book treats a false
+  detection"). This enumeration's own search after round 3 found Rethinking p. 49 against it
+  and it was reworded (`d302151`). Round 4 found BDA3 pp. 245 and 16 to 19 against the
+  rewording, and it was reworded again (`776cf30`). Round 5 found Rethinking pp. 8 to 9, 521
+  and 554 against that, and it was cut (`6f04e8b`).
+- `bar_refuses` stood as on `main` through round 3 ("Neither book sets such a rule"). Round 4
+  found Rethinking p. 555 nearer than the page it cited, and it was reworded (`776cf30`). Round
+  5 found p. 555's own next paragraph and p. 97 against the rewording, and it was cut
+  (`6f04e8b`).
+
+Each row's rewording was found short of a page again, so the sentences are deleted and not
+reworded once more. The verdict cells stand as #18 left them, the one sentence of the prose
+that states the first row's verdict says whose it is and that #83 asks it again, and #83 lists
+the passages found, each quotation there found on its page by a script before filing.
 
 | # | where | sentence | rests on |
 |---|---|---|---|
@@ -255,7 +264,7 @@ the owner there.
 | 172 | pattern | Its value is one line of arithmetic on the fitted values, and the logit of that value is linear in the fitted logits and logs, which is why a Wald ... | the file before, the same two clauses in another order |
 | 173 | pattern | With one occupancy for all sites that the search ran to 1, the value is nearly 1 at every site. | the file before, word for word |
 | 174 | pattern | With one occupancy for all sites the mean of the states over sites is the estimate again, so the share of surveyed sites occupied would be a new nu... | the file before |
-| 175 | pattern | Neither book teaches occupancy models beyond naming them, and the model's other two assumptions, nothing detected where the species is absent and v... | the file before; the two rows named |
+| 175 | pattern | Neither book teaches occupancy models beyond naming them, and the model's other two assumptions, nothing detected where the species is absent and v... | the two rows' verdict cells, which are #18's; the sentence says so of `no_false_positive` since round 6, which found it stating the verdict flat while #83 asks it again |
 | 176 | pattern | *Where it stands.* No prior **differs by design** (`likelihood_no_prior`): peek is maximum likelihood on purpose (owner, 2026-11-16, #18). | `likelihood_no_prior` |
 | 177 | pattern | The boundary check is **aligned** (`boundary_limit`): it is the right flag for an estimate the book calls meaningless. | the file before, word for word |
 | 178 | pattern | What a weak penalty does to the hard designs was measured as that, and not made a change (below): a penalty moves every fit, so it would end an ord... | #23; the file before said nobody had measured it, which its own later section contradicted |
@@ -288,14 +297,14 @@ the owner there.
 | 205 | pattern `estimate_at_mean` | With covariates the `estimates` row is the mean of the fitted logits carried back to a probability: for a factor a value no visit has, and not the ... | the file before: the row and the deleted sentence joined |
 | 206 | pattern `gof_keeps_missing` | The check is not run where no site was visited after its first detection and some site had an occasion left, and its row and its documentation say ... | the file before, 'Since #21' moved to the end |
 | 207 | pattern `bar_errors_left_out` | The logged run writes nothing if a standard design has one, and the tests assert none there, so the selection never reaches a design held to the ba... | the file before, 'Changed by #22' shortened |
-| 208 | pattern `bar_refuses` | The verdict is #18's, and whether it stands with the passages found since is #83. | #83; the verdict is as on `main`. The sentence about the books that stood here was reworded at rounds 3 and 4 and found short each time, and is cut |
+| 208 | pattern `bar_refuses` | The verdict is #18's, and whether it stands with the passages found since is #83. | #83; the verdict cell is as on `main`. The sentence on the books that stood here is cut: the section on negatives above this table has what became of each row's |
 | 209 | pattern `recovery_gof_off` | How a log records a check not run is not a question either book takes up (#22). | the file before, 'Changed by #22' shortened |
 | 210 | pattern `state_summed_out` | The likelihood is the wrapped package's, with the state summed out; in peek's own code the mixture is in the expected counts of the goodness-of-fit... | the file before's prose, written into the row at round 1; `R/pk_fit_occupancy.R:494` is in the statistic |
 | 211 | pattern `state_summed_out` | A history with no detection is absent or missed: a mixture (Rethinking ch. 12, p. 376), named for this case (Rethinking ch. 15, p. 499), with one u... | the file before; its new first clause is of line 494, read at rounds 1 and 2 |
 | 212 | pattern `no_site_state` | Its interval is a Wald interval on the logit, from every coefficient; a site with no detection has none where the boundary check flags the estimate... | the file before, and 'where the fit has no covariance' from its prose |
 | 213 | pattern `no_site_state` | Recovery holds it on every design against the same formula at the simulated values and against the states the simulator drew (#20). | the file before, 'Changed by #20' shortened |
 | 214 | pattern `no_false_positive` | The model's assumption. | `?pk_fit_occupancy` |
-| 215 | pattern `no_false_positive` | The verdict is #18's, and whether it stands with the passages found since is #83. | #83; the verdict is as on `main`. The sentence about the books that stood here was reworded at rounds 3 and 4 and found short each time, and is cut |
+| 215 | pattern `no_false_positive` | The verdict is #18's, and whether it stands with the passages found since is #83. | #83; the verdict cell is as on `main`. The sentence on the books that stood here is cut: the section on negatives above this table has what became of each row's |
 | 216 | pattern `closure_case` | Closure broken on purpose: occupancy +0.273 against occupancy at a visit, with the interval holding it in 0.029 of fits; 0.1175 of fits flagged, an... | the file before: the row and the deleted sentence joined; each number a cell of the CSVs |
 | 217 | pattern `heterogeneity_case` | The goodness-of-fit check's power is measured on four scenarios, 200 surveys each: 0.040 rejected where the model holds, 0.545 and 1.000 where dete... | the file before; `research/recovery_gof.csv`: 200 in each of occupancy's rows |
 | 218 | pattern `falling_p_case` | Detection that falls by pass, fitted with one value, biases occupancy +0.057; a value for each pass brings every quantity inside the bar: a failure... | the file before's prose; all four rows of `falling_p_by_pass` meet the bar (round 1's reader) |
@@ -314,7 +323,7 @@ the owner there.
 | 231 | pattern | Activity overlap: not yet read (#56). | #56, open |
 | 232 | pattern | Richness and sample coverage: not yet read (#80). | #80, open |
 | 233 | pattern | The bodies of #11, #12, #13 and #14 hold what this review said to each model before it was built. | each body read 2026-11-25; round 1's reader read them again |
-| 234 | pattern | Occupancy models beyond their name, closure, independence of visits, the parametric bootstrap and c-hat are not in the two books. | the table of negatives below; as on `main` but for beyond their name and a false detection, which is no longer in the list |
+| 234 | pattern | Occupancy models beyond their name, closure, independence of visits, the parametric bootstrap and c-hat are not in the two books. | the table of negatives above this one; as on `main` but for beyond their name and a false detection, which is no longer in the list |
 | 235 | pattern | The rows `no_false_positive` and `bar_refuses` carry that verdict from #18 too, and #83 asks it of each again, with the passages a later search of ... | both rows' verdict cells; #83 |
 | 236 | pattern | The prose above the table cites no line of code: a row's is the only one, and the check holds it. | the same script |
 | 237 | pattern | It covers occupancy: each other model's read is its own file ("The models", above). | `models` |
@@ -355,15 +364,48 @@ that said a false positive is in the books "only as a test's or a record match's
 and the two rows' sentences on the books with them (above); and this file said a list is one
 entry after the lister had stopped making it one.
 
+Round 6, which read only what round 5's fixes changed: the pattern file's header names #83,
+and its one sentence of prose that gives `no_false_positive`'s verdict says the verdict is
+#18's and that #83 asks it again. The rest of what it found was in this file and in #83.
+
 ## How the loop ended
 
-Five rounds. Each of rounds 2 to 5 found defects inside the fix before it, in falling number
-and narrowing place: 8 of 13, then 4 of 6 with the first enumeration broken, then 2 of 6 with
-every entry of the second run and 234 of 241 holding, then 3 of 3, all in two rows' sentences
-about what the books lack and in one stale line here. Those sentences are deleted, not
-reworded, and what replaced them is checked by script (the quotations of #83 on their pages)
-and by the check (both files' rows, pages and pins). The last commit's own changes have had no
-fresh reader: they are deletions, two sentences that point at #83, and this file.
+Six rounds. The findings of each, counted from its files (`grep -c '^- \*\*\['` over
+`review-round<n>.md` and `review-round<n>b.md`):
+
+| round | findings | where the round looked |
+|---|---:|---|
+| 1 | 17 | the whole branch, two reviewers |
+| 2 | 13 | the whole branch, two reviewers |
+| 3 | 6 | the whole branch, and the first enumeration |
+| 4 | 6 | every entry of the second enumeration, 241 |
+| 5 | 3 | what round 4's fixes changed |
+| 6 | 6 | what round 5's fixes changed, and #83 |
+
+Each of rounds 2 to 6 found at least one defect inside the fix before it; each round's file
+says of each finding whether it was.
+
+**No round was clean, and the loop is stopped here by decision, not by a quiet round.** What
+the decision rests on:
+
+- Round 4 ran all 241 entries then in the set against what each names, and rounds 5 and 6 the
+  entries that changed after. Round 6 found no sentence untrue in what either research file
+  says of the code, the books or the measurements. Its six were: four statements in these
+  notes and in #83 about the review itself (how often a sentence was reworded; that findings
+  fell in number; that #83 listed every passage; what a row cited "since #18"), one sentence
+  of the pattern file that stated a verdict without saying #83 asks it again, and the pattern
+  file's header, which did not name #83.
+- The scripts were last found wanting at round 2. Round 3 planted a disagreement in five of
+  the pairs the table below says the check holds, and each failed as it should. Rounds 4 to
+  6 did not read the scripts, which have changed since round 2 only in the two pinned counts
+  of page citations.
+- What round 6's fixes changed has had no fresh reader. It is: three clauses in the pattern
+  file and one in the new file's header, each naming #83 or #18; four sentences of #83; and
+  this section and the paragraph on the two rows above, which are now taken from `git log`
+  and from each round's file, not from memory of them.
+
+A seventh reader would be reading the review's account of itself. That is the owner's to ask
+for; the pull request says so.
 
 ## Every measured number of the multi-scale file, with its source
 

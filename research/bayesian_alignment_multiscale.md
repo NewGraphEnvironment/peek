@@ -2,12 +2,13 @@
 
 **Verified:** 2026-11-25 · **Issues:** #39 (this read), on #69's branch; #11 built what it
 reads; #18 read the pattern it copies, in `research/bayesian_alignment.md`, the pattern file
-below; #49 is the row that should change, #81 and #83 the questions this read files, and #38
-and #40 are open beside them · **Produced by:** the code at this file's commit, read line by
-line; the logged run behind `research/recovery.md`'s section on this model; each passage found
-by a search of the two books' text by page and then read on its printed page (knowledge's
-`statistics` store, md5 `a607e293b0457eb04cbb274c92a50caa` on 2026-11-25, was searched for the
-first of them, and gives a chapter and no page); every quote, page and row held by
+below; #49 is the row that should change, #81 the question this read files, #83 the question
+its branch's review files of two of the pattern's rows, and #38 and #40 are open beside them ·
+**Produced by:** the code at this file's commit, read line by line; the logged run behind
+`research/recovery.md`'s section on this model; each passage found by a search of the two
+books' text by page and then read on its printed page (knowledge's `statistics` store, md5
+`a607e293b0457eb04cbb274c92a50caa` on 2026-11-25, was searched for the first of them, and gives
+a chapter and no page); every quote, page and row held by
 `data-raw/bayesian_alignment_check.R`, and each number written to three or more decimals
 outside a code span held to a cell of the recovery CSVs or to an exception its entry names ·
 **Status:** read complete; one row should change, and its issue was open before this read.

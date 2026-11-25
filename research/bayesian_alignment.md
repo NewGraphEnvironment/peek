@@ -4,7 +4,7 @@
 the file was consolidated (#64); the verdicts are as read on 2026-11-16, and the
 goodness-of-fit rows as read again on 2026-11-18 after #21 · **Issues:** #18 (the review); #3
 built what it reads; #19, #20, #21 and #22 changed the six rows it found should change, and #23
-made the measurement it asked for; #38 and #33 are what is open · **Produced by:** the code at
+made the measurement it asked for; #38, #33 and #83 are what is open · **Produced by:** the code at
 this file's commit, read line by line; knowledge's `statistics` store as it was on 2026-11-16
 (McElreath 2020 and Gelman et al. 2013; md5 `75f15d9af1d6de482b73dc8330343135`, 4 documents,
 6,579 chunks), searched to find each passage; every passage then read on its printed page, and every quote,
@@ -151,7 +151,7 @@ over sites is the estimate again, so the share of surveyed sites occupied would 
 only with covariates or with an interval of its own, and is not reported. Neither book teaches
 occupancy models beyond naming them, and the model's other two assumptions, nothing detected
 where the species is absent and visits independent given the state, are **outside the books**
-(`no_false_positive`, `visits_independent`).
+by #18's read (`no_false_positive`, whose verdict #83 asks again, and `visits_independent`).
 
 ### Can an estimate sit at 0 or 1? (Rethinking ch. 3, 7; BDA3 ch. 13, 16)
 

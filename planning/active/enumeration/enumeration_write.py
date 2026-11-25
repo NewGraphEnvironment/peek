@@ -126,7 +126,6 @@ E = [
  ("Its value is one line of arithmetic on the fitted values", "the file before, the same two clauses in another order"),
  ("With one occupancy for all sites that the search ran to 1", "the file before, word for word"),
  ("With one occupancy for all sites the mean of the states over sites", "the file before"),
- ("Neither book teaches occupancy models beyond naming them, and the model's other two assumptions", "the file before; the two rows named"),
  ("*Where it stands.* No prior **differs by design**", "`likelihood_no_prior`"),
  ("What a weak penalty does to the hard designs was measured as that", "#23; the file before said nobody had measured it, which its own later section contradicted"),
  ("*Where it stands.* **Aligned** (`two_starts`, `start_from_data`, `hessian_limit`", "the five rows named, each aligned; 0.049 as before"),
@@ -231,6 +230,7 @@ E = [
  ("What the boundary check reads is **aligned**", "the file before ('is now aligned')"),
  ("Holding recovery to the parameter a survey was simulated from is **aligned**", "`estimand_parameter`, which has the two pages the sentence had"),
  ("*Where it stands.* The mixture is **aligned** (`state_summed_out`), and so is giving the state back", "the file before"),
+ ("Neither book teaches occupancy models beyond naming them, and the model's other two assumptions", "the two rows' verdict cells, which are #18's; the sentence says so of `no_false_positive` since round 6, which found it stating the verdict flat while #83 asks it again"),
  ("The boundary check is **aligned** (`boundary_limit`)", "the file before, word for word"),
  ("And a simulated survey is given the data's missing visits", "`gof_keeps_missing`; the file before"),
  ("Under a protocol that stops visiting a site after its first detection the fit is sound", "the file before: 0.505 against 0.5, coverage 0.945, 200 surveys"),
@@ -263,12 +263,10 @@ E = [
  ("Richness and sample coverage: not yet read (#80).", "#80, open"),
  # ---- round 5: the two rows say what the code does and point at the question
  ("The verdict is the pattern's row's, and whether it stands with the passages found since is #83.", "#83, which lists each passage with its page; the pattern's row of the same name"),
- ("The verdict is #18's, and whether it stands with the passages found since is #83.", "#83; the verdict is as on `main`. The sentence about the books that stood here was reworded at rounds 3 and 4 and found short each time, and is cut"),
+ ("The verdict is #18's, and whether it stands with the passages found since is #83.", "#83; the verdict cell is as on `main`. The sentence on the books that stood here is cut: the section on negatives above this table has what became of each row's"),
  ("Occupancy at two scales and a species that arrives or leaves between samples are in neither book.", "both books' text searched for multi-scale, eDNA, occupancy, closure and closed population (round 4 searched again)"),
- ("Occupancy models beyond their name, closure, independence of visits, the parametric bootstrap and c-hat are not in the two books.", "the table of negatives below; as on `main` but for beyond their name and a false detection, which is no longer in the list"),
- ("Those rows are `outside the books`.", "as on `main`"),
+ ("Occupancy models beyond their name, closure, independence of visits, the parametric bootstrap and c-hat are not in the two books.", "the table of negatives above this one; as on `main` but for beyond their name and a false detection, which is no longer in the list"),
  ("The rows `no_false_positive` and `bar_refuses` carry that verdict from #18 too", "both rows' verdict cells; #83"),
- ("What the detection literature says of each, and of closure", "`research/references.md`, as on `main`"),
 ]
 used = [0] * len(E)
 out = []
