@@ -22,7 +22,7 @@
 
 - Phase 4: the Elk River comparison, every difference with a cause; the province reads with no
   refusal (`e4de979`, log redone after each review round, last at `619cb58`).
-- Phase 5: knowledge#277 filed for the code table; 15 mutation rows, all noticed by id
+- Phase 5: the code-table issue filed in knowledge; 15 mutation rows, all noticed by id
   (`data-raw/logs/recovery_run/20261125_i26_recovery_mutate_fdis.txt`); boundary, dependency
   survey (knowledge's row deferred to #15, written into its body), NEWS, CLAUDE.md, Get started;
   alignment check PASS.
