@@ -571,8 +571,9 @@ test_that("a file that does not read cleanly as a CSV stops the read", {
     x$images$individual_animal_notes <- "a note"
     x
   }, after = cut), "images.csv could not be read")
-  # a stray quote in an unquoted field, which swallows the rows after it: read.csv's only word
-  # of it is that the final line is incomplete, though the file ends in a newline
+  # a stray quote in an unquoted field of the first lines, which swallows the rows after it:
+  # read.csv's only word of it is that the final line is incomplete, though the file ends in a
+  # newline (further down, it warns of an end of file inside a quoted string)
   stray <- function(d) {
     f <- file.path(d, "images.csv")
     l <- readLines(f)
@@ -582,7 +583,7 @@ test_that("a file that does not read cleanly as a CSV stops the read", {
     writeLines(l, f)
   }
   expect_error(read_wi(function(x) {
-    x$images$filename[x$images$image_id == "i4"] <- "IMGX4.JPG"
+    x$images$filename[x$images$image_id == "i2"] <- "IMGX4.JPG"
     x
   }, after = stray), "images.csv could not be read")
   # a small table with no newline at its end reads
