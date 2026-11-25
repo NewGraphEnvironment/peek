@@ -1,5 +1,6 @@
-bayesian_alignment_mutate 2026-11-25T15:32:53Z
-data-raw/bayesian_alignment_check.R md5 06d264d8b06872ff98657440eb0c9ce9; HEAD 0cf389860355fa3056f5e8ea3373cb829fcb72e9
+bayesian_alignment_mutate 2026-11-25T15:47:28Z
+data-raw/bayesian_alignment_check.R md5 9c5f09fd74b9840185d9fc0d3ab0fc86; HEAD e6b02c75da049c369259a64fd93158ae9234aa9f
+data-raw/bayesian_alignment_check-model.R md5 8ca81be8bd8201da5d819bc93d276374
 data-raw/pages_read.R md5 ae124521988689086f43be832ef6d948
 the working tree is as committed
 as expected | the clean fixture: exit 0; 0 FAIL; PASS
@@ -173,9 +174,10 @@ as expected | a check name its row does not hold [file]: exit 1; 1 FAIL; FAILED:
     FAIL the setting check: hessian is `hessian` in the code, and its row hessian_limit does not hold it
 as expected | an owner for a setting the package does not have [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL `owners` names the setting recovery_bar[width], which the code no longer has
-as expected | a model named that the package does not list [script]: exit 1; 3 FAIL; FAILED: 3 problems
-    FAIL `models` names nomodel, which the package's `recovery_sources` does not list
-    FAIL the package has no `recovery_rule_nomodel`, so a model's rule was not read as settings
+as expected | a model named that has no entry [script]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the model nomodel is in `models` and has no entry in `reviews`
+as expected | a model whose file is not there [file]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL the model occupancy has no file at <tmp>/no_such_file.md
 as expected | a model with no small fit to ask [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the model occupancy has no entry in `tiny_fit`, so the names of its checks were not read
 as expected | a small fit that fails [script]: exit 1; 1 FAIL; FAILED: 1 problems
@@ -224,10 +226,13 @@ as expected | a model whose recovery rule is not named for it [code]: exit 1; 6 
 as expected | the logged run's flags with no model column [code]: exit 1; 2 FAIL; FAILED: 2 problems
     FAIL research/recovery_flags.csv has no `model` or no `check` column, so the logged run's checks were not read
     FAIL `owners` names the setting check: boundary_fitted, which the code no longer has
+as expected | a model the package's list of sources does not name [code]: exit 1; 12 FAIL; FAILED: 12 problems
+    FAIL `models` names occupancy, which the package's `recovery_sources` does not list
+    FAIL choice aic: 0 lines of the models' code match /aic/, where its row was written against 4
 as expected | code that will not load [code]: exit 1; 27 FAIL; FAILED: 27 problems
     FAIL choice aic: 0 lines of the models' code match /aic/, where its row was written against 4
     FAIL choice gof_chat: 0 lines of the models' code match /c.?hat/, where its row was written against 1
-failures the check can report: 58 (54 `bad()` calls and 4 reasons a quote fails); 56 seen red in a case
+failures the check can report: 60 (56 `bad()` calls and 4 reasons a quote fails); 58 seen red in a case
     not seen red: "no page's running head gave a chapter, so no chapter named in a citation was held" (cannot be planted: both books' running heads give a chapter on nearly every page)
     not seen red: "the number ... could not be read" (cannot be planted: the pattern that finds a number only matches text R reads as a number)
-103 defects, 103 failed as expected; ALL AS EXPECTED
+105 defects, 105 failed as expected; ALL AS EXPECTED

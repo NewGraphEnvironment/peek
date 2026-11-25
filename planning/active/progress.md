@@ -42,4 +42,20 @@
   its verdict, and Phase 2's boxes were rewritten for it (`908292c`). #68, #69 and #39 carry
   what it decided. #14's owed box for the richness issue is ticked in its body (#80).
 - Commits: `3d1e699`, `77ffdd3`, `908292c`, the check's log, and this one.
-- Next: Phase 2, the check run once per model's file.
+
+## Phase 2, 2026-11-25
+
+- Completed: the check is two files. `data-raw/bayesian_alignment_check.R` holds each model's
+  settings as one entry of `reviews` and the loop; `data-raw/bayesian_alignment_check-model.R`
+  is the check of one model's file, moved as text. The pinned counts are held for any file;
+  `MD=` needs the one model it stands in for; a run of fewer models writes no log.
+- Measured: occupancy's output equal to Phase 1's log from the first quote to PASS; the
+  planted defects 105 of 105, the numbers stated before the run, and 14 lines of its log
+  different from Phase 1's, each one stated before the run.
+- Two wrong turns, both in `findings.md`: the split dropped the line that reads the file (87
+  failures on the first run), and a line printed after the verdict failed all 105 planted
+  cases. And `diff` is a function in this shell: `/usr/bin/diff` from here on.
+- Left for Phase 3, with their planted cases: a setting owned by a pattern row, and the ids a
+  model's file reuses from the pattern.
+- Commits: `02c2f09`, `b6708e4` and its neighbours, the two logs, and this one.
+- Next: Phase 3, multi-scale occupancy against the two books (#39).

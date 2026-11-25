@@ -109,19 +109,21 @@ names), 16 of removal, 14 of overlap and 13 of richness.
 
 Revised 2026-11-25 by the plan review (`review-plan.md`): its Gaps 1 to 5, 9 and 10, Ordering 1,
 Scope 1 and Acceptance 1 to 3 and 7 each changed a box here. The second model's planted cases
-moved to Phase 3, since a model the check can run has to be one the package lists.
+moved to Phase 3, since a model the check can run has to be one the package lists. The two
+boxes left open here (a setting owned by a pattern row; the ids a file reuses from the
+pattern) are guards only a second model reaches, and are written in Phase 3 with their cases.
 
-- [ ] In `data-raw/bayesian_alignment_check.R`, move occupancy's settings (`md`,
+- [x] In `data-raw/bayesian_alignment_check.R`, move occupancy's settings (`md`,
       `n_quotes`, `n_pages`, `numbers_other`, `choices`, `mentions`, `every`, `owners`,
       `tiny_fit`) into one entry of a named list, and run the body once per model named on
       the command line, every model in `models` by default. The `books` list keeps one
       line a book: `data-raw/references_check.R` reads it
-- [ ] The pinned counts are held for every model's file, whatever it is called: the test
+- [x] The pinned counts are held for every model's file, whatever it is called: the test
       of the file's name on both counts goes (review, Gap 1)
-- [ ] `MD=<file>` stands in for one model's file, and is refused unless exactly one model
+- [x] `MD=<file>` stands in for one model's file, and is refused unless exactly one model
       is named; the runner names `occupancy`. A run with `MD=`, or of fewer models than
       `models` holds, writes no log, and a log's head names the models it ran (Gaps 2, 4)
-- [ ] Per model: its file must exist; the numbers pool is that model's rows of the five
+- [x] Per model: its file must exist; the numbers pool is that model's rows of the five
       CSVs and the pattern model's (Gap 5: a model is read beside occupancy); `mentions`
       counts every file of that model under `R/`, the shared ones included, as it does
       now (Gap 3)
@@ -134,19 +136,19 @@ moved to Phase 3, since a model the check can run has to be one the package list
       model's entry lists them (`pattern = c(...)`), both ways: each listed id is one of
       the pattern's `choices`, and every id the file shares with the pattern is listed
       (Gap 10, Acceptance 7)
-- [ ] The log: one file a run, a block per model headed by its name, one closing PASS or
+- [x] The log: one file a run, a block per model headed by its name, one closing PASS or
       FAILED; `data-raw/log_name.R` unchanged
-- [ ] Shown to move nothing: the planted-defects run on Phase 1's check and on this
+- [x] Shown to move nothing: the planted-defects run on Phase 1's check and on this
       phase's, diffed, gives the same cases with the same FAIL lines, and the check's log
       for occupancy is equal line for line, the head aside. Stated before the run: 103
       cases, as Phase 1's, plus one for each failure this phase adds (Acceptance 1, 2)
-- [ ] In `data-raw/bayesian_alignment_mutate.py`: each substitution into the check's text
+- [x] In `data-raw/bayesian_alignment_mutate.py`: each substitution into the check's text
       asserts one match inside the entry it means; its count of the check's `bad()` calls
       reads every file the check's code is in; a case for each failure this phase adds
       that one model can show (a model with no entry, `MD=` with no model or two). Its
       docstring and the check's header say what is so after this phase (Gap 9,
       Acceptance 3)
-- [ ] `data-raw/logs/bayesian_alignment/README.md`: what a log holds from this date
+- [x] `data-raw/logs/bayesian_alignment/README.md`: what a log holds from this date
 
 ## Phase 3: multi-scale occupancy against the two books (#39)
 

@@ -252,8 +252,32 @@ written: MD= is set" after it, a line the check did not print before. The check 
 again with `MD=` set, and says "no log written" only for a run of fewer models. A run in which
 every case fails the same way is the runner's own guard working: it trusts no exit code alone.
 
+**The run gave the numbers stated:** 105 of 105, 60 failures, 58 seen red, 2 excused, in 2
+minutes 45 seconds, from a tree as committed. Against Phase 1's planted-defects log
+(`ffc6a03`), by `/usr/bin/diff` on everything under each log's head, 14 lines differ and each
+is one of the differences stated before the run: the case that became "a model named that has
+no entry" (3 lines out, 2 in), the two new cases (5 lines in, a case's line and the first two
+of its FAIL lines), and the two closing counts. Every other case has the same line and the
+same first two FAIL lines; a log prints two a case, and the count of each case's FAIL lines is
+on its line.
+
+**The two refusals that end a run before it starts, shown red by hand** (they are `stop()`s,
+which the runner's count of failures leaves out and says so): `MD=<file>` with no model named,
+and with two arguments, each exit 1 with "MD= stands in for one model's file, so name that one
+model"; an argument that is no model, exit 1 with "`nomodel` is not a model in `models`". The
+plan asked for planted cases of the first two; a planted case needs a FAIL line and a verdict,
+which a run that never starts does not print.
+
+**What Phase 2 left for Phase 3:** a setting owned by a pattern row, and the ids a model's
+file reuses from the pattern, are guards only a second model can reach. The runner fails on a
+`bad()` call no case shows red, so each is written with its case, when multi-scale's entry
+exists. And "a run of fewer models than `models` holds writes no log" cannot be shown while
+`models` holds one.
+
 ## Errors Encountered
 
 | Error | Resolution |
 |-------|------------|
 | GitHub answered HTTP 503 twice for #64's comments while the plan was being read | Read again a few minutes later: no comments |
+| `diff` is a shell function in this session (it prints a coloured `git diff`), so `diff a b | grep '^[<>]'` counted 0 lines on two files that differ | `/usr/bin/diff`; the two comparisons made before it was noticed were made again |
+| The planted-defects runner failed all 105 cases after the split: the check printed a line after its verdict | The check is silent after PASS or FAILED with `MD=` set |
