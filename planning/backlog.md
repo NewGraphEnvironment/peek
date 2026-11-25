@@ -30,7 +30,7 @@ moves, and #9 points here.
 
 | move | umbrella | batches | state | lane | waits on | model |
 |---|---|---|---|---|---|---|
-| - [ ] 1 | #66 | 1: the mutation table side by side (1 issue) | open: start here | A | — | opus |
+| - [x] 1 | #66 | 1: the mutation table side by side (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/78 | A | — | opus |
 | - [x] 2 | #67 | 2: the references (3 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/75 | B | — | fable |
 | - [ ] 3 | #68 | 3: multi-scale occupancy and the shared fit code (4 issues) | open | A | 1, 2 | opus |
 | - [ ] 4 | #69 | 4: the models against the two books (4 issues) | open | B | 2 | fable |
@@ -53,7 +53,7 @@ release. #8, going public, stays open until the flip and is last on it. #14 is i
 
 ### 1. The mutation table side by side
 
-- [ ] Carried by move 1, #66
+- [x] Carried by move 1, #66 (merged in https://github.com/NewGraphEnvironment/peek/pull/78)
 
 **Touches:** `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `research/recovery.md`, `CLAUDE.md`
 
