@@ -1,6 +1,6 @@
 # Going public: the bar a release clears first, and the flip
 
-**Verified:** 2026-11-23, at `eac8ed0` on `main`; the richness row on 2026-11-24, at #14's head, the references row the same day, at #67's, and the guard row the same day, at `06c5ff5` (#63) · **Issues:** #8 (the bar and the flip), #9
+**Verified:** 2026-11-23, at `eac8ed0` on `main`; the richness row on 2026-11-24, at #14's head, the references row the same day, at #67's, and the guard row the same day, at `06c5ff5` (#63), with #67's rows at `38da9ef` on 2026-11-25 · **Issues:** #8 (the bar and the flip), #9
 (the umbrella), #60 (the literature check) · **Produced by:** the artifact each row names, and
 the commands in "How the review was made" · **Status:** the bar is not met: three of its ten rows are not met, each waiting on work still open; nothing has been flipped.
 

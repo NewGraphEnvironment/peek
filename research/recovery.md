@@ -474,7 +474,7 @@ its own and each row's tests in an Rscript of their own, as before. The rows exp
 longest start first, priced by what their test files took in the run with no mutation. A row's
 stamp in the log is when it ended, so the stamps are no longer in order and a row's time is
 the seconds printed beside it. Which rows ran beside a row does not change what it finds: at
-#63 a run side by side and a run of `main`'s serial script at one commit were compared row by
+#63 a run side by side and a run of the serial script from `main` at `4d14dbb`, both at `06c5ff5`, were compared row by
 row ("Richness and coverage", "Each guard shown red").
 At `401dad3` on 2026-11-16 all 96 defects were noticed, in 48 minutes
 (`data-raw/logs/recovery_run/20261116_03_recovery_mutate_occupancy.txt`), and 116 of the suite's

@@ -109,7 +109,7 @@ each stamped when it ended, not in order, with its own seconds beside the stamp.
 is those seconds, not the gap between two stamps. `20261124_i63_recovery_mutate_workers4.txt`
 is the whole table at `06c5ff5` that way, on the Apple M4 Max, and
 `20261124_i63_recovery_mutate_serial.txt` is `main`'s serial script at `4d14dbb`, copied out of the tree,
-run on the same commit and machine after it, as the reference: the segment names the workers,
+run at `06c5ff5` on the same machine after it, as the reference: the segment names the workers,
 or `serial`, where a model's log names the model. `data-raw/recovery_mutate-compare.R` holds
 two such logs to the same result in every row, leaving out what only the timing changes;
 it refuses a log that stopped before its closing lines.
