@@ -376,6 +376,21 @@ else. Round 1b said "sampled more than once" of BDA3's exercises; the fix said i
 book without opening Rethinking. The clause "ended at the edge" was changed where the finding
 pointed and left in its third copy. It is the mechanism #69's review named.
 
+## The enumeration (2026-11-26)
+
+`planning/active/review-enumeration.md`, written by `planning/active/enumeration/sentences_list.py`
+(every unit of every line the branch adds to the two research files, the research README and
+`CLAUDE.md`: 166, of them 108 sentences, 14 headings and 34 rows of the removal file) and
+`enumeration_write.py` (what each rests on; it stops unless every unit has an entry and every
+entry is used, and counts what can be counted). Five sentences were tightened while it was
+made, committed before it: the standard error "is the delta method" (it has two parts), "one
+maximum" (at most one), BDA3 p. 90 said of a value and not the true value, "says less than its
+level claims", and "the book's case exactly".
+
+Two stops of the script on its first runs, each its own fault and not the file's: it read
+the units from the commit while five edits were uncommitted, and its count of the chapters a
+section cites did not read a quotation's page.
+
 ## Errors Encountered
 
 | Error | Resolution |
