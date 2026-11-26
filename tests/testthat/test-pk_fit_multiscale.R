@@ -699,8 +699,8 @@ test_that("the search from zero is kept unless the one from the data ends more t
 test_that("where the search from the data ends higher, the fit is that search", {
   # DNA in nearly every sample. From zero the search runs theta to 1 and stops there, without
   # converging; from the data it ends 6.2 higher in log-likelihood, at a theta of 0.98, and
-  # that fit fails no check. (peek#68's first review found the survey: of 600 such, with theta
-  # from 0.9 to 1, the data's start was kept in 46.)
+  # that fit fails no check. (peek#68's first review found the survey; how often the data's
+  # start is kept on such surveys is counted by data-raw/multiscale_starts.R.)
   set.seed(1607)
   y <- pk_sim_multiscale(80, 4, 3, psi = 0.5, theta = 0.997, p = 0.9)
   d <- peek:::multiscale_data(y, ~1, ~1, ~1, NULL, NULL, NULL)

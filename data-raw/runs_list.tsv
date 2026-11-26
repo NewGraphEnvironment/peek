@@ -9,3 +9,4 @@ shared	data-raw/multiscale_shared.R	multiscale_shared	multiscale_shared_pairs	sh
 smoothing	data-raw/overlap_smoothing.R	overlap_smoothing	overlap_smoothing_bias	smoothing_overlap		recovery_smoothing.csv
 interval	data-raw/overlap_interval.R	overlap_interval	overlap_interval_coverage	interval_overlap		recovery_interval.csv
 range	data-raw/richness_range.R	richness_range	richness_range_floor	range_richness		recovery_range.csv recovery_range_theirs.csv
+starts	data-raw/multiscale_starts.R	multiscale_starts	multiscale_starts_scan			

@@ -373,28 +373,35 @@ test_that("the shared-water bundle's kinds are its facts', and its margins and v
   expect_identical(bundle$bar, bar)
   k <- bundle$kinds
   f <- bundle$facts
-  expect_named(f, c("pairs", "samples", "replicates", "psi", "theta", "p", "correlations", "carries"))
-  # a kind for each correlation with no carried DNA, then one for each share carried with
-  # independent states; the first is the control, with neither
-  expect_identical(k$correlation, c(f$correlations, rep(0, length(f$carries))))
-  expect_identical(k$carry, c(rep(0, length(f$correlations)), f$carries))
+  expect_named(f, c("pairs", "replicates", "psi", "p", "correlations", "carries", "designs"))
+  d <- f$designs
+  expect_named(d, c("design", "samples", "theta"))
+  # for each design, in its order, a kind for each correlation with no carried DNA, then one
+  # for each share carried with independent states; the first is the control, with neither
+  each <- length(f$correlations) + length(f$carries)
+  expect_identical(k$design, rep(d$design, each = each))
+  expect_identical(k$samples, rep(d$samples, each = each))
+  expect_identical(k$theta, rep(d$theta, each = each))
+  expect_identical(k$correlation, rep(c(f$correlations, rep(0, length(f$carries))), nrow(d)))
+  expect_identical(k$carry, rep(c(rep(0, length(f$correlations)), f$carries), nrow(d)))
   expect_identical(f$correlations[1], 0)
   expect_true(all(f$carries > 0))
   expect_false(anyNA(k))
   expect_true(all(k$n == bundle$built$reps))
   expect_gte(bundle$built$reps, 10000)
   expect_true(all(k$errors == 0))
-  # the survey every kind varies is inside the rule for a standard design
+  # the survey each design's kinds vary is inside the rule for a standard design
   shows <- 1 - (1 - f$p)^f$replicates
-  expect_true(
-    2 * f$pairs >= rule[["sites"]] && f$psi >= rule[["psi_low"]] && f$psi <= rule[["psi_high"]] &&
-      f$theta >= rule[["theta_low"]] && f$theta <= rule[["theta_high"]] &&
-      1 - (1 - f$theta * shows)^f$samples >= rule[["detected"]] && shows >= rule[["sample_detected"]] &&
-      f$samples >= rule[["samples"]]
+  expect_identical(
+    2 * f$pairs >= rule[["sites"]] & f$psi >= rule[["psi_low"]] & f$psi <= rule[["psi_high"]] &
+      d$theta >= rule[["theta_low"]] & d$theta <= rule[["theta_high"]] &
+      1 - (1 - d$theta * shows)^d$samples >= rule[["detected"]] & shows >= rule[["sample_detected"]] &
+      d$samples >= rule[["samples"]],
+    rep(TRUE, nrow(d))
   )
   # each estimate's bias is its mean less the value the surveys were drawn from
   expect_equal(k$psi_mean - f$psi, k$psi_bias)
-  expect_equal(k$theta_mean - f$theta, k$theta_bias)
+  expect_equal(k$theta_mean - k$theta, k$theta_bias)
   expect_equal(k$p_mean - f$p, k$p_bias)
   expect_equal(k$site_mean - k$site_truth, k$site_bias)
   # the margin is the least distance of a number the verdict reads from its line, in that
@@ -421,10 +428,12 @@ test_that("the shared-water bundle's kinds are its facts', and its margins and v
   expect_identical(k$nearest, colnames(distances)[apply(distances, 1, which.min)])
   expect_identical(k$meets, k$estimates_meet & k$states_meet)
   expect_identical(k$meets, k$margin >= 0)
-  # the control meets what a standard design is held to: the draw the kinds share is sound
-  expect_true(k$meets[1])
+  # each design's control meets what a standard design is held to: the draw its kinds share is sound
+  control <- k$correlation == 0 & k$carry == 0
+  expect_identical(k$design[control], d$design)
+  expect_true(all(k$meets[control]))
   # a site with a positive that did not hold the species needs carried DNA
-  expect_identical(k$false_presence[k$carry == 0], rep(0, length(f$correlations)))
+  expect_identical(k$false_presence[k$carry == 0], rep(0, length(f$correlations) * nrow(d)))
   expect_true(all(k$false_presence[k$carry > 0] > 0))
   # And each kind's surveys were drawn with the dependence it names, which the control cannot
   # see: the correlation between the two states of a pair over every pair drawn, and the
@@ -434,20 +443,22 @@ test_that("the shared-water bundle's kinds are its facts', and its margins and v
   expect_equal(unique(k$drawn_pairs), bundle$built$reps * f$pairs)
   expect_lt(max(abs(k$pair_correlation - k$correlation)), 0.01)
   named <- cbind(
-    upper_with = f$theta, upper_without = 0, lower_own = f$theta, lower_carried = k$carry * f$theta,
-    lower_both = 1 - (1 - f$theta) * (1 - k$carry * f$theta), lower_neither = 0
+    upper_with = k$theta, upper_without = 0, lower_own = k$theta, lower_carried = k$carry * k$theta,
+    lower_both = 1 - (1 - k$theta) * (1 - k$carry * k$theta), lower_neither = 0
   )
   classes <- colnames(named)
   drawn <- as.matrix(k[paste0("held_", classes)])
   samples <- as.matrix(k[paste0("drawn_", classes)])
   dimnames(drawn) <- dimnames(samples) <- list(NULL, classes)
   # every site's samples are in one class
-  expect_equal(unname(rowSums(samples)), rep(bundle$built$reps * 2 * f$pairs * f$samples, nrow(k)))
+  expect_equal(unname(rowSums(samples)), bundle$built$reps * 2 * f$pairs * k$samples)
   # a class with no site (a lower site apart from its upper, where the two always agree) has no share
-  expect_identical(unname(samples[k$correlation == 1, c("lower_own", "lower_carried"), drop = FALSE]), matrix(0, 1, 2))
+  expect_identical(
+    unname(samples[k$correlation == 1, c("lower_own", "lower_carried"), drop = FALSE]), matrix(0, nrow(d), 2)
+  )
   expect_lt(max(abs(drawn - named)[samples > 0]), 0.01)
   expect_identical(unname(drawn[, c("upper_without", "lower_neither"), drop = FALSE]), matrix(0, nrow(k), 2))
-  expect_equal(k$carried, k$held_lower_carried / f$theta)
+  expect_equal(k$carried, k$held_lower_carried / k$theta)
   expect_lt(max(abs(k$carried - k$carry)), 0.01)
 })
 

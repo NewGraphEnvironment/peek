@@ -12,19 +12,25 @@
 # a pair come to share a state, and do the estimates themselves move? And what does DNA
 # carried downstream do, where the states are independent?
 #
-# Every survey is `pairs` pairs of sites with the values below, the balanced recovery design
-# at twice its sites: inside the rule for a standard design, so dependence is the one thing
-# varied. A kind is a line of the table:
+# Every survey is `pairs` pairs of sites with the values below, on one of three designs, each
+# inside the rule for a standard design, so dependence is the one thing varied within a design:
+# `balanced`, the balanced recovery design at twice its sites (5 samples a site, theta 0.6),
+# and, from peek#90, two named at peek#92's gate before their run, near the rule's edges:
+# `fewer`, 3 samples a site and theta 0.65 (a site detection of 0.940), and `rarer`, 9 samples
+# a site and theta 0.3 (0.949). The script stops unless each design's survey is inside the
+# rule. A kind is a design and a line of the table:
+#   design, samples, theta   the design, and its samples a site and theta
 #   correlation   the correlation between the two states of a pair: the lower site takes the
 #                 upper's state with this probability, and its own draw otherwise
 #   carry         DNA carried from an upper site that holds the species into each sample at
 #                 the lower site, as a share of theta: a second source beside the lower site's
 #                 own, so a sample there holds DNA with probability
 #                 1 - (1 - theta * z_lower) * (1 - carry * theta * z_upper)
-# The two are varied one at a time. The kind with neither is the control: its sites are
-# independent and the model holds, and the script stops unless it meets what a standard
-# design is held to, so a fault in the surveys every kind shares cannot read as an effect of
-# dependence. The control cannot see a fault in the dependence itself, so each kind also
+# The two are varied one at a time, on each design. The kind with neither is the design's
+# control: its sites are independent and the model holds, and the script stops unless every
+# design's control meets what a standard design is held to, so a fault in the surveys every
+# kind shares cannot read as an effect of dependence. A design whose control misses is taken
+# out and the script run again without it, never replaced by one chosen after the result. The control cannot see a fault in the dependence itself, so each kind also
 # reports what was drawn, and the script stops unless that is what the kind names:
 #   pair_correlation   the correlation between the two states of a pair, over every pair drawn
 #   held_*, drawn_*    the share of samples that held DNA, and the samples it is of, at each of
@@ -41,7 +47,7 @@
 # `pk_sim_multiscale()`, given each site's state as an occupancy of 0 or 1 and the probability
 # that a sample there holds DNA; the truth it attaches is then set to the values the survey
 # was drawn from. What each number is held against:
-#   psi, theta, p        the values above. Under carried DNA that is the share of sites that
+#   psi, theta, p        the values above and the design's. Under carried DNA that is the share of sites that
 #                        hold the species, not the share where its DNA can be found, which is
 #                        larger: the fit estimates the second and is held here to the first
 #   the site state       at a site with no positive, the probability the model's formula gives
@@ -66,7 +72,7 @@
 #                        coverage is what dependence moves
 #
 # Writes inst/vignette-data/shared_multiscale.rds for the model's article: the table, the
-# values every survey shares, the rule and the bar, the commit, date and machine, and a digest
+# values every survey shares and the designs, the rule and the bar, the commit, date and machine, and a digest
 # of the model's sources and of this script as it is running (`recovery_code_digest()`), which
 # tests/testthat/test-recovery-bundle.R holds it to. Run it again after a change to either.
 #
@@ -78,11 +84,10 @@
 reps <- 10000L
 seed <- 20261125L
 pairs <- 40L
-samples <- 5L
 replicates <- 3L
 psi <- 0.5
-theta <- 0.6
 p <- 0.6
+designs <- data.frame(design = c("balanced", "fewer", "rarer"), samples = c(5L, 3L, 9L), theta = c(0.6, 0.65, 0.3))
 correlations <- c(0, 0.25, 0.5, 0.75, 1)
 carries <- c(0.25, 0.5, 1)
 
@@ -114,20 +119,28 @@ rule <- get("recovery_rule_multiscale", ns)
 cat("rule:", paste(names(rule), rule, collapse = ", "), "\n")
 bar <- get("recovery_bar", ns)
 cat("bar:", paste(names(bar), bar, collapse = ", "), "\n")
-# the survey every kind varies is inside the rule for a standard design
+# the survey each design's kinds vary is inside the rule for a standard design
 shows <- 1 - (1 - p)^replicates
-site_detection <- 1 - (1 - theta * shows)^samples
-in_rule <- 2 * pairs >= rule[["sites"]] && psi >= rule[["psi_low"]] && psi <= rule[["psi_high"]] &&
-  theta >= rule[["theta_low"]] && theta <= rule[["theta_high"]] && site_detection >= rule[["detected"]] &&
-  shows >= rule[["sample_detected"]] && as.numeric(samples >= rule[["samples"]]) >= rule[["resampled"]]
-if (!in_rule) stop("the survey every kind varies is outside the rule for a standard design")
-cat("pairs", pairs, "samples", samples, "replicates", replicates, "psi", psi, "theta", theta, "p", p,
-    "site detection", format(site_detection, digits = 4), "\n\n")
+designs$site_detection <- 1 - (1 - designs$theta * shows)^designs$samples
+designs$in_rule <- 2 * pairs >= rule[["sites"]] & psi >= rule[["psi_low"]] & psi <= rule[["psi_high"]] &
+  designs$theta >= rule[["theta_low"]] & designs$theta <= rule[["theta_high"]] &
+  designs$site_detection >= rule[["detected"]] & shows >= rule[["sample_detected"]] &
+  as.numeric(designs$samples >= rule[["samples"]]) >= rule[["resampled"]]
+cat("pairs", pairs, "replicates", replicates, "psi", psi, "p", p, "\n")
+print(format(designs, digits = 4), row.names = FALSE)
+cat("\n")
+if (!all(designs$in_rule)) {
+  stop("the survey of ", paste(designs$design[!designs$in_rule], collapse = ", "),
+       " is outside the rule for a standard design")
+}
 
-kinds <- c(
-  lapply(correlations, function(x) list(correlation = x, carry = 0)),
-  lapply(carries, function(x) list(correlation = 0, carry = x))
-)
+kinds <- do.call(c, lapply(seq_len(nrow(designs)), function(i) {
+  d <- list(design = designs$design[i], samples = designs$samples[i], theta = designs$theta[i])
+  c(
+    lapply(correlations, function(x) c(d, list(correlation = x, carry = 0))),
+    lapply(carries, function(x) c(d, list(correlation = 0, carry = x)))
+  )
+}))
 
 # One kind of survey, on a worker.
 run_kind <- function(kind, shared) {
@@ -149,7 +162,7 @@ run_kind <- function(kind, shared) {
   states_of <- get("states_multiscale", ns)
   states_survey <- get("states_survey", ns)
   design <- list(
-    kind = "hard", facts = c(kind, shared[c("pairs", "samples", "replicates", "psi", "theta", "p")]),
+    kind = "hard", facts = c(kind, shared[c("pairs", "replicates", "psi", "p")]),
     description = "",
     simulate = function() {
       # the upper site of each pair, then the lower: the upper's state with probability
@@ -162,16 +175,16 @@ run_kind <- function(kind, shared) {
       # the probability that a sample holds DNA: the site's own, and at a lower site what the
       # upper carries down, a second source
       above <- rep(upper, each = 2L) * lower
-      holds <- 1 - (1 - shared$theta * z) * (1 - kind$carry * shared$theta * above)
+      holds <- 1 - (1 - kind$theta * z) * (1 - kind$carry * kind$theta * above)
       y <- peek::pk_sim_multiscale(
-        n_site, shared$samples, shared$replicates, psi = as.numeric(holds > 0), theta = holds, p = shared$p
+        n_site, kind$samples, shared$replicates, psi = as.numeric(holds > 0), theta = holds, p = shared$p
       )
       # the truth, as the values the survey was drawn from: occupancy and theta as the model
       # has them, and whether each site held the species
       truth <- attr(y, "truth")
       stopifnot(identical(truth$z, as.integer(holds > 0)))
       truth$psi <- rep(shared$psi, n_site)
-      truth$theta <- matrix(shared$theta, n_site, shared$samples)
+      truth$theta <- matrix(kind$theta, n_site, kind$samples)
       truth$z <- as.integer(z)
       attr(y, "truth") <- truth
       z_upper <- z[!lower]
@@ -186,7 +199,7 @@ run_kind <- function(kind, shared) {
         lower_neither = which(lower)[z_lower == 0L & z_upper == 0L]
       )
       stopifnot(identical(names(sites), classes), sum(lengths(sites)) == n_site)
-      kept$samples <- kept$samples + lengths(sites) * shared$samples
+      kept$samples <- kept$samples + lengths(sites) * kind$samples
       kept$holding <- kept$holding + vapply(sites, function(i) sum(truth$a[i, ]), numeric(1))
       y
     },
@@ -200,7 +213,7 @@ run_kind <- function(kind, shared) {
       kept$positive <- kept$positive + sum(positive)
       kept$false <- kept$false + sum(positive & attr(sim, "truth")$z == 0L)
       cbind(
-        data.frame(parameter = c("psi", "theta", "p"), truth = c(shared$psi, shared$theta, shared$p)),
+        data.frame(parameter = c("psi", "theta", "p"), truth = c(shared$psi, kind$theta, shared$p)),
         est[c("estimate", "lower", "upper")]
       )
     },
@@ -225,6 +238,7 @@ run_kind <- function(kind, shared) {
     isTRUE(all.equal(mean(state_cover("sample")), state("sample")$coverage))
   )
   out <- data.frame(
+    design = kind$design, samples = kind$samples, theta = kind$theta,
     correlation = kind$correlation, carry = kind$carry, n = by_name("psi")$n, errors = run$errors,
     psi_mean = by_name("psi")$mean, psi_bias = by_name("psi")$bias, psi_mcse = by_name("psi")$mcse,
     psi_coverage = by_name("psi")$coverage, psi_sd = stats::sd(kept$psi), psi_se = mean(kept$se, na.rm = TRUE),
@@ -275,7 +289,7 @@ run_kind <- function(kind, shared) {
   held <- ifelse(kept$samples > 0, kept$holding / pmax(kept$samples, 1), 0)
   out[paste0("held_", classes)] <- as.list(held)
   out[paste0("drawn_", classes)] <- as.list(kept$samples)
-  out$carried <- out$held_lower_carried / shared$theta
+  out$carried <- out$held_lower_carried / kind$theta
   out
 }
 
@@ -285,10 +299,7 @@ shares_expected <- function(carry, theta) {
     lower_both = 1 - (1 - theta) * (1 - carry * theta), lower_neither = 0)
 }
 
-shared <- list(
-  pairs = pairs, samples = samples, replicates = replicates, psi = psi, theta = theta, p = p, reps = reps,
-  seed = seed, bar = bar
-)
+shared <- list(pairs = pairs, replicates = replicates, psi = psi, p = p, reps = reps, seed = seed, bar = bar)
 workers <- parallel::makeCluster(min(length(kinds), max(1L, parallel::detectCores() - 2L)))
 out <- tryCatch({
   root <- getwd()
@@ -308,7 +319,8 @@ stopifnot(
   # a kind meets exactly where no number is outside its line: one on its line meets, as the
   # bar reads it, with a margin of 0 (a coverage of 9,000 fits of 10,000 is such a number)
   identical(out$meets, out$margin >= 0),
-  !anyDuplicated(out[c("correlation", "carry")]), sum(control) == 1,
+  !anyDuplicated(out[c("design", "correlation", "carry")]),
+  identical(as.vector(table(factor(out$design[control], levels = designs$design))), rep(1L, nrow(designs))),
   # with no carried DNA every site with a positive held the species
   all(out$false_presence[out$carry == 0] == 0)
 )
@@ -318,14 +330,14 @@ stopifnot(
 # share's, over the samples of that class; a class with no site, and a share that must be 0,
 # are held exactly.
 stopifnot(psi == 0.5)
-classes <- names(shares_expected(0, theta))
+classes <- names(shares_expected(0, 0.5))
 drawn_off <- do.call(rbind, lapply(seq_len(nrow(out)), function(i) {
-  expected <- shares_expected(out$carry[i], theta)
+  expected <- shares_expected(out$carry[i], out$theta[i])
   n <- unlist(out[i, paste0("drawn_", classes)])
   got <- unlist(out[i, paste0("held_", classes)])
   allowed <- ifelse(n > 0, pmax(1e-9, 6 * sqrt(expected * (1 - expected) / pmax(n, 1))), 1e-9)
   data.frame(
-    correlation = out$correlation[i], carry = out$carry[i],
+    design = out$design[i], correlation = out$correlation[i], carry = out$carry[i],
     what = c("correlation", classes),
     drawn = c(out$pair_correlation[i], got),
     named = c(out$correlation[i], ifelse(n > 0, expected, 0)),
@@ -337,14 +349,16 @@ if (any(drawn_off$off > drawn_off$allowed)) {
   print(drawn_off[drawn_off$off > drawn_off$allowed, ], row.names = FALSE)
   stop("a kind's surveys were not drawn with the correlation or the shares of samples holding DNA it names")
 }
-if (!out$meets[control]) {
-  stop("the control, pairs with independent states and no carried DNA, misses what a standard design is held to")
+if (!all(out$meets[control])) {
+  stop("the control of ", paste(out$design[control][!out$meets[control]], collapse = ", "),
+       ", pairs with independent states and no carried DNA, misses what a standard design is held to: ",
+       "take that design out and run the script again without it")
 }
 bundle <- list(
   kinds = out,
   facts = list(
-    pairs = pairs, samples = samples, replicates = replicates, psi = psi, theta = theta, p = p,
-    correlations = correlations, carries = carries
+    pairs = pairs, replicates = replicates, psi = psi, p = p, correlations = correlations, carries = carries,
+    designs = designs[c("design", "samples", "theta")]
   ),
   rule = rule, bar = bar,
   built = list(commit = commit, date = started, reps = reps, seed = seed, r = R.version.string, machine = machine),
