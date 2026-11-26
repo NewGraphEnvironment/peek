@@ -129,3 +129,18 @@ script, as written, ran to its `finished` line.
 
 `lintr` per file, linter and line against a worktree of `origin/main`, the branch installed in a
 scratch library: the branch added eight long lines, all wrapped; none left.
+
+## Phase 4: the dry run (2026-11-26)
+
+In a scratch clone named `peek` at `4bbd2f8`, `reps` 20 and the samples script's last stop
+taken out there, `each` 3 for the starts script: both reached `finished`, and the samples
+script wrote a bundle with `form` and `range`. The bundle tests against an install of that
+clone found one defect: `in_rule` read by the script and by the test disagreed on the kind at
+0.96 and 60 sites, three samples a site. The script's site detection is a mean over the sites,
+which landed a last bit under 0.96, the value the kind was built at; the test's closed form did
+not. Every kind of the grid, the form (theta solved to 1e-12) and the range is built at a floor,
+so after the rule moves to 0.93 its weakest surveys could read as outside it by rounding. Both
+now read detection at the floor less 1e-9. On the rerun the only failures were the ones the plan
+expects until Phase 6: the digests, `reps >= 10000`, the package's rule against the form's and
+range's answers (a short run's floor is 0.96 by the fallback), and the shared-water bundle,
+which this run does not rebuild.

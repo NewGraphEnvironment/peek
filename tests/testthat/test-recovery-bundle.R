@@ -231,7 +231,7 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   at_least <- function(n) n >= rule[["samples"]]
   expect_equal(k$resampled, (k$several * at_least(first) + (k$sites - k$several) * at_least(rest)) / k$sites)
   in_rule <- k$sites >= rule[["sites"]] & k$psi >= rule[["psi_low"]] & k$psi <= rule[["psi_high"]] &
-    k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & detection >= rule[["detected"]] &
+    k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & detection >= rule[["detected"]] - 1e-9 &
     shows >= rule[["sample_detected"]] & k$resampled >= rule[["resampled"]]
   expect_identical(k$in_rule, in_rule)
   # The verdicts are of the numbers beside them. The margin is the least distance of a number

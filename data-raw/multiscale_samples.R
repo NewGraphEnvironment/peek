@@ -260,9 +260,11 @@ run_kind <- function(kind, shared) {
   )
   out$margin <- min(distances)
   out$nearest <- names(distances)[which.min(distances)]
+  # a kind built at the floor is at it: its detection is a mean over its sites, or a solve to
+  # 1e-12, and can land a last bit under the value it was built for
   out$in_rule <- sites >= rule[["sites"]] && kind$psi >= rule[["psi_low"]] && kind$psi <= rule[["psi_high"]] &&
     kind$theta >= rule[["theta_low"]] && kind$theta <= rule[["theta_high"]] &&
-    out$site_detection >= rule[["detected"]] && shows >= rule[["sample_detected"]] &&
+    out$site_detection >= rule[["detected"]] - 1e-9 && shows >= rule[["sample_detected"]] &&
     out$resampled >= rule[["resampled"]]
   out$meets <- out$estimates_meet && out$states_meet && out$errors == 0
   stopifnot(length(kept$psi) == occupancy$n, nrow(st) == 2)
