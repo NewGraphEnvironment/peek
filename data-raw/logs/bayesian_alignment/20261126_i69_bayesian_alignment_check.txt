@@ -1,0 +1,52 @@
+bayesian_alignment_check 2026-11-26T15:05:59Z
+commit 1bb60dc43c4ab0517f294dee900228faa1d717ba; models occupancy, multiscale
+the working tree is as committed
+R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
+== occupancy: research/bayesian_alignment.md md5 db597f909fdca1a3f1fec406069372b7
+ok   line 75 mcelreath2020StatisticalRethinking p. 44
+ok   line 80 mcelreath2020StatisticalRethinking p. 44
+ok   line 90 gelman_etal2013Bayesiandata p. 412
+ok   line 102 mcelreath2020StatisticalRethinking p. 56
+ok   line 111 gelman_etal2013Bayesiandata p. 202
+ok   line 131 mcelreath2020StatisticalRethinking p. 376
+ok   line 135 mcelreath2020StatisticalRethinking p. 499
+ok   line 140 mcelreath2020StatisticalRethinking p. 517
+ok   line 161 mcelreath2020StatisticalRethinking p. 56
+ok   line 168 gelman_etal2013Bayesiandata p. 313
+ok   line 186 gelman_etal2013Bayesiandata p. 311
+ok   line 188 gelman_etal2013Bayesiandata p. 312
+ok   line 209 gelman_etal2013Bayesiandata p. 150
+ok   line 238 mcelreath2020StatisticalRethinking p. 61
+ok   line 242 gelman_etal2013Bayesiandata p. 270
+ok   line 246 gelman_etal2013Bayesiandata p. 91
+ok   line 252 mcelreath2020StatisticalRethinking p. 61
+ok   line 286 mcelreath2020StatisticalRethinking p. 161
+ok   line 292 mcelreath2020StatisticalRethinking p. 357
+ok   line 296 mcelreath2020StatisticalRethinking p. 499
+ok   line 314 mcelreath2020StatisticalRethinking p. 19
+ok   line 316 gelman_etal2013Bayesiandata p. 151
+ok   line 330 mcelreath2020StatisticalRethinking p. 408
+ok   line 332 gelman_etal2013Bayesiandata p. 115
+ok   line 340 mcelreath2020StatisticalRethinking p. 219
+quotes: 25 checked in research/bayesian_alignment.md
+pages: Rethinking 15 cited, 15 listed
+pages: BDA3 24 cited, 24 listed
+pages: 118 citations read; the chapter of 96 pages held to the running head
+numbers: 31 written to three or more decimals
+The choices: 53 rows for 53; aligned 31, differs 9, differs by design 4, no bearing 3, outside the books 6
+settings: 24 asked of the package, each owned by a row
+What should change: 0 rows, 0 named
+== multiscale: research/bayesian_alignment_multiscale.md md5 bc6fa22d36f691520efc76f573b5538e
+ok   line 76 gelman_etal2013Bayesiandata p. 146
+ok   line 97 gelman_etal2013Bayesiandata p. 261
+ok   line 103 gelman_etal2013Bayesiandata p. 312
+ok   line 150 mcelreath2020StatisticalRethinking p. 169
+quotes: 4 checked in research/bayesian_alignment_multiscale.md
+pages: Rethinking 12 cited, 12 listed
+pages: BDA3 15 cited, 15 listed
+pages: 59 citations read; the chapter of 55 pages held to the running head
+numbers: 17 written to three or more decimals
+The choices: 37 rows for 37; aligned 24, differs 5, differs by design 3, no bearing 2, outside the books 2, should change 1
+settings: 29 asked of the package, each owned by a row
+What should change: 1 rows, 1 named
+PASS
