@@ -33,7 +33,8 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   `data-raw/multiscale_shared.R` measures sites that share water.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The first
   reader, `pk_records_fdis()` (peek#26), reads electrofishing passes from knowledge's per-pass
-  files. The rest is in this repo's open issues: the other readers, report
+  files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
+  with its checks as an attribute. The rest is in this repo's open issues: the other readers, report
   outputs, and the platforms and standards it reads and writes.
 - **The pkgdown site is public while the repo is private** (owner, 2026-11-15, peek#3): the
   articles teach and let the owner check the models, and that outweighs a page at a URL nobody
@@ -77,8 +78,8 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 `pk_fit_richness()` and `pk_sim_richness()` (peek#14), and so do
 `pk_records_check()`, `pk_events_group()`, `pk_effort_tally()` and `pk_history_build()`
 (peek#2). The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
-files knowledge writes. `pk_records_read()` in the table shows the shape; each other reader is
-named in its own issue.
+files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle.
+`pk_records_read()` in the table shows the shape; each other reader is named in its own issue.
 
 **The detection-record table** (peek#2): its columns are written once, in
 `R/records-columns.R`, and `research/records.md` holds what a row is and how each source
@@ -449,6 +450,26 @@ What peek#68 added (2026-11-25, multi-scale occupancy's open questions in one br
 - **A rule's rows that name its own fast tests leave the bundle's test green.** The whole
   table found it: the test holding the package's floor to the bundle's answer was reached by
   no row until two named the bundle's tests.
+
+What peek#25 added (2026-11-25, the second reader):
+
+- **A reader of a CSV tests that every line is a record, on the file's bytes, not what
+  read.csv says.** Five review rounds found one mechanism: each guard tested one form of
+  "missing" or "malformed" (an empty field, an error, one warning's English text, an
+  `as.integer()`). A stray quote swallows rows with no warning, and two of them pair across
+  lines. `wi_csv_read()` (`R/records-wi.R`) cuts records where quotes balance and holds each
+  to the field grammar and the header's field count. It supplies the missing final newline,
+  stops on every warning, and requires rows read to equal records. The Wildlife Insights
+  bundles quote only where needed and end without a newline.
+- **One pattern for "white space alone".** A no-break-space fix reached the trim and missed
+  four other tests of an empty name, id, reason or fix. They now share `wi_space`.
+- **Measure the source before the gate's questions.** Counting the real bundles before
+  asking turned two vague questions into numbered ones: how many pictures fall outside a
+  deployment, and how many repeat a taxon in a second. It also found the second question,
+  which the issue had not asked.
+- **A test plants its defect, and a mutation row proves it did.** Three tests, one each for
+  the genus initial, a stray quote and an encoding, planted nothing their guard catches, and
+  passed. Only an unnoticed row showed it.
 
 ### Size a plan to one reviewable pull request
 

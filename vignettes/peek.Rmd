@@ -236,9 +236,10 @@ several water samples at a site and several PCR replicates of each, keeps them a
 
 ## What does it not do?
 
-- **It reads one source so far.** `pk_records_fdis()` reads electrofishing passes from the
-  files the knowledge package writes from the provincial electrofishing export. A camera-trap
-  platform and eDNA results have no reader yet, and for them the table is the starting point.
+- **It reads two sources so far.** `pk_records_fdis()` reads electrofishing passes from the
+  files the knowledge package writes from the provincial electrofishing export, and
+  `pk_records_wi()` reads a camera-trap project's Wildlife Insights download. eDNA results have
+  no reader yet, and for them the table is the starting point.
 - **It does not guess a zero.** A unit in the table was surveyed, and a taxon it does not
   name was not detected there. Where a survey could not have recorded a species (an assay
   not run, a catch too mixed to tell), the table needs a row for that species with `detected`

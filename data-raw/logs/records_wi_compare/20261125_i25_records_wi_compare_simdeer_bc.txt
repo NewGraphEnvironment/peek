@@ -1,0 +1,59 @@
+records_wi_compare 2026-11-25T16:36:21Z dataset wi_simdeer_bc 
+peek at de188e6 
+deployments         sha256 e2cc52603f406f7d311b791f7fd1b65eb0b80536e6edc82ad22002e0614224e4  deployments.csv
+fixes               sha256 48c3ac4904dd1108f096812720f22a6514f3f0913b38fb3eb220dc0ad9a10460  wi_fixes.csv
+report_deployments  sha256 77788c21b828d2775251c1fd16083fd4602b7affa574102bb122a39275b0a761  deployments.csv
+report_images       sha256 5df363c065a97e0134796ae6457ce7b086f78123afee50cb0df9576351d393ef  images.csv
+images              sha256 1c1d81436170ce14628a929a7e44d6e1775d11de3aa9c0f5615b560fe484f74e  images_0.csv
+images              sha256 f5ad74b93bf7da257bb84fdb8ce72d3e966b310575087193b7c2288ef5eeba47  images_1.csv
+images              sha256 0a34ae5e40c014a677bc777603e2bcbab29ac5d07e9055174c1a016c2d9736b8  images_2.csv
+images              sha256 cddd199f7ba7970e12a7409874fe1309994d80ab362f8cb76ab5d2f902f5ea81  images_3.csv
+images              sha256 a8e56334899d90e8f301b01fb420ae0ab953f669495a7509252292f2c30de5bf  images_4.csv
+images              sha256 ef1b0f606da1e7587b5d0de9df59ae03e2fd781551737ef3b4cc8503256d4719  images_5.csv
+
+reader: 594224 rows, 594222 detections, 618 deployments at 233 sites, in 65 s; fixes given: 17 
+report:  1332 units from 618 deployments; 2631671 pictures
+
+== 1. deployments
+only in the reader: 0  only in the report: 0 
+
+== 2. place
+deployments whose site differs from the report's place: 0 of 618 
+the report's units: 1255 (its place by event or season); the reader's sites: 233
+
+== 3. dates and effort
+deployments whose first or last date differs: 0 of 618 
+report's whole dates minus the reader's effort, in days (fewest / median / most): 1.15741e-05 / 1.15741e-05 / 1.15741e-05 
+  of them exactly one second (an end read as the last second of its date): 618 
+  outside 0 to 2 days: 0 
+total effort: report 112650 camera dates; reader 112650 camera days
+
+== 4. detections
+report pictures: 2631671 ; blank: 1969398 ; given as blank (is_blank 1): 1969398 
+pictures of a deployment the bundle lacks: 0 ; the reader's count: 0 
+pictures not blank: 662273 ; naming no taxon and no label: 0 ; the reader's count of those: 0 
+outside their deployment's start and end: 14637 ; the reader's count: 14637 
+rows repeating a taxon in a second of their deployment: 53414 ; the reader's count: 53414 
+deployment and taxon pairs: 5393 ; whose detections differ in number: 0 
+seconds with one picture row: 544099 ; whose count differs: 0 
+
+== 5. deployments with no detection
+the reader's no-taxon rows: 2 ; of them with a report detection inside their dates: 0 
+
+== the reader's checks that found something
+  read_padded_label      52
+  read_padded_placename  2
+  read_initial           114
+  coord_shared_point     1 points: 4388.1_R = 4388.1
+  coord_dms              5 at whole arc-seconds (about 31 m), 13 at tenths (about 3 m), of 232
+  coord_design_point     204 of 232
+  coord_close_pairs      12 pairs: 8538_R / 8538.4 / 11 m; 1204.2_R / 1204.2 / 18 m; 5788_R / 5788_D1 / 92 m; 1842.1 / 1842.1_R / 68 m;
+  time_no_timestamp      108 images, in 51 deployments
+  time_outside_dates     44,594 of 2,631,671 images, in 63 deployments
+  time_clock             3: 104_CC_D3, 44_2020, 6852D1
+  time_years             6 images
+  equip_model            146 of 150: HF2 Pro Covert, PC900 HF1, Trohpy Cam HD aggressor
+  rec_no_timestamp       25
+  rec_outside            14637
+
+== differences with no cause: none 

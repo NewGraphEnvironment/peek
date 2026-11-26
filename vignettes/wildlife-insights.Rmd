@@ -1,0 +1,186 @@
+---
+title: "Detection Records from a Wildlife Insights Download"
+description: >
+  A camera-trap project's Wildlife Insights download, read into detection records and checked.
+output: bookdown::html_vignette2
+bibliography: wildlife-insights.bib
+vignette: >
+  %\VignetteIndexEntry{Detection Records from a Wildlife Insights Download}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+# The bundle read here is simulated, written by data-raw/wi_example.R and shipped with the
+# package: no value in it belongs to a real project.
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.align = "center", dpi = 150)
+options(digits = 3, width = 90)
+library(peek)
+library(ggplot2)
+in_bib <- sub("^@[A-Za-z]+\\{([^,]+),.*$", "\\1", grep("^@", readLines("wildlife-insights.bib"), value = TRUE))
+stopifnot(setequal(in_bib, c("ggplot2", "peek")))
+```
+
+```{r read, include = FALSE}
+dir <- system.file("extdata", "wi_example", package = "peek")
+x <- pk_records_wi(dir, survey = "example")
+ch <- attr(x, "checks")
+dep <- attr(x, "deployments")
+n_of <- function(id) ch$n[ch$id == id]
+images <- n_of("read_rows")
+blank <- n_of("read_is_blank")
+detections <- sum(x$detected == 1)
+dropped <- n_of("rec_orphan") + n_of("rec_no_timestamp") + n_of("rec_no_name") + n_of("rec_outside")
+merged <- n_of("rec_merged")
+stopifnot(
+  nrow(dep) == 8, length(unique(x$site)) == 7, images > 1000, blank > 0, detections > 0,
+  images - blank == detections + dropped + merged, n_of("rec_outside") == 1, n_of("rec_orphan") == 1,
+  n_of("rec_no_timestamp") == 1, n_of("rec_merged") > 0, sum(x$detected == 0) == 2
+)
+```
+
+Wildlife Insights is a platform where camera-trap projects store, identify and share their
+pictures, and a project's public download (a **bundle**) holds its cameras, where and when each
+was set, and one row for each picture. `pk_records_wi()` turns a bundle into peek's table of
+detection records, the table every later step reads. The simulated bundle below holds
+`r nrow(dep)` deployments and `r format(images, big.mark = ",")` pictures. It reads into
+`r format(detections, big.mark = ",")` detections, with a row for each deployment that detected
+nothing, and a table of checks that says what in the bundle is worth reading before a fit.
+
+## What does a bundle hold?
+
+A **deployment** is one camera set at one place from one date to another. It is one survey unit
+in peek's table: a visit, named by its `deployment_id`, at a site, named by its place. A
+camera swapped at one place is two visits at one site.
+
+A **picture** is one row of `images.csv`, identified to a taxon, or labelled. A picture of
+nothing is **blank**: its label is `Blank`, or one of the two ways Wildlife Insights' model
+writes that it returned nothing (`No CV Result`, `CV Failed`). Every other picture is a
+detection, under its genus and species where both are given, and otherwise under its label.
+
+A deployment is **fuzzed** where it recorded a threatened species: Wildlife Insights hides its
+place and leaves its place name empty. Such a deployment is a site of its own.
+
+## What does one bundle look like?
+
+```{r example}
+dir <- system.file("extdata", "wi_example", package = "peek")
+x <- pk_records_wi(dir, survey = "example")
+head(x[c("site", "visit", "start", "end", "time", "taxon", "count")])
+```
+
+```{r per-deployment, echo = FALSE, fig.height = 3.6, fig.cap = "Detections in each deployment of the simulated bundle, by taxon. P01 had two deployments, one after the other; F01 is fuzzed, so it is its own site. P05's camera took only blank pictures and P06's took none, so they have no bar, and each keeps one row that says it detected nothing."}
+seen <- x[x$detected == 1, ]
+per <- as.data.frame(table(visit = factor(seen$visit, levels = unique(x$visit)), taxon = seen$taxon))
+per <- per[per$Freq > 0, ]
+ggplot(per, aes(x = visit, y = Freq, fill = taxon)) +
+  geom_col() +
+  scale_x_discrete(drop = FALSE) +
+  labs(x = "deployment", y = "detections", fill = NULL) +
+  theme_minimal()
+```
+
+The set-up shots are detections too, under their label `Setup_Pickup`, as people and vehicles
+are. A history is built for one taxon, so they stay out of it unless asked for.
+
+## What does the reader decide?
+
+```{r decide, include = FALSE}
+midnight <- n_of("rec_midnight_end")
+stopifnot(midnight == 7)
+```
+
+**An end written at midnight is a date.** Many projects record a deployment's dates and not its
+times, and write each as midnight. Read strictly, every picture taken on a deployment's last
+day would fall after its end. So an end written at `00:00:00` is read as the last second of that
+date, and a real time is kept: `r midnight` of the `r nrow(dep)` deployments here end at
+midnight.
+
+**A picture outside its deployment is dropped, and counted.** A picture timed before its
+deployment's start or after its end has no unit to belong to. In real bundles most such
+pictures are set-up shots, taken before the recorded start. A deployment's clock set wrong
+shows here too, as many of its pictures outside its dates, and the checks name it.
+
+**One row per taxon and second.** A camera fires bursts, and one picture can be written as
+several rows (an adult and its young). The reader keeps one row for each taxon at each second of
+a deployment. Its count adds up the rows of one picture, which are different animals, and keeps
+the largest total among the pictures of that second, which show the same animals again.
+
+```{r drops, echo = FALSE}
+rec <- ch[ch$group == "records", c("check", "n")]
+knitr::kable(rec, col.names = c("what the reader did", "how many"), row.names = FALSE,
+             caption = "What the reader dropped, merged and decided in the simulated bundle.")
+```
+
+Of the `r format(images - blank, big.mark = ",")` pictures that are not blank,
+`r format(dropped, big.mark = ",")` were dropped and `r format(merged, big.mark = ",")` merged into a
+row of their second.
+
+## What should be read before a fit?
+
+```{r found}
+checks <- attr(x, "checks")
+checks[checks$verdict == "found", c("id", "value")]
+```
+
+```{r found-check, include = FALSE}
+stopifnot(all(c("time_outside_dates", "effort_no_images", "read_initial") %in% checks$id[checks$verdict == "found"]))
+```
+
+Each check is a row, and none stops the read. A `found` row is worth reading before a fit: a
+place given two coordinates, two place names on one point, deployments that overlap at one
+place, a deployment with more than half its pictures outside its dates, a camera that took no
+pictures at all (its days still count as effort, read as days with no animal), and pictures
+identified by the model alone. The read stops only where the table it would return would be
+wrong: a file missing, a date that does not parse, a deployment with no end.
+
+The deployments come back beside the records, with their coordinates, camera, feature type and
+the bundle's event name, for covariates and for grouping deployments into units such as a place
+in one year:
+
+```{r deployments}
+head(attr(x, "deployments")[c("deployment_id", "site", "longitude", "latitude", "fuzzed", "feature_type")])
+```
+
+## From the records to a history
+
+The records go straight to a history. With a week of camera days as one visit:
+
+```{r history}
+y <- pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7)
+dim(y)
+y[, 1:6]
+```
+
+```{r history-check, include = FALSE}
+stopifnot(nrow(y) == length(unique(x$site)), nrow(y) == 7, ncol(y) == 13)
+```
+
+There is one row for each of the `r nrow(y)` sites and one column for each of the `r ncol(y)`
+weeks. A week a camera was not out is `NA`.
+
+## What does it not do?
+
+- **It does not check where a place is.** Whether a place lies inside its country or a
+  protected area needs a boundary file, and is left to the caller.
+- **It does not make units.** Each deployment is a visit at its place. A unit such as a place in
+  one season or one year is a choice made after the read, from the deployments.
+- **It does not resolve names.** A taxon is the bundle's own text, its genus initial removed
+  where an epithet is written "U. arctos". A names file is joined by the caller.
+- **It does not fetch.** It reads a bundle already downloaded and unzipped.
+
+## How was it checked?
+
+Its tests write bundles by hand, each rule with a case whose answer is written down. On two
+published bundles, the reader's table was compared, deployment by deployment, with the tables
+an earlier, untested reader built from the same files. The comparison covered the deployments,
+their places and dates, the pictures dropped and merged, and the detections of each taxon. No
+difference was left without a cause.
+
+## Data and software
+
+The bundle is simulated by `data-raw/wi_example.R` in the package's source, and ships with it.
+It is read with `pk_records_wi()` in the R package `peek` [@peek], and the figure is drawn with `ggplot2`
+[@ggplot2].
+
+## References

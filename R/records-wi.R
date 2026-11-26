@@ -1,0 +1,453 @@
+# Reading a Wildlife Insights bundle (peek#25): the files of its public download, the values
+# the reader trusts, and the fixes a caller gives. `pk_records_wi()` (R/pk_records_wi.R) maps
+# what is read here to the detection-record table; its checks are in R/records-wi-checks.R.
+#
+# The read stops only where the table it would return would be wrong: a file missing, a
+# column the mapping reads missing, a filled value that does not parse, `is_blank` disagreeing
+# with the label, a `class` that is neither a taxon nor a known model code, a repeated
+# deployment, a deployment with no start or end or ending before it starts, and a fix that does
+# not fit the bundle. Everything else it finds is
+# a row of the checks.
+
+wi_tables <- c("projects", "cameras", "deployments", "images")
+
+# Every column the public download was measured to write (four bundles, 2026-11, and two
+# older exports), by table. A column outside these is reported, not refused: the export has
+# changed, and what the mapping reads is checked separately.
+wi_columns_known <- list(
+  projects = c(
+    "project_id", "project_name", "project_short_name", "project_objectives", "project_species",
+    "project_species_individual", "project_sensor_layout", "project_sensor_layout_targeted_type",
+    "project_bait_use", "project_bait_type", "project_stratification", "project_stratification_type",
+    "project_sensor_method", "project_individual_animals", "project_blank_images", "project_sensor_cluster",
+    "project_admin", "project_admin_email", "project_admin_organization", "country_code", "embargo",
+    "initiative_id", "metadata_license", "image_license", "data_citation", "count_optional", "project_type"
+  ),
+  cameras = c("project_id", "camera_id", "camera_name", "make", "model", "serial_number", "year_purchased", "remarks"),
+  deployments = c(
+    "project_id", "deployment_id", "placename", "longitude", "latitude", "start_date", "end_date", "bait_type",
+    "bait_description", "feature_type", "feature_type_methodology", "camera_id", "camera_name", "quiet_period",
+    "camera_functioning", "sensor_height", "height_other", "sensor_orientation", "orientation_other",
+    "plot_treatment", "plot_treatment_description", "detection_distance", "subproject_name", "subproject_design",
+    "event_name", "event_description", "event_type", "recorded_by", "fuzzed", "deployment_fuzzed", "remarks"
+  ),
+  images = c(
+    "project_id", "deployment_id", "image_id", "sequence_id", "filename", "location", "is_blank", "identified_by",
+    "wi_taxon_id", "class", "order", "family", "genus", "species", "common_name", "uncertainty", "timestamp", "age",
+    "sex", "animal_recognizable", "individual_id", "number_of_objects", "individual_animal_notes", "behavior",
+    "highlighted", "markings", "cv_confidence", "license", "fuzzed", "deployment_fuzzed", "group_size",
+    "temperature", "bounding_boxes"
+  )
+)
+
+# The columns the reader reads, by table: the read stops without them.
+wi_columns_read <- list(
+  projects = character(),
+  cameras = c("camera_id", "model"),
+  deployments = c(
+    "deployment_id", "placename", "longitude", "latitude", "start_date", "end_date", "feature_type", "camera_id",
+    "event_name", "fuzzed"
+  ),
+  images = c(
+    "deployment_id", "image_id", "filename", "is_blank", "identified_by", "wi_taxon_id", "class", "genus",
+    "species", "common_name", "timestamp", "number_of_objects"
+  )
+)
+
+# The identification columns, trimmed of surrounding spaces: one bundle writes "Batch Upload "
+# in `identified_by`, another three common names with a trailing space. Free text is left as
+# written.
+wi_label_columns <- c("identified_by", "class", "order", "family", "genus", "species", "common_name")
+
+# The labels that mean no animal was seen: an empty frame, and the two ways Wildlife
+# Insights' model writes that it returned nothing. In the one Wildlife Insights table with
+# `is_blank` filled that was read, it is 1 exactly where the label is one of the first two.
+wi_blank_labels <- c("Blank", "No CV Result", "CV Failed")
+
+# The labels a row carries with no class, from the Wildlife Insights Global Taxonomy, by its
+# id: a label not here is reported, since the export may have gained one worth reading.
+wi_labels <- data.frame(
+  wi_taxon_id = c(
+    "1f689929-883d-4dae-958c-3d57ab5b6c16", "822f8b93-f963-40cd-afe1-932f3ad5c1f2",
+    "6d2cb769-0553-450e-88a9-e95647dbac18", "f1856211-cfb7-4a5b-9158-c0f72fd09ee6",
+    "f962ac34-f996-4748-814f-5dd9527ea60c", "9999ab1f-bea0-436c-8f52-1d45c7063ff7",
+    "57ba5c74-ac84-4c1b-adc4-e7802ec8dc5c", "1a6d048a-28da-45bb-845d-a14cc5b7d61a",
+    "c47b0c62-3d30-493f-8196-d362cf119cbf", "c091eeb7-d1c5-4779-988f-82dd6fa12aae",
+    "5b56ce2c-8534-40af-9af3-3b226152eb03", "e2895ed5-780b-48f6-8a11-9e27cb594511",
+    "bbc83e5c-5e1e-4cb6-b62b-1487477de385"
+  ),
+  common_name = c(
+    "Animal", "Unknown", "ATV", "Blank", "Dirt bike", "Misfire", "Motorcycle", "Official Vehicle", "Setup_Pickup",
+    "Snowmobile", "Truck", "Vehicle", "Vehicle-Cart"
+  ),
+  taxonomy_type = c(
+    "biological", "biological", "object", "object", "object", "object", "object", "object", "object", "object",
+    "object", "object", "object"
+  ),
+  stringsAsFactors = FALSE
+)
+
+# The fields a fix can change, and the two that change no value: `drop` removes a deployment
+# and its images, and `accept` (a check another tool stops on) changes nothing here.
+wi_fix_fields <- c("start_date", "end_date", "placename", "longitude", "latitude", "feature_type", "drop", "accept")
+
+# Stop with one message, naming the bundle.
+wi_abort <- function(...) chk::abort_chk(..., tidy = FALSE)
+
+# A bundle CSV, every field as text, an empty field `NA` and a literal "NA" text. The read
+# stops unless every line of the file is accounted for as a record, a property tested on the
+# file's own bytes before read.csv sees them, not on what read.csv says: a stray quote can
+# swallow the rows after it, or pair with another to swallow the rows between, with no warning,
+# and a file cut short can be padded into a row. So the text is cut into records where its
+# quotes balance, each record must be fields that are either unquoted with no quote in them or
+# quoted with any quote inside doubled, and read.csv must return one row for each record after
+# the header. The bundles end without a newline, which is supplied before parsing; any warning
+# read.csv still raises then stops the read, with no message text matched (R translates them).
+wi_csv_read <- function(f) {
+  if (!file.exists(f)) wi_abort("The bundle has no ", basename(f), ": ", f, ".")
+  bad <- function(why) wi_abort("The bundle's ", basename(f), " could not be read: ", why, ".")
+  size <- file.size(f)
+  bytes <- readBin(f, "raw", n = size)
+  # lines ended by a carriage return alone are one line to the split below
+  if (any(bytes == as.raw(13L)) && !any(bytes == as.raw(10L))) bad("its lines end in a carriage return alone")
+  src <- f
+  if (length(bytes) && bytes[length(bytes)] != as.raw(10L)) {
+    bytes <- c(bytes, as.raw(10L))
+    src <- tempfile(fileext = ".csv")
+    on.exit(unlink(src), add = TRUE)
+    writeBin(bytes, src)
+  }
+  if (any(bytes == as.raw(0L))) bad("it holds a NUL byte")
+  text <- rawToChar(bytes)
+  lines <- strsplit(text, "\n", fixed = TRUE, useBytes = TRUE)[[1]]
+  lines <- sub("\r$", "", lines, useBytes = TRUE)
+  if (!length(lines)) bad("it is empty")
+  if (!all(validUTF8(lines))) bad(paste(sum(!validUTF8(lines)), "lines are not UTF-8 text"))
+  quotes <- nchar(lines, type = "bytes") - nchar(gsub("\"", "", lines, fixed = TRUE, useBytes = TRUE), type = "bytes")
+  # a record runs on while its quotes are unbalanced; one still open at the end of the file
+  # fails the shape below, as a stray quote does
+  open <- cumsum(quotes) %% 2 == 1
+  record <- cumsum(c(1L, !open[-length(open)]))
+  multi <- duplicated(record) | duplicated(record, fromLast = TRUE)
+  rec_text <- lines[!multi]
+  if (any(multi)) rec_text <- c(rec_text, vapply(split(lines[multi], record[multi]), paste, "", collapse = "\n"))
+  field <- "(?:[^\",]*|\"(?:[^\"]|\"\")*\")"
+  shape <- grepl(paste0("^", field, "(?:,", field, ")*$"), rec_text, perl = TRUE, useBytes = TRUE)
+  if (!all(shape)) {
+    bad(paste0(sum(!shape), " records hold a quote that is neither around a field nor doubled inside one"))
+  }
+  # every record has the header's number of fields: one more than its commas outside quotes.
+  # read.csv would otherwise take a first column of row names from rows one field longer.
+  fields <- function(r) {
+    bare <- gsub("\"(?:[^\"]|\"\")*\"", "", r, perl = TRUE, useBytes = TRUE)
+    1L + nchar(bare, type = "bytes") - nchar(gsub(",", "", bare, fixed = TRUE, useBytes = TRUE), type = "bytes")
+  }
+  head_text <- if (!multi[1]) lines[1] else paste(lines[record == 1L], collapse = "\n")
+  n_fields <- fields(rec_text)
+  if (any(n_fields != fields(head_text))) {
+    bad(paste(sum(n_fields != fields(head_text)), "records have a different number of fields from the header"))
+  }
+  rm(text, bytes)
+  out <- tryCatch(
+    withCallingHandlers(
+      utils::read.csv(
+        src, colClasses = "character", na.strings = "", check.names = FALSE, comment.char = "",
+        stringsAsFactors = FALSE, encoding = "UTF-8", fill = FALSE
+      ),
+      # no input is known to reach this once the shape above holds; a warning still stops
+      warning = function(w) stop(conditionMessage(w), call. = FALSE)
+    ),
+    error = function(e) e
+  )
+  if (inherits(out, "error")) bad(conditionMessage(out))
+  if (anyDuplicated(names(out))) bad(paste("its header repeats a column:", names(out)[duplicated(names(out))][1]))
+  # the property itself; no input is known to reach it once the shape and the field counts hold
+  # and a file of carriage-return line ends is refused above
+  n_records <- max(record)
+  if (nrow(out) != n_records - 1L) bad(paste(nrow(out), "rows read from", n_records - 1L, "records"))
+  out
+}
+
+# White space, a no-break space included: the one pattern every test of "white space alone"
+# in the reader uses, so the trim, the count of what was trimmed and the tests of an empty id,
+# reason or fix cannot disagree.
+wi_space <- "[\\h\\v]"
+wi_strip <- function(x) trimws(x, whitespace = wi_space)
+
+# Text trimmed of surrounding white space, and missing where nothing is left: a cell of spaces
+# alone says no more than an empty one.
+wi_trim <- function(x) {
+  x <- wi_strip(x)
+  x[x %in% ""] <- NA
+  x
+}
+
+# The image table's files: `images.csv`, or in a large bundle `images_0.csv`, `images_1.csv`,
+# ..., in order, each with the header.
+wi_images_files <- function(dir) {
+  one <- file.path(dir, "images.csv")
+  split <- list.files(dir, pattern = "^images_[0-9]+[.]csv$", full.names = TRUE)
+  if (file.exists(one) && length(split)) wi_abort("The bundle holds both images.csv and images_<n>.csv: ", dir, ".")
+  if (file.exists(one)) return(one)
+  if (!length(split)) wi_abort("The bundle has no images.csv and no images_<n>.csv: ", dir, ".")
+  n <- as.integer(sub("^images_([0-9]+)[.]csv$", "\\1", basename(split)))
+  if (!identical(sort(n), seq.int(0L, length(n) - 1L))) {
+    wi_abort(
+      "The bundle's images_<n>.csv are numbered ", paste(sort(n), collapse = ", "), ", not 0 to ",
+      length(n) - 1L, ": ", dir, "."
+    )
+  }
+  split[order(n)]
+}
+
+# The image table, its split files joined in order once they share one header.
+wi_images_read <- function(dir) {
+  files <- wi_images_files(dir)
+  head <- vapply(files, function(f) readLines(f, n = 1L, warn = FALSE, encoding = "UTF-8"), "")
+  if (length(unique(head)) != 1L) {
+    wi_abort("The bundle's image files do not share one header: ", paste(basename(files), collapse = ", "), ".")
+  }
+  parts <- lapply(files, wi_csv_read)
+  out <- do.call(rbind, parts)
+  rownames(out) <- NULL
+  out
+}
+
+# `x` parsed with `parse`, stopping on any filled value that does not parse.
+wi_parse <- function(x, parse, what) {
+  out <- parse(x)
+  bad <- !is.na(x) & is.na(out)
+  if (any(bad)) wi_abort(what, ": ", sum(bad), " values do not parse, for example '", x[bad][1], "'.")
+  out
+}
+
+# A time written `YYYY-MM-DD HH:MM:SS`, as UTC wall-clock time, the whole field: strptime
+# alone reads a date with text after it.
+wi_time <- function(x, what) {
+  wi_parse(x, function(v) {
+    # hours to 23: strptime reads 24:00:00 as the next date's midnight
+    whole <- grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2} ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$", v)
+    out <- as.POSIXct(v, format = "%Y-%m-%d %H:%M:%S", tz = "UTC")
+    out[!whole] <- NA
+    out
+  }, what)
+}
+
+# A finite number.
+wi_num <- function(x, what) {
+  wi_parse(x, function(v) {
+    out <- suppressWarnings(as.numeric(v))
+    out[!is.finite(out)] <- NA
+    out
+  }, what)
+}
+
+# A flag written true or false, in either case.
+wi_flag <- function(x, what) {
+  v <- tolower(x)
+  odd <- !is.na(v) & !v %in% c("true", "false")
+  if (any(odd)) wi_abort(what, ": values other than true and false: ", paste(unique(x[odd]), collapse = ", "), ".")
+  v == "true"
+}
+
+# `is_blank` by the label; a filled value is kept, and must agree.
+wi_is_blank <- function(img) {
+  rule <- as.integer(img$common_name %in% wi_blank_labels)
+  filled <- !is.na(img$is_blank)
+  if (any(!img$is_blank[filled] %in% c("0", "1"))) wi_abort("images is_blank holds values other than 0 and 1.")
+  given <- as.integer(img$is_blank[filled])
+  off <- given != rule[filled]
+  if (any(off)) {
+    wi_abort(
+      "images is_blank disagrees with common_name in ", sum(off), " rows, for example image ",
+      img$image_id[filled][off][1], " (is_blank ", given[off][1], ", common_name '",
+      img$common_name[filled][off][1], "')."
+    )
+  }
+  rule
+}
+
+# The four tables read and typed, with what the reading did counted in `read`.
+wi_bundle_read <- function(dir) {
+  x <- lapply(stats::setNames(wi_tables, wi_tables), function(tab) {
+    if (tab == "images") wi_images_read(dir) else wi_csv_read(file.path(dir, paste0(tab, ".csv")))
+  })
+  gone <- unlist(lapply(wi_tables, function(tab) {
+    miss <- setdiff(wi_columns_read[[tab]], names(x[[tab]]))
+    if (length(miss)) paste0(tab, ".csv: ", paste(miss, collapse = ", "))
+  }))
+  if (length(gone)) wi_abort("The bundle lacks columns the reader reads: ", paste(gone, collapse = "; "), ".")
+  new <- unlist(lapply(wi_tables, function(tab) {
+    k <- setdiff(names(x[[tab]]), wi_columns_known[[tab]])
+    if (length(k)) paste0(tab, ".", k)
+  }))
+
+  dep <- x$deployments
+  img <- x$images
+  if (anyDuplicated(dep$deployment_id)) {
+    wi_abort("deployments.csv repeats a deployment_id: ", dep$deployment_id[duplicated(dep$deployment_id)][1], ".")
+  }
+  padded_placename <- sum(!is.na(dep$placename) & dep$placename != wi_strip(dep$placename))
+  dep$placename <- wi_trim(dep$placename)
+  dep$fuzzed <- wi_flag(dep$fuzzed, "deployments fuzzed")
+  padded <- sum(vapply(intersect(wi_label_columns, names(img)), function(k) {
+    sum(!is.na(img[[k]]) & img[[k]] != wi_strip(img[[k]]))
+  }, 1L))
+  for (k in intersect(wi_label_columns, names(img))) img[[k]] <- wi_trim(img[[k]])
+  # an epithet written with its genus's initial ("U. arctos" under Ursus) would make a second
+  # species of one
+  initial <- !is.na(img$species) & !is.na(img$genus) & startsWith(img$species, paste0(substr(img$genus, 1, 1), ". "))
+  img$species[initial] <- substring(img$species[initial], 4)
+  img$timestamp <- wi_time(img$timestamp, "images timestamp")
+  # a count is a whole number written in digits, which as.numeric() alone does not hold
+  # ("2.5", "0x10")
+  n_text <- img$number_of_objects
+  img$number_of_objects <- wi_num(n_text, "images number_of_objects")
+  odd_n <- !is.na(n_text) & !grepl("^[0-9]+$", wi_strip(n_text))
+  if (any(odd_n)) {
+    wi_abort("images number_of_objects: ", sum(odd_n), " values are not a whole count, for example '",
+             n_text[odd_n][1], "'.")
+  }
+  odd <- setdiff(stats::na.omit(img$class), wi_blank_labels)
+  odd <- odd[!grepl("^[A-Z][a-z]+$", odd)]
+  if (length(odd)) {
+    wi_abort("images class holds values that are neither a taxon nor a known code: ", paste(odd, collapse = ", "), ".")
+  }
+  # a label with no class the reader has not seen enters the table under its own name, as a
+  # vehicle does, so it is reported rather than refused
+  no_class <- is.na(img$class) & !is.na(img$wi_taxon_id)
+  unknown <- no_class & !img$wi_taxon_id %in% wi_labels$wi_taxon_id
+  labels_new <- sort(unique(stats::na.omit(img$common_name[unknown])), method = "radix")
+  is_blank_given <- sum(!is.na(img$is_blank))
+  img$is_blank <- wi_is_blank(img)
+  list(
+    projects = x$projects, cameras = x$cameras, deployments = dep, images = img,
+    read = list(
+      rows = vapply(x, nrow, 1L), new = new, padded_placename = padded_placename, padded = padded,
+      initial = sum(initial), is_blank_given = is_blank_given, labels_new = labels_new,
+      labels_new_rows = sum(unknown)
+    )
+  )
+}
+
+# The fixes, read from a CSV or taken as a data frame, and checked.
+wi_fixes_read <- function(fixes) {
+  if (is.null(fixes)) fixes <- data.frame(deployment_id = character(), field = character(), from = character(),
+                                          to = character(), reason = character(), stringsAsFactors = FALSE)
+  if (is.character(fixes)) {
+    chk::chk_string(fixes, x_name = "`fixes`")
+    if (!file.exists(fixes)) wi_abort("`fixes` names no file: ", fixes, ".")
+    fixes <- wi_csv_read(fixes)
+  }
+  if (!is.data.frame(fixes)) wi_abort("`fixes` must be a data frame, the path to a CSV, or NULL.")
+  need <- c("deployment_id", "field", "from", "to", "reason")
+  if (!all(need %in% names(fixes))) {
+    wi_abort("`fixes` must have the columns ", paste(need, collapse = ", "), ".")
+  }
+  # as UTF-8, as the bundle is read: a data frame from read.csv() carries text of unknown
+  # encoding, which a radix sort of the place names refuses
+  f <- as.data.frame(lapply(fixes[need], function(v) {
+    v <- enc2utf8(as.character(v))
+    v[is.na(v)] <- ""
+    v
+  }), stringsAsFactors = FALSE)
+  if (any(!nzchar(wi_strip(f$reason)))) wi_abort("`fixes` has a fix with no reason.")
+  bad <- setdiff(f$field, wi_fix_fields)
+  if (length(bad)) wi_abort("`fixes` has a field the reader cannot fix: ", paste(bad, collapse = ", "), ".")
+  ch <- f[f$field != "accept", , drop = FALSE]
+  if (anyDuplicated(paste(ch$deployment_id, ch$field))) wi_abort("`fixes` changes one field of one deployment twice.")
+  rownames(f) <- NULL
+  f
+}
+
+# The deployments with the fixes applied: each `from` must be the bundle's own text (the
+# field as written; a place name as trimmed), so a fix stops rather than land on a bundle
+# that has changed under it. Returns the deployments and the images, the drops made.
+wi_fixes_apply <- function(b, fixes) {
+  dep <- b$deployments
+  ch <- fixes[fixes$field != "accept", , drop = FALSE]
+  for (i in seq_len(nrow(ch))) {
+    fx <- ch[i, ]
+    k <- match(fx$deployment_id, dep$deployment_id)
+    if (is.na(k)) wi_abort("`fixes` names a deployment the bundle lacks: ", fx$deployment_id, ".")
+    if (fx$field == "drop") {
+      if (nzchar(wi_strip(fx$from)) || nzchar(wi_strip(fx$to))) {
+        wi_abort("`fixes` drops ", fx$deployment_id, " with a from or a to.")
+      }
+      next
+    }
+    now <- dep[[fx$field]][k]
+    if (is.na(now)) now <- ""
+    if (!identical(now, fx$from)) {
+      wi_abort(
+        "`fixes`: ", fx$deployment_id, " ", fx$field, " is '", now, "' in the bundle, not '", fx$from,
+        "' as the fix says."
+      )
+    }
+    # an empty `to` clears the value, as an empty field in the bundle is missing
+    to <- if (nzchar(wi_strip(fx$to))) fx$to else NA_character_
+    if (fx$field %in% c("longitude", "latitude")) wi_num(to, paste("`fixes`", fx$field))
+    dep[[fx$field]][k] <- to
+  }
+  # a place name fixed to nothing is no place name, as one written as spaces is
+  dep$placename <- wi_trim(dep$placename)
+  drop <- ch$deployment_id[ch$field == "drop"]
+  b$deployments <- dep[!dep$deployment_id %in% drop, , drop = FALSE]
+  b$images <- b$images[!b$images$deployment_id %in% drop, , drop = FALSE]
+  rownames(b$deployments) <- NULL
+  rownames(b$images) <- NULL
+  b$fixes <- list(changed = nrow(ch), accept = sum(fixes$field == "accept"))
+  b
+}
+
+# The deployments typed once the fixes are in: the times and the coordinates. An end written
+# at midnight is a date, so the deployment runs to the last second of that date (owner,
+# 2026-11-25, peek#25); a real time is kept.
+wi_deployments_type <- function(dep) {
+  dep$lon_text <- dep$longitude
+  dep$lat_text <- dep$latitude
+  dep$longitude <- wi_num(dep$longitude, "deployments longitude")
+  dep$latitude <- wi_num(dep$latitude, "deployments latitude")
+  dep$start <- wi_time(dep$start_date, "deployments start_date")
+  dep$end_written <- wi_time(dep$end_date, "deployments end_date")
+  none <- is.na(dep$start) | is.na(dep$end_written)
+  if (any(none)) {
+    wi_abort(
+      "deployments.csv has ", sum(none), " deployments with no start or end, for example ",
+      dep$deployment_id[none][1], ": its effort is not known."
+    )
+  }
+  dep$midnight_end <- format(dep$end_written, "%H:%M:%S", tz = "UTC") == "00:00:00"
+  dep$end <- dep$end_written + ifelse(dep$midnight_end, 86399, 0)
+  back <- dep$end < dep$start
+  if (any(back)) {
+    wi_abort(
+      "deployments.csv has ", sum(back), " deployments ending before they start, for example ",
+      dep$deployment_id[back][1], "."
+    )
+  }
+  dep
+}
+
+# The distance in metres between points given in degrees, on a sphere of the Earth's mean
+# radius: a check's spacing needs no more.
+wi_haversine <- function(lon1, lat1, lon2, lat2) {
+  rad <- pi / 180
+  a <- sin((lat2 - lat1) * rad / 2)^2 + cos(lat1 * rad) * cos(lat2 * rad) * sin((lon2 - lon1) * rad / 2)^2
+  2 * 6371008.8 * asin(pmin(1, sqrt(a)))
+}
+
+# The resolution, in arc-seconds, of a decimal-degree text converted from degrees, minutes and
+# seconds: 1 where it is a whole number of arc-seconds (about 31 m), 0.1 where a whole number of
+# tenths (about 3 m), NA otherwise. Only texts of 5 or more decimals are judged, since a short
+# decimal is trivially a whole number of arc-seconds, and tenths only from 7 decimals. The
+# tolerance is one unit of the text's last decimal, in arc-seconds, which covers a conversion
+# rounded or truncated to that many decimals. A value of random decimals passes by chance about
+# 2 * 3600 * 10^-dec of the time (7% at 5 decimals, 0.7% at 6).
+wi_dms_res <- function(x) {
+  dec <- ifelse(grepl(".", x, fixed = TRUE), nchar(sub("^[^.]*[.]", "", x)), 0L)
+  v <- abs(as.numeric(x)) * 3600
+  tol <- 3600 * 10^-dec + 1e-9
+  near <- function(m) abs(v * m - round(v * m)) <= tol * m
+  ifelse(dec < 5, NA_real_, ifelse(near(1), 1, ifelse(dec >= 7 & near(10), 0.1, NA_real_)))
+}
