@@ -26,3 +26,10 @@
   folded in
 - Commits: this one
 - Next: Phase 4, the planted defects
+
+## Phases 4 and 5, 2026-11-26
+- Completed: the runner reads `models` from the check and runs each model's own file and pins;
+  123 runs, 118 defects as expected, 66 of 68 failures seen red; the research README's rows,
+  `CLAUDE.md`'s sentence, the word counts and the lint comparison
+- Commits: `7824d7d` (the runner) and this one
+- Next: Phase 6, the branch review, the list of sentences, the logs

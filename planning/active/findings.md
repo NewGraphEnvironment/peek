@@ -298,6 +298,24 @@ failures the check can report (64 `bad()` calls and 4 reasons a quote fails), 66
 cases that named "the second model" are named for their model now, and the case of an entry
 `models` does not name prints two FAIL lines, one for each of the two entries left out.
 
+**The run** (2026-11-26, 22:52:48Z to 22:59:14Z, from the tree as committed at `7824d7d`, to a
+scratch file; the logged run is Phase 6's): 123 `as expected` lines and no other, "118 defects,
+118 failed as expected; ALL AS EXPECTED", "failures the check can report: 68 (64 `bad()` calls
+and 4 reasons a quote fails); 66 seen red in a case", the two not seen red the two excused.
+Each count as written above. 6 minutes 26 seconds on the M1 Max, against 3 minutes 20 seconds
+for 120 runs at #69: the machine's load was not read, so the difference is not attributed.
+
+## Phase 5: the places that name the read (2026-11-26)
+
+- `research/README.md`: a row for the new file; the pattern file's row says 55 choices.
+- `CLAUDE.md`: the check covers occupancy, multi-scale occupancy and removal.
+- `research_check.sh`: the removal file has 2,826 prose words, under its line of 3,000 (OK);
+  the pattern file 4,676, flagged for words as it was before this branch (4,660; its floor was
+  recorded when #64 closed), 16 more for the two rows' mentions in its header; the multi-scale
+  file 2,512.
+- `lintr::lint()` on `data-raw/bayesian_alignment_check.R`: 0 lints on the branch and 0 on
+  `origin/main`, in a worktree.
+
 ## Errors Encountered
 
 | Error | Resolution |

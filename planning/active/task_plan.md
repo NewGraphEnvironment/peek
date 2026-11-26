@@ -165,14 +165,14 @@ where the search starts, not verdicts.
 
 ## Phase 4: The planted defects
 
-- [ ] In `data-raw/bayesian_alignment_mutate.py`, give the two cases that edit `models` the
+- [x] In `data-raw/bayesian_alignment_mutate.py`, give the two cases that edit `models` the
   vector as it now stands, and run "the model's own file" and the two pin cases for each model
   beside the pattern; update the docstring where it says which model those cases name
-- [ ] Write the expected counts in `findings.md` before the run: 118 defects from 123 runs, all
+- [x] Write the expected counts in `findings.md` before the run: 118 defects from 123 runs, all
   as expected (the plan said 119 cases; the Plan review counted the runner's own line, 116
   defects from 120 runs now); 68 failures the check can report, 66 seen red and 2 excused,
   since the check's code is unchanged
-- [ ] Commit, then run `python3 data-raw/bayesian_alignment_mutate.py` from the tree as
+- [x] Commit, then run `python3 data-raw/bayesian_alignment_mutate.py` from the tree as
   committed and hold its last lines to those counts
 
 ## Phase 5: What the read files, and the places that name it
@@ -180,11 +180,11 @@ where the search starts, not verdicts.
 - [x] File one issue for each `should change` row and one for each open question, drafts in
   `findings.md` first; name each in its row and in the file's header line (#95, #96, #97,
   filed before Phase 3's rows, which need the number)
-- [ ] `research/README.md`: a row for the new file, and the pattern file's count of choices
-- [ ] `CLAUDE.md`, above the marker: the check "covers occupancy and multi-scale occupancy"
+- [x] `research/README.md`: a row for the new file, and the pattern file's count of choices
+- [x] `CLAUDE.md`, above the marker: the check "covers occupancy and multi-scale occupancy"
   gains removal
-- [ ] `research_check.sh` on the new file and the pattern file; the counts into `findings.md`
-- [ ] `lintr` on `data-raw/bayesian_alignment_check.R`, compared with `origin/main`'s per file,
+- [x] `research_check.sh` on the new file and the pattern file; the counts into `findings.md`
+- [x] `lintr` on `data-raw/bayesian_alignment_check.R`, compared with `origin/main`'s per file,
   linter and line
 
 ## Phase 6: Review, logs, archive
