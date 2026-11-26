@@ -134,3 +134,22 @@ which lists standard designs.
 the Apple M4 Max, and 452 of 468 tests turned red. `20261125_i68_recovery_mutate_floor.txt` is
 the two rows added for the one test of this branch's that the table left green, run by id at
 `737ed6e`.
+
+From peek#91 (2026-11-26) the logged runs made side by side are started and collected by three
+scripts that read one list, `data-raw/runs_list.tsv`: a row a run, with the command after
+`Rscript`, the log directory and stem it is kept under, the bundle it writes, the model whose
+rows `data-raw/recovery_run-merge.R` merges, and any other CSVs it writes to `research/`.
+`data-raw/runs_launch.sh <commit> <directory> [name ...]` clones the checkout at the commit once
+a run, each clone named `peek`, gives each run a port of its own for its workers, and waits for
+them all; `data-raw/runs_collect.sh [--logs-only] <commit> <directory>` refuses, before it copies
+anything, a run that failed, a clone or log not of the commit, a log with no `started` or
+`finished` line, a checkout not at the commit or with uncommitted changes under what the runs
+read, and a branch with no issue number to name the logs by; it then copies each bundle, names
+each log by the UTC date its run started, and merges the CSVs. `--logs-only` copies the logs
+alone, for a run whose bundle is not kept. `data-raw/runs_compare.R <ref or directory>` says,
+bundle by bundle, what moved against `main` or against an evidence run's bundles. They replace
+the drivers each branch since peek#12 wrote by hand; peek#68's are kept in its archive.
+`yyyymmdd_i<N>_runs_collect-check.txt` is `data-raw/runs_collect-check.sh`: in a scratch clone,
+a launch and collect of two stub runs that must pass, then each of the collect's refusals
+planted in turn and required to stop it with nothing copied, and the list's merged runs held to
+the merge script's own five names.
