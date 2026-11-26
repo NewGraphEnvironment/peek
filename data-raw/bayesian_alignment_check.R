@@ -232,17 +232,16 @@ reviews$occupancy <- local({
 reviews$multiscale <- local({
   file <- "research/bayesian_alignment_multiscale.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
-  n_pages <- 57L    # the page citations its file makes; change it with the file
-  # numbers to three or more decimals that are in no recovery CSV, both data-raw/multiscale_samples.R's (its
-  # bundle, and research/recovery.md): the site detection of its surveys at the rule's floor, and the bias of
-  # occupancy there, which that file gives to four decimals
-  numbers_other <- c("0.808", "+0.035")
+  n_pages <- 59L    # the page citations its file makes; change it with the file
+  # numbers to three or more decimals that are in no recovery CSV: none since #68 moved the rule's floor, when
+  # the two this file took from data-raw/multiscale_samples.R at the first floor went with their sentence
+  numbers_other <- character()
   # the choices this file makes again from the pattern's, under the pattern's names: each is one of the pattern's
   # `choices`, and every name this file shares with the pattern is listed
   pattern <- c(
     "interval_level", "estimate_at_mean", "likelihood_no_prior", "two_starts", "start_from_data", "sample_checks",
     "state_summed_out", "no_site_state", "gof_statistic", "gof_simulate_plugin", "gof_keeps_missing", "aic",
-    "covariate_place", "design_from_kept_data", "offset_refused", "no_pooling", "missing_visit",
+    "covariate_place", "design_from_kept_data", "missing_visit",
     "missing_covariate", "visits_independent", "no_false_positive", "sim_truth", "standard_rule",
     "recovery_gof_off", "recovery_live", "estimand_parameter", "heterogeneity_case"
   )
@@ -251,14 +250,15 @@ reviews$multiscale <- local({
   choices <- list(
     interval_level          = c("R/pk_fit_multiscale.R", "level = 0.95, nsim = 199) {"),
     estimate_at_mean        = c("R/pk_fit_multiscale.R", "x <- matrix(d[[k]]$x_mean, nrow = 1)"),
-    likelihood_no_prior     = c("R/pk_fit_multiscale.R", "starts[[start]], multiscale_nll, multiscale_gradient, d = d, layout = layout, method = \"BFGS\","),
+    likelihood_no_prior     = c("R/pk_fit_multiscale.R", "starts[[start]], multiscale_nll, multiscale_gradient, d = searched, layout = layout, method = \"BFGS\","),
     likelihood_product      = c("R/pk_fit_multiscale.R", "log_sample <- ifelse(layout$positive, with_dna, log_add(with_dna, without))"),
     log_scale               = c("R/pk_fit_multiscale.R", "log_add <- function(a, b) pmax(a, b) + log1p(exp(-abs(a - b)))"),
     gradient_analytic       = c("R/pk_fit_multiscale.R", "multiscale_gradient <- function(par, d, layout) {"),
     optimiser_limits        = c("R/pk_fit_multiscale.R", "hessian = TRUE, control = list(maxit = 1000, reltol = 1e-12)"),
-    two_starts              = c("R/pk_fit_multiscale.R", "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"", "margin <- 1e-3", "fits <- fits[!vapply(fits, is.null, logical(1))]"),
+    search_form             = c("R/pk_fit_multiscale.R", "q <- qr(x[rows, , drop = FALSE])", "form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)"),
+    two_starts              = c("R/pk_fit_multiscale.R", "multiscale_keep <- function(nll, margin = 1e-3) {", "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]", "fits <- fits[!vapply(fits, is.null, logical(1))]"),
     start_from_data         = c("R/pk_fit_multiscale.R", "set(\"psi\", mean(layout$detected))"),
-    covariance_from_hessian = c("R/pk_fit_multiscale.R", "v <- tryCatch(solve((m$hessian + t(m$hessian)) / 2), error = function(e) NULL)"),
+    covariance_from_hessian = c("R/pk_fit_multiscale.R", "v <- tryCatch(solve((m$hessian + t(m$hessian)) / 2), error = function(e) NULL)", "if (!is.null(v)) v <- back %*% v %*% t(back)"),
     sample_checks           = c("R/pk_fit_multiscale.R", "diagnostics_row(\"sites_resampled\", resampled, 1, resampled >= 1),"),
     state_summed_out        = c("R/pk_fit_multiscale.R", "held <- stats::plogis(eta_psi, log.p = TRUE) + rowSums(log_sample)"),
     no_site_state           = c("R/pk_fit_multiscale.R", "site <- wald_logit(terms$logit_site, se_linear(grad_w, core$vcov), level)"),
@@ -270,14 +270,12 @@ reviews$multiscale <- local({
     aic                     = c("R/pk_fit_multiscale.R", "aic = 2 * m$value + 2 * length(key),"),
     covariate_place         = c("R/pk_fit_multiscale.R", "if (length(bad <- intersect(vars$psi, c(names(sample), names(replicate))))) {"),
     design_from_kept_data   = c("R/pk_fit_multiscale.R", "design <- design_build(formula, kept)"),
-    offset_refused          = c("R/pk_fit_multiscale.R", "if (!is.null(attr(stats::terms(formula), \"offset\"))) {"),
-    no_pooling              = c("R/pk_fit_multiscale.R", "if (any(c(\"|\", \"||\") %in% all.names(formula))) {"),
     missing_visit           = c("R/pk_fit_multiscale.R", "cell[!layout$run] <- 0", "sampled <- rowSums(layout$taken) > 0"),
     missing_covariate       = c("R/pk_fit_multiscale.R", "if (anyNA(sample[[k]][layout$taken])) {"),
     visits_independent      = c("R/pk_fit_multiscale.R", "#' site's state does not change between samples, that samples are independent given the"),
     no_false_positive       = c("R/pk_sim_multiscale.R", "y <- array(stats::rbinom(prod(shape), 1L, p_arr), shape) * rep(a, n_replicate)"),
     sim_truth               = c("R/pk_sim_multiscale.R", "attr(y, \"truth\") <- list(psi = psi, theta = theta_mat, p = p_arr, z = z, a = a)"),
-    standard_rule           = c("R/recovery-multiscale.R", "sites = 35, psi_low = 0.3, psi_high = 0.7, theta_low = 0.1, theta_high = 0.9, detected = 0.8,", "sample_detected = 0.8, resampled = 0.5"),
+    standard_rule           = c("R/recovery-multiscale.R", "sites = 35, psi_low = 0.3, psi_high = 0.7, theta_low = 0.1, theta_high = 0.9, detected = 0.96,", "sample_detected = 0.8, resampled = 0.5"),
     recovery_gof_off        = c("R/recovery-multiscale.R", "fit = function(sim) pk_fit_multiscale(sim, nsim = 0),"),
     recovery_live           = c("tests/testthat/test-recovery-multiscale.R", "peek:::recovery_run(\"multiscale\", design, reps = 1000, seed = 20261115)"),
     estimand_parameter      = c("R/recovery-multiscale.R", "cbind(data.frame(parameter = three, truth = c(psi, theta, p)), pick(fit$estimates))"),
@@ -285,7 +283,8 @@ reviews$multiscale <- local({
     stop_case               = c("R/recovery-multiscale.R", "stops <- list(sites = 40, samples = 5, replicates = 6, psi = 0.5, theta = 0.6, p = 0.4)"),
     one_sample_case         = c("R/recovery-multiscale.R", "one_sample = plain(\"hard\", \"One sample a site\", 40, 1, 6, 0.5, 0.6, 0.6),"),
     theta_high_case         = c("R/recovery-multiscale.R", "theta_high = plain(\"hard\", \"DNA in nearly every sample\", 40, 5, 3, 0.5, 0.97, 0.6),"),
-    low_p_case              = c("R/recovery-multiscale.R", "low_p = plain(\"hard\", \"Few replicates, low detection\", 40, 5, 3, 0.5, 0.6, 0.15)")
+    low_p_case              = c("R/recovery-multiscale.R", "low_p = plain(\"hard\", \"Few replicates, low detection\", 40, 5, 3, 0.5, 0.6, 0.15)"),
+    long_weak_case          = c("R/recovery-multiscale.R", "long_weak = plain(\"hard\", \"Many samples, DNA in few\", 60, 12, 3, 0.5, 0.15, 0.6),")
   )
   # nolint end
   # the words of a tripwire carried under one of the pattern's names are the pattern's, and the check holds the
