@@ -93,6 +93,152 @@ FAILED: 27 problems
 no log written: not every model in `models` was run
 ```
 
+## Phase 2: the passages, each on its page (2026-11-26)
+
+How they were found: `cred::crd_pdf_ext_txt()` on each PDF, one row a PDF page, ligatures
+spelled out, the printed page the PDF's less 16 (Rethinking) and less 10 (BDA3); BDA3 p. 146
+checked against the page the multi-scale file quotes. A word family is a regular expression
+searched over every page of both books, case ignored, with a page's lines joined so that a
+phrase split by a line break is found. Each page below was read, not only matched.
+
+### A parameter per site, and conditioning it away
+
+Searched: `incidental` (10 pages of BDA3, each the adverb "incidentally" or "incidental" in
+another sense; none of Rethinking); `nuisance` (BDA3 pp. 63, 64, 66, 146, 428, 523 and the
+contents, references and index; none of Rethinking); `conditional likelihood|marginal
+likelihood|profile likelihood` (BDA3: a marginal likelihood over group-level parameters, pp.
+116 to 132, 314 to 317, and others; "conditional likelihood" only at p. 539, of predictors
+given a class; none in the sense of conditioning on a statistic); `Neyman|Scott` (no Neyman
+and Scott 1948 in either book); `parameters? (increas|grow)|number of parameters
+increas|increasing with (the )?sample` (BDA3 pp. 89, 174; Rethinking pp. 40, 268, on
+computation).
+
+- **BDA3 ch. 4, p. 89**, "Number of parameters increasing with sample size", among the
+  counterexamples to the large-sample theorems: where the number of parameters grows with the
+  data the results for a fixed model "do not apply"; "sometimes a parameter is assigned for
+  each sampling unit in a study", and those parameters "generally cannot be estimated
+  consistently unless the amount of data collected from each sampling unit increases along
+  with the number of units". It says this of the unit's own parameter, and says nothing of a
+  shared parameter estimated beside them. The same page, above it: an underidentified model,
+  where the likelihood is equal for a range of values (the page the pattern cites for it).
+- **BDA3 ch. 3, p. 63**: the book's way with a parameter that is needed and not of interest, a
+  nuisance parameter, is to integrate the joint posterior over it; **p. 64** gives the integral
+  (3.1) and says it is rarely evaluated explicitly.
+- **BDA3 ch. 7, p. 174**: hierarchical and mixture structures "in which the number of
+  parameters increases with sample size and where point estimates often do not make sense",
+  said of information criteria.
+- Neither book has a likelihood conditioned on a statistic to remove a parameter: the family
+  above found none.
+
+### One p for every site, N for each, and a population size as a parameter
+
+Searched: `capture|recapture` (BDA3 p. 233 is the one page in the sampling sense);
+`population size|size of the population|unknown N\b|number of (fish|animals)` (Rethinking's
+are the islands of ch. 9 and the tools data of ch. 11; BDA3's below);
+`removal|depletion|electrofish|catchab` (no page of either book);
+`binomial.{0,40}unknown|unknown.{0,30}binomial` (BDA3 pp. 80, 81, 136).
+
+- **BDA3 ch. 3, p. 80**, exercise 6, "Binomial with unknown probability and sample size":
+  counts modelled as binomial with both N and the probability unknown; "Defining a convenient
+  family of prior distributions on (N, theta) is difficult, partly because of the discreteness
+  of N"; Raftery (1988) gives N a Poisson distribution with unknown mean. This is the
+  structure of `unmarked::multinomPois()`, whose p is peek's by construction
+  (`research/recovery.md`).
+- **BDA3 ch. 8, p. 233**, exercise 11, capture-recapture: N the number of fish in a pond, to
+  be given a posterior distribution from a noninformative prior.
+- No removal or depletion model in either book.
+
+Searched for pooling: `complete pooling|no pooling|partial pooling` (Rethinking pp. 408 to 419
+and others; BDA3 pp. 115 to 129, 178 to 184, 381).
+
+- **Rethinking ch. 13, p. 408**: complete pooling is "the same as estimating a common
+  intercept for all ponds", "equivalent to assuming that the variation among ponds is zero";
+  no pooling assumes "each pond tells us nothing about any other pond" (the sentence the
+  pattern quotes). **p. 409**: partial pooling gives estimates less underfit than the grand mean
+  and less overfit than no pooling, most where a cluster has little data.
+- **BDA3 ch. 5, p. 115**: "we are not forced to choose between complete pooling and none at
+  all" (the pattern's quote); no pooling is an infinite prior variance and complete pooling a
+  zero one.
+
+### Abundance: computed from p, its standard error, its interval
+
+Searched: `delta method` (BDA3 p. 99 and the index); `conservative` (25 pages, none on an
+interval's coverage); `discrete parameter|integer.valued|whole number` (Rethinking pp. 278,
+324, 516, 517, 536; BDA3 pp. 8, 347, 587, 588: none gives an interval for a whole number, and
+no sentence in the file says the books lack one).
+
+- **BDA3 ch. 8, p. 201**: two kinds of estimand, finite-population quantities and
+  superpopulation quantities; "It is usually convenient to divide our analysis and computation
+  into two steps": inference for the parameters, then for the unobserved values given them.
+  **p. 202**: where a large fraction of the potential observations are observed,
+  finite-population inferences are more robust to model assumptions than superpopulation
+  inferences. A site's abundance is its catch plus the fish missed, a finite-population
+  quantity, and peek's two steps are these.
+- **BDA3 ch. 4, p. 99**, exercise 3: the posterior of "any estimand", there a ratio of two
+  coefficients, approximated by a normal fitted at its mode and curvature, "sometimes called
+  the 'delta method'".
+- **BDA3 ch. 4, p. 84**: the normal approximation at the mode with the observed information;
+  its example approximates on (mu, log sigma), "which has the virtue of restricting sigma to
+  positive values". **p. 90**: where the true value is on the boundary the normal distribution
+  "will not necessarily be appropriate, even in the limit". **p. 91**: for a parameter
+  constrained to be positive the approximation admits negative values at any finite sample;
+  and frequency evaluation, a method's "operating characteristics" over repeated samples.
+  **p. 92**: a confidence region includes the truth "at least" its level of the time.
+- **Rethinking ch. 2, p. 44**: the quadratic approximation with a uniform prior "is often
+  equivalent to a maximum likelihood estimate (MLE) and its standard error". **ch. 3, p. 56**:
+  95% is hard to defend "outside of pleas to convention".
+
+### The search, and a catch that did not fall
+
+- **BDA3 ch. 13, p. 311**: to make sure a mode found is the only important one, "sometimes one
+  must run a mode-finding algorithm several times from different starting points" (the page
+  ends mid-sentence; the pattern quotes its other clause). **p. 312**: "A variety of numerical
+  methods exist for solving optimization problems and any of these, in principle, can be
+  applied"; reasonable bounds on the parameters; "The derivatives can be determined
+  analytically or numerically". **p. 313**: a mode on the boundary; "If the posterior is
+  asymmetric, however, the mode can be a poor point estimate".
+- **BDA3 ch. 10, p. 261**: compute with logarithms of densities to avoid overflow and underflow.
+- **BDA3 ch. 16, p. 412**: under complete separation the software gave a finite coefficient,
+  "but that number and its standard error are essentially meaningless, being a function of how
+  long the iterative fitting procedure goes before giving up. The maximum likelihood estimate
+  ... is" minus infinity. Not confirmed on this page for this read: that it advises a weak
+  prior there (the multi-scale file says so); no sentence of removal's file says it.
+- **BDA3 ch. 4, p. 89**: underidentified, where the likelihood is equal over a range of values.
+- **From the code and the logged run, not a book:** `removal_core()` writes `code = 0L` as a
+  literal (`stats::optimize()` returns no code), and `pk_diag_convergence()` passes
+  `optimiser` when the code is 0. In `research/recovery_flags.csv` the share of fits failing
+  `optimiser` at `two_pass_low_p` is 0 of 2,000, where 0.1295 ended at the lower edge of the
+  interval searched and fail `catch_declines`, `boundary: p` and `hessian`. A model with no
+  optimiser says so in `convergence$none` and its rows are not run (`R/pk_diag_convergence.R`).
+
+### Goodness of fit, what the data may hold, AIC, the rule
+
+- **BDA3 ch. 6, p. 146**: "A point estimate for theta must be substituted to compute a p-value
+  in classical statistics"; the sample variance "does not make a good test statistic because it
+  is a sufficient statistic of the model" (the multi-scale file's quote).
+- **BDA3 ch. 18, p. 450**: missing at random, where the mechanism "is permitted to depend on"
+  observed values; ignorable with distinct parameters. **ch. 8, p. 202**: predicting data as
+  observed "depends also on the data collection mechanism".
+- **BDA3 ch. 7, p. 172**: AIC is minus twice the log density at the maximum likelihood
+  estimate plus twice k, the parameters fitted. **Rethinking ch. 7, p. 219**: "AIC is of mainly
+  historical interest now", reliable under three conditions (flat priors, a posterior near
+  Gaussian, a sample much greater than the number of parameters).
+- **Rethinking ch. 3, p. 61**: simulating a model's implied observations, for model design
+  among four reasons. **BDA3 ch. 10, p. 270**: pick a true value, simulate fake data, compare
+  the inference with the truth, by the coverage of intervals. **Rethinking ch. 6, p. 161**:
+  selection alone induces a correlation among what was selected on.
+- `closed population|closure assumption|\bclosure\b`: no page of either book. With
+  `removal|depletion|electrofish|catchab` above, the model's own assumptions are in neither.
+
+### What the read found to file (drafts in Phase 5)
+
+1. The `optimiser` row passes on a removal fit without reading anything: a `should change`.
+2. p that differs among sites: complete pooling of p is measured only by the check's power
+   (0.180 rejected); no recovery design measures what abundance does there; and the statistic
+   sums the sites away. A question, as #81 is for multi-scale.
+3. A site with fewer passes than the others is refused (`anyNA`), where data missing at random
+   leave a likelihood; and no design stops on what earlier passes caught. A question, beside #38.
+
 ## Errors Encountered
 
 | Error | Resolution |

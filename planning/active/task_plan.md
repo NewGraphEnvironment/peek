@@ -100,38 +100,38 @@ For each question, the candidate passages in both books, the printed page of eac
 page says in one line, into `findings.md` before any row is written. The chapters named are
 where the search starts, not verdicts.
 
-- [ ] **A parameter per site, and conditioning it away.** The likelihood of each site's catches
+- [x] **A parameter per site, and conditioning it away.** The likelihood of each site's catches
   given its total; N at each site beside p measured p 0.447 where the truth is 0.4. Start from
   BDA3 ch. 4 (where the asymptotics fail as parameters grow with the data) and ch. 5, and
   Rethinking ch. 13; word family: incidental, nuisance, conditional, sufficient, "sample size"
-- [ ] **One p for every site, and N for each.** p is pooled completely and abundance not at
+- [x] **One p for every site, and N for each.** p is pooled completely and abundance not at
   all; Dorazio et al. (2005) pool N. BDA3 ch. 5, Rethinking ch. 13, and the pattern's
   `no_pooling` row; whether either book treats a population size as a parameter (word family:
   "population size", capture, recapture, removal, "unknown N")
-- [ ] **Abundance's interval.** log(N − T) taken as normal with Chao's spread, widened to whole
+- [x] **Abundance's interval.** log(N − T) taken as normal with Chao's spread, widened to whole
   fish, coverage 0.966, 1.000 and 0.973; the delta-method standard error; a site with no catch
   at 0 with no interval. The pattern's pages for `interval_wald_logit` and `se_delta`, BDA3
   ch. 4 on the scale a normal approximation is taken on and on coverage, and what either book
   says of an interval for a whole number
-- [ ] **The search and what it reports.** One parameter, `stats::optimize()` over logit(p) in
+- [x] **The search and what it reports.** One parameter, `stats::optimize()` over logit(p) in
   [−20, 20] at a tolerance of `1e-10`, no second start (the likelihood has one maximum), the
   Hessian from `optimHess()` with the score written out, logs taken from the logit, and
   `code = 0L` written as a literal. BDA3 ch. 13 and ch. 10, Rethinking ch. 2
-- [ ] **A catch that did not fall.** `catch_declines` reads the mean pass of capture, the
+- [x] **A catch that did not fall.** `catch_declines` reads the mean pass of capture, the
   statistic the fit matches; there p is at its edge and every abundance where the search
   stopped; at two passes and p 0.2 that is 0.130 of fits, and their mean dominates the
   design's bias (`bar_among_the_rest`). BDA3 ch. 4 and ch. 16, Rethinking ch. 6
-- [ ] **Goodness of fit.** A chi-square of the catch by pass, summed over sites: one degree of
+- [x] **Goodness of fit.** A chi-square of the catch by pass, summed over sites: one degree of
   freedom at three passes, none at two, not run where the catch did not fall, rejecting 0.115
   where p falls by pass and 0.180 where it differs among sites; simulated from fitted
   abundance rounded to whole fish. BDA3 ch. 6, with the page multi-scale's `gof_statistic`
   quotes
-- [ ] **What the model assumes, and what the data may hold.** Closure between passes, fixed
+- [x] **What the model assumes, and what the data may hold.** Closure between passes, fixed
   passes (no design stops on what earlier passes caught), a missing catch refused, whole
   numbers, no covariates. BDA3 ch. 8 and ch. 18, Rethinking ch. 15
-- [ ] **AIC of a conditional likelihood.** One parameter counted, with an abundance for every
+- [x] **AIC of a conditional likelihood.** One parameter counted, with an abundance for every
   site computed from it. BDA3 ch. 7, Rethinking ch. 7
-- [ ] **The rule and the designs.** A catch floor from the literature, 30 sites that are
+- [x] **The rule and the designs.** A catch floor from the literature, 30 sites that are
   ours, three standard designs and two hard ones, the count bar. Rethinking ch. 3, BDA3 ch. 10
 
 ## Phase 3: The file, the entry and the pattern's row

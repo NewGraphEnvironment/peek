@@ -13,3 +13,9 @@
   22:35:32Z, in the background
 - Commits: this one
 - Next: Phase 2, the passages
+
+## Phase 2, 2026-11-26
+- Completed: both books read by page with cred; the passages for each of the nine questions
+  found by word family and read on their pages, into `findings.md`; three things to file
+- Commits: this one
+- Next: Phase 3, the file, the entry and the pattern's row
