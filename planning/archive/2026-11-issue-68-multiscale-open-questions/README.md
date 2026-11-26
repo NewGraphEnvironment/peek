@@ -84,6 +84,10 @@ What the owner is told, none of it asked as a question since each was foreseen a
 - `data-raw/logs/overlap_smoothing/20261125_i68_*`, `data-raw/logs/overlap_interval/20261125_i68_*`,
   `data-raw/logs/richness_range/20261125_i68_*`
 - `data-raw/logs/bayesian_alignment/20261125_i68_*`
+- `scripts/` here: the drivers kept from the session's scratch directory, as run but for the
+  checkout's path. `launch.sh` and `collect.sh` make and bring back the ten runs side by side,
+  `compare.R` holds each rebuilt bundle against the one before, and `red.R` and `red2.R` show
+  the article's guards red on wrong bundles.
 - `findings.md` here: the plan review's probes, the prototype for #40 and each review round's
   fixes, with their code.
 - `research/recovery.md`, "Multi-scale occupancy": the verdicts that outlive this issue ("The
@@ -92,5 +96,7 @@ What the owner is told, none of it asked as a question since each was foreseen a
 ## Owed
 
 - Mark #44, #40, #49 and #50 done by hand once the PR merges (the PR body uses `Relates to`, so the merge cannot close them before the work has landed).
+  Done at the merge, 2026-11-25: each body was given its outcome and the PR body was changed to
+  name each as fixed, so the merge closed all four with #68.
 
 Closed by: PR #87.
