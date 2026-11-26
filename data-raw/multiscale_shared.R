@@ -30,7 +30,8 @@
 # control: its sites are independent and the model holds, and the script stops unless every
 # design's control meets what a standard design is held to, so a fault in the surveys every
 # kind shares cannot read as an effect of dependence. A design whose control misses is taken
-# out and the script run again without it, never replaced by one chosen after the result. The control cannot see a fault in the dependence itself, so each kind also
+# out and the script run again without it, never replaced by one chosen after the result.
+# The control cannot see a fault in the dependence itself, so each kind also
 # reports what was drawn, and the script stops unless that is what the kind names:
 #   pair_correlation   the correlation between the two states of a pair, over every pair drawn
 #   held_*, drawn_*    the share of samples that held DNA, and the samples it is of, at each of

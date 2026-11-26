@@ -120,7 +120,10 @@ compare_part <- function(label, a, b, bundle, facts_a, facts_b) {
     cat(sprintf("  %s: %s\n", label, paste0(names(a)[i], " ", format(a[i]), " -> ", format(b[i]), collapse = "; ")))
     return(invisible())
   }
-  short <- function(v) if (is.atomic(v) && length(v) <= 6) paste(format(v), collapse = " ") else paste0("<", class(v)[1], ", length ", length(v), ">")
+  short <- function(v) {
+    if (is.atomic(v) && length(v) <= 6) return(paste(format(v), collapse = " "))
+    paste0("<", class(v)[1], ", length ", length(v), ">")
+  }
   cat(sprintf("  %s: %s -> %s\n", label, short(a), short(b)))
 }
 

@@ -64,3 +64,68 @@ Relates to #9, #68
   must find its source once, so the range's reads `anyNA(table[c("meets", "margin")])`.
 - A detection no theta reaches had no test (the form's own cells are all reachable): one added,
   with p 0.1, and a row (`ms-form-unreachable`).
+
+## Phase 3: each new guard of the three scripts shown red (2026-11-26)
+
+In a scratch clone named `peek` at `680d507`, with `reps` lowered to 10 (the samples and
+shared-water scripts) and `each` to 2 (the starts script), each defect planted and committed
+there in turn (the scripts refuse uncommitted changes), then `Rscript <script>`. The driver was
+a scratch script; its plants are named in each heading. The error line of each run, and the
+three refusals of uncommitted changes:
+
+```
+=== samples, as written: the floor read on a short run is not the form's detection, so the last stop fires
+Error: the floor read here, 0.96, is not the site detection the form and the range were measured at, 0.93: they are run again at the floor, and no bundle is written
+exit 1
+=== samples: a form kind not at its cell's detection
+Error: all(abs(form_kinds$site_detection - form_cells$detection) < 1e-09) is not TRUE
+exit 1
+=== samples: a range kind missing
+Error: nrow(in_range) == nrow(range_cells) is not TRUE
+exit 1
+=== samples: the range at a detection the floor grid lacks
+Error: range_facts$detection %in% floor_facts$detection is not TRUE
+exit 1
+=== samples: a form whose samples are not three
+Error: form_facts$samples == 3 is not TRUE
+exit 1
+=== samples: a kind run twice (the guard on duplicates, which reads psi and p)
+Error: !anyDuplicated(out[c("sites", "samples", "several", "theta",  .... is not TRUE
+exit 1
+=== shared, as written: fewer and rarer outside the rule until it is applied
+Error: the survey of fewer, rarer is outside the rule for a standard design
+exit 1
+=== shared: a design without a control
+Error: identical(as.vector(table(factor(out$design[control], levels = designs$design))),  .... is not TRUE
+exit 1
+=== shared: what was drawn held to one theta for every design
+Error: a kind's surveys were not drawn with the correlation or the shares of samples holding DNA it names
+exit 1
+=== shared: a control that misses (the bar planted at zero)
+Error: identical(out$meets, out$margin >= 0) is not TRUE
+exit 1
+=== starts, as written: runs to its end
+=== starts: the search kept here not the fit's
+Error: setting 1, survey 1: the fit kept default at -284.533065517212 where the searches here give data at -284.53306551721: the copy of the search has drifted
+exit 1
+=== starts: an uncommitted change to what it reads
+Error: commit the changes to R, DESCRIPTION, NAMESPACE, data, data-raw/multiscale_starts.R first: the run records the commit it was made at
+=== samples: an uncommitted change to what it reads
+Error: commit the changes to R, DESCRIPTION, NAMESPACE, data, data-raw/multiscale_samples.R first: the run records the commit it was made at
+=== shared: an uncommitted change to what it reads
+Error: commit the changes to R, DESCRIPTION, NAMESPACE, data, data-raw/multiscale_shared.R first: the run records the commit it was made at
+=== shared: a control that misses (planted as `out$meets[control & out$design == "rarer"] <- FALSE`;
+    the first plant, the bar's bias at 0 inside the script only, tripped the margin guard instead)
+Error: the control of fewer, rarer, pairs with independent states and no carried DNA, misses what a standard design is held to: take that design out and run the script again without it
+```
+
+The two stops a short run reaches as the code stands fired as the plan said: the samples
+script's last stop (on 10 surveys the floor read 0.96 by the fallback) after it had printed the
+form's and the range's tables, so the code after the fits ran to its end; and the shared-water
+script's on `fewer` and `rarer` (site detection 0.940 and 0.949, under the rule's 0.96). The starts
+script, as written, ran to its `finished` line.
+
+## Phase 4: lint
+
+`lintr` per file, linter and line against a worktree of `origin/main`, the branch installed in a
+scratch library: the branch added eight long lines, all wrapped; none left.

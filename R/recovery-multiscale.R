@@ -116,7 +116,9 @@ recovery_form_cells <- function(facts = recovery_form_multiscale, replicates = 3
 # told.
 recovery_form_choose <- function(table, facts = recovery_form_multiscale, admitted = recovery_form_cells(facts)) {
   need <- c("rest", "detection", "sites", "meets", "margin")
-  if (!all(need %in% names(table))) chk::abort_chk("The table must have the columns ", paste(need, collapse = ", "), ".")
+  if (!all(need %in% names(table))) {
+    chk::abort_chk("The table must have the columns ", paste(need, collapse = ", "), ".")
+  }
   key <- function(x) paste(x$rest, x$detection, x$sites)
   if (nrow(table) != nrow(admitted) || anyDuplicated(key(table)) || !setequal(key(table), key(admitted))) {
     chk::abort_chk("The table must have one row for each cell the wording admits.")
@@ -142,7 +144,9 @@ recovery_psi_range_multiscale <- list(
 
 recovery_psi_range_choose <- function(table, facts = recovery_psi_range_multiscale) {
   need <- c("psi", "samples", "sites", "meets", "margin")
-  if (!all(need %in% names(table))) chk::abort_chk("The table must have the columns ", paste(need, collapse = ", "), ".")
+  if (!all(need %in% names(table))) {
+    chk::abort_chk("The table must have the columns ", paste(need, collapse = ", "), ".")
+  }
   whole <- expand.grid(sites = facts$sites, samples = facts$samples, psi = facts$psi)
   key <- function(x) paste(x$psi, x$samples, x$sites)
   if (nrow(table) != nrow(whole) || anyDuplicated(key(table)) || !setequal(key(table), key(whole))) {

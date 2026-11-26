@@ -162,8 +162,8 @@ range_cells <- expand.grid(sites = range_facts$sites, samples = range_facts$samp
 range_new <- range_cells[!(range_cells$psi == psi & range_cells$samples == floor_facts$samples), ]
 kinds <- c(kinds, lapply(seq_len(nrow(range_new)), function(i) {
   r <- range_new[i, ]
-  list(sites = as.integer(r$sites), samples = as.integer(r$samples), theta = theta_for(range_facts$detection, r$samples),
-       psi = r$psi, p = p, line = "range")
+  list(sites = as.integer(r$sites), samples = as.integer(r$samples),
+       theta = theta_for(range_facts$detection, r$samples), psi = r$psi, p = p, line = "range")
 }))
 
 # One kind of survey, on a worker: a design as `recovery_designs_multiscale()` builds one, with
@@ -355,7 +355,8 @@ cat("\nthe range of occupancy, by the rule: three and five samples a site at a s
     range_facts$detection, ", a margin of ", range_facts$margin, " Monte Carlo errors\n", sep = "")
 print(format(psi_range$choice$cells, digits = 3), row.names = FALSE)
 cat("occupancy from ", psi_range$choice$psi_low, " to ", psi_range$choice$psi_high,
-    if (psi_range$choice$qualified) "" else ", an end held at the centre: a value next to it is outside", "\n", sep = "")
+    if (psi_range$choice$qualified) "" else ", an end held at the centre: a value next to it is outside",
+    "\n", sep = "")
 
 # The form and the range were built at the floor expected. Read last, so a run that stops here
 # has printed all it measured.

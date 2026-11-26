@@ -228,7 +228,8 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   expect_true(all(k$several == k$sites | grepl("/", k$samples)))
   detection <- (k$several * one(first) + (k$sites - k$several) * one(rest)) / k$sites
   expect_equal(k$site_detection, detection)
-  expect_equal(k$resampled, (k$several * (first >= rule[["samples"]]) + (k$sites - k$several) * (rest >= rule[["samples"]])) / k$sites)
+  at_least <- function(n) n >= rule[["samples"]]
+  expect_equal(k$resampled, (k$several * at_least(first) + (k$sites - k$several) * at_least(rest)) / k$sites)
   in_rule <- k$sites >= rule[["sites"]] & k$psi >= rule[["psi_low"]] & k$psi <= rule[["psi_high"]] &
     k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & detection >= rule[["detected"]] &
     shows >= rule[["sample_detected"]] & k$resampled >= rule[["resampled"]]

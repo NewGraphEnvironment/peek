@@ -102,9 +102,12 @@ for (i in seq_len(nrow(settings))) {
     }
   }
   rows[[i]] <- cbind(s, surveys = each, t(counts))
-  cat(sprintf("theta %-5s psi %-4s p %-3s  data's start ahead %2d (no check failed %2d, code from zero 0 in %2d)  zeros ahead %2d\n",
-              s$theta, s$psi, s$p, counts[["data_ahead"]], counts[["data_ahead_clean"]], counts[["zero_code_0"]],
-              counts[["zeros_ahead"]]))
+  cat(sprintf(
+    paste0("theta %-5s psi %-4s p %-3s  data's start ahead %2d (no check failed %2d, code from zero 0 in %2d)",
+           "  zeros ahead %2d\n"),
+    s$theta, s$psi, s$p, counts[["data_ahead"]], counts[["data_ahead_clean"]], counts[["zero_code_0"]],
+    counts[["zeros_ahead"]]
+  ))
 }
 out <- do.call(rbind, rows)
 total <- colSums(out[c("surveys", "data_ahead", "data_ahead_clean", "zeros_ahead", "zero_code_0")])
