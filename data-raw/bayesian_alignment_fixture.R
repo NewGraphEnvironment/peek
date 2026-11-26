@@ -2,16 +2,19 @@
 # ---------------------------------------------------------------------------
 # Write a small research file that data-raw/bayesian_alignment_check.R passes, for
 # data-raw/bayesian_alignment_mutate.py to plant defects in: every choice a row with its true line, the rows that
-# own a setting stating its value, one "should change" row that names an issue and is listed with it, twelve
-# starting rows, two quotes that are on their pages, and the pages read listed last. The item under "What should
-# change" wraps onto a second line, as the real file's do.
+# own a setting stating its value, one "should change" row that names an issue and is listed with it, two quotes
+# that are on their pages, and the pages read listed last. The item under "What should change" wraps onto a
+# second line, as a real one would.
 #
 # RUN: Rscript data-raw/bayesian_alignment_fixture.R <the check script> <the file to write>   (from the package root)
 # ---------------------------------------------------------------------------
 a <- commandArgs(TRUE)
 script <- readLines(a[1], warn = FALSE)
-from <- grep("^choices <- list\\($", script)
-to <- grep("^# nolint end$", script)[1] - 1L
+# the pattern's entry, between its marker lines: its `choices` are the rows the fixture writes
+entry <- seq(which(script == "# entry: occupancy"), which(script == "# end entry: occupancy"))
+from <- entry[grep("^  choices <- list\\($", script[entry])]
+to <- entry[grep("^  # nolint end$", script[entry])] - 1L
+stopifnot(length(from) == 1L, length(to) == 1L)
 eval(parse(text = script[from:to]))
 says <- c(
   interval_level = "The default is 0.95.", gof_p_value = "199 simulated surveys by default.",
@@ -49,9 +52,6 @@ md <- c(
   "## The choices", "",
   "| choice | where | what it does, against the books | verdict |", "|---|---|---|---|", rows, "",
   "## What should change", "", "- `aic`: compare fits or drop", "  it (#99).", "",
-  "## The starting list", "",
-  "| # | the starting row | what the code does |", "|---|---|---|",
-  sprintf("| %d | a row | what the code does |", 1:12), "",
   "## The pages read", "", "- Rethinking: 357", "- BDA3: 311", ""
 )
 writeLines(md, a[2])

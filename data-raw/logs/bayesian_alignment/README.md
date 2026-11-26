@@ -42,6 +42,20 @@ Logs of the check that holds `research/bayesian_alignment.md` to its books and t
   that citation was renumbered first.
   `20261120_bayesian_alignment_check_planted-defects-merged.txt` is the planted defects run
   on that merged code.
+  From 2026-11-25 (#69) the check reads a file for each model in its `models`, and a log has
+  a block a model, headed `== <model>: <file> md5 <md5>`, under one head whose second line
+  names the commit and the models run, and above one closing `PASS` or `FAILED`. A run with
+  `MD=` set, or of fewer models than `models` holds, writes no log, so a day's file is always
+  of every model. The check is two files from that date,
+  `data-raw/bayesian_alignment_check.R` (each model's settings, and the loop) and
+  `data-raw/bayesian_alignment_check-model.R` (the check of one model's file), and the planted
+  defects' log names the md5 of both.
+  `20261125_i69_bayesian_alignment_check.txt` and
+  `20261125_i69_bayesian_alignment_check_planted-defects.txt` were each written more than once
+  that day, as #69's branch went from the consolidated `research/bayesian_alignment.md` (#64)
+  to the check split in two, to multi-scale occupancy's file (#39), and through that branch's
+  review. `git log --follow` on each file has every one; the file is the last, and names the
+  commit it ran at.
 - **Why they are kept.** Each is the record that the quotes were on their pages and the rows
   on their lines. A log names the commit it ran at and says whether the research file and the
   code it was held to were as committed; only a log that says they were is evidence for that

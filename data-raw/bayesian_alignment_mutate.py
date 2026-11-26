@@ -18,14 +18,23 @@ of some case holds every piece of text the call writes, and the four reasons a q
 through a variable, are held by name. A call no case produced is listed, and the run fails unless `UNREACHED`
 gives the reason it cannot be planted. What this shows is that each failure can be produced. It does not show that
 every arm of every condition or pattern is needed (an arm taken out of the check can leave every case red for
-another arm's reason), and the `stop()` calls that end a run that cannot start (two in the check, three in
+another arm's reason), and the `stop()` calls that end a run that cannot start (four in the check: not the
+package root, no pdftotext, an argument that is no model, `MD=` without one model named; three in
 data-raw/pages_read.R, which the check sources for its reading of a page) are outside it.
 
 Where each defect is planted is in its line: `file` in the fixture research file, `script` in the copy of the check
 (its settings, never its logic), `code` in the package's code, in a detached worktree of HEAD that is removed at
-the end. The repo's own files are not touched. Every run uses a copy of the check with `n_quotes` set to the
-fixture's 2 (and `n_pages` to the count each case's file makes). The check script is read as it stands; the code is read from the working tree, except in the `code`
-cases, where it is HEAD's.
+the end. The repo's own files are not touched. The check is two files: its settings and the loop over models
+(data-raw/bayesian_alignment_check.R, which each case copies), and the body it sources once a model
+(data-raw/bayesian_alignment_check-model.R, which no case edits). Every run uses a copy of the first with the
+pattern's `n_quotes` set to the fixture's 2 (and its `n_pages` to the count the fixture makes in that case; a run
+of another model does not read the pattern's pins), and names one model. Most name the pattern's (`MODEL`) and pass the fixture as `MD=`, which stands in for its file; one of
+those passes a path that is not there. The cases of a model beside the pattern name that model and pass its own
+research file, as it stands in the tree the case runs in. A setting is changed inside the entry
+of the model it is that model's, between the entry's two marker lines, and must be there once: a string that is
+in two models' entries cannot be changed in the wrong one. The copy is of the script as it stands; the body, the
+page reader and the package's code are the working tree's, except in the `code` cases, where they are HEAD's.
+So run it from a tree as committed.
 """
 import datetime
 import hashlib
@@ -38,6 +47,8 @@ import tempfile
 
 ROOT = os.getcwd()
 SCRIPT = os.path.join("data-raw", "bayesian_alignment_check.R")
+BODY = os.path.join("data-raw", "bayesian_alignment_check-model.R")
+MODEL = "occupancy"   # the model the fixture stands in for: the pattern's
 FIXTURE = os.path.join("data-raw", "bayesian_alignment_fixture.R")
 if not os.path.exists(SCRIPT) or not os.path.exists("DESCRIPTION"):
     sys.exit("run this from the package root")
@@ -52,9 +63,11 @@ ALSO = ["the page's head or foot does not carry its number", "the passage has no
         "passage not on the page"]
 
 script = open(SCRIPT, encoding="utf-8").read()
+body = open(BODY, encoding="utf-8").read()
 head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
 print("bayesian_alignment_mutate " + datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 print(f"{SCRIPT} md5 {hashlib.md5(script.encode('utf-8')).hexdigest()}; HEAD {head}")
+print(f"{BODY} md5 {hashlib.md5(body.encode('utf-8')).hexdigest()}")
 # the check sources its page reader, which no case edits: a copy of the check reads the working tree's, and
 # HEAD's in the `code` cases
 READER = "data-raw/pages_read.R"
@@ -65,7 +78,7 @@ print("the working tree is " + ("of unknown state (git status failed)" if dirty.
                                 if dirty.stdout.strip() else "as committed"))
 
 TMP = tempfile.mkdtemp(prefix="bayesian_alignment_mutate.")
-MD = os.path.join(TMP, "bayesian_alignment.md")   # named as the real file, so the quote count is held
+MD = os.path.join(TMP, "bayesian_alignment.md")   # the fixture: the pattern's file, for the runs that name it
 WT = os.path.join(TMP, "wt")
 COPY = "check_copy.R"
 results = []
@@ -73,24 +86,41 @@ seen = []        # every FAIL line any case produced
 clean_names = []
 
 
+def in_entry(text, model, change):
+    """`text` with `change` applied to the entry of `model`, the lines between its two markers, and to nothing else."""
+    a, b = f"# entry: {model}\n", f"# end entry: {model}\n"
+    assert text.count(a) == 1 and text.count(b) == 1, model
+    i, j = text.index(a), text.index(b)
+    assert i < j, model
+    return text[:i] + change(text[i:j]) + text[j:]
+
+
+def pin(text, name, value):
+    """The pattern's entry with one pinned count set: there once, or the run stops."""
+    def change(entry):
+        out, n = re.subn(rf"{name} <- \d+L", f"{name} <- {value}L", entry)
+        assert n == 1, (name, n)
+        return out
+    return in_entry(text, MODEL, change)
+
+
 def main():
-    base_script, n = re.subn(r"n_quotes <- \d+L", "n_quotes <- 2L", script, count=1)
-    assert n == 1
-    base_script, n = re.subn(r"n_pages <- \d+L", "n_pages <- 4L", base_script, count=1)   # the fixture cites four
-    assert n == 1
+    base_script = pin(pin(script, "n_quotes", 2), "n_pages", 4)   # the fixture has two quotes and cites four pages
     subprocess.run(["Rscript", "--vanilla", FIXTURE, SCRIPT, MD], check=True)
     clean = open(MD, encoding="utf-8").read()
 
-    def run(name, expect=None, md=None, scr=None, cwd=ROOT, where="file", at_least=None, pages=4):
-        """`pages` is the count of page citations the case's file makes, as its author would have pinned it."""
+    def run(name, expect=None, md=None, scr=None, cwd=ROOT, where="file", at_least=None, pages=4, md_at=MD,
+            model=MODEL):
+        """`pages` is the count of page citations the fixture makes in this case, as its author would have pinned
+        it: the pattern's `n_pages` is set to it, and is read only when the pattern is the model run.
+        `md_at` is the path passed as `MD=`: the fixture's, unless the case is a file that is not there, or a
+        case of the second model, which is run on its own file as it stands. `model` is the one model run."""
         open(MD, "w", encoding="utf-8").write(clean if md is None else md)
-        copy = base_script if scr is None else scr
-        copy, k = re.subn(r"n_pages <- \d+L", f"n_pages <- {pages}L", copy, count=1)
-        assert k == 1
+        copy = pin(base_script if scr is None else scr, "n_pages", pages)
         open(os.path.join(TMP if cwd == ROOT else cwd, COPY), "w", encoding="utf-8").write(copy)
         path = os.path.join(TMP, COPY) if cwd == ROOT else COPY
-        r = subprocess.run(["Rscript", "--vanilla", path], env={**os.environ, "MD": MD}, capture_output=True,
-                           text=True, cwd=cwd)
+        r = subprocess.run(["Rscript", "--vanilla", path, model], env={**os.environ, "MD": md_at},
+                           capture_output=True, text=True, cwd=cwd)
         out = r.stdout.strip().splitlines()
         fails = [ln for ln in out if ln.startswith("FAIL ")]
         seen.extend(fails)
@@ -126,8 +156,21 @@ def main():
     def above(text):
         return sub("## The choices", text + "\n\n## The choices")
 
-    def setting(old, new):
-        return sub(old, new, base_script)
+    def setting(old, new, entry=MODEL):
+        """The check's text with one setting changed: inside the entry of the model whose setting it is, or, with
+        `entry=None`, a setting that is in no entry. The old text must be there once."""
+        def change(text):
+            assert text.count(old) == 1, (old, text.count(old))
+            return text.replace(old, new)
+
+        def absent(text):
+            assert old not in text, old
+            return text
+        if entry is not None:
+            return in_entry(base_script, entry, change)
+        for m in re.findall(r"^# entry: (\w+)$", base_script, re.M):
+            in_entry(base_script, m, absent)
+        return change(base_script)
 
     row = row_of("se_delta")
     aic = row_of("aic")
@@ -153,7 +196,7 @@ def main():
     run("a quote outside the checked form", "a quote mark within",
         above("The book calls this \"a sceptical prior\" in Rethinking ch. 11, p. 357 and moves on."), pages=5)
     run("a wrong page offset", at_least="does not carry its number",
-        scr=setting("offset = 16L", "offset = 17L"), where="script")
+        scr=setting("offset = 16L", "offset = 17L", entry=None), where="script")
     run("a quote sharing a checked quote's citation", "a quote mark within",
         sub("> \"You can also put", "> \"a made-up line about priors\" and \"You can also put"))
     run("a citation before its quote", "a quote mark within",
@@ -252,7 +295,7 @@ def main():
     run("the choices heading gone", at_least="no single section \"## The choices\": it is there 0 times",
         md=sub("## The choices\n", ""))
     # --- what the code does not do, and what every line does
-    run("a count of mentions that is not the code's", "lines of the models' code match /aic/",
+    run("a count of mentions that is not the code's", "lines of this model's code match /aic/",
         scr=setting("aic = c(\"aic\", 4)", "aic = c(\"aic\", 3)"), where="script")
     run("a tripwire for an id that is no choice", "`mentions` names",
         scr=setting("  aic = c(\"aic\", 4),", "  aic = c(\"aic\", 4),\n  old_choice = c(\"zzzz\", 0),"), where="script")
@@ -274,16 +317,58 @@ def main():
         scr=setting("  \"recovery_bar[bias]\" = \"bar\",", "  \"recovery_bar[bias]\" = \"bar\", \"recovery_bar[width]\" = \"bar\","),
         where="script")
     # a name no model has: `multiscale` stood here until the package listed it (peek#11), and the case then
-    # failed for other reasons than the one it plants (found at peek#67)
-    run("a model named that the package does not list", ("which the package's `recovery_sources` does not list",
-                                                         "the package has no `recovery_rule_nomodel`",
-                                                         "has no entry in `tiny_fit`"),
-        scr=setting("models <- \"occupancy\"", "models <- c(\"occupancy\", \"nomodel\")"), where="script")
-    run("a model with no small fit to ask", "has no entry in `tiny_fit`",
-        scr=setting("  occupancy = function(ns) {\n    set.seed(1)", "  occupancy_old = function(ns) {\n    set.seed(1)"),
+    # failed for other reasons than the one it plants (found at peek#67). A model in `models` with no entry of
+    # its own is not run, so one failure says so (peek#69); a model the package does not list is a `code` case
+    run("a model named that has no entry", "is in `models` and has no entry in `reviews`",
+        scr=setting("models <- c(\"occupancy\", \"multiscale\")",
+                    "models <- c(\"occupancy\", \"multiscale\", \"nomodel\")", entry=None), where="script")
+    run("a model whose file is not there", "has no file at", md_at=os.path.join(TMP, "no_such_file.md"))
+    # the other way (peek#69's review, round 1): an entry that `models` does not name passed, read by no run
+    run("an entry that the list of models does not name", "of `reviews` is not in `models`, so no run reads it",
+        scr=setting("models <- c(\"occupancy\", \"multiscale\")", "models <- \"occupancy\"", entry=None),
         where="script")
+    run("a model with no small fit to ask", "has no entry in `tiny_fit`",
+        scr=setting("    occupancy = function(ns) {\n      set.seed(1)",
+                    "    occupancy_old = function(ns) {\n      set.seed(1)"), where="script")
     run("a small fit that fails", "the small fit of occupancy failed",
-        scr=setting("    set.seed(1)\n", "    stop(\"planted\")\n"), where="script")
+        scr=setting("      set.seed(1)\n", "      stop(\"planted\")\n"), where="script")
+    # --- a model read beside the pattern (peek#69): multi-scale occupancy, run on its own file as it stands, with
+    # one setting of its entry changed a case. The fixture is not read in these runs: it stands in for the
+    # pattern's file only when the pattern is the model run, and here the pattern's rows are read from the
+    # pattern's own file in the tree
+    second, its = "multiscale", os.path.join(ROOT, "research", "bayesian_alignment_multiscale.md")
+
+    def theirs(name, expect, old, new, where="script"):
+        run(name, expect, scr=setting(old, new, entry=second), where=where, md_at=its, model=second)
+
+    def pinned(name):
+        return int(re.search(rf"{name} <- (\d+)L", script[script.index(f"# entry: {second}\n"):]).group(1))
+    run("the second model's own file", md_at=its, model=second)
+    q, p = pinned("n_quotes"), pinned("n_pages")
+    theirs("a pin of the second model's quotes that is not its file's", f"quotes checked where {q + 1} are expected",
+           f"n_quotes <- {q}L", f"n_quotes <- {q + 1}L")
+    theirs("a pin of the second model's page citations that is not its file's",
+           f"page citations read where {p + 1} are expected", f"n_pages <- {p}L", f"n_pages <- {p + 1}L")
+    theirs("a setting of the second model that no row owns", "no row owns it",
+           ", \"pk_sim_multiscale(missing)\" = \"sim_truth\"", "")
+    theirs("a setting owned by a row the pattern's file does not have", "and the pattern's file has no such row",
+           "\"pk_diag_gof(alpha)\" = \"pattern:gof_alpha\"", "\"pk_diag_gof(alpha)\" = \"pattern:old_choice\"")
+    theirs("a setting owned by a row of the pattern's that holds another value",
+           "and the pattern's row aic does not hold it",
+           "\"recovery_bar[bias]\" = \"pattern:bar\"", "\"recovery_bar[bias]\" = \"pattern:aic\"")
+    theirs("a name listed as the pattern's that is no choice of anyone's",
+           ("which is not a choice of the pattern's", "which is not a choice of this model's"),
+           "  pattern <- c(\n    \"interval_level\",", "  pattern <- c(\n    \"old_choice\", \"interval_level\",")
+    theirs("a pattern's choice listed that this model does not make", "which is not a choice of this model's",
+           "  pattern <- c(\n    \"interval_level\",", "  pattern <- c(\n    \"gof_chat\", \"interval_level\",")
+    # one row's words written twice (peek#69's review, round 2): the pattern's tripwires are not counted over a
+    # model's own files for a name that model carries, so the two copies of its words must be the same
+    theirs("a tripwire under a pattern's name whose words are not the pattern's",
+           "one row's words, written twice, that differ",
+           "likelihood_no_prior = c(\"penal|prior|occuPEN\", 0)", "likelihood_no_prior = c(\"penal|prior\", 0)")
+    theirs("a row with a pattern's name that the list leaves out",
+           "has the name of a choice of the pattern's, and `pattern` does not list it", "\"missing_visit\",", "")
+
     # --- what should change
     run("a should change that names no issue", "names no issue", sub(aic, aic.replace(" Issue #99.", "")))
     run("a should change that cites another issue only in passing", "names no issue",
@@ -299,19 +384,19 @@ def main():
     run("a should change not listed", "no mention of aic", sub(item, "- nothing."))
     run("listed under What should change with another verdict", "whose verdict is not should change",
         sub(item, item + "\n- `bar`: loosen it."))
-    run("eleven starting rows", "11 rows, not 12", sub("| 12 | a row | what the code does |\n", ""))
 
     # --- defects in the package's code, in a worktree of HEAD
     subprocess.run(["git", "worktree", "add", "--detach", "-q", WT, "HEAD"], check=True)
 
-    def code(name, expect=None, path=None, old=None, new=None, at_least=None):
-        """Plant one change in the worktree's copy of `path`, run the check there, and put the file back."""
+    def code(name, expect=None, path=None, old=None, new=None, at_least=None, **which):
+        """Plant one change in the worktree's copy of `path`, run the check there, and put the file back.
+        `which` names another model and its file, for a case of a model beside the pattern."""
         full = os.path.join(WT, path)
         text = open(full, encoding="utf-8").read()
         assert old is None or text.count(old) == 1, (path, old)
         open(full, "w", encoding="utf-8").write(text + new if old is None else text.replace(old, new))
         try:
-            run(name, expect, cwd=WT, where="code", at_least=at_least)
+            run(name, expect, cwd=WT, where="code", at_least=at_least, **which)
         finally:
             open(full, "w", encoding="utf-8").write(text)
 
@@ -345,12 +430,18 @@ def main():
          "  limit_hessian <- 1e-6\n", "  limit_hessian <- 1e-8 # was limit_hessian <- 1e-6\n")
     code("a value changed to one the old text is part of", "0 times, not once", "R/pk_fit_occupancy.R",
          "  margin <- 1e-3\n", "  margin <- 1e-30\n")
-    code("a function that compares two fits by aic", "lines of the models' code match /aic/", "R/utils.R",
+    code("a function that compares two fits by aic", "lines of this model's code match /aic/", "R/utils.R",
          None, "\npk_compare <- function(a, b) a$aic - b$aic\n")
-    code("a function that fits with a penalty", "lines of the models' code match /penal", "R/utils.R",
+    code("a function that fits with a penalty", "lines of this model's code match /penal", "R/utils.R",
          None, "\nfit_pen <- function(f, u) unmarked::occuPEN(f, u)\n")
-    code("a line that uses c-hat", "lines of the models' code match /c.?hat/", "R/utils.R",
+    code("a line that uses c-hat", "lines of this model's code match /c.?hat/", "R/utils.R",
          None, "\ninflate <- function(se, c_hat) se * sqrt(c_hat)\n")
+    # the same line in a file that is the second model's alone: no model's own tripwire counts it, and it
+    # passed until the pattern's tripwires were counted over such files (peek#69's review, round 1)
+    code("a line that uses c-hat, in a file of the second model's alone",
+         "lines of this model's own files match /c.?hat/", "R/pk_fit_multiscale.R",
+         None, "\ninflate_ms <- function(se, c_hat) se * sqrt(c_hat)\n",
+         model=second, md_at=os.path.join(WT, "research", "bayesian_alignment_multiscale.md"))
     code("an exported function gains a default that is a variable", "no row owns it", "R/pk_diag_sample.R",
          "pk_diag_sample <- function(fit) {", "pk_diag_sample <- function(fit, floor = floor_default) {")
     # a new row in the middle of the table also moves the line of the row after it, which its anchor sees
@@ -372,20 +463,28 @@ def main():
     code("the logged run's flags with no model column",
          ("has no `model` or no `check` column", "which the code no longer has"),
          "research/recovery_flags.csv", "\"model\",", "\"mod\",")
+    # the package's own list of a model's files no longer names the model: nothing is then the model's, so its
+    # tripwires count no line and its exports' defaults are settings no longer
+    code("a model the package's list of sources does not name",
+         ("which the package's `recovery_sources` does not list", "lines of this model's code match",
+          "which the code no longer has"),
+         "R/recovery.R", "recovery_sources <- list(\n  occupancy = c(", "recovery_sources <- list(\n  occupancy_x = c(")
     code("code that will not load", at_least="the package could not be loaded", path="R/utils.R",
          old=None, new="\nbroken <- function( {\n")
 
     # --- every failure the check can report, held to the cases
+    # the check's code is in two files, and a failure can be reported from either
+    whole = script + "\n" + body
     sites = []
-    for m in re.finditer(r"(?<![A-Za-z_.])bad\(", script):
+    for m in re.finditer(r"(?<![A-Za-z_.])bad\(", whole):
         depth, i, lits, in_str, start = 1, m.end(), [], False, None
-        while depth and i < len(script):
-            ch = script[i]
+        while depth and i < len(whole):
+            ch = whole[i]
             if in_str:
                 if ch == "\\":
                     i += 1
                 elif ch == "\"":
-                    lits.append(script[start:i].replace("\\\"", "\""))
+                    lits.append(whole[start:i].replace("\\\"", "\""))
                     in_str = False
             elif ch == "\"":
                 in_str, start = True, i + 1
