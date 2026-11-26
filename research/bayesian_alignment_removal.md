@@ -32,9 +32,10 @@ model's code, under the pattern's names, and seventeen are its own.
 
 **What stands.** The abundance is the kind of estimand BDA3 separates from a parameter, a
 quantity of the units at hand, reached in the two steps that book describes. Its standard error
-is the delta method, which BDA3 names for an estimand computed from fitted values, and its
+carries the uncertainty in p by the delta method, which BDA3 names for an estimand computed
+from fitted values, and its
 interval is taken on the log of the fish missed, the scale on which it cannot fall below the
-catch. The search has one parameter and one maximum, so it has no second start, and where the
+catch. The search has one parameter and at most one maximum, so it has no second start, and where the
 catch did not fall the fit reports what the search returned with no interval, and two checks
 fail on every such fit. The two hard designs each say what the estimate means where the model cannot work.
 
@@ -124,8 +125,8 @@ probabilities; no recovery design has such sites, so what abundance does there i
 freely. BDA3's own example takes it on the log of a standard deviation, which keeps the
 standard deviation positive (BDA3 ch. 4, p. 84), and says that for a quantity that must be
 positive the curve taken on its own scale gives weight to negative values at any finite sample
-(BDA3 ch. 4, p. 91). Where the value is at the edge of its range the curve need not hold even
-in the limit (BDA3 ch. 4, p. 90). An estimand computed from fitted values can be given a
+(BDA3 ch. 4, p. 91). Where the true value is at the edge of its range the curve need not hold
+even in the limit (BDA3 ch. 4, p. 90). An estimand computed from fitted values can be given a
 normal approximation from its own mode and curvature, which the book says is sometimes called
 the delta method (BDA3 ch. 4, p. 99). And a confidence region is one that holds the truth at
 least as often as its level (BDA3 ch. 4, p. 92).
@@ -136,8 +137,8 @@ cannot fall below the catch. It is then widened to whole fish, so it can hold a 
 every fish was caught. Its coverage on the three standard designs is 0.966, 1.000 and 0.973,
 above its level, which the definition allows and the bar, a floor with no ceiling, does not
 count against it. At four passes and a p of 0.7 nearly every fish is caught and the interval,
-never narrower than a fish, holds the truth at nearly every site: it says less there than its
-level claims. A site with no catch is at the edge, with no fish missed to take a log of, and
+never narrower than a fish, holds the truth at nearly every site: it is wider there than its
+level needs. A site with no catch is at the edge, with no fish missed to take a log of, and
 reports 0 with no interval. The level **differs** only in its default, as the pattern's does
 (`interval_level`).
 
@@ -153,7 +154,7 @@ are where the search stopped (BDA3 ch. 16, p. 412).
 `catch_did_not_fall`, `passes_needed`). The likelihood has one parameter and at most one
 maximum, so one search of an interval is the whole of it, with no start to choose. Where the
 catch summed over the sites did not fall, that maximum is at a p of 0 and an abundance without
-bound: the book's case exactly, in a model that is not a logistic regression. The search runs
+bound: the book's case, in a model that is not a logistic regression. The search runs
 toward the lower edge of its interval, the fit keeps the value and reports no standard error
 and no interval for p or for any abundance, and `catch_declines` and the boundary check fail.
 On the design with two passes and a p of 0.2 that is 0.130 of fits, and the same share of its
