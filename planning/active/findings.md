@@ -346,6 +346,36 @@ on the boundary, so `abundance_no_catch` says "where the true value may be at th
 Removal's page citations are 67 still (one sentence lost a citation of Rethinking p. 408 and one
 gained p. 365), over 7 pages of Rethinking now and 21 of BDA3.
 
+## The branch review, round 2 (2026-11-26)
+
+One reviewer, spawned 23:19:00Z at `0262b2e`, set on round 1's fixes first
+(`review-round2.md`). Three findings, two inside round 1's fixes, so from here only an
+enumeration ends the loop.
+
+| finding | inside a fix? | probe | fix |
+|---|---|---|---|
+| "`hessian` fails while the catch is small and passes on a large one", "the curvature at the edge grows with the catch", "on a large survey ... all three convergence rows pass", and the same in #95 | yes | the reviewer's table: 1,000 sites of (50, 50, 50) fail `hessian`; what it reads is not the size of the catch. My own run had tried one survey, whose catch rises at every site | cut back to what was run, with no account of why: the same share of the two-pass design's fits fails `hessian` (the CSV's cell), and the survey of 50 sites that each caught 20, 25 and 30 passes it and all three convergence rows; #95's body the same |
+| "0.130 of the two-pass design's ended at the edge of the interval searched", and #95 | no (a third copy of a clause the fix changed in two places) | ten sites of (5, 5, 5) end at a logit of -16.3 (my run in round 1); the reviewer counts 43 of the 259 such fits short of the edge | the row says the share is of fits whose catch did not fall; #95's body the same, and its option 2 says such a row would not see every such fit |
+| "Each book has a population of unknown size sampled more than once" | yes | Rethinking pp. 545 to 546, which I opened while round 2 ran: pelts trapped from a hare population, a new size each year, one count a year | the sentence is cut. The page says something the read can use, and `passes_needed` cites it for that: no better than relative estimates "unless we have a good way to know p" (Rethinking ch. 16, p. 546) |
+
+Two statements in these notes were wrong and are corrected here, not above: under Phase 2,
+"0.1295 ended at the lower edge of the interval searched" (0.1295 is the share whose catch did
+not fall; not all of them reach the edge); and under round 1, the fix's own words "`hessian`
+passes once the catch is large".
+
+What round 2 held: `catch_declines` and `boundary` fail on every one of 3,600 surveys whose
+pooled catch did not fall, 224 of them ties, with no standard error or interval for p or any
+abundance; the reworded page sentences; the pattern's `interval_follows_parameter`; the check
+on each model and the runner, in clones. Removal's file now makes 68 page citations, over 8
+pages of Rethinking and 21 of BDA3.
+
+**The mechanism, as round 2's findings show it:** a sentence written from another sentence
+about the fact, and not from the thing. Round 1's finding said the curvature "grows with the
+fish" and gave one example; the fix repeated the account and the example, and ran nothing
+else. Round 1b said "sampled more than once" of BDA3's exercises; the fix said it of each
+book without opening Rethinking. The clause "ended at the edge" was changed where the finding
+pointed and left in its third copy. It is the mechanism #69's review named.
+
 ## Errors Encountered
 
 | Error | Resolution |

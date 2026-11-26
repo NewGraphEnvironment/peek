@@ -335,7 +335,7 @@ reviews$multiscale <- local({
 reviews$removal <- local({
   file <- "research/bayesian_alignment_removal.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
-  n_pages <- 67L   # the page citations its file makes; change it with the file
+  n_pages <- 68L   # the page citations its file makes; change it with the file
   # numbers to three or more decimals that are in no recovery CSV of removal's: the p a prototype of peek#12 measured
   # with abundance at each site a parameter (planning/archive, issue 12, findings.md). The pool also takes the
   # pattern's rows, and a cell of occupancy's rounds to the same digits, so the check would pass it unnamed: it is
