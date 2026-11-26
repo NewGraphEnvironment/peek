@@ -136,7 +136,7 @@ where the search starts, not verdicts.
 
 ## Phase 3: The file, the entry and the pattern's row
 
-- [ ] Write the table under `## The choices` in `research/bayesian_alignment_removal.md`: one
+- [x] Write the table under `## The choices` in `research/bayesian_alignment_removal.md`: one
   row per choice with its `file:line`, what it does against the books, and one verdict. Rows
   under the pattern's names where removal makes the choice again (`interval_level`,
   `likelihood_no_prior`, `sample_checks`, `gof_statistic`, `gof_simulate_plugin`, `aic`,
@@ -147,20 +147,20 @@ where the search starts, not verdicts.
   limits, the Hessian, the fixed optimiser code, the check not run, the shared p, the fixed
   passes, the absence of covariates, and the two-pass design. About 30 rows is expected, and
   is not a target
-- [ ] Fill the entry: `choices` with each anchor a whole line of its file, `owners` for the 20
+- [x] Fill the entry: `choices` with each anchor a whole line of its file, `owners` for the 20
   settings (10 `pattern:<row>`), `pattern`, `mentions` (`aic` at 4,
   `likelihood_no_prior` at 0, each in the pattern's words), `every` for `recovery_gof_off`,
   `numbers_other`
-- [ ] Write the prose from the rows and the pages: the header line (**Verified**, **Issues**,
+- [x] Write the prose from the rows and the pages: the header line (**Verified**, **Issues**,
   **Produced by**, **Status**), "In brief" (what was read, what stands, where it differs, what
   should change, what this is not), "The questions, one at a time" with each principle and
   where removal stands, "What should change", "Limits of this read", and "The pages read". No
   `file:line` outside the table. Every quote in the checked form; set `n_quotes` and `n_pages`
   from the file
-- [ ] Add the row `bar_count` to the pattern file's table and to the pattern's `choices`, read
+- [x] Add the row `bar_count` to the pattern file's table and to the pattern's `choices`, read
   against the pages `bar` cites and any the count needs; change "Removal: not yet read (#52)"
   under "The models" to name the file; set the pattern's `n_pages` if a citation was added
-- [ ] `Rscript data-raw/bayesian_alignment_check.R removal` and `... occupancy` each PASS, with
+- [x] `Rscript data-raw/bayesian_alignment_check.R removal` and `... occupancy` each PASS, with
   `settings: 20` on removal's run; a difference from 20 is read and recorded, not pinned over
 
 ## Phase 4: The planted defects
@@ -168,15 +168,18 @@ where the search starts, not verdicts.
 - [ ] In `data-raw/bayesian_alignment_mutate.py`, give the two cases that edit `models` the
   vector as it now stands, and run "the model's own file" and the two pin cases for each model
   beside the pattern; update the docstring where it says which model those cases name
-- [ ] Write the expected counts in `findings.md` before the run: 119 cases, all as expected; 68
-  failures the check can report, 66 seen red and 2 excused, since the check's code is unchanged
+- [ ] Write the expected counts in `findings.md` before the run: 118 defects from 123 runs, all
+  as expected (the plan said 119 cases; the Plan review counted the runner's own line, 116
+  defects from 120 runs now); 68 failures the check can report, 66 seen red and 2 excused,
+  since the check's code is unchanged
 - [ ] Commit, then run `python3 data-raw/bayesian_alignment_mutate.py` from the tree as
   committed and hold its last lines to those counts
 
 ## Phase 5: What the read files, and the places that name it
 
-- [ ] File one issue for each `should change` row and one for each open question, drafts in
-  `findings.md` first; name each in its row and in the file's header line
+- [x] File one issue for each `should change` row and one for each open question, drafts in
+  `findings.md` first; name each in its row and in the file's header line (#95, #96, #97,
+  filed before Phase 3's rows, which need the number)
 - [ ] `research/README.md`: a row for the new file, and the pattern file's count of choices
 - [ ] `CLAUDE.md`, above the marker: the check "covers occupancy and multi-scale occupancy"
   gains removal
@@ -186,14 +189,15 @@ where the search starts, not verdicts.
 
 ## Phase 6: Review, logs, archive
 
-- [ ] Fold in the Plan review's findings, each probed first
+- [x] Fold in the Plan review's findings, each probed first (done during Phase 3: `findings.md`)
 - [ ] `git fetch` and merge `origin/main` if it moved; if a cited line moved, run the check one
   model at a time and renumber from its "cites X but its anchor is at Y" lines
 - [ ] `/code-check branch`, reviewers in a clone named `peek`; fix what each round finds
 - [ ] The list that ends the loop: every sentence the branch wrote or changed in the two
   research files, taken from the diff, each with what it rests on (a line of code, a page, a
   CSV cell, a run)
-- [ ] `git diff --stat origin/main...HEAD -- R tests` prints nothing
+- [ ] `git diff --stat origin/main...HEAD -- R tests data-raw/recovery_run.R` prints nothing
+  (the script is among removal's recovery sources: the Plan review)
 - [ ] After the last commit that changes a file the check reads: the full check
   (`Rscript data-raw/bayesian_alignment_check.R`, three models, PASS) and the planted defects,
   each from a tree as committed, their logs under `data-raw/logs/bayesian_alignment/` named

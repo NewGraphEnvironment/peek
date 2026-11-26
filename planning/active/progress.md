@@ -19,3 +19,10 @@
   found by word family and read on their pages, into `findings.md`; three things to file
 - Commits: this one
 - Next: Phase 3, the file, the entry and the pattern's row
+
+## Phase 3, 2026-11-26
+- Completed: the research file (34 rows), removal's entry, two rows in the pattern file; the
+  check passes on each of the three models; #95, #96 and #97 filed; the Plan review saved and
+  folded in
+- Commits: this one
+- Next: Phase 4, the planted defects

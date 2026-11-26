@@ -239,6 +239,49 @@ no sentence in the file says the books lack one).
 3. A site with fewer passes than the others is refused (`anyNA`), where data missing at random
    leave a likelihood; and no design stops on what earlier passes caught. A question, beside #38.
 
+## The Plan review, folded (2026-11-26)
+
+The review (`review-plan.md`) returned while Phase 3 was being written: no blocker. Each
+finding was probed before it was taken.
+
+| finding | probe | what was done |
+|---|---|---|
+| Acceptance 1: the runner will print 118 defects from 123 runs, not 119 | the last log has 120 `as expected` lines, 4 of them clean, and ends "116 defects" | taken: Phase 4 expects 118 defects, 123 runs |
+| Acceptance 2: 0.447 passes the number check on a cell of occupancy's | `research/recovery_states.csv`, occupancy `falling_p`, mean 0.44699 | taken: the entry names it in `numbers_other` all the same, with its producer, and its comment says the pool would pass it unnamed; the sentence list of Phase 6 holds each number to its own cell |
+| Acceptance 3: a `pattern:` owner is not checked to be a shared-file setting | the body's own comment | read by hand: the 10 so owned are the three defaults of `pk_diag_gof()` and `pk_diag_boundary()`, the two of `recovery_bar`, and five checks made in `R/pk_diag_convergence.R`, `R/pk_diag_boundary.R` and `R/pk_diag_gof.R` |
+| Acceptance 4: the "nothing moved" diff leaves out `data-raw/recovery_run.R` | `recovery_sources$removal` lists it | taken: Phase 6's pathspec has it |
+| Acceptance 5: predict Phase 1's FAIL lines | the run had 27; the review predicted 26 and missed the stub's "- BDA3:" line | already run and recorded |
+| Ordering 1: a `should change` row needs its issue before Phase 3's check | the body requires "Issue #N" | the three issues were filed before the rows were written (#95, #96, #97) |
+| Ordering 2: fold the review before Phase 3 | | folded during Phase 3, before its commit |
+| Ordering 3: between Phase 1 and Phase 4 the runner stops part-way | its two `models` strings | neither it nor the full check is run or logged in between |
+| Gap 1: the runner beyond the two strings | read at Phase 4 | Phase 4 passes the model as a parameter and names each case for its model |
+| Gap 2: what else holds the pattern's count | grep for 53 and fifty | "Fifty-three" in the pattern file and the README's 53 changed; the two new rows are `aligned`, so the sentences that count `differs`, decisions and `outside the books` stand; the header says two rows were added |
+| Gap 3: what `bar_count` must get right | `R/recovery.R` lines 34, 56, 57; `R/recovery-richness.R` | the row says mean error over mean truth, the same coverage floor, and that richness is held to it too; lines 56 and 57 are second anchors. The line of `R/fit-object.R` that takes an interval from an estimate computed from a flagged parameter gets a row of its own, `interval_follows_parameter`: the pattern file gains two rows, not one |
+| Gap 4: choices the list would not cover | each read in the code | rows added: `whole_fish` (whole numbers to `1e-8`, one site taken), `recovery_false_alarm`, `hard_case_measured`. Said in rows already there: the warnings kept (`optimiser_code_fixed`), the variance only from a finite positive Hessian (`hessian_from_score`, `abundance_no_catch`), the note's per-site count beside the pooled check (`sample_checks`), the third reason the check is not run (`gof_not_run`), the simulation drawing totals anew (`gof_simulate_plugin`), the simulator taking one pass (`passes_needed`) and p by pass only (`heterogeneity_case`), N's truth as the site's own draw with both lines anchored (`estimand_parameter`) |
+| Gap 5: the word family missed BDA3 p. 80 | | found in Phase 2 by `binomial.{0,40}unknown` |
+| Gap 6: "p 0.447" is read as a page | | the file writes "a p of" throughout; the check read 67 citations and none in another form |
+| Gap 7: the stub entry omitted `numbers_other` | | it had it |
+| Gap 8: lines that repeat cannot be anchors | | every anchor was asserted to be one line, once, when the entry was built |
+| Assumption 1: `missing_visit` differs from the pattern's | | its row says so, and its verdict is `differs` |
+| Assumption 2: `falling_p_case` is in two places | | both lines are anchors |
+| Scope: removal's `every`, `mentions` and `tiny_fit` are never shown red on removal | | the pull request says so |
+
+## Phase 3: the file, the entry, the pattern's rows (2026-11-26)
+
+- `research/bayesian_alignment_removal.md`: 34 rows, 17 under the pattern's names and 17 its
+  own: aligned 21, differs 3, differs by design 4, no bearing 4, outside the books 1, should
+  change 1. Four quotes, 67 page citations over 6 pages of Rethinking and 21 of BDA3, 11
+  numbers to three or more decimals. The plan expected about 30 rows.
+- The entry: 34 choices, each anchor pulled from the code's own lines by a script that
+  asserted it is one whole line, once; 20 owners; the two tripwires in the pattern's words;
+  `every` for `recovery_gof_off`.
+- The pattern file: 55 rows from 53 (`bar_count`, `interval_follows_parameter`, both
+  aligned), 120 page citations from 118, the same 15 and 24 pages.
+- `Rscript data-raw/bayesian_alignment_check.R <model>`, each of the three: PASS; removal's
+  run says `settings: 20`.
+- Three issues filed before the rows named them: #95 (the `optimiser` row, `should change`),
+  #96 (p that differs among sites), #97 (a site with fewer passes), each on the track.
+
 ## Errors Encountered
 
 | Error | Resolution |

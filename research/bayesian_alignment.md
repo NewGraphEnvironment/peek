@@ -2,7 +2,9 @@
 
 **Verified:** 2026-11-25 by the check, every quote on its page and every row on its line, when
 the file was consolidated (#64); the verdicts are as read on 2026-11-16, and the
-goodness-of-fit rows as read again on 2026-11-18 after #21 · **Issues:** #18 (the review); #3
+goodness-of-fit rows as read again on 2026-11-18 after #21; two rows were added on 2026-11-26
+for what removal put into code every model shares (`bar_count`, `interval_follows_parameter`,
+#52) · **Issues:** #18 (the review); #3
 built what it reads; #19, #20, #21 and #22 changed the six rows it found should change, and #23
 made the measurement it asked for; #38, #33 and #83 are what is open · **Produced by:** the code at
 this file's commit, read line by line; knowledge's `statistics` store as it was on 2026-11-16
@@ -25,7 +27,7 @@ form the check reads. The numbers are from `research/recovery*.csv`, the logged 
 logit scale, two starts, nine checks returned with every fit and one more for each parameter
 with a covariate, a goodness-of-fit test by
 simulation, and a bar every model must clear on surveys simulated from known values.
-Fifty-three choices in that pattern were each tied to the line of code that makes them and
+Fifty-five choices in that pattern were each tied to the line of code that makes them and
 read against the two books.
 
 **What stands.** The core of the pattern is what both books ask for. A fit is shown to
@@ -360,6 +362,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `likelihood_no_prior` | `R/pk_fit_occupancy.R:339` | Maximum likelihood with no penalty, so an estimate can be 0 or 1: the mode under a flat prior (Rethinking ch. 2, p. 44), where Rethinking's standing advice is a prior that slows learning (Rethinking ch. 7, p. 214) and BDA3's for a logistic coefficient is a weak prior that keeps the estimate finite (BDA3 ch. 16, p. 412). Decided: owner, 2026-11-16, #18. | differs by design |
 | `boundary_limit` | `R/pk_diag_boundary.R:85` | `boundary` fails an estimate within 0.01 of 0 or 1. The right flag: an estimate there and its standard error are where the optimiser stopped (BDA3 ch. 16, p. 412), and a mode at the edge is a poor summary of a skewed likelihood (BDA3 ch. 13, p. 313). 0.2815 of low-detection fits fail it. | aligned |
 | `boundary_reads_headline` | `R/pk_diag_boundary.R:93` | The `boundary` rows read the `estimates` row of each probability (an abundance row has no 0 and 1 to sit on, and loses its interval when a probability it is computed from is flagged; #12), which with covariates is one value a parameter and does not see a slope or a factor level that has run away, as under separation (BDA3 ch. 16, p. 412). So a parameter with a covariate has a second row, `boundary_fitted`, which reads every fitted value: one within the same distance of 0 or 1 whose interval, at the fit's level, reaches past one half fails. It reads fitted values and not coefficients, so it does not depend on how a design is coded (owner, 2026-11-16, #19; the rule and what it was measured to catch are in `research/recovery.md`). | aligned |
+| `interval_follows_parameter` | `R/fit-object.R:81` | An estimate whose parameter has no design, such as the abundance a removal fit computes at each site (#12), is computed from the parameters that have one, and loses its standard error and interval where any of those is flagged at a boundary: what is computed from a number that is where the optimiser stopped is no measurement either (BDA3 ch. 16, p. 412). | aligned |
 | `two_starts` | `R/pk_fit_occupancy.R:362` | Fitted from two starts; the default's fit kept unless the other is better by more than `0.001` in log-likelihood; a start that errors is dropped. Running a mode-finder from more than one start, to be sure of the mode found, is the book's practice (BDA3 ch. 13, p. 311), and a failed run heading for the edge is its description of what was found (BDA3 ch. 13, p. 313). Recorded in `research/recovery.md`. | aligned |
 | `start_from_data` | `R/pk_fit_occupancy.R:330` | The second start is a crude estimate from the data: the share of sites with a detection and the detection rate there (BDA3 ch. 13, p. 312). | aligned |
 | `optimiser_code` | `R/pk_diag_convergence.R:61` | `optimiser` fails unless the optimiser's own code is 0. Neither book treats a convergence code; peek measured that a code of 0 does not show a fit is right. | outside the books |
@@ -376,6 +379,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `diag_pass_fail` | `R/fit-object.R:48` | Every check is a pass or a fail against a fixed limit, with the value and the limit kept beside it. Five of the nine are exact conditions (a code and four counts); three are cuts on a continuous value (the eigenvalue, and each estimate's distance from 0 or 1), at limits neither book sets; for the one that is a test, the book reads its size and what it says of the model (BDA3 ch. 6, p. 150). A fit with covariates has one more cut for each parameter that has them. A pass does not say an estimate is sound, and the column keeps its name with that said where the fit is documented (owner, 2026-11-16, #19). | differs |
 | `diag_with_every_fit` | `R/fit-object.R:79` | Every fit comes back with its checks; a failed one is a row and stops nothing. Checking a fit after it is made is the practice (Rethinking ch. 3, p. 61), and a failed check is not the end of an analysis (BDA3 ch. 6, p. 151). | aligned |
 | `bar` | `R/recovery.R:30` | A standard design must show a mean error within 0.02 and a 95% interval covering in at least 0.90 of fits: recovery of known values (Rethinking ch. 3, p. 61), by errors and coverage (BDA3 ch. 10, p. 270), a frequency evaluation both books use (BDA3 ch. 4, p. 91). | aligned |
+| `bar_count` | `R/recovery.R:34` | A count is held to its bias as a share of its truth, the mean error over the mean truth, within 0.05, with the same floor on coverage: the abundance a removal fit gives at each site (#12) and the species a richness fit estimates (#14). The check is the book's, a truth picked first and compared with what the fit returns (BDA3 ch. 10, p. 270); the limit is peek's own, set at #3's gate (owner, 2026-11-15). | aligned |
 | `bar_mean_error` | `R/recovery.R:170` | Bias is the mean error on the probability scale, and for a count (removal's abundance, #12) the mean error over the truth: the book's zero-mean check (BDA3 ch. 10, p. 270). Spread is not held; BDA3 ch. 4, p. 92 defines efficiency by mean squared error. | aligned |
 | `bar_coverage` | `R/recovery.R:165` | Coverage is the share of intervals holding the truth; a missing interval is a miss, and a fit flagged at a boundary has none. The bar is a floor below the level the interval claims, with no ceiling, where the classical definition is at least the claimed level (BDA3 ch. 4, p. 92) and the book's check is the correct coverage (BDA3 ch. 10, p. 270). On the low-detection design 0.635 over all fits, 0.883 among the rest. A floor, not a claim of 95%: owner, 2026-11-15, #3's gate. | differs by design |
 | `bar_mc_error` | `R/recovery.R:171` | The Monte Carlo error of each bias is reported, taken from each survey's mean error where a survey has a row for each site (#12), and none for coverage: saying how accurate a simulated quantity is (BDA3 ch. 10, p. 267). The bar reads the bias and not its error. | aligned |
@@ -436,7 +440,7 @@ model's own code carries the name it has here, and a setting made in a file ever
 is held to its row here, for each model the check reads.
 
 - Multi-scale occupancy: `research/bayesian_alignment_multiscale.md` (#39).
-- Removal: not yet read (#52).
+- Removal: `research/bayesian_alignment_removal.md` (#52).
 - Activity overlap: not yet read (#56).
 - Richness and sample coverage: not yet read (#80).
 
