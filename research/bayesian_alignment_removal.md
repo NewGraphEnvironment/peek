@@ -35,8 +35,8 @@ quantity of the units at hand, reached in the two steps that book describes. Its
 is the delta method, which BDA3 names for an estimand computed from fitted values, and its
 interval is taken on the log of the fish missed, the scale on which it cannot fall below the
 catch. The search has one parameter and one maximum, so it has no second start, and where the
-catch did not fall the fit reports what the search returned with no interval and three failed
-checks. The two hard designs each say what the estimate means where the model cannot work.
+catch did not fall the fit reports what the search returned with no interval, and two checks
+fail on every such fit. The two hard designs each say what the estimate means where the model cannot work.
 
 **Where it differs.** As the pattern does where it makes the pattern's choices: no prior, one
 level for an interval, a goodness-of-fit check simulated from one set of fitted values, and one
@@ -59,7 +59,7 @@ rows. Neither book has a removal model.
 Each part gives the principle first, then where this model stands against it. What the code
 does, and the line that does it, is in the table of choices below.
 
-### What becomes of a parameter for every site? (BDA3 ch. 3, 4, 8)
+### What becomes of a parameter for every site? (Rethinking ch. 11; BDA3 ch. 3, 4, 8)
 
 *The principle.* BDA3 lists, among the cases where its large-sample results fail, a model
 whose parameters grow in number with the data:
@@ -84,28 +84,30 @@ conditioning: the catches of a site given its total do not depend on how many fi
 the likelihood has p alone. That **differs by design** from the book's averaging
 (`likelihood_conditional`). It is not far from it: with the fish at each site given a Poisson
 distribution, the model of `unmarked::multinomPois()`, the catches given the totals are the
-same multinomial, and the tests hold peek's p to that package's. What follows is **aligned**
+same multinomial, since Poisson counts given their total are multinomial (Rethinking ch. 11,
+p. 365), and the tests hold peek's p to that package's. What follows is **aligned**
 (`abundance_from_p`, `abundance_se`). An abundance is the catch plus the fish missed, a
 quantity of the site and not of a population of sites, computed in a second step from the
 fitted p, with a standard error that carries both the chance of missing fish and the
 uncertainty in p.
 
-### Is one p for every site a choice about pooling? (Rethinking ch. 13; BDA3 ch. 3, 5)
+### Is one p for every site a choice about pooling? (Rethinking ch. 13; BDA3 ch. 3, 5, 8)
 
 *The principle.* Estimating one value for every cluster is one end of a range:
 
 > "the same as estimating a common intercept for all ponds" (mcelreath2020StatisticalRethinking, p. 408)
 
 That is complete pooling, and the same page says it assumes the clusters do not vary. The
-other end, no pooling, learns nothing about one cluster from another, and the pattern file
-quotes both books on the ground between (Rethinking ch. 13, p. 408 and BDA3 ch. 5, p. 115).
+other end, no pooling, learns nothing about one cluster from another, in the sentence of that
+page the pattern file quotes, and one is not forced to choose between the two ends (BDA3 ch.
+5, p. 115).
 BDA3 sets the problem of a binomial count whose size is unknown as an exercise, and says why
-it is awkward:
+a prior for it is hard to choose:
 
 > "partly because of the discreteness of N" (gelman_etal2013Bayesiandata, p. 80)
 
-The approach it then describes gives N a Poisson distribution with an unknown mean, which is a
-model for the sites together. A second exercise asks for the number of fish in a pond from a
+The approach it then describes gives N a Poisson distribution with an unknown mean. A second
+exercise asks for the number of fish in a pond from a
 capture and a recapture (BDA3 ch. 8, p. 233).
 
 *Where it stands.* The model sits at both ends at once, and that **differs by design**
@@ -116,7 +118,7 @@ through the goodness-of-fit check, which rejects 0.180 of surveys whose sites ha
 probabilities; no recovery design has such sites, so what abundance does there is not known
 (#96).
 
-### Is abundance's interval a fair summary? (Rethinking ch. 3; BDA3 ch. 4)
+### Is abundance's interval a fair summary? (BDA3 ch. 4)
 
 *The principle.* A normal curve at the peak is better on a scale the quantity can range over
 freely. BDA3's own example takes it on the log of a standard deviation, which keeps the
@@ -142,8 +144,7 @@ reports 0 with no interval. The level **differs** only in its default, as the pa
 ### Is the search believed? (BDA3 ch. 10, 13, 16)
 
 *The principle.* Compute with logarithms (BDA3 ch. 10, p. 261). Any numerical method may find
-a mode, within reasonable bounds on the parameters, with derivatives written out or
-differenced (BDA3 ch. 13, p. 312), and more than one start is for when a mode found may not be
+a mode, with derivatives written out or differenced (BDA3 ch. 13, p. 312), and more than one start is for when a mode found may not be
 the only one (BDA3 ch. 13, p. 311). A mode at the edge is a poor summary (BDA3 ch. 13, p. 313),
 and where the maximum is at infinity the number the software returns, and its standard error,
 are where the search stopped (BDA3 ch. 16, p. 412).
@@ -152,12 +153,16 @@ are where the search stopped (BDA3 ch. 16, p. 412).
 `catch_did_not_fall`, `passes_needed`). The likelihood has one parameter and at most one
 maximum, so one search of an interval is the whole of it, with no start to choose. Where the
 catch summed over the sites did not fall, that maximum is at a p of 0 and an abundance without
-bound: the book's case exactly, in a model that is not a logistic regression. The search ends
-at the lower edge of its interval, the fit keeps the value and reports no standard error and
-no interval for p or for any abundance, and three checks fail. On the design with two passes
-and a p of 0.2 that is 0.130 of fits. One row **should change** (`optimiser_code_fixed`, #95).
+bound: the book's case exactly, in a model that is not a logistic regression. The search runs
+toward the lower edge of its interval, the fit keeps the value and reports no standard error
+and no interval for p or for any abundance, and `catch_declines` and the boundary check fail.
+On the design with two passes and a p of 0.2 that is 0.130 of fits, each of which fails
+`hessian` as well. That third failure is the design's and not the code's: the curvature at the
+edge grows with the catch, and a survey of 50 sites that each caught 20, 25 and 30 passes
+`hessian`. One row **should change** (`optimiser_code_fixed`, #95).
 The `optimiser` check reads a code the fit writes as 0, since the search returns none, so it
-passes on every fit, those 0.130 among them. peek's rule is that a check not run is a row that
+passes on every fit, those 0.130 among them, and on a large survey whose catch did not fall all three
+convergence rows pass. peek's rule is that a check not run is a row that
 says so.
 
 ### Can the check see what breaks the model? (BDA3 ch. 6)
@@ -222,15 +227,15 @@ page; `differs by design` names where the decision is recorded.
 | `likelihood_no_prior` | `R/pk_fit_removal.R:179` | Maximum likelihood with no penalty: the mode under a flat prior (Rethinking ch. 2, p. 44). Where the catch did not fall that maximum is at a p of 0, and the number returned is where the search stopped (BDA3 ch. 16, p. 412). The tests compare the fit with an estimator that weighs the likelihood by a prior on p, Carle and Strub's in FSA, and fit nothing with it. Decided for peek: owner, 2026-11-16, #18. | differs by design |
 | `likelihood_conditional` | `R/pk_fit_removal.R:155` | The likelihood is of each site's catches given its total catch: a fish caught is caught on a given pass with a probability that depends on p and the number of passes alone. So the fish at a site, a parameter for every site, are not in it, where the book averages over a parameter the question does not ask about (BDA3 ch. 3, p. 63) and warns that one parameter a unit is not estimated consistently (BDA3 ch. 4, p. 89). Decided by question after the prototype with a parameter a site measured p high: owner, 2026-11-21, #12. | differs by design |
 | `log_scale` | `R/pk_fit_removal.R:154` | The logs of p, of its complement and of the chance of being caught on some pass are each taken from the logit directly, so a p near 0 or 1 stays finite (BDA3 ch. 10, p. 261). | aligned |
-| `one_start` | `R/pk_fit_removal.R:185` | One parameter, searched over the logit of p from -20 to 20 by `stats::optimize()`, which takes an interval and no start, to a tolerance of `1e-10`; its one answer is kept. The likelihood has at most one maximum, so the case the book runs several starts for does not arise (BDA3 ch. 13, p. 311), and any numerical method within reasonable bounds is the book's (BDA3 ch. 13, p. 312). `research/recovery.md` has what a search by gradient from one start did on the floor design. | aligned |
+| `one_start` | `R/pk_fit_removal.R:185` | One parameter, searched over the logit of p from -20 to 20 by `stats::optimize()`, which takes an interval and no start, to a tolerance of `1e-10`; its one answer is kept. The likelihood has at most one maximum, so the case the book runs several starts for does not arise (BDA3 ch. 13, p. 311), and any numerical method is the book's (BDA3 ch. 13, p. 312). The bounds are the fit's own. `research/recovery.md` has what a search by gradient from one start did on the floor design. | aligned |
 | `hessian_from_score` | `R/pk_fit_removal.R:187` | The curvature at the estimate is `stats::optimHess()`'s, differenced from a score that is written out, and the variance of the logit of p is its inverse where it is finite and positive; otherwise the fit has no standard error. Derivatives written out or differenced are both the book's (BDA3 ch. 13, p. 312), and the curvature at the mode is where a standard error comes from (BDA3 ch. 4, p. 84). | aligned |
 | `optimiser_code_fixed` | `R/pk_fit_removal.R:234` | The fit writes its convergence code as 0, since `stats::optimize()` returns none, and the `optimiser` check the pattern's row `optimiser_code` reads passes on a code of 0. The search's warnings are kept and shown in the row's note. So the row passes on every removal fit: in the logged run on none of the fits of any design does it fail, where 0.130 of the two-pass design's ended at the edge of the interval searched. A check not run is a row that says so, by peek's own rule. Issue #95. | should change |
 | `abundance_from_p` | `R/pk_fit_removal.R:200` | Abundance at a site is its total catch over the chance that a fish is caught on some pass: the catch plus the fish missed. A quantity of the units in hand, computed in a second step from the fitted parameter (BDA3 ch. 8, p. 201), and the more robust of the two kinds where most of what could be observed was (BDA3 ch. 8, p. 202). | aligned |
 | `abundance_se` | `R/pk_fit_removal.R:207` | Its variance has two parts: the fish missed given the catch, and the uncertainty in p carried to the chance of being caught by the delta method, which the book names for an estimand computed from fitted values (BDA3 ch. 4, p. 99). | aligned |
 | `abundance_interval` | `R/pk_fit_removal.R:213` | The log of the fish missed is taken as normal, with a spread from Chao (1987), and the ends are carried back and widened to whole fish, so the interval never falls below the catch and can hold a site where every fish was caught. The approximation on a scale the quantity ranges over freely (BDA3 ch. 4, p. 84), where on its own scale a positive quantity is given negative values (BDA3 ch. 4, p. 91). Coverage 0.966, 1.000 and 0.973 on the standard designs: at least its level, as a confidence region is defined (BDA3 ch. 4, p. 92), and more than it at four passes. Decided by question: owner, 2026-11-21, #12. | aligned |
-| `abundance_no_catch` | `R/pk_fit_removal.R:221` | A site with no catch has an abundance of 0 and no interval, having no fish missed to take a log of, and every abundance loses its interval where the fit has no standard error. A value at the edge of its range is where the normal approximation need not hold (BDA3 ch. 4, p. 90), and none is made up. | aligned |
-| `catch_did_not_fall` | `R/pk_fit_removal.R:245` | The likelihood has a maximum inside 0 and 1 only where the mean pass on which fish were caught is below the middle pass. Where it is not, the maximum is at a p of 0 with abundance without bound, the search ends at the lower edge of its interval, and `catch_declines`, the boundary check and `hessian` each fail, so p and every abundance keep their value and report no interval: the number is where the search stopped (BDA3 ch. 16, p. 412), and a mode at the edge is a poor summary (BDA3 ch. 13, p. 313). | aligned |
-| `sample_checks` | `R/pk_fit_removal.R:262` | `sites_with_catch` must be at least 1, and `catch_declines` passes where the mean pass of capture, over every site, is below the middle pass; its note counts the sites whose own catch did not fall. With no catch nothing is in the likelihood, which is then equal for every p (BDA3 ch. 4, p. 89). The second check reads the pooled catch, so a site whose catch rose is fitted with the p the others show. | aligned |
+| `abundance_no_catch` | `R/pk_fit_removal.R:221` | A site with no catch has an abundance of 0 and no interval, having no fish missed to take a log of, and every abundance loses its interval where the fit has no standard error. Where the true value may be at the edge of its range the normal approximation need not hold (BDA3 ch. 4, p. 90), and no interval is made up. | aligned |
+| `catch_did_not_fall` | `R/pk_fit_removal.R:245` | The likelihood has a maximum inside 0 and 1 only where the mean pass on which fish were caught is below the middle pass. Where it is not, the maximum is at a p of 0 with abundance without bound, the search runs toward the lower edge of its interval, and `catch_declines` and the boundary check fail, so p and every abundance keep their value and report no interval; `hessian` fails too while the catch is small, as on each such fit of the two-pass design, and passes on a large one: the number is where the search stopped (BDA3 ch. 16, p. 412), and a mode at the edge is a poor summary (BDA3 ch. 13, p. 313). | aligned |
+| `sample_checks` | `R/pk_fit_removal.R:262` | `sites_with_catch` must be at least 1, and `catch_declines` passes where the mean pass of capture, over every site, is below the middle pass; its note counts the sites that caught as many on the last pass as on the first, and the sites that caught none. With no catch nothing is in the likelihood, which is then equal for every p (BDA3 ch. 4, p. 89). The check reads the pooled catch, so a site whose catch rose is fitted with the p the others show. | aligned |
 | `passes_needed` | `R/pk_fit_removal.R:124` | A survey of one pass is refused: one catch a site cannot separate how many fish there were from how likely one was to be caught, a likelihood equal over a range of values (BDA3 ch. 4, p. 89). The simulator draws a survey of one pass all the same. | aligned |
 | `whole_fish` | `R/pk_fit_removal.R:128` | A catch must be a whole number, 0 or more, to within `1e-8`, and is rounded to one; a survey of one site is taken, where the fit is the estimator for a single site that the help page names. | no bearing |
 | `gof_statistic` | `R/pk_fit_removal.R:274` | One statistic: a chi-square of the catch on each pass, summed over the sites, against the total catch shared among the passes as the fit expects. The fit reproduces the mean pass of capture, and a quantity the fit reproduces is no test of the model (BDA3 ch. 6, p. 146), so one comparison is left at three passes and none at two. It rejects 0.045 of surveys where the model holds, 0.115 where p falls by pass and 0.180 where p differs among sites, which a statistic summed over sites cannot tell apart. Whether a second statistic is wanted is #96. | differs |
@@ -275,12 +280,13 @@ One row. It is an issue, so it is planned and reviewed on its own.
 - The papers the help page cites for the model were not read for this file: what it says of
   them is what the help page and `research/recovery.md` say.
 - No page of either book matches `removal`, `depletion`, `electrofish`, `catchab` or `closure`,
-  searched over the whole text of both in any case, so a removal model and its closed
-  population are in neither.
+  searched over the whole text of both in any case, so a removal model is in neither. Each
+  book has a population of unknown size sampled more than once, BDA3 in the two exercises cited
+  above.
 
 ## The pages read
 
 Every page cited above, as the check enumerates them.
 
-- Rethinking: 44, 56, 61, 161, 219, 408
+- Rethinking: 44, 56, 61, 161, 219, 365, 408
 - BDA3: 63, 80, 84, 89, 90, 91, 92, 99, 115, 146, 172, 201, 202, 233, 261, 270, 311, 312, 313, 412, 450

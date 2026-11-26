@@ -316,6 +316,36 @@ for 120 runs at #69: the machine's load was not read, so the difference is not a
 - `lintr::lint()` on `data-raw/bayesian_alignment_check.R`: 0 lints on the branch and 0 on
   `origin/main`, in a worktree.
 
+## The branch review, round 1 (2026-11-26)
+
+Two reviewers, spawned 23:01:44Z at `8265083`: `review-round1.md` (the scripts, and each row
+against the code) and `review-round1b.md` (each sentence against its page, the numbers, the
+counts, the three issues). Nine findings, every one a sentence of a research file; the scripts
+clean, and the runner run again in a clone with the Phase 4 counts. Each was reproduced or read
+before it was fixed.
+
+| round | finding | probe | fix |
+|---|---|---|---|
+| 1 | "three checks fail" where the catch did not fall is one design's result: `hessian` passes once the catch is large | 50 sites of (20, 25, 30): `boundary` and `catch_declines` fail and `hessian` passes; 48 sites: all three; ten sites of (5, 5, 5) end at a logit of -16.3, not the edge | the row and both prose counts name the two checks that fail on every such fit, say `hessian` failed too on each such fit of the two-pass design, and give the large survey; "runs toward" the edge; the `optimiser_code_fixed` prose says all three convergence rows pass on such a survey, and #95's body gains it |
+| 1 | the note of `catch_declines` counts sites that caught as many on the last pass as on the first, not sites whose catch did not fall | a site of (5, 9, 0, 5) is counted and one of (5, 0, 9, 4) is not | the row says what the code counts |
+| 1 | `interval_follows_parameter` reads as true of every fit with no design | overlap and richness fits have `designs = list()` | scoped to a fit that has a parameter with a design, with the other case said |
+| 1b | BDA3 p. 80: "a model for the sites together", and "says why it is awkward" | the exercise has one N; what is called difficult is the prior | the first cut, the second reworded |
+| 1b | BDA3 p. 312's bounds are for starting points, not for a search | the page, read again | cut from the principle and the row; the row says the bounds are the fit's own |
+| 1b | the pattern file's quote from Rethinking p. 408 is the no-pooling sentence, not the ground between | the pattern file, line 332 | the sentence says which page says which |
+| 1b | "its closed population" rests on one word | both exercises sample one population more than once | the bullet claims the removal model only, and says each book has a population of unknown size sampled more than once |
+| 1b | "three failed checks" is short where `standard_errors` fails too (0.0115) | the flags | as the first row |
+| 1b | two headings name chapters their sections do not cite, or omit one | the headings | each heading names the chapters its section cites |
+
+Also taken from round 1b's note: Rethinking ch. 11, p. 365 derives the multinomial as Poisson
+counts given their total ("a conditional probability"), which is the identity behind the
+sentence on `unmarked::multinomPois()`. The page was read and is cited. So the note under Phase
+2 above, that neither book has a likelihood conditioned on a statistic, was wrong as written:
+Rethinking has this conditioning, though not as a way to remove a parameter, and the research
+file never said it. And from my own read while the reviewers ran: BDA3 p. 90 is of a true value
+on the boundary, so `abundance_no_catch` says "where the true value may be at the edge".
+Removal's page citations are 67 still (one sentence lost a citation of Rethinking p. 408 and one
+gained p. 365), over 7 pages of Rethinking now and 21 of BDA3.
+
 ## Errors Encountered
 
 | Error | Resolution |

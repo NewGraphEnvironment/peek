@@ -115,7 +115,7 @@ def main():
         """`pages` is the count of page citations the fixture makes in this case, as its author would have pinned
         it: the pattern's `n_pages` is set to it, and is read only when the pattern is the model run.
         `md_at` is the path passed as `MD=`: the fixture's, unless the case is a file that is not there, or a
-        case of the second model, which is run on its own file as it stands. `model` is the one model run."""
+        case of a model beside the pattern, which is run on its own file as it stands. `model` is the one model run."""
         open(MD, "w", encoding="utf-8").write(clean if md is None else md)
         copy = pin(base_script if scr is None else scr, "n_pages", pages)
         open(os.path.join(TMP if cwd == ROOT else cwd, COPY), "w", encoding="utf-8").write(copy)
@@ -365,7 +365,6 @@ def main():
                model=beside)
     second = named[1]
     assert second == "multiscale", second   # the cases below plant in multi-scale's entry and code by their text
-    its = file_of(second)
     theirs("a setting of the second model that no row owns", "no row owns it",
            ", \"pk_sim_multiscale(missing)\" = \"sim_truth\"", "")
     theirs("a setting owned by a row the pattern's file does not have", "and the pattern's file has no such row",
