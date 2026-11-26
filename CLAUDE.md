@@ -1585,7 +1585,7 @@ A column fetched through DBI does not arrive as the base type its SQL type sugge
 ### A value compared as `::text` in SQL has PostgreSQL's spelling, not R's
 Write native types from R and cast once in SQL.
 
-### arrow dplyr backend: no grouped slice — bridge to duckdb
+### arrow in R: grouped slice needs the duckdb bridge, and `col_select` is tidy-evaluated
 - arrow's dplyr backend errors on grouped `slice_max`/`slice_min` (`arrow_not_supported("Slicing grouped data")`).
 
 ### as.POSIXct on a Date pins UTC midnight; on a character it uses the machine zone
@@ -3219,7 +3219,7 @@ into "the session is clamped, restart it", a diagnosis the agent can reach on it
 
 ### Claude logins
 
-Each Mac runs Claude under three logins (kdot README). The `Claude login:` line at session start names yours (`default`, `second`, `third`), and cloud sessions, artifacts, routines and Remote Control belong to it. "Swap `<tmux session>` to `<login>`" or "swap yourself" means `~/Projects/repo/kdot/bin/claude_swap.sh <session> <login>` (or `--self <login>`, then end the turn); "close yourself" means `/compact-prep`, then `claude_swap.sh --self --close --prepped`, then end the turn, after one line to the owner that the session is closing (a refusal: say why, leave the close to them); "start a session for `<repo>`" means `~/Projects/repo/kdot/bin/claude_launch.sh <session> <dir> <login>`. "List the sessions" means `claude_list.sh` beside it, "close `<session>`" `claude_swap.sh --close <session>` (report its `CLOSED:` line or refusal), "sweep the sessions" `/session-sweep`, "start the free moves" `/backlog-dispatch`. Report the name and URL it prints and which login's app lists it; if it refuses, say why; leave it to the owner. Never `claude -c` by hand where two logins have sessions in one repo, and name no account in repo text.
+Each Mac has three Claude logins (kdot README). The `Claude login:` line at session start names yours (`default`, `second`, `third`), and cloud sessions, artifacts, routines and Remote Control belong to it. "Swap `<tmux session>` to `<login>`" or "swap yourself" means `~/Projects/repo/kdot/bin/claude_swap.sh <session> <login>` (or `--self <login>`, then end the turn); "swap close yourself" (or "close yourself") means `/compact-prep`, then `claude_swap.sh --self --close --prepped`, then end the turn, after a line telling the owner it is closing; run the script, never the built-in tool that ends a conversation; "start a session for `<repo>`" means `~/Projects/repo/kdot/bin/claude_launch.sh <session> <dir> <login>`. "List the sessions" means `claude_list.sh` beside it, "close `<session>`" `claude_swap.sh --close <session>` (report its `CLOSED:` line), "sweep the sessions" `/session-sweep`, "start the free moves" `/backlog-dispatch`. Report the name, URL and which login's app lists it; when a script refuses, say why and leave it to the owner. Never `claude -c` by hand where two logins have sessions in one repo, and name no account in repo text.
 
 Before `tmux send-keys` into a Claude pane, `tmux capture-pane -p` it and send only to an idle prompt: refuse on `Enter to select`, `Enter to confirm`, `Esc to cancel` (a dialog, where a digit picks an option) or `esc to interrupt`. Start a steerable session with `--remote-control <name>`, not `/remote-control` later.
 
