@@ -218,16 +218,18 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   expect_true(all(k$n == bundle$built$reps))
   expect_gte(bundle$built$reps, 10000)
   expect_true(all(k$errors == 0))
-  expect_true(all(k$line %in% c("table", "grid", "context")))
-  # the rule, read again from each kind's own sites, samples and theta
-  shows <- 1 - (1 - f$p)^f$replicates
+  expect_true(all(k$line %in% c("table", "grid", "context", "form", "range")))
+  # the rule, read again from each kind's own sites, samples, theta, occupancy and p: "3/1" is
+  # three samples at `several` sites and one at the rest, and a single number every site's
+  shows <- 1 - (1 - k$p)^f$replicates
   one <- function(samples) 1 - (1 - k$theta * shows)^samples
-  some <- k$samples == "3/1"
-  detection <- ifelse(some, (k$several * one(3) + (k$sites - k$several) * one(1)) / k$sites,
-                      one(suppressWarnings(as.numeric(k$samples))))
+  first <- as.numeric(sub("/.*$", "", k$samples))
+  rest <- as.numeric(sub("^.*/", "", k$samples))
+  expect_true(all(k$several == k$sites | grepl("/", k$samples)))
+  detection <- (k$several * one(first) + (k$sites - k$several) * one(rest)) / k$sites
   expect_equal(k$site_detection, detection)
-  expect_equal(k$resampled, ifelse(some, k$several / k$sites, as.numeric(!k$samples %in% "1")))
-  in_rule <- k$sites >= rule[["sites"]] & f$psi >= rule[["psi_low"]] & f$psi <= rule[["psi_high"]] &
+  expect_equal(k$resampled, (k$several * (first >= rule[["samples"]]) + (k$sites - k$several) * (rest >= rule[["samples"]])) / k$sites)
+  in_rule <- k$sites >= rule[["sites"]] & k$psi >= rule[["psi_low"]] & k$psi <= rule[["psi_high"]] &
     k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & detection >= rule[["detected"]] &
     shows >= rule[["sample_detected"]] & k$resampled >= rule[["resampled"]]
   expect_identical(k$in_rule, in_rule)
@@ -258,8 +260,11 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   expect_equal(k$margin, apply(distances, 1, min))
   expect_identical(k$nearest, colnames(distances)[apply(distances, 1, which.min)])
   expect_identical(k$meets, k$margin >= 0)
-  expect_equal(k$mean - f$psi, k$bias)
+  expect_equal(k$mean - k$psi, k$bias)
   expect_equal(k$site_mean - k$site_truth, k$site_bias)
+  # every kind is at the shared occupancy and p but where its line says otherwise
+  expect_true(all(k$psi[k$line != "range"] == f$psi))
+  expect_true(all(k$p[k$line != "form"] == f$p))
 })
 
 test_that("the floor in the samples bundle is the rule's answer on its grid, and the package's floor is that answer", {
@@ -288,6 +293,53 @@ test_that("the floor in the samples bundle is the rule's answer on its grid, and
   expect_identical(bundle$floor$context, peek:::recovery_floor_choose(read("context", facts$context)))
   # and the package's floor is the answer
   expect_identical(peek:::recovery_rule_multiscale[["detected"]], bundle$floor$choice$floor)
+})
+
+test_that("the form and the range in the samples bundle are their rules' answers, and the package's rule is them", {
+  path <- system.file("vignette-data", "samples_multiscale.rds", package = "peek")
+  skip_if(!nzchar(path), "no bundle installed")
+  bundle <- readRDS(path)
+  k <- bundle$kinds
+  f <- bundle$facts
+  rule <- peek:::recovery_rule_multiscale
+  # the form: a kind for each cell the wording admits, in its order, at its detection
+  form <- peek:::recovery_form_multiscale
+  expect_identical(bundle$form$facts, form)
+  cells <- peek:::recovery_form_cells(form, replicates = f$replicates)
+  on <- k[k$line == "form", ]
+  expect_identical(nrow(on), nrow(cells))
+  expect_identical(on$sites, as.integer(cells$sites))
+  expect_identical(on$samples, paste0(form$samples, "/", cells$rest))
+  expect_equal(on$several, cells$several)
+  expect_equal(on$theta, cells$theta, tolerance = 1e-12)
+  expect_equal(on$p, cells$p)
+  expect_equal(on$site_detection, cells$detection, tolerance = 1e-9)
+  expect_identical(
+    bundle$form$choice,
+    peek:::recovery_form_choose(cbind(cells[c("rest", "detection", "sites")], on[c("meets", "margin")]), form)
+  )
+  # the range: its own kinds and the floor line's at its detection, every occupancy, number of
+  # samples and number of sites once
+  range <- peek:::recovery_psi_range_multiscale
+  expect_identical(bundle$range$facts, range)
+  on <- rbind(k[k$line == "range", ], k[k$line == "grid" & abs(k$site_detection - range$detection) < 1e-9, ])
+  expect_equal(on$site_detection, rep(range$detection, nrow(on)), tolerance = 1e-9)
+  expect_identical(nrow(on), length(range$psi) * length(range$samples) * length(range$sites))
+  expect_identical(
+    bundle$range$choice,
+    peek:::recovery_psi_range_choose(
+      data.frame(psi = on$psi, samples = as.numeric(on$samples), sites = on$sites, meets = on$meets, margin = on$margin)
+    )
+  )
+  # each was read at the floor the package has
+  expect_identical(min(form$detection), bundle$floor$choice$floor)
+  expect_identical(range$detection, bundle$floor$choice$floor)
+  # and the package's rule is their answers: the samples a site and the share of sites that
+  # must have them, and the range of occupancy
+  expect_identical(rule[["samples"]], form$samples)
+  expect_identical(rule[["resampled"]], bundle$form$choice$share)
+  expect_identical(rule[["psi_low"]], bundle$range$choice$psi_low)
+  expect_identical(rule[["psi_high"]], bundle$range$choice$psi_high)
 })
 
 # What sites that share water do to a multi-scale fit is bundled by
@@ -338,7 +390,7 @@ test_that("the shared-water bundle's kinds are its facts', and its margins and v
     2 * f$pairs >= rule[["sites"]] && f$psi >= rule[["psi_low"]] && f$psi <= rule[["psi_high"]] &&
       f$theta >= rule[["theta_low"]] && f$theta <= rule[["theta_high"]] &&
       1 - (1 - f$theta * shows)^f$samples >= rule[["detected"]] && shows >= rule[["sample_detected"]] &&
-      f$samples >= 2
+      f$samples >= rule[["samples"]]
   )
   # each estimate's bias is its mean less the value the surveys were drawn from
   expect_equal(k$psi_mean - f$psi, k$psi_bias)

@@ -119,7 +119,7 @@ shows <- 1 - (1 - p)^replicates
 site_detection <- 1 - (1 - theta * shows)^samples
 in_rule <- 2 * pairs >= rule[["sites"]] && psi >= rule[["psi_low"]] && psi <= rule[["psi_high"]] &&
   theta >= rule[["theta_low"]] && theta <= rule[["theta_high"]] && site_detection >= rule[["detected"]] &&
-  shows >= rule[["sample_detected"]] && as.numeric(samples >= 2) >= rule[["resampled"]]
+  shows >= rule[["sample_detected"]] && as.numeric(samples >= rule[["samples"]]) >= rule[["resampled"]]
 if (!in_rule) stop("the survey every kind varies is outside the rule for a standard design")
 cat("pairs", pairs, "samples", samples, "replicates", replicates, "psi", psi, "theta", theta, "p", p,
     "site detection", format(site_detection, digits = 4), "\n\n")

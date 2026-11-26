@@ -73,7 +73,7 @@ meets_rule <- function(design) {
     theta = theta >= rule[["theta_low"]] && theta <= rule[["theta_high"]],
     detected = mean(detect_once) >= rule[["detected"]],
     sample_detected = mean(shows[taken]) >= rule[["sample_detected"]],
-    resampled = mean(rowSums(taken) >= 2) >= rule[["resampled"]]
+    resampled = mean(rowSums(taken) >= rule[["samples"]]) >= rule[["resampled"]]
   )
 }
 
@@ -81,7 +81,7 @@ test_that("every standard design meets the rule, and every hard one breaks it", 
   expect_identical(
     peek:::recovery_rule_multiscale,
     c(sites = 35, psi_low = 0.3, psi_high = 0.7, theta_low = 0.1, theta_high = 0.9, detected = 0.96,
-      sample_detected = 0.8, resampled = 0.5)
+      sample_detected = 0.8, samples = 2, resampled = 0.5)
   )
   for (design in standard) {
     expect_identical(unname(meets_rule(design)), rep(TRUE, 6), info = design)

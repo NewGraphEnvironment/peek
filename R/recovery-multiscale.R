@@ -7,8 +7,9 @@
 # replicates the protocol planned: at least 35 sites; psi from 0.3 to 0.7; theta from 0.1 to
 # 0.9; a probability of at least 0.96 that the samples and replicates taken at a site detect
 # the species where it is; a probability of at least 0.8 that a sample's replicates show DNA
-# that is in it; and at least half the sites with two or more samples. A hard case is outside
-# the rule; it is held to what it is measured to do.
+# that is in it; and at least half the sites with two or more samples (`samples`, the number a
+# site needs to count towards `resampled`). A hard case is outside the rule; it is held to what
+# it is measured to do.
 #
 # The rule is `recovery_rule_multiscale`, below; the tests hold every design to it and the
 # article prints it.
@@ -17,7 +18,7 @@
 # estimates are held against and the description are all built from them.
 recovery_rule_multiscale <- c(
   sites = 35, psi_low = 0.3, psi_high = 0.7, theta_low = 0.1, theta_high = 0.9, detected = 0.96,
-  sample_detected = 0.8, resampled = 0.5
+  sample_detected = 0.8, samples = 2, resampled = 0.5
 )
 
 # The floor on site detection, `detected`, is not a number written before any result as the
@@ -35,9 +36,15 @@ recovery_rule_multiscale <- c(
 # and theta solved for the detection, the surveys' other values being the samples script's
 # (3 replicates, psi 0.5, p 0.6). `context` is a second number of samples a site, measured at
 # the same values and read by the same rule beside the first, which sets nothing.
+#
+# At peek#92's gate the floor became the reading on three samples a site, with two as its
+# context: the grid and the rule are as peek#68 wrote them, and the line they are read on was
+# chosen after both lines' results were seen (three samples read 0.93, qualified). So it is a
+# choice made on results, and the form below, which says what part of a survey must have the
+# three samples, is the rule written before its run that keeps it honest.
 recovery_floor_multiscale <- list(
-  detection = c(0.84, 0.87, 0.90, 0.93, 0.96), sites = c(35, 40, 60), samples = 2, margin = 2,
-  fallback = 0.96, context = 3
+  detection = c(0.84, 0.87, 0.90, 0.93, 0.96), sites = c(35, 40, 60), samples = 3, margin = 2,
+  fallback = 0.96, context = 2
 )
 
 # The rule, read on the grid's table: one row for each site detection and number of sites,
@@ -66,6 +73,101 @@ recovery_floor_choose <- function(table, facts = recovery_floor_multiscale) {
     if (all(cells$inside[cells$detection >= floor])) return(list(floor = floor, qualified = TRUE, cells = cells))
   }
   list(floor = facts$fallback, qualified = FALSE, cells = cells)
+}
+
+# The rule's form (peek#88), written at peek#92's gate before its run: whether "at least half
+# the sites with three or more samples" may stand, or the rule needs three at every site. The
+# weakest surveys the wording "half" admits are measured: three samples at `share` of the
+# sites (the ceiling, so 18 of 35) and `rest` at the others, on two lines, two samples at the
+# rest with p 0.6 and one with p 0.9, at each site detection and number of sites, theta solved
+# for the detection over all the sites. A cell whose theta is above the rule's ceiling, or
+# that no theta reaches, is one the wording does not admit, and is not measured: with one
+# sample at the rest that leaves out 0.96 (and, at p 0.6, 0.93 too, so that line is at 0.9).
+recovery_form_multiscale <- list(
+  samples = 3, share = 0.5, detection = c(0.93, 0.96), sites = c(35, 40, 60), rest = c(2, 1), p = c(0.6, 0.9),
+  margin = 2
+)
+
+# The cells of the form: one row for each line, site detection and number of sites the wording
+# admits, with `several`, the sites at `samples`, and the theta that gives the detection.
+recovery_form_cells <- function(facts = recovery_form_multiscale, replicates = 3,
+                                theta_high = recovery_rule_multiscale[["theta_high"]]) {
+  out <- expand.grid(sites = facts$sites, detection = facts$detection, line = seq_along(facts$rest))
+  out$rest <- facts$rest[out$line]
+  out$p <- facts$p[out$line]
+  out$several <- ceiling(facts$share * out$sites)
+  out$theta <- mapply(function(sites, several, rest, p, detection) {
+    shows <- 1 - (1 - p)^replicates
+    mean_detection <- function(theta) {
+      (several * (1 - (1 - theta * shows)^facts$samples) + (sites - several) * (1 - (1 - theta * shows)^rest)) / sites
+    }
+    if (mean_detection(1) < detection) return(NA_real_)
+    stats::uniroot(function(theta) mean_detection(theta) - detection, c(0, 1), tol = 1e-12)$root
+  }, out$sites, out$several, out$rest, out$p, out$detection)
+  out <- out[!is.na(out$theta) & out$theta <= theta_high, c("rest", "p", "detection", "sites", "several", "theta")]
+  rownames(out) <- NULL
+  out
+}
+
+# The form, read on its table: one row for each admitted cell, with `meets` and `margin` as the
+# floor's table has them. Every cell inside, meeting with a margin of at least `margin`, and
+# the wording is "half": `share` is the facts' share, and `qualified` TRUE. Any cell outside and
+# the rule needs three samples at every site: `share` is 1, `qualified` FALSE, and the owner is
+# told.
+recovery_form_choose <- function(table, facts = recovery_form_multiscale, admitted = recovery_form_cells(facts)) {
+  need <- c("rest", "detection", "sites", "meets", "margin")
+  if (!all(need %in% names(table))) chk::abort_chk("The table must have the columns ", paste(need, collapse = ", "), ".")
+  key <- function(x) paste(x$rest, x$detection, x$sites)
+  if (nrow(table) != nrow(admitted) || anyDuplicated(key(table)) || !setequal(key(table), key(admitted))) {
+    chk::abort_chk("The table must have one row for each cell the wording admits.")
+  }
+  if (any(is.na(table$meets) | is.na(table$margin))) chk::abort_chk("The table has a verdict or a margin missing.")
+  form <- table[match(key(admitted), key(table)), need]
+  rownames(form) <- NULL
+  form$inside <- form$meets & !(form$margin < facts$margin)
+  every <- all(form$inside)
+  list(share = if (every) facts$share else 1, qualified = every, cells = form)
+}
+
+# The range of occupancy the rule claims (peek#86), written at peek#92's gate before its run.
+# Each value of `psi` with three and with five samples at every site, at the floor on site
+# detection, at each number of sites. Each end is the farthest value from `centre` at which
+# every cell at it and at every value between it and `centre` is inside by `margin`. An end
+# that cannot leave `centre` stays there, and `qualified` is FALSE: the owner is told. The
+# values are written out, since seq(0.3, 0.7, by = 0.1) holds a fourth value that is not 0.6.
+recovery_psi_range_multiscale <- list(
+  psi = c(0.3, 0.4, 0.5, 0.6, 0.7), centre = 0.5, samples = c(3, 5), sites = c(35, 40, 60), detection = 0.93,
+  margin = 2
+)
+
+recovery_psi_range_choose <- function(table, facts = recovery_psi_range_multiscale) {
+  need <- c("psi", "samples", "sites", "meets", "margin")
+  if (!all(need %in% names(table))) chk::abort_chk("The table must have the columns ", paste(need, collapse = ", "), ".")
+  whole <- expand.grid(sites = facts$sites, samples = facts$samples, psi = facts$psi)
+  key <- function(x) paste(x$psi, x$samples, x$sites)
+  if (nrow(table) != nrow(whole) || anyDuplicated(key(table)) || !setequal(key(table), key(whole))) {
+    chk::abort_chk("The table must have one row for each occupancy, number of samples and number of sites.")
+  }
+  if (anyNA(table[c("meets", "margin")])) chk::abort_chk("The table has a verdict or a margin missing.")
+  range <- table[match(key(whole), key(table)), need]
+  rownames(range) <- NULL
+  range$inside <- range$meets & !(range$margin < facts$margin)
+  held <- function(value) all(range$inside[range$psi == value])
+  walk <- function(values) {
+    end <- facts$centre
+    for (value in values) {
+      if (!held(value)) break
+      end <- value
+    }
+    end
+  }
+  centre_held <- held(facts$centre)
+  low <- if (centre_held) walk(sort(facts$psi[facts$psi < facts$centre], decreasing = TRUE)) else facts$centre
+  high <- if (centre_held) walk(sort(facts$psi[facts$psi > facts$centre])) else facts$centre
+  list(
+    psi_low = low, psi_high = high, qualified = centre_held && low < facts$centre && high > facts$centre,
+    cells = range
+  )
 }
 
 recovery_designs_multiscale <- function() {

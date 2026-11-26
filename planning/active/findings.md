@@ -36,3 +36,31 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | #89 | The counts for multi-scale occupancy's two starts in research/recovery.md have no seeded producer |
 
 Relates to #9, #68
+
+## Phase 1: the driver (2026-11-26)
+
+- `runs_collect-check.sh`'s first run, under `/bin/bash` 3.2, failed its own pass case: the
+  collect's `Rscript -e '... "\\1" ...'` inside `$( )` reached R as an octal `\001`, so each log
+  was named `<day>\001_<stem>.txt`, with no `_i<N>`. The pass case's assertions caught it (two
+  FAILED lines), which shows them red. The collect now takes the segment with `substr()` and no
+  backslash. The same first run showed the merge script assigns `runs` twice
+  (`runs <- runs[there]`); the check reads the assignment whose value is a call to `c()`.
+- `shellcheck` is not installed on m1, where Phase 1 was written; not installed, as the plan says.
+  The three shell scripts pass `/bin/bash -n` and the check runs them under `/bin/bash` 3.2.
+- Kept: `data-raw/logs/recovery_run/20261126_i92_runs_collect-check.txt`, 9 of 9 refusals shown,
+  at `9a3ddfa`.
+
+## Phase 2: the rules (2026-11-26)
+
+- The plan's `recovery_range_multiscale` and `recovery_range_choose()` are taken:
+  `R/recovery-richness.R:69` and `:102` (richness's range of sizes, peek#14). Its file loads after
+  multi-scale's, so its function silently replaced the new one, and the range's tests failed
+  with richness's error. Renamed `recovery_psi_range_multiscale` and `recovery_psi_range_choose()`
+  (mechanism). Grep a new internal name across `R/` before using it.
+- The form's nine cells as `recovery_form_cells()` solves them: two samples at the rest, p 0.6,
+  theta 0.7188 (35 sites), 0.7211 (40, 60) at 0.93 and 0.7963, 0.7984 at 0.96; one at the rest,
+  p 0.9, theta 0.8597 (35) and 0.8635 (40, 60) at 0.93. The plan's arithmetic held.
+- The range's and the form's checks for a missing number were the same line; a mutation row
+  must find its source once, so the range's reads `anyNA(table[c("meets", "margin")])`.
+- A detection no theta reaches had no test (the form's own cells are all reachable): one added,
+  with p 0.1, and a row (`ms-form-unreachable`).

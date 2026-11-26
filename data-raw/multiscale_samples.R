@@ -6,31 +6,42 @@
 #   Rscript data-raw/multiscale_samples.R 2>&1 |
 #     tee data-raw/logs/multiscale_samples/<yyyymmdd>_multiscale_samples_occupancy.txt
 #
-# Three questions. How much do a second, a third and a fifth sample at a site buy, where DNA
+# Five questions. How much do a second, a third and a fifth sample at a site buy, where DNA
 # is in most samples and where it is in few? Does a survey at the floors the rule for a
 # standard design first had (35 sites, a site detection of 0.8) meet what the standard designs
 # are held to? It does not (peek#49), so: where does the floor on site detection belong? The
-# last is answered by a rule written before its run, at peek#68's gate
+# third is answered by a rule written before its run, at peek#68's gate
 # (`recovery_floor_multiscale` and `recovery_floor_choose()` in R/recovery-multiscale.R): a
-# grid of site detections and numbers of sites with two samples a site, theta solved for each
-# detection, and the floor the lowest value at which every kind at it and above meets with a
-# margin of 2 Monte Carlo errors. The same values with three samples a site are measured
-# beside it as context: the rule is read on them too, and that reading sets nothing.
+# grid of site detections and numbers of sites, theta solved for each detection, and the floor
+# the lowest value at which every kind at it and above meets with a margin of 2 Monte Carlo
+# errors. It is read on three samples a site (peek#92; two until then), with two samples a site
+# measured beside it as context, which sets nothing. The last two are answered by rules
+# written at peek#92's gate before their run, in the same file: may the rule say "half the
+# sites with three samples", or must it say every site (`recovery_form_multiscale`,
+# `recovery_form_choose()`: the weakest surveys "half" admits, three samples at half the sites
+# and two or one at the rest)? And over what range of occupancy does the rule hold
+# (`recovery_psi_range_multiscale`, `recovery_psi_range_choose()`: occupancy from 0.3 to 0.7
+# with three and five samples a site, at the floor)?
 #
-# Every survey has 3 replicates of each sample, occupancy 0.5 and detection in a replicate 0.6.
+# Every survey has 3 replicates of each sample, occupancy 0.5 and detection in a replicate 0.6,
+# but where a kind says otherwise: the form's surveys with one sample at the rest have p 0.9,
+# and the range's have their own occupancy.
 # Each kind of survey is a recovery design built here and run by the package's own harness
 # (`recovery_run()`), `reps` surveys from one seed, so its bias, coverage, flags and unseen
 # states are the harness's, and so are the two verdicts: `recovery_meets_bar()` on psi, theta
 # and p, and `recovery_states_meet()` on the site and the sample state. A kind is a line of the
 # table:
 #   line                                 "table" for the kinds of the article's table, "grid"
-#                                        for the grid the floor's rule reads, "context" for
-#                                        the same grid with three samples a site
+#                                        for the grid the floor's rule reads (three samples a
+#                                        site; two before peek#92), "context" for the same grid
+#                                        with two samples a site (three before), "form" for the
+#                                        form's cells, "range" for the range's
 #   sites, samples ("3/1" is three at `several` sites and one at the rest; elsewhere `several`
-#   is every site), total (samples in all), theta
-#   resampled, site_detection, in_rule   the share of sites sampled twice or more, the chance
-#                                        that a site holding the species gives a positive, and
-#                                        whether the survey meets every floor of the rule
+#   is every site), total (samples in all), theta, psi, p
+#   resampled, site_detection, in_rule   the share of sites with at least the rule's `samples`,
+#                                        the chance that a site holding the species gives a
+#                                        positive, and whether the survey meets every floor of
+#                                        the rule
 #   mean, bias, mcse, coverage           of the estimate of occupancy
 #   q05, q95                             the 5% and 95% points of those estimates
 #   flagged, no_interval                 the share of fits with a failed check, and with no
@@ -56,10 +67,13 @@
 #                                        theta near its ceiling, coverage is what decides.
 #
 # Then the floor: the grid's table as `recovery_floor_choose()` reads it, with its answer, and
-# the same reading of the context line.
+# the same reading of the context line; then the form's table and answer and the range's. Last
+# of all, once everything measured is printed, it stops unless the floor read here is the
+# site detection the form and the range were measured at, since both were built at the floor
+# expected: a run that stops there has still printed what it measured, and writes no bundle.
 #
 # Writes inst/vignette-data/samples_multiscale.rds for the model's article: the table, the
-# floor's facts, table and answer, the
+# floor's, the form's and the range's facts, tables and answers, the
 # values every survey shares, the rule and the bar, the commit, date and machine, and a digest
 # of the model's sources and of this script as it is running (`recovery_code_digest()`), which
 # tests/testthat/test-recovery-bundle.R holds it to. Run it again after a change to either.
@@ -104,7 +118,7 @@ cat("rule:", paste(names(rule), rule, collapse = ", "), "\n")
 bar <- get("recovery_bar", ns)
 cat("bar:", paste(names(bar), bar, collapse = ", "), "\n\n")
 
-some <- function(several, sites) c(rep(3L, several), rep(1L, sites - several))
+some <- function(several, sites, rest = 1L) c(rep(3L, several), rep(as.integer(rest), sites - several))
 kinds <- list(
   list(sites = 40L, samples = 2L, theta = 0.6), list(sites = 40L, samples = 3L, theta = 0.6),
   list(sites = 40L, samples = 5L, theta = 0.6), list(sites = 40L, samples = some(12L, 40L), theta = 0.6),
@@ -114,7 +128,7 @@ kinds <- list(
   list(sites = 40L, samples = 5L, theta = 0.3), list(sites = 40L, samples = some(12L, 40L), theta = 0.3),
   list(sites = 100L, samples = some(30L, 100L), theta = 0.3)
 )
-kinds <- lapply(kinds, function(k) c(k, list(line = "table")))
+kinds <- lapply(kinds, function(k) c(k, list(psi = psi, p = p, line = "table")))
 # The grid the floor's rule reads, and its context line: every site detection at every number
 # of sites, in the order of `cells`, with the theta at which that many samples give a site
 # holding the species a positive that often.
@@ -124,10 +138,33 @@ theta_for <- function(detection, samples) (1 - (1 - detection)^(1 / samples)) / 
 on_line <- function(line, samples) {
   lapply(seq_len(nrow(cells)), function(i) {
     list(sites = as.integer(cells$sites[i]), samples = as.integer(samples),
-         theta = theta_for(cells$detection[i], samples), line = line)
+         theta = theta_for(cells$detection[i], samples), psi = psi, p = p, line = line)
   })
 }
 kinds <- c(kinds, on_line("grid", floor_facts$samples), on_line("context", floor_facts$context))
+# The form's cells: three samples at half the sites and `rest` at the others, theta solved over
+# the sites for the detection (R/recovery-multiscale.R), each with its own p.
+form_facts <- get("recovery_form_multiscale", ns)
+form_cells <- get("recovery_form_cells", ns)(form_facts, replicates = replicates)
+kinds <- c(kinds, lapply(seq_len(nrow(form_cells)), function(i) {
+  f <- form_cells[i, ]
+  stopifnot(form_facts$samples == 3)
+  list(sites = as.integer(f$sites), samples = some(f$several, f$sites, f$rest), theta = f$theta, psi = psi, p = f$p,
+       line = "form")
+}))
+# The range's cells: each occupancy with each number of samples at every site, at the range's
+# site detection. Those at the shared occupancy with the floor line's samples are that line's
+# own kinds, read from there and not run twice.
+range_facts <- get("recovery_psi_range_multiscale", ns)
+stopifnot(range_facts$centre == psi, range_facts$detection %in% floor_facts$detection,
+          floor_facts$samples %in% range_facts$samples)
+range_cells <- expand.grid(sites = range_facts$sites, samples = range_facts$samples, psi = range_facts$psi)
+range_new <- range_cells[!(range_cells$psi == psi & range_cells$samples == floor_facts$samples), ]
+kinds <- c(kinds, lapply(seq_len(nrow(range_new)), function(i) {
+  r <- range_new[i, ]
+  list(sites = as.integer(r$sites), samples = as.integer(r$samples), theta = theta_for(range_facts$detection, r$samples),
+       psi = r$psi, p = p, line = "range")
+}))
 
 # One kind of survey, on a worker: a design as `recovery_designs_multiscale()` builds one, with
 # the estimate of occupancy from each fit kept beside what the harness summarises.
@@ -142,9 +179,9 @@ run_kind <- function(kind, shared) {
   states_of <- get("states_multiscale", ns)
   states_survey <- get("states_survey", ns)
   design <- list(
-    kind = "hard", facts = c(kind, shared[c("psi", "p", "replicates")]), description = "",
+    kind = "hard", facts = c(kind, shared["replicates"]), description = "",
     simulate = function() {
-      peek::pk_sim_multiscale(sites, samples, shared$replicates, psi = shared$psi, theta = kind$theta, p = shared$p)
+      peek::pk_sim_multiscale(sites, samples, shared$replicates, psi = kind$psi, theta = kind$theta, p = kind$p)
     },
     fit = function(sim) peek::pk_fit_multiscale(sim, nsim = 0),
     targets = function(fit, sim) {
@@ -152,7 +189,7 @@ run_kind <- function(kind, shared) {
       kept$psi <- c(kept$psi, est$estimate[est$parameter == "psi"])
       kept$blank <- c(kept$blank, is.na(est$lower[est$parameter == "psi"]))
       cbind(
-        data.frame(parameter = c("psi", "theta", "p"), truth = c(shared$psi, kind$theta, shared$p)),
+        data.frame(parameter = c("psi", "theta", "p"), truth = c(kind$psi, kind$theta, kind$p)),
         est[c("estimate", "lower", "upper")]
       )
     },
@@ -168,7 +205,7 @@ run_kind <- function(kind, shared) {
   s <- run$summary
   occupancy <- s[s$parameter == "psi", ]
   st <- run$states
-  shows <- 1 - (1 - shared$p)^shared$replicates
+  shows <- 1 - (1 - kind$p)^shared$replicates
   rule <- shared$rule
   # the coverage of each state, and its error over surveys
   state_cover <- function(k) kept$covered$covered[kept$covered$state == k]
@@ -182,7 +219,8 @@ run_kind <- function(kind, shared) {
   out <- data.frame(
     line = kind$line,
     sites = sites, samples = paste(unique(samples), collapse = "/"), several = sum(samples == max(samples)),
-    total = sum(samples), theta = kind$theta, resampled = mean(samples > 1),
+    total = sum(samples), theta = kind$theta, psi = kind$psi, p = kind$p,
+    resampled = mean(samples >= rule[["samples"]]),
     site_detection = mean(1 - (1 - kind$theta * shows)^samples), n = occupancy$n, errors = run$errors,
     mean = occupancy$mean, bias = occupancy$bias, mcse = occupancy$mcse, coverage = occupancy$coverage,
     q05 = unname(stats::quantile(kept$psi, 0.05)), q95 = unname(stats::quantile(kept$psi, 0.95)),
@@ -222,7 +260,7 @@ run_kind <- function(kind, shared) {
   )
   out$margin <- min(distances)
   out$nearest <- names(distances)[which.min(distances)]
-  out$in_rule <- sites >= rule[["sites"]] && shared$psi >= rule[["psi_low"]] && shared$psi <= rule[["psi_high"]] &&
+  out$in_rule <- sites >= rule[["sites"]] && kind$psi >= rule[["psi_low"]] && kind$psi <= rule[["psi_high"]] &&
     kind$theta >= rule[["theta_low"]] && kind$theta <= rule[["theta_high"]] &&
     out$site_detection >= rule[["detected"]] && shows >= rule[["sample_detected"]] &&
     out$resampled >= rule[["resampled"]]
@@ -231,7 +269,7 @@ run_kind <- function(kind, shared) {
   out
 }
 
-shared <- list(psi = psi, p = p, replicates = replicates, reps = reps, seed = seed, rule = rule, bar = bar)
+shared <- list(replicates = replicates, reps = reps, seed = seed, rule = rule, bar = bar)
 workers <- parallel::makeCluster(min(length(kinds), max(1L, parallel::detectCores() - 2L)))
 out <- tryCatch({
   root <- getwd()
@@ -250,7 +288,7 @@ stopifnot(
   # a kind meets exactly where no number is outside its line: one on its line meets, as the
   # bar reads it, with a margin of 0 (a coverage of 9,000 fits of 10,000 is such a number)
   identical(out$meets, out$margin >= 0),
-  !anyDuplicated(out[c("sites", "samples", "several", "theta")])
+  !anyDuplicated(out[c("sites", "samples", "several", "theta", "psi", "p")])
 )
 
 # The floor. Each line's kinds are in the order of `cells`, and each is at the site detection
@@ -280,8 +318,55 @@ show_choice(
 )
 cat("the rule's floor in the package as it ran: ", rule[["detected"]], "\n", sep = "")
 
+# The form: its kinds in the order of its cells, each at the detection it was built for.
+form_kinds <- out[out$line == "form", ]
+stopifnot(
+  nrow(form_kinds) == nrow(form_cells), all(form_kinds$sites == form_cells$sites),
+  all(form_kinds$several == form_cells$several), all(abs(form_kinds$site_detection - form_cells$detection) < 1e-9)
+)
+form <- list(
+  facts = form_facts,
+  choice = get("recovery_form_choose", ns)(
+    cbind(form_cells[c("rest", "detection", "sites")], form_kinds[c("meets", "margin")]), form_facts,
+    admitted = form_cells
+  )
+)
+cat("\nthe form, by the rule: three samples at half the sites and two or one at the rest, a margin of ",
+    form_facts$margin, " Monte Carlo errors\n", sep = "")
+print(format(form$choice$cells, digits = 3), row.names = FALSE)
+cat("the share of sites with three samples the rule asks for: ", form$choice$share,
+    if (form$choice$qualified) " (half: every cell inside)" else " (every site: a cell is outside)", "\n", sep = "")
+
+# The range: its own kinds and the floor line's at the range's detection, every one at it.
+in_range <- rbind(
+  out[out$line == "range", ],
+  out[out$line == "grid" & abs(out$site_detection - range_facts$detection) < 1e-9, ]
+)
+stopifnot(nrow(in_range) == nrow(range_cells), all(abs(in_range$site_detection - range_facts$detection) < 1e-9))
+psi_range <- list(
+  facts = range_facts,
+  choice = get("recovery_psi_range_choose", ns)(
+    data.frame(psi = in_range$psi, samples = as.numeric(in_range$samples), sites = in_range$sites,
+               meets = in_range$meets, margin = in_range$margin),
+    range_facts
+  )
+)
+cat("\nthe range of occupancy, by the rule: three and five samples a site at a site detection of ",
+    range_facts$detection, ", a margin of ", range_facts$margin, " Monte Carlo errors\n", sep = "")
+print(format(psi_range$choice$cells, digits = 3), row.names = FALSE)
+cat("occupancy from ", psi_range$choice$psi_low, " to ", psi_range$choice$psi_high,
+    if (psi_range$choice$qualified) "" else ", an end held at the centre: a value next to it is outside", "\n", sep = "")
+
+# The form and the range were built at the floor expected. Read last, so a run that stops here
+# has printed all it measured.
+if (floor$choice$floor != min(form_facts$detection) || floor$choice$floor != range_facts$detection) {
+  stop("the floor read here, ", floor$choice$floor, ", is not the site detection the form and the range were ",
+       "measured at, ", min(form_facts$detection), ": they are run again at the floor, and no bundle is written")
+}
+
 bundle <- list(
-  kinds = out, floor = floor, facts = list(psi = psi, p = p, replicates = replicates), rule = rule, bar = bar,
+  kinds = out, floor = floor, form = form, range = psi_range, facts = list(psi = psi, p = p, replicates = replicates),
+  rule = rule, bar = bar,
   built = list(commit = commit, date = started, reps = reps, seed = seed, r = R.version.string, machine = machine),
   digest = digest
 )

@@ -1,0 +1,63 @@
+started 2026-11-26T23:36:15Z
+commit 9a3ddfa72bdd746ac9a688cc72ce4d8d5a22657a
+
+== launch
+load: (read)
+started occ (port 11181): Rscript data-raw/runs_stub.R occ
+started extra (port 11252): Rscript data-raw/runs_stub.R extra
+occ rc=0
+extra rc=0
+
+== a collect that passes
+  occ: log data-raw/logs/recovery_run/20261126_i9999_stub_occ.txt
+  occ: bundle inst/vignette-data/recovery_occupancy.rds
+  extra: log data-raw/logs/stub_logs/20261126_i9999_stub_extra.txt
+  extra: bundle inst/vignette-data/stub_extra.rds
+  extra: research/stub_extra.csv
+  no ms under /tmp/runs_check.89Qe1x/runs/merge.D6VbUb : multiscale left as it is
+  no rem under /tmp/runs_check.89Qe1x/runs/merge.D6VbUb : removal left as it is
+  no ovl under /tmp/runs_check.89Qe1x/runs/merge.D6VbUb : overlap left as it is
+  no rich under /tmp/runs_check.89Qe1x/runs/merge.D6VbUb : richness left as it is
+  wrote research/recovery_designs.csv for occupancy 
+  wrote research/recovery.csv for occupancy 
+  wrote research/recovery_flags.csv for occupancy 
+  wrote research/recovery_gof.csv for occupancy 
+  wrote research/recovery_starts.csv for occupancy 
+  wrote research/recovery_states.csv for occupancy 
+   M inst/vignette-data/recovery_occupancy.rds
+  ?? data-raw/logs/recovery_run/20261126_i9999_stub_occ.txt
+  ?? data-raw/logs/stub_logs/
+  ?? inst/vignette-data/stub_extra.rds
+  ?? research/stub_extra.csv
+  passed, and copied the bundles, the CSV, both logs and the merged rows
+  a second collect names its log with a sequence segment: 20261126_i9999_02_stub_extra.txt
+
+== each refusal, planted
+1. a run whose rc is not 0
+  shown: REFUSE: extra did not end with status 0
+2. a clone not at the commit
+  shown: REFUSE: extra's clone is not at 59d3db23bf4a9350d20869ba75f865f69462d413
+3. a log with no commit line
+  shown: REFUSE: extra's log does not name 59d3db23bf4a9350d20869ba75f865f69462d413
+4. a log with no finished line
+  shown: REFUSE: extra's log has no finished line
+5. a log with no started line
+  shown: REFUSE: extra's log has no started line to date it by
+6. this checkout not at the commit
+  shown: REFUSE: this checkout is not at 59d3db23bf4a9350d20869ba75f865f69462d413
+7. uncommitted changes under what the runs read
+  shown: REFUSE: this checkout has uncommitted changes under what the runs read or write
+8. no branch to name the logs by, planted two ways: counted once, and shown only if both fire
+  shown: REFUSE: no branch to name the logs by (HEAD is detached)
+  shown: REFUSE: no branch to name the logs by (the branch no-issue-here is not 92-backlog-move-7-multi-scale-s-rule-measur and its name starts with no issue number)
+
+== --logs-only
+  copied the two logs and no bundle, CSV or merged row
+
+== the list's rows that name a model, against data-raw/recovery_run-merge.R's names
+  this checkout's list: the same five pairs
+9. a list with one name changed
+  shown: Error: the list pairs occupancy=occ multiscale=msx removal=rem overlap=ovl richness=rich; the merge script occupancy=occ multiscale=ms removal=rem overlap=ovl richness=rich
+
+finished 2026-11-26T23:36:32Z
+9 of 9 refusals shown
