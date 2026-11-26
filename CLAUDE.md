@@ -527,6 +527,38 @@ without attribution, and methods are cited to the primary literature instead.
 **How to apply:** route a course-derived fix into our own pipeline (NewGraphEnvironment/peeking#43
 and this repo's issues), never into a fork issue or an upstream PR.
 
+What peek#69 added (2026-11-26, the models against the two books):
+
+- **A model's read is its own file, edited in the file.** `research/bayesian_alignment_<model>.md`
+  holds the model's rows; a choice made in a file every model shares is read once, in the pattern
+  file, so a choice whose code moves to shared code leaves the model's file (two rows did, with
+  #44). The script that first generated the multi-scale file was scratch and is gone.
+- **Run the check one model at a time while working** (`Rscript data-raw/bayesian_alignment_check.R
+  <model>` writes no log), and let its "cites X but its anchor is at Y" lines renumber the rows
+  that only moved. A row whose anchor is gone, or whose setting changed, is read again against
+  the code.
+- **When the other of two moves merges first, the read is made again, not only renumbered.** #68
+  merged a day before #69: after merging `main` the check gave 36 problems on the multi-scale
+  file, 32 of them a moved line. The rest needed the rule's row restated at its new floor, two
+  rows restated, two new rows with a page each read on its page, and two rows removed. Carry
+  `main`'s renumbered citation cells into the pattern file by row id; then one reader of the
+  re-read, in a clone, and the logs last.
+- **Fetch `main` before `/gh-pr-merge` on a pull request that waited.** It was 58 commits ahead,
+  and the owed check surfaced only at the merge skill's read of the issue bodies.
+- **An enumeration that ends a review loop takes its set by construction:** every sentence the
+  branch wrote or changed, from the diff (250). The first, filtered on quantifier words, kept 12
+  of 14 sentences earlier rounds had found wrong and read no row of one file.
+- **"Neither book says X" is searched with a word family over the whole text of both books,**
+  each hit read on its page. A sentence found short of a page a second time is cut and its
+  passages listed once in an issue (#83), not reworded a third time.
+- **The account of a review is written from `git log` and the round files,** never from the
+  round before's report: the last round's six findings were all in that account.
+- **A log that names a file's md5 is written after the last commit that changes the file,** and a
+  closing step holds each log's md5 to its file.
+- **Find a book's page with cred before writing a script:** `cred::crd_pdf_ext_txt()` reads a PDF
+  by page and `crd_pdf_srch_clm()` scores a paraphrase against pages. A search of knowledge's
+  `statistics` store returns chunks with no page (NewGraphEnvironment/cred#56).
+
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 
 
