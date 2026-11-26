@@ -1023,7 +1023,8 @@ pattern of a sample's replicates. How often it rejects at 0.05:
   the protocol: a survey that planned fewer replicates of some samples and has few positives
   can show it too. How often was measured for occupancy (above) and not for this model, and
   what the check could do under a named rule is #38.
-- **A rule that stops after a batch is not read, and the check fails its sound surveys.** On
+- **A rule that stops after a batch is not read, and the check rejected every sound survey
+  measured under one.** On
   the scenario where the model holds, with replicates 4 to 6 not run in a sample whose first
   three showed a positive, the pattern showed in none of 20 surveys and the check rejected 20
   of 20 (`tests/testthat/test-recovery-multiscale.R`, seed 61, 39 simulated surveys each;
