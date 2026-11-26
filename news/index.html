@@ -24,6 +24,7 @@
     <li><a class="dropdown-item" href="../articles/overlap.html">Activity Overlap from Detection Times</a></li>
     <li><a class="dropdown-item" href="../articles/removal.html">Abundance from Removal Passes</a></li>
     <li><a class="dropdown-item" href="../articles/richness.html">Species Richness from Detections Across Sites</a></li>
+    <li><a class="dropdown-item" href="../articles/wildlife-insights.html">Detection Records from a Wildlife Insights Download</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -62,6 +63,7 @@
 <li>The conditions a multi-scale survey is held to ask more of site detection: a site that holds the species must give a positive at least 96% of the time, where they asked 80%. Surveys simulated at the first floor missed the bars, and the new one was chosen by a rule written before the surveys that set it were run. <a href="https://newgraphenvironment.github.io/peek/articles/multiscale.html">The article</a> has the grid, with two and with three samples a site, and says what still misses at the floor (<a href="https://github.com/NewGraphEnvironment/peek/issues/49" class="external-link">#49</a>).</li>
 <li>The multi-scale article measures sites that share water, the usual case on one stream. Where the two sites of a pair tend to hold the species together the estimates do not move and the interval for occupancy is too narrow; where water carries DNA downstream, occupancy runs high against where the species is. No check sees either (<a href="https://github.com/NewGraphEnvironment/peek/issues/50" class="external-link">#50</a>).</li>
 <li>The refusal of an offset and of a <code>|</code> in a formula is one check, shared by both fits that take a formula (<a href="https://github.com/NewGraphEnvironment/peek/issues/44" class="external-link">#44</a>).</li>
+<li>The second reader: <code><a href="../reference/pk_records_wi.html">pk_records_wi()</a></code> reads a camera-trap project’s Wildlife Insights download, one survey unit per deployment, with a row for each taxon a deployment detected at each second and a row for each deployment that detected nothing. An end written at midnight is read as the end of that date. A picture outside its deployment, or that names nothing, is dropped and counted. The checks a bundle needs before a fit come back with it as a table, and none stops the read. <a href="https://newgraphenvironment.github.io/peek/articles/wildlife-insights.html">An article</a> reads a simulated bundle (<a href="https://github.com/NewGraphEnvironment/peek/issues/25" class="external-link">#25</a>).</li>
 </ul></div>
   </main></div>
 

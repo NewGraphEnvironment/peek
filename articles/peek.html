@@ -50,6 +50,7 @@
     <li><a class="dropdown-item" href="../articles/overlap.html">Activity Overlap from Detection Times</a></li>
     <li><a class="dropdown-item" href="../articles/removal.html">Abundance from Removal Passes</a></li>
     <li><a class="dropdown-item" href="../articles/richness.html">Species Richness from Detections Across Sites</a></li>
+    <li><a class="dropdown-item" href="../articles/wildlife-insights.html">Detection Records from a Wildlife Insights Download</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -221,11 +222,12 @@ replicates, which is what <code><a href="../reference/pk_fit_multiscale.html">pk
 </h2>
 <ul>
 <li>
-<strong>It reads one source so far.</strong>
+<strong>It reads two sources so far.</strong>
 <code><a href="../reference/pk_records_fdis.html">pk_records_fdis()</a></code> reads electrofishing passes from the
 files the knowledge package writes from the provincial electrofishing
-export. A camera-trap platform and eDNA results have no reader yet, and
-for them the table is the starting point.</li>
+export, and <code><a href="../reference/pk_records_wi.html">pk_records_wi()</a></code> reads a camera-trap project’s
+Wildlife Insights download. eDNA results have no reader yet, and for
+them the table is the starting point.</li>
 <li>
 <strong>It does not guess a zero.</strong> A unit in the table was
 surveyed, and a taxon it does not name was not detected there. Where a
