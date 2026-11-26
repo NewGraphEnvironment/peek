@@ -282,6 +282,22 @@ finding was probed before it was taken.
 - Three issues filed before the rows named them: #95 (the `optimiser` row, `should change`),
   #96 (p that differs among sites), #97 (a site with fewer passes), each on the track.
 
+## Phase 4: the planted defects (2026-11-26)
+
+What changed in `data-raw/bayesian_alignment_mutate.py`: the two cases that edit `models` read
+the vector from the script, where it was typed in each; the run of a model's own file and of
+its two pins is made for every model beside the pattern, the model passed to each helper; the
+cases that plant in multi-scale's entry and code stay on multi-scale, behind an assertion that
+it is the first model beside the pattern.
+
+**Expected, written before the run:** 123 runs, 5 of them clean (the fixture, the fixture in
+the worktree, another model's export in the worktree, multi-scale's own file, removal's own
+file) and 118 defects, each failing as expected: 116 as before and removal's two pins. 68
+failures the check can report (64 `bad()` calls and 4 reasons a quote fails), 66 seen red and
+2 excused, since neither file of the check's code gained or lost a `bad()` call. The three
+cases that named "the second model" are named for their model now, and the case of an entry
+`models` does not name prints two FAIL lines, one for each of the two entries left out.
+
 ## Errors Encountered
 
 | Error | Resolution |

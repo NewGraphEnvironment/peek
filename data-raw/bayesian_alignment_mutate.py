@@ -30,7 +30,8 @@ the end. The repo's own files are not touched. The check is two files: its setti
 pattern's `n_quotes` set to the fixture's 2 (and its `n_pages` to the count the fixture makes in that case; a run
 of another model does not read the pattern's pins), and names one model. Most name the pattern's (`MODEL`) and pass the fixture as `MD=`, which stands in for its file; one of
 those passes a path that is not there. The cases of a model beside the pattern name that model and pass its own
-research file, as it stands in the tree the case runs in. A setting is changed inside the entry
+research file, as it stands in the tree the case runs in: every such model has a run of its own file and of each
+of its two pins, and the first of them has the cases of what the check asks of any model beside the pattern. A setting is changed inside the entry
 of the model it is that model's, between the entry's two marker lines, and must be there once: a string that is
 in two models' entries cannot be changed in the wrong one. The copy is of the script as it stands; the body, the
 page reader and the package's code are the working tree's, except in the `code` cases, where they are HEAD's.
@@ -303,6 +304,11 @@ def main():
         scr=setting("\"pk_fit_occupancy(\", \"nsim = 0\")", "\"pk_fit_occupancy(\", \"nsim = 1\")"), where="script")
     run("no line holding what every line should", "no line of R/recovery-occupancy.R holds",
         scr=setting("\"pk_fit_occupancy(\", \"nsim = 0\")", "\"pk_fit_nothing(\", \"nsim = 0\")"), where="script")
+    # the check's `models` line, read from the script and not typed here, so that a model added to the check
+    # changes no case (peek#52 found the vector typed in two of them)
+    models_line = re.search(r"^models <- c\(.*\)$", base_script, re.M).group(0)
+    named = re.findall(r"\"(\w+)\"", models_line)
+    assert named[0] == MODEL and len(named) >= 2, models_line
     # --- the denominator
     run("a setting the package has that no row owns", "no row owns it",
         scr=setting("  \"pk_diag_boundary(distance)\" = \"boundary_limit\",\n", ""), where="script")
@@ -320,35 +326,46 @@ def main():
     # failed for other reasons than the one it plants (found at peek#67). A model in `models` with no entry of
     # its own is not run, so one failure says so (peek#69); a model the package does not list is a `code` case
     run("a model named that has no entry", "is in `models` and has no entry in `reviews`",
-        scr=setting("models <- c(\"occupancy\", \"multiscale\")",
-                    "models <- c(\"occupancy\", \"multiscale\", \"nomodel\")", entry=None), where="script")
+        scr=setting(models_line, models_line[:-1] + ", \"nomodel\")", entry=None), where="script")
     run("a model whose file is not there", "has no file at", md_at=os.path.join(TMP, "no_such_file.md"))
     # the other way (peek#69's review, round 1): an entry that `models` does not name passed, read by no run
     run("an entry that the list of models does not name", "of `reviews` is not in `models`, so no run reads it",
-        scr=setting("models <- c(\"occupancy\", \"multiscale\")", "models <- \"occupancy\"", entry=None),
-        where="script")
+        scr=setting(models_line, f"models <- \"{MODEL}\"", entry=None), where="script")
     run("a model with no small fit to ask", "has no entry in `tiny_fit`",
         scr=setting("    occupancy = function(ns) {\n      set.seed(1)",
                     "    occupancy_old = function(ns) {\n      set.seed(1)"), where="script")
     run("a small fit that fails", "the small fit of occupancy failed",
         scr=setting("      set.seed(1)\n", "      stop(\"planted\")\n"), where="script")
-    # --- a model read beside the pattern (peek#69): multi-scale occupancy, run on its own file as it stands, with
-    # one setting of its entry changed a case. The fixture is not read in these runs: it stands in for the
+    # --- a model read beside the pattern (peek#69): each is run on its own file as it stands, and the first of
+    # them, multi-scale occupancy, with one setting of its entry changed a case. The fixture is not read in these runs: it stands in for the
     # pattern's file only when the pattern is the model run, and here the pattern's rows are read from the
     # pattern's own file in the tree
-    second, its = "multiscale", os.path.join(ROOT, "research", "bayesian_alignment_multiscale.md")
+    def entry_of(model):
+        return script[script.index(f"# entry: {model}\n"):script.index(f"# end entry: {model}\n")]
 
-    def theirs(name, expect, old, new, where="script"):
-        run(name, expect, scr=setting(old, new, entry=second), where=where, md_at=its, model=second)
+    def file_of(model):
+        return os.path.join(ROOT, re.search(r"^  file <- \"([^\"]+)\"$", entry_of(model), re.M).group(1))
 
-    def pinned(name):
-        return int(re.search(rf"{name} <- (\d+)L", script[script.index(f"# entry: {second}\n"):]).group(1))
-    run("the second model's own file", md_at=its, model=second)
-    q, p = pinned("n_quotes"), pinned("n_pages")
-    theirs("a pin of the second model's quotes that is not its file's", f"quotes checked where {q + 1} are expected",
-           f"n_quotes <- {q}L", f"n_quotes <- {q + 1}L")
-    theirs("a pin of the second model's page citations that is not its file's",
-           f"page citations read where {p + 1} are expected", f"n_pages <- {p}L", f"n_pages <- {p + 1}L")
+    def theirs(name, expect, old, new, where="script", model=None):
+        model = second if model is None else model
+        run(name, expect, scr=setting(old, new, entry=model), where=where, md_at=file_of(model), model=model)
+
+    def pinned(name, model):
+        return int(re.search(rf"{name} <- (\d+)L", entry_of(model)).group(1))
+    # each model beside the pattern passes on its own file, and each of its two pins is seen red: these three
+    # read what is that model's alone (peek#52). The cases after them plant in the code every such model's run
+    # shares, so they are made once, on the first of those models
+    for beside in named[1:]:
+        run(f"{beside}'s own file", md_at=file_of(beside), model=beside)
+        q, p = pinned("n_quotes", beside), pinned("n_pages", beside)
+        theirs(f"a pin of {beside}'s quotes that is not its file's", f"quotes checked where {q + 1} are expected",
+               f"n_quotes <- {q}L", f"n_quotes <- {q + 1}L", model=beside)
+        theirs(f"a pin of {beside}'s page citations that is not its file's",
+               f"page citations read where {p + 1} are expected", f"n_pages <- {p}L", f"n_pages <- {p + 1}L",
+               model=beside)
+    second = named[1]
+    assert second == "multiscale", second   # the cases below plant in multi-scale's entry and code by their text
+    its = file_of(second)
     theirs("a setting of the second model that no row owns", "no row owns it",
            ", \"pk_sim_multiscale(missing)\" = \"sim_truth\"", "")
     theirs("a setting owned by a row the pattern's file does not have", "and the pattern's file has no such row",
