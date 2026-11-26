@@ -367,7 +367,7 @@ def main():
            "one row's words, written twice, that differ",
            "likelihood_no_prior = c(\"penal|prior|occuPEN\", 0)", "likelihood_no_prior = c(\"penal|prior\", 0)")
     theirs("a row with a pattern's name that the list leaves out",
-           "has the name of a choice of the pattern's, and `pattern` does not list it", "\"no_pooling\",", "")
+           "has the name of a choice of the pattern's, and `pattern` does not list it", "\"missing_visit\",", "")
 
     # --- what should change
     run("a should change that names no issue", "names no issue", sub(aic, aic.replace(" Issue #99.", "")))
