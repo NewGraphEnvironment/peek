@@ -57,8 +57,9 @@ measured to miss, and turns away one measured to meet (`standard_rule`, #88).
 **What this is not.** A refit of anything, or a second read of the choices made in code every
 model shares: the interval's arithmetic, the boundary and convergence checks, the
 goodness-of-fit bootstrap, the refusal of an offset and of a random-effect term (one helper
-both fits call, since #44) and the bar are the pattern file's rows, and this model changes
-nothing in them. Neither book teaches occupancy at two scales.
+both fits call, since #44) and the bar are the pattern file's rows. This model changes
+one thing in them: the Hessian its fit hands the convergence check is the search's, of the
+columns searched (`search_form`). Neither book teaches occupancy at two scales.
 
 ## The questions, one at a time
 
@@ -103,11 +104,12 @@ BDA3 is indifferent to how they are had:
 
 BFGS is among the methods it names for a search that uses the gradient alone (BDA3 ch. 13, p.
 313). And more than one start is a practice for when it is needed: the pattern file quotes the
-clause, which opens with the word sometimes (BDA3 ch. 13, p. 311). What is searched over
-matters too: Rethinking standardises a predictor before fitting a polynomial of it, because
-large values and their squares give mistaken estimates even in well-known software
-(Rethinking ch. 4, p. 111), and BDA3 computes a linear regression through the QR factorisation
-of its design, a matrix of orthonormal columns and a triangular one (BDA3 ch. 14, p. 356).
+clause, which opens with the word sometimes (BDA3 ch. 13, p. 311). Rethinking
+standardises a predictor before fitting a polynomial of it, because large values and their
+squares sometimes give mistaken estimates, in well-known software too (Rethinking ch. 4, p.
+111). BDA3 computes a linear regression through the QR factorisation of its design, a matrix
+of orthonormal columns and a triangular one, there to be efficient and not for a search (BDA3
+ch. 14, p. 356).
 
 *Where it stands.* **Aligned** (`log_scale`, `gradient_analytic`, `optimiser_limits`,
 `search_form`, `covariance_from_hessian`, `two_starts`, `start_from_data`). Since #40 a design
@@ -160,8 +162,8 @@ in few it missed at both (`research/recovery.md`, from `data-raw/multiscale_samp
 *The principle.* Whether a design can work is found by simulating it, as the pattern file
 quotes (Rethinking ch. 3, p. 61).
 
-*Where it stands.* The rule was written before any result, which is the pattern's practice, and
-every standard design meets the bar: the largest bias is +0.004 and the lowest coverage 0.943.
+*Where it stands.* All of the rule but one number, its floor on site detection, was written
+before any result, which is the pattern's practice, and every standard design meets the bar: the largest bias is +0.004 and the lowest coverage 0.943.
 But the rule also says where a design is standard, and `data-raw/multiscale_samples.R` put
 surveys at its first floor on site detection, 0.8, outside the bar (#49). The floor is now
 0.96, chosen by a rule that was itself written before its grid was run, on surveys with two
@@ -190,7 +192,7 @@ page; `differs by design` names where the decision is recorded.
 | `log_scale` | `R/pk_fit_multiscale.R:383` | Every term of the likelihood is kept on the log scale, and two are added there without leaving it, so a site with many samples cannot underflow (BDA3 ch. 10, p. 261). Rethinking's code adds on the log scale the same way (Rethinking ch. 7, p. 211). | aligned |
 | `gradient_analytic` | `R/pk_fit_multiscale.R:437` | The gradient is written out and not differenced: on the logit of each probability, what the data say less what the model expects. Either way is the book's (BDA3 ch. 13, p. 312), and the tests hold this one to a central difference. | aligned |
 | `optimiser_limits` | `R/pk_fit_multiscale.R:529` | The search is BFGS, which the book names among the methods that find a mode from gradients alone (BDA3 ch. 13, p. 313), stopped at 1000 iterations or a relative change of `1e-12`, limits that are the fit's own. `optim()`'s own code is read by the check the pattern's row `optimiser_code` holds. | aligned |
-| `search_form` | `R/pk_fit_multiscale.R:485` | A design of two or more columns is searched on the Q of its QR decomposition over the rows with data, scaled so that each column has a mean square of 1, and the coefficients are then given for the formula as written; a design of one column, or one whose columns are dependent, is searched as it is. Rethinking standardises a predictor before a polynomial of it, since large values and their squares give mistaken estimates (Rethinking ch. 4, p. 111), and BDA3 computes a linear regression through the same factorisation (BDA3 ch. 14, p. 356). The coefficients of a covariate and of its square still move together, and the help page says so. | aligned |
+| `search_form` | `R/pk_fit_multiscale.R:485` | A design of two or more columns is searched on the Q of its QR decomposition over the rows with data, scaled so that each column has a mean square of 1, and the coefficients are then given for the formula as written; a design of one column, or one whose columns are dependent, is searched as it is. Rethinking standardises a predictor before a polynomial of it, since large values and their squares can give mistaken estimates (Rethinking ch. 4, p. 111), and BDA3 computes a linear regression through the same factorisation, for efficiency (BDA3 ch. 14, p. 356). The Hessian the fit keeps is the search's, so the pattern's `hessian` check reads the columns searched, whose scale was chosen for that check's one limit. The coefficients of a covariate and of its square still move together, and the help page says so. | aligned |
 | `two_starts` | `R/pk_fit_multiscale.R:499` | Fitted from two starts, every coefficient at zero and a crude estimate from the data; the first is kept unless the other's log-likelihood is more than `0.001` higher, and a start that errors is dropped. The book asks for more than one start sometimes, not always (BDA3 ch. 13, p. 311). The second is the kept fit in 0.000 of fits on every standard design, where occupancy's is in 0.049 of fits on one, and in 46 of 600 surveys with theta near 1 that were scanned for #68's review (`research/recovery.md`). | aligned |
 | `start_from_data` | `R/pk_fit_multiscale.R:458` | The second start is a crude estimate from the data, each on its intercept: the share of sites with a positive, of their samples with one, and of those samples' replicates that were positive (BDA3 ch. 13, p. 312). | aligned |
 | `covariance_from_hessian` | `R/pk_fit_multiscale.R:554` | The covariance is the inverse of the Hessian `optim()` returns at the kept fit, made symmetric first, and carried back by a linear map, with the coefficients, from the columns searched to the formula's own; where it cannot be inverted the fit has no standard errors, and the pattern's checks say so. The curvature at the mode is where a standard error comes from (Rethinking ch. 2, p. 44 and BDA3 ch. 4, p. 84). | aligned |
@@ -207,7 +209,7 @@ page; `differs by design` names where the decision is recorded.
 | `design_from_kept_data` | `R/pk_fit_multiscale.R:205` | Each design is built from the rows that hold data: the sites with a sample, the samples taken, the replicates run. A function of a covariate is worked out from those rows alone, as the documentation says. | no bearing |
 | `missing_visit` | `R/pk_fit_multiscale.R:403` | A replicate not run adds nothing to the likelihood, a sample with none was not taken, and a site with no sample is left out with a warning: sound when whether a replicate was run does not depend on what it would have shown, and it may depend on what earlier ones showed (BDA3 ch. 18, p. 450). | aligned |
 | `missing_covariate` | `R/pk_fit_multiscale.R:298` | A covariate missing where there is data is refused, at each of the three levels: neither dropped nor filled within the model, which is the book's own answer (Rethinking ch. 15, p. 499). | differs |
-| `visits_independent` | `R/pk_fit_multiscale.R:11` | Samples are independent given the site's state and replicates given the sample's, and a site's state does not change between samples: the model's assumptions, stated in the documentation. Neither book treats them for this model. | outside the books |
+| `visits_independent` | `R/pk_fit_multiscale.R:11` | Samples are independent given the site's state and replicates given the sample's, and a site's state does not change between samples: the model's assumptions, stated in the documentation. That a site's samples share its state is the model's own structure and not pooling across sites, which the pattern's row `no_pooling` reads. Neither book treats them for this model. | outside the books |
 | `no_false_positive` | `R/pk_sim_multiscale.R:125` | Nothing is detected where the species or its DNA is absent, at either scale. A positive from contamination is outside the model. The verdict is the pattern's row's, and whether it stands with the passages found since is #83. | outside the books |
 | `sim_truth` | `R/pk_sim_multiscale.R:134` | A simulated survey carries the values it was drawn from and both states the simulator drew; replicates not run default to 0. Dummy data from a known model (Rethinking ch. 3, p. 61). | aligned |
 | `standard_rule` | `R/recovery-multiscale.R:19` | A design is standard with at least 35 sites, psi from 0.3 to 0.7, theta from 0.1 to 0.9, a chance of at least 0.96 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least 0.5 of the sites sampled twice. All but the first of those chances were written before the results; its floor, first 0.8, was put at 0.96 by a rule written before its grid was run (#49), as that rule's fallback. Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and the grid showed a survey inside the rule that misses, 35 sites with two samples a site at the floor, on coverage, and one outside it that meets, three samples a site at 0.93. Issue #88. | should change |
@@ -240,9 +242,10 @@ One row. It is an issue, so it is planned and reviewed on its own.
   listed was read for this file's rows, the ones the pattern file also cites among them.
 - Statements about the code hold at this file's commit. Move 3 of the backlog (#68) merged
   first and edited what most rows are anchored to, so on 2026-11-26 the check was run on the
-  merged code, each row's line was set again, and the rows whose code or rule had changed were
-  read again (the search's form, the two starts, the covariance, the rule and its floor, the
-  design made a hard case, and the two refusals that moved to shared code).
+  merged code, the 32 rows whose line had moved were given it again, and the rows whose code or
+  rule had changed were read again (the call that makes the search, the search's form, the two
+  starts, the covariance, the rule and its floor, the design made a hard case, and the two
+  refusals that moved to shared code).
 - Occupancy at two scales and a species that arrives or leaves between samples are in neither
   book.
 

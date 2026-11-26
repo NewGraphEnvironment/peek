@@ -87,11 +87,47 @@ Wrong turns, kept:
 - **The gate's two word estimates were both low**, and the plan's "25 settings" for
   multi-scale was 29: the check also asks for the settings every model shares.
 
+## After `main` merged (2026-11-26)
+
+Move 3 (#68, pull request #87) merged while this pull request waited, so the alignment check
+owed between the two moves fell to this branch. `origin/main` was merged in (three conflicts:
+the pattern file, the check script and `planning/backlog.md`). On the merged code the check
+passed on the pattern file once the 23 citation cells `main` had renumbered were carried in
+by row id, and reported 36 problems on the multi-scale file.
+
+- 32 rows had only moved and were given their lines again.
+- Read again against the new code and `research/recovery.md`: the call that makes the
+  search, the two starts (`multiscale_keep()`), the covariance (carried back from the columns
+  searched), and the rule, whose floor on site detection #49 put at 0.96. `standard_rule`
+  stays `should change`, now under #88: at the floor the rule still admits a survey measured
+  to miss and turns away one measured to meet.
+- Two rows are new: `search_form`, the search on an orthogonal form of each design (#40),
+  against Rethinking ch. 4, p. 111 and BDA3 ch. 14, p. 356, each read on its page; and
+  `long_weak_case`, the design the new floor made a hard case.
+- Two rows left the file, `offset_refused` and `no_pooling`: since #44 the refusal is one
+  helper in `R/utils.R`, a file every model shares, so the pattern's rows read it.
+- The file is 37 rows still, 24 under the pattern's names and 13 its own: aligned 24, differs
+  5, differs by design 3, no bearing 2, outside the books 2, should change 1; 59 page
+  citations, and no number outside the recovery CSVs. The numbers under Measurement, above,
+  are the first read's.
+- One reader of the re-read, in a clone (`review-reread.md`): four findings, none in a new
+  row's facts, each fixed. One sentence still said the whole rule was written before any
+  result; one said this model changes nothing in the shared checks, where the Hessian the
+  convergence check reads is now the search's; two quantifiers in the note on the re-read
+  itself; and a lead-in that had BDA3's page say more than it does. That is ten agents for
+  this issue.
+- One planted case named a row the re-read removed and was pointed at another. The check on
+  both models and its planted defects, 116 of 116, were run again from a tree as committed
+  (`data-raw/logs/bayesian_alignment/20261126_i69_*`).
+- `review-verdict.md` is the branch review's, of the tree before `main` was merged.
+
 ## Evidence
 
 - `data-raw/logs/bayesian_alignment/20261125_i69_*`: the check on both models at `a116249`
   and its planted defects at the commit after, each from a tree as committed; `git log
   --follow` on each has the earlier runs of the day.
+- `data-raw/logs/bayesian_alignment/20261126_i69_*`: the same two runs on the code `main`
+  brought in, after the multi-scale rows were read again.
 - In this directory: `review-plan.md`; `review-round1.md` to `review-round6.md`, with `1b` and
   `2b` for the second reviewer of those rounds; `review-enumeration.md` and the two scripts
   under `enumeration/` that make its table; `review-verdict.md`; and `findings.md`, which has

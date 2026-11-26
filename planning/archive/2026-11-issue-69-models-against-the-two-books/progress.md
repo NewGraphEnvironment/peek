@@ -104,3 +104,10 @@
 - Filed in this work: #80 (richness's read), #81 (a second goodness-of-fit statistic for
   multi-scale), #83 (two verdicts of the pattern file).
 - Next: `/planning-archive`, then `/gh-pr-push`.
+
+## After the archive: `main` merged in, 2026-11-26
+- `/gh-pr-merge` found `main` 58 commits ahead: move 3 (#68) and the Wildlife Insights reader
+  had merged. The check owed between moves 3 and 4 fell to this branch.
+- Completed: the merge (`d13a1fa`); the multi-scale rows read again (`7bd0a00`); a planted
+  case repointed (`7661ed5`); one reviewer's four findings fixed; the logs of 2026-11-26.
+- The archive README, "After `main` merged", has what changed in the file and why.
