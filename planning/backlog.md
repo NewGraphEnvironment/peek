@@ -202,7 +202,7 @@ library.
 - #15: flick in the dependency survey; flick now has functions to measure.
 - #51: waits on an unmarked release newer than 1.5.2.
 - #65: consolidate `research/recovery.md`; its tables are written by `data-raw/recovery_tables.R`, which moves with it.
-- #52, then #56, then #80: removal, activity overlap and richness read against the two books, each its own pull request (owner, 2026-11-25), one after another since each adds an entry to `data-raw/bayesian_alignment_check.R`. They follow the pattern #39 set.
+- #52, then #56, then #80: removal, activity overlap and richness read against the two books, each its own pull request (owner, 2026-11-25), one after another since each adds an entry to `data-raw/bayesian_alignment_check.R`. They follow the pattern #39 set. Suggested model: fable for the whole of each read, with no plan-then-build split, since the plan and the read are one activity (the sweep's report, 2026-11-26; a single has no model cell).
 - #83: two verdicts of the alignment read, with pages found since; waits on the owner's answer in its body, then one short pull request.
 - #81: whether multi-scale occupancy gets a second goodness-of-fit statistic; waits on the owner's answer in its body.
 
