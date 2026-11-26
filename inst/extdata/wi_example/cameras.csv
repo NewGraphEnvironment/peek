@@ -1,0 +1,9 @@
+"project_id","camera_id","camera_name","make","model","serial_number","year_purchased","remarks"
+"9000001","cam01","Camera 1","Simulated","Model A",,,
+"9000001","cam02","Camera 2","Simulated","Model A",,,
+"9000001","cam03","Camera 3","Simulated","Model A",,,
+"9000001","cam04","Camera 4","Simulated","Model A",,,
+"9000001","cam05","Camera 5","Simulated","Model A",,,
+"9000001","cam06","Camera 6","Simulated","Model A",,,
+"9000001","cam07","Camera 7","Simulated","Model B",,,
+"9000001","cam08","Camera 8","Simulated",,,,

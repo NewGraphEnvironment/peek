@@ -47,7 +47,7 @@ literature <- c(
 )
 articles <- c(
   "vignettes/occupancy.Rmd", "vignettes/multiscale.Rmd", "vignettes/removal.Rmd", "vignettes/overlap.Rmd",
-  "vignettes/richness.Rmd"
+  "vignettes/richness.Rmd", "vignettes/wildlife-insights.Rmd"
 )
 # What Crossref returns that its paper does not print, each named once: the entry's key, the
 # field, the text as this script would otherwise write it and the text written. Crossref sets

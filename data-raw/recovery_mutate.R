@@ -490,14 +490,38 @@ mutations <- list(
     tests = "recovery-bundle"
   ),
   # ---- rows added after review round 6
+  # The two refusals are one helper's, which both fits that take a formula call (peek#44). A
+  # row is noticed when any test it names goes red, so the helper is broken once for each test
+  # that must notice it: its own, occupancy's and multi-scale's. Two more rows drop each fit's
+  # call.
   list(
-    id = "offset-accepted", what = "a formula with an offset fitted without it", file = "R/pk_fit_occupancy.R",
-    edits = list(c("if (!is.null(attr(stats::terms(part[[2]]), \"offset\"))) {", "if (FALSE) {")),
+    id = "offset-accepted", what = "a formula with an offset fitted without it, in occupancy's test",
+    file = "R/utils.R",
+    edits = list(c("if (!is.null(attr(stats::terms(formula), \"offset\"))) {", "if (FALSE) {")),
     tests = "pk_fit_occupancy"
   ),
   list(
-    id = "bar-accepted", what = "a random-effect term read as a logical or", file = "R/pk_fit_occupancy.R",
-    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(part[[2]]))) {", "if (FALSE) {")),
+    id = "bar-accepted", what = "a random-effect term read as a logical or, in occupancy's test",
+    file = "R/utils.R",
+    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(formula))) {", "if (FALSE) {")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "terms-offset-accepted", what = "a formula with an offset let through the check of its terms",
+    file = "R/utils.R",
+    edits = list(c("if (!is.null(attr(stats::terms(formula), \"offset\"))) {", "if (FALSE) {")),
+    tests = "utils"
+  ),
+  list(
+    id = "terms-bar-accepted", what = "a formula with a `|` let through the check of its terms",
+    file = "R/utils.R",
+    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(formula))) {", "if (FALSE) {")),
+    tests = "utils"
+  ),
+  list(
+    id = "terms-unchecked", what = "occupancy's formulas not checked for an offset or a `|`",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("  check_terms(psi, \"psi\")\n  check_terms(p, \"p\")\n", "")),
     tests = "pk_fit_occupancy"
   ),
   list(
@@ -1033,13 +1057,17 @@ mutations <- list(
     tests = "pk_fit_multiscale"
   ),
   # ---- multi-scale occupancy: the two starts
+  # The rule that chooses between the two searches is a function, shown red on its own, and
+  # one more row drops the fit's use of it. Both are also noticed on a survey whose search
+  # from the data ends higher (theta near 1): with each design searched on its form (peek#40)
+  # the uncentred quadratic that showed it before no longer does.
   list(
     id = "ms-one-start", what = "the fit kept from the start of zeros alone",
     file = "R/pk_fit_multiscale.R",
     edits = list(
       c(
-        "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"",
-        "if (FALSE) start <- \"data\""
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]",
+        "names(nll)[1]"
       )
     ),
     tests = "pk_fit_multiscale"
@@ -1049,10 +1077,118 @@ mutations <- list(
     file = "R/pk_fit_multiscale.R",
     edits = list(
       c(
-        "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"",
-        "if (length(fits) == 2) start <- \"data\""
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]",
+        "if (length(nll) == 2) \"data\" else names(nll)[1]"
       )
     ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-start-margin", what = "the data's start kept on any gain, however small",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]",
+        "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]]) \"data\" else names(nll)[1]"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-keep-ignored", what = "the fit taking the first search whatever the rule says",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c(
+        "start <- multiscale_keep(vapply(fits, function(f) f$value, numeric(1)))",
+        "start <- names(fits)[1]"
+      )
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  # ---- multi-scale occupancy: the form each design is searched on (peek#40)
+  list(
+    id = "ms-search-as-written", what = "every design searched as written, however its columns move together",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "  if (TRUE) return(as_is)\n")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-one-column", what = "a design of one column given a form of its own",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-deficient", what = "a design with linearly dependent columns given a form",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (q$rank < ncol(x)) return(as_is)\n", "")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-norm-one", what = "the form left with columns of length 1, not of mean square 1",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(
+      c("  r <- qr.R(q) / sqrt(n)\n", "  r <- qr.R(q)\n"),
+      c("  form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)\n", "  form[rows, ] <- t(t(qr.Q(q)) * flip)\n")
+    ),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-rows-all", what = "the form scaled by every row of the design, those with no data included",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  n <- sum(rows)\n  r <- qr.R(q) / sqrt(n)", "  n <- length(rows)\n  r <- qr.R(q) / sqrt(n)")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-rows-theta", what = "theta's form scaled by every sample, taken or not",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c(
+      "theta = as.vector(layout$taken), p = as.vector(layout$run))",
+      "theta = rep(TRUE, length(layout$taken)), p = as.vector(layout$run))"
+    )),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-rows-p", what = "p's form scaled by every replicate, run or not",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c(
+      "theta = as.vector(layout$taken), p = as.vector(layout$run))",
+      "theta = as.vector(layout$taken), p = rep(TRUE, length(layout$run)))"
+    )),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-sign", what = "the form's columns left pointing whichever way the decomposition gave",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("flip <- ifelse(diag(r) < 0, -1, 1)", "flip <- rep(1, ncol(r))")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-coefficients", what = "the searched coefficients returned as those of the design as written",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  par <- drop(back %*% m$par)\n", "  par <- m$par\n")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-covariance",
+    what = "the searched coefficients' covariance returned as that of the design as written",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("  if (!is.null(v)) v <- back %*% v %*% t(back)\n", "")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-forward", what = "coefficients carried back by r, not by its inverse",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c("<- backsolve(form$r, diag(ncol(form$r)))", "<- form$r")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-search-forms-unused", what = "the designs as written handed to the search, their forms unused",
+    file = "R/pk_fit_multiscale.R",
+    edits = list(c(
+      "starts[[start]], multiscale_nll, multiscale_gradient, d = searched, layout = layout",
+      "starts[[start]], multiscale_nll, multiscale_gradient, d = d, layout = layout"
+    )),
     tests = "pk_fit_multiscale"
   ),
   list(
@@ -1223,23 +1359,24 @@ mutations <- list(
     tests = "pk_fit_multiscale"
   ),
   list(
-    id = "ms-offset-accepted", what = "a formula with an offset fitted without it",
-    file = "R/pk_fit_multiscale.R",
-    edits = list(
-      c(
-        "if (!is.null(attr(stats::terms(formula), \"offset\"))) {",
-        "if (FALSE) {"
-      )
-    ),
+    id = "ms-offset-accepted", what = "a formula with an offset fitted without it, in multi-scale's test",
+    file = "R/utils.R",
+    edits = list(c("if (!is.null(attr(stats::terms(formula), \"offset\"))) {", "if (FALSE) {")),
     tests = "pk_fit_multiscale"
   ),
   list(
-    id = "ms-bar-accepted", what = "a formula with a `|` fitted as a logical or",
+    id = "ms-bar-accepted", what = "a formula with a `|` fitted as a logical or, in multi-scale's test",
+    file = "R/utils.R",
+    edits = list(c("if (any(c(\"|\", \"||\") %in% all.names(formula))) {", "if (FALSE) {")),
+    tests = "pk_fit_multiscale"
+  ),
+  list(
+    id = "ms-terms-unchecked", what = "multi-scale's formulas not checked for an offset or a `|`",
     file = "R/pk_fit_multiscale.R",
     edits = list(
       c(
-        "if (any(c(\"|\", \"||\") %in% all.names(formula))) {",
-        "if (FALSE) {"
+        "    check_terms(formulas[[k]], k)\n",
+        ""
       )
     ),
     tests = "pk_fit_multiscale"
@@ -1740,6 +1877,132 @@ mutations <- list(
     ),
     tests = "recovery-multiscale"
   ),
+  # the rule that chose the floor on site detection, and its grid (peek#49): its own tests are
+  # apart from the live runs, so each of these costs seconds
+  list(
+    id = "ms-floor-margin",
+    what = "the floor's rule taking a kind that meets with any margin",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$meets"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-meets",
+    what = "the floor's rule taking a margin from a kind that does not meet",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$margin >= facts$margin"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-strict",
+    what = "the floor's rule leaving out a margin of exactly its own",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$meets & cells$margin > facts$margin"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-above",
+    what = "the floor's rule reading a site detection without the larger values",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "if (all(cells$inside[cells$detection >= floor]))",
+      "if (all(cells$inside[cells$detection == floor]))"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-highest",
+    what = "the floor's rule taking the highest value that qualifies",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "for (floor in sort(facts$detection)) {",
+      "for (floor in rev(sort(facts$detection))) {"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-fallback",
+    what = "the floor's rule falling back to the grid's top value, not the fallback written",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "list(floor = facts$fallback, qualified = FALSE, cells = cells)",
+      "list(floor = max(cells$detection), qualified = FALSE, cells = cells)"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-fallback-unsaid",
+    what = "a floor from the fallback returned as one that qualified",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "list(floor = facts$fallback, qualified = FALSE, cells = cells)",
+      "list(floor = facts$fallback, qualified = TRUE, cells = cells)"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-grid-unchecked",
+    what = "the floor's rule read on a table that is not the whole grid",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "if (nrow(cells) != nrow(grid) || !all(cells$detection == grid$detection) || !all(cells$sites == grid$sites)) {",
+      "if (FALSE) {"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-missing",
+    what = "the floor's rule read on a table with a verdict or a margin missing",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "if (anyNA(cells$meets) || anyNA(cells$margin)) chk::abort_chk",
+      "if (FALSE) chk::abort_chk"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-floor-facts",
+    what = "the floor's rule asking for a margin of one Monte Carlo error",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "sites = c(35, 40, 60), samples = 2, margin = 2,",
+      "sites = c(35, 40, 60), samples = 2, margin = 1,"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  # The bundle's test holds the package's floor to the rule's answer on the measured grid. The
+  # rows above name the rule's own tests, so the whole table left that test green (peek#68):
+  # these two name the bundle's tests. Each edits a file the bundles' digests read, so each is
+  # read by its `red:` lines, which must name the floor's test.
+  list(
+    id = "ms-floor-bundle-value",
+    what = "the package's floor on site detection set apart from the rule's answer on the grid",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "theta_high = 0.9, detected = 0.96,",
+      "theta_high = 0.9, detected = 0.93,"
+    )),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "ms-floor-bundle-rule",
+    what = "the floor's rule changed under the bundle that carries its answer",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "cells$inside <- cells$meets & cells$margin >= facts$margin",
+      "cells$inside <- cells$meets"
+    )),
+    tests = "recovery-bundle"
+  ),
   list(
     id = "ms-design-samples", what = "the design with samples that differ in number given eight at every site",
     file = "R/recovery-multiscale.R",
@@ -1780,6 +2043,28 @@ mutations <- list(
       c(
         "plain(\"hard\", \"Few replicates, low detection\", 40, 5, 3, 0.5, 0.6, 0.15)",
         "plain(\"hard\", \"Few replicates, low detection\", 40, 5, 3, 0.5, 0.6, 0.6)"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-rule-detected", what = "the rule for a standard design back at its first floor on site detection",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "theta_high = 0.9, detected = 0.96,",
+        "theta_high = 0.9, detected = 0.8,"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-design-hard-weak", what = "the design with DNA in few samples given a theta that puts it inside the rule",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "plain(\"hard\", \"Many samples, DNA in few\", 60, 12, 3, 0.5, 0.15, 0.6)",
+        "plain(\"hard\", \"Many samples, DNA in few\", 60, 12, 3, 0.5, 0.3, 0.6)"
       )
     ),
     tests = "recovery-multiscale"
@@ -4546,7 +4831,10 @@ mutations <- list(
     id = "records-readers-missing", what = "a reader in no list of files outside the recovery sources",
     file = "R/records-columns.R",
     edits = list(c(
-      "records_readers <- c(\"R/pk_records_fdis.R\")",
+      paste0(
+        "records_readers <- c(\"R/pk_records_fdis.R\", \"R/pk_records_wi.R\", \"R/records-wi.R\", ",
+        "\"R/records-wi-checks.R\")"
+      ),
       "records_readers <- character()"
     )),
     tests = "recovery-bundle"
@@ -4559,6 +4847,476 @@ mutations <- list(
       "at <- match(pc$site_visit, p$site_visit)"
     )),
     tests = "pk_records_fdis"
+  ),
+  # ---- the Wildlife Insights reader (peek#25)
+  list(
+    id = "wi-midnight-end", what = "an end written at midnight read as that instant",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "dep$end <- dep$end_written + ifelse(dep$midnight_end, 86399, 0)",
+      "dep$end <- dep$end_written + 0"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-real-end-widened", what = "an end with a real time widened to the end of its date",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "dep$midnight_end <- format(dep$end_written, \"%H:%M:%S\", tz = \"UTC\") == \"00:00:00\"",
+      "dep$midnight_end <- !is.na(dep$end_written)"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-outside-kept", what = "a detection outside its deployment kept",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "outside <- det$timestamp < dep$start[k] | det$timestamp > dep$end[k]",
+      "outside <- rep(FALSE, nrow(det))"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-merge-second-sum", what = "the images of one second added up",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "per_second <- tapply(as.numeric(per_image), img_second, max_known)",
+      "per_second <- tapply(as.numeric(per_image), img_second, sum_known)"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-merge-image-max", what = "the rows of one image given the largest, not their sum",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "per_image <- tapply(det$number_of_objects, image, sum_known)",
+      "per_image <- tapply(det$number_of_objects, image, max_known)"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-image-key-id", what = "pictures with no image id taken for one image",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "ifelse(usable(det$filename), paste0(\"file:\", det$filename), paste0(\"row:\", seq_len(nrow(det)))))",
+      "\"id:NA\")"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-blank-label", what = "a model failure read as a detection",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "rule <- as.integer(img$common_name %in% wi_blank_labels)",
+      "rule <- as.integer(img$common_name %in% \"Blank\")"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-no-name-kept", what = "an image that names nothing kept as a detection",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "det <- det[!no_name, , drop = FALSE]",
+      "det <- det"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-initial-kept", what = "an epithet's genus initial kept",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "img$species[initial] <- substring(img$species[initial], 4)",
+      "img$species[initial] <- img$species[initial]"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-nameless-one-site", what = "every deployment with no place name put at one site",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "dep$site <- ifelse(is.na(dep$placename), dep$deployment_id, dep$placename)",
+      "dep$site <- ifelse(is.na(dep$placename), \"unnamed\", dep$placename)"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-site-clash", what = "a nameless deployment's id that is another's place name let through",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "clash <- is.na(dep$placename) & dep$deployment_id %in% dep$placename",
+      "clash <- FALSE & dep$deployment_id %in% dep$placename"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-time-whole", what = "a time with text after it read as a time",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "out[!whole] <- NA",
+      "out[FALSE] <- NA"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-number-finite", what = "an infinite number let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "out[!is.finite(out)] <- NA",
+      "out[FALSE] <- NA"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-flag-case", what = "a flag in upper case refused",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "v <- tolower(x)",
+      "v <- x"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-blank-agree", what = "an is_blank that disagrees with the label let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  off <- given != rule[filled]\n  if (any(off)) {",
+      "  off <- given != rule[filled]\n  if (FALSE) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-class-code", what = "a class that is neither a taxon nor a known code let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "odd <- odd[!grepl(\"^[A-Z][a-z]+$\", odd)]",
+      "odd <- character()"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-deployment-repeat", what = "a repeated deployment_id let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (anyDuplicated(dep$deployment_id)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-no-start", what = "a deployment with no end let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "none <- is.na(dep$start) | is.na(dep$end_written)",
+      "none <- rep(FALSE, nrow(dep))"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-end-before", what = "a deployment ending before it starts let through to the table's check",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "back <- dep$end < dep$start",
+      "back <- FALSE & dep$end < dep$start"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fix-from", what = "a fix applied to a bundle that moved under it",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (!identical(now, fx$from)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fix-unknown", what = "a fix for a deployment the bundle lacks reported as a from mismatch",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (is.na(k)) wi_abort(\"`fixes` names a deployment the bundle lacks: \", fx$deployment_id, \".\")",
+      "if (FALSE) wi_abort(\"\")"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fix-twice", what = "one field of one deployment fixed twice",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (anyDuplicated(paste(ch$deployment_id, ch$field))) wi_abort",
+      "if (FALSE) wi_abort"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-split-gap", what = "split image files with a gap in their numbers read",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (!identical(sort(n), seq.int(0L, length(n) - 1L))) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-split-header", what = "split image files with different headers joined",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (length(unique(head)) != 1L) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-no-detection-row", what = "a deployment with no detection left with no row",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "empty <- dep$deployment_id[!dep$deployment_id %in% found$deployment_id]",
+      "empty <- character()"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-label-new", what = "a label the reader has not seen left unreported",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "unknown <- no_class & !img$wi_taxon_id %in% wi_labels$wi_taxon_id",
+      "unknown <- FALSE & no_class"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-check-overlap", what = "deployments overlapping at one place not found",
+    file = "R/records-wi-checks.R",
+    edits = list(c(
+      "ov[i] <- rowSums(hit) > 0",
+      "ov[i] <- FALSE"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-check-outside-dates", what = "an image after its deployment's end date not counted",
+    file = "R/records-wi-checks.R",
+    edits = list(c(
+      "off_date <- td < sd | td > ed",
+      "off_date <- td < sd"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-literal-na", what = "a literal \"NA\" in a bundle's text read as missing",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "src, colClasses = \"character\", na.strings = \"\", check.names = FALSE,",
+      "src, colClasses = \"character\", na.strings = c(\"\", \"NA\"), check.names = FALSE,"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dms-short", what = "a coordinate of few decimals judged a conversion from degrees, minutes and seconds",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "ifelse(dec < 5, NA_real_,",
+      "ifelse(dec < 0, NA_real_,"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dir-exists", what = "a directory that does not exist reported as a missing file",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "if (!dir.exists(dir)) wi_abort(",
+      "if (FALSE) wi_abort("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-trim-empty", what = "a label or place name of spaces alone taken as a name",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  x[x %in% \"\"] <- NA\n",
+      "  x[FALSE] <- NA\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-short-line", what = "a line cut short read, both guards on it (field count, fill = FALSE) removed",
+    file = "R/records-wi.R",
+    edits = list(
+      c("stringsAsFactors = FALSE, encoding = \"UTF-8\", fill = FALSE",
+        "stringsAsFactors = FALSE, encoding = \"UTF-8\", fill = TRUE"),
+      c("  if (any(n_fields != fields(head_text))) {\n", "  if (FALSE) {\n")
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-orphan-blank", what = "a blank image of a missing deployment left uncounted",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "  orphan <- !img$deployment_id %in% dep$deployment_id\n",
+      "  orphan <- !img$deployment_id %in% dep$deployment_id & img$is_blank == 0L\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-coord-missing", what = "a named place with no coordinates taken into the spacing",
+    file = "R/records-wi-checks.R",
+    edits = list(c(
+      "  located <- named & !is.na(dep$longitude) & !is.na(dep$latitude)\n",
+      "  located <- named\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fuzzed-unrecorded", what = "a fuzzed flag not recorded left unreported",
+    file = "R/records-wi-checks.R",
+    edits = list(c(
+      "      if (any(is.na(dep$fuzzed))) \"found\" else \"info\",",
+      "      \"info\","
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-blank-text", what = "a filled is_blank checked after as.integer() truncates it",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (any(!img$is_blank[filled] %in% c(\"0\", \"1\"))) wi_abort(",
+      "if (FALSE) wi_abort("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fixes-utf8", what = "a fixes data frame's text left in an unknown encoding",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "    v <- enc2utf8(as.character(v))\n",
+      "    v <- as.character(v)\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-no-deployments", what = "a bundle with no deployments read to an unclear stop",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "  if (!nrow(dep)) wi_abort(",
+      "  if (FALSE) wi_abort("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-shape", what = "a record with a stray quote read",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (!all(shape)) {\n",
+      "  if (FALSE) {\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-key-usable", what = "an image id of spaces or the text NA taken as an id",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "  usable <- function(v) !is.na(v) & !wi_strip(v) %in% c(\"\", \"NA\")\n",
+      "  usable <- function(v) !is.na(v)\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fix-empty-to", what = "a fix's empty to written as empty text",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "    to <- if (nzchar(wi_strip(fx$to))) fx$to else NA_character_\n",
+      "    to <- fx$to\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-fixes-csv", what = "the fixes file read without the bundle's check",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "    fixes <- wi_csv_read(fixes)\n",
+      "    fixes <- utils::read.csv(fixes, colClasses = \"character\", na.strings = character())\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-nul", what = "a NUL byte left to an unclear error",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (any(bytes == as.raw(0L))) bad(\"it holds a NUL byte\")",
+      "  if (FALSE) bad(\"it holds a NUL byte\")"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-utf8", what = "a file that is not UTF-8 text read",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (!all(validUTF8(lines))) bad(",
+      "  if (FALSE) bad("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-fields", what = "a record with a field more than the header read as row names",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (any(n_fields != fields(head_text))) {\n",
+      "  if (FALSE) {\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-dup-name", what = "a header that repeats a column let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (anyDuplicated(names(out))) bad(",
+      "  if (FALSE) bad("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-time-hour", what = "an hour of 24 read as the next date's midnight",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$",
+      "[0-9]{2}:[0-9]{2}:[0-9]{2}$"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-count-whole", what = "a count that is not a whole number let through",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (any(odd_n)) {\n",
+      "  if (FALSE) {\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-space-shared", what = "white space taken as ASCII alone, so a no-break space is a name, an id or a reason",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "wi_space <- \"[\\\\h\\\\v]\"\n",
+      "wi_space <- \"[ \\t\\r\\n]\"\n"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-cr-only", what = "a file of carriage-return line ends left to an unclear stop",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "  if (any(bytes == as.raw(13L)) && !any(bytes == as.raw(10L))) bad(",
+      "  if (FALSE) bad("
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-check-close", what = "places closer than 100 m not found",
+    file = "R/records-wi-checks.R",
+    edits = list(c(
+      "close <- which(dm < 100, arr.ind = TRUE)",
+      "close <- which(dm < 0, arr.ind = TRUE)"
+    )),
+    tests = "pk_records_wi"
   )
 )
 

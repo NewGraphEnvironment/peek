@@ -27,9 +27,14 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   iNEXT's starts above them wherever its estimate adds species, and sample coverage has no
   interval. The range of sizes it is held
   to was chosen by a rule the owner approved before its run.
+  Since peek#68 the multi-scale fit searches each design on an orthogonal form of its columns
+  (`design_search()`), so a covariate's units do not change it; the floor on site detection of
+  its rule is chosen by a rule read on a measured grid (`recovery_floor_choose()`); and
+  `data-raw/multiscale_shared.R` measures sites that share water.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The first
   reader, `pk_records_fdis()` (peek#26), reads electrofishing passes from knowledge's per-pass
-  files. The rest is in this repo's open issues: the other readers, report
+  files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
+  with its checks as an attribute. The rest is in this repo's open issues: the other readers, report
   outputs, and the platforms and standards it reads and writes.
 - **The pkgdown site is public while the repo is private** (owner, 2026-11-15, peek#3): the
   articles teach and let the owner check the models, and that outweighs a page at a URL nobody
@@ -73,8 +78,8 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 `pk_fit_richness()` and `pk_sim_richness()` (peek#14), and so do
 `pk_records_check()`, `pk_events_group()`, `pk_effort_tally()` and `pk_history_build()`
 (peek#2). The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
-files knowledge writes. `pk_records_read()` in the table shows the shape; each other reader is
-named in its own issue.
+files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle.
+`pk_records_read()` in the table shows the shape; each other reader is named in its own issue.
 
 **The detection-record table** (peek#2): its columns are written once, in
 `R/records-columns.R`, and `research/records.md` holds what a row is and how each source
@@ -402,6 +407,74 @@ What peek#26 added (2026-11-25, the first reader):
 - **A count of a source's units is taken on the property, not a label that stands in for it.**
   Passes are numbered across a visit's methods, and some visits give each pass its own method,
   so "a pass numbered 3" is not "three passes of one method".
+
+What peek#68 added (2026-11-25, multi-scale occupancy's open questions in one branch):
+
+- **A limit that is one number fixes the scale of what it reads.** The Hessian check's limit
+  is an absolute 1e-6, so a search on orthonormal columns would have loosened it by the number
+  of rows for every fit. The form is scaled so that an intercept stays the column of ones it
+  was. Read every reader of a quantity before changing its scale.
+- **Design the change so that the long run can show what did not move.** A design of one
+  column is searched as written, so a fit with no covariate is the same fit to the last bit:
+  seven of multi-scale's eight designs, and the other four models, came back identical in
+  every number, and a script compared each bundle with the one before. Say before the runs
+  which numbers may move.
+- **A margin reads every number its verdict reads.** The samples script's margin left
+  coverage out because none was near its line then. On the grid's top row coverage was what
+  decided, with the margin at +3.6 and the verdict no.
+- **A fallback is an answer, told with what was not taken.** No value of the gate's grid
+  qualified, the rule gave its fallback, and a second line measured beside the grid (three
+  samples a site) showed what the same rule would have read there. A plan review's probe had
+  that reading wrong at a fifth of the size: say a probe's verdicts as expectations.
+- **"None is known" needs a scan that reaches the edge.** A prototype's scans, all away from a
+  boundary, found no survey on which the two starts end apart; a reviewer found 46 in 600 with
+  theta near 1. Before writing that something does not happen, ask where it would.
+- **A control sees a fault in what the kinds share, not in what they vary.** The shared-water
+  script's control met the bar with the correlation it draws reversed. A script that varies
+  something reports what it drew, at every class of unit the draw acts on, and stops unless
+  that is what each kind names: a guard on one class of site of six let two more faults by.
+- **A test on where an ill-conditioned search stops reads the machine.** `options(matprod =
+  "internal")` is a second arithmetic on one machine: run a new numeric assertion under it,
+  and hold two searches to each other no tighter than a search's own noise (1e-6, not 1e-8).
+- **A row naming several test files is noticed when any one goes red.** Where each of several
+  tests must notice a defect, it is planted once for each.
+- **The check of citations holds the table, not the prose beside it.** After renumbering the
+  alignment file from the check's output, read every `file:line` and bare `:line` in its
+  prose against the code: the check passed with three stale.
+- **Two reviews: the code before the long runs, the write-up after them.** The second found
+  twelve problems in new prose, four of them wrong statements, and the round on its fixes
+  eight more, so budget both. What ended it was a list: every number and quantified claim of
+  the new prose as a row, with its source and the value there (207 rows).
+- **A caption says which truth each column is held against.** "Its DNA is in 60% of the
+  samples at a site that holds it" was a site's own share, and untrue once DNA is carried in.
+- **The ten runs side by side took 41 minutes**, each in its own clone, with a port each
+  (`R_PARALLEL_PORT`) for the two scripts that make workers; the samples script, 42 kinds, was
+  the last to end. A launch whose workers fail to connect at once is run again unchanged. The
+  whole mutation table, 584 rows, took 1 hour 31 minutes at 4 workers, against 2 hours 10 for
+  537 at peek#63, when more else ran on the machine.
+- **A rule's rows that name its own fast tests leave the bundle's test green.** The whole
+  table found it: the test holding the package's floor to the bundle's answer was reached by
+  no row until two named the bundle's tests.
+
+What peek#25 added (2026-11-25, the second reader):
+
+- **A reader of a CSV tests that every line is a record, on the file's bytes, not what
+  read.csv says.** Five review rounds found one mechanism: each guard tested one form of
+  "missing" or "malformed" (an empty field, an error, one warning's English text, an
+  `as.integer()`). A stray quote swallows rows with no warning, and two of them pair across
+  lines. `wi_csv_read()` (`R/records-wi.R`) cuts records where quotes balance and holds each
+  to the field grammar and the header's field count. It supplies the missing final newline,
+  stops on every warning, and requires rows read to equal records. The Wildlife Insights
+  bundles quote only where needed and end without a newline.
+- **One pattern for "white space alone".** A no-break-space fix reached the trim and missed
+  four other tests of an empty name, id, reason or fix. They now share `wi_space`.
+- **Measure the source before the gate's questions.** Counting the real bundles before
+  asking turned two vague questions into numbered ones: how many pictures fall outside a
+  deployment, and how many repeat a taxon in a second. It also found the second question,
+  which the issue had not asked.
+- **A test plants its defect, and a mutation row proves it did.** Three tests, one each for
+  the genus initial, a stray quote and an encoding, planted nothing their guard catches, and
+  passed. Only an unnoticed row showed it.
 
 ### Size a plan to one reviewable pull request
 
@@ -1538,7 +1611,7 @@ A column fetched through DBI does not arrive as the base type its SQL type sugge
 ### A value compared as `::text` in SQL has PostgreSQL's spelling, not R's
 Write native types from R and cast once in SQL.
 
-### arrow dplyr backend: no grouped slice — bridge to duckdb
+### arrow in R: grouped slice needs the duckdb bridge, and `col_select` is tidy-evaluated
 - arrow's dplyr backend errors on grouped `slice_max`/`slice_min` (`arrow_not_supported("Slicing grouped data")`).
 
 ### as.POSIXct on a Date pins UTC midnight; on a character it uses the machine zone
@@ -3172,7 +3245,7 @@ into "the session is clamped, restart it", a diagnosis the agent can reach on it
 
 ### Claude logins
 
-Each Mac runs Claude under three logins (kdot README). The `Claude login:` line at session start names yours (`default`, `second`, `third`), and cloud sessions, artifacts, routines and Remote Control belong to it. "Swap `<tmux session>` to `<login>`" or "swap yourself" means `~/Projects/repo/kdot/bin/claude_swap.sh <session> <login>` (or `--self <login>`, then end the turn); "close yourself" means `/compact-prep`, then `claude_swap.sh --self --close --prepped`, then end the turn, after one line to the owner that the session is closing (a refusal: say why, leave the close to them); "start a session for `<repo>`" means `~/Projects/repo/kdot/bin/claude_launch.sh <session> <dir> <login>`. "List the sessions" means `claude_list.sh` beside it, "close `<session>`" `claude_swap.sh --close <session>` (report its `CLOSED:` line or refusal), "sweep the sessions" `/session-sweep`, "start the free moves" `/backlog-dispatch`. Report the name and URL it prints and which login's app lists it; if it refuses, say why; leave it to the owner. Never `claude -c` by hand where two logins have sessions in one repo, and name no account in repo text.
+Each Mac has three Claude logins (kdot README). The `Claude login:` line at session start names yours (`default`, `second`, `third`), and cloud sessions, artifacts, routines and Remote Control belong to it. "Swap `<tmux session>` to `<login>`" or "swap yourself" means `~/Projects/repo/kdot/bin/claude_swap.sh <session> <login>` (or `--self <login>`, then end the turn); "swap close yourself" (or "close yourself") means `/compact-prep`, then `claude_swap.sh --self --close --prepped`, then end the turn, after a line telling the owner it is closing; run the script, never the built-in tool that ends a conversation; "start a session for `<repo>`" means `~/Projects/repo/kdot/bin/claude_launch.sh <session> <dir> <login>`. "List the sessions" means `claude_list.sh` beside it, "close `<session>`" `claude_swap.sh --close <session>` (report its `CLOSED:` line), "sweep the sessions" `/session-sweep`, "start the free moves" `/backlog-dispatch`. Report the name, URL and which login's app lists it; when a script refuses, say why and leave it to the owner. Never `claude -c` by hand where two logins have sessions in one repo, and name no account in repo text.
 
 Before `tmux send-keys` into a Claude pane, `tmux capture-pane -p` it and send only to an idle prompt: refuse on `Enter to select`, `Enter to confirm`, `Esc to cancel` (a dialog, where a digit picks an option) or `esc to interrupt`. Start a steerable session with `--remote-control <name>`, not `/remote-control` later.
 

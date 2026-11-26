@@ -8,5 +8,4 @@
 "multiscale","goby_like",2000,0
 "multiscale","balanced",2000,0
 "multiscale","theta_covariate",2000,0
-"multiscale","long_weak",2000,0
 "multiscale","stop_after_positive",2000,0

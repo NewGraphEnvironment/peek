@@ -1,0 +1,89 @@
+recovery_run removal 
+started 2026-11-25T19:20:00Z 
+commit 867fa09578ac789bcf805dca7584c35f6585b6cd 
+code digest 3f564b320ef77b4d828c64130b0c2adf 
+reps 2000 seed 20261115 
+R version 4.5.2 (2025-10-31) 
+peek 0.0.0.9000 
+unmarked 1.5.2 
+iNEXT 3.0.2 
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+bar: |bias| <= 0.02 and coverage >= 0.9 ; a count: |bias| / truth <= 0.05 ; an estimate with no interval: |bias| alone
+
+== floor [standard] At the rule's floor: 30 sites, 3 passes, N 40 at each site, p 0.4
+   16 s, 0 errors, 0.000 of fits with a failed check, of the 6 of 7 checks run
+ parameter       scale truth    mean   bias   mcse coverage     n bias_rest
+         p probability   0.4  0.4005 0.0005 0.0006   0.9525  2000    0.0005
+         N       count  40.0 40.0579 0.0579 0.0347   0.9656 60000    0.0579
+ coverage_rest n_rest
+        0.9525   2000
+        0.9656  60000
+   not run on any fit: gof 
+
+== four_pass [standard] Four passes, high capture: 30 sites, 4 passes, N 50 at each site, p 0.7
+   15 s, 0 errors, 0.000 of fits with a failed check, of the 6 of 7 checks run
+ parameter       scale truth    mean   bias   mcse coverage     n bias_rest
+         p probability   0.7  0.7003 0.0003 0.0003   0.9460  2000    0.0003
+         N       count  50.0 50.0031 0.0031 0.0029   0.9999 60000    0.0031
+ coverage_rest n_rest
+        0.9460   2000
+        0.9999  60000
+   not run on any fit: gof 
+
+== varied_n [standard] Abundance that differs by site: 40 sites, 3 passes, N drawn from a Poisson of mean 40 at each site, p 0.55
+   17 s, 0 errors, 0.000 of fits with a failed check, of the 6 of 7 checks run
+ parameter       scale  truth    mean    bias   mcse coverage     n bias_rest
+         p probability  0.550  0.5499 -0.0001 0.0004   0.9570  2000   -0.0001
+         N       count 39.984 40.0047  0.0207 0.0121   0.9729 80000    0.0207
+ coverage_rest n_rest
+        0.9570   2000
+        0.9729  80000
+   not run on any fit: gof 
+
+== two_pass_low_p [hard] Two passes, low capture, few fish: 30 sites, 2 passes, N 10 at each site, p 0.2
+   17 s, 0 errors, 0.130 of fits with a failed check, of the 6 of 7 checks run
+ parameter       scale truth         mean         bias        mcse coverage
+         p probability   0.2 1.991000e-01 -9.00000e-04       0.003   0.7985
+         N       count  10.0 9.472941e+07  9.47294e+07 6049249.057   0.8427
+     n bias_rest coverage_rest n_rest
+  2000    0.0287        0.9173   1741
+ 60000    4.4739        0.9681  52230
+           check  share  ran
+         hessian 0.1295 2000
+ standard_errors 0.0115 2000
+     boundary: p 0.1295 2000
+  catch_declines 0.1295 2000
+   not run on any fit: gof 
+
+== falling_p [hard] Capture that falls by pass: 30 sites, 3 passes, N 40 at each site, p 0.60, 0.45, 0.30 by pass
+   17 s, 0 errors, 0.000 of fits with a failed check, of the 6 of 7 checks run
+ parameter       scale truth    mean    bias   mcse coverage     n bias_rest
+         p probability  0.45  0.6804  0.2304 0.0004   0.0000  2000    0.2304
+         N       count 40.00 34.9786 -5.0214 0.0106   0.5858 60000   -5.0214
+ coverage_rest n_rest
+        0.0000   2000
+        0.5858  60000
+   not run on any fit: gof 
+
+every standard design meets the bar at 2000 replicates, with no fit that raised an error
+
+gof: model holds (sites 30, passes 3, N 40, p 0.5, p_sites 0.5, stop FALSE)
+   rejected at 0.05 in 0.045 of 200 surveys, median p 0.51, 40 s
+
+gof: p falls by pass (sites 30, passes 3, N 40, p 0.60, 0.45, 0.30, p_sites 0.5, stop FALSE)
+   rejected at 0.05 in 0.115 of 200 surveys, median p 0.41, 38 s
+
+gof: p differs among sites (sites 30, passes 3, N 40, p 0.5, p_sites 0.7, 0.3, stop FALSE)
+   rejected at 0.05 in 0.180 of 200 surveys, median p 0.21, 40 s
+
+the fit has no starts to compare
+wrote research/recovery_designs.csv 
+wrote research/recovery.csv 
+wrote research/recovery_flags.csv 
+wrote research/recovery_gof.csv 
+wrote inst/vignette-data/recovery_removal.rds 
+finished 2026-11-25T19:23:20Z 

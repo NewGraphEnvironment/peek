@@ -1,0 +1,47 @@
+records_wi_compare 2026-11-25T16:36:16Z dataset wi_volcan_barva 
+peek at de188e6 
+deployments         sha256 9a61dc5eac1b61082a9799b394673e91848f24c9101059d78ced3ae3a272ef27  deployments.csv
+fixes               sha256 48c3ac4904dd1108f096812720f22a6514f3f0913b38fb3eb220dc0ad9a10460  wi_fixes.csv
+report_deployments  sha256 4afb66b70fc58d675577686bda1937a982265f6ef687d45d404759dd3db53399  deployments.csv
+report_images       sha256 3ae501282f58a7aa330d0defbdfb8af83416200f011880a03af0e0f3f72ae01d  images.csv
+images              sha256 f5c0351ba112218a0114a2eadfee3bd07c3ac7e3d63a136571a1129493c86fe0  images.csv
+
+reader: 40032 rows, 39991 detections, 582 deployments at 281 sites, in 2 s; fixes given: 0 
+report:  582 units from 582 deployments; 63837 pictures
+
+== 1. deployments
+only in the reader: 0  only in the report: 0 
+
+== 2. place
+deployments whose site differs from the report's place: 0 of 582 
+the report's units: 582 (its place by event or season); the reader's sites: 281
+
+== 3. dates and effort
+deployments whose first or last date differs: 0 of 582 
+report's whole dates minus the reader's effort, in days (fewest / median / most): 0.159201 / 1.02174 / 1.57378 
+  of them exactly one second (an end read as the last second of its date): 0 
+  outside 0 to 2 days: 0 
+total effort: report 17448 camera dates; reader 16859.49 camera days
+
+== 4. detections
+report pictures: 63837 ; blank: 10304 ; given as blank (is_blank 1): 10304 
+pictures of a deployment the bundle lacks: 0 ; the reader's count: 0 
+pictures not blank: 53533 ; naming no taxon and no label: 0 ; the reader's count of those: 0 
+outside their deployment's start and end: 5958 ; the reader's count: 5958 
+rows repeating a taxon in a second of their deployment: 7584 ; the reader's count: 7584 
+deployment and taxon pairs: 1615 ; whose detections differ in number: 0 
+seconds with one picture row: 34543 ; whose count differs: 0 
+
+== 5. deployments with no detection
+the reader's no-taxon rows: 41 ; of them with a report detection inside their dates: 0 
+
+== the reader's checks that found something
+  read_padded_label      17279
+  coord_design_point     54 of 60
+  time_outside_dates     6 of 63,837 images, in 3 deployments
+  time_outside_times     6,083 images, in 538 deployments
+  effort_one_date        17 deployments
+  equip_model            29 of 67: 'RC60 COVERT', 'RM45 RAPIDFIRE', 'RapidFire', HC500 HYPERFIRE, PC800 PROFESSIONAL
+  rec_outside            5958
+
+== differences with no cause: none 

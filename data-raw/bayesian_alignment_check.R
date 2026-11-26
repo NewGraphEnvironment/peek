@@ -173,7 +173,7 @@ reviews$occupancy <- local({
     aic                   = c("R/pk_fit_occupancy.R", "aic = 2 * m@negLogLike + 2 * length(key),"),
     covariate_place       = c("R/pk_fit_occupancy.R", "if (length(bad <- intersect(vars_psi, names(visit)))) {"),
     design_from_kept_data = c("R/pk_fit_occupancy.R", "d_p <- design_build(p, drop_unused(long[rows_p, , drop = FALSE]))"),
-    offset_refused        = c("R/pk_fit_occupancy.R", "if (!is.null(attr(stats::terms(part[[2]]), \"offset\"))) {"),
+    offset_refused        = c("R/utils.R", "if (!is.null(attr(stats::terms(formula), \"offset\"))) {"),
     missing_visit         = c("R/pk_fit_occupancy.R", "made <- as.vector(t(!is.na(y)))", "visited <- rowSums(!is.na(y)) > 0"),
     missing_covariate     = c("R/pk_fit_occupancy.R", "if (length(site_used) && anyNA(site[site_used])) {"),
     state_summed_out      = c("R/pk_fit_occupancy.R", "sum(psi[i] * lik + (1 - psi[i]) * all(h == 0))"),
@@ -183,7 +183,7 @@ reviews$occupancy <- local({
     closure_case          = c("R/recovery-occupancy.R", "closure <- list(sites = 100, visits = 8, psi = 0.5, p = 0.3, turnover = 0.3)"),
     heterogeneity_case    = c("R/recovery-occupancy.R", "differs = list(what = \"detection differs among sites\", sites = 100, visits = 8, psi = 0.5, p = c(0.6, 0.1),"),
     falling_p_case        = c("R/recovery-occupancy.R", "falling <- list(sites = 150, visits = 3, psi = 0.7, p = c(0.6, 0.4, 0.2))"),
-    no_pooling            = c("R/pk_fit_occupancy.R", "if (any(c(\"|\", \"||\") %in% all.names(part[[2]]))) {")
+    no_pooling            = c("R/utils.R", "if (any(c(\"|\", \"||\") %in% all.names(formula))) {")
   )
   # nolint end
   # what the code does not do, by choice. A row that says nothing compares two fits cannot be held by a pattern for
