@@ -112,7 +112,7 @@ near <- 200L      # characters either side of a page citation in which a quote m
 # the models this file reviews. The denominator and the tripwires below ask about these models' functions and
 # source files only (the package's `recovery_sources` says which files are a model's), so another model's or a
 # reader's functions ask for no row here. A model whose issue decides to add its rows is added to this vector.
-models <- c("occupancy", "multiscale")
+models <- c("occupancy", "multiscale", "removal")
 # Each model's settings are one entry of `reviews`, between its two marker lines, written as plain assignments so
 # that a setting reads as it always did. `models` says which entries a run with no argument reads, in order, and
 # the first is the pattern's: the file the others' rows may name a choice of.
@@ -328,6 +328,33 @@ reviews$multiscale <- local({
   environment()
 })
 # end entry: multiscale
+# entry: removal
+# Removal (#52): research/bayesian_alignment_removal.md.
+reviews$removal <- local({
+  file <- "research/bayesian_alignment_removal.md"
+  n_quotes <- 0L   # the quotes its file checks; change it with the file
+  n_pages <- 0L    # the page citations its file makes; change it with the file
+  # numbers to three or more decimals that are in no recovery CSV
+  numbers_other <- character()
+  # the choices this file makes again from the pattern's, under the pattern's names
+  pattern <- character()
+  # each choice with its file and the lines of code that make it, as the pattern's are written
+  # nolint start: line_length_linter.
+  choices <- list()
+  # nolint end
+  mentions <- list()
+  tiny_fit <- list(
+    removal = function(ns) {
+      set.seed(1)
+      sim <- get("pk_sim_removal", envir = ns)(30, 3, n_fish = 40, p = 0.5)
+      get("pk_fit_removal", envir = ns)(sim, nsim = 0)
+    }
+  )
+  every <- list()
+  owners <- character()
+  environment()
+})
+# end entry: removal
 
 # ---- which models, and which file each is read from
 args <- commandArgs(trailingOnly = TRUE)

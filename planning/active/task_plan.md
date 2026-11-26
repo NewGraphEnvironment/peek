@@ -84,15 +84,15 @@ Mechanism, decided in this plan (Claude, 2026-11-26), each with the alternative 
 
 ## Phase 1: The denominator, shown red
 
-- [ ] Add `"removal"` to `models` and an entry `reviews$removal` to
+- [x] Add `"removal"` to `models` and an entry `reviews$removal` to
   `data-raw/bayesian_alignment_check.R`, between `# entry: removal` and `# end entry: removal`:
   `file`, `n_quotes` and `n_pages` at 0, empty `choices`, `owners`, `pattern`, `mentions` and
   `every`, and a `tiny_fit` (`pk_fit_removal(pk_sim_removal(30, 3, 40, 0.5), nsim = 0)`, seed 1)
-- [ ] Write a stub `research/bayesian_alignment_removal.md` with the four headings the check
+- [x] Write a stub `research/bayesian_alignment_removal.md` with the four headings the check
   reads (`## The choices` with its header row, `## What should change`, `## The pages read`)
   and run `Rscript data-raw/bayesian_alignment_check.R removal`: record every FAIL line in
   `findings.md`. This is the failing test: the settings no row owns, against the 20 expected
-- [ ] Spawn the Plan review in the background (findings to `planning/active/review-plan.md`)
+- [x] Spawn the Plan review in the background (findings to `planning/active/review-plan.md`)
 
 ## Phase 2: The passages, each on its page
 

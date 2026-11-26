@@ -6,3 +6,10 @@
 - Created branch `52-read-removal-against-statistical-rethink` off origin/main
 - Scaffolded PWF baseline from issue #52 with approved phases
 - Next: start Phase 1
+
+## Phase 1, 2026-11-26
+- Completed: `removal` in `models` with an entry that owns nothing; a stub research file; the
+  check on removal run red (27 problems, the 20 settings among them); the Plan review spawned at
+  22:35:32Z, in the background
+- Commits: this one
+- Next: Phase 2, the passages
