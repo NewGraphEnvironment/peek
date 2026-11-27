@@ -57,3 +57,29 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-11-26: the driver (#91)
+- runs_list.tsv, runs_launch.sh, runs_collect.sh, runs_compare.R, runs_collect-check.sh; the check under /bin/bash 3.2 found the collect's backslash mangled inside $( ) and the merge script's second assignment.
+- Commits: 9a3ddfa; the check's log replaced after review round 1's fix (5580fa1).
+
+## Phase 2, 2026-11-26: the rule's form as data, and the two rules (#88, #86)
+- `samples` in the rule; the floor read on three samples; recovery_form_cells(), recovery_form_choose(), recovery_psi_range_choose() (renamed: richness had recovery_range_choose()); the samples script's form and range lines; 31 mutation rows.
+- Commits: ec9300d; 35 rows by id noticed (4bf9eef).
+
+## Phase 3, 2026-11-26: shared water on three designs, the seeded starts scan (#90, #89)
+- Commits: 680d507, 4bbd2f8 (lint and the red-by-hand record).
+
+## Phase 4, 2026-11-27: the code reviewed, then the evidence run
+- Dry run found a kind at the floor read outside the rule by its last bit (3545120). /code-check branch: three rounds, ended on an enumeration (b866b53, 5580fa1, 26e2f95, verdict 7fff1b9). Suite: only the planned reds. Evidence run on the M4 Max at 656be18: floor 0.93, wording half, occupancy 0.3 to 0.5 (7c1e2cf).
+
+## Phase 5, 2026-11-27: the answers applied
+- Commits: 8ff5eed (the rule), b0dbd0b, 0923d6b; the rule's three rows by id, 3 of 3 (962c446).
+
+## Phase 6, 2026-11-27: the final runs
+- ms, samples, shared, starts at 962c446 on the M4 Max by the driver; everything moved as the plan said may move (5718ac1); the four bundle rows by id, 4 of 4 (4815fa1).
+
+## Phase 7, 2026-11-27: the mutation table
+- 666 of 666 noticed at 4815fa1 (f4342fb).
+
+## Phase 8, 2026-11-27: the write-up and its review
+- research/recovery.md, the alignment read (aligned now), the article, NEWS, CLAUDE.md, public.md, README.md (2628c81, 33f37fe, a7e8aa4, 448058f, 3607de8); three review rounds and the 203-sentence enumeration (cce1e6e, 6966a70, 2b6c470); alignment logs (5cec2f2, 3d59086); lessons (CLAUDE.md, 0c95027).
