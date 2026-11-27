@@ -99,4 +99,3 @@ test_that("a check a fit cannot run is not run, says why, and keeps the search's
   # overlap's three rows are as they were
   expect_identical(pk_diag_convergence(fit_bare())$note, rep("not run: the estimator has no optimiser", 3))
 })
-

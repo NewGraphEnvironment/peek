@@ -403,3 +403,10 @@ cat("function evaluations, median: default", median(r[, "it0"]), "tight", median
 default  short of the top where poly fails no check (103): > 1e-6 in 31, > 1e-8 in 51; largest 0.000884
 tight    short of the top where poly fails no check (103): > 1e-6 in 0, > 1e-8 in 0; largest 1.98e-10
 ```
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
+| Two mutation runs exited non-zero after "finished", with `Error: unexpected ',' in ","` and then `unexpected assignment in "<-"`, and the first run's verdicts were cut by `| tail -30` | I edited `data-raw/recovery_mutate.R` (adding rows) while Rscript was still reading it; the rows themselves ran in worktrees and every one was noticed (23 of 23). Run the script from a copy (`$SP/recovery_mutate_<sha>.R`) and log to a file, never through `tail` |
+| `write.csv()` of `research/references.csv` churned all 147 rows | The file quotes a field only where it needs it; a writer of that form round-trips both CSVs byte for byte |

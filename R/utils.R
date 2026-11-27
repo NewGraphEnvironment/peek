@@ -132,9 +132,9 @@ cited_keys <- function(lines) {
 # columns are written in: in the multi-scale fit with a Hessian too ill-conditioned for a
 # standard error, in the occupancy fit mostly with every check passing. So a design of two or
 # more columns is searched on Q * sqrt(n) of its QR decomposition over the `rows` with data, n
-# of them: columns that are orthogonal, each with a mean square of 1. `r` is what is left of the decomposition, with the design as
-# written equal to the form times `r`: a coefficient vector b of the form is solve(r, b) of
-# the design as written.
+# of them: columns that are orthogonal, each with a mean square of 1. `r` is what is left of
+# the decomposition, with the design as written equal to the form times `r`: a coefficient
+# vector b of the form is solve(r, b) of the design as written.
 #
 # The scale is chosen for the Hessian check, whose limit is one number: on this form an
 # intercept is the column of ones it was (the first row of `r` starts with 1, and its diagonal

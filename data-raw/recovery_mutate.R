@@ -1277,17 +1277,22 @@ mutations <- list(
   list(
     id = "occ-search-rows-p", what = "occupancy: p's form built over every site and visit, made or not",
     file = "R/pk_fit_occupancy.R",
-    edits = list(c("form_p <- design_search(d_p$x, rows_p)", "form_p <- design_search(d_p$x, rep(TRUE, length(rows_p)))")),
+    edits = list(c(
+      "form_p <- design_search(d_p$x, rows_p)",
+      "form_p <- design_search(d_p$x, rep(TRUE, length(rows_p)))"
+    )),
     tests = "pk_fit_occupancy"
   ),
   list(
-    id = "occ-search-refit-as-written", what = "occupancy: the goodness-of-fit refit given the designs as written, not the forms in `frame`",
+    id = "occ-search-refit-as-written",
+    what = "occupancy: the goodness-of-fit refit given the designs as written, not the forms in `frame`",
     file = "R/pk_fit_occupancy.R",
     edits = list(c(
       "  d <- list(frame = fit$data$frame, psi = fit$designs$psi, p = fit$designs$p)\n",
       paste0(
         "  frame <- fit$data$frame\n",
-        "  if (!is.null(frame$site)) frame$site[] <- fit$designs$psi$x[, colnames(fit$designs$psi$x) != \"(Intercept)\", drop = FALSE]\n",
+        "  if (!is.null(frame$site)) frame$site[] <- ",
+        "fit$designs$psi$x[, colnames(fit$designs$psi$x) != \"(Intercept)\", drop = FALSE]\n",
         "  frame$back <- NULL\n",
         "  d <- list(frame = frame, psi = fit$designs$psi, p = fit$designs$p)\n"
       )
@@ -2905,23 +2910,29 @@ mutations <- list(
     id = "rem-gof-two-passes", what = "the check run at two passes, where the fit matches the catch exactly",
     file = "R/pk_fit_removal.R",
     edits = list(c(
-      "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, the model fits the catch on each pass exactly\")\n",
+      paste0(
+        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, ",
+        "the model fits the catch on each pass exactly\")\n"
+      ),
       ""
     )),
     tests = "pk_fit_removal"
   ),
   list(
-    id = "rem-gof-passes-first", what = "the passes read before the catch, so a two-pass catch that rose is told its fit is exact (#98)",
+    id = "rem-gof-passes-first",
+    what = "the passes read before the catch, so a two-pass catch that rose is told its fit is exact (#98)",
     file = "R/pk_fit_removal.R",
     edits = list(c(
       paste0(
         "  if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {\n",
         "    return(\"the catch did not fall from pass to pass, so there is no fitted abundance to simulate from\")\n",
         "  }\n",
-        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, the model fits the catch on each pass exactly\")\n"
+        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, ",
+        "the model fits the catch on each pass exactly\")\n"
       ),
       paste0(
-        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, the model fits the catch on each pass exactly\")\n",
+        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, ",
+        "the model fits the catch on each pass exactly\")\n",
         "  if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {\n",
         "    return(\"the catch did not fall from pass to pass, so there is no fitted abundance to simulate from\")\n",
         "  }\n"
@@ -2947,27 +2958,40 @@ mutations <- list(
   ),
   # ---- removal's optimiser row, not run (peek#95)
   list(
-    id = "rem-optimiser-code", what = "removal's code written as 0 again, so the optimiser row passes on reading nothing",
+    id = "rem-optimiser-code",
+    what = "removal's code written as 0 again, so the optimiser row passes on reading nothing",
     file = "R/pk_fit_removal.R",
-    edits = list(c("      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n", "      code = 0L,\n")),
+    edits = list(c(
+      "      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n",
+      "      code = 0L,\n"
+    )),
     tests = "pk_fit_removal"
   ),
   list(
     id = "rem-optimiser-code-diag", what = "removal's code written as 0 again, for the convergence check's tests",
     file = "R/pk_fit_removal.R",
-    edits = list(c("      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n", "      code = 0L,\n")),
+    edits = list(c(
+      "      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n",
+      "      code = 0L,\n"
+    )),
     tests = "pk_diag_convergence"
   ),
   list(
     id = "rem-optimiser-reason", what = "removal's reason dropped, so its optimiser row fails",
     file = "R/pk_fit_removal.R",
-    edits = list(c("      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n", "      not_run = character(),\n")),
+    edits = list(c(
+      "      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n",
+      "      not_run = character(),\n"
+    )),
     tests = "pk_fit_removal"
   ),
   list(
     id = "conv-not-run-ignored", what = "a check named not run read as any other",
     file = "R/pk_diag_convergence.R",
-    edits = list(c("  not_run <- function(check) check %in% names(conv$not_run)\n", "  not_run <- function(check) FALSE\n")),
+    edits = list(c(
+      "  not_run <- function(check) check %in% names(conv$not_run)\n",
+      "  not_run <- function(check) FALSE\n"
+    )),
     tests = "pk_diag_convergence"
   ),
   list(
@@ -3049,27 +3073,41 @@ mutations <- list(
   ),
   # ---- removal: capture that differs among sites, and the rule that reads it (#96)
   list(
-    id = "rem-differs-facts-p", what = "p that differs among sites given the goodness-of-fit scenario's unused p as a fact",
+    id = "rem-differs-facts-p",
+    what = "p that differs among sites given the goodness-of-fit scenario's unused p as a fact",
     file = "R/recovery-removal.R",
-    edits = list(c("recovery_gof_removal()$p_differs[c(\"sites\", \"passes\", \"N\", \"p_sites\")]", "recovery_gof_removal()$p_differs[c(\"sites\", \"passes\", \"N\", \"p\", \"p_sites\")]")),
+    edits = list(c(
+      "recovery_gof_removal()$p_differs[c(\"sites\", \"passes\", \"N\", \"p_sites\")]",
+      "recovery_gof_removal()$p_differs[c(\"sites\", \"passes\", \"N\", \"p\", \"p_sites\")]"
+    )),
     tests = "recovery-removal"
   ),
   list(
     id = "rem-rule-groups-unread", what = "the rule reading p alone, not each group of sites' p",
     file = "R/recovery-removal.R",
-    edits = list(c("groups <- if (is.null(facts$p_sites)) list(facts$p) else as.list(facts$p_sites)", "groups <- list(facts$p)")),
+    edits = list(c(
+      "groups <- if (is.null(facts$p_sites)) list(facts$p) else as.list(facts$p_sites)",
+      "groups <- list(facts$p)"
+    )),
     tests = "recovery-removal"
   ),
   list(
-    id = "rem-rule-catch-first-group", what = "the expected catch read from the first group of sites, not averaged over the sites",
+    id = "rem-rule-catch-first-group",
+    what = "the expected catch read from the first group of sites, not averaged over the sites",
     file = "R/recovery-removal.R",
-    edits = list(c("catch = facts$N * mean(caught) >= rule[[\"catch\"]]", "catch = facts$N * caught[1] >= rule[[\"catch\"]]")),
+    edits = list(c(
+      "catch = facts$N * mean(caught) >= rule[[\"catch\"]]",
+      "catch = facts$N * caught[1] >= rule[[\"catch\"]]"
+    )),
     tests = "recovery-removal"
   ),
   list(
     id = "rem-differs-halves", what = "the sites' abundance labelled by half in turn, not half and half",
     file = "R/recovery-removal.R",
-    edits = list(c("rep(format(facts$p_sites, trim = TRUE), each = half)", "rep(format(facts$p_sites, trim = TRUE), length.out = facts$sites)")),
+    edits = list(c(
+      "rep(format(facts$p_sites, trim = TRUE), each = half)",
+      "rep(format(facts$p_sites, trim = TRUE), length.out = facts$sites)"
+    )),
     tests = "recovery-removal"
   ),
   list(
@@ -3081,7 +3119,10 @@ mutations <- list(
   list(
     id = "rem-verdict-bias-limit", what = "the rule reading a half's bias against twice the bar for a count",
     file = "R/recovery-removal.R",
-    edits = list(c("miss = c(off > count, h$coverage < bar[[\"coverage\"]])", "miss = c(off > 2 * count, h$coverage < bar[[\"coverage\"]])")),
+    edits = list(c(
+      "miss = c(off > count, h$coverage < bar[[\"coverage\"]])",
+      "miss = c(off > 2 * count, h$coverage < bar[[\"coverage\"]])"
+    )),
     tests = "recovery-removal"
   ),
   list(
@@ -3093,7 +3134,10 @@ mutations <- list(
   list(
     id = "rem-verdict-margin", what = "the margin of a yes taken as the nearest miss, not the farthest",
     file = "R/recovery-removal.R",
-    edits = list(c("margin = if (worth) max(numbers$distance[numbers$miss])", "margin = if (worth) min(numbers$distance[numbers$miss])")),
+    edits = list(c(
+      "margin = if (worth) max(numbers$distance[numbers$miss])",
+      "margin = if (worth) min(numbers$distance[numbers$miss])"
+    )),
     tests = "recovery-removal"
   ),
   list(
