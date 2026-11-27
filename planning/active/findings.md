@@ -47,8 +47,9 @@ Relates to #9, #68
   (`runs <- runs[there]`); the check reads the assignment whose value is a call to `c()`.
 - `shellcheck` is not installed on m1, where Phase 1 was written; not installed, as the plan says.
   The three shell scripts pass `/bin/bash -n` and the check runs them under `/bin/bash` 3.2.
-- Kept: `data-raw/logs/recovery_run/20261126_i92_runs_collect-check.txt`, 9 of 9 refusals shown,
-  at `9a3ddfa`.
+- Kept: `data-raw/logs/recovery_run/20261127_i92_runs_collect-check.txt`, 9 of 9 refusals shown,
+  at `4bf9eef`, after review round 1's fix to `--logs-only` (the first kept log, at `9a3ddfa`,
+  was replaced in round 2: it showed refusals the script no longer prints, and not the fix).
 
 ## Phase 2: the rules (2026-11-26)
 
