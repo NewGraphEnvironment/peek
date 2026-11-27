@@ -335,8 +335,8 @@ test_that("the form and the range in the samples bundle are their rules' answers
   # each was read at the floor the package has
   expect_identical(min(form$detection), bundle$floor$choice$floor)
   expect_identical(range$detection, bundle$floor$choice$floor)
-  # and the package's rule is their answers: the samples a site and the share of sites that
-  # must have them, and the range of occupancy
+  # and the package's rule is their answers: the share of sites that must have the form's
+  # samples, which is the floor's line, and the range of occupancy
   expect_identical(rule[["samples"]], form$samples)
   expect_identical(rule[["resampled"]], bundle$form$choice$share)
   expect_identical(rule[["psi_low"]], bundle$range$choice$psi_low)

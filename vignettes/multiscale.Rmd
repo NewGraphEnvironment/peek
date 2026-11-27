@@ -306,7 +306,7 @@ stopifnot(
   # one sample at the rest is measured at the floor alone, with replicates that show the DNA 90% of the time
   identical(form_cells$detection[form_cells$rest == 1], rep(0.93, 3)),
   all(form_kinds$p[form_kinds$samples == "3/1"] == 0.9), all(form_kinds$several == ceiling(form_kinds$sites / 2)),
-  # and every survey measured inside the conditions meets the bars, the closest with room
+  # and every survey of this measurement inside the conditions meets the bars, the closest with room
   all(inside_rule$meets), min(inside_rule$margin) > 3, n_inside == 31
 )
 
@@ -362,7 +362,7 @@ The answer depends on the survey:
   `r number_words[first_samples]` samples at half the sites, and allowed a species at up to
   `r pct(first_psi_high)` of sites. Surveys simulated at that floor missed the bars; a floor
   raised to `r pct(fl$context$floor)` still allowed two samples a site that missed; and
-  occupancy had been simulated at `r pct(shared$psi)` alone. So each of the three was set by a
+  occupancy away from `r pct(shared$psi)` had not been measured. So each of the three was set by a
   rule written before its surveys were run, but for one choice made on the results, which number
   of samples the floor is read on: the floor is now
   `r pct(rule[["detected"]])`, with `r number_words[rule[["samples"]]]` samples at half the sites

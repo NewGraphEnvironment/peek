@@ -238,3 +238,57 @@ data-raw/logs/multiscale_starts/README.md 8. | ls data-raw/logs/multiscale_start
 data-raw/logs/multiscale_starts/README.md 9. | both logs: commits 656be18 and 962c446; /usr/bin/diff of the counts lines: identical | as stated | ok
 
 202 items, 6 wrong
+
+## Round 3: the items new since round 2
+
+Read from a clone at `d83ab38` installed into a scratch library; the article rendered from that install and read as text; the alignment check run on the clone (`multiscale`, PASS, 37 rows). Numbering is `writeup-claims.md` as regenerated at `d83ab38`.
+
+research/recovery.md 1. | compare log data-raw/logs/recovery_run/20261127_i92_runs_compare_main.txt (recovery_multiscale: parts that differ: rule; machine the same TRUE); recovery_multiscale.rds built 962c446, 2026-11-27T02:50:12Z, Apple M4 Max; the other four bundles 867fa09, 2026-11-25, Apple M4 Max; issue titles #86 #88 #89 #90 #91; recovery_rule_multiscale (35, 0.3-0.5, 0.1-0.9, 0.93, 0.8, samples 3, resampled 0.5); main's recovery_floor_multiscale$samples 2; recovery_form_choose() returns share; R/recovery-multiscale.R:1-8, 40-49 | three parts: floor (0.8, 0.96 at #68, 0.93 at #92, its line chosen after both lines were seen, two samples until #92), share (form rule at #92's gate), range (0.3-0.7 until #92) | ok
+research/bayesian_alignment_multiscale.md 10. | sample detection in every kind of samples_multiscale.rds 0.936 or 0.999, shared_multiscale.rds 0.936, standard designs 0.936 or more as planned; form kinds at psi 0.5 only; range and shared surveys have the same samples at every site | nothing measured near the 0.8 floor on sample detection; the half-the-sites surveys only at 0.5 | ok
+research/bayesian_alignment_multiscale.md 16. | rule vector R/recovery-multiscale.R:24; recovery_form_choose() returns share only; shared_multiscale.rds designs balanced/fewer/rarer inside the rule (test-recovery-bundle.R:394-402 holds them so), 16 of 24 kinds meets FALSE | values and provenance right | WRONG: "every kind measured inside the rule meets the bar with room": the shared-water surveys are inside the rule and 16 of their 24 kinds miss (balanced, correlation 0.5: coverage of psi 0.899; carried DNA 1: 0.427)
+research/bayesian_alignment_multiscale.md 17. | R/recovery-multiscale.R:199 `fit = function(sim) pk_fit_multiscale(sim, nsim = 0)` | gof off | ok
+research/bayesian_alignment_multiscale.md 19. | R/recovery-multiscale.R:201 truth = c(psi, theta, p) | as stated | ok
+research/bayesian_alignment_multiscale.md 20. | R/recovery-multiscale.R:345 theta_differs; recovery_multiscale.rds gof: 4 scenarios, stops ran 0, nsim 99 | three run, one not, 99 each | ok
+research/bayesian_alignment_multiscale.md 21. | R/recovery-multiscale.R:208 stops list; summary stop_after_positive bias 0.000285, 0.003516, 0.003113 | +0.000, +0.004, +0.003 | ok
+research/bayesian_alignment_multiscale.md 22. | R/recovery-multiscale.R:267; summary one_sample psi +0.043072, theta -0.056928; flags sites_resampled 1.0000 | as stated | ok
+research/bayesian_alignment_multiscale.md 23. | R/recovery-multiscale.R:268; flags theta_high boundary: theta 0.3160; summary theta coverage 0.617, coverage_rest 0.902 | as stated | ok
+research/bayesian_alignment_multiscale.md 24. | R/recovery-multiscale.R:269; summary low_p psi bias 0.038668, bias_rest 0.036617; flags any 0.2240 | +0.039, +0.037, most pass | ok
+research/bayesian_alignment_multiscale.md 25. | R/recovery-multiscale.R:248; long_weak site detection 0.837; psi bias 0.008119 | 0.84, +0.008 | ok
+research/public.md 2. | recovery_multiscale.rds summary: 4 standard designs, 14 standard rows all meets_bar, 4 hard; built 962c446, 2026-11-27 | as stated | ok
+vignettes/multiscale.Rmd 2. | render ("Surveys simulated at that floor missed the bars; a floor raised to 96% still allowed two samples a site that missed; and occupancy had been simulated at 50% alone."); issue #86 body (a probe for #68's plan review, 2,000 surveys a kind, simulated occupancy 0.3, 0.5 and 0.7, and at 0.7 the site state missed by 2.7 errors); main's research/recovery.md (the same probe) | first two clauses true (samples grid, 96% with two samples at 35 sites misses) | WRONG: occupancy had been simulated at 30% and 70% before #92, by the probe #86 cites as its reason; "measured" (no logged run) is what was true
+vignettes/multiscale.Rmd 3. | render; R/recovery-multiscale.R:40-49; rule 0.93, samples 3, psi_high 0.5; range kinds at 0.6: 35/3, 40/3, 35/5 miss | as stated | ok
+data-raw/logs/multiscale_starts/README.md 8. | ls: first file 20261127_i92_multiscale_starts_scan.txt, started 2026-11-27T00:29:18Z | 2026-11-27 | ok
+
+Round 2's six wrong items, read again after 6966a70:
+
+research/recovery.md 1. (round 2 WRONG) | as item 1 above | the three samples no longer listed as set by a rule; the line named as chosen after results | ok now
+research/bayesian_alignment_multiscale.md 10. (round 2 WRONG) | as item 10 above | "theta near its ceiling" removed; what remains is true | ok now
+research/bayesian_alignment_multiscale.md 16. (round 2 WRONG) | as item 16 above | the three samples no longer listed as set by a rule | ok now on that point; WRONG on another (item 16 above)
+research/public.md 2. (round 2 WRONG) | built 962c446, 2026-11-27 | the artifact cell names #92's build | ok now
+vignettes/multiscale.Rmd 2. (round 2 WRONG, then one item) | render; #86 body | the "so" now has three reasons | WRONG: one of the three reasons is untrue (item 2 above)
+data-raw/logs/multiscale_starts/README.md 8. (round 2 WRONG) | ls | 2026-11-27 | ok now
+
+Items round 2 marked ok that are wrong now, on the shared-water measurement (round 2 read them against samples_multiscale.rds alone):
+
+research/bayesian_alignment_multiscale.md 3. | shared_multiscale.rds: three designs inside the rule (80 sites, psi 0.5, sample detection 0.936, site detection 0.984/0.940/0.949, every site 3 or more samples), 16 of 24 kinds miss | WRONG: "every survey measured inside the rule now meets the bar with room"
+research/bayesian_alignment_multiscale.md 11. | same | WRONG: "no survey measured inside the rule misses, so it is aligned"
+NEWS.md 3. | same; the article calls those surveys "each inside the conditions" | WRONG: "Every survey measured inside the conditions meets the bars"
+
+203 items checked in all, 5 wrong now
+
+## After round 3: the five items wrong, fixed and checked (2026-11-27, by the session)
+
+The claim "every survey measured inside the rule meets the bar" is cut back to surveys of
+independent sites, which is what was measured to meet: the 31 kinds of the samples measurement
+inside the rule (all meet, least margin 3.33), the 4 standard designs (all meet; their nearest
+number 8.3 Monte Carlo errors from its line) and the 3 shared-water controls (margins 22.4, 21.7,
+23.8). Sites that share water break an assumption the rule does not read (`visits_independent`).
+
+research/bayesian_alignment_multiscale.md 3. | the three sources above | as stated | ok
+research/bayesian_alignment_multiscale.md 11. | the three sources above; shared_multiscale.rds kinds with dependence: 16 of 24 miss | as stated | ok
+research/bayesian_alignment_multiscale.md (the `standard_rule` row) | the three sources above | as stated | ok
+NEWS.md 3. | the three sources above | as stated | ok
+vignettes/multiscale.Rmd 2. | research/recovery.md "What this does not show" before #92 called the psi 0.7 run a probe, "not a measurement"; every bundle at 2858c0e has psi 0.5 | "occupancy away from 50% had not been measured" | ok
+tests/testthat/test-recovery-bundle.R:338 (a comment, outside the list) | `recovery_form_choose()` returns `share`; `samples` is the form's fact, the floor's line | as stated | ok
+
+203 items checked in all, 0 wrong now.

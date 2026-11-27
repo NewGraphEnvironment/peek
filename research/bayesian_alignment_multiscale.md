@@ -54,7 +54,7 @@ see, and that is algebra and not a lack of power.
 was below where the bar is measured to hold (#49); #68 raised it from 0.8 to 0.96, which still
 admitted a kind of survey measured to miss (#88). #92 read the floor on three samples a site,
 0.93, and set the share of sites that need them and the range of occupancy, each by a rule
-written before its run, and every survey measured inside the rule now meets the bar with room
+written before its run, and every survey of independent sites measured inside the rule now meets the bar with room
 (`standard_rule`). No row should change.
 
 **What this is not.** A refit of anything, or a second read of the choices made in code every
@@ -182,8 +182,9 @@ the samples a site), since the rule's floors do not change with the number of si
 occupancy 0.6 or 0.7, past its range, three of them at 60 sites and one at 40. The rule also
 admits surveys no one measured: sample detection near its floor, and the half-the-sites surveys
 at an occupancy other than 0.5 (`research/recovery.md`, "What this does not
-show"). Simulating a design is how the book finds where it works, and no survey measured inside
-the rule misses, so it is **aligned** (`standard_rule`). The one standard
+show"). Simulating a design is how the book finds where it works, and no survey of independent sites
+measured inside the rule misses, so it is **aligned** (`standard_rule`). Sites that share water
+break an assumption the rule does not read, and some of those surveys miss (`visits_independent`). The one standard
 design the floor turned away, `long_weak`, meets the bar all the same (`long_weak_case`). The
 other hard designs are **aligned** (`theta_high_case`,
 `low_p_case`): each measures what the estimate means outside the range and says it.
@@ -224,7 +225,7 @@ page; `differs by design` names where the decision is recorded.
 | `visits_independent` | `R/pk_fit_multiscale.R:11` | Samples are independent given the site's state and replicates given the sample's, and a site's state does not change between samples: the model's assumptions, stated in the documentation. That a site's samples share its state is the model's own structure and not pooling across sites, which the pattern's row `no_pooling` reads. Neither book treats them for this model. | outside the books |
 | `no_false_positive` | `R/pk_sim_multiscale.R:125` | Nothing is detected where the species or its DNA is absent, at either scale. A positive from contamination is outside the model. The verdict is the pattern's row's, and whether it stands with the passages found since is #83. | outside the books |
 | `sim_truth` | `R/pk_sim_multiscale.R:134` | A simulated survey carries the values it was drawn from and both states the simulator drew; replicates not run default to 0. Dummy data from a known model (Rethinking ch. 3, p. 61). | aligned |
-| `standard_rule` | `R/recovery-multiscale.R:24` | A design is standard with at least 35 sites, psi from 0.3 to 0.5, theta from 0.1 to 0.9, a chance of at least 0.93 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least half the sites with three or more samples. Three parts were chosen on measurements, each by a rule written before its grid was run: the floor, first 0.8, then 0.96 (#49), now 0.93 read on three samples a site, a line chosen after both were seen; the half of the sites with three samples, kept once every weakest survey that wording admits met the bar (#88); and the range of occupancy, first 0.3 to 0.7, cut to 0.5 where surveys at 0.6 miss on the site state (#86). Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and every kind measured inside the rule meets the bar with room; some larger surveys outside it meet too. The line the floor is read on was chosen after both were seen. | aligned |
+| `standard_rule` | `R/recovery-multiscale.R:24` | A design is standard with at least 35 sites, psi from 0.3 to 0.5, theta from 0.1 to 0.9, a chance of at least 0.93 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least half the sites with three or more samples. Three parts were chosen on measurements, each by a rule written before its grid was run: the floor, first 0.8, then 0.96 (#49), now 0.93 read on three samples a site, a line chosen after both were seen; the half of the sites with three samples, kept once every weakest survey that wording admits met the bar (#88); and the range of occupancy, first 0.3 to 0.7, cut to 0.5 where surveys at 0.6 miss on the site state (#86). Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and every survey of independent sites measured inside the rule meets the bar with room (sites that share water break an assumption the rule does not read); some larger surveys outside it meet too. The line the floor is read on was chosen after both were seen. | aligned |
 | `recovery_gof_off` | `R/recovery-multiscale.R:199` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
 | `recovery_live` | `tests/testthat/test-recovery-multiscale.R:17` | 1,000 surveys a design, live, from the logged run's seed: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
 | `estimand_parameter` | `R/recovery-multiscale.R:201` | The truth an estimate is held to is the value a survey was simulated from (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). With one sample a site the product of psi and theta is held too. | aligned |
