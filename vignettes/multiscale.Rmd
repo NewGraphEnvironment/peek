@@ -360,9 +360,11 @@ The answer depends on the survey:
   often enough. "How close does it come?" gives both as numbers. The conditions first asked
   that a site holding the species give a positive `r pct(first_floor)` of the time, with
   `r number_words[first_samples]` samples at half the sites, and allowed a species at up to
-  `r pct(first_psi_high)` of sites. Surveys simulated at that floor missed the bars, so each of
-  the three was set by a rule written before its surveys were run, but for one choice made on
-  the results, which number of samples the floor is read on: the floor is now
+  `r pct(first_psi_high)` of sites. Surveys simulated at that floor missed the bars; a floor
+  raised to `r pct(fl$context$floor)` still allowed two samples a site that missed; and
+  occupancy had been simulated at `r pct(shared$psi)` alone. So each of the three was set by a
+  rule written before its surveys were run, but for one choice made on the results, which number
+  of samples the floor is read on: the floor is now
   `r pct(rule[["detected"]])`, with `r number_words[rule[["samples"]]]` samples at half the sites
   or more, and occupancy stops at `r pct(rule[["psi_high"]])`, since some surveys at
   `r pct(next_psi)` missed. In the measurement those rules read, all `r n_inside` kinds of survey

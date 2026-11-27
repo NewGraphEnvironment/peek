@@ -1,10 +1,11 @@
 # The surveys multi-scale occupancy is tested on (peek#11). The numbers and the rule were
 # fixed in the plan, at its gate, before any recovery result of this code existed, but for
-# four, each chosen later by a rule of its own written before its run, below: the floor on
-# site detection, first 0.8 (`recovery_floor_choose()`; peek#49, peek#68), the samples a site
-# and the share of sites that must have them (`recovery_form_choose()`; peek#88), and the
-# range of occupancy, first 0.3 to 0.7 (`recovery_psi_range_choose()`; peek#86). One choice in
-# them was made on results: which number of samples a site the floor's rule is read on (below).
+# four, each chosen later on measurements, below: the floor on site detection, first 0.8
+# (`recovery_floor_choose()`; peek#49, peek#68); the samples a site that count, three, which
+# is the line the floor's rule is read on, chosen after both lines' results were seen (peek#92);
+# the share of sites that must have them (`recovery_form_choose()`; peek#88); and the range of
+# occupancy, first 0.3 to 0.7 (`recovery_psi_range_choose()`; peek#86). The three rules were
+# each written before their runs; the choice of line was made on results.
 #
 # "Standard" is a rule, not a list, read on a survey's mean over its sites and on the
 # replicates the protocol planned: at least 35 sites; psi from 0.3 to 0.5; theta from 0.1 to

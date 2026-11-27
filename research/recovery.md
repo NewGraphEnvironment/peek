@@ -819,9 +819,9 @@ and at least half the sites with three or more samples.
 #11's plan wrote it before any result, but for three parts chosen later on measurements, each by
 a rule of its own written before its grid was run: the floor on site detection, 0.8 in #11's
 plan, 0.96 from #68 and 0.93 from #92, read on three samples a site, a line chosen after both
-lines' results had been seen ("The floor on site detection", below); the three samples
-a site and the half of the sites that need them, two samples until #92 ("How much of a survey
-needs three samples"); and the range of occupancy, 0.3 to 0.7 until #92 ("The range of
+lines' results had been seen ("The floor on site detection", below), so two samples until #92;
+the half of the sites that need the three samples ("How much of a survey needs three
+samples"); and the range of occupancy, 0.3 to 0.7 until #92 ("The range of
 occupancy"). The floor put `long_weak`, at 0.84, outside the rule: it is a hard case from #68
 on, with every number it had as a standard design. The rest of the designs kept their place
 through each change.

@@ -3,7 +3,7 @@
 # and what each must show were fixed in peek#11's plan (under planning/archive/) before these
 # results existed, but for the parts of the rule chosen later, each on a grid measured by a rule
 # written before that grid was run: its floor on site detection, first 0.8 (peek#49, peek#68,
-# peek#92), the samples a site and the share of sites that must have them (peek#88), and its
+# peek#92), the share of sites that must have three samples (peek#88), and its
 # range of occupancy, first 0.3 to 0.7 (peek#86); tests/testthat/test-recovery-multiscale-designs.R
 # has those rules' tests (which number of samples the floor is read on was chosen after both
 # had been seen). The floor put one design, `long_weak`, outside the rule. The numbers
