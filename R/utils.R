@@ -116,3 +116,35 @@ cited_keys <- function(lines) {
   keys <- unlist(regmatches(prose, gregexpr(pattern, prose, perl = TRUE)))
   sort(unique(sub("^@", "", keys)), method = "radix")
 }
+
+# The form of a design the search is made on, by the multi-scale fit (peek#40) and the
+# occupancy fit (peek#85). Columns that move together, as a covariate far from zero and its
+# square do, leave a search short of the top, though the model is the same whatever basis its
+# columns are written in: in the multi-scale fit with a Hessian too ill-conditioned for a
+# standard error, in the occupancy fit mostly with every check passing. So a design of two or
+# more columns is searched on Q * sqrt(n) of its QR decomposition over the `rows` with data, n
+# of them: columns that are orthogonal, each with a mean square of 1. `r` is what is left of the decomposition, with the design as
+# written equal to the form times `r`: a coefficient vector b of the form is solve(r, b) of
+# the design as written.
+#
+# The scale is chosen for the Hessian check, whose limit is one number: on this form an
+# intercept is the column of ones it was (the first row of `r` starts with 1, and its diagonal
+# is positive), so a Hessian's eigenvalues are on the scale they have for a fit with no
+# covariate, and the start taken from the data, a value on each intercept and zero elsewhere,
+# is the same point on the form as on the design.
+#
+# A design of one column is searched as it is, so a fit with no covariate is the fit it was,
+# to the last bit. So is a design whose columns are linearly dependent: it has no such form,
+# and the fit fails the checks it failed before. `r` is then NULL.
+design_search <- function(x, rows) {
+  as_is <- list(x = x, r = NULL)
+  if (ncol(x) < 2L) return(as_is)
+  q <- qr(x[rows, , drop = FALSE])
+  if (q$rank < ncol(x)) return(as_is)
+  n <- sum(rows)
+  r <- qr.R(q) / sqrt(n)
+  flip <- ifelse(diag(r) < 0, -1, 1)
+  form <- x
+  form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)
+  list(x = form, r = unname(r * flip))
+}

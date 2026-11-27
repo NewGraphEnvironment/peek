@@ -1085,7 +1085,7 @@ fits passed every check. That was assumed, not measured; #11's fourth review rou
 checks and found it false.
 
 The fit now searches each design of two or more columns on an orthogonal form of its columns
-(`design_search()` in `R/pk_fit_multiscale.R`): Q of the design's QR decomposition over its
+(`design_search()`, in `R/utils.R` since #85): Q of the design's QR decomposition over its
 rows with data, scaled so that each column has a mean square of 1. The coefficients and their
 covariance are carried back to the design as written, so `fit$coefficients`, `fit$vcov`,
 `predict()` and the states are of the formula the reader wrote. The scale is not 1 because

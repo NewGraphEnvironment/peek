@@ -50,3 +50,356 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | #96 | Removal with p that differs among sites: no recovery design measures it, and the goodness-of-fit statistic sums the sites away |
 
 Relates to #9, #68, #67, #52
+
+## Phase 1: the prototype for #85 (2026-11-27, m1, Apple M1 Max, unmarked 1.5.2)
+
+Run before any test or code of the change was written on the branch. Two trees: the branch at
+`0948bb0` ("today"), and a scratch worktree of it with the form search written into
+`occupancy_data()` (each design's form over its rows with data, the map back kept in `frame`)
+and `occupancy_core()` (coefficients and covariance carried back) ("form"). Neither the bundles'
+machine nor a logged run: a prototype, on m1.
+
+**The rule, applied.** Within 1e-6 in log-likelihood of a search on `poly`'s own columns,
+wherever `poly`'s fit fails no check. `poly`'s fit is today's `pk_fit_occupancy(psi = ~ poly(x, 2))`
+(unmarked on `poly`'s columns as written, two starts); it fails no check in 103 of 120 (fails
+one at seeds 16 17 19 30 44 49 58 73 76 91 94 95 98 103 106 111 114).
+
+- Against unmarked on `poly`'s columns called directly (default start, independent of the form):
+  the form's `~ x + I(x^2)` differs by more than 1e-6 in **9 of 103**, largest shortfall 8.8e-4,
+  largest lead 1.3e-3. **The rule is missed as written.**
+- But the reference is itself short of the top. A tight search of the likelihood (written in
+  `truemax85.R`, BFGS at reltol 1e-15 from the best fit measured, every gradient norm under
+  1.3e-5) gives each survey's top. Short of it, where `poly` fails no check (103):
+
+  | fit | > 1e-6 | > 1e-4 | > 0.001 | largest | median |
+  |---|---|---|---|---|---|
+  | today `x + I(x^2)` | 103 | 103 | 103 | 5.96 | 0.41 |
+  | today `poly(x, 2)` (peek) | 86 | 11 | 0 | 9.7e-4 | 1.1e-5 |
+  | unmarked on `poly`'s columns, direct | 86 | 13 | 2 | 1.3e-3 | 1.1e-5 |
+  | form `x + I(x^2)` | 31 | 1 | 0 | 8.8e-4 | 9.7e-9 |
+  | form `poly(x, 2)` | 31 | 1 | 0 | 8.8e-4 | 9.7e-9 |
+
+  So the form's fit is nearer the top than either independent search, but unmarked's default
+  stopping rule leaves it up to 8.8e-4 short (seed 101, where the direct search is 3.5e-6 short).
+  The 1e-6 rule was #40's, for peek's own search at `reltol = 1e-12`.
+- **Handed `control = list(reltol = 1e-12, maxit = 1000)`** (`occu()`'s `...` goes to `optim()`),
+  unmarked's search on the form is short of the top by more than 1e-6 in 0 of 103, by more than
+  1e-8 in 0, largest 2.0e-10 (`tight85.R`). At unmarked's default on the same form: 31, 51, 8.8e-4.
+- The form's `x + I(x^2)` against the form's own `poly(x, 2)`: 7.7e-12 (the same search).
+- Checks: today `x + I(x^2)` fails one in 17 (`hessian` 14, `standard_errors` 13,
+  `boundary_fitted` 6, `optimiser` 2), not the same surveys as today's `poly`; the form's fails
+  one in 16, `boundary_fitted` alone, the same 16 surveys as the form's `poly` fit.
+- Two starts: today they end more than 1e-6 apart in 120 and more than 0.001 apart in 109, the
+  data's kept in 56. On the form: more than 1e-6 apart in 54, more than 0.001 in 0, the data's
+  kept in 0.
+- `predict()` at x = 28 to 32 by 0.5, where `poly` fails no check, the form's against its
+  `poly` fit: 2.3e-8 in the estimate, 1.9e-8 in the standard error, 5.2e-8 in a bound, the same
+  rows blank in 103 of 103 (today: 0.32, 0.88, 0.75, the same rows blank in 93). `estimates`
+  1.4e-8, `states$site` 2.8e-8 (today 0.33 and 0.74).
+- Seeds for test (a), today's largest shortfalls where `poly` fails no check and today's
+  `x + I(x^2)` fails no check either: 88 (5.96), 46 (2.35), 53 (2.31).
+
+**The two kinds the form does not reach.**
+
+- `~ 0 + x`, one column with no intercept (x from N(30, 1), occupancy `plogis(0.02 x)`), against
+  `~ 0 + I(x / 30)`, the same model rescaled: short by more than 1e-6 in 19 of 120, by more than
+  0.001 in 0 (largest 1.4e-4), no check failed, the same on both trees. Unmarked's own noise; not
+  short beyond it.
+- A covariate whose spread is 1e-4 of its mean (x = 30 + 0.003 z) beside its square: `qr()` reads
+  `[1, x, x^2]` as rank 2 in 120 of 120, so it is searched as written, and it is short of
+  `poly(x, 2)` by up to 38.3 in all 120 **and fails the Hessian check in all 120**, on both trees.
+  Not silent. At a spread of 1e-3, `qr()` reads rank 3 in 120: today short in 120, silent in 97;
+  the form short by more than 1e-6 in 0 (largest 1.5e-9), failing `boundary_fitted` in 16.
+- So neither kind comes back short and silent: no open decision from that task.
+
+The prototype (`Rscript prototype85.R <tree> <label>`, then `Rscript read85.R`):
+
+```r
+# The prototype for #85 (peek#93, Phase 1). Run once on each tree:
+#   Rscript prototype85.R <tree> <label>
+# <tree> is a checkout of the package: the branch as it is ("today"), or a copy with the form
+# search written into occupancy_data() and occupancy_core() ("form"). Writes <label>.rds beside
+# this script.
+args <- commandArgs(TRUE)
+tree <- args[1]; label <- args[2]
+out_dir <- dirname(normalizePath(sub("--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))))
+suppressMessages(pkgload::load_all(tree, quiet = TRUE))
+failed <- function(fit, check = NULL) {
+  d <- fit$diagnostics
+  bad <- !is.na(d$pass) & !d$pass
+  if (is.null(check)) any(bad) else any(bad & d$check == check)
+}
+failed_checks <- function(fit) {
+  d <- fit$diagnostics
+  paste(sort(unique(d$check[!is.na(d$pass) & !d$pass])), collapse = ",")
+}
+# where unmarked's search ends from each of the fit's two starts, on what this tree hands it
+both_ends <- function(y, psi, site) {
+  d <- occupancy_data(y, psi, ~1, site, NULL)
+  umf <- unmarked::unmarkedFrameOccu(y = d$y, siteCovs = d$frame$site, obsCovs = d$frame$obs)
+  n_psi <- ncol(d$psi$x); n_p <- ncol(d$p$x)
+  from_data <- rep(0, n_psi + n_p)
+  detected <- rowSums(d$y, na.rm = TRUE) > 0
+  clamp <- function(x) min(max(x, 0.02), 0.98)
+  i0 <- match("(Intercept)", colnames(d$psi$x))
+  if (!is.na(i0)) from_data[i0] <- qlogis(clamp(mean(detected)))
+  from_data[n_psi + 1] <- qlogis(clamp(sum(d$y[detected, ], na.rm = TRUE) / sum(!is.na(d$y[detected, ]))))
+  run <- function(s) tryCatch(-suppressWarnings(unmarked::occu(d$frame$formula, umf, se = FALSE, starts = s))@negLogLike,
+                              error = function(e) NA_real_)
+  c(zero = run(rep(0, n_psi + n_p)), data = run(from_data))
+}
+at <- data.frame(x = c(28, 28.5, 29, 29.5, 30, 30.5, 31, 31.5, 32))
+quadratic <- function(seed) {
+  set.seed(seed)
+  x <- rnorm(150, 30, 1)
+  y <- pk_sim_occupancy(150, 5, psi = plogis(1.5 * (x - 30)), p = 0.4)
+  site <- data.frame(x = x)
+  raw <- pk_fit_occupancy(y, psi = ~ x + I(x^2), site = site, nsim = 0)
+  pol <- pk_fit_occupancy(y, psi = ~ poly(x, 2), site = site, nsim = 0)
+  # unmarked on poly's own columns, called directly, independent of peek's search
+  pc <- poly(x, 2)
+  direct <- unmarked::occu(~1 ~ a + b, unmarked::unmarkedFrameOccu(y = y, siteCovs = data.frame(a = pc[, 1], b = pc[, 2])))
+  ends <- both_ends(y, ~ x + I(x^2), site)
+  pr <- predict(raw, at, parameter = "psi"); pp <- predict(pol, at, parameter = "psi")
+  gap <- function(k) suppressWarnings(max(abs(pr[[k]] - pp[[k]]), na.rm = TRUE))
+  sr <- raw$states$site; sp <- pol$states$site
+  data.frame(
+    seed = seed, raw = raw$loglik, poly = pol$loglik, direct = -direct@negLogLike,
+    raw_any = failed(raw), raw_checks = failed_checks(raw), poly_any = failed(pol), poly_checks = failed_checks(pol),
+    zero = ends[["zero"]], data = ends[["data"]], kept = raw$convergence$start,
+    predict_estimate = gap("estimate"), predict_se = gap("se"), predict_lower = gap("lower"), predict_upper = gap("upper"),
+    blank_same = identical(is.na(pr$lower), is.na(pp$lower)),
+    est_gap = max(abs(raw$estimates$estimate - pol$estimates$estimate)),
+    state_gap = suppressWarnings(max(abs(sr$estimate - sp$estimate), na.rm = TRUE))
+  )
+}
+# the two kinds the form does not reach
+no_intercept <- function(seed) {
+  set.seed(seed)
+  x <- rnorm(150, 30, 1)
+  y <- pk_sim_occupancy(150, 5, psi = plogis(0.02 * x), p = 0.4)
+  site <- data.frame(x = x, xs = x / 30)
+  raw <- pk_fit_occupancy(y, psi = ~ 0 + x, site = site, nsim = 0)
+  scl <- pk_fit_occupancy(y, psi = ~ 0 + xs, site = site, nsim = 0)
+  data.frame(seed = seed, raw = raw$loglik, scaled = scl$loglik, raw_any = failed(raw), raw_checks = failed_checks(raw),
+             scaled_any = failed(scl))
+}
+narrow <- function(seed, spread = 1e-4) {
+  set.seed(seed)
+  z <- rnorm(150)
+  x <- 30 + 30 * spread * z
+  y <- pk_sim_occupancy(150, 5, psi = plogis(1.5 * z), p = 0.4)
+  site <- data.frame(x = x)
+  xm <- model.matrix(~ x + I(x^2), site)
+  rank <- qr(xm)$rank
+  raw <- tryCatch(pk_fit_occupancy(y, psi = ~ x + I(x^2), site = site, nsim = 0), error = function(e) NULL)
+  pol <- pk_fit_occupancy(y, psi = ~ poly(x, 2), site = site, nsim = 0)
+  data.frame(seed = seed, spread = spread, qr_rank = rank,
+             raw = if (is.null(raw)) NA_real_ else raw$loglik, poly = pol$loglik,
+             raw_any = if (is.null(raw)) NA else failed(raw), raw_checks = if (is.null(raw)) "error" else failed_checks(raw),
+             poly_any = failed(pol))
+}
+cl <- parallel::makeCluster(8)
+parallel::clusterCall(cl, function(tree) suppressMessages(pkgload::load_all(tree, quiet = TRUE)), tree)
+parallel::clusterExport(cl, c("failed", "failed_checks", "both_ends", "at", "quadratic", "no_intercept", "narrow"))
+res <- list(
+  quadratic = do.call(rbind, parallel::parLapplyLB(cl, 1:120, quadratic)),
+  no_intercept = do.call(rbind, parallel::parLapplyLB(cl, 1:120, no_intercept)),
+  narrow = do.call(rbind, parallel::parLapplyLB(cl, 1:120, narrow)),
+  narrow_3 = do.call(rbind, parallel::parLapplyLB(cl, 1:120, function(s) narrow(s, 1e-3)))
+)
+parallel::stopCluster(cl)
+res$tree <- tree
+res$commit <- system2("git", c("-C", tree, "rev-parse", "HEAD"), stdout = TRUE)
+res$dirty <- system2("git", c("-C", tree, "status", "--porcelain", "--", "R"), stdout = TRUE)
+res$unmarked <- as.character(packageVersion("unmarked"))
+res$machine <- system2("sysctl", c("-n", "machdep.cpu.brand_string"), stdout = TRUE)
+saveRDS(res, file.path(out_dir, paste0(label, ".rds")))
+cat("wrote", file.path(out_dir, paste0(label, ".rds")), "\n")
+```
+
+Its reading, `read85.R`:
+
+```r
+# Read the two runs of prototype85.R against the rule: within 1e-6 in log-likelihood of a
+# search on poly's own columns wherever poly's fit fails no check.
+dir <- dirname(normalizePath(sub("--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))))
+today <- readRDS(file.path(dir, "today.rds")); form <- readRDS(file.path(dir, "form.rds"))
+cat("trees:", today$commit, "dirty:", length(today$dirty), "|", form$commit, "dirty:", length(form$dirty),
+    "| unmarked", form$unmarked, "|", form$machine, "\n")
+q0 <- today$quadratic; q1 <- form$quadratic
+stopifnot(identical(q0$seed, q1$seed))
+clean <- !q0$poly_any # today's poly fit: occu() on poly's columns as written, independent of the form
+cat("today's poly fit fails no check in", sum(clean), "of", nrow(q0), "; fails one at seeds", paste(q0$seed[!clean], collapse = " "), "\n")
+cat("today's poly fit against occu() on poly's columns called directly: largest |diff|",
+    signif(max(abs(q0$poly - q0$direct)), 3), "\n")
+short <- function(raw, ref) ref - raw
+for (lab in c("today", "form")) {
+  q <- if (lab == "today") q0 else q1
+  s <- short(q$raw, q0$direct)
+  cat(sprintf("[%s] x + I(x^2) against occu() on poly's columns, where poly fails no check (%d): short by > 1e-6 in %d, > 0.001 in %d; largest shortfall %.3g, largest lead %.3g; over all 120 largest |diff| %.3g\n",
+              lab, sum(clean), sum(s[clean] > 1e-6), sum(s[clean] > 1e-3), max(s[clean]), max(-s[clean]), max(abs(s))))
+  cat(sprintf("[%s] x + I(x^2) fails a check in %d of 120 (%s); poly in %d\n", lab, sum(q$raw_any),
+              paste(names(table(unlist(strsplit(q$raw_checks[q$raw_any], ",")))), table(unlist(strsplit(q$raw_checks[q$raw_any], ","))), sep = " ", collapse = ", "),
+              sum(q$poly_any)))
+  cat(sprintf("[%s] the same surveys fail as poly's own fit on this tree: %s\n", lab, identical(q$raw_any, q$poly_any)))
+  cat(sprintf("[%s] two starts end > 1e-6 apart in %d, > 0.001 in %d; the data's start kept in %d\n", lab,
+              sum(abs(q$zero - q$data) > 1e-6, na.rm = TRUE), sum(abs(q$zero - q$data) > 1e-3, na.rm = TRUE), sum(q$kept == "data")))
+  cat(sprintf("[%s] predict() at nine x, where poly fails no check: estimate %.3g, se %.3g, bounds %.3g; same rows blank in %d of %d\n",
+              lab, max(q$predict_estimate[clean]), max(q$predict_se[clean]), max(q$predict_lower[clean], q$predict_upper[clean]),
+              sum(q$blank_same[clean]), sum(clean)))
+  cat(sprintf("[%s] estimates %.3g, states$site %.3g (largest gap to this tree's poly fit, where poly fails no check)\n",
+              lab, max(q$est_gap[clean]), max(q$state_gap[clean])))
+}
+cat("form's raw fit against form's own poly fit: largest |diff|", signif(max(abs(q1$raw - q1$poly)), 3), "\n")
+# largest shortfall today, among the clean surveys: the seeds for test (a)
+o <- order(-(q0$direct - q0$raw)[clean])
+cat("today's largest shortfalls where poly fails no check (seed: shortfall, raw checks):\n")
+print(head(data.frame(seed = q0$seed[clean][o], short = (q0$direct - q0$raw)[clean][o], raw_checks = q0$raw_checks[clean][o]), 6))
+for (k in c("no_intercept", "narrow", "narrow_3")) {
+  a <- today[[k]]; b <- form[[k]]
+  ref <- if (k == "no_intercept") "scaled" else "poly"
+  cat("\n==", k, "\n")
+  for (lab in c("today", "form")) {
+    z <- if (lab == "today") a else b
+    s <- z[[ref]] - z$raw
+    silent <- !z$raw_any & !z[[paste0(ref, "_any")]]
+    if ("qr_rank" %in% names(z)) cat(sprintf("[%s] qr rank of [1, x, x^2]: %s\n", lab, paste(names(table(z$qr_rank)), table(z$qr_rank), sep = ":", collapse = " ")))
+    cat(sprintf("[%s] raw short of %s by > 1e-6 in %d, > 0.001 in %d of %d (largest %.3g); raw fails a check in %d (%s); short by > 0.001 with no check failed by either: %d\n",
+                lab, ref, sum(s > 1e-6, na.rm = TRUE), sum(s > 1e-3, na.rm = TRUE), nrow(z), max(s, na.rm = TRUE), sum(z$raw_any, na.rm = TRUE),
+                paste(names(table(z$raw_checks)), table(z$raw_checks), sep = ":", collapse = " "), sum(s > 1e-3 & silent, na.rm = TRUE)))
+  }
+}
+```
+
+Output of `read85.R`:
+
+```
+trees: 0948bb022c72c8e4bb72d6cd89a3a6a7e5a53bbb dirty: 0 | 0948bb022c72c8e4bb72d6cd89a3a6a7e5a53bbb dirty: 1 | unmarked 1.5.2 | Apple M1 Max 
+today's poly fit fails no check in 103 of 120 ; fails one at seeds 16 17 19 30 44 49 58 73 76 91 94 95 98 103 106 111 114 
+today's poly fit against occu() on poly's columns called directly: largest |diff| 0.00127 
+[today] x + I(x^2) against occu() on poly's columns, where poly fails no check (103): short by > 1e-6 in 103, > 0.001 in 103; largest shortfall 5.96, largest lead -0.00175; over all 120 largest |diff| 5.96
+[today] x + I(x^2) fails a check in 17 of 120 (boundary_fitted 6, hessian 14, optimiser 2, standard_errors 13); poly in 17
+[today] the same surveys fail as poly's own fit on this tree: FALSE
+[today] two starts end > 1e-6 apart in 120, > 0.001 in 109; the data's start kept in 56
+[today] predict() at nine x, where poly fails no check: estimate 0.316, se 0.88, bounds 0.748; same rows blank in 93 of 103
+[today] estimates 0.326, states$site 0.739 (largest gap to this tree's poly fit, where poly fails no check)
+[form] x + I(x^2) against occu() on poly's columns, where poly fails no check (103): short by > 1e-6 in 9, > 0.001 in 0; largest shortfall 0.00088, largest lead 0.00131; over all 120 largest |diff| 0.00131
+[form] x + I(x^2) fails a check in 16 of 120 (boundary_fitted 16); poly in 16
+[form] the same surveys fail as poly's own fit on this tree: TRUE
+[form] two starts end > 1e-6 apart in 54, > 0.001 in 0; the data's start kept in 0
+[form] predict() at nine x, where poly fails no check: estimate 2.33e-08, se 1.91e-08, bounds 5.15e-08; same rows blank in 103 of 103
+[form] estimates 1.43e-08, states$site 2.78e-08 (largest gap to this tree's poly fit, where poly fails no check)
+form's raw fit against form's own poly fit: largest |diff| 7.73e-12 
+today's largest shortfalls where poly fails no check (seed: shortfall, raw checks):
+  seed    short              raw_checks
+1   88 5.960689                        
+2    2 5.844939 boundary_fitted,hessian
+3   59 3.893051 hessian,standard_errors
+4   41 2.698893 hessian,standard_errors
+5   46 2.351550                        
+6   53 2.305658                        
+
+== no_intercept 
+[today] raw short of scaled by > 1e-6 in 19, > 0.001 in 0 of 120 (largest 0.000141); raw fails a check in 0 (:120); short by > 0.001 with no check failed by either: 0
+[form] raw short of scaled by > 1e-6 in 19, > 0.001 in 0 of 120 (largest 0.000141); raw fails a check in 0 (:120); short by > 0.001 with no check failed by either: 0
+
+== narrow 
+[today] qr rank of [1, x, x^2]: 2:120
+[today] raw short of poly by > 1e-6 in 120, > 0.001 in 120 of 120 (largest 38.3); raw fails a check in 120 (hessian:120); short by > 0.001 with no check failed by either: 0
+[form] qr rank of [1, x, x^2]: 2:120
+[form] raw short of poly by > 1e-6 in 120, > 0.001 in 120 of 120 (largest 38.3); raw fails a check in 120 (hessian:120); short by > 0.001 with no check failed by either: 0
+
+== narrow_3 
+[today] qr rank of [1, x, x^2]: 3:120
+[today] raw short of poly by > 1e-6 in 120, > 0.001 in 120 of 120 (largest 38.1); raw fails a check in 7 (:113 optimiser:7); short by > 0.001 with no check failed by either: 97
+[form] qr rank of [1, x, x^2]: 3:120
+[form] raw short of poly by > 1e-6 in 0, > 0.001 in 0 of 120 (largest 1.47e-09); raw fails a check in 16 (:104 boundary_fitted:16); short by > 0.001 with no check failed by either: 0
+```
+
+The top of each survey, `truemax85.R`:
+
+```r
+# The maximum of each of the prototype's 120 surveys, found by a tight search of the occupancy
+# likelihood written here (one psi design, constant p), from the best of the fits measured, so
+# each fit's shortfall is read against the top and not against another search.
+#   Rscript truemax85.R <form tree>
+args <- commandArgs(TRUE)
+dir <- dirname(normalizePath(sub("--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))))
+suppressMessages(pkgload::load_all(args[1], quiet = TRUE))
+nll <- function(b, X, y) {
+  k <- ncol(X)
+  psi <- plogis(drop(X %*% b[1:k])); p <- plogis(b[k + 1])
+  det <- rowSums(y); n <- rowSums(!is.na(y))
+  l1 <- psi * p^det * (1 - p)^(n - det)
+  -sum(log(l1 + (1 - psi) * (det == 0)))
+}
+grad <- function(b, X, y) {
+  k <- ncol(X)
+  psi <- plogis(drop(X %*% b[1:k])); p <- plogis(b[k + 1])
+  det <- rowSums(y); n <- rowSums(!is.na(y))
+  g <- p^det * (1 - p)^(n - det)
+  L <- psi * g + (1 - psi) * (det == 0)
+  dpsi <- (g - (det == 0)) * psi * (1 - psi) / L
+  dp <- psi * g * (det - n * p) / L
+  -c(crossprod(X, dpsi), sum(dp))
+}
+one <- function(seed) {
+  set.seed(seed)
+  x <- rnorm(150, 30, 1)
+  y <- pk_sim_occupancy(150, 5, psi = plogis(1.5 * (x - 30)), p = 0.4)
+  attr(y, "truth") <- NULL
+  site <- data.frame(x = x)
+  f <- pk_fit_occupancy(y, psi = ~ x + I(x^2), site = site, nsim = 0)
+  X <- design_search(model.matrix(~ x + I(x^2), site), rep(TRUE, 150))$x
+  start <- c(drop(solve(backsolve(design_search(model.matrix(~ x + I(x^2), site), rep(TRUE, 150))$r, diag(3)),
+                        f$coefficients$estimate[1:3])), f$coefficients$estimate[4])
+  o <- optim(start, nll, grad, X = X, y = y, method = "BFGS", control = list(reltol = 1e-15, maxit = 10000))
+  o2 <- optim(o$par, nll, grad, X = X, y = y, method = "BFGS", control = list(reltol = 1e-15, maxit = 10000))
+  data.frame(seed = seed, top = -o2$value, form_here = f$loglik, start_value = -nll(start, X, y), code = o2$convergence,
+             grad_norm = sqrt(sum(grad(o2$par, X, y)^2)))
+}
+top <- do.call(rbind, lapply(1:120, one))
+today <- readRDS(file.path(dir, "today.rds"))$quadratic
+form <- readRDS(file.path(dir, "form.rds"))$quadratic
+stopifnot(all(abs(top$form_here - form$raw) < 1e-12), all(abs(top$start_value - top$form_here) < 1e-6))
+top$top <- pmax(top$top, today$poly, today$direct, form$raw, form$poly)
+clean <- !today$poly_any
+cat("tight search: convergence codes", paste(unique(top$code), collapse = " "), "; largest gradient norm", signif(max(top$grad_norm), 3), "\n")
+for (k in c("today$raw", "today$poly", "today$direct", "form$raw", "form$poly")) {
+  v <- eval(parse(text = k))
+  s <- top$top - v
+  cat(sprintf("%-13s short of the top, where today's poly fails no check (%d): > 1e-6 in %3d, > 1e-4 in %3d, > 0.001 in %3d; largest %.3g, median %.3g\n",
+              k, sum(clean), sum(s[clean] > 1e-6), sum(s[clean] > 1e-4), sum(s[clean] > 1e-3), max(s[clean]), median(s[clean])))
+}
+saveRDS(top, file.path(dir, "truemax.rds"))
+```
+
+The tight tolerance, `tight85.R`:
+
+```r
+# Does a tighter tolerance handed to unmarked's optim() bring the form's search to the top?
+suppressMessages(pkgload::load_all("peek", quiet = TRUE))
+top <- readRDS("truemax.rds"); t0 <- readRDS("today.rds")$quadratic
+clean <- !t0$poly_any
+one <- function(seed) {
+  set.seed(seed); x <- rnorm(150, 30, 1)
+  y <- pk_sim_occupancy(150, 5, psi = plogis(1.5 * (x - 30)), p = 0.4)
+  d <- occupancy_data(y, ~ x + I(x^2), ~1, data.frame(x = x), NULL)
+  umf <- unmarked::unmarkedFrameOccu(y = d$y, siteCovs = d$frame$site)
+  m0 <- unmarked::occu(d$frame$formula, umf)
+  m1 <- unmarked::occu(d$frame$formula, umf, control = list(reltol = 1e-12, maxit = 1000))
+  c(default = -m0@negLogLike, tight = -m1@negLogLike, it0 = unname(m0@opt$counts[1]), it1 = unname(m1@opt$counts[1]))
+}
+r <- t(sapply(1:120, one))
+for (k in c("default", "tight")) {
+  s <- top$top - r[, k]
+  cat(sprintf("%-8s short of the top where poly fails no check (%d): > 1e-6 in %d, > 1e-8 in %d; largest %.3g\n", k, sum(clean), sum(s[clean] > 1e-6), sum(s[clean] > 1e-8), max(s[clean])))
+}
+cat("function evaluations, median: default", median(r[, "it0"]), "tight", median(r[, "it1"]), "\n")
+```
+
+```
+default  short of the top where poly fails no check (103): > 1e-6 in 31, > 1e-8 in 51; largest 0.000884
+tight    short of the top where poly fails no check (103): > 1e-6 in 0, > 1e-8 in 0; largest 1.98e-10
+```

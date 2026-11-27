@@ -79,9 +79,24 @@
 #' that takes a summary of the covariate itself, such as `I(x > median(x))`, is worked out
 #' again from the new values, as in any R model: give it the cut-off as a number.
 #'
-#' Centre a covariate before squaring it, or write `poly(x, 2)`. The search is made on the
-#' columns as written, and columns that move together, as a covariate far from zero and its
-#' square do, can leave it short of the best fit with every check passing.
+#' Wherever a formula gives two or more columns, an intercept included, the search is made
+#' on columns built from them that are on one scale and do not move together, held to a
+#' tighter tolerance than unmarked's default, and the coefficients and their intervals are then
+#' given for the formula as written. So with an intercept in the formula the units of a
+#' covariate do not change the fit, and `~ x + I(x^2)` with `x` far from zero is the fit
+#' `~ poly(x, 2)` gives: [predict()][pk_fit] says the same from either. Its coefficients are
+#' still those of `x` and of its square, which move together: each has a wide interval and none
+#' can be read alone. Where a coefficient is what is wanted, centre the covariate before
+#' squaring it, or write `poly(x, 2)`.
+#'
+#' Three formulas are searched as written, with unmarked's own tolerance. One with a single
+#' column and no intercept, such as `~ 0 + x`, which no such columns change; with `x` near 30,
+#' the fits measured came within 0.001 in log-likelihood of the same model with `x` divided by
+#' 30. One whose terms repeat one another, such as a covariate entered twice: no search can
+#' tell them apart, and the fit fails its `hessian` check. And one with a covariate whose
+#' spread is a tiny share of its distance from zero, beside its square: the two are then the
+#' same column to within R's tolerance, and every fit measured at a spread of 1e-4 of the mean
+#' failed the same check. Centre such a covariate.
 #'
 #' An offset and a random-effect term (`(1 | g)`) are refused.
 #'
@@ -292,6 +307,13 @@ occupancy_data <- function(y, psi, p, site, visit) {
 
   # what unmarked is given: each design's columns as plain numeric covariates, named s1, s2, ...
   # and v1, v2, ..., and a formula that lists them. An intercept stays the formula's own.
+  # The columns are those of each design's form for the search (`design_search()`, peek#85),
+  # over its rows with data: every kept site for psi, the visits made for p. A design of two or
+  # more columns that are not linearly dependent is searched on columns that are orthogonal and
+  # on one scale, so a covariate far from zero and its square do not leave the search short of
+  # the top; any other design is searched as written. `back` takes the coefficients of a form to
+  # those of its design as written (NULL where the design is searched as written). It is kept
+  # inside `frame`, which a goodness-of-fit refit is handed, so a refit searches on the form too.
   as_covariates <- function(x, prefix) {
     x <- x[, colnames(x) != "(Intercept)", drop = FALSE]
     # paste0() of nothing is one name, not none: an intercept-only model has no covariate
@@ -300,12 +322,16 @@ occupancy_data <- function(y, psi, p, site, visit) {
   rhs <- function(x, covariates) {
     paste(c(if ("(Intercept)" %in% colnames(x)) "1" else "0", names(covariates)), collapse = " + ")
   }
-  frame_site <- as_covariates(d_psi$x, "s")
-  frame_obs <- as_covariates(d_p$x, "v")
+  form_psi <- design_search(d_psi$x, rep(TRUE, n_site))
+  form_p <- design_search(d_p$x, rows_p)
+  back <- function(form) if (is.null(form$r)) NULL else backsolve(form$r, diag(ncol(form$r)))
+  frame_site <- as_covariates(form_psi$x, "s")
+  frame_obs <- as_covariates(form_p$x, "v")
   frame <- list(
     site = if (ncol(frame_site)) frame_site else NULL,
     obs = if (ncol(frame_obs)) frame_obs else NULL,
-    formula = stats::as.formula(paste("~", rhs(d_p$x, frame_obs), "~", rhs(d_psi$x, frame_site)), env = baseenv())
+    formula = stats::as.formula(paste("~", rhs(d_p$x, frame_obs), "~", rhs(d_psi$x, frame_site)), env = baseenv()),
+    back = list(psi = back(form_psi), p = back(form_p))
   )
   list(y = y, site = site, visit = visit, psi = d_psi, p = d_p, made = made, frame = frame, rows = rows)
 }
@@ -318,8 +344,10 @@ occupancy_core <- function(d, y, level) {
   # stop at psi = 1 with convergence code 0 and no warning: 46 of 1,000 surveys of 60 sites
   # and 12 visits at psi 0.5 and p 0.15, with a log-likelihood a median of 4.5 below the fit
   # started from the data (peek#3, plan review B2). The default's fit is kept unless the other
-  # is better by more than `margin`, so an ordinary fit is occu()'s own to the last digit; two
-  # runs to the same optimum differ by about 1e-5.
+  # is better by more than `margin`, so an ordinary fit of one column a part is occu()'s own to
+  # the last digit; two runs to the same optimum differ by about 1e-5. On a form both starts are
+  # the same points as on the design as written, since an intercept there is the column of ones
+  # it was (`design_search()`).
   n_psi <- ncol(d$psi$x)
   n_p <- ncol(d$p$x)
   from_data <- rep(0, n_psi + n_p)
@@ -331,14 +359,20 @@ occupancy_core <- function(d, y, level) {
   if (!is.na(i_p0) && any(detected)) {
     from_data[n_psi + i_p0] <- stats::qlogis(clamp(sum(y[detected, ], na.rm = TRUE) / sum(!is.na(y[detected, ]))))
   }
+  # Where a design is searched on a form, optim() is held to a tighter tolerance than
+  # unmarked's default, at which a search on the form ended up to 8.8e-4 short of the top in
+  # log-likelihood, and 31 of 103 surveys more than 1e-6 short; with it, none more than 2e-10
+  # (peek#85). A fit searched as written keeps unmarked's default, so it stays occu()'s own.
+  on_form <- !is.null(d$frame$back$psi) || !is.null(d$frame$back$p)
+  control <- if (on_form) list(reltol = 1e-12, maxit = 1000) else list()
   messages <- list(default = character(), data = character())
   fit_from <- function(start) {
     tryCatch(
       withCallingHandlers(
         if (start == "default") {
-          unmarked::occu(d$frame$formula, data = umf, se = TRUE)
+          unmarked::occu(d$frame$formula, data = umf, se = TRUE, control = control)
         } else {
-          unmarked::occu(d$frame$formula, data = umf, se = TRUE, starts = from_data)
+          unmarked::occu(d$frame$formula, data = umf, se = TRUE, starts = from_data, control = control)
         },
         warning = function(w) {
           messages[[start]] <<- c(messages[[start]], conditionMessage(w))
@@ -369,6 +403,21 @@ occupancy_core <- function(d, y, level) {
   }
   key <- c(paste0("psi:", colnames(d$psi$x)), paste0("p:", colnames(d$p$x)))
   v <- tryCatch(unmarked::vcov(m), error = function(e) NULL)
+  # The coefficients of the designs as written, and their covariance: the search's, carried
+  # back by a linear map, so both are exact. The Hessian stays the search's
+  # (`convergence$hessian`): that is the scale its check reads.
+  if (on_form) {
+    as_is <- function(b, n) if (is.null(b)) diag(n) else b
+    i_psi <- seq_along(b_psi)
+    i_p <- length(b_psi) + seq_along(b_p)
+    back <- matrix(0, length(key), length(key))
+    back[i_psi, i_psi] <- as_is(d$frame$back$psi, length(i_psi))
+    back[i_p, i_p] <- as_is(d$frame$back$p, length(i_p))
+    b <- drop(back %*% c(b_psi, b_p))
+    b_psi <- b[i_psi]
+    b_p <- b[i_p]
+    if (!is.null(v)) v <- back %*% v %*% t(back)
+  }
   if (!is.null(v)) dimnames(v) <- list(key, key)
   se <- if (is.null(v)) rep(NA_real_, length(key)) else suppressWarnings(sqrt(diag(v)))
 

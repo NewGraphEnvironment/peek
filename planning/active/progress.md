@@ -69,3 +69,65 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-11-27 (m1)
+
+- The six members were `FREE` (batches 9, 10 and 12, `members_check.sh`, 20:08 UTC).
+- Main had moved two commits since the park, a comment in `data-raw/runs_collect.sh` and a
+  line of `CLAUDE.md` (what `Rscript -e` does to backslashes); merged, the plan stands.
+- The prototype missed #85's rule as written (unmarked's stopping rule, not the form); asked,
+  and the owner chose the tight tolerance on a form (decision 14). Numbers in `findings.md`.
+- **From this phase until the logged runs, the digest and fingerprint tests of
+  `tests/testthat/test-recovery-bundle.R` are red for every bundle, by design**: `R/utils.R`
+  is in every model's recovery sources. A `devtools::test()` before the runs is read with that.
+
+Assertions that held a fit with two or more columns in a design to unmarked called directly
+(found by grep for `occu_direct`, `unmarked::occu` and `state_direct`). Each direct call is now
+given the fit's tolerance on a form (`control = tight`), so both searches reach the top; even so
+two searches agree on coefficients only to about 1e-6 relative, since the log-likelihood is
+flat there and unmarked's gradient is numerical. Measured on m1 (the same under
+`options(matprod = "internal")`), as testthat reads `tolerance` (mean relative difference); each
+set at about ten times its measurement:
+
+| file:line (after the edit) | old | new | measured |
+|---|---|---|---|
+| `test-pk_fit_occupancy.R:81` coefficients, `elev + habitat` | 1e-10 | 1e-5 | 3.1e-8 |
+| `:82` standard errors | 1e-8 | 1e-5 | 3.5e-8 |
+| `:84` fitted psi | 1e-8 | 1e-5 | 1.5e-8 |
+| `:98` coefficients, `log(effort)` | 1e-10 | 5e-5 | 1.9e-6 |
+| `:100` fitted p | 1e-8 | 1e-5 | 4.9e-7 |
+| `:115` coefficients, `pass + road` | 1e-10 | 1e-5 | 1.0e-6 |
+| `:228` coefficients, `row ~ row` | 1e-10 | 1e-5 | 2.6e-8 |
+| `:229` fitted psi | 1e-8 | 1e-5 | 3.4e-9 |
+| `:231` fitted p | 1e-8 | 1e-5 | 1.4e-8 |
+| `:255` coefficients, a site with no visit | 1e-10 | 5e-5 | 2.7e-6 |
+| `:258` fitted psi | 1e-8 | 1e-5 | 5.1e-7 |
+| `:282` coefficients, text covariates | 1e-10 | 1e-5 | 3.1e-8 |
+| `:392` coefficients, `scale(temp)` | 1e-8 | 5e-5 | 2.7e-6 |
+| `:408` coefficients, a split at the median | 1e-8 | 5e-5 | 1.1e-6 |
+| `:418` coefficients, `poly(temp, 2)` | 1e-6 | 5e-5 | 7.1e-6 |
+| `:432` coefficients, `scale(elev)` | 1e-8 | 1e-5 | 1.1e-8 |
+| `:722` state probabilities with covariates | 1e-8 | 1e-5 | 3.9e-7 |
+| `test-fit-object.R:50` predict() estimate | 1e-8 | 1e-5 | 1.5e-8 |
+| `test-fit-object.R:72` predict() lower, `p ~ effort` | 1e-6 | 5e-5 | 1.5e-6 |
+| `test-fit-object.R:73` predict() upper | 1e-6 | 1e-5 | 2.9e-7 |
+
+Log-likelihood assertions held as they were. `test-fit-object.R:51-52` measured under 1e-7 at
+1e-6 and were left.
+
+Other assertions the form changed, each read against the new fit:
+
+- `test-pk_fit_occupancy.R` "a visit covariate may be missing where there was no visit": the
+  kept start is now `default` (it was `data`): on detection's form the default start reaches the
+  top as well.
+- "a steep effect fitted with a quadratic" (x near 10, an uncentred quadratic): seed 45 no longer
+  flags the tail, which it did only because the search stopped short; seed 4 does, the first of
+  1 to 150 that meets every assertion.
+- "a fit flagged by its fitted values alone blanks the states": its second survey, seed 72, has
+  no stuck state on the new fit; seed 31 has one at 0.9955 with no check flagged (31 and 55 of
+  1 to 200 do).
+- `test-pk_diag_boundary.R` "a factor has one row, the same however it is coded": on a
+  separation (a level with p = 1) the tighter search runs farther, and the headline `boundary`
+  row for p lands 0.012 from 1 with an intercept and 0.0097 without, either side of its limit.
+  The test now holds the fitted row in both codings and says why the headline's verdict is not
+  held; `?pk_diag_boundary` says it "can" sit inside, not that it does.

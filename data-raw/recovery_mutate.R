@@ -1105,39 +1105,40 @@ mutations <- list(
     ),
     tests = "pk_fit_multiscale"
   ),
-  # ---- multi-scale occupancy: the form each design is searched on (peek#40)
+  # ---- multi-scale occupancy: the form each design is searched on (peek#40); `design_search()`
+  # is shared with occupancy since peek#85, in R/utils.R
   list(
     id = "ms-search-as-written", what = "every design searched as written, however its columns move together",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "  if (TRUE) return(as_is)\n")),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-one-column", what = "a design of one column given a form of its own",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "")),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-deficient", what = "a design with linearly dependent columns given a form",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(c("  if (q$rank < ncol(x)) return(as_is)\n", "")),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-norm-one", what = "the form left with columns of length 1, not of mean square 1",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(
       c("  r <- qr.R(q) / sqrt(n)\n", "  r <- qr.R(q)\n"),
       c("  form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)\n", "  form[rows, ] <- t(t(qr.Q(q)) * flip)\n")
     ),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-rows-all", what = "the form scaled by every row of the design, those with no data included",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(c("  n <- sum(rows)\n  r <- qr.R(q) / sqrt(n)", "  n <- length(rows)\n  r <- qr.R(q) / sqrt(n)")),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-rows-theta", what = "theta's form scaled by every sample, taken or not",
@@ -1159,9 +1160,9 @@ mutations <- list(
   ),
   list(
     id = "ms-search-sign", what = "the form's columns left pointing whichever way the decomposition gave",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(c("flip <- ifelse(diag(r) < 0, -1, 1)", "flip <- rep(1, ncol(r))")),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-coefficients", what = "the searched coefficients returned as those of the design as written",
@@ -1223,6 +1224,74 @@ mutations <- list(
       )
     ),
     tests = "pk_fit_multiscale"
+  ),
+  # ---- occupancy: the form each design is searched on (peek#85). The first two plant the
+  # edits of ms-search-one-column and ms-search-deficient once more, for occupancy's tests alone
+  list(
+    id = "occ-search-one-column", what = "occupancy: a design of one column given a form of its own",
+    file = "R/utils.R",
+    edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-deficient", what = "occupancy: a design with linearly dependent columns given a form",
+    file = "R/utils.R",
+    edits = list(c("  if (q$rank < ncol(x)) return(as_is)\n", "")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-not-handed", what = "occupancy: unmarked handed the designs as written, not their forms",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(
+      c("frame_site <- as_covariates(form_psi$x, \"s\")", "frame_site <- as_covariates(d_psi$x, \"s\")"),
+      c("frame_obs <- as_covariates(form_p$x, \"v\")", "frame_obs <- as_covariates(d_p$x, \"v\")")
+    ),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-back-coefficients", what = "occupancy: the form's coefficients returned as the design's",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("    b <- drop(back %*% c(b_psi, b_p))\n", "    b <- c(b_psi, b_p)\n")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-back-vcov", what = "occupancy: the form's covariance returned as the design's",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("    if (!is.null(v)) v <- back %*% v %*% t(back)\n", "")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-rows-p", what = "occupancy: p's form built over every site and visit, made or not",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("form_p <- design_search(d_p$x, rows_p)", "form_p <- design_search(d_p$x, rep(TRUE, length(rows_p)))")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-refit-as-written", what = "occupancy: the goodness-of-fit refit given the designs as written, not the forms in `frame`",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "  d <- list(frame = fit$data$frame, psi = fit$designs$psi, p = fit$designs$p)\n",
+      paste0(
+        "  frame <- fit$data$frame\n",
+        "  if (!is.null(frame$site)) frame$site[] <- fit$designs$psi$x[, colnames(fit$designs$psi$x) != \"(Intercept)\", drop = FALSE]\n",
+        "  frame$back <- NULL\n",
+        "  d <- list(frame = frame, psi = fit$designs$psi, p = fit$designs$p)\n"
+      )
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-default-tolerance", what = "occupancy: a search on a form left at unmarked's default tolerance",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("control <- if (on_form) list(reltol = 1e-12, maxit = 1000) else list()", "control <- list()")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-tolerance-all", what = "occupancy: the tighter tolerance given to a search as written too",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("control <- if (on_form) list(reltol = 1e-12, maxit = 1000) else list()",
+                   "control <- list(reltol = 1e-12, maxit = 1000)")),
+    tests = "pk_fit_occupancy"
   ),
   # ---- multi-scale occupancy: the data kept and the designs built from them
   list(
