@@ -6,12 +6,12 @@ as it was; both models' made again on 2026-11-21, on #11's branch with #21 merge
 group of cells changed (multi-scale occupancy's goodness of fit under a stopping rule); all three made on
 2026-11-22 at #12's `524ae86`, on the same machine, occupancy's and multi-scale's rows identical in every
 earlier column and removal's added; all four made the same day at #13's `413bfde`, on the same machine, the
-three earlier models' rows identical in every column and activity overlap's added; all five made on 2026-11-23 at #14's `050c61d`, on the same machine, the four earlier models' rows identical in every column they had and richness's added; all five made on 2026-11-25 at #68's `867fa09`, on the same machine, with occupancy's, removal's, activity overlap's and richness's rows identical in every column and multi-scale's changed only for `long_weak`: its kind, in the three CSVs that carry one, and its row gone from the starts table, which lists standard designs · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+three earlier models' rows identical in every column and activity overlap's added; all five made on 2026-11-23 at #14's `050c61d`, on the same machine, the four earlier models' rows identical in every column they had and richness's added; all five made on 2026-11-25 at #68's `867fa09`, on the same machine, with occupancy's, removal's, activity overlap's and richness's rows identical in every column and multi-scale's changed only for `long_weak`: its kind, in the three CSVs that carry one, and its row gone from the starts table, which lists standard designs; multi-scale's made on 2026-11-27 at #92's `962c446`, on the same machine, with the rule's floor, form and range applied, every number and CSV row as they were and only the bundle's rule changed · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
 #23 (a penalised fit); #11 (multi-scale occupancy); #12 (removal); #13 (activity overlap, an
 estimate with no model behind it; #55 for the step from records to its times of day); #14 (richness and sample coverage, wrapping iNEXT; #59 for the step from records to its matrix); #63 (the mutation table's rows side by side, and the whole table run twice at `06c5ff5` on 2026-11-24); #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
-between two); #40 (a search that stops short: fixed for multi-scale occupancy in #68, and #85 for occupancy); #68 (with #40: one check of a formula's terms, #44; the rule's floor on site detection, #49, and #86 for its range of psi; sites that share water, #50) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
+between two); #40 (a search that stops short: fixed for multi-scale occupancy in #68, and #85 for occupancy); #68 (with #40: one check of a formula's terms, #44; the rule's floor on site detection, #49, and #86 for its range of psi; sites that share water, #50); #92 (the rule read on three samples a site, #88, its range of psi, #86, sites that share water on two more designs, #90, a seeded producer for the two starts' counts, #89, and the driver for the runs, #91) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
 `recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
 `recovery_penalised.csv`; the tables
@@ -1226,48 +1226,73 @@ it and 0.5, is inside by 2 errors. Where 0.4 or 0.6 misses, that end stays at 0.
 
 ### Sites that share water
 
-The fit multiplies its likelihood over sites. `data-raw/multiscale_shared.R` (#50) measures
+The fit multiplies its likelihood over sites. `data-raw/multiscale_shared.R` (#50, #90) measures
 what that costs where sites come in pairs on one stream: 40 pairs, an upper and a lower site,
-each with the balanced design's 5 samples, 3 replicates, psi 0.5, theta 0.6 and p 0.6, 10,000
-surveys a kind through the recovery harness (`data-raw/logs/multiscale_shared/20261125_i68_*`,
-bundled as `inst/vignette-data/shared_multiscale.rds`). The kind with no dependence is its
-control and meets the bar by 22 errors. A control cannot see a fault in the dependence
-itself, so the script also stops unless each kind's surveys were drawn as it names: the
-correlation between a pair's states, and the share of samples that held DNA at each of the six
-classes of site the draw tells apart (an upper site with the species and without; a lower
-site by its own state and the upper's).
+with 3 replicates, psi 0.5 and p 0.6, 10,000 surveys a kind through the recovery harness
+(`data-raw/logs/multiscale_shared/20261127_i92_*`, bundled as
+`inst/vignette-data/shared_multiscale.rds`). It does so on three designs, each inside the rule:
+`balanced`, the balanced design's 5 samples a site and theta 0.6 (#50); and two named at #92's
+gate before their run, near the rule's edges (#90): `fewer`, 3 samples a site and theta 0.65, a
+site detection of 0.940, and `rarer`, 9 samples a site and theta 0.3, 0.949. Each design's kind
+with no dependence is its control, and the script stops unless every control meets the bar:
+they do, by 22.4, 21.7 and 23.8 errors. A control cannot see a fault in the dependence itself,
+so the script also stops unless each kind's surveys were drawn as it names: the correlation
+between a pair's states, and the share of samples that held DNA at each of the six classes of
+site the draw tells apart (an upper site with the species and without; a lower site by its own
+state and the upper's).
 
 **States that go together.** The lower site takes the upper's state with a probability, the
 correlation between the two.
 
-| correlation | psi, mean | coverage of psi | spread of the estimates | mean reported standard error |
-|---|---|---|---|---|
-| 0 | 0.501 | 0.953 | 0.0570 | 0.0567 |
-| 0.25 | 0.502 | 0.928 | 0.0636 | 0.0566 |
-| 0.5 | 0.500 | 0.899 | 0.0694 | 0.0565 |
-| 0.75 | 0.503 | 0.870 | 0.0750 | 0.0564 |
-| 1 | 0.502 | 0.851 | 0.0794 | 0.0563 |
+| design | correlation | psi, mean | coverage of psi | spread of the estimates | mean reported standard error |
+|---|---|---|---|---|---|
+| `balanced` | 0 | 0.501 | 0.953 | 0.0570 | 0.0567 |
+| `balanced` | 0.25 | 0.502 | 0.928 | 0.0636 | 0.0566 |
+| `balanced` | 0.5 | 0.500 | 0.899 | 0.0694 | 0.0565 |
+| `balanced` | 0.75 | 0.503 | 0.870 | 0.0750 | 0.0564 |
+| `balanced` | 1 | 0.502 | 0.851 | 0.0794 | 0.0563 |
+| `fewer` | 0 | 0.503 | 0.956 | 0.0612 | 0.0611 |
+| `fewer` | 0.25 | 0.504 | 0.931 | 0.0674 | 0.0611 |
+| `fewer` | 0.5 | 0.502 | 0.905 | 0.0729 | 0.0609 |
+| `fewer` | 0.75 | 0.503 | 0.882 | 0.0780 | 0.0609 |
+| `fewer` | 1 | 0.503 | 0.865 | 0.0821 | 0.0608 |
+| `rarer` | 0 | 0.500 | 0.953 | 0.0596 | 0.0595 |
+| `rarer` | 0.25 | 0.502 | 0.930 | 0.0662 | 0.0595 |
+| `rarer` | 0.5 | 0.501 | 0.904 | 0.0716 | 0.0593 |
+| `rarer` | 0.75 | 0.501 | 0.877 | 0.0776 | 0.0592 |
+| `rarer` | 1 | 0.501 | 0.853 | 0.0817 | 0.0592 |
 
-The estimates do not move. The interval is too narrow, since the standard error is that of 80
-independent sites whatever the pairs do: at a correlation of 1 the estimates spread 1.41 times
-it, the square root of 2. Coverage is under the bar from 0.5 on, there by 0.3 Monte Carlo
-errors. Theta, p and both states stay inside their lines.
+On every design the estimates do not move. The interval is too narrow, since the standard error
+is that of 80 independent sites whatever the pairs do: at a correlation of 1 the estimates spread
+1.41, 1.35 and 1.38 times it, near the square root of 2. Coverage is under the bar from a
+correlation of 0.75 on, on all three; at 0.5 `balanced` is under it by 0.3 Monte Carlo errors,
+and `fewer` and `rarer` over it by 1.6 and 1.4, so at 0.5 each verdict is narrow. Theta, p and
+both states stay inside their lines.
 
 **DNA carried downstream.** The states are independent, and a sample at a lower site also
 holds DNA from an upper site that holds the species, with a probability that is a share of
 theta. Each estimate is held against where the species is, not where its DNA is: psi against
-the share of sites that hold it, and theta against the 0.6 a site's own DNA gives, though with
-DNA carried in more samples than that hold it at a site with the species.
+the share of sites that hold it, and theta against what a site's own DNA gives (0.6, 0.65 and
+0.3), though with DNA carried in more samples than that hold it at a site with the species.
 
-| share of theta carried | psi, mean (0.5) | coverage of psi | theta, mean (0.6) | sites with a positive that did not hold the species |
-|---|---|---|---|---|
-| 0.25 | 0.573 | 0.748 | 0.572 | 0.118 |
-| 0.5 | 0.607 | 0.543 | 0.582 | 0.169 |
-| 1 | 0.623 | 0.427 | 0.651 | 0.199 |
+| design | share of theta carried | psi, mean (0.5) | coverage of psi | theta, mean | sites with a positive that did not hold the species |
+|---|---|---|---|---|---|
+| `balanced` | 0.25 | 0.573 | 0.748 | 0.572 | 0.118 |
+| `balanced` | 0.5 | 0.607 | 0.543 | 0.582 | 0.169 |
+| `balanced` | 1 | 0.623 | 0.427 | 0.651 | 0.199 |
+| `fewer` | 0.25 | 0.565 | 0.832 | 0.628 | 0.094 |
+| `fewer` | 0.5 | 0.601 | 0.648 | 0.636 | 0.149 |
+| `fewer` | 1 | 0.622 | 0.481 | 0.702 | 0.198 |
+| `rarer` | 0.25 | 0.572 | 0.778 | 0.291 | 0.113 |
+| `rarer` | 0.5 | 0.604 | 0.590 | 0.302 | 0.163 |
+| `rarer` | 1 | 0.617 | 0.484 | 0.346 | 0.198 |
 
-**No fit in either set failed a check**: 0 of 80,000. Nothing in a fit says its sites were
+Occupancy runs high on every design, by about as much on each.
+
+**No fit in either set failed a check**: 0 of 240,000. Nothing in a fit says its sites were
 paired. The gate's outcome for #50 was this measurement and the article's section, with no
-hard case and no row of the sample check.
+hard case and no row of the sample check; #90 added the two designs and changed nothing under
+`R/`.
 
 ### What this does not show for multi-scale occupancy
 
