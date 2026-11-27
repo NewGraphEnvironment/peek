@@ -165,6 +165,21 @@ test_that("a sound survey passes every check", {
   ))
 })
 
+test_that("the optimiser row is not run, with its reason, on a catch that fell and on one that rose (#95)", {
+  for (y in list(matrix(c(30, 15, 8), 10, 3, byrow = TRUE), matrix(c(20, 25, 30), 50, 3, byrow = TRUE))) {
+    fit <- pk_fit_removal(y, nsim = 0)
+    expect_null(fit$convergence$code)
+    expect_identical(fit$convergence$not_run, c(optimiser = "stats::optimize() returns no convergence code"))
+    row <- fit$diagnostics[fit$diagnostics$check == "optimiser", ]
+    expect_true(is.na(row$pass))
+    expect_match(row$note, "^not run: stats::optimize\\(\\) returns no convergence code")
+  }
+  # the Hessian and the standard errors are read as before: sound where the catch fell, and the
+  # boundary flags the catch that rose
+  d <- pk_fit_removal(matrix(c(30, 15, 8), 10, 3, byrow = TRUE), nsim = 0)$diagnostics
+  expect_identical(d$pass[d$check %in% c("hessian", "standard_errors")], c(TRUE, TRUE))
+})
+
 test_that("input that is not a sites x passes matrix of whole catches is refused", {
   y <- matrix(c(10, 5, 2), 4, 3, byrow = TRUE)
   expect_error(pk_fit_removal(as.data.frame(y)), "`y` must be a numeric matrix", fixed = TRUE)

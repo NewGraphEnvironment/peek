@@ -2945,6 +2945,37 @@ mutations <- list(
     edits = list(c("  removal_core(y, fit$level)$fitted\n", "  fit$fitted\n")),
     tests = "pk_fit_removal"
   ),
+  # ---- removal's optimiser row, not run (peek#95)
+  list(
+    id = "rem-optimiser-code", what = "removal's code written as 0 again, so the optimiser row passes on reading nothing",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n", "      code = 0L,\n")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-optimiser-code-diag", what = "removal's code written as 0 again, for the convergence check's tests",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n", "      code = 0L,\n")),
+    tests = "pk_diag_convergence"
+  ),
+  list(
+    id = "rem-optimiser-reason", what = "removal's reason dropped, so its optimiser row fails",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n", "      not_run = character(),\n")),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "conv-not-run-ignored", what = "a check named not run read as any other",
+    file = "R/pk_diag_convergence.R",
+    edits = list(c("  not_run <- function(check) check %in% names(conv$not_run)\n", "  not_run <- function(check) FALSE\n")),
+    tests = "pk_diag_convergence"
+  ),
+  list(
+    id = "conv-not-run-warnings", what = "the search's warnings dropped from a row not run",
+    file = "R/pk_diag_convergence.R",
+    edits = list(c("why(\"optimiser\", note)", "why(\"optimiser\")")),
+    tests = "pk_diag_convergence"
+  ),
   # ---- the pieces removal added to every model's code (peek#12)
   list(
     id = "boundary-reads-counts", what = "the boundary check reading abundance as a probability",

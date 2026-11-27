@@ -35,6 +35,9 @@ finite, which must be 0.
 
 A fit that searched for nothing has no optimiser to check: \code{\link[=pk_fit_overlap]{pk_fit_overlap()}} computes its
 estimate from the data directly. Its three rows are there, not run, and each \code{note} says why.
+A fit whose optimiser cannot answer a check has that row not run, and its \code{note} says why:
+\code{\link[=pk_fit_removal]{pk_fit_removal()}} searches with \code{\link[stats:optimize]{stats::optimize()}}, which returns no convergence code, so
+its \code{optimiser} row is not run, and its other two rows read the fit as for any other.
 }
 \examples{
 \dontshow{if (requireNamespace("unmarked", quietly = TRUE)) withAutoprint(\{ # examplesIf}

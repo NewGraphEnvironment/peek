@@ -42,7 +42,10 @@ fit_line <- function(i, fit, t) {
   failed <- key[!is.na(diag$pass) & !diag$pass]
   covered <- !is.na(t$lower) & !is.na(t$upper) & t$lower <= t$truth & t$truth <= t$upper
   paste(
-    sprintf("%d", i), fit$convergence$start, sprintf("%d", fit$convergence$code),
+    # a fit with one start, or whose optimiser returns no code (removal), says so: an empty
+    # field would shift every column after it
+    sprintf("%d", i), if (is.null(fit$convergence$start)) "one" else fit$convergence$start,
+    if (is.null(fit$convergence$code)) "not run" else sprintf("%d", fit$convergence$code),
     if (length(failed)) paste(failed, collapse = ", ") else "none",
     paste(ifelse(covered, "yes", "no"), collapse = ", "), sprintf("%.5f", fit$loglik),
     paste(sprintf("%.4g", fit$coefficients$estimate), collapse = ", "),

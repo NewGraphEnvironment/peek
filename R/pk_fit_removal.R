@@ -234,9 +234,11 @@ removal_core <- function(y, level) {
     estimates = estimates,
     coefficients = cbind(data.frame(parameter = "p", term = "(Intercept)"), wald_link(b, se_b, level)),
     vcov = v, loglik = loglik, aic = -2 * loglik + 2,
+    # stats::optimize() returns no convergence code, so the optimiser row is not run and says
+    # why; the Hessian and the standard errors are read as for any fit (peek#95)
     convergence = list(
-      code = 0L, message = "stats::optimize() over logit(p) in [-20, 20]", hessian = hessian,
-      warnings = messages
+      not_run = c(optimiser = "stats::optimize() returns no convergence code"),
+      message = "stats::optimize() over logit(p) in [-20, 20]", hessian = hessian, warnings = messages
     ),
     fitted = list(p = p, N = unname(n_hat), pi = pi)
   )
