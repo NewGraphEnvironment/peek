@@ -2,13 +2,14 @@
 
 Every sentence the branch added or changed in the prose files, by construction: the `+` lines of
 `git diff -U0 2858c0e...HEAD` per file, joined, and cut at sentence ends; in the article, lines inside
-code chunks left out. Table rows are kept as one row each. A row is verified when its source and
-the value there are named and agree.
-Total: 198.
+code chunks left out (the article's inline values are read on its render). Table rows are kept as
+one row each. A row is verified when its source and the value there are named and agree.
 
-## research/recovery.md (103)
+Total: 202.
 
-1. three earlier models' rows identical in every column and activity overlap's added; all five made on 2026-11-23 at #14's `050c61d`, on the same machine, the four earlier models' rows identical in every column they had and richness's added; all five made on 2026-11-25 at #68's `867fa09`, on the same machine, with occupancy's, removal's, activity overlap's and richness's rows identical in every column and multi-scale's changed only for `long_weak`: its kind, in the three CSVs that carry one, and its row gone from the starts table, which lists standard designs; multi-scale's made on 2026-11-27 at #92's `962c446`, on the same machine, with the rule's floor, form and range applied, every number and CSV row as they were and only the bundle's rule changed · **Issues:** #3 (single-season occupancy, and the method); #19 (what a between two); #40 (a search that stops short: fixed for multi-scale occupancy in #68, and #85 for occupancy); #68 (with #40: one check of a formula's terms, #44; the rule's floor on site detection, #49, and #86 for its range of psi; sites that share water, #50); #92 (the rule read on three samples a site, #88, its range of psi, #86, sites that share water on two more designs, #90, a seeded producer for the two starts' counts, #89, and the driver for the runs, #91) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes The rule for a standard design (`recovery_rule_multiscale`), read on a survey's mean over its sites and on the replicates the protocol planned: at least 35 sites; psi from 0.3 to 0.5; theta from 0.1 to 0.9; a probability of at least 0.93 that the samples and replicates taken at a site detect the species where it is; at least 0.8 that a sample's replicates show DNA that is in it; and at least half the sites with three or more samples. #11's plan wrote it before any result, but for three parts chosen later on measurements, each by a rule of its own written before its grid was run: the floor on site detection, 0.8 in #11's plan, 0.96 from #68 and 0.93 from #92 ("The floor on site detection", below); the three samples a site and the half of the sites that need them, two samples until #92 ("How much of a survey needs three samples"); and the range of occupancy, 0.3 to 0.7 until #92 ("The range of occupancy").
+## research/recovery.md (104)
+
+1. three earlier models' rows identical in every column and activity overlap's added; all five made on 2026-11-23 at #14's `050c61d`, on the same machine, the four earlier models' rows identical in every column they had and richness's added; all five made on 2026-11-25 at #68's `867fa09`, on the same machine, with occupancy's, removal's, activity overlap's and richness's rows identical in every column and multi-scale's changed only for `long_weak`: its kind, in the three CSVs that carry one, and its row gone from the starts table, which lists standard designs; multi-scale's made on 2026-11-27 at #92's `962c446`, on the same machine, with the rule's floor, form and range applied, every number and CSV row as they were and only the bundle's rule changed · **Issues:** #3 (single-season occupancy, and the method); #19 (what a between two); #40 (a search that stops short: fixed for multi-scale occupancy in #68, and #85 for occupancy); #68 (with #40: one check of a formula's terms, #44; the rule's floor on site detection, #49, and #86 for its range of psi; sites that share water, #50); #92 (the rule read on three samples a site, #88, its range of psi, #86, sites that share water on two more designs, #90, a seeded producer for the two starts' counts, #89, and the driver for the runs, #91) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes The rule for a standard design (`recovery_rule_multiscale`), read on a survey's mean over its sites and on the replicates the protocol planned: at least 35 sites; psi from 0.3 to 0.5; theta from 0.1 to 0.9; a probability of at least 0.93 that the samples and replicates taken at a site detect the species where it is; at least 0.8 that a sample's replicates show DNA that is in it; and at least half the sites with three or more samples. #11's plan wrote it before any result, but for three parts chosen later on measurements, each by a rule of its own written before its grid was run: the floor on site detection, 0.8 in #11's plan, 0.96 from #68 and 0.93 from #92, read on three samples a site, a line chosen after both lines' results had been seen ("The floor on site detection", below); the three samples a site and the half of the sites that need them, two samples until #92 ("How much of a survey needs three samples"); and the range of occupancy, 0.3 to 0.7 until #92 ("The range of occupancy").
 2. The floor put `long_weak`, at 0.84, outside the rule: it is a hard case from #68 on, with every number it had as a standard design.
 3. The rest of the designs kept their place through each change. the rule's 0.93 (0.96 when #68 made it a hard case).
 4. It meets the bar all the same: psi +0.008, theta +0.000, p -0.001, of where the other ends, and it can be either.
@@ -30,7 +31,7 @@ Total: 198.
 20. At 0.96 the bias is inside with room, and what misses is coverage.
 21. Two samples reach 0.96 only with theta at 0.855, and theta is then estimated at its boundary in some fits, which report no interval: 7.0% of fits of 35 sites and 5.9% of 40 fail a check, theta's coverage is 0.896 and 0.904, and the sample state's 0.891 and 0.902, against 0.90.
 22. So the floor of 0.96 admitted a survey measured to miss (35 sites, two samples) and turned away one measured to meet with room (three samples at 0.93).
-23. Two samples a site now count towards nothing in the rule. do better than two or three of high theta at the same site detection: a probe at 2,000 surveys had 12 samples a site at 35 sites meeting at 0.90, narrowly, and at 0.93. ### How much of a survey needs three samples The rule asks for at least half the sites with three or more samples.
+23. A site with two samples now counts towards the floor on site detection, a mean over every site, and not towards the share of sites the rule asks to have three. do better than two or three of high theta at the same site detection: a probe at 2,000 surveys had 12 samples a site at 35 sites meeting at 0.90, narrowly, and at 0.93. ### How much of a survey needs three samples The rule asks for at least half the sites with three or more samples.
 24. Whether "half" may stand was decided by a rule written at #92's gate before its run (#88; `recovery_form_multiscale`, `recovery_form_cells()` and `recovery_form_choose()`): it stands only if every weakest survey the wording admits is inside by 2 errors, and any cell outside makes it "every site".
 25. The weakest such surveys have three samples at half the sites, rounded up (18 of 35, 20 of 40, 30 of 60), and fewer at the rest, with theta solved so that the mean site detection over all the sites is 0.93 or 0.96: two samples at the rest with p 0.6, and one with p 0.9.
 26. With one sample at the rest, 0.93 at p 0.6, and 0.96 at any p, need a theta above the rule's 0.9, so the wording does not admit those surveys and they are not measured.
@@ -57,62 +58,63 @@ Total: 198.
 47. **No fit in either set failed a check**: 0 of 240,000.
 48. Nothing in a fit says its sites were hard case and no row of the sample check; #90 added the two designs and changed nothing under `R/`.
 49. - **Occupancy above 0.5.** The range is measured from 0.3 to 0.7 at the floor, with three and five samples a site ("The range of occupancy", above), and the rule stops at 0.5 because surveys at 0.6 miss on the site state.
-50. Whether a higher floor on site detection, or more sites, holds the bar there is not measured.
-51. Every design is at 0.5.
-52. - **The other corners of the rule.** No design is near the high end of theta or the floor on sample detection.
-53. The floor on site detection is measured ("The floor on site detection", above) with two and with three samples a site, and the weakest surveys "half the sites with three or more samples" admits are measured with two and with one at the rest ("How much of a survey needs three samples"), at psi 0.5 alone.
-54. (`data-raw/multiscale_samples.R`) has three samples at 12 of 40 sites, and at 30 of 100, and one at the rest.
-55. Both are outside the rule on site detection (0.668 with theta 0.6, 0.385 with theta 0.3) and on the share of sites with three or more samples (0.3).
-56. | commit | `962c446` |
-57. | date | 2026-11-27T02:50:12Z |
-58. | site detection | 3 samples: 35, 40, 60 sites | 2 samples: 35, 40, 60 sites |
-59. | 0.84 | no (-16.1), no (-14.5), no (-2.9) | no (-19.5), no (-17.7), no (-9.4) |
-60. | 0.87 | no (-11.8), no (-9.5), meets, narrowly (+0.7) | no (-15.5), no (-14.1), no (-4.4) |
-61. | 0.90 | no (-6.6), no (-2.6), yes (+7.2) | no (-10.8), no (-9.4), yes (+2.1) |
-62. | 0.93 | yes (+3.3), yes (+5.9), yes (+16.7) | no (-4.1), no (-0.8), yes (+10.2) |
-63. | 0.96 | yes (+17.3), yes (+18.6), yes (+24.2) | no (-3.0), meets, narrowly (+0.8), yes (+13.1) |
-64. | at the rest | site detection | 35 sites | 40 sites | 60 sites |
-65. |---|---|---|---|---|
-66. | 2 samples, p 0.6 | 0.93 | yes (+5.2) | yes (+7.4) | yes (+20.8) |
-67. | 2 samples, p 0.6 | 0.96 | yes (+16.6) | yes (+19.9) | yes (+23.4) |
-68. | 1 sample, p 0.9 | 0.93 | yes (+19.3) | yes (+22.4) | yes (+24.1) |
-69. | psi | 3 samples: 35, 40, 60 sites | 5 samples: 35, 40, 60 sites |
-70. |---|---|---|
-71. | 0.3 | yes (+10.9), yes (+14.4), yes (+21.3) | yes (+15.3), yes (+17.5), yes (+23.8) |
-72. | 0.4 | yes (+9.2), yes (+11.8), yes (+22.9) | yes (+11.7), yes (+14.9), yes (+22.8) |
-73. | 0.5 | yes (+3.3), yes (+5.9), yes (+16.7) | yes (+5.7), yes (+7.8), yes (+17.7) |
-74. | 0.6 | no (-4.5), no (-0.7), yes (+7.5) | no (-3.1), yes (+3.1), yes (+11.8) |
-75. | 0.7 | no (-11.6), no (-8.6), no (-0.3) | no (-12.0), no (-6.9), yes (+3.1) |
-76. | design | correlation | psi, mean | coverage of psi | spread of the estimates | mean reported standard error |
-77. |---|---|---|---|---|---|
-78. | `balanced` | 0 | 0.501 | 0.953 | 0.0570 | 0.0567 |
-79. | `balanced` | 0.25 | 0.502 | 0.928 | 0.0636 | 0.0566 |
-80. | `balanced` | 0.5 | 0.500 | 0.899 | 0.0694 | 0.0565 |
-81. | `balanced` | 0.75 | 0.503 | 0.870 | 0.0750 | 0.0564 |
-82. | `balanced` | 1 | 0.502 | 0.851 | 0.0794 | 0.0563 |
-83. | `fewer` | 0 | 0.503 | 0.956 | 0.0612 | 0.0611 |
-84. | `fewer` | 0.25 | 0.504 | 0.931 | 0.0674 | 0.0611 |
-85. | `fewer` | 0.5 | 0.502 | 0.905 | 0.0729 | 0.0609 |
-86. | `fewer` | 0.75 | 0.503 | 0.882 | 0.0780 | 0.0609 |
-87. | `fewer` | 1 | 0.503 | 0.865 | 0.0821 | 0.0608 |
-88. | `rarer` | 0 | 0.500 | 0.953 | 0.0596 | 0.0595 |
-89. | `rarer` | 0.25 | 0.502 | 0.930 | 0.0662 | 0.0595 |
-90. | `rarer` | 0.5 | 0.501 | 0.904 | 0.0716 | 0.0593 |
-91. | `rarer` | 0.75 | 0.501 | 0.877 | 0.0776 | 0.0592 |
-92. | `rarer` | 1 | 0.501 | 0.853 | 0.0817 | 0.0592 |
-93. | design | share of theta carried | psi, mean (0.5) | coverage of psi | theta, mean | sites with a positive that did not hold the species |
-94. |---|---|---|---|---|---|
-95. | `balanced` | 0.25 | 0.573 | 0.748 | 0.572 | 0.118 |
-96. | `balanced` | 0.5 | 0.607 | 0.543 | 0.582 | 0.169 |
-97. | `balanced` | 1 | 0.623 | 0.427 | 0.651 | 0.199 |
-98. | `fewer` | 0.25 | 0.565 | 0.832 | 0.628 | 0.094 |
-99. | `fewer` | 0.5 | 0.601 | 0.648 | 0.636 | 0.149 |
-100. | `fewer` | 1 | 0.622 | 0.481 | 0.702 | 0.198 |
-101. | `rarer` | 0.25 | 0.572 | 0.778 | 0.291 | 0.113 |
-102. | `rarer` | 0.5 | 0.604 | 0.590 | 0.302 | 0.163 |
-103. | `rarer` | 1 | 0.617 | 0.484 | 0.346 | 0.198 |
+50. In that grid more sites and more samples help: at 0.6 every survey of 60 sites meets the bar, and five samples at 40 sites do; but the rule keeps one range for every size.
+51. Whether a higher floor on site detection holds the bar there is not measured.
+52. Every design is at 0.5.
+53. - **The other corners of the rule.** No design is near the high end of theta or the floor on sample detection.
+54. The floor on site detection is measured ("The floor on site detection", above) with two and with three samples a site, and the weakest surveys "half the sites with three or more samples" admits are measured with two and with one at the rest ("How much of a survey needs three samples"), at psi 0.5 alone.
+55. (`data-raw/multiscale_samples.R`) has three samples at 12 of 40 sites, and at 30 of 100, and one at the rest.
+56. Both are outside the rule on site detection (0.668 with theta 0.6, 0.385 with theta 0.3) and on the share of sites with three or more samples (0.3).
+57. | commit | `962c446` |
+58. | date | 2026-11-27T02:50:12Z |
+59. | site detection | 3 samples: 35, 40, 60 sites | 2 samples: 35, 40, 60 sites |
+60. | 0.84 | no (-16.1), no (-14.5), no (-2.9) | no (-19.5), no (-17.7), no (-9.4) |
+61. | 0.87 | no (-11.8), no (-9.5), meets, narrowly (+0.7) | no (-15.5), no (-14.1), no (-4.4) |
+62. | 0.90 | no (-6.6), no (-2.6), yes (+7.2) | no (-10.8), no (-9.4), yes (+2.1) |
+63. | 0.93 | yes (+3.3), yes (+5.9), yes (+16.7) | no (-4.1), no (-0.8), yes (+10.2) |
+64. | 0.96 | yes (+17.3), yes (+18.6), yes (+24.2) | no (-3.0), meets, narrowly (+0.8), yes (+13.1) |
+65. | at the rest | site detection | 35 sites | 40 sites | 60 sites |
+66. |---|---|---|---|---|
+67. | 2 samples, p 0.6 | 0.93 | yes (+5.2) | yes (+7.4) | yes (+20.8) |
+68. | 2 samples, p 0.6 | 0.96 | yes (+16.6) | yes (+19.9) | yes (+23.4) |
+69. | 1 sample, p 0.9 | 0.93 | yes (+19.3) | yes (+22.4) | yes (+24.1) |
+70. | psi | 3 samples: 35, 40, 60 sites | 5 samples: 35, 40, 60 sites |
+71. |---|---|---|
+72. | 0.3 | yes (+10.9), yes (+14.4), yes (+21.3) | yes (+15.3), yes (+17.5), yes (+23.8) |
+73. | 0.4 | yes (+9.2), yes (+11.8), yes (+22.9) | yes (+11.7), yes (+14.9), yes (+22.8) |
+74. | 0.5 | yes (+3.3), yes (+5.9), yes (+16.7) | yes (+5.7), yes (+7.8), yes (+17.7) |
+75. | 0.6 | no (-4.5), no (-0.7), yes (+7.5) | no (-3.1), yes (+3.1), yes (+11.8) |
+76. | 0.7 | no (-11.6), no (-8.6), no (-0.3) | no (-12.0), no (-6.9), yes (+3.1) |
+77. | design | correlation | psi, mean | coverage of psi | spread of the estimates | mean reported standard error |
+78. |---|---|---|---|---|---|
+79. | `balanced` | 0 | 0.501 | 0.953 | 0.0570 | 0.0567 |
+80. | `balanced` | 0.25 | 0.502 | 0.928 | 0.0636 | 0.0566 |
+81. | `balanced` | 0.5 | 0.500 | 0.899 | 0.0694 | 0.0565 |
+82. | `balanced` | 0.75 | 0.503 | 0.870 | 0.0750 | 0.0564 |
+83. | `balanced` | 1 | 0.502 | 0.851 | 0.0794 | 0.0563 |
+84. | `fewer` | 0 | 0.503 | 0.956 | 0.0612 | 0.0611 |
+85. | `fewer` | 0.25 | 0.504 | 0.931 | 0.0674 | 0.0611 |
+86. | `fewer` | 0.5 | 0.502 | 0.905 | 0.0729 | 0.0609 |
+87. | `fewer` | 0.75 | 0.503 | 0.882 | 0.0780 | 0.0609 |
+88. | `fewer` | 1 | 0.503 | 0.865 | 0.0821 | 0.0608 |
+89. | `rarer` | 0 | 0.500 | 0.953 | 0.0596 | 0.0595 |
+90. | `rarer` | 0.25 | 0.502 | 0.930 | 0.0662 | 0.0595 |
+91. | `rarer` | 0.5 | 0.501 | 0.904 | 0.0716 | 0.0593 |
+92. | `rarer` | 0.75 | 0.501 | 0.877 | 0.0776 | 0.0592 |
+93. | `rarer` | 1 | 0.501 | 0.853 | 0.0817 | 0.0592 |
+94. | design | share of theta carried | psi, mean (0.5) | coverage of psi | theta, mean | sites with a positive that did not hold the species |
+95. |---|---|---|---|---|---|
+96. | `balanced` | 0.25 | 0.573 | 0.748 | 0.572 | 0.118 |
+97. | `balanced` | 0.5 | 0.607 | 0.543 | 0.582 | 0.169 |
+98. | `balanced` | 1 | 0.623 | 0.427 | 0.651 | 0.199 |
+99. | `fewer` | 0.25 | 0.565 | 0.832 | 0.628 | 0.094 |
+100. | `fewer` | 0.5 | 0.601 | 0.648 | 0.636 | 0.149 |
+101. | `fewer` | 1 | 0.622 | 0.481 | 0.702 | 0.198 |
+102. | `rarer` | 0.25 | 0.572 | 0.778 | 0.291 | 0.113 |
+103. | `rarer` | 0.5 | 0.604 | 0.590 | 0.302 | 0.163 |
+104. | `rarer` | 1 | 0.617 | 0.484 | 0.346 | 0.198 |
 
-## research/bayesian_alignment_multiscale.md (24)
+## research/bayesian_alignment_multiscale.md (25)
 
 1. rows it moved were read again; #88 was the row that should change, read again when #92 changed the rule's floor, form and range; #81 the question this read files, #83 the question its branch's review files of two of the pattern's rows, and #38 is **Status:** read complete, read again after #68 merged, and the rule's row read again for #92; no row should change.
 2. **What changed.** One row: the rule that calls a design standard.
@@ -122,22 +124,23 @@ Total: 198.
 6. Three parts of the rule are now chosen on measurements, each by a rule written before its grid was run: the floor, read on three samples a site (0.93); the share of sites that need the three samples, which stayed at half once the weakest surveys that wording admits were all measured inside the bar; and the range of occupancy, cut from 0.3 to 0.7 to 0.3 to 0.5, since surveys at 0.6 miss on the site state (`research/recovery.md`, "The floor on site detection" and the two sections after it).
 7. Which line the floor is read on was chosen after both lines were seen; the rule for the share was written to test that choice.
 8. Every kind of survey measured inside the rule, 31 of the 78 the script measures, meets the bar by 3.33 errors or more.
-9. Nine outside it meet too, all of them surveys of 60 or 100 sites: a rule whose floors do not change with the number of sites turns some of those away.
-10. Simulating a design is how the book finds where it works, and the rule now names only surveys measured to work, so it is **aligned** (`standard_rule`).
-11. The one standard design the floor turned away, `long_weak`, meets the bar all the same (`long_weak_case`).
-12. The other hard designs are **aligned** (`theta_high_case`, None.
-13. The row that should change at the first read, the rule that calls a design standard (#88), was read again once #92 changed the rule's floor, form and range, and it is aligned.
-14. | `two_starts` | `R/pk_fit_multiscale.R:499` | Fitted from two starts, every coefficient at zero and a crude estimate from the data; the first is kept unless the other's log-likelihood is more than `0.001` higher, and a start that errors is dropped. The book asks for more than one start sometimes, not always (BDA3 ch. 13, p. 311). The second is the kept fit in 0.000 of fits on every standard design, where occupancy's is in 0.049 of fits on one, and in 53 of 600 surveys with theta near 1 in a seeded scan (`data-raw/multiscale_starts.R`, `research/recovery.md`). | aligned |
-15. | `standard_rule` | `R/recovery-multiscale.R:22` | A design is standard with at least 35 sites, psi from 0.3 to 0.5, theta from 0.1 to 0.9, a chance of at least 0.93 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least half the sites with three or more samples. Three parts were chosen on measurements, each by a rule written before its grid was run: the floor, first 0.8, then 0.96 (#49), now 0.93 read on three samples a site; the three samples and the half of the sites, kept once every weakest survey that wording admits met the bar (#88); and the range of occupancy, first 0.3 to 0.7, cut to 0.5 where surveys at 0.6 miss on the site state (#86). Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and every kind measured inside the rule meets the bar with room; some larger surveys outside it meet too. The line the floor is read on was chosen after both were seen. | aligned |
-16. | `recovery_gof_off` | `R/recovery-multiscale.R:197` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
-17. | `recovery_live` | `tests/testthat/test-recovery-multiscale.R:16` | 1,000 surveys a design, live, from the logged run's seed: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
-18. | `estimand_parameter` | `R/recovery-multiscale.R:199` | The truth an estimate is held to is the value a survey was simulated from (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). With one sample a site the product of psi and theta is held too. | aligned |
-19. | `heterogeneity_case` | `R/recovery-multiscale.R:343` | The goodness-of-fit check's power is measured on three scenarios, with a fourth it is not run on: its operating characteristic (BDA3 ch. 4, p. 91), at 99 simulated surveys each. | aligned |
-20. | `stop_case` | `R/recovery-multiscale.R:206` | A standard design stops a sample's replicates at its first positive, and its estimates meet the bar (biases of +0.000, +0.004 and +0.003): measured for this model on a design held to the bar, where the pattern measured occupancy by a probe. What is skipped depends only on what earlier replicates showed (BDA3 ch. 18, p. 450). | aligned |
-21. | `one_sample_case` | `R/recovery-multiscale.R:265` | One sample a site: only the product of psi and theta is in the data. It is recovered, and the split is where the search stopped (psi +0.043, theta -0.057), with `sites_resampled` failing on every fit. A parameter the data cannot settle, measured and said (BDA3 ch. 4, p. 89 and Rethinking ch. 6, p. 169). | aligned |
-22. | `theta_high_case` | `R/recovery-multiscale.R:266` | DNA in nearly every sample: theta is flagged at its boundary in 0.316 of fits, which report no interval for it, so its coverage is 0.617 over all fits and 0.902 among the rest. The flag is the right one for an estimate at the edge (BDA3 ch. 16, p. 412). | aligned |
-23. | `low_p_case` | `R/recovery-multiscale.R:267` | Few replicates at low detection: psi runs +0.039 high over all fits and +0.037 among the fits with no failed check, so for most of them no check says so. Found by simulating the design (Rethinking ch. 3, p. 61); a pass is not a statement that an estimate is sound. | aligned |
-24. | `long_weak_case` | `R/recovery-multiscale.R:246` | Many samples with DNA in few: a site holding the species gives a positive with a chance of 0.84, so the design has been outside the rule since its floor rose to 0.96 and is under it at 0.93, and the tests name that floor as the one condition it breaks. It is measured inside the bar all the same, with psi +0.008 high. A design the rule turns away is still simulated and said (Rethinking ch. 3, p. 61). | aligned |
+9. Nine outside it meet too, by 2 errors or more: five surveys of 60 or 100 sites a floor turns away (on site detection or on the samples a site), since the rule's floors do not change with the number of sites, and four at occupancy 0.6 or 0.7, past its range, three of them at 60 sites and one at 40.
+10. The rule also admits surveys no one measured: theta near its ceiling, sample detection near its floor, and the half-the-sites surveys at occupancy 0.5 alone (`research/recovery.md`, "What this does not show").
+11. Simulating a design is how the book finds where it works, and no survey measured inside the rule misses, so it is **aligned** (`standard_rule`).
+12. The one standard design the floor turned away, `long_weak`, meets the bar all the same (`long_weak_case`).
+13. The other hard designs are **aligned** (`theta_high_case`, None.
+14. The row that should change at the first read, the rule that calls a design standard (#88), was read again once #92 changed the rule's floor, form and range, and it is aligned.
+15. | `two_starts` | `R/pk_fit_multiscale.R:499` | Fitted from two starts, every coefficient at zero and a crude estimate from the data; the first is kept unless the other's log-likelihood is more than `0.001` higher, and a start that errors is dropped. The book asks for more than one start sometimes, not always (BDA3 ch. 13, p. 311). The second is the kept fit in 0.000 of fits on every standard design, where occupancy's is in 0.049 of fits on one, and in 53 of 600 surveys with theta near 1 in a seeded scan (`data-raw/multiscale_starts.R`, `research/recovery.md`). | aligned |
+16. | `standard_rule` | `R/recovery-multiscale.R:23` | A design is standard with at least 35 sites, psi from 0.3 to 0.5, theta from 0.1 to 0.9, a chance of at least 0.93 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least half the sites with three or more samples. Three parts were chosen on measurements, each by a rule written before its grid was run: the floor, first 0.8, then 0.96 (#49), now 0.93 read on three samples a site; the three samples and the half of the sites, kept once every weakest survey that wording admits met the bar (#88); and the range of occupancy, first 0.3 to 0.7, cut to 0.5 where surveys at 0.6 miss on the site state (#86). Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and every kind measured inside the rule meets the bar with room; some larger surveys outside it meet too. The line the floor is read on was chosen after both were seen. | aligned |
+17. | `recovery_gof_off` | `R/recovery-multiscale.R:198` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
+18. | `recovery_live` | `tests/testthat/test-recovery-multiscale.R:17` | 1,000 surveys a design, live, from the logged run's seed: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
+19. | `estimand_parameter` | `R/recovery-multiscale.R:200` | The truth an estimate is held to is the value a survey was simulated from (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). With one sample a site the product of psi and theta is held too. | aligned |
+20. | `heterogeneity_case` | `R/recovery-multiscale.R:344` | The goodness-of-fit check's power is measured on three scenarios, with a fourth it is not run on: its operating characteristic (BDA3 ch. 4, p. 91), at 99 simulated surveys each. | aligned |
+21. | `stop_case` | `R/recovery-multiscale.R:207` | A standard design stops a sample's replicates at its first positive, and its estimates meet the bar (biases of +0.000, +0.004 and +0.003): measured for this model on a design held to the bar, where the pattern measured occupancy by a probe. What is skipped depends only on what earlier replicates showed (BDA3 ch. 18, p. 450). | aligned |
+22. | `one_sample_case` | `R/recovery-multiscale.R:266` | One sample a site: only the product of psi and theta is in the data. It is recovered, and the split is where the search stopped (psi +0.043, theta -0.057), with `sites_resampled` failing on every fit. A parameter the data cannot settle, measured and said (BDA3 ch. 4, p. 89 and Rethinking ch. 6, p. 169). | aligned |
+23. | `theta_high_case` | `R/recovery-multiscale.R:267` | DNA in nearly every sample: theta is flagged at its boundary in 0.316 of fits, which report no interval for it, so its coverage is 0.617 over all fits and 0.902 among the rest. The flag is the right one for an estimate at the edge (BDA3 ch. 16, p. 412). | aligned |
+24. | `low_p_case` | `R/recovery-multiscale.R:268` | Few replicates at low detection: psi runs +0.039 high over all fits and +0.037 among the fits with no failed check, so for most of them no check says so. Found by simulating the design (Rethinking ch. 3, p. 61); a pass is not a statement that an estimate is sound. | aligned |
+25. | `long_weak_case` | `R/recovery-multiscale.R:247` | Many samples with DNA in few: a site holding the species gives a positive with a chance of 0.84, so the design has been outside the rule since its floor rose to 0.96 and is under it at 0.93, and the tests name that floor as the one condition it breaks. It is measured inside the bar all the same, with psi +0.008 high. A design the rule turns away is still simulated and said (Rethinking ch. 3, p. 61). | aligned |
 
 ## research/public.md (2)
 
@@ -148,11 +151,12 @@ Total: 198.
 
 1. | [`bayesian_alignment_multiscale.md`](bayesian_alignment_multiscale.md) | Multi-scale occupancy read against the same two books: 37 choices, 24 of them the pattern's made again in this model's own code and 13 its own (among them peek's own likelihood on the log scale, its gradient and optimiser, the form its search is made on, the second unseen state, the four hard designs), each with its line and a verdict, and a page where the verdict is about the books; the row that should change at the first read, the rule that calls a design standard, read again for #92 and aligned, and the question it files. Held by the same check, as its second model |
 
-## NEWS.md (3)
+## NEWS.md (4)
 
 1. - The conditions a multi-scale survey is held to now ask for three samples at half the sites or more and a site that holds the species giving a positive at least 93% of the time, and allow occupancy from 30% to 50%, where they asked for two samples and 96% and allowed up to 70%.
-2. Each was set by a rule written before the surveys that set it were run, and every survey measured inside the conditions meets the bars.
-3. At occupancy 60% some surveys miss: at the sites with no positive the probability that the species is there runs high. [The article](https://newgraphenvironment.github.io/peek/articles/multiscale.html) has the three tables, and measures sites that share water on two more surveys, with three samples a site and with nine, where the interval for occupancy is too narrow in the same way (#88, #86, #90).
+2. Each was set by a rule written before the surveys that set it were run, but for one choice made on their results: the floor is read on surveys with three samples a site, picked after surveys with two and with three had both been seen.
+3. Every survey measured inside the conditions meets the bars.
+4. At occupancy 60% some surveys miss: at the sites with no positive the probability that the species is there runs high. [The article](https://newgraphenvironment.github.io/peek/articles/multiscale.html) has the three tables, and measures sites that share water on two more surveys, with three samples a site and with nine, where the interval for occupancy is too narrow in the same way (#88, #86, #90).
 
 ## CLAUDE.md (5)
 
@@ -162,10 +166,10 @@ Total: 198.
 4. The runs are the rows of `data-raw/runs_list.tsv`; `data-raw/runs_collect-check.sh` shows each refusal red.
 5. A run that stopped on what it measured is collected with `--logs-only`.
 
-## vignettes/multiscale.Rmd (31)
+## vignettes/multiscale.Rmd (32)
 
 1. all but three of them fixed before any result was seen: at least `r say(rule[["sites"]])` sites, at least half of them with `r number_words[rule[["samples"]]]` or more samples; a species at `r psi_range()` of sites, with its DNA in `r pct(rule[["theta_low"]])` to - **Three conditions were set by measurement.** The that a site holding the species give a positive `r pct(first_floor)` of the time, with `r number_words[first_samples]` samples at half the sites, and allowed a species at up to `r pct(first_psi_high)` of sites.
-2. Surveys simulated at that floor missed the bars, so each of the three was set by a rule written before the surveys that set it were run: the floor is now `r pct(rule[["detected"]])`, with `r number_words[rule[["samples"]]]` samples at half the sites or more, and occupancy stops at `r pct(rule[["psi_high"]])`, since some surveys at `r pct(next_psi)` missed.
+2. Surveys simulated at that floor missed the bars, so each of the three was set by a rule written before its surveys were run, but for one choice made on the results, which number of samples the floor is read on: the floor is now `r pct(rule[["detected"]])`, with `r number_words[rule[["samples"]]]` samples at half the sites or more, and occupancy stops at `r pct(rule[["psi_high"]])`, since some surveys at `r pct(next_psi)` missed.
 3. In the measurement those rules read, all `r n_inside` kinds of survey inside the conditions meet the bars, the closest with room.
 4. "How many samples does a site need?" has those. seen but for three of its numbers: - at least `r say(rule[["sites"]])` sites, at least half of them with `r number_words[rule[["samples"]]]` or more samples; - a species at `r psi_range()` of sites, with its DNA in `r pct(rule[["theta_low"]])` to `r pct(rule[["theta_high"]])` of the samples taken where it is; species gives a positive at least `r pct(rule[["detected"]])` of the time.
 5. The floor on that last chance, the `r number_words[rule[["samples"]]]` samples and how many sites need them, and the upper end of occupancy were not set in advance: they were `r pct(first_floor)`, `r number_words[first_samples]` and `r pct(first_psi_high)`, and "How many samples does a site need?" says how each came to be what it is. is the lowest such chance at which every survey, at that value and at every higher one, meets the bars with room, and the grid's highest value if none does.
@@ -194,7 +198,8 @@ Total: 198.
 28. Both show what the balanced survey shows.
 29. The estimates do not move as the pairs agree, and the interval for occupancy holds the truth less often: at a correlation of 0.5 in `r pct(on(others$design[1], 0.5)$psi_coverage, 1)` and `r pct(on(others$design[2], 0.5)$psi_coverage, 1)` of surveys, narrowly over the bar where the balanced survey is narrowly under it, and where the two sites of a pair always agree in `r pct(on(others$design[1], 1)$psi_coverage, 1)` and `r pct(on(others$design[2], 1)$psi_coverage, 1)`.
 30. Carried DNA puts the estimates of occupancy at `r pct(min(on(others$design[1], carry = TRUE)$psi_mean), 1)` to `r pct(max(on(others$design[1], carry = TRUE)$psi_mean), 1)` and `r pct(min(on(others$design[2], carry = TRUE)$psi_mean), 1)` to `r pct(max(on(others$design[2], carry = TRUE)$psi_mean), 1)`, where the truth is `r pct(sh$facts$psi)`. from contamination, or a covariate on detection in a replicate held to the bar.
-31. And above `r pct(rule[["psi_high"]])` occupancy the conditions stop because some surveys at `r pct(next_psi)` missed; whether more samples, more sites or a higher floor on site detection holds the bars there was not tried.
+31. And above `r pct(rule[["psi_high"]])` occupancy the conditions stop because some surveys at `r pct(next_psi)` missed.
+32. More sites and more samples help there, as the table of occupancy shows, but the conditions keep one range for every size of survey, and whether a higher floor on site detection holds the bars there was not tried.
 
 ## data-raw/logs/recovery_run/README.md (12)
 
