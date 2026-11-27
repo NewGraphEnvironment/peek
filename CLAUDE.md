@@ -602,9 +602,10 @@ What peek#92 added (2026-11-27, multi-scale's rule measured where it claims, and
 - **A kind built exactly at a floor can read as outside it by its last bit**: a site detection
   that is a mean over sites, or a solve to 1e-12, lands under the value it was built for. Read a
   floor less 1e-9 wherever kinds are built at it, in the script and in its test alike.
-- **`Rscript -e` removes one level of backslashes from its expression**: `"\\1"` there reaches R
-  as `"\1"`, an octal `\001`, under any shell and outside `$( )` too (measured 2026-11-27; the
-  branch first blamed bash 3.2). Write an `-e` program with no backslash, or put it in a file.
+- **`Rscript -e` turns each pair of backslashes into one** (soul's `code-check-shell.md` has the
+  rule): `"\\1"` there reaches R as `"\1"`, an octal `\001`, under any shell, inside `$( )` or not
+  (measured 2026-11-27; the branch first blamed bash 3.2). Put an expression with a backslash in a
+  file, or write it with none.
 - **A kept check log made before a fix to what it checks is stale**: rerun it at the commit that
   holds the fix, and say in the log's README which commit it ran at.
 - **A sentence about "every survey measured", "what was tried" or "what a rule set" is checked
