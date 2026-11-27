@@ -1468,9 +1468,11 @@ about one fish in 125 is missed, it holds the truth at nearly every site.
 
 The statistic is a chi-square of the catch on each pass, summed over the sites, against the
 fitted expectation. It has one degree of freedom at three passes, and none at two, where the
-model matches the summed catch exactly: the check is not run there, and its row says so. It is
-not run either where the catch did not fall, since the fit then has no abundance to simulate
-from.
+model matches the summed catch exactly wherever the catch fell: the check is not run there,
+and its row says so. It is not run either where the catch did not fall, at any number of
+passes, since the fit then has no abundance to simulate from; until #98 a two-pass fit was
+given the first reason whatever its catch did, and the fit of a catch that rose matches it
+nowhere.
 
 <!-- table: removal gof -->
 | scenario | surveys | the check ran on | simulated surveys each | rejected at 0.05 | median p |

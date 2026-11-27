@@ -262,6 +262,27 @@ test_that("the goodness-of-fit statistic is a chi-square of the catch on each pa
   expect_match(row$note, "two passes", fixed = TRUE)
 })
 
+test_that("at two passes the reason the check is not run is true of the fit: the catch is read first (#98)", {
+  # where the catch rose or tied the search runs to p's lower edge and the fitted shares of the two
+  # passes are equal, so the fit matches nothing; only where it fell does it match each pass's catch
+  rose <- matrix(c(4, 6), 50, 2, byrow = TRUE)
+  tied <- matrix(c(5, 5), 50, 2, byrow = TRUE)
+  fell <- matrix(c(6, 4), 50, 2, byrow = TRUE)
+  for (nsim in c(19, 0)) {
+    for (case in list(list(y = rose, why = "did not fall"), list(y = tied, why = "did not fall"),
+                      list(y = fell, why = "where the catch fell, the model fits the catch on each pass exactly"))) {
+      fit <- pk_fit_removal(case$y, nsim = nsim)
+      expect_match(gof_skip(fit), case$why, fixed = TRUE, info = paste(nsim, case$why))
+      row <- fit$diagnostics[fit$diagnostics$check == "gof", ]
+      expect_true(is.na(row$value) && is.na(row$pass))
+      expect_identical(row$note, if (nsim) paste0("not run: ", gof_skip(fit)) else "not run (nsim = 0)")
+    }
+  }
+  # the fit that rose expects equal catches, not the catch on each pass
+  fit <- pk_fit_removal(rose, nsim = 0)
+  expect_equal(sum(rose) * fit$fitted$pi / sum(fit$fitted$pi), c(250, 250), tolerance = 1e-3)
+})
+
 test_that("a simulated survey has the data's shape and comes from the fitted abundance and p", {
   set.seed(10)
   fit <- pk_fit_removal(pk_sim_removal(40, 3, n_fish = 50, p = 0.3), nsim = 0)

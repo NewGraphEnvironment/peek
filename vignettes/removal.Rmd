@@ -370,8 +370,9 @@ the sites whose own catch did not fall, and those that caught nothing.
 The last check, goodness of fit, compares the catch on each pass, summed over the sites, with
 what the fit expects. It simulates `r formals(pk_fit_removal)$nsim` surveys from the fit and fails
 when the real data fit worse than nearly all of them, a method called a **parametric bootstrap**.
-With two passes the model always matches the summed catch exactly, so the check is not run there,
-and its row says so.
+It is not run where the catch did not fall, at any number of passes, since the fit then has no
+abundance to simulate from; nor with two passes where the catch fell, since the model then matches
+the summed catch exactly. Its row says which.
 
 ## How close does it come?
 

@@ -2905,8 +2905,27 @@ mutations <- list(
     id = "rem-gof-two-passes", what = "the check run at two passes, where the fit matches the catch exactly",
     file = "R/pk_fit_removal.R",
     edits = list(c(
-      "  if (ncol(y) == 2) return(\"with two passes the model fits the catch on each pass exactly\")\n",
+      "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, the model fits the catch on each pass exactly\")\n",
       ""
+    )),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-gof-passes-first", what = "the passes read before the catch, so a two-pass catch that rose is told its fit is exact (#98)",
+    file = "R/pk_fit_removal.R",
+    edits = list(c(
+      paste0(
+        "  if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {\n",
+        "    return(\"the catch did not fall from pass to pass, so there is no fitted abundance to simulate from\")\n",
+        "  }\n",
+        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, the model fits the catch on each pass exactly\")\n"
+      ),
+      paste0(
+        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, the model fits the catch on each pass exactly\")\n",
+        "  if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {\n",
+        "    return(\"the catch did not fall from pass to pass, so there is no fitted abundance to simulate from\")\n",
+        "  }\n"
+      )
     )),
     tests = "pk_fit_removal"
   ),

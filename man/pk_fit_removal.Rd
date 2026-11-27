@@ -70,8 +70,10 @@ counts the sites whose catch did not fall and the sites that caught none.
 An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 interval: see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}. Every abundance is computed from \code{p}, so when \code{p} is
 flagged the \code{N} rows lose their intervals too. The goodness-of-fit check compares the
-catch on each pass, over all sites, with what the fit expects. With two passes the model
-fits that exactly, so the check is not run there, and its row says so.
+catch on each pass, over all sites, with what the fit expects. It is not run where the
+catch did not fall, at any number of passes, since there is then no fitted abundance to
+simulate from; nor with two passes where it fell, since the model then fits that catch
+exactly. Its row says which.
 }
 
 \examples{

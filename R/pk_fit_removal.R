@@ -47,8 +47,10 @@
 #' An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 #' interval: see [pk_diag_boundary()]. Every abundance is computed from `p`, so when `p` is
 #' flagged the `N` rows lose their intervals too. The goodness-of-fit check compares the
-#' catch on each pass, over all sites, with what the fit expects. With two passes the model
-#' fits that exactly, so the check is not run there, and its row says so.
+#' catch on each pass, over all sites, with what the fit expects. It is not run where the
+#' catch did not fall, at any number of passes, since there is then no fitted abundance to
+#' simulate from; nor with two passes where it fell, since the model then fits that catch
+#' exactly. Its row says which.
 #'
 #' @param y A sites x passes matrix of whole numbers: the fish caught on each pass at each
 #'   site. Every site needs a catch, 0 included, for every pass. Row names, if any, name the
@@ -281,17 +283,19 @@ gof_statistic.pk_removal <- function(fit, y, fitted) {
   removal_chisq(y, fitted$pi)
 }
 
-# With two passes the model has as many free numbers as the pooled catch, so it fits the catch
-# on each pass exactly and the statistic is rounding error. Where the catch did not fall, the
-# fit has its maximum at p = 0, and the abundance a simulated survey would be drawn from is
-# where the search stopped, not a fitted value.
+# Where the catch did not fall, the fit has its maximum at p = 0, and the abundance a simulated
+# survey would be drawn from is where the search stopped, not a fitted value: at any number of
+# passes, so this is read first (#98). With two passes and a catch that fell, the model has as
+# many free numbers as the pooled catch, so it fits the catch on each pass exactly and the
+# statistic is rounding error; where the catch rose or tied it fits equal catches on the two
+# passes, and matches neither.
 #' @export
 gof_skip.pk_removal <- function(fit) {
   y <- fit$data$y
-  if (ncol(y) == 2) return("with two passes the model fits the catch on each pass exactly")
   if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {
     return("the catch did not fall from pass to pass, so there is no fitted abundance to simulate from")
   }
+  if (ncol(y) == 2) return("with two passes, where the catch fell, the model fits the catch on each pass exactly")
   if (any(round(fit$fitted$N) > .Machine$integer.max)) {
     return("a fitted abundance is beyond the whole numbers a survey can be simulated with")
   }
