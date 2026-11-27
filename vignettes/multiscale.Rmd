@@ -257,7 +257,9 @@ cell <- function(cells, detection, sites) {
   out
 }
 top <- max(fl$facts$detection)
-top_kind <- function(sites) context_kinds[abs(context_kinds$site_detection - top) < 1e-9 & context_kinds$sites == sites, ]
+top_kind <- function(sites) {
+  context_kinds[abs(context_kinds$site_detection - top) < 1e-9 & context_kinds$sites == sites, ]
+}
 from_floor <- floor_grid$detection >= fl$choice$floor - 1e-9
 stopifnot(
   identical(fl$facts$detection, c(0.84, 0.87, 0.90, 0.93, 0.96)), identical(fl$facts$sites, c(35, 40, 60)),
@@ -1563,7 +1565,8 @@ stopifnot(
   identical(others$design, c("fewer", "rarer")), identical(others$samples, c(3L, 9L)),
   # each inside the conditions, near the floor on site detection
   all(others$detection >= rule[["detected"]]), all(others$detection < 0.95),
-  all(others$samples >= rule[["samples"]]), all(others$theta >= rule[["theta_low"]] & others$theta <= rule[["theta_high"]])
+  all(others$samples >= rule[["samples"]]),
+  all(others$theta >= rule[["theta_low"]] & others$theta <= rule[["theta_high"]])
 )
 ```
 
