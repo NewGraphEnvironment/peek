@@ -1,8 +1,8 @@
-bayesian_alignment_mutate 2026-11-27T03:15:41Z
-data-raw/bayesian_alignment_check.R md5 abf853be2501128686025db4fffceada; HEAD a7e8aa4eb10a0bf41f893f079ce7fad8382a3cde
+bayesian_alignment_mutate 2026-11-27T05:29:32Z
+data-raw/bayesian_alignment_check.R md5 1c204c5190e2506d11dfb2a017c8d9bf; HEAD a549977345117fee9dc3dcb3d6f6ea780e9d5353
 data-raw/bayesian_alignment_check-model.R md5 711f04e6e69329e730cf77b56676bbb9
 data-raw/pages_read.R md5 ae124521988689086f43be832ef6d948
-the working tree is NOT as committed: ?? data-raw/logs/bayesian_alignment/20261127_i92_bayesian_alignment_check.txt
+the working tree is NOT as committed: M data-raw/logs/bayesian_alignment/20261127_i92_bayesian_alignment_check.txt
 as expected | the clean fixture: exit 0; 0 FAIL; PASS
 as expected | a wrong page [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL line 5 mcelreath2020StatisticalRethinking p. 358: passage not on the page
@@ -150,7 +150,7 @@ as expected | a verdict about the books with no page [file]: exit 1; 1 FAIL; FAI
     FAIL The choices: se_delta is aligned and cites no page
 as expected | a verdict about the books whose only page is in a code span [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The choices: se_delta is aligned and cites no page
-as expected | the choices heading gone [file]: exit 1; 79 FAIL; FAILED: 79 problems
+as expected | the choices heading gone [file]: exit 1; 81 FAIL; FAILED: 81 problems
     FAIL no single section "## The choices": it is there 0 times
     FAIL The choices: no row for interval_wald_logit
 as expected | a count of mentions that is not the code's [script]: exit 1; 1 FAIL; FAILED: 1 problems
@@ -178,17 +178,23 @@ as expected | a model named that has no entry [script]: exit 1; 1 FAIL; FAILED: 
     FAIL the model nomodel is in `models` and has no entry in `reviews`
 as expected | a model whose file is not there [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the model occupancy has no file at <tmp>/no_such_file.md
-as expected | an entry that the list of models does not name [script]: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | an entry that the list of models does not name [script]: exit 1; 2 FAIL; FAILED: 2 problems
     FAIL the entry multiscale of `reviews` is not in `models`, so no run reads it
+    FAIL the entry removal of `reviews` is not in `models`, so no run reads it
 as expected | a model with no small fit to ask [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the model occupancy has no entry in `tiny_fit`, so the names of its checks were not read
 as expected | a small fit that fails [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the small fit of occupancy failed, so the names of its checks were not read
-as expected | the second model's own file: exit 0; 0 FAIL; PASS
-as expected | a pin of the second model's quotes that is not its file's [script]: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | multiscale's own file: exit 0; 0 FAIL; PASS
+as expected | a pin of multiscale's quotes that is not its file's [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL 4 quotes checked where 5 are expected: a quote left the checked form, or one was added without changing `n_quotes`
-as expected | a pin of the second model's page citations that is not its file's [script]: exit 1; 1 FAIL; FAILED: 1 problems
+as expected | a pin of multiscale's page citations that is not its file's [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL 59 page citations read where 60 are expected: a citation is written in a form the check does not read, or one was added or removed without changing `n_pages`
+as expected | removal's own file: exit 0; 0 FAIL; PASS
+as expected | a pin of removal's quotes that is not its file's [script]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL 4 quotes checked where 5 are expected: a quote left the checked form, or one was added without changing `n_quotes`
+as expected | a pin of removal's page citations that is not its file's [script]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL 68 page citations read where 69 are expected: a citation is written in a form the check does not read, or one was added or removed without changing `n_pages`
 as expected | a setting of the second model that no row owns [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the code has the setting pk_sim_multiscale(missing) (0) and no row owns it
 as expected | a setting owned by a row the pattern's file does not have [script]: exit 1; 1 FAIL; FAILED: 1 problems
@@ -259,4 +265,4 @@ as expected | code that will not load [code]: exit 1; 27 FAIL; FAILED: 27 proble
 failures the check can report: 68 (64 `bad()` calls and 4 reasons a quote fails); 66 seen red in a case
     not seen red: "no page's running head gave a chapter, so no chapter named in a citation was held" (cannot be planted: both books' running heads give a chapter on nearly every page)
     not seen red: "the number ... could not be read" (cannot be planted: the pattern that finds a number only matches text R reads as a number)
-116 defects, 116 failed as expected; ALL AS EXPECTED
+118 defects, 118 failed as expected; ALL AS EXPECTED
