@@ -80,6 +80,11 @@ state <- function(design, which) {
 # The code and what it prints keep decimals (0.6 is 60%).
 pct <- function(x, digits = 0) sprintf(paste0("%.", digits, "f%%"), 100 * x)
 pcts <- function(x) paste(pct(x), collapse = ", ")
+# the range of occupancy the conditions allow, said as it is: one value where both ends are one
+psi_range <- function() {
+  if (rule[["psi_low"]] == rule[["psi_high"]]) pct(rule[["psi_low"]]) else
+    paste(pct(rule[["psi_low"]]), "to", pct(rule[["psi_high"]]))
+}
 # several things in a sentence: "a, b and c"
 and <- function(x) if (length(x) < 2) paste(x) else paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
 # The tables describe each survey in the reader's words, around numbers read from the design
@@ -91,7 +96,7 @@ say <- function(x) paste(format(x, trim = TRUE, big.mark = ","), collapse = ", "
 stopifnot(
   identical(names(f), names(labels)),
   identical(names(rule), c("sites", "psi_low", "psi_high", "theta_low", "theta_high", "detected", "sample_detected",
-                           "resampled"))
+                           "samples", "resampled"))
 )
 # the three quantities, in the words the article uses for them
 quantity <- c(psi = "Occupancy", theta = "DNA in a sample", p = "Detection in a replicate")
@@ -140,9 +145,9 @@ stopifnot(
   low_psi$bias > 0.02, flag("low_p") > 0.1, flag("low_p") < 0.4,
   # "surveys that pass the checks and still run high": occupancy among the fits with no failed check
   low_psi$bias_rest > 0.02, pct(low_psi$truth) != pct(low_psi$mean),
-  # the range as the answer gives it: half the sites sampled twice, and a higher floor for a site's
-  # detection than for a sample's
-  rule[["resampled"]] == 0.5, rule[["detected"]] > rule[["sample_detected"]],
+  # the conditions as the answer gives them: half the sites with three samples or more, and a
+  # higher floor for a site's detection than for a sample's
+  rule[["resampled"]] == 0.5, rule[["samples"]] == 3, rule[["detected"]] > rule[["sample_detected"]],
   # the fourth of the other surveys tried misses a condition and meets the bars (how narrowly
   # is held where its row is described, under "Where does it break?")
   all(s$meets_bar[s$design == "long_weak"]), b$states$meets_rule[b$states$design == "long_weak"],
@@ -182,6 +187,12 @@ spread <- function(k) k$q95 - k$q05
 # a larger survey of the mixed shape, and every survey at the floor the conditions first had
 larger <- list(most = kind("3/1", 0.6, 30, sites = 100), few = kind("3/1", 0.3, 30, sites = 100))
 first_floor <- 0.8
+# what the conditions first had beside that floor: two samples a site counted, and occupancy to 70%
+first_samples <- 2
+first_psi_high <- 0.7
+# every kind of the measurement inside the conditions as they now stand, and the room the closest has
+inside_rule <- sb$kinds[sb$kinds$in_rule, ]
+n_inside <- nrow(inside_rule)
 at_first <- tab_kinds[tab_kinds$site_detection >= first_floor & tab_kinds$site_detection < first_floor + 0.02, ]
 stopifnot(
   identical(sb$bar, b$bar), identical(sb$rule, b$rule), all(sb$kinds$n == sb$built$reps), all(sb$kinds$errors == 0),
@@ -231,52 +242,98 @@ stopifnot(
   !few$some$meets, !larger$few$meets
 )
 
-# The grid the floor was chosen on, and the same grid with three samples a site: a site
-# detection from 84% to 96% at 35, 40 and 60 sites, each cell a kind of survey with its verdict
-# and margin. The rule, written before the grid was run: the floor is the lowest value at which
-# every cell at it and above is inside (it meets the bars with a margin of 2 or more) with two
-# samples a site; where none is, the grid's highest value.
+# The grid the floor was chosen on: a site detection from 84% to 96% at 35, 40 and 60 sites, with
+# three samples at every site and with two, each cell a kind of survey with its verdict and
+# margin. The rule, written before the grid was run: the floor is the lowest value at which every
+# cell at it and above is inside (it meets the bars with a margin of 2 or more); where none is,
+# the grid's highest value. It is read on three samples a site, with two beside it.
 fl <- sb$floor
 floor_grid <- fl$choice$cells
 floor_context <- fl$context$cells
-grid_kinds <- sb$kinds[sb$kinds$line == "grid", ]
+context_kinds <- sb$kinds[sb$kinds$line == "context", ]
 cell <- function(cells, detection, sites) {
   out <- cells[abs(cells$detection - detection) < 1e-9 & cells$sites == sites, ]
   stopifnot(nrow(out) == 1)
   out
 }
 top <- max(fl$facts$detection)
-top_kind <- function(sites) grid_kinds[abs(grid_kinds$site_detection - top) < 1e-9 & grid_kinds$sites == sites, ]
+top_kind <- function(sites) context_kinds[abs(context_kinds$site_detection - top) < 1e-9 & context_kinds$sites == sites, ]
+from_floor <- floor_grid$detection >= fl$choice$floor - 1e-9
 stopifnot(
   identical(fl$facts$detection, c(0.84, 0.87, 0.90, 0.93, 0.96)), identical(fl$facts$sites, c(35, 40, 60)),
-  fl$facts$samples == 2, fl$facts$context == 3, fl$facts$margin == 2, nrow(floor_grid) == 15, nrow(floor_context) == 15,
+  fl$facts$samples == 3, fl$facts$context == 2, fl$facts$margin == 2, nrow(floor_grid) == 15, nrow(floor_context) == 15,
   identical(floor_grid$inside, floor_grid$meets & floor_grid$margin >= 2),
   identical(floor_context$inside, floor_context$meets & floor_context$margin >= 2),
-  # the floor is the rule's answer, and it came by the fallback: with two samples a site no
-  # value has every cell at it and above inside
-  rule[["detected"]] == fl$choice$floor, !fl$choice$qualified, fl$choice$floor == top, fl$facts$fallback == top,
-  # with two samples a site, at the floor: 35 sites miss, 40 meet narrowly, 60 meet with room
-  !cell(floor_grid, top, 35)$meets, cell(floor_grid, top, 35)$margin < -2,
-  cell(floor_grid, top, 40)$meets, cell(floor_grid, top, 40)$margin < 2, cell(floor_grid, top, 60)$inside,
-  # and below it no survey of 35 or 40 sites meets the bars
-  !any(floor_grid$meets[floor_grid$detection < top & floor_grid$sites < 60]),
-  # below the floor what is nearest its line is the site state, in every kind, and occupancy
-  # runs high in every kind
-  all(grid_kinds$nearest[grid_kinds$site_detection < top - 1e-9] %in% c("site_bias", "site_calibration")),
-  all(grid_kinds$bias[grid_kinds$site_detection < top - 1e-9] > 0),
-  all(grid_kinds$site_bias[grid_kinds$site_detection < top - 1e-9] > 0),
-  # what is nearest its line at the floor is a coverage, and theta is stuck at its edge in some fits
-  all(grid_kinds$nearest[abs(grid_kinds$site_detection - top) < 1e-9] == "sample_coverage"),
+  # the floor is the rule's answer on three samples a site, and it qualified: every cell from
+  # there up is inside, by 3 errors or more, and under it no survey of 35 or 40 sites meets
+  rule[["detected"]] == fl$choice$floor, fl$choice$qualified, abs(fl$choice$floor - 0.93) < 1e-9,
+  rule[["samples"]] == fl$facts$samples, all(floor_grid$inside[from_floor]), min(floor_grid$margin[from_floor]) > 3,
+  !any(floor_grid$meets[!from_floor & floor_grid$sites < 60]),
+  # with two samples a site no value qualifies: at the grid's top, 35 sites miss, 40 meet
+  # narrowly and 60 meet with room, and below it no survey of 35 or 40 sites meets
+  !fl$context$qualified, fl$context$floor == top, fl$facts$fallback == top,
+  !cell(floor_context, top, 35)$meets, cell(floor_context, top, 35)$margin < -2,
+  cell(floor_context, top, 40)$meets, cell(floor_context, top, 40)$margin < 2, cell(floor_context, top, 60)$inside,
+  !any(floor_context$meets[floor_context$detection < top & floor_context$sites < 60]),
+  # with two samples, below the top what is nearest its line is the site state, in every kind,
+  # and occupancy runs high in every kind
+  all(context_kinds$nearest[context_kinds$site_detection < top - 1e-9] %in% c("site_bias", "site_calibration")),
+  all(context_kinds$bias[context_kinds$site_detection < top - 1e-9] > 0),
+  all(context_kinds$site_bias[context_kinds$site_detection < top - 1e-9] > 0),
+  # at the top what is nearest its line is a coverage, and theta is stuck at its edge in some fits
+  all(context_kinds$nearest[abs(context_kinds$site_detection - top) < 1e-9] == "sample_coverage"),
   nrow(top_kind(35)) == 1, top_kind(35)$theta > 0.85, top_kind(35)$theta < 0.86,
   top_kind(35)$flagged > 0.06, top_kind(40)$flagged > 0.05, top_kind(35)$theta_coverage < b$bar[["coverage"]],
   top_kind(35)$sample_coverage < b$bar[["coverage"]], nrow(top_kind(40)) == 1,
   top_kind(40)$theta_coverage >= b$bar[["coverage"]], top_kind(40)$theta_coverage < 0.91,
-  pct(top_kind(35)$theta) == "85%",
-  # with three samples a site the same rule reads 93%: every cell from there up is inside, and
-  # under it no survey of 35 or 40 sites meets the bars
-  fl$context$qualified, abs(fl$context$floor - 0.93) < 1e-9,
-  all(floor_context$inside[floor_context$detection >= 0.93 - 1e-9]),
-  !any(floor_context$meets[floor_context$detection < 0.93 - 1e-9 & floor_context$sites < 60])
+  pct(top_kind(35)$theta) == "85%"
+)
+
+# How many of the sites need three samples: the weakest surveys "half the sites" allows, three
+# samples at half the sites (rounded up) and two or one at the rest, theta set so that a site
+# that holds the species gives a positive at the floor or 96% of the time, on average over the
+# sites. The rule, written before they were run: "half" stands only if every one is inside.
+fm <- sb$form
+form_cells <- fm$choice$cells
+form_kinds <- sb$kinds[sb$kinds$line == "form", ]
+stopifnot(
+  identical(fm$facts$detection, c(0.93, 0.96)), identical(fm$facts$sites, c(35, 40, 60)),
+  identical(fm$facts$rest, c(2, 1)), identical(fm$facts$p, c(0.6, 0.9)), fm$facts$samples == 3,
+  fm$facts$share == 0.5, nrow(form_cells) == 9, nrow(form_kinds) == 9,
+  identical(form_cells$inside, form_cells$meets & form_cells$margin >= 2),
+  # every cell inside, so the wording is half, and it is the conditions'
+  fm$choice$qualified, all(form_cells$inside), fm$choice$share == rule[["resampled"]], min(form_cells$margin) > 4,
+  # one sample at the rest is measured at the floor alone, with replicates that show the DNA 90% of the time
+  identical(form_cells$detection[form_cells$rest == 1], rep(0.93, 3)),
+  all(form_kinds$p[form_kinds$samples == "3/1"] == 0.9), all(form_kinds$several == ceiling(form_kinds$sites / 2)),
+  # and every survey measured inside the conditions meets the bars, the closest with room
+  all(inside_rule$meets), min(inside_rule$margin) > 3, n_inside == 31
+)
+
+# Over what occupancy: a species at 30% to 70% of sites, with three and with five samples at
+# every site, at the floor, at 35, 40 and 60 sites. The rule, written before they were run: each
+# end is the farthest share from 50% at which every survey at it and between is inside; where
+# the next share beyond 50% misses, that end stays at 50%.
+psr <- sb$range
+range_cells <- psr$choice$cells
+range_kinds <- sb$kinds[sb$kinds$line == "range", ]
+next_psi <- min(psr$facts$psi[psr$facts$psi > rule[["psi_high"]]])
+at_next <- range_cells[abs(range_cells$psi - next_psi) < 1e-9, ]
+missed_next <- range_kinds[abs(range_kinds$psi - next_psi) < 1e-9 & !range_kinds$meets, ]
+stopifnot(
+  identical(psr$facts$psi, c(0.3, 0.4, 0.5, 0.6, 0.7)), identical(psr$facts$samples, c(3, 5)),
+  identical(psr$facts$sites, c(35, 40, 60)), psr$facts$detection == rule[["detected"]], nrow(range_cells) == 30,
+  identical(range_cells$inside, range_cells$meets & range_cells$margin >= 2),
+  # the conditions' range is the rule's answer: the low end the grid's own, the high end held at 50%
+  rule[["psi_low"]] == psr$choice$psi_low, rule[["psi_high"]] == psr$choice$psi_high,
+  psr$choice$psi_low == min(psr$facts$psi), psr$choice$psi_high == psr$facts$centre, !psr$choice$qualified,
+  all(range_cells$inside[range_cells$psi <= psr$facts$centre]),
+  # at the next share three surveys miss, each on the answer to "was it here?", and it runs high
+  sum(!at_next$meets) == 3, nrow(missed_next) == 3, all(missed_next$nearest == "site_bias"),
+  all(missed_next$site_bias > b$bar[["bias"]]), all(missed_next$margin < 0),
+  # every survey at 70% that misses does so on the same answer, its bias or its calibration
+  all(range_kinds$nearest[range_kinds$psi == max(psr$facts$psi) & !range_kinds$meets] %in%
+        c("site_bias", "site_calibration"))
 )
 ```
 
@@ -286,9 +343,9 @@ The answer depends on the survey:
 
 - **On the `r number_words[length(unique(std$design))]` kinds of survey the model was held to,
   the estimates are right on average.** Each meets a set of **conditions** on the survey,
-  all but one of them fixed before any result was seen: at least `r say(rule[["sites"]])` sites, at least half of
-  them sampled twice or more; a species at `r pct(rule[["psi_low"]])` to
-  `r pct(rule[["psi_high"]])` of sites, with its DNA in `r pct(rule[["theta_low"]])` to
+  all but three of them fixed before any result was seen: at least `r say(rule[["sites"]])` sites, at least half
+  of them with `r number_words[rule[["samples"]]]` or more samples; a species at `r psi_range()` of
+  sites, with its DNA in `r pct(rule[["theta_low"]])` to
   `r pct(rule[["theta_high"]])` of the samples taken where it is; enough replicates that a
   sample carrying the DNA shows it at least `r pct(rule[["sample_detected"]])` of the time;
   and enough samples that a site holding the species gives a positive at least
@@ -297,16 +354,19 @@ The answer depends on the survey:
   in the figure below, averages `r pct(widest$mean, 1)` where the truth is
   `r pct(widest$truth, 1)`. The intervals, built to hold the truth in 95% of surveys, hold it
   in `r pct(cover_lo)` to `r pct(cover_hi)`.
-- **One condition was set by measurement.** The
+- **Three conditions were set by measurement.** The
   `r number_words[length(unique(std$design))]` kinds passed two tests, called the **bars**
   here: the average estimate close enough to the truth, and the interval holding the truth
   often enough. "How close does it come?" gives both as numbers. The conditions first asked
-  that a site holding the species give a positive `r pct(first_floor)` of the time. Surveys
-  simulated there missed the bars, so that floor was raised to `r pct(rule[["detected"]])`,
-  by a rule written before the surveys that set it were run. With three samples a site, every
-  survey measured from `r pct(fl$context$floor)` up meets the bars. With two, a survey of 35
-  sites at `r pct(rule[["detected"]])` still misses them. "How many samples does a site
-  need?" has those.
+  that a site holding the species give a positive `r pct(first_floor)` of the time, with
+  `r number_words[first_samples]` samples at half the sites, and allowed a species at up to
+  `r pct(first_psi_high)` of sites. Surveys simulated at that floor missed the bars, so each of
+  the three was set by a rule written before the surveys that set it were run: the floor is
+  now `r pct(rule[["detected"]])`, with `r number_words[rule[["samples"]]]` samples at half the
+  sites or more, and occupancy stops at `r pct(rule[["psi_high"]])`, since some surveys at
+  `r pct(next_psi)` missed. In the measurement those rules read, all `r n_inside` kinds of survey
+  inside the conditions meet the bars, the closest with room. "How many samples does a site need?" has
+  those.
 - **The other surveys tried show three ways it goes wrong.** With too few samples at a site:
   with one, occupancy and DNA in a sample cannot be told apart, and with two where few samples
   carry the DNA the estimates of occupancy average `r pct(few$two$mean)` where the truth is
@@ -742,17 +802,20 @@ stopifnot(ex_wide == 0.5, ex_low == 0.4, ex_low - b$bar[["bias"]] > 0)
 ```
 
 The conditions in the answer above are a rule about the survey, set before any result was
-seen but for one number, the last:
+seen but for three of its numbers:
 
-- at least `r say(rule[["sites"]])` sites, at least half of them sampled twice or more;
-- a species at `r pct(rule[["psi_low"]])` to `r pct(rule[["psi_high"]])` of sites, with its DNA
-  in `r pct(rule[["theta_low"]])` to `r pct(rule[["theta_high"]])` of the samples taken where
-  it is;
+- at least `r say(rule[["sites"]])` sites, at least half of them with
+  `r number_words[rule[["samples"]]]` or more samples;
+- a species at `r psi_range()` of sites, with its DNA in `r pct(rule[["theta_low"]])` to
+  `r pct(rule[["theta_high"]])` of the samples taken where it is;
 - enough replicates that a sample carrying the DNA shows it at least
   `r pct(rule[["sample_detected"]])` of the time, and enough samples that a site holding the
-  species gives a positive at least `r pct(rule[["detected"]])` of the time. That last floor
-  is the one condition not set in advance: it was `r pct(first_floor)`, and "How many samples
-  does a site need?" says how it came to be `r pct(rule[["detected"]])`.
+  species gives a positive at least `r pct(rule[["detected"]])` of the time.
+
+The floor on that last chance, the `r number_words[rule[["samples"]]]` samples and how many
+sites need them, and the upper end of occupancy were not set in advance: they were
+`r pct(first_floor)`, `r number_words[first_samples]` and `r pct(first_psi_high)`, and "How many
+samples does a site need?" says how each came to be what it is.
 
 Those chances are 100% less the chance of missing every time. With a replicate that shows the
 DNA 60% of the time, each replicate misses it 40% of the time, three replicates all miss it
@@ -1114,9 +1177,8 @@ species gives a positive `r and(pct(fl$facts$detection))` of the time, at
 `r and(fl$facts$sites)` sites, with `r number_words[fl$facts$samples]` samples at every site and with
 `r number_words[fl$facts$context]`. In each, the share of samples that carry the DNA is the one
 that gives that chance of a positive. The rule was written before the grid was run: the floor
-is the lowest such chance at which every survey with `r number_words[fl$facts$samples]` samples a
-site, at that value and at every higher one, meets the bars with room, and the grid's highest
-value if none does. "With room" means not narrowly.
+is the lowest such chance at which every survey, at that value and at every higher one, meets
+the bars with room, and the grid's highest value if none does. "With room" means not narrowly.
 
 ```{r table-grid, echo = FALSE}
 verdict <- function(cells) ifelse(cells$inside, "yes", ifelse(cells$meets, "yes, narrowly", "no"))
@@ -1148,30 +1210,98 @@ knitr::kable(
 )
 ```
 
-With `r number_words[fl$facts$samples]` samples a site no value of the grid qualified, so the
-floor is the grid's highest, `r pct(rule[["detected"]])`. At that floor a survey of 35 sites
-still misses the bars, and one of 40 meets them narrowly. The cause is not the one below the
-floor, where occupancy and the answer to "was it here?" run high. Two samples reach
-`r pct(rule[["detected"]])` only where `r pct(top_kind(35)$theta)` of samples carry the DNA,
-near the top of what that share can be. A fit whose estimate of it comes back stuck at the
-edge of its range fails the `boundary` check and reports no interval for it, and an interval
-that is not there cannot hold the truth. Here `r pct(top_kind(35)$flagged)` of the fits of 35
-sites and `r pct(top_kind(40)$flagged)` of 40 fail a check, and the interval for DNA in a
-sample holds the truth in `r pct(top_kind(35)$theta_coverage, 1)` and
-`r pct(top_kind(40)$theta_coverage, 1)` of surveys, against the bar's
-`r pct(b$bar[["coverage"]])`.
+With `r number_words[fl$facts$samples]` samples a site the rule puts the floor at
+`r pct(fl$choice$floor)`: every survey from there up meets the bars with room, and under it no
+survey of 35 or 40 sites meets them. That is the floor the conditions now have, with
+`r number_words[fl$facts$samples]` samples counted. Which number of samples the rule is read on
+was chosen after both columns had been seen, so that choice was made on results; the next rule,
+written before its surveys were run, tests it.
 
-With `r number_words[fl$facts$context]` samples a site the same rule would have put the floor
-at `r pct(fl$context$floor)`: every survey from there up meets the bars with room. The
-conditions keep one floor for any number of samples, and the rule read the surveys with
-`r number_words[fl$facts$samples]`, so the floor is `r pct(rule[["detected"]])`.
+With `r number_words[fl$facts$context]` samples a site no value of the grid qualifies. At its
+highest, `r pct(top)`, a survey of 35 sites still misses the bars, and one of 40 meets them
+narrowly. The cause is not the one lower down, where occupancy and the answer to "was it here?"
+run high. Two samples reach `r pct(top)` only where `r pct(top_kind(35)$theta)` of samples carry
+the DNA, near the top of what that share can be. A fit whose estimate of it comes back stuck at
+the edge of its range fails the `boundary` check and reports no interval for it, and an interval
+that is not there cannot hold the truth. Here `r pct(top_kind(35)$flagged)` of the fits of 35
+sites and `r pct(top_kind(40)$flagged)` of 40 fail a check, and the interval for DNA in a sample
+holds the truth in `r pct(top_kind(35)$theta_coverage, 1)` and
+`r pct(top_kind(40)$theta_coverage, 1)` of surveys, against the bar's `r pct(b$bar[["coverage"]])`.
+
+**How many of the sites need `r number_words[fm$facts$samples]` samples?** The conditions ask for
+at least half. Whether half is enough was settled by a rule written before its surveys were run:
+the weakest surveys "half" allows must all meet the bars with room, or the conditions would ask
+for `r number_words[fm$facts$samples]` samples at every site. Those surveys have
+`r number_words[fm$facts$samples]` samples at half the sites, rounded up, and fewer at the rest,
+with the share of samples that carry the DNA set so that, on average over all the sites, a site
+that holds the species gives a positive `r pct(fm$facts$detection[1])` or
+`r pct(fm$facts$detection[2])` of the time. With one
+sample at the rest, replicates that show the DNA `r pct(fm$facts$p[1])` of the time reach the
+floor only with DNA in more samples than the conditions allow, so that row has replicates that
+show it `r pct(fm$facts$p[2])` of the time, and is at the floor alone.
+
+```{r table-form, echo = FALSE}
+form_wide <- data.frame(
+  rest = sprintf("%s at the rest, replicates %s", ifelse(form_kinds$samples == "3/2", "2 samples", "1 sample"),
+                 pct(form_kinds$p)),
+  detection = pct(form_cells$detection), sites = form_cells$sites, verdict = verdict(form_cells)
+)
+form_tab <- stats::reshape(form_wide, idvar = c("rest", "detection"), timevar = "sites", direction = "wide")
+knitr::kable(
+  form_tab, row.names = FALSE,
+  col.names = c("At the other sites", "A site that holds the species gives a positive",
+                paste0(fm$facts$sites, " sites")),
+  align = "llccc",
+  caption = paste0(
+    "Whether a survey meets the bars where ", number_words[fm$facts$samples], " samples are taken at half the ",
+    "sites and fewer at the rest. Every survey has ", shared$replicates, " replicates of each sample and a ",
+    "species at ", pct(shared$psi), " of sites, and was simulated ", format(sb$built$reps, big.mark = ","), " times."
+  )
+)
+```
+
+All `r nrow(form_cells)` meet the bars with room, so the conditions keep "at least half".
+
+**Over what occupancy?** Every survey so far has a species at `r pct(shared$psi)` of sites,
+and the conditions first allowed `r pct(rule[["psi_low"]])` to `r pct(first_psi_high)`. A rule
+written before its surveys were run walked out from `r pct(psr$facts$centre)`: surveys at the floor,
+with `r and(number_words[psr$facts$samples])` samples at every site and a species at
+`r and(pct(psr$facts$psi))` of sites, and each end of the range the farthest share at which every
+survey at it, and at every share between it and `r pct(psr$facts$centre)`, meets the bars with room.
+
+```{r table-range, echo = FALSE}
+range_wide <- data.frame(
+  psi = pct(range_cells$psi), key = paste0(range_cells$samples, " samples, ", range_cells$sites, " sites"),
+  verdict = verdict(range_cells)
+)
+range_tab <- stats::reshape(range_wide, idvar = "psi", timevar = "key", direction = "wide")
+knitr::kable(
+  range_tab, row.names = FALSE,
+  col.names = c("Sites that hold the species", sub("^verdict[.]", "", names(range_tab)[-1])),
+  align = "rcccccc",
+  caption = paste0(
+    "Whether a survey meets the bars, by the share of sites that hold the species, the samples at every site and ",
+    "the number of sites, at a site detection of ", pct(psr$facts$detection), ". Every survey has ",
+    shared$replicates, " replicates of each sample that show the DNA ", pct(shared$p), " of the time, and was ",
+    "simulated ", format(sb$built$reps, big.mark = ","), " times."
+  )
+)
+```
+
+From `r pct(psr$choice$psi_low)` to `r pct(psr$facts$centre)` every survey meets the bars with
+room. At `r pct(next_psi)`, `r number_words[sum(!at_next$meets)]` surveys miss, and each misses on the answer
+to "was it here?": at the sites with no positive, the fit's chance that the species is there anyway runs
+high, by more than the bar's `r bar_pts` percentage points, as it did below the first floor. That
+chance grows with occupancy, and so does how far it runs high. So the upper end of the range
+stays at `r pct(rule[["psi_high"]])`, and the conditions allow a species at `r psi_range()` of
+sites.
 
 Extra samples at only some of the sites help, but at this size not enough. With three samples
 at `r several` of the `r samples_sites` sites and one at the rest, the sites with three show
 how often a sample misses, and the fit uses that at the sites with one. So occupancy can be
 told apart from DNA in a sample, which one sample at every site does not allow. But this
-survey misses two of the conditions, and it misses the bars too. Fewer than half its sites are
-sampled twice, and where most samples carry the DNA its samples give a site that holds the
+survey misses two of the conditions, and it misses the bars too. Fewer than half its sites have
+three samples, and where most samples carry the DNA its samples give a site that holds the
 species a positive only `r pct(most$some$site_detection)` of the time. Its estimates of
 occupancy there average
 `r pct(most$some$mean, 1)` where the truth is `r pct(shared$psi)`: about as far off as two
@@ -1252,11 +1382,16 @@ knitr::kable(
 
 ```{r shared-guards, include = FALSE}
 # Sites in pairs on one stream, measured by data-raw/multiscale_shared.R through the same
-# harness: 40 pairs, each an upper and a lower site, with the values of the balanced survey.
-# Five kinds give the two sites of a pair states that agree more and more often; three, with
-# independent states, carry DNA from the upper site into the lower site's samples.
+# harness: 40 pairs, each an upper and a lower site, on three designs: the balanced survey's
+# samples and DNA in a sample, and two named before they were run. On each, five kinds give the
+# two sites of a pair states that agree more and more often; three, with independent states,
+# carry DNA from the upper site into the lower site's samples. The section's figure and table are
+# the balanced design's; the other two are said in a paragraph.
 sh <- readRDS(system.file("vignette-data", "shared_multiscale.rds", package = "peek"))
-shk <- sh$kinds
+shk_all <- sh$kinds
+designs <- sh$facts$designs
+bal <- designs[designs$design == "balanced", ]
+shk <- shk_all[shk_all$design == "balanced", ]
 paired <- shk[shk$carry == 0, ]
 carried <- shk[shk$carry > 0, ]
 alone <- paired[paired$correlation == 0, ]
@@ -1269,17 +1404,18 @@ too_narrow <- same$psi_sd / same$psi_se
 little <- 0.03
 little_pts <- round(100 * little)
 stopifnot(
-  identical(sh$bar, b$bar), identical(sh$rule, b$rule), all(shk$n == sh$built$reps), all(shk$errors == 0),
+  identical(sh$bar, b$bar), identical(sh$rule, b$rule), all(shk_all$n == sh$built$reps), all(shk_all$errors == 0),
+  identical(designs$design, c("balanced", "fewer", "rarer")), nrow(bal) == 1,
   identical(paired$correlation, c(0, 0.25, 0.5, 0.75, 1)), identical(carried$carry, c(0.25, 0.5, 1)),
   all(carried$correlation == 0), nrow(alone) == 1, nrow(half) == 1, nrow(same) == 1,
   # the survey every kind varies is the balanced one at twice its sites, and it meets the bars
-  2 * sh$facts$pairs == 2 * f$balanced$sites, sh$facts$samples == f$balanced$samples,
+  2 * sh$facts$pairs == 2 * f$balanced$sites, bal$samples == f$balanced$samples,
   sh$facts$replicates == f$balanced$replicates, sh$facts$psi == f$balanced$psi,
-  sh$facts$theta == f$balanced$theta, sh$facts$p == f$balanced$p, alone$meets, alone$margin > 2,
+  bal$theta == f$balanced$theta, sh$facts$p == f$balanced$p, alone$meets, alone$margin > 2,
   # what was drawn is what each kind names
   all(abs(shk$pair_correlation - shk$correlation) < 0.01), all(abs(shk$carried - shk$carry) < 0.01),
   # "at a half": one kind carries a half, and the samples there held DNA as often as that gives
-  0.5 %in% carried$carry, all(abs(carried$held_lower_carried - carried$carry * sh$facts$theta) < 0.005),
+  0.5 %in% carried$carry, all(abs(carried$held_lower_carried - carried$carry * bal$theta) < 0.005),
   # pairs that agree: the estimates stay where they were, at every correlation
   all(abs(paired$psi_bias) < 0.005), all(abs(paired$theta_bias) < 0.005), all(abs(paired$p_bias) < 0.005),
   # the coverage of occupancy's interval falls as they agree more, from the level it is built for
@@ -1291,7 +1427,7 @@ stopifnot(
   abs(alone$psi_sd / alone$psi_se - 1) < 0.02, too_narrow > 1.38, too_narrow < 1.44,
   # the other two estimates and both states keep their coverage, and no fit fails a check
   all(paired$theta_coverage > 0.94), all(paired$p_coverage > 0.94), all(paired$site_coverage > 0.93),
-  all(paired$sample_coverage > 0.93), all(shk$flagged == 0), all(paired$states_meet),
+  all(paired$sample_coverage > 0.93), all(shk_all$flagged == 0), all(paired$states_meet),
   # "little changed": the coverage of the other two estimates and of both states within
   # `little` of the control's at every correlation, and their biases as small as the control's
   all(abs(paired$theta_coverage - alone$theta_coverage) < little),
@@ -1300,7 +1436,7 @@ stopifnot(
   all(abs(paired$sample_coverage - alone$sample_coverage) < little),
   all(abs(paired$site_bias) < 0.005), all(abs(paired$sample_bias) < 0.005),
   # carried DNA moves DNA in a sample either way from the share a site's own DNA gives
-  min(carried$theta_mean) < sh$facts$theta, max(carried$theta_mean) > sh$facts$theta,
+  min(carried$theta_mean) < bal$theta, max(carried$theta_mean) > bal$theta,
   # carried DNA: occupancy runs high against the share of sites that hold the species, more
   # the more is carried, and some sites with a positive do not hold it
   all(diff(carried$psi_mean) > 0), all(carried$psi_mean - sh$facts$psi > 0.06),
@@ -1361,8 +1497,8 @@ averages stay where they were, and their intervals hold the truth within
 
 **DNA carried downstream.** Here the two sites of a pair hold the species independently, but
 water carries DNA from an upper site that holds it into the lower site's samples. The amount
-carried is given as a share of the `r pct(sh$facts$theta)` of samples a site's own DNA is in:
-at a half, `r pct(0.5 * sh$facts$theta)` of the samples at a lower site without the species,
+carried is given as a share of the `r pct(bal$theta)` of samples a site's own DNA is in:
+at a half, `r pct(0.5 * bal$theta)` of the samples at a lower site without the species,
 below an upper site with it, carry DNA.
 
 ```{r table-carried, echo = FALSE}
@@ -1380,7 +1516,7 @@ knitr::kable(
   caption = paste0(
     "Surveys of ", sh$facts$pairs, " pairs of sites where water carries DNA from the upper site into the lower ",
     "site's samples. Each estimate is held against where the species is: it is at ", pct(sh$facts$psi),
-    " of sites, and a site that holds it puts its DNA in ", pct(sh$facts$theta),
+    " of sites, and a site that holds it puts its DNA in ", pct(bal$theta),
     " of the samples taken there, before any that is carried in."
   )
 )
@@ -1393,7 +1529,56 @@ at a lower site is read as the species at that site, so occupancy runs high, by
 `r pct(min(carried$false_presence), 1)` to `r pct(max(carried$false_presence), 1)` of the sites
 with a positive did not hold the species. DNA in a sample moves too, either way: it averages
 `r pct(min(carried$theta_mean), 1)` to `r pct(max(carried$theta_mean), 1)` where a site's own
-DNA is in `r pct(sh$facts$theta)` of its samples.
+DNA is in `r pct(bal$theta)` of its samples.
+
+```{r shared-designs-guards, include = FALSE}
+# the two other designs, each inside the conditions: what the balanced design shows, they show
+others <- designs[designs$design != "balanced", ]
+on <- function(design, correlation = NULL, carry = NULL) {
+  k <- shk_all[shk_all$design == design, ]
+  if (!is.null(correlation)) k <- k[k$carry == 0 & k$correlation == correlation, ]
+  if (!is.null(carry)) k <- k[k$carry > 0, ]
+  k
+}
+shows_d <- 1 - (1 - sh$facts$p)^sh$facts$replicates
+others$detection <- 1 - (1 - others$theta * shows_d)^others$samples
+for (d in others$design) {
+  paired_d <- shk_all[shk_all$design == d & shk_all$carry == 0, ]
+  carried_d <- on(d, carry = TRUE)
+  stopifnot(
+    nrow(paired_d) == 5, nrow(carried_d) == 3, on(d, 0)$meets, on(d, 0)$margin > 2,
+    all(abs(paired_d$psi_bias) < 0.006), all(diff(paired_d$psi_coverage) < 0),
+    # at a correlation of 0.5 each meets the bar narrowly, and from 0.75 on it misses
+    on(d, 0.5)$meets, on(d, 0.5)$margin < 2, on(d, 0.5)$nearest == "psi_coverage",
+    !any(paired_d$meets[paired_d$correlation >= 0.75]),
+    on(d, 1)$psi_sd / on(d, 1)$psi_se > 1.3, on(d, 1)$psi_sd / on(d, 1)$psi_se < 1.45,
+    # carried DNA: occupancy runs high, more the more is carried
+    all(diff(carried_d$psi_mean) > 0), all(carried_d$psi_mean - sh$facts$psi > 0.06)
+  )
+}
+stopifnot(
+  identical(others$design, c("fewer", "rarer")), identical(others$samples, c(3L, 9L)),
+  # each inside the conditions, near the floor on site detection
+  all(others$detection >= rule[["detected"]]), all(others$detection < 0.95),
+  all(others$samples >= rule[["samples"]]), all(others$theta >= rule[["theta_low"]] & others$theta <= rule[["theta_high"]])
+)
+```
+
+**Two more surveys.** The same was measured on two surveys chosen before they were run, each
+inside the conditions and near the floor on site detection:
+`r number_words[others$samples[1]]` samples a site with DNA in `r pct(others$theta[1])` of them,
+and `r number_words[others$samples[2]]` with DNA in `r pct(others$theta[2])`. Both show what the
+balanced survey shows. The estimates do not move as the pairs agree, and the interval for
+occupancy holds the truth less often: at a correlation of 0.5 in
+`r pct(on(others$design[1], 0.5)$psi_coverage, 1)` and `r pct(on(others$design[2], 0.5)$psi_coverage, 1)`
+of surveys, narrowly over the bar where the balanced survey is narrowly under it, and where the two
+sites of a pair always agree in `r pct(on(others$design[1], 1)$psi_coverage, 1)` and
+`r pct(on(others$design[2], 1)$psi_coverage, 1)`. Carried DNA puts the estimates of occupancy at
+`r pct(min(on(others$design[1], carry = TRUE)$psi_mean), 1)` to
+`r pct(max(on(others$design[1], carry = TRUE)$psi_mean), 1)` and
+`r pct(min(on(others$design[2], carry = TRUE)$psi_mean), 1)` to
+`r pct(max(on(others$design[2], carry = TRUE)$psi_mean), 1)`, where the truth is
+`r pct(sh$facts$psi)`.
 
 **No check sees either.** No fit in any of these surveys failed a check: nothing in a survey's
 results says its sites were paired, or which way the water runs. The fit does not correct for
@@ -1402,20 +1587,21 @@ either. It treats every site as independent, and a positive as the species at th
 ### What was not tried?
 
 ```{r untried-guards, include = FALSE}
-# occupancy is 50% in every survey measured for this article: each design, the kinds of the
-# samples measurement and its grid, the pairs, and the goodness-of-fit check's scenarios
+# occupancy is 50% in every design and goodness-of-fit scenario, and the conditions stop there:
+# surveys at the next share measured missed
 design_psi <- unlist(lapply(f, function(x) x$psi))
 scenario_psi <- unlist(lapply(b$gof_scenarios, function(x) x$psi))
 stopifnot(
-  length(design_psi) == length(f), all(design_psi == 0.5), shared$psi == 0.5, sh$facts$psi == 0.5,
-  length(scenario_psi) == nrow(g), all(scenario_psi == 0.5), rule[["psi_low"]] < 0.5, rule[["psi_high"]] > 0.5
+  length(design_psi) == length(f), all(design_psi == 0.5), sh$facts$psi == 0.5,
+  length(scenario_psi) == nrow(g), all(scenario_psi == 0.5), rule[["psi_high"]] == 0.5, next_psi > rule[["psi_high"]]
 )
 ```
 
 Three things. No survey here has a species that arrives or leaves between samples, a positive
-from contamination, or a covariate on detection in a replicate held to the bar. And in every
-survey measured the species is at `r pct(shared$psi)` of sites, though the conditions allow
-`r pct(rule[["psi_low"]])` to `r pct(rule[["psi_high"]])`.
+from contamination, or a covariate on detection in a replicate held to the bar. And above
+`r pct(rule[["psi_high"]])` occupancy the conditions stop because some surveys at
+`r pct(next_psi)` missed; whether more samples, more sites or a higher floor on site detection
+holds the bars there was not tried.
 
 ## Data and software
 
