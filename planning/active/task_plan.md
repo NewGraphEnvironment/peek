@@ -196,9 +196,9 @@ where the search starts, not verdicts.
 - [x] The list that ends the loop: every sentence the branch wrote or changed in the two
   research files, taken from the diff, each with what it rests on (a line of code, a page, a
   CSV cell, a run)
-- [ ] `git diff --stat origin/main...HEAD -- R tests data-raw/recovery_run.R` prints nothing
+- [x] `git diff --stat origin/main...HEAD -- R tests data-raw/recovery_run.R` prints nothing
   (the script is among removal's recovery sources: the Plan review)
-- [ ] After the last commit that changes a file the check reads: the full check
+- [x] After the last commit that changes a file the check reads: the full check
   (`Rscript data-raw/bayesian_alignment_check.R`, three models, PASS) and the planted defects,
   each from a tree as committed, their logs under `data-raw/logs/bayesian_alignment/` named
   `<date>_i52_*`; hold each log's md5 lines to the files as committed
@@ -214,9 +214,12 @@ where the search starts, not verdicts.
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests: the suite was not run, since the diff touches no file it reads (nothing under `R/`,
+  `tests/`, `vignettes/` or `inst/`, and not `DESCRIPTION`); the check on three models and its
+  118 planted defects are this branch's tests, and both are logged
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`): four
+  rounds, ended by the enumeration (`review-verdict.md`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:

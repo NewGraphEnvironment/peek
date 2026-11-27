@@ -33,3 +33,11 @@
   `CLAUDE.md`'s sentence, the word counts and the lint comparison
 - Commits: `7824d7d` (the runner) and this one
 - Next: Phase 6, the branch review, the list of sentences, the logs
+
+## Phase 6, 2026-11-26 to 2026-11-27
+- Completed: the branch review, four rounds and six readers, 22 findings all fixed, ended by an
+  enumeration of 177 units; five issues filed by the read and its review (#95 to #99); the
+  check and the planted defects logged from trees as committed; the verdict written
+- Commits: `0262b2e` (round 1), `ebe38f4` (round 2), `e0e3987` and `5ee9028` (round 3),
+  the commit of round 4's fix, `793758d` and `ef944f8` (the logs), and this one
+- Next: `/planning-archive`, then `/gh-pr-push`

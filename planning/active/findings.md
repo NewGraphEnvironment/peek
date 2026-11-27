@@ -454,6 +454,27 @@ package (#98) and a false statement in the article (#99); round 4, the `nsim` sc
 | 3 | 6 | 6 | 0 | yes, 3 in the enumeration and 1 in a sentence a fix made untrue |
 | 4 | 4 | 4 | 0 | yes, 1 in the research file and 2 in the enumeration |
 
+## Phase 6: the logged runs (2026-11-27)
+
+- `origin/main` did not move while the branch was built (0 commits ahead at each fetch).
+- `git diff --stat origin/main...HEAD -- R tests data-raw/recovery_run.R`: nothing. The diff
+  outside `planning/` is `CLAUDE.md`, the two scripts, the two logs, `research/README.md` and
+  the two research files. So no logged recovery run and no mutation table are owed.
+- **The check**, all three models, from the tree as committed at `d2b003a`, 00:28:35Z: PASS.
+  Occupancy 55 rows, 25 quotes, 120 citations, 24 settings; multi-scale 37, 4, 59, 29; removal
+  35 rows (aligned 21, differs 3, differs by design 4, no bearing 4, outside the books 1,
+  should change 2), 4 quotes, 68 citations, 11 numbers, 20 settings.
+  `data-raw/logs/bayesian_alignment/20261127_i52_bayesian_alignment_check.txt`.
+- **The planted defects**, from the tree as committed at `793758d`, 00:29:00Z to 00:32:51Z (3
+  minutes 51 seconds on the M1 Max): 123 runs, "118 defects, 118 failed as expected; ALL AS
+  EXPECTED", 66 of the 68 failures the check can report seen red and the two excused. The
+  counts written before Phase 4's run. The runner was also run in clones by the readers of
+  rounds 1, 2 and 4, with the same counts.
+  `data-raw/logs/bayesian_alignment/20261127_i52_bayesian_alignment_check_planted-defects.txt`.
+- **Each log's md5 held to its file as committed** at `ef944f8`: the three research files in
+  the check's log, and the check's two scripts and the page reader in the runner's.
+- The verdict: `review-verdict.md`, ended by enumeration after four rounds, reviewed at `ef944f8`.
+
 ## Errors Encountered
 
 | Error | Resolution |
