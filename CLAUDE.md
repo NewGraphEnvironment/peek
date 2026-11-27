@@ -568,6 +568,34 @@ What peek#69 added (2026-11-26, the models against the two books):
   by page and `crd_pdf_srch_clm()` scores a paraphrase against pages. A search of knowledge's
   `statistics` store returns chunks with no page (NewGraphEnvironment/cred#56).
 
+What peek#92 added (2026-11-27, multi-scale's rule measured where it claims, and the run driver):
+
+- **Start and collect the logged runs with the driver** (`data-raw/runs_launch.sh`,
+  `runs_collect.sh`, `runs_compare.R`, one list in `data-raw/runs_list.tsv`), from a clone of the
+  branch on the machine the bundles name. Four runs side by side (multi-scale, samples, shared
+  water, the starts scan) took 1 hour 18 minutes on the M4 Max; the whole table, 666 rows,
+  2 hours 10 minutes at 4 workers. Read `runs_compare.R origin/main` against what the plan said
+  may move before writing a word of the results.
+- **Grep `R/` for a new internal name before using it.** `recovery_range_choose()` was richness's;
+  its file loads later, so it silently replaced the new function, and the tests failed with
+  richness's error.
+- **A kind built exactly at a floor can read as outside it by its last bit**: a site detection
+  that is a mean over sites, or a solve to 1e-12, lands under the value it was built for. Read a
+  floor less 1e-9 wherever kinds are built at it, in the script and in its test alike.
+- **Under `/bin/bash` 3.2 a backslash in a single-quoted program inside `$( )` reaches the program
+  changed** (`"\\1"` arrived in R as an octal `\001`). Write such a program with no backslash.
+- **A kept check log made before a fix to what it checks is stale**: rerun it at the commit that
+  holds the fix, and say in the log's README which commit it ran at.
+- **A sentence about "every survey measured", "what was tried" or "what a rule set" is checked
+  against every artifact of that population**, not the one its author had in mind. Three rounds
+  of the write-up's review each found one: "every survey measured inside the rule meets the bar"
+  was true of the samples bundle and false of the shared-water designs inside the rule; "not
+  tried" was false of a grid the article printed. What ended it: the 203 sentences of the diff,
+  each with its source and value, and the claims cut back to what was measured.
+- **A choice made on results is said wherever the rule it feeds is said.** The floor's rule was
+  written before its grid, but which number of samples it is read on was chosen after both had
+  been seen; three files said "set by a rule written before its run" without that clause.
+
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 
 
