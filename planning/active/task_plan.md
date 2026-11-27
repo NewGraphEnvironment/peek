@@ -168,7 +168,7 @@ workers. The live recovery file gains no fit, so `R CMD check` on GitHub's runne
 - [x] `Rscript data-raw/recovery_tables.R`. `Rscript data-raw/runs_compare.R <the evidence clone's inst/vignette-data> samples`: the three answers are the evidence run's and every number of every kind is the same, with `in_rule`, `resampled`, `rule`, `built` and `digest` the only things that differ.
 - [x] `Rscript data-raw/runs_compare.R origin/main`, kept as `data-raw/logs/recovery_run/<day>_i92_runs_compare_main.txt`, and read against "What may move" above: anything that moved and is not listed there stops the phase and is diagnosed before a word of the write-up.
 - [x] Every bundle test passes; bundles, CSVs and logs committed.
-- [ ] Every mutation row with `tests = "recovery-bundle"` that this branch added or re-anchored, run by id, each noticed.
+- [x] Every mutation row with `tests = "recovery-bundle"` that this branch added or re-anchored, run by id, each noticed.
 - [x] (Not needed: every control met.) Where a shared-water design's control missed and the script stopped: that design is taken out as "Decided in the plan" says, the three runs it shares a commit with are made again, and the owner is told.
   - Review: the comparison with the evidence bundle, the bundle rows run here and the control that misses were not in the plan as approved.
 

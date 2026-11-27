@@ -169,3 +169,7 @@ form and range were applied: every number of every design and the fingerprint as
 them, and the CSVs byte for byte; only the bundle's rule moved.
 `20261127_i92_runs_compare_main.txt` is `data-raw/runs_compare.R origin/main` on those bundles:
 what moved in each, read against what the plan said before the runs could move.
+`20261127_i92_recovery_mutate_multiscale-bundle.txt` is the four rows peek#92 added or re-anchored
+that name the bundle's tests (`ms-floor-bundle-value`, `ms-rule-range`, `ms-form-bundle-rule`,
+`ms-range-bundle-rule`), run by id once the bundles were rebuilt: 4 of 4 noticed, each by the
+test that holds the package's rule to the bundle's answer, beside the digests.
