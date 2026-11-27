@@ -602,8 +602,10 @@ What peek#92 added (2026-11-27, multi-scale's rule measured where it claims, and
 - **A kind built exactly at a floor can read as outside it by its last bit**: a site detection
   that is a mean over sites, or a solve to 1e-12, lands under the value it was built for. Read a
   floor less 1e-9 wherever kinds are built at it, in the script and in its test alike.
-- **Under `/bin/bash` 3.2 a backslash in a single-quoted program inside `$( )` reaches the program
-  changed** (`"\\1"` arrived in R as an octal `\001`). Write such a program with no backslash.
+- **`Rscript -e` turns each pair of backslashes into one** (soul's `code-check-shell.md` has the
+  rule): `"\\1"` there reaches R as `"\1"`, an octal `\001`, under any shell, inside `$( )` or not
+  (measured 2026-11-27; the branch first blamed bash 3.2). Put an expression with a backslash in a
+  file, or write it with none.
 - **A kept check log made before a fix to what it checks is stale**: rerun it at the commit that
   holds the fix, and say in the log's README which commit it ran at.
 - **A sentence about "every survey measured", "what was tried" or "what a rule set" is checked
