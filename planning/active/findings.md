@@ -236,3 +236,15 @@ with equal checksums, and the samples bundle kept in this session's scratch for 
   `sb$floor`, beside which `sb$form` and `sb$range` now sit with their cells. No column it needs
   is missing; its guards are rewritten in Phase 8 against the final bundles, not drafted on a
   short run's numbers.
+
+## Phase 6: the final runs (2026-11-27)
+
+`runs_launch.sh 962c446 <dir> ms samples shared starts` on the Apple M4 Max, 01:51 to 03:09 UTC;
+each rc 0, each log naming `962c446` and ending in `finished`; `runs_collect.sh` there, and the
+three bundles and four logs copied back with equal checksums. The merged CSVs came back byte for
+byte as they were. `recovery_tables.R` moved only the run's commit and date. Against the evidence
+run's bundle only `resampled`, `in_rule`, `rule`, `built` and `digest` differ. Against `main`
+(`data-raw/logs/recovery_run/20261127_i92_runs_compare_main.txt`) every difference is on the
+plan's list of what may move, and no other bundle moved. Every shared-water control met, so no
+design was taken out. The starts scan's two runs printed the same counts. The bundle tests: 28,
+0 failed.

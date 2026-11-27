@@ -73,3 +73,8 @@ one of the form's nine cells inside; and occupancy from 0.3 to 0.5, the high end
 centre because three cells at 0.6 miss on the site state's bias (35 sites with three and with
 five samples, 40 with three). Its bundle is not kept: the rule is applied, and the script run
 again.
+
+`20261127_i92_02_` is the run for the bundle, at `962c446`, with the three answers applied to the
+rule (0.93, three samples at half the sites or more, occupancy 0.3 to 0.5): every number of
+every kind as the evidence run printed, with only `resampled` and `in_rule` read again on the
+new rule (`data-raw/runs_compare.R` against the evidence run's bundle).

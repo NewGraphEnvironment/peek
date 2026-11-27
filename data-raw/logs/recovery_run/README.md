@@ -161,3 +161,11 @@ tests run once the bundles are rebuilt.
 `20261127_i92_recovery_mutate_multiscale-rule.txt` is the three rows on the rule's own line
 (`ms-rule-sites`, `ms-rule-detected`, `ms-rule-samples`), re-anchored once the answers were
 applied and run by id at `8ff5eed`: 3 of 3 noticed.
+
+`20261127_i92_recovery_run_multiscale.txt` is multi-scale occupancy's run on peek#92's branch at
+`962c446`, on the Apple M4 Max, launched and collected by `data-raw/runs_launch.sh` and
+`runs_collect.sh` beside the samples, shared-water and starts scripts, after the rule's floor,
+form and range were applied: every number of every design and the fingerprint as `main` had
+them, and the CSVs byte for byte; only the bundle's rule moved.
+`20261127_i92_runs_compare_main.txt` is `data-raw/runs_compare.R origin/main` on those bundles:
+what moved in each, read against what the plan said before the runs could move.

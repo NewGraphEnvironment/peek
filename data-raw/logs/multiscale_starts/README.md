@@ -17,3 +17,7 @@ theta near 1.
   machine it ran on and every count the pages quote. They are evidence, not leftovers.
 
 Naming: `yyyymmdd_i<N>_noun_verb-detail_target.ext` from 2026-11-26, the first file here.
+
+`20261127_i92_multiscale_starts_scan.txt` is the first run, at `656be18`, beside the samples
+script's evidence run; `_02_` is the run at `962c446`, beside the bundles' runs: the same counts,
+line for line.

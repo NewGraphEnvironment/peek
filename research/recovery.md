@@ -830,8 +830,8 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: multiscale built -->
 | the logged run | value |
 |---|---|
-| commit | `867fa09` |
-| date | 2026-11-25T19:52:11Z |
+| commit | `962c446` |
+| date | 2026-11-27T02:50:12Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |

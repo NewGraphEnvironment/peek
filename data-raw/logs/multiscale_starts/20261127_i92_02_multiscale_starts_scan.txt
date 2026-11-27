@@ -1,0 +1,43 @@
+multiscale_starts
+started 2026-11-27T01:51:23Z 
+commit 962c44671e0237e01d8b94c6f720aa73ad45ea9d 
+seed 20261126 sites 80 samples 4 replicates 3 surveys a setting 25 
+R version 4.5.2 (2025-10-31) 
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+
+theta 0.9   psi 0.5  p 0.2  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  0
+theta 0.9   psi 0.5  p 0.5  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  1
+theta 0.9   psi 0.5  p 0.9  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  0
+theta 0.9   psi 0.95 p 0.2  data's start ahead  8 (no check failed  4, code from zero 0 in  8)  zeros ahead  1
+theta 0.9   psi 0.95 p 0.5  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  8
+theta 0.9   psi 0.95 p 0.9  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  0
+theta 0.99  psi 0.5  p 0.2  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  0
+theta 0.99  psi 0.5  p 0.5  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  2
+theta 0.99  psi 0.5  p 0.9  data's start ahead 17 (no check failed  9, code from zero 0 in 15)  zeros ahead  0
+theta 0.99  psi 0.95 p 0.2  data's start ahead  4 (no check failed  0, code from zero 0 in  4)  zeros ahead  5
+theta 0.99  psi 0.95 p 0.5  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead 16
+theta 0.99  psi 0.95 p 0.9  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  0
+theta 0.997 psi 0.5  p 0.2  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  0
+theta 0.997 psi 0.5  p 0.5  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  2
+theta 0.997 psi 0.5  p 0.9  data's start ahead  8 (no check failed  1, code from zero 0 in  7)  zeros ahead  0
+theta 0.997 psi 0.95 p 0.2  data's start ahead  6 (no check failed  1, code from zero 0 in  6)  zeros ahead  6
+theta 0.997 psi 0.95 p 0.5  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  8
+theta 0.997 psi 0.95 p 0.9  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  0
+theta 1     psi 0.5  p 0.2  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  0
+theta 1     psi 0.5  p 0.5  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  2
+theta 1     psi 0.5  p 0.9  data's start ahead  3 (no check failed  1, code from zero 0 in  2)  zeros ahead  0
+theta 1     psi 0.95 p 0.2  data's start ahead  7 (no check failed  0, code from zero 0 in  7)  zeros ahead  4
+theta 1     psi 0.95 p 0.5  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead 17
+theta 1     psi 0.95 p 0.9  data's start ahead  0 (no check failed  0, code from zero 0 in  0)  zeros ahead  0
+
+in all, of 600 surveys:
+  the data's start ended more than 0.001 ahead, and was kept, in 53 
+  of those, the kept fit failed no check in 16 
+  the start of zeros ended more than 0.001 ahead in 72 
+  where the data's start was ahead, the optimiser's code from zero was 0 in 49 of 53 
+
+finished 2026-11-27T01:59:53Z 

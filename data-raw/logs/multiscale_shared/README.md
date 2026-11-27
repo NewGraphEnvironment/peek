@@ -32,3 +32,8 @@ branch, from 2026-11-25, the first file here.
 on the Apple M4 Max. `_02_` is the script at `f619971`, once it held what it drew at every
 class of site and not at one: every number the first run printed came back as it was, with
 the shares of samples that held DNA at each class beside them.
+
+`20261127_i92_multiscale_shared_pairs.txt` is the script at peek#92's `962c446` on the Apple M4
+Max, on three designs (`balanced`, and `fewer` and `rarer`, named at peek#92's gate before
+their run), eight kinds each: `balanced`'s eight came back with every number as `_02_` printed
+them, and every design's control met the bars.
