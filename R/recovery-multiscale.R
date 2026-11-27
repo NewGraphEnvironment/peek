@@ -3,7 +3,8 @@
 # four, each chosen later by a rule of its own written before its run, below: the floor on
 # site detection, first 0.8 (`recovery_floor_choose()`; peek#49, peek#68), the samples a site
 # and the share of sites that must have them (`recovery_form_choose()`; peek#88), and the
-# range of occupancy, first 0.3 to 0.7 (`recovery_psi_range_choose()`; peek#86).
+# range of occupancy, first 0.3 to 0.7 (`recovery_psi_range_choose()`; peek#86). One choice in
+# them was made on results: which number of samples a site the floor's rule is read on (below).
 #
 # "Standard" is a rule, not a list, read on a survey's mean over its sites and on the
 # replicates the protocol planned: at least 35 sites; psi from 0.3 to 0.5; theta from 0.1 to

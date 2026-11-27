@@ -361,9 +361,10 @@ The answer depends on the survey:
   that a site holding the species give a positive `r pct(first_floor)` of the time, with
   `r number_words[first_samples]` samples at half the sites, and allowed a species at up to
   `r pct(first_psi_high)` of sites. Surveys simulated at that floor missed the bars, so each of
-  the three was set by a rule written before the surveys that set it were run: the floor is
-  now `r pct(rule[["detected"]])`, with `r number_words[rule[["samples"]]]` samples at half the
-  sites or more, and occupancy stops at `r pct(rule[["psi_high"]])`, since some surveys at
+  the three was set by a rule written before its surveys were run, but for one choice made on
+  the results, which number of samples the floor is read on: the floor is now
+  `r pct(rule[["detected"]])`, with `r number_words[rule[["samples"]]]` samples at half the sites
+  or more, and occupancy stops at `r pct(rule[["psi_high"]])`, since some surveys at
   `r pct(next_psi)` missed. In the measurement those rules read, all `r n_inside` kinds of survey
   inside the conditions meet the bars, the closest with room. "How many samples does a site need?" has
   those.
@@ -1593,15 +1594,21 @@ design_psi <- unlist(lapply(f, function(x) x$psi))
 scenario_psi <- unlist(lapply(b$gof_scenarios, function(x) x$psi))
 stopifnot(
   length(design_psi) == length(f), all(design_psi == 0.5), sh$facts$psi == 0.5,
-  length(scenario_psi) == nrow(g), all(scenario_psi == 0.5), rule[["psi_high"]] == 0.5, next_psi > rule[["psi_high"]]
+  length(scenario_psi) == nrow(g), all(scenario_psi == 0.5), rule[["psi_high"]] == 0.5, next_psi > rule[["psi_high"]],
+  # "more sites and more samples help there": at the next share every survey of the most sites
+  # meets, and with the most sites missing, more samples meet where fewer miss
+  all(range_cells$meets[abs(range_cells$psi - next_psi) < 1e-9 & range_cells$sites == max(range_cells$sites)]),
+  any(at_next$meets[at_next$samples == max(at_next$samples) & at_next$sites < max(at_next$sites)] &
+        !at_next$meets[at_next$samples == min(at_next$samples) & at_next$sites < max(at_next$sites)])
 )
 ```
 
 Three things. No survey here has a species that arrives or leaves between samples, a positive
 from contamination, or a covariate on detection in a replicate held to the bar. And above
 `r pct(rule[["psi_high"]])` occupancy the conditions stop because some surveys at
-`r pct(next_psi)` missed; whether more samples, more sites or a higher floor on site detection
-holds the bars there was not tried.
+`r pct(next_psi)` missed. More sites and more samples help there, as the table of occupancy
+shows, but the conditions keep one range for every size of survey, and whether a higher floor
+on site detection holds the bars there was not tried.
 
 ## Data and software
 

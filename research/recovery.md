@@ -818,7 +818,8 @@ and at least half the sites with three or more samples.
 
 #11's plan wrote it before any result, but for three parts chosen later on measurements, each by
 a rule of its own written before its grid was run: the floor on site detection, 0.8 in #11's
-plan, 0.96 from #68 and 0.93 from #92 ("The floor on site detection", below); the three samples
+plan, 0.96 from #68 and 0.93 from #92, read on three samples a site, a line chosen after both
+lines' results had been seen ("The floor on site detection", below); the three samples
 a site and the half of the sites that need them, two samples until #92 ("How much of a survey
 needs three samples"); and the range of occupancy, 0.3 to 0.7 until #92 ("The range of
 occupancy"). The floor put `long_weak`, at 0.84, outside the rule: it is a hard case from #68
@@ -1168,7 +1169,8 @@ number the same (`20261127_i92_*`). "yes" is inside, with a margin of 2 or more:
   sites and 5.9% of 40 fail a check, theta's coverage is 0.896 and 0.904, and the sample
   state's 0.891 and 0.902, against 0.90. So the floor of 0.96 admitted a survey measured to
   miss (35 sites, two samples) and turned away one measured to meet with room (three samples
-  at 0.93). Two samples a site now count towards nothing in the rule.
+  at 0.93). A site with two samples now counts towards the floor on site detection, a mean over
+  every site, and not towards the share of sites the rule asks to have three.
 - **What the floor costs.** `long_weak` (12 samples, theta 0.15, a site detection of 0.837)
   meets the bar and is outside the rule. One number cannot say that many samples of low theta
   do better than two or three of high theta at the same site detection: a probe at 2,000
@@ -1298,8 +1300,10 @@ hard case and no row of the sample check; #90 added the two designs and changed 
 
 - **Occupancy above 0.5.** The range is measured from 0.3 to 0.7 at the floor, with three and
   five samples a site ("The range of occupancy", above), and the rule stops at 0.5 because
-  surveys at 0.6 miss on the site state. Whether a higher floor on site detection, or more
-  sites, holds the bar there is not measured. Every design is at 0.5.
+  surveys at 0.6 miss on the site state. In that grid more sites and more samples help: at 0.6
+  every survey of 60 sites meets the bar, and five samples at 40 sites do; but the rule keeps one
+  range for every size. Whether a higher floor on site detection holds the bar there is not
+  measured. Every design is at 0.5.
 - **The other corners of the rule.** No design is near the high end of theta or the floor on
   sample detection. The floor on site detection is measured ("The floor on site detection",
   above) with two and with three samples a site, and the weakest surveys "half the sites with
