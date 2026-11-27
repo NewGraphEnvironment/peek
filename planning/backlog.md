@@ -71,6 +71,7 @@ moves, and #9 points here.
 | - [x] 7 | #92 | 7, 8: the driver for the logged runs; multi-scale's rule and what is measured beside it (5 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/101; the range's high end a fallback, follow-up #102 | A | — | fable then opus |
 | - [ ] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | open: PR #100 merged | A | 7 | opus |
 | - [ ] 9 | #94 | 11: the references from the group library (2 issues) | open | B | 7, 8 | sonnet |
+| - [ ] 10 | #103 | 13: before the flip (1 issue) | open | B | 8 | opus |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
 release. #8, going public, stays open until the flip and is last on it.
@@ -91,6 +92,7 @@ release. #8, going public, stays open until the flip and is last on it.
 | 10 | #93 | what the references read left under `R/`: #74, #76 | 2 | each of #74's four statements reworded, cited or owned; where the caption reader lives | `R/utils.R` is in all five models' recovery sources, so these ride the runs batch 9 pays for |
 | 11 | #94 | the references from the group library: #73, #60 | 2 | whether the occupancy article cites Guillera-Arroita et al. (2010); the four works the store named | both waited on the same seven works, and both end in `research/references.csv` and the five `.bib` files |
 | 12 | #93 | removal's checks, and what its read found: #95, #98, #96 | 3 | #95's three options for the `optimiser` row; #96's hard design, its facts written before its run, then a second statistic or a sentence in the help page | all three edit removal's recovery sources, whose help page batch 10 already rewords: one removal logged run, the table and the article rebuild, once |
+| 13 | #103 | before the flip: #8 (decisions 2 and 3), and `CLAUDE.md` above its marker | 1 | decided 2026-11-27: scrub what is current, rewrite no history; the course section to private memory | each piece stops a count the flip must clear from growing, so it runs while the bar's last rows are met |
 
 ### 1. The mutation table side by side
 
@@ -222,10 +224,21 @@ page, by its number). Filed by #52's read and its review. After pull request #10
 `research/bayesian_alignment_removal.md`: two of that file's rows stop being `should change`,
 and the alignment check is run after.
 
+### 13. Before the flip
+
+- [ ] Carried by move 10, #103
+
+**Touches:** `CLAUDE.md`, `.claude/`, `planning/archive/`, `research/public.md`, `data-raw/public_scan.py`
+
+#8 left two of its decisions for later: the remedy for each kind of name, and the
+`--pre-public` run. This move takes both, and slims `CLAUDE.md` above its marker. It neither
+flips the repository nor cuts the release.
+
 ## Singles
 
-- #27: the eDNA readers; four questions to the owner are open in its body.
-- #28: the fish camera readers; its Darwin Core question meets #5's.
+- #27: the eDNA readers; its gate answered 2026-11-27 (one reader per shape, the pike levels as recorded, `pk_history_build()` indexing by position).
+- #28: the fish camera readers; its gate answered 2026-11-27 (a Darwin Core archive reader and one each for the other two).
+- #104: a digital PCR laboratory's per-well results, split from #27 at its gate; after #27's long reader.
 - #29: the record schema registered in crate, with a crate upgrade at its gate.
 - #5: the platforms and standards survey; a stem for writing records out is the owner's at its gate.
 - #4: report outputs and covariates; a stem for covariates is the owner's at its gate.
