@@ -172,3 +172,10 @@ The enumeration that ends the loop, 16 places:
   form and range cells are such, and are read by hand in Phase 6), a short named vector (each
   element that moved), anything else (its value or class and length). Each names what moved or
   says that it differs.
+
+## Phase 4: the whole suite (2026-11-27)
+
+`devtools::test()` at `3545120` on the M1 Max: 531 tests, 8 failed, all in
+`test-recovery-bundle.R` and all on the plan's list of tests red until Phase 6: the multi-scale
+bundle's digest and rule, the samples bundle's digest, rule and columns, floor, and the new form
+and range test, and the shared-water bundle's digest and kinds. Every other test passed.

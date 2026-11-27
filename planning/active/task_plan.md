@@ -143,7 +143,7 @@ workers. The live recovery file gains no fit, so `R CMD check` on GitHub's runne
 
 ## Phase 4: The code reviewed, then the evidence run
 
-- [ ] Whole suite: every test passes but these of `tests/testthat/test-recovery-bundle.R`, which stay red until Phase 6 and are not to be repaired: the multi-scale bundle's digest (`:25`) and its `rule` (`:84`, red under `R CMD check` too); the samples bundle's digest (`:200`), its rule and columns (`:212`) and the floor's test (`:270`, the facts swapped, and `:290`); the shared-water bundle's digest (`:308`) and kinds (`:320`).
+- [x] Whole suite: every test passes but these of `tests/testthat/test-recovery-bundle.R`, which stay red until Phase 6 and are not to be repaired: the multi-scale bundle's digest (`:25`) and its `rule` (`:84`, red under `R CMD check` too); the samples bundle's digest (`:200`), its rule and columns (`:212`) and the floor's test (`:270`, the facts swapped, and `:290`); the shared-water bundle's digest (`:308`) and kinds (`:320`).
 - [x] A dry run of the samples script and of the starts script to their end, in a scratch clone named `peek` with `reps` lowered and, in that clone only, the samples script's last stop taken out: both reach `finished`, the samples script writes a bundle with every new part, and the new bundle tests are run against it (the `reps >= 10000` and digest expectations aside). The code after the fits must not run for the first time in the hour-long run.
 - [x] `lintr`, compared per file, linter and line against a worktree of `origin/main`, against an install of the branch in a scratch library.
 - [x] `/code-check branch` over the code, to convergence; `git fetch` and `git merge origin/main`; any row `main` added to the mutation table run by id.
