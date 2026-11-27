@@ -173,3 +173,8 @@ what moved in each, read against what the plan said before the runs could move.
 that name the bundle's tests (`ms-floor-bundle-value`, `ms-rule-range`, `ms-form-bundle-rule`,
 `ms-range-bundle-rule`), run by id once the bundles were rebuilt: 4 of 4 noticed, each by the
 test that holds the package's rule to the bundle's answer, beside the digests.
+`20261127_i92_recovery_mutate_multiscale.txt` is the whole table on peek#92's branch at `4815fa1`,
+with every bundle rebuilt: 666 of 666 noticed in 2 hours 10 minutes at 4 workers on the Apple M4
+Max, and 516 of 531 tests turned red. The 15 left green are fourteen of the 16 #68's table left
+green, each for the reason `research/recovery.md` gives, and none of them a test this branch
+added; the floor's bundle test, the 16th, now turns red.

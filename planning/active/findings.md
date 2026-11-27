@@ -279,3 +279,11 @@ ended on the enumeration: 203 sentences, 0 wrong, and the mechanism's 24 places,
 `devtools::check()` at `3607de8`: 0 errors, warnings and notes; `pkgdown::check_pkgdown()`: no
 problems. The alignment check on both models passes and its log names the alignment file's last
 md5; its 116 planted defects all failed as expected.
+
+## Phase 7: the mutation table (2026-11-27)
+
+The whole table at `4815fa1` (the bundles committed) on the Apple M4 Max, load 6.2 at the start,
+03:13 to 05:23 UTC at 4 workers: 666 of 666 noticed; 516 of 531 tests turned red. The 15 left
+green are #68's list less one, the floor's bundle test, which this branch's rows reach; no test
+this branch added is on it. Copied back with equal checksums
+(`data-raw/logs/recovery_run/20261127_i92_recovery_mutate_multiscale.txt`).

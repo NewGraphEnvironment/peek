@@ -174,8 +174,8 @@ workers. The live recovery file gains no fit, so `R CMD check` on GitHub's runne
 
 ## Phase 7: The mutation table
 
-- [ ] `Rscript data-raw/recovery_mutate.R --workers=4`, whole, after the bundles are committed, on the same machine with its load read first; the log kept as `data-raw/logs/recovery_run/<day>_i92_recovery_mutate_multiscale.txt`.
-- [ ] Read the list of tests no row turned red: each new test of this branch on it gets a row, run by id, and a test stays on it only for a reason `research/recovery.md` gives.
+- [x] `Rscript data-raw/recovery_mutate.R --workers=4`, whole, after the bundles are committed, on the same machine with its load read first; the log kept as `data-raw/logs/recovery_run/<day>_i92_recovery_mutate_multiscale.txt`.
+- [x] Read the list of tests no row turned red: each new test of this branch on it gets a row, run by id, and a test stays on it only for a reason `research/recovery.md` gives.
 
 ## Phase 8: The write-up, and its review
 
