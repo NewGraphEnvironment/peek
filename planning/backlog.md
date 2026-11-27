@@ -68,7 +68,7 @@ moves, and #9 points here.
 | - [x] 4 | #69 | 4: the models against the two books (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/84 | B | 2 | fable |
 | - [ ] 5 | #70 | 5: the penalised fit, measured further (2 issues) | open | A | 3, 7, 8 | opus |
 | - [ ] 6 | #71 | 6: estimator inputs from records (3 issues) | open | B | 2, 3, 7, 8, 9 | opus |
-| - [ ] 7 | #92 | 7, 8: the driver for the logged runs; multi-scale's rule and what is measured beside it (5 issues) | open | A | — | fable then opus |
+| - [x] 7 | #92 | 7, 8: the driver for the logged runs; multi-scale's rule and what is measured beside it (5 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/101; the range's high end a fallback, follow-up #102 | A | — | fable then opus |
 | - [ ] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | open: PR #100 merged | A | 7 | opus |
 | - [ ] 9 | #94 | 11: the references from the group library (2 issues) | open | B | 7, 8 | sonnet |
 
@@ -157,7 +157,7 @@ first or last visit, in `pk_history_build()`, measured on two surveys before eit
 
 ### 7. The driver for the logged runs
 
-- [ ] Carried by move 7, #92
+- [x] Carried by move 7, #92 (merged in https://github.com/NewGraphEnvironment/peek/pull/101)
 
 **Touches:** `data-raw/logs/recovery_run/README.md`, `CLAUDE.md`, and three new scripts under data-raw whose names its gate sets
 
@@ -167,7 +167,7 @@ Written first in this move and used for its runs.
 
 ### 8. Multi-scale's rule, and what is measured beside it
 
-- [ ] Carried by move 7, #92
+- [x] Carried by move 7, #92 (merged in https://github.com/NewGraphEnvironment/peek/pull/101)
 
 **Touches:** `R/recovery-multiscale.R`, `data-raw/multiscale_samples.R`, `data-raw/multiscale_shared.R`, `data-raw/recovery_mutate.R`, `tests/testthat/test-recovery-multiscale-designs.R`, `tests/testthat/test-recovery-bundle.R`, `research/recovery.md`, `research/bayesian_alignment_multiscale.md`, `vignettes/multiscale.Rmd`, `inst/vignette-data/`
 
