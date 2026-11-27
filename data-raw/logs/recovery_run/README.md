@@ -158,3 +158,6 @@ the merge script's own five names.
 that name a fast test file or the rule's test (`ms-floor-*`, `ms-form-*`, `ms-range-*`,
 `ms-rule-samples`), run by id at `ec9300d`: 35 of 35 noticed. Its rows that name the bundle's
 tests run once the bundles are rebuilt.
+`20261127_i92_recovery_mutate_multiscale-rule.txt` is the three rows on the rule's own line
+(`ms-rule-sites`, `ms-rule-detected`, `ms-rule-samples`), re-anchored once the answers were
+applied and run by id at `8ff5eed`: 3 of 3 noticed.
