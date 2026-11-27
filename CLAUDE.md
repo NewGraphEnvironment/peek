@@ -559,6 +559,26 @@ What peek#69 added (2026-11-26, the models against the two books):
   by page and `crd_pdf_srch_clm()` scores a paraphrase against pages. A search of knowledge's
   `statistics` store returns chunks with no page (NewGraphEnvironment/cred#56).
 
+What peek#52 added (2026-11-27, removal against the two books):
+
+- **Run a sentence about the code on the code, across the settings it does not state**, before
+  a reviewer does: `nsim`, the number of passes, a catch that rose, tied or was none. Four
+  review rounds each found the same thing one step on: a fix that repeated the reviewer's
+  account and its one example; a list of evidence that took a comment as what a sentence rests
+  on; a fix that carried the reviewer's `nsim`.
+- **A comment, a help page and `research/recovery.md` are sentences about the code, not the
+  code.** Two taken as evidence were false at an edge: one was a defect in the package
+  (peek#98) and one a false sentence in the public article (peek#99).
+- **What a model put into code every model shares is read in the pattern file**, as two rows
+  were here (`bar_count`, `interval_follows_parameter`). The planted-defects runner reads
+  `models` from the check, so a new model adds an entry and edits no case.
+- **File the issue a `should change` row names before the row is written:** the check wants
+  its number, so the plan's later phase for filing came too late.
+- **The list that ends a review credits each row from git**, to the reader who read it as it
+  stands, and names what cannot be run. Its first form credited one reading to every row.
+- **A skill's long bash block is taken from the skill file by script**, with the run's values
+  put in front, not retyped: `/gh-pr-merge` step 10's watch is 560 lines.
+
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 
 
