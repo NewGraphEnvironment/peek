@@ -30,7 +30,10 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   Since peek#68 the multi-scale fit searches each design on an orthogonal form of its columns
   (`design_search()`), so a covariate's units do not change it; the floor on site detection of
   its rule is chosen by a rule read on a measured grid (`recovery_floor_choose()`); and
-  `data-raw/multiscale_shared.R` measures sites that share water.
+  `data-raw/multiscale_shared.R` measures sites that share water. Since peek#92 that floor is
+  read on three samples a site, and the share of sites that must have them and the range of
+  occupancy are each chosen the same way (`recovery_form_choose()`,
+  `recovery_psi_range_choose()`), all three measured by `data-raw/multiscale_samples.R`.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The first
   reader, `pk_records_fdis()` (peek#26), reads electrofishing passes from knowledge's per-pass
   files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
@@ -275,6 +278,12 @@ What peek#12 added (2026-11-22):
   bundles name: 36 minutes for three models and the samples run, against about 52 one after
   another. `data-raw/recovery_run-merge.R` puts each clone's rows into `research/` by the
   logged-run script's own rule, and `recovery_tables.R` then holds each bundle to them.
+  Since peek#91 a script starts and collects them: `data-raw/runs_launch.sh <commit> <dir>
+  [name ...]` clones the checkout once a run and gives each a port, `data-raw/runs_collect.sh
+  [--logs-only] <commit> <dir>` refuses a run not finished at that commit before it copies
+  anything back, and `data-raw/runs_compare.R <ref or dir>` says what moved in each bundle. The
+  runs are the rows of `data-raw/runs_list.tsv`; `data-raw/runs_collect-check.sh` shows each
+  refusal red. A run that stopped on what it measured is collected with `--logs-only`.
 - **A log's date is UTC at the run's start**, and a feature branch's logs carry `i<N>`
   (`data-raw/logs/*/README.md`). The alignment check adds it itself from the branch's name
   (peek#54), and writes no log where it cannot tell which branch it is on.
