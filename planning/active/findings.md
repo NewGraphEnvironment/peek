@@ -418,6 +418,42 @@ Two of my own scripted edits in this round did not land at first and were caught
 assertions or by reading the result: the units were read from the commit before the edits were
 committed, and a replacement in the enumeration's head matched text wrapped another way.
 
+## The branch review, round 4, and how the loop ended (2026-11-27)
+
+One reviewer, spawned 00:08:09Z at `1321759`, on round 3's fixes and the repaired enumeration
+(`review-round4.md`). Four findings, all small; no verdict wrong.
+
+| finding | where | probe | fix |
+|---|---|---|---|
+| "every two-pass fit is told" the two-pass reason: only a fit whose check is asked for, since `pk_diag_gof()` reads `nsim` first | inside round 3's fix; in the row, In brief, What should change, and #98 | my own run of eight cases while round 4 worked (two passes with a catch that fell, rose, tied, with none, and with `nsim = 0`; three passes that rose, fell, and with `nsim = 0`): the two-pass reason at `nsim = 19` whatever the catch did, "not run (nsim = 0)" with the check off | each sentence scoped to a fit whose check is asked for; #98's body the same |
+| the enumeration's one string credited round 1's reader and round 3's with every row | the enumeration | three rows were rewritten after both | the script reads from git which rows stand as round 1 read them (26), and stops on a changed row (9) with no note of who tested it as it stands |
+| the enumeration's head said round 3 "ran each" and that one class was left on prose; six entries still named prose; #98 and #99 were not listed as outside the set | the enumeration | the entries | each of the six names what was run or read; the head says the three things that cannot be run; the five issues are listed |
+| "Each page listed was read for this file's rows": Rethinking p. 365 is cited by no row | outside the fixes | the file | "for this file" |
+
+Also taken: the file's date is UTC's, 2026-11-27.
+
+**How the loop ended: by the enumeration, after round 4.** Round 2 found defects inside
+round 1's fixes, so only an enumeration could end it. Round 3 broke its first form and named
+what it had accepted (prose about the code as evidence); round 4 found one more sentence of
+the research file, the kind the mechanism predicts, and otherwise only faults in the list's
+account of itself. As it stands: 177 units, every one with an entry; the rows credited from
+git; the entries that can be run, run by a reader or by me; three things said to rest on what
+cannot be run. No fifth reader was spawned on round 4's fixes: they are four sentences scoped
+by one clause that I ran across eight cases before the finding arrived, and the list's own
+text. That is a decision, said in the pull request, and the owner can ask for the reader.
+
+The spend: seven agents for this issue, the Plan review and six readers over four rounds
+(two in round 1), past the usual five. What the extra ones found: round 1b, six sentences
+past their page; round 2, two defects inside round 1's fixes; round 3, a defect in the
+package (#98) and a false statement in the article (#99); round 4, the `nsim` scope.
+
+| round | findings | fixed | accepted | inside the previous fix? |
+|---|---|---|---|---|
+| 1 and 1b | 9 | 9 | 0 | - |
+| 2 | 3 | 3 | 0 | yes, 2 |
+| 3 | 6 | 6 | 0 | yes, 3 in the enumeration and 1 in a sentence a fix made untrue |
+| 4 | 4 | 4 | 0 | yes, 1 in the research file and 2 in the enumeration |
+
 ## Errors Encountered
 
 | Error | Resolution |

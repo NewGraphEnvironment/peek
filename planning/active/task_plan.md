@@ -190,10 +190,10 @@ where the search starts, not verdicts.
 ## Phase 6: Review, logs, archive
 
 - [x] Fold in the Plan review's findings, each probed first (done during Phase 3: `findings.md`)
-- [ ] `git fetch` and merge `origin/main` if it moved; if a cited line moved, run the check one
+- [x] `git fetch` and merge `origin/main` if it moved; if a cited line moved, run the check one
   model at a time and renumber from its "cites X but its anchor is at Y" lines
-- [ ] `/code-check branch`, reviewers in a clone named `peek`; fix what each round finds
-- [ ] The list that ends the loop: every sentence the branch wrote or changed in the two
+- [x] `/code-check branch`, reviewers in a clone named `peek`; fix what each round finds (four rounds, six readers)
+- [x] The list that ends the loop: every sentence the branch wrote or changed in the two
   research files, taken from the diff, each with what it rests on (a line of code, a page, a
   CSV cell, a run)
 - [ ] `git diff --stat origin/main...HEAD -- R tests data-raw/recovery_run.R` prints nothing

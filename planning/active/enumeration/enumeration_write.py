@@ -8,6 +8,7 @@ Each unit takes the first entry of E whose key is in it. The run stops unless ev
 entry is used. What can be counted is counted here from the files and printed, not typed.
 """
 import re
+import subprocess
 import sys
 
 units = [ln.rstrip("\n").split("\t") for ln in open(sys.argv[1], encoding="utf-8")]
@@ -83,18 +84,26 @@ quote_rx = re.compile(r'"([^"]+)"\s*\((?:mcelreath2020StatisticalRethinking|gelm
 mine = set(quote_rx.findall(" ".join(md.split("\n"))))
 theirs = set(quote_rx.findall(" ".join(open("research/bayesian_alignment.md", encoding="utf-8").read().split("\n"))))
 assert mine and theirs and not (mine & theirs), mine & theirs
-ROW = "its anchor lines, each one line of its file once (the check); read against the function around the line by round 1's reader; what it takes from a comment or the help page was run by round 3's reader (the table in `review-round3.md`)"
+# which rows round 1's reader read as they now stand: the table at the commit it read, against the table now
+ROUND1 = "8265083"
+at_round1 = subprocess.run(["git", "show", f"{ROUND1}:{RM}"], capture_output=True, text=True, check=True).stdout
+then = {ln.split("`")[1]: ln.strip("|").split("|")[2].strip() for ln in at_round1.split("\n") if ln.startswith("| `")}
+now = {c[0].strip("`"): c[2] for c in cells}
+changed_rows = {k for k in now if then.get(k) != now[k]}
+ANCHOR = "its anchor lines, each one line of its file once (the check)"
+ROW_SAME = ANCHOR + f"; read against the function around the line by round 1's reader at `{ROUND1}`, and its text unchanged since"
+ROW_CHANGED = ANCHOR + "; its text changed after round 1's reader read it"
 # (key, what it rests on)
 E = [
  # ---- the removal file's header and In brief
  ("# Removal against the two books", "the title"),
- ("**Verified:** 2026-11-26", "the date of the last read; #12, #18, #38, #95, #96, #97 each opened; cred's function was run for Phase 2 (`findings.md`); the check passes on this file and holds each quote, page, row and number named"),
+ ("**Verified:** 2026-11-27", "the date of the last read; #12, #18, #38, #95, #96, #97 each opened; cred's function was run for Phase 2 (`findings.md`); the check passes on this file and holds each quote, page, row and number named"),
  ("The two books are McElreath", "the two PDFs the check opens"),
  ("Pages are the printed ones, and each quote carries its citekey", f"the {counts['quotes']} quotes, each in the check's form and passed by it"),
  ("A principle the pattern file quotes is cited here by its page", f"counted here: none of this file's {len(mine)} quotations is among the pattern file's {len(theirs)}"),
  ("A measured number is from removal's rows", "round 1b's reader: each number the cell of the design and quantity its sentence names; 0.447 is said to be #12's prototype"),
  ("## In brief", "a heading"),
- ("**What was read.**", "`?pk_fit_removal`, its first paragraph"),
+ ("**What was read.**", "`removal_core()`: one parameter is fitted, and `n_hat` is computed from it and each site's catch"),
  ("It copies the pattern occupancy set, with three differences in kind", "the rows `likelihood_conditional`, `abundance_from_p`, `abundance_interval`"),
  ("Thirty-five choices were each tied", f"counted here: {counts['rows']} rows, {counts['pattern']} named in the entry's `pattern` and {counts['own']} not"),
  ("**What stands.** The abundance is the kind of estimand", "BDA3 pp. 201 and 202; the row `abundance_from_p`"),
@@ -108,7 +117,7 @@ E = [
  ("And a missing catch is refused", "`removal_data()`: `anyNA(y)`; the pattern's `missing_visit` row"),
  ("**What should change.** Two rows", "the table's two `should change` rows, which the check counts"),
  ("The `optimiser` check passes on every removal fit, because", "`code = 0L` in `removal_core()`; `pk_diag_convergence()`; #95"),
- ("And at two passes the goodness-of-fit row says the fit", "my run and round 3's of 50 sites of 4 and 6: observed 200 and 300, expected 250 and 250, the row's reason the two-pass one; #98"),
+ ("And at two passes the goodness-of-fit row of a fit whose", "my run of eight cases and round 4's reader's: the two-pass reason at `nsim` above 0 whatever the catch did, `not run (nsim = 0)` with the check off; 50 sites of 4 and 6 give 200 and 300 against 250 and 250 expected; #98 (scoped at round 4)"),
  ("**What this is not.**", "the ten settings the entry hands to the pattern's rows, each made in a file every model's sources list (round 1's reader); the pattern's `bar_count`"),
  ("Neither book has a removal model.", "word families over the whole text of both books, by Phase 2, round 1b (about 25 families) and round 2 (with a positive control)"),
  ("## The questions, one at a time", "a heading"),
@@ -124,11 +133,11 @@ E = [
  ("\"It is usually convenient to divide our analysis", "the check: on BDA3 p. 201"),
  ("The first step is inference for the parameters", "BDA3 p. 201, the same sentence"),
  ("Where most of what could be observed was, the second is the more robust", "BDA3 p. 202, its first lines; " + P2),
- ("*Where it stands.* The fish at a site are a parameter for every site.", "the model as `?pk_fit_removal` states it"),
+ ("*Where it stands.* The fish at a site are a parameter for every site.", "a statement of the model, as the simulator draws it (`pk_sim_removal()`: a number of fish for each site); not a thing a run can test"),
  ("peek removes them by conditioning", "`removal_nll()`: the catches enter through their sum and their sum weighted by pass, with no term for the fish a site held; round 3's reader tested the unit it was merged in"),
  ("Fitted beside p they gave a p of 0.447", "#12's archive, `findings.md`, the row 30 x 3, N 40, p 0.4 (round 1b's reader found it at its line 141)"),
  ("That **differs by design** from the book's averaging", "the row `likelihood_conditional`"),
- ("It is not far from it: with the fish at each site given a Poisson", "Rethinking p. 365, the box on the multinomial-Poisson transformation, read by me after round 1b named the page and opened by round 2's reader; `research/recovery.md`, Removal: p held to `multinomPois()`'s to 1e-5"),
+ ("It is not far from it: with the fish at each site given a Poisson", "Rethinking p. 365, the box on the multinomial-Poisson transformation, read by me after round 1b named the page and opened by round 2's reader; the test in `tests/testthat/test-pk_fit_removal.R` that holds p and its standard error to `multinomPois()`'s"),
  ("What follows is **aligned**", "the two rows named"),
  ("An abundance is the catch plus the fish missed", "`removal_core()`: `n_hat`, `var_n`"),
  # ---- pooling
@@ -142,7 +151,7 @@ E = [
  ("The approach it then describes gives N a Poisson distribution", "BDA3 p. 80: Raftery (1988) (cut back at round 1)"),
  ("A second exercise asks for the number of fish in a pond", "BDA3 p. 233, exercise 11; " + P2),
  ("The model sits at both ends at once", "the row `shared_p`"),
- ("Capture probability is pooled completely", "`removal_design()`; `?pk_fit_removal`, its third paragraph"),
+ ("Capture probability is pooled completely", "`removal_design()`; round 3's reader: a site of 5, 9 and 14 among 29 that fall is fitted, with an interval"),
  ("Abundance is not pooled", "`n_hat <- total / caught`, site by site"),
  ("The cost of the first is measured only through the goodness-of-fit check", "`research/recovery_gof.csv`, removal, `p_differs`: 0.18; `recovery_designs_removal()` has no design with p by site; #96"),
  # ---- the interval
@@ -180,7 +189,7 @@ E = [
  ("*Where it stands.* The statistic **differs**", "`removal_chisq()`: `colSums(y)` against the total shared by `pi`"),
  ("the fit reproduces the mean pass on which fish were caught", "round 3's reader: among 1,222 random surveys of 2 to 6 passes with a maximum inside, the fitted mean pass is the observed one to 5e-08 (scoped at round 3 to a maximum inside)"),
  ("Not running the check at two passes is **aligned**", "the row `gof_not_run`"),
- ("The reason its row gives is not always true", "my run and round 3's of 50 sites of 4 and 6; #98"),
+ ("The\nreason its row gives".replace("\n", " "), "my run of eight cases and round 4's reader's; #98 (scoped at round 4 to a fit whose check is asked for)"),
  ("With three passes one comparison is left.", "round 3's reader: three pooled catches, one total, one parameter"),
  ("It holds its level, rejecting 0.045", "`research/recovery_gof.csv`, removal: 0.045, 0.115, 0.18"),
  ("Summed over sites, the statistic cannot tell sites apart", "`colSums(y)`; #96"),
@@ -198,7 +207,7 @@ E = [
  ("*The principle.* Whether a design can work is found by simulating it", "Rethinking p. 61, which the pattern file quotes at its lines 240 and 254; BDA3 p. 270; " + P2),
  ("Selecting on a result distorts what the selected show", "Rethinking p. 161; " + P2),
  ("*Where it stands.* **Aligned** (`standard_rule`", "the four rows named"),
- ("The rule was written before any result of this code", "`R/recovery-removal.R`'s header; `research/recovery.csv`: `meets_bar` TRUE on the six standard rows"),
+ ("The rule was written before any result of this code", "#12's archive, read by round 3's reader (the rule in its Phase 1, the prototype in its Phase 3; git cannot show it, the rule and its first run being one commit): this rests on the archive and cannot be run; `research/recovery.csv`: `meets_bar` TRUE on the six standard rows"),
  ("Every fit counts: on the two-pass design", "`research/recovery.csv`, `two_pass_low_p`, N: bias 94729404 over all fits, `bias_rest` 4.47393, truth 10"),
  ("Where p falls by pass no check the recovery fits run flags anything", "`recovery_flags.csv`, `falling_p`: every share 0; `recovery.csv`: mean 0.68042, coverage 0.58578"),
  # ---- the table's lead-in
@@ -212,7 +221,7 @@ E = [
  ("Each is an issue, so it is planned and reviewed on its own.", "#95 and #98, open"),
  ("`optimiser_code_fixed`: the `optimiser` row passes on every removal fit", "the row; the check holds this item to #95"),
  ("Whether it is reported as not run, reads what the search can show", "#95's three options, read"),
- ("`gof_reason_two_passes`: at two passes the goodness-of-fit row", "the row; the check holds this item to #98"),
+ ("`gof_reason_two_passes`: at two passes the goodness-of-fit row", "the row; the check holds this item to #98 (scoped at round 4)"),
  ("Test the catch before the passes (#98).", "#98's proposed solution; `gof_skip.pk_removal()` tests the passes first"),
  ("## Limits of this read", "a heading"),
  ("It reads the choices this model makes in its own code.", "round 1's reader: no row of this file is anchored in a file every model shares"),
@@ -221,8 +230,8 @@ E = [
  ("Two fits were made for it", "the two lines that follow"),
  ("`pk_fit_removal(matrix(c(20, 25, 30), 50, 3, byrow = TRUE), nsim = 0)`, whose", "both lines run by me as written: `hessian` passes on the first, and the second's `gof` note is the two-pass reason with 250 and 250 expected; round 3's reader ran both surveys"),
  ("The prototype with a parameter for every site is #12's", "0.447 is in the entry's `numbers_other`; every other number to three decimals is a cell of the CSVs (round 1b), and the catches of 200, 300, 250 and 250 are the second fit's (reworded at round 3's fix: the file has those fits' numbers too)"),
- ("A page cited without a quote is checked to exist", "the check's header, PAGES"),
- ("Each page listed was read for this file's rows", "counted here: the pages listed are the 27 read in Phase 2 and the two read after (Rethinking pp. 365, 546), each by whom is said in the rows that cite it"),
+ ("A page cited without a quote is checked to exist", "the check's body, its section on pages, and the runner's cases of a page the PDF lacks, a page in another chapter and a page cited and not listed, each seen red in the runs of rounds 1, 2 and 4"),
+ ("Each page listed was read for this file", "counted here: the pages listed are the 27 read in Phase 2 and the two read after (Rethinking pp. 365, 546), each by whom is in this script's two sets (reworded at round 4: one page is cited by no row)"),
  ("Statements about the code hold at this file's commit.", "the check fails when a cited line moves"),
  ("The papers the help page cites for the model were not read", "Chao (1987), Carle and Strub, the catch floor's paper: each said here as the code's comment, the tests or `research/recovery.md` say it"),
  ("No page of either book matches `removal`", "Phase 2's search; re-run by round 1b's reader with white space removed and by round 2's with a positive control (cut back at round 2 to the removal model alone)"),
@@ -241,16 +250,18 @@ E = [
  ("covers occupancy, multi-scale occupancy", "`models` in the check: three names"),
 ]
 ROW_NOTE = {
- "catch_did_not_fall": "; round 2's 3,600 surveys; the flags' cells; my run of 50 sites (cut back at round 2)",
- "optimiser_code_fixed": "; `recovery_flags.csv`: `optimiser` 0 on each design, `catch_declines` 0.1295 on the two-pass (the share said of the right thing at round 2)",
- "passes_needed": "; Rethinking p. 546 read by me while round 2 ran: no better than relative estimates unless p is known",
- "abundance_no_catch": "; BDA3 p. 90 is of the true value (reworded at round 1)",
- "one_start": "; BDA3 p. 312's bounds cut at round 1",
- "sample_checks": "; the note's count said as the code counts it (round 1), reproduced on two sites of four passes",
- "gof_statistic": "; scoped at round 3 to a likelihood with a maximum inside 0 and 1",
- "gof_not_run": "; anchored on the test of the catch since round 3, its text scoped the same way",
- "gof_reason_two_passes": "; added at round 3: my run and that reader's of 50 sites of 4 and 6",
+ "catch_did_not_fall": ": rewritten at rounds 1 and 2; as it stands, round 3's reader held its sentences on `hessian` and the 50 sites, and round 4's found `catch_declines` and `boundary` failing with no interval on 963 of 963 surveys whose catch did not fall; the flags' cells",
+ "optimiser_code_fixed": ": the share said of the right fits at round 2; round 3's reader: the row holds; `recovery_flags.csv`: `optimiser` 0 on each design, `catch_declines` 0.1295 on the two-pass",
+ "passes_needed": ": Rethinking p. 546 added at round 2, read by me; round 3's reader: the page says it, and the same is fair",
+ "abundance_no_catch": ": reworded at round 1 (BDA3 p. 90 is of the true value); round 2's reader: true of the code, with sites of no catch run",
+ "one_start": ": BDA3 p. 312's bounds cut at round 1; round 2's reader held the page sentences as reworded; round 3's: at most one maximum on 3,000 random surveys with a catch",
+ "sample_checks": ": the note's count said as the code counts it at round 1, reproduced on two sites of four passes; round 2's reader: true of the code",
+ "gof_statistic": ": scoped at round 3 to a likelihood with a maximum inside 0 and 1; round 4's reader: with a maximum inside, the fitted mean pass is the observed one to 5.4e-08 on 2,037 surveys",
+ "gof_not_run": ": anchored on the test of the catch and scoped at round 3; round 4's reader: at two passes with a maximum inside the catch is matched to 6e-05 of a fish, and the third reason is reachable",
+ "gof_reason_two_passes": ": added at round 3 and scoped at round 4 to a fit whose check is asked for; my run of eight cases on 2026-11-27 (two passes with a catch that fell, rose, tied, with none, and with `nsim = 0`; three passes that rose, fell, and with `nsim = 0`) and round 4's reader's of four surveys at `nsim` 0 and 19",
+ "log_scale": "; round 3's reader: finite over the interval searched",
  "abundance_interval": "; round 3's reader: no lower end below its catch in any fit run",
+ "standard_rule": "; that the rule was written before any result rests on #12's archive, read by round 3's reader, and cannot be run",
 }
 out, used = [], set()
 for i, f, kind, text in units:
@@ -258,7 +269,9 @@ for i, f, kind, text in units:
         k = text.split("`")[1]
         pages = {(b, int(p_)) for b, _, p_ in cite.findall(text)}
         nums = re.findall(r"(?<![0-9A-Za-z.#`])[-+]?[0-9]+\.[0-9]{3,}(?![0-9])", re.sub(r"`[^`]*`", "", text))
-        ev = ROW + (f"; {prov(pages)}" if pages else "") + (f"; {', '.join(nums)}: cells of removal's rows of the recovery CSVs, each the design's (round 1b)" if nums else "") + ROW_NOTE.get(k, "")
+        if k in changed_rows and k not in ROW_NOTE:
+            sys.exit(f"the row {k} changed after round 1 read it and has no note of who tested it as it stands")
+        ev = (ROW_CHANGED if k in changed_rows else ROW_SAME) + (f"; {prov(pages)}" if pages else "") + (f"; {', '.join(nums)}: cells of removal's rows of the recovery CSVs, each the design's (round 1b)" if nums else "") + ROW_NOTE.get(k, "")
         used.add("row:" + k)
         out.append((i, f, f"row `{k}` ({verdict[k]})", ev))
         continue
