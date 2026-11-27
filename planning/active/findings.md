@@ -179,3 +179,13 @@ The enumeration that ends the loop, 16 places:
 `test-recovery-bundle.R` and all on the plan's list of tests red until Phase 6: the multi-scale
 bundle's digest and rule, the samples bundle's digest, rule and columns, floor, and the new form
 and range test, and the shared-water bundle's digest and kinds. Every other test passed.
+
+## Each design's place against the new rule, from its facts (2026-11-27)
+
+The rule at detected 0.93 and samples 3, read on a survey drawn from each design as the live
+test's `meets_rule()` reads it (seed 1). With `resampled` 0.5 ("half"): the four standard designs
+meet every part (site detection 0.974 to 0.988); `long_weak` breaks `detected` (0.837),
+`one_sample` `detected` and `resampled`, `theta_high` theta, `low_p` `detected` and
+`sample_detected`, as the test names. With `resampled` 1 ("every site"): the same, and
+`goby_like` breaks `resampled` alone, with three or more samples at 84.6% of its sites. Every
+design has psi 0.5, so the range cannot move any design's place.
