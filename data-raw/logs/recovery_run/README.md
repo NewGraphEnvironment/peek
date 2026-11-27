@@ -154,3 +154,7 @@ the drivers each branch since peek#12 wrote by hand; peek#68's are kept in its a
 a launch and collect of two stub runs that must pass, then each of the collect's refusals
 planted in turn and required to stop it with nothing copied, and the list's merged runs held to
 the merge script's own five names.
+`20261126_i92_recovery_mutate_multiscale-rules.txt` is the 35 rows peek#92 added or re-anchored
+that name a fast test file or the rule's test (`ms-floor-*`, `ms-form-*`, `ms-range-*`,
+`ms-rule-samples`), run by id at `ec9300d`: 35 of 35 noticed. Its rows that name the bundle's
+tests run once the bundles are rebuilt.

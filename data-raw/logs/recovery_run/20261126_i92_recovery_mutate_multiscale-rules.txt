@@ -1,0 +1,184 @@
+recovery_mutate
+started 2026-11-26T23:43:15Z 
+commit ec9300ded33ff9edff72b4f9a7c4c6e25b867dca 
+ 35 mutations
+ 4 workers side by side, of 10 cores
+
+no mutation: 29 tests, 0 failed, 0 errors, 0 skipped  (2026-11-26T23:57:56Z)
+
+done 1 of 35: ms-floor-margin NOTICED, 5 failed, 0 errors of 14  (2026-11-26T23:58:00Z, 4 s)
+done 2 of 35: ms-floor-meets NOTICED, 3 failed, 0 errors of 14  (2026-11-26T23:58:00Z, 4 s)
+done 3 of 35: ms-floor-strict NOTICED, 1 failed, 0 errors of 14  (2026-11-26T23:58:00Z, 4 s)
+done 4 of 35: ms-floor-above NOTICED, 4 failed, 0 errors of 14  (2026-11-26T23:58:03Z, 2 s)
+done 5 of 35: ms-floor-fallback NOTICED, 1 failed, 0 errors of 14  (2026-11-26T23:58:03Z, 2 s)
+done 6 of 35: ms-floor-fallback-unsaid NOTICED, 2 failed, 0 errors of 14  (2026-11-26T23:58:05Z, 2 s)
+done 7 of 35: ms-floor-highest NOTICED, 8 failed, 0 errors of 14  (2026-11-26T23:58:05Z, 4 s)
+done 8 of 35: ms-floor-grid-unchecked NOTICED, 3 failed, 0 errors of 14  (2026-11-26T23:58:05Z, 2 s)
+done 9 of 35: ms-floor-missing NOTICED, 0 failed, 1 errors of 14  (2026-11-26T23:58:07Z, 2 s)
+done 10 of 35: ms-floor-swapped NOTICED, 2 failed, 0 errors of 14  (2026-11-26T23:58:07Z, 2 s)
+done 11 of 35: ms-form-margin NOTICED, 1 failed, 0 errors of 14  (2026-11-26T23:58:09Z, 2 s)
+done 12 of 35: ms-floor-facts NOTICED, 6 failed, 0 errors of 14  (2026-11-26T23:58:09Z, 4 s)
+done 13 of 35: ms-form-meets NOTICED, 1 failed, 0 errors of 14  (2026-11-26T23:58:09Z, 2 s)
+done 14 of 35: ms-form-strict NOTICED, 1 failed, 0 errors of 14  (2026-11-26T23:58:13Z, 4 s)
+done 15 of 35: ms-form-share NOTICED, 4 failed, 0 errors of 14  (2026-11-26T23:58:13Z, 4 s)
+done 16 of 35: ms-form-unsaid NOTICED, 2 failed, 0 errors of 14  (2026-11-26T23:58:13Z, 4 s)
+done 17 of 35: ms-form-unchecked NOTICED, 0 failed, 1 errors of 14  (2026-11-26T23:58:17Z, 4 s)
+done 18 of 35: ms-form-missing NOTICED, 0 failed, 1 errors of 14  (2026-11-26T23:58:17Z, 4 s)
+done 19 of 35: ms-form-ceiling NOTICED, 4 failed, 1 errors of 14  (2026-11-26T23:58:17Z, 4 s)
+done 20 of 35: ms-form-several NOTICED, 2 failed, 0 errors of 14  (2026-11-26T23:58:22Z, 4 s)
+done 21 of 35: ms-form-rest NOTICED, 4 failed, 1 errors of 14  (2026-11-26T23:58:22Z, 4 s)
+done 22 of 35: ms-form-tolerance NOTICED, 1 failed, 0 errors of 14  (2026-11-26T23:58:22Z, 4 s)
+done 23 of 35: ms-form-unreachable NOTICED, 0 failed, 1 errors of 14  (2026-11-26T23:58:26Z, 4 s)
+done 24 of 35: ms-form-facts NOTICED, 6 failed, 2 errors of 14  (2026-11-26T23:58:26Z, 4 s)
+done 25 of 35: ms-range-margin NOTICED, 1 failed, 0 errors of 14  (2026-11-26T23:58:26Z, 4 s)
+done 26 of 35: ms-range-meets NOTICED, 1 failed, 0 errors of 14  (2026-11-26T23:58:30Z, 4 s)
+done 27 of 35: ms-range-strict NOTICED, 1 failed, 0 errors of 14  (2026-11-26T23:58:30Z, 4 s)
+done 28 of 35: ms-range-skip NOTICED, 3 failed, 0 errors of 14  (2026-11-26T23:58:30Z, 4 s)
+done 29 of 35: ms-range-from-the-end NOTICED, 9 failed, 0 errors of 14  (2026-11-26T23:58:35Z, 4 s)
+done 30 of 35: ms-range-centre NOTICED, 2 failed, 0 errors of 14  (2026-11-26T23:58:35Z, 4 s)
+done 31 of 35: ms-range-qualified NOTICED, 1 failed, 0 errors of 14  (2026-11-26T23:58:35Z, 4 s)
+done 32 of 35: ms-range-missing NOTICED, 0 failed, 1 errors of 14  (2026-11-26T23:58:37Z, 2 s)
+done 33 of 35: ms-range-unchecked NOTICED, 0 failed, 1 errors of 14  (2026-11-26T23:58:39Z, 4 s)
+done 34 of 35: ms-range-facts NOTICED, 6 failed, 0 errors of 14  (2026-11-26T23:58:39Z, 4 s)
+done 35 of 35: ms-rule-samples NOTICED, 2 failed, 0 errors of 29  (2026-11-27T00:08:55Z, 659 s)
+
+ms-floor-margin        NOTICED   the floor's rule taking a kind that meets with any margin
+   tests: recovery-multiscale-designs; 5 failed, 0 errors of 14  (2026-11-26T23:58:00Z, 4 s)
+      red: test-recovery-multiscale-designs.R: every site count is read, and a kind that meets with too little room is outside
+      red: test-recovery-multiscale-designs.R: where no value qualifies the floor is the fallback, and the answer says so
+ms-floor-meets         NOTICED   the floor's rule taking a margin from a kind that does not meet
+   tests: recovery-multiscale-designs; 3 failed, 0 errors of 14  (2026-11-26T23:58:00Z, 4 s)
+      red: test-recovery-multiscale-designs.R: every site count is read, and a kind that meets with too little room is outside
+      red: test-recovery-multiscale-designs.R: where no value qualifies the floor is the fallback, and the answer says so
+ms-floor-strict        NOTICED   the floor's rule leaving out a margin of exactly its own
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 14  (2026-11-26T23:58:00Z, 4 s)
+      red: test-recovery-multiscale-designs.R: every site count is read, and a kind that meets with too little room is outside
+ms-floor-above         NOTICED   the floor's rule reading a site detection without the larger values
+   tests: recovery-multiscale-designs; 4 failed, 0 errors of 14  (2026-11-26T23:58:03Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a miss at a larger value takes every smaller value with it
+      red: test-recovery-multiscale-designs.R: where no value qualifies the floor is the fallback, and the answer says so
+ms-floor-highest       NOTICED   the floor's rule taking the highest value that qualifies
+   tests: recovery-multiscale-designs; 8 failed, 0 errors of 14  (2026-11-26T23:58:05Z, 4 s)
+      red: test-recovery-multiscale-designs.R: the floor is the lowest site detection at which every kind at it and above meets with room
+      red: test-recovery-multiscale-designs.R: every site count is read, and a kind that meets with too little room is outside
+      red: test-recovery-multiscale-designs.R: where no value qualifies the floor is the fallback, and the answer says so
+ms-floor-fallback      NOTICED   the floor's rule falling back to the grid's top value, not the fallback written
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 14  (2026-11-26T23:58:03Z, 2 s)
+      red: test-recovery-multiscale-designs.R: where no value qualifies the floor is the fallback, and the answer says so
+ms-floor-fallback-unsaid NOTICED   a floor from the fallback returned as one that qualified
+   tests: recovery-multiscale-designs; 2 failed, 0 errors of 14  (2026-11-26T23:58:05Z, 2 s)
+      red: test-recovery-multiscale-designs.R: where no value qualifies the floor is the fallback, and the answer says so
+ms-floor-grid-unchecked NOTICED   the floor's rule read on a table that is not the whole grid
+   tests: recovery-multiscale-designs; 3 failed, 0 errors of 14  (2026-11-26T23:58:05Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a table that is not the whole grid, or has a number missing, is refused
+ms-floor-missing       NOTICED   the floor's rule read on a table with a verdict or a margin missing
+   tests: recovery-multiscale-designs; 0 failed, 1 errors of 14  (2026-11-26T23:58:07Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a table that is not the whole grid, or has a number missing, is refused
+ms-floor-facts         NOTICED   the floor's rule asking for a margin of one Monte Carlo error
+   tests: recovery-multiscale-designs; 6 failed, 0 errors of 14  (2026-11-26T23:58:09Z, 4 s)
+      red: test-recovery-multiscale-designs.R: the grid the floor is read on is the one the gate wrote
+      red: test-recovery-multiscale-designs.R: every site count is read, and a kind that meets with too little room is outside
+      red: test-recovery-multiscale-designs.R: where no value qualifies the floor is the fallback, and the answer says so
+ms-floor-swapped       NOTICED   the floor's grid read on two samples a site again, with three as its context
+   tests: recovery-multiscale-designs; 2 failed, 0 errors of 14  (2026-11-26T23:58:07Z, 2 s)
+      red: test-recovery-multiscale-designs.R: the grid the floor is read on is the one the gate wrote
+      red: test-recovery-multiscale-designs.R: the form's facts are the ones the gate wrote
+ms-form-margin         NOTICED   the form's rule taking a cell that meets with any margin
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 14  (2026-11-26T23:58:09Z, 2 s)
+      red: test-recovery-multiscale-designs.R: every admitted cell inside keeps the wording at half; any cell outside makes it every site
+ms-form-meets          NOTICED   the form's rule taking a margin from a cell that does not meet
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 14  (2026-11-26T23:58:09Z, 2 s)
+      red: test-recovery-multiscale-designs.R: every admitted cell inside keeps the wording at half; any cell outside makes it every site
+ms-form-strict         NOTICED   the form's rule leaving out a margin of exactly its own
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 14  (2026-11-26T23:58:13Z, 4 s)
+      red: test-recovery-multiscale-designs.R: every admitted cell inside keeps the wording at half; any cell outside makes it every site
+ms-form-share          NOTICED   the form's rule keeping half the sites whatever its cells show
+   tests: recovery-multiscale-designs; 4 failed, 0 errors of 14  (2026-11-26T23:58:13Z, 4 s)
+      red: test-recovery-multiscale-designs.R: every admitted cell inside keeps the wording at half; any cell outside makes it every site
+ms-form-unsaid         NOTICED   a form whose cell is outside returned as one that qualified
+   tests: recovery-multiscale-designs; 2 failed, 0 errors of 14  (2026-11-26T23:58:13Z, 4 s)
+      red: test-recovery-multiscale-designs.R: every admitted cell inside keeps the wording at half; any cell outside makes it every site
+ms-form-unchecked      NOTICED   the form's rule read on a table that is not the admitted cells
+   tests: recovery-multiscale-designs; 0 failed, 1 errors of 14  (2026-11-26T23:58:17Z, 4 s)
+      red: test-recovery-multiscale-designs.R: a form table that is not exactly the admitted cells, or has a number missing, is refused
+ms-form-missing        NOTICED   the form's rule read on a table with a verdict or a margin missing
+   tests: recovery-multiscale-designs; 0 failed, 1 errors of 14  (2026-11-26T23:58:17Z, 4 s)
+      red: test-recovery-multiscale-designs.R: a form table that is not exactly the admitted cells, or has a number missing, is refused
+ms-form-ceiling        NOTICED   the form measuring cells whose theta is above the rule's ceiling
+   tests: recovery-multiscale-designs; 4 failed, 1 errors of 14  (2026-11-26T23:58:17Z, 4 s)
+      red: test-recovery-multiscale-designs.R: the form measures the nine cells the wording admits, each at the detection it names
+      red: test-recovery-multiscale-designs.R: every admitted cell inside keeps the wording at half; any cell outside makes it every site
+ms-form-several        NOTICED   half the sites rounded down where the form says rounded up
+   tests: recovery-multiscale-designs; 2 failed, 0 errors of 14  (2026-11-26T23:58:22Z, 4 s)
+      red: test-recovery-multiscale-designs.R: the form measures the nine cells the wording admits, each at the detection it names
+ms-form-rest           NOTICED   the form's sites at the rest given three samples in its solve
+   tests: recovery-multiscale-designs; 4 failed, 1 errors of 14  (2026-11-26T23:58:22Z, 4 s)
+      red: test-recovery-multiscale-designs.R: the form measures the nine cells the wording admits, each at the detection it names
+      red: test-recovery-multiscale-designs.R: every admitted cell inside keeps the wording at half; any cell outside makes it every site
+ms-form-tolerance      NOTICED   the form's theta solved to uniroot's default tolerance
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 14  (2026-11-26T23:58:22Z, 4 s)
+      red: test-recovery-multiscale-designs.R: the form measures the nine cells the wording admits, each at the detection it names
+ms-form-unreachable    NOTICED   a detection no theta reaches solved for, not left out
+   tests: recovery-multiscale-designs; 0 failed, 1 errors of 14  (2026-11-26T23:58:26Z, 4 s)
+      red: test-recovery-multiscale-designs.R: the form measures the nine cells the wording admits, each at the detection it names
+ms-form-facts          NOTICED   the form's line with one sample at the rest measured at p 0.6
+   tests: recovery-multiscale-designs; 6 failed, 2 errors of 14  (2026-11-26T23:58:26Z, 4 s)
+      red: test-recovery-multiscale-designs.R: the form's facts are the ones the gate wrote
+      red: test-recovery-multiscale-designs.R: the form measures the nine cells the wording admits, each at the detection it names
+      red: test-recovery-multiscale-designs.R: every admitted cell inside keeps the wording at half; any cell outside makes it every site
+      red: test-recovery-multiscale-designs.R: a form table that is not exactly the admitted cells, or has a number missing, is refused
+ms-range-margin        NOTICED   the range's rule taking a cell that meets with any margin
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 14  (2026-11-26T23:58:26Z, 4 s)
+      red: test-recovery-multiscale-designs.R: both numbers of samples and every site count are read, with room
+ms-range-meets         NOTICED   the range's rule taking a margin from a cell that does not meet
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 14  (2026-11-26T23:58:30Z, 4 s)
+      red: test-recovery-multiscale-designs.R: both numbers of samples and every site count are read, with room
+ms-range-strict        NOTICED   the range's rule leaving out a margin of exactly its own
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 14  (2026-11-26T23:58:30Z, 4 s)
+      red: test-recovery-multiscale-designs.R: both numbers of samples and every site count are read, with room
+ms-range-skip          NOTICED   an end of the range walking past a value with a cell outside
+   tests: recovery-multiscale-designs; 3 failed, 0 errors of 14  (2026-11-26T23:58:30Z, 4 s)
+      red: test-recovery-multiscale-designs.R: each end of the range walks out from 0.5 and stops at the first value with a cell outside
+ms-range-from-the-end  NOTICED   the low end walked in from 0.3, not out from 0.5
+   tests: recovery-multiscale-designs; 9 failed, 0 errors of 14  (2026-11-26T23:58:35Z, 4 s)
+      red: test-recovery-multiscale-designs.R: each end of the range walks out from 0.5 and stops at the first value with a cell outside
+      red: test-recovery-multiscale-designs.R: both numbers of samples and every site count are read, with room
+ms-range-centre        NOTICED   the range's ends walked out from a centre with a cell outside
+   tests: recovery-multiscale-designs; 2 failed, 0 errors of 14  (2026-11-26T23:58:35Z, 4 s)
+      red: test-recovery-multiscale-designs.R: each end of the range walks out from 0.5 and stops at the first value with a cell outside
+ms-range-qualified     NOTICED   a range with an end held at the centre returned as one that qualified
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 14  (2026-11-26T23:58:35Z, 4 s)
+      red: test-recovery-multiscale-designs.R: each end of the range walks out from 0.5 and stops at the first value with a cell outside
+ms-range-unchecked     NOTICED   the range's rule read on a table that is not the whole grid
+   tests: recovery-multiscale-designs; 0 failed, 1 errors of 14  (2026-11-26T23:58:39Z, 4 s)
+      red: test-recovery-multiscale-designs.R: a range table that is not the whole grid, or has a number missing, is refused
+ms-range-missing       NOTICED   the range's rule read on a table with a verdict or a margin missing
+   tests: recovery-multiscale-designs; 0 failed, 1 errors of 14  (2026-11-26T23:58:37Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a range table that is not the whole grid, or has a number missing, is refused
+ms-range-facts         NOTICED   the range's occupancies made by seq(), whose fourth is not 0.6
+   tests: recovery-multiscale-designs; 6 failed, 0 errors of 14  (2026-11-26T23:58:39Z, 4 s)
+      red: test-recovery-multiscale-designs.R: the range's facts are the ones the gate wrote
+      red: test-recovery-multiscale-designs.R: each end of the range walks out from 0.5 and stops at the first value with a cell outside
+      red: test-recovery-multiscale-designs.R: both numbers of samples and every site count are read, with room
+ms-rule-samples        NOTICED   the rule for a standard design counting a site with one sample as resampled
+   tests: recovery-multiscale; 2 failed, 0 errors of 29  (2026-11-27T00:08:55Z, 659 s)
+      red: test-recovery-multiscale.R: every standard design meets the rule, and every hard one breaks it
+
+35 of 35 mutations noticed
+
+15 of 29 tests turned red under at least one mutation; 14 under none:
+   test-recovery-multiscale.R: a design's states give each site and each sample its own truth and state, by the row and column of y
+   test-recovery-multiscale.R: a scenario's survey is the one its numbers describe
+   test-recovery-multiscale.R: DNA in nearly every sample: theta is at a boundary in a third of fits, which then report no interval
+   test-recovery-multiscale.R: few replicates with low detection: psi and the states run high, and theta is often at a boundary
+   test-recovery-multiscale.R: goodness of fit sees replicates too alike, not theta that differs, and is not run where they stop
+   test-recovery-multiscale.R: many samples with DNA in few: outside the rule on site detection, and the site state runs a little high
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: balanced
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: goby_like
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: stop_after_positive
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: theta_covariate
+   test-recovery-multiscale.R: one sample a site: only the product of psi and theta is estimated, and the fit says so
+   test-recovery-multiscale.R: only the design and the scenario that stop at a positive show the pattern of a stopping rule
+   test-recovery-multiscale.R: replicates stopped after a batch with a positive are not read as a stopping rule, and the check fails
+   test-recovery-multiscale.R: the designs are the ones the plan fixed, each marked standard or hard
+finished 2026-11-27T00:08:56Z
