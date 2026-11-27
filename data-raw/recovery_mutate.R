@@ -3020,14 +3020,14 @@ mutations <- list(
   ),
   list(
     id = "rem-rule-catch", what = "the catch floor not read", file = "R/recovery-removal.R",
-    edits = list(c("catch = facts$N * caught >= rule[[\"catch\"]],", "catch = TRUE,")),
+    edits = list(c("catch = facts$N * mean(caught) >= rule[[\"catch\"]],", "catch = TRUE,")),
     tests = "recovery-removal"
   ),
   list(
     id = "rem-rule-one-p", what = "a p that falls by pass read as one p", file = "R/recovery-removal.R",
     edits = list(c(
-      "p = length(facts$p) == 1 && facts$p >= rule[[\"p_low\"]] && facts$p <= rule[[\"p_high\"]]",
-      "p = all(facts$p >= rule[[\"p_low\"]] & facts$p <= rule[[\"p_high\"]])"
+      "p = length(p) == 1 && p >= rule[[\"p_low\"]] && p <= rule[[\"p_high\"]]",
+      "p = all(p >= rule[[\"p_low\"]] & p <= rule[[\"p_high\"]])"
     )),
     tests = "recovery-removal"
   ),
@@ -3045,6 +3045,61 @@ mutations <- list(
     id = "rem-gof-groups", what = "the sites' two p's not given to the sites", file = "R/recovery-removal.R",
     edits = list(c("pk_sim_removal(each, scenario$passes, n_fish = scenario$N, p = p)",
                    "pk_sim_removal(each, scenario$passes, n_fish = scenario$N, p = scenario$p)")),
+    tests = "recovery-removal"
+  ),
+  # ---- removal: capture that differs among sites, and the rule that reads it (#96)
+  list(
+    id = "rem-differs-facts-p", what = "p that differs among sites given the goodness-of-fit scenario's unused p as a fact",
+    file = "R/recovery-removal.R",
+    edits = list(c("recovery_gof_removal()$p_differs[c(\"sites\", \"passes\", \"N\", \"p_sites\")]", "recovery_gof_removal()$p_differs[c(\"sites\", \"passes\", \"N\", \"p\", \"p_sites\")]")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-rule-groups-unread", what = "the rule reading p alone, not each group of sites' p",
+    file = "R/recovery-removal.R",
+    edits = list(c("groups <- if (is.null(facts$p_sites)) list(facts$p) else as.list(facts$p_sites)", "groups <- list(facts$p)")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-rule-catch-first-group", what = "the expected catch read from the first group of sites, not averaged over the sites",
+    file = "R/recovery-removal.R",
+    edits = list(c("catch = facts$N * mean(caught) >= rule[[\"catch\"]]", "catch = facts$N * caught[1] >= rule[[\"catch\"]]")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-differs-halves", what = "the sites' abundance labelled by half in turn, not half and half",
+    file = "R/recovery-removal.R",
+    edits = list(c("rep(format(facts$p_sites, trim = TRUE), each = half)", "rep(format(facts$p_sites, trim = TRUE), length.out = facts$sites)")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-differs-p-truth", what = "p that differs among sites held against the first half's p, not their mean",
+    file = "R/recovery-removal.R",
+    edits = list(c("truth = mean(facts$p_sites), est[1,", "truth = facts$p_sites[1], est[1,")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-verdict-bias-limit", what = "the rule reading a half's bias against twice the bar for a count",
+    file = "R/recovery-removal.R",
+    edits = list(c("miss = c(off > count, h$coverage < bar[[\"coverage\"]])", "miss = c(off > 2 * count, h$coverage < bar[[\"coverage\"]])")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-verdict-coverage-limit", what = "the rule never reading a half's coverage as a miss",
+    file = "R/recovery-removal.R",
+    edits = list(c("miss = c(off > count, h$coverage < bar[[\"coverage\"]])", "miss = c(off > count, FALSE)")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-verdict-margin", what = "the margin of a yes taken as the nearest miss, not the farthest",
+    file = "R/recovery-removal.R",
+    edits = list(c("margin = if (worth) max(numbers$distance[numbers$miss])", "margin = if (worth) min(numbers$distance[numbers$miss])")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-verdict-surveys", what = "coverage's error read on every survey asked for, not the fits that ran",
+    file = "R/recovery-removal.R",
+    edits = list(c("surveys <- run$reps - run$errors", "surveys <- run$reps")),
     tests = "recovery-removal"
   ),
   # ---- the history counts (peek#12)

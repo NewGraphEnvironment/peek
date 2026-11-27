@@ -172,3 +172,23 @@ Other assertions the form changed, each read against the new fit:
 - `recovery_code_digest()` of all five models at `44a2d0a` and `14718dd`: identical (occupancy
   `e574d352...`, multiscale `bc6130af...`, removal `ed35a747...`, overlap `0b1e99a5...`,
   richness `9f84766b...`).
+
+## Phase 3, 2026-11-27 (m1)
+
+- #98 (`adab06c`): the catch read first; the two-pass reason says "where the catch fell". Test:
+  50 sites of 4 then 6 (rose), 5 and 5 (tied), 6 and 4 (fell), at `nsim` 19 and 0; at `nsim = 0`
+  the row reads "not run (nsim = 0)" and `gof_skip()` gives the reason. The fit that rose
+  expects 250 and 250 against 200 and 300.
+- #95 (`dffe149`): `convergence$not_run`; removal's `optimiser` row not run with "stats::optimize()
+  returns no convergence code". `data-raw/recovery_run-fits.R` also wrote removal's missing
+  `start` as an empty field (it has none), shifting its columns: it now writes "one".
+- #96: the design `p_differs`, hard, breaking `p` alone (expected catch 32.6 a site); the rule
+  `recovery_verdict_p_differs()` in `R/recovery-removal.R`, tested on made-up summaries each
+  side of each limit. First live run (1,000 surveys, seed 20261115, m1): abundance at p 0.3
+  averages 28.88 where the truth is 40 (27.8% low), covering 12.4%; at p 0.7 42.79 (7.0% high),
+  covering 66.7%; p 0.552 against the mean 0.5; no fit flagged; the rule says yes, every one of
+  the four numbers missing, margin 288 Monte Carlo errors. The hard-case assertions are set well
+  inside those (20%, 30%, 4%, 85%, 0.53, margin above 50).
+- `tests/testthat/test-recovery-removal.R`: 28 s on `origin/main`, 34 s on the branch (m1, load
+  11, beside a mutation run); 10 tests to 12.
+- The rule rows `rem-rule-catch` and `rem-rule-one-p` follow the rule's by-site reading.
