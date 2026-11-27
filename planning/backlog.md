@@ -24,6 +24,23 @@ three reads split from move 4 are singles, in order; #38 stays a single · lanes
 moves 5, 6, 8 and 9 each wait on it; after move 8, moves 5 and 9 are free of each other, and
 move 6 follows move 9.
 
+**Verified:** 2026-11-27 against 42 open issues, after #52's read · **Produced by:** a read of
+the 5 open issue bodies this file placed nowhere, #95 to #99, each filed on 2026-11-26 or
+2026-11-27 by the read of removal against the two books and its branch review (none had a
+comment) · probed: each premise run against the code that day, `R/` being unchanged on that
+branch (50 sites that caught 4 and then 6 for #98; 20 passes at a capture probability of 0.95
+for #99; `optimiser` failing on 0 of 2,000 fits of each removal design in
+`research/recovery_flags.csv` for #95) · NewGraphEnvironment/peeking#6 (occupancy against
+removal on real passes) is open and changes no grouping · `research_check.sh` flagged
+`research/recovery.md` (19,479 words, #65), `research/bayesian_alignment.md` (4,676, its floor
+recorded when #64 closed), `research/dependencies.md` (3,068, noted in #15) and, on pull request
+#100's branch, `research/bayesian_alignment_removal.md` (3,123, 123 over the line: recorded
+here and no issue filed, the owner's word at the go; it is a read with no section per issue,
+and the words over are the scope its review added to sentences) · no closure proposed · the
+owner's answer at the go (2026-11-27): as proposed, the three removal issues that edit its
+recovery sources a twelfth batch in move 8, and #99 and #97 singles · move 8 waits on pull
+request #100, which adds the research file batch 12 edits.
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -52,7 +69,7 @@ moves, and #9 points here.
 | - [ ] 5 | #70 | 5: the penalised fit, measured further (2 issues) | open | A | 3, 7, 8 | opus |
 | - [ ] 6 | #71 | 6: estimator inputs from records (3 issues) | open | B | 2, 3, 7, 8, 9 | opus |
 | - [ ] 7 | #92 | 7, 8: the driver for the logged runs; multi-scale's rule and what is measured beside it (5 issues) | open | A | — | fable then opus |
-| - [ ] 8 | #93 | 9, 10: occupancy's search on an orthogonal form; what the references read left under `R/` (3 issues) | open | A | 7 | opus |
+| - [ ] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | **waiting** on PR #100 | A | 7 | opus |
 | - [ ] 9 | #94 | 11: the references from the group library (2 issues) | open | B | 7, 8 | sonnet |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
@@ -73,6 +90,7 @@ release. #8, going public, stays open until the flip and is last on it.
 | 9 | #93 | occupancy's search on an orthogonal form: #85 | 1 | which Hessian the check reads; the two starts on the form; a shared helper or a copy | the one silent wrong answer on the list; a shared helper changes every model's recovery sources |
 | 10 | #93 | what the references read left under `R/`: #74, #76 | 2 | each of #74's four statements reworded, cited or owned; where the caption reader lives | `R/utils.R` is in all five models' recovery sources, so these ride the runs batch 9 pays for |
 | 11 | #94 | the references from the group library: #73, #60 | 2 | whether the occupancy article cites Guillera-Arroita et al. (2010); the four works the store named | both waited on the same seven works, and both end in `research/references.csv` and the five `.bib` files |
+| 12 | #93 | removal's checks, and what its read found: #95, #98, #96 | 3 | #95's three options for the `optimiser` row; #96's hard design, its facts written before its run, then a second statistic or a sentence in the help page | all three edit removal's recovery sources, whose help page batch 10 already rewords: one removal logged run, the table and the article rebuild, once |
 
 ### 1. The mutation table side by side
 
@@ -190,6 +208,20 @@ already pays for.
 bar. The plan first confirms the seven works NewGraphEnvironment/knowledge#274 named are in the
 library.
 
+### 12. Removal's checks, and what its read found
+
+- [ ] Carried by move 8, #93
+
+**Touches:** `R/pk_fit_removal.R`, `R/recovery-removal.R`, `tests/testthat/test-pk_fit_removal.R`, `tests/testthat/test-recovery-removal.R`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment_removal.md`, `data-raw/bayesian_alignment_check.R`, `vignettes/removal.Rmd`, `inst/vignette-data/`, `NEWS.md`, and `R/pk_diag_convergence.R` where #95's gate chooses a row that is not run
+
+#95 (the `optimiser` row passes on every removal fit, since the fit writes the code that row
+reads), #98 (at two passes the goodness-of-fit row gives its reason to fits it is false of:
+test the catch before the passes, and reword four sentences) and #96 (a hard design with a
+capture probability that differs among sites, then a second statistic or a sentence in the help
+page, by its number). Filed by #52's read and its review. After pull request #100, which adds
+`research/bayesian_alignment_removal.md`: two of that file's rows stop being `should change`,
+and the alignment check is run after.
+
 ## Singles
 
 - #27: the eDNA readers; four questions to the owner are open in its body.
@@ -202,9 +234,11 @@ library.
 - #15: flick in the dependency survey; flick now has functions to measure.
 - #51: waits on an unmarked release newer than 1.5.2.
 - #65: consolidate `research/recovery.md`; its tables are written by `data-raw/recovery_tables.R`, which moves with it.
-- #52, then #56, then #80: removal, activity overlap and richness read against the two books, each its own pull request (owner, 2026-11-25), one after another since each adds an entry to `data-raw/bayesian_alignment_check.R`. They follow the pattern #39 set. Suggested model: fable for the whole of each read, with no plan-then-build split, since the plan and the read are one activity (the sweep's report, 2026-11-26; a single has no model cell).
+- #52 (in pull request #100, open with its checks passed on 2026-11-27), then #56, then #80: removal, activity overlap and richness read against the two books, each its own pull request (owner, 2026-11-25), one after another since each adds an entry to `data-raw/bayesian_alignment_check.R`. They follow the pattern #39 set. Suggested model: fable for the whole of each read, with no plan-then-build split, since the plan and the read are one activity (the sweep's report, 2026-11-26; a single has no model cell).
 - #83: two verdicts of the alignment read, with pages found since; waits on the owner's answer in its body, then one short pull request.
 - #81: whether multi-scale occupancy gets a second goodness-of-fit statistic; waits on the owner's answer in its body.
+- #99: the sentence, in the removal article and `research/recovery.md`, that abundance's interval cannot be narrower than a fish: true of the designs measured and false at many passes. Prose only, with no logged run, and first among the singles, since the article is public.
+- #97: whether removal takes sites with different numbers of passes; waits on the owner's answer in its body. If yes it is a plan of its own, beside #38 and NewGraphEnvironment/peeking#6.
 
 ## Closed and transferred
 
