@@ -1,3 +1,71 @@
-# Progress
+# Progress — Backlog move 8: Occupancy's search on an orthogonal form, what the references read left under R/, and removal's checks (#93)
 
-Review copy: https://claude.ai/artifact/FYhMsmPccnrpprs3avTfL9 (vignettes/multiscale.Rmd, login second@m1)
+Left here by #92 after its archive, and kept: Review copy: https://claude.ai/artifact/FYhMsmPccnrpprs3avTfL9 (vignettes/multiscale.Rmd, login second@m1)
+
+## Session 2026-11-27
+
+- Plan-mode exploration — phases approved by user
+- Created branch `93-backlog-move-8-occupancy-s-search-on-an` off origin/main
+- Scaffolded PWF baseline from issue #93 with approved phases
+- Next: parked 2026-11-27; paste the block under ### Resume into a fresh session
+
+### Resume
+
+```
+Continue peek#93 from its parked PWF baseline. Repo ~/Projects/repo/peek, branch `93-backlog-move-8-occupancy-s-search-on-an`,
+parked 2026-11-27 by `/planning-init peek#93 park review`, branched from origin/main at 9f65996.
+Run these in order, and stop at the first that fails; each failure means what it says:
+
+cd ~/Projects/repo/peek && git fetch -q origin
+git worktree list | grep -F '[93-backlog-move-8-occupancy-s-search-on-an]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
+git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../peek-93 93-backlog-move-8-occupancy-s-search-on-an and cd there
+git checkout 93-backlog-move-8-occupancy-s-search-on-an   # fails: the branch is not on origin
+git pull --ff-only   # fails: this machine has commits origin lacks; resume where they were made
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- planning/backlog.md CLAUDE.md NEWS.md README.md .github/workflows/R-CMD-check.yaml R/pk_fit_occupancy.R   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- R/pk_fit_multiscale.R R/utils.R R/fit-object.R R/pk_diag_convergence.R R/pk_diag_boundary.R R/recovery.R   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- R/recovery-occupancy.R R/recovery-removal.R R/pk_fit_removal.R R/pk_sim_removal.R R/pk_fit_richness.R   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- man/pk_fit_occupancy.Rd man/pk_diag_convergence.Rd man/pk_fit_removal.Rd man/pk_sim_removal.Rd man/pk_fit_richness.Rd   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- tests/testthat/test-pk_fit_occupancy.R tests/testthat/test-pk_fit_multiscale.R tests/testthat/test-fit-object.R   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- tests/testthat/test-utils.R tests/testthat/test-references.R tests/testthat/test-pk_diag_convergence.R   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- tests/testthat/test-pk_fit_removal.R tests/testthat/test-recovery-removal.R tests/testthat/test-recovery-occupancy.R   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- tests/testthat/test-recovery-bundle.R data-raw/recovery_mutate.R data-raw/recovery_run.R data-raw/recovery_run-fits.R   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- data-raw/recovery_run-merge.R data-raw/recovery_run-penalised.R data-raw/recovery_tables.R data-raw/runs_list.tsv   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- data-raw/runs_launch.sh data-raw/runs_collect.sh data-raw/runs_compare.R data-raw/multiscale_samples.R   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- data-raw/multiscale_shared.R data-raw/multiscale_starts.R data-raw/overlap_smoothing.R data-raw/overlap_interval.R   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- data-raw/richness_range.R data-raw/vignette_bib.R data-raw/references_check.R data-raw/bayesian_alignment_check.R   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- data-raw/bayesian_alignment_check-model.R data-raw/bayesian_alignment_mutate.py data-raw/logs/recovery_run   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- data-raw/logs/multiscale_samples data-raw/logs/multiscale_shared data-raw/logs/multiscale_starts   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- data-raw/logs/overlap_smoothing data-raw/logs/overlap_interval data-raw/logs/richness_range   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- data-raw/logs/bayesian_alignment research/recovery.md research/recovery.csv research/recovery_flags.csv   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- research/recovery_designs.csv research/recovery_gof.csv research/recovery_starts.csv research/recovery_states.csv   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- research/recovery_penalised.csv research/recovery_smoothing.csv research/recovery_interval.csv research/recovery_range.csv   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- research/recovery_range_theirs.csv research/references.csv research/references_sources.csv research/references.md   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- research/bayesian_alignment.md research/bayesian_alignment_multiscale.md research/bayesian_alignment_removal.md   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- inst/vignette-data/recovery_occupancy.rds inst/vignette-data/recovery_multiscale.rds   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- inst/vignette-data/recovery_removal.rds inst/vignette-data/recovery_overlap.rds inst/vignette-data/recovery_richness.rds   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- inst/vignette-data/samples_multiscale.rds inst/vignette-data/shared_multiscale.rds inst/vignette-data/smoothing_overlap.rds   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- inst/vignette-data/interval_overlap.rds inst/vignette-data/range_richness.rds vignettes/occupancy.Rmd vignettes/removal.Rmd   # plan files that moved on main since the park
+git diff --name-only 9f659964222181979cddef337307e8679cc6c732 origin/main -- vignettes/overlap.Rmd vignettes/richness.Rmd vignettes/multiscale.Rmd vignettes/peek.Rmd vignettes/wildlife-insights.Rmd   # plan files that moved on main since the park
+git merge origin/main   # a conflict: main moved meanwhile; resolve it, commit, and go on
+
+Then read planning/active/task_plan.md, findings.md, progress.md and review-plan.md if present.
+The gate decisions, the measurements and the Plan-agent review are already folded in:
+do not re-plan and do not re-ask them.
+The Plan review ran before the park: do not run it again at this resume. This replaces
+the review planning.md item 3 runs beside Phase 1. Check only what moved: each file a
+git diff line above printed changed on origin/main since the park, so re-read it against
+the phase that edits it and correct the plan where the code moved.
+Nothing printed means the plan stands.
+One exception: anything task_plan.md lists under its "## Open decisions" heading is not
+settled. Ask me each before the phase that needs it, move it to the decisions once I
+answer (when the last item moves out, delete the heading), and write a fork you meet
+yourself under that same heading.
+Where ~/Projects/repo/soul/skills/_shared/coordinator_lease.sh ledger --all holds a
+`decisions:peek#93` note, its newest one dated 2026-11-27 UTC or later holds my answers
+(a row's first column is epoch seconds: read it in UTC), joined by " | ": each is a
+decision's number, its first words and my option. Record each under the decisions and do
+not ask it. One whose words do not match its numbered decision is not an answer: ask that one.
+Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archive,
+/gh-pr-push). This message is the resume instruction that starts the run-to-PR
+mandate; the merge stays with me.
+```
