@@ -202,7 +202,7 @@ where the search starts, not verdicts.
   (`Rscript data-raw/bayesian_alignment_check.R`, three models, PASS) and the planted defects,
   each from a tree as committed, their logs under `data-raw/logs/bayesian_alignment/` named
   `<date>_i52_*`; hold each log's md5 lines to the files as committed
-- [ ] `/planning-archive`, with Measurement and Evidence in the archive README, then
+- [x] `/planning-archive`, with Measurement and Evidence in the archive README, then
   `/gh-pr-push` (`Fixes #52`)
 
 ## Owed at the end (reported, done after merge)
@@ -211,6 +211,8 @@ where the search starts, not verdicts.
   the next two reads (#56, #80) should start from
 - [ ] The backlog's line for the three reads says #56 follows; the next `/backlog-sweep`
   places what this read files
+- [ ] Whether a fifth reader of the last round's four small changes is wanted is the owner's; the pull request asks
+- [ ] `research/bayesian_alignment_removal.md` ended at 3,123 prose words, 123 over the line `research_check.sh` flags; the next `/backlog-sweep` proposes its issue
 
 ## Validation
 
@@ -220,7 +222,7 @@ where the search starts, not verdicts.
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`): four
   rounds, ended by the enumeration (`review-verdict.md`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 

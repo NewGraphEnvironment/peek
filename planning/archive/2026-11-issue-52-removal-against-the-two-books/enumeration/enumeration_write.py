@@ -1,12 +1,14 @@
-"""Write planning/active/review-enumeration.md: every unit sentences_list.py lists, with what it rests on.
+"""Write review-enumeration.md, beside this directory: every unit sentences_list.py lists, with what it rests on.
 
-usage, from the package root:
-  python3 planning/active/enumeration/sentences_list.py <units.tsv>
-  python3 planning/active/enumeration/enumeration_write.py <units.tsv> <out.md>
+usage, from the package root, with <here> this script's directory (planning/active/enumeration while the branch
+was built, the issue's archive since):
+  python3 <here>/sentences_list.py <units.tsv>
+  python3 <here>/enumeration_write.py <units.tsv> <out.md>
 
 Each unit takes the first entry of E whose key is in it. The run stops unless every unit has an entry and every
 entry is used. What can be counted is counted here from the files and printed, not typed.
 """
+import os
 import re
 import subprocess
 import sys
@@ -291,7 +293,7 @@ if set(ROW_NOTE) - set(ids):
 if problems:
     sys.exit("a count does not hold: " + " | ".join(problems))
 with open(sys.argv[2], "w", encoding="utf-8") as fh:
-    fh.write(open("planning/active/enumeration/head.md", encoding="utf-8").read().rstrip("\n").replace("{UNITS}", str(len(out))) + "\n\n")
+    fh.write(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "head.md"), encoding="utf-8").read().rstrip("\n").replace("{UNITS}", str(len(out))) + "\n\n")
     fh.write("## What was counted from the files\n\n")
     fh.write(f"- {counts['rows']} rows: {counts['pattern']} under names the entry's `pattern` lists, {counts['own']} the model's own; {counts['tally']}.\n")
     fh.write(f"- {counts['diff']} rows differ or differ by design; those not under a pattern's name: {counts['own_diff']}.\n")

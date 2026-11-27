@@ -14,7 +14,7 @@ third finding was a clause changed where the finding pointed and left in its thi
 
 ## The candidate set
 
-`planning/active/enumeration/sentences_list.py` lists every unit of every line the branch
+`enumeration/sentences_list.py`, beside this file, lists every unit of every line the branch
 adds to `research/bayesian_alignment_removal.md`, `research/bayesian_alignment.md`,
 `research/README.md` and `CLAUDE.md`: each sentence of prose, each quotation, each heading and
 each table row, with no filter on words. `enumeration_write.py` gives each what it rests on,

@@ -1,6 +1,6 @@
 """Every sentence the branch wrote or changed in the research files, the research README and CLAUDE.md.
 
-usage, from the package root:  python3 planning/active/enumeration/sentences_list.py <out.tsv>
+usage, from the package root:  python3 <this script> <out.tsv>
 
 The set is taken by construction, with no filter on words: every line `git diff origin/main...HEAD` adds to
 research/bayesian_alignment_removal.md, research/bayesian_alignment.md, research/README.md and CLAUDE.md,
