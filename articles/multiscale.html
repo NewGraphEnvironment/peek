@@ -104,27 +104,33 @@ and every one was fitted. The answer depends on the survey:</p>
 <li>
 <strong>On the four kinds of survey the model was held to, the
 estimates are right on average.</strong> Each meets a set of
-<strong>conditions</strong> on the survey, all but one of them fixed
+<strong>conditions</strong> on the survey, all but three of them fixed
 before any result was seen: at least 35 sites, at least half of them
-sampled twice or more; a species at 30% to 70% of sites, with its DNA in
-10% to 90% of the samples taken where it is; enough replicates that a
-sample carrying the DNA shows it at least 80% of the time; and enough
-samples that a site holding the species gives a positive at least 96% of
-the time. The farthest, DNA in a sample in the survey called “Replicates
-stopped at a first positive” in the figure below, averages 60.4% where
-the truth is 60.0%. The intervals, built to hold the truth in 95% of
-surveys, hold it in 94% to 96%.</li>
+with three or more samples; a species at 30% to 50% of sites, with its
+DNA in 10% to 90% of the samples taken where it is; enough replicates
+that a sample carrying the DNA shows it at least 80% of the time; and
+enough samples that a site holding the species gives a positive at least
+93% of the time. The farthest, DNA in a sample in the survey called
+“Replicates stopped at a first positive” in the figure below, averages
+60.4% where the truth is 60.0%. The intervals, built to hold the truth
+in 95% of surveys, hold it in 94% to 96%.</li>
 <li>
-<strong>One condition was set by measurement.</strong> The four
+<strong>Three conditions were set by measurement.</strong> The four
 kinds passed two tests, called the <strong>bars</strong> here: the
 average estimate close enough to the truth, and the interval holding the
 truth often enough. “How close does it come?” gives both as numbers. The
 conditions first asked that a site holding the species give a positive
-80% of the time. Surveys simulated there missed the bars, so that floor
-was raised to 96%, by a rule written before the surveys that set it were
-run. With three samples a site, every survey measured from 93% up meets
-the bars. With two, a survey of 35 sites at 96% still misses them. “How
-many samples does a site need?” has those.</li>
+80% of the time, with two samples at half the sites, and allowed a
+species at up to 70% of sites. Surveys simulated at that floor missed
+the bars; a floor raised to 96% still allowed two samples a site that
+missed; and occupancy away from 50% had not been measured. So each of
+the three was set by a rule written before its surveys were run, but for
+one choice made on the results, which number of samples the floor is
+read on: the floor is now 93%, with three samples at half the sites or
+more, and occupancy stops at 50%, since some surveys at 60% missed. In
+the measurement those rules read, all 31 kinds of survey inside the
+conditions meet the bars, the closest with room. “How many samples does
+a site need?” has those.</li>
 <li>
 <strong>The other surveys tried show three ways it goes
 wrong.</strong> With too few samples at a site: with one, occupancy and
@@ -459,17 +465,20 @@ claim more certainty than the data give; well above, they are wider than
 they need to be.</li>
 </ul>
 <p>The conditions in the answer above are a rule about the survey, set
-before any result was seen but for one number, the last:</p>
+before any result was seen but for three of its numbers:</p>
 <ul>
-<li>at least 35 sites, at least half of them sampled twice or more;</li>
-<li>a species at 30% to 70% of sites, with its DNA in 10% to 90% of the
+<li>at least 35 sites, at least half of them with three or more
+samples;</li>
+<li>a species at 30% to 50% of sites, with its DNA in 10% to 90% of the
 samples taken where it is;</li>
 <li>enough replicates that a sample carrying the DNA shows it at least
 80% of the time, and enough samples that a site holding the species
-gives a positive at least 96% of the time. That last floor is the one
-condition not set in advance: it was 80%, and “How many samples does a
-site need?” says how it came to be 96%.</li>
+gives a positive at least 93% of the time.</li>
 </ul>
+<p>The floor on that last chance, the three samples and how many sites
+need them, and the upper end of occupancy were not set in advance: they
+were 80%, two and 70%, and “How many samples does a site need?” says how
+each came to be what it is.</p>
 <p>Those chances are 100% less the chance of missing every time. With a
 replicate that shows the DNA 60% of the time, each replicate misses it
 40% of the time, three replicates all miss it about 6% of the time (40%
@@ -748,7 +757,7 @@ runs low, averaging 58% where the truth is 60%.</li>
 <li>
 <strong>Many samples, DNA in few.</strong> This survey misses one
 condition and meets the bars, narrowly. Its twelve samples give a site
-that holds the species a positive 84% of the time, under the 96% the
+that holds the species a positive 84% of the time, under the 93% the
 conditions ask, and no fit fails a check. What comes close to missing is
 the answer to “was it here?”: at the sites with no positive the fit
 gives 15.7% on average where the true values give 14.0%. It was held to
@@ -937,17 +946,17 @@ site at 35 and at 60 sites, and both miss the bars too. So at 80% the
 conditions were wider than what was shown to work.</p>
 <p>To find where that floor belongs, surveys were simulated on a grid: a
 site that holds the species gives a positive 84%, 87%, 90%, 93% and 96%
-of the time, at 35, 40 and 60 sites, with two samples at every site and
-with three. In each, the share of samples that carry the DNA is the one
-that gives that chance of a positive. The rule was written before the
-grid was run: the floor is the lowest such chance at which every survey
-with two samples a site, at that value and at every higher one, meets
-the bars with room, and the grid’s highest value if none does. “With
-room” means not narrowly.</p>
+of the time, at 35, 40 and 60 sites, with three samples at every site
+and with two. In each, the share of samples that carry the DNA is the
+one that gives that chance of a positive. The rule was written before
+the grid was run: the floor is the lowest such chance at which every
+survey, at that value and at every higher one, meets the bars with room,
+and the grid’s highest value if none does. “With room” means not
+narrowly.</p>
 <table class="table">
 <caption>Whether a survey meets the bars, by how often a site that holds
 the species gives a positive and by the number of sites, for surveys
-with two samples at every site and with three. Every survey has 3
+with three samples at every site and with two. Every survey has 3
 replicates of each sample, a species at 50% of sites and replicates that
 show the DNA 60% of the time, and was simulated 10,000 times.</caption>
 <colgroup>
@@ -961,12 +970,12 @@ show the DNA 60% of the time, and was simulated 10,000 times.</caption>
 </colgroup>
 <thead><tr class="header">
 <th align="right">A site that holds the species gives a positive</th>
-<th align="center">2 samples, 35 sites</th>
-<th align="center">2 samples, 40 sites</th>
-<th align="center">2 samples, 60 sites</th>
 <th align="center">3 samples, 35 sites</th>
 <th align="center">3 samples, 40 sites</th>
 <th align="center">3 samples, 60 sites</th>
+<th align="center">2 samples, 35 sites</th>
+<th align="center">2 samples, 40 sites</th>
+<th align="center">2 samples, 60 sites</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -982,10 +991,10 @@ show the DNA 60% of the time, and was simulated 10,000 times.</caption>
 <td align="right">87%</td>
 <td align="center">no</td>
 <td align="center">no</td>
-<td align="center">no</td>
-<td align="center">no</td>
-<td align="center">no</td>
 <td align="center">yes, narrowly</td>
+<td align="center">no</td>
+<td align="center">no</td>
+<td align="center">no</td>
 </tr>
 <tr class="odd">
 <td align="right">90%</td>
@@ -998,46 +1007,192 @@ show the DNA 60% of the time, and was simulated 10,000 times.</caption>
 </tr>
 <tr class="even">
 <td align="right">93%</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
 <td align="center">no</td>
 <td align="center">no</td>
 <td align="center">yes</td>
+</tr>
+<tr class="odd">
+<td align="right">96%</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">no</td>
+<td align="center">yes, narrowly</td>
+<td align="center">yes</td>
+</tr>
+</tbody>
+</table>
+<p>With three samples a site the rule puts the floor at 93%: every
+survey from there up meets the bars with room, and under it no survey of
+35 or 40 sites meets them. That is the floor the conditions now have,
+with three samples counted. Which number of samples the rule is read on
+was chosen after both columns had been seen, so that choice was made on
+results; the next rule, written before its surveys were run, tests
+it.</p>
+<p>With two samples a site no value of the grid qualifies. At its
+highest, 96%, a survey of 35 sites still misses the bars, and one of 40
+meets them narrowly. The cause is not the one lower down, where
+occupancy and the answer to “was it here?” run high. Two samples reach
+96% only where 85% of samples carry the DNA, near the top of what that
+share can be. A fit whose estimate of it comes back stuck at the edge of
+its range fails the <code>boundary</code> check and reports no interval
+for it, and an interval that is not there cannot hold the truth. Here 7%
+of the fits of 35 sites and 6% of 40 fail a check, and the interval for
+DNA in a sample holds the truth in 89.6% and 90.4% of surveys, against
+the bar’s 90%.</p>
+<p><strong>How many of the sites need three samples?</strong> The
+conditions ask for at least half. Whether half is enough was settled by
+a rule written before its surveys were run: the weakest surveys “half”
+allows must all meet the bars with room, or the conditions would ask for
+three samples at every site. Those surveys have three samples at half
+the sites, rounded up, and fewer at the rest, with the share of samples
+that carry the DNA set so that, on average over all the sites, a site
+that holds the species gives a positive 93% or 96% of the time. With one
+sample at the rest, replicates that show the DNA 60% of the time reach
+the floor only with DNA in more samples than the conditions allow, so
+that row has replicates that show it 90% of the time, and is at the
+floor alone.</p>
+<table style="width:100%;" class="table">
+<caption>Whether a survey meets the bars where three samples are taken
+at half the sites and fewer at the rest. Every survey has 3 replicates
+of each sample and a species at 50% of sites, and was simulated 10,000
+times.</caption>
+<colgroup>
+<col width="33%">
+<col width="40%">
+<col width="8%">
+<col width="8%">
+<col width="8%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">At the other sites</th>
+<th align="left">A site that holds the species gives a positive</th>
+<th align="center">35 sites</th>
+<th align="center">40 sites</th>
+<th align="center">60 sites</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">2 samples at the rest, replicates 60%</td>
+<td align="left">93%</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+</tr>
+<tr class="even">
+<td align="left">2 samples at the rest, replicates 60%</td>
+<td align="left">96%</td>
 <td align="center">yes</td>
 <td align="center">yes</td>
 <td align="center">yes</td>
 </tr>
 <tr class="odd">
-<td align="right">96%</td>
-<td align="center">no</td>
-<td align="center">yes, narrowly</td>
-<td align="center">yes</td>
+<td align="left">1 sample at the rest, replicates 90%</td>
+<td align="left">93%</td>
 <td align="center">yes</td>
 <td align="center">yes</td>
 <td align="center">yes</td>
 </tr>
 </tbody>
 </table>
-<p>With two samples a site no value of the grid qualified, so the floor
-is the grid’s highest, 96%. At that floor a survey of 35 sites still
-misses the bars, and one of 40 meets them narrowly. The cause is not the
-one below the floor, where occupancy and the answer to “was it here?”
-run high. Two samples reach 96% only where 85% of samples carry the DNA,
-near the top of what that share can be. A fit whose estimate of it comes
-back stuck at the edge of its range fails the <code>boundary</code>
-check and reports no interval for it, and an interval that is not there
-cannot hold the truth. Here 7% of the fits of 35 sites and 6% of 40 fail
-a check, and the interval for DNA in a sample holds the truth in 89.6%
-and 90.4% of surveys, against the bar’s 90%.</p>
-<p>With three samples a site the same rule would have put the floor at
-93%: every survey from there up meets the bars with room. The conditions
-keep one floor for any number of samples, and the rule read the surveys
-with two, so the floor is 96%.</p>
+<p>All 9 meet the bars with room, so the conditions keep “at least
+half”.</p>
+<p><strong>Over what occupancy?</strong> Every survey so far has a
+species at 50% of sites, and the conditions first allowed 30% to 70%. A
+rule written before its surveys were run walked out from 50%: surveys at
+the floor, with three and five samples at every site and a species at
+30%, 40%, 50%, 60% and 70% of sites, and each end of the range the
+farthest share at which every survey at it, and at every share between
+it and 50%, meets the bars with room.</p>
+<table style="width:100%;" class="table">
+<caption>Whether a survey meets the bars, by the share of sites that
+hold the species, the samples at every site and the number of sites, at
+a site detection of 93%. Every survey has 3 replicates of each sample
+that show the DNA 60% of the time, and was simulated 10,000
+times.</caption>
+<colgroup>
+<col width="18%">
+<col width="13%">
+<col width="13%">
+<col width="13%">
+<col width="13%">
+<col width="13%">
+<col width="13%">
+</colgroup>
+<thead><tr class="header">
+<th align="right">Sites that hold the species</th>
+<th align="center">3 samples, 35 sites</th>
+<th align="center">3 samples, 40 sites</th>
+<th align="center">3 samples, 60 sites</th>
+<th align="center">5 samples, 35 sites</th>
+<th align="center">5 samples, 40 sites</th>
+<th align="center">5 samples, 60 sites</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">30%</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+</tr>
+<tr class="even">
+<td align="right">40%</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+</tr>
+<tr class="odd">
+<td align="right">50%</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+</tr>
+<tr class="even">
+<td align="right">60%</td>
+<td align="center">no</td>
+<td align="center">no</td>
+<td align="center">yes</td>
+<td align="center">no</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+</tr>
+<tr class="odd">
+<td align="right">70%</td>
+<td align="center">no</td>
+<td align="center">no</td>
+<td align="center">no</td>
+<td align="center">no</td>
+<td align="center">no</td>
+<td align="center">yes</td>
+</tr>
+</tbody>
+</table>
+<p>From 30% to 50% every survey meets the bars with room. At 60%, three
+surveys miss, and each misses on the answer to “was it here?”: at the
+sites with no positive, the fit’s chance that the species is there
+anyway runs high, by more than the bar’s 2 percentage points, as it did
+below the first floor. That chance grows with occupancy, and so does how
+far it runs high. So the upper end of the range stays at 50%, and the
+conditions allow a species at 30% to 50% of sites.</p>
 <p>Extra samples at only some of the sites help, but at this size not
 enough. With three samples at 12 of the 40 sites and one at the rest,
 the sites with three show how often a sample misses, and the fit uses
 that at the sites with one. So occupancy can be told apart from DNA in a
 sample, which one sample at every site does not allow. But this survey
 misses two of the conditions, and it misses the bars too. Fewer than
-half its sites are sampled twice, and where most samples carry the DNA
+half its sites have three samples, and where most samples carry the DNA
 its samples give a site that holds the species a positive only 67% of
 the time. Its estimates of occupancy there average 52.8% where the truth
 is 50%: about as far off as two samples at every site (53.2%), on 64
@@ -1206,6 +1361,16 @@ site, so occupancy runs high, by 7.3 to 12.3 percentage points, and
 11.8% to 19.9% of the sites with a positive did not hold the species.
 DNA in a sample moves too, either way: it averages 57.2% to 65.1% where
 a site’s own DNA is in 60% of its samples.</p>
+<p><strong>Two more surveys.</strong> The same was measured on two
+surveys chosen before they were run, each inside the conditions and near
+the floor on site detection: three samples a site with DNA in 65% of
+them, and nine with DNA in 30%. Both show what the balanced survey
+shows. The estimates do not move as the pairs agree, and the interval
+for occupancy holds the truth less often: at a correlation of 0.5 in
+90.5% and 90.4% of surveys, narrowly over the bar where the balanced
+survey is narrowly under it, and where the two sites of a pair always
+agree in 86.5% and 85.3%. Carried DNA puts the estimates of occupancy at
+56.5% to 62.2% and 57.2% to 61.7%, where the truth is 50%.</p>
 <p><strong>No check sees either.</strong> No fit in any of these surveys
 failed a check: nothing in a survey’s results says its sites were
 paired, or which way the water runs. The fit does not correct for
@@ -1217,9 +1382,11 @@ species at that site.</p>
 </h3>
 <p>Three things. No survey here has a species that arrives or leaves
 between samples, a positive from contamination, or a covariate on
-detection in a replicate held to the bar. And in every survey measured
-the species is at 50% of sites, though the conditions allow 30% to
-70%.</p>
+detection in a replicate held to the bar. And above 50% occupancy the
+conditions stop because some surveys at 60% missed. More sites and more
+samples help there, as the table of occupancy shows, but the conditions
+keep one range for every size of survey, and whether a higher floor on
+site detection holds the bars there was not tried.</p>
 </div>
 </div>
 <div class="section level2">
@@ -1230,7 +1397,7 @@ the species is at 50% of sites, though the conditions allow 30% to
 <strong>Data.</strong> Every survey in this article is simulated by
 <code><a href="../reference/pk_sim_multiscale.html">pk_sim_multiscale()</a></code>; for the paired sites, the states of
 each pair were drawn first and handed to it. The simulation results were
-built on 2026-11-25.</li>
+built on 2026-11-27.</li>
 <li>
 <strong>Software.</strong> The R package <code>peek</code> <span class="citation">(<a href="#ref-peek">Irvine 2026</a>)</span> and, for
 the figures, <a href="https://ggplot2.tidyverse.org" class="external-link"><code>ggplot2</code></a> <span class="citation">(<a href="#ref-ggplot2">Wickham 2016</a>)</span>.</li>
