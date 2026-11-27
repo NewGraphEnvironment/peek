@@ -112,7 +112,7 @@ near <- 200L      # characters either side of a page citation in which a quote m
 # the models this file reviews. The denominator and the tripwires below ask about these models' functions and
 # source files only (the package's `recovery_sources` says which files are a model's), so another model's or a
 # reader's functions ask for no row here. A model whose issue decides to add its rows is added to this vector.
-models <- c("occupancy", "multiscale")
+models <- c("occupancy", "multiscale", "removal")
 # Each model's settings are one entry of `reviews`, between its two marker lines, written as plain assignments so
 # that a setting reads as it always did. `models` says which entries a run with no argument reads, in order, and
 # the first is the pattern's: the file the others' rows may name a choice of.
@@ -122,7 +122,7 @@ reviews <- list()
 reviews$occupancy <- local({
   file <- "research/bayesian_alignment.md"
   n_quotes <- 25L   # the quotes its file checks; change it with the file
-  n_pages <- 118L    # the page citations its file makes; change it with the file
+  n_pages <- 120L    # the page citations its file makes; change it with the file
   # numbers written to three or more decimals that are in no CSV: small probes made for the review to show a
   # behaviour (a standard error at a boundary; the `estimates` row with a detection for each of three passes; the fit
   # under a stop-after-detection protocol). Their code is in the review's findings (planning/archive, issue 18).
@@ -140,6 +140,7 @@ reviews$occupancy <- local({
     likelihood_no_prior   = c("R/pk_fit_occupancy.R", "unmarked::occu(d$frame$formula, data = umf, se = TRUE)"),
     boundary_limit        = c("R/pk_diag_boundary.R", "pk_diag_boundary <- function(fit, distance = 0.01) {"),
     boundary_reads_headline = c("R/pk_diag_boundary.R", "est <- probability$estimate"),
+    interval_follows_parameter = c("R/fit-object.R", "derived <- !fit$estimates$parameter %in% names(fit$designs)"),
     two_starts            = c("R/pk_fit_occupancy.R", "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"", "margin <- 1e-3", "fits <- fits[!vapply(fits, is.null, logical(1))]"),
     start_from_data       = c("R/pk_fit_occupancy.R", "if (!is.na(i_psi0)) from_data[i_psi0] <- stats::qlogis(clamp(mean(detected)))"),
     optimiser_code        = c("R/pk_diag_convergence.R", "diagnostics_row(\"optimiser\", code, 0, !is.na(code) && code == 0, note),"),
@@ -156,6 +157,7 @@ reviews$occupancy <- local({
     diag_pass_fail        = c("R/fit-object.R", "pass = as.logical(pass), note = note"),
     diag_with_every_fit   = c("R/fit-object.R", "fit$diagnostics <- diagnostics_all(fit, nsim)"),
     bar                   = c("R/recovery.R", "recovery_bar <- c(bias = 0.02, coverage = 0.90)"),
+    bar_count             = c("R/recovery.R", "recovery_bar_count <- 0.05", "off[counted] <- abs(summary$bias[counted]) / summary$truth[counted]", "limit[counted] <- count"),
     bar_mean_error        = c("R/recovery.R", "truth = mean(x$truth), mean = mean(x$estimate), bias = mean(err),"),
     bar_coverage          = c("R/recovery.R", "covered <- !is.na(x$lower) & !is.na(x$upper) & x$lower <= x$truth & x$truth <= x$upper"),
     bar_mc_error          = c("R/recovery.R", "mcse = stats::sd(by_survey) / sqrt(length(by_survey)), coverage = mean(covered), n = nrow(x),"),
@@ -328,6 +330,99 @@ reviews$multiscale <- local({
   environment()
 })
 # end entry: multiscale
+# entry: removal
+# Removal (#52): research/bayesian_alignment_removal.md.
+reviews$removal <- local({
+  file <- "research/bayesian_alignment_removal.md"
+  n_quotes <- 4L   # the quotes its file checks; change it with the file
+  n_pages <- 68L   # the page citations its file makes; change it with the file
+  # numbers to three or more decimals that are in no recovery CSV of removal's: the p a prototype of peek#12 measured
+  # with abundance at each site a parameter (planning/archive, issue 12, findings.md). The pool also takes the
+  # pattern's rows, and a cell of occupancy's rounds to the same digits, so the check would pass it unnamed: it is
+  # named here so that its producer is on record
+  numbers_other <- c("0.447")
+  # the choices this file makes again from the pattern's, under the pattern's names: each is one of the pattern's
+  # `choices`, and every name this file shares with the pattern is listed
+  pattern <- c(
+    "interval_level", "likelihood_no_prior", "sample_checks", "gof_statistic", "gof_simulate_plugin", "aic",
+    "missing_visit", "visits_independent", "sim_truth", "standard_rule", "recovery_gof_off", "recovery_live",
+    "recovery_false_alarm", "hard_case_measured", "estimand_parameter", "heterogeneity_case", "falling_p_case"
+  )
+  # each choice with its file and the lines of code that make it, as the pattern's are written
+  # nolint start: line_length_linter.
+  choices <- list(
+    interval_level         = c("R/pk_fit_removal.R", "pk_fit_removal <- function(y, level = 0.95, nsim = 199) {"),
+    likelihood_no_prior    = c("R/pk_fit_removal.R", "stats::optimize(removal_nll, c(-20, 20), y = y, tol = 1e-10),"),
+    likelihood_conditional = c("R/pk_fit_removal.R", "-(sum(y) * (log_p - log_caught) + sum(y %*% (seq_len(k) - 1)) * log_q)"),
+    log_scale              = c("R/pk_fit_removal.R", "log_caught <- log(-expm1(k * log_q))"),
+    one_start              = c("R/pk_fit_removal.R", "b <- o$minimum"),
+    hessian_from_score     = c("R/pk_fit_removal.R", "stats::optimHess(b, removal_nll, removal_score, y = y),", "v <- if (all(is.finite(hessian)) && hessian[1, 1] > 0) matrix(1 / hessian[1, 1], 1, 1, dimnames = list(key, key))"),
+    optimiser_code_fixed   = c("R/pk_fit_removal.R", "code = 0L, message = \"stats::optimize() over logit(p) in [-20, 20]\", hessian = hessian,"),
+    abundance_from_p       = c("R/pk_fit_removal.R", "n_hat <- total / caught"),
+    abundance_se           = c("R/pk_fit_removal.R", "var_n <- total * missed_share / caught^2 + (total / caught^2)^2 * d_caught^2 * se_b^2"),
+    abundance_interval     = c("R/pk_fit_removal.R", "spread <- exp(z * sqrt(log(1 + se_n^2 / missed^2)))", "lower <- floor(total + missed / spread)", "upper <- ceiling(total + missed * spread)"),
+    abundance_no_catch     = c("R/pk_fit_removal.R", "abundance <- no_interval(abundance, !is.finite(spread))"),
+    catch_did_not_fall     = c("R/pk_fit_removal.R", "sum(y %*% seq_len(ncol(y))) / sum(y)"),
+    sample_checks          = c("R/pk_fit_removal.R", "diagnostics_row(\"sites_with_catch\", caught, 1, caught >= 1),", "diagnostics_row(\"catch_declines\", mean_pass, middle, !is.na(mean_pass) && mean_pass < middle, note)"),
+    passes_needed          = c("R/pk_fit_removal.R", "if (ncol(y) < 2) chk::abort_chk(\"`y` must have two or more passes: one pass cannot say how many were missed.\")"),
+    whole_fish             = c("R/pk_fit_removal.R", "if (!all(is.finite(y)) || any(y < 0) || any(abs(y - round(y)) > 1e-8)) {"),
+    gof_statistic          = c("R/pk_fit_removal.R", "sum(((observed - expected)^2 / expected)[expected > 0])", "observed <- colSums(y)"),
+    gof_not_run            = c("R/pk_fit_removal.R", "if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {"),
+    gof_reason_two_passes  = c("R/pk_fit_removal.R", "if (ncol(y) == 2) return(\"with two passes the model fits the catch on each pass exactly\")"),
+    gof_simulate_plugin    = c("R/pk_fit_removal.R", "sim <- pk_sim_removal(nrow(y), ncol(y), n_fish = round(fit$fitted$N), p = fit$fitted$p)"),
+    aic                    = c("R/pk_fit_removal.R", "vcov = v, loglik = loglik, aic = -2 * loglik + 2,"),
+    missing_visit          = c("R/pk_fit_removal.R", "if (anyNA(y)) {"),
+    visits_independent     = c("R/pk_fit_removal.R", "#' one capture probability shared by every site and every pass, and the fish at each site"),
+    shared_p               = c("R/pk_fit_removal.R", "design <- design_build(~1, data.frame(row = 1))"),
+    sim_truth              = c("R/pk_sim_removal.R", "attr(y, \"truth\") <- list(N = n_fish, p = p)", "y[, j] <- stats::rbinom(n_site, left, p[j])"),
+    standard_rule          = c("R/recovery-removal.R", "recovery_rule_removal <- c(sites = 30, catch = 30, passes_low = 3, passes_high = 4, p_low = 0.4, p_high = 0.7)"),
+    recovery_gof_off       = c("R/recovery-removal.R", "fit = function(sim) pk_fit_removal(sim, nsim = 0),"),
+    recovery_live          = c("tests/testthat/test-recovery-removal.R", "peek:::recovery_run(\"removal\", design, reps = 1000, seed = 20261115)"),
+    recovery_false_alarm   = c("tests/testthat/test-recovery-removal.R", "expect_lte(flag_share(r, \"any\"), 0.05)"),
+    hard_case_measured     = c("tests/testthat/test-recovery-removal.R", "expect_lt(abundance$coverage, 0.9)"),
+    estimand_parameter     = c("R/recovery-removal.R", "parameter = \"N\", truth = attr(sim, \"truth\")$N, est[-1, c(\"estimate\", \"lower\", \"upper\")], scale = \"count\"", "parameter = \"p\", truth = mean(p), est[1, c(\"estimate\", \"lower\", \"upper\")], scale = \"probability\""),
+    heterogeneity_case     = c("R/recovery-removal.R", "p_differs = with(\"p differs among sites\", p_sites = c(0.7, 0.3))"),
+    falling_p_case         = c("R/recovery-removal.R", "falling_p = plain(\"hard\", \"Capture that falls by pass\", 30, 3, 40, c(0.6, 0.45, 0.3))", "p_falls = with(\"p falls by pass\", p = c(0.6, 0.45, 0.3)),"),
+    two_pass_case          = c("R/recovery-removal.R", "two_pass_low_p = plain(\"hard\", \"Two passes, low capture, few fish\", 30, 2, 10, 0.2),"),
+    varied_n_case          = c("R/recovery-removal.R", "varied_n = plain(\"standard\", \"Abundance that differs by site\", 40, 3, 40, 0.55, poisson = TRUE),"),
+    passes_fixed           = c("R/recovery-removal.R", "base <- list(sites = 30, passes = 3, N = 40, p = 0.5, p_sites = 0.5, stop = FALSE)")
+  )
+  # nolint end
+  # the words of a tripwire carried under one of the pattern's names are the pattern's. Counted over this model's
+  # files under R/, the ones every model shares among them: aic is made on one line of the fit and passed on one,
+  # and passed on two of R/fit-object.R; no line names a prior, a penalty or a penalised fit
+  mentions <- list(
+    likelihood_no_prior = c("penal|prior|occuPEN", 0),
+    aic = c("aic", 4)
+  )
+  tiny_fit <- list(
+    removal = function(ns) {
+      set.seed(1)
+      sim <- get("pk_sim_removal", envir = ns)(30, 3, n_fish = 40, p = 0.5)
+      get("pk_fit_removal", envir = ns)(sim, nsim = 0)
+    }
+  )
+  every <- list(
+    recovery_gof_off = c("R/recovery-removal.R", "pk_fit_removal(", "nsim = 0")
+  )
+  # A setting made in this model's own files is owned by a row of its file. One made in a file every model shares
+  # is owned by the pattern's row, written `pattern:<its name>` and held to the pattern's file
+  owners <- c(
+    "pk_fit_removal(level)" = "interval_level", "pk_fit_removal(nsim)" = "gof_simulate_plugin",
+    "pk_diag_gof(nsim)" = "pattern:gof_p_value", "pk_diag_gof(alpha)" = "pattern:gof_alpha",
+    "pk_diag_boundary(distance)" = "pattern:boundary_limit",
+    "recovery_bar[bias]" = "pattern:bar", "recovery_bar[coverage]" = "pattern:bar",
+    "recovery_rule_removal[sites]" = "standard_rule", "recovery_rule_removal[catch]" = "standard_rule",
+    "recovery_rule_removal[passes_low]" = "standard_rule", "recovery_rule_removal[passes_high]" = "standard_rule",
+    "recovery_rule_removal[p_low]" = "standard_rule", "recovery_rule_removal[p_high]" = "standard_rule",
+    "check: optimiser" = "pattern:optimiser_code", "check: hessian" = "pattern:hessian_limit",
+    "check: standard_errors" = "pattern:se_finite", "check: boundary" = "pattern:boundary_limit",
+    "check: gof" = "pattern:gof_alpha",
+    "check: sites_with_catch" = "sample_checks", "check: catch_declines" = "sample_checks"
+  )
+  environment()
+})
+# end entry: removal
 
 # ---- which models, and which file each is read from
 args <- commandArgs(trailingOnly = TRUE)

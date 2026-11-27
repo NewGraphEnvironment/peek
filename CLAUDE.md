@@ -225,8 +225,8 @@ what a `pk_fit` carries, the last answered by peek#21 (2026-11-20), and what tha
 peek#38. A model's own read is a file beside the pattern's
 (`research/bayesian_alignment_<model>.md`, owner, 2026-11-25, peek#69), and "The models" in the
 pattern file says which are read. The check (`data-raw/bayesian_alignment_check.R`, with the
-body it sources once a model, `data-raw/bayesian_alignment_check-model.R`) covers occupancy and
-multi-scale occupancy (peek#39); a model's issue decides at its gate whether to add its own
+body it sources once a model, `data-raw/bayesian_alignment_check-model.R`) covers occupancy,
+multi-scale occupancy (peek#39) and removal (peek#52); a model's issue decides at its gate whether to add its own
 rows (owner, 2026-11-16), by an entry of the check's `reviews` and its name in `models`: a
 setting made in the model's own files is owned by a row of its file, one made in a file every
 model shares by the pattern's row, and a row that takes a pattern row's name is listed in the
