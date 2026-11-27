@@ -228,8 +228,8 @@ what a `pk_fit` carries, the last answered by peek#21 (2026-11-20), and what tha
 peek#38. A model's own read is a file beside the pattern's
 (`research/bayesian_alignment_<model>.md`, owner, 2026-11-25, peek#69), and "The models" in the
 pattern file says which are read. The check (`data-raw/bayesian_alignment_check.R`, with the
-body it sources once a model, `data-raw/bayesian_alignment_check-model.R`) covers occupancy and
-multi-scale occupancy (peek#39); a model's issue decides at its gate whether to add its own
+body it sources once a model, `data-raw/bayesian_alignment_check-model.R`) covers occupancy,
+multi-scale occupancy (peek#39) and removal (peek#52); a model's issue decides at its gate whether to add its own
 rows (owner, 2026-11-16), by an entry of the check's `reviews` and its name in `models`: a
 setting made in the model's own files is owned by a row of its file, one made in a file every
 model shares by the pattern's row, and a row that takes a pattern row's name is listed in the
@@ -567,6 +567,26 @@ What peek#69 added (2026-11-26, the models against the two books):
 - **Find a book's page with cred before writing a script:** `cred::crd_pdf_ext_txt()` reads a PDF
   by page and `crd_pdf_srch_clm()` scores a paraphrase against pages. A search of knowledge's
   `statistics` store returns chunks with no page (NewGraphEnvironment/cred#56).
+
+What peek#52 added (2026-11-27, removal against the two books):
+
+- **Run a sentence about the code on the code, across the settings it does not state**, before
+  a reviewer does: `nsim`, the number of passes, a catch that rose, tied or was none. Four
+  review rounds each found the same thing one step on: a fix that repeated the reviewer's
+  account and its one example; a list of evidence that took a comment as what a sentence rests
+  on; a fix that carried the reviewer's `nsim`.
+- **A comment, a help page and `research/recovery.md` are sentences about the code, not the
+  code.** Two taken as evidence were false at an edge: one was a defect in the package
+  (peek#98) and one a false sentence in the public article (peek#99).
+- **What a model put into code every model shares is read in the pattern file**, as two rows
+  were here (`bar_count`, `interval_follows_parameter`). The planted-defects runner reads
+  `models` from the check, so a new model adds an entry and edits no case.
+- **File the issue a `should change` row names before the row is written:** the check wants
+  its number, so the plan's later phase for filing came too late.
+- **The list that ends a review credits each row from git**, to the reader who read it as it
+  stands, and names what cannot be run. Its first form credited one reading to every row.
+- **A skill's long bash block is taken from the skill file by script**, with the run's values
+  put in front, not retyped: `/gh-pr-merge` step 10's watch is 560 lines.
 
 What peek#92 added (2026-11-27, multi-scale's rule measured where it claims, and the run driver):
 
