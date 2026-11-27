@@ -391,6 +391,33 @@ Two stops of the script on its first runs, each its own fault and not the file's
 the units from the commit while five edits were uncommitted, and its count of the chapters a
 section cites did not read a quotation's page.
 
+## The branch review, round 3 (2026-11-26)
+
+One reviewer, spawned 23:37:53Z at `b76d17d`, asked for the mechanism and to break the
+enumeration (`review-round3.md`). Six findings. Its mechanism: an entry of the enumeration that
+rests on prose about the code (a comment, a reason a function returns, the help page,
+`research/recovery.md`) rests on what the research file was written from. It listed every
+such unit and ran each; two failed.
+
+| finding | where | probe | fix |
+|---|---|---|---|
+| "the fit reproduces the mean pass of capture" and "with two passes the fit matches the catch exactly" hold only where the likelihood has a maximum inside 0 and 1; the `gof` row gives that reason to every two-pass fit | outside round 2's fixes; the code's own reason is false there | 50 sites of (4, 6): observed 200 and 300, expected 250 and 250, the row "not run: with two passes the model fits the catch on each pass exactly" | the sentences scoped; a 35th row, `gof_reason_two_passes`, `should change`, #98 filed for the code, the help page, the article and `research/recovery.md`; `gof_not_run` anchored on the test of the catch |
+| "never narrower than a fish" | a clause older than the sentence round 2's commit changed | 20 passes at a p of 0.95, 40 fish: 30 of 30 intervals of width 0 | cut; #99 filed for the article's and `research/recovery.md`'s sentence |
+| "It fits nothing new" | made untrue by round 1's fix | the file reports a fit of 50 sites | the bullet gives the two fits made for the read as the lines that make them, and the header's Produced by names them |
+| the enumeration credited one reading to every page a row cites, Rethinking p. 546 among them | the enumeration | p. 546 was cited after Phase 2 and round 1b | pages are credited page by page from two sets the script holds to the file's lists |
+| the splitter merged two sentences that open with "peek" | the enumeration | two units | the splitter ends a sentence before that word; each has an entry |
+| "each named below" was true of three of the five tightened sentences | the enumeration's head | the entries | each of the five says so in the same words, and the script counts five |
+
+After the fixes: 35 rows (17 and 18; aligned 21, differs 3, differs by design 4, no bearing 4,
+outside the books 1, should change 2), 68 page citations, the check passing; the enumeration
+177 units. One more sentence was found false by the regenerated list and fixed: the prototype's
+p was "the one number here from outside the logged run", and the file now has the two fits'
+catches too.
+
+Two of my own scripted edits in this round did not land at first and were caught by their
+assertions or by reading the result: the units were read from the commit before the edits were
+committed, and a replacement in the enumeration's head matched text wrapped another way.
+
 ## Errors Encountered
 
 | Error | Resolution |

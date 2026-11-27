@@ -25,8 +25,8 @@ the files.
 What rests on a reader of the review and not on me is said so: round 1's reader read each row
 against the function around its line, round 1b's opened every page then cited, round 2's ran
 the surveys named, round 3's ran what the code's comments say. A sentence reworded or cut says
-at which round. Five sentences were tightened while this list was first made, units 12, 13, 57,
-64 and 73, each of whose entries says so.
+at which round. Five sentences were tightened while this list was first made, and the entry of
+each says so in those words (the script counts them).
 
 ## What round 3 did to it
 
