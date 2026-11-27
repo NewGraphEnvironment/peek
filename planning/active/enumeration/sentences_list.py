@@ -38,10 +38,11 @@ def units(lines):
         text = " ".join(x.strip() for x in para)
         para.clear()
         text = re.sub(r"^(- |> )", "", text)
-        # a sentence ends at . ? or : before a space and a capital, a backtick, an asterisk or a quote mark;
+        # a sentence ends at . ? or : before a space and a capital, a backtick, an asterisk or a quote mark,
+        # or the word peek, which opens two sentences in lower case (round 3 found them merged);
         # "ch. 4", "p. 89", "ed. (", "al.," and "2nd ed." do not end one
         text = re.sub(r"\b(ch|p|pp|ed|al|vs)\. ", lambda m_: m_.group(1) + ". ", text)
-        for s in re.split(r"(?<=[.?:])\s+(?=[A-Z`*\"#])", text):
+        for s in re.split(r"(?<=[.?:])\s+(?=[A-Z`*\"#]|peek\b)", text):
             s = s.replace(" ", " ").strip()
             if s:
                 out.append(("sentence", s))
