@@ -38,7 +38,7 @@ On the Apple M4 Max, 10,000 surveys a kind, `research/recovery.md` ("The floor o
 - Multi-scale's logged run: every number, the fingerprint and the CSVs as `main` had them.
   Mutation table: 666 of 666 noticed in 2 hours 10 minutes at 4 workers.
 - Wrong turns kept: the plan's range name was richness's; the collect's first log names lost
-  `_i<N>` under bash 3.2; the dry run's `in_rule` disagreement at 60 sites; the waiter whose
+  `_i<N>` (the cause was `Rscript -e`, which removes one level of backslashes, not bash 3.2 as first written); the dry run's `in_rule` disagreement at 60 sites; the waiter whose
   `until` exited at once.
 
 ## Evidence

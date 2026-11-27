@@ -58,7 +58,7 @@ done
 [ -z "$(git status --porcelain --untracked-files=no -- R DESCRIPTION NAMESPACE data-raw inst research tests)" ] \
   || { echo "REFUSE: this checkout has uncommitted changes under what the runs read or write"; exit 1; }
 # only the _i<N> segment of log_path() is taken, since its date is today and a log's is its run's;
-# no backslash in the program: bash 3.2 rewrites one inside $( )
+# no backslash in the program: Rscript -e removes one level of them
 seg=$(Rscript -e 'source("data-raw/log_name.R"); p <- log_path("x", "y"); b <- basename(p)
   cat(if (is.na(p)) paste("NA", attr(p, "why")) else paste0("ok ", substr(b, 9, nchar(b) - 6)))')
 case "$seg" in
