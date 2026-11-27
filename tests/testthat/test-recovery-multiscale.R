@@ -5,9 +5,10 @@
 # written before that grid was run: its floor on site detection, first 0.8 (peek#49, peek#68,
 # peek#92), the samples a site and the share of sites that must have them (peek#88), and its
 # range of occupancy, first 0.3 to 0.7 (peek#86); tests/testthat/test-recovery-multiscale-designs.R
-# has those rules' tests. The floor put one design, `long_weak`, outside the rule. The numbers the hard cases assert are from the first run of
-# them (2026-11-18; `long_weak`'s from 2026-11-25), each several Monte Carlo standard errors
-# inside what is asserted. research/recovery.md has the 2,000-replicate run.
+# has those rules' tests. The floor put one design, `long_weak`, outside the rule. The numbers
+# the hard cases assert are from the first run of them (2026-11-18; `long_weak`'s from
+# 2026-11-25), each several Monte Carlo standard errors inside what is asserted.
+# research/recovery.md has the 2,000-replicate run.
 #
 # These take about five minutes. They are skipped on CRAN and run everywhere else, CI
 # included.
