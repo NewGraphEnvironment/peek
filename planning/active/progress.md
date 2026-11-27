@@ -192,3 +192,20 @@ Other assertions the form changed, each read against the new fit:
 - `tests/testthat/test-recovery-removal.R`: 28 s on `origin/main`, 34 s on the branch (m1, load
   11, beside a mutation run); 10 tests to 12.
 - The rule rows `rem-rule-catch` and `rem-rule-one-p` follow the rule's by-site reading.
+
+## Phase 4, 2026-11-27 (m1): before the review
+
+- Mutation rows by id, every one noticed: 23 of 23 for Phases 1 and 2 (the nine `occ-search-*`,
+  the six re-pointed `ms-search-*`, `basis-all-visits`, `frame-intercept`, `frame-order`,
+  `one-start`, the two `keys-captions-*`, `keys-first`, `keys-yaml`), 19 of 19 for Phase 3.
+  `rem-rule-groups-unread`, `rem-verdict-bias-limit` and `rem-verdict-coverage-limit` are
+  noticed by an error: the rule's own refusal when its reading of a limit and the bar's differ.
+- Lint against `origin/main`, each against an install of itself in a scratch library, per
+  file, linter and line: the branch adds none (8 lints on each, the same eight).
+- `pkgdown::check_pkgdown()`: no problems. `devtools::document()`: current.
+- `devtools::test()` at `9e9284c` on m1: 544 tests, 12 failed, 1 skipped, 29 minutes; the 12
+  are the bundle tests' digests and fingerprints, red by design until the runs.
+- The alignment check, model by model (no log): 22, 15 and 31 problems, all anchors that moved
+  or changed text with the branch, which Phase 5 puts right, but one that asked for code:
+  `recovery_gof_off` cited a line the new design repeated, so the two designs now share one
+  fit function (`7919ca8`).
