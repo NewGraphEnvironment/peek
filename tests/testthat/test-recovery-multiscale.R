@@ -1,10 +1,11 @@
 # Does pk_fit_multiscale() recover the values a survey was simulated from? Each design is run
 # live, 1,000 seeded surveys, on every check. The designs, the rule that makes one standard
 # and what each must show were fixed in peek#11's plan (under planning/archive/) before these
-# results existed, but for one number of the rule: its floor on site detection, first 0.8, was
-# chosen on a grid measured later, by a rule written before that grid was run (peek#49;
-# tests/testthat/test-recovery-multiscale-designs.R has that rule's tests). It put one design,
-# `long_weak`, outside the rule. The numbers the hard cases assert are from the first run of
+# results existed, but for the parts of the rule chosen later, each on a grid measured by a rule
+# written before that grid was run: its floor on site detection, first 0.8 (peek#49, peek#68,
+# peek#92), the samples a site and the share of sites that must have them (peek#88), and its
+# range of occupancy, first 0.3 to 0.7 (peek#86); tests/testthat/test-recovery-multiscale-designs.R
+# has those rules' tests. The floor put one design, `long_weak`, outside the rule. The numbers the hard cases assert are from the first run of
 # them (2026-11-18; `long_weak`'s from 2026-11-25), each several Monte Carlo standard errors
 # inside what is asserted. research/recovery.md has the 2,000-replicate run.
 #
@@ -80,15 +81,15 @@ meets_rule <- function(design) {
 test_that("every standard design meets the rule, and every hard one breaks it", {
   expect_identical(
     peek:::recovery_rule_multiscale,
-    c(sites = 35, psi_low = 0.3, psi_high = 0.7, theta_low = 0.1, theta_high = 0.9, detected = 0.96,
-      sample_detected = 0.8, samples = 2, resampled = 0.5)
+    c(sites = 35, psi_low = 0.3, psi_high = 0.5, theta_low = 0.1, theta_high = 0.9, detected = 0.93,
+      sample_detected = 0.8, samples = 3, resampled = 0.5)
   )
   for (design in standard) {
     expect_identical(unname(meets_rule(design)), rep(TRUE, 6), info = design)
   }
   breaks <- lapply(stats::setNames(hard, hard), function(design) names(which(!meets_rule(design))))
   # many samples with DNA in few of them, which together give a site a positive 84% of the
-  # time, under the floor of 96% the rule has had since peek#49; one sample a site; DNA in
+  # time, under the floor of 93% the rule has had since peek#92 (96% from peek#49); one sample a site; DNA in
   # nearly every sample; replicates that seldom show the DNA
   expect_identical(breaks$long_weak, "detected")
   expect_identical(breaks$one_sample, c("detected", "resampled"))
@@ -199,7 +200,7 @@ for (design in standard) {
 
 test_that("many samples with DNA in few: outside the rule on site detection, and the site state runs a little high", {
   skip_on_cran()
-  # A standard design until the rule's floor on site detection rose from 0.8 to 0.96 (peek#49):
+  # A standard design until the rule's floor on site detection rose from 0.8 (peek#49; 0.93 since peek#92):
   # its twelve samples give a site that holds the species a positive 84% of the time. Measured
   # on these 1,000 surveys: psi +0.007 (standard error 0.003), theta +0.001, p -0.001, coverage
   # 0.954 or more, and no fit with a failed check.

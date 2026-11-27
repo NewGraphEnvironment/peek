@@ -1988,8 +1988,8 @@ mutations <- list(
     what = "the package's floor on site detection set apart from the rule's answer on the grid",
     file = "R/recovery-multiscale.R",
     edits = list(c(
-      "theta_high = 0.9, detected = 0.96,",
-      "theta_high = 0.9, detected = 0.93,"
+      "theta_high = 0.9, detected = 0.93,",
+      "theta_high = 0.9, detected = 0.96,"
     )),
     tests = "recovery-bundle"
   ),
@@ -2305,11 +2305,23 @@ mutations <- list(
     file = "R/recovery-multiscale.R",
     edits = list(
       c(
-        "sample_detected = 0.8, samples = 2, resampled = 0.5",
+        "sample_detected = 0.8, samples = 3, resampled = 0.5",
         "sample_detected = 0.8, samples = 1, resampled = 0.5"
       )
     ),
     tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-rule-range",
+    what = "the rule for a standard design claiming occupancy to 0.7 again, past the range's answer",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "sites = 35, psi_low = 0.3, psi_high = 0.5,",
+        "sites = 35, psi_low = 0.3, psi_high = 0.7,"
+      )
+    ),
+    tests = "recovery-bundle"
   ),
   list(
     id = "ms-form-bundle-rule",
@@ -2384,7 +2396,7 @@ mutations <- list(
     file = "R/recovery-multiscale.R",
     edits = list(
       c(
-        "theta_high = 0.9, detected = 0.96,",
+        "theta_high = 0.9, detected = 0.93,",
         "theta_high = 0.9, detected = 0.8,"
       )
     ),
