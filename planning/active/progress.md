@@ -131,3 +131,44 @@ Other assertions the form changed, each read against the new fit:
   row for p lands 0.012 from 1 with an intercept and 0.0097 without, either side of its limit.
   The test now holds the fitted row in both codings and says why the headline's verdict is not
   held; `?pk_diag_boundary` says it "can" sit inside, not that it does.
+
+## Phase 2, 2026-11-27 (m1)
+
+- #76 (`44a2d0a`): `cited_keys()` reads strings on chunk and fence lines. Over the seven
+  articles it returns exactly the keys `origin/main`'s returned; 65 chunk lines name a caption,
+  1,803 strings are read on chunk and fence lines, 12 hold an `@` (two per article but
+  `peek.Rmd`: the `.bib` guard's own regular expressions, `"^@[A-Za-z]+..."` and `"^@"`), and
+  none is a key.
+- Shown red by hand, in a clone named `peek` at `14718dd`, with
+  `"Planted for #76: as pooled by @ridout2009EstimatingOverlap. "` added to the first
+  `fig_cap <- paste0(` of `vignettes/occupancy.Rmd` (line 217), a key the article does not
+  otherwise cite and its `.bib` does not hold:
+  - `tests/testthat/test-references.R` fails twice: "occupancy.Rmd: cited, with no row" and
+    "occupancy.Rmd line 217 cites ridout2009EstimatingOverlap and no row for it is anchored on
+    that line".
+  - The article's guard, rendered against an install of the clone in a scratch library:
+    `Error: ! all(cited %in% in_bib) is not TRUE ... Quitting from occupancy.Rmd:14-86 [setup]`.
+  - Without the change to `keys_on_line()`, its new test ("a caption's key is read on its own
+    line") returns `c("header2021", "prose2020")` on the prose line, by construction: the
+    header fence was kept whole.
+  - `vignettes/peek.Rmd` and `vignettes/wildlife-insights.Rmd` have no `.bib` guard; outside #76.
+- #74 (`14718dd`, nothing else under `R/`): the four statements reworded as decided. Each
+  sentence was run over what it names: the overlap sentence against the record's reading of the
+  preprint (p. 12, the pooled overlap exceeds the areas' average; Table 3, one area 0.68 against
+  0.67 pooled); the removal help page's against its FSA test, which holds the one-site fit to
+  FSA's `Seber2` and `Seber3`, so the sentence says "with two or three passes"; Hedger et al.'s
+  Table 1 gives three passes only. Copies of the old wording searched over the tree but
+  `planning/archive/` and `data-raw/logs/`: none left outside `research/references.md`'s account
+  of what #74 changed. `vignettes/removal.Rmd:240` ("the method the `FSA` package calls Seber's")
+  and the FSA test's name were read and stand.
+- Record: five rows to `supports` (overlap, the two richness rows, Peterson, Hedger), anchors
+  moved with the wording; the `seber1982` row and source row became `seber_lecren1967`, `not
+  read`, DOI 10.2307/2818 from Crossref. Verdicts measured from the file: supports 95 to 100,
+  in part 14 to 9, names the work 32, not read 6, rows 147. The CSVs written in their own form
+  (a field quoted only where it needs it), round-trip identical before the edit.
+- `Rscript data-raw/references_check.R` on m1, which holds the library's files: PASS, 125 of
+  125 rows held to a page and a quote (`data-raw/logs/references/20261127_i93_references_check.txt`,
+  at `14718dd`).
+- `recovery_code_digest()` of all five models at `44a2d0a` and `14718dd`: identical (occupancy
+  `e574d352...`, multiscale `bc6130af...`, removal `ed35a747...`, overlap `0b1e99a5...`,
+  richness `9f84766b...`).
