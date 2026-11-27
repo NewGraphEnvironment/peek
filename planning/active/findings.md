@@ -213,3 +213,26 @@ with equal checksums, and the samples bundle kept in this session's scratch for 
   the data's start ended more than 0.001 ahead and was kept in 53, 16 of them fits with no
   failed check; the start of zeros was ahead in 72; where the data's start was ahead, the
   optimiser's code from zero was 0 in 49 of 53. #68's unseeded scan read 46, 11 and 86.
+
+## Phase 5: the answers applied (2026-11-27)
+
+- The rule: `psi_high` 0.5, `detected` 0.93, `samples` 3; `resampled` stays 0.5 ("half").
+  Every design keeps its place (the table above, under "half"). The live rule test and the
+  designs tests pass.
+- Rows re-anchored on the rule's new line: `ms-rule-detected` (0.93 to 0.8), `ms-rule-samples`
+  (3 to 1), `ms-floor-bundle-value` (now plants 0.96, the old floor, run in Phase 6); a new row,
+  `ms-rule-range`, plants `psi_high` 0.7 under the bundle's test (Phase 6).
+- The dry run at `8ff5eed`, in a scratch clone with the samples script at 30 surveys (its last
+  stop taken out there) and the shared-water script at 200: both reached `finished`, every
+  design's survey inside the rule and every control meeting. The bundle tests on those short
+  bundles failed only on `reps >= 10000`, the digests, the samples bundle's answers (a 30-survey
+  run reads the rules otherwise), and three of the shared-water bundle's 0.01 bounds on what was
+  drawn, which 200 surveys miss by noise (at 10,000 they sit about 6 standard errors out, on
+  `rarer`'s carried share too).
+- The article's reads of the two bundles, listed from `vignettes/multiscale.Rmd`: the shared-water
+  section reads `sh$facts$theta`, `$samples`, `$pairs`, `$psi`, `$p` and `$replicates`, which now
+  hold per design in `sh$facts$designs` and the kinds' own `design`, `samples` and `theta`
+  columns; the samples section reads `sb$kinds` (`line`, `n`, `meets`, `margin`, `errors`) and
+  `sb$floor`, beside which `sb$form` and `sb$range` now sit with their cells. No column it needs
+  is missing; its guards are rewritten in Phase 8 against the final bundles, not drafted on a
+  short run's numbers.
