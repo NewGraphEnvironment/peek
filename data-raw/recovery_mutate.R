@@ -433,6 +433,15 @@ mutations <- list(
     tests = "utils"
   ),
   list(
+    id = "keys-escapes", what = "a quote a backslash escapes read as the end of a string",
+    file = "R/utils.R",
+    edits = list(c(
+      "  quoted <- \"\\\"(?:[^\\\"\\\\\\\\]|\\\\\\\\.)*\\\"?|'(?:[^'\\\\\\\\]|\\\\\\\\.)*'?\"\n",
+      "  quoted <- \"\\\"[^\\\"]*\\\"?|'[^']*'?\"\n"
+    )),
+    tests = "utils"
+  ),
+  list(
     id = "keys-captions-references", what = "a key in a chunk's caption not read, so the references test reads none",
     file = "R/utils.R",
     edits = list(c("  text <- c(prose, strings)\n", "  text <- prose\n")),

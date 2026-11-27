@@ -12,11 +12,13 @@
 # what the comment above `cited_keys()` in R/utils.R says), by an entry of a `@references` block and by an
 # entry of a `.bib`, and holds a row to the one line its anchor is on. So there are
 # citations it does not find and changes it does not see, and such a row is read again, or
-# added, by hand. Those met so far (peek#67's review planted each, and all stayed green):
+# added, by hand. Those met so far (peek#67's review planted each, and all stayed green, but the second,
+# which follows from what the reader reads, peek#76):
 #   - a work named by author and year in prose (an article's, a function's, the README's or
 #     NEWS's), which has no key;
-#   - a key in a chunk the reader does not return: one built in code or read from a bundle, and one on a
-#     later line of a string that runs over lines (the comment above `cited_keys()` lists what it reads);
+#   - a key in a chunk the reader does not return: one built in code or read from a bundle, and one it
+#     misses on a line that starts inside a string opened on an earlier line (the comment above
+#     `cited_keys()` says exactly what it reads);
 #   - a change beside an anchor: a second claim put on a line that already cites the work, a
 #     sentence reworded above a line that holds only its citation, the later lines of a
 #     reference entry, and a `.bib` entry's fields other than its title;

@@ -410,3 +410,69 @@ tight    short of the top where poly fails no check (103): > 1e-6 in 0, > 1e-8 i
 |-------|------------|
 | Two mutation runs exited non-zero after "finished", with `Error: unexpected ',' in ","` and then `unexpected assignment in "<-"`, and the first run's verdicts were cut by `| tail -30` | I edited `data-raw/recovery_mutate.R` (adding rows) while Rscript was still reading it; the rows themselves ran in worktrees and every one was noticed (23 of 23). Run the script from a copy (`$SP/recovery_mutate_<sha>.R`) and log to a file, never through `tail` |
 | `write.csv()` of `research/references.csv` churned all 147 rows | The file quotes a field only where it needs it; a writer of that form round-trips both CSVs byte for byte |
+
+## Phase 4: the enumeration that ended the code review (2026-11-27)
+
+Rounds 2 and 3 each found a defect inside the fix before (what `cited_keys()` reads in a chunk), so a
+clean round could not end the loop. Round 3 named the mechanism: sentences that list a code
+path's cases by hand, from the cases tried, with nothing holding the list to the code. It walked
+every place in the diff with that shape (the four kinds of formula against `design_search()`'s two
+exits, the occupancy help page and NEWS, `gof_skip.pk_removal()` and its four sentences, the
+convergence check, the p_differs design and rule, the references counts, and the reader) and found
+all but the reader to hold. The reader now skips escaped quotes, its comment states the rule as the
+pattern runs it, and every consequence it states has a test. Then the reader was held to R's parser
+over the whole population it reads (`enum_strings.R`, below):
+
+```
+List of 8
+ $ lines                : num 2842
+ $ strings              : num 1701
+ $ differ               : num 78
+ $ multi                : num 0
+ $ unparsed             : num 0
+ $ missed               : num 0
+ $ extra_outside_comment: num 0
+ $ extra_with_key       : num 0
+```
+
+Every R chunk of the seven articles parses; on 2,842 lines the reader finds every one of the 1,701
+string constants R finds, misses none, and reads more on 78 lines, each time text inside a comment
+after an apostrophe or quote, none of it holding a key. No string runs over lines.
+
+```r
+# For every line of every R chunk of the seven articles: the strings cited_keys() reads on it, against
+# the string constants R's parser finds on it (getParseData), for chunks that parse.
+suppressMessages(pkgload::load_all(quiet = TRUE))
+quoted <- get("cited_keys", asNamespace("peek"))
+pat <- "\"(?:[^\"\\\\]|\\\\.)*\"?|'(?:[^'\\\\]|\\\\.)*'?"
+tot <- list(lines = 0, strings = 0, differ = 0, multi = 0, unparsed = 0, missed = 0, extra_outside_comment = 0, extra_with_key = 0)
+for (f in list.files("vignettes", "[.]Rmd$", full.names = TRUE)) {
+  l <- readLines(f, warn = FALSE)
+  fence <- grep("^```", l)
+  for (k in seq(1, length(fence) - 1, by = 2)) {
+    a <- fence[k]; b <- fence[k + 1]
+    body <- if (b > a + 1) l[(a + 1):(b - 1)] else character()
+    if (!grepl("^```\\{r", l[a]) || !length(body)) next
+    p <- tryCatch(parse(text = body, keep.source = TRUE), error = function(e) NULL)
+    if (is.null(p)) { tot$unparsed <- tot$unparsed + 1; next }
+    pd <- utils::getParseData(p)
+    s <- pd[pd$token == "STR_CONST", ]
+    tot$multi <- tot$multi + sum(s$line1 != s$line2)
+    for (i in seq_along(body)) {
+      ours <- regmatches(body[i], gregexpr(pat, body[i], perl = TRUE))[[1]]
+      theirs <- s$text[s$line1 == i & s$line2 == i]
+      tot$lines <- tot$lines + 1; tot$strings <- tot$strings + length(theirs)
+      if (!identical(ours, theirs)) {
+        tot$differ <- tot$differ + 1
+        if (length(setdiff(theirs, ours))) tot$missed <- tot$missed + 1
+        cm <- pd[pd$token == "COMMENT" & pd$line1 == i, ]
+        extra <- setdiff(ours, theirs)
+        if (!nrow(cm) || any(!vapply(extra, function(e) grepl(e, cm$text[1], fixed = TRUE), logical(1)))) tot$extra_outside_comment <- tot$extra_outside_comment + 1
+        if (any(grepl("(?<![[:alnum:]_])@[[:alnum:]]", extra, perl = TRUE))) tot$extra_with_key <- tot$extra_with_key + 1
+        if (FALSE) cat(basename(f), "chunk at", a, "line", i, ":", body[i], "\n   reader:", ours, "\n   parser:", theirs, "\n")
+      }
+    }
+  }
+}
+str(tot)
+```

@@ -33,15 +33,19 @@ test_that("a key in a caption is read, on a chunk's header and inside a chunk (p
   expect_identical(peek:::cited_keys(lines[c(5, 7)]), "header2020")
   expect_identical(peek:::cited_keys(c("```{r}", lines[11], "```")), "open2023")
   expect_identical(peek:::cited_keys(c("```{r}", lines[13:14], "```")), character(0))
-  # a key on a later line of a string that runs over lines is not read: a limit the references
-  # test's header names
+  # a quote a backslash escapes ends no string, on a chunk line and on a header line, an odd
+  # number of them included
+  expect_identical(peek:::cited_keys(c("```{r}", "cap <- \"A 5\\\" culvert, after @odd2020\"", "```")), "odd2020")
+  expect_identical(peek:::cited_keys(c("```{r f, fig.cap = \"A 5\\\" pipe, @odd2021\"}", "```")), "odd2021")
+  expect_identical(peek:::cited_keys(c("```{r}", "y <- 'it\\'s @single2022'", "```")), "single2022")
+  # a line that starts inside a string opened on an earlier line is read as if it started
+  # outside one: a key on it may be missed, and text after its closing quote is read
   expect_identical(peek:::cited_keys(c("```{r}", "cap <- paste(\"A caption", "  after @second2020\")", "```")),
                    character(0))
-  # text after a quote that pairs with none on its line is read: an apostrophe in a comment, and
-  # the closing quote of a string that ran over lines
+  expect_identical(peek:::cited_keys(c("```{r}", "  the end\") # then @after2021", "```")), "after2021")
+  # text after an apostrophe in a comment is read
   expect_identical(peek:::cited_keys(c("```{r}", "x <- 1 # the site's fit, as in @apostrophe2020", "```")),
                    "apostrophe2020")
-  expect_identical(peek:::cited_keys(c("```{r}", "  the end\") # then @after2021", "```")), "after2021")
 })
 
 test_that("a formula's terms are checked for what a design matrix cannot hold, naming the argument", {
