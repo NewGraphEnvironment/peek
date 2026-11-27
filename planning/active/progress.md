@@ -209,3 +209,32 @@ Other assertions the form changed, each read against the new fit:
   or changed text with the branch, which Phase 5 puts right, but one that asked for code:
   `recovery_gof_off` cited a line the new design repeated, so the two designs now share one
   fit function (`7919ca8`).
+
+## Phase 4, 2026-11-27: the review, and what may move in the long runs
+
+- `/code-check branch`: three rounds (`review-round1.md` to `review-round3.md`), 4, 2 and 1
+  findings, all fixed; rounds 2 and 3 each found a defect inside the fix before, in what the
+  caption reader was said to read, so the loop ended on an enumeration (`findings.md`, "Phase 4:
+  the enumeration that ended the code review"); `review-verdict.md` at `5d3ffa4`. The reader's
+  three mutation rows by id: 3 of 3 noticed.
+- `main` moved only `planning/backlog.md`: merged, no mutation row added, no recovery source
+  touched.
+
+**What may move in the logged runs, said before them** (expectations):
+
+- Occupancy: the summary rows, flags, `research/recovery_states.csv` rows and (for
+  `covariates` and `falling_p_by_pass`) `research/recovery_starts.csv` rows of the three designs
+  with a design of two or more columns: `covariates` and `falling_p_by_pass` by about a search's
+  noise, `split` (no optimum) in its third decimal or more; the bundle's `fingerprint`.
+  `research/recovery_gof.csv` identical, every scenario being one column a part. Every other
+  occupancy design identical in every number.
+- Removal: `optimiser` not run on every design (the flags' `ran` column, the fingerprint's
+  diagnostics and flags); the new design's rows, one of them a row of
+  `research/recovery_designs.csv`; every estimate of the five designs it had identical; the gof
+  scenarios identical.
+- Multi-scale, overlap, richness and the six other bundles (samples, shared, starts, smoothing,
+  interval, range): identical in every number; only `digest` and `built` move, the code under
+  `R/utils.R` having changed for every model.
+- On the Linux runner the bundle test compares the form-searched standard designs with this
+  machine's fingerprint at 1e-4 (`tests/testthat/test-recovery-bundle.R:121`): expected to hold,
+  read in the pull request's run.
