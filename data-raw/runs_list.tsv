@@ -1,0 +1,12 @@
+name	command	log_dir	log_stem	bundle	merge	csv
+occ	data-raw/recovery_run.R occupancy	recovery_run	recovery_run_occupancy	recovery_occupancy	occupancy	
+ms	data-raw/recovery_run.R multiscale	recovery_run	recovery_run_multiscale	recovery_multiscale	multiscale	
+rem	data-raw/recovery_run.R removal	recovery_run	recovery_run_removal	recovery_removal	removal	
+ovl	data-raw/recovery_run.R overlap	recovery_run	recovery_run_overlap	recovery_overlap	overlap	
+rich	data-raw/recovery_run.R richness	recovery_run	recovery_run_richness	recovery_richness	richness	
+samples	data-raw/multiscale_samples.R	multiscale_samples	multiscale_samples_occupancy	samples_multiscale		
+shared	data-raw/multiscale_shared.R	multiscale_shared	multiscale_shared_pairs	shared_multiscale		
+smoothing	data-raw/overlap_smoothing.R	overlap_smoothing	overlap_smoothing_bias	smoothing_overlap		recovery_smoothing.csv
+interval	data-raw/overlap_interval.R	overlap_interval	overlap_interval_coverage	interval_overlap		recovery_interval.csv
+range	data-raw/richness_range.R	richness_range	richness_range_floor	range_richness		recovery_range.csv recovery_range_theirs.csv
+starts	data-raw/multiscale_starts.R	multiscale_starts	multiscale_starts_scan			

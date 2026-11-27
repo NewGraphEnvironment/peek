@@ -1974,8 +1974,8 @@ mutations <- list(
     what = "the floor's rule asking for a margin of one Monte Carlo error",
     file = "R/recovery-multiscale.R",
     edits = list(c(
-      "sites = c(35, 40, 60), samples = 2, margin = 2,",
-      "sites = c(35, 40, 60), samples = 2, margin = 1,"
+      "sites = c(35, 40, 60), samples = 3, margin = 2,",
+      "sites = c(35, 40, 60), samples = 3, margin = 1,"
     )),
     tests = "recovery-multiscale-designs"
   ),
@@ -1988,8 +1988,8 @@ mutations <- list(
     what = "the package's floor on site detection set apart from the rule's answer on the grid",
     file = "R/recovery-multiscale.R",
     edits = list(c(
-      "theta_high = 0.9, detected = 0.96,",
-      "theta_high = 0.9, detected = 0.93,"
+      "theta_high = 0.9, detected = 0.93,",
+      "theta_high = 0.9, detected = 0.96,"
     )),
     tests = "recovery-bundle"
   ),
@@ -2001,6 +2001,350 @@ mutations <- list(
       "cells$inside <- cells$meets & cells$margin >= facts$margin",
       "cells$inside <- cells$meets"
     )),
+    tests = "recovery-bundle"
+  ),
+  # the floor read on three samples a site, with two as its context (peek#92)
+  list(
+    id = "ms-floor-swapped",
+    what = "the floor's grid read on two samples a site again, with three as its context",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "sites = c(35, 40, 60), samples = 3, margin = 2,",
+        "sites = c(35, 40, 60), samples = 2, margin = 2,"
+      ),
+      c(
+        "fallback = 0.96, context = 2",
+        "fallback = 0.96, context = 3"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  # the rule's form, written at peek#92's gate (peek#88): its own tests, in seconds
+  list(
+    id = "ms-form-margin",
+    what = "the form's rule taking a cell that meets with any margin",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "form$inside <- form$meets & !(form$margin < facts$margin)",
+        "form$inside <- form$meets"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-meets",
+    what = "the form's rule taking a margin from a cell that does not meet",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "form$inside <- form$meets & !(form$margin < facts$margin)",
+        "form$inside <- !(form$margin < facts$margin)"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-strict",
+    what = "the form's rule leaving out a margin of exactly its own",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "form$inside <- form$meets & !(form$margin < facts$margin)",
+        "form$inside <- form$meets & form$margin > facts$margin"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-share",
+    what = "the form's rule keeping half the sites whatever its cells show",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "list(share = if (every) facts$share else 1, qualified = every, cells = form)",
+        "list(share = facts$share, qualified = every, cells = form)"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-unsaid",
+    what = "a form whose cell is outside returned as one that qualified",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "list(share = if (every) facts$share else 1, qualified = every, cells = form)",
+        "list(share = if (every) facts$share else 1, qualified = TRUE, cells = form)"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-unchecked",
+    what = "the form's rule read on a table that is not the admitted cells",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "if (nrow(table) != nrow(admitted) || anyDuplicated(key(table)) || !setequal(key(table), key(admitted))) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-missing",
+    what = "the form's rule read on a table with a verdict or a margin missing",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "if (any(is.na(table$meets) | is.na(table$margin))) chk::abort_chk(",
+        "if (FALSE) chk::abort_chk("
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-ceiling",
+    what = "the form measuring cells whose theta is above the rule's ceiling",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "out <- out[!is.na(out$theta) & out$theta <= theta_high,",
+        "out <- out[!is.na(out$theta),"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-several",
+    what = "half the sites rounded down where the form says rounded up",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "out$several <- ceiling(facts$share * out$sites)",
+        "out$several <- floor(facts$share * out$sites)"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-rest",
+    what = "the form's sites at the rest given three samples in its solve",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "(sites - several) * (1 - (1 - theta * shows)^rest)) / sites",
+        "(sites - several) * (1 - (1 - theta * shows)^facts$samples)) / sites"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-tolerance",
+    what = "the form's theta solved to uniroot's default tolerance",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "c(0, 1), tol = 1e-12)$root",
+        "c(0, 1))$root"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-unreachable",
+    what = "a detection no theta reaches solved for, not left out",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "if (mean_detection(1) < detection) return(NA_real_)",
+        "if (FALSE) return(NA_real_)"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-form-facts",
+    what = "the form's line with one sample at the rest measured at p 0.6",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "rest = c(2, 1), p = c(0.6, 0.9),",
+        "rest = c(2, 1), p = c(0.6, 0.6),"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  # the range of occupancy, written at peek#92's gate (peek#86)
+  list(
+    id = "ms-range-margin",
+    what = "the range's rule taking a cell that meets with any margin",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "range$inside <- range$meets & !(range$margin < facts$margin)",
+        "range$inside <- range$meets"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-range-meets",
+    what = "the range's rule taking a margin from a cell that does not meet",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "range$inside <- range$meets & !(range$margin < facts$margin)",
+        "range$inside <- !(range$margin < facts$margin)"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-range-strict",
+    what = "the range's rule leaving out a margin of exactly its own",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "range$inside <- range$meets & !(range$margin < facts$margin)",
+        "range$inside <- range$meets & range$margin > facts$margin"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-range-skip",
+    what = "an end of the range walking past a value with a cell outside",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "if (!held(value)) break",
+        "if (!held(value)) next"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-range-from-the-end",
+    what = "the low end walked in from 0.3, not out from 0.5",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "walk(sort(facts$psi[facts$psi < facts$centre], decreasing = TRUE))",
+        "walk(sort(facts$psi[facts$psi < facts$centre]))"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-range-centre",
+    what = "the range's ends walked out from a centre with a cell outside",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "centre_held <- held(facts$centre)",
+        "centre_held <- TRUE"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-range-qualified",
+    what = "a range with an end held at the centre returned as one that qualified",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "qualified = centre_held && low < facts$centre && high > facts$centre,",
+        "qualified = centre_held,"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-range-unchecked",
+    what = "the range's rule read on a table that is not the whole grid",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "if (nrow(table) != nrow(whole) || anyDuplicated(key(table)) || !setequal(key(table), key(whole))) {",
+        "if (FALSE) {"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-range-missing",
+    what = "the range's rule read on a table with a verdict or a margin missing",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "if (anyNA(table[c(\"meets\", \"margin\")])) chk::abort_chk(",
+        "if (FALSE) chk::abort_chk("
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-range-facts",
+    what = "the range's occupancies made by seq(), whose fourth is not 0.6",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "psi = c(0.3, 0.4, 0.5, 0.6, 0.7), centre = 0.5,",
+        "psi = seq(0.3, 0.7, by = 0.1), centre = 0.5,"
+      )
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  # the rule's own samples a site, and the two rules under the bundle that carries their answers
+  list(
+    id = "ms-rule-samples",
+    what = "the rule for a standard design counting a site with one sample as resampled",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "sample_detected = 0.8, samples = 3, resampled = 0.5",
+        "sample_detected = 0.8, samples = 1, resampled = 0.5"
+      )
+    ),
+    tests = "recovery-multiscale"
+  ),
+  list(
+    id = "ms-rule-range",
+    what = "the rule for a standard design claiming occupancy to 0.7 again, past the range's answer",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "sites = 35, psi_low = 0.3, psi_high = 0.5,",
+        "sites = 35, psi_low = 0.3, psi_high = 0.7,"
+      )
+    ),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "ms-form-bundle-rule",
+    what = "the form's rule changed under the bundle that carries its answer",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "list(share = if (every) facts$share else 1, qualified = every, cells = form)",
+        "list(share = 1, qualified = every, cells = form)"
+      )
+    ),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "ms-range-bundle-rule",
+    what = "the range's rule changed under the bundle that carries its answer",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c(
+        "if (!held(value)) break",
+        "if (TRUE) break"
+      )
+    ),
     tests = "recovery-bundle"
   ),
   list(
@@ -2052,7 +2396,7 @@ mutations <- list(
     file = "R/recovery-multiscale.R",
     edits = list(
       c(
-        "theta_high = 0.9, detected = 0.96,",
+        "theta_high = 0.9, detected = 0.93,",
         "theta_high = 0.9, detected = 0.8,"
       )
     ),

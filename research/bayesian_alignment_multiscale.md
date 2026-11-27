@@ -1,10 +1,10 @@
 # Multi-scale occupancy against the two books
 
-**Verified:** 2026-11-26 · **Issues:** #39 (this read), on #69's branch; #11 built what it
+**Verified:** 2026-11-26; the rule's row, the two starts and their prose on 2026-11-27 (#92) · **Issues:** #39 (this read), on #69's branch; #11 built what it
 reads; #18 read the pattern it copies, in `research/bayesian_alignment.md`, the pattern file
 below; #68 changed the search, the rule's floor and one design after the first read, and the
-rows it moved were read again; #88 is the row that should change, #81 the question this read
-files, #83 the question its branch's review files of two of the pattern's rows, and #38 is
+rows it moved were read again; #88 was the row that should change, read again when #92 changed
+the rule's floor, form and range; #81 the question this read files, #83 the question its branch's review files of two of the pattern's rows, and #38 is
 open beside them ·
 **Produced by:** the code at this file's commit, read line by line; the logged run behind
 `research/recovery.md`'s section on this model; each passage found by a search of the two
@@ -13,7 +13,8 @@ books' text by page and then read on its printed page (knowledge's `statistics` 
 a chapter and no page); every quote, page and row held by
 `data-raw/bayesian_alignment_check.R`, and each number written to three or more decimals
 outside a code span held to a cell of the recovery CSVs or to an exception its entry names ·
-**Status:** read complete, and read again after #68 merged; one row should change (#88).
+**Status:** read complete, read again after #68 merged, and the rule's row read again for #92; no
+row should change.
 
 The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking) and Gelman et
 al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones, and each quote
@@ -49,10 +50,12 @@ With equal samples and replicates the statistic cannot see theta that differs am
 misfit only a model with a second level can have and the one measured that the check does not
 see, and that is algebra and not a lack of power.
 
-**What should change.** One row: the rule that calls a design standard. Its floor on site
-detection was below where the bar is measured to hold (#49), and #68 raised it from 0.8 to
-0.96 by a rule written before its grid was run. At 0.96 it still admits one kind of survey
-measured to miss, and turns away one measured to meet (`standard_rule`, #88).
+**What changed.** One row: the rule that calls a design standard. Its floor on site detection
+was below where the bar is measured to hold (#49); #68 raised it from 0.8 to 0.96, which still
+admitted a kind of survey measured to miss (#88). #92 read the floor on three samples a site,
+0.93, and set the share of sites that need them and the range of occupancy, each by a rule
+written before its run, and every survey of independent sites measured inside the rule now meets the bar with room
+(`standard_rule`). No row should change.
 
 **What this is not.** A refit of anything, or a second read of the choices made in code every
 model shares: the interval's arithmetic, the boundary and convergence checks, the
@@ -122,8 +125,8 @@ measured (`research/recovery.md`, "The two starts"). The second start does diffe
 here than for occupancy. There the default start stops at a worse answer on about one survey
 in twenty of one design, and the second start is the remedy. Here it is the kept fit in none
 of the logged fits on a standard design, and it earns its place where theta is near 1, where
-either search can stop at the ceiling short of the other: in a scan made for #68's review it
-was the kept fit in 46 of 600 such surveys. The rule keeps the better of two ends and does not
+either search can stop at the ceiling short of the other: in a seeded scan of 600 such surveys
+it was the kept fit in 53 (`data-raw/multiscale_starts.R`, #89). The rule keeps the better of two ends and does not
 find the top. The limits on the search are the fit's own.
 
 ### Which state does an interval answer for? (Rethinking ch. 15; BDA3 ch. 16, 22)
@@ -162,18 +165,28 @@ in few it missed at both (`research/recovery.md`, from `data-raw/multiscale_samp
 *The principle.* Whether a design can work is found by simulating it, as the pattern file
 quotes (Rethinking ch. 3, p. 61).
 
-*Where it stands.* All of the rule but one number, its floor on site detection, was written
-before any result, which is the pattern's practice, and every standard design meets the bar: the largest bias is +0.004 and the lowest coverage 0.943.
+*Where it stands.* Most of the rule was written before any result, which is the pattern's
+practice, and every standard design meets the bar: the largest bias is +0.004 and the lowest coverage 0.943.
 But the rule also says where a design is standard, and `data-raw/multiscale_samples.R` put
-surveys at its first floor on site detection, 0.8, outside the bar (#49). The floor is now
-0.96, chosen by a rule that was itself written before its grid was run, on surveys with two
-samples a site: no value of the grid qualified, so 0.96 is that rule's fallback, and the one
-standard design below it became a hard case, which meets the bar all the same
-(`long_weak_case`). At 0.96 the rule still admits a kind of survey measured to miss, 35 sites
-with two samples a site, on coverage, and it turns away one measured to meet with room, three
-samples a site at a site detection of 0.93 (`research/recovery.md`, "The floor on site
-detection"). So the rule names a survey the bar does not hold on, and it **should change**
-(`standard_rule`, #88). The other hard designs are **aligned** (`theta_high_case`,
+surveys at its first floor on site detection, 0.8, outside the bar (#49). Three parts of the
+rule are now chosen on measurements, each by a rule written before its grid was run: the floor,
+read on three samples a site (0.93); the share of sites that need the three samples, which
+stayed at half once the weakest surveys that wording admits were all measured inside the bar;
+and the range of occupancy, cut from 0.3 to 0.7 to 0.3 to 0.5, since surveys at 0.6 miss on the
+site state (`research/recovery.md`, "The floor on site detection" and the two sections after
+it). Which line the floor is read on was chosen after both lines were seen; the rule for the
+share was written to test that choice. Every kind of survey measured inside the rule, 31 of the
+78 the script measures, meets the bar by 3.33 errors or more. Nine outside it meet too, by 2
+errors or more: five surveys of 60 or 100 sites a floor turns away (on site detection or on
+the samples a site), since the rule's floors do not change with the number of sites, and four at
+occupancy 0.6 or 0.7, past its range, three of them at 60 sites and one at 40. The rule also
+admits surveys no one measured: sample detection near its floor, and the half-the-sites surveys
+at an occupancy other than 0.5 (`research/recovery.md`, "What this does not
+show"). Simulating a design is how the book finds where it works, and no survey of independent sites
+measured inside the rule misses, so it is **aligned** (`standard_rule`). Sites that share water
+break an assumption the rule does not read, and some of those surveys miss (`visits_independent`). The one standard
+design the floor turned away, `long_weak`, meets the bar all the same (`long_weak_case`). The
+other hard designs are **aligned** (`theta_high_case`,
 `low_p_case`): each measures what the estimate means outside the range and says it.
 
 ## The choices
@@ -193,7 +206,7 @@ page; `differs by design` names where the decision is recorded.
 | `gradient_analytic` | `R/pk_fit_multiscale.R:437` | The gradient is written out and not differenced: on the logit of each probability, what the data say less what the model expects. Either way is the book's (BDA3 ch. 13, p. 312), and the tests hold this one to a central difference. | aligned |
 | `optimiser_limits` | `R/pk_fit_multiscale.R:529` | The search is BFGS, which the book names among the methods that find a mode from gradients alone (BDA3 ch. 13, p. 313), stopped at 1000 iterations or a relative change of `1e-12`, limits that are the fit's own. `optim()`'s own code is read by the check the pattern's row `optimiser_code` holds. | aligned |
 | `search_form` | `R/pk_fit_multiscale.R:485` | A design of two or more columns is searched on the Q of its QR decomposition over the rows with data, scaled so that each column has a mean square of 1, and the coefficients are then given for the formula as written; a design of one column, or one whose columns are dependent, is searched as it is. Rethinking standardises a predictor before a polynomial of it, since large values and their squares can give mistaken estimates (Rethinking ch. 4, p. 111), and BDA3 computes a linear regression through the same factorisation, for efficiency (BDA3 ch. 14, p. 356). The Hessian the fit keeps is the search's, so the pattern's `hessian` check reads the columns searched, whose scale was chosen for that check's one limit. The coefficients of a covariate and of its square still move together, and the help page says so. | aligned |
-| `two_starts` | `R/pk_fit_multiscale.R:499` | Fitted from two starts, every coefficient at zero and a crude estimate from the data; the first is kept unless the other's log-likelihood is more than `0.001` higher, and a start that errors is dropped. The book asks for more than one start sometimes, not always (BDA3 ch. 13, p. 311). The second is the kept fit in 0.000 of fits on every standard design, where occupancy's is in 0.049 of fits on one, and in 46 of 600 surveys with theta near 1 that were scanned for #68's review (`research/recovery.md`). | aligned |
+| `two_starts` | `R/pk_fit_multiscale.R:499` | Fitted from two starts, every coefficient at zero and a crude estimate from the data; the first is kept unless the other's log-likelihood is more than `0.001` higher, and a start that errors is dropped. The book asks for more than one start sometimes, not always (BDA3 ch. 13, p. 311). The second is the kept fit in 0.000 of fits on every standard design, where occupancy's is in 0.049 of fits on one, and in 53 of 600 surveys with theta near 1 in a seeded scan (`data-raw/multiscale_starts.R`, `research/recovery.md`). | aligned |
 | `start_from_data` | `R/pk_fit_multiscale.R:458` | The second start is a crude estimate from the data, each on its intercept: the share of sites with a positive, of their samples with one, and of those samples' replicates that were positive (BDA3 ch. 13, p. 312). | aligned |
 | `covariance_from_hessian` | `R/pk_fit_multiscale.R:554` | The covariance is the inverse of the Hessian `optim()` returns at the kept fit, made symmetric first, and carried back by a linear map, with the coefficients, from the columns searched to the formula's own; where it cannot be inverted the fit has no standard errors, and the pattern's checks say so. The curvature at the mode is where a standard error comes from (Rethinking ch. 2, p. 44 and BDA3 ch. 4, p. 84). | aligned |
 | `sample_checks` | `R/pk_fit_multiscale.R:712` | `sites_with_detection`, `sites_resampled`, `samples_replicated` and `replicates_without_detection` must each be at least 1. With no site sampled twice only the product of psi and theta is in the likelihood, and with no sample replicated only that of theta and p: the likelihood is flat in a direction (BDA3 ch. 4, p. 89). One such site or sample passes the check, which says the split exists and not that it is well estimated. | aligned |
@@ -212,24 +225,21 @@ page; `differs by design` names where the decision is recorded.
 | `visits_independent` | `R/pk_fit_multiscale.R:11` | Samples are independent given the site's state and replicates given the sample's, and a site's state does not change between samples: the model's assumptions, stated in the documentation. That a site's samples share its state is the model's own structure and not pooling across sites, which the pattern's row `no_pooling` reads. Neither book treats them for this model. | outside the books |
 | `no_false_positive` | `R/pk_sim_multiscale.R:125` | Nothing is detected where the species or its DNA is absent, at either scale. A positive from contamination is outside the model. The verdict is the pattern's row's, and whether it stands with the passages found since is #83. | outside the books |
 | `sim_truth` | `R/pk_sim_multiscale.R:134` | A simulated survey carries the values it was drawn from and both states the simulator drew; replicates not run default to 0. Dummy data from a known model (Rethinking ch. 3, p. 61). | aligned |
-| `standard_rule` | `R/recovery-multiscale.R:19` | A design is standard with at least 35 sites, psi from 0.3 to 0.7, theta from 0.1 to 0.9, a chance of at least 0.96 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least 0.5 of the sites sampled twice. All but the first of those chances were written before the results; its floor, first 0.8, was put at 0.96 by a rule written before its grid was run (#49), as that rule's fallback. Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and the grid showed a survey inside the rule that misses, 35 sites with two samples a site at the floor, on coverage, and one outside it that meets, three samples a site at 0.93. Issue #88. | should change |
-| `recovery_gof_off` | `R/recovery-multiscale.R:89` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
-| `recovery_live` | `tests/testthat/test-recovery-multiscale.R:14` | 1,000 surveys a design, live, from the logged run's seed: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
-| `estimand_parameter` | `R/recovery-multiscale.R:91` | The truth an estimate is held to is the value a survey was simulated from (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). With one sample a site the product of psi and theta is held too. | aligned |
-| `heterogeneity_case` | `R/recovery-multiscale.R:235` | The goodness-of-fit check's power is measured on three scenarios, with a fourth it is not run on: its operating characteristic (BDA3 ch. 4, p. 91), at 99 simulated surveys each. | aligned |
-| `stop_case` | `R/recovery-multiscale.R:98` | A standard design stops a sample's replicates at its first positive, and its estimates meet the bar (biases of +0.000, +0.004 and +0.003): measured for this model on a design held to the bar, where the pattern measured occupancy by a probe. What is skipped depends only on what earlier replicates showed (BDA3 ch. 18, p. 450). | aligned |
-| `one_sample_case` | `R/recovery-multiscale.R:157` | One sample a site: only the product of psi and theta is in the data. It is recovered, and the split is where the search stopped (psi +0.043, theta -0.057), with `sites_resampled` failing on every fit. A parameter the data cannot settle, measured and said (BDA3 ch. 4, p. 89 and Rethinking ch. 6, p. 169). | aligned |
-| `theta_high_case` | `R/recovery-multiscale.R:158` | DNA in nearly every sample: theta is flagged at its boundary in 0.316 of fits, which report no interval for it, so its coverage is 0.617 over all fits and 0.902 among the rest. The flag is the right one for an estimate at the edge (BDA3 ch. 16, p. 412). | aligned |
-| `low_p_case` | `R/recovery-multiscale.R:159` | Few replicates at low detection: psi runs +0.039 high over all fits and +0.037 among the fits with no failed check, so for most of them no check says so. Found by simulating the design (Rethinking ch. 3, p. 61); a pass is not a statement that an estimate is sound. | aligned |
-| `long_weak_case` | `R/recovery-multiscale.R:138` | Many samples with DNA in few: a site holding the species gives a positive with a chance of 0.84, so the design has been outside the rule since its floor rose to 0.96, and the tests name that floor as the one condition it breaks. It is measured inside the bar all the same, with psi +0.008 high. A design the rule turns away is still simulated and said (Rethinking ch. 3, p. 61). | aligned |
+| `standard_rule` | `R/recovery-multiscale.R:24` | A design is standard with at least 35 sites, psi from 0.3 to 0.5, theta from 0.1 to 0.9, a chance of at least 0.93 that a site holding the species gives a positive, at least 0.8 that a sample's replicates show DNA that is in it, and at least half the sites with three or more samples. Three parts were chosen on measurements, each by a rule written before its grid was run: the floor, first 0.8, then 0.96 (#49), now 0.93 read on three samples a site, a line chosen after both were seen; the half of the sites with three samples, kept once every weakest survey that wording admits met the bar (#88); and the range of occupancy, first 0.3 to 0.7, cut to 0.5 where surveys at 0.6 miss on the site state (#86). Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and every survey of independent sites measured inside the rule meets the bar with room (sites that share water break an assumption the rule does not read); some larger surveys outside it meet too. The line the floor is read on was chosen after both were seen. | aligned |
+| `recovery_gof_off` | `R/recovery-multiscale.R:199` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
+| `recovery_live` | `tests/testthat/test-recovery-multiscale.R:17` | 1,000 surveys a design, live, from the logged run's seed: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
+| `estimand_parameter` | `R/recovery-multiscale.R:201` | The truth an estimate is held to is the value a survey was simulated from (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). With one sample a site the product of psi and theta is held too. | aligned |
+| `heterogeneity_case` | `R/recovery-multiscale.R:345` | The goodness-of-fit check's power is measured on three scenarios, with a fourth it is not run on: its operating characteristic (BDA3 ch. 4, p. 91), at 99 simulated surveys each. | aligned |
+| `stop_case` | `R/recovery-multiscale.R:208` | A standard design stops a sample's replicates at its first positive, and its estimates meet the bar (biases of +0.000, +0.004 and +0.003): measured for this model on a design held to the bar, where the pattern measured occupancy by a probe. What is skipped depends only on what earlier replicates showed (BDA3 ch. 18, p. 450). | aligned |
+| `one_sample_case` | `R/recovery-multiscale.R:267` | One sample a site: only the product of psi and theta is in the data. It is recovered, and the split is where the search stopped (psi +0.043, theta -0.057), with `sites_resampled` failing on every fit. A parameter the data cannot settle, measured and said (BDA3 ch. 4, p. 89 and Rethinking ch. 6, p. 169). | aligned |
+| `theta_high_case` | `R/recovery-multiscale.R:268` | DNA in nearly every sample: theta is flagged at its boundary in 0.316 of fits, which report no interval for it, so its coverage is 0.617 over all fits and 0.902 among the rest. The flag is the right one for an estimate at the edge (BDA3 ch. 16, p. 412). | aligned |
+| `low_p_case` | `R/recovery-multiscale.R:269` | Few replicates at low detection: psi runs +0.039 high over all fits and +0.037 among the fits with no failed check, so for most of them no check says so. Found by simulating the design (Rethinking ch. 3, p. 61); a pass is not a statement that an estimate is sound. | aligned |
+| `long_weak_case` | `R/recovery-multiscale.R:248` | Many samples with DNA in few: a site holding the species gives a positive with a chance of 0.84, so the design has been outside the rule since its floor rose to 0.96 and is under it at 0.93, and the tests name that floor as the one condition it breaks. It is measured inside the bar all the same, with psi +0.008 high. A design the rule turns away is still simulated and said (Rethinking ch. 3, p. 61). | aligned |
 
 ## What should change
 
-One row. It is an issue, so it is planned and reviewed on its own.
-
-- `standard_rule`: at its floor on site detection, 0.96, the rule still admits a survey measured
-  to miss and turns away one measured to meet. A rule of two parts is proposed, and its form
-  is the owner's (#88).
+None. The row that should change at the first read, the rule that calls a design standard
+(#88), was read again once #92 changed the rule's floor, form and range, and it is aligned.
 
 ## Limits of this read
 

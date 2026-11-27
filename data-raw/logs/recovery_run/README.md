@@ -134,3 +134,47 @@ which lists standard designs.
 the Apple M4 Max, and 452 of 468 tests turned red. `20261125_i68_recovery_mutate_floor.txt` is
 the two rows added for the one test of this branch's that the table left green, run by id at
 `737ed6e`.
+
+From peek#91 (2026-11-26) the logged runs made side by side are started and collected by three
+scripts that read one list, `data-raw/runs_list.tsv`: a row a run, with the command after
+`Rscript`, the log directory and stem it is kept under, the bundle it writes, the model whose
+rows `data-raw/recovery_run-merge.R` merges, and any other CSVs it writes to `research/`.
+`data-raw/runs_launch.sh <commit> <directory> [name ...]` clones the checkout at the commit once
+a run, each clone named `peek`, gives each run a port of its own for its workers, and waits for
+them all; `data-raw/runs_collect.sh [--logs-only] <commit> <directory>` refuses, before it copies
+anything, a run that failed, a clone or log not of the commit, a log with no `started` or
+`finished` line, a checkout not at the commit or with uncommitted changes under what the runs
+read, and a branch with no issue number to name the logs by; it then copies each bundle, names
+each log by the UTC date its run started, and merges the CSVs. `--logs-only` copies the logs
+alone, for a run whose bundle is not kept, and takes the log of a run that stopped on what it
+measured, said to be a stopped run's. `data-raw/runs_compare.R <ref or directory>` says,
+bundle by bundle, what moved against `main` or against an evidence run's bundles. They replace
+the drivers each branch since peek#12 wrote by hand; peek#68's are kept in its archive.
+`yyyymmdd_i<N>_runs_collect-check.txt` is `data-raw/runs_collect-check.sh`: in a scratch clone,
+a launch and collect of two stub runs that must pass, then each of the collect's refusals
+planted in turn and required to stop it with nothing copied, and the list's merged runs held to
+the merge script's own five names.
+`20261126_i92_recovery_mutate_multiscale-rules.txt` is the 35 rows peek#92 added or re-anchored
+that name a fast test file or the rule's test (`ms-floor-*`, `ms-form-*`, `ms-range-*`,
+`ms-rule-samples`), run by id at `ec9300d`: 35 of 35 noticed. Its rows that name the bundle's
+tests run once the bundles are rebuilt.
+`20261127_i92_recovery_mutate_multiscale-rule.txt` is the three rows on the rule's own line
+(`ms-rule-sites`, `ms-rule-detected`, `ms-rule-samples`), re-anchored once the answers were
+applied and run by id at `8ff5eed`: 3 of 3 noticed.
+
+`20261127_i92_recovery_run_multiscale.txt` is multi-scale occupancy's run on peek#92's branch at
+`962c446`, on the Apple M4 Max, launched and collected by `data-raw/runs_launch.sh` and
+`runs_collect.sh` beside the samples, shared-water and starts scripts, after the rule's floor,
+form and range were applied: every number of every design and the fingerprint as `main` had
+them, and the CSVs byte for byte; only the bundle's rule moved.
+`20261127_i92_runs_compare_main.txt` is `data-raw/runs_compare.R origin/main` on those bundles:
+what moved in each, read against what the plan said before the runs could move.
+`20261127_i92_recovery_mutate_multiscale-bundle.txt` is the four rows peek#92 added or re-anchored
+that name the bundle's tests (`ms-floor-bundle-value`, `ms-rule-range`, `ms-form-bundle-rule`,
+`ms-range-bundle-rule`), run by id once the bundles were rebuilt: 4 of 4 noticed, each by the
+test that holds the package's rule to the bundle's answer, beside the digests.
+`20261127_i92_recovery_mutate_multiscale.txt` is the whole table on peek#92's branch at `4815fa1`,
+with every bundle rebuilt: 666 of 666 noticed in 2 hours 10 minutes at 4 workers on the Apple M4
+Max, and 516 of 531 tests turned red. The 15 left green are fourteen of the 16 #68's table left
+green, each for the reason `research/recovery.md` gives, and none of them a test this branch
+added; the floor's bundle test, the 16th, now turns red.

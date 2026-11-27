@@ -1,0 +1,54 @@
+recovery_mutate
+started 2026-11-27T01:34:37Z 
+commit 8ff5eed481dba40f3bee7b4bf81fa25b2da90f11 
+ 3 mutations
+ 3 workers side by side, of 10 cores
+
+no mutation: 29 tests, 0 failed, 0 errors, 0 skipped  (2026-11-27T01:42:20Z)
+
+done 1 of 3: ms-rule-samples NOTICED, 2 failed, 0 errors of 29  (2026-11-27T01:50:56Z, 515 s)
+done 2 of 3: ms-rule-detected NOTICED, 2 failed, 0 errors of 29  (2026-11-27T01:50:56Z, 515 s)
+done 3 of 3: ms-rule-sites NOTICED, 1 failed, 0 errors of 29  (2026-11-27T01:50:58Z, 518 s)
+
+ms-rule-sites          NOTICED   the rule for a standard design taking fewer sites
+   tests: recovery-multiscale; 1 failed, 0 errors of 29  (2026-11-27T01:50:58Z, 518 s)
+      red: test-recovery-multiscale.R: every standard design meets the rule, and every hard one breaks it
+ms-rule-samples        NOTICED   the rule for a standard design counting a site with one sample as resampled
+   tests: recovery-multiscale; 2 failed, 0 errors of 29  (2026-11-27T01:50:56Z, 515 s)
+      red: test-recovery-multiscale.R: every standard design meets the rule, and every hard one breaks it
+ms-rule-detected       NOTICED   the rule for a standard design back at its first floor on site detection
+   tests: recovery-multiscale; 2 failed, 0 errors of 29  (2026-11-27T01:50:56Z, 515 s)
+      red: test-recovery-multiscale.R: every standard design meets the rule, and every hard one breaks it
+
+3 of 3 mutations noticed
+
+1 of 29 tests turned red under at least one mutation; 28 under none:
+   test-recovery-multiscale-designs.R: a form table that is not exactly the admitted cells, or has a number missing, is refused
+   test-recovery-multiscale-designs.R: a miss at a larger value takes every smaller value with it
+   test-recovery-multiscale-designs.R: a range table that is not the whole grid, or has a number missing, is refused
+   test-recovery-multiscale-designs.R: a table that is not the whole grid, or has a number missing, is refused
+   test-recovery-multiscale-designs.R: both numbers of samples and every site count are read, with room
+   test-recovery-multiscale-designs.R: each end of the range walks out from 0.5 and stops at the first value with a cell outside
+   test-recovery-multiscale-designs.R: every admitted cell inside keeps the wording at half; any cell outside makes it every site
+   test-recovery-multiscale-designs.R: every site count is read, and a kind that meets with too little room is outside
+   test-recovery-multiscale-designs.R: the floor is the lowest site detection at which every kind at it and above meets with room
+   test-recovery-multiscale-designs.R: the form measures the nine cells the wording admits, each at the detection it names
+   test-recovery-multiscale-designs.R: the form's facts are the ones the gate wrote
+   test-recovery-multiscale-designs.R: the grid the floor is read on is the one the gate wrote
+   test-recovery-multiscale-designs.R: the range's facts are the ones the gate wrote
+   test-recovery-multiscale-designs.R: where no value qualifies the floor is the fallback, and the answer says so
+   test-recovery-multiscale.R: a design's states give each site and each sample its own truth and state, by the row and column of y
+   test-recovery-multiscale.R: a scenario's survey is the one its numbers describe
+   test-recovery-multiscale.R: DNA in nearly every sample: theta is at a boundary in a third of fits, which then report no interval
+   test-recovery-multiscale.R: few replicates with low detection: psi and the states run high, and theta is often at a boundary
+   test-recovery-multiscale.R: goodness of fit sees replicates too alike, not theta that differs, and is not run where they stop
+   test-recovery-multiscale.R: many samples with DNA in few: outside the rule on site detection, and the site state runs a little high
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: balanced
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: goby_like
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: stop_after_positive
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: theta_covariate
+   test-recovery-multiscale.R: one sample a site: only the product of psi and theta is estimated, and the fit says so
+   test-recovery-multiscale.R: only the design and the scenario that stop at a positive show the pattern of a stopping rule
+   test-recovery-multiscale.R: replicates stopped after a batch with a positive are not read as a stopping rule, and the check fails
+   test-recovery-multiscale.R: the designs are the ones the plan fixed, each marked standard or hard
+finished 2026-11-27T01:50:58Z

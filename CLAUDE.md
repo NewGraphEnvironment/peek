@@ -30,7 +30,10 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   Since peek#68 the multi-scale fit searches each design on an orthogonal form of its columns
   (`design_search()`), so a covariate's units do not change it; the floor on site detection of
   its rule is chosen by a rule read on a measured grid (`recovery_floor_choose()`); and
-  `data-raw/multiscale_shared.R` measures sites that share water.
+  `data-raw/multiscale_shared.R` measures sites that share water. Since peek#92 that floor is
+  read on three samples a site, and the share of sites that must have them and the range of
+  occupancy are each chosen the same way (`recovery_form_choose()`,
+  `recovery_psi_range_choose()`), all three measured by `data-raw/multiscale_samples.R`.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The first
   reader, `pk_records_fdis()` (peek#26), reads electrofishing passes from knowledge's per-pass
   files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
@@ -275,6 +278,12 @@ What peek#12 added (2026-11-22):
   bundles name: 36 minutes for three models and the samples run, against about 52 one after
   another. `data-raw/recovery_run-merge.R` puts each clone's rows into `research/` by the
   logged-run script's own rule, and `recovery_tables.R` then holds each bundle to them.
+  Since peek#91 a script starts and collects them: `data-raw/runs_launch.sh <commit> <dir>
+  [name ...]` clones the checkout once a run and gives each a port, `data-raw/runs_collect.sh
+  [--logs-only] <commit> <dir>` refuses a run not finished at that commit before it copies
+  anything back, and `data-raw/runs_compare.R <ref or dir>` says what moved in each bundle. The
+  runs are the rows of `data-raw/runs_list.tsv`; `data-raw/runs_collect-check.sh` shows each
+  refusal red. A run that stopped on what it measured is collected with `--logs-only`.
 - **A log's date is UTC at the run's start**, and a feature branch's logs carry `i<N>`
   (`data-raw/logs/*/README.md`). The alignment check adds it itself from the branch's name
   (peek#54), and writes no log where it cannot tell which branch it is on.
@@ -578,6 +587,34 @@ What peek#52 added (2026-11-27, removal against the two books):
   stands, and names what cannot be run. Its first form credited one reading to every row.
 - **A skill's long bash block is taken from the skill file by script**, with the run's values
   put in front, not retyped: `/gh-pr-merge` step 10's watch is 560 lines.
+
+What peek#92 added (2026-11-27, multi-scale's rule measured where it claims, and the run driver):
+
+- **Start and collect the logged runs with the driver** (`data-raw/runs_launch.sh`,
+  `runs_collect.sh`, `runs_compare.R`, one list in `data-raw/runs_list.tsv`), from a clone of the
+  branch on the machine the bundles name. Four runs side by side (multi-scale, samples, shared
+  water, the starts scan) took 1 hour 18 minutes on the M4 Max; the whole table, 666 rows,
+  2 hours 10 minutes at 4 workers. Read `runs_compare.R origin/main` against what the plan said
+  may move before writing a word of the results.
+- **Grep `R/` for a new internal name before using it.** `recovery_range_choose()` was richness's;
+  its file loads later, so it silently replaced the new function, and the tests failed with
+  richness's error.
+- **A kind built exactly at a floor can read as outside it by its last bit**: a site detection
+  that is a mean over sites, or a solve to 1e-12, lands under the value it was built for. Read a
+  floor less 1e-9 wherever kinds are built at it, in the script and in its test alike.
+- **Under `/bin/bash` 3.2 a backslash in a single-quoted program inside `$( )` reaches the program
+  changed** (`"\\1"` arrived in R as an octal `\001`). Write such a program with no backslash.
+- **A kept check log made before a fix to what it checks is stale**: rerun it at the commit that
+  holds the fix, and say in the log's README which commit it ran at.
+- **A sentence about "every survey measured", "what was tried" or "what a rule set" is checked
+  against every artifact of that population**, not the one its author had in mind. Three rounds
+  of the write-up's review each found one: "every survey measured inside the rule meets the bar"
+  was true of the samples bundle and false of the shared-water designs inside the rule; "not
+  tried" was false of a grid the article printed. What ended it: the 203 sentences of the diff,
+  each with its source and value, and the claims cut back to what was measured.
+- **A choice made on results is said wherever the rule it feeds is said.** The floor's rule was
+  written before its grid, but which number of samples it is read on was chosen after both had
+  been seen; three files said "set by a rule written before its run" without that clause.
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 
