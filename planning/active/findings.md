@@ -189,3 +189,27 @@ meet every part (site detection 0.974 to 0.988); `long_weak` breaks `detected` (
 `sample_detected`, as the test names. With `resampled` 1 ("every site"): the same, and
 `goby_like` breaks `resampled` alone, with three or more samples at 84.6% of its sites. Every
 design has psi 0.5, so the range cannot move any design's place.
+
+## Phase 4: the evidence run, and the three answers (2026-11-27)
+
+`data-raw/runs_launch.sh 656be18 <dir> samples starts` on the Apple M4 Max, 00:29 to 01:30 UTC
+(the starts scan ended at 00:33), then `runs_collect.sh --logs-only`; the two logs copied back
+with equal checksums, and the samples bundle kept in this session's scratch for Phase 6.
+`runs_compare.R` against the committed bundle: its 42 kinds identical in every number, only
+`line` differing, and the new floor reading `identical()` to the old context reading.
+
+- **The floor: 0.93, qualified, as expected.** Three samples a site: 0.93 is inside at 35, 40
+  and 60 sites (margins 3.33, 5.87, 16.74), and 0.96 too; 0.90 misses at 35 and 40.
+- **The wording: "half"** (`share` 0.5, qualified). All nine cells inside; the nearest is three
+  samples at half of 35 sites and two at the rest at 0.93, margin 5.16. `goby_like` stays
+  standard.
+- **The range: 0.3 to 0.5, a fallback at the high end** (`qualified` FALSE). 0.3, 0.4 and 0.5
+  are inside in all six cells each (nearest: 0.5 at 35 sites, three samples, 3.33). At 0.6, three
+  cells miss, each on the site state's bias: 35 sites with three samples (margin -4.45), 40 with
+  three (-0.68), 35 with five (-3.06). 0.7 misses in five of six. Followed as written: the rule's
+  `psi_high` becomes 0.5. Told to the owner, with the alternative not taken (the plan's "0.3 to
+  0.7"), and an issue owed for what it leaves unmeasured.
+- **The two starts** (no bundle; `20261127_i92_multiscale_starts_scan.txt`): of 600 surveys,
+  the data's start ended more than 0.001 ahead and was kept in 53, 16 of them fits with no
+  failed check; the start of zeros was ahead in 72; where the data's start was ahead, the
+  optimiser's code from zero was 0 in 49 of 53. #68's unseeded scan read 46, 11 and 86.

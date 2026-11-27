@@ -57,3 +57,19 @@ is held to, so the script is run again once the floor is applied.
 every kind as the run before it printed, the rule's answer again 0.96 by the fallback, and
 seven kinds inside the rule where there were more: five samples a site with theta 0.6, of the
 table's, and the three of each line at a site detection of 0.96.
+
+From peek#92 (2026-11-27) the line `grid` is three samples a site, the line the floor's rule
+reads, and `context` two; in the logs before that date it is the other way round. A kind also
+carries its own occupancy and p, and two lines are added: `form`, the weakest surveys the
+wording "half the sites with three or more samples" admits, and `range`, occupancy from 0.3 to
+0.7 with three and five samples a site at the floor.
+
+`20261127_i92_` is the evidence run for peek#92 at `656be18`, on the Apple M4 Max, launched and
+collected by `data-raw/runs_launch.sh` and `runs_collect.sh --logs-only`, with the rule still at
+its old values (0.96, two samples). Its 42 kinds shared with the run before it came back with
+every number as it was. The three rules' answers: the floor 0.93, qualified (every kind at it
+and above inside by 2 Monte Carlo errors with three samples a site); the wording "half", every
+one of the form's nine cells inside; and occupancy from 0.3 to 0.5, the high end held at the
+centre because three cells at 0.6 miss on the site state's bias (35 sites with three and with
+five samples, 40 with three). Its bundle is not kept: the rule is applied, and the script run
+again.
