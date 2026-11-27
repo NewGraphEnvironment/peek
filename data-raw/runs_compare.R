@@ -12,7 +12,8 @@
 # it, and the kinds of the two multi-scale measurements on what defines a kind (`keys` below).
 # A key column the older bundle lacks is taken from that bundle's `facts` where it holds one
 # value. For each table: the keys new and gone, and for the keys in common whether every
-# number is identical, with the largest change, and which other columns differ. Then whether
+# number is identical, and each numeric column that moved with its largest change, and which
+# other columns differ. Then whether
 # the machine is the same and the digest moved.
 # ---------------------------------------------------------------------------
 args <- commandArgs(TRUE)
@@ -73,7 +74,7 @@ compare_table <- function(label, a, b, key, facts_a, facts_b) {
   common <- intersect(unique(ka), unique(kb))
   cols <- setdiff(intersect(names(a), names(b)), key)
   numeric_cols <- cols[vapply(cols, function(k) is.numeric(a[[k]]) && is.numeric(b[[k]]), logical(1))]
-  largest <- 0
+  largest <- stats::setNames(numeric(length(numeric_cols)), numeric_cols)
   other <- character()
   uneven <- character()
   for (k in common) {
@@ -83,11 +84,15 @@ compare_table <- function(label, a, b, key, facts_a, facts_b) {
       uneven <- c(uneven, k)
       next
     }
-    for (col in numeric_cols) largest <- max(largest, num_change(x[[col]], y[[col]]))
+    for (col in numeric_cols) largest[[col]] <- max(largest[[col]], num_change(x[[col]], y[[col]]))
     for (col in setdiff(cols, numeric_cols)) if (!identical(x[[col]], y[[col]])) other <- union(other, col)
   }
-  cat(sprintf("    %d keys in common: every number identical: %s%s\n", length(common), largest == 0,
-              if (largest > 0) paste0("; largest change ", format(largest, digits = 3)) else ""))
+  cat(sprintf("    %d keys in common: every number identical: %s\n", length(common), all(largest == 0)))
+  moved <- largest[largest > 0]
+  if (length(moved)) {
+    cat("    numeric columns that moved, each with its largest change:",
+        paste0(names(moved), " ", vapply(moved, format, "", digits = 3), collapse = "; "), "\n")
+  }
   if (length(other)) cat("    other columns that differ:", paste(other, collapse = ", "), "\n")
   if (length(uneven)) cat("    keys with a different number of rows:", paste(uneven, collapse = "; "), "\n")
   only <- c(setdiff(names(a), names(b)), setdiff(names(b), names(a)))

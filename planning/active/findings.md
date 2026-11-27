@@ -145,3 +145,30 @@ now read detection at the floor less 1e-9. On the rerun the only failures were t
 expects until Phase 6: the digests, `reps >= 10000`, the package's rule against the form's and
 range's answers (a short run's floor is 0.96 by the fallback), and the shared-water bundle,
 which this run does not rebuild.
+
+## Phase 4: /code-check branch (2026-11-27)
+
+Three rounds. Round 1: `--logs-only` refused a run that stopped on what it measured (fixed,
+`b866b53`). Round 2: the kept check log predated that fix (replaced, `5580fa1`): a defect inside
+round 1's fix, so the loop ends on an enumeration. Round 3 named the mechanism (the collect and
+its check were written from one picture of what a run leaves, never derived from the scripts
+that make the runs, and a kept log is tied to its producers by its commit line alone) and walked
+the ten places it reaches: all hold. Its one finding, `runs_compare.R` folding every numeric
+column into one largest change, so `resampled` moving by design would hide any other change,
+is fixed: each column that moved is named with its own largest change, each formatted alone.
+
+The enumeration that ends the loop, 16 places:
+- the ten places of round 3's mechanism (`review-round3.md`), each read against the code:
+  hold;
+- the kept evidence against the last change to its producers, measured with `git log`: the
+  check log at `4bf9eef`, after `b866b53`, the last change to the collect and its check; the
+  by-id mutation log at `ec9300d`, whose producers changed since only by two wrapped
+  `abort_chk()` lines no row anchors on; the red-by-hand runs at `680d507`, the scripts changed
+  since only by line wraps and the floor tolerance, which removed no guard (these three are
+  among round 3's ten);
+- every place `runs_compare.R` reduces a difference to a summary, six: the numeric columns of
+  the keys in common (now each named), the other columns (named), keys with a different number
+  of rows (named), a table with no key ("differs", with its rows; the samples bundle's floor,
+  form and range cells are such, and are read by hand in Phase 6), a short named vector (each
+  element that moved), anything else (its value or class and length). Each names what moved or
+  says that it differs.
