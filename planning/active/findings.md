@@ -261,3 +261,21 @@ the rule; every 0.3 to 0.7 of single-season occupancy's rule; the grid's and the
 the checker's and fixture's own "should change". History, left: #49's NEWS entry (96%), in the
 same development version as the new one that supersedes it, and the dated sentences of the
 research file and the log READMEs.
+
+## Phase 8: the write-up's review (2026-11-27)
+
+Three rounds, each reviewer working in its own clone with the branch installed in a scratch
+library and the article rendered. Round 1: five sentences wrong (the floor's line said to be
+set before its run; "not tried" where the range grid had tried more sites and samples; two
+samples counted towards nothing; the nine surveys outside the rule that meet, miscounted by why;
+"names only surveys measured to work"). Round 2 checked all 202 sentences of the diff one by one
+(`planning/active/writeup-claims-checked.md`): six wrong, two of them inside round 1's fixes. Round
+3 checked round 2's fixes and the 15 items new since, and named the mechanism: a sentence
+quantifying over "what was measured", "tried" or "set by a rule" was written over the one artifact
+its author had in mind, and checked against that same artifact (24 places, 6 failing). Its three
+findings were cut back to what was measured: every survey of independent sites inside the rule
+meets the bar, and sites that share water break an assumption the rule does not read. The loop
+ended on the enumeration: 203 sentences, 0 wrong, and the mechanism's 24 places, all holding.
+`devtools::check()` at `3607de8`: 0 errors, warnings and notes; `pkgdown::check_pkgdown()`: no
+problems. The alignment check on both models passes and its log names the alignment file's last
+md5; its 116 planted defects all failed as expected.

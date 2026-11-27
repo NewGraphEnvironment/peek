@@ -1,5 +1,5 @@
-bayesian_alignment_check 2026-11-27T03:15:18Z
-commit a7e8aa4eb10a0bf41f893f079ce7fad8382a3cde; models occupancy, multiscale
+bayesian_alignment_check 2026-11-27T03:57:56Z
+commit 2b6c4701ed595cbf23de23b12f4fd260e44d3a92; models occupancy, multiscale
 the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
 == occupancy: research/bayesian_alignment.md md5 db597f909fdca1a3f1fec406069372b7
@@ -36,7 +36,7 @@ numbers: 31 written to three or more decimals
 The choices: 53 rows for 53; aligned 31, differs 9, differs by design 4, no bearing 3, outside the books 6
 settings: 24 asked of the package, each owned by a row
 What should change: 0 rows, 0 named
-== multiscale: research/bayesian_alignment_multiscale.md md5 17f9b6a32b53cf1a9387a47c5e65b778
+== multiscale: research/bayesian_alignment_multiscale.md md5 ed18f85b711c95b630488cdee72f5e5e
 ok   line 79 gelman_etal2013Bayesiandata p. 146
 ok   line 100 gelman_etal2013Bayesiandata p. 261
 ok   line 106 gelman_etal2013Bayesiandata p. 312
