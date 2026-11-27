@@ -424,6 +424,20 @@ mutations <- list(
     )),
     tests = "references"
   ),
+  # a key in a string in a chunk, as a caption's is (peek#76), planted once for each file whose tests must
+  # notice it
+  list(
+    id = "keys-captions-utils", what = "a key in a chunk's caption not read, the reader's own test",
+    file = "R/utils.R",
+    edits = list(c("  text <- c(prose, strings)\n", "  text <- prose\n")),
+    tests = "utils"
+  ),
+  list(
+    id = "keys-captions-references", what = "a key in a chunk's caption not read, so the references test reads none",
+    file = "R/utils.R",
+    edits = list(c("  text <- c(prose, strings)\n", "  text <- prose\n")),
+    tests = "references"
+  ),
   list(
     id = "refs-entry", what = "a reference entry reworded with its row left as it was",
     file = "R/pk_sim_occupancy.R",

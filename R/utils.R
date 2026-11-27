@@ -103,8 +103,14 @@ check_backend <- function(package, version = NULL) {
   invisible(package)
 }
 
-# Every citation key in the prose of an R Markdown article: `[@key]`, `[@a; @b]`, a narrative
-# `@key`, `[see @key, p. 3]`. Code chunks, inline code and the YAML header are left out. The
+# Every citation key in an R Markdown article: in its prose, `[@key]`, `[@a; @b]`, a narrative
+# `@key`, `[see @key, p. 3]`; and in a code chunk or on a chunk's header line, a key inside a
+# string, since a caption (`fig.cap`, `caption =`) is a string pandoc renders as prose (peek#76).
+# A string is read from its quote to the matching one, or to the line's end where it runs on,
+# one line at a time, so the references test can read an article line by line. A quoted `@`
+# that is no caption is read too, which asks for a .bib entry it does not need: no article's
+# chunk had one when this was written. Inline code, the rest of a chunk and the YAML header are
+# left out, and so is a key built in code or read from a bundle, which is no literal. The
 # article checks these against its .bib when it builds, and `data-raw/vignette_bib.R` writes
 # the .bib from them, so both read the article the same way.
 cited_keys <- function(lines) {
@@ -112,8 +118,11 @@ cited_keys <- function(lines) {
   dashes <- which(lines == "---")
   yaml <- if (length(dashes) >= 2 && dashes[1] == 1) seq_along(lines) <= dashes[2] else rep(FALSE, length(lines))
   prose <- gsub("`[^`]*`", "", lines[!fence & !yaml])
+  code <- lines[fence & !yaml]
+  strings <- unlist(regmatches(code, gregexpr("\"[^\"]*\"?|'[^']*'?", code)))
   pattern <- "(?<![[:alnum:]_])@[[:alnum:]][[:alnum:]_:.-]*[[:alnum:]]"
-  keys <- unlist(regmatches(prose, gregexpr(pattern, prose, perl = TRUE)))
+  text <- c(prose, strings)
+  keys <- unlist(regmatches(text, gregexpr(pattern, text, perl = TRUE)))
   sort(unique(sub("^@", "", keys)), method = "radix")
 }
 

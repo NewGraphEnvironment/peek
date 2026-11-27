@@ -5,11 +5,34 @@ test_that("an article's citation keys are read in every form pandoc takes", {
     "```{r}", "x@slot <- \"@zeta\"", "```",
     "An address a@b.org and inline code `@eta` are not citations. Again [@alpha2020]."
   )
+  # a quoted key in a chunk is read, as a caption's would be (peek#76): "@zeta" is one
   expect_identical(
-    peek:::cited_keys(lines), c("alpha2020", "beta2021", "delta2023", "epsilon2024", "gamma2022")
+    peek:::cited_keys(lines), c("alpha2020", "beta2021", "delta2023", "epsilon2024", "gamma2022", "zeta")
   )
   expect_identical(peek:::cited_keys(c("no citation here", "```", "@inchunk", "```")), character(0))
   expect_identical(peek:::cited_keys(character(0)), character(0))
+})
+
+test_that("a key in a caption is read, on a chunk's header and inside a chunk (peek#76)", {
+  lines <- c(
+    "---", "title: x", "---", "Prose.",
+    "```{r fig-one, fig.cap = \"Survey sites, after [@header2020].\"}",
+    "plot(1)",
+    "```",
+    "```{r}",
+    "fig_cap <- paste0(\"Occupancy by site (\", n, \" sites), as in @paste2021.\")",
+    "knitr::kable(x, caption = 'The table of @kable2022')",
+    "long <- paste(\"A caption that runs on, citing @open2023 before",
+    "  the line ends\")",
+    "x@slot <- 1 # a comment that names @comment2024 outside quotes",
+    "y <- \"write to a@b.org\"",
+    "```"
+  )
+  expect_identical(peek:::cited_keys(lines), c("header2020", "kable2022", "open2023", "paste2021"))
+  # each is read on its own line, as the references test reads an article line by line
+  expect_identical(peek:::cited_keys(lines[c(5, 7)]), "header2020")
+  expect_identical(peek:::cited_keys(c("```{r}", lines[11], "```")), "open2023")
+  expect_identical(peek:::cited_keys(c("```{r}", lines[13:14], "```")), character(0))
 })
 
 test_that("a formula's terms are checked for what a design matrix cannot hold, naming the argument", {
