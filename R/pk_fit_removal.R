@@ -289,8 +289,9 @@ gof_statistic.pk_removal <- function(fit, y, fitted) {
 # survey would be drawn from is where the search stopped, not a fitted value: at any number of
 # passes, so this is read first (#98). With two passes and a catch that fell, the model has as
 # many free numbers as the pooled catch, so it fits the catch on each pass exactly and the
-# statistic is rounding error; where the catch rose or tied it fits equal catches on the two
-# passes, and matches neither.
+# statistic is rounding error. Where the catch rose it fits equal catches on the two passes and
+# matches neither; where it tied it matches them, but with p at its lower edge, so its abundance
+# is where the search stopped.
 #' @export
 gof_skip.pk_removal <- function(fit) {
   y <- fit$data$y

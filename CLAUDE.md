@@ -177,7 +177,7 @@ one pull request per model, so the pattern is read on one model before it is cop
   line of its file. It holds lines, not sentences, and finds a citation only by a key in
   prose or in a string in a chunk, as a caption is (peek#76), or by an entry: its header lists
   the changes it is known not to see (a reworded sentence beside its anchor, a mention by
-  author and year, a key built in code).
+  author and year, a key built in code, a key on a later line of a string that runs over lines).
   After such an edit, read the row again or add one by hand. `data-raw/references_check.R` then holds
   the page and quote of each row for a work in the group library to its PDF, on a machine
   that has the library's files.

@@ -107,7 +107,9 @@ check_backend <- function(package, version = NULL) {
 # `@key`, `[see @key, p. 3]`; and in a code chunk or on a chunk's header line, a key inside a
 # string, since a caption (`fig.cap`, `caption =`) is a string pandoc renders as prose (peek#76).
 # A string is read from its quote to the matching one, or to the line's end where it runs on,
-# one line at a time, so the references test can read an article line by line. A quoted `@`
+# one line at a time, so the references test can read an article line by line. So a key on a
+# later line of a string that runs over lines is not read, and the text after such a string's
+# closing quote is read as if a string began there. A quoted `@`
 # that is no caption is read too, which asks for a .bib entry it does not need: no article's
 # chunk had one when this was written. Inline code, the rest of a chunk and the YAML header are
 # left out, and so is a key built in code or read from a bundle, which is no literal. The

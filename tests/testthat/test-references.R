@@ -16,6 +16,8 @@
 #     NEWS's), which has no key;
 #   - a key built in code or read from a bundle, which is no literal: the package's reader returns a key in
 #     a string in a chunk or on a chunk's header, as a caption's (peek#76), and no other key in a chunk;
+#   - a key on a later line of a string that runs over lines: the reader reads a string on the line it
+#     opens on, from its quote to the line's end;
 #   - a change beside an anchor: a second claim put on a line that already cites the work, a
 #     sentence reworded above a line that holds only its citation, the later lines of a
 #     reference entry, and a `.bib` entry's fields other than its title;

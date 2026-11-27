@@ -33,6 +33,10 @@ test_that("a key in a caption is read, on a chunk's header and inside a chunk (p
   expect_identical(peek:::cited_keys(lines[c(5, 7)]), "header2020")
   expect_identical(peek:::cited_keys(c("```{r}", lines[11], "```")), "open2023")
   expect_identical(peek:::cited_keys(c("```{r}", lines[13:14], "```")), character(0))
+  # a key on a later line of a string that runs over lines is not read: a limit the references
+  # test's header names
+  expect_identical(peek:::cited_keys(c("```{r}", "cap <- paste(\"A caption", "  after @second2020\")", "```")),
+                   character(0))
 })
 
 test_that("a formula's terms are checked for what a design matrix cannot hold, naming the argument", {

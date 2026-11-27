@@ -89,7 +89,8 @@
 #' can be read alone. Where a coefficient is what is wanted, centre the covariate before
 #' squaring it, or write `poly(x, 2)`.
 #'
-#' Three formulas are searched as written, with unmarked's own tolerance. One with a single
+#' Three formulas are searched as written. The tolerance is the whole fit's, so such a formula
+#' keeps unmarked's own only where the other formula is searched as written too. One with a single
 #' column and no intercept, such as `~ 0 + x`, which no such columns change; with `x` near 30,
 #' the fits measured came within 0.001 in log-likelihood of the same model with `x` divided by
 #' 30. One whose terms repeat one another, such as a covariate entered twice: no search can

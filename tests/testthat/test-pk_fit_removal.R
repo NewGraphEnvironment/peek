@@ -278,8 +278,9 @@ test_that("the goodness-of-fit statistic is a chi-square of the catch on each pa
 })
 
 test_that("at two passes the reason the check is not run is true of the fit: the catch is read first (#98)", {
-  # where the catch rose or tied the search runs to p's lower edge and the fitted shares of the two
-  # passes are equal, so the fit matches nothing; only where it fell does it match each pass's catch
+  # where the catch rose or tied the search runs to p's lower edge, so the abundance is where the
+  # search stopped; the fitted shares of the two passes are then equal, which matches a tie and
+  # not a rise. Only where the catch fell is the fit both inside 0 and 1 and exact on each pass
   rose <- matrix(c(4, 6), 50, 2, byrow = TRUE)
   tied <- matrix(c(5, 5), 50, 2, byrow = TRUE)
   fell <- matrix(c(6, 4), 50, 2, byrow = TRUE)

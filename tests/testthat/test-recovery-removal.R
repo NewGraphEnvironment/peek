@@ -209,7 +209,7 @@ test_that("capture that falls by pass: abundance runs low and p high, and no che
   expect_identical(flag_share(r, "any"), 0)
 })
 
-test_that("capture that differs among sites: abundance runs low where capture is low, and no check flags it", {
+test_that("capture that differs among sites: abundance runs low where capture is low, and no check the design runs flags it", {
   skip_on_cran()
   r <- run_design("p_differs")
   expect_identical(r$errors, 0L)
