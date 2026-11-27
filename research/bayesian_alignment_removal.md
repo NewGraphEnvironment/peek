@@ -285,7 +285,8 @@ Two rows. Each is an issue, so it is planned and reviewed on its own.
   a row says: `pk_fit_removal(matrix(c(20, 25, 30), 50, 3, byrow = TRUE), nsim = 0)`, whose
   `hessian` row passes, and `pk_fit_removal(matrix(c(4, 6), 50, 2, byrow = TRUE), nsim = 19)`,
   whose `gof` row gives the two-pass reason. The prototype with a parameter for every site is #12's, in that
-  issue's archive, and is the one number here from outside the logged run.
+  issue's archive: its p is the one measured number here that is from neither the logged run
+  nor those two fits.
 - A page cited without a quote is checked to exist, to be in the chapter named where the page's
   running head gives one, and to be listed below; its meaning rests on the read. Each page
   listed was read for this file's rows, the ones the pattern file also cites among them.
