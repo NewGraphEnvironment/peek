@@ -37,6 +37,11 @@ test_that("a key in a caption is read, on a chunk's header and inside a chunk (p
   # test's header names
   expect_identical(peek:::cited_keys(c("```{r}", "cap <- paste(\"A caption", "  after @second2020\")", "```")),
                    character(0))
+  # text after a quote that pairs with none on its line is read: an apostrophe in a comment, and
+  # the closing quote of a string that ran over lines
+  expect_identical(peek:::cited_keys(c("```{r}", "x <- 1 # the site's fit, as in @apostrophe2020", "```")),
+                   "apostrophe2020")
+  expect_identical(peek:::cited_keys(c("```{r}", "  the end\") # then @after2021", "```")), "after2021")
 })
 
 test_that("a formula's terms are checked for what a design matrix cannot hold, naming the argument", {

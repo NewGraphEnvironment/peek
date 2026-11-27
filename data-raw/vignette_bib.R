@@ -66,9 +66,9 @@ fixes <- data.frame(
 )
 tries <- 5L   # requests made of one DOI before a 429 that persists stops the run
 
-# every @key in an article's prose, and in a string in a chunk, as a caption is (peek#76), read
-# by the package's own reader, which the article uses when it builds to check itself against the
-# .bib this script writes
+# every @key the package's own reader returns from an article (its prose, and in a chunk what the
+# comment above `cited_keys()` says, which takes in a caption, peek#76), the reader the article
+# uses when it builds to check itself against the .bib this script writes
 pkgload::load_all(quiet = TRUE)
 keys_cited <- function(rmd) get("cited_keys", asNamespace("peek"))(readLines(rmd, warn = FALSE))
 

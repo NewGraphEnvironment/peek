@@ -89,10 +89,11 @@
 #' Where a coefficient is what is wanted, centre the covariate before squaring it, or write
 #' `poly(x, 2)`.
 #'
-#' Three formulas are searched as written. One with a single column and no intercept, such
-#' as `~ 0 + x`: there the units of `x` do matter, so keep its values near 1. One whose terms
-#' repeat one another, such as a covariate entered twice: no search can tell them apart, and
-#' the fit fails its `hessian` check. And one with a covariate whose spread is a tiny share of
+#' Four kinds of formula are searched as written. An intercept alone, `~ 1`, which such columns
+#' would leave as it is. One with a single column and no intercept, such as `~ 0 + x`: there the
+#' units of `x` do matter, so keep its values near 1. One whose columns repeat one another, such
+#' as a covariate beside a multiple of it: no search can tell them apart, and the fit fails its
+#' `hessian` check. And one with a covariate whose spread is a tiny share of
 #' its distance from zero, beside its square: the two are then the same column to within R's
 #' tolerance, and the fit fails the same check. Centre such a covariate.
 #'

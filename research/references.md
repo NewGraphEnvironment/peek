@@ -163,11 +163,12 @@ that is outside the library until NewGraphEnvironment/knowledge#274 files it.
   to it, not whether peek's own claims hold; those are measured in `research/recovery.md`.
 - Statements with no citation. They were not searched for in the store (owner, 2026-11-24).
 - A citation the test does not find, or a change it does not see. It finds a citation by a
-  key in an article's prose or in a string in a chunk (a caption's, since #76), by an entry
-  of a function's references and by an entry of a `.bib`, and holds a row to the one line its
-  anchor is on. A work named by author and year has no key, a key built in code or read from
-  a bundle is no literal, a key on a later line of a string that runs over lines is not read,
-  and a sentence reworded beside its anchor leaves its row as it was. The test's header lists the
+  key the package's reader returns from an article, in its prose and, since #76, in a chunk's
+  strings as the comment above `cited_keys()` defines them, by an entry of a function's
+  references and by an entry of a `.bib`, and holds a row to the one line its anchor is on. A
+  work named by author and year has no key, the reader does not return every key in a chunk
+  (that comment lists what it reads), and a sentence reworded beside its anchor leaves its row
+  as it was. The test's header lists the
   cases the review planted; such a row is read again, or added, by hand.
 - That a verdict is right. The check holds a quote to its page; whether the quote carries the
   claim rests on whoever reads the row.

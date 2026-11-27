@@ -131,11 +131,12 @@ still those of \code{x} and of its square, which move together: each has a wide 
 can be read alone. Where a coefficient is what is wanted, centre the covariate before
 squaring it, or write \code{poly(x, 2)}.
 
-Three formulas are searched as written. The tolerance is the whole fit's, so such a formula
-keeps unmarked's own only where the other formula is searched as written too. One with a single
-column and no intercept, such as \code{~ 0 + x}, which no such columns change; with \code{x} near 30,
-the fits measured came within 0.001 in log-likelihood of the same model with \code{x} divided by
-30. One whose terms repeat one another, such as a covariate entered twice: no search can
+Four kinds of formula are searched as written. The tolerance is the whole fit's, so such a
+formula keeps unmarked's own only where the other formula is searched as written too. An
+intercept alone, \code{~ 1}, which such columns would leave as it is. One with a single column and
+no intercept, such as \code{~ 0 + x}, which no such columns change; with \code{x} near 30, the fits
+measured came within 0.001 in log-likelihood of the same model with \code{x} divided by 30. One
+whose columns repeat one another, such as a covariate beside a multiple of it: no search can
 tell them apart, and the fit fails its \code{hessian} check. And one with a covariate whose
 spread is a tiny share of its distance from zero, beside its square: the two are then the
 same column to within R's tolerance, and every fit measured at a spread of 1e-4 of the mean

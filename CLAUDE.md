@@ -174,10 +174,11 @@ one pull request per model, so the pattern is read on one model before it is cop
   as rows of `research/references.csv` (peek#60). `tests/testthat/test-references.R` fails
   when a line of an article that cites a work by its key, an entry of a function's references
   or a literature entry of a `.bib` has no row, and when a row's anchor is not on exactly one
-  line of its file. It holds lines, not sentences, and finds a citation only by a key in
-  prose or in a string in a chunk, as a caption is (peek#76), or by an entry: its header lists
-  the changes it is known not to see (a reworded sentence beside its anchor, a mention by
-  author and year, a key built in code, a key on a later line of a string that runs over lines).
+  line of its file. It holds lines, not sentences, and finds a citation only by a key the
+  package's reader returns (prose, and in a chunk what the comment above `cited_keys()` says,
+  which takes in a caption, peek#76), or by an entry: its header lists the changes it is known
+  not to see (a reworded sentence beside its anchor, a mention by author and year, a key in a
+  chunk the reader does not return).
   After such an edit, read the row again or add one by hand. `data-raw/references_check.R` then holds
   the page and quote of each row for a work in the group library to its PDF, on a machine
   that has the library's files.

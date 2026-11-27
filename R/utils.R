@@ -103,18 +103,22 @@ check_backend <- function(package, version = NULL) {
   invisible(package)
 }
 
-# Every citation key in an R Markdown article: in its prose, `[@key]`, `[@a; @b]`, a narrative
-# `@key`, `[see @key, p. 3]`; and in a code chunk or on a chunk's header line, a key inside a
-# string, since a caption (`fig.cap`, `caption =`) is a string pandoc renders as prose (peek#76).
-# A string is read from its quote to the matching one, or to the line's end where it runs on,
-# one line at a time, so the references test can read an article line by line. So a key on a
-# later line of a string that runs over lines is not read, and the text after such a string's
-# closing quote is read as if a string began there. A quoted `@`
-# that is no caption is read too, which asks for a .bib entry it does not need: no article's
-# chunk had one when this was written. Inline code, the rest of a chunk and the YAML header are
-# left out, and so is a key built in code or read from a bundle, which is no literal. The
-# article checks these against its .bib when it builds, and `data-raw/vignette_bib.R` writes
-# the .bib from them, so both read the article the same way.
+# Every citation key in an R Markdown article. In its prose: `[@key]`, `[@a; @b]`, a narrative
+# `@key`, `[see @key, p. 3]`, inline code and the YAML header left out. In a code chunk and on a
+# chunk's header line, where a caption (`fig.cap`, `caption =`) is a string pandoc renders as
+# prose (peek#76), exactly this is read: on each line by itself, the text from each `"` or `'`
+# to the next of the same kind, or to the line's end where there is none. Line by line, so the
+# references test can read an article one line at a time. What follows from that, and is the
+# whole of what it reads in a chunk:
+#   - a key in a string that opens and closes on one line is read, a caption's or any other's;
+#   - a key on a later line of a string that runs over lines is not;
+#   - text after a quote that pairs with none on its line is read, an apostrophe in a comment
+#     or the closing quote of a string that ran over lines included;
+#   - no other text in a chunk is read, so a key built in code or read from a bundle is not.
+# The third reads more than captions, which asks for a .bib entry or a row the key does not
+# need: no article had such a key when this was written. The article checks these against its
+# .bib when it builds, and `data-raw/vignette_bib.R` writes the .bib from them, so both read the
+# article the same way.
 cited_keys <- function(lines) {
   fence <- cumsum(grepl("^```", lines)) %% 2 == 1 | grepl("^```", lines)
   dashes <- which(lines == "---")

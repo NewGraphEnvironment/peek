@@ -8,16 +8,15 @@
 # article that cites a work by its key, each entry of a function's `@references` and each
 # literature entry of a `.bib` has a row.
 #
-# It finds a citation by a key in an article's prose, by an entry of a `@references` block and
-# by an entry of a `.bib`, and holds a row to the one line its anchor is on. So there are
+# It finds a citation by a key the package's reader returns from an article (its prose, and in a chunk
+# what the comment above `cited_keys()` in R/utils.R says), by an entry of a `@references` block and by an
+# entry of a `.bib`, and holds a row to the one line its anchor is on. So there are
 # citations it does not find and changes it does not see, and such a row is read again, or
 # added, by hand. Those met so far (peek#67's review planted each, and all stayed green):
 #   - a work named by author and year in prose (an article's, a function's, the README's or
 #     NEWS's), which has no key;
-#   - a key built in code or read from a bundle, which is no literal: the package's reader returns a key in
-#     a string in a chunk or on a chunk's header, as a caption's (peek#76), and no other key in a chunk;
-#   - a key on a later line of a string that runs over lines: the reader reads a string on the line it
-#     opens on, from its quote to the line's end;
+#   - a key in a chunk the reader does not return: one built in code or read from a bundle, and one on a
+#     later line of a string that runs over lines (the comment above `cited_keys()` lists what it reads);
 #   - a change beside an anchor: a second claim put on a line that already cites the work, a
 #     sentence reworded above a line that holds only its citation, the later lines of a
 #     reference entry, and a `.bib` entry's fields other than its title;
