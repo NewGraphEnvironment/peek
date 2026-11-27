@@ -233,7 +233,7 @@ stopifnot(
   most$some$resampled == several / samples_sites, !most$some$meets,
   # "about as far off": both above the truth, within a point of each other
   most$some$mean > shared$psi, most$two$mean > shared$psi, abs(most$some$mean - most$two$mean) < 0.01,
-  # two conditions missed: sites sampled twice, and site detection
+  # two conditions missed: sites with three samples, and site detection
   most$some$site_detection < rule[["detected"]],
   # the larger survey misses the same two, by the same amounts, and meets the bars
   larger$most$meets, !larger$most$in_rule, larger$most$resampled == most$some$resampled,

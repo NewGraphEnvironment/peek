@@ -248,3 +248,16 @@ run's bundle only `resampled`, `in_rule`, `rule`, `built` and `digest` differ. A
 plan's list of what may move, and no other bundle moved. Every shared-water control met, so no
 design was taken out. The starts scan's two runs printed the same counts. The bundle tests: 28,
 0 failed.
+
+## Phase 8: sentences the branch did not edit and made untrue (2026-11-27)
+
+`R`, `tests`, `data-raw` (not `logs/`), `research`, `vignettes`, `NEWS.md` and `CLAUDE.md`, each
+file with line breaks folded, searched for `0.96`, `96%`, `sampled twice`, `two or more samples`,
+`0.3 to 0.7`, `30% to 70%`, `should change` and `psi_high = 0.7`. Fixed: the known hits the plan
+listed, and one more, a comment in the article's samples guards ("sites sampled twice"). Left,
+each true as it stands: `R/pk_fit_multiscale.R`'s "sites with two or more samples" and the
+alignment read's "one site sampled twice", which are the sample check `sites_resampled`, not
+the rule; every 0.3 to 0.7 of single-season occupancy's rule; the grid's and the form's 0.96;
+the checker's and fixture's own "should change". History, left: #49's NEWS entry (96%), in the
+same development version as the new one that supersedes it, and the dated sentences of the
+research file and the log READMEs.
