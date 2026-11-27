@@ -146,7 +146,8 @@ anything, a run that failed, a clone or log not of the commit, a log with no `st
 `finished` line, a checkout not at the commit or with uncommitted changes under what the runs
 read, and a branch with no issue number to name the logs by; it then copies each bundle, names
 each log by the UTC date its run started, and merges the CSVs. `--logs-only` copies the logs
-alone, for a run whose bundle is not kept. `data-raw/runs_compare.R <ref or directory>` says,
+alone, for a run whose bundle is not kept, and takes the log of a run that stopped on what it
+measured, said to be a stopped run's. `data-raw/runs_compare.R <ref or directory>` says,
 bundle by bundle, what moved against `main` or against an evidence run's bundles. They replace
 the drivers each branch since peek#12 wrote by hand; peek#68's are kept in its archive.
 `yyyymmdd_i<N>_runs_collect-check.txt` is `data-raw/runs_collect-check.sh`: in a scratch clone,

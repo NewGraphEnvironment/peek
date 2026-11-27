@@ -104,14 +104,14 @@ expect() {
 echo
 echo "== each refusal, planted"
 echo "1. a run whose rc is not 0"
-echo 1 > "$R/extra/rc"; expect "REFUSE: extra did not end with status 0"; echo 0 > "$R/extra/rc"
+echo 1 > "$R/extra/rc"; expect "REFUSE: extra did not end with status 0 and a finished line"; echo 0 > "$R/extra/rc"
 echo "2. a clone not at the commit"
 git -C "$R/extra/peek" -c user.name=check -c user.email=check@example.invalid commit -q --allow-empty -m moved
 expect "REFUSE: extra's clone is not at"; git -C "$R/extra/peek" reset -q --hard "$C"
 for line in commit finished started; do
   case "$line" in
     commit) echo "3. a log with no commit line"; words="REFUSE: extra's log does not name" ;;
-    finished) echo "4. a log with no finished line"; words="REFUSE: extra's log has no finished line" ;;
+    finished) echo "4. a log with no finished line"; words="REFUSE: extra did not end with status 0 and a finished line" ;;
     started) echo "5. a log with no started line"; words="REFUSE: extra's log has no started line" ;;
   esac
   cp "$R/extra/run.log" "$S/run.log.kept"
@@ -142,6 +142,24 @@ if [ "$rc" -eq 0 ] && [ "$before" = "$after" ] && [ ! -e "$P/inst/vignette-data/
 else
   echo "  FAILED: rc $rc, or something but the logs was copied"; fail=1
 fi
+reset
+echo "  and a run that stopped: its log is kept under --logs-only, and said to be a stopped run's"
+echo 1 > "$R/extra/rc"; cp "$R/extra/run.log" "$S/run.log.kept"; grep -v '^finished ' "$S/run.log.kept" > "$R/extra/run.log"
+out=$(collect --logs-only "$C" "$R"); rc=$?
+if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q 'extra stopped (rc 1, finished line: 0)' \
+  && [ -f "$P/data-raw/logs/stub_logs/${day}_i9999_stub_extra.txt" ] && [ ! -e "$P/inst/vignette-data/stub_extra.rds" ]; then
+  echo "  copied the stopped run's log, and said so"
+else
+  echo "  FAILED: rc $rc: $out"; fail=1
+fi
+echo "  and with no rc at all, it still refuses"
+rm "$R/extra/rc"; out=$(collect --logs-only "$C" "$R"); rc=$?
+if [ "$rc" -ne 0 ] && printf '%s\n' "$out" | grep -qF "REFUSE: extra did not end with status 0 and a finished line"; then
+  echo "  shown: $out"
+else
+  echo "  FAILED: rc $rc: $out"; fail=1
+fi
+echo 0 > "$R/extra/rc"; cp "$S/run.log.kept" "$R/extra/run.log"
 reset
 
 echo

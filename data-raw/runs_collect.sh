@@ -22,7 +22,10 @@
 # research/recovery*.csv put into research/ by data-raw/recovery_run-merge.R, which finds each
 # under the list's name for it (its own copy of the five names, held equal to the list's by
 # data-raw/runs_collect-check.sh).
-# --logs-only copies the logs alone: for a run whose bundle and CSVs are not kept.
+# --logs-only copies the logs alone: for a run whose bundle and CSVs are not kept. It also takes
+# the log of a run that stopped (an rc not 0, or no `finished` line), since a script that stops
+# on what it measured, as multiscale_samples.R does on a floor it did not expect, has printed it
+# first: such a log is copied and said to be a stopped run's, and every other refusal stands.
 # Written for /bin/bash 3.2 as macOS ships it.
 # ---------------------------------------------------------------------------
 set -u
@@ -40,10 +43,14 @@ D=$2
 names=$(cat "$D/names")
 
 for n in $names; do
-  [ "$(cat "$D/$n/rc" 2>/dev/null)" = "0" ] || { echo "REFUSE: $n did not end with status 0"; exit 1; }
+  rc=$(cat "$D/$n/rc" 2>/dev/null)
+  if [ "$rc" != "0" ] || ! grep -q '^finished ' "$D/$n/run.log"; then
+    [ "$logs_only" -eq 1 ] && [ -n "$rc" ] \
+      || { echo "REFUSE: $n did not end with status 0 and a finished line"; exit 1; }
+    echo "$n stopped (rc $rc, finished line: $(grep -c '^finished ' "$D/$n/run.log")): its log is kept as a stopped run's"
+  fi
   [ "$(git -C "$D/$n/peek" rev-parse HEAD 2>/dev/null)" = "$C" ] || { echo "REFUSE: $n's clone is not at $C"; exit 1; }
   grep -qx "commit $C *" "$D/$n/run.log" || { echo "REFUSE: $n's log does not name $C"; exit 1; }
-  grep -q '^finished ' "$D/$n/run.log" || { echo "REFUSE: $n's log has no finished line"; exit 1; }
   day=$(grep -m1 '^started [0-9]\{4\}-[0-9][0-9]-[0-9][0-9]T' "$D/$n/run.log" | cut -c9-18 | tr -d '-')
   [ "${#day}" -eq 8 ] || { echo "REFUSE: $n's log has no started line to date it by"; exit 1; }
 done
