@@ -62,7 +62,8 @@ model shares: the interval's arithmetic, the boundary and convergence checks, th
 goodness-of-fit bootstrap, the refusal of an offset and of a random-effect term (one helper
 both fits call, since #44) and the bar are the pattern file's rows. This model changes
 one thing in them: the Hessian its fit hands the convergence check is the search's, of the
-columns searched (`search_form`). Neither book teaches occupancy at two scales.
+columns searched. Since #85 that search is in code occupancy shares, so it is the pattern file's
+row `search_form`. Neither book teaches occupancy at two scales.
 
 ## The questions, one at a time
 
@@ -115,7 +116,8 @@ of orthonormal columns and a triangular one, there to be efficient and not for a
 ch. 14, p. 356).
 
 *Where it stands.* **Aligned** (`log_scale`, `gradient_analytic`, `optimiser_limits`,
-`search_form`, `covariance_from_hessian`, `two_starts`, `start_from_data`). Since #40 a design
+`covariance_from_hessian`, `two_starts`, `start_from_data`, and the pattern file's `search_form`,
+shared with occupancy since #85). Since #40 a design
 of two or more columns is searched on columns built from it that are orthogonal and on one
 scale, and the coefficients and their covariance are carried back to the formula as written:
 the book's standardising, done inside the fit, so a covariate squared without being centred
@@ -205,7 +207,6 @@ page; `differs by design` names where the decision is recorded.
 | `log_scale` | `R/pk_fit_multiscale.R:383` | Every term of the likelihood is kept on the log scale, and two are added there without leaving it, so a site with many samples cannot underflow (BDA3 ch. 10, p. 261). Rethinking's code adds on the log scale the same way (Rethinking ch. 7, p. 211). | aligned |
 | `gradient_analytic` | `R/pk_fit_multiscale.R:437` | The gradient is written out and not differenced: on the logit of each probability, what the data say less what the model expects. Either way is the book's (BDA3 ch. 13, p. 312), and the tests hold this one to a central difference. | aligned |
 | `optimiser_limits` | `R/pk_fit_multiscale.R:529` | The search is BFGS, which the book names among the methods that find a mode from gradients alone (BDA3 ch. 13, p. 313), stopped at 1000 iterations or a relative change of `1e-12`, limits that are the fit's own. `optim()`'s own code is read by the check the pattern's row `optimiser_code` holds. | aligned |
-| `search_form` | `R/pk_fit_multiscale.R:485` | A design of two or more columns is searched on the Q of its QR decomposition over the rows with data, scaled so that each column has a mean square of 1, and the coefficients are then given for the formula as written; a design of one column, or one whose columns are dependent, is searched as it is. Rethinking standardises a predictor before a polynomial of it, since large values and their squares can give mistaken estimates (Rethinking ch. 4, p. 111), and BDA3 computes a linear regression through the same factorisation, for efficiency (BDA3 ch. 14, p. 356). The Hessian the fit keeps is the search's, so the pattern's `hessian` check reads the columns searched, whose scale was chosen for that check's one limit. The coefficients of a covariate and of its square still move together, and the help page says so. | aligned |
 | `two_starts` | `R/pk_fit_multiscale.R:499` | Fitted from two starts, every coefficient at zero and a crude estimate from the data; the first is kept unless the other's log-likelihood is more than `0.001` higher, and a start that errors is dropped. The book asks for more than one start sometimes, not always (BDA3 ch. 13, p. 311). The second is the kept fit in 0.000 of fits on every standard design, where occupancy's is in 0.049 of fits on one, and in 53 of 600 surveys with theta near 1 in a seeded scan (`data-raw/multiscale_starts.R`, `research/recovery.md`). | aligned |
 | `start_from_data` | `R/pk_fit_multiscale.R:458` | The second start is a crude estimate from the data, each on its intercept: the share of sites with a positive, of their samples with one, and of those samples' replicates that were positive (BDA3 ch. 13, p. 312). | aligned |
 | `covariance_from_hessian` | `R/pk_fit_multiscale.R:554` | The covariance is the inverse of the Hessian `optim()` returns at the kept fit, made symmetric first, and carried back by a linear map, with the coefficients, from the columns searched to the formula's own; where it cannot be inverted the fit has no standard errors, and the pattern's checks say so. The curvature at the mode is where a standard error comes from (Rethinking ch. 2, p. 44 and BDA3 ch. 4, p. 84). | aligned |

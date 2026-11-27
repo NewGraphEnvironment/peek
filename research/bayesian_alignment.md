@@ -193,10 +193,16 @@ A run that fails tends to head for the edge of the parameter space, and the answ
 another start (BDA3 ch. 13, p. 313). The curvature at the answer is what the standard error
 comes from, and its computation can fail (Rethinking ch. 2, p. 44); at an interior mode the
 matrix of second derivatives is positive definite (BDA3 ch. 4, p. 84), and a likelihood that
-is flat in some direction means the data cannot settle the parameter (BDA3 ch. 4, p. 89).
+is flat in some direction means the data cannot settle the parameter (BDA3 ch. 4, p. 89). A
+climb is surer on predictors that do not move together: Rethinking standardises a predictor
+before taking a polynomial of it, since large values and their squares can give mistaken
+estimates (Rethinking ch. 4, p. 111), and BDA3 computes a regression through the QR
+factorisation of its predictors (BDA3 ch. 14, p. 356).
 
-*Where it stands.* **Aligned** (`two_starts`, `start_from_data`, `hessian_limit`, `se_finite`,
-`sample_checks`), and the pattern's own history is the book's point made by measurement: on one
+*Where it stands.* **Aligned** (`two_starts`, `start_from_data`, `search_form`, `hessian_limit`,
+`se_finite`, `sample_checks`). Since #85 occupancy, as multi-scale occupancy since #40, searches
+each design of two or more columns on columns built from it that are orthogonal and on one
+scale: the book's standardising, done inside the fit. And the pattern's own history is the book's point made by measurement: on one
 standard design 0.049 of fits are kept from the second start, because the default start had
 stopped at a worse answer. Neither book says anything about an optimiser's convergence code, so
 that one row is **outside the books** (`optimiser_code`).
@@ -365,6 +371,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `interval_follows_parameter` | `R/fit-object.R:81` | In a fit with a parameter that has a design, an estimate with none is computed from those that have one, as the abundance a removal fit gives at each site is from p (#12), and it loses its standard error and interval where any of them is flagged at a boundary; a fit with no design, as an overlap or a richness fit is, has no boundary row and nothing is taken: what is computed from a number that is where the optimiser stopped is no measurement either (BDA3 ch. 16, p. 412). | aligned |
 | `two_starts` | `R/pk_fit_occupancy.R:362` | Fitted from two starts; the default's fit kept unless the other is better by more than `0.001` in log-likelihood; a start that errors is dropped. Running a mode-finder from more than one start, to be sure of the mode found, is the book's practice (BDA3 ch. 13, p. 311), and a failed run heading for the edge is its description of what was found (BDA3 ch. 13, p. 313). Recorded in `research/recovery.md`. | aligned |
 | `start_from_data` | `R/pk_fit_occupancy.R:330` | The second start is a crude estimate from the data: the share of sites with a detection and the detection rate there (BDA3 ch. 13, p. 312). | aligned |
+| `search_form` | `R/utils.R:156` | A design of two or more columns that are not linearly dependent is searched on the Q of its QR decomposition over the rows with data, scaled so that each column has a mean square of 1, and the coefficients and their covariance are carried back to the formula as written; any other design is searched as written. Occupancy (#85) and multi-scale occupancy (#40) both search this way, occupancy with unmarked's `optim()` held to a relative tolerance of `1e-12` wherever a design is on a form. Rethinking standardises a predictor before a polynomial of it, since large values and their squares can give mistaken estimates (Rethinking ch. 4, p. 111), and BDA3 computes a linear regression through the same factorisation, for efficiency (BDA3 ch. 14, p. 356). The Hessian the fit keeps is the search's, so the `hessian` check reads the columns searched, whose scale was chosen for that check's one limit. | aligned |
 | `optimiser_code` | `R/pk_diag_convergence.R:61` | `optimiser` fails unless the optimiser's own code is 0. Neither book treats a convergence code; peek measured that a code of 0 does not show a fit is right. | outside the books |
 | `hessian_limit` | `R/pk_diag_convergence.R:39` | `hessian` fails unless the smallest eigenvalue is above `1e-6`: at an interior mode the matrix is positive definite (BDA3 ch. 4, p. 84), and the standard error comes from it (Rethinking ch. 2, p. 44). The limit is a number neither book sets. | aligned |
 | `se_finite` | `R/pk_diag_convergence.R:63` | `standard_errors` counts coefficients with no standard error and must be 0: the computation the book says can go wrong (Rethinking ch. 2, p. 44). At an occupancy of 1 this check turns on the sign of an eigenvalue near zero, so it differs by platform; the row for occupancy has no interval there on any platform, since the boundary check flags it. | aligned |
@@ -479,5 +486,5 @@ built.
 
 Every page cited above, as the check enumerates them.
 
-- Rethinking: 19, 42, 43, 44, 56, 61, 161, 185, 214, 219, 357, 376, 408, 499, 517
-- BDA3: 84, 89, 90, 91, 92, 96, 115, 146, 150, 151, 172, 202, 267, 270, 311, 312, 313, 314, 315, 316, 317, 412, 450, 520
+- Rethinking: 19, 42, 43, 44, 56, 61, 111, 161, 185, 214, 219, 357, 376, 408, 499, 517
+- BDA3: 84, 89, 90, 91, 92, 96, 115, 146, 150, 151, 172, 202, 267, 270, 311, 312, 313, 314, 315, 316, 317, 356, 412, 450, 520

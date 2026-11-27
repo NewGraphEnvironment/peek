@@ -122,7 +122,7 @@ reviews <- list()
 reviews$occupancy <- local({
   file <- "research/bayesian_alignment.md"
   n_quotes <- 25L   # the quotes its file checks; change it with the file
-  n_pages <- 120L    # the page citations its file makes; change it with the file
+  n_pages <- 124L    # the page citations its file makes; change it with the file
   # numbers written to three or more decimals that are in no CSV: small probes made for the review to show a
   # behaviour (a standard error at a boundary; the `estimates` row with a detection for each of three passes; the fit
   # under a stop-after-detection protocol). Their code is in the review's findings (planning/archive, issue 18).
@@ -137,13 +137,14 @@ reviews$occupancy <- local({
     interval_level        = c("R/pk_fit_occupancy.R", "pk_fit_occupancy <- function(y, psi = ~1, p = ~1, site = NULL, visit = NULL, level = 0.95, nsim = 199) {"),
     interval_missing      = c("R/utils.R", "se_eta[!ok] <- NA_real_"),
     estimate_at_mean      = c("R/pk_fit_occupancy.R", "d_psi$x_mean <- colMeans(d_psi$x)"),
-    likelihood_no_prior   = c("R/pk_fit_occupancy.R", "unmarked::occu(d$frame$formula, data = umf, se = TRUE)"),
+    likelihood_no_prior   = c("R/pk_fit_occupancy.R", "unmarked::occu(d$frame$formula, data = umf, se = TRUE, control = control)"),
     boundary_limit        = c("R/pk_diag_boundary.R", "pk_diag_boundary <- function(fit, distance = 0.01) {"),
     boundary_reads_headline = c("R/pk_diag_boundary.R", "est <- probability$estimate"),
     interval_follows_parameter = c("R/fit-object.R", "derived <- !fit$estimates$parameter %in% names(fit$designs)"),
     two_starts            = c("R/pk_fit_occupancy.R", "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"", "margin <- 1e-3", "fits <- fits[!vapply(fits, is.null, logical(1))]"),
     start_from_data       = c("R/pk_fit_occupancy.R", "if (!is.na(i_psi0)) from_data[i_psi0] <- stats::qlogis(clamp(mean(detected)))"),
-    optimiser_code        = c("R/pk_diag_convergence.R", "diagnostics_row(\"optimiser\", code, 0, !is.na(code) && code == 0, note),"),
+    search_form           = c("R/utils.R", "q <- qr(x[rows, , drop = FALSE])", "form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)"),
+    optimiser_code        = c("R/pk_diag_convergence.R", "diagnostics_row(\"optimiser\", code, 0, !is.na(code) && code == 0, note)"),
     hessian_limit         = c("R/pk_diag_convergence.R", "limit_hessian <- 1e-6"),
     se_finite             = c("R/pk_diag_convergence.R", "diagnostics_row(\"standard_errors\", se_bad, 0, se_bad == 0)"),
     sample_checks         = c("R/pk_fit_occupancy.R", "diagnostics_row(\"sites_with_detection\", detected, 1, detected >= 1),"),
@@ -234,7 +235,7 @@ reviews$occupancy <- local({
 reviews$multiscale <- local({
   file <- "research/bayesian_alignment_multiscale.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
-  n_pages <- 59L    # the page citations its file makes; change it with the file
+  n_pages <- 57L    # the page citations its file makes; change it with the file
   # numbers to three or more decimals that are in no recovery CSV: none since #68 moved the rule's floor, when
   # the two this file took from data-raw/multiscale_samples.R at the first floor went with their sentence
   numbers_other <- character()
@@ -257,7 +258,6 @@ reviews$multiscale <- local({
     log_scale               = c("R/pk_fit_multiscale.R", "log_add <- function(a, b) pmax(a, b) + log1p(exp(-abs(a - b)))"),
     gradient_analytic       = c("R/pk_fit_multiscale.R", "multiscale_gradient <- function(par, d, layout) {"),
     optimiser_limits        = c("R/pk_fit_multiscale.R", "hessian = TRUE, control = list(maxit = 1000, reltol = 1e-12)"),
-    search_form             = c("R/pk_fit_multiscale.R", "q <- qr(x[rows, , drop = FALSE])", "form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)"),
     two_starts              = c("R/pk_fit_multiscale.R", "multiscale_keep <- function(nll, margin = 1e-3) {", "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]", "fits <- fits[!vapply(fits, is.null, logical(1))]"),
     start_from_data         = c("R/pk_fit_multiscale.R", "set(\"psi\", mean(layout$detected))"),
     covariance_from_hessian = c("R/pk_fit_multiscale.R", "v <- tryCatch(solve((m$hessian + t(m$hessian)) / 2), error = function(e) NULL)", "if (!is.null(v)) v <- back %*% v %*% t(back)"),
