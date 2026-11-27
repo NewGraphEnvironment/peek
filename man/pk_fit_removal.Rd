@@ -36,8 +36,10 @@ closed to coming and going during the passes. It is fitted by maximum likelihood
 likelihood of each site's catches given its total catch, which is the part of the model
 that carries \code{p}. Abundance at a site is then its total catch divided by the probability
 that a fish is caught on one of the passes, \code{1 - (1 - p)^K} for \code{K} passes. On one site
-this is Seber's estimator (Seber 1982, through its restatement in Hedger et al. 2013); it
-differs from Zippin's, which treats the number of fish as a whole-number parameter.
+with two or three passes this is the estimate the FSA package calls Seber's; Hedger et al.
+(2013, Table 1) give its closed form for three passes and credit the method to Seber and Le
+Cren (1967). It differs from Zippin's, which treats the number of fish as a whole-number
+parameter.
 
 Sharing one \code{p} is what lets a site whose catch did not fall still be fitted: its abundance
 is read with the \code{p} the other sites show. A capture probability that falls from pass to

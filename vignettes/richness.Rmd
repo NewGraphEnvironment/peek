@@ -277,9 +277,10 @@ three forms, by those two counts:
   says one was missed, whether or not one was.
 
 @chao1987EstimatingPopulation derived it as a **lower bound**: a count the community holds at
-least, close to the truth where the species missed are about as hard to detect as the ones
-found once or twice, and below it where some are much harder. The surveys below show both, and
-show that it is not always a bound: with few species found twice it can land above the truth.
+least. That it comes close to the truth where the species missed are about as hard to detect as
+the ones found once or twice, and falls below it where some are much harder, is this article's
+reading, and the surveys below measure both. They also show that it is not always a bound: with
+few species found twice it can land above the truth.
 
 Two things differ from what `iNEXT` reports, and "How close does it come?" has the measurement
 behind each.
