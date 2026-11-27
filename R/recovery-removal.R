@@ -35,6 +35,9 @@ recovery_in_rule_removal <- function(facts, rule = recovery_rule_removal) {
 
 recovery_designs_removal <- function() {
   show <- function(x) paste(format(x, trim = TRUE), collapse = ", ")
+  # every design's fit, with its goodness-of-fit check off: the logged run measures that check on
+  # its own scenarios
+  fit_removal <- function(sim) pk_fit_removal(sim, nsim = 0)
 
   # p, held against the value it was drawn from (the mean over passes where it falls), and the
   # abundance at every site, held against the fish that site held
@@ -51,7 +54,7 @@ recovery_designs_removal <- function() {
         n <- if (poisson) stats::rpois(sites, n_fish) else n_fish
         pk_sim_removal(sites, passes, n_fish = n, p = p)
       },
-      fit = function(sim) pk_fit_removal(sim, nsim = 0),
+      fit = fit_removal,
       targets = function(fit, sim) {
         est <- fit$estimates
         rbind(
@@ -81,7 +84,7 @@ recovery_designs_removal <- function() {
         " at each site, p ", show(facts$p_sites), " at half the sites each"
       ),
       simulate = function() recovery_gof_sim_removal(facts),
-      fit = function(sim) pk_fit_removal(sim, nsim = 0),
+      fit = fit_removal,
       targets = function(fit, sim) {
         est <- fit$estimates
         rbind(
