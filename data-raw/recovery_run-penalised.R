@@ -444,48 +444,66 @@ stop_on <- function(res) {
   stop(conditionMessage(res$value))
 }
 
-# A design whose parts are all done: the checks that read more than one part, run as soon as its
-# last part arrives, and its results put together as one. Its lines are printed later, in the
-# designs' order (`flush_designs()`), unless a check stops it, when they are printed at once.
-check_design <- function(name, got) {
-  ml <- got[[1]]$value
+# The checks on a design's parts, each run as soon as the parts it reads are in: the unpenalised
+# run against the logged one when the "ml" part arrives (a full run only), and each penalty's two
+# checks when it and "ml" are both in. A design is put together once every part is in; its lines
+# are printed later, in the designs' order (`flush_designs()`), unless a check stops the run, when
+# its parts' lines are printed at once.
+check_ml <- function(name, ml) {
   if (!ml_reproduces(name, ml$ml)) {
     stop(name, ": the unpenalised run differs from research/recovery.csv or recovery_flags.csv; on another machine ",
          "than the logged run's, the third decimals of a design whose fits have no optimum differ with no change ",
          "in the code (peek#35); nothing was written")
   }
+}
+check_pair <- function(name, ml, res) {
+  pen <- res$value$pen
+  if (isTRUE(all.equal(pen$summary$mean, ml$ml$summary$mean, tolerance = 0))) {
+    stop(name, ": the penalty of part ", res$part, " moved no estimate; was it applied?")
+  }
+  # Guard: the refits at peek#33's scale are this run's fits at that scale, survey for survey, so
+  # their mean is its mean.
+  if (interval == "hessian" && res$part == paste0("sd_", sensitivity$prior_sd)) {
+    loop_mean <- vapply(pen$summary$parameter, function(q) mean(ml$refits$estimate[ml$refits$parameter == q]),
+                        numeric(1))
+    if (!isTRUE(all(abs(loop_mean - pen$summary$mean) < 1e-12))) {
+      stop(name, ": the refits at sd ", sensitivity$prior_sd, " are not the run's fits at that scale")
+    }
+  }
+}
+assemble_design <- function(got) {
+  ml <- got[[1]]$value
   out <- list(ml = ml$ml)
   drops <- skips <- integer()
   for (res in got[-1]) {
-    pen <- res$value$pen
-    if (isTRUE(all.equal(pen$summary$mean, ml$ml$summary$mean, tolerance = 0))) {
-      stop(name, ": the penalty of part ", res$part, " moved no estimate; was it applied?")
-    }
-    # Guard: the refits at peek#33's scale are this run's fits at that scale, survey for survey,
-    # so their mean is its mean.
-    if (interval == "hessian" && res$part == paste0("sd_", sensitivity$prior_sd)) {
-      loop_mean <- vapply(pen$summary$parameter, function(q) mean(ml$refits$estimate[ml$refits$parameter == q]),
-                          numeric(1))
-      if (!isTRUE(all(abs(loop_mean - pen$summary$mean) < 1e-12))) {
-        stop(name, ": the refits at sd ", sensitivity$prior_sd, " are not the run's fits at that scale")
-      }
-    }
-    out[[res$part]] <- pen
+    out[[res$part]] <- res$value$pen
     drops[[res$part]] <- res$value$dropped
     skips[[res$part]] <- res$value$unconverged
   }
   list(value = list(out = out, sens = ml$sens, dropped = drops, unconverged = skips))
 }
-design_done <- function(name) {
-  k <- which(task_design == name)
-  if (any(vapply(done[k], is.null, logical(1)))) return(invisible())
-  checked <- tryCatch(check_design(name, done[k]), error = function(e) e)
-  if (inherits(checked, "error")) {
+part_arrived <- function(j) {
+  name <- task_design[j]
+  k <- which(task_design == name) # "ml" first
+  m <- k[1]
+  checked <- tryCatch({
+    if (j == m) check_ml(name, done[[m]]$value)
+    if (!is.null(done[[m]])) {
+      for (q in k[-1]) {
+        if (!paired[q] && !is.null(done[[q]])) {
+          check_pair(name, done[[m]]$value, done[[q]])
+          paired[q] <<- TRUE
+        }
+      }
+    }
+    NULL
+  }, error = function(e) e)
+  if (!is.null(checked)) {
     flush_designs()
-    for (res in done[k]) cat(res$log, sep = "\n")
+    for (res in done[k]) if (!is.null(res)) cat(res$log, sep = "\n")
     stop(conditionMessage(checked))
   }
-  assembled[[match(name, names(designs))]] <<- checked
+  if (!any(vapply(done[k], is.null, logical(1)))) assembled[[match(name, names(designs))]] <<- assemble_design(done[k])
 }
 
 # The tasks in the order a design's lines are printed; on workers they are handed out with the
@@ -499,6 +517,7 @@ hand_out <- order(!task_design %in% slow, seq_along(tasks))
 done <- vector("list", length(tasks))
 printed <- 0L # designs printed
 assembled <- vector("list", length(designs))
+paired <- rep(FALSE, length(tasks))
 # Print every design, in order, that is checked and put together, as is every earlier one.
 flush_designs <- function() {
   while (printed < length(designs) && !is.null(assembled[[printed + 1L]])) {
@@ -542,7 +561,7 @@ if (workers > 1) {
       }
       done[[got$tag]] <- got$value
       if (sent < length(tasks)) send(got$node)
-      design_done(task_design[got$tag])
+      part_arrived(got$tag)
       flush_designs()
     }
     finished <- TRUE
@@ -558,7 +577,7 @@ if (workers > 1) {
       stop_on(got)
     }
     done[[j]] <- got
-    design_done(task_design[j])
+    part_arrived(j)
     flush_designs()
   }
 }

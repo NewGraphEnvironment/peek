@@ -125,24 +125,47 @@ to invert.
   part, 8 workers): the run ended 3 s in with `split`'s lines printed. Logs unchanged, serial
   against workers and against the logs before.
 
-## The enumeration that ends the review loop (2026-11-28, at the commit after dd1e69e)
+## The enumeration that ends the review loop (2026-11-28, taken again after round 4)
 
-The mechanism round 3 named: a check assumed to fire where and when the main process prints.
-Its candidate set, taken by construction: every `stop()` and `quit()` call in
-`data-raw/recovery_run-penalised.R`, by R's parser (`getParseData()`, 23 calls), each with where
-it runs and when it fires against the work it reads:
+The mechanism round 3 named, and round 4's form of it: a check assumed to fire when the main process
+prints, or when a design's last part arrives, rather than when the parts it reads are in. Its
+candidate set, taken by construction: every `stop()` and `quit()` call in
+`data-raw/recovery_run-penalised.R` by R's parser (`getParseData()`), 24 calls at the commit after
+`0a4f6a3`, each with the function the parse tree puts it in, where it runs and when it fires against
+what it reads:
 
-| calls | where | fires | holds |
-|---|---|---|---|
-| arguments (4), dirty tree, `git rev-parse`, designs named, rule's designs (8) | main, before any work | at start | yes |
-| `stop(e)` re-raised in the stand-in (1) | worker, one start's fit | caught by the package's fit for that start, counted `not_inverted` | yes (not a run stop) |
-| `survey_moves()` (2), lambda-0 identity, both call counts (3) | worker, in a part | the part returns the error; the main process stops at that receive | yes |
-| `stop_on()` (2) | main, at a receive | at once | yes |
-| `check_design()` (2), `design_done()` (1) | main, when a design's last part arrives | at once (round 3's fix) | yes |
-| the unpenalised run against `recovery.csv` (2: `no run of`, `does not reproduce`) | main, after every design | **read every design's ML part but fired only at the end** | no, fixed: `ml_reproduces()` now runs in `check_design()` as each design arrives; the end-of-run guard stays |
-| `only N of M designs` (1), short run's `quit()` (1) | main, after every design | at the end, which is when what they read is complete | yes |
+| line | function | reads | fires | holds |
+|---|---|---|---|---|
+| 50-53, 93, 96, 136 (7) | top level | arguments, `git status`, `git rev-parse`, the rule's design names | before any work | yes |
+| 128 (1) | `make_designs` | `only` | before any work (and identically on each worker) | yes |
+| 189 (1) | the stand-in (anonymous) | one start's bootstrap covariance | re-raised into the package's fit, which drops that start; counted `not_inverted` | yes (not a run stop) |
+| 242-243, 389, 399, 419 (5) | `survey_moves`, `design_part` | one part's own fits | in the part; the main process stops at that receive | yes |
+| 441, 444 (2) | `stop_on` | a received part | at that receive | yes |
+| 454 (1) | `check_ml` | the "ml" part | when "ml" arrives (round 4's fix; before it, when the design's last part did) | yes |
+| 462, 470 (2) | `check_pair` | "ml" and one penalty part | when both are in (round 4's fix) | yes |
+| 504 (1) | `part_arrived` | a check's error | at once | yes |
+| 584, 629, 632, 650 (4) | top level | every design | after every design, when what they read is complete | yes |
 
-Shown: with `logged_reps` 8 in a scratch clone the run stopped 4 s in at `camera_weeks`
-("differs from research/recovery.csv"); with `full` forced on, `camera_weeks` at 2,000 surveys
-passed the per-design check and the run stopped only at the end-of-run `no run of` guard; with
-both guards bypassed, a full hessian and a full bootstrap run wrote all three CSVs.
+Errors with no literal `stop()` (checked by round 4): `pkgload::load_all()`, `makeCluster()` and
+the reads of `research/recovery.csv` and `recovery_flags.csv` fail before any work; a worker or socket
+that dies makes `recvOneResult()` error inside the `tryCatch`, whose `finally` kills the workers.
+Outside every row: a part that never returns, which unmarked 1.5.2's `nonparboot()` does on a refit
+that errors every time; the case known to cause it, a fit that did not converge, is skipped.
+
+Shown, at the commit after `0a4f6a3`, in scratch clones: with `logged_reps` 8 and every penalty part
+asleep 60 s, a bootstrap run stopped 2 s in, at the first design's "ml" ("differs from
+research/recovery.csv"); with a stop planted in `small`'s sd 10 pair check and its other penalty
+parts asleep 60 s, a hessian run stopped 3 s in. Logs identical to before, serial and on workers,
+both intervals. Earlier: with `full` forced on, `camera_weeks` at 2,000 surveys passed the
+reproduction check; with both guards bypassed, full runs wrote all three CSVs.
+
+## unmarked's nonparboot() on a fit that did not converge (2026-11-28, m1, unmarked 1.5.2)
+
+Upstream `biodiverse/unmarked` `main`, `R/nonparboot.R` lines 22-29 (last changed in
+`98abe5e5b3`, 2025-08-25): the retry loop ends only when `ran & conv`, and `conv` is
+`object@opt$convergence == 0`, the original fit's, so on a fit whose code is not 0 it never ends.
+Reprex: 50 sites, 3 visits, `occu(~1 ~ 1, umf, control = list(maxit = 1))` (convergence code 1),
+then `nonparboot(m, B = 2)` under `setTimeLimit(elapsed = 20)`: still running at 120 s, stopped by
+hand. The time limit cannot end it either: the loop's own `tryCatch(..., error = )` catches the
+time-limit error as a failed refit and retries. The script skips such fits (`not_converged`), so it
+does not block this move; the stub is for unmarked's other users.
