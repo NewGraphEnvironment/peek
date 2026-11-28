@@ -533,15 +533,19 @@ and hand-typed sentences elsewhere quoting those cells, or carrying a scope the 
 narrowed, were never listed beside the sentences the branch wrote. Two enumerations, each taken
 by construction:
 
-- **The moved cells** (`moved_cells.R`): every numeric cell of occupancy's and removal's bundles
-  that the run moved so that its printed form changed, 15 cells (occupancy: `covariates`'
+- **The moved cells** (`moved_cells.R`): the numeric cells of occupancy's and removal's bundles
+  that the run moved so that a printed form changed, leaving out an old form that prints as zero
+  or one and a new value that is NA, 15 cells (occupancy: `covariates`'
   bias at elev -1 and its bias among the rest, `split`'s p bias and coverage, `split`'s flags
   `boundary: psi` and `optimiser`, the state coverage of `falling_p_by_pass` and the blank share
   of `split`'s states, the starts of `covariates` and `falling_p_by_pass`; removal: `optimiser`'s
   `ran` on its five designs), each old printed form searched over every tracked `research/*.md`,
   `vignettes/*.Rmd`, `NEWS.md`, `CLAUDE.md`, `README.md`, `R/*.R` and `tests/testthat/*.R` line
   outside a generated table. After round 5's fixes every hit is either dated (before #85, or
-  #35's comparison of machines) or another cell of the same value.
+  #35's comparison of machines) or another cell of the same value. The cells the script left out
+  (round 6): `split`'s `hessian` share, 0 to 0.008, and removal's five `optimiser` shares, 0 to
+  not run; a search for their old values in prose found no sentence they make stale, and the
+  optimiser's are said in `research/recovery.md` and the removal article as not run.
 - **The sentences** (`sentences.py`, `numbers_pool.R`): every prose sentence the branch added
   or changed, 368, from the diff against `origin/main`, in `planning/active/review-sentences.csv`
   with a verdict each. The 247 with a number were held number by number to a pool of their

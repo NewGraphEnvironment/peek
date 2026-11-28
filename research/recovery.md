@@ -488,8 +488,8 @@ written, the Hessian a fit keeps is the search's, and the map lives in the frame
 goodness-of-fit refit is handed, so a refit searches on the form too.
 
 At unmarked's default stopping rule the search on the form still ended short of the top: by
-more than 1e-6 in 31 of the 103 surveys where `poly(x, 2)`'s fit fails no check, by up to
-8.8e-4, where unmarked on `poly`'s own columns was short by up to 1.3e-3. So wherever a design is
+more than 1e-6 in 31 of the 103 surveys where the fit of `poly(x, 2)` before #85 (unmarked on
+`poly`'s columns as written, two starts) fails no check, by up to 8.8e-4, where unmarked on `poly`'s own columns was short by up to 1.3e-3. So wherever a design is
 searched on its form, the whole fit hands `optim()` a relative tolerance of `1e-12` and a limit
 of 1,000 steps (owner, 2026-11-27); a fit whose formulas each give one column keeps unmarked's
 default and is `occu()`'s own. Measured on the fit as shipped (`planning/archive/`, issue 93,
@@ -497,7 +497,8 @@ findings), on those 103 surveys:
 
 - `x + I(x^2)` is never more than 2.0e-10 below the top, found by a tight search of the
   likelihood written apart; the rule #40 was held to, 1e-6, is met;
-- it fails a check in 16 of the 120, `boundary_fitted` alone, the same 16 as `poly(x, 2)`;
+- it fails a check in 16 of the 120, `boundary_fitted` alone, the same 16 as the shipped fit of
+  `poly(x, 2)` (the fit before #85 failed one in 17);
 - `predict()` from the two formulas agrees to 1.0e-7 in the estimate and 8.8e-8 in a bound.
 
 The logged run moved only the three designs with a design of two or more columns. On
@@ -2292,17 +2293,18 @@ which name that test: run by id at `737ed6e`, both do
 (`data-raw/logs/recovery_run/20261125_i68_recovery_mutate_floor.txt`). The tests of the
 shared-water bundle (#50) are turned red by those two rows as well.
 
-#93 took the table to 693 rows, 27 of them its own: nine for occupancy's search on a form (the
-form not handed to unmarked, the map left off the coefficients or the covariance, detection's
-form built over visits not made, the refit given the designs as written, the tighter tolerance
-left off or given to every fit, and the two edits of `design_search()` planted once more for
-occupancy's tests), the six rows inside `design_search()` re-pointed to `R/utils.R`, three for
-the reader of an article's keys (a key in a chunk's string, planted once for each test file,
+#93 took the table to 693 rows, adding 27 and re-pointing six older rows inside
+`design_search()` to `R/utils.R`. The 27: nine for occupancy's search on a form (the form not
+handed to unmarked, the map left off the coefficients or the covariance, detection's form built
+over visits not made, the refit given the designs as written, the tighter tolerance left off or
+given to every fit, and the two edits of `design_search()` planted once more for occupancy's
+tests), three for the reader of an article's keys (a key in a chunk's string, planted once for each test file,
 and an escaped quote), one for the order of removal's two goodness-of-fit tests, five for its
 `optimiser` row not run, and nine for capture that differs among sites and the rule that reads
 it. Each was run by id as it was written, and all were noticed. With every bundle rebuilt, at
 `24a3cd0` on 2026-11-28, the whole table noticed 693 of 693 defects, in 3 hours 46 minutes at 4
-workers on the Apple M4 Max with another session's jobs on the machine, its load up to 26
+workers on the Apple M4 Max with another session's jobs on the machine, its load near 26 at two
+readings during the rows (#93's archive, `progress.md`)
 (`data-raw/logs/recovery_run/20261128_i93_recovery_mutate_occupancy.txt`): 23 minutes for the
 run with no mutation and 3 hours 23 for the rows. 529 of the suite's 544 tests turned red. The
 15 that did not are the fifteen kinds above: the fourteen, and the test of each `.bib`'s

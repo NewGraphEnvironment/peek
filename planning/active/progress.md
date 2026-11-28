@@ -269,3 +269,13 @@ Other assertions the form changed, each read against the new fit:
   file's 1,000 surveys and 0.85 sits 6.3.
 - The prototype again on the fit as shipped: the rule met on all 103 surveys (largest shortfall
   2.0e-10).
+
+## Phase 4, 2026-11-28: the whole mutation table
+
+- On m4 in a clone at `24a3cd0`, from a copy of the script: started 01:09:33 UTC, the run with
+  no mutation done 01:32:13 (544 tests, 0 failed, 1 skipped), finished 04:55:40 (3 h 46 min).
+  693 of 693 noticed; 529 of 544 tests turned red, the 15 that did not the fifteen kinds
+  `research/recovery.md` gives reasons for. Load on m4 read by `uptime` during the rows: 25.85
+  at 02:55 UTC and 25.73 at 03:55 UTC, another session's `segment_daily_output.R` beside it;
+  3.76 at 04:55.
+
