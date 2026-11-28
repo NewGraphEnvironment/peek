@@ -41,3 +41,22 @@ Owed here, beside #31 and #33:
 
 | Error | Resolution |
 |-------|------------|
+
+## Phase 1 (2026-11-28, m1)
+
+- **The stand-in dropped `control` since #93.** At HEAD (`c2d014b`),
+  `Rscript data-raw/recovery_run-penalised.R 20 hessian 100 covariates` stopped:
+  `covariates, survey 1: the stand-in at lambda 0 does not give the package's fit; nothing was written`.
+  `occuPEN()` passes `...` to `optim()`; the stand-in took `control` into `...` and passed it on to
+  nothing. With `...` forwarded, the same short run passes on `covariates`, `split`,
+  `falling_p_by_pass` and `camera_weeks` (20 surveys each).
+- **Units, measured before the test** (8 seeds, 60 sites, 4 visits, psi ~ temp, p ~ days, occuPEN
+  at lambda 0.16 standing in for occu inside `pk_fit_occupancy()`): °C against tenths and against °F
+  moved the fitted psi and p by at most 2.0e-8 and the log-likelihood by at most 2.8e-14.
+  `occuPEN()` on the columns as written moved fitted psi by 1.2e-3 to 6.2e-3 (tenths) and 2.6e-3
+  to 0.17 (°F). The test holds 1e-6 (a search's own noise, CLAUDE.md #68) and its control 1e-4.
+  It passes under `options(matprod = "internal")` too.
+- testthat's floor in Suggests raised to 3.2.0: the new test is the first to mock another package's
+  binding (`with_mocked_bindings(.package = "unmarked")`); DESCRIPTION is in no recovery digest.
+- A mutation row's `tests` is a regex over test-file stems (`devtools::test(filter = )`), so the
+  rows naming `pk_fit_occupancy` also run the new file; the new row names only it.

@@ -1283,6 +1283,17 @@ mutations <- list(
     edits = list(c("    if (!is.null(v)) v <- back %*% v %*% t(back)\n", "")),
     tests = "pk_fit_occupancy"
   ),
+  # occ-search-not-handed's edit once more, for the test that a penalty on the form is free of a
+  # covariate's units (#70): on the columns as written it is not
+  list(
+    id = "occ-search-penalty-units", what = "occupancy: a penalised fit given the designs as written, not their forms",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(
+      c("frame_site <- as_covariates(form_psi$x, \"s\")", "frame_site <- as_covariates(d_psi$x, \"s\")"),
+      c("frame_obs <- as_covariates(form_p$x, \"v\")", "frame_obs <- as_covariates(d_p$x, \"v\")")
+    ),
+    tests = "pk_fit_occupancy-penalty"
+  ),
   list(
     id = "occ-search-rows-p", what = "occupancy: p's form built over every site and visit, made or not",
     file = "R/pk_fit_occupancy.R",

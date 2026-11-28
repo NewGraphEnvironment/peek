@@ -42,12 +42,12 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
 
 ## Phase 1: the stand-in on the form, and the units test
 
-- [ ] Show the defect: on HEAD, a short hessian run on `covariates`
+- [x] Show the defect: on HEAD, a short hessian run on `covariates`
       (`Rscript data-raw/recovery_run-penalised.R 20 hessian 100 covariates`) stops at the lambda-0
       guard. Log the output in `findings.md`.
-- [ ] Forward the stand-in's `...` to `occuPEN()`. Run the same short run again (it passes), and
+- [x] Forward the stand-in's `...` to `occuPEN()`. Run the same short run again (it passes), and
       again on `split` and `falling_p_by_pass`.
-- [ ] Test (in `tests/testthat/test-pk_fit_occupancy.R`): with `occu()` stood in by
+- [x] Test (in `tests/testthat/test-pk_fit_occupancy-penalty.R`, its own file so a mutation row can name it): with `occu()` stood in by
       `occuPEN(lambda = 0.16)`, rescaling a covariate from °C to tenths, and shifting it from °C
       to °F, leaves the penalised fit's fitted psi and p and its log-likelihood unchanged, at a
       tolerance set from measurement. The control is `occuPEN()` called directly on the raw

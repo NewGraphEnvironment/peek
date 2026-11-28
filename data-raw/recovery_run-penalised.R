@@ -109,9 +109,11 @@ penalised_occu <- function(lambda) {
     calls <<- calls + 1L
     # Called with values, not names: nonparboot() refits by update(), which evaluates the
     # stored call where these names mean nothing (`formula` is stats::formula there), and it
-    # retries a refit that errors without end.
-    a <- list(formula = formula, data = data, knownOcc = knownOcc, method = method, lambda = lambda,
-              pen.type = "Bayes")
+    # retries a refit that errors without end. The rest of the call goes on to occuPEN(), which
+    # hands it to optim(): `control`, which the package's fit sets for a design searched on a
+    # form (peek#85), reached nothing until #70.
+    a <- c(list(formula = formula, data = data, knownOcc = knownOcc, method = method, lambda = lambda,
+                pen.type = "Bayes"), list(...))
     if (!missing(starts)) a$starts <- starts
     m <- do.call(unmarked::occuPEN, a)
     # unmarked::vcov() inverts m@opt$hessian, and pk_diag_convergence() reads it.
