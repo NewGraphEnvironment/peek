@@ -124,3 +124,25 @@ to invert.
   design's last part arrives. Planted (a stop in `split`'s check, a 60 s sleep in every other
   part, 8 workers): the run ended 3 s in with `split`'s lines printed. Logs unchanged, serial
   against workers and against the logs before.
+
+## The enumeration that ends the review loop (2026-11-28, at the commit after dd1e69e)
+
+The mechanism round 3 named: a check assumed to fire where and when the main process prints.
+Its candidate set, taken by construction: every `stop()` and `quit()` call in
+`data-raw/recovery_run-penalised.R`, by R's parser (`getParseData()`, 23 calls), each with where
+it runs and when it fires against the work it reads:
+
+| calls | where | fires | holds |
+|---|---|---|---|
+| arguments (4), dirty tree, `git rev-parse`, designs named, rule's designs (8) | main, before any work | at start | yes |
+| `stop(e)` re-raised in the stand-in (1) | worker, one start's fit | caught by the package's fit for that start, counted `not_inverted` | yes (not a run stop) |
+| `survey_moves()` (2), lambda-0 identity, both call counts (3) | worker, in a part | the part returns the error; the main process stops at that receive | yes |
+| `stop_on()` (2) | main, at a receive | at once | yes |
+| `check_design()` (2), `design_done()` (1) | main, when a design's last part arrives | at once (round 3's fix) | yes |
+| the unpenalised run against `recovery.csv` (2: `no run of`, `does not reproduce`) | main, after every design | **read every design's ML part but fired only at the end** | no, fixed: `ml_reproduces()` now runs in `check_design()` as each design arrives; the end-of-run guard stays |
+| `only N of M designs` (1), short run's `quit()` (1) | main, after every design | at the end, which is when what they read is complete | yes |
+
+Shown: with `logged_reps` 8 in a scratch clone the run stopped 4 s in at `camera_weeks`
+("differs from research/recovery.csv"); with `full` forced on, `camera_weeks` at 2,000 surveys
+passed the per-design check and the run stopped only at the end-of-run `no run of` guard; with
+both guards bypassed, a full hessian and a full bootstrap run wrote all three CSVs.

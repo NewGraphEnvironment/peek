@@ -311,6 +311,47 @@ sensitivity_verdict <- function(s) {
   s
 }
 
+full <- is.null(only) && reps == logged_reps
+# Guard: the unpenalised run is the one research/recovery.csv records, on every column and
+# every flag share, as recovery_run.R writes them (rounded to 5 places).
+round_cols <- function(x, digits = 5) {
+  num <- vapply(x, is.double, logical(1))
+  x[num] <- lapply(x[num], round, digits)
+  x
+}
+read <- function(file) {
+  x <- utils::read.csv(file.path("research", file), check.names = FALSE, stringsAsFactors = FALSE)
+  x[x$model == model, , drop = FALSE]
+}
+same <- function(a, b) {
+  if (!identical(dim(a), dim(b)) || !identical(names(a), names(b))) return(FALSE)
+  all(vapply(names(a), function(k) {
+    x <- a[[k]]
+    y <- b[[k]]
+    if (is.numeric(x) && is.numeric(y)) all((is.na(x) & is.na(y)) | (!is.na(x) & !is.na(y) & abs(x - y) < 1e-9))
+    else identical(as.character(x), as.character(y))
+  }, logical(1)))
+}
+recorded <- read("recovery.csv")
+recorded_flags <- read("recovery_flags.csv")
+recorded_designs <- unique(recorded$design)
+# The same, for one design, run as soon as its unpenalised part is in (a full run only), so a run
+# that cannot reproduce the logged one (another machine, peek#35) stops then, not hours later.
+ml_rows <- function(name, r) {
+  now <- cbind(model = model, design = name, kind = r$kind, r$summary, errors = r$errors, reps = r$reps, seed = r$seed)
+  now$meets_bar <- get("recovery_meets_bar", ns)(now)
+  round_cols(now)
+}
+ml_reproduces <- function(name, r) {
+  if (!full || !name %in% recorded_designs) return(TRUE)
+  b <- recorded[recorded$design == name, , drop = FALSE]
+  bf <- recorded_flags[recorded_flags$design == name, , drop = FALSE]
+  a <- ml_rows(name, r)
+  af <- round_cols(cbind(model = model, design = name, r$flags))
+  rownames(a) <- rownames(b) <- rownames(af) <- rownames(bf) <- NULL
+  same(a[names(b)], b) && same(af[names(bf)], bf)
+}
+
 # A design is run in parts, each a task of its own: "ml", the unpenalised fit (with, for the
 # Hessian interval, the stand-in held to it at lambda 0 and peek#33's refits), and one part for
 # each penalty. Every part is on the same surveys: recovery_run() seeds itself, and no fit here
@@ -408,6 +449,11 @@ stop_on <- function(res) {
 # designs' order (`flush_designs()`), unless a check stops it, when they are printed at once.
 check_design <- function(name, got) {
   ml <- got[[1]]$value
+  if (!ml_reproduces(name, ml$ml)) {
+    stop(name, ": the unpenalised run differs from research/recovery.csv or recovery_flags.csv; on another machine ",
+         "than the logged run's, the third decimals of a design whose fits have no optimum differ with no change ",
+         "in the code (peek#35); nothing was written")
+  }
   out <- list(ml = ml$ml)
   drops <- skips <- integer()
   for (res in got[-1]) {
@@ -558,43 +604,14 @@ if (interval == "hessian") {
   }
 }
 
-full <- is.null(only) && reps == logged_reps
 if (!full) {
   cat("\na short run (designs or surveys differ from the logged run's): research/ is not",
       "compared and nothing is written\nfinished", stamp(), "\n")
   quit(save = "no", status = 0)
 }
 
-# Guard: the unpenalised run is the one research/recovery.csv records, on every column and
-# every flag share, as recovery_run.R writes them (rounded to 5 places).
-round_cols <- function(x, digits = 5) {
-  num <- vapply(x, is.double, logical(1))
-  x[num] <- lapply(x[num], round, digits)
-  x
-}
-read <- function(file) {
-  x <- utils::read.csv(file.path("research", file), check.names = FALSE, stringsAsFactors = FALSE)
-  x[x$model == model, , drop = FALSE]
-}
-same <- function(a, b) {
-  if (!identical(dim(a), dim(b)) || !identical(names(a), names(b))) return(FALSE)
-  all(vapply(names(a), function(k) {
-    x <- a[[k]]
-    y <- b[[k]]
-    if (is.numeric(x) && is.numeric(y)) all((is.na(x) & is.na(y)) | (!is.na(x) & !is.na(y) & abs(x - y) < 1e-9))
-    else identical(as.character(x), as.character(y))
-  }, logical(1)))
-}
-recorded <- read("recovery.csv")
-recorded_flags <- read("recovery_flags.csv")
-recorded_designs <- unique(recorded$design)
 if (length(absent <- setdiff(recorded_designs, names(runs)))) stop("no run of ", paste(absent, collapse = ", "))
-now <- do.call(rbind, lapply(recorded_designs, function(name) {
-  r <- runs[[name]]$ml
-  cbind(model = model, design = name, kind = r$kind, r$summary, errors = r$errors, reps = r$reps, seed = r$seed)
-}))
-now$meets_bar <- get("recovery_meets_bar", ns)(now)
-now <- round_cols(now)
+now <- do.call(rbind, lapply(recorded_designs, function(name) ml_rows(name, runs[[name]]$ml)))
 now_flags <- round_cols(do.call(rbind, lapply(recorded_designs, function(name) {
   cbind(model = model, design = name, runs[[name]]$ml$flags)
 })))
