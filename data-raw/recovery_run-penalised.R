@@ -126,6 +126,8 @@ make_designs <- function() {
   )
   if (!is.null(only)) {
     if (length(absent <- setdiff(only, names(designs)))) stop("no design ", paste(absent, collapse = ", "))
+    # a design's parts are found by its name, so a name given twice would run as one design of twice the parts
+    if (anyDuplicated(only)) stop("a design named twice: ", paste(unique(only[duplicated(only)]), collapse = ", "))
     designs <- designs[only]
   }
   designs

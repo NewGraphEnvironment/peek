@@ -137,7 +137,7 @@ what it reads:
 | line | function | reads | fires | holds |
 |---|---|---|---|---|
 | 50-53, 93, 96, 136 (7) | top level | arguments, `git status`, `git rev-parse`, the rule's design names | before any work | yes |
-| 128 (1) | `make_designs` | `only` | before any work (and identically on each worker) | yes |
+| 128, 130 (2) | `make_designs` | `only` (a name absent; a name given twice, added after round 5) | before any work (and identically on each worker) | yes |
 | 189 (1) | the stand-in (anonymous) | one start's bootstrap covariance | re-raised into the package's fit, which drops that start; counted `not_inverted` | yes (not a run stop) |
 | 242-243, 389, 399, 419 (5) | `survey_moves`, `design_part` | one part's own fits | in the part; the main process stops at that receive | yes |
 | 441, 444 (2) | `stop_on` | a received part | at that receive | yes |
@@ -149,6 +149,11 @@ what it reads:
 Errors with no literal `stop()` (checked by round 4): `pkgload::load_all()`, `makeCluster()` and
 the reads of `research/recovery.csv` and `recovery_flags.csv` fail before any work; a worker or socket
 that dies makes `recvOneResult()` error inside the `tryCatch`, whose `finally` kills the workers.
+Round 5 re-derived the set by parser (24 calls at `8c0b0c1`, every row's verdict true) and named two
+error sources with no literal `stop()` the paragraph left out: an error inside `assemble_design()`
+(outside `part_arrived()`'s `tryCatch`, so it stops without printing that design) and the code after
+the loop; both fire once everything they read is in. The one case found where `assemble_design()`
+errors, a design named twice in the `designs` argument, is now refused at the start (line 130).
 Outside every row: a part that never returns, which unmarked 1.5.2's `nonparboot()` does on a refit
 that errors every time; the case known to cause it, a fit that did not converge, is skipped.
 
