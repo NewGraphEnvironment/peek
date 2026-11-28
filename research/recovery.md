@@ -473,7 +473,7 @@ general problem is known to them: an open pull request there (2026-07) shows by 
 another start often reaches a better likelihood, and a helper for trying several starts is
 their chosen direction. The owner decided on 2026-11-16 to send nothing (peek#17).
 
-### The search on each design's form (#85)
+### The search on each design's form
 
 Until #85 `pk_fit_occupancy()` handed unmarked the columns of each design as written, and a
 covariate far from zero beside its square left the search short of the top, mostly with every
