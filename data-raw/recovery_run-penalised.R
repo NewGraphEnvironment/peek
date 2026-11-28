@@ -433,11 +433,11 @@ if (workers > 1) {
     printed <- 0L
     send <- function(node) {
       sent <<- sent + 1L
-      parallel:::sendCall(cl[[node]], run_design, list(todo[sent]), tag = sent) # nolint: undesirable_operator_linter.
+      parallel:::sendCall(cl[[node]], run_design, list(todo[sent]), tag = sent)
     }
     for (node in seq_len(min(length(cl), length(todo)))) send(node)
     for (k in seq_along(todo)) {
-      got <- parallel:::recvOneResult(cl) # nolint: undesirable_operator_linter.
+      got <- parallel:::recvOneResult(cl)
       out[[got$tag]] <- got$value
       if (failed(got$value)) {
         for (j in setdiff(seq_along(todo), seq_len(printed))) if (!is.null(out[[j]]) && j != got$tag) emit(out[[j]])
