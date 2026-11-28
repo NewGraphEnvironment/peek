@@ -2,8 +2,9 @@
 
 **Verified:** 2026-11-27 · **Issues:** #52 (this read); #12 built what it reads; #18 read the
 pattern it copies, in `research/bayesian_alignment.md`, the pattern file below; #95 and #98 are the
-rows that should change, #96 and #97 are the questions this read files, #99 is what its review
-found in a sentence of the article, and #38 is open beside them ·
+rows it said should change, which #93 changed, #96 and #97 are the questions this read files,
+#96 measured by #93 and #105 what it filed, #99 is what its review found in a sentence of the
+article, and #38 is open beside them ·
 **Produced by:** the code at this file's commit, read line by line; the logged run behind
 `research/recovery.md`'s section on this model; each passage found by a search of the two
 books' text by page (`cred::crd_pdf_ext_txt()` on each PDF) and then read on its printed page;
@@ -11,7 +12,8 @@ every quote, page and row held by `data-raw/bayesian_alignment_check.R`, and eac
 written to three or more decimals outside a code span held to a cell of the recovery CSVs or
 to an exception its entry names; and two fits made for this read, of surveys typed by hand,
 which "Limits of this read" gives ·
-**Status:** read complete; two rows should change (#95, #98).
+**Status:** read complete; the two rows it said should change were changed by #93 (#95, #98),
+and its rows were read again then.
 
 The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking) and Gelman et
 al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones, and each quote
@@ -48,11 +50,12 @@ probability is shared by every site, which is complete pooling, with nothing poo
 abundance. And a missing catch is refused, where the pattern's fits take a visit that was not
 made.
 
-**What should change.** Two rows, each a check's row that says something it has not read. The
-`optimiser` check passes on every removal fit, because the fit writes the code that check
-reads (`optimiser_code_fixed`, #95). And at two passes the goodness-of-fit row of a fit whose
-check is asked for says the fit matches the catch exactly, also where the catch rose and it
-does not (`gof_reason_two_passes`, #98).
+**What should change.** Nothing now. This read named two rows, each a check's row that said
+something it had not read, and #93 changed both: the `optimiser` row passed on every removal fit,
+because the fit wrote the code that check reads, and is now not run, saying why
+(`optimiser_not_run`, #95); and at two passes the goodness-of-fit row said the fit matched the
+catch exactly also where the catch rose and it did not, and now reads the catch first
+(`gof_reason_two_passes`, #98).
 
 **What this is not.** A refit of anything, or a second read of the choices made in code every
 model shares: the interval for a probability, the boundary and convergence checks, the
@@ -118,10 +121,11 @@ capture and a recapture (BDA3 ch. 8, p. 233).
 *Where it stands.* The model sits at both ends at once, and that **differs by design**
 (`shared_p`). Capture probability is pooled completely: every site and pass has one p, which
 is what lets a site whose own catch did not fall be read at all. Abundance is not pooled: each
-site's is computed from its own catch, with no distribution across sites. The cost of the first is measured only
-through the goodness-of-fit check, which rejects 0.180 of surveys whose sites have two capture
-probabilities; no recovery design has such sites, so what abundance does there is not known
-(#96).
+site's is computed from its own catch, with no distribution across sites. The cost of the first is measured by
+a hard design with two capture probabilities among its sites, 0.7 at half and 0.3 at the other
+(#96): abundance averages 28.9 fish where the truth is 40 at the sites at 0.3, and 42.8 at those
+at 0.7, with no check the recovery fits run failing; the goodness-of-fit check rejects 0.180 of
+such surveys.
 
 ### Is abundance's interval a fair summary? (BDA3 ch. 4)
 
@@ -163,11 +167,10 @@ toward the lower edge of its interval, the fit keeps the value and reports no st
 and no interval for p or for any abundance, and `catch_declines` and the boundary check fail.
 On the design with two passes and a p of 0.2 that is 0.130 of fits, and the same share of its
 fits fails `hessian`. That check does not fail on every such fit: a survey of 50 sites that
-each caught 20, 25 and 30 passes it. One row **should change** (`optimiser_code_fixed`, #95).
-The `optimiser` check reads a code the fit writes as 0, since the search returns none, so it
-passes on every fit, those 0.130 among them, and on the survey of 50 sites above all three
-convergence rows pass. peek's rule is that a check not run is a row that
-says so.
+each caught 20, 25 and 30 passes it. The `optimiser` check has nothing to read, since the
+search returns no convergence code, so since #95 its row is not run and says why, as peek's rule
+has a check not run say so (`optimiser_not_run`); until then the fit wrote a code of 0 and the
+row passed on every fit, those 0.130 among them.
 
 ### Can the check see what breaks the model? (BDA3 ch. 6)
 
@@ -180,13 +183,15 @@ substitutes a point estimate for the parameter.
 one, the catch on each pass summed over the sites against what the fit expects. Where the
 likelihood has a maximum inside 0 and 1 the fit reproduces the mean pass on which fish were
 caught, so with two passes it then matches the catch on each pass and nothing is left to
-compare. Not running the check at two passes is **aligned** with the page (`gof_not_run`). The
-reason its row gives, where the check is asked for, is not always true, and that row **should
-change** (`gof_reason_two_passes`, #98): where the catch rose the fit expects the same catch
-on each pass, and the row still says the fit is exact. With three passes one comparison is left. It holds its level, rejecting 0.045
+compare. Not running the check at two passes is **aligned** with the page (`gof_not_run`), and
+so is the reason its row gives (`gof_reason_two_passes`): since #98 the catch is read first, so
+a fit whose catch did not fall is told so at any number of passes, and only a two-pass fit
+whose catch fell is told the model fits the catch on each pass exactly, which it does. With
+three passes one comparison is left. It holds its level, rejecting 0.045
 of surveys where the model holds, and seldom sees either way the model breaks: 0.115 where p
 falls by pass, 0.180 where it differs among sites. Summed over sites, the statistic cannot tell
-sites apart, and a measure for that aspect would keep them apart (#96). The simulation is from
+sites apart, and a measure for that aspect would keep them apart: by the rule #96 fixed before
+its run, one is worth having (#105). The simulation is from
 the fitted values, the abundance rounded to whole fish, which **differs by design** as the
 pattern's does (`gof_simulate_plugin`).
 
@@ -236,7 +241,7 @@ page; `differs by design` names where the decision is recorded.
 | `log_scale` | `R/pk_fit_removal.R:154` | The logs of p, of its complement and of the chance of being caught on some pass are each taken from the logit directly, so a p near 0 or 1 stays finite (BDA3 ch. 10, p. 261). | aligned |
 | `one_start` | `R/pk_fit_removal.R:185` | One parameter, searched over the logit of p from -20 to 20 by `stats::optimize()`, which takes an interval and no start, to a tolerance of `1e-10`; its one answer is kept. The likelihood has at most one maximum, so the case the book runs several starts for does not arise (BDA3 ch. 13, p. 311), and any numerical method is the book's (BDA3 ch. 13, p. 312). The bounds are the fit's own. `research/recovery.md` has what a search by gradient from one start did on the floor design. | aligned |
 | `hessian_from_score` | `R/pk_fit_removal.R:187` | The curvature at the estimate is `stats::optimHess()`'s, differenced from a score that is written out, and the variance of the logit of p is its inverse where it is finite and positive; otherwise the fit has no standard error. Derivatives written out or differenced are both the book's (BDA3 ch. 13, p. 312), and the curvature at the mode is where a standard error comes from (BDA3 ch. 4, p. 84). | aligned |
-| `optimiser_code_fixed` | `R/pk_fit_removal.R:234` | The fit writes its convergence code as 0, since `stats::optimize()` returns none, and the `optimiser` check the pattern's row `optimiser_code` reads passes on a code of 0. The search's warnings are kept and shown in the row's note. So the row passes on every removal fit: in the logged run on none of the fits of any design does it fail, where on 0.130 of the two-pass design's the catch did not fall and the likelihood has no maximum inside the interval searched. A check not run is a row that says so, by peek's own rule. Issue #95. | should change |
+| `optimiser_not_run` | `R/pk_fit_removal.R:239` | `stats::optimize()` returns no convergence code, so the fit names the `optimiser` check as one it cannot answer, with that reason, and the row is not run: a check not run is a row that says so, by peek's own rule, and neither book treats a convergence code (the pattern's row `optimiser_code`). The search's warnings are kept and follow the reason in the row's note. Until #95 the fit wrote a code of 0 and the row passed on every fit, where on 0.130 of the two-pass design's the catch did not fall and the likelihood has no maximum inside the interval searched. | outside the books |
 | `abundance_from_p` | `R/pk_fit_removal.R:200` | Abundance at a site is its total catch over the chance that a fish is caught on some pass: the catch plus the fish missed. A quantity of the units in hand, computed in a second step from the fitted parameter (BDA3 ch. 8, p. 201), and the more robust of the two kinds where most of what could be observed was (BDA3 ch. 8, p. 202). | aligned |
 | `abundance_se` | `R/pk_fit_removal.R:207` | Its variance has two parts: the fish missed given the catch, and the uncertainty in p carried to the chance of being caught by the delta method, which the book names for an estimand computed from fitted values (BDA3 ch. 4, p. 99). | aligned |
 | `abundance_interval` | `R/pk_fit_removal.R:213` | The log of the fish missed is taken as normal, with a spread from Chao (1987), and the ends are carried back and widened to whole fish, so the interval never falls below the catch and can hold a site where every fish was caught. The approximation on a scale the quantity ranges over freely (BDA3 ch. 4, p. 84), where on its own scale a positive quantity is given negative values (BDA3 ch. 4, p. 91). Coverage 0.966, 1.000 and 0.973 on the standard designs: at least its level, as a confidence region is defined (BDA3 ch. 4, p. 92), and more than it at four passes. Decided by question: owner, 2026-11-21, #12. | aligned |
@@ -245,14 +250,14 @@ page; `differs by design` names where the decision is recorded.
 | `sample_checks` | `R/pk_fit_removal.R:262` | `sites_with_catch` must be at least 1, and `catch_declines` passes where the mean pass of capture, over every site, is below the middle pass; its note counts the sites that caught as many on the last pass as on the first, and the sites that caught none. With no catch nothing is in the likelihood, which is then equal for every p (BDA3 ch. 4, p. 89). The check reads the pooled catch, so a site whose catch rose is fitted with the p the others show. | aligned |
 | `passes_needed` | `R/pk_fit_removal.R:124` | A survey of one pass is refused: one catch a site cannot separate how many fish there were from how likely one was to be caught, a likelihood equal over a range of values (BDA3 ch. 4, p. 89). Rethinking says the same of pelts trapped from a population of hares: nothing better than a relative estimate can be had unless the chance of trapping is known (Rethinking ch. 16, p. 546). The simulator draws a survey of one pass all the same. | aligned |
 | `whole_fish` | `R/pk_fit_removal.R:128` | A catch must be a whole number, 0 or more, to within `1e-8`, and is rounded to one; a survey of one site is taken, where the fit is the estimator for a single site that the help page names. | no bearing |
-| `gof_statistic` | `R/pk_fit_removal.R:274` | One statistic: a chi-square of the catch on each pass, summed over the sites, against the total catch shared among the passes as the fit expects. Where the likelihood has a maximum inside 0 and 1 the fit reproduces the mean pass of capture, and a quantity the fit reproduces is no test of the model (BDA3 ch. 6, p. 146), so one comparison is left at three passes and none at two. It rejects 0.045 of surveys where the model holds, 0.115 where p falls by pass and 0.180 where p differs among sites, which a statistic summed over sites cannot tell apart. Whether a second statistic is wanted is #96. | differs |
+| `gof_statistic` | `R/pk_fit_removal.R:274` | One statistic: a chi-square of the catch on each pass, summed over the sites, against the total catch shared among the passes as the fit expects. Where the likelihood has a maximum inside 0 and 1 the fit reproduces the mean pass of capture, and a quantity the fit reproduces is no test of the model (BDA3 ch. 6, p. 146), so one comparison is left at three passes and none at two. It rejects 0.045 of surveys where the model holds, 0.115 where p falls by pass and 0.180 where p differs among sites, which a statistic summed over sites cannot tell apart. By the rule #96 fixed before its run, a second statistic that keeps the sites apart is worth having: on the hard design whose sites have capture probabilities of 0.7 and 0.3, abundance at the sites at 0.3 is 27.8% low, and no other check sees it (#105). | differs |
 | `gof_not_run` | `R/pk_fit_removal.R:290` | The check is not run with two passes, nor at more where the catch did not fall or a fitted abundance is beyond the whole numbers a survey can be drawn with. At two passes a fit whose likelihood has a maximum inside 0 and 1 matches the catch on each pass, and not running a statistic the fit reproduces is the book's point (BDA3 ch. 6, p. 146). A two-pass survey then has no check of the model at all. | aligned |
-| `gof_reason_two_passes` | `R/pk_fit_removal.R:289` | The row of a check not run gives its reason, and the number of passes is tested first, so every two-pass fit whose check is asked for, with `nsim` above 0, is told that the model fits the catch on each pass exactly. That is untrue of a survey whose catch rose: 50 sites that each caught 4 and then 6 caught 200 and 300, the fit expects 250 and 250, and the row says the fit is exact. The reason that is true there, that the catch did not fall, is one no two-pass fit is given. Issue #98. | should change |
+| `gof_reason_two_passes` | `R/pk_fit_removal.R:297` | The row of a check not run gives its reason, and since #98 the catch is read before the passes: a fit whose catch did not fall is told so at any number of passes, and a two-pass fit is told the model fits the catch on each pass exactly only where the catch fell, where a statistic the fit reproduces is no test (BDA3 ch. 6, p. 146). Until #98 the passes were read first, and 50 sites that each caught 4 and then 6 were told the fit was exact where it expected 250 and 250 against 200 and 300. | aligned |
 | `gof_simulate_plugin` | `R/pk_fit_removal.R:303` | Surveys are simulated from one set of fitted values, the abundance at each site rounded to whole fish and the fitted p, 199 of them by default, each drawing its sites' totals anew where the likelihood conditions on them, where the classical test substitutes a point estimate and a predictive check averages over what the parameters might be (BDA3 ch. 6, p. 146). Follows from maximum likelihood: owner, 2026-11-16, #18. | differs by design |
 | `aic` | `R/pk_fit_removal.R:232` | AIC is on every fit and nothing compares two fits. It is minus twice the log-likelihood of the catches given each site's total, the likelihood that was maximised, plus twice its one parameter: the book's definition for a point estimate (BDA3 ch. 7, p. 172), with Rethinking's three conditions for trusting it (Rethinking ch. 7, p. 219). The abundances are not counted, being computed and not fitted, so it compares only with another model of the catches given the totals. | aligned |
 | `missing_visit` | `R/pk_fit_removal.R:125` | A missing catch is refused: every site needs a catch, 0 included, for every pass, where the pattern's fits leave out a visit that was not made, which is sound when whether it was made does not depend on what it would have shown (BDA3 ch. 18, p. 450). So sites with different numbers of passes cannot be fitted together, and every design and scenario has fixed passes, none stopping on what earlier passes caught. Whether to take such a survey is #97. | differs |
 | `visits_independent` | `R/pk_fit_removal.R:10` | One capture probability for every site and pass, and the fish at each site closed to coming and going during the passes: the model's assumptions, stated in the documentation. Neither book has a removal model. | outside the books |
-| `shared_p` | `R/pk_fit_removal.R:141` | The design of p is one column of ones, and the fit takes no formula: one p for every site, which is complete pooling (Rethinking ch. 13, p. 408), beside an abundance for each site with nothing pooled, the two ends the book says one is not forced to choose between (BDA3 ch. 5, p. 115). BDA3 sets a count of unknown size as an exercise, with an approach that gives the size a distribution (BDA3 ch. 3, p. 80), and asks for the fish in a pond in another (BDA3 ch. 8, p. 233). Decided at #12's gate: owner, 2026-11-21. What it costs where p differs among sites is not measured (#96). | differs by design |
+| `shared_p` | `R/pk_fit_removal.R:141` | The design of p is one column of ones, and the fit takes no formula: one p for every site, which is complete pooling (Rethinking ch. 13, p. 408), beside an abundance for each site with nothing pooled, the two ends the book says one is not forced to choose between (BDA3 ch. 5, p. 115). BDA3 sets a count of unknown size as an exercise, with an approach that gives the size a distribution (BDA3 ch. 3, p. 80), and asks for the fish in a pond in another (BDA3 ch. 8, p. 233). Decided at #12's gate: owner, 2026-11-21. What it costs where p differs among sites is measured by the hard design `p_differs` (#96): abundance 27.8% low at the sites where p is 0.3 and 7.0% high where it is 0.7, with no check the recovery fits run failing. | differs by design |
 | `sim_truth` | `R/pk_sim_removal.R:76` | A simulated survey carries the fish each site held and the p of each pass, and is drawn as the model says: each pass catches from the fish the passes before it left. p may be given pass by pass, the way the hard design breaks the model. Dummy data from a known model (Rethinking ch. 3, p. 61). | aligned |
 | `standard_rule` | `R/recovery-removal.R:18` | A design is standard with at least 30 sites, an expected catch a site of at least 30 fish, 3 or 4 passes, and one p from 0.4 to 0.7. Written before any result of this code; the catch floor is from a paper's restatement of another, which was not read, and the 30 sites are peek's own. Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and the three standard designs meet the bar. The rule is held at those three and not across its range. | aligned |
 | `recovery_gof_off` | `R/recovery-removal.R:49` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
@@ -260,7 +265,7 @@ page; `differs by design` names where the decision is recorded.
 | `recovery_false_alarm` | `tests/testthat/test-recovery-removal.R:93` | On a standard design at most 0.05 of fits may fail one of the checks that run, six of the seven a fit has, the goodness-of-fit check being off: the checks' own operating characteristic, measured (BDA3 ch. 4, p. 91). | aligned |
 | `hard_case_measured` | `tests/testthat/test-recovery-removal.R:130` | A hard case asserts the direction and rough size it was measured to have. Its limits were set from the first run, so they guard against change and are not a bar. | no bearing |
 | `estimand_parameter` | `R/recovery-removal.R:57` | The truth an abundance is held to is the fish its own site held in that survey, and p's the value the survey was drawn from, the mean over passes where it falls (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). A count is held to a bar of its own, the pattern's row `bar_count`. | aligned |
-| `heterogeneity_case` | `R/recovery-removal.R:84` | The goodness-of-fit check's power is measured on three scenarios, each of 200 surveys with 99 simulated: its operating characteristic (BDA3 ch. 4, p. 91). The one with two capture probabilities among the sites binds two simulated surveys, since the simulator takes p by pass and not by site, and is the only place such sites are simulated. | aligned |
+| `heterogeneity_case` | `R/recovery-removal.R:84` | The goodness-of-fit check's power is measured on three scenarios, each of 200 surveys with 99 simulated: its operating characteristic (BDA3 ch. 4, p. 91). The one with two capture probabilities among the sites binds two simulated surveys, since the simulator takes p by pass and not by site; the hard design `p_differs` simulates its sites from the same facts the same way. | aligned |
 | `falling_p_case` | `R/recovery-removal.R:70` | Capture that falls by pass, 0.6 then 0.45 then 0.3: p is read as 0.680 and abundance low, with intervals holding the truth at 0.586 of sites, and none of the checks the recovery fits run flags it. Found by simulating the design (Rethinking ch. 3, p. 61); a pass is not a statement that an estimate is sound. | aligned |
 | `two_pass_case` | `R/recovery-removal.R:69` | Two passes at a p of 0.2 with 10 fish a site: the catch did not fall in 0.130 of surveys, which put abundance without bound and dominate the design's mean. Every fit counts in the bar, and the fits with no failed check are reported beside it, where abundance runs +4.474 fish high: selecting on a check selects on the estimate (Rethinking ch. 6, p. 161). | aligned |
 | `varied_n_case` | `R/recovery-removal.R:68` | A standard design draws each site's fish from a Poisson distribution, and each abundance is held to its own site's draw. The fit has no distribution for abundance, so this measures it where sites differ (Rethinking ch. 3, p. 61). | aligned |
@@ -268,14 +273,9 @@ page; `differs by design` names where the decision is recorded.
 
 ## What should change
 
-Two rows. Each is an issue, so it is planned and reviewed on its own.
-
-- `optimiser_code_fixed`: the `optimiser` row passes on every removal fit without reading
-  anything. Whether it is reported as not run, reads what the search can show, or stays with
-  the help page saying so is the owner's (#95).
-- `gof_reason_two_passes`: at two passes the goodness-of-fit row of a fit whose check is asked
-  for says the fit is exact, also where the catch rose and it is not. Test the catch before
-  the passes (#98).
+Nothing now. The two rows this read named were changed by #93: the optimiser's (#95, the owner
+chose a row not run, with its reason) and the goodness-of-fit row's reason at two passes (#98,
+the catch read before the passes).
 
 ## Limits of this read
 
