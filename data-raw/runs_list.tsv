@@ -10,3 +10,5 @@ smoothing	data-raw/overlap_smoothing.R	overlap_smoothing	overlap_smoothing_bias	
 interval	data-raw/overlap_interval.R	overlap_interval	overlap_interval_coverage	interval_overlap		recovery_interval.csv
 range	data-raw/richness_range.R	richness_range	richness_range_floor	range_richness		recovery_range.csv recovery_range_theirs.csv
 starts	data-raw/multiscale_starts.R	multiscale_starts	multiscale_starts_scan			
+pen	data-raw/recovery_run-penalised.R --workers=4	recovery_run	recovery_run-penalised_occupancy			recovery_penalised.csv recovery_sensitivity.csv
+penboot	data-raw/recovery_run-penalised.R --workers=14 2000 bootstrap 100	recovery_run	recovery_run-penalised_occupancy_bootstrap			recovery_penalised_bootstrap.csv

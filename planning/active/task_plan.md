@@ -54,28 +54,28 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
       columns (no form): there the same rescaling moves the fit by more than that tolerance, so
       the test can see a dependence on units. Check that testthat's `.package` mocking floor
       (>= 3.2.0) is met in DESCRIPTION.
-- [ ] Add a mutation row to `data-raw/recovery_mutate.R` (`design_search()` returning the design
+- [x] Add a mutation row to `data-raw/recovery_mutate.R` (`design_search()` returning the design
       as written) that names the new test, and run it by id.
 
 ## Phase 2: the script measures #33 and writes #31
 
-- [ ] #33: in the lambda-0 loop, which already fits each survey, also refit at sd 2.5
+- [x] #33: in the lambda-0 loop, which already fits each survey, also refit at sd 2.5
       (`sensitivity_sd`, citing the gate). Record per survey and quantity the ML estimate, the
       penalised estimate and truth, and whether the ML fit failed a boundary row. Then compute the
       per-design summary and the verdict, by a rule function written in the script, with margins.
       This costs one extra fit per survey. Show the rule red by hand on planted summaries: a
       standard design at 3% flagged, and a `small` with a ratio of 1.5.
-- [ ] Write `research/recovery_sensitivity.csv` only from a full hessian run.
-- [ ] #31: count each bootstrap covariance whose `solve()` fails. That case drops a start
+- [x] Write `research/recovery_sensitivity.csv` only from a full hessian run.
+- [x] #31: count each bootstrap covariance whose `solve()` fails. That case drops a start
       silently, so the count is printed and stored as a column. A full bootstrap run (every
       design, 2,000 surveys, unpenalised fits reproducing `recovery.csv`) writes
       `research/recovery_penalised_bootstrap.csv`.
-- [ ] `--workers=N`: designs on PSOCK workers, each running `pkgload::load_all()` and reading
+- [x] `--workers=N`: designs on PSOCK workers, each running `pkgload::load_all()` and reading
       `R_PARALLEL_PORT`. Each worker returns its design's results and stand-in call counts.
       Show that a short run with workers gives the same rows and log lines as a serial one.
-- [ ] Add `pen` and `penboot` rows to `data-raw/runs_list.tsv` (logs under `recovery_run/`, csv
+- [x] Add `pen` and `penboot` rows to `data-raw/runs_list.tsv` (logs under `recovery_run/`, csv
       columns as above), and run `data-raw/runs_collect-check.sh`.
-- [ ] Short runs on m1 of both modes on two designs, to check the paths end to end.
+- [x] Short runs on m1 of both modes on two designs, to check the paths end to end.
 
 ## Phase 3: review, then the logged runs on the M4 Max
 

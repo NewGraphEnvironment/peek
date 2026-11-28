@@ -7,32 +7,46 @@
 # under a Normal(0, sd) prior on each, with lambda = 1 / sd^2. It is run through the package's
 # own fit, pk_fit_occupancy(), by standing a wrapper in for unmarked::occu() there, so the
 # designs' surveys, the quantities held to account, predict() and every check are the package's
-# own and nothing is built twice. occuPEN computes no Hessian, so the wrapper supplies the
-# interval: with `interval = "hessian"`, the inverse Hessian of occuPEN's own objective, which
-# carries the penalty (the normal approximation at the penalised mode); with
-# `interval = "bootstrap"`, unmarked's nonparametric bootstrap (nonparboot()).
+# own and nothing is built twice. So a design the fit searches on a form (`design_search()`,
+# peek#85) is penalised on the form's coefficients (owner, 2026-11-28, peek#70). occuPEN
+# computes no Hessian, so the wrapper supplies the interval: with `interval = "hessian"`, the
+# inverse Hessian of occuPEN's own objective, which carries the penalty (the normal
+# approximation at the penalised mode); with `interval = "bootstrap"`, unmarked's
+# nonparametric bootstrap (nonparboot(), peek#31).
+#
+# A hessian run also measures, survey by survey, how far a penalised refit at one scale moves
+# each probability the design holds to account from the package's fit (peek#33), and reads the
+# result against a rule fixed before the run (`sensitivity`, below).
 #
 # Usage, from the package root, with the code committed:
-#   Rscript data-raw/recovery_run-penalised.R [reps] [interval] [resamples] [designs] 2>&1 |
+#   Rscript data-raw/recovery_run-penalised.R [--workers=N] [reps] [interval] [resamples] [designs] 2>&1 |
 #     tee data-raw/logs/recovery_run/<yyyymmdd>_recovery_run-penalised_occupancy.txt
+#   --workers N designs at once, each on a socket worker of its own; default 1, one after
+#             another. Each design's fits draw the same numbers either way, and its lines are
+#             printed in the design's order when it is done.
 #   reps      surveys a design, default 2000, the count research/recovery.csv was logged at
 #   interval  "hessian" (default) or "bootstrap"
 #   resamples bootstrap resamples a fit, default 100; read only with "bootstrap"
 #   designs   comma-separated names, default every design
 #
-# Writes research/recovery_penalised.csv only from a full run: every design, 2,000 surveys
-# each, the "hessian" interval, and an unpenalised run that reproduces research/recovery.csv on
-# every design that file holds. Any other run prints and writes nothing.
+# Writes only from a full run: every design, 2,000 surveys each, and an unpenalised run that
+# reproduces research/recovery.csv on every design that file holds. A full hessian run writes
+# research/recovery_penalised.csv and research/recovery_sensitivity.csv, a full bootstrap run
+# research/recovery_penalised_bootstrap.csv. Any other run prints and writes nothing.
 #
 # It loads the source tree, not the installed package, and refuses to run with uncommitted or
 # untracked changes under R/ or data/, to DESCRIPTION, NAMESPACE or this script, or to the two
 # files of the logged run it is held to, so the commit it records is the code that ran.
 
 args <- commandArgs(trailingOnly = TRUE)
+flag <- grepl("^--workers=", args)
+workers <- if (any(flag)) suppressWarnings(as.integer(sub("^--workers=", "", args[flag][sum(flag)]))) else 1L
+args <- args[!flag]
 reps <- if (length(args) >= 1) as.integer(args[[1]]) else 2000L
 interval <- if (length(args) >= 2) args[[2]] else "hessian"
 resamples <- if (length(args) >= 3) as.integer(args[[3]]) else 100L
 only <- if (length(args) >= 4) strsplit(args[[4]], ",", fixed = TRUE)[[1]] else NULL
+if (is.na(workers) || workers < 1) stop("--workers must be a positive whole number")
 if (is.na(reps) || reps < 1) stop("reps must be a positive whole number")
 if (!interval %in% c("hessian", "bootstrap")) stop("interval must be \"hessian\" or \"bootstrap\"")
 if (is.na(resamples) || resamples < 2) stop("resamples must be a whole number of at least 2")
@@ -52,6 +66,20 @@ penalties <- data.frame(
   )
 )
 penalties$lambda <- 1 / penalties$prior_sd^2
+
+# peek#33's measurement and the rule it is read against, fixed before any result (owner,
+# 2026-11-28, peek#70's gate). A survey's move is the largest difference, on the probability
+# scale, between the package's fit and a penalised refit at `prior_sd`, over the probabilities
+# the design holds to account. A survey is flagged when its move is above `cut`, the bar's own
+# number; `also` are reported and decide nothing. The check adds signal only if (a) every
+# standard design flags at most `standard_most` of its surveys, and (b) on a design of `hard`,
+# at least `free_least` of the surveys the boundary check does not flag are flagged, and their
+# mean absolute error in psi is at least `ratio_least` times that of the surveys it does not
+# flag. Each part is stored with its margin in Monte Carlo standard errors.
+sensitivity <- list(
+  prior_sd = 2.5, cut = 0.02, also = c(0.01, 0.05),
+  standard_most = 0.02, hard = c("small", "rare"), free_least = 0.05, ratio_least = 2
+)
 
 # What the run's numbers depend on: the package's code and this script, and the two files the
 # unpenalised run is held to before anything is written.
@@ -87,18 +115,30 @@ low_p_at <- function(psi) {
     }
   )
 }
-designs <- c(
-  get("recovery_designs", ns)(model),
-  list(low_p_psi_0.2 = low_p_at(0.2), low_p_psi_0.8 = low_p_at(0.8))
-)
-if (!is.null(only)) {
-  if (length(absent <- setdiff(only, names(designs)))) stop("no design ", paste(absent, collapse = ", "))
-  designs <- designs[only]
+# The designs, built where they are fitted: here, and on each worker.
+make_designs <- function() {
+  designs <- c(
+    get("recovery_designs", asNamespace("peek"))(model),
+    list(low_p_psi_0.2 = low_p_at(0.2), low_p_psi_0.8 = low_p_at(0.8))
+  )
+  if (!is.null(only)) {
+    if (length(absent <- setdiff(only, names(designs)))) stop("no design ", paste(absent, collapse = ", "))
+    designs <- designs[only]
+  }
+  designs
+}
+designs <- make_designs()
+if (!is.null(sensitivity$hard) && interval == "hessian" && is.null(only) &&
+      length(absent <- setdiff(sensitivity$hard, names(designs)))) {
+  stop("the rule names ", paste(absent, collapse = ", "), ", which no design is called")
 }
 
 # The stand-in for unmarked::occu(): the same call, penalised. `calls` counts it, so a run
-# whose fits never reached it cannot pass as penalised.
+# whose fits never reached it cannot pass as penalised. `dropped` counts the bootstrap
+# covariances solve() could not invert: the package's fit then drops that start's fit and keeps
+# the other with no record (peek#31).
 calls <- 0L
+dropped <- 0L
 penalised_occu <- function(lambda) {
   force(lambda)
   # occu()'s own argument names, so the package's call reaches it unchanged; `se` is occu()'s
@@ -129,7 +169,10 @@ penalised_occu <- function(lambda) {
       old <- get(".Random.seed", envir = globalenv())
       on.exit(assign(".Random.seed", old, envir = globalenv()), add = TRUE) # nolint: object_name_linter.
       m <- unmarked::nonparboot(m, B = resamples)
-      m@opt$hessian <- solve(m@covMatBS)
+      m@opt$hessian <- tryCatch(solve(m@covMatBS), error = function(e) {
+        dropped <<- dropped + 1L
+        stop(e)
+      })
     }
     m
   }
@@ -139,11 +182,18 @@ with_penalty <- function(lambda, expr) {
 }
 
 cat("recovery_run-penalised", model, "\nstarted", stamp(), "\ncommit", commit, "\nreps", reps, "seed", seed,
-    "interval", interval, if (interval == "bootstrap") paste("resamples", resamples), "\n")
+    "interval", interval, if (interval == "bootstrap") paste("resamples", resamples), "workers", workers, "\n")
 cat(R.version.string, "\n")
 for (p in c("peek", "unmarked")) cat(p, as.character(utils::packageVersion(p)), "\n")
 cat("penalties (lambda = 1 / prior_sd^2):\n")
 print(penalties[c("prior_sd", "lambda", "source")], row.names = FALSE)
+if (interval == "hessian") {
+  cat("sensitivity (peek#33): refit at sd", sensitivity$prior_sd, "; flagged above", sensitivity$cut,
+      "on the probability scale; adds signal if every standard design flags at most", sensitivity$standard_most,
+      "and on", paste(sensitivity$hard, collapse = " or "), "at least", sensitivity$free_least,
+      "of the surveys the boundary check does not flag are flagged, with a mean absolute error in psi at least",
+      sensitivity$ratio_least, "times the rest's\n")
+}
 # The machine: near the boundary, the sign of a Hessian eigenvalue close to zero can differ
 # between platforms (R/recovery.R), and a fit with no optimum stops where the search does
 # (`split`, peek#35), so a hard design's flags are a fact about this one.
@@ -169,22 +219,99 @@ timed <- function(expr) {
   list(value = value, secs = as.numeric(difftime(Sys.time(), t0, units = "secs")))
 }
 
+# One survey's quantities under the package's fit and the penalised refit, and whether the
+# package's fit failed a boundary row (peek#33).
+survey_moves <- function(d, sim, f0, f2, r) {
+  t0 <- d$targets(f0, sim)
+  t2 <- d$targets(f2, sim)
+  if (!identical(t0$parameter, t2$parameter)) stop("the refit's quantities are not the fit's")
+  if ("scale" %in% names(t0) && any(t0$scale != "probability")) stop("a quantity not on the probability scale")
+  diag <- f0$diagnostics
+  boundary <- any(diag$check == "boundary" & !is.na(diag$pass) & !diag$pass)
+  data.frame(survey = r, parameter = t0$parameter, truth = t0$truth, ml = t0$estimate, pen = t2$estimate,
+             boundary = boundary)
+}
+
+# A design's moves, summarised survey by survey. The share flagged among the surveys the
+# boundary check does not flag is `share_free`; `mae_flagged` and `mae_rest` are the mean
+# absolute error of the package's psi among those surveys, flagged and not, and `ratio` their
+# ratio, with its standard error by the delta method (the two groups are independent).
+sensitivity_summary <- function(x, name, kind, errors) {
+  move <- as.vector(tapply(abs(x$pen - x$ml), x$survey, max))
+  boundary <- as.vector(tapply(x$boundary, x$survey, any))
+  n <- length(move)
+  flagged <- move > sensitivity$cut
+  share <- function(f) mean(f)
+  se <- function(f) sqrt(mean(f) * (1 - mean(f)) / length(f))
+  free <- !boundary
+  q <- stats::quantile(move, c(0.5, 0.9, 0.99), names = FALSE)
+  out <- data.frame(
+    model = model, design = name, kind = kind, prior_sd = sensitivity$prior_sd, cut = sensitivity$cut,
+    surveys = n, errors = errors, move_median = q[1], move_q90 = q[2], move_q99 = q[3], move_max = max(move),
+    share = share(flagged), share_mcse = se(flagged),
+    share_low = share(move > sensitivity$also[1]), share_high = share(move > sensitivity$also[2]),
+    boundary = share(boundary), surveys_free = sum(free),
+    share_free = if (any(free)) share(flagged[free]) else NA_real_,
+    share_free_mcse = if (any(free)) se(flagged[free]) else NA_real_,
+    mae_flagged = NA_real_, mae_rest = NA_real_, ratio = NA_real_, ratio_se = NA_real_
+  )
+  psi <- x[x$parameter == "psi", , drop = FALSE]
+  if (nrow(psi) == n && identical(psi$survey, sort(unique(x$survey)))) {
+    err <- abs(psi$ml - psi$truth)
+    a <- err[free & flagged]
+    b <- err[free & !flagged]
+    if (length(a) >= 2 && length(b) >= 2 && mean(b) > 0) {
+      out$mae_flagged <- mean(a)
+      out$mae_rest <- mean(b)
+      out$ratio <- mean(a) / mean(b)
+      out$ratio_se <- out$ratio * sqrt(stats::var(a) / length(a) / mean(a)^2 + stats::var(b) / length(b) / mean(b)^2)
+    } else {
+      out$mae_flagged <- if (length(a)) mean(a) else NA_real_
+      out$mae_rest <- if (length(b)) mean(b) else NA_real_
+    }
+  }
+  out
+}
+
+# The rule, read on every design's summary: a part's margin is its distance from its line in
+# Monte Carlo standard errors, positive on the side that holds.
+sensitivity_verdict <- function(s) {
+  margin <- function(value, line, se, above) (if (above) value - line else line - value) / se
+  s$rule <- ifelse(s$kind == "standard", "a", ifelse(s$design %in% sensitivity$hard, "b", ""))
+  s$holds_a <- ifelse(s$rule == "a", s$share <= sensitivity$standard_most, NA)
+  s$margin_a <- ifelse(s$rule == "a", margin(s$share, sensitivity$standard_most, s$share_mcse, FALSE), NA_real_)
+  b <- s$rule == "b"
+  s$holds_b_share <- ifelse(b, !is.na(s$share_free) & s$share_free >= sensitivity$free_least, NA)
+  s$margin_b_share <- ifelse(b, margin(s$share_free, sensitivity$free_least, s$share_free_mcse, TRUE), NA_real_)
+  s$holds_b_ratio <- ifelse(b, !is.na(s$ratio) & s$ratio >= sensitivity$ratio_least, NA)
+  s$margin_b_ratio <- ifelse(b, margin(s$ratio, sensitivity$ratio_least, s$ratio_se, TRUE), NA_real_)
+  s$holds_b <- ifelse(b, s$holds_b_share & s$holds_b_ratio, NA)
+  part_a <- s$holds_a[s$rule == "a"]
+  part_b <- s$holds_b[b]
+  s$adds_signal <- length(part_a) > 0 && all(part_a) && length(part_b) > 0 && any(part_b)
+  s
+}
+
 # One design: the unpenalised fit, the stand-in at lambda 0, and each penalty, every one on
-# the same surveys (recovery_run() seeds itself, and no fit here draws a random number).
-runs <- lapply(names(designs), function(name) {
+# the same surveys (recovery_run() seeds itself, and no fit here draws a random number but the
+# bootstrap, which puts the generator back).
+design_body <- function(name) {
   d <- designs[[name]]
   arg <- if (name %in% package_designs) name else d
   cat(sprintf("\n== %s [%s] %s\n", name, d$kind, d$description))
   ml <- timed(recovery_run(model, arg, reps = reps, seed = seed))
   report(name, "maximum likelihood", ml$value, ml$secs)
   out <- list(ml = ml$value)
+  sens <- NULL
   # Guard: the stand-in, unpenalised, is the package's fit on every survey. Only for the
   # Hessian interval, which is what the package's fit computes.
   # Survey by survey, the quantities held to account (intervals included) and every check's
   # value: a run's summary holds no interval, so comparing summaries would pass an interval
-  # that is wrong without moving coverage.
+  # that is wrong without moving coverage. The same loop refits each survey at peek#33's scale.
   if (interval == "hessian") {
     calls <<- 0L
+    moves <- vector("list", reps)
+    refit_errors <- 0L
     zero <- timed({
       set.seed(seed)
       for (r in seq_len(reps)) {
@@ -196,13 +323,26 @@ runs <- lapply(names(designs), function(name) {
                                   !identical(f0$diagnostics, f1$diagnostics)))) {
           stop(name, ", survey ", r, ": the stand-in at lambda 0 does not give the package's fit; nothing was written")
         }
+        f2 <- tryCatch(suppressWarnings(with_penalty(1 / sensitivity$prior_sd^2, d$fit(sim))), error = function(e) NULL)
+        if (!is.null(f0) && !is.null(f2)) moves[[r]] <- survey_moves(d, sim, f0, f2, r)
+        if (!is.null(f0) && is.null(f2)) refit_errors <- refit_errors + 1L
       }
     })
-    if (calls != 2L * reps) stop(name, ": the stand-in was called ", calls, " times, not ", 2L * reps)
-    cat(sprintf("   stand-in at lambda 0 gives the package's fit on every survey (%.0f s)\n", zero$secs))
+    if (calls != 4L * reps) stop(name, ": the stand-in was called ", calls, " times, not ", 4L * reps)
+    cat(sprintf("   stand-in at lambda 0 gives the package's fit on every survey (%.0f s, with the refit at sd %g)\n",
+                zero$secs, sensitivity$prior_sd))
+    sens <- sensitivity_summary(do.call(rbind, moves), name, d$kind, refit_errors)
+    cat(sprintf(paste0("   sensitivity at sd %g: move median %.4f, 90%% %.4f, 99%% %.4f, max %.4f; flagged %.3f",
+                       " (mcse %.3f; above %g: %.3f, above %g: %.3f); boundary %.3f; flagged without a boundary flag",
+                       " %.3f of %d; mean |error| in psi there %.4f flagged, %.4f not; %d refit errors\n"),
+                sens$prior_sd, sens$move_median, sens$move_q90, sens$move_q99, sens$move_max, sens$share,
+                sens$share_mcse, sensitivity$also[1], sens$share_low, sensitivity$also[2], sens$share_high,
+                sens$boundary, sens$share_free, sens$surveys_free, sens$mae_flagged, sens$mae_rest, sens$errors))
   }
+  drops <- integer()
   for (i in seq_len(nrow(penalties))) {
     calls <<- 0L
+    dropped <<- 0L
     pen <- timed(with_penalty(penalties$lambda[i], recovery_run(model, arg, reps = reps, seed = seed)))
     if (calls != 2L * reps) stop(name, ": the stand-in was called ", calls, " times, not ", 2L * reps)
     if (isTRUE(all.equal(pen$value$summary$mean, ml$value$summary$mean, tolerance = 0))) {
@@ -210,10 +350,52 @@ runs <- lapply(names(designs), function(name) {
     }
     report(name, sprintf("penalised, sd %g (lambda %.4g)", penalties$prior_sd[i], penalties$lambda[i]), pen$value,
            pen$secs)
-    out[[paste0("sd_", penalties$prior_sd[i])]] <- pen$value
+    if (interval == "bootstrap") cat(sprintf("   bootstrap covariances not inverted: %d\n", dropped))
+    k <- paste0("sd_", penalties$prior_sd[i])
+    out[[k]] <- pen$value
+    drops[[k]] <- dropped
   }
-  out
-})
+  list(out = out, sens = sens, dropped = drops)
+}
+
+# A design's lines are collected and printed by the main process in the design's order, so a
+# run on workers reads as a run one after another; an error is returned with the lines before
+# it, so the log shows where it stopped.
+run_design <- function(name) {
+  lines <- character()
+  con <- textConnection("lines", "w", local = TRUE)
+  sink(con)
+  value <- tryCatch(design_body(name), error = function(e) e)
+  sink()
+  close(con)
+  list(name = name, value = value, log = lines)
+}
+
+if (workers > 1) {
+  # Socket workers, not forks: forked workers segfault in glm.fit under macOS Accelerate. Each
+  # loads the source tree, takes this script's objects and builds the designs itself. The port
+  # is R_PARALLEL_PORT where set (data-raw/runs_launch.sh sets one a run).
+  cl <- parallel::makeCluster(min(workers, length(designs)))
+  results <- tryCatch({
+    parallel::clusterCall(cl, setwd, getwd())
+    parallel::clusterEvalQ(cl, pkgload::load_all(quiet = TRUE, helpers = FALSE))
+    parallel::clusterExport(cl, setdiff(ls(globalenv()), "cl"), envir = globalenv())
+    parallel::clusterEvalQ(cl, {
+      ns <- asNamespace("peek")
+      recovery_run <- get("recovery_run", ns)
+      designs <- make_designs()
+      NULL
+    })
+    parallel::clusterApplyLB(cl, names(designs), run_design)
+  }, finally = parallel::stopCluster(cl))
+} else {
+  results <- lapply(names(designs), run_design)
+}
+for (res in results) {
+  cat(res$log, sep = "\n")
+  if (inherits(res$value, "error")) stop(conditionMessage(res$value))
+}
+runs <- lapply(results, function(res) res$value$out)
 names(runs) <- names(designs)
 
 rows <- do.call(rbind, lapply(names(runs), function(name) {
@@ -221,7 +403,7 @@ rows <- do.call(rbind, lapply(names(runs), function(name) {
     r <- runs[[name]][[k]]
     pen <- k != "ml"
     i <- if (pen) match(sub("^sd_", "", k), as.character(penalties$prior_sd)) else NA_integer_
-    cbind(
+    row <- cbind(
       data.frame(model = model, design = name, kind = r$kind, fit = if (pen) "penalised" else "ml",
                  prior_sd = if (pen) penalties$prior_sd[i] else NA_real_,
                  lambda = if (pen) penalties$lambda[i] else 0, interval = interval),
@@ -229,13 +411,32 @@ rows <- do.call(rbind, lapply(names(runs), function(name) {
       errors = r$errors, boundary_psi = boundary_share(r, "psi"), boundary_p = boundary_share(r, "p"),
       reps = r$reps, seed = r$seed
     )
+    if (interval == "bootstrap") {
+      row$resamples <- if (pen) resamples else NA_integer_
+      row$not_inverted <- if (pen) results[[match(name, names(designs))]]$value$dropped[[k]] else NA_integer_
+    }
+    row
   }))
 }))
 rownames(rows) <- NULL
 
-full <- is.null(only) && reps == logged_reps && interval == "hessian"
+sens <- NULL
+if (interval == "hessian") {
+  sens <- do.call(rbind, lapply(results, function(res) res$value$sens))
+  if (is.null(only)) {
+    sens <- sensitivity_verdict(sens)
+    cat("\nsensitivity (peek#33), read against its rule:\n")
+    v <- sens[sens$rule != "", c("design", "rule", "share", "margin_a", "share_free", "margin_b_share", "ratio",
+                                 "margin_b_ratio", "holds_a", "holds_b")]
+    v[vapply(v, is.double, logical(1))] <- lapply(v[vapply(v, is.double, logical(1))], round, 3)
+    print(v, row.names = FALSE)
+    cat("adds signal:", sens$adds_signal[1], "\n")
+  }
+}
+
+full <- is.null(only) && reps == logged_reps
 if (!full) {
-  cat("\na short run (designs, surveys or interval differ from the logged run's): research/ is not",
+  cat("\na short run (designs or surveys differ from the logged run's): research/ is not",
       "compared and nothing is written\nfinished", stamp(), "\n")
   quit(save = "no", status = 0)
 }
@@ -291,12 +492,22 @@ if (!same(now[names(recorded)], recorded) || !same(now_flags[names(recorded_flag
 cat("\nthe unpenalised run reproduces research/recovery.csv and recovery_flags.csv on", length(recorded_designs),
     "designs\n")
 
-path <- file.path("research", "recovery_penalised.csv")
-new <- round_cols(rows)
-if (file.exists(path)) {
-  old <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
-  others <- old[old$model != model, , drop = FALSE]
-  if (nrow(others)) new <- rbind(others[names(new)], new)
+# Each file's rows for this model are replaced; another model's are kept.
+write_rows <- function(x, file) {
+  path <- file.path("research", file)
+  new <- round_cols(x)
+  if (file.exists(path)) {
+    old <- utils::read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
+    others <- old[old$model != model, , drop = FALSE]
+    if (nrow(others)) new <- rbind(others[names(new)], new)
+  }
+  utils::write.csv(new, path, row.names = FALSE, na = "")
+  cat("wrote", path, "\n")
 }
-utils::write.csv(new, path, row.names = FALSE, na = "")
-cat("wrote", path, "\nfinished", stamp(), "\n")
+if (interval == "hessian") {
+  write_rows(rows, "recovery_penalised.csv")
+  write_rows(sens, "recovery_sensitivity.csv")
+} else {
+  write_rows(rows, "recovery_penalised_bootstrap.csv")
+}
+cat("finished", stamp(), "\n")

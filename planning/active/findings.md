@@ -60,3 +60,22 @@ Owed here, beside #31 and #33:
   binding (`with_mocked_bindings(.package = "unmarked")`); DESCRIPTION is in no recovery digest.
 - A mutation row's `tests` is a regex over test-file stems (`devtools::test(filter = )`), so the
   rows naming `pk_fit_occupancy` also run the new file; the new row names only it.
+- The new row `occ-search-penalty-units`, run by id: NOTICED, 6 expectations failed of the one
+  test (`recovery_mutate` at `6d27cdc`, 2026-11-28T22:32Z).
+
+## Phase 2 (2026-11-28, m1)
+
+- **Workers give the run one after another.** `30 hessian 100 camera_weeks,small,covariates` serial
+  (14 s) and `--workers=3` (9 s) gave logs identical but for seconds; so did
+  `8 bootstrap 10 camera_weeks,low_p` serial and `--workers=2`.
+- **The rule, shown red by hand** on planted summaries (its two objects parsed out of the script):
+  all parts holding gives yes; a standard design at 3% gives no; `small`'s ratio 1.5, its free share
+  4%, or its ratio NA give no while `rare`'s share is short; `small` failing with `rare` holding gives
+  yes; a standard design at exactly 2% holds (the rule says "at most").
+- **The write path, exercised** in a scratch clone with `logged_reps` set to 8 and the reproduction
+  guard bypassed (only there): a full hessian run on 8 workers wrote `recovery_penalised.csv` and
+  `recovery_sensitivity.csv`, a full bootstrap run `recovery_penalised_bootstrap.csv` with
+  `resamples` and `not_inverted` columns. `runs_collect-check.sh`: 9 of 9 refusals shown, with the
+  two new rows in the list.
+- Not decided by anything seen here: the short runs print sensitivity lines for `small` on 30
+  surveys; the rule was written before them and is not changed by them.
