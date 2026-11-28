@@ -286,7 +286,12 @@ Other assertions the form changed, each read against the new fit:
   findings, all fixed; rounds 5 to 7 each found a defect inside the fix before (sentences quoting
   a cell the run moved; the enumeration's own scope; two fits of `poly(x, 2)` under one name), so
   the loop ended on the enumerations in `findings.md` ("Phase 5: the enumeration that ended the
-  write-up's review"), the last taken at `73a43e8` and read again by round 7. Seven rounds in all
+  write-up's review"), the last taken at `73a43e8` and read again by round 7. Seven rounds then
   with the code's three, past the bound of about five reviewers a task.
+- After the PR: round 8 (`review-round8.md`) on `871fd18`, the dependent-columns test held to the
+  Hessian check alone after CI's one failure on Linux, and round 9 (`review-round9.md`) on
+  `eb510b6`, the two articles keeping "pass" for the sweep and saying every survey is simulated;
+  both clean. Nine rounds in all; the verdict was recorded again at `eb510b6`.
 - Review copy of the removal article, the one article this branch changes beyond a sentence:
-  https://claude.ai/artifact/3b5Tg4bczUq3U1vjvK8T9v (login default@m1).
+  https://claude.ai/artifact/3b5Tg4bczUq3U1vjvK8T9v (login default@m1); of the occupancy article,
+  after round 9: https://claude.ai/artifact/5EQhtFdDSN85wvfm7btkYf (login default@m1).

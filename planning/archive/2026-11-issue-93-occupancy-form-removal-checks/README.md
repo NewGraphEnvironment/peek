@@ -42,8 +42,9 @@ state what a reader reads once, by its rule; a login shell over ssh corrupts a t
   mutation table, 693 of 693 noticed, 3 hours 46 minutes; the alignment check passes on three
   models, 118 of 118 planted defects.
 - Review: code, three rounds ending on the enumeration against R's parser; write-up, rounds 4 to 7
-  ending on two enumerations (15 moved cells; 373 sentences, `review-sentences.csv`), seven rounds
-  in all (`review-verdict.md`).
+  ending on two enumerations (15 moved cells; 373 sentences, `review-sentences.csv`); round 8 on
+  the fix for CI's one failure (871fd18) and round 9 on the articles' edit of "pass" (eb510b6),
+  both clean; nine rounds in all (`review-verdict.md`).
 - Wrong turns kept: the 1e-6 rule against a noisy reference; the mutation script edited mid-run,
   twice; `write.csv()` churning the references record; a tar stream through a login shell; a
   waiter started with a trailing `&` and removed; a made-up test case with a wrong miss; hand lists
