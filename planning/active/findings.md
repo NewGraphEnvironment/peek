@@ -22,3 +22,25 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 | #60 | Read every method's references and each article against the statistics literature |
 
 Relates to #9, #8, #67
+
+## Phase 1: the seven works against the library (2026-11-28, Web API)
+
+#106 had merged before this resume (its merge commit is in the branch), and it changed the seven: Seber 1982 is gone and Seber and Le Cren (1967) replaced it, with `not read: no copy sought` in `research/references_sources.csv`.
+
+| work | library item | DOI matches | PDF |
+|---|---|---|---|
+| Morris et al. 2019 | FHDQDU42 | yes | morris_etal2019.pdf |
+| Kellner et al. 2023 | 4AM7FX43 | yes | kellner_etal2023.pdf |
+| Taylor 2008 | I73CU8MR | yes | taylor2008_accepted.pdf |
+| Albert and Anderson 1984 | PQUK2TFD | yes | albert_anderson1984.pdf |
+| O'Brien et al. 2003 | 2N6GFPDK | yes | obrien_etal2003.pdf |
+| Best and Fisher 1979 | E7D64J6T | yes | best_fisher1979.pdf |
+| **Seber and Le Cren 1967** (DOI 10.2307/2818) | **none** | | **none** |
+
+Seber and Le Cren (1967) is not in the group library (searched by DOI, by title and by author, 2026-11-28), and knowledge#274 did not list it, so the move's rule applies: it stops the move by name. Zotero is installed here with Better BibTeX and was running, but its port 23119 answered an empty reply to the probe; the Web API read works.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
+| `curl` to `localhost:23119` exit 52 (empty reply) with Zotero running | not resolved; the Web API read is used for Phase 1 |
