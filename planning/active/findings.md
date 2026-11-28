@@ -79,3 +79,18 @@ Owed here, beside #31 and #33:
   two new rows in the list.
 - Not decided by anything seen here: the short runs print sensitivity lines for `small` on 30
   surveys; the rule was written before them and is not changed by them.
+
+## BDA3 on the scale sd 2.5 assumes (read 2026-11-28, `JP3BM8T9/BDA3.pdf`, offset 10)
+
+- p. 415: "Other inputs are shifted to have a mean of 0 and scaled to have a standard deviation of
+  0.5. This scaling puts continuous variables on the same scale as symmetric binary inputs".
+  Binary inputs are centred and differ by 1.
+- p. 416: Cauchy, centre 0, scale 2.5 on each coefficient but the constant term; "Cauchy with
+  center 0 and scale 10" for the constant, which with centred inputs is the probability "for units
+  that are average in all the inputs".
+- p. 418: the bioassay fit assigns that prior "after rescaling x to have mean 0 and standard
+  deviation 0.5".
+- So on the form (covariate columns centred, mean square 1, so sd 1), a Normal sd 2.5 on a
+  covariate's coefficient is BDA3's scale on an input of sd 1, the same as sd 5 on BDA3's input of
+  sd 0.5: half as strong. The form's intercept is the logit at the covariates' means, BDA3's
+  constant term on centred inputs; occuPEN puts sd 2.5 there too, where BDA3 puts 10.
