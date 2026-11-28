@@ -51,7 +51,9 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   `llm-docs: false` in `_pkgdown.yml`, and a job in `.github/workflows/pkgdown.yaml` that
   refuses to deploy without both. So **everything an article, the README, NEWS or a function's
   documentation says is public now**: simulated data or published datasets only, no client or
-  project name, no private repo, and nothing that names the camera-trap course. When the
+  project name, no private repo, and nothing that names the camera-trap course. The provincial
+  electrofishing records `pk_records_fdis()` reads are a published dataset an article may show
+  (owner, 2026-11-28). When the
   package goes public (peek#8): remove those two lines and the job, and run
   `/claude-md-init --public-clean`.
 - `tests/testthat/test-peek-package.R` holds DESCRIPTION's Description to the tagline; the
@@ -650,6 +652,14 @@ removal's checks):
   chunk of the articles (2,842 lines, 1,701 strings, none missed).
 - **The eleven runs side by side took 2 hours 51 minutes on the M4 Max** with another session's
   job beside them (load up to 950), where four took 78 minutes at peek#92.
+- **An enumeration's stated scope is its script's filters, at a named commit.** The moved-cells
+  script left out values printing as 0/1 and new values of `NA` while its prose said "every
+  cell", and a sentence enumeration taken before the last paragraph of the write-up missed it.
+  A pool check that finds a number in a log proves the number has a producer, not that it is
+  the right one: the mutation log alone holds hundreds of numbers.
+- **A results label must not answer the check's own question.** "Found nothing" in a checks
+  table read as the answer to "did any visit find nothing?"; the tables say "no problem",
+  "failed" and "not run", and an article keeps "pass" for the sweep of a removal survey.
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 

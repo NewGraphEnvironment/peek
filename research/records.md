@@ -140,7 +140,8 @@ knowledge's files every pass of a visit whose catch is unknown already has no ca
 Which species a code hides is knowledge's rule (`knw_fdis_species()`, run on each pass, with no
 pooling of Dolly Varden into bull trout), and its code table blocks absences only for the
 species knowledge models. A width recorded as 0 is kept as 0, with an area of 0, as knowledge
-keeps it.
+keeps it. The files carry no fish lengths: catch is a count by species and pass, so capture
+that differs with a fish's size cannot be read from them (2026-11-28).
 
 Against peeking's own pass tables on the Elk River group (2,930 passes), the reader agrees on
 every pass's replicate, site, date, fishing time and length, on every pass's status, on every
