@@ -184,10 +184,11 @@ do not flag surveys the model fits well.
   inside the bar.
 - **`split`.** Occupancy fitted against a covariate that splits the sites has no finite best
   slope. The check on the fitted values flags every one of the 2,000 fits; the headline row
-  alone flags 0.658, and the optimiser's code 0.949. Detection is recovered: bias 0.000,
-  coverage 0.948.
+  alone flags 0.766, and the optimiser's code 0.992 (0.658 and 0.949 before #85 searched its
+  design on a form, the figures the comparison below was made on). Detection is recovered: bias
+  0.000, coverage 0.951 (0.948 before #85).
 
-  **This is the one design whose numbers are the machine's** (#35). Two machines with the same
+  **This is the one design whose numbers are the machine's** (#35, measured before #85). Two machines with the same
   R, unmarked and BLAS, an Apple M4 Max on macOS 26.6.2 and an Apple M1 Max on macOS 15.6.1,
   give 0.658, 0.949 and 0.948 on the first and 0.6585, 0.947 and 0.949 on the second, from the
   same code and seed. Every other design's numbers are the same on both.
@@ -264,8 +265,11 @@ check read one value a parameter.
 The rule was the second tried. The first, a slope's standard error times the standard
 deviation of its column of the design held to 4.6, caught a continuous covariate that splits
 the sites and missed a runaway level of a factor, because a dummy column's spread falls with
-the level's share of the survey. Fits flagged, of 60 seeded surveys a row (30 at 2,000 sites,
-100 for the quadratic); in the factor rows another check failed in 1 fit of 450:
+the level's share of the survey. The table and the three points under it were measured for #19,
+before #85 searched a design of two or more columns on its form, which climbs farther along a
+separation (`split`, above): they record why the rule was chosen, not what the fit does today.
+Fits flagged, of 60 seeded surveys a row (30 at 2,000 sites, 100 for the quadratic); in the
+factor rows another check failed in 1 fit of 450:
 
 | surveys | fits | first rule | headline row | rule kept |
 |---|---|---|---|---|
@@ -301,8 +305,7 @@ sound, 2 of which are fits the headline row flags too. Three things to know of i
 - **It flags a steep real slope in a small survey**: 5 of 60 at a slope of 3 on 60 sites,
   surveys small enough to be nearly split.
 
-- **It flags a sound steep effect fitted with more terms than it needs.** Measured for #19,
-  before the fit searched a design of two or more columns on its form (#85): with a true slope of
+- **It flags a sound steep effect fitted with more terms than it needs.** With a true slope of
   2.5 fitted as `x + I(x^2)`, the row failed in 29 of 60 fits at 150 sites, 12 of 60 at 300 and
   1 of 60 at 1,000, and in 15 of 60 with `poly(x, 2)` at 300; with a true slope of 1.5, none of
   60. A site in the tail is fitted near 0 or 1 with a wide interval, and the flag is true of
@@ -360,7 +363,7 @@ numbers. A site with no interval is a miss.
   hold there: it says 0.05 and the fit says 0.41. Against whether a site was ever used, which
   is the state the simulator can give, the probability is too low by 0.16. Neither reading
   makes the number a statement about the site.
-- **`split`.** The value is right, almost exactly 0 at a site on the empty side, and 0.986 of
+- **`split`.** The value is right, almost exactly 0 at a site on the empty side, and 0.995 of
   those sites have no interval, since the occupancy behind each is where the search stopped.
   Coverage reads 0 because an interval on the logit cannot hold a truth of exactly 0.
 - **Calibration adds a check, not a second measurement.** Where a design's truth is the

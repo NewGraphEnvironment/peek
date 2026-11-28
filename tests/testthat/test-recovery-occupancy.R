@@ -260,13 +260,14 @@ test_that("a covariate that splits the sites: the fitted values flag it where th
   expect_lt(flag_share(r, "boundary: psi"), 0.85)
   expect_gt(flag_share(r, "boundary_fitted: psi"), flag_share(r, "boundary: psi") + 0.15)
   # detection, which the model does estimate, is recovered: measured +0.001, covered in 0.953
+  # (2026-11-16), and +0.000, covered in 0.951 (2026-11-28, 2,000 surveys)
   p <- r$summary
   expect_identical(p$parameter, "p")
   expect_lte(abs(p$bias), 0.02)
   expect_gte(p$coverage, 0.90)
   # a site with no detection is on the empty side almost surely, and is given almost exactly 0:
   # the value is right (measured 0.0000 either way) and nearly every one has no interval
-  # (0.985), since the occupancy behind it is where the search stopped. Coverage is not
+  # (0.985 on 2026-11-16, 0.995 on 2026-11-28), since the occupancy behind it is where the search stopped. Coverage is not
   # asserted: an interval on the logit scale cannot hold a truth of exactly 0
   st <- r$states
   expect_lte(abs(st$bias), 0.002)

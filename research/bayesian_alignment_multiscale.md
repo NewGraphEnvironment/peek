@@ -60,10 +60,10 @@ written before its run, and every survey of independent sites measured inside th
 **What this is not.** A refit of anything, or a second read of the choices made in code every
 model shares: the interval's arithmetic, the boundary and convergence checks, the
 goodness-of-fit bootstrap, the refusal of an offset and of a random-effect term (one helper
-both fits call, since #44) and the bar are the pattern file's rows. This model changes
-one thing in them: the Hessian its fit hands the convergence check is the search's, of the
-columns searched. Since #85 that search is in code occupancy shares, so it is the pattern file's
-row `search_form`. Neither book teaches occupancy at two scales.
+both fits call, since #44), the search on a form and the bar are the pattern file's rows: since
+#85 occupancy searches on the same form, and the Hessian each fit hands the convergence check is
+the search's, of the columns searched (`search_form`). Neither book teaches occupancy at two
+scales.
 
 ## The questions, one at a time
 
@@ -118,8 +118,8 @@ ch. 14, p. 356).
 *Where it stands.* **Aligned** (`log_scale`, `gradient_analytic`, `optimiser_limits`,
 `covariance_from_hessian`, `two_starts`, `start_from_data`, and the pattern file's `search_form`,
 shared with occupancy since #85). Since #40 a design
-of two or more columns is searched on columns built from it that are orthogonal and on one
-scale, and the coefficients and their covariance are carried back to the formula as written:
+of two or more columns that are not linearly dependent is searched on columns built from it that
+are orthogonal and on one scale, and the coefficients and their covariance are carried back to the formula as written:
 the book's standardising, done inside the fit, so a covariate squared without being centred
 gets the fit `poly()` gives. Before it, with a quadratic of a covariate drawn around 30, the
 search stopped short from both starts and the Hessian check failed in each of the 120 fits
