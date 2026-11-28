@@ -88,7 +88,9 @@ likely one pass is to catch a fish that is still there. How fast the catch falls
 pass is what tells them apart, and `pk_fit_removal()` in the R package `peek` [@peek] estimates
 both from it. It also returns **checks**: tests the package runs on every fit. Each asks one
 yes-or-no question about whether something looks wrong, such as whether the catch fell at all,
-and passes or fails. Their statistical name is **diagnostics**.
+and either fails or finds nothing wrong. Their statistical name is **diagnostics**. Every survey
+in this article is simulated, so the fish each site held and the capture probability are known,
+and the estimates can be held to them.
 
 ```{r answer-guards, include = FALSE}
 std_p <- std[std$parameter == "p", ]
@@ -156,7 +158,7 @@ stopifnot(
   is flagged. Where the capture probability fell from pass to pass, or differed among sites, no
   check flags a survey but goodness of fit, which fails
   `r pct(b$gof$rejected[b$gof$scenario == "p_falls"])` and `r pct(g_differs)` of them against
-  `r pct(b$gof$rejected[b$gof$scenario == "holds"])` where the model holds. A fit can pass every
+  `r pct(b$gof$rejected[b$gof$scenario == "holds"])` where the model holds. A fit can fail no
   check and still be off.
 
 The figure below sets each estimate beside its truth, for the
@@ -275,7 +277,8 @@ were not read.
 ## What does one survey look like?
 
 The data are a table with a row for each site and a column for each pass, holding the catch.
-`pk_sim_removal()` draws one for a survey where the truth is known. Here it is 30 sites and 3
+This one is simulated by
+`pk_sim_removal()`, so the truth is known. Here it is 30 sites and 3
 passes, each site holding a number of fish drawn around 40, and each pass catching half the
 fish still there (`p = 0.5`). These are the first four sites:
 
@@ -389,15 +392,16 @@ n_pass <- sum(d$pass, na.rm = TRUE)
 stopifnot(n_pass == 6, identical(key[not_run], "optimiser"))
 knitr::kable(
   data.frame(check = paste0("`", key, "`"), asks = unname(asks),
-             passed = ifelse(not_run, "not run", ifelse(d$pass, "yes", "no")), why = why),
-  col.names = c("Check", "What it asks", "Passed", "Why not run"), align = "llcl",
+             result = ifelse(not_run, "not run", ifelse(d$pass, "no problem", "failed")), why = why),
+  col.names = c("Check", "What it asks", "Result", "Why not run"), align = "llcl",
   caption = "The seven checks returned with the example's fit."
 )
 ```
 
 Here `optimiser` is not run, since the search for capture probability, `stats::optimize()`,
-returns no convergence code for it to read, and the other `r number_words[n_pass]` pass. A pass means the check found nothing against its limit. It does not show
-that an estimate is right: "Where does it break?" has surveys that pass the checks and still
+returns no convergence code for it to read, and the other `r number_words[n_pass]` find nothing
+against their limits. That does not show that an estimate is right: "Where does it break?" has
+surveys that fail no check and still
 run low.
 
 `catch_declines` reads the pass on which a fish was caught, averaged over every fish caught. Where
@@ -547,7 +551,8 @@ hard_words <- c(
   ),
   p_differs = sprintf(
     "Capture that differs among sites: %s sites, %s passes, %s fish a site, capture %s at half the sites each",
-    say(f$p_differs$sites), say(f$p_differs$passes), say(f$p_differs$N), paste(pct(f$p_differs$p_sites), collapse = " and ")
+    say(f$p_differs$sites), say(f$p_differs$passes), say(f$p_differs$N),
+    paste(pct(f$p_differs$p_sites), collapse = " and ")
   )
 )
 stopifnot(identical(names(hard_words), unique(hard$design)))
@@ -582,7 +587,7 @@ knitr::kable(
   `r pct(flat)` of surveys as many were caught on the second pass as on the first, summed over
   the sites. Each of those fits is flagged by `catch_declines` and by the `boundary` check, which
   finds capture probability below `r pct(boundary_distance)`, and comes back with no interval. The
-  fits that pass still run high: abundance averages `r sprintf("%.1f", low$truth + low$bias_rest)`
+  fits that fail no check still run high: abundance averages `r sprintf("%.1f", low$truth + low$bias_rest)`
   fish where the truth is `r f$two_pass_low_p$N`.
 - **Capture that falls by pass.** In streams where marked fish were counted, each pass caught a
   smaller share of the fish left than the pass before it, on average 1.71 times smaller, and
@@ -604,7 +609,7 @@ knitr::kable(
 ### What does the goodness-of-fit check see?
 
 The last of the checks asks whether the real data look like data the fitted model would produce.
-A pass does not show the model is right. When the model is right, the check fails about 5% of
+A check that finds nothing does not show the model is right. When the model is right, the check fails about 5% of
 surveys, which is how it is set. It seldom sees a capture probability that falls by pass, or one
 that differs among sites: summed over the sites, those catches still fall much as one capture
 probability's would.

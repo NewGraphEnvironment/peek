@@ -92,7 +92,9 @@ species is, and **detection**, how often a survey finds it where it is.
 `pk_fit_occupancy()` in the R package `peek` [@peek] estimates both from repeat visits to each
 site. It also returns **checks**: tests the package runs on every fit. Each asks one yes-or-no
 question about whether something looks wrong, such as whether the species was detected at any
-site, and passes or fails. Their statistical name is **diagnostics**.
+site, and either fails or finds nothing wrong. Their statistical name is **diagnostics**. Every
+survey in this article is simulated, so where the species is and how often a visit finds it are
+known, and the estimates can be held to them.
 
 ```{r answer-guards, include = FALSE}
 # the survey quantity inside the range whose average estimate lands farthest from its truth
@@ -129,7 +131,7 @@ stopifnot(
   round(100 * flag("small")) == round(100 * flag("rare")), flag("closure") < 0.3,
   flag("closure") > max(flag("small"), flag("rare"))
 )
-# "a fit that passes every check run can still run high", here and under the checks' table:
+# "a fit that fails none of the checks run can still run high", here and under the checks' table:
 # among the fits with no failed check of those the recovery runs (every one but goodness of
 # fit, `not_run` in the setup chunk), the small survey's and the rare species' estimates still
 # average above the truth, at whole percents
@@ -180,7 +182,8 @@ stopifnot(
   detection of `r pcts(f$low_p$p)` on `r say(f$low_p$visits)` visits, `r pct(flag("small"))` of
   the small survey's and of the rare species', `r pct(flag("closure"))` where the species moves
   between visits, under 1% where detection falls from pass to pass, and every fit where a
-  covariate splits the sites. A fit can pass every check run and still be off.
+  covariate splits the sites. A fit can fail
+  none of the checks run and still be off.
 
 The figure below sets each kind of survey's
 average estimate of occupancy beside its truth.
@@ -285,8 +288,8 @@ with the R package [`unmarked`](https://ecoverseR.github.io/unmarked/)
 ## What does one survey look like?
 
 The data are a table with a row for each site and a column for each visit: 1 for a detection,
-0 for none, and `NA` for a visit that was not made. `pk_sim_occupancy()` draws such a table for
-a survey where the truth is known. Here it is 100 sites visited 5 times, where each site has a
+0 for none, and `NA` for a visit that was not made. This one is simulated by
+`pk_sim_occupancy()`, so the truth is known. Here it is 100 sites visited 5 times, where each site has a
 60% chance of holding the species (`psi`) and each visit a 30% chance of finding it there
 (`p`). The code writes a share as a decimal, 60% as 0.6:
 
@@ -390,14 +393,14 @@ asks <- c(
 key <- ifelse(is.na(d$parameter), d$check, paste(d$check, d$parameter))
 stopifnot(identical(key, names(asks)))
 knitr::kable(
-  data.frame(check = paste0("`", key, "`"), asks = unname(asks), passed = ifelse(d$pass, "yes", "no")),
-  col.names = c("Check", "What it asks", "Passed"), align = "llc",
+  data.frame(check = paste0("`", key, "`"), asks = unname(asks), result = ifelse(d$pass, "no problem", "failed")),
+  col.names = c("Check", "What it asks", "Result"), align = "llc",
   caption = "The nine checks returned with the example's fit."
 )
 ```
 
-All nine pass here. A pass means the check found nothing against its limit. It does not show
-that an estimate is right: "Where does it break?" has surveys that pass every check run on them
+None of the nine fails here: each found nothing against its limit. That does not show that an
+estimate is right: "Where does it break?" has surveys that fail none of the checks run on them
 and still run high. The last one, goodness of fit, simulates
 `r formals(pk_fit_occupancy)$nsim` surveys from the fit and
 fails when the real data fit worse than nearly all of them, a method called a
@@ -747,7 +750,7 @@ knitr::kable(
 - **A small survey and a rare species.** Occupancy runs high: the estimates average
   `r pct(small_psi$mean)` where the truth is `r pct(small_psi$truth)` for the small survey, and
   `r pct(rare_psi$mean)` where it is `r pct(rare_psi$truth)` for the rare species. Yet
-  `r pct(floor(100 * (1 - max(flag("small"), flag("rare")))) / 100)` or more of the fits pass every check run. Their
+  `r pct(floor(100 * (1 - max(flag("small"), flag("rare")))) / 100)` or more of the fits fail none of the checks run. Their
   intervals are wide, which is why they still hold the truth.
 - **A species that moves between visits.** This breaks closure, and the estimate is neither of
   the two things it might be read as. The estimates average `r pct(clo_visit$mean)`, where the
@@ -774,11 +777,11 @@ knitr::kable(
   occupancy of 100% and report success. `pk_fit_occupancy()` fits a second time from a different
   starting point and keeps that fit when it fits the data better, which it did in
   `r pct(long_start)` of the surveys with many visits and weak detection.
-- **A pass on goodness of fit does not show the model is right.** The last of the checks,
+- **Goodness of fit finding nothing does not show the model is right.** The last of the checks,
   goodness of fit, asks whether the real data look like data the fitted model would produce.
   It works like a smoke alarm. When the model is badly wrong it nearly always fails. When the
-  model is moderately wrong it often passes. And when the model is right it still fails about
-  5% of surveys, which is how the check is set. So a failure is worth acting on, and a pass
+  model is moderately wrong it often finds nothing. And when the model is right it still fails about
+  5% of surveys, which is how the check is set. So a failure is worth acting on, and a check that finds nothing
   says little.
 
   The check also assumes something about how the survey was run. Each simulated survey is
