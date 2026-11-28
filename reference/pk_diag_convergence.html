@@ -78,14 +78,17 @@ the first row's <code>note</code>.</p>
 <li><p><code>hessian</code>: the smallest eigenvalue of the Hessian of the negative log-likelihood at the
 estimates. It must be above <code>1e-6</code>. At or below that, the likelihood is flat in some
 direction, and a standard error on the logit scale would be in the hundreds or more.
-For <code><a href="pk_fit_multiscale.html">pk_fit_multiscale()</a></code> it is the Hessian of the coefficients the fit searched on.
-Where a formula gives two or more columns those are of columns on one scale that do not
-move together, so there the check does not turn on the units of a covariate; see
-"Covariates" on that page for the formulas searched as written.</p></li>
+For <code><a href="pk_fit_occupancy.html">pk_fit_occupancy()</a></code> and <code><a href="pk_fit_multiscale.html">pk_fit_multiscale()</a></code> it is the Hessian of the coefficients
+the fit searched on. Where a formula gives two or more columns those are of columns on one
+scale that do not move together, so there the check does not turn on the units of a
+covariate; see "Covariates" on either page for the formulas searched as written.</p></li>
 <li><p><code>standard_errors</code>: the number of coefficients whose standard error is missing or not
 finite, which must be 0.</p></li>
 </ul><p>A fit that searched for nothing has no optimiser to check: <code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code> computes its
-estimate from the data directly. Its three rows are there, not run, and each <code>note</code> says why.</p>
+estimate from the data directly. Its three rows are there, not run, and each <code>note</code> says why.
+A fit whose optimiser cannot answer a check has that row not run, and its <code>note</code> says why:
+<code><a href="pk_fit_removal.html">pk_fit_removal()</a></code> searches with <code><a href="https://rdrr.io/r/stats/optimize.html" class="external-link">stats::optimize()</a></code>, which returns no convergence code, so
+its <code>optimiser</code> row is not run, and its other two rows read the fit as for any other.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -97,8 +97,10 @@ closed to coming and going during the passes. It is fitted by maximum likelihood
 likelihood of each site's catches given its total catch, which is the part of the model
 that carries <code>p</code>. Abundance at a site is then its total catch divided by the probability
 that a fish is caught on one of the passes, <code>1 - (1 - p)^K</code> for <code>K</code> passes. On one site
-this is Seber's estimator (Seber 1982, through its restatement in Hedger et al. 2013); it
-differs from Zippin's, which treats the number of fish as a whole-number parameter.</p>
+with two or three passes this is the estimate the FSA package calls Seber's; Hedger et al.
+(2013, Table 1) give its closed form for three passes and credit the method to Seber and Le
+Cren (1967). It differs from Zippin's, which treats the number of fish as a whole-number
+parameter.</p>
 <p>Sharing one <code>p</code> is what lets a site whose catch did not fall still be fitted: its abundance
 is read with the <code>p</code> the other sites show. A capture probability that falls from pass to
 pass breaks the model, and the abundance then comes out low (Peterson et al. 2004).</p>
@@ -127,8 +129,10 @@ counts the sites whose catch did not fall and the sites that caught none.</p>
 <p>An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 interval: see <code><a href="pk_diag_boundary.html">pk_diag_boundary()</a></code>. Every abundance is computed from <code>p</code>, so when <code>p</code> is
 flagged the <code>N</code> rows lose their intervals too. The goodness-of-fit check compares the
-catch on each pass, over all sites, with what the fit expects. With two passes the model
-fits that exactly, so the check is not run there, and its row says so.</p>
+catch on each pass, over all sites, with what the fit expects. It is not run where the
+catch did not fall, at any number of passes, since there is then no fitted abundance to
+simulate from; nor with two passes where it fell, since the model then fits that catch
+exactly. Its row says which.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -187,16 +191,17 @@ returned; <code><a href="pk_history_build.html">pk_history_build()</a></code> wi
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Diagnostics:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  check            parameter value limit pass   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  optimiser                     0     0  yes    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  optimiser                           0  not run</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  hessian                    97.5  1e-06 yes    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  standard_errors               0     0  yes    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  boundary         p         0.482 0.01  yes    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sites_with_catch             20     1  yes    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  catch_declines             1.55     2  yes    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  gof                              0.05  not run</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   optimiser: not run: stats::optimize() returns no convergence code</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   catch_declines: 0 of 20 sites with a catch caught as many on the last pass as on the first; 0 caught none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   gof: not run (nsim = 0)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 check not run.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 checks not run.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the capture probability, and abundance at the first sites</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">estimates</span><span class="op">)</span></span></span>
@@ -213,7 +218,7 @@ returned; <code><a href="pk_history_build.html">pk_history_build()</a></code> wi
 <span class="r-in"><span><span class="va">fit_flat</span> <span class="op">&lt;-</span> <span class="fu">pk_fit_removal</span><span class="op">(</span><span class="va">y_flat</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit_flat</span><span class="op">$</span><span class="va">diagnostics</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              check parameter        value limit  pass</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        optimiser      &lt;NA&gt; 0.000000e+00 0e+00  TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        optimiser      &lt;NA&gt;           NA 0e+00    NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2          hessian      &lt;NA&gt; 4.122327e-08 1e-06 FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3  standard_errors      &lt;NA&gt; 0.000000e+00 0e+00  TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4         boundary         p 2.061182e-09 1e-02 FALSE</span>
@@ -221,7 +226,7 @@ returned; <code><a href="pk_history_build.html">pk_history_build()</a></code> wi
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6   catch_declines      &lt;NA&gt; 2.111111e+00 2e+00 FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7              gof      &lt;NA&gt;           NA 5e-02    NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                         note</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                     not run: stats::optimize() returns no convergence code</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                           </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                           </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                           </span>

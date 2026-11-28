@@ -142,20 +142,20 @@ state keeps what it has.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">estimates</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   parameter  estimate         se     lower     upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       psi 0.5134944 0.04656886 0.4227807 0.6033277</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2         p 0.4244251 0.02904016 0.3687397 0.4820976</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       psi 0.5134947 0.04656826 0.4227822 0.6033269</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         p 0.4244344 0.02904012 0.3687489 0.4821067</span>
 <span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">coefficients</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   parameter        term    estimate        se      lower       upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       psi (Intercept)  0.03927179 0.1861539 -0.3255831  0.40412664</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       psi        elev  0.67631590 0.2203174  0.2445017  1.10813011</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3         p (Intercept) -0.30463372 0.1188765 -0.5376274 -0.07164003</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       psi (Intercept)  0.03927397 0.1861515 -0.3255763  0.40412421</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       psi        elev  0.67627883 0.2203130  0.2444732  1.10808445</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         p (Intercept) -0.30459591 0.1188757 -0.5375880 -0.07160386</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># occupancy one standard deviation below the mean elevation, at it, and above it</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>elev <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   elev  estimate         se     lower     upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   -1 0.3459150 0.06393276 0.2331046 0.4792058</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    0 0.5098167 0.04652052 0.4193157 0.5996787</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    1 0.6716347 0.06487915 0.5346950 0.7845146</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   -1 0.3459239 0.06393276 0.2331128 0.4792139</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    0 0.5098172 0.04651993 0.4193174 0.5996781</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    1 0.6716270 0.06487855 0.5346894 0.7845066</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

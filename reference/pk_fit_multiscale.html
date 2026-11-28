@@ -198,10 +198,11 @@ intercept in the formula the units of a covariate do not change the fit, and
 of its square, which move together: each has a wide interval and none can be read alone.
 Where a coefficient is what is wanted, centre the covariate before squaring it, or write
 <code>poly(x, 2)</code>.</p>
-<p>Three formulas are searched as written. One with a single column and no intercept, such
-as <code>~ 0 + x</code>: there the units of <code>x</code> do matter, so keep its values near 1. One whose terms
-repeat one another, such as a covariate entered twice: no search can tell them apart, and
-the fit fails its <code>hessian</code> check. And one with a covariate whose spread is a tiny share of
+<p>Four kinds of formula are searched as written. An intercept alone, <code>~ 1</code>, which such columns
+would leave as it is. One with a single column and no intercept, such as <code>~ 0 + x</code>: there the
+units of <code>x</code> do matter, so keep its values near 1. One whose columns repeat one another, such
+as a covariate beside a multiple of it: no search can tell them apart, and the fit fails its
+<code>hessian</code> check. And one with a covariate whose spread is a tiny share of
 its distance from zero, beside its square: the two are then the same column to within R's
 tolerance, and the fit fails the same check. Centre such a covariate.</p>
 <p>An offset and a random-effect term (<code>(1 | g)</code>) are refused.</p>

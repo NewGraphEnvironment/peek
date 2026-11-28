@@ -174,9 +174,25 @@ knots, the model is the one the kept data define.</p></li>
 </ul><p><a href="pk_fit.html">predict()</a> carries <code><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale()</a></code>, <code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code> and splines to new values. An expression
 that takes a summary of the covariate itself, such as <code>I(x &gt; median(x))</code>, is worked out
 again from the new values, as in any R model: give it the cut-off as a number.</p>
-<p>Centre a covariate before squaring it, or write <code>poly(x, 2)</code>. The search is made on the
-columns as written, and columns that move together, as a covariate far from zero and its
-square do, can leave it short of the best fit with every check passing.</p>
+<p>Wherever a formula gives two or more columns, an intercept included, the search is made
+on columns built from them that are on one scale and do not move together, held to a
+tighter tolerance than unmarked's default, and the coefficients and their intervals are then
+given for the formula as written. So with an intercept in the formula the units of a
+covariate do not change the fit, and <code>~ x + I(x^2)</code> with <code>x</code> far from zero is the fit
+<code>~ poly(x, 2)</code> gives: <a href="pk_fit.html">predict()</a> says the same from either. Its coefficients are
+still those of <code>x</code> and of its square, which move together: each has a wide interval and none
+can be read alone. Where a coefficient is what is wanted, centre the covariate before
+squaring it, or write <code>poly(x, 2)</code>.</p>
+<p>Four kinds of formula are searched as written. The tolerance is the whole fit's, so such a
+formula keeps unmarked's own only where the other formula is searched as written too. An
+intercept alone, <code>~ 1</code>, which such columns would leave as it is. One with a single column and
+no intercept, such as <code>~ 0 + x</code>, which no such columns change; with <code>x</code> near 30, the fits
+measured came within 0.001 in log-likelihood of the same model with <code>x</code> divided by 30. One
+whose columns repeat one another, such as a covariate beside a multiple of it: no search can
+tell them apart, and the fit fails its <code>hessian</code> check. And one with a covariate whose
+spread is a tiny share of its distance from zero, beside its square: the two are then the
+same column to within R's tolerance, and every fit measured at a spread of 1e-4 of the mean
+failed the same check. Centre such a covariate.</p>
 <p>An offset and a random-effect term (<code>(1 | g)</code>) are refused.</p>
     </div>
     <div class="section level2">
@@ -234,8 +250,8 @@ returned.</p></div>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">pk_fit_occupancy</span><span class="op">(</span><span class="va">y</span>, p <span class="op">=</span> <span class="op">~</span><span class="va">days</span>, visit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>days <span class="op">=</span> <span class="va">days</span><span class="op">)</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>days <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">7</span><span class="op">)</span><span class="op">)</span>, parameter <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   days  estimate         se     lower     upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1 0.2098490 0.04403160 0.1363072 0.3088788</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    7 0.6333887 0.05363757 0.5234953 0.7309630</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1 0.2097956 0.04402538 0.1362665 0.3088152</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    7 0.6334720 0.05363358 0.5235824 0.7310355</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

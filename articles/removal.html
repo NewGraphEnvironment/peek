@@ -93,8 +93,11 @@ catch falls from pass to pass is what tells them apart, and
 <code><a href="../reference/pk_fit_removal.html">pk_fit_removal()</a></code> in the R package <code>peek</code> <span class="citation">(<a href="#ref-peek">Irvine 2026</a>)</span> estimates
 both from it. It also returns <strong>checks</strong>: tests the package
 runs on every fit. Each asks one yes-or-no question about whether
-something looks wrong, such as whether the catch fell at all, and passes
-or fails. Their statistical name is <strong>diagnostics</strong>.</p>
+something looks wrong, such as whether the catch fell at all, and either
+fails or finds nothing wrong. Their statistical name is
+<strong>diagnostics</strong>. Every survey in this article is simulated,
+so the fish each site held and the capture probability are known, and
+the estimates can be held to them.</p>
 <p><strong>Does it find what was there?</strong> To find out, surveys
 where the truth is known were simulated, 2,000 of each kind, and every
 one was fitted. The answer depends on the survey:</p>
@@ -110,25 +113,28 @@ farthest, where the truth is 40.0%, and abundance comes within 0.14% of
 the truth on average. The intervals, built to hold the truth in 95% of
 surveys, hold it in 95% to 100%.</li>
 <li>
-<strong>The other surveys tried show two ways it goes
+<strong>The other surveys tried show three ways it goes
 wrong.</strong> With two passes, a capture probability of 20% and 10
 fish a site, the catch does not fall at all in 13% of surveys, and the
 estimate of abundance then runs off without bound; in the rest it
-averages 145% of the truth. And where a pass catches fewer of the fish
-left than the pass before it did, abundance averages 87% of the
-truth.</li>
+averages 145% of the truth. Where a pass catches fewer of the fish left
+than the pass before it did, abundance averages 87% of the truth. And
+where capture is 70% at half the sites and 30% at the other half,
+abundance averages 72% of the truth at the sites where it is lower and
+107% where it is higher.</li>
 <li>
-<strong>The checks flag the first and seldom the second.</strong>
+<strong>The checks flag the first and seldom the others.</strong>
 Every survey whose catch did not fall is flagged. Where the capture
-probability fell from pass to pass, no check flags a survey but goodness
-of fit, which fails 12% of them against 4% where the model holds. A fit
-can pass every check and still be off.</li>
+probability fell from pass to pass, or differed among sites, no check
+flags a survey but goodness of fit, which fails 12% and 18% of them
+against 4% where the model holds. A fit can fail no check and still be
+off.</li>
 </ul>
-<p>The figure below sets each estimate beside its truth, for the five
+<p>The figure below sets each estimate beside its truth, for the six
 kinds of survey in the two tables of surveys that meet the conditions
 and surveys that miss one.</p>
 <div class="figure" style="text-align: center">
-<img src="removal_files/figure-html/fig-estimates-1.png" class="r-plt" alt='Each estimate beside its truth, for each kind of survey: the open circle is the truth and the filled dot the average estimate over 2,000 simulated surveys, and the line joins them. The longer the line, the farther the estimates land from the truth on average. The top panel is the capture probability; the bottom is abundance, written as a percent of the truth, so the truth is at 100%. The triangle is an average beyond 200%: in the survey with two passes, the fits whose catch did not fall put abundance without bound. Blue marks are the kinds of survey that meet the conditions in the answer. Red marks are the other surveys tried. "How close does it come?" and "Where does it break?" describe each kind.' width="900"><p class="caption">
+<img src="removal_files/figure-html/fig-estimates-1.png" class="r-plt" alt="Each estimate beside its truth, for each kind of survey: the open circle is the truth and the filled dot the average estimate over 2,000 simulated surveys, and the line joins them. The longer the line, the farther the estimates land from the truth on average. The top panel is the capture probability; the bottom is abundance, written as a percent of the truth, so the truth is at 100%. The triangle is an average beyond 200%: in the survey with two passes, the fits whose catch did not fall put abundance without bound. Where capture differs among sites, abundance has a row for each half of the sites, named by that half's capture probability. Blue marks are the kinds of survey that meet the conditions in the answer. Red marks are the other surveys tried. &quot;How close does it come?&quot; and &quot;Where does it break?&quot; describe each kind." width="900"><p class="caption">
 Each estimate beside its truth, for each kind of survey: the open circle
 is the truth and the filled dot the average estimate over 2,000
 simulated surveys, and the line joins them. The longer the line, the
@@ -136,10 +142,11 @@ farther the estimates land from the truth on average. The top panel is
 the capture probability; the bottom is abundance, written as a percent
 of the truth, so the truth is at 100%. The triangle is an average beyond
 200%: in the survey with two passes, the fits whose catch did not fall
-put abundance without bound. Blue marks are the kinds of survey that
-meet the conditions in the answer. Red marks are the other surveys
-tried. “How close does it come?” and “Where does it break?” describe
-each kind.
+put abundance without bound. Where capture differs among sites,
+abundance has a row for each half of the sites, named by that half’s
+capture probability. Blue marks are the kinds of survey that meet the
+conditions in the answer. Red marks are the other surveys tried. “How
+close does it come?” and “Where does it break?” describe each kind.
 </p>
 </div>
 <div class="section level2">
@@ -204,11 +211,11 @@ Moran’s and Zippin’s model. The original papers were not read.</p>
 <h2 id="what-does-one-survey-look-like">What does one survey look like?<a class="anchor" aria-label="anchor" href="#what-does-one-survey-look-like"></a>
 </h2>
 <p>The data are a table with a row for each site and a column for each
-pass, holding the catch. <code><a href="../reference/pk_sim_removal.html">pk_sim_removal()</a></code> draws one for a
-survey where the truth is known. Here it is 30 sites and 3 passes, each
-site holding a number of fish drawn around 40, and each pass catching
-half the fish still there (<code>p = 0.5</code>). These are the first
-four sites:</p>
+pass, holding the catch. This one is simulated by
+<code><a href="../reference/pk_sim_removal.html">pk_sim_removal()</a></code>, so the truth is known. Here it is 30
+sites and 3 passes, each site holding a number of fish drawn around 40,
+and each pass catching half the fish still there (<code>p = 0.5</code>).
+These are the first four sites:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_sim_removal.html">pk_sim_removal</a></span><span class="op">(</span>n_site <span class="op">=</span> <span class="fl">30</span>, n_pass <span class="op">=</span> <span class="fl">3</span>, n_fish <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">40</span><span class="op">)</span>, p <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
@@ -260,60 +267,71 @@ Each asks one question:</p>
 <table class="table">
 <caption>The seven checks returned with the example’s fit.</caption>
 <colgroup>
-<col width="16%">
-<col width="76%">
+<col width="11%">
+<col width="52%">
 <col width="7%">
+<col width="28%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Check</th>
 <th align="left">What it asks</th>
-<th align="center">Passed</th>
+<th align="center">Result</th>
+<th align="left">Why not run</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left"><code>optimiser</code></td>
 <td align="left">Did the search for the best-fitting values finish?</td>
-<td align="center">yes</td>
+<td align="center">not run</td>
+<td align="left">stats::optimize() returns no convergence code</td>
 </tr>
 <tr class="even">
 <td align="left"><code>hessian</code></td>
 <td align="left">Do the data pin capture probability down, or would very
 different values fit as well?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
+<td align="left"></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>standard_errors</code></td>
 <td align="left">Could an uncertainty be worked out for capture
 probability?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
+<td align="left"></td>
 </tr>
 <tr class="even">
 <td align="left"><code>boundary p</code></td>
 <td align="left">Is capture probability stuck at 0% or 100%?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
+<td align="left"></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>sites_with_catch</code></td>
 <td align="left">Was any fish caught at any site?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
+<td align="left"></td>
 </tr>
 <tr class="even">
 <td align="left"><code>catch_declines</code></td>
 <td align="left">Did the catch fall from pass to pass, over all the
 sites?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
+<td align="left"></td>
 </tr>
 <tr class="odd">
 <td align="left"><code>gof</code></td>
 <td align="left">Do the data look like data this model could have
 produced?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
+<td align="left"></td>
 </tr>
 </tbody>
 </table>
-<p>All seven pass here. A pass means the check found nothing against its
-limit. It does not show that an estimate is right: “Where does it
-break?” has surveys that pass the checks and still run low.</p>
+<p>Here <code>optimiser</code> is not run, since the search for capture
+probability, <code><a href="https://rdrr.io/r/stats/optimize.html" class="external-link">stats::optimize()</a></code>, returns no convergence code
+for it to read, and the other six find nothing against their limits.
+That does not show that an estimate is right: “Where does it break?” has
+surveys that fail no check and still run low.</p>
 <p><code>catch_declines</code> reads the pass on which a fish was
 caught, averaged over every fish caught. Where that average is not below
 the middle pass, the catch did not fall, and the likelihood is highest
@@ -324,9 +342,11 @@ catch did not fall, and those that caught nothing.</p>
 <p>The last check, goodness of fit, compares the catch on each pass,
 summed over the sites, with what the fit expects. It simulates 199
 surveys from the fit and fails when the real data fit worse than nearly
-all of them, a method called a <strong>parametric bootstrap</strong>.
-With two passes the model always matches the summed catch exactly, so
-the check is not run there, and its row says so.</p>
+all of them, a method called a <strong>parametric bootstrap</strong>. It
+is not run where the catch did not fall, at any number of passes, since
+the fit then has no abundance to simulate from; nor with two passes
+where the catch fell, since the model then matches the summed catch
+exactly. Its row says which.</p>
 </div>
 <div class="section level2">
 <h2 id="how-close-does-it-come">How close does it come?<a class="anchor" aria-label="anchor" href="#how-close-does-it-come"></a>
@@ -454,16 +474,16 @@ cannot be narrower than a fish.</p>
 conditions. For abundance in the survey with two passes, the table gives
 the average over the fits with no failed check, since the flagged fits
 put it without bound.</p>
-<table class="table">
+<table style="width:100%;" class="table">
 <caption>Surveys that miss a condition, each simulated 2,000 times. A
 fit that returns no interval counts as not holding the truth. A failed
 check is any of the checks these fits run, which is every one but
 goodness of fit.</caption>
 <colgroup>
-<col width="46%">
+<col width="45%">
+<col width="12%">
 <col width="8%">
-<col width="9%">
-<col width="20%">
+<col width="19%">
 <col width="3%">
 <col width="10%">
 </colgroup>
@@ -510,6 +530,31 @@ a site, capture 60%, 45%, 30% on the passes in turn</td>
 <td align="right">59%</td>
 <td align="right"></td>
 </tr>
+<tr class="odd">
+<td align="left">Capture that differs among sites: 30 sites, 3 passes,
+40 fish a site, capture 70% and 30% at half the sites each</td>
+<td align="left">Capture probability</td>
+<td align="right">50.0% (their average)</td>
+<td align="right">55.2%</td>
+<td align="right">28%</td>
+<td align="right">0%</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">Abundance where capture is 70%</td>
+<td align="right">40.0 fish</td>
+<td align="right">42.8 fish</td>
+<td align="right">66%</td>
+<td align="right"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">Abundance where capture is 30%</td>
+<td align="right">40.0 fish</td>
+<td align="right">28.9 fish</td>
+<td align="right">12%</td>
+<td align="right"></td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -520,8 +565,8 @@ a site of 10 fish caught at 20% a pass gives up about 3.6 fish, and in
 summed over the sites. Each of those fits is flagged by
 <code>catch_declines</code> and by the <code>boundary</code> check,
 which finds capture probability below 1%, and comes back with no
-interval. The fits that pass still run high: abundance averages 14.5
-fish where the truth is 10.</li>
+interval. The fits that fail no check still run high: abundance averages
+14.5 fish where the truth is 10.</li>
 <li>
 <strong>Capture that falls by pass.</strong> In streams where marked
 fish were counted, each pass caught a smaller share of the fish left
@@ -531,16 +576,26 @@ estimates there ran low <span class="citation">(<a href="#ref-peterson2004Evalua
 probability explains, the fit reads capture probability as 68%, above
 even the first pass’s 60%, and abundance averages 87% of the truth. No
 check but goodness of fit flags it, and that one seldom (below).</li>
+<li>
+<strong>Capture that differs among sites.</strong> Where one pass
+catches 70% of the fish at half the sites and 30% at the other half, the
+fit still has one capture probability for every site. It reads it as
+55%, near the average of the two, which no site has. Abundance then
+averages 28.9 fish where the truth is 40 at the sites where capture is
+lower, 72% of the truth, with intervals that hold the truth at 12% of
+them; and 42.8 fish, 107% of the truth, where it is higher. No check but
+goodness of fit flags it, and that one seldom (below).</li>
 </ul>
 <div class="section level3">
 <h3 id="what-does-the-goodness-of-fit-check-see">What does the goodness-of-fit check see?<a class="anchor" aria-label="anchor" href="#what-does-the-goodness-of-fit-check-see"></a>
 </h3>
 <p>The last of the checks asks whether the real data look like data the
-fitted model would produce. A pass does not show the model is right.
-When the model is right, the check fails about 5% of surveys, which is
-how it is set. It seldom sees a capture probability that falls by pass,
-or one that differs among sites: summed over the sites, those catches
-still fall much as one capture probability’s would.</p>
+fitted model would produce. A check that finds nothing does not show the
+model is right. When the model is right, the check fails about 5% of
+surveys, which is how it is set. It seldom sees a capture probability
+that falls by pass, or one that differs among sites: summed over the
+sites, those catches still fall much as one capture probability’s
+would.</p>
 <table class="table">
 <caption>How often the goodness-of-fit check failed, over 200 simulated
 surveys a row, each of 30 sites, 3 passes and 40 fish a site. Where
@@ -575,9 +630,8 @@ allows one value for every site</td>
 <div class="section level3">
 <h3 id="what-was-not-tried">What was not tried?<a class="anchor" aria-label="anchor" href="#what-was-not-tried"></a>
 </h3>
-<p>Three things. No survey here has fish that move into or out of the
-site between passes, passes that stop once a pass catches nothing, or a
-capture probability that differs among sites held to the bar.</p>
+<p>Two things. No survey here has fish that move into or out of the site
+between passes, or passes that stop once a pass catches nothing.</p>
 </div>
 </div>
 <div class="section level2">
@@ -587,7 +641,7 @@ capture probability that differs among sites held to the bar.</p>
 <li>
 <strong>Data.</strong> Every survey in this article is simulated by
 <code><a href="../reference/pk_sim_removal.html">pk_sim_removal()</a></code>. The simulation results were built on
-2026-11-25.</li>
+2026-11-27.</li>
 <li>
 <strong>Software.</strong> The R package <code>peek</code> <span class="citation">(<a href="#ref-peek">Irvine 2026</a>)</span> and, for
 the figures, <a href="https://ggplot2.tidyverse.org" class="external-link"><code>ggplot2</code></a> <span class="citation">(<a href="#ref-ggplot2">Wickham 2016</a>)</span>. The

@@ -154,14 +154,14 @@ with imperfect detection. <em>Methods in Ecology and Evolution</em> 1, 131-139.
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/warning.html" class="external-link">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="pk_fit_occupancy.html">pk_fit_occupancy</a></span><span class="op">(</span><span class="va">y</span>, psi <span class="op">=</span> <span class="op">~</span><span class="va">elev</span>, site <span class="op">=</span> <span class="va">site</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">coefficients</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   parameter        term   estimate          se       lower      upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1       psi (Intercept)   1.219012   2.2523461   -3.195505   5.633529</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2       psi        elev 178.212188 182.5730191 -179.624354 536.048730</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3         p (Intercept)   1.869160   0.2240926    1.429947   2.308374</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1       psi (Intercept)   1.620132   2.6943681   -3.660732   6.900997</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       psi        elev 216.941020 226.9394944 -227.852215 661.734256</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         p (Intercept)   1.868889   0.2240695    1.429721   2.308057</span>
 <span class="r-in"><span><span class="fu">pk_diag_boundary</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             check parameter        value    limit  pass note</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1        boundary       psi 1.799758e-09 0.010000 FALSE     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        boundary         p 1.336389e-01 0.010000  TRUE     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 boundary_fitted       psi 9.299318e-01 1.959964 FALSE     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        boundary       psi 1.975398e-11 0.010000 FALSE     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        boundary         p 1.336703e-01 0.010000  TRUE     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 boundary_fitted       psi 9.214334e-01 1.959964 FALSE     </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

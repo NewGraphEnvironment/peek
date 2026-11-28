@@ -91,8 +91,11 @@ conservation or restoration decision needs both numbers:
 both from repeat visits to each site. It also returns
 <strong>checks</strong>: tests the package runs on every fit. Each asks
 one yes-or-no question about whether something looks wrong, such as
-whether the species was detected at any site, and passes or fails. Their
-statistical name is <strong>diagnostics</strong>.</p>
+whether the species was detected at any site, and either fails or finds
+nothing wrong. Their statistical name is <strong>diagnostics</strong>.
+Every survey in this article is simulated, so where the species is and
+how often a visit finds it are known, and the estimates can be held to
+them.</p>
 <p><strong>Does it find what was there?</strong> To find out, surveys
 where the truth is known were simulated, 2,000 of each kind, and every
 one was fitted. The answer depends on the survey:</p>
@@ -118,8 +121,8 @@ splits the sites.</li>
 of the fits with detection of 10% on 3 visits, 2% of the small survey’s
 and of the rare species’, 12% where the species moves between visits,
 under 1% where detection falls from pass to pass, and every fit where a
-covariate splits the sites. A fit can pass every check run and still be
-off.</li>
+covariate splits the sites. A fit can fail none of the checks run and
+still be off.</li>
 </ul>
 <p>The figure below sets each kind of survey’s average estimate of
 occupancy beside its truth.</p>
@@ -195,11 +198,12 @@ were seen are most probable, with the R package <a href="https://ecoverseR.githu
 </h2>
 <p>The data are a table with a row for each site and a column for each
 visit: 1 for a detection, 0 for none, and <code>NA</code> for a visit
-that was not made. <code><a href="../reference/pk_sim_occupancy.html">pk_sim_occupancy()</a></code> draws such a table
-for a survey where the truth is known. Here it is 100 sites visited 5
-times, where each site has a 60% chance of holding the species
-(<code>psi</code>) and each visit a 30% chance of finding it there
-(<code>p</code>). The code writes a share as a decimal, 60% as 0.6:</p>
+that was not made. This one is simulated by
+<code><a href="../reference/pk_sim_occupancy.html">pk_sim_occupancy()</a></code>, so the truth is known. Here it is 100
+sites visited 5 times, where each site has a 60% chance of holding the
+species (<code>psi</code>) and each visit a 30% chance of finding it
+there (<code>p</code>). The code writes a share as a decimal, 60% as
+0.6:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_sim_occupancy.html">pk_sim_occupancy</a></span><span class="op">(</span>n_site <span class="op">=</span> <span class="fl">100</span>, n_visit <span class="op">=</span> <span class="fl">5</span>, psi <span class="op">=</span> <span class="fl">0.6</span>, p <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
@@ -242,73 +246,73 @@ Each asks one question:</p>
 <table class="table">
 <caption>The nine checks returned with the example’s fit.</caption>
 <colgroup>
-<col width="23%">
-<col width="69%">
-<col width="6%">
+<col width="22%">
+<col width="67%">
+<col width="10%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Check</th>
 <th align="left">What it asks</th>
-<th align="center">Passed</th>
+<th align="center">Result</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left"><code>optimiser</code></td>
 <td align="left">Did the search for the best-fitting values finish?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
 </tr>
 <tr class="even">
 <td align="left"><code>hessian</code></td>
 <td align="left">Do the data pin the estimates down, or would very
 different values fit as well?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>standard_errors</code></td>
 <td align="left">Could an uncertainty be worked out for every
 estimate?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
 </tr>
 <tr class="even">
 <td align="left"><code>boundary psi</code></td>
 <td align="left">Is occupancy stuck at 0% or 100%?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>boundary p</code></td>
 <td align="left">Is detection stuck at 0% or 100%?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
 </tr>
 <tr class="even">
 <td align="left"><code>sites_with_detection</code></td>
 <td align="left">Was the species detected at any site?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>sites_revisited</code></td>
 <td align="left">Was any site visited more than once?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
 </tr>
 <tr class="even">
 <td align="left"><code>visits_without_detection</code></td>
 <td align="left">Did any visit find nothing?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>gof</code></td>
 <td align="left">Do the data look like data this model could have
 produced?</td>
-<td align="center">yes</td>
+<td align="center">no problem</td>
 </tr>
 </tbody>
 </table>
-<p>All nine pass here. A pass means the check found nothing against its
-limit. It does not show that an estimate is right: “Where does it
-break?” has surveys that pass every check run on them and still run
-high. The last one, goodness of fit, simulates 199 surveys from the fit
-and fails when the real data fit worse than nearly all of them, a method
-called a <strong>parametric bootstrap</strong> <span class="citation">(<a href="#ref-mackenzie2004AssessingFit">MacKenzie and
-Bailey 2004</a>)</span>. A check that fails does not stop the fit: the
+<p>None of the nine fails here: each found nothing against its limit.
+That does not show that an estimate is right: “Where does it break?” has
+surveys that fail none of the checks run on them and still run high. The
+last one, goodness of fit, simulates 199 surveys from the fit and fails
+when the real data fit worse than nearly all of them, a method called a
+<strong>parametric bootstrap</strong> <span class="citation">(<a href="#ref-mackenzie2004AssessingFit">MacKenzie and Bailey
+2004</a>)</span>. A check that fails does not stop the fit: the
 estimates come back with the failure beside them, and printing the fit
 names the checks that failed. One failure changes what comes back. An
 estimate stuck at 0% or 100%, called a <strong>boundary
@@ -345,8 +349,8 @@ that the site holds the species given what its visits showed, called
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">$</span><span class="va">states</span><span class="op">$</span><span class="va">site</span><span class="op">[</span><span class="op">!</span><span class="va">fit2</span><span class="op">$</span><span class="va">states</span><span class="op">$</span><span class="va">site</span><span class="op">$</span><span class="va">detected</span>, <span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   site detected estimate      se   lower  upper</span></span>
 <span><span class="co">#&gt; 1    1    FALSE   0.0186 0.00819 0.00781 0.0437</span></span>
-<span><span class="co">#&gt; 2    2    FALSE   0.0256 0.01033 0.01153 0.0558</span></span>
-<span><span class="co">#&gt; 3    3    FALSE   0.0419 0.01514 0.02044 0.0839</span></span></code></pre></div>
+<span><span class="co">#&gt; 2    2    FALSE   0.0256 0.01033 0.01154 0.0559</span></span>
+<span><span class="co">#&gt; 3    3    FALSE   0.0419 0.01515 0.02045 0.0839</span></span></code></pre></div>
 <p>A site with a detection has a probability of 100%. At the 92 sites
 with none, eight empty visits leave every site less likely to hold the
 species than its elevation alone suggests, and the figure shows by how
@@ -623,8 +627,8 @@ among them the estimates average 47% where the truth is 50%.</p></li>
 <li><p><strong>A small survey and a rare species.</strong> Occupancy
 runs high: the estimates average 54% where the truth is 50% for the
 small survey, and 13% where it is 10% for the rare species. Yet 98% or
-more of the fits pass every check run. Their intervals are wide, which
-is why they still hold the truth.</p></li>
+more of the fits fail none of the checks run. Their intervals are wide,
+which is why they still hold the truth.</p></li>
 <li><p><strong>A species that moves between visits.</strong> This breaks
 closure, and the estimate is neither of the two things it might be read
 as. The estimates average 77%, where the share of sites holding the
@@ -645,7 +649,7 @@ species is at every site above the average elevation and at none below
 called <strong>complete separation</strong>. No slope is steep enough,
 so the search runs until it is stopped and the occupancy it returns for
 a site is not a measurement. The estimate of occupancy at the mean
-elevation is flagged in 66% of these fits. The
+elevation is flagged in 77% of these fits. The
 <code>boundary_fitted</code> check reads every site and flags 100%, and
 <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> then returns a site’s occupancy on either side
 with no interval. The same happens to one level of a factor when the
@@ -660,14 +664,14 @@ from a different starting point and keeps that fit when it fits the data
 better, which it did in 5% of the surveys with many visits and weak
 detection.</p></li>
 <li>
-<p><strong>A pass on goodness of fit does not show the model is
-right.</strong> The last of the checks, goodness of fit, asks whether
+<p><strong>Goodness of fit finding nothing does not show the model
+is right.</strong> The last of the checks, goodness of fit, asks whether
 the real data look like data the fitted model would produce. It works
 like a smoke alarm. When the model is badly wrong it nearly always
-fails. When the model is moderately wrong it often passes. And when the
-model is right it still fails about 5% of surveys, which is how the
-check is set. So a failure is worth acting on, and a pass says
-little.</p>
+fails. When the model is moderately wrong it often finds nothing. And
+when the model is right it still fails about 5% of surveys, which is how
+the check is set. So a failure is worth acting on, and a check that
+finds nothing says little.</p>
 <p>The check also assumes something about how the survey was run. Each
 simulated survey is given the same missed visits as the real one, as if
 they had been set before the survey began. A protocol that stops
@@ -728,7 +732,7 @@ first detection</td>
 <li>
 <strong>Data.</strong> Every survey in this article is simulated by
 <code><a href="../reference/pk_sim_occupancy.html">pk_sim_occupancy()</a></code>. The simulation results were built on
-2026-11-25 with <code>unmarked</code> 1.5.2.</li>
+2026-11-28 with <code>unmarked</code> 1.5.2.</li>
 <li>
 <strong>Software.</strong> The R packages <code>peek</code> <span class="citation">(<a href="#ref-peek">Irvine 2026</a>)</span>,
 <code>unmarked</code> <span class="citation">(<a href="#ref-kellner2023UnmarkedPackage">Kellner et al. 2023</a>)</span>
