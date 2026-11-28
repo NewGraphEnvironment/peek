@@ -546,10 +546,12 @@ by construction:
   (round 6): `split`'s `hessian` share, 0 to 0.008, and removal's five `optimiser` shares, 0 to
   not run; a search for their old values in prose found no sentence they make stale, and the
   optimiser's are said in `research/recovery.md` and the removal article as not run.
-- **The sentences** (`sentences.py`, `numbers_pool.R`): every prose sentence the branch added
-  or changed, 368, from the diff against `origin/main`, in `planning/active/review-sentences.csv`
-  with a verdict each. The 247 with a number were held number by number to a pool of their
-  producers (every bundle value at the precisions prose prints, the recovery CSVs, findings,
-  progress and the logs the branch added); 10 held a number the pool does not, each read by hand
-  and holding (the csv says what each is). The 121 with no number were read against the code in
-  write-up rounds 4 and 5.
+- **The sentences** (`sentences.py`, `numbers_pool.R`), taken again at `73a43e8` after round 6:
+  every prose sentence the branch added or changed, 373, from the diff against `origin/main`, in
+  `planning/active/review-sentences.csv` with a verdict each. The 251 with a number were held
+  number by number to a pool of their producers (every bundle value at the precisions prose
+  prints, the recovery CSVs, findings, progress and the logs the branch added); 5 held a number
+  the pool does not, each read by hand and holding (the csv says what each is). The 122 with no
+  number were read against the code in write-up rounds 4 to 6. The pool is wide (the mutation
+  log alone holds many numbers), so a number found there is one with a producer, not proved
+  the right one; rounds 4 to 6 read the numbers of the new prose against their sources.
