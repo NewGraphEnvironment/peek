@@ -40,7 +40,7 @@ from fitted values, and its
 interval is taken on the log of the fish missed, the scale on which it cannot fall below the
 catch. The search has one parameter and at most one maximum, so it has no second start, and where the
 catch did not fall the fit reports what the search returned with no interval, and two checks
-fail on every such fit. The two hard designs each say what the estimate means where the model cannot work.
+fail on every such fit. The three hard designs each say what the estimate means where the model cannot work.
 
 **Where it differs.** As the pattern does where it makes the pattern's choices: no prior, one
 level for an interval, a goodness-of-fit check simulated from one set of fitted values, and one
@@ -262,7 +262,7 @@ page; `differs by design` names where the decision is recorded.
 | `standard_rule` | `R/recovery-removal.R:18` | A design is standard with at least 30 sites, an expected catch a site of at least 30 fish, 3 or 4 passes, and one p from 0.4 to 0.7. Written before any result of this code; the catch floor is from a paper's restatement of another, which was not read, and the 30 sites are peek's own. Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and the three standard designs meet the bar. The rule is held at those three and not across its range. | aligned |
 | `recovery_gof_off` | `R/recovery-removal.R:40` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
 | `recovery_live` | `tests/testthat/test-recovery-removal.R:10` | 1,000 surveys a design, live, from the logged run's seed: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
-| `recovery_false_alarm` | `tests/testthat/test-recovery-removal.R:170` | On a standard design at most 0.05 of fits may fail one of the checks that run, six of the seven a fit has, the goodness-of-fit check being off: the checks' own operating characteristic, measured (BDA3 ch. 4, p. 91). | aligned |
+| `recovery_false_alarm` | `tests/testthat/test-recovery-removal.R:170` | On a standard design at most 0.05 of fits may fail one of the checks that run, five of the seven a fit has, the goodness-of-fit check being off and the `optimiser` row not run since #95: the checks' own operating characteristic, measured (BDA3 ch. 4, p. 91). | aligned |
 | `hard_case_measured` | `tests/testthat/test-recovery-removal.R:207` | A hard case asserts the direction and rough size it was measured to have. Its limits were set from the first run, so they guard against change and are not a bar. | no bearing |
 | `estimand_parameter` | `R/recovery-removal.R:65` | The truth an abundance is held to is the fish its own site held in that survey, and p's the value the survey was drawn from, the mean over passes where it falls (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). A count is held to a bar of its own, the pattern's row `bar_count`. | aligned |
 | `heterogeneity_case` | `R/recovery-removal.R:161` | The goodness-of-fit check's power is measured on three scenarios, each of 200 surveys with 99 simulated: its operating characteristic (BDA3 ch. 4, p. 91). The one with two capture probabilities among the sites binds two simulated surveys, since the simulator takes p by pass and not by site; the hard design `p_differs` simulates its sites from the same facts the same way. | aligned |
@@ -285,7 +285,8 @@ the catch read before the passes).
 - It refits no design. Two fits were made for it, each of a survey typed by hand to show what
   a row says: `pk_fit_removal(matrix(c(20, 25, 30), 50, 3, byrow = TRUE), nsim = 0)`, whose
   `hessian` row passes, and `pk_fit_removal(matrix(c(4, 6), 50, 2, byrow = TRUE), nsim = 19)`,
-  whose `gof` row gives the two-pass reason. The prototype with a parameter for every site is #12's, in that
+  whose `gof` row gave the two-pass reason until #98 and since gives the reason that its catch
+  did not fall. The prototype with a parameter for every site is #12's, in that
   issue's archive: its p is the one measured number here that is from neither the logged run
   nor those two fits.
 - A page cited without a quote is checked to exist, to be in the chapter named where the page's

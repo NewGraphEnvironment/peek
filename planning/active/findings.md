@@ -409,6 +409,7 @@ tight    short of the top where poly fails no check (103): > 1e-6 in 0, > 1e-8 i
 | Error | Resolution |
 |-------|------------|
 | Two mutation runs exited non-zero after "finished", with `Error: unexpected ',' in ","` and then `unexpected assignment in "<-"`, and the first run's verdicts were cut by `| tail -30` | I edited `data-raw/recovery_mutate.R` (adding rows) while Rscript was still reading it; the rows themselves ran in worktrees and every one was noticed (23 of 23). Run the script from a copy (`$SP/recovery_mutate_<sha>.R`) and log to a file, never through `tail` |
+| Copying the runs' results back with `ssh m4 'bash -lc "tar -cf - ..."' > runs93.tar` gave "tar: Error opening archive: Unrecognized archive format", nothing extracted | The login shell prints terminal escape codes on stdout, ahead of the archive; `ssh m4 'cd ... && /usr/bin/tar -cf - ...'` without `bash -lc` gave a clean stream, 26 files, `md5 -r` equal at both ends |
 | `write.csv()` of `research/references.csv` churned all 147 rows | The file quotes a field only where it needs it; a writer of that form round-trips both CSVs byte for byte |
 
 ## Phase 4: the enumeration that ended the code review (2026-11-27)

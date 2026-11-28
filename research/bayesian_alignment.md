@@ -4,7 +4,8 @@
 the file was consolidated (#64); the verdicts are as read on 2026-11-16, and the
 goodness-of-fit rows as read again on 2026-11-18 after #21; two rows were added on 2026-11-26
 for what removal put into code every model shares (`bar_count`, `interval_follows_parameter`,
-#52) · **Issues:** #18 (the review); #3
+#52), and one on 2026-11-28 for the search on a form, which occupancy came to share with
+multi-scale occupancy (`search_form`, #93) · **Issues:** #18 (the review); #3
 built what it reads; #19, #20, #21 and #22 changed the six rows it found should change, and #23
 made the measurement it asked for; #38, #33 and #83 are what is open · **Produced by:** the code at
 this file's commit, read line by line; knowledge's `statistics` store as it was on 2026-11-16
@@ -27,7 +28,7 @@ form the check reads. The numbers are from `research/recovery*.csv`, the logged 
 logit scale, two starts, nine checks returned with every fit and one more for each parameter
 with a covariate, a goodness-of-fit test by
 simulation, and a bar every model must clear on surveys simulated from known values.
-Fifty-five choices in that pattern were each tied to the line of code that makes them and
+Fifty-six choices in that pattern were each tied to the line of code that makes them and
 read against the two books.
 
 **What stands.** The core of the pattern is what both books ask for. A fit is shown to
@@ -201,8 +202,8 @@ factorisation of its predictors (BDA3 ch. 14, p. 356).
 
 *Where it stands.* **Aligned** (`two_starts`, `start_from_data`, `search_form`, `hessian_limit`,
 `se_finite`, `sample_checks`). Since #85 occupancy, as multi-scale occupancy since #40, searches
-each design of two or more columns on columns built from it that are orthogonal and on one
-scale: the book's standardising, done inside the fit. And the pattern's own history is the book's point made by measurement: on one
+each design of two or more columns that are not linearly dependent on columns built from it
+that are orthogonal and on one scale: the book's standardising, done inside the fit. And the pattern's own history is the book's point made by measurement: on one
 standard design 0.049 of fits are kept from the second start, because the default start had
 stopped at a worse answer. Neither book says anything about an optimiser's convergence code, so
 that one row is **outside the books** (`optimiser_code`).

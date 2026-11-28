@@ -29,9 +29,9 @@ is occupancy's or says where else it is from.
 from an occupied site holds the species' DNA (theta), and the probability that a replicate of
 such a sample shows it. It copies the pattern occupancy set, with one difference in kind: the
 likelihood and the optimiser are peek's own, where occupancy's are a wrapped package's.
-Thirty-seven choices were each tied to the line of code that makes them: twenty-four are choices
-of the pattern made again in this model's code, under the pattern's names, and thirteen are
-its own.
+Thirty-six choices were each tied to the line of code that makes them: twenty-four are choices
+of the pattern made again in this model's code, under the pattern's names, and twelve are
+its own, since #93 moved the search on a form (`search_form`) to the pattern file.
 
 **What stands.** What is new here follows the books where they speak to a fit made by hand. The
 likelihood is computed on the log scale, as both books compute; its gradient is written out,

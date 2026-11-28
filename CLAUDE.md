@@ -638,7 +638,7 @@ removal's checks):
   gives both the same tolerance and a tolerance set from measurement (`progress.md` of #93 lists
   twenty).
 - **A seed chosen to show a case on a fit that stopped short can stop showing it** once the fit
-  reaches the top: two state tests and the steep quadratic's were reseeded, and a separation's
+  reaches the top: a state test and the steep quadratic's were reseeded, and a separation's
   headline `boundary` row moved across its limit.
 - **Never edit a script a run is reading, a mutation table's included.** Two runs ended in a
   parse error after "finished" because rows were added mid-run; run the script from a copy.

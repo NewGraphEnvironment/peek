@@ -498,12 +498,15 @@ findings), on those 103 surveys:
 - `predict()` from the two formulas agrees to 1.0e-7 in the estimate and 8.8e-8 in a bound.
 
 The logged run moved only the three designs with a design of two or more columns. On
-`covariates` and `falling_p_by_pass` every number moved by under 1e-5, a search's noise. On
-`split`, which has no optimum, the tighter search climbs farther along the split before it
-stops: the optimiser's code fails in 0.992 of fits where it failed in 0.949, the headline
-`boundary` row in 0.766 where it failed in 0.658, and the Hessian check in 0.008 where it failed
-in none; detection's estimate moved by 2.4e-5. Every other design came back identical in every
-number.
+`covariates` and `falling_p_by_pass` every number of the summary moved by under 1e-5, a
+search's noise; the coverage of a site's state moved by at most 5e-4 (0.958 to 0.957 on
+`falling_p_by_pass`), and the share of fits kept from the data's start went from 0.0005 and
+0.001 to none. On `split`, which has no optimum, the tighter search climbs farther along the
+split before it stops: the optimiser's code fails in 0.992 of fits where it failed in 0.949,
+the headline `boundary` row in 0.766 where it failed in 0.658, and the Hessian check in 0.008
+where it failed in none; a site's state has no interval at 0.995 of sites where it had none at
+0.986, and detection's estimate moved by 2.4e-5. Every other design came back identical in
+every number.
 
 Four kinds of formula are searched as written, which `?pk_fit_occupancy` names: an intercept
 alone; one column with no intercept, where with x around 30 the fits measured came within 1.4e-4
