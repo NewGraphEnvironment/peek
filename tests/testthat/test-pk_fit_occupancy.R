@@ -1094,7 +1094,7 @@ test_that("a fit of one column a part is occu()'s own, to the last digit", {
   }
 })
 
-test_that("columns that are linearly dependent are searched as written, and fail the checks they failed", {
+test_that("columns that are linearly dependent are searched as written, and fail the Hessian check", {
   skip_if_not_installed("unmarked")
   set.seed(853)
   site <- data.frame(x = stats::rnorm(100))
@@ -1104,8 +1104,11 @@ test_that("columns that are linearly dependent are searched as written, and fail
   m <- suppressWarnings(occu_direct(~ 1 ~ x + twice, y, site = site))
   expect_identical(fit$loglik, -m@negLogLike)
   expect_identical(fit$convergence$hessian, m@opt$hessian)
+  # whether the near-singular Hessian then inverts to finite standard errors is the platform's
+  # arithmetic: on macOS it does not, on GitHub's Linux runner it does, so `standard_errors` is
+  # not held here
   checks <- fit$diagnostics
-  expect_identical(checks$pass[checks$check %in% c("hessian", "standard_errors")], c(FALSE, FALSE))
+  expect_false(checks$pass[checks$check == "hessian"])
 })
 
 test_that("the goodness-of-fit refit searches on the form, as the fit does", {
