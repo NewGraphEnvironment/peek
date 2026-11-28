@@ -311,156 +311,201 @@ sensitivity_verdict <- function(s) {
   s
 }
 
-# One design: the unpenalised fit, the stand-in at lambda 0, and each penalty, every one on
-# the same surveys (recovery_run() seeds itself, and no fit here draws a random number but the
-# bootstrap, which puts the generator back).
-design_body <- function(name) {
+# A design is run in parts, each a task of its own: "ml", the unpenalised fit (with, for the
+# Hessian interval, the stand-in held to it at lambda 0 and peek#33's refits), and one part for
+# each penalty. Every part is on the same surveys: recovery_run() seeds itself, and no fit here
+# draws a random number but the bootstrap, which puts the generator back. So a part's numbers do
+# not depend on where or after what it runs, and a bootstrapped design's three penalties, hours
+# each on the slowest design, run side by side.
+parts <- c("ml", paste0("sd_", penalties$prior_sd))
+design_part <- function(name, part) {
   d <- designs[[name]]
   arg <- if (name %in% package_designs) name else d
-  cat(sprintf("\n== %s [%s] %s\n", name, d$kind, d$description))
-  ml <- timed(recovery_run(model, arg, reps = reps, seed = seed))
-  report(name, "maximum likelihood", ml$value, ml$secs)
-  out <- list(ml = ml$value)
-  sens <- NULL
-  # Guard: the stand-in, unpenalised, is the package's fit on every survey. Only for the
-  # Hessian interval, which is what the package's fit computes.
-  # Survey by survey, the quantities held to account (intervals included) and every check's
-  # value: a run's summary holds no interval, so comparing summaries would pass an interval
-  # that is wrong without moving coverage. The same loop refits each survey at peek#33's scale.
-  if (interval == "hessian") {
-    calls <<- 0L
-    moves <- vector("list", reps)
-    refits <- vector("list", reps)
-    refit_errors <- 0L
-    zero <- timed({
-      set.seed(seed)
-      for (r in seq_len(reps)) {
-        sim <- d$simulate()
-        f0 <- tryCatch(suppressWarnings(d$fit(sim)), error = function(e) NULL)
-        f1 <- tryCatch(suppressWarnings(with_penalty(0, d$fit(sim))), error = function(e) NULL)
-        if (is.null(f0) != is.null(f1) ||
-              (!is.null(f0) && (!identical(d$targets(f0, sim), d$targets(f1, sim)) ||
-                                  !identical(f0$diagnostics, f1$diagnostics)))) {
-          stop(name, ", survey ", r, ": the stand-in at lambda 0 does not give the package's fit; nothing was written")
+  if (part == "ml") {
+    cat(sprintf("\n== %s [%s] %s\n", name, d$kind, d$description))
+    ml <- timed(recovery_run(model, arg, reps = reps, seed = seed))
+    report(name, "maximum likelihood", ml$value, ml$secs)
+    out <- list(ml = ml$value, sens = NULL, refits = NULL)
+    # Guard: the stand-in, unpenalised, is the package's fit on every survey. Only for the
+    # Hessian interval, which is what the package's fit computes.
+    # Survey by survey, the quantities held to account (intervals included) and every check's
+    # value: a run's summary holds no interval, so comparing summaries would pass an interval
+    # that is wrong without moving coverage. The same loop refits each survey at peek#33's scale.
+    if (interval == "hessian") {
+      calls <<- 0L
+      moves <- vector("list", reps)
+      refits <- vector("list", reps)
+      refit_errors <- 0L
+      zero <- timed({
+        set.seed(seed)
+        for (r in seq_len(reps)) {
+          sim <- d$simulate()
+          f0 <- tryCatch(suppressWarnings(d$fit(sim)), error = function(e) NULL)
+          f1 <- tryCatch(suppressWarnings(with_penalty(0, d$fit(sim))), error = function(e) NULL)
+          if (is.null(f0) != is.null(f1) ||
+                (!is.null(f0) && (!identical(d$targets(f0, sim), d$targets(f1, sim)) ||
+                                    !identical(f0$diagnostics, f1$diagnostics)))) {
+            stop(name, ", survey ", r, ": the stand-in at lambda 0 does not give the package's fit; ",
+                 "nothing was written")
+          }
+          f2 <- tryCatch(suppressWarnings(with_penalty(1 / sensitivity$prior_sd^2, d$fit(sim))),
+                         error = function(e) NULL)
+          if (!is.null(f2)) refits[[r]] <- d$targets(f2, sim)
+          if (!is.null(f0) && !is.null(f2)) moves[[r]] <- survey_moves(d, sim, f0, f2, r)
+          if (!is.null(f0) && is.null(f2)) refit_errors <- refit_errors + 1L
         }
-        f2 <- tryCatch(suppressWarnings(with_penalty(1 / sensitivity$prior_sd^2, d$fit(sim))), error = function(e) NULL)
-        if (!is.null(f2)) refits[[r]] <- d$targets(f2, sim)
-        if (!is.null(f0) && !is.null(f2)) moves[[r]] <- survey_moves(d, sim, f0, f2, r)
-        if (!is.null(f0) && is.null(f2)) refit_errors <- refit_errors + 1L
-      }
-    })
-    if (calls != 4L * reps) stop(name, ": the stand-in was called ", calls, " times, not ", 4L * reps)
-    cat(sprintf("   stand-in at lambda 0 gives the package's fit on every survey (%.0f s, with the refit at sd %g)\n",
-                zero$secs, sensitivity$prior_sd))
-    sens <- sensitivity_summary(do.call(rbind, moves), name, d$kind, refit_errors)
-    cat(sprintf(paste0("   sensitivity at sd %g: move median %.4f, 90%% %.4f, 99%% %.4f, max %.4f; flagged %.3f",
-                       " (mcse %.3f; above %g: %.3f, above %g: %.3f); boundary %.3f; flagged without a boundary flag",
-                       " %.3f of %d; mean |error| in psi there %.4f flagged, %.4f not; %d refit errors\n"),
-                sens$prior_sd, sens$move_median, sens$move_q90, sens$move_q99, sens$move_max, sens$share,
-                sens$share_mcse, sensitivity$also[1], sens$share_low, sensitivity$also[2], sens$share_high,
-                sens$boundary, sens$share_free, sens$surveys_free, sens$mae_flagged, sens$mae_rest, sens$errors))
+      })
+      if (calls != 4L * reps) stop(name, ": the stand-in was called ", calls, " times, not ", 4L * reps)
+      cat(sprintf("   stand-in at lambda 0 gives the package's fit on every survey (%.0f s, with the refit at sd %g)\n",
+                  zero$secs, sensitivity$prior_sd))
+      sens <- sensitivity_summary(do.call(rbind, moves), name, d$kind, refit_errors)
+      cat(sprintf(paste0("   sensitivity at sd %g: move median %.4f, 90%% %.4f, 99%% %.4f, max %.4f; flagged %.3f",
+                         " (mcse %.3f; above %g: %.3f, above %g: %.3f); boundary %.3f; flagged without a boundary flag",
+                         " %.3f of %d; mean |error| in psi there %.4f flagged, %.4f not; %d refit errors\n"),
+                  sens$prior_sd, sens$move_median, sens$move_q90, sens$move_q99, sens$move_max, sens$share,
+                  sens$share_mcse, sensitivity$also[1], sens$share_low, sensitivity$also[2], sens$share_high,
+                  sens$boundary, sens$share_free, sens$surveys_free, sens$mae_flagged, sens$mae_rest, sens$errors))
+      out$sens <- sens
+      out$refits <- do.call(rbind, refits)
+    }
+    return(out)
   }
-  drops <- integer()
-  skips <- integer()
-  for (i in seq_len(nrow(penalties))) {
-    calls <<- 0L
-    dropped <<- 0L
-    unconverged <<- 0L
-    pen <- timed(with_penalty(penalties$lambda[i], recovery_run(model, arg, reps = reps, seed = seed)))
-    if (calls != 2L * reps) stop(name, ": the stand-in was called ", calls, " times, not ", 2L * reps)
-    if (isTRUE(all.equal(pen$value$summary$mean, ml$value$summary$mean, tolerance = 0))) {
-      stop(name, ": the penalty at lambda ", penalties$lambda[i], " moved no estimate; was it applied?")
-    }
-    report(name, sprintf("penalised, sd %g (lambda %.4g)", penalties$prior_sd[i], penalties$lambda[i]), pen$value,
-           pen$secs)
-    if (interval == "bootstrap") {
-      cat(sprintf("   bootstrap covariances not inverted: %d; fits not bootstrapped, search not converged: %d\n",
-                  dropped, unconverged))
-    }
-    k <- paste0("sd_", penalties$prior_sd[i])
-    # Guard: the loop's refits at peek#33's scale are this run's fits at that scale, survey for
-    # survey, so their mean is its mean.
-    if (interval == "hessian" && penalties$prior_sd[i] == sensitivity$prior_sd) {
-      est <- do.call(rbind, refits)
-      loop_mean <- vapply(pen$value$summary$parameter, function(q) mean(est$estimate[est$parameter == q]), numeric(1))
-      if (!isTRUE(all(abs(loop_mean - pen$value$summary$mean) < 1e-12))) {
-        stop(name, ": the refits at sd ", sensitivity$prior_sd, " are not the run's fits at that scale")
-      }
-    }
-    out[[k]] <- pen$value
-    drops[[k]] <- dropped
-    skips[[k]] <- unconverged
+  i <- match(part, paste0("sd_", penalties$prior_sd))
+  calls <<- 0L
+  dropped <<- 0L
+  unconverged <<- 0L
+  pen <- timed(with_penalty(penalties$lambda[i], recovery_run(model, arg, reps = reps, seed = seed)))
+  if (calls != 2L * reps) stop(name, ": the stand-in was called ", calls, " times, not ", 2L * reps)
+  report(name, sprintf("penalised, sd %g (lambda %.4g)", penalties$prior_sd[i], penalties$lambda[i]), pen$value,
+         pen$secs)
+  if (interval == "bootstrap") {
+    cat(sprintf("   bootstrap covariances not inverted: %d; fits not bootstrapped, search not converged: %d\n",
+                dropped, unconverged))
   }
-  list(out = out, sens = sens, dropped = drops, unconverged = skips)
+  list(pen = pen$value, dropped = dropped, unconverged = unconverged)
 }
 
-# A design's lines are collected and printed by the main process, each once it and every design
-# before it are done, so a run on workers reads as a run one after another. A design that stops
-# (an error, a guard) is printed at once, after every design before it that is done, and ends
-# the run.
-run_design <- function(name) {
+# One part, its printed lines collected rather than printed, and an error returned as a value.
+run_part <- function(task) {
   lines <- character()
   con <- textConnection("lines", "w", local = TRUE)
   sink(con)
-  value <- tryCatch(design_body(name), error = function(e) e)
+  value <- tryCatch(design_part(task$name, task$part), error = function(e) e)
   sink()
   close(con)
-  list(name = name, value = value, log = lines)
+  list(name = task$name, part = task$part, value = value, log = lines)
 }
 failed <- function(res) inherits(res, "try-error") || inherits(res$value, "error")
-emit <- function(res) {
+stop_on <- function(res) {
   if (inherits(res, "try-error")) stop("a worker failed: ", as.character(res))
+  cat(sprintf("\n== %s, part %s, stopped:\n", res$name, res$part))
   cat(res$log, sep = "\n")
-  if (inherits(res$value, "error")) stop(conditionMessage(res$value))
+  stop(conditionMessage(res$value))
+}
+
+# A design whose parts are all done: its lines printed in the parts' order, then the checks that
+# read more than one part, and its results put together as one.
+finish_design <- function(name, got) {
+  for (res in got) cat(res$log, sep = "\n")
+  ml <- got[[1]]$value
+  out <- list(ml = ml$ml)
+  drops <- skips <- integer()
+  for (res in got[-1]) {
+    pen <- res$value$pen
+    if (isTRUE(all.equal(pen$summary$mean, ml$ml$summary$mean, tolerance = 0))) {
+      stop(name, ": the penalty of part ", res$part, " moved no estimate; was it applied?")
+    }
+    # Guard: the refits at peek#33's scale are this run's fits at that scale, survey for survey,
+    # so their mean is its mean.
+    if (interval == "hessian" && res$part == paste0("sd_", sensitivity$prior_sd)) {
+      loop_mean <- vapply(pen$summary$parameter, function(q) mean(ml$refits$estimate[ml$refits$parameter == q]),
+                          numeric(1))
+      if (!isTRUE(all(abs(loop_mean - pen$summary$mean) < 1e-12))) {
+        stop(name, ": the refits at sd ", sensitivity$prior_sd, " are not the run's fits at that scale")
+      }
+    }
+    out[[res$part]] <- pen
+    drops[[res$part]] <- res$value$dropped
+    skips[[res$part]] <- res$value$unconverged
+  }
+  list(value = list(out = out, sens = ml$sens, dropped = drops, unconverged = skips))
+}
+
+# The tasks in the order a design's lines are printed; on workers they are handed out with the
+# three designs searched on a form first, the slowest to fit (a bootstrapped survey of
+# `covariates` took about four times `low_p`'s, findings of #70), so the run is not left waiting
+# on one of them at its end.
+tasks <- do.call(c, lapply(names(designs), function(name) lapply(parts, function(part) list(name = name, part = part))))
+task_design <- vapply(tasks, function(t) t$name, "")
+slow <- c("covariates", "split", "falling_p_by_pass")
+hand_out <- order(!task_design %in% slow, seq_along(tasks))
+done <- vector("list", length(tasks))
+printed <- 0L # designs printed
+results <- vector("list", length(designs))
+# Print every design, in order, whose parts and every earlier design's are done.
+flush_designs <- function() {
+  while (printed < length(designs)) {
+    k <- which(task_design == names(designs)[printed + 1L])
+    if (any(vapply(done[k], is.null, logical(1)))) break
+    printed <<- printed + 1L
+    results[[printed]] <<- finish_design(names(designs)[printed], done[k])
+  }
 }
 
 if (workers > 1) {
   # Socket workers, not forks: forked workers segfault in glm.fit under macOS Accelerate. Each
   # loads the source tree, takes this script's objects and builds the designs itself. The port
-  # is R_PARALLEL_PORT where set (data-raw/runs_launch.sh sets one a run). Designs are handed
-  # out one at a time as workers come free, with parallel's own calls for that.
-  cl <- parallel::makeCluster(min(workers, length(designs)))
-  results <- tryCatch({
+  # is R_PARALLEL_PORT where set (data-raw/runs_launch.sh sets one a run). Tasks are handed out
+  # one at a time as workers come free, with parallel's own calls for that. A worker busy on a
+  # task does not read the message stopCluster() sends until the task is done, so a run that
+  # stops kills its workers by process id rather than leave them running.
+  cl <- parallel::makeCluster(min(workers, length(tasks)))
+  pids <- unlist(parallel::clusterCall(cl, Sys.getpid))
+  finished <- FALSE
+  tryCatch({
     parallel::clusterCall(cl, setwd, getwd())
     parallel::clusterEvalQ(cl, pkgload::load_all(quiet = TRUE, helpers = FALSE))
-    parallel::clusterExport(cl, setdiff(ls(globalenv()), "cl"), envir = globalenv())
+    parallel::clusterExport(cl, setdiff(ls(globalenv()), c("cl", "pids", "finished")), envir = globalenv())
     parallel::clusterEvalQ(cl, {
       ns <- asNamespace("peek")
       recovery_run <- get("recovery_run", ns)
       designs <- make_designs()
       NULL
     })
-    todo <- names(designs)
-    out <- vector("list", length(todo))
     sent <- 0L
-    printed <- 0L
     send <- function(node) {
       sent <<- sent + 1L
-      parallel:::sendCall(cl[[node]], run_design, list(todo[sent]), tag = sent)
+      j <- hand_out[sent]
+      parallel:::sendCall(cl[[node]], run_part, list(tasks[[j]]), tag = j)
     }
-    for (node in seq_len(min(length(cl), length(todo)))) send(node)
-    for (k in seq_along(todo)) {
+    for (node in seq_len(min(length(cl), length(tasks)))) send(node)
+    for (k in seq_along(tasks)) {
       got <- parallel:::recvOneResult(cl)
-      out[[got$tag]] <- got$value
       if (failed(got$value)) {
-        for (j in setdiff(seq_along(todo), seq_len(printed))) if (!is.null(out[[j]]) && j != got$tag) emit(out[[j]])
-        emit(got$value)
+        flush_designs()
+        stop_on(got$value)
       }
-      if (sent < length(todo)) send(got$node)
-      while (printed < length(todo) && !is.null(out[[printed + 1L]])) {
-        printed <- printed + 1L
-        emit(out[[printed]])
-      }
+      done[[got$tag]] <- got$value
+      if (sent < length(tasks)) send(got$node)
+      flush_designs()
     }
-    out
-  }, finally = parallel::stopCluster(cl))
-} else {
-  results <- lapply(names(designs), function(name) {
-    res <- run_design(name)
-    emit(res)
-    res
+    finished <- TRUE
+  }, finally = {
+    if (!finished) tools::pskill(pids)
+    try(parallel::stopCluster(cl), silent = TRUE)
   })
+} else {
+  for (j in seq_along(tasks)) {
+    got <- run_part(tasks[[j]])
+    if (failed(got)) {
+      flush_designs()
+      stop_on(got)
+    }
+    done[[j]] <- got
+    flush_designs()
+  }
 }
+if (printed != length(designs)) stop("only ", printed, " of ", length(designs), " designs were put together")
 runs <- lapply(results, function(res) res$value$out)
 names(runs) <- names(designs)
 

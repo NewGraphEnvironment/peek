@@ -94,3 +94,26 @@ Owed here, beside #31 and #33:
   covariate's coefficient is BDA3's scale on an input of sd 1, the same as sd 5 on BDA3's input of
   sd 0.5: half as strong. The form's intercept is the logit at the covariates' means, BDA3's
   constant term on centred inputs; occuPEN puts sd 2.5 there too, where BDA3 puts 10.
+
+## Bootstrap cost, measured before the launch (2026-11-28T22:52Z, m1, load near 7)
+
+`Rscript data-raw/recovery_run-penalised.R 20 bootstrap 100 <design>`, seconds for 20 surveys at
+each penalty (sd 10, 2.5, 1.5): `covariates` 55, 55, 54; `split` 21, 17, 16; `low_p` 15, 13, 14.
+So `covariates` takes about 2.75 s a survey per penalty, and at 2,000 surveys about 4.6 h for its
+three penalties one after another: a run with one worker per design lasts as long as that design.
+Each penalty's `recovery_run()` seeds itself, so a design's unpenalised part and each penalty are
+tasks of their own (round 2's fixes), with the three designs on a form handed out first.
+No fit in these 180 surveys had a search that did not converge, and no bootstrap covariance failed
+to invert.
+
+## Code-check rounds 1 and 2 (2026-11-28)
+
+- Round 1: three fragile findings (errors and lines held to the end; the new test's stem inside
+  43 rows' unanchored filter; a share of 0 giving an infinite margin), all fixed in `7ab2bd3`.
+  The changed row, run by id at `371b998`: NOTICED, 8 of 13 expectations red.
+- Round 2: one, inside round 1's fail-fast fix: workers busy on other designs ran on, orphaned,
+  after the main process stopped. Fixed with the design x penalty split: the workers' process ids
+  are taken at the start and killed when a run stops. Planted (a stop in `small`'s sd 2.5 part,
+  a 120 s sleep in each `covariates` part, 8 workers): the run ended in 2 s and all four sleeping
+  workers were gone. Serial and worker logs identical again, and identical to the logs before the
+  split, both intervals (only the commit line differs).
