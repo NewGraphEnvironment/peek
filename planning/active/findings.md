@@ -1,0 +1,43 @@
+# Findings — Backlog move 5: The penalised fit, measured further (#70)
+
+## Issue context
+
+**If we do it:** a penalised occupancy fit's interval is measured with the bootstrap as well as the Hessian, and we know whether a weak penalty's pull on a survey's estimate flags shaky surveys the boundary check misses. **If we never do:** #23's coverage rests on one interval method, and the boundary check stays the only signal of a shaky fit.
+
+Move 5 of `planning/backlog.md`. Run `/planning-init <this issue>`.
+
+When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue naming move 5, and places it nowhere in `planning/backlog.md`.
+
+## Batch 5: the penalised fit, measured further
+
+**Why here:** both run `data-raw/recovery_run-penalised.R` on #23's designs and land in the same section of `research/recovery.md`. Measurements first; nothing is built unless #33's rule says it adds signal.
+
+**Touches:** `data-raw/recovery_run-penalised.R`, `data-raw/logs/recovery_run/`, `research/recovery.md`
+
+**At the gate:** #31's survey count against its 4 to 18 hour cost; #33's scale, statistic and cut-off rule before any result.
+
+| issue | title |
+|---|---|
+| #31 | Measure occuPEN's bootstrap interval for a penalised occupancy fit |
+| #33 | Measure a sensitivity check: how far a weak penalty moves each survey's estimate |
+
+
+## Owed from #93: the penalised-fit table, measured again on the form
+
+Since #93 (move 8), `pk_fit_occupancy()` searches each design of two or more independent columns on an orthogonal form of its columns (`design_search()`, in `R/utils.R`), with the coefficients carried back to the formula as written. `data-raw/recovery_run-penalised.R` stands `occuPEN()` in for `occu()` inside `pk_fit_occupancy()`, so on the three occupancy designs with such a design (`covariates`, `split`, `falling_p_by_pass`) its penalty now acts on the form's coefficients, not the formula's. `research/recovery_penalised.csv` stays as measured on 2026-11-16 (`data-raw/logs/recovery_run/20261116_04_recovery_run-penalised_occupancy.txt`), and `research/recovery.md` ("A penalised fit") says its rows for those three designs predate the form (owner's decision 4 at #93's gate, 2026-11-27).
+
+Owed here, beside #31 and #33:
+
+- [ ] Run the penalised-fit table again on the form.
+- [x] Decide which coefficients the penalty should act on: decided below (owner, 2026-11-28).
+- [ ] A test that rescaling a covariate (°C to tenths) leaves the penalised fit unchanged, so the penalty's freedom from units is a guarantee, not an argument.
+- [ ] Say in `research/recovery.md` ("A penalised fit") that the penalty acts on the form's columns, whose covariate columns are centred with sd 1, and read BDA3 pp. 418-419 for the scale its sd 2.5 assumes (Gelman's recipe rescales inputs to sd 0.5, which would make sd 2.5 here about half as strong): a sentence with its page, not a re-scaling.
+
+## Decisions
+
+- **The penalty acts on the form's coefficients** (owner, 2026-11-28, asked ahead of this move's gate). Reasons: the form's columns are free of a covariate's units, as #85 made the fit, and close to the books' standardised-input set-up; penalising the formula's raw coefficients would make the pull depend on the units each covariate was recorded in, and needs the penalty carried through the map. Measuring both was considered and not taken: the package does not use the penalty, and the formula-as-written numbers would describe only the test designs' units. Where a penalty could enter the package is #33's sensitivity check, which must be units-free too.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
