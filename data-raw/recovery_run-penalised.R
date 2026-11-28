@@ -295,10 +295,13 @@ sensitivity_verdict <- function(s) {
   at_line <- function(line, n) sqrt(line * (1 - line) / n)
   s$rule <- ifelse(s$kind == "standard", "a", ifelse(s$design %in% sensitivity$hard, "b", ""))
   s$holds_a <- ifelse(s$rule == "a", s$share <= sensitivity$standard_most, NA)
-  s$margin_a <- ifelse(s$rule == "a", margin(s$share, sensitivity$standard_most, at_line(sensitivity$standard_most, s$surveys), FALSE), NA_real_)
+  s$margin_a <- ifelse(s$rule == "a",
+                       margin(s$share, sensitivity$standard_most, at_line(sensitivity$standard_most, s$surveys), FALSE),
+                       NA_real_)
   b <- s$rule == "b"
   s$holds_b_share <- ifelse(b, !is.na(s$share_free) & s$share_free >= sensitivity$free_least, NA)
-  s$margin_b_share <- ifelse(b, margin(s$share_free, sensitivity$free_least, at_line(sensitivity$free_least, s$surveys_free), TRUE), NA_real_)
+  free_se <- at_line(sensitivity$free_least, s$surveys_free)
+  s$margin_b_share <- ifelse(b, margin(s$share_free, sensitivity$free_least, free_se, TRUE), NA_real_)
   s$holds_b_ratio <- ifelse(b, !is.na(s$ratio) & s$ratio >= sensitivity$ratio_least, NA)
   s$margin_b_ratio <- ifelse(b, margin(s$ratio, sensitivity$ratio_least, s$ratio_se, TRUE), NA_real_)
   s$holds_b <- ifelse(b, s$holds_b_share & s$holds_b_ratio, NA)
