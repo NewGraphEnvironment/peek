@@ -489,7 +489,7 @@ goodness-of-fit refit is handed, so a refit searches on the form too.
 
 At unmarked's default stopping rule the search on the form still ended short of the top: by
 more than 1e-6 in 31 of the 103 surveys where the fit of `poly(x, 2)` before #85 (unmarked on
-`poly`'s columns as written, two starts) fails no check, by up to 8.8e-4, where unmarked on `poly`'s own columns was short by up to 1.3e-3. So wherever a design is
+`poly`'s columns as written, two starts) fails no check, by up to 8.8e-4, where that fit was short by up to 9.7e-4 and unmarked called once on `poly`'s columns, from its default start, by up to 1.3e-3. So wherever a design is
 searched on its form, the whole fit hands `optim()` a relative tolerance of `1e-12` and a limit
 of 1,000 steps (owner, 2026-11-27); a fit whose formulas each give one column keeps unmarked's
 default and is `occu()`'s own. Measured on the fit as shipped (`planning/archive/`, issue 93,

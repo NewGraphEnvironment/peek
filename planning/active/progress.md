@@ -279,3 +279,14 @@ Other assertions the form changed, each read against the new fit:
   at 02:55 UTC and 25.73 at 03:55 UTC, another session's `segment_daily_output.R` beside it;
   3.76 at 04:55.
 
+
+## Phase 5, 2026-11-28: the write-up's review
+
+- Rounds 4 to 7 over the write-up (`review-round4.md` to `review-round7.md`): 8, 6, 5 and 1
+  findings, all fixed; rounds 5 to 7 each found a defect inside the fix before (sentences quoting
+  a cell the run moved; the enumeration's own scope; two fits of `poly(x, 2)` under one name), so
+  the loop ended on the enumerations in `findings.md` ("Phase 5: the enumeration that ended the
+  write-up's review"), the last taken at `73a43e8` and read again by round 7. Seven rounds in all
+  with the code's three, past the bound of about five reviewers a task.
+- Review copy of the removal article, the one article this branch changes beyond a sentence:
+  https://claude.ai/artifact/3b5Tg4bczUq3U1vjvK8T9v (login default@m1).

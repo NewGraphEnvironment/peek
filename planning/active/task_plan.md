@@ -231,7 +231,7 @@ What the Plan review changed here: the lines of the removal article that stop it
 - [x] `Rscript data-raw/bayesian_alignment_check.R` for each model, then all, then the planted-defects runner; logs written after the last commit that changes a file they name, each log's md5 held to its file.
 - [x] #70's body gains the rerun and the question of which coefficients the penalty acts on, under a heading naming #93; the item stays under "Owed at the end" here.
 - [x] `CLAUDE.md`, above the marker: the paragraph on what is built (occupancy searches on the form; the removal design; the `optimiser` row; where `design_search()` lives), and "What peek#93 added".
-- [ ] The second review, of the write-up: `/code-check branch` again over the prose, ending on a list of every sentence the branch wrote or changed, taken from the diff, each with its source and the value there.
+- [x] The second review, of the write-up: `/code-check branch` again over the prose, ending on a list of every sentence the branch wrote or changed, taken from the diff, each with its source and the value there.
 
 ## Phase 6: Archive and the pull request
 
