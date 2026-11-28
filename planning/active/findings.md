@@ -525,3 +525,27 @@ for (k in c("no_intercept", "narrow", "narrow_3")) {
               max(g, na.rm = TRUE), sum(z$raw_any, na.rm = TRUE), paste(names(table(z$raw_checks)), table(z$raw_checks), sep = ":", collapse = " ")))
 }
 ```
+
+## Phase 5: the enumeration that ended the write-up's review (2026-11-28)
+
+Round 5 named the mechanism of round 4's findings and its own: the logged run moved table cells,
+and hand-typed sentences elsewhere quoting those cells, or carrying a scope the change
+narrowed, were never listed beside the sentences the branch wrote. Two enumerations, each taken
+by construction:
+
+- **The moved cells** (`moved_cells.R`): every numeric cell of occupancy's and removal's bundles
+  that the run moved so that its printed form changed, 15 cells (occupancy: `covariates`'
+  bias at elev -1 and its bias among the rest, `split`'s p bias and coverage, `split`'s flags
+  `boundary: psi` and `optimiser`, the state coverage of `falling_p_by_pass` and the blank share
+  of `split`'s states, the starts of `covariates` and `falling_p_by_pass`; removal: `optimiser`'s
+  `ran` on its five designs), each old printed form searched over every tracked `research/*.md`,
+  `vignettes/*.Rmd`, `NEWS.md`, `CLAUDE.md`, `README.md`, `R/*.R` and `tests/testthat/*.R` line
+  outside a generated table. After round 5's fixes every hit is either dated (before #85, or
+  #35's comparison of machines) or another cell of the same value.
+- **The sentences** (`sentences.py`, `numbers_pool.R`): every prose sentence the branch added
+  or changed, 368, from the diff against `origin/main`, in `planning/active/review-sentences.csv`
+  with a verdict each. The 247 with a number were held number by number to a pool of their
+  producers (every bundle value at the precisions prose prints, the recovery CSVs, findings,
+  progress and the logs the branch added); 10 held a number the pool does not, each read by hand
+  and holding (the csv says what each is). The 121 with no number were read against the code in
+  write-up rounds 4 and 5.
