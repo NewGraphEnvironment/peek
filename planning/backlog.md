@@ -69,7 +69,7 @@ moves, and #9 points here.
 | - [ ] 5 | #70 | 5: the penalised fit, measured further (2 issues) | open | A | 3, 7, 8 | opus |
 | - [ ] 6 | #71 | 6: estimator inputs from records (3 issues) | open | B | 2, 3, 7, 8, 9 | opus |
 | - [x] 7 | #92 | 7, 8: the driver for the logged runs; multi-scale's rule and what is measured beside it (5 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/101; the range's high end a fallback, follow-up #102 | A | — | fable then opus |
-| - [ ] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | open: PR #100 merged; #96's rule said yes, so #105 (a goodness-of-fit statistic that keeps removal's sites apart) is filed, placed by the next sweep | A | 7 | opus |
+| - [x] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/106 | A | 7 | opus |
 | - [ ] 9 | #94 | 11: the references from the group library (2 issues) | open | B | 7, 8 | sonnet |
 | - [ ] 10 | #103 | 13: before the flip (1 issue) | open | B | 8 | opus |
 
@@ -181,7 +181,7 @@ run. The alignment read's rows `standard_rule` and `two_starts` are read again, 
 
 ### 9. Occupancy's search on an orthogonal form
 
-- [ ] Carried by move 8, #93
+- [x] Carried by move 8, #93 (merged in https://github.com/NewGraphEnvironment/peek/pull/106)
 
 **Touches:** `R/pk_fit_occupancy.R`, `R/pk_fit_multiscale.R`, `R/utils.R`, `tests/testthat/`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `research/bayesian_alignment_multiscale.md`, `vignettes/occupancy.Rmd`, `inst/vignette-data/`, `NEWS.md`
 
@@ -191,7 +191,7 @@ measured on 120 surveys. The remedy #40 gave the multi-scale fit, with a test fi
 
 ### 10. What the references read left under `R/`
 
-- [ ] Carried by move 8, #93
+- [x] Carried by move 8, #93 (merged in https://github.com/NewGraphEnvironment/peek/pull/106)
 
 **Touches:** `R/utils.R`, `R/pk_sim_removal.R`, `R/pk_fit_removal.R`, `R/pk_fit_richness.R`, `vignettes/overlap.Rmd`, `vignettes/richness.Rmd`, `tests/testthat/test-references.R`, `research/references.csv`, `data-raw/recovery_mutate.R`
 
@@ -212,7 +212,7 @@ library.
 
 ### 12. Removal's checks, and what its read found
 
-- [ ] Carried by move 8, #93
+- [x] Carried by move 8, #93 (merged in https://github.com/NewGraphEnvironment/peek/pull/106)
 
 **Touches:** `R/pk_fit_removal.R`, `R/recovery-removal.R`, `tests/testthat/test-pk_fit_removal.R`, `tests/testthat/test-recovery-removal.R`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment_removal.md`, `data-raw/bayesian_alignment_check.R`, `vignettes/removal.Rmd`, `inst/vignette-data/`, `NEWS.md`, and `R/pk_diag_convergence.R` where #95's gate chooses a row that is not run
 
