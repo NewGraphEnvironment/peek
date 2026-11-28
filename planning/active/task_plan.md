@@ -106,7 +106,7 @@ The owner's answers, 2026-11-27, each asked as a question before the plan was pr
    because the sites of one survey share a fit; the margin of a yes is the largest among the
    numbers that miss, and of a no the smallest among all four.
 4. **The penalised-fit table is handed to move 5.** `research/recovery_penalised.csv` stays
-   as measured on 2026-11-18; `research/recovery.md` says its rows for the three designs with
+   as measured on 2026-11-16 (the plan first said 2026-11-18; the file and its log say 16); `research/recovery.md` says its rows for the three designs with
    covariates predate the form; the rerun, and which coefficients the penalty should act on,
    are written into #70's body and stay in this plan until done there.
 
@@ -219,7 +219,7 @@ What the Plan review changed here: the alignment check once before the runs (O4)
 - [x] `split`: its hard-case assertions (`tests/testthat/test-recovery-occupancy.R`, from `:250`) and the occupancy article's guards on it are read against the new run. A hard case asserts what it is measured to do, well inside it; an assertion that changes is listed in `progress.md` with its old and new value and the two measurements.
 - [x] `Rscript data-raw/recovery_tables.R`; the bundle tests pass; commit the bundles, CSVs and logs.
 - [ ] The whole mutation table, `--workers=4`, after the bundles are committed; read the list of tests no row turned red, and give each new entry a row or a reason in `research/recovery.md`.
-- [ ] #96's verdict, the rule's value on the bundle's summary, with its margin. If it says a statistic is worth having: file the issue (draft shown in the report), naming move 8, and record its number in move 8's state cell of `planning/backlog.md` and nowhere else there. If it says no: `?pk_fit_removal` and the article say the check seldom sees a capture probability that differs among sites, with the numbers; that is roxygen and prose, and costs no run.
+- [x] #96's verdict, the rule's value on the bundle's summary, with its margin. If it says a statistic is worth having: file the issue (draft shown in the report), naming move 8, and record its number in move 8's state cell of `planning/backlog.md` and nowhere else there. If it says no: `?pk_fit_removal` and the article say the check seldom sees a capture probability that differs among sites, with the numbers; that is roxygen and prose, and costs no run.
 
 ## Phase 5: The record
 
@@ -229,7 +229,7 @@ What the Plan review changed here: the lines of the removal article that stop it
 - [ ] `vignettes/occupancy.Rmd` where it speaks of covariates or of the checks. `vignettes/removal.Rmd`: figure 1 gains the survey, "Where does it break?" its paragraph (each half's average beside its truth, as a percent of the truth), the goodness-of-fit sentence; and the lines that would stop the render: `:46` (`identical(unique(s$parameter), c("p", "N"))`), `:66-69` (`names(f)` against `labels`, and `quantity`, which has no entry for the new rows), `:307` (`!anyNA(d$pass), all(d$pass)`), `:354` (the table's yes or no gains "not run" with its reason, as `vignettes/overlap.Rmd:407-415` has it) and `:360` ("All seven pass here"). Each number computed from the bundle with a `stopifnot()` well inside what was measured; facts read from the design's `facts`. Rendered from an install of the branch in a scratch library.
 - [ ] `research/bayesian_alignment.md`, `research/bayesian_alignment_multiscale.md`, `research/bayesian_alignment_removal.md`: `search_form` moves from the multi-scale file to the pattern file, its code being shared now, and covers occupancy, which moves `n_pages`, "The pages read" and `pattern` in both entries of the check (`data-raw/bayesian_alignment_check.R:236-260`). Removal's `optimiser_code_fixed` and `gof_reason_two_passes` are read again against the code and get a verdict the check accepts, with a page where the verdict needs one (`aligned`, `differs` and `differs by design` do, `:106-108`). `shared_p` and `gof_statistic` name what #96 measured. Rows and prose of `research/bayesian_alignment_removal.md` that go stale beside them are read again: `gof_not_run` (its `:249`), `heterogeneity_case` (its `:263`, "the only place such sites are simulated"), and the file's head and status (its `:4-5`, `:14`, `:123`). Rows that only moved are renumbered from the check's output; then every `file:line` in the prose is read against the code.
 - [ ] `Rscript data-raw/bayesian_alignment_check.R` for each model, then all, then the planted-defects runner; logs written after the last commit that changes a file they name, each log's md5 held to its file.
-- [ ] #70's body gains the rerun and the question of which coefficients the penalty acts on, under a heading naming #93; the item stays under "Owed at the end" here.
+- [x] #70's body gains the rerun and the question of which coefficients the penalty acts on, under a heading naming #93; the item stays under "Owed at the end" here.
 - [ ] `CLAUDE.md`, above the marker: the paragraph on what is built (occupancy searches on the form; the removal design; the `optimiser` row; where `design_search()` lives), and "What peek#93 added".
 - [ ] The second review, of the write-up: `/code-check branch` again over the prose, ending on a list of every sentence the branch wrote or changed, taken from the diff, each with its source and the value there.
 

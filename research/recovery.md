@@ -199,7 +199,9 @@ do not flag surveys the model fits well.
   0.006. Twenty-two differ in the start kept, the optimiser's code, a failed check or whether
   the interval holds p, and the three shares are what those come to. With no finite best
   slope the search climbs until its limit of 100 steps, where 0.947 and 0.949 of the fits
-  end, and where it stands then carries every last-digit difference of the steps before. What
+  end, and where it stands then carries every last-digit difference of the steps before. (Since
+  #85 `split`'s design is searched on its form, to a limit of 1,000 steps, and on the M4 Max
+  0.992 of its fits end there; the comparison of machines was not made again.) What
   differs in the last digits between the two machines was not isolated: the OS and the
   Accelerate it ships, or the CPU. On `camera_weeks`, and on `low_p`, whose flagged fits sit
   at psi = 1, the two machines print the same 2,000 lines. Each output ends by holding itself
@@ -299,7 +301,8 @@ sound, 2 of which are fits the headline row flags too. Three things to know of i
 - **It flags a steep real slope in a small survey**: 5 of 60 at a slope of 3 on 60 sites,
   surveys small enough to be nearly split.
 
-- **It flags a sound steep effect fitted with more terms than it needs.** With a true slope of
+- **It flags a sound steep effect fitted with more terms than it needs.** Measured for #19,
+  before the fit searched a design of two or more columns on its form (#85): with a true slope of
   2.5 fitted as `x + I(x^2)`, the row failed in 29 of 60 fits at 150 sites, 12 of 60 at 300 and
   1 of 60 at 1,000, and in 15 of 60 with `poly(x, 2)` at 300; with a true slope of 1.5, none of
   60. A site in the tail is fitted near 0 or 1 with a wide interval, and the flag is true of
@@ -448,7 +451,8 @@ been used as the oracle for a fit with `p ~ effort` and returned a logit psi of 
 `pk_fit_occupancy()` therefore fits twice, from the default and from the share of sites with a
 detection and the detection rate at those sites, and keeps the default's fit unless the other's
 log-likelihood is more than 0.001 higher. Two fits to the same optimum differ by about 1e-5, so
-an ordinary fit is `occu()`'s own to the last digit. How often the kept fit came from the data:
+an ordinary fit whose formulas each give one column is `occu()`'s own to the last digit (a fit
+searched on a design's form, below, is not). How often the kept fit came from the data:
 
 <!-- table: occupancy starts -->
 | design | surveys | kept from the data's start |
@@ -465,6 +469,49 @@ unmarked 1.5.2 was the version on CRAN on the day. Nothing has been reported to 
 general problem is known to them: an open pull request there (2026-07) shows by simulation that
 another start often reaches a better likelihood, and a helper for trying several starts is
 their chosen direction. The owner decided on 2026-11-16 to send nothing (peek#17).
+
+### The search on each design's form (#85)
+
+Until #85 `pk_fit_occupancy()` handed unmarked the columns of each design as written, and a
+covariate far from zero beside its square left the search short of the top, mostly with every
+check passing: on 120 surveys (150 sites, 5 visits, p 0.4, x drawn around 30 with a standard
+deviation of 1, occupancy `plogis(1.5 * (x - 30))`), `psi ~ x + I(x^2)` ended lower in
+log-likelihood than `poly(x, 2)` by more than 0.001 in 119, by up to 5.96, and in the 89 where
+neither fit failed a check it was short in all 89. The fit now searches each design of two or
+more columns that are not linearly dependent on the orthogonal form multi-scale occupancy
+searches on (`design_search()`, below), over its rows with data: every kept site for psi, the
+visits made for p. The coefficients and their covariance are carried back to the formula as
+written, the Hessian a fit keeps is the search's, and the map lives in the frame a
+goodness-of-fit refit is handed, so a refit searches on the form too.
+
+At unmarked's default stopping rule the search on the form still ended short of the top: by
+more than 1e-6 in 31 of the 103 surveys where `poly(x, 2)`'s fit fails no check, by up to
+8.8e-4, where unmarked on `poly`'s own columns was short by up to 1.3e-3. So wherever a design is
+searched on its form, the whole fit hands `optim()` a relative tolerance of `1e-12` and a limit
+of 1,000 steps (owner, 2026-11-27); a fit whose formulas each give one column keeps unmarked's
+default and is `occu()`'s own. Measured on the fit as shipped (`planning/archive/`, issue 93,
+findings), on those 103 surveys:
+
+- `x + I(x^2)` is never more than 2.0e-10 below the top, found by a tight search of the
+  likelihood written apart; the rule #40 was held to, 1e-6, is met;
+- it fails a check in 16 of the 120, `boundary_fitted` alone, the same 16 as `poly(x, 2)`;
+- `predict()` from the two formulas agrees to 1.0e-7 in the estimate and 8.8e-8 in a bound.
+
+The logged run moved only the three designs with a design of two or more columns. On
+`covariates` and `falling_p_by_pass` every number moved by under 1e-5, a search's noise. On
+`split`, which has no optimum, the tighter search climbs farther along the split before it
+stops: the optimiser's code fails in 0.992 of fits where it failed in 0.949, the headline
+`boundary` row in 0.766 where it failed in 0.658, and the Hessian check in 0.008 where it failed
+in none; detection's estimate moved by 2.4e-5. Every other design came back identical in every
+number.
+
+Four kinds of formula are searched as written, which `?pk_fit_occupancy` names: an intercept
+alone; one column with no intercept, where with x around 30 the fits measured came within 1.4e-4
+in log-likelihood of the same model with x divided by 30; columns that repeat one another, which
+fail the Hessian check; and a covariate whose spread is a tiny share of its distance from zero
+beside its square, one column to `qr()`'s tolerance (at a spread of 1e-4 of the mean, all 120
+fits measured failed the Hessian check, where at 1e-3 the form reaches the top). None was found
+short of its best fit with every check passing.
 
 ### Each guard shown red
 
@@ -637,6 +684,11 @@ fits reproduce `recovery.csv`, so on another machine `split` stops it (#35).
   is below coverage under a penalty that takes those fits off the edge: on `low_p`, 0.635
   against 0.916 at sd 10. The first run of this table, before #19, counted an interval of
   nearly 0 to 1 as covering (0.916 for both).
+- **Its rows for `covariates`, `split` and `falling_p_by_pass` predate #85,** after which
+  `pk_fit_occupancy()` searches their designs on a form, so occuPEN's penalty, standing in for
+  `occu()`, acts on the form's coefficients and not the formula's. The table stays as measured on
+  2026-11-16; measuring it again on the form, and choosing which coefficients a penalty should
+  act on, is move 5's (#70), owner's decision at #93's gate.
 - **Two designs were added for this.** Their surveys are `low_p`'s, with occupancy 0.2 and
   0.8, because `low_p`'s truth is one half, the probability every coefficient is pulled toward.
 - **Checked first.** At a penalty of zero, the stand-in gives the package's fit on every
@@ -1109,18 +1161,15 @@ A design of one column is searched as written, so a fit with no covariate is the
 to the last bit. The logged run shows it: seven of the eight designs have no covariate and
 came back identical in every number, and `theta_covariate` moved by at most 1.3e-8.
 
-Three kinds of formula are still searched as written, and `?pk_fit_multiscale` names them: one
-column with no intercept, where the covariate's units do matter; terms that repeat one
-another; and a covariate whose spread is a tiny share of its distance from zero, beside its
-square, which are one column to `qr()`'s tolerance of 1e-7 (x around 10,000 with a standard
-deviation of 1 is such; around 3,000 it is not). The last two fail the Hessian check.
+Four kinds of formula are still searched as written, and `?pk_fit_multiscale` names them: an
+intercept alone; one column with no intercept, where the covariate's units do matter; columns
+that repeat one another; and a covariate whose spread is a tiny share of its distance from
+zero, beside its square, which are one column to `qr()`'s tolerance of 1e-7 (x around 10,000
+with a standard deviation of 1 is such; around 3,000 it is not). The last two fail the Hessian
+check.
 
-`pk_fit_occupancy()` is not changed, and has the defect quietly. On 120 surveys of its own with
-the same covariate (150 sites, 5 visits, p 0.4), `psi ~ x + I(x^2)` ends lower in
-log-likelihood than `poly(x, 2)` by more than 0.001 in 119, by up to 5.96, and fails a check
-in 17. In the 89 where neither fit fails a check it is short in all 89 (median 0.38), and its
-fitted occupancy at x of 29, 30 or 31 differs from `poly`'s by more than 0.02 in 62. Its help
-says to centre a covariate before squaring it; the search is #85.
+Occupancy searches on the same form since #85 ("Occupancy", "The search on each design's
+form").
 
 ### The floor on site detection
 
@@ -1356,7 +1405,9 @@ the observed one, and p has a maximum inside (0, 1) only where the observed mean
 the middle pass, (K + 1) / 2: the `catch_declines` check reads exactly that. With one parameter
 the search is `stats::optimize()` over logit(p) in [−20, 20], so there are no two starts and
 no starts table: BFGS from zero with a numerical gradient ran to p near 0 on 10 of 1,000 surveys
-of the floor design.
+of the floor design. `optimize()` returns no convergence code, so the fit's `optimiser` row is
+not run and says so (#95); until #95 the fit wrote a code of 0 and the row passed on every fit
+without reading anything. The Hessian and standard-error rows read the fit as for any model.
 
 It is held three ways in `tests/testthat/test-pk_fit_removal.R`:
 
@@ -1453,11 +1504,22 @@ about one fish in 125 is missed, it holds the truth at nearly every site.
   and p's interval holds the truth in 0.917 of them.
 - **`falling_p`:** p of 0.6, 0.45 and 0.3 on the passes in turn. The fit reads p as 0.680, above
   even the first pass's, and abundance 12.6% low, 34.98 where the truth is 40, with intervals
-  holding the truth at 0.586 of sites. None of the six checks the recovery fits run flags it;
+  holding the truth at 0.586 of sites. None of the five checks the recovery fits run flags it;
   goodness of fit, not run there, fails 0.115 of such surveys against 0.045 where the model
   holds (below). Peterson et al. (2004, p. 462) report
   capture efficiency 1.71 times lower with each successive pass in streams with marked fish,
   and removal estimates that ran low.
+- **`p_differs`** (#96): half the sites at p 0.7 and half at 0.3, the goodness-of-fit scenario's
+  facts, with abundance held to its truth in each half apart. Where p is 0.3 abundance averages
+  28.88 fish where the truth is 40, 27.8% low, and the interval holds the truth at 0.125 of
+  sites; where it is 0.7, 42.80, 7.0% high, held at 0.664. p reads 0.552 against the mean of the
+  two, 0.5, which no site has. No check the recovery fits run flags any fit; goodness of fit,
+  not run there, fails 0.180 of such surveys (below). The rule written at #96's gate before the
+  run (`recovery_verdict_p_differs()` in `R/recovery-removal.R`) asks whether either half's
+  abundance misses the bar a count is held to on a standard design: every one of its four
+  numbers misses, the nearest, coverage where p is 0.7, by 22 Monte Carlo errors (coverage's
+  taken as the bound sqrt(c (1 − c) / surveys)) and the farthest, bias where p is 0.3, by 409. So
+  a goodness-of-fit statistic that keeps the sites apart is worth having; it is #105.
 
 <!-- table: removal flags -->
 | design | check | share of fits |
