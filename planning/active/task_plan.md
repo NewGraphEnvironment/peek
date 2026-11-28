@@ -218,7 +218,7 @@ What the Plan review changed here: the alignment check once before the runs (O4)
 - [x] The prototype's script run again on the fit as shipped, at the runs' commit, code and output in `findings.md`: these are the numbers `research/recovery.md` quotes for #85.
 - [x] `split`: its hard-case assertions (`tests/testthat/test-recovery-occupancy.R`, from `:250`) and the occupancy article's guards on it are read against the new run. A hard case asserts what it is measured to do, well inside it; an assertion that changes is listed in `progress.md` with its old and new value and the two measurements.
 - [x] `Rscript data-raw/recovery_tables.R`; the bundle tests pass; commit the bundles, CSVs and logs.
-- [ ] The whole mutation table, `--workers=4`, after the bundles are committed; read the list of tests no row turned red, and give each new entry a row or a reason in `research/recovery.md`.
+- [x] The whole mutation table, `--workers=4`, after the bundles are committed; read the list of tests no row turned red, and give each new entry a row or a reason in `research/recovery.md`.
 - [x] #96's verdict, the rule's value on the bundle's summary, with its margin. If it says a statistic is worth having: file the issue (draft shown in the report), naming move 8, and record its number in move 8's state cell of `planning/backlog.md` and nowhere else there. If it says no: `?pk_fit_removal` and the article say the check seldom sees a capture probability that differs among sites, with the numbers; that is roxygen and prose, and costs no run.
 
 ## Phase 5: The record

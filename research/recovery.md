@@ -2292,6 +2292,22 @@ which name that test: run by id at `737ed6e`, both do
 (`data-raw/logs/recovery_run/20261125_i68_recovery_mutate_floor.txt`). The tests of the
 shared-water bundle (#50) are turned red by those two rows as well.
 
+#93 took the table to 693 rows, 27 of them its own: nine for occupancy's search on a form (the
+form not handed to unmarked, the map left off the coefficients or the covariance, detection's
+form built over visits not made, the refit given the designs as written, the tighter tolerance
+left off or given to every fit, and the two edits of `design_search()` planted once more for
+occupancy's tests), the six rows inside `design_search()` re-pointed to `R/utils.R`, three for
+the reader of an article's keys (a key in a chunk's string, planted once for each test file,
+and an escaped quote), one for the order of removal's two goodness-of-fit tests, five for its
+`optimiser` row not run, and nine for capture that differs among sites and the rule that reads
+it. Each was run by id as it was written, and all were noticed. With every bundle rebuilt, at
+`24a3cd0` on 2026-11-28, the whole table noticed 693 of 693 defects, in 3 hours 46 minutes at 4
+workers on the Apple M4 Max with another session's jobs on the machine, its load up to 26
+(`data-raw/logs/recovery_run/20261128_i93_recovery_mutate_occupancy.txt`): 23 minutes for the
+run with no mutation and 3 hours 23 for the rows. 529 of the suite's 544 tests turned red. The
+15 that did not are the fifteen kinds above: the fourteen, and the test of each `.bib`'s
+literature entries.
+
 What no row reaches are the guards that are not tests of `R/`: the article's `stopifnot()`s,
 shown red on thirteen wrong bundles, and the two scripts' own refusals, the shared-water
 script's on five faults planted in its draw. Those are in #68's archive (`findings.md`).
