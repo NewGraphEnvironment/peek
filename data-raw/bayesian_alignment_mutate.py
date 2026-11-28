@@ -463,8 +463,8 @@ def main():
     # a new row in the middle of the table also moves the line of the row after it, which its anchor sees
     code("a fit comes back with a check whose name is built", ("no row owns it", "but its anchor is at"),
          "R/pk_diag_convergence.R",
-         "    diagnostics_row(\"hessian\", eig, limit_hessian, !is.na(eig) && eig > limit_hessian),\n",
-         "    diagnostics_row(\"hessian\", eig, limit_hessian, !is.na(eig) && eig > limit_hessian),\n"
+         "      diagnostics_row(\"hessian\", eig, limit_hessian, !is.na(eig) && eig > limit_hessian)\n    },\n",
+         "      diagnostics_row(\"hessian\", eig, limit_hessian, !is.na(eig) && eig > limit_hessian)\n    },\n"
          "    diagnostics_row(paste0(\"sepa\", \"ration\"), 0, 0, TRUE),\n")
     # the rule is redefined at the end of its file, so its anchored line stands; its four owners then own nothing
     code("a recovery rule with an element that has no name", ("has an element with no name",
