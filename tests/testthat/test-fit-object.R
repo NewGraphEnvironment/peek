@@ -43,9 +43,11 @@ test_that("predict() at new covariate values matches unmarked's prediction", {
   expect_named(out, c("elev", "habitat", "estimate", "se", "lower", "upper"))
   expect_identical(nrow(out), 4L)
 
-  m <- unmarked::occu(~1 ~ elev + habitat, unmarked::unmarkedFrameOccu(y = y, siteCovs = site))
+  # an independent search, given the tolerance the fit hands unmarked on a design's form (peek#85)
+  m <- unmarked::occu(~1 ~ elev + habitat, unmarked::unmarkedFrameOccu(y = y, siteCovs = site),
+                      control = list(reltol = 1e-12, maxit = 1000))
   ref <- unmarked::predict(m, type = "state", newdata = new)
-  expect_equal(out$estimate, ref$Predicted, tolerance = 1e-8)
+  expect_equal(out$estimate, ref$Predicted, tolerance = 1e-5)
   expect_equal(out$lower, ref$lower, tolerance = 1e-6)
   expect_equal(out$upper, ref$upper, tolerance = 1e-6)
   # a factor given as text is read against the levels the fit saw
@@ -64,10 +66,11 @@ test_that("predict() for p uses the visit covariates", {
   expect_equal(out$estimate, stats::plogis(b[1] + b[2] * c(1, 7)))
   expect_lt(out$estimate[1], out$estimate[2])
   # its interval comes from p's own block of the covariance, as unmarked's does
-  m <- unmarked::occu(~effort ~ 1, unmarked::unmarkedFrameOccu(y = y, obsCovs = list(effort = effort)))
+  m <- unmarked::occu(~effort ~ 1, unmarked::unmarkedFrameOccu(y = y, obsCovs = list(effort = effort)),
+                      control = list(reltol = 1e-12, maxit = 1000))
   ref <- unmarked::predict(m, type = "det", newdata = data.frame(effort = c(1, 7)))
-  expect_equal(out$lower, ref$lower, tolerance = 1e-6)
-  expect_equal(out$upper, ref$upper, tolerance = 1e-6)
+  expect_equal(out$lower, ref$lower, tolerance = 5e-5)
+  expect_equal(out$upper, ref$upper, tolerance = 1e-5)
 })
 
 test_that("predict() refuses what it cannot predict from", {

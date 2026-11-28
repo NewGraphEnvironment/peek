@@ -69,7 +69,7 @@ moves, and #9 points here.
 | - [ ] 5 | #70 | 5: the penalised fit, measured further (2 issues) | open | A | 3, 7, 8 | opus |
 | - [ ] 6 | #71 | 6: estimator inputs from records (3 issues) | open | B | 2, 3, 7, 8, 9 | opus |
 | - [x] 7 | #92 | 7, 8: the driver for the logged runs; multi-scale's rule and what is measured beside it (5 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/101; the range's high end a fallback, follow-up #102 | A | — | fable then opus |
-| - [ ] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | open: PR #100 merged | A | 7 | opus |
+| - [ ] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | open: PR #100 merged; #96's rule said yes, so #105 (a goodness-of-fit statistic that keeps removal's sites apart) is filed, placed by the next sweep | A | 7 | opus |
 | - [ ] 9 | #94 | 11: the references from the group library (2 issues) | open | B | 7, 8 | sonnet |
 | - [ ] 10 | #103 | 13: before the flip (1 issue) | open | B | 8 | opus |
 

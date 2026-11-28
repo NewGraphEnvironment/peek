@@ -89,10 +89,11 @@
 #' Where a coefficient is what is wanted, centre the covariate before squaring it, or write
 #' `poly(x, 2)`.
 #'
-#' Three formulas are searched as written. One with a single column and no intercept, such
-#' as `~ 0 + x`: there the units of `x` do matter, so keep its values near 1. One whose terms
-#' repeat one another, such as a covariate entered twice: no search can tell them apart, and
-#' the fit fails its `hessian` check. And one with a covariate whose spread is a tiny share of
+#' Four kinds of formula are searched as written. An intercept alone, `~ 1`, which such columns
+#' would leave as it is. One with a single column and no intercept, such as `~ 0 + x`: there the
+#' units of `x` do matter, so keep its values near 1. One whose columns repeat one another, such
+#' as a covariate beside a multiple of it: no search can tell them apart, and the fit fails its
+#' `hessian` check. And one with a covariate whose spread is a tiny share of
 #' its distance from zero, beside its square: the two are then the same column to within R's
 #' tolerance, and the fit fails the same check. Centre such a covariate.
 #'
@@ -459,37 +460,6 @@ multiscale_start <- function(d, layout) {
   set("theta", sum(layout$positive) / sum(at_detected))
   set("p", sum(layout$hit) / sum(in_positive))
   from_data
-}
-
-# The form of a design the search is made on (peek#40). Columns that move together, as a
-# covariate far from zero and its square do, leave a search short of the top and its Hessian
-# too ill-conditioned for a standard error, though the model is the same whatever basis its
-# columns are written in. So a design of two or more columns is searched on Q * sqrt(n) of its
-# QR decomposition over the `rows` with data, n of them: columns that are orthogonal, each
-# with a mean square of 1. `r` is what is left of the decomposition, with the design as
-# written equal to the form times `r`: a coefficient vector b of the form is solve(r, b) of
-# the design as written.
-#
-# The scale is chosen for the Hessian check, whose limit is one number: on this form an
-# intercept is the column of ones it was (the first row of `r` starts with 1, and its diagonal
-# is positive), so a Hessian's eigenvalues are on the scale they have for a fit with no
-# covariate, and the start taken from the data, a value on each intercept and zero elsewhere,
-# is the same point on the form as on the design.
-#
-# A design of one column is searched as it is, so a fit with no covariate is the fit it was,
-# to the last bit. So is a design whose columns are linearly dependent: it has no such form,
-# and the fit fails the checks it failed before. `r` is then NULL.
-design_search <- function(x, rows) {
-  as_is <- list(x = x, r = NULL)
-  if (ncol(x) < 2L) return(as_is)
-  q <- qr(x[rows, , drop = FALSE])
-  if (q$rank < ncol(x)) return(as_is)
-  n <- sum(rows)
-  r <- qr.R(q) / sqrt(n)
-  flip <- ifelse(diag(r) < 0, -1, 1)
-  form <- x
-  form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)
-  list(x = form, r = unname(r * flip))
 }
 
 # Which of the two searches is kept: the one from zero, unless the one from the data ended

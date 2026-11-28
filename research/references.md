@@ -1,7 +1,8 @@
 # The citations, read against the page that says it
 
-**Verified:** 2026-11-24 · **Issues:** #60 (this read), #67 (the move that made it), #62 (the
-`.bib` files it reads); what it leaves open is #74, #73 and NewGraphEnvironment/knowledge#274;
+**Verified:** 2026-11-24, the rows of #74 2026-11-27 · **Issues:** #60 (this read), #67 (the
+move that made it), #62 (the `.bib` files it reads), #74 (four statements reworded to their
+page); what it leaves open is #73 and NewGraphEnvironment/knowledge#274;
 it is a row of #8's bar (`research/public.md`) · **Produced by:** `research/references.csv`,
 one row per citation, and `research/references_sources.csv`, one row per work; the page and
 quote of each row for a work in the group library held to its PDF by
@@ -18,9 +19,9 @@ left outside its two books, and of its three topics, is here; one of the nine ha
 The five model articles, the function documentation, the README and NEWS attribute something
 to a published work in 116 places, and the five `.bib` files hold 19 distinct literature
 entries (25 in all, the same text wherever a work is in more than one file): 135 rows. The rows #18 left outside its two books add 12 more, 147 in all. No cited work
-contradicts what is attributed to it, and none fails to say it. 127 rows are supported or
-only name the work as the source of a method, 14 are supported in part, and 6 could not be
-read.
+contradicts what is attributed to it, and none fails to say it. 132 rows are supported or
+only name the work as the source of a method, 9 are supported in part, and 6 could not be
+read. Five rows of the 14 the read found supported in part were reworded to their page by #74.
 
 What the read changed, in #67's pull request:
 
@@ -36,13 +37,16 @@ What the read changed, in #67's pull request:
 
 What it filed:
 
-- **Four statements say more than their page** (#74): pooling places makes two species look
+- **Four statements said more than their page** (#74): pooling places makes two species look
   more alike "than they are at any one place", where the paper's result is about the average;
   capture that falls by pass is "the commonest way" data break the removal model, where the
   paper ranks it against nothing; the removal fit on one site is Seber's estimator "through
   its restatement in Hedger et al.", who restate it for three passes only; and the condition
   under which Chao's lower bound is close to the truth, which Chao (1987) does not state in
-  those terms. Each is left as it was written, with its row `supports in part`.
+  those terms. #74 reworded the first three to what their page says, and the fourth to say
+  the condition is peek's own reading, which the richness article measures; their five rows
+  now read `supports`. Seber (1982), which was not read, went with its sentence, and Seber
+  and Le Cren (1967), to whom Hedger et al. credit the method, is named in its place.
 - **Seven works the library does not hold** (NewGraphEnvironment/knowledge#274).
 
 ## How the read was made
@@ -55,9 +59,9 @@ carry it, and a verdict:
 
 | verdict | meaning | rows |
 |---|---|---:|
-| `supports` | the page says what the file attributes to the work | 95 |
+| `supports` | the page says what the file attributes to the work | 100 |
 | `names the work` | the file names the work as the source of a model, a method or software, and the page is where the work presents it | 32 |
-| `supports in part` | the page says some of it, or the copy read cannot show the rest | 14 |
+| `supports in part` | the page says some of it, or the copy read cannot show the rest | 9 |
 | `does not say it` | the whole work was searched and does not say it | 0 |
 | `contradicts` | the work says otherwise | 0 |
 | `not read` | no copy of the work could be had | 6 |
@@ -95,17 +99,17 @@ check here can read again (16 rows):
 - Taylor (2008), from the author's accepted manuscript.
 
 Four works are not read: no free copy was found for Best and Fisher (1979), O'Brien et al.
-(2003) or Albert and Anderson (1984), and Seber (1982) is a book. Their six rows are in the
-function documentation; no article cites them.
+(2003) or Albert and Anderson (1984), and none was sought for Seber and Le Cren (1967), named
+since #74 where Seber (1982), a book, was. Their six rows are in the function documentation;
+no article cites them.
 
 ## The rows supported in part
 
-Fourteen rows, of three kinds.
+Nine rows, of two kinds.
 
 - **Six are limits of the copy read.** The preprint and the accepted manuscript print no
   journal, volume or pages, and the electronic edition of the book prints no publisher or
   year, so an entry's details could not be checked against them.
-- **Five are the four statements of #74.**
 - **Three are sound and stay as they are.** Rota et al. (2009) define the quantity the
   occupancy article calls use, and the name now has its own citation. Chao et al. (2014)
   define sample coverage in words for individuals and give the form for sampling units as a
@@ -159,10 +163,12 @@ that is outside the library until NewGraphEnvironment/knowledge#274 files it.
   to it, not whether peek's own claims hold; those are measured in `research/recovery.md`.
 - Statements with no citation. They were not searched for in the store (owner, 2026-11-24).
 - A citation the test does not find, or a change it does not see. It finds a citation by a
-  key in an article's prose, by an entry of a function's references and by an entry of a
-  `.bib`, and holds a row to the one line its anchor is on. A work named by author and year
-  has no key, a key in a caption written inside a chunk is skipped with the chunk, and a
-  sentence reworded beside its anchor leaves its row as it was. The test's header lists the
+  key the package's reader returns from an article, in its prose and, since #76, in a chunk's
+  strings as the comment above `cited_keys()` defines them, by an entry of a function's
+  references and by an entry of a `.bib`, and holds a row to the one line its anchor is on. A
+  work named by author and year has no key, the reader does not return every key in a chunk
+  (that comment lists what it reads), and a sentence reworded beside its anchor leaves its row
+  as it was. The test's header lists the
   cases the review planted; such a row is read again, or added, by hand.
 - That a verdict is right. The check holds a quote to its page; whether the quote carries the
   claim rests on whoever reads the row.

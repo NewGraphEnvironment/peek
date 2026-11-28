@@ -48,10 +48,12 @@ drawn at random and on its own, with one probability of detecting each species. 
 visits to the same sites are not such units: a species absent from every site visited is
 never detected, however many visits are made.
 
-Chao (1987) derives the estimate as a lower bound: close to the truth where the species
-missed are about as hard to detect as those detected once or twice, and below it where
-some are much harder. It is not a bound in every survey, or on average in every design:
-where few species are detected in exactly two units it can run above the truth.
+Chao (1987) derives the estimate as a lower bound. That it is close to the truth where the
+species missed are about as hard to detect as those detected once or twice, and below it
+where some are much harder, is peek's own reading, measured in the article on richness
+(\code{vignette("richness", package = "peek")}). It is not a bound in every survey, or on average
+in every design: where few species are detected in exactly two units it can run above the
+truth.
 }
 
 \section{The interval, and what has none}{

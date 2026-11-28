@@ -7,9 +7,9 @@
 #'
 #' Each site holds `n_fish` fish. Each pass catches each fish still there with probability `p`,
 #' and a fish caught is removed, so a pass can only catch what the passes before it left.
-#' `p` is one value for every pass, as the removal model assumes, or one per pass: a capture
-#' probability that falls from pass to pass is the commonest way field data break that
-#' assumption (Peterson et al. 2004).
+#' `p` is one value for every pass, as the removal model assumes, or one per pass. Peterson et
+#' al. (2004) measured capture falling with each pass in electrofishing surveys of salmonids,
+#' which breaks that assumption.
 #'
 #' @param n_site Number of sites.
 #' @param n_pass Number of passes at each site.

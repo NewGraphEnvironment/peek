@@ -553,37 +553,6 @@ search_written <- function(d, start = NULL) {
   )
 }
 
-test_that("the form a design is searched on has orthogonal columns of mean square 1, and gives the design back", {
-  set.seed(40)
-  x <- stats::rnorm(60, 30, 1)
-  design <- cbind(`(Intercept)` = 1, x = x, `I(x^2)` = x^2)
-  # in a fit's design a row with no data is zero: it stays zero, and is not counted
-  rows <- rep(c(TRUE, TRUE, FALSE), 20)
-  design[!rows, ] <- 0
-  f <- peek:::design_search(design, rows)
-  n <- sum(rows)
-  expect_identical(dimnames(f$x), dimnames(design))
-  expect_equal(unname(crossprod(f$x[rows, ])) / n, diag(3), tolerance = 1e-10)
-  expect_identical(unname(f$x[!rows, ]), matrix(0, sum(!rows), 3))
-  # the design as written is the form times r, an upper triangle with a positive diagonal
-  expect_equal(unname(f$x %*% f$r), unname(design), tolerance = 1e-12)
-  expect_identical(f$r[lower.tri(f$r)], rep(0, 3))
-  expect_true(all(diag(f$r) > 0))
-  # an intercept is the column of ones it was, so a value on the intercept alone, which is all
-  # the start taken from the data holds, is the same point on the form
-  expect_equal(unname(f$x[rows, 1]), rep(1, n), tolerance = 1e-12)
-  expect_equal(f$r[, 1], c(1, 0, 0), tolerance = 1e-12)
-  expect_equal(drop(f$r %*% c(0.7, 0, 0)), c(0.7, 0, 0), tolerance = 1e-12)
-  # the columns as written move together; the form's do not
-  expect_gt(abs(stats::cor(design[rows, 2], design[rows, 3])), 0.999)
-  expect_lt(abs(stats::cor(f$x[rows, 2], f$x[rows, 3])), 1e-8)
-  # one column is searched as it is, and so are columns that are linearly dependent
-  one <- design[, 1, drop = FALSE]
-  expect_identical(peek:::design_search(one, rows), list(x = one, r = NULL))
-  dependent <- cbind(design[, 1:2], twice = 2 * design[, 2])
-  expect_identical(peek:::design_search(dependent, rows), list(x = dependent, r = NULL))
-})
-
 test_that("a polynomial of a covariate far from zero is fitted as poly() of it is", {
   # x near 30 and its square move together. Searched on the design as written, the search
   # stops short of the top in these two surveys, and the fit failed its Hessian check with

@@ -249,8 +249,8 @@ The estimate takes three things as given:
 
 - each detection is its own event, so a burst of pictures of one animal has been counted once;
 - a species has one pattern over the places and dates the detections come from. Pooling places
-  where its pattern differs makes two species look more alike than they are at any one place
-  [@ridout2009EstimatingOverlap];
+  where its pattern differs makes two species look more alike than they are on average across
+  the places pooled [@ridout2009EstimatingOverlap];
 - the times of day are the ones that matter to the animals. Sunrise moves through the year, and
   this article takes the times as they are given.
 

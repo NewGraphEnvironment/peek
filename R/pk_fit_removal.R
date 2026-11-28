@@ -12,8 +12,10 @@
 #' likelihood of each site's catches given its total catch, which is the part of the model
 #' that carries `p`. Abundance at a site is then its total catch divided by the probability
 #' that a fish is caught on one of the passes, `1 - (1 - p)^K` for `K` passes. On one site
-#' this is Seber's estimator (Seber 1982, through its restatement in Hedger et al. 2013); it
-#' differs from Zippin's, which treats the number of fish as a whole-number parameter.
+#' with two or three passes this is the estimate the FSA package calls Seber's; Hedger et al.
+#' (2013, Table 1) give its closed form for three passes and credit the method to Seber and Le
+#' Cren (1967). It differs from Zippin's, which treats the number of fish as a whole-number
+#' parameter.
 #'
 #' Sharing one `p` is what lets a site whose catch did not fall still be fitted: its abundance
 #' is read with the `p` the other sites show. A capture probability that falls from pass to
@@ -45,8 +47,10 @@
 #' An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 #' interval: see [pk_diag_boundary()]. Every abundance is computed from `p`, so when `p` is
 #' flagged the `N` rows lose their intervals too. The goodness-of-fit check compares the
-#' catch on each pass, over all sites, with what the fit expects. With two passes the model
-#' fits that exactly, so the check is not run there, and its row says so.
+#' catch on each pass, over all sites, with what the fit expects. It is not run where the
+#' catch did not fall, at any number of passes, since there is then no fitted abundance to
+#' simulate from; nor with two passes where it fell, since the model then fits that catch
+#' exactly. Its row says which.
 #'
 #' @param y A sites x passes matrix of whole numbers: the fish caught on each pass at each
 #'   site. Every site needs a catch, 0 included, for every pass. Row names, if any, name the
@@ -230,9 +234,11 @@ removal_core <- function(y, level) {
     estimates = estimates,
     coefficients = cbind(data.frame(parameter = "p", term = "(Intercept)"), wald_link(b, se_b, level)),
     vcov = v, loglik = loglik, aic = -2 * loglik + 2,
+    # stats::optimize() returns no convergence code, so the optimiser row is not run and says
+    # why; the Hessian and the standard errors are read as for any fit (peek#95)
     convergence = list(
-      code = 0L, message = "stats::optimize() over logit(p) in [-20, 20]", hessian = hessian,
-      warnings = messages
+      not_run = c(optimiser = "stats::optimize() returns no convergence code"),
+      message = "stats::optimize() over logit(p) in [-20, 20]", hessian = hessian, warnings = messages
     ),
     fitted = list(p = p, N = unname(n_hat), pi = pi)
   )
@@ -279,17 +285,20 @@ gof_statistic.pk_removal <- function(fit, y, fitted) {
   removal_chisq(y, fitted$pi)
 }
 
-# With two passes the model has as many free numbers as the pooled catch, so it fits the catch
-# on each pass exactly and the statistic is rounding error. Where the catch did not fall, the
-# fit has its maximum at p = 0, and the abundance a simulated survey would be drawn from is
-# where the search stopped, not a fitted value.
+# Where the catch did not fall, the fit has its maximum at p = 0, and the abundance a simulated
+# survey would be drawn from is where the search stopped, not a fitted value: at any number of
+# passes, so this is read first (#98). With two passes and a catch that fell, the model has as
+# many free numbers as the pooled catch, so it fits the catch on each pass exactly and the
+# statistic is rounding error. Where the catch rose it fits equal catches on the two passes and
+# matches neither; where it tied it matches them, but with p at its lower edge, so its abundance
+# is where the search stopped.
 #' @export
 gof_skip.pk_removal <- function(fit) {
   y <- fit$data$y
-  if (ncol(y) == 2) return("with two passes the model fits the catch on each pass exactly")
   if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {
     return("the catch did not fall from pass to pass, so there is no fitted abundance to simulate from")
   }
+  if (ncol(y) == 2) return("with two passes, where the catch fell, the model fits the catch on each pass exactly")
   if (any(round(fit$fitted$N) > .Machine$integer.max)) {
     return("a fitted abundance is beyond the whole numbers a survey can be simulated with")
   }

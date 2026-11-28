@@ -8,14 +8,17 @@
 # article that cites a work by its key, each entry of a function's `@references` and each
 # literature entry of a `.bib` has a row.
 #
-# It finds a citation by a key in an article's prose, by an entry of a `@references` block and
-# by an entry of a `.bib`, and holds a row to the one line its anchor is on. So there are
+# It finds a citation by a key the package's reader returns from an article (its prose, and in a chunk
+# what the comment above `cited_keys()` in R/utils.R says), by an entry of a `@references` block and by an
+# entry of a `.bib`, and holds a row to the one line its anchor is on. So there are
 # citations it does not find and changes it does not see, and such a row is read again, or
-# added, by hand. Those met so far (peek#67's review planted each, and all stayed green):
+# added, by hand. Those met so far (peek#67's review planted each, and all stayed green, but the second,
+# which follows from what the reader reads, peek#76):
 #   - a work named by author and year in prose (an article's, a function's, the README's or
 #     NEWS's), which has no key;
-#   - a key in a caption written inside a chunk (`fig.cap`, `caption =`), which pandoc renders
-#     as a citation and the package's reader, which skips chunks, does not return;
+#   - a key in a chunk the reader does not return: one built in code or read from a bundle, and one it
+#     misses on a line that starts inside a string opened on an earlier line (the comment above
+#     `cited_keys()` says exactly what it reads);
 #   - a change beside an anchor: a second claim put on a line that already cites the work, a
 #     sentence reworded above a line that holds only its citation, the later lines of a
 #     reference entry, and a `.bib` entry's fields other than its title;
@@ -62,14 +65,30 @@ test_that("every row of the references record names a source and is anchored on 
   }
 })
 
-# the keys line `i` of an article cites in its prose, read by the package's own reader with every other
-# line blanked but the fences and the YAML header's rules, so a key in a chunk or the header is not one
+# the keys line `i` of an article cites, read by the package's own reader with every other line blanked but
+# the fences and the YAML header's rules. A fence other than line `i` is kept as a bare fence: a chunk's
+# header can hold a caption, whose key the reader returns (peek#76), and kept whole it would be read as
+# cited on every line. So line `i` is read as prose, or as a line of a chunk, as it stands in the article.
 keys_on_line <- function(lines, i) {
-  keep <- grepl("^```", lines) | lines == "---"
-  keep[i] <- TRUE
-  cited_keys(ifelse(keep, lines, ""))
+  fence <- grepl("^```", lines)
+  out <- ifelse(fence, "```", ifelse(lines == "---", "---", ""))
+  out[i] <- lines[i]
+  cited_keys(out)
 }
 anchored_on <- function(anchors, text) any(vapply(anchors, grepl, logical(1), x = text, fixed = TRUE))
+
+test_that("a caption's key is read on its own line, and on no other (peek#76)", {
+  lines <- c(
+    "---", "title: x", "---", "Prose citing [@prose2020].",
+    "```{r f, fig.cap = \"Sites, after @header2021.\"}", "x <- 1", "cap <- \"From @body2022\"", "```",
+    "More prose."
+  )
+  expect_identical(keys_on_line(lines, 4), "prose2020")
+  expect_identical(keys_on_line(lines, 5), "header2021")
+  expect_identical(keys_on_line(lines, 6), character(0))
+  expect_identical(keys_on_line(lines, 7), "body2022")
+  expect_identical(keys_on_line(lines, 9), character(0))
+})
 
 test_that("every line of an article that cites a work has a row anchored on it", {
   ref <- references()

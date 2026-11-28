@@ -179,8 +179,11 @@ test_that("a factor has one row, the same however it is coded", {
   without <- rows(~ 0 + pass)
   for (d in list(with_intercept, without)) {
     expect_identical(d$parameter, c("psi", "p", "p"))
-    # the headline row does not see it
-    expect_identical(d$pass, c(TRUE, TRUE, FALSE))
+    # the fitted row sees it in either coding. The headline row reads detection at the mean of
+    # the design, which on a separation is wherever the search stopped: on the design's form,
+    # searched to a tighter tolerance (peek#85), it lands 0.012 from 1 with an intercept and
+    # 0.0097 without, either side of the limit, so its verdict is not held here.
+    expect_identical(d$pass[c(1, 3)], c(TRUE, FALSE))
     expect_lt(d$value[3], 1)
   }
 })

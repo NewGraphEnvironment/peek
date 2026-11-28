@@ -424,6 +424,29 @@ mutations <- list(
     )),
     tests = "references"
   ),
+  # a key in a string in a chunk, as a caption's is (peek#76), planted once for each file whose tests must
+  # notice it
+  list(
+    id = "keys-captions-utils", what = "a key in a chunk's caption not read, the reader's own test",
+    file = "R/utils.R",
+    edits = list(c("  text <- c(prose, strings)\n", "  text <- prose\n")),
+    tests = "utils"
+  ),
+  list(
+    id = "keys-escapes", what = "a quote a backslash escapes read as the end of a string",
+    file = "R/utils.R",
+    edits = list(c(
+      "  quoted <- \"\\\"(?:[^\\\"\\\\\\\\]|\\\\\\\\.)*\\\"?|'(?:[^'\\\\\\\\]|\\\\\\\\.)*'?\"\n",
+      "  quoted <- \"\\\"[^\\\"]*\\\"?|'[^']*'?\"\n"
+    )),
+    tests = "utils"
+  ),
+  list(
+    id = "keys-captions-references", what = "a key in a chunk's caption not read, so the references test reads none",
+    file = "R/utils.R",
+    edits = list(c("  text <- c(prose, strings)\n", "  text <- prose\n")),
+    tests = "references"
+  ),
   list(
     id = "refs-entry", what = "a reference entry reworded with its row left as it was",
     file = "R/pk_sim_occupancy.R",
@@ -1105,39 +1128,40 @@ mutations <- list(
     ),
     tests = "pk_fit_multiscale"
   ),
-  # ---- multi-scale occupancy: the form each design is searched on (peek#40)
+  # ---- multi-scale occupancy: the form each design is searched on (peek#40); `design_search()`
+  # is shared with occupancy since peek#85, in R/utils.R
   list(
     id = "ms-search-as-written", what = "every design searched as written, however its columns move together",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "  if (TRUE) return(as_is)\n")),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-one-column", what = "a design of one column given a form of its own",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "")),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-deficient", what = "a design with linearly dependent columns given a form",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(c("  if (q$rank < ncol(x)) return(as_is)\n", "")),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-norm-one", what = "the form left with columns of length 1, not of mean square 1",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(
       c("  r <- qr.R(q) / sqrt(n)\n", "  r <- qr.R(q)\n"),
       c("  form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)\n", "  form[rows, ] <- t(t(qr.Q(q)) * flip)\n")
     ),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-rows-all", what = "the form scaled by every row of the design, those with no data included",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(c("  n <- sum(rows)\n  r <- qr.R(q) / sqrt(n)", "  n <- length(rows)\n  r <- qr.R(q) / sqrt(n)")),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-rows-theta", what = "theta's form scaled by every sample, taken or not",
@@ -1159,9 +1183,9 @@ mutations <- list(
   ),
   list(
     id = "ms-search-sign", what = "the form's columns left pointing whichever way the decomposition gave",
-    file = "R/pk_fit_multiscale.R",
+    file = "R/utils.R",
     edits = list(c("flip <- ifelse(diag(r) < 0, -1, 1)", "flip <- rep(1, ncol(r))")),
-    tests = "pk_fit_multiscale"
+    tests = "utils|pk_fit_multiscale"
   ),
   list(
     id = "ms-search-coefficients", what = "the searched coefficients returned as those of the design as written",
@@ -1223,6 +1247,79 @@ mutations <- list(
       )
     ),
     tests = "pk_fit_multiscale"
+  ),
+  # ---- occupancy: the form each design is searched on (peek#85). The first two plant the
+  # edits of ms-search-one-column and ms-search-deficient once more, for occupancy's tests alone
+  list(
+    id = "occ-search-one-column", what = "occupancy: a design of one column given a form of its own",
+    file = "R/utils.R",
+    edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-deficient", what = "occupancy: a design with linearly dependent columns given a form",
+    file = "R/utils.R",
+    edits = list(c("  if (q$rank < ncol(x)) return(as_is)\n", "")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-not-handed", what = "occupancy: unmarked handed the designs as written, not their forms",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(
+      c("frame_site <- as_covariates(form_psi$x, \"s\")", "frame_site <- as_covariates(d_psi$x, \"s\")"),
+      c("frame_obs <- as_covariates(form_p$x, \"v\")", "frame_obs <- as_covariates(d_p$x, \"v\")")
+    ),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-back-coefficients", what = "occupancy: the form's coefficients returned as the design's",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("    b <- drop(back %*% c(b_psi, b_p))\n", "    b <- c(b_psi, b_p)\n")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-back-vcov", what = "occupancy: the form's covariance returned as the design's",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("    if (!is.null(v)) v <- back %*% v %*% t(back)\n", "")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-rows-p", what = "occupancy: p's form built over every site and visit, made or not",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "form_p <- design_search(d_p$x, rows_p)",
+      "form_p <- design_search(d_p$x, rep(TRUE, length(rows_p)))"
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-refit-as-written",
+    what = "occupancy: the goodness-of-fit refit given the designs as written, not the forms in `frame`",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "  d <- list(frame = fit$data$frame, psi = fit$designs$psi, p = fit$designs$p)\n",
+      paste0(
+        "  frame <- fit$data$frame\n",
+        "  if (!is.null(frame$site)) frame$site[] <- ",
+        "fit$designs$psi$x[, colnames(fit$designs$psi$x) != \"(Intercept)\", drop = FALSE]\n",
+        "  frame$back <- NULL\n",
+        "  d <- list(frame = frame, psi = fit$designs$psi, p = fit$designs$p)\n"
+      )
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-default-tolerance", what = "occupancy: a search on a form left at unmarked's default tolerance",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("control <- if (on_form) list(reltol = 1e-12, maxit = 1000) else list()", "control <- list()")),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
+    id = "occ-search-tolerance-all", what = "occupancy: the tighter tolerance given to a search as written too",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c("control <- if (on_form) list(reltol = 1e-12, maxit = 1000) else list()",
+                   "control <- list(reltol = 1e-12, maxit = 1000)")),
+    tests = "pk_fit_occupancy"
   ),
   # ---- multi-scale occupancy: the data kept and the designs built from them
   list(
@@ -2822,8 +2919,33 @@ mutations <- list(
     id = "rem-gof-two-passes", what = "the check run at two passes, where the fit matches the catch exactly",
     file = "R/pk_fit_removal.R",
     edits = list(c(
-      "  if (ncol(y) == 2) return(\"with two passes the model fits the catch on each pass exactly\")\n",
+      paste0(
+        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, ",
+        "the model fits the catch on each pass exactly\")\n"
+      ),
       ""
+    )),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-gof-passes-first",
+    what = "the passes read before the catch, so a two-pass catch that rose is told its fit is exact (#98)",
+    file = "R/pk_fit_removal.R",
+    edits = list(c(
+      paste0(
+        "  if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {\n",
+        "    return(\"the catch did not fall from pass to pass, so there is no fitted abundance to simulate from\")\n",
+        "  }\n",
+        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, ",
+        "the model fits the catch on each pass exactly\")\n"
+      ),
+      paste0(
+        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, ",
+        "the model fits the catch on each pass exactly\")\n",
+        "  if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {\n",
+        "    return(\"the catch did not fall from pass to pass, so there is no fitted abundance to simulate from\")\n",
+        "  }\n"
+      )
     )),
     tests = "pk_fit_removal"
   ),
@@ -2842,6 +2964,50 @@ mutations <- list(
     id = "rem-gof-refit-kept", what = "the refit returning the data's fit", file = "R/pk_fit_removal.R",
     edits = list(c("  removal_core(y, fit$level)$fitted\n", "  fit$fitted\n")),
     tests = "pk_fit_removal"
+  ),
+  # ---- removal's optimiser row, not run (peek#95)
+  list(
+    id = "rem-optimiser-code",
+    what = "removal's code written as 0 again, so the optimiser row passes on reading nothing",
+    file = "R/pk_fit_removal.R",
+    edits = list(c(
+      "      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n",
+      "      code = 0L,\n"
+    )),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-optimiser-code-diag", what = "removal's code written as 0 again, for the convergence check's tests",
+    file = "R/pk_fit_removal.R",
+    edits = list(c(
+      "      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n",
+      "      code = 0L,\n"
+    )),
+    tests = "pk_diag_convergence"
+  ),
+  list(
+    id = "rem-optimiser-reason", what = "removal's reason dropped, so its optimiser row fails",
+    file = "R/pk_fit_removal.R",
+    edits = list(c(
+      "      not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),\n",
+      "      not_run = character(),\n"
+    )),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "conv-not-run-ignored", what = "a check named not run read as any other",
+    file = "R/pk_diag_convergence.R",
+    edits = list(c(
+      "  not_run <- function(check) check %in% names(conv$not_run)\n",
+      "  not_run <- function(check) FALSE\n"
+    )),
+    tests = "pk_diag_convergence"
+  ),
+  list(
+    id = "conv-not-run-warnings", what = "the search's warnings dropped from a row not run",
+    file = "R/pk_diag_convergence.R",
+    edits = list(c("why(\"optimiser\", note)", "why(\"optimiser\")")),
+    tests = "pk_diag_convergence"
   ),
   # ---- the pieces removal added to every model's code (peek#12)
   list(
@@ -2887,14 +3053,14 @@ mutations <- list(
   ),
   list(
     id = "rem-rule-catch", what = "the catch floor not read", file = "R/recovery-removal.R",
-    edits = list(c("catch = facts$N * caught >= rule[[\"catch\"]],", "catch = TRUE,")),
+    edits = list(c("catch = facts$N * mean(caught) >= rule[[\"catch\"]],", "catch = TRUE,")),
     tests = "recovery-removal"
   ),
   list(
     id = "rem-rule-one-p", what = "a p that falls by pass read as one p", file = "R/recovery-removal.R",
     edits = list(c(
-      "p = length(facts$p) == 1 && facts$p >= rule[[\"p_low\"]] && facts$p <= rule[[\"p_high\"]]",
-      "p = all(facts$p >= rule[[\"p_low\"]] & facts$p <= rule[[\"p_high\"]])"
+      "p = length(p) == 1 && p >= rule[[\"p_low\"]] && p <= rule[[\"p_high\"]]",
+      "p = all(p >= rule[[\"p_low\"]] & p <= rule[[\"p_high\"]])"
     )),
     tests = "recovery-removal"
   ),
@@ -2912,6 +3078,81 @@ mutations <- list(
     id = "rem-gof-groups", what = "the sites' two p's not given to the sites", file = "R/recovery-removal.R",
     edits = list(c("pk_sim_removal(each, scenario$passes, n_fish = scenario$N, p = p)",
                    "pk_sim_removal(each, scenario$passes, n_fish = scenario$N, p = scenario$p)")),
+    tests = "recovery-removal"
+  ),
+  # ---- removal: capture that differs among sites, and the rule that reads it (#96)
+  list(
+    id = "rem-differs-facts-p",
+    what = "p that differs among sites given the goodness-of-fit scenario's unused p as a fact",
+    file = "R/recovery-removal.R",
+    edits = list(c(
+      "recovery_gof_removal()$p_differs[c(\"sites\", \"passes\", \"N\", \"p_sites\")]",
+      "recovery_gof_removal()$p_differs[c(\"sites\", \"passes\", \"N\", \"p\", \"p_sites\")]"
+    )),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-rule-groups-unread", what = "the rule reading p alone, not each group of sites' p",
+    file = "R/recovery-removal.R",
+    edits = list(c(
+      "groups <- if (is.null(facts$p_sites)) list(facts$p) else as.list(facts$p_sites)",
+      "groups <- list(facts$p)"
+    )),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-rule-catch-first-group",
+    what = "the expected catch read from the first group of sites, not averaged over the sites",
+    file = "R/recovery-removal.R",
+    edits = list(c(
+      "catch = facts$N * mean(caught) >= rule[[\"catch\"]]",
+      "catch = facts$N * caught[1] >= rule[[\"catch\"]]"
+    )),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-differs-halves", what = "the sites' abundance labelled by half in turn, not half and half",
+    file = "R/recovery-removal.R",
+    edits = list(c(
+      "rep(format(facts$p_sites, trim = TRUE), each = half)",
+      "rep(format(facts$p_sites, trim = TRUE), length.out = facts$sites)"
+    )),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-differs-p-truth", what = "p that differs among sites held against the first half's p, not their mean",
+    file = "R/recovery-removal.R",
+    edits = list(c("truth = mean(facts$p_sites), est[1,", "truth = facts$p_sites[1], est[1,")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-verdict-bias-limit", what = "the rule reading a half's bias against twice the bar for a count",
+    file = "R/recovery-removal.R",
+    edits = list(c(
+      "miss = c(off > count, h$coverage < bar[[\"coverage\"]])",
+      "miss = c(off > 2 * count, h$coverage < bar[[\"coverage\"]])"
+    )),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-verdict-coverage-limit", what = "the rule never reading a half's coverage as a miss",
+    file = "R/recovery-removal.R",
+    edits = list(c("miss = c(off > count, h$coverage < bar[[\"coverage\"]])", "miss = c(off > count, FALSE)")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-verdict-margin", what = "the margin of a yes taken as the nearest miss, not the farthest",
+    file = "R/recovery-removal.R",
+    edits = list(c(
+      "margin = if (worth) max(numbers$distance[numbers$miss])",
+      "margin = if (worth) min(numbers$distance[numbers$miss])"
+    )),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-verdict-surveys", what = "coverage's error read on every survey asked for, not the fits that ran",
+    file = "R/recovery-removal.R",
+    edits = list(c("surveys <- run$reps - run$errors", "surveys <- run$reps")),
     tests = "recovery-removal"
   ),
   # ---- the history counts (peek#12)

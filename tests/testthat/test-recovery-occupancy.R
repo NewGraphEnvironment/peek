@@ -252,18 +252,22 @@ test_that("a covariate that splits the sites: the fitted values flag it where th
   skip_if_not_installed("unmarked")
   r <- run_design("split")
   expect_identical(r$errors, 0L)
-  # measured (2026-11-16): the fitted-value row flagged 1.000 of fits and the headline row 0.649
+  # measured (2026-11-16): the fitted-value row flagged 1.000 of fits and the headline row 0.649;
+  # since the fit searches the design's form to a tighter tolerance (#85), which climbs farther
+  # along the split before it stops, the headline row flags 0.766 of 2,000 (2026-11-28), and its
+  # limit, 0.8 until then, is 0.85
   expect_gte(flag_share(r, "boundary_fitted: psi"), 0.95)
-  expect_lt(flag_share(r, "boundary: psi"), 0.8)
+  expect_lt(flag_share(r, "boundary: psi"), 0.85)
   expect_gt(flag_share(r, "boundary_fitted: psi"), flag_share(r, "boundary: psi") + 0.15)
   # detection, which the model does estimate, is recovered: measured +0.001, covered in 0.953
+  # (2026-11-16), and +0.000, covered in 0.951 (2026-11-28, 2,000 surveys)
   p <- r$summary
   expect_identical(p$parameter, "p")
   expect_lte(abs(p$bias), 0.02)
   expect_gte(p$coverage, 0.90)
   # a site with no detection is on the empty side almost surely, and is given almost exactly 0:
   # the value is right (measured 0.0000 either way) and nearly every one has no interval
-  # (0.985), since the occupancy behind it is where the search stopped. Coverage is not
+  # (0.985 on 2026-11-16, 0.995 on 2026-11-28), since the occupancy behind it is where the search stopped. Coverage is not
   # asserted: an interval on the logit scale cannot hold a truth of exactly 0
   st <- r$states
   expect_lte(abs(st$bias), 0.002)

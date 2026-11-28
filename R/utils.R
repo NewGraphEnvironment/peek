@@ -103,16 +103,62 @@ check_backend <- function(package, version = NULL) {
   invisible(package)
 }
 
-# Every citation key in the prose of an R Markdown article: `[@key]`, `[@a; @b]`, a narrative
-# `@key`, `[see @key, p. 3]`. Code chunks, inline code and the YAML header are left out. The
-# article checks these against its .bib when it builds, and `data-raw/vignette_bib.R` writes
-# the .bib from them, so both read the article the same way.
+# Every citation key in an R Markdown article. In its prose: `[@key]`, `[@a; @b]`, a narrative
+# `@key`, `[see @key, p. 3]`, inline code and the YAML header left out. In a code chunk and on a
+# chunk's header line, where a caption (`fig.cap`, `caption =`) is a string pandoc renders as
+# prose (peek#76), exactly this is read, and nothing else: each line by itself, from left to
+# right, the text from each `"` or `'` to the next of the same kind that no backslash escapes,
+# or to the line's end where there is none, the scan going on after it. Line by line, so the
+# references test can read an article one line at a time. So a key in a string written on one
+# line is read; text after an apostrophe in a comment is read too, which asks for a .bib entry
+# or a row a key there does not need; and a line that starts inside a string opened on an
+# earlier line is read as if it started outside one, so its quotes pair the other way round
+# and a key on it may be missed. A key built in code or read from a bundle is never read. No
+# article had a key that the last two touch when this was written. The article checks these against its
+# .bib when it builds, and `data-raw/vignette_bib.R` writes the .bib from them, so both read the
+# article the same way.
 cited_keys <- function(lines) {
   fence <- cumsum(grepl("^```", lines)) %% 2 == 1 | grepl("^```", lines)
   dashes <- which(lines == "---")
   yaml <- if (length(dashes) >= 2 && dashes[1] == 1) seq_along(lines) <= dashes[2] else rep(FALSE, length(lines))
   prose <- gsub("`[^`]*`", "", lines[!fence & !yaml])
+  code <- lines[fence & !yaml]
+  quoted <- "\"(?:[^\"\\\\]|\\\\.)*\"?|'(?:[^'\\\\]|\\\\.)*'?"
+  strings <- unlist(regmatches(code, gregexpr(quoted, code, perl = TRUE)))
   pattern <- "(?<![[:alnum:]_])@[[:alnum:]][[:alnum:]_:.-]*[[:alnum:]]"
-  keys <- unlist(regmatches(prose, gregexpr(pattern, prose, perl = TRUE)))
+  text <- c(prose, strings)
+  keys <- unlist(regmatches(text, gregexpr(pattern, text, perl = TRUE)))
   sort(unique(sub("^@", "", keys)), method = "radix")
+}
+
+# The form of a design the search is made on, by the multi-scale fit (peek#40) and the
+# occupancy fit (peek#85). Columns that move together, as a covariate far from zero and its
+# square do, leave a search short of the top, though the model is the same whatever basis its
+# columns are written in: in the multi-scale fit with a Hessian too ill-conditioned for a
+# standard error, in the occupancy fit mostly with every check passing. So a design of two or
+# more columns is searched on Q * sqrt(n) of its QR decomposition over the `rows` with data, n
+# of them: columns that are orthogonal, each with a mean square of 1. `r` is what is left of
+# the decomposition, with the design as written equal to the form times `r`: a coefficient
+# vector b of the form is solve(r, b) of the design as written.
+#
+# The scale is chosen for the Hessian check, whose limit is one number: on this form an
+# intercept is the column of ones it was (the first row of `r` starts with 1, and its diagonal
+# is positive), so a Hessian's eigenvalues are on the scale they have for a fit with no
+# covariate, and the start taken from the data, a value on each intercept and zero elsewhere,
+# is the same point on the form as on the design.
+#
+# A design of one column is searched as it is, so a fit with no covariate is the fit it was,
+# to the last bit. So is a design whose columns are linearly dependent: it has no such form,
+# and the fit fails the checks it failed before. `r` is then NULL.
+design_search <- function(x, rows) {
+  as_is <- list(x = x, r = NULL)
+  if (ncol(x) < 2L) return(as_is)
+  q <- qr(x[rows, , drop = FALSE])
+  if (q$rank < ncol(x)) return(as_is)
+  n <- sum(rows)
+  r <- qr.R(q) / sqrt(n)
+  flip <- ifelse(diag(r) < 0, -1, 1)
+  form <- x
+  form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)
+  list(x = form, r = unname(r * flip))
 }

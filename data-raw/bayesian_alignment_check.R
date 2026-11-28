@@ -122,7 +122,7 @@ reviews <- list()
 reviews$occupancy <- local({
   file <- "research/bayesian_alignment.md"
   n_quotes <- 25L   # the quotes its file checks; change it with the file
-  n_pages <- 120L    # the page citations its file makes; change it with the file
+  n_pages <- 124L    # the page citations its file makes; change it with the file
   # numbers written to three or more decimals that are in no CSV: small probes made for the review to show a
   # behaviour (a standard error at a boundary; the `estimates` row with a detection for each of three passes; the fit
   # under a stop-after-detection protocol). Their code is in the review's findings (planning/archive, issue 18).
@@ -137,13 +137,14 @@ reviews$occupancy <- local({
     interval_level        = c("R/pk_fit_occupancy.R", "pk_fit_occupancy <- function(y, psi = ~1, p = ~1, site = NULL, visit = NULL, level = 0.95, nsim = 199) {"),
     interval_missing      = c("R/utils.R", "se_eta[!ok] <- NA_real_"),
     estimate_at_mean      = c("R/pk_fit_occupancy.R", "d_psi$x_mean <- colMeans(d_psi$x)"),
-    likelihood_no_prior   = c("R/pk_fit_occupancy.R", "unmarked::occu(d$frame$formula, data = umf, se = TRUE)"),
+    likelihood_no_prior   = c("R/pk_fit_occupancy.R", "unmarked::occu(d$frame$formula, data = umf, se = TRUE, control = control)"),
     boundary_limit        = c("R/pk_diag_boundary.R", "pk_diag_boundary <- function(fit, distance = 0.01) {"),
     boundary_reads_headline = c("R/pk_diag_boundary.R", "est <- probability$estimate"),
     interval_follows_parameter = c("R/fit-object.R", "derived <- !fit$estimates$parameter %in% names(fit$designs)"),
     two_starts            = c("R/pk_fit_occupancy.R", "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"", "margin <- 1e-3", "fits <- fits[!vapply(fits, is.null, logical(1))]"),
     start_from_data       = c("R/pk_fit_occupancy.R", "if (!is.na(i_psi0)) from_data[i_psi0] <- stats::qlogis(clamp(mean(detected)))"),
-    optimiser_code        = c("R/pk_diag_convergence.R", "diagnostics_row(\"optimiser\", code, 0, !is.na(code) && code == 0, note),"),
+    search_form           = c("R/utils.R", "q <- qr(x[rows, , drop = FALSE])", "form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)"),
+    optimiser_code        = c("R/pk_diag_convergence.R", "diagnostics_row(\"optimiser\", code, 0, !is.na(code) && code == 0, note)"),
     hessian_limit         = c("R/pk_diag_convergence.R", "limit_hessian <- 1e-6"),
     se_finite             = c("R/pk_diag_convergence.R", "diagnostics_row(\"standard_errors\", se_bad, 0, se_bad == 0)"),
     sample_checks         = c("R/pk_fit_occupancy.R", "diagnostics_row(\"sites_with_detection\", detected, 1, detected >= 1),"),
@@ -234,7 +235,7 @@ reviews$occupancy <- local({
 reviews$multiscale <- local({
   file <- "research/bayesian_alignment_multiscale.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
-  n_pages <- 59L    # the page citations its file makes; change it with the file
+  n_pages <- 57L    # the page citations its file makes; change it with the file
   # numbers to three or more decimals that are in no recovery CSV: none since #68 moved the rule's floor, when
   # the two this file took from data-raw/multiscale_samples.R at the first floor went with their sentence
   numbers_other <- character()
@@ -257,7 +258,6 @@ reviews$multiscale <- local({
     log_scale               = c("R/pk_fit_multiscale.R", "log_add <- function(a, b) pmax(a, b) + log1p(exp(-abs(a - b)))"),
     gradient_analytic       = c("R/pk_fit_multiscale.R", "multiscale_gradient <- function(par, d, layout) {"),
     optimiser_limits        = c("R/pk_fit_multiscale.R", "hessian = TRUE, control = list(maxit = 1000, reltol = 1e-12)"),
-    search_form             = c("R/pk_fit_multiscale.R", "q <- qr(x[rows, , drop = FALSE])", "form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)"),
     two_starts              = c("R/pk_fit_multiscale.R", "multiscale_keep <- function(nll, margin = 1e-3) {", "if (length(nll) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) \"data\" else names(nll)[1]", "fits <- fits[!vapply(fits, is.null, logical(1))]"),
     start_from_data         = c("R/pk_fit_multiscale.R", "set(\"psi\", mean(layout$detected))"),
     covariance_from_hessian = c("R/pk_fit_multiscale.R", "v <- tryCatch(solve((m$hessian + t(m$hessian)) / 2), error = function(e) NULL)", "if (!is.null(v)) v <- back %*% v %*% t(back)"),
@@ -335,7 +335,7 @@ reviews$multiscale <- local({
 reviews$removal <- local({
   file <- "research/bayesian_alignment_removal.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
-  n_pages <- 68L   # the page citations its file makes; change it with the file
+  n_pages <- 69L   # the page citations its file makes; change it with the file
   # numbers to three or more decimals that are in no recovery CSV of removal's: the p a prototype of peek#12 measured
   # with abundance at each site a parameter (planning/archive, issue 12, findings.md). The pool also takes the
   # pattern's rows, and a cell of occupancy's rounds to the same digits, so the check would pass it unnamed: it is
@@ -357,7 +357,7 @@ reviews$removal <- local({
     log_scale              = c("R/pk_fit_removal.R", "log_caught <- log(-expm1(k * log_q))"),
     one_start              = c("R/pk_fit_removal.R", "b <- o$minimum"),
     hessian_from_score     = c("R/pk_fit_removal.R", "stats::optimHess(b, removal_nll, removal_score, y = y),", "v <- if (all(is.finite(hessian)) && hessian[1, 1] > 0) matrix(1 / hessian[1, 1], 1, 1, dimnames = list(key, key))"),
-    optimiser_code_fixed   = c("R/pk_fit_removal.R", "code = 0L, message = \"stats::optimize() over logit(p) in [-20, 20]\", hessian = hessian,"),
+    optimiser_not_run      = c("R/pk_fit_removal.R", "not_run = c(optimiser = \"stats::optimize() returns no convergence code\"),"),
     abundance_from_p       = c("R/pk_fit_removal.R", "n_hat <- total / caught"),
     abundance_se           = c("R/pk_fit_removal.R", "var_n <- total * missed_share / caught^2 + (total / caught^2)^2 * d_caught^2 * se_b^2"),
     abundance_interval     = c("R/pk_fit_removal.R", "spread <- exp(z * sqrt(log(1 + se_n^2 / missed^2)))", "lower <- floor(total + missed / spread)", "upper <- ceiling(total + missed * spread)"),
@@ -368,7 +368,7 @@ reviews$removal <- local({
     whole_fish             = c("R/pk_fit_removal.R", "if (!all(is.finite(y)) || any(y < 0) || any(abs(y - round(y)) > 1e-8)) {"),
     gof_statistic          = c("R/pk_fit_removal.R", "sum(((observed - expected)^2 / expected)[expected > 0])", "observed <- colSums(y)"),
     gof_not_run            = c("R/pk_fit_removal.R", "if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {"),
-    gof_reason_two_passes  = c("R/pk_fit_removal.R", "if (ncol(y) == 2) return(\"with two passes the model fits the catch on each pass exactly\")"),
+    gof_reason_two_passes  = c("R/pk_fit_removal.R", "if (ncol(y) == 2) return(\"with two passes, where the catch fell, the model fits the catch on each pass exactly\")"),
     gof_simulate_plugin    = c("R/pk_fit_removal.R", "sim <- pk_sim_removal(nrow(y), ncol(y), n_fish = round(fit$fitted$N), p = fit$fitted$p)"),
     aic                    = c("R/pk_fit_removal.R", "vcov = v, loglik = loglik, aic = -2 * loglik + 2,"),
     missing_visit          = c("R/pk_fit_removal.R", "if (anyNA(y)) {"),
@@ -376,13 +376,13 @@ reviews$removal <- local({
     shared_p               = c("R/pk_fit_removal.R", "design <- design_build(~1, data.frame(row = 1))"),
     sim_truth              = c("R/pk_sim_removal.R", "attr(y, \"truth\") <- list(N = n_fish, p = p)", "y[, j] <- stats::rbinom(n_site, left, p[j])"),
     standard_rule          = c("R/recovery-removal.R", "recovery_rule_removal <- c(sites = 30, catch = 30, passes_low = 3, passes_high = 4, p_low = 0.4, p_high = 0.7)"),
-    recovery_gof_off       = c("R/recovery-removal.R", "fit = function(sim) pk_fit_removal(sim, nsim = 0),"),
+    recovery_gof_off       = c("R/recovery-removal.R", "fit_removal <- function(sim) pk_fit_removal(sim, nsim = 0)"),
     recovery_live          = c("tests/testthat/test-recovery-removal.R", "peek:::recovery_run(\"removal\", design, reps = 1000, seed = 20261115)"),
     recovery_false_alarm   = c("tests/testthat/test-recovery-removal.R", "expect_lte(flag_share(r, \"any\"), 0.05)"),
     hard_case_measured     = c("tests/testthat/test-recovery-removal.R", "expect_lt(abundance$coverage, 0.9)"),
     estimand_parameter     = c("R/recovery-removal.R", "parameter = \"N\", truth = attr(sim, \"truth\")$N, est[-1, c(\"estimate\", \"lower\", \"upper\")], scale = \"count\"", "parameter = \"p\", truth = mean(p), est[1, c(\"estimate\", \"lower\", \"upper\")], scale = \"probability\""),
     heterogeneity_case     = c("R/recovery-removal.R", "p_differs = with(\"p differs among sites\", p_sites = c(0.7, 0.3))"),
-    falling_p_case         = c("R/recovery-removal.R", "falling_p = plain(\"hard\", \"Capture that falls by pass\", 30, 3, 40, c(0.6, 0.45, 0.3))", "p_falls = with(\"p falls by pass\", p = c(0.6, 0.45, 0.3)),"),
+    falling_p_case         = c("R/recovery-removal.R", "falling_p = plain(\"hard\", \"Capture that falls by pass\", 30, 3, 40, c(0.6, 0.45, 0.3)),", "p_falls = with(\"p falls by pass\", p = c(0.6, 0.45, 0.3)),"),
     two_pass_case          = c("R/recovery-removal.R", "two_pass_low_p = plain(\"hard\", \"Two passes, low capture, few fish\", 30, 2, 10, 0.2),"),
     varied_n_case          = c("R/recovery-removal.R", "varied_n = plain(\"standard\", \"Abundance that differs by site\", 40, 3, 40, 0.55, poisson = TRUE),"),
     passes_fixed           = c("R/recovery-removal.R", "base <- list(sites = 30, passes = 3, N = 40, p = 0.5, p_sites = 0.5, stop = FALSE)")
@@ -415,7 +415,7 @@ reviews$removal <- local({
     "recovery_rule_removal[sites]" = "standard_rule", "recovery_rule_removal[catch]" = "standard_rule",
     "recovery_rule_removal[passes_low]" = "standard_rule", "recovery_rule_removal[passes_high]" = "standard_rule",
     "recovery_rule_removal[p_low]" = "standard_rule", "recovery_rule_removal[p_high]" = "standard_rule",
-    "check: optimiser" = "pattern:optimiser_code", "check: hessian" = "pattern:hessian_limit",
+    "check: optimiser" = "optimiser_not_run", "check: hessian" = "pattern:hessian_limit",
     "check: standard_errors" = "pattern:se_finite", "check: boundary" = "pattern:boundary_limit",
     "check: gof" = "pattern:gof_alpha",
     "check: sites_with_catch" = "sample_checks", "check: catch_declines" = "sample_checks"

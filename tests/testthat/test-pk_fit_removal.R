@@ -165,6 +165,21 @@ test_that("a sound survey passes every check", {
   ))
 })
 
+test_that("the optimiser row is not run, with its reason, on a catch that fell and on one that rose (#95)", {
+  for (y in list(matrix(c(30, 15, 8), 10, 3, byrow = TRUE), matrix(c(20, 25, 30), 50, 3, byrow = TRUE))) {
+    fit <- pk_fit_removal(y, nsim = 0)
+    expect_null(fit$convergence$code)
+    expect_identical(fit$convergence$not_run, c(optimiser = "stats::optimize() returns no convergence code"))
+    row <- fit$diagnostics[fit$diagnostics$check == "optimiser", ]
+    expect_true(is.na(row$pass))
+    expect_match(row$note, "^not run: stats::optimize\\(\\) returns no convergence code")
+  }
+  # the Hessian and the standard errors are read as before: sound where the catch fell, and the
+  # boundary flags the catch that rose
+  d <- pk_fit_removal(matrix(c(30, 15, 8), 10, 3, byrow = TRUE), nsim = 0)$diagnostics
+  expect_identical(d$pass[d$check %in% c("hessian", "standard_errors")], c(TRUE, TRUE))
+})
+
 test_that("input that is not a sites x passes matrix of whole catches is refused", {
   y <- matrix(c(10, 5, 2), 4, 3, byrow = TRUE)
   expect_error(pk_fit_removal(as.data.frame(y)), "`y` must be a numeric matrix", fixed = TRUE)
@@ -260,6 +275,28 @@ test_that("the goodness-of-fit statistic is a chi-square of the catch on each pa
   row <- two$diagnostics[two$diagnostics$check == "gof", ]
   expect_true(is.na(row$value) && is.na(row$pass))
   expect_match(row$note, "two passes", fixed = TRUE)
+})
+
+test_that("at two passes the reason the check is not run is true of the fit: the catch is read first (#98)", {
+  # where the catch rose or tied the search runs to p's lower edge, so the abundance is where the
+  # search stopped; the fitted shares of the two passes are then equal, which matches a tie and
+  # not a rise. Only where the catch fell is the fit both inside 0 and 1 and exact on each pass
+  rose <- matrix(c(4, 6), 50, 2, byrow = TRUE)
+  tied <- matrix(c(5, 5), 50, 2, byrow = TRUE)
+  fell <- matrix(c(6, 4), 50, 2, byrow = TRUE)
+  for (nsim in c(19, 0)) {
+    for (case in list(list(y = rose, why = "did not fall"), list(y = tied, why = "did not fall"),
+                      list(y = fell, why = "where the catch fell, the model fits the catch on each pass exactly"))) {
+      fit <- pk_fit_removal(case$y, nsim = nsim)
+      expect_match(gof_skip(fit), case$why, fixed = TRUE, info = paste(nsim, case$why))
+      row <- fit$diagnostics[fit$diagnostics$check == "gof", ]
+      expect_true(is.na(row$value) && is.na(row$pass))
+      expect_identical(row$note, if (nsim) paste0("not run: ", gof_skip(fit)) else "not run (nsim = 0)")
+    }
+  }
+  # the fit that rose expects equal catches, not the catch on each pass
+  fit <- pk_fit_removal(rose, nsim = 0)
+  expect_equal(sum(rose) * fit$fitted$pi / sum(fit$fitted$pi), c(250, 250), tolerance = 1e-3)
 })
 
 test_that("a simulated survey has the data's shape and comes from the fitted abundance and p", {

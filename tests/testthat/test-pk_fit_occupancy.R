@@ -4,9 +4,13 @@ sim_survey <- function(n_site = 120, n_visit = 5, psi = 0.6, p = 0.4, missing = 
   set.seed(seed)
   pk_sim_occupancy(n_site, n_visit, psi = psi, p = p, missing = missing)
 }
-occu_direct <- function(formula, y, site = NULL, visit = NULL) {
-  unmarked::occu(formula, unmarked::unmarkedFrameOccu(y = y, siteCovs = site, obsCovs = visit))
+occu_direct <- function(formula, y, site = NULL, visit = NULL, ...) {
+  unmarked::occu(formula, unmarked::unmarkedFrameOccu(y = y, siteCovs = site, obsCovs = visit), ...)
 }
+# the tolerance the fit hands unmarked where a design is searched on its form (peek#85): an
+# independent search held to the fit at 1e-6 needs it too, since at unmarked's default either
+# can stop up to 1e-3 short of the top
+tight <- list(reltol = 1e-12, maxit = 1000)
 
 test_that("a constant fit returns psi and p with intervals, as occu() gives them", {
   skip_if_not_installed("unmarked")
@@ -68,16 +72,16 @@ test_that("a site covariate on psi gives occu()'s coefficients and fitted values
   site <- data.frame(elev = stats::rnorm(150), habitat = factor(sample(c("a", "b", "c"), 150, TRUE)))
   y <- pk_sim_occupancy(150, 5, psi = stats::plogis(0.2 + 1.1 * site$elev), p = 0.4)
   fit <- pk_fit_occupancy(y, psi = ~ elev + habitat, site = site, nsim = 0)
-  m <- occu_direct(~1 ~ elev + habitat, y, site = site)
+  m <- occu_direct(~1 ~ elev + habitat, y, site = site, control = tight)
 
   co <- fit$coefficients
   expect_named(co, c("parameter", "term", "estimate", "se", "lower", "upper"))
   expect_identical(co$parameter, c(rep("psi", 4), "p"))
   expect_identical(co$term, c("(Intercept)", "elev", "habitatb", "habitatc", "(Intercept)"))
-  expect_equal(co$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
-  expect_equal(co$se, unname(sqrt(diag(unmarked::vcov(m)))), tolerance = 1e-8)
+  expect_equal(co$estimate, unname(unmarked::coef(m)), tolerance = 1e-5)
+  expect_equal(co$se, unname(sqrt(diag(unmarked::vcov(m)))), tolerance = 1e-5)
   # fitted psi, site by site, from our design matrix against unmarked's own
-  expect_equal(fit$fitted$psi, unmarked::predict(m, type = "state")$Predicted, tolerance = 1e-8)
+  expect_equal(fit$fitted$psi, unmarked::predict(m, type = "state")$Predicted, tolerance = 1e-5)
   # the estimates table gives psi at the mean of the design
   x_bar <- colMeans(stats::model.matrix(~ elev + habitat, site))
   expect_equal(fit$estimates$estimate[1], stats::plogis(sum(x_bar * co$estimate[1:4])), tolerance = 1e-10)
@@ -89,11 +93,11 @@ test_that("a visit covariate on p gives occu()'s coefficients and fitted values"
   effort <- matrix(stats::runif(100 * 6, 1, 7), 100, 6)
   y <- pk_sim_occupancy(100, 6, psi = 0.6, p = stats::plogis(-2 + 0.4 * effort), missing = 0.1)
   fit <- pk_fit_occupancy(y, p = ~ log(effort), visit = list(effort = effort), nsim = 0)
-  m <- occu_direct(~ log(effort) ~ 1, y, visit = list(effort = effort))
+  m <- occu_direct(~ log(effort) ~ 1, y, visit = list(effort = effort), control = tight)
   expect_identical(fit$coefficients$term, c("(Intercept)", "(Intercept)", "log(effort)"))
-  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 5e-5)
   p_unmarked <- matrix(unmarked::predict(m, type = "det")$Predicted, 100, 6, byrow = TRUE)
-  expect_equal(fit$fitted$p[!is.na(y)], p_unmarked[!is.na(y)], tolerance = 1e-8)
+  expect_equal(fit$fitted$p[!is.na(y)], p_unmarked[!is.na(y)], tolerance = 1e-5)
 })
 
 test_that("p can depend on a site covariate and a visit covariate together", {
@@ -105,10 +109,10 @@ test_that("p can depend on a site covariate and a visit covariate together", {
   fit <- pk_fit_occupancy(y, p = ~ pass + road, site = site, visit = list(pass = pass), nsim = 0)
   # called directly, unmarked says it is reading the text as a factor
   expect_warning(
-    m <- occu_direct(~ pass + road ~ 1, y, site = site, visit = list(pass = pass)),
+    m <- occu_direct(~ pass + road ~ 1, y, site = site, visit = list(pass = pass), control = tight),
     "Converting them to factors"
   )
-  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-5)
   expect_identical(fit$coefficients$term, c("(Intercept)", "(Intercept)", "pass2", "pass3", "road"))
 })
 
@@ -152,11 +156,14 @@ test_that("a visit covariate may be missing where there was no visit", {
   eff <- matrix(stats::runif(60 * 5, 1, 7), 60, 5)
   eff[is.na(y)] <- NA
   fit <- pk_fit_occupancy(y, p = ~effort, visit = list(effort = eff), nsim = 0)
-  # From its default start occu() stops at psi = 1 on this survey (logit 14.6), so the oracle
-  # is occu() started at the fit: it stays there, and its likelihood beats the default's.
+  # From its default start occu() on the design as written stops at psi = 1 on this survey
+  # (logit 14.6), so the oracle is occu() started at the fit: it stays there, and its likelihood
+  # beats the default's. Detection's design has two columns, so the fit searches its form, from
+  # which the default start reaches the top as well (peek#85): the data's start was kept here
+  # before.
   m_default <- occu_direct(~effort ~ 1, y, visit = list(effort = eff))
   expect_gt(unmarked::coef(m_default)[[1]], 10)
-  expect_identical(fit$convergence$start, "data")
+  expect_identical(fit$convergence$start, "default")
   expect_gt(fit$loglik, -m_default@negLogLike + 0.001)
   m <- unmarked::occu(
     ~effort ~ 1, unmarked::unmarkedFrameOccu(y = y, obsCovs = list(effort = eff)),
@@ -220,11 +227,11 @@ test_that("a covariate may have any name, and columns the model does not use are
   expect_no_warning(
     fit <- pk_fit_occupancy(y, psi = ~row, p = ~row, site = site, visit = list(spare = spare), nsim = 5)
   )
-  m <- occu_direct(~ row ~ row, y, site = site["row"])
-  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
-  expect_equal(fit$fitted$psi, unmarked::predict(m, type = "state")$Predicted, tolerance = 1e-8)
+  m <- occu_direct(~ row ~ row, y, site = site["row"], control = tight)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-5)
+  expect_equal(fit$fitted$psi, unmarked::predict(m, type = "state")$Predicted, tolerance = 1e-5)
   p_unmarked <- matrix(unmarked::predict(m, type = "det")$Predicted, 100, 5, byrow = TRUE)
-  expect_equal(fit$fitted$p, p_unmarked, tolerance = 1e-8)
+  expect_equal(fit$fitted$p, p_unmarked, tolerance = 1e-5)
   expect_equal(unname(fit$designs$psi$x_mean), c(1, mean(site$row)))
   expect_equal(fit$estimates$estimate[1], stats::plogis(sum(c(1, mean(site$row)) * fit$coefficients$estimate[1:2])))
   # the goodness-of-fit refits ran without a warning too, and gave a p-value
@@ -246,11 +253,12 @@ test_that("a site with no visit is left out, with a warning, and its covariates 
   )
   kept <- site[-gone, ]
   kept$habitat <- factor(kept$habitat)
-  m <- occu_direct(~ effort ~ elev + habitat, y[-gone, ], site = kept, visit = list(effort = effort[-gone, ]))
-  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  m <- occu_direct(~ effort ~ elev + habitat, y[-gone, ], site = kept, visit = list(effort = effort[-gone, ]),
+                   control = tight)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 5e-5)
   expect_identical(fit$n[["sites"]], 57L)
   expect_identical(length(fit$fitted$psi), 57L)
-  expect_equal(fit$fitted$psi, unmarked::predict(m, type = "state")$Predicted, tolerance = 1e-8)
+  expect_equal(fit$fitted$psi, unmarked::predict(m, type = "state")$Predicted, tolerance = 1e-5)
   expect_identical(dim(fit$fitted$p), c(57L, 4L))
   expect_identical(fit$data$y, unname(y[-gone, ]), ignore_attr = TRUE)
 })
@@ -273,8 +281,8 @@ test_that("text covariates the model uses are read as factors, with no warning f
   m <- unmarked::occu(~method ~ habitat, unmarked::unmarkedFrameOccu(
     y = y, siteCovs = data.frame(habitat = factor(site$habitat)),
     obsCovs = data.frame(method = factor(as.vector(t(method))))
-  ))
-  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-10)
+  ), control = tight)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-5)
   expect_false(is.na(fit$diagnostics$value[fit$diagnostics$check == "gof"]))
 })
 
@@ -383,8 +391,8 @@ test_that("scale(), poly() and a split at the median are those of the visits mad
   # scale(): standardised by hand over the visits made, then fitted by unmarked as a plain number
   z <- (temp - mean(temp[made])) / stats::sd(temp[made])
   fit <- pk_fit_occupancy(y, p = ~ scale(temp), visit = list(temp = temp), nsim = 0)
-  m <- occu_direct(~ z ~ 1, y, visit = list(z = z))
-  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-8)
+  m <- occu_direct(~ z ~ 1, y, visit = list(z = z), control = tight)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 5e-5)
   # unmarked alone standardises over every cell it is given, visits not made included
   m_all <- occu_direct(~ scale(temp) ~ 1, y, visit = list(temp = temp))
   expect_equal(fit$loglik, -m_all@negLogLike, tolerance = 1e-6)
@@ -399,8 +407,8 @@ test_that("scale(), poly() and a split at the median are those of the visits mad
   # a split at the median: the median of the visits made
   high <- matrix(as.numeric(temp > stats::median(temp[made])), n, 5)
   fit <- pk_fit_occupancy(y, p = ~ I(temp > stats::median(temp)), visit = list(temp = temp), nsim = 0)
-  m <- occu_direct(~ high ~ 1, y, visit = list(high = high))
-  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-8)
+  m <- occu_direct(~ high ~ 1, y, visit = list(high = high), control = tight)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 5e-5)
   expect_equal(fit$loglik, -m@negLogLike, tolerance = 1e-10)
 
   # poly(): the orthogonal basis of the visits made
@@ -409,8 +417,8 @@ test_that("scale(), poly() and a split at the median are those of the visits mad
   p1[made] <- basis[, 1]
   p2[made] <- basis[, 2]
   fit <- pk_fit_occupancy(y, p = ~ poly(temp, 2), visit = list(temp = temp), nsim = 0)
-  m <- occu_direct(~ p1 + p2 ~ 1, y, visit = list(p1 = p1, p2 = p2))
-  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-6)
+  m <- occu_direct(~ p1 + p2 ~ 1, y, visit = list(p1 = p1, p2 = p2), control = tight)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 5e-5)
 })
 
 test_that("a function of a site covariate is worked out from the sites with a visit", {
@@ -423,8 +431,8 @@ test_that("a function of a site covariate is worked out from the sites with a vi
   expect_warning(fit <- pk_fit_occupancy(y, psi = ~ scale(elev), site = site, nsim = 0), "1 site with no visit")
   kept <- site$elev[-81]
   z <- data.frame(z = (kept - mean(kept)) / stats::sd(kept))
-  m <- occu_direct(~ 1 ~ z, y[-81, ], site = z)
-  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-8)
+  m <- occu_direct(~ 1 ~ z, y[-81, ], site = z, control = tight)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-5)
 })
 
 test_that("a formula that gives a value that is not finite where there is data is refused", {
@@ -616,7 +624,9 @@ test_that("a factor level with the species at every one of its few sites is flag
 
 test_that("a steep effect fitted with a quadratic: its tail is flagged, and only the tail loses its interval", {
   skip_if_not_installed("unmarked")
-  set.seed(45)
+  # seed 45 until the fit searched the form (peek#85): its tail was flagged there only because
+  # the search on the design as written stopped short of the top
+  set.seed(4)
   x <- stats::rnorm(300, 10, 1)
   y <- pk_sim_occupancy(300, 5, psi = stats::plogis(2.5 * (x - 10)), p = 0.5)
   fit <- pk_fit_occupancy(y, psi = ~ x + I(x^2), site = data.frame(x = x), nsim = 0)
@@ -711,9 +721,10 @@ test_that("the state probability is unmarked's, with and without covariates and 
   fit <- suppressWarnings(
     pk_fit_occupancy(y, psi = ~elev, p = ~effort, site = site, visit = list(effort = effort), nsim = 0)
   )
-  m <- occu_direct(~ effort ~ elev, y[kept, ], site = site[kept, , drop = FALSE], visit = list(effort = effort[kept, ]))
+  m <- occu_direct(~ effort ~ elev, y[kept, ], site = site[kept, , drop = FALSE], visit = list(effort = effort[kept, ]),
+                   control = tight)
   expect_identical(fit$states$site$site, which(kept))
-  expect_equal(fit$states$site$estimate, state_direct(m), tolerance = 1e-8)
+  expect_equal(fit$states$site$estimate, state_direct(m), tolerance = 1e-5)
   # with covariates the sites with no detection differ
   expect_gt(stats::sd(fit$states$site$estimate[!fit$states$site$detected]), 0.05)
 })
@@ -970,7 +981,8 @@ test_that("a fit flagged by its fitted values alone blanks the states that are s
   expect_true(all(blank[psi_blank & u]))
   # the rule is each state's own: empty visits move a state's logit toward zero from its
   # occupancy's, so a state near 1 can be stuck in a fit no boundary check flags
-  fit <- steep(72)
+  # seed 72 until the fit searched the form (peek#85), which takes that survey's stuck state away
+  fit <- steep(31)
   expect_length(flagged(fit), 0)
   s <- fit$states$site
   blank <- !s$detected & is.na(s$lower)
@@ -988,4 +1000,139 @@ test_that("a sound fit keeps every state's interval, near 0 included", {
   u <- !s$detected
   expect_true(all(s$estimate[u] < 0.01))
   expect_false(anyNA(s[interval]))
+})
+
+# The form a design is searched on (peek#85). A design of two or more columns that are not
+# linearly dependent is handed to unmarked as the form `design_search()` gives it, over the rows
+# with data, and the coefficients and their covariance are carried back to the design as written.
+# A fit of one column a part, or of columns that are linearly dependent, is searched as written.
+
+# x near 30 and its square, as #85 measured them
+quadratic_survey <- function(seed) {
+  set.seed(seed)
+  x <- stats::rnorm(150, 30, 1)
+  list(y = pk_sim_occupancy(150, 5, psi = stats::plogis(1.5 * (x - 30)), p = 0.4), site = data.frame(x = x))
+}
+
+test_that("a polynomial of a covariate far from zero is fitted as poly() of it is", {
+  skip_if_not_installed("unmarked")
+  # Searched on the design as written, unmarked stopped short of the top in these three surveys
+  # by 5.96, 2.35 and 2.31 in log-likelihood with every check passing: the largest shortfalls of
+  # #85's 120 surveys where neither fit failed a check (planning archive of #93, findings).
+  for (seed in c(88, 46, 53)) {
+    s <- quadratic_survey(seed)
+    raw <- pk_fit_occupancy(s$y, psi = ~ x + I(x^2), site = s$site, nsim = 0)
+    # poly(x, 2) spans the same columns, so the two models have one maximum: found here by
+    # unmarked on poly's own columns, independent of peek's search
+    pc <- stats::poly(s$site$x, 2)
+    m <- occu_direct(~ 1 ~ a + b, s$y, site = data.frame(a = pc[, 1], b = pc[, 2]), control = tight)
+    expect_lt(abs(raw$loglik + m@negLogLike), 1e-6)
+    checks <- raw$diagnostics
+    expect_identical(checks$pass[checks$check %in% c("optimiser", "hessian", "standard_errors")], rep(TRUE, 3))
+    expect_false(anyNA(raw$coefficients))
+    # and the fit says of occupancy what the fit of poly(x, 2) says
+    orthogonal <- pk_fit_occupancy(s$y, psi = ~ poly(x, 2), site = s$site, nsim = 0)
+    at <- data.frame(x = c(28.5, 30, 31.5))
+    expect_equal(stats::predict(raw, at, parameter = "psi"), stats::predict(orthogonal, at, parameter = "psi"),
+                 tolerance = 1e-6)
+    expect_equal(raw$estimates, orthogonal$estimates, tolerance = 1e-6)
+    expect_equal(raw$states$site, orthogonal$states$site, tolerance = 1e-6)
+  }
+})
+
+# The block-diagonal map from the coefficients of each design as written to those of its form:
+# a form's coefficients are R times the design's.
+form_r <- function(fit) {
+  y <- fit$data$y
+  r <- list(
+    psi = peek:::design_search(fit$designs$psi$x, rep(TRUE, nrow(y)))$r,
+    p = peek:::design_search(fit$designs$p$x, as.vector(t(!is.na(y))))$r
+  )
+  n <- c(ncol(fit$designs$psi$x), ncol(fit$designs$p$x))
+  out <- matrix(0, sum(n), sum(n))
+  out[seq_len(n[1]), seq_len(n[1])] <- if (is.null(r$psi)) diag(n[1]) else r$psi
+  out[n[1] + seq_len(n[2]), n[1] + seq_len(n[2])] <- if (is.null(r$p)) diag(n[2]) else r$p
+  out
+}
+
+test_that("a design near zero is the fit of the design as written: coefficients, covariance and Hessian", {
+  skip_if_not_installed("unmarked")
+  set.seed(851)
+  site <- data.frame(elev = stats::rnorm(120))
+  temp <- matrix(stats::rnorm(120 * 5), 120, 5)
+  y <- pk_sim_occupancy(120, 5, psi = stats::plogis(0.3 + 0.8 * site$elev), p = stats::plogis(-0.2 + 0.6 * temp),
+                        missing = 0.15)
+  # a value at a visit not made: detection's form is built over the visits made, so it is not seen
+  temp[is.na(y)] <- 50
+  fit <- pk_fit_occupancy(y, psi = ~elev, p = ~temp, site = site, visit = list(temp = temp), nsim = 0)
+  expect_identical(nrow(fit$data$y), 120L)
+  m <- occu_direct(~temp ~ elev, y, site = site, visit = list(temp = temp), control = tight)
+  expect_lt(abs(fit$loglik + m@negLogLike), 1e-8)
+  expect_equal(fit$coefficients$estimate, unname(unmarked::coef(m)), tolerance = 1e-6)
+  expect_equal(unname(fit$vcov), unname(unmarked::vcov(m)), tolerance = 1e-6)
+  # the Hessian is the search's, of the forms' coefficients: carried to the designs as written,
+  # it is unmarked's there
+  r <- form_r(fit)
+  expect_false(isTRUE(all.equal(r, diag(4))))
+  expect_equal(t(r) %*% fit$convergence$hessian %*% r, unname(m@opt$hessian), tolerance = 1e-6)
+})
+
+test_that("a fit of one column a part is occu()'s own, to the last digit", {
+  skip_if_not_installed("unmarked")
+  set.seed(852)
+  site <- data.frame(x = stats::rnorm(100, 30, 1))
+  y <- pk_sim_occupancy(100, 4, psi = stats::plogis(0.02 * site$x), p = 0.4)
+  # an intercept alone cannot see a form; one column with no intercept is the case that can
+  for (case in list(list(psi = ~ 0 + x, direct = ~ 1 ~ 0 + x), list(psi = ~1, direct = ~ 1 ~ 1))) {
+    fit <- pk_fit_occupancy(y, psi = case$psi, site = site, nsim = 0)
+    m <- occu_direct(case$direct, y, site = site)
+    expect_identical(fit$convergence$start, "default")
+    expect_identical(fit$loglik, -m@negLogLike)
+    expect_identical(fit$coefficients$estimate, unname(unmarked::coef(m)))
+    expect_identical(unname(fit$vcov), unname(unmarked::vcov(m)))
+    expect_identical(fit$convergence$hessian, m@opt$hessian)
+  }
+})
+
+test_that("columns that are linearly dependent are searched as written, and fail the Hessian check", {
+  skip_if_not_installed("unmarked")
+  set.seed(853)
+  site <- data.frame(x = stats::rnorm(100))
+  site$twice <- 2 * site$x
+  y <- pk_sim_occupancy(100, 4, psi = stats::plogis(0.4 + 0.5 * site$x), p = 0.4)
+  fit <- suppressWarnings(pk_fit_occupancy(y, psi = ~ x + twice, site = site, nsim = 0))
+  m <- suppressWarnings(occu_direct(~ 1 ~ x + twice, y, site = site))
+  expect_identical(fit$loglik, -m@negLogLike)
+  expect_identical(fit$convergence$hessian, m@opt$hessian)
+  # whether the near-singular Hessian then inverts to finite standard errors is the platform's
+  # arithmetic: on macOS it does not, on GitHub's Linux runner it does, so `standard_errors` is
+  # not held here
+  checks <- fit$diagnostics
+  expect_false(checks$pass[checks$check == "hessian"])
+})
+
+test_that("the goodness-of-fit refit searches on the form, as the fit does", {
+  skip_if_not_installed("unmarked")
+  s <- quadratic_survey(88)
+  fit <- pk_fit_occupancy(s$y, psi = ~ x + I(x^2), site = s$site, nsim = 0)
+  set.seed(854)
+  sim <- peek:::gof_simulate(fit)
+  fresh <- pk_fit_occupancy(sim, psi = ~ x + I(x^2), site = s$site, nsim = 0)
+  expect_equal(peek:::gof_refit(fit, sim), fresh$fitted, tolerance = 1e-12)
+})
+
+test_that("the fit is unmarked's search on the form's own columns, carried back by the form's map", {
+  skip_if_not_installed("unmarked")
+  s <- quadratic_survey(46)
+  fit <- pk_fit_occupancy(s$y, psi = ~ x + I(x^2), site = s$site, nsim = 0)
+  form <- peek:::design_search(stats::model.matrix(~ x + I(x^2), s$site), rep(TRUE, 150))
+  m <- occu_direct(~ 1 ~ s1 + s2, s$y, site = data.frame(s1 = form$x[, 2], s2 = form$x[, 3]), control = tight)
+  expect_identical(fit$loglik, -m@negLogLike)
+  expect_identical(fit$convergence$hessian, m@opt$hessian)
+  b <- unname(unmarked::coef(m))
+  expect_equal(fit$coefficients$estimate, c(backsolve(form$r, b[1:3]), b[4]), tolerance = 1e-12)
+  v <- unname(unmarked::vcov(m))
+  back <- diag(4)
+  back[1:3, 1:3] <- backsolve(form$r, diag(3))
+  expect_equal(unname(fit$vcov), back %*% v %*% t(back), tolerance = 1e-12)
 })

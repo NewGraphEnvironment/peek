@@ -121,9 +121,26 @@ knots, the model is the one the kept data define.
 that takes a summary of the covariate itself, such as \code{I(x > median(x))}, is worked out
 again from the new values, as in any R model: give it the cut-off as a number.
 
-Centre a covariate before squaring it, or write \code{poly(x, 2)}. The search is made on the
-columns as written, and columns that move together, as a covariate far from zero and its
-square do, can leave it short of the best fit with every check passing.
+Wherever a formula gives two or more columns, an intercept included, the search is made
+on columns built from them that are on one scale and do not move together, held to a
+tighter tolerance than unmarked's default, and the coefficients and their intervals are then
+given for the formula as written. So with an intercept in the formula the units of a
+covariate do not change the fit, and \code{~ x + I(x^2)} with \code{x} far from zero is the fit
+\code{~ poly(x, 2)} gives: \link[=pk_fit]{predict()} says the same from either. Its coefficients are
+still those of \code{x} and of its square, which move together: each has a wide interval and none
+can be read alone. Where a coefficient is what is wanted, centre the covariate before
+squaring it, or write \code{poly(x, 2)}.
+
+Four kinds of formula are searched as written. The tolerance is the whole fit's, so such a
+formula keeps unmarked's own only where the other formula is searched as written too. An
+intercept alone, \code{~ 1}, which such columns would leave as it is. One with a single column and
+no intercept, such as \code{~ 0 + x}, which no such columns change; with \code{x} near 30, the fits
+measured came within 0.001 in log-likelihood of the same model with \code{x} divided by 30. One
+whose columns repeat one another, such as a covariate beside a multiple of it: no search can
+tell them apart, and the fit fails its \code{hessian} check. And one with a covariate whose
+spread is a tiny share of its distance from zero, beside its square: the two are then the
+same column to within R's tolerance, and every fit measured at a spread of 1e-4 of the mean
+failed the same check. Centre such a covariate.
 
 An offset and a random-effect term (\code{(1 | g)}) are refused.
 }

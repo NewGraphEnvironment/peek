@@ -30,9 +30,9 @@ the values you put in, for a design like your own.
 \details{
 Each site holds \code{n_fish} fish. Each pass catches each fish still there with probability \code{p},
 and a fish caught is removed, so a pass can only catch what the passes before it left.
-\code{p} is one value for every pass, as the removal model assumes, or one per pass: a capture
-probability that falls from pass to pass is the commonest way field data break that
-assumption (Peterson et al. 2004).
+\code{p} is one value for every pass, as the removal model assumes, or one per pass. Peterson et
+al. (2004) measured capture falling with each pass in electrofishing surveys of salmonids,
+which breaks that assumption.
 }
 \examples{
 set.seed(1)

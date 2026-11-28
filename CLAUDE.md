@@ -34,6 +34,12 @@ package, private until a well-tested release (owner, 2026-11-14); its first user
   read on three samples a site, and the share of sites that must have them and the range of
   occupancy are each chosen the same way (`recovery_form_choose()`,
   `recovery_psi_range_choose()`), all three measured by `data-raw/multiscale_samples.R`.
+  Since peek#93 the occupancy fit searches on the same form (`design_search()`, now in
+  `R/utils.R`, shared), with unmarked's `optim()` held to a relative tolerance of 1e-12 wherever
+  a design is on a form; removal's `optimiser` row is not run (`convergence$not_run`, which
+  `pk_diag_convergence()` reads), its goodness-of-fit skip reads the catch before the passes,
+  and its hard design `p_differs` with the rule `recovery_verdict_p_differs()` measures capture
+  that differs among sites; and `cited_keys()` reads a key in a chunk's strings, a caption's.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The first
   reader, `pk_records_fdis()` (peek#26), reads electrofishing passes from knowledge's per-pass
   files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
@@ -174,9 +180,11 @@ one pull request per model, so the pattern is read on one model before it is cop
   as rows of `research/references.csv` (peek#60). `tests/testthat/test-references.R` fails
   when a line of an article that cites a work by its key, an entry of a function's references
   or a literature entry of a `.bib` has no row, and when a row's anchor is not on exactly one
-  line of its file. It holds lines, not sentences, and finds a citation only by a key in
-  prose or by an entry: its header lists the changes it is known not to see (a reworded
-  sentence beside its anchor, a mention by author and year, a key in a chunk's caption).
+  line of its file. It holds lines, not sentences, and finds a citation only by a key the
+  package's reader returns (prose, and in a chunk what the comment above `cited_keys()` says,
+  which takes in a caption, peek#76), or by an entry: its header lists the changes it is known
+  not to see (a reworded sentence beside its anchor, a mention by author and year, a key in a
+  chunk the reader does not return).
   After such an edit, read the row again or add one by hand. `data-raw/references_check.R` then holds
   the page and quote of each row for a work in the group library to its PDF, on a machine
   that has the library's files.
@@ -617,6 +625,31 @@ What peek#92 added (2026-11-27, multi-scale's rule measured where it claims, and
 - **A choice made on results is said wherever the rule it feeds is said.** The floor's rule was
   written before its grid, but which number of samples it is read on was chosen after both had
   been seen; three files said "set by a rule written before its run" without that clause.
+
+What peek#93 added (2026-11-28, occupancy's search on a form, the references read's leftovers,
+removal's checks):
+
+- **A rule held to an independent search measures that search too.** #85's rule (within 1e-6 of
+  unmarked on `poly`'s columns) failed on the form because unmarked's default stopping rule
+  leaves either search up to 1e-3 short; a tight search of the likelihood written apart gave
+  each survey's top, and showed which was short. Find the top before calling a fit short of it.
+- **Two searches agree on coefficients only to about 1e-6, even at `reltol = 1e-12`**, where the
+  top is flat and unmarked's gradient numerical: a test holding a fit to unmarked called directly
+  gives both the same tolerance and a tolerance set from measurement (`progress.md` of #93 lists
+  twenty).
+- **A seed chosen to show a case on a fit that stopped short can stop showing it** once the fit
+  reaches the top: a state test and the steep quadratic's were reseeded, and a separation's
+  headline `boundary` row moved across its limit.
+- **Never edit a script a run is reading, a mutation table's included.** Two runs ended in a
+  parse error after "finished" because rows were added mid-run; run the script from a copy.
+- **Over ssh to a Mac a login shell prints escape codes on stdout**: send a tar stream through a
+  plain `ssh m4 'cmd'`, not `bash -lc`, or the archive reads as an unknown format.
+- **State what a reader reads once, by its rule, and test each consequence.** Three review rounds
+  each found a case missing from hand lists of what `cited_keys()` reads in a chunk; what ended it
+  was its rule written as the pattern runs it and the reader held to R's parser over every R
+  chunk of the articles (2,842 lines, 1,701 strings, none missed).
+- **The eleven runs side by side took 2 hours 51 minutes on the M4 Max** with another session's
+  job beside them (load up to 950), where four took 78 minutes at peek#92.
 
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 

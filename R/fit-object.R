@@ -12,9 +12,12 @@
 #   n             what the fit was made from
 #   level         the level of every interval
 #   convergence   what the optimiser reported: code, messages, hessian; or `none`, the reason
-#                 a fit has no optimiser, which makes its convergence rows "not run". The
-#                 Hessian is of the coefficients the optimiser moved, which for multi-scale
-#                 occupancy are those of each design's form for the search (`design_search()`)
+#                 a fit has no optimiser, which makes its convergence rows "not run"; or
+#                 `not_run`, a named character vector giving the reason a check its optimiser
+#                 cannot answer is not run (removal's `optimiser`, peek#95). The
+#                 Hessian is of the coefficients the optimiser moved, which for occupancy and
+#                 multi-scale occupancy are those of each design's form for the search
+#                 (`design_search()`, in R/utils.R)
 #   designs       per parameter, the design matrix and what predict() needs to rebuild it
 #   fitted        per parameter, the fitted probability for every row of its design
 #   data          the data as fitted

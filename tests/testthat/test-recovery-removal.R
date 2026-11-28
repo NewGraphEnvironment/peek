@@ -14,7 +14,7 @@ flag_share <- function(run, check) {
   if (length(out)) out else 0
 }
 standard <- c("floor", "four_pass", "varied_n")
-hard <- c("two_pass_low_p", "falling_p")
+hard <- c("two_pass_low_p", "falling_p", "p_differs")
 
 test_that("the designs are the ones the plan fixed, each marked standard or hard", {
   d <- peek:::recovery_designs("removal")
@@ -31,6 +31,11 @@ test_that("the designs are the ones the plan fixed, each marked standard or hard
   expect_identical(facts$varied_n, as_planned(40, 3, 40, 0.55, poisson = TRUE))
   expect_identical(facts$two_pass_low_p, as_planned(30, 2, 10, 0.2))
   expect_identical(facts$falling_p, as_planned(30, 3, 40, c(0.6, 0.45, 0.3)))
+  # fixed before any run (#96's gate): the goodness-of-fit scenario's facts, read from where they
+  # are written, with no p of its own beside them
+  expect_identical(facts$p_differs, list(sites = 30, passes = 3, N = 40, p_sites = c(0.7, 0.3)))
+  scenario <- peek:::recovery_gof_removal()$p_differs
+  expect_identical(facts$p_differs, scenario[c("sites", "passes", "N", "p_sites")])
   expect_false(any(vapply(unlist(facts, recursive = FALSE), is.function, logical(1))))
 })
 
@@ -47,6 +52,18 @@ test_that("every standard design meets the rule, and every hard one breaks it", 
   # few fish caught over too few passes at a low p; a p that is not one value
   expect_identical(breaks$two_pass_low_p, c("catch", "passes", "p"))
   expect_identical(breaks$falling_p, "p")
+  # p that differs among sites breaks p alone: its expected catch a site, averaged over the
+  # sites, is 40 * (1 - 0.3^3) and 40 * (1 - 0.7^3) halved, 32.6, above the floor of 30
+  expect_identical(breaks$p_differs, "p")
+  expect_equal(mean(40 * (1 - (1 - c(0.7, 0.3))^3)), 32.6)
+  # 37 fish expect 30.2 caught, 36 expect 29.3
+  expect_true(peek:::recovery_in_rule_removal(utils::modifyList(d$p_differs$facts, list(N = 37)))[["catch"]])
+  half <- utils::modifyList(d$p_differs$facts, list(N = 36))
+  expect_false(peek:::recovery_in_rule_removal(half)[["catch"]])
+  # one group of sites is a design with no p_sites
+  one <- d$floor$facts
+  expect_identical(peek:::recovery_in_rule_removal(utils::modifyList(one, list(p = NULL, p_sites = 0.4))),
+                   peek:::recovery_in_rule_removal(one))
   # the floor design is at the floor: 40 fish at p 0.4 over three passes expect 31.4 caught,
   # and 38 would expect 29.8
   floor <- d$floor$facts
@@ -76,6 +93,66 @@ test_that("a design's survey is the one its facts describe, and its targets hold
   sim <- d$falling_p$simulate()
   expect_identical(attr(sim, "truth")$p, c(0.6, 0.45, 0.3))
   expect_identical(d$falling_p$targets(d$falling_p$fit(sim), sim)$truth[1], 0.45)
+  # p that differs among sites: half the sites at each value, p held against their mean, which
+  # no site has, and abundance held to its truth in each half apart
+  set.seed(7)
+  sim <- d$p_differs$simulate()
+  expect_identical(dim(sim), c(30L, 3L))
+  t <- d$p_differs$targets(d$p_differs$fit(sim), sim)
+  expect_identical(t$parameter, c("p", rep("N (p 0.7)", 15), rep("N (p 0.3)", 15)))
+  expect_identical(t$truth, c(0.5, rep(40, 30)))
+  expect_identical(t$scale, c("probability", rep("count", 30)))
+})
+
+# #96's rule, fixed at its gate before any run: a second statistic that keeps sites apart is worth
+# having if either half's abundance misses the bar a count is held to on a standard design.
+made_up <- function(bias = c(-1, -0.5), coverage = c(0.95, 0.93), mcse = c(0.2, 0.2), truth = 40) {
+  list(reps = 2000L, errors = 0L, summary = data.frame(
+    parameter = c("p", "N (p 0.7)", "N (p 0.3)"), scale = c("probability", "count", "count"),
+    truth = c(0.5, truth, truth), mean = c(0.5, truth + bias), bias = c(0, bias), mcse = c(0.001, mcse),
+    coverage = c(0.95, coverage), n = c(2000, 30000, 30000)
+  ))
+}
+
+test_that("the rule for p that differs among sites reads each half against the bar for a count", {
+  v <- peek:::recovery_verdict_p_differs
+  # inside both limits: no, and the margin is the smallest distance of the four
+  r <- v(made_up())
+  expect_false(r$worth)
+  expect_identical(nrow(r$numbers), 4L)
+  expect_identical(r$numbers$half, rep(c("N (p 0.7)", "N (p 0.3)"), each = 2))
+  expect_identical(r$numbers$number, rep(c("bias", "coverage"), 2))
+  expect_equal(r$numbers$value[r$numbers$number == "bias"], c(1, 0.5) / 40)
+  expect_equal(r$numbers$line, rep(c(0.05, 0.9), 2))
+  # coverage's error is the bound sqrt(c (1 - c) / surveys), surveys the fits that ran
+  expect_equal(r$numbers$mcse[r$numbers$number == "coverage"], sqrt(c(0.95, 0.93) * c(0.05, 0.07) / 2000))
+  expect_equal(r$margin, min(r$numbers$distance))
+  expect_false(any(r$numbers$miss))
+  expect_equal(r$numbers$distance[1], (0.05 - 1 / 40) / (0.2 / 40))
+  # either half's bias beyond 5% of the truth: yes
+  r <- v(made_up(bias = c(-1, -1.96)))
+  expect_false(r$worth)
+  r <- v(made_up(bias = c(-1, -2.04)))
+  expect_true(r$worth)
+  expect_identical(r$numbers$miss, c(FALSE, FALSE, TRUE, FALSE))
+  expect_equal(r$margin, (2.04 / 40 - 0.05) / (0.2 / 40))
+  # either half's coverage under 90%: yes, and the margin is the largest of the misses
+  r <- v(made_up(bias = c(-3, -1), coverage = c(0.95, 0.85)))
+  expect_true(r$worth)
+  expect_identical(r$numbers$miss, c(TRUE, FALSE, FALSE, TRUE))
+  expect_equal(r$margin, max(r$numbers$distance[r$numbers$miss]))
+  expect_equal(r$numbers$distance[4], (0.9 - 0.85) / sqrt(0.85 * 0.15 / 2000))
+  # coverage exactly at 90% and bias exactly at 5% meet the bar, as recovery_meets_bar() reads it
+  r <- v(made_up(bias = c(-2, -2), coverage = c(0.9, 0.9)))
+  expect_false(r$worth)
+  # the surveys are the fits that ran
+  run <- made_up(coverage = c(0.95, 0.85))
+  run$errors <- 1000L
+  expect_equal(v(run)$numbers$mcse[4], sqrt(0.85 * 0.15 / 1000))
+  # a summary without both halves is refused
+  bad <- made_up()
+  bad$summary <- bad$summary[1:2, ]
+  expect_error(v(bad), "both halves")
 })
 
 for (design in standard) {
@@ -130,6 +207,28 @@ test_that("capture that falls by pass: abundance runs low and p high, and no che
   expect_lt(abundance$coverage, 0.9)
   expect_gt(s$mean[s$parameter == "p"], 0.6)
   expect_identical(flag_share(r, "any"), 0)
+})
+
+test_that("capture that differs among sites: abundance runs low where capture is low, and no check the design runs flags it", {
+  skip_on_cran()
+  r <- run_design("p_differs")
+  expect_identical(r$errors, 0L)
+  s <- r$summary
+  # measured on the first run (2026-11-27, 1,000 surveys): abundance 27.8% below the truth where
+  # p is 0.3, covering 12.4%, and 7.0% above it where p is 0.7, covering 66.7%; p read as 0.552,
+  # above the mean of the two; no fit flagged
+  low <- s[s$parameter == "N (p 0.3)", ]
+  high <- s[s$parameter == "N (p 0.7)", ]
+  expect_lt(low$bias / low$truth, -0.2)
+  expect_lt(low$coverage, 0.3)
+  expect_gt(high$bias / high$truth, 0.04)
+  expect_lt(high$coverage, 0.85)
+  expect_gt(s$mean[s$parameter == "p"], 0.53)
+  expect_identical(flag_share(r, "any"), 0)
+  # so the rule says a statistic that keeps sites apart is worth having, by far
+  v <- peek:::recovery_verdict_p_differs(r)
+  expect_true(v$worth)
+  expect_gt(v$margin, 50)
 })
 
 test_that("goodness of fit seldom sees capture that falls by pass or differs among sites", {

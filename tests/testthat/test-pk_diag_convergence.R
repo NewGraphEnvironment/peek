@@ -73,3 +73,29 @@ test_that("a fit with no optimiser has the three rows, not run, each saying why"
   searched$convergence <- list(code = 0L, hessian = matrix(2, 1, 1), warnings = character())
   expect_identical(pk_diag_convergence(searched)$pass, c(TRUE, TRUE, TRUE))
 })
+
+test_that("a check a fit cannot run is not run, says why, and keeps the search's warnings (#95)", {
+  # removal searches with stats::optimize(), which returns no convergence code
+  y <- matrix(c(30, 15, 8), 10, 3, byrow = TRUE)
+  for (fit in list(pk_fit_removal(y, nsim = 0), pk_fit_removal(matrix(c(20, 25, 30), 50, 3, byrow = TRUE), nsim = 0))) {
+    d <- pk_diag_convergence(fit)
+    expect_identical(d$check, c("optimiser", "hessian", "standard_errors"))
+    expect_true(is.na(d$pass[1]) && is.na(d$value[1]))
+    expect_identical(d$limit[1], 0)
+    expect_identical(d$note[1], "not run: stats::optimize() returns no convergence code")
+    # the other two rows read the fit as before
+    expect_false(anyNA(d$pass[2:3]))
+  }
+  # a warning the search raised follows the reason
+  fit <- pk_fit_removal(y, nsim = 0)
+  fit$convergence$warnings <- "the search said something"
+  expect_identical(pk_diag_convergence(fit)$note[1],
+                   "not run: stats::optimize() returns no convergence code; the search said something")
+  # a fit with neither a code nor a reason still fails the row
+  fit$convergence$not_run <- NULL
+  d <- pk_diag_convergence(fit)
+  expect_false(d$pass[1])
+  expect_true(is.na(d$value[1]))
+  # overlap's three rows are as they were
+  expect_identical(pk_diag_convergence(fit_bare())$note, rep("not run: the estimator has no optimiser", 3))
+})
