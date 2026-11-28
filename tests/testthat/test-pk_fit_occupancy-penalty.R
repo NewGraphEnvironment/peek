@@ -9,7 +9,10 @@ tight <- list(reltol = 1e-12, maxit = 1000)
 test_that("a penalty on the form's coefficients does not depend on a covariate's units", {
   skip_if_not_installed("unmarked")
   calls <- 0L
-  penalised <- function(formula, data, knownOcc = numeric(0), starts, method = "BFGS", se = TRUE, ...) {
+  # occu()'s own argument names, so the package's call reaches it unchanged
+  penalised <- function(formula, data,
+                        knownOcc = numeric(0), # nolint: object_name_linter.
+                        starts, method = "BFGS", se = TRUE, ...) {
     calls <<- calls + 1L
     a <- c(list(formula = formula, data = data, knownOcc = knownOcc, method = method, lambda = 0.16,
                 pen.type = "Bayes"), list(...))
