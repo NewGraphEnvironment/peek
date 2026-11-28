@@ -79,7 +79,7 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
 
 ## Phase 3: review, then the logged runs on the M4 Max
 
-- [ ] `/code-check branch` (three-round floor). Fetch and merge `main`.
+- [x] `/code-check branch` (three-round floor). Fetch and merge `main`.
 - [ ] Set the worker counts in the two `runs_list.tsv` rows against the M4's cores and load
       (fixed at the commit, review-plan O1). Push. On the M4 Max: `data-raw/runs_launch.sh
       <commit> <dir> pen penboot`; collect with `runs_collect.sh`. `runs_compare.R` reads bundles
