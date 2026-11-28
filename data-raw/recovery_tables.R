@@ -6,12 +6,16 @@
 #
 # A table sits between `<!-- table: <model> <which> -->` and `<!-- end table -->`, where
 # <which> is built, list, designs, flags, gof, starts, states, penalised, penalised_boundary,
-# smoothing, interval, range or range_theirs. A marker for a model with no rows stops the script. `built` is
+# penalised_bootstrap, sensitivity, smoothing, interval, range or range_theirs. A marker for a
+# model with no rows stops the script. `built` is
 # the one table not read from a CSV: it is the commit, date and machine of the logged run, as the model's bundle records
 # them. A bundle that does not name its machine stops the script, and so does one that is not
 # of the run the six CSVs of the logged run are of (peek#35). The flags table
-# lists every check some fits failed, and every check no fit ran, as "not run". The last two
-# read research/recovery_penalised.csv, written by data-raw/recovery_run-penalised.R (peek#23).
+# lists every check some fits failed, and every check no fit ran, as "not run". `penalised` and
+# `penalised_boundary` read research/recovery_penalised.csv, written by
+# data-raw/recovery_run-penalised.R (peek#23); `penalised_bootstrap` reads it beside
+# research/recovery_penalised_bootstrap.csv (peek#31), and `sensitivity` reads
+# research/recovery_sensitivity.csv (peek#33), both written by that script too.
 # `smoothing` and `interval` read research/recovery_smoothing.csv and recovery_interval.csv,
 # written by data-raw/overlap_smoothing.R and overlap_interval.R (peek#13), each held to the
 # bundle its run wrote; `range` and `range_theirs` read research/recovery_range.csv and
@@ -31,7 +35,8 @@ sources <- list(
   gof = csv("recovery_gof.csv"), starts = csv("recovery_starts.csv"), penalised = csv("recovery_penalised.csv"),
   states = csv("recovery_states.csv"), smoothing = csv("recovery_smoothing.csv"),
   interval = csv("recovery_interval.csv"), range = csv("recovery_range.csv"),
-  range_theirs = csv("recovery_range_theirs.csv")
+  range_theirs = csv("recovery_range_theirs.csv"), penalised_bootstrap = csv("recovery_penalised_bootstrap.csv"),
+  sensitivity = csv("recovery_sensitivity.csv")
 )
 # A CSV of a run of its own and that run's bundle are of one run: the same rows, to the five
 # decimals the CSV keeps.
@@ -116,7 +121,7 @@ tables <- list(
     unheld <- setdiff(
       names(sources),
       c("list", "designs", "flags", "gof", "starts", "states", "penalised", "smoothing", "interval", "range",
-        "range_theirs")
+        "range_theirs", "penalised_bootstrap", "sensitivity")
     )
     if (length(unheld)) stop("no rule holds ", paste(unheld, collapse = ", "), " to the bundle of ", model)
     if (!all(held)) {
@@ -292,6 +297,53 @@ tables <- list(
       `holds the survey's own coverage` = share(x$holds_own), `MC error` = sprintf("%.4f", x$holds_own_mcse),
       `holds the coverage expected` = share(x$holds_expected), `its MC error` = sprintf("%.4f", x$holds_expected_mcse),
       `mean width` = sprintf("%.4f", x$width), check.names = FALSE
+    )
+  },
+  # Coverage of each quantity at each penalty with the Hessian's interval and the bootstrap's
+  # (peek#31), beside maximum likelihood's. The two runs' penalised fits are the same fits, so
+  # their means are held equal wherever no bootstrap covariance failed to invert (which drops a
+  # start, and so can change the fit kept).
+  penalised_bootstrap = function(model) {
+    x <- penalised_fits(model)
+    b <- sources$penalised_bootstrap[sources$penalised_bootstrap$model == model &
+                                       sources$penalised_bootstrap$fit == "penalised", ]
+    rows <- x$fits[[1]]
+    out <- data.frame(design = paste0("`", rows$design, "`"), kind = rows$kind, quantity = rows$parameter,
+                      truth = sprintf("%.3f", rows$truth), `coverage, ML` = share(rows$coverage), check.names = FALSE)
+    for (k in names(x$fits)[-1]) {
+      h <- x$fits[[k]]
+      s <- as.numeric(sub("^sd ", "", k))
+      bk <- b[b$prior_sd %in% s, ]
+      if (!identical(paste(bk$design, bk$parameter), paste(h$design, h$parameter))) {
+        stop("the bootstrap run of ", model, " at ", k, " does not hold the Hessian run's designs and quantities")
+      }
+      kept <- bk$not_inverted == 0
+      if (any(abs(bk$mean[kept] - h$mean[kept]) > 1e-9)) {
+        stop("the bootstrap run of ", model, " at ", k, " does not hold the Hessian run's fits")
+      }
+      out[[paste0("Hessian, ", k)]] <- share(h$coverage)
+      out[[paste0("bootstrap, ", k)]] <- share(bk$coverage)
+    }
+    out
+  },
+  # How far a refit at one scale moves each design's surveys (peek#33), and the rule's parts.
+  sensitivity = function(model) {
+    x <- sources$sensitivity[sources$sensitivity$model == model, ]
+    part <- ifelse(x$rule == "a", ifelse(x$holds_a, "a: yes", "a: no"),
+                   ifelse(x$rule == "b", ifelse(x$holds_b, "b: yes", "b: no"), ""))
+    margin <- ifelse(x$rule == "a", sprintf("%.1f", x$margin_a),
+                     ifelse(x$rule == "b", paste0(sprintf("%.1f", x$margin_b_share), ", ",
+                                                  ifelse(is.na(x$margin_b_ratio), "none",
+                                                         sprintf("%.1f", x$margin_b_ratio))), ""))
+    data.frame(
+      design = paste0("`", x$design, "`"), kind = x$kind, `median move` = sprintf("%.4f", x$move_median),
+      `90%` = sprintf("%.4f", x$move_q90), `99%` = sprintf("%.4f", x$move_q99),
+      flagged = share(x$share), `also at the boundary` = x$flagged_boundary,
+      `flagged, of those not at the boundary` = share(x$share_free),
+      `mean error in psi, flagged` = ifelse(is.na(x$mae_flagged), "", sprintf("%.3f", x$mae_flagged)),
+      `not flagged` = ifelse(is.na(x$mae_rest), "", sprintf("%.3f", x$mae_rest)),
+      ratio = ifelse(is.na(x$ratio), "", sprintf("%.2f", x$ratio)), `rule's part` = part,
+      `margin (MC errors)` = margin, check.names = FALSE
     )
   },
   # The share of fits with occupancy, or detection, within 0.01 of 0 or 1, by design.

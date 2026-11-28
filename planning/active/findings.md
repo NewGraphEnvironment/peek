@@ -174,3 +174,12 @@ then `nonparboot(m, B = 2)` under `setTimeLimit(elapsed = 20)`: still running at
 hand. The time limit cannot end it either: the loop's own `tryCatch(..., error = )` catches the
 time-limit error as a failed refit and retries. The script skips such fits (`not_converged`), so it
 does not block this move; the stub is for unmarked's other users.
+
+## The whole suite, and the launch (2026-11-28)
+
+- `devtools::test()` at `0a4f6a3` on m1 (`NOT_CRAN=true`), 23:16Z to 23:46Z: 545 tests, 4,730
+  expectations, 0 failed, 0 errors, 1 skipped. No file under `tests/` or `R/` changed after it.
+- The two logged runs launched on the M4 Max at `8c12f98`, 2026-11-28T23:27Z, by
+  `data-raw/runs_launch.sh` from a clone of the pushed branch (`pen` at 4 workers, `penboot` at 14).
+  At 19 minutes the machine's load was 34 with the 18 workers at about 60% of a core each and nothing
+  else busy: a little oversubscribed (16 cores), left running.
