@@ -238,3 +238,34 @@ Other assertions the form changed, each read against the new fit:
 - On the Linux runner the bundle test compares the form-searched standard designs with this
   machine's fingerprint at 1e-4 (`tests/testthat/test-recovery-bundle.R:121`): expected to hold,
   read in the pull request's run.
+
+## Phase 4, 2026-11-28: the logged runs
+
+- All eleven runs of `data-raw/runs_list.tsv` side by side on m4 (Apple M4 Max), each in its own
+  clone at `1592ad3`, launched 22:04 UTC (3:04 PM Vancouver time) at a load of 2.8, finished by
+  00:55 UTC: 2 h 51 min, with another session's job on m4 from about 23:00 (load 500 to 950). Every
+  run exited 0. Collected there by `data-raw/runs_collect.sh`, 26 files copied back with `md5 -r`
+  equal at both ends.
+- `data-raw/runs_compare.R origin/main`, against what was said may move: multi-scale, overlap,
+  richness, samples, shared, smoothing, interval and range identical but for `built` and
+  `digest`; removal's five designs identical in every estimate, `optimiser` not run on every
+  design (`ran` 2,000 to 0), `p_differs` new; occupancy as below. `research/recovery_gof.csv`
+  unchanged.
+- Occupancy by design (`findings.md` has the script): `covariates` and `falling_p_by_pass` moved
+  by under 1e-5 in every summary number, coverage identical; `split` by 2.4e-5 in p's average and
+  0.003 in its coverage; every other design identical. Flags: only `split`'s, `boundary: psi`
+  0.658 to 0.766, `optimiser` 0.949 to 0.992, `hessian` 0 to 0.008. Starts: `covariates` and
+  `falling_p_by_pass` kept from the data's start in 0.001 of fits before, 0.000 now. Every standard
+  design meets the bar, as before.
+- `p_differs` at 2,000 surveys: abundance 28.88 where the truth is 40 at p 0.3 (27.8% low,
+  coverage 12.5%), 42.80 at p 0.7 (7.0% high, coverage 66.4%), p 0.552; no flag. The rule
+  (`recovery_verdict_p_differs()` on the bundle): yes, all four numbers miss, margin 409 Monte
+  Carlo errors.
+- The bundle and recovery tests on m1 against the new bundles: 57 tests, 0 failed, 11 minutes.
+- `split`'s headline-row assertion re-set, as a hard case asserts what it is measured to do:
+  `tests/testthat/test-recovery-occupancy.R` "a covariate that splits the sites" and the
+  occupancy article's guard, `boundary: psi` under 0.8 to under 0.85; measured 0.649 (2026-11-16)
+  and 0.766 (this run, 2,000 surveys), so 0.8 sat 2.5 Monte Carlo errors from it at the live
+  file's 1,000 surveys and 0.85 sits 6.3.
+- The prototype again on the fit as shipped: the rule met on all 103 surveys (largest shortfall
+  2.0e-10).

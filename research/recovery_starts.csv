@@ -3,8 +3,8 @@
 "occupancy","pcr_visits",2000,0
 "occupancy","drops",2000,0
 "occupancy","long_weak",2000,0.049
-"occupancy","covariates",2000,5e-04
-"occupancy","falling_p_by_pass",2000,0.001
+"occupancy","covariates",2000,0
+"occupancy","falling_p_by_pass",2000,0
 "multiscale","goby_like",2000,0
 "multiscale","balanced",2000,0
 "multiscale","theta_covariate",2000,0

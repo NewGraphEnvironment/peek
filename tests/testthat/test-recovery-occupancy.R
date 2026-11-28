@@ -252,9 +252,12 @@ test_that("a covariate that splits the sites: the fitted values flag it where th
   skip_if_not_installed("unmarked")
   r <- run_design("split")
   expect_identical(r$errors, 0L)
-  # measured (2026-11-16): the fitted-value row flagged 1.000 of fits and the headline row 0.649
+  # measured (2026-11-16): the fitted-value row flagged 1.000 of fits and the headline row 0.649;
+  # since the fit searches the design's form to a tighter tolerance (#85), which climbs farther
+  # along the split before it stops, the headline row flags 0.766 of 2,000 (2026-11-28), and its
+  # limit, 0.8 until then, is 0.85
   expect_gte(flag_share(r, "boundary_fitted: psi"), 0.95)
-  expect_lt(flag_share(r, "boundary: psi"), 0.8)
+  expect_lt(flag_share(r, "boundary: psi"), 0.85)
   expect_gt(flag_share(r, "boundary_fitted: psi"), flag_share(r, "boundary: psi") + 0.15)
   # detection, which the model does estimate, is recovered: measured +0.001, covered in 0.953
   p <- r$summary

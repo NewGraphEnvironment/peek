@@ -80,8 +80,8 @@ records it:
 <!-- table: occupancy built -->
 | the logged run | value |
 |---|---|
-| commit | `867fa09` |
-| date | 2026-11-25T19:50:28Z |
+| commit | `1592ad3` |
+| date | 2026-11-28T00:34:39Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -123,7 +123,7 @@ machine is said there.
 | `closure` | hard | psi, against occupancy at a visit | 0.500 | +0.273 | 0.002 | 0.029 | no | 0.117 | 8 of 9 | +0.243 | 0.033 |
 | `closure` | hard | psi, against sites ever used | 0.840 | -0.066 | 0.002 | 0.528 | no | 0.117 | 8 of 9 | -0.095 | 0.598 |
 | `falling_p` | hard | psi | 0.700 | +0.057 | 0.002 | 0.991 | no | 0.004 | 8 of 9 | +0.056 | 0.995 |
-| `split` | hard | p | 0.900 | -0.000 | 0.001 | 0.948 | yes | 1.000 | 9 of 10 |  |  |
+| `split` | hard | p | 0.900 | +0.000 | 0.001 | 0.951 | yes | 1.000 | 9 of 10 |  |  |
 | `falling_p_by_pass` | standard | psi | 0.700 | +0.002 | 0.001 | 0.954 | yes | 0.001 | 9 of 10 | +0.002 | 0.954 |
 | `falling_p_by_pass` | standard | p at pass 1 | 0.600 | +0.002 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.002 | 0.950 |
 | `falling_p_by_pass` | standard | p at pass 2 | 0.400 | +0.001 | 0.001 | 0.950 | yes | 0.001 | 9 of 10 | +0.001 | 0.950 |
@@ -233,8 +233,9 @@ Which checks failed, where any did, and which were not run:
 | `falling_p` | hessian | 0.001 |
 | `falling_p` | standard_errors | 0.001 |
 | `falling_p` | boundary: psi | 0.004 |
-| `split` | optimiser | 0.949 |
-| `split` | boundary: psi | 0.658 |
+| `split` | optimiser | 0.992 |
+| `split` | hessian | 0.008 |
+| `split` | boundary: psi | 0.766 |
 | `split` | boundary_fitted: psi | 1.000 |
 | `falling_p_by_pass` | boundary: psi | 0.001 |
 | every design | gof | not run |
@@ -340,8 +341,8 @@ numbers. A site with no interval is a miss.
 | `rare` | hard | 0.037 | +0.032 | 0.003 | 0.962 | +0.032 | 0.003 | 0.015 | no |
 | `closure` | hard | 0.055 | +0.355 | 0.005 | 0.001 | -0.163 | 0.006 | 0.117 | no |
 | `falling_p` | hard | 0.309 | +0.138 | 0.003 | 0.994 | +0.137 | 0.003 | 0.004 | no |
-| `split` | hard | 0.000 | +0.000 | 0.000 | 0.000 | +0.000 | 0.000 | 0.986 | no |
-| `falling_p_by_pass` | standard | 0.309 | +0.010 | 0.002 | 0.958 | +0.010 | 0.003 | 0.001 | yes |
+| `split` | hard | 0.000 | +0.000 | 0.000 | 0.000 | +0.000 | 0.000 | 0.995 | no |
+| `falling_p_by_pass` | standard | 0.309 | +0.010 | 0.002 | 0.957 | +0.010 | 0.003 | 0.001 | yes |
 <!-- end table -->
 
 - **Every standard design meets it.** `long_weak` is the near one: +0.017 with a Monte Carlo
@@ -456,8 +457,8 @@ an ordinary fit is `occu()`'s own to the last digit. How often the kept fit came
 | `pcr_visits` | 2000 | 0.000 |
 | `drops` | 2000 | 0.000 |
 | `long_weak` | 2000 | 0.049 |
-| `covariates` | 2000 | 0.001 |
-| `falling_p_by_pass` | 2000 | 0.001 |
+| `covariates` | 2000 | 0.000 |
+| `falling_p_by_pass` | 2000 | 0.000 |
 <!-- end table -->
 
 unmarked 1.5.2 was the version on CRAN on the day. Nothing has been reported to its maintainers. The
@@ -831,8 +832,8 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: multiscale built -->
 | the logged run | value |
 |---|---|
-| commit | `962c446` |
-| date | 2026-11-27T02:50:12Z |
+| commit | `1592ad3` |
+| date | 2026-11-28T00:27:12Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -1392,8 +1393,8 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: removal built -->
 | the logged run | value |
 |---|---|
-| commit | `867fa09` |
-| date | 2026-11-25T19:23:20Z |
+| commit | `1592ad3` |
+| date | 2026-11-27T22:12:32Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -1414,6 +1415,7 @@ The logged run every table in this section is from, as its bundle records it:
 | `varied_n` | standard | Abundance that differs by site: 40 sites, 3 passes, N drawn from a Poisson of mean 40 at each site, p 0.55 |
 | `two_pass_low_p` | hard | Two passes, low capture, few fish: 30 sites, 2 passes, N 10 at each site, p 0.2 |
 | `falling_p` | hard | Capture that falls by pass: 30 sites, 3 passes, N 40 at each site, p 0.60, 0.45, 0.30 by pass |
+| `p_differs` | hard | Capture that differs among sites: 30 sites, 3 passes, N 40 at each site, p 0.7, 0.3 at half the sites each |
 <!-- end table -->
 
 ### Inside the range, and outside it
@@ -1421,16 +1423,19 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: removal designs -->
 | design | kind | quantity | truth | bias | MC error | bias / truth | its MC error | coverage | meets the bar | fits with a failed check | checks run | bias among the rest | coverage among the rest |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `floor` | standard | p | 0.400 | +0.001 | 0.001 |  |  | 0.953 | yes | 0.000 | 6 of 7 | +0.001 | 0.953 |
-| `floor` | standard | N | 40.000 | +0.058 | 0.035 | +0.001 | 0.001 | 0.966 | yes | 0.000 | 6 of 7 | +0.058 | 0.966 |
-| `four_pass` | standard | p | 0.700 | +0.000 | 0.000 |  |  | 0.946 | yes | 0.000 | 6 of 7 | +0.000 | 0.946 |
-| `four_pass` | standard | N | 50.000 | +0.003 | 0.003 | +0.000 | 0.000 | 1.000 | yes | 0.000 | 6 of 7 | +0.003 | 1.000 |
-| `varied_n` | standard | p | 0.550 | -0.000 | 0.000 |  |  | 0.957 | yes | 0.000 | 6 of 7 | -0.000 | 0.957 |
-| `varied_n` | standard | N | 39.984 | +0.021 | 0.012 | +0.001 | 0.000 | 0.973 | yes | 0.000 | 6 of 7 | +0.021 | 0.973 |
-| `two_pass_low_p` | hard | p | 0.200 | -0.001 | 0.003 |  |  | 0.798 | no | 0.130 | 6 of 7 | +0.029 | 0.917 |
-| `two_pass_low_p` | hard | N | 10.000 | +94729404.122 | 6049249.057 | +9472940.412 | 604924.906 | 0.843 | no | 0.130 | 6 of 7 | +4.474 | 0.968 |
-| `falling_p` | hard | p | 0.450 | +0.230 | 0.000 |  |  | 0.000 | no | 0.000 | 6 of 7 | +0.230 | 0.000 |
-| `falling_p` | hard | N | 40.000 | -5.021 | 0.011 | -0.126 | 0.000 | 0.586 | no | 0.000 | 6 of 7 | -5.021 | 0.586 |
+| `floor` | standard | p | 0.400 | +0.001 | 0.001 |  |  | 0.953 | yes | 0.000 | 5 of 7 | +0.001 | 0.953 |
+| `floor` | standard | N | 40.000 | +0.058 | 0.035 | +0.001 | 0.001 | 0.966 | yes | 0.000 | 5 of 7 | +0.058 | 0.966 |
+| `four_pass` | standard | p | 0.700 | +0.000 | 0.000 |  |  | 0.946 | yes | 0.000 | 5 of 7 | +0.000 | 0.946 |
+| `four_pass` | standard | N | 50.000 | +0.003 | 0.003 | +0.000 | 0.000 | 1.000 | yes | 0.000 | 5 of 7 | +0.003 | 1.000 |
+| `varied_n` | standard | p | 0.550 | -0.000 | 0.000 |  |  | 0.957 | yes | 0.000 | 5 of 7 | -0.000 | 0.957 |
+| `varied_n` | standard | N | 39.984 | +0.021 | 0.012 | +0.001 | 0.000 | 0.973 | yes | 0.000 | 5 of 7 | +0.021 | 0.973 |
+| `two_pass_low_p` | hard | p | 0.200 | -0.001 | 0.003 |  |  | 0.798 | no | 0.130 | 5 of 7 | +0.029 | 0.917 |
+| `two_pass_low_p` | hard | N | 10.000 | +94729404.122 | 6049249.057 | +9472940.412 | 604924.906 | 0.843 | no | 0.130 | 5 of 7 | +4.474 | 0.968 |
+| `falling_p` | hard | p | 0.450 | +0.230 | 0.000 |  |  | 0.000 | no | 0.000 | 5 of 7 | +0.230 | 0.000 |
+| `falling_p` | hard | N | 40.000 | -5.021 | 0.011 | -0.126 | 0.000 | 0.586 | no | 0.000 | 5 of 7 | -5.021 | 0.586 |
+| `p_differs` | hard | p | 0.500 | +0.052 | 0.000 |  |  | 0.278 | no | 0.000 | 5 of 7 | +0.052 | 0.278 |
+| `p_differs` | hard | N (p 0.7) | 40.000 | +2.800 | 0.014 | +0.070 | 0.000 | 0.664 | no | 0.000 | 5 of 7 | +2.800 | 0.664 |
+| `p_differs` | hard | N (p 0.3) | 40.000 | -11.117 | 0.022 | -0.278 | 0.001 | 0.125 | no | 0.000 | 5 of 7 | -11.117 | 0.125 |
 <!-- end table -->
 
 For abundance, `truth` is the mean of the sites' truths and `coverage` the share of sites,
@@ -1462,6 +1467,7 @@ about one fish in 125 is missed, it holds the truth at nearly every site.
 | `two_pass_low_p` | boundary: p | 0.130 |
 | `two_pass_low_p` | catch_declines | 0.130 |
 | every design | gof | not run |
+| every design | optimiser | not run |
 <!-- end table -->
 
 ### Goodness of fit
@@ -1680,8 +1686,8 @@ The logged run every table below is from, as its bundle records it:
 <!-- table: overlap built -->
 | the logged run | value |
 |---|---|
-| commit | `867fa09` |
-| date | 2026-11-25T19:47:27Z |
+| commit | `1592ad3` |
+| date | 2026-11-28T00:13:12Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -2003,8 +2009,8 @@ The logged run every table below is from, as its bundle records it:
 <!-- table: richness built -->
 | the logged run | value |
 |---|---|
-| commit | `867fa09` |
-| date | 2026-11-25T19:25:33Z |
+| commit | `1592ad3` |
+| date | 2026-11-27T22:16:58Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |

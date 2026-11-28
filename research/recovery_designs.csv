@@ -24,6 +24,7 @@
 "removal","varied_n","standard","Abundance that differs by site: 40 sites, 3 passes, N drawn from a Poisson of mean 40 at each site, p 0.55"
 "removal","two_pass_low_p","hard","Two passes, low capture, few fish: 30 sites, 2 passes, N 10 at each site, p 0.2"
 "removal","falling_p","hard","Capture that falls by pass: 30 sites, 3 passes, N 40 at each site, p 0.60, 0.45, 0.30 by pass"
+"removal","p_differs","hard","Capture that differs among sites: 30 sites, 3 passes, N 40 at each site, p 0.7, 0.3 at half the sites each"
 "overlap","one_two_peaks","standard","One peak against two: 400 and 400 detections; one peak at 00 h, concentration 2; peaks at 05 and 19 h, concentration 3; true overlap 0.515"
 "overlap","shifted","standard","One peak each, three hours apart: 400 and 400 detections; one peak at 00 h, concentration 2; one peak at 03 h, concentration 1.5; true overlap 0.649"
 "overlap","unequal","standard","Twice the detections of one species: 400 and 800 detections; one peak at 00 h, concentration 2; peaks at 06 and 19 h, concentration 4 and 2; true overlap 0.477"

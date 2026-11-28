@@ -476,3 +476,51 @@ for (f in list.files("vignettes", "[.]Rmd$", full.names = TRUE)) {
 }
 str(tot)
 ```
+
+## Phase 4: the prototype again, on the fit as shipped (2026-11-28, m1, the runs' commit `1592ad3`)
+
+The numbers `research/recovery.md` quotes for #85. `prototype85.R` run on a worktree at `1592ad3`
+(`Rscript prototype85.R <worktree> shipped`), read against each survey's top from `truemax85.R`. Its
+"two starts" line calls `unmarked::occu()` at its default tolerance (`both_ends()`), so it measures the
+default's two ends on the form, not the shipped search's; the shipped fit keeps the default's start in
+all 120.
+
+```
+shipped tree: 1592ad3cad23e82de806fb053253db85c2cc73c7 dirty: 0 | unmarked 1.5.2 | Apple M1 Max 
+x + I(x^2) as shipped, short of the top where poly fails no check (103): > 1e-6 in 0, > 1e-8 in 0; largest 1.98e-10; largest above it 1.08e-12
+against unmarked on poly's columns (default tolerance), where poly fails no check: largest |diff| 0.00131
+fails a check in 16 of 120 (boundary_fitted 16); the same surveys as its own poly fit: TRUE
+two starts > 1e-6 apart in 54, > 0.001 in 0; data's start kept in 0
+predict() against its poly fit where poly fails no check: estimate 1.03e-07, se 3.46e-08, bounds 8.82e-08, same rows blank 103 of 103
+no_intercept: short of scaled by > 0.001 in 0 of 120 (largest 0.000141); fails a check in 0 (:120)
+narrow: short of poly by > 0.001 in 120 of 120 (largest 38.3); fails a check in 120 (hessian:120)
+narrow_3: short of poly by > 0.001 in 0 of 120 (largest 1.47e-09); fails a check in 16 (:104 boundary_fitted:16)
+```
+
+```r
+# The prototype's 120 surveys on the fit as shipped (the runs' commit), against each survey's top
+# (truemax.rds, the tight search of truemax85.R) and today's fit of poly(x, 2).
+dir <- dirname(normalizePath(sub("--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))))
+sh <- readRDS(file.path(dir, "shipped.rds")); today <- readRDS(file.path(dir, "today.rds"))
+top <- readRDS(file.path(dir, "truemax.rds"))
+cat("shipped tree:", sh$commit, "dirty:", length(sh$dirty), "| unmarked", sh$unmarked, "|", sh$machine, "\n")
+q <- sh$quadratic; clean <- !today$quadratic$poly_any
+stopifnot(identical(q$seed, top$seed))
+s <- top$top - q$raw
+cat(sprintf("x + I(x^2) as shipped, short of the top where poly fails no check (%d): > 1e-6 in %d, > 1e-8 in %d; largest %.3g; largest above it %.3g\n",
+            sum(clean), sum(s[clean] > 1e-6), sum(s[clean] > 1e-8), max(s[clean]), max(-s[clean])))
+d <- q$raw - today$quadratic$direct
+cat(sprintf("against unmarked on poly's columns (default tolerance), where poly fails no check: largest |diff| %.3g\n", max(abs(d[clean]))))
+cat(sprintf("fails a check in %d of 120 (%s); the same surveys as its own poly fit: %s\n", sum(q$raw_any),
+            paste(names(table(q$raw_checks[q$raw_any])), table(q$raw_checks[q$raw_any]), collapse = ", "), identical(q$raw_any, q$poly_any)))
+cat(sprintf("two starts > 1e-6 apart in %d, > 0.001 in %d; data's start kept in %d\n", sum(abs(q$zero - q$data) > 1e-6, na.rm = TRUE),
+            sum(abs(q$zero - q$data) > 1e-3, na.rm = TRUE), sum(q$kept == "data")))
+cat(sprintf("predict() against its poly fit where poly fails no check: estimate %.3g, se %.3g, bounds %.3g, same rows blank %d of %d\n",
+            max(q$predict_estimate[clean]), max(q$predict_se[clean]), max(q$predict_lower[clean], q$predict_upper[clean]),
+            sum(q$blank_same[clean]), sum(clean)))
+for (k in c("no_intercept", "narrow", "narrow_3")) {
+  z <- sh[[k]]; ref <- if (k == "no_intercept") "scaled" else "poly"; g <- z[[ref]] - z$raw
+  cat(sprintf("%s: short of %s by > 0.001 in %d of 120 (largest %.3g); fails a check in %d (%s)\n", k, ref, sum(g > 1e-3, na.rm = TRUE),
+              max(g, na.rm = TRUE), sum(z$raw_any, na.rm = TRUE), paste(names(table(z$raw_checks)), table(z$raw_checks), sep = ":", collapse = " ")))
+}
+```

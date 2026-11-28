@@ -720,7 +720,7 @@ split_head <- flag("split", "boundary: psi")
 split_det <- row("split", "p")
 stopifnot(
   identical(f$falling_p, f$falling_p_by_pass), f$closure$turnover > 0,
-  split_fitted > 0.95, split_head < 0.8, split_fitted - split_head > 0.15, split_det$meets_bar,
+  split_fitted > 0.95, split_head < 0.85, split_fitted - split_head > 0.15, split_det$meets_bar,
   f$split$elev_above == 0, nrow(s[s$design == "split", ]) == 1
 )
 knitr::kable(
