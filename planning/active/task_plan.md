@@ -80,18 +80,24 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
 ## Phase 3: review, then the logged runs on the M4 Max
 
 - [ ] `/code-check branch` (three-round floor). Fetch and merge `main`.
-- [ ] Push. On the M4 Max: check `uptime`, then `data-raw/runs_launch.sh <commit> <dir> pen
-      penboot`, with the worker counts set against the load. Collect with `runs_collect.sh`, and
-      read `runs_compare.R origin/main`. What may move: the penalised rows of `covariates`,
-      `split` and `falling_p_by_pass`. Every other row of `recovery_penalised.csv` should come back
-      identical. Anything else that moves is a finding to explain before writing.
+- [ ] Set the worker counts in the two `runs_list.tsv` rows against the M4's cores and load
+      (fixed at the commit, review-plan O1). Push. On the M4 Max: `data-raw/runs_launch.sh
+      <commit> <dir> pen penboot`; collect with `runs_collect.sh`. `runs_compare.R` reads bundles
+      only, so compare `recovery_penalised.csv` with `origin/main`'s row by row. What may move:
+      every row (ML rows included, which are now `recovery.csv`'s, review-plan Acc1) of
+      `covariates`, `split` and `falling_p_by_pass`. Every other row should come back identical.
+      Anything else that moves is a finding to explain before writing.
 - [ ] Commit the logs (`i70`) and CSVs.
 
 ## Phase 4: the write-up
 
-- [ ] Add `penalised_bootstrap` and `sensitivity` tables to `data-raw/recovery_tables.R`, and
-      regenerate the tables in "A penalised fit".
-- [ ] Revise `research/recovery.md` ("A penalised fit"). Drop the "predate #85" bullet. Say the
+- [ ] Add `penalised_bootstrap` and `sensitivity` tables to `data-raw/recovery_tables.R` (its
+      list of known sources and its header too, review-plan G10), and regenerate the tables in
+      "A penalised fit".
+- [ ] Revise `research/recovery.md` ("A penalised fit"). Drop the "predate #85" bullet, and
+      restate the "Two limits on the reading" bullet that says the penalty falls on the raw columns
+      (review-plan G11; for a factor the form's intercept is at the mean of its dummies).
+      Add the i70 logs to `data-raw/logs/recovery_run/README.md` (G13). Say the
       penalty acts on the form's columns: an intercept at the covariates' means, and covariate
       columns centred with mean square 1. Read BDA3 pp. 418-419 on its page (cred, by page) for
       the input scale sd 2.5 assumes, and write a sentence with its page. Update the prose numbers
@@ -102,9 +108,11 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
       to `research/references.csv` if any new citation needs one.
 - [ ] If #33's verdict is yes, file the build issue (draft shown in the PR report). Either way,
       #33 closes on the measurement.
-- [ ] Write the `upstream-draft` stub for unmarked 1.5.2's `nonparboot_internal()`: an unbounded
-      retry loop, and a convergence test that reads the original fit. Put it on our fork if one
-      exists, else in soul.
+- [ ] Write the `upstream-draft` stub for unmarked 1.5.2's `nonparboot_internal()`, led by the sure
+      hang (a fit whose convergence code is not 0 never returns, since the test reads the original
+      fit), then the unbounded retry; with a reprex, versions, the exact lines on upstream's
+      default branch, whether it blocks us (no: the script skips such fits), and that Claude Code
+      helped. No fork exists (review-plan G12), so in soul.
 - [ ] Second review, of the write-up. It ends on a list of every number and quantified claim the
       diff wrote, each with its source and value.
 

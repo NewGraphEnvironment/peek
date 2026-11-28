@@ -403,10 +403,10 @@ stop_on <- function(res) {
   stop(conditionMessage(res$value))
 }
 
-# A design whose parts are all done: its lines printed in the parts' order, then the checks that
-# read more than one part, and its results put together as one.
-finish_design <- function(name, got) {
-  for (res in got) cat(res$log, sep = "\n")
+# A design whose parts are all done: the checks that read more than one part, run as soon as its
+# last part arrives, and its results put together as one. Its lines are printed later, in the
+# designs' order (`flush_designs()`), unless a check stops it, when they are printed at once.
+check_design <- function(name, got) {
   ml <- got[[1]]$value
   out <- list(ml = ml$ml)
   drops <- skips <- integer()
@@ -430,6 +430,17 @@ finish_design <- function(name, got) {
   }
   list(value = list(out = out, sens = ml$sens, dropped = drops, unconverged = skips))
 }
+design_done <- function(name) {
+  k <- which(task_design == name)
+  if (any(vapply(done[k], is.null, logical(1)))) return(invisible())
+  checked <- tryCatch(check_design(name, done[k]), error = function(e) e)
+  if (inherits(checked, "error")) {
+    flush_designs()
+    for (res in done[k]) cat(res$log, sep = "\n")
+    stop(conditionMessage(checked))
+  }
+  assembled[[match(name, names(designs))]] <<- checked
+}
 
 # The tasks in the order a design's lines are printed; on workers they are handed out with the
 # three designs searched on a form first, the slowest to fit (a bootstrapped survey of
@@ -441,14 +452,12 @@ slow <- c("covariates", "split", "falling_p_by_pass")
 hand_out <- order(!task_design %in% slow, seq_along(tasks))
 done <- vector("list", length(tasks))
 printed <- 0L # designs printed
-results <- vector("list", length(designs))
-# Print every design, in order, whose parts and every earlier design's are done.
+assembled <- vector("list", length(designs))
+# Print every design, in order, that is checked and put together, as is every earlier one.
 flush_designs <- function() {
-  while (printed < length(designs)) {
-    k <- which(task_design == names(designs)[printed + 1L])
-    if (any(vapply(done[k], is.null, logical(1)))) break
+  while (printed < length(designs) && !is.null(assembled[[printed + 1L]])) {
     printed <<- printed + 1L
-    results[[printed]] <<- finish_design(names(designs)[printed], done[k])
+    for (res in done[task_design == names(designs)[printed]]) cat(res$log, sep = "\n")
   }
 }
 
@@ -487,6 +496,7 @@ if (workers > 1) {
       }
       done[[got$tag]] <- got$value
       if (sent < length(tasks)) send(got$node)
+      design_done(task_design[got$tag])
       flush_designs()
     }
     finished <- TRUE
@@ -502,10 +512,12 @@ if (workers > 1) {
       stop_on(got)
     }
     done[[j]] <- got
+    design_done(task_design[j])
     flush_designs()
   }
 }
 if (printed != length(designs)) stop("only ", printed, " of ", length(designs), " designs were put together")
+results <- assembled
 runs <- lapply(results, function(res) res$value$out)
 names(runs) <- names(designs)
 

@@ -117,3 +117,10 @@ to invert.
   a 120 s sleep in each `covariates` part, 8 workers): the run ended in 2 s and all four sleeping
   workers were gone. Serial and worker logs identical again, and identical to the logs before the
   split, both intervals (only the commit line differs).
+- Round 3 named the mechanism (the work and its checks assumed to happen where and when the main
+  process prints) and found one bug inside round 2's split: the two checks that read two parts
+  ran when a design was printed, after every earlier design, so `split`'s or
+  `falling_p_by_pass`'s refusal would land near the end of a run on workers. They now run when a
+  design's last part arrives. Planted (a stop in `split`'s check, a 60 s sleep in every other
+  part, 8 workers): the run ended 3 s in with `split`'s lines printed. Logs unchanged, serial
+  against workers and against the logs before.
