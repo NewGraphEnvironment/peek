@@ -103,7 +103,7 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
       the input scale sd 2.5 assumes, and write a sentence with its page. Update the prose numbers
       from the new rows. Add the bootstrap coverage beside #23's interval, with the four facts
       #31 lists about how to read it, and #33's distribution, shares and verdict with margins.
-- [ ] Update `research/bayesian_alignment.md` ("What was measured") where its numbers moved, then
+- [x] Update `research/bayesian_alignment.md` ("What was measured") where its numbers moved, then
       run `data-raw/bayesian_alignment_check.R`. Add the new CSVs to `research/README.md`. Add rows
       to `research/references.csv` if any new citation needs one.
 - [x] If #33's verdict is yes, file the build issue (draft shown in the PR report). Either way,
@@ -113,7 +113,7 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
       fit), then the unbounded retry; with a reprex, versions, the exact lines on upstream's
       default branch, whether it blocks us (no: the script skips such fits), and that Claude Code
       helped. No fork exists (review-plan G12), so in soul.
-- [ ] Second review, of the write-up. It ends on a list of every number and quantified claim the
+- [x] Second review, of the write-up. It ends on a list of every number and quantified claim the
       diff wrote, each with its source and value.
 
 ## Phase 5: close
@@ -123,9 +123,9 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`, and the new test under `options(matprod = "internal")`)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (`devtools::test()`, and the new test under `options(matprod = "internal")`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the stand-in fix by the lambda-0 guard, red on HEAD and green after.

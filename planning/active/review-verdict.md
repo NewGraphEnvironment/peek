@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 6
+rounds: 8
 inside-fix: yes
-reviewed: 6b510a5ba6052a4dbafe139841ce4729e869fd7e
-set: the 24 stop() and quit() calls of data-raw/recovery_run-penalised.R, by R's parser, each with when it fires against what it reads
+reviewed: 60296eb3dc3d932bf21f95829b9bb8cb8cd44ab4
+set: the 24 stop() and quit() calls of data-raw/recovery_run-penalised.R by R's parser, and the 59 sentences the write-up added (planning/active/write-up-claims.md) with the 3 more round 7 found

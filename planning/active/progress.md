@@ -18,3 +18,15 @@
   the enumeration of every stop in the script and found a duplicated design name unrefused
   (`6b510a5`); round 6 clean. Verdict: enumeration, at `6b510a5`.
 - Next: merge `main`, push, the two logged runs on the M4 Max.
+
+## Phases 3-4, 2026-11-28 to 2026-11-29
+
+- Logged runs on the M4 Max at `8c12f98` (`pen` 1 h 35 min, `penboot` 5 h 19 min, beside another
+  session's job), collected there, checksums equal (`b7ca5af`).
+- #33: adds signal by its rule (via `small`); the build filed as #107. #31: the bootstrap covers
+  about as well as the Hessian on standard designs and less at low detection.
+- unmarked's `nonparboot()` hang captured as soul#1360 on the upstream track (nothing posted).
+- Write-up (`44d96b5`), corrected from its claim list (`be4f741`) and round 7 (`5961a89`); alignment
+  check logged after the last edit (`60296eb`). Rounds 7 and 8 reviewed the write-up; verdict:
+  enumeration, eight rounds, at `60296eb`.
+- Next: archive and the pull request.
