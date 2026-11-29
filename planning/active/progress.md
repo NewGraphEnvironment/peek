@@ -54,3 +54,4 @@
 - The course kind missed a reversed path form in one archive line: reworded, and the kind matches that form.
 - The bare-name kind counts only soul's bare list; the names soul leaves to a reader (ordinary words) are not counted. `CLAUDE.md` and `research/public.md` now state the rule by that definition instead of "no private repo".
 - The history paragraph of `research/public.md` no longer says all of the branch's history hits are removed lines.
+- The full scan a fourth time, at `866e5f1`, 19:32 to 19:47Z, with the round 2 terms: host 399 lines in 99 commits and 11 current lines (the added one is the in-flight comment on #8), course 30 in 14; 210 of 890 commits hold a name, 7 of them this branch's; current text 97 lines in 27 items. `research/public.md`, #110's body and the first-user repo's issue 51 carry it.
