@@ -117,7 +117,7 @@ archive. Phase 5 adds the pointer's wider trigger, the revisions decision and th
 - [x] Update the places in the first-user repo's issue 51 (a comment: the run, its counts and the map)
 
 ## Phase 5: The next piece and the record
-- [ ] Name the new issue in the archive README
+- [x] Name the new issue in the archive README
 - [x] `CLAUDE.md`: the lessons pointer says to read the file at the start of a branch's work, and that `/compact-prep` and `/planning-archive` write lessons there; one line records the owner's 2026-11-27 decision that earlier revisions stay (except the three deleted by hand); one line says to run the scan's tree-only form before `/planning-archive`
 - [x] Comment on the next open issue that pays for an occupancy logged run, if any, that the comment in `R/recovery-occupancy.R` rides it
 - [x] Record on #8 (body edit) that decisions 2 and 3 are settled by #103, and that its flip steps stand
