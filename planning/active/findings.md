@@ -44,3 +44,15 @@ Seber and Le Cren (1967) is not in the group library (searched by DOI, by title 
 | Error | Resolution |
 |-------|------------|
 | `curl` to `localhost:23119` exit 52 (empty reply) with Zotero running | not resolved; the Web API read is used for Phase 1 |
+
+## Seber and Le Cren (1967) read from the JSTOR read-online view (2026-11-29)
+
+The owner read all 13 pages (631 to 643) in JSTOR's read-only view and sent screenshots; no PDF was downloaded or scraped, and none is in the library, so the row stays outside the move's bar until one is. PDF page k is journal page 630 + k (page 2 is headed 632).
+
+- p. 632: the two-catch estimates are `n~ = c1^2/(c1 - c2)` and `p~ = (c1 - c2)/c1`, "also the maximum likelihood estimates", with their means and variances (2.1, 2.2).
+- p. 633: Zippin's (1956) method is "a chi-square goodness of fit test statistic in which n is replaced by its maximum likelihood estimate", for s catches "a root of a polynomial of degree s - 1". The page says nothing about whole numbers.
+- p. 634: "For n known the above chi-square test would be more powerful than Zippin's test in which one degree of freedom is used for estimating n."
+- p. 642, Summary: the estimate and its variance for two successive catches.
+- p. 643, Addendum 2: "Nees, Helm & Threinen (1957) noted that n = c1^2/(c1 - c2) ... but did not elaborate the statistics of the repeated catch method."
+
+Against the sentence in `R/pk_fit_removal.R` ("credit the method to Seber and Le Cren (1967). It differs from Zippin's, which treats the number of fish as a whole-number parameter"): the paper supports that it derives the estimator and its variance (p. 632), but p. 643 says the formula was noted by Nees et al. (1957), so "due to" is more than the page says; and nothing read says Zippin treats the number of fish as a whole number. Both are for the owner (a reword of public documentation, as #74's were).
