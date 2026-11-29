@@ -1,6 +1,6 @@
-references_check 2026-11-29T23:35:45Z
-commit 470506f7c9544e81d4bcab404f4a7a7fde3bba15; research/references.csv md5 702ffa09667df36632489e74e2b88969; research/references_sources.csv md5 96dca48135a2aa7088eb99466e41b3b9
-the working tree is NOT as committed:  M data-raw/logs/references/20261129_i94_references_check.txt  M data-raw/references_check.R  M data-raw/vignette_bib.R  M research/references.csv  M research/references_sources.csv  M tests/testthat/test-references.R  M vignettes/multiscale.Rmd  M vignettes/multiscale.bib  M vignettes/occupancy.Rmd  M vignettes/occupancy.bib  M vignettes/overlap.Rmd  M vignettes/overlap.bib  M vignettes/removal.Rmd  M vignettes/removal.bib  M vignettes/richness.Rmd  M vignettes/richness.bib  M vignettes/wildlife-insights.bib
+references_check 2026-11-29T23:45:04Z
+commit 8bf9493031818c060b8ed3161a03bf24583b9f7d; research/references.csv md5 702ffa09667df36632489e74e2b88969; research/references_sources.csv md5 96dca48135a2aa7088eb99466e41b3b9
+the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
 ok   mackenzie_bailey2004Assessingfit p. 306 (its number): vignettes/multiscale.Rmd: [@mackenzie_bailey2004Assessingfit].
 ok   morris_etal2019Usingsimulation p. 2081 (its number): vignettes/multiscale.Rmd: Two numbers summarise the result [@morris_etal2019
