@@ -59,11 +59,15 @@ private learning repo it was split from.
 - **The repository is written as public from 2026-11-29** (`.claude/visibility` reads
   `pre-public`, #103): its tree, commits, issues and pull requests name no private repo, host,
   home path, client or the course it learned from. Before `/planning-archive`, run
-  `python3 data-raw/public_scan.py --only tree` with the terms kept in the first-user repo's
-  issue 51 (its header says how), and reword what it finds. **What is current is scrubbed, and
-  history and earlier revisions stay** (owner, 2026-11-27): an issue or pull request with a
-  private name in it is edited, not recreated, and its earlier revisions are left as they are;
-  the three exceptions, revisions deleted by hand, are #110's.
+  `python3 data-raw/public_scan.py --only tree` (its header says how) and reword what it finds.
+  It takes the terms from the first-user repo's issue 51 (the body's, and each later comment's
+  added kinds and changed patterns, the latest winning) and soul's
+  `skills/_shared/filter_conventions.sh`; where it refuses because soul's floor still lists a
+  repo GitHub has since made public, run it on a copy without that name and say so.
+  **What is current is scrubbed, and history and earlier revisions stay** (owner, 2026-11-27):
+  an issue or pull request with a private name in it is edited, not recreated, and its earlier
+  revisions are left as they are. The exceptions, deleted by hand, are #8's and #6's earlier
+  revisions that name the course and every earlier revision of #27's body (#110).
 - `tests/testthat/test-peek-package.R` holds DESCRIPTION's Description to the tagline; the
   tagline also lives in README, the GitHub About and soul's `ecosystem.yml`, and they change together.
 - Setup steps are recorded in `dev/dev.R`; the hex sticker is `data-raw/make_hexsticker.R`.

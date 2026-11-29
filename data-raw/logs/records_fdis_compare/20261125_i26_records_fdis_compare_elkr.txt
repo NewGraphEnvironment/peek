@@ -5,7 +5,7 @@ passes          sha256 925c7156a35ae95720939036a9a0e7c7153b7fcf1cb14bef69a40dc2a
 pass_catch      sha256 6c5c4942405ddab64894fed79b200180bbf0c1550f29aeaf8a28be855c2ec093  fdis_pass_catch.csv
 sites           sha256 04efee2e35cc11701bd43a15580fe05040afcee094daf93562b6da38eb374ab1  fdis_sites.csv
 codes           sha256 e5a6063ddefd3c33ce8ea3b14d3fe4fafafa6b4bb2c4d128f4458f77a7ef92e6  codes.csv
-owner_passes  sha256 6ffecfb0311d63a4bc92f03586908c05a9421c88a7682473b1b069d5daad5bc2  passes.parquet
+owner_passes    sha256 6ffecfb0311d63a4bc92f03586908c05a9421c88a7682473b1b069d5daad5bc2  passes.parquet
 owner_catch     sha256 721c1818d34ba8a54e3739c4d0ca39ff1b8025ef420b2ec324e9c05772bd153e  pass_catch.parquet
 
 reader, every kept pass in the province: 118333 rows, 61388 passes in 51587 visits at 41691 sites, 37.4 s
@@ -14,7 +14,7 @@ reader, every kept pass in the province: 118333 rows, 61388 passes in 51587 visi
 
 reader, knowledge's code table: 3831 rows, 2930 passes in 1696 visits, 2.5 s
 reader, with the owner's overlay: 3846 rows
-The owner's tables: 2931 passes in 1697 visits
+the owner's tables: 2931 passes in 1697 visits
 
 == 1. passes
 passes only in the reader: 0  only in the owner's tables: 1 
@@ -31,7 +31,7 @@ passes only in the reader: 0  only in the owner's tables: 1
     of them one unit in the last binary digit: 143 ; a width of 0: 0 
 
 == 2. passes with no fish
-           owner  
+           owner
 reader      fish  nfc no_record unknown
   fish      2051    0         0       0
   nfc          0  873         0       0

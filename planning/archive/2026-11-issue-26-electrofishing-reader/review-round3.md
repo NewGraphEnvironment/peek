@@ -63,7 +63,7 @@ All of these hold.
 - **137, `ifelse(b$flag_junk_date, NA, b$date)`.** Holds on the logged input.
   - An NA flag gives an NA date, which `differ()` counts as a difference. That is loud.
   - The line depends on `b$date` being character: `ifelse()` would strip a `Date` class to day numbers, and every date would differ. The log's `date 0 of 2930 differ` shows it is character in the first-user repo's parquet.
-- **171 and 203, `pcat[pcat$caught, ]`.** Hold under the accepted rule that the script fails loudly. An NA in `caught` inserts an all-NA row. At 171 it becomes an "only in the first-user repo" row with NA `KEY`, which is not in `only_peeking`, so the script stops with the row printed.
+- **171 and 203, `pcat[pcat$caught, ]`.** Hold under the accepted rule that the script fails loudly. An NA in `caught` inserts an all-NA row. At 171 it becomes an "only in the first-user repo" row with NA `KEY`, which is not in `only_owner`, so the script stops with the row printed.
 - **226, `x$method_number == 1`.** Does not hold. This is the finding below.
 - **229, `h[, 1:3]`.** Holds on the logged input: 381 visits have a third method-1 pass. It would fail with "undefined columns" only if the group had none.
 

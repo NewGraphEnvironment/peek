@@ -23,7 +23,8 @@ Kinds:
     its own kind and not as a private repo's `name#N` (#103). The terms are themselves the names,
     so the file lives outside the repository too.
 
-Surfaces: `history` (every line of `git log -p` over origin's refs, messages included; also
+Surfaces: `history` (every line of `git log -p --cc` over origin's refs, messages and merge
+diffs included; also
 counted as commits with a hit), `tree` (the files at `--ref`, `CLAUDE.md` apart), `claude_above`
 and `claude_below` (`CLAUDE.md` at `--ref`, either side of its marker), `github` (the current
 titles, bodies, comments, reviews and review comments of each issue and pull request),
@@ -111,7 +112,8 @@ def scan(kinds, surface, where, text, counts, hits, seen=None):
 
 def history(kinds, counts, hits):
     # A NUL byte cannot occur in git's text output, so no diff line can fake a boundary.
-    log = run("git", "log", "-p", "--remotes=origin", "--tags", "--format=%x00%H%n%B")
+    # --cc: a merge's diff too, where a resolution can bring in text neither parent had.
+    log = run("git", "log", "-p", "--cc", "--remotes=origin", "--tags", "--format=%x00%H%n%B")
     seen = set()
     for chunk in log.split("\0")[1:]:
         sha, _, body = chunk.partition("\n")

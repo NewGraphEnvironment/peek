@@ -72,8 +72,8 @@ What the counts say:
   lines of `tests/testthat/test-recovery.R` that test `home_tilde()` on a placeholder home path.
   `CLAUDE.md` above the marker holds none.
 - **`CLAUDE.md` below the marker** holds 5 lines, all soul's own convention text as it is built
-  for a public repository: four name a private repo in an example, and one shows a home path
-  with a placeholder name. They change only where soul writes them.
+  for a public repository: four name a private repo (one in an example command, three in prose
+  about that repo's own work), and one shows a home path with a placeholder name. They change only where soul writes them.
 - **The current text of issues and pull requests** holds 96 matching lines in 26 items, #110's
   work. The R&D tracking line is counted apart, and stays.
 - **History and earlier revisions keep their names, by the owner's remedy.** 202 commits of 886
@@ -110,7 +110,9 @@ What the counts say:
   The script stops rather than count a list it could not read whole, and stops on a file in the
   tree it cannot read. Every Actions run's log is asked for, its latest attempt only; a run whose
   log cannot be read is named with `gh`'s error.
-- **What it does not read:** the tree's binary files (19 at `ee9211d`: the bundles and images;
+- **What it does not read:** the Actions artifacts (2 unexpired on 2026-11-29: the check's
+  results with the source tarball, and the site; they hold copies of the tree and of `gh-pages`),
+  the tree's binary files (19 at `ee9211d`: the bundles and images;
   the bundles record the machine a run was made on by its CPU, not a host name), and the author
   and committer of each commit, which name the owner. The totals in "What the counts say" (26
   items, 202 and 5 commits, 44 commits) are read from the hits file and git, not printed by the
@@ -128,7 +130,7 @@ by its text before editing.
    text of issues and pull requests is zero, or one the owner has accepted (the 5 tree lines
    above, and the R&D tracking line). History and earlier revisions keep theirs, by the remedy.
 2. **The remedy is applied before the flip:** the tree and `CLAUDE.md` by #103, the current text
-   of issues and pull requests and the three revisions deleted by hand by #110. A body edited
+   of issues and pull requests and the earlier revisions deleted by hand (every one of #8's and #6's that names the course, and every earlier revision of #27's body) by #110. A body edited
    after #110 keeps its earlier revisions, which the remedy accepts.
 3. **`CLAUDE.md`.** Rewrite the text above the marker that states the private condition (the
    opening paragraph, "private until a well-tested release", and the paragraph on the site being

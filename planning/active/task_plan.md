@@ -62,7 +62,7 @@ Measured today at `6268c04`, with the terms of the #8 scan:
    - The test's placeholder home path. It is a placeholder rather than a login, and the
      test exercises the macOS home form.
 6. **`data-raw/records_fdis_compare.R` names the owner's tables, not the first-user repo**
-   (mechanism). Its `PEEKING_DIR` becomes `OWNER_TABLES_DIR`, and its log's README records the
+   (mechanism). Its environment variable, named for the first-user repo, becomes `OWNER_TABLES_DIR`, and its log's README records the
    rename.
 7. **The scan gains two splits** (mechanism):
    - The `github` surface becomes `github` (current text) and `github_revisions` (earlier

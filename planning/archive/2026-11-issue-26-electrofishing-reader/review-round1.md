@@ -27,7 +27,7 @@ No other issues. Checked and found sound:
 - knowledge's `present` status needs the code caught on the pass, so hidden rows cannot repeat a caught row, given no pooling.
 - no flag can be NA, both in knowledge's output and after `fdis_typed()`.
 - `ifelse()` tests that cannot be NA once the refusals have run.
-- the comparison script's `paste(only_peeking, rep(sp, each = ...))` crossing, and its empty case.
+- the comparison script's `paste(only_owner, rep(sp, each = ...))` crossing, and its empty case.
 - the new mutation rows.
 - the bundle test's `records_readers` listing.
 - no private repo is named in public text (man page, NEWS, vignette; knowledge is public).

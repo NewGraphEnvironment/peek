@@ -40,7 +40,7 @@ Mechanism, decided here (promoted class; the owner can overturn any at the revie
    `fixes` is a data frame or a CSV path with columns `deployment_id`, `field`, `from`, `to` and `reason`, holding the bundle's own rows. Its fields are `start_date`, `end_date`, `placename`, `longitude`, `latitude`, `feature_type` and `drop`. `accept` rows are skipped and counted.
 8. **Taxon:** genus and species where both are given, otherwise the label (`common_name`). Every image that is not blank is a detection, Setup_Pickup, Human and Vehicle included. Plan review: decision 2's image is keyed by its `image_id`, else its `filename`, else its own row, since the bundles leave many ids empty. A count no row gives is left out of the sum and the max, and is `NA` where no row gives one. A row with no timestamp, and an image whose deployment is not in `deployments.csv`, are dropped and counted.
 9. **The example bundle is simulated** (`data-raw/wi_example.R` writes `inst/extdata/wi_example/`). The real bundles are read only in Phase 5, and nothing from them ships.
-10. **The known and required columns, and the label types,** are internal constants in `R/records-wi.R`, measured from the four held bundles. Peeking's `wi_columns.csv` carries course references.
+10. **The known and required columns, and the label types,** are internal constants in `R/records-wi.R`, measured from the four held bundles. The first-user repo's `wi_columns.csv` carries course references.
 11. **`R/pk_records_wi.R` and `R/records-wi.R` go in `records_readers`** (`R/records-columns.R`), outside every model's digest, as #26 set up. No recovery bundle is rebuilt.
 
 ## Phase 1: Tests and the example bundle
@@ -64,7 +64,7 @@ Mechanism, decided here (promoted class; the owner can overturn any at the revie
   - apply them, with `from` checked against the bundle's text, then the drops.
 
 ## Phase 3: The checks
-- [x] One table in groups: structure, coordinates, time, effort, equipment and identifications. Peeking's checks are ported without sf or the network, with decision 5's verdicts, and with the counts of what the mapping dropped.
+- [x] One table in groups: structure, coordinates, time, effort, equipment and identifications. The first-user repo's checks are ported without sf or the network, with decision 5's verdicts, and with the counts of what the mapping dropped.
 
 ## Phase 4: The mapping to the detection-record table
 - [x] `R/pk_records_wi.R` maps the bundle to the table:
