@@ -80,14 +80,14 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
 ## Phase 3: review, then the logged runs on the M4 Max
 
 - [x] `/code-check branch` (three-round floor). Fetch and merge `main`.
-- [ ] Set the worker counts in the two `runs_list.tsv` rows against the M4's cores and load
+- [x] Set the worker counts in the two `runs_list.tsv` rows against the M4's cores and load
       (fixed at the commit, review-plan O1). Push. On the M4 Max: `data-raw/runs_launch.sh
       <commit> <dir> pen penboot`; collect with `runs_collect.sh`. `runs_compare.R` reads bundles
       only, so compare `recovery_penalised.csv` with `origin/main`'s row by row. What may move:
       every row (ML rows included, which are now `recovery.csv`'s, review-plan Acc1) of
       `covariates`, `split` and `falling_p_by_pass`. Every other row should come back identical.
       Anything else that moves is a finding to explain before writing.
-- [ ] Commit the logs (`i70`) and CSVs.
+- [x] Commit the logs (`i70`) and CSVs.
 
 ## Phase 4: the write-up
 

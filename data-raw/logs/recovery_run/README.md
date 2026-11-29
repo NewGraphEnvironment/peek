@@ -36,6 +36,15 @@ new `recovery_flags.csv`, and `research/recovery_penalised.csv` came out byte-id
 `20261116_04_…` is the run after peek#19 merged it in (a fit flagged at a boundary has no
 interval, and a twelfth design, `split`): the unpenalised coverages moved where fits sit at the
 edge, as `research/recovery.csv`'s did, and nothing else.
+`20261128_i70_recovery_run-penalised_occupancy.txt` is the run after peek#70 (2026-11-28, on
+the M4 Max through `data-raw/runs_launch.sh`, row `pen`): the stand-in now passes `control` on to
+`occuPEN()`, so the three designs the fit searches on a form are penalised on the form's
+coefficients, and the run also measures how far a refit at sd 2.5 moves each survey (peek#33),
+writing `research/recovery_sensitivity.csv`. `20261128_i70_recovery_run-penalised_occupancy_bootstrap.txt`
+(row `penboot`) is the first full run with the bootstrap interval (peek#31), every design at
+2,000 surveys and 100 resamples, writing `research/recovery_penalised_bootstrap.csv`. Both ran with
+designs split into parts on socket workers, partly beside another session's job, so their seconds are a
+shared machine's.
 
 A file with a further `_<row>` segment is a run of chosen rows of the mutation table:
 `20261116_recovery_mutate_occupancy_bar-reversed.txt` shows the one test the full run of that
