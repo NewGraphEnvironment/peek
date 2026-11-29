@@ -46,7 +46,7 @@ start").
   the quantities held to account. A model's designs are in `R/recovery-<model>.R`.
 - **Standard or hard is a rule about the design, written before its results exist.** For
   occupancy: at least 60 sites, psi between 0.3 and 0.7, and a probability of at least 0.8 that
-  the visits made detect the species at a site that holds it. That describes the fits peeking
+  the visits made detect the species at a site that holds it. That describes the fits the first-user repo
   runs, which are of its most-detected species.
 - **Live, on every check:** `tests/testthat/test-recovery-<model>.R` runs 1,000 seeded surveys
   of each design and holds the standard ones to the bar. The gate said about 300. It became
@@ -844,7 +844,7 @@ differs. How it is read:
   penalty on `low_p_psi_0.2`, from 3 surveys where both starts failed, which then count as fits
   that raised an error (1,997 surveys), and none on any other design. A fit whose search did not
   converge is not bootstrapped, since unmarked 1.5.2's `nonparboot()` would never return on it
-  (soul#1360); the run had none.
+  (soul's issue 1360); the run had none.
 
 <!-- table: occupancy penalised_bootstrap -->
 | design | kind | quantity | truth | coverage, ML | Hessian, sd 10 | bootstrap, sd 10 | Hessian, sd 2.5 | bootstrap, sd 2.5 | Hessian, sd 1.5 | bootstrap, sd 1.5 |
@@ -972,8 +972,8 @@ the two books is its own issue (#39).
 them. A sample holds or lacks the DNA apart from the site's other samples, so that sum is a
 product over the samples and needs no pattern. peek's likelihood is that product, kept on the
 log scale, with its gradient written out: on the logit of each probability the slope is what
-the data say less what the model expects. It began as `gocc_fit()` in peeking's
-`fish-detection/scripts/goby_occupancy.R`, read at peeking `9f3efd3`.
+the data say less what the model expects. It began as `gocc_fit()` in the first-user repo's
+`fish-detection/scripts/goby_occupancy.R`, read at the first-user repo `9f3efd3`.
 
 It is held three ways in `tests/testthat/test-pk_fit_multiscale.R`:
 

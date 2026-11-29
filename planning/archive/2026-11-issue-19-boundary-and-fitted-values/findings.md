@@ -32,7 +32,7 @@ Two questions #18 marked as differences, not defects, that belong at the same ga
 
 ## Run beside other issues
 
-Started 2026-11-16 on m4, in the worktree `~/Projects/repo/peek-19`, beside #22 (m4), #23 (m1), #2 (m1): one session and one worktree each, all cut from `main` after #18 merged. The pull requests share `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `_pkgdown.yml`, `DESCRIPTION` and `NEWS.md`, so before this issue's pull request is opened:
+Started 2026-11-16 on the M4 Max, in the worktree `../peek-19`, beside #22 (the M4 Max), #23 (the M1 Max), #2 (the M1 Max): one session and one worktree each, all cut from `main` after #18 merged. The pull requests share `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `_pkgdown.yml`, `DESCRIPTION` and `NEWS.md`, so before this issue's pull request is opened:
 
 - `git fetch origin && git merge origin/main` (a merge, not a rebase), keeping both sides' rows in the shared files.
 - If `main` changed a file listed in `recovery_sources` (`R/recovery.R`), re-run `data-raw/recovery_run.R` and the mutation table `data-raw/recovery_mutate.R` after the merge (the table took 48 minutes on 2026-11-16).
@@ -51,7 +51,7 @@ Relates to #18, #11
 
 ## The gate probe: which rule tells a runaway slope from a sound one (2026-11-16)
 
-Run in plan mode, read-only, on `main` at `603aeb5` (m4, 19:32 UTC, 18 seconds). 200 seeded
+Run in plan mode, read-only, on `main` at `603aeb5` (the M4 Max, 19:32 UTC, 18 seconds). 200 seeded
 surveys a row, `psi ~ elev` with `elev` standard normal. "split" is occupied where `elev > 0`
 and empty elsewhere; the others draw occupancy from `plogis(slope * elev)`.
 

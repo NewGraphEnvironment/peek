@@ -2,11 +2,11 @@
 
 ## Issue context
 
-**If we do it:** abundance and capture probability from multi-pass electrofishing come from an estimator shown to recover known values at 2 to 4 passes, and flagged when catches do not decline. **If we never do:** pass data keeps going to occupancy models whose independence assumption it breaks (NewGraphEnvironment/peeking#6).
+**If we do it:** abundance and capture probability from multi-pass electrofishing come from an estimator shown to recover known values at 2 to 4 passes, and flagged when catches do not decline. **If we never do:** pass data keeps going to occupancy models whose independence assumption it breaks (the first-user repo's issue 6).
 
 ## Problem
 
-peeking has no removal code. `FSA::removal()` installs 63 packages for one function (`research/dependencies.md`), and nothing shows any removal estimator recovers the truth at the pass counts and capture probabilities we see.
+The first-user repo has no removal code. `FSA::removal()` installs 63 packages for one function (`research/dependencies.md`), and nothing shows any removal estimator recovers the truth at the pass counts and capture probabilities we see.
 
 ## Proposed Solution
 
@@ -88,7 +88,7 @@ Methods are cited to the primary literature, each DOI resolved before it is writ
 
 Waits on NewGraphEnvironment/knowledge#223, which rebuilds the `statistics` store so Hedger et al. 2013 joins it: start after it merges. Split from #3 at its plan gate.
 
-Relates to #3, #8, #9, NewGraphEnvironment/peeking#6
+Relates to #3, #8, #9, the first-user repo's issue 6
 
 
 

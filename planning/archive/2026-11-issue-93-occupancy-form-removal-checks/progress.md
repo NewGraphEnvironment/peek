@@ -1,6 +1,6 @@
 # Progress — Backlog move 8: Occupancy's search on an orthogonal form, what the references read left under R/, and removal's checks (#93)
 
-Left here by #92 after its archive, and kept: Review copy: https://claude.ai/artifact/FYhMsmPccnrpprs3avTfL9 (vignettes/multiscale.Rmd, login second@m1)
+Left here by #92 after its archive, and kept: Review copy: https://claude.ai/artifact/FYhMsmPccnrpprs3avTfL9 (vignettes/multiscale.Rmd, login second)
 
 ## Session 2026-11-27
 
@@ -12,11 +12,11 @@ Left here by #92 after its archive, and kept: Review copy: https://claude.ai/art
 ### Resume
 
 ```
-Continue peek#93 from its parked PWF baseline. Repo ~/Projects/repo/peek, branch `93-backlog-move-8-occupancy-s-search-on-an`,
+Continue peek#93 from its parked PWF baseline. Repo ../peek, branch `93-backlog-move-8-occupancy-s-search-on-an`,
 parked 2026-11-27 by `/planning-init peek#93 park review`, branched from origin/main at 9f65996.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/peek && git fetch -q origin
+cd ../peek && git fetch -q origin
 git worktree list | grep -F '[93-backlog-move-8-occupancy-s-search-on-an]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../peek-93 93-backlog-move-8-occupancy-s-search-on-an and cd there
 git checkout 93-backlog-move-8-occupancy-s-search-on-an   # fails: the branch is not on origin
@@ -60,7 +60,7 @@ One exception: anything task_plan.md lists under its "## Open decisions" heading
 settled. Ask me each before the phase that needs it, move it to the decisions once I
 answer (when the last item moves out, delete the heading), and write a fork you meet
 yourself under that same heading.
-Where ~/Projects/repo/soul/skills/_shared/coordinator_lease.sh ledger --all holds a
+Where ../soul/skills/_shared/coordinator_lease.sh ledger --all holds a
 `decisions:peek#93` note, its newest one dated 2026-11-27 UTC or later holds my answers
 (a row's first column is epoch seconds: read it in UTC), joined by " | ": each is a
 decision's number, its first words and my option. Record each under the decisions and do
@@ -70,7 +70,7 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 mandate; the merge stays with me.
 ```
 
-## Phase 1, 2026-11-27 (m1)
+## Phase 1, 2026-11-27 (the M1 Max)
 
 - The six members were `FREE` (batches 9, 10 and 12, `members_check.sh`, 20:08 UTC).
 - Main had moved two commits since the park, a comment in `data-raw/runs_collect.sh` and a
@@ -85,7 +85,7 @@ Assertions that held a fit with two or more columns in a design to unmarked call
 (found by grep for `occu_direct`, `unmarked::occu` and `state_direct`). Each direct call is now
 given the fit's tolerance on a form (`control = tight`), so both searches reach the top; even so
 two searches agree on coefficients only to about 1e-6 relative, since the log-likelihood is
-flat there and unmarked's gradient is numerical. Measured on m1 (the same under
+flat there and unmarked's gradient is numerical. Measured on the M1 Max (the same under
 `options(matprod = "internal")`), as testthat reads `tolerance` (mean relative difference); each
 set at about ten times its measurement:
 
@@ -132,7 +132,7 @@ Other assertions the form changed, each read against the new fit:
   The test now holds the fitted row in both codings and says why the headline's verdict is not
   held; `?pk_diag_boundary` says it "can" sit inside, not that it does.
 
-## Phase 2, 2026-11-27 (m1)
+## Phase 2, 2026-11-27 (the M1 Max)
 
 - #76 (`44a2d0a`): `cited_keys()` reads strings on chunk and fence lines. Over the seven
   articles it returns exactly the keys `origin/main`'s returned; 65 chunk lines name a caption,
@@ -166,14 +166,14 @@ Other assertions the form changed, each read against the new fit:
   read`, DOI 10.2307/2818 from Crossref. Verdicts measured from the file: supports 95 to 100,
   in part 14 to 9, names the work 32, not read 6, rows 147. The CSVs written in their own form
   (a field quoted only where it needs it), round-trip identical before the edit.
-- `Rscript data-raw/references_check.R` on m1, which holds the library's files: PASS, 125 of
+- `Rscript data-raw/references_check.R` on the M1 Max, which holds the library's files: PASS, 125 of
   125 rows held to a page and a quote (`data-raw/logs/references/20261127_i93_references_check.txt`,
   at `14718dd`).
 - `recovery_code_digest()` of all five models at `44a2d0a` and `14718dd`: identical (occupancy
   `e574d352...`, multiscale `bc6130af...`, removal `ed35a747...`, overlap `0b1e99a5...`,
   richness `9f84766b...`).
 
-## Phase 3, 2026-11-27 (m1)
+## Phase 3, 2026-11-27 (the M1 Max)
 
 - #98 (`adab06c`): the catch read first; the two-pass reason says "where the catch fell". Test:
   50 sites of 4 then 6 (rose), 5 and 5 (tied), 6 and 4 (fell), at `nsim` 19 and 0; at `nsim = 0`
@@ -184,16 +184,16 @@ Other assertions the form changed, each read against the new fit:
   `start` as an empty field (it has none), shifting its columns: it now writes "one".
 - #96: the design `p_differs`, hard, breaking `p` alone (expected catch 32.6 a site); the rule
   `recovery_verdict_p_differs()` in `R/recovery-removal.R`, tested on made-up summaries each
-  side of each limit. First live run (1,000 surveys, seed 20261115, m1): abundance at p 0.3
+  side of each limit. First live run (1,000 surveys, seed 20261115, the M1 Max): abundance at p 0.3
   averages 28.88 where the truth is 40 (27.8% low), covering 12.4%; at p 0.7 42.79 (7.0% high),
   covering 66.7%; p 0.552 against the mean 0.5; no fit flagged; the rule says yes, every one of
   the four numbers missing, margin 288 Monte Carlo errors. The hard-case assertions are set well
   inside those (20%, 30%, 4%, 85%, 0.53, margin above 50).
-- `tests/testthat/test-recovery-removal.R`: 28 s on `origin/main`, 34 s on the branch (m1, load
+- `tests/testthat/test-recovery-removal.R`: 28 s on `origin/main`, 34 s on the branch (the M1 Max, load
   11, beside a mutation run); 10 tests to 12.
 - The rule rows `rem-rule-catch` and `rem-rule-one-p` follow the rule's by-site reading.
 
-## Phase 4, 2026-11-27 (m1): before the review
+## Phase 4, 2026-11-27 (the M1 Max): before the review
 
 - Mutation rows by id, every one noticed: 23 of 23 for Phases 1 and 2 (the nine `occ-search-*`,
   the six re-pointed `ms-search-*`, `basis-all-visits`, `frame-intercept`, `frame-order`,
@@ -203,7 +203,7 @@ Other assertions the form changed, each read against the new fit:
 - Lint against `origin/main`, each against an install of itself in a scratch library, per
   file, linter and line: the branch adds none (8 lints on each, the same eight).
 - `pkgdown::check_pkgdown()`: no problems. `devtools::document()`: current.
-- `devtools::test()` at `9e9284c` on m1: 544 tests, 12 failed, 1 skipped, 29 minutes; the 12
+- `devtools::test()` at `9e9284c` on the M1 Max: 544 tests, 12 failed, 1 skipped, 29 minutes; the 12
   are the bundle tests' digests and fingerprints, red by design until the runs.
 - The alignment check, model by model (no log): 22, 15 and 31 problems, all anchors that moved
   or changed text with the branch, which Phase 5 puts right, but one that asked for code:
@@ -241,9 +241,9 @@ Other assertions the form changed, each read against the new fit:
 
 ## Phase 4, 2026-11-28: the logged runs
 
-- All eleven runs of `data-raw/runs_list.tsv` side by side on m4 (Apple M4 Max), each in its own
+- All eleven runs of `data-raw/runs_list.tsv` side by side on the M4 Max (Apple M4 Max), each in its own
   clone at `1592ad3`, launched 22:04 UTC (3:04 PM Vancouver time) at a load of 2.8, finished by
-  00:55 UTC: 2 h 51 min, with another session's job on m4 from about 23:00 (load 500 to 950). Every
+  00:55 UTC: 2 h 51 min, with another session's job on the M4 Max from about 23:00 (load 500 to 950). Every
   run exited 0. Collected there by `data-raw/runs_collect.sh`, 26 files copied back with `md5 -r`
   equal at both ends.
 - `data-raw/runs_compare.R origin/main`, against what was said may move: multi-scale, overlap,
@@ -261,7 +261,7 @@ Other assertions the form changed, each read against the new fit:
   coverage 12.5%), 42.80 at p 0.7 (7.0% high, coverage 66.4%), p 0.552; no flag. The rule
   (`recovery_verdict_p_differs()` on the bundle): yes, all four numbers miss, margin 409 Monte
   Carlo errors.
-- The bundle and recovery tests on m1 against the new bundles: 57 tests, 0 failed, 11 minutes.
+- The bundle and recovery tests on the M1 Max against the new bundles: 57 tests, 0 failed, 11 minutes.
 - `split`'s headline-row assertion re-set, as a hard case asserts what it is measured to do:
   `tests/testthat/test-recovery-occupancy.R` "a covariate that splits the sites" and the
   occupancy article's guard, `boundary: psi` under 0.8 to under 0.85; measured 0.649 (2026-11-16)
@@ -272,10 +272,10 @@ Other assertions the form changed, each read against the new fit:
 
 ## Phase 4, 2026-11-28: the whole mutation table
 
-- On m4 in a clone at `24a3cd0`, from a copy of the script: started 01:09:33 UTC, the run with
+- On the M4 Max in a clone at `24a3cd0`, from a copy of the script: started 01:09:33 UTC, the run with
   no mutation done 01:32:13 (544 tests, 0 failed, 1 skipped), finished 04:55:40 (3 h 46 min).
   693 of 693 noticed; 529 of 544 tests turned red, the 15 that did not the fifteen kinds
-  `research/recovery.md` gives reasons for. Load on m4 read by `uptime` during the rows: 25.85
+  `research/recovery.md` gives reasons for. Load on the M4 Max read by `uptime` during the rows: 25.85
   at 02:55 UTC and 25.73 at 03:55 UTC, another session's `segment_daily_output.R` beside it;
   3.76 at 04:55.
 
@@ -293,5 +293,5 @@ Other assertions the form changed, each read against the new fit:
   `eb510b6`, the two articles keeping "pass" for the sweep and saying every survey is simulated;
   both clean. Nine rounds in all; the verdict was recorded again at `eb510b6`.
 - Review copy of the removal article, the one article this branch changes beyond a sentence:
-  https://claude.ai/artifact/3b5Tg4bczUq3U1vjvK8T9v (login default@m1); of the occupancy article,
-  after round 9: https://claude.ai/artifact/5EQhtFdDSN85wvfm7btkYf (login default@m1).
+  https://claude.ai/artifact/3b5Tg4bczUq3U1vjvK8T9v (login default); of the occupancy article,
+  after round 9: https://claude.ai/artifact/5EQhtFdDSN85wvfm7btkYf (login default).

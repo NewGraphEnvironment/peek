@@ -1,8 +1,8 @@
 # Code-check round 5 (#26)
 
 Reviewed `branch.diff` (merge-base 101d1b7 to c266985) with the full changed files, knowledge's
-`R/fdis_passes.R` and `R/fdis_species.R` at `origin/main` (f0a6cbd0), peeking's `fdis_detect()` at
-9f3efd3, the code table and knowledge's files in the scratchpad, and peeking's parquet. Probes were
+`R/fdis_passes.R` and `R/fdis_species.R` at `origin/main` (f0a6cbd0), the first-user repo's `fdis_detect()` at
+9f3efd3, the code table and knowledge's files in the scratchpad, and the first-user repo's parquet. Probes were
 read-only scripts in the scratchpad (`r5/`); nothing in the checkout was touched but this file.
 
 ## Checklist read
@@ -30,13 +30,13 @@ read-only scripts in the scratchpad (`r5/`); nothing in the checkout was touched
 
 - **[severity: fragile]** data-raw/records_fdis_compare.R:22-23, :141, :143 (and the log line
   "of them in the last binary digit: 143") — the 143 area differences are not "knowledge and
-  peeking multiply the same length and width, in two programs". Both programs agree: knowledge
-  wrote each area as the correct 17-digit spelling of the same double peeking holds, and R's own
+  the first-user repo multiply the same length and width, in two programs". Both programs agree: knowledge
+  wrote each area as the correct 17-digit spelling of the same double the first-user repo holds, and R's own
   parser reads that text one unit in the last place off. The difference is made by the reader's
   `utils::read.csv()` / `as.numeric()` (R_strtod), so `pk_records_fdis()` returns `area_m2` one
   ulp from the value knowledge wrote, on 143 of the group's 2,930 passes.
-  Measured: on all 143 rows peeking's `area_m2 == fished_length_m * fished_width_m` (143/143); the
-  CSV text read with `jsonlite::parse_json()` (C `strtod`, correctly rounded) equals peeking's value
+  Measured: on all 143 rows the first-user repo's `area_m2 == fished_length_m * fished_width_m` (143/143); the
+  CSV text read with `jsonlite::parse_json()` (C `strtod`, correctly rounded) equals the first-user repo's value
   143/143; read with `as.numeric()` it differs, by exactly 1 ulp, 143/143. Minimal case:
   `as.numeric(sprintf("%.17g", 192 * 2.1)) == 192 * 2.1` is `FALSE` on R 4.5.2.
   Second half, the round 3/4 mechanism again: the excuse `last_digit` is
@@ -68,7 +68,7 @@ code's definition" for the prose side).
 R/pk_records_fdis.R and its help page:
 
 1. `site` is the UTM point as `%.15g` text, standing for "same point" — holds (UTM parts are whole
-   numbers, which parse exactly; 0 of 2,930 sites differ from peeking's).
+   numbers, which parse exactly; 0 of 2,930 sites differ from the first-user repo's).
 2. `point` = not `flag_no_utm` and no part missing; help says a flagged visit is its own site —
    holds (the code also makes an unflagged visit with a missing part its own site; the help is
    silent on that, not wrong).
@@ -110,12 +110,12 @@ data-raw/records_fdis_compare.R and its log:
     a test or as a cause** (finding above); the count 143 happens to be right.
 17. `zero_width` as the "width of 0" cause — holds (0 cases); width itself is not compared, and
     nothing claims it is.
-18. Section 2 excuses any reader `no_record` against peeking `unknown`, standing for "a pass in a
+18. Section 2 excuses any reader `no_record` against the first-user repo `unknown`, standing for "a pass in a
     visit whose catch is unknown" without reading the visit — holds in this run: both passes
     (87179_3_1_1_1, 89755_1_1_1_1) are in visits knowledge calls `unknown`, and the pairing says the
     same thing either way.
-19. Section 3's "only in peeking" excused on a pass only peeking holds — holds.
-20. Section 4: peeking's side is `knw_fdis_species()` on peeking's tables, standing for
+19. Section 3's "only in the first-user repo" excused on a pass only the first-user repo holds — holds.
+20. Section 4: the first-user repo's side is `knw_fdis_species()` on the first-user repo's tables, standing for
     `fdis_detect()` — holds: `fdis_detect()` at 9f3efd3 makes that call with the pass KEY as unit and
     the same `catch_status` rule.
 21. Section 5: `third` (three or more method-1 passes) and `h[, 1:3]` as "its first three" — holds:
@@ -131,9 +131,9 @@ research/records.md, electrofishing section:
     every row for WCT, BT, EB and MW" — holds per the log at 76f56f9 (only the log changed since).
 24. "143 areas that differ in their last binary digit" — holds as measured here (1 ulp each), not as
     the script measures it; the cause is the reader's parse (finding).
-25. "two passes peeking calls `unknown` where the reader writes no record" — holds (item 18).
+25. "two passes the first-user repo calls `unknown` where the reader writes no record" — holds (item 18).
 26. "one visit knowledge's newer placement leaves outside the group" — accepted (no group).
-27. "15 rows for EB and MW that peeking writes and the reader does not" — holds (7 EB, 8 MW).
+27. "15 rows for EB and MW that the first-user repo writes and the reader does not" — holds (7 EB, 8 MW).
 28. "The whole province reads with no refusal: 61,388 passes in 51,587 visits at 41,691 sites" —
     holds per the log.
 

@@ -6,7 +6,7 @@
 
 ## Problem
 
-peeking uses `overlap::overlapEst()` and `activity::fitact()` (`wi_models.R`). The estimator is a kernel density on a circle and an integral, small enough to hold and test ourselves, and nothing shows it recovers a known overlap at 25 to 200 detections.
+The first-user repo uses `overlap::overlapEst()` and `activity::fitact()` (`wi_models.R`). The estimator is a kernel density on a circle and an integral, small enough to hold and test ourselves, and nothing shows it recovers a known overlap at 25 to 200 detections.
 
 ## Proposed Solution
 
@@ -92,7 +92,7 @@ Ridout and Linkie (2009), doi:10.1198/jabes.2009.08038, read in full from the Zo
 - Taylor (2008) and Best and Fisher (1979, doi:10.2307/2346732) are cited through their
   restatements and their DOIs were resolved; neither is in the library and neither was read.
 
-## The prototype (Phase 1, 2026-11-22, scratchpad `proto/`, m1)
+## The prototype (Phase 1, 2026-11-22, scratchpad `proto/`, the M1 Max)
 
 **Against the oracles**, on 100 detections each: the density equals `activity::fitact()`'s at
 its own bandwidth to 4e-16 and `overlap::densityFit()`'s to 2e-16; the bandwidth equals
@@ -173,7 +173,7 @@ spread is 12 to 35% wider, and its basic interval covers 0.84 to 0.91. Not bette
 
 ## The smoothing run, the designs' first run and the interval (2026-11-22)
 
-**The smoothing run** (`data-raw/logs/overlap_smoothing/20261122_i13_*`, commit `061330f`, m1,
+**The smoothing run** (`data-raw/logs/overlap_smoothing/20261122_i13_*`, commit `061330f`, the M1 Max,
 12 minutes): 25 of the 45 pairs have a true overlap from 0.4 to 0.8. The worst pair in range,
 by detections of each species and c:
 
@@ -210,7 +210,7 @@ it back; where the estimator runs high the move costs one to two points of cover
 decision 10's rule the moved percentile is kept (decision 20). A logit-scale version of it
 covered no better (0.899 at `high_end`) and is not a candidate.
 
-**The live test file** takes 712 s on m1. A fit of 200 resamples takes 0.04 to 0.11 s: the
+**The live test file** takes 712 s on the M1 Max. A fit of 200 resamples takes 0.04 to 0.11 s: the
 matrix products are about a quarter of it, the Bessel functions a fifth.
 
 **The logged-run script's branch for a model with no goodness-of-fit check, shown both ways by

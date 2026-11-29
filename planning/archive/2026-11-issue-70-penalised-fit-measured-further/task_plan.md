@@ -75,7 +75,7 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
       Show that a short run with workers gives the same rows and log lines as a serial one.
 - [x] Add `pen` and `penboot` rows to `data-raw/runs_list.tsv` (logs under `recovery_run/`, csv
       columns as above), and run `data-raw/runs_collect-check.sh`.
-- [x] Short runs on m1 of both modes on two designs, to check the paths end to end.
+- [x] Short runs on the M1 Max of both modes on two designs, to check the paths end to end.
 
 ## Phase 3: review, then the logged runs on the M4 Max
 

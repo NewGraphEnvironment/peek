@@ -109,7 +109,7 @@ Every place it reaches, and what each showed:
   read. A run in a clean worktree of `7f61078` says "the working tree is as committed", the
   same md5 (`3e3f03c01b64f92d55893a4004066b46`), the same counts (27 quotes, 124 pages, 34
   numbers, 53 rows, 9 `differs`, 0 to change) and PASS; its log is kept at
-  `/private/tmp/claude-501/-Users-airvine-Projects-repo-peek/6088d69f-904e-49e3-985c-82bfd2f9f2c7/scratchpad/r3_alignment_check_clean_7f61078.txt`
+  `<scratchpad>/r3_alignment_check_clean_7f61078.txt`
   if the day's file should be the one the README calls evidence.
   - **Rule:** code-check.md "A shared working tree, and what generators leave in it"
 

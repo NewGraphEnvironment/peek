@@ -30,12 +30,12 @@ research verdict is `research/records.md`'s Wildlife Insights section.
   cause in deployments, places, dates, blanks, drops, merges, detections by deployment and
   taxon, or single-picture counts. Effort is 0.16 to 1.57 days under the report's whole dates
   where times are real, one second under on all 618 SIMDeer deployments.
-- The byte checks of review round 3 took SIMDeer BC's read from 43 s to 65 s on m4.
+- The byte checks of review round 3 took SIMDeer BC's read from 43 s to 65 s on the M4 Max.
 - Wrong turns kept: the example bundle first had no real-time deployment, because
   `as.POSIXct()` chose one format for a mixed vector (the article's guard caught it); three
   tests planted nothing their guard catches, found by unnoticed mutation rows; a guard called
   unreachable was reached by carriage-return line ends.
-- Mutation rows: 53 of 53 noticed. Whole suite: 482 tests, 17.5 minutes on m4.
+- Mutation rows: 53 of 53 noticed. Whole suite: 482 tests, 17.5 minutes on the M4 Max.
 
 ## Evidence
 

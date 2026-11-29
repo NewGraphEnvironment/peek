@@ -30,7 +30,7 @@ of Riley & Fausch (1992). Follow-up #52 reads the model against the two books.
   flagged; a p that falls by pass puts abundance 12.6% low, seen only by goodness of fit, which rejects
   0.115 of such surveys against 0.045 where the model holds.
 - **The logged runs side by side:** occupancy, multi-scale, removal and the samples run in separate
-  clones on m4 took 36 minutes, against about 52 one after another; occupancy's and multi-scale's rows
+  clones on the M4 Max took 36 minutes, against about 52 one after another; occupancy's and multi-scale's rows
   came back identical in every earlier column of all six CSVs.
 - **The mutation table:** 388 of 388 noticed at `22c0a06` in 3 hours 37 minutes, 316 of 328 tests red;
   two rows added for the two removal tests none reached, both noticed by id. Two earlier starts were

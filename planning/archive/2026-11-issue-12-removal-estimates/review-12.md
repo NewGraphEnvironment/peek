@@ -11,7 +11,7 @@ Findings as returned, with the session's verdicts after probing.
 - **Blocker 3, bundle test and recovery_tables.R assume states and a `stop` field.** To verify and fix in
   Phase 4/7 (states optional per model; removal scenarios `stop = FALSE`; `one_run(NULL)`).
 - **Ordering 1, the multi-scale samples bundle digests multiscale's sources and the bar.** Phase 8 gains the
-  `data-raw/multiscale_samples.R` run on m4.
+  `data-raw/multiscale_samples.R` run on the M4 Max.
 - **Ordering 2, mutation rows citing lines Phase 4 rewrites** (e.g. `recovery_bar`, `fit_checked`'s blanking
   line); removal rows naming `recovery-bundle` run after the logged run. Folded into Phase 4 and 7.
 - **Gap 1, alignment-check rows cite lines Phase 4 edits.** Folded into Phase 4.

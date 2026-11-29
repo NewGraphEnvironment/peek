@@ -94,7 +94,7 @@ or accept them. This pull request changes none of them.
   line holding two kinds counts in each; "commits holding it" counts commits. The run read the
   tree before three lines of a planning file holding home paths were removed; the tree's
   login count here is the run's 38 less those 3. A home path is counted when written from
-  `/Users/` or as the projects folder under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
+  the home directory's absolute prefix or as the projects folder under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
   GraphQL API: titles, bodies, comments, reviews and their comments, every earlier revision of
   each, and every renamed title. The script stops rather than count a list it could not read
   whole, and stops on a file in the tree it cannot read. Every Actions run's log is asked for, its latest

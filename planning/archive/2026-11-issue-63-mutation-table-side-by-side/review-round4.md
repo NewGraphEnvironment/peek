@@ -51,7 +51,7 @@ side, the row's own seconds; serial, the gap from the previous stamp (the first 
   runs slower beside three others than alone, on cores that are otherwise idle" and "since a
   row runs about 1.8 times slower beside three others". The 1.79 is put down entirely to
   running beside the other three rows. But `planning/active/findings.md` (Phase 4) records that
-  "Another session ran short R jobs on m4 meanwhile; the load average stayed 7 to 9" for the
+  "Another session ran short R jobs on the M4 Max meanwhile; the load average stayed 7 to 9" for the
   whole side-by-side run. The serial reference also ran with "another session's test suite
   [holding] one core for part of it", and its rows were a median 5% slower than #14's. So the
   machine was not otherwise idle, and the two runs did not have the same outside load. The

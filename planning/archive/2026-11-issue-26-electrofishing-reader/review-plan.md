@@ -45,16 +45,16 @@ Findings as returned, condensed; each verdict is after a probe by the session (b
 - The mutation runner refuses unexpected skips: run rows where knowledge is installed.
 
 ## (e) the ELKR comparison
-- Feasible on m4. peeking has 2,931 ELKR passes, the plan says 2,930: filter each side by its own
-  group. fdis_detect/overlay are peeking's: say how they are taken. Compare the four species
-  peeking used. Record the code table's sha. ELKR lacks sentinel catches and DV codes: log the
+- Feasible on the M4 Max. The first-user repo has 2,931 ELKR passes, the plan says 2,930: filter each side by its own
+  group. fdis_detect/overlay are the first-user repo's: say how they are taken. Compare the four species
+  the first-user repo used. Record the code table's sha. ELKR lacks sentinel catches and DV codes: log the
   province-wide read as the real-data check.
 
 ## (f) what a new export needs
 - Gap: vignettes/peek.Rmd:239-240 says peek has no reader for electrofishing records; line 248
   "does not build counts by pass" stale since #12.
 - CLAUDE.md says "no reader" in two places.
-- peeking is private: NEWS and help page must not name it.
+- the first-user repo is private: NEWS and help page must not name it.
 - Ordering: file the knowledge issue before anything cites it.
 - Gap: mutation rows for junk date, flag_no_utm, the taxa default, records_readers.
 - Acceptance: decision 5 text lacked flag_effort_sentinel, junk dates, flag_no_utm.
@@ -79,10 +79,10 @@ Probed by the session, 2026-11-25:
   kept, for weight; the floor dropped (nothing called changed after 0.4.3). The crate move is
   in findings and the report. CRAN's Additional_repositories is noted for #8, not done.
 - (e) the script filters each side by its own group and records the code table's sha; the
-  overlay is copied from peeking at 9f3efd3 into the comparison script, which only reproduces
-  peeking's reading and is not package code; the four species compared; the province-wide read
+  overlay is copied from the first-user repo at 9f3efd3 into the comparison script, which only reproduces
+  the first-user repo's reading and is not package code; the four species compared; the province-wide read
   is logged.
-- (f) Get started and CLAUDE.md corrected; NEWS will not name peeking; the knowledge issue is
+- (f) Get started and CLAUDE.md corrected; NEWS will not name the first-user repo; the knowledge issue is
   filed before NEWS and `research/records.md` cite it; four more mutation rows.
 
 Blockers raised: 1

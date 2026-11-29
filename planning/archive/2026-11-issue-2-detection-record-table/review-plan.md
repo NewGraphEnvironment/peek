@@ -1,7 +1,7 @@
 # Plan review (#2)
 
 A Plan subagent read `task_plan.md` at the baseline (`42d052f`) against the issue, the code
-and peeking's scripts, 2026-11-16. It ran nothing. Its findings, condensed, each with what
+and the first-user repo's scripts, 2026-11-16. It ran nothing. Its findings, condensed, each with what
 was done. It read the plan before `research/records.md` existed.
 
 | # | kind | finding | verdict | what was done |

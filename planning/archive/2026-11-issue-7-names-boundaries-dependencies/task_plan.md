@@ -1,6 +1,6 @@
 # Task: Function names, families and boundaries, and a survey of the packages peek could build on (#7)
 
-Nothing in peek says how functions are named or grouped, where peek stops and the rest of the ecosystem starts, or how candidate packages are chosen. NewGraphEnvironment/peeking#48 step 8 checked only four packages (knowledge, ngr, chef and fpr) against what peek might repeat. Two of those are on their way out under NewGraphEnvironment/soul#605: ngr is retiring and fpr is going back to fish passage only. #3 also says fits are "wrapped rather than rewritten", which decides the build-or-wrap question before anything has been measured.
+Nothing in peek says how functions are named or grouped, where peek stops and the rest of the ecosystem starts, or how candidate packages are chosen. The first-user repo's issue 48 step 8 checked only four packages (knowledge, ngr, chef and fpr) against what peek might repeat. Two of those are on their way out under soul's issue 605: ngr is retiring and fpr is going back to fish passage only. #3 also says fits are "wrapped rather than rewritten", which decides the build-or-wrap question before anything has been measured.
 
 ## Context
 
@@ -9,13 +9,13 @@ this issue: without it they would start in parallel and each pick its own names,
 of a "survey", and whichever model package its author knows. This issue fixes the naming scheme
 and the package boundary, and measures every candidate dependency against its alternatives
 (including writing our own) so each one is taken on evidence. It is the first worked example of
-soul#869. The issue has no comments.
+soul's issue 869. The issue has no comments.
 
 What exploration found:
 
 - Siblings put a noun stem straight after the prefix (`crt_schema_*`, `crt_receipt_*`,
   `frs_habitat_*`, `fl_valley_*`, `dft_rast_*`). No sibling uses `pk_`.
-- peeking's scripts hold the functions that will move: `wi_bundle_read.R`, `wi_checks.R`,
+- the first-user repo's scripts hold the functions that will move: `wi_bundle_read.R`, `wi_checks.R`,
   `wi_course_tables.R`, `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`,
   `pike_occupancy.R`, `wi_models.R`. They already call unmarked (11 uses), activity (7), rgbif (6),
   iNEXT (4), spOccupancy (3), plus Hmsc, vegan, lme4 and MuMIn, which the issue's candidate list
@@ -59,9 +59,9 @@ says so and the owner decides whether to have it.
 
 ## Phase 2: The boundary
 
-- [x] Walk every `kind: tool` row of soul's `ecosystem.yml` (origin/main) and soul#605's planned
+- [x] Walk every `kind: tool` row of soul's `ecosystem.yml` (origin/main) and soul's issue 605's planned
       packages (bag, chef, flick). For each, read its exports and the above-marker part of its
-      CLAUDE.md where one exists, and record whether peek would repeat anything. peeking#48 step 8
+      CLAUDE.md where one exists, and record whether peek would repeat anything. The first-user repo's issue 48 step 8
       checked four packages only.
 - [x] Write `research/boundary.md`: one row per tool with the verdict (no overlap, peek reads
       from it, peek hands to it), and the one-subject statement.
@@ -69,14 +69,14 @@ says so and the owner decides whether to have it.
   - in: files on disk (fetching is bag's, images and their metadata are flick's);
   - interface: one detection-record table, source-blind downstream, schema in crate;
   - out: tidy tables and fit objects carrying their diagnostics, never formatted tables, maps
-    or prose (chef, gq, logic#90);
+    or prose (chef, gq, another repo's report assembly);
   - covariates: read from link, fresh, wet, flooded, drift and knowledge, with each source's
     provenance.
 - [x] Update the "Scaffold only" line in CLAUDE.md's Repository Context to match.
 
-## Phase 2b: Where peeking's functions go (added by the plan review, G1)
+## Phase 2b: Where the first-user repo's functions go (added by the plan review, G1)
 
-- [x] Add a function-to-stem map to `research/boundary.md`: each group of peeking's functions
+- [x] Add a function-to-stem map to `research/boundary.md`: each group of the first-user repo's functions
       goes to a stem, out of peek, or to the owner as a question. No stem is added here.
 - [x] Say in CLAUDE.md that a documented topic outside the seven sections fails
       `check_pkgdown()` (Ac2), and that flick's schema in crate is planned (A3).
@@ -85,7 +85,7 @@ says so and the owner decides whether to have it.
 
 - [x] `data-raw/dependencies_candidates.csv`: one row per candidate with its role (reading,
       fitting, simulation, argument checks, our own) and source repo. Start from the issue's list.
-      Add Hmsc, vegan, lme4 and MuMIn (already used in peeking), and the alternatives a search per
+      Add Hmsc, vegan, lme4 and MuMIn (already used in the first-user repo), and the alternatives a search per
       role turns up (for example camtrapdp, FSA for removal, eDNA occupancy packages, rlang and
       checkmate beside chk). Every role also gets a "build our own" row.
 - [x] `data-raw/dependencies_measure.R`, one process looping over the CSV, writing
@@ -128,7 +128,7 @@ says so and the owner decides whether to have it.
       and is filed with peek#2 once the columns exist. Not filed here.
 - [x] Point peek#5 at the reading rows it shares with this survey, and peek#8 at the
       visibility column (review G4).
-- [x] Edit soul#605's peek rows (prefix `pk_`, schema home settled) and point soul#869 at
+- [x] Edit soul's issue 605's peek rows (prefix `pk_`, schema home settled) and point soul's issue 869 at
       `research/dependencies.md` as its worked example.
 - [x] Update peek#9's member table.
 
@@ -137,12 +137,12 @@ says so and the owner decides whether to have it.
 - [ ] The three function groups with no family (covariates, writing records out, tables made from
       a fit): the owner's call, asked in the final report and carried in #3, #4 and #5.
 - [ ] The crate issue for the detection-record schema: drafted, shown to the owner, filed with #2.
-- [x] flick's scaffold (owner, 2026-11-15: flick will exist soon, and soul#605 holds its
-      planning): written into soul#605's member table as three rows, the scaffold first.
+- [x] flick's scaffold (owner, 2026-11-15: flick will exist soon, and soul's issue 605 holds its
+      planning): written into soul's issue 605's member table as three rows, the scaffold first.
 - [ ] `data-raw/dependencies_candidates.csv` gains flick's repo once it exists, and the survey is
       measured again.
 - [ ] The CRAN check clause of the rule counts a one-day ERROR: change it to one that persists
-      (said in `research/dependencies.md` and soul#869).
+      (said in `research/dependencies.md` and soul's issue 869).
 
 - [ ] Any Poisson conversation the survey flags: the owner's call.
 - [ ] `crate` goes into `Imports` with the first function that reads the schema (peek#2), not

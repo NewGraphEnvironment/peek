@@ -6,7 +6,7 @@ Carries #62, #60 and #54 in one pull request. Branch `67-backlog-move-2-the-refe
 
 peek's bar for going public (#8, `research/public.md`) has a row no work has started: every method's references and each model article read against the statistics literature. #60 is that read. It reads every `.bib` that `data-raw/vignette_bib.R` writes, and that script leaves the files half rewritten when Crossref refuses a request (#62), so #62 lands first. The move ends by running the alignment check, whose log is named by date alone and overwrites main's on a branch (#54). #14's pull request (#72) merged on 2026-11-24, so all five articles are on main.
 
-What exploration measured (2026-11-24, m4):
+What exploration measured (2026-11-24, the M4 Max):
 
 - The five articles cite the literature on 34 lines, 19 distinct works. Function documentation under `R/` carries 13 `@references` blocks, 30 entries, 21 distinct DOIs, and the README about 6 more lines.
 - 16 of the 19 works are in the Zotero group library with a PDF (read-only query of `zotero.sqlite` by DOI). Morris et al. 2019, Kellner et al. 2023 and Taylor 2008 are not.

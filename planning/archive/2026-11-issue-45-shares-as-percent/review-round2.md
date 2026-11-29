@@ -40,4 +40,4 @@
   - **Rule:** code-check.md "A proxy is not the property" ("a sentence describing a figure is a claim about the criterion the figure only stands in for").
   - **Inside a round-1 fix?** no. The caption changed in round 1 only to name the line.
 
-/Users/airvine/Projects/repo/peek/planning/active/review-round2.md
+../peek/planning/active/review-round2.md

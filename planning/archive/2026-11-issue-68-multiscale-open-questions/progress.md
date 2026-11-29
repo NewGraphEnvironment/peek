@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue peek#68 from its parked PWF baseline. Repo ~/Projects/repo/peek, branch `68-backlog-move-3-multi-scale-occupancy-and`,
+Continue peek#68 from its parked PWF baseline. Repo ../peek, branch `68-backlog-move-3-multi-scale-occupancy-and`,
 parked 2026-11-25 by `/planning-init peek#68 park`, branched from origin/main at d13a138.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/peek && git fetch -q origin
+cd ../peek && git fetch -q origin
 git worktree list | grep -F '[68-backlog-move-3-multi-scale-occupancy-and]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../peek-68 68-backlog-move-3-multi-scale-occupancy-and and cd there
 git checkout 68-backlog-move-3-multi-scale-occupancy-and   # fails: the branch is not on origin
@@ -29,7 +29,7 @@ One exception: anything task_plan.md lists under its "## Open decisions" heading
 settled. Ask me each before the phase that needs it, move it to the decisions once I
 answer (when the last item moves out, delete the heading), and write a fork you meet
 yourself under that same heading.
-Where ~/Projects/repo/soul/skills/_shared/coordinator_lease.sh ledger holds a
+Where ../soul/skills/_shared/coordinator_lease.sh ledger holds a
 `decisions:peek#68` note, its newest one dated 2026-11-25 UTC or later holds my answers
 (a row's first column is epoch seconds: read it in UTC), joined by " | ": each is a
 decision's number, its first words and my option. Record each under the decisions and do
@@ -93,4 +93,4 @@ mandate; the merge stays with me.
 - The whole suite on a clone at `fea3b89`: 468 tests, 4,286 expectations, 0 failed, 0 errors, 1 skipped (the comparison with `goccu()` at 23 samples, skipped on `main` too), in 18 minutes.
 - The review's verdict: five rounds, ended on an enumeration (`review-verdict.md`).
 - Archived; the pull request follows. The merge is the owner's.
-- The pull request is #87. Review copy: https://claude.ai/artifact/Frx7QPmpLgVDLYcqhTvg5G (vignettes/multiscale.Rmd, login third@m4); it replaces https://claude.ai/artifact/PshhME71p16TgDR1BXu8to, recorded in #11's archive with no login named, which this login cannot read.
+- The pull request is #87. Review copy: https://claude.ai/artifact/Frx7QPmpLgVDLYcqhTvg5G (vignettes/multiscale.Rmd, login third); it replaces https://claude.ai/artifact/PshhME71p16TgDR1BXu8to, recorded in #11's archive with no login named, which this login cannot read.

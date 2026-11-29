@@ -198,7 +198,7 @@ reach. The first three were planted or measured; the last three are sentences.
   - **Rule:** code-check.md "Documentation Staleness"
 
 - **[severity: fragile]** `R/recovery-multiscale.R:10-11` — "That describes the eDNA surveys
-  peeking fits." The sentence closes the list whose one number this branch changed, from 0.8
+  the first-user repo fits." The sentence closes the list whose one number this branch changed, from 0.8
   to 0.96, and was left as it stood. Nothing in this repository holds it, and no file of the
   branch says it was read again at the new floor. By the grid's own numbers the floor now asks
   a survey of two samples a site for a theta of 0.855 or more, and one of three for 0.703 or

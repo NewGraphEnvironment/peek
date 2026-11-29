@@ -20,7 +20,7 @@
   loop ended on an enumeration, not a quiet round: `data-raw/dependencies_rule_mutate.py`, 89 of
   89 restored defects noticed; the forced-failure check, 12 of 12 reads accounted for. Five
   reviewer agents in all, counting the plan review.
-- Phase 5 done: bodies of #2, #3, #4, #5, #8, #9, soul#605 and soul#869 edited, each re-read
+- Phase 5 done: bodies of #2, #3, #4, #5, #8, #9, soul's issue 605 and soul's issue 869 edited, each re-read
   after. The crate issue is drafted and not filed.
 - `devtools::check()`: 0 errors, 0 warnings, 1 note ("No news entries found" in `NEWS.md`, which
   is main's empty development section; the branch does not touch it).

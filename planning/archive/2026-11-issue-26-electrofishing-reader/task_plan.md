@@ -1,11 +1,11 @@
 # Task: Read electrofishing passes into detection records (#26)
 
-peeking's `fdis_passes.R` builds one row per pass and one per pass and species from the provincial export, taking knowledge's kept visits and species-code table. knowledge reads the same export and sums catch and effort over a visit's passes, so its published tables cannot feed a removal estimate (measured on knowledge 0.4.42, `research/boundary.md`, question 1).
+The first-user repo's `fdis_passes.R` builds one row per pass and one per pass and species from the provincial export, taking knowledge's kept visits and species-code table. knowledge reads the same export and sums catch and effort over a visit's passes, so its published tables cannot feed a removal estimate (measured on knowledge 0.4.42, `research/boundary.md`, question 1).
 
 ## Context
 
 Electrofishing passes are the data the removal model (#12) was built for, and the
-repeats occupancy can use. Today only peeking's `fdis_passes.R` builds them, from the raw
+repeats occupancy can use. Today only the first-user repo's `fdis_passes.R` builds them, from the raw
 provincial export. knowledge now publishes the per-pass tables (knowledge 0.4.46,
 `knw_fdis_passes()`, written by its `0240` as `fdis_passes.csv` and `fdis_pass_catch.csv`).
 So peek gets one reader, `pk_records_fdis()`. It turns knowledge's files on disk into the
@@ -14,15 +14,15 @@ output runs through `pk_history_build(visit = "replicate", count = TRUE)` into `
 
 What exploration found, and why the plan is shaped as it is:
 
-- knowledge's files are on **m1 only** (61,388 passes, 73,567 pass × code catch rows,
-  build of 2026-11-19); m4's knowledge build predates the passes. peeking's `passes.parquet`
+- knowledge's files are on **the M1 Max only** (61,388 passes, 73,567 pass × code catch rows,
+  build of 2026-11-19); the M4 Max's knowledge build predates the passes. The first-user repo's `passes.parquet`
   holds the same 61,388 passes.
 - `pass_status` already carries the visit's unknown catch: all 394 passes of the 367 visits
-  whose `catch_status` is `unknown` are `no_record`. So peeking's fourth status, `unknown`, needs
+  whose `catch_status` is `unknown` are `no_record`. So the first-user repo's fourth status, `unknown`, needs
   no rule of its own.
 - 1,037 kept visits have no UTM point, and 2,630 passes have no fishing time.
 - knowledge's code table (`data/fdis_species_codes.csv`) is not in the installed package
-  (`^data$` is in its `.Rbuildignore`), so the caller passes it as a file, as peeking fetches it.
+  (`^data$` is in its `.Rbuildignore`), so the caller passes it as a file, as the first-user repo fetches it.
 - **A new file under `R/` must be named in `recovery_sources_none`, and that list lives in
   `R/recovery.R`, which is in all five models' code digests.** One line there invalidates all
   five recovery bundles and costs every logged run. The plan keeps `R/recovery.R`'s code
@@ -45,7 +45,7 @@ Owner, 2026-11-24, at this gate:
    `research/boundary.md`'s row says so.
 2. **The EB/MW blocking overlay goes to knowledge's code table.** peek reads whatever code table
    it is given and holds no fish rules. A knowledge issue is filed (draft below). Until it
-   lands, a pass that caught only SP, AF, WF, TR or SLV says EB/MW absent where peeking said
+   lands, a pass that caught only SP, AF, WF, TR or SLV says EB/MW absent where the first-user repo said
    unknown; the help page says so, and the comparison shows it.
 
 Mechanism, decided here (one line of why each):
@@ -90,17 +90,17 @@ Mechanism, decided here (one line of why each):
    `R/recovery.R`'s comment is updated to name both, and a comment does not move the digest
    (parse/deparse drops comments). The reader's helpers stay in its own file; nothing in a
    model's sources is edited.
-7. **The comparison runs on m4 from a copy of m1's files:** the three knowledge CSVs, with sha256
-   recorded at both ends in the log, plus peeking's ELKR parquet already on m4. This avoids an
+7. **The comparison runs on the M4 Max from a copy of the M1 Max's files:** the three knowledge CSVs, with sha256
+   recorded at both ends in the log, plus the first-user repo's ELKR parquet already on the M4 Max. This avoids an
    ssh-driven run.
 8. **Mutation rows run by id**, not the whole table. The reader touches no recovery source and no
    bundle, and the whole table is 211 minutes.
 
 Machine change (approval of this plan approves it):
 
-| package | m4 | m1 | how | undo |
+| package | the M4 Max | the M1 Max | how | undo |
 |---|---|---|---|---|
-| knowledge | 0.4.41 → 0.4.50 | 0.4.40 → 0.4.50 | `pak::pak("NewGraphEnvironment/knowledge")` | `pak::pak("NewGraphEnvironment/knowledge@v0.4.41")` (m1 `@v0.4.40`) |
+| knowledge | 0.4.41 → 0.4.50 | 0.4.40 → 0.4.50 | `pak::pak("NewGraphEnvironment/knowledge")` | `pak::pak("NewGraphEnvironment/knowledge@v0.4.41")` (the M1 Max `@v0.4.40`) |
 
 No other repo pins a knowledge floor that this moves. Nothing is staged beside it to remove
 afterwards.
@@ -160,21 +160,21 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 
 ## Phase 3: The `NA` rows through knowledge
 
-- [x] Machine change: knowledge upgraded on m4 and m1 (table above).
-- [x] `knw_fdis_species()` per pass (KEY as its unit, empty `fish` and `breaks`, as peeking's
+- [x] Machine change: knowledge upgraded on the M4 Max and the M1 Max (table above).
+- [x] `knw_fdis_species()` per pass (KEY as its unit, empty `fish` and `breaks`, as the first-user repo's
   `fdis_detect()` does); a `blocked` status with no catch row of that taxon becomes an `NA` row.
 - [x] Tests: CT hides WCT; AF hides BT and the others it names; a `char` code hides BT; DV
   without pooling is a BT absence; a taxon caught on a pass is never also `NA` there; a
   `no_record` pass gets no per-taxon rows beside its no-taxon `NA`.
 
-## Phase 4: Against peeking's passes on the Elk River group
+## Phase 4: Against the first-user repo's passes on the Elk River group
 
-- [x] Copy m1's three knowledge CSVs to a scratch directory on m4, with sha256 recorded at both ends.
+- [x] Copy the M1 Max's three knowledge CSVs to a scratch directory on the M4 Max, with sha256 recorded at both ends.
 - [x] `data-raw/records_fdis_compare.R`: reads the copy with the reader, once with knowledge's
-  code table and once with peeking's overlay applied to it. Over ELKR (2,930 passes) it compares
-  against peeking's `passes.parquet` and `pass_catch.parquet`: units, pass status as no-taxon
+  code table and once with the first-user repo's overlay applied to it. Over ELKR (2,930 passes) it compares
+  against the first-user repo's `passes.parquet` and `pass_catch.parquet`: units, pass status as no-taxon
   rows, counts by KEY and code, and `NA` rows against `fdis_detect()`'s blocked statuses
-  (computed in the script from peeking's pass_catch). It names and counts every difference by
+  (computed in the script from the first-user repo's pass_catch). It names and counts every difference by
   cause. Log: `data-raw/logs/records_fdis_compare/<date>_i26_records_fdis_compare_elkr.txt`,
   with the logs directory's README.
 - [x] Every difference explained in `findings.md`, then in `research/records.md`'s
@@ -201,12 +201,12 @@ knowledge issue to file (knowledge is public, so the draft names no private repo
 - [x] File the knowledge issue (draft above): filed in knowledge's tracker, 2026-11-25.
 - [x] Alignment check run (`data-raw/bayesian_alignment_check.R`), since its rows cite `R/` and
   the recovery tests.
-- [x] Suite timed (18 min 8 s on m4, 452 tests, 0 failed); CI's run checked to show the reader's tests ran, not skipped (decision 4): R-CMD-check run 45530554217 passed in 45 min with knowledge 0.4.50 installed from Remotes, 16 skips (the goccu() case and 15 that need a source tree), none in the reader's file.
+- [x] Suite timed (18 min 8 s on the M4 Max, 452 tests, 0 failed); CI's run checked to show the reader's tests ran, not skipped (decision 4): R-CMD-check run 45530554217 passed in 45 min with knowledge 0.4.50 installed from Remotes, 16 skips (the goccu() case and 15 that need a source tree), none in the reader's file.
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] peeking can drop `fdis_passes.R` for the reader once peek is installable there: report it
-  for peeking's own backlog, with no issue filed from here.
+- [ ] the first-user repo can drop `fdis_passes.R` for the reader once peek is installable there: report it
+  for the first-user repo's own backlog, with no issue filed from here.
 
 ## Validation
 

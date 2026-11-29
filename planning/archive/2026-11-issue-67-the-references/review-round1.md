@@ -1,6 +1,6 @@
 # Code-check round 1 (#67)
 
-Reviewed `git diff 4d14dbb...HEAD` at `56e2580`, on m4. Probes were run in a clone under the
+Reviewed `git diff 4d14dbb...HEAD` at `56e2580`, on the M4 Max. Probes were run in a clone under the
 session scratchpad (`r1/peek`), never in the checkout. The PDFs under `~/Zotero/storage` and
 pdftotext 26.08.0 were on this machine, so the references check and the page reader were run.
 

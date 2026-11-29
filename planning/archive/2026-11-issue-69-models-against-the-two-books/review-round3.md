@@ -303,4 +303,4 @@ narrower than it says in two ways: one file it names is not read, and a sentence
 of its list is outside it. Reading what the set leaves out found two sentences (findings 2
 and 5) and no other.
 
-/Users/airvine/Projects/repo/peek-23/planning/active/review-round3.md
+../peek-23/planning/active/review-round3.md

@@ -3,7 +3,7 @@
 Each dataset here reaches its detection histories by its own path: `wi_bundle_read.R`,
 `wi_checks.R` and `wi_course_tables.R` for Wildlife Insights bundles, then the course's
 chapter 12 through `course_run.R`; `fdis_passes.R` for electrofishing; separate readers in
-`goby_occupancy.R` and `pike_occupancy.R` for eDNA. NewGraphEnvironment/peeking#43 replaces
+`goby_occupancy.R` and `pike_occupancy.R` for eDNA. The first-user repo's issue 43 replaces
 the course step with our own, and the rename issue puts that pipeline in the new `peek`
 package.
 
@@ -12,7 +12,7 @@ package.
 peek#2 asks for one checked table of detection records and, from it, independent events,
 effort and detection histories, for cameras, electrofishing and eDNA. As written it holds
 five deliverables: the table, readers for four kinds of source, about 30 data checks, the
-pipeline after the read, and a comparison on four datasets. The sources in peeking are
+pipeline after the read, and a comparison on four datasets. The sources in the first-user repo are
 about 2,000 lines. CLAUDE.md ("Size a plan to one reviewable pull request") names this
 issue as the next one to split, so the split is the plan.
 
@@ -60,7 +60,7 @@ The columns are written once, in `R/records-columns.R` (name, type, required, me
 the check, the docs, the research file and the article read them. They move to crate in
 their own issue (below), which is when `crate` joins `Imports`.
 
-Rules carried from peeking, each with a test shown red:
+Rules carried from the first-user repo, each with a test shown red:
 - events sort by site, taxon and time and take the gap since the previous detection
   (`course_run.R` header: sorting by deployment only merged 5,027 events into 852);
 - day and week labels for effort and for detections both use UTC (the same header: 258
@@ -71,7 +71,7 @@ Rules carried from peeking, each with a test shown red:
 ## Phase 1: Fix the columns on paper
 - [x] Write `research/records.md`: the columns, what a row is, and one mapping table per
       source (Wildlife Insights bundle, electrofishing passes, goby eDNA, pike eDNA, weir
-      video counts), each source column to its table column, read from peeking's scripts
+      video counts), each source column to its table column, read from the first-user repo's scripts
 - [x] List what each source cannot express in the columns; none means the columns stand,
       any means one question to the owner (decision 2)
 - [x] Add the file to `research/README.md`; mark questions 1 and 2 settled in
@@ -132,7 +132,7 @@ Rules carried from peeking, each with a test shown red:
 1. **Read Wildlife Insights bundles into detection records, with their checks.** From
    `wi_bundle_read.R`, `wi_checks.R`, the fixes file and the unit rules in
    `wi_course_tables.R`. No network: the country and protected-area lookups stay out.
-   Compared on Volcán Barva and SIMDeer BC; the bundles are not on m1.
+   Compared on Volcán Barva and SIMDeer BC; the bundles are not on the M1 Max.
 2. **Read electrofishing passes into detection records.** Waits on knowledge's per-pass
    tables. Carries the per-species unknown (`fdis_detect`). Compared on Elk River.
    `fdis_catch_per_length` (no family) is decided at its gate.

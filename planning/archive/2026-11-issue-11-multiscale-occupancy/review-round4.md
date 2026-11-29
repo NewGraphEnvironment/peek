@@ -196,7 +196,7 @@ M1 (one value in two forms) reaches this diff in six places, listed there too. A
 |---|---|---|---|
 | 1 | decided at the gate, owner, 2026-11-18: own likelihood, `goccu()` the oracle, the argument and table names, the review its own issue | `task_plan.md`, "Decided at the gate" | yes |
 | 2 | `goccu()` 1.5.2 sums over 2^samples patterns | read here: its body builds `expand.grid(rep(list(c(0, 1)), ...))` | yes |
-| 3 | began as `gocc_fit()` in peeking's `goby_occupancy.R`, at `9f3efd3` | the commit and the function exist (GitHub API) | yes |
+| 3 | began as `gocc_fit()` in the first-user repo's `goby_occupancy.R`, at `9f3efd3` | the commit and the function exist (GitHub API) | yes |
 | 4 | the development version has the product form; no release did on 2026-11-18 | CRAN's DESCRIPTION is 1.5.2 today; upstream `main` is 1.5.2.9001 (its `goccu()` not read here) | yes |
 | 5 | the reviewers' full enumeration, and the gradient to `numDeriv` (2e-9) | `review-round1.md:113-116`, `review-round2.md:131-134` | yes, as recorded; not re-run |
 | 6 | their reports are in #11's archive | they are in `planning/active/` until the archive step | holds once archived |

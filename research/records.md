@@ -1,7 +1,7 @@
 # The detection-record table: its columns, and how each source fills them
 
 **Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25) · **Issues:** #2, #26, #25 · **Produced
-by:** the reading scripts in peeking at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
+by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
 `pk_records_fdis()` and `data-raw/records_fdis_compare.R` (log
@@ -143,15 +143,15 @@ species knowledge models. A width recorded as 0 is kept as 0, with an area of 0,
 keeps it. The files carry no fish lengths: catch is a count by species and pass, so capture
 that differs with a fish's size cannot be read from them (2026-11-28).
 
-Against peeking's own pass tables on the Elk River group (2,930 passes), the reader agrees on
+Against the first-user repo's own pass tables on the Elk River group (2,930 passes), the reader agrees on
 every pass's replicate, site, date, fishing time and length, on every pass's status, on every
 catch by pass and code, and on every row it writes for WCT, BT, EB and MW where a code hid them,
-once peeking's overlay for EB and MW is applied to the code table. Four differences have
+once the first-user repo's overlay for EB and MW is applied to the code table. Four differences have
 causes: one visit knowledge's newer placement leaves outside the group (its one pass and catch
-are peeking's alone in that cut); 143 areas one unit apart in their last binary digit, where R's own reading of knowledge's
+are the first-user repo's alone in that cut); 143 areas one unit apart in their last binary digit, where R's own reading of knowledge's
 17-digit text lands one unit off (it does on 1,323 of the province's 52,672 areas); two passes
-peeking calls `unknown` where the reader writes no record, which says the same; and, without
-the overlay, 15 rows for EB and MW that peeking writes and the reader does not (owner,
+The first-user repo calls `unknown` where the reader writes no record, which says the same; and, without
+the overlay, 15 rows for EB and MW that the first-user repo writes and the reader does not (owner,
 2026-11-24: that rule goes to knowledge's code table). The whole province reads with no
 refusal: 61,388 passes in 51,587 visits at 41,691 sites.
 

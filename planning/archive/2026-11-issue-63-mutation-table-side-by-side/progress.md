@@ -12,7 +12,7 @@
 
 - Phase 1, the side-by-side driver: `f8b0f16`, with the plan review's fixes `8402612`
 - Phase 3, the comparison script: `f34fede`
-- Phase 2, chosen rows three ways on m1 (a first attempt at nine rows outrun by a loaded m1,
+- Phase 2, chosen rows three ways on the M1 Max (a first attempt at nine rows outrun by a loaded M1 Max,
   stopped, and used to show the interrupt guard), then twelve fast rows: SAME three ways, and a
   killed row read as stopped: `fabd08e`
 

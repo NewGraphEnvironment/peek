@@ -15,12 +15,12 @@ The body as filed, read 2026-11-15 before the plan gate. Phase 0 narrows it to o
 - **The models:**
   - single-season occupancy, with passes or cameras as visits;
   - multi-scale occupancy for eDNA (sample and PCR);
-  - removal estimates for electrofishing passes (NewGraphEnvironment/peeking#6);
+  - removal estimates for electrofishing passes (the first-user repo's issue 6);
   - activity overlap;
   - richness and coverage.
 
   #7's survey gives each model a provisional choice (`research/dependencies.md`), and this issue's recovery test confirms or replaces it:
-  - occupancy and multi-scale occupancy: **unmarked, wrapped** (`occu()`, `goccu()`), with spOccupancy second if a spatial or multi-species model is needed. peeking's `goccu_check.R` holds a product form of the multi-scale likelihood that matches `goccu()` to 1e-10, as our own alternative where many primary periods make `goccu()` slow;
+  - occupancy and multi-scale occupancy: **unmarked, wrapped** (`occu()`, `goccu()`), with spOccupancy second if a spatial or multi-species model is needed. The first-user repo's `goccu_check.R` holds a product form of the multi-scale likelihood that matches `goccu()` to 1e-10, as our own alternative where many primary periods make `goccu()` slow;
   - removal: **our own**, tested against `FSA::removal()` and `unmarked::multinomPois()`;
   - activity overlap: **our own**, tested against overlap and activity. activity is unmaintained by the survey's rule, and overlap was last published in January 2024 with no repository to measure;
   - richness and coverage: **iNEXT, wrapped**. It has 2 test files, so the simulation here is the test it does not carry.
@@ -34,9 +34,9 @@ The body as filed, read 2026-11-15 before the plan gate. Phase 0 narrows it to o
 
 **To decide at this issue's plan gate:** tables made from a fit (estimates, intervals, predictions) have no family. They can be methods on the fit object, which need no name, or functions under a new stem (`research/boundary.md`, question 5).
 
-Works on simulated data, so it does not wait on #2. Was waiting on #7; its decisions are above and land with its pull request. Filed in peeking as NewGraphEnvironment/peeking#45; transferred here in #1.
+Works on simulated data, so it does not wait on #2. Was waiting on #7; its decisions are above and land with its pull request. Filed in the first-user repo as the first-user repo's issue 45; transferred here in #1.
 
-Relates to NewGraphEnvironment/peeking#43, NewGraphEnvironment/peeking#6, NewGraphEnvironment/peeking#48
+Relates to the first-user repo's issue 43, the first-user repo's issue 6, the first-user repo's issue 48
 
 
 ## Plan review (2026-11-15)

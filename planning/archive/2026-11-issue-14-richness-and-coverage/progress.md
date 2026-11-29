@@ -156,7 +156,7 @@
   shown by hand for richness only; overlap's outputs were not re-run through it.
 - **CI time:** the live richness file adds 78 s on the M1 Max; `R-CMD-check` took 35 to 58
   minutes of a 90-minute limit before this branch. Read `devtools::check()`'s time here.
-- **Owed after the merge, each drafted and shown first:** (1) an issue in peeking moving
+- **Owed after the merge, each drafted and shown first:** (1) an issue in the first-user repo moving
   `wi_models.R` and the fish-detection course file from `iNEXT::iNEXT()` to
   `pk_fit_richness()`: its units are site-years or site-seasons (repeat visits, taken as
   independent), its sets have 565 and 1,255 units (the first just under the floor of 600),
@@ -215,4 +215,4 @@
   found a defect inside the previous fix (the definition paraphrased as asking for pooled
   visits). Ended on an enumeration (`review-enumeration-2.md`). Agents in this task: 13.
 - Round 12, after the owner saw no reasons in the checks table: a column of the fit's own notes, in this article and the overlap article; ended on an enumeration. Pushed with `[skip ci]`: R CMD check passed at `847a88d`, and the change is two articles rendered here from an install of the branch; main runs the full check after the merge. Agents in this task: 14.
-- Review copy: https://claude.ai/artifact/XMr5gU5uz44wXNrUgh2udu (vignettes/richness.Rmd, login second@m1)
+- Review copy: https://claude.ai/artifact/XMr5gU5uz44wXNrUgh2udu (vignettes/richness.Rmd, login second)

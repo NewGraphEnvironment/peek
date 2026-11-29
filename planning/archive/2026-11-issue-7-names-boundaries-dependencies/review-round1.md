@@ -152,7 +152,7 @@ re-run. Each finding says how it was checked.
   repo read, every visibility `public`, no repo measured twice.
 - `research/boundary.md`: 29 `kind: tool` rows in soul's `ecosystem.yml` today, every status
   matches, all 20 export counts match each tool's `NAMESPACE`, every function named exists, and
-  peeking's `main` is at `9f3efd3` with every script named present. The function-to-family map
+  the first-user repo's `main` is at `9f3efd3` with every script named present. The function-to-family map
   was not checked function by function.
 - The other counts in `research/dependencies.md` (3 + 2 disqualified verdicts, 13 in the
   model-builder family, 26 of 110 repos on 2026-10-13, 13 candidate repos on 2026-10-12, the

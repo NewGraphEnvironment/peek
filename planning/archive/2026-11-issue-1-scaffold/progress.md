@@ -4,7 +4,7 @@
 
 - Plan-mode exploration — phases approved by user
 - The repo had no commits: root commit 28a042f (planning/ structure) pushed to `main` first
-- Filed NewGraphEnvironment/soul#867 on the "Protect main" convention; peek gets no ruleset for now
+- Filed soul's issue 867 on the "Protect main" convention; peek gets no ruleset for now
 - Created branch `1-scaffold-peek-to-nge-package-conventions` off origin/main
 - Scaffolded PWF baseline from issue #1 with approved phases
 - Next: start Phase 1
@@ -22,16 +22,16 @@
 - Phase 4: `.claude/visibility` = internal (tracked: the global gitignore re-includes it);
   `/claude-md-init` from soul origin/main@b4f3852 (17 conventions, internal ones included); the
   no-upstream rule now lives above the marker, and the memory file and its index line are deleted
-- Phase 5: soul row in worktree `soul-peek-ecosystem` (branch `peek-ecosystem-row`); registry check OK (0 problems); NewGraphEnvironment/soul#868
-- Phase 6: peeking#44–#47 transferred → peek#2–#5
-  - GitHub rewrote most qualified references itself on transfer (peek#1, peeking#43, #48 and the
-    transferred bodies), but not `NewGraphEnvironment/peeking#44` in peek#3 nor the bare `(#44)`–`(#47)`
-    in peeking#48; both patched by hand, after checking each body was unchanged since it was read
+- Phase 5: soul row in worktree `soul-peek-ecosystem` (branch `peek-ecosystem-row`); registry check OK (0 problems); soul's issue 868
+- Phase 6: the first-user repo's issue 44–#47 transferred → peek#2–#5
+  - GitHub rewrote most qualified references itself on transfer (peek#1, the first-user repo's issue 43, #48 and the
+    transferred bodies), but not `the first-user repo's issue 44` in peek#3 nor the bare `(#44)`–`(#47)`
+    in the first-user repo's issue 48; both patched by hand, after checking each body was unchanged since it was read
   - each transferred body's "transfers to the package repo once it exists" now reads "Filed in
-    peeking as NewGraphEnvironment/peeking#4N; transferred here in #1"
-  - peeking `CLAUDE.md` repointed to peek#2–#5 (peeking 9f3efd3, from a worktree, pushed to main)
-  - re-search: no `peeking#4[4-7]` in peek/peeking issue bodies (outside the provenance lines),
-    comments, or tracked files of peek, peeking, soul, logic, knowledge (planning/ excluded)
+    the first-user repo as the first-user repo's issue 4N; transferred here in #1"
+  - the first-user repo `CLAUDE.md` repointed to peek#2–#5 (the first-user repo 9f3efd3, from a worktree, pushed to main)
+  - re-search: no `the first-user repo's issue 4[4-7]` in peek/the first-user repo issue bodies (outside the provenance lines),
+    comments, or tracked files of peek, the first-user repo, soul, logic, knowledge (planning/ excluded)
 - Code-check round 1 (branch): Clean. Reviewer noted that pkgdown 2.2.0's `init_site()` sends
   `man/figures/logo.png` to realfavicongenerator.net on any local build without favicons (it skips
   on CI); the local scratchpad site build in Phase 2 did that once. `pkgdown/favicon/` from that

@@ -64,7 +64,7 @@ Four blockers, all in Phases 2-3: the standard designs have no numbers, plain `o
 - An exported `pk_diag_convergence(fit)` has no code or Hessian to read.
 
 **G2. L119-121: "estimates on the probability scale" is undefined for a covariate fit, and for three of the five models.**
-- peeking's `ci()` is explicitly for intercept-only or means parameterisations; `plogis()` of a slope means nothing.
+- the first-user repo's `ci()` is explicitly for intercept-only or means parameterisations; `plogis()` of a slope means nothing.
 - Removal's abundance, overlap's coefficient with a bootstrap interval, and iNEXT's richness have no logit and no `vcov`.
 - "The Wald interval written once" therefore serves two models, yet the drafts call this object the pattern (L251).
 
@@ -90,7 +90,7 @@ Four blockers, all in Phases 2-3: the standard designs have no numbers, plain `o
 
 **G6. L149-151: no design carries a site-by-visit covariate.**
 - Every camera fit in `wi_models.R` is `p ~ log(effort)` with NA where there is no effort, and psi with five or more terms.
-- One covariate on psi is not "what peeking runs".
+- One covariate on psi is not "what the first-user repo runs".
 
 **G7. L152: "20 sites" has no stated expectation and no diagnostic that could flag it.**
 - Checked: it passes at p .5 (+0.005) and misses at p .3 (+0.038).
@@ -123,7 +123,7 @@ Four blockers, all in Phases 2-3: the standard designs have no numbers, plain `o
 **A2. L154-155, p falling by pass: the direction is high, but only a steep fall shows.**
 - Derived and checked: p .6/.4/.2 gives +0.041; p .5/.4/.3 gives +0.011, inside the bar.
 - `p ~ visit` meeting the bar is the generating model refitted.
-- It does not answer peeking#6: depletion makes passes dependent within a site and ties p to abundance, and the simulation has neither.
+- It does not answer the first-user repo's issue 6: depletion makes passes dependent within a site and ties p to abundance, and the simulation has neither.
 
 **A3. L152, low p: the overall bias and the bias "among the rest" have opposite signs (checked, table above).**
 - Coverage passes 90% only because 45-62% of intervals span nearly 0 to 1.
@@ -209,8 +209,8 @@ Four blockers, all in Phases 2-3: the standard designs have no numbers, plain `o
 - The `diag` row for `mcmc_check` and `occ_ppc` in the function map gets no "declined" note.
 
 ### Critical Files for Implementation
-- /Users/airvine/Projects/repo/peek/planning/active/task_plan.md
-- /Users/airvine/Projects/repo/peek/planning/active/findings.md
-- /Users/airvine/Projects/repo/peek/research/boundary.md
-- /Users/airvine/Projects/repo/peek/_pkgdown.yml
-- /Users/airvine/Projects/repo/peek/.github/workflows/pkgdown.yaml
+- ../peek/planning/active/task_plan.md
+- ../peek/planning/active/findings.md
+- ../peek/research/boundary.md
+- ../peek/_pkgdown.yml
+- ../peek/.github/workflows/pkgdown.yaml

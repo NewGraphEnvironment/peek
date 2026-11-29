@@ -6,7 +6,7 @@
 
 ## Problem
 
-peeking calls `iNEXT::iNEXT()` on incidence frequencies (`wi_models.R`). Nothing shows what it returns on a community like ours when many species are rare.
+The first-user repo calls `iNEXT::iNEXT()` on incidence frequencies (`wi_models.R`). Nothing shows what it returns on a community like ours when many species are rare.
 
 ## Proposed Solution
 
@@ -30,7 +30,7 @@ Like #13 it has no likelihood, so the same parts of the fit are empty, and its i
 ## To settle at this issue's gate
 
 - **Which iNEXT function is wrapped:** `iNEXT::iNEXT()` bootstraps on every call, which 1,000 live fits cannot afford; a closed-form estimator with an analytic interval is the alternative.
-- **Detection spread in the standard designs:** taken from the species lists of peeking's camera sets, as numbers, with the rule for which designs are standard written before any result.
+- **Detection spread in the standard designs:** taken from the species lists of the first-user repo's camera sets, as numbers, with the rule for which designs are standard written before any result.
 
 ## Decisions
 
@@ -86,7 +86,7 @@ and `round(, 3)` on everything but the observed count. `Chat.Sam` is the coverag
 iNEXT 3.0.2 is installed on both Macs; vegan too (2.7.6 here, 2.7.2 on the M4 Max); SpadeR on
 neither.
 
-**The two camera sets**, from peeking's saved model outputs on the M4 Max (numbers only,
+**The two camera sets**, from the first-user repo's saved model outputs on the M4 Max (numbers only,
 decision 18):
 
 | | units | incidences | observed | seen once, twice | sample coverage | iNEXT's estimate |

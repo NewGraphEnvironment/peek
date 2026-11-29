@@ -224,4 +224,4 @@ the other reviewer's.
   from `908292c`, 3,508 at HEAD. The first is three under by this count and the others agree,
   so the three were not counted one way. Too small to matter; the method is not written down.
 
-/Users/airvine/Projects/repo/peek-23/planning/active/review-round2b.md
+../peek-23/planning/active/review-round2b.md

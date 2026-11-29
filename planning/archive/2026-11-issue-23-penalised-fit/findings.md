@@ -18,7 +18,7 @@ What it would cost if it were ever adopted, so the measurement is read with it: 
 
 ## Run beside other issues
 
-Started 2026-11-16 on m1, in the worktree `~/Projects/repo/peek-23`, beside #19 (m4), #22 (m4), #2 (m1): one session and one worktree each, all cut from `main` after #18 merged. The pull requests share `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `_pkgdown.yml`, `DESCRIPTION` and `NEWS.md`, so before this issue's pull request is opened:
+Started 2026-11-16 on the M1 Max, in the worktree `../peek-23`, beside #19 (the M4 Max), #22 (the M4 Max), #2 (the M1 Max): one session and one worktree each, all cut from `main` after #18 merged. The pull requests share `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `_pkgdown.yml`, `DESCRIPTION` and `NEWS.md`, so before this issue's pull request is opened:
 
 - `git fetch origin && git merge origin/main` (a merge, not a rebase), keeping both sides' rows in the shared files.
 - If `main` changed a file listed in `recovery_sources` (`R/recovery.R`), re-run `data-raw/recovery_run.R` and the mutation table `data-raw/recovery_mutate.R` after the merge (the table took 48 minutes on 2026-11-16).

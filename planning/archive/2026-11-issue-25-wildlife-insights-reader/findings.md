@@ -6,7 +6,7 @@
 
 ## Problem
 
-peeking reads a Wildlife Insights bundle with `wi_bundle_read.R` (329 lines), checks it with `wi_checks.R` (443 lines, about 30 checks), applies hand corrections from `wi_fixes.csv`, and builds its sampling units in `wi_course_tables.R`. None of it is a tested function in peek, and its output is the four tables the course's chapter reads, not the detection-record table (#2, `research/records.md`).
+The first-user repo reads a Wildlife Insights bundle with `wi_bundle_read.R` (329 lines), checks it with `wi_checks.R` (443 lines, about 30 checks), applies hand corrections from `wi_fixes.csv`, and builds its sampling units in `wi_course_tables.R`. None of it is a tested function in peek, and its output is the four tables the course's chapter reads, not the detection-record table (#2, `research/records.md`).
 
 ## Proposed Solution
 
@@ -27,7 +27,7 @@ To decide at this issue's gate:
 2. **Season units.** `wi_course_tables.R` cuts a deployment into summer and winter pieces for one dataset. Either the reader takes a rule for the unit, or `pk_history_build()` gains a way to name the rows.
 3. **A short first or last visit.** `pk_history_build(visit = 7)` makes a visit of any period a camera was out for part of. Whether a minimum share of the period is an argument.
 4. **A detection outside its deployment's dates.** `pk_records_check()` refuses it; the reader drops and reports, or the fixes file corrects the dates.
-5. **What a failed check is.** peeking's checks have four verdicts (pass, found, info, stop). In peek a failed diagnostic is a row, never an error; say which of these stop the read and which are returned as a table.
+5. **What a failed check is.** the first-user repo's checks have four verdicts (pass, found, info, stop). In peek a failed diagnostic is a row, never an error; say which of these stop the read and which are returned as a table.
 
 ## Plan
 
@@ -35,20 +35,20 @@ To decide at this issue's gate:
 2. The reader: four CSVs, split image files, types, the trims, `is_blank`, the fixes file.
 3. The checks, as a table returned with the records.
 4. The mapping to the detection-record table, and the `NA` rows it owes.
-5. Compare against the current tables on Volcán Barva and SIMDeer BC, and explain every difference. The bundles are gitignored and are not on m1; run it where they are, or fetch them again.
+5. Compare against the current tables on Volcán Barva and SIMDeer BC, and explain every difference. The bundles are gitignored and are not on the M1 Max; run it where they are, or fetch them again.
 6. Guards shown red; an article on a published or simulated bundle only.
 
-Relates to #2, NewGraphEnvironment/peeking#43, #5
+Relates to #2, the first-user repo's issue 43, #5
 
 
-## Measured at the plan gate (2026-11-25, m4, the bundles held for the first user)
+## Measured at the plan gate (2026-11-25, the M4 Max, the bundles held for the first user)
 
-Probes run from peeking's `wi_bundle_read.R` (and `wi_fixes_apply()` for SIMDeer BC) at its
+Probes run from the first-user repo's `wi_bundle_read.R` (and `wi_fixes_apply()` for SIMDeer BC) at its
 `9f3efd3`; the scripts were scratch, so the numbers are recorded here.
 
 - **Base R is fast enough.** One SIMDeer image file (500,000 rows): `read.csv(colClasses =
   "character")` 3.0 s, `readr::read_csv` 1.4 s (readr 2.2.0). The whole SIMDeer read through
-  peeking's readr path, checks included, took 28 s.
+  the first-user repo's readr path, checks included, took 28 s.
 - **Deployment times.** Volcán Barva: 582 deployments, none starting or ending at 00:00:00.
   Las Alturas: 70 of 70 start and end at midnight. Wildlife Corridor: 56 of 56. SIMDeer BC:
   618 of 618 start at midnight, 414 end there (the rest end 23:59:59).

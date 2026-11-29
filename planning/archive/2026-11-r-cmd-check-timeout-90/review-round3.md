@@ -3,7 +3,7 @@
 Measured 2026-11-23T03:19Z against all 79 runs of this workflow (its whole history), the step
 times of each, and the logs of 55 of them (every run whose package tree another run shares,
 plus the slow-setup runs and the cancelled one). Working files are in
-`/private/tmp/claude-501/-Users-airvine-Projects-repo-peek-23/111fac9a-e85e-4beb-9066-401904cd442f/scratchpad/cc60/r3/`
+`<scratchpad>/cc60/r3/`
 (`rows.json` step times, `info.json` runner image, apt mirror and test timing per log,
 `steps.py` and `pools.py` the two scripts). Nothing in the checkout was edited.
 

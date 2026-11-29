@@ -198,4 +198,4 @@ The clone is as committed again (one log the check rewrote was restored with `gi
 - `CLAUDE.md` gives #21 as 2026-11-20 (the issue closed 2026-11-20T03:27Z) and the pattern file
   gives "(#21, 2026-11-18)". Both stood before this branch.
 
-/Users/airvine/Projects/repo/peek-23/planning/active/review-round1b.md
+../peek-23/planning/active/review-round1b.md

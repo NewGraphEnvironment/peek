@@ -28,7 +28,7 @@ Measured today at `6268c04`, with the terms of the #8 scan:
   `research/recovery.md`, `research/README.md`, `planning/backlog.md` (5),
   `data-raw/bayesian_alignment_mutate.py` (1), `research/public.md` (1),
   `R/recovery-occupancy.R` (1) and `tests/testthat/test-recovery.R` (4, the placeholder
-  `/Users/someone` that `home_tilde()` is tested on).
+  home path with a placeholder name that `home_tilde()` is tested on).
 - **Issues and pull requests, current text only** (titles, bodies, comments): 123 lines across
   20 issues and 29 pull requests.
 
@@ -59,7 +59,7 @@ Measured today at `6268c04`, with the terms of the #8 scan:
 5. **Two things stay, each as an accepted line in the scan's record:**
    - `R/recovery-occupancy.R`'s comment. It is part of occupancy's recovery sources, so editing
      it costs a logged run. #103 says it rides the next move that pays for that run, or waits.
-   - The test placeholder `/Users/someone`. It is a placeholder rather than a login, and the
+   - The test's placeholder home path. It is a placeholder rather than a login, and the
      test exercises the macOS home form.
 6. **`data-raw/records_fdis_compare.R` names the owner's tables, not the first-user repo**
    (mechanism). Its `PEEKING_DIR` becomes `OWNER_TABLES_DIR`, and its log's README records the
@@ -90,12 +90,21 @@ Measured today at `6268c04`, with the terms of the #8 scan:
 - [x] Verify that the text above the marker is 30,000 bytes or less, and that `check_public_render.sh --above` flags only `peek#N` lines
 
 ## Phase 3: Scrub the tree
-- [ ] Write the substitution map (scratch, outside the repo) and add it, beside the terms, to the first-user repo's issue 51
-- [ ] Apply it with a scratch script to `planning/archive/`, `planning/backlog.md`, `research/*.md`, the dependency CSVs (the candidates file and the measured file together, so a re-measure reproduces them), `data-raw/bayesian_alignment_mutate.py`, and `data-raw/records_fdis_compare.R` with its log and README (decision 6). Read every changed line in the diff before committing
-- [ ] Before editing a log, grep for any md5 or checksum citation of it
-- [ ] Verify by re-running the probe: the tree's count is 0 for every kind except the two accepted lines (decision 5)
+- [x] Write the substitution map (scratch, outside the repo) and add it, beside the terms, to the first-user repo's issue 51
+- [x] Apply it with a scratch script to `planning/archive/`, `planning/backlog.md`, `research/*.md`, the dependency CSVs (the candidates file and the measured file together, so a re-measure reproduces them), `data-raw/bayesian_alignment_mutate.py`, and `data-raw/records_fdis_compare.R` with its log and README (decision 6). Read every changed line in the diff before committing
+- [x] Before editing a log, grep for any md5 or checksum citation of it
+- [x] Verify by re-running the probe: the tree's count is 0 for every kind except the two accepted lines (decision 5)
 
 ## Phase 4: The scan and its record
+
+(Changed by the Plan review, `review-plan.md`: the new issue is filed first; `rd_tracking` is a
+terms-file `exempts` key; the split is probed for double counting and shown red on a saved
+fixture; the scan gains a tree-only form; the full scan runs at the last commit before the
+archive. Phase 5 adds the pointer's wider trigger, the revisions decision and the merge of
+`main`.)
+
+- [ ] File the new issue (draft in Phase 5) before `research/public.md`'s flip step names it
+- [ ] Merge `main`; where `CLAUDE.md` moved, re-run `/claude-md-init` step 5, then the byte count, the render check and the coverage again
 - [ ] `data-raw/public_scan.py`: add the `github` / `github_revisions` split and the `rd_tracking` kind (decision 7). Show each split red by hand on a planted line, since this script is not a test of `R/`
 - [ ] Push the branch, fetch the pull-request refs, and run the scan at the branch's HEAD
 - [ ] Update `research/public.md`:
@@ -108,7 +117,9 @@ Measured today at `6268c04`, with the terms of the #8 scan:
 - [ ] Update the places in the first-user repo's issue 51 (a comment: the run, its counts and the map)
 
 ## Phase 5: The next piece and the record
-- [ ] File the new issue (draft below; show it before filing) and name it in the archive README
+- [ ] Name the new issue in the archive README
+- [ ] `CLAUDE.md`: the lessons pointer says to read the file at the start of a branch's work, and that `/compact-prep` and `/planning-archive` write lessons there; one line records the owner's 2026-11-27 decision that earlier revisions stay (except the three deleted by hand); one line says to run the scan's tree-only form before `/planning-archive`
+- [ ] Comment on the next open issue that pays for an occupancy logged run, if any, that the comment in `R/recovery-occupancy.R` rides it
 - [ ] Record on #8 (body edit) that decisions 2 and 3 are settled by #103, and that its flip steps stand
 
 **Draft issue: "Before the flip: scrub the current text of issues and pull requests (move 10)"**

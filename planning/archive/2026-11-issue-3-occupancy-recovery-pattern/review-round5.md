@@ -6,7 +6,7 @@ this file. While the review ran, HEAD moved to 23723dc ("Rebuild the recovery bu
 7e26076"); that bundle was read with `git show` only (item 3).
 
 Started 2026-11-16T03:09Z, written 03:33Z. R 4.5.2, unmarked 1.5.2, testthat 3.3.2, waldo 0.6.2.
-Probe scripts and logs: `/private/tmp/claude-501/-Users-airvine-Projects-repo-peek/de366382-ddcf-4999-a413-0e6a1d984911/scratchpad/cc/r5/`.
+Probe scripts and logs: `<scratchpad>/cc/r5/`.
 
 ## Checklist read
 

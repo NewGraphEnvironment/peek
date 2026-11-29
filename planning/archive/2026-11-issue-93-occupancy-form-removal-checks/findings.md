@@ -51,13 +51,13 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 
 Relates to #9, #68, #67, #52
 
-## Phase 1: the prototype for #85 (2026-11-27, m1, Apple M1 Max, unmarked 1.5.2)
+## Phase 1: the prototype for #85 (2026-11-27, Apple M1 Max, unmarked 1.5.2)
 
 Run before any test or code of the change was written on the branch. Two trees: the branch at
 `0948bb0` ("today"), and a scratch worktree of it with the form search written into
 `occupancy_data()` (each design's form over its rows with data, the map back kept in `frame`)
 and `occupancy_core()` (coefficients and covariance carried back) ("form"). Neither the bundles'
-machine nor a logged run: a prototype, on m1.
+machine nor a logged run: a prototype, on the M1 Max.
 
 **The rule, applied.** Within 1e-6 in log-likelihood of a search on `poly`'s own columns,
 wherever `poly`'s fit fails no check. `poly`'s fit is today's `pk_fit_occupancy(psi = ~ poly(x, 2))`
@@ -388,8 +388,8 @@ one <- function(seed) {
   d <- occupancy_data(y, ~ x + I(x^2), ~1, data.frame(x = x), NULL)
   umf <- unmarked::unmarkedFrameOccu(y = d$y, siteCovs = d$frame$site)
   m0 <- unmarked::occu(d$frame$formula, umf)
-  m1 <- unmarked::occu(d$frame$formula, umf, control = list(reltol = 1e-12, maxit = 1000))
-  c(default = -m0@negLogLike, tight = -m1@negLogLike, it0 = unname(m0@opt$counts[1]), it1 = unname(m1@opt$counts[1]))
+  m_tight <- unmarked::occu(d$frame$formula, umf, control = list(reltol = 1e-12, maxit = 1000))
+  c(default = -m0@negLogLike, tight = -m_tight@negLogLike, it0 = unname(m0@opt$counts[1]), it1 = unname(m_tight@opt$counts[1]))
 }
 r <- t(sapply(1:120, one))
 for (k in c("default", "tight")) {
@@ -409,7 +409,7 @@ tight    short of the top where poly fails no check (103): > 1e-6 in 0, > 1e-8 i
 | Error | Resolution |
 |-------|------------|
 | Two mutation runs exited non-zero after "finished", with `Error: unexpected ',' in ","` and then `unexpected assignment in "<-"`, and the first run's verdicts were cut by `| tail -30` | I edited `data-raw/recovery_mutate.R` (adding rows) while Rscript was still reading it; the rows themselves ran in worktrees and every one was noticed (23 of 23). Run the script from a copy (`$SP/recovery_mutate_<sha>.R`) and log to a file, never through `tail` |
-| Copying the runs' results back with `ssh m4 'bash -lc "tar -cf - ..."' > runs93.tar` gave "tar: Error opening archive: Unrecognized archive format", nothing extracted | The login shell prints terminal escape codes on stdout, ahead of the archive; `ssh m4 'cd ... && /usr/bin/tar -cf - ...'` without `bash -lc` gave a clean stream, 26 files, `md5 -r` equal at both ends |
+| Copying the runs' results back with `ssh <host> 'bash -lc "tar -cf - ..."' > runs93.tar` gave "tar: Error opening archive: Unrecognized archive format", nothing extracted | The login shell prints terminal escape codes on stdout, ahead of the archive; `ssh <host> 'cd ... && /usr/bin/tar -cf - ...'` without `bash -lc` gave a clean stream, 26 files, `md5 -r` equal at both ends |
 | `write.csv()` of `research/references.csv` churned all 147 rows | The file quotes a field only where it needs it; a writer of that form round-trips both CSVs byte for byte |
 
 ## Phase 4: the enumeration that ended the code review (2026-11-27)
@@ -478,7 +478,7 @@ for (f in list.files("vignettes", "[.]Rmd$", full.names = TRUE)) {
 str(tot)
 ```
 
-## Phase 4: the prototype again, on the fit as shipped (2026-11-28, m1, the runs' commit `1592ad3`)
+## Phase 4: the prototype again, on the fit as shipped (2026-11-28, the M1 Max, the runs' commit `1592ad3`)
 
 The numbers `research/recovery.md` quotes for #85. `prototype85.R` run on a worktree at `1592ad3`
 (`Rscript prototype85.R <worktree> shipped`), read against each survey's top from `truemax85.R`. Its

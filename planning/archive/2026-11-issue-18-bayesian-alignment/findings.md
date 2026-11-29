@@ -574,7 +574,7 @@ the recogniser of "the rest".
 | 4 | an ignored file under `R/` is loaded and the log said the tree was as committed | the state line asks about ignored files under `R/` |
 | 5 | the runner's "seen red" was a longest fragment, so three failures could lose their only case with the runner green; arms of a condition are held by nothing | a call is seen red when one FAIL line holds every piece of text it writes; the four reasons a quote fails are held by name; cases added for the arms it named; the docstring says arms and `stop()` calls are outside it |
 | 6 | the runner's log named a commit without the tree's state | the runner prints it, and the final logs are made from a clean tree |
-| 7 | a list item ran on past a blank line, and `soul#99` counted as `#99` | an item ends at a blank line; the number stands alone |
+| 7 | a list item ran on past a blank line, and `soul's issue 99` counted as `#99` | an item ends at a blank line; the number stands alone |
 | 8 | the chapter check had no floor | it has one |
 | 9 | five statements in the header and "Limits" wider than their guard | each restated |
 

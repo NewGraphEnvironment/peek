@@ -6,10 +6,10 @@ Phase 2 had landed. Its findings, each with what was done. Probed before acting 
 | # | finding | verdict | action |
 |---|---|---|---|
 | B1 | crate is public, so the crate issue Phase 5 files is public text, and "for peek" names a private repo | confirmed (`gh api repos/NewGraphEnvironment/crate`: public) | not filed here: drafted, shown to the owner, filed with #2 when the columns exist |
-| G1 | peeking functions with no family: covariates, writers, estimate and prediction tables, taxonomy, `fdis_catch_per_length()` | confirmed by reading the function list | function-to-stem map added to `research/boundary.md`; a new stem is the owner's, asked in the final report |
+| G1 | the first-user repo functions with no family: covariates, writers, estimate and prediction tables, taxonomy, `fdis_catch_per_length()` | confirmed by reading the function list | function-to-stem map added to `research/boundary.md`; a new stem is the owner's, asked in the final report |
 | G2 | metric sources: downloads and CRAN checks exist on CRAN only; no dates on REST tags; `NeedsCompilation` absent from a source DESCRIPTION; system requirements are transitive; record codecov's stamp; r-universe gives off-CRAN reverse dependencies | confirmed (r-universe endpoint probed: 200 for a registered owner, 404 otherwise) | script gains r-universe, coverage stamp, transitive system requirements, visibility; downloads were already gated on CRAN presence; tags are counted, dates come from releases and CRAN |
 | G3 | no decision rule; "build our own" rows have nothing measured | confirmed | rule written to `findings.md` before any result was read |
-| G4 | peek#5 lists the same reading packages; peek#8 needs a public/private column; rgbif is used for taxonomy in peeking | confirmed | visibility column; pointers in Phase 5; rgbif's row says what peeking uses it for |
+| G4 | peek#5 lists the same reading packages; peek#8 needs a public/private column; rgbif is used for taxonomy in the first-user repo | confirmed | visibility column; pointers in Phase 5; rgbif's row says what the first-user repo uses it for |
 | O1 | issue edits before merge link to a file not yet on main | confirmed | bodies name the path and the PR, no URL to main |
 | O2 | the stem map must precede the broadcast | accepted | map lands in Phase 2b, before Phase 5 |
 | A1 | "26 repos on 2026-10-13" was a last-push count, since overwritten | plausible | acceptance is the day flagged and the difference explained |

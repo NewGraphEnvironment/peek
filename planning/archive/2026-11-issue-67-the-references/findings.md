@@ -85,7 +85,7 @@ Have the script add `i<N>` when run off the default branch (from the branch name
 Relates to #12
 
 
-## What exploration measured (2026-11-24, m4)
+## What exploration measured (2026-11-24, the M4 Max)
 
 - Citing lines by article (literature keys only): occupancy 7, multi-scale 4, removal 9, overlap 8, richness 6: 34 lines, 19 distinct works. `guilleraarroita2010DesignOccupancy` is in the script's `literature` and cited by no article.
 - Under `R/`: 13 `@references` blocks, 30 entries with a DOI, 21 distinct DOIs, about 22 lines of author-year prose. The README's method list cites about 6 more lines.

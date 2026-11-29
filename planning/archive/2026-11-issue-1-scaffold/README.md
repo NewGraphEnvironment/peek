@@ -10,11 +10,11 @@ The branch adds:
   and Pages from a private repo is public);
 - CITATION.cff, `inst/CITATION`, and the auto-update caller;
 - CLAUDE.md built from soul conventions with visibility `internal`. The no-upstream rule for the
-  camera-trap course moved into it from session memory.
+  course it learned from moved into it from session memory.
 
-Outside the branch: peeking#44–#47 were transferred here as #2–#5 and their references repointed,
-soul's `ecosystem.yml` row went to NewGraphEnvironment/soul#868, and the "Protect main" convention
-went to NewGraphEnvironment/soul#867, so peek has no ruleset for now.
+Outside the branch: the first-user repo's issue 44–#47 were transferred here as #2–#5 and their references repointed,
+soul's `ecosystem.yml` row went to soul's issue 868, and the "Protect main" convention
+went to soul's issue 867, so peek has no ruleset for now.
 
 Learned:
 

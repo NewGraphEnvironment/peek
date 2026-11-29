@@ -45,7 +45,7 @@ row is 7.4 min, which sets the floor. Add the 17.5-min no-mutation run.
   time is clean. Then the serial reference: `main`'s current script, copied out, run against
   that commit. This works because the branch changes the driver and not the `mutations` list,
   and the copy shows that list is identical. The two logs are compared row by row by a new
-  script. That keeps the daily driver busy for about 5.5 h, run unattended from m1 over ssh as
+  script. That keeps the daily driver busy for about 5.5 h, run unattended from the M1 Max over ssh as
   `long-runs-on-the-other-mac` describes.
 - **No NEWS entry:** `data-raw/` is not part of the installed package.
 
@@ -67,7 +67,7 @@ row is 7.4 min, which sets the floor. Add the 17.5-min no-mutation run.
 
 ## Phase 2: Check it on chosen rows, and show the new guards red
 
-- [x] On m1, by id, about 8 rows (done with 12 fast rows after the first attempt, at 9 rows with the slow ones, outran a loaded m1: `findings.md`) mixing fast and slow (including one `recovery-overlap$` row and
+- [x] On the M1 Max, by id, about 8 rows (done with 12 fast rows after the first attempt, at 9 rows with the slow ones, outran a loaded M1 Max: `findings.md`) mixing fast and slow (including one `recovery-overlap$` row and
       one `recovery-multiscale` row). Run them at `--workers=1` and at `--workers=3`, and with
       `main`'s script, and compare verdicts, counts and red tests.
 - [x] Show each new guard red by hand, recording it in `findings.md`: a bad `--workers`; a

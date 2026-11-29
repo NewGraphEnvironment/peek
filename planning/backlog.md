@@ -30,7 +30,7 @@ the 5 open issue bodies this file placed nowhere, #95 to #99, each filed on 2026
 comment) · probed: each premise run against the code that day, `R/` being unchanged on that
 branch (50 sites that caught 4 and then 6 for #98; 20 passes at a capture probability of 0.95
 for #99; `optimiser` failing on 0 of 2,000 fits of each removal design in
-`research/recovery_flags.csv` for #95) · NewGraphEnvironment/peeking#6 (occupancy against
+`research/recovery_flags.csv` for #95) · the first-user repo's issue 6 (occupancy against
 removal on real passes) is open and changes no grouping · `research_check.sh` flagged
 `research/recovery.md` (19,479 words, #65), `research/bayesian_alignment.md` (4,676, its floor
 recorded when #64 closed), `research/dependencies.md` (3,068, noted in #15) and, on pull request
@@ -55,7 +55,7 @@ How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
 a blocker outside this file (the owner, another repo, a PR, a count).
-When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and places it nowhere in this file. The split may be recorded by number only in a `**Verified:**` paragraph, the move's state cell, its batch's carry line or an `## Order` table's `gate` cell, which `backlog_moves.sh unplaced` reads as provenance (soul#1054): the next `/backlog-sweep` reads the issue as unplaced, and folds it into a move other than the one it was split from.
+When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and places it nowhere in this file. The split may be recorded by number only in a `**Verified:**` paragraph, the move's state cell, its batch's carry line or an `## Order` table's `gate` cell, which `backlog_moves.sh unplaced` reads as provenance (soul's issue 1054): the next `/backlog-sweep` reads the issue as unplaced, and folds it into a move other than the one it was split from.
 `/gh-pr-merge` step 9c ticks the move on merge, and opens a move `**waiting** on PR #N` (this
 repo's PR, and no other condition) when that PR merges; `/compact-prep` names the next, skipping a
 move whose `waits on` names a move not yet ticked. A plan that defers one of its batches sets that
@@ -286,7 +286,7 @@ before the samples run, and the rule changes only as that rule reads it.
 - #81: whether multi-scale occupancy gets a second goodness-of-fit statistic; waits on the owner's answer in its body.
 - #99: the sentence, in the removal article and `research/recovery.md`, that abundance's interval cannot be narrower than a fish: true of the designs measured and false at many passes. Prose only, with no logged run, and first among the singles, since the article is public.
 - #107: build the weak-penalty sensitivity check as a diagnostics row, split from move 5 (#70); whether to build it, and what it says on low-detection data, are its gate's (model: fable).
-- #97: whether removal takes sites with different numbers of passes; waits on the owner's answer in its body. If yes it is a plan of its own, beside #38 and NewGraphEnvironment/peeking#6.
+- #97: whether removal takes sites with different numbers of passes; waits on the owner's answer in its body. If yes it is a plan of its own, beside #38 and the first-user repo's issue 6.
 
 ## Closed and transferred
 

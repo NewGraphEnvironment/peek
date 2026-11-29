@@ -14,7 +14,7 @@
 - Phase 2: `pk_records_fdis()` (`ffc45f5`). Two bugs found by the tests and the example (an
   all-fish survey, a shortened easting); four rules added beyond the plan, recorded in
   `task_plan.md` decision 5 and `findings.md`. Five recovery digests unchanged.
-- Phase 3: knowledge 0.4.50 on m4 and m1 (crate 0.21.0 came with it on both); the `NA`-row
+- Phase 3: knowledge 0.4.50 on the M4 Max and the M1 Max (crate 0.21.0 came with it on both); the `NA`-row
   cases were written in Phase 1 and pass.
 - Next: Phase 4, the comparison on the Elk River group.
 
@@ -33,4 +33,4 @@
   16 comparisons. Six review agents in all with the plan review.
 - Next: archive, PR, then check CI ran the reader's tests.
 
-Review copy: https://claude.ai/artifact/GozccNSrCxGgoVYoM5UCsm (vignettes/peek.Rmd, login third@m4)
+Review copy: https://claude.ai/artifact/GozccNSrCxGgoVYoM5UCsm (vignettes/peek.Rmd, login third)

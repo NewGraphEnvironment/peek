@@ -2,7 +2,7 @@
 
 You are checking citations in an R package's articles and function documentation against the
 PDFs of the works they cite. This is a reading task with a strict output format. Another
-session owns the repository: **edit nothing under `/Users/airvine/Projects/repo/peek`**, run
+session owns the repository: **edit nothing under `../peek`**, run
 no script under its `data-raw/`, do not spawn subagents, and do not fetch anything from the
 network. Write only the one output file your prompt names.
 
@@ -60,7 +60,7 @@ right: only whether the cited work says what is attributed to it.
 
 ## Tools
 
-- `python3 -I /private/tmp/claude-501/-Users-airvine-Projects-repo-peek/ba1070c9-a8d6-4104-8c36-214d1ce4a2bb/scratchpad/pg.py <attachment key> '<regex>' [context lines] [max hits]`
+- `python3 -I <scratchpad>/pg.py <attachment key> '<regex>' [context lines] [max hits]`
   greps one PDF page by page and prints the PDF page index of each hit.
 - `pdftotext -layout -f N -l N <pdf> -` prints one page. The PDFs are at
   `~/Zotero/storage/<attachment key>/*.pdf`.
