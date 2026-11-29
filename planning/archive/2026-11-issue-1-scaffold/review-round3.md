@@ -31,7 +31,7 @@ How each earlier finding fits:
 - **R CMD build surface**: `R CMD build --no-manual` from a fresh clone of f16e818 ships only DESCRIPTION, LICENSE, NAMESPACE, NEWS.md, README.md, R/, man/ (logo.png, logo_small.png, the Rd), inst/CITATION and tests/. `pkgdown/`, `data-raw/`, `planning/`, `.claude/` and CLAUDE.md are excluded.
 - **cffr in CI**: ran the exact recipe extracted from `r-citation-cff.yaml@v1` in a fresh clone, without a GitHub token. The CFF validated and `git status` was clean, so the merge's DESCRIPTION push will not produce a bot commit and no CRAN DOI appears.
 - **pkgdown root pages**: no root `.md` was added after round 1, and CLAUDE.md is removed in CI, so the allowed-pages gate still matches.
-- **Memory claim in Phase 4**: `MEMORY.md` in both `~/.claude` and `~/.claude-al` project memory dirs is empty (0 bytes), and `no-course-instructor-contact.md` is gone. The checkbox holds.
+- **Memory claim in Phase 4**: `MEMORY.md` in both `~/.claude` and a second login's config directory project memory dirs is empty (0 bytes), and `no-course-instructor-contact.md` is gone. The checkbox holds.
 
 ## Notes (not findings)
 

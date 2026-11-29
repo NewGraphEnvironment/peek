@@ -95,8 +95,9 @@ What the counts say:
   that it missed the name capitalised or inside an identifier (6 tree lines, then reworded,
   and lines of history). The third, at `e1b1397`, ignored case
   there, took `_` and `-` as boundaries and read merge diffs. This one also takes `_` as a
-  boundary for a host name (one current comment on #8 names a host inside a branch name) and
-  matches a reversed path form of the course's name.
+  boundary on either side of a host name (one current comment on #8 names a host inside a
+  branch name), matches a reversed path form of the course's name, and counts a second login's
+  config directory as a home path.
 - **The command:** `python3 data-raw/public_scan.py --terms <terms.json> --conventions
   <filter_conventions.sh> --ref HEAD --hits <hits.tsv>`. The private repos are read from GitHub
   (78 in the organisation on the day, peek excluded) and held to the floor list in soul's
@@ -109,10 +110,10 @@ What the counts say:
 - **What a count is:** lines that match, so one line naming two repos counts once a kind, and a
   line holding two kinds counts in each; "commits holding it" counts commits. A private repo's
   bare name counts only when soul's `PUBLIC_LEAK_BARE_NAMES` lists it; the names soul leaves to a
-  reader (`PUBLIC_LEAK_BARE_HUMAN`, ordinary words such as soul, logic, chef, flick and goat) are
+  reader (`PUBLIC_LEAK_BARE_HUMAN`, ordinary words such as soul, logic, chef and flick) are
   not counted, and the tree names some of them, as soul's own public conventions do. A home path is
-  counted when written from the home directory's absolute prefix or as the projects folder
-  under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
+  counted when written from the home directory's absolute prefix, as the projects folder
+  under `~`, or as a second login's config directory under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
   GraphQL API: titles, bodies, comments, reviews and their comments are the current text; every
   earlier revision and every earlier title are the earlier revisions. An edit whose text is the
   current text is left out: GitHub lists the newest edit with the current body, so the
@@ -124,7 +125,7 @@ What the counts say:
   results with the source tarball, and the site; they hold copies of the tree and of `gh-pages`),
   the tree's binary files (19 at `866e5f1`: the bundles and images;
   the bundles record the machine a run was made on by its CPU, not a host name), and the author
-  and committer of each commit, which name the owner. The totals in "What the counts say" (26
+  and committer of each commit, which name the owner. The totals in "What the counts say" (27
   items, 210 and 7 commits, 44 commits) are read from the hits file and git, not printed by the
   script.
 - **Between readings:** `python3 data-raw/public_scan.py --only tree` reads the tree and
