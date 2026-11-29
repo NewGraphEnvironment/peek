@@ -661,6 +661,31 @@ removal's checks):
   table read as the answer to "did any visit find nothing?"; the tables say "no problem",
   "failed" and "not run", and an article keeps "pass" for the sweep of a removal survey.
 
+What peek#70 added (2026-11-29, the penalised fit on the form, its bootstrap, a sensitivity check):
+
+- **A stand-in for a backend function forwards `...`.** `data-raw/recovery_run-penalised.R`
+  stands `occuPEN()` in for `occu()`; when #93 made the fit pass `control`, the stand-in took it
+  into `...` and dropped it, and its lambda-0 guard would have stopped three designs. After any
+  change to how `R/` calls a wrapped function, run a short run of each script that mocks it.
+- **A script that runs designs side by side splits them into parts, and each check fires when
+  the parts it reads are in.** Four review rounds found one mechanism: checks assumed to fire
+  when the main process prints, or when a design's last part arrives. What ended it was every
+  `stop()` in the script, listed by R's parser, with where and when it fires. A run that stops
+  kills its workers by pid: a busy PSOCK worker reads `stopCluster()` only when its task ends.
+- **Time a bootstrap run before launching it.** `covariates` took 2.75 s a survey per penalty on
+  the M1 Max at 20 surveys, so one worker per design would have held the run 5 to 6 hours on that
+  design alone; split by penalty, the whole run took 5 h 19 min on a shared M4 Max.
+- **A mutation row's `tests` is an unanchored regex over test-file stems,** so a new test file
+  whose stem contains an old row's filter (`pk_fit_occupancy-penalty`) is run by every such row.
+  Give a test a row of its own a stem no other filter matches (`test-penalty-units.R`).
+- **Collect the logged runs in the launch clone when this checkout is ahead of the run's
+  commit:** `runs_collect.sh` refuses any other checkout. Run it on the M4 in the clone, then tar
+  the files back and compare checksums.
+- **A value in prose is what the table prints** (`sprintf("%.3f")`: 0.9165 is 0.916, 0.1745 is
+  0.174). The write-up's claim list, one row per sentence the branch added, found seven wrong
+  before any reviewer; round 7 found three more, one a quote kept from the old log when its
+  sentence was moved to name the new one.
+
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 
 
