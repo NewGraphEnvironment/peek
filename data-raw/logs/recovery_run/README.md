@@ -37,9 +37,9 @@ new `recovery_flags.csv`, and `research/recovery_penalised.csv` came out byte-id
 interval, and a twelfth design, `split`): the unpenalised coverages moved where fits sit at the
 edge, as `research/recovery.csv`'s did, and nothing else.
 `20261128_i70_recovery_run-penalised_occupancy.txt` is the run after peek#70 (2026-11-28, on
-the M4 Max through `data-raw/runs_launch.sh`, row `pen`): the stand-in now passes `control` on to
-`occuPEN()`, so the three designs the fit searches on a form are penalised on the form's
-coefficients, and the run also measures how far a refit at sd 2.5 moves each survey (peek#33),
+the M4 Max through `data-raw/runs_launch.sh`, row `pen`): the stand-in now passes on to
+`occuPEN()` the `control` the package's fit sets for the three designs it searches on a form, whose
+coefficients the penalty acts on, and the run also measures how far a refit at sd 2.5 moves each survey (peek#33),
 writing `research/recovery_sensitivity.csv`. `20261128_i70_recovery_run-penalised_occupancy_bootstrap.txt`
 (row `penboot`) is the first full run with the bootstrap interval (peek#31), every design at
 2,000 surveys and 100 resamples, writing `research/recovery_penalised_bootstrap.csv`. Both ran with

@@ -440,8 +440,8 @@ detection whatever the truth, so the bias falls where occupancy is 0.2 and grows
 0.8, and no scale brings all three within the bar. Decided (owner, 2026-11-16): peek stays
 maximum likelihood. A weak penalty used as a check rather than an estimator was measured for #33
 at #70: by the rule fixed before its run it adds signal on the design `small`, and building it is
-#107. The penalty's bootstrap interval (#31) covered no better than the normal approximation,
-and on the low-detection designs less.
+#107. The penalty's bootstrap interval (#31) covered about as well as the normal approximation on
+the standard designs, and less on the low-detection ones.
 
 ## The models
 

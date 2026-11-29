@@ -194,10 +194,11 @@ does not block this move; the stub is for unmarked's other users.
 - `pen`: started 2026-11-28T23:27Z, finished 2026-11-29T01:02:49Z, rc 0. The unpenalised fits
   reproduced `recovery.csv` and `recovery_flags.csv` on 12 designs. Against `origin/main`'s
   `recovery_penalised.csv`, 34 of 124 rows moved, all of them `covariates` (19), `falling_p_by_pass`
-  (13) and `split` (2), ML rows included; the other 11 designs' 90 rows are identical. #33's rule:
+  (13) and `split` (2), of those three designs' 40 rows, ML rows included; the other 11 designs'
+  84 rows are identical. #33's rule:
   adds signal (via `small`; `rare` short); filed as #107.
 - `penboot`: started 2026-11-28T23:27Z, finished 2026-11-29T04:46:41Z, rc 0, 5 h 19 min. Reproduced
-  `recovery.csv` on 12 designs. Each `covariates` penalty part took about 16,600 s on the shared
-  machine, the other designs' 2,900 to 7,550 s.
+  `recovery.csv` on 12 designs. A penalty part took 2,328 to 9,146 s on twelve designs, about
+  14,600 s on `falling_p_by_pass` and 16,600 s on `covariates`, on the shared machine.
 - Collected on the M4 in the launch clone by `runs_collect.sh 8c12f98` (this checkout was ahead of
   the commit), copied back by tar, checksums equal at both ends (`md5 -r` lists compared with `cmp`).

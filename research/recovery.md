@@ -703,8 +703,9 @@ three searched on a form. The script writes only where its unpenalised fits repr
   of 0.5 (p. 415), so sd 2.5 on the form's columns is BDA3's scale on an input of sd 1, the same as
   sd 5 on BDA3's inputs: about half as strong. A rescaling or a shift of a covariate leaves the
   form, and so the penalised fit, where it was (`tests/testthat/test-penalty-units.R`); on the
-  columns as written it would not. Measured on the form, these three designs' 34 rows moved,
-  their ML rows included (now `recovery.csv`'s since #93); the other 90 rows did not.
+  columns as written it would not. Measured on the form, 34 of these three designs' 40 rows
+  moved, ML rows among them (now `recovery.csv`'s since #93); none of the other designs' 84 rows
+  did.
 - **Two designs were added for this.** Their surveys are `low_p`'s, with occupancy 0.2 and
   0.8, because `low_p`'s truth is one half, the probability every coefficient is pulled toward.
 - **Checked first.** At a penalty of zero, the stand-in gives the package's fit on every
@@ -887,18 +888,18 @@ What it shows:
   0.934 to 0.974 of fits, the Hessian in 0.942 to 0.966, both at or above the bar's 0.90 on
   every quantity and penalty.
 - **On the low-detection designs the bootstrap covers far less.** On `low_p` occupancy's coverage
-  is 0.726 to 0.838 against the Hessian's 0.891 to 0.917, and detection's 0.703 to 0.737 against
-  0.761 to 0.962; at occupancy 0.2 detection's is 0.432 to 0.473 against 0.929 to 0.964. Why is
+  is 0.726 to 0.838 against the Hessian's 0.891 to 0.916, and detection's 0.703 to 0.737 against
+  0.760 to 0.962; at occupancy 0.2 detection's is 0.432 to 0.473 against 0.929 to 0.964. Why is
   not measured here.
 - **Where the Hessian's interval covers less than 0.90, the bootstrap's covers less again,** on
   every such row but `closure`'s. On `closure`, whose model does not hold, it covers more and
-  still far from 0.90 (0.175 against 0.036 for occupancy at a visit, at sd 10).
+  still far from 0.90 (0.174 against 0.035 for occupancy at a visit, at sd 10).
 
 So the bootstrap gives a penalised fit no better interval than the normal approximation #23
-measured, and on the designs where that one falls short it falls further. The Hessian's interval
-stays the one these tables hold the penalty to. On a shared M4 Max a bootstrapped penalty took
-2,900 to 7,550 s for a design's 2,000 surveys, and 16,600 s on `covariates`, about 1.5 to 8 s a
-survey.
+measured: about as good on the standard designs, and short of it at low detection. The Hessian's
+interval stays the one these tables hold the penalty to. On a shared M4 Max a bootstrapped penalty
+took 2,328 to 9,146 s for a design's 2,000 surveys on twelve designs, about 14,600 s on
+`falling_p_by_pass` and 16,600 s on `covariates`: 1.2 to 8.3 s a survey.
 
 #### How far a weak penalty moves one survey (#33)
 
@@ -942,8 +943,8 @@ What it shows:
   0.225 of the surveys the boundary check passes, and their occupancy is off by 0.210 against the
   rest's 0.095, a ratio of 2.21: margins 35.6 and 3.0. `rare` falls short, 0.027 of those surveys
   flagged (margin -4.7), though they are off by 8.15 times as much.
-- **On the low-detection designs a move marks the penalty's pull, not a worse fit.** The rule did
-  not read them. On `low_p` and at occupancy 0.8 the flagged surveys the boundary check passes are
+- **On the low-detection designs a move does not reliably mark a worse fit.** The rule did not
+  read them. On `low_p` and at occupancy 0.8 the flagged surveys the boundary check passes are
   off by less than the rest (ratios 0.74 and 0.38); there the penalty drags estimates toward one
   half. At occupancy 0.2 the ratio is 8.48.
 - **Where the model is wrong it adds nothing.** Every survey `closure` flags, 0.117 of them, the
