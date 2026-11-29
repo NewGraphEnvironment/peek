@@ -56,7 +56,7 @@ Matching lines, by kind and surface:
 |---|---|---|---|---|---|---|---|---|
 | a private repo's URL | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | a private repo's `name#N` | 228 | 47 | 0 | 0 | 0 | 34 | 199 | 0 |
-| a private repo's bare name | 62 | 14 | 0 | 0 | 4 | 0 | 0 | 0 |
+| a private repo's bare name (soul's bare list) | 62 | 14 | 0 | 0 | 4 | 0 | 0 | 0 |
 | the first-user repo's name | 708 | 88 | 1 | 0 | 0 | 47 | 291 | 0 |
 | a host name | 391 | 96 | 0 | 0 | 0 | 10 | 18 | 0 |
 | the course or its instructor | 26 | 12 | 0 | 0 | 0 | 1 | 7 | 0 |
@@ -70,15 +70,16 @@ What the counts say:
   that names the first-user repo, left because it is in occupancy's recovery sources and editing
   it alone costs a logged run (it rides the next change that pays for one, #107); and the 4
   lines of `tests/testthat/test-recovery.R` that test `home_tilde()` on a placeholder home path.
-  `CLAUDE.md` above the marker holds none.
+  `CLAUDE.md` above the marker holds none of the kinds counted.
 - **`CLAUDE.md` below the marker** holds 5 lines, all soul's own convention text as it is built
   for a public repository: four name a private repo (one in an example command, three in prose
   about that repo's own work), and one shows a home path with a placeholder name. They change only where soul writes them.
 - **The current text of issues and pull requests** holds 96 matching lines in 26 items, #110's
   work. The R&D tracking line is counted apart, and stays.
 - **History and earlier revisions keep their names, by the owner's remedy.** 208 commits of 888
-  hold one; 6 of them are #103's own, whose diffs carry the lines the scrub removed, which is why
-  history counts more than on 2026-11-23.
+  hold one; 6 of them are #103's own, mostly through the lines its scrub removed, which its diffs
+  carry; history also counts more than on 2026-11-23 because it now reads merge diffs and more
+  forms of the names.
 - **Nothing is in the 307 Actions logs read**, none of the 44 commits only `gh-pages` holds has
   a hit, and no client or project slug is anywhere.
 
@@ -104,7 +105,10 @@ What the counts say:
   the R&D tracking line is a kind there whose `exempts` keeps it out of the private repo's
   `name#N`. A host name inside a CPU string is not counted.
 - **What a count is:** lines that match, so one line naming two repos counts once a kind, and a
-  line holding two kinds counts in each; "commits holding it" counts commits. A home path is
+  line holding two kinds counts in each; "commits holding it" counts commits. A private repo's
+  bare name counts only when soul's `PUBLIC_LEAK_BARE_NAMES` lists it; the names soul leaves to a
+  reader (`PUBLIC_LEAK_BARE_HUMAN`, ordinary words such as soul, logic, chef, flick and goat) are
+  not counted, and the tree names some of them, as soul's own public conventions do. A home path is
   counted when written from the home directory's absolute prefix or as the projects folder
   under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
   GraphQL API: titles, bodies, comments, reviews and their comments are the current text; every

@@ -98,7 +98,7 @@ Read from crate's `origin/main` (0.17.0; 0.16.0 installed here), same agent.
 
 ### Data on this machine (the M1 Max)
 
-- `the first-user repo/courses/2026-camera-trap/data/` is absent: no Wildlife Insights bundle
+- a directory of course data in the first-user repo is absent: no Wildlife Insights bundle
   (Volcán Barva, SIMDeer BC) is here. It is gitignored.
 - `the first-user repo/fish-detection/data/raw/` is present (218 MB with `data/fdis/`): the FDIS
   export, knowledge's v2 tables, goby, pike, the weir counts and the two baited-video

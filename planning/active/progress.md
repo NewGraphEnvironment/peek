@@ -47,3 +47,10 @@
 - `public_scan.py` reads merge diffs too (`--cc`); `research/public.md` names the Actions artifacts as not read, and describes the text below the marker correctly.
 - The records_fdis_compare log matches the script's printing (padding, case, the table's header); the archived CSV keeps its CRLF line endings, so its diff is the one changed line.
 - The full scan again at `e1b1397`, 18:32 to 18:47Z, with the widened pattern and merge diffs: history now 708 lines in 88 commits for the first-user repo (629 and 82 before; the widening, the merge diffs and this branch's sixth commit together), host 391 in 96; every other column as before. `research/public.md` carries it.
+
+## Code-check round 2, 2026-11-29
+- Four findings, all real; round 1's fixes held and every number matched the third scan.
+- The host kind read `_` as part of a word, the defect round 1 fixed for the first-user kind: it now takes `_` as a boundary (not `-`, which would count `grep -m1` and the like). One archived review line and one R variable in `data-raw/records_fdis_compare.R` (renamed `n_method1`) were the tree's hits; an in-flight comment on #8 is current text, for #110.
+- The course kind missed a reversed path form in one archive line: reworded, and the kind matches that form.
+- The bare-name kind counts only soul's bare list; the names soul leaves to a reader (ordinary words) are not counted. `CLAUDE.md` and `research/public.md` now state the rule by that definition instead of "no private repo".
+- The history paragraph of `research/public.md` no longer says all of the branch's history hits are removed lines.

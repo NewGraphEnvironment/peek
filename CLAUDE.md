@@ -57,8 +57,11 @@ private learning repo it was split from.
   package goes public (peek#8): remove those two lines and the job, and run
   `/claude-md-init --public-clean`.
 - **The repository is written as public from 2026-11-29** (`.claude/visibility` reads
-  `pre-public`, #103): its tree, commits, issues and pull requests name no private repo, host,
-  home path, client or the course it learned from. Before `/planning-archive`, run
+  `pre-public`, #103): its tree, commits, issues and pull requests carry no private repo's link
+  or `name#N`, no name on soul's bare list of private repos, no host, home path or client, and
+  nothing that names the course it learned from. A private repo is described in words; the
+  names soul leaves to a reader because they are ordinary words (soul, chef, flick and the like)
+  may stand, as soul's own conventions use them. Before `/planning-archive`, run
   `python3 data-raw/public_scan.py --only tree` (its header says how) and reword what it finds.
   It takes the terms from the first-user repo's issue 51 (the body's, and each later comment's
   added kinds and changed patterns, the latest winning) and soul's

@@ -230,8 +230,8 @@ cat("\n== 5. into a removal history\n")
 # passes are numbered across a visit's methods, so a visit is chosen by its count of method-1 passes,
 # not by holding a pass numbered 3: some visits record each pass under its own method number
 one <- x[!duplicated(x$KEY) & x$method_number %in% 1, ]
-n_m1 <- table(one$visit)
-third <- names(n_m1)[n_m1 >= 3]
+n_method1 <- table(one$visit)
+third <- names(n_method1)[n_method1 >= 3]
 spread <- tapply(x$method_number[!duplicated(x$KEY)], x$visit[!duplicated(x$KEY)],
                  function(m) length(m) >= 3 && !anyNA(m) && !anyDuplicated(m))
 cat("site visits with three or more passes, each under its own method number:", sum(spread), "\n")
