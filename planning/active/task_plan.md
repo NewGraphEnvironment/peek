@@ -44,19 +44,19 @@ Owner approved the plan on 2026-11-28 with its recommendations: the Web API read
 - [x] For each work, check the library item against its DOI and that it has a PDF (Web API). A work with no PDF in the library stops the move and is named. Seber 1982 is settled by whether #106 merged.
 
 ## Phase 2: tests first
-- [ ] Extend `tests/testthat/test-references.R` (or a sibling file for the script's pure functions) so that:
-- [ ] a key in an article and not in the library stops the run by name;
-- [ ] the keys of all five articles are the library's;
-- [ ] the two author names (`O’Connell Jr.`, `Fletcher Jr`) are written in a form BibTeX reads as a suffix;
-- [ ] `guilleraarroita2010DesignOccupancy` is cited or removed.
+- [x] Extend `tests/testthat/test-references.R` (or a sibling file for the script's pure functions) so that:
+- [x] a key in an article and not in the library stops the run by name;
+- [x] the keys of all five articles are the library's;
+- [x] the two author names (`O’Connell Jr.`, `Fletcher Jr`) are written in a form BibTeX reads as a suffix;
+- [x] `guilleraarroita2010DesignOccupancy` is cited or removed.
 Show each red, as the repo does for guards.
 
 ## Phase 3: rewrite `data-raw/vignette_bib.R`
-- [ ] Read each entry from the group library (decision 1), keeping only what a reader needs: no `file`, abstract, keywords, access date or local path, and timestamps cut to the day.
-- [ ] Keep the package-key rule (`citation()` entries) and the all-or-none write with its move.
-- [ ] Delete `fixes`, `literature` and the Crossref request.
-- [ ] Change every `@key` in the five articles, and the `key` column of `research/references_sources.csv`, to the library's keys.
-- [ ] Write the script's header as the reason the Crossref route went.
+- [x] Read each entry from the group library (decision 1), keeping only what a reader needs: no `file`, abstract, keywords, access date or local path, and timestamps cut to the day.
+- [x] Keep the package-key rule (`citation()` entries) and the all-or-none write with its move.
+- [x] Delete `fixes`, `literature` and the Crossref request.
+- [x] Change every `@key` in the five articles, and the `key` column of `research/references_sources.csv`, to the library's keys.
+- [x] Write the script's header as the reason the Crossref route went.
 
 ## Phase 4: the references read
 - [x] For each of the six newly in-library works, read the page that says what is cited and add the page and quote to `research/references.csv`.
@@ -65,10 +65,10 @@ Show each red, as the repo does for guards.
 - [x] Update `research/references_sources.csv`, with no `copy` entry for a work outside the library.
 
 ## Phase 5: records
-- [ ] Edit `research/public.md` for #8's row if it is met, and NEWS.
-- [ ] Edit the body of #60 and #73 (a body edit, never a correcting comment) and tick this move in `planning/backlog.md`.
-- [ ] Run `devtools::test()` for `test-references` and `test-names`, `pkgdown::check_pkgdown()`, and render the five articles from an install of the branch in a scratch library (`R CMD INSTALL --library`, then `R_LIBS`).
-- [ ] Run the alignment check, since `research/bayesian_alignment*.md` cites lines under `R/` that this move does not move; this is skipped unless the move touches `R/` or `data-raw/recovery_run.R`.
+- [x] Edit `research/public.md` for #8's row if it is met, and NEWS.
+- [x] Edit the body of #60 and #73 (a body edit, never a correcting comment) and tick this move in `planning/backlog.md`.
+- [x] Run `devtools::test()` for `test-references` and `test-names`, `pkgdown::check_pkgdown()`, and render the five articles from an install of the branch in a scratch library (`R CMD INSTALL --library`, then `R_LIBS`).
+- [x] Run the alignment check, since `research/bayesian_alignment*.md` cites lines under `R/` that this move does not move; this is skipped unless the move touches `R/` or `data-raw/recovery_run.R`.
 
 ## Phase 6: review and PR
 - [ ] `/code-check branch` (three rounds), `/planning-archive`, `/gh-pr-push` with a `Closes #73` and `Closes #60` body, `Closes #94`. No logged recovery run and no mutation table is needed, since nothing under `R/` changes. The move is a documentation and script change only.

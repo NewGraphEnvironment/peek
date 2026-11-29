@@ -38,8 +38,8 @@ cat("the working tree is ", if (is.na(dirty)) "of unknown state (git status fail
 lib <- src0$work[nzchar(src0$attachment)]
 long <- which(rows0$work %in% lib & nzchar(rows0$page) & lengths(strsplit(rows0$quote, " ")) >= 10L)[1]
 out <- which(rows0$work %in% src0$work[grepl("^outside the library", src0$copy)])[1]
-# no row is `not read` since #94: the case is planted, by marking the copy of a library work's source as not read
-unread <- which(rows0$work %in% lib)[1]
+# no row is `not read` since #94: the case is planted, by marking the copy of the source outside the library as not read
+unread <- out
 stopifnot(!is.na(long), !is.na(out), !is.na(unread))
 src_of <- function(i) match(rows0$work[i], src0$work)
 
