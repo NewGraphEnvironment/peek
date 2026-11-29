@@ -2,150 +2,106 @@
 # builds with no network and no reference manager (pkgdown in CI).
 #
 # Usage, from the package root, after any change to an article's citations:
-#   Rscript data-raw/vignette_bib.R
+#   ZOTERO_API_KEY=<key> Rscript data-raw/vignette_bib.R
 #
-# The keys are the article's: every `@key` in its text. A key that names a package DESCRIPTION
-# names is that package's own first citation() entry. Every other key must be in `literature` below,
-# with its DOI, and its entry is written from Crossref's record of that DOI. A key in neither
-# stops the script. The article checks, when it builds, that every key it cites is in its
-# .bib, so a citation added since this script last ran stops the build and is not printed as
-# "(key?)".
+# THE KEYS ARE THE LIBRARY'S. Every `@key` in an article is the citation key of an item in the
+# NewGraphEnvironment Zotero group library (Better BibTeX's, kept in the item's own citation key
+# field), so a title or a name is mended once, in the library, and the articles read the
+# mended entry. A key that names a package DESCRIPTION names is that package's own first
+# citation() entry. Every other key must be a `work` of research/references_sources.csv, the
+# record's one list of the works the articles cite, which also holds the library item that key
+# names (`item`) and its DOI. The library is read through the Zotero Web API, so this runs on
+# any machine with the key, with no Zotero open (peek#73, owner, 2026-11-24, at peek#67's gate;
+# it had asked Crossref by DOI until then).
 #
-# A run rewrites every article's .bib or none (#62). Every key of every article is read first,
-# and an unknown one stops the run before any request. Each DOI is then asked of Crossref once,
-# whatever the number of articles citing it; a 429 is asked again after the wait Crossref names,
-# `tries` times in all, and any other refusal stops the run. The files are written only once
-# every entry has come back, each beside its target and then moved over it. A move that fails partway is
-# the one way left to a half-rewritten set, and the run then names the files it did not move.
+# A key in none of those stops the run by name, and so does a work with no library item, a
+# library item whose citation key, or DOI where it has one, is not the record's, and an item the library did not
+# return. The article checks, when it builds, that every key it cites is in its .bib, so a
+# citation added since this script last ran stops the build and is not printed as "(key?)".
 #
-# The literature is taken from Crossref by DOI, not from the Zotero group library. The detection
-# literature has been filed there since 2026-11-17 (NewGraphEnvironment/knowledge#216), and reading
-# it from the library, as knowledge's `data-raw/vignette_bib.R` does, with the keys becoming the
-# library's, is peek#73 (owner, 2026-11-24, at peek#67's gate).
+# A run rewrites every article's .bib or none (#62). Every key of every article is read first, and
+# an unknown one stops the run before any request. The library is then asked once, whatever the
+# number of articles citing a work, in batches of 50 items (the API's limit). The files are written
+# only once every entry has come back, each beside its target and then moved over it. A move that fails
+# partway is the one way left to a half-rewritten set, and the run then names the files it did not move.
+#
+# What an entry keeps is what a reader of the reference list needs: authors, title, journal or
+# publisher, year, volume, number, pages, edition, place and the DOI (the URL only where there is no DOI).
+# The library's abstract, keywords, month and local file paths are left out. The title is
+# braced whole, so the reference style does not recase a name in it. A name whose family part ends in a
+# suffix ("O'Connell Jr.") is written as BibTeX reads a suffix, "O'Connell, Jr., Allan F.".
 
-literature <- c(
-  mackenzie2002EstimatingSite = "10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2",
-  mackenzie2004AssessingFit = "10.1198/108571104X3361",
-  mackenzie2005DesigningOccupancy = "10.1111/j.1365-2664.2005.01098.x",
-  rota2009OccupancyEstimation = "10.1111/j.1365-2664.2009.01734.x",
-  guilleraarroita2010DesignOccupancy = "10.1111/j.2041-210X.2010.00017.x",
-  morris2019UsingSimulation = "10.1002/sim.8086",
-  kellner2023UnmarkedPackage = "10.1111/2041-210X.14123",
-  nichols2008MultiscaleOccupancy = "10.1111/j.1365-2664.2008.01509.x",
-  schmidt2013SiteOccupancy = "10.1111/2041-210X.12052",
-  royle2004GeneralizedEstimators = "10.32800/abc.2004.27.0375",
-  dorazio2005ImprovingRemovalbased = "10.1111/j.1541-0420.2005.00360.x",
-  hedger2013ImprovingAbundance = "10.1016/j.fishres.2012.09.015",
-  peterson2004EvaluationMultipass = "10.1577/03-044",
-  chao1987EstimatingPopulation = "10.2307/2531532",
-  ridout2009EstimatingOverlap = "10.1198/jabes.2009.08038",
-  taylor2008AutomaticBandwidth = "10.1016/j.csda.2007.11.003",
-  gelman2013BayesianData = "10.1201/b16018",
-  colwell2012ModelsEstimators = "10.1093/jpe/rtr044",
-  chao2014RarefactionExtrapolation = "10.1890/13-0133.1",
-  hsieh2016INEXTPackage = "10.1111/2041-210X.12613"
-)
 articles <- c(
   "vignettes/occupancy.Rmd", "vignettes/multiscale.Rmd", "vignettes/removal.Rmd", "vignettes/overlap.Rmd",
   "vignettes/richness.Rmd", "vignettes/wildlife-insights.Rmd"
 )
-# What Crossref returns that its paper does not print, each named once: the entry's key, the
-# field, the text as this script would otherwise write it and the text written. Crossref sets
-# each tag of a title on lines of its own, a whole word ("environmental\n <scp>DNA</scp>\n
-# presence") or a word's first letter ("(\n <scp>H</scp>\n ill numbers)"), and the two cannot be
-# told apart by their shape: a one-letter tag is also how a title sets a symbol. So a title
-# that comes back broken is a row here, as a name is, and as the pages of Chao (1987) are, which Crossref
-# gives as the first page alone where the paper's head prints 783-791. A row whose `from` is not in the field
-# stops the run: Crossref has changed its record, and the row goes or is rewritten.
-fixes <- data.frame(
-  key = c("mackenzie2002EstimatingSite", "mackenzie2005DesigningOccupancy", "hsieh2016INEXTPackage",
-          "chao1987EstimatingPopulation"),
-  field = c("author", "author", "title", "pages"),
-  from = c("Andrew Royle, J.", "Mackenzie, Darryl I.", "( H ill numbers)", "783"),
-  to = c("Royle, J. Andrew", "MacKenzie, Darryl I.", "(Hill numbers)", "783--791")
-)
-tries <- 5L   # requests made of one DOI before a 429 that persists stops the run
+sources_path <- file.path("research", "references_sources.csv")
+group <- "4733734"   # the NewGraphEnvironment group library
+batch <- 50L         # items the Web API returns for one itemKey list
 
-# every @key the package's own reader returns from an article (its prose, and in a chunk what the
-# comment above `cited_keys()` says, which takes in a caption, peek#76), the reader the article
-# uses when it builds to check itself against the .bib this script writes
+# every @key in an article's prose, read by the package's own reader, which the article uses
+# when it builds to check itself against the .bib this script writes
 pkgload::load_all(quiet = TRUE)
 keys_cited <- function(rmd) get("cited_keys", asNamespace("peek"))(readLines(rmd, warn = FALSE))
 
 bib_field <- function(name, value) {
   if (is.null(value) || !length(value) || is.na(value) || !nzchar(value)) return(NULL)
-  sprintf("  %s = {%s},", name, value)
+  # an ampersand is escaped, as BibTeX reads it ("Computational Statistics \\& Data Analysis")
+  sprintf("  %s = {%s},", name, gsub("(?<!\\\\)&", "\\\\&", value, perl = TRUE))
 }
 
-# One field of one entry, with the rows of `fixes` that name it applied. A row applies where its `from` is in
-# the field. Where its `to` holds its `from` ("783" to "783--791") that test would still pass on a record
-# Crossref had since corrected, and write the range twice, so such a row applies only where the field is
-# its `from` and nothing more. A field Crossref does not return is the empty string here, which no row fits.
-fixed <- function(key, field, value) {
-  for (i in which(fixes$key == key & fixes$field == field)) {
-    whole <- grepl(fixes$from[i], fixes$to[i], fixed = TRUE)
-    applies <- if (whole) identical(value, fixes$from[i]) else grepl(fixes$from[i], value, fixed = TRUE)
-    if (!applies) {
-      stop(key, ": the fix of its ", field, " no longer applies. `fixes` expects \"", fixes$from[i], "\"",
-           if (whole) " as the whole field", " and the field is now \"", value, "\"")
-    }
-    value <- sub(fixes$from[i], fixes$to[i], value, fixed = TRUE)
+suffix <- "(Jr|Sr|II|III|IV)\\.?"
+# one creator as BibTeX reads a name: "Family, Given", or "Family, Suffix, Given" where the library keeps
+# the suffix in the family name
+bib_name <- function(last, first) {
+  if (grepl(paste0("^.+[[:space:]]", suffix, "$"), last)) {
+    family <- sub(paste0("[[:space:]]", suffix, "$"), "", last)
+    return(paste0(family, ", ", sub(paste0("^.*[[:space:]](", suffix, ")$"), "\\1", last), ", ", first))
   }
-  value
+  paste0(last, ", ", first)
 }
 
-# Crossref's record of one DOI. A 429 is asked again after the wait its Retry-After header names
-# (10 s more each try where it names none), and stops the run when the last try is refused too.
-crossref_get <- function(key, doi) {
-  url <- paste0("https://api.crossref.org/works/", utils::URLencode(doi, reserved = TRUE))
-  for (i in seq_len(tries)) {
-    h <- curl::new_handle(useragent = "vignette-bib/1.0")
-    res <- curl::curl_fetch_memory(gsub("%2F", "/", url, fixed = TRUE), handle = h)
-    if (res$status_code != 429 || i == tries) break
-    wait <- suppressWarnings(as.numeric(curl::parse_headers_list(res$headers)[["retry-after"]]))
-    if (!length(wait) || is.na(wait)) wait <- 10 * i
-    message(sprintf("%s: Crossref answered 429; asking again in %g s (%d of %d)", key, wait, i + 1L, tries))
-    Sys.sleep(wait)
-  }
-  if (res$status_code != 200) stop(key, ": Crossref answered ", res$status_code, " for ", doi, "; no file was written")
-  jsonlite::fromJSON(rawToChar(res$content), simplifyVector = FALSE)$message
-}
-
-bib_crossref <- function(key, doi, m) {
-  authors <- vapply(m[["author"]], function(a) paste0(a[["family"]], ", ", a[["given"]]), "")
-  # Crossref lists some works with an author whose names are both empty (Royle 2004)
-  authors <- authors[nzchar(trimws(sub(",", "", authors, fixed = TRUE)))]
-  title <- gsub("\\s+", " ", gsub("<[^>]+>", "", m[["title"]][[1]]))
-  # Crossref holds some titles and names in capitals
-  if (identical(title, toupper(title))) title <- tools::toTitleCase(tolower(title))
-  authors <- vapply(authors, function(a) if (identical(a, toupper(a))) tools::toTitleCase(tolower(a)) else a, "")
-  # and some as their papers do not print them: `fixes`, applied after the rules above
-  title <- fixed(key, "title", title)
-  authors <- fixed(key, "author", paste(authors, collapse = " and "))
-  year <- m[["issued"]][["date-parts"]][[1]][[1]]
-  # a book has a publisher and no journal (Bayesian Data Analysis, cited by the overlap article)
-  book <- m[["type"]] %in% c("book", "monograph", "edited-book", "reference-book")
-  # the dash doubled first, so a row of `fixes` for the pages is written as the .bib prints them
-  pages <- fixed(key, "pages", sub("-", "--", if (is.null(m[["page"]])) "" else m[["page"]], fixed = TRUE))
+# one library item (the parsed JSON of the Web API) as a BibTeX entry under `key`
+bib_item <- function(key, d) {
+  authors <- Filter(function(a) identical(a[["creatorType"]], "author"), d[["creators"]])
+  authors <- vapply(authors, function(a) {
+    if (!is.null(a[["name"]])) a[["name"]] else bib_name(a[["lastName"]], a[["firstName"]])
+  }, "")
+  year <- sub("^.*?([0-9]{4}).*$", "\\1", d[["date"]], perl = TRUE)
+  book <- identical(d[["itemType"]], "book")
+  doi <- d[["DOI"]]
+  has_doi <- !is.null(doi) && nzchar(doi)
   lines <- c(
     sprintf("@%s{%s,", if (book) "book" else "article", key),
-    bib_field("author", authors),
-    bib_field("title", paste0("{", title, "}")),
-    # Crossref writes an ampersand in a journal's name as an HTML entity
-    bib_field("journal", if (length(m[["container-title"]])) {
-      gsub("&amp;", "\\&", m[["container-title"]][[1]], fixed = TRUE)
-    }),
-    # in braces, so "Chapman and Hall" is one publisher and not two names
-    bib_field("publisher", if (book) paste0("{", m[["publisher"]], "}")),
-    bib_field("year", as.character(year)),
-    # `[[`, not `$`: `m$issue` would answer with `issued` for a work that has no issue
-    bib_field("volume", m[["volume"]]),
-    bib_field("number", m[["issue"]]),
-    bib_field("pages", pages),
-    sprintf("  doi = {%s}", doi),
+    bib_field("author", paste(authors, collapse = " and ")),
+    bib_field("title", paste0("{", gsub("\\s+", " ", d[["title"]]), "}")),
+    bib_field("journal", if (!book) d[["publicationTitle"]]),
+    bib_field("publisher", if (book && nzchar(d[["publisher"]])) paste0("{", d[["publisher"]], "}")),
+    bib_field("address", if (book) d[["place"]]),
+    bib_field("edition", if (book) d[["edition"]]),
+    bib_field("year", year),
+    bib_field("volume", d[["volume"]]),
+    bib_field("number", d[["issue"]]),
+    bib_field("pages", gsub("[–—-]", "--", d[["pages"]])),
+    if (has_doi) bib_field("doi", doi) else bib_field("url", d[["url"]]),
     "}"
   )
   paste(lines, collapse = "\n")
+}
+
+# the library's items by item key, in batches, as parsed JSON keyed by item key
+library_items <- function(items, token) {
+  got <- list()
+  for (chunk in split(items, ceiling(seq_along(items) / batch))) {
+    url <- sprintf("https://api.zotero.org/groups/%s/items?itemKey=%s&format=json&limit=%d",
+                   group, paste(chunk, collapse = ","), batch)
+    h <- curl::new_handle(useragent = "vignette-bib/2.0")
+    curl::handle_setheaders(h, `Zotero-API-Key` = token, `Zotero-API-Version` = "3")
+    res <- curl::curl_fetch_memory(url, handle = h)
+    if (res$status_code != 200) stop("the library answered ", res$status_code, "; no file was written")
+    for (it in jsonlite::fromJSON(rawToChar(res$content), simplifyVector = FALSE)) got[[it$key]] <- it$data
+  }
+  got
 }
 
 # a package, from its own first citation() entry: keyed by its name, with the installed
@@ -163,17 +119,18 @@ bib_package <- function(key) {
 
 # ---- every article's keys, read before any request
 # A key is a package's own citation where DESCRIPTION names the package (itself, an import or a suggestion),
-# the rule tests/testthat/test-references.R reads too; every other key must be in `literature`.
+# the rule tests/testthat/test-references.R reads too; every other key must be a work of the record.
+sources <- utils::read.csv(sources_path, colClasses = "character", na.strings = character(), check.names = FALSE)
 dcf <- read.dcf("DESCRIPTION", fields = c("Package", "Imports", "Suggests"))
 packages <- trimws(sub("\\(.*$", "", unlist(strsplit(dcf[!is.na(dcf)], ","))))
 cited <- lapply(stats::setNames(articles, articles), function(rmd) {
   keys <- keys_cited(rmd)
   if (!length(keys)) stop("no citation in ", rmd)
   is_pkg <- keys %in% packages
-  unknown <- setdiff(keys[!is_pkg], names(literature))
+  unknown <- setdiff(keys[!is_pkg], sources$work)
   if (length(unknown)) {
-    stop(rmd, " cites ", paste(unknown, collapse = ", "), ", which is neither a package DESCRIPTION names nor in ",
-         "`literature`")
+    stop(rmd, " cites ", paste(unknown, collapse = ", "), ", which is neither a package DESCRIPTION names nor a ",
+         "work of ", sources_path)
   }
   missing <- keys[is_pkg & !vapply(keys, function(k) nzchar(system.file(package = k)), logical(1))]
   if (length(missing)) stop(rmd, " cites ", paste(missing, collapse = ", "), ", which is not installed")
@@ -181,18 +138,31 @@ cited <- lapply(stats::setNames(articles, articles), function(rmd) {
 })
 lit <- unique(unlist(lapply(cited, `[[`, "lit"), use.names = FALSE))
 pkg <- unique(unlist(lapply(cited, `[[`, "pkg"), use.names = FALSE))
-if (anyDuplicated(fixes[c("key", "field", "from")])) stop("`fixes` names one text of one field twice")
-stray <- setdiff(fixes$key, lit)
-if (length(stray)) stop("`fixes` names ", paste(stray, collapse = ", "), ", which no article cites: take its row out")
-if (!all(fixes$field %in% c("title", "author", "pages"))) {
-  stop("`fixes` mends a title, an author or the pages, no other field")
+no_item <- lit[!nzchar(sources$item[match(lit, sources$work)])]
+if (length(no_item)) {
+  stop(paste(no_item, collapse = ", "), " is cited and has no library item in ", sources_path,
+       ": it is not in the group library")
 }
+token <- Sys.getenv("ZOTERO_API_KEY")
+if (!nzchar(token)) stop("ZOTERO_API_KEY is not set: the library is read through the Zotero Web API")
 
-# ---- every entry, each DOI asked once; nothing is written until all have come back
-entries <- c(
-  vapply(stats::setNames(pkg, pkg), bib_package, ""),
-  vapply(stats::setNames(lit, lit), function(k) bib_crossref(k, literature[[k]], crossref_get(k, literature[[k]])), "")
-)
+# ---- every entry, the library asked once; nothing is written until all have come back
+item_of <- stats::setNames(sources$item, sources$work)[lit]
+items <- library_items(unname(item_of), token)
+lit_entries <- vapply(stats::setNames(lit, lit), function(k) {
+  d <- items[[item_of[[k]]]]
+  if (is.null(d)) stop(k, ": the library returned no item ", item_of[[k]])
+  if (!identical(d[["citationKey"]], k)) {
+    stop(k, ": the library's item ", item_of[[k]], " has the citation key \"", d[["citationKey"]], "\"")
+  }
+  doi <- sources$doi[match(k, sources$work)]
+  # a book the library holds with no DOI (Bayesian Data Analysis) is not asked for one
+  if (nzchar(d[["DOI"]]) && !identical(tolower(d[["DOI"]]), tolower(doi))) {
+    stop(k, ": the library's DOI \"", d[["DOI"]], "\" is not the record's \"", doi, "\"")
+  }
+  bib_item(k, d)
+}, "")
+entries <- c(vapply(stats::setNames(pkg, pkg), bib_package, ""), lit_entries)
 
 # ---- the files: each written beside its target, then all moved over theirs
 out <- sub("\\.Rmd$", ".bib", articles)
@@ -205,7 +175,7 @@ tryCatch(for (i in seq_along(articles)) {
   keys <- unlist(cited[[articles[i]]], use.names = FALSE)
   writeLines(c(
     paste0("% written by data-raw/vignette_bib.R for ", articles[i], ": packages from their citation(), ",
-           "literature from Crossref by DOI; do not edit"),
+           "literature from the Zotero group library; do not edit"),
     "", paste0(entries[sort(keys, method = "radix")], "\n")
   ), tmp[i])
 }, error = on_stop)

@@ -84,7 +84,7 @@ say(R.version.string, "; ", suppressWarnings(system2("pdftotext", "-v", stdout =
 
 # ---- the two files' shape
 want_rows <- c("file", "anchor", "work", "claim", "page", "quote", "verdict", "note")
-want_src <- c("work", "key", "doi", "attachment", "offset", "ends", "folio", "copy")
+want_src <- c("work", "item", "doi", "attachment", "offset", "ends", "folio", "copy")
 if (!identical(names(rows), want_rows)) {
   stop(csv_path, " does not have the columns ", toString(want_rows), call. = FALSE)
 }

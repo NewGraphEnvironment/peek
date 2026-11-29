@@ -18,9 +18,9 @@ left outside its two books, and of its three topics, is here; one of the nine ha
 ## In brief
 
 The five model articles, the function documentation, the README and NEWS attribute something
-to a published work in 116 places, and the five `.bib` files hold 19 distinct literature
-entries (25 in all, the same text wherever a work is in more than one file): 135 rows. The rows #18 left outside its two books add 12 more, 147 in all. No cited work
-contradicts what is attributed to it, and none fails to say it. 137 rows are supported or
+to a published work in 117 places, and the five `.bib` files hold 20 distinct literature
+entries (26 in all, the same text wherever a work is in more than one file): 137 rows. The rows #18 left outside its two books add 12 more, 149 in all. No cited work
+contradicts what is attributed to it, and none fails to say it. 139 rows are supported or
 only name the work as the source of a method and 10 are supported in part; none is unread. Five rows of the 14 the read found supported in part were reworded to their page by #74.
 
 What the read changed, in #67's pull request:
@@ -59,7 +59,7 @@ carry it, and a verdict:
 
 | verdict | meaning | rows |
 |---|---|---:|
-| `supports` | the page says what the file attributes to the work | 105 |
+| `supports` | the page says what the file attributes to the work | 107 |
 | `names the work` | the file names the work as the source of a model, a method or software, and the page is where the work presents it | 32 |
 | `supports in part` | the page says some of it, or the copy read cannot show the rest | 10 |
 | `does not say it` | the whole work was searched and does not say it | 0 |
@@ -77,7 +77,7 @@ article was read first, by the session that wrote the brief, to fix the row's sh
 anchor they returned, and every quote from a work in the library, was then held by a check and
 a test they did not write; two quotes were first cut to the run of words that is on the page,
 where a margin number or a line of symbols sat between their lines. With the
-rows of the last section, and the works filed since (#94), 146 of 146 rows for works in the library are on the page they name.
+rows of the last section, and the works filed since (#94), 148 of 148 rows for works in the library are on the page they name.
 
 ## The works
 

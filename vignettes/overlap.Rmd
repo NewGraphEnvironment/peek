@@ -105,7 +105,7 @@ active at the same time is the question: a predator and its prey, a native speci
 that displaces it, wildlife and the hours people use a trail. **Overlap** puts a number on it:
 100% where the two species are active at the same times of day, 0% where they never are.
 `pk_fit_overlap()` in the R package `peek` [@peek] estimates it from the two species' detection
-times, by the method of @ridout2009EstimatingOverlap with one change this article measures. It
+times, by the method of @ridout_linkie2009Estimatingoverlap with one change this article measures. It
 also returns **checks**: tests the package runs on every fit. Each asks one yes-or-no question
 about whether something looks wrong, and passes or fails. Their statistical name is
 **diagnostics**.
@@ -218,7 +218,7 @@ Four words carry the rest of this article.
 - **Overlap** is the share of the two species' activity that falls at the same times of day:
   the area under the lower of the two patterns at every time. It is 100% where the patterns
   are the same and 0% where the species are never active at the same time. Its statistical
-  name is the **coefficient of overlapping** [@ridout2009EstimatingOverlap].
+  name is the **coefficient of overlapping** [@ridout_linkie2009Estimatingoverlap].
 
 This article writes overlap as a percent and times of day as hours. The code writes a decimal,
 so 60% is `0.6`, and a time of day as an angle in radians, where a whole day is `2 * pi`:
@@ -232,11 +232,11 @@ The estimate is made in two steps. First each species' pattern is drawn from its
 every detection is spread into a small hump on the clock, and the humps are added up. The
 method is called a **kernel density estimate**. How wide the hump is decides how smooth the
 pattern comes out, and it is set from the detections themselves, by a rule for data on a circle
-[@taylor2008AutomaticBandwidth] as @ridout2009EstimatingOverlap apply it. Then the overlap of
+[@taylor2008Automaticbandwidth] as @ridout_linkie2009Estimatingoverlap apply it. Then the overlap of
 the two drawn patterns is read off. With fewer than `r switch_at` detections of either species
 it is the area the two patterns share. With `r switch_at` or more of each it is read at the
 detections themselves: how high the other species' pattern is, at the times this species was
-detected, against its own. @ridout2009EstimatingOverlap found the first better for small
+detected, against its own. @ridout_linkie2009Estimatingoverlap found the first better for small
 samples and the second for large, without giving a count; `r switch_at` is the count the
 `overlap` package gives [@overlap].
 
@@ -250,14 +250,14 @@ The estimate takes three things as given:
 - each detection is its own event, so a burst of pictures of one animal has been counted once;
 - a species has one pattern over the places and dates the detections come from. Pooling places
   where its pattern differs makes two species look more alike than they are on average across
-  the places pooled [@ridout2009EstimatingOverlap];
+  the places pooled [@ridout_linkie2009Estimatingoverlap];
 - the times of day are the ones that matter to the animals. Sunrise moves through the year, and
   this article takes the times as they are given.
 
 Unlike the other estimates in this package, there is no model behind this one: nothing says how
 the detections arose, so nothing is fitted to them and nothing can be checked against them.
 What can be asked is how the estimate behaves over many surveys where the truth is known, which
-is what the rest of this article does. @gelman2013BayesianData [p. 96] find that the less
+is what the rest of this article does. @gelman_etal2013Bayesiandata [p. 96] find that the less
 satisfactory way to judge a method, beside building a model and checking it against the data.
 It is the only way an estimate of this kind allows.
 
@@ -428,7 +428,7 @@ One survey says little about a method. To see how close the estimates come in ge
 kind of survey in the two tables of surveys below, those that meet the conditions and those
 that miss one, was simulated `r reps` times from known patterns and fitted each time, with
 `r f$one_two_peaks$resamples` bootstrap draws a fit. Two numbers
-summarise the result [@morris2019UsingSimulation]:
+summarise the result [@morris_etal2019Usingsimulation]:
 
 - **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
   little high or a little low by chance. Over `r reps` surveys the chance cancels, and what is
@@ -574,7 +574,7 @@ worst_tab <- data.frame(
 )
 ```
 
-With the smoothing as @ridout2009EstimatingOverlap set it, the estimate here is the one the
+With the smoothing as @ridout_linkie2009Estimatingoverlap set it, the estimate here is the one the
 `overlap` package gives [@overlap], and the pattern it draws is the one the `activity` package
 draws [@activity]. (Once there are more than 140 detections in all, `overlap` reads the
 patterns off 128 times of day, where this package reads them at each detection, and the two

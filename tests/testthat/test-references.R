@@ -6,7 +6,7 @@
 #
 # What it holds: each row's anchor is on one line of its file and no other; each line of an
 # article that cites a work by its key, each entry of a function's `@references` and each
-# literature entry of a `.bib` has a row.
+# literature entry of a `.bib` has a row; and the record names, for each work, the library item the .bib is written from.
 #
 # It finds a citation by a key the package's reader returns from an article (its prose, and in a chunk
 # what the comment above `cited_keys()` in R/utils.R says), by an entry of a `@references` block and by an
@@ -31,17 +31,12 @@ references <- function() {
   read <- function(p) {
     utils::read.csv(p, colClasses = "character", na.strings = character(), encoding = "UTF-8", check.names = FALSE)
   }
-  # the keys that are literature, from the one place they are written: `literature` in the script that
-  # writes the .bib files. Every other key an article cites is a package's own citation.
-  bib <- parse(file.path(root, "data-raw", "vignette_bib.R"), keep.source = FALSE)
-  is_lit <- vapply(bib, function(e) {
-    is.call(e) && identical(e[[1]], as.name("<-")) && identical(e[[2]], as.name("literature"))
-  }, logical(1))
-  stopifnot(sum(is_lit) == 1L)
+  # the keys that are literature are the `work` of the record's sources, which are the library's citation
+  # keys (peek#73). Every other key an article cites is a package's own citation.
   dcf <- read.dcf(file.path(root, "DESCRIPTION"), fields = c("Package", "Imports", "Suggests"))
   packages <- trimws(sub("\\(.*$", "", unlist(strsplit(dcf[!is.na(dcf)], ","))))
-  list(root = root, rows = read(path), src = read(file.path(root, "research", "references_sources.csv")),
-       literature = eval(bib[[which(is_lit)]][[3]]), packages = packages)
+  src <- read(file.path(root, "research", "references_sources.csv"))
+  list(root = root, rows = read(path), src = src, literature = stats::setNames(src$doi, src$work), packages = packages)
 }
 
 test_that("every row of the references record names a source and is anchored on one line of its file", {
@@ -100,12 +95,12 @@ test_that("every line of an article that cites a work has a row anchored on it",
     keys <- cited_keys(lines)
     cited <- intersect(keys, names(ref$literature))
     expect_identical(setdiff(keys, c(cited, ref$packages)), character(0),
-                     info = paste0(rmd, ": a key that is neither in `literature` nor a package DESCRIPTION names"))
-    # one fact in two files: a cited key's DOI in the script that writes the .bib and in the record's sources
-    expect_identical(tolower(ref$src$doi[match(cited, ref$src$key)]), tolower(unname(ref$literature[cited])),
-                     info = paste0(rmd, ": a cited key's DOI differs between `literature` and the record's sources"))
+                     info = paste0(rmd, ": a key that is neither a work of the record's sources nor a package DESCRIPTION names"))
+    # a cited work is a library item: the script that writes the .bib reads it by that item
+    expect_false(any(!nzchar(ref$src$item[match(cited, ref$src$work)])),
+                 info = paste0(rmd, ": a cited work with no library item in the record's sources"))
     here <- ref$rows[ref$rows$file == file.path("vignettes", rmd), ]
-    row_keys <- ref$src$key[match(here$work, ref$src$work)]
+    row_keys <- here$work
     expect_identical(setdiff(cited, row_keys), character(0), info = paste0(rmd, ": cited, with no row"))
     expect_identical(setdiff(row_keys[nzchar(row_keys)], cited), character(0),
                      info = paste0(rmd, ": a row for a key it does not cite"))
@@ -181,7 +176,32 @@ test_that("every literature entry of a .bib file has a row, and is one text in e
   expect_identical(differing, character(0), info = "a key whose entry differs between two .bib files")
   entered <- unique(names(entries))
   rows <- ref$rows[grepl("[.]bib$", ref$rows$file), ]
-  row_keys <- ref$src$key[match(rows$work, ref$src$work)]
+  row_keys <- rows$work
   expect_identical(setdiff(entered, row_keys), character(0), info = "a .bib entry with no row")
   expect_identical(setdiff(row_keys, entered), character(0), info = "a row for a .bib entry that is in no file")
+})
+
+# peek#73: the .bib files are written from the group library by data-raw/vignette_bib.R, which reads each work by
+# the Zotero item the record names. What the record must hold for that, and what a written file must look like.
+test_that("each work of the record is a library item with a well-formed key, or is named as outside the library", {
+  ref <- references()
+  expect_identical(anyDuplicated(ref$src$item[nzchar(ref$src$item)]), 0L)
+  expect_true(all(grepl("^[0-9A-Z]{8}$", ref$src$item[nzchar(ref$src$item)])),
+              info = "a library item key is 8 capitals and digits")
+  # a work with no item is outside the library, and says so: it has no PDF either, and no article cites it
+  outside <- ref$src[!nzchar(ref$src$item), ]
+  expect_true(all(!nzchar(outside$attachment) & grepl("^outside the library", outside$copy)),
+              info = "a work with no library item must have no attachment and a copy that says it is outside the library")
+  # and a key is the library's, which is what the script checks against the item it returns: a work key is
+  # author, "etal" or a second author, the year and the title's first words, or a single author and a year
+  expect_true(all(grepl("^[a-z][A-Za-z_-]*[0-9]{4}[A-Za-z]*$", ref$src$work)), info = "a work key of the wrong shape")
+})
+
+test_that("no .bib author is written with a suffix inside the family name", {
+  ref <- references()
+  for (bib in list.files(file.path(ref$root, "vignettes"), pattern = "[.]bib$", full.names = TRUE)) {
+    authors <- grep("^\\s*author = ", readLines(bib, warn = FALSE, encoding = "UTF-8"), value = TRUE)
+    # BibTeX reads "Family, Suffix, Given"; "Family Jr., Given" is a family name that ends in Jr.
+    expect_identical(grep("[[:alpha:]] (Jr|Sr|II|III|IV)\\.?,", authors, value = TRUE), character(0), info = bib)
+  }
 })
