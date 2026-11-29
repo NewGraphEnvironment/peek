@@ -367,7 +367,7 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   and the owed check surfaced only at the merge skill's read of the issue bodies. (#69, 2026-11-26)
 - **A skill's long bash block is taken from the skill file by script**, with the run's values
   put in front, not retyped: `/gh-pr-merge` step 10's watch is 560 lines. (#52, 2026-11-27)
-- **`Rscript -e` turns each pair of backslashes into one** (soul's `code-check-shell.md` has the
+- **`Rscript -e` turns each pair of backslashes into one** (the conventions repo's `code-check-shell.md` has the
   rule): `"\\1"` there reaches R as `"\1"`, an octal `\001`, under any shell, inside `$( )` or not
   (measured 2026-11-27; the branch first blamed bash 3.2). Put an expression with a backslash in a
   file, or write it with none. (#92, 2026-11-27)

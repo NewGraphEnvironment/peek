@@ -14,7 +14,7 @@ Each finding as the reviewer gave it, then its verdict after a probe.
 5. **Rules that should stay in every session's context left with the lessons** (log naming, `records_readers`, md5 logs, grep `R/` for a new name, `Rscript -e` backslashes, never edit a script a run reads). **Verdict: accepted.** The pointer says to read the file at the start of a branch's work, not only before a plan, a long run or a review.
 6. **Later sessions would write lessons back into `CLAUDE.md`** (`/compact-prep`, `/planning-archive`). **Verdict: accepted.** The pointer names both skills.
 7. **`research/lessons.md` is flagged for words** (5,272 against 3,000), and `/backlog-sweep` proposes consolidating flagged files. **Verdict: accepted as a note.** The file says a list by topic is its shape; the flag is reported in the PR.
-8. **The owner's "earlier revisions stay" decision is written nowhere a session reads,** and soul's rule ("a leaked body is recreated") would push sessions the other way. **Verdict: accepted.** One line above the marker records the 2026-11-27 decision.
+8. **The owner's "earlier revisions stay" decision is written nowhere a session reads,** and the conventions repo's rule ("a leaked body is recreated") would push sessions the other way. **Verdict: accepted.** One line above the marker records the 2026-11-27 decision.
 9. **Recipes in the archive could break** if a host alias inside a command became a CPU name, and `CLAUDE.md` sends readers to #35's and #21's archives for runs on the other machine. **Verdict: probed; no command broke.** No replaced host sits in an `ssh`, `rsync` or `scp` command; the one `ssh` example became `<host>`. The archives still hold the recipe, with the hosts generalised.
 
 ## Ordering

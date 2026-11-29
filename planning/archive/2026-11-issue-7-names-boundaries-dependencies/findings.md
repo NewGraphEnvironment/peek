@@ -6,7 +6,7 @@
 
 ## Problem
 
-Nothing in peek says how functions are named or grouped, where peek stops and the rest of the ecosystem starts, or how candidate packages are chosen. The first-user repo's issue 48 step 8 checked only four packages (knowledge, ngr, chef and fpr) against what peek might repeat. Two of those are on their way out under soul's issue 605: ngr is retiring and fpr is going back to fish passage only. #3 also says fits are "wrapped rather than rewritten", which decides the build-or-wrap question before anything has been measured.
+Nothing in peek says how functions are named or grouped, where peek stops and the rest of the ecosystem starts, or how candidate packages are chosen. The first-user repo's issue 48 step 8 checked only four packages (knowledge, ngr, chef and fpr) against what peek might repeat. Two of those are on their way out under the conventions repo's issue 605: ngr is retiring and fpr is going back to fish passage only. #3 also says fits are "wrapped rather than rewritten", which decides the build-or-wrap question before anything has been measured.
 
 ## Proposed Solution
 
@@ -14,13 +14,13 @@ Nothing in peek says how functions are named or grouped, where peek stops and th
 - **Prefix and word order.** Our siblings use a short prefix (`fl_`, `lnk_`, `frs_`, `wet_`, `bag_`, `chf_`, `flk_`). Pick peek's (`pk_`?) and one rule for word order.
 - **Families** follow the pipeline: read and check, events and effort, histories, fit, simulate, diagnose. Each gets a name stem and a `reference:` section in `_pkgdown.yml`.
 
-### 2. The boundary: one subject (soul's issue 605, rule 1)
+### 2. The boundary: one subject (the conventions repo's issue 605, rule 1)
 peek turns detection records into what was there and how often it was missed.
 - **In:** files on disk. Fetching them belongs to bag; camera images and their metadata belong to flick.
 - **Interface:** a single detection-record table that no step downstream can trace back to its source. Camera days, electrofishing passes and PCR replicates all become visits and replicates. Decide whether its schema lives in crate, next to flick's photo-table schema.
 - **Out:** tidy tables, and fit objects that carry their diagnostics. Never formatted tables, maps or prose: chef and gq render those, and report assembly is another repo's work.
 - **Covariates:** read from link, fresh, wet, flooded, drift and knowledge, with provenance taken from each source.
-- Check every tool row in soul's `ecosystem.yml`, plus soul's issue 605's planned packages, for anything peek would repeat.
+- Check every tool row in the conventions repo's `ecosystem.yml`, plus the conventions repo's issue 605's planned packages, for anything peek would repeat.
 
 ### 3. The dependency survey: use, wrap, or build our own
 Explore every option. Take the best tool to build on, and write our own when a fresh start gives better quality. Measure each candidate:
@@ -48,7 +48,7 @@ Poisson are collaborators. Where a conversation with them would settle a questio
 
 **Output:** `research/dependencies.md`, one row per candidate with the measurements and a use, wrap or build recommendation, re-measurable later. The naming and boundary decisions go above CLAUDE.md's marker. Both are settled at this issue's plan gate.
 
-Blocks #2 and #3. Relates to #4, #5, soul's issue 605, soul's issue 869, another repo's report assembly, the first-user repo's issue 48
+Blocks #2 and #3. Relates to #4, #5, the conventions repo's issue 605, the conventions repo's issue 869, another repo's report assembly, the first-user repo's issue 48
 
 ## Errors Encountered
 
@@ -57,8 +57,8 @@ Blocks #2 and #3. Relates to #4, #5, soul's issue 605, soul's issue 869, another
 
 ## Boundary walk (2026-11-15)
 
-- 29 `kind: tool` rows in soul's `ecosystem.yml` at origin/main, plus flick (planned, no repo).
-  peek has no row yet (soul's issue 868).
+- 29 `kind: tool` rows in the conventions repo's `ecosystem.yml` at origin/main, plus flick (planned, no repo).
+  peek has no row yet (the conventions repo's issue 868).
 - One real adjacency: knowledge reads the FDIS export and the Fish Data Submission workbooks into
   site visits with catch, presence, absence and effort (`knw_fdis_species()`, `knw_fiss_visits()`).
   Its subject differs (no model of what was missed) but the reading overlaps #2's planned FDIS
@@ -112,7 +112,7 @@ readers in `wi_bundle_read.R`, the checks in `wi_checks.R`.
 - The first sweep rule (same message) missed that, because each repo's message carries its own
   pull request number and tier. Messages are now compared with parentheticals and digits removed.
 - The rule's CRAN ERROR clause disqualifies rlang and lme4 on the day (2 of 13 platforms each).
-  Too blunt; said so in `research/dependencies.md` and for soul's issue 869.
+  Too blunt; said so in `research/dependencies.md` and for the conventions repo's issue 869.
 - iNEXT: the repo CRAN names (AnneChao/iNEXT) is a fork of JohnsonHsieh/iNEXT.
 - the first-user repo's `goccu_check.R` already holds a product-form likelihood that matches
   `unmarked::goccu()` to 1e-10: the build alternative for multi-scale occupancy.

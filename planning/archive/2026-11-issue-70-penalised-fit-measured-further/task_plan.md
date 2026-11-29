@@ -112,7 +112,7 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
       hang (a fit whose convergence code is not 0 never returns, since the test reads the original
       fit), then the unbounded retry; with a reprex, versions, the exact lines on upstream's
       default branch, whether it blocks us (no: the script skips such fits), and that Claude Code
-      helped. No fork exists (review-plan G12), so in soul.
+      helped. No fork exists (review-plan G12), so in the conventions repo.
 - [x] Second review, of the write-up. It ends on a list of every number and quantified claim the
       diff wrote, each with its source and value.
 

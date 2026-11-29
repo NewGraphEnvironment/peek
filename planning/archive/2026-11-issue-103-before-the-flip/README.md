@@ -24,7 +24,7 @@ The loop ended on an enumeration of every private term as a bare string over eve
 ## Measurement
 
 `data-raw/public_scan.py` read every surface five times on 2026-11-29. The final run was at `1bc01ab`, from 20:32 to 20:47 UTC, over 892 commits, 81 issues, 29 pull requests and 307 of 308 Actions logs:
-- **The tree:** 5 accepted lines (the occupancy comment, and four test placeholder paths). `CLAUDE.md` above the marker holds none of the counted kinds; below it, 5 lines of soul's own text.
+- **The tree:** 5 accepted lines (the occupancy comment, and four test placeholder paths). `CLAUDE.md` above the marker holds none of the counted kinds; below it, 5 lines of the conventions repo's own text.
 - **The current text of issues and pull requests:** 97 lines in 27 items.
 - **History:** 212 commits hold a name.
 - **The Actions logs and the 44 commits only `gh-pages` holds:** none.

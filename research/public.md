@@ -56,7 +56,7 @@ Matching lines, by kind and surface:
 |---|---|---|---|---|---|---|---|---|
 | a private repo's URL | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | a private repo's `name#N` | 228 | 47 | 0 | 0 | 0 | 34 | 199 | 0 |
-| a private repo's bare name (soul's bare list) | 62 | 14 | 0 | 0 | 4 | 0 | 0 | 0 |
+| a private repo's bare name (the conventions repo's bare list) | 62 | 14 | 0 | 0 | 4 | 0 | 0 | 0 |
 | the first-user repo's name | 708 | 88 | 1 | 0 | 0 | 47 | 291 | 0 |
 | a host name | 399 | 99 | 0 | 0 | 0 | 11 | 18 | 0 |
 | the course or its instructor | 30 | 14 | 0 | 0 | 0 | 1 | 7 | 0 |
@@ -71,9 +71,9 @@ What the counts say:
   it alone costs a logged run (it rides the next change that pays for one, #107); and the 4
   lines of `tests/testthat/test-recovery.R` that test `home_tilde()` on a placeholder home path.
   `CLAUDE.md` above the marker holds none of the kinds counted.
-- **`CLAUDE.md` below the marker** holds 5 lines, all soul's own convention text as it is built
+- **`CLAUDE.md` below the marker** holds 5 lines, all the conventions repo's own convention text as it is built
   for a public repository: four name a private repo (one in an example command, three in prose
-  about that repo's own work), and one shows a home path with a placeholder name. They change only where soul writes them.
+  about that repo's own work), and one shows a home path with a placeholder name. They change only where the conventions repo writes them.
 - **The current text of issues and pull requests** holds 97 matching lines in 27 items, #110's
   work. The R&D tracking line is counted apart, and stays.
 - **History and earlier revisions keep their names, by the owner's remedy.** 212 commits of 892
@@ -98,18 +98,21 @@ What the counts say:
   it reads merge diffs.
 - **The command:** `python3 data-raw/public_scan.py --terms <terms.json> --conventions
   <filter_conventions.sh> --ref HEAD --hits <hits.tsv>`. The private repos are read from GitHub
-  (78 in the organisation on the day, peek excluded) and held to the floor list in soul's
-  `skills/_shared/filter_conventions.sh`, at soul `4b00ceaf`, less one repository GitHub had made
-  public that day, which the floor still listed (an open issue in soul drops it). The three forms
-  are those of soul's `private_refs.sh`, written again here. The other kinds' patterns are in the
+  (78 in the organisation on the day, peek excluded) and held to the floor list in the conventions repo's
+  `skills/_shared/filter_conventions.sh`, at the conventions repo's `4b00ceaf`, less one repository GitHub had made
+  public that day, which the floor still listed (an open issue in the conventions repo drops it). The three forms
+  are those of the conventions repo's `private_refs.sh`, written again here. The other kinds' patterns are in the
   terms file, which names what it looks for and so is kept with the places, in the private issue;
   the R&D tracking line is a kind there whose `exempts` keeps it out of the private repo's
   `name#N`. A host name inside a CPU string is not counted.
 - **What a count is:** lines that match, so one line naming two repos counts once a kind, and a
   line holding two kinds counts in each; "commits holding it" counts commits. A private repo's
-  bare name counts only when soul's `PUBLIC_LEAK_BARE_NAMES` lists it; the names soul leaves to a
-  reader (`PUBLIC_LEAK_BARE_HUMAN`, ordinary words such as soul, logic, chef and flick) are
-  not counted, and the tree names some of them, as soul's own public conventions do. A home path is
+  bare name counts only when the conventions repo's `PUBLIC_LEAK_BARE_NAMES` lists it; the names it
+  leaves to a reader (`PUBLIC_LEAK_BARE_HUMAN`, ordinary words such as chef and flick) are not
+  counted, and the tree names some of them, as the conventions repo's own public text does. The
+  conventions repo and the governance repo are named by their role, never by name (owner,
+  2026-11-29), and a kind of the terms file counts their names; the marker line `CLAUDE.md`'s
+  tooling writes is not counted. A home path is
   counted when written from the home directory's absolute prefix, as the projects folder
   under `~`, or as a second login's config directory under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
   GraphQL API: titles, bodies, comments, reviews and their comments are the current text; every
@@ -163,5 +166,5 @@ by its text before editing.
 8. **The release and its citation:** the release (the bar's last row); a DOI from Zenodo, whose
    GitHub integration archives a public repository's releases (check it does before relying on
    it); `Config/DOI` in `DESCRIPTION`; `/citation-cff`.
-9. **peek's row in soul's `ecosystem.yml`**, a pull request in soul, with `showcase` and
+9. **peek's row in the conventions repo's `ecosystem.yml`**, a pull request in the conventions repo, with `showcase` and
    `readme` if wanted.

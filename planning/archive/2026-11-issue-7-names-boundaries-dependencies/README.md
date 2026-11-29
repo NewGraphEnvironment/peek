@@ -75,7 +75,7 @@ mutation table. The measurements are `research/dependencies.csv`.
 - `data-raw/dependencies_candidates.csv` gains flick's repo once it exists, and the survey is
       measured again.
 - The CRAN check clause of the rule counts a one-day ERROR: change it to one that persists
-      (said in `research/dependencies.md` and soul's issue 869).
+      (said in `research/dependencies.md` and the conventions repo's issue 869).
 - Any Poisson conversation the survey flags: the owner's call.
 - `crate` goes into `Imports` with the first function that reads the schema (peek#2), not
       here: an unused import is a check NOTE.

@@ -26,6 +26,6 @@
 
 ## Notes (not findings)
 
-- CLAUDE.md:19-20 says the tagline "also lives in ... soul's `ecosystem.yml`". The row is in the open PR soul's issue 868 and is not yet on soul `main`. The PR's tagline is word-for-word the same. It becomes true at merge, which `task_plan.md` already tracks as an open gate ("soul `ecosystem.yml` PR merged").
+- CLAUDE.md:19-20 says the tagline "also lives in ... The conventions repo's `ecosystem.yml`". The row is in the open PR for the conventions repo's issue 868 and is not yet on the conventions repo's `main`. The PR's tagline is word-for-word the same. It becomes true at merge, which `task_plan.md` already tracks as an open gate ("the conventions repo's `ecosystem.yml` PR merged").
 - `.github/workflows/pkgdown.yaml:1` still reads "Build the pkgdown site, and deploy it from main", which contradicts `deploy: false` below it. Round 1 noted this, and 5d96394 fixed the other comment but not this one. Nothing executes it.
 - `pkgdown/favicon/site.webmanifest` gives icon `src` as root-absolute (`/web-app-manifest-*.png`). Served at `/peek/`, those paths resolve to the org root. The same applies to all six local repos with favicons, and it affects only home-screen icons.

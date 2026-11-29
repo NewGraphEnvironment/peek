@@ -235,7 +235,7 @@ suite takes 3 min 32 s (23:28:30 to 23:32:02 UTC), about 3 min of it these tests
 
 ## Phase 5: The occupancy article, and the site
 
-- [x] Read soul's `conventions/writing.md`, `readme.md` and `pkgdown-publishing.md` in full.
+- [x] Read the conventions repo's `conventions/writing.md`, `readme.md` and `pkgdown-publishing.md` in full.
 - [x] `vignettes/occupancy.Rmd` (`bookdown::html_vignette2`), in the order every model's article
       will follow: what the survey is and what the model estimates; one simulated survey fitted
       live, with its estimates and diagnostics; the recovery results for the designs we run;

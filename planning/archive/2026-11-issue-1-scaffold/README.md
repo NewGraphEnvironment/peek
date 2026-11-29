@@ -9,12 +9,12 @@ The branch adds:
 - R-CMD-check and a pkgdown build that never deploys (`deploy: false`; the repo stays private,
   and Pages from a private repo is public);
 - CITATION.cff, `inst/CITATION`, and the auto-update caller;
-- CLAUDE.md built from soul conventions with visibility `internal`. The no-upstream rule for the
+- CLAUDE.md built from the conventions repo's conventions with visibility `internal`. The no-upstream rule for the
   course it learned from moved into it from session memory.
 
 Outside the branch: the first-user repo's issue 44–#47 were transferred here as #2–#5 and their references repointed,
-soul's `ecosystem.yml` row went to soul's issue 868, and the "Protect main" convention
-went to soul's issue 867, so peek has no ruleset for now.
+The conventions repo's `ecosystem.yml` row went to the conventions repo's issue 868, and the "Protect main" convention
+went to the conventions repo's issue 867, so peek has no ruleset for now.
 
 Learned:
 
@@ -34,13 +34,13 @@ Learned:
 - 1 test passes; it fails with the tagline altered.
 - `lintr`: 0 lints. `check_pkgdown()` is clean.
 - A fresh-clone `R CMD check --as-cran` returns Status OK (code-check round 1).
-- The soul registry check reports 0 problems with the row.
+- The the conventions repo registry check reports 0 problems with the row.
 - Code-check took 3 rounds, with findings 0, 2 and 1, all fixed. It ended on an enumeration of the
   6 generated files, of which only the Rd had drifted.
 
 ## Owed
 
-- soul `ecosystem.yml` PR merged
+- The conventions repo `ecosystem.yml` PR merged
 - Post-merge CI on peek `main`: R-CMD-check, pkgdown build (no deploy), update-citation-cff all green
 
 Closed by: PR for branch `1-scaffold-peek-to-nge-package-conventions` (Fixes #1)

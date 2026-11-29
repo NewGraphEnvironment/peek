@@ -1,7 +1,7 @@
 ## Checklist read
 
-- soul `conventions/writing.md`: "A sentence beside a table says what it shows, never what it holds"; "Check that each guard covers the set its sentence names".
-- soul `conventions/code-check.md`, `## Mechanisms` H3s: guard that fails toward pass; fixture that cannot reach the failure mode; proxy is not the property; verification that reads its own output; guard's scope; fix lands in one of two callers; restore the bug and prove the guard fires; shared working tree; wrapper's exit; zero-length, empty and unset; probe broken before the world; written data outlives the fix; serialization loses meaning; one fact derived twice.
+- The conventions repo `conventions/writing.md`: "A sentence beside a table says what it shows, never what it holds"; "Check that each guard covers the set its sentence names".
+- The conventions repo `conventions/code-check.md`, `## Mechanisms` H3s: guard that fails toward pass; fixture that cannot reach the failure mode; proxy is not the property; verification that reads its own output; guard's scope; fix lands in one of two callers; restore the bug and prove the guard fires; shared working tree; wrapper's exit; zero-length, empty and unset; probe broken before the world; written data outlives the fix; serialization loses meaning; one fact derived twice.
 
 Reviewed commit b1d5559. Rendered both articles from a detached worktree of HEAD installed to a scratch library (`R CMD INSTALL --library=<scratch>/lib`, `R_LIBS=<scratch>/lib`). Both rendered without error. Worktree removed afterwards.
 

@@ -20,7 +20,7 @@ Reviewed at HEAD d2010d5, branch `45-write-shares-as-percent-in-the-articles`.
   toward pass", "A proxy is not the property", "Verification that reads its own output",
   "A guard's scope, escape hatches, and remedies", "Restore the bug and prove the guard fires"
   and "One fact derived twice" closely, and skimmed the other eight.
-- soul `conventions/writing.md`: "State each claim by the code's definition" and "Check that
+- The conventions repo `conventions/writing.md`: "State each claim by the code's definition" and "Check that
   each guard covers the set its sentence names".
 
 What I checked against: the bundle (`inst/vignette-data/recovery_occupancy.rds`, read with

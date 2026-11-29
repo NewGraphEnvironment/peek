@@ -1,8 +1,8 @@
 # Where peek stops: its boundary with the rest of the ecosystem
 
-**Verified:** 2026-11-15 · **Issues:** #7 (from soul's issue 605, rule 1) ·
+**Verified:** 2026-11-15 · **Issues:** #7 (from the conventions repo's issue 605, rule 1) ·
 **Produced by:** each tool's `NAMESPACE` on its default branch, read through the GitHub API, and
-the `kind: tool` rows of soul's `ecosystem.yml` at `origin/main` · **Status:** settled at #7's
+the `kind: tool` rows of the conventions repo's `ecosystem.yml` at `origin/main` · **Status:** settled at #7's
 plan gate. Question 5 below was settled at #3's gate (2026-11-15), and questions 1 and 2 at
 #2's (2026-11-16); questions 3 and 4 go to the gates of #4 and #5. Question 1's reader was built
 in #26 (2026-11-25), whose gate also placed catch per length and the code overlay.
@@ -23,10 +23,10 @@ peek turns detection records from any survey into what was there and how often i
 
 ## Every tool, checked for what peek would repeat
 
-All 29 `kind: tool` rows, plus flick, which soul's issue 605 plans and which has no repo yet. Exports
+All 29 `kind: tool` rows, plus flick, which the conventions repo's issue 605 plans and which has no repo yet. Exports
 were matched against the words of peek's subject (detect, occupancy, event, effort, history,
 camera, photo, species, taxon, activity, richness, capture, removal, visit, survey, sample) and
-the hits read. peek has no row in `ecosystem.yml` yet (soul's issue 868).
+the hits read. peek has no row in `ecosystem.yml` yet (the conventions repo's issue 868).
 
 | tool | status | exports | relation to peek |
 |---|---|---|---|
@@ -48,7 +48,7 @@ the hits read. peek has no row in `ecosystem.yml` yet (soul's issue 868).
 | breaks | active | 1 | no overlap |
 | diggs | active | 1 | no overlap |
 | mc | active | 19 | no overlap |
-| fpr | active | 85 | no overlap: its `fpr_photo_*` go to flick and `fpr_kable` to chef (soul's issue 605) |
+| fpr | active | 85 | no overlap: its `fpr_photo_*` go to flick and `fpr_kable` to chef (the conventions repo's issue 605) |
 | ngr | active, retiring | 46 | no overlap |
 | xciter | active | 10 | no overlap |
 | cred | active | 26 | no overlap |

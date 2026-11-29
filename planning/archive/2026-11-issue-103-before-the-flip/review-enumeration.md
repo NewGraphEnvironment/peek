@@ -8,20 +8,20 @@ Rounds 1 to 3 each found a form of a private name that the scan's hand-written p
 
 | term | lines | what they are | verdict |
 |---|---|---|---|
-| repo | 738 | the word DNA, in prose and code | a word, on soul's list for a human reader |
+| repo | 738 | the word DNA, in prose and code | a word, on the conventions repo's list for a human reader |
 | host | 383 | chip names only | not a host |
 | host | 198 | chip names (Apple M1 Max and the like), and `grep -m1` in four shell lines | not a host |
-| repo | 171 | soul named as the conventions' source, in soul's own text below the marker and in ours | on that list; accepted |
+| repo | 171 | the conventions repo named as the conventions' source, in the conventions repo's own text below the marker and in ours | on that list; accepted |
 | repo | 55 | the word trap (camera trap) | a word, on that list |
 | repo | 41 | flick named as the camera-image tool, in the boundary | on that list; accepted |
 | repo | 20 | chef named as the table renderer, in the boundary | on that list; accepted |
-| repo | 16 | logic named in words | on that list; accepted |
-| login | 6 | the four test placeholders, a GitHub API path in data-raw/dependencies_measure.R, soul's text below the marker | accepted, or not a home path |
-| repo | 5 | the program's acronym in soul's text below the marker | soul's text |
-| repo | 4 | soul's text below the marker (one example command, three lines of prose) | soul's text |
+| repo | 16 | the governance repo named in words (scrubbed since, at the owner's word) | on that list; accepted |
+| login | 6 | the four test placeholders, a GitHub API path in data-raw/dependencies_measure.R, the conventions repo's text below the marker | accepted, or not a home path |
+| repo | 5 | the program's acronym in the conventions repo's text below the marker | the conventions repo's text |
+| repo | 4 | the conventions repo's text below the marker (one example command, three lines of prose) | the conventions repo's text |
 | repo | 2 | the English verb, twice, in an archived review | not the repo |
-| repo | 1 | soul's text below the marker (the same example command) | soul's text |
-| repo | 1 | soul's text below the marker | soul's text |
+| repo | 1 | the conventions repo's text below the marker (the same example command) | the conventions repo's text |
+| repo | 1 | the conventions repo's text below the marker | the conventions repo's text |
 | repo | 1 | the comment in R/recovery-occupancy.R | accepted (rides #107) |
 | first_user | 1 | the same comment | accepted (rides #107) |
 | course | 1 | a reviewer's generic description in this branch's round 2 file; it names no course | not the course |

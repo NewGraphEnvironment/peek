@@ -48,7 +48,7 @@ One exception: anything task_plan.md lists under its "## Open decisions" heading
 settled. Ask me each before the phase that needs it, move it to the decisions once I
 answer (when the last item moves out, delete the heading), and write a fork you meet
 yourself under that same heading.
-Where ../soul/skills/_shared/coordinator_lease.sh ledger --all holds a
+Where ../<conventions repo>/skills/_shared/coordinator_lease.sh ledger --all holds a
 `decisions:peek#92` note, its newest one dated 2026-11-26 UTC or later holds my answers
 (a row's first column is epoch seconds: read it in UTC), joined by " | ": each is a
 decision's number, its first words and my option. Record each under the decisions and do

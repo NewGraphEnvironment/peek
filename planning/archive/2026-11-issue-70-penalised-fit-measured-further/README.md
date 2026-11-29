@@ -37,7 +37,7 @@ subsections), and `research/bayesian_alignment.md`.
   35.6 and 3.0. `rare` is short at 0.027. On the low-detection designs a move does not reliably
   mark a worse fit (ratios 0.74, 0.38, 8.48). Building it is #107.
 - **unmarked 1.5.2's `nonparboot()`** never returns on a fit whose search did not converge, and
-  a time limit cannot stop it. Captured as soul's issue 1360; the script skips such fits.
+  a time limit cannot stop it. Captured as the conventions repo's issue 1360; the script skips such fits.
 - Wrong turns kept in `findings.md` and the round files: the per-design reproduction check first
   moved to "a design's last part", which round 4 showed still waited hours in a bootstrap run.
 

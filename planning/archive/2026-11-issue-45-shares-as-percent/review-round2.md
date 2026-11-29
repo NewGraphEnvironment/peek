@@ -7,7 +7,7 @@
 - `code-check-shell.md`, by heading: read 0, not read 72. The diff has no shell code.
 - `code-check-spatial.md`, by heading: read 0, not read 94. The diff has no spatial code.
 - `code-check.md`, by heading: the prose of all 14 H3s under `## Mechanisms` (table rows and evidence skipped), plus "An assertion that matches an interpolated value cannot see the claim around it". Not read: 23 of the stand-alone and security/spreadsheet headings.
-- soul `conventions/writing.md`: "State each claim by the code's definition", "Check that each guard covers the set its sentence names", "A caption names every mark the figure draws", "A sentence beside a table says what it shows, never what it holds", "Define, read and cite every statistic you name".
+- The conventions repo `conventions/writing.md`: "State each claim by the code's definition", "Check that each guard covers the set its sentence names", "A caption names every mark the figure draws", "A sentence beside a table says what it shows, never what it holds", "Define, read and cite every statistic you name".
 
 ## What I checked
 

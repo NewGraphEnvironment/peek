@@ -150,7 +150,7 @@ re-run. Each finding says how it was checked.
 - `python3 data-raw/dependencies_tables.py` reproduces all 51 table rows in
   `research/dependencies.md` exactly. The CSV has 51 rows and 47 columns, 30 on CRAN, 45 with a
   repo read, every visibility `public`, no repo measured twice.
-- `research/boundary.md`: 29 `kind: tool` rows in soul's `ecosystem.yml` today, every status
+- `research/boundary.md`: 29 `kind: tool` rows in the conventions repo's `ecosystem.yml` today, every status
   matches, all 20 export counts match each tool's `NAMESPACE`, every function named exists, and
   the first-user repo's `main` is at `9f3efd3` with every script named present. The function-to-family map
   was not checked function by function.

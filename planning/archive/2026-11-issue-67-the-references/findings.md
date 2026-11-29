@@ -90,7 +90,7 @@ Relates to #12
 - Citing lines by article (literature keys only): occupancy 7, multi-scale 4, removal 9, overlap 8, richness 6: 34 lines, 19 distinct works. `guilleraarroita2010DesignOccupancy` is in the script's `literature` and cited by no article.
 - Under `R/`: 13 `@references` blocks, 30 entries with a DOI, 21 distinct DOIs, about 22 lines of author-year prose. The README's method list cites about 6 more lines.
 - The Zotero group library (4733734), read from `zotero.sqlite` read-only by DOI: 16 of the 19 works have a PDF. Not there: Morris et al. 2019 (`10.1002/sim.8086`), Kellner et al. 2023 (`10.1111/2041-210X.14123`), Taylor 2008 (`10.1016/j.csda.2007.11.003`). The library's keys differ from the articles' (`mackenzie_etal2002EstimatingSite` against `mackenzie2002EstimatingSite`).
-- The MCP `zotero_*` tools answered "No items found" for all three and are not a route (soul's `/zotero-api`); the owner said to use the Zotero and lit-search skills.
+- The MCP `zotero_*` tools answered "No items found" for all three and are not a route (the conventions repo's `/zotero-api`); the owner said to use the Zotero and lit-search skills.
 - `recovery_code_digest()` (`R/recovery.R:303`) parses and deparses, so a comment moves nothing; no row of `data-raw/recovery_mutate.R` and no test names a file this move edits.
 - The alignment check takes about 5 s a run on this machine.
 

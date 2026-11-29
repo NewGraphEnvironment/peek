@@ -57,7 +57,7 @@ How the numbers below were got (02:26Z to 02:42Z):
   interpolated value cannot see the claim around it" and "Documentation Staleness". The other
   standalone, security and spreadsheet headings as index lines only.
 - `code-check-shell.md`, `code-check-spatial.md`: index lines only.
-- The repo's `CLAUDE.md` above the soul marker.
+- The repo's `CLAUDE.md` above the conventions repo's marker.
 
 ## Round 6's findings
 

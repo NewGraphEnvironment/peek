@@ -8,7 +8,7 @@
   value that changed), "Restore the bug and prove the guard fires".
 - `code-check-r.md`, `code-check-shell.md`, `code-check-spatial.md`: by heading; the only code
   change is a wrapped `stop()`, which matches no pattern there.
-- soul `writing.md`: "State each claim by the code's definition", "Check that each guard covers
+- The conventions repo `writing.md`: "State each claim by the code's definition", "Check that each guard covers
   the set its sentence names", "A number says what it is of, in the sentence that carries it".
 
 ## How the numbers were checked

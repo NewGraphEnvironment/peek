@@ -48,7 +48,7 @@ jobs:
     with:
       # The owner decided on 2026-11-15 (peek#3) to publish the site while the repo is private:
       # the articles teach and let the models be checked, and that outweighs a page at a URL
-      # nobody is given. Pages from a private repo is public (soul
+      # nobody is given. Pages from a private repo is public (the conventions repo
       # conventions/pkgdown-publishing.md), so what is published is the README, the reference,
       # NEWS and the articles, and nothing else: the shared workflow deletes CLAUDE.md before
       # the build, refuses a root page not on its list, and deploys with `clean: true`.

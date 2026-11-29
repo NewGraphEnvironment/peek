@@ -20,7 +20,7 @@ When the plan finds that a batch, or one of its members, is more than one PR's w
 **Why here:** three pieces of work, all in `CLAUDE.md`, `planning/` and the issue text:
 - the remedy #8 left open (decision 2, "decided after Phase 2's counts");
 - the `--pre-public` run #8 deferred to a follow-up (decision 3, still not done: `.claude/visibility` reads `internal`);
-- the text above `CLAUDE.md`'s marker: 48 KB against the 30 KB line soul sets for it. 39 lines are flagged by `check_public_render.sh --above`, 2 of them citing other private repos.
+- the text above `CLAUDE.md`'s marker: 48 KB against the 30 KB line the conventions repo sets for it. 39 lines are flagged by `check_public_render.sh --above`, 2 of them citing other private repos.
 
 Each one stops a count from growing, so doing them early is cheaper than doing them at the flip.
 

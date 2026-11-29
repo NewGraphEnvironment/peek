@@ -92,5 +92,5 @@
 
 ## The pull request, 2026-11-23
 
-- Opened as #57. `/compact-prep` ran first: soul's issue 1142 holds the convention candidates.
+- Opened as #57. `/compact-prep` ran first: the conventions repo's issue 1142 holds the convention candidates.
 - Review copy: https://claude.ai/artifact/NezrLJRHygcLCHZkWLymiE (vignettes/overlap.Rmd, login second)

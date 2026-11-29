@@ -58,21 +58,22 @@ private learning repo it was split from.
   `/claude-md-init --public-clean`.
 - **The repository is written as public from 2026-11-29** (`.claude/visibility` reads
   `pre-public`, #103): its tree, commits, issues and pull requests carry no private repo's link
-  or `name#N`, no name on soul's bare list of private repos, no host, home path or client, and
-  nothing that names the course it learned from. A private repo is described in words; the
-  names soul leaves to a reader because they are ordinary words (soul, chef, flick and the like)
-  may stand, as soul's own conventions use them. Before `/planning-archive`, run
+  or `name#N`, no name on the conventions repo's bare list of private repos, no host, home path
+  or client, and nothing that names the course it learned from. A private repo is described in
+  words: the organisation's conventions repo and its governance repo by their role, never by
+  name (owner, 2026-11-29); the names the conventions repo leaves to a reader because they are
+  ordinary words (chef, flick and the like) may stand. Before `/planning-archive`, run
   `python3 data-raw/public_scan.py --only tree` (its header says how) and reword what it finds.
   It takes the terms from the first-user repo's issue 51 (the body's, and each later comment's
-  added kinds and changed patterns, the latest winning) and soul's
-  `skills/_shared/filter_conventions.sh`; where it refuses because soul's floor still lists a
+  added kinds and changed patterns, the latest winning) and the conventions repo's
+  `skills/_shared/filter_conventions.sh`; where it refuses because the conventions repo's floor still lists a
   repo GitHub has since made public, run it on a copy without that name and say so.
   **What is current is scrubbed, and history and earlier revisions stay** (owner, 2026-11-27):
   an issue or pull request with a private name in it is edited, not recreated, and its earlier
   revisions are left as they are. The exceptions, deleted by hand, are #8's and #6's earlier
   revisions that name the course and every earlier revision of #27's body (#110).
 - `tests/testthat/test-peek-package.R` holds DESCRIPTION's Description to the tagline; the
-  tagline also lives in README, the GitHub About and soul's `ecosystem.yml`, and they change together.
+  tagline also lives in README, the GitHub About and the conventions repo's `ecosystem.yml`, and they change together.
 - Setup steps are recorded in `dev/dev.R`; the hex sticker is `data-raw/make_hexsticker.R`.
 - `research/README.md` indexes what is settled: the boundary, and the survey of every package
   peek could build on (`research/dependencies.md`, re-measured with

@@ -355,7 +355,7 @@ Run in the copy: "rewrote 33 tables in research/recovery.md", and the file has t
   designs for finding 2; 2,000 at each of 24 seeds for finding 1; 2,000, 1,000 and 1,000 for
   the third branch's share at 2,000, 1,000 and 600 units.
 - A second detached worktree with `richness_inext <- "2.0.0"` planted, removed: row 88.
-- The indexed full text of three papers, read from the group library through soul's
+- The indexed full text of three papers, read from the group library through the conventions repo's
   `zotero_web.sh` (reads only).
 - Not run: `data-raw/richness_range.R`, `data-raw/recovery_run.R` and
   `data-raw/recovery_mutate.R`, as the brief asks; no mutation row was run through the

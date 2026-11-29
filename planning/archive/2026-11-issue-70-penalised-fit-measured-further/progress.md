@@ -25,7 +25,7 @@
   session's job), collected there, checksums equal (`b7ca5af`).
 - #33: adds signal by its rule (via `small`); the build filed as #107. #31: the bootstrap covers
   about as well as the Hessian on standard designs and less at low detection.
-- unmarked's `nonparboot()` hang captured as soul's issue 1360 on the upstream track (nothing posted).
+- unmarked's `nonparboot()` hang captured as the conventions repo's issue 1360 on the upstream track (nothing posted).
 - Write-up (`44d96b5`), corrected from its claim list (`be4f741`) and round 7 (`5961a89`); alignment
   check logged after the last edit (`60296eb`). Rounds 7 and 8 reviewed the write-up; verdict:
   enumeration, eight rounds, at `60296eb`.

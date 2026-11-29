@@ -11,7 +11,7 @@ hits name what must not be published, so the file is kept out of this repository
 are what `research/public.md` records.
 
 Kinds:
-  - private repos, in the three forms of soul's `private_refs.sh`: a GitHub URL, `<name>#N`, and
+  - private repos, in the three forms of the conventions repo's `private_refs.sh`: a GitHub URL, `<name>#N`, and
     a bare name for the names in `PUBLIC_LEAK_BARE_NAMES`. The private list is read from GitHub
     (`gh repo list --visibility private`) and must hold every name in
     `PUBLIC_LEAK_PRIVATE_REPOS`; this repo's own name is never one of them.

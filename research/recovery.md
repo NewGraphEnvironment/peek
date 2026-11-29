@@ -844,7 +844,7 @@ differs. How it is read:
   penalty on `low_p_psi_0.2`, from 3 surveys where both starts failed, which then count as fits
   that raised an error (1,997 surveys), and none on any other design. A fit whose search did not
   converge is not bootstrapped, since unmarked 1.5.2's `nonparboot()` would never return on it
-  (soul's issue 1360); the run had none.
+  (the conventions repo's issue 1360); the run had none.
 
 <!-- table: occupancy penalised_bootstrap -->
 | design | kind | quantity | truth | coverage, ML | Hessian, sd 10 | bootstrap, sd 10 | Hessian, sd 2.5 | bootstrap, sd 2.5 | Hessian, sd 1.5 | bootstrap, sd 1.5 |

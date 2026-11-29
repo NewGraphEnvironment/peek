@@ -73,7 +73,7 @@ Start from `vignettes/multiscale.Rmd` (#11), the newest model article. It carrie
   - **bias** is defined once and is never a column or an axis;
   - a verdict read off one run carries its margin, and says "narrowly" under 2 Monte Carlo standard errors;
   - the title says what you get from what you collected; the front matter carries a one-line `description:`; no `articles:` block in `_pkgdown.yml`.
-- **soul's `writing.md`** (landed 2026-11-21, reaching peek through the `CLAUDE.md` sync):
+- **The conventions repo's `writing.md`** (landed 2026-11-21, reaching peek through the `CLAUDE.md` sync):
   - a number says what it is of, in the sentence that carries it;
   - each section, bullet and caption reads alone;
   - say what a statistic tells before how it is computed;

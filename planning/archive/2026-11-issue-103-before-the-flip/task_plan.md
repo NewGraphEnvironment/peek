@@ -16,9 +16,9 @@ peek turns public at the flip (#8). Every commit, issue and pull request until t
 that the flip has to clean. The owner decided on 2026-11-27: scrub what is current, rewrite no
 history, and flip in place. Batch 13 has three pieces: the `--pre-public` run that #8 deferred
 (decision 3), the remedy #8 left open (decision 2), and the text above `CLAUDE.md`'s marker.
-That text is now **52.8 KB against soul's 30 KB line**, and `check_public_render.sh --above`
-flags **69 lines** of it: 67 cite only `peek#N`, and 2 cite other private repos (soul's rule 1
-and logic's report assembly).
+That text is now **52.8 KB against the conventions repo's 30 KB line**, and `check_public_render.sh --above`
+flags **69 lines** of it: 67 cite only `peek#N`, and 2 cite other private repos (the conventions repo's rule 1
+and the governance repo's report assembly).
 
 Measured today at `6268c04`, with the terms of the #8 scan:
 - **The tree:** about 530 lines. 443 are in `planning/archive/`: hosts 146, the first-user repo 169,
@@ -46,7 +46,7 @@ Measured today at `6268c04`, with the terms of the #8 scan:
    re-check runs with `--skip 8`.
 3. **The slimmed lessons go to `research/lessons.md`, regrouped by topic** (mechanism). Each
    "What peek#N added" bullet is moved whole and word for word under a topic heading, with its
-   `#N` and date kept in the bullet. Issue-headed sections would make soul's `research_check.sh`
+   `#N` and date kept in the bullet. Issue-headed sections would make the conventions repo's `research_check.sh`
    flag the file as a log; the repo already accepts a `words` flag. `CLAUDE.md` keeps a pointer
    saying to read the file before a model's plan, a long run, or a review of a write-up, and that
    a branch's new lessons go there, not into `CLAUDE.md`.
@@ -75,7 +75,7 @@ Measured today at `6268c04`, with the terms of the #8 scan:
 
 ## Phase 0: Settle the move
 - [x] Release #8's stranded claim (`gh api -X DELETE repos/NewGraphEnvironment/peek/issues/8/labels/in-flight`) and say so in a comment on #8
-- [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 103 <branch> --batch 13 --skip 8` (T from `soul_published_tree`). On a non-zero exit, or any line but `FREE`, build nothing: write the line under `## Open decisions` and stop
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 103 <branch> --batch 13 --skip 8` (T from `<conventions repo>_published_tree`). On a non-zero exit, or any line but `FREE`, build nothing: write the line under `## Open decisions` and stop
 
 ## Phase 1: Write as public from here (`--pre-public`)
 - [x] Run `/claude-md-init --pre-public` on the branch: `.claude/visibility` set to `pre-public` and tracked, the `.gitignore` negation, then steps 2 to 8 to rebuild the text below the marker as public. Commit on the branch only, never on `main`
@@ -86,7 +86,7 @@ Measured today at `6268c04`, with the terms of the #8 scan:
 - [x] Prove that nothing was lost: a script checks that every bullet removed from `CLAUDE.md` is in `research/lessons.md` (normalised for the provenance appended to it)
 - [x] Add the pointer in `CLAUDE.md` and a row in `research/README.md`
 - [x] Move the course section to a memory file, then delete it from `CLAUDE.md`
-- [x] Reword: the two lines citing soul's and logic's issues, in words; the first-user repo's name and issue in "peek" and "Repository Context"; the course mention in the pkgdown paragraph; the one host line
+- [x] Reword: the two lines citing the conventions and governance repos' issues, in words; the first-user repo's name and issue in "peek" and "Repository Context"; the course mention in the pkgdown paragraph; the one host line
 - [x] Verify that the text above the marker is 30,000 bytes or less, and that `check_public_render.sh --above` flags only `peek#N` lines
 
 ## Phase 3: Scrub the tree
