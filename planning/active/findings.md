@@ -183,3 +183,8 @@ does not block this move; the stub is for unmarked's other users.
   `data-raw/runs_launch.sh` from a clone of the pushed branch (`pen` at 4 workers, `penboot` at 14).
   At 19 minutes the machine's load was 34 with the 18 workers at about 60% of a core each and nothing
   else busy: a little oversubscribed (16 cores), left running.
+- At 1 h 20 min (00:47Z) `pen` had printed 10 of 14 designs and `penboot` none (its slow designs'
+  parts go first and print in design order). Another session's Docker virtual machine on the M4
+  then took most of the machine (1-minute load 1,001, its VM process at 236% CPU) and this move's
+  18 workers fell to about 22% of a core each. Left running: the per-design seconds in these logs
+  measure a shared machine, not the fits' cost.
