@@ -46,3 +46,4 @@
 - `CLAUDE.md`'s pre-archive check names where its terms and floor come from, and what to do when soul's floor still lists a repo made public.
 - `public_scan.py` reads merge diffs too (`--cc`); `research/public.md` names the Actions artifacts as not read, and describes the text below the marker correctly.
 - The records_fdis_compare log matches the script's printing (padding, case, the table's header); the archived CSV keeps its CRLF line endings, so its diff is the one changed line.
+- The full scan again at `e1b1397`, 18:32 to 18:47Z, with the widened pattern and merge diffs: history now 708 lines in 88 commits for the first-user repo (629 and 82 before; the widening, the merge diffs and this branch's sixth commit together), host 391 in 96; every other column as before. `research/public.md` carries it.
