@@ -56,6 +56,14 @@ private learning repo it was split from.
   (owner, 2026-11-28). When the
   package goes public (peek#8): remove those two lines and the job, and run
   `/claude-md-init --public-clean`.
+- **The repository is written as public from 2026-11-29** (`.claude/visibility` reads
+  `pre-public`, #103): its tree, commits, issues and pull requests name no private repo, host,
+  home path, client or the course it learned from. Before `/planning-archive`, run
+  `python3 data-raw/public_scan.py --only tree` with the terms kept in the first-user repo's
+  issue 51 (its header says how), and reword what it finds. **What is current is scrubbed, and
+  history and earlier revisions stay** (owner, 2026-11-27): an issue or pull request with a
+  private name in it is edited, not recreated, and its earlier revisions are left as they are;
+  the three exceptions, revisions deleted by hand, are #110's.
 - `tests/testthat/test-peek-package.R` holds DESCRIPTION's Description to the tagline; the
   tagline also lives in README, the GitHub About and soul's `ecosystem.yml`, and they change together.
 - Setup steps are recorded in `dev/dev.R`; the hex sticker is `data-raw/make_hexsticker.R`.
@@ -264,8 +272,9 @@ three times for that).
 share, logged runs and the mutation table, prototypes and rules chosen on results, tests,
 readers, articles and their review, the references and the two books, and git and the
 machines, each lesson with the issue and date it came from (#103 moved them there). Read the
-topics a piece of work touches before its plan, a long run, or a review of a write-up. A
-branch's new lessons go there, under the topic that fits, not into this file.
+topics a piece of work touches at the start of a branch's work. A branch's new lessons go there,
+under the topic that fits, not into this file: that includes what `/compact-prep` and
+`/planning-archive` would add here as a working rule.
 
 ### Size a plan to one reviewable pull request
 
