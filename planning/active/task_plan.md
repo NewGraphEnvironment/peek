@@ -131,10 +131,10 @@ archive. Phase 5 adds the pointer's wider trigger, the revisions decision and th
 - None in this pull request. The occupancy comment waits on the next logged run (recorded in `research/public.md`), and the revision deletions are in the new issue.
 
 ## Validation
-- [ ] Tests pass (no file under `R/` changes): `test-references.R`, `test-recovery-bundle.R`, `test-peek-package.R`, `test-names.R`, then `devtools::test()` with no live recovery files beyond what CI runs
-- [ ] `data-raw/bayesian_alignment_check.R` run, since a file it may cite moved
-- [ ] `/code-check branch` clean
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (no file under `R/` changes): `test-references.R`, `test-recovery-bundle.R`, `test-peek-package.R`, `test-names.R`, then `devtools::test()` with no live recovery files beyond what CI runs
+- [x] `data-raw/bayesian_alignment_check.R` run, since a file it may cite moved
+- [x] `/code-check branch` clean
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion, then `/gh-pr-push`, with `Closes #103` and `Relates to #8`
 
 How each change is proved:
