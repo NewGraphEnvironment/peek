@@ -38,7 +38,8 @@ cat("the working tree is ", if (is.na(dirty)) "of unknown state (git status fail
 lib <- src0$work[nzchar(src0$attachment)]
 long <- which(rows0$work %in% lib & nzchar(rows0$page) & lengths(strsplit(rows0$quote, " ")) >= 10L)[1]
 out <- which(rows0$work %in% src0$work[grepl("^outside the library", src0$copy)])[1]
-unread <- which(rows0$verdict == "not read")[1]
+# no row is `not read` since #94: the case is planted, by marking the copy of a library work's source as not read
+unread <- which(rows0$work %in% lib)[1]
 stopifnot(!is.na(long), !is.na(out), !is.na(unread))
 src_of <- function(i) match(rows0$work[i], src0$work)
 
@@ -115,7 +116,7 @@ run("a quote with no word in it", "the quote has no word in it", rows = edit(row
 run("a quote cut into runs too short to place", "a run of the quote under",
     rows = edit(rows0, long, "quote", sub("^(\\S+ \\S+) ", "\\1 ... ", rows0$quote[long])))
 run("a verdict on a work whose copy is not read", "the source's copy is `not read`",
-    rows = edit(rows0, unread, "verdict", "supports"))
+    src = edit(src0, src_of(unread), "copy", "not read: planted by this script"))
 run("a work read outside the library marked not read", "the source names a copy that was read",
     rows = edit(rows0, out, "verdict", "not read"))
 
