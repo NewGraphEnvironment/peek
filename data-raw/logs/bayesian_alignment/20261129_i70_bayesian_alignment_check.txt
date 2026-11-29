@@ -1,8 +1,8 @@
-bayesian_alignment_check 2026-11-29T04:55:08Z
-commit 44d96b5b3e5fd1b2d941a31bb809c6d3d17ad8f7; models occupancy, multiscale, removal
+bayesian_alignment_check 2026-11-29T05:04:38Z
+commit 4247ba702f7d893f80077c94874b47a10a9b2e86; models occupancy, multiscale, removal
 the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
-== occupancy: research/bayesian_alignment.md md5 dcdb89e0b96c9276159447cafc7a671d
+== occupancy: research/bayesian_alignment.md md5 536b33bfdaef99676093204a78dfe6de
 ok   line 78 mcelreath2020StatisticalRethinking p. 44
 ok   line 83 mcelreath2020StatisticalRethinking p. 44
 ok   line 93 gelman_etal2013Bayesiandata p. 412
