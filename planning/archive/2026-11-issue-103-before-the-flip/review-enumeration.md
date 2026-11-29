@@ -30,3 +30,9 @@ Rounds 1 to 3 each found a form of a private name that the scan's hand-written p
 No other term had a hit. Nothing sits outside an accepted class or a reading that is not the name. The three round-3 findings were fixed before this ran.
 
 One mistake in the probe itself: its first form put a trailing boundary on the path-prefix terms, so the home prefix could not match a path; the run above has that fixed, and it finds the four placeholders the scan counts.
+
+## Again after round 4 (2026-11-29, after the conventions and governance repos were named by role)
+
+The same 93 terms over the 746 tracked text files at the head after round 4's fixes. The conventions repo's name has no hit outside `CLAUDE.md`'s generated text below its marker (25 lines) and the marker itself, kept as a constant in `data-raw/public_scan.py`. The governance repo's name has 11 hits, every one the English word. The scan's tree-only form at the same head finds only the accepted lines (the occupancy comment, the four test placeholders) and the generated text below the marker.
+
+Round 4 also found sentences the rewrite had mangled, so every phrase the rewrite added ("the conventions repo", "the governance repo") was listed with the word before it, 133 of them: each reads as English (prepositions, conjunctions, verbs naming an action on the repo), and the mangled ones round 4 named were fixed first.

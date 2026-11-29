@@ -9,7 +9,7 @@ this issue: without it they would start in parallel and each pick its own names,
 of a "survey", and whichever model package its author knows. This issue fixes the naming scheme
 and the package boundary, and measures every candidate dependency against its alternatives
 (including writing our own) so each one is taken on evidence. It is the first worked example of
-The conventions repo's issue 869. The issue has no comments.
+the conventions repo's issue 869. The issue has no comments.
 
 What exploration found:
 

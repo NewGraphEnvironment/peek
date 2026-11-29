@@ -374,6 +374,5 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 - **Over ssh to a Mac a login shell prints escape codes on stdout**: send a tar stream through a
   plain `ssh <host> 'cmd'`, not `bash -lc`, or the archive reads as an unknown format. (#93, 2026-11-28)
 - **The GitHub API's hourly limit is shared with every session on the account.** A scan that
-  reads every Actions log needs about 2,000 calls; one run read 64 of 308 before the limit
-  refused the rest. Read `gh api rate_limit` first and wait for the reset when it is low. A name
-  a script shadows (`enum.py` in a scratch directory) breaks `import re`. (#103, 2026-11-29)
+  reads every Actions log asks for each log; one run read 64 of 308 before the limit refused the
+  rest. Read `gh api rate_limit` first and wait for the reset when it is low. (#103, 2026-11-29)

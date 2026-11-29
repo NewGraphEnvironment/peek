@@ -1,6 +1,6 @@
 # Going public: the bar a release clears first, and the flip
 
-**Verified:** 2026-11-23, the bar; "What becomes public" and the flip's first three steps on 2026-11-29 at `1bc01ab` (#103); the bar's rows at `eac8ed0` on `main`; the richness row on 2026-11-24, at #14's head, the references row the same day, at #67's, and the guard row the same day, at `06c5ff5` (#63), with #67's rows at `38da9ef` on 2026-11-25, and the multi-scale row's counts at #68's `867fa09` the same day and again at #92's `962c446` on 2026-11-27 · **Issues:** #8 (the bar and the flip), #103 and #110 (the remedy), #9
+**Verified:** 2026-11-23, the bar; "What becomes public" and the flip's first three steps on 2026-11-29 at `fefe3a2` (#103); the bar's rows at `eac8ed0` on `main`; the richness row on 2026-11-24, at #14's head, the references row the same day, at #67's, and the guard row the same day, at `06c5ff5` (#63), with #67's rows at `38da9ef` on 2026-11-25, and the multi-scale row's counts at #68's `867fa09` the same day and again at #92's `962c446` on 2026-11-27 · **Issues:** #8 (the bar and the flip), #103 and #110 (the remedy), #9
 (the umbrella), #60 (the literature check) · **Produced by:** the artifact each row names, and
 the commands in "How the review was made" · **Status:** the bar is not met: three of its ten rows are not met, each waiting on work still open; nothing has been flipped.
 
@@ -34,7 +34,7 @@ keep peek private.
 
 At the flip the repository turns public whole: its tree, every commit on its branches and pull
 requests, the built site's history on `gh-pages`, every issue and pull request with its earlier
-revisions, and the Actions logs. Each was read on 2026-11-29, from 20:32 UTC, for names that
+revisions, and the Actions logs. Each was read on 2026-11-29, from 23:17 UTC, for names that
 must not be published, after #103 scrubbed the tree and `CLAUDE.md`. This file records counts
 only: the places they come from are listed in an issue in the private first-user repo, since
 everything here turns public too. The first reading, on 2026-11-23 before any scrub, is in this
@@ -62,40 +62,48 @@ Matching lines, by kind and surface:
 | the course or its instructor | 30 | 14 | 0 | 0 | 0 | 1 | 7 | 0 |
 | the owner's login or a home path | 153 | 54 | 4 | 0 | 1 | 4 | 7 | 0 |
 | a client or project slug | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| the R&D tracking line, kept on purpose | 0 | 0 | 0 | 0 | 0 | 27 | 21 | 0 |
+| the conventions repo's or the governance repo's name | 698 | 100 | 1 | 0 | 24 | 26 | 113 | 2 |
+| the R&D tracking line, kept on purpose | 0 | 0 | 0 | 0 | 0 | 28 | 21 | 0 |
 
 What the counts say:
 
-- **The tree holds 5 lines, each accepted:** the comment near the top of `R/recovery-occupancy.R`
+- **The tree holds 5 lines, each accepted,** and one more the scan found, a line of #103's own
+  notes that quoted the owner's words with both repos' names, reworded after it: the comment near the top of `R/recovery-occupancy.R`
   that names the first-user repo, left because it is in occupancy's recovery sources and editing
   it alone costs a logged run (it rides the next change that pays for one, #107); and the 4
   lines of `tests/testthat/test-recovery.R` that test `home_tilde()` on a placeholder home path.
   `CLAUDE.md` above the marker holds none of the kinds counted.
-- **`CLAUDE.md` below the marker** holds 5 lines, all the conventions repo's own convention text as it is built
-  for a public repository: four name a private repo (one in an example command, three in prose
-  about that repo's own work), and one shows a home path with a placeholder name. They change only where the conventions repo writes them.
-- **The current text of issues and pull requests** holds 97 matching lines in 27 items, #110's
-  work. The R&D tracking line is counted apart, and stays.
-- **History and earlier revisions keep their names, by the owner's remedy.** 212 commits of 892
-  hold one; 8 of them are #103's own, mostly through the lines its scrub removed, which its diffs
+- **`CLAUDE.md` below the marker** holds 29 lines, all the conventions repo's own convention text
+  as it is built for a public repository: 24 name the conventions repo, four name another private
+  repo (one in an example command, three in prose about that repo's own work), and one shows a
+  home path with a placeholder name. They change only where the conventions repo writes them.
+- **The current text of issues and pull requests** holds 123 matching lines in 34 items, #110's
+  work: 97 in 27 items before the two repos' names were counted, and 26 naming them, in 14
+  items. The R&D tracking line is counted apart, and stays.
+- **History and earlier revisions keep their names, by the owner's remedy.** 252 commits of 897
+  hold one; 15 of them are #103's own, mostly through the lines its scrub removed, which its diffs
   carry; history also counts more than on 2026-11-23 because it now reads merge diffs and more
   forms of the names.
-- **Nothing is in the 307 Actions logs read**, none of the 44 commits only `gh-pages` holds has
-  a hit, and no client or project slug is anywhere.
+- **The Actions logs hold 2 lines in 309 read,** both a commit subject naming the conventions
+  repo that a checkout step printed: the same text as history, gone when the logs are deleted
+  (the flip's step 6). None of the 44 commits only `gh-pages` holds has a hit, and no client or
+  project slug is anywhere.
 
 ### How the review was made
 
-- **When and on what:** 2026-11-29, from 20:32 to 20:47 UTC; #103's branch at `1bc01ab`, and
-  origin's refs after `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`: 892
-  commits, `origin/main` at `6268c04`, no tags; 81 issues and 29 pull requests; 308 Actions
-  runs, 307 logs read (run 46231071324 has no log on GitHub). Four runs came before it that day.
+- **When and on what:** 2026-11-29, from 23:17 to 23:33 UTC; #103's branch at `fefe3a2`, and
+  origin's refs after `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`: 897
+  commits, `origin/main` at `6268c04`, no tags; 81 issues and 30 pull requests; 312 Actions
+  runs, 309 logs read (two runs were still going, and run 46231071324 has no log on GitHub).
+  Five runs came before it that day.
   The first read 64 logs before the API's hourly limit, which other work on the same account had
   spent, refused the rest. The next three, at `ee9211d`, `e1b1397` and `866e5f1`, read 307 each,
   and after each a round of #103's review found a form of a name the patterns missed: the
   first-user repo's name capitalised or inside an identifier (6 tree lines, then reworded), a
   host name inside an identifier (one current comment on #8), a reversed path form of the
-  course's name, and a second login's config directory. This run's terms count all of them, and
-  it reads merge diffs.
+  course's name, and a second login's config directory. The fifth, at `1bc01ab`, counted all of
+  them and read merge diffs. This one adds the kind for the two repos' names (the owner's word,
+  after the pull request opened).
 - **The command:** `python3 data-raw/public_scan.py --terms <terms.json> --conventions
   <filter_conventions.sh> --ref HEAD --hits <hits.tsv>`. The private repos are read from GitHub
   (78 in the organisation on the day, peek excluded) and held to the floor list in the conventions repo's
@@ -111,8 +119,10 @@ What the counts say:
   leaves to a reader (`PUBLIC_LEAK_BARE_HUMAN`, ordinary words such as chef and flick) are not
   counted, and the tree names some of them, as the conventions repo's own public text does. The
   conventions repo and the governance repo are named by their role, never by name (owner,
-  2026-11-29), and a kind of the terms file counts their names; the marker line `CLAUDE.md`'s
-  tooling writes is not counted. A home path is
+  2026-11-29). A kind of the terms file counts the conventions repo's name in any form, and the
+  governance repo's only where it cannot be the English word (after the organisation's name, or
+  before `#`, `'s`, `, the` or `, knowledge`); the wide search of a review reads every other use.
+  The marker line `CLAUDE.md`'s tooling writes is not counted. A home path is
   counted when written from the home directory's absolute prefix, as the projects folder
   under `~`, or as a second login's config directory under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
   GraphQL API: titles, bodies, comments, reviews and their comments are the current text; every
@@ -124,17 +134,17 @@ What the counts say:
   log cannot be read is named with `gh`'s error.
 - **What it does not read:** the Actions artifacts (2 unexpired on 2026-11-29: the check's
   results with the source tarball, and the site; they hold copies of the tree and of `gh-pages`),
-  the tree's binary files (19 at `1bc01ab`: the bundles and images;
+  the tree's binary files (19 at `fefe3a2`: the bundles and images;
   the bundles record the machine a run was made on by its CPU, not a host name), and the author
-  and committer of each commit, which name the owner. The totals in "What the counts say" (27
-  items, 212 and 8 commits, 44 commits) are read from the hits file and git, not printed by the
+  and committer of each commit, which name the owner. The totals in "What the counts say" (34
+  items, 252 and 15 commits, 44 commits) are read from the hits file and git, not printed by the
   script.
 - **Between readings:** `python3 data-raw/public_scan.py --only tree` reads the tree and
   `CLAUDE.md` alone, and `CLAUDE.md` says to run it before a branch is archived.
 
 ## The flip
 
-In this order, each step checked against the files at `eac8ed0`, steps 1 to 3 again at `1bc01ab` (#103). Line numbers move: find each
+In this order, each step checked against the files at `eac8ed0`, steps 1 to 3 again at `fefe3a2` (#103). Line numbers move: find each
 by its text before editing.
 
 1. **Re-run the review at the flip's commit** (`data-raw/public_scan.py`, as above). Go on only

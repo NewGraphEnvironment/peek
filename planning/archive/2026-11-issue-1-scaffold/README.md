@@ -13,7 +13,7 @@ The branch adds:
   course it learned from moved into it from session memory.
 
 Outside the branch: the first-user repo's issue 44–#47 were transferred here as #2–#5 and their references repointed,
-The conventions repo's `ecosystem.yml` row went to the conventions repo's issue 868, and the "Protect main" convention
+the conventions repo's `ecosystem.yml` row went to the conventions repo's issue 868, and the "Protect main" convention
 went to the conventions repo's issue 867, so peek has no ruleset for now.
 
 Learned:
@@ -34,7 +34,7 @@ Learned:
 - 1 test passes; it fails with the tagline altered.
 - `lintr`: 0 lints. `check_pkgdown()` is clean.
 - A fresh-clone `R CMD check --as-cran` returns Status OK (code-check round 1).
-- The the conventions repo registry check reports 0 problems with the row.
+- The conventions repo's registry check reports 0 problems with the row.
 - Code-check took 3 rounds, with findings 0, 2 and 1, all fixed. It ended on an enumeration of the
   6 generated files, of which only the Rd had drifted.
 
