@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-11-29 · **Issues:** #11, #12, #13, #14, #25, #26, #52, #63, #67, #68, #69, #70, #92, #93 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-11-29 · **Issues:** #11, #12, #13, #14, #25, #26, #52, #63, #67, #68, #69, #70, #92, #93, #103 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -217,6 +217,16 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   stands `occuPEN()` in for `occu()`; when #93 made the fit pass `control`, the stand-in took it
   into `...` and dropped it, and its lambda-0 guard would have stopped three designs. After any
   change to how `R/` calls a wrapped function, run a short run of each script that mocks it. (#70, 2026-11-29)
+- **A scrub and the scan that checks it must not share one predicate.** #103 scrubbed the tree
+  with the scan's own patterns, so a form no pattern named (a name capitalised, inside an
+  identifier, in a reversed path, a second login's directory) was invisible to both, and three
+  review rounds each found one more. What ended it was an enumeration of every private term as a
+  bare string, case ignored, any non-alphanumeric boundary and none after a path prefix, over
+  every tracked file, each hit classified. Decide a pattern's boundary on each side apart: `-`
+  before a host name is `grep -m1`, after it a branch name. (#103, 2026-11-29)
+- **A table copied from a scan is restated after every rescan, including the narration of the
+  runs.** Five runs in one day each moved a few cells, and one count split across a line was
+  missed once. (#103, 2026-11-29)
 
 ## Readers
 
@@ -363,3 +373,7 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   file, or write it with none. (#92, 2026-11-27)
 - **Over ssh to a Mac a login shell prints escape codes on stdout**: send a tar stream through a
   plain `ssh <host> 'cmd'`, not `bash -lc`, or the archive reads as an unknown format. (#93, 2026-11-28)
+- **The GitHub API's hourly limit is shared with every session on the account.** A scan that
+  reads every Actions log needs about 2,000 calls; one run read 64 of 308 before the limit
+  refused the rest. Read `gh api rate_limit` first and wait for the reset when it is low. A name
+  a script shadows (`enum.py` in a scratch directory) breaks `import re`. (#103, 2026-11-29)
