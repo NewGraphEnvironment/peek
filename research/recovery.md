@@ -823,9 +823,9 @@ gives a reason. Using a weak penalty as a check instead, flagging a survey whose
 moves, was measured for #33 (below) and is built, if at all, at #107.
 
 
-#### The bootstrap interval (#31)
+#### The bootstrap interval
 
-The same penalised fits, with unmarked's nonparametric bootstrap (`nonparboot()`, 100 resamples a
+Measured for #31: the same penalised fits, with unmarked's nonparametric bootstrap (`nonparboot()`, 100 resamples a
 fit) in place of the Hessian's interval: every design at 2,000 surveys, the run logged in
 `data-raw/logs/recovery_run/20261128_i70_recovery_run-penalised_occupancy_bootstrap.txt` (M4 Max,
 `data-raw/recovery_run-penalised.R 2000 bootstrap 100`), written to
@@ -901,9 +901,9 @@ interval stays the one these tables hold the penalty to. On a shared M4 Max a bo
 took 2,328 to 9,146 s for a design's 2,000 surveys on twelve designs, about 14,600 s on
 `falling_p_by_pass` and 16,600 s on `covariates`: 1.2 to 8.3 s a survey.
 
-#### How far a weak penalty moves one survey (#33)
+#### How far a weak penalty moves one survey
 
-The design means above say a weak penalty barely moves an estimate where the data decide it and
+Measured for #33. The design means above say a weak penalty barely moves an estimate where the data decide it and
 moves it a lot where they do not. This measures it survey by survey, as a possible check. The
 Hessian run above also refits each survey at sd 2.5 and compares, for each quantity a design is
 held to, the package's estimate with the refit's and the truth, noting whether the package's fit
