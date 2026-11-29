@@ -74,12 +74,12 @@ Measured today at `6268c04`, with the terms of the #8 scan:
    mention in the pkgdown paragraph is reworded to point at that rule.
 
 ## Phase 0: Settle the move
-- [ ] Release #8's stranded claim (`gh api -X DELETE repos/NewGraphEnvironment/peek/issues/8/labels/in-flight`) and say so in a comment on #8
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 103 <branch> --batch 13 --skip 8` (T from `soul_published_tree`). On a non-zero exit, or any line but `FREE`, build nothing: write the line under `## Open decisions` and stop
+- [x] Release #8's stranded claim (`gh api -X DELETE repos/NewGraphEnvironment/peek/issues/8/labels/in-flight`) and say so in a comment on #8
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 103 <branch> --batch 13 --skip 8` (T from `soul_published_tree`). On a non-zero exit, or any line but `FREE`, build nothing: write the line under `## Open decisions` and stop
 
 ## Phase 1: Write as public from here (`--pre-public`)
-- [ ] Run `/claude-md-init --pre-public` on the branch: `.claude/visibility` set to `pre-public` and tracked, the `.gitignore` negation, then steps 2 to 8 to rebuild the text below the marker as public. Commit on the branch only, never on `main`
-- [ ] Verify that `check_public_render.sh` passes below the marker, and that the scan's `claude_below` column is 0 for the private kinds
+- [x] Run `/claude-md-init --pre-public` on the branch: `.claude/visibility` set to `pre-public` and tracked, the `.gitignore` negation, then steps 2 to 8 to rebuild the text below the marker as public. Commit on the branch only, never on `main`
+- [x] Verify that `check_public_render.sh` passes below the marker, and that the scan's `claude_below` column is 0 for the private kinds
 
 ## Phase 2: `CLAUDE.md` above the marker
 - [ ] Write `research/lessons.md`: a provenance header (`**Verified:**`, `**Issues:**`, `**Produced by:** moved from CLAUDE.md at <sha>`), with every bullet of the 14 "What peek#N added" blocks under topic headings that carry no issue number
