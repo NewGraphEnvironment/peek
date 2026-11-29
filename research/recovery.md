@@ -672,7 +672,7 @@ measurement and not a change (#23). `data-raw/recovery_run-penalised.R` fits eve
 `pk_fit_occupancy()`, on the same 2,000 surveys as the tables above. Everything else is the
 package's own: the two starts, the checks, and `predict()`. Its tables are from the run logged
 in `data-raw/logs/recovery_run/20261128_i70_recovery_run-penalised_occupancy.txt`, made on the
-Apple M4 Max (its header reads `Darwin 25.6.0`); the run before it,
+Apple M4 Max (its header reads `cpu Apple M4 Max`); the run before it,
 `20261116_04_recovery_run-penalised_occupancy.txt`, gave the same rows on every design but the
 three searched on a form. The script writes only where its unpenalised fits reproduce
 `recovery.csv`, so on another machine `split` stops it (#35).
@@ -905,9 +905,9 @@ took 2,328 to 9,146 s for a design's 2,000 surveys on twelve designs, about 14,6
 
 The design means above say a weak penalty barely moves an estimate where the data decide it and
 moves it a lot where they do not. This measures it survey by survey, as a possible check. The
-Hessian run above also refits each survey at sd 2.5 and records, for each quantity a design is
-held to, the package's estimate, the refit's and the truth, and whether the package's fit failed
-a boundary row (`research/recovery_sensitivity.csv`). A survey's **move** is the largest
+Hessian run above also refits each survey at sd 2.5 and compares, for each quantity a design is
+held to, the package's estimate with the refit's and the truth, noting whether the package's fit
+failed a boundary row; `research/recovery_sensitivity.csv` keeps one summary row a design. A survey's **move** is the largest
 difference between the two fits, on the probability scale, over its quantities.
 
 The rule was fixed at #70's gate (owner, 2026-11-28), before any result. A survey is flagged when

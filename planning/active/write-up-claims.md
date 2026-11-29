@@ -42,3 +42,12 @@ in prose are read as the tables print them (`sprintf("%.3f")`).
 
 Rows 3, 4, 13, 16, 22, 31-33, 40, 48, 49, 51, 55, 56 carry no number or quantity: headings,
 fragments of unchanged sentences, pointers and definitions.
+
+Round 7 (a fresh reviewer, `review-round7.md`) re-derived every numbered row and found three more,
+all corrected after `be4f741`:
+
+| claim | source | value there | verdict |
+|---|---|---|---|
+| the run's header reads `Darwin 25.6.0` (`recovery.md`, the sentence naming the new log) | `20261128_i70_..._occupancy.txt` lines 13-16 | `os macOS Tahoe 26.6.2`, `cpu Apple M4 Max`; `Darwin 25.6.0` is the old log's | **kept from the old log when the sentence moved: corrected** |
+| the run records each survey's estimates in `recovery_sensitivity.csv` (row 34) | the CSV; `write_rows()` | 14 rows, one summary a design; per-survey rows stay in memory | **corrected** |
+| a `_bootstrap` log is a short run (logs README, an unchanged line) | the new bootstrap log | a full run, 2,000 surveys on every design | **left out of the list (an unchanged line made untrue): corrected** |
