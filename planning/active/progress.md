@@ -38,3 +38,7 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1 and Phase 4, 2026-11-29
+- Completed: the seven works checked against the library (six in, Seber and Le Cren 1967 not); Seber and Le Cren read in JSTOR's read-only view and its sentence reworded (the Zippin contrast dropped); the three works knowledge#274 filed and Morris, Kellner and Taylor read against the library's PDFs; `references.md` brought up to date. 146 of 146 rows of library works held to a page and a quote.
+- Next: tests and the rewrite of `data-raw/vignette_bib.R` (Phases 2 and 3), then the library item and note for Seber and Le Cren, the bar's wording in `research/public.md`, and Phase 5.

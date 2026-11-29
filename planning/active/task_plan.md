@@ -41,7 +41,7 @@ Owner approved the plan on 2026-11-28 with its recommendations: the Web API read
 ## Phases
 
 ## Phase 1: confirm the seven, before any code
-- [ ] For each work, check the library item against its DOI and that it has a PDF (Web API). A work with no PDF in the library stops the move and is named. Seber 1982 is settled by whether #106 merged.
+- [x] For each work, check the library item against its DOI and that it has a PDF (Web API). A work with no PDF in the library stops the move and is named. Seber 1982 is settled by whether #106 merged.
 
 ## Phase 2: tests first
 - [ ] Extend `tests/testthat/test-references.R` (or a sibling file for the script's pure functions) so that:
@@ -59,10 +59,10 @@ Show each red, as the repo does for guards.
 - [ ] Write the script's header as the reason the Crossref route went.
 
 ## Phase 4: the references read
-- [ ] For each of the six newly in-library works, read the page that says what is cited and add the page and quote to `research/references.csv`.
-- [ ] Run `data-raw/references_check.R` for them (it needs the library's PDFs on this machine), and record the log under `data-raw/logs/references/`, named with `i94`.
-- [ ] Update `research/references.md`, including its header status and counts, the three contested statements the read changed, and the occupancy-article decision (decision 2).
-- [ ] Update `research/references_sources.csv`, with no `copy` entry for a work outside the library.
+- [x] For each of the six newly in-library works, read the page that says what is cited and add the page and quote to `research/references.csv`.
+- [x] Run `data-raw/references_check.R` for them (it needs the library's PDFs on this machine), and record the log under `data-raw/logs/references/`, named with `i94`.
+- [x] Update `research/references.md`, including its header status and counts, the three contested statements the read changed, and the occupancy-article decision (decision 2).
+- [x] Update `research/references_sources.csv`, with no `copy` entry for a work outside the library.
 
 ## Phase 5: records
 - [ ] Edit `research/public.md` for #8's row if it is met, and NEWS.
@@ -74,7 +74,7 @@ Show each red, as the repo does for guards.
 - [ ] `/code-check branch` (three rounds), `/planning-archive`, `/gh-pr-push` with a `Closes #73` and `Closes #60` body, `Closes #94`. No logged recovery run and no mutation table is needed, since nothing under `R/` changes. The move is a documentation and script change only.
 
 ## Before Phase 1
-- [ ] `git fetch`, merge `origin/main`, and read `data-raw/vignette_bib.R`, `research/references*.csv` and `tests/testthat/test-references.R` again if #106 has merged; if it has not, stop and say so
+- [x] `git fetch`, merge `origin/main`, and read `data-raw/vignette_bib.R`, `research/references*.csv` and `tests/testthat/test-references.R` again if #106 has merged; if it has not, stop and say so
 
 ## Verification
 - `Rscript data-raw/vignette_bib.R` twice from a clean tree gives byte-identical `.bib` files.
