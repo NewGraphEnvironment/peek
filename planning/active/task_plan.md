@@ -82,12 +82,12 @@ Measured today at `6268c04`, with the terms of the #8 scan:
 - [x] Verify that `check_public_render.sh` passes below the marker, and that the scan's `claude_below` column is 0 for the private kinds
 
 ## Phase 2: `CLAUDE.md` above the marker
-- [ ] Write `research/lessons.md`: a provenance header (`**Verified:**`, `**Issues:**`, `**Produced by:** moved from CLAUDE.md at <sha>`), with every bullet of the 14 "What peek#N added" blocks under topic headings that carry no issue number
-- [ ] Prove that nothing was lost: a script checks that every bullet removed from `CLAUDE.md` is in `research/lessons.md` (normalised for the provenance appended to it)
-- [ ] Add the pointer in `CLAUDE.md` and a row in `research/README.md`
-- [ ] Move the course section to a memory file, then delete it from `CLAUDE.md`
-- [ ] Reword: the two lines citing soul's and logic's issues, in words; the first-user repo's name and issue in "peek" and "Repository Context"; the course mention in the pkgdown paragraph; the one host line
-- [ ] Verify that the text above the marker is 30,000 bytes or less, and that `check_public_render.sh --above` flags only `peek#N` lines
+- [x] Write `research/lessons.md`: a provenance header (`**Verified:**`, `**Issues:**`, `**Produced by:** moved from CLAUDE.md at <sha>`), with every bullet of the 14 "What peek#N added" blocks under topic headings that carry no issue number
+- [x] Prove that nothing was lost: a script checks that every bullet removed from `CLAUDE.md` is in `research/lessons.md` (normalised for the provenance appended to it)
+- [x] Add the pointer in `CLAUDE.md` and a row in `research/README.md`
+- [x] Move the course section to a memory file, then delete it from `CLAUDE.md`
+- [x] Reword: the two lines citing soul's and logic's issues, in words; the first-user repo's name and issue in "peek" and "Repository Context"; the course mention in the pkgdown paragraph; the one host line
+- [x] Verify that the text above the marker is 30,000 bytes or less, and that `check_public_render.sh --above` flags only `peek#N` lines
 
 ## Phase 3: Scrub the tree
 - [ ] Write the substitution map (scratch, outside the repo) and add it, beside the terms, to the first-user repo's issue 51
