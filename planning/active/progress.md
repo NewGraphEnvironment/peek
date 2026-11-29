@@ -61,3 +61,4 @@
 - Since rounds 2 and 3 each found a defect inside the fix before them, the loop ends on an enumeration (`review-enumeration.md`): 93 private terms, as bare strings, over all 742 tracked text files, case ignored, any non-alphanumeric boundary. Every hit is accepted or not the name. The probe's own first form had a trailing boundary on path prefixes that hid the four test placeholders; fixed before the run recorded.
 - The tree-only form then found five lines in this branch's own review files that quote a private form (the reviewers' wording); reworded, so the tree holds only the accepted lines.
 - `research/public.md` no longer lists the private memory repo among the example names.
+- The final full scan at `1bc01ab`, 20:32 to 20:47Z, with the round 3 terms: login 153 lines in 54 commits in history (151 and 52 before); 212 of 892 commits hold a name, 8 of them this branch's; every other count as the fourth run. `research/public.md` carries it.
