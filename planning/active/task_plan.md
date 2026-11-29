@@ -106,15 +106,15 @@ archive. Phase 5 adds the pointer's wider trigger, the revisions decision and th
 - [x] File the new issue (draft in Phase 5) before `research/public.md`'s flip step names it
 - [x] Merge `main`; where `CLAUDE.md` moved, re-run `/claude-md-init` step 5, then the byte count, the render check and the coverage again
 - [x] `data-raw/public_scan.py`: add the `github` / `github_revisions` split and the `rd_tracking` kind (decision 7). Show each split red by hand on a planted line, since this script is not a test of `R/`
-- [ ] Push the branch, fetch the pull-request refs, and run the scan at the branch's HEAD
-- [ ] Update `research/public.md`:
+- [x] Push the branch, fetch the pull-request refs, and run the scan at the branch's HEAD
+- [x] Update `research/public.md`:
   - the counts table, with the new columns and kind
   - "What the counts say"
   - the owner's remedy, which settles #8's decision 2
   - the flip's steps 2 and 3, rewritten (the remedy is decided, `--pre-public` is done, and the course section has moved)
   - the accepted lines
   - the header
-- [ ] Update the places in the first-user repo's issue 51 (a comment: the run, its counts and the map)
+- [x] Update the places in the first-user repo's issue 51 (a comment: the run, its counts and the map)
 
 ## Phase 5: The next piece and the record
 - [ ] Name the new issue in the archive README

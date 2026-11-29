@@ -1,6 +1,6 @@
 # Going public: the bar a release clears first, and the flip
 
-**Verified:** 2026-11-23, at `eac8ed0` on `main`; the richness row on 2026-11-24, at #14's head, the references row the same day, at #67's, and the guard row the same day, at `06c5ff5` (#63), with #67's rows at `38da9ef` on 2026-11-25, and the multi-scale row's counts at #68's `867fa09` the same day and again at #92's `962c446` on 2026-11-27 · **Issues:** #8 (the bar and the flip), #9
+**Verified:** 2026-11-23, the bar; "What becomes public" and the flip's first three steps on 2026-11-29 at `ee9211d` (#103); the bar's rows at `eac8ed0` on `main`; the richness row on 2026-11-24, at #14's head, the references row the same day, at #67's, and the guard row the same day, at `06c5ff5` (#63), with #67's rows at `38da9ef` on 2026-11-25, and the multi-scale row's counts at #68's `867fa09` the same day and again at #92's `962c446` on 2026-11-27 · **Issues:** #8 (the bar and the flip), #103 and #110 (the remedy), #9
 (the umbrella), #60 (the literature check) · **Produced by:** the artifact each row names, and
 the commands in "How the review was made" · **Status:** the bar is not met: three of its ten rows are not met, each waiting on work still open; nothing has been flipped.
 
@@ -34,95 +34,109 @@ keep peek private.
 
 At the flip the repository turns public whole: its tree, every commit on its branches and pull
 requests, the built site's history on `gh-pages`, every issue and pull request with its earlier
-revisions, and the Actions logs. Each was read on 2026-11-23, 16:52 UTC, for names that must not be
-published. This file records counts only: the places they come from are listed in an issue in
-the private first-user repo, since everything here turns public too.
+revisions, and the Actions logs. Each was read on 2026-11-29, from 17:32 UTC, for names that
+must not be published, after #103 scrubbed the tree and `CLAUDE.md`. This file records counts
+only: the places they come from are listed in an issue in the private first-user repo, since
+everything here turns public too. The first reading, on 2026-11-23 before any scrub, is in this
+file's history.
+
+**The owner's remedy** (2026-11-27, #103), which settles #8's decision 2: what is current is
+scrubbed and history is rewritten nowhere. The tree and `CLAUDE.md` are cleaned (#103), and the
+current text of issues and pull requests is edited (#110); git history, earlier revisions and
+earlier titles stay, and the repository is flipped in place, since a fresh repository taking the
+name would break GitHub's redirect and every link to this repository's issues and pull requests
+from the organisation's other repositories. One exception: the earlier revisions that name the
+course or its instructor (#8, #6) and those of #27's body, which hold a survey design that stays
+private, are deleted by hand in the web UI (#110). From 2026-11-29 `.claude/visibility` reads
+`pre-public`, so new text is written as public (`CLAUDE.md`, "Repository Context").
 
 Matching lines, by kind and surface:
 
-| kind | history | commits holding it | tree | `CLAUDE.md` above the marker | `CLAUDE.md` below it | issues and pull requests | Actions logs |
-|---|---|---|---|---|---|---|---|
-| a private repo's URL | 1 | 1 | 0 | 0 | 1 | 0 | 0 |
-| a private repo's `name#N` | 122 | 32 | 75 | 4 | 1 | 272 | 0 |
-| a private repo's bare name | 41 | 8 | 3 | 0 | 18 | 0 | 0 |
-| the first-user repo's name | 240 | 51 | 120 | 2 | 0 | 322 | 0 |
-| a host name | 119 | 31 | 58 | 0 | 1 | 25 | 0 |
-| the course or its instructor | 13 | 7 | 2 | 4 | 0 | 9 | 0 |
-| the owner's login or a home path | 49 | 30 | 35 | 0 | 3 | 15 | 0 |
-| a client or project slug | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| kind | history | commits holding it | tree | `CLAUDE.md` above the marker | `CLAUDE.md` below it | issues and pull requests, current | their earlier revisions | Actions logs |
+|---|---|---|---|---|---|---|---|---|
+| a private repo's URL | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+| a private repo's `name#N` | 228 | 47 | 0 | 0 | 0 | 34 | 199 | 0 |
+| a private repo's bare name | 62 | 14 | 0 | 0 | 4 | 0 | 0 | 0 |
+| the first-user repo's name | 629 | 82 | 1 | 0 | 0 | 47 | 291 | 0 |
+| a host name | 390 | 95 | 0 | 0 | 0 | 10 | 18 | 0 |
+| the course or its instructor | 26 | 12 | 0 | 0 | 0 | 1 | 7 | 0 |
+| the owner's login or a home path | 151 | 52 | 4 | 0 | 1 | 4 | 7 | 0 |
+| a client or project slug | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| the R&D tracking line, kept on purpose | 0 | 0 | 0 | 0 | 0 | 27 | 21 | 0 |
 
 What the counts say:
 
-- **Nothing is in the 183 Actions logs read**, none of the 19 commits only `gh-pages` holds has a hit,
-  and no client or project slug is anywhere.
-- **The names are in all three of the places that cost most to change.** Git history holds
-  them in 102 commits; the issues and pull requests in their bodies, comments and earlier
-  revisions; the tree in 245 lines, 205 of them in `planning/archive/`, which cites the hosts
-  a logged run was made on and the first-user repo by name. Of the rest, 2 are comments in
-  `R/` that name the first-user repo, so they ship with the package's source, and 4 are a
-  test's placeholder home path, counted by the pattern and harmless.
-- **`CLAUDE.md` below the marker** is the synced appendix, which `/claude-md-init
-  --public-clean` rebuilds at the flip; its counts go with it.
-- **`CLAUDE.md` above the marker**: soul's `check_public_render.sh --above` flags 39 lines, 37
-  of them citing only peek's own issues, private today and public at the flip, and 2 citing
-  other private repos. It does not flag the first-user repo's `name#N`, which the table's
-  count above the marker includes. The course section is above the marker, so the rebuild does not
-  reach it.
-
-What to do about each kind is the owner's, once these counts are read (#8): rewrite history or
-publish a fresh repository, refile issues or delete their revisions, rewrite the standing names
-or accept them. This pull request changes none of them.
+- **The tree holds 5 lines, each accepted:** the comment near the top of `R/recovery-occupancy.R`
+  that names the first-user repo, left because it is in occupancy's recovery sources and editing
+  it alone costs a logged run (it rides the next change that pays for one, #107); and the 4
+  lines of `tests/testthat/test-recovery.R` that test `home_tilde()` on a placeholder home path.
+  `CLAUDE.md` above the marker holds none.
+- **`CLAUDE.md` below the marker** holds 5 lines, all soul's own convention text as it is built
+  for a public repository: four name a private repo in an example, and one shows a home path
+  with a placeholder name. They change only where soul writes them.
+- **The current text of issues and pull requests** holds 96 matching lines in 26 items, #110's
+  work. The R&D tracking line is counted apart, and stays.
+- **History and earlier revisions keep their names, by the owner's remedy.** 202 commits of 886
+  hold one; 5 of them are #103's own, whose diffs carry the lines the scrub removed, which is why
+  history counts more than on 2026-11-23.
+- **Nothing is in the 307 Actions logs read**, none of the 44 commits only `gh-pages` holds has
+  a hit, and no client or project slug is anywhere.
 
 ### How the review was made
 
-- **When and on what:** 2026-11-23, 16:52 UTC; this branch's tree once its planning files
-  were cleaned, and origin's refs after
-  `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`: 481 commits, `origin/main`
-  at `eac8ed0`, no tags; 43 issues and 17 pull requests; 184 Actions runs, 183 logs read (one
-  could not be read; that run did not record which or why, and the script now names both). Origin then held this branch's first commit and not the
-  rest, so the history counts move when it is pushed; the flip's first step counts again.
+- **When and on what:** 2026-11-29, from 17:32 to 17:48 UTC; #103's branch at `ee9211d`, and
+  origin's refs after `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`: 886
+  commits, `origin/main` at `6268c04`, no tags; 81 issues and 29 pull requests; 308 Actions
+  runs, 307 logs read (run 46231071324 has no log on GitHub). A first run that afternoon read 64
+  logs before the API's hourly limit, which other work on the same account had spent, refused
+  the rest; its other counts were the same.
 - **The command:** `python3 data-raw/public_scan.py --terms <terms.json> --conventions
   <filter_conventions.sh> --ref HEAD --hits <hits.tsv>`. The private repos are read from GitHub
-  (79 in the organisation on the day, peek excluded) and held to the floor list in soul's
-  `skills/_shared/filter_conventions.sh`, at soul `431d836`; the three forms are those of
-  soul's `private_refs.sh`, written again here: the same tree counts as that script's forms
-  give, with the bare form's edges drawn a little differently in history (41 lines against 42
-  on 2026-11-23). The other kinds' patterns are in the terms file, which names what
-  it looks for and so is kept with the places, in the private issue. A host name inside a CPU
-  string is not counted.
+  (78 in the organisation on the day, peek excluded) and held to the floor list in soul's
+  `skills/_shared/filter_conventions.sh`, at soul `4b00ceaf`, less one repository GitHub had made
+  public that day, which the floor still listed (an open issue in soul drops it). The three forms
+  are those of soul's `private_refs.sh`, written again here. The other kinds' patterns are in the
+  terms file, which names what it looks for and so is kept with the places, in the private issue;
+  the R&D tracking line is a kind there whose `exempts` keeps it out of the private repo's
+  `name#N`. A host name inside a CPU string is not counted.
 - **What a count is:** lines that match, so one line naming two repos counts once a kind, and a
-  line holding two kinds counts in each; "commits holding it" counts commits. The run read the
-  tree before three lines of a planning file holding home paths were removed; the tree's
-  login count here is the run's 38 less those 3. A home path is counted when written from
-  the home directory's absolute prefix or as the projects folder under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
-  GraphQL API: titles, bodies, comments, reviews and their comments, every earlier revision of
-  each, and every renamed title. The script stops rather than count a list it could not read
-  whole, and stops on a file in the tree it cannot read. Every Actions run's log is asked for, its latest
-  attempt only; a run whose log cannot be read is named with `gh`'s error.
-- **What it does not read:** the tree's binary files (18 on the day: the bundles and images; the
-  bundles record the machine a run was made on by its CPU, not a host name), and the author and
-  committer of each commit, which name the owner. The totals in "What the counts say" (102
-  commits, 245 and 205 lines, and the 2 and 4) are read from the hits file the run writes, not
-  printed by the script.
+  line holding two kinds counts in each; "commits holding it" counts commits. A home path is
+  counted when written from the home directory's absolute prefix or as the projects folder
+  under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
+  GraphQL API: titles, bodies, comments, reviews and their comments are the current text; every
+  earlier revision and every earlier title are the earlier revisions. An edit whose text is the
+  current text is left out: GitHub lists the newest edit with the current body, so the
+  2026-11-23 reading, with one column for both, counted each edited item's current text twice.
+  The script stops rather than count a list it could not read whole, and stops on a file in the
+  tree it cannot read. Every Actions run's log is asked for, its latest attempt only; a run whose
+  log cannot be read is named with `gh`'s error.
+- **What it does not read:** the tree's binary files (19 at `ee9211d`: the bundles and images;
+  the bundles record the machine a run was made on by its CPU, not a host name), and the author
+  and committer of each commit, which name the owner. The totals in "What the counts say" (26
+  items, 202 and 5 commits, 44 commits) are read from the hits file and git, not printed by the
+  script.
+- **Between readings:** `python3 data-raw/public_scan.py --only tree` reads the tree and
+  `CLAUDE.md` alone, and `CLAUDE.md` says to run it before a branch is archived.
 
 ## The flip
 
-In this order, each step checked against the files at `eac8ed0`. Line numbers move: find each
+In this order, each step checked against the files at `eac8ed0`, steps 1 to 3 again at `ee9211d` (#103). Line numbers move: find each
 by its text before editing.
 
 1. **Re-run the review at the flip's commit** (`data-raw/public_scan.py`, as above). Go on only
-   when every count is zero or the owner has accepted the kind it counts.
-2. **Apply the owner's remedy to the issues and pull requests**, #8 among them: a body edited
-   keeps its earlier revisions visible, so a remedy is a refile or a deletion of revisions, not
-   an edit.
-3. **`CLAUDE.md`.** Rewrite the text above the marker that states the private condition (lines
-   3 to 5, "private until a well-tested release", and its first user named; lines 27 to 35, the
-   site public while the repo is private) and decide the course section (the heading at line
-   321, which names it), which `/claude-md-init` never rebuilds. Then run
+   when #110 is closed and every count of the tree, `CLAUDE.md` above the marker and the current
+   text of issues and pull requests is zero, or one the owner has accepted (the 5 tree lines
+   above, and the R&D tracking line). History and earlier revisions keep theirs, by the remedy.
+2. **The remedy is applied before the flip:** the tree and `CLAUDE.md` by #103, the current text
+   of issues and pull requests and the three revisions deleted by hand by #110. A body edited
+   after #110 keeps its earlier revisions, which the remedy accepts.
+3. **`CLAUDE.md`.** Rewrite the text above the marker that states the private condition (the
+   opening paragraph, "private until a well-tested release", and the paragraph on the site being
+   public while the repo is private), and the rule that says the repository is written as
+   public. The course section left `CLAUDE.md` for private session memory (#103). Then run
    `/claude-md-init --public-clean`: it rebuilds the text below the marker, writes
-   `.claude/settings.json` and `.gitignore`, and sets `.claude/visibility` (now `internal`) to
-   `public`. The owner chose to run `/claude-md-init --pre-public` in a follow-up to #8's first
-   pull request, so by the flip the text below the marker is already written as public.
+   `.claude/settings.json` and `.gitignore`, and sets `.claude/visibility` (`pre-public` since
+   #103) to `public`. The text below the marker is already written as public.
 4. **The site.** Remove `llm-docs: false` (line 8) and `noindex: true` (line 12) from
    `_pkgdown.yml` with the comment above them (lines 3 to 7), and `params:` (line 11), which
    is then empty; and from
