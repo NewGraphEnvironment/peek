@@ -1,7 +1,7 @@
 """What would turn public at the flip: count the names that must not, by kind and surface (#8).
 
     python3 data-raw/public_scan.py --terms <terms.json> --conventions <filter_conventions.sh> \
-        --ref <tree-ref> --hits <hits.tsv>
+        --ref <tree-ref> --hits <hits.tsv> [--only tree]
 
 Run from the repository root after
 `git fetch origin '+refs/pull/*/head:refs/remotes/origin/pr/*'`, so the history scanned is every
@@ -15,16 +15,24 @@ Kinds:
     a bare name for the names in `PUBLIC_LEAK_BARE_NAMES`. The private list is read from GitHub
     (`gh repo list --visibility private`) and must hold every name in
     `PUBLIC_LEAK_PRIVATE_REPOS`; this repo's own name is never one of them.
-  - every kind in `--terms`, a JSON object `{"kind": {"pattern": <regex>, "blank": <regex>}}`:
-    `blank` is removed from a line before `pattern` is matched, so a host name inside a CPU
-    string is not counted. The terms are themselves the names, so the file lives outside the
-    repository too.
+  - every kind in `--terms`, a JSON object `{"kind": {"pattern": <regex>, "blank": <regex>,
+    "exempts": [<kind>, ...]}}`: `blank` is removed from a line before `pattern` is matched, so a
+    host name inside a CPU string is not counted. `exempts` names other kinds that do not count
+    what this kind's pattern matches: its pattern is removed from a line before theirs are
+    matched. The R&D tracking line a pull request body carries on purpose is counted that way, as
+    its own kind and not as a private repo's `name#N` (#103). The terms are themselves the names,
+    so the file lives outside the repository too.
 
 Surfaces: `history` (every line of `git log -p` over origin's refs, messages included; also
 counted as commits with a hit), `tree` (the files at `--ref`, `CLAUDE.md` apart), `claude_above`
-and `claude_below` (`CLAUDE.md` at `--ref`, either side of its marker), `github` (titles,
-bodies, comments, review comments, every earlier revision and every renamed title of each issue
-and pull request) and `actions` (the log of every run; a run whose log cannot be read is named, with gh's error).
+and `claude_below` (`CLAUDE.md` at `--ref`, either side of its marker), `github` (the current
+titles, bodies, comments, reviews and review comments of each issue and pull request),
+`github_revisions` (every earlier revision of those texts and every earlier title) and `actions`
+(the log of every run; a run whose log cannot be read is named, with gh's error). An edit whose
+text is the current text is not an earlier revision: GitHub lists the newest edit with the
+current body, so before #103 the one `github` surface counted an edited item's current text
+twice. `--only tree` reads the tree and `CLAUDE.md` alone, with no network but the private repo
+list, for a check before `/planning-archive`.
 """
 
 import argparse
@@ -75,8 +83,16 @@ def kinds_build(args):
         "private_bare": (re.compile(r"(?<![A-Za-z0-9_./:-])(?:" + "|".join(map(re.escape, bare))
                                     + r")(?![A-Za-z0-9_]|::|\.[A-Za-z0-9]|\()"), None),
     }
-    for k, v in json.load(open(args.terms)).items():
+    terms = json.load(open(args.terms))
+    for k, v in terms.items():
         kinds[k] = (re.compile(v["pattern"]), re.compile(v["blank"]) if v.get("blank") else None)
+    for k, v in terms.items():
+        for other in v.get("exempts", []):
+            if other not in kinds:
+                sys.exit(f"terms: {k} exempts {other}, which is not a kind")
+            pat, blank = kinds[other]
+            parts = [b for b in (blank.pattern if blank else None, v["pattern"]) if b]
+            kinds[other] = (pat, re.compile("|".join(f"(?:{b})" for b in parts)))
     print(f"private repos: {len(private)} (floor {len(floor)}, bare {len(bare)}); "
           f"repo itself excluded: {own}")
     return kinds
@@ -143,6 +159,28 @@ REVIEWS = ("reviews(first: 20) { totalCount nodes { body userContentEdits(first:
            " comments(first: 50) { totalCount nodes { body userContentEdits(first: 10) { totalCount nodes { diff } } } } } }")
 
 
+def item_texts(it):
+    """The current texts of one issue or pull request, and its earlier revisions and titles."""
+    current, revisions = [it["title"], it["body"] or ""], []
+
+    def edits(node):
+        now = node["body"] or ""
+        return [e["diff"] or "" for e in node["userContentEdits"]["nodes"] if (e["diff"] or "") != now]
+    revisions += edits(it)
+    for c in it["comments"]["nodes"]:
+        current.append(c["body"] or "")
+        revisions += edits(c)
+    for r in it["timelineItems"]["nodes"]:
+        revisions.append(r.get("previousTitle", ""))
+    for rv in it.get("reviews", {"nodes": []})["nodes"]:
+        current.append(rv["body"] or "")
+        revisions += edits(rv)
+        for c in rv["comments"]["nodes"]:
+            current.append(c["body"] or "")
+            revisions += edits(c)
+    return current, revisions
+
+
 def github(kinds, counts, hits):
     name = repo_name()
     n_items = Counter()
@@ -168,20 +206,9 @@ def github(kinds, counts, hits):
                     cut += [c["userContentEdits"] for c in rv["comments"]["nodes"]]
                 if any(x["totalCount"] > len(x["nodes"]) for x in cut):
                     sys.exit(f"{where}: more edits or comments than one page holds")
-                texts = [it["title"], it["body"] or ""]
-                texts += [e["diff"] or "" for e in it["userContentEdits"]["nodes"]]
-                for c in it["comments"]["nodes"]:
-                    texts.append(c["body"] or "")
-                    texts += [e["diff"] or "" for e in c["userContentEdits"]["nodes"]]
-                for r in it["timelineItems"]["nodes"]:
-                    texts += [r.get("previousTitle", ""), r.get("currentTitle", "")]
-                for rv in revs["nodes"]:
-                    texts.append(rv["body"] or "")
-                    texts += [e["diff"] or "" for e in rv["userContentEdits"]["nodes"]]
-                    for c in rv["comments"]["nodes"]:
-                        texts.append(c["body"] or "")
-                        texts += [e["diff"] or "" for e in c["userContentEdits"]["nodes"]]
-                scan(kinds, "github", where, "\n".join(texts), counts, hits)
+                current, revisions = item_texts(it)
+                scan(kinds, "github", where, "\n".join(current), counts, hits)
+                scan(kinds, "github_revisions", where, "\n".join(revisions), counts, hits)
             if not page["pageInfo"]["hasNextPage"]:
                 break
             cursor = page["pageInfo"]["endCursor"]
@@ -209,19 +236,25 @@ def main():
     ap.add_argument("--conventions", required=True)
     ap.add_argument("--ref", required=True)
     ap.add_argument("--hits", required=True)
+    ap.add_argument("--only", choices=["tree"])
     args = ap.parse_args()
     kinds = kinds_build(args)
     counts, hits = Counter(), []
-    print("history: origin/main", run("git", "rev-parse", "origin/main").strip(), "commits",
-          run("git", "rev-list", "--count", "--remotes=origin", "--tags").strip())
-    history(kinds, counts, hits)
+    if args.only != "tree":
+        print("history: origin/main", run("git", "rev-parse", "origin/main").strip(), "commits",
+              run("git", "rev-list", "--count", "--remotes=origin", "--tags").strip())
+        history(kinds, counts, hits)
     tree(kinds, args.ref, counts, hits)
-    github(kinds, counts, hits)
-    actions(kinds, counts, hits)
+    if args.only != "tree":
+        github(kinds, counts, hits)
+        actions(kinds, counts, hits)
     with open(args.hits, "w") as f:
         for h in hits:
             f.write("\t".join(h) + "\n")
-    surfaces = ["history", "history_commits", "tree", "claude_above", "claude_below", "github", "actions"]
+    surfaces = ["history", "history_commits", "tree", "claude_above", "claude_below", "github",
+                "github_revisions", "actions"]
+    if args.only == "tree":
+        surfaces = ["tree", "claude_above", "claude_below"]
     print("kind\t" + "\t".join(surfaces))
     for k in kinds:
         print(k + "\t" + "\t".join(str(counts[(k, s)]) for s in surfaces))

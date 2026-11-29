@@ -22,7 +22,13 @@
 ## Phase 3, 2026-11-29
 - The Plan review returned (`review-plan.md`): 22 findings, one blocker (the `rd_tracking` kind as planned could not work). Its fixes are folded into Phases 4 and 5.
 - The tree scrub, a scratch script with ordered rules, touched 117 files. The rules are posted to the first-user repo's issue 51, beside the terms. On the working tree the scan's patterns now find only what is accepted: the comment in `R/recovery-occupancy.R`, the four placeholder lines of `tests/testthat/test-recovery.R`, and five lines of soul's convention text below the marker.
-- The changed lines were read for grammar. Fixed: "a loaded the M1 Max" (twice) and "a the first-user repo". The R variable `m1` in one archived prototype became `m_tight`, not a CPU name. No replaced host sits inside a command.
+- The changed lines were read for grammar. Fixed: "a loaded the M1 Max" (twice) and "a the first-user repo". One archived prototype's R variable for the tight fit became `m_tight`, not a CPU name. No replaced host sits inside a command.
 - `data-raw/records_fdis_compare.R` names the owner's tables (`OWNER_TABLES_DIR`), and its log's labels match; its README says so. The script parses.
 - One planted case of `data-raw/bayesian_alignment_mutate.py` tests a repo-qualified issue number, so it now plants `other#99` (a repo-qualified number naming no real repo). The runner: 118 defects, 118 as expected, 4 minutes.
 - Tests pass: `test-pk_records_check.R` 9, `test-references.R` 5, `test-names.R` 2, `test-peek-package.R` 1, `test-recovery-bundle.R` 28. `data-raw/dependencies_tables.py` rewrites the dependency tables unchanged.
+
+## Phase 4 (part), 2026-11-29
+- Filed #110 (the current text of issues and pull requests, and the three revisions deleted by hand). `main` had not moved (nothing to merge at `fb482c7`).
+- Probed on #103: GitHub lists an edited item's newest edit with its current body, and a rename's `currentTitle` is the title it now has. So the old `github` surface counted each edited item's current text twice; the review's finding 4 holds.
+- `data-raw/public_scan.py`: a pure `item_texts()` splits each item into current texts and earlier ones (an edit equal to the current text is left out, and only a rename's `previousTitle` is kept); a terms kind's `exempts` blanks its pattern from the kinds it names; `--only tree` reads the tree and `CLAUDE.md` alone. Shown red by hand on a fixture item and a planted R&D line: dropping `exempts` counts the line as a private repo's `name#N`; restoring the old texts puts the current body and title among the revisions. With the fix, all six checks pass.
+- The tree-only form found one line of this branch's own notes naming a host (a variable in an archived prototype, described by its old name); reworded. A `git stash` run by mistake took the uncommitted scan changes and was popped straight back; nothing was lost (`git stash list` empty, the changes on disk).

@@ -103,9 +103,9 @@ fixture; the scan gains a tree-only form; the full scan runs at the last commit 
 archive. Phase 5 adds the pointer's wider trigger, the revisions decision and the merge of
 `main`.)
 
-- [ ] File the new issue (draft in Phase 5) before `research/public.md`'s flip step names it
-- [ ] Merge `main`; where `CLAUDE.md` moved, re-run `/claude-md-init` step 5, then the byte count, the render check and the coverage again
-- [ ] `data-raw/public_scan.py`: add the `github` / `github_revisions` split and the `rd_tracking` kind (decision 7). Show each split red by hand on a planted line, since this script is not a test of `R/`
+- [x] File the new issue (draft in Phase 5) before `research/public.md`'s flip step names it
+- [x] Merge `main`; where `CLAUDE.md` moved, re-run `/claude-md-init` step 5, then the byte count, the render check and the coverage again
+- [x] `data-raw/public_scan.py`: add the `github` / `github_revisions` split and the `rd_tracking` kind (decision 7). Show each split red by hand on a planted line, since this script is not a test of `R/`
 - [ ] Push the branch, fetch the pull-request refs, and run the scan at the branch's HEAD
 - [ ] Update `research/public.md`:
   - the counts table, with the new columns and kind
