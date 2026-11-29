@@ -126,7 +126,7 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
 - [x] Tests pass (`devtools::test()`, and the new test under `options(matprod = "internal")`)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: the stand-in fix by the lambda-0 guard, red on HEAD and green after.
 The units test by its control and its mutation row. The workers by a serial-against-workers
