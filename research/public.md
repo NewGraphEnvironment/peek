@@ -77,9 +77,11 @@ What the counts say:
   as it is built for a public repository: 24 name the conventions repo, four name another private
   repo (one in an example command, three in prose about that repo's own work), and one shows a
   home path with a placeholder name. They change only where the conventions repo writes them.
-- **The current text of issues and pull requests** holds 123 matching lines in 34 items, #110's
-  work: 97 in 27 items before the two repos' names were counted, and 26 naming them, in 14
-  items. The R&D tracking line is counted apart, and stays.
+- **The current text of issues and pull requests** held 123 matching lines in 34 items: 97 in 27
+  items before the two repos' names were counted, and 26 naming them, in 14 items. #110, taken
+  into #103's pull request at the owner's word, rewrote them through the API with the tree's rules
+  (33 texts), and the same scan's reading of every issue and pull request at 23:45 UTC found no
+  line of any kind in current text but the R&D tracking line, which is counted apart and stays.
 - **History and earlier revisions keep their names, by the owner's remedy.** 252 commits of 897
   hold one; 15 of them are #103's own, mostly through the lines its scrub removed, which its diffs
   carry; history also counts more than on 2026-11-23 because it now reads merge diffs and more
@@ -151,9 +153,13 @@ by its text before editing.
    when #110 is closed and every count of the tree, `CLAUDE.md` above the marker and the current
    text of issues and pull requests is zero, or one the owner has accepted (the 5 tree lines
    above, and the R&D tracking line). History and earlier revisions keep theirs, by the remedy.
-2. **The remedy is applied before the flip:** the tree and `CLAUDE.md` by #103, the current text
-   of issues and pull requests and the earlier revisions deleted by hand (every one of #8's and #6's that names the course, and every earlier revision of #27's body) by #110. A body edited
-   after #110 keeps its earlier revisions, which the remedy accepts.
+2. **The remedy is applied before the flip:** the tree, `CLAUDE.md` and the current text of issues
+   and pull requests by #103 and #110. The earlier revisions deleted by hand are every one of #8's
+   and #6's that names the course and every earlier revision of #27's body; GitHub's API cannot
+   delete a revision, so the owner deletes them in the web UI ("edited" menu), and
+   `python3 data-raw/public_revisions_list.py --terms <terms.json>` lists those still there and
+   exits 0 only when none is (15 on 2026-11-29). A body edited after #110 keeps its earlier
+   revisions, which the remedy accepts.
 3. **`CLAUDE.md`.** Rewrite the text above the marker that states the private condition (the
    opening paragraph, "private until a well-tested release", and the paragraph on the site being
    public while the repo is private), and the rule that says the repository is written as
