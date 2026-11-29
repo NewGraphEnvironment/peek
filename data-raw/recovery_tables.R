@@ -329,6 +329,8 @@ tables <- list(
   # How far a refit at one scale moves each design's surveys (peek#33), and the rule's parts.
   sensitivity = function(model) {
     x <- sources$sensitivity[sources$sensitivity$model == model, ]
+    # a design the rule does not read has an empty `rule`, which the reader takes as NA
+    x$rule[is.na(x$rule)] <- ""
     part <- ifelse(x$rule == "a", ifelse(x$holds_a, "a: yes", "a: no"),
                    ifelse(x$rule == "b", ifelse(x$holds_b, "b: yes", "b: no"), ""))
     margin <- ifelse(x$rule == "a", sprintf("%.1f", x$margin_a),
@@ -338,7 +340,7 @@ tables <- list(
     data.frame(
       design = paste0("`", x$design, "`"), kind = x$kind, `median move` = sprintf("%.4f", x$move_median),
       `90%` = sprintf("%.4f", x$move_q90), `99%` = sprintf("%.4f", x$move_q99),
-      flagged = share(x$share), `also at the boundary` = x$flagged_boundary,
+      flagged = share(x$share), `flagged surveys also at the boundary` = x$flagged_boundary,
       `flagged, of those not at the boundary` = share(x$share_free),
       `mean error in psi, flagged` = ifelse(is.na(x$mae_flagged), "", sprintf("%.3f", x$mae_flagged)),
       `not flagged` = ifelse(is.na(x$mae_rest), "", sprintf("%.3f", x$mae_rest)),

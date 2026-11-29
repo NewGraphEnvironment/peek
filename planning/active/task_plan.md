@@ -91,10 +91,10 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
 
 ## Phase 4: the write-up
 
-- [ ] Add `penalised_bootstrap` and `sensitivity` tables to `data-raw/recovery_tables.R` (its
+- [x] Add `penalised_bootstrap` and `sensitivity` tables to `data-raw/recovery_tables.R` (its
       list of known sources and its header too, review-plan G10), and regenerate the tables in
       "A penalised fit".
-- [ ] Revise `research/recovery.md` ("A penalised fit"). Drop the "predate #85" bullet, and
+- [x] Revise `research/recovery.md` ("A penalised fit"). Drop the "predate #85" bullet, and
       restate the "Two limits on the reading" bullet that says the penalty falls on the raw columns
       (review-plan G11; for a factor the form's intercept is at the mean of its dummies).
       Add the i70 logs to `data-raw/logs/recovery_run/README.md` (G13). Say the
@@ -106,9 +106,9 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
 - [ ] Update `research/bayesian_alignment.md` ("What was measured") where its numbers moved, then
       run `data-raw/bayesian_alignment_check.R`. Add the new CSVs to `research/README.md`. Add rows
       to `research/references.csv` if any new citation needs one.
-- [ ] If #33's verdict is yes, file the build issue (draft shown in the PR report). Either way,
+- [x] If #33's verdict is yes, file the build issue (draft shown in the PR report). Either way,
       #33 closes on the measurement.
-- [ ] Write the `upstream-draft` stub for unmarked 1.5.2's `nonparboot_internal()`, led by the sure
+- [x] Write the `upstream-draft` stub for unmarked 1.5.2's `nonparboot_internal()`, led by the sure
       hang (a fit whose convergence code is not 0 never returns, since the test reads the original
       fit), then the unbounded retry; with a reprex, versions, the exact lines on upstream's
       default branch, whether it blocks us (no: the script skips such fits), and that Claude Code
