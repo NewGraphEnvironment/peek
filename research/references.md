@@ -32,8 +32,11 @@ What the read changed, in #67's pull request:
   survey is comes from Chao et al. (2014), now cited beside it.
 - **Three reference entries corrected.** Two authors' "Jr" was missing from the entries for
   Rota et al. (2009) and Nichols et al. (2008) in three files under `R/`.
-- **One `.bib` entry corrected.** Crossref gives Chao (1987) its first page alone; the entry
-  now has 783-791, by a row of `fixes` in `data-raw/vignette_bib.R`.
+- **One `.bib` entry corrected, and open again at #94.** Crossref gave Chao (1987) its first
+  page alone, and #67 corrected the entry to 783-791 by a row of `fixes` in the script. The
+  script no longer asks Crossref and has no `fixes`: it writes what the group library holds,
+  and the library's item has the first page alone (783), so the entry prints 783 until the
+  item's pages are mended in the library (the paper's head prints 783-791).
 
 What it filed:
 
@@ -131,8 +134,8 @@ One query of the store for each model's primary method papers, each returning ro
 - Rowcliffe et al. (2014), activity level from the same detection times as activity overlap.
 
 None is the source of a statement an article makes, so none was added. Guillera-Arroita et
-al. (2010) is cited by `pk_diag_boundary()` for estimates at a boundary and not by the
-occupancy article, which describes a boundary estimate without a citation.
+al. (2010) is cited by `pk_diag_boundary()` for estimates at a boundary, and since #94 by the
+occupancy article too, where it describes when a boundary estimate is likely (p. 133).
 
 ## What the literature says of the rows outside the two books
 

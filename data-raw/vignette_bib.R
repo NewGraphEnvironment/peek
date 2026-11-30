@@ -44,6 +44,9 @@ batch <- 50L         # items the Web API returns for one itemKey list
 pkgload::load_all(quiet = TRUE)
 keys_cited <- function(rmd) get("cited_keys", asNamespace("peek"))(readLines(rmd, warn = FALSE))
 
+# a field the library gave, with a text in it: a field the item type does not have is absent from the JSON
+has <- function(x) !is.null(x) && length(x) == 1L && !is.na(x) && nzchar(x)
+
 bib_field <- function(name, value) {
   if (is.null(value) || !length(value) || is.na(value) || !nzchar(value)) return(NULL)
   # an ampersand is escaped, as BibTeX reads it ("Computational Statistics \\& Data Analysis")
@@ -68,15 +71,16 @@ bib_item <- function(key, d) {
     if (!is.null(a[["name"]])) a[["name"]] else bib_name(a[["lastName"]], a[["firstName"]])
   }, "")
   year <- sub("^.*?([0-9]{4}).*$", "\\1", d[["date"]], perl = TRUE)
+  if (!grepl("^[0-9]{4}$", year)) stop(key, ": the library's date \"", d[["date"]], "\" has no four-digit year")
   book <- identical(d[["itemType"]], "book")
   doi <- d[["DOI"]]
-  has_doi <- !is.null(doi) && nzchar(doi)
+  has_doi <- has(doi)
   lines <- c(
     sprintf("@%s{%s,", if (book) "book" else "article", key),
     bib_field("author", paste(authors, collapse = " and ")),
     bib_field("title", paste0("{", gsub("\\s+", " ", d[["title"]]), "}")),
     bib_field("journal", if (!book) d[["publicationTitle"]]),
-    bib_field("publisher", if (book && nzchar(d[["publisher"]])) paste0("{", d[["publisher"]], "}")),
+    bib_field("publisher", if (book && has(d[["publisher"]])) paste0("{", d[["publisher"]], "}")),
     bib_field("address", if (book) d[["place"]]),
     bib_field("edition", if (book) d[["edition"]]),
     bib_field("year", year),
@@ -157,7 +161,7 @@ lit_entries <- vapply(stats::setNames(lit, lit), function(k) {
   }
   doi <- sources$doi[match(k, sources$work)]
   # a book the library holds with no DOI (Bayesian Data Analysis) is not asked for one
-  if (nzchar(d[["DOI"]]) && !identical(tolower(d[["DOI"]]), tolower(doi))) {
+  if (has(d[["DOI"]]) && !identical(tolower(d[["DOI"]]), tolower(doi))) {
     stop(k, ": the library's DOI \"", d[["DOI"]], "\" is not the record's \"", doi, "\"")
   }
   bib_item(k, d)
