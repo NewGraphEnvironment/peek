@@ -14,8 +14,7 @@
 #' that a fish is caught on one of the passes, `1 - (1 - p)^K` for `K` passes. On one site
 #' with two or three passes this is the estimate the FSA package calls Seber's; Hedger et al.
 #' (2013, Table 1) give its closed form for three passes and credit the method to Seber and Le
-#' Cren (1967). It differs from Zippin's, which treats the number of fish as a whole-number
-#' parameter.
+#' Cren (1967), who give the variance of the two-catch estimate.
 #'
 #' Sharing one `p` is what lets a site whose catch did not fall still be fitted: its abundance
 #' is read with the `p` the other sites show. A capture probability that falls from pass to

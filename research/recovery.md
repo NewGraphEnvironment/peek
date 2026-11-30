@@ -1757,7 +1757,7 @@ largest of the three concentrations that the sample's first three trigonometric 
 than 50 detections, with the paper's c = 1.25; and Δ̂4, each species' mean over its detections
 of the other's density as a share of its own, capped at 1, from 50, with c = 1.5 where the
 paper has 1 (next section). The paper says Δ̂1 is the better for small samples and Δ̂4 for
-large, and gives no count; 50 is the overlap package's help page. Taylor (2008) was not read.
+large, and gives no count; 50 is the overlap package's help page. Taylor (2008) was read against the library's PDF at #94 (`research/references.md`).
 
 The density is computed as a trigonometric series, (1 + 2 Σₖ Aₖ(ν)(cₖ cos kx + sₖ sin kx)) / 2π
 with Aₖ = Iₖ/I₀ and cₖ, sₖ the sample's moments, which is the kernel sum written by its Fourier
@@ -1789,8 +1789,8 @@ It is held three ways in `tests/testthat/test-pk_fit_overlap.R`:
 
 The simulator, `pk_sim_overlap()`, draws each detection from one or two von Mises peaks by
 Best and Fisher's (1979) rejection sampler, held by its first two trigonometric moments at
-concentrations of 0.5, 2 and 30. The paper was not read: the sampler is written from its
-standard statement. The true overlap is 1 less half the area between the two densities, summed
+concentrations of 0.5, 2 and 30. The sampler is written from its standard statement; the paper's
+entry was checked at #94 (`research/references.md`) and its algorithm was not compared. The true overlap is 1 less half the area between the two densities, summed
 on 65,536 times of day, which is exactly 1 for a pattern against itself.
 
 ### The smoothing, and the detections floor

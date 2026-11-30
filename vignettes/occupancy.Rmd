@@ -279,11 +279,11 @@ The model makes three assumptions:
 - one visit's result does not depend on another's, which is called **independence**;
 - nothing is detected where the species is absent: there are **no false positives**.
 
-It is the single-season occupancy model [@mackenzie2002EstimatingSite], single-season because
+It is the single-season occupancy model [@mackenzie_etal2002EstimatingSite], single-season because
 the survey is treated as one period with no arrivals or departures. It is fitted by **maximum
 likelihood**, a search for the values under which the data that were seen are most probable,
 with the R package [`unmarked`](https://ecoverseR.github.io/unmarked/)
-[@kellner2023UnmarkedPackage].
+[@kellner_etal2023unmarkedpackage].
 
 ## What does one survey look like?
 
@@ -404,11 +404,12 @@ estimate is right: "Where does it break?" has surveys that fail none of the chec
 and still run high. The last one, goodness of fit, simulates
 `r formals(pk_fit_occupancy)$nsim` surveys from the fit and
 fails when the real data fit worse than nearly all of them, a method called a
-**parametric bootstrap** [@mackenzie2004AssessingFit]. A check that fails does not stop the fit: the estimates come back
+**parametric bootstrap** [@mackenzie_bailey2004Assessingfit]. A check that fails does not stop the fit: the estimates come back
 with the failure beside them, and printing the fit names the checks that failed. One failure
 changes what comes back. An estimate stuck at 0% or 100%, called a **boundary estimate**, is where
 the search for the best-fitting values stopped, not a measurement, so the fit returns it with no standard error and no
-interval.
+interval. Boundary estimates are most likely with few sites, low occupancy or detection and few visits
+[@guillera-arroita_etal2010Designoccupancy].
 
 ```{r covariate-sim, include = FALSE}
 set.seed(2027)
@@ -498,7 +499,7 @@ ggplot(empty, aes(x = elev)) +
 
 One survey says little about a method. To see how close the estimates come in general, each
 kind of survey below was simulated `r reps` times from known values and fitted each time. Two
-numbers summarise the result [@morris2019UsingSimulation]:
+numbers summarise the result [@morris_etal2019Usingsimulation]:
 
 - **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
   little high or a little low by chance. Over `r reps` surveys the chance cancels, and what is
@@ -528,7 +529,7 @@ The conditions in the answer above were set before any result was seen: at least
 least an `r pct(rule[["detected"]])` chance of showing it. That chance is 100% less the chance
 that every visit misses: with a detection of 30%, each visit misses 70% of the time, all five
 miss about 17% of the time (70% of 70% of 70% of 70% of 70%), and so 83% of the sites holding
-the species show it. @mackenzie2005DesigningOccupancy call this chance p\*, and the most
+the species show it. @mackenzie_royle2005Designingoccupancy call this chance p\*, and the most
 efficient designs they found generally reach 85% to 95%.
 
 The surveys in the table below meet those conditions, and each is held to two bars. The average
@@ -756,7 +757,7 @@ knitr::kable(
   the two things it might be read as. The estimates average `r pct(clo_visit$mean)`, where the
   share of sites holding the species at any one visit is `r pct(clo_visit$truth)` and the share
   it used at some point in the survey, which is called **use**, is `r pct(clo_used$truth)`
-  [@mackenzie2005DesigningOccupancy; @rota2009OccupancyEstimation]. `r pct(flag("closure"))` of these fits fail one of the checks
+  [@mackenzie_royle2005Designingoccupancy; @rota_etal2009Occupancyestimation]. `r pct(flag("closure"))` of these fits fail one of the checks
   run.
 - **Detection falling by pass.** Fitted as if every pass had the same detection, occupancy runs
   high: `r pct(fall$mean)` where the truth is `r pct(fall$truth)`. Fitted with a detection for each pass (`p = ~pass`), it meets the bar. These surveys
@@ -823,7 +824,7 @@ knitr::kable(
 
 - **Data.** Every survey in this article is simulated by `pk_sim_occupancy()`. The simulation
   results were built on `r substr(b$built$date, 1, 10)` with `unmarked` `r b$built$unmarked`.
-- **Software.** The R packages `peek` [@peek], `unmarked` [@kellner2023UnmarkedPackage] and, for
+- **Software.** The R packages `peek` [@peek], `unmarked` [@kellner_etal2023unmarkedpackage] and, for
   the figures, [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2].
 
 To cite `peek`:

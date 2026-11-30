@@ -1,27 +1,27 @@
 # The citations, read against the page that says it
 
-**Verified:** 2026-11-24, the rows of #74 2026-11-27 · **Issues:** #60 (this read), #67 (the
+**Verified:** 2026-11-24, the rows of #74 2026-11-27, the works of #94 2026-11-29 · **Issues:** #60 (this read), #67 (the
 move that made it), #62 (the `.bib` files it reads), #74 (four statements reworded to their
-page); what it leaves open is #73 and NewGraphEnvironment/knowledge#274;
-it is a row of #8's bar (`research/public.md`) · **Produced by:** `research/references.csv`,
+page), #94 (the library's PDFs read; Seber and Le Cren read in JSTOR's read-only view); what it leaves
+open is one work with no PDF in the library (Seber and Le Cren 1967); it is a row of #8's bar (`research/public.md`) · **Produced by:** `research/references.csv`,
 one row per citation, and `research/references_sources.csv`, one row per work; the page and
 quote of each row for a work in the group library held to its PDF by
 `data-raw/references_check.R` (log `data-raw/logs/references/*_references_check.txt`); each
 line of an article that cites a work by its key, each entry of a function's references and
 each literature entry of a `.bib` held to a row by `tests/testthat/test-references.R`; the works searched for in knowledge's `statistics` store
 (md5 `4e2d930649fb1c1d7257781370522fca`, 32 documents, 11,182 chunks) · **Status:** read
-complete for the works the library holds; three works were read from copies outside it and
-four are not read, so #8's row is not met yet. What the literature says of the six rows #18
+complete: 25 of 26 works are in the library with a PDF and their rows are held to a page, and
+the 26th (Seber and Le Cren 1967, one row) is in it as an item with a note, since JSTOR gives no
+PDF without a subscription and it was read in its read-only view; no row is `not read`. What the literature says of the six rows #18
 left outside its two books, and of its three topics, is here; one of the nine has no source.
 
 ## In brief
 
 The five model articles, the function documentation, the README and NEWS attribute something
-to a published work in 116 places, and the five `.bib` files hold 19 distinct literature
-entries (25 in all, the same text wherever a work is in more than one file): 135 rows. The rows #18 left outside its two books add 12 more, 147 in all. No cited work
-contradicts what is attributed to it, and none fails to say it. 132 rows are supported or
-only name the work as the source of a method, 9 are supported in part, and 6 could not be
-read. Five rows of the 14 the read found supported in part were reworded to their page by #74.
+to a published work in 117 places, and the five `.bib` files hold 20 distinct literature
+entries (26 in all, the same text wherever a work is in more than one file): 137 rows. The rows #18 left outside its two books add 12 more, 149 in all. No cited work
+contradicts what is attributed to it, and none fails to say it. 140 rows are supported or
+only name the work as the source of a method and 9 are supported in part; none is unread. Five rows of the 14 the read found supported in part were reworded to their page by #74.
 
 What the read changed, in #67's pull request:
 
@@ -32,8 +32,10 @@ What the read changed, in #67's pull request:
   survey is comes from Chao et al. (2014), now cited beside it.
 - **Three reference entries corrected.** Two authors' "Jr" was missing from the entries for
   Rota et al. (2009) and Nichols et al. (2008) in three files under `R/`.
-- **One `.bib` entry corrected.** Crossref gives Chao (1987) its first page alone; the entry
-  now has 783-791, by a row of `fixes` in `data-raw/vignette_bib.R`.
+- **One `.bib` entry corrected.** Crossref gave Chao (1987) its first page alone, and #67
+  corrected the entry to 783-791 by a row of `fixes` in the script. The script no longer asks
+  Crossref and has no `fixes`: it writes what the group library holds, and at #94 the library's
+  item was set to 783-791, as the paper's head prints it.
 
 What it filed:
 
@@ -47,7 +49,7 @@ What it filed:
   the condition is peek's own reading, which the richness article measures; their five rows
   now read `supports`. Seber (1982), which was not read, went with its sentence, and Seber
   and Le Cren (1967), to whom Hedger et al. credit the method, is named in its place.
-- **Seven works the library does not hold** (NewGraphEnvironment/knowledge#274).
+- **Seven works the library did not hold** (NewGraphEnvironment/knowledge#274), read at #94: six are now in it with a PDF and their rows are held to a page; the seventh, Seber and Le Cren (1967), is not, and was read in JSTOR's read-only view.
 
 ## How the read was made
 
@@ -59,12 +61,12 @@ carry it, and a verdict:
 
 | verdict | meaning | rows |
 |---|---|---:|
-| `supports` | the page says what the file attributes to the work | 100 |
+| `supports` | the page says what the file attributes to the work | 108 |
 | `names the work` | the file names the work as the source of a model, a method or software, and the page is where the work presents it | 32 |
 | `supports in part` | the page says some of it, or the copy read cannot show the rest | 9 |
 | `does not say it` | the whole work was searched and does not say it | 0 |
 | `contradicts` | the work says otherwise | 0 |
-| `not read` | no copy of the work could be had | 6 |
+| `not read` | no copy of the work could be had | 0 |
 
 A reference entry is a row whose claim is that the entry describes the work, one row for
 each distinct `.bib` entry and one for each entry of a function's references: its authors,
@@ -77,31 +79,32 @@ article was read first, by the session that wrote the brief, to fix the row's sh
 anchor they returned, and every quote from a work in the library, was then held by a check and
 a test they did not write; two quotes were first cut to the run of words that is on the page,
 where a margin number or a line of symbols sat between their lines. With the
-rows of the last section, 125 of 125 rows for works in the library are on the page they name.
+rows of the last section, and the works filed since (#94), 148 of 148 rows for works in the library are on the page they name.
 
 ## The works
 
 The record names 26 works: the 24 that the articles and documentation cite, and two more
-that the last section reads (Tyre et al. 2003 and Hutchinson et al. 2015). 19 are in the
-Zotero group library with a PDF, and their rows are held to a page. Of those copies, 16 are
-the version of record; Hedger et al. (2013) is the accepted
-manuscript and Ridout and Linkie (2009) the authors' preprint, so their pages are the
-manuscript's own and their reference entries could be checked for authors and title only;
+that the last section reads (Tyre et al. 2003 and Hutchinson et al. 2015). 25 are in the
+Zotero group library with a PDF, and their rows are held to a page. Of those copies, 21 are
+the version of record; Hedger et al. (2013) and Taylor (2008) are accepted
+manuscripts and Ridout and Linkie (2009) the authors' preprint, so their pages are the
+manuscript's own. Hedger's and Ridout's reference entries could be checked for authors and title
+only; Taylor's manuscript has a cover sheet that gives the published citation, so its entry was
+checked in full;
 *Bayesian Data Analysis* is the authors' electronic edition.
 
-Three works are not in the library and were read from copies fetched for this read, which no
-check here can read again (16 rows):
+One work has no PDF in the library: Seber and Le Cren (1967), named since #74 where Seber (1982), a
+book, was. The library holds it as an item (DXCZR37X) with a note of how it was read. It has one row, in the function documentation of `pk_fit_removal()`, and no article
+cites it. It was read in full (13 pages) in JSTOR's read-only view, from screenshots, on
+2026-11-29: JSTOR does not give a PDF without a subscription, and nothing was downloaded by
+script. The row carries the page and quote read, and nothing here can read them again.
 
-- Morris, White and Crowther (2019), from Europe PMC's full text of the published article. It
-  has no pages, so five of its six rows name a section; the sixth is its `.bib` entry's. The publisher and PubMed Central both
-  refused a scripted download of the PDF.
-- Kellner et al. (2023), from the authors' deposit of the published article.
-- Taylor (2008), from the author's accepted manuscript.
-
-Four works are not read: no free copy was found for Best and Fisher (1979), O'Brien et al.
-(2003) or Albert and Anderson (1984), and none was sought for Seber and Le Cren (1967), named
-since #74 where Seber (1982), a book, was. Their six rows are in the function documentation;
-no article cites them.
+Until #94 six more were outside the library: Morris et al. (2019), Kellner et al. (2023) and
+Taylor (2008) were read from copies fetched for this read (Europe PMC's full text, the authors'
+deposit and the author's accepted manuscript), and Best and Fisher (1979), O'Brien et al.
+(2003) and Albert and Anderson (1984) were not read. knowledge#274 filed them in the library on
+2026-11-26; their rows were then read against its PDFs. Morris et al.'s five rows that named a
+section now name a page (2081 and 2096).
 
 ## The rows supported in part
 
@@ -127,8 +130,8 @@ One query of the store for each model's primary method papers, each returning ro
 - Rowcliffe et al. (2014), activity level from the same detection times as activity overlap.
 
 None is the source of a statement an article makes, so none was added. Guillera-Arroita et
-al. (2010) is cited by `pk_diag_boundary()` for estimates at a boundary and not by the
-occupancy article, which describes a boundary estimate without a citation.
+al. (2010) is cited by `pk_diag_boundary()` for estimates at a boundary, and since #94 by the
+occupancy article too, where it describes when a boundary estimate is likely (p. 133).
 
 ## What the literature says of the rows outside the two books
 
@@ -154,8 +157,8 @@ says, `differs` where it does not, `differs by design` where the difference was 
 
 Two of the nine have no source in the store. `optimiser_code` has none anywhere we read: the
 rule that a code of 0 is not enough is peek's own, from its measurement that a fit can stop at
-an occupancy of 1 with a code of 0 (`research/recovery.md`). `bar_refuses` rests on a work
-that is outside the library until NewGraphEnvironment/knowledge#274 files it.
+an occupancy of 1 with a code of 0 (`research/recovery.md`). `bar_refuses` rests on Morris et al.
+(2019, p. 2096), who are in the library and not in the statistics store.
 
 ## What this does not show
 
