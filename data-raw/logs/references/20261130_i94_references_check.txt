@@ -1,6 +1,6 @@
-references_check 2026-11-30T04:45:54Z
-commit b002cf2702c5d97783fab3306360e472e9743b9e; research/references.csv md5 a1a07deec3ea33c3d005065d45d7f5b2; research/references_sources.csv md5 ee60ff884a8d6cef4b09c6aa20c23390
-the working tree is NOT as committed:  M R/pk_events_group.R  M man/pk_events_group.Rd  M planning/archive/2026-11-issue-94-references-from-the-group-library/README.md  M planning/archive/2026-11-issue-94-references-from-the-group-library/task_plan.md  M research/references.csv  M research/references.md  M vignettes/removal.bib  M vignettes/richness.bib
+references_check 2026-11-30T04:46:09Z
+commit 12fd3deeb7883768b8a370406708bcfa9f3e926a; research/references.csv md5 a1a07deec3ea33c3d005065d45d7f5b2; research/references_sources.csv md5 ee60ff884a8d6cef4b09c6aa20c23390
+the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
 ok   mackenzie_bailey2004Assessingfit p. 306 (its number): vignettes/multiscale.Rmd: [@mackenzie_bailey2004Assessingfit].
 ok   morris_etal2019Usingsimulation p. 2081 (its number): vignettes/multiscale.Rmd: Two numbers summarise the result [@morris_etal2019
