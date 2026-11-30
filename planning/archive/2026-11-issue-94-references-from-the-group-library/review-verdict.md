@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 3
+rounds: 4
 inside-fix: yes
-reviewed: 86991a354fc7f072eb46cd10e8321f77b60913ee
-set: the 173 tracked files outside logs, planning and the record's csv and .bib files, each searched for the 14 phrases that say a work was not read, outside the library or from Crossref, or that a row or bar is not met; the 5 stale copies found were fixed and no other is left
+reviewed: 09711fdbf5ecac071cef9ce0a01435b8014a7fba
+set: the 14 stale phrases over the 173 tracked files outside logs, planning and the record's csv and .bib files (round 3), and the 14 rows of research/references.csv that cite a line range, each checked against the file it cites (round 4); the 5 and the 1 stale copies found were fixed and no other is left
