@@ -71,7 +71,7 @@ private learning repo it was split from.
   **What is current is scrubbed, and history and earlier revisions stay** (owner, 2026-11-27):
   an issue or pull request with a private name in it is edited, not recreated, and its earlier
   revisions are left as they are. The exceptions, deleted by hand, are #8's and #6's earlier
-  revisions that name the course and every earlier revision of #27's body (#110).
+  revisions that name the course and #27's that hold its survey design (#110).
 - `tests/testthat/test-peek-package.R` holds DESCRIPTION's Description to the tagline; the
   tagline also lives in README, the GitHub About and the conventions repo's `ecosystem.yml`, and they change together.
 - Setup steps are recorded in `dev/dev.R`; the hex sticker is `data-raw/make_hexsticker.R`.

@@ -155,10 +155,11 @@ by its text before editing.
    above, and the R&D tracking line). History and earlier revisions keep theirs, by the remedy.
 2. **The remedy is applied before the flip:** the tree, `CLAUDE.md` and the current text of issues
    and pull requests by #103 and #110. The earlier revisions deleted by hand are every one of #8's
-   and #6's that names the course and every earlier revision of #27's body; GitHub's API cannot
-   delete a revision, so the owner deletes them in the web UI ("edited" menu), and
+   and #6's that names the course, and every one of #27's that holds the survey design (its
+   current body states the answers generically since 2026-11-30); GitHub's API cannot delete a
+   revision, so the owner deletes them in the web UI ("edited" menu), and
    `python3 data-raw/public_revisions_list.py --terms <terms.json>` lists those still there and
-   exits 0 only when none is (15 on 2026-11-29). A body edited after #110 keeps its earlier
+   exits 0 only when none is (12 on 2026-11-30: 6 of #8, 2 of #6, 4 of #27). A body edited after #110 keeps its earlier
    revisions, which the remedy accepts.
 3. **`CLAUDE.md`.** Rewrite the text above the marker that states the private condition (the
    opening paragraph, "private until a well-tested release", and the paragraph on the site being
