@@ -185,12 +185,12 @@ which is called <strong>closure</strong>;</li>
 <li>nothing is detected where the species is absent: there are
 <strong>no false positives</strong>.</li>
 </ul>
-<p>It is the single-season occupancy model <span class="citation">(<a href="#ref-mackenzie2002EstimatingSite">MacKenzie et al.
+<p>It is the single-season occupancy model <span class="citation">(<a href="#ref-mackenzie_etal2002EstimatingSite">MacKenzie et al.
 2002</a>)</span>, single-season because the survey is treated as one
 period with no arrivals or departures. It is fitted by <strong>maximum
 likelihood</strong>, a search for the values under which the data that
 were seen are most probable, with the R package <a href="https://ecoverseR.github.io/unmarked/" class="external-link"><code>unmarked</code></a>
-<span class="citation">(<a href="#ref-kellner2023UnmarkedPackage">Kellner et al.
+<span class="citation">(<a href="#ref-kellner_etal2023unmarkedpackage">Kellner et al.
 2023</a>)</span>.</p>
 </div>
 <div class="section level2">
@@ -311,14 +311,16 @@ That does not show that an estimate is right: “Where does it break?” has
 surveys that fail none of the checks run on them and still run high. The
 last one, goodness of fit, simulates 199 surveys from the fit and fails
 when the real data fit worse than nearly all of them, a method called a
-<strong>parametric bootstrap</strong> <span class="citation">(<a href="#ref-mackenzie2004AssessingFit">MacKenzie and Bailey
+<strong>parametric bootstrap</strong> <span class="citation">(<a href="#ref-mackenzie_bailey2004Assessingfit">MacKenzie and Bailey
 2004</a>)</span>. A check that fails does not stop the fit: the
 estimates come back with the failure beside them, and printing the fit
 names the checks that failed. One failure changes what comes back. An
 estimate stuck at 0% or 100%, called a <strong>boundary
 estimate</strong>, is where the search for the best-fitting values
 stopped, not a measurement, so the fit returns it with no standard error
-and no interval.</p>
+and no interval. Boundary estimates are most likely with few sites, low
+occupancy or detection and few visits <span class="citation">(<a href="#ref-guillera-arroita_etal2010Designoccupancy">Guillera-Arroita et
+al. 2010</a>)</span>.</p>
 <p>Occupancy and detection can each depend on a covariate, such as
 elevation or the number of days a camera worked in a week. The
 covariates are given as formulas, and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> returns the
@@ -372,8 +374,8 @@ site worked a different number of days.
 <p>One survey says little about a method. To see how close the estimates
 come in general, each kind of survey below was simulated 2,000 times
 from known values and fitted each time. Two numbers summarise the result
-<span class="citation">(<a href="#ref-morris2019UsingSimulation">Morris
-et al. 2019</a>)</span>:</p>
+<span class="citation">(<a href="#ref-morris_etal2019Usingsimulation">Morris et al.
+2019</a>)</span>:</p>
 <ul>
 <li>
 <strong>Bias</strong> is how far the estimates land from the truth
@@ -395,9 +397,9 @@ visits that a site holding the species has at least an 80% chance of
 showing it. That chance is 100% less the chance that every visit misses:
 with a detection of 30%, each visit misses 70% of the time, all five
 miss about 17% of the time (70% of 70% of 70% of 70% of 70%), and so 83%
-of the sites holding the species show it. <span class="citation">MacKenzie and Royle (<a href="#ref-mackenzie2005DesigningOccupancy">2005</a>)</span> call this
-chance p*, and the most efficient designs they found generally reach 85%
-to 95%.</p>
+of the sites holding the species show it. <span class="citation">MacKenzie and Royle (<a href="#ref-mackenzie_royle2005Designingoccupancy">2005</a>)</span> call
+this chance p*, and the most efficient designs they found generally
+reach 85% to 95%.</p>
 <p>The surveys in the table below meet those conditions, and each is
 held to two bars. The average estimate must sit within 2
 <strong>percentage points</strong> of the truth, a difference measured
@@ -633,8 +635,8 @@ which is why they still hold the truth.</p></li>
 closure, and the estimate is neither of the two things it might be read
 as. The estimates average 77%, where the share of sites holding the
 species at any one visit is 50% and the share it used at some point in
-the survey, which is called <strong>use</strong>, is 84% <span class="citation">(<a href="#ref-mackenzie2005DesigningOccupancy">MacKenzie and Royle
-2005</a>; <a href="#ref-rota2009OccupancyEstimation">Rota et al.
+the survey, which is called <strong>use</strong>, is 84% <span class="citation">(<a href="#ref-mackenzie_royle2005Designingoccupancy">MacKenzie and Royle
+2005</a>; <a href="#ref-rota_etal2009Occupancyestimation">Rota et al.
 2009</a>)</span>. 12% of these fits fail one of the checks run.</p></li>
 <li><p><strong>Detection falling by pass.</strong> Fitted as if every
 pass had the same detection, occupancy runs high: 76% where the truth is
@@ -735,8 +737,8 @@ first detection</td>
 2026-11-28 with <code>unmarked</code> 1.5.2.</li>
 <li>
 <strong>Software.</strong> The R packages <code>peek</code> <span class="citation">(<a href="#ref-peek">Irvine 2026</a>)</span>,
-<code>unmarked</code> <span class="citation">(<a href="#ref-kellner2023UnmarkedPackage">Kellner et al. 2023</a>)</span>
-and, for the figures, <a href="https://ggplot2.tidyverse.org" class="external-link"><code>ggplot2</code></a> <span class="citation">(<a href="#ref-ggplot2">Wickham 2016</a>)</span>.</li>
+<code>unmarked</code> <span class="citation">(<a href="#ref-kellner_etal2023unmarkedpackage">Kellner et al.
+2023</a>)</span> and, for the figures, <a href="https://ggplot2.tidyverse.org" class="external-link"><code>ggplot2</code></a> <span class="citation">(<a href="#ref-ggplot2">Wickham 2016</a>)</span>.</li>
 </ul>
 <p>To cite <code>peek</code>:</p>
 <pre><code>Irvine A (2026). _peek: Turn Detection Records into What Was There and
@@ -747,40 +749,47 @@ How Often It Was Missed_. New Graph Environment Ltd. Version
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-guillera-arroita_etal2010Designoccupancy" class="csl-entry">
+Guillera-Arroita, Gurutzeta, Martin S. Ridout, and Byron J. T. Morgan.
+2010. <span>“<span class="nocase">Design of occupancy studies with
+imperfect detection</span>.”</span> <em>Methods in Ecology and
+Evolution</em> 1 (2): 131–39. <a href="https://doi.org/10.1111/j.2041-210X.2010.00017.x" class="external-link">https://doi.org/10.1111/j.2041-210X.2010.00017.x</a>.
+</div>
 <div id="ref-peek" class="csl-entry">
 Irvine, Allan. 2026. <em><span class="nocase">peek</span>: Turn
 Detection Records into What Was There and How Often It Was Missed</em>.
 New Graph Environment Ltd. <a href="https://github.com/NewGraphEnvironment/peek" class="external-link">https://github.com/NewGraphEnvironment/peek</a>.
 </div>
-<div id="ref-kellner2023UnmarkedPackage" class="csl-entry">
+<div id="ref-kellner_etal2023unmarkedpackage" class="csl-entry">
 Kellner, Kenneth F., Adam D. Smith, J. Andrew Royle, Marc Kéry, Jerrold
 L. Belant, and Richard B. Chandler. 2023. <span>“<span class="nocase">The unmarked R package: Twelve years of advances in
 occurrence and abundance modelling in ecology</span>.”</span>
 <em>Methods in Ecology and Evolution</em> 14 (6): 1408–15. <a href="https://doi.org/10.1111/2041-210X.14123" class="external-link">https://doi.org/10.1111/2041-210X.14123</a>.
 </div>
-<div id="ref-mackenzie2004AssessingFit" class="csl-entry">
+<div id="ref-mackenzie_bailey2004Assessingfit" class="csl-entry">
 MacKenzie, Darryl I., and Larissa L. Bailey. 2004. <span>“<span class="nocase">Assessing the fit of site-occupancy
 models</span>.”</span> <em>Journal of Agricultural, Biological, and
 Environmental Statistics</em> 9 (3): 300–318. <a href="https://doi.org/10.1198/108571104X3361" class="external-link">https://doi.org/10.1198/108571104X3361</a>.
 </div>
-<div id="ref-mackenzie2002EstimatingSite" class="csl-entry">
+<div id="ref-mackenzie_etal2002EstimatingSite" class="csl-entry">
 MacKenzie, Darryl I., James D. Nichols, Gideon B. Lachman, Sam Droege,
-J. Andrew Royle, and Catherine A. Langtimm. 2002. <span>“<span class="nocase">Estimating Site Occupancy Rates when Detection
-Probabilities are less than One</span>.”</span> <em>Ecology</em> 83 (8):
+J. Andrew Royle, and Catherine A. Langtimm. 2002.
+<span>“<span>Estimating Site Occupancy Rates When Detection
+Probabilities Are Less Than One</span>.”</span> <em>Ecology</em> 83 (8):
 2248–55. <a href="https://doi.org/10.1890/0012-9658(2002)083%5B2248:ESORWD%5D2.0.CO;2" class="external-link">https://doi.org/10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2</a>.
 </div>
-<div id="ref-mackenzie2005DesigningOccupancy" class="csl-entry">
+<div id="ref-mackenzie_royle2005Designingoccupancy" class="csl-entry">
 MacKenzie, Darryl I., and J. Andrew Royle. 2005. <span>“<span class="nocase">Designing occupancy studies: general advice and
 allocating survey effort</span>.”</span> <em>Journal of Applied
 Ecology</em> 42 (6): 1105–14. <a href="https://doi.org/10.1111/j.1365-2664.2005.01098.x" class="external-link">https://doi.org/10.1111/j.1365-2664.2005.01098.x</a>.
 </div>
-<div id="ref-morris2019UsingSimulation" class="csl-entry">
+<div id="ref-morris_etal2019Usingsimulation" class="csl-entry">
 Morris, Tim P., Ian R. White, and Michael J. Crowther. 2019.
 <span>“<span class="nocase">Using simulation studies to evaluate
 statistical methods</span>.”</span> <em>Statistics in Medicine</em> 38
 (11): 2074–102. <a href="https://doi.org/10.1002/sim.8086" class="external-link">https://doi.org/10.1002/sim.8086</a>.
 </div>
-<div id="ref-rota2009OccupancyEstimation" class="csl-entry">
+<div id="ref-rota_etal2009Occupancyestimation" class="csl-entry">
 Rota, Christopher T., Robert J. Fletcher Jr, Robert M. Dorazio, and
 Matthew G. Betts. 2009. <span>“<span class="nocase">Occupancy estimation
 and the closure assumption</span>.”</span> <em>Journal of Applied

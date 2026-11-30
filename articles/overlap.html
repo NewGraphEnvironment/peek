@@ -90,11 +90,11 @@ that displaces it, wildlife and the hours people use a trail.
 <strong>Overlap</strong> puts a number on it: 100% where the two species
 are active at the same times of day, 0% where they never are.
 <code><a href="../reference/pk_fit_overlap.html">pk_fit_overlap()</a></code> in the R package <code>peek</code> <span class="citation">(<a href="#ref-peek">Irvine 2026</a>)</span> estimates
-it from the two species’ detection times, by the method of <span class="citation">Ridout and Linkie (<a href="#ref-ridout2009EstimatingOverlap">2009</a>)</span> with one change
-this article measures. It also returns <strong>checks</strong>: tests
-the package runs on every fit. Each asks one yes-or-no question about
-whether something looks wrong, and passes or fails. Their statistical
-name is <strong>diagnostics</strong>.</p>
+it from the two species’ detection times, by the method of <span class="citation">Ridout and Linkie (<a href="#ref-ridout_linkie2009Estimatingoverlap">2009</a>)</span> with one
+change this article measures. It also returns <strong>checks</strong>:
+tests the package runs on every fit. Each asks one yes-or-no question
+about whether something looks wrong, and passes or fails. Their
+statistical name is <strong>diagnostics</strong>.</p>
 <p><strong>Does it find what was there?</strong> To find out, surveys
 where the truth is known were simulated, 2,000 of each kind, and every
 one was fitted. The answer depends on the survey:</p>
@@ -158,8 +158,8 @@ each time of day. Its statistical name is a
 that falls at the same times of day: the area under the lower of the two
 patterns at every time. It is 100% where the patterns are the same and
 0% where the species are never active at the same time. Its statistical
-name is the <strong>coefficient of overlapping</strong> <span class="citation">(<a href="#ref-ridout2009EstimatingOverlap">Ridout and
-Linkie 2009</a>)</span>.</li>
+name is the <strong>coefficient of overlapping</strong> <span class="citation">(<a href="#ref-ridout_linkie2009Estimatingoverlap">Ridout and Linkie
+2009</a>)</span>.</li>
 </ul>
 <p>This article writes overlap as a percent and times of day as hours.
 The code writes a decimal, so 60% is <code>0.6</code>, and a time of day
@@ -170,15 +170,16 @@ drawn from its detections: every detection is spread into a small hump
 on the clock, and the humps are added up. The method is called a
 <strong>kernel density estimate</strong>. How wide the hump is decides
 how smooth the pattern comes out, and it is set from the detections
-themselves, by a rule for data on a circle <span class="citation">(<a href="#ref-taylor2008AutomaticBandwidth">Taylor 2008</a>)</span> as
-<span class="citation">Ridout and Linkie (<a href="#ref-ridout2009EstimatingOverlap">2009</a>)</span> apply it. Then
-the overlap of the two drawn patterns is read off. With fewer than 50
-detections of either species it is the area the two patterns share. With
-50 or more of each it is read at the detections themselves: how high the
-other species’ pattern is, at the times this species was detected,
-against its own. <span class="citation">Ridout and Linkie (<a href="#ref-ridout2009EstimatingOverlap">2009</a>)</span> found the first
-better for small samples and the second for large, without giving a
-count; 50 is the count the <code>overlap</code> package gives <span class="citation">(<a href="#ref-overlap">Meredith et al.
+themselves, by a rule for data on a circle <span class="citation">(<a href="#ref-taylor2008Automaticbandwidth">Taylor 2008</a>)</span> as
+<span class="citation">Ridout and Linkie (<a href="#ref-ridout_linkie2009Estimatingoverlap">2009</a>)</span> apply
+it. Then the overlap of the two drawn patterns is read off. With fewer
+than 50 detections of either species it is the area the two patterns
+share. With 50 or more of each it is read at the detections themselves:
+how high the other species’ pattern is, at the times this species was
+detected, against its own. <span class="citation">Ridout and Linkie (<a href="#ref-ridout_linkie2009Estimatingoverlap">2009</a>)</span> found
+the first better for small samples and the second for large, without
+giving a count; 50 is the count the <code>overlap</code> package gives
+<span class="citation">(<a href="#ref-overlap">Meredith et al.
 2024</a>)</span>.</p>
 <p>One thing differs from the paper. For the estimate read at the
 detections, the humps here are narrower than the rule makes them: the
@@ -191,8 +192,8 @@ measurement that set it.</p>
 animal has been counted once;</li>
 <li>a species has one pattern over the places and dates the detections
 come from. Pooling places where its pattern differs makes two species
-look more alike than they are on average across the places pooled <span class="citation">(<a href="#ref-ridout2009EstimatingOverlap">Ridout and
-Linkie 2009</a>)</span>;</li>
+look more alike than they are on average across the places pooled <span class="citation">(<a href="#ref-ridout_linkie2009Estimatingoverlap">Ridout and Linkie
+2009</a>)</span>;</li>
 <li>the times of day are the ones that matter to the animals. Sunrise
 moves through the year, and this article takes the times as they are
 given.</li>
@@ -202,8 +203,8 @@ this one: nothing says how the detections arose, so nothing is fitted to
 them and nothing can be checked against them. What can be asked is how
 the estimate behaves over many surveys where the truth is known, which
 is what the rest of this article does. <span class="citation">Gelman et
-al. (<a href="#ref-gelman2013BayesianData">2013, 96</a>)</span> find
-that the less satisfactory way to judge a method, beside building a
+al. (<a href="#ref-gelman_etal2013Bayesiandata">2013, 96</a>)</span>
+find that the less satisfactory way to judge a method, beside building a
 model and checking it against the data. It is the only way an estimate
 of this kind allows.</p>
 </div>
@@ -343,7 +344,7 @@ surveys that pass both and still run low.</p>
 come in general, each kind of survey in the two tables of surveys below,
 those that meet the conditions and those that miss one, was simulated
 2,000 times from known patterns and fitted each time, with 200 bootstrap
-draws a fit. Two numbers summarise the result <span class="citation">(<a href="#ref-morris2019UsingSimulation">Morris et al.
+draws a fit. Two numbers summarise the result <span class="citation">(<a href="#ref-morris_etal2019Usingsimulation">Morris et al.
 2019</a>)</span>:</p>
 <ul>
 <li>
@@ -439,8 +440,9 @@ at the larger number, and does not show that more draws help.</p>
 <div class="section level3">
 <h3 id="why-is-the-smoothing-not-the-papers">Why is the smoothing not the paper’s?<a class="anchor" aria-label="anchor" href="#why-is-the-smoothing-not-the-papers"></a>
 </h3>
-<p>With the smoothing as <span class="citation">Ridout and Linkie (<a href="#ref-ridout2009EstimatingOverlap">2009</a>)</span> set it, the
-estimate here is the one the <code>overlap</code> package gives <span class="citation">(<a href="#ref-overlap">Meredith et al.
+<p>With the smoothing as <span class="citation">Ridout and Linkie (<a href="#ref-ridout_linkie2009Estimatingoverlap">2009</a>)</span> set it,
+the estimate here is the one the <code>overlap</code> package gives
+<span class="citation">(<a href="#ref-overlap">Meredith et al.
 2024</a>)</span>, and the pattern it draws is the one the
 <code>activity</code> package draws <span class="citation">(<a href="#ref-activity">Rowcliffe 2023</a>)</span>. (Once there are more
 than 140 detections in all, <code>overlap</code> reads the patterns off
@@ -709,10 +711,10 @@ How Often It Was Missed_. New Graph Environment Ltd. Version
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent">
-<div id="ref-gelman2013BayesianData" class="csl-entry">
+<div id="ref-gelman_etal2013Bayesiandata" class="csl-entry">
 Gelman, Andrew, John B. Carlin, Hal S. Stern, David B. Dunson, Aki
-Vehtari, and Donald B. Rubin. 2013. <em><span>Bayesian Data
-Analysis</span></em>. <span>Chapman and Hall/CRC</span>. <a href="https://doi.org/10.1201/b16018" class="external-link">https://doi.org/10.1201/b16018</a>.
+Vehtari, and Donald B. Rubin. 2013. <em><span class="nocase">Bayesian
+data analysis</span></em>. 3rd ed. <span>Chapman and Hall/CRC</span>. <a href="https://sites.stat.columbia.edu/gelman/book/" class="external-link">https://sites.stat.columbia.edu/gelman/book/</a>.
 </div>
 <div id="ref-peek" class="csl-entry">
 Irvine, Allan. 2026. <em><span class="nocase">peek</span>: Turn
@@ -723,13 +725,13 @@ New Graph Environment Ltd. <a href="https://github.com/NewGraphEnvironment/peek"
 Meredith, Mike, Martin Ridout, and Liz A. D. Campbell. 2024. <em><span class="nocase">overlap</span>: Estimates of Coefficient of Overlapping
 for Animal Activity Patterns</em>. <a href="https://doi.org/10.32614/CRAN.package.overlap" class="external-link">https://doi.org/10.32614/CRAN.package.overlap</a>.
 </div>
-<div id="ref-morris2019UsingSimulation" class="csl-entry">
+<div id="ref-morris_etal2019Usingsimulation" class="csl-entry">
 Morris, Tim P., Ian R. White, and Michael J. Crowther. 2019.
 <span>“<span class="nocase">Using simulation studies to evaluate
 statistical methods</span>.”</span> <em>Statistics in Medicine</em> 38
 (11): 2074–102. <a href="https://doi.org/10.1002/sim.8086" class="external-link">https://doi.org/10.1002/sim.8086</a>.
 </div>
-<div id="ref-ridout2009EstimatingOverlap" class="csl-entry">
+<div id="ref-ridout_linkie2009Estimatingoverlap" class="csl-entry">
 Ridout, M. S., and M. Linkie. 2009. <span>“<span class="nocase">Estimating overlap of daily activity patterns from camera
 trap data</span>.”</span> <em>Journal of Agricultural, Biological, and
 Environmental Statistics</em> 14 (3): 322–37. <a href="https://doi.org/10.1198/jabes.2009.08038" class="external-link">https://doi.org/10.1198/jabes.2009.08038</a>.
@@ -738,7 +740,7 @@ Environmental Statistics</em> 14 (3): 322–37. <a href="https://doi.org/10.1198
 Rowcliffe, Marcus. 2023. <em><span class="nocase">activity</span>:
 Animal Activity Statistics</em>. <a href="https://doi.org/10.32614/CRAN.package.activity" class="external-link">https://doi.org/10.32614/CRAN.package.activity</a>.
 </div>
-<div id="ref-taylor2008AutomaticBandwidth" class="csl-entry">
+<div id="ref-taylor2008Automaticbandwidth" class="csl-entry">
 Taylor, Charles C. 2008. <span>“<span class="nocase">Automatic bandwidth
 selection for circular density estimation</span>.”</span>
 <em>Computational Statistics &amp; Data Analysis</em> 52 (7): 3493–500.

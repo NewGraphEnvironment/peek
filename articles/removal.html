@@ -189,10 +189,10 @@ every pass, and that chance is the same at every site;</li>
 <li>one fish’s capture does not depend on another’s, which is called
 <strong>independence</strong>.</li>
 </ul>
-<p>It is the multinomial removal model across sites <span class="citation">(<a href="#ref-royle2004GeneralizedEstimators">Royle
-2004</a>; <a href="#ref-dorazio2005ImprovingRemovalbased">Dorazio et al.
-2005</a>)</span>, fitted by <strong>maximum likelihood</strong>, a
-search for the values under which the data that were seen are most
+<p>It is the multinomial removal model across sites <span class="citation">(<a href="#ref-royle2004Generalizedestimators">Royle
+2004</a>; <a href="#ref-dorazio_etal2005ImprovingRemovalBased">Dorazio
+et al. 2005</a>)</span>, fitted by <strong>maximum likelihood</strong>,
+a search for the values under which the data that were seen are most
 probable. The likelihood is that of each site’s catches on the passes
 given its total catch, which is the part of the model that carries
 capture probability; abundance at a site is then its total catch divided
@@ -201,11 +201,11 @@ probability is shared by every site, so a site whose own catch did not
 fall is still read with the capture probability the other sites show. On
 a single site it gives the same estimate as the method the
 <code>FSA</code> package calls Seber’s. The classic single-site
-estimators are known here through papers that restate them: <span class="citation">Hedger et al. (<a href="#ref-hedger2013ImprovingAbundance">2013</a>)</span> compare
+estimators are known here through papers that restate them: <span class="citation">Hedger et al. (<a href="#ref-hedger_etal2013Improvingabundance">2013</a>)</span> compare
 Zippin’s, Seber’s, and Carle and Strub’s on electrofishing surveys and
 give the floor on the catch in the conditions below, from Riley and
-Fausch; and <span class="citation">Dorazio et al. (<a href="#ref-dorazio2005ImprovingRemovalbased">2005</a>)</span> start from
-Moran’s and Zippin’s model. The original papers were not read.</p>
+Fausch; and <span class="citation">Dorazio et al. (<a href="#ref-dorazio_etal2005ImprovingRemovalBased">2005</a>)</span> start
+from Moran’s and Zippin’s model. The original papers were not read.</p>
 </div>
 <div class="section level2">
 <h2 id="what-does-one-survey-look-like">What does one survey look like?<a class="anchor" aria-label="anchor" href="#what-does-one-survey-look-like"></a>
@@ -354,7 +354,7 @@ exactly. Its row says which.</p>
 <p>One survey says little about a method. To see how close the estimates
 come in general, each kind of survey in the next two tables was
 simulated 2,000 times from known values and fitted each time. Two
-numbers summarise the result <span class="citation">(<a href="#ref-morris2019UsingSimulation">Morris et al.
+numbers summarise the result <span class="citation">(<a href="#ref-morris_etal2019Usingsimulation">Morris et al.
 2019</a>)</span>:</p>
 <ul>
 <li>
@@ -380,13 +380,14 @@ before any result was seen:</p>
 average over the sites.</li>
 </ul>
 <p>The floor on the catch is the one <span class="citation">Hedger et
-al. (<a href="#ref-hedger2013ImprovingAbundance">2013</a>)</span> give
-for a removal estimate from several passes: at least 30 fish caught. The
-expected catch is the fish at the site times the chance one of them is
-caught, which is 100% less the chance every pass misses it. With 40 fish
-and a capture probability of 40%, three passes all miss a fish 60% of
-60% of 60% of the time, so 78.4% of the fish are caught, about 31.4. No
-paper read sets a number of sites; 30 is this package’s.</p>
+al. (<a href="#ref-hedger_etal2013Improvingabundance">2013</a>)</span>
+give for a removal estimate from several passes: at least 30 fish
+caught. The expected catch is the fish at the site times the chance one
+of them is caught, which is 100% less the chance every pass misses it.
+With 40 fish and a capture probability of 40%, three passes all miss a
+fish 60% of 60% of 60% of the time, so 78.4% of the fish are caught,
+about 31.4. No paper read sets a number of sites; 30 is this
+package’s.</p>
 <p>The surveys in the table below meet those conditions, and each is
 held to two bars. The average estimate of capture probability must sit
 within 2 <strong>percentage points</strong> of the truth, a difference
@@ -571,7 +572,7 @@ interval. The fits that fail no check still run high: abundance averages
 <strong>Capture that falls by pass.</strong> In streams where marked
 fish were counted, each pass caught a smaller share of the fish left
 than the pass before it, on average 1.71 times smaller, and removal
-estimates there ran low <span class="citation">(<a href="#ref-peterson2004EvaluationMultipass">Peterson et al. 2004,
+estimates there ran low <span class="citation">(<a href="#ref-peterson_etal2004EvaluationMultipass">Peterson et al. 2004,
 462</a>)</span>. The catch then falls faster than one capture
 probability explains, the fit reads capture probability as 68%, above
 even the first pass’s 60%, and abundance averages 87% of the truth. No
@@ -647,8 +648,8 @@ between passes, or passes that stop once a pass catches nothing.</p>
 the figures, <a href="https://ggplot2.tidyverse.org" class="external-link"><code>ggplot2</code></a> <span class="citation">(<a href="#ref-ggplot2">Wickham 2016</a>)</span>. The
 fit is checked in the package’s tests against <code>FSA</code> <span class="citation">(<a href="#ref-FSA">Ogle et al. 2026</a>)</span>, whose
 estimator for one site is the same, and against
-<code>multinomPois()</code> in <code>unmarked</code> <span class="citation">(<a href="#ref-kellner2023UnmarkedPackage">Kellner et
-al. 2023</a>)</span>, whose capture probability is the same across
+<code>multinomPois()</code> in <code>unmarked</code> <span class="citation">(<a href="#ref-kellner_etal2023unmarkedpackage">Kellner
+et al. 2023</a>)</span>, whose capture probability is the same across
 sites.</li>
 </ul>
 <p>To cite <code>peek</code>:</p>
@@ -665,13 +666,13 @@ Chao, Anne. 1987. <span>“<span class="nocase">Estimating the Population
 Size for Capture-Recapture Data with Unequal
 Catchability</span>.”</span> <em>Biometrics</em> 43 (4): 783–91. <a href="https://doi.org/10.2307/2531532" class="external-link">https://doi.org/10.2307/2531532</a>.
 </div>
-<div id="ref-dorazio2005ImprovingRemovalbased" class="csl-entry">
+<div id="ref-dorazio_etal2005ImprovingRemovalBased" class="csl-entry">
 Dorazio, Robert M., Howard L. Jelks, and Frank Jordan. 2005.
 <span>“<span class="nocase">Improving Removal‐Based Estimates of
 Abundance by Sampling a Population of Spatially Distinct
 Subpopulations</span>.”</span> <em>Biometrics</em> 61 (4): 1093–101. <a href="https://doi.org/10.1111/j.1541-0420.2005.00360.x" class="external-link">https://doi.org/10.1111/j.1541-0420.2005.00360.x</a>.
 </div>
-<div id="ref-hedger2013ImprovingAbundance" class="csl-entry">
+<div id="ref-hedger_etal2013Improvingabundance" class="csl-entry">
 Hedger, Richard D., Elvira de Eyto, Mary Dillane, et al. 2013.
 <span>“<span class="nocase">Improving abundance estimates from
 electrofishing removal sampling</span>.”</span> <em>Fisheries
@@ -682,13 +683,13 @@ Irvine, Allan. 2026. <em><span class="nocase">peek</span>: Turn
 Detection Records into What Was There and How Often It Was Missed</em>.
 New Graph Environment Ltd. <a href="https://github.com/NewGraphEnvironment/peek" class="external-link">https://github.com/NewGraphEnvironment/peek</a>.
 </div>
-<div id="ref-kellner2023UnmarkedPackage" class="csl-entry">
+<div id="ref-kellner_etal2023unmarkedpackage" class="csl-entry">
 Kellner, Kenneth F., Adam D. Smith, J. Andrew Royle, Marc Kéry, Jerrold
 L. Belant, and Richard B. Chandler. 2023. <span>“<span class="nocase">The unmarked R package: Twelve years of advances in
 occurrence and abundance modelling in ecology</span>.”</span>
 <em>Methods in Ecology and Evolution</em> 14 (6): 1408–15. <a href="https://doi.org/10.1111/2041-210X.14123" class="external-link">https://doi.org/10.1111/2041-210X.14123</a>.
 </div>
-<div id="ref-morris2019UsingSimulation" class="csl-entry">
+<div id="ref-morris_etal2019Usingsimulation" class="csl-entry">
 Morris, Tim P., Ian R. White, and Michael J. Crowther. 2019.
 <span>“<span class="nocase">Using simulation studies to evaluate
 statistical methods</span>.”</span> <em>Statistics in Medicine</em> 38
@@ -699,14 +700,14 @@ Ogle, Derek H., Jason C. Doll, A. Powell Wheeler, and Alexis Dinno.
 2026. <em><span>FSA</span>: Simple Fisheries Stock Assessment
 Methods</em>. <a href="https://doi.org/10.32614/CRAN.package.FSA" class="external-link">https://doi.org/10.32614/CRAN.package.FSA</a>.
 </div>
-<div id="ref-peterson2004EvaluationMultipass" class="csl-entry">
+<div id="ref-peterson_etal2004EvaluationMultipass" class="csl-entry">
 Peterson, James T., Russell F. Thurow, and John W. Guzevich. 2004.
 <span>“<span class="nocase">An Evaluation of Multipass Electrofishing
 for Estimating the Abundance of Stream-Dwelling
 Salmonids</span>.”</span> <em>Transactions of the American Fisheries
 Society</em> 133 (2): 462–75. <a href="https://doi.org/10.1577/03-044" class="external-link">https://doi.org/10.1577/03-044</a>.
 </div>
-<div id="ref-royle2004GeneralizedEstimators" class="csl-entry">
+<div id="ref-royle2004Generalizedestimators" class="csl-entry">
 Royle, J. A. 2004. <span>“<span class="nocase">Generalized estimators of
 avian abundance from count survey data</span>.”</span> <em>Animal
 Biodiversity and Conservation</em> 27 (1): 375–86. <a href="https://doi.org/10.32800/abc.2004.27.0375" class="external-link">https://doi.org/10.32800/abc.2004.27.0375</a>.
