@@ -6,7 +6,7 @@ The owner's remedy (2026-11-27, #103) keeps the earlier revisions of issue and p
 with three exceptions, deleted in GitHub's web UI ("edited" menu, "Delete revision from history"):
 every earlier revision of #8 and of #6 whose text matches the terms file's `course` kind, and every
 earlier revision of #27 whose text matches its `design` kind (a survey design that stays private;
-#27's current body states it generically since 2026-11-29). GitHub's API cannot
+#27's current body states it generically since 2026-11-30). GitHub's API cannot
 delete a revision, so this script only reads them: GraphQL `userContentEdits` of each item's body
 and comments. An edit whose text is the current text is not an earlier revision (GitHub lists the
 newest edit with the current body), and an edit with `deletedAt` set is gone. Prints one line per

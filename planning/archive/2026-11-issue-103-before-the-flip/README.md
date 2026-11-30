@@ -11,7 +11,7 @@ The owner's remedy of 2026-11-27 (#8's decision 2) is applied to the repository'
 - `data-raw/public_scan.py` counts the current text of issues and pull requests apart from their earlier revisions, counts the R&D tracking line as its own kind, reads merge diffs, and has a tree-only form that `CLAUDE.md` says to run before a branch is archived.
 - `research/public.md` holds the remedy, the new counts and the flip's first three steps.
 
-The current text of issues and pull requests (123 lines in 34 items) was #110, filed by this move and then taken into its pull request at the owner's word: 33 texts rewritten through the API, after which current text holds only the R&D tracking line. The 12 earlier revisions of #8, #6 and #27 the owner deletes by hand are listed by `data-raw/public_revisions_list.py`, which exits 0 once none is left. The one comment in `R/recovery-occupancy.R` rides #107's logged run, if it pays for one.
+The current text of issues and pull requests (123 lines in 34 items) was #110, filed by this move and then taken into its pull request at the owner's word: 33 texts rewritten through the API, after which current text holds only the R&D tracking line. The 13 earlier revisions of #8, #6 and #27 the owner deletes by hand are listed by `data-raw/public_revisions_list.py`, which exits 0 once none is left. The one comment in `R/recovery-occupancy.R` rides #107's logged run, if it pays for one.
 
 What was learned is that a scrub and the scan that checks it shared one set of hand-written patterns, so a form no pattern named was invisible to both. The first three review rounds found these forms:
 - the first-user repo's name capitalised or inside an identifier;
