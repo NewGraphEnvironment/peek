@@ -1283,6 +1283,15 @@ mutations <- list(
     edits = list(c("    if (!is.null(v)) v <- back %*% v %*% t(back)\n", "")),
     tests = "pk_fit_occupancy"
   ),
+  # every design searched as written, for the test that a penalty on the form is free of a
+  # covariate's units (#70): the fit is then a coherent fit on the columns as written, where the
+  # penalty depends on units. Its own stem, so no other row's filter runs that file.
+  list(
+    id = "occ-search-penalty-units", what = "occupancy: a penalised fit searched on the designs as written",
+    file = "R/utils.R",
+    edits = list(c("  if (ncol(x) < 2L) return(as_is)\n", "  return(as_is)\n")),
+    tests = "penalty-units"
+  ),
   list(
     id = "occ-search-rows-p", what = "occupancy: p's form built over every site and visit, made or not",
     file = "R/pk_fit_occupancy.R",

@@ -27,7 +27,8 @@ every design fitted unpenalised and with three penalties, `unmarked::occuPEN()` 
 `unmarked::occu()` inside the package's fit, on the same surveys. It writes
 `research/recovery_penalised.csv`, and only after its unpenalised run reproduces
 `research/recovery.csv`. A further `_bootstrap` segment is the same script with unmarked's
-bootstrap interval, on a short run, kept for its time per survey. On 2026-11-16 the first run
+bootstrap interval: `20261116_recovery_run-penalised_occupancy_bootstrap.txt` is a short run, kept
+for its time per survey, and `20261128_i70_…_bootstrap.txt` the full run described below. On 2026-11-16 the first run
 (`20261116_01_…`) stopped at its own guard on `closure`, survey 45, where the stand-in's
 optimiser note lacked `occu()`'s singular-Hessian warning; it is kept as the record of that
 stop, and `20261116_02_…` is the run after the fix. `20261116_03_…` is the same run on the
@@ -36,6 +37,15 @@ new `recovery_flags.csv`, and `research/recovery_penalised.csv` came out byte-id
 `20261116_04_…` is the run after peek#19 merged it in (a fit flagged at a boundary has no
 interval, and a twelfth design, `split`): the unpenalised coverages moved where fits sit at the
 edge, as `research/recovery.csv`'s did, and nothing else.
+`20261128_i70_recovery_run-penalised_occupancy.txt` is the run after peek#70 (2026-11-28, on
+the M4 Max through `data-raw/runs_launch.sh`, row `pen`): the stand-in now passes on to
+`occuPEN()` the `control` the package's fit sets for the three designs it searches on a form, whose
+coefficients the penalty acts on, and the run also measures how far a refit at sd 2.5 moves each survey (peek#33),
+writing `research/recovery_sensitivity.csv`. `20261128_i70_recovery_run-penalised_occupancy_bootstrap.txt`
+(row `penboot`) is the first full run with the bootstrap interval (peek#31), every design at
+2,000 surveys and 100 resamples, writing `research/recovery_penalised_bootstrap.csv`. Both ran with
+designs split into parts on socket workers, partly beside another session's job, so their seconds are a
+shared machine's.
 
 A file with a further `_<row>` segment is a run of chosen rows of the mutation table:
 `20261116_recovery_mutate_occupancy_bar-reversed.txt` shows the one test the full run of that

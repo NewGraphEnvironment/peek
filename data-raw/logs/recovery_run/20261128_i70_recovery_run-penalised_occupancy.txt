@@ -1,0 +1,337 @@
+recovery_run-penalised occupancy 
+started 2026-11-28T23:27:32Z 
+commit 8c12f986b89a18d01f61e7e405e82371c18a6c8b 
+reps 2000 seed 20261115 interval hessian workers 4 
+R version 4.5.2 (2025-10-31) 
+peek 0.0.0.9000 
+unmarked 1.5.2 
+penalties (lambda = 1 / prior_sd^2):
+ prior_sd    lambda                                                  source
+     10.0 0.0100000             BDA3 p. 418: scale 10 for the constant term
+      2.5 0.1600000           BDA3 pp. 418-419: scale 2.5 for a coefficient
+      1.5 0.4444444 Rethinking p. 328: Normal(0, 1.5) for a logit intercept
+sensitivity (peek#33): refit at sd 2.5 ; flagged above 0.02 on the probability scale; adds signal if every standard design flags at most 0.02 and on small or rare at least 0.05 of the surveys the boundary check does not flag are flagged, with a mean absolute error in psi at least 2 times the rest's
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+designs: camera_weeks, pcr_visits, drops, long_weak, covariates, low_p, small, rare, closure, falling_p, split, falling_p_by_pass, low_p_psi_0.2, low_p_psi_0.8 
+
+== camera_weeks [standard] Camera weeks: 100 sites, 8 visits, psi 0.5, p 0.3
+   maximum likelihood            99 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.5 0.5005  5e-04 0.0012   0.9515 2000
+         p   0.3 0.2998 -2e-04 0.0006   0.9435 2000
+   stand-in at lambda 0 gives the package's fit on every survey (288 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0005, 90% 0.0008, 99% 0.0013, max 0.0017; flagged 0.000 (mcse 0.000; above 0.01: 0.000, above 0.05: 0.000); boundary 0.000; flagged without a boundary flag 0.000 of 2000; mean |error| in psi there NA flagged, 0.0429 not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)   100 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.5 0.5005  5e-04 0.0012   0.9515 2000
+         p   0.3 0.2998 -2e-04 0.0006   0.9435 2000
+   penalised, sd 2.5 (lambda 0.16)   102 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean  bias   mcse coverage    n
+       psi   0.5 0.5003 3e-04 0.0012   0.9525 2000
+         p   0.3 0.3002 2e-04 0.0006   0.9455 2000
+   penalised, sd 1.5 (lambda 0.4444)   115 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth  mean  bias   mcse coverage    n
+       psi   0.5 0.500 0.000 0.0012   0.9535 2000
+         p   0.3 0.301 0.001 0.0006   0.9455 2000
+
+== pcr_visits [standard] PCR replicates as visits: 175 sites, 3 visits, psi 0.4, p 0.7
+   maximum likelihood           101 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias  mcse coverage    n
+       psi   0.4 0.4003  3e-04 8e-04   0.9505 2000
+         p   0.7 0.6995 -5e-04 8e-04   0.9480 2000
+   stand-in at lambda 0 gives the package's fit on every survey (243 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0008, 90% 0.0010, 99% 0.0012, max 0.0015; flagged 0.000 (mcse 0.000; above 0.01: 0.000, above 0.05: 0.000); boundary 0.000; flagged without a boundary flag 0.000 of 2000; mean |error| in psi there NA flagged, 0.0302 not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)    86 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias  mcse coverage    n
+       psi   0.4 0.4004  4e-04 8e-04   0.9505 2000
+         p   0.7 0.6994 -6e-04 8e-04   0.9490 2000
+   penalised, sd 2.5 (lambda 0.16)    85 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias  mcse coverage    n
+       psi   0.4 0.4008  0.0008 8e-04    0.950 2000
+         p   0.7 0.6986 -0.0014 8e-04    0.949 2000
+   penalised, sd 1.5 (lambda 0.4444)    86 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias  mcse coverage    n
+       psi   0.4 0.4016  0.0016 8e-04   0.9515 2000
+         p   0.7 0.6972 -0.0028 8e-04   0.9495 2000
+
+== drops [standard] Drops in groups: 138 sites with 4, 5, 6 visits (a third each), psi 0.6, p 0.4
+   maximum likelihood            93 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.6 0.6007  7e-04 0.0011   0.9475 2000
+         p   0.4 0.3992 -8e-04 0.0006   0.9450 2000
+   stand-in at lambda 0 gives the package's fit on every survey (438 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0007, 90% 0.0013, 99% 0.0020, max 0.0027; flagged 0.000 (mcse 0.000; above 0.01: 0.000, above 0.05: 0.000); boundary 0.000; flagged without a boundary flag 0.000 of 2000; mean |error| in psi there NA flagged, 0.0397 not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)    91 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.6 0.6006  6e-04 0.0011   0.9475 2000
+         p   0.4 0.3992 -8e-04 0.0006   0.9445 2000
+   penalised, sd 2.5 (lambda 0.16)    95 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.6 0.5999 -1e-04 0.0011   0.9475 2000
+         p   0.4 0.3995 -5e-04 0.0006   0.9450 2000
+   penalised, sd 1.5 (lambda 0.4444)    99 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.6 0.5986 -0.0014 0.0011   0.9480 2000
+         p   0.4 0.4001  0.0001 0.0006   0.9435 2000
+
+== long_weak [standard] A long survey with weak detection: 60 sites, 12 visits, psi 0.5, p 0.15
+   maximum likelihood           170 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi  0.50 0.5072  0.0072 0.0018   0.9660 2000
+         p  0.15 0.1489 -0.0011 0.0005   0.9525 2000
+   stand-in at lambda 0 gives the package's fit on every survey (787 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0016, 90% 0.0047, 99% 0.0113, max 0.0646; flagged 0.003 (mcse 0.001; above 0.01: 0.018, above 0.05: 0.001); boundary 0.000; flagged without a boundary flag 0.003 of 2000; mean |error| in psi there 0.2489 flagged, 0.0643 not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)   195 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi  0.50 0.5071  0.0071 0.0018    0.966 2000
+         p  0.15 0.1490 -0.0010 0.0005    0.954 2000
+   penalised, sd 2.5 (lambda 0.16)   234 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi  0.50 0.5052 0.0052 0.0018   0.9655 2000
+         p  0.15 0.1502 0.0002 0.0005   0.9530 2000
+   penalised, sd 1.5 (lambda 0.4444)   237 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi  0.50 0.5020 0.0020 0.0017   0.9650 2000
+         p  0.15 0.1524 0.0024 0.0005   0.9495 2000
+
+== covariates [standard] Covariates: 150 sites, 8 visits, 0.1 of visits missing, logit psi = 1 * elev, logit p = -1.8 + 0.6 * log(days), days 1 to 7
+   maximum likelihood           182 s, 0 errors, boundary: psi 0.000, p 0.000
+      parameter  truth   mean    bias   mcse coverage    n
+ psi at elev -1 0.2689 0.2674 -0.0016 0.0014   0.9600 2000
+  psi at elev 0 0.5000 0.5049  0.0049 0.0012   0.9580 2000
+  psi at elev 1 0.7311 0.7380  0.0069 0.0016   0.9560 2000
+    p at 2 days 0.2003 0.1995 -0.0009 0.0006   0.9420 2000
+    p at 7 days 0.3470 0.3456 -0.0013 0.0008   0.9545 2000
+   stand-in at lambda 0 gives the package's fit on every survey (644 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0027, 90% 0.0050, 99% 0.0092, max 0.0246; flagged 0.001 (mcse 0.000; above 0.01: 0.007, above 0.05: 0.000); boundary 0.000; flagged without a boundary flag 0.001 of 2000; mean |error| in psi there NA flagged, NA not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)   183 s, 0 errors, boundary: psi 0.000, p 0.000
+      parameter  truth   mean    bias   mcse coverage    n
+ psi at elev -1 0.2689 0.2675 -0.0014 0.0014   0.9600 2000
+  psi at elev 0 0.5000 0.5048  0.0048 0.0012   0.9575 2000
+  psi at elev 1 0.7311 0.7378  0.0067 0.0016   0.9565 2000
+    p at 2 days 0.2003 0.1995 -0.0008 0.0006   0.9420 2000
+    p at 7 days 0.3470 0.3457 -0.0013 0.0008   0.9545 2000
+   penalised, sd 2.5 (lambda 0.16)   184 s, 0 errors, boundary: psi 0.000, p 0.000
+      parameter  truth   mean    bias   mcse coverage    n
+ psi at elev -1 0.2689 0.2693  0.0003 0.0013   0.9590 2000
+  psi at elev 0 0.5000 0.5039  0.0039 0.0012   0.9575 2000
+  psi at elev 1 0.7311 0.7349  0.0038 0.0016   0.9555 2000
+    p at 2 days 0.2003 0.2002 -0.0001 0.0006   0.9430 2000
+    p at 7 days 0.3470 0.3462 -0.0008 0.0008   0.9535 2000
+   penalised, sd 1.5 (lambda 0.4444)   183 s, 0 errors, boundary: psi 0.000, p 0.000
+      parameter  truth   mean    bias   mcse coverage    n
+ psi at elev -1 0.2689 0.2724  0.0035 0.0013   0.9600 2000
+  psi at elev 0 0.5000 0.5024  0.0024 0.0012   0.9580 2000
+  psi at elev 1 0.7311 0.7298 -0.0012 0.0015   0.9545 2000
+    p at 2 days 0.2003 0.2014  0.0011 0.0006   0.9455 2000
+    p at 7 days 0.3470 0.3470  0.0001 0.0008   0.9540 2000
+
+== low_p [hard] Low detection, few visits: 100 sites, 3 visits, psi 0.5, p 0.1
+   maximum likelihood           287 s, 0 errors, boundary: psi 0.281, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.5 0.6220 0.1220 0.0067   0.6350 2000
+         p   0.1 0.1073 0.0073 0.0015   0.7215 2000
+   stand-in at lambda 0 gives the package's fit on every survey (822 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0872, 90% 0.3547, 99% 0.5447, max 0.7834; flagged 0.705 (mcse 0.010; above 0.01: 0.808, above 0.05: 0.610); boundary 0.281; flagged without a boundary flag 0.589 of 1437; mean |error| in psi there 0.1637 flagged, 0.2217 not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)   292 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.5 0.5948 0.0948 0.0062   0.9165 2000
+         p   0.1 0.1092 0.0092 0.0014   0.7605 2000
+   penalised, sd 2.5 (lambda 0.16)   258 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.5 0.4755 -0.0245 0.0040   0.9165 2000
+         p   0.1 0.1241  0.0241 0.0013   0.9615 2000
+   penalised, sd 1.5 (lambda 0.4444)   256 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.5 0.4048 -0.0952 0.0029    0.891 2000
+         p   0.1 0.1418  0.0418 0.0011    0.951 2000
+
+== small [hard] A small survey: 20 sites, 5 visits, psi 0.5, p 0.3
+   maximum likelihood           226 s, 0 errors, boundary: psi 0.018, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.5 0.5391  0.0391 0.0036   0.9685 2000
+         p   0.3 0.2936 -0.0064 0.0019   0.9625 2000
+   stand-in at lambda 0 gives the package's fit on every survey (532 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0074, 90% 0.0436, 99% 0.2250, max 0.6433; flagged 0.238 (mcse 0.010; above 0.01: 0.361, above 0.05: 0.076); boundary 0.018; flagged without a boundary flag 0.225 of 1965; mean |error| in psi there 0.2096 flagged, 0.0948 not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)   215 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.5 0.5364  0.0364 0.0035   0.9860 2000
+         p   0.3 0.2942 -0.0058 0.0019   0.9625 2000
+   penalised, sd 2.5 (lambda 0.16)   222 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.5 0.5215 0.0215 0.0030   0.9840 2000
+         p   0.3 0.3006 0.0006 0.0018   0.9635 2000
+   penalised, sd 1.5 (lambda 0.4444)   192 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.5 0.5088 0.0088 0.0027    0.981 2000
+         p   0.3 0.3098 0.0098 0.0017    0.966 2000
+
+== rare [hard] A rare species: 175 sites, 3 visits, psi 0.1, p 0.3
+   maximum likelihood           199 s, 0 errors, boundary: psi 0.015, p 0.004
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.1 0.1303  0.0303 0.0028   0.9635 2000
+         p   0.3 0.2940 -0.0060 0.0026   0.9450 2000
+   stand-in at lambda 0 gives the package's fit on every survey (468 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0039, 90% 0.0079, 99% 0.6283, max 0.9064; flagged 0.041 (mcse 0.004; above 0.01: 0.066, above 0.05: 0.024); boundary 0.015; flagged without a boundary flag 0.027 of 1971; mean |error| in psi there 0.2701 flagged, 0.0332 not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)   222 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.1 0.1265  0.0265 0.0022    0.978 2000
+         p   0.3 0.2939 -0.0061 0.0026    0.949 2000
+   penalised, sd 2.5 (lambda 0.16)   256 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.1 0.1211  0.0211 0.0013   0.9780 2000
+         p   0.3 0.2928 -0.0072 0.0025   0.9525 2000
+   penalised, sd 1.5 (lambda 0.4444)   220 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.1 0.1237  0.0237 0.0011   0.9795 2000
+         p   0.3 0.2907 -0.0093 0.0023   0.9615 2000
+
+== closure [hard] Closure broken: 100 sites, 8 visits, psi 0.5, p 0.3, each site's state redrawn before a visit with probability 0.3
+   maximum likelihood           133 s, 0 errors, boundary: psi 0.117, p 0.000
+                         parameter  truth   mean    bias   mcse coverage    n
+ psi, against occupancy at a visit 0.5000 0.7734  0.2734 0.0022    0.029 2000
+      psi, against sites ever used 0.8395 0.7734 -0.0662 0.0021    0.528 2000
+   stand-in at lambda 0 gives the package's fit on every survey (330 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0051, 90% 0.1167, 99% 0.2159, max 0.2431; flagged 0.117 (mcse 0.007; above 0.01: 0.157, above 0.05: 0.117); boundary 0.117; flagged without a boundary flag 0.000 of 1765; mean |error| in psi there NA flagged, NA not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)    98 s, 0 errors, boundary: psi 0.000, p 0.000
+                         parameter  truth   mean    bias   mcse coverage    n
+ psi, against occupancy at a visit 0.5000 0.7564  0.2564 0.0015   0.0355 2000
+      psi, against sites ever used 0.8395 0.7564 -0.0832 0.0014   0.6430 2000
+   penalised, sd 2.5 (lambda 0.16)    94 s, 0 errors, boundary: psi 0.000, p 0.000
+                         parameter  truth   mean    bias   mcse coverage    n
+ psi, against occupancy at a visit 0.5000 0.7504  0.2504 0.0015   0.0290 2000
+      psi, against sites ever used 0.8395 0.7504 -0.0892 0.0013   0.6115 2000
+   penalised, sd 1.5 (lambda 0.4444)    94 s, 0 errors, boundary: psi 0.000, p 0.000
+                         parameter  truth  mean    bias   mcse coverage    n
+ psi, against occupancy at a visit 0.5000 0.741  0.2410 0.0014   0.0305 2000
+      psi, against sites ever used 0.8395 0.741 -0.0985 0.0012   0.5370 2000
+
+== falling_p [hard] Detection falling by pass, fitted with one p: 150 sites, psi 0.7, p 0.6, 0.4, 0.2
+   maximum likelihood            93 s, 0 errors, boundary: psi 0.004, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.7 0.7569 0.0569 0.0016   0.9905 2000
+   stand-in at lambda 0 gives the package's fit on every survey (525 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0055, 90% 0.0144, 99% 0.0404, max 0.1109; flagged 0.044 (mcse 0.005; above 0.01: 0.203, above 0.05: 0.005); boundary 0.004; flagged without a boundary flag 0.040 of 1991; mean |error| in psi there 0.2066 flagged, 0.0662 not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)   101 s, 0 errors, boundary: psi 0.002, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.7 0.7563 0.0563 0.0016   0.9935 2000
+   penalised, sd 2.5 (lambda 0.16)   253 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.7 0.7494 0.0494 0.0015   0.9925 2000
+   penalised, sd 1.5 (lambda 0.4444)   256 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.7 0.7394 0.0394 0.0013    0.986 2000
+
+== split [hard] A covariate that splits the sites: 80 sites, 4 visits, p 0.9, the species at every site with elev above 0 and at no other, fitted with psi ~ elev
+   maximum likelihood          1195 s, 0 errors, boundary: psi 0.766, p 0.000
+ parameter truth mean bias  mcse coverage    n
+         p   0.9  0.9    0 5e-04    0.951 2000
+   stand-in at lambda 0 gives the package's fit on every survey (4337 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0022, 90% 0.0027, 99% 0.0034, max 0.0226; flagged 0.001 (mcse 0.000; above 0.01: 0.003, above 0.05: 0.000); boundary 0.766; flagged without a boundary flag 0.002 of 468; mean |error| in psi there NA flagged, NA not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)   169 s, 0 errors, boundary: psi 0.029, p 0.000
+ parameter truth   mean   bias  mcse coverage    n
+         p   0.9 0.8999 -1e-04 5e-04   0.9485 2000
+   penalised, sd 2.5 (lambda 0.16)   148 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias  mcse coverage    n
+         p   0.9 0.8978 -0.0022 5e-04   0.9535 2000
+   penalised, sd 1.5 (lambda 0.4444)   126 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth  mean   bias  mcse coverage    n
+         p   0.9 0.894 -0.006 5e-04     0.95 2000
+
+== falling_p_by_pass [standard] Detection falling by pass, fitted with a p for each pass: 150 sites, psi 0.7, p 0.6, 0.4, 0.2
+   maximum likelihood           161 s, 0 errors, boundary: psi 0.001, p 0.000
+   parameter truth   mean   bias   mcse coverage    n
+         psi   0.7 0.7024 0.0024 0.0014   0.9535 2000
+ p at pass 1   0.6 0.6020 0.0020 0.0015   0.9495 2000
+ p at pass 2   0.4 0.4010 0.0010 0.0013   0.9500 2000
+ p at pass 3   0.2 0.2001 0.0001 0.0009   0.9555 2000
+   stand-in at lambda 0 gives the package's fit on every survey (415 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.0027, 90% 0.0065, 99% 0.0162, max 0.0613; flagged 0.008 (mcse 0.002; above 0.01: 0.035, above 0.05: 0.002); boundary 0.001; flagged without a boundary flag 0.008 of 1999; mean |error| in psi there 0.2063 flagged, 0.0484 not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)   138 s, 0 errors, boundary: psi 0.000, p 0.000
+   parameter truth   mean   bias   mcse coverage    n
+         psi   0.7 0.7022 0.0022 0.0014   0.9540 2000
+ p at pass 1   0.6 0.6022 0.0022 0.0015   0.9495 2000
+ p at pass 2   0.4 0.4011 0.0011 0.0013   0.9520 2000
+ p at pass 3   0.2 0.2002 0.0002 0.0009   0.9555 2000
+   penalised, sd 2.5 (lambda 0.16)   138 s, 0 errors, boundary: psi 0.000, p 0.000
+   parameter truth   mean    bias   mcse coverage    n
+         psi   0.7 0.6988 -0.0012 0.0014    0.951 2000
+ p at pass 1   0.6 0.6038  0.0038 0.0014    0.949 2000
+ p at pass 2   0.4 0.4025  0.0025 0.0012    0.951 2000
+ p at pass 3   0.2 0.2015  0.0015 0.0009    0.955 2000
+   penalised, sd 1.5 (lambda 0.4444)   140 s, 0 errors, boundary: psi 0.000, p 0.000
+   parameter truth   mean    bias   mcse coverage    n
+         psi   0.7 0.6933 -0.0067 0.0013   0.9460 2000
+ p at pass 1   0.6 0.6065  0.0065 0.0014   0.9515 2000
+ p at pass 2   0.4 0.4049  0.0049 0.0012   0.9530 2000
+ p at pass 3   0.2 0.2038  0.0038 0.0009   0.9535 2000
+
+== low_p_psi_0.2 [hard] Low detection, few visits, occupancy 0.2: 100 sites, 3 visits, psi 0.2, p 0.1
+   maximum likelihood           206 s, 0 errors, boundary: psi 0.297, p 0.067
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.2 0.6102 0.4102 0.0094   0.6635 2000
+         p   0.1 0.1025 0.0025 0.0026   0.4105 2000
+   stand-in at lambda 0 gives the package's fit on every survey (452 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.4914, 90% 0.7834, 99% 0.8518, max 0.8518; flagged 0.601 (mcse 0.011; above 0.01: 0.733, above 0.05: 0.571); boundary 0.362; flagged without a boundary flag 0.374 of 1275; mean |error| in psi there 0.6555 flagged, 0.0773 not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)   138 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.2 0.4698 0.2698 0.0072    0.961 2000
+         p   0.1 0.1054 0.0054 0.0025    0.929 2000
+   penalised, sd 2.5 (lambda 0.16)    79 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean   bias   mcse coverage    n
+       psi   0.2 0.2414 0.0414 0.0031    0.961 2000
+         p   0.1 0.1252 0.0252 0.0021    0.964 2000
+   penalised, sd 1.5 (lambda 0.4444)    82 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.2 0.1976 -0.0024 0.0019   0.9655 2000
+         p   0.1 0.1423  0.0423 0.0017   0.9640 2000
+
+== low_p_psi_0.8 [hard] Low detection, few visits, occupancy 0.8: 100 sites, 3 visits, psi 0.8, p 0.1
+   maximum likelihood           103 s, 0 errors, boundary: psi 0.368, p 0.000
+ parameter truth   mean    bias  mcse coverage    n
+       psi   0.8 0.7859 -0.0141 0.005   0.5255 2000
+         p   0.1 0.1119  0.0119 0.001   0.9170 2000
+   stand-in at lambda 0 gives the package's fit on every survey (516 s, with the refit at sd 2.5)
+   sensitivity at sd 2.5: move median 0.1416, 90% 0.2478, 99% 0.3200, max 0.5447; flagged 0.875 (mcse 0.007; above 0.01: 0.929, above 0.05: 0.752); boundary 0.368; flagged without a boundary flag 0.801 of 1263; mean |error| in psi there 0.1516 flagged, 0.3942 not; 0 refit errors
+   penalised, sd 10 (lambda 0.01)    83 s, 0 errors, boundary: psi 0.002, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.8 0.7609 -0.0391 0.0046   0.8925 2000
+         p   0.1 0.1144  0.0144 0.0010   0.9425 2000
+   penalised, sd 2.5 (lambda 0.16)   207 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.8 0.6546 -0.1454 0.0035   0.8550 2000
+         p   0.1 0.1296  0.0296 0.0009   0.9535 2000
+   penalised, sd 1.5 (lambda 0.4444)   177 s, 0 errors, boundary: psi 0.000, p 0.000
+ parameter truth   mean    bias   mcse coverage    n
+       psi   0.8 0.5784 -0.2216 0.0027    0.739 2000
+         p   0.1 0.1465  0.0465 0.0008    0.906 2000
+
+sensitivity (peek#33), read against its rule:
+            design rule share margin_a share_free margin_b_share ratio
+      camera_weeks    a 0.000    6.389      0.000             NA    NA
+        pcr_visits    a 0.000    6.389      0.000             NA    NA
+             drops    a 0.000    6.389      0.000             NA    NA
+         long_weak    a 0.002    5.590      0.002             NA 3.870
+        covariates    a 0.000    6.229      0.000             NA    NA
+             small    b 0.238       NA      0.225         35.581 2.210
+              rare    b 0.041       NA      0.027         -4.708 8.147
+ falling_p_by_pass    a 0.008    3.833      0.008             NA 4.260
+ margin_b_ratio holds_a holds_b
+             NA    TRUE      NA
+             NA    TRUE      NA
+             NA    TRUE      NA
+             NA    TRUE      NA
+             NA    TRUE      NA
+          2.971      NA    TRUE
+          8.101      NA   FALSE
+             NA    TRUE      NA
+adds signal: TRUE 
+
+the unpenalised run reproduces research/recovery.csv and recovery_flags.csv on 12 designs
+wrote research/recovery_penalised.csv 
+wrote research/recovery_sensitivity.csv 
+finished 2026-11-29T01:02:49Z 

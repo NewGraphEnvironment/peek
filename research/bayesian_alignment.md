@@ -435,10 +435,13 @@ wrapped package's own penalised fit (`unmarked::occuPEN()`), so that no code und
 changed; how the measurement was made, and its tables, are in `research/recovery.md`, "A
 penalised fit". At the three scales (sd 10, 2.5, 1.5) every standard design still meets the
 bar, and at sd 2.5 and 1.5 the boundary check stops firing (at sd 10 it flags at most 0.002 of fits,
-apart from the design `split`, where it flags 0.027). On the three low-detection designs every penalty lowers mean occupancy and raises mean
+apart from the design `split`, where it flags 0.029). On the three low-detection designs every penalty lowers mean occupancy and raises mean
 detection whatever the truth, so the bias falls where occupancy is 0.2 and grows where it is
 0.8, and no scale brings all three within the bar. Decided (owner, 2026-11-16): peek stays
-maximum likelihood. A weak penalty used as a check rather than an estimator is #33.
+maximum likelihood. A weak penalty used as a check rather than an estimator was measured for #33
+at #70: by the rule fixed before its run it adds signal on the design `small`, and building it is
+#107. The penalty's bootstrap interval (#31) covered about as well as the normal approximation on
+the standard designs, and less on the low-detection ones.
 
 ## The models
 

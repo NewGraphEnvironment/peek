@@ -41,6 +41,16 @@ owner's answer at the go (2026-11-27): as proposed, the three removal issues tha
 recovery sources a twelfth batch in move 8, and #99 and #97 singles · move 8 waits on pull
 request #100, which adds the research file batch 12 edits.
 
+**Verified:** 2026-11-29 against 30 open issues · **Produced by:** a read of every unplaced open
+issue body and its comments (#107, #105, #102; `backlog_moves.sh unplaced` named no other) · #102
+was split from move 7 (#92) and #105 filed by move 8 (#93), so neither joins those moves; #107 was
+split from move 5 (#70) · `research_check.sh` flagged `research/recovery.md` (22,637 words, #65),
+`research/bayesian_alignment.md` (4,838), `research/dependencies.md` (3,068, noted in #15) and
+`research/bayesian_alignment_removal.md` (3,171): no new issue, as the owner said of the last two
+at the last go and #64's close recorded for the alignment file · no closure proposed · #105 and
+#102 share one launch of the logged runs, one mutation table and one write-up in
+`research/recovery.md`, so they are one move.
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -66,12 +76,13 @@ moves, and #9 points here.
 | - [x] 2 | #67 | 2: the references (3 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/75 | B | — | fable |
 | - [x] 3 | #68 | 3: multi-scale occupancy and the shared fit code (4 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/87 | A | 1, 2 | opus |
 | - [x] 4 | #69 | 4: the models against the two books (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/84 | B | 2 | fable |
-| - [ ] 5 | #70 | 5: the penalised fit, measured further (2 issues) | open | A | 3, 7, 8 | opus |
+| - [x] 5 | #70 | 5: the penalised fit, measured further (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/108 | A | 3, 7, 8 | opus |
 | - [ ] 6 | #71 | 6: estimator inputs from records (3 issues) | open | B | 2, 3, 7, 8, 9 | opus |
 | - [x] 7 | #92 | 7, 8: the driver for the logged runs; multi-scale's rule and what is measured beside it (5 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/101; the range's high end a fallback, follow-up #102 | A | — | fable then opus |
 | - [x] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/106 | A | 7 | opus |
 | - [ ] 9 | #94 | 11: the references from the group library (2 issues) | open | B | 7, 8 | sonnet |
 | - [ ] 10 | #103 | 13: before the flip (1 issue) | open | B | 8 | opus |
+| - [ ] 11 | #109 | 14, 15: removal's statistic that keeps sites apart; multi-scale above 0.5 (2 issues) | open | A | 9 | opus |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
 release. #8, going public, stays open until the flip and is last on it.
@@ -93,6 +104,8 @@ release. #8, going public, stays open until the flip and is last on it.
 | 11 | #94 | the references from the group library: #73, #60 | 2 | whether the occupancy article cites Guillera-Arroita et al. (2010); the four works the store named | both waited on the same seven works, and both end in `research/references.csv` and the five `.bib` files |
 | 12 | #93 | removal's checks, and what its read found: #95, #98, #96 | 3 | #95's three options for the `optimiser` row; #96's hard design, its facts written before its run, then a second statistic or a sentence in the help page | all three edit removal's recovery sources, whose help page batch 10 already rewords: one removal logged run, the table and the article rebuild, once |
 | 13 | #103 | before the flip: #8 (decisions 2 and 3), and `CLAUDE.md` above its marker | 1 | decided 2026-11-27: scrub what is current, rewrite no history; the course section to private memory | each piece stops a count the flip must clear from growing, so it runs while the bar's last rows are met |
+| 14 | #109 | removal's statistic that keeps sites apart: #105 | 1 | which statistic, beside or in place of the pooled one, its power on `p_differs` and level where the model holds measured before it is chosen, and what it does at two passes | one removal logged run, the mutation table and the write-up, shared with batch 15 |
+| 15 | #109 | multi-scale above 0.5: #102 | 1 | the form before any run: a floor on site detection that rises with occupancy, a range that widens with sites, or both; its grid and rule written before the run | one samples run beside batch 14's removal run, one table and one write-up |
 
 ### 1. The mutation table side by side
 
@@ -138,7 +151,7 @@ follow. After move 2, which writes the same file.
 
 ### 5. The penalised fit, measured further
 
-- [ ] Carried by move 5, #70
+- [x] Carried by move 5, #70 (merged in https://github.com/NewGraphEnvironment/peek/pull/108)
 
 **Touches:** `data-raw/recovery_run-penalised.R`, `data-raw/logs/recovery_run/`, `research/recovery.md`
 
@@ -150,7 +163,7 @@ survey's estimate, with its cut-off set by a rule before the results. Nothing is
 
 - [ ] Carried by move 6, #71
 
-**Touches:** `R/`, `tests/testthat/`, `research/records.md`, `NEWS.md`, `_pkgdown.yml`, `vignettes/overlap.Rmd`, `vignettes/richness.Rmd`
+**Touches:** `R/pk_history_build.R`, `R/pk_fit_overlap.R`, `R/pk_fit_richness.R`, a new `R/pk_history_times.R`, a new `R/pk_history_matrix.R`, `tests/testthat/test-pk_history_build.R`, a new `tests/testthat/test-pk_history_times.R`, a new `tests/testthat/test-pk_history_matrix.R`, `research/records.md`, `NEWS.md`, `_pkgdown.yml`, `vignettes/overlap.Rmd`, `vignettes/richness.Rmd` (the new files are named at its gate: a mode of the history builder, or functions of their own)
 
 #55 (times of day in radians from records, for overlap) and #59 (the species x units matrix,
 for richness), with their shared gate question asked once; #14's pull request, which this
@@ -234,6 +247,27 @@ and the alignment check is run after.
 `--pre-public` run. This move takes both, and slims `CLAUDE.md` above its marker. It neither
 flips the repository nor cuts the release.
 
+### 14. Removal's statistic that keeps sites apart
+
+- [ ] Carried by move 11, #109
+
+**Touches:** `R/pk_fit_removal.R`, `R/recovery-removal.R`, `tests/testthat/test-pk_fit_removal.R`, `tests/testthat/test-recovery-removal.R`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `vignettes/removal.Rmd`, `inst/vignette-data/`
+
+#105: a goodness-of-fit statistic that keeps the sites apart, beside or in place of the pooled
+chi-square, because on `p_differs` the pooled one rejects about one survey in five while
+abundance at the low-capture sites runs 28% short. The gate chooses the statistic and its row,
+measured on the goodness-of-fit scenarios before it is chosen.
+
+### 15. Multi-scale above 0.5
+
+- [ ] Carried by move 11, #109
+
+**Touches:** `R/recovery-multiscale.R`, `data-raw/multiscale_samples.R`, `tests/testthat/test-recovery-multiscale-designs.R`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `vignettes/multiscale.Rmd`, `inst/vignette-data/`
+
+#102: the rule's range of occupancy stops at 0.5, a fallback, though larger surveys hold the bar
+at 0.6 and 0.7. The gate chooses the form before any run; the grid and its rule are written
+before the samples run, and the rule changes only as that rule reads it.
+
 ## Singles
 
 - #27: the eDNA readers; its gate answered 2026-11-27 (one reader per shape, the pike levels as recorded, `pk_history_build()` indexing by position).
@@ -251,6 +285,7 @@ flips the repository nor cuts the release.
 - #83: two verdicts of the alignment read, with pages found since; waits on the owner's answer in its body, then one short pull request.
 - #81: whether multi-scale occupancy gets a second goodness-of-fit statistic; waits on the owner's answer in its body.
 - #99: the sentence, in the removal article and `research/recovery.md`, that abundance's interval cannot be narrower than a fish: true of the designs measured and false at many passes. Prose only, with no logged run, and first among the singles, since the article is public.
+- #107: build the weak-penalty sensitivity check as a diagnostics row, split from move 5 (#70); whether to build it, and what it says on low-detection data, are its gate's (model: fable).
 - #97: whether removal takes sites with different numbers of passes; waits on the owner's answer in its body. If yes it is a plan of its own, beside #38 and NewGraphEnvironment/peeking#6.
 
 ## Closed and transferred

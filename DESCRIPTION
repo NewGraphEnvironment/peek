@@ -36,7 +36,7 @@ Suggests:
     knowledge,
     overlap,
     rmarkdown,
-    testthat (>= 3.1.7),
+    testthat (>= 3.2.0),
     unmarked
 VignetteBuilder: knitr
 Remotes:
