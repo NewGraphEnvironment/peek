@@ -478,8 +478,8 @@ The model makes three assumptions:
 - nothing is positive where the DNA is absent: there are **no false positives**. A positive
   from contamination is outside the model.
 
-It is the multi-scale occupancy model [@nichols2008MultiscaleOccupancy], which
-@schmidt2013SiteOccupancy applied to environmental DNA. It is fitted by **maximum likelihood**,
+It is the multi-scale occupancy model [@nichols_etal2008Multiscaleoccupancy], which
+@schmidt_etal2013Siteoccupancy applied to environmental DNA. It is fitted by **maximum likelihood**,
 a search for the values under which the data that were seen are most probable.
 
 ## What does one survey look like?
@@ -639,7 +639,7 @@ The last check, goodness of fit, counts the samples with no positive replicate, 
 two and so on, and compares the counts with what the fit expects. It simulates
 `r formals(pk_fit_multiscale)$nsim` surveys from the fit and fails when the real data fit worse
 than nearly all of them, a method called a **parametric bootstrap**
-[@mackenzie2004AssessingFit].
+[@mackenzie_bailey2004Assessingfit].
 
 A check that fails does not stop the fit: the estimates come back with the failure beside
 them, and printing the fit names the checks that failed. One failure changes what comes back.
@@ -774,7 +774,7 @@ ggplot(empty, aes(x = x)) +
 
 One survey says little about a method. To see how close the estimates come in general, each
 kind of survey in the next two tables was simulated `r reps` times from known values and fitted
-each time. Two numbers summarise the result [@morris2019UsingSimulation]:
+each time. Two numbers summarise the result [@morris_etal2019Usingsimulation]:
 
 - **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
   little high or a little low by chance. Over `r reps` surveys the chance cancels, and what is

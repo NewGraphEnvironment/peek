@@ -80,7 +80,7 @@ moves, and #9 points here.
 | - [ ] 6 | #71 | 6: estimator inputs from records (3 issues) | open | B | 2, 3, 7, 8, 9 | opus |
 | - [x] 7 | #92 | 7, 8: the driver for the logged runs; multi-scale's rule and what is measured beside it (5 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/101; the range's high end a fallback, follow-up #102 | A | — | fable then opus |
 | - [x] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/106 | A | 7 | opus |
-| - [ ] 9 | #94 | 11: the references from the group library (2 issues) | open | B | 7, 8 | sonnet |
+| - [x] 9 | #94 | 11: the references from the group library (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/112 | B | 7, 8 | sonnet |
 | - [ ] 10 | #103 | 13: before the flip (1 issue) | open | B | 8 | opus |
 | - [ ] 11 | #109 | 14, 15: removal's statistic that keeps sites apart; multi-scale above 0.5 (2 issues) | open | A | 9 | opus |
 
@@ -214,7 +214,7 @@ already pays for.
 
 ### 11. The references from the group library
 
-- [ ] Carried by move 9, #94
+- [x] Carried by move 9, #94 (merged in https://github.com/NewGraphEnvironment/peek/pull/112)
 
 **Touches:** `data-raw/vignette_bib.R`, `vignettes/`, `research/references.csv`, `research/references_sources.csv`, `research/references.md`, `data-raw/references_check.R`
 

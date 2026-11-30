@@ -260,8 +260,8 @@ The model makes three assumptions:
   chance is the same at every site;
 - one fish's capture does not depend on another's, which is called **independence**.
 
-It is the multinomial removal model across sites [@royle2004GeneralizedEstimators;
-@dorazio2005ImprovingRemovalbased], fitted by **maximum likelihood**, a search for the values
+It is the multinomial removal model across sites [@royle2004Generalizedestimators;
+@dorazio_etal2005ImprovingRemovalBased], fitted by **maximum likelihood**, a search for the values
 under which the data that were seen are most probable. The likelihood is that of each site's
 catches on the passes given its total catch, which is the part of the model that carries
 capture probability; abundance at a site is then its total catch divided by the chance a fish
@@ -269,9 +269,9 @@ is caught on one of the passes. One capture probability is shared by every site,
 whose own catch did not fall is still read with the capture probability the other sites show.
 On a single site it gives the same estimate as the method the `FSA` package calls Seber's.
 The classic single-site estimators are known here through papers that restate them:
-@hedger2013ImprovingAbundance compare Zippin's, Seber's, and Carle and Strub's on electrofishing
+@hedger_etal2013Improvingabundance compare Zippin's, Seber's, and Carle and Strub's on electrofishing
 surveys and give the floor on the catch in the conditions below, from Riley and Fausch; and
-@dorazio2005ImprovingRemovalbased start from Moran's and Zippin's model. The original papers
+@dorazio_etal2005ImprovingRemovalBased start from Moran's and Zippin's model. The original papers
 were not read.
 
 ## What does one survey look like?
@@ -421,7 +421,7 @@ the summed catch exactly. Its row says which.
 
 One survey says little about a method. To see how close the estimates come in general, each kind
 of survey in the next two tables was simulated `r reps` times from known values and fitted each
-time. Two numbers summarise the result [@morris2019UsingSimulation]:
+time. Two numbers summarise the result [@morris_etal2019Usingsimulation]:
 
 - **Bias** is how far the estimates land from the truth on average. Any one survey comes out a
   little high or a little low by chance. Over `r reps` surveys the chance cancels, and what is
@@ -453,7 +453,7 @@ The conditions in the answer above are a rule about the survey, set before any r
 - enough fish that `r say(rule[["catch"]])` or more are expected to be caught at a site, on
   average over the sites.
 
-The floor on the catch is the one @hedger2013ImprovingAbundance give for a removal estimate
+The floor on the catch is the one @hedger_etal2013Improvingabundance give for a removal estimate
 from several passes: at least 30 fish caught. The expected catch is the fish at the site times
 the chance one of them is caught, which is 100% less the chance every pass misses it. With 40
 fish and a capture probability of 40%, three passes all miss a fish 60% of 60% of 60% of the
@@ -591,7 +591,7 @@ knitr::kable(
   fish where the truth is `r f$two_pass_low_p$N`.
 - **Capture that falls by pass.** In streams where marked fish were counted, each pass caught a
   smaller share of the fish left than the pass before it, on average 1.71 times smaller, and
-  removal estimates there ran low [@peterson2004EvaluationMultipass, p. 462]. The catch then
+  removal estimates there ran low [@peterson_etal2004EvaluationMultipass, p. 462]. The catch then
   falls faster than one capture probability explains, the fit reads capture probability as
   `r pct(fall_p$mean)`, above even the first pass's `r pct(f$falling_p$p[1])`, and abundance
   averages `r of_truth(fall)` of the truth. No check but goodness of fit flags it, and that one
@@ -646,7 +646,7 @@ that stop once a pass catches nothing.
 - **Software.** The R package `peek` [@peek] and, for the figures,
   [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2]. The fit is checked in the package's
   tests against `FSA` [@FSA], whose estimator for one site is the same, and against
-  `multinomPois()` in `unmarked` [@kellner2023UnmarkedPackage], whose capture probability is
+  `multinomPois()` in `unmarked` [@kellner_etal2023unmarkedpackage], whose capture probability is
   the same across sites.
 
 To cite `peek`:
