@@ -46,8 +46,8 @@ current text of issues and pull requests is edited (#110); git history, earlier 
 earlier titles stay, and the repository is flipped in place, since a fresh repository taking the
 name would break GitHub's redirect and every link to this repository's issues and pull requests
 from the organisation's other repositories. One exception: the earlier revisions that name the
-course or its instructor (#8, #6), and the earlier revisions of #27 that hold a survey design that
-stays private, are deleted by hand in the web UI (#110). From 2026-11-29 `.claude/visibility` reads
+course or its instructor (#8, #6) are deleted by hand in the web UI (#110); #27's earlier revisions,
+which hold a field design its current body states generically, are left (owner, 2026-11-30). From 2026-11-29 `.claude/visibility` reads
 `pre-public`, so new text is written as public (`CLAUDE.md`, "Repository Context").
 
 Matching lines, by kind and surface:
@@ -155,12 +155,11 @@ by its text before editing.
    above, and the R&D tracking line). History and earlier revisions keep theirs, by the remedy.
 2. **The remedy is applied before the flip:** the tree, `CLAUDE.md` and the current text of issues
    and pull requests by #103 and #110. The earlier revisions deleted by hand are every one of #8's
-   and #6's that names the course, and every one of #27's that holds the survey design or ties
-   it to the owner (its current body states the answers generically since 2026-11-30); GitHub's API cannot delete a
+   and #6's that names the course (#27's earlier revisions are left, by the owner's choice of
+   2026-11-30); GitHub's API cannot delete a
    revision, so the owner deletes them in the web UI ("edited" menu), and
    `python3 data-raw/public_revisions_list.py --terms <terms.json>` lists those still there and
-   exits 0 only when none is (13 on 2026-11-30: 6 of #8, 2 of #6, 5 of #27, the fifth the one
-   the owner-attributed wording of the first rewrite left behind). A body edited after #110 keeps its earlier
+   exits 0 only when none is (8 on 2026-11-30, all deleted by the owner that day). A body edited after #110 keeps its earlier
    revisions, which the remedy accepts.
 3. **`CLAUDE.md`.** Rewrite the text above the marker that states the private condition (the
    opening paragraph, "private until a well-tested release", and the paragraph on the site being

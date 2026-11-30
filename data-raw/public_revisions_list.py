@@ -3,10 +3,10 @@
     python3 data-raw/public_revisions_list.py --terms <terms.json>
 
 The owner's remedy (2026-11-27, #103) keeps the earlier revisions of issue and pull-request text,
-with three exceptions, deleted in GitHub's web UI ("edited" menu, "Delete revision from history"):
-every earlier revision of #8 and of #6 whose text matches the terms file's `course` kind, and every
-earlier revision of #27 whose text matches its `design` kind (a survey design that stays private;
-#27's current body states it generically since 2026-11-30). GitHub's API cannot
+with two exceptions, deleted in GitHub's web UI ("edited" menu, "Delete revision from history"):
+every earlier revision of #8 and of #6 whose text matches the terms file's `course` kind. #27's
+earlier revisions, which hold a field design its current body states generically, were left by the
+owner's choice (2026-11-30). GitHub's API cannot
 delete a revision, so this script only reads them: GraphQL `userContentEdits` of each item's body
 and comments. An edit whose text is the current text is not an earlier revision (GitHub lists the
 newest edit with the current body), and an edit with `deletedAt` set is gone. Prints one line per
@@ -21,7 +21,7 @@ import subprocess
 import sys
 
 OWNER, NAME = "NewGraphEnvironment", "peek"
-RULES = ((8, "course"), (6, "course"), (27, "design"))
+RULES = ((8, "course"), (6, "course"))
 EDITS = "userContentEdits(first: 100) { totalCount nodes { editedAt deletedAt diff } }"
 NODE = "body " + EDITS + " comments(first: 100) { totalCount nodes { url body " + EDITS + " } }"
 QUERY = ("query($n: Int!) { repository(owner: \"%s\", name: \"%s\") { issueOrPullRequest(number: $n) {"
@@ -57,10 +57,10 @@ def main():
     ap.add_argument("--terms", required=True)
     args = ap.parse_args()
     terms = json.load(open(args.terms))
-    missing = [k for k in ("course", "design") if k not in terms]
+    missing = [k for k in ("course",) if k not in terms]
     if missing:
         sys.exit(f"terms: no {', '.join(missing)} kind")
-    pats = {k: re.compile(terms[k]["pattern"]) for k in ("course", "design")}
+    pats = {k: re.compile(terms[k]["pattern"]) for k in ("course",)}
     left = []
     for n, rule in RULES:
         item = fetch(n)
