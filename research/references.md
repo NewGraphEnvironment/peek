@@ -89,7 +89,9 @@ that the last section reads (Tyre et al. 2003 and Hutchinson et al. 2015). 25 ar
 Zotero group library with a PDF, and their rows are held to a page. Of those copies, 21 are
 the version of record; Hedger et al. (2013) and Taylor (2008) are accepted
 manuscripts and Ridout and Linkie (2009) the authors' preprint, so their pages are the
-manuscript's own and their reference entries could be checked for authors and title only;
+manuscript's own. Hedger's and Ridout's reference entries could be checked for authors and title
+only; Taylor's manuscript has a cover sheet that gives the published citation, so its entry was
+checked in full;
 *Bayesian Data Analysis* is the authors' electronic edition.
 
 One work has no PDF in the library: Seber and Le Cren (1967), named since #74 where Seber (1982), a

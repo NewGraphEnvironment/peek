@@ -2,7 +2,7 @@
 
 **Verified:** 2026-11-23, at `eac8ed0` on `main`; the references row again on 2026-11-29, at #94's head; the richness row on 2026-11-24, at #14's head, the references row the same day, at #67's, and the guard row the same day, at `06c5ff5` (#63), with #67's rows at `38da9ef` on 2026-11-25, and the multi-scale row's counts at #68's `867fa09` the same day and again at #92's `962c446` on 2026-11-27 · **Issues:** #8 (the bar and the flip), #9
 (the umbrella), #60 (the literature check) · **Produced by:** the artifact each row names, and
-the commands in "How the review was made" · **Status:** the bar is not met: three of its ten rows are not met, each waiting on work still open; nothing has been flipped.
+the commands in "How the review was made" · **Status:** the bar is not met: two of its ten rows are not met, each waiting on work still open; nothing has been flipped.
 
 peek stays private until it releases something well tested that sets a high bar for showing its
 outputs are valid (owner, 2026-11-14). This file says what clears that bar, row by row, what was
