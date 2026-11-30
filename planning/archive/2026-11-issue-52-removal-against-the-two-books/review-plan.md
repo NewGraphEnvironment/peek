@@ -4,7 +4,7 @@ The agent's report as it returned, taken from its transcript by script. What was
 
 ## The report
 
-Read-only review at `8720cc9` on m1. No blocker. Three things need fixing before the phase they affect:
+Read-only review at `8720cc9` on the M1 Max. No blocker. Three things need fixing before the phase they affect:
 
 - **Phase 4's count is wrong.** The runner will print 118 defects from 123 runs, not 119.
 - **Decision 5's example is wrong.** 0.447 passes the number check, on an occupancy cell.
@@ -152,8 +152,8 @@ Decision 6 leaves removal's `every`, `mentions` and `tiny_fit` never shown red o
 
 ### Critical Files for Implementation
 
-- /Users/airvine/Projects/repo/peek/data-raw/bayesian_alignment_check.R
-- /Users/airvine/Projects/repo/peek/data-raw/bayesian_alignment_check-model.R
-- /Users/airvine/Projects/repo/peek/data-raw/bayesian_alignment_mutate.py
-- /Users/airvine/Projects/repo/peek/research/bayesian_alignment.md
-- /Users/airvine/Projects/repo/peek/R/pk_fit_removal.R
+- ../peek/data-raw/bayesian_alignment_check.R
+- ../peek/data-raw/bayesian_alignment_check-model.R
+- ../peek/data-raw/bayesian_alignment_mutate.py
+- ../peek/research/bayesian_alignment.md
+- ../peek/R/pk_fit_removal.R

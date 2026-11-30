@@ -237,7 +237,7 @@ population from a second producer, which is what has actually held.
 7. **[severity: fragile]** `data-raw/bayesian_alignment_check.R:662-676` — INSIDE ROUND-2 FIX 1
    (a list item is its lines together). An item ends only at the next line that starts `- `, and the
    issue is any `#N` in it. Reproduced on the fixture, each exit 0 and `PASS`: the item's `(#99)`
-   replaced by `(soul#99)`; and the number taken out of the item and written in a paragraph after
+   replaced by `(the conventions repo's issue 99)`; and the number taken out of the item and written in a paragraph after
    the list ("Unrelated: see #99 for the hex sticker."), which is folded into the last item. The
    real file's list is followed directly by a heading, so neither bites today. End an item at a
    blank line as well, and look for `Issue #N` (the row's own form) or refuse a `#` preceded by a

@@ -184,4 +184,4 @@ table's 3 decimals, which is the repo's accepted reading.
 | #23: "three of the five hard designs (`low_p`, `small`, `closure`; `rare` 0.1, `falling_p` 0.7)" | holds |
 | #23: "## Plan", two boxes unticked | both are done on the branch. This is body drift for `/gh-pr-merge` step 3b, not a claim error |
 
-/Users/airvine/Projects/repo/peek-23/planning/active/review-round4.md
+../peek-23/planning/active/review-round4.md

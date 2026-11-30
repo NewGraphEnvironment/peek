@@ -28,7 +28,7 @@ the verdict reached here after a probe, and where it went.
 3. **No time budget.** **Right.** Measured since: a fit with 200 resamples takes about 0.1 s
    with the density written as a trigonometric series (`findings.md`), so 1,000 surveys of a
    design take under two minutes. Phase 6 states the budget: the recovery test file under ten
-   minutes on m1, or the question returns to the owner.
+   minutes on the M1 Max, or the question returns to the owner.
 4. **Decision 10 left room** (2 standard errors of what; which design at 999; the seed).
    **Right, and overtaken:** the percentile interval's lowest coverage (0.931) is above the
    next candidate's (0.891) by more than any reading of the tie rule, the design at 999 was
@@ -54,7 +54,7 @@ the verdict reached here after a probe, and where it went.
 2. **Rows naming `recovery-bundle` cannot run by id before overlap's bundle exists.**
    **Right;** Phase 6 says so, as #12's plan did.
 3. **The script's no-gof branch runs after an hour of fits.** **Right.** Phase 6 runs the
-   script at 20 surveys in a throwaway clone before m4.
+   script at 20 surveys in a throwaway clone before the M4 Max.
 4. **No box for the second code check.** **Right;** added to Phase 10.
 
 ## Assumption

@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue peek#94 from its parked PWF baseline. Repo ~/Projects/repo/peek, branch `94-backlog-move-9-the-references-from-the-g`,
+Continue peek#94 from its parked PWF baseline. Repo ../peek, branch `94-backlog-move-9-the-references-from-the-g`,
 parked 2026-11-28 by `/planning-init peek#94 park`, branched from origin/main at c2d014b.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/peek && git fetch -q origin
+cd ../peek && git fetch -q origin
 git worktree list | grep -F '[94-backlog-move-9-the-references-from-the-g]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../peek-94 94-backlog-move-9-the-references-from-the-g and cd there
 git checkout 94-backlog-move-9-the-references-from-the-g   # fails: the branch is not on origin
@@ -29,7 +29,7 @@ One exception: anything task_plan.md lists under its "## Open decisions" heading
 settled. Ask me each before the phase that needs it, move it to the decisions once I
 answer (when the last item moves out, delete the heading), and write a fork you meet
 yourself under that same heading.
-Where ~/Projects/repo/soul/skills/_shared/coordinator_lease.sh ledger --all holds a
+Where ../<conventions repo>/skills/_shared/coordinator_lease.sh ledger --all holds a
 `decisions:peek#94` note, its newest one dated 2026-11-28 UTC or later holds my answers
 (a row's first column is epoch seconds: read it in UTC), joined by " | ": each is a
 decision's number, its first words and my option. Record each under the decisions and do

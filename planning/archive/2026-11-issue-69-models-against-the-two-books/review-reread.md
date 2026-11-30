@@ -154,4 +154,4 @@ Item 6: beside the two findings above, nothing else read as stale. The rows anch
 600 of the fit file moved by a constant and their code did not change; `start_from_data` still
 holds on the searched form (an intercept is the column of ones there, checked by the run).
 
-/private/tmp/claude-501/-Users-airvine-Projects-repo-peek-23/caac0ba7-0df3-4ec6-9fe1-3b840c7edaf9/scratchpad/review-reread.md
+<scratchpad>/review-reread.md

@@ -6,7 +6,7 @@ What is known about peek's design, kept current. Each file is one topic, revised
 
 | file | what it covers |
 |---|---|
-| [`boundary.md`](boundary.md) | Where peek stops: its one subject, every ecosystem tool's relation to it, where peeking's functions go, and the questions still open |
+| [`boundary.md`](boundary.md) | Where peek stops: its one subject, every ecosystem tool's relation to it, where the first-user repo's functions go, and the questions still open |
 | [`records.md`](records.md) | The detection-record table: what a row is, its columns, how each source fills them, and what it leaves to the reader |
 | [`dependencies.md`](dependencies.md) | Every package peek could build on, measured, with a use, wrap or build recommendation |
 | [`dependencies.csv`](dependencies.csv) | The measurements behind `dependencies.md`, one row per candidate, written by `data-raw/dependencies_measure.R`. `data-raw/dependencies_tables.py` rewrites the document's tables from it, and `data-raw/dependencies_rule.R` is the rule that fills its `rule_out` and `rule_untested` columns |
@@ -23,5 +23,6 @@ What is known about peek's design, kept current. Each file is one topic, revised
 | [`references.md`](references.md) | The citations in the articles, the function documentation, the README and NEWS, read against the page of the work that says it wherever a copy of the work could be had: what is supported, what is supported in part, what was corrected and what is filed |
 | [`references.csv`](references.csv), [`references_sources.csv`](references_sources.csv) | The record behind `references.md`: one row per citation, with a verdict and, where the work was read, words from it and the page they are on where the copy has pages, and one row per work, with the copy read. `data-raw/references_check.R` holds the page and quote of each row for a work in the group library to its PDF, and `tests/testthat/test-references.R` holds each line of an article that cites a work by its key, each entry of a function's references and each literature entry of a `.bib` to a row |
 | [`public.md`](public.md) | Going public: the bar a release clears first, row by row with its state and artifact; what was found when every surface that turns public at the flip was read, by count; and the steps of the flip |
+| [`lessons.md`](lessons.md) | What each model's and reader's branch learned, by topic: the models and the code they share, logged runs and the mutation table, prototypes and rules chosen on results, tests, readers, articles and their review, the references, git and the machines; each lesson with the issue and date it came from. `CLAUDE.md` points here, and a branch adds its own lessons here |
 
 Naming: `<topic>.md`, revised in place, from 2026-11-15.

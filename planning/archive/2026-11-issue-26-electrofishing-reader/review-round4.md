@@ -17,7 +17,7 @@ Reviewed at a493d5a, the branch against its merge-base 101d1b7.
   reads it as "site visits with a third pass of method 1". `replicate` is `pass_index`, which
   numbers a visit's passes across methods, so a visit whose third pass belongs to method 2 or 3
   enters the cut with fewer than three method-1 passes, and `complete.cases(h[, 1:3])` then counts
-  it as a visit whose catch is not known on every pass. Reproduced on peeking's
+  it as a visit whose catch is not known on every pass. Reproduced on the first-user repo's
   `passes.parquet` (ELKR), which the log shows agrees with the reader on every pass's replicate:
   the same cut gives exactly the log's 381 visits, of which 369 have three or more method-1
   passes and 12 have one (each of their passes recorded under its own method number, e.g.
@@ -50,7 +50,7 @@ Not a finding, recorded so the next round need not re-derive it:
 - knowledge's writer (`scripts/0240`) writes all three files with `write_csv(na = "")`, its
   effort sentinels become NA before the flag is written, and its `pass_catch` holds fish codes
   only, so the reader's `na.strings = ""`, effort and stray-catch rules match what it reads.
-- Section 4's "peeking's own reading" runs `knw_fdis_species()`; so does peeking's
+- Section 4's "the first-user repo's own reading" runs `knw_fdis_species()`; so does the first-user repo's
   `fdis_detect()` at 9f3efd3, so the port is faithful and records.md's claim holds.
 - Numbers in research/records.md checked against the log: 2,930 passes, 143 areas in the last
   binary digit, two `unknown` passes, 15 EB/MW rows (7 + 8), one visit outside the group with one
@@ -65,7 +65,7 @@ Not a finding, recorded so the next round need not re-derive it:
 Real. Section 5 now selects a visit by its count of method-1 passes, the property, not by a pass
 numbered 3, a proxy that passes numbered across methods break: 369 visits with three or more
 method-1 passes, all with a BT catch known on their first three, and 12 visits with three or more
-passes, each under its own method number (the reviewer's 12, reached from peeking's table). The
+passes, each under its own method number (the reviewer's 12, reached from the first-user repo's table). The
 help page's removal paragraph, which said to leave out the passes of a second method, is reworded
 so it does not cut those 12 to one pass. Not inside a previous fix: the line round 3 changed, a
 defect that line already had. The NA example in the numbering refusal's message is left as is

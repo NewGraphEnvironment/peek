@@ -108,7 +108,7 @@ fix 2 edited on both sides of it):
    27 quotes, 124 page citations, 34 numbers, 53 rows for 53 (aligned 31, differs 9, differs
    by design 4, no bearing 3, outside the books 6), 24 settings, 0 rows to change, PASS. That
    log is kept at
-   `/private/tmp/claude-501/-Users-airvine-Projects-repo-peek/6088d69f-904e-49e3-985c-82bfd2f9f2c7/scratchpad/r4_alignment_check_clean_ad69e6f.txt`
+   `<scratchpad>/r4_alignment_check_clean_ad69e6f.txt`
    and differs from the committed one in its first three lines only.
 
 ## Checked and holds, beyond the table

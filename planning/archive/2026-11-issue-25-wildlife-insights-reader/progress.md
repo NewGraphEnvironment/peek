@@ -24,7 +24,7 @@
 
 ## Phase 5, 2026-11-25
 - All four held bundles read and pass `pk_records_check()`: SIMDeer BC's 2.6 million images in
-  43 s on m4.
+  43 s on the M4 Max.
 - `data-raw/records_wi_compare.R` against the report's tables, Volcán Barva and SIMDeer BC: no
   difference without a cause (logs `data-raw/logs/records_wi_compare/20261125_i25_*`).
   Effort is 0.16 to 1.57 days under the report's whole dates where times are real, and
@@ -53,7 +53,7 @@
 
 ## Validation, 2026-11-25
 - Whole suite: 482 tests, 0 failed, 1 skipped (goccu() at 23 samples, expected), 17.5 minutes
-  on m4 (15:00:56 to 15:18:34 UTC). The reader's file runs in seconds, so CI's 90-minute limit
+  on the M4 Max (15:00:56 to 15:18:34 UTC). The reader's file runs in seconds, so CI's 90-minute limit
   is not moved.
 - lintr per file against origin/main: the branch added only line-length lints, all wrapped.
   `records-readers-missing` and `wi-initial-kept` rerun after the wrap: 2 of 2 noticed.
@@ -82,4 +82,4 @@
 - The real bundles still read with the same counts; SIMDeer BC's read went from 43 s to 65 s
   with the byte checks. The comparison logs were rerun at de188e6: no difference without a cause.
 
-Review copy: https://claude.ai/artifact/BAHUCAehrssX1Y3XHqdWK1 (vignettes/wildlife-insights.Rmd, login third@m4)
+Review copy: https://claude.ai/artifact/BAHUCAehrssX1Y3XHqdWK1 (vignettes/wildlife-insights.Rmd, login third)

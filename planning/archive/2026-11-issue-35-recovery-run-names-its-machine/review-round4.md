@@ -150,4 +150,4 @@ Rows added: 11. 2 do not hold (A1, A2), 3 hold today with nothing holding them (
   - **Rule:** code-check.md "A guard's scope, escape hatches, and remedies"
 
 Scratch files of this round (outputs, the export, the forged files) are under
-`/private/tmp/claude-501/-Users-airvine-Projects-repo-peek-35/e3f7b1cc-2ac3-4b20-9283-0bcf20f5afd1/scratchpad/r4.2kscMU/`.
+`<scratchpad>/r4.2kscMU/`.

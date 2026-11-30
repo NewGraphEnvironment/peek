@@ -37,7 +37,7 @@ the three choices finding 33 called silent are recorded under "Decided at the ga
 | 17 | Gap | `log_path()` is R, uses today's date, and gives `NA` on a detached HEAD | `data-raw/log_name.R` read at plan time | folded: only its `_i<N>` segment is taken; an eighth refusal |
 | 18 | Gap | The starts script's log needs the three lines the collect greps | archived `collect.sh:14-15`, `:39` | folded |
 | 19 | Gap | The compare's keys, and that it cannot read a bundle at no ref | read against the plan | folded: keys named; it takes a directory too |
-| 20 | Assumption | `soul_published_tree` is a function, not a command | the skill's own blocks source the file first | folded: the sourcing is written out |
+| 20 | Assumption | `<conventions repo>_published_tree` is a function, not a command | the skill's own blocks source the file first | folded: the sourcing is written out |
 | 21 | Assumption | `shellcheck` is not installed here | `which shellcheck` printed nothing | folded: reported if absent, not installed |
 | 22 | Assumption | No package function returns both searches; the test's `search_written()` is a copy of the `optim()` call | `tests/testthat/test-pk_fit_multiscale.R:547-554` read | folded: the script copies it and is held to the fit on every survey |
 | 23 | Assumption | The scan's seed is not given | read against the plan | folded: 20261126, and the order the surveys are drawn in |

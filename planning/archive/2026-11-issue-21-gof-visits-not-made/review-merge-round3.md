@@ -374,7 +374,7 @@ the commit named; **tables** `Rscript data-raw/recovery_tables.R` in the copy, t
 | PR11 | the alignment check "passes with the row `gof_keeps_missing` as `differs` and no row left to change" | Test plan, 4 | run here: `PASS`, "What should change: 0 rows"; the row's verdict cell at `:474` is `differs` | holds |
 | PR12 | "its 104 planted defects each fail as expected" | Test plan, 4 | as A4 | holds |
 | PR13 | "The article builds against the installed branch, and its new guard stops on seven wrong bundles" | Test plan, 5 | this archive's `progress.md:84`; not built here | unchecked (not run again) |
-| PR14 | "Links to issues and PRs checked (titles match)"; "Fixes #21", "Relates to #38, #35", sred#44 | Test plan, 6; Related Issues | `gh issue view`: all four are there, each about this work | holds |
+| PR14 | "Links to issues and PRs checked (titles match)"; "Fixes #21", "Relates to #38, #35", the R&D tracking issue | Test plan, 6; Related Issues | `gh issue view`: all four are there, each about this work | holds |
 | PR15 | "`main` took #35 (a logged run records its machine) while this was open" | Notes, 1 | as P2 | holds |
 | PR16 | "both edit the logged-run script, the tables script, the bundle's test, the mutation table and the recovery notes" | Notes, 1 | each of the five differs from `9d854e8` on both sides | holds |
 | PR17 | "`main` is merged in, and both long runs were made again on the merged code" | Notes, 1 | as R3, R4 | holds |
@@ -411,7 +411,7 @@ Ran, in the copy unless said:
   `git rev-parse <commit>:<path>` for the six CSVs, the bundle and the six logs of 2026-11-18
   and 2026-11-20; `git merge-base --is-ancestor`; `git log --all -S'rebuild on'`;
   `command ls`, `command grep` and `command diff` over the logs and both archives; md5 of the
-  two kept per-fit outputs; `gh issue view` for fifteen issues and sred#44, `gh pr view` for
+  two kept per-fit outputs; `gh issue view` for fifteen issues and the R&D tracking issue, `gh pr view` for
   #41 and #42, `gh pr checks 42` (at 02:48Z all three pass on `ae675bf`: R-CMD-check, pkgdown,
   noindex).
 - In a scratch clone outside the repository: `git merge-tree --write-tree` of the two parents

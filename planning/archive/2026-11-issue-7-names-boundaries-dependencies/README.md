@@ -6,7 +6,7 @@ on. Functions are named `pk_<family>_<detail>` with seven family stems (`records
 stem is a pkgdown reference section. The boundary is one subject: files on disk in, one
 detection-record table whose schema lives in crate, tidy tables and fit objects out.
 [`research/boundary.md`](../../../research/boundary.md) checks all 29 ecosystem tools and flick
-against it and maps peeking's functions to families. [`research/dependencies.md`](../../../research/dependencies.md)
+against it and maps the first-user repo's functions to families. [`research/dependencies.md`](../../../research/dependencies.md)
 holds the survey: peek takes chk and crate now, camtrapdp if #5 has it read Camtrap DP, wraps
 unmarked and iNEXT provisionally, and builds its own removal and activity-overlap estimators.
 Every fitting choice waits on #3's recovery test.
@@ -18,9 +18,9 @@ Learned:
 
 - **knowledge already reads fish records.** It turns the FDIS export and the Fish Data Submission
   workbooks into site visits with catch, presence and absence. Its subject differs, the reading
-  overlaps #2's planned FDIS reader. peeking#48 had checked four packages; this was not one of
+  overlaps #2's planned FDIS reader. The first-user repo's issue 48 had checked four packages; this was not one of
   the findings it could have made from their names.
-- **Three groups of peeking's functions fit no family:** covariates, writing records out, and
+- **Three groups of the first-user repo's functions fit no family:** covariates, writing records out, and
   tables made from a fit. A stem is the owner's to add.
 - **A rule applied by hand is applied unevenly.** The first write-up marked two packages
   disqualified for a clause that two others also failed. The rule is now code, with three outcomes
@@ -75,7 +75,7 @@ mutation table. The measurements are `research/dependencies.csv`.
 - `data-raw/dependencies_candidates.csv` gains flick's repo once it exists, and the survey is
       measured again.
 - The CRAN check clause of the rule counts a one-day ERROR: change it to one that persists
-      (said in `research/dependencies.md` and soul#869).
+      (said in `research/dependencies.md` and the conventions repo's issue 869).
 - Any Poisson conversation the survey flags: the owner's call.
 - `crate` goes into `Imports` with the first function that reads the schema (peek#2), not
       here: an unused import is a check NOTE.

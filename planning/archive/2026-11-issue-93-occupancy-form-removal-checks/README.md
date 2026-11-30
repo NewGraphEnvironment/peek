@@ -38,7 +38,7 @@ state what a reader reads once, by its rule; a login shell over ssh corrupts a t
 - `cited_keys()` held to R's parser over every R chunk of the seven articles: 2,842 lines, all
   1,701 string constants found, more read on 78 comment lines, none a key.
 - References: five rows to `supports`, 125 of 125 held to page and quote. Digests unmoved by #74.
-- Runs: eleven side by side on m4 in 2 hours 51 minutes, beside another session's job; the whole
+- Runs: eleven side by side on the M4 Max in 2 hours 51 minutes, beside another session's job; the whole
   mutation table, 693 of 693 noticed, 3 hours 46 minutes; the alignment check passes on three
   models, 118 of 118 planted defects.
 - Review: code, three rounds ending on the enumeration against R's parser; write-up, rounds 4 to 7

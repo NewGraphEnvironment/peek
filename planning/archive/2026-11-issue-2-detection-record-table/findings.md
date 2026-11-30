@@ -6,7 +6,7 @@
 
 ## Problem
 
-Each dataset here reaches its detection histories by its own path: `wi_bundle_read.R`, `wi_checks.R` and `wi_course_tables.R` for Wildlife Insights bundles, then the course's chapter 12 through `course_run.R`; `fdis_passes.R` for electrofishing; separate readers in `goby_occupancy.R` and `pike_occupancy.R` for eDNA. NewGraphEnvironment/peeking#43 replaces the course step with our own, and the rename issue puts that pipeline in the new `peek` package.
+Each dataset here reaches its detection histories by its own path: `wi_bundle_read.R`, `wi_checks.R` and `wi_course_tables.R` for Wildlife Insights bundles, then the course's chapter 12 through `course_run.R`; `fdis_passes.R` for electrofishing; separate readers in `goby_occupancy.R` and `pike_occupancy.R` for eDNA. The first-user repo's issue 43 replaces the course step with our own, and the rename issue puts that pipeline in the new `peek` package.
 
 ## Proposed Solution
 
@@ -16,13 +16,13 @@ Each dataset here reaches its detection histories by its own path: `wi_bundle_re
 - **Checked against the current tables** on Volcán Barva, SIMDeer BC, Elk River FDIS and the fish camera sets. Every difference is explained.
 - Tests carry each guard shown red with its defect restored.
 
-Filed in peeking as NewGraphEnvironment/peeking#44; transferred here in #1.
+Filed in the first-user repo as the first-user repo's issue 44; transferred here in #1.
 
 ## Settled in #7 (2026-11-15)
 
 - **Names:** `pk_<family>_<detail>`. This issue's families are `records` (read and check), `events`, `effort` and `history`; a test fails on an export off the scheme (CLAUDE.md, "Names and families").
 - **The schema lives in crate** (owner, 2026-11-15). This issue fixes the columns and registers them there; peek reads to that shape with crate's functions, and `crate` joins `Imports` with the first function that does. crate is public, so the issue filed there names nothing private and is shown to the owner first.
-- **Readers, events, effort and histories are our own**, carried over from peeking's scripts. camtrapdp is the one reading package taken, if #5 has peek read Camtrap DP. camtraptor and camtrapR build the same tables for cameras only and are the references to read (`research/dependencies.md`).
+- **Readers, events, effort and histories are our own**, carried over from the first-user repo's scripts. camtrapdp is the one reading package taken, if #5 has peek read Camtrap DP. camtraptor and camtrapR build the same tables for cameras only and are the references to read (`research/dependencies.md`).
 - **Argument checks use chk.**
 
 ## Settled in #3 (2026-11-15)
@@ -33,15 +33,15 @@ Filed in peeking as NewGraphEnvironment/peeking#44; transferred here in #1.
 ### To decide at this issue's plan gate
 
 1. **Does peek read the FDIS export itself, or take knowledge's site visits?** knowledge already reads the export and the Fish Data Submission workbooks into visits with catch, presence, absence and effort. It turns on whether its tables keep catch per pass (`research/boundary.md`).
-2. **Where do species names and taxonomy go?** peeking looks them up over the network, which is a fetch and so not peek's.
+2. **Where do species names and taxonomy go?** the first-user repo looks them up over the network, which is a fetch and so not peek's.
 
 Was waiting on #7; its decisions are above and land with its pull request.
 
-Relates to NewGraphEnvironment/peeking#43, NewGraphEnvironment/peek#5, NewGraphEnvironment/peek#4, NewGraphEnvironment/peeking#48
+Relates to the first-user repo's issue 43, NewGraphEnvironment/peek#5, NewGraphEnvironment/peek#4, the first-user repo's issue 48
 
 ## Run beside other issues
 
-Started 2026-11-16 on m1, in the worktree `~/Projects/repo/peek-2`, beside #19 (m4), #22 (m4), #23 (m1): one session and one worktree each, all cut from `main` after #18 merged. The pull requests share `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `_pkgdown.yml`, `DESCRIPTION` and `NEWS.md`, so before this issue's pull request is opened:
+Started 2026-11-16 on the M1 Max, in the worktree `../peek-2`, beside #19 (the M4 Max), #22 (the M4 Max), #23 (the M1 Max): one session and one worktree each, all cut from `main` after #18 merged. The pull requests share `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `_pkgdown.yml`, `DESCRIPTION` and `NEWS.md`, so before this issue's pull request is opened:
 
 - `git fetch origin && git merge origin/main` (a merge, not a rebase), keeping both sides' rows in the shared files.
 - If `main` changed a file listed in `recovery_sources` (`R/recovery.R`), re-run `data-raw/recovery_run.R` and the mutation table `data-raw/recovery_mutate.R` after the merge (the table took 48 minutes on 2026-11-16).
@@ -49,7 +49,7 @@ Started 2026-11-16 on m1, in the worktree `~/Projects/repo/peek-2`, beside #19 (
 - `/gh-pr-merge` is run for one pull request at a time, each after the one before has settled on `main`.
 
 
-## Plan-mode exploration (2026-11-16, peek at `603aeb5`, peeking at `9f3efd3`)
+## Plan-mode exploration (2026-11-16, peek at `603aeb5`, the first-user repo at `9f3efd3`)
 
 ### knowledge does not keep catch per pass (question 1)
 
@@ -96,11 +96,11 @@ Read from crate's `origin/main` (0.17.0; 0.16.0 installed here), same agent.
 - Network calls that stay out of peek: `wi_public_counts()` (`wi_bundle_read.R`),
   `wi_country_get()` and `wi_wdpa_get()` (`wi_checks.R`).
 
-### Data on this machine (m1)
+### Data on this machine (the M1 Max)
 
-- `peeking/courses/2026-camera-trap/data/` is absent: no Wildlife Insights bundle
+- a directory of course data in the first-user repo is absent: no Wildlife Insights bundle
   (Volcán Barva, SIMDeer BC) is here. It is gitignored.
-- `peeking/fish-detection/data/raw/` is present (218 MB with `data/fdis/`): the FDIS
+- `the first-user repo/fish-detection/data/raw/` is present (218 MB with `data/fdis/`): the FDIS
   export, knowledge's v2 tables, goby, pike, the weir counts and the two baited-video
   archives. `data/wi/` (the converted fish camera tables) is absent.
 - This is why decision 1 keeps survey data out of this pull request.
@@ -113,7 +113,7 @@ script's printed tail), knowledge 0.4.40 -> 0.4.42, gq 0.22.0 -> 0.24.0, link 0.
 
 ### Sizing
 
-Sources in peeking that feed #2 as written: `wi_bundle_read.R` 329, `wi_checks.R` 443,
+Sources in the first-user repo that feed #2 as written: `wi_bundle_read.R` 329, `wi_checks.R` 443,
 `wi_course_tables.R` 197, `fdis_passes.R` 227, `fdis_functions.R` 84, the three
 `*_to_wi.R` 472, `occupancy_by_days.R` 156, plus the reader parts of `goby_occupancy.R`
 and `pike_occupancy.R`: about 2,000 lines before tests.
@@ -156,4 +156,4 @@ in `R/recovery.R`, which is itself one of occupancy's sources, so the digest mov
   then by label (as numbers where every label is one).
 - `visit` takes `"visit"`, `"replicate"` or a number of days; the gate's table listed one
   definition. Periods are calendar periods from the survey's first UTC midnight, as
-  peeking's `occupancy_by_days.R` used one window per project.
+  the first-user repo's `occupancy_by_days.R` used one window per project.

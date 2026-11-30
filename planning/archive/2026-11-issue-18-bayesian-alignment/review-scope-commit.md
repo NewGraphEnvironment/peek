@@ -1,7 +1,7 @@
 # Review of 03a39e7, "Scope the alignment check to occupancy (#18)"
 
 Reviewed 2026-11-16 (UTC) in a detached worktree of 03a39e7, since removed. Line numbers are the file's at
-03a39e7. Nothing in /Users/airvine/Projects/repo/peek was changed but this file; `git status` there is clean.
+03a39e7. Nothing in ../peek was changed but this file; `git status` there is clean.
 
 Verdict: the scoping does what the commit says on today's tree and on a second model added the way the next
 issue will. No finding is a wrong result today. Five are places where the scope can go quiet later, or where a

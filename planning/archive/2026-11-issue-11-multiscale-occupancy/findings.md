@@ -6,7 +6,7 @@
 
 ## Problem
 
-`unmarked::goccu()` cannot fit our design. It enumerates every on-off pattern across samples, and at 23 samples a site (peeking's `goby_occupancy.R`) it held 6.2 GB after five minutes with no result. peeking's `gocc_fit()` is a product form of the same likelihood, equal to `goccu()` to 1e-10 at 8 samples (`goccu_check.R`), with no test of whether it recovers the truth.
+`unmarked::goccu()` cannot fit our design. It enumerates every on-off pattern across samples, and at 23 samples a site (the first-user repo's `goby_occupancy.R`) it held 6.2 GB after five minutes with no result. The first-user repo's `gocc_fit()` is a product form of the same likelihood, equal to `goccu()` to 1e-10 at 8 samples (`goccu_check.R`), with no test of whether it recovers the truth.
 
 **Changed upstream since this was filed (read 2026-11-16).** unmarked's maintainer applied the product form on 2026-11-13, after our report: on its `main` (1.5.2.9001) `goccu()` no longer enumerates the patterns. CRAN still has 1.5.2, which does. So "cannot fit our design" is true of the released package and no longer of the development one.
 
@@ -35,7 +35,7 @@ The owner's order (2026-11-16): #19, #20 and #22 land before this issue starts. 
 ## To settle at this issue's gate
 
 - **Wrap `goccu()` after all, or keep our own likelihood?** With the product form on unmarked's `main`, a wrapped `goccu()` becomes possible once a release carries it, and it is then an oracle at every sample count, not only at 8. Our own likelihood needs no unreleased dependency and is the one already checked. Recommended: keep our own as the fitter, and test against `goccu()` at the full 23 samples wherever the installed unmarked has the new likelihood.
-- **Where the likelihood comes from:** `gocc_fit()` in peeking's `fish-detection/scripts/goby_occupancy.R` and `nll_product()` in `goccu_check.R`, read at peeking `9f3efd3`. The report on `goccu()`'s enumeration was closed as done on 2026-11-13 (`ecoverseR/unmarked` issue 67, named in `goccu_check.R`'s header); our likelihood does not wait on it.
+- **Where the likelihood comes from:** `gocc_fit()` in the first-user repo's `fish-detection/scripts/goby_occupancy.R` and `nll_product()` in `goccu_check.R`, read at the first-user repo `9f3efd3`. The report on `goccu()`'s enumeration was closed as done on 2026-11-13 (`ecoverseR/unmarked` issue 67, named in `goccu_check.R`'s header); our likelihood does not wait on it.
 - **The shapes of the covariates:** `sample` as a named list of sites x samples matrices and `replicate` as a named list of sites x samples x replicates arrays, as `visit` is for occupancy.
 - **Its sample check:** sites with two or more samples. With one sample a site, psi and theta cannot be told apart.
 - **Starting values:** #3 found `occu()` stopping at psi = 1 from a start of all zeros, so this fit starts from the data too, and the recovery test includes a long, weak design.
@@ -64,7 +64,7 @@ Methods are cited to the primary literature, each DOI resolved before it is writ
 
 Waits on #3's merge. Split from #3 at its plan gate.
 
-Relates to #3, #8, #9, NewGraphEnvironment/peeking#43
+Relates to #3, #8, #9, the first-user repo's issue 43
 
 ## The first run of each design (2026-11-18, 1,000 surveys, seed 20261115, before any logged run)
 

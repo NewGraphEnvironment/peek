@@ -75,7 +75,7 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
       Show that a short run with workers gives the same rows and log lines as a serial one.
 - [x] Add `pen` and `penboot` rows to `data-raw/runs_list.tsv` (logs under `recovery_run/`, csv
       columns as above), and run `data-raw/runs_collect-check.sh`.
-- [x] Short runs on m1 of both modes on two designs, to check the paths end to end.
+- [x] Short runs on the M1 Max of both modes on two designs, to check the paths end to end.
 
 ## Phase 3: review, then the logged runs on the M4 Max
 
@@ -112,7 +112,7 @@ it. The lambda-0 guard (`:184-201`) should then stop on `covariates`, `split` an
       hang (a fit whose convergence code is not 0 never returns, since the test reads the original
       fit), then the unbounded retry; with a reprex, versions, the exact lines on upstream's
       default branch, whether it blocks us (no: the script skips such fits), and that Claude Code
-      helped. No fork exists (review-plan G12), so in soul.
+      helped. No fork exists (review-plan G12), so in the conventions repo.
 - [x] Second review, of the write-up. It ends on a list of every number and quantified claim the
       diff wrote, each with its source and value.
 

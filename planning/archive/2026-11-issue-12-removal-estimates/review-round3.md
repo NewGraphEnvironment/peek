@@ -146,4 +146,4 @@ relative, `se` to 1e-8, `floor`/`ceiling` identical, `T <= lower <= n_hat <= upp
 - R/pk_history_build.R:174-178, 289 the count path — no subtraction; the integer limit is the
   finding above.
 
-/Users/airvine/Projects/repo/peek-23/planning/active/review-round3.md
+../peek-23/planning/active/review-round3.md

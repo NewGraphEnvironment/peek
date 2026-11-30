@@ -3,7 +3,7 @@
 - `code-check-python.md`: read in full (nothing in this diff is Python).
 - `code-check-r.md`, `code-check-shell.md`, `code-check-spatial.md`: their indexes, against the patterns this diff uses (`system2()` with `wait = FALSE`, `on.exit()` ordering, `commandArgs()`, `sh -c` with `$!`/`wait`, regex parsing of logs). Nothing spatial applies.
 - `code-check.md`: the prose of the H3s under `## Mechanisms`, table rows skipped.
-- soul `conventions/writing.md`: "State each claim by the code's definition", "Check that each guard covers the set its sentence names", "A number says what it is of, in the sentence that carries it".
+- The conventions repo `conventions/writing.md`: "State each claim by the code's definition", "Check that each guard covers the set its sentence names", "A number says what it is of, in the sentence that carries it".
 
 ## What was checked
 

@@ -1,8 +1,8 @@
 # Where peek stops: its boundary with the rest of the ecosystem
 
-**Verified:** 2026-11-15 · **Issues:** #7 (from NewGraphEnvironment/soul#605, rule 1) ·
+**Verified:** 2026-11-15 · **Issues:** #7 (from the conventions repo's issue 605, rule 1) ·
 **Produced by:** each tool's `NAMESPACE` on its default branch, read through the GitHub API, and
-the `kind: tool` rows of soul's `ecosystem.yml` at `origin/main` · **Status:** settled at #7's
+the `kind: tool` rows of the conventions repo's `ecosystem.yml` at `origin/main` · **Status:** settled at #7's
 plan gate. Question 5 below was settled at #3's gate (2026-11-15), and questions 1 and 2 at
 #2's (2026-11-16); questions 3 and 4 go to the gates of #4 and #5. Question 1's reader was built
 in #26 (2026-11-25), whose gate also placed catch per length and the code overlay.
@@ -17,16 +17,16 @@ peek turns detection records from any survey into what was there and how often i
   schema lives in crate (owner, 2026-11-15), where flick's photo-table schema is also planned
   (neither is registered yet); the columns are fixed in #2 and registered then.
 - **Out:** tidy tables, and fit objects that carry their diagnostics. Never a formatted table, a
-  map or prose: chef and gq render those, and report assembly is NewGraphEnvironment/logic#90.
+  map or prose: chef and gq render those, and report assembly is another repo's work.
 - **Covariates:** read from link, fresh, wet, flooded, drift and knowledge, with provenance
   taken from each source.
 
 ## Every tool, checked for what peek would repeat
 
-All 29 `kind: tool` rows, plus flick, which soul#605 plans and which has no repo yet. Exports
+All 29 `kind: tool` rows, plus flick, which the conventions repo's issue 605 plans and which has no repo yet. Exports
 were matched against the words of peek's subject (detect, occupancy, event, effort, history,
 camera, photo, species, taxon, activity, richness, capture, removal, visit, survey, sample) and
-the hits read. peek has no row in `ecosystem.yml` yet (NewGraphEnvironment/soul#868).
+the hits read. peek has no row in `ecosystem.yml` yet (the conventions repo's issue 868).
 
 | tool | status | exports | relation to peek |
 |---|---|---|---|
@@ -48,7 +48,7 @@ the hits read. peek has no row in `ecosystem.yml` yet (NewGraphEnvironment/soul#
 | breaks | active | 1 | no overlap |
 | diggs | active | 1 | no overlap |
 | mc | active | 19 | no overlap |
-| fpr | active | 85 | no overlap: its `fpr_photo_*` go to flick and `fpr_kable` to chef (soul#605) |
+| fpr | active | 85 | no overlap: its `fpr_photo_*` go to flick and `fpr_kable` to chef (the conventions repo's issue 605) |
 | ngr | active, retiring | 46 | no overlap |
 | xciter | active | 10 | no overlap |
 | cred | active | 26 | no overlap |
@@ -59,9 +59,9 @@ the hits read. peek has no row in `ecosystem.yml` yet (NewGraphEnvironment/soul#
 | bookkeepr | dormant | not a package | no overlap |
 | duncanfunctions | dormant | 7 | no overlap |
 | efloraR | dormant | not a package | no overlap |
-| kmlr | dormant | not a package | no overlap |
+| a dormant private repo | dormant | not a package | no overlap |
 
-peeking#48 step 8 checked four of these (knowledge, ngr, chef, fpr).
+The first-user repo's issue 48 step 8 checked four of these (knowledge, ngr, chef, fpr).
 
 ## knowledge already reads fish records
 
@@ -73,27 +73,27 @@ into site visits: `knw_fdis_place()` and `knw_fdis_quality()` place and filter t
 That presence and absence is what was caught, with no model of what was missed, so the two
 subjects do not overlap: knowledge says where sampling did and did not catch a species, and peek
 says how often a species that was there was missed. The reading does overlap. #2 plans an FDIS
-reader carried over from peeking's `fdis_passes.R`.
+reader carried over from the first-user repo's `fdis_passes.R`.
 
-## Where peeking's functions go
+## Where the first-user repo's functions go
 
-peeking's scripts hold the functions that move into peek. Each group below goes to one of the
+The first-user repo's scripts hold the functions that move into peek. Each group below goes to one of the
 seven families (CLAUDE.md, "Names and families"), out of peek, or to the owner as a question. Read from
-peeking's `origin/main` at `9f3efd3`, by the functions each script defines.
+The first-user repo's `origin/main` at `9f3efd3`, by the functions each script defines.
 
-| peeking script | what it does | goes to |
+| the first-user repo script | what it does | goes to |
 |---|---|---|
 | `wi_bundle_read.R`, `wi_checks.R` (`wi_checks`, `wi_dms_res`) | read and check a Wildlife Insights bundle | `records` |
 | `andreafsky_to_wi.R`, `bruv_to_wi.R`, `lhoste_to_wi.R` | read three other sources into the same shape | `records` |
 | `fdis_passes.R` | read electrofishing passes | `records`: `pk_records_fdis()` (#26), from knowledge's per-pass files |
 | `wi_course_tables.R` | independent events, effort and detection histories by season | `events`, `effort`, `history` |
 | `fdis_functions.R` (`fdis_detect`), `occupancy_by_days.R` | histories from passes; visit length | `history`; `fdis_detect()`'s rows for a species a code hid are written by `pk_records_fdis()` (#26) |
-| `goby_occupancy.R`, `pike_occupancy.R`, `bruv_occupancy.R`, `wi_models.R`, `activity_by_hour.R` | the fits | `fit`: single-season occupancy is `pk_fit_occupancy()` (#3); multi-scale occupancy #11, activity overlap #13, richness #14. Removal (#12) has no script in peeking |
+| `goby_occupancy.R`, `pike_occupancy.R`, `bruv_occupancy.R`, `wi_models.R`, `activity_by_hour.R` | the fits | `fit`: single-season occupancy is `pk_fit_occupancy()` (#3); multi-scale occupancy #11, activity overlap #13, richness #14. Removal (#12) has no script in the first-user repo |
 | `goccu_check.R` (`sim`, `nll_product`) | a simulation and our own likelihood | `sim`, `fit` (#11) |
 | `wi_models.R` (`mcmc_check`), `wi_occupancy_plots.R` (`occ_ppc`) | convergence and posterior predictive checks | `diag`, once a Bayesian backend is taken; none is (#3) |
 | `wi_checks.R` (`wi_country_get`, `wi_wdpa_get`), `wi_bundle_read.R` (`wi_public_counts`), `data_fetch.R` | fetch over the network | out: bag |
 | `species_table.R`, `species_taxa.R`, `species_names_check.R` | species names and taxonomy, looked up over the network | out, home not settled: question 2 |
-| `wi_occupancy_plots.R` (the plots), `*_render.R`, `*_bib.R`, `site_*.R`, `deck_text.R`, `references_write.R` | figures, report and site assembly | out: gq, logic#90, or peeking's own |
+| `wi_occupancy_plots.R` (the plots), `*_render.R`, `*_bib.R`, `site_*.R`, `deck_text.R`, `references_write.R` | figures, report and site assembly | out: gq, another repo's report assembly, or the first-user repo's own |
 | `wi_covariates.R`, `fdis_covariates.R`, `fdis_functions.R` (`fdis_access_mask`) | join covariates to sites | **no family: question 3** |
 | `fdis_functions.R` (`fdis_codes_overlay`) | which codes hide brook trout and mountain whitefish | out: knowledge's code table (owner, 2026-11-24, #26), asked for in knowledge's issue tracker |
 | `wi_write.R` (`write_wi`), `wi_course_tables.R` (`wi_course_tables_write`) | write records out, to a platform's format | **no family: question 4** |
@@ -110,7 +110,7 @@ peeking's `origin/main` at `9f3efd3`, by the functions each script defines.
    reader, `pk_records_fdis()` (#26), reads those files: the ecosystem keeps one parser of the
    export.
 2. **Settled: bag fetches names, and peek joins a file** (owner, 2026-11-16, #2's gate).
-   peeking's `species_table.R`, `species_taxa.R` and `species_names_check.R` look names up
+   the first-user repo's `species_table.R`, `species_taxa.R` and `species_names_check.R` look names up
    through rgbif and iNaturalist. A lookup over the network is a fetch, so it is bag's. peek
    keeps each name as the source wrote it (`research/records.md`) and joins a names file from
    disk when the caller gives one.

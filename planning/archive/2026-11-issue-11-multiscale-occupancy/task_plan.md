@@ -1,20 +1,20 @@
 # Task: Multi-scale occupancy for eDNA that shows it recovers the truth (#11)
 
-`unmarked::goccu()` cannot fit our design. It enumerates every on-off pattern across samples, and at 23 samples a site (peeking's `goby_occupancy.R`) it held 6.2 GB after five minutes with no result. peeking's `gocc_fit()` is a product form of the same likelihood, equal to `goccu()` to 1e-10 at 8 samples (`goccu_check.R`), with no test of whether it recovers the truth.
+`unmarked::goccu()` cannot fit our design. It enumerates every on-off pattern across samples, and at 23 samples a site (the first-user repo's `goby_occupancy.R`) it held 6.2 GB after five minutes with no result. The first-user repo's `gocc_fit()` is a product form of the same likelihood, equal to `goccu()` to 1e-10 at 8 samples (`goccu_check.R`), with no test of whether it recovers the truth.
 
 **Changed upstream since this was filed (read 2026-11-16).** unmarked's maintainer applied the product form on 2026-11-13, after our report: on its `main` (1.5.2.9001) `goccu()` no longer enumerates the patterns. CRAN still has 1.5.2, which does. So "cannot fit our design" is true of the released package and no longer of the development one.
 
 ## What the plan gate found
 
 `unmarked::goccu()` (1.5.2, CRAN and installed) enumerates every on-off pattern across samples
-and cannot fit 23 samples a site. peeking's `gocc_fit()` is a product form of the same
+and cannot fit 23 samples a site. The first-user repo's `gocc_fit()` is a product form of the same
 likelihood, equal to `goccu()` to 1e-10 at 8 samples, never tested for recovery. This issue
 makes it peek's second model, on the pattern #3 set: `pk_sim_multiscale()`,
 `pk_fit_multiscale()`, its checks, its recovery designs run live, a logged run, and an article.
 
 The issue body already carries a plan and its decisions; the phases below are that plan, checked
 against the code at `origin/main` `9d854e8`. The issue has no comments. Work runs in the
-worktree `/Users/airvine/Projects/repo/peek-19` (its old branch, #19, is merged), on branch
+worktree `../peek-19` (its old branch, #19, is merged), on branch
 `11-multi-scale-occupancy-for-edna-that-show`.
 
 What the code moved since the issue was written:
@@ -117,7 +117,7 @@ that misses the bar goes to the owner with its numbers; no limit moves.
       says so in its skip message.
 - [x] `R/pk_fit_multiscale.R`: `multiscale_data()` (checks; one design per parameter, built once
       from the data the fit keeps, zero rows where there is none), `multiscale_core()` (the
-      product-form likelihood of peeking's `gocc_fit()` at `9f3efd3`, `stats::optim()` BFGS with
+      product-form likelihood of the first-user repo's `gocc_fit()` at `9f3efd3`, `stats::optim()` BFGS with
       its Hessian, from zeros and from the data: share of sites with a positive, of their
       samples with one, of those samples' replicates; the first kept unless the other is better
       by more than 0.001), and `pk_fit_multiscale()` ending in `fit_checked()`. Estimates at the
@@ -201,7 +201,7 @@ that misses the bar goes to the owner with its numbers; no limit moves.
 ## Phase 8: Each guard shown red
 
 - [x] Rows in `data-raw/recovery_mutate.R` for the simulator, the likelihood (each term of the
-      product form, the two wrong terms peeking planted), the starts, each design matrix, both
+      product form, the two wrong terms the first-user repo planted), the starts, each design matrix, both
       state tables and their gradients, the sample check, the statistic, the designs and the
       history array, each naming the tests that must notice. (Written and run by id in Phase 6,
       after the review; this box is the rows as they stand at the full run.)

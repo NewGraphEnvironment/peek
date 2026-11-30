@@ -1,10 +1,10 @@
 # Task: Richness and coverage that show they recover the truth (#14)
 
-peeking calls `iNEXT::iNEXT()` on incidence frequencies (`wi_models.R`). Nothing shows what it returns on a community like ours when many species are rare.
+The first-user repo calls `iNEXT::iNEXT()` on incidence frequencies (`wi_models.R`). Nothing shows what it returns on a community like ours when many species are rare.
 
 ## Context
 
-peeking counts species with `iNEXT::iNEXT()` on incidence frequencies (`wi_models.R`), and
+The first-user repo counts species with `iNEXT::iNEXT()` on incidence frequencies (`wi_models.R`), and
 nothing shows what that returns on a community like ours, where many species are rare. This
 issue adds peek's fifth estimate and the second with no likelihood: the number of species in
 the community a set of units samples, and how complete the sample is, from a wrapped iNEXT
@@ -21,12 +21,12 @@ What was read and measured before this plan (nothing simulated for recovery):
 - **`iNEXT::ChaoRichness()` is closed-form**: 45 µs a call, a log-normal interval that starts
   above the observed count. It rounds what it returns to 3 decimals.
 - **`iNEXT::iNEXT()` bootstraps**, and its richness interval is symmetric: on one test survey
-  with 26 species observed it ran 18.4 to 38.0. peeking calls this one.
+  with 26 species observed it ran 18.4 to 38.0. The first-user repo calls this one.
 - **Sample coverage's estimate is closed-form** (`DataInfo()`, 85 µs). Its interval exists
   only in `iNEXT::iNEXT()`'s output: 0.12 s a fit at 50 resamples, 0.27 s at 200.
   `estimateD()` returns no coverage interval.
 - **iNEXT 3.0.2 is installed on both Macs** (R 4.5.2 on both). No machine change.
-- **The two camera sets** (peeking's saved model outputs, read on the M4 Max): 30 species
+- **The two camera sets** (the first-user repo's saved model outputs, read on the M4 Max): 30 species
   observed over 565 units and 62 over roughly 1,250, with 6 and about 13 species seen in one
   unit only; a species is detected in about 8% of units on average. Their units are
   site-years: the same places in several years.
@@ -103,7 +103,7 @@ Decided in this plan (mechanism; each is named in the report):
 17. **The review against the two books is a follow-up issue**, as #39, #52 and #56 are; the
     alignment check's `models` stays as it is and the check still runs before the long runs.
 18. **The camera set's name stays out of the repo.** The designs' numbers are a published
-    camera-trap survey's, read on the M4 Max from peeking's saved tables; the facts, the
+    camera-trap survey's, read on the M4 Max from the first-user repo's saved tables; the facts, the
     research section and the article give the numbers and say what kind of survey, no more.
 
 By the owner on 2026-11-23, by question, after Phase 1's prototype and the plan review
@@ -378,7 +378,7 @@ the bar goes to the owner with its numbers; no limit moves.
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] An issue in peeking, drafted and shown: `wi_models.R` moves from `iNEXT::iNEXT()` to
+- [ ] An issue in the first-user repo, drafted and shown: `wi_models.R` moves from `iNEXT::iNEXT()` to
       `pk_fit_richness()`.
 - [ ] The follow-up issue for the review against the two books (decision 17), drafted and
       shown.

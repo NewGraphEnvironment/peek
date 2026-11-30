@@ -126,7 +126,7 @@ The brief's questions about the fix, each with what was run.
   `errors > 0` leave `reps - errors` lines, since a line is printed exactly when `d$fit()`
   returned.
 - **Fits in one output only.** **Run:** fit 3 absent from the M4's output with `errors 1`
-  gives "fits in both: 1999", "fits in m1_split.txt only (1): 3", 578 differing and 21 flips
+  gives "fits in both: 1999", "fits in <host>_split.txt only (1): 3", 578 differing and 21 flips
   (fit 3 is one of the 579 and of the 22). With fit 7 absent from the M1's as well: 1998 in
   both, each listed under its own file, 577 and 21.
 - **The rest of the diff** (`R/recovery.R`, `data-raw/recovery_run.R`,

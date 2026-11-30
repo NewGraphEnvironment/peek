@@ -144,4 +144,4 @@ Sources: research/recovery_penalised.csv (unrounded), the `_02` log, the code at
 
 The body's numbers (+0.122, 0.2815, -0.027, 0.28, "three of the five hard designs") predate this branch and hold against recovery.csv. The `## Plan` boxes are still unticked, which is for the merge to reconcile.
 
-/Users/airvine/Projects/repo/peek-23/planning/active/review-round3.md
+../peek-23/planning/active/review-round3.md

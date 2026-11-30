@@ -1,7 +1,7 @@
 # The packages peek could build on: use, wrap or build
 
 **Verified:** 2026-11-15; removal's verdict settled 2026-11-22 (#12), activity overlap's the same day (#13), richness's on 2026-11-23 (#14), and knowledge's on 2026-11-24 (#26) · **Issues:** #7 (first worked example of the dependency rule proposed in
-soul); it feeds #2, #3, #5 and #11 to #14 · **Produced by:** `data-raw/dependencies_measure.R` over
+the conventions repo); it feeds #2, #3, #5 and #11 to #14 · **Produced by:** `data-raw/dependencies_measure.R` over
 `data-raw/dependencies_candidates.csv`, which writes `dependencies.csv`; the tables below are
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
 `data-raw/logs/dependencies_measure/20261115_*` · **Status:** reading, simulation and argument
@@ -68,7 +68,7 @@ any one of:
   peek from CRAN later.
 
 We build when what peek needs is small enough to hold and test ourselves, or when every
-candidate is ruled out. peeking already holds the readers, the checks and one likelihood,
+candidate is ruled out. The first-user repo already holds the readers, the checks and one likelihood,
 which is what makes building cheap in those places.
 
 `data-raw/dependencies_rule.R` applies the clauses to every candidate, so the "ruled out of
@@ -168,11 +168,11 @@ its visibility. Every candidate with a repo is public.
   camtraptor is not on CRAN, and camtrapR installs 94 packages and needs ExifTool. Neither
   model of a survey covers electrofishing passes or PCR replicates, which is peek's point.
 - **wildrtrax**, **rgbif** and **naturecounts** are clients for web services. Fetching is not
-  peek's subject (`boundary.md`), so they are #5's question for the fetching side. peeking uses
+  peek's subject (`boundary.md`), so they are #5's question for the fetching side. The first-user repo uses
   rgbif for species names, which is the open taxonomy question in `boundary.md`.
 - **bisonpictools** is built for one species' camera programme and is not on CRAN. It is worth
   reading for how its authors define an independent event.
-- **Our own:** peeking's `wi_bundle_read.R` and `wi_checks.R` already read and check Wildlife
+- **Our own:** the first-user repo's `wi_bundle_read.R` and `wi_checks.R` already read and check Wildlife
   Insights bundles, with tests. They move into peek.
 
 ## Fitting
@@ -219,7 +219,7 @@ installed, three people committing, all 4 outside issues answered, and it fits s
 occupancy (`occu()`), multi-scale occupancy (`goccu()`) and removal (`multinomPois()`). Its
 NEWS for 1.5.0 and 1.5.1 records an overhaul of the fit object's methods and says saved fits
 from older versions may stop working, which is the reason to wrap and not to hand its objects
-through. peeking measured that `goccu()` enumerates every on-off pattern across primary
+through. The first-user repo measured that `goccu()` enumerates every on-off pattern across primary
 periods, so its work doubles with each period, and holds a product form of the same likelihood
 that agrees to 1e-10. At 23 samples a site `goccu()` held 6.2 GB after five minutes with no
 result, so the product form is the fit and `goccu()` its oracle at small sample counts (#11).
@@ -263,7 +263,7 @@ If that happens, a question to its authors would settle faster than measuring wh
 and smbr2 a new model should start on: smbr2 has 46 commits by people in the year and no
 release, smbr has 8 and one release from 2018.
 
-lme4, MuMIn and vegan are used in peeking for models no issue lists.
+lme4, MuMIn and vegan are used in the first-user repo for models no issue lists.
 
 ## Simulation
 

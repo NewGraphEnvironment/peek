@@ -1,5 +1,5 @@
-# pk_records_fdis() on knowledge's per-pass files, against peeking's own pass tables, on the
-# Elk River watershed group (peek#26). peeking built its passes from the raw provincial export
+# pk_records_fdis() on knowledge's per-pass files, against the owner's own pass tables, on the
+# Elk River watershed group (peek#26). The owner built its passes from the raw provincial export
 # (`fish-detection/scripts/fdis_passes.R` at 9f3efd3); knowledge now publishes them, and peek
 # reads what knowledge wrote. The two should describe the same passes and the same catch, and
 # where they do not, the difference is counted and named here.
@@ -7,36 +7,36 @@
 # Usage, from the package root, with the code committed:
 #   FDIS_DIR=<dir with knowledge's fdis_passes.csv, fdis_pass_catch.csv, fdis_sites.csv> \
 #   CODES=<knowledge's data/fdis_species_codes.csv> \
-#   PEEKING_DIR=<peeking's fish-detection/data/fdis, holding passes.parquet and pass_catch.parquet> \
+#   OWNER_TABLES_DIR=<the owner's fish-detection/data/fdis, holding passes.parquet and pass_catch.parquet> \
 #   Rscript data-raw/records_fdis_compare.R 2>&1 |
 #     tee data-raw/logs/records_fdis_compare/<yyyymmdd>_i26_records_fdis_compare_elkr.txt
 #
-# The reader is run twice: with knowledge's code table as it is, and with peeking's overlay
+# The reader is run twice: with knowledge's code table as it is, and with the owner's overlay
 # for the two species that table does not model (owner, 2026-11-24: the overlay goes to
 # knowledge's table, not to peek), so the effect of that decision is counted.
 #
 # It stops, writing nothing more, on an input it cannot read, and ends with an error on a
 # difference it has no cause for. The causes it knows, each counted where it is found:
 #   - a visit knowledge's newer placement (its v3 set) puts outside the group, where the v2 set
-#     peeking read put it inside: its passes and catch are peeking's alone in this cut;
-#   - an area one unit in its last binary digit from peeking's: both are length times width,
+#     the owner read put it inside: its passes and catch are the owner's alone in this cut;
+#   - an area one unit in its last binary digit from the owner's: both are length times width,
 #     knowledge writes that double as 17 significant digits, and R's own reading of such text
 #     (`as.numeric()`, used by `read.csv()` and the reader) can land one unit off;
-#   - a width recorded as 0: knowledge keeps it, with an area of 0, and peeking made it missing;
-#   - a pass in a visit whose catch is unknown: peeking calls it `unknown`, the reader writes the
+#   - a width recorded as 0: knowledge keeps it, with an area of 0, and the owner made it missing;
+#   - a pass in a visit whose catch is unknown: the owner calls it `unknown`, the reader writes the
 #     no-taxon `NA` row it writes for no record, which says the same thing.
 
 pkgload::load_all(quiet = TRUE)
 suppressPackageStartupMessages(library(dplyr))
 dir_fdis <- Sys.getenv("FDIS_DIR")
 path_codes <- Sys.getenv("CODES")
-dir_peeking <- Sys.getenv("PEEKING_DIR")
+dir_owner <- Sys.getenv("OWNER_TABLES_DIR")
 group <- "ELKR"
 f <- c(
   passes = file.path(dir_fdis, "fdis_passes.csv"), pass_catch = file.path(dir_fdis, "fdis_pass_catch.csv"),
   sites = file.path(dir_fdis, "fdis_sites.csv"), codes = path_codes,
-  peeking_passes = file.path(dir_peeking, "passes.parquet"),
-  peeking_catch = file.path(dir_peeking, "pass_catch.parquet")
+  owner_passes = file.path(dir_owner, "passes.parquet"),
+  owner_catch   = file.path(dir_owner, "pass_catch.parquet")
 )
 absent <- f[!nzchar(f) | !file.exists(f)]
 if (length(absent)) stop("no file at: ", paste(names(absent), absent, sep = " = ", collapse = "; "))
@@ -75,7 +75,7 @@ for (nm in c("passes", "pass_catch", "sites")) {
   utils::write.csv(cut(rd(f[[nm]])), cut_path(nm), row.names = FALSE, na = "")
 }
 
-# peeking's overlay (fish-detection/scripts/fdis_functions.R, fdis_overlay at 9f3efd3)
+# The owner's overlay (fish-detection/scripts/fdis_functions.R, fdis_overlay at 9f3efd3)
 codes <- rd(f[["codes"]])
 overlay <- data.frame(code = c("SP", "AF", "WF", "TR", "SLV"), add = c("EB;MW", "EB;MW", "MW", "EB", "EB"))
 stopifnot(all(overlay$code %in% codes$code))
@@ -97,31 +97,31 @@ x <- read(f[["codes"]])
 cat("\nreader, knowledge's code table:", nrow(x), "rows,", length(unique(x$KEY)), "passes in",
     length(unique(x$visit)), "visits,", round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 1), "s\n")
 xo <- read(path_over)
-cat("reader, with peeking's overlay:", nrow(xo), "rows\n")
+cat("reader, with the owner's overlay:", nrow(xo), "rows\n")
 
-# ---- peeking's tables, cut to the group -------------------------------------------------------
-pp <- as.data.frame(arrow::read_parquet(f[["peeking_passes"]]))
+# ---- the owner's tables, cut to the group -------------------------------------------------------
+pp <- as.data.frame(arrow::read_parquet(f[["owner_passes"]]))
 pp <- pp[pp$watershed_group_code %in% group, ]
-pcat <- as.data.frame(arrow::read_parquet(f[["peeking_catch"]]))
+pcat <- as.data.frame(arrow::read_parquet(f[["owner_catch"]]))
 pcat <- pcat[pcat$KEY %in% pp$KEY, ]
-cat("peeking:", nrow(pp), "passes in", length(unique(pp$site_visit)), "visits\n")
+cat("the owner's tables:", nrow(pp), "passes in", length(unique(pp$site_visit)), "visits\n")
 
 # ---- 1. the passes ----------------------------------------------------------------------------
 cat("\n== 1. passes\n")
 u <- x[!duplicated(x$KEY), ]
 only_peek <- setdiff(u$KEY, pp$KEY)
-only_peeking <- setdiff(pp$KEY, u$KEY)
-cat("passes only in the reader:", length(only_peek), " only in peeking:", length(only_peeking), "\n")
+only_owner <- setdiff(pp$KEY, u$KEY)
+cat("passes only in the reader:", length(only_peek), " only in the owner's tables:", length(only_owner), "\n")
 if (length(only_peek)) print(head(only_peek, 10))
 explain(length(only_peek), "passes only in the reader")
-moved <- pp$site_visit[pp$KEY %in% only_peeking]
+moved <- pp$site_visit[pp$KEY %in% only_owner]
 placed <- sites$watershed_group_code[match(moved, sites$site_visit)]
-cat("  of peeking's, in a visit knowledge's newer placement puts outside", group, ":",
+cat("  of the owner's, in a visit knowledge's newer placement puts outside", group, ":",
     sum(moved %in% sites$site_visit & !placed %in% group), "\n")
-if (length(only_peeking)) {
-  print(data.frame(KEY = only_peeking, visit = moved, group_now = placed))
+if (length(only_owner)) {
+  print(data.frame(KEY = only_owner, visit = moved, group_now = placed))
 }
-explain(sum(!(moved %in% sites$site_visit & !placed %in% group)), "passes only in peeking, still in the group")
+explain(sum(!(moved %in% sites$site_visit & !placed %in% group)), "passes only in the owner's tables, still in the group")
 both <- intersect(u$KEY, pp$KEY)
 a <- u[match(both, u$KEY), ]
 b <- pp[match(both, pp$KEY), ]
@@ -133,13 +133,13 @@ differ <- function(name, ours, theirs) {
 }
 d_rep <- differ("replicate", a$replicate, as.character(b$pass_index))
 d_visit <- differ("visit", a$visit, b$site_visit)
-peeking_site <- ifelse(is.na(b$site_id), b$site_visit, b$site_id)
-d_site <- differ("site", a$site, peeking_site)
+owner_site <- ifelse(is.na(b$site_id), b$site_visit, b$site_id)
+d_site <- differ("site", a$site, owner_site)
 d_date <- differ("date", format(a$start, "%Y-%m-%d"), ifelse(b$flag_junk_date, NA, b$date))
 d_eff <- differ("fishing time", a$effort, b$fishing_time_s)
 d_len <- differ("fished length", a$fished_length_m, b$fished_length_m)
 d_area <- differ("area", a$area_m2, b$area_m2)
-# one unit in the last place of peeking's value, measured, not a tolerance standing in for it
+# one unit in the last place of the owner's value, measured, not a tolerance standing in for it
 ulp <- 2^(floor(log2(abs(b$area_m2))) - 52)
 last_digit <- !is.na(a$area_m2) & !is.na(b$area_m2) & b$area_m2 != 0 & abs(a$area_m2 - b$area_m2) == ulp
 zero_width <- a$fished_width_m %in% 0 & is.na(b$fished_width_m)
@@ -149,7 +149,7 @@ d_area <- d_area[!last_digit[d_area] & !zero_width[d_area]]
 said <- c(d_rep = "replicate", d_visit = "visit", d_site = "site", d_date = "date", d_eff = "fishing time",
           d_len = "fished length", d_area = "area")
 for (d in names(said)) explain(length(get(d)), paste("passes whose", said[[d]], "differs"))
-if (length(d_site)) print(data.frame(KEY = a$KEY, ours = a$site, theirs = peeking_site)[head(d_site, 10), ])
+if (length(d_site)) print(data.frame(KEY = a$KEY, ours = a$site, theirs = owner_site)[head(d_site, 10), ])
 if (length(d_date)) print(data.frame(KEY = a$KEY, ours = a$start, theirs = b$date)[head(d_date, 10), ])
 if (length(d_eff)) print(data.frame(KEY = a$KEY, ours = a$effort, theirs = b$fishing_time_s)[head(d_eff, 10), ])
 if (length(d_len)) {
@@ -163,7 +163,7 @@ blank <- x[is.na(x$taxon), ]
 ours_status <- ifelse(u$KEY %in% blank$KEY[blank$detected %in% 0], "nfc",
                       ifelse(u$KEY %in% blank$KEY[is.na(blank$detected)], "no_record", "fish"))
 theirs_status <- pp$pass_status[match(u$KEY, pp$KEY)]
-print(table(reader = ours_status, peeking = theirs_status, useNA = "ifany"))
+print(table(reader = ours_status, owner = theirs_status, useNA = "ifany"))
 # a pass only one side holds is counted in section 1; here only the passes both hold
 held <- !is.na(theirs_status)
 agree <- held & (ours_status == theirs_status | (ours_status == "no_record" & theirs_status == "unknown"))
@@ -176,14 +176,14 @@ theirs_catch <- pcat[pcat$caught, c("KEY", "species_code", "n_caught")]
 names(theirs_catch) <- c("KEY", "taxon", "count")
 m <- merge(ours_catch, theirs_catch, by = c("KEY", "taxon"), all = TRUE, suffixes = c("_ours", "_theirs"))
 m$cause <- ifelse(is.na(m$count_ours) & !paste(m$KEY, m$taxon) %in% paste(ours_catch$KEY, ours_catch$taxon),
-                  "only in peeking",
+                  "only in the owner's tables",
                   ifelse(!paste(m$KEY, m$taxon) %in% paste(theirs_catch$KEY, theirs_catch$taxon), "only in the reader",
                          ifelse((is.na(m$count_ours) & is.na(m$count_theirs)) |
                                   (!is.na(m$count_ours) & !is.na(m$count_theirs) & m$count_ours == m$count_theirs),
                                 "same", "count differs")))
 print(table(m$cause))
 if (any(m$cause != "same")) print(head(m[m$cause != "same", ], 20))
-explain(sum(m$cause != "same" & !(m$cause == "only in peeking" & m$KEY %in% only_peeking)),
+explain(sum(m$cause != "same" & !(m$cause == "only in the owner's tables" & m$KEY %in% only_owner)),
         "catch rows that differ on a pass both hold")
 
 # ---- 4. species a code hid --------------------------------------------------------------------
@@ -201,8 +201,8 @@ print(table(extra))
 explain(sum(!h_k %in% h_o), "rows hidden with knowledge's table and not with the overlay")
 explain(sum(!extra %in% c("EB", "MW")), "rows the overlay adds for a species other than EB and MW")
 
-# peeking's own reading of the four species its report used (fdis_detect(), with the overlay),
-# run on peeking's catch: the same rules, on its inputs
+# The owner's own reading of the four species its report used (fdis_detect(), with the overlay),
+# run on the owner's catch: the same rules, on its inputs
 sp <- c("WCT", "BT", "EB", "MW")
 caught <- pcat[pcat$caught, ]
 units <- data.frame(site_visit = pp$KEY, watershed_group_code = pp$watershed_group_code, year = pp$year,
@@ -216,12 +216,12 @@ det <- as.data.frame(knowledge::knw_fdis_species(
 ))
 theirs_hidden <- paste(det$site_visit, det$species_code)[det$status == "blocked"]
 ours_hidden <- h_o[sub(".* ", "", h_o) %in% sp]
-cat("the four species, blocked: reader with overlay", length(ours_hidden), "; peeking", length(theirs_hidden),
-    "; only in the reader", length(setdiff(ours_hidden, theirs_hidden)), "; only in peeking",
+cat("the four species, blocked: reader with overlay", length(ours_hidden), "; the owner's tables", length(theirs_hidden),
+    "; only in the reader", length(setdiff(ours_hidden, theirs_hidden)), "; only in the owner's tables",
     length(setdiff(theirs_hidden, ours_hidden)), "\n")
 print(table(status = det$status, species = det$species_code))
-# peeking's rows on a pass the reader's cut does not hold are counted with that pass, above
-theirs_kept <- theirs_hidden[!sub(" .*", "", theirs_hidden) %in% only_peeking]
+# The owner's rows on a pass the reader's cut does not hold are counted with that pass, above
+theirs_kept <- theirs_hidden[!sub(" .*", "", theirs_hidden) %in% only_owner]
 explain(length(setdiff(ours_hidden, theirs_hidden)) + length(setdiff(theirs_kept, ours_hidden)),
         "rows for the four species hidden on one side only")
 
@@ -230,8 +230,8 @@ cat("\n== 5. into a removal history\n")
 # passes are numbered across a visit's methods, so a visit is chosen by its count of method-1 passes,
 # not by holding a pass numbered 3: some visits record each pass under its own method number
 one <- x[!duplicated(x$KEY) & x$method_number %in% 1, ]
-n_m1 <- table(one$visit)
-third <- names(n_m1)[n_m1 >= 3]
+n_method1 <- table(one$visit)
+third <- names(n_method1)[n_method1 >= 3]
 spread <- tapply(x$method_number[!duplicated(x$KEY)], x$visit[!duplicated(x$KEY)],
                  function(m) length(m) >= 3 && !anyNA(m) && !anyDuplicated(m))
 cat("site visits with three or more passes, each under its own method number:", sum(spread), "\n")

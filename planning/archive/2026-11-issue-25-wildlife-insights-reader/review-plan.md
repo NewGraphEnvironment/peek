@@ -41,12 +41,12 @@ Each finding with its verdict, probed against the code written in Phase 1 and 2.
     counts as an argument, and the two are built together.
 12. **Ordering: Phase 4 runs the real bundles, but decision 9 reads them only in Phase 5.**
     Accepted. The box "passes on both real bundles" moves to Phase 5.
-13. **Acceptance: the test count.** Accepted. peeking's two test files hold about 71 checks.
+13. **Acceptance: the test count.** Accepted. The first-user repo's two test files hold about 71 checks.
     The ported ones are those that do not need course data or sf. Course-only tests are not
     ported: the is_blank row-for-row test on course data, the country and protected-area
     checks, and the course tables. A timestamp exactly on a deployment's start and end is
     added.
-14. **Public text: peeking's check strings name the course.** Already avoided: no check string
+14. **Public text: the first-user repo's check strings name the course.** Already avoided: no check string
     or comment under `R/` or `tests/` names the course or its datasets. A grep is in the
     validation.
 15. **Smaller items.** The label constants are ASCII. The NEWS bullet and roxygen name no

@@ -25,7 +25,7 @@ All three earlier findings come from one assumption. **Each vectorised step was 
 - a missing value: `==` returns NA, and the NA then reaches an `if ()` or a `[` subscript;
 - a string that only starts with a valid value: `strptime()` parses the prefix, so a successful parse stood in for "is a date".
 
-The reader's own refusals hide most of these edges, because they run first. What is left is code that either runs before a refusal or does not go through one. That means the comparison script, which reads a second source (peeking's parquet), and the test helper.
+The reader's own refusals hide most of these edges, because they run first. What is left is code that either runs before a refusal or does not go through one. That means the comparison script, which reads a second source (the first-user repo's parquet), and the test helper.
 
 ## Where it reaches, and whether each place holds
 
@@ -62,8 +62,8 @@ All of these hold.
 - **117-123.** Holds, with one note. `placed` is NA for a visit that `sites` holds with no `watershed_group_code`; the logged run has one, `38570_3_1`. `!placed %in% group` counts it under the cause "knowledge's newer placement puts outside ELKR". It is not stated as a group outside, but it is outside the cut, and the log prints it with `group_now <NA>`. No failure.
 - **137, `ifelse(b$flag_junk_date, NA, b$date)`.** Holds on the logged input.
   - An NA flag gives an NA date, which `differ()` counts as a difference. That is loud.
-  - The line depends on `b$date` being character: `ifelse()` would strip a `Date` class to day numbers, and every date would differ. The log's `date 0 of 2930 differ` shows it is character in peeking's parquet.
-- **171 and 203, `pcat[pcat$caught, ]`.** Hold under the accepted rule that the script fails loudly. An NA in `caught` inserts an all-NA row. At 171 it becomes an "only in peeking" row with NA `KEY`, which is not in `only_peeking`, so the script stops with the row printed.
+  - The line depends on `b$date` being character: `ifelse()` would strip a `Date` class to day numbers, and every date would differ. The log's `date 0 of 2930 differ` shows it is character in the first-user repo's parquet.
+- **171 and 203, `pcat[pcat$caught, ]`.** Hold under the accepted rule that the script fails loudly. An NA in `caught` inserts an all-NA row. At 171 it becomes an "only in the first-user repo" row with NA `KEY`, which is not in `only_owner`, so the script stops with the row printed.
 - **226, `x$method_number == 1`.** Does not hold. This is the finding below.
 - **229, `h[, 1:3]`.** Holds on the logged input: 381 visits have a third method-1 pass. It would fail with "undefined columns" only if the group had none.
 

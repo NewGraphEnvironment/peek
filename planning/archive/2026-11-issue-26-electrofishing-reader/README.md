@@ -21,11 +21,11 @@ The research verdict is `research/records.md`'s electrofishing section.
 
 ## Measurement
 
-- The Elk River group, 2,930 passes, against peeking's pass tables built from the raw export: no
+- The Elk River group, 2,930 passes, against the first-user repo's pass tables built from the raw export: no
   difference in any pass's replicate, site, date, fishing time, length or status, any catch by
-  pass and code, or any row written for WCT, BT, EB and MW where a code hid them once peeking's
+  pass and code, or any row written for WCT, BT, EB and MW where a code hid them once the first-user repo's
   overlay is applied. Four causes, each counted: one visit knowledge's newer placement leaves
-  outside the group; 143 areas one unit apart in their last binary digit; two passes peeking
+  outside the group; 143 areas one unit apart in their last binary digit; two passes the first-user repo
   calls `unknown`; 15 EB and MW rows the overlay adds.
 - The 143 areas were first put down to "two programs multiplying"; round 5 showed both programs
   compute the same double, and that R's `as.numeric()` reads knowledge's 17-digit text one unit
@@ -37,7 +37,7 @@ The research verdict is `research/records.md`'s electrofishing section.
   passes, every one with a BT catch known on its first three. The help page's removal advice was
   reworded because of those 12.
 - The whole province reads with no refusal: 118,333 rows, 61,388 passes, 51,587 visits, 41,691
-  sites, about 40 s on m4.
+  sites, about 40 s on the M4 Max.
 - CI on PR #77: R-CMD-check passed in 45 min with knowledge installed from `Remotes:`, none of
   the reader's tests skipped; pkgdown passed.
 - Suite 452 tests, 0 failed, one known skip, 18 min 8 s; `R CMD check` 0/0/0 in 19 min at
@@ -55,8 +55,8 @@ The research verdict is `research/records.md`'s electrofishing section.
 
 ## Owed
 
-- peeking can drop `fdis_passes.R` for the reader once peek is installable there: report it
-  for peeking's own backlog, with no issue filed from here.
+- the first-user repo can drop `fdis_passes.R` for the reader once peek is installable there: report it
+  for the first-user repo's own backlog, with no issue filed from here.
 - knowledge's row in `research/dependencies.csv` and the tables, at the next full survey (#15,
   whose body now carries it).
 

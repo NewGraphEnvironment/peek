@@ -162,8 +162,8 @@ So the share blanked on standard designs should be about 0, consistent with the 
 - **Nothing the issue asks is dropped**, apart from the binned reading of calibration (A2, A3). The share of surveyed sites occupied is left out by a recorded owner decision.
 
 ### Critical Files for Implementation
-- /Users/airvine/Projects/repo/peek-22/R/pk_fit_occupancy.R
-- /Users/airvine/Projects/repo/peek-22/R/fit-object.R
-- /Users/airvine/Projects/repo/peek-22/R/recovery.R
-- /Users/airvine/Projects/repo/peek-22/R/recovery-occupancy.R
-- /Users/airvine/Projects/repo/peek-22/data-raw/bayesian_alignment_check.R
+- ../peek-22/R/pk_fit_occupancy.R
+- ../peek-22/R/fit-object.R
+- ../peek-22/R/recovery.R
+- ../peek-22/R/recovery-occupancy.R
+- ../peek-22/data-raw/bayesian_alignment_check.R

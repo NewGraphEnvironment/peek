@@ -1,6 +1,6 @@
 # Task: Removal estimates for electrofishing passes that show they recover the truth (#12)
 
-peeking has no removal code. `FSA::removal()` installs 63 packages for one function (`research/dependencies.md`), and nothing shows any removal estimator recovers the truth at the pass counts and capture probabilities we see.
+The first-user repo has no removal code. `FSA::removal()` installs 63 packages for one function (`research/dependencies.md`), and nothing shows any removal estimator recovers the truth at the pass counts and capture probabilities we see.
 
 ## Context
 
@@ -9,12 +9,12 @@ abundance at each site and one capture probability shared across sites, from cat
 2 to 4 electrofishing passes, with peek's own multinomial likelihood. `FSA::removal()` and
 `unmarked::multinomPois()` serve as oracles, and the model is shown to recover known values
 before any real pass data reaches it. Today pass data goes to occupancy models, whose
-independence assumption it breaks (peeking#6).
+independence assumption it breaks (the first-user repo's issue 6).
 
 The issue body already carries the plan and decisions 1–12. The phases below are that plan,
 checked against `origin/main` `eb5eb73`. The issue has no comments. Both prerequisites are
 closed: #21 and knowledge#223 (the `statistics` store with Hedger 2013). The work runs in
-worktree `/Users/airvine/Projects/repo/peek-23` (this Mac, m1), on branch
+worktree `../peek-23` (this Mac, the M1 Max), on branch
 `12-removal-estimates-for-electrofishing-pas`.
 
 What the code moved, or lacks, since the issue was written:
@@ -26,8 +26,8 @@ What the code moved, or lacks, since the issue was written:
 - **The recovery bar is absolute only** (`recovery_bar`, `recovery_meets_bar()`,
   `recovery_refused()` in `R/recovery.R`). Decision 4 holds a count to 5% of the truth.
 - So **the occupancy and multi-scale bundles are rebuilt** (their digests change), and their
-  CSV rows must come back identical. Both were built on the M4 Max (m4) on 2026-11-21, so all
-  three logged runs are made there, driven from m1 over ssh (memory: long-runs-on-the-other-mac).
+  CSV rows must come back identical. Both were built on the M4 Max on 2026-11-21, so all
+  three logged runs are made there, driven from the M1 Max over ssh (memory: long-runs-on-the-other-mac).
 - `pk_history_build()` returns 0/1 only. Decision 2 adds counts. Its file is in
   `recovery_sources_none`, so this change moves no digest.
 - `data-raw/bayesian_alignment_check.R` reviews `models <- "occupancy"`. #11 left multi-scale
@@ -108,7 +108,7 @@ with its numbers; no limit moves.
 
 - [x] Write decisions 13–21 and the designs table into #12's body (`## Decisions`), so the body is the spec.
 - [x] Spawn the Plan review in the background (`planning/active/review-12.md`), and fold in its findings as each is verified. (Returned 2026-11-21; its two blockers on the likelihood and N's interval matched Phase 3's measurement and went to the owner; the rest folded into Phases 3, 4, 6, 7 and 8.)
-- [x] Machine change (decision 11): `pak::pak("FSA")` into the user library on m1 (FSA 0.10.1, 2026-11-21). It replaces nothing; undo with `remove.packages("FSA")`. Add FSA to `Suggests`. (m4's install is in Phase 8, before the long runs there.)
+- [x] Machine change (decision 11): `pak::pak("FSA")` into the user library on the M1 Max (FSA 0.10.1, 2026-11-21). It replaces nothing; undo with `remove.packages("FSA")`. Add FSA to `Suggests`. (the M4 Max's install is in Phase 8, before the long runs there.)
 - [x] Read Hedger 2013, Peterson 2004, Royle 2004 and Dorazio 2005 (the same PDFs the `statistics` store is built from, read from the Zotero copies). Write the floor with its source, or decision 15's fallback, into `findings.md` and #12's body, and commit before any fit runs.
 
 ## Phase 2: The simulator
@@ -145,17 +145,17 @@ with its numbers; no limit moves.
 - [x] Removal's rows in `data-raw/recovery_mutate.R` (rows naming `recovery-bundle` run after the logged run, which makes the bundle they need) (simulator, each likelihood term, the starts, the N interval's scale, the zero-catch rule, the boundary reach, the count bar, each sample-check row, the statistic, the designs, the history counts), run by id before the logged runs.
 - [x] `/code-check` on the diff so far, and its fixes (done: three rounds, ended on an enumeration, `review-verdict.md`); `lintr` per file against `origin/main`; `devtools::check()`; `data-raw/bayesian_alignment_check.R`; `git merge origin/main` if it moved.
 
-## Phase 8: The logged runs (on m4)
+## Phase 8: The logged runs (on the M4 Max)
 
-- [x] Commit and push. Then on m4, from a fresh clone under `/tmp` with a copy of the script under `caffeinate -i`, run `Rscript data-raw/recovery_run.R occupancy` and `multiscale`. Their rows in `research/recovery*.csv` must come back identical, or the difference is `split`'s and is read against #35.
-- [x] `Rscript data-raw/multiscale_samples.R` on m4: its bundle digests multi-scale's sources and the bar, both changed in Phase 4 (review, Ordering 1).
-- [x] Install FSA on m4 (decision 11) before the mutation table runs there, so its oracle tests run rather than skip.
-- [x] `Rscript data-raw/recovery_run.R removal` on m4: 2,000 surveys a design, refusing on a standard design that misses the bar; `inst/vignette-data/recovery_removal.rds`; logs under `data-raw/logs/recovery_run/` with the `i12` segment. Copy back and check the checksums at both ends.
+- [x] Commit and push. Then on the M4 Max, from a fresh clone under `/tmp` with a copy of the script under `caffeinate -i`, run `Rscript data-raw/recovery_run.R occupancy` and `multiscale`. Their rows in `research/recovery*.csv` must come back identical, or the difference is `split`'s and is read against #35.
+- [x] `Rscript data-raw/multiscale_samples.R` on the M4 Max: its bundle digests multi-scale's sources and the bar, both changed in Phase 4 (review, Ordering 1).
+- [x] Install FSA on the M4 Max (decision 11) before the mutation table runs there, so its oracle tests run rather than skip.
+- [x] `Rscript data-raw/recovery_run.R removal` on the M4 Max: 2,000 surveys a design, refusing on a standard design that misses the bar; `inst/vignette-data/recovery_removal.rds`; logs under `data-raw/logs/recovery_run/` with the `i12` segment. Copy back and check the checksums at both ends.
 - [x] `data-raw/recovery_tables.R` and `research/recovery.md`: the removal section (machine table, inside the range, outside it, catches that do not decline, goodness of fit, the starts, the oracles), each verdict with its margin in Monte Carlo standard errors. `research/dependencies.md`: removal's verdict is no longer provisional.
 
 ## Phase 9: Each guard shown red
 
-- [x] The full mutation run on m4 after the bundles are committed, logged. Every row must be noticed. Read the list of tests no row turned red, and give each a reason in `research/recovery.md`.
+- [x] The full mutation run on the M4 Max after the bundles are committed, logged. Every row must be noticed. Read the list of tests no row turned red, and give each a reason in `research/recovery.md`.
 
 ## Phase 10: The article
 
@@ -184,7 +184,7 @@ How each change is proved:
 
 - **The likelihood:** by hand on a small survey; against `FSA::removal()` on single sites and `multinomPois()` across sites, to stated tolerances; each planted wrong term turns a test red.
 - **The fit recovers:** 1,000 surveys a design live and 2,000 logged, with standard designs held to the bar (p within 0.02, N within 5% of the truth, coverage ≥ 0.90). The logged run refuses otherwise.
-- **Occupancy and multi-scale did not move:** both logged runs re-run on m4, their CSV rows compared.
+- **Occupancy and multi-scale did not move:** both logged runs re-run on the M4 Max, their CSV rows compared.
 - **Every test is shown red:** the mutation run ends by listing the tests no row turned red.
 - **The article:** built under pkgdown against the installed branch, every quoted number under a `stopifnot()`, the built page read at its published width.
 - **The package:** `devtools::check()`, `pkgdown::check_pkgdown()`, and lintr per file against `origin/main`.

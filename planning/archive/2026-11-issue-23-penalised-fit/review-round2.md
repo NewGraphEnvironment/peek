@@ -55,4 +55,4 @@ No bug-severity findings. Round 1's five fixes hold, and the measurement code do
 
 Not raised as a finding: in `interval = "bootstrap"` mode, a `solve(m@covMatBS)` error inside the stand-in would be caught by `occupancy_core()`'s per-start `tryCatch`. The other start's fit would then be kept, and the error message would be dropped with the discarded start's messages, so a bootstrap run could mix fits without saying so. Nothing observed reaches it: there were 0 errors in 50 `low_p` surveys at 3 penalties, and the path never writes. Issue 31 is where it would matter: it is worth a count of stand-in errors when that run is scaled up.
 
-/Users/airvine/Projects/repo/peek-23/planning/active/review-round2.md
+../peek-23/planning/active/review-round2.md

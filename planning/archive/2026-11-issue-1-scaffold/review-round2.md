@@ -22,10 +22,10 @@
 - **Tagline test under R CMD check conditions**: ran `test_file(load_package = "installed")` from `/tmp` against the scratch-library install. It reported 1 pass, 0 failed, 0 error. Restored the defect by altering the tagline: 1 failed, error FALSE, so the guard fires. `packageDescription()` resolves the loaded namespace's path, so it reads the installed copy under check and the source copy under `load_all()`. `utils` is a base package, so it needs no `Suggests`.
 - **.gitignore against tracked files**: `git ls-files -ci --exclude-standard` returns nothing, and the clean clone has no untracked or ignored files.
 - **DESCRIPTION**: the fields are consistent with LICENSE, CITATION.cff and the Rd file. `Depends: R (>= 4.1)` is fine, since the code uses nothing newer.
-- **CLAUDE.md project section**: the GitHub About matches the tagline exactly. Issues #2-#5 exist and are the four areas it names. peeking#48 exists ("Rename peek to peeking, and start the peek package (private)"). The repo is PRIVATE and Pages is off (API 404).
+- **CLAUDE.md project section**: the GitHub About matches the tagline exactly. Issues #2-#5 exist and are the four areas it names. The first-user repo's issue 48 exists ("Rename peek to the first-user repo, and start the peek package (private)"). The repo is PRIVATE and Pages is off (API 404).
 
 ## Notes (not findings)
 
-- CLAUDE.md:19-20 says the tagline "also lives in ... soul's `ecosystem.yml`". The row is in the open PR NewGraphEnvironment/soul#868 and is not yet on soul `main`. The PR's tagline is word-for-word the same. It becomes true at merge, which `task_plan.md` already tracks as an open gate ("soul `ecosystem.yml` PR merged").
+- CLAUDE.md:19-20 says the tagline "also lives in ... the conventions repo's `ecosystem.yml`". The row is in the open PR for the conventions repo's issue 868 and is not yet on the conventions repo's `main`. The PR's tagline is word-for-word the same. It becomes true at merge, which `task_plan.md` already tracks as an open gate ("the conventions repo's `ecosystem.yml` PR merged").
 - `.github/workflows/pkgdown.yaml:1` still reads "Build the pkgdown site, and deploy it from main", which contradicts `deploy: false` below it. Round 1 noted this, and 5d96394 fixed the other comment but not this one. Nothing executes it.
 - `pkgdown/favicon/site.webmanifest` gives icon `src` as root-absolute (`/web-app-manifest-*.png`). Served at `/peek/`, those paths resolve to the org root. The same applies to all six local repos with favicons, and it affects only home-screen icons.

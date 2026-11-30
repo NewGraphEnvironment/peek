@@ -394,7 +394,7 @@ def main():
     run("a should change whose item names its issue with a digit more", "does not name its issue",
         sub(item, "- `aic`: compare fits or drop\n  it (#990)."))
     run("a should change whose item names another repo's issue of that number", "does not name its issue",
-        sub(item, "- `aic`: compare fits or drop\n  it (soul#99)."))
+        sub(item, "- `aic`: compare fits or drop\n  it (other#99)."))
     run("a should change whose issue is named only in a paragraph after the list", "does not name its issue",
         sub(item, "- `aic`: compare fits or drop\n  it.\n\nSee #99."))
     run("a should change not listed", "no mention of aic", sub(item, "- nothing."))

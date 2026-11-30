@@ -1,6 +1,6 @@
 # Show each new guard in vignettes/occupancy.Rmd red by hand: purl the article's code, apply one
 # defect to the bundle just after it is read, run, and report the guard that stopped it.
-src <- "/Users/airvine/Projects/repo/peek/vignettes/occupancy.Rmd"
+src <- "../peek/vignettes/occupancy.Rmd"
 code <- readLines(knitr::purl(src, output = tempfile(fileext = ".R"), quiet = TRUE))
 at <- grep('^b <- readRDS\\(system.file\\("vignette-data", "recovery_occupancy.rds"', code)
 stopifnot(length(at) == 1)

@@ -54,7 +54,7 @@ How the numbers below were got:
   excludes: use the long form", "Git plumbing calls whose default answers a different question".
   The rest as index lines only.
 - `code-check-spatial.md`: index lines only; nothing here is spatial.
-- The repo's `CLAUDE.md` above the soul marker.
+- The repo's `CLAUDE.md` above the conventions repo's marker.
 
 ## Round 5's findings
 

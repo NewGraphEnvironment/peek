@@ -1,6 +1,6 @@
 # Code-check round 2 (#67)
 
-Reviewed `git diff 4d14dbb...HEAD` at `5458472`, on m4, 2026-11-24 from 19:02Z. Every probe ran
+Reviewed `git diff 4d14dbb...HEAD` at `5458472`, on the M4 Max, 2026-11-24 from 19:02Z. Every probe ran
 in a clone under the session scratchpad (`r2/peek` for the scripts' own runs, `r2b/peek` for
 planted edits), never in the checkout. The PDFs under `~/Zotero/storage` and pdftotext 26.08.0
 were on this machine. `planning/active/review-round1.md` was read only after the findings below

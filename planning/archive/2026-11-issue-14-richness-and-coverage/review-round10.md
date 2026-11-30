@@ -1,9 +1,9 @@
 ## Checklist read
 
-- soul `conventions/writing.md`: "Each section, bullet and caption reads alone", "Define a term in its own
+- The conventions repo `conventions/writing.md`: "Each section, bullet and caption reads alone", "Define a term in its own
   place, before it is used", "State each claim by the code's definition", "Check that each guard covers
   the set its sentence names".
-- soul `conventions/code-check.md`, "## Mechanisms" H3 prose: "A guard that fails toward pass", "A fixture
+- The conventions repo `conventions/code-check.md`, "## Mechanisms" H3 prose: "A guard that fails toward pass", "A fixture
   that cannot reach the failure mode" (read in full); the rest skimmed for the prose rule only.
 - Evidence read: `git diff 30c0373..2dc1a53 -- vignettes/richness.Rmd`; the whole of `vignettes/richness.Rmd`
   at 2dc1a53; `R/pk_fit_richness.R` (roxygen and `richness_core()`); `R/utils.R` `no_interval()`;

@@ -49,7 +49,7 @@ and the choice of c = 1.5 over 1.25, which is narrow and turns on the rule's tie
   intervals hold it. The other three models' rows came back identical in every column.
 - **The fit's time:** the density as a trigonometric series, a resample as weights: 0.04 to
   0.11 s for 200 resamples, against 0.27 to 0.64 s for the kernel sum. The live recovery file
-  takes 712 s on m1, over the ten minutes the plan review's fold-in set; kept at nine designs.
+  takes 712 s on the M1 Max, over the ten minutes the plan review's fold-in set; kept at nine designs.
 - **The mutation table:** 466 of 466 noticed at `910b471` in 4 hours 7 minutes on the M4 Max;
   374 of 387 tests red. Running the rows by id first found a test no row reached and a row
   that planted its defect on one species only.
@@ -57,7 +57,7 @@ and the choice of c = 1.5 over 1.25, which is narrow and turns on the rule's tie
   Round 1 found the only code defects (an estimate a rounding hair outside 0 to 1; a true
   overlap of 1 that was 1 only where a sum rounded up). Rounds 2 to 5 found prose claiming
   more than its guard held, three times inside the previous round's fix.
-- **The seven logged runs side by side on m4:** 39 minutes.
+- **The seven logged runs side by side on the M4 Max:** 39 minutes.
 - **Which model builds it** (asked at the gate): no measured comparison of error rates exists.
   Commits on `origin/main` then were 254 by Fable 5.2, 109 by Opus 5.5 and 11 by Opus 5; #11
   was 49 Fable commits and #12 was 30 Opus 5.5 and 1 Fable, on different problems. Built on
@@ -74,6 +74,6 @@ and the choice of c = 1.5 over 1.25, which is narrow and turns on the rule's tie
 
 ## Owed
 
-- peeking's `wi_models.R` moves from `overlap::overlapEst()` to `pk_fit_overlap()`: an issue in peeking, drafted and shown, once this is merged. Done: NewGraphEnvironment/peeking#50, filed 2026-11-23.
+- the first-user repo's `wi_models.R` moves from `overlap::overlapEst()` to `pk_fit_overlap()`: an issue in the first-user repo, drafted and shown, once this is merged. Done: the first-user repo's issue 50, filed 2026-11-23.
 
 Closed by: PR #57, merged 2026-11-23 at `713ab9b`

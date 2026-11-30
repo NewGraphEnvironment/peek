@@ -33,4 +33,4 @@ Real. Fixed: section 2 compares status only on passes both sides hold (the other
 in section 1), and section 3's count comparison is NA-safe. Shown red on planted copies of the
 inputs: an Elk River catch made unknown on one side ends the run with "1 catch rows that differ
 on a pass both hold"; a pass renamed so only the reader holds it ends it with "1 passes only in
-the reader" and "1 passes only in peeking, still in the group". Not inside round 1's fix.
+the reader" and "1 passes only in the first-user repo, still in the group". Not inside round 1's fix.

@@ -1,8 +1,8 @@
 # Task: Read Wildlife Insights bundles into detection records, with their checks (#25)
 
-peeking reads a Wildlife Insights bundle with `wi_bundle_read.R` (329 lines), checks it with `wi_checks.R` (443 lines, about 30 checks), applies hand corrections from `wi_fixes.csv`, and builds its sampling units in `wi_course_tables.R`. None of it is a tested function in peek, and its output is the four tables the course's chapter reads, not the detection-record table (#2, `research/records.md`).
+The first-user repo reads a Wildlife Insights bundle with `wi_bundle_read.R` (329 lines), checks it with `wi_checks.R` (443 lines, about 30 checks), applies hand corrections from `wi_fixes.csv`, and builds its sampling units in `wi_course_tables.R`. None of it is a tested function in peek, and its output is the four tables the course's chapter reads, not the detection-record table (#2, `research/records.md`).
 
-A reader in the `records` family takes a bundle's directory and returns the detection-record table, with the checks that need no network. It is the first reader on #8's bar ("each reader checked against the real tables"). The bundles are on m4.
+A reader in the `records` family takes a bundle's directory and returns the detection-record table, with the checks that need no network. It is the first reader on #8's bar ("each reader checked against the real tables"). The bundles are on the M4 Max.
 
 ## Decided at the gate
 
@@ -16,7 +16,7 @@ Owner, 2026-11-25, at this gate (asked with the measurements in `findings.md`):
 
 Mechanism, decided here (promoted class; the owner can overturn any at the review):
 
-4. **Split image files** (gate question 1) are read as peeking reads them: `images.csv`, or `images_0.csv` ... with one shared header, no gap in the numbers, and never both forms. They are read with base `utils::read.csv`, so no `readr` goes in Imports. On m4 one 500,000-row SIMDeer file reads in 3.0 s with `read.csv` against 1.4 s with readr 2.2.0, about 16 s against 8 s for the 2.6 million rows.
+4. **Split image files** (gate question 1) are read as the first-user repo reads them: `images.csv`, or `images_0.csv` ... with one shared header, no gap in the numbers, and never both forms. They are read with base `utils::read.csv`, so no `readr` goes in Imports. On the M4 Max one 500,000-row SIMDeer file reads in 3.0 s with `read.csv` against 1.4 s with readr 2.2.0, about 16 s against 8 s for the 2.6 million rows.
 5. **What stops the read** (gate question 5): only what would make the returned table wrong. That is:
    - a missing file, or a broken split;
    - a missing column that the mapping reads;
@@ -29,7 +29,7 @@ Mechanism, decided here (promoted class; the owner can overturn any at the revie
 
    Plan review (2026-11-25): a label with no class that the reader has not seen is a `found` row (`read_labels_new`), not a stop. It enters the table under its own name, as Vehicle does, so the table is not wrong. Also stops: a deployment ending before it starts, and a nameless deployment whose id is another deployment's place name. A fix naming an unknown deployment stops, and so does a drop with a from or a to.
 
-   Everything else is a row of a checks table with columns `id`, `group`, `check`, `value`, `verdict` (`pass`, `found` or `info`) and `n`. That includes peeking's three `stop` verdicts (one point per place, two names on one point, deployments that overlap at a place), which become `found`.
+   Everything else is a row of a checks table with columns `id`, `group`, `check`, `value`, `verdict` (`pass`, `found` or `info`) and `n`. That includes the first-user repo's three `stop` verdicts (one point per place, two names on one point, deployments that overlap at a place), which become `found`.
 6. **Checks left to the caller:** inside the country's outline, and inside a protected area. Both need sf and a boundary file. Spacing and close pairs use a haversine distance in base R.
 7. **The name and the return value.** Corrected before the baseline: #26 merged during the gate with `pk_records_fdis()`, which returns the table itself. The gate's draft had `pk_records_read_wi()` returning a list. So the reader is `pk_records_wi(dir, survey, fixes = NULL)`. It returns the detection-record table, which passes `pk_records_check()`, with two attributes:
    - `checks`;
@@ -40,7 +40,7 @@ Mechanism, decided here (promoted class; the owner can overturn any at the revie
    `fixes` is a data frame or a CSV path with columns `deployment_id`, `field`, `from`, `to` and `reason`, holding the bundle's own rows. Its fields are `start_date`, `end_date`, `placename`, `longitude`, `latitude`, `feature_type` and `drop`. `accept` rows are skipped and counted.
 8. **Taxon:** genus and species where both are given, otherwise the label (`common_name`). Every image that is not blank is a detection, Setup_Pickup, Human and Vehicle included. Plan review: decision 2's image is keyed by its `image_id`, else its `filename`, else its own row, since the bundles leave many ids empty. A count no row gives is left out of the sum and the max, and is `NA` where no row gives one. A row with no timestamp, and an image whose deployment is not in `deployments.csv`, are dropped and counted.
 9. **The example bundle is simulated** (`data-raw/wi_example.R` writes `inst/extdata/wi_example/`). The real bundles are read only in Phase 5, and nothing from them ships.
-10. **The known and required columns, and the label types,** are internal constants in `R/records-wi.R`, measured from the four held bundles. Peeking's `wi_columns.csv` carries course references.
+10. **The known and required columns, and the label types,** are internal constants in `R/records-wi.R`, measured from the four held bundles. The first-user repo's `wi_columns.csv` carries course references.
 11. **`R/pk_records_wi.R` and `R/records-wi.R` go in `records_readers`** (`R/records-columns.R`), outside every model's digest, as #26 set up. No recovery bundle is rebuilt.
 
 ## Phase 1: Tests and the example bundle
@@ -53,7 +53,7 @@ Mechanism, decided here (promoted class; the owner can overturn any at the revie
   - an orphan image, and an image with no timestamp;
   - a deployment with only blanks, and a deployment with no images.
 - [x] `tests/testthat/helper-wi.R`: writes a bundle to a tempdir from data frames, split image files included.
-- [x] `tests/testthat/test-pk_records_wi.R`: the applicable assertions of peeking's `wi_bundle_read_test.R` and `wi_checks_test.R` (about 71 between them; not ported: the course-data is_blank test, the sf country and protected-area checks, and the course tables), plus a timestamp on a deployment's first and last second, one test per decision above, and empty input (a bundle with no images; an image table with only blanks). Run red.
+- [x] `tests/testthat/test-pk_records_wi.R`: the applicable assertions of the first-user repo's `wi_bundle_read_test.R` and `wi_checks_test.R` (about 71 between them; not ported: the course-data is_blank test, the sf country and protected-area checks, and the course tables), plus a timestamp on a deployment's first and last second, one test per decision above, and empty input (a bundle with no images; an image table with only blanks). Run red.
 
 ## Phase 2: The reader
 - [x] `R/records-wi.R`:
@@ -64,7 +64,7 @@ Mechanism, decided here (promoted class; the owner can overturn any at the revie
   - apply them, with `from` checked against the bundle's text, then the drops.
 
 ## Phase 3: The checks
-- [x] One table in groups: structure, coordinates, time, effort, equipment and identifications. Peeking's checks are ported without sf or the network, with decision 5's verdicts, and with the counts of what the mapping dropped.
+- [x] One table in groups: structure, coordinates, time, effort, equipment and identifications. The first-user repo's checks are ported without sf or the network, with decision 5's verdicts, and with the counts of what the mapping dropped.
 
 ## Phase 4: The mapping to the detection-record table
 - [x] `R/pk_records_wi.R` maps the bundle to the table:
@@ -77,7 +77,7 @@ Mechanism, decided here (promoted class; the owner can overturn any at the revie
 - [x] `pk_records_check()` passes on the example bundle (the real bundles: Phase 5, by the plan review).
 - [x] `research/records.md`, Wildlife Insights section: the midnight rule, the merge rule, the drops and the taxon fallback, with the measurements.
 
-## Phase 5: Compare against the current tables (on m4)
+## Phase 5: Compare against the current tables (on the M4 Max)
 - [x] `pk_records_check()` passes on both real bundles through the reader.
 - [x] `data-raw/records_wi_compare.R`, its inputs given as environment variables, as `records_fdis_compare.R` takes them:
   - it compares the reader's output for Volcán Barva and SIMDeer BC with the tables the owner uses now;

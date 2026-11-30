@@ -1,19 +1,19 @@
 # Task: Activity overlap that shows it recovers the truth (#13)
 
-peeking uses `overlap::overlapEst()` and `activity::fitact()` (`wi_models.R`). The estimator is a kernel density on a circle and an integral, small enough to hold and test ourselves, and nothing shows it recovers a known overlap at 25 to 200 detections.
+The first-user repo uses `overlap::overlapEst()` and `activity::fitact()` (`wi_models.R`). The estimator is a kernel density on a circle and an integral, small enough to hold and test ourselves, and nothing shows it recovers a known overlap at 25 to 200 detections.
 
 ## Context
 
 peek has three models (occupancy #3, multi-scale #11, removal #12). This issue adds the fourth
 and the first with no likelihood: how much two species' daily activity overlaps, from a von
 Mises kernel density on the circle and the overlap coefficient, with a bootstrap interval.
-peeking gets this today from `overlap::overlapEst()` and `activity::fitact()`, one last
+The first-user repo gets this today from `overlap::overlapEst()` and `activity::fitact()`, one last
 published in January 2024 and one unmaintained (`research/dependencies.md`), and nothing shows
 either recovers a known overlap at 25 to 200 detections. Both become test oracles.
 
 The issue body carries the plan and decisions 1 to 5. The phases below are that plan, checked
 against `origin/main` `14855f3`. The issue has no comments. It waited on #3, which is merged.
-The work runs in the worktree `peek-23` on m1, on branch
+The work runs in the worktree `peek-23` on the M1 Max, on branch
 `13-activity-overlap-that-shows-it-recovers`; the long runs are made on the M4 Max, which the
 three bundles name.
 
@@ -32,7 +32,7 @@ What the code lacks for a model with no likelihood (read 2026-11-22):
   gets no boundary row, and `predict()` has nothing to predict. Nothing changes there.
 - `new_pk_fit()` takes `loglik`, `aic`, `vcov` and `coefficients`: overlap passes `NA`, `NA`,
   `NULL` and a table with no rows.
-- overlap is not installed on m1 (activity 1.3.4 is). m4 has overlap, activity and suntools.
+- overlap is not installed on the M1 Max (activity 1.3.4 is). The M4 Max has overlap, activity and suntools.
 
 ## Decided at the gate
 
@@ -84,10 +84,10 @@ Proposed here, settled by this plan's approval:
     for the rule, the two counts the issue names.
 14. **The review against the two books is a follow-up issue**, as #39 and #52 are. The
     alignment check's `models` stays as it is; the check still runs before the long runs.
-15. **Machine change on m1:** overlap 0.3.9 and its one missing dependency, suntools 1.1.0,
+15. **Machine change on the M1 Max:** overlap 0.3.9 and its one missing dependency, suntools 1.1.0,
     from CRAN binaries (`pak::pak("overlap")`), into the user library
     (`~/Library/R/arm64/4.5/library`). It replaces nothing; overlap's binary is 0.4 MB. Undo:
-    `remove.packages(c("overlap", "suntools"))`. m4 already has both. overlap and activity go
+    `remove.packages(c("overlap", "suntools"))`. The M4 Max already has both. overlap and activity go
     in `Suggests`.
 
 By the owner on 2026-11-22, by question, after Phase 1's reading and prototype (`findings.md`):
@@ -131,7 +131,7 @@ over the three designs 0.931, against 0.891 and 0.812 for the other two).
   from 0.4 to 0.8; one or two peaks, none above a concentration of 5. The designs are fixed
   again once c and the floor are known, before any recovery run of the package's code, and
   written into this file then.
-- The run is made again on m4 with the final code (Phase 7). If c or the floor comes out
+- The run is made again on the M4 Max with the final code (Phase 7). If c or the floor comes out
   otherwise there, it goes to the owner.
 
 ## What the smoothing run chose (2026-11-22, `data-raw/logs/overlap_smoothing/20261122_i13_*`)
@@ -214,7 +214,7 @@ goes to the owner with its numbers; no limit moves.
 - [x] Write decisions 6 to 15 and the designs table into #13's body (`## Decisions`), and take the `pk_history_build()` sentence out of decision 2 with a pointer to the new issue. (Done once the smoothing run and the interval were settled, 2026-11-22, so the body states what was decided and not what was proposed; its numbering there runs 6 to 15.)
 - [x] Show the draft of the split issue (below), file it, attach it to the detection umbrella (#9). (Filed as #55 by the owner's answer, 2026-11-22.)
 - [x] Spawn the Plan review in the background (`planning/active/review-13.md`); fold in each finding once verified. (Returned 2026-11-22: two blockers, both confirmed. `pk_diag_boundary()` stops on a fit with no design, so Phase 4 changes it and now runs before the fit wrapper; the first design's truth was outside the rule and its peaks moved. The rest are folded into Phases 4, 6, 7 and 10; each verdict is in the review file.)
-- [x] Machine change (decision 15) on m1; add overlap and activity to `Suggests`.
+- [x] Machine change (decision 15) on the M1 Max; add overlap and activity to `Suggests`.
 - [x] Read Ridout and Linkie (2009) in full, and the paper it takes its bandwidth from, from the Zotero copies or the `statistics` store; resolve each DOI. Write the estimators, the small and large rule, the bandwidth and the floor (decision 13), each with its source, into `findings.md` and #13's body. Commit before any fit.
 - [x] (Measured 2026-11-22: the percentile interval is kept by decision 10's rule; the mean misses 0.02 on two of the three standard designs, and the paper gives no count for small against large, so both are before the owner. `findings.md`.) Prototype in the scratchpad, results in `findings.md`: the density against `activity::fitact()` and the coefficient against `overlap::overlapEst()` on simulated times; the time a fit takes with the pairwise angles reused; bias and coverage of the three intervals on the standard designs (decision 10); coverage at 200 against 999 resamples on one design. Apply decision 10's rule, or put the numbers to the owner.
 
@@ -225,7 +225,7 @@ goes to the owner with its numbers; no limit moves.
 
 ## Phase 3: The fit
 
-- [x] `data-raw/overlap_smoothing.R` by the rule above, run on m1 once the estimator's core exists and before any design is fixed; its log committed; c and the floor written into this file and #13's body; a test holds its bundle to the code by the digest, as the samples bundle is held.
+- [x] `data-raw/overlap_smoothing.R` by the rule above, run on the M1 Max once the estimator's core exists and before any design is fixed; its log committed; c and the floor written into this file and #13's body; a test holds its bundle to the code by the digest, as the samples bundle is held.
 - [x] `tests/testthat/test-pk_fit_overlap.R`, red first: the density by hand on three times; it integrates to 1 and wraps at midnight; the coefficient by hand; the small and large rule switches at the paper's count, on the smaller sample; the `estimates` row, `se` and the interval kept by decision 10; `nboot = 0`; the level; `fit$fitted`, `fit$n` (detections of each, resamples), `loglik` and `aic` `NA`; same seed, same interval; refusals (times outside 0 to 2π, a missing time, fewer than two detections, hours passed as radians where that can be told).
 - [x] Oracles in the same file, each under `skip_if_not_installed()` only: the density against `activity::fitact()` at the same bandwidth, the bandwidth against `activity::bwcalc()`, the coefficient against `overlap::overlapEst()` for each estimator; tolerances stated from Phase 1's measurement, with the reason for any difference.
 - [x] `R/pk_fit_overlap.R`: `overlap_data()`, `overlap_core()` (bandwidth, densities, coefficient, with the angles between detections computed once and reused by every resample), the bootstrap, and `pk_fit_overlap()` ending in `fit_checked()`. Backend peek. Roxygen in the order of removal's: what it estimates, the interval, the diagnostics, that it is an estimator judged by how it behaves over repeated surveys and not a model checked against the data.
@@ -252,24 +252,24 @@ goes to the owner with its numbers; no limit moves.
 - [x] `R/recovery-overlap.R`: `recovery_rule_overlap`, `recovery_in_rule_overlap()`, the six designs from their `facts` at 200 resamples; `recovery_sources$overlap` in `R/recovery.R`.
 - [x] `tests/testthat/test-recovery-overlap.R`: the designs are the ones fixed here; each standard design meets the rule and each hard one breaks it; 1,000 seeded surveys a design, standard ones held to the bar with no error; each hard case asserts what its first run measures, with its margin. `test-recovery-bundle.R` holds four bundles.
 - [x] Overlap's rows in `data-raw/recovery_mutate.R` (75 rows; the 70 that name no bundle test run by id at `039a4a6` and `b0b9941`: every one noticed. Three of overlap's tests were turned red by none: two that the same seed gives the same result, and one that a fit with no resamples has no interval, which got a row.) (the sampler, the true overlap, the kernel, the wrap at midnight, the bandwidth, each estimator, the rule's switch, each interval end, the resample, the convergence reason, each sample-check row, the designs), run by id before the long runs.
-- [x] From the review: a `data-raw/` script with a log and a bundle produces the interval's coverage numbers (`data-raw/overlap_interval.R`; the script's no-table branch shown both ways in a clone; the live file takes 712 s, recorded above; the live seed is 20261123.) and the 200-against-999 comparison the research section and the article quote; `data-raw/recovery_run.R overlap` run at 20 surveys in a throwaway clone, so a mistake in its no-table branch shows in minutes; the recovery test file under ten minutes on m1, or the question returns to the owner; the live test's seed is not the logged run's. Rows naming `recovery-bundle` run after the logged run, which makes the bundle they need.
+- [x] From the review: a `data-raw/` script with a log and a bundle produces the interval's coverage numbers (`data-raw/overlap_interval.R`; the script's no-table branch shown both ways in a clone; the live file takes 712 s, recorded above; the live seed is 20261123.) and the 200-against-999 comparison the research section and the article quote; `data-raw/recovery_run.R overlap` run at 20 surveys in a throwaway clone, so a mistake in its no-table branch shows in minutes; the recovery test file under ten minutes on the M1 Max, or the question returns to the owner; the live test's seed is not the logged run's. Rows naming `recovery-bundle` run after the logged run, which makes the bundle they need.
 - [x] `/code-check branch` and its fixes; `lintr` per file against `origin/main`; (Rounds 1 to 4 fixed; round 5 re-verdicts the enumeration's 21 rows. lintr: no lint in overlap's files but lintr's reading of the installed package; `check_pkgdown()` and `devtools::check()` without tests clean; the alignment check passes; `origin/main` had not moved.) `devtools::check()`; `data-raw/bayesian_alignment_check.R`; `git merge origin/main` if it moved.
 
-(Phase 6 as landed so far: nine designs, not six, by decision 19; the live file takes 712 s on m1, over the ten minutes the review's fold-in set, with the fit at about 0.08 s for 200 resamples at 400 detections. Kept at nine designs: the three below the floor are the counts the issue asks about. The fast tests of the designs and the rules are in `test-recovery-overlap-designs.R`, so only two mutation rows pay for the live file.)
+(Phase 6 as landed so far: nine designs, not six, by decision 19; the live file takes 712 s on the M1 Max, over the ten minutes the review's fold-in set, with the fit at about 0.08 s for 200 resamples at 400 detections. Kept at nine designs: the three below the floor are the counts the issue asks about. The fast tests of the designs and the rules are in `test-recovery-overlap-designs.R`, so only two mutation rows pay for the live file.)
 
-## Phase 7: The logged runs (on m4)
+## Phase 7: The logged runs (on the M4 Max)
 
-- [x] Commit and push. On m4, in a fresh clone each under `/tmp`, (Seven clones at `413bfde`, started 2026-11-22T19:56Z, the last done at 20:35Z; 52 files' checksums equal at both ends. The six recovery CSVs gained overlap's rows and lost none: occupancy's, multi-scale's and removal's rows are identical in every column, and the samples bundle's table is identical.) under `caffeinate -i`, from a copy of the script: `recovery_run.R` for occupancy, multiscale and removal, and `multiscale_samples.R`, side by side. Their rows in `research/recovery*.csv` come back identical in every column they had, or the difference is `split`'s and is read against #35.
-- [x] `Rscript data-raw/recovery_run.R overlap` on m4: (Every standard design meets the bar: coverage 0.9245, 0.9395, 0.9095, 0.9145. The smoothing and interval runs made again there chose the same, and wrote the same CSVs byte for byte as the runs on m1.) 2,000 surveys a design, refusing on a standard design that misses the bar; `inst/vignette-data/recovery_overlap.rds`. Logs under `data-raw/logs/recovery_run/` with the `i13` segment; `recovery_run-merge.R` puts each clone's rows into `research/`; checksums equal at both ends.
+- [x] Commit and push. On the M4 Max, in a fresh clone each under `/tmp`, (Seven clones at `413bfde`, started 2026-11-22T19:56Z, the last done at 20:35Z; 52 files' checksums equal at both ends. The six recovery CSVs gained overlap's rows and lost none: occupancy's, multi-scale's and removal's rows are identical in every column, and the samples bundle's table is identical.) under `caffeinate -i`, from a copy of the script: `recovery_run.R` for occupancy, multiscale and removal, and `multiscale_samples.R`, side by side. Their rows in `research/recovery*.csv` come back identical in every column they had, or the difference is `split`'s and is read against #35.
+- [x] `Rscript data-raw/recovery_run.R overlap` on the M4 Max: (Every standard design meets the bar: coverage 0.9245, 0.9395, 0.9095, 0.9145. The smoothing and interval runs made again there chose the same, and wrote the same CSVs byte for byte as the runs on the M1 Max.) 2,000 surveys a design, refusing on a standard design that misses the bar; `inst/vignette-data/recovery_overlap.rds`. Logs under `data-raw/logs/recovery_run/` with the `i13` segment; `recovery_run-merge.R` puts each clone's rows into `research/`; checksums equal at both ends.
 - [x] `data-raw/recovery_tables.R` and `research/recovery.md`: the overlap section (The mutation paragraph waits for Phase 8.) (machine table, inside the range, outside it, a truth of 1, the interval and how it was chosen, the oracles and their tolerances), each verdict with its margin in Monte Carlo standard errors. `research/dependencies.md`: overlap's verdict is no longer provisional.
 
 ## Phase 8: Each guard shown red
 
-- [x] (466 of 466 noticed at `910b471`, 4 h 7 min; 374 of 387 tests red, and each of the 13 left has its reason in the research file.) The full mutation table on m4 after the bundles are committed, logged. Every row noticed; each test no row turned red gets a reason in `research/recovery.md` or a row.
+- [x] (466 of 466 noticed at `910b471`, 4 h 7 min; 374 of 387 tests red, and each of the 13 left has its reason in the research file.) The full mutation table on the M4 Max after the bundles are committed, logged. Every row noticed; each test no row turned red gets a reason in `research/recovery.md` or a row.
 
 ## Phase 9: The article
 
-- [x] `vignettes/overlap.Rmd`, started from `removal.Rmd` (Drafted before the logged run, against a preview of it made in a scratch clone on m1 at 2,000 surveys of the logged run's seed, where every standard design meets the bar: coverage 0.9095 to 0.9395. Its numbers are re-read after the run on m4.) in the shape `CLAUDE.md` sets: the answer first; figure 1 with each simulated survey as a row on a 0 to 100% axis; what it estimates; one survey as bars of detections by hour for the two species; the fitted densities against the true ones, the overlap shaded; how close it comes; where it breaks (few detections, sharp peaks, a truth of 100%). It says once, in plain words, that this is an estimator judged over repeated surveys with no model behind it to check against the data, and cites the page. Every number from the bundle or the fit under a `stopifnot()`. Title in the "what you get from what you collected" form, with a `description:`. Simulated data only.
+- [x] `vignettes/overlap.Rmd`, started from `removal.Rmd` (Drafted before the logged run, against a preview of it made in a scratch clone on the M1 Max at 2,000 surveys of the logged run's seed, where every standard design meets the bar: coverage 0.9095 to 0.9395. Its numbers are re-read after the run on the M4 Max.) in the shape `CLAUDE.md` sets: the answer first; figure 1 with each simulated survey as a row on a 0 to 100% axis; what it estimates; one survey as bars of detections by hour for the two species; the fitted densities against the true ones, the overlap shaded; how close it comes; where it breaks (few detections, sharp peaks, a truth of 100%). It says once, in plain words, that this is an estimator judged over repeated surveys with no model behind it to check against the data, and cites the page. Every number from the bundle or the fit under a `stopifnot()`. Title in the "what you get from what you collected" form, with a `description:`. Simulated data only.
 - [x] `data-raw/vignette_bib.R` writes `vignettes/overlap.bib`, each DOI resolved first. (Built by pkgdown against an install of the branch in a scratch library and read at 500 px; the rendered page sent to the owner 2026-11-22.) Install the branch into a scratch library, build the site, read the page at phone width, and send it for review before the pull request.
 
 ## Phase 10: To the pull request
@@ -301,7 +301,7 @@ Decisions 1 to 5 of #13 apply. Relates to #13, #9, #25, #28.
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] peeking's `wi_models.R` moves from `overlap::overlapEst()` to `pk_fit_overlap()`: an issue in peeking, drafted and shown, once this is merged.
+- [ ] the first-user repo's `wi_models.R` moves from `overlap::overlapEst()` to `pk_fit_overlap()`: an issue in the first-user repo, drafted and shown, once this is merged.
 
 ## The code review (`/code-check branch`, 2026-11-22)
 
@@ -325,7 +325,7 @@ How each change is proved:
 
 - **The estimator:** by hand on three times; against `activity::fitact()` and `overlap::overlapEst()` to stated tolerances; each planted wrong term turns a test red.
 - **It recovers:** 1,000 surveys a design live and 2,000 logged, standard designs held to the bar (mean within 0.02, coverage at least 0.90); the logged run refuses otherwise. A truth of 1 is asserted as measured.
-- **The other three models did not move:** their logged runs re-run on m4, their CSV rows compared.
+- **The other three models did not move:** their logged runs re-run on the M4 Max, their CSV rows compared.
 - **Every test is shown red:** the mutation table ends by listing the tests no row turned red.
 - **The article:** built under pkgdown against the installed branch, every quoted number under a `stopifnot()`, the built page read at its published width.
 - **The package:** `devtools::check()`, `pkgdown::check_pkgdown()`, lintr per file against `origin/main`.
@@ -338,6 +338,6 @@ by Opus 5.5, but they were different problems, so the three plan errors #12 reco
 comparison. The reason is where the cost falls. Phase 1 (the paper turned into an estimator),
 Phases 3 and 4 (a difference from an oracle judged as bug or definition, and shared files
 three bundles depend on) have no mechanical guard, and a wrong assumption found after Phase 7
-costs the logged runs and the mutation table again, four to five hours on m4. Phases 7 to 10
+costs the logged runs and the mutation table again, four to five hours on the M4 Max. Phases 7 to 10
 are waiting on runs and written procedure, which Opus does adequately; to split it that way,
 reject with `park review` now and not partway.

@@ -10,7 +10,7 @@ Four things #12 measured that the review should read (`research/recovery.md`, "R
 - **Every fit counts.** At two passes and p 0.2, 0.130 of fits have a catch that did not fall, put abundance without bound and are flagged; their mean dominates the design's bias (`bar_among_the_rest`).
 
 Branch `52-read-removal-against-statistical-rethink`, from `origin/main` at `2858c0e`. One pull
-request. Runs on m1, which has both PDFs under `~/Zotero/storage` and cred 0.8.0.
+request. Runs on the M1 Max, which has both PDFs under `~/Zotero/storage` and cred 0.8.0.
 
 #18 read peek's pattern against the two books on occupancy, and #69 gave each model a research
 file of its own, held by `data-raw/bayesian_alignment_check.R`. Multi-scale occupancy has its

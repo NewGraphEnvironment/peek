@@ -60,4 +60,4 @@ Nothing else found. In particular:
 - `return(invisible())` inside the bundle test's `test_that()` ends the block cleanly (checked).
 - `FSA` is declared in Suggests and its test is guarded by `skip_if_not_installed()`.
 
-/Users/airvine/Projects/repo/peek-23/planning/active/review-round2.md
+../peek-23/planning/active/review-round2.md

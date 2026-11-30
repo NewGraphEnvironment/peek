@@ -42,4 +42,4 @@ cells at 0.5 with three samples taken from the grid line, and the duplicate guar
   holds the final collect and check, and replace the log with that output.
   - **Rule:** code-check.md "Written data outlives the fix"
 
-/Users/airvine/Projects/repo/peek-23/planning/active/review-round2.md
+../peek-23/planning/active/review-round2.md

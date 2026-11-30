@@ -30,14 +30,14 @@ subsections), and `research/bayesian_alignment.md`.
   0.974, against the Hessian's 0.942 to 0.966. At low detection it covers far less: on `low_p`,
   occupancy 0.726 to 0.838 against 0.891 to 0.916. It is no better interval, and the Hessian's
   stays the measurement of record. Costs on a shared M4 were 1.2 to 8.3 s a survey per penalty;
-  m1's 20-survey timings before the launch (`covariates` 2.75 s) changed how the run was split.
+  the M1 Max's 20-survey timings before the launch (`covariates` 2.75 s) changed how the run was split.
 - **#33, the sensitivity check** (refit at sd 2.5, move on the probability scale, cut 0.02): by its
   rule it adds signal. Standard designs flag at most 0.008, with margins of 3.8 to 6.4. `small`
   flags 0.225 of the surveys the boundary check passes, off 2.21 times as much, with margins of
   35.6 and 3.0. `rare` is short at 0.027. On the low-detection designs a move does not reliably
   mark a worse fit (ratios 0.74, 0.38, 8.48). Building it is #107.
 - **unmarked 1.5.2's `nonparboot()`** never returns on a fit whose search did not converge, and
-  a time limit cannot stop it. Captured as soul#1360; the script skips such fits.
+  a time limit cannot stop it. Captured as the conventions repo's issue 1360; the script skips such fits.
 - Wrong turns kept in `findings.md` and the round files: the per-design reproduction check first
   moved to "a design's last part", which round 4 showed still waited hours in a bootstrap run.
 

@@ -40,7 +40,7 @@ How the numbers below were got:
   bug and prove the guard fires", its first six paragraphs (4,500 characters). Not their
   evidence, and not the rest of each. The other headings as index lines only.
 - `code-check-r.md`, `code-check-shell.md`, `code-check-spatial.md`: index lines only.
-- The repo's `CLAUDE.md` above the soul marker, and round 7's file in full.
+- The repo's `CLAUDE.md` above the conventions repo's marker, and round 7's file in full.
 
 ## Round 7's findings
 

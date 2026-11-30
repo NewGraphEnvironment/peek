@@ -32,7 +32,7 @@ same eight rows). The bundle was read directly for every number the article prin
 - `code-check-shell.md`, `code-check-spatial.md`: index lines only (no heading names a tool this
   diff uses beyond the `Rscript ... | tee` usage line, which "A wrapper's exit is not the work"
   covers from `code-check.md`).
-- The repo's `CLAUDE.md` above the soul marker ("The pattern every model follows", "One article per
+- The repo's `CLAUDE.md` above the conventions repo's marker ("The pattern every model follows", "One article per
   model").
 
 ## Findings

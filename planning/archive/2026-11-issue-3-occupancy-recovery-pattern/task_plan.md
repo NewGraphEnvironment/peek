@@ -9,7 +9,7 @@ retitled as above in Phase 0, when its other four models move to their own issue
 
 ## Context
 
-peek has no functions. peeking's `wi_models.R`, `goby_occupancy.R` and `pike_occupancy.R` fit
+peek has no functions. The first-user repo's `wi_models.R`, `goby_occupancy.R` and `pike_occupancy.R` fit
 models with standard packages, but nothing shows those fits recover the truth on the designs we
 run, or flags the fits that should not be read. peek#3 as filed covers five models. At the gate
 the owner asked whether that is one piece of work: it is not, so **this issue becomes
@@ -19,14 +19,14 @@ other four models become four issues that each repeat the pattern. The owner rea
 on one model before four more are built on it. The issue has no comments and is not a backlog
 move.
 
-What exploration found (peeking read at `origin/main` `9f3efd3`, all seven model scripts in full):
+What exploration found (the first-user repo read at `origin/main` `9f3efd3`, all seven model scripts in full):
 
 - **`goccu()` cannot fit the eDNA design we run.** `goby_occupancy.R` has 23 samples a site;
-  `goccu()` enumerates 2^T patterns and held 6.2 GB after five minutes with no result. peeking
+  `goccu()` enumerates 2^T patterns and held 6.2 GB after five minutes with no result. The first-user repo
   already fits with its own product-form likelihood (`gocc_fit()`), which matches `goccu()` to
   1e-10 at T = 8 (`goccu_check.R`). So the provisional "wrap `goccu()`" is replaced by a
   measurement that already exists (carried into the multi-scale issue).
-- peeking's fits all use the same pieces peek needs once: a Wald interval on the logit scale
+- the first-user repo's fits all use the same pieces peek needs once: a Wald interval on the logit scale
   (`ci()`, written three times), a finite-standard-error stop (`fit_row()`), a convergence stop.
 - **The statistics store holds none of this literature.** knowledge#216 (open, public) is the
   issue that adds it; the store has four general texts today.
@@ -82,7 +82,7 @@ Mine, not asked (mechanism or convention):
 - The recovery tests run live and are `skip_on_cran()`; they run in CI, where `NOT_CRAN` is set.
 - Each model's designs, tests and article are its own files, so the four later issues do not
   edit one another's.
-- Nothing from peeking's comments that names the camera-trap course is carried into peek, and no
+- Nothing from the first-user repo's comments that names the course it learned from is carried into peek, and no
   upstream item is named in a commit message.
 
 Declined here, with the reason:
@@ -152,7 +152,7 @@ of this package's code existed**. The designs and what each must show are fixed 
 
 **What "inside the range we run" means, as a rule and not a list:** at least 60 sites, psi
 between 0.3 and 0.7, and a probability of at least 0.8 that the visits made detect the species
-at a site that holds it (`1 - prod(1 - p)`, MacKenzie & Royle 2005). peeking's fits are of its
+at a site that holds it (`1 - prod(1 - p)`, MacKenzie & Royle 2005). The first-user repo's fits are of its
 focal species, the four detected in the most site-years (`wi_models.R`), which is what this
 describes. Anything outside the rule is a hard case.
 
@@ -191,7 +191,7 @@ fits with no failed check.
     fits the goodness-of-fit check rejects is measured, not assumed;
   - `falling_p`: 150 x 3, psi 0.7, p 0.6, 0.4, 0.2. psi from the constant-p fit is biased
     high; `p ~ pass` meets the bar. This is p that differs by visit, not depletion: it has no
-    abundance and no dependence between passes, so peeking#6's question stays with #12.
+    abundance and no dependence between passes, so the first-user repo's issue 6's question stays with #12.
 - [x] Goodness of fit checked by simulation at small size: it rejects at about its level under
       the model it was fitted with and mostly under strong unmodelled heterogeneity in p.
 - [x] Time the recovery tests with `date -u`; commit.
@@ -235,7 +235,7 @@ suite takes 3 min 32 s (23:28:30 to 23:32:02 UTC), about 3 min of it these tests
 
 ## Phase 5: The occupancy article, and the site
 
-- [x] Read soul's `conventions/writing.md`, `readme.md` and `pkgdown-publishing.md` in full.
+- [x] Read the conventions repo's `conventions/writing.md`, `readme.md` and `pkgdown-publishing.md` in full.
 - [x] `vignettes/occupancy.Rmd` (`bookdown::html_vignette2`), in the order every model's article
       will follow: what the survey is and what the model estimates; one simulated survey fitted
       live, with its estimates and diagnostics; the recovery results for the designs we run;
@@ -346,7 +346,7 @@ peek. **If we never do:** those reports keep a likelihood that lives in one scri
 once.
 
 **Problem.** `unmarked::goccu()` cannot fit our design: it enumerates every on-off pattern across
-samples, and at 23 samples a site it held 6.2 GB with no result. peeking's `gocc_fit()` is a
+samples, and at 23 samples a site it held 6.2 GB with no result. The first-user repo's `gocc_fit()` is a
 product form of the same likelihood, equal to `goccu()` to 1e-10 at 8 samples, with no test of
 whether it recovers the truth.
 
@@ -370,9 +370,9 @@ whether it recovers the truth.
 **If we do it:** abundance and capture probability from multi-pass electrofishing come from an
 estimator shown to recover known values at 2 to 4 passes, and flagged when catches do not
 decline. **If we never do:** pass data keeps going to occupancy models whose independence
-assumption it breaks (peeking#6).
+assumption it breaks (the first-user repo's issue 6).
 
-**Problem.** peeking has no removal code. `FSA::removal()` installs 63 packages for one function,
+**Problem.** the first-user repo has no removal code. `FSA::removal()` installs 63 packages for one function,
 and nothing shows any removal estimator recovers the truth at the pass counts and capture
 probabilities we see.
 
@@ -398,7 +398,7 @@ recover a known overlap, with an interval that covers it, at the detection count
 give. **If we never do:** overlap stays on two packages, one unmaintained and one last published
 in January 2024.
 
-**Problem.** peeking uses `overlap::overlapEst()` and `activity::fitact()`. The estimator is a
+**Problem.** the first-user repo uses `overlap::overlapEst()` and `activity::fitact()`. The estimator is a
 kernel density on a circle and an integral, small enough to hold and test ourselves.
 
 **Plan.**
@@ -422,7 +422,7 @@ kernel density on a circle and an integral, small enough to hold and test oursel
 from a wrapped estimator tested on communities of known size, and flagged where it is only a
 lower bound. **If we never do:** richness rests on a package with 2 test files.
 
-**Problem.** peeking calls `iNEXT::iNEXT()` on incidence frequencies. Nothing shows what it
+**Problem.** the first-user repo calls `iNEXT::iNEXT()` on incidence frequencies. Nothing shows what it
 returns on a community like ours when many species are rare.
 
 **Plan.**

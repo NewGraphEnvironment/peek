@@ -15,7 +15,7 @@ review were split from it at the gate (decision 1). No file under `R/` or `tests
 books, on occupancy only: 53 rows, 27 quotes, 124 page citations, each held by
 `data-raw/bayesian_alignment_check.R`, whose `models` vector is still `"occupancy"`. Four
 models have been built since and none is read. The file is 6,955 prose words against the
-3,000-word line of soul's research check (measured today with `research_check.sh`), and it
+3,000-word line of the conventions repo's research check (measured today with `research_check.sh`), and it
 still carries what was written before those models existed: twelve starting predictions,
 four paragraphs of advice to issues that have since merged, and a "what should change"
 history whose six rows are all settled.
@@ -73,7 +73,7 @@ names), 16 of removal, 14 of overlap and 13 of richness.
 ## Phase 1: consolidate the pattern file (#64)
 
 - [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 69 69-backlog-move-4-the-models-against-the-tw --batch 4`
-      (T from `soul_published_tree`); any line but `FREE`, or a non-zero exit, stops the
+      (T from `<conventions repo>_published_tree`); any line but `FREE`, or a non-zero exit, stops the
       phase and goes under `## Open decisions`
 - [x] Write the rule of decision 3 into `findings.md`, with the before counts: words by
       section, 53 rows, 27 quotes, 124 page citations, 39 pages listed

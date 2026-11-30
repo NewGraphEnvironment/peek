@@ -19,7 +19,7 @@ at 1b7ca60 (Phase 2 landed while it read).
 | G9 | full bootstrap run undefined; ML rows stamped bootstrap; counter from workers | full defined and `not_inverted` returned in 1b7ca60; ML rows now say hessian |
 | G10 | recovery_tables.R refuses new sources | Phase 4 |
 | G11 | recovery.md "Two limits" bullet says raw columns; factor wording | Phase 4 |
-| G12 | upstream stub needs reprex, versions, lines, the sure hang; no fork exists | Phase 4: stub in soul, led by the hang |
+| G12 | upstream stub needs reprex, versions, lines, the sure hang; no fork exists | Phase 4: stub in the conventions repo, led by the hang |
 | G13 | logs README | Phase 4 |
 | A1 | a fit with convergence != 0 hangs nonparboot forever | taken: such a fit is not bootstrapped, its Hessian left NULL and counted |
 | A2 | wall time is the slowest design's | measure a short covariates bootstrap before launch |

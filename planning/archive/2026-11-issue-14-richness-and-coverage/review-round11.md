@@ -1,9 +1,9 @@
 ## Checklist read
 
-- soul `conventions/writing.md` rules named in the brief: "State each claim by the code's definition", "Check that
+- The conventions repo `conventions/writing.md` rules named in the brief: "State each claim by the code's definition", "Check that
   each guard covers the set its sentence names", "A caption names every mark the figure draws" (and "Each section,
   bullet and caption reads alone").
-- soul `conventions/code-check.md`, "## Mechanisms" H3 prose: "A guard that fails toward pass", "A proxy is not the
+- The conventions repo `conventions/code-check.md`, "## Mechanisms" H3 prose: "A guard that fails toward pass", "A proxy is not the
   property", "Restore the bug and prove the guard fires", "One fact derived twice".
 - Evidence read: `git show 824235c 9e1264b -- vignettes/richness.Rmd`; `vignettes/richness.Rmd` at HEAD (setup,
   answer-guards, "What does it estimate?", fig-fit, "Where does it break?", "What was not tried?");

@@ -4,7 +4,7 @@ Reviewed 2026-11-16, 01:15 to 01:35 UTC. Nothing in the checkout was changed. Ev
 made in a detached worktree of HEAD under a temp dir (removed afterwards), with the bundle's
 fingerprint rebuilt there by `peek:::recovery_fingerprint("occupancy")` so that
 `test-recovery-bundle.R` was green before any defect was restored. Probe scripts and their logs
-are in `/private/tmp/claude-501/-Users-airvine-Projects-repo-peek/de366382-ddcf-4999-a413-0e6a1d984911/scratchpad/r2/`
+are in `<scratchpad>/r2/`
 (`set1.log`, `set2.log`, `mut.R`, `probe_mut.R`, `probe_fp.R`, `descr.R`, `described.R`, `edge.R`,
 `linux/arm64.log`).
 

@@ -39,4 +39,4 @@
 
 No bug-severity findings: the measurement code does what research/recovery.md says it does.
 
-/Users/airvine/Projects/repo/peek-23/planning/active/review-round1.md
+../peek-23/planning/active/review-round1.md

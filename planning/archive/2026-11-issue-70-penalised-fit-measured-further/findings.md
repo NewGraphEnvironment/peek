@@ -42,7 +42,7 @@ Owed here, beside #31 and #33:
 | Error | Resolution |
 |-------|------------|
 
-## Phase 1 (2026-11-28, m1)
+## Phase 1 (2026-11-28, the M1 Max)
 
 - **The stand-in dropped `control` since #93.** At HEAD (`c2d014b`),
   `Rscript data-raw/recovery_run-penalised.R 20 hessian 100 covariates` stopped:
@@ -63,7 +63,7 @@ Owed here, beside #31 and #33:
 - The new row `occ-search-penalty-units`, run by id: NOTICED, 6 expectations failed of the one
   test (`recovery_mutate` at `6d27cdc`, 2026-11-28T22:32Z).
 
-## Phase 2 (2026-11-28, m1)
+## Phase 2 (2026-11-28, the M1 Max)
 
 - **Workers give the run one after another.** `30 hessian 100 camera_weeks,small,covariates` serial
   (14 s) and `--workers=3` (9 s) gave logs identical but for seconds; so did
@@ -95,7 +95,7 @@ Owed here, beside #31 and #33:
   sd 0.5: half as strong. The form's intercept is the logit at the covariates' means, BDA3's
   constant term on centred inputs; occuPEN puts sd 2.5 there too, where BDA3 puts 10.
 
-## Bootstrap cost, measured before the launch (2026-11-28T22:52Z, m1, load near 7)
+## Bootstrap cost, measured before the launch (2026-11-28T22:52Z, the M1 Max, load near 7)
 
 `Rscript data-raw/recovery_run-penalised.R 20 bootstrap 100 <design>`, seconds for 20 surveys at
 each penalty (sd 10, 2.5, 1.5): `covariates` 55, 55, 54; `split` 21, 17, 16; `low_p` 15, 13, 14.
@@ -164,7 +164,7 @@ parts asleep 60 s, a hessian run stopped 3 s in. Logs identical to before, seria
 both intervals. Earlier: with `full` forced on, `camera_weeks` at 2,000 surveys passed the
 reproduction check; with both guards bypassed, full runs wrote all three CSVs.
 
-## unmarked's nonparboot() on a fit that did not converge (2026-11-28, m1, unmarked 1.5.2)
+## unmarked's nonparboot() on a fit that did not converge (2026-11-28, the M1 Max, unmarked 1.5.2)
 
 Upstream `biodiverse/unmarked` `main`, `R/nonparboot.R` lines 22-29 (last changed in
 `98abe5e5b3`, 2025-08-25): the retry loop ends only when `ran & conv`, and `conv` is
@@ -177,7 +177,7 @@ does not block this move; the stub is for unmarked's other users.
 
 ## The whole suite, and the launch (2026-11-28)
 
-- `devtools::test()` at `0a4f6a3` on m1 (`NOT_CRAN=true`), 23:16Z to 23:46Z: 545 tests, 4,730
+- `devtools::test()` at `0a4f6a3` on the M1 Max (`NOT_CRAN=true`), 23:16Z to 23:46Z: 545 tests, 4,730
   expectations, 0 failed, 0 errors, 1 skipped. No file under `tests/` or `R/` changed after it.
 - The two logged runs launched on the M4 Max at `8c12f98`, 2026-11-28T23:27Z, by
   `data-raw/runs_launch.sh` from a clone of the pushed branch (`pen` at 4 workers, `penboot` at 14).

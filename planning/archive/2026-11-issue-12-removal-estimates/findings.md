@@ -2,11 +2,11 @@
 
 ## Issue context
 
-**If we do it:** abundance and capture probability from multi-pass electrofishing come from an estimator shown to recover known values at 2 to 4 passes, and flagged when catches do not decline. **If we never do:** pass data keeps going to occupancy models whose independence assumption it breaks (NewGraphEnvironment/peeking#6).
+**If we do it:** abundance and capture probability from multi-pass electrofishing come from an estimator shown to recover known values at 2 to 4 passes, and flagged when catches do not decline. **If we never do:** pass data keeps going to occupancy models whose independence assumption it breaks (the first-user repo's issue 6).
 
 ## Problem
 
-peeking has no removal code. `FSA::removal()` installs 63 packages for one function (`research/dependencies.md`), and nothing shows any removal estimator recovers the truth at the pass counts and capture probabilities we see.
+The first-user repo has no removal code. `FSA::removal()` installs 63 packages for one function (`research/dependencies.md`), and nothing shows any removal estimator recovers the truth at the pass counts and capture probabilities we see.
 
 ## Proposed Solution
 
@@ -73,7 +73,7 @@ Start from `vignettes/multiscale.Rmd` (#11), the newest model article. It carrie
   - **bias** is defined once and is never a column or an axis;
   - a verdict read off one run carries its margin, and says "narrowly" under 2 Monte Carlo standard errors;
   - the title says what you get from what you collected; the front matter carries a one-line `description:`; no `articles:` block in `_pkgdown.yml`.
-- **soul's `writing.md`** (landed 2026-11-21, reaching peek through the `CLAUDE.md` sync):
+- **The conventions repo's `writing.md`** (landed 2026-11-21, reaching peek through the `CLAUDE.md` sync):
   - a number says what it is of, in the sentence that carries it;
   - each section, bullet and caption reads alone;
   - say what a statistic tells before how it is computed;
@@ -88,7 +88,7 @@ Methods are cited to the primary literature, each DOI resolved before it is writ
 
 Waits on NewGraphEnvironment/knowledge#223, which rebuilds the `statistics` store so Hedger et al. 2013 joins it: start after it merges. Split from #3 at its plan gate.
 
-Relates to #3, #8, #9, NewGraphEnvironment/peeking#6
+Relates to #3, #8, #9, the first-user repo's issue 6
 
 
 

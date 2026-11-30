@@ -42,12 +42,12 @@ time: the first `red:` line removed (`sim-swap: red only in a: ...`); the first 
 to UNNOTICED; the first row's failed count set to 0; one test removed from the never-red
 list; and `/dev/null` (no rows). Against #13's log: DIFFERENT, 70 rows only in a.
 
-## Phase 2, first attempt: m1 too loaded, and the interrupt guard shown (2026-11-24)
+## Phase 2, first attempt: the M1 Max too loaded, and the interrupt guard shown (2026-11-24)
 
 Nine rows by id (`sim-swap interval-90 state-gradient-psi-only ms-gof-no-zero ovl-sim-lengths
 point-held-to-coverage effort-period-unsorted ovl-series-half ms-stop-rule`), three runs at
 once from 17:33Z: the new script at `--workers=1` and `--workers=3`, and `main`'s script.
-Each no-mutation run took 35 min (214 tests, 0 failed, 1 skipped as expected). m1's load
+Each no-mutation run took 35 min (214 tests, 0 failed, 1 skipped as expected). The M1 Max's load
 average was 37 on 10 cores (another session's four `build.R` jobs), and the test processes
 got 6 to 11% of a core, so the overlap and multi-scale rows would have outrun the 3 h cap.
 `main`'s script had finished 3 rows, all NOTICED.
@@ -64,7 +64,7 @@ TERM and its worktree removed by hand.
 
 Twelve rows (`state-inputs-no-psi rich-range-margin visit-flatten ms-lik-theta-order
 rich-fit-nan rec-repeat rich-rule-floor ms-lik-hit sim-absent ovl-design-fit-resamples
-rich-design-fit-level bar-count-in-units`) at `8402612`, three runs at once on m1 from 18:32Z:
+rich-design-fit-level bar-count-in-units`) at `8402612`, three runs at once on the M1 Max from 18:32Z:
 the new script at `--workers=1` and `--workers=3`, and `main`'s script. Each: 191 tests with
 no mutation, 0 failed, 1 skipped as expected; 12 of 12 noticed; 52 of 191 tests turned red,
 139 under none. `data-raw/recovery_mutate-compare.R` on each pair (w1 and serial, w3 and
@@ -97,11 +97,11 @@ rows ran one after another.
 
 ## Phase 4: the side-by-side run on the M4 Max (2026-11-24)
 
-At `06c5ff5`, in a fresh clone (`/tmp/peek-63-table.XEiuRQ` on m4), `--workers` at its default
+At `06c5ff5`, in a fresh clone (`/tmp/peek-63-table.XEiuRQ` on the M4 Max), `--workers` at its default
 4, of 16 cores (12 performance, 4 efficiency). Started 19:22:57Z, finished 21:33:24Z: 130.5 min,
 exit 0. No mutation: 436 tests, 0 failed, 1 skipped as expected, 18.0 min. Rows: 112.4 min.
 537 of 537 noticed; 422 of 436 tests turned red, 14 under none. Log copied back, md5
-`43bd100eeb104d46ff10a9608f6600a8` at both ends. Another session ran short R jobs on m4 meanwhile;
+`43bd100eeb104d46ff10a9608f6600a8` at both ends. Another session ran short R jobs on the M4 Max meanwhile;
 the load average stayed 7 to 9 with this run's four test processes at about 95% each.
 
 Rows ran slower side by side than alone. Against #14's serial run (`115ab9c`, a few rows
@@ -147,7 +147,7 @@ now stated as measured, with what it does not separate. (3) `main` had moved: #6
 two rows (`keys-first`, `refs-entry`; 539 rows), four tests and a paragraph to richness's "Each
 guard shown red". Merged at `38da9ef`: `research/public.md`'s header and `research/recovery.md`'s
 paragraph conflicted and were joined, ours first, saying the run came before #67's rows. `main`'s
-changes under `R/` are comments only. The two rows run by id at `38da9ef` on m1: both noticed,
+changes under `R/` are comments only. The two rows run by id at `38da9ef` on the M1 Max: both noticed,
 three of the four references tests red, the fourth the `.bib` test #67 gave its reason for
 (`20261125_i63_recovery_mutate_references.txt`). The guard row names it, and its "waits on"
 cell now says any change that adds rows is run by id and the whole table again before the flip.
@@ -158,4 +158,4 @@ cell now says any change that adds rows is run by id and the whole table again b
 | Error | Resolution |
 |-------|------------|
 | The first verdict edit compared SAME | `/usr/bin/sed` is BSD and has no `0,/re/` address, so the "edited" file was byte-identical (`cmp` silent). Edited with `perl` instead; then red. The probe was broken, not the script |
-| A first interrupt probe hit the run before its worktrees existed | On the loaded m1 the run took longer than 25 s to set up; the probe now waits for the worktree and the pid file |
+| A first interrupt probe hit the run before its worktrees existed | On the loaded M1 Max the run took longer than 25 s to set up; the probe now waits for the worktree and the pid file |

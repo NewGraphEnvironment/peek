@@ -10,7 +10,7 @@ Verdicts: folded = the plan changed; declined = probed and wrong; held = already
    titles), the most public and costliest to fix. Folded: Phase 2's GitHub-text checkbox; the
    remedy is Open decision 2.
 2. Blocker: the scan could not be run or reproduced (no source for some kinds; a host name collides with
-   CPU labels; the private-repo list is read live). Folded: kinds named, the CPU-string rule, soul
+   CPU labels; the private-repo list is read live). Folded: kinds named, the CPU-string rule, the conventions repo
    SHA, date and list size recorded, never the names.
 3. Gap: `git log --all` took the shared stash and unpushed branches and missed `refs/pull/*`.
    Folded: fetch the pull refs, scan `--remotes=origin --tags`. Probed: 17 pull refs on origin.
@@ -23,11 +23,11 @@ Verdicts: folded = the plan changed; declined = probed and wrong; held = already
 7. Gap: `/claude-md-init --pre-public` not considered. Folded as Open decision 3.
 8. Gap: dependency visibility incomplete in `research/dependencies.csv`. Folded: "public" means
    CRAN or a public repo, each package checked on CRAN.
-9. Gap: soul is private (probed: PRIVATE), and the plan cited it. Folded: counted as a private
-   repo; the plan's text no longer cites soul issues.
+9. Gap: the conventions repo is private (probed: PRIVATE), and the plan cited it. Folded: counted as a private
+   repo; the plan's text no longer cites the conventions repo issues.
 10. Gap: "in words, not as a link" undefined. Folded: the exact wording is fixed in the plan;
     whether the standing name is accepted is part of Open decision 2.
-11. Gap: `ecosystem.yml` is a PR in soul. Folded: flip step 9.
+11. Gap: `ecosystem.yml` is a PR in the conventions repo. Folded: flip step 9.
 12. Ordering: Zenodo archives public repos' releases, so the DOI follows the flip. Folded, with
     "check before relying on it".
 13. Ordering: counts stale by the flip. Folded: flip step 1 re-runs the scan.

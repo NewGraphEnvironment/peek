@@ -45,7 +45,7 @@ Relates to #9, #68
   FAILED lines), which shows them red. The collect now takes the segment with `substr()` and no
   backslash. The same first run showed the merge script assigns `runs` twice
   (`runs <- runs[there]`); the check reads the assignment whose value is a call to `c()`.
-- `shellcheck` is not installed on m1, where Phase 1 was written; not installed, as the plan says.
+- `shellcheck` is not installed on the M1 Max, where Phase 1 was written; not installed, as the plan says.
   The three shell scripts pass `/bin/bash -n` and the check runs them under `/bin/bash` 3.2.
 - Kept: `data-raw/logs/recovery_run/20261127_i92_runs_collect-check.txt`, 9 of 9 refusals shown,
   at `4bf9eef`, after review round 1's fix to `--logs-only` (the first kept log, at `9a3ddfa`,

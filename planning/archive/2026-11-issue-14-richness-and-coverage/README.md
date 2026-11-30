@@ -79,7 +79,7 @@ about 150; the floor of 150 is the owner's alone to take (decision 25).
 
 ## Owed
 
-- An issue in peeking, drafted and shown: `wi_models.R` moves from `iNEXT::iNEXT()` to
+- An issue in the first-user repo, drafted and shown: `wi_models.R` moves from `iNEXT::iNEXT()` to
   `pk_fit_richness()`. With it the fish-detection course file; its units are site-years or
   site-seasons taken as independent, its sets have 565 and 1,255 units (the first under the
   floor of 600), and `AsyEst`'s symmetric interval went below the species observed on a test

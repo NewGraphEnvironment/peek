@@ -10,7 +10,7 @@ with each row's seconds. `data-raw/recovery_mutate-compare.R` holds two logs to 
 result in every row, ignoring what only timing changes, and refuses a log that stopped before
 its closing lines. A side-by-side run and `main`'s serial script found the same thing at one
 commit, row by row, in half the time. Three wrong turns are kept in `findings.md`: a first
-check on chosen rows outrun by a loaded m1 (then used to show the interrupt guard), a probe
+check on chosen rows outrun by a loaded M1 Max (then used to show the interrupt guard), a probe
 whose BSD `sed` edit changed nothing and read as a script that missed it, and a slowdown first
 put down to the rows alone. The serial run is also the full run after #14 merged that
 `research/public.md`'s "Every guard shown red" row waited on, now met.
@@ -31,7 +31,7 @@ paragraph under occupancy's "Each guard shown red".
 ## Evidence
 
 `data-raw/logs/recovery_run/2026112*_i63_*` (the two full runs, their comparison, and #67's
-rows at the merge); Phase 2's by-id runs on m1 are recorded in `findings.md`.
+rows at the merge); Phase 2's by-id runs on the M1 Max are recorded in `findings.md`.
 
 ## Owed
 

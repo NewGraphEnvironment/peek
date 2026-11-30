@@ -40,7 +40,7 @@ Found while exploring (2026-11-23, each confirmed by the review):
 - `DESCRIPTION`: Version 0.0.0.9000; Imports `chk`, `stats`, `utils`; Suggests `activity`,
   `bookdown`, `FSA`, `ggplot2`, `knitr`, `overlap`, `rmarkdown`, `testthat`, `unmarked`; no
   `Remotes:`, no chef, no crate. No tags exist.
-- Private repos named in this repo's text: soul, the first-user repo, chef, flick (all PRIVATE by
+- Private repos named in this repo's text: the conventions repo, the first-user repo, chef, flick (all PRIVATE by
   `gh repo view`). The issue's "waits on chef" does not apply today.
 - The private condition is stated in: `README.md:29-30` (line 30 also holds "peek is under active
   development…", which stays: the sentence is rewritten, not dropped); `_pkgdown.yml:3-8` and
@@ -98,20 +98,20 @@ Run every scan after Phase 1's file and the planning files are written, and agai
       `git log -p --remotes=origin --tags` (not `--all`: that takes the shared stash and unpushed
       local branches). Record the commit count and the SHA of `origin/main`. This covers
       gh-pages and the remote branches.
-- [x] Kinds, each counted separately: the three forms of soul's `private_refs.sh` (URL, `name#N`,
-      bare name), read from its private-repo list at a recorded soul SHA and date (record the
+- [x] Kinds, each counted separately: the three forms of the conventions repo's `private_refs.sh` (URL, `name#N`,
+      bare name), read from its private-repo list at a recorded conventions-repo SHA and date (record the
       list's size, never its names); host names, from the tailnet hostnames in `CLAUDE.md`'s
       infrastructure section, counted unless inside a CPU or OS string (`Apple M[0-9]`,
       `apple-m[0-9]-`); the course and its instructor; home paths and the owner's login
-      name; client or project slugs (`<client>_<region>_<year>`). Also run soul's
+      name; client or project slugs (`<client>_<region>_<year>`). Also run the conventions repo's
       `check_public_render.sh --above CLAUDE.md` for the text above the marker.
 - [x] GitHub text: through GraphQL, titles, bodies, comments, review comments, `userContentEdits`
       and `RenamedTitleEvent`s of every issue and PR (42 issues and 17 PRs on 2026-11-23), with
       the same kinds. Known hits already: #25 names a host; #25 and #28 cite the first-user repo;
-      #8 cites it and soul.
+      #8 cites it and the conventions repo.
 - [x] Actions: count the run logs (`gh run list`), and grep a sample of the newest per workflow.
 - [x] Write the counts by kind and surface into `research/public.md` ("How the review was made":
-      commands, soul SHA, date, list size). Put the hit list in one new issue in the private
+      commands, the conventions repo's SHA, date, list size). Put the hit list in one new issue in the private
       first-user repo. Done by `data-raw/public_scan.py`, which runs every surface in one
       process (2026-11-23, 16:37 UTC: 481 commits, 43 issues, 17 pull requests, 184 runs).
 
@@ -128,7 +128,7 @@ Run every scan after Phase 1's file and the planning files are written, and agai
       Actions logs; (7) the owner flips it: `gh repo edit NewGraphEnvironment/peek --visibility
       public`; (8) then the release, Zenodo (its GitHub integration archives public repos'
       releases; check before relying on it), `Config/DOI`, `/citation-cff`; (9) peek's row in
-      soul's `ecosystem.yml`, a PR in soul.
+      the conventions repo's `ecosystem.yml`, a PR in the conventions repo.
 - [x] File the literature-check issue (Decided at the gate), its body free of private names:
       #60, filed during Phase 1 so the ledger could cite it, and attached to #9 after #14.
 - [x] Rewrite #8's body once: the bar as the ledger's rows, "waits on" corrected (no chef, no
@@ -149,5 +149,5 @@ Run every scan after Phase 1's file and the planning files are written, and agai
 - [ ] `/planning-archive` on completion
 
 How each change is proved: every ledger row names an artifact a reader can open; the scan's
-commands, soul SHA and date are in the ledger, so a re-run gives the counts again; the flip's
+commands, the conventions repo's SHA and date are in the ledger, so a re-run gives the counts again; the flip's
 lines are checked by `grep -n` against the files at the commit the ledger names.

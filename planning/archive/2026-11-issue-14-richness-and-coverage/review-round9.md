@@ -4,7 +4,7 @@
 
 - `/tmp/codecheck.pg2PZW/code-check.md`, "## Mechanisms" H3 prose (table rows skipped), with the
   most attention on "A proxy is not the property" and "A guard's scope, escape hatches, and remedies".
-- soul `conventions/writing.md`: "State each claim by the code's definition" and "Check that each
+- The conventions repo `conventions/writing.md`: "State each claim by the code's definition" and "Check that each
   guard covers the set its sentence names".
 
 ## What was checked, and held
@@ -40,7 +40,7 @@
   log-normal one, and research/recovery.md says "otherwise the species observed" for it. A reader
   with Q1 = 0 and Q2 = 3 is told two forms apply. Stating bullet 1 as "Some found once and some
   twice" makes the three conditions the code's and mutually exclusive.
-  - **Rule:** soul `conventions/writing.md`, "State each claim by the code's definition"; code-check.md, "A proxy is not the property".
+  - **Rule:** the conventions repo's `conventions/writing.md`, "State each claim by the code's definition"; code-check.md, "A proxy is not the property".
 
 - **[severity: fragile]** vignettes/richness.Rmd:234-237 against :795-802 and R/pk_sim_richness.R:8
   (man/pk_sim_richness.Rd) — The new definition says a station's whole deployment is one unit and
@@ -62,6 +62,6 @@
   pooled form and say what it does. Either way, say "unit" the same way in the article and in
   `pk_sim_richness()`'s help ("one visit to one site" vs "one station across its whole
   deployment").
-  - **Rule:** soul `conventions/writing.md`, "State each claim by the code's definition" (one term, two definitions across an article and its sibling help page); none for the measurement.
+  - **Rule:** the conventions repo's `conventions/writing.md`, "State each claim by the code's definition" (one term, two definitions across an article and its sibling help page); none for the measurement.
 
 Probes: scratchpad scripts `pool.R`, `third.R`, `neg.R` (session scratchpad, not committed).
