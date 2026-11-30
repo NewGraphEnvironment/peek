@@ -192,6 +192,10 @@ test_that("each work of the record is a library item with a well-formed key, or 
   outside <- ref$src[!nzchar(ref$src$item), ]
   expect_true(all(!nzchar(outside$attachment) & grepl("^outside the library", outside$copy)),
               info = "a work with no library item must have no attachment and a copy that says it is outside the library")
+  # a work with an item and no PDF is read from the item's note, and says so
+  noted <- ref$src[nzchar(ref$src$item) & !nzchar(ref$src$attachment), ]
+  expect_true(all(grepl("^a note in the library", noted$copy)),
+              info = "a library item with no PDF must have a copy that says it is read from a note")
   # and a key is the library's, which is what the script checks against the item it returns: a work key is
   # author, "etal" or a second author, the year and the title's first words, or a single author and a year
   expect_true(all(grepl("^[a-z][A-Za-z_-]*[0-9]{4}[A-Za-z]*$", ref$src$work)), info = "a work key of the wrong shape")

@@ -15,7 +15,8 @@
 #   - the row has a verdict from `verdicts`, and is never `not read`.
 # And for the record as a whole:
 #   - every row names a source, every source is named by a row, and no row is written twice;
-#   - a work outside the library is one of the sources with no attachment, so that list cannot grow unseen;
+#   - a work with no PDF in the library (read outside it, or read from a note the library holds, #94) is one of
+#     the sources with no attachment, so that list cannot grow unseen;
 #     its rows may carry a page and a quote, which nothing here can re-read, and are counted;
 #   - a source whose copy is `not read` has only `not read` rows, and no other source has one;
 #   - *Bayesian Data Analysis* has the offset data-raw/bayesian_alignment_check.R gives it.
@@ -103,8 +104,8 @@ for (w in setdiff(src$work, rows$work)) bad("the source ", w, " is named by no r
 in_library <- nzchar(src$attachment)
 not_read <- !in_library & grepl("^not read", src$copy)
 outside <- !in_library & !not_read
-for (w in src$work[!in_library & !grepl("^(not read|outside the library)", src$copy)]) {
-  bad("the source ", w, " has no attachment, and its copy says neither \"outside the library\" nor \"not read\"")
+for (w in src$work[!in_library & !grepl("^(not read|outside the library|a note in the library)", src$copy)]) {
+  bad("the source ", w, " has no attachment, and its copy says none of \"outside the library\", \"a note in the library\" and \"not read\"")
 }
 # read as text: `as.integer()` cuts "-299.9" to -299 and "306.7" to 306 with no warning. `ends` is a few lines:
 # a negative one, or one past the page's length, would hand the whole page to the search for its number.
@@ -223,7 +224,7 @@ for (i in which(rows$work %in% src$work[outside] & rows$verdict == "not read")) 
 }
 say("rows: ", nrow(rows), "; held to a page and a quote: ", held, " of ", sum(rows$work %in% src$work[in_library]),
     " in ", sum(in_library), " works of the library")
-say("outside the library, read and held by nothing here: ", sum(rows$work %in% src$work[outside]), " rows in ",
+say("no PDF in the library, read and held by nothing here: ", sum(rows$work %in% src$work[outside]), " rows in ",
     sum(outside), " works (", paste(src$work[outside], collapse = ", "), ")")
 say("not read: ", sum(rows$verdict == "not read"), " rows in ", sum(not_read), " works (",
     paste(src$work[not_read], collapse = ", "), ")")

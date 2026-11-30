@@ -11,8 +11,8 @@ line of an article that cites a work by its key, each entry of a function's refe
 each literature entry of a `.bib` held to a row by `tests/testthat/test-references.R`; the works searched for in knowledge's `statistics` store
 (md5 `4e2d930649fb1c1d7257781370522fca`, 32 documents, 11,182 chunks) · **Status:** read
 complete: 25 of 26 works are in the library with a PDF and their rows are held to a page, and
-the 26th (Seber and Le Cren 1967, one row) was read in JSTOR's read-only view, with no PDF to
-file; no row is `not read`. What the literature says of the six rows #18
+the 26th (Seber and Le Cren 1967, one row) is in it as an item with a note, since JSTOR gives no
+PDF without a subscription and it was read in its read-only view; no row is `not read`. What the literature says of the six rows #18
 left outside its two books, and of its three topics, is here; one of the nine has no source.
 
 ## In brief
@@ -89,8 +89,8 @@ manuscripts and Ridout and Linkie (2009) the authors' preprint, so their pages a
 manuscript's own and their reference entries could be checked for authors and title only;
 *Bayesian Data Analysis* is the authors' electronic edition.
 
-One work is not in the library: Seber and Le Cren (1967), named since #74 where Seber (1982), a
-book, was. It has one row, in the function documentation of `pk_fit_removal()`, and no article
+One work has no PDF in the library: Seber and Le Cren (1967), named since #74 where Seber (1982), a
+book, was. The library holds it as an item (DXCZR37X) with a note of how it was read. It has one row, in the function documentation of `pk_fit_removal()`, and no article
 cites it. It was read in full (13 pages) in JSTOR's read-only view, from screenshots, on
 2026-11-29: JSTOR does not give a PDF without a subscription, and nothing was downloaded by
 script. The row carries the page and quote read, and nothing here can read them again.

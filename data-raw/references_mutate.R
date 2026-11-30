@@ -37,7 +37,7 @@ cat("the working tree is ", if (is.na(dirty)) "of unknown state (git status fail
 # a row of a work in the library with a page and a quote of ten words or more, and one of each other kind
 lib <- src0$work[nzchar(src0$attachment)]
 long <- which(rows0$work %in% lib & nzchar(rows0$page) & lengths(strsplit(rows0$quote, " ")) >= 10L)[1]
-out <- which(rows0$work %in% src0$work[grepl("^outside the library", src0$copy)])[1]
+out <- which(rows0$work %in% src0$work[grepl("^(outside the library|a note in the library)", src0$copy)])[1]
 # no row is `not read` since #94: the case is planted, by marking the copy of the source outside the library as not read
 unread <- out
 stopifnot(!is.na(long), !is.na(out), !is.na(unread))
