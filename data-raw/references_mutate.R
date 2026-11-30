@@ -82,7 +82,7 @@ run("a row for a work that is no source", "is no source in", rows = edit(rows0, 
 run("a row with no claim", ": no claim", rows = edit(rows0, long, "claim", " "))
 run("a source no row names", "is named by no row",
     src = rbind(src0, edit(src0[1, ], 1, "work", "unused_etal2000")))
-run("a work with no attachment whose copy says nothing of it", "says neither",
+run("a work with no attachment whose copy says nothing of it", "says none of",
     src = edit(src0, src_of(out), "copy", "a copy found somewhere"))
 run("a source in the library with no offset", "no whole-number offset", src = edit(src0, src_of(long), "offset", ""))
 run("a source in the library with no `ends`", "no whole-number offset", src = edit(src0, src_of(long), "ends", "a few"))
