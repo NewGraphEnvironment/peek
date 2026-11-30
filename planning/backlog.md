@@ -81,7 +81,7 @@ moves, and #9 points here.
 | - [x] 7 | #92 | 7, 8: the driver for the logged runs; multi-scale's rule and what is measured beside it (5 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/101; the range's high end a fallback, follow-up #102 | A | — | fable then opus |
 | - [x] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/106 | A | 7 | opus |
 | - [x] 9 | #94 | 11: the references from the group library (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/112 | B | 7, 8 | sonnet |
-| - [ ] 10 | #103 | 13: before the flip (1 issue) | open | B | 8 | opus |
+| - [x] 10 | #103 | 13: before the flip (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/111 | B | 8 | opus |
 | - [ ] 11 | #109 | 14, 15: removal's statistic that keeps sites apart; multi-scale above 0.5 (2 issues) | open | A | 9 | opus |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
@@ -239,7 +239,7 @@ and the alignment check is run after.
 
 ### 13. Before the flip
 
-- [ ] Carried by move 10, #103
+- [x] Carried by move 10, #103 (merged in https://github.com/NewGraphEnvironment/peek/pull/111)
 
 **Touches:** `CLAUDE.md`, `.claude/`, `planning/archive/`, `research/public.md`, `data-raw/public_scan.py`
 
