@@ -34,8 +34,9 @@ Events are grouped by site, not by visit, so a detection just before a camera wa
 and one just after it can be one event. A detection with no \code{time} cannot be placed, and is
 its own event. A row that is not a detection (\code{detected} 0 or \code{NA}) has no event.
 
-The window is a choice, and the result depends on it: 30 minutes is common for camera traps
-(O'Brien et al. 2003), and no value is right for every species. State the one you used.
+The window is a choice, and the result depends on it: 30 minutes is the window O'Brien et
+al. (2003) used for camera traps, and no value is right for every species. State the one
+you used.
 }
 \examples{
 x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))

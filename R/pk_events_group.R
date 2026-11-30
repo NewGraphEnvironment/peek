@@ -15,8 +15,9 @@
 #' and one just after it can be one event. A detection with no `time` cannot be placed, and is
 #' its own event. A row that is not a detection (`detected` 0 or `NA`) has no event.
 #'
-#' The window is a choice, and the result depends on it: 30 minutes is common for camera traps
-#' (O'Brien et al. 2003), and no value is right for every species. State the one you used.
+#' The window is a choice, and the result depends on it: 30 minutes is the window O'Brien et
+#' al. (2003) used for camera traps, and no value is right for every species. State the one
+#' you used.
 #'
 #' @param x A data frame of detection records: see [pk_records_check()], which is run first.
 #' @param window The gap, in minutes, at which a detection starts a new event. One number, 0

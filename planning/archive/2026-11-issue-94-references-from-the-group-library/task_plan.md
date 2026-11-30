@@ -86,7 +86,7 @@ Show each red, as the repo does for guards.
 ## Owed at the end (reported, done after merge)
 
 - [x] #8's references row in `research/public.md` is marked met in this branch (it moved from not met when the library item for Seber and Le Cren was filed)
-- [ ] Mend Chao (1987)'s pages in the group library (item `XCGGXSCQ`, `783` to `783-791`) and run `data-raw/vignette_bib.R` again, which then writes the range into `vignettes/removal.bib` and `vignettes/richness.bib`; the library is the owner's, so the owner says yes first
+- [x] Mend Chao (1987)'s pages in the group library (item `XCGGXSCQ`, `783` to `783-791`) and run `data-raw/vignette_bib.R` again, which then writes the range into `vignettes/removal.bib` and `vignettes/richness.bib`; the library is the owner's, so the owner says yes first
 
 ## Validation
 

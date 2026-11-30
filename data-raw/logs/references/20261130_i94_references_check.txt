@@ -1,6 +1,6 @@
-references_check 2026-11-30T00:20:29Z
-commit 121954e3a49c57b863458cc93ee60193bf4ef4d2; research/references.csv md5 b6a0ba7b54fae2316eb0bcc1e86300f5; research/references_sources.csv md5 ee60ff884a8d6cef4b09c6aa20c23390
-the working tree is as committed
+references_check 2026-11-30T04:45:54Z
+commit b002cf2702c5d97783fab3306360e472e9743b9e; research/references.csv md5 a1a07deec3ea33c3d005065d45d7f5b2; research/references_sources.csv md5 ee60ff884a8d6cef4b09c6aa20c23390
+the working tree is NOT as committed:  M R/pk_events_group.R  M man/pk_events_group.Rd  M planning/archive/2026-11-issue-94-references-from-the-group-library/README.md  M planning/archive/2026-11-issue-94-references-from-the-group-library/task_plan.md  M research/references.csv  M research/references.md  M vignettes/removal.bib  M vignettes/richness.bib
 R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
 ok   mackenzie_bailey2004Assessingfit p. 306 (its number): vignettes/multiscale.Rmd: [@mackenzie_bailey2004Assessingfit].
 ok   morris_etal2019Usingsimulation p. 2081 (its number): vignettes/multiscale.Rmd: Two numbers summarise the result [@morris_etal2019
@@ -68,7 +68,7 @@ ok   albert_anderson1984existencemaximum p. 3 (its number): R/pk_diag_boundary.R
 ok   guillera-arroita_etal2010Designoccupancy p. 131 (p. 132's number, having none of its own): R/pk_diag_boundary.R: Guillera-Arroita, G., Ridout, M. S. and Morgan, B.
 ok   mackenzie_bailey2004Assessingfit p. 300 (its number): R/pk_diag_gof.R: MacKenzie, D. I. and Bailey, L. L. (2004). Assessi
 ok   mackenzie_bailey2004Assessingfit p. 305 (its number): R/pk_diag_gof.R: the statistic is the chi-square of MacKenzie and B
-ok   obrien_etal2003Crouchingtigers p. 133 (its number): R/pk_events_group.R: (O'Brien et al. 2003), and no value is right for e
+ok   obrien_etal2003Crouchingtigers p. 133 (its number): R/pk_events_group.R: al. (2003) used for camera traps, and no value is 
 ok   obrien_etal2003Crouchingtigers p. 131 (p. 132's number, having none of its own): R/pk_events_group.R: O'Brien, T. G., Kinnaird, M. F. and Wibisono, H. T
 ok   nichols_etal2008Multiscaleoccupancy p. 1321 (p. 1322's number, having none of its own): R/pk_fit_multiscale.R: Nichols, J. D., Bailey, L. L., O'Connell, A. F., J
 ok   nichols_etal2008Multiscaleoccupancy p. 1321 (p. 1322's number, having none of its own): R/pk_fit_multiscale.R: The model is the multi-scale occupancy model of Ni
@@ -153,5 +153,5 @@ ok   tyre_etal2003ImprovingPrecision p. 1799 (its number): research/references.m
 rows: 149; held to a page and a quote: 148 of 148 in 25 works of the library
 no PDF in the library, read and held by nothing here: 1 rows in 1 works (seber_lecren1967Estimatingpopulation)
 not read: 0 rows in 0 works ()
-verdicts: supports 107; supports in part 10; names the work 32; does not say it 0; contradicts 0; not read 0
+verdicts: supports 108; supports in part 9; names the work 32; does not say it 0; contradicts 0; not read 0
 PASS

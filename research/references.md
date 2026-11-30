@@ -20,8 +20,8 @@ left outside its two books, and of its three topics, is here; one of the nine ha
 The five model articles, the function documentation, the README and NEWS attribute something
 to a published work in 117 places, and the five `.bib` files hold 20 distinct literature
 entries (26 in all, the same text wherever a work is in more than one file): 137 rows. The rows #18 left outside its two books add 12 more, 149 in all. No cited work
-contradicts what is attributed to it, and none fails to say it. 139 rows are supported or
-only name the work as the source of a method and 10 are supported in part; none is unread. Five rows of the 14 the read found supported in part were reworded to their page by #74.
+contradicts what is attributed to it, and none fails to say it. 140 rows are supported or
+only name the work as the source of a method and 9 are supported in part; none is unread. Five rows of the 14 the read found supported in part were reworded to their page by #74.
 
 What the read changed, in #67's pull request:
 
@@ -32,11 +32,10 @@ What the read changed, in #67's pull request:
   survey is comes from Chao et al. (2014), now cited beside it.
 - **Three reference entries corrected.** Two authors' "Jr" was missing from the entries for
   Rota et al. (2009) and Nichols et al. (2008) in three files under `R/`.
-- **One `.bib` entry corrected, and open again at #94.** Crossref gave Chao (1987) its first
-  page alone, and #67 corrected the entry to 783-791 by a row of `fixes` in the script. The
-  script no longer asks Crossref and has no `fixes`: it writes what the group library holds,
-  and the library's item has the first page alone (783), so the entry prints 783 until the
-  item's pages are mended in the library (the paper's head prints 783-791).
+- **One `.bib` entry corrected.** Crossref gave Chao (1987) its first page alone, and #67
+  corrected the entry to 783-791 by a row of `fixes` in the script. The script no longer asks
+  Crossref and has no `fixes`: it writes what the group library holds, and at #94 the library's
+  item was set to 783-791, as the paper's head prints it.
 
 What it filed:
 
@@ -62,9 +61,9 @@ carry it, and a verdict:
 
 | verdict | meaning | rows |
 |---|---|---:|
-| `supports` | the page says what the file attributes to the work | 107 |
+| `supports` | the page says what the file attributes to the work | 108 |
 | `names the work` | the file names the work as the source of a model, a method or software, and the page is where the work presents it | 32 |
-| `supports in part` | the page says some of it, or the copy read cannot show the rest | 10 |
+| `supports in part` | the page says some of it, or the copy read cannot show the rest | 9 |
 | `does not say it` | the whole work was searched and does not say it | 0 |
 | `contradicts` | the work says otherwise | 0 |
 | `not read` | no copy of the work could be had | 0 |
@@ -109,7 +108,7 @@ section now name a page (2081 and 2096).
 
 ## The rows supported in part
 
-Ten rows, of three kinds.
+Nine rows, of two kinds.
 
 - **Six are limits of the copy read.** The preprint and the accepted manuscript print no
   journal, volume or pages, and the electronic edition of the book prints no publisher or
@@ -119,11 +118,6 @@ Ten rows, of three kinds.
   define sample coverage in words for individuals and give the form for sampling units as a
   formula in their Table 2 (p. 56), which the richness article and `pk_sim_richness()` put in
   words.
-- **One says less than its sentence.** `pk_events_group()` says a 30-minute window "is common
-  for camera traps" after O'Brien et al. (2003). The paper defines an independent event as
-  photographs of one species more than 0.5 hours apart (p. 133), the window its authors used;
-  it does not say the window is common. The sentence names the window as a choice, which the
-  paper supports, and is not reworded here: that is for the owner to decide, as #74's were.
 
 ## Papers an article does not cite
 
