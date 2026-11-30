@@ -1,6 +1,6 @@
-references_check 2026-11-30T04:47:25Z
-commit a6030138bffa7e5a49a30adbea753b425eb70d6c; research/references.csv md5 a9169f5d0e8379288414084888530275; research/references_sources.csv md5 ee60ff884a8d6cef4b09c6aa20c23390
-the working tree is NOT as committed:  M research/references.csv ?? planning/archive/2026-11-issue-94-references-from-the-group-library/review-round4.md
+references_check 2026-11-30T04:47:31Z
+commit cdc1296740f3b2106242f87a4d6d9969e882bc38; research/references.csv md5 a9169f5d0e8379288414084888530275; research/references_sources.csv md5 ee60ff884a8d6cef4b09c6aa20c23390
+the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
 ok   mackenzie_bailey2004Assessingfit p. 306 (its number): vignettes/multiscale.Rmd: [@mackenzie_bailey2004Assessingfit].
 ok   morris_etal2019Usingsimulation p. 2081 (its number): vignettes/multiscale.Rmd: Two numbers summarise the result [@morris_etal2019
