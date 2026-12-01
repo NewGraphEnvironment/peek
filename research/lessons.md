@@ -376,3 +376,9 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 - **The GitHub API's hourly limit is shared with every session on the account.** A scan that
   reads every Actions log asks for each log; one run read 64 of 308 before the limit refused the
   rest. Read `gh api rate_limit` first and wait for the reset when it is low. (#103, 2026-11-29)
+- **GitHub runs no pull-request workflow while a pull request has merge conflicts.** No checks
+  after many minutes on a pull request whose base moved: read its `mergeable_state` first, and
+  merge the base in when it says `dirty`. (#103, 2026-11-29)
+- **A scratch script writes nowhere inside the tree.** One wrote a sibling copy of a file it was
+  editing (`<file>.old`) beside it, and the copy was committed; only a later scan's term list
+  showed it. Write copies to the scratch directory. (#103, 2026-11-29)

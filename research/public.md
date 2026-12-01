@@ -2,7 +2,7 @@
 
 **Verified:** 2026-11-23, the bar; "What becomes public" and the flip's first three steps on 2026-11-29 at `fefe3a2` (#103); the reader row reworded to the readers that ship on 2026-11-30 (owner, #8); the bar's rows at `eac8ed0` on `main`; the references row again on 2026-11-29, at #94's head; the richness row on 2026-11-24, at #14's head, the references row the same day, at #67's, and the guard row the same day, at `06c5ff5` (#63), and again at `fb2d3ca` on 2026-12-01 (#8), with #67's rows at `38da9ef` on 2026-11-25, and the multi-scale row's counts at #68's `867fa09` the same day and again at #92's `962c446` on 2026-11-27 · **Issues:** #8 (the bar and the flip), #103 and #110 (the remedy), #9
 (the umbrella), #60 (the literature check) · **Produced by:** the artifact each row names, and
-the commands in "How the review was made" · **Status:** nine of the bar's ten rows are met; the tenth, a tagged release, is cut at or after the flip. The flip's steps 1 to 6 are done: steps 3 to 5 by #114, and on 2026-12-01 the review again at `fb2d3ca`, every merged branch deleted, the two Actions log lines left (owner), and the guard row's whole table run again. Next is step 7, the owner's.
+the commands in "How the review was made" · **Status:** nine of the bar's ten rows are met; the tenth, a tagged release, is cut at or after the flip. The flip's steps 1 to 6 are done: steps 3 to 5 by #114, and on 2026-12-01 the review again at `fb2d3ca`, every merged branch deleted, the two Actions log lines left (owner), and the guard row's whole table run again. The owner flipped the repository on 2026-12-01 (step 7), and the conventions repo's private-repo list drops peek in its own pull request; steps 8 and 9 are left.
 
 peek was to stay private until it could release something well tested that sets a high bar for
 showing its outputs are valid (owner, 2026-11-14). This file says what clears that bar, row by row, what was
@@ -181,7 +181,8 @@ by its text before editing.
    read the Actions logs again, or delete them. Done on 2026-12-01: every merged branch is
    deleted, and the two log lines that print a commit subject naming the conventions repo are
    left, by the owner's choice, as the same text history keeps.
-7. **The owner flips it:** `gh repo edit NewGraphEnvironment/peek --visibility public`.
+7. **The owner flips it:** `gh repo edit NewGraphEnvironment/peek --visibility public`. Done on
+   2026-12-01.
 8. **The release and its citation:** the release (the bar's last row); a DOI from Zenodo, whose
    GitHub integration archives a public repository's releases (check it does before relying on
    it); `Config/DOI` in `DESCRIPTION`; `/citation-cff`.
