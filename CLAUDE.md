@@ -1378,6 +1378,9 @@ Give an `htmlDependency` a `src` holding only its files: Shiny ignores `all_file
 ### `$` on a list partial-matches, so a longer sibling key answers for a missing one
 - `x$foo` on a list returns `x$foo_bar` when `foo` is absent and `foo_bar` is the only key with that prefix.
 
+### `modifyList()` can ignore an unnamed or empty list
+Set whole named fields, `x[names(val)] <- val`, with every element of `val` named.
+
 ### A database driver's value is not a base R type — and it fails twice
 A column fetched through DBI does not arrive as the base type its SQL type suggests.
 
@@ -1539,6 +1542,9 @@ Once `frames = sum(frames)` has run, `frames` inside the next argument is that o
 
 ### `\<` and `\>` are word boundaries in R's default regex, not escaped `<` and `>`
 Leave `<` and `>` unescaped when you build a pattern from data.
+
+### Long non-ASCII text makes base R extraction crawl
+Use stringr or stringi, not `gregexpr(perl = TRUE)`, `regmatches()` or `substring()`.
 
 ### `tempfile()` lives in the session tempdir, so a path printed in an error names a file R is about to delete
 R removes its session `tempdir()` on exit, including after `stop()`.
@@ -1732,7 +1738,7 @@ Give an outer heredoc a delimiter its body cannot contain, or run the script fro
 - Hardcoded absolute paths (`/Users/<name>/...`) break for other users
 
 ### Diagnose env/PATH problems in the shell that actually runs, not the ambient one
-- Get ground truth **before** forming any theory: `env -i HOME=$HOME TERM=$TERM bash -lc 'echo $PATH | tr ":" "\n" | nl'` (swap in `zsh` to check the other side).
+- Get ground truth **before** forming any theory: `env -i HOME=$HOME TERM=$TERM bash -lc 'echo $PATH | tr ":" "\n" | nl'`.
 
 ### Parallel writers sharing one output file interleave mid-record
 - `xargs -P N ... >> shared_file` (or any fan-out appending to one path) is safe only while each record fits in one `write()`.
@@ -2070,7 +2076,7 @@ GDAL's curl handles do not survive a fork.
 `terra::align(e, r)` snaps each edge of `e` to the **nearest** cell boundary of `r`, which moves an edge *inward* as readily as outward.
 
 ### GDAL reserves 3,276 MB per process before reading a cell, and PSOCK workers outlive their master
-Two independent reasons a parallel raster job uses far more memory than its data, both measured 2026-09-20 on a 64 GB machine (fly#58) while a sweep was killed four times.
+Two independent reasons a parallel raster job uses far more memory than its data, both measured on a 64 GB machine (fly#58).
 
 ### `terra::distance(x, target = NA)` measures FROM the NA cells, so every data cell reads 0
 Reaching for it to answer "how far is each data cell from the nearest nodata" gives the opposite.
