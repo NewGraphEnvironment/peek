@@ -41,4 +41,5 @@ Suggests:
 VignetteBuilder: knitr
 Remotes:
     NewGraphEnvironment/knowledge
+Config/DOI: 10.5281/zenodo.24726219
 Config/testthat/edition: 3
