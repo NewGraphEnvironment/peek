@@ -59,7 +59,7 @@ is optional.
 - [x] `devtools::check()`: 0 errors, 0 warnings, notes explained (`r-packages.md`: a release passes it)
 - [x] `python3 data-raw/public_scan.py --only tree` finds nothing new
 - [x] `/code-check branch`
-- [ ] `/planning-archive`, then `/gh-pr-push`: the body's `## Summary` opens with the line the merge writes as the release's first NEWS bullet, "The first release: peek turns detection records from any survey into what was there and how often it was missed, and each estimate comes back with the checks that say whether it can be read." (`NEWS.md`'s bullets are `*`, so it joins their list); the body carries `Relates to #8` (not a closing word), the release line `first-release=0.1.0 at the merge`, and links to the two other PRs
+- [x] `/planning-archive`, then `/gh-pr-push`: the body's `## Summary` opens with the line the merge writes as the release's first NEWS bullet, "The first release: peek turns detection records from any survey into what was there and how often it was missed, and each estimate comes back with the checks that say whether it can be read." (`NEWS.md`'s bullets are `*`, so it joins their list); the body carries `Relates to #8` (not a closing word), the release line `first-release=0.1.0 at the merge`, and links to the two other PRs
 
 ## Owed at the end (reported, done after merge)
 
@@ -77,8 +77,8 @@ is optional.
 
 - [x] Tests pass (`devtools::check()`)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 Proof: the NEWS page builds with working links under the development heading `/gh-pr-merge`
 expects; the dependency row is checked against `available.packages()` and `gh repo view`,
