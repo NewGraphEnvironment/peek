@@ -16,7 +16,7 @@
 
 ## Phase 2, 2026-12-01
 
-- Completed: peek's capabilities section (the capabilities repo's PR #110); the registry row's
-  `showcase` and `readme` (soul PR #1456, check passes with the capabilities branch, fails without);
+- Completed: peek's capabilities section (a pull request in the repo that holds the capabilities file); the registry row's
+  `showcase` and `readme` (a pull request in the conventions repo; its check passes with the capabilities branch, fails without);
   peek's README Ecosystem table, byte-equal to a second render
 - Next: Phase 3

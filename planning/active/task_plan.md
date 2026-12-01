@@ -68,7 +68,7 @@ is optional.
 - [ ] Before the merge: the owner switches peek on in Zenodo's GitHub settings, and `gh api repos/NewGraphEnvironment/peek/hooks` lists Zenodo's receiver
 - [ ] Follow-up PR under #8: `Config/DOI` in `DESCRIPTION` (`inst/CITATION` reads it; the citation workflow rewrites `CITATION.cff`), `research/public.md` step 8 done. No DOI badge in README (`readme.md`)
 - [ ] The website places peek in a How It Works step (`data/showcase_site.yaml`) before its showcase data is next refreshed, or its build fails: which step is the owner's
-- [ ] The soul PR dropping peek from the private-repo floor merges before the registry PR
+- [ ] The conventions repo's PR dropping peek from its private-repo floor merges before the registry PR
 - [ ] After the registry PR merges, the other members' READMEs re-render their Ecosystem table (the weekly `readmes` job lists them)
 - [ ] Merge the capabilities PR, then the conventions PR; other members' READMEs list peek at their next render (the conventions repo's weekly `readmes` compare flags stale ones)
 - [ ] Mark #8 done by hand once step 9 has merged: its body says every step is done
