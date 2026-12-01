@@ -56,8 +56,8 @@ is optional.
 
 ## Phase 3: Check and open the PR
 
-- [ ] `devtools::check()`: 0 errors, 0 warnings, notes explained (`r-packages.md`: a release passes it)
-- [ ] `python3 data-raw/public_scan.py --only tree` finds nothing new
+- [x] `devtools::check()`: 0 errors, 0 warnings, notes explained (`r-packages.md`: a release passes it)
+- [x] `python3 data-raw/public_scan.py --only tree` finds nothing new
 - [ ] `/code-check branch`
 - [ ] `/planning-archive`, then `/gh-pr-push`: body carries `Relates to #8` (not a closing word), the release line `first-release=0.1.0 at the merge`, and links to the two other PRs
 
@@ -75,7 +75,7 @@ is optional.
 
 ## Validation
 
-- [ ] Tests pass (`devtools::check()`)
+- [x] Tests pass (`devtools::check()`)
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

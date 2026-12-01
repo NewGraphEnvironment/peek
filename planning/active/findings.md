@@ -77,3 +77,12 @@ Relates to #2, #3, #7, #9, #60, #103, #110
 - `readme.md`: the DOI lives in `Config/DOI`, no badge; the follow-up drops the README DOI.
 - The registry check fails without the capabilities section (confirmed against the capabilities
   repo's main: 1 problem) and passes with the branch's (0 problems).
+
+## Checks before the PR (2026-12-01)
+
+- `devtools::check()` at `6905db4`: 0 errors, 0 warnings, 1 note, "unable to verify current time"
+  (the check could not reach its clock service; environmental). Tests 35m of 39m46s.
+- `public_scan.py --only tree` at HEAD with the terms built from the first-user repo's issue (the
+  body's JSON and each later comment's, latest winning: 7 kinds), on a copy of the conventions
+  repo's floor without peek, which it still lists while that repo's PR dropping it is open: the
+  same 5 tree hits as `origin/main` (the accepted lines), nothing new.
