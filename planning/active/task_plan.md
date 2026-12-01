@@ -10,9 +10,9 @@ flipped the repository on 2026-12-01.
 
 ## Context found while planning
 
-- `DESCRIPTION` is `0.0.0.9000`; no tag exists. Zenodo's GitHub webhook is already on the repo
-  (`gh api repos/NewGraphEnvironment/peek/hooks`), so a GitHub release is archived when cut.
-  CI on `main` is green at `3e10b8d`.
+- `DESCRIPTION` is `0.0.0.9000`; no tag exists. CI on `main` is green at `3e10b8d`. peek has
+  **no** webhook: Zenodo is not switched on for it (the plan first said it was, from a misread
+  two-call output; the Plan review caught it). The owner switches it on before the merge.
 - The bar's dependency row is stale: it says "there is no `Remotes:`", but `DESCRIPTION` now
   suggests `knowledge` (public on GitHub, pinned by `Remotes:`) and `iNEXT` (CRAN). Still met;
   the text is wrong.
@@ -20,7 +20,8 @@ flipped the repository on 2026-12-01.
   in the organisation's capabilities file (`samples/capabilities.md` in the private repo that
   holds it). `readme: true` needs a homepage: peek's is set and answers 200.
 - The release cannot carry its own DOI: Zenodo mints it when the release is cut, so
-  `Config/DOI` follows in a small PR after the merge, as flooded did (`5c3d486` after `v0.1.0`).
+  `Config/DOI` follows in a small PR after the merge, as flooded's DOI came after a release
+  (`5c3d486`, after `v0.8.4`).
   The merge is the owner's instruction, so this branch ends at an open PR, under #8, not
   closing it.
 
@@ -64,7 +65,11 @@ is optional.
 
 - [ ] `/gh-pr-merge <PR> first-release=0.1.0` (the owner's instruction): tag `v0.1.0`, GitHub release
 - [ ] Confirm Zenodo archived `v0.1.0`; read the concept DOI from the record
-- [ ] Follow-up PR under #8: `Config/DOI` in `DESCRIPTION`, `/citation-cff`, the DOI in README's Citation section, `research/public.md` step 8 done
+- [ ] Before the merge: the owner switches peek on in Zenodo's GitHub settings, and `gh api repos/NewGraphEnvironment/peek/hooks` lists Zenodo's receiver
+- [ ] Follow-up PR under #8: `Config/DOI` in `DESCRIPTION` (`inst/CITATION` reads it; the citation workflow rewrites `CITATION.cff`), `research/public.md` step 8 done. No DOI badge in README (`readme.md`)
+- [ ] The website places peek in a How It Works step (`data/showcase_site.yaml`) before its showcase data is next refreshed, or its build fails: which step is the owner's
+- [ ] The soul PR dropping peek from the private-repo floor merges before the registry PR
+- [ ] After the registry PR merges, the other members' READMEs re-render their Ecosystem table (the weekly `readmes` job lists them)
 - [ ] Merge the capabilities PR, then the conventions PR; other members' READMEs list peek at their next render (the conventions repo's weekly `readmes` compare flags stale ones)
 - [ ] Mark #8 done by hand once step 9 has merged: its body says every step is done
 

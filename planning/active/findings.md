@@ -62,3 +62,18 @@ Relates to #2, #3, #7, #9, #60, #103, #110
 
 | Error | Resolution |
 |-------|------------|
+| Read peek as having Zenodo's webhook: one command printed peek's hooks and flooded's, and the single URL was flooded's (peek returned `[]`) | The Plan review caught it; corrected `research/public.md` and the plan; probe one repo per call |
+
+## Plan review (2026-12-01)
+
+- Zenodo is not on peek (confirmed: 0 hooks; flooded 1). Owner action before the merge.
+- `showcase: true` needs the public website to place peek in a How It Works step
+  (`data/showcase_site.yaml`; `layouts/partials/showcase-check.html` fails the build otherwise).
+  Confirmed. Owner's choice of step.
+- `/gh-pr-merge` adds `* <first line of ## Summary>` under the promoted heading (SKILL.md step 3
+  and step 7), so the PR's Summary line is written to read as a release bullet.
+- `render --member` needs `<!-- BEGIN ecosystem.yml -->`/`<!-- END ecosystem.yml -->` markers in
+  README, under `## Ecosystem` between "Learn more" and "Data and methods it builds on".
+- `readme.md`: the DOI lives in `Config/DOI`, no badge; the follow-up drops the README DOI.
+- The registry check fails without the capabilities section (confirmed against the capabilities
+  repo's main: 1 problem) and passes with the branch's (0 problems).

@@ -185,11 +185,14 @@ by its text before editing.
    2026-12-01.
 8. **The release and its citation:** the release (the bar's last row); a DOI from Zenodo, whose
    GitHub integration archives a public repository's releases (check it does before relying on
-   it); `Config/DOI` in `DESCRIPTION`; `/citation-cff`. On 2026-12-01 the repository's webhooks
-   held Zenodo's (`gh api repos/NewGraphEnvironment/peek/hooks`). The owner chose `0.1.0`, cut by
+   it); `Config/DOI` in `DESCRIPTION`; `/citation-cff`. On 2026-12-01 the repository had no
+   webhook (`gh api repos/NewGraphEnvironment/peek/hooks` returned none; flooded's lists
+   Zenodo's), so the owner switches peek on in Zenodo's GitHub settings before the merge: a
+   release cut before that is never archived. The owner chose `0.1.0`, cut by
    `/gh-pr-merge <PR> first-release=0.1.0` on #8's release pull request, whose `NEWS.md` section
    summarises the release. Zenodo mints the DOI only once the release exists, so `Config/DOI`
-   and `/citation-cff` come in the pull request after it.
+   comes in the pull request after it; `inst/CITATION` reads it, and the citation workflow
+   rewrites `CITATION.cff` from `DESCRIPTION` on that push.
 9. **peek's row in the conventions repo's `ecosystem.yml`**, a pull request in the conventions repo, with `showcase` and
    `readme` if wanted. The owner wants both (2026-12-01). The registry's check fails an active
    showcase tool with no `### peek — ` section in the organisation's capabilities file, so that
