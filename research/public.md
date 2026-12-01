@@ -197,4 +197,7 @@ by its text before editing.
    `readme` if wanted. The owner wants both (2026-12-01). The registry's check fails an active
    showcase tool with no `### peek — ` section in the organisation's capabilities file, so that
    section's pull request merges first. With `readme`, peek's README carries the rendered
-   Ecosystem table, written by #8's release pull request.
+   Ecosystem table, written by #8's release pull request. The registry's weekly README check
+   compares each block with a render from the registry's default branch, so peek's block reads
+   stale until the registry row merges, and once it does, each other member's README reads
+   stale until that repo renders its table again with peek in it.

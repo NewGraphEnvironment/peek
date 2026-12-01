@@ -1,9 +1,6 @@
 # peek 0.0.0.9000 (development version)
 
-The first release. peek turns detection records from any survey into what was there and how
-often it was missed, and each estimate comes back with the checks that say whether it can be read.
-
-- Five estimates, each with a simulator that draws surveys from known values and an article that
+* Five estimates, each with a simulator that draws surveys from known values and an article that
   shows how close the estimate comes and where it breaks:
   [occupancy from repeat visits](https://newgraphenvironment.github.io/peek/articles/occupancy.html)
   (`pk_fit_occupancy()`), [occupancy from samples and
@@ -15,21 +12,21 @@ often it was missed, and each estimate comes back with the checks that say wheth
   and [species richness and sample
   coverage](https://newgraphenvironment.github.io/peek/articles/richness.html)
   (`pk_fit_richness()`).
-- Every fit returns its estimates with intervals and a row for each of its checks, such as
-  convergence, an estimate stuck at a boundary and goodness of fit. A failed check is a row, never
-  an error, and a check that does not apply is a row that says why. The two occupancy fits also
+* Every fit returns its estimates, each with an interval where it has one, and a row for each
+  of its checks, such as convergence, an estimate stuck at a boundary and goodness of fit. A
+  failed check is a row, never an error, and a check that does not apply is a row that says why. The two occupancy fits also
   give the probability that each site holds the species, given what was found there.
-- Each estimate is tested on every build against simulated surveys. On the surveys inside its
+* Each estimate is tested on every build against simulated surveys. On the surveys inside its
   stated conditions, the average estimate of a probability falls within 2 percentage points of
   the truth (a count within 5% of it), and where an estimate has an interval, its 95% interval
   holds the truth in at least 90% of surveys. Each article names the surveys outside those
   conditions and what goes wrong there.
-- [From detection records to a history](https://newgraphenvironment.github.io/peek/articles/peek.html):
+* [From detection records to a history](https://newgraphenvironment.github.io/peek/articles/peek.html):
   `pk_records_check()` checks the detection-record table, `pk_events_group()` groups detections
   into independent events, `pk_effort_tally()` counts effort, and `pk_history_build()` builds the
   detection histories, replicates and catches that the occupancy, multi-scale and removal fits
   take.
-- Two readers: `pk_records_fdis()` reads electrofishing passes from the files the knowledge
+* Two readers: `pk_records_fdis()` reads electrofishing passes from the files the knowledge
   package writes from the provincial electrofishing export, and `pk_records_wi()` reads [a
   Wildlife Insights camera-trap
   download](https://newgraphenvironment.github.io/peek/articles/wildlife-insights.html). Each
