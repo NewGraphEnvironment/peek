@@ -169,7 +169,7 @@ one pull request per model, so the pattern is read on one model before it is cop
   peek#63): at 537 rows the whole table took 2 hours 10 minutes that way on the M4 Max, against
   4 hours 29 minutes one after another, since its rows ran about 1.8 times slower side by side
   (`research/recovery.md`, "Richness and coverage"). A guard that is not a test of `R/` (an
-  article's `stopifnot()`, a script's refusal, the workflow job) is shown red by hand when it
+  article's `stopifnot()`, a script's refusal) is shown red by hand when it
   is written. **The evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
   a standard design misses the bar, into `research/recovery*.csv` and the article's bundle).
   `tests/testthat/test-recovery-bundle.R` holds the bundle to the code two ways: a digest of
