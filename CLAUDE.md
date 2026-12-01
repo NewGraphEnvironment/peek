@@ -1,7 +1,7 @@
 # peek
 
 Turns detection records from any survey into what was there and how often it was missed. An R
-package, public since the flip (#8: the bar a release clears first, `research/public.md`); its
+package, public from the flip (#8: the bar a release clears first, `research/public.md`); its
 first user is the private learning repo it was split from.
 
 ## Repository Context
@@ -45,14 +45,15 @@ first user is the private learning repo it was split from.
   files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
   with its checks as an attribute. The rest is in this repo's open issues: the other readers, report
   outputs, and the platforms and standards it reads and writes.
-- **The repository and its pkgdown site are public** (#8; the site was published from
-  2026-11-16, peek#3, kept out of search engines until the flip). **Everything an article, the
+- **The pkgdown site is public and indexed, and the repository is public from the flip** (#8;
+  the site was published from 2026-11-16, peek#3, and kept out of search engines until #8's
+  pull request that prepared the flip). **Everything an article, the
   README, NEWS or a function's documentation says is public**: simulated data or published
   datasets only, no client or project name, no private repo, and nothing that names the course it
   learned from. The provincial electrofishing records `pk_records_fdis()` reads are a published
   dataset an article may show (owner, 2026-11-28).
-- **The repository is written as public** (`.claude/visibility` reads `public` since the flip,
-  #8; `pre-public` from 2026-11-29, #103): its tree, commits, issues and pull requests carry no private repo's link
+- **The repository is written as public** (`.claude/visibility` reads `public` from #8's pull request that prepared the flip;
+  `pre-public` from 2026-11-29, #103): its tree, commits, issues and pull requests carry no private repo's link
   or `name#N`, no name on the conventions repo's bare list of private repos, no host, home path
   or client, and nothing that names the course it learned from. A private repo is described in
   words: the organisation's conventions repo and its governance repo by their role, never by
