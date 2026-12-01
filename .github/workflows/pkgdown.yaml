@@ -1,5 +1,4 @@
-# Build the pkgdown site, check it and deploy it. The repo is private and the site is not
-# (below).
+# Build the pkgdown site, check it and deploy it.
 #
 # The job is New Graph Environment's shared workflow, so a runner, a timeout or a step
 # changes in one place: https://github.com/NewGraphEnvironment/flows
@@ -19,37 +18,12 @@ name: pkgdown.yaml
 permissions: read-all
 
 jobs:
-  # The site is public while the repo is private, on the condition that it stays out of search
-  # engines (owner, 2026-11-15, peek#3). This job holds that condition: without both lines in
-  # _pkgdown.yml nothing is built or deployed. When peek goes public (peek#8), remove the two
-  # lines and this job together.
-  noindex:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v5
-      - name: Refuse a site that search engines or language models would index
-        run: |
-          set -eu
-          # The line has to sit under `template:` and then `params:`, where pkgdown reads it:
-          # the same line under another key would pass a plain grep and switch nothing on.
-          awk '/^[^ #]/ { top = $0; mid = "" } /^  [^ #]/ { mid = $0 }
-               /^    noindex: true[[:space:]]*$/ && top ~ /^template:[[:space:]]*$/ && mid ~ /^  params:[[:space:]]*$/ { ok = 1 }
-               END { exit !ok }' _pkgdown.yml \
-            || { echo "_pkgdown.yml has no 'noindex: true' under template: params:"; exit 1; }
-          grep -Eq '^llm-docs: false[[:space:]]*$' _pkgdown.yml \
-            || { echo "_pkgdown.yml has no top-level 'llm-docs: false'"; exit 1; }
-          echo "The site carries noindex and writes no llms.txt."
-
   pkgdown:
-    needs: noindex
     permissions:
       contents: write
     uses: NewGraphEnvironment/flows/.github/workflows/r-pkgdown.yaml@v1
     with:
-      # The owner decided on 2026-11-15 (peek#3) to publish the site while the repo is private:
-      # the articles teach and let the models be checked, and that outweighs a page at a URL
-      # nobody is given. Pages from a private repo is public (the conventions repo's
-      # conventions/pkgdown-publishing.md), so what is published is the README, the reference,
-      # NEWS and the articles, and nothing else: the shared workflow deletes CLAUDE.md before
-      # the build, refuses a root page not on its list, and deploys with `clean: true`.
+      # What is published is the README, the reference, NEWS and the articles, and nothing
+      # else: the shared workflow deletes CLAUDE.md before the build, refuses a root page not on
+      # its list, and deploys with `clean: true`.
       deploy: true

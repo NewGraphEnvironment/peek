@@ -27,8 +27,7 @@ tested on every build against surveys simulated from known values.
 pak::pak("NewGraphEnvironment/peek")
 ```
 
-The repository is private until a well-tested release, so installing needs a GitHub token with
-access to it (`GITHUB_PAT`). peek is under active development and its functions change
+peek is under active development and its functions change
 between releases (see [NEWS](https://github.com/NewGraphEnvironment/peek/blob/main/NEWS.md)). Pin a release for reproducible work:
 `pak::pak("NewGraphEnvironment/peek@vX.Y.Z")`.
 

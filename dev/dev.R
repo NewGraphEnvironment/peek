@@ -11,7 +11,7 @@ usethis::use_testthat(edition = 3)
 
 # 3. Documentation site: _pkgdown.yml (bootstrap 5; url set because check_pkgdown() requires it), and
 #    .github/workflows/pkgdown.yaml copied from the conventions repo's templates/ with `deploy: false`.
-#    The repo stays private, and Pages from a private repo is public.
+#    The repo was private until the flip (#8), and Pages from a private repo is public.
 
 # 4. CI: .github/workflows/R-CMD-check.yaml copied from the conventions repo's templates/
 

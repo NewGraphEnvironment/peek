@@ -1,8 +1,8 @@
 # peek
 
 Turns detection records from any survey into what was there and how often it was missed. An R
-package, private until a well-tested release (owner, 2026-11-14); its first user is the
-private learning repo it was split from.
+package, public from the flip (#8: the bar a release clears first, `research/public.md`); its
+first user is the private learning repo it was split from.
 
 ## Repository Context
 
@@ -45,19 +45,15 @@ private learning repo it was split from.
   files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
   with its checks as an attribute. The rest is in this repo's open issues: the other readers, report
   outputs, and the platforms and standards it reads and writes.
-- **The pkgdown site is public while the repo is private** (owner, 2026-11-15, peek#3): the
-  articles teach and let the owner check the models, and that outweighs a page at a URL nobody
-  is given. It stays out of search engines until peek goes public: `noindex: true` and
-  `llm-docs: false` in `_pkgdown.yml`, and a job in `.github/workflows/pkgdown.yaml` that
-  refuses to deploy without both. So **everything an article, the README, NEWS or a function's
-  documentation says is public now**: simulated data or published datasets only, no client or
-  project name, no private repo, and nothing that names the course it learned from. The provincial
-  electrofishing records `pk_records_fdis()` reads are a published dataset an article may show
-  (owner, 2026-11-28). When the
-  package goes public (peek#8): remove those two lines and the job, and run
-  `/claude-md-init --public-clean`.
-- **The repository is written as public from 2026-11-29** (`.claude/visibility` reads
-  `pre-public`, #103): its tree, commits, issues and pull requests carry no private repo's link
+- **The pkgdown site is public and indexed, and the repository is public from the flip** (#8;
+  the site was published from 2026-11-16, peek#3, and kept out of search engines until #8's
+  pull request that prepared the flip). **Everything an article, the
+  README, NEWS or a function's documentation says is public**: simulated data or published
+  datasets only, no client or project name, no private repo, and nothing that names the course it
+  learned from. The provincial electrofishing records `pk_records_fdis()` reads are a published
+  dataset an article may show (owner, 2026-11-28).
+- **The repository is written as public** (`.claude/visibility` reads `public` from #8's pull request that prepared the flip;
+  `pre-public` from 2026-11-29, #103): its tree, commits, issues and pull requests carry no private repo's link
   or `name#N`, no name on the conventions repo's bare list of private repos, no host, home path
   or client, and nothing that names the course it learned from. A private repo is described in
   words: the organisation's conventions repo and its governance repo by their role, never by
@@ -174,7 +170,7 @@ one pull request per model, so the pattern is read on one model before it is cop
   peek#63): at 537 rows the whole table took 2 hours 10 minutes that way on the M4 Max, against
   4 hours 29 minutes one after another, since its rows ran about 1.8 times slower side by side
   (`research/recovery.md`, "Richness and coverage"). A guard that is not a test of `R/` (an
-  article's `stopifnot()`, a script's refusal, the workflow job) is shown red by hand when it
+  article's `stopifnot()`, a script's refusal) is shown red by hand when it
   is written. **The evidence is logged** (`data-raw/recovery_run.R`: 2,000 surveys a design, refusing to write if
   a standard design misses the bar, into `research/recovery*.csv` and the article's bundle).
   `tests/testthat/test-recovery-bundle.R` holds the bundle to the code two ways: a digest of
