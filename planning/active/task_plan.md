@@ -42,8 +42,8 @@ is optional.
 
 ## Phase 1: Release notes and the bar
 
-- [ ] Rewrite `NEWS.md`'s development section as the short first-release summary, keeping the heading `# peek 0.0.0.9000 (development version)` for `/gh-pr-merge` to version
-- [ ] Build the NEWS page (`pkgdown::build_news()` into a temp dir) and check every link resolves
+- [x] Rewrite `NEWS.md`'s development section as the short first-release summary, keeping the heading `# peek 0.0.0.9000 (development version)` for `/gh-pr-merge` to version
+- [x] Build the NEWS page (`pkgdown::build_news()` into a temp dir) and check every link resolves
 - [ ] Dependency row in `research/public.md`: check each `Imports`/`Suggests` package against `available.packages()` on cloud.r-project.org and `knowledge`'s visibility through `gh`; rewrite the row, dated (`iNEXT` on CRAN, `knowledge` public on GitHub through `Remotes:`, suggested only)
 - [ ] `research/public.md`: the release row and the header's status say the release is cut at this PR's merge as `v0.1.0`; "The flip" steps 8 and 9 name what this PR does and what follows
 
