@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-11-29 · **Issues:** #11, #12, #13, #14, #25, #26, #52, #63, #67, #68, #69, #70, #92, #93, #103 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #63, #67, #68, #69, #70, #92, #93, #103 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -382,3 +382,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 - **A scratch script writes nowhere inside the tree.** One wrote a sibling copy of a file it was
   editing (`<file>.old`) beside it, and the copy was committed; only a later scan's term list
   showed it. Write copies to the scratch directory. (#103, 2026-11-29)
+- **Probe one repository per call when its answer decides something.** A command that read peek's
+  webhooks and then flooded's printed one URL, flooded's, and it was read as peek's: the plan said
+  Zenodo was on peek, and only the Plan review's probe found peek had none. One `gh api` call a
+  repository, its count printed first. (#8, 2026-12-01)
+- **A registry flag can need work in repositories the plan does not name.** Marking peek
+  `showcase: true` needs a section in the organisation's capabilities file (the registry check
+  fails without it) and a How It Works step on the public website (its build fails without it);
+  `readme: true` makes every member README stale until each re-renders. Read the flag's
+  consumers before planning it, the website's build check among them. (#8, 2026-12-01)
