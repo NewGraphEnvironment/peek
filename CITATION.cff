@@ -8,7 +8,7 @@ message: 'To cite package "peek" in publications use:'
 type: software
 license: MIT
 title: 'peek: Turn Detection Records into What Was There and How Often It Was Missed'
-version: 0.0.0.9000
+version: 0.1.0
 abstract: Turns detection records from any survey into what was there and how often
   it was missed. Camera traps, electrofishing passes and environmental DNA samples
   all miss some of what is present, so a species not detected is not a species absent.
@@ -27,8 +27,8 @@ preferred-citation:
     email: al@newgraphenvironment.com
     orcid: https://orcid.org/0000-0002-3495-2128
     affiliation: New Graph Environment Ltd.
-  version: 0.0.0.9000
-  date-released: '2026-11-15'
+  version: 0.1.0
+  date-released: '2026-12-01'
   url: https://newgraphenvironment.github.io/peek/
   repository-code: https://github.com/NewGraphEnvironment/peek
   license: MIT
@@ -37,7 +37,7 @@ preferred-citation:
     name: New Graph Environment Ltd.
 repository-code: https://github.com/NewGraphEnvironment/peek
 url: https://newgraphenvironment.github.io/peek/
-date-released: '2026-11-15'
+date-released: '2026-12-01'
 contact:
 - family-names: Irvine
   given-names: Allan
