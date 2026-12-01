@@ -46,7 +46,7 @@ first user is the private learning repo it was split from.
   with its checks as an attribute. The rest is in this repo's open issues: the other readers, report
   outputs, and the platforms and standards it reads and writes.
 - **The repository and its pkgdown site are public** (#8; the site was published from
-  2026-11-15, peek#3, kept out of search engines until the flip). **Everything an article, the
+  2026-11-16, peek#3, kept out of search engines until the flip). **Everything an article, the
   README, NEWS or a function's documentation says is public**: simulated data or published
   datasets only, no client or project name, no private repo, and nothing that names the course it
   learned from. The provincial electrofishing records `pk_records_fdis()` reads are a published

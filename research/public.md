@@ -2,10 +2,10 @@
 
 **Verified:** 2026-11-23, the bar; "What becomes public" and the flip's first three steps on 2026-11-29 at `fefe3a2` (#103); the reader row reworded to the readers that ship on 2026-11-30 (owner, #8); the bar's rows at `eac8ed0` on `main`; the references row again on 2026-11-29, at #94's head; the richness row on 2026-11-24, at #14's head, the references row the same day, at #67's, and the guard row the same day, at `06c5ff5` (#63), with #67's rows at `38da9ef` on 2026-11-25, and the multi-scale row's counts at #68's `867fa09` the same day and again at #92's `962c446` on 2026-11-27 · **Issues:** #8 (the bar and the flip), #103 and #110 (the remedy), #9
 (the umbrella), #60 (the literature check) · **Produced by:** the artifact each row names, and
-the commands in "How the review was made" · **Status:** the bar is not met: one of its ten rows, a tagged release, is not met; it is cut at or after the flip. Nothing has been flipped.
+the commands in "How the review was made" · **Status:** nine of the bar's ten rows are met; the tenth, a tagged release, is cut at or after the flip. The flip's steps 3 to 5 are made by the pull request that carries this line; the owner flips the repository once it merges.
 
-peek stays private until it releases something well tested that sets a high bar for showing its
-outputs are valid (owner, 2026-11-14). This file says what clears that bar, row by row, what was
+peek was to stay private until it could release something well tested that sets a high bar for
+showing its outputs are valid (owner, 2026-11-14). This file says what clears that bar, row by row, what was
 found when every surface that turns public at the flip was read, and the steps of the flip.
 
 ## The bar
@@ -47,8 +47,8 @@ earlier titles stay, and the repository is flipped in place, since a fresh repos
 name would break GitHub's redirect and every link to this repository's issues and pull requests
 from the organisation's other repositories. One exception: the earlier revisions that name the
 course or its instructor (#8, #6) are deleted by hand in the web UI (#110); #27's earlier revisions,
-which hold a field design its current body states generically, are left (owner, 2026-11-30). From 2026-11-29 `.claude/visibility` reads
-`pre-public`, so new text is written as public (`CLAUDE.md`, "Repository Context").
+which hold a field design its current body states generically, are left (owner, 2026-11-30). From 2026-11-29 `.claude/visibility` read
+`pre-public`, and from the flip `public`, so new text is written as public (`CLAUDE.md`, "Repository Context").
 
 Matching lines, by kind and surface:
 
