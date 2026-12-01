@@ -135,7 +135,7 @@ dusk <- list(mu = 2 * pi * c(5, 19) / 24, kappa = c(3, 3), weight = c(0.5, 0.5))
 y <- pk_sim_overlap(n_a = 200, n_b = 200, a = night, b = dusk)
 fit <- pk_fit_overlap(y$a, y$b, nboot = 200)
 fit
-#> <pk_fit> overlap, fitted with peek 0.0.0.9000
+#> <pk_fit> overlap, fitted with peek 0.1.0
 #> 200 detections a, 200 detections b, 200 resamples
 #> 
 #> Estimates (95% interval):

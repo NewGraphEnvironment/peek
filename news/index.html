@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">peek</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,12 +38,13 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/NewGraphEnvironment/peek/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/NewGraphEnvironment/peek/blob/v0.1.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.0.0.9000" id="peek-0009000-development-version">peek 0.0.0.9000 (development version)<a class="anchor" aria-label="anchor" href="#peek-0009000-development-version"></a></h2>
-<ul><li>Five estimates, each with a simulator that draws surveys from known values and an article that shows how close the estimate comes and where it breaks: <a href="https://newgraphenvironment.github.io/peek/articles/occupancy.html">occupancy from repeat visits</a> (<code><a href="../reference/pk_fit_occupancy.html">pk_fit_occupancy()</a></code>), <a href="https://newgraphenvironment.github.io/peek/articles/multiscale.html">occupancy from samples and replicates</a>, such as eDNA samples run as several PCR replicates (<code><a href="../reference/pk_fit_multiscale.html">pk_fit_multiscale()</a></code>), <a href="https://newgraphenvironment.github.io/peek/articles/removal.html">abundance from removal passes</a> (<code><a href="../reference/pk_fit_removal.html">pk_fit_removal()</a></code>), <a href="https://newgraphenvironment.github.io/peek/articles/overlap.html">activity overlap from detection times</a> (<code><a href="../reference/pk_fit_overlap.html">pk_fit_overlap()</a></code>), and <a href="https://newgraphenvironment.github.io/peek/articles/richness.html">species richness and sample coverage</a> (<code><a href="../reference/pk_fit_richness.html">pk_fit_richness()</a></code>).</li>
+<h2 class="pkg-version" data-toc-text="0.1.0" id="peek-010">peek 0.1.0<a class="anchor" aria-label="anchor" href="#peek-010"></a></h2>
+<ul><li>The first release: peek turns detection records from any survey into what was there and how often it was missed, and each estimate comes back with the checks that say whether it can be read.</li>
+<li>Five estimates, each with a simulator that draws surveys from known values and an article that shows how close the estimate comes and where it breaks: <a href="https://newgraphenvironment.github.io/peek/articles/occupancy.html">occupancy from repeat visits</a> (<code><a href="../reference/pk_fit_occupancy.html">pk_fit_occupancy()</a></code>), <a href="https://newgraphenvironment.github.io/peek/articles/multiscale.html">occupancy from samples and replicates</a>, such as eDNA samples run as several PCR replicates (<code><a href="../reference/pk_fit_multiscale.html">pk_fit_multiscale()</a></code>), <a href="https://newgraphenvironment.github.io/peek/articles/removal.html">abundance from removal passes</a> (<code><a href="../reference/pk_fit_removal.html">pk_fit_removal()</a></code>), <a href="https://newgraphenvironment.github.io/peek/articles/overlap.html">activity overlap from detection times</a> (<code><a href="../reference/pk_fit_overlap.html">pk_fit_overlap()</a></code>), and <a href="https://newgraphenvironment.github.io/peek/articles/richness.html">species richness and sample coverage</a> (<code><a href="../reference/pk_fit_richness.html">pk_fit_richness()</a></code>).</li>
 <li>Every fit returns its estimates, each with an interval where it has one, and a row for each of its checks, such as convergence, an estimate stuck at a boundary and goodness of fit. A failed check is a row, never an error, and a check that does not apply is a row that says why. The two occupancy fits also give the probability that each site holds the species, given what was found there.</li>
 <li>Each estimate is tested on every build against simulated surveys. On the surveys inside its stated conditions, the average estimate of a probability falls within 2 percentage points of the truth (a count within 5% of it), and where an estimate has an interval, its 95% interval holds the truth in at least 90% of surveys. Each article names the surveys outside those conditions and what goes wrong there.</li>
 <li>

@@ -1,7 +1,10 @@
 # Changelog
 
-## peek 0.0.0.9000 (development version)
+## peek 0.1.0
 
+- The first release: peek turns detection records from any survey into
+  what was there and how often it was missed, and each estimate comes
+  back with the checks that say whether it can be read.
 - Five estimates, each with a simulator that draws surveys from known
   values and an article that shows how close the estimate comes and
   where it breaks: [occupancy from repeat

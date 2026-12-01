@@ -536,8 +536,8 @@ as a unit.
 To cite `peek`:
 
     Irvine A (2026). _peek: Turn Detection Records into What Was There and
-    How Often It Was Missed_. New Graph Environment Ltd. Version
-    0.0.0.9000, <https://github.com/NewGraphEnvironment/peek>.
+    How Often It Was Missed_. New Graph Environment Ltd. Version 0.1.0,
+    <https://github.com/NewGraphEnvironment/peek>.
 
 ## References
 
