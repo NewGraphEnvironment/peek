@@ -50,9 +50,9 @@ is optional.
 
 ## Phase 2: Registry row and capabilities (two other repos, one PR each)
 
-- [ ] Capabilities repo: branch, add `### peek — ` to `samples/capabilities.md` in its neighbours' shape (as-of line, Models, Data, Enables, Serves, Sources), from peek's README and articles; measured facts only; open the PR
-- [ ] Conventions repo: branch, add `showcase: true` and `readme: true` to peek's row, re-render its README; `ecosystem_registry.py check` with `--capabilities-md` at the capabilities branch's file; open the PR, saying it waits on the capabilities PR
-- [ ] peek: write the Ecosystem table into `README.md` with `render --readme README.md --member peek` from the conventions branch, placed by `readme.md`'s section order
+- [x] Capabilities repo: branch, add `### peek — ` to `samples/capabilities.md` in its neighbours' shape (as-of line, Models, Data, Enables, Serves, Sources), from peek's README and articles; measured facts only; open the PR
+- [x] Conventions repo: branch, add `showcase: true` and `readme: true` to peek's row, re-render its README; `ecosystem_registry.py check` with `--capabilities-md` at the capabilities branch's file; open the PR, saying it waits on the capabilities PR
+- [x] peek: write the Ecosystem table into `README.md` with `render --readme README.md --member peek` from the conventions branch, placed by `readme.md`'s section order
 
 ## Phase 3: Check and open the PR
 

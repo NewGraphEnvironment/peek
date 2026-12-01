@@ -6,3 +6,17 @@
 - Created branch `8-going-public-the-bar-a-release-clears-fi` off origin/main
 - Scaffolded PWF baseline from issue #8 with approved phases
 - Next: start Phase 1
+
+## Phase 1, 2026-12-01
+
+- Completed: NEWS as a short first-release summary (links checked); the dependency row and
+  release row in `research/public.md`; Zenodo corrected (not on peek; the Plan review caught a
+  misread webhook listing); issue #8's body gained decision 5 and the corrected rows
+- Commits: fcc1959, 9332fc9, b755edb
+
+## Phase 2, 2026-12-01
+
+- Completed: peek's capabilities section (the capabilities repo's PR #110); the registry row's
+  `showcase` and `readme` (soul PR #1456, check passes with the capabilities branch, fails without);
+  peek's README Ecosystem table, byte-equal to a second render
+- Next: Phase 3
