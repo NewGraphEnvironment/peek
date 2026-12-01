@@ -2451,6 +2451,19 @@ run with no mutation and 3 hours 23 for the rows. 529 of the suite's 544 tests t
 15 that did not are the fifteen kinds above: the fourteen, and the test of each `.bib`'s
 literature entries.
 
+Before the flip (#8), at `fb2d3ca` on 2026-12-01, the whole table ran again, with the row #70
+added and the tests added or changed since `24a3cd0`: 694 of 694 defects noticed, in 2 hours 12
+minutes at 4 workers on the Apple M4 Max (20 minutes for the run with no mutation, then the
+rows) (`data-raw/logs/recovery_run/20261201_i8_recovery_mutate_flip.txt`). 530 of the suite's
+547 tests turned red. The 17 that did not are the fifteen above and two tests #94 added to
+`tests/testthat/test-references.R`: that each work of the record is a library item with a
+well-formed key, or is named as outside the library, and that no `.bib` author is written with a
+suffix inside the family name. Like the test of each `.bib`'s literature entries, they read the
+record and the `.bib` files, no file under `R/`, and call no function of the package, so no row
+is written for them. Each was shown red by hand on 2026-12-01, in a worktree at `fb2d3ca`: a
+library item key lower-cased in `research/references_sources.csv`, and an author written
+`Rowcliffe Jr., Marcus` in `vignettes/overlap.bib`, each turned its test red and only that test.
+
 What no row reaches are the guards that are not tests of `R/`: the article's `stopifnot()`s,
 shown red on thirteen wrong bundles, and the two scripts' own refusals, the shared-water
 script's on five faults planted in its draw. Those are in #68's archive (`findings.md`).
