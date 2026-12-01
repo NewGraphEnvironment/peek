@@ -1,0 +1,74 @@
+# Check that the data can inform the estimates
+
+Some surveys cannot answer the question a model asks of them, whatever
+the optimiser reports. This check counts what the estimates rest on and
+flags a survey that has none of it.
+
+## Usage
+
+``` r
+pk_diag_sample(fit)
+```
+
+## Arguments
+
+- fit:
+
+  A fit returned by a `pk_fit_*()` function.
+
+## Value
+
+A data frame with one row per check and the columns of
+`fit$diagnostics`: `check`, `parameter`, `value`, `limit`, `pass` and
+`note`.
+
+## Details
+
+For an occupancy fit:
+
+- `sites_with_detection`: sites with at least one detection. With none,
+  there is nothing to estimate detection from.
+
+- `sites_revisited`: sites visited at least twice. With none, a site
+  that holds the species and was missed cannot be told from a site that
+  is empty.
+
+- `visits_without_detection`: visits made that detected nothing. With
+  none, nothing in the data says the species is ever missed or ever
+  absent.
+
+Each must be at least 1. Passing means the estimate exists, not that it
+is precise: see the interval for that.
+
+For an overlap fit
+([`pk_fit_overlap()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_overlap.md))
+the rows are `detections_a` and `detections_b`, the detections of each
+species, and each must be at least 50: below that the estimate rests on
+few detections, and on the estimator kept for small samples.
+
+For a richness fit
+([`pk_fit_richness()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_richness.md))
+the rows are `coverage`, the estimated sample coverage, which must be at
+least 0.9, and `seen_twice`, the species detected in exactly two units,
+which must be at least 1 where two or more species were detected in
+exactly one: with none, the estimate of the species missed rests on
+those detected once alone.
+
+## See also
+
+[`pk_diag_convergence()`](https://newgraphenvironment.github.io/peek/reference/pk_diag_convergence.md),
+[`pk_diag_boundary()`](https://newgraphenvironment.github.io/peek/reference/pk_diag_boundary.md),
+[`pk_diag_gof()`](https://newgraphenvironment.github.io/peek/reference/pk_diag_gof.md)
+
+## Examples
+
+``` r
+# one visit to each site
+set.seed(1)
+y <- pk_sim_occupancy(n_site = 60, n_visit = 1, psi = 0.6, p = 0.5)
+pk_diag_sample(pk_fit_occupancy(y, nsim = 0))
+#>                      check parameter value limit  pass note
+#> 1     sites_with_detection      <NA>    17     1  TRUE     
+#> 2          sites_revisited      <NA>     0     1 FALSE     
+#> 3 visits_without_detection      <NA>    43     1  TRUE     
+```

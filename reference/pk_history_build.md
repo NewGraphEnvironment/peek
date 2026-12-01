@@ -1,0 +1,212 @@
+# Build a detection history
+
+Turns a table of detection records into the history a fit takes: one row
+per site, one column per visit, 1 where the taxon was detected, 0 where
+the visit was made and it was not, and `NA` where no visit was made or
+the visit cannot say. The result goes straight into
+[`pk_fit_occupancy()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_occupancy.md).
+With `replicate = TRUE` each visit's replicates are kept apart, as a
+third dimension, and the result goes straight into
+[`pk_fit_multiscale()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_multiscale.md).
+With `count = TRUE` and `visit = "replicate"` each cell holds the number
+caught, from the table's `count`, and the result goes straight into
+[`pk_fit_removal()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_removal.md).
+
+## Usage
+
+``` r
+pk_history_build(x, taxon, visit = "visit", replicate = FALSE, count = FALSE)
+```
+
+## Arguments
+
+- x:
+
+  A data frame of detection records from one survey: see
+  [`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md),
+  which is run first.
+
+- taxon:
+
+  The taxon to build the history for, as the table writes it. One
+  string. A taxon the table never names gives a warning, since a
+  misspelt name and a species never seen look the same.
+
+- visit:
+
+  What one visit is: `"visit"`, `"replicate"`, or a whole number of
+  days, 1 or more. Default `"visit"`.
+
+- replicate:
+
+  `TRUE` keeps the replicates of each visit apart, for a model with two
+  levels of repeats, such as water samples (the table's visits) each run
+  as several PCR replicates. It needs `visit = "visit"`, and a
+  `replicate` for every survey unit. Default `FALSE`. The array has a
+  column for every visit label and a slice for every replicate label in
+  the table, at every site. So labels shared among sites, such as
+  samples numbered 1, 2, 3 at each site and replicates numbered within a
+  sample, give a compact array; an id unique to each sample or each
+  replicate gives a column or a slice for every one in the survey,
+  nearly all of it `NA`.
+
+- count:
+
+  `TRUE` gives the number caught in each cell, from the table's `count`,
+  for a model of counts such as removal: the passes of an electrofishing
+  visit as the columns. It needs `visit = "replicate"`. A cell is the
+  sum of the taxon's counts in its rows, 0 where the pass was fished and
+  caught none, and `NA` where it cannot say. A row that detected the
+  taxon with no `count` is refused. Default `FALSE`.
+
+## Value
+
+An integer matrix of 0, 1 and `NA`, with one row per site (or per site
+and visit, named `site / visit`, for `visit = "replicate"`) and one
+column per visit. With `replicate = TRUE`, an integer array with one row
+per site, one column per visit and one slice per replicate, in the
+orders above; a visit with fewer replicates than the most has `NA` in
+the rest. With `count = TRUE`, the same matrix as `visit = "replicate"`
+gives, holding the number caught.
+
+## What a visit is
+
+A fit needs the same site looked at more than once. What counts as one
+look is a choice, made with `visit`:
+
+- `"visit"`: rows are sites and columns are the table's visits, such as
+  the water samples taken at a pond. A visit's replicates are read
+  together.
+
+- `"replicate"`: rows are a site on one visit and columns are that
+  visit's replicates, such as the passes of one electrofishing visit or
+  the PCR replicates of one water sample.
+
+- A whole number of days: rows are sites and columns are consecutive
+  periods of that length, such as weeks of camera days. Periods are
+  counted from midnight UTC on the survey's first day, the same for
+  every site, and a column is named by the date it begins. A site has a
+  visit wherever a unit was out for any part of the period, so a site's
+  first and last visits can hold less looking than the rest: add up the
+  days
+  [`pk_effort_tally()`](https://newgraphenvironment.github.io/peek/reference/pk_effort_tally.md)
+  gives with `by = "day"` to see how much. Each detection goes to the
+  period its `time` falls in, but for one on the instant its unit ended,
+  where that instant also begins a period: it stays in the unit's last
+  period.
+
+## What a cell holds
+
+Each survey unit says one of three things about the taxon: detected (a
+row for it with `detected` 1), unknown (a row for it with `detected`
+`NA`, or no row for it in a unit whose no-taxon row is `NA`), or not
+detected (anything else: the unit is in the table, so it was surveyed).
+A cell that takes in more than one unit is 1 if any of them detected the
+taxon, otherwise `NA` if any is unknown, otherwise 0. A cell with no
+unit is `NA`.
+
+So a zero is never read from silence. A species that an assay did not
+test for, or that a catch code hides, needs an `NA` row in the table:
+see
+[`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md).
+
+## Order
+
+Rows are in the text order of the site names, and that is the order a
+`site` covariate table must be in; with `visit = "replicate"` a site's
+visits follow in the order below. Visits are in time order where their
+units have a `start`; visits that share one, or have none, are ordered
+by their label, as numbers where every label is a number and as text
+otherwise. Replicates are ordered by their label alone, so pass 2 is the
+second column at every site.
+
+## See also
+
+[`pk_fit_occupancy()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_occupancy.md),
+[`pk_fit_multiscale()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_multiscale.md),
+[`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md),
+[`pk_effort_tally()`](https://newgraphenvironment.github.io/peek/reference/pk_effort_tally.md)
+
+## Examples
+
+``` r
+x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))
+
+# weeks of camera days as the visits
+y <- pk_history_build(x, taxon = "Odocoileus hemionus", visit = 7)
+y
+#>        2025-06-02 2025-06-09 2025-06-16 2025-06-23
+#> site01          0          0          0          0
+#> site02          1          0          1          1
+#> site03          1          0          0          1
+#> site04          0          0          0          0
+#> site05          0          1          0          1
+#> site06          0          1          1          1
+#> site07          1          0          0          1
+#> site08          0          1          0          0
+#> site09          0          0          0          1
+#> site10          0          0          1          1
+#> site11          1          0          0          0
+#> site12          1          0          0          0
+
+# the same records, cut into fortnights
+pk_history_build(x, taxon = "Odocoileus hemionus", visit = 14)
+#>        2025-06-02 2025-06-16
+#> site01          0          0
+#> site02          1          1
+#> site03          1          1
+#> site04          0          0
+#> site05          1          1
+#> site06          1          1
+#> site07          1          1
+#> site08          1          0
+#> site09          0          1
+#> site10          0          1
+#> site11          1          0
+#> site12          1          0
+
+if (requireNamespace("unmarked", quietly = TRUE)) {
+  fit <- pk_fit_occupancy(y, nsim = 0)
+  fit$estimates
+}
+#>   parameter  estimate         se        lower     upper
+#> 1       psi 0.9709879 0.15814732 0.0005569092 0.9999995
+#> 2         p 0.3861947 0.09311717 0.2256134621 0.5760492
+
+# two water samples at each of two ponds, each run as two PCR replicates
+no_time <- as.POSIXct(NA, tz = "UTC")
+pcr <- data.frame(
+  survey = "ponds", site = rep(c("a", "b"), each = 4),
+  visit = rep(c("s1", "s2", "s1", "s2"), each = 2), replicate = rep(c("1", "2"), 4),
+  start = no_time, end = no_time, effort = NA_real_, effort_unit = NA_character_,
+  time = no_time, taxon = "goby", detected = c(1L, 0L, 0L, 0L, 0L, 0L, 0L, 0L),
+  count = NA_real_
+)
+pk_history_build(pcr, taxon = "goby") # a sample's replicates read together
+#>   s1 s2
+#> a  1  0
+#> b  0  0
+pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart
+#> , , 1
+#> 
+#>   s1 s2
+#> a  1  0
+#> b  0  0
+#> 
+#> , , 2
+#> 
+#>   s1 s2
+#> a  0  0
+#> b  0  0
+#> 
+
+# three electrofishing passes at one reach: the catch on each
+ef <- data.frame(
+  survey = "creek", site = "reach 1", visit = "2024-08", replicate = c("1", "2", "3"),
+  start = no_time, end = no_time, effort = 300, effort_unit = "s", time = no_time,
+  taxon = "coho", detected = 1L, count = c(23, 9, 4)
+)
+pk_history_build(ef, taxon = "coho", visit = "replicate", count = TRUE)
+#>                    1 2 3
+#> reach 1 / 2024-08 23 9 4
+```
