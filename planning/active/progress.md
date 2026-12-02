@@ -29,3 +29,11 @@
 - `main` had not moved at 16:20Z, so no merge.
 - Round 3 (spawned 16:41Z): Clean; it named the mechanism of rounds 1 and 2 (a second copy of a fact kept by hand) and checked every place it reaches. Loop ended clean at round 3, no round finding a defect inside a fix.
 - Timing: the M1 Max probe (36 kinds at 1,000 surveys, 2 min on 8 workers) puts the samples run's 66 kinds at 10,000 at roughly half an hour on the M4's 14 workers before load; the M4 read load 2.5 with no Rscript running at 16:22Z.
+- Logged runs: eleven on the M4 Max at e23e9dd, launched 16:49Z, all rc 0 by 18:50Z; collected in the launch clone, 24 files back with checksums equal; `runs_compare.R origin/main` moved only what the plan named (findings.md). Committed 2e7eedd; one bundle test fixed (7ff5213); the whole suite 582 tests green but that one, then that file 535 green.
+- Mutation table launched on the M4 Max at 7ff5213, 19:22Z (761 rows, 4 workers).
+
+## Phase 5, 2026-12-02
+- Completed: `research/recovery.md` tables rewritten by `recovery_tables.R`; its prose (the removal gof section with how `gof_sites` was chosen, the floor above 0.5, the rule, the limits, the header); both articles (removal: both rows, guards; multi-scale: the conditions with the floor above 50%, a table of it, guards); NEWS; lessons; CLAUDE.md. All three changed articles render; references and naming tests pass; `check_pkgdown()` clean. Tree scan: only the branch's own host names, reworded (94d66e2); four hits on `main`, not this branch's, left.
+- Code-check rounds 4 (eight claims, fixed 1de8299), 5 (two claims, fixed 28ac118), 6 (the rule's description in a second copy, a defect inside round 5's fix; every copy enumerated and fixed, 92d43b2).
+- Commits: 4de0123, 08c4c43, 94d66e2, 1de8299, 28ac118, 92d43b2, 493ed07
+- Next: the mutation table's result into "Each guard shown red"; a last round over that and CLAUDE.md; the verdict; archive; PR.
