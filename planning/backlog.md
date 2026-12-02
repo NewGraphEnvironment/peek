@@ -77,7 +77,7 @@ moves, and #9 points here.
 | - [x] 3 | #68 | 3: multi-scale occupancy and the shared fit code (4 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/87 | A | 1, 2 | opus |
 | - [x] 4 | #69 | 4: the models against the two books (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/84 | B | 2 | fable |
 | - [x] 5 | #70 | 5: the penalised fit, measured further (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/108 | A | 3, 7, 8 | opus |
-| - [ ] 6 | #71 | 6: estimator inputs from records (3 issues) | open | B | 2, 3, 7, 8, 9 | opus |
+| - [x] 6 | #71 | 6: estimator inputs from records (3 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/119 | B | 2, 3, 7, 8, 9 | opus |
 | - [x] 7 | #92 | 7, 8: the driver for the logged runs; multi-scale's rule and what is measured beside it (5 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/101; the range's high end a fallback, follow-up #102 | A | — | fable then opus |
 | - [x] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/106 | A | 7 | opus |
 | - [x] 9 | #94 | 11: the references from the group library (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/112 | B | 7, 8 | sonnet |
@@ -161,7 +161,7 @@ survey's estimate, with its cut-off set by a rule before the results. Nothing is
 
 ### 6. Estimator inputs from records
 
-- [ ] Carried by move 6, #71 (#55; #79 and #59 were split from it at its gate, 2026-12-01, each its own pull request, #79 first)
+- [x] Carried by move 6, #71 (#55; #79 and #59 were split from it at its gate, 2026-12-01, each its own pull request, #79 first) (merged in https://github.com/NewGraphEnvironment/peek/pull/119)
 
 **Touches:** `R/pk_history_build.R`, `R/pk_fit_overlap.R`, `R/pk_fit_richness.R`, a new `R/pk_history_times.R`, a new `R/pk_history_matrix.R`, `tests/testthat/test-pk_history_build.R`, a new `tests/testthat/test-pk_history_times.R`, a new `tests/testthat/test-pk_history_matrix.R`, `research/records.md`, `NEWS.md`, `_pkgdown.yml`, `vignettes/overlap.Rmd`, `vignettes/richness.Rmd` (the new files are named at its gate: a mode of the history builder, or functions of their own)
 
