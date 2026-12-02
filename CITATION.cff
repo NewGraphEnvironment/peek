@@ -8,7 +8,7 @@ message: If you use peek, please cite it by its DOI, 10.5281/zenodo.24726219.
 type: software
 license: MIT
 title: 'peek: Turn Detection Records into What Was There and How Often It Was Missed'
-version: 0.2.0
+version: 0.3.0
 doi: 10.5281/zenodo.24726219
 abstract: Turns detection records from any survey into what was there and how often
   it was missed. Camera traps, electrofishing passes and environmental DNA samples
@@ -28,7 +28,7 @@ preferred-citation:
     email: al@newgraphenvironment.com
     orcid: https://orcid.org/0000-0002-3495-2128
     affiliation: New Graph Environment Ltd.
-  version: 0.2.0
+  version: 0.3.0
   date-released: '2026-12-02'
   url: https://newgraphenvironment.github.io/peek/
   repository-code: https://github.com/NewGraphEnvironment/peek
