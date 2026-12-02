@@ -6142,6 +6142,26 @@ mutations <- list(
     tests = "pk_history_times"
   ),
   list(
+    id = "times-keys-unknown-encoding",
+    what = "the table's site and taxon left in an unknown encoding, which a radix sort refuses",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  d$taxon <- enc2utf8(d$taxon)\n  d$site <- enc2utf8(d$site)\n",
+      ""
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-sites-unknown-encoding",
+    what = "the caller's site names left in an unknown encoding, which a radix sort refuses",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "    enc2utf8(as.character(sites$site))",
+      "    as.character(sites$site)"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
     id = "times-sites-columns", what = "a `sites` table without its columns let through",
     file = "R/pk_history_times.R",
     edits = list(c(

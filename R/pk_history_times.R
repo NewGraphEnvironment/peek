@@ -13,8 +13,9 @@
 #'     sunset, or between its sunset and sunrise, as a share of that interval, and the interval
 #'     is laid on the survey's mean sunrise to its mean sunset. So a detection at sunrise comes
 #'     back at the mean sunrise, whatever the season or the latitude. The means are taken over
-#'     every timed detection in the survey, of every taxon, so the taxa compared share one
-#'     anchor and choosing a taxon changes none of its times.
+#'     every timed detection in the survey, of every taxon, one for each event where `x`
+#'     has events (see "Events"), so the taxa compared share one anchor and choosing a taxon
+#'     changes none of its times.
 #'   \item `"mean_solar"`: the instant moved by the site's longitude, 4 minutes a degree, so
 #'     noon is when the mean sun crosses the site's meridian. Sites at different longitudes
 #'     compare, but sunrise and sunset still move through the year.
@@ -41,7 +42,8 @@
 #'   which is run first.
 #' @param sites A data frame with one row per site: `site`, as `x` names it, and its
 #'   `latitude` and `longitude` in decimal degrees (WGS84), positive north and east. Every site
-#'   with a timed detection needs one, since every detection sets the means. A site given more
+#'   with a timed detection needs one, since the detections of every taxon set the means. A
+#'   site given more
 #'   than once must have one position.
 #' @param taxon The taxa to return, as the table writes them. `NULL` (the default) gives every
 #'   taxon detected. A taxon the table never names gives a warning, since a misspelt name and
@@ -118,8 +120,11 @@ pk_history_times <- function(x, sites, taxon = NULL, time = "sun") {
     )
   }
 
-  # the detections, one per event: the earliest timed row of each, or one with no time
+  # the detections, one per event: the earliest timed row of each, or one with no time. Keys as
+  # UTF-8: text read.csv() gives is of unknown encoding, which a radix sort refuses
   d <- x[x$detected %in% 1L, , drop = FALSE]
+  d$taxon <- enc2utf8(d$taxon)
+  d$site <- enc2utf8(d$site)
   wanted <- if (is.null(taxon)) sort(unique(d$taxon), method = "radix") else taxon
   event <- if ("event" %in% names(d)) d$event else rep(NA, nrow(d))
   group <- paste(d$taxon, d$site, ifelse(is.na(event), paste0("row", seq_len(nrow(d))), event), sep = "\002")
@@ -173,7 +178,7 @@ times_positions <- function(sites, needed) {
   }
   # a site code read as a number keeps its digits: as.character(1e5) is "1e+05", not "100000"
   site <- if (is.numeric(sites$site)) format(sites$site, scientific = FALSE, trim = TRUE, digits = 15) else
-    as.character(sites$site)
+    enc2utf8(as.character(sites$site))
   s <- data.frame(site = site, latitude = sites$latitude, longitude = sites$longitude, stringsAsFactors = FALSE)
   missing <- sort(setdiff(needed, s$site), method = "radix")
   if (length(missing)) {
@@ -181,7 +186,9 @@ times_positions <- function(sites, needed) {
     chk::abort_chk(length(missing), what, " no row in `sites`: ", paste(missing, collapse = ", "), ".")
   }
   s <- unique(s[s$site %in% needed, , drop = FALSE])
-  if (!is.numeric(s$latitude) || !is.numeric(s$longitude)) {
+  # a column a CSV reader found blank throughout is logical: it holds no position, said below
+  number <- function(v) is.numeric(v) || all(is.na(v))
+  if (!number(s$latitude) || !number(s$longitude)) {
     chk::abort_chk("`sites$latitude` and `sites$longitude` must be numbers, in decimal degrees.")
   }
   blank <- sort(unique(s$site[is.na(s$latitude) | is.na(s$longitude)]), method = "radix")

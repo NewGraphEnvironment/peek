@@ -12,7 +12,8 @@ which is run first.}
 
 \item{sites}{A data frame with one row per site: \code{site}, as \code{x} names it, and its
 \code{latitude} and \code{longitude} in decimal degrees (WGS84), positive north and east. Every site
-with a timed detection needs one, since every detection sets the means. A site given more
+with a timed detection needs one, since the detections of every taxon set the means. A
+site given more
 than once must have one position.}
 
 \item{taxon}{The taxa to return, as the table writes them. \code{NULL} (the default) gives every
@@ -41,8 +42,9 @@ in \code{sites}.
 sunset, or between its sunset and sunrise, as a share of that interval, and the interval
 is laid on the survey's mean sunrise to its mean sunset. So a detection at sunrise comes
 back at the mean sunrise, whatever the season or the latitude. The means are taken over
-every timed detection in the survey, of every taxon, so the taxa compared share one
-anchor and choosing a taxon changes none of its times.
+every timed detection in the survey, of every taxon, one for each event where \code{x}
+has events (see "Events"), so the taxa compared share one anchor and choosing a taxon
+changes none of its times.
 \item \code{"mean_solar"}: the instant moved by the site's longitude, 4 minutes a degree, so
 noon is when the mean sun crosses the site's meridian. Sites at different longitudes
 compare, but sunrise and sunset still move through the year.

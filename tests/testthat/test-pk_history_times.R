@@ -245,6 +245,23 @@ test_that("a site with a detection needs one position, and a position must be on
   expect_length(pk_history_times(n, at(100000L))$deer, 1)
 })
 
+test_that("text of unknown encoding, as read.csv() gives it, is read", {
+  skip_if_not(l10n_info()[["UTF-8"]], "needs a UTF-8 locale")
+  x <- rbind(timed("2024-06-04 10:00:00", site = "Rivi\u00e8re", taxon = "\u00e9lan"),
+             timed("2024-06-04 11:00:00", site = "Rivi\u00e8re", taxon = "deer"))
+  Encoding(x$site) <- "unknown"
+  Encoding(x$taxon) <- "unknown"
+  s <- at("Rivi\u00e8re")
+  Encoding(s$site) <- "unknown"
+  got <- pk_history_times(x, s)
+  expect_length(got, 2)
+  expect_length(got[["deer"]], 1)
+  # and a site with no row, or no position, is named, not refused for its encoding
+  expect_error(pk_history_times(x, at("a")), "no row in `sites`")
+  s$latitude <- NA
+  expect_error(pk_history_times(x, s), "no `latitude`")
+})
+
 test_that("one survey at a time, and the arguments are checked", {
   x <- rbind(timed("2024-06-04 10:00:00"), timed("2024-06-04 10:00:00", survey = "t"))
   expect_error(pk_history_times(x, at()), "2 surveys")
