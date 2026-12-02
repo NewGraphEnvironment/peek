@@ -126,7 +126,7 @@ Owner, 2026-12-02, at the plan gate: decisions 1 and 2 by question; decisions 3 
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 - Tests first, shown red against the code before each change.
