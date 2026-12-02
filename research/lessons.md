@@ -116,8 +116,8 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   the files back and compare checksums. (#70, 2026-11-29)
 
 - **The eleven runs side by side took 2 hours on the M4 Max at a load near 42**, the samples
-  run (66 kinds) the last to end; a probe of its new kinds at 1,000 surveys took 2 minutes on
-  the M1 Max. A comparison that skips a key must not report it: `runs_compare.R` printed "every
+  run (102 kinds, 24 of them new) the last to end; a probe of the 36 kinds its new rule reads, at
+  1,000 surveys, took 2 minutes on the M1 Max. A comparison that skips a key must not report it: `runs_compare.R` printed "every
   number identical" over keys whose row counts differed and so were never compared (#109's
   code-check round 1). It now counts the keys it compared. (#109, 2026-12-02)
 
@@ -253,7 +253,7 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   as half a minute was relative to values of several hundred; write an absolute bound as
   `expect_lt(max(abs(got - want)), bound)`. (#55, 2026-12-01)
 
-- **A rule's step is shown red only by a case that reaches it.** Run by id, two of 39 new rows
+- **A rule's step is shown red only by a case that reaches it.** Two of the 39 rows run by id
   went unnoticed: the level read at two passes reached the same answer through the preferred
   candidate, and with two candidates the rule returns before its two-pass step can meet one that
   lost at three passes. A test with three candidates, through the rule's `facts`, reaches it. (#109, 2026-12-02)

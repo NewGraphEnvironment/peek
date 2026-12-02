@@ -131,6 +131,7 @@ stopifnot(
   # the pooled goodness-of-fit check, not run in the recovery fits, fails more of these surveys
   # than where the model holds, and still few
   gof_at("p_falls") > gof_at("holds"), gof_at("p_falls") < 0.3,
+  gof_at("p_falls", "gof_sites") > s_holds, gof_at("p_falls", "gof_sites") < gof_at("p_falls"),
   # capture that differs among sites: abundance low where capture is low, nothing the recovery
   # fits run flags it, the pooled check fails few surveys and the site by site check nearly all
   diff_lo$bias / diff_lo$truth < -0.2, diff_hi$bias / diff_hi$truth > 0.04, flag("p_differs") == 0,
@@ -166,9 +167,10 @@ stopifnot(
   did not fall is flagged. Where capture differed among sites, the goodness-of-fit check that
   compares each site's catch with the fit fails `r pct(s_differs)` of surveys, against
   `r pct(s_holds)` where the model holds. Where the capture probability fell from pass to pass,
-  no check flags a survey but the goodness-of-fit check on the catch summed over the sites,
-  which fails `r pct(gof_at("p_falls"))` of them against `r pct(gof_at("holds"))`. A fit can fail
-  no check and still be off.
+  no check flags a survey but goodness of fit, and that seldom: the check on the catch summed
+  over the sites fails `r pct(gof_at("p_falls"))` of them and the one site by site
+  `r pct(gof_at("p_falls", "gof_sites"))`, against `r pct(gof_at("holds"))` and `r pct(s_holds)`
+  where the model holds. A fit can fail no check and still be off.
 
 The figure below sets each estimate beside its truth, for the
 `r number_words[length(labels)]` kinds of survey in the two tables of surveys that meet the
@@ -543,8 +545,8 @@ stopifnot(
   identical(unique(g$scenario), scenarios), identical(unique(g$check), c("gof", "gof_sites")), !any(g$stop),
   # every row ran on every survey, but the pooled one at two passes, which runs on none
   all(g$ran[ran] == g$datasets[ran]), !anyNA(g$rejected[ran]), identical(!ran, g$check == "gof" & g$passes == 2),
-  abs(gof_at("holds") - 0.05) <= 0.04, abs(s_holds - 0.05) <= 0.04, gof_at("holds_two", "gof_sites") < 0.1,
-  gof_at("p_falls") < 0.3, gof_at("p_falls", "gof_sites") < 0.2, g_differs < 0.3,
+  abs(gof_at("holds") - 0.05) <= 0.04, abs(s_holds - 0.05) <= 0.04, abs(gof_at("holds_two", "gof_sites") - 0.05) <= 0.04,
+  gof_at("p_falls") < 0.3, gof_at("p_falls", "gof_sites") < gof_at("p_falls"), g_differs < 0.3,
   s_differs > 0.95, gof_at("differs_two", "gof_sites") > 0.75,
   identical(unname(passes), c(3, 3, 3, 2, 2)), length(falls_p) == 3, length(sites_p) == 2,
   identical(f$falling_p$p, falls_p), boundary_distance == 0.01,

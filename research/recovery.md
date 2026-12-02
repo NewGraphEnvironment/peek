@@ -1019,13 +1019,14 @@ species where it is of at least 0.93 up to psi 0.5, 0.96 up to 0.6 and 0.98 up t
 (`recovery_rule_multiscale_high`, #109); at least 0.8 that a sample's replicates show DNA that
 is in it; and at least half the sites with three or more samples.
 
-#11's plan wrote it before any result, but for three parts chosen later on measurements, each by
+#11's plan wrote it before any result, but for four parts chosen later on measurements, each by
 a rule of its own written before its grid was run: the floor on site detection, 0.8 in #11's
 plan, 0.96 from #68 and 0.93 from #92, read on three samples a site, a line chosen after both
 lines' results had been seen ("The floor on site detection", below), so two samples until #92;
 the half of the sites that need the three samples ("How much of a survey needs three
-samples"); and the range of occupancy, 0.3 to 0.7 until #92 ("The range of
-occupancy"). The floor put `long_weak`, at 0.84, outside the rule: it is a hard case from #68
+samples"); the range of occupancy at that floor, 0.3 to 0.7 until #92 and 0.3 to 0.5 since ("The
+range of occupancy"); and the floor above 0.5, which since #109 reaches 0.7 again ("Above 0.5, a
+floor that rises with occupancy"). The floor put `long_weak`, at 0.84, outside the rule: it is a hard case from #68
 on, with every number it had as a standard design. The rest of the designs kept their place
 through each change.
 
@@ -1401,8 +1402,8 @@ sites and two at the rest, at 0.93, theta 0.719, where the site state's calibrat
 
 ### The range of occupancy
 
-Every design has psi 0.5, and until #92 the rule claimed 0.3 to 0.7. Its range is now chosen by
-a rule written at #92's gate before its run (#86; `recovery_psi_range_multiscale`,
+Every design has psi 0.5, and until #92 the rule claimed 0.3 to 0.7. Its range at the floor is
+chosen by a rule written at #92's gate before its run (#86; `recovery_psi_range_multiscale`,
 `recovery_psi_range_choose()`): occupancy 0.3, 0.4, 0.5, 0.6 and 0.7, with three and with five
 samples at every site, at the floor's site detection, 0.93, at 35, 40 and 60 sites; each end of
 the range is the farthest value from 0.5 at which every cell at it, and at every value between
@@ -1689,21 +1690,23 @@ about one fish in 125 is missed, it holds the truth at nearly every site.
 - **`falling_p`:** p of 0.6, 0.45 and 0.3 on the passes in turn. The fit reads p as 0.680, above
   even the first pass's, and abundance 12.6% low, 34.98 where the truth is 40, with intervals
   holding the truth at 0.586 of sites. None of the five checks the recovery fits run flags it;
-  goodness of fit, not run there, fails 0.115 of such surveys against 0.045 where the model
-  holds (below). Peterson et al. (2004, p. 462) report
+  goodness of fit, not run there, seldom does: `gof` fails 0.115 of such surveys and `gof_sites`
+  0.070, against 0.045 and 0.035 where the model holds (below). Peterson et al. (2004, p. 462) report
   capture efficiency 1.71 times lower with each successive pass in streams with marked fish,
   and removal estimates that ran low.
 - **`p_differs`** (#96): half the sites at p 0.7 and half at 0.3, the goodness-of-fit scenario's
   facts, with abundance held to its truth in each half apart. Where p is 0.3 abundance averages
   28.88 fish where the truth is 40, 27.8% low, and the interval holds the truth at 0.125 of
   sites; where it is 0.7, 42.80, 7.0% high, held at 0.664. p reads 0.552 against the mean of the
-  two, 0.5, which no site has. No check the recovery fits run flags any fit; goodness of fit,
-  not run there, fails 0.180 of such surveys (below). The rule written at #96's gate before the
+  two, 0.5, which no site has. No check the recovery fits run flags any fit; of the two
+  goodness-of-fit rows, not run there, `gof` fails 0.180 of such surveys and `gof_sites` every
+  one (below). The rule written at #96's gate before the
   run (`recovery_verdict_p_differs()` in `R/recovery-removal.R`) asks whether either half's
   abundance misses the bar a count is held to on a standard design: every one of its four
   numbers misses, the nearest, coverage where p is 0.7, by 22 Monte Carlo errors (coverage's
   taken as the bound sqrt(c (1 − c) / surveys)) and the farthest, bias where p is 0.3, by 409. So
-  a goodness-of-fit statistic that keeps the sites apart is worth having; it is #105.
+  a goodness-of-fit statistic that keeps the sites apart was worth having (#105): since #109
+  it is `gof_sites`.
 
 <!-- table: removal flags -->
 | design | check | share of fits |
@@ -1758,7 +1761,8 @@ before its run (`recovery_gof_choose_removal()`, R/recovery-removal.R), on two c
 by `data-raw/removal_gof_choose.R` on the five scenarios above, 1,000 surveys each with 99
 simulated, both on the same surveys: the per-site chi-square, and a statistic on how far each
 site's mean pass of capture lies from the fitted one. A candidate is eligible where its share
-rejected where the model holds is within 2 Monte Carlo errors of 0.05, at three passes and at two;
+rejected where the model holds is at most 0.05 and 2 Monte Carlo errors, at three passes and at
+two (a share below 0.05 is eligible however far below);
 then the highest share rejected where p differs among sites at three passes wins, then at two;
 a tie left goes to the per-site chi-square, which reads every pass of a site and not only its
 mean. Measured on 2026-12-02 on the Apple M4 Max (`inst/vignette-data/gof_removal.rds`; and,

@@ -1666,8 +1666,9 @@ either. It treats every site as independent, and a positive as the species at th
 ### What was not tried?
 
 ```{r untried-guards, include = FALSE}
-# occupancy is 50% in every design and goodness-of-fit scenario, and the conditions stop there:
-# surveys at the next share measured missed
+# occupancy is 50% in every design and goodness-of-fit scenario; at the floor the conditions stop
+# there, since surveys at the next share measured missed, and above it they ask for more detection
+# up to 70%, the last share measured
 design_psi <- unlist(lapply(f, function(x) x$psi))
 scenario_psi <- unlist(lapply(b$gof_scenarios, function(x) x$psi))
 stopifnot(
