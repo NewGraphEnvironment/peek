@@ -35,11 +35,12 @@ apart <- function(a, b) {
 }
 
 test_that("mean solar time is the UTC instant moved by longitude, worked by hand", {
+  # given out of time order, so the order of the result is the instants', not the rows'
   x <- rbind(
-    # 20:00 UTC at 120 degrees west is 12:00
-    timed("2024-06-04 20:00:00", site = "west"),
     # 23:00 UTC at 30 degrees east is 01:00 the next day: it wraps
-    timed("2024-06-04 23:00:00", site = "east")
+    timed("2024-06-04 23:00:00", site = "east"),
+    # 20:00 UTC at 120 degrees west is 12:00
+    timed("2024-06-04 20:00:00", site = "west")
   )
   s <- at(c("west", "east"), latitude = c(50, 50), longitude = c(-120, 30))
   got <- pk_history_times(x, s, time = "mean_solar")
