@@ -1,5 +1,14 @@
 # Changelog
 
+## peek (development version)
+
+- [`pk_history_times()`](https://newgraphenvironment.github.io/peek/reference/pk_history_times.md)
+  turns detection records into the times of day
+  [`pk_fit_overlap()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_overlap.md)
+  takes, from each site’s position: anchored to sunrise and sunset by
+  default, or by the mean sun, with no time zone needed. Detections with
+  no time, or on a day with no sunrise, are left out and counted.
+
 ## peek 0.1.0
 
 - The first release: peek turns detection records from any survey into

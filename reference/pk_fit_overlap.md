@@ -121,8 +121,10 @@ estimation. *Computational Statistics and Data Analysis* 52, 3493-3500.
 
 ## See also
 
+[`pk_history_times()`](https://newgraphenvironment.github.io/peek/reference/pk_history_times.md)
+to take the times from a table of detection records;
 [`pk_sim_overlap()`](https://newgraphenvironment.github.io/peek/reference/pk_sim_overlap.md)
-to draw detection times from known patterns;
+to draw them from known patterns;
 [pk_fit](https://newgraphenvironment.github.io/peek/reference/pk_fit.md)
 for the object returned.
 

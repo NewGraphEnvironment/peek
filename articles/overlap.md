@@ -117,7 +117,11 @@ The estimate takes three things as given:
   look more alike than they are on average across the places pooled
   ([Ridout and Linkie 2009](#ref-ridout_linkie2009Estimatingoverlap));
 - the times of day are the ones that matter to the animals. Sunrise
-  moves through the year, and this article takes the times as they are
+  moves through the year and with latitude, so a real survey’s times are
+  best read against the sun:
+  [`pk_history_times()`](https://newgraphenvironment.github.io/peek/reference/pk_history_times.md)
+  takes them from the detection records anchored to each day’s sunrise
+  and sunset. The simulated times in this article are taken as they are
   given.
 
 Unlike the other estimates in this package, there is no model behind

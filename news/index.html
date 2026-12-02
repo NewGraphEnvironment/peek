@@ -42,6 +42,11 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="peek-development-version">peek (development version)<a class="anchor" aria-label="anchor" href="#peek-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/pk_history_times.html">pk_history_times()</a></code> turns detection records into the times of day <code><a href="../reference/pk_fit_overlap.html">pk_fit_overlap()</a></code> takes, from each site’s position: anchored to sunrise and sunset by default, or by the mean sun, with no time zone needed. Detections with no time, or on a day with no sunrise, are left out and counted.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="peek-010">peek 0.1.0<a class="anchor" aria-label="anchor" href="#peek-010"></a></h2>
 <ul><li>The first release: peek turns detection records from any survey into what was there and how often it was missed, and each estimate comes back with the checks that say whether it can be read.</li>
 <li>Five estimates, each with a simulator that draws surveys from known values and an article that shows how close the estimate comes and where it breaks: <a href="https://newgraphenvironment.github.io/peek/articles/occupancy.html">occupancy from repeat visits</a> (<code><a href="../reference/pk_fit_occupancy.html">pk_fit_occupancy()</a></code>), <a href="https://newgraphenvironment.github.io/peek/articles/multiscale.html">occupancy from samples and replicates</a>, such as eDNA samples run as several PCR replicates (<code><a href="../reference/pk_fit_multiscale.html">pk_fit_multiscale()</a></code>), <a href="https://newgraphenvironment.github.io/peek/articles/removal.html">abundance from removal passes</a> (<code><a href="../reference/pk_fit_removal.html">pk_fit_removal()</a></code>), <a href="https://newgraphenvironment.github.io/peek/articles/overlap.html">activity overlap from detection times</a> (<code><a href="../reference/pk_fit_overlap.html">pk_fit_overlap()</a></code>), and <a href="https://newgraphenvironment.github.io/peek/articles/richness.html">species richness and sample coverage</a> (<code><a href="../reference/pk_fit_richness.html">pk_fit_richness()</a></code>).</li>
@@ -51,7 +56,8 @@
 <a href="https://newgraphenvironment.github.io/peek/articles/peek.html">From detection records to a history</a>: <code><a href="../reference/pk_records_check.html">pk_records_check()</a></code> checks the detection-record table, <code><a href="../reference/pk_events_group.html">pk_events_group()</a></code> groups detections into independent events, <code><a href="../reference/pk_effort_tally.html">pk_effort_tally()</a></code> counts effort, and <code><a href="../reference/pk_history_build.html">pk_history_build()</a></code> builds the detection histories, replicates and catches that the occupancy, multi-scale and removal fits take.</li>
 <li>Two readers: <code><a href="../reference/pk_records_fdis.html">pk_records_fdis()</a></code> reads electrofishing passes from the files the knowledge package writes from the provincial electrofishing export, and <code><a href="../reference/pk_records_wi.html">pk_records_wi()</a></code> reads <a href="https://newgraphenvironment.github.io/peek/articles/wildlife-insights.html">a Wildlife Insights camera-trap download</a>. Each reader’s output was compared with the tables in use before it, and every difference has a cause.</li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
