@@ -229,7 +229,7 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   expect_true(all(k$n == bundle$built$reps))
   expect_gte(bundle$built$reps, 10000)
   expect_true(all(k$errors == 0))
-  expect_true(all(k$line %in% c("table", "grid", "context", "form", "range")))
+  expect_true(all(k$line %in% c("table", "grid", "context", "form", "range", "floor_high")))
   # the rule, read again from each kind's own sites, samples, theta, occupancy and p: "3/1" is
   # three samples at `several` sites and one at the rest, and a single number every site's
   shows <- 1 - (1 - k$p)^f$replicates
@@ -241,10 +241,13 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   expect_equal(k$site_detection, detection)
   at_least <- function(n) n >= rule[["samples"]]
   expect_equal(k$resampled, (k$several * at_least(first) + (k$sites - k$several) * at_least(rest)) / k$sites)
-  in_rule <- k$sites >= rule[["sites"]] & k$psi >= rule[["psi_low"]] & k$psi <= rule[["psi_high"]] &
-    k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & detection >= rule[["detected"]] - 1e-9 &
-    shows >= rule[["sample_detected"]] & k$resampled >= rule[["resampled"]]
+  in_rule <- peek:::recovery_in_rule_multiscale(
+    data.frame(sites = k$sites, psi = k$psi, theta = k$theta, detected = detection, sample_detected = shows,
+               resampled = k$resampled),
+    rule = rule, high = bundle$rule_high
+  )
   expect_identical(k$in_rule, in_rule)
+  expect_identical(bundle$rule_high, peek:::recovery_rule_multiscale_high)
   # The verdicts are of the numbers beside them. The margin is the least distance of a number
   # the verdict reads from its line, in that number's Monte Carlo errors: the bias and the
   # coverage of the three estimates, and the bias, the calibration and the coverage of both
@@ -352,6 +355,24 @@ test_that("the form and the range in the samples bundle are their rules' answers
   expect_identical(rule[["resampled"]], bundle$form$choice$share)
   expect_identical(rule[["psi_low"]], bundle$range$choice$psi_low)
   expect_identical(rule[["psi_high"]], bundle$range$choice$psi_high)
+  # the floor above 0.5 (#102): its new kinds at each detection above the floor, and the range's
+  # at the floor, every cell once; its answer is the rule's on them, and the package holds it
+  high <- peek:::recovery_psi_floor_multiscale
+  expect_identical(bundle$high$facts, high)
+  cells <- peek:::recovery_psi_floor_cells(high, replicates = f$replicates, p = f$p)
+  on <- rbind(k[k$line == "floor_high", ], k[k$line == "range" & k$psi %in% high$psi, ])
+  expect_identical(nrow(on), nrow(cells))
+  at <- match(paste(cells$psi, cells$detection, cells$samples, cells$sites),
+              paste(on$psi, round(on$site_detection, 9), on$samples, on$sites))
+  expect_false(anyNA(at))
+  expect_equal(on$theta[at], cells$theta, tolerance = 1e-12)
+  expect_identical(
+    bundle$high$choice,
+    peek:::recovery_psi_floor_choose(
+      cbind(cells[c("psi", "detection", "samples", "sites")], on[at, c("meets", "margin")])
+    )
+  )
+  expect_identical(peek:::recovery_rule_multiscale_high, bundle$high$choice$floors)
 })
 
 # What sites that share water do to a multi-scale fit is bundled by
@@ -405,10 +426,11 @@ test_that("the shared-water bundle's kinds are its facts', and its margins and v
   # the survey each design's kinds vary is inside the rule for a standard design
   shows <- 1 - (1 - f$p)^f$replicates
   expect_identical(
-    2 * f$pairs >= rule[["sites"]] & f$psi >= rule[["psi_low"]] & f$psi <= rule[["psi_high"]] &
-      d$theta >= rule[["theta_low"]] & d$theta <= rule[["theta_high"]] &
-      1 - (1 - d$theta * shows)^d$samples >= rule[["detected"]] & shows >= rule[["sample_detected"]] &
-      d$samples >= rule[["samples"]],
+    peek:::recovery_in_rule_multiscale(
+      data.frame(sites = 2 * f$pairs, psi = f$psi, theta = d$theta, detected = 1 - (1 - d$theta * shows)^d$samples,
+                 sample_detected = shows, resampled = as.numeric(d$samples >= rule[["samples"]])),
+      rule = rule
+    ),
     rep(TRUE, nrow(d))
   )
   # each estimate's bias is its mean less the value the surveys were drawn from

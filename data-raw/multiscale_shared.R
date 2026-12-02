@@ -123,10 +123,11 @@ cat("bar:", paste(names(bar), bar, collapse = ", "), "\n")
 # the survey each design's kinds vary is inside the rule for a standard design
 shows <- 1 - (1 - p)^replicates
 designs$site_detection <- 1 - (1 - designs$theta * shows)^designs$samples
-designs$in_rule <- 2 * pairs >= rule[["sites"]] & psi >= rule[["psi_low"]] & psi <= rule[["psi_high"]] &
-  designs$theta >= rule[["theta_low"]] & designs$theta <= rule[["theta_high"]] &
-  designs$site_detection >= rule[["detected"]] & shows >= rule[["sample_detected"]] &
-  as.numeric(designs$samples >= rule[["samples"]]) >= rule[["resampled"]]
+designs$in_rule <- get("recovery_in_rule_multiscale", ns)(
+  data.frame(sites = 2 * pairs, psi = psi, theta = designs$theta, detected = designs$site_detection,
+             sample_detected = shows, resampled = as.numeric(designs$samples >= rule[["samples"]])),
+  rule = rule
+)
 cat("pairs", pairs, "replicates", replicates, "psi", psi, "p", p, "\n")
 print(format(designs, digits = 4), row.names = FALSE)
 cat("\n")
