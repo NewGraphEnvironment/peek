@@ -82,7 +82,7 @@ moves, and #9 points here.
 | - [x] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/106 | A | 7 | opus |
 | - [x] 9 | #94 | 11: the references from the group library (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/112 | B | 7, 8 | sonnet |
 | - [x] 10 | #103 | 13: before the flip (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/111 | B | 8 | opus |
-| - [ ] 11 | #109 | 14, 15: removal's statistic that keeps sites apart; multi-scale above 0.5 (2 issues) | open | A | 9 | opus |
+| - [x] 11 | #109 | 14, 15: removal's statistic that keeps sites apart; multi-scale above 0.5 (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/120 | A | 9 | opus |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
 release. #8, going public, stays open until the flip and is last on it.
@@ -249,7 +249,7 @@ flips the repository nor cuts the release.
 
 ### 14. Removal's statistic that keeps sites apart
 
-- [ ] Carried by move 11, #109
+- [x] Carried by move 11, #109 (merged in https://github.com/NewGraphEnvironment/peek/pull/120)
 
 **Touches:** `R/pk_fit_removal.R`, `R/recovery-removal.R`, `tests/testthat/test-pk_fit_removal.R`, `tests/testthat/test-recovery-removal.R`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `vignettes/removal.Rmd`, `inst/vignette-data/`
 
@@ -260,7 +260,7 @@ measured on the goodness-of-fit scenarios before it is chosen.
 
 ### 15. Multi-scale above 0.5
 
-- [ ] Carried by move 11, #109
+- [x] Carried by move 11, #109 (merged in https://github.com/NewGraphEnvironment/peek/pull/120)
 
 **Touches:** `R/recovery-multiscale.R`, `data-raw/multiscale_samples.R`, `tests/testthat/test-recovery-multiscale-designs.R`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `vignettes/multiscale.Rmd`, `inst/vignette-data/`
 
