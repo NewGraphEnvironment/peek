@@ -215,7 +215,7 @@ reader's issue tests them: the `NA` rows for a taxon a unit could not assess, a 
 whose `time` falls outside its unit (the check refuses it; the reader drops and reports it),
 and the move from local time to UTC.
 
-## Times of day from records (#55)
+## Times of day from records
 
 **Verified:** 2026-12-01 · **Issues:** #55, #71 · **Produced by:** a read of the two works
 below, from their abstracts on each article's first page (no PDF could be had: the publisher's
