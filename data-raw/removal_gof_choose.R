@@ -20,11 +20,13 @@
 # statistic is not run at two passes, where the fit matches the pooled catch.
 #
 # The rule that chooses, `recovery_gof_choose_removal()` in R/recovery-removal.R, was written
-# at peek#109's gate before this script was first run: eligible where the model holds, at three
-# and at two passes; then the highest power where p differs among sites at three passes, then
-# at two; a tie left goes to chisq_sites. A probe of 100 surveys a scenario at the gate had both
-# candidates rejecting every survey where p differs among sites, so the expected answer was
-# chisq_sites, by the last step.
+# at peek#109's gate before this script was first run: eligible where the share rejected where the
+# model holds is at most 0.05 and 2 Monte Carlo errors, at three and at two passes; then the
+# candidates whose share rejected where p differs among sites at three passes is within 2 errors
+# of the highest stay in (the error of the difference, taken as if the two were measured on
+# different surveys), and the same is read at two passes among those; a tie left goes to
+# chisq_sites. A probe of 100 surveys a scenario at the gate had both candidates rejecting every
+# survey where p differs among sites, so the expected answer was chisq_sites, by the last step.
 #
 # Prints each statistic's share rejected on each scenario with its Monte Carlo error, then the
 # rule's answer, and whether the package's site by site statistic (`removal_chisq_sites()`) is

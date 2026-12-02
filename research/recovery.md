@@ -1764,7 +1764,8 @@ site's mean pass of capture lies from the fitted one. A candidate is eligible wh
 rejected where the model holds is at most 0.05 and 2 Monte Carlo errors, at three passes and at
 two (a share below 0.05 is eligible however far below); then the candidates whose share rejected
 where p differs among sites at three passes is within 2 Monte Carlo errors of the highest stay
-in, and the same is read at two passes among those; a tie left goes to the per-site chi-square,
+in, the error here that of the difference between the two shares, taken as if they were measured
+on different surveys, and the same is read at two passes among those; a tie left goes to the per-site chi-square,
 which reads every pass of a site and not only its mean. Measured on 2026-12-02 on the Apple M4 Max (`inst/vignette-data/gof_removal.rds`; and,
 the same numbers, first on the Apple M1 Max, `data-raw/logs/removal_gof/20261202_i109_*`):
 
