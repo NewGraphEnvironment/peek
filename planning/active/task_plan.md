@@ -147,7 +147,7 @@ Mechanism, decided here (promoted class; reported, not asked):
       rows: the wrap, the longitude sign, the mean anchors' rows, the local date, left-out rows
       not counted, the event rule, each refusal; and one row emptying the new file list, as
       `records-readers-missing` does for readers.
-- [ ] `data-raw/bayesian_alignment_check.R` (it is not run by CI; run it after the `R/` edits).
+- [x] `data-raw/bayesian_alignment_check.R` (it is not run by CI; run it after the `R/` edits).
 - [ ] `/code-check branch`, three-round floor, fixes as follow-up commits; then merge `main`.
 - [ ] Run the mutation rows by id once the suite passes at HEAD; every row must be noticed.
       Log to `data-raw/logs/recovery_run/<yyyymmdd>_i71_recovery_mutate_times.txt`.
