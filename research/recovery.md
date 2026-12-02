@@ -2552,7 +2552,7 @@ for each statistic, removal's site by site statistic and its two-pass reason, th
 chose it, the two-pass scenarios, the floor above occupancy 0.5 and the one reader of the rule.
 Run by id at `25b2851`, 37 of 39 were noticed; the two that were not had tests that could not
 tell (the level read at two passes reached the same answer through the preferred candidate, and
-with two candidates the rule returns before its two-pass step), and both were noticed once their
+with two candidates the two-pass step never meets one that lost at three passes), and both were noticed once their
 tests were strengthened (`data-raw/logs/recovery_run/20261202_i109_recovery_mutate_rows.txt`, the
 first run). With every bundle rebuilt, at `7ff5213` on 2026-12-02, the whole table noticed 761 of
 761 defects, in 2 hours 17 minutes at 4 workers on the Apple M4 Max (20 minutes for the run with

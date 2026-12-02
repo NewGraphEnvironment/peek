@@ -1,0 +1,20 @@
+## Checklist read
+
+From the index: "Code Check — R" (all headings, in particular "Moving prose into a code chunk hides it from tools that scan the document", "Tests that silently do not run", "testthat counts an uncaught error under `error`, not `failed`", "`expect_false(identical(x, y))` cannot fail when the two are different types", "Rscript reads a script as it runs, so never edit a script while a run of it is in flight"); "Code Check Conventions" (Mechanisms: "A guard that fails toward pass", "A fixture that cannot reach the failure mode", "Verification that reads its own output", "A guard's scope, escape hatches, and remedies", "Restore the bug and prove the guard fires", "One fact derived twice"; Rules that stand alone: "Documentation Staleness"). The Python, Shell and Spatial sections were skimmed by heading only, since the diff touches none of their areas.
+
+## Findings
+
+- **[severity: claim]** research/recovery.md:2554 — "with two candidates the rule returns before its two-pass step" is false as written. In `recovery_gof_choose_removal()` (R/recovery-removal.R:194-198), with two eligible candidates that tie at three passes, `left` keeps both and the rule does reach `best_of(rate("differs_two"), left)`. What actually made `rem-gof-choose-back` unnoticeable is that with two candidates the two-pass step is reached only when both are still in, so `left` equals `eligible` there and no candidate that lost at three passes exists for the mutation to bring back. Commit 88f5d1b's message says this correctly ("with two candidates the two-pass step never sees one that lost at three passes"); the paragraph rewrote it into a claim the code contradicts. A suggested fix: "with two candidates the two-pass step is reached only when both are still in". (The first parenthetical, "the level read at two passes reached the same answer through the preferred candidate", makes the removed check the subject where 88f5d1b makes the test the subject: "the level test reached the same answer". It reads loosely but is not false.)
+  - **Rule:** none
+
+Everything else was checked and holds:
+- CLAUDE.md sentence: every name exists and does what the sentence says. `gof_checks()` is at R/pk_diag_gof.R:156 and `gof_skip()` at :147; a named reason stops that row alone (:91-99). Removal's `gof` is `removal_chisq` on `colSums`, and `gof_sites` is `removal_chisq_sites`; at two passes the reason is named `gof` only, so `gof_sites` runs. `recovery_gof_choose_removal()` is read by data-raw/removal_gof_choose.R, which writes gof_removal.rds. `recovery_rule_multiscale_high` is 0.6/0.96 and 0.7/0.98. `recovery_psi_floor_choose()` is called in data-raw/multiscale_samples.R:395. The scripts and tests decide "inside the rule" through `recovery_in_rule_multiscale()`.
+- recovery.md numbers:
+  - The mutation table log (7ff5213) reads 761 of 761 noticed. It started at 19:23:08Z and finished at 21:40:02Z (2 h 17 min), with the run with no mutation done at 19:42:47Z (about 20 min).
+  - 566 of 582 tests turned red. The 16 that did not are 2 print, 2 names, the tagline, the skipped `goccu()` test, 7 same-seed tests and 3 references tests, which sum to 16.
+  - The by-id log (25b2851) reads 37 of 39, with the two unnoticed rows named. Both rows are NOTICED in the table log.
+  - `recovery_mutate.R` goes from 726 rows at f390c2a to 761, so 35 were added. The six re-pointed rows are the six run by id that are not new (gof-alpha, gof-not-run, ms-range-unchecked, ms-range-missing, rem-gof-two-passes, rem-gof-passes-first).
+  - None of the 18 `test_that()` titles the branch added is among the 16.
+  - `ms-high-constant` turns red test-recovery-bundle.R:376's `expect_identical(recovery_rule_multiscale_high, bundle$high$choice$floors)` among its five.
+  - Hand check of data-raw/multiscale_samples.R:417, re-run on inst/vignette-data/samples_multiscale.rds. It passes with the package's floor and stops with a floor for 0.6 alone and with 0.98 at 0.6.
+- vignettes/removal.Rmd: the purled code parses, and its deparsed expressions are identical to 92d43b2's.
