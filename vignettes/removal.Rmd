@@ -545,7 +545,8 @@ stopifnot(
   identical(unique(g$scenario), scenarios), identical(unique(g$check), c("gof", "gof_sites")), !any(g$stop),
   # every row ran on every survey, but the pooled one at two passes, which runs on none
   all(g$ran[ran] == g$datasets[ran]), !anyNA(g$rejected[ran]), identical(!ran, g$check == "gof" & g$passes == 2),
-  abs(gof_at("holds") - 0.05) <= 0.04, abs(s_holds - 0.05) <= 0.04, abs(gof_at("holds_two", "gof_sites") - 0.05) <= 0.04,
+  abs(gof_at("holds") - 0.05) <= 0.04, abs(s_holds - 0.05) <= 0.04,
+  abs(gof_at("holds_two", "gof_sites") - 0.05) <= 0.04,
   gof_at("p_falls") < 0.3, gof_at("p_falls", "gof_sites") < gof_at("p_falls"), g_differs < 0.3,
   s_differs > 0.95, gof_at("differs_two", "gof_sites") > 0.75,
   identical(unname(passes), c(3, 3, 3, 2, 2)), length(falls_p) == 3, length(sites_p) == 2,
