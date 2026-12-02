@@ -1,6 +1,6 @@
-bayesian_alignment_check 2026-12-02T16:41:14Z
-commit 88f5d1b0729e7edaa18640ef9ac4909089379f58; models occupancy, multiscale, removal
-the working tree is NOT as committed:  M data-raw/logs/bayesian_alignment/20261202_i109_bayesian_alignment_check.txt  M research/bayesian_alignment_removal.md ?? data-raw/logs/recovery_run/20261202_i109_recovery_mutate_rows.txt ?? planning/active/review-round2.md 
+bayesian_alignment_check 2026-12-02T19:21:54Z
+commit 7ff52135d06b3c6e1ae6989bde28f2a43f6d4314; models occupancy, multiscale, removal
+the working tree is NOT as committed:  M NEWS.md  M vignettes/removal.Rmd 
 R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
 == occupancy: research/bayesian_alignment.md md5 aeb26f09bebf0eb984b1a6a71e530920
 ok   line 78 mcelreath2020StatisticalRethinking p. 44
