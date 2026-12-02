@@ -44,7 +44,8 @@ test_that("mean solar time is the UTC instant moved by longitude, worked by hand
   s <- at(c("west", "east"), latitude = c(50, 50), longitude = c(-120, 30))
   got <- pk_history_times(x, s, time = "mean_solar")
   expect_named(got, "deer")
-  expect_equal(sort(got$deer), sort(c(hours(12), hours(1))))
+  # in the order of the instants: west's 20:00 UTC before east's 23:00
+  expect_equal(got$deer, c(hours(12), hours(1)))
   expect_true(all(got$deer >= 0 & got$deer < 2 * pi))
 })
 
@@ -61,7 +62,7 @@ test_that("a time just before midnight stays below 2 pi, and the date line joins
   expect_equal(apart(got$elk, got$bear), 48 / 3600, tolerance = 1e-9)
 })
 
-test_that("sunrise and sunset are NOAA's, held to suntools' to half a minute", {
+test_that("sunrise and sunset are NOAA's, held to suntools' to 3 seconds", {
   # suntools 1.1.0's sunriset(), measured 2026-12-01, written in mean solar minutes
   ref <- data.frame(
     date = c("2024-03-20", "2024-06-21", "2024-12-21", "2024-09-01"),
@@ -69,8 +70,10 @@ test_that("sunrise and sunset are NOAA's, held to suntools' to half a minute", {
     sunrise = c(361.337, 424.978, 542.207, 362.151), sunset = c(1093.960, 1018.691, 894.410, 1077.579)
   )
   got <- peek:::sun_times(as.Date(ref$date), ref$latitude, ref$longitude)
-  expect_equal(got$sunrise, ref$sunrise, tolerance = 0.5 / 1440, scale = 1440)
-  expect_equal(got$sunset, ref$sunset, tolerance = 0.5 / 1440, scale = 1440)
+  # 0.003 minutes apart at most, measured 2026-12-01; the sun taken at noon alone, not again at
+  # each event, puts the equinox's sunrise at 49 degrees 0.52 minutes off
+  expect_lt(max(abs(got$sunrise - ref$sunrise)), 0.05)
+  expect_lt(max(abs(got$sunset - ref$sunset)), 0.05)
   # the southern winter's short day, the northern winter's shorter one
   expect_lt(got$sunset[3] - got$sunrise[3], got$sunset[2] - got$sunrise[2])
 })
@@ -171,18 +174,19 @@ test_that("with events, each event gives the time of its earliest detection", {
   x <- rbind(
     timed(c("2024-06-04 10:20:00", "2024-06-04 10:00:00", "2024-06-04 10:10:00")),
     timed("2024-06-04 18:00:00"),
-    timed("2024-06-04 20:00:00")
+    timed(c("2024-06-04 20:00:00", "2024-06-04 22:00:00"))
   )
-  x$event <- c(1L, 1L, 1L, 2L, NA)
+  # two detections with no event: each its own
+  x$event <- c(1L, 1L, 1L, 2L, NA, NA)
   s <- at()
   got <- pk_history_times(x, s, time = "mean_solar")$deer
   ms <- function(h) hours((h - 123 / 15) %% 24)
-  expect_equal(sort(got), sort(ms(c(10, 18, 20))))
+  expect_equal(sort(got), sort(ms(c(10, 18, 20, 22))))
   # pk_events_group() numbers them so
   g <- pk_events_group(x[names(x) != "event"], window = 30)
-  expect_equal(sort(pk_history_times(g, s, time = "mean_solar")$deer), sort(ms(c(10, 18, 20))))
+  expect_equal(sort(pk_history_times(g, s, time = "mean_solar")$deer), sort(ms(c(10, 18, 20, 22))))
   # without events, every detection
-  expect_length(pk_history_times(x[names(x) != "event"], s, time = "mean_solar")$deer, 5)
+  expect_length(pk_history_times(x[names(x) != "event"], s, time = "mean_solar")$deer, 6)
 })
 
 test_that("an event with no timed detection is left out and counted as one", {
@@ -200,7 +204,9 @@ test_that("rows that are not detections give no time", {
     row_out(taxon = "deer", detected = NA),
     rec()
   )
-  expect_length(pk_history_times(x, at())$deer, 1)
+  # and are not counted as left out
+  expect_no_warning(got <- pk_history_times(x, at()))
+  expect_length(got$deer, 1)
 })
 
 test_that("taxa are chosen by name, and a name the table never gives warns", {

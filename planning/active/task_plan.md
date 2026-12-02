@@ -126,7 +126,7 @@ Mechanism, decided here (promoted class; reported, not asked):
 - [x] `@seealso [pk_history_times()]` in `R/pk_fit_overlap.R` (roxygen only).
 - [x] The new vector in `R/records-columns.R`, read by `test-recovery-bundle.R`, with the
       comment in `R/recovery.R` updated to name it (a comment, so no digest moves).
-- [ ] `devtools::document()`, `lintr::lint_package()` per file against `origin/main`, and the
+- [x] `devtools::document()`, `lintr::lint_package()` per file against `origin/main`, and the
       whole suite.
 
 ## Phase 4: Docs and site
