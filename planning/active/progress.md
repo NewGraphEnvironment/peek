@@ -37,3 +37,6 @@
 - Code-check rounds 4 (eight claims, fixed 1de8299), 5 (two claims, fixed 28ac118), 6 (the rule's description in a second copy, a defect inside round 5's fix; every copy enumerated and fixed, 92d43b2).
 - Commits: 4de0123, 08c4c43, 94d66e2, 1de8299, 28ac118, 92d43b2, 493ed07
 - Next: the mutation table's result into "Each guard shown red"; a last round over that and CLAUDE.md; the verdict; archive; PR.
+- Mutation table: 761 of 761 noticed at 7ff5213, 2 h 17 min on the M4 Max; 566 of 582 tests red, the 16 others the known kinds; the samples script's stop shown red by hand (ee775bc).
+- Code-check rounds 7 (one claim in the new paragraph, fixed 7ec9516). The loop ended on enumeration after 7 rounds (round 6 had found a defect inside round 5's fix): the nine copies of the choosing rule's description, and every claim of the diff after round 6. Verdict written at 7ec9516. Seven review rounds plus the Plan review: past the five-a-task bound, said in the report.
+- Lint against `main`: one new lint (a long guard line), wrapped (7bc7fe1); the rest as on `main`.
