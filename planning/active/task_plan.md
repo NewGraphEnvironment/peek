@@ -148,7 +148,7 @@ Mechanism, decided here (promoted class; reported, not asked):
       not counted, the event rule, each refusal; and one row emptying the new file list, as
       `records-readers-missing` does for readers.
 - [x] `data-raw/bayesian_alignment_check.R` (it is not run by CI; run it after the `R/` edits).
-- [ ] `/code-check branch`, three-round floor, fixes as follow-up commits; then merge `main`.
+- [x] `/code-check branch`, three-round floor, fixes as follow-up commits; then merge `main`.
 - [x] Run the mutation rows by id once the suite passes at HEAD; every row must be noticed.
       Log to `data-raw/logs/recovery_run/<yyyymmdd>_i71_recovery_mutate_times.txt`.
 
@@ -172,7 +172,7 @@ Mechanism, decided here (promoted class; reported, not asked):
 
 ## Validation
 - [ ] Tests pass: the whole suite, including the bundle test with the new file listed.
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`).
+- [x] `/code-check` clean (once over the branch with `/code-check branch`).
 - [ ] PWF checkboxes match landed work.
 - [ ] `/planning-archive` on completion.
 
