@@ -426,7 +426,7 @@ alone.
 
 - **Data.** Every survey in this article is simulated by
   [`pk_sim_overlap()`](https://newgraphenvironment.github.io/peek/reference/pk_sim_overlap.md).
-  The simulation results were built on 2026-11-28.
+  The simulation results were built on 2026-12-02.
 - **Software.** The R package `peek` ([Irvine 2026](#ref-peek)) and, for
   the figures, [`ggplot2`](https://ggplot2.tidyverse.org) ([Wickham
   2016](#ref-ggplot2)). The estimate is checked in the package’s tests

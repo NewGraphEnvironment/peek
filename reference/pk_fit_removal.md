@@ -91,12 +91,21 @@ An estimate the boundary check flags at 0 or 1 is returned with no
 standard error and no interval: see
 [`pk_diag_boundary()`](https://newgraphenvironment.github.io/peek/reference/pk_diag_boundary.md).
 Every abundance is computed from `p`, so when `p` is flagged the `N`
-rows lose their intervals too. The goodness-of-fit check compares the
-catch on each pass, over all sites, with what the fit expects. It is not
-run where the catch did not fall, at any number of passes, since there
-is then no fitted abundance to simulate from; nor with two passes where
-it fell, since the model then fits that catch exactly. Its row says
-which.
+rows lose their intervals too.
+
+Two rows check the fit by simulation
+([`pk_diag_gof()`](https://newgraphenvironment.github.io/peek/reference/pk_diag_gof.md)),
+both from the same simulated surveys. `gof` compares the catch on each
+pass, summed over the sites, with what the fit expects: it sees a
+capture probability that falls from pass to pass, now and then.
+`gof_sites` makes the same comparison site by site, each site's catch
+shared among its passes as the fit expects, and sums it: it sees a
+capture probability that differs among sites, which the summed catch
+hides. Neither is run where the catch did not fall, at any number of
+passes, since there is then no fitted abundance to simulate from. With
+two passes where the catch fell, `gof` is not run, since the model then
+fits the summed catch exactly, and `gof_sites` is. Each row says why it
+was not run.
 
 ## References
 
@@ -177,10 +186,12 @@ fit
 #>  sites_with_catch             20     1  yes    
 #>  catch_declines             1.55     2  yes    
 #>  gof                              0.05  not run
+#>  gof_sites                        0.05  not run
 #>   optimiser: not run: stats::optimize() returns no convergence code
 #>   catch_declines: 0 of 20 sites with a catch caught as many on the last pass as on the first; 0 caught none
 #>   gof: not run (nsim = 0)
-#> 2 checks not run.
+#>   gof_sites: not run (nsim = 0)
+#> 3 checks not run.
 
 # the capture probability, and abundance at the first sites
 head(fit$estimates)
@@ -204,6 +215,7 @@ fit_flat$diagnostics
 #> 5 sites_with_catch      <NA> 1.000000e+01 1e+00  TRUE
 #> 6   catch_declines      <NA> 2.111111e+00 2e+00 FALSE
 #> 7              gof      <NA>           NA 5e-02    NA
+#> 8        gof_sites      <NA>           NA 5e-02    NA
 #>                                                                                         note
 #> 1                                     not run: stats::optimize() returns no convergence code
 #> 2                                                                                           
@@ -212,4 +224,5 @@ fit_flat$diagnostics
 #> 5                                                                                           
 #> 6 10 of 10 sites with a catch caught as many on the last pass as on the first; 0 caught none
 #> 7                                                                         not run (nsim = 0)
+#> 8                                                                         not run (nsim = 0)
 ```

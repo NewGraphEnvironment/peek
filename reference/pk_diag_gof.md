@@ -32,10 +32,12 @@ pk_diag_gof(fit, nsim = 199, alpha = 0.05)
 
 ## Value
 
-A data frame with one row and the columns of `fit$diagnostics`: `check`,
-`parameter`, `value` (the p-value), `limit` (`alpha`), `pass` and `note`
-(the statistic, c-hat and the number of simulated surveys). Where the
-check was not run, `value` and `pass` are `NA` and `note` says why.
+A data frame with one row for each statistic (one, `gof`, for every
+model but removal, which has `gof` and `gof_sites`) and the columns of
+`fit$diagnostics`: `check`, `parameter`, `value` (the p-value), `limit`
+(`alpha`), `pass` and `note` (the statistic, c-hat and the number of
+simulated surveys). Where a check was not run, `value` and `pass` are
+`NA` and `note` says why.
 
 ## Details
 
@@ -49,6 +51,17 @@ For a multi-scale fit the statistic is a chi-square of the same kind,
 one level down: the observed and expected number of samples with none,
 one, two and so on of their replicates positive, among samples with the
 same number of replicates run.
+
+A removal fit has two statistics, each a row, both read on the same
+simulated surveys. `gof` is a chi-square of the catch on each pass,
+summed over the sites, against the fit: it sees a capture probability
+that falls from pass to pass, but seldom one that differs among sites,
+since catches summed over sites of high and low capture still fall much
+as one probability's would. `gof_sites` is the same chi-square taken
+site by site and summed, which sees capture that differs among sites.
+See
+[`pk_fit_removal()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_removal.md)
+for where each is not run.
 
 An overlap fit
 ([`pk_fit_overlap()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_overlap.md))

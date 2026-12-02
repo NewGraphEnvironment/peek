@@ -85,10 +85,11 @@ was not run.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame with one row and the columns of <code>fit$diagnostics</code>: <code>check</code>,
+    <p>A data frame with one row for each statistic (one, <code>gof</code>, for every model but
+removal, which has <code>gof</code> and <code>gof_sites</code>) and the columns of <code>fit$diagnostics</code>: <code>check</code>,
 <code>parameter</code>, <code>value</code> (the p-value), <code>limit</code> (<code>alpha</code>), <code>pass</code> and <code>note</code> (the statistic,
-c-hat and the number of simulated surveys). Where the check was not run, <code>value</code> and
-<code>pass</code> are <code>NA</code> and <code>note</code> says why.</p>
+c-hat and the number of simulated surveys). Where a check was not run, <code>value</code> and <code>pass</code>
+are <code>NA</code> and <code>note</code> says why.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -99,6 +100,12 @@ simulated surveys; a value well above 1 is overdispersion.</p>
 <p>For a multi-scale fit the statistic is a chi-square of the same kind, one level down: the
 observed and expected number of samples with none, one, two and so on of their replicates
 positive, among samples with the same number of replicates run.</p>
+<p>A removal fit has two statistics, each a row, both read on the same simulated surveys. <code>gof</code>
+is a chi-square of the catch on each pass, summed over the sites, against the fit: it sees a
+capture probability that falls from pass to pass, but seldom one that differs among sites,
+since catches summed over sites of high and low capture still fall much as one probability's
+would. <code>gof_sites</code> is the same chi-square taken site by site and summed, which sees capture
+that differs among sites. See <code><a href="pk_fit_removal.html">pk_fit_removal()</a></code> for where each is not run.</p>
 <p>An overlap fit (<code><a href="pk_fit_overlap.html">pk_fit_overlap()</a></code>) has no model of the detections behind it, so there is no
 survey to simulate from it: its row is not run at any <code>nsim</code>, and says why, or at <code>nsim = 0</code>
 that none was asked for.</p>

@@ -524,7 +524,7 @@ as a unit.
   species is detected in are those of two published camera-trap surveys;
   the other three are built from the first of them or set by hand, as
   “Where does it break?” says. The simulation results were built on
-  2026-11-27.
+  2026-12-02.
 - **Software.** The R package `peek` ([Irvine 2026](#ref-peek)), which
   computes both estimates with `iNEXT` 3.0.2 ([Hsieh et al.
   2025](#ref-iNEXT), [2016](#ref-hsieh_etal2016iNEXTpackage)) and, for

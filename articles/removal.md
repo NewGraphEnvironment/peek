@@ -40,11 +40,15 @@ answer depends on the survey:
   is 70% at half the sites and 30% at the other half, abundance averages
   72% of the truth at the sites where it is lower and 107% where it is
   higher.
-- **The checks flag the first and seldom the others.** Every survey
-  whose catch did not fall is flagged. Where the capture probability
-  fell from pass to pass, or differed among sites, no check flags a
-  survey but goodness of fit, which fails 12% and 18% of them against 4%
-  where the model holds. A fit can fail no check and still be off.
+- **The checks flag the first and the third, and seldom the second.**
+  Every survey whose catch did not fall is flagged. Where capture
+  differed among sites, the goodness-of-fit check that compares each
+  site’s catch with the fit fails 100% of surveys, against 4% where the
+  model holds. Where the capture probability fell from pass to pass, no
+  check flags a survey but goodness of fit, and that seldom: the check
+  on the catch summed over the sites fails 12% of them and the one site
+  by site 7%, against 4% and 4% where the model holds. A fit can fail no
+  check and still be off.
 
 The figure below sets each estimate beside its truth, for the six kinds
 of survey in the two tables of surveys that meet the conditions and
@@ -211,15 +215,16 @@ question:
 | `boundary p` | Is capture probability stuck at 0% or 100%? | no problem |  |
 | `sites_with_catch` | Was any fish caught at any site? | no problem |  |
 | `catch_declines` | Did the catch fall from pass to pass, over all the sites? | no problem |  |
-| `gof` | Do the data look like data this model could have produced? | no problem |  |
+| `gof` | Does the catch on each pass, summed over the sites, look like one this model could have produced? | no problem |  |
+| `gof_sites` | Does each site’s catch on each pass look like one this model could have produced? | no problem |  |
 
-The seven checks returned with the example’s fit. {.table}
+The eight checks returned with the example’s fit. {.table}
 
 Here `optimiser` is not run, since the search for capture probability,
 [`stats::optimize()`](https://rdrr.io/r/stats/optimize.html), returns no
-convergence code for it to read, and the other six find nothing against
-their limits. That does not show that an estimate is right: “Where does
-it break?” has surveys that fail no check and still run low.
+convergence code for it to read, and the other seven find nothing
+against their limits. That does not show that an estimate is right:
+“Where does it break?” has surveys that fail no check and still run low.
 
 `catch_declines` reads the pass on which a fish was caught, averaged
 over every fish caught. Where that average is not below the middle pass,
@@ -229,14 +234,16 @@ search stopped. The fit comes back flagged, with no interval for any
 estimate. The note beside the check counts the sites whose own catch did
 not fall, and those that caught nothing.
 
-The last check, goodness of fit, compares the catch on each pass, summed
-over the sites, with what the fit expects. It simulates 199 surveys from
-the fit and fails when the real data fit worse than nearly all of them,
-a method called a **parametric bootstrap**. It is not run where the
-catch did not fall, at any number of passes, since the fit then has no
-abundance to simulate from; nor with two passes where the catch fell,
-since the model then matches the summed catch exactly. Its row says
-which.
+The last two checks, **goodness of fit**, ask whether the real data look
+like data the fitted model would produce. Both simulate 199 surveys from
+the fit and fail when the real data fit worse than nearly all of them, a
+method called a **parametric bootstrap**. `gof` compares the catch on
+each pass, summed over the sites, with what the fit expects; `gof_sites`
+makes the same comparison site by site. Neither is run where the catch
+did not fall, at any number of passes, since the fit then has no
+abundance to simulate from. With two passes where the catch fell, `gof`
+is not run, since the model then matches the summed catch exactly, and
+`gof_sites` is. Each row says why it was not run.
 
 ## How close does it come?
 
@@ -339,35 +346,43 @@ fit. {.table style="width:100%;"}
   faster than one capture probability explains, the fit reads capture
   probability as 68%, above even the first pass’s 60%, and abundance
   averages 87% of the truth. No check but goodness of fit flags it, and
-  that one seldom (below).
+  that seldom (below).
 - **Capture that differs among sites.** Where one pass catches 70% of
   the fish at half the sites and 30% at the other half, the fit still
   has one capture probability for every site. It reads it as 55%, near
   the average of the two, which no site has. Abundance then averages
   28.9 fish where the truth is 40 at the sites where capture is lower,
   72% of the truth, with intervals that hold the truth at 12% of them;
-  and 42.8 fish, 107% of the truth, where it is higher. No check but
-  goodness of fit flags it, and that one seldom (below).
+  and 42.8 fish, 107% of the truth, where it is higher. Goodness of fit
+  site by site flags nearly every such survey (below).
 
 ### What does the goodness-of-fit check see?
 
-The last of the checks asks whether the real data look like data the
-fitted model would produce. A check that finds nothing does not show the
-model is right. When the model is right, the check fails about 5% of
-surveys, which is how it is set. It seldom sees a capture probability
-that falls by pass, or one that differs among sites: summed over the
-sites, those catches still fall much as one capture probability’s would.
+The last two checks ask whether the real data look like data the fitted
+model would produce. A check that finds nothing does not show the model
+is right. When the model is right, each fails about 5% of surveys, which
+is how it is set. The check on the catch summed over the sites seldom
+sees a capture probability that falls by pass, or one that differs among
+sites: summed over the sites, those catches still fall much as one
+capture probability’s would. The check site by site sees capture that
+differs among sites, at three passes and at two, where the summed check
+cannot run; it sees a capture probability that falls by pass less often
+than the summed check does.
 
-| The survey | Surveys the check failed |
-|:---|---:|
-| The model is right | 4% |
-| Capture probability falls by pass, and the model allows one value for every pass | 12% |
-| Capture probability differs among sites, and the model allows one value for every site | 18% |
+| The survey | `gof`, summed over the sites | `gof_sites`, site by site |
+|:---|---:|---:|
+| The model is right | 4% | 4% |
+| Capture probability falls by pass, and the model allows one value for every pass | 12% | 7% |
+| Capture probability differs among sites, and the model allows one value for every site | 18% | 100% |
+| The model is right, two passes | not run | 2% |
+| Capture probability differs among sites, two passes | not run | 88% |
 
-How often the goodness-of-fit check failed, over 200 simulated surveys a
-row, each of 30 sites, 3 passes and 40 fish a site. Where capture falls,
-the passes catch 60%, 45%, 30% in turn; where it differs among sites,
-70% at half the sites and 30% at the other half. {.table}
+How often each goodness-of-fit check failed, over 200 simulated surveys
+a row, each of 30 sites, 3 passes but where the row says two, and 40
+fish a site. Where capture falls, the passes catch 60%, 45%, 30% in
+turn; where it differs among sites, 70% at half the sites and 30% at the
+other half. With two passes the check summed over the sites is not run,
+since the fit matches the summed catch exactly. {.table}
 
 ### What was not tried?
 
@@ -378,7 +393,7 @@ between passes, or passes that stop once a pass catches nothing.
 
 - **Data.** Every survey in this article is simulated by
   [`pk_sim_removal()`](https://newgraphenvironment.github.io/peek/reference/pk_sim_removal.md).
-  The simulation results were built on 2026-11-27.
+  The simulation results were built on 2026-12-02.
 - **Software.** The R package `peek` ([Irvine 2026](#ref-peek)) and, for
   the figures, [`ggplot2`](https://ggplot2.tidyverse.org) ([Wickham
   2016](#ref-ggplot2)). The fit is checked in the package’s tests

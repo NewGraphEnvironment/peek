@@ -462,7 +462,7 @@ heterogeneity. A lot is half the sites with a detection of 95% and half
 
 - **Data.** Every survey in this article is simulated by
   [`pk_sim_occupancy()`](https://newgraphenvironment.github.io/peek/reference/pk_sim_occupancy.md).
-  The simulation results were built on 2026-11-28 with `unmarked` 1.5.2.
+  The simulation results were built on 2026-12-02 with `unmarked` 1.5.2.
 - **Software.** The R packages `peek` ([Irvine 2026](#ref-peek)),
   `unmarked` ([Kellner et al.
   2023](#ref-kellner_etal2023unmarkedpackage)) and, for the figures,

@@ -22,32 +22,34 @@ fitted. The answer depends on the survey:
 
 - **On the four kinds of survey the model was held to, the estimates are
   right on average.** Each meets a set of **conditions** on the survey,
-  all but three of them fixed before any result was seen: at least 35
+  all but four of them fixed before any result was seen: at least 35
   sites, at least half of them with three or more samples; a species at
-  30% to 50% of sites, with its DNA in 10% to 90% of the samples taken
+  30% to 70% of sites, with its DNA in 10% to 90% of the samples taken
   where it is; enough replicates that a sample carrying the DNA shows it
   at least 80% of the time; and enough samples that a site holding the
-  species gives a positive at least 93% of the time. The farthest, DNA
-  in a sample in the survey called “Replicates stopped at a first
+  species gives a positive at least 93% of the time where the species is
+  at up to 50% of sites, 96% up to 60% and 98% up to 70%. The farthest,
+  DNA in a sample in the survey called “Replicates stopped at a first
   positive” in the figure below, averages 60.4% where the truth is
   60.0%. The intervals, built to hold the truth in 95% of surveys, hold
   it in 94% to 96%.
-- **Three conditions were set by measurement.** The four kinds passed
-  two tests, called the **bars** here: the average estimate close enough
-  to the truth, and the interval holding the truth often enough. “How
-  close does it come?” gives both as numbers. The conditions first asked
-  that a site holding the species give a positive 80% of the time, with
-  two samples at half the sites, and allowed a species at up to 70% of
+- **Four conditions were set by measurement.** The four kinds passed two
+  tests, called the **bars** here: the average estimate close enough to
+  the truth, and the interval holding the truth often enough. “How close
+  does it come?” gives both as numbers. The conditions first asked that
+  a site holding the species give a positive 80% of the time, with two
+  samples at half the sites, and allowed a species at up to 70% of
   sites. Surveys simulated at that floor missed the bars; a floor raised
   to 96% still allowed two samples a site that missed; and occupancy
-  away from 50% had not been measured. So each of the three was set by a
-  rule written before its surveys were run, but for one choice made on
-  the results, which number of samples the floor is read on: the floor
-  is now 93%, with three samples at half the sites or more, and
-  occupancy stops at 50%, since some surveys at 60% missed. In the
-  measurement those rules read, all 31 kinds of survey inside the
-  conditions meet the bars, the closest with room. “How many samples
-  does a site need?” has those.
+  away from 50% had not been measured. So each was set by a rule written
+  before its surveys were run, but for one choice made on the results,
+  which number of samples the floor is read on: the floor is now 93%,
+  with three samples at half the sites or more; at that floor occupancy
+  stops at 50%, since some surveys at 60% missed; and above it a site
+  must give a positive more often: 96% of the time at 60% and 98% of the
+  time at 70% occupancy. In the measurement those rules read, all 49
+  kinds of survey inside the conditions meet the bars, the closest with
+  room. “How many samples does a site need?” has those.
 - **The other surveys tried show three ways it goes wrong.** With too
   few samples at a site: with one, occupancy and DNA in a sample cannot
   be told apart, and with two where few samples carry the DNA the
@@ -356,18 +358,20 @@ numbers summarise the result ([Morris et al.
   they need to be.
 
 The conditions in the answer above are a rule about the survey, set
-before any result was seen but for three of its numbers:
+before any result was seen but for four of its numbers:
 
 - at least 35 sites, at least half of them with three or more samples;
-- a species at 30% to 50% of sites, with its DNA in 10% to 90% of the
+- a species at 30% to 70% of sites, with its DNA in 10% to 90% of the
   samples taken where it is;
 - enough replicates that a sample carrying the DNA shows it at least 80%
   of the time, and enough samples that a site holding the species gives
-  a positive at least 93% of the time.
+  a positive at least 93% of the time where the species is at up to 50%
+  of sites, 96% up to 60% and 98% up to 70%.
 
 The floor on that last chance, the three samples and how many sites need
-them, and the upper end of occupancy were not set in advance: they were
-80%, two and 70%, and “How many samples does a site need?” says how each
+them, the upper end of occupancy at that floor, and the floor above it
+were not set in advance: the first three were 80%, two and 70%, and the
+last did not exist. “How many samples does a site need?” says how each
 came to be what it is.
 
 Those chances are 100% less the chance of missing every time. With a
@@ -651,8 +655,38 @@ surveys miss, and each misses on the answer to “was it here?”: at the
 sites with no positive, the fit’s chance that the species is there
 anyway runs high, by more than the bar’s 2 percentage points, as it did
 below the first floor. That chance grows with occupancy, and so does how
-far it runs high. So the upper end of the range stays at 50%, and the
-conditions allow a species at 30% to 50% of sites.
+far it runs high. So at this floor the upper end of the range stays at
+50%.
+
+**And above 50%?** The chance runs high less where a site that holds the
+species gives a positive more often. So a second rule, written before
+its surveys were run, asks each share above 50% for a chance of a
+positive, the lowest of 93%, 96% and 98% at which every survey at that
+chance or a higher one, with three and five samples at every site and
+35, 40 and 60 sites, meets the bars with room; never less than a lower
+share asks; and the range climbs while each share has one.
+
+| Sites that hold the species, and how often a site that holds it gives a positive | 3 samples, 35 sites | 3 samples, 40 sites | 3 samples, 60 sites | 5 samples, 35 sites | 5 samples, 40 sites | 5 samples, 60 sites |
+|---:|:--:|:--:|:--:|:--:|:--:|:--:|
+| 60%, 93% | no | no | yes | no | yes | yes |
+| 60%, 96% | yes | yes | yes | yes | yes | yes |
+| 60%, 98% | yes | yes | yes | yes | yes | yes |
+| 70%, 93% | no | no | no | no | no | yes |
+| 70%, 96% | no | yes, narrowly | yes | no | yes | yes |
+| 70%, 98% | yes | yes | yes | yes | yes | yes |
+
+Whether a survey meets the bars above 50% occupancy, by how often a site
+that holds the species gives a positive. The rows at 93% are the table
+above’s. Every survey has 3 replicates of each sample that show the DNA
+60% of the time, and was simulated 10,000 times. {.table}
+
+At 60% every survey meets the bars with room once a site gives a
+positive 96% of the time, and at 70% once it does 98% of the time. Where
+70% of sites hold the species and a site gives a positive 96% of the
+time, three surveys of 35 and 40 sites miss the bars or meet them
+without room. So the conditions allow a species at 30% to 70% of sites,
+asking for a positive at least 93% of the time where the species is at
+up to 50% of sites, 96% up to 60% and 98% up to 70%.
 
 Extra samples at only some of the sites help, but at this size not
 enough. With three samples at 12 of the 40 sites and one at the rest,
@@ -801,19 +835,19 @@ site as independent, and a positive as the species at that site.
 
 Three things. No survey here has a species that arrives or leaves
 between samples, a positive from contamination, or a covariate on
-detection in a replicate held to the bar. And above 50% occupancy the
-conditions stop because some surveys at 60% missed. More sites and more
-samples help there, as the table of occupancy shows, but the conditions
-keep one range for every size of survey, and whether a higher floor on
-site detection holds the bars there was not tried.
+detection in a replicate held to the bar. And above 70% occupancy
+nothing was measured. Between 50% and 70% the floor on a site’s
+detection was measured at 60% and 70% only, and a share between them is
+asked for the higher one’s. More sites also help there, as the table of
+occupancy shows, but the conditions ask every size of survey for the
+same floor.
 
 ## Data and software
 
 - **Data.** Every survey in this article is simulated by
   [`pk_sim_multiscale()`](https://newgraphenvironment.github.io/peek/reference/pk_sim_multiscale.md);
   for the paired sites, the states of each pair were drawn first and
-  handed to it. The simulation results were built on 2026-11-28 and
-  2026-11-27.
+  handed to it. The simulation results were built on 2026-12-02.
 - **Software.** The R package `peek` ([Irvine 2026](#ref-peek)) and, for
   the figures, [`ggplot2`](https://ggplot2.tidyverse.org) ([Wickham
   2016](#ref-ggplot2)).

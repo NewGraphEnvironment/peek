@@ -42,6 +42,11 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="peek-development-version">peek (development version)<a class="anchor" aria-label="anchor" href="#peek-development-version"></a></h2>
+<ul><li>A removal fit’s goodness of fit has a second row, <code>gof_sites</code>, which compares each site’s catch on each pass with the fit. It sees a capture probability that differs among sites, which the pooled <code>gof</code> row sums away, and it runs at two passes, where <code>gof</code> cannot. <code><a href="../reference/pk_diag_gof.html">pk_diag_gof()</a></code> returns a row for each statistic a model has.</li>
+<li>The <a href="https://newgraphenvironment.github.io/peek/articles/multiscale.html">multi-scale article</a>’s conditions reach occupancy above 50%, where a site holding the species gives a positive more often: at least 96% of the time at 60% occupancy and 98% at 70%.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="peek-020">peek 0.2.0<a class="anchor" aria-label="anchor" href="#peek-020"></a></h2>
 <ul><li>
 <code><a href="../reference/pk_history_times.html">pk_history_times()</a></code> turns detection records into the times of day <code><a href="../reference/pk_fit_overlap.html">pk_fit_overlap()</a></code> takes, from each site’s position: anchored to sunrise and sunset by default, or by the mean sun, with no time zone needed. Detections with no time, or on a day with no sunrise, are left out and counted.</li>

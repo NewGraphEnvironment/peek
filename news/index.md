@@ -1,5 +1,19 @@
 # Changelog
 
+## peek (development version)
+
+- A removal fit’s goodness of fit has a second row, `gof_sites`, which
+  compares each site’s catch on each pass with the fit. It sees a
+  capture probability that differs among sites, which the pooled `gof`
+  row sums away, and it runs at two passes, where `gof` cannot.
+  [`pk_diag_gof()`](https://newgraphenvironment.github.io/peek/reference/pk_diag_gof.md)
+  returns a row for each statistic a model has.
+- The [multi-scale
+  article](https://newgraphenvironment.github.io/peek/articles/multiscale.html)’s
+  conditions reach occupancy above 50%, where a site holding the species
+  gives a positive more often: at least 96% of the time at 60% occupancy
+  and 98% at 70%.
+
 ## peek 0.2.0
 
 - [`pk_history_times()`](https://newgraphenvironment.github.io/peek/reference/pk_history_times.md)
