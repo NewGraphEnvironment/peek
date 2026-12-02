@@ -6055,8 +6055,8 @@ mutations <- list(
     id = "times-na-events-merged", what = "detections with no event made one event",
     file = "R/pk_history_times.R",
     edits = list(c(
-      "ifelse(is.na(event), paste0(\"row\", seq_len(nrow(d))), event)",
-      "event"
+      "event_id[is.na(event)] <- -seq_len(sum(is.na(event)))",
+      "event_id[is.na(event)] <- 0L"
     )),
     tests = "pk_history_times"
   ),
@@ -6064,7 +6064,7 @@ mutations <- list(
     id = "times-taxa-unsorted", what = "the taxa returned in the table's order, not text order",
     file = "R/pk_history_times.R",
     edits = list(c(
-      "wanted <- if (is.null(taxon)) sort(unique(d$taxon), method = \"radix\") else taxon",
+      "wanted <- if (is.null(taxon)) text_sorted(unique(d$taxon)) else taxon",
       "wanted <- if (is.null(taxon)) unique(d$taxon) else taxon"
     )),
     tests = "pk_history_times"
@@ -6142,22 +6142,22 @@ mutations <- list(
     tests = "pk_history_times"
   ),
   list(
-    id = "times-keys-unknown-encoding",
-    what = "the table's site and taxon left in an unknown encoding, which a radix sort refuses",
+    id = "times-text-unmarked",
+    what = "text beyond ASCII sorted as it came, which a radix sort refuses when its encoding is unknown",
     file = "R/pk_history_times.R",
     edits = list(c(
-      "  d$taxon <- enc2utf8(d$taxon)\n  d$site <- enc2utf8(d$site)\n",
+      "  if (any(u)) Encoding(k)[u] <- \"bytes\"\n",
       ""
     )),
     tests = "pk_history_times"
   ),
   list(
-    id = "times-sites-unknown-encoding",
-    what = "the caller's site names left in an unknown encoding, which a radix sort refuses",
+    id = "times-taxa-enc2utf8",
+    what = "the table's taxa read through enc2utf8(), which writes text beyond ASCII as escapes in a C locale",
     file = "R/pk_history_times.R",
     edits = list(c(
-      "    enc2utf8(as.character(sites$site))",
-      "    as.character(sites$site)"
+      "  d <- x[x$detected %in% 1L, , drop = FALSE]\n",
+      "  d <- x[x$detected %in% 1L, , drop = FALSE]\n  d$taxon <- enc2utf8(d$taxon)\n"
     )),
     tests = "pk_history_times"
   ),

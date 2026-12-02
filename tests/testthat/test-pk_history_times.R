@@ -245,21 +245,39 @@ test_that("a site with a detection needs one position, and a position must be on
   expect_length(pk_history_times(n, at(100000L))$deer, 1)
 })
 
-test_that("text of unknown encoding, as read.csv() gives it, is read", {
-  skip_if_not(l10n_info()[["UTF-8"]], "needs a UTF-8 locale")
-  x <- rbind(timed("2024-06-04 10:00:00", site = "Rivi\u00e8re", taxon = "\u00e9lan"),
-             timed("2024-06-04 11:00:00", site = "Rivi\u00e8re", taxon = "deer"))
-  Encoding(x$site) <- "unknown"
-  Encoding(x$taxon) <- "unknown"
-  s <- at("Rivi\u00e8re")
-  Encoding(s$site) <- "unknown"
-  got <- pk_history_times(x, s)
-  expect_length(got, 2)
-  expect_length(got[["deer"]], 1)
-  # and a site with no row, or no position, is named, not refused for its encoding
-  expect_error(pk_history_times(x, at("a")), "no row in `sites`")
-  s$latitude <- NA
-  expect_error(pk_history_times(x, s), "no `latitude`")
+test_that("text of unknown encoding, as read.csv() gives it, is read as given, in any locale", {
+  river <- "Rivi\u00e8re"
+  elk <- "\u00e9lan"
+  Encoding(river) <- "unknown"
+  Encoding(elk) <- "unknown"
+  # the text beyond ASCII comes first, where a radix sort checks it
+  x <- rbind(timed("2024-06-04 10:00:00", site = river, taxon = elk),
+             timed("2024-06-04 11:00:00", site = river, taxon = "deer"))
+  x$event <- c(elk, "row1")
+  s <- at(river)
+  bytes <- function(v) lapply(v, charToRaw)
+  check <- function() {
+    got <- pk_history_times(x, s)
+    expect_length(got, 2)
+    # in byte order, and the name as given
+    expect_identical(bytes(names(got)), bytes(c("deer", elk)))
+    expect_length(pk_history_times(x, s, taxon = elk)[[1]], 1)
+    # a site with no row, or no position, is named, not refused for its encoding
+    expect_error(pk_history_times(x, at("a")), "no row in `sites`")
+    s$latitude <- NA
+    expect_error(pk_history_times(x, s), "no `latitude`")
+  }
+  check()
+  old <- Sys.getlocale("LC_CTYPE")
+  on.exit(Sys.setlocale("LC_CTYPE", old), add = TRUE)
+  Sys.setlocale("LC_CTYPE", "C")
+  check()
+})
+
+test_that("a detection with no event is its own, whatever the events are called", {
+  x <- timed(c("2024-06-04 10:00:00", "2024-06-04 12:00:00", "2024-06-04 14:00:00"))
+  x$event <- c(NA, "row1", "zzz")
+  expect_length(pk_history_times(x, at(), time = "mean_solar")$deer, 3)
 })
 
 test_that("one survey at a time, and the arguments are checked", {
@@ -289,8 +307,8 @@ test_that("our sunrise is activity's coarser one, to within minutes", {
   for (lat in c(-50, -20, 0, 30, 55)) {
     ours <- peek:::sun_times(days, lat, 0)
     theirs <- activity:::get_suntimes(as.POSIXct(days) + 43200, lat, 0, 0)
-    # activity's fixed obliquity and two-term equation of time: at most 10.2 minutes apart on
-    # these days and latitudes, measured 2026-12-01
+    # activity's fixed obliquity and two-term equation of time: under 10 minutes apart on these
+    # days and latitudes (9.6 at most, measured 2026-12-01)
     expect_lt(max(abs(ours$sunrise - theirs$sunrise * 60)), 15)
     expect_lt(max(abs(ours$sunset - theirs$sunset * 60)), 15)
   }

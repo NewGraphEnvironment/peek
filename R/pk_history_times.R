@@ -120,14 +120,17 @@ pk_history_times <- function(x, sites, taxon = NULL, time = "sun") {
     )
   }
 
-  # the detections, one per event: the earliest timed row of each, or one with no time. Keys as
-  # UTF-8: text read.csv() gives is of unknown encoding, which a radix sort refuses
+  # the detections, one per event: the earliest timed row of each, or one with no time. Events
+  # are told apart by number, so no text is sorted and an event's value cannot meet a key made
+  # for a detection with none
   d <- x[x$detected %in% 1L, , drop = FALSE]
-  d$taxon <- enc2utf8(d$taxon)
-  d$site <- enc2utf8(d$site)
-  wanted <- if (is.null(taxon)) sort(unique(d$taxon), method = "radix") else taxon
+  wanted <- if (is.null(taxon)) text_sorted(unique(d$taxon)) else taxon
   event <- if ("event" %in% names(d)) d$event else rep(NA, nrow(d))
-  group <- paste(d$taxon, d$site, ifelse(is.na(event), paste0("row", seq_len(nrow(d))), event), sep = "\002")
+  event_id <- match(event, unique(event))
+  event_id[is.na(event)] <- -seq_len(sum(is.na(event)))
+  where <- paste(d$taxon, d$site, sep = "\002")
+  key <- paste(match(where, unique(where)), event_id)
+  group <- match(key, unique(key))
   o <- order(group, as.numeric(d$time), na.last = TRUE, method = "radix")
   d <- d[o, , drop = FALSE]
   first <- !duplicated(group[o])
@@ -178,9 +181,9 @@ times_positions <- function(sites, needed) {
   }
   # a site code read as a number keeps its digits: as.character(1e5) is "1e+05", not "100000"
   site <- if (is.numeric(sites$site)) format(sites$site, scientific = FALSE, trim = TRUE, digits = 15) else
-    enc2utf8(as.character(sites$site))
+    as.character(sites$site)
   s <- data.frame(site = site, latitude = sites$latitude, longitude = sites$longitude, stringsAsFactors = FALSE)
-  missing <- sort(setdiff(needed, s$site), method = "radix")
+  missing <- text_sorted(setdiff(needed, s$site))
   if (length(missing)) {
     what <- if (length(missing) == 1L) " site with a detection has" else " sites with a detection have"
     chk::abort_chk(length(missing), what, " no row in `sites`: ", paste(missing, collapse = ", "), ".")
@@ -191,13 +194,13 @@ times_positions <- function(sites, needed) {
   if (!number(s$latitude) || !number(s$longitude)) {
     chk::abort_chk("`sites$latitude` and `sites$longitude` must be numbers, in decimal degrees.")
   }
-  blank <- sort(unique(s$site[is.na(s$latitude) | is.na(s$longitude)]), method = "radix")
+  blank <- text_sorted(unique(s$site[is.na(s$latitude) | is.na(s$longitude)]))
   if (length(blank)) {
     chk::abort_chk(
       "A site with a detection has no `latitude` or `longitude` in `sites`: ", paste(blank, collapse = ", "), "."
     )
   }
-  off <- sort(unique(s$site[abs(s$latitude) > 90 | abs(s$longitude) > 180]), method = "radix")
+  off <- text_sorted(unique(s$site[abs(s$latitude) > 90 | abs(s$longitude) > 180]))
   if (length(off)) {
     chk::abort_chk("A latitude must lie from -90 to 90 and a longitude from -180 to 180, and in `sites` ",
                    "they do not at: ", paste(off, collapse = ", "), ".")
@@ -275,6 +278,19 @@ anchor_average <- function(dat, anchor, mean_anchor = apply(anchor, 2, circular_
   base <- ifelse(flip, mean_anchor[2], mean_anchor[1])
   wrap(base + interval * share)
 }
+
+# The order of text as a radix sort gives it, taken from a copy with each string beyond ASCII
+# marked "bytes": a radix sort refuses text of unknown encoding, as read.csv() returns it, and
+# enc2utf8() would rewrite such text as escapes in a C locale. The original comes back as given.
+text_order <- function(v) {
+  k <- as.character(v)
+  u <- !is.na(k) & grepl("[^\001-\177]", k, useBytes = TRUE)
+  if (any(u)) Encoding(k)[u] <- "bytes"
+  order(k, method = "radix")
+}
+
+# Text in that order.
+text_sorted <- function(v) v[text_order(v)]
 
 # The circular mean of angles in radians, from 0 to 2 pi.
 circular_mean <- function(a) atan2(mean(sin(a)), mean(cos(a))) %% (2 * pi)
