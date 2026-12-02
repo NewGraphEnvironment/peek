@@ -37,7 +37,9 @@ Mechanism, decided here (promoted class; reported, not asked):
 - **Positions come from a `sites` data frame** with columns `site`, `latitude` and `longitude`
   (decimal degrees, WGS84), one row per site. Duplicate rows that disagree are refused. A site
   with a detection and no position, or an `NA` position, is refused. The help page shows the
-  table being built from `pk_records_wi()`'s `deployments` attribute.
+  table being built from `pk_records_wi()`'s `deployments` attribute, reduced to one row per
+  site (a site with several deployments can carry several positions), and mentions that a
+  fuzzed deployment's position is fuzzed.
 - **Return value:** a named list with one numeric vector per taxon, radians in [0, 2π), the shape
   `pk_fit_overlap(a, b)` takes. `taxon = NULL` gives every taxon detected. Naming a taxon the
   table never mentions gives a warning, as `pk_history_build()` does.
@@ -45,44 +47,69 @@ Mechanism, decided here (promoted class; reported, not asked):
   site has no sunrise or sunset (polar day or night, `time = "sun"` only), is left out, and a
   warning gives the count per reason.
 - **Events:** where `x` carries `event` (from `pk_events_group()`), each event gives one time,
-  that of its first detection. Otherwise every detected row gives one. The help page says to
-  group first. *Why:* overlap is estimated from independent records, and a burst counted as ten
-  would weight one visit tenfold.
+  that of its earliest detection by `time` (rows keep their input order, so not the first row).
+  A detected row whose `event` is `NA` is its own event. Rows left out are counted per row.
+  Without `event`, every detected row gives one time. The help page says to group first. *Why:*
+  overlap is estimated from independent records, and a burst counted as ten would weight one
+  visit tenfold.
+- **The mean anchors (added after the plan review).** Average anchoring maps each day's sunrise
+  to the mean sunrise and each sunset to the mean sunset, so the times depend on the rows the
+  means are taken over (`activity:::transtime`'s `mnanchor`). Here they are taken over every
+  timed detection in the survey, of every taxon, after the event step and before `taxon =`
+  filters, as activity takes them over the rows it is given. So two taxa returned by one call or
+  by two calls share one anchor, and `taxon = "A"` gives the `A` of `taxon = NULL` exactly. The
+  local day is the site's mean-solar date, not the UTC date. To be read again against the
+  paper's methods once its PDF is in the library (the alternative is the survey's days in
+  operation, from `start` and `end`).
+- **What is not corrected:** a camera whose own clock was wrong. Clock time at a stated offset
+  was dropped at the gate (owner, 2026-12-01).
 - **One survey at a time**, as `pk_history_build()` does, since `sites` is keyed by site alone.
 - **No logged run is owed.** `R/recovery.R` is part of every model's digest, so the new file is
   not added to `recovery_sources_none` there. It goes in a new vector beside `records_readers` in
   `R/records-columns.R`, which no digest reads, and `test-recovery-bundle.R` reads that vector
   too. Roxygen-only edits elsewhere (an `@seealso` in `R/pk_fit_overlap.R`) do not move a digest,
-  which parses and deparses the code.
+  which parses and deparses the code. The new vector gets its own name and comment, since the
+  readers' comment and the test's describe readers. The bundle test skips under another R; it
+  runs here under R 4.5.2, the bundles' R, and the report says so.
 
 ## Phase 1: The literature on which time of day
-- [ ] Find the primary papers on clock, mean solar and sun-anchored time for activity analyses
+- [x] Find the primary papers on clock, mean solar and sun-anchored time for activity analyses
       (Nouvellet et al. 2012 and Vazquez et al. 2019 are the expected starting points), and
       resolve each DOI. Add a paper missing from the group Zotero library through the Web API
       (new items only; no field of an existing item is edited without the owner's yes).
 - [ ] Read each paper against its PDF. Write into `research/records.md` what each choice does
       and which one the paper supports, including the anchoring's exact formula and what it does
-      on a day with no sunrise. Confirm or report against decision 3.
-- [ ] Rows in `research/references.csv` for each work the function's `@references` will cite,
-      with page and quote. Run `data-raw/references_check.R` on this machine if it holds the
-      library's files; otherwise say so.
+      on a day with no sunrise. Confirm or report against decision 3. Record why clock time was
+      dropped (the gate). Where no PDF can be had, read the abstract (the article's first page)
+      and activity's code, say so, and ask the owner for the PDF.
+- [x] Rows in `research/references_sources.csv` for each work (item, DOI, attachment or a note
+      where there is none). The `research/references.csv` rows anchored in
+      `R/pk_history_times.R` are written in Phase 3, once the file exists.
 
 ## Phase 2: Tests, red first (`tests/testthat/test-pk_history_times.R`)
-- [ ] Instants at a known longitude come back at the hour worked by hand (mean solar). A time
-      just before midnight UTC wraps into [0, 2π). Two sites at different longitudes give
-      different times for one instant.
-- [ ] Sun-anchored: sunrise maps to π/2 and sunset to 3π/2 (or whatever the read settles), and
-      a day at the equinox matches mean solar to a stated tolerance.
+- [ ] Instants at a known longitude come back at the hour worked by hand (mean solar), at a
+      positive and at a negative longitude. A time just before midnight UTC wraps into [0, 2π).
+      Longitudes +179.9 and -179.9 at one instant give nearly the same time of day.
+- [ ] Sun-anchored: each day's sunrise maps to the mean sunrise and its sunset to the mean
+      sunset, over the survey's timed detections. `taxon = "A"` gives exactly the `A` of
+      `taxon = NULL`. The local day is the mean-solar date, tested on an instant whose UTC date
+      differs. Sunrise at an equinox matches the NOAA value within a tolerance that covers the
+      equation of time and refraction. Southern hemisphere, seasons reversed.
+- [ ] Output does not change with the session's time zone (`withr::local_timezone()` across a
+      daylight saving change).
 - [ ] Left out and counted: rows with no `time`; days with no sunrise or sunset at a high-latitude
-      site in summer and in winter. One warning, with the counts.
+      site in summer and in winter, north and south; a day just inside the polar threshold is
+      kept. One warning, with the counts.
 - [ ] Refusals: a site with a detection and no row in `sites`, an `NA` position, duplicate site
       rows that disagree, a latitude outside ±90, a longitude outside ±180, more than one survey.
 - [ ] A taxon the table never names warns. `taxon = NULL` gives every detected taxon. An input
       with no rows, and one with no detections, each return an empty list.
-- [ ] With `event`, one time per event, its first. Without it, one per detected row.
+- [ ] With `event`, one time per event, its earliest by `time`, on rows given out of order; an
+      `NA` event on a detected row is its own event. Without `event`, one per detected row.
 - [ ] Rows with `detected` 0 or `NA` give no time.
-- [ ] Oracle: `activity::solartime()` `solar` against `time = "sun"`, and its sunrise against
-      ours, at several latitudes and dates, with the tolerance stated
+- [ ] Oracle: `activity:::transtime()` given our anchors and mean anchors reproduces
+      `time = "sun"`; `activity:::get_suntimes()` against our sunrise at several latitudes and
+      dates, both hemispheres, with the tolerance measured in minutes and stated
       (`skip_if_not_installed("activity")`).
 
 ## Phase 3: The function (`R/pk_history_times.R`)
@@ -93,6 +120,9 @@ Mechanism, decided here (promoted class; reported, not asked):
       `pk_events_group()` and `pk_records_wi()`. A runnable `@examples` that turns
       `pk_sim_overlap()`-style times into records at two simulated sites, gets them back, and
       fits `pk_fit_overlap()` with `nboot = 0`.
+- [ ] Rows in `research/references.csv` for each `@references` entry (anchor a fixed substring
+      on one line of the entry, unique in the file) and for each prose claim naming a work by
+      author and year, written by hand since the test does not find those.
 - [ ] `@seealso [pk_history_times()]` in `R/pk_fit_overlap.R` (roxygen only).
 - [ ] The new vector in `R/records-columns.R`, read by `test-recovery-bundle.R`, with the
       comment in `R/recovery.R` updated to name it (a comment, so no digest moves).
@@ -100,10 +130,11 @@ Mechanism, decided here (promoted class; reported, not asked):
       whole suite.
 
 ## Phase 4: Docs and site
-- [ ] `_pkgdown.yml`: `pk_history_times` in the `history` section. Run `pkgdown::check_pkgdown()`.
+- [ ] `pkgdown::check_pkgdown()`: `_pkgdown.yml` already selects `starts_with("pk_history_")`,
+      so it needs no edit.
 - [ ] `NEWS.md` bullet under the development heading. The PR body carries `Bump: minor`.
-- [ ] `vignettes/overlap.Rmd`: one sentence where the article defines a time of day, saying where
-      times come from in a real survey (`pk_history_times()`, sun-anchored by default). Its `.bib`
+- [ ] `vignettes/overlap.Rmd`: one sentence in the assumption bullet on sunrise (about line
+      254), which the function makes partly stale, saying where times come from in a real survey (`pk_history_times()`, sun-anchored by default). Its `.bib`
       is regenerated by `data-raw/vignette_bib.R` only if the sentence cites a work, and gets a
       `references.csv` row if so.
 - [ ] `research/records.md`: the "What the columns do not hold" bullet on local time now names
@@ -113,11 +144,13 @@ Mechanism, decided here (promoted class; reported, not asked):
 
 ## Phase 5: Mutation rows and checks
 - [ ] Rows in `data-raw/recovery_mutate.R` for `R/pk_history_times.R`, after the readers'
-      rows: the wrap, the longitude sign, the anchoring's ends, left-out rows not counted, the
-      event rule, each refusal. Run them by id once the suite passes at HEAD; every row must be
-      noticed. Log to `data-raw/logs/recovery_run/<yyyymmdd>_i71_recovery_mutate_times.txt`.
+      rows: the wrap, the longitude sign, the mean anchors' rows, the local date, left-out rows
+      not counted, the event rule, each refusal; and one row emptying the new file list, as
+      `records-readers-missing` does for readers.
 - [ ] `data-raw/bayesian_alignment_check.R` (it is not run by CI; run it after the `R/` edits).
-- [ ] `/code-check branch`, three-round floor, fixes as follow-up commits.
+- [ ] `/code-check branch`, three-round floor, fixes as follow-up commits; then merge `main`.
+- [ ] Run the mutation rows by id once the suite passes at HEAD; every row must be noticed.
+      Log to `data-raw/logs/recovery_run/<yyyymmdd>_i71_recovery_mutate_times.txt`.
 
 ## Phase 6: The split issues and the move
 - [ ] #59's body: add decision "a function of its own, `pk_history_matrix()`" (owner,

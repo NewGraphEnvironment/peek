@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25) · **Issues:** #2, #26, #25 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55) · **Issues:** #2, #26, #25, #55 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -205,8 +205,8 @@ An hour when the video feed was down has no row: it was not surveyed.
   question 3).
 - **Who or what made the identification**, and how sure it was. A reader decides what counts
   as a detection before it writes the row.
-- **Local time.** `start`, `end` and `time` are instants in UTC. A model of daily activity
-  (#13) turns them back to local or solar time from the site's position.
+- **Local time.** `start`, `end` and `time` are instants in UTC. `pk_history_times()` (#55)
+  turns them into times of day from each site's position, for `pk_fit_overlap()`: see below.
 - **Resolved names.** `taxon` is the source's own text (owner, 2026-11-16); a names file from
   disk is joined by the caller.
 
@@ -214,3 +214,55 @@ No source above needed a column the table lacks. Three things fall to the reader
 reader's issue tests them: the `NA` rows for a taxon a unit could not assess, a detection
 whose `time` falls outside its unit (the check refuses it; the reader drops and reports it),
 and the move from local time to UTC.
+
+## Times of day from records (#55)
+
+**Verified:** 2026-12-01 · **Issues:** #55, #71 · **Produced by:** a read of the two works
+below, from their abstracts on each article's first page (no PDF could be had: the publisher's
+copy of the open one and its repository copy both refused a script, and the other is behind a
+subscription), and of activity 1.3.4's `transtime()` and `get_suntimes()`, the code the first
+work says its transformation is in.
+
+An activity pattern is read against the sun, and a record's `time` is an instant in UTC. Three
+ways to turn one into a time of day were weighed at #71's gate (owner, 2026-12-01):
+
+- **Clock time at a stated offset.** What a camera prints. It moves with the time zone and with
+  daylight saving, and sunrise and sunset move against it through the year and with latitude.
+  Nouvellet et al. (2012) show that analysing behaviour by clock time rather than by the sun's
+  position gives faulty timings, and that "behaviour timing should be recorded relative to these
+  events" (p. 179). Dropped at the gate: it needs a zone for every site, and is the time the
+  works below correct.
+- **Mean solar time.** The UTC instant moved by the site's longitude, 4 minutes a degree: noon is
+  when the mean sun crosses the site's meridian. It needs no zone and makes sites at different
+  longitudes comparable, but sunrise and sunset still move through the year and with latitude.
+  `pk_history_times(time = "mean_solar")`.
+- **Time anchored to sunrise and sunset.** Vazquez et al. (2019) compare single anchoring (to one
+  solar event), equinoctial anchoring (sunrise to 06:00 and sunset to
+  18:00) and average anchoring on simulated surveys, and find that "average anchoring best
+  retrieved the original diel activity pattern" (p. 2057), the other two doing less well. They
+  find a transformation may not be needed below 20° latitude, or for a study under a month below
+  40°. The default, `time = "sun"`.
+
+**Average anchoring**, as activity's `transtime(type = "average")` does it: each detection lies
+between the day's sunrise and sunset (or sunset and the next sunrise); its place in that
+interval, as a share of it, is kept, and the interval is mapped onto the mean sunrise to the
+mean sunset (or the mean sunset to the mean sunrise). So a detection at the day's sunrise comes
+back at the mean sunrise, and one halfway through the day halfway through the mean day. The
+means are taken over the anchors of the rows given, by circular mean, so the times depend on
+which rows those are. `pk_history_times()` takes them over every timed detection in the survey,
+of every taxon, after the event step and before a taxon is chosen, so taxa compared share one
+anchor and choosing a taxon changes none of its times. Whether the paper takes the means over
+detections or over the study's days is to be read in its methods once its PDF is held.
+
+**The day and the sun.** A detection's day is its site's mean-solar date. Sunrise and sunset are
+NOAA's solar calculator's equations (the sun's declination and the equation of time, with the
+horizon at 90.833° for refraction and the sun's disc), evaluated at that date's local noon, and
+are written in mean solar time, where they no longer depend on longitude. activity's
+`get_suntimes()` uses a coarser approximation (a fixed obliquity of 23.45° and a two-term
+equation of time), so its sunrise is held to ours in minutes, and its `transtime()` given our
+anchors and means is held to ours exactly. A day with no sunrise or no sunset at its site (polar
+night or polar day, poleward of about 66° near a solstice) has no anchored time: its detections
+are left out and counted.
+
+**Not corrected:** a camera whose own clock was wrong, and the hour a camera kept when its
+setter wrote local time into a field read as UTC. Each is the reader's move to UTC (see above).
