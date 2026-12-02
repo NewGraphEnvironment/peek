@@ -185,8 +185,8 @@ mutations <- list(
   list(
     id = "gof-not-run", what = "a check that was not run leaves no row", file = "R/pk_diag_gof.R",
     edits = list(c(
-      "return(diagnostics_row(\"gof\", NA_real_, alpha, NA, \"not run (nsim = 0)\"))",
-      "return(diagnostics_empty())"
+      "if (nsim == 0) return(rows(function(k) not_run(k, \"not run (nsim = 0)\")))",
+      "if (nsim == 0) return(diagnostics_empty())"
     )),
     tests = "pk_diag_gof"
   ),
@@ -329,8 +329,8 @@ mutations <- list(
     id = "gof-alpha", what = "the goodness-of-fit check held to 0.05 whatever level is asked for",
     file = "R/pk_diag_gof.R",
     edits = list(c(
-      "diagnostics_row(\"gof\", p_value, alpha, p_value >= alpha, note)",
-      "diagnostics_row(\"gof\", p_value, 0.05, p_value >= 0.05, note)"
+      "diagnostics_row(k, p_value, alpha, p_value >= alpha, note)",
+      "diagnostics_row(k, p_value, 0.05, p_value >= 0.05, note)"
     )),
     tests = "pk_diag_gof"
   ),
@@ -2374,8 +2374,11 @@ mutations <- list(
     file = "R/recovery-multiscale.R",
     edits = list(
       c(
-        "if (nrow(table) != nrow(whole) || anyDuplicated(key(table)) || !setequal(key(table), key(whole))) {",
-        "if (FALSE) {"
+        paste0(
+          "if (nrow(table) != nrow(whole) || anyDuplicated(key(table)) || !setequal(key(table), key(whole))) {\n",
+          "    chk::abort_chk(\"The table must have one row for each occupancy, number"
+        ),
+        "if (FALSE) {\n    chk::abort_chk(\"The table must have one row for each occupancy, number"
       )
     ),
     tests = "recovery-multiscale-designs"
@@ -2386,8 +2389,8 @@ mutations <- list(
     file = "R/recovery-multiscale.R",
     edits = list(
       c(
-        "if (anyNA(table[c(\"meets\", \"margin\")])) chk::abort_chk(",
-        "if (FALSE) chk::abort_chk("
+        "occupancy, number of samples and number of sites.\")\n  }\n  if (anyNA(table[c(\"meets\", \"margin\")])) chk",
+        "occupancy, number of samples and number of sites.\")\n  }\n  if (FALSE) chk"
       )
     ),
     tests = "recovery-multiscale-designs"
@@ -2925,12 +2928,14 @@ mutations <- list(
     tests = "pk_fit_removal"
   ),
   list(
-    id = "rem-gof-two-passes", what = "the check run at two passes, where the fit matches the catch exactly",
+    id = "rem-gof-two-passes", what = "the pooled check run at two passes, where the fit matches the catch exactly",
     file = "R/pk_fit_removal.R",
     edits = list(c(
       paste0(
-        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, ",
-        "the model fits the catch on each pass exactly\")\n"
+        "  if (ncol(y) == 2) {\n",
+        "    return(c(gof = \"with two passes, where the catch fell, ",
+        "the model fits the catch on each pass exactly\"))\n",
+        "  }\n"
       ),
       ""
     )),
@@ -2944,13 +2949,13 @@ mutations <- list(
       paste0(
         "  if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {\n",
         "    return(\"the catch did not fall from pass to pass, so there is no fitted abundance to simulate from\")\n",
-        "  }\n",
-        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, ",
-        "the model fits the catch on each pass exactly\")\n"
+        "  }\n"
       ),
       paste0(
-        "  if (ncol(y) == 2) return(\"with two passes, where the catch fell, ",
-        "the model fits the catch on each pass exactly\")\n",
+        "  if (ncol(y) == 2) {\n",
+        "    return(c(gof = \"with two passes, where the catch fell, ",
+        "the model fits the catch on each pass exactly\"))\n",
+        "  }\n",
         "  if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {\n",
         "    return(\"the catch did not fall from pass to pass, so there is no fitted abundance to simulate from\")\n",
         "  }\n"
@@ -6207,6 +6212,277 @@ mutations <- list(
       "records_steps <- c(\"R/pk_history_times.R\")",
       "records_steps <- character()"
     )),
+    tests = "recovery-bundle"
+  ),
+  # ---- a goodness-of-fit row for each statistic, and removal's site by site statistic (#109)
+  list(
+    id = "gof-rows-one-checks", what = "a removal fit named only the pooled goodness-of-fit row",
+    file = "R/pk_fit_removal.R",
+    edits = list(c("gof_checks.pk_removal <- function(fit) {\n  c(\"gof\", \"gof_sites\")\n}",
+                   "gof_checks.pk_removal <- function(fit) {\n  \"gof\"\n}")),
+    tests = "pk_diag_gof|pk_fit_removal"
+  ),
+  list(
+    id = "gof-rows-nsim0-one", what = "a check not asked for (nsim = 0) left as one row whatever the statistics",
+    file = "R/pk_diag_gof.R",
+    edits = list(c(
+      "if (nsim == 0) return(rows(function(k) not_run(k, \"not run (nsim = 0)\")))",
+      "if (nsim == 0) return(not_run(\"gof\", \"not run (nsim = 0)\"))"
+    )),
+    tests = "pk_diag_gof|pk_fit_removal"
+  ),
+  list(
+    id = "gof-rows-named-stops-all", what = "a reason given for one statistic read as the fit's, stopping every row",
+    file = "R/pk_diag_gof.R",
+    edits = list(c("if (!is.null(why) && is.null(names(why))) return(", "if (!is.null(why)) return(")),
+    tests = "pk_diag_gof|pk_fit_removal"
+  ),
+  list(
+    id = "gof-rows-unnamed-runs", what = "a reason for the fit read as no statistic's, so every row runs",
+    file = "R/pk_diag_gof.R",
+    edits = list(c("if (!is.null(why) && is.null(names(why))) return(", "if (FALSE) return(")),
+    tests = "pk_diag_gof|pk_fit_removal"
+  ),
+  list(
+    id = "gof-rows-unknown", what = "a reason for a statistic the model does not have let through",
+    file = "R/pk_diag_gof.R",
+    edits = list(c("if (length(setdiff(names(why), checks))) {", "if (FALSE) {")),
+    tests = "pk_diag_gof"
+  ),
+  list(
+    id = "gof-rows-first-statistic", what = "every row given the first statistic's simulated values",
+    file = "R/pk_diag_gof.R",
+    edits = list(c("    value[run]\n", "    stats::setNames(value[rep(run[1], length(run))], run)\n")),
+    tests = "pk_diag_gof|pk_fit_removal"
+  ),
+  list(
+    id = "gof-rows-shared-filter", what = "a survey one statistic cannot be computed on dropped for both",
+    file = "R/pk_diag_gof.R",
+    edits = list(c("ok <- is.finite(simulated[, k])", "ok <- stats::complete.cases(simulated)")),
+    tests = "pk_diag_gof"
+  ),
+  list(
+    id = "gof-checks-default", what = "a model with one statistic given a second row",
+    file = "R/pk_diag_gof.R",
+    edits = list(c("gof_checks.default <- function(fit) {\n  \"gof\"\n}",
+                   "gof_checks.default <- function(fit) {\n  c(\"gof\", \"gof_other\")\n}")),
+    tests = "pk_diag_gof"
+  ),
+  list(
+    id = "rem-gof-sites-pooled", what = "the site by site statistic computed on the catch summed over the sites",
+    file = "R/pk_fit_removal.R",
+    edits = list(c(
+      "  expected <- outer(rowSums(y), pi / sum(pi))\n  sum(((y - expected)^2 / expected)[expected > 0])\n",
+      "  removal_chisq(y, pi)\n"
+    )),
+    tests = "pk_fit_removal|recovery-removal"
+  ),
+  list(
+    id = "rem-gof-sites-empty-site", what = "a site that caught nothing divided by its expected 0",
+    file = "R/pk_fit_removal.R",
+    edits = list(c(
+      "  expected <- outer(rowSums(y), pi / sum(pi))\n  sum(((y - expected)^2 / expected)[expected > 0])\n",
+      "  expected <- outer(rowSums(y), pi / sum(pi))\n  sum((y - expected)^2 / expected)\n"
+    )),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-gof-two-passes-both",
+    what = "the two-pass reason read as the fit's, so the site by site row is not run there",
+    file = "R/pk_fit_removal.R",
+    edits = list(c(
+      "return(c(gof = \"with two passes, where the catch fell, the model fits the catch on each pass exactly\"))",
+      "return(\"with two passes, where the catch fell, the model fits the catch on each pass exactly\")"
+    )),
+    tests = "pk_fit_removal|pk_diag_gof"
+  ),
+  list(
+    id = "rem-gof-past-integers-after-two", what = "an abundance past the integer range read after the two-pass reason",
+    file = "R/pk_fit_removal.R",
+    edits = list(c(
+      paste0(
+        "  if (any(round(fit$fitted$N) > .Machine$integer.max)) {\n",
+        "    return(\"a fitted abundance is beyond the whole numbers a survey can be simulated with\")\n",
+        "  }\n",
+        "  if (ncol(y) == 2) {\n",
+        "    return(c(gof = \"with two passes, where the catch fell, ",
+        "the model fits the catch on each pass exactly\"))\n",
+        "  }\n"
+      ),
+      paste0(
+        "  if (ncol(y) == 2) {\n",
+        "    return(c(gof = \"with two passes, where the catch fell, ",
+        "the model fits the catch on each pass exactly\"))\n",
+        "  }\n",
+        "  if (any(round(fit$fitted$N) > .Machine$integer.max)) {\n",
+        "    return(\"a fitted abundance is beyond the whole numbers a survey can be simulated with\")\n",
+        "  }\n"
+      )
+    )),
+    tests = "pk_fit_removal"
+  ),
+  list(
+    id = "rem-gof-choose-level-three", what = "the level of a candidate read at three passes only",
+    file = "R/recovery-removal.R",
+    edits = list(c("eligible <- rate(\"holds\") <= line & rate(\"holds_two\") <= line",
+                   "eligible <- rate(\"holds\") <= line")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-gof-choose-no-tie", what = "two candidates within 2 Monte Carlo errors of each other told apart",
+    file = "R/recovery-removal.R",
+    edits = list(c("left & best - power <= facts$margin * error", "left & power == best")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-gof-choose-no-two", what = "a tie at three passes not read at two",
+    file = "R/recovery-removal.R",
+    edits = list(c("left <- best_of(rate(\"differs_two\"), left)", "left <- left")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-gof-choose-back", what = "a candidate that lost at three passes brought back at two",
+    file = "R/recovery-removal.R",
+    edits = list(c("left <- best_of(rate(\"differs_two\"), left)", "left <- best_of(rate(\"differs_two\"), eligible)")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-gof-choose-prefer", what = "a tie left given to the other candidate", file = "R/recovery-removal.R",
+    edits = list(c("out(facts$prefer, \"prefer\")", "out(rev(facts$candidates)[1], \"prefer\")")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-gof-choose-none", what = "the first candidate chosen where none is eligible",
+    file = "R/recovery-removal.R",
+    edits = list(c("if (!any(eligible)) return(out(NA_character_, \"level\"))",
+                   "if (!any(eligible)) return(out(facts$candidates[1], \"level\"))")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-gof-choose-unchecked", what = "a table without every candidate on every scenario read",
+    file = "R/recovery-removal.R",
+    edits = list(c("if (anyDuplicated(key(table)) || !all(key(whole) %in% key(table))) {", "if (FALSE) {")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-gof-scenario-two-passes", what = "the two-pass scenario where the model holds simulated at three passes",
+    file = "R/recovery-removal.R",
+    edits = list(c("holds_two = with(\"model holds, two passes\", passes = 2)",
+                   "holds_two = with(\"model holds, two passes\", passes = 3)")),
+    tests = "recovery-removal"
+  ),
+  list(
+    id = "rem-gof-table-check", what = "every row of the goodness-of-fit table named the pooled check",
+    file = "data-raw/recovery_run.R",
+    edits = list(c("model = model, scenario = k, check = checks[j], what = s$what",
+                   "model = model, scenario = k, check = \"gof\", what = s$what")),
+    tests = "recovery-bundle"
+  ),
+  # ---- the floor on site detection above occupancy 0.5 (#102, #109)
+  list(
+    id = "ms-high-not-raised", what = "an occupancy's floor left below a lower occupancy's",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("floor <- max(sort(facts$detection)[which(held)[1]], floors$detected)",
+                   "floor <- sort(facts$detection)[which(held)[1]]")),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-high-skip", what = "an occupancy with no floor stepped over, and a higher one claimed",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("    if (!any(held)) break\n", "    if (!any(held)) next\n")),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-high-at-only", what = "a floor read at its own detection, not at every detection above it too",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("all(at$inside[at$detection >= d])", "all(at$inside[at$detection == d])")),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-high-margin", what = "a cell above 0.5 read as inside whatever its margin",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("cells$inside <- cells$meets & !(cells$margin < facts$margin)", "cells$inside <- cells$meets")),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-high-unchecked", what = "the floor above 0.5 read on a table that is not the whole grid",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      paste0(
+        "  if (nrow(table) != nrow(whole) || anyDuplicated(key(table)) || !setequal(key(table), key(whole))) {\n",
+        "    chk::abort_chk(\"The table must have one row for each occupancy, detection, number"
+      ),
+      paste0(
+        "  if (FALSE) {\n",
+        "    chk::abort_chk(\"The table must have one row for each occupancy, detection, number"
+      )
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-high-missing", what = "the floor above 0.5 read on a table with a verdict or a margin missing",
+    file = "R/recovery-multiscale.R",
+    edits = list(c(
+      "detection, number of samples and number of sites.\")\n  }\n  if (anyNA(table[c(\"meets\", \"margin\")])) chk",
+      "detection, number of samples and number of sites.\")\n  }\n  if (FALSE) chk"
+    )),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-high-fallback", what = "the range's high end claimed at 0.7 where no occupancy above 0.5 has a floor",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("if (nrow(floors)) max(floors$psi) else recovery_rule_multiscale[[\"psi_high\"]]",
+                   "if (nrow(floors)) max(floors$psi) else 0.7")),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-high-theta", what = "the cells above 0.5 given theta for three samples whatever their number",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("out$theta <- (1 - (1 - out$detection)^(1 / out$samples))",
+                   "out$theta <- (1 - (1 - out$detection)^(1 / 3))")),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-inrule-between", what = "an occupancy on a grid value read against the next value's floor",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("c(rule[[\"psi_high\"]], high$psi), left.open = TRUE)",
+                   "c(rule[[\"psi_high\"]], high$psi), left.open = FALSE)")),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-inrule-above-top", what = "an occupancy above every floor's read as inside",
+    file = "R/recovery-multiscale.R",
+    edits = list(
+      c("  floor[x$psi > top] <- Inf\n", ""),
+      c("psi = x$psi >= rule[[\"psi_low\"]] & x$psi <= top,", "psi = x$psi >= rule[[\"psi_low\"]],")
+    ),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-inrule-exact", what = "a kind built at a floor read as under it by its last bit",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("detected = x$detected >= floor - 1e-9,", "detected = x$detected >= floor,")),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-inrule-unordered", what = "a table of floors out of order read as if in order",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("if (is.unsorted(high$psi, strictly = TRUE) || any(high$psi <= rule[[\"psi_high\"]])) {",
+                   "if (FALSE) {")),
+    tests = "recovery-multiscale-designs"
+  ),
+  list(
+    id = "ms-inrule-theta-high", what = "theta above the rule's ceiling read as inside",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("theta = x$theta >= rule[[\"theta_low\"]] & x$theta <= rule[[\"theta_high\"]],",
+                   "theta = x$theta >= rule[[\"theta_low\"]],")),
+    tests = "recovery-multiscale-designs|recovery-multiscale$"
+  ),
+  list(
+    id = "ms-high-constant", what = "the package's floor above 0.5 not the samples run's answer",
+    file = "R/recovery-multiscale.R",
+    edits = list(c("recovery_rule_multiscale_high <- data.frame(psi = c(0.6, 0.7), detected = c(0.96, 0.98))",
+                   "recovery_rule_multiscale_high <- data.frame(psi = 0.6, detected = 0.96)")),
     tests = "recovery-bundle"
   )
 )

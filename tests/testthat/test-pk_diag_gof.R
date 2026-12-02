@@ -142,6 +142,24 @@ test_that("a reason given for one statistic leaves the other running, and a reas
   expect_match(d$note, "^not run: the catch did not fall")
 })
 
+test_that("a statistic that cannot be computed on a simulated survey loses that survey, and the other keeps it", {
+  set.seed(5)
+  fit <- pk_fit_removal(pk_sim_removal(30, 3, n_fish = 40, p = 0.5), nsim = 0)
+  real <- peek:::gof_statistic
+  calls <- 0
+  testthat::local_mocked_bindings(gof_statistic = function(fit, y, fitted) {
+    calls <<- calls + 1
+    value <- real(fit, y, fitted)
+    # the site by site statistic cannot be computed on every other simulated survey
+    if (calls > 1 && calls %% 2 == 0) value[["gof_sites"]] <- NA_real_
+    value
+  })
+  set.seed(8)
+  d <- pk_diag_gof(fit, nsim = 20)
+  expect_match(d$note[1], "20 simulated surveys$")
+  expect_match(d$note[2], "10 simulated surveys (10 more could not be refitted)", fixed = TRUE)
+})
+
 test_that("a reason for a statistic the model does not have is refused", {
   set.seed(5)
   fit <- pk_fit_removal(pk_sim_removal(30, 3, n_fish = 40, p = 0.5), nsim = 0)

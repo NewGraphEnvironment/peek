@@ -364,6 +364,14 @@ test_that("at many passes and a high p the fish missed are not lost to rounding,
   expect_true(all(n_rows$lower == 100 & n_rows$upper >= 100 & n_rows$upper <= 101))
 })
 
+test_that("at two passes, an abundance past the integer range stops the site by site row too", {
+  y <- matrix(c(3e9, 1e9), 2, 2, byrow = TRUE)
+  fit <- pk_fit_removal(y, nsim = 9)
+  rows <- fit$diagnostics[fit$diagnostics$check %in% c("gof", "gof_sites"), ]
+  expect_true(all(is.na(rows$pass)))
+  expect_match(rows$note, "beyond the whole numbers", fixed = TRUE)
+})
+
 test_that("catches past the integer range are fitted, and the check is skipped where the abundance is past it", {
   y <- matrix(c(3e9, 1e9, 3e8), 2, 3, byrow = TRUE)
   fit <- pk_fit_removal(y, nsim = 9)
