@@ -1,0 +1,54 @@
+overlap_smoothing
+started 2026-12-02T16:49:38Z 
+commit e23e9ddbc2851b65f9d6824f7d89369c22936893 
+code digest bf828d4c5405fee48f9984947b462d26 
+reps 1000 seed 20261122 
+R version 4.5.2 (2025-10-31) 
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+bar: |bias| <= 0.02 ; a cell is inside where its worst pair's |bias| + 2 MCSE is at or below it
+45 pairs, 25 with a true overlap from 0.4 to 0.8 
+size 100: 1040 s
+size 200: 1185 s
+size 400: 1163 s
+
+the pair in range furthest from its truth, by detections of each species and c
+ size smooth  worst   mcse    bias                  pair  truth     low   high
+  100   1.00 0.0292 0.0017 -0.0292 dusk_even x dusk_wide 0.7941 -0.0292 0.0274
+  100   1.25 0.0365 0.0017 -0.0365 dusk_even x dusk_wide 0.7941 -0.0365 0.0178
+  100   1.50 0.0423 0.0017 -0.0423 dusk_even x dusk_wide 0.7941 -0.0423 0.0112
+  100   2.00 0.0515 0.0017 -0.0515 dusk_even x dusk_wide 0.7941 -0.0515 0.0028
+  200   1.00 0.0253 0.0012  0.0253 night_2 x dusk_uneven 0.4769 -0.0178 0.0253
+  200   1.25 0.0229 0.0012 -0.0229 dusk_even x dusk_wide 0.7941 -0.0229 0.0186
+  200   1.50 0.0270 0.0012 -0.0270 dusk_even x dusk_wide 0.7941 -0.0270 0.0139
+  200   2.00 0.0334 0.0012 -0.0334 dusk_even x dusk_wide 0.7941 -0.0334 0.0078
+  400   1.00 0.0206 0.0009  0.0206 night_2 x dusk_uneven 0.4769 -0.0085 0.0206
+  400   1.25 0.0155 0.0009  0.0155 night_2 x dusk_uneven 0.4769 -0.0108 0.0155
+  400   1.50 0.0131 0.0009 -0.0131 dusk_even x dusk_wide 0.7941 -0.0131 0.0120
+  400   2.00 0.0174 0.0009 -0.0174 dusk_even x dusk_wide 0.7941 -0.0174 0.0074
+ inside
+  FALSE
+  FALSE
+  FALSE
+  FALSE
+  FALSE
+  FALSE
+  FALSE
+  FALSE
+  FALSE
+   TRUE
+   TRUE
+   TRUE
+
+outside the range, the bias runs from -0.0792 to 0.0243 over 20 pairs
+
+CHOICE: c = 1.5, from 400 detections of each species (worst pair 0.0131, MCSE 0.0009, 7.8 MCSE inside the bar)
+of 3 values of c inside the bar from the floor up; the next, c = 1.25, has a worst pair 0.0155, 0.59 MCSE past the tie line
+the package's c for estimator 4 is 1.5 (the choice) 
+the rule's detections floor is 400 (the choice) 
+wrote research/recovery_smoothing.csv 
+wrote inst/vignette-data/smoothing_overlap.rds 
+finished 2026-12-02T17:46:06Z 

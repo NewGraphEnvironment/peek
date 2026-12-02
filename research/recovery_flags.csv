@@ -228,6 +228,7 @@
 "removal","floor","sites_with_catch",0,2000
 "removal","floor","catch_declines",0,2000
 "removal","floor","gof",,0
+"removal","floor","gof_sites",,0
 "removal","four_pass","any",0,2000
 "removal","four_pass","optimiser",,0
 "removal","four_pass","hessian",0,2000
@@ -236,6 +237,7 @@
 "removal","four_pass","sites_with_catch",0,2000
 "removal","four_pass","catch_declines",0,2000
 "removal","four_pass","gof",,0
+"removal","four_pass","gof_sites",,0
 "removal","varied_n","any",0,2000
 "removal","varied_n","optimiser",,0
 "removal","varied_n","hessian",0,2000
@@ -244,6 +246,7 @@
 "removal","varied_n","sites_with_catch",0,2000
 "removal","varied_n","catch_declines",0,2000
 "removal","varied_n","gof",,0
+"removal","varied_n","gof_sites",,0
 "removal","two_pass_low_p","any",0.1295,2000
 "removal","two_pass_low_p","optimiser",,0
 "removal","two_pass_low_p","hessian",0.1295,2000
@@ -252,6 +255,7 @@
 "removal","two_pass_low_p","sites_with_catch",0,2000
 "removal","two_pass_low_p","catch_declines",0.1295,2000
 "removal","two_pass_low_p","gof",,0
+"removal","two_pass_low_p","gof_sites",,0
 "removal","falling_p","any",0,2000
 "removal","falling_p","optimiser",,0
 "removal","falling_p","hessian",0,2000
@@ -260,6 +264,7 @@
 "removal","falling_p","sites_with_catch",0,2000
 "removal","falling_p","catch_declines",0,2000
 "removal","falling_p","gof",,0
+"removal","falling_p","gof_sites",,0
 "removal","p_differs","any",0,2000
 "removal","p_differs","optimiser",,0
 "removal","p_differs","hessian",0,2000
@@ -268,6 +273,7 @@
 "removal","p_differs","sites_with_catch",0,2000
 "removal","p_differs","catch_declines",0,2000
 "removal","p_differs","gof",,0
+"removal","p_differs","gof_sites",,0
 "overlap","one_two_peaks","any",0,2000
 "overlap","one_two_peaks","optimiser",,0
 "overlap","one_two_peaks","hessian",,0

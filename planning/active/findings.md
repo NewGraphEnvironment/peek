@@ -88,6 +88,24 @@ falls by pass 0.066 and 0.053 against the pooled statistic's 0.150. A second run
 written gave the same answer and wrote a bundle the tests accepted; that bundle was not kept,
 since the M4 Max rebuilds it.
 
+## The logged runs on the M4 Max (2026-12-02, launched 16:49Z at e23e9dd, all ended by 18:50Z)
+
+Eleven runs side by side through `data-raw/runs_launch.sh`, every rc 0, about 2 h (load near 42).
+Collected in the launch clone, 24 files tarred back, checksums equal. `runs_compare.R origin/main`:
+
+- occupancy and multi-scale: the gof table gains `check`; every number identical.
+- removal: `gof_sites` rows new in flags, gof and the fingerprint, and the two two-pass scenarios;
+  every pooled `gof` number and every flag identical (0.045, 0.115, 0.180 as before).
+  `gof_sites`: 0.035 where the model holds, 0.070 where p falls, 1.000 where p differs; at two
+  passes 0.020 and 0.885.
+- samples: 24 kinds new (the floor above 0.5), the 78 old identical. The rule read 0.96 at 0.6 and
+  0.98 at 0.7, as the probe and the package; every cell at and above each floor inside by 7.0
+  Monte Carlo errors or more (0.6: smallest 7.02, 3 samples, 35 sites, at 0.96; 0.7: smallest 9.70
+  at 0.98). At 0.7 and 0.96, three cells outside: 3 samples at 35 (-2.11) and 40 (+1.46, short of
+  2), 5 samples at 35 (-0.61).
+- overlap, richness, shared, smoothing, interval, range: identical but for built and digest.
+- `research/recovery.csv` byte for byte as it was.
+
 ## Errors Encountered
 
 | Error | Resolution |
