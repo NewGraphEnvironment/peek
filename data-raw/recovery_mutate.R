@@ -6162,6 +6162,36 @@ mutations <- list(
     tests = "pk_history_times"
   ),
   list(
+    id = "times-polar-labels", what = "a polar day called night and a polar night called day",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "day <- ifelse(rise$cos_ha < -1, \"polar day\", ifelse(rise$cos_ha > 1, \"polar night\", \"\"))",
+      "day <- ifelse(rise$cos_ha < -1, \"polar night\", ifelse(rise$cos_ha > 1, \"polar day\", \"\"))"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-unnamed", what = "the list returned without the taxa's names",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  stats::setNames(out, wanted)\n",
+      "  out\n"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-event-text-keys", what = "a detection with no event keyed by text an event can be named",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "key <- paste(match(where, unique(where)), event_id)",
+      paste0(
+        "key <- paste(match(where, unique(where)), ",
+        "ifelse(is.na(event), paste0(\"row\", seq_along(event)), as.character(event)))"
+      )
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
     id = "times-sites-columns", what = "a `sites` table without its columns let through",
     file = "R/pk_history_times.R",
     edits = list(c(
