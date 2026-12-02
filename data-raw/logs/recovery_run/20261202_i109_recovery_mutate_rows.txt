@@ -1,0 +1,269 @@
+recovery_mutate
+started 2026-12-02T16:18:04Z 
+commit 25b28510eeb6bb610c5b167da91a718fde23cf8c 
+ 39 mutations
+ 4 workers side by side, of 10 cores
+
+no mutation: 91 tests, 0 failed, 0 errors, 0 skipped  (2026-12-02T16:26:06Z)
+
+done 1 of 39: rem-gof-sites-pooled NOTICED, 4 failed, 0 errors of 36  (2026-12-02T16:26:46Z, 40 s)
+done 2 of 39: rem-gof-choose-level-three UNNOTICED, 0 failed, 0 errors of 13  (2026-12-02T16:26:46Z, 40 s)
+done 3 of 39: rem-gof-choose-no-tie NOTICED, 4 failed, 0 errors of 13  (2026-12-02T16:26:46Z, 40 s)
+done 4 of 39: rem-gof-choose-no-two NOTICED, 2 failed, 0 errors of 13  (2026-12-02T16:27:25Z, 38 s)
+done 5 of 39: rem-gof-choose-prefer NOTICED, 1 failed, 0 errors of 13  (2026-12-02T16:27:25Z, 38 s)
+done 6 of 39: rem-gof-choose-back UNNOTICED, 0 failed, 0 errors of 13  (2026-12-02T16:27:27Z, 40 s)
+done 7 of 39: rem-gof-choose-none NOTICED, 2 failed, 0 errors of 13  (2026-12-02T16:28:05Z, 40 s)
+done 8 of 39: rem-gof-choose-unchecked NOTICED, 0 failed, 1 errors of 13  (2026-12-02T16:28:07Z, 42 s)
+done 9 of 39: rem-gof-scenario-two-passes NOTICED, 3 failed, 0 errors of 13  (2026-12-02T16:28:09Z, 43 s)
+done 10 of 39: gof-rows-one-checks NOTICED, 21 failed, 0 errors of 43  (2026-12-02T16:28:22Z, 17 s)
+done 11 of 39: gof-rows-nsim0-one NOTICED, 5 failed, 0 errors of 43  (2026-12-02T16:28:24Z, 17 s)
+done 12 of 39: gof-rows-named-stops-all NOTICED, 7 failed, 0 errors of 43  (2026-12-02T16:28:28Z, 19 s)
+done 13 of 39: gof-rows-unnamed-runs NOTICED, 10 failed, 5 errors of 43  (2026-12-02T16:28:41Z, 19 s)
+done 14 of 39: gof-rows-first-statistic NOTICED, 2 failed, 0 errors of 43  (2026-12-02T16:28:43Z, 19 s)
+done 15 of 39: rem-gof-two-passes-both NOTICED, 6 failed, 1 errors of 43  (2026-12-02T16:28:49Z, 21 s)
+done 16 of 39: gof-not-run NOTICED, 10 failed, 0 errors of 20  (2026-12-02T16:29:02Z, 21 s)
+done 17 of 39: gof-alpha NOTICED, 1 failed, 0 errors of 20  (2026-12-02T16:29:02Z, 19 s)
+done 18 of 39: gof-checks-default NOTICED, 16 failed, 7 errors of 20  (2026-12-02T16:29:06Z, 4 s)
+done 19 of 39: gof-rows-unknown NOTICED, 1 failed, 0 errors of 20  (2026-12-02T16:29:08Z, 19 s)
+done 20 of 39: rem-gof-two-passes NOTICED, 2 failed, 1 errors of 23  (2026-12-02T16:29:10Z, 4 s)
+done 21 of 39: rem-gof-passes-first NOTICED, 0 failed, 2 errors of 23  (2026-12-02T16:29:13Z, 4 s)
+done 22 of 39: rem-gof-sites-empty-site NOTICED, 1 failed, 0 errors of 23  (2026-12-02T16:29:15Z, 4 s)
+done 23 of 39: rem-gof-past-integers-after-two NOTICED, 0 failed, 1 errors of 23  (2026-12-02T16:29:17Z, 4 s)
+done 24 of 39: ms-range-unchecked NOTICED, 0 failed, 1 errors of 20  (2026-12-02T16:29:17Z, 2 s)
+done 25 of 39: ms-range-missing NOTICED, 0 failed, 1 errors of 20  (2026-12-02T16:29:19Z, 2 s)
+done 26 of 39: ms-high-not-raised NOTICED, 2 failed, 0 errors of 20  (2026-12-02T16:29:19Z, 2 s)
+done 27 of 39: gof-rows-shared-filter NOTICED, 1 failed, 0 errors of 20  (2026-12-02T16:29:21Z, 19 s)
+done 28 of 39: ms-high-skip NOTICED, 6 failed, 0 errors of 20  (2026-12-02T16:29:21Z, 2 s)
+done 29 of 39: ms-high-at-only NOTICED, 10 failed, 0 errors of 20  (2026-12-02T16:29:21Z, 2 s)
+done 30 of 39: ms-high-margin NOTICED, 1 failed, 0 errors of 20  (2026-12-02T16:29:23Z, 2 s)
+done 31 of 39: ms-high-unchecked NOTICED, 0 failed, 1 errors of 20  (2026-12-02T16:29:23Z, 2 s)
+done 32 of 39: ms-high-missing NOTICED, 2 failed, 0 errors of 20  (2026-12-02T16:29:23Z, 2 s)
+done 33 of 39: ms-high-fallback NOTICED, 2 failed, 0 errors of 20  (2026-12-02T16:29:25Z, 2 s)
+done 34 of 39: ms-high-theta NOTICED, 1 failed, 0 errors of 20  (2026-12-02T16:29:25Z, 2 s)
+done 35 of 39: ms-inrule-between NOTICED, 3 failed, 0 errors of 20  (2026-12-02T16:29:25Z, 2 s)
+done 36 of 39: ms-inrule-above-top NOTICED, 2 failed, 0 errors of 20  (2026-12-02T16:29:28Z, 2 s)
+done 37 of 39: ms-inrule-exact NOTICED, 2 failed, 0 errors of 20  (2026-12-02T16:29:28Z, 2 s)
+done 38 of 39: ms-inrule-unordered NOTICED, 0 failed, 1 errors of 20  (2026-12-02T16:29:28Z, 2 s)
+done 39 of 39: ms-inrule-theta-high NOTICED, 2 failed, 0 errors of 35  (2026-12-02T16:33:52Z, 466 s)
+
+gof-not-run            NOTICED   a check that was not run leaves no row
+   tests: pk_diag_gof; 10 failed, 0 errors of 20  (2026-12-02T16:29:02Z, 21 s)
+      red: test-pk_diag_gof.R: a model with two statistics gets a row for each, from one set of simulated surveys
+      red: test-pk_diag_gof.R: a check that is not run is a row that says so
+      red: test-pk_diag_gof.R: where visits stopped at a detection the check is not run, and its row says why
+      red: test-pk_diag_gof.R: every fit carries every check, run or not
+      red: test-pk_diag_gof.R: printing a fit names the checks that failed and counts those not run
+gof-alpha              NOTICED   the goodness-of-fit check held to 0.05 whatever level is asked for
+   tests: pk_diag_gof; 1 failed, 0 errors of 20  (2026-12-02T16:29:02Z, 19 s)
+      red: test-pk_diag_gof.R: the significance level can be set, and bad arguments are refused
+ms-range-unchecked     NOTICED   the range's rule read on a table that is not the whole grid
+   tests: recovery-multiscale-designs; 0 failed, 1 errors of 20  (2026-12-02T16:29:17Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a range table that is not the whole grid, or has a number missing, is refused
+ms-range-missing       NOTICED   the range's rule read on a table with a verdict or a margin missing
+   tests: recovery-multiscale-designs; 0 failed, 1 errors of 20  (2026-12-02T16:29:19Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a range table that is not the whole grid, or has a number missing, is refused
+rem-gof-two-passes     NOTICED   the pooled check run at two passes, where the fit matches the catch exactly
+   tests: pk_fit_removal; 2 failed, 1 errors of 23  (2026-12-02T16:29:10Z, 4 s)
+      red: test-pk_fit_removal.R: the goodness-of-fit statistics: a chi-square of the catch on each pass, pooled and site by site
+      red: test-pk_fit_removal.R: at two passes the reason the check is not run is true of the fit: the catch is read first (#98)
+rem-gof-passes-first   NOTICED   the passes read before the catch, so a two-pass catch that rose is told its fit is exact (#98)
+   tests: pk_fit_removal; 0 failed, 2 errors of 23  (2026-12-02T16:29:13Z, 4 s)
+      red: test-pk_fit_removal.R: at two passes the reason the check is not run is true of the fit: the catch is read first (#98)
+      red: test-pk_fit_removal.R: at two passes, an abundance past the integer range stops the site by site row too
+gof-rows-one-checks    NOTICED   a removal fit named only the pooled goodness-of-fit row
+   tests: pk_diag_gof|pk_fit_removal; 21 failed, 0 errors of 43  (2026-12-02T16:28:22Z, 17 s)
+      red: test-pk_diag_gof.R: a model with two statistics gets a row for each, from one set of simulated surveys
+      red: test-pk_diag_gof.R: a reason given for one statistic leaves the other running, and a reason for the fit stops both
+      red: test-pk_diag_gof.R: a statistic that cannot be computed on a simulated survey loses that survey, and the other keeps it
+      red: test-pk_fit_removal.R: a sound survey passes every check
+      red: test-pk_fit_removal.R: the goodness-of-fit statistics: a chi-square of the catch on each pass, pooled and site by site
+      red: test-pk_fit_removal.R: at two passes the reason the check is not run is true of the fit: the catch is read first (#98)
+      red: test-pk_fit_removal.R: catches past the integer range are fitted, and the check is skipped where the abundance is past it
+gof-rows-nsim0-one     NOTICED   a check not asked for (nsim = 0) left as one row whatever the statistics
+   tests: pk_diag_gof|pk_fit_removal; 5 failed, 0 errors of 43  (2026-12-02T16:28:24Z, 17 s)
+      red: test-pk_diag_gof.R: a model with two statistics gets a row for each, from one set of simulated surveys
+      red: test-pk_fit_removal.R: at two passes the reason the check is not run is true of the fit: the catch is read first (#98)
+gof-rows-named-stops-all NOTICED   a reason given for one statistic read as the fit's, stopping every row
+   tests: pk_diag_gof|pk_fit_removal; 7 failed, 0 errors of 43  (2026-12-02T16:28:28Z, 19 s)
+      red: test-pk_diag_gof.R: a reason given for one statistic leaves the other running, and a reason for the fit stops both
+      red: test-pk_diag_gof.R: a reason for a statistic the model does not have is refused
+      red: test-pk_fit_removal.R: the goodness-of-fit statistics: a chi-square of the catch on each pass, pooled and site by site
+      red: test-pk_fit_removal.R: at two passes the reason the check is not run is true of the fit: the catch is read first (#98)
+gof-rows-unnamed-runs  NOTICED   a reason for the fit read as no statistic's, so every row runs
+   tests: pk_diag_gof|pk_fit_removal; 10 failed, 5 errors of 43  (2026-12-02T16:28:41Z, 19 s)
+      red: test-pk_diag_gof.R: a reason given for one statistic leaves the other running, and a reason for the fit stops both
+      red: test-pk_diag_gof.R: where visits stopped at a detection the check is not run, and its row says why
+      red: test-pk_fit_removal.R: catches that do not fall put p at the edge: flagged, and every abundance loses its interval
+      red: test-pk_fit_removal.R: at two passes the reason the check is not run is true of the fit: the catch is read first (#98)
+      red: test-pk_fit_removal.R: at two passes, an abundance past the integer range stops the site by site row too
+      red: test-pk_fit_removal.R: catches past the integer range are fitted, and the check is skipped where the abundance is past it
+gof-rows-unknown       NOTICED   a reason for a statistic the model does not have let through
+   tests: pk_diag_gof; 1 failed, 0 errors of 20  (2026-12-02T16:29:08Z, 19 s)
+      red: test-pk_diag_gof.R: a reason for a statistic the model does not have is refused
+gof-rows-first-statistic NOTICED   every row given the first statistic's simulated values
+   tests: pk_diag_gof|pk_fit_removal; 2 failed, 0 errors of 43  (2026-12-02T16:28:43Z, 19 s)
+      red: test-pk_diag_gof.R: a model with two statistics gets a row for each, from one set of simulated surveys
+      red: test-pk_diag_gof.R: a statistic that cannot be computed on a simulated survey loses that survey, and the other keeps it
+gof-rows-shared-filter NOTICED   a survey one statistic cannot be computed on dropped for both
+   tests: pk_diag_gof; 1 failed, 0 errors of 20  (2026-12-02T16:29:21Z, 19 s)
+      red: test-pk_diag_gof.R: a statistic that cannot be computed on a simulated survey loses that survey, and the other keeps it
+gof-checks-default     NOTICED   a model with one statistic given a second row
+   tests: pk_diag_gof; 16 failed, 7 errors of 20  (2026-12-02T16:29:06Z, 4 s)
+      red: test-pk_diag_gof.R: the check returns one row, with the p-value and what it was made from
+      red: test-pk_diag_gof.R: a model with one statistic still has one row, with the p-value it had before a second could be added
+      red: test-pk_diag_gof.R: the same seed gives the same p-value
+      red: test-pk_diag_gof.R: a check that is not run is a row that says so
+      red: test-pk_diag_gof.R: the significance level can be set, and bad arguments are refused
+      red: test-pk_diag_gof.R: a simulated survey has the data's own visits missing, and the check holds its level there
+      red: test-pk_diag_gof.R: where visits stopped at a detection the check is not run, and its row says why
+      red: test-pk_diag_gof.R: a fit of any other class has one check, and it applies
+      red: test-pk_diag_gof.R: data the model cannot have produced are rejected
+      red: test-pk_diag_gof.R: every fit carries every check, run or not
+      red: test-pk_diag_gof.R: printing a fit names the checks that failed and counts those not run
+rem-gof-sites-pooled   NOTICED   the site by site statistic computed on the catch summed over the sites
+   tests: pk_fit_removal|recovery-removal; 4 failed, 0 errors of 36  (2026-12-02T16:26:46Z, 40 s)
+      red: test-pk_fit_removal.R: the goodness-of-fit statistics: a chi-square of the catch on each pass, pooled and site by site
+      red: test-recovery-removal.R: the pooled check seldom sees capture that differs among sites, and the site by site check sees it
+rem-gof-sites-empty-site NOTICED   a site that caught nothing divided by its expected 0
+   tests: pk_fit_removal; 1 failed, 0 errors of 23  (2026-12-02T16:29:15Z, 4 s)
+      red: test-pk_fit_removal.R: the goodness-of-fit statistics: a chi-square of the catch on each pass, pooled and site by site
+rem-gof-two-passes-both NOTICED   the two-pass reason read as the fit's, so the site by site row is not run there
+   tests: pk_fit_removal|pk_diag_gof; 6 failed, 1 errors of 43  (2026-12-02T16:28:49Z, 21 s)
+      red: test-pk_diag_gof.R: a reason given for one statistic leaves the other running, and a reason for the fit stops both
+      red: test-pk_fit_removal.R: the goodness-of-fit statistics: a chi-square of the catch on each pass, pooled and site by site
+      red: test-pk_fit_removal.R: at two passes the reason the check is not run is true of the fit: the catch is read first (#98)
+rem-gof-past-integers-after-two NOTICED   an abundance past the integer range read after the two-pass reason
+   tests: pk_fit_removal; 0 failed, 1 errors of 23  (2026-12-02T16:29:17Z, 4 s)
+      red: test-pk_fit_removal.R: at two passes, an abundance past the integer range stops the site by site row too
+rem-gof-choose-level-three UNNOTICED the level of a candidate read at three passes only
+   tests: recovery-removal; 0 failed, 0 errors of 13  (2026-12-02T16:26:46Z, 40 s)
+rem-gof-choose-no-tie  NOTICED   two candidates within 2 Monte Carlo errors of each other told apart
+   tests: recovery-removal; 4 failed, 0 errors of 13  (2026-12-02T16:26:46Z, 40 s)
+      red: test-recovery-removal.R: the rule for the second goodness-of-fit statistic reads the level, then each power, then prefers
+rem-gof-choose-no-two  NOTICED   a tie at three passes not read at two
+   tests: recovery-removal; 2 failed, 0 errors of 13  (2026-12-02T16:27:25Z, 38 s)
+      red: test-recovery-removal.R: the rule for the second goodness-of-fit statistic reads the level, then each power, then prefers
+rem-gof-choose-back    UNNOTICED a candidate that lost at three passes brought back at two
+   tests: recovery-removal; 0 failed, 0 errors of 13  (2026-12-02T16:27:27Z, 40 s)
+rem-gof-choose-prefer  NOTICED   a tie left given to the other candidate
+   tests: recovery-removal; 1 failed, 0 errors of 13  (2026-12-02T16:27:25Z, 38 s)
+      red: test-recovery-removal.R: the rule for the second goodness-of-fit statistic reads the level, then each power, then prefers
+rem-gof-choose-none    NOTICED   the first candidate chosen where none is eligible
+   tests: recovery-removal; 2 failed, 0 errors of 13  (2026-12-02T16:28:05Z, 40 s)
+      red: test-recovery-removal.R: the rule for the second goodness-of-fit statistic reads the level, then each power, then prefers
+rem-gof-choose-unchecked NOTICED   a table without every candidate on every scenario read
+   tests: recovery-removal; 0 failed, 1 errors of 13  (2026-12-02T16:28:07Z, 42 s)
+      red: test-recovery-removal.R: the rule for the second goodness-of-fit statistic reads the level, then each power, then prefers
+rem-gof-scenario-two-passes NOTICED   the two-pass scenario where the model holds simulated at three passes
+   tests: recovery-removal; 3 failed, 0 errors of 13  (2026-12-02T16:28:09Z, 43 s)
+      red: test-recovery-removal.R: the pooled check seldom sees capture that differs among sites, and the site by site check sees it
+      red: test-recovery-removal.R: a scenario's survey is the one its numbers describe
+ms-high-not-raised     NOTICED   an occupancy's floor left below a lower occupancy's
+   tests: recovery-multiscale-designs; 2 failed, 0 errors of 20  (2026-12-02T16:29:19Z, 2 s)
+      red: test-recovery-multiscale-designs.R: each occupancy's floor is the lowest detection with every cell inside at it and above
+ms-high-skip           NOTICED   an occupancy with no floor stepped over, and a higher one claimed
+   tests: recovery-multiscale-designs; 6 failed, 0 errors of 20  (2026-12-02T16:29:21Z, 2 s)
+      red: test-recovery-multiscale-designs.R: each occupancy's floor is the lowest detection with every cell inside at it and above
+      red: test-recovery-multiscale-designs.R: the range climbs while each occupancy has a floor, and stops at the first without
+ms-high-at-only        NOTICED   a floor read at its own detection, not at every detection above it too
+   tests: recovery-multiscale-designs; 10 failed, 0 errors of 20  (2026-12-02T16:29:21Z, 2 s)
+      red: test-recovery-multiscale-designs.R: each occupancy's floor is the lowest detection with every cell inside at it and above
+      red: test-recovery-multiscale-designs.R: the range climbs while each occupancy has a floor, and stops at the first without
+ms-high-margin         NOTICED   a cell above 0.5 read as inside whatever its margin
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 20  (2026-12-02T16:29:23Z, 2 s)
+      red: test-recovery-multiscale-designs.R: the range climbs while each occupancy has a floor, and stops at the first without
+ms-high-unchecked      NOTICED   the floor above 0.5 read on a table that is not the whole grid
+   tests: recovery-multiscale-designs; 0 failed, 1 errors of 20  (2026-12-02T16:29:23Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a table for the floor above 0.5 that is not the whole grid, or has a number missing, is refused
+ms-high-missing        NOTICED   the floor above 0.5 read on a table with a verdict or a margin missing
+   tests: recovery-multiscale-designs; 2 failed, 0 errors of 20  (2026-12-02T16:29:23Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a table for the floor above 0.5 that is not the whole grid, or has a number missing, is refused
+ms-high-fallback       NOTICED   the range's high end claimed at 0.7 where no occupancy above 0.5 has a floor
+   tests: recovery-multiscale-designs; 2 failed, 0 errors of 20  (2026-12-02T16:29:25Z, 2 s)
+      red: test-recovery-multiscale-designs.R: each occupancy's floor is the lowest detection with every cell inside at it and above
+      red: test-recovery-multiscale-designs.R: the range climbs while each occupancy has a floor, and stops at the first without
+ms-high-theta          NOTICED   the cells above 0.5 given theta for three samples whatever their number
+   tests: recovery-multiscale-designs; 1 failed, 0 errors of 20  (2026-12-02T16:29:25Z, 2 s)
+      red: test-recovery-multiscale-designs.R: the cells above 0.5 each give their detection, with theta inside the rule
+ms-inrule-between      NOTICED   an occupancy on a grid value read against the next value's floor
+   tests: recovery-multiscale-designs; 3 failed, 0 errors of 20  (2026-12-02T16:29:25Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a survey is inside the rule by every part, and above 0.5 by its occupancy's floor
+ms-inrule-above-top    NOTICED   an occupancy above every floor's read as inside
+   tests: recovery-multiscale-designs; 2 failed, 0 errors of 20  (2026-12-02T16:29:28Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a survey is inside the rule by every part, and above 0.5 by its occupancy's floor
+ms-inrule-exact        NOTICED   a kind built at a floor read as under it by its last bit
+   tests: recovery-multiscale-designs; 2 failed, 0 errors of 20  (2026-12-02T16:29:28Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a survey is inside the rule by every part, and above 0.5 by its occupancy's floor
+ms-inrule-unordered    NOTICED   a table of floors out of order read as if in order
+   tests: recovery-multiscale-designs; 0 failed, 1 errors of 20  (2026-12-02T16:29:28Z, 2 s)
+      red: test-recovery-multiscale-designs.R: a survey is inside the rule by every part, and above 0.5 by its occupancy's floor
+ms-inrule-theta-high   NOTICED   theta above the rule's ceiling read as inside
+   tests: recovery-multiscale-designs|recovery-multiscale$; 2 failed, 0 errors of 35  (2026-12-02T16:33:52Z, 466 s)
+      red: test-recovery-multiscale-designs.R: a survey is inside the rule by every part, and above 0.5 by its occupancy's floor
+      red: test-recovery-multiscale.R: every standard design meets the rule, and every hard one breaks it
+
+37 of 39 mutations noticed
+
+31 of 91 tests turned red under at least one mutation; 60 under none:
+   test-pk_diag_gof.R: a history nobody showed still counts, by its expected number
+   test-pk_diag_gof.R: a stopping rule is read from the history: no visit after any site's first detection
+   test-pk_diag_gof.R: probabilities that differ by site and visit are used site by site
+   test-pk_diag_gof.R: sites are compared within those visited on the same occasions
+   test-pk_diag_gof.R: the chi-square matches a hand calculation, two visits and nothing missing
+   test-pk_fit_removal.R: a fit is a pk_fit with p, then abundance at each site, named by the rows of y
+   test-pk_fit_removal.R: a narrower level gives narrower intervals
+   test-pk_fit_removal.R: a simulated survey has the data's shape and comes from the fitted abundance and p
+   test-pk_fit_removal.R: a site with no catch has abundance 0 and no interval, and adds nothing to p
+   test-pk_fit_removal.R: abundance is each site's catch over the chance of being caught, never below the catch
+   test-pk_fit_removal.R: abundance's standard error takes in the fish missed and p's uncertainty; its interval is on log(N - T)
+   test-pk_fit_removal.R: across sites, p and its standard error are multinomPois()'s, and the mean abundance is its lambda
+   test-pk_fit_removal.R: at many passes and a high p the fish missed are not lost to rounding, and every site keeps its interval
+   test-pk_fit_removal.R: input that is not a sites x passes matrix of whole catches is refused
+   test-pk_fit_removal.R: on one site the fit is Seber's estimator, as FSA computes it, and differs from Zippin's by definition
+   test-pk_fit_removal.R: p is where the likelihood of the catches given each site's total is highest
+   test-pk_fit_removal.R: predict() returns p, and abundance is read from the estimates
+   test-pk_fit_removal.R: the interval for abundance can hold 'every fish was caught'
+   test-pk_fit_removal.R: the optimiser row is not run, with its reason, on a catch that fell and on one that rose (#95)
+   test-pk_fit_removal.R: the same seed gives the same goodness-of-fit p-value
+   test-pk_fit_removal.R: the sample check counts sites with a catch, and reads the mean pass of capture against the middle pass
+   test-pk_fit_removal.R: where few fish are missed the interval for abundance stays near the catch
+   test-recovery-multiscale-designs.R: a form table that is not exactly the admitted cells, or has a number missing, is refused
+   test-recovery-multiscale-designs.R: a miss at a larger value takes every smaller value with it
+   test-recovery-multiscale-designs.R: a table that is not the whole grid, or has a number missing, is refused
+   test-recovery-multiscale-designs.R: both numbers of samples and every site count are read, with room
+   test-recovery-multiscale-designs.R: each end of the range walks out from 0.5 and stops at the first value with a cell outside
+   test-recovery-multiscale-designs.R: every admitted cell inside keeps the wording at half; any cell outside makes it every site
+   test-recovery-multiscale-designs.R: every site count is read, and a kind that meets with too little room is outside
+   test-recovery-multiscale-designs.R: the facts of the floor above 0.5 are the ones the gate wrote, and its lowest detection is the floor's
+   test-recovery-multiscale-designs.R: the floor is the lowest site detection at which every kind at it and above meets with room
+   test-recovery-multiscale-designs.R: the form measures the nine cells the wording admits, each at the detection it names
+   test-recovery-multiscale-designs.R: the form's facts are the ones the gate wrote
+   test-recovery-multiscale-designs.R: the grid the floor is read on is the one the gate wrote
+   test-recovery-multiscale-designs.R: the range's facts are the ones the gate wrote
+   test-recovery-multiscale-designs.R: where no value qualifies the floor is the fallback, and the answer says so
+   test-recovery-multiscale.R: a design's states give each site and each sample its own truth and state, by the row and column of y
+   test-recovery-multiscale.R: a scenario's survey is the one its numbers describe
+   test-recovery-multiscale.R: DNA in nearly every sample: theta is at a boundary in a third of fits, which then report no interval
+   test-recovery-multiscale.R: few replicates with low detection: psi and the states run high, and theta is often at a boundary
+   test-recovery-multiscale.R: goodness of fit sees replicates too alike, not theta that differs, and is not run where they stop
+   test-recovery-multiscale.R: many samples with DNA in few: outside the rule on site detection, and the site state runs a little high
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: balanced
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: goby_like
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: stop_after_positive
+   test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: theta_covariate
+   test-recovery-multiscale.R: one sample a site: only the product of psi and theta is estimated, and the fit says so
+   test-recovery-multiscale.R: only the design and the scenario that stop at a positive show the pattern of a stopping rule
+   test-recovery-multiscale.R: replicates stopped after a batch with a positive are not read as a stopping rule, and the check fails
+   test-recovery-multiscale.R: the designs are the ones the plan fixed, each marked standard or hard
+   test-recovery-removal.R: a design's survey is the one its facts describe, and its targets hold p and every site's abundance
+   test-recovery-removal.R: capture that differs among sites: abundance runs low where capture is low, and no check the design runs flags it
+   test-recovery-removal.R: capture that falls by pass: abundance runs low and p high, and no check flags it
+   test-recovery-removal.R: every standard design meets the rule, and every hard one breaks it
+   test-recovery-removal.R: the designs are the ones the plan fixed, each marked standard or hard
+   test-recovery-removal.R: the floor design recovers p and abundance to the bar, with no error and few flags
+   test-recovery-removal.R: the four_pass design recovers p and abundance to the bar, with no error and few flags
+   test-recovery-removal.R: the rule for p that differs among sites reads each half against the bar for a count
+   test-recovery-removal.R: the varied_n design recovers p and abundance to the bar, with no error and few flags
+   test-recovery-removal.R: two passes at a low p: the catch often does not fall, and the fit says so
+finished 2026-12-02T16:33:53Z
+UNNOTICED: rem-gof-choose-level-three, rem-gof-choose-back 

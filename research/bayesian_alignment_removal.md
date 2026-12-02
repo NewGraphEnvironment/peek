@@ -29,9 +29,9 @@ still there, one value for every site and pass, and from it the fish each site h
 the pattern occupancy set, with three differences in kind: the likelihood is of each site's
 catches given its total catch, so it has one parameter however many sites there are; an
 abundance is computed from that parameter and a site's catch, and is not itself fitted; and
-its interval is taken on another scale than a probability's. Thirty-five choices were each tied
+its interval is taken on another scale than a probability's. Thirty-six choices were each tied
 to the line of code that makes them: seventeen are choices of the pattern made again in this
-model's code, under the pattern's names, and eighteen are its own.
+model's code, under the pattern's names, and nineteen are its own.
 
 **What stands.** The abundance is the kind of estimand BDA3 separates from a parameter, a
 quantity of the units at hand, reached in the two steps that book describes. Its standard error
@@ -265,8 +265,8 @@ page; `differs by design` names where the decision is recorded.
 | `standard_rule` | `R/recovery-removal.R:18` | A design is standard with at least 30 sites, an expected catch a site of at least 30 fish, 3 or 4 passes, and one p from 0.4 to 0.7. Written before any result of this code; the catch floor is from a paper's restatement of another, which was not read, and the 30 sites are peek's own. Simulation is how a design is shown to work (Rethinking ch. 3, p. 61), and the three standard designs meet the bar. The rule is held at those three and not across its range. | aligned |
 | `recovery_gof_off` | `R/recovery-removal.R:40` | Every recovery fit runs with the goodness-of-fit check off, as the pattern's do, and the check's power is measured apart. | no bearing |
 | `recovery_live` | `tests/testthat/test-recovery-removal.R:10` | 1,000 surveys a design, live, from the logged run's seed: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
-| `recovery_false_alarm` | `tests/testthat/test-recovery-removal.R:232` | On a standard design at most 0.05 of fits may fail one of the checks that run, five of the seven a fit has, the goodness-of-fit check being off and the `optimiser` row not run since #95: the checks' own operating characteristic, measured (BDA3 ch. 4, p. 91). | aligned |
-| `hard_case_measured` | `tests/testthat/test-recovery-removal.R:269` | A hard case asserts the direction and rough size it was measured to have. Its limits were set from the first run, so they guard against change and are not a bar. | no bearing |
+| `recovery_false_alarm` | `tests/testthat/test-recovery-removal.R:245` | On a standard design at most 0.05 of fits may fail one of the checks that run, five of the eight a fit has, its two goodness-of-fit rows being off and the `optimiser` row not run since #95: the checks' own operating characteristic, measured (BDA3 ch. 4, p. 91). | aligned |
+| `hard_case_measured` | `tests/testthat/test-recovery-removal.R:282` | A hard case asserts the direction and rough size it was measured to have. Its limits were set from the first run, so they guard against change and are not a bar. | no bearing |
 | `estimand_parameter` | `R/recovery-removal.R:65` | The truth an abundance is held to is the fish its own site held in that survey, and p's the value the survey was drawn from, the mean over passes where it falls (Rethinking ch. 3, p. 61 and BDA3 ch. 10, p. 270). A count is held to a bar of its own, the pattern's row `bar_count`. | aligned |
 | `heterogeneity_case` | `R/recovery-removal.R:215` | The goodness-of-fit check's power is measured on five scenarios, each of 200 surveys with 99 simulated, the last two at two passes (#109): its operating characteristic (BDA3 ch. 4, p. 91). The two with two capture probabilities among the sites bind two simulated surveys, since the simulator takes p by pass and not by site; the hard design `p_differs` simulates its sites from the same facts the same way. | aligned |
 | `falling_p_case` | `R/recovery-removal.R:109` | Capture that falls by pass, 0.6 then 0.45 then 0.3: p is read as 0.680 and abundance low, with intervals holding the truth at 0.586 of sites, and none of the checks the recovery fits run flags it. Found by simulating the design (Rethinking ch. 3, p. 61); a pass is not a statement that an estimate is sound. | aligned |
