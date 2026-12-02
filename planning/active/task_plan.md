@@ -143,7 +143,7 @@ Mechanism, decided here (promoted class; reported, not asked):
       (Names and families paragraph).
 
 ## Phase 5: Mutation rows and checks
-- [ ] Rows in `data-raw/recovery_mutate.R` for `R/pk_history_times.R`, after the readers'
+- [x] Rows in `data-raw/recovery_mutate.R` for `R/pk_history_times.R`, after the readers'
       rows: the wrap, the longitude sign, the mean anchors' rows, the local date, left-out rows
       not counted, the event rule, each refusal; and one row emptying the new file list, as
       `records-readers-missing` does for readers.
