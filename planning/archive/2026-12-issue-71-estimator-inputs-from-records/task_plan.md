@@ -162,7 +162,7 @@ Mechanism, decided here (promoted class; reported, not asked):
       #59 are split off, placed nowhere else.
 
 ## Phase 7: Archive and PR
-- [ ] `python3 data-raw/public_scan.py --only tree`, and reword what it finds.
+- [x] `python3 data-raw/public_scan.py --only tree`, and reword what it finds. (one host name in progress.md, folded into its commit)
 - [ ] `/planning-archive`, then `/gh-pr-push`. The PR body says `Closes #55` and `Closes #71`,
       leaves #59 and #79 open, and carries `Bump: minor`.
 
@@ -171,10 +171,10 @@ Mechanism, decided here (promoted class; reported, not asked):
 - [ ] #79's PR, then #59's: each its own `/planning-init`, from the decisions now in their bodies.
 
 ## Validation
-- [ ] Tests pass: the whole suite, including the bundle test with the new file listed.
+- [x] Tests pass: the whole suite, including the bundle test with the new file listed.
 - [x] `/code-check` clean (once over the branch with `/code-check branch`).
-- [ ] PWF checkboxes match landed work.
-- [ ] `/planning-archive` on completion.
+- [x] PWF checkboxes match landed work.
+- [x] `/planning-archive` on completion.
 
 How each change is proved: hand-worked hours and the activity oracle hold the arithmetic;
 mutation rows by id show each guard going red; `pkgdown::check_pkgdown()` and the article build
