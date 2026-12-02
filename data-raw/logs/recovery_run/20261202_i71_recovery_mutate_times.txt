@@ -1,0 +1,202 @@
+recovery_mutate
+started 2026-12-02T06:01:38Z 
+commit 3d95c6024ea93de7fd2265d9170f8493871aa028 
+ 32 mutations
+ 4 workers side by side, of 10 cores
+
+no mutation: 48 tests, 0 failed, 0 errors, 0 skipped  (2026-12-02T06:01:57Z)
+
+done 1 of 32: times-longitude-sign NOTICED, 9 failed, 0 errors of 20  (2026-12-02T06:01:59Z, 2 s)
+done 2 of 32: times-utc-date NOTICED, 5 failed, 0 errors of 20  (2026-12-02T06:01:59Z, 2 s)
+done 3 of 32: times-session-date NOTICED, 5 failed, 0 errors of 20  (2026-12-02T06:01:59Z, 2 s)
+done 4 of 32: times-means-chosen NOTICED, 4 failed, 0 errors of 20  (2026-12-02T06:02:01Z, 2 s)
+done 5 of 32: times-equinoctial NOTICED, 4 failed, 0 errors of 20  (2026-12-02T06:02:01Z, 2 s)
+done 6 of 32: times-no-wrap NOTICED, 2 failed, 0 errors of 20  (2026-12-02T06:02:01Z, 2 s)
+done 7 of 32: times-one-pass NOTICED, 1 failed, 0 errors of 20  (2026-12-02T06:02:03Z, 2 s)
+done 8 of 32: times-no-refraction NOTICED, 2 failed, 0 errors of 20  (2026-12-02T06:02:03Z, 2 s)
+done 9 of 32: times-eot-sign NOTICED, 12 failed, 0 errors of 20  (2026-12-02T06:02:03Z, 2 s)
+done 10 of 32: times-polar-kept NOTICED, 2 failed, 0 errors of 20  (2026-12-02T06:02:05Z, 2 s)
+done 11 of 32: times-untimed-uncounted NOTICED, 3 failed, 0 errors of 20  (2026-12-02T06:02:05Z, 2 s)
+done 12 of 32: times-polar-uncounted NOTICED, 1 failed, 0 errors of 20  (2026-12-02T06:02:05Z, 2 s)
+done 13 of 32: times-not-detections NOTICED, 2 failed, 0 errors of 20  (2026-12-02T06:02:07Z, 2 s)
+done 14 of 32: times-events-ignored NOTICED, 3 failed, 0 errors of 20  (2026-12-02T06:02:07Z, 2 s)
+done 15 of 32: times-event-first-row NOTICED, 2 failed, 0 errors of 20  (2026-12-02T06:02:07Z, 2 s)
+done 16 of 32: times-na-events-merged NOTICED, 8 failed, 0 errors of 20  (2026-12-02T06:02:10Z, 2 s)
+done 17 of 32: times-taxa-unsorted NOTICED, 3 failed, 0 errors of 20  (2026-12-02T06:02:10Z, 2 s)
+done 18 of 32: times-unordered NOTICED, 1 failed, 0 errors of 20  (2026-12-02T06:02:10Z, 2 s)
+done 19 of 32: times-unseen-silent NOTICED, 1 failed, 0 errors of 20  (2026-12-02T06:02:12Z, 2 s)
+done 20 of 32: times-many-surveys NOTICED, 1 failed, 0 errors of 20  (2026-12-02T06:02:12Z, 2 s)
+done 21 of 32: times-site-missing NOTICED, 3 failed, 0 errors of 20  (2026-12-02T06:02:12Z, 2 s)
+done 22 of 32: times-position-blank NOTICED, 0 failed, 2 errors of 20  (2026-12-02T06:02:14Z, 2 s)
+done 23 of 32: times-position-off NOTICED, 2 failed, 0 errors of 20  (2026-12-02T06:02:14Z, 2 s)
+done 24 of 32: times-position-twice NOTICED, 1 failed, 0 errors of 20  (2026-12-02T06:02:14Z, 2 s)
+done 25 of 32: records-steps-missing NOTICED, 5 failed, 0 errors of 28  (2026-12-02T06:02:16Z, 19 s)
+done 26 of 32: times-site-scientific NOTICED, 0 failed, 1 errors of 20  (2026-12-02T06:02:16Z, 2 s)
+done 27 of 32: times-text-unmarked NOTICED, 0 failed, 1 errors of 20  (2026-12-02T06:02:16Z, 2 s)
+done 28 of 32: times-taxa-enc2utf8 NOTICED, 2 failed, 0 errors of 20  (2026-12-02T06:02:16Z, 2 s)
+done 29 of 32: times-polar-labels NOTICED, 1 failed, 0 errors of 20  (2026-12-02T06:02:18Z, 2 s)
+done 30 of 32: times-unnamed NOTICED, 29 failed, 1 errors of 20  (2026-12-02T06:02:18Z, 2 s)
+done 31 of 32: times-event-text-keys NOTICED, 1 failed, 0 errors of 20  (2026-12-02T06:02:18Z, 2 s)
+done 32 of 32: times-sites-columns NOTICED, 0 failed, 1 errors of 20  (2026-12-02T06:02:18Z, 2 s)
+
+times-longitude-sign   NOTICED   the longitude subtracted, not added, on the way to the site's clock
+   tests: pk_history_times; 9 failed, 0 errors of 20  (2026-12-02T06:01:59Z, 2 s)
+      red: test-pk_history_times.R: mean solar time is the UTC instant moved by longitude, worked by hand
+      red: test-pk_history_times.R: a time just before midnight stays below 2 pi, and the date line joins up
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: a detection's day is its site's mean-solar date, not the UTC date
+      red: test-pk_history_times.R: with events, each event gives the time of its earliest detection
+times-utc-date         NOTICED   a detection's day taken as its UTC date, not its site's mean-solar date
+   tests: pk_history_times; 5 failed, 0 errors of 20  (2026-12-02T06:01:59Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: a detection's day is its site's mean-solar date, not the UTC date
+times-session-date     NOTICED   a detection's day read in the session's time zone
+   tests: pk_history_times; 5 failed, 0 errors of 20  (2026-12-02T06:01:59Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: the times do not depend on the session's time zone
+times-means-chosen     NOTICED   the mean anchors taken over the taxa asked for, not the whole survey
+   tests: pk_history_times; 4 failed, 0 errors of 20  (2026-12-02T06:02:01Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: choosing a taxon changes none of its times: the means are the survey's
+      red: test-pk_history_times.R: a detection's day is its site's mean-solar date, not the UTC date
+times-equinoctial      NOTICED   sunrise laid on pi / 2 and sunset on 3 pi / 2, not on their means
+   tests: pk_history_times; 4 failed, 0 errors of 20  (2026-12-02T06:02:01Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: the anchoring is activity's average anchoring, given the same anchors
+times-no-wrap          NOTICED   an anchored time past midnight not wrapped back below 2 pi
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-02T06:02:01Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: the anchoring is activity's average anchoring, given the same anchors
+times-one-pass         NOTICED   the sun taken at noon alone, not again at each event
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-02T06:02:03Z, 2 s)
+      red: test-pk_history_times.R: sunrise and sunset are NOAA's, held to suntools' to 3 seconds
+times-no-refraction    NOTICED   the horizon at 90 degrees, with no refraction or disc
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-02T06:02:03Z, 2 s)
+      red: test-pk_history_times.R: sunrise and sunset are NOAA's, held to suntools' to 3 seconds
+times-eot-sign         NOTICED   the equation of time added, not taken away
+   tests: pk_history_times; 12 failed, 0 errors of 20  (2026-12-02T06:02:03Z, 2 s)
+      red: test-pk_history_times.R: sunrise and sunset are NOAA's, held to suntools' to 3 seconds
+      red: test-pk_history_times.R: our sunrise is activity's coarser one, to within minutes
+times-polar-kept       NOTICED   a day with no sunrise kept, its time NA
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-02T06:02:05Z, 2 s)
+      red: test-pk_history_times.R: detections with no time, or on a day with no sunrise, are left out and counted
+times-untimed-uncounted NOTICED   detections with no time left out and not counted
+   tests: pk_history_times; 3 failed, 0 errors of 20  (2026-12-02T06:02:05Z, 2 s)
+      red: test-pk_history_times.R: detections with no time, or on a day with no sunrise, are left out and counted
+      red: test-pk_history_times.R: an event with no timed detection is left out and counted as one
+times-polar-uncounted  NOTICED   detections on a day with no sunrise left out and not counted
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-02T06:02:05Z, 2 s)
+      red: test-pk_history_times.R: detections with no time, or on a day with no sunrise, are left out and counted
+times-not-detections   NOTICED   rows that are not detections taken in
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-02T06:02:07Z, 2 s)
+      red: test-pk_history_times.R: rows that are not detections give no time
+      red: test-pk_history_times.R: taxa are chosen by name, and a name the table never gives warns
+times-events-ignored   NOTICED   an `event` column ignored
+   tests: pk_history_times; 3 failed, 0 errors of 20  (2026-12-02T06:02:07Z, 2 s)
+      red: test-pk_history_times.R: with events, each event gives the time of its earliest detection
+      red: test-pk_history_times.R: an event with no timed detection is left out and counted as one
+times-event-first-row  NOTICED   an event's first row taken, not its earliest detection
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-02T06:02:07Z, 2 s)
+      red: test-pk_history_times.R: with events, each event gives the time of its earliest detection
+times-na-events-merged NOTICED   detections with no event made one event
+   tests: pk_history_times; 8 failed, 0 errors of 20  (2026-12-02T06:02:10Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: detections with no time, or on a day with no sunrise, are left out and counted
+      red: test-pk_history_times.R: with events, each event gives the time of its earliest detection
+times-taxa-unsorted    NOTICED   the taxa returned in the table's order, not text order
+   tests: pk_history_times; 3 failed, 0 errors of 20  (2026-12-02T06:02:10Z, 2 s)
+      red: test-pk_history_times.R: choosing a taxon changes none of its times: the means are the survey's
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+times-unordered        NOTICED   a taxon's times not put in the order of their instants
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-02T06:02:10Z, 2 s)
+      red: test-pk_history_times.R: mean solar time is the UTC instant moved by longitude, worked by hand
+times-unseen-silent    NOTICED   a taxon the table never names let through with no warning
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-02T06:02:12Z, 2 s)
+      red: test-pk_history_times.R: taxa are chosen by name, and a name the table never gives warns
+times-many-surveys     NOTICED   more than one survey let through
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-02T06:02:12Z, 2 s)
+      red: test-pk_history_times.R: one survey at a time, and the arguments are checked
+times-site-missing     NOTICED   a site with a detection and no row in `sites` let through
+   tests: pk_history_times; 3 failed, 0 errors of 20  (2026-12-02T06:02:12Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+times-position-blank   NOTICED   a site with no latitude or longitude let through
+   tests: pk_history_times; 0 failed, 2 errors of 20  (2026-12-02T06:02:14Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+times-position-off     NOTICED   a latitude or longitude off the globe let through
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-02T06:02:14Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+times-position-twice   NOTICED   a site given two positions let through
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-02T06:02:14Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+times-site-scientific  NOTICED   a site code read as a number written in scientific notation
+   tests: pk_history_times; 0 failed, 1 errors of 20  (2026-12-02T06:02:16Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+times-text-unmarked    NOTICED   text beyond ASCII sorted as it came, which a radix sort refuses when its encoding is unknown
+   tests: pk_history_times; 0 failed, 1 errors of 20  (2026-12-02T06:02:16Z, 2 s)
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+times-taxa-enc2utf8    NOTICED   the table's taxa read through enc2utf8(), which writes text beyond ASCII as escapes in a C locale
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-02T06:02:16Z, 2 s)
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+times-polar-labels     NOTICED   a polar day called night and a polar night called day
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-02T06:02:18Z, 2 s)
+      red: test-pk_history_times.R: a day with no sunrise or no sunset has none, and one just inside has both
+times-unnamed          NOTICED   the list returned without the taxa's names
+   tests: pk_history_times; 29 failed, 1 errors of 20  (2026-12-02T06:02:18Z, 2 s)
+      red: test-pk_history_times.R: mean solar time is the UTC instant moved by longitude, worked by hand
+      red: test-pk_history_times.R: a time just before midnight stays below 2 pi, and the date line joins up
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: choosing a taxon changes none of its times: the means are the survey's
+      red: test-pk_history_times.R: a detection's day is its site's mean-solar date, not the UTC date
+      red: test-pk_history_times.R: detections with no time, or on a day with no sunrise, are left out and counted
+      red: test-pk_history_times.R: with events, each event gives the time of its earliest detection
+      red: test-pk_history_times.R: an event with no timed detection is left out and counted as one
+      red: test-pk_history_times.R: rows that are not detections give no time
+      red: test-pk_history_times.R: taxa are chosen by name, and a name the table never gives warns
+      red: test-pk_history_times.R: an empty table, or one with no detection, gives an empty list
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+      red: test-pk_history_times.R: a detection with no event is its own, whatever the events are called
+times-event-text-keys  NOTICED   a detection with no event keyed by text an event can be named
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-02T06:02:18Z, 2 s)
+      red: test-pk_history_times.R: a detection with no event is its own, whatever the events are called
+times-sites-columns    NOTICED   a `sites` table without its columns let through
+   tests: pk_history_times; 0 failed, 1 errors of 20  (2026-12-02T06:02:18Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+records-steps-missing  NOTICED   a later step after the read in no list of files outside the recovery sources
+   tests: recovery-bundle; 5 failed, 0 errors of 28  (2026-12-02T06:02:16Z, 19 s)
+      red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the multiscale bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the removal bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the overlap bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the richness bundle was built from the code as it is now
+
+32 of 32 mutations noticed
+
+25 of 48 tests turned red under at least one mutation; 23 under none:
+   test-recovery-bundle.R: the code digest moves with the code and with nothing else
+   test-recovery-bundle.R: the floor in the samples bundle is the rule's answer on its grid, and the package's floor is that answer
+   test-recovery-bundle.R: the form and the range in the samples bundle are their rules' answers, and the package's rule is them
+   test-recovery-bundle.R: the interval bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the interval bundle's choice is of its own table, and the package's interval is that choice
+   test-recovery-bundle.R: the multiscale bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the multiscale bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the occupancy bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the overlap bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the overlap bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the range bundle was built from the richness estimate and its script as they are now
+   test-recovery-bundle.R: the range bundle's choice is of its own rows, and the package's rule is that choice
+   test-recovery-bundle.R: the removal bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the removal bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the richness bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the richness bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the samples bundle was built from the multi-scale fit and its script as they are now
+   test-recovery-bundle.R: the samples bundle's rule and bar are the package's, and its margins and verdicts are of its numbers
+   test-recovery-bundle.R: the shared-water bundle was built from the multi-scale fit and its script as they are now
+   test-recovery-bundle.R: the shared-water bundle's kinds are its facts', and its margins and verdicts are of its numbers
+   test-recovery-bundle.R: the smoothing bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the smoothing bundle's choice is of its own rows, and the package's smoothing and floor are that choice
+finished 2026-12-02T06:02:19Z
+exit 0

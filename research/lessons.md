@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #63, #67, #68, #69, #70, #92, #93, #103 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -228,6 +228,13 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   runs.** Five runs in one day each moved a few cells, and one count split across a line was
   missed once. (#103, 2026-11-29)
 
+- **A test of an order needs its input out of that order.** A grouping rewritten to keep first
+  appearance left the hand-worked test's rows already in time order, so dropping the sort went
+  unnoticed until a reviewer planted it. (#55, 2026-12-01)
+- **testthat 3e ignores `scale =` in `expect_equal()`**, with only a warning, so a tolerance meant
+  as half a minute was relative to values of several hundred; write an absolute bound as
+  `expect_lt(max(abs(got - want)), bound)`. (#55, 2026-12-01)
+
 ## Readers
 
 - **A reader is tested on empty input and on each value its source can write.** Two review rounds
@@ -254,6 +261,13 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   asking turned two vague questions into numbered ones: how many pictures fall outside a
   deployment, and how many repeat a taxon in a second. It also found the second question,
   which the issue had not asked. (#25, 2026-11-25)
+
+- **Order text from a copy marked `"bytes"`, never through `enc2utf8()`.** A table from
+  `read.csv()` holds text of unknown encoding: a radix sort refuses it, and `enc2utf8()` writes
+  it as escapes in a C locale, so a taxon there lost its times with no warning. Test the step
+  under `Sys.setlocale("LC_CTYPE", "C")` too. The older steps after the read are #118. (#55, 2026-12-01)
+- **A site code a CSV reader takes as a number becomes "1e+05" under `as.character()`:** format
+  it with `scientific = FALSE`, or it names no site in the table. (#55, 2026-12-01)
 
 ## Articles, write-ups and their review
 
@@ -360,6 +374,14 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   `statistics` store returns chunks with no page (NewGraphEnvironment/cred#56). (#69, 2026-11-26)
 - **File the issue a `should change` row names before the row is written:** the check wants
   its number, so the plan's later phase for filing came too late. (#52, 2026-11-27)
+
+- **A work whose PDF cannot be had is read from a note in the library holding its abstract,**
+  and its sources row's copy starts "a note in the library", as `test-references.R` requires: the
+  publisher's open copy and its repository copy both refused a script. (#55, 2026-12-01)
+- **A rewrite of a file strands the references rows anchored in it, and CI cannot see it:**
+  `test-references.R` skips without `research/`, so the first release's NEWS left three rows on
+  lines it no longer had, red on `main` when run from the source tree. Run it after any edit to
+  a file a row is anchored in. (#55, 2026-12-01)
 
 ## Git, shell and the machines
 

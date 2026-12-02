@@ -81,8 +81,8 @@
 #' *Computational Statistics and Data Analysis* 52, 3493-3500.
 #' \doi{10.1016/j.csda.2007.11.003}
 #'
-#' @seealso [pk_sim_overlap()] to draw detection times from known patterns; [pk_fit] for the
-#'   object returned.
+#' @seealso [pk_history_times()] to take the times from a table of detection records;
+#'   [pk_sim_overlap()] to draw them from known patterns; [pk_fit] for the object returned.
 #' @export
 #' @examples
 #' set.seed(1)

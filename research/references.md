@@ -1,27 +1,28 @@
 # The citations, read against the page that says it
 
-**Verified:** 2026-11-24, the rows of #74 2026-11-27, the works of #94 2026-11-29 · **Issues:** #60 (this read), #67 (the
+**Verified:** 2026-11-24, the rows of #74 2026-11-27, the works of #94 2026-11-29, the rows of #55 2026-12-01 · **Issues:** #60 (this read), #67 (the
 move that made it), #62 (the `.bib` files it reads), #74 (four statements reworded to their
 page), #94 (the library's PDFs read; Seber and Le Cren read in JSTOR's read-only view); what it leaves
-open is one work with no PDF in the library (Seber and Le Cren 1967); it is a row of #8's bar (`research/public.md`) · **Produced by:** `research/references.csv`,
+open is three works with no PDF in the library (Seber and Le Cren 1967, and the two of #55); it is a row of #8's bar (`research/public.md`) · **Produced by:** `research/references.csv`,
 one row per citation, and `research/references_sources.csv`, one row per work; the page and
 quote of each row for a work in the group library held to its PDF by
 `data-raw/references_check.R` (log `data-raw/logs/references/*_references_check.txt`); each
 line of an article that cites a work by its key, each entry of a function's references and
 each literature entry of a `.bib` held to a row by `tests/testthat/test-references.R`; the works searched for in knowledge's `statistics` store
 (md5 `4e2d930649fb1c1d7257781370522fca`, 32 documents, 11,182 chunks) · **Status:** read
-complete: 25 of 26 works are in the library with a PDF and their rows are held to a page, and
-the 26th (Seber and Le Cren 1967, one row) is in it as an item with a note, since JSTOR gives no
-PDF without a subscription and it was read in its read-only view; no row is `not read`. What the literature says of the six rows #18
+complete: 25 of 28 works are in the library with a PDF and their rows are held to a page; Seber
+and Le Cren (1967, one row) is in it as an item with a note, since JSTOR gives no PDF without a
+subscription and it was read in its read-only view; and the two works of #55 (four rows) are in
+it as items with a note holding the abstract each was read from, since neither PDF could be had; no row is `not read`. What the literature says of the six rows #18
 left outside its two books, and of its three topics, is here; one of the nine has no source.
 
 ## In brief
 
-The five model articles, the function documentation, the README and NEWS attribute something
-to a published work in 117 places, and the five `.bib` files hold 20 distinct literature
-entries (26 in all, the same text wherever a work is in more than one file): 137 rows. The rows #18 left outside its two books add 12 more, 149 in all. No cited work
+The five model articles, the function documentation and the README attribute something
+to a published work in 118 places, and the five `.bib` files hold 20 distinct literature
+entries (26 in all, the same text wherever a work is in more than one file): 138 rows. The rows #18 left outside its two books add 12 more, 150 in all. No cited work
 contradicts what is attributed to it, and none fails to say it. 140 rows are supported or
-only name the work as the source of a method and 9 are supported in part; none is unread. Five rows of the 14 the read found supported in part were reworded to their page by #74.
+only name the work as the source of a method and 10 are supported in part; none is unread. The four rows of #55 (2026-12-01) are read from the abstracts the library's notes hold, since neither work's PDF could be had, and the first release's NEWS, which cites no work, took its three rows with it. Five rows of the 14 the read found supported in part were reworded to their page by #74.
 
 What the read changed, in #67's pull request:
 

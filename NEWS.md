@@ -1,3 +1,10 @@
+# peek (development version)
+
+* `pk_history_times()` turns detection records into the times of day `pk_fit_overlap()` takes,
+  from each site's position: anchored to sunrise and sunset by default, or by the mean sun, with
+  no time zone needed. Detections with no time, or on a day with no sunrise, are left out and
+  counted.
+
 # peek 0.1.0
 
 * The first release: peek turns detection records from any survey into what was there and how

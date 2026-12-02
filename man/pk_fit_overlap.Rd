@@ -108,6 +108,6 @@ Taylor, C. C. (2008). Automatic bandwidth selection for circular density estimat
 \doi{10.1016/j.csda.2007.11.003}
 }
 \seealso{
-\code{\link[=pk_sim_overlap]{pk_sim_overlap()}} to draw detection times from known patterns; \link{pk_fit} for the
-object returned.
+\code{\link[=pk_history_times]{pk_history_times()}} to take the times from a table of detection records;
+\code{\link[=pk_sim_overlap]{pk_sim_overlap()}} to draw them from known patterns; \link{pk_fit} for the object returned.
 }

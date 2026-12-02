@@ -65,3 +65,10 @@ records_unit_label <- function(key) {
 # every logged recovery run again. `tests/testthat/test-recovery-bundle.R` reads both lists.
 # Unlike the columns above, it stays here when the schema moves to crate: it is peek's own.
 records_readers <- c("R/pk_records_fdis.R", "R/pk_records_wi.R", "R/records-wi.R", "R/records-wi-checks.R")
+
+# The steps after the read that were added once every model had a logged run, and are on no
+# fit's path: each turns the table into an estimator's input, which a caller then passes to
+# the fit. Like the readers they are listed here, outside `recovery_sources_none` in
+# R/recovery.R, so adding one moves no model's code digest and calls for no logged run.
+# `tests/testthat/test-recovery-bundle.R` reads this list too.
+records_steps <- c("R/pk_history_times.R")

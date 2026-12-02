@@ -30,7 +30,7 @@
 # A later model adds its rows to `mutations`, as multi-scale occupancy (peek#11), removal
 # (peek#12), activity overlap (peek#13) and richness (peek#14) did. The rows for the detection-record table
 # and the steps after the read (peek#2) follow the models', and the electrofishing reader's (peek#26)
-# follow those.
+# follow those, then the Wildlife Insights reader's (peek#25) and the times of day's (peek#55).
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -5911,6 +5911,303 @@ mutations <- list(
       "close <- which(dm < 0, arr.ind = TRUE)"
     )),
     tests = "pk_records_wi"
+  ),
+  # ---- times of day from records (peek#55)
+  list(
+    id = "times-longitude-sign", what = "the longitude subtracted, not added, on the way to the site's clock",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "local <- as.numeric(d$time) + pos$longitude[i] * 240",
+      "local <- as.numeric(d$time) - pos$longitude[i] * 240"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-utc-date", what = "a detection's day taken as its UTC date, not its site's mean-solar date",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "sun <- sun_times(as.Date(floor(local / 86400), origin = \"1970-01-01\")",
+      "sun <- sun_times(as.Date(floor(as.numeric(d$time) / 86400), origin = \"1970-01-01\")"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-session-date", what = "a detection's day read in the session's time zone",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "sun <- sun_times(as.Date(floor(local / 86400), origin = \"1970-01-01\")",
+      "sun <- sun_times(as.Date(as.POSIXlt(local, origin = \"1970-01-01\", tz = \"\"))"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-means-chosen", what = "the mean anchors taken over the taxa asked for, not the whole survey",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "clock <- if (nrow(d)) anchor_average(clock[!dark], anchor) else numeric(0)",
+      paste0(
+        "clock <- if (nrow(d)) anchor_average(clock[!dark], anchor, ",
+        "apply(anchor[d$taxon %in% wanted, , drop = FALSE], 2, circular_mean)) else numeric(0)"
+      )
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-equinoctial", what = "sunrise laid on pi / 2 and sunset on 3 pi / 2, not on their means",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "base <- ifelse(flip, mean_anchor[2], mean_anchor[1])",
+      "base <- ifelse(flip, 3 * pi / 2, pi / 2)"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-no-wrap", what = "an anchored time past midnight not wrapped back below 2 pi",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  wrap(base + interval * share)\n",
+      "  base + interval * share\n"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-one-pass", what = "the sun taken at noon alone, not again at each event",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "rise <- event(first_rise, -1)$time",
+      "rise <- rise$time"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-no-refraction", what = "the horizon at 90 degrees, with no refraction or disc",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "cos_ha <- cos(90.833 * rad)",
+      "cos_ha <- cos(90 * rad)"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-eot-sign", what = "the equation of time added, not taken away",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "list(time = 720 - s$eot + sign",
+      "list(time = 720 + s$eot + sign"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-polar-kept", what = "a day with no sunrise kept, its time NA",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "dark <- is.na(sun$sunrise) | is.na(sun$sunset)",
+      "dark <- rep(FALSE, nrow(sun))"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-untimed-uncounted", what = "detections with no time left out and not counted",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "n_untimed <- sum(untimed %in% wanted)",
+      "n_untimed <- 0L"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-polar-uncounted", what = "detections on a day with no sunrise left out and not counted",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "n_polar <- sum(polar %in% wanted)",
+      "n_polar <- 0L"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-not-detections", what = "rows that are not detections taken in",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "d <- x[x$detected %in% 1L, , drop = FALSE]",
+      "d <- x[!is.na(x$taxon), , drop = FALSE]"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-events-ignored", what = "an `event` column ignored",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "event <- if (\"event\" %in% names(d)) d$event else rep(NA, nrow(d))",
+      "event <- rep(NA, nrow(d))"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-event-first-row", what = "an event's first row taken, not its earliest detection",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "o <- order(group, as.numeric(d$time), na.last = TRUE, method = \"radix\")",
+      "o <- order(group, method = \"radix\")"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-na-events-merged", what = "detections with no event made one event",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "event_id[is.na(event)] <- -seq_len(sum(is.na(event)))",
+      "event_id[is.na(event)] <- 0L"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-taxa-unsorted", what = "the taxa returned in the table's order, not text order",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "wanted <- if (is.null(taxon)) text_sorted(unique(d$taxon)) else taxon",
+      "wanted <- if (is.null(taxon)) unique(d$taxon) else taxon"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-unordered", what = "a taxon's times not put in the order of their instants",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "unname(clock[mine][order(inst[mine], method = \"radix\")])",
+      "unname(clock[mine])"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-unseen-silent", what = "a taxon the table never names let through with no warning",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  if (length(unseen)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-many-surveys", what = "more than one survey let through",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  if (length(unique(x$survey)) > 1L) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-site-missing", what = "a site with a detection and no row in `sites` let through",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  if (length(missing)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-position-blank", what = "a site with no latitude or longitude let through",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  if (length(blank)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-position-off", what = "a latitude or longitude off the globe let through",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  if (length(off)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-position-twice", what = "a site given two positions let through",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  if (length(twice)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-site-scientific", what = "a site code read as a number written in scientific notation",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "format(sites$site, scientific = FALSE, trim = TRUE, digits = 15)",
+      "as.character(sites$site)"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-text-unmarked",
+    what = "text beyond ASCII sorted as it came, which a radix sort refuses when its encoding is unknown",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  if (any(u)) Encoding(k)[u] <- \"bytes\"\n",
+      ""
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-taxa-enc2utf8",
+    what = "the table's taxa read through enc2utf8(), which writes text beyond ASCII as escapes in a C locale",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  d <- x[x$detected %in% 1L, , drop = FALSE]\n",
+      "  d <- x[x$detected %in% 1L, , drop = FALSE]\n  d$taxon <- enc2utf8(d$taxon)\n"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-polar-labels", what = "a polar day called night and a polar night called day",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "day <- ifelse(rise$cos_ha < -1, \"polar day\", ifelse(rise$cos_ha > 1, \"polar night\", \"\"))",
+      "day <- ifelse(rise$cos_ha < -1, \"polar night\", ifelse(rise$cos_ha > 1, \"polar day\", \"\"))"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-unnamed", what = "the list returned without the taxa's names",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  stats::setNames(out, wanted)\n",
+      "  out\n"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-event-text-keys", what = "a detection with no event keyed by text an event can be named",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "key <- paste(match(where, unique(where)), event_id)",
+      paste0(
+        "key <- paste(match(where, unique(where)), ",
+        "ifelse(is.na(event), paste0(\"row\", seq_along(event)), as.character(event)))"
+      )
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-sites-columns", what = "a `sites` table without its columns let through",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  if (!all(cols %in% names(sites))) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "records-steps-missing", what = "a later step after the read in no list of files outside the recovery sources",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "records_steps <- c(\"R/pk_history_times.R\")",
+      "records_steps <- character()"
+    )),
+    tests = "recovery-bundle"
   )
 )
 
