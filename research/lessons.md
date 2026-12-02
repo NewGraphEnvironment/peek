@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -32,6 +32,13 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 - **Grep `R/` for a new internal name before using it.** `recovery_range_choose()` was richness's;
   its file loads later, so it silently replaced the new function, and the tests failed with
   richness's error. (#92, 2026-11-27)
+
+- **A second statistic in a check every model shares costs every logged run, and the run shows
+  nothing else moved.** `pk_diag_gof()` and `data-raw/recovery_run.R` are in every model's
+  digest, so removal's second goodness-of-fit row rebuilt ten bundles. Reading every statistic on
+  the one set of simulated surveys kept each draw where it was: every number of every other
+  model, and removal's pooled row, came back identical, which `runs_compare.R` showed once it
+  compared what it said it compared. (#109, 2026-12-02)
 
 ## Logged runs, the mutation table and CI time
 
@@ -107,6 +114,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 - **Collect the logged runs in the launch clone when this checkout is ahead of the run's
   commit:** `runs_collect.sh` refuses any other checkout. Run it on the M4 in the clone, then tar
   the files back and compare checksums. (#70, 2026-11-29)
+
+- **The eleven runs side by side took 2 hours on the M4 Max at a load near 42**, the samples
+  run (66 kinds) the last to end; a probe of its new kinds at 1,000 surveys took 2 minutes on
+  the M1 Max. A comparison that skips a key must not report it: `runs_compare.R` printed "every
+  number identical" over keys whose row counts differed and so were never compared (#109's
+  code-check round 1). It now counts the keys it compared. (#109, 2026-12-02)
 
 ## Prototypes, rules and verdicts chosen on results
 
@@ -187,6 +200,11 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   reaches the top: a state test and the steep quadratic's were reseeded, and a separation's
   headline `boundary` row moved across its limit. (#93, 2026-11-28)
 
+- **A probe at a tenth of the surveys can set a constant the run must match**: the floor above
+  occupancy 0.5 was set to what 1,000 surveys a kind read, and 10,000 read the same. Read its
+  margins as about a third of the full run's, and name the cells near their line before the run;
+  the samples script stops where its answer is not the package's. (#109, 2026-12-02)
+
 ## Tests and guards
 
 - **Keep the tests of a model's designs and rules apart from its live runs**
@@ -234,6 +252,11 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 - **testthat 3e ignores `scale =` in `expect_equal()`**, with only a warning, so a tolerance meant
   as half a minute was relative to values of several hundred; write an absolute bound as
   `expect_lt(max(abs(got - want)), bound)`. (#55, 2026-12-01)
+
+- **A rule's step is shown red only by a case that reaches it.** Run by id, two of 39 new rows
+  went unnoticed: the level read at two passes reached the same answer through the preferred
+  candidate, and with two candidates the rule returns before its two-pass step can meet one that
+  lost at three passes. A test with three candidates, through the rule's `facts`, reaches it. (#109, 2026-12-02)
 
 ## Readers
 
