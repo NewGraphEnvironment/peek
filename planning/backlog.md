@@ -161,7 +161,7 @@ survey's estimate, with its cut-off set by a rule before the results. Nothing is
 
 ### 6. Estimator inputs from records
 
-- [ ] Carried by move 6, #71
+- [ ] Carried by move 6, #71 (#55; #79 and #59 were split from it at its gate, 2026-12-01, each its own pull request, #79 first)
 
 **Touches:** `R/pk_history_build.R`, `R/pk_fit_overlap.R`, `R/pk_fit_richness.R`, a new `R/pk_history_times.R`, a new `R/pk_history_matrix.R`, `tests/testthat/test-pk_history_build.R`, a new `tests/testthat/test-pk_history_times.R`, a new `tests/testthat/test-pk_history_matrix.R`, `research/records.md`, `NEWS.md`, `_pkgdown.yml`, `vignettes/overlap.Rmd`, `vignettes/richness.Rmd` (the new files are named at its gate: a mode of the history builder, or functions of their own)
 

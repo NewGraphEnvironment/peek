@@ -153,12 +153,12 @@ Mechanism, decided here (promoted class; reported, not asked):
       Log to `data-raw/logs/recovery_run/<yyyymmdd>_i71_recovery_mutate_times.txt`.
 
 ## Phase 6: The split issues and the move
-- [ ] #59's body: add decision "a function of its own, `pk_history_matrix()`" (owner,
+- [x] #59's body: add decision "a function of its own, `pk_history_matrix()`" (owner,
       2026-12-01, at move 6's gate), and that it follows #79.
-- [ ] #79's body: add the shape decision (functions of their own; whether `pk_history_build()`
+- [x] #79's body: add the shape decision (functions of their own; whether `pk_history_build()`
       gains a row-naming argument stays #79's own gate question), and that it runs before #59.
-- [ ] #71's body: record the split and the decisions (`## Decisions`).
-- [ ] `planning/backlog.md` move 6: the state cell and carry line say #55 is carried and #79 and
+- [x] #71's body: record the split and the decisions (`## Decisions`).
+- [x] `planning/backlog.md` move 6: the carry line says (the state cell is set at the merge, as move 4's was) #55 is carried and #79 and
       #59 are split off, placed nowhere else.
 
 ## Phase 7: Archive and PR
