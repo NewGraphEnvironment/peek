@@ -72,9 +72,9 @@ Owner, 2026-12-02, at the plan gate: decisions 1 and 2 by question; decisions 3 
 
 ## Phase 1: Removal: choose the site-apart statistic (batch 14)
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 109 <branch> --batch 14` (T from `soul_published_tree`); on a non-zero exit or any line but `FREE`, build nothing of this batch, write the line under `## Open decisions` and stop
-- [ ] Tests first (`tests/testthat/test-recovery-removal.R`): `recovery_gof_choose_removal()` on hand-made tables. Each step of decision 3 is shown deciding: a candidate over the level, a clear winner, a tie broken at two passes, a tie left to the per-site chi-square, none eligible
-- [ ] `recovery_gof_choose_removal()` in `R/recovery-removal.R`; two-pass scenarios `holds_two` and `differs_two` added to `recovery_gof_removal()` (`recovery_gof_sim_removal()` already reads `passes`); the scenario-names test updated
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 109 <branch> --batch 14` (T from `soul_published_tree`); on a non-zero exit or any line but `FREE`, build nothing of this batch, write the line under `## Open decisions` and stop
+- [x] Tests first (`tests/testthat/test-recovery-removal.R`): `recovery_gof_choose_removal()` on hand-made tables. Each step of decision 3 is shown deciding: a candidate over the level, a clear winner, a tie broken at two passes, a tie left to the per-site chi-square, none eligible
+- [x] `recovery_gof_choose_removal()` in `R/recovery-removal.R`; two-pass scenarios `holds_two` and `differs_two` added to `recovery_gof_removal()` (`recovery_gof_sim_removal()` already reads `passes`); the scenario-names test updated
 - [ ] `data-raw/removal_gof_choose.R`: the pooled statistic and both candidates on the five scenarios, 1,000 surveys each with 99 simulated surveys, one seed, through the package's own `removal_core()` and `pk_sim_removal()`; it prints each rate with its Monte Carlo error, then the rule's answer. Run on m1 (a log, no bundle): `data-raw/logs/removal_gof/<yyyymmdd>_i109_removal_gof_choose.txt`, with the log directory's README. If the answer is not the expected one, follow the rule and say so in the report
 
 ## Phase 2: The second goodness-of-fit row (batch 14)

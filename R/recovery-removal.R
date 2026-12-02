@@ -148,17 +148,73 @@ recovery_verdict_p_differs <- function(run, bar = recovery_bar, count = recovery
   )
 }
 
+# #109's rule, fixed at its gate before its run (owner, 2026-12-02): which statistic that keeps
+# sites apart is the second goodness-of-fit row. `data-raw/removal_gof_choose.R` measures each
+# candidate on the goodness-of-fit scenarios, the same surveys for both, and this reads its table.
+#
+# (i) A candidate is eligible where the share of surveys it rejects at 0.05 is at most `level`
+# and `margin` Monte Carlo errors, sqrt(level (1 - level) / surveys), where the model holds, at
+# three passes and at two. (ii) Among those, the highest share rejected where p differs among
+# sites at three passes wins; a candidate whose share is within `margin` errors of the best ties
+# with it, the error of the difference taken as if the two were measured on different surveys,
+# which is wider than it is. (iii) A tie goes the same way on p differing among sites at two
+# passes. (iv) A tie left goes to `prefer`, which reads every pass of a site and not only its
+# mean. (v) With no candidate eligible there is no second row: `choice` is NA and `qualified`
+# FALSE, and the owner is told. `step` names the step that decided.
+recovery_gof_rule_removal <- list(
+  candidates = c("chisq_sites", "mean_pass"), level = 0.05, margin = 2, prefer = "chisq_sites"
+)
+
+recovery_gof_choose_removal <- function(table, surveys, facts = recovery_gof_rule_removal) {
+  need <- c("candidate", "scenario", "rejected")
+  if (!all(need %in% names(table))) {
+    chk::abort_chk("The table must have the columns ", paste(need, collapse = ", "), ".")
+  }
+  scenarios <- c("holds", "holds_two", "p_differs", "differs_two")
+  whole <- expand.grid(candidate = facts$candidates, scenario = scenarios, stringsAsFactors = FALSE)
+  key <- function(x) paste(x$candidate, x$scenario)
+  if (anyDuplicated(key(table)) || !all(key(whole) %in% key(table))) {
+    chk::abort_chk("The table must have one row for each candidate on each scenario the rule reads.")
+  }
+  rate <- function(scenario) {
+    r <- table$rejected[match(paste(facts$candidates, scenario), key(table))]
+    if (anyNA(r)) chk::abort_chk("The table has a share rejected missing.")
+    stats::setNames(r, facts$candidates)
+  }
+  line <- facts$level + facts$margin * sqrt(facts$level * (1 - facts$level) / surveys)
+  eligible <- rate("holds") <= line & rate("holds_two") <= line
+  # the candidates still in, after reading one scenario's power among `left`
+  best_of <- function(power, left) {
+    best <- max(power[left])
+    error <- sqrt((best * (1 - best) + power * (1 - power)) / surveys)
+    left & best - power <= facts$margin * error
+  }
+  out <- function(choice, step) {
+    list(choice = choice, step = step, qualified = !is.na(choice), eligible = eligible, level_line = line)
+  }
+  if (!any(eligible)) return(out(NA_character_, "level"))
+  if (sum(eligible) == 1) return(out(facts$candidates[eligible], "level"))
+  left <- best_of(rate("p_differs"), eligible)
+  if (sum(left) == 1) return(out(facts$candidates[left], "power at three passes"))
+  left <- best_of(rate("differs_two"), left)
+  if (sum(left) == 1) return(out(facts$candidates[left], "power at two passes"))
+  out(facts$prefer, "prefer")
+}
+
 # The surveys the goodness-of-fit check is measured on, each written once: the logged run and
 # the tests both simulate from these. `p` with one value a pass sets it pass by pass; `p_sites`
 # with two values puts the sites in two equal groups, each with its own p for every pass. No
-# scenario stops its passes on what earlier passes caught (`stop`).
+# scenario stops its passes on what earlier passes caught (`stop`). The two at two passes
+# (#109) measure the statistic that keeps sites apart where the pooled one is not run.
 recovery_gof_removal <- function() {
   base <- list(sites = 30, passes = 3, N = 40, p = 0.5, p_sites = 0.5, stop = FALSE)
   with <- function(what, ...) utils::modifyList(c(list(what = what), base), list(...))
   list(
     holds = with("model holds"),
     p_falls = with("p falls by pass", p = c(0.6, 0.45, 0.3)),
-    p_differs = with("p differs among sites", p_sites = c(0.7, 0.3))
+    p_differs = with("p differs among sites", p_sites = c(0.7, 0.3)),
+    holds_two = with("model holds, two passes", passes = 2),
+    differs_two = with("p differs among sites, two passes", passes = 2, p_sites = c(0.7, 0.3))
   )
 }
 
