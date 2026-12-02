@@ -149,7 +149,7 @@ Mechanism, decided here (promoted class; reported, not asked):
       `records-readers-missing` does for readers.
 - [x] `data-raw/bayesian_alignment_check.R` (it is not run by CI; run it after the `R/` edits).
 - [ ] `/code-check branch`, three-round floor, fixes as follow-up commits; then merge `main`.
-- [ ] Run the mutation rows by id once the suite passes at HEAD; every row must be noticed.
+- [x] Run the mutation rows by id once the suite passes at HEAD; every row must be noticed.
       Log to `data-raw/logs/recovery_run/<yyyymmdd>_i71_recovery_mutate_times.txt`.
 
 ## Phase 6: The split issues and the move
