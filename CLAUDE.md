@@ -100,7 +100,9 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 `pk_sim_removal()` (peek#12), `pk_fit_overlap()` and `pk_sim_overlap()` (peek#13),
 `pk_fit_richness()` and `pk_sim_richness()` (peek#14), and so do
 `pk_records_check()`, `pk_events_group()`, `pk_effort_tally()` and `pk_history_build()`
-(peek#2). The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
+(peek#2), and `pk_history_times()` (peek#55): the times of day `pk_fit_overlap()` takes, from
+records and site positions. It is listed in `records_steps` (`R/records-columns.R`), outside
+every model's digest, as the readers are in `records_readers`. The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
 files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle.
 `pk_records_read()` in the table shows the shape; each other reader is named in its own issue.
 
