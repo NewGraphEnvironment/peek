@@ -152,9 +152,9 @@ reviews$occupancy <- local({
     gof_simulate_plugin   = c("R/pk_fit_occupancy.R", "sim <- pk_sim_occupancy(nrow(y), ncol(y), psi = fit$fitted$psi, p = p)"),
     gof_keeps_missing     = c("R/pk_fit_occupancy.R", "sim[is.na(y)] <- NA_integer_", "if (!occupancy_stopped(fit$data$y)) return(NULL)"),
     gof_refit             = c("R/pk_diag_gof.R", "fitted_sim <- tryCatch(gof_refit(fit, y_sim), error = function(e) NULL)"),
-    gof_p_value           = c("R/pk_diag_gof.R", "p_value <- (1 + sum(simulated[ok] >= observed)) / (sum(ok) + 1)"),
-    gof_alpha             = c("R/pk_diag_gof.R", "pk_diag_gof <- function(fit, nsim = 199, alpha = 0.05) {", "diagnostics_row(\"gof\", p_value, alpha, p_value >= alpha, note)"),
-    gof_chat              = c("R/pk_diag_gof.R", "\"chi-square %.1f, c-hat %.2f, %d simulated surveys\", observed, observed / mean(simulated[ok]), sum(ok)"),
+    gof_p_value           = c("R/pk_diag_gof.R", "p_value <- (1 + sum(sims >= observed[[k]])) / (sum(ok) + 1)"),
+    gof_alpha             = c("R/pk_diag_gof.R", "pk_diag_gof <- function(fit, nsim = 199, alpha = 0.05) {", "diagnostics_row(k, p_value, alpha, p_value >= alpha, note)"),
+    gof_chat              = c("R/pk_diag_gof.R", "\"chi-square %.1f, c-hat %.2f, %d simulated surveys\", observed[[k]], observed[[k]] / mean(sims), sum(ok)"),
     diag_pass_fail        = c("R/fit-object.R", "pass = as.logical(pass), note = note"),
     diag_with_every_fit   = c("R/fit-object.R", "fit$diagnostics <- diagnostics_all(fit, nsim)"),
     bar                   = c("R/recovery.R", "recovery_bar <- c(bias = 0.02, coverage = 0.90)"),
@@ -277,7 +277,7 @@ reviews$multiscale <- local({
     visits_independent      = c("R/pk_fit_multiscale.R", "#' site's state does not change between samples, that samples are independent given the"),
     no_false_positive       = c("R/pk_sim_multiscale.R", "y <- array(stats::rbinom(prod(shape), 1L, p_arr), shape) * rep(a, n_replicate)"),
     sim_truth               = c("R/pk_sim_multiscale.R", "attr(y, \"truth\") <- list(psi = psi, theta = theta_mat, p = p_arr, z = z, a = a)"),
-    standard_rule           = c("R/recovery-multiscale.R", "sites = 35, psi_low = 0.3, psi_high = 0.5, theta_low = 0.1, theta_high = 0.9, detected = 0.93,", "sample_detected = 0.8, samples = 3, resampled = 0.5"),
+    standard_rule           = c("R/recovery-multiscale.R", "sites = 35, psi_low = 0.3, psi_high = 0.5, theta_low = 0.1, theta_high = 0.9, detected = 0.93,", "sample_detected = 0.8, samples = 3, resampled = 0.5", "recovery_rule_multiscale_high <- data.frame(psi = c(0.6, 0.7), detected = c(0.96, 0.98))"),
     recovery_gof_off        = c("R/recovery-multiscale.R", "fit = function(sim) pk_fit_multiscale(sim, nsim = 0),"),
     recovery_live           = c("tests/testthat/test-recovery-multiscale.R", "peek:::recovery_run(\"multiscale\", design, reps = 1000, seed = 20261115)"),
     estimand_parameter      = c("R/recovery-multiscale.R", "cbind(data.frame(parameter = three, truth = c(psi, theta, p)), pick(fit$estimates))"),
@@ -335,7 +335,7 @@ reviews$multiscale <- local({
 reviews$removal <- local({
   file <- "research/bayesian_alignment_removal.md"
   n_quotes <- 4L   # the quotes its file checks; change it with the file
-  n_pages <- 69L   # the page citations its file makes; change it with the file
+  n_pages <- 71L   # the page citations its file makes; change it with the file
   # numbers to three or more decimals that are in no recovery CSV of removal's: the p a prototype of peek#12 measured
   # with abundance at each site a parameter (planning/archive, issue 12, findings.md). The pool also takes the
   # pattern's rows, and a cell of occupancy's rounds to the same digits, so the check would pass it unnamed: it is
@@ -368,7 +368,8 @@ reviews$removal <- local({
     whole_fish             = c("R/pk_fit_removal.R", "if (!all(is.finite(y)) || any(y < 0) || any(abs(y - round(y)) > 1e-8)) {"),
     gof_statistic          = c("R/pk_fit_removal.R", "sum(((observed - expected)^2 / expected)[expected > 0])", "observed <- colSums(y)"),
     gof_not_run            = c("R/pk_fit_removal.R", "if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {"),
-    gof_reason_two_passes  = c("R/pk_fit_removal.R", "if (ncol(y) == 2) return(\"with two passes, where the catch fell, the model fits the catch on each pass exactly\")"),
+    gof_reason_two_passes  = c("R/pk_fit_removal.R", "return(c(gof = \"with two passes, where the catch fell, the model fits the catch on each pass exactly\"))"),
+    gof_sites_statistic    = c("R/pk_fit_removal.R", "expected <- outer(rowSums(y), pi / sum(pi))", "sum(((y - expected)^2 / expected)[expected > 0])"),
     gof_simulate_plugin    = c("R/pk_fit_removal.R", "sim <- pk_sim_removal(nrow(y), ncol(y), n_fish = round(fit$fitted$N), p = fit$fitted$p)"),
     aic                    = c("R/pk_fit_removal.R", "vcov = v, loglik = loglik, aic = -2 * loglik + 2,"),
     missing_visit          = c("R/pk_fit_removal.R", "if (anyNA(y)) {"),
@@ -381,7 +382,7 @@ reviews$removal <- local({
     recovery_false_alarm   = c("tests/testthat/test-recovery-removal.R", "expect_lte(flag_share(r, \"any\"), 0.05)"),
     hard_case_measured     = c("tests/testthat/test-recovery-removal.R", "expect_lt(abundance$coverage, 0.9)"),
     estimand_parameter     = c("R/recovery-removal.R", "parameter = \"N\", truth = attr(sim, \"truth\")$N, est[-1, c(\"estimate\", \"lower\", \"upper\")], scale = \"count\"", "parameter = \"p\", truth = mean(p), est[1, c(\"estimate\", \"lower\", \"upper\")], scale = \"probability\""),
-    heterogeneity_case     = c("R/recovery-removal.R", "p_differs = with(\"p differs among sites\", p_sites = c(0.7, 0.3))"),
+    heterogeneity_case     = c("R/recovery-removal.R", "p_differs = with(\"p differs among sites\", p_sites = c(0.7, 0.3)),", "differs_two = with(\"p differs among sites, two passes\", passes = 2, p_sites = c(0.7, 0.3))"),
     falling_p_case         = c("R/recovery-removal.R", "falling_p = plain(\"hard\", \"Capture that falls by pass\", 30, 3, 40, c(0.6, 0.45, 0.3)),", "p_falls = with(\"p falls by pass\", p = c(0.6, 0.45, 0.3)),"),
     two_pass_case          = c("R/recovery-removal.R", "two_pass_low_p = plain(\"hard\", \"Two passes, low capture, few fish\", 30, 2, 10, 0.2),"),
     varied_n_case          = c("R/recovery-removal.R", "varied_n = plain(\"standard\", \"Abundance that differs by site\", 40, 3, 40, 0.55, poisson = TRUE),"),
@@ -417,7 +418,7 @@ reviews$removal <- local({
     "recovery_rule_removal[p_low]" = "standard_rule", "recovery_rule_removal[p_high]" = "standard_rule",
     "check: optimiser" = "optimiser_not_run", "check: hessian" = "pattern:hessian_limit",
     "check: standard_errors" = "pattern:se_finite", "check: boundary" = "pattern:boundary_limit",
-    "check: gof" = "pattern:gof_alpha",
+    "check: gof" = "pattern:gof_alpha", "check: gof_sites" = "gof_sites_statistic",
     "check: sites_with_catch" = "sample_checks", "check: catch_declines" = "sample_checks"
   )
   environment()

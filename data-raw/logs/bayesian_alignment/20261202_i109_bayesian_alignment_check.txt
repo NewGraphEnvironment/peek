@@ -1,0 +1,65 @@
+bayesian_alignment_check 2026-12-02T16:20:12Z
+commit 25b28510eeb6bb610c5b167da91a718fde23cf8c; models occupancy, multiscale, removal
+the working tree is NOT as committed:  M data-raw/bayesian_alignment_check.R  M research/bayesian_alignment.md  M research/bayesian_alignment_multiscale.md  M research/bayesian_alignment_removal.md ?? data-raw/logs/bayesian_alignment/20261202_i109_bayesian_alignment_check.txt 
+R version 4.5.2 (2025-10-31); pdftotext version 26.04.0
+== occupancy: research/bayesian_alignment.md md5 aeb26f09bebf0eb984b1a6a71e530920
+ok   line 78 mcelreath2020StatisticalRethinking p. 44
+ok   line 83 mcelreath2020StatisticalRethinking p. 44
+ok   line 93 gelman_etal2013Bayesiandata p. 412
+ok   line 105 mcelreath2020StatisticalRethinking p. 56
+ok   line 114 gelman_etal2013Bayesiandata p. 202
+ok   line 134 mcelreath2020StatisticalRethinking p. 376
+ok   line 138 mcelreath2020StatisticalRethinking p. 499
+ok   line 143 mcelreath2020StatisticalRethinking p. 517
+ok   line 164 mcelreath2020StatisticalRethinking p. 56
+ok   line 171 gelman_etal2013Bayesiandata p. 313
+ok   line 189 gelman_etal2013Bayesiandata p. 311
+ok   line 191 gelman_etal2013Bayesiandata p. 312
+ok   line 218 gelman_etal2013Bayesiandata p. 150
+ok   line 247 mcelreath2020StatisticalRethinking p. 61
+ok   line 251 gelman_etal2013Bayesiandata p. 270
+ok   line 255 gelman_etal2013Bayesiandata p. 91
+ok   line 261 mcelreath2020StatisticalRethinking p. 61
+ok   line 295 mcelreath2020StatisticalRethinking p. 161
+ok   line 301 mcelreath2020StatisticalRethinking p. 357
+ok   line 305 mcelreath2020StatisticalRethinking p. 499
+ok   line 323 mcelreath2020StatisticalRethinking p. 19
+ok   line 325 gelman_etal2013Bayesiandata p. 151
+ok   line 339 mcelreath2020StatisticalRethinking p. 408
+ok   line 341 gelman_etal2013Bayesiandata p. 115
+ok   line 349 mcelreath2020StatisticalRethinking p. 219
+quotes: 25 checked in research/bayesian_alignment.md
+pages: Rethinking 16 cited, 16 listed
+pages: BDA3 25 cited, 25 listed
+pages: 124 citations read; the chapter of 102 pages held to the running head
+numbers: 30 written to three or more decimals
+The choices: 56 rows for 56; aligned 34, differs 9, differs by design 4, no bearing 3, outside the books 6
+settings: 24 asked of the package, each owned by a row
+What should change: 0 rows, 0 named
+== multiscale: research/bayesian_alignment_multiscale.md md5 d478a429ab9cba4ddc8b9e31a0fffe0d
+ok   line 80 gelman_etal2013Bayesiandata p. 146
+ok   line 101 gelman_etal2013Bayesiandata p. 261
+ok   line 107 gelman_etal2013Bayesiandata p. 312
+ok   line 155 mcelreath2020StatisticalRethinking p. 169
+quotes: 4 checked in research/bayesian_alignment_multiscale.md
+pages: Rethinking 12 cited, 12 listed
+pages: BDA3 15 cited, 15 listed
+pages: 57 citations read; the chapter of 53 pages held to the running head
+numbers: 17 written to three or more decimals
+The choices: 36 rows for 36; aligned 24, differs 5, differs by design 3, no bearing 2, outside the books 2
+settings: 30 asked of the package, each owned by a row
+What should change: 0 rows, 0 named
+== removal: research/bayesian_alignment_removal.md md5 8bc795b5e3eea3ce6728cbf995424791
+ok   line 75 gelman_etal2013Bayesiandata p. 89
+ok   line 82 gelman_etal2013Bayesiandata p. 201
+ok   line 106 mcelreath2020StatisticalRethinking p. 408
+ok   line 115 gelman_etal2013Bayesiandata p. 80
+quotes: 4 checked in research/bayesian_alignment_removal.md
+pages: Rethinking 8 cited, 8 listed
+pages: BDA3 21 cited, 21 listed
+pages: 71 citations read; the chapter of 67 pages held to the running head
+numbers: 11 written to three or more decimals
+The choices: 36 rows for 36; aligned 23, differs 3, differs by design 4, no bearing 4, outside the books 2
+settings: 21 asked of the package, each owned by a row
+What should change: 0 rows, 0 named
+PASS
