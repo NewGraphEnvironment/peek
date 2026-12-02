@@ -48,7 +48,7 @@ Mechanism, decided here (promoted class; reported, not asked):
   warning gives the count per reason.
 - **Events:** where `x` carries `event` (from `pk_events_group()`), each event gives one time,
   that of its earliest detection by `time` (rows keep their input order, so not the first row).
-  A detected row whose `event` is `NA` is its own event. Rows left out are counted per row.
+  A detected row whose `event` is `NA` is its own event. What is left out is counted in the units that give a time: events where `event` is present (an event with no timed row counts once), rows otherwise.
   Without `event`, every detected row gives one time. The help page says to group first. *Why:*
   overlap is estimated from independent records, and a burst counted as ten would weight one
   visit tenfold.
@@ -113,18 +113,18 @@ Mechanism, decided here (promoted class; reported, not asked):
       (`skip_if_not_installed("activity")`).
 
 ## Phase 3: The function (`R/pk_history_times.R`)
-- [ ] `pk_history_times(x, sites, taxon = NULL, time = "sun")`, with `pk_records_check()` run
+- [x] `pk_history_times(x, sites, taxon = NULL, time = "sun")`, with `pk_records_check()` run
       first, `chk` argument checks, and the NOAA sunrise and sunset helpers in the same file.
-- [ ] Roxygen in the house style: what it returns, "Which time of day" and "What is left out"
+- [x] Roxygen in the house style: what it returns, "Which time of day" and "What is left out"
       sections, `@references` matching Phase 1's rows, and `@seealso` to `pk_fit_overlap()`,
       `pk_events_group()` and `pk_records_wi()`. A runnable `@examples` that turns
       `pk_sim_overlap()`-style times into records at two simulated sites, gets them back, and
       fits `pk_fit_overlap()` with `nboot = 0`.
-- [ ] Rows in `research/references.csv` for each `@references` entry (anchor a fixed substring
+- [x] Rows in `research/references.csv` for each `@references` entry (anchor a fixed substring
       on one line of the entry, unique in the file) and for each prose claim naming a work by
       author and year, written by hand since the test does not find those.
-- [ ] `@seealso [pk_history_times()]` in `R/pk_fit_overlap.R` (roxygen only).
-- [ ] The new vector in `R/records-columns.R`, read by `test-recovery-bundle.R`, with the
+- [x] `@seealso [pk_history_times()]` in `R/pk_fit_overlap.R` (roxygen only).
+- [x] The new vector in `R/records-columns.R`, read by `test-recovery-bundle.R`, with the
       comment in `R/recovery.R` updated to name it (a comment, so no digest moves).
 - [ ] `devtools::document()`, `lintr::lint_package()` per file against `origin/main`, and the
       whole suite.

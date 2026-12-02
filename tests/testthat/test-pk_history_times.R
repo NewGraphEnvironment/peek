@@ -1,6 +1,23 @@
-# Detections of `taxon` at these instants (text in UTC), one row each, at `site`.
+# The year every unit here is out for, so a detection on any day of 2024 lies inside its unit.
+year_start <- utc("2024-01-01 00:00:00")
+year_end <- utc("2025-01-01 00:00:00")
+
+# Rows of the table, each its own unit out for all of 2024 (so no two rows of a taxon meet in
+# one unit), at site "a" unless said.
+row_out <- local({
+  made <- 0L
+  function(...) {
+    r <- rec(start = year_start, end = year_end, effort = 366, ...)
+    r$visit <- paste0("u", made + seq_len(nrow(r)))
+    made <<- made + nrow(r)
+    r
+  }
+})
+
+# Detections of `taxon` at these instants (text in UTC), one row and one unit each, at `site`.
 timed <- function(when, taxon = "deer", site = "a", ...) {
-  rec(site = site, time = utc(when), taxon = taxon, detected = 1L, ...)
+  when <- as.POSIXct(when, tz = "UTC", format = "%Y-%m-%d %H:%M:%S")
+  row_out(site = site, time = when, taxon = taxon, detected = 1L, ...)
 }
 
 # A sites table: one row per site, at these positions.
@@ -32,18 +49,16 @@ test_that("mean solar time is the UTC instant moved by longitude, worked by hand
 })
 
 test_that("a time just before midnight stays below 2 pi, and the date line joins up", {
-  x <- rbind(timed("2024-06-04 23:59:59", site = "g"), timed("2024-06-04 12:00:00", site = "w"),
-             timed("2024-06-04 12:00:00", site = "e"))
+  x <- rbind(timed("2024-06-04 23:59:59", site = "g"), timed("2024-06-04 12:00:00", site = "w", taxon = "bear"),
+             timed("2024-06-04 12:00:00", site = "e", taxon = "elk"))
   s <- at(c("g", "w", "e"), latitude = 10, longitude = c(0, -179.9, 179.9))
-  got <- pk_history_times(x, s, time = "mean_solar", taxon = "deer")$deer
-  expect_true(all(got >= 0 & got < 2 * pi))
-  expect_equal(max(got), hours(24 - 1 / 3600))
-  # 179.9 west and 179.9 east are 0.2 degrees apart: 48 seconds, across midnight
-  e <- got[got > pi]
-  w <- got[got < hours(1)]
-  expect_length(e, 1)
-  expect_length(w, 1)
-  expect_equal(apart(e, w), 48 / 3600, tolerance = 1e-9)
+  got <- pk_history_times(x, s, time = "mean_solar")
+  expect_true(all(unlist(got) >= 0 & unlist(got) < 2 * pi))
+  expect_equal(got$deer, hours(24 - 1 / 3600))
+  # 179.9 west and 179.9 east are 0.2 degrees apart: 48 seconds, either side of midnight
+  expect_lt(got$bear, hours(1))
+  expect_gt(got$elk, hours(23))
+  expect_equal(apart(got$elk, got$bear), 48 / 3600, tolerance = 1e-9)
 })
 
 test_that("sunrise and sunset are NOAA's, held to suntools' to half a minute", {
@@ -77,8 +92,8 @@ test_that("anchored times map each day's sunrise and sunset onto their means", {
   # back from mean solar minutes to UTC instants
   inst <- function(d, m) as.POSIXct(as.numeric(as.POSIXct(d)) + m * 60 + 123 * 240, origin = "1970-01-01", tz = "UTC")
   x <- rbind(
-    rec(time = inst(days, sun$sunrise), taxon = "deer", detected = 1L),
-    rec(time = inst(days, sun$sunset), taxon = "bear", detected = 1L)
+    row_out(time = inst(days, sun$sunrise), taxon = "deer", detected = 1L),
+    row_out(time = inst(days, sun$sunset), taxon = "bear", detected = 1L)
   )
   got <- pk_history_times(x, s)
   cmean <- function(a) atan2(mean(sin(a)), mean(cos(a))) %% (2 * pi)
@@ -87,14 +102,19 @@ test_that("anchored times map each day's sunrise and sunset onto their means", {
   expect_equal(got$deer, rep(rise, 4), tolerance = 1e-9)
   expect_equal(got$bear, rep(set, 4), tolerance = 1e-9)
   # halfway through a day is halfway through the mean day
-  x2 <- rbind(x, rec(time = inst(days[2], mean(c(sun$sunrise[2], sun$sunset[2]))), taxon = "elk", detected = 1L))
-  expect_equal(pk_history_times(x2, s, taxon = "elk")$elk, (rise + set) / 2, tolerance = 1e-6)
+  x2 <- rbind(x, row_out(time = inst(days[2], mean(c(sun$sunrise[2], sun$sunset[2]))), taxon = "elk", detected = 1L))
+  # every detection's day sets the means: each day twice (deer and bear), the elk's once more
+  rise2 <- cmean(c(sun$sunrise, sun$sunrise, sun$sunrise[2]) / 1440 * 2 * pi)
+  set2 <- cmean(c(sun$sunset, sun$sunset, sun$sunset[2]) / 1440 * 2 * pi)
+  expect_equal(pk_history_times(x2, s, taxon = "elk")$elk, (rise2 + set2) / 2, tolerance = 1e-9)
 })
 
 test_that("choosing a taxon changes none of its times: the means are the survey's", {
   set.seed(5)
   when <- utc("2024-03-01 00:00:00") + sort(runif(40, 0, 300 * 86400))
-  x <- rec(site = rep(c("a", "b"), 20), time = when, taxon = rep(c("deer", "bear", "elk", "elk"), 10), detected = 1L)
+  x <- row_out(
+    site = rep(c("a", "b"), 20), time = when, taxon = rep(c("deer", "bear", "elk", "elk"), 10), detected = 1L
+  )
   s <- at(c("a", "b"), latitude = c(49, 55), longitude = c(-123, -127))
   all <- pk_history_times(x, s)
   expect_named(all, c("bear", "deer", "elk"))
@@ -118,7 +138,7 @@ test_that("a detection's day is its site's mean-solar date, not the UTC date", {
 
 test_that("the times do not depend on the session's time zone", {
   set.seed(6)
-  x <- rec(time = utc("2024-03-05 00:00:00") + sort(runif(30, 0, 30 * 86400)), taxon = "deer", detected = 1L)
+  x <- row_out(time = utc("2024-03-05 00:00:00") + sort(runif(30, 0, 30 * 86400)), taxon = "deer", detected = 1L)
   s <- at()
   ref <- pk_history_times(x, s)
   old <- Sys.getenv("TZ", unset = NA)
@@ -132,7 +152,7 @@ test_that("the times do not depend on the session's time zone", {
 test_that("detections with no time, or on a day with no sunrise, are left out and counted", {
   x <- rbind(
     timed("2024-06-04 10:00:00", site = "south"),
-    rec(site = "south", taxon = "deer", detected = 1L),
+    row_out(site = "south", taxon = "deer", detected = 1L),
     timed(c("2024-06-21 10:00:00", "2024-12-21 10:00:00"), site = "north"),
     timed("2024-03-20 10:00:00", site = "north")
   )
@@ -166,7 +186,8 @@ test_that("with events, each event gives the time of its earliest detection", {
 })
 
 test_that("an event with no timed detection is left out and counted as one", {
-  x <- rbind(timed("2024-06-04 10:00:00"), rec(taxon = "deer", detected = 1L), rec(taxon = "deer", detected = 1L))
+  untimed <- function() row_out(taxon = "deer", detected = 1L)
+  x <- rbind(timed("2024-06-04 10:00:00"), untimed(), untimed())
   x$event <- c(1L, 2L, 2L)
   expect_warning(got <- pk_history_times(x, at()), "1 of 2 detections are left out: 1 with no `time`")
   expect_length(got$deer, 1)
@@ -175,15 +196,15 @@ test_that("an event with no timed detection is left out and counted as one", {
 test_that("rows that are not detections give no time", {
   x <- rbind(
     timed("2024-06-04 10:00:00"),
-    rec(time = utc("2024-06-04 11:00:00"), taxon = "deer", detected = 0L),
-    rec(time = utc("2024-06-04 12:00:00"), taxon = "deer", detected = NA),
+    row_out(taxon = "deer", detected = 0L),
+    row_out(taxon = "deer", detected = NA),
     rec()
   )
   expect_length(pk_history_times(x, at())$deer, 1)
 })
 
 test_that("taxa are chosen by name, and a name the table never gives warns", {
-  x <- rbind(timed("2024-06-04 10:00:00"), rec(time = utc("2024-06-04 11:00:00"), taxon = "bear", detected = 0L))
+  x <- rbind(timed("2024-06-04 10:00:00"), row_out(taxon = "bear", detected = 0L))
   s <- at()
   expect_named(pk_history_times(x, s), "deer")
   # named, but never detected
@@ -241,8 +262,9 @@ test_that("our sunrise is activity's coarser one, to within minutes", {
   for (lat in c(-50, -20, 0, 30, 55)) {
     ours <- peek:::sun_times(days, lat, 0)
     theirs <- activity:::get_suntimes(as.POSIXct(days) + 43200, lat, 0, 0)
-    # activity's fixed obliquity and two-term equation of time, measured 2026-12-01
-    expect_lt(max(abs(ours$sunrise - theirs$sunrise * 60)), 8)
-    expect_lt(max(abs(ours$sunset - theirs$sunset * 60)), 8)
+    # activity's fixed obliquity and two-term equation of time: at most 10.2 minutes apart on
+    # these days and latitudes, measured 2026-12-01
+    expect_lt(max(abs(ours$sunrise - theirs$sunrise * 60)), 15)
+    expect_lt(max(abs(ours$sunset - theirs$sunset * 60)), 15)
   }
 })
