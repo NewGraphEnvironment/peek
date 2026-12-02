@@ -278,7 +278,8 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   expect_equal(k$mean - k$psi, k$bias)
   expect_equal(k$site_mean - k$site_truth, k$site_bias)
   # every kind is at the shared occupancy and p but where its line says otherwise
-  expect_true(all(k$psi[k$line != "range"] == f$psi))
+  expect_true(all(k$psi[!k$line %in% c("range", "floor_high")] == f$psi))
+  expect_true(all(k$psi[k$line == "floor_high"] %in% peek:::recovery_psi_floor_multiscale$psi))
   expect_true(all(k$p[k$line != "form"] == f$p))
 })
 
