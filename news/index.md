@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.3.0
 
 - A removal fit’s goodness of fit has a second row, `gof_sites`, which
   compares each site’s catch on each pass with the fit. It sees a

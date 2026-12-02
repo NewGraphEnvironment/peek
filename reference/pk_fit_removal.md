@@ -150,7 +150,7 @@ set.seed(1)
 y <- pk_sim_removal(20, n_pass = 3, n_fish = 40, p = 0.5)
 fit <- pk_fit_removal(y, nsim = 0)
 fit
-#> <pk_fit> removal, fitted with peek 0.2.0
+#> <pk_fit> removal, fitted with peek 0.3.0
 #> 20 sites, 3 passes, 702 fish
 #> 
 #> Estimates (95% interval):
