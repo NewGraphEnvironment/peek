@@ -243,8 +243,11 @@ ways to turn one into a time of day were weighed at #71's gate (owner, 2026-12-0
   find a transformation may not be needed below 20° latitude, or for a study under a month below
   40°. The default, `time = "sun"`.
 
-**Average anchoring**, as activity's `transtime(type = "average")` does it: each detection lies
-between the day's sunrise and sunset (or sunset and the next sunrise); its place in that
+**Average anchoring**, as activity's `transtime(type = "average")` does it: a detection in
+daylight lies between its day's sunrise and sunset, and one in the dark between its day's
+sunset and sunrise, both anchors taken from the detection's own day (not the previous evening's
+sunset before dawn, nor the next morning's sunrise after dusk, which differ from them by the
+day-to-day change in sunrise or sunset); its place in that
 interval, as a share of it, is kept, and the interval is mapped onto the mean sunrise to the
 mean sunset (or the mean sunset to the mean sunrise). So a detection at the day's sunrise comes
 back at the mean sunrise, and one halfway through the day halfway through the mean day. The

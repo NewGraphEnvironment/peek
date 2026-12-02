@@ -239,6 +239,10 @@ test_that("a site with a detection needs one position, and a position must be on
   # the same position twice is one
   expect_length(pk_history_times(x, at(c("a", "b", "b"), longitude = c(-123, -120, -120)))$deer, 1)
   expect_error(pk_history_times(x, data.frame(site = "a", lat = 49, lon = -123)), "latitude")
+  # a site code a CSV reader took as a number still names its site
+  n <- timed("2024-06-04 10:00:00", site = "100000")
+  expect_length(pk_history_times(n, at(100000))$deer, 1)
+  expect_length(pk_history_times(n, at(100000L))$deer, 1)
 })
 
 test_that("one survey at a time, and the arguments are checked", {

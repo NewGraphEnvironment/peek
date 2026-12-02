@@ -6133,6 +6133,15 @@ mutations <- list(
     tests = "pk_history_times"
   ),
   list(
+    id = "times-site-scientific", what = "a site code read as a number written in scientific notation",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "format(sites$site, scientific = FALSE, trim = TRUE, digits = 15)",
+      "as.character(sites$site)"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
     id = "times-sites-columns", what = "a `sites` table without its columns let through",
     file = "R/pk_history_times.R",
     edits = list(c(

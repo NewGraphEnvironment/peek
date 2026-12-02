@@ -171,8 +171,10 @@ times_positions <- function(sites, needed) {
     chk::abort_chk("`sites` needs the columns `site`, `latitude` and `longitude`; it lacks ",
                    paste0("`", setdiff(cols, names(sites)), "`", collapse = ", "), ".")
   }
-  s <- data.frame(site = as.character(sites$site), latitude = sites$latitude, longitude = sites$longitude,
-                  stringsAsFactors = FALSE)
+  # a site code read as a number keeps its digits: as.character(1e5) is "1e+05", not "100000"
+  site <- if (is.numeric(sites$site)) format(sites$site, scientific = FALSE, trim = TRUE, digits = 15) else
+    as.character(sites$site)
+  s <- data.frame(site = site, latitude = sites$latitude, longitude = sites$longitude, stringsAsFactors = FALSE)
   missing <- sort(setdiff(needed, s$site), method = "radix")
   if (length(missing)) {
     what <- if (length(missing) == 1L) " site with a detection has" else " sites with a detection have"
