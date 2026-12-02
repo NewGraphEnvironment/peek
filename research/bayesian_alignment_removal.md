@@ -1,6 +1,6 @@
 # Removal against the two books
 
-**Verified:** 2026-11-27 · **Issues:** #52 (this read); #12 built what it reads; #18 read the
+**Verified:** 2026-11-27; the goodness-of-fit rows, `gof_sites_statistic`, `heterogeneity_case` and the counts on 2026-12-02 (#109) · **Issues:** #52 (this read); #12 built what it reads; #18 read the
 pattern it copies, in `research/bayesian_alignment.md`, the pattern file below; #95 and #98 are the
 rows it said should change, which #93 changed, #96 and #97 are the questions this read files,
 #96 measured by #93 and #105 what it filed, #99 is what its review found in a sentence of the

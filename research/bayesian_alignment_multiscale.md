@@ -1,6 +1,6 @@
 # Multi-scale occupancy against the two books
 
-**Verified:** 2026-11-26; the rule's row, the two starts and their prose on 2026-11-27 (#92) · **Issues:** #39 (this read), on #69's branch; #11 built what it
+**Verified:** 2026-11-26; the rule's row, the two starts and their prose on 2026-11-27 (#92); the rule's row again on 2026-12-02, for the floor above 0.5 (#109) · **Issues:** #39 (this read), on #69's branch; #11 built what it
 reads; #18 read the pattern it copies, in `research/bayesian_alignment.md`, the pattern file
 below; #68 changed the search, the rule's floor and one design after the first read, and the
 rows it moved were read again; #88 was the row that should change, read again when #92 changed
