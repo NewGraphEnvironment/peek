@@ -107,7 +107,10 @@ compare_part <- function(label, a, b, bundle, facts_a, facts_b) {
   if (is.data.frame(a) && is.data.frame(b)) {
     part <- sub("^.*\\$", "", label)
     key <- keys[[bundle]][[part]]
-    if (is.null(key)) key <- intersect(c("design", "scenario"), names(b))
+    # a table with a row for each check names it (#109: removal's two goodness-of-fit rows), and
+    # a table before #109 had no `check` column in its goodness-of-fit table, so a column is a
+    # key only where both sides have it
+    if (is.null(key)) key <- intersect(c("design", "scenario", "check"), intersect(names(a), names(b)))
     if (length(key)) return(compare_table(label, a, b, key, facts_a, facts_b))
     cat(sprintf("  %s: differs, %d rows before and %d now, with no key to match them\n", label, nrow(a), nrow(b)))
     return(invisible())

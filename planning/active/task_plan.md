@@ -85,15 +85,15 @@ Owner, 2026-12-02, at the plan gate: decisions 1 and 2 by question; decisions 3 
 
 ## Phase 2: The second goodness-of-fit row (batch 14)
 
-- [ ] Tests first:
+- [x] Tests first:
   - `tests/testthat/test-pk_diag_gof.R`: a named vector gives one row per statistic from one bootstrap; a reason given for one statistic leaves the other running; the occupancy and multi-scale rows are unchanged at a seed
   - `tests/testthat/test-pk_fit_removal.R`: the site-apart statistic by hand on a worked survey; `gof_sites` runs at two passes where the catch fell, and `gof` does not; neither runs where the catch did not fall; the diagnostics row list gains `gof_sites`
-- [ ] `R/pk_diag_gof.R`: rows per statistic and per-statistic reasons; its help page (`@return`, the removal paragraph) updated
-- [ ] `R/pk_fit_removal.R`: the chosen statistic, `gof_statistic.pk_removal()` returning both, and `gof_skip.pk_removal()` giving a reason for each; the Diagnostics section of its help page updated; `devtools::document()`
-- [ ] `data-raw/recovery_run.R`: the goodness-of-fit table gets one row per scenario and check (the check's name in a `check` column; a row not run on any survey has `ran` 0 and no rate); `tests/testthat/test-recovery-bundle.R` (`:95`, `:98-112`, `:141-144`, the fingerprint's statistic now a named vector) and the table writer behind `<!-- table: removal gof -->` follow it
-- [ ] `data-raw/runs_compare.R`: `check` joins a table's default key where both sides have it, so removal's tables are compared and not only listed as uneven
-- [ ] Each statistic keeps its own filter of finite simulated values, so the pooled row's p-value is unchanged at a seed; the integer-range reason stops both rows
-- [ ] `tests/testthat/test-recovery-removal.R` live test: `gof_sites` holds its level where the model holds, at three and at two passes, and rejects most `p_differs` surveys; the pooled row's assertions are kept
+- [x] `R/pk_diag_gof.R`: rows per statistic and per-statistic reasons; its help page (`@return`, the removal paragraph) updated
+- [x] `R/pk_fit_removal.R`: the chosen statistic, `gof_statistic.pk_removal()` returning both, and `gof_skip.pk_removal()` giving a reason for each; the Diagnostics section of its help page updated; `devtools::document()`
+- [x] `data-raw/recovery_run.R`: the goodness-of-fit table gets one row per scenario and check (the check's name in a `check` column; a row not run on any survey has `ran` 0 and no rate); `tests/testthat/test-recovery-bundle.R` (`:95`, `:98-112`, `:141-144`, the fingerprint's statistic now a named vector) and the table writer behind `<!-- table: removal gof -->` follow it
+- [x] `data-raw/runs_compare.R`: `check` joins a table's default key where both sides have it, so removal's tables are compared and not only listed as uneven
+- [x] Each statistic keeps its own filter of finite simulated values, so the pooled row's p-value is unchanged at a seed; the integer-range reason stops both rows
+- [x] `tests/testthat/test-recovery-removal.R` live test: `gof_sites` holds its level where the model holds, at three and at two passes, and rejects most `p_differs` surveys; the pooled row's assertions are kept
 
 ## Phase 3: Multi-scale above 0.5: the rising floor (batch 15)
 

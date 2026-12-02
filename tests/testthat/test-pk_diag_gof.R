@@ -67,6 +67,88 @@ test_that("the check returns one row, with the p-value and what it was made from
   expect_match(d$note, "c-hat")
 })
 
+test_that("a model with one statistic still has one row, with the p-value it had before a second could be added", {
+  skip_if_not_installed("unmarked")
+  fit <- fit_plain()
+  expect_identical(peek:::gof_checks(fit), "gof")
+  set.seed(51)
+  d <- pk_diag_gof(fit, nsim = 19)
+  # measured on main before #109, at the same seed
+  expect_identical(d$value, 0.95)
+  expect_identical(d$note, "chi-square 21.9, c-hat 0.74, 19 simulated surveys")
+})
+
+test_that("a model with two statistics gets a row for each, from one set of simulated surveys", {
+  set.seed(3)
+  y <- pk_sim_removal(30, 3, n_fish = 40, p = 0.5)
+  fit <- pk_fit_removal(y, nsim = 0)
+  expect_identical(peek:::gof_checks(fit), c("gof", "gof_sites"))
+  set.seed(4)
+  d <- pk_diag_gof(fit, nsim = 49)
+  expect_named(d, diag_cols)
+  expect_identical(d$check, c("gof", "gof_sites"))
+  expect_identical(d$limit, c(0.05, 0.05))
+  expect_identical(d$pass, d$value >= 0.05)
+  expect_match(d$note, "49 simulated surveys")
+  # the pooled row is the one a removal fit had before the second was added, at the same seed
+  expect_identical(d$value[1], 0.32)
+  expect_identical(d$note[1], "chi-square 1.1, c-hat 1.10, 49 simulated surveys")
+  # one bootstrap for both: as many draws as the pooled row alone took
+  set.seed(4)
+  invisible(pk_diag_gof(fit, nsim = 49))
+  after_both <- get(".Random.seed", globalenv())
+  set.seed(4)
+  for (b in 1:49) invisible(peek:::gof_simulate(fit))
+  expect_identical(get(".Random.seed", globalenv()), after_both)
+  # each row's p-value is its own statistic's rank among the simulated surveys
+  set.seed(4)
+  stats <- vapply(1:49, function(b) {
+    sim <- peek:::gof_simulate(fit)
+    peek:::gof_statistic(fit, sim, peek:::gof_refit(fit, sim))
+  }, numeric(2))
+  observed <- peek:::gof_statistic(fit, fit$data$y, fit$fitted)
+  expect_named(observed, c("gof", "gof_sites"))
+  expect_equal(d$value, unname((1 + rowSums(stats >= observed)) / 50))
+  # not run at nsim = 0: a row for each, each saying so
+  d0 <- pk_diag_gof(fit, nsim = 0)
+  expect_identical(d0$check, c("gof", "gof_sites"))
+  expect_identical(d0$note, rep("not run (nsim = 0)", 2))
+})
+
+test_that("a reason given for one statistic leaves the other running, and a reason for the fit stops both", {
+  # with two passes, where the catch fell, the pooled statistic is exact and the other is not
+  set.seed(5)
+  fit <- pk_fit_removal(pk_sim_removal(30, 2, n_fish = 40, p = 0.5), nsim = 0)
+  why <- peek:::gof_skip(fit)
+  expect_named(why, "gof")
+  set.seed(6)
+  before <- get(".Random.seed", globalenv())
+  d <- pk_diag_gof(fit, nsim = 19)
+  expect_identical(d$check, c("gof", "gof_sites"))
+  expect_true(is.na(d$value[1]) && is.na(d$pass[1]))
+  expect_identical(d$note[1], paste0("not run: ", why[["gof"]]))
+  expect_false(is.na(d$value[2]))
+  expect_match(d$note[2], "19 simulated surveys")
+  expect_false(identical(get(".Random.seed", globalenv()), before))
+  # a catch that did not fall: one reason, and neither row runs or draws a survey
+  flat <- pk_fit_removal(matrix(c(5, 6, 7), 10, 3, byrow = TRUE), nsim = 0)
+  expect_null(names(peek:::gof_skip(flat)))
+  set.seed(7)
+  before <- get(".Random.seed", globalenv())
+  d <- pk_diag_gof(flat, nsim = 19)
+  expect_identical(get(".Random.seed", globalenv()), before)
+  expect_identical(d$check, c("gof", "gof_sites"))
+  expect_true(all(is.na(d$value)))
+  expect_match(d$note, "^not run: the catch did not fall")
+})
+
+test_that("a reason for a statistic the model does not have is refused", {
+  set.seed(5)
+  fit <- pk_fit_removal(pk_sim_removal(30, 3, n_fish = 40, p = 0.5), nsim = 0)
+  testthat::local_mocked_bindings(gof_skip = function(fit) c(gof_other = "no such statistic"))
+  expect_error(pk_diag_gof(fit, nsim = 9), "gof_other")
+})
+
 test_that("the same seed gives the same p-value", {
   skip_if_not_installed("unmarked")
   fit <- fit_plain()
@@ -188,8 +270,9 @@ test_that("where visits stopped at a detection the check is not run, and its row
   expect_match(out, "1 check not run", all = FALSE, fixed = TRUE)
 })
 
-test_that("a fit of any other class has a check that applies", {
+test_that("a fit of any other class has one check, and it applies", {
   expect_null(peek:::gof_skip(structure(list(), class = "pk_fit")))
+  expect_identical(peek:::gof_checks(structure(list(), class = "pk_fit")), "gof")
 })
 
 test_that("data the model cannot have produced are rejected", {

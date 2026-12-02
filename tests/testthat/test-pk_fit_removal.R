@@ -145,8 +145,8 @@ test_that("catches that do not fall put p at the edge: flagged, and every abunda
   expect_false(d$pass[d$check == "boundary" & d$parameter == "p"])
   expect_identical(sum(d$check == "boundary"), 1L)
   expect_true(all(is.na(fit$estimates[c("se", "lower", "upper")])))
-  expect_true(is.na(d$pass[d$check == "gof"]))
-  expect_match(d$note[d$check == "gof"], "did not fall", fixed = TRUE)
+  expect_true(all(is.na(d$pass[d$check %in% c("gof", "gof_sites")])))
+  expect_match(d$note[d$check %in% c("gof", "gof_sites")], "did not fall", fixed = TRUE)
   # every fish on the first pass puts p at the other edge
   y <- matrix(c(12, 0, 0), 10, 3, byrow = TRUE)
   fit <- pk_fit_removal(y, nsim = 0)
@@ -161,7 +161,7 @@ test_that("a sound survey passes every check", {
   d <- fit$diagnostics
   expect_true(all(d$pass[!is.na(d$pass)]))
   expect_identical(d$check, c(
-    "optimiser", "hessian", "standard_errors", "boundary", "sites_with_catch", "catch_declines", "gof"
+    "optimiser", "hessian", "standard_errors", "boundary", "sites_with_catch", "catch_declines", "gof", "gof_sites"
   ))
 })
 
@@ -261,20 +261,40 @@ test_that("the sample check counts sites with a catch, and reads the mean pass o
   expect_false(flat$pass[2])
 })
 
-test_that("the goodness-of-fit statistic is a chi-square of the catch on each pass against the fit", {
+test_that("the goodness-of-fit statistics: a chi-square of the catch on each pass, pooled and site by site", {
   y <- matrix(c(20, 9, 6, 15, 10, 2, 30, 12, 5), 3, 3, byrow = TRUE)
   fit <- pk_fit_removal(y, nsim = 0)
   p <- fit$fitted$p
   pi <- p * (1 - p)^(0:2)
   expected <- sum(y) * pi / sum(pi)
   expect_equal(fit$fitted$pi, pi)
-  expect_equal(gof_statistic(fit, y, fit$fitted), sum((colSums(y) - expected)^2 / expected))
-  # with two passes the model fits the pooled catch exactly, so the check is not run
+  stat <- gof_statistic(fit, y, fit$fitted)
+  expect_named(stat, c("gof", "gof_sites"))
+  expect_equal(stat[["gof"]], sum((colSums(y) - expected)^2 / expected))
+  # site by site: each site's catch shared among the passes as the fit expects, by hand for
+  # the first site, (20, 9, 6) of 35
+  share <- pi / sum(pi)
+  first <- sum((c(20, 9, 6) - 35 * share)^2 / (35 * share))
+  by_site <- vapply(1:3, function(i) sum((y[i, ] - sum(y[i, ]) * share)^2 / (sum(y[i, ]) * share)), numeric(1))
+  expect_equal(by_site[1], first)
+  expect_equal(stat[["gof_sites"]], sum(by_site))
+  # a site that caught nothing adds nothing, and is not a division by 0
+  none <- rbind(y, 0)
+  fit0 <- pk_fit_removal(none, nsim = 0)
+  sites <- function(x) gof_statistic(fit0, x, fit0$fitted)[["gof_sites"]]
+  expect_equal(sites(none), sites(y))
+  # with two passes the model fits the pooled catch exactly, so that row is not run; the site by
+  # site statistic is not exact there, and runs
   two <- pk_fit_removal(y[, 1:2], nsim = 19)
-  expect_equal(gof_statistic(two, two$data$y, two$fitted), 0, tolerance = 1e-8)
+  stat2 <- gof_statistic(two, two$data$y, two$fitted)
+  expect_equal(stat2[["gof"]], 0, tolerance = 1e-8)
+  expect_gt(stat2[["gof_sites"]], 0.1)
   row <- two$diagnostics[two$diagnostics$check == "gof", ]
   expect_true(is.na(row$value) && is.na(row$pass))
   expect_match(row$note, "two passes", fixed = TRUE)
+  row <- two$diagnostics[two$diagnostics$check == "gof_sites", ]
+  expect_false(is.na(row$value))
+  expect_match(row$note, "19 simulated surveys", fixed = TRUE)
 })
 
 test_that("at two passes the reason the check is not run is true of the fit: the catch is read first (#98)", {
@@ -288,10 +308,16 @@ test_that("at two passes the reason the check is not run is true of the fit: the
     for (case in list(list(y = rose, why = "did not fall"), list(y = tied, why = "did not fall"),
                       list(y = fell, why = "where the catch fell, the model fits the catch on each pass exactly"))) {
       fit <- pk_fit_removal(case$y, nsim = nsim)
-      expect_match(gof_skip(fit), case$why, fixed = TRUE, info = paste(nsim, case$why))
+      why <- gof_skip(fit)
+      expect_match(why, case$why, fixed = TRUE, info = paste(nsim, case$why))
       row <- fit$diagnostics[fit$diagnostics$check == "gof", ]
       expect_true(is.na(row$value) && is.na(row$pass))
-      expect_identical(row$note, if (nsim) paste0("not run: ", gof_skip(fit)) else "not run (nsim = 0)")
+      expect_identical(row$note, if (nsim) paste0("not run: ", unname(why)) else "not run (nsim = 0)")
+      # where the catch did not fall, the reason is the fit's, and the site by site row is not
+      # run either; where it fell, the reason is the pooled row's alone
+      expect_identical(is.null(names(why)), case$why == "did not fall", info = case$why)
+      sites <- fit$diagnostics[fit$diagnostics$check == "gof_sites", ]
+      expect_identical(is.na(sites$value), nsim == 0 || case$why == "did not fall", info = paste(nsim, case$why))
     }
   }
   # the fit that rose expects equal catches, not the catch on each pass
@@ -322,7 +348,8 @@ test_that("the same seed gives the same goodness-of-fit p-value", {
   set.seed(13)
   b <- pk_fit_removal(y, nsim = 49)$diagnostics
   expect_identical(a$value[a$check == "gof"], b$value[b$check == "gof"])
-  expect_false(is.na(a$value[a$check == "gof"]))
+  expect_identical(a$value[a$check == "gof_sites"], b$value[b$check == "gof_sites"])
+  expect_false(anyNA(a$value[a$check %in% c("gof", "gof_sites")]))
 })
 
 test_that("at many passes and a high p the fish missed are not lost to rounding, and every site keeps its interval", {
@@ -342,7 +369,8 @@ test_that("catches past the integer range are fitted, and the check is skipped w
   fit <- pk_fit_removal(y, nsim = 9)
   expect_equal(fit$n[["fish"]], 2 * 4.3e9)
   expect_false(anyNA(fit$estimates$estimate))
-  row <- fit$diagnostics[fit$diagnostics$check == "gof", ]
-  expect_true(is.na(row$pass))
-  expect_match(row$note, "beyond the whole numbers", fixed = TRUE)
+  rows <- fit$diagnostics[fit$diagnostics$check %in% c("gof", "gof_sites"), ]
+  expect_identical(nrow(rows), 2L)
+  expect_true(all(is.na(rows$pass)))
+  expect_match(rows$note, "beyond the whole numbers", fixed = TRUE)
 })

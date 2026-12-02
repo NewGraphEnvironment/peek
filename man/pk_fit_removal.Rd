@@ -68,11 +68,17 @@ counts the sites whose catch did not fall and the sites that caught none.
 
 An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 interval: see \code{\link[=pk_diag_boundary]{pk_diag_boundary()}}. Every abundance is computed from \code{p}, so when \code{p} is
-flagged the \code{N} rows lose their intervals too. The goodness-of-fit check compares the
-catch on each pass, over all sites, with what the fit expects. It is not run where the
-catch did not fall, at any number of passes, since there is then no fitted abundance to
-simulate from; nor with two passes where it fell, since the model then fits that catch
-exactly. Its row says which.
+flagged the \code{N} rows lose their intervals too.
+
+Two rows check the fit by simulation (\code{\link[=pk_diag_gof]{pk_diag_gof()}}), both from the same simulated
+surveys. \code{gof} compares the catch on each pass, summed over the sites, with what the fit
+expects: it sees a capture probability that falls from pass to pass, now and then. \code{gof_sites}
+makes the same comparison site by site, each site's catch shared among its passes as the fit
+expects, and sums it: it sees a capture probability that differs among sites, which the
+summed catch hides. Neither is run where the catch did not fall, at any number of passes,
+since there is then no fitted abundance to simulate from. With two passes where the catch
+fell, \code{gof} is not run, since the model then fits the summed catch exactly, and \code{gof_sites}
+is. Each row says why it was not run.
 }
 
 \examples{

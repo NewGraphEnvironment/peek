@@ -89,10 +89,15 @@ for (model in models) {
     no_gof <- model %in% peek:::recovery_no_gof
     expect_identical(is.null(bundle$gof), no_gof)
     expect_identical(is.null(bundle$gof_scenarios), no_gof)
-    # the goodness-of-fit scenarios the bundle's table was measured on are the package's, whole
+    # the goodness-of-fit scenarios the bundle's table was measured on are the package's, whole,
+    # with a row for each of the model's statistics (#109: removal has two)
     scenarios <- if (!no_gof) get(paste0("recovery_gof_", model), asNamespace("peek"))()
+    checks <- peek:::gof_checks(structure(list(), class = c(paste0("pk_", model), "pk_fit")))
     expect_identical(bundle$gof_scenarios, scenarios)
-    expect_identical(bundle$gof$scenario, names(scenarios))
+    if (!no_gof) {
+      expect_identical(bundle$gof$scenario, rep(names(scenarios), each = length(checks)))
+      expect_identical(bundle$gof$check, rep(checks, length(scenarios)))
+    }
     # each number of a scenario is a column of the table; one with several values in any
     # scenario is written as text in all of them
     for (field in if (no_gof) character() else names(scenarios[[1]])) {
@@ -102,14 +107,17 @@ for (model in models) {
       } else {
         unlist(values)
       }
-      expect_identical(bundle$gof[[field]], unname(shown), info = field)
+      expect_identical(bundle$gof[[field]], rep(unname(shown), each = length(checks)), info = field)
     }
-    # the check ran on every survey of a scenario, or, where the survey stops at a detection, on
-    # none, and a scenario it did not run on has no rate (peek#21)
+    # a check ran on every survey of a scenario or on none: none where the survey stops at a
+    # detection (peek#21), and none for removal's pooled statistic at two passes, where it is exact
+    # (#109); a check that ran on none has no rate
     if (!no_gof) {
-      expect_identical(bundle$gof$ran, ifelse(bundle$gof$stop, 0L, bundle$gof$datasets))
-      expect_identical(is.na(bundle$gof$rejected), bundle$gof$stop)
-      expect_identical(is.na(bundle$gof$median_p), bundle$gof$stop)
+      none <- bundle$gof$stop
+      if (model == "removal") none <- none | (bundle$gof$check == "gof" & bundle$gof$passes == 2)
+      expect_identical(bundle$gof$ran, ifelse(none, 0L, bundle$gof$datasets))
+      expect_identical(is.na(bundle$gof$rejected), none)
+      expect_identical(is.na(bundle$gof$median_p), none)
     }
     now <- peek:::recovery_fingerprint(model)
     then <- bundle$fingerprint
@@ -138,10 +146,11 @@ for (model in models) {
     } else {
       expect_equal(now$gof[c("check", "value", "limit", "pass")], then$gof[c("check", "value", "limit", "pass")],
                    tolerance = 1e-8)
-      expect_identical(nrow(then$gof), 1L)
-      expect_false(is.na(then$gof$value))
+      expect_identical(then$gof$check, checks)
+      expect_false(anyNA(then$gof$value))
       # the statistic itself, since the p-value above is only its rank among 19 simulated surveys
-      expect_true(is.numeric(then$statistic) && length(then$statistic) == 1 && is.finite(then$statistic))
+      expect_true(is.numeric(then$statistic) && length(then$statistic) == length(checks))
+      expect_true(all(is.finite(then$statistic)))
       expect_equal(now$statistic, then$statistic, tolerance = 1e-6)
     }
     expect_identical(bundle$facts, lapply(designs, function(d) d$facts))
@@ -668,4 +677,51 @@ test_that("the interval bundle's choice is of its own table, and the package's i
   expect_identical(peek:::overlap_interval, bundle$choice$interval)
   # at 999 resamples the interval kept still covers the bar on that design
   expect_gte(check$coverage[check$interval == bundle$choice$interval], bundle$bar[["coverage"]])
+})
+
+# data-raw/removal_gof_choose.R (#109). The first test holds its bundle to the code, by the
+# digest, where the tests run from a source tree. The second holds what the bundle says of itself,
+# everywhere: its rule is the package's, its choice is the rule's on its own rows, and the
+# package's site by site statistic is the candidate chosen, read on the survey the bundle keeps.
+test_that("the removal goodness-of-fit bundle was built from the model and its script as they are now", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  path <- file.path(root, "inst", "vignette-data", "gof_removal.rds")
+  expect_true(file.exists(path))
+  bundle <- readRDS(path)
+  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+  script <- file.path(root, "data-raw", "removal_gof_choose.R")
+  expect_identical(peek:::recovery_code_digest("removal", root, script = script), bundle$digest)
+})
+
+test_that("the removal goodness-of-fit bundle's choice is of its own rows, and the package's statistic is it", {
+  path <- system.file("vignette-data", "gof_removal.rds", package = "peek")
+  skip_if(!nzchar(path), "no bundle installed")
+  bundle <- readRDS(path)
+  expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
+  expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
+  expect_named(bundle$built$machine, names(peek:::recovery_machine()))
+  expect_identical(bundle$built$surveys, 1000L)
+  expect_identical(bundle$rule, peek:::recovery_gof_rule_removal)
+  # a row for each statistic on each scenario, the pooled one not run at two passes
+  scenarios <- peek:::recovery_gof_removal()
+  rows <- bundle$rows
+  statistics <- c("pooled", bundle$rule$candidates)
+  expect_identical(rows$scenario, rep(names(scenarios), each = length(statistics)))
+  expect_identical(rows$statistic, rep(statistics, length(scenarios)))
+  two <- rows$scenario %in% names(scenarios)[vapply(scenarios, function(s) s$passes == 2, logical(1))]
+  expect_identical(is.na(rows$rejected), two & rows$statistic == "pooled")
+  expect_identical(unique(rows$ran), bundle$built$surveys)
+  # the choice is the rule's on those rows
+  read <- rows[rows$statistic != "pooled", ]
+  again <- peek:::recovery_gof_choose_removal(
+    data.frame(candidate = read$statistic, scenario = read$scenario, rejected = read$rejected), bundle$built$surveys
+  )
+  expect_identical(bundle$choice, again)
+  expect_true(bundle$choice$qualified)
+  # and the package's site by site statistic is the candidate chosen
+  p <- bundle$probe
+  expect_equal(peek:::removal_chisq_sites(p$y, p$pi), p$values[[bundle$choice$choice]])
+  fit <- pk_fit_removal(p$y, nsim = 0)
+  expect_equal(peek:::gof_statistic(fit, p$y, fit$fitted)[["gof_sites"]], p$values[[bundle$choice$choice]])
 })

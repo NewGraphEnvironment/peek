@@ -200,10 +200,15 @@ tables <- list(
     } else {
       ""
     }
-    data.frame(scenario = paste0(x$what, ": ", numbers, redrawn),
-               surveys = x$datasets, `the check ran on` = x$ran, `simulated surveys each` = x$nsim,
-               `rejected at 0.05` = share_or_not_run(x$rejected),
-               `median p` = ifelse(is.na(x$median_p), "", sprintf("%.2f", x$median_p)), check.names = FALSE)
+    out <- data.frame(scenario = paste0(x$what, ": ", numbers, redrawn),
+                      surveys = x$datasets, `the check ran on` = x$ran, `simulated surveys each` = x$nsim,
+                      `rejected at 0.05` = share_or_not_run(x$rejected),
+                      `median p` = ifelse(is.na(x$median_p), "", sprintf("%.2f", x$median_p)), check.names = FALSE)
+    # a model with more than one statistic names each row's (removal's gof and gof_sites, #109)
+    if ("check" %in% names(x) && length(unique(x$check)) > 1) {
+      out <- cbind(out["scenario"], check = paste0("`", x$check, "`"), out[-1])
+    }
+    out
   },
   starts = function(model) {
     x <- sources$starts[sources$starts$model == model, ]

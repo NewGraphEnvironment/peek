@@ -15,10 +15,11 @@ was not run.}
 \item{alpha}{The p-value below which the check fails. Default 0.05.}
 }
 \value{
-A data frame with one row and the columns of \code{fit$diagnostics}: \code{check},
+A data frame with one row for each statistic (one, \code{gof}, for every model but
+removal, which has \code{gof} and \code{gof_sites}) and the columns of \code{fit$diagnostics}: \code{check},
 \code{parameter}, \code{value} (the p-value), \code{limit} (\code{alpha}), \code{pass} and \code{note} (the statistic,
-c-hat and the number of simulated surveys). Where the check was not run, \code{value} and
-\code{pass} are \code{NA} and \code{note} says why.
+c-hat and the number of simulated surveys). Where a check was not run, \code{value} and \code{pass}
+are \code{NA} and \code{note} says why.
 }
 \description{
 Asks whether the data look like data the fitted model could have produced. A statistic
@@ -37,6 +38,13 @@ simulated surveys; a value well above 1 is overdispersion.
 For a multi-scale fit the statistic is a chi-square of the same kind, one level down: the
 observed and expected number of samples with none, one, two and so on of their replicates
 positive, among samples with the same number of replicates run.
+
+A removal fit has two statistics, each a row, both read on the same simulated surveys. \code{gof}
+is a chi-square of the catch on each pass, summed over the sites, against the fit: it sees a
+capture probability that falls from pass to pass, but seldom one that differs among sites,
+since catches summed over sites of high and low capture still fall much as one probability's
+would. \code{gof_sites} is the same chi-square taken site by site and summed, which sees capture
+that differs among sites. See \code{\link[=pk_fit_removal]{pk_fit_removal()}} for where each is not run.
 
 An overlap fit (\code{\link[=pk_fit_overlap]{pk_fit_overlap()}}) has no model of the detections behind it, so there is no
 survey to simulate from it: its row is not run at any \code{nsim}, and says why, or at \code{nsim = 0}

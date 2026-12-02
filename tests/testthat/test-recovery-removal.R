@@ -293,25 +293,37 @@ test_that("capture that differs among sites: abundance runs low where capture is
   expect_gt(v$margin, 50)
 })
 
-test_that("goodness of fit seldom sees capture that falls by pass or differs among sites", {
+test_that("the pooled check seldom sees capture that differs among sites, and the site by site check sees it", {
   skip_on_cran()
   scenarios <- peek:::recovery_gof_removal()
   expect_named(scenarios, c("holds", "p_falls", "p_differs", "holds_two", "differs_two"))
   expect_false(any(vapply(scenarios, function(s) s$stop, logical(1))))
   rejected <- function(scenario) {
     set.seed(61)
-    sum(vapply(1:40, function(i) {
+    out <- vapply(1:40, function(i) {
       d <- pk_fit_removal(peek:::recovery_gof_sim_removal(scenario), nsim = 39)$diagnostics
-      d$value[d$check == "gof"] < 0.05
-    }, logical(1)))
+      d$value[match(c("gof", "gof_sites"), d$check)] < 0.05
+    }, logical(2))
+    rowSums(out)
   }
-  # measured, of 40 surveys each: 0 where the model holds, 5 where p falls by pass, 5 where it
-  # differs among sites. Pooled over three passes, catches under a falling p still look like
-  # one p's, and a mix of two p's does too: the check has one degree of freedom to see either
-  expect_lte(rejected(scenarios$holds), 5)
-  expect_lte(rejected(scenarios$p_falls), 12)
-  expect_gte(rejected(scenarios$p_falls), 1)
-  expect_lte(rejected(scenarios$p_differs), 12)
+  # measured, of 40 surveys each, pooled then site by site: 0 and 0 where the model holds, 5 and 3
+  # where p falls by pass, 5 and 40 where it differs among sites. Pooled over three passes,
+  # catches under a falling p still look like one p's, and a mix of two p's does too: the pooled
+  # check has one degree of freedom to see either. Site by site, the mix is plain
+  holds <- rejected(scenarios$holds)
+  expect_lte(holds[1], 5)
+  expect_lte(holds[2], 5)
+  falls <- rejected(scenarios$p_falls)
+  expect_lte(falls[1], 12)
+  expect_gte(falls[1], 1)
+  differs <- rejected(scenarios$p_differs)
+  expect_lte(differs[1], 12)
+  expect_gte(differs[2], 34)
+  # at two passes the pooled check is not run, and the site by site check holds its level and
+  # sees the mix: measured 2 of 40 where the model holds and 36 where p differs
+  expect_true(is.na(rejected(scenarios$holds_two)[1]))
+  expect_lte(rejected(scenarios$holds_two)[2], 5)
+  expect_gte(rejected(scenarios$differs_two)[2], 28)
 })
 
 test_that("a scenario's survey is the one its numbers describe", {

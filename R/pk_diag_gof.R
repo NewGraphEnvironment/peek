@@ -16,6 +16,13 @@
 #' observed and expected number of samples with none, one, two and so on of their replicates
 #' positive, among samples with the same number of replicates run.
 #'
+#' A removal fit has two statistics, each a row, both read on the same simulated surveys. `gof`
+#' is a chi-square of the catch on each pass, summed over the sites, against the fit: it sees a
+#' capture probability that falls from pass to pass, but seldom one that differs among sites,
+#' since catches summed over sites of high and low capture still fall much as one probability's
+#' would. `gof_sites` is the same chi-square taken site by site and summed, which sees capture
+#' that differs among sites. See [pk_fit_removal()] for where each is not run.
+#'
 #' An overlap fit ([pk_fit_overlap()]) has no model of the detections behind it, so there is no
 #' survey to simulate from it: its row is not run at any `nsim`, and says why, or at `nsim = 0`
 #' that none was asked for.
@@ -50,10 +57,11 @@
 #'   was not run.
 #' @param alpha The p-value below which the check fails. Default 0.05.
 #'
-#' @return A data frame with one row and the columns of `fit$diagnostics`: `check`,
+#' @return A data frame with one row for each statistic (one, `gof`, for every model but
+#'   removal, which has `gof` and `gof_sites`) and the columns of `fit$diagnostics`: `check`,
 #'   `parameter`, `value` (the p-value), `limit` (`alpha`), `pass` and `note` (the statistic,
-#'   c-hat and the number of simulated surveys). Where the check was not run, `value` and
-#'   `pass` are `NA` and `note` says why.
+#'   c-hat and the number of simulated surveys). Where a check was not run, `value` and `pass`
+#'   are `NA` and `note` says why.
 #'
 #' @references
 #' MacKenzie, D. I. and Bailey, L. L. (2004). Assessing the fit of site-occupancy models.
@@ -72,37 +80,58 @@ pk_diag_gof <- function(fit, nsim = 199, alpha = 0.05) {
   chk::chk_gte(nsim)
   chk::chk_number(alpha)
   chk::chk_range(alpha, c(0, 1), inclusive = FALSE)
-  if (nsim == 0) {
-    return(diagnostics_row("gof", NA_real_, alpha, NA, "not run (nsim = 0)"))
+  checks <- gof_checks(fit)
+  not_run <- function(check, why) diagnostics_row(check, NA_real_, alpha, NA, why)
+  rows <- function(each) {
+    out <- do.call(rbind, lapply(checks, each))
+    rownames(out) <- NULL
+    out
   }
+  if (nsim == 0) return(rows(function(k) not_run(k, "not run (nsim = 0)")))
   why <- gof_skip(fit)
-  if (!is.null(why)) {
-    return(diagnostics_row("gof", NA_real_, alpha, NA, paste0("not run: ", why)))
+  # one reason with no name is the fit's, and no statistic runs; a named reason is that
+  # statistic's, and the others run
+  if (!is.null(why) && is.null(names(why))) return(rows(function(k) not_run(k, paste0("not run: ", why))))
+  if (length(setdiff(names(why), checks))) {
+    unknown <- paste(setdiff(names(why), checks), collapse = ", ")
+    chk::abort_chk("A reason was given for a statistic the model does not have: ", unknown, ".")
   }
-  observed <- gof_statistic(fit, fit$data$y, fit$fitted)
-  simulated <- rep(NA_real_, nsim)
+  run <- setdiff(checks, names(why))
+  read <- function(y, fitted) {
+    value <- gof_statistic(fit, y, fitted)
+    if (is.null(names(value))) names(value) <- checks
+    value[run]
+  }
+  observed <- read(fit$data$y, fit$fitted)
+  simulated <- matrix(NA_real_, nsim, length(run), dimnames = list(NULL, run))
   for (b in seq_len(nsim)) {
     y_sim <- gof_simulate(fit)
     fitted_sim <- tryCatch(gof_refit(fit, y_sim), error = function(e) NULL)
-    if (!is.null(fitted_sim)) simulated[b] <- gof_statistic(fit, y_sim, fitted_sim)
+    if (!is.null(fitted_sim)) simulated[b, ] <- read(y_sim, fitted_sim)
   }
-  ok <- is.finite(simulated)
-  if (!is.finite(observed) || !any(ok)) {
-    return(diagnostics_row("gof", NA_real_, alpha, NA, "not run: the statistic could not be computed"))
-  }
-  p_value <- (1 + sum(simulated[ok] >= observed)) / (sum(ok) + 1)
-  note <- sprintf(
-    "chi-square %.1f, c-hat %.2f, %d simulated surveys", observed, observed / mean(simulated[ok]), sum(ok)
-  )
-  if (!all(ok)) note <- paste0(note, " (", sum(!ok), " more could not be refitted)")
-  diagnostics_row("gof", p_value, alpha, p_value >= alpha, note)
+  rows(function(k) {
+    if (k %in% names(why)) return(not_run(k, paste0("not run: ", why[[k]])))
+    # each statistic keeps the simulated surveys on which it could be computed
+    ok <- is.finite(simulated[, k])
+    if (!is.finite(observed[[k]]) || !any(ok)) return(not_run(k, "not run: the statistic could not be computed"))
+    sims <- simulated[ok, k]
+    p_value <- (1 + sum(sims >= observed[[k]])) / (sum(ok) + 1)
+    note <- sprintf(
+      "chi-square %.1f, c-hat %.2f, %d simulated surveys", observed[[k]], observed[[k]] / mean(sims), sum(ok)
+    )
+    if (!all(ok)) note <- paste0(note, " (", sum(!ok), " more could not be refitted)")
+    diagnostics_row(k, p_value, alpha, p_value >= alpha, note)
+  })
 }
 
 # Three things a model supplies so its fits can be checked this way: the statistic for a
 # survey and the fitted values it is compared with, a survey simulated from the fit, and the
-# fitted values of the same model refitted to a survey. A fourth it may supply: the reason the
+# fitted values of the same model refitted to a survey. Two more it may supply: the reason the
 # check does not apply to a fit, where the simulation cannot stand for how the data were
-# collected. With none, the check applies to every fit.
+# collected (with none, the check applies to every fit); and the names of its rows, where it
+# has more than one statistic (#109). A model with several returns them from `gof_statistic()`
+# as a vector named by row, and may give a reason for one of them alone, named by its row; a
+# reason with no name is the fit's, and stops every row.
 gof_statistic <- function(fit, y, fitted) {
   UseMethod("gof_statistic")
 }
@@ -122,6 +151,15 @@ gof_skip <- function(fit) {
 #' @export
 gof_skip.default <- function(fit) {
   NULL
+}
+
+gof_checks <- function(fit) {
+  UseMethod("gof_checks")
+}
+
+#' @export
+gof_checks.default <- function(fit) {
+  "gof"
 }
 
 # Every check a fit carries, in the order the table shows them.

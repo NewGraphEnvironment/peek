@@ -27,8 +27,16 @@
 # chisq_sites, by the last step.
 #
 # Prints each statistic's share rejected on each scenario with its Monte Carlo error, then the
-# rule's answer. Writes nothing but its log: the statistic chosen is then written into
-# R/pk_fit_removal.R, and research/recovery.md cites the log.
+# rule's answer, and whether the package's site by site statistic (`removal_chisq_sites()`) is
+# the candidate chosen, read on one survey. Its first run (peek#109, 2026-12-02, on the Apple M1
+# Max) chose chisq_sites, by the last step; the statistic was then written into
+# R/pk_fit_removal.R.
+#
+# Writes inst/vignette-data/gof_removal.rds for the model's article and the tests: the table, the
+# rule's facts and answer, the survey the package's statistic is read on with each candidate's
+# value there, the run's numbers, the commit, date and machine, and a digest of the model's
+# sources and of this script as it is running (`recovery_code_digest()`), which
+# tests/testthat/test-recovery-bundle.R holds it to. Run it again after a change to either.
 #
 # It loads the source tree, not the installed package, and refuses to run with uncommitted or
 # untracked changes under R/ or data/, to DESCRIPTION, NAMESPACE or this script, so the commit
@@ -44,7 +52,12 @@ commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
 if (length(attr(commit, "status")) || length(commit) != 1) stop("git rev-parse HEAD failed")
 pkgload::load_all(quiet = TRUE, helpers = FALSE)
 ns <- asNamespace("peek")
+# (Rscript writes a space in the path as "~+~")
+running <- gsub("~+~", " ", sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)), fixed = TRUE)
+if (length(running) != 1) stop("run this script with Rscript, so it can read its own code")
+digest <- get("recovery_code_digest", ns)("removal", script = running)
 stamp <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+started <- stamp()
 surveys <- 1000L
 nsim <- 99L
 alpha <- 0.05
@@ -58,7 +71,8 @@ choose <- get("recovery_gof_choose_removal", ns)
 facts <- get("recovery_gof_rule_removal", ns)
 machine <- get("recovery_machine", ns)()
 
-cat("removal_gof_choose\nstarted", stamp(), "\ncommit", commit, "\nsurveys", surveys, "nsim", nsim, "seed", seed, "\n")
+cat("removal_gof_choose\nstarted", started, "\ncommit", commit, "\ncode digest", digest,
+    "\nsurveys", surveys, "nsim", nsim, "seed", seed, "\n")
 cat(R.version.string, "\n")
 for (k in names(machine)) cat(k, machine[[k]], "\n")
 
@@ -136,4 +150,26 @@ cat(sprintf("\nthe rule: eligible where the model holds at %.4f or under, at thr
             answer$level_line))
 cat("eligible:", paste(names(answer$eligible), answer$eligible, collapse = ", "), "\n")
 cat("chosen:", if (answer$qualified) answer$choice else "none, so no second row", "(decided at:", answer$step, ")\n")
-cat("finished", stamp(), "\n")
+
+# the package's site by site statistic, read on one survey beside each candidate: the test holds
+# it to the one chosen
+set.seed(seed)
+probe_y <- simulate_scenario(scenarios$p_differs)
+probe_y <- matrix(as.numeric(probe_y), nrow(probe_y))
+probe_pi <- removal_core(probe_y, 0.95)$fitted$pi
+probe <- list(y = probe_y, pi = probe_pi, values = read_all(probe_y, probe_pi))
+package <- get("removal_chisq_sites", ns)(probe_y, probe_pi)
+if (answer$qualified) {
+  same <- isTRUE(all.equal(package, probe$values[[answer$choice]]))
+  cat("the package's site by site statistic is", if (same) "the choice" else "NOT the choice", "\n")
+}
+
+bundle <- list(
+  rows = rows, choice = answer, rule = facts, probe = probe,
+  built = list(commit = commit, date = started, surveys = surveys, nsim = nsim, seed = seed, r = R.version.string,
+               machine = machine),
+  digest = digest
+)
+bundle_path <- file.path("inst", "vignette-data", "gof_removal.rds")
+saveRDS(bundle, bundle_path, version = 2)
+cat("wrote", bundle_path, "\nfinished", stamp(), "\n")
