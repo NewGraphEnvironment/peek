@@ -29,17 +29,26 @@
 ## Phases 4-5 and the branch review, 2026-12-01 (UTC 2026-12-02)
 
 - Phase 4: NEWS (a development heading and one bullet), the overlap article's assumption
-  bullet, CLAUDE.md, research/references.md counts, 017f371. Article rendered locally.
-- Phase 5: 25 mutation rows plus `records-steps-missing`, 6354531; alignment check PASS, 397daf2.
+  bullet, CLAUDE.md, research/references.md counts, 0f12c10. Article rendered locally.
+- Phase 5: 25 mutation rows plus `records-steps-missing`, 5b08834; alignment check PASS, 7e40b83.
 - `/code-check branch`, five rounds (review-round1.md to review-round5.md):
-  1. research prose said the sun is taken at noon only (e989d7b);
+  1. research prose said the sun is taken at noon only (a8c15c2);
   2. numeric site codes became "1e+05"; prose said a pre-dawn detection takes the previous
-     evening's sunset (3c1f36f);
+     evening's sunset (b195f74);
   3. radix sort aborted on text of unknown encoding; help page said every detection sets the
-     means (f6dfa1b, with enc2utf8());
+     means (9fe57ce, with enc2utf8());
   4. inside round 3's fix: enc2utf8() writes escapes in a C locale; text now ordered from a
-     bytes-marked copy, events told apart by number (7aa6f36);
+     bytes-marked copy, events told apart by number (9f7395c);
   5. the enumeration round (every call on a caller's value, every copied number): inside
-     round 4's fix, the output order went untested once groups kept input order (09c33da).
+     round 4's fix, the output order went untested once groups kept input order (5ba5e9e).
 - Filed #118: the same encoding defect in `pk_history_build()` and the other steps after the read.
-- Next: the 29 mutation rows by id, then a narrow round 6 over 09c33da, then the verdict.
+- Next: the 29 mutation rows by id, then a narrow round 6 over 5ba5e9e, then the verdict.
+
+## The host fold, 2026-12-02
+
+- The tree scan found a host name in this file (a measured run's machine); the branch was unpushed, so
+  the fix was folded into the commit that wrote it, which rewrote every later commit. The shas
+  cited here and in the round files are re-pointed. The two logs keep the commit each ran at,
+  before the fold; the same trees are now:
+  `3d95c60` is `6da2c64` (Mutation rows for the polar labels, the names and)
+  `6354531` is `5b08834` (Mutation rows for pk_history_times() and records_s)

@@ -10,7 +10,7 @@
 
 ## Enumeration
 
-### (1) Each point where a value from the caller is converted, compared, matched, sorted, pasted or used in arithmetic (R/pk_history_times.R at f6dfa1b)
+### (1) Each point where a value from the caller is converted, compared, matched, sorted, pasted or used in arithmetic (R/pk_history_times.R at 9fe57ce)
 
 I ran the cases marked "run" in a scratch worktree at HEAD.
 
@@ -89,7 +89,7 @@ I ran the cases marked "run" in a scratch worktree at HEAD.
   - **Rule:** code-check-r.md "`sort()` and `order()` collate by `LC_COLLATE`, so a canonical form is locale-dependent".
 - **[severity: fragile]** R/pk_history_times.R:130. An `NA` event becomes the text key `paste0("row", k)`, where k is the row's position in `d`. That key lives in the same space as the caller's own event values, so a character event spelled `"row1"` joins the `NA`-event detection at position 1 of the same taxon and site into one event. Run: `event = c(NA, "row1", "zzz")` over 3 detections gives 2 times where the help page promises 3. One time is dropped with no warning. The input is unusual but the answer is wrong, and the help page says "A detection whose `event` is `NA` is its own event" without exception.
   - **Rule:** code-check-r.md "`match()` treats NA as a matchable VALUE, so two unknowns join to each other" (a key built with `paste0()` turns an absent value into one that matches).
-- **[severity: fragile]** research/references.csv, the two new rows whose claims are "The @references entry (lines 56 to 58) describes Nouvellet et al. (2012) correctly" and "(lines 60 to 62) describes Vazquez et al. (2019) correctly". Round 3's help-page edit (f6dfa1b) added two lines above `@references`. At HEAD, Nouvellet is at R/pk_history_times.R lines 58-60 and Vazquez at 62-64 (`git show 3c1f36f:` puts Nouvellet at 56, f6dfa1b at 58). So the rows cite lines that hold the Nouvellet entry's tail and the gap between the two entries. `test-references.R` holds anchors, not these numbers, so nothing caught it.
+- **[severity: fragile]** research/references.csv, the two new rows whose claims are "The @references entry (lines 56 to 58) describes Nouvellet et al. (2012) correctly" and "(lines 60 to 62) describes Vazquez et al. (2019) correctly". Round 3's help-page edit (9fe57ce) added two lines above `@references`. At HEAD, Nouvellet is at R/pk_history_times.R lines 58-60 and Vazquez at 62-64 (`git show b195f74:` puts Nouvellet at 56, 9fe57ce at 58). So the rows cite lines that hold the Nouvellet entry's tail and the gap between the two entries. `test-references.R` holds anchors, not these numbers, so nothing caught it.
   - **Rule:** code-check.md "One fact derived twice" ("A line number is a derived fact too ... re-derive every one you cite against one commit").
 - **[severity: fragile]** tests/testthat/test-pk_history_times.R, test "our sunrise is activity's coarser one, to within minutes". Its comment says activity and ours are "at most 10.2 minutes apart on these days and latitudes, measured 2026-12-01". The test's own loop at HEAD gives at most 9.57 minutes (sunset at 55°; sunrise at most 8.45, at -50°), the same under TZ UTC, Pacific/Auckland and America/Vancouver. The 15-minute bound still holds; the measured figure it rests on does not reproduce.
   - **Rule:** code-check.md "A guard's scope, escape hatches, and remedies" (a justification "never measured", or measured on another tree, has no tell).
