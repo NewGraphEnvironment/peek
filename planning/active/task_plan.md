@@ -87,27 +87,27 @@ Mechanism, decided here (promoted class; reported, not asked):
       `R/pk_history_times.R` are written in Phase 3, once the file exists.
 
 ## Phase 2: Tests, red first (`tests/testthat/test-pk_history_times.R`)
-- [ ] Instants at a known longitude come back at the hour worked by hand (mean solar), at a
+- [x] Instants at a known longitude come back at the hour worked by hand (mean solar), at a
       positive and at a negative longitude. A time just before midnight UTC wraps into [0, 2π).
       Longitudes +179.9 and -179.9 at one instant give nearly the same time of day.
-- [ ] Sun-anchored: each day's sunrise maps to the mean sunrise and its sunset to the mean
+- [x] Sun-anchored: each day's sunrise maps to the mean sunrise and its sunset to the mean
       sunset, over the survey's timed detections. `taxon = "A"` gives exactly the `A` of
       `taxon = NULL`. The local day is the mean-solar date, tested on an instant whose UTC date
       differs. Sunrise at an equinox matches the NOAA value within a tolerance that covers the
       equation of time and refraction. Southern hemisphere, seasons reversed.
-- [ ] Output does not change with the session's time zone (`withr::local_timezone()` across a
+- [x] Output does not change with the session's time zone (`withr::local_timezone()` across a
       daylight saving change).
-- [ ] Left out and counted: rows with no `time`; days with no sunrise or sunset at a high-latitude
+- [x] Left out and counted: rows with no `time`; days with no sunrise or sunset at a high-latitude
       site in summer and in winter, north and south; a day just inside the polar threshold is
       kept. One warning, with the counts.
-- [ ] Refusals: a site with a detection and no row in `sites`, an `NA` position, duplicate site
+- [x] Refusals: a site with a detection and no row in `sites`, an `NA` position, duplicate site
       rows that disagree, a latitude outside ±90, a longitude outside ±180, more than one survey.
-- [ ] A taxon the table never names warns. `taxon = NULL` gives every detected taxon. An input
+- [x] A taxon the table never names warns. `taxon = NULL` gives every detected taxon. An input
       with no rows, and one with no detections, each return an empty list.
-- [ ] With `event`, one time per event, its earliest by `time`, on rows given out of order; an
+- [x] With `event`, one time per event, its earliest by `time`, on rows given out of order; an
       `NA` event on a detected row is its own event. Without `event`, one per detected row.
-- [ ] Rows with `detected` 0 or `NA` give no time.
-- [ ] Oracle: `activity:::transtime()` given our anchors and mean anchors reproduces
+- [x] Rows with `detected` 0 or `NA` give no time.
+- [x] Oracle: `activity:::transtime()` given our anchors and mean anchors reproduces
       `time = "sun"`; `activity:::get_suntimes()` against our sunrise at several latitudes and
       dates, both hemispheres, with the tolerance measured in minutes and stated
       (`skip_if_not_installed("activity")`).
