@@ -12,3 +12,4 @@ range	data-raw/richness_range.R	richness_range	richness_range_floor	range_richne
 starts	data-raw/multiscale_starts.R	multiscale_starts	multiscale_starts_scan			
 pen	data-raw/recovery_run-penalised.R --workers=4	recovery_run	recovery_run-penalised_occupancy			recovery_penalised.csv recovery_sensitivity.csv
 penboot	data-raw/recovery_run-penalised.R --workers=14 2000 bootstrap 100	recovery_run	recovery_run-penalised_occupancy_bootstrap			recovery_penalised_bootstrap.csv
+remgof	data-raw/removal_gof_choose.R	removal_gof	removal_gof_choose	gof_removal		

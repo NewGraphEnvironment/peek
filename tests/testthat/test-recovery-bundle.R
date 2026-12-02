@@ -89,10 +89,15 @@ for (model in models) {
     no_gof <- model %in% peek:::recovery_no_gof
     expect_identical(is.null(bundle$gof), no_gof)
     expect_identical(is.null(bundle$gof_scenarios), no_gof)
-    # the goodness-of-fit scenarios the bundle's table was measured on are the package's, whole
+    # the goodness-of-fit scenarios the bundle's table was measured on are the package's, whole,
+    # with a row for each of the model's statistics (#109: removal has two)
     scenarios <- if (!no_gof) get(paste0("recovery_gof_", model), asNamespace("peek"))()
+    checks <- peek:::gof_checks(structure(list(), class = c(paste0("pk_", model), "pk_fit")))
     expect_identical(bundle$gof_scenarios, scenarios)
-    expect_identical(bundle$gof$scenario, names(scenarios))
+    if (!no_gof) {
+      expect_identical(bundle$gof$scenario, rep(names(scenarios), each = length(checks)))
+      expect_identical(bundle$gof$check, rep(checks, length(scenarios)))
+    }
     # each number of a scenario is a column of the table; one with several values in any
     # scenario is written as text in all of them
     for (field in if (no_gof) character() else names(scenarios[[1]])) {
@@ -102,14 +107,17 @@ for (model in models) {
       } else {
         unlist(values)
       }
-      expect_identical(bundle$gof[[field]], unname(shown), info = field)
+      expect_identical(bundle$gof[[field]], rep(unname(shown), each = length(checks)), info = field)
     }
-    # the check ran on every survey of a scenario, or, where the survey stops at a detection, on
-    # none, and a scenario it did not run on has no rate (peek#21)
+    # a check ran on every survey of a scenario or on none: none where the survey stops at a
+    # detection (peek#21), and none for removal's pooled statistic at two passes, where it is exact
+    # (#109); a check that ran on none has no rate
     if (!no_gof) {
-      expect_identical(bundle$gof$ran, ifelse(bundle$gof$stop, 0L, bundle$gof$datasets))
-      expect_identical(is.na(bundle$gof$rejected), bundle$gof$stop)
-      expect_identical(is.na(bundle$gof$median_p), bundle$gof$stop)
+      none <- bundle$gof$stop
+      if (model == "removal") none <- none | (bundle$gof$check == "gof" & bundle$gof$passes == 2)
+      expect_identical(bundle$gof$ran, ifelse(none, 0L, bundle$gof$datasets))
+      expect_identical(is.na(bundle$gof$rejected), none)
+      expect_identical(is.na(bundle$gof$median_p), none)
     }
     now <- peek:::recovery_fingerprint(model)
     then <- bundle$fingerprint
@@ -138,10 +146,11 @@ for (model in models) {
     } else {
       expect_equal(now$gof[c("check", "value", "limit", "pass")], then$gof[c("check", "value", "limit", "pass")],
                    tolerance = 1e-8)
-      expect_identical(nrow(then$gof), 1L)
-      expect_false(is.na(then$gof$value))
+      expect_identical(then$gof$check, checks)
+      expect_false(anyNA(then$gof$value))
       # the statistic itself, since the p-value above is only its rank among 19 simulated surveys
-      expect_true(is.numeric(then$statistic) && length(then$statistic) == 1 && is.finite(then$statistic))
+      expect_true(is.numeric(then$statistic) && length(then$statistic) == length(checks))
+      expect_true(all(is.finite(then$statistic)))
       expect_equal(now$statistic, then$statistic, tolerance = 1e-6)
     }
     expect_identical(bundle$facts, lapply(designs, function(d) d$facts))
@@ -220,7 +229,7 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   expect_true(all(k$n == bundle$built$reps))
   expect_gte(bundle$built$reps, 10000)
   expect_true(all(k$errors == 0))
-  expect_true(all(k$line %in% c("table", "grid", "context", "form", "range")))
+  expect_true(all(k$line %in% c("table", "grid", "context", "form", "range", "floor_high")))
   # the rule, read again from each kind's own sites, samples, theta, occupancy and p: "3/1" is
   # three samples at `several` sites and one at the rest, and a single number every site's
   shows <- 1 - (1 - k$p)^f$replicates
@@ -232,10 +241,13 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   expect_equal(k$site_detection, detection)
   at_least <- function(n) n >= rule[["samples"]]
   expect_equal(k$resampled, (k$several * at_least(first) + (k$sites - k$several) * at_least(rest)) / k$sites)
-  in_rule <- k$sites >= rule[["sites"]] & k$psi >= rule[["psi_low"]] & k$psi <= rule[["psi_high"]] &
-    k$theta >= rule[["theta_low"]] & k$theta <= rule[["theta_high"]] & detection >= rule[["detected"]] - 1e-9 &
-    shows >= rule[["sample_detected"]] & k$resampled >= rule[["resampled"]]
+  in_rule <- peek:::recovery_in_rule_multiscale(
+    data.frame(sites = k$sites, psi = k$psi, theta = k$theta, detected = detection, sample_detected = shows,
+               resampled = k$resampled),
+    rule = rule, high = bundle$rule_high
+  )
   expect_identical(k$in_rule, in_rule)
+  expect_identical(bundle$rule_high, peek:::recovery_rule_multiscale_high)
   # The verdicts are of the numbers beside them. The margin is the least distance of a number
   # the verdict reads from its line, in that number's Monte Carlo errors: the bias and the
   # coverage of the three estimates, and the bias, the calibration and the coverage of both
@@ -266,7 +278,8 @@ test_that("the samples bundle's rule and bar are the package's, and its margins 
   expect_equal(k$mean - k$psi, k$bias)
   expect_equal(k$site_mean - k$site_truth, k$site_bias)
   # every kind is at the shared occupancy and p but where its line says otherwise
-  expect_true(all(k$psi[k$line != "range"] == f$psi))
+  expect_true(all(k$psi[!k$line %in% c("range", "floor_high")] == f$psi))
+  expect_true(all(k$psi[k$line == "floor_high"] %in% peek:::recovery_psi_floor_multiscale$psi))
   expect_true(all(k$p[k$line != "form"] == f$p))
 })
 
@@ -343,6 +356,24 @@ test_that("the form and the range in the samples bundle are their rules' answers
   expect_identical(rule[["resampled"]], bundle$form$choice$share)
   expect_identical(rule[["psi_low"]], bundle$range$choice$psi_low)
   expect_identical(rule[["psi_high"]], bundle$range$choice$psi_high)
+  # the floor above 0.5 (#102): its new kinds at each detection above the floor, and the range's
+  # at the floor, every cell once; its answer is the rule's on them, and the package holds it
+  high <- peek:::recovery_psi_floor_multiscale
+  expect_identical(bundle$high$facts, high)
+  cells <- peek:::recovery_psi_floor_cells(high, replicates = f$replicates, p = f$p)
+  on <- rbind(k[k$line == "floor_high", ], k[k$line == "range" & k$psi %in% high$psi, ])
+  expect_identical(nrow(on), nrow(cells))
+  at <- match(paste(cells$psi, cells$detection, cells$samples, cells$sites),
+              paste(on$psi, round(on$site_detection, 9), on$samples, on$sites))
+  expect_false(anyNA(at))
+  expect_equal(on$theta[at], cells$theta, tolerance = 1e-12)
+  expect_identical(
+    bundle$high$choice,
+    peek:::recovery_psi_floor_choose(
+      cbind(cells[c("psi", "detection", "samples", "sites")], on[at, c("meets", "margin")])
+    )
+  )
+  expect_identical(peek:::recovery_rule_multiscale_high, bundle$high$choice$floors)
 })
 
 # What sites that share water do to a multi-scale fit is bundled by
@@ -396,10 +427,11 @@ test_that("the shared-water bundle's kinds are its facts', and its margins and v
   # the survey each design's kinds vary is inside the rule for a standard design
   shows <- 1 - (1 - f$p)^f$replicates
   expect_identical(
-    2 * f$pairs >= rule[["sites"]] & f$psi >= rule[["psi_low"]] & f$psi <= rule[["psi_high"]] &
-      d$theta >= rule[["theta_low"]] & d$theta <= rule[["theta_high"]] &
-      1 - (1 - d$theta * shows)^d$samples >= rule[["detected"]] & shows >= rule[["sample_detected"]] &
-      d$samples >= rule[["samples"]],
+    peek:::recovery_in_rule_multiscale(
+      data.frame(sites = 2 * f$pairs, psi = f$psi, theta = d$theta, detected = 1 - (1 - d$theta * shows)^d$samples,
+                 sample_detected = shows, resampled = as.numeric(d$samples >= rule[["samples"]])),
+      rule = rule
+    ),
     rep(TRUE, nrow(d))
   )
   # each estimate's bias is its mean less the value the surveys were drawn from
@@ -668,4 +700,51 @@ test_that("the interval bundle's choice is of its own table, and the package's i
   expect_identical(peek:::overlap_interval, bundle$choice$interval)
   # at 999 resamples the interval kept still covers the bar on that design
   expect_gte(check$coverage[check$interval == bundle$choice$interval], bundle$bar[["coverage"]])
+})
+
+# data-raw/removal_gof_choose.R (#109). The first test holds its bundle to the code, by the
+# digest, where the tests run from a source tree. The second holds what the bundle says of itself,
+# everywhere: its rule is the package's, its choice is the rule's on its own rows, and the
+# package's site by site statistic is the candidate chosen, read on the survey the bundle keeps.
+test_that("the removal goodness-of-fit bundle was built from the model and its script as they are now", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  path <- file.path(root, "inst", "vignette-data", "gof_removal.rds")
+  expect_true(file.exists(path))
+  bundle <- readRDS(path)
+  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+  script <- file.path(root, "data-raw", "removal_gof_choose.R")
+  expect_identical(peek:::recovery_code_digest("removal", root, script = script), bundle$digest)
+})
+
+test_that("the removal goodness-of-fit bundle's choice is of its own rows, and the package's statistic is it", {
+  path <- system.file("vignette-data", "gof_removal.rds", package = "peek")
+  skip_if(!nzchar(path), "no bundle installed")
+  bundle <- readRDS(path)
+  expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
+  expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
+  expect_named(bundle$built$machine, names(peek:::recovery_machine()))
+  expect_identical(bundle$built$surveys, 1000L)
+  expect_identical(bundle$rule, peek:::recovery_gof_rule_removal)
+  # a row for each statistic on each scenario, the pooled one not run at two passes
+  scenarios <- peek:::recovery_gof_removal()
+  rows <- bundle$rows
+  statistics <- c("pooled", bundle$rule$candidates)
+  expect_identical(rows$scenario, rep(names(scenarios), each = length(statistics)))
+  expect_identical(rows$statistic, rep(statistics, length(scenarios)))
+  two <- rows$scenario %in% names(scenarios)[vapply(scenarios, function(s) s$passes == 2, logical(1))]
+  expect_identical(is.na(rows$rejected), two & rows$statistic == "pooled")
+  expect_identical(unique(rows$ran), bundle$built$surveys)
+  # the choice is the rule's on those rows
+  read <- rows[rows$statistic != "pooled", ]
+  again <- peek:::recovery_gof_choose_removal(
+    data.frame(candidate = read$statistic, scenario = read$scenario, rejected = read$rejected), bundle$built$surveys
+  )
+  expect_identical(bundle$choice, again)
+  expect_true(bundle$choice$qualified)
+  # and the package's site by site statistic is the candidate chosen
+  p <- bundle$probe
+  expect_equal(peek:::removal_chisq_sites(p$y, p$pi), p$values[[bundle$choice$choice]])
+  fit <- pk_fit_removal(p$y, nsim = 0)
+  expect_equal(peek:::gof_statistic(fit, p$y, fit$fitted)[["gof_sites"]], p$values[[bundle$choice$choice]])
 })

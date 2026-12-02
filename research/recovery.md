@@ -6,12 +6,12 @@ as it was; both models' made again on 2026-11-21, on #11's branch with #21 merge
 group of cells changed (multi-scale occupancy's goodness of fit under a stopping rule); all three made on
 2026-11-22 at #12's `524ae86`, on the same machine, occupancy's and multi-scale's rows identical in every
 earlier column and removal's added; all four made the same day at #13's `413bfde`, on the same machine, the
-three earlier models' rows identical in every column and activity overlap's added; all five made on 2026-11-23 at #14's `050c61d`, on the same machine, the four earlier models' rows identical in every column they had and richness's added; all five made on 2026-11-25 at #68's `867fa09`, on the same machine, with occupancy's, removal's, activity overlap's and richness's rows identical in every column and multi-scale's changed only for `long_weak`: its kind, in the three CSVs that carry one, and its row gone from the starts table, which lists standard designs; multi-scale's made on 2026-11-27 at #92's `962c446`, on the same machine, with the rule's floor, form and range applied, every number and CSV row as they were and only the bundle's rule changed · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
+three earlier models' rows identical in every column and activity overlap's added; all five made on 2026-11-23 at #14's `050c61d`, on the same machine, the four earlier models' rows identical in every column they had and richness's added; all five made on 2026-11-25 at #68's `867fa09`, on the same machine, with occupancy's, removal's, activity overlap's and richness's rows identical in every column and multi-scale's changed only for `long_weak`: its kind, in the three CSVs that carry one, and its row gone from the starts table, which lists standard designs; multi-scale's made on 2026-11-27 at #92's `962c446`, on the same machine, with the rule's floor, form and range applied, every number and CSV row as they were and only the bundle's rule changed; all ten bundles made on 2026-12-02 at #109's `e23e9dd`, on the same machine, every number as it was but removal's: its goodness-of-fit table has a row for each check and two scenarios at two passes, and its flags a `gof_sites` row a design; every model's goodness-of-fit table has a `check` column, and the samples run 24 kinds more (`data-raw/runs_compare.R` against `main`) · **Issues:** #3 (single-season occupancy, and the method); #19 (what a
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
 #23 (a penalised fit); #11 (multi-scale occupancy); #12 (removal); #13 (activity overlap, an
 estimate with no model behind it; #55 for the step from records to its times of day); #14 (richness and sample coverage, wrapping iNEXT; #59 for the step from records to its matrix); #63 (the mutation table's rows side by side, and the whole table run twice at `06c5ff5` on 2026-11-24); #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
-between two); #40 (a search that stops short: fixed for multi-scale occupancy in #68, and #85 for occupancy); #68 (with #40: one check of a formula's terms, #44; the rule's floor on site detection, #49, and #86 for its range of psi; sites that share water, #50); #92 (the rule read on three samples a site, #88, its range of psi, #86, sites that share water on two more designs, #90, a seeded producer for the two starts' counts, #89, and the driver for the runs, #91) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
+between two); #40 (a search that stops short: fixed for multi-scale occupancy in #68, and #85 for occupancy); #68 (with #40: one check of a formula's terms, #44; the rule's floor on site detection, #49, and #86 for its range of psi; sites that share water, #50); #92 (the rule read on three samples a site, #88, its range of psi, #86, sites that share water on two more designs, #90, a seeded producer for the two starts' counts, #89, and the driver for the runs, #91); #109 (removal's goodness-of-fit statistic that keeps sites apart, #105, and multi-scale's floor on site detection above occupancy 0.5, #102) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
 `recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
 `recovery_penalised.csv`; the tables
@@ -21,11 +21,12 @@ run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line eac
 `data-raw/multiscale_time.R` for fit times; `data-raw/multiscale_samples.R` for surveys at the rule's floors and the grid its floor on site detection was chosen on; `data-raw/multiscale_shared.R` for sites that share water;
 `data-raw/overlap_smoothing.R` and `data-raw/overlap_interval.R`, which write `recovery_smoothing.csv` and
 `recovery_interval.csv`, for the smoothing, the detections floor and the interval of activity overlap;
-`data-raw/richness_range.R`, which writes `recovery_range.csv` and `recovery_range_theirs.csv`, for the range of sizes richness is held to and for what iNEXT's own two intervals do
+`data-raw/richness_range.R`, which writes `recovery_range.csv` and `recovery_range_theirs.csv`, for the range of sizes richness is held to and for what iNEXT's own two intervals do;
+`data-raw/removal_gof_choose.R` for removal's second goodness-of-fit statistic
 · **Log:**
 `data-raw/logs/recovery_run/*_occupancy*.txt`, `*_multiscale.txt`, `*_removal.txt`, `*_overlap.txt`, `*_richness.txt`,
 `data-raw/logs/multiscale_time/`, `data-raw/logs/multiscale_samples/`, `data-raw/logs/multiscale_shared/`, `data-raw/logs/overlap_smoothing/`,
-`data-raw/logs/overlap_interval/`, `data-raw/logs/richness_range/` · **Status:** occupancy, multi-scale occupancy, removal, activity overlap
+`data-raw/logs/overlap_interval/`, `data-raw/logs/richness_range/`, `data-raw/logs/removal_gof/` · **Status:** occupancy, multi-scale occupancy, removal, activity overlap
 and richness measured and inside the bar on every standard design.
 
 ## What was decided
@@ -80,8 +81,8 @@ records it:
 <!-- table: occupancy built -->
 | the logged run | value |
 |---|---|
-| commit | `1592ad3` |
-| date | 2026-11-28T00:34:39Z |
+| commit | `e23e9dd` |
+| date | 2026-12-02T18:30:14Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -1012,18 +1013,20 @@ Where both ran, the coefficients agreed to 4.8e-4 or better and the log-likeliho
 ### The designs, and the rule
 
 The rule for a standard design (`recovery_rule_multiscale`), read on a survey's mean over its
-sites and on the replicates the protocol planned: at least 35 sites; psi from 0.3 to 0.5; theta
-from 0.1 to 0.9; a probability of at least 0.93 that the samples and replicates taken at a site
-detect the species where it is; at least 0.8 that a sample's replicates show DNA that is in it;
-and at least half the sites with three or more samples.
+sites and on the replicates the protocol planned: at least 35 sites; psi from 0.3 to 0.7; theta
+from 0.1 to 0.9; a probability that the samples and replicates taken at a site detect the
+species where it is of at least 0.93 up to psi 0.5, 0.96 up to 0.6 and 0.98 up to 0.7
+(`recovery_rule_multiscale_high`, #109); at least 0.8 that a sample's replicates show DNA that
+is in it; and at least half the sites with three or more samples.
 
-#11's plan wrote it before any result, but for three parts chosen later on measurements, each by
+#11's plan wrote it before any result, but for four parts chosen later on measurements, each by
 a rule of its own written before its grid was run: the floor on site detection, 0.8 in #11's
 plan, 0.96 from #68 and 0.93 from #92, read on three samples a site, a line chosen after both
 lines' results had been seen ("The floor on site detection", below), so two samples until #92;
 the half of the sites that need the three samples ("How much of a survey needs three
-samples"); and the range of occupancy, 0.3 to 0.7 until #92 ("The range of
-occupancy"). The floor put `long_weak`, at 0.84, outside the rule: it is a hard case from #68
+samples"); the range of occupancy at that floor, 0.3 to 0.7 until #92 and 0.3 to 0.5 since ("The
+range of occupancy"); and the floor above 0.5, which since #109 reaches 0.7 again ("Above 0.5, a
+floor that rises with occupancy"). The floor put `long_weak`, at 0.84, outside the rule: it is a hard case from #68
 on, with every number it had as a standard design. The rest of the designs kept their place
 through each change.
 
@@ -1032,8 +1035,8 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: multiscale built -->
 | the logged run | value |
 |---|---|
-| commit | `1592ad3` |
-| date | 2026-11-28T00:27:12Z |
+| commit | `e23e9dd` |
+| date | 2026-12-02T18:26:13Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -1399,8 +1402,8 @@ sites and two at the rest, at 0.93, theta 0.719, where the site state's calibrat
 
 ### The range of occupancy
 
-Every design has psi 0.5, and until #92 the rule claimed 0.3 to 0.7. Its range is now chosen by
-a rule written at #92's gate before its run (#86; `recovery_psi_range_multiscale`,
+Every design has psi 0.5, and until #92 the rule claimed 0.3 to 0.7. Its range at the floor is
+chosen by a rule written at #92's gate before its run (#86; `recovery_psi_range_multiscale`,
 `recovery_psi_range_choose()`): occupancy 0.3, 0.4, 0.5, 0.6 and 0.7, with three and with five
 samples at every site, at the floor's site detection, 0.93, at 35, 40 and 60 sites; each end of
 the range is the farthest value from 0.5 at which every cell at it, and at every value between
@@ -1415,14 +1418,49 @@ it and 0.5, is inside by 2 errors. Where 0.4 or 0.6 misses, that end stays at 0.
 | 0.6 | no (-4.5), no (-0.7), yes (+7.5) | no (-3.1), yes (+3.1), yes (+11.8) |
 | 0.7 | no (-11.6), no (-8.6), no (-0.3) | no (-12.0), no (-6.9), yes (+3.1) |
 
-- **So the rule's occupancy runs from 0.3 to 0.5.** The low end is the grid's own. The high end
+- **So at the floor of 0.93 the rule's occupancy runs from 0.3 to 0.5** (above 0.5 it asks for
+  more detection since #109, below). The low end is the grid's own. The high end at the floor
   stays at 0.5: at 0.6 three cells miss, each on the site state's bias, +0.024 (35 sites, three
   samples), +0.021 (40, three) and +0.022 (35, five) against its line of 0.02. The site state at
   a site with no positive is the probability it holds the species all the same, which grows with
   occupancy, and so does its bias. Every miss at 0.7 is on the site state too.
-- **Not taken:** the range the plan expected, 0.3 to 0.7; and a floor on site detection that
-  rises with occupancy (#86's second option), a second form to measure, at twice the kinds.
-  Occupancy above 0.5 is unmeasured beyond this grid.
+- **Not taken at #92:** the range the plan expected, 0.3 to 0.7; and a floor on site detection
+  that rises with occupancy (#86's second option), a second form to measure, at twice the kinds.
+  #109 measured that form (below).
+
+### Above 0.5, a floor that rises with occupancy
+
+At #109's gate (owner, 2026-12-02) the form was chosen before any run: a floor on site detection
+that rises with occupancy, over a range that widens with the number of sites. The misses at 0.6
+are on the site state's bias at sites with no positive, which a higher detection shrinks. The
+grid: occupancy 0.6 and 0.7, at site detections of 0.93 (the range's own kinds), 0.96 and 0.98,
+with three and with five samples at every site, at 35, 40 and 60 sites, theta solved for each.
+The rule, written before the run (`recovery_psi_floor_multiscale`, `recovery_psi_floor_choose()`):
+for each occupancy in order, its floor is the lowest detection at which every cell at it and at
+every higher detection is inside by 2 Monte Carlo errors, never below a lower occupancy's floor;
+the range climbs while each occupancy has one. A survey between grid values takes the floor of the
+next value up (0.55 reads 0.6's), and one above 0.7 is outside (`recovery_in_rule_multiscale()`,
+the one reader of the rule since #109). Measured on 2026-12-02, 10,000 surveys each, p 0.6
+(`data-raw/logs/multiscale_samples/20261202_i109_*`; the cells at 0.93 are the range's, as above):
+
+| psi, detection | 3 samples: 35, 40, 60 sites | 5 samples: 35, 40, 60 sites |
+|---|---|---|
+| 0.6, 0.93 | no (-4.5), no (-0.7), yes (+7.5) | no (-3.1), yes (+3.1), yes (+11.8) |
+| 0.6, 0.96 | yes (+7.0), yes (+10.0), yes (+19.0) | yes (+10.8), yes (+11.9), yes (+21.7) |
+| 0.6, 0.98 | yes (+20.6), yes (+22.6), yes (+22.9) | yes (+19.7), yes (+23.5), yes (+23.9) |
+| 0.7, 0.93 | no (-11.6), no (-8.6), no (-0.3) | no (-12.0), no (-6.9), yes (+3.1) |
+| 0.7, 0.96 | no (-2.1), meets, narrowly (+1.5), yes (+8.7) | no (-0.6), yes (+2.5), yes (+12.5) |
+| 0.7, 0.98 | yes (+9.7), yes (+13.5), yes (+21.3) | yes (+11.8), yes (+15.0), yes (+22.9) |
+
+- **So the floor is 0.96 at occupancy 0.6 and 0.98 at 0.7, and the rule's occupancy runs to
+  0.7.** Every cell at and above each floor is inside by 7.0 errors or more. At 0.7 and 0.96 three
+  cells are outside, each with 35 or 40 sites, on the site state as at 0.93.
+- **The expectation it was set to.** `recovery_rule_multiscale_high` was set before the run to
+  what a probe of 1,000 surveys a kind read (#109's archive, `findings.md`): the same answer. The
+  samples script stops, writing no bundle, where its answer is not the package's.
+- **Not taken:** a range that widens with the number of sites. At 0.93, 60 sites hold the bar at
+  0.6 with three and five samples, and at 0.7 with five; that form would keep 0.93 for larger
+  surveys, where this one asks every survey above 0.5 for more detection.
 
 ### Sites that share water
 
@@ -1496,12 +1534,11 @@ hard case and no row of the sample check; #90 added the two designs and changed 
 
 ### What this does not show for multi-scale occupancy
 
-- **Occupancy above 0.5.** The range is measured from 0.3 to 0.7 at the floor, with three and
-  five samples a site ("The range of occupancy", above), and the rule stops at 0.5 because
-  surveys at 0.6 miss on the site state. In that grid more sites and more samples help: at 0.6
-  every survey of 60 sites meets the bar, and five samples at 40 sites do; but the rule keeps one
-  range for every size. Whether a higher floor on site detection holds the bar there is not
-  measured. Every design is at 0.5.
+- **Occupancy above 0.7, and the floors between grid values.** Above 0.5 the rule's floor on
+  site detection rises with occupancy, measured at 0.6 and 0.7 only ("Above 0.5", above); a survey
+  between them takes the higher value's floor, which no run measured at that occupancy, and
+  nothing above 0.7 is measured. The floor above 0.5 asks every size of survey for more
+  detection, where 60 sites hold the bar at 0.6 at the lower floor. Every design is at 0.5.
 - **The other corners of the rule.** No design is near the high end of theta or the floor on
   sample detection. The floor on site detection is measured ("The floor on site detection",
   above) with two and with three samples a site, and the weakest surveys "half the sites with
@@ -1592,8 +1629,8 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: removal built -->
 | the logged run | value |
 |---|---|
-| commit | `1592ad3` |
-| date | 2026-11-27T22:12:32Z |
+| commit | `e23e9dd` |
+| date | 2026-12-02T17:03:38Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -1622,19 +1659,19 @@ The logged run every table in this section is from, as its bundle records it:
 <!-- table: removal designs -->
 | design | kind | quantity | truth | bias | MC error | bias / truth | its MC error | coverage | meets the bar | fits with a failed check | checks run | bias among the rest | coverage among the rest |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `floor` | standard | p | 0.400 | +0.001 | 0.001 |  |  | 0.953 | yes | 0.000 | 5 of 7 | +0.001 | 0.953 |
-| `floor` | standard | N | 40.000 | +0.058 | 0.035 | +0.001 | 0.001 | 0.966 | yes | 0.000 | 5 of 7 | +0.058 | 0.966 |
-| `four_pass` | standard | p | 0.700 | +0.000 | 0.000 |  |  | 0.946 | yes | 0.000 | 5 of 7 | +0.000 | 0.946 |
-| `four_pass` | standard | N | 50.000 | +0.003 | 0.003 | +0.000 | 0.000 | 1.000 | yes | 0.000 | 5 of 7 | +0.003 | 1.000 |
-| `varied_n` | standard | p | 0.550 | -0.000 | 0.000 |  |  | 0.957 | yes | 0.000 | 5 of 7 | -0.000 | 0.957 |
-| `varied_n` | standard | N | 39.984 | +0.021 | 0.012 | +0.001 | 0.000 | 0.973 | yes | 0.000 | 5 of 7 | +0.021 | 0.973 |
-| `two_pass_low_p` | hard | p | 0.200 | -0.001 | 0.003 |  |  | 0.798 | no | 0.130 | 5 of 7 | +0.029 | 0.917 |
-| `two_pass_low_p` | hard | N | 10.000 | +94729404.122 | 6049249.057 | +9472940.412 | 604924.906 | 0.843 | no | 0.130 | 5 of 7 | +4.474 | 0.968 |
-| `falling_p` | hard | p | 0.450 | +0.230 | 0.000 |  |  | 0.000 | no | 0.000 | 5 of 7 | +0.230 | 0.000 |
-| `falling_p` | hard | N | 40.000 | -5.021 | 0.011 | -0.126 | 0.000 | 0.586 | no | 0.000 | 5 of 7 | -5.021 | 0.586 |
-| `p_differs` | hard | p | 0.500 | +0.052 | 0.000 |  |  | 0.278 | no | 0.000 | 5 of 7 | +0.052 | 0.278 |
-| `p_differs` | hard | N (p 0.7) | 40.000 | +2.800 | 0.014 | +0.070 | 0.000 | 0.664 | no | 0.000 | 5 of 7 | +2.800 | 0.664 |
-| `p_differs` | hard | N (p 0.3) | 40.000 | -11.117 | 0.022 | -0.278 | 0.001 | 0.125 | no | 0.000 | 5 of 7 | -11.117 | 0.125 |
+| `floor` | standard | p | 0.400 | +0.001 | 0.001 |  |  | 0.953 | yes | 0.000 | 5 of 8 | +0.001 | 0.953 |
+| `floor` | standard | N | 40.000 | +0.058 | 0.035 | +0.001 | 0.001 | 0.966 | yes | 0.000 | 5 of 8 | +0.058 | 0.966 |
+| `four_pass` | standard | p | 0.700 | +0.000 | 0.000 |  |  | 0.946 | yes | 0.000 | 5 of 8 | +0.000 | 0.946 |
+| `four_pass` | standard | N | 50.000 | +0.003 | 0.003 | +0.000 | 0.000 | 1.000 | yes | 0.000 | 5 of 8 | +0.003 | 1.000 |
+| `varied_n` | standard | p | 0.550 | -0.000 | 0.000 |  |  | 0.957 | yes | 0.000 | 5 of 8 | -0.000 | 0.957 |
+| `varied_n` | standard | N | 39.984 | +0.021 | 0.012 | +0.001 | 0.000 | 0.973 | yes | 0.000 | 5 of 8 | +0.021 | 0.973 |
+| `two_pass_low_p` | hard | p | 0.200 | -0.001 | 0.003 |  |  | 0.798 | no | 0.130 | 5 of 8 | +0.029 | 0.917 |
+| `two_pass_low_p` | hard | N | 10.000 | +94729404.122 | 6049249.057 | +9472940.412 | 604924.906 | 0.843 | no | 0.130 | 5 of 8 | +4.474 | 0.968 |
+| `falling_p` | hard | p | 0.450 | +0.230 | 0.000 |  |  | 0.000 | no | 0.000 | 5 of 8 | +0.230 | 0.000 |
+| `falling_p` | hard | N | 40.000 | -5.021 | 0.011 | -0.126 | 0.000 | 0.586 | no | 0.000 | 5 of 8 | -5.021 | 0.586 |
+| `p_differs` | hard | p | 0.500 | +0.052 | 0.000 |  |  | 0.278 | no | 0.000 | 5 of 8 | +0.052 | 0.278 |
+| `p_differs` | hard | N (p 0.7) | 40.000 | +2.800 | 0.014 | +0.070 | 0.000 | 0.664 | no | 0.000 | 5 of 8 | +2.800 | 0.664 |
+| `p_differs` | hard | N (p 0.3) | 40.000 | -11.117 | 0.022 | -0.278 | 0.001 | 0.125 | no | 0.000 | 5 of 8 | -11.117 | 0.125 |
 <!-- end table -->
 
 For abundance, `truth` is the mean of the sites' truths and `coverage` the share of sites,
@@ -1653,21 +1690,23 @@ about one fish in 125 is missed, it holds the truth at nearly every site.
 - **`falling_p`:** p of 0.6, 0.45 and 0.3 on the passes in turn. The fit reads p as 0.680, above
   even the first pass's, and abundance 12.6% low, 34.98 where the truth is 40, with intervals
   holding the truth at 0.586 of sites. None of the five checks the recovery fits run flags it;
-  goodness of fit, not run there, fails 0.115 of such surveys against 0.045 where the model
-  holds (below). Peterson et al. (2004, p. 462) report
+  goodness of fit, not run there, seldom does: `gof` fails 0.115 of such surveys and `gof_sites`
+  0.070, against 0.045 and 0.035 where the model holds (below). Peterson et al. (2004, p. 462) report
   capture efficiency 1.71 times lower with each successive pass in streams with marked fish,
   and removal estimates that ran low.
 - **`p_differs`** (#96): half the sites at p 0.7 and half at 0.3, the goodness-of-fit scenario's
   facts, with abundance held to its truth in each half apart. Where p is 0.3 abundance averages
   28.88 fish where the truth is 40, 27.8% low, and the interval holds the truth at 0.125 of
   sites; where it is 0.7, 42.80, 7.0% high, held at 0.664. p reads 0.552 against the mean of the
-  two, 0.5, which no site has. No check the recovery fits run flags any fit; goodness of fit,
-  not run there, fails 0.180 of such surveys (below). The rule written at #96's gate before the
+  two, 0.5, which no site has. No check the recovery fits run flags any fit; of the two
+  goodness-of-fit rows, not run there, `gof` fails 0.180 of such surveys and `gof_sites` every
+  one (below). The rule written at #96's gate before the
   run (`recovery_verdict_p_differs()` in `R/recovery-removal.R`) asks whether either half's
   abundance misses the bar a count is held to on a standard design: every one of its four
   numbers misses, the nearest, coverage where p is 0.7, by 22 Monte Carlo errors (coverage's
   taken as the bound sqrt(c (1 − c) / surveys)) and the farthest, bias where p is 0.3, by 409. So
-  a goodness-of-fit statistic that keeps the sites apart is worth having; it is #105.
+  a goodness-of-fit statistic that keeps the sites apart was worth having (#105): since #109
+  it is `gof_sites`.
 
 <!-- table: removal flags -->
 | design | check | share of fits |
@@ -1677,29 +1716,73 @@ about one fish in 125 is missed, it holds the truth at nearly every site.
 | `two_pass_low_p` | boundary: p | 0.130 |
 | `two_pass_low_p` | catch_declines | 0.130 |
 | every design | gof | not run |
+| every design | gof_sites | not run |
 | every design | optimiser | not run |
 <!-- end table -->
 
 ### Goodness of fit
 
-The statistic is a chi-square of the catch on each pass, summed over the sites, against the
-fitted expectation. It has one degree of freedom at three passes, and none at two, where the
-model matches the summed catch exactly wherever the catch fell: the check is not run there,
-and its row says so. It is not run either where the catch did not fall, at any number of
-passes, since the fit then has no abundance to simulate from; until #98 a two-pass fit was
-given the first reason whatever its catch did, and the fit of a catch that rose matches it
-nowhere.
+A fit has two rows, both read on the same simulated surveys (#109). `gof` is a chi-square of the
+catch on each pass, summed over the sites, against the fitted expectation. It has one degree of
+freedom at three passes, and none at two, where the model matches the summed catch exactly
+wherever the catch fell: that row is not run there, and says so. `gof_sites` is the same
+chi-square taken site by site, each site's catch shared among its passes as the fit expects,
+and summed; the fit does not match each site's catch, so it runs at two passes too. Neither is
+run where the catch did not fall, at any number of passes, since the fit then has no abundance
+to simulate from; until #98 a two-pass fit was given the two-pass reason whatever its catch
+did, and the fit of a catch that rose matches it nowhere.
 
 <!-- table: removal gof -->
-| scenario | surveys | the check ran on | simulated surveys each | rejected at 0.05 | median p |
-|---|---|---|---|---|---|
-| model holds: 30 sites, 3 passes, N 40, p 0.5, p_sites 0.5 | 200 | 200 | 99 | 0.045 | 0.51 |
-| p falls by pass: 30 sites, 3 passes, N 40, p 0.60, 0.45, 0.30, p_sites 0.5 | 200 | 200 | 99 | 0.115 | 0.41 |
-| p differs among sites: 30 sites, 3 passes, N 40, p 0.5, p_sites 0.7, 0.3 | 200 | 200 | 99 | 0.180 | 0.20 |
+| scenario | check | surveys | the check ran on | simulated surveys each | rejected at 0.05 | median p |
+|---|---|---|---|---|---|---|
+| model holds: 30 sites, 3 passes, N 40, p 0.5, p_sites 0.5 | `gof` | 200 | 200 | 99 | 0.045 | 0.51 |
+| model holds: 30 sites, 3 passes, N 40, p 0.5, p_sites 0.5 | `gof_sites` | 200 | 200 | 99 | 0.035 | 0.54 |
+| p falls by pass: 30 sites, 3 passes, N 40, p 0.60, 0.45, 0.30, p_sites 0.5 | `gof` | 200 | 200 | 99 | 0.115 | 0.41 |
+| p falls by pass: 30 sites, 3 passes, N 40, p 0.60, 0.45, 0.30, p_sites 0.5 | `gof_sites` | 200 | 200 | 99 | 0.070 | 0.41 |
+| p differs among sites: 30 sites, 3 passes, N 40, p 0.5, p_sites 0.7, 0.3 | `gof` | 200 | 200 | 99 | 0.180 | 0.20 |
+| p differs among sites: 30 sites, 3 passes, N 40, p 0.5, p_sites 0.7, 0.3 | `gof_sites` | 200 | 200 | 99 | 1.000 | 0.01 |
+| model holds, two passes: 30 sites, 2 passes, N 40, p 0.5, p_sites 0.5 | `gof` | 200 |   0 | 99 | not run |  |
+| model holds, two passes: 30 sites, 2 passes, N 40, p 0.5, p_sites 0.5 | `gof_sites` | 200 | 200 | 99 | 0.020 | 0.53 |
+| p differs among sites, two passes: 30 sites, 2 passes, N 40, p 0.5, p_sites 0.7, 0.3 | `gof` | 200 |   0 | 99 | not run |  |
+| p differs among sites, two passes: 30 sites, 2 passes, N 40, p 0.5, p_sites 0.7, 0.3 | `gof_sites` | 200 | 200 | 99 | 0.885 | 0.01 |
 <!-- end table -->
 
-It holds its level where the model holds, and seldom sees a p that falls by pass or differs
-among sites: summed over the sites, those catches still fall much as one p's would.
+`gof` holds its level where the model holds, and seldom sees a p that falls by pass or differs
+among sites: summed over the sites, those catches still fall much as one p's would. `gof_sites`
+holds its level at three passes and at two, rejects every survey where p differs among sites at
+three passes and 0.885 at two, and sees a p that falls by pass no better than `gof` does. Every
+`gof` number is the one the run before #109 measured: each simulated survey is still drawn once
+and refitted once, and both statistics are read on it.
+
+**How `gof_sites` was chosen.** #96's rule, fixed before #93's run, said a second statistic
+that keeps the sites apart was worth having: on `p_differs`, abundance at the sites at 0.3 runs
+27.8% low with no check seeing it (#105). Which one was chosen by a rule written at #109's gate
+before its run (`recovery_gof_choose_removal()`, R/recovery-removal.R), on two candidates measured
+by `data-raw/removal_gof_choose.R` on the five scenarios above, 1,000 surveys each with 99
+simulated, both on the same surveys: the per-site chi-square, and a statistic on how far each
+site's mean pass of capture lies from the fitted one. A candidate is eligible where its share
+rejected where the model holds is at most 0.05 and 2 Monte Carlo errors, at three passes and at
+two (a share below 0.05 is eligible however far below); then the candidates whose share rejected
+where p differs among sites at three passes is within 2 Monte Carlo errors of the highest stay
+in, the error here that of the difference between the two shares, taken as if they were measured
+on different surveys, and the same is read at two passes among those; a tie left goes to the per-site chi-square,
+which reads every pass of a site and not only its mean. Measured on 2026-12-02 on the Apple M4 Max (`inst/vignette-data/gof_removal.rds`; and,
+the same numbers, first on the Apple M1 Max, `data-raw/logs/removal_gof/20261202_i109_*`):
+
+<!-- the candidates, typed from data-raw/logs/removal_gof/20261202_i109_02_removal_gof_choose.txt -->
+| scenario | pooled (`gof`) | per-site chi-square | each site's mean pass |
+|---|---|---|---|
+| model holds, 3 passes | 0.041 | 0.037 | 0.036 |
+| p falls by pass | 0.150 | 0.066 | 0.053 |
+| p differs among sites | 0.165 | 1.000 | 1.000 |
+| model holds, 2 passes | not run | 0.046 | 0.046 |
+| p differs among sites, 2 passes | not run | 0.881 | 0.881 |
+
+Both candidates are eligible, under the line of 0.0638, and tie on both powers: at two passes the
+two are the same statistic, each site's split between its two passes. So the rule's last step
+took the per-site chi-square. Not taken: a statistic in place of the pooled one (the owner chose a
+second row at #109's gate, keeping what `gof` sees where p falls by pass, 0.150 against 0.066
+here); and the mean-pass statistic, which tied with it at every step of the rule.
 
 ### Each guard shown red
 
@@ -1896,8 +1979,8 @@ The logged run every table below is from, as its bundle records it:
 <!-- table: overlap built -->
 | the logged run | value |
 |---|---|
-| commit | `1592ad3` |
-| date | 2026-11-28T00:13:12Z |
+| commit | `e23e9dd` |
+| date | 2026-12-02T18:14:53Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -2219,8 +2302,8 @@ The logged run every table below is from, as its bundle records it:
 <!-- table: richness built -->
 | the logged run | value |
 |---|---|
-| commit | `1592ad3` |
-| date | 2026-11-27T22:16:58Z |
+| commit | `e23e9dd` |
+| date | 2026-12-02T17:03:58Z |
 | surveys a design | 2000 |
 | seed | 20261115 |
 | R | R version 4.5.2 (2025-10-31) |
@@ -2463,6 +2546,26 @@ record and the `.bib` files, no file under `R/`, and call no function of the pac
 is written for them. Each was shown red by hand on 2026-12-01, in a worktree at `fb2d3ca`: a
 library item key lower-cased in `research/references_sources.csv`, and an author written
 `Rowcliffe Jr., Marcus` in `vignettes/overlap.bib`, each turned its test red and only that test.
+
+#109 added 35 rows and re-pointed six whose source it changed: the bootstrap's rows and reasons
+for each statistic, removal's site by site statistic and its two-pass reason, the rule that
+chose it, the two-pass scenarios, the floor above occupancy 0.5 and the one reader of the rule.
+Run by id at `25b2851`, 37 of 39 were noticed; the two that were not had tests that could not
+tell (the level read at two passes reached the same answer through the preferred candidate, and
+with two candidates the two-pass step never meets one that lost at three passes), and both were noticed once their
+tests were strengthened (`data-raw/logs/recovery_run/20261202_i109_recovery_mutate_rows.txt`, the
+first run). With every bundle rebuilt, at `7ff5213` on 2026-12-02, the whole table noticed 761 of
+761 defects, in 2 hours 17 minutes at 4 workers on the Apple M4 Max (20 minutes for the run with
+no mutation, then the rows) (`data-raw/logs/recovery_run/20261202_i109_recovery_mutate_table.txt`).
+566 of the suite's 582 tests turned red. The 16 that did not are the kinds above: how a fit
+prints (2), the naming scheme (2), DESCRIPTION's tagline, the comparison with `goccu()` at 23
+samples, which is skipped, the seven tests that the same seed gives the same result, and the three
+tests of the reference record and the `.bib` files. None is a test #109 added. The samples script's
+new stop, on a floor above 0.5 that is not the package's, is a guard outside `R/`, shown red by
+hand on 2026-12-02: its own expression, read from the script and evaluated on the bundle's answer,
+passes with the package's floor and stops with each of two wrong ones (a floor at 0.6 alone, and
+0.98 at 0.6). The bundle test that holds the package's floor to the bundle's answer is the row
+`ms-high-constant`.
 
 What no row reaches are the guards that are not tests of `R/`: the article's `stopifnot()`s,
 shown red on thirteen wrong bundles, and the two scripts' own refusals, the shared-water

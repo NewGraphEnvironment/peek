@@ -155,6 +155,81 @@ test_that("the rule for p that differs among sites reads each half against the b
   expect_error(v(bad), "both halves")
 })
 
+# #109's rule, fixed at its gate before its run: which statistic that keeps sites apart is the
+# second goodness-of-fit row. `rates` is the share rejected at 0.05 of each candidate on each
+# scenario the rule reads, in the order of the facts' candidates.
+choose_table <- function(holds = c(0.05, 0.05), holds_two = c(0.05, 0.05), p_differs = c(0.9, 0.9),
+                         differs_two = c(0.8, 0.8)) {
+  rates <- list(holds = holds, holds_two = holds_two, p_differs = p_differs, differs_two = differs_two)
+  candidates <- peek:::recovery_gof_rule_removal$candidates
+  do.call(rbind, lapply(names(rates), function(s) {
+    data.frame(candidate = candidates, scenario = s, rejected = rates[[s]])
+  }))
+}
+
+test_that("the rule for the second goodness-of-fit statistic reads the level, then each power, then prefers", {
+  choose <- function(table, surveys = 1000) peek:::recovery_gof_choose_removal(table, surveys)
+  facts <- peek:::recovery_gof_rule_removal
+  expect_identical(facts$candidates, c("chisq_sites", "mean_pass"))
+  expect_identical(facts$prefer, "chisq_sites")
+  expect_identical(facts[c("level", "margin")], list(level = 0.05, margin = 2))
+  # equal on every scenario: a tie left to the preferred statistic, step (iv)
+  r <- choose(choose_table())
+  expect_identical(r$choice, "chisq_sites")
+  expect_identical(r$step, "prefer")
+  expect_true(r$qualified)
+  # the level: 0.05 and 2 Monte Carlo errors at 1,000 surveys is 0.0638
+  line <- 0.05 + 2 * sqrt(0.05 * 0.95 / 1000)
+  expect_equal(r$level_line, line)
+  r <- choose(choose_table(holds = c(line + 0.001, 0.05)))
+  expect_identical(r$choice, "mean_pass")
+  expect_identical(r$step, "level")
+  expect_identical(r$eligible, c(chisq_sites = FALSE, mean_pass = TRUE))
+  # a level read at two passes counts as much as at three, and a rate on the line is eligible
+  r <- choose(choose_table(holds_two = c(line + 0.001, 0.05)))
+  expect_identical(r$choice, "mean_pass")
+  expect_identical(r$step, "level")
+  expect_identical(choose(choose_table(holds = c(line, line)))$step, "prefer")
+  # neither eligible: no second row, and the owner is told
+  r <- choose(choose_table(holds = c(0.08, 0.09)))
+  expect_true(is.na(r$choice))
+  expect_false(r$qualified)
+  # power at three passes decides where it is beyond 2 errors of the difference
+  r <- choose(choose_table(p_differs = c(0.8, 0.9)))
+  expect_identical(r$choice, "mean_pass")
+  expect_identical(r$step, "power at three passes")
+  # within 2 errors it ties, and two passes decide: 0.9 and 0.88 at 1,000 surveys are 1.4 apart
+  r <- choose(choose_table(p_differs = c(0.88, 0.9), differs_two = c(0.85, 0.8)))
+  expect_identical(r$choice, "chisq_sites")
+  expect_identical(r$step, "power at two passes")
+  r <- choose(choose_table(p_differs = c(0.9, 0.88), differs_two = c(0.8, 0.85)))
+  expect_identical(r$choice, "mean_pass")
+  # a candidate that lost at three passes is not brought back at two
+  r <- choose(choose_table(p_differs = c(0.8, 0.9), differs_two = c(0.95, 0.6)))
+  expect_identical(r$choice, "mean_pass")
+  # that can matter only with three candidates, two left after three passes: the third, out at
+  # three passes with the best rate at two, does not come back
+  three <- utils::modifyList(facts, list(candidates = c("a", "b", "c"), prefer = "a"))
+  rates <- list(holds = c(0.05, 0.05, 0.05), holds_two = c(0.05, 0.05, 0.05), p_differs = c(0.9, 0.9, 0.7),
+                differs_two = c(0.8, 0.85, 0.99))
+  table <- do.call(rbind, lapply(names(rates), function(k) {
+    data.frame(candidate = three$candidates, scenario = k, rejected = rates[[k]])
+  }))
+  r <- peek:::recovery_gof_choose_removal(table, 1000, three)
+  expect_identical(r$choice, "b")
+  expect_identical(r$step, "power at two passes")
+  # every rate is 1: the error is 0 and the two tie
+  expect_identical(choose(choose_table(p_differs = c(1, 1), differs_two = c(1, 1)))$step, "prefer")
+  # the surveys set the errors: at 100 surveys 0.81 and 0.9 are 1.8 errors apart and tie
+  expect_identical(choose(choose_table(p_differs = c(0.81, 0.9)), surveys = 100)$step, "prefer")
+  expect_identical(choose(choose_table(p_differs = c(0.81, 0.9)), surveys = 1000)$step, "power at three passes")
+  # a table without a candidate's row on a scenario the rule reads is refused
+  expect_error(choose(choose_table()[-1, ]), "one row for each candidate")
+  bad <- choose_table()
+  bad$rejected[2] <- NA
+  expect_error(choose(bad), "missing")
+})
+
 for (design in standard) {
   test_that(paste("the", design, "design recovers p and abundance to the bar, with no error and few flags"), {
     skip_on_cran()
@@ -231,25 +306,37 @@ test_that("capture that differs among sites: abundance runs low where capture is
   expect_gt(v$margin, 50)
 })
 
-test_that("goodness of fit seldom sees capture that falls by pass or differs among sites", {
+test_that("the pooled check seldom sees capture that differs among sites, and the site by site check sees it", {
   skip_on_cran()
   scenarios <- peek:::recovery_gof_removal()
-  expect_named(scenarios, c("holds", "p_falls", "p_differs"))
+  expect_named(scenarios, c("holds", "p_falls", "p_differs", "holds_two", "differs_two"))
   expect_false(any(vapply(scenarios, function(s) s$stop, logical(1))))
   rejected <- function(scenario) {
     set.seed(61)
-    sum(vapply(1:40, function(i) {
+    out <- vapply(1:40, function(i) {
       d <- pk_fit_removal(peek:::recovery_gof_sim_removal(scenario), nsim = 39)$diagnostics
-      d$value[d$check == "gof"] < 0.05
-    }, logical(1)))
+      d$value[match(c("gof", "gof_sites"), d$check)] < 0.05
+    }, logical(2))
+    rowSums(out)
   }
-  # measured, of 40 surveys each: 0 where the model holds, 5 where p falls by pass, 5 where it
-  # differs among sites. Pooled over three passes, catches under a falling p still look like
-  # one p's, and a mix of two p's does too: the check has one degree of freedom to see either
-  expect_lte(rejected(scenarios$holds), 5)
-  expect_lte(rejected(scenarios$p_falls), 12)
-  expect_gte(rejected(scenarios$p_falls), 1)
-  expect_lte(rejected(scenarios$p_differs), 12)
+  # measured, of 40 surveys each, pooled then site by site: 0 and 0 where the model holds, 5 and 3
+  # where p falls by pass, 5 and 40 where it differs among sites. Pooled over three passes,
+  # catches under a falling p still look like one p's, and a mix of two p's does too: the pooled
+  # check has one degree of freedom to see either. Site by site, the mix is plain
+  holds <- rejected(scenarios$holds)
+  expect_lte(holds[1], 5)
+  expect_lte(holds[2], 5)
+  falls <- rejected(scenarios$p_falls)
+  expect_lte(falls[1], 12)
+  expect_gte(falls[1], 1)
+  differs <- rejected(scenarios$p_differs)
+  expect_lte(differs[1], 12)
+  expect_gte(differs[2], 34)
+  # at two passes the pooled check is not run, and the site by site check holds its level and
+  # sees the mix: measured 2 of 40 where the model holds and 36 where p differs
+  expect_true(is.na(rejected(scenarios$holds_two)[1]))
+  expect_lte(rejected(scenarios$holds_two)[2], 5)
+  expect_gte(rejected(scenarios$differs_two)[2], 28)
 })
 
 test_that("a scenario's survey is the one its numbers describe", {
@@ -266,4 +353,12 @@ test_that("a scenario's survey is the one its numbers describe", {
   expect_identical(dim(y), c(30L, 3L))
   expect_gt(mean(y[1:15, 1]), 24)
   expect_lt(mean(y[16:30, 1]), 16)
+  # the same two at two passes, every other number as at three
+  for (k in c("holds_two", "differs_two")) {
+    three <- scenarios[[sub("_two", "", sub("differs", "p_differs", k))]]
+    same <- setdiff(names(three), c("what", "passes"))
+    expect_identical(scenarios[[k]][same], three[same], info = k)
+    expect_identical(scenarios[[k]]$passes, 2)
+    expect_identical(dim(peek:::recovery_gof_sim_removal(scenarios[[k]])), c(30L, 2L), info = k)
+  }
 })

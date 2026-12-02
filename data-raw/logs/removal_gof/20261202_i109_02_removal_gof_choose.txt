@@ -1,0 +1,43 @@
+removal_gof_choose
+started 2026-12-02T16:49:38Z 
+commit e23e9ddbc2851b65f9d6824f7d89369c22936893 
+code digest e9118fa03d76ba5c285db957652cecd0 
+surveys 1000 nsim 99 seed 20261202 
+R version 4.5.2 (2025-10-31) 
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+
+holds: model holds, checked on 1000 of 1000 surveys, 509 s
+   pooled       rejected at 0.05 in 0.041 (MCSE 0.0063)
+   chisq_sites  rejected at 0.05 in 0.037 (MCSE 0.0060)
+   mean_pass    rejected at 0.05 in 0.036 (MCSE 0.0059)
+
+p_falls: p falls by pass, checked on 1000 of 1000 surveys, 545 s
+   pooled       rejected at 0.05 in 0.150 (MCSE 0.0113)
+   chisq_sites  rejected at 0.05 in 0.066 (MCSE 0.0079)
+   mean_pass    rejected at 0.05 in 0.053 (MCSE 0.0071)
+
+p_differs: p differs among sites, checked on 1000 of 1000 surveys, 535 s
+   pooled       rejected at 0.05 in 0.165 (MCSE 0.0117)
+   chisq_sites  rejected at 0.05 in 1.000 (MCSE 0.0000)
+   mean_pass    rejected at 0.05 in 1.000 (MCSE 0.0000)
+
+holds_two: model holds, two passes, checked on 1000 of 1000 surveys, 524 s
+   pooled       not run
+   chisq_sites  rejected at 0.05 in 0.046 (MCSE 0.0066)
+   mean_pass    rejected at 0.05 in 0.046 (MCSE 0.0066)
+
+differs_two: p differs among sites, two passes, checked on 1000 of 1000 surveys, 525 s
+   pooled       not run
+   chisq_sites  rejected at 0.05 in 0.881 (MCSE 0.0102)
+   mean_pass    rejected at 0.05 in 0.881 (MCSE 0.0102)
+
+the rule: eligible where the model holds at 0.0638 or under, at three and at two passes
+eligible: chisq_sites TRUE, mean_pass TRUE 
+chosen: chisq_sites (decided at: prefer )
+the package's site by site statistic is the choice 
+wrote inst/vignette-data/gof_removal.rds 
+finished 2026-12-02T17:33:36Z 

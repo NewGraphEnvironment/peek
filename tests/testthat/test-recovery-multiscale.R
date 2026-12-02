@@ -70,14 +70,11 @@ meets_rule <- function(design) {
   # and that a site's samples detect the species where it is
   detect_once <- 1 - apply(ifelse(taken, 1 - truth$theta * shows, 1), 1, prod)
   theta <- mean(truth$theta[taken])
-  c(
-    sites = dim(y)[1] >= rule[["sites"]],
-    psi = mean(truth$psi) >= rule[["psi_low"]] && mean(truth$psi) <= rule[["psi_high"]],
-    theta = theta >= rule[["theta_low"]] && theta <= rule[["theta_high"]],
-    detected = mean(detect_once) >= rule[["detected"]],
-    sample_detected = mean(shows[taken]) >= rule[["sample_detected"]],
-    resampled = mean(rowSums(taken) >= rule[["samples"]]) >= rule[["resampled"]]
+  survey <- data.frame(
+    sites = dim(y)[1], psi = mean(truth$psi), theta = theta, detected = mean(detect_once),
+    sample_detected = mean(shows[taken]), resampled = mean(rowSums(taken) >= rule[["samples"]])
   )
+  unlist(peek:::recovery_in_rule_multiscale(survey, rule = rule, parts = TRUE))
 }
 
 test_that("every standard design meets the rule, and every hard one breaks it", {

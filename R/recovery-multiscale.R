@@ -178,6 +178,94 @@ recovery_psi_range_choose <- function(table, facts = recovery_psi_range_multisca
   )
 }
 
+# The floor on site detection above occupancy 0.5 (peek#102), written at peek#109's gate before
+# its run (owner, 2026-12-02: a floor that rises with occupancy, chosen over a range that widens
+# with the number of sites). At the floor, 0.93, the range's rule stopped at 0.5: at 0.6 three
+# cells miss on the site state's bias at sites with no positive, which a higher detection
+# shrinks. So each occupancy above 0.5 is measured at higher detections too, with three and with
+# five samples at every site, at each number of sites. The cells at 0.93 are the range's own.
+recovery_psi_floor_multiscale <- list(
+  psi = c(0.6, 0.7), detection = c(0.93, 0.96, 0.98), samples = c(3, 5), sites = c(35, 40, 60), margin = 2
+)
+
+# The cells of that grid, with the theta at which the samples give a site holding the species a
+# positive that often (`replicates` replicates a sample, each showing DNA with probability `p`).
+recovery_psi_floor_cells <- function(facts = recovery_psi_floor_multiscale, replicates = 3, p = 0.6) {
+  out <- expand.grid(sites = facts$sites, samples = facts$samples, detection = facts$detection, psi = facts$psi)
+  out$theta <- (1 - (1 - out$detection)^(1 / out$samples)) / (1 - (1 - p)^replicates)
+  out[c("psi", "detection", "samples", "sites", "theta")]
+}
+
+# The rule, read on the grid's table: one row for each occupancy, detection, number of samples
+# and number of sites, with `meets` and `margin` as the floor's table has them. For each
+# occupancy in order, its floor is the lowest detection at which every cell at that occupancy and
+# at every higher detection meets with a margin of at least `margin`; a floor below a lower
+# occupancy's is raised to it. The range climbs while each occupancy has a floor, and stops at
+# the first that has none. `floors` holds the occupancies claimed with their floors, `psi_high`
+# the highest claimed (0.5, the range's, where none is), and `qualified` is FALSE where none is:
+# the owner is told.
+recovery_psi_floor_choose <- function(table, facts = recovery_psi_floor_multiscale) {
+  need <- c("psi", "detection", "samples", "sites", "meets", "margin")
+  if (!all(need %in% names(table))) {
+    chk::abort_chk("The table must have the columns ", paste(need, collapse = ", "), ".")
+  }
+  whole <- expand.grid(sites = facts$sites, samples = facts$samples, detection = facts$detection, psi = facts$psi)
+  key <- function(x) paste(x$psi, x$detection, x$samples, x$sites)
+  if (nrow(table) != nrow(whole) || anyDuplicated(key(table)) || !setequal(key(table), key(whole))) {
+    chk::abort_chk("The table must have one row for each occupancy, detection, number of samples and number of sites.")
+  }
+  if (anyNA(table[c("meets", "margin")])) chk::abort_chk("The table has a verdict or a margin missing.")
+  cells <- table[match(key(whole), key(table)), need]
+  rownames(cells) <- NULL
+  cells$inside <- cells$meets & !(cells$margin < facts$margin)
+  floors <- data.frame(psi = numeric(), detected = numeric())
+  for (value in sort(facts$psi)) {
+    at <- cells[cells$psi == value, ]
+    held <- vapply(sort(facts$detection), function(d) all(at$inside[at$detection >= d]), logical(1))
+    if (!any(held)) break
+    floor <- max(sort(facts$detection)[which(held)[1]], floors$detected)
+    floors <- rbind(floors, data.frame(psi = value, detected = floor))
+  }
+  list(
+    floors = floors, psi_high = if (nrow(floors)) max(floors$psi) else recovery_rule_multiscale[["psi_high"]],
+    qualified = nrow(floors) > 0, cells = cells
+  )
+}
+
+# The answer the package holds, set before the samples run to what a probe of 1,000 surveys a
+# kind expected (planning/archive, issue 109), and held to the run's answer by
+# tests/testthat/test-recovery-bundle.R: one row for each occupancy above 0.5 the rule claims,
+# with its floor on site detection.
+recovery_rule_multiscale_high <- data.frame(psi = c(0.6, 0.7), detected = c(0.96, 0.98))
+
+# Whether surveys are inside the rule for a standard design, one row of `x` a survey: its
+# `sites`, its mean occupancy `psi`, mean `theta` over the samples taken, `detected` (the mean
+# probability that a site holding the species gives a positive), `sample_detected` (that a
+# sample's replicates show DNA in it) and `resampled` (the share of sites with the rule's
+# `samples` or more). Up to the rule's `psi_high` the floor on detection is its `detected`;
+# above, each survey takes the floor of the lowest occupancy in `high` at or above its own, and
+# one above every occupancy in `high` is outside. A floor is read less 1e-9, so a kind built at
+# it is at it. `parts = TRUE` gives each part.
+recovery_in_rule_multiscale <- function(x, rule = recovery_rule_multiscale, high = recovery_rule_multiscale_high,
+                                        parts = FALSE) {
+  if (is.unsorted(high$psi, strictly = TRUE) || any(high$psi <= rule[["psi_high"]])) {
+    chk::abort_chk("`high` must hold one floor for each occupancy above the rule's, in order.")
+  }
+  top <- max(c(rule[["psi_high"]], high$psi))
+  above <- findInterval(x$psi, c(rule[["psi_high"]], high$psi), left.open = TRUE)
+  floor <- c(rule[["detected"]], high$detected)[pmin(above, nrow(high)) + 1]
+  floor[x$psi > top] <- Inf
+  out <- data.frame(
+    sites = x$sites >= rule[["sites"]],
+    psi = x$psi >= rule[["psi_low"]] & x$psi <= top,
+    theta = x$theta >= rule[["theta_low"]] & x$theta <= rule[["theta_high"]],
+    detected = x$detected >= floor - 1e-9,
+    sample_detected = x$sample_detected >= rule[["sample_detected"]],
+    resampled = x$resampled >= rule[["resampled"]]
+  )
+  if (parts) out else Reduce(`&`, out)
+}
+
 recovery_designs_multiscale <- function() {
   show <- function(x) paste(format(x, trim = TRUE), collapse = ", ")
   pick <- function(est, i = seq_len(nrow(est))) est[i, c("estimate", "lower", "upper")]

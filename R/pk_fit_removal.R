@@ -45,11 +45,17 @@
 #'
 #' An estimate the boundary check flags at 0 or 1 is returned with no standard error and no
 #' interval: see [pk_diag_boundary()]. Every abundance is computed from `p`, so when `p` is
-#' flagged the `N` rows lose their intervals too. The goodness-of-fit check compares the
-#' catch on each pass, over all sites, with what the fit expects. It is not run where the
-#' catch did not fall, at any number of passes, since there is then no fitted abundance to
-#' simulate from; nor with two passes where it fell, since the model then fits that catch
-#' exactly. Its row says which.
+#' flagged the `N` rows lose their intervals too.
+#'
+#' Two rows check the fit by simulation ([pk_diag_gof()]), both from the same simulated
+#' surveys. `gof` compares the catch on each pass, summed over the sites, with what the fit
+#' expects: it sees a capture probability that falls from pass to pass, now and then. `gof_sites`
+#' makes the same comparison site by site, each site's catch shared among its passes as the fit
+#' expects, and sums it: it sees a capture probability that differs among sites, which the
+#' summed catch hides. Neither is run where the catch did not fall, at any number of passes,
+#' since there is then no fitted abundance to simulate from. With two passes where the catch
+#' fell, `gof` is not run, since the model then fits the summed catch exactly, and `gof_sites`
+#' is. Each row says why it was not run.
 #'
 #' @param y A sites x passes matrix of whole numbers: the fish caught on each pass at each
 #'   site. Every site needs a catch, 0 included, for every pass. Row names, if any, name the
@@ -279,27 +285,46 @@ removal_chisq <- function(y, pi) {
   sum(((observed - expected)^2 / expected)[expected > 0])
 }
 
+# The same chi-square site by site, summed over the sites (#105): each site's catch shared
+# among its passes as the fit expects. A site where capture is high puts more of its catch on
+# the first pass than the fit does, and one where it is low less, which the pooled statistic
+# sums away. A site that caught nothing expects nothing and adds nothing. Chosen over a statistic
+# on each site's mean pass by the rule written at #109's gate (`recovery_gof_choose_removal()`),
+# read on data-raw/removal_gof_choose.R's measurement.
+removal_chisq_sites <- function(y, pi) {
+  expected <- outer(rowSums(y), pi / sum(pi))
+  sum(((y - expected)^2 / expected)[expected > 0])
+}
+
+#' @export
+gof_checks.pk_removal <- function(fit) {
+  c("gof", "gof_sites")
+}
+
 #' @export
 gof_statistic.pk_removal <- function(fit, y, fitted) {
-  removal_chisq(y, fitted$pi)
+  c(gof = removal_chisq(y, fitted$pi), gof_sites = removal_chisq_sites(y, fitted$pi))
 }
 
 # Where the catch did not fall, the fit has its maximum at p = 0, and the abundance a simulated
 # survey would be drawn from is where the search stopped, not a fitted value: at any number of
-# passes, so this is read first (#98). With two passes and a catch that fell, the model has as
-# many free numbers as the pooled catch, so it fits the catch on each pass exactly and the
-# statistic is rounding error. Where the catch rose it fits equal catches on the two passes and
-# matches neither; where it tied it matches them, but with p at its lower edge, so its abundance
-# is where the search stopped.
+# passes, so this is read first (#98), and stops both rows, as an abundance beyond the whole
+# numbers does. With two passes and a catch that fell, the model has as many free numbers as the
+# pooled catch, so it fits the catch on each pass exactly and the pooled statistic is rounding
+# error: that reason is the pooled row's alone, and the site by site row runs (#109). Where the
+# catch rose the fit expects equal catches on the two passes and matches neither; where it tied
+# it matches them, but with p at its lower edge, so its abundance is where the search stopped.
 #' @export
 gof_skip.pk_removal <- function(fit) {
   y <- fit$data$y
   if (!sum(y) || removal_mean_pass(y) >= (ncol(y) + 1) / 2) {
     return("the catch did not fall from pass to pass, so there is no fitted abundance to simulate from")
   }
-  if (ncol(y) == 2) return("with two passes, where the catch fell, the model fits the catch on each pass exactly")
   if (any(round(fit$fitted$N) > .Machine$integer.max)) {
     return("a fitted abundance is beyond the whole numbers a survey can be simulated with")
+  }
+  if (ncol(y) == 2) {
+    return(c(gof = "with two passes, where the catch fell, the model fits the catch on each pass exactly"))
   }
   NULL
 }

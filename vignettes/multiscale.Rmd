@@ -80,10 +80,19 @@ state <- function(design, which) {
 # The code and what it prints keep decimals (0.6 is 60%).
 pct <- function(x, digits = 0) sprintf(paste0("%.", digits, "f%%"), 100 * x)
 pcts <- function(x) paste(pct(x), collapse = ", ")
-# the range of occupancy the conditions allow, said as it is: one value where both ends are one
+# the range of occupancy the conditions allow, said as it is: one value where both ends are one.
+# Its top is the highest share the floor above 50% reaches (`floors_high`, read once the samples
+# bundle is, below), or the rule's own where there is none
 psi_range <- function() {
-  if (rule[["psi_low"]] == rule[["psi_high"]]) pct(rule[["psi_low"]]) else
-    paste(pct(rule[["psi_low"]]), "to", pct(rule[["psi_high"]]))
+  top <- max(c(rule[["psi_high"]], floors_high$psi))
+  if (rule[["psi_low"]] == top) pct(rule[["psi_low"]]) else paste(pct(rule[["psi_low"]]), "to", pct(top))
+}
+# the floor on a site's detection, said for each share of occupancy it holds to
+detection_said <- function() {
+  first <- paste0(pct(rule[["detected"]]), " of the time")
+  if (!nrow(floors_high)) return(first)
+  paste0(first, " where the species is at up to ", pct(rule[["psi_high"]]), " of sites, ",
+         and(paste(pct(floors_high$detected), "up to", pct(floors_high$psi))))
 }
 # several things in a sentence: "a, b and c"
 and <- function(x) if (length(x) < 2) paste(x) else paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
@@ -166,6 +175,9 @@ stopifnot(
 # have three samples where the rest have one.
 sb <- readRDS(system.file("vignette-data", "samples_multiscale.rds", package = "peek"))
 shared <- sb$facts
+# the floor on site detection above 50% occupancy: for each share, the detection the rule asks
+floors_high <- sb$high$choice$floors
+stopifnot(identical(floors_high, sb$rule_high), nrow(floors_high) >= 1)
 samples_sites <- 40
 several <- 12
 tab_kinds <- sb$kinds[sb$kinds$line == "table", ]
@@ -309,7 +321,7 @@ stopifnot(
   identical(form_cells$detection[form_cells$rest == 1], rep(0.93, 3)),
   all(form_kinds$p[form_kinds$samples == "3/1"] == 0.9), all(form_kinds$several == ceiling(form_kinds$sites / 2)),
   # and every survey of this measurement inside the conditions meets the bars, the closest with room
-  all(inside_rule$meets), min(inside_rule$margin) > 3, n_inside == 31
+  all(inside_rule$meets), min(inside_rule$margin) > 3, n_inside == 49
 )
 
 # Over what occupancy: a species at 30% to 70% of sites, with three and with five samples at
@@ -337,6 +349,28 @@ stopifnot(
   all(range_kinds$nearest[range_kinds$psi == max(psr$facts$psi) & !range_kinds$meets] %in%
         c("site_bias", "site_calibration"))
 )
+# Above 50%: each share at higher floors on a site's detection, by a rule written before they
+# were run. Its answer is the conditions' (the package holds the same, by a test).
+hi <- sb$high
+high_cells <- hi$choice$cells
+hi_mid <- sort(hi$facts$detection)[2]
+short_cells <- high_cells[high_cells$psi == floors_high$psi[2] & high_cells$detection == hi_mid & !high_cells$inside, ]
+n_short <- nrow(short_cells)
+short_sites <- sort(unique(short_cells$sites))
+stopifnot(
+  identical(hi$facts$psi, c(0.6, 0.7)), identical(hi$facts$detection, c(0.93, 0.96, 0.98)),
+  identical(hi$facts$samples, c(3, 5)), identical(hi$facts$sites, c(35, 40, 60)), nrow(high_cells) == 36,
+  min(hi$facts$detection) == rule[["detected"]], hi$choice$qualified,
+  identical(floors_high$psi, hi$facts$psi), identical(floors_high$detected, c(0.96, 0.98)),
+  identical(high_cells$inside, high_cells$meets & high_cells$margin >= 2),
+  # every survey at and above each floor inside, with room
+  all(high_cells$inside[high_cells$psi == 0.6 & high_cells$detection >= 0.96]),
+  all(high_cells$inside[high_cells$psi == 0.7 & high_cells$detection >= 0.98]),
+  min(high_cells$margin[(high_cells$psi == 0.6 & high_cells$detection >= 0.96) |
+                          (high_cells$psi == 0.7 & high_cells$detection >= 0.98)]) > 5,
+  # at 70% and the middle detection, some surveys of the fewer sites fall short
+  n_short == 3, identical(short_sites, c(35, 40)), all(short_cells$sites < max(hi$facts$sites))
+)
 ```
 
 **Does it find what was there?** To find out, surveys where the truth is known were simulated,
@@ -345,18 +379,18 @@ The answer depends on the survey:
 
 - **On the `r number_words[length(unique(std$design))]` kinds of survey the model was held to,
   the estimates are right on average.** Each meets a set of **conditions** on the survey,
-  all but three of them fixed before any result was seen: at least `r say(rule[["sites"]])` sites, at least half
+  all but four of them fixed before any result was seen: at least `r say(rule[["sites"]])` sites, at least half
   of them with `r number_words[rule[["samples"]]]` or more samples; a species at `r psi_range()` of
   sites, with its DNA in `r pct(rule[["theta_low"]])` to
   `r pct(rule[["theta_high"]])` of the samples taken where it is; enough replicates that a
   sample carrying the DNA shows it at least `r pct(rule[["sample_detected"]])` of the time;
   and enough samples that a site holding the species gives a positive at least
-  `r pct(rule[["detected"]])` of the time. The farthest,
+  `r detection_said()`. The farthest,
   `r quantity_lower[[widest$parameter]]` in the survey called "`r labels[[widest$design]]`"
   in the figure below, averages `r pct(widest$mean, 1)` where the truth is
   `r pct(widest$truth, 1)`. The intervals, built to hold the truth in 95% of surveys, hold it
   in `r pct(cover_lo)` to `r pct(cover_hi)`.
-- **Three conditions were set by measurement.** The
+- **Four conditions were set by measurement.** The
   `r number_words[length(unique(std$design))]` kinds passed two tests, called the **bars**
   here: the average estimate close enough to the truth, and the interval holding the truth
   often enough. "How close does it come?" gives both as numbers. The conditions first asked
@@ -364,13 +398,15 @@ The answer depends on the survey:
   `r number_words[first_samples]` samples at half the sites, and allowed a species at up to
   `r pct(first_psi_high)` of sites. Surveys simulated at that floor missed the bars; a floor
   raised to `r pct(fl$context$floor)` still allowed two samples a site that missed; and
-  occupancy away from `r pct(shared$psi)` had not been measured. So each of the three was set by a
+  occupancy away from `r pct(shared$psi)` had not been measured. So each was set by a
   rule written before its surveys were run, but for one choice made on the results, which number
   of samples the floor is read on: the floor is now
   `r pct(rule[["detected"]])`, with `r number_words[rule[["samples"]]]` samples at half the sites
-  or more, and occupancy stops at `r pct(rule[["psi_high"]])`, since some surveys at
-  `r pct(next_psi)` missed. In the measurement those rules read, all `r n_inside` kinds of survey
-  inside the conditions meet the bars, the closest with room. "How many samples does a site need?" has
+  or more; at that floor occupancy stops at `r pct(rule[["psi_high"]])`, since some surveys at
+  `r pct(next_psi)` missed; and above it a site must give a positive more often:
+  `r and(paste(pct(floors_high$detected), "of the time at", pct(floors_high$psi)))` occupancy. In
+  the measurement those rules read, all `r n_inside` kinds of survey inside the conditions meet
+  the bars, the closest with room. "How many samples does a site need?" has
   those.
 - **The other surveys tried show three ways it goes wrong.** With too few samples at a site:
   with one, occupancy and DNA in a sample cannot be told apart, and with two where few samples
@@ -807,7 +843,7 @@ stopifnot(ex_wide == 0.5, ex_low == 0.4, ex_low - b$bar[["bias"]] > 0)
 ```
 
 The conditions in the answer above are a rule about the survey, set before any result was
-seen but for three of its numbers:
+seen but for four of its numbers:
 
 - at least `r say(rule[["sites"]])` sites, at least half of them with
   `r number_words[rule[["samples"]]]` or more samples;
@@ -815,12 +851,13 @@ seen but for three of its numbers:
   `r pct(rule[["theta_high"]])` of the samples taken where it is;
 - enough replicates that a sample carrying the DNA shows it at least
   `r pct(rule[["sample_detected"]])` of the time, and enough samples that a site holding the
-  species gives a positive at least `r pct(rule[["detected"]])` of the time.
+  species gives a positive at least `r detection_said()`.
 
 The floor on that last chance, the `r number_words[rule[["samples"]]]` samples and how many
-sites need them, and the upper end of occupancy were not set in advance: they were
-`r pct(first_floor)`, `r number_words[first_samples]` and `r pct(first_psi_high)`, and "How many
-samples does a site need?" says how each came to be what it is.
+sites need them, the upper end of occupancy at that floor, and the floor above it were not set
+in advance: the first three were `r pct(first_floor)`, `r number_words[first_samples]` and
+`r pct(first_psi_high)`, and the last did not exist. "How many samples does a site need?" says how
+each came to be what it is.
 
 Those chances are 100% less the chance of missing every time. With a replicate that shows the
 DNA 60% of the time, each replicate misses it 40% of the time, three replicates all miss it
@@ -1297,9 +1334,45 @@ From `r pct(psr$choice$psi_low)` to `r pct(psr$facts$centre)` every survey meets
 room. At `r pct(next_psi)`, `r number_words[sum(!at_next$meets)]` surveys miss, and each misses on the answer
 to "was it here?": at the sites with no positive, the fit's chance that the species is there anyway runs
 high, by more than the bar's `r bar_pts` percentage points, as it did below the first floor. That
-chance grows with occupancy, and so does how far it runs high. So the upper end of the range
-stays at `r pct(rule[["psi_high"]])`, and the conditions allow a species at `r psi_range()` of
-sites.
+chance grows with occupancy, and so does how far it runs high. So at this floor the upper end
+of the range stays at `r pct(rule[["psi_high"]])`.
+
+**And above `r pct(rule[["psi_high"]])`?** The chance runs high less where a site that holds the
+species gives a positive more often. So a second rule, written before its surveys were run,
+asks each share above `r pct(rule[["psi_high"]])` for a chance of a positive, the lowest of
+`r and(pct(hi$facts$detection))` at which every survey at that chance or a higher one, with
+`r and(number_words[hi$facts$samples])` samples at every site and
+`r and(hi$facts$sites)` sites, meets the bars with room; never less than a lower share asks; and
+the range climbs while each share has one.
+
+```{r table-high, echo = FALSE}
+high_wide <- data.frame(
+  row = paste0(pct(high_cells$psi), ", ", pct(high_cells$detection)),
+  key = paste0(high_cells$samples, " samples, ", high_cells$sites, " sites"),
+  verdict = verdict(high_cells)
+)
+high_tab <- stats::reshape(high_wide, idvar = "row", timevar = "key", direction = "wide")
+knitr::kable(
+  high_tab, row.names = FALSE,
+  col.names = c("Sites that hold the species, and how often a site that holds it gives a positive",
+                sub("^verdict[.]", "", names(high_tab)[-1])),
+  align = "rcccccc",
+  caption = paste0(
+    "Whether a survey meets the bars above ", pct(rule[["psi_high"]]), " occupancy, by how often a site that ",
+    "holds the species gives a positive. The rows at ", pct(rule[["detected"]]), " are the table above's. Every ",
+    "survey has ", shared$replicates, " replicates of each sample that show the DNA ", pct(shared$p), " of the ",
+    "time, and was simulated ", format(sb$built$reps, big.mark = ","), " times."
+  )
+)
+```
+
+At `r pct(floors_high$psi[1])` every survey meets the bars with room once a site gives a positive
+`r pct(floors_high$detected[1])` of the time, and at `r pct(floors_high$psi[2])` once it does
+`r pct(floors_high$detected[2])` of the time. Where `r pct(floors_high$psi[2])` of sites hold the
+species and a site gives a positive `r pct(hi_mid)` of the time, `r number_words[n_short]` surveys of
+`r and(short_sites)` sites miss the bars or meet them without room.
+So the conditions allow a species at `r psi_range()` of sites, asking for a positive at least
+`r detection_said()`.
 
 Extra samples at only some of the sites help, but at this size not enough. With three samples
 at `r several` of the `r samples_sites` sites and one at the rest, the sites with three show
@@ -1593,13 +1666,15 @@ either. It treats every site as independent, and a positive as the species at th
 ### What was not tried?
 
 ```{r untried-guards, include = FALSE}
-# occupancy is 50% in every design and goodness-of-fit scenario, and the conditions stop there:
-# surveys at the next share measured missed
+# occupancy is 50% in every design and goodness-of-fit scenario; at the floor the conditions stop
+# there, since surveys at the next share measured missed, and above it they ask for more detection
+# up to 70%, the last share measured
 design_psi <- unlist(lapply(f, function(x) x$psi))
 scenario_psi <- unlist(lapply(b$gof_scenarios, function(x) x$psi))
 stopifnot(
   length(design_psi) == length(f), all(design_psi == 0.5), sh$facts$psi == 0.5,
   length(scenario_psi) == nrow(g), all(scenario_psi == 0.5), rule[["psi_high"]] == 0.5, next_psi > rule[["psi_high"]],
+  max(floors_high$psi) == max(psr$facts$psi), all(floors_high$detected > rule[["detected"]]),
   # "more sites and more samples help there": at the next share every survey of the most sites
   # meets, and with the most sites missing, more samples meet where fewer miss
   all(range_cells$meets[abs(range_cells$psi - next_psi) < 1e-9 & range_cells$sites == max(range_cells$sites)]),
@@ -1610,10 +1685,11 @@ stopifnot(
 
 Three things. No survey here has a species that arrives or leaves between samples, a positive
 from contamination, or a covariate on detection in a replicate held to the bar. And above
-`r pct(rule[["psi_high"]])` occupancy the conditions stop because some surveys at
-`r pct(next_psi)` missed. More sites and more samples help there, as the table of occupancy
-shows, but the conditions keep one range for every size of survey, and whether a higher floor
-on site detection holds the bars there was not tried.
+`r pct(max(floors_high$psi))` occupancy nothing was measured. Between `r pct(rule[["psi_high"]])`
+and `r pct(max(floors_high$psi))` the floor on a site's detection was measured at
+`r and(pct(floors_high$psi))` only, and a share between them is asked for the higher one's. More
+sites also help there, as the table of occupancy shows, but the conditions ask every size of
+survey for the same floor.
 
 ## Data and software
 

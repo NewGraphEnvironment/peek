@@ -87,7 +87,9 @@ compare_table <- function(label, a, b, key, facts_a, facts_b) {
     for (col in numeric_cols) largest[[col]] <- max(largest[[col]], num_change(x[[col]], y[[col]]))
     for (col in setdiff(cols, numeric_cols)) if (!identical(x[[col]], y[[col]])) other <- union(other, col)
   }
-  cat(sprintf("    %d keys in common: every number identical: %s\n", length(common), all(largest == 0)))
+  compared <- length(common) - length(uneven)
+  cat(sprintf("    %d keys in common, %d compared: every number identical%s: %s\n", length(common), compared,
+              if (length(uneven)) " among those compared" else "", compared > 0 && all(largest == 0)))
   moved <- largest[largest > 0]
   if (length(moved)) {
     cat("    numeric columns that moved, each with its largest change:",
@@ -107,7 +109,14 @@ compare_part <- function(label, a, b, bundle, facts_a, facts_b) {
   if (is.data.frame(a) && is.data.frame(b)) {
     part <- sub("^.*\\$", "", label)
     key <- keys[[bundle]][[part]]
-    if (is.null(key)) key <- intersect(c("design", "scenario"), names(b))
+    # a table with a row for each check names it (#109: removal's two goodness-of-fit rows). A
+    # goodness-of-fit table before #109 had no `check` column and one row a scenario, its only
+    # check's, `gof`: that side is given it, so each side's `gof` rows are compared
+    if ("scenario" %in% names(a) && "scenario" %in% names(b)) {
+      if ("check" %in% names(b) && !"check" %in% names(a)) a$check <- "gof"
+      if ("check" %in% names(a) && !"check" %in% names(b)) b$check <- "gof"
+    }
+    if (is.null(key)) key <- intersect(c("design", "scenario", "check"), intersect(names(a), names(b)))
     if (length(key)) return(compare_table(label, a, b, key, facts_a, facts_b))
     cat(sprintf("  %s: differs, %d rows before and %d now, with no key to match them\n", label, nrow(a), nrow(b)))
     return(invisible())

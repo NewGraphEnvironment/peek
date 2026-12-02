@@ -146,6 +146,8 @@ if (!is.null(states)) {
 # A fit whose check was not run has no p-value (a survey that stops at a detection, peek#21).
 # The rates are over the surveys the check ran on, counted in `ran`, and a scenario it ran on
 # none of has no rate: not a rate of 0, which would read as a check that ran and never rejected.
+# A model with several statistics has a row for each (`gof_checks()`; removal's `gof` and
+# `gof_sites`, #109), each named in `check` and read from the same fits.
 # A model with no check (`recovery_no_gof`, R/recovery.R) has no scenarios, and no table.
 has_gof <- !model %in% get("recovery_no_gof", ns)
 gof_scenarios <- if (has_gof) get(paste0("recovery_gof_", model), ns)()
@@ -156,32 +158,40 @@ if (!has_gof) cat("\nthe model has no goodness-of-fit check: there is no model t
 gof <- do.call(rbind, lapply(names(gof_scenarios), function(k) {
   s <- gof_scenarios[[k]]
   t0 <- Sys.time()
-  p_values <- vapply(seq_len(gof_datasets), function(i) {
+  checks <- NULL
+  p_values <- do.call(rbind, lapply(seq_len(gof_datasets), function(i) {
     d <- fit_model(gof_simulate(s), nsim = gof_nsim)$diagnostics
-    d$value[d$check == "gof"]
-  }, numeric(1))
-  run <- p_values[!is.na(p_values)]
+    rows <- d[grepl("^gof", d$check), ]
+    if (is.null(checks)) checks <<- rows$check
+    if (!identical(rows$check, checks)) stop("the fits of scenario ", k, " do not have the same goodness-of-fit rows")
+    rows$value
+  }))
   numbers <- lapply(s[names(s) != "what"], function(v) {
     if (length(v) > 1) paste(format(v, trim = TRUE), collapse = ", ") else v
   })
-  out <- data.frame(
-    c(list(model = model, scenario = k, what = s$what), numbers,
-      list(datasets = gof_datasets, nsim = gof_nsim, ran = length(run),
-           rejected = if (length(run)) mean(run < 0.05) else NA_real_,
-           median_p = if (length(run)) stats::median(run) else NA_real_))
-  )
   cat(sprintf("\ngof: %s (%s)\n", s$what, paste(names(numbers), vapply(numbers, format, ""), collapse = ", ")))
   seconds <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
-  if (length(run) == gof_datasets) {
-    cat(sprintf("   rejected at 0.05 in %.3f of %d surveys, median p %.2f, %.0f s\n", out$rejected, gof_datasets,
-                out$median_p, seconds))
-  } else if (length(run)) {
-    cat(sprintf("   the check ran on %d of %d surveys: rejected at 0.05 in %.3f of those, median p %.2f, %.0f s\n",
-                length(run), gof_datasets, out$rejected, out$median_p, seconds))
-  } else {
-    cat(sprintf("   the check was not run on any of %d surveys, %.0f s\n", gof_datasets, seconds))
-  }
-  out
+  rows <- do.call(rbind, lapply(seq_along(checks), function(j) {
+    run <- p_values[!is.na(p_values[, j]), j]
+    out <- data.frame(
+      c(list(model = model, scenario = k, check = checks[j], what = s$what), numbers,
+        list(datasets = gof_datasets, nsim = gof_nsim, ran = length(run),
+             rejected = if (length(run)) mean(run < 0.05) else NA_real_,
+             median_p = if (length(run)) stats::median(run) else NA_real_))
+    )
+    if (length(run) == gof_datasets) {
+      cat(sprintf("   %s: rejected at 0.05 in %.3f of %d surveys, median p %.2f\n", checks[j], out$rejected,
+                  gof_datasets, out$median_p))
+    } else if (length(run)) {
+      cat(sprintf("   %s: the check ran on %d of %d surveys: rejected at 0.05 in %.3f of those, median p %.2f\n",
+                  checks[j], length(run), gof_datasets, out$rejected, out$median_p))
+    } else {
+      cat(sprintf("   %s: the check was not run on any of %d surveys\n", checks[j], gof_datasets))
+    }
+    out
+  }))
+  cat(sprintf("   %.0f s\n", seconds))
+  rows
 }))
 
 # How often the fit kept is the one started from the data, on each standard design: the share

@@ -300,3 +300,145 @@ test_that("a range table that is not the whole grid, or has a number missing, is
   }
   expect_error(choose_range(whole[c("psi", "samples", "sites", "margin")]), "psi, samples, sites, meets, margin")
 })
+
+# The floor on site detection above occupancy 0.5 (#102), written at #109's gate before its run:
+# for each occupancy above 0.5 in order, the lowest site detection at which every cell at that
+# occupancy and at every higher detection is inside by `margin`, never below the floor of a lower
+# occupancy; the range climbs while each occupancy has a floor.
+high_facts <- peek:::recovery_psi_floor_multiscale
+choose_high <- function(table) peek:::recovery_psi_floor_choose(table, high_facts)
+# Every cell inside with a margin of 5, but those named:
+#   short: list(c(psi, detection, samples, sites, margin), ...)
+#   miss:  list(c(psi, detection, samples, sites), ...)
+high_table <- function(short = list(), miss = list()) {
+  cells <- expand.grid(sites = high_facts$sites, samples = high_facts$samples, detection = high_facts$detection,
+                       psi = high_facts$psi)
+  cells$meets <- TRUE
+  cells$margin <- 5
+  at <- function(x) which(cells$psi == x[1] & cells$detection == x[2] & cells$samples == x[3] & cells$sites == x[4])
+  for (x in short) cells$margin[at(x)] <- x[5]
+  for (x in miss) {
+    cells$meets[at(x)] <- FALSE
+    cells$margin[at(x)] <- -5
+  }
+  cells[c("psi", "detection", "samples", "sites", "meets", "margin")]
+}
+# every cell at an occupancy and detection missed
+miss_all <- function(psi, detection) {
+  apply(expand.grid(psi = psi, detection = detection, samples = high_facts$samples, sites = high_facts$sites), 1,
+        identity, simplify = FALSE)
+}
+
+test_that("the facts of the floor above 0.5 are the ones the gate wrote, and its lowest detection is the floor's", {
+  expect_identical(
+    high_facts,
+    list(psi = c(0.6, 0.7), detection = c(0.93, 0.96, 0.98), samples = c(3, 5), sites = c(35, 40, 60), margin = 2)
+  )
+  expect_identical(min(high_facts$detection), peek:::recovery_rule_multiscale[["detected"]])
+  # the occupancies it reads are the range's, above its centre
+  expect_identical(high_facts$psi, range_facts$psi[range_facts$psi > range_facts$centre])
+})
+
+test_that("each occupancy's floor is the lowest detection with every cell inside at it and above", {
+  all_in <- choose_high(high_table())
+  expect_identical(all_in$floors, data.frame(psi = c(0.6, 0.7), detected = c(0.93, 0.93)))
+  expect_identical(all_in$psi_high, 0.7)
+  expect_true(all_in$qualified)
+  expect_named(all_in$cells, c("psi", "detection", "samples", "sites", "meets", "margin", "inside"))
+  expect_identical(nrow(all_in$cells), 36L)
+  # a miss at 0.93 lifts that occupancy's floor to 0.96
+  r <- choose_high(high_table(miss = list(c(0.6, 0.93, 3, 35))))
+  expect_identical(r$floors, data.frame(psi = c(0.6, 0.7), detected = c(0.96, 0.96)))
+  # a lower occupancy's floor carries up: 0.7 inside from 0.93 still takes 0.6's 0.98
+  r <- choose_high(high_table(miss = list(c(0.6, 0.96, 5, 60))))
+  expect_identical(r$floors, data.frame(psi = c(0.6, 0.7), detected = c(0.98, 0.98)))
+  # a higher occupancy's own floor stands where it is above the lower one's
+  r <- choose_high(high_table(miss = list(c(0.7, 0.96, 3, 40))))
+  expect_identical(r$floors, data.frame(psi = c(0.6, 0.7), detected = c(0.93, 0.98)))
+  # a cell inside at a lower detection does not make up for one outside above it
+  r <- choose_high(high_table(miss = list(c(0.6, 0.98, 3, 35))))
+  expect_identical(r$psi_high, 0.5)
+  expect_identical(nrow(r$floors), 0L)
+  expect_false(r$qualified)
+})
+
+test_that("the range climbs while each occupancy has a floor, and stops at the first without", {
+  # no floor at 0.7: the range stops at 0.6
+  r <- choose_high(high_table(miss = list(c(0.7, 0.98, 5, 35))))
+  expect_identical(r$floors, data.frame(psi = 0.6, detected = 0.93))
+  expect_identical(r$psi_high, 0.6)
+  expect_true(r$qualified)
+  # no floor at 0.6: nothing above 0.5, whatever 0.7 shows, and the owner is told
+  r <- choose_high(high_table(miss = miss_all(0.6, 0.98)))
+  expect_identical(r$psi_high, 0.5)
+  expect_false(r$qualified)
+  expect_identical(r$floors, data.frame(psi = numeric(), detected = numeric()))
+  # a margin under 2 is outside; exactly 2 is inside
+  expect_identical(choose_high(high_table(short = list(c(0.6, 0.93, 5, 40, 1.99))))$floors$detected[1], 0.96)
+  expect_identical(choose_high(high_table(short = list(c(0.6, 0.93, 5, 40, 2))))$floors$detected[1], 0.93)
+  # the rows in another order give the same answer
+  expect_identical(choose_high(high_table()[36:1, ])$cells, choose_high(high_table())$cells)
+})
+
+test_that("a table for the floor above 0.5 that is not the whole grid, or has a number missing, is refused", {
+  whole <- high_table()
+  expect_error(choose_high(whole[-4, ]), "one row for each occupancy")
+  expect_error(choose_high(rbind(whole[-4, ], whole[5, ])), "one row for each occupancy")
+  for (column in c("meets", "margin")) {
+    blank <- whole
+    blank[[column]][11] <- NA
+    expect_error(choose_high(blank), "a verdict or a margin missing")
+  }
+  expect_error(choose_high(whole[c("psi", "detection", "samples", "sites", "margin")]), "meets")
+})
+
+test_that("the cells above 0.5 each give their detection, with theta inside the rule", {
+  cells <- peek:::recovery_psi_floor_cells(high_facts, replicates = 3, p = 0.6)
+  expect_identical(nrow(cells), 36L)
+  expect_named(cells, c("psi", "detection", "samples", "sites", "theta"))
+  shows <- 1 - 0.4^3
+  expect_equal(1 - (1 - cells$theta * shows)^cells$samples, cells$detection, tolerance = 1e-12)
+  expect_true(all(cells$theta <= peek:::recovery_rule_multiscale[["theta_high"]]))
+  expect_true(all(cells$theta >= peek:::recovery_rule_multiscale[["theta_low"]]))
+})
+
+test_that("a survey is inside the rule by every part, and above 0.5 by its occupancy's floor", {
+  rule <- peek:::recovery_rule_multiscale
+  inside <- function(..., high = data.frame(psi = c(0.6, 0.7), detected = c(0.96, 0.98))) {
+    x <- utils::modifyList(
+      list(sites = 40, psi = 0.5, theta = 0.6, detected = 0.95, sample_detected = 0.9, resampled = 1), list(...)
+    )
+    peek:::recovery_in_rule_multiscale(as.data.frame(x), rule = rule, high = high)
+  }
+  expect_true(inside())
+  # each part on its own
+  expect_false(inside(sites = 34))
+  expect_false(inside(psi = 0.29))
+  expect_false(inside(theta = 0.95))
+  expect_false(inside(theta = 0.05))
+  expect_false(inside(sample_detected = 0.79))
+  expect_false(inside(resampled = 0.4))
+  expect_false(inside(detected = 0.92))
+  # read at the floor less 1e-9, so a kind built at it is at it
+  expect_true(inside(detected = 0.93 - 1e-10))
+  expect_false(inside(detected = 0.93 - 1e-8))
+  # above 0.5 the floor is the lowest grid occupancy's at or above: 0.55 and 0.6 read 0.96, 0.65
+  # and 0.7 read 0.98, and above 0.7 is outside
+  expect_false(inside(psi = 0.55, detected = 0.95))
+  expect_true(inside(psi = 0.55, detected = 0.96))
+  expect_true(inside(psi = 0.6, detected = 0.96 - 1e-10))
+  expect_false(inside(psi = 0.65, detected = 0.97))
+  expect_true(inside(psi = 0.7, detected = 0.98))
+  expect_false(inside(psi = 0.71, detected = 0.99))
+  # with no floor above 0.5, nothing above it is inside
+  expect_false(inside(psi = 0.55, detected = 0.99, high = data.frame(psi = numeric(), detected = numeric())))
+  # vectorised, and by part
+  x <- data.frame(sites = c(40, 30), psi = c(0.6, 0.5), theta = 0.6, detected = c(0.96, 0.95), sample_detected = 0.9,
+                  resampled = 1)
+  expect_identical(peek:::recovery_in_rule_multiscale(x), c(peek:::recovery_in_rule_multiscale(x[1, ]), FALSE))
+  parts <- peek:::recovery_in_rule_multiscale(x, parts = TRUE)
+  expect_named(parts, c("sites", "psi", "theta", "detected", "sample_detected", "resampled"))
+  expect_identical(parts$sites, c(TRUE, FALSE))
+  # a table of floors that is not one floor for each occupancy, in order, is refused
+  expect_error(inside(high = data.frame(psi = c(0.7, 0.6), detected = c(0.98, 0.96))), "in order")
+})

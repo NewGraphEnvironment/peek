@@ -109,7 +109,16 @@ flat <- flag("two_pass_low_p", "catch_declines")
 # capture that differs among sites: the half where it is lower, and the higher
 diff_lo <- row("p_differs", halves[which.min(f$p_differs$p_sites)])
 diff_hi <- row("p_differs", halves[which.max(f$p_differs$p_sites)])
-g_differs <- b$gof$rejected[b$gof$scenario == "p_differs"]
+# the share of surveys a goodness-of-fit row failed, on one scenario: `gof` sums the catch over the
+# sites, `gof_sites` keeps each site apart
+gof_at <- function(scenario, check = "gof") {
+  out <- b$gof$rejected[b$gof$scenario == scenario & b$gof$check == check]
+  stopifnot(length(out) == 1)
+  out
+}
+g_differs <- gof_at("p_differs")
+s_differs <- gof_at("p_differs", "gof_sites")
+s_holds <- gof_at("holds", "gof_sites")
 stopifnot(
   abs(far_p$bias) <= b$bar[["bias"]], abs(far_n$bias / far_n$truth) <= b$bar_count, abs(far_n$bias / far_n$truth) < 0.01,
   cover_lo >= b$bar[["coverage"]], cover_lo >= 0.93, std_flagged == 0,
@@ -119,14 +128,14 @@ stopifnot(
   low$mean / low$truth > 100,
   # a capture probability that falls by pass: abundance low, nothing flagged
   fall$bias / fall$truth < -0.05, flag("falling_p") == 0,
-  # the goodness-of-fit check, not run in the recovery fits, fails more of these surveys than
-  # where the model holds, and still few
-  b$gof$rejected[b$gof$scenario == "p_falls"] > b$gof$rejected[b$gof$scenario == "holds"],
-  b$gof$rejected[b$gof$scenario == "p_falls"] < 0.3,
-  # capture that differs among sites: abundance low where capture is low, nothing flagged, and
-  # goodness of fit fails more of these surveys than where the model holds, and still few
+  # the pooled goodness-of-fit check, not run in the recovery fits, fails more of these surveys
+  # than where the model holds, and still few
+  gof_at("p_falls") > gof_at("holds"), gof_at("p_falls") < 0.3,
+  gof_at("p_falls", "gof_sites") > s_holds, gof_at("p_falls", "gof_sites") < gof_at("p_falls"),
+  # capture that differs among sites: abundance low where capture is low, nothing the recovery
+  # fits run flags it, the pooled check fails few surveys and the site by site check nearly all
   diff_lo$bias / diff_lo$truth < -0.2, diff_hi$bias / diff_hi$truth > 0.04, flag("p_differs") == 0,
-  g_differs > b$gof$rejected[b$gof$scenario == "holds"], g_differs < 0.3,
+  g_differs > gof_at("holds"), g_differs < 0.3, s_differs > 0.95, s_holds < 0.1,
   # the conditions as the answer gives them
   rule[["sites"]] == 30, rule[["catch"]] == 30, rule[["passes_low"]] == 3, rule[["passes_high"]] == 4
 )
@@ -154,12 +163,14 @@ stopifnot(
   `r pct(max(f$p_differs$p_sites))` at half the sites and `r pct(min(f$p_differs$p_sites))` at
   the other half, abundance averages `r of_truth(diff_lo)` of the truth at the sites where it is
   lower and `r of_truth(diff_hi)` where it is higher.
-- **The checks flag the first and seldom the others.** Every survey whose catch did not fall
-  is flagged. Where the capture probability fell from pass to pass, or differed among sites, no
-  check flags a survey but goodness of fit, which fails
-  `r pct(b$gof$rejected[b$gof$scenario == "p_falls"])` and `r pct(g_differs)` of them against
-  `r pct(b$gof$rejected[b$gof$scenario == "holds"])` where the model holds. A fit can fail no
-  check and still be off.
+- **The checks flag the first and the third, and seldom the second.** Every survey whose catch
+  did not fall is flagged. Where capture differed among sites, the goodness-of-fit check that
+  compares each site's catch with the fit fails `r pct(s_differs)` of surveys, against
+  `r pct(s_holds)` where the model holds. Where the capture probability fell from pass to pass,
+  no check flags a survey but goodness of fit, and that seldom: the check on the catch summed
+  over the sites fails `r pct(gof_at("p_falls"))` of them and the one site by site
+  `r pct(gof_at("p_falls", "gof_sites"))`, against `r pct(gof_at("holds"))` and `r pct(s_holds)`
+  where the model holds. A fit can fail no check and still be off.
 
 The figure below sets each estimate beside its truth, for the
 `r number_words[length(labels)]` kinds of survey in the two tables of surveys that meet the
@@ -335,7 +346,7 @@ n_rows <- est1[est1$parameter == "N", ]
 held <- n_rows$lower <= truth$N & truth$N <= n_rows$upper
 stopifnot(
   identical(est1$parameter, c("p", rep("N", 30))), est1$lower[1] < 0.5, 0.5 < est1$upper[1],
-  all(n_rows$lower >= rowSums(y)), sum(held) >= 26, nrow(d) == 7,
+  all(n_rows$lower >= rowSums(y)), sum(held) >= 26, nrow(d) == 8,
   # the search returns no convergence code, so the optimiser row is not run; every other passes
   identical(is.na(d$pass), d$check == "optimiser"), all(d$pass, na.rm = TRUE)
 )
@@ -379,7 +390,8 @@ asks <- c(
   `boundary p` = "Is capture probability stuck at 0% or 100%?",
   sites_with_catch = "Was any fish caught at any site?",
   catch_declines = "Did the catch fall from pass to pass, over all the sites?",
-  gof = "Do the data look like data this model could have produced?"
+  gof = "Does the catch on each pass, summed over the sites, look like one this model could have produced?",
+  gof_sites = "Does each site's catch on each pass look like one this model could have produced?"
 )
 key <- ifelse(is.na(d$parameter), d$check, paste(d$check, d$parameter))
 stopifnot(identical(key, names(asks)))
@@ -389,12 +401,12 @@ stopifnot(all(startsWith(d$note[not_run], "not run: ")))
 why <- ifelse(not_run, sub("^not run: ", "", d$note), "")
 stopifnot(all(nzchar(trimws(why[not_run]))))
 n_pass <- sum(d$pass, na.rm = TRUE)
-stopifnot(n_pass == 6, identical(key[not_run], "optimiser"))
+stopifnot(n_pass == 7, identical(key[not_run], "optimiser"))
 knitr::kable(
   data.frame(check = paste0("`", key, "`"), asks = unname(asks),
              result = ifelse(not_run, "not run", ifelse(d$pass, "no problem", "failed")), why = why),
   col.names = c("Check", "What it asks", "Result", "Why not run"), align = "llcl",
-  caption = "The seven checks returned with the example's fit."
+  caption = paste0("The ", number_words[length(key)], " checks returned with the example's fit.")
 )
 ```
 
@@ -410,12 +422,14 @@ at a capture probability of 0: abundance then has no estimate, only the place th
 The fit comes back flagged, with no interval for any estimate. The note beside the check counts
 the sites whose own catch did not fall, and those that caught nothing.
 
-The last check, goodness of fit, compares the catch on each pass, summed over the sites, with
-what the fit expects. It simulates `r formals(pk_fit_removal)$nsim` surveys from the fit and fails
+The last two checks, **goodness of fit**, ask whether the real data look like data the fitted
+model would produce. Both simulate `r formals(pk_fit_removal)$nsim` surveys from the fit and fail
 when the real data fit worse than nearly all of them, a method called a **parametric bootstrap**.
-It is not run where the catch did not fall, at any number of passes, since the fit then has no
-abundance to simulate from; nor with two passes where the catch fell, since the model then matches
-the summed catch exactly. Its row says which.
+`gof` compares the catch on each pass, summed over the sites, with what the fit expects;
+`gof_sites` makes the same comparison site by site. Neither is run where the catch did not fall,
+at any number of passes, since the fit then has no abundance to simulate from. With two passes
+where the catch fell, `gof` is not run, since the model then matches the summed catch exactly,
+and `gof_sites` is. Each row says why it was not run.
 
 ## How close does it come?
 
@@ -516,20 +530,26 @@ to be, since it cannot be narrower than a fish.
 
 ```{r hard-guards, include = FALSE}
 g <- b$gof
-gof_rate <- function(scenario) {
-  out <- g$rejected[g$scenario == scenario]
+scenarios <- c("holds", "p_falls", "p_differs", "holds_two", "differs_two")
+one_value <- function(column, scenario) {
+  out <- unique(as.character(g[[column]][g$scenario == scenario]))
   stopifnot(length(out) == 1)
-  out
+  as.numeric(strsplit(out, ", ", fixed = TRUE)[[1]])
 }
-g_holds <- gof_rate("holds")
-g_falls <- gof_rate("p_falls")
-g_sites <- gof_rate("p_differs")
-falls_p <- as.numeric(strsplit(as.character(g$p[g$scenario == "p_falls"]), ", ", fixed = TRUE)[[1]])
-sites_p <- as.numeric(strsplit(as.character(g$p_sites[g$scenario == "p_differs"]), ", ", fixed = TRUE)[[1]])
+falls_p <- one_value("p", "p_falls")
+sites_p <- one_value("p_sites", "p_differs")
+passes <- vapply(scenarios, function(k) one_value("passes", k), numeric(1))
+ran <- g$ran > 0
 boundary_distance <- formals(pk_diag_boundary)$distance
 stopifnot(
-  !any(g$stop), all(g$ran == g$datasets), !anyNA(g$rejected), abs(g_holds - 0.05) <= 0.04,
-  g_falls < 0.3, g_sites < 0.3, length(falls_p) == 3, length(sites_p) == 2,
+  identical(unique(g$scenario), scenarios), identical(unique(g$check), c("gof", "gof_sites")), !any(g$stop),
+  # every row ran on every survey, but the pooled one at two passes, which runs on none
+  all(g$ran[ran] == g$datasets[ran]), !anyNA(g$rejected[ran]), identical(!ran, g$check == "gof" & g$passes == 2),
+  abs(gof_at("holds") - 0.05) <= 0.04, abs(s_holds - 0.05) <= 0.04,
+  abs(gof_at("holds_two", "gof_sites") - 0.05) <= 0.04,
+  gof_at("p_falls") < 0.3, gof_at("p_falls", "gof_sites") < gof_at("p_falls"), g_differs < 0.3,
+  s_differs > 0.95, gof_at("differs_two", "gof_sites") > 0.75,
+  identical(unname(passes), c(3, 3, 3, 2, 2)), length(falls_p) == 3, length(sites_p) == 2,
   identical(f$falling_p$p, falls_p), boundary_distance == 0.01,
   flag("two_pass_low_p", "boundary: p") == flat, low_p$coverage < 0.85
 )
@@ -594,7 +614,7 @@ knitr::kable(
   removal estimates there ran low [@peterson_etal2004EvaluationMultipass, p. 462]. The catch then
   falls faster than one capture probability explains, the fit reads capture probability as
   `r pct(fall_p$mean)`, above even the first pass's `r pct(f$falling_p$p[1])`, and abundance
-  averages `r of_truth(fall)` of the truth. No check but goodness of fit flags it, and that one
+  averages `r of_truth(fall)` of the truth. No check but goodness of fit flags it, and that
   seldom (below).
 - **Capture that differs among sites.** Where one pass catches
   `r pct(max(f$p_differs$p_sites))` of the fish at half the sites and
@@ -604,32 +624,44 @@ knitr::kable(
   is `r diff_lo$truth` at the sites where capture is lower, `r of_truth(diff_lo)` of the truth,
   with intervals that hold the truth at `r pct(diff_lo$coverage)` of them; and
   `r sprintf("%.1f", diff_hi$mean)` fish, `r of_truth(diff_hi)` of the truth, where it is higher.
-  No check but goodness of fit flags it, and that one seldom (below).
+  Goodness of fit site by site flags nearly every such survey (below).
 
 ### What does the goodness-of-fit check see?
 
-The last of the checks asks whether the real data look like data the fitted model would produce.
-A check that finds nothing does not show the model is right. When the model is right, the check fails about 5% of
-surveys, which is how it is set. It seldom sees a capture probability that falls by pass, or one
-that differs among sites: summed over the sites, those catches still fall much as one capture
-probability's would.
+The last two checks ask whether the real data look like data the fitted model would produce.
+A check that finds nothing does not show the model is right. When the model is right, each fails
+about 5% of surveys, which is how it is set. The check on the catch summed over the sites seldom
+sees a capture probability that falls by pass, or one that differs among sites: summed over the
+sites, those catches still fall much as one capture probability's would. The check site by site
+sees capture that differs among sites, at three passes and at two, where the summed check cannot
+run; it sees a capture probability that falls by pass less often than the summed check does.
 
 ```{r table-gof, echo = FALSE}
+failed <- function(scenario, check) {
+  x <- g[g$scenario == scenario & g$check == check, ]
+  if (x$ran == 0) "not run" else pct(x$rejected)
+}
 gof_tab <- data.frame(
   survey = c(
     "The model is right",
     "Capture probability falls by pass, and the model allows one value for every pass",
-    "Capture probability differs among sites, and the model allows one value for every site"
+    "Capture probability differs among sites, and the model allows one value for every site",
+    "The model is right, two passes",
+    "Capture probability differs among sites, two passes"
   ),
-  failed = pct(c(g_holds, g_falls, g_sites))
+  pooled = vapply(scenarios, failed, "", check = "gof"),
+  sites = vapply(scenarios, failed, "", check = "gof_sites")
 )
 knitr::kable(
-  gof_tab, row.names = FALSE, col.names = c("The survey", "Surveys the check failed"), align = "lr",
+  gof_tab, row.names = FALSE,
+  col.names = c("The survey", "`gof`, summed over the sites", "`gof_sites`, site by site"), align = "lrr",
   caption = paste0(
-    "How often the goodness-of-fit check failed, over ", g$datasets[1], " simulated surveys a row, each of ",
-    g$sites[1], " sites, ", g$passes[1], " passes and ", g$N[1], " fish a site. Where capture falls, the passes ",
-    "catch ", paste(pct(falls_p), collapse = ", "), " in turn; where it differs among sites, ", pct(sites_p[1]),
-    " at half the sites and ", pct(sites_p[2]), " at the other half."
+    "How often each goodness-of-fit check failed, over ", g$datasets[1], " simulated surveys a row, each of ",
+    g$sites[1], " sites, ", passes[["holds"]], " passes but where the row says two, and ", g$N[1],
+    " fish a site. Where capture falls, the passes catch ", paste(pct(falls_p), collapse = ", "),
+    " in turn; where it differs among sites, ", pct(sites_p[1]), " at half the sites and ", pct(sites_p[2]),
+    " at the other half. With two passes the check summed over the sites is not run, since the fit matches ",
+    "the summed catch exactly."
   )
 )
 ```

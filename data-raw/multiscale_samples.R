@@ -21,7 +21,11 @@
 # `recovery_form_choose()`: the weakest surveys "half" admits, three samples at half the sites
 # and two or one at the rest)? And over what range of occupancy does the rule hold
 # (`recovery_psi_range_multiscale`, `recovery_psi_range_choose()`: occupancy from 0.3 to 0.7
-# with three and five samples a site, at the floor)?
+# with three and five samples a site, at the floor)? The range stopped at 0.5, so a sixth,
+# answered by a rule written at peek#109's gate before its run: what floor on site detection
+# holds the bar at occupancy 0.6 and 0.7 (`recovery_psi_floor_multiscale`,
+# `recovery_psi_floor_choose()`: detections of 0.93, 0.96 and 0.98, three and five samples a
+# site, 35, 40 and 60 sites)?
 #
 # Every survey has 3 replicates of each sample, occupancy 0.5 and detection in a replicate 0.6,
 # but where a kind says otherwise: the form's surveys with one sample at the rest have p 0.9,
@@ -35,7 +39,8 @@
 #                                        for the grid the floor's rule reads (three samples a
 #                                        site; two before peek#92), "context" for the same grid
 #                                        with two samples a site (three before), "form" for the
-#                                        form's cells, "range" for the range's
+#                                        form's cells, "range" for the range's, "floor_high"
+#                                        for the floor above 0.5's above the floor
 #   sites, samples ("3/1" is three at `several` sites and one at the rest; elsewhere `several`
 #   is every site), total (samples in all), theta, psi, p
 #   resampled, site_detection, in_rule   the share of sites with at least the rule's `samples`,
@@ -67,14 +72,16 @@
 #                                        theta near its ceiling, coverage is what decides.
 #
 # Then the floor: the grid's table as `recovery_floor_choose()` reads it, with its answer, and
-# the same reading of the context line; then the form's table and answer and the range's. Last
-# of all, once everything measured is printed, it stops unless the floor read here is the
-# site detection the form and the range were measured at, since both were built at the floor
-# expected: a run that stops there has still printed what it measured, and writes no bundle.
+# the same reading of the context line; then the form's table and answer, the range's, and the
+# floor above 0.5's. Last of all, once everything measured is printed, it stops unless the floor
+# read here is the site detection the form and the range were measured at, since both were built
+# at the floor expected; and unless the floor above 0.5 read here is the package's
+# `recovery_rule_multiscale_high`, since each kind's place in the rule was read with that. A run
+# that stops there has still printed what it measured, and writes no bundle.
 #
 # Writes inst/vignette-data/samples_multiscale.rds for the model's article: the table, the
-# floor's, the form's and the range's facts, tables and answers, the
-# values every survey shares, the rule and the bar, the commit, date and machine, and a digest
+# floor's, the form's, the range's and the floor above 0.5's facts, tables and answers, the
+# values every survey shares, the rule, its floor above 0.5 and the bar, the commit, date and machine, and a digest
 # of the model's sources and of this script as it is running (`recovery_code_digest()`), which
 # tests/testthat/test-recovery-bundle.R holds it to. Run it again after a change to either.
 #
@@ -164,6 +171,19 @@ kinds <- c(kinds, lapply(seq_len(nrow(range_new)), function(i) {
   r <- range_new[i, ]
   list(sites = as.integer(r$sites), samples = as.integer(r$samples),
        theta = theta_for(range_facts$detection, r$samples), psi = r$psi, p = p, line = "range")
+}))
+# The floor above occupancy 0.5 (peek#102, written at peek#109's gate): each occupancy above 0.5
+# at each detection of its grid, with each number of samples at every site and each number of
+# sites. Those at the floor are the range's own kinds, read from there and not run twice.
+high_facts <- get("recovery_psi_floor_multiscale", ns)
+high_cells <- get("recovery_psi_floor_cells", ns)(high_facts, replicates = replicates, p = p)
+stopifnot(min(high_facts$detection) == range_facts$detection, all(high_facts$psi %in% range_facts$psi),
+          setequal(high_facts$samples, range_facts$samples), setequal(high_facts$sites, range_facts$sites))
+high_new <- high_cells[high_cells$detection != range_facts$detection, ]
+kinds <- c(kinds, lapply(seq_len(nrow(high_new)), function(i) {
+  h <- high_new[i, ]
+  list(sites = as.integer(h$sites), samples = as.integer(h$samples), theta = h$theta, psi = h$psi, p = p,
+       line = "floor_high")
 }))
 
 # One kind of survey, on a worker: a design as `recovery_designs_multiscale()` builds one, with
@@ -262,16 +282,20 @@ run_kind <- function(kind, shared) {
   out$nearest <- names(distances)[which.min(distances)]
   # a kind built at the floor is at it: its detection is a mean over its sites, or a solve to
   # 1e-12, and can land a last bit under the value it was built for
-  out$in_rule <- sites >= rule[["sites"]] && kind$psi >= rule[["psi_low"]] && kind$psi <= rule[["psi_high"]] &&
-    kind$theta >= rule[["theta_low"]] && kind$theta <= rule[["theta_high"]] &&
-    out$site_detection >= rule[["detected"]] - 1e-9 && shows >= rule[["sample_detected"]] &&
-    out$resampled >= rule[["resampled"]]
+  out$in_rule <- get("recovery_in_rule_multiscale", ns)(
+    data.frame(sites = sites, psi = kind$psi, theta = kind$theta, detected = out$site_detection,
+               sample_detected = shows, resampled = out$resampled),
+    rule = rule, high = shared$high
+  )
   out$meets <- out$estimates_meet && out$states_meet && out$errors == 0
   stopifnot(length(kept$psi) == occupancy$n, nrow(st) == 2)
   out
 }
 
-shared <- list(replicates = replicates, reps = reps, seed = seed, rule = rule, bar = bar)
+rule_high <- get("recovery_rule_multiscale_high", ns)
+cat("the floor above occupancy 0.5 in the package as it runs:",
+    if (nrow(rule_high)) paste(rule_high$psi, "at", rule_high$detected, collapse = ", ") else "none", "\n")
+shared <- list(replicates = replicates, reps = reps, seed = seed, rule = rule, high = rule_high, bar = bar)
 workers <- parallel::makeCluster(min(length(kinds), max(1L, parallel::detectCores() - 2L)))
 out <- tryCatch({
   root <- getwd()
@@ -360,16 +384,45 @@ cat("occupancy from ", psi_range$choice$psi_low, " to ", psi_range$choice$psi_hi
     if (psi_range$choice$qualified) "" else ", an end held at the centre: a value next to it is outside",
     "\n", sep = "")
 
-# The form and the range were built at the floor expected. Read last, so a run that stops here
-# has printed all it measured.
+# The floor above 0.5: its new kinds and the range's at the floor, matched to the grid's cells by
+# occupancy, detection, samples and sites.
+on_high <- rbind(out[out$line == "floor_high", ], out[out$line == "range" & out$psi %in% high_facts$psi, ])
+at <- match(paste(high_cells$psi, high_cells$detection, high_cells$samples, high_cells$sites),
+            paste(on_high$psi, round(on_high$site_detection, 9), on_high$samples, on_high$sites))
+stopifnot(nrow(on_high) == nrow(high_cells), !anyNA(at), all(abs(on_high$theta[at] - high_cells$theta) < 1e-12))
+high <- list(
+  facts = high_facts,
+  choice = get("recovery_psi_floor_choose", ns)(
+    cbind(high_cells[c("psi", "detection", "samples", "sites")], on_high[at, c("meets", "margin")]), high_facts
+  )
+)
+cat("\nthe floor on site detection above occupancy 0.5, by the rule: three and five samples a site, a margin of ",
+    high_facts$margin, " Monte Carlo errors\n", sep = "")
+print(format(high$choice$cells, digits = 3), row.names = FALSE)
+cat("occupancy to ", high$choice$psi_high,
+    if (high$choice$qualified) {
+      paste0(", each at a floor of ", paste(high$choice$floors$psi, "at", high$choice$floors$detected, collapse = ", "))
+    } else {
+      ": no occupancy above 0.5 has a floor in the grid"
+    },
+    "\n", sep = "")
+
+# The form and the range were built at the floor expected, and every kind's place in the rule
+# was read with the floor above 0.5 the package had. Read last, so a run that stops here has
+# printed all it measured.
 if (floor$choice$floor != min(form_facts$detection) || floor$choice$floor != range_facts$detection) {
   stop("the floor read here, ", floor$choice$floor, ", is not the site detection the form and the range were ",
        "measured at, ", min(form_facts$detection), ": they are run again at the floor, and no bundle is written")
 }
+if (!identical(high$choice$floors, rule_high)) {
+  stop("the floor above occupancy 0.5 read here is not the one the package had as it ran, so each kind's place in ",
+       "the rule was read against another: set recovery_rule_multiscale_high to the answer and run again; no bundle ",
+       "is written")
+}
 
 bundle <- list(
-  kinds = out, floor = floor, form = form, range = psi_range, facts = list(psi = psi, p = p, replicates = replicates),
-  rule = rule, bar = bar,
+  kinds = out, floor = floor, form = form, range = psi_range, high = high,
+  facts = list(psi = psi, p = p, replicates = replicates), rule = rule, rule_high = rule_high, bar = bar,
   built = list(commit = commit, date = started, reps = reps, seed = seed, r = R.version.string, machine = machine),
   digest = digest
 )
