@@ -186,7 +186,9 @@ test_that("the rule for the second goodness-of-fit statistic reads the level, th
   expect_identical(r$step, "level")
   expect_identical(r$eligible, c(chisq_sites = FALSE, mean_pass = TRUE))
   # a level read at two passes counts as much as at three, and a rate on the line is eligible
-  expect_identical(choose(choose_table(holds_two = c(0.05, line + 0.001)))$choice, "chisq_sites")
+  r <- choose(choose_table(holds_two = c(line + 0.001, 0.05)))
+  expect_identical(r$choice, "mean_pass")
+  expect_identical(r$step, "level")
   expect_identical(choose(choose_table(holds = c(line, line)))$step, "prefer")
   # neither eligible: no second row, and the owner is told
   r <- choose(choose_table(holds = c(0.08, 0.09)))
@@ -205,6 +207,17 @@ test_that("the rule for the second goodness-of-fit statistic reads the level, th
   # a candidate that lost at three passes is not brought back at two
   r <- choose(choose_table(p_differs = c(0.8, 0.9), differs_two = c(0.95, 0.6)))
   expect_identical(r$choice, "mean_pass")
+  # that can matter only with three candidates, two left after three passes: the third, out at
+  # three passes with the best rate at two, does not come back
+  three <- utils::modifyList(facts, list(candidates = c("a", "b", "c"), prefer = "a"))
+  rates <- list(holds = c(0.05, 0.05, 0.05), holds_two = c(0.05, 0.05, 0.05), p_differs = c(0.9, 0.9, 0.7),
+                differs_two = c(0.8, 0.85, 0.99))
+  table <- do.call(rbind, lapply(names(rates), function(k) {
+    data.frame(candidate = three$candidates, scenario = k, rejected = rates[[k]])
+  }))
+  r <- peek:::recovery_gof_choose_removal(table, 1000, three)
+  expect_identical(r$choice, "b")
+  expect_identical(r$step, "power at two passes")
   # every rate is 1: the error is 0 and the two tie
   expect_identical(choose(choose_table(p_differs = c(1, 1), differs_two = c(1, 1)))$step, "prefer")
   # the surveys set the errors: at 100 surveys 0.81 and 0.9 are 1.8 errors apart and tie
