@@ -1762,10 +1762,10 @@ by `data-raw/removal_gof_choose.R` on the five scenarios above, 1,000 surveys ea
 simulated, both on the same surveys: the per-site chi-square, and a statistic on how far each
 site's mean pass of capture lies from the fitted one. A candidate is eligible where its share
 rejected where the model holds is at most 0.05 and 2 Monte Carlo errors, at three passes and at
-two (a share below 0.05 is eligible however far below);
-then the highest share rejected where p differs among sites at three passes wins, then at two;
-a tie left goes to the per-site chi-square, which reads every pass of a site and not only its
-mean. Measured on 2026-12-02 on the Apple M4 Max (`inst/vignette-data/gof_removal.rds`; and,
+two (a share below 0.05 is eligible however far below); then the candidates whose share rejected
+where p differs among sites at three passes is within 2 Monte Carlo errors of the highest stay
+in, and the same is read at two passes among those; a tie left goes to the per-site chi-square,
+which reads every pass of a site and not only its mean. Measured on 2026-12-02 on the Apple M4 Max (`inst/vignette-data/gof_removal.rds`; and,
 the same numbers, first on the Apple M1 Max, `data-raw/logs/removal_gof/20261202_i109_*`):
 
 <!-- the candidates, typed from data-raw/logs/removal_gof/20261202_i109_02_removal_gof_choose.txt -->
@@ -1781,8 +1781,7 @@ Both candidates are eligible, under the line of 0.0638, and tie on both powers: 
 two are the same statistic, each site's split between its two passes. So the rule's last step
 took the per-site chi-square. Not taken: a statistic in place of the pooled one (the owner chose a
 second row at #109's gate, keeping what `gof` sees where p falls by pass, 0.150 against 0.066
-here); and the mean-pass statistic, which matched it on every scenario but the falling p, where the
-two are 1.2 Monte Carlo errors apart (0.066 and 0.053).
+here); and the mean-pass statistic, which tied with it at every step of the rule.
 
 ### Each guard shown red
 
