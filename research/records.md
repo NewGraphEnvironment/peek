@@ -256,8 +256,10 @@ detections or over the study's days is to be read in its methods once its PDF is
 
 **The day and the sun.** A detection's day is its site's mean-solar date. Sunrise and sunset are
 NOAA's solar calculator's equations (the sun's declination and the equation of time, with the
-horizon at 90.833° for refraction and the sun's disc), evaluated at that date's local noon, and
-are written in mean solar time, where they no longer depend on longitude. activity's
+horizon at 90.833° for refraction and the sun's disc), taken at that date's local mean noon and
+then again at each event's first estimate (near an equinox the declination moves enough in six
+hours to move sunrise at 49° by half a minute; with the second pass ours is suntools' to 0.003
+minutes), and are written in mean solar time, where they no longer depend on longitude. activity's
 `get_suntimes()` uses a coarser approximation (a fixed obliquity of 23.45° and a two-term
 equation of time), so its sunrise is held to ours in minutes, and its `transtime()` given our
 anchors and means is held to ours exactly. A day with no sunrise or no sunset at its site (polar
