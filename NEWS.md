@@ -1,9 +1,11 @@
-# peek (development version)
+# peek 0.2.0
 
 * `pk_history_times()` turns detection records into the times of day `pk_fit_overlap()` takes,
   from each site's position: anchored to sunrise and sunset by default, or by the mean sun, with
   no time zone needed. Detections with no time, or on a day with no sunrise, are left out and
   counted.
+* `citation("peek")` cites peek by its Zenodo concept DOI, 10.5281/zenodo.24726219, which resolves
+  to the newest release.
 
 # peek 0.1.0
 

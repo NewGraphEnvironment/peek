@@ -1,7 +1,7 @@
 Package: peek
 Title: Turn Detection Records into What Was There and How Often It Was Missed
-Version: 0.1.0
-Date: 2026-12-01
+Version: 0.2.0
+Date: 2026-12-02
 Authors@R: c(
     person("Allan", "Irvine", , "al@newgraphenvironment.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-3495-2128",
