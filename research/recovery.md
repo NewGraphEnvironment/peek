@@ -2547,6 +2547,26 @@ is written for them. Each was shown red by hand on 2026-12-01, in a worktree at 
 library item key lower-cased in `research/references_sources.csv`, and an author written
 `Rowcliffe Jr., Marcus` in `vignettes/overlap.bib`, each turned its test red and only that test.
 
+#109 added 35 rows and re-pointed six whose source it changed: the bootstrap's rows and reasons
+for each statistic, removal's site by site statistic and its two-pass reason, the rule that
+chose it, the two-pass scenarios, the floor above occupancy 0.5 and the one reader of the rule.
+Run by id at `25b2851`, 37 of 39 were noticed; the two that were not had tests that could not
+tell (the level read at two passes reached the same answer through the preferred candidate, and
+with two candidates the rule returns before its two-pass step), and both were noticed once their
+tests were strengthened (`data-raw/logs/recovery_run/20261202_i109_recovery_mutate_rows.txt`, the
+first run). With every bundle rebuilt, at `7ff5213` on 2026-12-02, the whole table noticed 761 of
+761 defects, in 2 hours 17 minutes at 4 workers on the Apple M4 Max (20 minutes for the run with
+no mutation, then the rows) (`data-raw/logs/recovery_run/20261202_i109_recovery_mutate_table.txt`).
+566 of the suite's 582 tests turned red. The 16 that did not are the kinds above: how a fit
+prints (2), the naming scheme (2), DESCRIPTION's tagline, the comparison with `goccu()` at 23
+samples, which is skipped, the seven tests that the same seed gives the same result, and the three
+tests of the reference record and the `.bib` files. None is a test #109 added. The samples script's
+new stop, on a floor above 0.5 that is not the package's, is a guard outside `R/`, shown red by
+hand on 2026-12-02: its own expression, read from the script and evaluated on the bundle's answer,
+passes with the package's floor and stops with each of two wrong ones (a floor at 0.6 alone, and
+0.98 at 0.6). The bundle test that holds the package's floor to the bundle's answer is the row
+`ms-high-constant`.
+
 What no row reaches are the guards that are not tests of `R/`: the article's `stopifnot()`s,
 shown red on thirteen wrong bundles, and the two scripts' own refusals, the shared-water
 script's on five faults planted in its draw. Those are in #68's archive (`findings.md`).

@@ -111,15 +111,15 @@ Owner, 2026-12-02, at the plan gate: decisions 1 and 2 by question; decisions 3 
 - [x] Time one new kind of the samples run on the M4 before launching (`uptime` first)
 - [x] `data-raw/runs_launch.sh <commit> <dir> occ ms rem ovl rich samples shared smoothing interval range remgof` from a clone on the M4 Max; collect in the launch clone (`runs_collect.sh`); copy back and compare checksums; `runs_compare.R origin/main` read against what may move: removal's goodness-of-fit table, flags and fingerprint (a `gof_sites` row per design and scenario), every model's `recovery_gof.csv` gaining a `check` column, and the samples run's new line, answer and bundle fields. Every other number is expected identical
 - [x] Commit the bundles, the CSVs and the logs; `devtools::test()` all green, the bundle tests included; then the mutation rows whose tests include the bundle tests, by id
-- [ ] The whole mutation table at 4 workers on the M4 Max, run from a copy; read the list of tests no row turned red, each kept only for a reason `research/recovery.md` gives
+- [x] The whole mutation table at 4 workers on the M4 Max, run from a copy; read the list of tests no row turned red, each kept only for a reason `research/recovery.md` gives
 
 ## Phase 5: Write-up
 
-- [ ] `research/recovery.md`: Removal "Goodness of fit" (both rows, the choice and its log, two passes) and "Each guard shown red"; Multi-scale "The range of occupancy" gets the rising floor's table, its answer and anything not taken; each section's run table, machine and date
+- [x] `research/recovery.md`: Removal "Goodness of fit" (both rows, the choice and its log, two passes) and "Each guard shown red"; Multi-scale "The range of occupancy" gets the rising floor's table, its answer and anything not taken; each section's run table, machine and date
 - [x] `vignettes/removal.Rmd`: the answer bullets, the checks section and its table (`:376-394`: the count of checks, `n_pass`), "What does the goodness-of-fit check see?" with both rows and the candidates' rates from `gof_removal.rds`, `gof_rate()` and the `ran`/`rejected` guards (`:519-533`), the caption (`:629`), and its `stopifnot()` guards (the `g_differs < 0.3` guard reverses for the new row), held well inside what was measured
 - [x] `vignettes/multiscale.Rmd`: the rule's statement with the floor by occupancy, figure 1's in-range colouring through the reader, the range section, and the guards on in-rule kinds (`:190-195`, `:312`: `n_inside`, the smallest margin), rewritten from what the run measures
-- [ ] `NEWS.md` bullet; `research/lessons.md` entries under their topics; `tests/testthat/test-references.R` green; both articles rendered and offered as rendered pages; `pkgdown::check_pkgdown()`
-- [ ] `python3 data-raw/public_scan.py --only tree` clean before the archive
+- [x] `NEWS.md` bullet; `research/lessons.md` entries under their topics; `tests/testthat/test-references.R` green; both articles rendered and offered as rendered pages; `pkgdown::check_pkgdown()`
+- [x] `python3 data-raw/public_scan.py --only tree` clean before the archive
 
 ## Validation
 
