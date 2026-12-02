@@ -39,7 +39,7 @@ Owner, 2026-12-02, at the plan gate: decisions 1 and 2 by question; decisions 3 
    floor of the lowest grid occupancy at or above it (0.55 reads 0.6's floor), and one above the
    range's high end is outside (added after the Plan review).
 3. **Which site-apart statistic, by a rule written now** (the gate asked for a measurement
-   before the choice). A 100-survey probe on 2026-12-02 (m1, in memory, no producer, so these
+   before the choice). A 100-survey probe on 2026-12-02 (the M1 Max, in memory, no producer, so these
    numbers are expectations only) gave, for pooled / per-site chi-square / spread of each
    site's mean pass:
    - model holds, 3 passes: 0.07 / 0.04 / 0.06
@@ -77,10 +77,10 @@ Owner, 2026-12-02, at the plan gate: decisions 1 and 2 by question; decisions 3 
 
 ## Phase 1: Removal: choose the site-apart statistic (batch 14)
 
-- [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 109 <branch> --batch 14` (T from `soul_published_tree`); on a non-zero exit or any line but `FREE`, build nothing of this batch, write the line under `## Open decisions` and stop
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" <origin> 109 <branch> --batch 14` (T is the conventions repo's published tree); on a non-zero exit or any line but `FREE`, build nothing of this batch, write the line under `## Open decisions` and stop
 - [x] Tests first (`tests/testthat/test-recovery-removal.R`): `recovery_gof_choose_removal()` on hand-made tables. Each step of decision 3 is shown deciding: a candidate over the level, a clear winner, a tie broken at two passes, a tie left to the per-site chi-square, none eligible
 - [x] `recovery_gof_choose_removal()` in `R/recovery-removal.R`; two-pass scenarios `holds_two` and `differs_two` added to `recovery_gof_removal()` (`recovery_gof_sim_removal()` already reads `passes`); the scenario-names test updated
-- [x] `data-raw/removal_gof_choose.R`: the pooled statistic and both candidates on the five scenarios, 1,000 surveys each with 99 simulated surveys, one seed, through the package's own `removal_core()` and `pk_sim_removal()`; it prints each rate with its Monte Carlo error, then the rule's answer. Run on m1 (a log, no bundle): `data-raw/logs/removal_gof/<yyyymmdd>_i109_removal_gof_choose.txt`, with the log directory's README. If the answer is not the expected one, follow the rule and say so in the report
+- [x] `data-raw/removal_gof_choose.R`: the pooled statistic and both candidates on the five scenarios, 1,000 surveys each with 99 simulated surveys, one seed, through the package's own `removal_core()` and `pk_sim_removal()`; it prints each rate with its Monte Carlo error, then the rule's answer. Run on the M1 Max (a log, no bundle): `data-raw/logs/removal_gof/<yyyymmdd>_i109_removal_gof_choose.txt`, with the log directory's README. If the answer is not the expected one, follow the rule and say so in the report
 - [x] After that run (the Plan review): the script writes `inst/vignette-data/gof_removal.rds` (its table, the rule's facts and answer, the removal digest, commit, date and machine), joins `data-raw/runs_list.tsv` as `remgof`, and a bundle test holds the package's site-apart statistic to the bundle's choice; it is rebuilt on the M4 Max with the other bundles
 
 ## Phase 2: The second goodness-of-fit row (batch 14)
@@ -101,7 +101,7 @@ Owner, 2026-12-02, at the plan gate: decisions 1 and 2 by question; decisions 3 
 - [x] Tests first (`tests/testthat/test-recovery-multiscale-designs.R`): `recovery_psi_floor_choose()` on hand-made tables (a floor at each occupancy; a floor raised to the lower occupancy's; a stop at 0.7; none at 0.6, which is the fallback; malformed tables refused); `recovery_psi_floor_cells()` theta at or under the rule's 0.9 for every cell; `recovery_in_rule_multiscale()` on facts on each side of each floor, read at the floor less 1e-9
 - [x] `R/recovery-multiscale.R`: `recovery_psi_floor_multiscale` (facts), `recovery_psi_floor_cells()`, `recovery_psi_floor_choose()`, `recovery_rule_multiscale_high` and `recovery_in_rule_multiscale()`; the inline in-rule reads replaced by the reader, the samples script's own (`data-raw/multiscale_samples.R:265`) included; `test-recovery-bundle.R:214`'s list of lines gains `floor_high`
 - [x] `data-raw/multiscale_samples.R`: the 24 kinds as a new line, `floor_high`; the 0.93 cells taken from the range line, not run twice; the table and the answer printed; the bundle carries facts, table and answer; the closing stop also refuses a run whose answer is not the `recovery_rule_multiscale_high` it was built with. `test-recovery-bundle.R` holds `recovery_rule_multiscale_high` to the bundle's choice
-- [ ] Set the expected `recovery_rule_multiscale_high` from a short probe of the 24 kinds on m1 (1,000 surveys each, an expectation only, its errors about 3.2 times the full run's: a cell within 6.4 errors of its line is named as uncertain). Should the full run read differently, the rule is followed: the constant is changed and multi-scale's three runs are run again
+- [x] Set the expected `recovery_rule_multiscale_high` from a short probe of the 24 kinds on the M1 Max (1,000 surveys each, an expectation only, its errors about 3.2 times the full run's: a cell within 6.4 errors of its line is named as uncertain). Should the full run read differently, the rule is followed: the constant is changed and multi-scale's three runs are run again
 
 ## Phase 4: Mutation rows, logged runs, mutation table (M4 Max)
 

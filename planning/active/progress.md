@@ -8,7 +8,7 @@
 - Next: start Phase 1
 
 ## Phase 1, 2026-12-02
-- Completed: members re-check (batch 14 free); `recovery_gof_choose_removal()` and its tests; two-pass scenarios; `data-raw/removal_gof_choose.R`, first run on the M1 Max (chisq_sites by the last step, log `20261202_i109_`); the Plan review folded in (`review-plan.md`); the script then writes a bundle, joins `runs_list.tsv` as `remgof`, and two bundle tests hold the package's statistic to it (checked end to end with an m1 bundle, not kept).
+- Completed: members re-check (batch 14 free); `recovery_gof_choose_removal()` and its tests; two-pass scenarios; `data-raw/removal_gof_choose.R`, first run on the M1 Max (chisq_sites by the last step, log `20261202_i109_`); the Plan review folded in (`review-plan.md`); the script then writes a bundle, joins `runs_list.tsv` as `remgof`, and two bundle tests hold the package's statistic to it (checked end to end with an M1 Max bundle, not kept).
 - Commits: 30e506c, e31cc18, fda9a01 (the bundle half rides with Phase 2)
 - Next: the bundle rebuilt on the M4 Max with the others.
 
@@ -28,4 +28,4 @@
 - `/code-check branch`: round 1 (runs_compare.R's uncompared keys, fixed 8ff6f89), round 2 (two citations moved by a test commit, stale counts, fixed 51c48eb), round 3 spawned 16:41Z.
 - `main` had not moved at 16:20Z, so no merge.
 - Round 3 (spawned 16:41Z): Clean; it named the mechanism of rounds 1 and 2 (a second copy of a fact kept by hand) and checked every place it reaches. Loop ended clean at round 3, no round finding a defect inside a fix.
-- Timing: the m1 probe (36 kinds at 1,000 surveys, 2 min on 8 workers) puts the samples run's 66 kinds at 10,000 at roughly half an hour on the M4's 14 workers before load; the M4 read load 2.5 with no Rscript running at 16:22Z.
+- Timing: the M1 Max probe (36 kinds at 1,000 surveys, 2 min on 8 workers) puts the samples run's 66 kinds at 10,000 at roughly half an hour on the M4's 14 workers before load; the M4 read load 2.5 with no Rscript running at 16:22Z.

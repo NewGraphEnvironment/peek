@@ -34,7 +34,7 @@ Both batches end in a logged run on the M4 Max through `data-raw/runs_launch.sh`
 |---|---|
 | #102 | Multi-scale occupancy above 0.5 is outside the rule: measure what holds the bar there |
 
-## Plan-mode probe: candidate removal statistics (2026-12-02, m1)
+## Plan-mode probe: candidate removal statistics (2026-12-02, the M1 Max)
 
 In memory, no producer, 100 surveys a scenario, 99 simulated surveys each, seed 1, through
 `removal_core()` and `pk_sim_removal()`, 47 s. Share rejected at 0.05:
@@ -61,7 +61,7 @@ passes). Expectations only: `data-raw/removal_gof_choose.R` is the producer.
   set to its expected answer before the run, as the floor was at #92; a different answer costs
   multi-scale's three runs again.
 
-## Probe of the floor above occupancy 0.5 (2026-12-02, m1, 1,000 surveys a kind)
+## Probe of the floor above occupancy 0.5 (2026-12-02, the M1 Max, 1,000 surveys a kind)
 
 A copy of `data-raw/multiscale_samples.R` at commit `28a574f` in the scratch directory, cut to
 the 36 kinds the floor reads (the 24 new and the range's 12 at 0.93), 2 min on 8 workers. The
@@ -79,7 +79,7 @@ rule read a floor of **0.96 at occupancy 0.6 and 0.98 at 0.7**, the value
   Only if both, and the 3-sample cell at 35 sites, came out inside by 2 at 10,000 would 0.7's
   floor read 0.96.
 
-## The site-apart statistic's run (2026-12-02, m1)
+## The site-apart statistic's run (2026-12-02, the M1 Max)
 
 `data-raw/logs/removal_gof/20261202_i109_removal_gof_choose.txt`: chisq_sites by the rule's last
 step. Level where the model holds 0.037 and 0.036 (three passes), 0.046 and 0.046 (two); power
