@@ -40,6 +40,13 @@ first user is the private learning repo it was split from.
   `pk_diag_convergence()` reads), its goodness-of-fit skip reads the catch before the passes,
   and its hard design `p_differs` with the rule `recovery_verdict_p_differs()` measures capture
   that differs among sites; and `cited_keys()` reads a key in a chunk's strings, a caption's.
+  Since peek#109 `pk_diag_gof()` gives a row for each statistic a model names (`gof_checks()`;
+  a reason in `gof_skip()` may stop one row alone), and removal has two: `gof` on the catch
+  summed over the sites and `gof_sites` site by site, which runs at two passes, chosen by
+  `recovery_gof_choose_removal()` on `data-raw/removal_gof_choose.R`'s bundle. Multi-scale's rule
+  has a floor on site detection above occupancy 0.5 (`recovery_rule_multiscale_high`, chosen by
+  `recovery_psi_floor_choose()` on the samples run), and one reader of the rule,
+  `recovery_in_rule_multiscale()`.
   peek#1 scaffolded the package and peek#7 set its names, families and boundary. The first
   reader, `pk_records_fdis()` (peek#26), reads electrofishing passes from knowledge's per-pass
   files, and the second, `pk_records_wi()` (peek#25), a Wildlife Insights camera-trap download,
