@@ -78,3 +78,12 @@ mandate; the merge stays with me.
   under a development heading; CLAUDE.md's exports; `check_pkgdown()` clean; lint clean on the
   changed files against a scratch install of the branch
 - Next: Phase 4, the measurement on both surveys
+
+## Phase 4, 2026-12-15
+- Completed: `data-raw/history_units_measure.R` (be0c900), logs
+  `data-raw/logs/history_units_measure/20261215_i79_*` with a README, and `research/records.md`'s
+  section. Both surveys reproduce the planning prototype to the third decimal; the season units
+  are the report's, 1,255 from 1,332 pieces, piece for piece; every detection and day out kept
+- Found: one calendar makes every unit's history as wide as the survey, 203 weeks (season) and
+  472 (place-year, nine years), and the season cuts more than double the short weeks
+- Next: Phase 5, mutation rows, `/code-check branch`, close

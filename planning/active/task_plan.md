@@ -112,13 +112,13 @@ Mechanism, decided here (reported, not asked):
 
 ## Phase 4: The measurement, kept
 
-- [ ] `data-raw/history_units_measure.R` (it also logs each history's width and the short weeks
+- [x] `data-raw/history_units_measure.R` (it also logs each history's width and the short weeks
       the cuts make, review A1): paths from the environment, as
       `data-raw/records_wi_compare.R` takes them; the table above and the fits at shares of 0,
       half and 1, through the exported functions. It stops unless every detection is kept by the
       cut. One log a survey in `data-raw/logs/history_units_measure/`, with a README
-- [ ] Hold the season survey's units to the first user's own table: 1,255 units from 1,332 pieces
-- [ ] `research/records.md`: a section on units and short visits, its numbers from those logs, and
+- [x] Hold the season survey's units to the first user's own table: 1,255 units from 1,332 pieces
+- [x] `research/records.md`: a section on units and short visits, its numbers from those logs, and
       its header line. It says a cut falls at midnight on the table's clock, which #121 may move
 
 ## Phase 5: Guards, review, close
