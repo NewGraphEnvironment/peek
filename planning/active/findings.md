@@ -65,6 +65,14 @@ Season survey (a unit is a place from each 1 April or 1 October), 1,255 units:
   no time out; the prototype dropped them at first, and its count then disagreed with the history's.
 - The same 594,222 detections are in the season survey before and after the cut.
 
+## Weeks counted from each unit's own start (2026-12-15)
+
+The first user's own plan for its place-year report counts weeks from each unit's start, with log
+days out on detection, where `pk_history_build()` counts every site's from the survey's first day.
+With one calendar a unit can have a short week at both ends; from its own start, only at the last.
+The gate's plan leaves this out (mechanism, reported). The Plan review should weigh it: if it is
+wanted, it is another issue beside the days-out matrix, not a change to the default.
+
 ## Errors Encountered
 
 | Error | Resolution |
