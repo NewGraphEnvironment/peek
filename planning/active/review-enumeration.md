@@ -97,3 +97,23 @@ only that a sign turned round whose offset still lies within 4 hours of the long
 seen, which holds by construction (the check flags `> 4`); the grep for "2 to 10", "date line"
 and "likely given" now returns nothing. With the third enumeration's 19 clock times, the
 lines over 120 characters (none) and lintr (0), nothing in these sets sits above its source.
+
+## Closing enumeration, after round 6 (2026-12-15)
+
+Round 6 reviewed the merge of `main` (#79) and the 21 mutation rows, and found two mechanisms:
+a row's `what` saying "let through" where the mutant stops the read with a wrong message, and a
+line `main` added that describes the reading this branch replaces.
+
+- **Every row's description against how the log caught it** (the 21 rows' `done` lines in
+  `20261215_i121_recovery_mutate_clock.txt`, joined to each row's `what` by script): 13 rows
+  caught by failed tests, 8 by errors alone. Of the 8, five say a stop or a refusal (`range-edge`,
+  `dropped`, `untimed`; `unnamed`, and `finite` after round 6's fix); one is round 6's other fix
+  (`partly-named`); and one more says "judged" where judging an `NA` distance stops the read
+  (`wi-check-offset-no-longitude`): reworded. The 13 caught by failures were each read for their
+  `what`: they hold.
+- **Every line `main` added since 7c1ee06 that names #121, a local or camera clock, "read as UTC"
+  or "the clock the table" is on** (`git diff 7c1ee06 origin/main -U0`, the added lines): six
+  hits. Two are `#79`'s archived planning notes (history), one is `#79`'s review note, two are
+  `pk_history_units()`'s help and its Rd ("midnight UTC, the clock the table's times are on",
+  the accepted tradeoff the reviewers were given), and one is records.md's units sentence, round
+  6's finding, reworded.

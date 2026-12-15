@@ -6673,7 +6673,7 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
-    id = "wi-check-offset-no-longitude", what = "a deployment with no longitude judged",
+    id = "wi-check-offset-no-longitude", what = "a deployment with no longitude judged, so its missing distance stops the read",
     file = "R/records-wi-checks.R",
     edits = list(c("judged <- given & !is.na(dep$longitude)", "judged <- given")),
     tests = "pk_records_wi"
