@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.4.0
 
 - [`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md)
   makes a detection history’s rows units larger than a deployment: a
