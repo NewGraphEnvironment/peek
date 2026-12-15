@@ -1,0 +1,441 @@
+recovery_mutate
+started 2026-12-15T15:33:11Z 
+commit 62e5cef9f58a4f98be183151b6fe168f3ad5849f 
+ 80 mutations
+ 8 workers side by side, of 16 cores
+
+no mutation: 81 tests, 0 failed, 0 errors, 0 skipped  (2026-12-15T15:33:25Z)
+
+done 1 of 80: history-array-visit NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:33:29Z, 4 s)
+done 2 of 80: history-array-no-replicate NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:29Z, 4 s)
+done 3 of 80: history-array-order NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:33:29Z, 4 s)
+done 4 of 80: history-array-rows NOTICED, 11 failed, 0 errors of 21  (2026-12-15T15:33:29Z, 4 s)
+done 5 of 80: history-array-empty NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:29Z, 4 s)
+done 6 of 80: hist-count-max NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:33:33Z, 4 s)
+done 7 of 80: hist-count-no-count NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:33:33Z, 4 s)
+done 8 of 80: hist-count-not-whole NOTICED, 1 failed, 1 errors of 21  (2026-12-15T15:33:33Z, 4 s)
+done 9 of 80: hist-count-sum-past-integers NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:33Z, 4 s)
+done 10 of 80: hist-count-zero NOTICED, 2 failed, 1 errors of 21  (2026-12-15T15:33:33Z, 4 s)
+done 11 of 80: hist-count-any-visit NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:33:37Z, 4 s)
+done 12 of 80: history-unchecked NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:37Z, 4 s)
+done 13 of 80: history-visit-any NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:33:37Z, 4 s)
+done 14 of 80: history-visit-endless NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:37Z, 4 s)
+done 15 of 80: history-zero-row-ignored NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:37Z, 4 s)
+done 16 of 80: records-readers-missing NOTICED, 5 failed, 0 errors of 30  (2026-12-15T15:33:39Z, 14 s)
+done 17 of 80: records-steps-missing NOTICED, 5 failed, 0 errors of 30  (2026-12-15T15:33:39Z, 14 s)
+done 18 of 80: records-steps-units-missing NOTICED, 5 failed, 0 errors of 30  (2026-12-15T15:33:39Z, 14 s)
+done 19 of 80: history-own-row-ignored NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:41Z, 4 s)
+done 20 of 80: history-unknown-over-detected NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:41Z, 4 s)
+done 21 of 80: history-latest-start NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:41Z, 4 s)
+done 22 of 80: history-visit-strings NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:33:41Z, 4 s)
+done 23 of 80: history-visit-unrounded NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:41Z, 4 s)
+done 24 of 80: history-visit-string NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:33:43Z, 4 s)
+done 25 of 80: history-visit-fraction NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:33:43Z, 4 s)
+done 26 of 80: history-untimed-first NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:43Z, 4 s)
+done 27 of 80: history-replicate-start NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:33:45Z, 4 s)
+done 28 of 80: history-row-visit-label NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:45Z, 4 s)
+done 29 of 80: history-row-key NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:45Z, 4 s)
+done 30 of 80: history-empty-type NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:45Z, 4 s)
+done 31 of 80: history-surveys NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:45Z, 4 s)
+done 32 of 80: history-silent-taxon NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:33:47Z, 4 s)
+done 33 of 80: history-any-taxon NOTICED, 10 failed, 0 errors of 21  (2026-12-15T15:33:47Z, 4 s)
+done 34 of 80: history-unknown-zero NOTICED, 6 failed, 0 errors of 21  (2026-12-15T15:33:47Z, 4 s)
+done 35 of 80: history-silence-zero NOTICED, 5 failed, 0 errors of 21  (2026-12-15T15:33:49Z, 4 s)
+done 36 of 80: history-no-unit-zero NOTICED, 36 failed, 0 errors of 21  (2026-12-15T15:33:49Z, 4 s)
+done 37 of 80: history-cell-unknown-zero NOTICED, 9 failed, 0 errors of 21  (2026-12-15T15:33:49Z, 4 s)
+done 38 of 80: history-cell-unknown-first NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:49Z, 4 s)
+done 39 of 80: history-no-replicate NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:49Z, 4 s)
+done 40 of 80: history-text-order NOTICED, 9 failed, 0 errors of 21  (2026-12-15T15:33:51Z, 4 s)
+done 41 of 80: history-label-order NOTICED, 3 failed, 0 errors of 21  (2026-12-15T15:33:51Z, 4 s)
+done 42 of 80: history-row-order NOTICED, 15 failed, 0 errors of 21  (2026-12-15T15:33:51Z, 4 s)
+done 43 of 80: history-undated NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:33:53Z, 4 s)
+done 44 of 80: history-origin NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:33:53Z, 4 s)
+done 45 of 80: history-boundary NOTICED, 27 failed, 1 errors of 21  (2026-12-15T15:33:53Z, 4 s)
+done 46 of 80: history-untimed NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:53Z, 4 s)
+done 47 of 80: history-end-instant NOTICED, 4 failed, 0 errors of 21  (2026-12-15T15:33:53Z, 4 s)
+done 48 of 80: share-range NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:33:55Z, 4 s)
+done 49 of 80: share-with-visit NOTICED, 1 failed, 1 errors of 21  (2026-12-15T15:33:55Z, 4 s)
+done 50 of 80: share-overlap-summed NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:55Z, 4 s)
+done 51 of 80: units-one-of NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:33:55Z, 2 s)
+done 52 of 80: units-place-taken NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 2 s)
+done 53 of 80: units-by-absent NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:33:57Z, 2 s)
+done 54 of 80: units-by-list NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 2 s)
+done 55 of 80: share-before-carried NOTICED, 3 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 4 s)
+done 56 of 80: share-end-instant NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 4 s)
+done 57 of 80: share-at-bar NOTICED, 4 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 4 s)
+done 58 of 80: share-detections-kept NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 4 s)
+done 59 of 80: units-by-digits NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 2 s)
+done 60 of 80: units-by-na NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+done 61 of 80: units-by-two NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+done 62 of 80: units-label-clash NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+done 63 of 80: units-cuts-form NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+done 64 of 80: units-cuts-day NOTICED, 1 failed, 1 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+done 65 of 80: units-cuts-repeat NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+done 66 of 80: units-cuts-unsorted NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+done 67 of 80: units-cuts-no-start NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+done 68 of 80: units-cuts-end-on-cut NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+done 69 of 80: units-cuts-detection-earlier NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+done 70 of 80: units-cuts-end-clamp NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+done 71 of 80: units-cuts-untimed NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+done 72 of 80: units-cuts-spread-recycled NOTICED, 0 failed, 2 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+done 73 of 80: units-cuts-empty-piece NOTICED, 21 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+done 74 of 80: units-cuts-event-carried NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+done 75 of 80: units-cuts-all-agree NOTICED, 1 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+done 76 of 80: units-cuts-effort-everywhere NOTICED, 0 failed, 1 errors of 21  (2026-12-15T15:34:03Z, 2 s)
+done 77 of 80: units-cuts-effort-unshared NOTICED, 2 failed, 0 errors of 21  (2026-12-15T15:34:03Z, 2 s)
+done 78 of 80: units-cuts-piece-times NOTICED, 5 failed, 0 errors of 21  (2026-12-15T15:34:03Z, 2 s)
+done 79 of 80: units-cuts-unchecked NOTICED, 3 failed, 0 errors of 21  (2026-12-15T15:34:03Z, 2 s)
+done 80 of 80: rec-meaning NOTICED, 1 failed, 0 errors of 9  (2026-12-15T15:34:03Z, 2 s)
+
+history-array-visit    NOTICED   replicates kept apart whatever a visit is
+   tests: pk_history_build; 2 failed, 0 errors of 21  (2026-12-15T15:33:29Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-array-no-replicate NOTICED   replicates kept apart where units have none
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:29Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-array-order    NOTICED   the array's replicates ordered as text, so 10 comes before 2
+   tests: pk_history_build; 2 failed, 0 errors of 21  (2026-12-15T15:33:29Z, 4 s)
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+history-array-rows     NOTICED   the array filled by visit within a site
+   tests: pk_history_build; 11 failed, 0 errors of 21  (2026-12-15T15:33:29Z, 4 s)
+      red: test-pk_history_build.R: with the replicates kept apart, a survey written out as records is built back cell for cell
+      red: test-pk_history_build.R: with the replicates kept apart, the array is the one the multi-scale fit takes
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+history-array-empty    NOTICED   a table with no rows giving a matrix where an array was asked for
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:29Z, 4 s)
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+hist-count-max         NOTICED   a pass's rows of the taxon not summed
+   tests: pk_history_build; 2 failed, 0 errors of 21  (2026-12-15T15:33:33Z, 4 s)
+      red: test-pk_history_build.R: with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown
+      red: test-pk_history_build.R: counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count
+hist-count-no-count    NOTICED   a detected row with no count let through
+   tests: pk_history_build; 0 failed, 1 errors of 21  (2026-12-15T15:33:33Z, 4 s)
+      red: test-pk_history_build.R: counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count
+hist-count-not-whole   NOTICED   a count that is not a whole number rounded, not refused
+   tests: pk_history_build; 1 failed, 1 errors of 21  (2026-12-15T15:33:33Z, 4 s)
+      red: test-pk_history_build.R: counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count
+hist-count-sum-past-integers NOTICED   a pass's rows summed past the integer range let through
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:33Z, 4 s)
+      red: test-pk_history_build.R: counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count
+hist-count-zero        NOTICED   a pass that caught none read as unknown
+   tests: pk_history_build; 2 failed, 1 errors of 21  (2026-12-15T15:33:33Z, 4 s)
+      red: test-pk_history_build.R: with count = TRUE, a removal survey written out as records is built back catch for catch
+      red: test-pk_history_build.R: with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown
+hist-count-any-visit   NOTICED   counts given for a visit that is not the replicate
+   tests: pk_history_build; 2 failed, 0 errors of 21  (2026-12-15T15:33:37Z, 4 s)
+      red: test-pk_history_build.R: counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count
+rec-meaning            NOTICED   a column's meaning changed in the code and not in research/records.md
+   tests: pk_records_check; 1 failed, 0 errors of 9  (2026-12-15T15:34:03Z, 2 s)
+      red: test-pk_records_check.R: the columns in research/records.md are the ones the check reads
+history-unchecked      NOTICED   a history built from a table that was not checked
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:37Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-visit-any      NOTICED   a visit of zero days accepted
+   tests: pk_history_build; 0 failed, 1 errors of 21  (2026-12-15T15:33:37Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-visit-endless  NOTICED   a visit of endless days accepted
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:37Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-zero-row-ignored NOTICED   a row saying not detected outranked by a unit that cannot say
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:37Z, 4 s)
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+history-own-row-ignored NOTICED   with visits of days, a unit's own row for the taxon ignored
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:41Z, 4 s)
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+history-unknown-over-detected NOTICED   a unit that detected the taxon read as unknown
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:41Z, 4 s)
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+history-latest-start   NOTICED   a visit placed by the latest start any site gives it
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:41Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+history-visit-strings  NOTICED   two strings accepted as a visit
+   tests: pk_history_build; 0 failed, 1 errors of 21  (2026-12-15T15:33:41Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-visit-unrounded NOTICED   periods cut with a number of days that is only nearly whole
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:41Z, 4 s)
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+history-visit-string   NOTICED   any string accepted as a visit, and read as replicates
+   tests: pk_history_build; 0 failed, 1 errors of 21  (2026-12-15T15:33:43Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-visit-fraction NOTICED   a visit of part of a day accepted
+   tests: pk_history_build; 0 failed, 1 errors of 21  (2026-12-15T15:33:43Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-untimed-first  NOTICED   a detection with no time placed in the first period of the survey
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:43Z, 4 s)
+      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
+history-replicate-start NOTICED   replicates ordered by when they began, not by their label
+   tests: pk_history_build; 2 failed, 0 errors of 21  (2026-12-15T15:33:45Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown
+history-row-visit-label NOTICED   a site's visits ordered by their names, not by when they were made
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:45Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+history-row-key        NOTICED   rows keyed by their printed name, so two can join
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:45Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+history-empty-type     NOTICED   an empty history that is not integer
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:45Z, 4 s)
+      red: test-pk_history_build.R: a history holds only 0, 1 and NA, and a table with no rows gives an empty one
+history-surveys        NOTICED   two surveys built into one history
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:45Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-silent-taxon   NOTICED   a taxon the table never names built without a word
+   tests: pk_history_build; 2 failed, 0 errors of 21  (2026-12-15T15:33:47Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: a taxon the table never names gives a warning and a history with no detection
+history-any-taxon      NOTICED   another taxon's detections counted
+   tests: pk_history_build; 10 failed, 0 errors of 21  (2026-12-15T15:33:47Z, 4 s)
+      red: test-pk_history_build.R: a history written out as records is built back cell for cell
+      red: test-pk_history_build.R: the history built is the one the fit takes, and gives the same estimates
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+      red: test-pk_history_build.R: a taxon the table never names gives a warning and a history with no detection
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+      red: test-pk_history_build.R: with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown
+history-unknown-zero   NOTICED   a taxon a unit could not assess read as not detected
+   tests: pk_history_build; 6 failed, 0 errors of 21  (2026-12-15T15:33:47Z, 4 s)
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+      red: test-pk_history_build.R: with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown
+history-silence-zero   NOTICED   a unit that cannot say read as nothing detected
+   tests: pk_history_build; 5 failed, 0 errors of 21  (2026-12-15T15:33:49Z, 4 s)
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+history-no-unit-zero   NOTICED   a visit not made read as nothing detected
+   tests: pk_history_build; 36 failed, 0 errors of 21  (2026-12-15T15:33:49Z, 4 s)
+      red: test-pk_history_build.R: a history written out as records is built back cell for cell
+      red: test-pk_history_build.R: the history built is the one the fit takes, and gives the same estimates
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: a detection is placed by its time, on any machine, and one at a unit's end stays in it
+      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
+      red: test-pk_history_build.R: a taxon the table never names gives a warning and a history with no detection
+      red: test-pk_history_build.R: with the replicates kept apart, a survey written out as records is built back cell for cell
+      red: test-pk_history_build.R: with the replicates kept apart, the array is the one the multi-scale fit takes
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+history-cell-unknown-zero NOTICED   a cell with an unknown unit and no detection read as 0
+   tests: pk_history_build; 9 failed, 0 errors of 21  (2026-12-15T15:33:49Z, 4 s)
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+history-cell-unknown-first NOTICED   a cell with a detection and an unknown unit read as NA
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:49Z, 4 s)
+      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
+history-no-replicate   NOTICED   replicates as columns where units have none
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:49Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-text-order     NOTICED   columns ordered as text, so 10 comes before 2
+   tests: pk_history_build; 9 failed, 0 errors of 21  (2026-12-15T15:33:51Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: with the replicates kept apart, a survey written out as records is built back cell for cell
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+      red: test-pk_history_build.R: with count = TRUE, a removal survey written out as records is built back catch for catch
+history-label-order    NOTICED   columns ordered by label and not by when they began
+   tests: pk_history_build; 3 failed, 0 errors of 21  (2026-12-15T15:33:51Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+history-row-order      NOTICED   rows in the order the table came in
+   tests: pk_history_build; 15 failed, 0 errors of 21  (2026-12-15T15:33:51Z, 4 s)
+      red: test-pk_history_build.R: a history written out as records is built back cell for cell
+      red: test-pk_history_build.R: the history built is the one the fit takes, and gives the same estimates
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: rows are the sites in text order, whatever order the table is in
+      red: test-pk_history_build.R: with the replicates kept apart, a survey written out as records is built back cell for cell
+      red: test-pk_history_build.R: with the replicates kept apart, the array is the one the multi-scale fit takes
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+history-undated        NOTICED   visits of days attempted on units with no dates
+   tests: pk_history_build; 0 failed, 1 errors of 21  (2026-12-15T15:33:53Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-origin         NOTICED   periods counted from the first unit's start, not from midnight
+   tests: pk_history_build; 2 failed, 0 errors of 21  (2026-12-15T15:33:53Z, 4 s)
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+history-boundary       NOTICED   a unit that ended as a period began counted in it
+   tests: pk_history_build; 27 failed, 1 errors of 21  (2026-12-15T15:33:53Z, 4 s)
+      red: test-pk_history_build.R: a history written out as records is built back cell for cell
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: a detection is placed by its time, on any machine, and one at a unit's end stays in it
+      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+history-untimed        NOTICED   a detection with no time placed in its unit's first period
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:53Z, 4 s)
+      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
+history-end-instant    NOTICED   a detection on the instant its unit ended lost
+   tests: pk_history_build; 4 failed, 0 errors of 21  (2026-12-15T15:33:53Z, 4 s)
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: a detection is placed by its time, on any machine, and one at a unit's end stays in it
+records-readers-missing NOTICED   a reader in no list of files outside the recovery sources
+   tests: recovery-bundle; 5 failed, 0 errors of 30  (2026-12-15T15:33:39Z, 14 s)
+      red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the multiscale bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the removal bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the overlap bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the richness bundle was built from the code as it is now
+records-steps-missing  NOTICED   a later step after the read in no list of files outside the recovery sources
+   tests: recovery-bundle; 5 failed, 0 errors of 30  (2026-12-15T15:33:39Z, 14 s)
+      red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the multiscale bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the removal bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the overlap bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the richness bundle was built from the code as it is now
+records-steps-units-missing NOTICED   the step that makes units in no list of files outside the recovery sources
+   tests: recovery-bundle; 5 failed, 0 errors of 30  (2026-12-15T15:33:39Z, 14 s)
+      red: test-recovery-bundle.R: the occupancy bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the multiscale bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the removal bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the overlap bundle was built from the code as it is now
+      red: test-recovery-bundle.R: the richness bundle was built from the code as it is now
+units-one-of           NOTICED   both `by` and `cuts`, or neither, let through
+   tests: pk_history_units; 0 failed, 1 errors of 21  (2026-12-15T15:33:55Z, 2 s)
+      red: test-pk_history_units.R: exactly one of `by` and `cuts`, and no column it would add
+units-place-taken      NOTICED   a table that already has `place` or `period` let through
+   tests: pk_history_units; 2 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 2 s)
+      red: test-pk_history_units.R: exactly one of `by` and `cuts`, and no column it would add
+units-by-absent        NOTICED   a `by` column the table lacks let through
+   tests: pk_history_units; 0 failed, 1 errors of 21  (2026-12-15T15:33:57Z, 2 s)
+      red: test-pk_history_units.R: `by` refuses an absent column, a missing value, a unit with two values and two units with one name
+units-by-list          NOTICED   a `by` column of lists let through
+   tests: pk_history_units; 1 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 2 s)
+      red: test-pk_history_units.R: `by` refuses an absent column, a missing value, a unit with two values and two units with one name
+units-by-digits        NOTICED   a number in `by` written as R prints it, 1e+05
+   tests: pk_history_units; 1 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 2 s)
+      red: test-pk_history_units.R: `by` reads a number as its digits, and a factor as its labels
+units-by-na            NOTICED   a row with no `by` value let through
+   tests: pk_history_units; 1 failed, 0 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+      red: test-pk_history_units.R: `by` refuses an absent column, a missing value, a unit with two values and two units with one name
+units-by-two           NOTICED   a survey unit with two `by` values let through
+   tests: pk_history_units; 1 failed, 0 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+      red: test-pk_history_units.R: `by` refuses an absent column, a missing value, a unit with two values and two units with one name
+units-label-clash      NOTICED   two places and values with one unit name let through
+   tests: pk_history_units; 1 failed, 0 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+      red: test-pk_history_units.R: `by` refuses an absent column, a missing value, a unit with two values and two units with one name
+units-cuts-form        NOTICED   a cut not written MM-DD let through
+   tests: pk_history_units; 2 failed, 0 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+      red: test-pk_history_units.R: the cuts are refused unless each is a day of every year, given once
+units-cuts-day         NOTICED   a cut on a day not in every year let through
+   tests: pk_history_units; 1 failed, 1 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+      red: test-pk_history_units.R: the cuts are refused unless each is a day of every year, given once
+units-cuts-repeat      NOTICED   a cut given twice let through
+   tests: pk_history_units; 0 failed, 1 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+      red: test-pk_history_units.R: the cuts are refused unless each is a day of every year, given once
+units-cuts-unsorted    NOTICED   the cut instants left in the order the cuts were given
+   tests: pk_history_units; 0 failed, 1 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+      red: test-pk_history_units.R: cuts sort, and a deployment that starts on a cut is in the period that cut begins
+units-cuts-no-start    NOTICED   a survey unit with no `start` let through to the cuts
+   tests: pk_history_units; 0 failed, 1 errors of 21  (2026-12-15T15:33:59Z, 2 s)
+      red: test-pk_history_units.R: cuts refuse a unit with no `start`
+units-cuts-end-on-cut  NOTICED   a deployment that ends on a cut given a piece of no length there
+   tests: pk_history_units; 2 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+      red: test-pk_history_units.R: a detection on a cut goes to the later unit, and one on the unit's end stays in its last
+units-cuts-detection-earlier NOTICED   a detection on a cut put in the earlier piece
+   tests: pk_history_units; 2 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+      red: test-pk_history_units.R: a detection on a cut goes to the later unit, and one on the unit's end stays in its last
+units-cuts-end-clamp   NOTICED   a detection on a deployment's end put past its last piece
+   tests: pk_history_units; 2 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+      red: test-pk_history_units.R: a detection on a cut goes to the later unit, and one on the unit's end stays in its last
+units-cuts-untimed     NOTICED   a detection with no time in a deployment the cuts divide spread over its pieces
+   tests: pk_history_units; 1 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+      red: test-pk_history_units.R: a detection with no time is kept in a unit the cuts do not reach, and refused in one they do
+units-cuts-spread-recycled NOTICED   rows spread over the pieces given the first piece of another deployment
+   tests: pk_history_units; 0 failed, 2 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+      red: test-pk_history_units.R: rows spread over the pieces of deployments that begin in different periods each reach their own
+      red: test-pk_history_units.R: a deployment no cut divides keeps its effort as it was, one of no length included
+units-cuts-empty-piece NOTICED   a piece left with no row left out, so read as not surveyed
+   tests: pk_history_units; 21 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+      red: test-pk_history_units.R: a deployment across two cuts becomes three units, and its effort is shared by time
+      red: test-pk_history_units.R: a unit the cuts leave with no row is surveyed, not missing, and keeps what its deployment shared
+      red: test-pk_history_units.R: two cameras at one place in one period are two visits of one unit
+      red: test-pk_history_units.R: the units go through the later steps, and a cut changes no day out
+      red: test-pk_history_units.R: cuts keep the units of several surveys and sites apart, whatever the order of the rows
+      red: test-pk_history_units.R: a made row never takes a detection's event
+units-cuts-event-carried NOTICED   a detection's event carried onto a made row
+   tests: pk_history_units; 1 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+      red: test-pk_history_units.R: a made row never takes a detection's event
+units-cuts-all-agree   NOTICED   a column the deployment's rows differ on carried onto a made row
+   tests: pk_history_units; 1 failed, 0 errors of 21  (2026-12-15T15:34:01Z, 2 s)
+      red: test-pk_history_units.R: a unit the cuts leave with no row is surveyed, not missing, and keeps what its deployment shared
+units-cuts-effort-everywhere NOTICED   effort rescaled on a deployment no cut divides
+   tests: pk_history_units; 0 failed, 1 errors of 21  (2026-12-15T15:34:03Z, 2 s)
+      red: test-pk_history_units.R: a deployment no cut divides keeps its effort as it was, one of no length included
+units-cuts-effort-unshared NOTICED   a cut deployment's effort given whole to each piece
+   tests: pk_history_units; 2 failed, 0 errors of 21  (2026-12-15T15:34:03Z, 2 s)
+      red: test-pk_history_units.R: a deployment across two cuts becomes three units, and its effort is shared by time
+units-cuts-piece-times NOTICED   a piece keeping its deployment's start and end
+   tests: pk_history_units; 5 failed, 0 errors of 21  (2026-12-15T15:34:03Z, 2 s)
+      red: test-pk_history_units.R: a deployment across one cut becomes two units, named by the day each period began
+      red: test-pk_history_units.R: a deployment across two cuts becomes three units, and its effort is shared by time
+      red: test-pk_history_units.R: the units go through the later steps, and a cut changes no day out
+units-cuts-unchecked   NOTICED   the cut table returned without the check's order
+   tests: pk_history_units; 3 failed, 0 errors of 21  (2026-12-15T15:34:03Z, 2 s)
+      red: test-pk_history_units.R: cuts keep the units of several surveys and sites apart, whatever the order of the rows
+      red: test-pk_history_units.R: rows spread over the pieces of deployments that begin in different periods each reach their own
+      red: test-pk_history_units.R: a deployment no cut divides keeps its effort as it was, one of no length included
+share-range            NOTICED   a `min_share` outside 0 to 1 let through
+   tests: pk_history_build; 2 failed, 0 errors of 21  (2026-12-15T15:33:55Z, 4 s)
+      red: test-pk_history_build.R: min_share is a share from 0 to 1, and only for visits of a number of days
+share-with-visit       NOTICED   a `min_share` with visits that are not days let through
+   tests: pk_history_build; 1 failed, 1 errors of 21  (2026-12-15T15:33:55Z, 4 s)
+      red: test-pk_history_build.R: min_share is a share from 0 to 1, and only for visits of a number of days
+share-overlap-summed   NOTICED   cameras out together counted twice
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:55Z, 4 s)
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+share-before-carried   NOTICED   the reach of one cell's units carried into the next
+   tests: pk_history_build; 3 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 4 s)
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+share-end-instant      NOTICED   an end counted as an instant, so a day ending 23:59:59 is short a second
+   tests: pk_history_build; 2 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 4 s)
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+share-at-bar           NOTICED   a visit exactly at the share left out
+   tests: pk_history_build; 4 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 4 s)
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+share-detections-kept  NOTICED   a short visit that detected kept, so detection reads high
+   tests: pk_history_build; 1 failed, 0 errors of 21  (2026-12-15T15:33:57Z, 4 s)
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+
+80 of 80 mutations noticed
+
+43 of 81 tests turned red under at least one mutation; 38 under none:
+   test-pk_history_build.R: min_share 0 builds the history as it was built before
+   test-pk_history_units.R: `by` names each unit by its site and the column's value, and changes nothing else
+   test-pk_history_units.R: a row that is not a detection reaches every unit a deployment is cut into
+   test-pk_history_units.R: an empty table comes back empty, with the columns it would add
+   test-pk_history_units.R: an end at 23:59:59 the day before a cut makes no extra unit
+   test-pk_records_check.R: a column of the wrong type is refused, and every one is named
+   test-pk_records_check.R: a sound table comes back typed, its columns first and in order
+   test-pk_records_check.R: a table with no rows is a table
+   test-pk_records_check.R: a tibble-like data frame comes back a plain data frame
+   test-pk_records_check.R: each defect alone is refused with its own sentence
+   test-pk_records_check.R: every problem is listed in one error
+   test-pk_records_check.R: what is not a data frame, or lacks a column, is refused by name
+   test-pk_records_check.R: what the table allows is not refused
+   test-recovery-bundle.R: the code digest moves with the code and with nothing else
+   test-recovery-bundle.R: the floor in the samples bundle is the rule's answer on its grid, and the package's floor is that answer
+   test-recovery-bundle.R: the form and the range in the samples bundle are their rules' answers, and the package's rule is them
+   test-recovery-bundle.R: the interval bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the interval bundle's choice is of its own table, and the package's interval is that choice
+   test-recovery-bundle.R: the multiscale bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the multiscale bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the occupancy bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the occupancy bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the overlap bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the overlap bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the range bundle was built from the richness estimate and its script as they are now
+   test-recovery-bundle.R: the range bundle's choice is of its own rows, and the package's rule is that choice
+   test-recovery-bundle.R: the removal bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the removal bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the removal goodness-of-fit bundle was built from the model and its script as they are now
+   test-recovery-bundle.R: the removal goodness-of-fit bundle's choice is of its own rows, and the package's statistic is it
+   test-recovery-bundle.R: the richness bundle says where it came from, and every standard design in it meets the bar
+   test-recovery-bundle.R: the richness bundle was built from the designs, the fit and the checks as they are now
+   test-recovery-bundle.R: the samples bundle was built from the multi-scale fit and its script as they are now
+   test-recovery-bundle.R: the samples bundle's rule and bar are the package's, and its margins and verdicts are of its numbers
+   test-recovery-bundle.R: the shared-water bundle was built from the multi-scale fit and its script as they are now
+   test-recovery-bundle.R: the shared-water bundle's kinds are its facts', and its margins and verdicts are of its numbers
+   test-recovery-bundle.R: the smoothing bundle was built from the overlap estimator and its script as they are now
+   test-recovery-bundle.R: the smoothing bundle's choice is of its own rows, and the package's smoothing and floor are that choice
+finished 2026-12-15T15:34:04Z

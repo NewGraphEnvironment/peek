@@ -79,3 +79,17 @@ wanted, it is another issue beside the days-out matrix, not a change to the defa
 |-------|------------|
 | The log-days covariate was refused on the place-year survey: log of 0 days is not finite | The two zero-length deployments; not refitted. The days-out matrix's issue has to say what such a visit is |
 | `pk_history_units()` example: a cut piece with `end` before `start` | Rows spread over every piece took their first piece from a vector recycled, not repeated; the hand tests had one deployment's rows spread each, so recycling read right. A test with deployments that begin in different periods reaches it |
+
+## Mutation rows, 2026-12-15
+
+80 rows run by id at 62e5cef (log `data-raw/logs/recovery_run/20261215_i79_recovery_mutate_rows.txt`):
+every row whose file is `R/pk_history_build.R`, `R/records-columns.R` or `R/pk_history_units.R`,
+33 new or repaired and 47 older, all noticed. Before the rows were written, a check of every row's
+source over the tree found the two the plan review predicted moved (`history-own-row-ignored`,
+`records-steps-missing`) and no other. Two checks of `cuts` were removed while writing the rows,
+since R refuses what they caught: `$` does not match before a trailing newline, and `as.Date()`
+gives `NA` for 31 April.
+
+Filed from this branch: #122 (days out per visit, for a detection covariate) and #123 (periods
+from each unit's own start), both on the umbrella's track. #59's body already holds what a unit
+is (its decision 7, from this issue's gate).

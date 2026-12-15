@@ -123,12 +123,12 @@ Mechanism, decided here (reported, not asked):
 
 ## Phase 5: Guards, review, close
 
-- [ ] Mutation rows in `data-raw/recovery_mutate.R` for each rule above, and the row
+- [x] Mutation rows in `data-raw/recovery_mutate.R` for each rule above, and the row
       `records-steps-missing` updated for the longer list, with one more that drops only
       `R/pk_history_units.R`; run by id every row whose file is `R/pk_history_build.R`,
       `R/records-columns.R` or `R/pk_history_units.R`, not only the new ones (review B1)
 - [ ] `/code-check branch`, then merge `main`, then the whole suite under R 4.5.2
-- [ ] File the days-out matrix issue, and one for weeks counted from each unit's own start (review
+- [x] File the days-out matrix issue, and one for weeks counted from each unit's own start (review
       A1), attach both to the umbrella's track; #59's body gets the
       answer to "what a unit is"
 - [ ] `python3 data-raw/public_scan.py --only tree`, `/planning-archive`, `/gh-pr-push`
