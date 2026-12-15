@@ -68,9 +68,10 @@ Mechanism, decided here (reported, not asked):
 - **Two new checks in the `time` group.** `time_utc_offset`: the offset given, `found` where none
   was (`info` where one was). `time_offset_longitude`: deployments whose offset is more than 4
   hours from longitude / 15, round the clock, `found` where any; `info` where no offset was
-  given; a deployment with no longitude is not judged. A sign turned round is
-  min(2|o|, 24 - 2|o|) hours from the sun, so it is caught from about 2 to 10 hours and missed
-  nearer UTC or nearer the date line (plan review). An offset of 0 far from Greenwich is
+  given; a deployment with no longitude is not judged. A sign turned round whose offset still
+  lies within 4 hours of the longitude's is not seen; where it is seen depends on how far the
+  right offset sits from its place's sun (round 5, 2026-12-15, after three rewordings of a
+  reach in hours were each found short). An offset of 0 far from Greenwich is
   `found`, as intended.
 - **Names:** a vector is named in full or refused; a named vector of one is one deployment.
 - **Days stay UTC days in histories and effort.** The help and the article say so, with the 13 and

@@ -301,9 +301,9 @@ sun, where with the offset it is 01:05. Settled at #121's gate (owner, 2026-12-1
   longitude / 15, round the clock. Across the 312 places of `zone1970.tab`, each zone's offset on
   15 January and 15 July 2026 lies at most 3.03 hours from its place's longitude / 15
   (America/Nome; then America/Inuvik 2.91, America/Adak 2.78), so 4 leaves an hour for places
-  farther from their zone's point than the point is. A sign turned round is min(2|o|, 24 - 2|o|)
-  hours from the right one, so it is seen from about 2 to 10 hours from UTC, and may be missed
-  nearer UTC or the date line.
+  farther from their zone's point than the point is. A sign turned round whose offset still lies
+  within 4 hours of the longitude's is not seen: where it is seen depends on how far the right
+  offset sits from its place's sun, not on the offset alone.
 - **Days stay UTC days** in `pk_history_build()` and `pk_effort_tally()`: with the offset, a
   deployment that ended at the last second of a date on its clock ends six hours into the next
   UTC day, and the example's weekly deer history spans 14 weeks, where the cameras' clock gives

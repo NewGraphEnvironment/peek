@@ -84,10 +84,9 @@
 #' the reader has not seen before, no `utc_offset` given (`time_utc_offset`), and a deployment
 #' whose offset is more than 4 hours from its longitude's, one hour for each 15 degrees, round
 #' the clock (`time_offset_longitude`): no clock in the time zone database is set more than about
-#' 3 hours from its place's, so such an offset is likely given with its sign turned round, or a
-#' clock set to UTC far from Greenwich, which it also flags. It sees a sign turned round from
-#' about 2 to 10 hours from UTC, and may miss one nearer UTC or nearer the date line, where the
-#' sign turned round lands within 4 hours of the right one. Whether a named
+#' 3 hours from its place's, so such an offset may be given with its sign turned round, or be a
+#' clock set to UTC far from Greenwich, which it also flags. A sign turned round whose offset
+#' still lies within 4 hours of the longitude's is not seen. Whether a named
 #' place lies inside its country or a protected area is not checked: that needs a boundary
 #' file.
 #'

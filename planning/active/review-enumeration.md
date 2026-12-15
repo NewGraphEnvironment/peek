@@ -62,3 +62,38 @@ an offset and without.
 - **Missed here, found by round 4:** 19:06 and 01:06 (records.md) are 19:05:52 and 01:05:52,
   19:05 and 01:05 as a clock reads, as the article prints; carried from the issue's "19.1
   hours". And this pass's help fix joined two lines into one of 158 characters.
+
+## Third enumeration, mechanical, after round 4 (2026-12-15)
+
+Round 4's findings were each made by hand (a time rounded, a line joined by an edit), so this pass
+is taken by script, not read:
+
+- **Every clock time the diff writes** in `R/`, the two test files, `NEWS.md`,
+  `research/records.md` and the article (`git diff -U0 7c1ee06...HEAD`, the added lines,
+  `[0-9]{2}:[0-9]{2}(:[0-9]{2})?`): 19 distinct times. Each is asserted by a test or a
+  `stopifnot()` (00:41:53, 06:41:53, 05:59:59, 09:15, 16:00, 14:00:00 and the times tests'
+  fixtures), is a fixture's own text (00:00:00, 23:59:59, 10:00, 15:00), or matches a value run
+  from the example bundle: 19:05 (19:05:52), 01:05 (01:05:52), 06:00 (an end at midnight moved by
+  six hours). None is off.
+- **Lines over 120 characters** in the changed `R/` and test files (`awk 'length > 120'`): none.
+- **lintr** on the seven changed `R/` and test files, against a scratch install of the branch:
+  0 lints.
+
+## Closing enumeration, after round 5 (2026-12-15)
+
+Round 5 found a copy of the sign check's reach (the code comment's "2 to 10 hours only") that
+the second enumeration's softening missed, and showed by running the check over `zone1970.tab`
+(624 place-dates) that no reach in hours alone holds: it flags a sign turned round outside 2 to
+10 hours (Nuuk, Adelaide, Broken Hill) and misses one inside (Nome, Adak at -9). The claim had
+been found short three times (the plan review, the second enumeration, round 5), so it is cut,
+not reworded.
+
+**The set, by construction:** every copy of the claim, found by `grep -rn "2 to 10\|date line\|
+sign turned round\|likely given"` over `R/`, `research/records.md`, `NEWS.md`, the vignettes,
+the wi tests and `task_plan.md`: the help (`R/pk_records_wi.R`), the check's comment
+(`R/records-wi-checks.R`), `research/records.md`, `task_plan.md`'s mechanism, and a test
+comment (11.6 hours at +6 for 84° W, which holds: 6 + 5.6). After the cut the first four say
+only that a sign turned round whose offset still lies within 4 hours of the longitude's is not
+seen, which holds by construction (the check flags `> 4`); the grep for "2 to 10", "date line"
+and "likely given" now returns nothing. With the third enumeration's 19 clock times, the
+lines over 120 characters (none) and lintr (0), nothing in these sets sits above its source.
