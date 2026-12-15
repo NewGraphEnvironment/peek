@@ -221,8 +221,9 @@ wi_parse <- function(x, parse, what) {
   out
 }
 
-# A time written `YYYY-MM-DD HH:MM:SS`, as UTC wall-clock time, the whole field: strptime
-# alone reads a date with text after it.
+# A time written `YYYY-MM-DD HH:MM:SS`, the camera's wall-clock time labelled UTC until
+# `pk_records_wi()` moves it by the offset, the whole field: strptime alone reads a date with
+# text after it.
 wi_time <- function(x, what) {
   wi_parse(x, function(v) {
     # hours to 23: strptime reads 24:00:00 as the next date's midnight

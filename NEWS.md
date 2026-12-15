@@ -1,3 +1,15 @@
+# peek (development version)
+
+* `pk_records_wi()` takes the cameras' offset from UTC, `utc_offset` (hours, negative west: one
+  number, or one for each deployment), and moves the times to UTC as the read's last step. The
+  table gains a column `utc_offset`, `NA` where none was given, a check says so, and another
+  flags an offset more than 4 hours from its longitude's. A script that goes from this reader to
+  `pk_history_times()` now stops until it gives the offset, since a camera's own clock read as
+  UTC was moved by longitude twice; moving the times by hand no longer lifts the stop, so read
+  the bundle again with `utc_offset`. A table bound with `rbind()` to another reader's now needs
+  the column too. Histories and effort still count UTC days
+  ([#125](https://github.com/NewGraphEnvironment/peek/issues/125)).
+
 # peek 0.3.0
 
 * A removal fit's goodness of fit has a second row, `gof_sites`, which compares each site's catch

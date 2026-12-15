@@ -958,3 +958,19 @@ test_that("the example bundle with its cameras' offset gives the deer back near 
   expect_identical(one$time, utc("2021-03-03 06:41:53"))
   expect_identical(wi_check(x, "time_offset_longitude")$verdict, "pass")
 })
+
+test_that("a bundle with no images reads with an offset, its deployments moved", {
+  empty <- function(x) {
+    x$images <- x$images[0, ]
+    x
+  }
+  x0 <- read_wi(empty)
+  x <- read_wi(empty, utc_offset = c(d1 = -6, d2 = 1, d3 = -6, d4 = 0))
+  expect_identical(x$utc_offset, c(-6, 1, -6, 0))
+  expect_identical(x$start, back(x0$start, -x$utc_offset))
+  expect_true(all(is.na(x$time)))
+  expect_identical(pk_records_check(x), wi_plain(x))
+  # d2's 1 hour ahead and d4's clock on UTC are both far from 84 degrees west's 5.6 hours behind
+  expect_identical(wi_check(x, "time_offset_longitude")$n, 2)
+  expect_match(wi_check(x, "time_offset_longitude")$value, "d2, d4")
+})

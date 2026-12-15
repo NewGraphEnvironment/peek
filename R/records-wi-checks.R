@@ -168,7 +168,8 @@ wi_checks <- function(b, rec) {
   # the cameras' offset from UTC (peek#121): given or not, and whether it fits each longitude,
   # where the sun is 1 hour from UTC for each 15 degrees. No clock is set more than about 3
   # hours from its place's sun (the time zone database's places, 2026), so more than 4, round
-  # the clock, is a clock set otherwise or an offset with its sign turned round
+  # the clock, is a clock set otherwise or an offset with its sign turned round. A sign turned
+  # round is min(2|o|, 24 - 2|o|) hours from the right one: seen from about 2 to 10 hours only
   given <- !is.na(dep$utc_offset)
   add("time_utc_offset", "time", "deployments given the cameras' offset from UTC (hours)",
       if (any(given)) paste0(sum(given), " of ", nrow(dep), ": ",

@@ -66,9 +66,13 @@ Mechanism, decided here (reported, not asked):
 - **A table with no `utc_offset` column is taken as UTC**, as now: other readers and hand-made
   tables are unchanged.
 - **Two new checks in the `time` group.** `time_utc_offset`: the offset given, `found` where none
-  was. `time_offset_longitude`: deployments whose offset is more than 4 hours from longitude / 15,
-  round the clock, `found` where any. It catches a wrong sign beyond about 2 hours from UTC, and
-  cannot catch one nearer.
+  was (`info` where one was). `time_offset_longitude`: deployments whose offset is more than 4
+  hours from longitude / 15, round the clock, `found` where any; `info` where no offset was
+  given; a deployment with no longitude is not judged. A sign turned round is
+  min(2|o|, 24 - 2|o|) hours from the sun, so it is caught from about 2 to 10 hours and missed
+  nearer UTC or nearer the date line (plan review). An offset of 0 far from Greenwich is
+  `found`, as intended.
+- **Names:** a vector is named in full or refused; a named vector of one is one deployment.
 - **Days stay UTC days in histories and effort.** The help and the article say so, with the 13 and
   14 weeks above. Counting them on the cameras' clock is an issue of its own, filed in Phase 4.
 - **No logged run is owed.** The files are in `records_readers` and `records_steps`, and no model's
@@ -103,33 +107,41 @@ merges second merges `main` and re-reads the sentences on midnight and the table
 
 ## Phase 3: Documentation
 
-- [ ] Help for `pk_records_wi()`: the argument, a section on the cameras' clock, the new column and
+- [x] File the issue on counting days on the cameras' clock first, and attach it to the
+      umbrella's track (plan review: the docs cite it)
+- [x] Empty input (plan review): a bundle with no images read with an offset; `pk_history_times()`
+      on a table with `utc_offset` and no detection
+- [x] Show each new `stopifnot()` in the article red by hand
+
+- [x] Help for `pk_records_wi()`: the argument, a section on the cameras' clock, the new column and
       checks, what the move does to days; correct "read as UTC"
-- [ ] Help for `pk_history_times()`: what it needs from a reader, and the bundle example run for
+- [x] Help for `pk_history_times()`: what it needs from a reader, and the bundle example run for
       real in place of the commented lines. The lines `research/references.csv` anchors stay
-- [ ] `vignettes/wildlife-insights.Rmd`: a section on which clock the times are on, showing the 00:41
+- [x] `vignettes/wildlife-insights.Rmd`: a section on which clock the times are on, showing the 00:41
       picture and a read with the offset, its numbers held by `stopifnot()`
-- [ ] `research/records.md`: the mapping rows, `utc_offset` beside the columns, the local-time
+- [x] `research/records.md`: the mapping rows, `utc_offset` beside the columns, the local-time
       paragraphs and the header line
-- [ ] `NEWS.md` under a development heading, saying a script that goes from this reader to times of
+- [x] `NEWS.md` under a development heading, saying a script that goes from this reader to times of
       day now stops until it gives the offset; no version change
-- [ ] `devtools::document()`, `pkgdown::check_pkgdown()`, lint against a scratch install
+- [x] `devtools::document()`, `pkgdown::check_pkgdown()`, lint against a scratch install
 
 ## Phase 4: Guards, review, close
 
+- [ ] `/code-check branch`, then merge `main` (plan review: before the rows, CLAUDE.md)
 - [ ] Rows in `data-raw/recovery_mutate.R`: the sign turned round; the move made before the checks;
       offsets matched by order, not name; the `deployments` attribute left unmoved; the mark
-      left out; the times step's stop removed; each refusal; the 4 hours. Run these and every
-      `wi-` and `times-` row by id
-- [ ] `/code-check branch`, then merge `main`, then the whole suite and `R CMD check`
-- [ ] File the issue on counting days on the cameras' clock, and attach it to the umbrella's track
+      left out; the times step's stop removed; each refusal; the 4 hours; a deployment with no
+      longitude judged; the no-offset verdict. Run these and every `wi-` and `times-` row by id,
+      log under `data-raw/logs/recovery_run/`, and check by hand each new test turns red under
+      some row
+- [ ] The whole suite and `R CMD check`
 - [ ] `python3 data-raw/public_scan.py --only tree`, `/planning-archive`, `/gh-pr-push`
       (`Bump: minor`)
 
 ## Critical files
 
 Changed: `R/pk_records_wi.R`, `R/records-wi.R`, `R/records-wi-checks.R`, `R/pk_history_times.R`, their
-two test files, `data-raw/recovery_mutate.R`, `vignettes/wildlife-insights.Rmd`,
+two test files, `tests/testthat/helper-wi.R`, `research/references.csv`, `data-raw/recovery_mutate.R`, `vignettes/wildlife-insights.Rmd`,
 `research/records.md`, `NEWS.md`, `man/`.
 Reused: `wi_abort()`, `wi_deployments_type()`, the `add()` and `seen()` pattern in `wi_checks()`,
 `read_wi()` and `wi_check()` in `tests/testthat/helper-wi.R`, `timed()` and `at()` in the times tests.

@@ -365,3 +365,10 @@ test_that("the example bundle stops without its offset, and with it gives the de
   expect_equal(got, hours(want))
   expect_lt(abs(want - (0 + 41 / 60 + 53 / 3600) - 24 / 60), 1 / 60)
 })
+
+test_that("an empty table, or one with no detection, marked NA, gives an empty list", {
+  x <- rec()
+  x$utc_offset <- NA_real_
+  expect_identical(pk_history_times(x[0, ], at()), setNames(list(), character(0)))
+  expect_identical(pk_history_times(x, at()), setNames(list(), character(0)))
+})

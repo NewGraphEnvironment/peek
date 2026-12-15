@@ -49,3 +49,13 @@ Relates to #55, #25
   in their row names (two rows inserted, then filtered out).
 - **A test's edge was mine.** -1.6 hours is 4.0007 hours from 84.01 degrees west, so the inside
   case is -1.61 and the outside -1.59.
+
+## Phase 3, 2026-12-15
+
+- **Two mutants that were not.** Anchoring one detection to the sun maps it back to its own
+  mean-solar time (the means are its own day's anchors), so `time = "sun"` is no mutant of the
+  article's mean-solar guard: the guard was shown red by adding 0.01 radians instead. And the
+  `found` guard's first mutant tripped the clock guard first; it was shown red by reading the
+  checks of the read with the offset.
+- **An offset of 0 at 84 degrees west is flagged**, as intended: my first empty-input test
+  expected one far deployment and there were two.

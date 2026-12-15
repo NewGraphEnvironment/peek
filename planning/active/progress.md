@@ -70,3 +70,12 @@ mandate; the merge stays with me.
 - Completed: the refusal in `pk_history_times()` before positions are read; tests red (7) then
   green, the issue's case among them (01:05:53 by the mean sun)
 - Next: Phase 3, documentation
+
+## Phase 3, 2026-12-15
+- Plan review landed (`review-plan.md`): no blocker; folded in as the file says, Phase 4 reordered
+- Filed #125 (days on the cameras' clock, `track:detection`, relates to #9)
+- Completed: help of both functions, the bundle example run for real, the article's section
+  "Which clock are the times on?" (its four new guards shown red on altered copies, the
+  as-written copy rendered), records.md, NEWS, the two reference rows' line numbers, empty-input
+  tests; `check_pkgdown()` clean; no lint on the changed files against a scratch install
+- Next: Phase 4
