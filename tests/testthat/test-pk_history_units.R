@@ -48,6 +48,11 @@ test_that("`by` refuses an absent column, a missing value, a unit with two value
   expect_error(pk_history_units(x, by = "event"), "1 row has no `event`")
   x$event <- c(2021, NaN)
   expect_error(pk_history_units(x, by = "event"), "1 row has no `event`")
+  # a blank, as a spreadsheet writes "no round", is no value either; white space too
+  for (blank in c("", " ", "\u00a0")) {
+    x$event <- c("2021", blank)
+    expect_error(pk_history_units(x, by = "event"), "1 row has no `event`", label = deparse(blank))
+  }
   # the two rows of deployment d1 disagree
   y <- rbind(x[1, ], x)
   y$time[1] <- utc("2021-05-04 10:00:00")
@@ -166,6 +171,9 @@ test_that("a unit the cuts leave with no row is surveyed, not missing, and keeps
   # a column the deployment's rows agree on is carried; one that is a row's own is not
   expect_identical(early$camera_id, "C7")
   expect_identical(early$image, NA_character_)
+  # a made row keeps the type of `count`
+  x$count <- c(1L, 2L)
+  expect_type(pk_history_units(x, cuts = seasons)$count, "integer")
   y <- pk_history_build(got, taxon = "deer")
   expect_identical(unname(y[, 1]), c(0L, 1L))
 })

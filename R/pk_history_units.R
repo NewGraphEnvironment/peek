@@ -42,8 +42,9 @@
 #' @param x A data frame of detection records: see [pk_records_check()], which is run first.
 #'   It must not have a column `place`, nor with `cuts` one named `period`.
 #' @param by The name of a column of `x` that names the round each row belongs to, such as
-#'   an event name. Every row needs a value, and the rows of a survey unit one value. A number
-#'   is written with its digits, so `1e5` is `100000`.
+#'   an event name. Every row needs a value, and the rows of a survey unit one value: a value
+#'   that is missing, blank or white space alone is refused. A number is written with its
+#'   digits, so `1e5` is `100000`.
 #' @param cuts The days of the year a period begins, as `"MM-DD"`, such as
 #'   `c("04-01", "10-01")`. A day not in every year (`"02-29"`) is refused, and so is a survey
 #'   unit with no `start`.
@@ -127,8 +128,9 @@ units_by <- function(x, by) {
   } else {
     as.character(v)
   }
-  # format() writes a missing number as the text "NA"
-  value[is.na(v)] <- NA_character_
+  # no value: missing (which format() writes as the text "NA" for a number), blank or white
+  # space alone, as the readers take it
+  value[is.na(v) | !grepl("[^\\h\\v]", value, perl = TRUE)] <- NA_character_
   if (anyNA(value)) {
     n <- sum(is.na(value))
     chk::abort_chk(n, if (n == 1L) " row has" else " rows have", " no `", by, "`, so no unit to be in.")
@@ -217,7 +219,7 @@ units_cut <- function(x, cuts) {
     blank$time[] <- NA
     blank$taxon <- NA_character_
     blank$detected <- 0L
-    blank$count <- NA_real_
+    blank$count[] <- NA
     # a column the deployment's rows agree on, such as a camera's id, is carried; `event` is a
     # detection's own (pk_events_group()), and is not
     for (col in setdiff(names(x), records_columns$name)) {

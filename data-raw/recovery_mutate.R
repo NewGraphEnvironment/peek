@@ -6274,8 +6274,26 @@ mutations <- list(
     id = "units-by-number-na", what = "a missing number in `by` written as the text NA, so a unit",
     file = "R/pk_history_units.R",
     edits = list(c(
-      "  value[is.na(v)] <- NA_character_\n",
-      ""
+      "value[is.na(v) | !grepl(",
+      "value[!grepl("
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-by-blank", what = "a blank `by` value, or white space alone, taken as a round",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "value[is.na(v) | !grepl(\"[^\\\\h\\\\v]\", value, perl = TRUE)]",
+      "value[is.na(v)]"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-count-type", what = "a made row's `count` written as a double over an integer column",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "    blank$count[] <- NA\n",
+      "    blank$count <- NA_real_\n"
     )),
     tests = "pk_history_units"
   ),

@@ -11,8 +11,9 @@ pk_history_units(x, by = NULL, cuts = NULL)
 It must not have a column \code{place}, nor with \code{cuts} one named \code{period}.}
 
 \item{by}{The name of a column of \code{x} that names the round each row belongs to, such as
-an event name. Every row needs a value, and the rows of a survey unit one value. A number
-is written with its digits, so \code{1e5} is \code{100000}.}
+an event name. Every row needs a value, and the rows of a survey unit one value: a value
+that is missing, blank or white space alone is refused. A number is written with its
+digits, so \code{1e5} is \code{100000}.}
 
 \item{cuts}{The days of the year a period begins, as \code{"MM-DD"}, such as
 \code{c("04-01", "10-01")}. A day not in every year (\code{"02-29"}) is refused, and so is a survey

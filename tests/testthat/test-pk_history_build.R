@@ -467,8 +467,7 @@ test_that("min_share leaves out a visit a site was out for less of than the shar
   expect_identical(unname(all["g", ]), c(0L, NA, NA))
   expect_identical(unname(half["g", ]), c(NA_integer_, NA, NA))
   expect_identical(unname(full["z", ]), c(0L, 0L, 0L))
-  # a share leaves out visits and never adds one
-  expect_true(all(is.na(all[is.na(half)]) | !is.na(all[is.na(half)])))
+  # a share leaves out visits and changes none it keeps
   expect_identical(half[!is.na(half)], all[!is.na(half)])
 })
 
