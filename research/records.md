@@ -61,9 +61,7 @@ measure or a source's own identifier rides.
 One such column has a meaning: `utc_offset` (#121), the hours a camera's clock was ahead of
 UTC. A reader whose source does not say it, as a Wildlife Insights bundle does not, writes
 `start`, `end` and `time` as the clock read them and marks every row `NA`. `pk_history_times()`
-reads it, and refuses a timed detection so marked; the other steps keep it and do not read it,
-so `pk_history_build()` and `pk_effort_tally()` cut days at the table's own midnight either way
-(#125). A table with no such column is taken as UTC. Taking columns from a table by name drops it, and the table then reads as
+refuses a timed detection so marked. A table with no such column is taken as UTC. Taking columns from a table by name drops it, and the table then reads as
 UTC.
 
 ## How each source fills them

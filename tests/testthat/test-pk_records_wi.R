@@ -936,7 +936,8 @@ test_that("the offset's checks say whether one was given and whether it fits the
   # just inside and just outside 4 hours of 84.00 to 84.02 degrees west (-5.600 to -5.601)
   expect_identical(wi_check(read_wi(utc_offset = -1.61), "time_offset_longitude")$n, 0)
   expect_identical(wi_check(read_wi(utc_offset = -1.59), "time_offset_longitude")$n, 4)
-  # round the clock: 14 hours ahead at 165 degrees west is 3 hours from the sun, not 21
+  # round the clock: 14 hours ahead at 165 degrees west (11 behind by the sun) is 1 hour from
+  # the sun, not 25
   far <- read_wi(function(x) {
     x$deployments$longitude <- "-165"
     x
