@@ -87,3 +87,14 @@ mandate; the merge stays with me.
 - Found: one calendar makes every unit's history as wide as the survey, 203 weeks (season) and
   472 (place-year, nine years), and the season cuts more than double the short weeks
 - Next: Phase 5, mutation rows, `/code-check branch`, close
+
+## Phase 5, review, 2026-12-15
+- `/code-check branch`: 3 rounds, ended on an enumeration (`review-enumeration.md`, 49 cases)
+  - Round 1: a numeric `by` value's `NA` written as the text "NA" (5fd6d6f)
+  - Round 2: the measurement script's fixes neither refused nor counted, and two sentences past
+    their data (7cb3169; logs rerun at it, numbers unchanged)
+  - Round 3: a blank `by` value let through, inside round 1's fix; a made row's `count` type
+    (d847ed5)
+- Mutation rows: 81 at 5b7c074, then round 3's three at d847ed5, all noticed
+- Whole suite at 69a3a7e, before the review's fixes: 606 blocks, 0 red, 1 skipped
+- Verdict: `review-verdict.md` at 88d32f2
