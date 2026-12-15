@@ -1,11 +1,11 @@
-history_units_measure 2026-12-15T15:30:25Z dataset wi_volcan_barva 
-peek at be0c900 on R 4.5.2 
+history_units_measure 2026-12-15T15:48:02Z dataset wi_volcan_barva 
+peek at 7cb3169 on R 4.5.2 
 deployments         sha256 9a61dc5eac1b61082a9799b394673e91848f24c9101059d78ced3ae3a272ef27  deployments.csv
 fixes               sha256 48c3ac4904dd1108f096812720f22a6514f3f0913b38fb3eb220dc0ad9a10460  wi_fixes.csv
 report_deployments  sha256 4afb66b70fc58d675577686bda1937a982265f6ef687d45d404759dd3db53399  deployments.csv
 images              sha256 f5c0351ba112218a0114a2eadfee3bd07c3ac7e3d63a136571a1129493c86fe0  images.csv
 
-read: 582 deployments at 281 places; 39991 detections; event name on 582 of 582 deployments
+read: 582 deployments at 281 places; 39991 detections; event name on 582 of 582 deployments; fixes given: 0 
 units by event_name 
 units: 582 from 582 pieces of deployments
 detections kept: 39991 of 39991 ; days out 16859.49 of 16859.49 
@@ -39,4 +39,4 @@ fits (pk_fit_occupancy, no covariates):
         1
         1
 
-done 2026-12-15T15:30:35Z 
+done 2026-12-15T15:48:12Z 

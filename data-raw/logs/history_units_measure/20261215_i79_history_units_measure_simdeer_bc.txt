@@ -1,5 +1,5 @@
-history_units_measure 2026-12-15T15:28:47Z dataset wi_simdeer_bc 
-peek at be0c900 on R 4.5.2 
+history_units_measure 2026-12-15T15:46:21Z dataset wi_simdeer_bc 
+peek at 7cb3169 on R 4.5.2 
 deployments         sha256 e2cc52603f406f7d311b791f7fd1b65eb0b80536e6edc82ad22002e0614224e4  deployments.csv
 fixes               sha256 48c3ac4904dd1108f096812720f22a6514f3f0913b38fb3eb220dc0ad9a10460  wi_fixes.csv
 report_deployments  sha256 77788c21b828d2775251c1fd16083fd4602b7affa574102bb122a39275b0a761  deployments.csv
@@ -10,7 +10,7 @@ images              sha256 cddd199f7ba7970e12a7409874fe1309994d80ab362f8cb76ab5d
 images              sha256 a8e56334899d90e8f301b01fb420ae0ab953f669495a7509252292f2c30de5bf  images_4.csv
 images              sha256 ef1b0f606da1e7587b5d0de9df59ae03e2fd781551737ef3b4cc8503256d4719  images_5.csv
 
-read: 618 deployments at 233 places; 594222 detections; event name on 0 of 618 deployments
+read: 618 deployments at 233 places; 594222 detections; event name on 0 of 618 deployments; fixes given: 17 
 units cut at 04-01, 10-01 (midnight UTC)
 units: 1255 from 1332 pieces of deployments
 detections kept: 594222 of 594222 ; days out 112650 of 112650 
@@ -44,4 +44,4 @@ fits (pk_fit_occupancy, no covariates):
         1
         1
 
-done 2026-12-15T15:30:25Z 
+done 2026-12-15T15:48:02Z 
