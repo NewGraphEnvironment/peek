@@ -1,3 +1,12 @@
+# peek (development version)
+
+* `pk_history_units()` makes a detection history's rows units larger than a deployment: a place
+  in one round of the survey, named by a column such as an event name, or a place in one period
+  of each year, cutting deployments at days such as 1 April and 1 October.
+* `pk_history_build()` gains `min_share`, which leaves out a visit of a number of days that a
+  site was out for less than that share of, such as a camera's first two days of a week. It is 0
+  by default, so every history is built as before.
+
 # peek 0.3.0
 
 * A removal fit's goodness of fit has a second row, `gof_sites`, which compares each site's catch

@@ -71,3 +71,10 @@ mandate; the merge stays with me.
 - Completed: `min_share` in `pk_history_build()` (`history_short()`), tests red first (3 blocks);
   "Short visits" section; example on the Wildlife Insights example, where four weeks are left out
 - Next: Phase 3, documentation
+
+## Phase 3, 2026-12-15
+- Completed: help of `pk_records_wi()` (join `event_name` by `visit`) and `pk_history_times()`
+  (take times before units); the article's "It does not make units" names the function; NEWS
+  under a development heading; CLAUDE.md's exports; `check_pkgdown()` clean; lint clean on the
+  changed files against a scratch install of the branch
+- Next: Phase 4, the measurement on both surveys

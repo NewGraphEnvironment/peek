@@ -121,10 +121,12 @@ units_by <- function(x, by) {
   if (!is.atomic(v) || !is.null(dim(v))) {
     chk::abort_chk("`", by, "` must hold one value a row, to name a unit by.")
   }
-  value <- if (is.factor(v)) as.character(v) else if (is.numeric(v)) {
-    # each value with its own digits: format() of a whole vector pads them to one width
+  # a number with its own digits: format() of a whole vector pads them to one width
+  value <- if (is.numeric(v)) {
     vapply(v, function(n) format(n, scientific = FALSE, trim = TRUE, digits = 15), character(1))
-  } else as.character(v)
+  } else {
+    as.character(v)
+  }
   if (anyNA(value)) {
     n <- sum(is.na(value))
     chk::abort_chk(n, if (n == 1L) " row has" else " rows have", " no `", by, "`, so no unit to be in.")

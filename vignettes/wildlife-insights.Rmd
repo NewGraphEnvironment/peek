@@ -164,7 +164,9 @@ weeks. A week a camera was not out is `NA`.
 - **It does not check where a place is.** Whether a place lies inside its country or a
   protected area needs a boundary file, and is left to the caller.
 - **It does not make units.** Each deployment is a visit at its place. A unit such as a place in
-  one season or one year is a choice made after the read, from the deployments.
+  one season or one year is a choice made after the read, with `pk_history_units()`: from the
+  deployments' event name, joined by deployment, or by cutting the deployments at days of the
+  year.
 - **It does not resolve names.** A taxon is the bundle's own text, its genus initial removed
   where an epithet is written "U. arctos". A names file is joined by the caller.
 - **It does not fetch.** It reads a bundle already downloaded and unzipped.

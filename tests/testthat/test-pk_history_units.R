@@ -263,10 +263,9 @@ test_that("rows spread over the pieces of deployments that begin in different pe
   )
   got <- pk_history_units(x, cuts = seasons)
   expect_identical(pk_records_check(got), got)
-  expect_identical(table(got$site)[c("P01 / 2020-10-01", "P01 / 2021-04-01", "P02 / 2021-04-01",
-                                     "P02 / 2021-10-01", "P02 / 2022-04-01")],
-                   table(c("P01 / 2020-10-01", "P01 / 2021-04-01", rep(c("P02 / 2021-04-01", "P02 / 2021-10-01",
-                                                                       "P02 / 2022-04-01"), 2))))
+  p02 <- c("P02 / 2021-04-01", "P02 / 2021-10-01", "P02 / 2022-04-01")
+  want <- table(c("P01 / 2020-10-01", "P01 / 2021-04-01", rep(p02, 2)))
+  expect_identical(table(got$site)[names(want)], want)
   expect_identical(nrow(got), 8L)
 })
 

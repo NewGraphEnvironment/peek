@@ -103,11 +103,11 @@ Mechanism, decided here (reported, not asked):
 
 ## Phase 3: Documentation
 
-- [ ] Help: `pk_records_wi()` shows joining `event_name` from its `deployments` attribute by
+- [x] Help: `pk_records_wi()` shows joining `event_name` from its `deployments` attribute by
       `visit`; `pk_history_times()` is run on the uncut records, since its `sites` are places
-- [ ] `vignettes/wildlife-insights.Rmd`: "It does not make units" names the function
-- [ ] `NEWS.md` under a development heading, no version change; `CLAUDE.md`'s list of exports
-- [ ] `devtools::document()`, `pkgdown::check_pkgdown()` (the `pk_history_` selector already
+- [x] `vignettes/wildlife-insights.Rmd`: "It does not make units" names the function
+- [x] `NEWS.md` under a development heading, no version change; `CLAUDE.md`'s list of exports
+- [x] `devtools::document()`, `pkgdown::check_pkgdown()` (the `pk_history_` selector already
       covers it), lint against an install of the branch in a scratch library
 
 ## Phase 4: The measurement, kept
