@@ -137,7 +137,7 @@ merges second merges `main` and re-reads the sentences on midnight and the table
       log under `data-raw/logs/recovery_run/`, and check by hand each new test turns red under
       some row
 - [x] The whole suite and `R CMD check`
-- [ ] `python3 data-raw/public_scan.py --only tree`, `/planning-archive`, `/gh-pr-push`
+- [x] `python3 data-raw/public_scan.py --only tree`, `/planning-archive`, `/gh-pr-push`
       (`Bump: minor`)
 
 ## Critical files
@@ -153,7 +153,7 @@ Reused: `wi_abort()`, `wi_deployments_type()`, the `add()` and `seen()` pattern 
 - [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 - Every new test is red before its code, and every new mutation row is noticed.
 - The issue's script, run as written, stops; with `utc_offset = -6` it gives 01:05 (01:05:52).
