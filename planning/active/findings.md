@@ -82,9 +82,10 @@ wanted, it is another issue beside the days-out matrix, not a change to the defa
 
 ## Mutation rows, 2026-12-15
 
-80 rows run by id at 62e5cef (log `data-raw/logs/recovery_run/20261215_i79_recovery_mutate_rows.txt`):
+81 rows run by id at 5b7c074 (log `data-raw/logs/recovery_run/20261215_i79_recovery_mutate_rows.txt`):
 every row whose file is `R/pk_history_build.R`, `R/records-columns.R` or `R/pk_history_units.R`,
-33 new or repaired and 47 older, all noticed. Before the rows were written, a check of every row's
+34 new or repaired (one from code-check round 1) and 47 older, all noticed. A first run at 62e5cef
+of the 80 then written had noticed all 80; the log was rerun once round 1 added its row. Before the rows were written, a check of every row's
 source over the tree found the two the plan review predicted moved (`history-own-row-ignored`,
 `records-steps-missing`) and no other. Two checks of `cuts` were removed while writing the rows,
 since R refuses what they caught: `$` does not match before a trailing newline, and `as.Date()`
