@@ -105,11 +105,11 @@ a row's `what` saying "let through" where the mutant stops the read with a wrong
 line `main` added that describes the reading this branch replaces.
 
 - **Every row's description against how the log caught it** (the 21 rows' `done` lines in
-  `20261215_i121_recovery_mutate_clock.txt`, joined to each row's `what` by script): 13 rows
-  caught by failed tests, 8 by errors alone. Of the 8, five say a stop or a refusal (`range-edge`,
+  `20261215_i121_recovery_mutate_clock.txt`, joined to each row's `what` by script): 14 rows
+  caught by failed tests, 7 by errors alone (counted by `awk` on the log). Of the 7, five say a stop or a refusal (`range-edge`,
   `dropped`, `untimed`; `unnamed`, and `finite` after round 6's fix); one is round 6's other fix
   (`partly-named`); and one more says "judged" where judging an `NA` distance stops the read
-  (`wi-check-offset-no-longitude`): reworded. The 13 caught by failures were each read for their
+  (`wi-check-offset-no-longitude`): reworded. The 14 caught by failures were each read for their
   `what`: they hold.
 - **Every line `main` added since 7c1ee06 that names #121, a local or camera clock, "read as UTC"
   or "the clock the table" is on** (`git diff 7c1ee06 origin/main -U0`, the added lines): six
