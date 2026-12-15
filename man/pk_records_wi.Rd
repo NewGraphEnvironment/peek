@@ -92,7 +92,8 @@ file.
 \code{attr(x, "deployments")} holds one row per deployment, with its \code{site}, \code{placename},
 \code{longitude}, \code{latitude}, \code{fuzzed}, \code{camera_id}, \code{feature_type}, \code{event_name} (the bundle's
 name for a round of deployments, such as a year) and \code{start} and \code{end}, for covariates and
-for grouping visits. A fuzzed deployment's coordinates are not where it was.
+for grouping visits: \code{\link[=pk_history_units]{pk_history_units()}} makes a place in one round a unit, by the event
+name joined to the records by \code{visit}. A fuzzed deployment's coordinates are not where it was.
 
 Both attributes are read from the result as it comes back: taking columns from the table,
 or running \code{\link[=pk_records_check]{pk_records_check()}} on it, drops them.
@@ -121,6 +122,12 @@ checks[checks$verdict == "found", c("id", "value")]
 
 # weeks of camera days as the visits, for one species
 pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7)
+
+# the round of the survey each deployment was in, joined by deployment, makes a unit of a
+# place in one round with pk_history_units(); this bundle leaves its event names empty
+dep <- attr(x, "deployments")
+x$event_name <- dep$event_name[match(x$visit, dep$deployment_id)]
+# units <- pk_history_units(x, by = "event_name")
 }
 \seealso{
 \code{\link[=pk_records_check]{pk_records_check()}}, \code{\link[=pk_events_group]{pk_events_group()}}, \code{\link[=pk_history_build]{pk_history_build()}}

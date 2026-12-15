@@ -44,7 +44,9 @@
 #'   `latitude` and `longitude` in decimal degrees (WGS84), positive north and east. Every site
 #'   with a timed detection needs one, since the detections of every taxon set the means. A
 #'   site given more
-#'   than once must have one position.
+#'   than once must have one position. A site is a place, so take the times from the records
+#'   before [pk_history_units()] names them by units, such as a place in one season, that have
+#'   no position.
 #' @param taxon The taxa to return, as the table writes them. `NULL` (the default) gives every
 #'   taxon detected. A taxon the table never names gives a warning, since a misspelt name and
 #'   a species never seen look the same.

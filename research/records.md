@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55) · **Issues:** #2, #26, #25, #55 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units and short visits 2026-12-15 (#79) · **Issues:** #2, #26, #25, #55, #79 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -82,7 +82,7 @@ A camera swapped at one place is two visits at one site. Visits for a history ar
 `start` and `end` by a length in days, so a deployment is not itself the repeat. The
 deployments come back beside the table (its `deployments` attribute) with their coordinates,
 camera, feature type and event name, for covariates and for grouping visits into units such as
-site-years.
+site-years: `pk_history_units()` makes them (see "Units larger than a deployment" below).
 
 Five rules were set at #25's gate and plan review (owner and plan review, 2026-11-25), each
 from a count on the four bundles held for the first user:
@@ -271,3 +271,72 @@ are left out and counted.
 
 **Not corrected:** a camera whose own clock was wrong, and the hour a camera kept when its
 setter wrote local time into a field read as UTC. Each is the reader's move to UTC (see above).
+
+## Units larger than a deployment, and short visits
+
+**Verified:** 2026-12-15 · **Issues:** #79, from #25's gate · **Produced by:**
+`data-raw/history_units_measure.R` on both Wildlife Insights surveys the first user reports on,
+with the fixes file's rows for each (17 for the season survey, none for the place-year survey;
+logs `data-raw/logs/history_units_measure/20261215_i79_*`).
+
+A history has one row per site, and a camera survey's row is often larger than a deployment and
+smaller than a place's whole survey. Two shapes are in the first user's reports: a place in one
+sampling year, named by the bundle's event name, and a camera position in one season, summer from
+1 April and winter from 1 October. `pk_history_units()` makes either before the history is built
+(owner, 2026-12-15): `by` names the unit by a column, `site / value`, and `cuts` cuts each
+deployment at days of the year, `site / date` for the date its period began. An event name is not
+a calendar year (`2007.01` began in 2008), so both are needed. A cut falls at midnight UTC, the
+clock the table's times are on; where a reader keeps a camera's local clock as UTC (#121), a cut
+falls at local midnight. Bush and road cameras at one position stay two units, as that survey's
+own report has them.
+
+On both surveys every detection and every day out is kept, and the units are the report's own,
+piece of a deployment for piece:
+
+| | place-year survey | season survey |
+|---|---|---|
+| deployments / places | 582 / 281 | 618 / 233 |
+| event name | on every deployment | on none |
+| units | 582, by the event name | 1,255, from 1,332 pieces cut at 1 April and 1 October |
+| detections kept | 39,991 of 39,991 | 594,222 of 594,222 |
+| weeks of the history, for every unit | 472 | 203 |
+
+**Short visits.** A week a unit was out for part of is a visit, and detects less than a full one.
+`pk_history_build(min_share =)` leaves out a visit a site was out for less than that share of the
+period, detected or not, since leaving out only the empty ones would raise the detection rate;
+its default, 0, keeps every visit (owner, 2026-12-15). The share counts cameras out together once,
+and an end to the end of its second, so a camera taken down at 23:59:59 fills its last day.
+
+| survey | weeks a unit was out for less than half of | of weeks |
+|---|---|---|
+| place-year, by place or by unit | 532 | 2,951 |
+| season, by place | 487 | 16,544 |
+| season, by unit | 1,196 | 17,253 |
+
+Cutting at the seasons more than doubles the short weeks: a week runs on one calendar for every
+row, from the survey's first day, and 183 and 182 days are not whole weeks, so every week across
+a cut is split between two units. The fits, with no covariates:
+
+| survey, taxon | share kept | visits | units with a visit | units losing every detection | occupancy | weekly detection |
+|---|---|---|---|---|---|---|
+| place-year, collared peccary | any | 2,951 | 582 | 0 | 52.1% | 48.8% |
+| | half | 2,419 | 562 | 7 | 51.7% | 55.0% |
+| | full | 1,808 | 550 | 25 | 50.5% | 58.9% |
+| place-year, Central American agouti | any | 2,951 | 582 | 0 | 30.4% | 37.7% |
+| | half | 2,419 | 562 | 4 | 30.2% | 43.6% |
+| | full | 1,808 | 550 | 23 | 28.2% | 47.1% |
+| season, mule deer | any | 17,253 | 1,255 | 0 | 78.0% | 35.9% |
+| | half | 16,057 | 1,243 | 14 | 79.8% | 37.1% |
+| | full | 14,912 | 1,229 | 39 | 79.6% | 37.8% |
+| season, black bear | any | 17,253 | 1,255 | 0 | 35.1% | 16.0% |
+| | half | 16,057 | 1,243 | 6 | 36.2% | 16.8% |
+| | full | 14,912 | 1,229 | 18 | 35.7% | 17.7% |
+
+Leaving out short weeks raises weekly detection, most where they are the larger share of a
+survey's weeks (18% of the place-year survey's, 7% of the season survey's),
+and moves occupancy by at most 1.8 percentage points at half a week, 2.2 at a full week. Keeping
+only full weeks costs units their every detection. With log days out as a detection covariate and every visit kept, a prototype at #79's
+planning put the season survey's occupancy within 1 point of the half rule; a matrix of days out
+for that covariate is an issue of its own. The collared peccary is `Dicotyles tajacu` in the
+bundle.
+

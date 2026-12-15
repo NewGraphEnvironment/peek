@@ -30,7 +30,8 @@
 # A later model adds its rows to `mutations`, as multi-scale occupancy (peek#11), removal
 # (peek#12), activity overlap (peek#13) and richness (peek#14) did. The rows for the detection-record table
 # and the steps after the read (peek#2) follow the models', and the electrofishing reader's (peek#26)
-# follow those, then the Wildlife Insights reader's (peek#25) and the times of day's (peek#55).
+# follow those, then the Wildlife Insights reader's (peek#25), the times of day's (peek#55) and the
+# units and short visits' (peek#79).
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -5112,8 +5113,8 @@ mutations <- list(
     id = "history-own-row-ignored", what = "with visits of days, a unit's own row for the taxon ignored",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "return(history_by_days(x, u, ui, detected, rest, visit, taxon))",
-      "return(history_by_days(x, u, ui, detected, silent, visit, taxon))"
+      "return(history_by_days(x, u, ui, detected, rest, visit, taxon, min_share))",
+      "return(history_by_days(x, u, ui, detected, silent, visit, taxon, min_share))"
     )),
     tests = "pk_history_build"
   ),
@@ -6209,10 +6210,335 @@ mutations <- list(
     id = "records-steps-missing", what = "a later step after the read in no list of files outside the recovery sources",
     file = "R/records-columns.R",
     edits = list(c(
-      "records_steps <- c(\"R/pk_history_times.R\")",
+      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\")",
       "records_steps <- character()"
     )),
     tests = "recovery-bundle"
+  ),
+  list(
+    id = "records-steps-units-missing", what = "the step that makes units in no list of files outside the recovery sources",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\")",
+      "records_steps <- c(\"R/pk_history_times.R\")"
+    )),
+    tests = "recovery-bundle"
+  ),
+  # ---- units larger than a deployment, and short visits (#79)
+  list(
+    id = "units-one-of", what = "both `by` and `cuts`, or neither, let through",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "if (is.null(by) == is.null(cuts)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-place-taken", what = "a table that already has `place` or `period` let through",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  if (length(taken)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-by-absent", what = "a `by` column the table lacks let through",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "if (!by %in% names(x)) chk::abort_chk",
+      "if (FALSE) chk::abort_chk"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-by-list", what = "a `by` column of lists let through",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  if (!is.atomic(v) || !is.null(dim(v))) {\n    chk::abort_chk(\"`\", by",
+      "  if (FALSE) {\n    chk::abort_chk(\"`\", by"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-by-digits", what = "a number in `by` written as R prints it, 1e+05",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "vapply(v, function(n) format(n, scientific = FALSE, trim = TRUE, digits = 15), character(1))",
+      "as.character(v)"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-by-number-na", what = "a missing number in `by` written as the text NA, so a unit",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "value[is.na(v) | !grepl(",
+      "value[!grepl("
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-by-blank", what = "a blank `by` value, or white space alone, taken as a round",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "value[is.na(v) | !grepl(\"[^\\\\h\\\\v]\", value, perl = TRUE)]",
+      "value[is.na(v)]"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-count-type", what = "a made row's `count` written as a double over an integer column",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "    blank$count[] <- NA\n",
+      "    blank$count <- NA_real_\n"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-by-na", what = "a row with no `by` value let through",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  if (anyNA(value)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-by-two", what = "a survey unit with two `by` values let through",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  if (length(two)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-label-clash", what = "two places and values with one unit name let through",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  if (length(clash)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-form", what = "a cut not written MM-DD let through",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "form <- !grepl(\"^[0-9]{2}-[0-9]{2}$\", cuts)",
+      "form <- rep(FALSE, length(cuts))"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-day", what = "a cut on a day not in every year let through",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  off <- is.na(day)",
+      "  off <- rep(FALSE, length(cuts))"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-repeat", what = "a cut given twice let through",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  if (anyDuplicated(cuts)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-unsorted", what = "the cut instants left in the order the cuts were given",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "at <- sort(as.numeric(as.POSIXct(",
+      "at <- (as.numeric(as.POSIXct("
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-no-start", what = "a survey unit with no `start` let through to the cuts",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  if (anyNA(begin)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-end-on-cut", what = "a deployment that ends on a cut given a piece of no length there",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "last <- pmax(first, findInterval(finish, at, left.open = TRUE))",
+      "last <- pmax(first, findInterval(finish, at))"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-detection-earlier", what = "a detection on a cut put in the earlier piece",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "findInterval(as.numeric(x$time), at)",
+      "findInterval(as.numeric(x$time), at, left.open = TRUE)"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-end-clamp", what = "a detection on a deployment's end put past its last piece",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "piece <- pmin(pmax(piece, first[ui]), last[ui])",
+      "piece <- pmax(piece, first[ui])"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-untimed", what = "a detection with no time in a deployment the cuts divide spread over its pieces",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  if (any(untimed)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-spread-recycled", what = "rows spread over the pieces given the first piece of another deployment",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "rep(first[ui[spread]], n[ui[spread]]) + sequence(",
+      "first[ui[spread]] + sequence("
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-empty-piece", what = "a piece left with no row left out, so read as not surveyed",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  if (nrow(empty)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-event-carried", what = "a detection's event carried onto a made row",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "keep <- col != \"event\" & units_agree(",
+      "keep <- units_agree("
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-all-agree", what = "a column the deployment's rows differ on carried onto a made row",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "tabulate(ui[pair], max(ui)) == 1L",
+      "rep(TRUE, max(ui))"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-effort-everywhere", what = "effort rescaled on a deployment no cut divides",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "cut_here <- n[u] > 1L",
+      "cut_here <- rep(TRUE, length(u))"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-effort-unshared", what = "a cut deployment's effort given whole to each piece",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "out$effort[cut_here] * (piece_end - piece_start)[cut_here] / length_all[cut_here]",
+      "out$effort[cut_here]"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-piece-times", what = "a piece keeping its deployment's start and end",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "out$start <- as.POSIXct(piece_start, origin = \"1970-01-01\", tz = \"UTC\")",
+      "out$start <- out$start"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cuts-unchecked", what = "the cut table returned without the check's order",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  pk_records_check(out)\n}",
+      "  out\n}"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "share-range", what = "a `min_share` outside 0 to 1 let through",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "  chk::chk_range(min_share, c(0, 1))\n",
+      ""
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "share-with-visit", what = "a `min_share` with visits that are not days let through",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "    if (min_share != 0) {",
+      "    if (FALSE) {"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "share-overlap-summed", what = "cameras out together counted twice",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "pmax(0, e - pmax(b, before))",
+      "pmax(0, e - b)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "share-before-carried", what = "the reach of one cell's units carried into the next",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "  before[!duplicated(cell)] <- -Inf\n",
+      ""
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "share-end-instant", what = "an end counted as an instant, so a day ending 23:59:59 is short a second",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "e <- pmin(floor(finish) + 1, from + days * 86400)",
+      "e <- pmin(finish, from + days * 86400)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "share-at-bar", what = "a visit exactly at the share left out",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "out_for / (days * 86400) < min_share",
+      "out_for / (days * 86400) <= min_share"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "share-detections-kept", what = "a short visit that detected kept, so detection reads high",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "out[cbind(match(short$site, rownames(out)), short$period + 1)] <- NA_integer_",
+      "cell <- cbind(match(short$site, rownames(out)), short$period + 1)\n    out[cell][out[cell] %in% 0L] <- NA_integer_"
+    )),
+    tests = "pk_history_build"
   ),
   # ---- a goodness-of-fit row for each statistic, and removal's site by site statistic (#109)
   list(
