@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units and short visits 2026-12-15 (#79) · **Issues:** #2, #26, #25, #55, #79 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units and short visits 2026-12-15 (#79); the cameras' clock 2026-12-15 (#121) · **Issues:** #2, #26, #25, #55, #79, #121, #125 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -58,6 +58,11 @@ Columns beyond these are kept by `pk_records_check()` and `pk_events_group()` (w
 `event`, replacing a column of that name), which is where a second effort
 measure or a source's own identifier rides.
 
+One such column has a meaning: `utc_offset` (#121), the hours a camera's clock was ahead of
+UTC, `NA` where the times are a camera's clock not placed in UTC. `pk_history_times()` refuses a
+timed detection marked `NA`. A table with no such column is taken as UTC. Taking columns from a table by name drops it, and the table then reads as
+UTC.
+
 ## How each source fills them
 
 ### A Wildlife Insights bundle (cameras)
@@ -71,12 +76,13 @@ Read by `pk_records_wi()` (#25) from the platform's public download (`projects.c
 | `site` | `deployments.placename`, trimmed; a deployment with none (every fuzzed one) is its own site, keyed by `deployment_id` |
 | `visit` | `deployments.deployment_id` |
 | `replicate` | `NA` |
-| `start`, `end` | `deployments.start_date`, `end_date`, read as UTC wall-clock time; an end written at `00:00:00` is a date, read as its last second |
+| `start`, `end` | `deployments.start_date`, `end_date`, on the cameras' clock; an end written at `00:00:00` is a date, read as its last second; then moved to UTC by the offset, where given |
 | `effort`, `effort_unit` | `end` minus `start`, in `day` |
-| `time` | `images.timestamp` |
+| `time` | `images.timestamp`, on the cameras' clock, then moved to UTC by the offset, where given |
 | `taxon` | `images.genus` and `species` where both are given, otherwise the label (`common_name`) |
 | `detected` | 1 for each taxon and second of an image that is not blank; a deployment with no such row keeps one no-taxon row with 0 |
 | `count` | `images.number_of_objects`, summed over an image's rows and the largest kept across the images of one second |
+| `utc_offset` (beyond the table's columns) | the caller's `utc_offset`, one number or one a deployment; `NA` where not given |
 
 A camera swapped at one place is two visits at one site. Visits for a history are cut from
 `start` and `end` by a length in days, so a deployment is not itself the repeat. The
@@ -206,7 +212,8 @@ An hour when the video feed was down has no row: it was not surveyed.
 - **Who or what made the identification**, and how sure it was. A reader decides what counts
   as a detection before it writes the row.
 - **Local time.** `start`, `end` and `time` are instants in UTC. `pk_history_times()` (#55)
-  turns them into times of day from each site's position, for `pk_fit_overlap()`: see below.
+  turns them into times of day from each site's position, for `pk_fit_overlap()`: see below. A
+  reader that cannot place its times in UTC marks them in `utc_offset` (above).
 - **Resolved names.** `taxon` is the source's own text (owner, 2026-11-16); a names file from
   disk is joined by the caller.
 
@@ -269,8 +276,39 @@ anchors and means is held to ours exactly. A day with no sunrise or no sunset at
 night or polar day, poleward of about 66° near a solstice) has no anchored time: its detections
 are left out and counted.
 
-**Not corrected:** a camera whose own clock was wrong, and the hour a camera kept when its
-setter wrote local time into a field read as UTC. Each is the reader's move to UTC (see above).
+**Not corrected:** a camera whose own clock was wrong. The move from a camera's clock to UTC
+is the reader's (see above); a table a reader marks with a `utc_offset` of `NA` stops this step.
+
+## The cameras' clock
+
+**Verified:** 2026-12-15 · **Issues:** #121, #125 · **Produced by:** `pk_records_wi()` on the
+example bundle the package ships, and R's `zone1970.tab`, read below.
+
+A camera writes its own clock, and a Wildlife Insights bundle does not say which zone it was set
+to. Before #121, `pk_records_wi()` labelled the clock UTC and `pk_history_times()` then moved it
+by longitude, so the move was made twice: on the example bundle (sites near 84° W, cameras six
+hours behind UTC) the first deer picture, at 00:41 on the camera, came back at 19:05 by the mean
+sun, where with the offset it is 01:05. Settled at #121's gate (owner, 2026-12-15):
+
+- **The caller gives the offset**, `utc_offset`, hours ahead of UTC: one number, or one for each
+  deployment, named by `deployment_id`, from -12 to 14. It is the clock as set, not the place's
+  zone on the day.
+- **Left out, the read works as before and is marked:** the times are the cameras' clocks,
+  `utc_offset` is `NA`, a check (`time_utc_offset`) is `found`, and `pk_history_times()` stops.
+- **The move is the read's last step**, so the end at midnight, the drops, the merge and every
+  other check read the camera's own dates, and give the same counts with an offset and without.
+- **An offset far from the sun is flagged** (`time_offset_longitude`): more than 4 hours from
+  longitude / 15, round the clock. Across the 312 places of `zone1970.tab`, each zone's offset on
+  15 January and 15 July 2026 lies at most 3.03 hours from its place's longitude / 15
+  (America/Nome; then America/Inuvik 2.91, America/Adak 2.78), so 4 leaves an hour for places
+  farther from their zone's point than the point is. A sign turned round whose offset still lies
+  within 4 hours of the longitude's is not seen: where it is seen depends on how far the right
+  offset sits from its place's sun, not on the offset alone.
+- **Days stay UTC days** in `pk_history_build()`, `pk_history_units()` and `pk_effort_tally()`:
+  with the offset, a deployment that ended at the last second of a date on its clock ends six
+  hours into the next UTC day, and the example's weekly deer history spans 14 weeks, where the
+  cameras' clock gives 13 (cells not surveyed 7 where 1, cells with a detection 48 where 49).
+  Counting them on the cameras' clock is #125.
 
 ## Units larger than a deployment, and short visits
 
@@ -286,8 +324,8 @@ sampling year, named by the bundle's event name, and a camera position in one se
 (owner, 2026-12-15): `by` names the unit by a column, `site / value`, and `cuts` cuts each
 deployment at days of the year, `site / date` for the date its period began. An event name is not
 a calendar year (`2007.01` began in 2008), so both are needed. A cut falls at midnight UTC, the
-clock the table's times are on; where a reader keeps a camera's local clock as UTC (#121), a cut
-falls at local midnight. Bush and road cameras at one position stay two units, as that survey's
+clock the table's times are on; where a reader leaves a camera's clock unmoved, its `utc_offset`
+`NA` (#121), a cut falls at the camera's midnight. Bush and road cameras at one position stay two units, as that survey's
 own report has them.
 
 On both surveys every detection and every day out is kept, and the units are the report's own,

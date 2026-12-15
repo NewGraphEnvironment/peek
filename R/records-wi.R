@@ -221,8 +221,9 @@ wi_parse <- function(x, parse, what) {
   out
 }
 
-# A time written `YYYY-MM-DD HH:MM:SS`, as UTC wall-clock time, the whole field: strptime
-# alone reads a date with text after it.
+# A time written `YYYY-MM-DD HH:MM:SS`, the camera's wall-clock time labelled UTC until
+# `pk_records_wi()` moves it by the offset, the whole field: strptime alone reads a date with
+# text after it.
 wi_time <- function(x, what) {
   wi_parse(x, function(v) {
     # hours to 23: strptime reads 24:00:00 as the next date's midnight
@@ -450,4 +451,40 @@ wi_dms_res <- function(x) {
   tol <- 3600 * 10^-dec + 1e-9
   near <- function(m) abs(v * m - round(v * m)) <= tol * m
   ifelse(dec < 5, NA_real_, ifelse(near(1), 1, ifelse(dec >= 7 & near(10), 0.1, NA_real_)))
+}
+
+# The cameras' offset from UTC (peek#121), in hours, one per deployment in `kept`: `NULL` gives
+# `NA` for each. One number applies to every deployment; a vector is named by `deployment_id`,
+# and may name a deployment of the bundle (`ids`) that a fix dropped. It is the offset of the
+# clock as set, so -12 to 14, the offsets clocks are set to.
+wi_offset_read <- function(utc_offset, ids, kept) {
+  if (is.null(utc_offset)) return(rep(NA_real_, length(kept)))
+  if (!is.numeric(utc_offset) || !length(utc_offset) || any(!is.finite(utc_offset))) {
+    wi_abort("`utc_offset` must be hours from UTC: one number, or one for each deployment, named by ",
+             "deployment_id, none missing.")
+  }
+  out <- range(utc_offset)
+  if (out[1] < -12 || out[2] > 14) {
+    wi_abort("`utc_offset` must lie from -12 to 14 hours, the offsets clocks are set to; it holds ",
+             if (out[1] < -12) out[1] else out[2], ".")
+  }
+  nm <- names(utc_offset)
+  if (is.null(nm)) {
+    if (length(utc_offset) > 1L) {
+      wi_abort("`utc_offset` holds ", length(utc_offset), " numbers with no names: give one number, or one for ",
+               "each deployment, named by deployment_id.")
+    }
+    return(rep(as.numeric(utc_offset), length(kept)))
+  }
+  if (any(is.na(nm) | !nzchar(nm))) {
+    wi_abort("`utc_offset` has a number with no name: each must be named by deployment_id.")
+  }
+  if (anyDuplicated(nm)) wi_abort("`utc_offset` names a deployment twice: ", nm[duplicated(nm)][1], ".")
+  odd <- setdiff(nm, ids)
+  if (length(odd)) wi_abort("`utc_offset` names a deployment the bundle lacks: ", odd[1], ".")
+  gone <- setdiff(kept, nm)
+  if (length(gone)) {
+    wi_abort("`utc_offset` gives no offset for ", length(gone), " deployments, for example ", gone[1], ".")
+  }
+  unname(as.numeric(utc_offset[kept]))
 }

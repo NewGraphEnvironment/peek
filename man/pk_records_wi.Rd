@@ -4,7 +4,7 @@
 \alias{pk_records_wi}
 \title{Read a Wildlife Insights bundle into detection records}
 \usage{
-pk_records_wi(dir, survey, fixes = NULL)
+pk_records_wi(dir, survey, fixes = NULL, utc_offset = NULL)
 }
 \arguments{
 \item{dir}{The directory of the bundle, as unzipped.}
@@ -13,10 +13,15 @@ pk_records_wi(dir, survey, fixes = NULL)
 
 \item{fixes}{Corrections to the bundle: a data frame, the path to a CSV, or \code{NULL}, the
 default, for none. See the section above.}
+
+\item{utc_offset}{The hours the cameras' clocks were ahead of UTC, negative west: one number,
+or a numeric vector named by \code{deployment_id}. \code{NULL}, the default, leaves the times on the
+cameras' clocks and marks them \code{NA}. See "The cameras' clock".}
 }
 \value{
-A detection-record table (see \code{\link[=pk_records_check]{pk_records_check()}}, which it passes), with the
-attributes \code{checks} and \code{deployments} described above.
+A detection-record table (see \code{\link[=pk_records_check]{pk_records_check()}}, which it passes), with a column
+\code{utc_offset} after the table's own, and the attributes \code{checks} and \code{deployments}
+described above.
 }
 \description{
 Reads the public download of a Wildlife Insights camera-trap project (its \code{projects.csv},
@@ -31,9 +36,11 @@ A deployment is a visit, named by its \code{deployment_id}, and its site is its 
 trimmed of surrounding spaces. A camera swapped at one place is two visits at one site. A
 deployment with no place name, as every fuzzed deployment is (Wildlife Insights hides the
 place of one that recorded a threatened species), is its own site, named by its
-\code{deployment_id}. \code{start} and \code{end} are the deployment's dates as written, read as UTC; an end
-written at midnight (\code{00:00:00}) is a date, so the deployment runs to the last second of that
-date. \code{effort} is \code{end} minus \code{start}, in days.
+\code{deployment_id}. \code{start} and \code{end} are the deployment's dates as written, on the cameras'
+clock, and moved to UTC where an offset is given; an end written at midnight (\code{00:00:00}) is a
+date, so the deployment runs to the last second of that date on the camera's clock. \code{effort}
+is \code{end} minus \code{start}, in days. \code{utc_offset} is the hours the camera's clock was ahead of
+UTC, \code{NA} where not given (see the next section).
 
 Every image that is not blank is a detection of its taxon at its \code{timestamp}: the genus and
 species where both are given, and otherwise the label Wildlife Insights wrote
@@ -51,6 +58,29 @@ images of that second, which show the same animals again. A count no row of the 
 is \code{NA}.
 
 A deployment with no detection keeps one row with no taxon and \code{detected} 0.
+}
+
+\section{The cameras' clock}{
+
+A camera writes its own clock, set to some time zone, and a bundle does not say which. peek's
+table holds instants in UTC, so \code{utc_offset} gives the hours each camera's clock was ahead of
+UTC: negative west of Greenwich (-6 in Costa Rica), 0 for a camera set to UTC. It is the
+offset of the clock as it was set, not the place's time zone on the day: a camera not changed
+for daylight saving keeps one offset throughout. Give one number for every deployment, or a
+numeric vector named by \code{deployment_id} with one for each (a deployment a fix drops may be
+named), from -12 to 14.
+
+The move to UTC is the read's last step, after the end at midnight, the drops, the merge and
+the checks, so each of them reads the camera's own dates. It moves \code{start}, \code{end} and \code{time},
+and \code{start} and \code{end} in \code{attr(x, "deployments")}, and leaves \code{effort} as it was. Each row
+carries its deployment's offset in \code{utc_offset}.
+
+Left out, the times are the cameras' clocks, as written, and \code{utc_offset} is \code{NA}. A history
+or a tally of effort can be built from them, but \code{\link[=pk_history_times]{pk_history_times()}} stops on them, since
+it reads each time as an instant in UTC and moves it by the site's longitude: a camera's own
+clock would be moved twice. With an offset, the steps that cut time into days
+(\code{\link[=pk_history_build]{pk_history_build()}}, \code{\link[=pk_history_units]{pk_history_units()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}) cut it at UTC midnight, not
+at the cameras'.
 }
 
 \section{What is dropped, and counted}{
@@ -85,15 +115,21 @@ fit the bundle.
 is worth reading before a fit: a place with two coordinates or two names on one point,
 deployments that overlap at one place, a deployment with more than half its images outside
 its dates (its clock set wrong?), images identified by the model alone, a label with no class
-the reader has not seen before. Whether a named
+the reader has not seen before, no \code{utc_offset} given (\code{time_utc_offset}), and a deployment
+whose offset is more than 4 hours from its longitude's, one hour for each 15 degrees, round
+the clock (\code{time_offset_longitude}): no clock in the time zone database is set more than about
+3 hours from its place's, so such an offset may be given with its sign turned round, or be a
+clock set to UTC far from Greenwich, which it also flags. A sign turned round whose offset
+still lies within 4 hours of the longitude's is not seen. Whether a named
 place lies inside its country or a protected area is not checked: that needs a boundary
 file.
 
 \code{attr(x, "deployments")} holds one row per deployment, with its \code{site}, \code{placename},
 \code{longitude}, \code{latitude}, \code{fuzzed}, \code{camera_id}, \code{feature_type}, \code{event_name} (the bundle's
-name for a round of deployments, such as a year) and \code{start} and \code{end}, for covariates and
-for grouping visits: \code{\link[=pk_history_units]{pk_history_units()}} makes a place in one round a unit, by the event
-name joined to the records by \code{visit}. A fuzzed deployment's coordinates are not where it was.
+name for a round of deployments, such as a year), \code{start} and \code{end}, in UTC where an offset
+was given, and \code{utc_offset}, for covariates and for grouping visits: \code{\link[=pk_history_units]{pk_history_units()}}
+makes a place in one round a unit, by the event name joined to the records by \code{visit}. A
+fuzzed deployment's coordinates are not where it was.
 
 Both attributes are read from the result as it comes back: taking columns from the table,
 or running \code{\link[=pk_records_check]{pk_records_check()}} on it, drops them.
@@ -128,6 +164,11 @@ pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7)
 dep <- attr(x, "deployments")
 x$event_name <- dep$event_name[match(x$visit, dep$deployment_id)]
 # units <- pk_history_units(x, by = "event_name")
+
+# the cameras were set to Costa Rica's clock, six hours behind UTC: read so, the times are
+# instants in UTC, which times of day need
+x <- pk_records_wi(dir, survey = "example", utc_offset = -6)
+head(x[c("visit", "time", "utc_offset")])
 }
 \seealso{
 \code{\link[=pk_records_check]{pk_records_check()}}, \code{\link[=pk_events_group]{pk_events_group()}}, \code{\link[=pk_history_build]{pk_history_build()}}
