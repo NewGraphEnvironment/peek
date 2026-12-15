@@ -110,7 +110,10 @@ protected area is not checked: that needs a boundary file.
 `placename`, `longitude`, `latitude`, `fuzzed`, `camera_id`,
 `feature_type`, `event_name` (the bundle's name for a round of
 deployments, such as a year) and `start` and `end`, for covariates and
-for grouping visits. A fuzzed deployment's coordinates are not where it
+for grouping visits:
+[`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md)
+makes a place in one round a unit, by the event name joined to the
+records by `visit`. A fuzzed deployment's coordinates are not where it
 was.
 
 Both attributes are read from the result as it comes back: taking
@@ -200,4 +203,10 @@ pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7)
 #> P04            1
 #> P05            0
 #> P06            0
+
+# the round of the survey each deployment was in, joined by deployment, makes a unit of a
+# place in one round with pk_history_units(); this bundle leaves its event names empty
+dep <- attr(x, "deployments")
+x$event_name <- dep$event_name[match(x$visit, dep$deployment_id)]
+# units <- pk_history_units(x, by = "event_name")
 ```

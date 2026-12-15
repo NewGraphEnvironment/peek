@@ -229,6 +229,8 @@ Build detection histories from events and effort.
   : Build a detection history
 - [`pk_history_times()`](https://newgraphenvironment.github.io/peek/reference/pk_history_times.md)
   : Detection times of day, from records
+- [`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md)
+  : Survey units larger than a deployment
 
 ## Fit
 

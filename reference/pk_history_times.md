@@ -28,7 +28,11 @@ pk_history_times(x, sites, taxon = NULL, time = "sun")
   `latitude` and `longitude` in decimal degrees (WGS84), positive north
   and east. Every site with a timed detection needs one, since the
   detections of every taxon set the means. A site given more than once
-  must have one position.
+  must have one position. A site is a place, so take the times from the
+  records before
+  [`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md)
+  names them by units, such as a place in one season, that have no
+  position.
 
 - taxon:
 

@@ -181,7 +181,10 @@ There is one row for each of the 7 sites and one column for each of the
   the caller.
 - **It does not make units.** Each deployment is a visit at its place. A
   unit such as a place in one season or one year is a choice made after
-  the read, from the deployments.
+  the read, with
+  [`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md):
+  from the deployments’ event name, joined by deployment, or by cutting
+  the deployments at days of the year.
 - **It does not resolve names.** A taxon is the bundle’s own text, its
   genus initial removed where an epithet is written “U. arctos”. A names
   file is joined by the caller.

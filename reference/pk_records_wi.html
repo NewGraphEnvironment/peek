@@ -153,7 +153,8 @@ file.</p>
 <p><code>attr(x, "deployments")</code> holds one row per deployment, with its <code>site</code>, <code>placename</code>,
 <code>longitude</code>, <code>latitude</code>, <code>fuzzed</code>, <code>camera_id</code>, <code>feature_type</code>, <code>event_name</code> (the bundle's
 name for a round of deployments, such as a year) and <code>start</code> and <code>end</code>, for covariates and
-for grouping visits. A fuzzed deployment's coordinates are not where it was.</p>
+for grouping visits: <code><a href="pk_history_units.html">pk_history_units()</a></code> makes a place in one round a unit, by the event
+name joined to the records by <code>visit</code>. A fuzzed deployment's coordinates are not where it was.</p>
 <p>Both attributes are read from the result as it comes back: taking columns from the table,
 or running <code><a href="pk_records_check.html">pk_records_check()</a></code> on it, drops them.</p>
     </div>
@@ -237,6 +238,12 @@ bundle's own rows.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> P04            1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> P05            0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> P06            0</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># the round of the survey each deployment was in, joined by deployment, makes a unit of a</span></span></span>
+<span class="r-in"><span><span class="co"># place in one round with pk_history_units(); this bundle leaves its event names empty</span></span></span>
+<span class="r-in"><span><span class="va">dep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"deployments"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span><span class="op">$</span><span class="va">event_name</span> <span class="op">&lt;-</span> <span class="va">dep</span><span class="op">$</span><span class="va">event_name</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">visit</span>, <span class="va">dep</span><span class="op">$</span><span class="va">deployment_id</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="co"># units &lt;- pk_history_units(x, by = "event_name")</span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

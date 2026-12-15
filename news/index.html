@@ -42,6 +42,13 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="peek-development-version">peek (development version)<a class="anchor" aria-label="anchor" href="#peek-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/pk_history_units.html">pk_history_units()</a></code> makes a detection history’s rows units larger than a deployment: a place in one round of the survey, named by a column such as an event name, or a place in one period of each year, cutting deployments at days such as 1 April and 1 October.</li>
+<li>
+<code><a href="../reference/pk_history_build.html">pk_history_build()</a></code> gains <code>min_share</code>, which leaves out a visit of a number of days that a site was out for less than that share of, such as a camera’s first two days of a week. It is 0 by default, so every history is built as before.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="peek-030">peek 0.3.0<a class="anchor" aria-label="anchor" href="#peek-030"></a></h2>
 <ul><li>A removal fit’s goodness of fit has a second row, <code>gof_sites</code>, which compares each site’s catch on each pass with the fit. It sees a capture probability that differs among sites, which the pooled <code>gof</code> row sums away, and it runs at two passes, where <code>gof</code> cannot. <code><a href="../reference/pk_diag_gof.html">pk_diag_gof()</a></code> returns a row for each statistic a model has.</li>
 <li>The <a href="https://newgraphenvironment.github.io/peek/articles/multiscale.html">multi-scale article</a>’s conditions reach occupancy above 50%, where a site holding the species gives a positive more often: at least 96% of the time at 60% occupancy and 98% at 70%.</li>
