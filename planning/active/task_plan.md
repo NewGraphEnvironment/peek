@@ -58,10 +58,15 @@ Mechanism, decided here (reported, not asked):
     `start`.
   - Adds `place` (the site as it was) and, for `cuts`, `period` (a `Date`). A table that already
     has a column it would add is refused, so a place is never lost.
-- **What a cut does to a row.** A detection goes to the piece its `time` is in, and one on the
-  instant of a cut to the later piece. One with no `time` in a unit that spans a cut is refused
+- **What a cut does to a row.** A piece exists only where a deployment's `end` is after a cut,
+  so one that ends on a cut is not cut there. A detection goes to the piece its `time` is in, one
+  on the instant of a cut to the later piece, and one on the deployment's own `end` stays in its
+  last piece. One with no `time` in a unit that spans a cut is refused
   and counted. Rows that are not detections (a taxon's 0 or `NA`, a no-taxon row) go to every
-  piece. A piece left with no row gets a no-taxon row with 0. `effort` is shared by time.
+  piece. A piece left with no row gets a no-taxon row with 0, carrying a column beyond the table's
+  where every row of the deployment holds one value, except `event`, a detection's own. `effort`
+  is shared by time on a deployment a cut divides; any other keeps it unchanged.
+- **`by` refuses two places and values whose labels meet** (`a / b` in `c`, `a` in `b / c`).
 - **`min_share`**: 0 to 1, only with `visit` as a number of days. The share is the time at least
   one unit was out (overlapping cameras count once), over the period, with an `end` counted to
   the end of its second, so a deployment ending 23:59:59 can fill its week. A shorter visit is
@@ -107,7 +112,8 @@ Mechanism, decided here (reported, not asked):
 
 ## Phase 4: The measurement, kept
 
-- [ ] `data-raw/history_units_measure.R`: paths from the environment, as
+- [ ] `data-raw/history_units_measure.R` (it also logs each history's width and the short weeks
+      the cuts make, review A1): paths from the environment, as
       `data-raw/records_wi_compare.R` takes them; the table above and the fits at shares of 0,
       half and 1, through the exported functions. It stops unless every detection is kept by the
       cut. One log a survey in `data-raw/logs/history_units_measure/`, with a README
@@ -118,9 +124,12 @@ Mechanism, decided here (reported, not asked):
 ## Phase 5: Guards, review, close
 
 - [ ] Mutation rows in `data-raw/recovery_mutate.R` for each rule above, and the row
-      `records-steps-missing` updated for the longer list; run the new rows and that one by id
+      `records-steps-missing` updated for the longer list, with one more that drops only
+      `R/pk_history_units.R`; run by id every row whose file is `R/pk_history_build.R`,
+      `R/records-columns.R` or `R/pk_history_units.R`, not only the new ones (review B1)
 - [ ] `/code-check branch`, then merge `main`, then the whole suite under R 4.5.2
-- [ ] File the days-out matrix issue, attach it to the umbrella's track; #59's body gets the
+- [ ] File the days-out matrix issue, and one for weeks counted from each unit's own start (review
+      A1), attach both to the umbrella's track; #59's body gets the
       answer to "what a unit is"
 - [ ] `python3 data-raw/public_scan.py --only tree`, `/planning-archive`, `/gh-pr-push`
       (`Bump: minor`)

@@ -165,14 +165,14 @@ test_that("a unit the cuts leave with no row is surveyed, not missing, and keeps
 
 test_that("two cameras at one place in one period are two visits of one unit", {
   x <- rbind(
-    camera("P01", "2021-05-01 00:00:00", "2021-06-01 00:00:00", "2021-05-10 00:00:00", visit = "bush"),
-    camera("P01", "2021-05-03 00:00:00", "2021-11-01 00:00:00", "2021-10-20 00:00:00", visit = "road")
+    camera("P01", "2021-05-01 00:00:00", "2021-06-01 00:00:00", "2021-05-10 00:00:00", visit = "cam1"),
+    camera("P01", "2021-05-03 00:00:00", "2021-11-01 00:00:00", "2021-10-20 00:00:00", visit = "cam2")
   )
   got <- pk_history_units(x, cuts = seasons)
   summer <- at_unit(got, "P01 / 2021-04-01")
-  expect_identical(summer$visit, c("bush", "road"))
-  expect_identical(at_unit(got, "P01 / 2021-10-01")$visit, "road")
-  # rows summer and winter, columns bush and road
+  expect_identical(summer$visit, c("cam1", "cam2"))
+  expect_identical(at_unit(got, "P01 / 2021-10-01")$visit, "cam2")
+  # rows summer and winter, columns the two cameras
   expect_identical(unname(pk_history_build(got, taxon = "deer", visit = "visit")),
                    matrix(c(1L, NA, 0L, 1L), 2, 2))
 })
@@ -268,4 +268,28 @@ test_that("rows spread over the pieces of deployments that begin in different pe
                    table(c("P01 / 2020-10-01", "P01 / 2021-04-01", rep(c("P02 / 2021-04-01", "P02 / 2021-10-01",
                                                                        "P02 / 2022-04-01"), 2))))
   expect_identical(nrow(got), 8L)
+})
+
+test_that("a deployment no cut divides keeps its effort as it was, one of no length included", {
+  x <- rbind(camera("P01", "2021-05-01 00:00:00", "2021-06-01 00:00:00"),
+             camera("P02", "2021-04-01 00:00:00", "2021-04-01 00:00:00"),
+             camera("P03", "2021-03-01 00:00:00", "2021-05-01 00:00:00"))
+  x$effort <- c(31 / 3, 0, 61)
+  got <- pk_history_units(x, cuts = seasons)
+  expect_identical(got$effort[got$place == "P01"], 31 / 3)
+  # no length, on a cut: in the period the cut begins
+  expect_identical(got$site[got$place == "P02"], "P02 / 2021-04-01")
+  expect_identical(got$effort[got$place == "P02"], 0)
+  expect_identical(pk_records_check(got), got)
+})
+
+test_that("a made row never takes a detection's event", {
+  x <- camera("P01", "2021-03-01 00:00:00", "2021-05-01 00:00:00", "2021-04-05 00:00:00")
+  x$camera_id <- "C7"
+  x <- pk_events_group(x, window = 60)
+  got <- pk_history_units(x, cuts = seasons)
+  early <- at_unit(got, "P01 / 2020-10-01")
+  expect_identical(early$event, NA_integer_)
+  expect_identical(early$camera_id, "C7")
+  expect_identical(at_unit(got, "P01 / 2021-04-01")$event, 1L)
 })

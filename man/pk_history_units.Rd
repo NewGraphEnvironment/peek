@@ -28,9 +28,10 @@ divides. It passes \code{\link[=pk_records_check]{pk_records_check()}}.
 \description{
 Renames each row's \code{site} as the unit a detection history is to have as its row, so
 \code{\link[=pk_history_build]{pk_history_build()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}} and the steps after them take the units as they
-take sites. A camera survey reads each deployment as one visit at its place, and a history
-has one row per place. Two kinds of unit are larger than a deployment and smaller than a
-place's whole survey:
+take sites. Here a \emph{unit} is a history's row, and a \emph{survey unit} is the table's own: one
+stretch of looking, such as a camera deployment (see \code{\link[=pk_records_check]{pk_records_check()}}). A camera survey
+reads each deployment as one visit at its place, and a history has one row per place. Two
+kinds of unit are larger than a deployment and smaller than a place's whole survey:
 \itemize{
 \item \code{by}: a place in one round of the survey, such as one sampling year, named by a
 column of the table. The unit is \code{site / value}.
@@ -40,7 +41,8 @@ from 1 October. A deployment that runs across a cut is cut there, and the unit i
 in time.
 }
 The site as it was is kept in a new column, \code{place}, and with \code{cuts} the date the period
-began in another, \code{period}.
+began in another, \code{period}. A table that already has \code{place} is refused, so a place is never
+lost: the two kinds cannot be stacked.
 }
 \section{What a cut does to a row}{
 
@@ -56,29 +58,31 @@ refused.
 goes to every piece: what the deployment said of the whole, it says of each part.
 \item A piece left with no row gets one with no taxon and \code{detected} 0, since it was
 surveyed and saw nothing. A column beyond the table's own is carried onto it where every
-row of the deployment holds one value, such as a camera's id, and is \code{NA} otherwise.
+row of the deployment holds one value, such as a camera's id, and is \code{NA} otherwise; so
+a column that is a detection's own, such as an image's id, reaches it from a deployment
+with one row. The \code{event} that \code{\link[=pk_events_group]{pk_events_group()}} adds is a detection's own, and is
+never carried.
 }
 So no detection is lost or counted twice, and the days out add up as before. A deployment
 that starts on a cut, or ends on one, is not cut there.
 }
 
 \examples{
-x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))
+x <- pk_records_wi(system.file("extdata", "wi_example", package = "peek"), survey = "example")
 
-# each place in two halves of June, cut at midnight on the 16th
-halves <- pk_history_units(x, cuts = c("06-01", "06-16"))
-unique(halves[c("site", "place", "period")])
-pk_history_build(halves, taxon = "Odocoileus hemionus", visit = 7)
+# each place in summer from 1 April and winter from 1 October: these cameras ran from March
+# into May, so each is cut at midnight UTC on 1 April
+seasons <- pk_history_units(x, cuts = c("04-01", "10-01"))
+unique(seasons[c("site", "place", "period")])
+pk_history_build(seasons, taxon = "Odocoileus virginianus", visit = 7)
 
-# each place in one round of the survey, named by a column
-x$round <- ifelse(x$start < as.POSIXct("2025-06-10", tz = "UTC"), "first", "second")
+# each place in one round of the survey, named by a column. A bundle names each
+# deployment's round in its event name (this one leaves it empty), joined by deployment:
+dep <- attr(x, "deployments")
+x$event_name <- dep$event_name[match(x$visit, dep$deployment_id)]
+x$round <- ifelse(x$start < as.POSIXct("2021-03-03", tz = "UTC"), "first", "second")
 rounds <- pk_history_units(x, by = "round")
 unique(rounds$site)
-
-# a Wildlife Insights bundle names each deployment's round in its event name
-# dep <- attr(x, "deployments")
-# x$event_name <- dep$event_name[match(x$visit, dep$deployment_id)]
-# units <- pk_history_units(x, by = "event_name")
 }
 \seealso{
 \code{\link[=pk_history_build]{pk_history_build()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}, \code{\link[=pk_records_wi]{pk_records_wi()}}
