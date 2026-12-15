@@ -1,0 +1,373 @@
+# peek backlog: move order
+
+**Verified:** 2026-11-23 against 29 open issues · **Produced by:** a read of every open issue
+body (`gh issue list --state open`) and its comments (none had any) · premises probed against
+`origin/main` `7a9f862`: `check_terms()` only in `R/pk_fit_multiscale.R` (#44), the alignment
+check's log named by date alone (#54), unmarked 1.5.2 still CRAN's latest (#51),
+NewGraphEnvironment/knowledge#225 closed 2026-11-20 (so #26 no longer waits), flick with
+functions in `R/` (so #15 no longer waits) · `research_check.sh` flagged
+`research/bayesian_alignment.md` (6,928 words) and `research/recovery.md` (16,676), filed as
+#64 and #65 · #14 was in flight on its own branch.
+
+**Verified:** 2026-11-26 against 34 open issues, after moves 1 to 4 merged · **Produced by:** a
+read of the 16 open issue bodies this file placed nowhere (none had a comment) · probed against
+`origin/main` `08ed41d`: `R/utils.R` is in all five models' recovery sources and each model's
+fit and simulator files are in its own, so an edit there costs logged runs (`recovery_sources`,
+`R/recovery.R`); the four statements of #74 still in their files; `data-raw/vignette_bib.R` still
+on Crossref; #68's run scripts only in its archive; unmarked 1.5.2 still CRAN's latest (#51) ·
+NewGraphEnvironment/knowledge#274 closed 2026-11-26, so move 9 does not wait · `research_check.sh`
+flagged `research/recovery.md` (19,476 words, #65), `research/bayesian_alignment.md` (4,660, its
+floor recorded when #64 closed) and `research/dependencies.md` (3,068, noted in #15) · no
+closure proposed · the owner's answers at the go (2026-11-26): moves 7 and 8 stay two moves; the
+three reads split from move 4 are singles, in order; #38 stays a single · lanes
+(`backlog_moves.sh lanes`): move 7 clashes with every other open move and was ranked first, so
+moves 5, 6, 8 and 9 each wait on it; after move 8, moves 5 and 9 are free of each other, and
+move 6 follows move 9.
+
+**Verified:** 2026-11-27 against 42 open issues, after #52's read · **Produced by:** a read of
+the 5 open issue bodies this file placed nowhere, #95 to #99, each filed on 2026-11-26 or
+2026-11-27 by the read of removal against the two books and its branch review (none had a
+comment) · probed: each premise run against the code that day, `R/` being unchanged on that
+branch (50 sites that caught 4 and then 6 for #98; 20 passes at a capture probability of 0.95
+for #99; `optimiser` failing on 0 of 2,000 fits of each removal design in
+`research/recovery_flags.csv` for #95) · the first-user repo's issue 6 (occupancy against
+removal on real passes) is open and changes no grouping · `research_check.sh` flagged
+`research/recovery.md` (19,479 words, #65), `research/bayesian_alignment.md` (4,676, its floor
+recorded when #64 closed), `research/dependencies.md` (3,068, noted in #15) and, on pull request
+#100's branch, `research/bayesian_alignment_removal.md` (3,123, 123 over the line: recorded
+here and no issue filed, the owner's word at the go; it is a read with no section per issue,
+and the words over are the scope its review added to sentences) · no closure proposed · the
+owner's answer at the go (2026-11-27): as proposed, the three removal issues that edit its
+recovery sources a twelfth batch in move 8, and #99 and #97 singles · move 8 waits on pull
+request #100, which adds the research file batch 12 edits.
+
+**Verified:** 2026-11-29 against 30 open issues · **Produced by:** a read of every unplaced open
+issue body and its comments (#107, #105, #102; `backlog_moves.sh unplaced` named no other) · #102
+was split from move 7 (#92) and #105 filed by move 8 (#93), so neither joins those moves; #107 was
+split from move 5 (#70) · `research_check.sh` flagged `research/recovery.md` (22,637 words, #65),
+`research/bayesian_alignment.md` (4,838), `research/dependencies.md` (3,068, noted in #15) and
+`research/bayesian_alignment_removal.md` (3,171): no new issue, as the owner said of the last two
+at the last go and #64's close recorded for the alignment file · no closure proposed · #105 and
+#102 share one launch of the logged runs, one mutation table and one write-up in
+`research/recovery.md`, so they are one move.
+
+**Verified:** 2026-12-15 against 28 open issues, every move in the table merged · **Produced
+by:** a read of the seven open issue bodies this file placed nowhere (#59, #118, #121, #122,
+#123, #125, #126) and their comments, and of every placed issue changed since the last pass ·
+probed against `origin/main` `76659e2`: each new premise holds (radix sorts of text keys in
+`R/pk_history_build.R`, `R/pk_events_group.R` and `R/pk_effort_tally.R`, each stopping on #118's
+reproduction, where `pk_history_units()` sorts only numbers;
+`min_share` and one calendar from the survey's first UTC midnight in `pk_history_build()`; the
+`outside` drop in `R/pk_records_wi.R`; no `R/pk_history_matrix.R` yet); no file the three new
+batches edit is in a model's recovery sources (the history steps are in `recovery_sources_none`
+and `records_steps`), so none pays for a logged run; #99's two sentences are still in
+`vignettes/removal.Rmd` and `research/recovery.md`; unmarked 1.5.2 is still CRAN's latest (#51)
+· #121 is in pull request #128, open: #125 counts days after it, and #126 edits the reader it
+changes; #126 needs only #128, so it is a single · the first-user repo's open camera-survey move keeps hand-built helpers until #121,
+#123, #122, #59 and #126 land · the one step #8's body left, peek's registry row reading
+`readme: true`, is in the conventions repo since 2026-12-01 · `research_check.sh` flagged
+`research/recovery.md` (24,071 words, #65), `research/lessons.md` (6,529, flagged for the first
+time), `research/bayesian_alignment.md` (4,838), `research/bayesian_alignment_removal.md` (3,221)
+and `research/dependencies.md` (3,080), the last three as at earlier passes · #59 was split from
+move 6 (#71) and is placed here in a move of its own · this pass is #127.
+
+How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
+ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
+A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
+a blocker outside this file (the owner, another repo, a PR, a count).
+When the plan finds that a batch, or one of its members, is more than one PR's work, it carries the first piece and files each other piece as its own issue, naming the move it was split from, and places it nowhere in this file. The split may be recorded by number only in a `**Verified:**` paragraph, the move's state cell, its batch's carry line or an `## Order` table's `gate` cell, which `backlog_moves.sh unplaced` reads as provenance (the conventions repo's issue 1054): the next `/backlog-sweep` reads the issue as unplaced, and folds it into a move other than the one it was split from.
+`/gh-pr-merge` step 9c ticks the move on merge, and opens a move `**waiting** on PR #N` (this
+repo's PR, and no other condition) when that PR merges; `/compact-prep` names the next, skipping a
+move whose `waits on` names a move not yet ticked. A plan that defers one of its batches sets that
+section's first line to `- [ ] Not yet in a move`: the tick leaves it open and says so, and `next`
+names it once the move is done, for the next pass to place. A `NONE` from
+`backlog_moves.sh next` that names batch sections means those batches have no move yet, and a
+plain `NONE` is not the end either while an open issue is named nowhere here (`/compact-prep`
+counts them): run `/backlog-sweep` again, the backlog is not finished.
+
+peek's order toward a public release also lives in #9's member table; this file orders the
+moves, and #9 points here.
+
+## Moves
+
+| move | umbrella | batches | state | lane | waits on | model |
+|---|---|---|---|---|---|---|
+| - [x] 1 | #66 | 1: the mutation table side by side (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/78 | A | — | opus |
+| - [x] 2 | #67 | 2: the references (3 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/75 | B | — | fable |
+| - [x] 3 | #68 | 3: multi-scale occupancy and the shared fit code (4 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/87 | A | 1, 2 | opus |
+| - [x] 4 | #69 | 4: the models against the two books (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/84 | B | 2 | fable |
+| - [x] 5 | #70 | 5: the penalised fit, measured further (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/108 | A | 3, 7, 8 | opus |
+| - [x] 6 | #71 | 6: estimator inputs from records (3 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/119 | B | 2, 3, 7, 8, 9 | opus |
+| - [x] 7 | #92 | 7, 8: the driver for the logged runs; multi-scale's rule and what is measured beside it (5 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/101; the range's high end a fallback, follow-up #102 | A | — | fable then opus |
+| - [x] 8 | #93 | 9, 10, 12: occupancy's search on an orthogonal form; what the references read left under `R/`; removal's checks (6 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/106 | A | 7 | opus |
+| - [x] 9 | #94 | 11: the references from the group library (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/112 | B | 7, 8 | sonnet |
+| - [x] 10 | #103 | 13: before the flip (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/111 | B | 8 | opus |
+| - [x] 11 | #109 | 14, 15: removal's statistic that keeps sites apart; multi-scale above 0.5 (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/120 | A | 9 | opus |
+| - [ ] 12 | #9901 | 16: text keys before a radix sort (1 issue) | open: start here | A | — | sonnet |
+| - [ ] 13 | #9902 | 17: a history's calendar (3 issues) | **waiting** on PR #128 | A | 12 | opus |
+| - [ ] 14 | #9903 | 18: the species by units matrix (1 issue) | open | A | 13 | opus |
+
+Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
+release.
+
+## Order
+
+| # | tracking | batch | issues | gate | headless | why here |
+|---|---|---|---:|---|---|---|
+| 1 | #66 | the mutation table side by side: #63 | 1 | worker count and its default; the proof that only time changes | — | moves 3 and 4 each end on the whole table, 4 hours on one core at #14 |
+| 2 | #67 | the references: #62, #60, #54 | 3 | how much of the statistics store each article's read takes | — | #60 is on #8's bar and reads every `.bib` #62's script writes; #54 rides with the check this move runs |
+| 3 | #68 | multi-scale occupancy and the shared fit code: #44, #40, #49, #50 | 4 | #40's remedy; #49's floor; #50's outcome | — | one occupancy and one multi-scale logged run, the samples run and the table, paid once |
+| 4 | #69 | the models against the two books: #64, #39 | 2 | one pull request for all, or the first two and the rest split; answered 2026-11-25: the first two, with #52, #56 and #80 split | — | one consolidation, the check made to take a file per model, the first model read as the pattern |
+| 5 | #70 | the penalised fit, measured further: #31, #33 | 2 | #31's survey count against its cost; #33's cut-off rule before results | — | both run `data-raw/recovery_run-penalised.R` on #23's designs |
+| 6 | #71 | estimator inputs from records: #55, #59, #79 | 3 | a mode of `pk_history_build()` or a function of its own, asked once; #79's units and its minimum share of a visit | — | all in the `history` family, all write `research/records.md`, and all turn on what a unit is |
+| 7 | #92 | the driver for the logged runs: #91 | 1 | the three scripts' names; the one place the list of runs is read from | — | this move pays for the runs it drives, so it is written first and used |
+| 8 | #92 | multi-scale's rule and what is measured beside it: #88, #86, #90, #89 | 4 | #88's rule for the rule's form and half or every site; #86's rule for the range of occupancy; #90's two designs; #89's script or rewording; each written before its run | — | one multi-scale logged run, one samples run and one table serve #88 and #86; #90 and #89 run through the same harness |
+| 9 | #93 | occupancy's search on an orthogonal form: #85 | 1 | which Hessian the check reads; the two starts on the form; a shared helper or a copy | — | the one silent wrong answer on the list; a shared helper changes every model's recovery sources |
+| 10 | #93 | what the references read left under `R/`: #74, #76 | 2 | each of #74's four statements reworded, cited or owned; where the caption reader lives | — | `R/utils.R` is in all five models' recovery sources, so these ride the runs batch 9 pays for |
+| 11 | #94 | the references from the group library: #73, #60 | 2 | whether the occupancy article cites Guillera-Arroita et al. (2010); the four works the store named | — | both waited on the same seven works, and both end in `research/references.csv` and the five `.bib` files |
+| 12 | #93 | removal's checks, and what its read found: #95, #98, #96 | 3 | #95's three options for the `optimiser` row; #96's hard design, its facts written before its run, then a second statistic or a sentence in the help page | — | all three edit removal's recovery sources, whose help page batch 10 already rewords: one removal logged run, the table and the article rebuild, once |
+| 13 | #103 | before the flip: #8 (decisions 2 and 3), and `CLAUDE.md` above its marker | 1 | decided 2026-11-27: scrub what is current, rewrite no history; the course section to private memory | — | each piece stops a count the flip must clear from growing, so it runs while the bar's last rows are met |
+| 14 | #109 | removal's statistic that keeps sites apart: #105 | 1 | which statistic, beside or in place of the pooled one, its power on `p_differs` and level where the model holds measured before it is chosen, and what it does at two passes | — | one removal logged run, the mutation table and the write-up, shared with batch 15 |
+| 15 | #109 | multi-scale above 0.5: #102 | 1 | the form before any run: a floor on site detection that rises with occupancy, a range that widens with sites, or both; its grid and rule written before the run | — | one samples run beside batch 14's removal run, one table and one write-up |
+| 16 | #9901 | text keys before a radix sort: #118 | 1 | — | likely | one fix in the three steps after the read that sort text keys by radix, through the bytes-marked sort `R/pk_history_times.R` already has, each with a test and a mutation row |
+| 17 | #9902 | a history's calendar: #123, #125, #122 | 3 | #123's columns and where a row's periods begin; #125's steps, mixed offsets and an `NA` offset; #122's zero-day visit, days or a share, and a visit `min_share` leaves out; each measured on the example bundle and #79's two surveys before it is chosen | — | one calendar in `pk_history_build()` decides all three: where a period begins, on whose midnight, and the columns the days-out matrix keeps; #79's script measures them, once per survey |
+| 18 | #9903 | the species by units matrix: #59 | 1 | its columns (sites, visits or periods), unknown cells and taxa (its name and shape settled 2026-12-01) | — | it reads move 13's answer on what a column is, and both write `R/records-columns.R` and `research/records.md` |
+
+### 1. The mutation table side by side
+
+- [x] Carried by move 1, #66 (merged in https://github.com/NewGraphEnvironment/peek/pull/78)
+
+**Touches:** `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `research/recovery.md`, `CLAUDE.md`
+
+#63: run the table's rows across the machine's cores, each worker in its own worktree, slow
+rows first, the log in the table's order. Gate: the worker count and its default (the machine
+is a daily driver), and a serial and a parallel run of one commit compared row by row.
+
+### 2. The references
+
+- [x] Carried by move 2, #67 (merged in https://github.com/NewGraphEnvironment/peek/pull/75)
+
+**Touches:** `data-raw/vignette_bib.R`, `vignettes/`, `research/bayesian_alignment.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/logs/bayesian_alignment/`
+
+#62 first (the `.bib` files written all or none, named fixes in one table), then #60 (every
+article's citations checked against the page, the six rows #18 left outside its books given a
+verdict with a source), and #54 (the check's log named `i<N>` off the default branch). Waits on
+#14's pull request: its article is one of the five read.
+
+### 3. Multi-scale occupancy and the shared fit code
+
+- [x] Carried by move 3, #68 (merged in https://github.com/NewGraphEnvironment/peek/pull/87)
+
+**Touches:** `R/pk_fit_multiscale.R`, `R/pk_fit_occupancy.R`, `R/utils.R`, `R/recovery-multiscale.R`, `data-raw/multiscale_samples.R`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `vignettes/multiscale.Rmd`, `inst/vignette-data/`
+
+#44 moves `check_terms()` to `R/utils.R` and calls it from occupancy; #40 gives a polynomial
+far from zero its remedy; #49 decides the rule's floor on site detection; #50 measures sites
+that share water. One occupancy and one multi-scale logged run, the samples run and the table.
+#38, a single, comes after this move: it changes the same fits.
+
+### 4. The models against the two books
+
+- [x] Carried by move 4, #69 (#64 and #39; #52, #56 and #80 were split from it at its gate, 2026-11-25, each its own pull request) (merged in https://github.com/NewGraphEnvironment/peek/pull/84)
+
+**Touches:** `research/bayesian_alignment.md`, `research/bayesian_alignment_multiscale.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/bayesian_alignment_mutate.py`, `data-raw/bayesian_alignment_fixture.R`, `data-raw/logs/bayesian_alignment/`
+
+#64 consolidates the file first; then #39 adds multi-scale occupancy to the check's `models`, in a
+research file of its own, as the pattern the reads of removal, activity overlap and richness
+follow. After move 2, which writes the same file.
+
+### 5. The penalised fit, measured further
+
+- [x] Carried by move 5, #70 (merged in https://github.com/NewGraphEnvironment/peek/pull/108)
+
+**Touches:** `data-raw/recovery_run-penalised.R`, `data-raw/logs/recovery_run/`, `research/recovery.md`
+
+#31 measures occuPEN's bootstrap interval; #33 measures how far a weak penalty moves each
+survey's estimate, with its cut-off set by a rule before the results. Nothing is built unless
+#33's rule says it adds signal.
+
+### 6. Estimator inputs from records
+
+- [x] Carried by move 6, #71 (#55; #79 and #59 were split from it at its gate, 2026-12-01, each its own pull request, #79 first) (merged in https://github.com/NewGraphEnvironment/peek/pull/119)
+
+**Touches:** `R/pk_history_build.R`, `R/pk_fit_overlap.R`, `R/pk_fit_richness.R`, a new `R/pk_history_times.R`, a new `R/pk_history_matrix.R`, `tests/testthat/test-pk_history_build.R`, a new `tests/testthat/test-pk_history_times.R`, a new `tests/testthat/test-pk_history_matrix.R`, `research/records.md`, `NEWS.md`, `_pkgdown.yml`, `vignettes/overlap.Rmd`, `vignettes/richness.Rmd` (the new files are named at its gate: a mode of the history builder, or functions of their own)
+
+#55 (times of day in radians from records, for overlap) and #59 (the species x units matrix,
+for richness), with their shared gate question asked once; #14's pull request, which this
+waited on, has merged. #79 joined on 2026-11-26: units larger than a deployment, and a short
+first or last visit, in `pk_history_build()`, measured on two surveys before either is chosen.
+
+### 7. The driver for the logged runs
+
+- [x] Carried by move 7, #92 (merged in https://github.com/NewGraphEnvironment/peek/pull/101)
+
+**Touches:** `data-raw/logs/recovery_run/README.md`, `CLAUDE.md`, and three new scripts under data-raw whose names its gate sets
+
+#91: the launch, the collection and the comparison of the logged runs made side by side, kept
+as run in #68's archive, become `data-raw/` scripts with the list of runs read from one place.
+Written first in this move and used for its runs.
+
+### 8. Multi-scale's rule, and what is measured beside it
+
+- [x] Carried by move 7, #92 (merged in https://github.com/NewGraphEnvironment/peek/pull/101)
+
+**Touches:** `R/recovery-multiscale.R`, `data-raw/multiscale_samples.R`, `data-raw/multiscale_shared.R`, `data-raw/recovery_mutate.R`, `tests/testthat/test-recovery-multiscale-designs.R`, `tests/testthat/test-recovery-bundle.R`, `research/recovery.md`, `research/bayesian_alignment_multiscale.md`, `vignettes/multiscale.Rmd`, `inst/vignette-data/`
+
+#88 (the rule's form: one floor admits a survey that misses and turns away one that meets) and
+#86 (the rule's range of occupancy, measured at 0.5 only) both end in
+`recovery_rule_multiscale`. #90 runs the shared-water script on two more designs, and #89 gives
+the two-starts counts a seeded producer or rewords them. Each gate is a rule written before its
+run. The alignment read's rows `standard_rule` and `two_starts` are read again, with the check.
+
+### 9. Occupancy's search on an orthogonal form
+
+- [x] Carried by move 8, #93 (merged in https://github.com/NewGraphEnvironment/peek/pull/106)
+
+**Touches:** `R/pk_fit_occupancy.R`, `R/pk_fit_multiscale.R`, `R/utils.R`, `tests/testthat/`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment.md`, `research/bayesian_alignment_multiscale.md`, `vignettes/occupancy.Rmd`, `inst/vignette-data/`, `NEWS.md`
+
+#85: `~ x + I(x^2)` with `x` far from zero ends short of its maximum with every check passing,
+measured on 120 surveys. The remedy #40 gave the multi-scale fit, with a test first to the rule
+#40 was held to. After move 7, which writes the same table, record and bundles.
+
+### 10. What the references read left under `R/`
+
+- [x] Carried by move 8, #93 (merged in https://github.com/NewGraphEnvironment/peek/pull/106)
+
+**Touches:** `R/utils.R`, `R/pk_sim_removal.R`, `R/pk_fit_removal.R`, `R/pk_fit_richness.R`, `vignettes/overlap.Rmd`, `vignettes/richness.Rmd`, `tests/testthat/test-references.R`, `research/references.csv`, `data-raw/recovery_mutate.R`
+
+#74 (four statements that say more than the page they cite) and #76 (a citation key in a
+chunk's caption, seen by neither guard). Each edit under `R/` costs logged runs, which batch 9
+already pays for.
+
+### 11. The references from the group library
+
+- [x] Carried by move 9, #94 (merged in https://github.com/NewGraphEnvironment/peek/pull/112)
+
+**Touches:** `data-raw/vignette_bib.R`, `vignettes/`, `research/references.csv`, `research/references_sources.csv`, `research/references.md`, `data-raw/references_check.R`
+
+#73 writes each article's `.bib` from the Zotero group library and takes the library's keys;
+#60 reads there the rows the references record still has as `not read`, which is a row of #8's
+bar. The plan first confirms the seven works NewGraphEnvironment/knowledge#274 named are in the
+library.
+
+### 12. Removal's checks, and what its read found
+
+- [x] Carried by move 8, #93 (merged in https://github.com/NewGraphEnvironment/peek/pull/106)
+
+**Touches:** `R/pk_fit_removal.R`, `R/recovery-removal.R`, `tests/testthat/test-pk_fit_removal.R`, `tests/testthat/test-recovery-removal.R`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `research/bayesian_alignment_removal.md`, `data-raw/bayesian_alignment_check.R`, `vignettes/removal.Rmd`, `inst/vignette-data/`, `NEWS.md`, and `R/pk_diag_convergence.R` where #95's gate chooses a row that is not run
+
+#95 (the `optimiser` row passes on every removal fit, since the fit writes the code that row
+reads), #98 (at two passes the goodness-of-fit row gives its reason to fits it is false of:
+test the catch before the passes, and reword four sentences) and #96 (a hard design with a
+capture probability that differs among sites, then a second statistic or a sentence in the help
+page, by its number). Filed by #52's read and its review. After pull request #100, which adds
+`research/bayesian_alignment_removal.md`: two of that file's rows stop being `should change`,
+and the alignment check is run after.
+
+### 13. Before the flip
+
+- [x] Carried by move 10, #103 (merged in https://github.com/NewGraphEnvironment/peek/pull/111)
+
+**Touches:** `CLAUDE.md`, `.claude/`, `planning/archive/`, `research/public.md`, `data-raw/public_scan.py`
+
+#8 left two of its decisions for later: the remedy for each kind of name, and the
+`--pre-public` run. This move takes both, and slims `CLAUDE.md` above its marker. It neither
+flips the repository nor cuts the release.
+
+### 14. Removal's statistic that keeps sites apart
+
+- [x] Carried by move 11, #109 (merged in https://github.com/NewGraphEnvironment/peek/pull/120)
+
+**Touches:** `R/pk_fit_removal.R`, `R/recovery-removal.R`, `tests/testthat/test-pk_fit_removal.R`, `tests/testthat/test-recovery-removal.R`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `vignettes/removal.Rmd`, `inst/vignette-data/`
+
+#105: a goodness-of-fit statistic that keeps the sites apart, beside or in place of the pooled
+chi-square, because on `p_differs` the pooled one rejects about one survey in five while
+abundance at the low-capture sites runs 28% short. The gate chooses the statistic and its row,
+measured on the goodness-of-fit scenarios before it is chosen.
+
+### 15. Multi-scale above 0.5
+
+- [x] Carried by move 11, #109 (merged in https://github.com/NewGraphEnvironment/peek/pull/120)
+
+**Touches:** `R/recovery-multiscale.R`, `data-raw/multiscale_samples.R`, `tests/testthat/test-recovery-multiscale-designs.R`, `data-raw/recovery_mutate.R`, `research/recovery.md`, `vignettes/multiscale.Rmd`, `inst/vignette-data/`
+
+#102: the rule's range of occupancy stops at 0.5, a fallback, though larger surveys hold the bar
+at 0.6 and 0.7. The gate chooses the form before any run; the grid and its rule are written
+before the samples run, and the rule changes only as that rule reads it.
+
+### 16. Text keys before a radix sort
+
+- [ ] Carried by move 12, #9901
+
+**Touches:** `R/pk_history_build.R`, `R/pk_events_group.R`, `R/pk_effort_tally.R`, `tests/testthat/test-pk_history_build.R`, `tests/testthat/test-pk_events_group.R`, `tests/testthat/test-pk_effort_tally.R`, `data-raw/recovery_mutate.R`, `NEWS.md`
+
+#118: a site or taxon name beyond ASCII whose encoding is `unknown`, as `read.csv()` marks it,
+stops `pk_history_build()`, `pk_events_group()` and `pk_effort_tally()` at a radix sort, with an
+error that names no site (`pk_history_units()` sorts only numbers). Each sorts its text keys
+through `text_order()` and `text_sorted()`, the bytes-marked sort `R/pk_history_times.R` already
+has, called where they are: not `enc2utf8()`, which writes text beyond ASCII as escapes in a C
+locale and which the mutation table plants as a defect (`times-taxa-enc2utf8`), and not moved
+into `R/utils.R`, which is in every model's recovery sources. A test in any locale, as
+`tests/testthat/test-pk_history_times.R` has, and a mutation row for each step. No gate. First,
+since move 13 edits two of the same steps.
+
+### 17. A history's calendar
+
+- [ ] Carried by move 13, #9902
+
+**Touches:** `R/pk_history_build.R`, `R/pk_effort_tally.R`, `R/pk_history_units.R`, `R/pk_records_wi.R`, a new `R/pk_history_days.R`, `R/records-columns.R`, `tests/testthat/test-pk_history_build.R`, `tests/testthat/test-pk_effort_tally.R`, `tests/testthat/test-pk_history_units.R`, a new `tests/testthat/test-pk_history_days.R`, `data-raw/history_units_measure.R`, `data-raw/logs/history_units_measure/`, `data-raw/recovery_mutate.R`, `research/records.md`, `vignettes/wildlife-insights.Rmd`, `NEWS.md`
+
+#123 (count each row's periods from its own start, so a unit has a short visit at its end only and
+a history is as wide as its longest unit), #125 (cut days at the cameras' midnight once a camera
+read is moved to UTC, from the table's `utc_offset`) and #122 (a sites x visits matrix of days
+out, in step with the history, for a detection covariate). One calendar decides all three: where
+a row's periods begin, on whose midnight, and which columns the days-out matrix keeps, which
+#122's body says must be #123's. Each gate question is answered on a measurement of the example
+bundle and #79's two camera surveys before it is chosen: #79's script, extended to take the
+offset and to run without a fixes file, run once per survey; the two surveys are the first
+user's bundles, outside the repository, so the move runs where they are. #125 also changes what
+the reader's help and the Wildlife Insights article say of UTC days, as #128 leaves them. Waits on
+pull request #128 (#121), which gives the reader `utc_offset`. The new function's file is listed
+in `records_steps`, outside every model's digest; the file name is the gate's.
+`research/records.md` is near the research check's 3,000 words after #128. Its plan may split
+#122, or #125, into a pull request of its own.
+
+### 18. The species by units matrix
+
+- [ ] Carried by move 14, #9903
+
+**Touches:** a new `R/pk_history_matrix.R`, `R/records-columns.R`, a new `tests/testthat/test-pk_history_matrix.R`, `tests/testthat/test-recovery-bundle.R`, a new `data-raw/richness_units.R`, a new `data-raw/logs/richness_units/`, `inst/vignette-data/`, `vignettes/richness.Rmd`, `research/records.md`, `data-raw/recovery_mutate.R`, `NEWS.md`
+
+#59: `pk_history_matrix()`, the species x units matrix `pk_fit_richness()` takes, with its plan and
+seven decisions in its body. Its measurement of the richness article's two repeat-visit designs
+(`repeat_visits`, `repeat_few`) reads their facts from `R/recovery-richness.R` and adds nothing
+there: that file is in richness's recovery sources, and an edit costs a richness logged run. Its
+bundle is held by `tests/testthat/test-recovery-bundle.R`, as every bundle in
+`inst/vignette-data/` is. After move 13, whose answer on what a column is its gate reads.
+
+## Singles
+
+- #27: the eDNA readers; its gate answered 2026-11-27 (one reader per shape, the pike levels as recorded, `pk_history_build()` indexing by position); after move 13, since its position indexing changes `pk_history_build()`, which moves 12 and 13 edit.
+- #28: the fish camera readers; its gate answered 2026-11-27 (a Darwin Core archive reader and one each for the other two).
+- #104: a digital PCR laboratory's per-well results, split from #27 at its gate; after #27's long reader.
+- #29: the record schema registered in crate, with a crate upgrade at its gate.
+- #5: the platforms and standards survey; a stem for writing records out is the owner's at its gate.
+- #4: report outputs and covariates; a stem for covariates is the owner's at its gate.
+- #38: a stopping rule the goodness-of-fit check can simulate; move 3, which changed the same fits, has merged. It stays a single (owner, 2026-11-26).
+- #47: Get started rebuilt around what a survey missed; how a reader gets the records table is decided first.
+- #15: flick in the dependency survey; flick now has functions to measure.
+- #51: waits on an unmarked release newer than 1.5.2.
+- #65: consolidate `research/recovery.md`; its tables are written by `data-raw/recovery_tables.R`, which moves with it.
+- #56, then #80: activity overlap and richness read against the two books, each its own pull request (owner, 2026-11-25), one after the other since each adds an entry to `data-raw/bayesian_alignment_check.R`, after #52's read of removal (merged in pull request #100). They follow the pattern #39 set. Suggested model: fable for the whole of each read, with no plan-then-build split, since the plan and the read are one activity (the sweep's report, 2026-11-26; a single has no model cell).
+- #83: two verdicts of the alignment read, with pages found since; waits on the owner's answer in its body, then one short pull request.
+- #81: whether multi-scale occupancy gets a second goodness-of-fit statistic; waits on the owner's answer in its body.
+- #99: the sentence, in the removal article and `research/recovery.md`, that abundance's interval cannot be narrower than a fish: true of the designs measured and false at many passes. Prose only, with no logged run, and first among the singles, since the article is public.
+- #107: build the weak-penalty sensitivity check as a diagnostics row, split from move 5 (#70); whether to build it, and what it says on low-detection data, are its gate's (model: fable).
+- #97: whether removal takes sites with different numbers of passes; waits on the owner's answer in its body. If yes it is a plan of its own, beside #38 and the first-user repo's issue 6.
+- #121: the cameras' offset from UTC in `pk_records_wi()`, and `pk_history_times()` stopping without it; built, in pull request #128, open. Move 13 waits on it.
+- #126: keep the detections `pk_records_wi()` drops, with the reason, beside its checks; after pull request #128, which edits the same reader, and its own pull request (model: opus).
+
+## Closed and transferred
+
+None on the first pass. Closed by their own pull requests since, and listed under Singles until 2026-11-26: #25 (the Wildlife Insights reader, https://github.com/NewGraphEnvironment/peek/pull/82) and #26 (the electrofishing reader, https://github.com/NewGraphEnvironment/peek/pull/77).
+
+Closed at the pass of 2026-12-15, on the owner's word: #8 (going public): done, every step of its body taken, the last one, peek's registry row reading `readme: true`, in the conventions repo since 2026-12-01; `showcase` waits on the website, and the body says it is not needed to close the issue.
