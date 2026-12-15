@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.4.0
 
 * `pk_history_units()` makes a detection history's rows units larger than a deployment: a place
   in one round of the survey, named by a column such as an event name, or a place in one period
