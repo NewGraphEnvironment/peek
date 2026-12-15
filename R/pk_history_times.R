@@ -112,6 +112,19 @@ pk_history_times <- function(x, sites, taxon = NULL, time = "sun") {
   if (length(unique(x$survey)) > 1L) {
     chk::abort_chk("`x` holds ", length(unique(x$survey)), " surveys. Take the times of one survey at a time.")
   }
+  # a reader marks a table whose times are a camera's clock, not UTC, with `utc_offset` `NA`
+  # (peek#121): read by longitude, each would be moved twice
+  if ("utc_offset" %in% names(x)) {
+    n <- sum(x$detected %in% 1L & !is.na(x$time) & is.na(x$utc_offset))
+    if (n) {
+      chk::abort_chk(
+        "`x` has ", n, " timed detection", if (n > 1L) "s", " whose `utc_offset` is `NA`: ",
+        if (n > 1L) "their times are" else "its time is", " a camera's clock, not UTC, so no time of day ",
+        "can be read from ", if (n > 1L) "them" else "it", ". Read the bundle again with ",
+        "`pk_records_wi(utc_offset = )`, the hours the cameras' clocks are ahead of UTC (negative west)."
+      )
+    }
+  }
   unseen <- setdiff(taxon, x$taxon)
   if (length(unseen)) {
     warning(

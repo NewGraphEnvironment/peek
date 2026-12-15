@@ -93,13 +93,13 @@ merges second merges `main` and re-reads the sentences on midnight and the table
 
 ## Phase 2: The times step stops without it, tests first
 
-- [ ] `tests/testthat/test-pk_history_times.R`, red first: a table marked `NA` stops, with a
+- [x] `tests/testthat/test-pk_history_times.R`, red first: a table marked `NA` stops, with a
       message naming `pk_records_wi(utc_offset =)`, for both kinds of time and after
       `pk_events_group()`; one `NA` among given offsets stops; `NA` only on rows with no time, or
       not detections, does not; no column is as today
-- [ ] The issue's case: the example bundle at -6 gives 00:41:53 back as that plus the gap between
+- [x] The issue's case: the example bundle at -6 gives 00:41:53 back as that plus the gap between
       its clock and mean solar time (24 minutes), worked by hand from the longitude
-- [ ] The refusal in `pk_history_times()`, before positions are read
+- [x] The refusal in `pk_history_times()`, before positions are read
 
 ## Phase 3: Documentation
 

@@ -59,3 +59,14 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-15
+- Completed: `utc_offset` in `pk_records_wi()` (`wi_offset_read()`), the move as the last step,
+  the `deployments` attribute, checks `time_utc_offset` and `time_offset_longitude`; tests red
+  then green; the left-out read compared with `main` on the example bundle
+- Commits: c282f48
+
+## Phase 2, 2026-12-15
+- Completed: the refusal in `pk_history_times()` before positions are read; tests red (7) then
+  green, the issue's case among them (01:05:53 by the mean sun)
+- Next: Phase 3, documentation
