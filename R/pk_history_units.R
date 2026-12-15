@@ -90,19 +90,19 @@ pk_history_units <- function(x, by = NULL, cuts = NULL) {
   if (!is.null(by)) units_by(x, by) else units_cut(x, cuts)
 }
 
-# The cuts, checked, as day-of-year text in order.
+# The cuts, checked: day-of-year text, each once.
 units_cuts <- function(cuts) {
   chk::chk_character(cuts)
   chk::chk_not_empty(cuts)
   chk::chk_not_any_na(cuts)
-  form <- !grepl("^[0-9]{2}-[0-9]{2}$", cuts) | grepl("\n", cuts, fixed = TRUE)
+  form <- !grepl("^[0-9]{2}-[0-9]{2}$", cuts)
   if (any(form)) {
     chk::abort_chk("`cuts` are days of the year, written \"MM-DD\" such as \"04-01\": not ",
                    paste0("\"", cuts[form], "\"", collapse = ", "), ".")
   }
   # a day of a year that is not a leap year is a day of every year
   day <- as.Date(paste0("2001-", cuts), format = "%Y-%m-%d")
-  off <- is.na(day) | format(day, "%m-%d") != cuts
+  off <- is.na(day)
   if (any(off)) {
     chk::abort_chk("`cuts` must be days of every year, and ", paste0("\"", cuts[off], "\"", collapse = ", "),
                    if (sum(off) == 1L) " is not." else " are not.")
@@ -111,7 +111,7 @@ units_cuts <- function(cuts) {
     chk::abort_chk("`cuts` gives ", paste0("\"", unique(cuts[duplicated(cuts)]), "\"", collapse = ", "),
                    " more than once.")
   }
-  sort(cuts, method = "radix")
+  cuts
 }
 
 # Units named by a column.
