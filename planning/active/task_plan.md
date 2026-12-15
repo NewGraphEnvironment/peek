@@ -128,7 +128,8 @@ merges second merges `main` and re-reads the sentences on midnight and the table
 
 ## Phase 4: Guards, review, close
 
-- [ ] `/code-check branch`, then merge `main` (plan review: before the rows, CLAUDE.md)
+- [x] `/code-check branch`, then merge `main` (plan review: before the rows, CLAUDE.md)
+- [ ] A review round over the merge's resolution and the rows, and the verdict written again
 - [ ] Rows in `data-raw/recovery_mutate.R`: the sign turned round; the move made before the checks;
       offsets matched by order, not name; the `deployments` attribute left unmoved; the mark
       left out; the times step's stop removed; each refusal; the 4 hours; a deployment with no

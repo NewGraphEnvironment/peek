@@ -79,3 +79,15 @@ mandate; the merge stays with me.
   as-written copy rendered), records.md, NEWS, the two reference rows' line numbers, empty-input
   tests; `check_pkgdown()` clean; no lint on the changed files against a scratch install
 - Next: Phase 4
+
+## Phase 4, 2026-12-15
+- `/code-check branch`: five rounds and three enumerations (`review-round1.md` to
+  `review-round5.md`, `review-enumeration.md`); ended on an enumeration, findings inside earlier
+  fixes in rounds 2 to 5. Two passages were cut rather than reworded a third time: records.md's
+  paragraph on what the steps do with `utc_offset`, and the sign check's reach in hours (help,
+  check comment, records.md). Verdict at ec8bf74
+- Merged `main` after #79 merged (PR #124, v0.4.0): conflicts in the help, records.md and NEWS,
+  both sides kept; `pk_history_units()` named among the steps that count UTC days; whole suite
+  5,222 pass, 1 expected skip
+- 21 mutation rows (24f79ab); run with every `wi-`, `times-`, `units-` and `share-` row by id,
+  141 rows, log `data-raw/logs/recovery_run/20261215_i121_recovery_mutate_clock.txt`

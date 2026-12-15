@@ -59,3 +59,17 @@ Relates to #55, #25
   checks of the read with the offset.
 - **An offset of 0 at 84 degrees west is flagged**, as intended: my first empty-input test
   expected one far deployment and there were two.
+
+## Phase 4, 2026-12-15
+
+- **The mutation run** (log `data-raw/logs/recovery_run/20261215_i121_recovery_mutate_clock.txt`):
+  141 rows by id (the Wildlife Insights reader's, the times of day's, #79's 35 and this branch's
+  21), 161 tests unmutated with 0 failed; all 141 noticed, in about 2 minutes on 4 workers.
+- **Every new test turns red under a row**, counted from the log's `red:` lines: the 12 new
+  tests of `test-pk_records_wi.R` under 1 to 9 rows each, the 4 of `test-pk_history_times.R`
+  under 1 to 5.
+- **The review's cost:** five rounds and the plan review, six reviewer spawns, past the bound
+  of about five. Each of rounds 2 to 5 found a public claim made wrong by hand: a reworded
+  sentence, a label copied from the plan, a time rounded, a reach in hours. What ended it was
+  measuring the claim (the check run over the time zone table, every clock time matched to a run)
+  rather than another rewording.
