@@ -6592,7 +6592,7 @@ mutations <- list(
     tests = "pk_records_wi|pk_history_times"
   ),
   list(
-    id = "wi-offset-finite", what = "an offset that is missing or not finite let through",
+    id = "wi-offset-finite", what = "an offset that is missing or not finite let through to an unclear stop",
     file = "R/records-wi.R",
     edits = list(c(
       "if (!is.numeric(utc_offset) || !length(utc_offset) || any(!is.finite(utc_offset))) {",
@@ -6619,7 +6619,7 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
-    id = "wi-offset-partly-named", what = "an offset with no name among named ones let through",
+    id = "wi-offset-partly-named", what = "an offset with no name among named ones let through to an unclear stop",
     file = "R/records-wi.R",
     edits = list(c("if (any(is.na(nm) | !nzchar(nm))) {", "if (FALSE) {")),
     tests = "pk_records_wi"

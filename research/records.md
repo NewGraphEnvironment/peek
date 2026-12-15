@@ -324,8 +324,8 @@ sampling year, named by the bundle's event name, and a camera position in one se
 (owner, 2026-12-15): `by` names the unit by a column, `site / value`, and `cuts` cuts each
 deployment at days of the year, `site / date` for the date its period began. An event name is not
 a calendar year (`2007.01` began in 2008), so both are needed. A cut falls at midnight UTC, the
-clock the table's times are on; where a reader keeps a camera's local clock as UTC (#121), a cut
-falls at local midnight. Bush and road cameras at one position stay two units, as that survey's
+clock the table's times are on; where a reader leaves a camera's clock unmoved, its `utc_offset`
+`NA` (#121), a cut falls at the camera's midnight. Bush and road cameras at one position stay two units, as that survey's
 own report has them.
 
 On both surveys every detection and every day out is kept, and the units are the report's own,
