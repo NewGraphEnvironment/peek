@@ -39,13 +39,14 @@ for (i in seq_along(f)) cat(sprintf("%-19s sha256 %s  %s\n", names(f)[i], sha(f[
 for (p in peek:::wi_images_files(dir_bundle)) cat(sprintf("%-19s sha256 %s  %s\n", "images", sha(p), basename(p)))
 
 fixes <- peek:::wi_csv_read(path_fixes)
+if (!"dataset" %in% names(fixes)) stop("the fixes file has no `dataset` column")
 fixes <- fixes[fixes$dataset %in% dataset, , drop = FALSE]
 x <- pk_records_wi(dir_bundle, survey = dataset, fixes = fixes)
 dep <- attr(x, "deployments")
 x <- pk_records_check(x)
 cat("\nread:", length(unique(x$visit)), "deployments at", length(unique(x$site)), "places;",
     sum(x$detected %in% 1L), "detections; event name on", sum(!is.na(dep$event_name)), "of", nrow(dep),
-    "deployments\n")
+    "deployments; fixes given:", nrow(fixes), "\n")
 
 if (is.null(cuts)) {
   if (!units_spec %in% names(dep)) stop("the deployments have no column ", units_spec)

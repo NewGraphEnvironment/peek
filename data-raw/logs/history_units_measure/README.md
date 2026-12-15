@@ -1,7 +1,7 @@
 # history_units_measure logs
 
 Written by `data-raw/history_units_measure.R` (peek#79), which reads a Wildlife Insights bundle
-with `pk_records_wi()`, its fixes applied, makes units larger than a deployment with
+with `pk_records_wi()`, with the fixes file's rows for it (the log counts them), makes units larger than a deployment with
 `pk_history_units()`, holds them to the first user's report's own units piece for piece, and
 builds weekly histories with `pk_history_build()` at `min_share` 0, 1/2 and 1, each fitted with
 `pk_fit_occupancy()`. It stops unless every detection and every day out is kept.

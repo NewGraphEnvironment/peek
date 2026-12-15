@@ -70,8 +70,8 @@ that starts on a cut, or ends on one, is not cut there.
 \examples{
 x <- pk_records_wi(system.file("extdata", "wi_example", package = "peek"), survey = "example")
 
-# each place in summer from 1 April and winter from 1 October: these cameras ran from March
-# into May, so each is cut at midnight UTC on 1 April
+# each place in summer from 1 April and winter from 1 October: these places' cameras ran
+# from March into May, so each place is cut at midnight UTC on 1 April
 seasons <- pk_history_units(x, cuts = c("04-01", "10-01"))
 unique(seasons[c("site", "place", "period")])
 pk_history_build(seasons, taxon = "Odocoileus virginianus", visit = 7)

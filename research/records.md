@@ -276,7 +276,8 @@ setter wrote local time into a field read as UTC. Each is the reader's move to U
 
 **Verified:** 2026-12-15 · **Issues:** #79, from #25's gate · **Produced by:**
 `data-raw/history_units_measure.R` on both Wildlife Insights surveys the first user reports on,
-fixes applied (logs `data-raw/logs/history_units_measure/20261215_i79_*`).
+with the fixes file's rows for each (17 for the season survey, none for the place-year survey;
+logs `data-raw/logs/history_units_measure/20261215_i79_*`).
 
 A history has one row per site, and a camera survey's row is often larger than a deployment and
 smaller than a place's whole survey. Two shapes are in the first user's reports: a place in one
@@ -331,7 +332,8 @@ a cut is split between two units. The fits, with no covariates:
 | | half | 16,057 | 1,243 | 6 | 36.2% | 16.8% |
 | | full | 14,912 | 1,229 | 18 | 35.7% | 17.7% |
 
-Leaving out short weeks raises weekly detection, most where a survey has the most short weeks,
+Leaving out short weeks raises weekly detection, most where they are the larger share of a
+survey's weeks (18% of the place-year survey's, 7% of the season survey's),
 and moves occupancy by at most 1.8 percentage points at half a week, 2.2 at a full week. Keeping
 only full weeks costs units their every detection. With log days out as a detection covariate and every visit kept, a prototype at #79's
 planning put the season survey's occupancy within 1 point of the half rule; a matrix of days out
