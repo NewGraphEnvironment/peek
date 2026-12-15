@@ -98,3 +98,6 @@ mandate; the merge stays with me.
 - Mutation rows: 81 at 5b7c074, then round 3's three at d847ed5, all noticed
 - Whole suite at 69a3a7e, before the review's fixes: 606 blocks, 0 red, 1 skipped
 - Verdict: `review-verdict.md` at 88d32f2
+- Main had not moved (no merge needed). Final tree 204aa33: whole suite 606 blocks, 0 red, 1
+  skipped (#51's, waits on unmarked); `R CMD check` 0 errors, 0 warnings, 1 note (could not
+  verify the current time); vignettes rebuilt OK. Public scan of the tree: no hit the branch adds

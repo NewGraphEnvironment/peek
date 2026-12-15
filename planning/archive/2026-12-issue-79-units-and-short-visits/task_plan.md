@@ -127,11 +127,11 @@ Mechanism, decided here (reported, not asked):
       `records-steps-missing` updated for the longer list, with one more that drops only
       `R/pk_history_units.R`; run by id every row whose file is `R/pk_history_build.R`,
       `R/records-columns.R` or `R/pk_history_units.R`, not only the new ones (review B1)
-- [ ] `/code-check branch`, then merge `main`, then the whole suite under R 4.5.2
+- [x] `/code-check branch`, then merge `main`, then the whole suite under R 4.5.2
 - [x] File the days-out matrix issue, and one for weeks counted from each unit's own start (review
       A1), attach both to the umbrella's track; #59's body gets the
       answer to "what a unit is"
-- [ ] `python3 data-raw/public_scan.py --only tree`, `/planning-archive`, `/gh-pr-push`
+- [x] `python3 data-raw/public_scan.py --only tree`, `/planning-archive`, `/gh-pr-push`
       (`Bump: minor`)
 
 ## Critical files
@@ -146,10 +146,10 @@ Reused: `pk_records_check()`, `records_unit_key()`, `history_by_days()`'s period
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 - Every new test is red before its code, and each mutation row is noticed.
 - `min_share = 0` gives histories identical to today's on the shipped records and both surveys.
