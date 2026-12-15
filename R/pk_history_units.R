@@ -127,6 +127,8 @@ units_by <- function(x, by) {
   } else {
     as.character(v)
   }
+  # format() writes a missing number as the text "NA"
+  value[is.na(v)] <- NA_character_
   if (anyNA(value)) {
     n <- sum(is.na(value))
     chk::abort_chk(n, if (n == 1L) " row has" else " rows have", " no `", by, "`, so no unit to be in.")

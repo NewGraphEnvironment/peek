@@ -6271,6 +6271,15 @@ mutations <- list(
     tests = "pk_history_units"
   ),
   list(
+    id = "units-by-number-na", what = "a missing number in `by` written as the text NA, so a unit",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  value[is.na(v)] <- NA_character_\n",
+      ""
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
     id = "units-by-na", what = "a row with no `by` value let through",
     file = "R/pk_history_units.R",
     edits = list(c(

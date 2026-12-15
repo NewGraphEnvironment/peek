@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue peek#79 from its parked PWF baseline. Repo ~/Projects/repo/peek, branch `79-units-larger-than-a-deployment-and-short`,
+Continue peek#79 from its parked PWF baseline. Repo: the peek checkout, branch `79-units-larger-than-a-deployment-and-short`,
 parked 2026-12-15 by `/planning-init peek#79 park`, branched from origin/main at 7c1ee06.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/peek && git fetch -q origin
+cd <the peek checkout> && git fetch -q origin
 git worktree list | grep -F '[79-units-larger-than-a-deployment-and-short]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../peek-79 79-units-larger-than-a-deployment-and-short and cd there
 git checkout 79-units-larger-than-a-deployment-and-short   # fails: the branch is not on origin

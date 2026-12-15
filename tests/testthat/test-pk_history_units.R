@@ -41,6 +41,13 @@ test_that("`by` refuses an absent column, a missing value, a unit with two value
   expect_error(pk_history_units(x, by = "event"), "no column `event`")
   x$event <- c("2021", NA)
   expect_error(pk_history_units(x, by = "event"), "1 row has no `event`")
+  # a number written as text must not turn its missing value into "NA"
+  x$event <- c(2021, NA)
+  expect_error(pk_history_units(x, by = "event"), "1 row has no `event`")
+  x$event <- c(2021L, NA)
+  expect_error(pk_history_units(x, by = "event"), "1 row has no `event`")
+  x$event <- c(2021, NaN)
+  expect_error(pk_history_units(x, by = "event"), "1 row has no `event`")
   # the two rows of deployment d1 disagree
   y <- rbind(x[1, ], x)
   y$time[1] <- utc("2021-05-04 10:00:00")
