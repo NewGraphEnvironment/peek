@@ -102,12 +102,13 @@
 #'
 #' # weeks of camera days as the visits, for one species
 #' pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7)
-pk_records_wi <- function(dir, survey, fixes = NULL) {
+pk_records_wi <- function(dir, survey, fixes = NULL, utc_offset = NULL) {
   chk::chk_string(dir)
   if (!dir.exists(dir)) wi_abort("`dir` names no directory: ", dir, ".")
   chk::chk_string(survey)
   fixes <- wi_fixes_read(fixes)
   b <- wi_bundle_read(dir)
+  ids <- b$deployments$deployment_id
   b <- wi_fixes_apply(b, fixes)
   b$deployments <- wi_deployments_type(b$deployments)
   dep <- b$deployments
@@ -120,6 +121,7 @@ pk_records_wi <- function(dir, survey, fixes = NULL) {
       "and another deployment's place name is that id: the two places would be one site."
     )
   }
+  dep$utc_offset <- wi_offset_read(utc_offset, ids, dep$deployment_id)
   b$deployments <- dep
 
   img <- b$images
@@ -161,15 +163,23 @@ pk_records_wi <- function(dir, survey, fixes = NULL) {
     replicate = rep(NA_character_, nrow(rows)), start = dep$start[k], end = dep$end[k],
     effort = as.numeric(difftime(dep$end[k], dep$start[k], units = "days")),
     effort_unit = rep("day", nrow(rows)), time = rows$time, taxon = rows$taxon, detected = rows$detected,
-    count = rows$count, stringsAsFactors = FALSE
+    count = rows$count, utc_offset = dep$utc_offset[k], stringsAsFactors = FALSE
   )
   x <- x[order(k, x$time, x$taxon, method = "radix", na.last = TRUE), , drop = FALSE]
   x <- pk_records_check(x)
-  attr(x, "checks") <- wi_checks(b, rec)
+  checks <- wi_checks(b, rec)
+  # the move to UTC is the last step, so the midnight end, the drops, the merge and the checks
+  # each read the camera's own dates; a deployment with no offset keeps its clock's times
+  shift <- function(v, h) v - ifelse(is.na(h), 0, h) * 3600
+  x$start <- shift(x$start, x$utc_offset)
+  x$end <- shift(x$end, x$utc_offset)
+  x$time <- shift(x$time, x$utc_offset)
+  attr(x, "checks") <- checks
   attr(x, "deployments") <- data.frame(
     deployment_id = dep$deployment_id, site = dep$site, placename = dep$placename, longitude = dep$longitude,
     latitude = dep$latitude, fuzzed = dep$fuzzed, camera_id = dep$camera_id, feature_type = dep$feature_type,
-    event_name = dep$event_name, start = dep$start, end = dep$end, stringsAsFactors = FALSE
+    event_name = dep$event_name, start = shift(dep$start, dep$utc_offset), end = shift(dep$end, dep$utc_offset),
+    utc_offset = dep$utc_offset, stringsAsFactors = FALSE
   )
   x
 }

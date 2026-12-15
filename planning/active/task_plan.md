@@ -80,15 +80,15 @@ merges second merges `main` and re-reads the sentences on midnight and the table
 
 ## Phase 1: The reader takes the offset, tests first
 
-- [ ] `tests/testthat/test-pk_records_wi.R`, red first: one offset moves `start`, `end` and `time`
+- [x] `tests/testthat/test-pk_records_wi.R`, red first: one offset moves `start`, `end` and `time`
       and leaves `effort`, `count` and the row order; one per deployment moves each by its own,
       whatever order it is given in; 5.75 and 0; left out, everything but the new column and
       checks is identical to today; an end at midnight, a picture on the last second and the
       drops are decided on the camera's clock; all other checks are identical with and without
       an offset; the `deployments` attribute agrees with the table; each refusal
-- [ ] Update the test that holds the result to the table's columns alone: those, then `utc_offset`
-- [ ] `wi_offset_read()` in `R/records-wi.R`, and the move in `pk_records_wi()`
-- [ ] The two checks in `R/records-wi-checks.R`, each with a `pass` or `info` and a `found` case.
+- [x] Update the test that holds the result to the table's columns alone: those, then `utc_offset`
+- [x] `wi_offset_read()` in `R/records-wi.R`, and the move in `pk_records_wi()`
+- [x] The two checks in `R/records-wi-checks.R`, each with a `pass` or `info` and a `found` case.
       Hold the 4 hours against the time zone database's own places before keeping it
 
 ## Phase 2: The times step stops without it, tests first

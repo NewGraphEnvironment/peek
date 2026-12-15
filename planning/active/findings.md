@@ -35,3 +35,17 @@ A picture taken at 00:41 by the camera's clock comes back at 19:06. With the def
 Until then, add the offset to the three columns by hand before `pk_history_times()`.
 
 Relates to #55, #25
+
+## Phase 1, measured 2026-12-15
+
+- **The 4 hours, held against the time zone database.** R's `zone1970.tab` (312 places, one
+  point a zone), each zone's offset on 2026-01-15 and 2026-07-15 against its longitude / 15,
+  round the clock: the largest gap is 3.03 hours (America/Nome), then America/Inuvik 2.91 and
+  America/Adak 2.78; none over 4, one over 3. So 4 leaves about an hour for places that sit
+  farther from their zone's point than the point does (western China under +8 is about 2.9).
+- **Left out, the read is `main`'s.** The example bundle read on `origin/main` and on the branch,
+  the new column and the two new checks set aside: the table, `deployments`, the weekly deer
+  history, `pk_effort_tally()` and `pk_events_group()` are `identical()`; the checks differ only
+  in their row names (two rows inserted, then filtered out).
+- **A test's edge was mine.** -1.6 hours is 4.0007 hours from 84.01 degrees west, so the inside
+  case is -1.61 and the outside -1.59.

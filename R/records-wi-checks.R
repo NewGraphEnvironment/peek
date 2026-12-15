@@ -165,6 +165,24 @@ wi_checks <- function(b, rec) {
   add("time_years", "time", paste0("images whose year is outside the deployments' years (", span[1], "-", span[2], ")"),
       paste(wi_f0(sum(bad_yr)), "images"), seen(sum(bad_yr)), sum(bad_yr))
 
+  # the cameras' offset from UTC (peek#121): given or not, and whether it fits each longitude,
+  # where the sun is 1 hour from UTC for each 15 degrees. No clock is set more than about 3
+  # hours from its place's sun (the time zone database's places, 2026), so more than 4, round
+  # the clock, is a clock set otherwise or an offset with its sign turned round
+  given <- !is.na(dep$utc_offset)
+  add("time_utc_offset", "time", "deployments given the cameras' offset from UTC (hours)",
+      if (any(given)) paste0(sum(given), " of ", nrow(dep), ": ",
+                             paste(sort(unique(dep$utc_offset[given])), collapse = ", ")) else
+        "none: the times are the cameras' clocks, not UTC",
+      if (any(given)) "info" else "found", sum(given))
+  judged <- given & !is.na(dep$longitude)
+  far <- judged & abs(((dep$utc_offset - dep$longitude / 15) + 12) %% 24 - 12) > 4
+  add("time_offset_longitude", "time", "deployments whose offset is more than 4 hours from longitude / 15",
+      if (!any(judged)) "no offset with a longitude to judge" else
+        paste0(sum(far), " of ", sum(judged),
+               if (any(far)) paste0(": ", paste(utils::head(dep$deployment_id[far], 5), collapse = ", ")) else ""),
+      if (!any(judged)) "info" else seen(sum(far)), sum(far))
+
   ## Effort ----------------------------------------------------------------------------------
   at_place <- dep[named, , drop = FALSE]
   o <- at_place[order(at_place$placename, at_place$start, method = "radix"), , drop = FALSE]

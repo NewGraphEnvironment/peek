@@ -22,9 +22,9 @@ test_that("each deployment says what it detected, once a second, and nothing mor
   expect_true(all(is.na(x$replicate)))
 })
 
-test_that("the table is a detection-record table, in the table's columns alone", {
+test_that("the table is a detection-record table, in the table's columns and the cameras' offset", {
   x <- read_wi()
-  expect_identical(names(x), peek:::records_columns$name)
+  expect_identical(names(x), c(peek:::records_columns$name, "utc_offset"))
   expect_identical(pk_records_check(x), wi_plain(x))
   expect_s3_class(x, "data.frame")
 })
@@ -796,4 +796,165 @@ test_that("a file whose lines end in a carriage return alone stops with a messag
     l <- readLines(f)
     writeChar(paste(l, collapse = "\r"), f, eos = NULL)
   }), "carriage return alone")
+})
+
+## The cameras' clock (peek#121) ------------------------------------------------------------
+
+# The rows of a table with its times taken back by `hours` (each row's own, where a vector).
+back <- function(v, hours) v + hours * 3600
+
+test_that("one offset moves start, end and time to UTC, and leaves effort, count and the order", {
+  x0 <- read_wi()
+  x6 <- read_wi(utc_offset = -6)
+  # a camera six hours behind UTC wrote 10:00 for 16:00 UTC
+  expect_identical(x6$time, back(x0$time, 6))
+  expect_identical(x6$start, back(x0$start, 6))
+  expect_identical(x6$end, back(x0$end, 6))
+  expect_identical(x6$time[1], utc("2020-01-05 16:00:00"))
+  expect_identical(attr(x6$time, "tzone"), "UTC")
+  for (col in c("survey", "site", "visit", "replicate", "effort", "effort_unit", "taxon", "detected", "count")) {
+    expect_identical(x6[[col]], x0[[col]], info = col)
+  }
+  expect_identical(x6$utc_offset, rep(-6, nrow(x6)))
+  expect_identical(x0$utc_offset, rep(NA_real_, nrow(x0)))
+})
+
+test_that("an offset a deployment moves each deployment by its own, in whatever order given", {
+  x0 <- read_wi()
+  given <- c(d3 = 2, d1 = -6, d4 = 0, d2 = 5.75)
+  x <- read_wi(utc_offset = given)
+  h <- unname(given[x0$visit])
+  expect_identical(x$utc_offset, h)
+  expect_identical(x$time, back(x0$time, -h))
+  expect_identical(x$start, back(x0$start, -h))
+  expect_identical(x$end, back(x0$end, -h))
+  expect_identical(x$visit, x0$visit)
+  expect_identical(x$effort, x0$effort)
+  # d2 is 5 hours 45 minutes ahead: its puma at 15:00 on the camera was 09:15 UTC
+  expect_identical(x$time[x$visit == "d2"], utc("2020-01-20 09:15:00"))
+})
+
+test_that("an offset of 0 changes nothing but the column and the offset's checks", {
+  x0 <- read_wi()
+  z <- read_wi(utc_offset = 0)
+  expect_identical(z$utc_offset, rep(0, nrow(z)))
+  keep <- setdiff(names(x0), "utc_offset")
+  expect_identical(wi_plain(z)[keep], wi_plain(x0)[keep])
+  new <- c("time_utc_offset", "time_offset_longitude")
+  c0 <- attr(x0, "checks")
+  cz <- attr(z, "checks")
+  expect_identical(cz[!cz$id %in% new, ], c0[!c0$id %in% new, ])
+})
+
+test_that("the end at midnight, the last second and the drops are decided on the camera's clock", {
+  edit <- function(x) {
+    x$images$timestamp[9] <- "2020-01-20 23:59:59"
+    x
+  }
+  x0 <- read_wi(edit)
+  x <- read_wi(edit, utc_offset = -6)
+  # d2's end, written at midnight, is the last second of its date on the camera's clock
+  expect_identical(x$end[x$visit == "d2"][1], utc("2020-01-21 05:59:59"))
+  expect_identical(wi_check(x, "rec_midnight_end")$n, 3)
+  # the puma on that last second is in d2, and the one five days later is not
+  expect_true(utc("2020-01-21 05:59:59") %in% x$time[x$taxon %in% "Puma concolor"])
+  expect_identical(wi_check(x, "rec_outside")$n, wi_check(x0, "rec_outside")$n)
+  # dates are the camera's: moved first, d1's person at 07:30 would sit on its start date's
+  # 13:30 and the counts by date would change
+  for (id in c("time_outside_dates", "time_outside_times", "time_clock", "time_max_offset", "effort_one_date",
+               "effort_overlap", "effort_handover")) {
+    expect_identical(wi_check(x, id), wi_check(x0, id), info = id)
+  }
+})
+
+test_that("every check but the offset's is the same with an offset and without", {
+  x0 <- read_wi()
+  new <- c("time_utc_offset", "time_offset_longitude")
+  for (off in list(-6, c(d1 = 3, d2 = -11, d3 = 14, d4 = -12))) {
+    c0 <- attr(x0, "checks")
+    c1 <- attr(read_wi(utc_offset = off), "checks")
+    expect_identical(c1[!c1$id %in% new, ], c0[!c0$id %in% new, ])
+    expect_identical(sum(c1$id %in% new), 2L)
+  }
+})
+
+test_that("the deployments carry the offset and agree with the table", {
+  x <- read_wi(utc_offset = c(d1 = -6, d2 = -5, d3 = -6, d4 = 0))
+  dep <- attr(x, "deployments")
+  expect_identical(dep$utc_offset, c(-6, -5, -6, 0))
+  one <- x[!duplicated(x$visit), ]
+  k <- match(one$visit, dep$deployment_id)
+  expect_identical(dep$start[k], one$start)
+  expect_identical(dep$end[k], one$end)
+  expect_identical(dep$start[1], utc("2020-01-01 14:00:00"))
+  expect_identical(attr(read_wi(), "deployments")$utc_offset, rep(NA_real_, 4))
+})
+
+test_that("an offset that cannot be the cameras' stops the read", {
+  expect_error(read_wi(utc_offset = "-6"), "utc_offset")
+  expect_error(read_wi(utc_offset = NA_real_), "utc_offset")
+  expect_error(read_wi(utc_offset = Inf), "utc_offset")
+  expect_error(read_wi(utc_offset = numeric(0)), "utc_offset")
+  expect_error(read_wi(utc_offset = 15), "-12 to 14")
+  expect_error(read_wi(utc_offset = -12.5), "-12 to 14")
+  expect_error(read_wi(utc_offset = c(-6, -5)), "named")
+  expect_error(read_wi(utc_offset = c(d1 = -6, -6, d3 = -6, d4 = -6)), "named")
+  expect_error(read_wi(utc_offset = c(d1 = -6, d2 = NA, d3 = -6, d4 = -6)), "utc_offset")
+  expect_error(read_wi(utc_offset = c(d1 = -6, d1 = -5, d2 = -6, d3 = -6, d4 = -6)), "d1")
+  expect_error(read_wi(utc_offset = c(d1 = -6, d2 = -6, d3 = -6, d4 = -6, dz = -6)), "dz")
+  expect_error(read_wi(utc_offset = c(d1 = -6, d2 = -6, d3 = -6)), "d4")
+  # the edges are offsets clocks are set to
+  expect_identical(unique(read_wi(utc_offset = 14)$utc_offset), 14)
+  expect_identical(unique(read_wi(utc_offset = -12)$utc_offset), -12)
+})
+
+test_that("a deployment a fix drops may be named in the offsets, or left out", {
+  drop <- wi_fixes(c("d4", "drop", "", "", "uploaded twice"))
+  a <- read_wi(fixes = drop, utc_offset = c(d1 = -6, d2 = -6, d3 = -6, d4 = -6))
+  b <- read_wi(fixes = drop, utc_offset = c(d1 = -6, d2 = -6, d3 = -6))
+  expect_identical(a, b)
+  expect_false("d4" %in% a$visit)
+})
+
+test_that("the offset's checks say whether one was given and whether it fits the longitude", {
+  none <- read_wi()
+  expect_identical(wi_check(none, "time_utc_offset")$verdict, "found")
+  expect_identical(wi_check(none, "time_utc_offset")$n, 0)
+  expect_identical(wi_check(none, "time_offset_longitude")$verdict, "info")
+  given <- read_wi(utc_offset = -6)
+  expect_identical(wi_check(given, "time_utc_offset")$verdict, "info")
+  expect_identical(wi_check(given, "time_utc_offset")$n, 4)
+  expect_match(wi_check(given, "time_utc_offset")$value, "-6")
+  # 84 degrees west is 5.6 hours behind UTC by the sun
+  expect_identical(wi_check(given, "time_offset_longitude")$verdict, "pass")
+  expect_identical(wi_check(given, "time_offset_longitude")$n, 0)
+  # the sign turned round is 11.6 hours from the sun
+  wrong <- read_wi(utc_offset = c(d1 = 6, d2 = -6, d3 = 6, d4 = -6))
+  expect_identical(wi_check(wrong, "time_offset_longitude")$verdict, "found")
+  expect_identical(wi_check(wrong, "time_offset_longitude")$n, 2)
+  expect_match(wi_check(wrong, "time_offset_longitude")$value, "d1, d3")
+  # just inside and just outside 4 hours of 84.00 to 84.02 degrees west (-5.600 to -5.601)
+  expect_identical(wi_check(read_wi(utc_offset = -1.61), "time_offset_longitude")$n, 0)
+  expect_identical(wi_check(read_wi(utc_offset = -1.59), "time_offset_longitude")$n, 4)
+  # round the clock: 14 hours ahead at 165 degrees west is 3 hours from the sun, not 21
+  far <- read_wi(function(x) {
+    x$deployments$longitude <- "-165"
+    x
+  }, utc_offset = 14)
+  expect_identical(wi_check(far, "time_offset_longitude")$n, 0)
+  # a deployment with no longitude is not judged
+  nolon <- read_wi(function(x) {
+    x$deployments$longitude[3] <- ""
+    x
+  }, utc_offset = 6)
+  expect_identical(wi_check(nolon, "time_offset_longitude")$n, 3)
+  expect_identical(attr(none, "checks")$group[attr(none, "checks")$id == "time_utc_offset"], "time")
+})
+
+test_that("the example bundle with its cameras' offset gives the deer back near 00:41 by the sun", {
+  d <- system.file("extdata", "wi_example", package = "peek")
+  x <- pk_records_wi(d, survey = "example", utc_offset = -6)
+  one <- x[which(x$taxon == "Odocoileus virginianus")[1], ]
+  expect_identical(one$time, utc("2021-03-03 06:41:53"))
+  expect_identical(wi_check(x, "time_offset_longitude")$verdict, "pass")
 })
