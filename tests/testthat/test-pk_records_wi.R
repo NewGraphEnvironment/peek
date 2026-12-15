@@ -952,7 +952,7 @@ test_that("the offset's checks say whether one was given and whether it fits the
   expect_identical(attr(none, "checks")$group[attr(none, "checks")$id == "time_utc_offset"], "time")
 })
 
-test_that("the example bundle with its cameras' offset gives the deer back near 00:41 by the sun", {
+test_that("the example bundle with its cameras' offset gives the first deer at 06:41 UTC, near its sun", {
   d <- system.file("extdata", "wi_example", package = "peek")
   x <- pk_records_wi(d, survey = "example", utc_offset = -6)
   one <- x[which(x$taxon == "Odocoileus virginianus")[1], ]

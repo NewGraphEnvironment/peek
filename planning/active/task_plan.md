@@ -20,7 +20,7 @@ pk_history_times(one, sites, time = "mean_solar")[[1]] / (2 * pi) * 24
 #> 19.1
 ```
 
-A picture taken at 00:41 by the camera's clock comes back at 19:06. With the default `time = "sun"` the result is worse than a shift, since each detection is anchored to the wrong side of sunrise or sunset. An overlap between two species can look reasonable all the same.
+A picture taken at 00:41 by the camera's clock comes back at 19:05. With the default `time = "sun"` the result is worse than a shift, since each detection is anchored to the wrong side of sunrise or sunset. An overlap between two species can look reasonable all the same.
 
 `research/records.md` says the move to UTC is each reader's, and the help for `pk_records_wi()` says the dates are "read as UTC". Nothing joins the two for a reader of the help.
 
@@ -35,7 +35,7 @@ Measured on the shipped example bundle, 2026-12-15, at `7c1ee06`:
 
 | | as read now | moved by 6 hours |
 |---|---|---|
-| first deer picture, 00:41 on the camera, in mean solar time | 19:06 | 01:06 |
+| first deer picture, 00:41 on the camera, in mean solar time | 19:05 | 01:05 |
 | deer detections between 06:00 and 18:00, anchored to the sun | 47% | 54% |
 | weekly deer history: weeks; cells not surveyed; cells with a detection | 13; 1; 49 | 14; 7; 48 |
 
@@ -154,7 +154,7 @@ Reused: `wi_abort()`, `wi_deployments_type()`, the `add()` and `seen()` pattern 
 - [ ] `/planning-archive` on completion
 
 - Every new test is red before its code, and every new mutation row is noticed.
-- The issue's script, run as written, stops; with `utc_offset = -6` it gives 01:06.
+- The issue's script, run as written, stops; with `utc_offset = -6` it gives 01:05 (01:05:52).
 - With no offset, the example bundle's history, effort and events are identical to `main`'s.
 - The article renders, the suite, `R CMD check` and `check_pkgdown()` pass, and no model's digest
   moves.

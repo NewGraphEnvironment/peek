@@ -13,8 +13,9 @@
 #' place of one that recorded a threatened species), is its own site, named by its
 #' `deployment_id`. `start` and `end` are the deployment's dates as written, on the cameras'
 #' clock, and moved to UTC where an offset is given; an end written at midnight (`00:00:00`) is a
-#' date, so the deployment runs to the last second of that date on the camera's clock. `effort` is `end` minus `start`, in days. `utc_offset` is the hours the
-#' camera's clock was ahead of UTC, `NA` where not given (see the next section).
+#' date, so the deployment runs to the last second of that date on the camera's clock. `effort`
+#' is `end` minus `start`, in days. `utc_offset` is the hours the camera's clock was ahead of
+#' UTC, `NA` where not given (see the next section).
 #'
 #' Every image that is not blank is a detection of its taxon at its `timestamp`: the genus and
 #' species where both are given, and otherwise the label Wildlife Insights wrote
@@ -85,8 +86,8 @@
 #' the clock (`time_offset_longitude`): no clock in the time zone database is set more than about
 #' 3 hours from its place's, so such an offset is likely given with its sign turned round, or a
 #' clock set to UTC far from Greenwich, which it also flags. It sees a sign turned round from
-#' about 2 to 10 hours from UTC, and not nearer UTC or nearer the date line, where the sign
-#' turned round lands within 4 hours of the right one. Whether a named
+#' about 2 to 10 hours from UTC, and may miss one nearer UTC or nearer the date line, where the
+#' sign turned round lands within 4 hours of the right one. Whether a named
 #' place lies inside its country or a protected area is not checked: that needs a boundary
 #' file.
 #'

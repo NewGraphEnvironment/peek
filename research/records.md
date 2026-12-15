@@ -287,8 +287,8 @@ example bundle the package ships, and R's `zone1970.tab`, read below.
 A camera writes its own clock, and a Wildlife Insights bundle does not say which zone it was set
 to. Before #121, `pk_records_wi()` labelled the clock UTC and `pk_history_times()` then moved it
 by longitude, so the move was made twice: on the example bundle (sites near 84° W, cameras six
-hours behind UTC) the first deer picture, at 00:41 on the camera, came back at 19:06 by the mean
-sun, where with the offset it is 01:06. Settled at #121's gate (owner, 2026-12-15):
+hours behind UTC) the first deer picture, at 00:41 on the camera, came back at 19:05 by the mean
+sun, where with the offset it is 01:05. Settled at #121's gate (owner, 2026-12-15):
 
 - **The caller gives the offset**, `utc_offset`, hours ahead of UTC: one number, or one for each
   deployment, named by `deployment_id`, from -12 to 14. It is the clock as set, not the place's
@@ -302,8 +302,8 @@ sun, where with the offset it is 01:06. Settled at #121's gate (owner, 2026-12-1
   15 January and 15 July 2026 lies at most 3.03 hours from its place's longitude / 15
   (America/Nome; then America/Inuvik 2.91, America/Adak 2.78), so 4 leaves an hour for places
   farther from their zone's point than the point is. A sign turned round is min(2|o|, 24 - 2|o|)
-  hours from the right one, so it is seen from about 2 to 10 hours from UTC, and not nearer UTC
-  or the date line.
+  hours from the right one, so it is seen from about 2 to 10 hours from UTC, and may be missed
+  nearer UTC or the date line.
 - **Days stay UTC days** in `pk_history_build()` and `pk_effort_tally()`: with the offset, a
   deployment that ended at the last second of a date on its clock ends six hours into the next
   UTC day, and the example's weekly deer history spans 14 weeks, where the cameras' clock gives

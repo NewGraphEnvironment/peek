@@ -38,3 +38,27 @@ quotes.
 | article | Costa Rica's clock; 00:41 and 06:41; the stop; 4 minutes a degree east of 90 W; no count changed; 14 rather than 13; the found list; the bullet | hold (held by `stopifnot()` or run) |
 
 Three wrong, fixed before round 3 reported; round 3 then found two this pass marked as holding, so it did not end the loop. A second enumeration follows round 4.
+
+## Second enumeration, after round 3 (2026-12-15)
+
+**The set, by construction:** every line the diff adds to `R/`, `NEWS.md`, `research/records.md`
+and `vignettes/wildlife-insights.Rmd` that carries a number, issue and date references aside
+(`git diff -U0 7c1ee06...HEAD`, filtered on a digit), each number re-derived with its label; and
+every added public sentence that names the cameras' clock or UTC, read for whether it holds with
+an offset and without.
+
+- Numbers: -6 (Costa Rica, no daylight saving); 0; -12 to 14 (the code's bounds); 4 hours and 15
+  degrees (the code); about 3 hours, 312 places, 15 January and 15 July, 3.03 / 2.91 / 2.78
+  (`zone1970.tab`, re-run); about 2 to 10 hours (min(2|o|, 24 - 2|o|) > 4); 84° W, 00:41, 06:41,
+  19:06, 01:06, 4 minutes a degree east of 90° W (the example bundle, re-run); 14 and 13 weeks,
+  7 and 1 cells not surveyed, 48 and 49 cells with a detection (re-run: weeks with one are 13
+  both). All hold.
+- **One overstated:** "not nearer UTC or the date line" (help, records.md). The check compares
+  with longitude, not with the right offset, so a sign turned round there may still be flagged
+  where the clock sits off its place's sun: now "may miss" / "may be missed".
+- Clock and UTC sentences: the help's What a row is, its clock section, `@param`; records.md's
+  column paragraph (cut), mapping rows, Local time, Not corrected, the clock section; the
+  article's section and bullet; NEWS. Each names its mode or holds in both.
+- **Missed here, found by round 4:** 19:06 and 01:06 (records.md) are 19:05:52 and 01:05:52,
+  19:05 and 01:05 as a clock reads, as the article prints; carried from the issue's "19.1
+  hours". And this pass's help fix joined two lines into one of 158 characters.
