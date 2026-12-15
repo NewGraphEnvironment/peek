@@ -78,3 +78,4 @@ wanted, it is another issue beside the days-out matrix, not a change to the defa
 | Error | Resolution |
 |-------|------------|
 | The log-days covariate was refused on the place-year survey: log of 0 days is not finite | The two zero-length deployments; not refitted. The days-out matrix's issue has to say what such a visit is |
+| `pk_history_units()` example: a cut piece with `end` before `start` | Rows spread over every piece took their first piece from a vector recycled, not repeated; the hand tests had one deployment's rows spread each, so recycling read right. A test with deployments that begin in different periods reaches it |

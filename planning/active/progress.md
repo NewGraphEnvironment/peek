@@ -59,3 +59,8 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-15
+- Completed: `pk_history_units()` (`by`, `cuts`), its tests red first (18 blocks), in `records_steps`
+- The example found a recycling bug no hand test reached; a 19th test reaches it, red before the fix
+- Next: Phase 2, `min_share`

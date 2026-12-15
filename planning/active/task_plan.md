@@ -75,15 +75,15 @@ Mechanism, decided here (reported, not asked):
 
 ## Phase 1: Units, tests first
 
-- [ ] `tests/testthat/test-pk_history_units.R`, red first, on small tables worked by hand: `by`
+- [x] `tests/testthat/test-pk_history_units.R`, red first, on small tables worked by hand: `by`
       names units and changes nothing else; a deployment across one cut and across two; a
       detection on the cut, at the unit's `end`, and with no `time`; `NA` and 0 rows reach every
       piece; an empty piece is surveyed, not missing; `end` at 23:59:59 the day before a cut makes
       no extra piece; two cameras in one unit; effort sums to the original; each refusal; an
       empty table; the result passes `pk_records_check()`
-- [ ] `R/pk_history_units.R`, with a runnable example on the shipped records; add it to
+- [x] `R/pk_history_units.R`, with a runnable example on the shipped records; add it to
       `records_steps`
-- [ ] Through the later steps: `pk_history_build()` and `pk_effort_tally()` on units; total days
+- [x] Through the later steps: `pk_history_build()` and `pk_effort_tally()` on units; total days
       out unchanged by a cut
 
 ## Phase 2: `min_share`, tests first
