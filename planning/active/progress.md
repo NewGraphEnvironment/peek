@@ -64,3 +64,10 @@ mandate; the merge stays with me.
 - Completed: `pk_history_units()` (`by`, `cuts`), its tests red first (18 blocks), in `records_steps`
 - The example found a recycling bug no hand test reached; a 19th test reaches it, red before the fix
 - Next: Phase 2, `min_share`
+
+## Phase 2, 2026-12-15
+- Plan review landed beside Phase 1 (`review-plan.md`); its fold-ins committed first (40ac8f4): no
+  `event` on a made row, tests for an uncut and a zero-length deployment, a season example
+- Completed: `min_share` in `pk_history_build()` (`history_short()`), tests red first (3 blocks);
+  "Short visits" section; example on the Wildlife Insights example, where four weeks are left out
+- Next: Phase 3, documentation

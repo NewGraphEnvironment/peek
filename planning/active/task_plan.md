@@ -93,12 +93,12 @@ Mechanism, decided here (reported, not asked):
 
 ## Phase 2: `min_share`, tests first
 
-- [ ] Tests red first in `test-pk_history_build.R`: 0 is identical to today's history; a short
+- [x] Tests red first in `test-pk_history_build.R`: 0 is identical to today's history; a short
       first and last visit; a visit exactly at the share; overlapping cameras counted once; a
       swap within a week; a full last week ending 23:59:59 kept at 1; a short visit that detected
       is `NA`; a site left with no visit keeps its row; a zero-length unit; refused with
       `"visit"` and `"replicate"` and outside 0 to 1
-- [ ] The argument in `pk_history_build()` and `history_by_days()`; rewrite the help's "What a
+- [x] The argument in `pk_history_build()` and `history_by_days()`; rewrite the help's "What a
       visit is", which now sends the reader to `pk_effort_tally()` for this
 
 ## Phase 3: Documentation
