@@ -426,3 +426,69 @@ test_that("counts are refused where they cannot be read: another visit, replicat
              taxon = "coho", detected = 1L, count = c(2e9, 2e9))
   expect_error(pk_history_build(big, "coho", visit = "replicate", count = TRUE), "sums past", fixed = TRUE)
 })
+
+test_that("min_share leaves out a visit a site was out for less of than the share, detected or not", {
+  x <- rbind(
+    # out the survey's three weeks, so they begin on 3 June
+    camera("z", "2024-06-03 00:00:00", "2024-06-24 00:00:00"),
+    # three days of the first week, all of the second, two and a half of the third: seen in
+    # the first, a short week
+    camera("a", "2024-06-07 00:00:00", "2024-06-19 12:00:00", "2024-06-08 06:00:00"),
+    # three and a half days to the end of their last second: exactly half
+    camera("b", "2024-06-03 00:00:00", "2024-06-06 11:59:59"),
+    # two cameras out together for three days are three days, not five
+    camera("c", "2024-06-03 00:00:00", "2024-06-06 00:00:00", visit = "c-1"),
+    camera("c", "2024-06-04 00:00:00", "2024-06-06 00:00:00", visit = "c-2"),
+    # swapped half way through the week: the whole week out
+    camera("d", "2024-06-03 00:00:00", "2024-06-06 12:00:00", visit = "d-1"),
+    camera("d", "2024-06-06 12:00:00", "2024-06-10 00:00:00", "2024-06-09 00:00:00", visit = "d-2"),
+    # a last week that ends on its last second is full
+    camera("e", "2024-06-03 00:00:00", "2024-06-09 23:59:59"),
+    # one day out: no visit is left, and the site keeps its row
+    camera("f", "2024-06-03 00:00:00", "2024-06-04 00:00:00"),
+    # a unit that began and ended at one instant holds no time out
+    camera("g", "2024-06-05 00:00:00", "2024-06-05 00:00:00")
+  )
+  all <- pk_history_build(x, taxon = "deer", visit = 7)
+  half <- pk_history_build(x, taxon = "deer", visit = 7, min_share = 0.5)
+  full <- pk_history_build(x, taxon = "deer", visit = 7, min_share = 1)
+  expect_identical(dimnames(half), dimnames(all))
+  expect_identical(rownames(half), c("a", "b", "c", "d", "e", "f", "g", "z"))
+  expect_identical(unname(all["a", ]), c(1L, 0L, 0L))
+  expect_identical(unname(half["a", ]), c(NA, 0L, NA))
+  expect_identical(unname(half["b", ]), c(0L, NA, NA))
+  expect_identical(unname(pk_history_build(x, taxon = "deer", visit = 7, min_share = 0.5 + 1e-9)["b", ]),
+                   c(NA_integer_, NA, NA))
+  expect_identical(unname(half["c", ]), c(NA_integer_, NA, NA))
+  expect_identical(unname(all["c", ]), c(0L, NA, NA))
+  expect_identical(unname(full["d", ]), c(1L, NA, NA))
+  expect_identical(unname(full["e", ]), c(0L, NA, NA))
+  expect_identical(unname(half["f", ]), c(NA_integer_, NA, NA))
+  expect_identical(unname(all["g", ]), c(0L, NA, NA))
+  expect_identical(unname(half["g", ]), c(NA_integer_, NA, NA))
+  expect_identical(unname(full["z", ]), c(0L, 0L, 0L))
+  # a share leaves out visits and changes none it keeps
+  expect_identical(half[!is.na(half)], all[!is.na(half)])
+})
+
+test_that("min_share 0 builds the history as it was built before", {
+  x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))
+  for (days in c(1, 7, 14)) {
+    expect_identical(pk_history_build(x, taxon = "Odocoileus hemionus", visit = days, min_share = 0),
+                     pk_history_build(x, taxon = "Odocoileus hemionus", visit = days))
+  }
+  expect_identical(pk_history_build(x, taxon = "Odocoileus hemionus", min_share = 0),
+                   pk_history_build(x, taxon = "Odocoileus hemionus"))
+})
+
+test_that("min_share is a share from 0 to 1, and only for visits of a number of days", {
+  x <- camera("a", "2024-06-03 00:00:00", "2024-06-24 00:00:00", "2024-06-04 00:00:00")
+  expect_error(pk_history_build(x, taxon = "deer", min_share = 0.5), "a number of days")
+  expect_error(pk_history_build(rbind(x, x), taxon = "deer", visit = "replicate", min_share = 0.5),
+               "a number of days")
+  expect_error(pk_history_build(x, taxon = "deer", visit = 7, min_share = -0.1), "min_share")
+  expect_error(pk_history_build(x, taxon = "deer", visit = 7, min_share = 1.1), "min_share")
+  expect_error(pk_history_build(x, taxon = "deer", visit = 7, min_share = NA_real_), "min_share")
+  expect_error(pk_history_build(x, taxon = "deer", visit = 7, min_share = c(0.1, 0.2)), "min_share")
+  expect_error(pk_history_build(x, taxon = "deer", visit = 7, min_share = "half"), "min_share")
+})

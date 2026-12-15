@@ -79,7 +79,8 @@ Left out, the times are the cameras' clocks, as written, and \code{utc_offset} i
 or a tally of effort can be built from them, but \code{\link[=pk_history_times]{pk_history_times()}} stops on them, since
 it reads each time as an instant in UTC and moves it by the site's longitude: a camera's own
 clock would be moved twice. With an offset, the steps that cut time into days
-(\code{\link[=pk_history_build]{pk_history_build()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}) cut it at UTC midnight, not at the cameras'.
+(\code{\link[=pk_history_build]{pk_history_build()}}, \code{\link[=pk_history_units]{pk_history_units()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}) cut it at UTC midnight, not
+at the cameras'.
 }
 
 \section{What is dropped, and counted}{
@@ -126,8 +127,9 @@ file.
 \code{attr(x, "deployments")} holds one row per deployment, with its \code{site}, \code{placename},
 \code{longitude}, \code{latitude}, \code{fuzzed}, \code{camera_id}, \code{feature_type}, \code{event_name} (the bundle's
 name for a round of deployments, such as a year), \code{start} and \code{end}, in UTC where an offset
-was given, and \code{utc_offset}, for covariates and for grouping visits. A fuzzed deployment's
-coordinates are not where it was.
+was given, and \code{utc_offset}, for covariates and for grouping visits: \code{\link[=pk_history_units]{pk_history_units()}}
+makes a place in one round a unit, by the event name joined to the records by \code{visit}. A
+fuzzed deployment's coordinates are not where it was.
 
 Both attributes are read from the result as it comes back: taking columns from the table,
 or running \code{\link[=pk_records_check]{pk_records_check()}} on it, drops them.
@@ -156,6 +158,12 @@ checks[checks$verdict == "found", c("id", "value")]
 
 # weeks of camera days as the visits, for one species
 pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7)
+
+# the round of the survey each deployment was in, joined by deployment, makes a unit of a
+# place in one round with pk_history_units(); this bundle leaves its event names empty
+dep <- attr(x, "deployments")
+x$event_name <- dep$event_name[match(x$visit, dep$deployment_id)]
+# units <- pk_history_units(x, by = "event_name")
 
 # the cameras were set to Costa Rica's clock, six hours behind UTC: read so, the times are
 # instants in UTC, which times of day need

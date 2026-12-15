@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -120,6 +120,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   1,000 surveys, took 2 minutes on the M1 Max. A comparison that skips a key must not report it: `runs_compare.R` printed "every
   number identical" over keys whose row counts differed and so were never compared (#109's
   code-check round 1). It now counts the keys it compared. (#109, 2026-12-02)
+
+- **Before running rows by id, check every row's source against the tree, without running any**
+  (parse `mutations` and count each edit's source once, as the script's own first check does): a
+  run by id checks only the rows it names, so a row on a file the branch moved stays broken until
+  the whole table stops on it. Two rows were found that way in seconds, the two the plan review
+  had predicted; run by id every row on each file the branch touched, not only its new ones. (#79, 2026-12-15)
 
 ## Prototypes, rules and verdicts chosen on results
 
@@ -257,6 +263,17 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   went unnoticed: the level read at two passes reached the same answer through the preferred
   candidate, and with two candidates the rule returns before its two-pass step can meet one that
   lost at three passes. A test with three candidates, through the rule's `facts`, reaches it. (#109, 2026-12-02)
+
+- **A hand-worked test of a vectorised step needs two groups that differ in what is recycled.**
+  Rows spread over a deployment's pieces took their first piece from a vector recycled, not
+  repeated, and every hand test had one deployment's rows spread, so recycling read right; the
+  example on the shipped Wildlife Insights bundle found it. Run the example on real data before
+  the review. (#79, 2026-12-15)
+- **An absence has several forms, and a guard written for one lets the rest by.** A missing
+  number formatted as text is "NA", which `anyNA()` does not see; the fix for it took `NA` as the
+  only absence, and a blank value passed it the next round. What ended it was an enumeration of
+  every argument and read column through every form (missing of each type, `NaN`, blank, white
+  space, zero length, `NULL`, infinite): 49 cases, each refused or handled. (#79, 2026-12-15)
 
 ## Readers
 

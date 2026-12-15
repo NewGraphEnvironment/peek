@@ -4,7 +4,14 @@
 \alias{pk_history_build}
 \title{Build a detection history}
 \usage{
-pk_history_build(x, taxon, visit = "visit", replicate = FALSE, count = FALSE)
+pk_history_build(
+  x,
+  taxon,
+  visit = "visit",
+  replicate = FALSE,
+  count = FALSE,
+  min_share = 0
+)
 }
 \arguments{
 \item{x}{A data frame of detection records from one survey: see \code{\link[=pk_records_check]{pk_records_check()}},
@@ -31,6 +38,10 @@ model of counts such as removal: the passes of an electrofishing visit as the co
 needs \code{visit = "replicate"}. A cell is the sum of the taxon's counts in its rows, 0 where
 the pass was fished and caught none, and \code{NA} where it cannot say. A row that detected
 the taxon with no \code{count} is refused. Default \code{FALSE}.}
+
+\item{min_share}{With \code{visit} a number of days, the share of a period, from 0 to 1, a site
+must have been out for to have a visit in it: see "Short visits". Default 0, which keeps
+every visit. Only with \code{visit} a number of days.}
 }
 \value{
 An integer matrix of 0, 1 and \code{NA}, with one row per site (or per site and visit,
@@ -62,12 +73,26 @@ water sample.
 \item A whole number of days: rows are sites and columns are consecutive periods of
 that length, such as weeks of camera days. Periods are counted from midnight UTC on the
 survey's first day, the same for every site, and a column is named by the date it
-begins. A site has a visit wherever a unit was out for any part of the period, so a
-site's first and last visits can hold less looking than the rest: add up the days
-\code{\link[=pk_effort_tally]{pk_effort_tally()}} gives with \code{by = "day"} to see how much. Each detection goes to the
-period its \code{time} falls in, but for one on the instant its unit ended, where that
-instant also begins a period: it stays in the unit's last period.
+begins. Each detection goes to the period its \code{time} falls in, but for one on the
+instant its unit ended, where that instant also begins a period: it stays in the unit's
+last period.
 }
+}
+
+\section{Short visits}{
+
+With visits of a number of days, a site has a visit wherever a unit was out for any part of
+the period, so a camera set two days before a week ends gives a visit of two days, which
+detects less than a full week. \code{min_share} leaves such a visit out: a visit whose site was
+out for less than that share of the period is \code{NA}, whether or not it detected the taxon,
+since leaving out only the short visits that saw nothing would raise the detection rate.
+The share is the time at least one of the site's units was out in the period, so cameras out
+together count once, over the period's length. An \code{end} is counted to the end of its second,
+so a camera taken down at 23:59:59 on a period's last day was out for all of it; this is
+one second a unit more than \code{\link[=pk_effort_tally]{pk_effort_tally()}} counts, whose \code{by = "day"} shows the days
+out by date. A site left with no visit keeps its row, so a \code{site} covariate table stays in
+step; \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}} drops it with a warning. With \code{min_share = 0}, the default, every
+visit is kept.
 }
 
 \section{What a cell holds}{
@@ -101,6 +126,13 @@ y
 
 # the same records, cut into fortnights
 pk_history_build(x, taxon = "Odocoileus hemionus", visit = 14)
+
+# cameras set and taken down part way through a week: weeks a site was out for less than
+# half of are left out, two of them with a detection
+wi <- pk_records_wi(system.file("extdata", "wi_example", package = "peek"), survey = "example")
+every <- pk_history_build(wi, taxon = "Odocoileus virginianus", visit = 7)
+half <- pk_history_build(wi, taxon = "Odocoileus virginianus", visit = 7, min_share = 0.5)
+every[is.na(half) & !is.na(every)]
 
 if (requireNamespace("unmarked", quietly = TRUE)) {
   fit <- pk_fit_occupancy(y, nsim = 0)

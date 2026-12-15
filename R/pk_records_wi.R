@@ -52,7 +52,8 @@
 #' or a tally of effort can be built from them, but [pk_history_times()] stops on them, since
 #' it reads each time as an instant in UTC and moves it by the site's longitude: a camera's own
 #' clock would be moved twice. With an offset, the steps that cut time into days
-#' ([pk_history_build()], [pk_effort_tally()]) cut it at UTC midnight, not at the cameras'.
+#' ([pk_history_build()], [pk_history_units()], [pk_effort_tally()]) cut it at UTC midnight, not
+#' at the cameras'.
 #'
 #' @section What is dropped, and counted:
 #' A detection that cannot be placed in a deployment is dropped, and the checks count it: an
@@ -93,8 +94,9 @@
 #' `attr(x, "deployments")` holds one row per deployment, with its `site`, `placename`,
 #' `longitude`, `latitude`, `fuzzed`, `camera_id`, `feature_type`, `event_name` (the bundle's
 #' name for a round of deployments, such as a year), `start` and `end`, in UTC where an offset
-#' was given, and `utc_offset`, for covariates and for grouping visits. A fuzzed deployment's
-#' coordinates are not where it was.
+#' was given, and `utc_offset`, for covariates and for grouping visits: [pk_history_units()]
+#' makes a place in one round a unit, by the event name joined to the records by `visit`. A
+#' fuzzed deployment's coordinates are not where it was.
 #'
 #' Both attributes are read from the result as it comes back: taking columns from the table,
 #' or running [pk_records_check()] on it, drops them.
@@ -134,6 +136,12 @@
 #'
 #' # weeks of camera days as the visits, for one species
 #' pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7)
+#'
+#' # the round of the survey each deployment was in, joined by deployment, makes a unit of a
+#' # place in one round with pk_history_units(); this bundle leaves its event names empty
+#' dep <- attr(x, "deployments")
+#' x$event_name <- dep$event_name[match(x$visit, dep$deployment_id)]
+#' # units <- pk_history_units(x, by = "event_name")
 #'
 #' # the cameras were set to Costa Rica's clock, six hours behind UTC: read so, the times are
 #' # instants in UTC, which times of day need
