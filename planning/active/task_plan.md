@@ -129,14 +129,14 @@ merges second merges `main` and re-reads the sentences on midnight and the table
 ## Phase 4: Guards, review, close
 
 - [x] `/code-check branch`, then merge `main` (plan review: before the rows, CLAUDE.md)
-- [ ] A review round over the merge's resolution and the rows, and the verdict written again
-- [ ] Rows in `data-raw/recovery_mutate.R`: the sign turned round; the move made before the checks;
+- [x] A review round over the merge's resolution and the rows, and the verdict written again
+- [x] Rows in `data-raw/recovery_mutate.R`: the sign turned round; the move made before the checks;
       offsets matched by order, not name; the `deployments` attribute left unmoved; the mark
       left out; the times step's stop removed; each refusal; the 4 hours; a deployment with no
       longitude judged; the no-offset verdict. Run these and every `wi-` and `times-` row by id,
       log under `data-raw/logs/recovery_run/`, and check by hand each new test turns red under
       some row
-- [ ] The whole suite and `R CMD check`
+- [x] The whole suite and `R CMD check`
 - [ ] `python3 data-raw/public_scan.py --only tree`, `/planning-archive`, `/gh-pr-push`
       (`Bump: minor`)
 
@@ -150,9 +150,9 @@ Reused: `wi_abort()`, `wi_deployments_type()`, the `add()` and `seen()` pattern 
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 - Every new test is red before its code, and every new mutation row is noticed.

@@ -2,7 +2,7 @@
 
 mode: branch
 ended: enumeration
-rounds: 5
+rounds: 6
 inside-fix: yes
-reviewed: ec8bf74dfefc19ecfd819e341254828b19875c1e
-set: every copy of the sign check's reach (5, by grep) and every clock time the diff writes (19), with lines over 120 characters and lintr on the 7 changed R and test files
+reviewed: 249479daa9e716203478912c90bb701e058142e8
+set: every copy of the sign check's reach (5, by grep), every clock time the diff writes (19), the 21 mutation rows' descriptions against how the log caught them (21), and every line main added naming the old reading (6)

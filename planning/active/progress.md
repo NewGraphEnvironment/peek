@@ -91,3 +91,12 @@ mandate; the merge stays with me.
   5,222 pass, 1 expected skip
 - 21 mutation rows (24f79ab); run with every `wi-`, `times-`, `units-` and `share-` row by id,
   141 rows, log `data-raw/logs/recovery_run/20261215_i121_recovery_mutate_clock.txt`
+- Round 6 over the merge and the rows: two row descriptions and records.md's units sentence;
+  closing enumeration (row descriptions against the log, main's added lines); verdict at
+  249479d, six rounds, ended on an enumeration
+- `R CMD check` (on 543ae6d; later commits only in data-raw/, research/, planning/, all
+  build-ignored): 0 errors, 0 warnings, 1 note (unable to verify current time)
+- Mutation rows re-run with their final descriptions: 141, all noticed; each new test red under
+  at least one row
+- `public_scan.py --only tree` (on a copy of the conventions without a repo GitHub has made
+  public): only the five standing hits on `main`, none in this branch's files
