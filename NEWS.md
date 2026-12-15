@@ -7,7 +7,7 @@
   `pk_history_times()` now stops until it gives the offset, since a camera's own clock read as
   UTC was moved by longitude twice; moving the times by hand no longer lifts the stop, so read
   the bundle again with `utc_offset`. A table bound with `rbind()` to another reader's now needs
-  the column too. Histories and effort still count UTC days
+  the column too. Read with the offset, histories and effort count UTC days
   ([#125](https://github.com/NewGraphEnvironment/peek/issues/125)).
 
 # peek 0.3.0

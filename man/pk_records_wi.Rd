@@ -37,8 +37,8 @@ trimmed of surrounding spaces. A camera swapped at one place is two visits at on
 deployment with no place name, as every fuzzed deployment is (Wildlife Insights hides the
 place of one that recorded a threatened species), is its own site, named by its
 \code{deployment_id}. \code{start} and \code{end} are the deployment's dates as written, on the cameras'
-clock; an end written at midnight (\code{00:00:00}) is a date, so the deployment runs to the last
-second of that date. \code{effort} is \code{end} minus \code{start}, in days. \code{utc_offset} is the hours the
+clock, and moved to UTC where an offset is given; an end written at midnight (\code{00:00:00}) is a
+date, so the deployment runs to the last second of that date on the camera's clock. \code{effort} is \code{end} minus \code{start}, in days. \code{utc_offset} is the hours the
 camera's clock was ahead of UTC, \code{NA} where not given (see the next section).
 
 Every image that is not blank is a detection of its taxon at its \code{timestamp}: the genus and

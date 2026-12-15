@@ -12,8 +12,8 @@
 #' deployment with no place name, as every fuzzed deployment is (Wildlife Insights hides the
 #' place of one that recorded a threatened species), is its own site, named by its
 #' `deployment_id`. `start` and `end` are the deployment's dates as written, on the cameras'
-#' clock; an end written at midnight (`00:00:00`) is a date, so the deployment runs to the last
-#' second of that date. `effort` is `end` minus `start`, in days. `utc_offset` is the hours the
+#' clock, and moved to UTC where an offset is given; an end written at midnight (`00:00:00`) is a
+#' date, so the deployment runs to the last second of that date on the camera's clock. `effort` is `end` minus `start`, in days. `utc_offset` is the hours the
 #' camera's clock was ahead of UTC, `NA` where not given (see the next section).
 #'
 #' Every image that is not blank is a detection of its taxon at its `timestamp`: the genus and

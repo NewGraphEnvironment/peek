@@ -59,9 +59,8 @@ Columns beyond these are kept by `pk_records_check()` and `pk_events_group()` (w
 measure or a source's own identifier rides.
 
 One such column has a meaning: `utc_offset` (#121), the hours a camera's clock was ahead of
-UTC. A reader whose source does not say it, as a Wildlife Insights bundle does not, writes
-`start`, `end` and `time` as the clock read them and marks every row `NA`. `pk_history_times()`
-refuses a timed detection so marked. A table with no such column is taken as UTC. Taking columns from a table by name drops it, and the table then reads as
+UTC, `NA` where the times are a camera's clock not placed in UTC. `pk_history_times()` refuses a
+timed detection marked `NA`. A table with no such column is taken as UTC. Taking columns from a table by name drops it, and the table then reads as
 UTC.
 
 ## How each source fills them
@@ -308,5 +307,5 @@ sun, where with the offset it is 01:06. Settled at #121's gate (owner, 2026-12-1
 - **Days stay UTC days** in `pk_history_build()` and `pk_effort_tally()`: with the offset, a
   deployment that ended at the last second of a date on its clock ends six hours into the next
   UTC day, and the example's weekly deer history spans 14 weeks, where the cameras' clock gives
-  13 (cells not surveyed 7 where 1, weeks with a detection 48 where 49). Counting them on the
+  13 (cells not surveyed 7 where 1, cells with a detection 48 where 49). Counting them on the
   cameras' clock is #125.

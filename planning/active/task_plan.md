@@ -37,7 +37,7 @@ Measured on the shipped example bundle, 2026-12-15, at `7c1ee06`:
 |---|---|---|
 | first deer picture, 00:41 on the camera, in mean solar time | 19:06 | 01:06 |
 | deer detections between 06:00 and 18:00, anchored to the sun | 47% | 54% |
-| weekly deer history: weeks; cells not surveyed; weeks with a detection | 13; 1; 49 | 14; 7; 48 |
+| weekly deer history: weeks; cells not surveyed; cells with a detection | 13; 1; 49 | 14; 7; 48 |
 
 - The last row is a side effect: histories and effort cut days at UTC midnight, so a deployment
   ending at 23:59:59 on the camera's clock runs six hours into another UTC day.

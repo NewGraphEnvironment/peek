@@ -1,0 +1,40 @@
+# Enumeration after round 2 (peek#121, 2026-12-15)
+
+**Mechanism** (rounds 1 and 2): a sentence about what a step does with `utc_offset`, or a worked
+number, written from the design rather than read off the code, and reworded from the last
+wording rather than re-measured.
+
+**The set, by construction:** every prose or comment line the diff adds outside `planning/` and
+`man/` (generated from the roxygen counted here), taken from `git diff -U0 7c1ee06...HEAD` for
+`R/`, the two test files, `NEWS.md`, `research/records.md` and `vignettes/wildlife-insights.Rmd`, grouped below by place.
+Each was checked against the code, a run on the example bundle, or the measurement it
+quotes.
+
+| where | claim | verdict |
+|---|---|---|
+| `pk_records_wi()` help, What a row is | `start` and `end` are the dates as written, on the cameras' clock | **wrong** with an offset: now "and moved to UTC where an offset is given" |
+| same | `utc_offset` the hours ahead, `NA` where not given | holds |
+| The cameras' clock | -6 in Costa Rica; 0 for UTC; clock as set; one number or named; dropped may be named; -12 to 14 | holds (tests) |
+| same | the move is last; moves start, end, time and the attribute's; effort kept; each row carries its offset | holds (tests) |
+| same | left out: clocks as written, `NA`; history and tally build; `pk_history_times()` stops | holds (example run, tests) |
+| same | with an offset, `pk_history_build()` and `pk_effort_tally()` cut at UTC midnight | holds (13 vs 14 weeks) |
+| The checks | 4 hours; no zone over about 3 hours; also flags UTC far from Greenwich; sign seen about 2 to 10 hours | holds (zone1970.tab, 3.03 max; arithmetic min(2|o|, 24 - 2|o|)) |
+| deployments attribute | start, end in UTC where given, `utc_offset` | holds (test) |
+| `@param`, `@return` | NULL marks `NA`; column after the table's own | holds |
+| example comment | Costa Rica's clock, six hours behind | holds (`country_code` CRI, no daylight saving) |
+| code comment, the move | a deployment with no offset keeps its clock's times | holds (`ifelse(is.na(h), 0, h)`) |
+| `wi_time()` comment | the clock labelled UTC until moved | holds |
+| `wi_offset_read()` comment | NULL gives NA; names; dropped may be named; -12 to 14 | holds |
+| checks comment | about 3 hours; sign arithmetic; 2 to 10 | holds |
+| `pk_history_times()` help | a reader that cannot say marks `NA`; a timed `NA` stops; no column is UTC | holds (tests) |
+| its example | runs on the bundle at -6 | holds (`R CMD check` runs it) |
+| its code comment | moved twice | holds |
+| wi test comments | 10:00 for 16:00; d2 5:45 ahead, 15:00 is 09:15; d2's end; puma on the last second; edges; 5.6 hours; 11.6; -5.600 to -5.601; 165 W is 1 hour, not 25 (round 2); d2 and d4 far | hold (assertions) |
+| same | moved first, d1's person at 07:30 would change date | **wrong**: moving a whole deployment moves its person too; now "each end at midnight would read as 06:00" |
+| times test comments | one missing enough; offset error before positions; a non-detection has no time; no column is UTC; 24 minutes ahead of 90 W | hold |
+| NEWS | last step; column `NA`; two checks; the stop; hand move no longer lifts it; `rbind()` | holds |
+| same | "Histories and effort still count UTC days" | **wrong** without an offset (they count the clocks' days): now "Read with the offset, ..." |
+| records.md | the column's paragraph (cut in round 2); mapping rows; the section's 19:06 / 01:06, 3.03 / 2.91 / 2.78, 13 / 14 weeks, 1 / 7, 49 / 48 | the numbers hold; **missed here, found by round 3:** 49 / 48 were labelled weeks with a detection, and are cells (weeks with one: 13 both); and the column's paragraph still described the read without an offset as the reader's whole behaviour. Both fixed after round 3; the paragraph cut to its verified core, its third finding |
+| article | Costa Rica's clock; 00:41 and 06:41; the stop; 4 minutes a degree east of 90 W; no count changed; 14 rather than 13; the found list; the bullet | hold (held by `stopifnot()` or run) |
+
+Three wrong, fixed before round 3 reported; round 3 then found two this pass marked as holding, so it did not end the loop. A second enumeration follows round 4.

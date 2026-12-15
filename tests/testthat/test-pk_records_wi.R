@@ -859,8 +859,8 @@ test_that("the end at midnight, the last second and the drops are decided on the
   # the puma on that last second is in d2, and the one five days later is not
   expect_true(utc("2020-01-21 05:59:59") %in% x$time[x$taxon %in% "Puma concolor"])
   expect_identical(wi_check(x, "rec_outside")$n, wi_check(x0, "rec_outside")$n)
-  # dates are the camera's: moved first, d1's person at 07:30 would sit on its start date's
-  # 13:30 and the counts by date would change
+  # dates are the camera's: moved first, each end written at midnight would read as 06:00, not
+  # a date, and the checks that count by date would read other dates
   for (id in c("time_outside_dates", "time_outside_times", "time_clock", "time_max_offset", "effort_one_date",
                "effort_overlap", "effort_handover")) {
     expect_identical(wi_check(x, id), wi_check(x0, id), info = id)
