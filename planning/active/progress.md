@@ -10,11 +10,11 @@
 ### Resume
 
 ```
-Continue peek#121 from its parked PWF baseline. Repo ~/Projects/repo/peek, branch `121-pk-records-wi-keeps-the-camera-s-local-c`,
+Continue peek#121 from its parked PWF baseline. Repo `../peek` beside this one, branch `121-pk-records-wi-keeps-the-camera-s-local-c`,
 parked 2026-12-15 by `/planning-init peek#121 park`, branched from origin/main at 7c1ee06.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/peek && git fetch -q origin
+cd ../peek && git fetch -q origin
 git worktree list | grep -F '[121-pk-records-wi-keeps-the-camera-s-local-c]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../peek-121 121-pk-records-wi-keeps-the-camera-s-local-c and cd there
 git checkout 121-pk-records-wi-keeps-the-camera-s-local-c   # fails: the branch is not on origin
