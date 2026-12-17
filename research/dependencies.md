@@ -81,11 +81,8 @@ should change:
   candidate out. Where only a licence file is named, the terms are untested.
 - **A fork counts only where CRAN does not name it as the home.** CRAN names a fork for iNEXT
   and iNEXT.3D.
-- **The CRAN check clause is too blunt.** On 2026-11-15 rlang, lme4 and occumb each showed an
-  ERROR on 2 of CRAN's 13 platforms; on 2026-12-17 only lme4's remained. A one-day ERROR rules
-  out some of the most used packages in R. The clause is
-  applied to a candidate and not to what it brings, or on 2026-11-15 it would have ruled out
-  chk, camtrapdp and iNEXT, which all bring rlang. It should count an ERROR that persists.
+- **The CRAN check clause is too blunt.** One day's ERROR rules a package out: rlang's on
+  2026-11-15 had cleared by 2026-12-17. It should count an ERROR that persists.
 
 overlap is the case of an untested clause that matters: CRAN names no repository for it, so
 its commits were not read and "unmaintained" could not be tested, though its last CRAN release
@@ -288,9 +285,9 @@ is still below 1.0.
 | knowledge | not on CRAN | not on r-universe | MIT + file LICENSE | 2587 (2); 101 sweep, 75 bot | 65; none published | none opened | 56; GDAL | nothing | wrap: one call from the electrofishing reader (peek#26; in Suggests) |
 <!-- end table -->
 
-crate holds the detection-record schema (owner, 2026-11-15) and peek reads to that shape with
-its functions. It is not on CRAN, so while peek imports it peek cannot go to CRAN either. bag
-fetches the files peek reads and is not a dependency. flick owns camera images and their
+crate is where the detection-record schema is to live (owner, 2026-11-15); registering it, and
+reading to it with crate's functions, is #29. It is not on CRAN, so while peek imports it peek
+cannot go to CRAN either. bag fetches the files peek reads and is not a dependency. flick owns camera images and their
 metadata (`boundary.md`) and passes every clause; peek takes nothing from it now, and showing a
 photo in a report comes later (owner, 2026-12-17). The rule does not see flick's ExifTool code:
 flick names no system requirement and suggests exiftoolr, so the ExifTool clause cannot fire.

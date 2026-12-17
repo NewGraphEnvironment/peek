@@ -38,7 +38,7 @@ the hits read.
 | flooded | active | 18 | peek reads from it: floodplain, as a covariate |
 | drift | active | 33 | peek reads from it: land cover, as a covariate |
 | knowledge | active | 70 | peek reads from it, and **it already reads fish records**: see below |
-| crate | active | 15 | holds the detection-record schema; peek reads to that shape with `crt_schema_*` |
+| crate | active | 15 | to hold the detection-record schema, which peek will read to with `crt_schema_*` (#29) |
 | bag | active | 14 | fetches to disk; peek reads what it wrote |
 | flick | active | 11 | owns camera images and their metadata; peek takes the records made from them. No overlap: `flk_organise_visit` files photos by the site visit they were taken during, which is not a detection |
 | chef | active | not yet a package | peek hands it tidy tables |
