@@ -1,5 +1,5 @@
-# Make each read in data-raw/dependencies_measure.R fail for real, and hold the checks' model of
-# a failed read to what the script then wrote (peek#7).
+# Make each read in data-raw/dependencies_measure.R that fills a column fail for real, and hold
+# the checks' model of a failed read to what the script then wrote (peek#7).
 #
 #   Rscript data-raw/dependencies_fail_check.R
 #

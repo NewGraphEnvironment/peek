@@ -5,8 +5,8 @@ the conventions repo); verdicts settled at #3, #11 to #14 and #26 · **Produced 
 `data-raw/dependencies_candidates.csv`, which writes `dependencies.csv`; the tables below are
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
 `data-raw/logs/dependencies_measure/20261217_*` (the survey and the rule's mutation run) and
-`20261115_dependencies_fail_check_*` · **Status:** settled; each model's verdict is confirmed by
-its recovery test (`recovery.md`).
+`20261115_dependencies_fail_check_*` · **Status:** settled but for camtrapdp, which waits on #5;
+each model's verdict is confirmed by its recovery test (`recovery.md`).
 
 ## What was decided
 
@@ -152,7 +152,7 @@ its visibility. Every candidate with a repo is public.
 - **bisonpictools** is built for one species' camera programme and is not on CRAN. It is worth
   reading for how its authors define an independent event.
 - **Our own:** the first-user repo's `wi_bundle_read.R` and `wi_checks.R` already read and check Wildlife
-  Insights bundles, with tests. They move into peek.
+  Insights bundles, with tests. They moved into peek as `pk_records_wi()` (#25).
 
 ## Fitting
 
@@ -233,7 +233,8 @@ model in JAGS, Stan or TMB code and working with its posterior samples. Taking i
 writing our own models on it, so it is a way to build, not a package to wrap. The five fitting
 packages are not on CRAN; jmbr needs JAGS, and smbr and smbr2 need Stan. The helpers
 are mostly on CRAN, MIT and well tested (extras publishes 97.1% coverage). None is taken now,
-because every model listed (#3, #11 to #14) has a wrapped package or a short likelihood. They come back if one
+because every model listed (#3, #11 to #14) has a wrapped package, a short likelihood or, for activity
+overlap, a kernel estimate. They come back if one
 finds a model nothing fits. newdata, for prediction grids, is not needed for now: tables made from a fit
 live on the fit, and `predict()` takes a data frame (`boundary.md`, question 5).
 
@@ -321,8 +322,9 @@ The second runs `data-raw/dependencies_rule_check.R` (its header says what it ch
 rewrites the tables above in place. It stops if the check fails, if a candidate has no verdict,
 or if one marked "use" has a clause that fired or went untested. The third, about four minutes,
 makes each of the ten reads that fill a column fail for real on three candidates and holds the
-check's picture of a failed read to what the script wrote and the tables printed. Run it after changing the measuring script. After changing the
-rule, or after a measurement changes which rows pass clean, `python3 data-raw/dependencies_rule_mutate.py` restores one defect at a time in a copy of
+check's picture of a failed read to what the script wrote and the tables printed. Run it after
+changing the measuring script. After changing the rule, or after a measurement changes which
+rows pass clean, `python3 data-raw/dependencies_rule_mutate.py` restores one defect at a time in a copy of
 it and reports any the check does not notice. The prose is not rewritten: after a new measurement,
 read it against the tables. Downloads, commits, response times, last push, coverage and CRAN
 check results move with the day. Licence, what a package needs and the fork and mirror flags

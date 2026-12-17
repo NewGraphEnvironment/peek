@@ -14,9 +14,8 @@ peek turns detection records from any survey into what was there and how often i
 - **In:** files on disk. Fetching them is bag's. Camera images and their metadata are flick's.
 - **Interface:** one detection-record table. A camera day, an electrofishing pass and a PCR
   replicate all become visits and replicates, and no step downstream can tell which it was. Its
-  schema lives in crate (owner, 2026-11-15). #2 fixed its columns, and registering them is #29;
-  crate holds no such schema yet. flick's photo tables are registered there (`nge/photo_files`,
-  `nge/photo_links`).
+  schema is to live in crate (owner, 2026-11-15), and registering it there is #29. flick's photo
+  tables are registered there (`nge/photo_files`, `nge/photo_links`).
 - **Out:** tidy tables, and fit objects that carry their diagnostics. Never a formatted table, a
   map or prose: chef and gq render those, and report assembly is another repo's work.
 - **Covariates:** read from link, fresh, wet, flooded, drift and knowledge, with provenance
