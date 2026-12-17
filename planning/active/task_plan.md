@@ -53,20 +53,17 @@ why (the owner overrides any of them at the go):
 - **Models**: move 12 `sonnet` (well-specified, tests in place: a small fix the issue spells
   out); moves 13 and 14 `opus` (multi-file code with real design choices).
 
-## Open decisions
+## Answered at the plan gate, 2026-12-17
 
-1. Close #8 (going public) as done? The owner filed it, so it closes only on the owner's word.
-   Its asks: the bar's six rows (met, #8's body); the flip's steps (done, 2026-12-01); the
-   release, Zenodo, `Config/DOI` and `CITATION.cff` (done, `v0.1.0` and #117); the one step the
-   body left, peek's registry row reading `readme: true` (in the conventions repo since
+From #127's body (owner):
+
+1. Close #8 (going public) as done: **a**, close it in this pass's pull request, its reason
+   commented first. Its asks, each with its verdict: the bar's six rows (met, #8's body); the
+   flip's steps (done, 2026-12-01); the release, Zenodo, `Config/DOI` and `CITATION.cff` (done,
+   `v0.1.0` and #117); peek's registry row reading `readme: true` (in the conventions repo since
    2026-12-01). `showcase` waits on the website, and the body says it is not needed to close #8.
-   a. close it in this pass's pull request, with its reason commented first (recommended)
-   b. keep it open on the track
-2. `research/lessons.md` is flagged for the first time (6,529 words, growing by design: each
-   branch adds its lessons by topic). File an issue for it?
-   a. file "Consolidate research/lessons.md" (the draft below); the next pass places it
-   b. no issue: record the count on the `**Verified:**` line, as the last passes did for the
-      alignment files and `research/dependencies.md`
+2. `research/lessons.md` flagged (6,529 words): **a**, file "Consolidate research/lessons.md"
+   (the draft below); the next pass places it.
 
 ## The report
 
@@ -334,7 +331,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 4: Commit, review, pull request
 
-- [ ] If open decision 1 is a: `research/public.md`'s status line and its step 9 say the
+- [x] If open decision 1 is a: `research/public.md`'s status line and its step 9 say the
   registry row reads `readme: true` (2026-12-01) and `showcase` waits on the website, the
   `**Verified:**` date moved; a commit of its own
 - [ ] `/backlog-sweep` step 8 on this branch, never on `main`: commit `planning/backlog.md`
