@@ -16,6 +16,13 @@
 - Eight rows re-pointed, seven added (five restoring a sort, two for the two-spellings tests); 804 rows, every source found exactly once.
 - NEWS bullet under a new development heading.
 
+## Code-check, 2026-12-17
+- Round 1 (`review-round1.md`): two fragile findings. The pasted keys that split in a C locale are #135, on `main` too; the rank followed whichever spelling came first, fixed in `text_rank()`.
+- Round 2 (`review-round2.md`), inside round 1's fix: `history_sorted()` still had the defect, since the conversion sat in `text_rank()`; moved into `text_order()`. The events' mixed-spelling test sat outside the window, so the grouping half was unguarded: test moved inside it, row `events-group-pasted` added.
+- Round 3 (`review-round3.md`), with the mechanism (equality by `match()`, order and group identity from one spelling's bytes) and a 25-row enumeration of every text key in the five files plus `records_unit_key()`: every sort goes through `text_order()`; every other site is an equality or a pasted key, the pasted ones being #135. One narrow finding, a Latin-1 native session, out of NEWS's claim (a UTF-8 locale); it and three more pasted keys are written into #135's body.
+- Mutation rows after round 2: 121 of 121 noticed (`data-raw/logs/recovery_run/20261217_i129_recovery_mutate_rows.txt`). Full `devtools::test()` before the rounds: 0 failed, 0 errors, 611 tests, 1 skipped; the four affected test files pass after round 2's fixes.
+- Public scan of the tree (terms from the first-user repo's issue, the conventions floor copied without the name GitHub has since made public): the same hits on HEAD and on `origin/main`, none added.
+
 ### Resume into a fresh session
 
 ### Resume

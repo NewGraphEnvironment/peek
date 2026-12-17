@@ -75,15 +75,15 @@ on 2026-12-17 (`review-plan.md`).
 - [x] `git merge origin/main` (the open pull request for #121 edits `NEWS.md`, the mutation table and `R/pk_history_times.R`), then commit, then run by id every row on the four `R/` files touched (rows `main` added to them included), from a copy of the script; all noticed, and each new test turned red by a row. Log to `data-raw/logs/recovery_run/<yyyymmdd>_i129_recovery_mutate_rows.txt`
 - [x] `NEWS.md`: one bullet under `# peek (development version)` (add the heading if `main` has none), no version change: the steps after the read take names beyond ASCII of unknown encoding, and hold one name spelled two ways as one in a UTF-8 locale. PR body `Bump: patch`, closing #118 and #129
 - [x] `lintr` compared per file with `origin/main`, against a scratch install of the branch (the installed peek is a release behind and would not know `text_rank()`)
-- [ ] `devtools::test()` once on the final code (about half an hour); `test-recovery-bundle.R` and `test-references.R` pass, so no model's digest moved and no cited line broke
+- [x] `devtools::test()` once on the final code (about half an hour); `test-recovery-bundle.R` and `test-references.R` pass, so no model's digest moved and no cited line broke
 - [x] A lesson, if the build learns one, in `research/lessons.md`: the candidate from the review is that a sort and the grouping after it must hold the same strings equal
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `python3 data-raw/public_scan.py --only tree`, with the terms its header names, before the archive
+- [x] Tests pass
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `python3 data-raw/public_scan.py --only tree`, with the terms its header names, before the archive
 - [ ] `/planning-archive` on completion
 
 How each change is proved: each sort by a test that errors before the fix and passes after, in
