@@ -353,7 +353,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Tests pass (nothing under `R/` changes; the pass edits `planning/`, and `research/public.md` with decision 1 a)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: `backlog_moves.sh unplaced` against the frozen set (every frozen
 issue placed, #127 exempt); the tick of every open move on a copy; `lanes` showing the three
