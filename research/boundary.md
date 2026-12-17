@@ -1,6 +1,6 @@
 # Where peek stops: its boundary with the rest of the ecosystem
 
-**Verified:** 2026-11-15 · **Issues:** #7 (from the conventions repo's issue 605, rule 1) ·
+**Verified:** 2026-11-15; flick's row, the registry counts and crate's photo schemas re-read 2026-12-17 (#15) · **Issues:** #7 (from the conventions repo's issue 605, rule 1) ·
 **Produced by:** each tool's `NAMESPACE` on its default branch, read through the GitHub API, and
 the `kind: tool` rows of the conventions repo's `ecosystem.yml` at `origin/main` · **Status:** settled at #7's
 plan gate. Question 5 below was settled at #3's gate (2026-11-15), and questions 1 and 2 at
@@ -14,8 +14,9 @@ peek turns detection records from any survey into what was there and how often i
 - **In:** files on disk. Fetching them is bag's. Camera images and their metadata are flick's.
 - **Interface:** one detection-record table. A camera day, an electrofishing pass and a PCR
   replicate all become visits and replicates, and no step downstream can tell which it was. Its
-  schema lives in crate (owner, 2026-11-15), where flick's photo-table schema is also planned
-  (neither is registered yet); the columns are fixed in #2 and registered then.
+  schema lives in crate (owner, 2026-11-15), and is not registered yet; the columns are fixed in
+  #2 and registered then. flick's photo tables are registered there (`nge/photo_files`,
+  `nge/photo_links`).
 - **Out:** tidy tables, and fit objects that carry their diagnostics. Never a formatted table, a
   map or prose: chef and gq render those, and report assembly is another repo's work.
 - **Covariates:** read from link, fresh, wet, flooded, drift and knowledge, with provenance
@@ -23,10 +24,11 @@ peek turns detection records from any survey into what was there and how often i
 
 ## Every tool, checked for what peek would repeat
 
-All 29 `kind: tool` rows, plus flick, which the conventions repo's issue 605 plans and which has no repo yet. Exports
+The 29 `kind: tool` rows of 2026-11-15, plus flick, re-read on 2026-12-17. The registry now has
+31 tool rows: flick, peek and mm have joined, and altools has left. Exports
 were matched against the words of peek's subject (detect, occupancy, event, effort, history,
 camera, photo, species, taxon, activity, richness, capture, removal, visit, survey, sample) and
-the hits read. peek has no row in `ecosystem.yml` yet (the conventions repo's issue 868).
+the hits read.
 
 | tool | status | exports | relation to peek |
 |---|---|---|---|
@@ -38,7 +40,7 @@ the hits read. peek has no row in `ecosystem.yml` yet (the conventions repo's is
 | knowledge | active | 70 | peek reads from it, and **it already reads fish records**: see below |
 | crate | active | 15 | holds the detection-record schema; peek reads to that shape with `crt_schema_*` |
 | bag | active | 14 | fetches to disk; peek reads what it wrote |
-| flick | planned | none yet | owns camera images and their metadata; peek takes the records made from them |
+| flick | active | 11 | owns camera images and their metadata; peek takes the records made from them. No overlap: `flk_organise_visit` files photos by the site visit they were taken during, which is not a detection |
 | chef | active | not yet a package | peek hands it tidy tables |
 | gq | active | 37 | peek hands it data for maps and figures |
 | flows | active | not a package | the CI workflows peek already calls |

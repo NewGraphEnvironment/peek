@@ -22,3 +22,20 @@ No blockers. Findings, each probed before it is folded or declined (verdicts add
 18. Nothing stale in CLAUDE.md or the logs README.
 19. Acceptance: check prose numbers against the CSV and the 20261217 log, not only the tables.
 20. Acceptance: cut to about 2,850 words is feasible: the Status recap, the verdict-date list, recovery figures that are recovery.md's, the knowledge paragraph, the restated rule-check header.
+
+## Verdicts (2026-12-17, each probed)
+
+- 1, 2, 3: confirmed against the conventions repo's ecosystem.yml (31 tool rows: flick, mm and peek added since 2026-11-15, altools dropped) and crate's registry (photo_files, photo_links; no detection-record schema); fixed in boundary.md.
+- 4: confirmed; flk_organise_visit files photos by site visit, not a detection; recorded as no overlap.
+- 5: confirmed (crate 28, bag 28, flick 20, knowledge 101 sweep commits); one sentence added to "How to read the tables". No read failed, so crate's test is not left untested.
+- 6: confirmed (flick suggests exiftoolr, names no SystemRequirements); said under "Our own".
+- 7, 19: every prose number read against the CSV and the 20261217 log; changed: 47 -> 48 (22 barred), rlang/occumb check errors, read date, 110 -> 113 repos, 44 -> 46 repos read, camtrapR 94 -> 95, unmarked 4 -> 6, FSA 63 -> 70, iNEXT downloads, ssdsims 68 -> 72; overlap's GitHub copy dated.
+- 8: done (named-file adds).
+- 9, 15: confirmed through the API: 11 exports, 5 families.
+- 10: agreed; fail check not re-run.
+- 11: done: 89 of 89.
+- 12, 14: Log line names both dates; boundary's Verified line scoped to what was re-read.
+- 13: no CRAN error on a "use" package; nothing to bring.
+- 16: confirmed (DESCRIPTION imports chk only); left as recorded, named in the PR.
+- 17, 18: agreed.
+- 20: done: 3,080 -> 2,773 words.

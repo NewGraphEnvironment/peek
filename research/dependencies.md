@@ -1,15 +1,12 @@
 # The packages peek could build on: use, wrap or build
 
-**Verified:** 2026-11-15; removal's verdict settled 2026-11-22 (#12), activity overlap's the same day (#13), richness's on 2026-11-23 (#14), and knowledge's on 2026-11-24 (#26) · **Issues:** #7 (first worked example of the dependency rule proposed in
-the conventions repo); it feeds #2, #3, #5 and #11 to #14 · **Produced by:** `data-raw/dependencies_measure.R` over
+**Verified:** 2026-12-17, every row measured again with flick's repo and knowledge's row (#15) · **Issues:** #7 (first worked example of the dependency rule proposed in
+the conventions repo); verdicts settled at #3, #11 to #14 and #26 · **Produced by:** `data-raw/dependencies_measure.R` over
 `data-raw/dependencies_candidates.csv`, which writes `dependencies.csv`; the tables below are
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
-`data-raw/logs/dependencies_measure/20261115_*` · **Status:** reading, simulation and argument
-checks settled. Single-season occupancy is confirmed by its recovery test (#3, `recovery.md`),
-and multi-scale occupancy became our own there; removal is confirmed as our own by its recovery
-test (#12), and activity overlap by its own (#13), with a smoothing that is not the published
-packages'; richness is confirmed as a wrap by its own (#14), with two of the things iNEXT
-reports not passed on as it gives them.
+`data-raw/logs/dependencies_measure/20261217_*` (the survey and the rule's mutation run) and
+`20261115_dependencies_fail_check_*` · **Status:** settled; each model's verdict is confirmed by
+its recovery test (`recovery.md`).
 
 ## What was decided
 
@@ -17,37 +14,21 @@ peek takes two dependencies now: **chk** for argument checks and our own **crate
 detection-record schema. It takes **camtrapdp** if #5 decides peek reads Camtrap DP. For
 fitting it wraps **unmarked** for single-season occupancy and **iNEXT** for richness and
 coverage, and builds its own multi-scale occupancy, removal and activity-overlap estimators, each
-tested against the published package it replaces. #3's recovery test confirmed unmarked for
-occupancy, with one change: from its default starting values `occu()` stops at psi = 1 on about
-1 survey in 20 of one camera design, so peek runs it from two starts (`recovery.md`). Multi-scale
-became our own in #3, because `goccu()` cannot fit the 23 samples a site our eDNA design has
-(#11). Removal's own estimator met the bar on every standard design (#12, `recovery.md`), and
-equals `FSA::removal()`'s Seber estimators on one site and `unmarked::multinomPois()` across
-sites; FSA is in Suggests as that oracle. Activity overlap's own estimator gives the overlap
-package's number and the activity package's density at the published smoothing, where it misses
-the bar; with its kernel made sharper by a logged run it meets the bar on every standard design,
-from 400 detections of each species (#13, `recovery.md`). Both packages are in Suggests as its
-oracles. Richness keeps iNEXT for both of its estimates (#14, `recovery.md`). Its estimate of
-richness meets the bar a count is held to from 600 to 2,000 units of a camera survey's spread
-of detection among species, a range set by a logged run, and its estimate of sample coverage
-sits within 0.001 of the surveys' own there. Its two intervals are not reported as it gives them:
-richness's starts at the species observed, where iNEXT's starts above them wherever its
-estimate adds species and held the truth in as few as 61% of surveys; and sample coverage has
-none, since iNEXT's held a survey's own coverage in 70 to 78% of surveys. iNEXT is in Suggests,
-at 3.0.0 or later. Readers, events, effort, detection histories and simulations are our own.
+tested against the published package it replaces. unmarked's `occu()` is run from two starts,
+since from its default it stops at psi = 1 on some surveys. Multi-scale became our own because
+`goccu()` cannot fit the 23 samples a site our eDNA design has (#11). FSA (#12), and overlap and
+activity (#13), are in Suggests as oracles. iNEXT's two estimates are kept and its two intervals
+are not passed on as it gives them (#14); it is in Suggests, at 3.0.0 or later. The numbers
+behind each of these are `recovery.md`'s. Readers, events, effort, detection histories and
+simulations are our own.
 
 knowledge, our own, is in Suggests for the electrofishing reader (#26), which calls one of its
-functions, `knw_fdis_species()`, for the rules on which species a catch code hides. It is
-suggested rather than imported for its weight: it imports sf, crate, DBI, dplyr, janitor,
-readxl and more, for that one call. Measured alone on 2026-11-24 it passes every clause of
-the rule, with what crate brings untested
-(`data-raw/logs/dependencies_measure/20261124_i26_dependencies_measure_knowledge.txt`). Its row
-joins `dependencies.csv` and the tables at the next full survey (#15), since every row there is
-measured on one day.
+functions, `knw_fdis_species()`, for the species a catch code hides. It is suggested rather than
+imported for its weight: it installs 56 packages and GDAL for that one call.
 
-The rule below bars about half of the 47 packages measured from being used directly; its
-table counts them and says which. None of the five named above is among them, and each of the
-three marked "use" passed every clause with every clause tested.
+The rule below bars 22 of the 48 packages measured from being used directly; its table says
+which. None that peek takes or wraps is among them, and each of the three marked "use" passed
+every clause with every clause tested.
 
 ## The three verdicts
 
@@ -100,8 +81,9 @@ should change:
   candidate out. Where only a licence file is named, the terms are untested.
 - **A fork counts only where CRAN does not name it as the home.** CRAN names a fork for iNEXT
   and iNEXT.3D.
-- **The CRAN check clause is too blunt.** rlang and lme4 each showed an ERROR on 2 of CRAN's
-  13 platforms on the day, which rules out two of the most used packages in R. The clause is
+- **The CRAN check clause is too blunt.** On 2026-11-15 rlang, lme4 and occumb each showed an
+  ERROR on 2 of CRAN's 13 platforms; on 2026-12-17 only lme4's remained. A one-day ERROR rules
+  out some of the most used packages in R. The clause is
   applied to a candidate and not to what it brings, or it would rule out chk, camtrapdp and
   iNEXT, which all bring rlang. It should count an ERROR that persists.
 
@@ -112,15 +94,16 @@ candidates, so what it would bring was not read.
 
 ## How to read the tables
 
-Each number was read on 2026-11-15, over the 12 months before it unless the column says
+Each number was read on 2026-12-17, over the 12 months before it unless the column says
 otherwise. "Not read" means the read failed or there was nothing to read from, never zero.
 
 - **Commits by people** leaves out commits by bots, and commits that are one change by a
   person landing in three or more of an organisation's repos within three days (a sweep).
   Authors are the distinct people behind what is left. A sweep can only be seen across an
   owner's repos, so where one of them could not be read, "unmaintained" is untested for the
-  others. A last-push date measures none of this: one organisation's
-  110 public repos include 26 last pushed on the same day, 2026-10-13. In the two looked at,
+  others. Our own four are one owner's candidates too, so a convention synced into three of
+  them within three days is a sweep. A last-push date measures none of this: one organisation's
+  113 public repos include 26 last pushed on the same day, 2026-10-13. In the two looked at,
   that push was a bot raising a version number, the day after one person changed the CI setup
   in 13 of the candidates here.
 - **Outside issues and pull requests answered** counts, over 24 months and among the newest 50
@@ -133,7 +116,7 @@ otherwise. "Not read" means the read failed or there was nothing to read from, n
   not on CRAN. Where an import is in neither, the cell names it and the count leaves out what
   it brings. **What else it needs** names what must be on the machine beyond R packages,
   including what an import brings (rjags brings JAGS).
-- **Coverage** is what the package publishes on Codecov: 30 of the 44 with a repo read publish
+- **Coverage** is what the package publishes on Codecov: 30 of the 46 with a repo read publish
   a figure. Publishing none says nothing about a package's tests.
 
 `dependencies.csv` holds every measurement, including the ones the tables leave
@@ -164,7 +147,7 @@ its visibility. Every candidate with a repo is public.
   standard moves, so peek calls it in one place and converts at once to its own table.
 - **camtraptor** and **camtrapR** both go on to build what peek builds: record tables, effort,
   detection histories. They are the two best references for how others have done it.
-  camtraptor is not on CRAN, and camtrapR installs 94 packages and needs ExifTool. Neither
+  camtraptor is not on CRAN, and camtrapR installs 95 packages and needs ExifTool. Neither
   model of a survey covers electrofishing passes or PCR replicates, which is peek's point.
 - **wildrtrax**, **rgbif** and **naturecounts** are clients for web services. Fetching is not
   peek's subject (`boundary.md`), so they are #5's question for the fetching side. The first-user repo uses
@@ -214,7 +197,7 @@ its visibility. Every candidate with a repo is public.
 <!-- end table -->
 
 **Occupancy.** unmarked is the lead: on CRAN with clean checks on all 13 platforms, 7 packages
-installed, three people committing, all 4 outside issues answered, and it fits single-season
+installed, three people committing, all 6 outside issues answered, and it fits single-season
 occupancy (`occu()`), multi-scale occupancy (`goccu()`) and removal (`multinomPois()`). Its
 NEWS for 1.5.0 and 1.5.1 records an overhaul of the fit object's methods and says saved fits
 from older versions may stop working, which is the reason to wrap and not to hand its objects
@@ -224,13 +207,12 @@ that agrees to 1e-10. At 23 samples a site `goccu()` held 6.2 GB after five minu
 result, so the product form is the fit and `goccu()` its oracle at small sample counts (#11).
 spOccupancy is the second backend if a spatial or multi-species model is needed; none is listed.
 
-ubms and flocker need Stan. occumb needs JAGS and failed CRAN's checks on two
-platforms. eDNAoccupancy and msocc are not on CRAN, have no test files and had no commit by a
+ubms and flocker need Stan. occumb needs JAGS. eDNAoccupancy and msocc are not on CRAN, have no test files and had no commit by a
 person in the year; msocc states no licence. nimbleEcology had no commit by a person in the
 year and was last on CRAN in June 2024. detect and Hmsc fit models no issue lists.
 
 **Removal.** FSA is healthy (clean checks, 36 test files, 9 CRAN packages need it) but
-installs 63 packages for one function peek would call. Removal estimators are closed-form or a
+installs 70 packages for one function peek would call. Removal estimators are closed-form or a
 short likelihood, so peek builds them and tests against `FSA::removal()` and
 `unmarked::multinomPois()`.
 
@@ -241,7 +223,7 @@ read. The estimators are kernel densities on a circle. peek builds them and test
 packages (#13): its density is theirs to 1e-10, and its two estimators are overlap's to 1e-6
 where that package reads the densities at each detection.
 
-**Richness and coverage.** iNEXT's estimators are intricate and widely used (70,015 downloads in
+**Richness and coverage.** iNEXT's estimators are intricate and widely used (71,255 downloads in
 the year), so peek wraps it. Two cautions: the repo CRAN names is a fork of the original, with
 no commit by a person in the year, and it has 2 test files. #14's simulations are the test it
 does not carry. They found its two estimates sound inside a measured range and its two
@@ -274,7 +256,7 @@ lme4, MuMIn and vegan are used in the first-user repo for models no issue lists.
 <!-- end table -->
 
 ssdsims is a worked example of testing a method by simulation, for a different kind of model.
-It is not on CRAN and installs 68 packages. peek's simulations draw detections from known
+It is not on CRAN and installs 72 packages. peek's simulations draw detections from known
 occupancy and detection probabilities with base R, so there is nothing to depend on. It is
 worth reading for how it organises scenarios.
 
@@ -308,13 +290,16 @@ is still below 1.0.
 
 crate holds the detection-record schema (owner, 2026-11-15) and peek reads to that shape with
 its functions. It is not on CRAN, so while peek imports it peek cannot go to CRAN either. bag
-fetches the files peek reads and is not a dependency. flick has no repo yet.
+fetches the files peek reads and is not a dependency. flick owns camera images and their
+metadata (`boundary.md`) and passes every clause; peek takes nothing from it now, and showing a
+photo in a report comes later (owner, 2026-12-17). The rule does not see flick's ExifTool code:
+flick names no system requirement and suggests exiftoolr, so the ExifTool clause cannot fire.
 
 ## What the survey could not read
 
 - **overlap** and **MuMIn** have no repository that CRAN names, so their commits, tests and
-  replies were not measured. A copy of overlap on GitHub is behind CRAN (0.3.5 against 0.3.9) and
-  was left out for that reason.
+  replies were not measured. A copy of overlap on GitHub was behind CRAN on 2026-11-15 (0.3.5
+  against 0.3.9) and was left out.
 - **Who is outside a repo** is GitHub's word, not ours. It counts a past contributor as tied
   to the repo however long ago they contributed.
 - **Breaking changes** were read by hand from NEWS for camtrapdp, unmarked, chk and FSA, and
@@ -335,18 +320,12 @@ Rscript data-raw/dependencies_fail_check.R
 ```
 
 The first rewrites `dependencies.csv` and the day's log, in about five and a half minutes.
-The second runs `data-raw/dependencies_rule_check.R` and then rewrites the tables above in
-place. It stops if the check fails, if a candidate has no verdict, or if one marked "use" has
-a clause that fired or went untested. The check recomputes the rule from the file, writes into
-each passing row what a failed read would have left to show the clause comes out untested and
-not passed, and runs a list of known answers through the function that writes the rule's
-columns: one for every word and package the rule matches on, and the thresholds and the
-requirement grammar at their edges. The third, about four minutes, takes the measuring
-script's twelve reads from its own text, makes each of the ten that fill a column fail for
-real on three candidates, and holds the check's picture of a failed read to what the script
-wrote and the tables printed. It also leaves one repo's commits unread to see what that does
-to the owner's other repos. Run it after changing the measuring script. After changing the
-rule, `python3 data-raw/dependencies_rule_mutate.py` restores one defect at a time in a copy of
+The second runs `data-raw/dependencies_rule_check.R` (its header says what it checks) and then
+rewrites the tables above in place. It stops if the check fails, if a candidate has no verdict,
+or if one marked "use" has a clause that fired or went untested. The third, about four minutes,
+makes each of the measuring script's reads fail for real on three candidates and holds the
+check's picture of a failed read to what the script wrote and the tables printed. Run it after changing the measuring script. After changing the
+rule, or after a measurement changes which rows pass clean, `python3 data-raw/dependencies_rule_mutate.py` restores one defect at a time in a copy of
 it and reports any the check does not notice. The prose is not rewritten: after a new measurement,
 read it against the tables. Downloads, commits, response times, last push, coverage and CRAN
 check results move with the day. Licence, what a package needs and the fork and mirror flags
