@@ -37,9 +37,9 @@ Noted, not owed here (plan review): `dependencies.md` says peek takes crate now,
 
 - [x] `Rscript data-raw/dependencies_rule_check.R` passes, and the tables script exits 0.
 - [x] `research_check.sh` reads OK on both files.
-- [ ] `devtools::test()` is green (no R/ change, so a quick confirmation).
+- [x] `devtools::test()` is green (no R/ change): 5,122 passed, 0 failed, 1 skipped.
 - [x] `/code-check branch` clean (three rounds, ended by an enumeration: `review-verdict.md`). `python3 data-raw/public_scan.py --only tree` clean before `/planning-archive`.
-- [ ] PWF checkboxes match landed work.
-- [ ] `/planning-archive` on completion, then `/gh-pr-push`.
+- [x] PWF checkboxes match landed work.
+- [x] `/planning-archive` on completion, then `/gh-pr-push`.
 
 Verification: the rule check and the tables script prove the CSV and the tables agree with the rule; `research_check.sh` proves the word count; every number left in the prose is read against the new tables by hand, as "Measuring again" asks.
