@@ -41,19 +41,19 @@ on 2026-12-17 (`review-plan.md`).
 
 ## Phase 1: Batch 16, a test for each sort and the fix (#118)
 
-- [ ] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 129 "$(git branch --show-current)" --batch 16`, with `T` set first by `source <the conventions repo's checkout>/skills/_shared/<conventions repo>_shared.sh; T=$(<conventions repo>_published_tree <the conventions repo's checkout>)`: it is a function of that file, not a command. On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
-- [ ] Tests first, one per sort, each with its first key marked `unknown` (`Encoding(s) <- "unknown"` on a `\u` literal) and each run in the session's locale and then in C, as `test-pk_history_times.R` does it; names and order compared by bytes (`charToRaw`), values written out:
+- [x] Before building: `bash "$T/skills/_shared/members_check.sh" "$(git remote get-url origin)" 129 "$(git branch --show-current)" --batch 16`, with `T` set first by `source <the conventions repo's checkout>/skills/_shared/<conventions repo>_shared.sh; T=$(<conventions repo>_published_tree <the conventions repo's checkout>)`: it is a function of that file, not a command. On a non-zero exit or any line but `FREE`, build nothing of this batch: write the line under `## Open decisions` and stop.
+- [x] Tests first, one per sort, each with its first key marked `unknown` (`Encoding(s) <- "unknown"` on a `\u` literal) and each run in the session's locale and then in C, as `test-pk_history_times.R` does it; names and order compared by bytes (`charToRaw`), values written out:
   - `history_sorted()` (`tests/testthat/test-pk_history_build.R`): a site first (`visit = "visit"` and a number of days), and a visit label and a replicate label (`replicate = TRUE`), with several names so the order is asserted
   - the pair sort (same file): `visit = "replicate"` with a site first; this path reaches that sort and no sort of site names
   - `pk_events_group()` (`test-pk_events_group.R`): the marked survey on the first row that is a detection, with a site and a taxon beyond ASCII too; `out$event` written out, which follows the sort
   - `pk_effort_tally(by = "visit")`, and `by = "day"` with `"week"` (`test-pk_effort_tally.R`): a survey first, one test for each of the two sorts
-- [ ] Two tests of one name in two spellings, `latin1 <- "Rivi\xe8re"; Encoding(latin1) <- "latin1"` and `utf8 <- "Rivi\u00e8re"` (two strings: one literal cannot mix `\x` and `\u`), run in both locales, each asserting the exact vector (a set of events passes on `origin/main` in C):
+- [x] Two tests of one name in two spellings, `latin1 <- "Rivi\xe8re"; Encoding(latin1) <- "latin1"` and `utf8 <- "Rivi\u00e8re"` (two strings: one literal cannot mix `\x` and `\u`), run in both locales, each asserting the exact vector (a set of events passes on `origin/main` in C):
   - `test-pk_events_group.R`: sites `c(latin1, utf8, latin1)` detected at 10:00, 11:00, 12:00 give `out$event` `c(1L, 2L, 3L)`. No other arrangement: U,L,L is right already
   - `test-pk_effort_tally.R`: sites `c(latin1, utf8, latin1)`, visits `c("v2", "v3", "v1")` starting 2024-06-05, 06-07 and 06-03; `pk_effort_tally(x)$visit` is `c("v1", "v2", "v3")`
-- [ ] Run the three test files: every new test fails, the first-key ones with "Character encoding must be UTF-8, Latin-1 or bytes", the two-spellings ones on their values (say so in `progress.md`)
-- [ ] `text_rank()` beside `text_order()` in `R/pk_history_times.R`: `text_rank <- function(v) match(v, text_sorted(unique(v)))`, with a comment saying why a rank and not a marked column: strings `match()` holds equal share a place
-- [ ] `R/pk_history_build.R`: `history_sorted()` becomes `function(v) text_sorted(unique(v))` (no `NA` reaches it: `site` and `visit` are never missing and both replicate paths refuse one first, which matters because `sort()` drops `NA` and `text_sorted()` keeps it); the pair sort takes `text_rank(pair$site)`
-- [ ] `R/pk_events_group.R`, ranks computed once and used by the sort and by the group:
+- [x] Run the three test files: every new test fails, the first-key ones with "Character encoding must be UTF-8, Latin-1 or bytes", the two-spellings ones on their values (say so in `progress.md`)
+- [x] `text_rank()` beside `text_order()` in `R/pk_history_times.R`: `text_rank <- function(v) match(v, text_sorted(unique(v)))`, with a comment saying why a rank and not a marked column: strings `match()` holds equal share a place
+- [x] `R/pk_history_build.R`: `history_sorted()` becomes `function(v) text_sorted(unique(v))` (no `NA` reaches it: `site` and `visit` are never missing and both replicate paths refuse one first, which matters because `sort()` drops `NA` and `text_sorted()` keeps it); the pair sort takes `text_rank(pair$site)`
+- [x] `R/pk_events_group.R`, ranks computed once and used by the sort and by the group:
   ```r
   survey <- text_rank(x$survey[det])
   site <- text_rank(x$site[det])
@@ -63,8 +63,8 @@ on 2026-12-17 (`review-plan.md`).
   seconds <- seconds[o]
   group <- paste(survey[o], site[o], taxon[o], sep = "\002")
   ```
-- [ ] `R/pk_effort_tally.R`: both sorts' text keys through `text_rank()` (`survey`, `site`, `visit`, `replicate`; `survey`, `site`), each as `o <- order(...)` then `x[o, ]`; `replicate`'s `NA` keeps its place last. The visit sort's call is 123 characters on one line, so wrap it, keeping `order(text_rank(u$survey), text_rank(u$site), ` whole on its first line for the rows below
-- [ ] The same outputs before and after, on the example bundle and on a shuffled copy of it with names beyond ASCII written as `\u` literals (marked UTF-8, so `origin/main` can read them): every history, events and tally identical. Run the comparison from a script outside the repository, against a worktree of `origin/main`
+- [x] `R/pk_effort_tally.R`: both sorts' text keys through `text_rank()` (`survey`, `site`, `visit`, `replicate`; `survey`, `site`), each as `o <- order(...)` then `x[o, ]`; `replicate`'s `NA` keeps its place last. The visit sort's call is 123 characters on one line, so wrap it, keeping `order(text_rank(u$survey), text_rank(u$site), ` whole on its first line for the rows below
+- [x] The same outputs before and after, on the example bundle and on a shuffled copy of it with names beyond ASCII written as `\u` literals (marked UTF-8, so `origin/main` can read them): every history, events and tally identical. Run the comparison from a script outside the repository, against a worktree of `origin/main`
 
 ## Phase 2: Mutation rows, NEWS and checks
 

@@ -105,3 +105,22 @@ records_from_catches <- function(y, taxon = "coho") {
   rownames(x) <- NULL
   x
 }
+
+# A string with its encoding marked unknown, as read.csv() returns text beyond ASCII.
+unmarked <- function(s) {
+  Encoding(s) <- "unknown"
+  s
+}
+
+# The bytes of each string, to compare names and their order whatever mark they carry.
+bytes_of <- function(v) lapply(v, charToRaw)
+
+# Runs `f` in the session's locale, then with the character type set to C, where text of
+# unknown encoding is not read as UTF-8.
+in_both_locales <- function(f) {
+  f()
+  old <- Sys.getlocale("LC_CTYPE")
+  on.exit(Sys.setlocale("LC_CTYPE", old), add = TRUE)
+  Sys.setlocale("LC_CTYPE", "C")
+  f()
+}

@@ -294,5 +294,10 @@ text_order <- function(v) {
 # Text in that order.
 text_sorted <- function(v) v[text_order(v)]
 
+# The place of each string in the sorted distinct strings, to sort a table by several text keys:
+# strings `match()` holds equal share a place, so one name spelled in Latin-1 in some rows and
+# in UTF-8 in others is one place, where a bytes-marked copy of the column would give it two.
+text_rank <- function(v) match(v, text_sorted(unique(v)))
+
 # The circular mean of angles in radians, from 0 to 2 pi.
 circular_mean <- function(a) atan2(mean(sin(a)), mean(cos(a))) %% (2 * pi)

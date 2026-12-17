@@ -1,3 +1,10 @@
+# peek (development version)
+
+* The steps after the read take names beyond ASCII of unknown encoding, as `read.csv()` returns
+  them: a history whose first site is "Rivière", or an event grouping or effort tally whose first
+  survey is, no longer stops at a sort. One name spelled in Latin-1 in some rows and in UTF-8 in
+  others is one name there, in a UTF-8 locale.
+
 # peek 0.4.0
 
 * `pk_history_units()` makes a detection history's rows units larger than a deployment: a place

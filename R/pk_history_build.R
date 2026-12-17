@@ -247,7 +247,7 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
   }
   visits <- history_order(u$visit, u$start)
   pair <- unique(u[c("site", "visit")])
-  pair <- pair[order(pair$site, match(pair$visit, visits), method = "radix"), ]
+  pair <- pair[order(text_rank(pair$site), match(pair$visit, visits), method = "radix"), ]
   fill <- if (count) history_fill_count else history_fill
   out <- fill(
     key(u$site, u$visit), u$replicate, state, key(pair$site, pair$visit), history_order(u$replicate)
@@ -324,7 +324,7 @@ history_short <- function(site, period, begin, finish, origin, days, min_share) 
 }
 
 # Distinct values in text order, the same in every locale.
-history_sorted <- function(v) sort(unique(v), method = "radix")
+history_sorted <- function(v) text_sorted(unique(v))
 
 # The distinct labels of a visit or replicate, in order: by the earliest `start` of the units
 # that carry them where `start` is given, then by the label, as numbers where every label is
