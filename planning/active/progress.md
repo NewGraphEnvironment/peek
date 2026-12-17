@@ -64,3 +64,24 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-17: the build
+
+- Resumed: nothing moved on `origin/main` since the park; the owner answered both open
+  decisions in #127's body (close #8: a; file the lessons issue: a), recorded in `task_plan.md`.
+- Phase 1: the frozen set (28) written from `findings.md`. Phase 2: the re-list matched it (no
+  issue closed or filed since the report; PR #128 still open); `planning/backlog.md` written from
+  the reviewed draft; coverage placed all 28 but #127; the public scan of the file and the
+  drafts clean.
+- Phase 3: umbrellas #129 (move 12), #130 (move 13), #131 (move 14) and the research issue #132
+  filed; tick, lanes (`CLASH 12 13`, `CLASH 12 14`, `CLASH 13 14`) and model checks clean;
+  #8's reason commented.
+- Phase 4: `research/public.md` records step 9 done (`39f86cf`), read against the registry on the
+  conventions repo's default branch; the pass committed (`3d4b19a`).
+- `/code-check branch`: four rounds (`b4ccd1a`, `210ec0d`, `3564852`, `57ca441`). #118's body was
+  edited by the owner on 2026-12-17 after the park, so batch 16 and #129 now point to it; the
+  stops were measured (a site stops `pk_history_build()`, a survey name the other two) and the
+  five radix sorts of text keys named with the argument that reaches each; #129 and #130 edited
+  to match. Ended on an enumeration of the 28 passages and six copies the mechanism reaches.
+- The public tree scan: nothing new on the branch after round 1.
+- Next: `/planning-archive`, `/gh-pr-push`.

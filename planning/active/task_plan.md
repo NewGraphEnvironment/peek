@@ -344,15 +344,15 @@ public repo: the file and the umbrella bodies will be scanned before writing.
   `**Verified:**` date moved; a commit of its own
 - [x] `/backlog-sweep` step 8 on this branch, never on `main`: commit `planning/backlog.md`
   ("Backlog pass: 3 moves, 3 batches, <c> closures")
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the pull request body carrying `Closes #127` and,
   if open decision 1 is a, `Closes #8`, outside any code span
 
 ## Validation
 
-- [ ] Tests pass (nothing under `R/` changes; the pass edits `planning/`, and `research/public.md` with decision 1 a)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass (nothing under `R/` changes; the pass edits `planning/`, and `research/public.md` with decision 1 a)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: `backlog_moves.sh unplaced` against the frozen set (every frozen
