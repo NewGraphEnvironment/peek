@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #127 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -274,6 +274,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   only absence, and a blank value passed it the next round. What ended it was an enumeration of
   every argument and read column through every form (missing of each type, `NaN`, blank, white
   space, zero length, `NULL`, infinite): 49 cases, each refused or handled. (#79, 2026-12-15)
+- **Which input stops a radix sort is measured at each call site, not read from one
+  reproduction.** A radix sort checks the encoding of only the first element of its first key,
+  so a site of unknown encoding stops `pk_history_build()` and leaves the event and effort steps,
+  whose first key is the survey, alone; and two of their five sorts are reached by one argument
+  only. A plan that copied "each step stops on an accented site" would have built tests that
+  could not go red. (#127, 2026-12-17)
 
 ## Readers
 
@@ -453,3 +459,7 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   fails without it) and a How It Works step on the public website (its build fails without it);
   `readme: true` makes every member README stale until each re-renders. Read the flag's
   consumers before planning it, the website's build check among them. (#8, 2026-12-01)
+- **A parked plan restates its member issues as they read at the park.** #118's body was edited
+  by the owner between the backlog pass's park and its build, and the batch, its umbrella and
+  the plan still said what the old body proposed until review found it. Re-read each member's
+  body at the build, before an umbrella is filed. (#127, 2026-12-17)
