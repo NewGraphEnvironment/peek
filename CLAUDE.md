@@ -317,8 +317,8 @@ peek turns detection records into what was there and how often it was missed, an
   Camera images and their metadata are flick's.
 - **Interface: one detection-record table.** Camera days, electrofishing passes and PCR
   replicates all become visits and replicates, and no step after the read can tell which it
-  was. The schema lives in crate, registered once peek#2 fixes its columns; peek reads to that
-  shape with crate's functions.
+  was. The schema is to live in crate: peek#2 fixed its columns, and registering them there and
+  reading to them with crate's functions is peek#29.
 - **Out: tidy tables, and fit objects that carry their diagnostics.** Never a formatted table,
   a map or prose: chef and gq render those, and report assembly is another repo's work.
 - **Covariates are read** from link, fresh, wet, flooded, drift and knowledge, with provenance
