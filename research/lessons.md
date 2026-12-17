@@ -283,7 +283,8 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 - **A sort and the grouping after it must hold the same strings equal.** Sorting text keys by
   their rank (`match()` against the sorted distinct strings) holds one name spelled in Latin-1
   and in UTF-8 as one; pasting the text for the group after it keeps the two apart in a C locale,
-  so one site seen 10 minutes apart came out as three events. `pk_events_group()` groups by the
+  so one site seen 10 minutes apart came out as three events (the other pasted keys, in the
+  history and the day and week tally, still split in a C locale: #135). `pk_events_group()` groups by the
   same ranks it sorts by, and the tests assert an exact vector in both locales, since a set of
   events passes on `main` in C. (#129, 2026-12-17)
 
