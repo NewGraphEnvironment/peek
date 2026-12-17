@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/NewGraphEnvironment/peek/blob/v0.4.0/inst/CITATION)
+[`inst/CITATION`](https://github.com/NewGraphEnvironment/peek/blob/main/inst/CITATION)
 
 Irvine A (2026). *peek: Turn Detection Records into What Was There and
 How Often It Was Missed*. New Graph Environment Ltd.
