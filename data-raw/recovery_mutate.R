@@ -6193,13 +6193,14 @@ mutations <- list(
     tests = "pk_effort_tally"
   ),
   list(
-    id = "effort-visit-site-plain", what = "the units of an effort tally sorted by the site's marked bytes, not its place",
+    id = "effort-visit-site-plain", what = "the units of an effort tally sorted by the site as given, not its place",
     file = "R/pk_effort_tally.R",
     edits = list(c("o <- order(text_rank(u$survey), text_rank(u$site), ", "o <- order(text_rank(u$survey), u$site, ")),
     tests = "pk_effort_tally"
   ),
   list(
-    id = "rank-marks-column", what = "a text key ranked by a bytes-marked copy of it, so one name spelled two ways is two places",
+    id = "rank-marks-column",
+    what = "a text key ranked by a bytes-marked copy, so one name spelled two ways is two places",
     file = "R/pk_history_times.R",
     edits = list(c(
       "text_rank <- function(v) match(v, text_sorted(unique(v)))",

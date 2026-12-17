@@ -280,6 +280,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   whose first key is the survey, alone; and two of their five sorts are reached by one argument
   only. A plan that copied "each step stops on an accented site" would have built tests that
   could not go red. (#127, 2026-12-17)
+- **A sort and the grouping after it must hold the same strings equal.** Sorting text keys by
+  their rank (`match()` against the sorted distinct strings) holds one name spelled in Latin-1
+  and in UTF-8 as one; pasting the text for the group after it keeps the two apart in a C locale,
+  so one site seen 10 minutes apart came out as three events. `pk_events_group()` groups by the
+  same ranks it sorts by, and the tests assert an exact vector in both locales, since a set of
+  events passes on `main` in C. (#129, 2026-12-17)
 
 ## Readers
 

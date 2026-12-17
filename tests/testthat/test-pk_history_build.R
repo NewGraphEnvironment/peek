@@ -522,8 +522,9 @@ test_that("text of unknown encoding, as read.csv() gives it, is sorted as given,
     by_pass <- pk_history_build(labelled("v1", c(elan, "b")), taxon = "deer", replicate = TRUE)
     expect_identical(bytes_of(dimnames(by_pass)[[3]]), bytes_of(c("b", elan)))
     # the history by replicate sorts its rows by site, then by visit
-    y <- do.call(rbind, lapply(sites, function(s) pass("1", site = s, time = utc("2024-06-03 00:00:00"),
-                                                       taxon = "deer", detected = 1L, count = 1)))
+    y <- do.call(rbind, lapply(sites, function(s) {
+      pass("1", site = s, time = utc("2024-06-03 00:00:00"), taxon = "deer", detected = 1L, count = 1)
+    }))
     h <- pk_history_build(y, taxon = "deer", visit = "replicate")
     expect_identical(bytes_of(rownames(h)), bytes_of(paste(c(river, "a", "zeta", elan), "v1", sep = " / ")))
   }

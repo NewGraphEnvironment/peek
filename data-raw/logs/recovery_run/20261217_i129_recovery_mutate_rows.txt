@@ -1,0 +1,627 @@
+recovery_mutate
+started 2026-12-17T18:15:18Z 
+commit f3085690d42d8a592a773b4ab8829e8957d170d0 
+ 119 mutations
+ 4 workers side by side, of 16 cores
+
+no mutation: 75 tests, 0 failed, 0 errors, 0 skipped  (2026-12-17T18:15:22Z)
+
+done 1 of 119: history-array-visit NOTICED, 2 failed, 0 errors of 22  (2026-12-17T18:15:26Z, 4 s)
+done 2 of 119: history-array-no-replicate NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:26Z, 4 s)
+done 3 of 119: history-array-order NOTICED, 2 failed, 0 errors of 22  (2026-12-17T18:15:26Z, 4 s)
+done 4 of 119: history-array-rows NOTICED, 11 failed, 0 errors of 22  (2026-12-17T18:15:26Z, 4 s)
+done 5 of 119: history-array-empty NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:30Z, 4 s)
+done 6 of 119: hist-count-max NOTICED, 2 failed, 0 errors of 22  (2026-12-17T18:15:30Z, 4 s)
+done 7 of 119: hist-count-no-count NOTICED, 0 failed, 1 errors of 22  (2026-12-17T18:15:30Z, 4 s)
+done 8 of 119: hist-count-not-whole NOTICED, 1 failed, 1 errors of 22  (2026-12-17T18:15:30Z, 4 s)
+done 9 of 119: hist-count-sum-past-integers NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:34Z, 4 s)
+done 10 of 119: hist-count-zero NOTICED, 2 failed, 1 errors of 22  (2026-12-17T18:15:34Z, 4 s)
+done 11 of 119: hist-count-any-visit NOTICED, 2 failed, 0 errors of 22  (2026-12-17T18:15:34Z, 4 s)
+done 12 of 119: history-unchecked NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:34Z, 4 s)
+done 13 of 119: history-visit-any NOTICED, 0 failed, 1 errors of 22  (2026-12-17T18:15:38Z, 4 s)
+done 14 of 119: history-visit-endless NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:38Z, 4 s)
+done 15 of 119: history-zero-row-ignored NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:38Z, 4 s)
+done 16 of 119: history-own-row-ignored NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:38Z, 4 s)
+done 17 of 119: history-unknown-over-detected NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:42Z, 4 s)
+done 18 of 119: history-latest-start NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:42Z, 4 s)
+done 19 of 119: history-visit-strings NOTICED, 0 failed, 1 errors of 22  (2026-12-17T18:15:42Z, 4 s)
+done 20 of 119: history-visit-unrounded NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:42Z, 4 s)
+done 21 of 119: history-visit-string NOTICED, 0 failed, 1 errors of 22  (2026-12-17T18:15:46Z, 4 s)
+done 22 of 119: history-visit-fraction NOTICED, 0 failed, 1 errors of 22  (2026-12-17T18:15:46Z, 4 s)
+done 23 of 119: history-untimed-first NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:46Z, 4 s)
+done 24 of 119: history-replicate-start NOTICED, 2 failed, 0 errors of 22  (2026-12-17T18:15:46Z, 4 s)
+done 25 of 119: history-row-visit-label NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:50Z, 4 s)
+done 26 of 119: history-row-key NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:50Z, 4 s)
+done 27 of 119: history-empty-type NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:50Z, 4 s)
+done 28 of 119: history-surveys NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:50Z, 4 s)
+done 29 of 119: history-silent-taxon NOTICED, 2 failed, 0 errors of 22  (2026-12-17T18:15:54Z, 4 s)
+done 30 of 119: history-any-taxon NOTICED, 10 failed, 0 errors of 22  (2026-12-17T18:15:54Z, 4 s)
+done 31 of 119: history-unknown-zero NOTICED, 6 failed, 0 errors of 22  (2026-12-17T18:15:54Z, 4 s)
+done 32 of 119: history-silence-zero NOTICED, 5 failed, 0 errors of 22  (2026-12-17T18:15:54Z, 4 s)
+done 33 of 119: history-no-unit-zero NOTICED, 36 failed, 0 errors of 22  (2026-12-17T18:15:58Z, 4 s)
+done 34 of 119: history-cell-unknown-zero NOTICED, 9 failed, 0 errors of 22  (2026-12-17T18:15:58Z, 4 s)
+done 35 of 119: history-cell-unknown-first NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:58Z, 4 s)
+done 36 of 119: history-no-replicate NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:15:58Z, 4 s)
+done 37 of 119: history-text-order NOTICED, 9 failed, 0 errors of 22  (2026-12-17T18:16:02Z, 4 s)
+done 38 of 119: history-label-order NOTICED, 3 failed, 0 errors of 22  (2026-12-17T18:16:02Z, 4 s)
+done 39 of 119: history-row-order NOTICED, 19 failed, 0 errors of 22  (2026-12-17T18:16:02Z, 4 s)
+done 40 of 119: history-undated NOTICED, 0 failed, 1 errors of 22  (2026-12-17T18:16:02Z, 4 s)
+done 41 of 119: history-origin NOTICED, 2 failed, 0 errors of 22  (2026-12-17T18:16:06Z, 4 s)
+done 42 of 119: history-boundary NOTICED, 27 failed, 1 errors of 22  (2026-12-17T18:16:06Z, 4 s)
+done 43 of 119: history-untimed NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:16:06Z, 4 s)
+done 44 of 119: history-end-instant NOTICED, 4 failed, 0 errors of 22  (2026-12-17T18:16:06Z, 4 s)
+done 45 of 119: history-sorted-plain NOTICED, 0 failed, 1 errors of 22  (2026-12-17T18:16:10Z, 4 s)
+done 46 of 119: history-pair-plain NOTICED, 0 failed, 1 errors of 22  (2026-12-17T18:16:10Z, 4 s)
+done 47 of 119: share-range NOTICED, 2 failed, 0 errors of 22  (2026-12-17T18:16:10Z, 4 s)
+done 48 of 119: share-with-visit NOTICED, 1 failed, 1 errors of 22  (2026-12-17T18:16:10Z, 4 s)
+done 49 of 119: share-overlap-summed NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:16:14Z, 4 s)
+done 50 of 119: share-before-carried NOTICED, 3 failed, 0 errors of 22  (2026-12-17T18:16:14Z, 4 s)
+done 51 of 119: share-end-instant NOTICED, 2 failed, 0 errors of 22  (2026-12-17T18:16:14Z, 4 s)
+done 52 of 119: share-at-bar NOTICED, 4 failed, 0 errors of 22  (2026-12-17T18:16:14Z, 4 s)
+done 53 of 119: rank-marks-column NOTICED, 4 failed, 0 errors of 33  (2026-12-17T18:16:16Z, 2 s)
+done 54 of 119: times-longitude-sign NOTICED, 9 failed, 0 errors of 20  (2026-12-17T18:16:16Z, 2 s)
+done 55 of 119: times-utc-date NOTICED, 5 failed, 0 errors of 20  (2026-12-17T18:16:16Z, 2 s)
+done 56 of 119: share-detections-kept NOTICED, 1 failed, 0 errors of 22  (2026-12-17T18:16:18Z, 4 s)
+done 57 of 119: times-session-date NOTICED, 5 failed, 0 errors of 20  (2026-12-17T18:16:18Z, 2 s)
+done 58 of 119: times-means-chosen NOTICED, 4 failed, 0 errors of 20  (2026-12-17T18:16:18Z, 2 s)
+done 59 of 119: times-equinoctial NOTICED, 4 failed, 0 errors of 20  (2026-12-17T18:16:18Z, 2 s)
+done 60 of 119: times-no-wrap NOTICED, 2 failed, 0 errors of 20  (2026-12-17T18:16:20Z, 2 s)
+done 61 of 119: times-one-pass NOTICED, 1 failed, 0 errors of 20  (2026-12-17T18:16:20Z, 2 s)
+done 62 of 119: times-no-refraction NOTICED, 2 failed, 0 errors of 20  (2026-12-17T18:16:20Z, 2 s)
+done 63 of 119: times-eot-sign NOTICED, 12 failed, 0 errors of 20  (2026-12-17T18:16:20Z, 2 s)
+done 64 of 119: times-polar-kept NOTICED, 2 failed, 0 errors of 20  (2026-12-17T18:16:22Z, 2 s)
+done 65 of 119: times-untimed-uncounted NOTICED, 3 failed, 0 errors of 20  (2026-12-17T18:16:22Z, 2 s)
+done 66 of 119: times-polar-uncounted NOTICED, 1 failed, 0 errors of 20  (2026-12-17T18:16:22Z, 2 s)
+done 67 of 119: times-not-detections NOTICED, 2 failed, 0 errors of 20  (2026-12-17T18:16:22Z, 2 s)
+done 68 of 119: times-events-ignored NOTICED, 3 failed, 0 errors of 20  (2026-12-17T18:16:24Z, 2 s)
+done 69 of 119: times-event-first-row NOTICED, 2 failed, 0 errors of 20  (2026-12-17T18:16:24Z, 2 s)
+done 70 of 119: times-na-events-merged NOTICED, 8 failed, 0 errors of 20  (2026-12-17T18:16:24Z, 2 s)
+done 71 of 119: times-taxa-unsorted NOTICED, 3 failed, 0 errors of 20  (2026-12-17T18:16:24Z, 2 s)
+done 72 of 119: times-unordered NOTICED, 1 failed, 0 errors of 20  (2026-12-17T18:16:27Z, 2 s)
+done 73 of 119: times-unseen-silent NOTICED, 1 failed, 0 errors of 20  (2026-12-17T18:16:27Z, 2 s)
+done 74 of 119: times-many-surveys NOTICED, 1 failed, 0 errors of 20  (2026-12-17T18:16:27Z, 2 s)
+done 75 of 119: times-site-missing NOTICED, 3 failed, 0 errors of 20  (2026-12-17T18:16:27Z, 2 s)
+done 76 of 119: times-position-blank NOTICED, 0 failed, 2 errors of 20  (2026-12-17T18:16:29Z, 2 s)
+done 77 of 119: times-position-off NOTICED, 2 failed, 0 errors of 20  (2026-12-17T18:16:29Z, 2 s)
+done 78 of 119: times-position-twice NOTICED, 1 failed, 0 errors of 20  (2026-12-17T18:16:29Z, 2 s)
+done 79 of 119: times-site-scientific NOTICED, 0 failed, 1 errors of 20  (2026-12-17T18:16:29Z, 2 s)
+done 80 of 119: times-text-unmarked NOTICED, 0 failed, 1 errors of 20  (2026-12-17T18:16:31Z, 2 s)
+done 81 of 119: times-taxa-enc2utf8 NOTICED, 2 failed, 0 errors of 20  (2026-12-17T18:16:31Z, 2 s)
+done 82 of 119: times-polar-labels NOTICED, 1 failed, 0 errors of 20  (2026-12-17T18:16:31Z, 2 s)
+done 83 of 119: times-unnamed NOTICED, 29 failed, 1 errors of 20  (2026-12-17T18:16:31Z, 2 s)
+done 84 of 119: times-event-text-keys NOTICED, 1 failed, 0 errors of 20  (2026-12-17T18:16:33Z, 2 s)
+done 85 of 119: times-sites-columns NOTICED, 0 failed, 1 errors of 20  (2026-12-17T18:16:33Z, 2 s)
+done 86 of 119: effort-unchecked NOTICED, 1 failed, 0 errors of 17  (2026-12-17T18:16:33Z, 2 s)
+done 87 of 119: effort-by-any NOTICED, 1 failed, 0 errors of 17  (2026-12-17T18:16:33Z, 2 s)
+done 88 of 119: effort-per-row NOTICED, 3 failed, 0 errors of 17  (2026-12-17T18:16:35Z, 2 s)
+done 89 of 119: effort-days-given NOTICED, 1 failed, 0 errors of 17  (2026-12-17T18:16:35Z, 2 s)
+done 90 of 119: effort-undated NOTICED, 0 failed, 1 errors of 17  (2026-12-17T18:16:35Z, 2 s)
+done 91 of 119: effort-whole-days NOTICED, 14 failed, 1 errors of 17  (2026-12-17T18:16:35Z, 2 s)
+done 92 of 119: effort-midnight NOTICED, 16 failed, 0 errors of 17  (2026-12-17T18:16:37Z, 2 s)
+done 93 of 119: effort-instant NOTICED, 3 failed, 0 errors of 17  (2026-12-17T18:16:37Z, 2 s)
+done 94 of 119: effort-local-dates NOTICED, 32 failed, 0 errors of 17  (2026-12-17T18:16:37Z, 2 s)
+done 95 of 119: effort-sunday NOTICED, 14 failed, 0 errors of 17  (2026-12-17T18:16:37Z, 2 s)
+done 96 of 119: effort-unit-days NOTICED, 2 failed, 0 errors of 17  (2026-12-17T18:16:39Z, 2 s)
+done 97 of 119: effort-not-summed NOTICED, 6 failed, 0 errors of 17  (2026-12-17T18:16:39Z, 2 s)
+done 98 of 119: effort-surveys-merged NOTICED, 12 failed, 0 errors of 17  (2026-12-17T18:16:39Z, 2 s)
+done 99 of 119: effort-period-number NOTICED, 21 failed, 0 errors of 17  (2026-12-17T18:16:39Z, 2 s)
+done 100 of 119: effort-visit-unsorted NOTICED, 5 failed, 0 errors of 17  (2026-12-17T18:16:41Z, 2 s)
+done 101 of 119: effort-period-unsorted NOTICED, 6 failed, 0 errors of 17  (2026-12-17T18:16:41Z, 2 s)
+done 102 of 119: effort-visit-survey-plain NOTICED, 0 failed, 1 errors of 17  (2026-12-17T18:16:41Z, 2 s)
+done 103 of 119: effort-period-survey-plain NOTICED, 0 failed, 1 errors of 17  (2026-12-17T18:16:41Z, 2 s)
+done 104 of 119: effort-visit-site-plain NOTICED, 2 failed, 0 errors of 17  (2026-12-17T18:16:43Z, 2 s)
+done 105 of 119: events-unchecked NOTICED, 1 failed, 0 errors of 16  (2026-12-17T18:16:43Z, 2 s)
+done 106 of 119: events-window-any NOTICED, 1 failed, 0 errors of 16  (2026-12-17T18:16:43Z, 2 s)
+done 107 of 119: events-empty NOTICED, 0 failed, 1 errors of 16  (2026-12-17T18:16:43Z, 2 s)
+done 108 of 119: events-seconds NOTICED, 13 failed, 0 errors of 16  (2026-12-17T18:16:45Z, 2 s)
+done 109 of 119: events-unsorted NOTICED, 2 failed, 0 errors of 16  (2026-12-17T18:16:45Z, 2 s)
+done 110 of 119: events-any-taxon NOTICED, 2 failed, 0 errors of 16  (2026-12-17T18:16:45Z, 2 s)
+done 111 of 119: events-by-visit NOTICED, 2 failed, 0 errors of 16  (2026-12-17T18:16:45Z, 2 s)
+done 112 of 119: events-any-site NOTICED, 2 failed, 0 errors of 16  (2026-12-17T18:16:47Z, 2 s)
+done 113 of 119: events-equal-gap NOTICED, 3 failed, 0 errors of 16  (2026-12-17T18:16:47Z, 2 s)
+done 114 of 119: events-untimed NOTICED, 2 failed, 0 errors of 16  (2026-12-17T18:16:47Z, 2 s)
+done 115 of 119: events-not-detected NOTICED, 1 failed, 0 errors of 16  (2026-12-17T18:16:47Z, 2 s)
+done 116 of 119: events-misplaced NOTICED, 4 failed, 0 errors of 16  (2026-12-17T18:16:49Z, 2 s)
+done 117 of 119: events-default-window NOTICED, 3 failed, 0 errors of 16  (2026-12-17T18:16:49Z, 2 s)
+done 118 of 119: events-extra-dropped NOTICED, 2 failed, 0 errors of 16  (2026-12-17T18:16:49Z, 2 s)
+done 119 of 119: events-survey-plain NOTICED, 0 failed, 1 errors of 16  (2026-12-17T18:16:49Z, 2 s)
+
+history-array-visit    NOTICED   replicates kept apart whatever a visit is
+   tests: pk_history_build; 2 failed, 0 errors of 22  (2026-12-17T18:15:26Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-array-no-replicate NOTICED   replicates kept apart where units have none
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:26Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-array-order    NOTICED   the array's replicates ordered as text, so 10 comes before 2
+   tests: pk_history_build; 2 failed, 0 errors of 22  (2026-12-17T18:15:26Z, 4 s)
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+history-array-rows     NOTICED   the array filled by visit within a site
+   tests: pk_history_build; 11 failed, 0 errors of 22  (2026-12-17T18:15:26Z, 4 s)
+      red: test-pk_history_build.R: with the replicates kept apart, a survey written out as records is built back cell for cell
+      red: test-pk_history_build.R: with the replicates kept apart, the array is the one the multi-scale fit takes
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+history-array-empty    NOTICED   a table with no rows giving a matrix where an array was asked for
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:30Z, 4 s)
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+hist-count-max         NOTICED   a pass's rows of the taxon not summed
+   tests: pk_history_build; 2 failed, 0 errors of 22  (2026-12-17T18:15:30Z, 4 s)
+      red: test-pk_history_build.R: with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown
+      red: test-pk_history_build.R: counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count
+hist-count-no-count    NOTICED   a detected row with no count let through
+   tests: pk_history_build; 0 failed, 1 errors of 22  (2026-12-17T18:15:30Z, 4 s)
+      red: test-pk_history_build.R: counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count
+hist-count-not-whole   NOTICED   a count that is not a whole number rounded, not refused
+   tests: pk_history_build; 1 failed, 1 errors of 22  (2026-12-17T18:15:30Z, 4 s)
+      red: test-pk_history_build.R: counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count
+hist-count-sum-past-integers NOTICED   a pass's rows summed past the integer range let through
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:34Z, 4 s)
+      red: test-pk_history_build.R: counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count
+hist-count-zero        NOTICED   a pass that caught none read as unknown
+   tests: pk_history_build; 2 failed, 1 errors of 22  (2026-12-17T18:15:34Z, 4 s)
+      red: test-pk_history_build.R: with count = TRUE, a removal survey written out as records is built back catch for catch
+      red: test-pk_history_build.R: with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown
+hist-count-any-visit   NOTICED   counts given for a visit that is not the replicate
+   tests: pk_history_build; 2 failed, 0 errors of 22  (2026-12-17T18:15:34Z, 4 s)
+      red: test-pk_history_build.R: counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count
+events-unchecked       NOTICED   events grouped on a table that was not checked
+   tests: pk_events_group; 1 failed, 0 errors of 16  (2026-12-17T18:16:43Z, 2 s)
+      red: test-pk_events_group.R: the table is checked first, and the window must be one number, zero or more
+events-window-any      NOTICED   a negative window accepted
+   tests: pk_events_group; 1 failed, 0 errors of 16  (2026-12-17T18:16:43Z, 2 s)
+      red: test-pk_events_group.R: the table is checked first, and the window must be one number, zero or more
+events-empty           NOTICED   the event column one value long on a table with no rows
+   tests: pk_events_group; 0 failed, 1 errors of 16  (2026-12-17T18:16:43Z, 2 s)
+      red: test-pk_events_group.R: one detection is one event, and a table with none has an empty integer column
+events-seconds         NOTICED   the window read in seconds
+   tests: pk_events_group; 13 failed, 0 errors of 16  (2026-12-17T18:16:45Z, 2 s)
+      red: test-pk_events_group.R: detections of one taxon closer than the window are one event
+      red: test-pk_events_group.R: the gap is taken in time order, whatever order the rows come in
+      red: test-pk_events_group.R: another taxon seen in between does not split or join an event
+      red: test-pk_events_group.R: the gap is measured from the previous detection, not from the event's start
+      red: test-pk_events_group.R: a gap equal to the window starts a new event, and one just under it does not
+      red: test-pk_events_group.R: the window is 30 minutes unless another is given, and other columns are kept
+      red: test-pk_events_group.R: the window is in minutes
+      red: test-pk_events_group.R: events are grouped by site, across the visits made to it
+      red: test-pk_events_group.R: a detection with no time is its own event, and a row that is not a detection has none
+      red: test-pk_events_group.R: text of unknown encoding, as read.csv() gives it, is grouped as given, in any locale
+events-unsorted        NOTICED   gaps taken in the order the rows came, not in time order
+   tests: pk_events_group; 2 failed, 0 errors of 16  (2026-12-17T18:16:45Z, 2 s)
+      red: test-pk_events_group.R: the gap is taken in time order, whatever order the rows come in
+      red: test-pk_events_group.R: a window of zero makes every detection its own event
+events-any-taxon       NOTICED   a gap taken to the previous detection of any taxon
+   tests: pk_events_group; 2 failed, 0 errors of 16  (2026-12-17T18:16:45Z, 2 s)
+      red: test-pk_events_group.R: another taxon seen in between does not split or join an event
+events-by-visit        NOTICED   events grouped within a visit, so a camera swap splits one
+   tests: pk_events_group; 2 failed, 0 errors of 16  (2026-12-17T18:16:45Z, 2 s)
+      red: test-pk_events_group.R: a window of zero makes every detection its own event
+      red: test-pk_events_group.R: events are grouped by site, across the visits made to it
+events-any-site        NOTICED   events grouped across sites and surveys
+   tests: pk_events_group; 2 failed, 0 errors of 16  (2026-12-17T18:16:47Z, 2 s)
+      red: test-pk_events_group.R: the same times at another site, or in another survey, are other events
+      red: test-pk_events_group.R: events are numbered from one with no gaps
+events-equal-gap       NOTICED   a gap equal to the window joined
+   tests: pk_events_group; 3 failed, 0 errors of 16  (2026-12-17T18:16:47Z, 2 s)
+      red: test-pk_events_group.R: a gap equal to the window starts a new event, and one just under it does not
+      red: test-pk_events_group.R: the window is in minutes
+      red: test-pk_events_group.R: a window of zero makes every detection its own event
+events-untimed         NOTICED   a detection with no time joined to the one before it
+   tests: pk_events_group; 2 failed, 0 errors of 16  (2026-12-17T18:16:47Z, 2 s)
+      red: test-pk_events_group.R: a detection with no time is its own event, and a row that is not a detection has none
+events-not-detected    NOTICED   a row of unknown given an event
+   tests: pk_events_group; 1 failed, 0 errors of 16  (2026-12-17T18:16:47Z, 2 s)
+      red: test-pk_events_group.R: a detection with no time is its own event, and a row that is not a detection has none
+events-misplaced       NOTICED   event numbers written to rows in the wrong order
+   tests: pk_events_group; 4 failed, 0 errors of 16  (2026-12-17T18:16:49Z, 2 s)
+      red: test-pk_events_group.R: the gap is taken in time order, whatever order the rows come in
+      red: test-pk_events_group.R: another taxon seen in between does not split or join an event
+      red: test-pk_events_group.R: text of unknown encoding, as read.csv() gives it, is grouped as given, in any locale
+effort-unchecked       NOTICED   effort tallied on a table that was not checked
+   tests: pk_effort_tally; 1 failed, 0 errors of 17  (2026-12-17T18:16:33Z, 2 s)
+      red: test-pk_effort_tally.R: the table is checked first, and `by` is one of the three
+effort-by-any          NOTICED   any `by` accepted
+   tests: pk_effort_tally; 1 failed, 0 errors of 17  (2026-12-17T18:16:33Z, 2 s)
+      red: test-pk_effort_tally.R: the table is checked first, and `by` is one of the three
+effort-per-row         NOTICED   one row of effort per detection, not per unit
+   tests: pk_effort_tally; 3 failed, 0 errors of 17  (2026-12-17T18:16:35Z, 2 s)
+      red: test-pk_effort_tally.R: by visit there is one row per survey unit, however many detections it holds
+effort-days-given      NOTICED   a unit's days taken from its effort column
+   tests: pk_effort_tally; 1 failed, 0 errors of 17  (2026-12-17T18:16:35Z, 2 s)
+      red: test-pk_effort_tally.R: by visit keeps a unit with no dates, and its effort as the source gave it
+effort-undated         NOTICED   effort by day attempted on units with no dates
+   tests: pk_effort_tally; 0 failed, 1 errors of 17  (2026-12-17T18:16:35Z, 2 s)
+      red: test-pk_effort_tally.R: effort by day needs dates, and says how many units have none
+effort-whole-days      NOTICED   every date a unit touched counted as a whole day
+   tests: pk_effort_tally; 14 failed, 1 errors of 17  (2026-12-17T18:16:35Z, 2 s)
+      red: test-pk_effort_tally.R: by day a unit's time is split at each UTC midnight
+      red: test-pk_effort_tally.R: days and weeks are UTC days and weeks on a machine in any time zone
+      red: test-pk_effort_tally.R: a unit that spans two weeks is one unit in each, its days split between them
+      red: test-pk_effort_tally.R: two units that hand over at one instant count it once
+      red: test-pk_effort_tally.R: two units out together at one site add up
+      red: test-pk_effort_tally.R: a unit that began and ended at one instant is counted, and adds no days
+      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
+      red: test-pk_effort_tally.R: a table with no rows gives a tally with none
+effort-midnight        NOTICED   a unit that ended at midnight counted on the day that begins there
+   tests: pk_effort_tally; 16 failed, 0 errors of 17  (2026-12-17T18:16:37Z, 2 s)
+      red: test-pk_effort_tally.R: a unit that ends at midnight is not out on the day that begins there
+      red: test-pk_effort_tally.R: two units that hand over at one instant count it once
+      red: test-pk_effort_tally.R: two units out together at one site add up
+      red: test-pk_effort_tally.R: a period with no unit out has no row, and sites and surveys are kept apart
+      red: test-pk_effort_tally.R: text of unknown encoding, as read.csv() gives it, is tallied as given, in any locale
+effort-instant         NOTICED   a unit that began and ended at one instant dropped
+   tests: pk_effort_tally; 3 failed, 0 errors of 17  (2026-12-17T18:16:37Z, 2 s)
+      red: test-pk_effort_tally.R: a unit that began and ended at one instant is counted, and adds no days
+effort-local-dates     NOTICED   a unit's first date taken in the machine's time zone
+   tests: pk_effort_tally; 32 failed, 0 errors of 17  (2026-12-17T18:16:37Z, 2 s)
+      red: test-pk_effort_tally.R: a unit that ends at midnight is not out on the day that begins there
+      red: test-pk_effort_tally.R: days and weeks are UTC days and weeks on a machine in any time zone
+      red: test-pk_effort_tally.R: a week runs Monday to Sunday and is named by its Monday, across a new year
+      red: test-pk_effort_tally.R: two units that hand over at one instant count it once
+      red: test-pk_effort_tally.R: two units out together at one site add up
+      red: test-pk_effort_tally.R: a unit that began and ended at one instant is counted, and adds no days
+      red: test-pk_effort_tally.R: a period with no unit out has no row, and sites and surveys are kept apart
+      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
+      red: test-pk_effort_tally.R: text of unknown encoding, as read.csv() gives it, is tallied as given, in any locale
+effort-sunday          NOTICED   a week begun on Sunday
+   tests: pk_effort_tally; 14 failed, 0 errors of 17  (2026-12-17T18:16:37Z, 2 s)
+      red: test-pk_effort_tally.R: days and weeks are UTC days and weeks on a machine in any time zone
+      red: test-pk_effort_tally.R: a week runs Monday to Sunday and is named by its Monday, across a new year
+      red: test-pk_effort_tally.R: a unit that spans two weeks is one unit in each, its days split between them
+      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
+effort-unit-days       NOTICED   a unit counted once for each day it was out in a period
+   tests: pk_effort_tally; 2 failed, 0 errors of 17  (2026-12-17T18:16:39Z, 2 s)
+      red: test-pk_effort_tally.R: a unit that spans two weeks is one unit in each, its days split between them
+      red: test-pk_effort_tally.R: two units out together at one site add up
+effort-not-summed      NOTICED   two units out together not added up
+   tests: pk_effort_tally; 6 failed, 0 errors of 17  (2026-12-17T18:16:39Z, 2 s)
+      red: test-pk_effort_tally.R: a unit that spans two weeks is one unit in each, its days split between them
+      red: test-pk_effort_tally.R: two units that hand over at one instant count it once
+      red: test-pk_effort_tally.R: two units out together at one site add up
+      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
+effort-surveys-merged  NOTICED   two surveys' effort at a site of one name merged
+   tests: pk_effort_tally; 12 failed, 0 errors of 17  (2026-12-17T18:16:39Z, 2 s)
+      red: test-pk_effort_tally.R: a period with no unit out has no row, and sites and surveys are kept apart
+      red: test-pk_effort_tally.R: text of unknown encoding, as read.csv() gives it, is tallied as given, in any locale
+effort-period-number   NOTICED   a period returned as a number, not a date
+   tests: pk_effort_tally; 21 failed, 0 errors of 17  (2026-12-17T18:16:39Z, 2 s)
+      red: test-pk_effort_tally.R: by day a unit's time is split at each UTC midnight
+      red: test-pk_effort_tally.R: a unit that ends at midnight is not out on the day that begins there
+      red: test-pk_effort_tally.R: days and weeks are UTC days and weeks on a machine in any time zone
+      red: test-pk_effort_tally.R: a week runs Monday to Sunday and is named by its Monday, across a new year
+      red: test-pk_effort_tally.R: a unit that spans two weeks is one unit in each, its days split between them
+      red: test-pk_effort_tally.R: a unit that began and ended at one instant is counted, and adds no days
+      red: test-pk_effort_tally.R: a period with no unit out has no row, and sites and surveys are kept apart
+      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
+      red: test-pk_effort_tally.R: a table with no rows gives a tally with none
+history-unchecked      NOTICED   a history built from a table that was not checked
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:34Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-visit-any      NOTICED   a visit of zero days accepted
+   tests: pk_history_build; 0 failed, 1 errors of 22  (2026-12-17T18:15:38Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+effort-visit-unsorted  NOTICED   units returned in the order the table came in
+   tests: pk_effort_tally; 5 failed, 0 errors of 17  (2026-12-17T18:16:41Z, 2 s)
+      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
+      red: test-pk_effort_tally.R: text of unknown encoding, as read.csv() gives it, is tallied as given, in any locale
+      red: test-pk_effort_tally.R: one name spelled in Latin-1 and in UTF-8 is one site, whichever it is spelled first
+effort-period-unsorted NOTICED   periods returned in the order the table came in
+   tests: pk_effort_tally; 6 failed, 0 errors of 17  (2026-12-17T18:16:41Z, 2 s)
+      red: test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
+      red: test-pk_effort_tally.R: text of unknown encoding, as read.csv() gives it, is tallied as given, in any locale
+history-visit-endless  NOTICED   a visit of endless days accepted
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:38Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+events-default-window  NOTICED   every detection its own event unless a window is given
+   tests: pk_events_group; 3 failed, 0 errors of 16  (2026-12-17T18:16:49Z, 2 s)
+      red: test-pk_events_group.R: the window is 30 minutes unless another is given, and other columns are kept
+      red: test-pk_events_group.R: text of unknown encoding, as read.csv() gives it, is grouped as given, in any locale
+events-extra-dropped   NOTICED   columns beyond the table dropped
+   tests: pk_events_group; 2 failed, 0 errors of 16  (2026-12-17T18:16:49Z, 2 s)
+      red: test-pk_events_group.R: the window is 30 minutes unless another is given, and other columns are kept
+history-zero-row-ignored NOTICED   a row saying not detected outranked by a unit that cannot say
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:38Z, 4 s)
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+history-own-row-ignored NOTICED   with visits of days, a unit's own row for the taxon ignored
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:38Z, 4 s)
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+history-unknown-over-detected NOTICED   a unit that detected the taxon read as unknown
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:42Z, 4 s)
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+history-latest-start   NOTICED   a visit placed by the latest start any site gives it
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:42Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+history-visit-strings  NOTICED   two strings accepted as a visit
+   tests: pk_history_build; 0 failed, 1 errors of 22  (2026-12-17T18:15:42Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-visit-unrounded NOTICED   periods cut with a number of days that is only nearly whole
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:42Z, 4 s)
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+history-visit-string   NOTICED   any string accepted as a visit, and read as replicates
+   tests: pk_history_build; 0 failed, 1 errors of 22  (2026-12-17T18:15:46Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-visit-fraction NOTICED   a visit of part of a day accepted
+   tests: pk_history_build; 0 failed, 1 errors of 22  (2026-12-17T18:15:46Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-untimed-first  NOTICED   a detection with no time placed in the first period of the survey
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:46Z, 4 s)
+      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
+history-replicate-start NOTICED   replicates ordered by when they began, not by their label
+   tests: pk_history_build; 2 failed, 0 errors of 22  (2026-12-17T18:15:46Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown
+history-row-visit-label NOTICED   a site's visits ordered by their names, not by when they were made
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:50Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+history-row-key        NOTICED   rows keyed by their printed name, so two can join
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:50Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+history-empty-type     NOTICED   an empty history that is not integer
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:50Z, 4 s)
+      red: test-pk_history_build.R: a history holds only 0, 1 and NA, and a table with no rows gives an empty one
+history-surveys        NOTICED   two surveys built into one history
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:50Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-silent-taxon   NOTICED   a taxon the table never names built without a word
+   tests: pk_history_build; 2 failed, 0 errors of 22  (2026-12-17T18:15:54Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: a taxon the table never names gives a warning and a history with no detection
+history-any-taxon      NOTICED   another taxon's detections counted
+   tests: pk_history_build; 10 failed, 0 errors of 22  (2026-12-17T18:15:54Z, 4 s)
+      red: test-pk_history_build.R: a history written out as records is built back cell for cell
+      red: test-pk_history_build.R: the history built is the one the fit takes, and gives the same estimates
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+      red: test-pk_history_build.R: a taxon the table never names gives a warning and a history with no detection
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+      red: test-pk_history_build.R: with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown
+history-unknown-zero   NOTICED   a taxon a unit could not assess read as not detected
+   tests: pk_history_build; 6 failed, 0 errors of 22  (2026-12-17T18:15:54Z, 4 s)
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+      red: test-pk_history_build.R: with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown
+history-silence-zero   NOTICED   a unit that cannot say read as nothing detected
+   tests: pk_history_build; 5 failed, 0 errors of 22  (2026-12-17T18:15:54Z, 4 s)
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+history-no-unit-zero   NOTICED   a visit not made read as nothing detected
+   tests: pk_history_build; 36 failed, 0 errors of 22  (2026-12-17T18:15:58Z, 4 s)
+      red: test-pk_history_build.R: a history written out as records is built back cell for cell
+      red: test-pk_history_build.R: the history built is the one the fit takes, and gives the same estimates
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: a detection is placed by its time, on any machine, and one at a unit's end stays in it
+      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
+      red: test-pk_history_build.R: a taxon the table never names gives a warning and a history with no detection
+      red: test-pk_history_build.R: with the replicates kept apart, a survey written out as records is built back cell for cell
+      red: test-pk_history_build.R: with the replicates kept apart, the array is the one the multi-scale fit takes
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+history-cell-unknown-zero NOTICED   a cell with an unknown unit and no detection read as 0
+   tests: pk_history_build; 9 failed, 0 errors of 22  (2026-12-17T18:15:58Z, 4 s)
+      red: test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+history-cell-unknown-first NOTICED   a cell with a detection and an unknown unit read as NA
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:58Z, 4 s)
+      red: test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
+history-no-replicate   NOTICED   replicates as columns where units have none
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:15:58Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-text-order     NOTICED   columns ordered as text, so 10 comes before 2
+   tests: pk_history_build; 9 failed, 0 errors of 22  (2026-12-17T18:16:02Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: with the replicates kept apart, a survey written out as records is built back cell for cell
+      red: test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+      red: test-pk_history_build.R: with count = TRUE, a removal survey written out as records is built back catch for catch
+history-label-order    NOTICED   columns ordered by label and not by when they began
+   tests: pk_history_build; 3 failed, 0 errors of 22  (2026-12-17T18:16:02Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+history-row-order      NOTICED   rows in the order the table came in
+   tests: pk_history_build; 19 failed, 0 errors of 22  (2026-12-17T18:16:02Z, 4 s)
+      red: test-pk_history_build.R: a history written out as records is built back cell for cell
+      red: test-pk_history_build.R: the history built is the one the fit takes, and gives the same estimates
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: rows are the sites in text order, whatever order the table is in
+      red: test-pk_history_build.R: with the replicates kept apart, a survey written out as records is built back cell for cell
+      red: test-pk_history_build.R: with the replicates kept apart, the array is the one the multi-scale fit takes
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+      red: test-pk_history_build.R: text of unknown encoding, as read.csv() gives it, is sorted as given, in any locale
+history-undated        NOTICED   visits of days attempted on units with no dates
+   tests: pk_history_build; 0 failed, 1 errors of 22  (2026-12-17T18:16:02Z, 4 s)
+      red: test-pk_history_build.R: what a history cannot be built from is refused, saying why
+history-origin         NOTICED   periods counted from the first unit's start, not from midnight
+   tests: pk_history_build; 2 failed, 0 errors of 22  (2026-12-17T18:16:06Z, 4 s)
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+history-boundary       NOTICED   a unit that ended as a period began counted in it
+   tests: pk_history_build; 27 failed, 1 errors of 22  (2026-12-17T18:16:06Z, 4 s)
+      red: test-pk_history_build.R: a history written out as records is built back cell for cell
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: a detection is placed by its time, on any machine, and one at a unit's end stays in it
+      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+history-untimed        NOTICED   a detection with no time placed in its unit's first period
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:16:06Z, 4 s)
+      red: test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
+history-end-instant    NOTICED   a detection on the instant its unit ended lost
+   tests: pk_history_build; 4 failed, 0 errors of 22  (2026-12-17T18:16:06Z, 4 s)
+      red: test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+      red: test-pk_history_build.R: a detection is placed by its time, on any machine, and one at a unit's end stays in it
+times-longitude-sign   NOTICED   the longitude subtracted, not added, on the way to the site's clock
+   tests: pk_history_times; 9 failed, 0 errors of 20  (2026-12-17T18:16:16Z, 2 s)
+      red: test-pk_history_times.R: mean solar time is the UTC instant moved by longitude, worked by hand
+      red: test-pk_history_times.R: a time just before midnight stays below 2 pi, and the date line joins up
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: a detection's day is its site's mean-solar date, not the UTC date
+      red: test-pk_history_times.R: with events, each event gives the time of its earliest detection
+times-utc-date         NOTICED   a detection's day taken as its UTC date, not its site's mean-solar date
+   tests: pk_history_times; 5 failed, 0 errors of 20  (2026-12-17T18:16:16Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: a detection's day is its site's mean-solar date, not the UTC date
+times-session-date     NOTICED   a detection's day read in the session's time zone
+   tests: pk_history_times; 5 failed, 0 errors of 20  (2026-12-17T18:16:18Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: the times do not depend on the session's time zone
+times-means-chosen     NOTICED   the mean anchors taken over the taxa asked for, not the whole survey
+   tests: pk_history_times; 4 failed, 0 errors of 20  (2026-12-17T18:16:18Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: choosing a taxon changes none of its times: the means are the survey's
+      red: test-pk_history_times.R: a detection's day is its site's mean-solar date, not the UTC date
+times-equinoctial      NOTICED   sunrise laid on pi / 2 and sunset on 3 pi / 2, not on their means
+   tests: pk_history_times; 4 failed, 0 errors of 20  (2026-12-17T18:16:18Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: the anchoring is activity's average anchoring, given the same anchors
+times-no-wrap          NOTICED   an anchored time past midnight not wrapped back below 2 pi
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-17T18:16:20Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: the anchoring is activity's average anchoring, given the same anchors
+times-one-pass         NOTICED   the sun taken at noon alone, not again at each event
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-17T18:16:20Z, 2 s)
+      red: test-pk_history_times.R: sunrise and sunset are NOAA's, held to suntools' to 3 seconds
+times-no-refraction    NOTICED   the horizon at 90 degrees, with no refraction or disc
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-17T18:16:20Z, 2 s)
+      red: test-pk_history_times.R: sunrise and sunset are NOAA's, held to suntools' to 3 seconds
+times-eot-sign         NOTICED   the equation of time added, not taken away
+   tests: pk_history_times; 12 failed, 0 errors of 20  (2026-12-17T18:16:20Z, 2 s)
+      red: test-pk_history_times.R: sunrise and sunset are NOAA's, held to suntools' to 3 seconds
+      red: test-pk_history_times.R: our sunrise is activity's coarser one, to within minutes
+times-polar-kept       NOTICED   a day with no sunrise kept, its time NA
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-17T18:16:22Z, 2 s)
+      red: test-pk_history_times.R: detections with no time, or on a day with no sunrise, are left out and counted
+times-untimed-uncounted NOTICED   detections with no time left out and not counted
+   tests: pk_history_times; 3 failed, 0 errors of 20  (2026-12-17T18:16:22Z, 2 s)
+      red: test-pk_history_times.R: detections with no time, or on a day with no sunrise, are left out and counted
+      red: test-pk_history_times.R: an event with no timed detection is left out and counted as one
+times-polar-uncounted  NOTICED   detections on a day with no sunrise left out and not counted
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-17T18:16:22Z, 2 s)
+      red: test-pk_history_times.R: detections with no time, or on a day with no sunrise, are left out and counted
+times-not-detections   NOTICED   rows that are not detections taken in
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-17T18:16:22Z, 2 s)
+      red: test-pk_history_times.R: rows that are not detections give no time
+      red: test-pk_history_times.R: taxa are chosen by name, and a name the table never gives warns
+times-events-ignored   NOTICED   an `event` column ignored
+   tests: pk_history_times; 3 failed, 0 errors of 20  (2026-12-17T18:16:24Z, 2 s)
+      red: test-pk_history_times.R: with events, each event gives the time of its earliest detection
+      red: test-pk_history_times.R: an event with no timed detection is left out and counted as one
+times-event-first-row  NOTICED   an event's first row taken, not its earliest detection
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-17T18:16:24Z, 2 s)
+      red: test-pk_history_times.R: with events, each event gives the time of its earliest detection
+times-na-events-merged NOTICED   detections with no event made one event
+   tests: pk_history_times; 8 failed, 0 errors of 20  (2026-12-17T18:16:24Z, 2 s)
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: detections with no time, or on a day with no sunrise, are left out and counted
+      red: test-pk_history_times.R: with events, each event gives the time of its earliest detection
+times-taxa-unsorted    NOTICED   the taxa returned in the table's order, not text order
+   tests: pk_history_times; 3 failed, 0 errors of 20  (2026-12-17T18:16:24Z, 2 s)
+      red: test-pk_history_times.R: choosing a taxon changes none of its times: the means are the survey's
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+times-unordered        NOTICED   a taxon's times not put in the order of their instants
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-17T18:16:27Z, 2 s)
+      red: test-pk_history_times.R: mean solar time is the UTC instant moved by longitude, worked by hand
+times-unseen-silent    NOTICED   a taxon the table never names let through with no warning
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-17T18:16:27Z, 2 s)
+      red: test-pk_history_times.R: taxa are chosen by name, and a name the table never gives warns
+times-many-surveys     NOTICED   more than one survey let through
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-17T18:16:27Z, 2 s)
+      red: test-pk_history_times.R: one survey at a time, and the arguments are checked
+times-site-missing     NOTICED   a site with a detection and no row in `sites` let through
+   tests: pk_history_times; 3 failed, 0 errors of 20  (2026-12-17T18:16:27Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+times-position-blank   NOTICED   a site with no latitude or longitude let through
+   tests: pk_history_times; 0 failed, 2 errors of 20  (2026-12-17T18:16:29Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+times-position-off     NOTICED   a latitude or longitude off the globe let through
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-17T18:16:29Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+times-position-twice   NOTICED   a site given two positions let through
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-17T18:16:29Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+times-site-scientific  NOTICED   a site code read as a number written in scientific notation
+   tests: pk_history_times; 0 failed, 1 errors of 20  (2026-12-17T18:16:29Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+times-text-unmarked    NOTICED   text beyond ASCII sorted as it came, which a radix sort refuses when its encoding is unknown
+   tests: pk_history_times; 0 failed, 1 errors of 20  (2026-12-17T18:16:31Z, 2 s)
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+times-taxa-enc2utf8    NOTICED   the table's taxa read through enc2utf8(), which writes text beyond ASCII as escapes in a C locale
+   tests: pk_history_times; 2 failed, 0 errors of 20  (2026-12-17T18:16:31Z, 2 s)
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+history-sorted-plain   NOTICED   the sites, visits and replicates of a history sorted as given, not as bytes
+   tests: pk_history_build; 0 failed, 1 errors of 22  (2026-12-17T18:16:10Z, 4 s)
+      red: test-pk_history_build.R: text of unknown encoding, as read.csv() gives it, is sorted as given, in any locale
+history-pair-plain     NOTICED   the rows of a history by replicate sorted by the site as given
+   tests: pk_history_build; 0 failed, 1 errors of 22  (2026-12-17T18:16:10Z, 4 s)
+      red: test-pk_history_build.R: text of unknown encoding, as read.csv() gives it, is sorted as given, in any locale
+events-survey-plain    NOTICED   the events' surveys sorted as given, so text of unknown encoding stops it
+   tests: pk_events_group; 0 failed, 1 errors of 16  (2026-12-17T18:16:49Z, 2 s)
+      red: test-pk_events_group.R: text of unknown encoding, as read.csv() gives it, is grouped as given, in any locale
+effort-visit-survey-plain NOTICED   the units of an effort tally sorted by the survey as given
+   tests: pk_effort_tally; 0 failed, 1 errors of 17  (2026-12-17T18:16:41Z, 2 s)
+      red: test-pk_effort_tally.R: text of unknown encoding, as read.csv() gives it, is tallied as given, in any locale
+effort-period-survey-plain NOTICED   the periods of an effort tally sorted by the survey as given
+   tests: pk_effort_tally; 0 failed, 1 errors of 17  (2026-12-17T18:16:41Z, 2 s)
+      red: test-pk_effort_tally.R: text of unknown encoding, as read.csv() gives it, is tallied as given, in any locale
+effort-visit-site-plain NOTICED   the units of an effort tally sorted by the site's marked bytes, not its place
+   tests: pk_effort_tally; 2 failed, 0 errors of 17  (2026-12-17T18:16:43Z, 2 s)
+      red: test-pk_effort_tally.R: one name spelled in Latin-1 and in UTF-8 is one site, whichever it is spelled first
+rank-marks-column      NOTICED   a text key ranked by a bytes-marked copy of it, so one name spelled two ways is two places
+   tests: pk_events_group|pk_effort_tally; 4 failed, 0 errors of 33  (2026-12-17T18:16:16Z, 2 s)
+      red: test-pk_effort_tally.R: one name spelled in Latin-1 and in UTF-8 is one site, whichever it is spelled first
+      red: test-pk_events_group.R: one name spelled in Latin-1 and in UTF-8 is one site, whichever it is spelled first
+times-polar-labels     NOTICED   a polar day called night and a polar night called day
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-17T18:16:31Z, 2 s)
+      red: test-pk_history_times.R: a day with no sunrise or no sunset has none, and one just inside has both
+times-unnamed          NOTICED   the list returned without the taxa's names
+   tests: pk_history_times; 29 failed, 1 errors of 20  (2026-12-17T18:16:31Z, 2 s)
+      red: test-pk_history_times.R: mean solar time is the UTC instant moved by longitude, worked by hand
+      red: test-pk_history_times.R: a time just before midnight stays below 2 pi, and the date line joins up
+      red: test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+      red: test-pk_history_times.R: choosing a taxon changes none of its times: the means are the survey's
+      red: test-pk_history_times.R: a detection's day is its site's mean-solar date, not the UTC date
+      red: test-pk_history_times.R: detections with no time, or on a day with no sunrise, are left out and counted
+      red: test-pk_history_times.R: with events, each event gives the time of its earliest detection
+      red: test-pk_history_times.R: an event with no timed detection is left out and counted as one
+      red: test-pk_history_times.R: rows that are not detections give no time
+      red: test-pk_history_times.R: taxa are chosen by name, and a name the table never gives warns
+      red: test-pk_history_times.R: an empty table, or one with no detection, gives an empty list
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+      red: test-pk_history_times.R: a detection with no event is its own, whatever the events are called
+times-event-text-keys  NOTICED   a detection with no event keyed by text an event can be named
+   tests: pk_history_times; 1 failed, 0 errors of 20  (2026-12-17T18:16:33Z, 2 s)
+      red: test-pk_history_times.R: a detection with no event is its own, whatever the events are called
+times-sites-columns    NOTICED   a `sites` table without its columns let through
+   tests: pk_history_times; 0 failed, 1 errors of 20  (2026-12-17T18:16:33Z, 2 s)
+      red: test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+share-range            NOTICED   a `min_share` outside 0 to 1 let through
+   tests: pk_history_build; 2 failed, 0 errors of 22  (2026-12-17T18:16:10Z, 4 s)
+      red: test-pk_history_build.R: min_share is a share from 0 to 1, and only for visits of a number of days
+share-with-visit       NOTICED   a `min_share` with visits that are not days let through
+   tests: pk_history_build; 1 failed, 1 errors of 22  (2026-12-17T18:16:10Z, 4 s)
+      red: test-pk_history_build.R: min_share is a share from 0 to 1, and only for visits of a number of days
+share-overlap-summed   NOTICED   cameras out together counted twice
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:16:14Z, 4 s)
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+share-before-carried   NOTICED   the reach of one cell's units carried into the next
+   tests: pk_history_build; 3 failed, 0 errors of 22  (2026-12-17T18:16:14Z, 4 s)
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+share-end-instant      NOTICED   an end counted as an instant, so a day ending 23:59:59 is short a second
+   tests: pk_history_build; 2 failed, 0 errors of 22  (2026-12-17T18:16:14Z, 4 s)
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+share-at-bar           NOTICED   a visit exactly at the share left out
+   tests: pk_history_build; 4 failed, 0 errors of 22  (2026-12-17T18:16:14Z, 4 s)
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+share-detections-kept  NOTICED   a short visit that detected kept, so detection reads high
+   tests: pk_history_build; 1 failed, 0 errors of 22  (2026-12-17T18:16:18Z, 4 s)
+      red: test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+
+119 of 119 mutations noticed
+
+74 of 75 tests turned red under at least one mutation; 1 under none:
+   test-pk_history_build.R: min_share 0 builds the history as it was built before
+finished 2026-12-17T18:16:49Z

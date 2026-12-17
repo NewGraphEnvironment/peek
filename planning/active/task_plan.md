@@ -68,15 +68,15 @@ on 2026-12-17 (`review-plan.md`).
 
 ## Phase 2: Mutation rows, NEWS and checks
 
-- [ ] `data-raw/recovery_mutate.R`: re-point the eight rows whose source the change removes: `history-row-order`, `history-row-visit-label`, `events-unsorted`, `events-any-taxon` (both its edits), `events-by-visit`, `events-any-site`, `effort-visit-unsorted`, `effort-period-unsorted`
-- [ ] Add a row restoring the plain text key for each of the five sorts: `history_sorted()` back to `sort(unique(v), method = "radix")`; `text_rank(pair$site)` to `pair$site`; in events `survey <- text_rank(x$survey[det])` to `survey <- x$survey[det]`; and `text_rank(u$survey)`, `text_rank(tally$survey)` to the bare column
-- [ ] Add two rows for the two-spellings tests: (a) `file = "R/pk_history_times.R"`, `tests = "pk_events_group|pk_effort_tally"` (not `pk_history_times`, where nothing notices it), replacing `text_rank()` with one that marks the column "bytes" as `text_order()` does, its `if (any(u))` guard included, and returns it; (b) `order(text_rank(u$survey), text_rank(u$site), ` to `order(text_rank(u$survey), u$site, `, `tests = "pk_effort_tally"`
-- [ ] Check that every row's source is found exactly once, by parsing `mutations` and counting, without running any
-- [ ] `git merge origin/main` (the open pull request for #121 edits `NEWS.md`, the mutation table and `R/pk_history_times.R`), then commit, then run by id every row on the four `R/` files touched (rows `main` added to them included), from a copy of the script; all noticed, and each new test turned red by a row. Log to `data-raw/logs/recovery_run/<yyyymmdd>_i129_recovery_mutate_rows.txt`
-- [ ] `NEWS.md`: one bullet under `# peek (development version)` (add the heading if `main` has none), no version change: the steps after the read take names beyond ASCII of unknown encoding, and hold one name spelled two ways as one in a UTF-8 locale. PR body `Bump: patch`, closing #118 and #129
-- [ ] `lintr` compared per file with `origin/main`, against a scratch install of the branch (the installed peek is a release behind and would not know `text_rank()`)
+- [x] `data-raw/recovery_mutate.R`: re-point the eight rows whose source the change removes: `history-row-order`, `history-row-visit-label`, `events-unsorted`, `events-any-taxon` (both its edits), `events-by-visit`, `events-any-site`, `effort-visit-unsorted`, `effort-period-unsorted`
+- [x] Add a row restoring the plain text key for each of the five sorts: `history_sorted()` back to `sort(unique(v), method = "radix")`; `text_rank(pair$site)` to `pair$site`; in events `survey <- text_rank(x$survey[det])` to `survey <- x$survey[det]`; and `text_rank(u$survey)`, `text_rank(tally$survey)` to the bare column
+- [x] Add two rows for the two-spellings tests: (a) `file = "R/pk_history_times.R"`, `tests = "pk_events_group|pk_effort_tally"` (not `pk_history_times`, where nothing notices it), replacing `text_rank()` with one that marks the column "bytes" as `text_order()` does, its `if (any(u))` guard included, and returns it; (b) `order(text_rank(u$survey), text_rank(u$site), ` to `order(text_rank(u$survey), u$site, `, `tests = "pk_effort_tally"`
+- [x] Check that every row's source is found exactly once, by parsing `mutations` and counting, without running any
+- [x] `git merge origin/main` (the open pull request for #121 edits `NEWS.md`, the mutation table and `R/pk_history_times.R`), then commit, then run by id every row on the four `R/` files touched (rows `main` added to them included), from a copy of the script; all noticed, and each new test turned red by a row. Log to `data-raw/logs/recovery_run/<yyyymmdd>_i129_recovery_mutate_rows.txt`
+- [x] `NEWS.md`: one bullet under `# peek (development version)` (add the heading if `main` has none), no version change: the steps after the read take names beyond ASCII of unknown encoding, and hold one name spelled two ways as one in a UTF-8 locale. PR body `Bump: patch`, closing #118 and #129
+- [x] `lintr` compared per file with `origin/main`, against a scratch install of the branch (the installed peek is a release behind and would not know `text_rank()`)
 - [ ] `devtools::test()` once on the final code (about half an hour); `test-recovery-bundle.R` and `test-references.R` pass, so no model's digest moved and no cited line broke
-- [ ] A lesson, if the build learns one, in `research/lessons.md`: the candidate from the review is that a sort and the grouping after it must hold the same strings equal
+- [x] A lesson, if the build learns one, in `research/lessons.md`: the candidate from the review is that a sort and the grouping after it must hold the same strings equal
 
 ## Validation
 

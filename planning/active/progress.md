@@ -5,7 +5,18 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `129-backlog-move-12-text-keys-before-a-radix` off origin/main
 - Scaffolded PWF baseline from issue #129 with the drafted phases
-- Next: parked 2026-12-17; paste the block under ### Resume into a fresh session
+- Next: parked 2026-12-17; paste the block under ## Phase 1, 2026-12-17
+- Members check: `FREE #118`. Main had not moved since the park (no plan file differed); the issue's author is OWNER and holds no answered-at-the-gate subsection.
+- Tests first: the three files run red before the fix. New tests error with "Character encoding must be UTF-8, Latin-1 or bytes" (history, events, effort first-key tests); the two-spellings tests fail on values: events `1 1 2` in the session's locale and `2 1 3` in C for `1 2 3`, effort `v3 v1 v2` in both for `v1 v2 v3`.
+- `text_rank()` beside `text_order()`; `history_sorted()`, the pair sort, events (ranks used by the sort and the group) and both effort sorts go through it. The three files and `test-pk_history_times.R` pass.
+- Helpers added to `tests/testthat/helper-records.R`: `unmarked()`, `bytes_of()`, `in_both_locales()`.
+- Same outputs before and after: histories (visit, 7 days, with `min_share`), events and the three tallies are `identical()` on `main` and the branch, on the example bundle and on a shuffled copy with `\u` names (the by-replicate histories error on both: the example has no replicate).
+
+## Phase 2, 2026-12-17
+- Eight rows re-pointed, seven added (five restoring a sort, two for the two-spellings tests); 804 rows, every source found exactly once.
+- NEWS bullet under a new development heading.
+
+### Resume into a fresh session
 
 ### Resume
 
