@@ -35,10 +35,10 @@ Noted, not owed here (plan review): `dependencies.md` says peek takes crate now,
 
 ## Validation
 
-- [ ] `Rscript data-raw/dependencies_rule_check.R` passes, and the tables script exits 0.
-- [ ] `research_check.sh` reads OK on both files.
+- [x] `Rscript data-raw/dependencies_rule_check.R` passes, and the tables script exits 0.
+- [x] `research_check.sh` reads OK on both files.
 - [ ] `devtools::test()` is green (no R/ change, so a quick confirmation).
-- [ ] `/code-check branch` clean. `python3 data-raw/public_scan.py --only tree` clean before `/planning-archive`.
+- [x] `/code-check branch` clean (three rounds, ended by an enumeration: `review-verdict.md`). `python3 data-raw/public_scan.py --only tree` clean before `/planning-archive`.
 - [ ] PWF checkboxes match landed work.
 - [ ] `/planning-archive` on completion, then `/gh-pr-push`.
 
