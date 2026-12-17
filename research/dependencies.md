@@ -84,8 +84,8 @@ should change:
 - **The CRAN check clause is too blunt.** On 2026-11-15 rlang, lme4 and occumb each showed an
   ERROR on 2 of CRAN's 13 platforms; on 2026-12-17 only lme4's remained. A one-day ERROR rules
   out some of the most used packages in R. The clause is
-  applied to a candidate and not to what it brings, or it would rule out chk, camtrapdp and
-  iNEXT, which all bring rlang. It should count an ERROR that persists.
+  applied to a candidate and not to what it brings, or on 2026-11-15 it would have ruled out
+  chk, camtrapdp and iNEXT, which all bring rlang. It should count an ERROR that persists.
 
 overlap is the case of an untested clause that matters: CRAN names no repository for it, so
 its commits were not read and "unmaintained" could not be tested, though its last CRAN release
@@ -323,7 +323,7 @@ The first rewrites `dependencies.csv` and the day's log, in about five and a hal
 The second runs `data-raw/dependencies_rule_check.R` (its header says what it checks) and then
 rewrites the tables above in place. It stops if the check fails, if a candidate has no verdict,
 or if one marked "use" has a clause that fired or went untested. The third, about four minutes,
-makes each of the measuring script's reads fail for real on three candidates and holds the
+makes each of the ten reads that fill a column fail for real on three candidates and holds the
 check's picture of a failed read to what the script wrote and the tables printed. Run it after changing the measuring script. After changing the
 rule, or after a measurement changes which rows pass clean, `python3 data-raw/dependencies_rule_mutate.py` restores one defect at a time in a copy of
 it and reports any the check does not notice. The prose is not rewritten: after a new measurement,
