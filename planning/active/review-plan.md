@@ -68,7 +68,7 @@ was probed before it was folded or declined.
   changes in the file.
 - **Ac2.** The richness numbers ran backwards. **Folded:** the sentence went with O1.
 - **Ac3.** Umbrella 12 overstated the overlap with move 14. **Folded.**
-- **Ac4.** `research/README.md` flagged undated. **Declined:** `research_check.sh` from soul's
+- **Ac4.** `research/README.md` flagged undated. **Declined:** `research_check.sh` from the conventions repo's
   published tree, run 2026-12-15, prints no line for it.
 - **Ac5.** Public text: nothing private in the plan, draft or umbrellas. The body of pull request
   #128 carries the R&D tracking cross-reference `/gh-pr-push` writes, the one private pointer the

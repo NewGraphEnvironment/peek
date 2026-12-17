@@ -305,10 +305,10 @@ before the samples run, and the rule changes only as that rule reads it.
 stops `pk_history_build()`, `pk_events_group()` and `pk_effort_tally()` at a radix sort, with an
 error that names no site (`pk_history_units()` sorts only numbers). Each sorts its text keys
 through `text_order()` and `text_sorted()`, the bytes-marked sort `R/pk_history_times.R` already
-has, called where they are: not `enc2utf8()`, which writes text beyond ASCII as escapes in a C
-locale and which the mutation table plants as a defect (`times-taxa-enc2utf8`), and not moved
-into `R/utils.R`, which is in every model's recovery sources. A test in any locale, as
-`tests/testthat/test-pk_history_times.R` has, and a mutation row for each step. No gate. First,
+has, called where they are, with a test and a mutation row for each step, as #118's body says
+(edited 2026-12-17): not `enc2utf8()`, which writes text beyond ASCII as escapes in a C locale
+and which the mutation table plants as a defect (`times-taxa-enc2utf8`), and not moved into
+`R/utils.R`, which is in every model's recovery sources. No gate. First,
 since move 13 edits two of the same steps.
 
 ### 17. A history's calendar

@@ -20,7 +20,7 @@ why (the owner overrides any of them at the go):
 - **#118 is a move of its own, first** (move 12): it edits two of the steps move 13 edits, it
   needs neither the cameras' clock nor a measurement, and it fixes a stop any survey with a site
   name beyond ASCII meets today. Its remedy is the bytes-marked sort `R/pk_history_times.R`
-  already has (`text_order()`, `text_sorted()`), not the issue's `enc2utf8()`, which writes text
+  already has (`text_order()`, `text_sorted()`), as #118's body now says, not `enc2utf8()`, which writes text
   beyond ASCII as escapes in a C locale and which the mutation table plants as a defect
   (`times-taxa-enc2utf8`); the helpers stay where they are, not in `R/utils.R`, which is in every
   model's recovery sources (the Plan review).
@@ -200,10 +200,10 @@ its number in place of the stand-in.
 >
 > **The remedy, decided:** each step sorts its text keys through `text_order()` and
 > `text_sorted()`, the bytes-marked sort `R/pk_history_times.R` already has, called where they
-> are. Not `enc2utf8()`, which the issue proposes: it writes text beyond ASCII as escapes in a C
-> locale, and the mutation table plants it as a defect (`times-taxa-enc2utf8`). Not moved into
-> `R/utils.R`, which is in every model's recovery sources. Each test runs in any locale, as
-> `tests/testthat/test-pk_history_times.R`'s does.
+> are, with a test and a mutation row for each step, as #118's body says (edited 2026-12-17).
+> Not `enc2utf8()`, which writes text beyond ASCII as escapes in a C locale, and which the
+> mutation table plants as a defect (`times-taxa-enc2utf8`). Not moved into `R/utils.R`, which
+> is in every model's recovery sources.
 >
 > **At the gate:** nothing.
 >
