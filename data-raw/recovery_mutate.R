@@ -6199,21 +6199,28 @@ mutations <- list(
     tests = "pk_effort_tally"
   ),
   list(
+    id = "events-group-pasted", what = "the events grouped by the text of the keys, not their ranks",
+    file = "R/pk_events_group.R",
+    edits = list(c("group <- paste(survey[o], site[o], taxon[o], sep = \"\\002\")",
+                   "group <- paste(x$survey[det], x$site[det], x$taxon[det], sep = \"\\002\")")),
+    tests = "pk_events_group"
+  ),
+  list(
     id = "rank-latin1-bytes",
     what = "a Latin-1 spelling ranked by its own bytes, so the first spelling in the table sets the order",
     file = "R/pk_history_times.R",
     edits = list(c("  if (any(l)) k[l] <- enc2utf8(k[l])\n", "")),
-    tests = "pk_history_times"
+    tests = "pk_history_times|pk_history_build"
   ),
   list(
     id = "rank-marks-column",
     what = "a text key ranked by a bytes-marked copy, so one name spelled two ways is two places",
     file = "R/pk_history_times.R",
     edits = list(c(
-      "  match(v, text_sorted(unique(k)))\n",
-      paste0("  k <- as.character(v)\n",
+      "text_rank <- function(v) match(v, text_sorted(unique(v)))\n",
+      paste0("text_rank <- function(v) {\n  k <- as.character(v)\n",
              "  u <- !is.na(k) & grepl(\"[^\\001-\\177]\", k, useBytes = TRUE)\n",
-             "  if (any(u)) Encoding(k)[u] <- \"bytes\"\n  match(k, sort(unique(k), method = \"radix\"))\n")
+             "  if (any(u)) Encoding(k)[u] <- \"bytes\"\n  match(k, sort(unique(k), method = \"radix\"))\n}\n")
     )),
     tests = "pk_events_group|pk_effort_tally"
   ),

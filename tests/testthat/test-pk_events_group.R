@@ -147,8 +147,16 @@ test_that("one name spelled in Latin-1 and in UTF-8 is one site, whichever it is
   latin1 <- "Rivi\xe8re"
   Encoding(latin1) <- "latin1"
   utf8 <- "Rivi\u00e8re"
-  x <- rbind(
+  hourly <- rbind(
     seen_at("10:00:00", site = latin1), seen_at("11:00:00", site = utf8), seen_at("12:00:00", site = latin1)
   )
-  in_both_locales(function() expect_identical(pk_events_group(x)$event, c(1L, 2L, 3L)))
+  # close together they are one event, and an hour apart three
+  close <- rbind(
+    seen_at("10:00:00", site = latin1), seen_at("10:10:00", site = utf8), seen_at("10:20:00", site = latin1)
+  )
+  check <- function() {
+    expect_identical(pk_events_group(hourly)$event, c(1L, 2L, 3L))
+    expect_identical(pk_events_group(close)$event, c(1L, 1L, 1L))
+  }
+  in_both_locales(check)
 })

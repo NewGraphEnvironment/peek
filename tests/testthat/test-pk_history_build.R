@@ -493,6 +493,23 @@ test_that("min_share is a share from 0 to 1, and only for visits of a number of 
   expect_error(pk_history_build(x, taxon = "deer", visit = 7, min_share = "half"), "min_share")
 })
 
+test_that("one name spelled in Latin-1 and in UTF-8 sorts in one place, whichever comes first", {
+  latin1 <- "\xe0x"
+  Encoding(latin1) <- "latin1"
+  utf8 <- "\u00e0x"
+  other <- "\u0142x"
+  check <- function() {
+    for (sites in list(c(latin1, utf8, other), c(other, utf8, latin1), c(utf8, other, latin1))) {
+      x <- do.call(rbind, lapply(seq_along(sites), function(i) {
+        camera(sites[i], "2024-06-03 00:00:00", "2024-06-10 00:00:00", "2024-06-05 12:00:00", visit = paste0("v", i))
+      }))
+      h <- pk_history_build(x, taxon = "deer", visit = 7)
+      expect_identical(bytes_of(enc2utf8(rownames(h))), bytes_of(c(utf8, other)))
+    }
+  }
+  in_both_locales(check)
+})
+
 test_that("text of unknown encoding, as read.csv() gives it, is sorted as given, in any locale", {
   # each name beyond ASCII comes first in its column, where a radix sort checks the encoding
   river <- unmarked("Rivi\u00e8re")
