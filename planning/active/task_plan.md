@@ -234,7 +234,7 @@ its number in place of the stand-in.
 > nowhere in `planning/backlog.md`.
 >
 > Waits on pull request #128 (#121), which gives `pk_records_wi()` the cameras' offset, and on
-> move 12, which edits the same steps.
+> move 12, which edits two of the same steps.
 >
 > ## Batch 17: A history's calendar
 >
