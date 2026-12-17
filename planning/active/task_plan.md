@@ -307,24 +307,24 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Re-establish the pass
 
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
   `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set
   must not stand), and refuse when that section is missing or empty
 
 ## Phase 2: Write the pass
 
-- [ ] `/backlog-sweep` step 5: re-list against the frozen set and apply each `GO-CLOSED`,
+- [x] `/backlog-sweep` step 5: re-list against the frozen set and apply each `GO-CLOSED`,
   `GO-NEW` and `GO-MERGED`; write `planning/backlog.md` from `planning/active/backlog_draft.md`
   (the reviewed draft, stand-in umbrellas #9901, #9902 and #9903 for moves 12 to 14 until step
   7), changed only by the owner's answers at the go and the re-list; copy it to
   `$GD/backlog_draft.md` too, which step 5's re-list reads; the coverage check with
   `SWEEP_ISSUE=127`; then remove `planning/active/backlog_draft.md`
-- [ ] `/backlog-sweep` step 6: the three umbrella bodies to `$GD/umbrella_<n>.md` after the go
+- [x] `/backlog-sweep` step 6: the three umbrella bodies to `$GD/umbrella_<n>.md` after the go
   stamp, `UMBRELLAS=3`, then the public scan of the file and every draft
 
 ## Phase 3: File
 
-- [ ] `/backlog-sweep` step 7: file the three umbrellas (and the research issue, if open decision
+- [x] `/backlog-sweep` step 7: file the three umbrellas (and the research issue, if open decision
   2 is a), write their numbers into the Moves table, the `## Order` table and the batch sections;
   the tick check on a copy, `lanes` and the model check; comment #8's reason on it if open
   decision 1 is a, without closing it: the pull request closes it at the merge
@@ -334,7 +334,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] If open decision 1 is a: `research/public.md`'s status line and its step 9 say the
   registry row reads `readme: true` (2026-12-01) and `showcase` waits on the website, the
   `**Verified:**` date moved; a commit of its own
-- [ ] `/backlog-sweep` step 8 on this branch, never on `main`: commit `planning/backlog.md`
+- [x] `/backlog-sweep` step 8 on this branch, never on `main`: commit `planning/backlog.md`
   ("Backlog pass: 3 moves, 3 batches, <c> closures")
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the pull request body carrying `Closes #127` and,
