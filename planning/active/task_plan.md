@@ -27,7 +27,7 @@ why (the owner overrides any of them at the go):
   model's recovery sources (the Plan review).
 - **#123, #125 and #122 are one batch** (move 13): one calendar in `pk_history_build()` decides
   where a row's periods begin, on whose midnight, and which columns the days-out matrix keeps
-  (#122's body says its columns must be #123's; #123's "where a row's periods begin" is #125's
+  (#123's body says the days-out matrix must keep the history's columns; #123's "where a row's periods begin" is #125's
   midnight). #79's `data-raw/history_units_measure.R`, extended to take the offset and to run
   without a fixes file, measures all three, once on each of the example bundle and #79's two
   camera surveys (the first user's bundles, outside the repository). It waits on pull request #128
@@ -95,7 +95,7 @@ No other closure: every other open issue has an ask open on `origin/main` (`7665
 
 | # | batch | gate | headless | why here |
 |---|---|---|---|---|
-| 16 | text keys before a radix sort: #118 | — | likely | one fix in the three steps that sort text keys by radix, through the bytes-marked sort they share, each with a test and a mutation row |
+| 16 | text keys before a radix sort: #118 | — | likely | one fix in the three steps that sort text keys by radix, five sorts in all, through the bytes-marked sort they share, each sort with a test and a mutation row |
 | 17 | a history's calendar: #123, #125, #122 | #123's columns and where a row's periods begin; #125's steps, mixed offsets and an `NA` offset; #122's zero-day visit, days or a share, and a visit `min_share` leaves out; each measured before it is chosen | — | one calendar decides all three; #79's script measures them, once per survey |
 | 18 | the species by units matrix: #59 | its columns (sites, visits or periods), unknown cells and taxa (name and shape settled 2026-12-01) | — | it reads move 13's answer on what a column is; both write `R/records-columns.R` and `research/records.md` |
 
@@ -134,8 +134,9 @@ request in flick or knowledge names these subjects (searched 2026-12-15).
    every time of day from a Wildlife Insights bundle is wrong by the site's offset until #128
    merges, and the first user's open move waits on these pieces, built by hand meanwhile. #128 and
    move 12 share only the mutation table and `NEWS.md` (merge `main` into whichever is second).
-2. **Move 12 (#118)** on its own merit: a survey with an accented site name stops at a radix sort
-   with an error that names no site; small, and it clears two files move 13 edits.
+2. **Move 12 (#118)** on its own merit: an accented site first in a history's table, or survey
+   first in an event grouping's or effort tally's, stops at a radix sort with an error that names
+   neither; small, and it clears two files move 13 edits.
 3. **#99**: two public sentences (the removal article and `research/recovery.md`) say
    abundance's interval "cannot be narrower than a fish", false at many passes; prose only, first
    among the singles since 2026-11-27.
@@ -176,9 +177,10 @@ its number in place of the stand-in.
 
 **Move 12.** Title: `Backlog move 12: text keys before a radix sort`
 
-> **If we do it:** each step after the read takes a table whose site or taxon names carry
-> accents, as `read.csv()` returns them. **If we never do:** a survey with a site named
-> "Rivière" stops at a radix sort with an error that says nothing about the site.
+> **If we do it:** each step after the read takes a table whose names carry accents, as
+> `read.csv()` returns them. **If we never do:** a history whose first site is named "Rivière",
+> or an event grouping or effort tally whose first survey is, stops at a radix sort with an error
+> that names neither.
 >
 > Move 12 of `planning/backlog.md`. Run `/planning-init <this issue>`.
 >
@@ -192,16 +194,21 @@ its number in place of the stand-in.
 >
 > **Why here:** one fix in each of the three steps that sort text keys by radix
 > (`pk_history_build()`, `pk_events_group()`, `pk_effort_tally()`; `pk_history_units()` sorts only
-> numbers), each with a test and a mutation row; no file here is in a model's recovery sources,
-> so no logged run.
+> numbers); no file here is in a model's recovery sources, so no logged run.
 >
 > **Touches:** `R/pk_history_build.R`, `R/pk_events_group.R`, `R/pk_effort_tally.R`,
 > `tests/testthat/test-pk_history_build.R`, `tests/testthat/test-pk_events_group.R`,
 > `tests/testthat/test-pk_effort_tally.R`, `data-raw/recovery_mutate.R`, `NEWS.md`
 >
-> **The remedy, decided:** each step sorts its text keys through `text_order()` and
-> `text_sorted()`, the bytes-marked sort `R/pk_history_times.R` already has, called where they
-> are, with a test and a mutation row for each step, as #118's body says (edited 2026-12-17).
+> **The remedy, decided:** #118's body's (edited 2026-12-17). Each of the three steps'
+> five radix sorts of text keys, `R/pk_history_build.R:327` (`history_sorted()`, on every path)
+> and `:250` (only with `visit = "replicate"`), `R/pk_events_group.R:59`, and
+> `R/pk_effort_tally.R:56` (`by = "visit"`) and `:87` (`by = "day"` or `"week"`), sorts through
+> `text_order()` or `text_sorted()`, the bytes-marked sort `R/pk_history_times.R` already has,
+> called where they are. A radix sort checks the encoding of only the first element of its first
+> key: measured on 2026-12-17, a site of unknown encoding first in the table stops
+> `pk_history_build()`, and a survey name so marked stops the other two. So each sort gets a test
+> whose first key is so marked, reached through the argument that reaches it, and a mutation row.
 > Not `enc2utf8()`, which writes text beyond ASCII as escapes in a C locale, and which the
 > mutation table plants as a defect (`times-taxa-enc2utf8`). Not moved into `R/utils.R`, which
 > is in every model's recovery sources.

@@ -131,7 +131,7 @@ release.
 | 13 | #103 | before the flip: #8 (decisions 2 and 3), and `CLAUDE.md` above its marker | 1 | decided 2026-11-27: scrub what is current, rewrite no history; the course section to private memory | — | each piece stops a count the flip must clear from growing, so it runs while the bar's last rows are met |
 | 14 | #109 | removal's statistic that keeps sites apart: #105 | 1 | which statistic, beside or in place of the pooled one, its power on `p_differs` and level where the model holds measured before it is chosen, and what it does at two passes | — | one removal logged run, the mutation table and the write-up, shared with batch 15 |
 | 15 | #109 | multi-scale above 0.5: #102 | 1 | the form before any run: a floor on site detection that rises with occupancy, a range that widens with sites, or both; its grid and rule written before the run | — | one samples run beside batch 14's removal run, one table and one write-up |
-| 16 | #129 | text keys before a radix sort: #118 | 1 | — | likely | one fix in the three steps after the read that sort text keys by radix, through the bytes-marked sort `R/pk_history_times.R` already has, each with a test and a mutation row |
+| 16 | #129 | text keys before a radix sort: #118 | 1 | — | likely | one fix in the three steps after the read that sort text keys by radix, five sorts in all, through the bytes-marked sort `R/pk_history_times.R` already has, each sort with a test and a mutation row |
 | 17 | #130 | a history's calendar: #123, #125, #122 | 3 | #123's columns and where a row's periods begin; #125's steps, mixed offsets and an `NA` offset; #122's zero-day visit, days or a share, and a visit `min_share` leaves out; each measured on the example bundle and #79's two surveys before it is chosen | — | one calendar in `pk_history_build()` decides all three: where a period begins, on whose midnight, and the columns the days-out matrix keeps; #79's script measures them, once per survey |
 | 18 | #131 | the species by units matrix: #59 | 1 | its columns (sites, visits or periods), unknown cells and taxa (its name and shape settled 2026-12-01) | — | it reads move 13's answer on what a column is, and both write `R/records-columns.R` and `research/records.md` |
 
@@ -303,14 +303,17 @@ before the samples run, and the rule changes only as that rule reads it.
 **Touches:** `R/pk_history_build.R`, `R/pk_events_group.R`, `R/pk_effort_tally.R`, `tests/testthat/test-pk_history_build.R`, `tests/testthat/test-pk_events_group.R`, `tests/testthat/test-pk_effort_tally.R`, `data-raw/recovery_mutate.R`, `NEWS.md`
 
 #118: text beyond ASCII whose encoding is `unknown`, as `read.csv()` marks it, stops a radix
-sort when it is the first element of the first key, with an error that names no site:
-`pk_history_build()` on a site so marked, `pk_events_group()` and `pk_effort_tally()` on a
-survey name so marked, their first key (measured 2026-12-17; `pk_history_units()` sorts only
-numbers), so each step's test marks the key that step sorts first. Each sorts its text keys
-through `text_order()` and `text_sorted()`, the bytes-marked sort `R/pk_history_times.R` already
-has, called where they are, with a test and a mutation row for each step, as #118's body says
-(edited 2026-12-17): not `enc2utf8()`, which writes text beyond ASCII as escapes in a C locale
-and which the mutation table plants as a defect (`times-taxa-enc2utf8`), and not moved into
+sort when it is the first element of the first key, with an error that names no site: measured
+2026-12-17, `pk_history_build()` stops on a site so marked first in the table, and
+`pk_events_group()` and `pk_effort_tally()` on a survey name so marked (`pk_history_units()`
+sorts only numbers). The remedy is #118's body's (edited 2026-12-17). Each of the steps' five
+radix sorts of text keys, `R/pk_history_build.R:327` (`history_sorted()`, on every path) and
+`:250` (only with `visit = "replicate"`), `R/pk_events_group.R:59`, and `R/pk_effort_tally.R:56`
+(`by = "visit"`) and `:87` (`by = "day"` or `"week"`), sorts through `text_order()` or
+`text_sorted()`, the bytes-marked sort `R/pk_history_times.R` already has, called where they
+are, with a test whose first key is so marked, reached through the argument that reaches it,
+and a mutation row. Not `enc2utf8()`, which writes text beyond ASCII as escapes in a C locale
+and which the mutation table plants as a defect (`times-taxa-enc2utf8`); not moved into
 `R/utils.R`, which is in every model's recovery sources. No gate. First,
 since move 13 edits two of the same steps.
 
@@ -325,7 +328,7 @@ a history is as wide as its longest unit), #125 (cut days at the cameras' midnig
 read is moved to UTC, from the table's `utc_offset`) and #122 (a sites x visits matrix of days
 out, in step with the history, for a detection covariate). One calendar decides all three: where
 a row's periods begin, on whose midnight, and which columns the days-out matrix keeps, which
-#122's body says must be #123's. Each gate question is answered on a measurement of the example
+#123's body says must be the history's own. Each gate question is answered on a measurement of the example
 bundle and #79's two camera surveys before it is chosen: #79's script, extended to take the
 offset and to run without a fixes file, run once per survey; the two surveys are the first
 user's bundles, outside the repository, so the move runs where they are. #125 also changes what
