@@ -18,8 +18,9 @@ gate), and the owner reads the report there. Mechanism choices made while planni
 why (the owner overrides any of them at the go):
 
 - **#118 is a move of its own, first** (move 12): it edits two of the steps move 13 edits, it
-  needs neither the cameras' clock nor a measurement, and it fixes a stop any survey with a site
-  name beyond ASCII meets today. Its remedy is the bytes-marked sort `R/pk_history_times.R`
+  needs neither the cameras' clock nor a measurement, and it fixes a stop that a site or survey
+  name beyond ASCII, of unknown encoding, meets today (a site in `pk_history_build()`, a survey
+  in the other two, measured 2026-12-17). Its remedy is the bytes-marked sort `R/pk_history_times.R`
   already has (`text_order()`, `text_sorted()`), as #118's body now says, not `enc2utf8()`, which writes text
   beyond ASCII as escapes in a C locale and which the mutation table plants as a defect
   (`times-taxa-enc2utf8`); the helpers stay where they are, not in `R/utils.R`, which is in every

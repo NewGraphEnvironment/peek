@@ -55,8 +55,9 @@ at the last go and #64's close recorded for the alignment file · no closure pro
 by:** a read of the seven open issue bodies this file placed nowhere (#59, #118, #121, #122,
 #123, #125, #126) and their comments, and of every placed issue changed since the last pass ·
 probed against `origin/main` `76659e2`: each new premise holds (radix sorts of text keys in
-`R/pk_history_build.R`, `R/pk_events_group.R` and `R/pk_effort_tally.R`, each stopping on #118's
-reproduction, where `pk_history_units()` sorts only numbers;
+`R/pk_history_build.R`, `R/pk_events_group.R` and `R/pk_effort_tally.R`: the first stops on
+#118's reproduction, a site of unknown encoding, and the other two on a survey name of unknown
+encoding, their first key, re-measured 2026-12-17; `pk_history_units()` sorts only numbers;
 `min_share` and one calendar from the survey's first UTC midnight in `pk_history_build()`; the
 `outside` drop in `R/pk_records_wi.R`; no `R/pk_history_matrix.R` yet); no file the three new
 batches edit is in a model's recovery sources (the history steps are in `recovery_sources_none`
@@ -301,9 +302,11 @@ before the samples run, and the rule changes only as that rule reads it.
 
 **Touches:** `R/pk_history_build.R`, `R/pk_events_group.R`, `R/pk_effort_tally.R`, `tests/testthat/test-pk_history_build.R`, `tests/testthat/test-pk_events_group.R`, `tests/testthat/test-pk_effort_tally.R`, `data-raw/recovery_mutate.R`, `NEWS.md`
 
-#118: a site or taxon name beyond ASCII whose encoding is `unknown`, as `read.csv()` marks it,
-stops `pk_history_build()`, `pk_events_group()` and `pk_effort_tally()` at a radix sort, with an
-error that names no site (`pk_history_units()` sorts only numbers). Each sorts its text keys
+#118: text beyond ASCII whose encoding is `unknown`, as `read.csv()` marks it, stops a radix
+sort when it is the first element of the first key, with an error that names no site:
+`pk_history_build()` on a site so marked, `pk_events_group()` and `pk_effort_tally()` on a
+survey name so marked, their first key (measured 2026-12-17; `pk_history_units()` sorts only
+numbers), so each step's test marks the key that step sorts first. Each sorts its text keys
 through `text_order()` and `text_sorted()`, the bytes-marked sort `R/pk_history_times.R` already
 has, called where they are, with a test and a mutation row for each step, as #118's body says
 (edited 2026-12-17): not `enc2utf8()`, which writes text beyond ASCII as escapes in a C locale
