@@ -102,15 +102,15 @@ public repo: the file and the umbrella bodies will be scanned before writing.
   option, keeping the three options it has
 - [x] Step 8 on this branch, never the default branch
 - [x] `/code-check` after the last edit to `planning/backlog.md`
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #142` outside any
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #142` outside any
   code span
 
 ## Validation
 
 - [x] Tests pass (no code changes: `planning/backlog.md` only)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 The coverage check prints `COVERAGE: all 33 frozen issues placed` (#142 exempt); the tick check
 prints `TICK: every open move ticks cleanly on a copy`; the lanes match the file before the pass;

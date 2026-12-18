@@ -79,3 +79,24 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-18
+
+- Resumed from the park: nothing the plan names moved on `main`, no open decision, #142's body
+  holds no answers subsection
+- The sweep's steps 0 and 5: the frozen set written from `findings.md`, re-listed at the go (33
+  open against 33 frozen, no `GO-CLOSED`, no `GO-NEW`, no `GO-MERGED`); every sentence about pull
+  requests #128 and #136 and move 15 re-read that day and holding; the pass written as drafted,
+  byte for byte the plan's draft; coverage, step 6 (no umbrella) and the public scan clean
+- Step 7: tick on a copy clean, lanes the same as `main`'s file, model words in the rubric; #139's
+  body gained option 4 and the two paragraphs after it
+- Step 8: committed and pushed on this branch (`5644726`)
+- `/code-check branch`, four rounds, ended by enumeration: round 1 restated #139's measurement
+  (the plain fit's low coverage came mostly from its slope averaging 0.60) and named the file
+  behind #137's bullet (`cad5d6a`); round 2 found a local path in round 1's file, folded into that
+  commit before any push (`0e4dfc0`); round 3 gave #139's costs as a floor and a condition
+  (`6290003`); round 4 clean, 70 clauses enumerated, all holding (`df069e1`); verdict `2070944`.
+  #139's body was edited again with each wording fix
+- A lesson in `research/lessons.md`, "Prototypes, rules and verdicts chosen on results" (`1fedeaf`)
+- Next: `/gh-pr-push`; the next move is `/planning-init #140`
+
