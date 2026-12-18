@@ -115,14 +115,14 @@ public repo: the file and the umbrella bodies will be scanned before writing.
   batch 19's carry line with its number), run the tick check on a copy, the lanes and the model
   check; there is no closure to comment
 - [x] Step 8 on this branch, never the default branch
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #134` outside any
   code span
 
 ## Validation
 
 - [ ] Tests pass (no code changes: `planning/backlog.md` only)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

@@ -405,8 +405,7 @@ already holds two spellings as one rank; `pk_events_group()` was move 12's, whic
 with it. No file here is in a model's recovery sources, so no logged run. Gate: which spelling a
 unit's name carries where one name comes in two, in what `pk_history_units()` returns and in a
 check's message (the first, as `unique()` keeps it, unless the owner says otherwise). After move
-12 (merged in pull request #138), which edited three of the same files, and before move 13,
-which edits four. Pull request #128, open, edits `R/pk_history_times.R`, its test,
+12 (merged in pull request #138), and before move 13, which edits some of the same steps. Pull request #128, open, edits `R/pk_history_times.R`, its test,
 `data-raw/recovery_mutate.R` and `NEWS.md`: merge `main` in first wherever it has merged.
 
 ## Singles
