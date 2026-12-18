@@ -284,8 +284,12 @@ anchor_average <- function(dat, anchor, mean_anchor = apply(anchor, 2, circular_
 # The order of text as a radix sort gives it, taken from a copy with each string beyond ASCII
 # marked "bytes": a radix sort refuses text of unknown encoding, as read.csv() returns it, and
 # enc2utf8() would rewrite such text as escapes in a C locale. The original comes back as given.
+# A string declared Latin-1 is sorted by its UTF-8 bytes, so which spelling of a name comes first
+# in the table does not move the order.
 text_order <- function(v) {
   k <- as.character(v)
+  l <- !is.na(k) & Encoding(k) == "latin1"
+  if (any(l)) k[l] <- enc2utf8(k[l])
   u <- !is.na(k) & grepl("[^\001-\177]", k, useBytes = TRUE)
   if (any(u)) Encoding(k)[u] <- "bytes"
   order(k, method = "radix")
@@ -293,6 +297,11 @@ text_order <- function(v) {
 
 # Text in that order.
 text_sorted <- function(v) v[text_order(v)]
+
+# The place of each string in the sorted distinct strings, to sort a table by several text keys:
+# strings `match()` holds equal share a place, so one name spelled in Latin-1 in some rows and
+# in UTF-8 in others is one place, where a bytes-marked copy of the column would give it two.
+text_rank <- function(v) match(v, text_sorted(unique(v)))
 
 # The circular mean of angles in radians, from 0 to 2 pi.
 circular_mean <- function(a) atan2(mean(sin(a)), mean(cos(a))) %% (2 * pi)

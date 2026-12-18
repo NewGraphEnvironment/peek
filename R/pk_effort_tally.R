@@ -53,7 +53,9 @@ pk_effort_tally <- function(x, by = "visit") {
   finish <- as.numeric(u$end)
   if (by == "visit") {
     u$days <- (finish - begin) / 86400
-    u <- u[order(u$survey, u$site, begin, u$visit, u$replicate, method = "radix"), ]
+    o <- order(text_rank(u$survey), text_rank(u$site), begin, text_rank(u$visit), text_rank(u$replicate),
+               method = "radix")
+    u <- u[o, ]
     rownames(u) <- NULL
     return(u)
   }
@@ -84,7 +86,8 @@ pk_effort_tally <- function(x, by = "visit") {
     days = as.numeric(tapply(out$days, key, sum)[key[keep]]),
     stringsAsFactors = FALSE
   )
-  tally <- tally[order(tally$survey, tally$site, as.numeric(tally$period), method = "radix"), ]
+  o <- order(text_rank(tally$survey), text_rank(tally$site), as.numeric(tally$period), method = "radix")
+  tally <- tally[o, ]
   rownames(tally) <- NULL
   tally
 }

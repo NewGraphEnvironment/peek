@@ -275,6 +275,20 @@ test_that("text of unknown encoding, as read.csv() gives it, is read as given, i
   check()
 })
 
+test_that("text ranks hold one name spelled in Latin-1 and in UTF-8 as one, whichever comes first", {
+  latin1 <- "\xe0x"
+  Encoding(latin1) <- "latin1"
+  utf8 <- "\u00e0x"
+  other <- "\u0142x"
+  check <- function() {
+    got <- text_rank(c(latin1, utf8, other))
+    expect_identical(got, c(1L, 1L, 2L))
+    expect_identical(text_rank(c(other, utf8, latin1)), c(2L, 1L, 1L))
+    expect_identical(text_rank(c("b", NA, "a", "b")), c(2L, 3L, 1L, 2L))
+  }
+  in_both_locales(check)
+})
+
 test_that("a detection with no event is its own, whatever the events are called", {
   x <- timed(c("2024-06-04 10:00:00", "2024-06-04 12:00:00", "2024-06-04 14:00:00"))
   x$event <- c(NA, "row1", "zzz")

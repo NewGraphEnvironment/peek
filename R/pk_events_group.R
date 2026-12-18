@@ -56,10 +56,14 @@ pk_events_group <- function(x, window = 30) {
   seconds <- as.numeric(x$time[det])
   # by survey, site and taxon, then time: a gap is between two detections of one taxon at one
   # site, whatever else was seen between them
-  o <- order(x$survey[det], x$site[det], x$taxon[det], seconds, method = "radix")
+  # the keys are ranks, so a name spelled two ways is one in the sort and in the group alike
+  survey <- text_rank(x$survey[det])
+  site <- text_rank(x$site[det])
+  taxon <- text_rank(x$taxon[det])
+  o <- order(survey, site, taxon, seconds, method = "radix")
   det <- det[o]
   seconds <- seconds[o]
-  group <- paste(x$survey[det], x$site[det], x$taxon[det], sep = "\002")
+  group <- paste(survey[o], site[o], taxon[o], sep = "\002")
   n <- length(det)
   first <- c(TRUE, group[-1L] != group[-n])
   gap <- c(NA_real_, diff(seconds)) / 60

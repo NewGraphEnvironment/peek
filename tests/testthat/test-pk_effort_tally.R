@@ -175,3 +175,31 @@ test_that("the table is checked first, and `by` is one of the three", {
   expect_error(pk_effort_tally(rec(), by = "month"), "by")
   expect_error(pk_effort_tally(rec(), by = c("day", "week")), "by")
 })
+
+test_that("text of unknown encoding, as read.csv() gives it, is tallied as given, in any locale", {
+  survey <- unmarked("\u00c9t\u00e9")
+  # the survey beyond ASCII comes first, where a radix sort checks it
+  x <- rbind(
+    out_from("2024-06-03 00:00:00", "2024-06-04 00:00:00", survey = survey),
+    out_from("2024-06-03 00:00:00", "2024-06-04 00:00:00", survey = "zz"),
+    out_from("2024-06-03 00:00:00", "2024-06-04 00:00:00", survey = "s")
+  )
+  check <- function() {
+    for (by in c("visit", "day", "week")) {
+      got <- pk_effort_tally(x, by = by)
+      expect_identical(bytes_of(got$survey), bytes_of(c("s", "zz", survey)))
+      expect_identical(got$days, rep(1, 3))
+    }
+  }
+  in_both_locales(check)
+})
+
+test_that("one name spelled in Latin-1 and in UTF-8 is one site, whichever it is spelled first", {
+  latin1 <- "Rivi\xe8re"
+  Encoding(latin1) <- "latin1"
+  utf8 <- "Rivi\u00e8re"
+  start <- utc(c("2024-06-05 00:00:00", "2024-06-07 00:00:00", "2024-06-03 00:00:00"))
+  x <- rec(site = c(latin1, utf8, latin1), visit = c("v2", "v3", "v1"), start = start, end = start + 86400,
+           effort = 1)
+  in_both_locales(function() expect_identical(pk_effort_tally(x)$visit, c("v1", "v2", "v3")))
+})
