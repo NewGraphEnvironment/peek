@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #127, #134 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #127, #134, #142 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -210,6 +210,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   occupancy 0.5 was set to what 1,000 surveys a kind read, and 10,000 read the same. Read its
   margins as about a third of the full run's, and name the cells near their line before the run;
   the samples script stops where its answer is not the package's. (#109, 2026-12-02)
+- **A coverage of a truth the fit does not estimate is not a measure of its intervals.** #139's
+  simulation put the place-level slope at 0.8; the fit that left the place out covered it in 55% of
+  surveys, but its slope averaged 0.60, and its standard error, at 0.81 of the spread, alone would
+  have covered about 89%. Report the average against the truth and the standard error against the
+  spread before a coverage, wherever the fit and the truth may be on different scales. (#142,
+  2026-12-18)
 
 ## Tests and guards
 
