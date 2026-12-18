@@ -101,14 +101,14 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Edit #139's body: add the text in `findings.md`, "#139's body, as drafted", after its third
   option, keeping the three options it has
 - [x] Step 8 on this branch, never the default branch
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #142` outside any
   code span
 
 ## Validation
 
-- [ ] Tests pass (no code changes: `planning/backlog.md` only)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] Tests pass (no code changes: `planning/backlog.md` only)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
