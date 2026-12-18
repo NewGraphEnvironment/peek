@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.4.1
 
 - The steps after the read take names beyond ASCII of unknown encoding,
   as [`read.csv()`](https://rdrr.io/r/utils/read.table.html) returns
