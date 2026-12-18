@@ -12,6 +12,8 @@ issue, with the owner's words as its comment, and the next sweep reads them.
 
 Sweep: 1 moves, 1 batches, 0 closures, 32/32 placed
 
+**At the go (2026-12-18 UTC):** move 12 merged in pull request #138 (v0.4.1) while this plan was parked, closing #118 and #129; both go to `## Closed and transferred`. #135's two failures were measured again on `main` at `711c941` and stand; #135's body gained a section after the park (the same split in the shared unit key, `history_short()` and the place key, and a Latin-1 session's `text_order()`), every file of it already in batch 19's Touches, so the batch text names it. #137 and #139, filed since the report, are left for the next pass. Move 15's umbrella is #140.
+
 ## Decided at the gate
 
 Explored and drafted on 2026-12-17 in a session a coordinator dispatched, with no plan gate in its
@@ -102,17 +104,17 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Write the pass
 
-- [ ] The sweep's step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
+- [x] The sweep's step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
   `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set
   must not stand), and refuse when that section is missing or empty
-- [ ] The sweep's step 5 (re-list against the frozen set, apply each `GO-CLOSED`, leave each
+- [x] The sweep's step 5 (re-list against the frozen set, apply each `GO-CLOSED`, leave each
   `GO-NEW`; write `planning/backlog.md` from `findings.md`, "The pass's text, as drafted"; the
   coverage check with `SWEEP_ISSUE=134`), then step 6 (umbrella body to
   `$GD/umbrella_15.md`, `UMBRELLAS=1`, the public scan)
-- [ ] Step 7: file the umbrella (replace the stand-in `#9015` in the Moves row, the Order row and
+- [x] Step 7: file the umbrella (replace the stand-in `#9015` in the Moves row, the Order row and
   batch 19's carry line with its number), run the tick check on a copy, the lanes and the model
   check; there is no closure to comment
-- [ ] Step 8 on this branch, never the default branch
+- [x] Step 8 on this branch, never the default branch
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #134` outside any
   code span

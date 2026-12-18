@@ -9,6 +9,16 @@
   single), no closure, the draft's lanes and coverage checked
 - Next: parked 2026-12-17; paste the block under ### Resume into a fresh session
 
+## Phase 1, 2026-12-18 (UTC)
+- Resumed; merged `origin/main` (move 12 merged in PR #138, v0.4.1, closing #118 and #129)
+- Re-measured #135's two failures on the merged tree: both stand
+- Steps 0, 5 to 8: frozen set rewritten from findings.md; GO-CLOSED #118, #129 (to Closed and
+  transferred); GO-NEW #137, #139 (left for the next pass); pass written to `planning/backlog.md`
+  with the draft's text, updated for move 12's merge and #135's added section; COVERAGE all 32
+  placed; SCAN clean; umbrella #140 filed; TICK clean; lanes as reported; MODEL clean; PR #128
+  still open, so move 13 stays waiting
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
+
 ### Resume
 
 ```
