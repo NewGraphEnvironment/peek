@@ -19,6 +19,16 @@
   still open, so move 13 stays waiting
 - Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
 
+## Code check, 2026-12-18 (UTC)
+- Round 1: a home path in the resume block (reworded); move 13 shares four of batch 19's files,
+  not three (fixed in `planning/backlog.md` and #140)
+- Round 2: clean
+- Round 3: round 1's fix counted R files only beside a list of every kind; the counts cut, in the
+  file and #140 (inside a fix, so the loop ends on an enumeration)
+- Enumeration: 24 count and quantifier claims of the live text, each held to its source
+  (`review-enumeration.md`); verdict written by the skill's block
+- Next: `/planning-archive`, `/gh-pr-push`
+
 ### Resume
 
 ```
