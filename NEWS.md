@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.4.1
 
 * The steps after the read take names beyond ASCII of unknown encoding, as `read.csv()` returns
   them: a history whose first site is "Rivière", or an event grouping or effort tally whose first
