@@ -105,7 +105,7 @@ moves, and #9 points here.
 | - [x] 9 | #94 | 11: the references from the group library (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/112 | B | 7, 8 | sonnet |
 | - [x] 10 | #103 | 13: before the flip (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/111 | B | 8 | opus |
 | - [x] 11 | #109 | 14, 15: removal's statistic that keeps sites apart; multi-scale above 0.5 (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/120 | A | 9 | opus |
-| - [ ] 12 | #129 | 16: text keys before a radix sort (1 issue) | open: start here | A | — | sonnet |
+| - [x] 12 | #129 | 16: text keys before a radix sort (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/138 | A | — | sonnet |
 | - [ ] 13 | #130 | 17: a history's calendar (3 issues) | **waiting** on PR #128 | A | 12 | opus |
 | - [ ] 14 | #131 | 18: the species by units matrix (1 issue) | open | A | 13 | opus |
 
@@ -298,7 +298,7 @@ before the samples run, and the rule changes only as that rule reads it.
 
 ### 16. Text keys before a radix sort
 
-- [ ] Carried by move 12, #129
+- [x] Carried by move 12, #129 (merged in https://github.com/NewGraphEnvironment/peek/pull/138)
 
 **Touches:** `R/pk_history_build.R`, `R/pk_events_group.R`, `R/pk_effort_tally.R`, `tests/testthat/test-pk_history_build.R`, `tests/testthat/test-pk_events_group.R`, `tests/testthat/test-pk_effort_tally.R`, `data-raw/recovery_mutate.R`, `NEWS.md`
 
