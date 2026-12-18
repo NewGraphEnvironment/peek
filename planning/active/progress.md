@@ -22,13 +22,13 @@
 ### Resume
 
 ```
-Continue peek#134 from its parked PWF baseline. Repo ~/Projects/repo/peek, branch `134-backlog-sweep-2026-12-17`,
+Continue peek#134 from its parked PWF baseline. Repo: this repository's checkout, branch `134-backlog-sweep-2026-12-17`,
 parked 2026-12-17 by `/planning-init peek#134 park review`, branched from origin/main at 71545b9.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/peek && git fetch -q origin
+cd <this repository's checkout> && git fetch -q origin
 git worktree list | grep -F '[134-backlog-sweep-2026-12-17]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
-git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../peek-134 134-backlog-sweep-2026-12-17 and cd there
+git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add <a new worktree path> 134-backlog-sweep-2026-12-17 and cd there
 git checkout 134-backlog-sweep-2026-12-17   # fails: the branch is not on origin
 git pull --ff-only   # fails: this machine has commits origin lacks; resume where they were made
 git diff --name-only 71545b9b804461a41fe57d6990fdf963ab4b2bfa origin/main -- planning/backlog.md planning/active/findings.md R/records-columns.R R/pk_records_check.R R/pk_history_build.R   # plan files that moved on main since the park
