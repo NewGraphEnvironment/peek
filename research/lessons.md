@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #127 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #127, #134 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -470,3 +470,8 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   by the owner between the backlog pass's park and its build, and the batch, its umbrella and
   the plan still said what the old body proposed until review found it. Re-read each member's
   body at the build, before an umbrella is filed. (#127, 2026-12-17)
+- **A count of shared files says what it counts.** The backlog pass's batch text said move 13
+  "edits three of the same files" from a Touches list one file shorter; fixed to four, it still
+  counted R files beside a list of tests, the mutation table and NEWS too. A prose count of an
+  overlap is cut in favour of what `backlog_moves.sh lanes` prints, or names its kind.
+  (#134, 2026-12-18)
