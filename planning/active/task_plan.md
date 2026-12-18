@@ -89,18 +89,18 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Write the pass
 
-- [ ] The sweep's step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
+- [x] The sweep's step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
   `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set
   must not stand), and refuse when that section is missing or empty
-- [ ] The sweep's step 5: re-list against the frozen set, apply each `GO-CLOSED`, leave each
+- [x] The sweep's step 5: re-list against the frozen set, apply each `GO-CLOSED`, leave each
   `GO-NEW`; write `planning/backlog.md` from `findings.md`, "The pass's text, as drafted",
   re-reading each sentence about a pull request or move 15 against its state that day; the
   coverage check with `SWEEP_ISSUE=142`. Then step 6 with `UMBRELLAS=0`, and the public scan
-- [ ] Step 7: no umbrella to file and no closure to comment; run the tick check on a copy, the
+- [x] Step 7: no umbrella to file and no closure to comment; run the tick check on a copy, the
   lanes and the model check
-- [ ] Edit #139's body: add the text in `findings.md`, "#139's body, as drafted", after its third
+- [x] Edit #139's body: add the text in `findings.md`, "#139's body, as drafted", after its third
   option, keeping the three options it has
-- [ ] Step 8 on this branch, never the default branch
+- [x] Step 8 on this branch, never the default branch
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #142` outside any
   code span
