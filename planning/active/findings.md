@@ -113,7 +113,8 @@ cat("empirical sd of estimates: plain", round(sd(r[,1]),3), " random", round(sd(
 
 Corrected at code-check round 1: the plain fit's 55% coverage of 0.8 came mostly from its slope
 averaging 0.60, not from narrow intervals alone (with its standard error at 0.81 of the spread and no
-shift, coverage would be about 89%), so the text states the averages and the standard error instead.
+shift, coverage would be about 89%), so the text states the averages and the standard error instead. Corrected at round 3: the cost
+paragraph gives a term's cost as a floor, and a helper's as none only when listed in `records_steps`.
 
 Added after the issue's third option. Nothing else in the body changes.
 
@@ -130,9 +131,7 @@ Added after the issue's third option. Nothing else in the body changes.
 Of the packages option 1 names, `research/dependencies.md` records ubms as not taken, since it
 needs Stan.
 
-What each costs: a term or a coded refusal in `pk_fit_occupancy()` costs occupancy's logged
-recovery run, and a term a recovery design of its own; a change to the refusal of `|` in
-`R/utils.R` costs every model's run; a helper in a file of its own, or help text alone, costs none.
+What each costs: a term or a coded refusal in `pk_fit_occupancy()` costs at least occupancy's logged recovery run, and a term a recovery design of its own, and every model's run if a step the models share must change for it, which was not measured; a change to the refusal of `|` in `R/utils.R` costs every model's run; a helper in a file of its own listed in `records_steps` (`R/records-columns.R`), or help text alone, costs none.
 ````
 
 ## The pass's text, as drafted
@@ -156,8 +155,8 @@ standard error about a fifth under the spread of its estimates, and 0.74 with th
 intercept, whose 95% interval covered 0.8 in 95% of fits; the second fits were
 `unmarked::occu()`'s own, `(1 | place)` in its formula, so the package peek already wraps is an
 option that #139's body did not list · both are singles: #139's gate is whether the term is fitted
-in peek, handed on or refused, and fitting or refusing it in `pk_fit_occupancy()` costs a logged
-run that no open move pays for, and #137 is prose · move 15 is planned and parked on
+in peek, handed on or refused, and fitting or refusing it in `pk_fit_occupancy()` costs at least
+occupancy's logged run, which no open move pays for, and #137 is prose · move 15 is planned and parked on
 its branch (#140) · pull requests #128 and #136 are open and each conflicts with `main`, #128 in
 `NEWS.md` and `research/lessons.md`, #136 in `research/lessons.md` · unmarked 1.5.2 is still CRAN's
 latest (#51) · `research_check.sh` flagged `research/recovery.md` (24,071 words, #65),
@@ -170,5 +169,5 @@ which pull request #136 revises): no new issue · no closure proposed · this pa
 
 ````markdown
 - #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; after pull request #136, which edits the same three files and rewrites the paragraph around its claim in `research/dependencies.md`, so each is read again on `main` first (model: sonnet).
-- #139: a survey that visits the same place in several years, fitted with covariates; its gate is the owner's: a random intercept through `unmarked::occu()`, which peek already wraps, one through another package, a helper that hands the history to spOccupancy, or the limit documented and refused. A term or a coded refusal in `pk_fit_occupancy()` costs occupancy's logged run, and a term also a recovery design of its own; a change to the refusal of `|` in `R/utils.R` costs every model's; a helper in a file of its own, or help text alone, costs none. If it is built in the fit, plan it beside #107 and #38 where those are also a yes, since each edits the same fit; a helper comes after move 13, which settles what a history's column is (model: fable then opus).
+- #139: a survey that visits the same place in several years, fitted with covariates; its gate is the owner's: a random intercept through `unmarked::occu()`, which peek already wraps, one through another package, a helper that hands the history to spOccupancy, or the limit documented and refused. A term or a coded refusal in `pk_fit_occupancy()` costs at least occupancy's logged run, and a term also a recovery design of its own, and every model's run if a step the models share must change for it, which was not measured; a change to the refusal of `|` in `R/utils.R` costs every model's; a helper in a file of its own listed in `records_steps` (`R/records-columns.R`), or help text alone, costs none. If it is built in the fit, plan it beside #107 and #38 where those are also a yes, since each edits the same fit; a helper comes after move 13, which settles what a history's column is (model: fable then opus).
 ````
