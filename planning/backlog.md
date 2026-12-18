@@ -104,8 +104,9 @@ any), and of every placed issue changed since the last pass · probed against `o
 branch too, which edits the same three files and corrects none of them, so #137 follows it ·
 #139's premise holds: `check_terms()` (`R/utils.R`) refuses a `|` in either formula, and on 40
 simulated surveys of 59 places over six years (a place standard deviation of 1.2 on the logit
-scale, a true slope of 0.8) the 95% interval for a place covariate's slope covered the truth in
-55% of fits with the place left out and in 95% with it as a random intercept; the second fits were
+scale, a true slope of 0.8 for a place covariate) the slope averaged 0.60 with the place left out, its
+standard error about a fifth under the spread of its estimates, and 0.74 with the place as a random
+intercept, whose 95% interval covered 0.8 in 95% of fits; the second fits were
 `unmarked::occu()`'s own, `(1 | place)` in its formula, so the package peek already wraps is an
 option that #139's body did not list · both are singles: #139's gate is whether the term is fitted
 in peek, handed on or refused, and fitting or refusing it in `pk_fit_occupancy()` costs a logged
@@ -452,7 +453,7 @@ check's message (the first, as `unique()` keeps it, unless the owner says otherw
 - #121: the cameras' offset from UTC in `pk_records_wi()`, and `pk_history_times()` stopping without it; built, in pull request #128, open. Move 13 waits on it.
 - #126: keep the detections `pk_records_wi()` drops, with the reason, beside its checks; after pull request #128, which edits the same reader, and its own pull request (model: opus).
 - #132: consolidate `research/lessons.md`, which every branch writes at its archive; after the open pull requests that add to it (#128, #136), and with any lesson a merged branch adds since merged in (model: sonnet).
-- #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; after pull request #136, which edits the same three files and rewrites the paragraph around the third claim, so each is read again on `main` first (model: sonnet).
+- #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; after pull request #136, which edits the same three files and rewrites the paragraph around its claim in `research/dependencies.md`, so each is read again on `main` first (model: sonnet).
 - #139: a survey that visits the same place in several years, fitted with covariates; its gate is the owner's: a random intercept through `unmarked::occu()`, which peek already wraps, one through another package, a helper that hands the history to spOccupancy, or the limit documented and refused. A term or a coded refusal in `pk_fit_occupancy()` costs occupancy's logged run, and a term also a recovery design of its own; a change to the refusal of `|` in `R/utils.R` costs every model's; a helper in a file of its own, or help text alone, costs none. If it is built in the fit, plan it beside #107 and #38 where those are also a yes, since each edits the same fit; a helper comes after move 13, which settles what a history's column is (model: fable then opus).
 
 ## Closed and transferred

@@ -111,15 +111,18 @@ cat("empirical sd of estimates: plain", round(sd(r[,1]),3), " random", round(sd(
 
 ## #139's body, as drafted
 
+Corrected at code-check round 1: the plain fit's 55% coverage of 0.8 came mostly from its slope
+averaging 0.60, not from narrow intervals alone (with its standard error at 0.81 of the spread and no
+shift, coverage would be about 89%), so the text states the averages and the standard error instead.
+
 Added after the issue's third option. Nothing else in the body changes.
 
 ````markdown
 4. The same random intercept through `unmarked::occu()`, which `pk_fit_occupancy()` already wraps
    and which takes `(1 | place)` in its formulas, so no new dependency. On 40 simulated surveys of
    59 places over six years (eight visits, detection 0.4, a place standard deviation of 1.2 on the
-   logit scale, a true slope of 0.8 for a covariate measured at the place, unmarked 1.5.2), the 95%
-   interval for that slope covered the truth in 55% of fits with the place left out and in 95% with
-   it in, and the slopes averaged 0.60 and 0.74. That is one setting and forty surveys, so it shows
+   logit scale, a true slope of 0.8 for a covariate measured at the place, unmarked 1.5.2), the slope averaged 0.60 with the place left out, its standard error about a fifth under the spread
+   of its estimates, and 0.74 with it in, whose 95% interval covered 0.8 in 95% of fits. That is one setting and forty surveys, so it shows
    the direction and is no coverage to quote. Not measured: whether peek's own steps hold for such
    a fit (the search on an orthogonal form, the boundary check, the goodness-of-fit bootstrap,
    `predict()`).
@@ -148,8 +151,9 @@ any), and of every placed issue changed since the last pass · probed against `o
 branch too, which edits the same three files and corrects none of them, so #137 follows it ·
 #139's premise holds: `check_terms()` (`R/utils.R`) refuses a `|` in either formula, and on 40
 simulated surveys of 59 places over six years (a place standard deviation of 1.2 on the logit
-scale, a true slope of 0.8) the 95% interval for a place covariate's slope covered the truth in
-55% of fits with the place left out and in 95% with it as a random intercept; the second fits were
+scale, a true slope of 0.8 for a place covariate) the slope averaged 0.60 with the place left out, its
+standard error about a fifth under the spread of its estimates, and 0.74 with the place as a random
+intercept, whose 95% interval covered 0.8 in 95% of fits; the second fits were
 `unmarked::occu()`'s own, `(1 | place)` in its formula, so the package peek already wraps is an
 option that #139's body did not list · both are singles: #139's gate is whether the term is fitted
 in peek, handed on or refused, and fitting or refusing it in `pk_fit_occupancy()` costs a logged
@@ -165,6 +169,6 @@ which pull request #136 revises): no new issue · no closure proposed · this pa
 ### The two `## Singles` bullets, at the end of that list
 
 ````markdown
-- #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; after pull request #136, which edits the same three files and rewrites the paragraph around the third claim, so each is read again on `main` first (model: sonnet).
+- #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; after pull request #136, which edits the same three files and rewrites the paragraph around its claim in `research/dependencies.md`, so each is read again on `main` first (model: sonnet).
 - #139: a survey that visits the same place in several years, fitted with covariates; its gate is the owner's: a random intercept through `unmarked::occu()`, which peek already wraps, one through another package, a helper that hands the history to spOccupancy, or the limit documented and refused. A term or a coded refusal in `pk_fit_occupancy()` costs occupancy's logged run, and a term also a recovery design of its own; a change to the refusal of `|` in `R/utils.R` costs every model's; a helper in a file of its own, or help text alone, costs none. If it is built in the fit, plan it beside #107 and #38 where those are also a yes, since each edits the same fit; a helper comes after move 13, which settles what a history's column is (model: fable then opus).
 ````
