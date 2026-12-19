@@ -352,6 +352,9 @@ test_that("a Latin-1 session reads text of unknown encoding as Latin-1, so a nam
     expect_identical(text_order(c(other, utf8, raw_a), ...), c(2L, 3L, 1L))
   }
   check(native_latin1 = TRUE)
+  # nothing to sort is nothing, in a Latin-1 session too (times_positions() sorts an empty set)
+  expect_identical(text_order(character(0), native_latin1 = TRUE), integer(0))
+  expect_identical(text_order(c("b", "a"), native_latin1 = TRUE), c(2L, 1L))
   old <- Sys.getlocale("LC_CTYPE")
   on.exit(Sys.setlocale("LC_CTYPE", old), add = TRUE)
   skip_if(identical(Sys.setlocale("LC_CTYPE", "en_US.ISO8859-1"), ""), "no Latin-1 locale here")

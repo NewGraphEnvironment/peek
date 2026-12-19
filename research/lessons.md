@@ -341,7 +341,9 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   locale where it fails.** `as.numeric()` on a Latin-1 label stops only in a UTF-8 locale, so
   `in_both_locales()` would make its C pass vacuous; the Latin-1 session is reached in-process with
   `Sys.setlocale("LC_CTYPE", "en_US.ISO8859-1")` and skipped where it is absent, and the mutation
-  row that flips its flag is noticed only there. (#140, 2026-12-19)
+  row that flips its flag is noticed only there. Run the whole suite in that locale too: `Encoding<-`
+  refuses a zero-length value, so a branch taken on its flag failed on every empty sort, which only a
+  Latin-1 session reaches. (#140, 2026-12-19)
 
 ## Articles, write-ups and their review
 

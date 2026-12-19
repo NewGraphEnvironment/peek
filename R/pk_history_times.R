@@ -292,7 +292,8 @@ anchor_average <- function(dat, anchor, mean_anchor = apply(anchor, 2, circular_
 text_order <- function(v, native_latin1 = l10n_info()[["Latin-1"]]) {
   k <- as.character(v)
   beyond <- !is.na(k) & grepl("[^\001-\177]", k, useBytes = TRUE)
-  if (native_latin1) Encoding(k)[beyond & Encoding(k) == "unknown"] <- "latin1"
+  # Encoding<- takes no zero-length value, and the sorts of an empty set are everywhere
+  if (native_latin1 && any(beyond)) Encoding(k)[beyond & Encoding(k) == "unknown"] <- "latin1"
   l <- !is.na(k) & Encoding(k) == "latin1"
   if (any(l)) k[l] <- enc2utf8(k[l])
   u <- !is.na(k) & grepl("[^\001-\177]", k, useBytes = TRUE)

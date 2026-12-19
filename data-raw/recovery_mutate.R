@@ -6999,6 +6999,12 @@ mutations <- list(
     tests = "pk_history_times"
   ),
   list(
+    id = "text-order-latin1-empty", what = "a Latin-1 session's text order set on an empty vector, which `Encoding<-` refuses",
+    file = "R/pk_history_times.R",
+    edits = list(c("if (native_latin1 && any(beyond)) Encoding", "if (native_latin1) Encoding")),
+    tests = "pk_history_times"
+  ),
+  list(
     id = "text-order-flag-default-false", what = "a session's own Latin-1 not read: noticed only where `en_US.ISO8859-1` is installed",
     file = "R/pk_history_times.R",
     edits = list(c(
