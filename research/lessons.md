@@ -327,6 +327,21 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   under `Sys.setlocale("LC_CTYPE", "C")` too. The older steps after the read are #118. (#55, 2026-12-01)
 - **A site code a CSV reader takes as a number becomes "1e+05" under `as.character()`:** format
   it with `scientific = FALSE`, or it names no site in the table. (#55, 2026-12-01)
+- **Key by place, not by pasted text.** `paste()` holds a name's Latin-1 and UTF-8 spellings apart
+  in a C locale, where `match()` holds them as one name in every locale, so a key built by pasting
+  split a site into two with no error: an `NA` where the taxon was detected, a site twice on each
+  day. A key over several columns is the `match()` of each column's codes, pasted as numbers
+  (`records_key()`), never of the text. (#140, 2026-12-19)
+- **A name written into a message or a returned name is the first row's own text, with
+  `enc2utf8()` on the strings declared Latin-1 only.** `paste()` of Latin-1 text in a C locale
+  writes the escape `<e8>`, and `enc2utf8()` of text of unknown encoding does the same, so
+  neither alone gives the characters (`records_text()`). Compare the bytes of a name
+  (`charToRaw()`), not a message's regexp, which cannot see an escape. (#140, 2026-12-19)
+- **A test of a locale-dependent fix reaches the fix through the argument that reaches it, in the
+  locale where it fails.** `as.numeric()` on a Latin-1 label stops only in a UTF-8 locale, so
+  `in_both_locales()` would make its C pass vacuous; the Latin-1 session is reached in-process with
+  `Sys.setlocale("LC_CTYPE", "en_US.ISO8859-1")` and skipped where it is absent, and the mutation
+  row that flips its flag is noticed only there. (#140, 2026-12-19)
 
 ## Articles, write-ups and their review
 

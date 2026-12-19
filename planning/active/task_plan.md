@@ -133,7 +133,7 @@ Each test names what it compares: the test of a name's characters compares bytes
 
 ## Phase 4: Mutation rows and the write-up
 
-- [ ] `data-raw/recovery_mutate.R`, re-anchor first: the rows whose exact source the keys rewrite
+- [x] `data-raw/recovery_mutate.R`, re-anchor first: the rows whose exact source the keys rewrite
       stop the script (a source not found exactly once), so each is re-read and re-anchored or
       retired: `history-row-key` (the `key()` paste, meaningless once keys are numbers),
       `effort-surveys-merged`, `history-replicate-start`, and, depending on how the edit is laid
@@ -145,16 +145,16 @@ Each test names what it compares: the test of a name's characters compares bytes
       `text-order-latin1-branch-removed` (noticed by the flag test, which needs no locale),
       `text-order-flag-default-false` (noticed only where `en_US.ISO8859-1` exists: named in the
       row's `what`); a fix that has no way to be planted is named here and why
-- [ ] `Rscript data-raw/recovery_mutate.R` first with no id, to see the stale rows stop it, then with
+- [x] `Rscript data-raw/recovery_mutate.R` first with no id, to see the stale rows stop it, then with
       the ids (from a committed tree, with no run in flight), each noticed; the log to
       `data-raw/logs/recovery_run/<yyyymmdd>_i140_recovery_mutate_latin1.txt`
-- [ ] `NEWS.md`: a development heading with one bullet (a Latin-1 label builds; a name in two
+- [x] `NEWS.md`: a development heading with one bullet (a Latin-1 label builds; a name in two
       spellings is one name in a C locale; a Latin-1 session reads text of unknown encoding as
       Latin-1), derived from the measured outputs, not from the issue
-- [ ] `research/lessons.md`: the lessons (a key by place; a label from a row; a locale-reaching
+- [x] `research/lessons.md`: the lessons (a key by place; a label from a row; a locale-reaching
       test), under the topic they fit, each ending `(#140, <date>)`; grep `research/` for a
       sentence this changes (`records.md`, `recovery.md`)
-- [ ] `devtools::document()` if a message or an `@section` changed; `pkgdown::check_pkgdown()`
+- [x] `devtools::document()` if a message or an `@section` changed; `pkgdown::check_pkgdown()`
 
 ## Owed at the end (reported, done after merge)
 

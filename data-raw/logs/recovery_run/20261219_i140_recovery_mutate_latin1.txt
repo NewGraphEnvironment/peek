@@ -1,0 +1,205 @@
+recovery_mutate
+started 2026-12-19T18:09:46Z 
+commit ac987772d0b4f50c4287568595947ae86b53b093 
+ 25 mutations
+ 4 workers side by side, of 16 cores
+
+no mutation: 101 tests, 0 failed, 0 errors, 0 skipped  (2026-12-19T18:09:50Z)
+
+done 1 of 25: records-text-escaped NOTICED, 10 failed, 0 errors of 60  (2026-12-19T18:09:54Z, 4 s)
+done 2 of 25: records-label-unknown-converted NOTICED, 3 failed, 0 errors of 60  (2026-12-19T18:09:54Z, 4 s)
+done 3 of 25: rank-latin1-bytes NOTICED, 7 failed, 0 errors of 50  (2026-12-19T18:09:54Z, 4 s)
+done 4 of 25: history-replicate-start NOTICED, 2 failed, 0 errors of 27  (2026-12-19T18:09:54Z, 4 s)
+done 5 of 25: history-row-visit-label NOTICED, 1 failed, 0 errors of 27  (2026-12-19T18:09:58Z, 4 s)
+done 6 of 25: history-row-key NOTICED, 2 failed, 0 errors of 27  (2026-12-19T18:09:58Z, 4 s)
+done 7 of 25: history-pair-plain NOTICED, 0 failed, 2 errors of 27  (2026-12-19T18:09:58Z, 4 s)
+done 8 of 25: history-key-pasted NOTICED, 4 failed, 0 errors of 27  (2026-12-19T18:09:58Z, 4 s)
+done 9 of 25: records-key-pasted NOTICED, 8 failed, 0 errors of 51  (2026-12-19T18:10:00Z, 2 s)
+done 10 of 25: history-rownames-escaped NOTICED, 1 failed, 0 errors of 27  (2026-12-19T18:10:02Z, 4 s)
+done 11 of 25: history-short-key-pasted NOTICED, 1 failed, 0 errors of 27  (2026-12-19T18:10:02Z, 4 s)
+done 12 of 25: history-order-as-numeric NOTICED, 0 failed, 1 errors of 27  (2026-12-19T18:10:02Z, 4 s)
+done 13 of 25: check-pair-pasted NOTICED, 1 failed, 0 errors of 10  (2026-12-19T18:10:02Z, 2 s)
+done 14 of 25: check-visit-pasted NOTICED, 1 failed, 0 errors of 10  (2026-12-19T18:10:04Z, 2 s)
+done 15 of 25: units-site-pasted NOTICED, 1 failed, 0 errors of 23  (2026-12-19T18:10:04Z, 2 s)
+done 16 of 25: units-value-pasted NOTICED, 1 failed, 0 errors of 23  (2026-12-19T18:10:04Z, 2 s)
+done 17 of 25: units-cut-site-pasted NOTICED, 2 failed, 0 errors of 23  (2026-12-19T18:10:04Z, 2 s)
+done 18 of 25: times-taxa-enc2utf8 NOTICED, 2 failed, 0 errors of 23  (2026-12-19T18:10:06Z, 2 s)
+done 19 of 25: times-event-text-keys NOTICED, 1 failed, 0 errors of 23  (2026-12-19T18:10:06Z, 2 s)
+done 20 of 25: times-where-pasted NOTICED, 1 failed, 0 errors of 23  (2026-12-19T18:10:06Z, 2 s)
+done 21 of 25: text-order-latin1-branch-removed NOTICED, 3 failed, 0 errors of 23  (2026-12-19T18:10:06Z, 2 s)
+done 22 of 25: text-order-flag-default-false NOTICED, 1 failed, 0 errors of 23  (2026-12-19T18:10:08Z, 2 s)
+done 23 of 25: effort-per-row NOTICED, 3 failed, 0 errors of 18  (2026-12-19T18:10:08Z, 2 s)
+done 24 of 25: effort-surveys-merged NOTICED, 12 failed, 0 errors of 18  (2026-12-19T18:10:08Z, 2 s)
+done 25 of 25: effort-day-key-pasted NOTICED, 5 failed, 0 errors of 18  (2026-12-19T18:10:08Z, 2 s)
+
+effort-per-row         NOTICED   one row of effort per detection, not per unit
+   tests: pk_effort_tally; 3 failed, 0 errors of 18  (2026-12-19T18:10:08Z, 2 s)
+      red: test-pk_effort_tally.R: by visit there is one row per survey unit, however many detections it holds
+effort-surveys-merged  NOTICED   two surveys' effort at a site of one name merged
+   tests: pk_effort_tally; 12 failed, 0 errors of 18  (2026-12-19T18:10:08Z, 2 s)
+      red: test-pk_effort_tally.R: a period with no unit out has no row, and sites and surveys are kept apart
+      red: test-pk_effort_tally.R: text of unknown encoding, as read.csv() gives it, is tallied as given, in any locale
+history-replicate-start NOTICED   replicates ordered by when they began, not by their label
+   tests: pk_history_build; 2 failed, 0 errors of 27  (2026-12-19T18:09:54Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+      red: test-pk_history_build.R: with count = TRUE, a cell sums the catches of its units, is 0 where none was caught and NA where unknown
+history-row-visit-label NOTICED   a site's visits ordered by their names, not by when they were made
+   tests: pk_history_build; 1 failed, 0 errors of 27  (2026-12-19T18:09:58Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+history-row-key        NOTICED   rows keyed by their printed name, so two can join
+   tests: pk_history_build; 2 failed, 0 errors of 27  (2026-12-19T18:09:58Z, 4 s)
+      red: test-pk_history_build.R: columns are in time order, then in the order of their labels, whatever the row order
+times-taxa-enc2utf8    NOTICED   the table's taxa read through enc2utf8(), which writes text beyond ASCII as escapes in a C locale
+   tests: pk_history_times; 2 failed, 0 errors of 23  (2026-12-19T18:10:06Z, 2 s)
+      red: test-pk_history_times.R: text of unknown encoding, as read.csv() gives it, is read as given, in any locale
+history-pair-plain     NOTICED   the rows of a history by replicate sorted by the site as given
+   tests: pk_history_build; 0 failed, 2 errors of 27  (2026-12-19T18:09:58Z, 4 s)
+      red: test-pk_history_build.R: text of unknown encoding, as read.csv() gives it, is sorted as given, in any locale
+      red: test-pk_history_build.R: a site of unknown encoding names a replicate history's row as it was read, in any locale
+rank-latin1-bytes      NOTICED   a Latin-1 spelling ranked by its own bytes, so the first spelling in the table sets the order
+   tests: pk_history_times|pk_history_build; 7 failed, 0 errors of 50  (2026-12-19T18:09:54Z, 4 s)
+      red: test-pk_history_build.R: one name spelled in Latin-1 and in UTF-8 sorts in one place, whichever comes first
+      red: test-pk_history_times.R: text ranks hold one name spelled in Latin-1 and in UTF-8 as one, whichever comes first
+      red: test-pk_history_times.R: a Latin-1 session reads text of unknown encoding as Latin-1, so a name sorts as its characters
+times-event-text-keys  NOTICED   a detection with no event keyed by text an event can be named
+   tests: pk_history_times; 1 failed, 0 errors of 23  (2026-12-19T18:10:06Z, 2 s)
+      red: test-pk_history_times.R: a detection with no event is its own, whatever the events are called
+records-key-pasted     NOTICED   a unit's key pasted from its text, so a name in two spellings is two units in a C locale
+   tests: pk_records_check|pk_effort_tally|pk_history_units; 8 failed, 0 errors of 51  (2026-12-19T18:10:00Z, 2 s)
+      red: test-pk_history_units.R: one name spelled in Latin-1 and in UTF-8 gives one unit one name, in a C locale
+      red: test-pk_records_check.R: one unit spelled in Latin-1 and in UTF-8 is one unit, and a message names it by its characters
+records-text-escaped   NOTICED   a unit's name from Latin-1 text written as the escape its bytes paste to
+   tests: pk_records_check|pk_history_units|pk_history_build; 10 failed, 0 errors of 60  (2026-12-19T18:09:54Z, 4 s)
+      red: test-pk_history_build.R: one site spelled in Latin-1 and in UTF-8 is one row of a replicate history, in a C locale
+      red: test-pk_history_units.R: one name spelled in Latin-1 and in UTF-8 gives one unit one name, in a C locale
+      red: test-pk_records_check.R: one unit spelled in Latin-1 and in UTF-8 is one unit, and a message names it by its characters
+records-label-unknown-converted NOTICED   a unit's name from text of unknown encoding rewritten as escapes in a C locale
+   tests: pk_records_check|pk_history_units|pk_history_build; 3 failed, 0 errors of 60  (2026-12-19T18:09:54Z, 4 s)
+      red: test-pk_history_build.R: text of unknown encoding, as read.csv() gives it, is sorted as given, in any locale
+      red: test-pk_history_build.R: a site of unknown encoding names a replicate history's row as it was read, in any locale
+      red: test-pk_history_units.R: a site of unknown encoding names its unit as it was read, in any locale
+check-pair-pasted      NOTICED   a unit's taxon keyed by pasted text, so a taxon in two spellings is two
+   tests: pk_records_check; 1 failed, 0 errors of 10  (2026-12-19T18:10:02Z, 2 s)
+      red: test-pk_records_check.R: one unit spelled in Latin-1 and in UTF-8 is one unit, and a message names it by its characters
+check-visit-pasted     NOTICED   a visit keyed by pasted text, so a replicate on some rows and not others goes unseen
+   tests: pk_records_check; 1 failed, 0 errors of 10  (2026-12-19T18:10:04Z, 2 s)
+      red: test-pk_records_check.R: one unit spelled in Latin-1 and in UTF-8 is one unit, and a message names it by its characters
+history-key-pasted     NOTICED   a history's rows keyed by pasted text, so a site in two spellings is two rows
+   tests: pk_history_build; 4 failed, 0 errors of 27  (2026-12-19T18:09:58Z, 4 s)
+      red: test-pk_history_build.R: one site spelled in Latin-1 and in UTF-8 is one row of a replicate history, in a C locale
+history-rownames-escaped NOTICED   a visit's replicates named from Latin-1 text written as the escape its bytes paste to
+   tests: pk_history_build; 1 failed, 0 errors of 27  (2026-12-19T18:10:02Z, 4 s)
+      red: test-pk_history_build.R: one site spelled in Latin-1 and in UTF-8 is one row of a replicate history, in a C locale
+history-short-key-pasted NOTICED   the share of a visit a site was out keyed by pasted text, so a site in two spellings is two
+   tests: pk_history_build; 1 failed, 0 errors of 27  (2026-12-19T18:10:02Z, 4 s)
+      red: test-pk_history_build.R: one site spelled two ways is one site to the share of a visit that a cut-off keeps, in a C locale
+history-order-as-numeric NOTICED   a label read as a number whatever bytes it holds, so Latin-1 text stops the order
+   tests: pk_history_build; 0 failed, 1 errors of 27  (2026-12-19T18:10:02Z, 4 s)
+      red: test-pk_history_build.R: a visit or replicate label in Latin-1 beyond ASCII builds, as the text it is
+effort-day-key-pasted  NOTICED   a day's effort keyed by pasted text, so a site in two spellings is two sites
+   tests: pk_effort_tally; 5 failed, 0 errors of 18  (2026-12-19T18:10:08Z, 2 s)
+      red: test-pk_effort_tally.R: one site spelled in Latin-1 and in UTF-8 is one site on each day and week, in a C locale
+units-site-pasted      NOTICED   a unit named from its row's own site, so a site in two spellings has two names
+   tests: pk_history_units; 1 failed, 0 errors of 23  (2026-12-19T18:10:04Z, 2 s)
+      red: test-pk_history_units.R: one name spelled in Latin-1 and in UTF-8 gives one unit one name, in a C locale
+units-value-pasted     NOTICED   a unit named from its row's own `by` value, so a value in two spellings has two names
+   tests: pk_history_units; 1 failed, 0 errors of 23  (2026-12-19T18:10:04Z, 2 s)
+      red: test-pk_history_units.R: one name spelled in Latin-1 and in UTF-8 gives one unit one name, in a C locale
+units-cut-site-pasted  NOTICED   a piece named from its row's own site, so a site in two spellings has two names
+   tests: pk_history_units; 2 failed, 0 errors of 23  (2026-12-19T18:10:04Z, 2 s)
+      red: test-pk_history_units.R: one name spelled in Latin-1 and in UTF-8 gives one unit one name, in a C locale
+times-where-pasted     NOTICED   a detection's place keyed by pasted text, so a site in two spellings splits an event
+   tests: pk_history_times; 1 failed, 0 errors of 23  (2026-12-19T18:10:06Z, 2 s)
+      red: test-pk_history_times.R: one site spelled in Latin-1 and in UTF-8 is one place to an event, in a C locale
+text-order-latin1-branch-removed NOTICED   a Latin-1 session's text of unknown encoding sorted as bytes, not as Latin-1
+   tests: pk_history_times; 3 failed, 0 errors of 23  (2026-12-19T18:10:06Z, 2 s)
+      red: test-pk_history_times.R: a Latin-1 session reads text of unknown encoding as Latin-1, so a name sorts as its characters
+text-order-flag-default-false NOTICED   a session's own Latin-1 not read: noticed only where `en_US.ISO8859-1` is installed
+   tests: pk_history_times; 1 failed, 0 errors of 23  (2026-12-19T18:10:08Z, 2 s)
+      red: test-pk_history_times.R: a Latin-1 session reads text of unknown encoding as Latin-1, so a name sorts as its characters
+
+25 of 25 mutations noticed
+
+20 of 101 tests turned red under at least one mutation; 81 under none:
+   test-pk_effort_tally.R: a table with no rows gives a tally with none
+   test-pk_effort_tally.R: a unit that began and ended at one instant is counted, and adds no days
+   test-pk_effort_tally.R: a unit that ends at midnight is not out on the day that begins there
+   test-pk_effort_tally.R: a unit that spans two weeks is one unit in each, its days split between them
+   test-pk_effort_tally.R: a week runs Monday to Sunday and is named by its Monday, across a new year
+   test-pk_effort_tally.R: by day a unit's time is split at each UTC midnight
+   test-pk_effort_tally.R: by visit keeps a unit with no dates, and its effort as the source gave it
+   test-pk_effort_tally.R: days and weeks are UTC days and weeks on a machine in any time zone
+   test-pk_effort_tally.R: effort by day needs dates, and says how many units have none
+   test-pk_effort_tally.R: one name spelled in Latin-1 and in UTF-8 is one site, whichever it is spelled first
+   test-pk_effort_tally.R: the days tallied are the time the units were out, whatever the split
+   test-pk_effort_tally.R: the table is checked first, and `by` is one of the three
+   test-pk_effort_tally.R: two units out together at one site add up
+   test-pk_effort_tally.R: two units that hand over at one instant count it once
+   test-pk_history_build.R: a detection is placed by its time, on any machine, and one at a unit's end stays in it
+   test-pk_history_build.R: a detection with no time is placed only where its unit holds one visit
+   test-pk_history_build.R: a history holds only 0, 1 and NA, and a table with no rows gives an empty one
+   test-pk_history_build.R: a history written out as records is built back cell for cell
+   test-pk_history_build.R: a taxon the table never names gives a warning and a history with no detection
+   test-pk_history_build.R: a unit says detected, not detected or unknown, and no unit says nothing
+   test-pk_history_build.R: a visit's replicates are read together: any detection, else any unknown, else none
+   test-pk_history_build.R: counts are refused where they cannot be read: another visit, replicates kept apart, a catch with no count
+   test-pk_history_build.R: min_share 0 builds the history as it was built before
+   test-pk_history_build.R: min_share is a share from 0 to 1, and only for visits of a number of days
+   test-pk_history_build.R: min_share leaves out a visit a site was out for less of than the share, detected or not
+   test-pk_history_build.R: rows are the sites in text order, whatever order the table is in
+   test-pk_history_build.R: the history built is the one the fit takes, and gives the same estimates
+   test-pk_history_build.R: visits of a number of days are cut from midnight UTC on the survey's first day
+   test-pk_history_build.R: what a history cannot be built from is refused, saying why
+   test-pk_history_build.R: with count = TRUE, a removal survey written out as records is built back catch for catch
+   test-pk_history_build.R: with the replicates kept apart, a cell is its own unit: detected, not detected, unknown or not run
+   test-pk_history_build.R: with the replicates kept apart, a survey written out as records is built back cell for cell
+   test-pk_history_build.R: with the replicates kept apart, the array is the one the multi-scale fit takes
+   test-pk_history_times.R: a day with no sunrise or no sunset has none, and one just inside has both
+   test-pk_history_times.R: a detection's day is its site's mean-solar date, not the UTC date
+   test-pk_history_times.R: a site with a detection needs one position, and a position must be one
+   test-pk_history_times.R: a time just before midnight stays below 2 pi, and the date line joins up
+   test-pk_history_times.R: an empty table, or one with no detection, gives an empty list
+   test-pk_history_times.R: an event with no timed detection is left out and counted as one
+   test-pk_history_times.R: anchored times map each day's sunrise and sunset onto their means
+   test-pk_history_times.R: choosing a taxon changes none of its times: the means are the survey's
+   test-pk_history_times.R: detections with no time, or on a day with no sunrise, are left out and counted
+   test-pk_history_times.R: mean solar time is the UTC instant moved by longitude, worked by hand
+   test-pk_history_times.R: one survey at a time, and the arguments are checked
+   test-pk_history_times.R: our sunrise is activity's coarser one, to within minutes
+   test-pk_history_times.R: rows that are not detections give no time
+   test-pk_history_times.R: sunrise and sunset are NOAA's, held to suntools' to 3 seconds
+   test-pk_history_times.R: taxa are chosen by name, and a name the table never gives warns
+   test-pk_history_times.R: the anchoring is activity's average anchoring, given the same anchors
+   test-pk_history_times.R: the times do not depend on the session's time zone
+   test-pk_history_times.R: with events, each event gives the time of its earliest detection
+   test-pk_history_units.R: `by` names each unit by its site and the column's value, and changes nothing else
+   test-pk_history_units.R: `by` reads a number as its digits, and a factor as its labels
+   test-pk_history_units.R: `by` refuses an absent column, a missing value, a unit with two values and two units with one name
+   test-pk_history_units.R: a deployment across one cut becomes two units, named by the day each period began
+   test-pk_history_units.R: a deployment across two cuts becomes three units, and its effort is shared by time
+   test-pk_history_units.R: a deployment no cut divides keeps its effort as it was, one of no length included
+   test-pk_history_units.R: a detection on a cut goes to the later unit, and one on the unit's end stays in its last
+   test-pk_history_units.R: a detection with no time is kept in a unit the cuts do not reach, and refused in one they do
+   test-pk_history_units.R: a made row never takes a detection's event
+   test-pk_history_units.R: a row that is not a detection reaches every unit a deployment is cut into
+   test-pk_history_units.R: a unit the cuts leave with no row is surveyed, not missing, and keeps what its deployment shared
+   test-pk_history_units.R: an empty table comes back empty, with the columns it would add
+   test-pk_history_units.R: an end at 23:59:59 the day before a cut makes no extra unit
+   test-pk_history_units.R: cuts keep the units of several surveys and sites apart, whatever the order of the rows
+   test-pk_history_units.R: cuts refuse a unit with no `start`
+   test-pk_history_units.R: cuts sort, and a deployment that starts on a cut is in the period that cut begins
+   test-pk_history_units.R: exactly one of `by` and `cuts`, and no column it would add
+   test-pk_history_units.R: rows spread over the pieces of deployments that begin in different periods each reach their own
+   test-pk_history_units.R: the cuts are refused unless each is a day of every year, given once
+   test-pk_history_units.R: the units go through the later steps, and a cut changes no day out
+   test-pk_history_units.R: two cameras at one place in one period are two visits of one unit
+   test-pk_records_check.R: a column of the wrong type is refused, and every one is named
+   test-pk_records_check.R: a sound table comes back typed, its columns first and in order
+   test-pk_records_check.R: a table with no rows is a table
+   test-pk_records_check.R: a tibble-like data frame comes back a plain data frame
+   test-pk_records_check.R: each defect alone is refused with its own sentence
+   test-pk_records_check.R: every problem is listed in one error
+   test-pk_records_check.R: the columns in research/records.md are the ones the check reads
+   test-pk_records_check.R: what is not a data frame, or lacks a column, is refused by name
+   test-pk_records_check.R: what the table allows is not refused
+finished 2026-12-19T18:10:09Z
