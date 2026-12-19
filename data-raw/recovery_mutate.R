@@ -6994,7 +6994,7 @@ mutations <- list(
     id = "text-order-latin1-branch-removed", what = "a Latin-1 session's text of unknown encoding sorted as bytes, not as Latin-1",
     file = "R/pk_history_times.R",
     edits = list(c(
-      "  if (native_latin1) Encoding(k)[beyond & Encoding(k) == \"unknown\"] <- \"latin1\"\n", ""
+      "  if (native_latin1 && any(beyond)) Encoding(k)[beyond & Encoding(k) == \"unknown\"] <- \"latin1\"\n", ""
     )),
     tests = "pk_history_times"
   ),
