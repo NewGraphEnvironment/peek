@@ -130,7 +130,7 @@ pk_history_times <- function(x, sites, taxon = NULL, time = "sun") {
   event <- if ("event" %in% names(d)) d$event else rep(NA, nrow(d))
   event_id <- match(event, unique(event))
   event_id[is.na(event)] <- -seq_len(sum(is.na(event)))
-  where <- paste(d$taxon, d$site, sep = "\002")
+  where <- paste(match(d$taxon, unique(d$taxon)), match(d$site, unique(d$site)))
   key <- paste(match(where, unique(where)), event_id)
   group <- match(key, unique(key))
   o <- order(group, as.numeric(d$time), na.last = TRUE, method = "radix")

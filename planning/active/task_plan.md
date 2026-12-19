@@ -107,29 +107,29 @@ Each test names what it compares: the test of a name's characters compares bytes
 
 ## Phase 3: One key by place, for every step
 
-- [ ] `R/records-columns.R`: `records_unit_key()` returns each row's unit as a number (the
+- [x] `R/records-columns.R`: `records_unit_key()` returns each row's unit as a number (the
       `match()` of the pasted integer codes of survey, site, visit, replicate); `records_unit_label()`
       takes the table, a row and a column set (`c("survey", "site", "visit")` for a visit, with no
       replicate; all four for a unit), writes them from that row's text with `enc2utf8()` on
       the strings marked Latin-1, and prints a missing replicate as `NA`, as now
-- [ ] `R/pk_records_check.R`: `unit`, `pair` (unit and taxon code) and `visit` keys by number; the
+- [x] `R/pk_records_check.R`: `unit`, `pair` (unit and taxon code) and `visit` keys by number; the
       `sub("\002[^\002]*$", ...)` that takes a taxon off a pair goes with the text key; the names
       `differ()` and `mixed` read off `tapply()` are digit strings, so each goes through
       `as.integer()` and then to its first row; every message that names a unit goes through the
       new label (`pk_records_check.R:109,133`); the example unit of a message is now the first
       in table order, not in `tapply()`'s sorted text, so a test that pins an example is read again
-- [ ] `R/pk_history_build.R`: `ui`, `key()` (the position of the site and of the visit in the sorted
+- [x] `R/pk_history_build.R`: `ui`, `key()` (the position of the site and of the visit in the sorted
       distinct values, `match()` of the pair) and `history_short()`'s key by number; the `rownames`
       of a visit's replicates written from the first spelling in UTF-8 (`:255`). The
       `paste(i, period)` at `:291` is two numbers and stays
-- [ ] `R/pk_effort_tally.R`: the day key by the survey's and site's `match()` codes and the day
-- [ ] `R/pk_history_units.R`: `units_label()` pastes each site's first spelling and each `value`'s
+- [x] `R/pk_effort_tally.R`: the day key by the survey's and site's `match()` codes and the day
+- [x] `R/pk_history_units.R`: `units_label()` pastes each site's first spelling and each `value`'s
       first spelling (`unique(v)[match(v, unique(v))]`, Latin-1-marked strings through `enc2utf8()`),
       and the `units_cut()` name (`:245`) does the same, so a name's two spellings return one `site`;
       the clash check keeps comparing the label text, now built from first spellings, so the
       clash of `"a / b"` with `"c"` and `"a"` with `"b / c"` stays refused
-- [ ] `R/pk_history_times.R`: `where` by the taxon's and the site's `match()` codes (`:133`)
-- [ ] The Phase 1 tests for these pass, and the earlier suites of these six files still do
+- [x] `R/pk_history_times.R`: `where` by the taxon's and the site's `match()` codes (`:133`)
+- [x] The Phase 1 tests for these pass, and the earlier suites of these six files still do
 
 ## Phase 4: Mutation rows and the write-up
 
