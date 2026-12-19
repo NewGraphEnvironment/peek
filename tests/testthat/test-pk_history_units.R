@@ -343,3 +343,13 @@ test_that("one name spelled in Latin-1 and in UTF-8 gives one unit one name, in 
   }
   in_both_locales(check)
 })
+
+test_that("a site of unknown encoding names its unit as it was read, in any locale", {
+  river <- unmarked("Rivi\u00e8re")
+  x <- camera(river, "2021-05-01 00:00:00", "2021-06-01 00:00:00", visit = "d1")
+  x$event <- "2021"
+  check <- function() {
+    expect_identical(hex_of(pk_history_units(x, by = "event")$site), paste0(hex_of(river), hex_of(" / 2021")))
+  }
+  in_both_locales(check)
+})

@@ -607,3 +607,17 @@ test_that("one site spelled two ways is one site to the share of a visit that a 
   }
   in_both_locales(check)
 })
+
+test_that("a site of unknown encoding names a replicate history's row as it was read, in any locale", {
+  river <- unmarked("Rivi\u00e8re")
+  x <- rbind(
+    rec(site = river, replicate = "1", time = utc("2024-06-04 10:00:00"), taxon = "deer", detected = 1L, count = 1),
+    rec(site = river, replicate = "2")
+  )
+  check <- function() {
+    h <- pk_history_build(x, taxon = "deer", visit = "replicate")
+    expect_identical(hex_of(rownames(h)), paste0(hex_of(river), hex_of(" / v1")))
+    expect_identical(unname(h[1, ]), c(1L, 0L))
+  }
+  in_both_locales(check)
+})

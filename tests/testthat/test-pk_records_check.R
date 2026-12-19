@@ -226,6 +226,9 @@ test_that("one unit spelled in Latin-1 and in UTF-8 is one unit, and a message n
     expect_true(says(differ, paste0("disagree on `start`, `end`, `effort` or `effort_unit`, ", named)))
     both <- rbind(rec(site = river, taxon = "deer", detected = 1L), rec(site = utf8, taxon = "deer", detected = 0L))
     expect_true(says(both, paste0("that say a taxon was both detected and not, ", named)))
+    # a taxon spelled two ways in one unit is one taxon
+    taxa <- rbind(rec(taxon = river, detected = 1L), rec(taxon = utf8, detected = 0L))
+    expect_true(says(taxa, "that say a taxon was both detected and not, for example s / a / v1 / NA."))
     twice <- rbind(rec(site = river), rec(site = utf8))
     expect_true(says(twice, paste0("with more than one no-taxon row, ", named)))
     # a visit with a replicate on some rows only

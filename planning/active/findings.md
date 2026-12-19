@@ -28,3 +28,9 @@ owner says otherwise).
 
 | Error | Resolution |
 |-------|------------|
+
+## Re-run of #135's three cases against the branch (2026-12-19, Phase 3 committed, `54b51d6`)
+
+- UTF-8 session: a Latin-1 visit label `été` builds (`pk_history_build(visit = "visit")` columns `b`, `été`; `main` stopped with `invalid multibyte string`).
+- C locale: one site in Latin-1 and in UTF-8, `visit = "replicate"`: one row `Rivière / v1` with `1 0` (`main`: `1 NA`, and the name as the escape `Rivi<e8>re`); `pk_effort_tally(by = "day")` has 10 rows (`main`: 20); `pk_history_units(by = "event")` returns one `site`, `Rivière / e`.
+- `en_US.ISO8859-1` session: `text_rank(c(a, u, o))` and `text_rank(c(o, u, a))` for unknown-encoding `àx`, UTF-8 `àx` and `łx` give `1 1 2` and `2 1 1`: one name, one rank, whichever row comes first (`main`: `2 2 1` and `2 1 1`: the first row's rank depends on table order).
