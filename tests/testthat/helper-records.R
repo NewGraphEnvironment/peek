@@ -124,3 +124,17 @@ in_both_locales <- function(f) {
   Sys.setlocale("LC_CTYPE", "C")
   f()
 }
+
+# A string declared Latin-1, from its bytes: how a Latin-1 file's text reads once it is marked.
+as_latin1 <- function(s) {
+  Encoding(s) <- "latin1"
+  s
+}
+
+# One name in its two spellings, "Rivi\u00e8re": declared Latin-1, and in UTF-8. A step that
+# keys text by pasting it holds them apart in a C locale, where `match()` holds them as one.
+river_latin1 <- function() as_latin1("Rivi\xe8re")
+river_utf8 <- function() "Rivi\u00e8re"
+
+# The bytes of each string as hex text, to compare strings whatever mark they carry.
+hex_of <- function(v) vapply(v, function(s) paste(charToRaw(s), collapse = ""), character(1), USE.NAMES = FALSE)

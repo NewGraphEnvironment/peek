@@ -77,7 +77,8 @@ pk_effort_tally <- function(x, by = "visit") {
     # 1970-01-01 was a Thursday, so day 4 was a Monday
     out$day <- out$day - (out$day - 4) %% 7
   }
-  key <- paste(out$survey, out$site, out$day, sep = "\002")
+  # by place among the surveys and sites, so one name spelled two ways is one site in any locale
+  key <- paste(match(out$survey, unique(out$survey)), match(out$site, unique(out$site)), out$day)
   keep <- !duplicated(key)
   tally <- data.frame(
     survey = out$survey[keep], site = out$site[keep],
