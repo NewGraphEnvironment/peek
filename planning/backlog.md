@@ -153,7 +153,7 @@ moves, and #9 points here.
 | - [x] 12 | #129 | 16: text keys before a radix sort (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/138 | A | — | sonnet |
 | - [ ] 13 | #130 | 17: a history's calendar (3 issues) | **waiting** on PR #128 | A | 12, 15 | opus |
 | - [ ] 14 | #131 | 18: the species by units matrix (1 issue) | open | A | 13 | opus |
-| - [ ] 15 | #140 | 19: Latin-1 names in the history steps (1 issue) | open: start here | A | 12 | sonnet |
+| - [x] 15 | #140 | 19: Latin-1 names in the history steps (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/144 | A | 12 | sonnet |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
 release.
@@ -403,7 +403,7 @@ way batch 19 settles.
 
 ### 19. Latin-1 names in the history steps
 
-- [ ] Carried by move 15, #140
+- [x] Carried by move 15, #140 (merged in https://github.com/NewGraphEnvironment/peek/pull/144)
 
 **Touches:** `R/records-columns.R`, `R/pk_records_check.R`, `R/pk_history_build.R`, `R/pk_effort_tally.R`, `R/pk_history_units.R`, `R/pk_history_times.R`, `tests/testthat/test-pk_records_check.R`, `tests/testthat/test-pk_history_build.R`, `tests/testthat/test-pk_effort_tally.R`, `tests/testthat/test-pk_history_units.R`, `tests/testthat/test-pk_history_times.R`, `data-raw/recovery_mutate.R`, `NEWS.md`
 
