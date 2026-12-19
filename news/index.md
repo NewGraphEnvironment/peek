@@ -1,5 +1,21 @@
 # Changelog
 
+## peek (development version)
+
+- A visit or replicate label in Latin-1 beyond ASCII builds a history,
+  where it stopped
+  [`pk_history_build()`](https://newgraphenvironment.github.io/peek/reference/pk_history_build.md)
+  with `invalid multibyte string` in a UTF-8 locale. In a C locale one
+  name spelled in Latin-1 in some rows and in UTF-8 in others is one
+  name in every step after the read: a detection is no longer lost to
+  `NA`, a day’s effort is counted at one site, and a survey unit is one
+  unit to
+  [`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md)
+  and
+  [`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md),
+  which name it once by the characters of its first row. In a Latin-1
+  session, text of unknown encoding is sorted as the Latin-1 it is.
+
 ## peek 0.4.1
 
 - The steps after the read take names beyond ASCII of unknown encoding,
