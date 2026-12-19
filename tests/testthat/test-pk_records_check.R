@@ -205,3 +205,35 @@ test_that("the columns in research/records.md are the ones the check reads", {
   expect_identical(vapply(cells, `[`, "", 3), ifelse(cols$na_ok, "yes", "no"))
   expect_identical(vapply(cells, `[`, "", 4), cols$meaning)
 })
+
+test_that("one unit spelled in Latin-1 and in UTF-8 is one unit, and a message names it by its characters", {
+  river <- river_latin1()
+  utf8 <- river_utf8()
+  at <- utc("2024-06-04 10:00:00")
+  # the first row's own text, in UTF-8: the bytes of the characters, not the escape a paste writes
+  named <- "for example s / Rivi\u00e8re / v1 / NA."
+  refused <- function(x) {
+    e <- tryCatch(pk_records_check(x), error = identity)
+    if (inherits(e, "error")) conditionMessage(e) else NA_character_
+  }
+  says <- function(x, what) grepl(what, refused(x), fixed = TRUE, useBytes = TRUE)
+  check <- function() {
+    # one unit's rows, the second in the other spelling
+    again <- rbind(rec(site = river, time = at, taxon = "deer", detected = 1L),
+                   rec(site = utf8, time = at, taxon = "deer", detected = 1L))
+    expect_true(says(again, paste0("1 survey unit that repeat a taxon at one `time`, ", named)))
+    differ <- rbind(rec(site = river, effort = 10), rec(site = utf8, effort = 20))
+    expect_true(says(differ, paste0("disagree on `start`, `end`, `effort` or `effort_unit`, ", named)))
+    both <- rbind(rec(site = river, taxon = "deer", detected = 1L), rec(site = utf8, taxon = "deer", detected = 0L))
+    expect_true(says(both, paste0("that say a taxon was both detected and not, ", named)))
+    twice <- rbind(rec(site = river), rec(site = utf8))
+    expect_true(says(twice, paste0("with more than one no-taxon row, ", named)))
+    # a visit with a replicate on some rows only
+    mixed <- rbind(rec(site = river, replicate = "1"), rec(site = utf8))
+    expect_true(says(mixed, "with a `replicate` on some rows and not others, for example s / Rivi\u00e8re / v1."))
+    # and a table of one unit each way is still sound
+    expect_s3_class(pk_records_check(rbind(rec(site = river, visit = "v1"), rec(site = utf8, visit = "v2"))),
+                    "data.frame")
+  }
+  in_both_locales(check)
+})

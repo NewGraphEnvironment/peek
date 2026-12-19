@@ -62,8 +62,8 @@ one open decision below. Decided in the draft, by mechanism:
 Each test names what it compares: the test of a name's characters compares bytes
 (`charToRaw(enc2utf8(x))`), not a message's regexp, which cannot see an escape.
 
-- [ ] `git fetch`; if #128 has merged, merge `main` in before touching `R/pk_history_times.R`
-- [ ] `tests/testthat/test-pk_history_build.R`: (a) a Latin-1 visit label and a Latin-1 replicate
+- [x] `git fetch`; if #128 has merged, merge `main` in before touching `R/pk_history_times.R`
+- [x] `tests/testthat/test-pk_history_build.R`: (a) a Latin-1 visit label and a Latin-1 replicate
       label build, in the session's own UTF-8 locale (`as.numeric()` errors only there, so
       `in_both_locales()` would make its C pass vacuous): `visit = "visit"`, `"replicate"`,
       `replicate = TRUE`; (b) in a C locale one site spelled both ways is one row with the
@@ -71,26 +71,26 @@ Each test names what it compares: the test of a name's characters compares bytes
       (c) `visit = <days>` with `min_share > 0` and two spellings, one row each
       (`history_short()`'s key). Not a test of the `paste(i, period)` match in
       `history_by_days()`: it pastes two numbers, carries no encoding and cannot fail on `main`
-- [ ] `tests/testthat/test-pk_effort_tally.R`: in a C locale, one site spelled both ways is one site
+- [x] `tests/testthat/test-pk_effort_tally.R`: in a C locale, one site spelled both ways is one site
       on each day (10 rows, not 20), by `day` and by `week` (4 rows on `main`, per the review)
-- [ ] `tests/testthat/test-pk_records_check.R`: in a C locale, two spellings of one unit count as one
+- [x] `tests/testthat/test-pk_records_check.R`: in a C locale, two spellings of one unit count as one
       unit: rows that repeat a taxon at one `time`, a unit that disagrees with itself, a unit that
       says a taxon was both detected and not, and a visit with a `replicate` on some rows and not
       others are each reported, and each message names the unit by the first row's characters
       (compared as bytes of the UTF-8 text)
-- [ ] `tests/testthat/test-pk_history_units.R`: in a C locale, a site spelled both ways in one unit
+- [x] `tests/testthat/test-pk_history_units.R`: in a C locale, a site spelled both ways in one unit
       is one unit by every `by`; every returned `site` for one name is one spelling, in UTF-8, and
       a `by` column (`value`) spelled two ways gives one unit one `site`; a unit with two values is
       still refused, and the existing test of text clashes between labels (`"a / b"` and `"c"`
       against `"a"` and `"b / c"`, `test-pk_history_units.R:65`) still passes
-- [ ] `tests/testthat/test-pk_history_times.R`: in a C locale, one site spelled both ways is one
+- [x] `tests/testthat/test-pk_history_times.R`: in a C locale, one site spelled both ways is one
       `where`, so its detections with an `event` column (or the output of `pk_events_group()`) are
       one event group, with a `sites` table: without an `event` every detection is its own group and
       the test cannot fail. And the Latin-1 session case: `text_order(v, native_latin1 = TRUE)` of
       text made `Encoding<- "unknown"` (a literal `"\xe8"` is already marked Latin-1 in a Latin-1
       session) mixed with UTF-8 names beyond Latin-1 ranks the same in either table order; the same
       through `text_rank()` in `en_US.ISO8859-1`, skipped where `Sys.setlocale()` returns `""`
-- [ ] Run them on `main`'s code and read each fail for the cause named, not for a typo
+- [x] Run them on `main`'s code and read each fail for the cause named, not for a typo
       (`NOT_CRAN=true`, one file at a time)
 
 ## Phase 2: A Latin-1 label and a Latin-1 session (built first)

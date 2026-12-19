@@ -307,3 +307,39 @@ test_that("a made row never takes a detection's event", {
   expect_identical(early$camera_id, "C7")
   expect_identical(at_unit(got, "P01 / 2021-04-01")$event, 1L)
 })
+
+test_that("one name spelled in Latin-1 and in UTF-8 gives one unit one name, in a C locale", {
+  river <- river_latin1()
+  utf8 <- river_utf8()
+  deployments <- function(site) {
+    rbind(camera(site[1], "2021-05-01 00:00:00", "2021-06-01 00:00:00", visit = "d1"),
+          camera(site[2], "2021-05-01 00:00:00", "2021-06-01 00:00:00", visit = "d2"))
+  }
+  check <- function() {
+    # a site in both spellings, one round
+    x <- deployments(c(river, utf8))
+    x$event <- c("2021", "2021")
+    expect_identical(hex_of(pk_history_units(x, by = "event")$site), hex_of(rep("Rivi\u00e8re / 2021", 2)))
+    # a round named in both spellings, one site
+    y <- deployments(c("P01", "P01"))
+    y$event <- c(river, utf8)
+    expect_identical(hex_of(pk_history_units(y, by = "event")$site), hex_of(rep("P01 / Rivi\u00e8re", 2)))
+    # a deployment's pieces across a cut: a place's name is one, whichever spelling the row has
+    z <- rbind(camera(river, "2021-03-01 00:00:00", "2021-05-01 00:00:00", "2021-03-10 06:00:00", visit = "d1"),
+               camera(utf8, "2021-03-01 00:00:00", "2021-05-01 00:00:00", visit = "d2"))
+    got <- pk_history_units(z, cuts = c("04-01", "10-01"))
+    expect_setequal(hex_of(unique(got$site)), hex_of(c("Rivi\u00e8re / 2020-10-01", "Rivi\u00e8re / 2021-04-01")))
+    expect_identical(length(unique(hex_of(got$site))), 2L)
+    # a unit with two values is still refused, and a message names it by its characters
+    w <- rbind(camera(river, "2021-05-01 00:00:00", "2021-06-01 00:00:00", "2021-05-03 10:00:00", visit = "d1"),
+               camera(utf8, "2021-05-01 00:00:00", "2021-06-01 00:00:00", "2021-05-04 10:00:00", visit = "d1"))
+    w$event <- c("2021", "2022")
+    msg <- tryCatch({
+      pk_history_units(w, by = "event")
+      NA_character_
+    }, error = conditionMessage)
+    expect_true(grepl("1 survey unit has more than one `event`", msg, fixed = TRUE, useBytes = TRUE))
+    expect_true(grepl("for example s / Rivi\u00e8re / d1 / NA.", msg, fixed = TRUE, useBytes = TRUE))
+  }
+  in_both_locales(check)
+})
