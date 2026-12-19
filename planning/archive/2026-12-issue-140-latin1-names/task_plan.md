@@ -102,7 +102,7 @@ Each test names what it compares: the test of a name's characters compares bytes
       pass the flag: they take its default, so only a direct `text_order()` call reaches the
       branch without the locale
 - [x] A visit label in Latin-1 sorts as the number-or-text rule says in a UTF-8 and a C locale
-- [ ] Re-run the repro of #135's three cases against the branch (UTF-8, C, `en_US.ISO8859-1`) and
+- [x] Re-run the repro of #135's three cases against the branch (UTF-8, C, `en_US.ISO8859-1`) and
       put the three outputs in `findings.md`
 
 ## Phase 3: One key by place, for every step
@@ -167,6 +167,6 @@ Each test names what it compares: the test of a name's characters compares bytes
       still holds: no file here is in a model's digest
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 - [x] `python3 data-raw/public_scan.py --only tree` before the archive; the new lines name no host,
       private repo or course
