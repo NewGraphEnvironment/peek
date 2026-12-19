@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.4.2
 
 * A visit or replicate label in Latin-1 beyond ASCII builds a history, where it stopped
   `pk_history_build()` with `invalid multibyte string` in a UTF-8 locale. In a C locale one name
