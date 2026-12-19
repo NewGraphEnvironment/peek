@@ -285,9 +285,14 @@ anchor_average <- function(dat, anchor, mean_anchor = apply(anchor, 2, circular_
 # marked "bytes": a radix sort refuses text of unknown encoding, as read.csv() returns it, and
 # enc2utf8() would rewrite such text as escapes in a C locale. The original comes back as given.
 # A string declared Latin-1 is sorted by its UTF-8 bytes, so which spelling of a name comes first
-# in the table does not move the order.
-text_order <- function(v) {
+# in the table does not move the order. In a Latin-1 session (`native_latin1`) text of unknown
+# encoding is Latin-1, as R itself reads it there, and is sorted as that: left as bytes it
+# would sort among UTF-8 names by its own byte values, and a column that mixes the two would
+# order by which spelling a name has.
+text_order <- function(v, native_latin1 = l10n_info()[["Latin-1"]]) {
   k <- as.character(v)
+  beyond <- !is.na(k) & grepl("[^\001-\177]", k, useBytes = TRUE)
+  if (native_latin1) Encoding(k)[beyond & Encoding(k) == "unknown"] <- "latin1"
   l <- !is.na(k) & Encoding(k) == "latin1"
   if (any(l)) k[l] <- enc2utf8(k[l])
   u <- !is.na(k) & grepl("[^\001-\177]", k, useBytes = TRUE)

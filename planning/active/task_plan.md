@@ -95,13 +95,13 @@ Each test names what it compares: the test of a name's characters compares bytes
 
 ## Phase 2: A Latin-1 label and a Latin-1 session (built first)
 
-- [ ] `R/pk_history_build.R`, `history_order()`: a label's number from ASCII text only
-- [ ] `R/pk_history_times.R`, `text_order(v, native_latin1 = l10n_info()[["Latin-1"]])`: where it is
+- [x] `R/pk_history_build.R`, `history_order()`: a label's number from ASCII text only
+- [x] `R/pk_history_times.R`, `text_order(v, native_latin1 = l10n_info()[["Latin-1"]])`: where it is
       true, text of unknown encoding beyond ASCII is marked `latin1` before `enc2utf8()`; the
       comment above it says why and what stays as given. `text_sorted()` and `text_rank()` do not
       pass the flag: they take its default, so only a direct `text_order()` call reaches the
       branch without the locale
-- [ ] A visit label in Latin-1 sorts as the number-or-text rule says in a UTF-8 and a C locale
+- [x] A visit label in Latin-1 sorts as the number-or-text rule says in a UTF-8 and a C locale
 - [ ] Re-run the repro of #135's three cases against the branch (UTF-8, C, `en_US.ISO8859-1`) and
       put the three outputs in `findings.md`
 

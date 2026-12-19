@@ -336,7 +336,11 @@ history_order <- function(label, start = NULL) {
     v <- when[label == l]
     if (all(is.na(v))) Inf else min(v, na.rm = TRUE)
   }, numeric(1))
-  number <- suppressWarnings(as.numeric(labels))
+  # a label with a byte beyond ASCII is text: as.numeric() errors on one it cannot read as
+  # the session's encoding, such as Latin-1 in a UTF-8 session
+  number <- rep(NA_real_, length(labels))
+  ascii <- !is.na(labels) & !grepl("[^\001-\177]", labels, useBytes = TRUE)
+  number[ascii] <- suppressWarnings(as.numeric(labels[ascii]))
   tie <- if (anyNA(number)) seq_along(labels) else rank(number, ties.method = "first")
   labels[order(earliest, tie)]
 }
