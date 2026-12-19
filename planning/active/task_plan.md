@@ -47,7 +47,7 @@ one open decision below. Decided in the draft, by mechanism:
   the review of the branch asks for it.
 - **A test reaches each fix through the argument that reaches it, in a C locale** (`in_both_locales()`,
   `tests/testthat/helper-records.R`), and the Latin-1 session case in `en_US.ISO8859-1` where
-  `Sys.setlocale()` takes it (installed on m1 and m4; a test skips where it does not).
+  `Sys.setlocale()` takes it (installed on the machines this was built on; a test skips where it does not).
 - **`text_order()` reads text of unknown encoding as Latin-1 where the session is Latin-1**
   (`l10n_info()[["Latin-1"]]`), before it converts to UTF-8. The flag is an argument with that
   default, so a test reaches the branch without the locale and the mutation row does not depend

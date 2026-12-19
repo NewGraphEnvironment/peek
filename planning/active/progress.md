@@ -11,11 +11,11 @@
 ### Resume
 
 ```
-Continue peek#140 from its parked PWF baseline. Repo ~/Projects/repo/peek, branch `140-backlog-move-15-latin-1-names-in-the-his`,
+Continue peek#140 from its parked PWF baseline. Repo peek, branch `140-backlog-move-15-latin-1-names-in-the-his`,
 parked 2026-12-18 by `/planning-init peek#140 park review`, branched from origin/main at 9b3d87d.
 Run these in order, and stop at the first that fails; each failure means what it says:
 
-cd ~/Projects/repo/peek && git fetch -q origin
+cd <repo root> && git fetch -q origin
 git worktree list | grep -F '[140-backlog-move-15-latin-1-names-in-the-his]' || echo none   # a path printed: that tree holds the branch; cd to it and skip the checkout
 git branch --show-current; git status --porcelain --untracked-files=no   # another branch with changes, or one another session may be on: do not check out here; git worktree add ../peek-140 140-backlog-move-15-latin-1-names-in-the-his and cd there
 git checkout 140-backlog-move-15-latin-1-names-in-the-his   # fails: the branch is not on origin
@@ -80,3 +80,16 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-19
+
+- Resumed in a worktree; merged `origin/main` (only `planning/backlog.md` and `research/lessons.md`
+  had moved, so the plan stood); the issue's gate question needed no owner answer
+- Phase 1 `49eaf58`: tests, red on `main` for the named causes (a Latin-1 label error; two-spelling
+  `NA`, 20 rows, 4 weekly rows, a missing refusal; an unused `native_latin1` argument)
+- Phase 2 `fb79296`: `history_order()` reads a number from ASCII labels only; `text_order()` takes
+  `native_latin1`
+- Phase 3 `54b51d6`: `records_key()` and `records_text()`; every step keys by place
+- Phase 4: 5 rows re-anchored and 15 added; 25 of 25 noticed (`data-raw/logs/recovery_run/20261219_i140_*`),
+  and all 822 rows' sources still found exactly once; NEWS and three lessons
+- Next: the whole suite, `/code-check branch`, `/planning-archive`, `/gh-pr-push`
