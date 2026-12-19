@@ -158,15 +158,15 @@ Each test names what it compares: the test of a name's characters compares bytes
 
 ## Owed at the end (reported, done after merge)
 
-- [ ] Say in the report whether move 13 (`planning/backlog.md`) edits any line these keys moved, so
+- [x] Say in the report whether move 13 (`planning/backlog.md`) edits any line these keys moved, so
       its plan merges `main` first
 
 ## Validation
 
-- [ ] Tests pass (`devtools::test()`, with `NOT_CRAN=true`), and `tests/testthat/test-recovery-bundle.R`
+- [x] Tests pass (`devtools::test()`, with `NOT_CRAN=true`), and `tests/testthat/test-recovery-bundle.R`
       still holds: no file here is in a model's digest
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
-- [ ] `python3 data-raw/public_scan.py --only tree` before the archive; the new lines name no host,
+- [x] `python3 data-raw/public_scan.py --only tree` before the archive; the new lines name no host,
       private repo or course
