@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.4.2
 
 - A visit or replicate label in Latin-1 beyond ASCII builds a history,
   where it stopped
