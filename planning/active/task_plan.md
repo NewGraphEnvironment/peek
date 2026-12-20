@@ -26,8 +26,8 @@ pane: parked for the coordinator's plan gate. Mechanism decided in the draft:
   the returned object names the kept rows, and the fit does; its two proposed remedies stay, with a
   smaller one before them and what each costs. #130's still waits on move 15, which has merged.
 - No new research issue: each file the research check flags is in an issue (#65, #132), in pull
-  request #136 (`research/dependencies.md`), or was left by the owner's word at an earlier pass
-  (the two alignment files).
+  request #136 (`research/dependencies.md`), or was settled at an earlier pass
+  (the removal alignment file by the owner's word, the pattern's by the floor recorded when #64 closed).
 - The Plan review's corrections are folded (`review-plan.md`). Pull request #144 merged while it
   ran, so the plan was drafted again on the `main` that holds it.
 

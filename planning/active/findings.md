@@ -96,7 +96,7 @@ kept, so code that binds `fitted$psi` back onto its own site table by position s
 becomes:
 
 ````markdown
-The fit does say which rows were kept: `fit$states$site$site` is the row of `y` of each, in the order of `fitted$psi`, and `fit$data$y` keeps the row names `y` came with. But neither `fitted$psi` nor the help says the two are in the same order, so code that binds `fitted$psi` back onto its own site table by position misaligns, with only the warning to show for it. `pk_fit_multiscale()` is the same for a site with no sample.
+The fit does say which rows were kept: `fit$states$site$site` is the row of `y` of each, in the order of `fitted$psi`, and `fit$data$y` keeps the row names `y` came with. But neither `fitted$psi` nor the help says the two are in the same order, so code that matches `fitted$psi` to its own site table by row number, as a join or an index does, puts values on the wrong sites, with only the warning to show for it. Adding it to the table as a column usually stops with an error, since the lengths differ. `pk_fit_multiscale()` is the same for a site with no sample.
 ````
 
 The `## Proposed solution` section becomes:
@@ -156,7 +156,7 @@ which pull request #136 revises): no new issue · no closure proposed · this pa
 ### The `## Singles` bullet, at the end of that list
 
 ````markdown
-- #145: which sites `fitted$psi` holds, where a site with no visit was left out; `states$site$site` already gives each one's row of `y`, so the smallest remedy is help text in `pk_fit_occupancy()` and `pk_fit_multiscale()` that says `fitted` follows that order. That costs no logged run, but it moves lines that the two alignment files cite, so those citations are updated and the alignment check is run. Its gate is whether that is enough: the rows beside `fitted`, a warning that names them, or a value for every site passed in (`NA` where left out) is a code change in each fit, and costs occupancy's logged run and multi-scale's; if one is chosen, plan it beside #81, #107, #139 and #38 where those are also a yes. #83 edits rows of the same two alignment files. It waits on nothing (model: sonnet).
+- #145: which sites `fitted$psi` holds, where a site with no visit was left out; `states$site$site` already gives each one's row of `y`, so the smallest remedy is help text in `pk_fit_occupancy()` and `pk_fit_multiscale()` that says `fitted` follows that order. That costs no logged run, but it moves lines that the two alignment files cite, so those citations are updated and the alignment check is run. Its gate is whether that is enough: the rows beside `fitted`, a warning that names them, or a value for every site passed in (`NA` where left out) is a code change, and costs the logged run of each model changed (multi-scale already returns the rows, in `fit$data$rows`); if one is chosen, plan it beside #81, #107, #139 and #38 where those are also a yes. #83 edits rows of the same two alignment files. It waits on nothing (model: sonnet).
 ````
 
 ### The line at the end of `## Closed and transferred`
