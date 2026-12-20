@@ -118,6 +118,26 @@ latest (#51) · `research_check.sh` flagged `research/recovery.md` (24,071 words
 `research/bayesian_alignment_removal.md` (3,221) and `research/dependencies.md` (3,080 on `main`,
 which pull request #136 revises): no new issue · no closure proposed · this pass is #142.
 
+**Verified:** 2026-12-19 against 32 open issues, moves 13 and 14 open · **Produced by:** a read
+of the one open issue body this file placed nowhere, #145 (no comment), and of every placed issue
+changed since the last pass · probed against `origin/main` `9a42227`, after move 15 merged in pull
+request #144: what changed under `R/`, `tests/` and `data-raw/` since the last pass is that move's,
+and the periods counted from one UTC midnight that move 13 changes are still in
+`pk_history_build()` · no move can start: move 13 waits on pull request #128 and move 14 on move
+13, so finishing #128 is what frees one · #145's premise holds in part, on a simulated survey of 60
+sites with three never visited: `fitted$psi` has 57 values and no names, and the help does not say
+what order they are in, but the fit does name the sites kept, in `states$site$site`, each one's row
+of `y`; on 40 sites with two never sampled, `pk_fit_multiscale()` does the same · what is left of
+#145 is that `fitted` does not point there; help text that says so changes no model's recovery
+digest (measured with a help line added to `R/pk_fit_occupancy.R`), and a change to what a fit
+returns or warns costs that model's logged run, so it is a single · pull requests #128 and #136 are
+open and each conflicts with `main`, #128 in `NEWS.md`, `research/lessons.md` and
+`tests/testthat/test-pk_history_times.R`, #136 in `research/lessons.md` · unmarked 1.5.2 is still
+CRAN's latest (#51) · `research_check.sh` flagged `research/recovery.md` (24,071 words, #65),
+`research/lessons.md` (7,211, #132), `research/bayesian_alignment.md` (4,838),
+`research/bayesian_alignment_removal.md` (3,221) and `research/dependencies.md` (3,080 on `main`,
+which pull request #136 revises): no new issue · no closure proposed · this pass is #146.
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -455,6 +475,7 @@ check's message (the first, as `unique()` keeps it, unless the owner says otherw
 - #132: consolidate `research/lessons.md`, which every branch writes at its archive; after the open pull requests that add to it (#128, #136), and with any lesson a merged branch adds since merged in (model: sonnet).
 - #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; after pull request #136, which edits the same three files and rewrites the paragraph around its claim in `research/dependencies.md`, so each is read again on `main` first (model: sonnet).
 - #139: a survey that visits the same place in several years, fitted with covariates; its gate is the owner's: a random intercept through `unmarked::occu()`, which peek already wraps, one through another package, a helper that hands the history to spOccupancy, or the limit documented and refused. A term or a coded refusal in `pk_fit_occupancy()` costs at least occupancy's logged run, and a term also a recovery design of its own, and every model's run if a step the models share must change for it, which was not measured; a change to the refusal of `|` in `R/utils.R` costs every model's; a helper in a file of its own listed in `records_steps` (`R/records-columns.R`), or help text alone, costs none. If it is built in the fit, plan it beside #107 and #38 where those are also a yes, since each edits the same fit; a helper comes after move 13, which settles what a history's column is (model: fable then opus).
+- #145: which sites `fitted$psi` holds, where a site with no visit was left out; `states$site$site` already gives each one's row of `y`, so the smallest remedy is help text in `pk_fit_occupancy()` and `pk_fit_multiscale()` that says `fitted` follows that order, with a test that holds it. That costs no logged run, but it moves lines that the two alignment files cite, so those citations are updated and the alignment check is run. Its gate is whether that is enough: the rows beside `fitted`, a warning that names them, or a value for every site passed in (`NA` where left out) is a code change in each fit, and costs occupancy's logged run and multi-scale's; if one is chosen, plan it beside #81, #107, #139 and #38 where those are also a yes. #83 edits rows of the same two alignment files. It waits on nothing (model: sonnet).
 
 ## Closed and transferred
 
@@ -463,3 +484,5 @@ None on the first pass. Closed by their own pull requests since, and listed unde
 Closed at the pass of 2026-12-15, on the owner's word: #8 (going public): done, every step of its body taken, the last one, peek's registry row reading `readme: true`, in the conventions repo since 2026-12-01; `showcase` waits on the website, and the body says it is not needed to close the issue.
 
 Closed since the report of 2026-12-17, by move 12's pull request https://github.com/NewGraphEnvironment/peek/pull/138: #118 (text keys before a radix sort) and its umbrella #129.
+
+Closed since the report of 2026-12-18, by move 15's pull request https://github.com/NewGraphEnvironment/peek/pull/144: #135 (Latin-1 names in the history steps) and its umbrella #140.

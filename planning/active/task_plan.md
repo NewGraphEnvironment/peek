@@ -79,11 +79,11 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Write the pass
 
-- [ ] Merge `origin/main` into this branch first, whatever has landed
-- [ ] The sweep's step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
+- [x] Merge `origin/main` into this branch first, whatever has landed
+- [x] The sweep's step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
   `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set
   must not stand), and refuse when that section is missing or empty
-- [ ] The sweep's step 5: re-list against the frozen set, leave each `GO-NEW`, and write
+- [x] The sweep's step 5: re-list against the frozen set, leave each `GO-NEW`, and write
   `planning/backlog.md` from `findings.md`, "The pass's text, as drafted". Change it only for what
   has merged since, and drop no merged move's row or batch:
   - #128 merged: #121's bullet leaves Singles for a "Closed since" line; move 13's state becomes
@@ -92,20 +92,20 @@ public repo: the file and the umbrella bodies will be scanned before writing.
   - #136 merged: #15's bullet leaves Singles for a "Closed since" line; #137's and #132's bullets
     lose that wait; the paragraph's sentence on #136 and the words of `research/dependencies.md`
     are written again.
-- [ ] The coverage check with `SWEEP_ISSUE=146`; then step 6 with `UMBRELLAS=0`, and the public
+- [x] The coverage check with `SWEEP_ISSUE=146`; then step 6 with `UMBRELLAS=0`, and the public
   scan, run as well on the two issue bodies as drafted
-- [ ] Step 7: no umbrella to file and no closure to comment; run the tick check on a copy, the
+- [x] Step 7: no umbrella to file and no closure to comment; run the tick check on a copy, the
   lanes and the model check
-- [ ] Edit #145's and #130's bodies as `findings.md` says (`gh issue edit --body-file`), each read
+- [x] Edit #145's and #130's bodies as `findings.md` says (`gh issue edit --body-file`), each read
   again first; #130's only if #128 is still open, else with that wait dropped too
-- [ ] Step 8 on this branch, never the default branch
+- [x] Step 8 on this branch, never the default branch
 - [ ] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #146` outside any
   code span
 
 ## Validation
 
-- [ ] Tests pass (no code changes: `planning/backlog.md` only)
+- [x] Tests pass (no code changes: `planning/backlog.md` only)
 - [ ] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

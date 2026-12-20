@@ -77,3 +77,13 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-20
+
+- Resumed: no file the plan reads had moved on `main`; merged `origin/main` (`CITATION.cff` only)
+- Re-listed: the same 32 open issues as the frozen set, #128 and #136 both still open with the same
+  conflicts, so the drafted text went in unchanged
+- Coverage: all 32 placed (#146 exempt); tick check clean on a copy; lanes the same as `main`'s file;
+  model check clean; the public scan clean on the file and on both issue bodies
+- Edited the bodies of #145 and #130 as `findings.md` has them; no umbrella filed, no closure
+- Next: `/code-check branch`, archive, pull request
