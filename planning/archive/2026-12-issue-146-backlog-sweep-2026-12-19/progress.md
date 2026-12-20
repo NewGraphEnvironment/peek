@@ -87,3 +87,13 @@ mandate; the merge stays with me.
   model check clean; the public scan clean on the file and on both issue bodies
 - Edited the bodies of #145 and #130 as `findings.md` has them; no umbrella filed, no closure
 - Next: `/code-check branch`, archive, pull request
+- Commits: `ef15fa8` (the pass), `2cf66cf`, `bca7172` and `85b187e` (review rounds 1 to 3)
+
+## Review, 2026-12-20
+
+- `/code-check branch`, four rounds: 1, 1, 3 and 0 findings, every one fixed. Round 2's sat inside
+  round 1's fix, so the loop ended on an enumeration: round 3 listed 111 sentences and copies, and
+  round 4 listed again the 40 its fixes touched, none false
+- Four were on #145 (what its tests hold, twice; what each remedy costs; which binds misalign), and
+  one on the plan's line about whose word settled a file's length
+- Next: pull request

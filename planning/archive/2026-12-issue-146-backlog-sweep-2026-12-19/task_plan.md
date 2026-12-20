@@ -99,16 +99,16 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Edit #145's and #130's bodies as `findings.md` says (`gh issue edit --body-file`), each read
   again first; #130's only if #128 is still open, else with that wait dropped too
 - [x] Step 8 on this branch, never the default branch
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #146` outside any
+- [x] `/code-check` after the last edit to `planning/backlog.md`
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #146` outside any
   code span
 
 ## Validation
 
 - [x] Tests pass (no code changes: `planning/backlog.md` only)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 The coverage check prints `COVERAGE: all 32 frozen issues placed` (#146 exempt); the tick check
 prints `TICK: every open move ticks cleanly on a copy`; the lanes match `main`'s file after the
