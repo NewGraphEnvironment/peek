@@ -32,7 +32,8 @@ batches and the code they name, on 2026-12-19. Each finding was checked before i
     row two sentences later. Confirmed. Folded: the help does not say the order is the same.
 13. **Acceptance: the expected coverage and lanes lines.** Folded: 32, and `main`'s file.
 14. **Acceptance: half of #145's test exists.** Confirmed: both fits hold `states$site$site` to the
-    kept rows, and neither holds `fitted$psi` to that order. Folded.
+    kept rows, and neither holds `fitted$psi` to that order. Folded. (Wrong: `/code-check` round 1
+    found that a test of each fit holds it too.)
 
 Checked and held, by the review: #145's measurements, that it is a single, the costs in logged runs,
 the open batches' Touches lines, #99's and #137's claims, and no issue missing from the closures.

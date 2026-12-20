@@ -17,7 +17,7 @@ Explored and drafted on 2026-12-19 in a session a coordinator dispatched, with n
 pane: parked for the coordinator's plan gate. Mechanism decided in the draft:
 
 - #145 is a single. No open batch edits `R/pk_fit_occupancy.R` or `R/pk_fit_multiscale.R`. Its
-  smallest remedy is help text and a test, with no logged run; a code change costs the logged run
+  smallest remedy is help text, with no logged run; a code change costs the logged run
   of each model changed, which no open move pays for. Which remedy is enough is settled at #145's
   own plan, and this pass decides nothing about it.
 - #145 is not closed, though the fit already returns what it says is missing (`states$site$site`):

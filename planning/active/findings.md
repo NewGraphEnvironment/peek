@@ -76,8 +76,9 @@ same: 38 values, and `states$site$site` lacks 5 and 9.
 - **What the help says:** both pages say of `states$site` that "`site` is the row of `y`", so a site
   left out "is a gap in it". Neither says that `fitted` is in the same order, and `?pk_fit`, which
   lists the parts of a fit, does not list `fitted`.
-- **What is tested:** `states$site$site` against the kept rows, in both fits. Not that `fitted$psi`
-  is in that order.
+- **What is tested:** `states$site$site` against the kept rows, in both fits, and that `fitted$psi`
+  is in that order: against unmarked's own prediction on the kept rows in occupancy, and through the
+  site states worked by hand from it in multi-scale (corrected at `/code-check` round 1).
 - **What an edit costs:** `recovery_code_digest("occupancy")` is unchanged by an added roxygen line in
   `R/pk_fit_occupancy.R` and changed by a renamed variable there. 17 rows of
   `research/bayesian_alignment.md` and 24 of `research/bayesian_alignment_multiscale.md` cite the two
@@ -101,7 +102,7 @@ The `## Proposed solution` section becomes:
 ````markdown
 Options, smallest first:
 
-1. Help text: `?pk_fit_occupancy` and `?pk_fit_multiscale` say that `fitted` is in the order of `fit$states$site$site`, with an example that lines them up, and a test of each fit holds that order. No logged recovery run, since the digest reads code and not comments. The lines that `research/bayesian_alignment.md` and `research/bayesian_alignment_multiscale.md` cite move, so those rows are updated and the alignment check is run.
+1. Help text: `?pk_fit_occupancy` and `?pk_fit_multiscale` say that `fitted` is in the order of `fit$states$site$site`, with an example that lines them up. A test of each fit already holds that order (`tests/testthat/test-pk_fit_occupancy.R` and `tests/testthat/test-pk_fit_multiscale.R`, on surveys with a site left out). No logged recovery run, since the digest reads code and not comments. The lines that `research/bayesian_alignment.md` and `research/bayesian_alignment_multiscale.md` cite move, so those rows are updated and the alignment check is run.
 2. The kept rows' indices returned beside `fitted$psi` (multi-scale already has them in `fit$data$rows`, occupancy does not), or named in the warning.
 3. A row per input site, `NA` for a dropped one. The goodness-of-fit check simulates from `fitted$psi` beside the kept rows, so it changes too.
 
@@ -153,7 +154,7 @@ which pull request #136 revises): no new issue · no closure proposed · this pa
 ### The `## Singles` bullet, at the end of that list
 
 ````markdown
-- #145: which sites `fitted$psi` holds, where a site with no visit was left out; `states$site$site` already gives each one's row of `y`, so the smallest remedy is help text in `pk_fit_occupancy()` and `pk_fit_multiscale()` that says `fitted` follows that order, with a test that holds it. That costs no logged run, but it moves lines that the two alignment files cite, so those citations are updated and the alignment check is run. Its gate is whether that is enough: the rows beside `fitted`, a warning that names them, or a value for every site passed in (`NA` where left out) is a code change in each fit, and costs occupancy's logged run and multi-scale's; if one is chosen, plan it beside #81, #107, #139 and #38 where those are also a yes. #83 edits rows of the same two alignment files. It waits on nothing (model: sonnet).
+- #145: which sites `fitted$psi` holds, where a site with no visit was left out; `states$site$site` already gives each one's row of `y`, so the smallest remedy is help text in `pk_fit_occupancy()` and `pk_fit_multiscale()` that says `fitted` follows that order, which a test of each fit already holds. That costs no logged run, but it moves lines that the two alignment files cite, so those citations are updated and the alignment check is run. Its gate is whether that is enough: the rows beside `fitted`, a warning that names them, or a value for every site passed in (`NA` where left out) is a code change in each fit, and costs occupancy's logged run and multi-scale's; if one is chosen, plan it beside #81, #107, #139 and #38 where those are also a yes. #83 edits rows of the same two alignment files. It waits on nothing (model: sonnet).
 ````
 
 ### The line at the end of `## Closed and transferred`
