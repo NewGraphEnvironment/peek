@@ -11,20 +11,20 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/NewGraphEnvironment/peek/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/NewGraphEnvironment/peek/blob/v0.5.0/inst/CITATION)
 
 Irvine A (2026). *peek: Turn Detection Records into What Was There and
 How Often It Was Missed*. New Graph Environment Ltd.
 [doi:10.5281/zenodo.24726219](https://doi.org/10.5281/zenodo.24726219).
-Version 0.4.2, <https://github.com/NewGraphEnvironment/peek>.
+Version 0.5.0, <https://github.com/NewGraphEnvironment/peek>.
 
     @Manual{peek,
       title = {peek: Turn Detection Records into What Was There and How Often It Was Missed},
       author = {Allan Irvine},
       organization = {New Graph Environment Ltd.},
       year = {2026},
-      version = {0.4.2},
-      note = {Version 0.4.2},
+      version = {0.5.0},
+      note = {Version 0.5.0},
       url = {https://github.com/NewGraphEnvironment/peek},
       doi = {10.5281/zenodo.24726219},
     }

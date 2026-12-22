@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.5.0
 
 - [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
   gains `model_only`: `"drop"` leaves out the detections only Wildlife
