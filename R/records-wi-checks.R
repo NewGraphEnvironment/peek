@@ -42,7 +42,7 @@ wi_checks <- function(b, rec) {
       paste(rd$is_blank_given, "of", rd$rows[["images"]]), "info", rd$is_blank_given)
   add("read_is_blank", "read", "images blank by their label (Blank, No CV Result, CV Failed)",
       paste(sum(img$is_blank), "of", nrow(img)), "info", sum(img$is_blank))
-  add("read_labels_new", "read", "labels with no class the reader has not seen, read as taxa under their names",
+  add("read_labels_new", "read", "labels with no class the reader has not seen before",
       if (length(rd$labels_new)) paste(wi_f0(rd$labels_new_rows), "images:", paste(rd$labels_new, collapse = ", ")) else
         "none",
       seen(length(rd$labels_new)), length(rd$labels_new))
