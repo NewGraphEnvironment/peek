@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.5.0
 
 * `pk_records_wi()` gains `model_only`: `"drop"` leaves out the detections only Wildlife Insights'
   model identified, before the rows of one second become one, and the check `rec_model_only`
