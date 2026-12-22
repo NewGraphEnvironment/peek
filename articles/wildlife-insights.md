@@ -89,12 +89,22 @@ adds up the rows of one picture, which are different animals, and keeps
 the largest total among the pictures of that second, which show the same
 animals again.
 
+**A picture only the model named is a detection, unless you ask
+otherwise.** Wildlife Insights’ model names what it sees, and a person
+may then confirm or change it. Where nobody did, the model can name a
+species that does not live there. With `model_only = "drop"` those
+pictures are left out: 74 of them here, which takes the detections from
+529 to 502. The cost is that an animal in a picture nobody reviewed is
+then read as not seen. The table counts what the default left out, so
+its row for these pictures reads 0.
+
 | what the reader did | how many |
 |:---|---:|
 | images of a deployment deployments.csv lacks, dropped | 1 |
 | detections with no timestamp, dropped | 1 |
 | images not blank that name no taxon and no label, dropped | 0 |
 | detections outside their deployment’s start and end, dropped | 1 |
+| detections only Wildlife Insights’ model identified, dropped (none unless `model_only = "drop"`) | 0 |
 | detections of a taxon in a second the deployment already has, merged into it | 253 |
 | deployments whose end, written at midnight, is read as the end of that date | 7 |
 | deployments with no detection, kept as one no-taxon row | 2 |

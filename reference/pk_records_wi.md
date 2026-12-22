@@ -10,7 +10,7 @@ come back with it.
 ## Usage
 
 ``` r
-pk_records_wi(dir, survey, fixes = NULL)
+pk_records_wi(dir, survey, fixes = NULL, model_only = c("keep", "drop"))
 ```
 
 ## Arguments
@@ -27,6 +27,11 @@ pk_records_wi(dir, survey, fixes = NULL)
 
   Corrections to the bundle: a data frame, the path to a CSV, or `NULL`,
   the default, for none. See the section above.
+
+- model_only:
+
+  What to do with detections only Wildlife Insights' model identified:
+  `"keep"`, the default, or `"drop"`. See the section above.
 
 ## Value
 
@@ -75,6 +80,21 @@ checks count it: an image whose deployment is not in `deployments.csv`,
 one with no timestamp, one not blank that names no taxon and no label,
 and one timed before its deployment's start or after its end. Set-up
 shots taken before a camera's recorded start are most of the last.
+
+## Identifications no person made
+
+Wildlife Insights' model names what it sees in a picture, and a person
+may then confirm or change it. An image whose `identified_by` is
+`Computer vision` was named by the model alone. With
+`model_only = "keep"`, the default, it is a detection like any other.
+With `"drop"` it is left out, before the rows of one second become one,
+so a second a person also identified keeps the person's taxon and count.
+The check `rec_model_only` counts the rows left out. The camera was
+still out, so a deployment left with no detection keeps its row with no
+taxon: a picture nobody reviewed is then read as nothing seen. Rows
+written by `Batch Upload`, and rows with no `identified_by`, are kept:
+who identified them is not recorded. The check `id_model` counts the
+images of an animal species the model alone named, whichever is chosen.
 
 ## What stops the read
 
@@ -176,6 +196,11 @@ checks[checks$verdict == "found", c("id", "value")]
 #> 37            rec_orphan                                   1
 #> 38      rec_no_timestamp                                   1
 #> 40           rec_outside                                   1
+
+# only what a person identified, or may have
+reviewed <- pk_records_wi(dir, survey = "example", model_only = "drop")
+sum(x$detected) - sum(reviewed$detected)
+#> [1] 27
 
 # weeks of camera days as the visits, for one species
 pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7)
