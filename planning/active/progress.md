@@ -93,3 +93,13 @@ mandate; the merge stays with me.
   Lanes as on `main`. No umbrella, no closure.
 - The report's top three, now that #150 has merged: #121 (finish #128), #15 (finish #136), #99.
 - Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
+
+## Review, 2026-12-22
+
+- `/code-check branch`, three rounds, one finding each, all in the planning files: private text in
+  the resume block, then the wording of a finding in round 1's file and in round 2's. No round found
+  a false claim in `planning/backlog.md`.
+- It ended on an enumeration: the 8 added lines in `planning/` that speak of private text. The three
+  that are findings now say file, line and kind only.
+- Commits: `6cd7b9a` (the pass); the review's follow it.
+- Next: `/planning-archive`, `/gh-pr-push`
