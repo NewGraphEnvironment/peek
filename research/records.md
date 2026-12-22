@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units and short visits 2026-12-15 (#79) · **Issues:** #2, #26, #25, #55, #79 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units and short visits 2026-12-15 (#79); identifications by the model alone 2026-12-22 (#148) · **Issues:** #2, #26, #25, #55, #79, #148 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -102,14 +102,15 @@ from a count on the four bundles held for the first user:
   thousands of rows.
 - **A picture that names nothing is dropped and counted.** One bundle has 10,756 pictures that
   are not blank and carry no class, taxon, label or count, all written by the model.
-- **What the model alone identified is kept, or left out by `model_only = "drop"`** (#148). One
-  public bundle of the four has 3,693 of its 8,816 pictures of an animal species from the model
-  alone, 1,546 of them a species its country does not have; the reader cannot tell which are
-  right, so the caller chooses. They go before the merge: afterwards a person's row and the
-  model's are one record with one count. `Batch Upload` and an empty `identified_by` stay, since
-  neither says that nobody looked.
 - **Every other picture that is not blank is a detection,** set-up shots, people and vehicles
   included, under their labels. Choose the taxon when a history is built.
+
+**A sixth rule came later (#148, 2026-12-22): what the model alone identified is kept, or left out by
+`model_only = "drop"`.** One public bundle of the four has 3,693 of its 8,816 pictures of an animal species from the model
+alone, 1,546 of them a species its country does not have; the reader cannot tell which are
+right, so the caller chooses. They go before the merge: afterwards a person's row and the
+model's are one record with one count. `Batch Upload` and an empty `identified_by` stay, since
+neither says that nobody looked.
 
 **Checked against the tables the first user reads now** (`data-raw/records_wi_compare.R`,
 2026-11-25, two bundles, the earlier reader's fixes applied to both sides). There was no

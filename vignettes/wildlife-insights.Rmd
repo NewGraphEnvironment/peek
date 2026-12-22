@@ -118,7 +118,8 @@ model names what it sees, and a person may then confirm or change it. Where nobo
 model can name a species that does not live there. With `model_only = "drop"` those pictures are
 left out: `r left_out` of them here, which takes the detections from
 `r format(detections, big.mark = ",")` to `r format(sum(reviewed$detected), big.mark = ",")`. The
-cost is that an animal in a picture nobody reviewed is then read as not seen.
+cost is that an animal in a picture nobody reviewed is then read as not seen. The table counts what
+the default left out, so its row for these pictures reads 0.
 
 ```{r drops, echo = FALSE}
 rec <- ch[ch$group == "records", c("check", "n")]

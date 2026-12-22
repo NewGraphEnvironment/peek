@@ -244,7 +244,7 @@ wi_checks <- function(b, rec) {
   add("rec_outside", "records", "detections outside their deployment's start and end, dropped", rec$outside,
       seen(rec$outside), rec$outside)
   add("rec_model_only", "records",
-      "detections identified by Wildlife Insights' model alone, dropped where `model_only` is \"drop\"",
+      "detections only Wildlife Insights' model identified, dropped (none unless `model_only = \"drop\"`)",
       rec$model_only, "info", rec$model_only)
   add("rec_merged", "records", "detections of a taxon in a second the deployment already has, merged into it",
       rec$merged, "info", rec$merged)
