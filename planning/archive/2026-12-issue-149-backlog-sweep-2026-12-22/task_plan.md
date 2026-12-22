@@ -54,7 +54,7 @@ the last pass, so nothing is promoted.
 
 ### The lanes the pass makes
 
-None. `backlog_moves.sh lanes` prints the same line on the draft as on the file now: moves 13 and
+None. The lanes check prints the same line on the draft as on the file now: moves 13 and
 14 clash, and 14 waits on 13.
 
 ### Research issues and umbrellas
@@ -66,7 +66,7 @@ None to file.
 Frozen set: 33 open issues. Batched 4 (#59, #122, #123, #125), singles 25, umbrellas 2 (#130, #131
 in the Moves table), track 1 (#9), and this sweep's own issue (#149), named only in the
 `**Verified:**` paragraph. None closed, none transferred, none left open in a ticked batch.
-`backlog_moves.sh unplaced` on the draft names only #149.
+The coverage check on the draft names only #149.
 
 public repo: the file and the umbrella bodies will be scanned before writing.
 
@@ -96,15 +96,15 @@ public repo: the file and the umbrella bodies will be scanned before writing.
   and the model check
 - [x] Step 8 on this branch, never the default branch
 - [x] `/code-check` after the last edit to `planning/backlog.md`
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #149` outside any code
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #149` outside any code
   span, and no closing word before another issue
 
 ## Validation
 
 - [x] Tests pass (no code changes: `planning/backlog.md` only)
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 The coverage check prints `COVERAGE: all 33 frozen issues placed` (#149 exempt); the tick check
 prints `TICK: every open move ticks cleanly on a copy`; the lanes match `main`'s file after the

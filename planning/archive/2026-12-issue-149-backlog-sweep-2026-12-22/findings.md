@@ -99,7 +99,7 @@ each conflicts with `main`, #128 in `NEWS.md`, `research/lessons.md` and
 `tests/testthat/test-pk_history_times.R`, #136 in `research/lessons.md`; #128 conflicts with #150
 too, in the reader, its help page, `research/records.md` and `tests/testthat/helper-wi.R` besides, so
 whichever of the two merges second brings `main` in · unmarked 1.5.2 is still CRAN's latest (#51) ·
-`research_check.sh` flagged `research/recovery.md` (24,071 words, #65), `research/lessons.md`
+the research check flagged `research/recovery.md` (24,071 words, #65), `research/lessons.md`
 (7,211, #132), `research/bayesian_alignment.md` (4,838), `research/bayesian_alignment_removal.md`
 (3,221) and `research/dependencies.md` (3,080 on `main`, which pull request #136 revises): no new
 issue · no closure proposed · this pass is #149.
