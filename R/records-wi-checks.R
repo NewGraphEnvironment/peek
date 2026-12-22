@@ -226,7 +226,7 @@ wi_checks <- function(b, rec) {
   ## Identifications -------------------------------------------------------------------------
   i2 <- img[!no_ts, , drop = FALSE]
   animal <- !is.na(i2$class) & !i2$class %in% wi_blank_labels & !is.na(i2$species) & !i2$species %in% "sapiens"
-  model <- animal & i2$identified_by %in% "Computer vision"
+  model <- animal & i2$identified_by %in% wi_model_identifier
   batch <- animal & i2$identified_by %in% "Batch Upload"
   add("id_model", "identifications", "images of an animal species identified by Wildlife Insights' model alone",
       paste(wi_f0(sum(model)), "of", wi_f0(sum(animal))), seen(sum(model)), sum(model))
@@ -243,6 +243,9 @@ wi_checks <- function(b, rec) {
       seen(rec$no_name), rec$no_name)
   add("rec_outside", "records", "detections outside their deployment's start and end, dropped", rec$outside,
       seen(rec$outside), rec$outside)
+  add("rec_model_only", "records",
+      "detections identified by Wildlife Insights' model alone, dropped where `model_only` is \"drop\"",
+      rec$model_only, "info", rec$model_only)
   add("rec_merged", "records", "detections of a taxon in a second the deployment already has, merged into it",
       rec$merged, "info", rec$merged)
   add("rec_midnight_end", "records", "deployments whose end, written at midnight, is read as the end of that date",

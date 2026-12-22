@@ -102,6 +102,12 @@ from a count on the four bundles held for the first user:
   thousands of rows.
 - **A picture that names nothing is dropped and counted.** One bundle has 10,756 pictures that
   are not blank and carry no class, taxon, label or count, all written by the model.
+- **What the model alone identified is kept, or left out by `model_only = "drop"`** (#148). One
+  public bundle of the four has 3,693 of its 8,816 pictures of an animal species from the model
+  alone, 1,546 of them a species its country does not have; the reader cannot tell which are
+  right, so the caller chooses. They go before the merge: afterwards a person's row and the
+  model's are one record with one count. `Batch Upload` and an empty `identified_by` stay, since
+  neither says that nobody looked.
 - **Every other picture that is not blank is a detection,** set-up shots, people and vehicles
   included, under their labels. Choose the taxon when a history is built.
 
