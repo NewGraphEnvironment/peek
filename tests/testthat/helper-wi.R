@@ -81,10 +81,10 @@ wi_write <- function(x = wi_tables(), split = 0L, after = NULL) {
 }
 
 # The bundle read: `edit` changes the tables before they are written.
-read_wi <- function(edit = NULL, survey = "wi", fixes = NULL, ...) {
+read_wi <- function(edit = NULL, survey = "wi", fixes = NULL, model_only = "keep", ...) {
   x <- wi_tables()
   if (!is.null(edit)) x <- edit(x)
-  pk_records_wi(wi_write(x, ...), survey = survey, fixes = fixes)
+  pk_records_wi(wi_write(x, ...), survey = survey, fixes = fixes, model_only = model_only)
 }
 
 # One check's row of the checks a read returns.

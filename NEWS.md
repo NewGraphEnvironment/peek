@@ -1,3 +1,9 @@
+# peek 0.5.0
+
+* `pk_records_wi()` gains `model_only`: `"drop"` leaves out the detections only Wildlife Insights'
+  model identified, before the rows of one second become one, and the check `rec_model_only`
+  counts them. The default, `"keep"`, reads every bundle as before.
+
 # peek 0.4.2
 
 * A visit or replicate label in Latin-1 beyond ASCII builds a history, where it stopped

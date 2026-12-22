@@ -5471,6 +5471,47 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
+    id = "wi-model-kept", what = "a detection only the model identified kept when asked to drop it",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "model <- model_only == \"drop\" & det$identified_by %in% wi_model_identifier",
+      "model <- rep(FALSE, nrow(det))"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-model-default", what = "a detection only the model identified dropped unasked",
+    file = "R/pk_records_wi.R",
+    edits = list(c("if (missing(model_only)) model_only <- \"keep\"", "if (missing(model_only)) model_only <- \"drop\"")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-model-unrecorded", what = "an identifier not recorded read as the model",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "det$identified_by %in% wi_model_identifier",
+      "!det$identified_by %in% \"Person\""
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-model-uncounted", what = "the detections left out not counted",
+    file = "R/pk_records_wi.R",
+    edits = list(c("rec$model_only <- sum(model)", "rec$model_only <- 0L")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-model-after-merge", what = "the model's rows left out after the merge has mixed their counts in",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c("  det <- det[!model, , drop = FALSE]\n", ""),
+      c("  merged <- wi_second_merge(det)\n",
+        paste0("  merged <- wi_second_merge(det)\n  at <- function(d) paste(d$deployment_id, d$taxon, d$timestamp)\n",
+               "  merged <- merged[at(merged) %in% at(det[!model, ]), , drop = FALSE]\n"))
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
     id = "wi-merge-second-sum", what = "the images of one second added up",
     file = "R/pk_records_wi.R",
     edits = list(c(
