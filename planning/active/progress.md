@@ -77,3 +77,19 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-22
+
+- Resumed. `origin/main` was at `3fe2ba2`: pull request #150 merged and was released as 0.5.0. No
+  conflict on the merge.
+- Re-list: 33 open against 33 frozen. #148 closed; #151 (split the three slowest recovery test
+  files) is new and left for the next pass.
+- The "#150 merged" case of the plan was applied: #148 is on a "Closed since" line and not a single,
+  #126 waits on #128 alone, and the paragraph is written again. #128 now conflicts with `main` in
+  seven files, measured by `git merge-tree`; #136 in one, as before.
+- The research check flags the same five files at the same counts. unmarked 1.5.2 is still CRAN's
+  latest.
+- Coverage: all 33 frozen issues placed (#149 exempt). Scan clean. Every open move ticks on a copy.
+  Lanes as on `main`. No umbrella, no closure.
+- The report's top three, now that #150 has merged: #121 (finish #128), #15 (finish #136), #99.
+- Next: `/code-check branch`, `/planning-archive`, `/gh-pr-push`
