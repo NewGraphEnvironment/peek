@@ -544,8 +544,9 @@ no parallel running: the check's log gives it 100 minutes of processor time in 3
 run and 175 in 64 on another. The runner installs a threaded OpenBLAS, the likely cause, not tested.
 So a worker a core may gain little unless each worker's threads are held to one, and the plan
 measures that before it chooses a worker count. The gain is measured on the check's own runner,
-more than one run before and after, since the check step has taken 38 to 67 minutes, and is written in the pull request; the workflow's comment on its time limit is then read
-again. No file under `R/` changes, so no logged run. Members: #151.
+more than one run before and after, since the check step has taken 38 to 67 minutes, and is written
+in the pull request; the workflow's comment on its time limit is then read again. No file under `R/`
+changes, so no logged run. Members: #151.
 
 ## Singles
 
