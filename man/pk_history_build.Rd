@@ -128,9 +128,9 @@ so a camera taken down at 23:59:59 on a period's last day was out for all of it;
 one second a unit more than \code{\link[=pk_effort_tally]{pk_effort_tally()}} counts, whose \code{by = "day"} shows the days
 out by date. A site left with no visit keeps its row, so a \code{site} covariate table stays in
 step; \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}} drops it with a warning. With \code{min_share = 0}, the default, every
-visit is kept. For a site out without a break, \code{from = "site"} leaves one
-short visit at most, and \code{\link[=pk_history_days]{pk_history_days()}} gives each visit's days out, so a fit can keep the short ones and let
-detection depend on them.
+visit is kept. For a site out without a break, \code{from = "site"} leaves one short visit at
+most, and \code{\link[=pk_history_days]{pk_history_days()}} gives each visit's days out, so a fit can keep the short ones
+and let detection depend on them.
 }
 
 \section{What a cell holds}{

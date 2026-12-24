@@ -330,7 +330,7 @@ sampling year, named by the bundle's event name, and a camera position in one se
 (owner, 2026-12-15): `by` names the unit by a column, `site / value`, and `cuts` cuts each
 deployment at days of the year, `site / date` for the date its period began. An event name is not
 a calendar year (`2007.01` began in 2008), so both are needed. A cut falls at the cameras'
-midnight. Bush and road cameras at one position stay two units, as in the report.
+midnight. Bush and road cameras at one position stay two units.
 
 The units are the report's own, piece for piece, and every detection and day out is kept:
 
@@ -378,6 +378,6 @@ depending on log days:
 
 Short weeks lower weekly detection and move occupancy by up to 1.8 percentage points at half a
 week and 2.2 at a full one, where leaving them out costs up to 14 and 39 units their every
-detection; the log of days keeps every week, and its occupancy on the two calendars agrees within
-0.3 points. The collared peccary is `Dicotyles tajacu` in the bundle.
+detection; the log of days keeps every week, its occupancy within 0.3 points on the two
+calendars. The collared peccary is `Dicotyles tajacu` in the bundle.
 
