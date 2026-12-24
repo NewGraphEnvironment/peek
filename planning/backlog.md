@@ -138,6 +138,23 @@ CRAN's latest (#51) · `research_check.sh` flagged `research/recovery.md` (24,07
 `research/bayesian_alignment_removal.md` (3,221) and `research/dependencies.md` (3,080 on `main`,
 which pull request #136 revises): no new issue · no closure proposed · this pass is #146.
 
+**Verified:** 2026-12-22 against 33 open issues, moves 13 and 14 open · **Produced by:** a read
+of the one open issue body this file placed nowhere, #148 (no comment), and of every placed issue
+changed since the last pass · #148 closed before this was written, by pull request #150, released
+in 0.5.0 · probed against `origin/main` `3fe2ba2`: what changed under `R/`, `tests/`, `vignettes/`
+and `data-raw/` since the last pass's `9a42227` is that pull request's, in `pk_records_wi()`, its
+checks, its tests, its mutation rows and its article, so the other placed issues' premises stand ·
+#126 names the detections #150 lets a caller leave out among its reasons since 2026-12-22, and stays
+a single · no move can start: move 13 waits on pull request #128 and move 14 on move 13, so
+finishing #128 is what frees one · pull requests #128 and #136 are open and each conflicts with
+`main`, #128 in `NEWS.md`, `R/pk_records_wi.R`, `man/pk_records_wi.Rd`, `research/lessons.md`,
+`research/records.md`, `tests/testthat/helper-wi.R` and `tests/testthat/test-pk_history_times.R`,
+#136 in `research/lessons.md` · unmarked 1.5.2 is still CRAN's latest (#51) · `research_check.sh`
+flagged `research/recovery.md` (24,071 words, #65), `research/lessons.md` (7,211, #132),
+`research/bayesian_alignment.md` (4,838), `research/bayesian_alignment_removal.md` (3,221) and
+`research/dependencies.md` (3,080 on `main`, which pull request #136 revises): no new issue · no
+closure proposed · #151, filed while this pass waited, is left for the next · this pass is #149.
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -471,7 +488,7 @@ check's message (the first, as `unique()` keeps it, unless the owner says otherw
 - #107: build the weak-penalty sensitivity check as a diagnostics row, split from move 5 (#70); whether to build it, and what it says on low-detection data, are its gate's (model: fable).
 - #97: whether removal takes sites with different numbers of passes; waits on the owner's answer in its body. If yes it is a plan of its own, beside #38 and the first-user repo's issue 6.
 - #121: the cameras' offset from UTC in `pk_records_wi()`, and `pk_history_times()` stopping without it; built, in pull request #128, open. Move 13 waits on it.
-- #126: keep the detections `pk_records_wi()` drops, with the reason, beside its checks; after pull request #128, which edits the same reader, and its own pull request (model: opus).
+- #126: keep the detections `pk_records_wi()` drops, with the reason, beside its checks; after pull request #128, which edits the same reader, and its own pull request. Its gate is two questions its body leaves open: whether a dropped row's time is moved to UTC as the table's `time` is, since #128 makes that move after the drops, and what an image has whose deployment the bundle lacks, with no deployment to take an offset from; and whether those images, a drop the checks count (`rec_orphan`, blank images included) and its list of reasons leaves out, are kept too (model: opus).
 - #132: consolidate `research/lessons.md`, which every branch writes at its archive; after the open pull requests that add to it (#128, #136), and with any lesson a merged branch adds since merged in (model: sonnet).
 - #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; after pull request #136, which edits the same three files and rewrites the paragraph around its claim in `research/dependencies.md`, so each is read again on `main` first (model: sonnet).
 - #139: a survey that visits the same place in several years, fitted with covariates; its gate is the owner's: a random intercept through `unmarked::occu()`, which peek already wraps, one through another package, a helper that hands the history to spOccupancy, or the limit documented and refused. A term or a coded refusal in `pk_fit_occupancy()` costs at least occupancy's logged run, and a term also a recovery design of its own, and every model's run if a step the models share must change for it, which was not measured; a change to the refusal of `|` in `R/utils.R` costs every model's; a helper in a file of its own listed in `records_steps` (`R/records-columns.R`), or help text alone, costs none. If it is built in the fit, plan it beside #107 and #38 where those are also a yes, since each edits the same fit; a helper comes after move 13, which settles what a history's column is (model: fable then opus).
@@ -486,3 +503,5 @@ Closed at the pass of 2026-12-15, on the owner's word: #8 (going public): done, 
 Closed since the report of 2026-12-17, by move 12's pull request https://github.com/NewGraphEnvironment/peek/pull/138: #118 (text keys before a radix sort) and its umbrella #129.
 
 Closed since the report of 2026-12-18, by move 15's pull request https://github.com/NewGraphEnvironment/peek/pull/144: #135 (Latin-1 names in the history steps) and its umbrella #140.
+
+Closed since the report of 2026-12-22, by its own pull request https://github.com/NewGraphEnvironment/peek/pull/150: #148 (an argument of `pk_records_wi()` that leaves out the detections only Wildlife Insights' model identified).
