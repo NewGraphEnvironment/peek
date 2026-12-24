@@ -11,9 +11,11 @@
 #' trimmed of surrounding spaces. A camera swapped at one place is two visits at one site. A
 #' deployment with no place name, as every fuzzed deployment is (Wildlife Insights hides the
 #' place of one that recorded a threatened species), is its own site, named by its
-#' `deployment_id`. `start` and `end` are the deployment's dates as written, read as UTC; an end
-#' written at midnight (`00:00:00`) is a date, so the deployment runs to the last second of that
-#' date. `effort` is `end` minus `start`, in days.
+#' `deployment_id`. `start` and `end` are the deployment's dates as written, on the cameras'
+#' clock, and moved to UTC where an offset is given; an end written at midnight (`00:00:00`) is a
+#' date, so the deployment runs to the last second of that date on the camera's clock. `effort`
+#' is `end` minus `start`, in days. `utc_offset` is the hours the camera's clock was ahead of
+#' UTC, `NA` where not given (see the next section).
 #'
 #' Every image that is not blank is a detection of its taxon at its `timestamp`: the genus and
 #' species where both are given, and otherwise the label Wildlife Insights wrote
@@ -31,6 +33,27 @@
 #' is `NA`.
 #'
 #' A deployment with no detection keeps one row with no taxon and `detected` 0.
+#'
+#' @section The cameras' clock:
+#' A camera writes its own clock, set to some time zone, and a bundle does not say which. peek's
+#' table holds instants in UTC, so `utc_offset` gives the hours each camera's clock was ahead of
+#' UTC: negative west of Greenwich (-6 in Costa Rica), 0 for a camera set to UTC. It is the
+#' offset of the clock as it was set, not the place's time zone on the day: a camera not changed
+#' for daylight saving keeps one offset throughout. Give one number for every deployment, or a
+#' numeric vector named by `deployment_id` with one for each (a deployment a fix drops may be
+#' named), from -12 to 14.
+#'
+#' The move to UTC is the read's last step, after the end at midnight, the drops, the merge and
+#' the checks, so each of them reads the camera's own dates. It moves `start`, `end` and `time`,
+#' and `start` and `end` in `attr(x, "deployments")`, and leaves `effort` as it was. Each row
+#' carries its deployment's offset in `utc_offset`.
+#'
+#' Left out, the times are the cameras' clocks, as written, and `utc_offset` is `NA`. A history
+#' or a tally of effort can be built from them, but [pk_history_times()] stops on them, since
+#' it reads each time as an instant in UTC and moves it by the site's longitude: a camera's own
+#' clock would be moved twice. With an offset, the steps that cut time into days
+#' ([pk_history_build()], [pk_history_units()], [pk_effort_tally()]) cut it at UTC midnight, not
+#' at the cameras'.
 #'
 #' @section What is dropped, and counted:
 #' A detection that cannot be placed in a deployment is dropped, and the checks count it: an
@@ -70,15 +93,21 @@
 #' is worth reading before a fit: a place with two coordinates or two names on one point,
 #' deployments that overlap at one place, a deployment with more than half its images outside
 #' its dates (its clock set wrong?), images identified by the model alone, a label with no class
-#' the reader has not seen before. Whether a named
+#' the reader has not seen before, no `utc_offset` given (`time_utc_offset`), and a deployment
+#' whose offset is more than 4 hours from its longitude's, one hour for each 15 degrees, round
+#' the clock (`time_offset_longitude`): no clock in the time zone database is set more than about
+#' 3 hours from its place's, so such an offset may be given with its sign turned round, or be a
+#' clock set to UTC far from Greenwich, which it also flags. A sign turned round whose offset
+#' still lies within 4 hours of the longitude's is not seen. Whether a named
 #' place lies inside its country or a protected area is not checked: that needs a boundary
 #' file.
 #'
 #' `attr(x, "deployments")` holds one row per deployment, with its `site`, `placename`,
 #' `longitude`, `latitude`, `fuzzed`, `camera_id`, `feature_type`, `event_name` (the bundle's
-#' name for a round of deployments, such as a year) and `start` and `end`, for covariates and
-#' for grouping visits: [pk_history_units()] makes a place in one round a unit, by the event
-#' name joined to the records by `visit`. A fuzzed deployment's coordinates are not where it was.
+#' name for a round of deployments, such as a year), `start` and `end`, in UTC where an offset
+#' was given, and `utc_offset`, for covariates and for grouping visits: [pk_history_units()]
+#' makes a place in one round a unit, by the event name joined to the records by `visit`. A
+#' fuzzed deployment's coordinates are not where it was.
 #'
 #' Both attributes are read from the result as it comes back: taking columns from the table,
 #' or running [pk_records_check()] on it, drops them.
@@ -98,10 +127,14 @@
 #' @param fixes Corrections to the bundle: a data frame, the path to a CSV, or `NULL`, the
 #'   default, for none. See the section above.
 #' @param model_only What to do with detections only Wildlife Insights' model identified:
-#'   `"keep"`, the default, or `"drop"`. See the section above.
+#'   `"keep"`, the default, or `"drop"`. See "Identifications no person made".
+#' @param utc_offset The hours the cameras' clocks were ahead of UTC, negative west: one number,
+#'   or a numeric vector named by `deployment_id`. `NULL`, the default, leaves the times on the
+#'   cameras' clocks and marks them `NA`. See "The cameras' clock".
 #'
-#' @return A detection-record table (see [pk_records_check()], which it passes), with the
-#'   attributes `checks` and `deployments` described above.
+#' @return A detection-record table (see [pk_records_check()], which it passes), with a column
+#'   `utc_offset` after the table's own, and the attributes `checks` and `deployments`
+#'   described above.
 #'
 #' @seealso [pk_records_check()], [pk_events_group()], [pk_history_build()]
 #' @export
@@ -126,7 +159,12 @@
 #' dep <- attr(x, "deployments")
 #' x$event_name <- dep$event_name[match(x$visit, dep$deployment_id)]
 #' # units <- pk_history_units(x, by = "event_name")
-pk_records_wi <- function(dir, survey, fixes = NULL, model_only = c("keep", "drop")) {
+#'
+#' # the cameras were set to Costa Rica's clock, six hours behind UTC: read so, the times are
+#' # instants in UTC, which times of day need
+#' x <- pk_records_wi(dir, survey = "example", utc_offset = -6)
+#' head(x[c("visit", "time", "utc_offset")])
+pk_records_wi <- function(dir, survey, fixes = NULL, model_only = c("keep", "drop"), utc_offset = NULL) {
   chk::chk_string(dir)
   if (!dir.exists(dir)) wi_abort("`dir` names no directory: ", dir, ".")
   chk::chk_string(survey)
@@ -135,6 +173,7 @@ pk_records_wi <- function(dir, survey, fixes = NULL, model_only = c("keep", "dro
   chk::chk_subset(model_only, c("keep", "drop"))
   fixes <- wi_fixes_read(fixes)
   b <- wi_bundle_read(dir)
+  ids <- b$deployments$deployment_id
   b <- wi_fixes_apply(b, fixes)
   b$deployments <- wi_deployments_type(b$deployments)
   dep <- b$deployments
@@ -147,6 +186,7 @@ pk_records_wi <- function(dir, survey, fixes = NULL, model_only = c("keep", "dro
       "and another deployment's place name is that id: the two places would be one site."
     )
   }
+  dep$utc_offset <- wi_offset_read(utc_offset, ids, dep$deployment_id)
   b$deployments <- dep
 
   img <- b$images
@@ -193,15 +233,23 @@ pk_records_wi <- function(dir, survey, fixes = NULL, model_only = c("keep", "dro
     replicate = rep(NA_character_, nrow(rows)), start = dep$start[k], end = dep$end[k],
     effort = as.numeric(difftime(dep$end[k], dep$start[k], units = "days")),
     effort_unit = rep("day", nrow(rows)), time = rows$time, taxon = rows$taxon, detected = rows$detected,
-    count = rows$count, stringsAsFactors = FALSE
+    count = rows$count, utc_offset = dep$utc_offset[k], stringsAsFactors = FALSE
   )
   x <- x[order(k, x$time, x$taxon, method = "radix", na.last = TRUE), , drop = FALSE]
   x <- pk_records_check(x)
-  attr(x, "checks") <- wi_checks(b, rec)
+  checks <- wi_checks(b, rec)
+  # the move to UTC is the last step, so the midnight end, the drops, the merge and the checks
+  # each read the camera's own dates; a deployment with no offset keeps its clock's times
+  shift <- function(v, h) v - ifelse(is.na(h), 0, h) * 3600
+  x$start <- shift(x$start, x$utc_offset)
+  x$end <- shift(x$end, x$utc_offset)
+  x$time <- shift(x$time, x$utc_offset)
+  attr(x, "checks") <- checks
   attr(x, "deployments") <- data.frame(
     deployment_id = dep$deployment_id, site = dep$site, placename = dep$placename, longitude = dep$longitude,
     latitude = dep$latitude, fuzzed = dep$fuzzed, camera_id = dep$camera_id, feature_type = dep$feature_type,
-    event_name = dep$event_name, start = dep$start, end = dep$end, stringsAsFactors = FALSE
+    event_name = dep$event_name, start = shift(dep$start, dep$utc_offset), end = shift(dep$end, dep$utc_offset),
+    utc_offset = dep$utc_offset, stringsAsFactors = FALSE
   )
   x
 }

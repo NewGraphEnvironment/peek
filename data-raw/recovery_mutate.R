@@ -31,7 +31,7 @@
 # (peek#12), activity overlap (peek#13) and richness (peek#14) did. The rows for the detection-record table
 # and the steps after the read (peek#2) follow the models', and the electrofishing reader's (peek#26)
 # follow those, then the Wildlife Insights reader's (peek#25), the times of day's (peek#55) and the
-# units and short visits' (peek#79).
+# units and short visits' (peek#79), then the cameras' clock's (peek#121).
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -6637,6 +6637,165 @@ mutations <- list(
       "cell <- cbind(match(short$site, rownames(out)), short$period + 1)\n    out[cell][out[cell] %in% 0L] <- NA_integer_"
     )),
     tests = "pk_history_build"
+  ),
+  # ---- the cameras' clock (peek#121)
+  list(
+    id = "wi-offset-sign", what = "the offset added, not taken off, on the way to UTC",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "shift <- function(v, h) v - ifelse(is.na(h), 0, h) * 3600",
+      "shift <- function(v, h) v + ifelse(is.na(h), 0, h) * 3600"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-before-checks", what = "the deployments moved to UTC before the checks read their dates",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "  checks <- wi_checks(b, rec)\n",
+      paste0(
+        "  h <- ifelse(is.na(b$deployments$utc_offset), 0, b$deployments$utc_offset) * 3600\n",
+        "  b$deployments$start <- b$deployments$start - h\n",
+        "  b$deployments$end <- b$deployments$end - h\n",
+        "  checks <- wi_checks(b, rec)\n"
+      )
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-order", what = "offsets named by deployment matched by their order",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "unname(as.numeric(utc_offset[kept]))",
+      "unname(as.numeric(utc_offset))[seq_along(kept)]"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-attr-unmoved", what = "the deployments beside the table left on the cameras' clock",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "start = shift(dep$start, dep$utc_offset), end = shift(dep$end, dep$utc_offset),",
+      "start = dep$start, end = dep$end,"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-unmarked", what = "a read with no offset marked as one on UTC",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (is.null(utc_offset)) return(rep(NA_real_, length(kept)))",
+      "if (is.null(utc_offset)) return(rep(0, length(kept)))"
+    )),
+    tests = "pk_records_wi|pk_history_times"
+  ),
+  list(
+    id = "wi-offset-finite", what = "an offset that is missing or not finite let through to an unclear stop",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "if (!is.numeric(utc_offset) || !length(utc_offset) || any(!is.finite(utc_offset))) {",
+      "if (!is.numeric(utc_offset) || !length(utc_offset)) {"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-range", what = "an offset outside -12 to 14 let through",
+    file = "R/records-wi.R",
+    edits = list(c("if (out[1] < -12 || out[2] > 14) {", "if (FALSE) {")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-range-edge", what = "the offsets at -12 and 14 refused",
+    file = "R/records-wi.R",
+    edits = list(c("if (out[1] < -12 || out[2] > 14) {", "if (out[1] <= -12 || out[2] >= 14) {")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-unnamed", what = "several offsets with no names let through to an unclear stop",
+    file = "R/records-wi.R",
+    edits = list(c("    if (length(utc_offset) > 1L) {", "    if (FALSE) {")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-partly-named", what = "an offset with no name among named ones let through to an unclear stop",
+    file = "R/records-wi.R",
+    edits = list(c("if (any(is.na(nm) | !nzchar(nm))) {", "if (FALSE) {")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-twice", what = "a deployment named twice in the offsets let through",
+    file = "R/records-wi.R",
+    edits = list(c("if (anyDuplicated(nm)) wi_abort(", "if (FALSE) wi_abort(")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-unknown", what = "an offset for a deployment the bundle lacks let through",
+    file = "R/records-wi.R",
+    edits = list(c("odd <- setdiff(nm, ids)", "odd <- character()")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-dropped", what = "an offset for a deployment a fix dropped refused",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "wi_offset_read(utc_offset, ids, dep$deployment_id)",
+      "wi_offset_read(utc_offset, dep$deployment_id, dep$deployment_id)"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-offset-gone", what = "a deployment left with no offset read with none",
+    file = "R/records-wi.R",
+    edits = list(c("gone <- setdiff(kept, nm)", "gone <- character()")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-check-offset-none", what = "a read with no offset not found",
+    file = "R/records-wi-checks.R",
+    edits = list(c("if (any(given)) \"info\" else \"found\", sum(given))", "\"info\", sum(given))")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-check-offset-hours", what = "the offset's bar at 4.1 hours from the longitude's, not 4",
+    file = "R/records-wi-checks.R",
+    edits = list(c("%% 24 - 12) > 4", "%% 24 - 12) > 4.1")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-check-offset-round", what = "the offset's distance from the longitude's not taken round the clock",
+    file = "R/records-wi-checks.R",
+    edits = list(c(
+      "far <- judged & abs(((dep$utc_offset - dep$longitude / 15) + 12) %% 24 - 12) > 4",
+      "far <- judged & abs(dep$utc_offset - dep$longitude / 15) > 4"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-check-offset-no-longitude", what = "a deployment with no longitude judged, so its missing distance stops the read",
+    file = "R/records-wi-checks.R",
+    edits = list(c("judged <- given & !is.na(dep$longitude)", "judged <- given")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-check-offset-unjudged", what = "no offset to judge read as a pass",
+    file = "R/records-wi-checks.R",
+    edits = list(c("if (!any(judged)) \"info\" else seen(sum(far)), sum(far))", "seen(sum(far)), sum(far))")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "times-offset-stop", what = "a timed detection on a camera's clock read as UTC",
+    file = "R/pk_history_times.R",
+    edits = list(c("  if (\"utc_offset\" %in% names(x)) {", "  if (FALSE) {")),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "times-offset-untimed", what = "a detection with no time stopped on its missing offset",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "n <- sum(x$detected %in% 1L & !is.na(x$time) & is.na(x$utc_offset))",
+      "n <- sum(x$detected %in% 1L & is.na(x$utc_offset))"
+    )),
+    tests = "pk_history_times"
   ),
   # ---- a goodness-of-fit row for each statistic, and removal's site by site statistic (#109)
   list(
