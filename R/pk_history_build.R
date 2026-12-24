@@ -33,7 +33,7 @@
 #' date ends there, however far it is from Greenwich. Cameras on different clocks share one
 #' calendar of dates, each read on its own clock. Where `utc_offset` is `NA` the times are a
 #' camera's clock already, and are cut as they are written. In a table with no such column a day
-#' is a UTC day; drop the column to have UTC days from any table. An offset that is not a
+#' is a UTC day, so dropping a column of offsets gives UTC days. An offset that is not a
 #' number, is outside -12 to 14 or differs within a survey unit is refused.
 #'
 #' @section Where periods begin:
@@ -43,13 +43,13 @@
 #' every site. A column is the same dates at every site, and a site has a short visit in any
 #' period it had a camera out for only part of, so often at both ends.
 #'
-#' `"site"` counts from each site's own first `start`, to the second. Its first visit is then a
-#' full one if a unit was out that long, so a site out without a break has one short visit at
-#' most, its last. Columns are named `"1"`, `"2"` and so on: the site's first period, its second,
-#' not a date, so a `visit` covariate holds in column 2 each site's value for its own second
-#' period, which began `visit` days after the site's first `start`. The history is as wide as
-#' the longest site, gaps between its units included. A place with cameras out in several years
-#' is better made one unit a year first, with [pk_history_units()].
+#' `"site"` counts from each site's own first `start`, to the second, so a site out without a
+#' break has one short visit at most, its last. Columns are named `"1"`, `"2"` and so on: the
+#' site's first period, its second, not a date, so a `visit` covariate holds in column 2 each
+#' site's value for its own second period, which began `visit` days after the site's first
+#' `start`. The history is as wide as the longest site, gaps between its units included. A place
+#' with cameras out in several years is better made one unit a year first, with
+#' [pk_history_units()].
 #'
 #' @section Short visits:
 #' With visits of a number of days, a site has a visit wherever a unit was out for any part of

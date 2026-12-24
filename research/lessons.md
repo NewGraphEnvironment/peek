@@ -308,8 +308,8 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   not. Hold the edge with a case written to sit on it. (#130, 2026-12-24)
 - **A defect no row can show red may be guarding nothing.** Cuts kept untouched times out of a
   move to the cameras' clock and back, to save their last bit; the row that removed it went
-  unnoticed at every offset tried, since adding and taking off one number is exact while a time
-  keeps its power of two (2004 to 2038). The branch went, not the test. (#130, 2026-12-24)
+  unnoticed, since adding and taking off one number is exact while a time keeps its power of two
+  (2004 to 2038). The branch went, not the test. (#130, 2026-12-24)
 
 ## Readers
 

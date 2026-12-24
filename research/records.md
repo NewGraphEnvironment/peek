@@ -61,7 +61,7 @@ measure or a source's own identifier rides.
 One such column has a meaning: `utc_offset` (#121), the hours a camera's clock was ahead of
 UTC, `NA` where the times are a camera's clock not placed in UTC. It decides whose midnight a day
 begins at (#125), and `pk_history_times()` refuses a timed detection marked `NA`. A table with no
-such column is taken as UTC, so taking columns by name, without it, moves the days.
+such column is taken as UTC, so a table that loses its offsets is counted in UTC days.
 
 ## How each source fills them
 

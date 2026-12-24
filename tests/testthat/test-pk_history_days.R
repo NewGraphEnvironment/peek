@@ -46,7 +46,7 @@ test_that("an end within a second counts to that second's end, and a visit made 
   x <- camera("a", "2024-06-05 08:00:00", "2024-06-05 08:00:00")
   x$start <- x$end <- x$start + 0.5
   expect_equal(pk_history_days(x, visit = 1)[[1]], days(0.5), tolerance = 1e-6)
-  # the second is the cameras': an offset in thirds of an hour leaves a part of one in UTC
+  # the second is the cameras': an offset with a seventh of an hour leaves a part of one in UTC
   y <- on_clock(camera("a", "2024-06-03 00:00:00", "2024-06-03 23:59:59"), 9 + 2 / 3 + 1 / 7)
   expect_identical(unname(pk_history_days(y, visit = 1)), matrix(1))
 })

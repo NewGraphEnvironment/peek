@@ -688,7 +688,7 @@ test_that("a history of days refuses an offset it cannot read", {
   expect_identical(dim(pk_history_build(x[0, ], taxon = "deer", visit = 1)), c(0L, 0L))
 })
 
-test_that("from = \"site\" counts each row's periods from its own first start, so its last alone is short", {
+test_that("from = \"site\" counts each row's periods from its own first start, to the second", {
   x <- rbind(
     # out 16 days from 16:00: two full weeks and two days; seen a second before its first week ends
     # and on the instant its third begins
