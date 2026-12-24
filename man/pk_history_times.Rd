@@ -36,6 +36,15 @@ midnight and up to but not including \code{2 * pi}. The table's \code{time} is a
 an animal keeps time by the sun, so each instant is read against its site's position, given
 in \code{sites}.
 }
+\section{What it needs from a reader}{
+
+Each \code{time} an instant in UTC. A camera writes its own clock, so a reader whose source does
+not say the clock's offset from UTC marks its table with a column \code{utc_offset}, \code{NA} where
+not known, as \code{\link[=pk_records_wi]{pk_records_wi()}} does when its \code{utc_offset} is not given. A timed detection
+whose \code{utc_offset} is \code{NA} stops this step, since its time, read as UTC and moved by the
+site's longitude, would be moved twice. A table with no \code{utc_offset} column is read as UTC.
+}
+
 \section{Which time of day}{
 
 \itemize{
@@ -104,10 +113,16 @@ mean_solar <- pk_history_times(x, sites, time = "mean_solar")
 fit <- pk_fit_overlap(times$hare, times$lynx, nboot = 0)
 fit$estimates
 
-# from a Wildlife Insights bundle, the sites come from its deployments: one row a site,
-# where a site's deployments may carry several positions, and a fuzzed one is fuzzed
-# dep <- attr(pk_records_wi(...), "deployments")
-# sites <- dep[!duplicated(dep$site), c("site", "latitude", "longitude")]
+# from a Wildlife Insights bundle, read with its cameras' offset from UTC (six hours behind)
+dir <- system.file("extdata", "wi_example", package = "peek")
+wi <- pk_records_wi(dir, survey = "example", utc_offset = -6)
+# the sites come from its deployments: one row a site, where a site's deployments may carry
+# several positions, and a fuzzed one is fuzzed
+dep <- attr(wi, "deployments")
+wi_sites <- dep[!duplicated(dep$site), c("site", "latitude", "longitude")]
+deer <- pk_history_times(pk_events_group(wi), wi_sites, taxon = "Odocoileus virginianus")
+# in hours of the day
+head(deer[[1]] / (2 * pi) * 24)
 }
 \references{
 Nouvellet, P., Rasmussen, G. S. A., Macdonald, D. W. and Courchamp, F. (2012). Noisy clocks

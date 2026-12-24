@@ -131,6 +131,54 @@ Of the `r format(images - blank, big.mark = ",")` pictures that are not blank,
 `r format(dropped, big.mark = ",")` were dropped and `r format(merged, big.mark = ",")` merged into a
 row of their second.
 
+## Which clock are the times on?
+
+A camera writes its own clock, set to some time zone, and a bundle does not say which. peek's
+table holds instants in UTC, so the reader takes the cameras' **offset from UTC**: the hours a
+camera's clock was ahead of UTC, negative west of Greenwich. The simulated cameras keep Costa
+Rica's clock, six hours behind UTC, so their offset is -6.
+
+```{r clock}
+x_utc <- pk_records_wi(dir, survey = "example", utc_offset = -6)
+deer <- which(x$taxon == "Odocoileus virginianus")[1]
+data.frame(camera = x$time[deer], utc = x_utc$time[deer], utc_offset = x_utc$utc_offset[deer])
+```
+
+```{r clock-check, include = FALSE}
+stopifnot(
+  format(x$time[deer], "%H:%M:%S") == "00:41:53", format(x_utc$time[deer], "%H:%M:%S") == "06:41:53",
+  all(is.na(x$utc_offset)), all(x_utc$utc_offset == -6),
+  identical(x_utc$effort, x$effort), identical(x_utc$visit, x$visit)
+)
+```
+
+The first deer picture was taken at 00:41 on the camera's clock, which is 06:41 in UTC. Read
+without the offset, the times are the cameras' clocks, `utc_offset` is `NA` on every row, and
+a check says so. The step that turns times into times of day, `pk_history_times()`, reads each
+time as an instant in UTC and moves it by its site's longitude, so it stops on such a table
+rather than move a camera's clock twice:
+
+```{r clock-stop, error = TRUE}
+sites <- dep[!duplicated(dep$site), c("site", "latitude", "longitude")]
+pk_history_times(x[deer, ], sites, time = "mean_solar")
+```
+
+With the offset, the picture comes back at its time by the sun at its site, 4 minutes for each
+degree of longitude east of the 90 degrees west that the cameras' clock keeps:
+
+```{r clock-sun}
+by_sun <- pk_history_times(x_utc[deer, ], sites, time = "mean_solar")[[1]]
+format(as.POSIXct(by_sun / (2 * pi) * 86400, origin = "1970-01-01", tz = "UTC"), "%H:%M")
+```
+
+```{r clock-sun-check, include = FALSE}
+stopifnot(format(as.POSIXct(by_sun / (2 * pi) * 86400, origin = "1970-01-01", tz = "UTC"), "%H:%M") == "01:05")
+```
+
+The read's own rules (the end at midnight, the pictures dropped and merged, the checks) are
+decided on the camera's clock, and the move to UTC is made last, so the offset changes no count
+in the tables above.
+
 ## What should be read before a fit?
 
 ```{r found}
@@ -139,14 +187,15 @@ checks[checks$verdict == "found", c("id", "value")]
 ```
 
 ```{r found-check, include = FALSE}
-stopifnot(all(c("time_outside_dates", "effort_no_images", "read_initial") %in% checks$id[checks$verdict == "found"]))
+stopifnot(all(c("time_outside_dates", "effort_no_images", "read_initial", "time_utc_offset") %in%
+              checks$id[checks$verdict == "found"]))
 ```
 
 Each check is a row, and none stops the read. A `found` row is worth reading before a fit: a
 place given two coordinates, two place names on one point, deployments that overlap at one
 place, a deployment with more than half its pictures outside its dates, a camera that took no
-pictures at all (its days still count as effort, read as days with no animal), and pictures
-identified by the model alone. The read stops only where the table it would return would be
+pictures at all (its days still count as effort, read as days with no animal), pictures
+identified by the model alone, and a read given no offset from UTC, as this one was. The read stops only where the table it would return would be
 wrong: a file missing, a date that does not parse, a deployment with no end.
 
 The deployments come back beside the records, with their coordinates, camera, feature type and
@@ -174,6 +223,16 @@ stopifnot(nrow(y) == length(unique(x$site)), nrow(y) == 7, ncol(y) == 13)
 There is one row for each of the `r nrow(y)` sites and one column for each of the `r ncol(y)`
 weeks. A week a camera was not out is `NA`.
 
+```{r history-utc, include = FALSE}
+y_utc <- pk_history_build(x_utc, taxon = "Odocoileus virginianus", visit = 7)
+stopifnot(ncol(y) == 13, ncol(y_utc) == 14)
+```
+
+A history counts days as they fall in the table's times. Read with the offset, those are UTC
+days, and a deployment that ended at the last second of a date on the camera's clock ends six
+hours into the next UTC day, so the same deployments span `r ncol(y_utc)` weeks rather than
+`r ncol(y)`.
+
 ## What does it not do?
 
 - **It does not check where a place is.** Whether a place lies inside its country or a
@@ -184,6 +243,8 @@ weeks. A week a camera was not out is `NA`.
   year.
 - **It does not resolve names.** A taxon is the bundle's own text, its genus initial removed
   where an epithet is written "U. arctos". A names file is joined by the caller.
+- **It does not know the cameras' time zone.** A bundle does not say it, so the caller gives it
+  as `utc_offset`, and a check flags an offset more than 4 hours from its longitude's.
 - **It does not fetch.** It reads a bundle already downloaded and unzipped.
 
 ## How was it checked?
