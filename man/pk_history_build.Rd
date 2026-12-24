@@ -106,13 +106,12 @@ With visits of a number of days, \code{from} says where the first period begins.
 every site. A column is the same dates at every site, and a site has a short visit in any
 period it had a camera out for only part of, so often at both ends.
 
-\code{"site"} counts from each site's own first \code{start}, to the second, so a site out without a
-break has one short visit at most, its last. Columns are named \code{"1"}, \code{"2"} and so on: the
-site's first period, its second, not a date, so a \code{visit} covariate holds in column 2 each
-site's value for its own second period, which began \code{visit} days after the site's first
-\code{start}. The history is as wide as the longest site, gaps between its units included. A place
-with cameras out in several years is better made one unit a year first, with
-\code{\link[=pk_history_units]{pk_history_units()}}.
+\code{"site"} counts from each site's own first \code{start}, to the second, so its first period begins
+as one of its cameras goes out. Columns are named \code{"1"}, \code{"2"} and so on: the site's first
+period, its second, not a date, so a \code{visit} covariate holds in column 2 each site's value
+for its own second period, which began \code{visit} days after the site's first \code{start}. The
+history is as wide as the longest site, gaps between its units included. A place with cameras
+out in several years is better made one unit a year first, with \code{\link[=pk_history_units]{pk_history_units()}}.
 }
 
 \section{Short visits}{
@@ -128,9 +127,8 @@ so a camera taken down at 23:59:59 on a period's last day was out for all of it;
 one second a unit more than \code{\link[=pk_effort_tally]{pk_effort_tally()}} counts, whose \code{by = "day"} shows the days
 out by date. A site left with no visit keeps its row, so a \code{site} covariate table stays in
 step; \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}} drops it with a warning. With \code{min_share = 0}, the default, every
-visit is kept. For a site out without a break, \code{from = "site"} leaves one short visit at
-most, and \code{\link[=pk_history_days]{pk_history_days()}} gives each visit's days out, so a fit can keep the short ones
-and let detection depend on them.
+visit is kept, and \code{\link[=pk_history_days]{pk_history_days()}} gives each visit's days out, so a fit can keep the
+short ones and let detection depend on them.
 }
 
 \section{What a cell holds}{

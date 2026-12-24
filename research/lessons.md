@@ -443,11 +443,11 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   script.** One `str.replace()` joined two roxygen lines into one of 158 characters; an
   enumeration's own record typed 13 and 8 where `awk` on the log gave 14 and 7. (#121, 2026-12-15)
 - **A sentence true of one camera a site, or of an unbroken survey, is not true of every site.**
-  Two review rounds found "one short visit, its last" and "a short visit wherever a camera came
-  down part way" in the help, the article and the research file, each missing a condition ("out
-  without a break", "at most", the site and not the camera). When one copy of a claim gains a
-  condition, grep every copy for it, and try the claim on a site whose cameras were swapped
-  part way through a period. (#130, 2026-12-24)
+  "One short visit, its last" stood in the help, `NEWS.md`, the article and the research file, and
+  three review rounds each found a condition it lacked: out without a break, "at most", the
+  site's cameras on one clock. It was cut for what holds by construction (a site's first period
+  begins as one of its cameras goes out). Try such a claim on two cameras swapped part way
+  through a period, with a gap, and on two clocks, before publishing it. (#130, 2026-12-24)
 
 ## The references and the reads against the two books
 

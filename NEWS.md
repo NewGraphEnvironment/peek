@@ -9,7 +9,7 @@
   such column is counted as before
   ([#125](https://github.com/NewGraphEnvironment/peek/issues/125)).
 * `pk_history_build()` gains `from`: `"site"` counts periods from each site's own first `start`,
-  so a site out without a break has one short visit at most, its last. The columns are then the
+  so its first period begins as one of its cameras goes out. The columns are then the
   site's first period, its second and so on. The default, `"survey"`, is one calendar for every
   site, as before ([#123](https://github.com/NewGraphEnvironment/peek/issues/123)).
 * New `pk_history_days()`: the days each site was out in each visit, a matrix with the rows and

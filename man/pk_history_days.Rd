@@ -56,7 +56,7 @@ if (requireNamespace("unmarked", quietly = TRUE)) {
   fit$coefficients
 }
 
-# weeks from each site's own start: none of these had a break, so only a last week is short
+# weeks from each site's own start: here only a site's last week is short
 wi <- pk_records_wi(system.file("extdata", "wi_example", package = "peek"), survey = "example")
 round(pk_history_days(wi, visit = 7, from = "site"), 1)
 }

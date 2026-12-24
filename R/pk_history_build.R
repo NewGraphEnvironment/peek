@@ -43,13 +43,12 @@
 #' every site. A column is the same dates at every site, and a site has a short visit in any
 #' period it had a camera out for only part of, so often at both ends.
 #'
-#' `"site"` counts from each site's own first `start`, to the second, so a site out without a
-#' break has one short visit at most, its last. Columns are named `"1"`, `"2"` and so on: the
-#' site's first period, its second, not a date, so a `visit` covariate holds in column 2 each
-#' site's value for its own second period, which began `visit` days after the site's first
-#' `start`. The history is as wide as the longest site, gaps between its units included. A place
-#' with cameras out in several years is better made one unit a year first, with
-#' [pk_history_units()].
+#' `"site"` counts from each site's own first `start`, to the second, so its first period begins
+#' as one of its cameras goes out. Columns are named `"1"`, `"2"` and so on: the site's first
+#' period, its second, not a date, so a `visit` covariate holds in column 2 each site's value
+#' for its own second period, which began `visit` days after the site's first `start`. The
+#' history is as wide as the longest site, gaps between its units included. A place with cameras
+#' out in several years is better made one unit a year first, with [pk_history_units()].
 #'
 #' @section Short visits:
 #' With visits of a number of days, a site has a visit wherever a unit was out for any part of
@@ -63,9 +62,8 @@
 #' one second a unit more than [pk_effort_tally()] counts, whose `by = "day"` shows the days
 #' out by date. A site left with no visit keeps its row, so a `site` covariate table stays in
 #' step; [pk_fit_occupancy()] drops it with a warning. With `min_share = 0`, the default, every
-#' visit is kept. For a site out without a break, `from = "site"` leaves one short visit at
-#' most, and [pk_history_days()] gives each visit's days out, so a fit can keep the short ones
-#' and let detection depend on them.
+#' visit is kept, and [pk_history_days()] gives each visit's days out, so a fit can keep the
+#' short ones and let detection depend on them.
 #'
 #' @section What a cell holds:
 #' Each survey unit says one of three things about the taxon: detected (a row for it with
