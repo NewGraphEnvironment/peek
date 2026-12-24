@@ -131,8 +131,9 @@ records_readers <- c("R/pk_records_fdis.R", "R/pk_records_wi.R", "R/records-wi.R
 
 # The steps after the read that were added once every model had a logged run, and are on no
 # fit's path: each turns the table into an estimator's input, which a caller then passes to
-# the fit, or into a table the steps before a fit take, as `pk_history_units()` does. Like the
+# the fit (`pk_history_days()`'s is a covariate), or into a table the steps before a fit take, as
+# `pk_history_units()` does. Like the
 # readers they are listed here, outside `recovery_sources_none` in
 # R/recovery.R, so adding one moves no model's code digest and calls for no logged run.
 # `tests/testthat/test-recovery-bundle.R` reads this list too.
-records_steps <- c("R/pk_history_times.R", "R/pk_history_units.R")
+records_steps <- c("R/pk_history_times.R", "R/pk_history_units.R", "R/pk_history_days.R")

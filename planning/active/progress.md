@@ -94,3 +94,9 @@ built on 2026-12-24 by the plan session: PLAN-GATE pass 130-backlog-move-13-a-hi
 - Completed: `pk_history_build(from = )`; `history_periods()` and `history_out()`, the one place periods are cut and time out is counted
 - Tests: 5 new blocks, red first. 210 results on tables with no offset (example records, example bundle, the two camera surveys; lengths 1 to a million days, shares 0 to 1, tallies, cuts) `identical()` to `main`'s
 - Next: Phase 3
+
+## Phase 3, 2026-12-24 (UTC)
+
+- Completed: `pk_history_days()`, listed in `records_steps`, `CLAUDE.md`'s function list and the history's help; `check_pkgdown()` finds no problem. Members #122, #123 and #125 free
+- Tests: 8 blocks, red first, 95 checks pass; the bundle tests still pass, so no model's digest moved
+- Next: Phase 4

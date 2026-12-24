@@ -63,7 +63,9 @@
 #' one second a unit more than [pk_effort_tally()] counts, whose `by = "day"` shows the days
 #' out by date. A site left with no visit keeps its row, so a `site` covariate table stays in
 #' step; [pk_fit_occupancy()] drops it with a warning. With `min_share = 0`, the default, every
-#' visit is kept. `from = "site"` leaves fewer short visits to begin with.
+#' visit is kept. `from = "site"` leaves fewer short visits to begin with, and
+#' [pk_history_days()] gives each visit's days out, so a fit can keep the short ones and let
+#' detection depend on them.
 #'
 #' @section What a cell holds:
 #' Each survey unit says one of three things about the taxon: detected (a row for it with
@@ -119,8 +121,8 @@
 #'   `NA` in the rest. With `count = TRUE`, the same matrix as `visit = "replicate"` gives,
 #'   holding the number caught.
 #'
-#' @seealso [pk_fit_occupancy()], [pk_fit_multiscale()], [pk_records_check()],
-#'   [pk_effort_tally()]
+#' @seealso [pk_history_days()], [pk_history_units()], [pk_fit_occupancy()], [pk_fit_multiscale()],
+#'   [pk_records_check()], [pk_effort_tally()]
 #' @export
 #' @examples
 #' x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))

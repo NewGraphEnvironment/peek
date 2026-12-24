@@ -109,7 +109,9 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 `pk_records_check()`, `pk_events_group()`, `pk_effort_tally()` and `pk_history_build()`
 (peek#2), `pk_history_times()` (peek#55): the times of day `pk_fit_overlap()` takes, from
 records and site positions, and `pk_history_units()` (peek#79): records with each `site` renamed
-as a unit larger than a deployment, by a column or by days of the year. Both are listed in
+as a unit larger than a deployment, by a column or by days of the year, and
+`pk_history_days()` (peek#130): each visit's days out, a detection covariate in step with
+`pk_history_build(visit = <days>, from = )`. All three are listed in
 `records_steps` (`R/records-columns.R`), outside every model's digest, as the readers are in
 `records_readers`. The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
 files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle.
