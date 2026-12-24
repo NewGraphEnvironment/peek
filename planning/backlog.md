@@ -171,7 +171,7 @@ holds: the check step took 38 to 67 minutes on the last thirteen runs that passe
 2026-12-24), no file under `tests/` or in `DESCRIPTION` turns on testthat's parallel running, and
 testthat 3.3.2 runs two workers unless it is told otherwise; it is batch 21, a move of its own with
 #151 as its umbrella, since it shares no run or decision with another open issue and every pull
-request waits on it; move 13 edits the mutation table too, #56, #80, #83 and #145 the alignment
+request waits on it; moves 13, 14 and 16 edit the mutation table too, #56, #80, #83 and #145 the alignment
 check or the files it reads, and #65 and #99 `research/recovery.md`, so whichever merges second
 brings `main` in · moves 16 and 17 can start; move 13 is claimed and being built on its own branch,
 whose plan also edits `R/records-wi.R` and `tests/testthat/test-pk_records_wi.R` and builds nothing
@@ -451,7 +451,7 @@ user's bundles, outside the repository, so the move runs where they are. #125 al
 the reader's help and the Wildlife Insights article say of UTC days, as #128 leaves them. Pull
 request #128 (#121), merged 2026-12-24, gave the reader `utc_offset`. The new function's file is listed
 in `records_steps`, outside every model's digest; the file name is the gate's.
-`research/records.md` is near the research check's 3,000 words after #128. Its plan may split
+`research/records.md` is over the research check's 3,000 words after #128 (3,270). Its plan may split
 #122, or #125, into a pull request of its own. Its new step keys names the way batch 19
 settles (move 15 goes first).
 
@@ -516,8 +516,7 @@ reader's three files are in `records_readers`, outside every model's digest, so 
 `research/records.md` says a camera whose own clock was wrong is not corrected, which #153 changes;
 the research check flags that file (3,270 words), so the move adds no net length.
 Gate: whether #126 keeps the pictures of a deployment the bundle lacks, a drop the checks count
-(`rec_orphan`, blank images included) and its list of reasons leaves out, though its test wants every
-count to equal the table's rows; and how a shift is written in the fixes, days and hours or the true
+(`rec_orphan`, blank images included) and its list of reasons leaves out; and how a shift is written in the fixes, days and hours or the true
 time of a named picture. The plan decides the rest and says so. Suggested: a dropped row's time is
 moved to UTC as the table's `time` is, so it can be put back, and a picture with no deployment has a
 `utc_offset` of `NA`; one deployment may have more than one window, though a fix may change each field
@@ -533,16 +532,19 @@ nothing of it: whichever merges second brings `main` in. Members: #126, #153.
 
 #151: split the three slowest recovery test files so parallel workers can share them, and turn on
 testthat's parallel running for the check. No test is dropped, shortened or given another seed: the
-list of tests, by name, is the same before and after, and so is each one's result. Three things
-follow a split. The mutation table picks test files by a pattern on their names, and `recovery-overlap$`
+list of tests, by name, is the same before and after, and so is each one's result. Four things to
+plan for. The mutation table picks test files by a pattern on their names, and `recovery-overlap$`
 and `recovery-multiscale$` would miss a new file, so its rows are read again. The two alignment
 files, and the check that holds them, cite lines of the occupancy and multi-scale test files. And
 the mutation script runs several test runs side by side, each of which would start workers of its
 own once `DESCRIPTION` turns parallel running on, so the script says which it wants. testthat runs
 two workers unless told otherwise, and the shared check workflow takes no worker count, so
-`tests/testthat.R` is where one is set, from the cores the runner has. The gain is measured on the
-check's own runner, more than one run before and after, since runs of the suite have taken 38 to 67
-minutes, and is written in the pull request; the workflow's comment on its time limit is then read
+`tests/testthat.R` is where one is set. Fourth, the suite already keeps nearly three cores busy with
+no parallel running: the check's log gives it 100 minutes of processor time in 36 minutes on one
+run and 175 in 64 on another. The runner installs a threaded OpenBLAS, the likely cause, not tested.
+So a worker a core may gain little unless each worker's threads are held to one, and the plan
+measures that before it chooses a worker count. The gain is measured on the check's own runner,
+more than one run before and after, since the check step has taken 38 to 67 minutes, and is written in the pull request; the workflow's comment on its time limit is then read
 again. No file under `R/` changes, so no logged run. Members: #151.
 
 ## Singles
