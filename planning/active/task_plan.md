@@ -79,11 +79,12 @@ ordered.
 No research issue. One umbrella to file, titled "Backlog move 16: what the Wildlife Insights reader
 drops and corrects", with no label, as the earlier umbrellas have none; its body is in
 `findings.md`, "The umbrella's body". One comment on #151, pointing its plan to batch 21, since the
-issue is its own umbrella and its body has none of the batch's three warnings:
+issue is its own umbrella and its body has none of the batch's four warnings:
 
 > Move 17 of `planning/backlog.md`: read batch 21 there before planning. It names what a split of
 > these files touches: the mutation table's name patterns, the lines the alignment check cites, and
-> workers started inside workers.
+> workers started inside workers. It also says that the suite already keeps nearly three cores busy on
+> the check's runner, so what more workers gain is measured first.
 
 ### The placed count
 
@@ -119,8 +120,8 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] The coverage check with `SWEEP_ISSUE=154`. Write the umbrella's body to `$GD/umbrella_16.md`, after
   step 5 stamps the go (step 6 refuses an older draft); then step 6 with `UMBRELLAS=1`, and the public
   scan
-- [ ] `/code-check` on the written file and the umbrella's draft, before anything is filed
-- [ ] Step 7: file move 16's umbrella, write its number in place of `#<umbrella 16>` in the Moves row,
+- [x] `/code-check` on the written file and the umbrella's draft, before anything is filed
+- [x] Step 7: file move 16's umbrella, write its number in place of `#<umbrella 16>` in the Moves row,
   the Order row and the carry line; post the comment on #151; no closure to comment; run the tick check on a copy, the lanes and
   the model check
 - [ ] Step 8 on this branch, never the default branch

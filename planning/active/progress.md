@@ -23,3 +23,6 @@
 - Checks: 34 of 34 placed, the scan clean, the tick clean on a copy, the six clashes the plan names.
 - Review round 1: six findings, all fixed. The one that changes a move: the suite already keeps nearly
   three cores busy on the check's runner, so batch 21 says to measure with threads held to one.
+- Review round 2: one finding, a copy round 1's fix missed. The comment for #151 listed three of batch
+  21's four things to plan for, and now names the fourth; `task_plan.md` holds the text as posted.
+- Filed move 16's umbrella, #155, its body as reviewed, and posted the comment on #151.

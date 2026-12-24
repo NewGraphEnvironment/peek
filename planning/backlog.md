@@ -219,7 +219,7 @@ moves, and #9 points here.
 | - [ ] 13 | #130 | 17: a history's calendar (3 issues) | open: PR #128 merged | A | 12, 15 | opus |
 | - [ ] 14 | #131 | 18: the species by units matrix (1 issue) | open | A | 13 | opus |
 | - [x] 15 | #140 | 19: Latin-1 names in the history steps (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/144 | A | 12 | sonnet |
-| - [ ] 16 | #<umbrella 16> | 20: what the Wildlife Insights reader drops and corrects (2 issues) | open: PR #128 merged | B | — | opus |
+| - [ ] 16 | #155 | 20: what the Wildlife Insights reader drops and corrects (2 issues) | open: PR #128 merged | B | — | opus |
 | - [ ] 17 | #151 | 21: the slow recovery tests, side by side (1 issue) | open | C | — | sonnet |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
@@ -248,7 +248,7 @@ release.
 | 17 | #130 | a history's calendar: #123, #125, #122 | 3 | #123's columns and where a row's periods begin; #125's steps, mixed offsets and an `NA` offset; #122's zero-day visit, days or a share, and a visit `min_share` leaves out; each measured on the example bundle and #79's two surveys before it is chosen | — | one calendar in `pk_history_build()` decides all three: where a period begins, on whose midnight, and the columns the days-out matrix keeps; #79's script measures them, once per survey |
 | 18 | #131 | the species by units matrix: #59 | 1 | its columns (sites, visits or periods), unknown cells and taxa (its name and shape settled 2026-12-01) | — | it reads move 13's answer on what a column is, and both write `R/records-columns.R` and `research/records.md` |
 | 19 | #140 | Latin-1 names in the history steps: #135 | 1 | which spelling a unit's name carries where one name comes in two, in what `pk_history_units()` returns and in a check's message | — | one unit key shared by every step after the read, and the steps' own text keys, fixed with one test-and-mutation chain; after move 12 (merged), which ranked the sorts' keys and the events group's, and before move 13, which edits three of the steps |
-| 20 | #<umbrella 16> | what the Wildlife Insights reader drops and corrects: #126, #153 | 2 | whether #126 keeps the pictures of a deployment the bundle lacks; how #153's shift is written | — | one reader, one set of made-up bundles, one help page and one article section, and one run of the reader's mutation rows; #126's table shows which deployments need a shift |
+| 20 | #155 | what the Wildlife Insights reader drops and corrects: #126, #153 | 2 | whether #126 keeps the pictures of a deployment the bundle lacks; how #153's shift is written | — | one reader, one set of made-up bundles, one help page and one article section, and one run of the reader's mutation rows; #126's table shows which deployments need a shift |
 | 21 | #151 | the slow recovery tests, side by side: #151 | 1 | — | likely | every pull request waits on the check step, 38 to 67 minutes on the last thirteen runs that passed, so it pays back on each move after it |
 
 ### 1. The mutation table side by side
@@ -502,7 +502,7 @@ check's message (the first, as `unique()` keeps it, unless the owner says otherw
 
 ### 20. What the Wildlife Insights reader drops and corrects
 
-- [ ] Carried by move 16, #<umbrella 16>
+- [ ] Carried by move 16, #155
 
 **Touches:** `R/pk_records_wi.R`, `R/records-wi.R`, `R/records-wi-checks.R`, `man/pk_records_wi.Rd`, `tests/testthat/test-pk_records_wi.R`, `tests/testthat/helper-wi.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `research/records.md`, `vignettes/wildlife-insights.Rmd`, `NEWS.md`
 
