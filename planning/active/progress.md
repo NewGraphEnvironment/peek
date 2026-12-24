@@ -5,7 +5,7 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `130-backlog-move-13-a-history-s-calendar-on` off origin/main
 - Scaffolded PWF baseline from issue #130 with the drafted phases
-- Next: parked 2026-12-23; paste the block under ### Resume into a fresh session
+- Next: the plan gate passed; the build goes on in this session
 
 ### Resume
 
@@ -80,3 +80,5 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+built on 2026-12-24 by the plan session: PLAN-GATE pass 130-backlog-move-13-a-history-s-calendar-on base=main sha=2febeef20f297206f919e27dd0ac1abaed74f656 n=130
