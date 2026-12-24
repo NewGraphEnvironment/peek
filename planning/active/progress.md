@@ -82,3 +82,9 @@ mandate; the merge stays with me.
 ```
 
 built on 2026-12-24 by the plan session: PLAN-GATE pass 130-backlog-move-13-a-history-s-calendar-on base=main sha=2febeef20f297206f919e27dd0ac1abaed74f656 n=130
+
+## Phase 1, 2026-12-24 (UTC)
+
+- Completed: `records_clock()`, read by the history, the day and week tally and the cuts; the reader's range written once; help of four functions. Members #122, #123 and #125 free
+- Tests: 12 new blocks, red on `main`'s code first; the four touched files 889 pass
+- Next: Phase 2

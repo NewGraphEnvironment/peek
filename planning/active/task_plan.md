@@ -78,18 +78,18 @@ issues read both; #122's matrix must keep #123's columns. One new export and one
 
 ## Phase 1: Days on the cameras' clock (#125)
 
-- [ ] Before building: the backlog's members re-check for batch 17, as /planning-init step 4 gives it
-- [ ] Tests first, red on `main`'s code:
+- [x] Before building: the backlog's members re-check for batch 17, as /planning-init step 4 gives it
+- [x] Tests first, red on `main`'s code:
   - the example bundle read at -6 gives the same history (`visit` 1, 7, 14; `min_share` 0 and 0.5) and the same day and week tally as the read with no offset, `identical()`
   - `pk_history_units(cuts = )` on the two reads gives the same units, `place`, `period` and effort, with `start`, `end` and `time` of the -6 read 6 hours later, and the days out adding up as before
   - a hand-worked table of two sites at -6 and +10, written out, each cut at its own midnight on one calendar of dates; a detection just before and just after the local midnight
   - a column of `NA`, and no column, each give what the same table gives today
   - every quarter hour from -12 to 14: a deployment set at local midnight begins on that date and one ended at 23:59:59 ends on it
   - refusals in each of the three steps: text, `Inf`, 15, two offsets in one unit, `NA` beside a number in one unit; a zero-row table with the column passes, and so do an all-`NA` logical column, an all-`NA_real_` one and `NaN`
-- [ ] `records_clock(x)` in `R/records-columns.R`: the seconds to add to each row's times, 0 where there is no column or an `NA`, refusing what is listed above and naming a unit with `records_unit_label()`. The range is the reader's: write -12 and 14 once and have `wi_offset_read()` (`R/records-wi.R:470`, not in the move's Touches) read them there
-- [ ] `R/pk_history_build.R`, `R/pk_effort_tally.R` (`by = "day"` and `"week"` only; `by = "visit"` returns instants and is unchanged) and `units_cut()` in `R/pk_history_units.R` read it. In `units_cut()` a time is replaced only at a cut, as `cut - clock`, so an uncut deployment's times stay bit for bit
-- [ ] Help of the three steps and of `pk_records_wi()` ("Times and the cameras' clock"): days are the cameras' where the table says its offset
-- [ ] The three test files and `test-pk_records_wi.R` (the reader's refusals read the shared range) run side by side, all green
+- [x] `records_clock(x)` in `R/records-columns.R`: the seconds to add to each row's times, 0 where there is no column or an `NA`, refusing what is listed above and naming a unit with `records_unit_label()`. The range is the reader's: write -12 and 14 once and have `wi_offset_read()` (`R/records-wi.R:470`, not in the move's Touches) read them there
+- [x] `R/pk_history_build.R`, `R/pk_effort_tally.R` (`by = "day"` and `"week"` only; `by = "visit"` returns instants and is unchanged) and `units_cut()` in `R/pk_history_units.R` read it. In `units_cut()` a time is replaced only at a cut, as `cut - clock`, so an uncut deployment's times stay bit for bit
+- [x] Help of the three steps and of `pk_records_wi()` ("Times and the cameras' clock"): days are the cameras' where the table says its offset
+- [x] The three test files and `test-pk_records_wi.R` (the reader's refusals read the shared range) run side by side, all green
 
 ## Phase 2: Periods from each row's own start (#123)
 

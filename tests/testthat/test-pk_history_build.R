@@ -621,3 +621,65 @@ test_that("a site of unknown encoding names a replicate history's row as it was 
   }
   in_both_locales(check)
 })
+
+test_that("a table moved to UTC with its offset gives the history the cameras' clock gives", {
+  x <- example_clocks()
+  for (visit in c(1, 7, 14)) {
+    for (share in c(0, 0.5)) {
+      got <- pk_history_build(x$utc, taxon = "Odocoileus virginianus", visit = visit, min_share = share)
+      want <- pk_history_build(x$camera, taxon = "Odocoileus virginianus", visit = visit, min_share = share)
+      expect_identical(got, want)
+    }
+  }
+  # without the column its days are UTC days, and the last second of a date runs into a week more
+  bare <- x$utc[setdiff(names(x$utc), "utc_offset")]
+  expect_identical(ncol(pk_history_build(bare, taxon = "Odocoileus virginianus", visit = 7)), 14L)
+  expect_identical(ncol(pk_history_build(x$utc, taxon = "Odocoileus virginianus", visit = 7)), 13L)
+})
+
+test_that("cameras on different clocks share one calendar of dates, each cut at its own midnight", {
+  # each out two of its own dates, and seen a second before and a second after the midnight between
+  own <- function(site) {
+    camera(site, "2024-06-03 00:00:00", "2024-06-04 23:59:59", c("2024-06-03 23:59:59", "2024-06-04 00:00:01"))
+  }
+  x <- rbind(on_clock(own("west"), -6), on_clock(own("east"), 10))
+  # 16 hours apart in UTC
+  expect_identical(format(range(x$start)), c("2024-06-02 14:00:00", "2024-06-03 06:00:00"))
+  h <- pk_history_build(x, taxon = "deer", visit = 1)
+  expect_identical(h, matrix(1L, 2, 2, dimnames = list(c("east", "west"), c("2024-06-03", "2024-06-04"))))
+  # the first detection alone is on the first date at both
+  first <- x[!duplicated(x$site), ]
+  expect_identical(unname(pk_history_build(first, taxon = "deer", visit = 1)), matrix(c(1L, 1L, 0L, 0L), 2))
+})
+
+test_that("times with a missing offset, or no column of them, are cut as they are written", {
+  x <- rbind(camera("a", "2024-06-03 00:00:00", "2024-06-09 23:59:59", "2024-06-04 23:00:00"),
+             camera("b", "2024-06-05 16:00:00", "2024-06-12 02:00:00", "2024-06-11 01:00:00"))
+  want <- pk_history_build(x, taxon = "deer", visit = 1)
+  for (missing in list(NA, NA_real_, NaN, NA_character_)) {
+    x$utc_offset <- missing
+    expect_identical(pk_history_build(x, taxon = "deer", visit = 1), want)
+  }
+  # beside a unit with an offset, a unit with none keeps its clock's own dates
+  x$utc_offset <- NaN
+  mixed <- rbind(on_clock(x[x$site == "a", ], -6), x[x$site == "b", ])
+  expect_identical(pk_history_build(mixed, taxon = "deer", visit = 1), want)
+})
+
+test_that("a date on the cameras' clock begins and ends on it at every quarter hour's offset", {
+  x <- camera("a", "2024-06-03 00:00:00", "2024-06-05 23:59:59", "2024-06-05 23:59:59")
+  want <- matrix(c(0L, 0L, 1L), 1, dimnames = list("a", c("2024-06-03", "2024-06-04", "2024-06-05")))
+  for (hours in seq(-12, 14, by = 0.25)) {
+    expect_identical(pk_history_build(on_clock(x, hours), taxon = "deer", visit = 1, min_share = 1), want)
+  }
+})
+
+test_that("a history of days refuses an offset it cannot read", {
+  x <- camera("a", "2024-06-03 00:00:00", "2024-06-05 00:00:00", c("2024-06-03 05:00:00", "2024-06-04 05:00:00"))
+  for (bad in bad_offsets) {
+    x$utc_offset <- bad$offset
+    expect_error(pk_history_build(x, taxon = "deer", visit = 1), bad$says, fixed = TRUE)
+  }
+  x$utc_offset <- -6
+  expect_identical(dim(pk_history_build(x[0, ], taxon = "deer", visit = 1)), c(0L, 0L))
+})

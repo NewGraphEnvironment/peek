@@ -9,8 +9,10 @@
 #' With `by = "day"` or `"week"` it returns one row per site and period that had a unit out,
 #' counted from each unit's `start` and `end`:
 #' \itemize{
-#'   \item Days and weeks are taken in UTC, the time zone the table's times are in, so a
-#'     detection and the effort around it fall in the same period on every machine.
+#'   \item Days and weeks begin at midnight on the cameras' clock where the table's column
+#'     `utc_offset` gives its hours ahead of UTC, and at midnight UTC in a table with no such
+#'     column, as in [pk_history_build()] (see "Whose days" there). So a detection and the effort
+#'     around it fall in the same period on every machine.
 #'   \item A week runs from Monday to Sunday, and is named by its Monday.
 #'   \item `days` is the time units were out within the period, in days, so a camera set at
 #'     16:00 adds a third of a day to its first date. Two units out together add up; two that
@@ -47,8 +49,8 @@ pk_effort_tally <- function(x, by = "visit") {
   chk::chk_string(by)
   chk::chk_subset(by, c("visit", "day", "week"))
   x <- pk_records_check(x)
-  u <- x[!duplicated(records_unit_key(x)), c("survey", "site", "visit", "replicate", "start", "end", "effort",
-                                             "effort_unit")]
+  first_row <- !duplicated(records_unit_key(x))
+  u <- x[first_row, c("survey", "site", "visit", "replicate", "start", "end", "effort", "effort_unit")]
   begin <- as.numeric(u$start)
   finish <- as.numeric(u$end)
   if (by == "visit") {
@@ -65,7 +67,11 @@ pk_effort_tally <- function(x, by = "visit") {
       " of ", nrow(u), " survey units have none. Use `by = \"visit\"`."
     )
   }
-  # the UTC dates each unit was out on: from its first, to the last it reached before ending
+  # on the cameras' clock, where the table gives its offset, so a day begins at their midnight
+  clock <- records_clock(x)[first_row]
+  begin <- begin + clock
+  finish <- finish + clock
+  # the dates each unit was out on: from its first, to the last it reached before ending
   first <- floor(begin / 86400)
   last <- pmax(first, ceiling(finish / 86400) - 1)
   n <- last - first + 1

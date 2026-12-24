@@ -459,7 +459,7 @@ wi_dms_res <- function(x) {
 # The cameras' offset from UTC (peek#121), in hours, one per deployment in `kept`: `NULL` gives
 # `NA` for each. One number applies to every deployment; a vector is named by `deployment_id`,
 # and may name a deployment of the bundle (`ids`) that a fix dropped. It is the offset of the
-# clock as set, so -12 to 14, the offsets clocks are set to.
+# clock as set, so within `records_offset_range`, the offsets clocks are set to.
 wi_offset_read <- function(utc_offset, ids, kept) {
   if (is.null(utc_offset)) return(rep(NA_real_, length(kept)))
   if (!is.numeric(utc_offset) || !length(utc_offset) || any(!is.finite(utc_offset))) {
@@ -467,9 +467,10 @@ wi_offset_read <- function(utc_offset, ids, kept) {
              "deployment_id, none missing.")
   }
   out <- range(utc_offset)
-  if (out[1] < -12 || out[2] > 14) {
-    wi_abort("`utc_offset` must lie from -12 to 14 hours, the offsets clocks are set to; it holds ",
-             if (out[1] < -12) out[1] else out[2], ".")
+  if (out[1] < records_offset_range[1] || out[2] > records_offset_range[2]) {
+    wi_abort("`utc_offset` must lie from ", records_offset_range[1], " to ", records_offset_range[2],
+             " hours, the offsets clocks are set to; it holds ",
+             if (out[1] < records_offset_range[1]) out[1] else out[2], ".")
   }
   nm <- names(utc_offset)
   if (is.null(nm)) {

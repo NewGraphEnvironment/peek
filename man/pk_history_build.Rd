@@ -71,12 +71,24 @@ samples taken at a pond. A visit's replicates are read together.
 replicates, such as the passes of one electrofishing visit or the PCR replicates of one
 water sample.
 \item A whole number of days: rows are sites and columns are consecutive periods of
-that length, such as weeks of camera days. Periods are counted from midnight UTC on the
+that length, such as weeks of camera days. Periods are counted from midnight on the
 survey's first day, the same for every site, and a column is named by the date it
-begins. Each detection goes to the period its \code{time} falls in, but for one on the
+begins. Whose midnight is in "Whose days", below. Each detection goes to the period its \code{time} falls in, but for one on the
 instant its unit ended, where that instant also begins a period: it stays in the unit's
 last period.
 }
+}
+
+\section{Whose days}{
+
+A day begins at midnight on the cameras' clock where the table says what that clock was: its
+times are instants in UTC, and a column \code{utc_offset} holds the hours each row's clock was
+ahead of UTC, as \code{\link[=pk_records_wi]{pk_records_wi()}} writes it. So a camera set to end at the last second of a
+date ends there, however far it is from Greenwich. Cameras on different clocks share one
+calendar of dates, each read on its own clock. Where \code{utc_offset} is \code{NA} the times are a
+camera's clock already, and are cut as they are written. In a table with no such column a day
+is a UTC day; drop the column to have UTC days from any table. An offset that is not a
+number, is outside -12 to 14 or differs within a survey unit is refused.
 }
 
 \section{Short visits}{

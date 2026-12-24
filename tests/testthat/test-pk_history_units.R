@@ -353,3 +353,56 @@ test_that("a site of unknown encoding names its unit as it was read, in any loca
   }
   in_both_locales(check)
 })
+
+test_that("a table moved to UTC with its offset is cut at the cameras' midnight, its times in UTC", {
+  x <- example_clocks()
+  got <- pk_history_units(x$utc, cuts = seasons)
+  want <- pk_history_units(x$camera, cuts = seasons)
+  # the cut divides deployments, or the test would hold nothing
+  expect_gt(nrow(unique(want[c("site", "visit")])), length(unique(x$camera$visit)))
+  same <- setdiff(names(want), c("start", "end", "time", "utc_offset"))
+  expect_identical(got[same], want[same])
+  for (col in c("start", "end", "time")) expect_identical(got[[col]], want[[col]] + 6 * 3600)
+  expect_true(all(got$utc_offset == -6))
+  expect_equal(sum(pk_effort_tally(got)$days), sum(pk_effort_tally(x$utc)$days), tolerance = 1e-12)
+  # and the steps after read the units on the same clock
+  expect_identical(pk_history_build(got, taxon = "Odocoileus virginianus", visit = 7),
+                   pk_history_build(want, taxon = "Odocoileus virginianus", visit = 7))
+})
+
+test_that("each deployment is cut at its own cameras' midnight, and a detection goes by its own clock", {
+  own <- function(site) {
+    camera(site, "2021-03-31 12:00:00", "2021-04-01 12:00:00", c("2021-03-31 23:59:59", "2021-04-01 00:00:00"))
+  }
+  x <- rbind(on_clock(own("west"), -6), on_clock(own("east"), 10))
+  got <- pk_history_units(x, cuts = "04-01")
+  expect_identical(got$site, c("west / 2020-04-01", "west / 2021-04-01", "east / 2020-04-01", "east / 2021-04-01"))
+  expect_identical(got$period, as.Date(rep(c("2020-04-01", "2021-04-01"), 2)))
+  expect_identical(got$end[c(1, 3)], utc(c("2021-04-01 06:00:00", "2021-03-31 14:00:00")))
+  expect_identical(got$start[c(2, 4)], got$end[c(1, 3)])
+  expect_identical(got$time, x$time)
+})
+
+test_that("cuts leave a time they did not make as it was, and an offset in parts of an hour is read", {
+  # an hour's thirds are not exact in binary
+  x <- on_clock(camera("a", "2021-03-01 07:00:00", "2021-05-01 09:00:00", "2021-04-01 00:00:00"), 9 + 2 / 3)
+  got <- pk_history_units(x, cuts = "04-01")
+  expect_identical(got$site, c("a / 2020-04-01", "a / 2021-04-01"))
+  expect_identical(got$start[1], x$start)
+  expect_identical(got$end[2], x$end)
+  # the detection on the cut is in the later unit, at its first instant
+  expect_identical(got$time[2], got$start[2])
+  # a missing offset is the clock as written
+  y <- camera("a", "2021-03-01 07:00:00", "2021-05-01 09:00:00", "2021-04-01 00:00:00")
+  want <- pk_history_units(y, cuts = "04-01")
+  y$utc_offset <- NA
+  expect_identical(pk_history_units(y, cuts = "04-01")[names(want)], want)
+})
+
+test_that("cuts refuse an offset they cannot read", {
+  x <- camera("a", "2021-03-01 00:00:00", "2021-05-01 00:00:00", c("2021-03-03 05:00:00", "2021-04-04 05:00:00"))
+  for (bad in bad_offsets) {
+    x$utc_offset <- bad$offset
+    expect_error(pk_history_units(x, cuts = seasons), bad$says, fixed = TRUE)
+  }
+})

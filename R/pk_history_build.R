@@ -18,12 +18,22 @@
 #'     replicates, such as the passes of one electrofishing visit or the PCR replicates of one
 #'     water sample.
 #'   \item A whole number of days: rows are sites and columns are consecutive periods of
-#'     that length, such as weeks of camera days. Periods are counted from midnight UTC on the
+#'     that length, such as weeks of camera days. Periods are counted from midnight on the
 #'     survey's first day, the same for every site, and a column is named by the date it
-#'     begins. Each detection goes to the period its `time` falls in, but for one on the
+#'     begins. Whose midnight is in "Whose days", below. Each detection goes to the period its `time` falls in, but for one on the
 #'     instant its unit ended, where that instant also begins a period: it stays in the unit's
 #'     last period.
 #' }
+#'
+#' @section Whose days:
+#' A day begins at midnight on the cameras' clock where the table says what that clock was: its
+#' times are instants in UTC, and a column `utc_offset` holds the hours each row's clock was
+#' ahead of UTC, as [pk_records_wi()] writes it. So a camera set to end at the last second of a
+#' date ends there, however far it is from Greenwich. Cameras on different clocks share one
+#' calendar of dates, each read on its own clock. Where `utc_offset` is `NA` the times are a
+#' camera's clock already, and are cut as they are written. In a table with no such column a day
+#' is a UTC day; drop the column to have UTC days from any table. An offset that is not a
+#' number, is outside -12 to 14 or differs within a survey unit is refused.
 #'
 #' @section Short visits:
 #' With visits of a number of days, a site has a visit wherever a unit was out for any part of
@@ -258,8 +268,10 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
 
 # The history with consecutive periods of `days` as its visits.
 history_by_days <- function(x, u, ui, detected, rest, days, taxon, min_share = 0) {
-  begin <- as.numeric(u$start)
-  finish <- as.numeric(u$end)
+  # on the cameras' clock, where the table gives its offset, so a day begins at their midnight
+  clock <- records_clock(x)
+  begin <- as.numeric(u$start) + clock[!duplicated(ui)]
+  finish <- as.numeric(u$end) + clock[!duplicated(ui)]
   if (anyNA(begin)) {
     chk::abort_chk(
       "Visits of ", days, " days are cut from `start` and `end`, and ", sum(is.na(begin)), " of ", nrow(u),
@@ -277,7 +289,7 @@ history_by_days <- function(x, u, ui, detected, rest, days, taxon, min_share = 0
   period <- first[i] + sequence(n) - 1
 
   d <- which(detected)
-  at <- floor(since(as.numeric(x$time[d])))
+  at <- floor(since(as.numeric(x$time[d]) + clock[d]))
   untimed <- is.na(at)
   if (any(untimed & n[ui[d]] > 1)) {
     chk::abort_chk(
