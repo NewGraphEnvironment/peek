@@ -124,18 +124,18 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 - [x] Step 7: file move 16's umbrella, write its number in place of `#<umbrella 16>` in the Moves row,
   the Order row and the carry line; post the comment on #151; no closure to comment; run the tick check on a copy, the lanes and
   the model check
-- [ ] Step 8 on this branch, never the default branch
-- [ ] `/code-check` after the last edit to `planning/backlog.md`; a fix to batch 20 is made in the filed
+- [x] Step 8 on this branch, never the default branch
+- [x] `/code-check` after the last edit to `planning/backlog.md`; a fix to batch 20 is made in the filed
   umbrella's body too
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #154` outside any code
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #154` outside any code
   span, and no closing word before another issue
 
 ## Validation
 
-- [ ] Tests pass (no code changes: `planning/backlog.md` only)
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] No code changes (`planning/backlog.md` only): the suite was not run here, and the pull request's check runs it
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 The coverage check prints `COVERAGE: all 34 frozen issues placed` (#154 exempt); the tick check
 prints `TICK: every open move ticks cleanly on a copy`; the lanes print the six clashes above; the

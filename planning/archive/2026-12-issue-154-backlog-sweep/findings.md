@@ -104,7 +104,7 @@ too, #56, #80, #83 and #145 the alignment check or the files it reads, and #65 a
 `research/recovery.md`, so whichever merges second brings `main` in · move 17 can start; moves 13 and 16 wait on pull request
 #128 and move 14 on move 13 · pull requests #128 and #136 are open and neither conflicts with
 `main` now; they conflict with each other in `research/lessons.md`, so whichever merges second
-brings `main` in · unmarked 1.5.2 is still CRAN's latest (#51) · `research_check.sh` flagged
+brings `main` in · unmarked 1.5.2 is still CRAN's latest (#51) · the research check flagged
 `research/recovery.md` (24,071 words, #65), `research/lessons.md` (7,211, #132),
 `research/bayesian_alignment.md` (4,838), `research/bayesian_alignment_removal.md` (3,221) and
 `research/dependencies.md` (3,080 on `main`, which pull request #136 revises); on pull request
