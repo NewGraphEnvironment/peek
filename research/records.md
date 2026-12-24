@@ -347,11 +347,11 @@ default, 0, keeps every visit (owner, 2026-12-15). The share counts cameras out 
 and an end to the end of its second, so a camera taken down at 23:59:59 fills its last day.
 
 **Where a row's weeks begin** (#123). On one calendar for every row, from the survey's first day,
-a unit often has a short week at both ends, and a week across a season's cut is split between two units.
-`from = "site"` counts from each row's first `start`, so only a unit's last week is short, and
-columns are its first week, its second, not dates. The start is to the second: the place-year
-cameras went out part way through a day, and counted from midnight 1,139 weeks were not whole,
-where from the second 582 are, one a unit (#130's prototype).
+a unit often has a short week at both ends, and a week across a season's cut is split between two
+units. `from = "site"` counts from each row's first `start`, so a unit out without a break has one
+short week, its last, and columns are its first week, its second, not dates. The start is to the
+second: the place-year cameras went out part way through a day, and counted from midnight 1,139
+weeks were not whole, where from the second 582 are, one a unit (#130's prototype).
 
 | survey | weeks begin | columns | weeks | out less than half | not whole |
 |---|---|---|---|---|---|
@@ -376,8 +376,8 @@ depending on log days:
 | season, black bear | one calendar | 35.1% (16.0%) | 36.2% (16.8%) | 36.6% (14.8%) |
 | | each unit's start | 35.9% (16.4%) | 36.3% (16.8%) | 36.4% (16.0%) |
 
-Short weeks lower weekly detection and move occupancy by at most 1.8 percentage points. Leaving
-them out costs up to 14 units their every detection at half a week and 39 at a full one; the log
-of days keeps every week, and its occupancy on the two calendars agrees within 0.3 points. The
-collared peccary is `Dicotyles tajacu` in the bundle.
+Short weeks lower weekly detection and move occupancy by up to 1.8 percentage points at half a
+week and 2.2 at a full one, where leaving them out costs up to 14 and 39 units their every
+detection; the log of days keeps every week, and its occupancy on the two calendars agrees within
+0.3 points. The collared peccary is `Dicotyles tajacu` in the bundle.
 

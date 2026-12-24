@@ -63,8 +63,8 @@
 #' one second a unit more than [pk_effort_tally()] counts, whose `by = "day"` shows the days
 #' out by date. A site left with no visit keeps its row, so a `site` covariate table stays in
 #' step; [pk_fit_occupancy()] drops it with a warning. With `min_share = 0`, the default, every
-#' visit is kept. `from = "site"` leaves fewer short visits to begin with, and
-#' [pk_history_days()] gives each visit's days out, so a fit can keep the short ones and let
+#' visit is kept. For a site out without a break, `from = "site"` leaves one
+#' short visit at most, and [pk_history_days()] gives each visit's days out, so a fit can keep the short ones and let
 #' detection depend on them.
 #'
 #' @section What a cell holds:

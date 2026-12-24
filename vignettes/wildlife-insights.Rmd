@@ -234,7 +234,8 @@ history.
 
 These weeks are the same dates at every site, so a site can have a short week at each end: the
 one its camera went out in and the one it came down in. With `from = "site"` each site's weeks
-count from its own first `start`, and only its last can be short. The columns are then the
+count from its own first `start`, so a site out without a break, as each is here, has one short
+week at most, its last. The columns are then the
 site's first week, its second and so on, not dates. `pk_history_days()` gives the days a site had
 a camera out in each visit:
 
