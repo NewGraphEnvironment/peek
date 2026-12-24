@@ -152,7 +152,8 @@ short_weeks <- function(k) {
     stop("the weeks under half are not the ones min_share leaves out")
   }
   data.frame(rows = nrow(all), columns = ncol(all), weeks = sum(!is.na(all)),
-             under_half = sum(days < 3.5, na.rm = TRUE), not_whole = sum(is.na(whole) & !is.na(all)), shortest_seconds = round(min(days, na.rm = TRUE) * 86400))
+             under_half = sum(days < 3.5, na.rm = TRUE), not_whole = sum(is.na(whole) & !is.na(all)),
+             shortest_seconds = round(min(days, na.rm = TRUE) * 86400))
 }
 cat("\nweeks (visit = 7), by place on the cameras' days, then by unit on each calendar:\n")
 print(do.call(rbind, c(list("places, cameras' days" = short_weeks(list(d = x, from = "survey"))),
