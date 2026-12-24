@@ -100,3 +100,9 @@ built on 2026-12-24 by the plan session: PLAN-GATE pass 130-backlog-move-13-a-hi
 - Completed: `pk_history_days()`, listed in `records_steps`, `CLAUDE.md`'s function list and the history's help; `check_pkgdown()` finds no problem. Members #122, #123 and #125 free
 - Tests: 8 blocks, red first, 95 checks pass; the bundle tests still pass, so no model's digest moved
 - Next: Phase 4
+
+## Phase 4, 2026-12-24 (UTC)
+
+- Completed: `data-raw/history_units_measure.R` measures three calendars and three fits; run on the three surveys side by side, inputs the same as #79's by sha256; `research/records.md` revised in place
+- Evidence: `data-raw/logs/history_units_measure/20261224_i130_*`; every count is the prototype's
+- Next: Phase 5

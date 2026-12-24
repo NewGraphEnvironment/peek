@@ -131,6 +131,15 @@ with every visit kept, its detection at the mean of the covariate as the fit rep
 - The research check reads `research/records.md` at 3,270 words, over its 3,000.
 - No comment on #122, #123 or #125; #130's one comment is its claim.
 
+## The logged run against the prototype (2026-12-24 UTC)
+
+- `data-raw/logs/history_units_measure/20261224_i130_*`, at `d52971b`. Every count above
+  (rows, columns, weeks, under half, not wholly out, on the three calendars built) is the log's.
+- Fits: occupancy differs by 0.001 in two cells, weekly detection by 0.001 in one and a slope by
+  0.01 in one; the cause was not looked for. `research/records.md` quotes the log.
+- The two surveys' inputs have the sha256 of #79's logs, and its cameras' days counts come back.
+- No answer changed: log days still puts occupancy within 0.3 points across the calendars.
+
 ## Errors Encountered
 
 | Error | Resolution |
