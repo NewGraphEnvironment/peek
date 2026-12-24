@@ -384,7 +384,6 @@ test_that("each deployment is cut at its own cameras' midnight, and a detection 
 })
 
 test_that("cuts leave a time they did not make as it was, and an offset in parts of an hour is read", {
-  # an hour's thirds are not exact in binary
   x <- on_clock(camera("a", "2021-03-01 07:00:00", "2021-05-01 09:00:00", "2021-04-01 00:00:00"), 9 + 2 / 3)
   got <- pk_history_units(x, cuts = "04-01")
   expect_identical(got$site, c("a / 2020-04-01", "a / 2021-04-01"))

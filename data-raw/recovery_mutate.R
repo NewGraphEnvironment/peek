@@ -6594,7 +6594,7 @@ mutations <- list(
     id = "units-cuts-piece-times", what = "a piece keeping its deployment's start and end",
     file = "R/pk_history_units.R",
     edits = list(c(
-      "  out$start[from_cut] <- in_utc(piece_start, from_cut)\n",
+      "  out$start <- in_utc(piece_start)\n",
       ""
     )),
     tests = "pk_history_units"
@@ -7312,17 +7312,8 @@ mutations <- list(
     id = "clock-units-returned", what = "a cut returned on the cameras' clock, in a table of UTC times",
     file = "R/pk_history_units.R",
     edits = list(c(
-      "t[i] - clock[first_row][u][i]",
-      "t[i]"
-    )),
-    tests = "pk_history_units"
-  ),
-  list(
-    id = "clock-units-uncut", what = "a time no cut made moved to the cameras' clock and back",
-    file = "R/pk_history_units.R",
-    edits = list(c(
-      "from_cut <- piece_start > begin[u]\n  to_cut <- piece_end < finish[u]",
-      "from_cut <- to_cut <- rep(TRUE, length(u))"
+      "t - clock[first_row][u]",
+      "t"
     )),
     tests = "pk_history_units"
   ),

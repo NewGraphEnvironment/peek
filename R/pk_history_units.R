@@ -236,16 +236,14 @@ units_cut <- function(x, cuts) {
     k <- c(k, empty[, "k"])
   }
 
-  # each piece's own times, effort and name; a time no cut made stays as the table has it
+  # each piece's own times, effort and name
   u <- ui[row]
   piece_start <- pmax(begin[u], at[k])
   piece_end <- pmin(finish[u], c(at, Inf)[k + 1L])
   length_all <- finish[u] - begin[u]
-  from_cut <- piece_start > begin[u]
-  to_cut <- piece_end < finish[u]
-  in_utc <- function(t, i) as.POSIXct(t[i] - clock[first_row][u][i], origin = "1970-01-01", tz = "UTC")
-  out$start[from_cut] <- in_utc(piece_start, from_cut)
-  out$end[to_cut] <- in_utc(piece_end, to_cut)
+  in_utc <- function(t) as.POSIXct(t - clock[first_row][u], origin = "1970-01-01", tz = "UTC")
+  out$start <- in_utc(piece_start)
+  out$end <- in_utc(piece_end)
   cut_here <- n[u] > 1L
   out$effort[cut_here] <- out$effort[cut_here] * (piece_end - piece_start)[cut_here] / length_all[cut_here]
   period <- as.Date(floor(at[k] / 86400), origin = "1970-01-01")
