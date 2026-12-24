@@ -64,6 +64,9 @@ wi_label_columns <- c("identified_by", "class", "order", "family", "genus", "spe
 # `is_blank` filled that was read, it is 1 exactly where the label is one of the first two.
 wi_blank_labels <- c("Blank", "No CV Result", "CV Failed")
 
+# What `identified_by` says where Wildlife Insights' model named the image and no person did.
+wi_model_identifier <- "Computer vision"
+
 # The labels a row carries with no class, from the Wildlife Insights Global Taxonomy, by its
 # id: a label not here is reported, since the export may have gained one worth reading.
 wi_labels <- data.frame(

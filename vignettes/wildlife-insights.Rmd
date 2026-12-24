@@ -106,6 +106,21 @@ several rows (an adult and its young). The reader keeps one row for each taxon a
 a deployment. Its count adds up the rows of one picture, which are different animals, and keeps
 the largest total among the pictures of that second, which show the same animals again.
 
+```{r reviewed, include = FALSE}
+reviewed <- pk_records_wi(dir, survey = "example", model_only = "drop")
+chr <- attr(reviewed, "checks")
+left_out <- chr$n[chr$id == "rec_model_only"]
+stopifnot(left_out > 0, n_of("rec_model_only") == 0, sum(reviewed$detected) < detections)
+```
+
+**A picture only the model named is a detection, unless you ask otherwise.** Wildlife Insights'
+model names what it sees, and a person may then confirm or change it. Where nobody did, the
+model can name a species that does not live there. With `model_only = "drop"` those pictures are
+left out: `r left_out` of them here, which takes the detections from
+`r format(detections, big.mark = ",")` to `r format(sum(reviewed$detected), big.mark = ",")`. The
+cost is that an animal in a picture nobody reviewed is then read as not seen. The table counts what
+the default left out, so its row for these pictures reads 0.
+
 ```{r drops, echo = FALSE}
 rec <- ch[ch$group == "records", c("check", "n")]
 knitr::kable(rec, col.names = c("what the reader did", "how many"), row.names = FALSE,

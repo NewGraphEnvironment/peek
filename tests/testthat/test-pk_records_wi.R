@@ -401,6 +401,47 @@ test_that("the equipment and identification checks count what the bundle says", 
   expect_identical(wi_check(y, "id_model")$n, 3)
 })
 
+test_that("detections only the model identified are kept, or left out before the merge", {
+  # one second of d1's tapirs: a person's row (count 1) and the model's (count 2); the model
+  # alone names d1's deer (one image, two rows) and d3's jaguar, its one detection
+  edit <- function(x) {
+    x$images$identified_by[x$images$image_id %in% c("i2", "i3", "i11")] <- c("Computer vision ")
+    x
+  }
+  kept <- read_wi(edit)
+  expect_identical(wi_plain(kept), wi_plain(read_wi()))
+  expect_identical(wi_check(kept, "rec_model_only")$n, 0)
+  d <- wi_write(edit(wi_tables()))
+  expect_identical(wi_plain(pk_records_wi(d, "wi")), wi_plain(kept))
+  x <- read_wi(edit, model_only = "drop")
+  expect_identical(wi_check(x, "rec_model_only")$n, 4)
+  # the person's row alone, with its own count
+  expect_identical(kept$count[kept$taxon %in% "Tapirus bairdii"], 2)
+  expect_identical(x$count[x$taxon %in% "Tapirus bairdii"], 1)
+  expect_false(any(x$taxon %in% c("Odocoileus virginianus", "Panthera onca")))
+  # the camera was out: its unit stays, with nothing detected
+  expect_identical(x$detected[x$visit == "d3"], 0L)
+  expect_identical(unique(x$visit), unique(kept$visit))
+  expect_identical(x$effort[!duplicated(x$visit)], kept$effort[!duplicated(kept$visit)])
+  expect_identical(pk_records_check(x), wi_plain(x))
+  # every other count of what was dropped, and of the bundle, is the same either way
+  other <- !attr(x, "checks")$id %in% c("rec_model_only", "rec_merged", "rec_no_detection")
+  expect_identical(attr(x, "checks")[other, ], attr(kept, "checks")[other, ])
+  expect_identical(wi_check(x, "id_model")$n, 4)
+  expect_identical(attr(x, "deployments"), attr(kept, "deployments"))
+})
+
+test_that("who identified it not recorded is not the model alone", {
+  edit <- function(x) {
+    x$images$identified_by[1:4] <- c("Batch Upload", "Batch Upload", NA, NA)
+    x
+  }
+  x <- read_wi(edit, model_only = "drop")
+  expect_identical(wi_plain(x), wi_plain(read_wi(edit)))
+  expect_identical(wi_check(x, "rec_model_only")$n, 0)
+  expect_true(all(c("Tapirus bairdii", "Odocoileus virginianus") %in% x$taxon))
+})
+
 test_that("a bundle with no images, or only blanks, keeps a no-taxon row for each deployment", {
   none <- read_wi(function(x) {
     x$images <- x$images[0, ]
@@ -425,6 +466,9 @@ test_that("arguments are checked", {
   expect_error(pk_records_wi(file.path(d, "nope"), "wi"), "names no directory")
   expect_error(pk_records_wi(d, c("a", "b")), "survey")
   expect_error(pk_records_wi(d, "wi", fixes = 3), "fixes")
+  expect_error(pk_records_wi(d, "wi", model_only = "none"), "model_only")
+  expect_error(pk_records_wi(d, "wi", model_only = c("keep", "drop")), "model_only")
+  expect_error(pk_records_wi(d, "wi", model_only = TRUE), "model_only")
   expect_error(pk_records_wi(d, "wi", fixes = file.path(d, "nofile.csv")), "nofile")
 })
 

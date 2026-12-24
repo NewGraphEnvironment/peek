@@ -180,9 +180,8 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
   }
 
   # what each survey unit says about the taxon
-  key <- records_unit_key(x)
-  ui <- match(key, unique(key))
-  u <- x[!duplicated(key), c("site", "visit", "replicate", "start", "end")]
+  ui <- records_unit_key(x)
+  u <- x[!duplicated(ui), c("site", "visit", "replicate", "start", "end")]
   n_unit <- nrow(u)
   mine <- x$taxon %in% taxon
   among <- function(rows) seq_len(n_unit) %in% ui[rows]
@@ -216,8 +215,12 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
   if (is.numeric(visit)) {
     return(history_by_days(x, u, ui, detected, rest, visit, taxon, min_share))
   }
-  # rows are keyed apart from their names, so a " / " inside a site or visit joins nothing
-  key <- function(site, visit) paste(site, visit, sep = "\002")
+  # a row is keyed by the places of its site and visit among the labels, not by their text: a
+  # name spelled in Latin-1 and in UTF-8 is one row in any locale, and a " / " inside a site or
+  # visit joins nothing
+  sites <- history_sorted(u$site)
+  visits <- history_order(u$visit, u$start)
+  key <- function(site, visit) paste(match(site, sites), match(visit, visits))
   if (replicate) {
     if (anyNA(u$replicate)) {
       chk::abort_chk(
@@ -225,8 +228,6 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
         "to keep apart. Leave `replicate` out for a sites x visits history."
       )
     }
-    sites <- history_sorted(u$site)
-    visits <- history_order(u$visit, u$start)
     replicates <- history_order(u$replicate)
     # a row for every site on every visit, sites within a visit: the array's first two
     # dimensions laid end to end
@@ -237,7 +238,7 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
     ))
   }
   if (visit == "visit") {
-    return(history_fill(u$site, u$visit, state, history_sorted(u$site), history_order(u$visit, u$start)))
+    return(history_fill(u$site, u$visit, state, sites, visits))
   }
   if (anyNA(u$replicate)) {
     chk::abort_chk(
@@ -245,14 +246,13 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
       "its columns. Use `visit = \"visit\"` or a number of days."
     )
   }
-  visits <- history_order(u$visit, u$start)
-  pair <- unique(u[c("site", "visit")])
-  pair <- pair[order(pair$site, match(pair$visit, visits), method = "radix"), ]
+  cell <- key(u$site, u$visit)
+  pair <- u[!duplicated(cell), c("site", "visit")]
+  pair <- pair[order(match(pair$site, sites), match(pair$visit, visits), method = "radix"), ]
   fill <- if (count) history_fill_count else history_fill
-  out <- fill(
-    key(u$site, u$visit), u$replicate, state, key(pair$site, pair$visit), history_order(u$replicate)
-  )
-  rownames(out) <- paste(pair$site, pair$visit, sep = " / ")
+  out <- fill(cell, u$replicate, state, key(pair$site, pair$visit), history_order(u$replicate))
+  # a row is named from its first row's own text, in UTF-8 where that is Latin-1
+  rownames(out) <- paste(records_text(pair$site), records_text(pair$visit), sep = " / ")
   out
 }
 
@@ -307,7 +307,7 @@ history_short <- function(site, period, begin, finish, origin, days, min_share) 
   from <- origin + period * days * 86400
   b <- pmax(begin, from)
   e <- pmin(floor(finish) + 1, from + days * 86400)
-  key <- paste(site, period, sep = "\002")
+  key <- paste(match(site, unique(site)), period)
   cell <- match(key, unique(key))
   o <- order(cell, b, method = "radix")
   cell <- cell[o]
@@ -324,7 +324,7 @@ history_short <- function(site, period, begin, finish, origin, days, min_share) 
 }
 
 # Distinct values in text order, the same in every locale.
-history_sorted <- function(v) sort(unique(v), method = "radix")
+history_sorted <- function(v) text_sorted(unique(v))
 
 # The distinct labels of a visit or replicate, in order: by the earliest `start` of the units
 # that carry them where `start` is given, then by the label, as numbers where every label is
@@ -336,7 +336,11 @@ history_order <- function(label, start = NULL) {
     v <- when[label == l]
     if (all(is.na(v))) Inf else min(v, na.rm = TRUE)
   }, numeric(1))
-  number <- suppressWarnings(as.numeric(labels))
+  # a label with a byte beyond ASCII is text: as.numeric() errors on one it cannot read as
+  # the session's encoding, such as Latin-1 in a UTF-8 session
+  number <- rep(NA_real_, length(labels))
+  ascii <- !is.na(labels) & !grepl("[^\001-\177]", labels, useBytes = TRUE)
+  number[ascii] <- suppressWarnings(as.numeric(labels[ascii]))
   tie <- if (anyNA(number)) seq_along(labels) else rank(number, ties.method = "first")
   labels[order(earliest, tie)]
 }

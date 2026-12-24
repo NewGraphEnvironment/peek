@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -214,6 +214,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   occupancy 0.5 was set to what 1,000 surveys a kind read, and 10,000 read the same. Read its
   margins as about a third of the full run's, and name the cells near their line before the run;
   the samples script stops where its answer is not the package's. (#109, 2026-12-02)
+- **A coverage of a truth the fit does not estimate is not a measure of its intervals.** #139's
+  simulation put the place-level slope at 0.8; the fit that left the place out covered it in 55% of
+  surveys, but its slope averaged 0.60, and its standard error, at 0.81 of the spread, alone would
+  have covered about 89%. Report the average against the truth and the standard error against the
+  spread before a coverage, wherever the fit and the truth may be on different scales. (#142,
+  2026-12-18)
 
 ## Tests and guards
 
@@ -278,6 +284,19 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   only absence, and a blank value passed it the next round. What ended it was an enumeration of
   every argument and read column through every form (missing of each type, `NaN`, blank, white
   space, zero length, `NULL`, infinite): 49 cases, each refused or handled. (#79, 2026-12-15)
+- **Which input stops a radix sort is measured at each call site, not read from one
+  reproduction.** A radix sort checks the encoding of only the first element of its first key,
+  so a site of unknown encoding stops `pk_history_build()` and leaves the event and effort steps,
+  whose first key is the survey, alone; and two of their five sorts are reached by one argument
+  only. A plan that copied "each step stops on an accented site" would have built tests that
+  could not go red. (#127, 2026-12-17)
+- **A sort and the grouping after it must hold the same strings equal.** Sorting text keys by
+  their rank (`match()` against the sorted distinct strings) holds one name spelled in Latin-1
+  and in UTF-8 as one; pasting the text for the group after it keeps the two apart in a C locale,
+  so one site seen 10 minutes apart came out as three events (the other pasted keys, in the
+  history and the day and week tally, still split in a C locale: #135). `pk_events_group()` groups by the
+  same ranks it sorts by, and the tests assert an exact vector in both locales, since a set of
+  events passes on `main` in C. (#129, 2026-12-17)
 
 ## Readers
 
@@ -312,6 +331,23 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   under `Sys.setlocale("LC_CTYPE", "C")` too. The older steps after the read are #118. (#55, 2026-12-01)
 - **A site code a CSV reader takes as a number becomes "1e+05" under `as.character()`:** format
   it with `scientific = FALSE`, or it names no site in the table. (#55, 2026-12-01)
+- **Key by place, not by pasted text.** `paste()` holds a name's Latin-1 and UTF-8 spellings apart
+  in a C locale, where `match()` holds them as one name in every locale, so a key built by pasting
+  split a site into two with no error: an `NA` where the taxon was detected, a site twice on each
+  day. A key over several columns is the `match()` of each column's codes, pasted as numbers
+  (`records_key()`), never of the text. (#140, 2026-12-19)
+- **A name written into a message or a returned name is the first row's own text, with
+  `enc2utf8()` on the strings declared Latin-1 only.** `paste()` of Latin-1 text in a C locale
+  writes the escape `<e8>`, and `enc2utf8()` of text of unknown encoding does the same, so
+  neither alone gives the characters (`records_text()`). Compare the bytes of a name
+  (`charToRaw()`), not a message's regexp, which cannot see an escape. (#140, 2026-12-19)
+- **A test of a locale-dependent fix reaches the fix through the argument that reaches it, in the
+  locale where it fails.** `as.numeric()` on a Latin-1 label stops only in a UTF-8 locale, so
+  `in_both_locales()` would make its C pass vacuous; the Latin-1 session is reached in-process with
+  `Sys.setlocale("LC_CTYPE", "en_US.ISO8859-1")` and skipped where it is absent, and the mutation
+  row that flips its flag is noticed only there. Run the whole suite in that locale too: `Encoding<-`
+  refuses a zero-length value, so a branch taken on its flag failed on every empty sort, which only a
+  Latin-1 session reaches. (#140, 2026-12-19)
 
 ## Articles, write-ups and their review
 
@@ -467,3 +503,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   fails without it) and a How It Works step on the public website (its build fails without it);
   `readme: true` makes every member README stale until each re-renders. Read the flag's
   consumers before planning it, the website's build check among them. (#8, 2026-12-01)
+- **A parked plan restates its member issues as they read at the park.** #118's body was edited
+  by the owner between the backlog pass's park and its build, and the batch, its umbrella and
+  the plan still said what the old body proposed until review found it. Re-read each member's
+  body at the build, before an umbrella is filed. (#127, 2026-12-17)
+- **A count of shared files says what it counts.** The backlog pass's batch text said move 13
+  "edits three of the same files" from a Touches list one file shorter; fixed to four, it still
+  counted R files beside a list of tests, the mutation table and NEWS too. A prose count of an
+  overlap is cut in favour of what `backlog_moves.sh lanes` prints, or names its kind.
+  (#134, 2026-12-18)

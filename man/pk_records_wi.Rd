@@ -4,7 +4,13 @@
 \alias{pk_records_wi}
 \title{Read a Wildlife Insights bundle into detection records}
 \usage{
-pk_records_wi(dir, survey, fixes = NULL, utc_offset = NULL)
+pk_records_wi(
+  dir,
+  survey,
+  fixes = NULL,
+  model_only = c("keep", "drop"),
+  utc_offset = NULL
+)
 }
 \arguments{
 \item{dir}{The directory of the bundle, as unzipped.}
@@ -13,6 +19,9 @@ pk_records_wi(dir, survey, fixes = NULL, utc_offset = NULL)
 
 \item{fixes}{Corrections to the bundle: a data frame, the path to a CSV, or \code{NULL}, the
 default, for none. See the section above.}
+
+\item{model_only}{What to do with detections only Wildlife Insights' model identified:
+\code{"keep"}, the default, or \code{"drop"}. See "Identifications no person made".}
 
 \item{utc_offset}{The hours the cameras' clocks were ahead of UTC, negative west: one number,
 or a numeric vector named by \code{deployment_id}. \code{NULL}, the default, leaves the times on the
@@ -91,6 +100,19 @@ that names no taxon and no label, and one timed before its deployment's start or
 end. Set-up shots taken before a camera's recorded start are most of the last.
 }
 
+\section{Identifications no person made}{
+
+Wildlife Insights' model names what it sees in a picture, and a person may then confirm or
+change it. An image whose \code{identified_by} is \verb{Computer vision} was named by the model alone.
+With \code{model_only = "keep"}, the default, it is a detection like any other. With \code{"drop"} it is
+left out, before the rows of one second become one, so a second a person also identified
+keeps the person's taxon and count. The check \code{rec_model_only} counts the rows left out. The
+camera was still out, so a deployment left with no detection keeps its row with no taxon: a
+picture nobody reviewed is then read as nothing seen. Rows written by \verb{Batch Upload}, and rows
+with no \code{identified_by}, are kept: who identified them is not recorded. The check \code{id_model} counts the images of
+an animal species the model alone named, whichever is chosen.
+}
+
 \section{What stops the read}{
 
 Only what would make the table wrong: a missing file; a file that is not clean CSV in UTF-8
@@ -155,6 +177,10 @@ head(x)
 # what the bundle holds that is worth reading before a fit
 checks <- attr(x, "checks")
 checks[checks$verdict == "found", c("id", "value")]
+
+# only what a person identified, or may have
+reviewed <- pk_records_wi(dir, survey = "example", model_only = "drop")
+sum(x$detected) - sum(reviewed$detected)
 
 # weeks of camera days as the visits, for one species
 pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7)

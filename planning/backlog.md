@@ -51,6 +51,93 @@ at the last go and #64's close recorded for the alignment file · no closure pro
 #102 share one launch of the logged runs, one mutation table and one write-up in
 `research/recovery.md`, so they are one move.
 
+**Verified:** 2026-12-15 against 28 open issues, every move in the table merged · **Produced
+by:** a read of the seven open issue bodies this file placed nowhere (#59, #118, #121, #122,
+#123, #125, #126) and their comments, and of every placed issue changed since the last pass ·
+probed against `origin/main` `76659e2`: each new premise holds (radix sorts of text keys in
+`R/pk_history_build.R`, `R/pk_events_group.R` and `R/pk_effort_tally.R`: the first stops on
+#118's reproduction, a site of unknown encoding, and the other two on a survey name of unknown
+encoding, their first key, re-measured 2026-12-17; `pk_history_units()` sorts only numbers;
+`min_share` and one calendar from the survey's first UTC midnight in `pk_history_build()`; the
+`outside` drop in `R/pk_records_wi.R`; no `R/pk_history_matrix.R` yet); no file the three new
+batches edit is in a model's recovery sources (the history steps are in `recovery_sources_none`
+and `records_steps`), so none pays for a logged run; #99's two sentences are still in
+`vignettes/removal.Rmd` and `research/recovery.md`; unmarked 1.5.2 is still CRAN's latest (#51)
+· #121 is in pull request #128, open: #125 counts days after it, and #126 edits the reader it
+changes; #126 needs only #128, so it is a single · the first-user repo's open camera-survey move keeps hand-built helpers until #121,
+#123, #122, #59 and #126 land · the one step #8's body left, peek's registry row reading
+`readme: true`, is in the conventions repo since 2026-12-01 · `research_check.sh` flagged
+`research/recovery.md` (24,071 words, #65), `research/lessons.md` (6,529, flagged for the first
+time), `research/bayesian_alignment.md` (4,838), `research/bayesian_alignment_removal.md` (3,221)
+and `research/dependencies.md` (3,080), the last three as at earlier passes · #59 was split from
+move 6 (#71) and is placed here in a move of its own · #132, filed by this pass for
+`research/lessons.md`, is left for the next pass to place · this pass is #127.
+
+**Verified:** 2026-12-17 against 32 open issues, moves 12 to 14 open · **Produced by:** a read
+of the two open issue bodies this file placed nowhere (#135, #132) and their comments (none had
+any), and of every placed issue changed since the last pass · probed against `origin/main`
+`71545b9`: nothing under `R/` or `vignettes/` changed since the last pass's `76659e2`; each file
+batch 19 edits (`R/records-columns.R`, `R/pk_records_check.R`, `R/pk_history_build.R` and
+`R/pk_effort_tally.R` in `recovery_sources_none`, `R/pk_history_units.R` and
+`R/pk_history_times.R` in `records_steps`) is outside every model's digest, so it pays for no
+logged run; unmarked 1.5.2 is still CRAN's latest (#51) · re-listed at the go, 2026-12-18 (UTC):
+move 12 merged in pull request #138, closing #118 and #129; it ranks the sorts' text keys and the
+events group's, and #135's two failures, measured again on `main` at `711c941`, stand; #135's
+body has since named the same split in the shared unit key, `history_short()` and
+`pk_history_times()`'s place key, and a sort that can follow table order in a Latin-1 session,
+each in a file batch 19 already touches; #137 and #139, filed since the report, are left for the
+next pass · #135 was filed by move 12's plan (#129), which left it out as no radix sort, so it
+joins a move of its own: it goes before move 13, which waits on pull request #128, and move 13
+now waits on it · #15 is built, in pull request #136, open; it and pull request #128 both add to
+`research/lessons.md`, so #132 follows them · `research_check.sh` flagged `research/recovery.md`
+(24,071 words, #65), `research/lessons.md` (6,681, #132), `research/bayesian_alignment.md`
+(4,838), `research/bayesian_alignment_removal.md` (3,221) and `research/dependencies.md` (3,080
+on `main`, which pull request #136 revises): no new issue · no closure proposed · this pass is
+#134.
+
+**Verified:** 2026-12-18 against 33 open issues, moves 13 to 15 open · **Produced by:** a read
+of the two open issue bodies this file placed nowhere (#137, #139) and their comments (neither had
+any), and of every placed issue changed since the last pass · probed against `origin/main`
+`9b3d87d`: nothing under `R/`, `tests/`, `vignettes/` or `data-raw/` changed since the last pass's
+`711c941`, so the placed issues' premises stand · #137's three claims are still in
+`research/boundary.md`, `CLAUDE.md` and `research/dependencies.md`, and on pull request #136's
+branch too, which edits the same three files and corrects none of them, so #137 follows it ·
+#139's premise holds: `check_terms()` (`R/utils.R`) refuses a `|` in either formula, and on 40
+simulated surveys of 59 places over six years (a place standard deviation of 1.2 on the logit
+scale, a true slope of 0.8 for a place covariate) the slope averaged 0.60 with the place left out, its
+standard error about a fifth under the spread of its estimates, and 0.74 with the place as a random
+intercept, whose 95% interval covered 0.8 in 95% of fits; the second fits were
+`unmarked::occu()`'s own, `(1 | place)` in its formula, so the package peek already wraps is an
+option that #139's body did not list · both are singles: #139's gate is whether the term is fitted
+in peek, handed on or refused, and fitting or refusing it in `pk_fit_occupancy()` costs at least
+occupancy's logged run, which no open move pays for, and #137 is prose · move 15 is planned and parked on
+its branch (#140) · pull requests #128 and #136 are open and each conflicts with `main`, #128 in
+`NEWS.md` and `research/lessons.md`, #136 in `research/lessons.md` · unmarked 1.5.2 is still CRAN's
+latest (#51) · `research_check.sh` flagged `research/recovery.md` (24,071 words, #65),
+`research/lessons.md` (6,869, #132), `research/bayesian_alignment.md` (4,838),
+`research/bayesian_alignment_removal.md` (3,221) and `research/dependencies.md` (3,080 on `main`,
+which pull request #136 revises): no new issue · no closure proposed · this pass is #142.
+
+**Verified:** 2026-12-19 against 32 open issues, moves 13 and 14 open · **Produced by:** a read
+of the one open issue body this file placed nowhere, #145 (no comment), and of every placed issue
+changed since the last pass · probed against `origin/main` `9a42227`, after move 15 merged in pull
+request #144: what changed under `R/`, `tests/` and `data-raw/` since the last pass is that move's,
+and the periods counted from one UTC midnight that move 13 changes are still in
+`pk_history_build()` · no move can start: move 13 waits on pull request #128 and move 14 on move
+13, so finishing #128 is what frees one · #145's premise holds in part, on a simulated survey of 60
+sites with three never visited: `fitted$psi` has 57 values and no names, and the help does not say
+what order they are in, but the fit does name the sites kept, in `states$site$site`, each one's row
+of `y`; on 40 sites with two never sampled, `pk_fit_multiscale()` does the same · what is left of
+#145 is that `fitted` does not point there; help text that says so changes no model's recovery
+digest (measured with a help line added to `R/pk_fit_occupancy.R`), and a change to what a fit
+returns or warns costs that model's logged run, so it is a single · pull requests #128 and #136 are
+open and each conflicts with `main`, #128 in `NEWS.md`, `research/lessons.md` and
+`tests/testthat/test-pk_history_times.R`, #136 in `research/lessons.md` · unmarked 1.5.2 is still
+CRAN's latest (#51) · `research_check.sh` flagged `research/recovery.md` (24,071 words, #65),
+`research/lessons.md` (7,211, #132), `research/bayesian_alignment.md` (4,838),
+`research/bayesian_alignment_removal.md` (3,221) and `research/dependencies.md` (3,080 on `main`,
+which pull request #136 revises): no new issue · no closure proposed · this pass is #146.
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -83,29 +170,37 @@ moves, and #9 points here.
 | - [x] 9 | #94 | 11: the references from the group library (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/112 | B | 7, 8 | sonnet |
 | - [x] 10 | #103 | 13: before the flip (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/111 | B | 8 | opus |
 | - [x] 11 | #109 | 14, 15: removal's statistic that keeps sites apart; multi-scale above 0.5 (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/120 | A | 9 | opus |
+| - [x] 12 | #129 | 16: text keys before a radix sort (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/138 | A | — | sonnet |
+| - [ ] 13 | #130 | 17: a history's calendar (3 issues) | **waiting** on PR #128 | A | 12, 15 | opus |
+| - [ ] 14 | #131 | 18: the species by units matrix (1 issue) | open | A | 13 | opus |
+| - [x] 15 | #140 | 19: Latin-1 names in the history steps (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/144 | A | 12 | sonnet |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
-release. #8, going public, stays open until the flip and is last on it.
+release.
 
 ## Order
 
-| # | tracking | batch | issues | gate | why here |
-|---|---|---|---:|---|---|
-| 1 | #66 | the mutation table side by side: #63 | 1 | worker count and its default; the proof that only time changes | moves 3 and 4 each end on the whole table, 4 hours on one core at #14 |
-| 2 | #67 | the references: #62, #60, #54 | 3 | how much of the statistics store each article's read takes | #60 is on #8's bar and reads every `.bib` #62's script writes; #54 rides with the check this move runs |
-| 3 | #68 | multi-scale occupancy and the shared fit code: #44, #40, #49, #50 | 4 | #40's remedy; #49's floor; #50's outcome | one occupancy and one multi-scale logged run, the samples run and the table, paid once |
-| 4 | #69 | the models against the two books: #64, #39 | 2 | one pull request for all, or the first two and the rest split; answered 2026-11-25: the first two, with #52, #56 and #80 split | one consolidation, the check made to take a file per model, the first model read as the pattern |
-| 5 | #70 | the penalised fit, measured further: #31, #33 | 2 | #31's survey count against its cost; #33's cut-off rule before results | both run `data-raw/recovery_run-penalised.R` on #23's designs |
-| 6 | #71 | estimator inputs from records: #55, #59, #79 | 3 | a mode of `pk_history_build()` or a function of its own, asked once; #79's units and its minimum share of a visit | all in the `history` family, all write `research/records.md`, and all turn on what a unit is |
-| 7 | #92 | the driver for the logged runs: #91 | 1 | the three scripts' names; the one place the list of runs is read from | this move pays for the runs it drives, so it is written first and used |
-| 8 | #92 | multi-scale's rule and what is measured beside it: #88, #86, #90, #89 | 4 | #88's rule for the rule's form and half or every site; #86's rule for the range of occupancy; #90's two designs; #89's script or rewording; each written before its run | one multi-scale logged run, one samples run and one table serve #88 and #86; #90 and #89 run through the same harness |
-| 9 | #93 | occupancy's search on an orthogonal form: #85 | 1 | which Hessian the check reads; the two starts on the form; a shared helper or a copy | the one silent wrong answer on the list; a shared helper changes every model's recovery sources |
-| 10 | #93 | what the references read left under `R/`: #74, #76 | 2 | each of #74's four statements reworded, cited or owned; where the caption reader lives | `R/utils.R` is in all five models' recovery sources, so these ride the runs batch 9 pays for |
-| 11 | #94 | the references from the group library: #73, #60 | 2 | whether the occupancy article cites Guillera-Arroita et al. (2010); the four works the store named | both waited on the same seven works, and both end in `research/references.csv` and the five `.bib` files |
-| 12 | #93 | removal's checks, and what its read found: #95, #98, #96 | 3 | #95's three options for the `optimiser` row; #96's hard design, its facts written before its run, then a second statistic or a sentence in the help page | all three edit removal's recovery sources, whose help page batch 10 already rewords: one removal logged run, the table and the article rebuild, once |
-| 13 | #103 | before the flip: #8 (decisions 2 and 3), and `CLAUDE.md` above its marker | 1 | decided 2026-11-27: scrub what is current, rewrite no history; the course section to private memory | each piece stops a count the flip must clear from growing, so it runs while the bar's last rows are met |
-| 14 | #109 | removal's statistic that keeps sites apart: #105 | 1 | which statistic, beside or in place of the pooled one, its power on `p_differs` and level where the model holds measured before it is chosen, and what it does at two passes | one removal logged run, the mutation table and the write-up, shared with batch 15 |
-| 15 | #109 | multi-scale above 0.5: #102 | 1 | the form before any run: a floor on site detection that rises with occupancy, a range that widens with sites, or both; its grid and rule written before the run | one samples run beside batch 14's removal run, one table and one write-up |
+| # | tracking | batch | issues | gate | headless | why here |
+|---|---|---|---:|---|---|---|
+| 1 | #66 | the mutation table side by side: #63 | 1 | worker count and its default; the proof that only time changes | — | moves 3 and 4 each end on the whole table, 4 hours on one core at #14 |
+| 2 | #67 | the references: #62, #60, #54 | 3 | how much of the statistics store each article's read takes | — | #60 is on #8's bar and reads every `.bib` #62's script writes; #54 rides with the check this move runs |
+| 3 | #68 | multi-scale occupancy and the shared fit code: #44, #40, #49, #50 | 4 | #40's remedy; #49's floor; #50's outcome | — | one occupancy and one multi-scale logged run, the samples run and the table, paid once |
+| 4 | #69 | the models against the two books: #64, #39 | 2 | one pull request for all, or the first two and the rest split; answered 2026-11-25: the first two, with #52, #56 and #80 split | — | one consolidation, the check made to take a file per model, the first model read as the pattern |
+| 5 | #70 | the penalised fit, measured further: #31, #33 | 2 | #31's survey count against its cost; #33's cut-off rule before results | — | both run `data-raw/recovery_run-penalised.R` on #23's designs |
+| 6 | #71 | estimator inputs from records: #55, #59, #79 | 3 | a mode of `pk_history_build()` or a function of its own, asked once; #79's units and its minimum share of a visit | — | all in the `history` family, all write `research/records.md`, and all turn on what a unit is |
+| 7 | #92 | the driver for the logged runs: #91 | 1 | the three scripts' names; the one place the list of runs is read from | — | this move pays for the runs it drives, so it is written first and used |
+| 8 | #92 | multi-scale's rule and what is measured beside it: #88, #86, #90, #89 | 4 | #88's rule for the rule's form and half or every site; #86's rule for the range of occupancy; #90's two designs; #89's script or rewording; each written before its run | — | one multi-scale logged run, one samples run and one table serve #88 and #86; #90 and #89 run through the same harness |
+| 9 | #93 | occupancy's search on an orthogonal form: #85 | 1 | which Hessian the check reads; the two starts on the form; a shared helper or a copy | — | the one silent wrong answer on the list; a shared helper changes every model's recovery sources |
+| 10 | #93 | what the references read left under `R/`: #74, #76 | 2 | each of #74's four statements reworded, cited or owned; where the caption reader lives | — | `R/utils.R` is in all five models' recovery sources, so these ride the runs batch 9 pays for |
+| 11 | #94 | the references from the group library: #73, #60 | 2 | whether the occupancy article cites Guillera-Arroita et al. (2010); the four works the store named | — | both waited on the same seven works, and both end in `research/references.csv` and the five `.bib` files |
+| 12 | #93 | removal's checks, and what its read found: #95, #98, #96 | 3 | #95's three options for the `optimiser` row; #96's hard design, its facts written before its run, then a second statistic or a sentence in the help page | — | all three edit removal's recovery sources, whose help page batch 10 already rewords: one removal logged run, the table and the article rebuild, once |
+| 13 | #103 | before the flip: #8 (decisions 2 and 3), and `CLAUDE.md` above its marker | 1 | decided 2026-11-27: scrub what is current, rewrite no history; the course section to private memory | — | each piece stops a count the flip must clear from growing, so it runs while the bar's last rows are met |
+| 14 | #109 | removal's statistic that keeps sites apart: #105 | 1 | which statistic, beside or in place of the pooled one, its power on `p_differs` and level where the model holds measured before it is chosen, and what it does at two passes | — | one removal logged run, the mutation table and the write-up, shared with batch 15 |
+| 15 | #109 | multi-scale above 0.5: #102 | 1 | the form before any run: a floor on site detection that rises with occupancy, a range that widens with sites, or both; its grid and rule written before the run | — | one samples run beside batch 14's removal run, one table and one write-up |
+| 16 | #129 | text keys before a radix sort: #118 | 1 | — | likely | one fix in the three steps after the read that sort text keys by radix, five sorts in all, through the bytes-marked sort `R/pk_history_times.R` already has, each sort with a test and a mutation row |
+| 17 | #130 | a history's calendar: #123, #125, #122 | 3 | #123's columns and where a row's periods begin; #125's steps, mixed offsets and an `NA` offset; #122's zero-day visit, days or a share, and a visit `min_share` leaves out; each measured on the example bundle and #79's two surveys before it is chosen | — | one calendar in `pk_history_build()` decides all three: where a period begins, on whose midnight, and the columns the days-out matrix keeps; #79's script measures them, once per survey |
+| 18 | #131 | the species by units matrix: #59 | 1 | its columns (sites, visits or periods), unknown cells and taxa (its name and shape settled 2026-12-01) | — | it reads move 13's answer on what a column is, and both write `R/records-columns.R` and `research/records.md` |
+| 19 | #140 | Latin-1 names in the history steps: #135 | 1 | which spelling a unit's name carries where one name comes in two, in what `pk_history_units()` returns and in a check's message | — | one unit key shared by every step after the read, and the steps' own text keys, fixed with one test-and-mutation chain; after move 12 (merged), which ranked the sorts' keys and the events group's, and before move 13, which edits three of the steps |
 
 ### 1. The mutation table side by side
 
@@ -268,26 +363,126 @@ measured on the goodness-of-fit scenarios before it is chosen.
 at 0.6 and 0.7. The gate chooses the form before any run; the grid and its rule are written
 before the samples run, and the rule changes only as that rule reads it.
 
+### 16. Text keys before a radix sort
+
+- [x] Carried by move 12, #129 (merged in https://github.com/NewGraphEnvironment/peek/pull/138)
+
+**Touches:** `R/pk_history_build.R`, `R/pk_events_group.R`, `R/pk_effort_tally.R`, `tests/testthat/test-pk_history_build.R`, `tests/testthat/test-pk_events_group.R`, `tests/testthat/test-pk_effort_tally.R`, `data-raw/recovery_mutate.R`, `NEWS.md`
+
+#118: text beyond ASCII whose encoding is `unknown`, as `read.csv()` marks it, stops a radix
+sort when it is the first element of the first key, with an error that names no site: measured
+2026-12-17, `pk_history_build()` stops on a site so marked first in the table, and
+`pk_events_group()` and `pk_effort_tally()` on a survey name so marked (`pk_history_units()`
+sorts only numbers). The remedy is #118's body's (edited 2026-12-17). Each of the steps' five
+radix sorts of text keys, `R/pk_history_build.R:327` (`history_sorted()`, on every path) and
+`:250` (only with `visit = "replicate"`), `R/pk_events_group.R:59`, and `R/pk_effort_tally.R:56`
+(`by = "visit"`) and `:87` (`by = "day"` or `"week"`), sorts through `text_order()` or
+`text_sorted()`, the bytes-marked sort `R/pk_history_times.R` already has, called where they
+are, with a test whose first key is so marked, reached through the argument that reaches it,
+and a mutation row. Not `enc2utf8()`, which writes text beyond ASCII as escapes in a C locale
+and which the mutation table plants as a defect (`times-taxa-enc2utf8`); not moved into
+`R/utils.R`, which is in every model's recovery sources. No gate. First,
+since move 13 edits two of the same steps.
+
+### 17. A history's calendar
+
+- [ ] Carried by move 13, #130
+
+**Touches:** `R/pk_history_build.R`, `R/pk_effort_tally.R`, `R/pk_history_units.R`, `R/pk_records_wi.R`, a new `R/pk_history_days.R`, `R/records-columns.R`, `tests/testthat/test-pk_history_build.R`, `tests/testthat/test-pk_effort_tally.R`, `tests/testthat/test-pk_history_units.R`, a new `tests/testthat/test-pk_history_days.R`, `data-raw/history_units_measure.R`, `data-raw/logs/history_units_measure/`, `data-raw/recovery_mutate.R`, `research/records.md`, `vignettes/wildlife-insights.Rmd`, `NEWS.md`
+
+#123 (count each row's periods from its own start, so a unit has a short visit at its end only and
+a history is as wide as its longest unit), #125 (cut days at the cameras' midnight once a camera
+read is moved to UTC, from the table's `utc_offset`) and #122 (a sites x visits matrix of days
+out, in step with the history, for a detection covariate). One calendar decides all three: where
+a row's periods begin, on whose midnight, and which columns the days-out matrix keeps, which
+#123's body says must be the history's own. Each gate question is answered on a measurement of the example
+bundle and #79's two camera surveys before it is chosen: #79's script, extended to take the
+offset and to run without a fixes file, run once per survey; the two surveys are the first
+user's bundles, outside the repository, so the move runs where they are. #125 also changes what
+the reader's help and the Wildlife Insights article say of UTC days, as #128 leaves them. Waits on
+pull request #128 (#121), which gives the reader `utc_offset`. The new function's file is listed
+in `records_steps`, outside every model's digest; the file name is the gate's.
+`research/records.md` is near the research check's 3,000 words after #128. Its plan may split
+#122, or #125, into a pull request of its own. Its new step keys names the way batch 19
+settles (move 15 goes first).
+
+### 18. The species by units matrix
+
+- [ ] Carried by move 14, #131
+
+**Touches:** a new `R/pk_history_matrix.R`, `R/records-columns.R`, a new `tests/testthat/test-pk_history_matrix.R`, `tests/testthat/test-recovery-bundle.R`, a new `data-raw/richness_units.R`, a new `data-raw/logs/richness_units/`, `inst/vignette-data/`, `vignettes/richness.Rmd`, `research/records.md`, `data-raw/recovery_mutate.R`, `NEWS.md`
+
+#59: `pk_history_matrix()`, the species x units matrix `pk_fit_richness()` takes, with its plan and
+seven decisions in its body. Its measurement of the richness article's two repeat-visit designs
+(`repeat_visits`, `repeat_few`) reads their facts from `R/recovery-richness.R` and adds nothing
+there: that file is in richness's recovery sources, and an edit costs a richness logged run. Its
+bundle is held by `tests/testthat/test-recovery-bundle.R`, as every bundle in
+`inst/vignette-data/` is. After move 13, whose answer on what a column is its gate reads. Its new step keys names the
+way batch 19 settles.
+
+
+### 19. Latin-1 names in the history steps
+
+- [x] Carried by move 15, #140 (merged in https://github.com/NewGraphEnvironment/peek/pull/144)
+
+**Touches:** `R/records-columns.R`, `R/pk_records_check.R`, `R/pk_history_build.R`, `R/pk_effort_tally.R`, `R/pk_history_units.R`, `R/pk_history_times.R`, `tests/testthat/test-pk_records_check.R`, `tests/testthat/test-pk_history_build.R`, `tests/testthat/test-pk_effort_tally.R`, `tests/testthat/test-pk_history_units.R`, `tests/testthat/test-pk_history_times.R`, `data-raw/recovery_mutate.R`, `NEWS.md`
+
+#135: two failures move 12's plan found and left out, neither a radix sort, measured on `main`
+at `71545b9` and again at `711c941`, after move 12 merged. A visit or replicate label in Latin-1
+beyond ASCII stops `pk_history_build()` with `invalid multibyte string`, at `as.numeric()` in
+`history_order()`. And in a C locale a name spelled once in Latin-1 and once in UTF-8 is two
+names to `paste()` though one to `match()`, so a key built by pasting splits the site:
+`pk_history_build()` gives `NA` where the taxon was detected, and `pk_effort_tally(by = "day")`
+lists the one site twice on each day. The unit key every step after the read shares,
+`records_unit_key()` in `R/records-columns.R`, pastes text, as `pk_records_check()` does for its
+own keys, and so do `R/pk_history_build.R` (`key()` and `history_short()`), `R/pk_effort_tally.R`
+(the day key), `R/pk_history_units.R` (the unit's label, which becomes the returned `site`) and
+`R/pk_history_times.R` (the event's place). #135's body adds a third case: in a session whose
+native encoding is Latin-1, `text_order()` converts only strings declared `latin1`, so a column
+that mixes text of unknown encoding with UTF-8 names beyond Latin-1 can sort by which spelling
+comes first. The plan fixes every one a two-spelling name reaches, with a test in a C locale
+reached through the argument that reaches it, and a mutation row for each fix. Not `enc2utf8()`
+on its own, which writes text beyond ASCII as escapes in a C locale and which the mutation table
+plants as a defect (`times-taxa-enc2utf8`). Move 12's `text_rank()` (`R/pk_history_times.R`)
+already holds two spellings as one rank; `pk_events_group()` was move 12's, which ranks its keys
+with it. No file here is in a model's recovery sources, so no logged run. Gate: which spelling a
+unit's name carries where one name comes in two, in what `pk_history_units()` returns and in a
+check's message (the first, as `unique()` keeps it, unless the owner says otherwise). After move
+12 (merged in pull request #138), and before move 13, which edits some of the same steps. Pull request #128, open, edits `R/pk_history_times.R`, its test,
+`data-raw/recovery_mutate.R` and `NEWS.md`: merge `main` in first wherever it has merged.
+
 ## Singles
 
-- #27: the eDNA readers; its gate answered 2026-11-27 (one reader per shape, the pike levels as recorded, `pk_history_build()` indexing by position).
+- #27: the eDNA readers; its gate answered 2026-11-27 (one reader per shape, the pike levels as recorded, `pk_history_build()` indexing by position); after move 13, since its position indexing changes `pk_history_build()`, which moves 12 and 13 edit.
 - #28: the fish camera readers; its gate answered 2026-11-27 (a Darwin Core archive reader and one each for the other two).
 - #104: a digital PCR laboratory's per-well results, split from #27 at its gate; after #27's long reader.
 - #29: the record schema registered in crate, with a crate upgrade at its gate.
 - #5: the platforms and standards survey; a stem for writing records out is the owner's at its gate.
 - #4: report outputs and covariates; a stem for covariates is the owner's at its gate.
-- #38: a stopping rule the goodness-of-fit check can simulate; move 3, which changed the same fits, has merged. It shares move 8's logged runs and stays a single (owner, 2026-11-26).
+- #38: a stopping rule the goodness-of-fit check can simulate; move 3, which changed the same fits, has merged. It stays a single (owner, 2026-11-26).
 - #47: Get started rebuilt around what a survey missed; how a reader gets the records table is decided first.
-- #15: flick in the dependency survey; flick now has functions to measure.
+- #15: flick in the dependency survey; built, in pull request #136, open.
 - #51: waits on an unmarked release newer than 1.5.2.
 - #65: consolidate `research/recovery.md`; its tables are written by `data-raw/recovery_tables.R`, which moves with it.
-- #52 (in pull request #100, open with its checks passed on 2026-11-27), then #56, then #80: removal, activity overlap and richness read against the two books, each its own pull request (owner, 2026-11-25), one after another since each adds an entry to `data-raw/bayesian_alignment_check.R`. They follow the pattern #39 set. Suggested model: fable for the whole of each read, with no plan-then-build split, since the plan and the read are one activity (the sweep's report, 2026-11-26; a single has no model cell).
+- #56, then #80: activity overlap and richness read against the two books, each its own pull request (owner, 2026-11-25), one after the other since each adds an entry to `data-raw/bayesian_alignment_check.R`, after #52's read of removal (merged in pull request #100). They follow the pattern #39 set. Suggested model: fable for the whole of each read, with no plan-then-build split, since the plan and the read are one activity (the sweep's report, 2026-11-26; a single has no model cell).
 - #83: two verdicts of the alignment read, with pages found since; waits on the owner's answer in its body, then one short pull request.
 - #81: whether multi-scale occupancy gets a second goodness-of-fit statistic; waits on the owner's answer in its body.
 - #99: the sentence, in the removal article and `research/recovery.md`, that abundance's interval cannot be narrower than a fish: true of the designs measured and false at many passes. Prose only, with no logged run, and first among the singles, since the article is public.
 - #107: build the weak-penalty sensitivity check as a diagnostics row, split from move 5 (#70); whether to build it, and what it says on low-detection data, are its gate's (model: fable).
 - #97: whether removal takes sites with different numbers of passes; waits on the owner's answer in its body. If yes it is a plan of its own, beside #38 and the first-user repo's issue 6.
+- #121: the cameras' offset from UTC in `pk_records_wi()`, and `pk_history_times()` stopping without it; built, in pull request #128, open. Move 13 waits on it.
+- #126: keep the detections `pk_records_wi()` drops, with the reason, beside its checks; after pull request #128, which edits the same reader, and its own pull request (model: opus).
+- #132: consolidate `research/lessons.md`, which every branch writes at its archive; after the open pull requests that add to it (#128, #136), and with any lesson a merged branch adds since merged in (model: sonnet).
+- #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; after pull request #136, which edits the same three files and rewrites the paragraph around its claim in `research/dependencies.md`, so each is read again on `main` first (model: sonnet).
+- #139: a survey that visits the same place in several years, fitted with covariates; its gate is the owner's: a random intercept through `unmarked::occu()`, which peek already wraps, one through another package, a helper that hands the history to spOccupancy, or the limit documented and refused. A term or a coded refusal in `pk_fit_occupancy()` costs at least occupancy's logged run, and a term also a recovery design of its own, and every model's run if a step the models share must change for it, which was not measured; a change to the refusal of `|` in `R/utils.R` costs every model's; a helper in a file of its own listed in `records_steps` (`R/records-columns.R`), or help text alone, costs none. If it is built in the fit, plan it beside #107 and #38 where those are also a yes, since each edits the same fit; a helper comes after move 13, which settles what a history's column is (model: fable then opus).
+- #145: which sites `fitted$psi` holds, where a site with no visit was left out; `states$site$site` already gives each one's row of `y`, so the smallest remedy is help text in `pk_fit_occupancy()` and `pk_fit_multiscale()` that says `fitted` follows that order. That costs no logged run, but it moves lines that the two alignment files cite, so those citations are updated and the alignment check is run. Its gate is whether that is enough: the rows beside `fitted`, a warning that names them, or a value for every site passed in (`NA` where left out) is a code change, and costs the logged run of each model changed (multi-scale already returns the rows, in `fit$data$rows`); if one is chosen, plan it beside #81, #107, #139 and #38 where those are also a yes. #83 edits rows of the same two alignment files. It waits on nothing (model: sonnet).
 
 ## Closed and transferred
 
 None on the first pass. Closed by their own pull requests since, and listed under Singles until 2026-11-26: #25 (the Wildlife Insights reader, https://github.com/NewGraphEnvironment/peek/pull/82) and #26 (the electrofishing reader, https://github.com/NewGraphEnvironment/peek/pull/77).
+
+Closed at the pass of 2026-12-15, on the owner's word: #8 (going public): done, every step of its body taken, the last one, peek's registry row reading `readme: true`, in the conventions repo since 2026-12-01; `showcase` waits on the website, and the body says it is not needed to close the issue.
+
+Closed since the report of 2026-12-17, by move 12's pull request https://github.com/NewGraphEnvironment/peek/pull/138: #118 (text keys before a radix sort) and its umbrella #129.
+
+Closed since the report of 2026-12-18, by move 15's pull request https://github.com/NewGraphEnvironment/peek/pull/144: #135 (Latin-1 names in the history steps) and its umbrella #140.

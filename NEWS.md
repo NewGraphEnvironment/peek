@@ -10,6 +10,29 @@
   the column too. Read with the offset, histories, units and effort count UTC days
   ([#125](https://github.com/NewGraphEnvironment/peek/issues/125)).
 
+# peek 0.5.0
+
+* `pk_records_wi()` gains `model_only`: `"drop"` leaves out the detections only Wildlife Insights'
+  model identified, before the rows of one second become one, and the check `rec_model_only`
+  counts them. The default, `"keep"`, reads every bundle as before.
+
+# peek 0.4.2
+
+* A visit or replicate label in Latin-1 beyond ASCII builds a history, where it stopped
+  `pk_history_build()` with `invalid multibyte string` in a UTF-8 locale. In a C locale one name
+  spelled in Latin-1 in some rows and in UTF-8 in others is one name in every step after the
+  read: a detection is no longer lost to `NA`, a day's effort is counted at one site, and a
+  survey unit is one unit to `pk_records_check()` and `pk_history_units()`, which name it once
+  by the characters of its first row. In a Latin-1 session, text of unknown encoding is sorted
+  as the Latin-1 it is.
+
+# peek 0.4.1
+
+* The steps after the read take names beyond ASCII of unknown encoding, as `read.csv()` returns
+  them: a history whose first site is "Rivière", or an event grouping or effort tally whose first
+  survey is, no longer stops at a sort. One name spelled in Latin-1 in some rows and in UTF-8 in
+  others is one name there, in a UTF-8 locale.
+
 # peek 0.4.0
 
 * `pk_history_units()` makes a detection history's rows units larger than a deployment: a place
