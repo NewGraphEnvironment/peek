@@ -660,6 +660,10 @@ test_that("times with a missing offset, or no column of them, are cut as they ar
     x$utc_offset <- missing
     expect_identical(pk_history_build(x, taxon = "deer", visit = 1), want)
   }
+  # `NA` and `NaN` in one unit are both missing, not two offsets
+  two <- rbind(on_clock(x[x$site == "a", ], -6), x[x$site == "b", ], transform(x[x$site == "b", ], taxon = "bear"))
+  two$utc_offset <- c(-6, NA, NaN)
+  expect_identical(pk_history_build(two, taxon = "deer", visit = 1), want)
   # beside a unit with an offset, a unit with none keeps its clock's own dates
   x$utc_offset <- NaN
   mixed <- rbind(on_clock(x[x$site == "a", ], -6), x[x$site == "b", ])
