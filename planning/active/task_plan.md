@@ -96,15 +96,15 @@ public repo: the file and the umbrella bodies will be scanned before writing.
 
 ## Phase 1: Write the pass
 
-- [ ] Merge `origin/main` into this branch first, whatever has landed
-- [ ] The sweep's step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
+- [x] Merge `origin/main` into this branch first, whatever has landed
+- [x] The sweep's step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
   `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set must
   not stand), and refuse when that section is missing or empty
-- [ ] The sweep's step 5: re-list against the frozen set, and leave each `GO-NEW` (but an issue with
+- [x] The sweep's step 5: re-list against the frozen set, and leave each `GO-NEW` (but an issue with
   move 16's title is this pass's own, filed by a run that stopped: use its number). List the open pull
   requests too, since the re-list reads issues only: one that builds a placed issue and is not named
   in the paragraph is written in that issue's bullet or batch and in the paragraph
-- [ ] Write `planning/backlog.md` from `findings.md`, "The pass's text, as drafted". Run the research
+- [x] Write `planning/backlog.md` from `findings.md`, "The pass's text, as drafted". Run the research
   check again after the merge and write the counts it prints; a file it flags for the first time is
   named and left for the next pass. Change the rest only for what has merged since, and drop no
   merged move's row or batch:
@@ -116,7 +116,7 @@ public repo: the file and the umbrella bodies will be scanned before writing.
   - #136 merged: #15's bullet leaves Singles for a "Closed since" line; #137's and #132's bullets
     lose that wait; the paragraph's sentence on #136 and the words of `research/dependencies.md` are
     written again; and #128 now conflicts with `main` in `research/lessons.md`, which it says.
-- [ ] The coverage check with `SWEEP_ISSUE=154`. Write the umbrella's body to `$GD/umbrella_16.md`, after
+- [x] The coverage check with `SWEEP_ISSUE=154`. Write the umbrella's body to `$GD/umbrella_16.md`, after
   step 5 stamps the go (step 6 refuses an older draft); then step 6 with `UMBRELLAS=1`, and the public
   scan
 - [ ] `/code-check` on the written file and the umbrella's draft, before anything is filed

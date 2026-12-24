@@ -79,3 +79,18 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-24 (the build)
+
+- Resumed on `main` at `2febeef`, merged in clean. Pull request #128 merged after the park (peek 0.6.0),
+  closing #121, so the plan's "#128 merged" case was written. No other issue closed and none was filed.
+- Where the plan's text was corrected from what had moved:
+  - pull request #136 has `main` merged in and no conflict with it, and both its checks passed, so the
+    paragraph does not say it conflicts, as the plan's case had it
+  - move 13 was claimed at 04:29 UTC and is being built: its plan also edits `R/records-wi.R` and the
+    reader's test file, and names none of #126, #151 and #153. Said in the paragraph, batch 20 and the umbrella
+  - the check step, measured again over the last thirteen runs that passed: 38 to 67 minutes
+  - `research/records.md` is flagged on `main` (3,270 words), and `research/lessons.md` is at 7,435
+  - batch 17's sentence that it waits on pull request #128 says it merged
+- #153's and #126's premises read again on the merged reader: they hold.
+- Checks: 34 of 34 placed, the scan clean, the tick clean on a copy, the six clashes the plan names.
