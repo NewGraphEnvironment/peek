@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #127, #134, #142 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -42,6 +42,10 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 
 ## Logged runs, the mutation table and CI time
 
+- **A mutation row's `what` says what the mutant does, a stop included.** Two rows said "let
+  through" where the mutant stopped the read at a later guard with a wrong message, caught as an
+  error; join each row's `done` line in the log to its `what` and read every row caught by
+  errors alone. (#121, 2026-12-15)
 - **Run a model's new mutation rows by id before the logged runs**
   (`Rscript data-raw/recovery_mutate.R <id> ...`): a row no test notices is found in minutes
   that way, and a test added for it after the long runs costs them again. Both logged runs with
@@ -415,6 +419,16 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   0.174). The write-up's claim list, one row per sentence the branch added, found seven wrong
   before any reviewer; round 7 found three more, one a quote kept from the old log when its
   sentence was moved to name the new one. (#70, 2026-11-29)
+- **A claim found short twice is measured, not reworded again.** The sign check's reach in hours
+  was reworded three times (plan review, an enumeration, round 5) and each wording was false of
+  some place; running the check over `zone1970.tab` showed no reach in hours alone holds, and
+  the claim was cut to what holds by construction (an offset within 4 hours of the longitude's
+  is not seen). A paragraph on which steps read `utc_offset` went the same way. A time is
+  written as a clock reads it (01:05:52 is 01:05, not 01:06), and a count's label is taken
+  from the run, not the plan's table (cells with a detection, not weeks). (#121, 2026-12-15)
+- **A hand edit to prose is a change to review, and a count in a review record is taken by
+  script.** One `str.replace()` joined two roxygen lines into one of 158 characters; an
+  enumeration's own record typed 13 and 8 where `awk` on the log gave 14 and 7. (#121, 2026-12-15)
 
 ## The references and the reads against the two books
 

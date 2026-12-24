@@ -363,3 +363,61 @@ test_that("a Latin-1 session reads text of unknown encoding as Latin-1, so a nam
   expect_identical(text_rank(c(raw_a, utf8, other)), c(1L, 1L, 2L))
   expect_identical(text_rank(c(other, utf8, raw_a)), c(2L, 1L, 1L))
 })
+
+## The cameras' clock (peek#121) ------------------------------------------------------------
+
+test_that("a timed detection whose clock's offset is not known stops, for either time of day", {
+  x <- rbind(timed("2024-06-04 20:00:00"), timed("2024-06-05 21:00:00"))
+  x$utc_offset <- NA_real_
+  for (tm in c("sun", "mean_solar")) {
+    expect_error(pk_history_times(x, at(), time = tm), "pk_records_wi\\(utc_offset", info = tm)
+  }
+  expect_error(pk_history_times(pk_events_group(x), at()), "pk_records_wi\\(utc_offset")
+  # one missing among offsets given is enough
+  x$utc_offset <- c(0, NA)
+  expect_error(pk_history_times(x, at()), "1 timed detection")
+  # the positions are not read first: a table with no site row still says what it lacks
+  expect_error(pk_history_times(x, at("elsewhere")), "pk_records_wi\\(utc_offset")
+})
+
+test_that("an offset missing only where there is no time, or no detection, stops nothing", {
+  x <- rbind(
+    timed("2024-06-04 20:00:00"),
+    row_out(site = "a", time = utc(NA_character_), taxon = "deer", detected = 1L),
+    # a row that is not a detection has no time (pk_records_check())
+    row_out(site = "a")
+  )
+  x$utc_offset <- c(0, NA, NA)
+  expect_warning(pk_history_times(x, at(), time = "mean_solar"), "1 of 2")
+  # a table with no column is read as UTC, as before
+  plain <- suppressWarnings(pk_history_times(x[setdiff(names(x), "utc_offset")], at(), time = "mean_solar"))
+  expect_identical(suppressWarnings(pk_history_times(x, at(), time = "mean_solar")), plain)
+  expect_equal(plain$deer, hours(20 - 123 / 15))
+})
+
+test_that("the example bundle stops without its offset, and with it gives the deer back by the sun", {
+  dir <- system.file("extdata", "wi_example", package = "peek")
+  x <- pk_records_wi(dir, survey = "example")
+  d <- attr(x, "deployments")
+  sites <- d[!duplicated(d$site), c("site", "latitude", "longitude")]
+  one <- x[which(x$taxon == "Odocoileus virginianus")[1], ]
+  expect_identical(format(one$time, "%H:%M:%S"), "00:41:53")
+  expect_error(pk_history_times(one, sites, time = "mean_solar"), "pk_records_wi\\(utc_offset")
+
+  y <- pk_records_wi(dir, survey = "example", utc_offset = -6)
+  first <- y[which(y$taxon == "Odocoileus virginianus")[1], ]
+  got <- pk_history_times(first, sites, time = "mean_solar")[[1]]
+  # 00:41:53 on a clock six hours behind UTC, at the site's longitude: the clock keeps the
+  # time of 90 degrees west, and the site is about 6 degrees east of it, 24 minutes ahead
+  lon <- sites$longitude[sites$site == first$site]
+  want <- (0 + 41 / 60 + 53 / 3600) + 6 + lon / 15
+  expect_equal(got, hours(want))
+  expect_lt(abs(want - (0 + 41 / 60 + 53 / 3600) - 24 / 60), 1 / 60)
+})
+
+test_that("an empty table, or one with no detection, marked NA, gives an empty list", {
+  x <- rec()
+  x$utc_offset <- NA_real_
+  expect_identical(pk_history_times(x[0, ], at()), setNames(list(), character(0)))
+  expect_identical(pk_history_times(x, at()), setNames(list(), character(0)))
+})

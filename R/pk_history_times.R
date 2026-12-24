@@ -6,6 +6,13 @@
 #' an animal keeps time by the sun, so each instant is read against its site's position, given
 #' in `sites`.
 #'
+#' @section What it needs from a reader:
+#' Each `time` an instant in UTC. A camera writes its own clock, so a reader whose source does
+#' not say the clock's offset from UTC marks its table with a column `utc_offset`, `NA` where
+#' not known, as [pk_records_wi()] does when its `utc_offset` is not given. A timed detection
+#' whose `utc_offset` is `NA` stops this step, since its time, read as UTC and moved by the
+#' site's longitude, would be moved twice. A table with no `utc_offset` column is read as UTC.
+#'
 #' @section Which time of day:
 #' \itemize{
 #'   \item `"sun"` (the default): time anchored to sunrise and sunset, by average anchoring
@@ -97,10 +104,16 @@
 #' fit <- pk_fit_overlap(times$hare, times$lynx, nboot = 0)
 #' fit$estimates
 #'
-#' # from a Wildlife Insights bundle, the sites come from its deployments: one row a site,
-#' # where a site's deployments may carry several positions, and a fuzzed one is fuzzed
-#' # dep <- attr(pk_records_wi(...), "deployments")
-#' # sites <- dep[!duplicated(dep$site), c("site", "latitude", "longitude")]
+#' # from a Wildlife Insights bundle, read with its cameras' offset from UTC (six hours behind)
+#' dir <- system.file("extdata", "wi_example", package = "peek")
+#' wi <- pk_records_wi(dir, survey = "example", utc_offset = -6)
+#' # the sites come from its deployments: one row a site, where a site's deployments may carry
+#' # several positions, and a fuzzed one is fuzzed
+#' dep <- attr(wi, "deployments")
+#' wi_sites <- dep[!duplicated(dep$site), c("site", "latitude", "longitude")]
+#' deer <- pk_history_times(pk_events_group(wi), wi_sites, taxon = "Odocoileus virginianus")
+#' # in hours of the day
+#' head(deer[[1]] / (2 * pi) * 24)
 pk_history_times <- function(x, sites, taxon = NULL, time = "sun") {
   chk::chk_string(time)
   chk::chk_subset(time, c("sun", "mean_solar"))
@@ -113,6 +126,19 @@ pk_history_times <- function(x, sites, taxon = NULL, time = "sun") {
   x <- pk_records_check(x)
   if (length(unique(x$survey)) > 1L) {
     chk::abort_chk("`x` holds ", length(unique(x$survey)), " surveys. Take the times of one survey at a time.")
+  }
+  # a reader marks a table whose times are a camera's clock, not UTC, with `utc_offset` `NA`
+  # (peek#121): read by longitude, each would be moved twice
+  if ("utc_offset" %in% names(x)) {
+    n <- sum(x$detected %in% 1L & !is.na(x$time) & is.na(x$utc_offset))
+    if (n) {
+      chk::abort_chk(
+        "`x` has ", n, " timed detection", if (n > 1L) "s", " whose `utc_offset` is `NA`: ",
+        if (n > 1L) "their times are" else "its time is", " a camera's clock, not UTC, so no time of day ",
+        "can be read from ", if (n > 1L) "them" else "it", ". Read the bundle again with ",
+        "`pk_records_wi(utc_offset = )`, the hours the cameras' clocks are ahead of UTC (negative west)."
+      )
+    }
   }
   unseen <- setdiff(taxon, x$taxon)
   if (length(unseen)) {
