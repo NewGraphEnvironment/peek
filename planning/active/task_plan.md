@@ -121,13 +121,13 @@ issues read both; #122's matrix must keep #123's columns. One new export and one
 
 ## Phase 5: Article, NEWS, mutation rows
 
-- [ ] `vignettes/wildlife-insights.Rmd`: the paragraph on UTC days becomes one on the cameras' days (the two reads give one history, held by `stopifnot(identical())`), and the history section shows `from = "site"` and `pk_history_days()` in a few lines, numbers computed. Render it against the branch, installed to a scratch library
-- [ ] `vignettes/peek.Rmd:147`: "Days and weeks are counted in UTC" is true of its own table and not of every one; one clause says a table that carries its cameras' offset is counted on their clock
-- [ ] `NEWS.md` under a development heading: the clock change first, since a table read with an offset now gives a different history, tally or cut; then `from`; then `pk_history_days()`
-- [ ] `data-raw/recovery_mutate.R`: re-point each row whose source line moved (57 rows name `R/pk_history_build.R`, 20 the effort tally, 31 the units, 7 `R/records-columns.R`, the two that quote `records_steps`, and `wi-offset-range` and `wi-offset-range-edge`, which quote the range in `R/records-wi.R`): the script stops on a source line it does not find once; add a row for each new test's defect: the offset taken off instead of added, each step left on UTC, a cut returned on the cameras' clock, `NA` refused, each refusal dropped, an origin from midnight, one origin for every row, a site's origin from its last unit, or from its first by instant, dates kept as names under `"site"`, the days counting overlap twice, an instant unit at 0, a cell not out at 0
-- [ ] `/code-check branch`, its fixes in, `main` merged in, before the mutation rows run
-- [ ] The rows on the touched files run by id with `--workers=8`, logged as `<yyyymmdd>_i130_recovery_mutate_calendar.txt`, all noticed. Not the whole table: no model's source changes
-- [ ] `research/lessons.md`: what the branch learned, under its topic
+- [x] `vignettes/wildlife-insights.Rmd`: the paragraph on UTC days becomes one on the cameras' days (the two reads give one history, held by `stopifnot(identical())`), and the history section shows `from = "site"` and `pk_history_days()` in a few lines, numbers computed. Render it against the branch, installed to a scratch library
+- [x] `vignettes/peek.Rmd:147`: "Days and weeks are counted in UTC" is true of its own table and not of every one; one clause says a table that carries its cameras' offset is counted on their clock
+- [x] `NEWS.md` under a development heading: the clock change first, since a table read with an offset now gives a different history, tally or cut; then `from`; then `pk_history_days()`
+- [x] `data-raw/recovery_mutate.R`: re-point each row whose source line moved (57 rows name `R/pk_history_build.R`, 20 the effort tally, 31 the units, 7 `R/records-columns.R`, the two that quote `records_steps`, and `wi-offset-range` and `wi-offset-range-edge`, which quote the range in `R/records-wi.R`): the script stops on a source line it does not find once; add a row for each new test's defect: the offset taken off instead of added, each step left on UTC, a cut returned on the cameras' clock, `NA` refused, each refusal dropped, an origin from midnight, one origin for every row, a site's origin from its last unit, or from its first by instant, dates kept as names under `"site"`, the days counting overlap twice, an instant unit at 0, a cell not out at 0
+- [x] `/code-check branch`, its fixes in, `main` merged in, before the mutation rows run
+- [x] The rows on the touched files run by id with `--workers=8`, logged as `<yyyymmdd>_i130_recovery_mutate_calendar.txt`, all noticed. Not the whole table: no model's source changes
+- [x] `research/lessons.md`: what the branch learned, under its topic
 
 ## Plan review
 
@@ -137,10 +137,10 @@ column, the surveys' settings, `NA` of any type, whose start is first, and three
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the clock by two reads of one bundle that must agree, and by a
 hand-worked table at two offsets; `from = "site"` by a hand-worked table and by the same survey

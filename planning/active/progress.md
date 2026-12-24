@@ -31,7 +31,7 @@ Then read planning/active/task_plan.md, findings.md, progress.md and review-plan
 The gate decisions, the measurements and the Plan-agent review are already folded in:
 do not re-plan and do not re-ask them.
 The Plan review ran before the park: do not run it again at this resume. This replaces
-the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in soul's
+the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in the conventions repo's
 conventions/planning.md, which a CLAUDE.md carries only as an index). Check only what moved: each file a
 git diff line above printed changed on origin/main since the park, so re-read it against
 the phase that edits it and correct the plan where the code moved.
@@ -106,3 +106,10 @@ built on 2026-12-24 by the plan session: PLAN-GATE pass 130-backlog-move-13-a-hi
 - Completed: `data-raw/history_units_measure.R` measures three calendars and three fits; run on the three surveys side by side, inputs the same as #79's by sha256; `research/records.md` revised in place
 - Evidence: `data-raw/logs/history_units_measure/20261224_i130_*`; every count is the prototype's
 - Next: Phase 5
+
+## Phase 5, 2026-12-24 (UTC)
+
+- Completed: both articles, `NEWS.md`, 32 new mutation rows and 22 re-pointed, `research/lessons.md`; five review rounds, no defect in the code, nine findings in what the pages said of it. The claim that a site has one short visit at most was found short in three rounds and cut
+- `main` had not moved, so there was nothing to merge
+- Evidence: `data-raw/logs/recovery_run/20261224_i130_*`, 149 of 149 noticed. Whole suite 5,683 pass, 0 fail, 1 known skip; `R CMD check` one note (new submission); lint adds nothing; `check_pkgdown()` finds no problem
+- Next: the pull request
