@@ -8,7 +8,7 @@ weeks_out <- function() {
     camera("a", "2024-06-03 00:00:00", "2024-06-24 00:00:00", "2024-06-12 00:00:00"),
     # three days of the first week, all of the second, two and a half of the third
     camera("b", "2024-06-07 00:00:00", "2024-06-19 12:00:00", "2024-06-08 06:00:00"),
-    # two cameras out together are counted once, one inside the other: three days, not five
+    # two cameras out together are counted once, one inside the other: three days, not four
     camera("c", "2024-06-03 00:00:00", "2024-06-06 00:00:00", visit = "c-1"),
     camera("c", "2024-06-04 00:00:00", "2024-06-05 00:00:00", visit = "c-2"),
     # swapped part way: the week is whole, and the week after is not out
@@ -35,7 +35,7 @@ test_that("each visit's days out are the time a unit was out in it, by hand", {
     c(second, NA, NA)
   )
   expect_equal(unname(d), want, tolerance = 1e-12)
-  # counted from each site's own start, the second site has two full weeks and no short one
+  # counted from each site's own start, the second site has one full week, then a short one
   own <- pk_history_days(weeks_out(), visit = 7, from = "site")
   expect_identical(colnames(own), c("1", "2", "3"))
   expect_equal(unname(own["b", ]), c(7, 5.5 + second, NA), tolerance = 1e-12)

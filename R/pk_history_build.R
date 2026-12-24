@@ -40,8 +40,8 @@
 #' With visits of a number of days, `from` says where the first period begins.
 #'
 #' `"survey"`, the default, counts from midnight on the survey's first day, one calendar for
-#' every site. A column is the same dates at every site, and a site has a short visit wherever a
-#' camera went out or came down part way through a period, so often at both ends.
+#' every site. A column is the same dates at every site, and a site has a short visit in any
+#' period it had a camera out for only part of, so often at both ends.
 #'
 #' `"site"` counts from each site's own first `start`, to the second. Its first visit is then a
 #' full one if a unit was out that long, so a site out without a break has one short visit at
