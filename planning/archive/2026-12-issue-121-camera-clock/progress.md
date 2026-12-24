@@ -100,3 +100,16 @@ mandate; the merge stays with me.
   at least one row
 - `public_scan.py --only tree` (on a copy of the conventions without a repo GitHub has made
   public): only the five standing hits on `main`, none in this branch's files
+
+## Merge of main after 0.5.0, 2026-12-24
+- Merged `main` after #148 (PR #150, v0.5.0) and the Latin-1 work (#129, #140): conflicts in the
+  reader, its help, the test helper, the times-of-day tests, NEWS and two research headers.
+  `pk_records_wi()` keeps `model_only` in its released fourth place and takes `utc_offset` after
+  it; NEWS keeps #121's entry under the development heading above 0.5.0; both sides' tests kept
+  (76395a9)
+- Whole suite 5,368 pass, 0 failed, 1 expected skip; `R CMD check` 0 errors, 0 warnings, 0 notes;
+  `pkgdown::check_pkgdown()` clean
+- Mutation rows of the reader and every step after it, both sides' (299): all noticed
+  (`data-raw/logs/recovery_run/20261224_i121_recovery_mutate_merge.txt`); the 5 history tests no
+  row turned red were on that list before the merge too
+- Code-check round 7 over the resolution (`review-round7.md`): clean; verdict extended
