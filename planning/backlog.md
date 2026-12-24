@@ -174,7 +174,7 @@ testthat 3.3.2 runs two workers unless it is told otherwise; it is batch 21, a m
 request waits on it; moves 13, 14 and 16 edit the mutation table too, #56, #80, #83 and #145 the alignment
 check or the files it reads, and #65 and #99 `research/recovery.md`, so whichever merges second
 brings `main` in · moves 16 and 17 can start; move 13 is claimed and being built on its own branch,
-whose plan also edits `R/records-wi.R` and `tests/testthat/test-pk_records_wi.R` and builds nothing
+whose plan also edits `R/records-wi.R` and the help in `R/pk_records_wi.R`, and builds nothing
 of #126, #151 or #153, and move 14 waits on move 13 · pull request #136 is open, has `main` merged
 in, its checks passed, and does not conflict with it · unmarked 1.5.2 is still CRAN's latest (#51) ·
 `research_check.sh` flagged `research/recovery.md` (24,071 words, #65), `research/lessons.md`
@@ -521,7 +521,7 @@ time of a named picture. The plan decides the rest and says so. Suggested: a dro
 moved to UTC as the table's `time` is, so it can be put back, and a picture with no deployment has a
 `utc_offset` of `NA`; one deployment may have more than one window, though a fix may change each field
 of a deployment once now. A shift that lands outside the deployment's dates is refused, as #153's body
-has it. It edits files move 13 edits, `R/records-wi.R` and the reader's tests among them, and needs
+has it. It edits files move 13 edits, `R/records-wi.R` and the reader's help among them, and needs
 nothing of it: whichever merges second brings `main` in. Members: #126, #153.
 
 ### 21. The slow recovery tests, side by side

@@ -15,7 +15,7 @@
   - pull request #136 has `main` merged in and no conflict with it, and both its checks passed, so the
     paragraph does not say it conflicts, as the plan's case had it
   - move 13 was claimed at 04:29 UTC and is being built: its plan also edits `R/records-wi.R` and the
-    reader's test file, and names none of #126, #151 and #153. Said in the paragraph, batch 20 and the umbrella
+    reader's help, and names none of #126, #151 and #153. Said in the paragraph, batch 20 and the umbrella
   - the check step, measured again over the last thirteen runs that passed: 38 to 67 minutes
   - `research/records.md` is flagged on `main` (3,270 words), and `research/lessons.md` is at 7,435
   - batch 17's sentence that it waits on pull request #128 says it merged
@@ -26,3 +26,6 @@
 - Review round 2: one finding, a copy round 1's fix missed. The comment for #151 listed three of batch
   21's four things to plan for, and now names the fourth; `task_plan.md` holds the text as posted.
 - Filed move 16's umbrella, #155, its body as reviewed, and posted the comment on #151.
+- Review round 3, an enumeration of 86 claims: 82 held, and the 4 that did not were two facts. Move 13's plan
+  edits the reader's help and `R/records-wi.R`, not its test file (three copies, corrected); and #130's body
+  still said `research/records.md` is near 3,000 words (corrected to over, 3,270, as batch 17 has it).
