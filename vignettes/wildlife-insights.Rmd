@@ -225,13 +225,41 @@ weeks. A week a camera was not out is `NA`.
 
 ```{r history-utc, include = FALSE}
 y_utc <- pk_history_build(x_utc, taxon = "Odocoileus virginianus", visit = 7)
-stopifnot(ncol(y) == 13, ncol(y_utc) == 14)
+stopifnot(identical(y_utc, y))
 ```
 
-A history counts days as they fall in the table's times. Read with the offset, those are UTC
-days, and a deployment that ended at the last second of a date on the camera's clock ends six
-hours into the next UTC day, so the same deployments span `r ncol(y_utc)` weeks rather than
-`r ncol(y)`.
+A week begins at midnight on the cameras' clock. The table read with the offset holds its times
+in UTC, and its column `utc_offset` says what the clock was, so both reads give this same
+history.
+
+These weeks are the same dates at every site, so a site can have a short week at each end: the
+one its camera went out in and the one it came down in. With `from = "site"` each site's weeks
+count from its own first `start`, and only its last can be short. The columns are then the
+site's first week, its second and so on, not dates. `pk_history_days()` gives the days a site had
+a camera out in each visit:
+
+```{r history-site}
+own <- pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7, from = "site")
+days <- pk_history_days(x, visit = 7, from = "site")
+round(days, 1)
+```
+
+```{r history-site-check, include = FALSE}
+days_dates <- pk_history_days(x, visit = 7)
+# weeks a camera was out for less than all of, and those that are not a site's last
+short <- function(d) sum(d < 7, na.rm = TRUE)
+last <- apply(!is.na(days), 1, function(out) max(which(out)))
+stopifnot(
+  identical(is.na(days), is.na(own)), short(days) < short(days_dates),
+  all(which(days < 7, arr.ind = TRUE)[, "col"] == last[which(days < 7, arr.ind = TRUE)[, "row"]])
+)
+```
+
+Of `r sum(!is.na(days))` weeks, `r short(days)` are short, where weeks on the same dates have
+`r short(days_dates)` of `r sum(!is.na(days_dates))`. A short week detects less than a full one.
+In a survey of more than these `r nrow(days)` sites, a fit can keep every week and let detection depend on
+the days, `p = ~ log(days)` with `visit = list(days = days)`, or `min_share` can leave the short
+weeks out of the history.
 
 ## What does it not do?
 

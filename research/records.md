@@ -348,7 +348,7 @@ and an end to the end of its second, so a camera taken down at 23:59:59 fills it
 
 **Where a row's weeks begin** (#123). On one calendar for every row, from the survey's first day,
 a unit often has a short week at both ends, and a week across a season's cut is split between two units.
-`from = "site"` counts from each row's own first `start`, so only a unit's last week is short, and
+`from = "site"` counts from each row's first `start`, so only a unit's last week is short, and
 columns are its first week, its second, not dates. The start is to the second: the place-year
 cameras went out part way through a day, and counted from midnight 1,139 weeks were not whole,
 where from the second 582 are, one a unit (#130's prototype).
