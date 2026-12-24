@@ -10,7 +10,8 @@ pk_history_build(
   visit = "visit",
   replicate = FALSE,
   count = FALSE,
-  min_share = 0
+  min_share = 0,
+  from = "survey"
 )
 }
 \arguments{
@@ -42,10 +43,15 @@ the taxon with no \code{count} is refused. Default \code{FALSE}.}
 \item{min_share}{With \code{visit} a number of days, the share of a period, from 0 to 1, a site
 must have been out for to have a visit in it: see "Short visits". Default 0, which keeps
 every visit. Only with \code{visit} a number of days.}
+
+\item{from}{Where periods of a number of days begin: \code{"survey"}, one calendar from midnight on
+the survey's first day, or \code{"site"}, each site's own from its first \code{start}: see "Where
+periods begin". Default \code{"survey"}. \code{"site"} only with \code{visit} a number of days.}
 }
 \value{
 An integer matrix of 0, 1 and \code{NA}, with one row per site (or per site and visit,
-named \code{site / visit}, for \code{visit = "replicate"}) and one column per visit. With
+named \code{site / visit}, for \code{visit = "replicate"}) and one column per visit, named by the
+visit's label, by the date it begins or, with \code{from = "site"}, by its number. With
 \code{replicate = TRUE}, an integer array with one row per site, one column per visit and one
 slice per replicate, in the orders above; a visit with fewer replicates than the most has
 \code{NA} in the rest. With \code{count = TRUE}, the same matrix as \code{visit = "replicate"} gives,
@@ -73,7 +79,8 @@ water sample.
 \item A whole number of days: rows are sites and columns are consecutive periods of
 that length, such as weeks of camera days. Periods are counted from midnight on the
 survey's first day, the same for every site, and a column is named by the date it
-begins. Whose midnight is in "Whose days", below. Each detection goes to the period its \code{time} falls in, but for one on the
+begins; or, with \code{from = "site"}, from each site's own first \code{start}: see "Where periods
+begin". Each detection goes to the period its \code{time} falls in, but for one on the
 instant its unit ended, where that instant also begins a period: it stays in the unit's
 last period.
 }
@@ -91,6 +98,23 @@ is a UTC day; drop the column to have UTC days from any table. An offset that is
 number, is outside -12 to 14 or differs within a survey unit is refused.
 }
 
+\section{Where periods begin}{
+
+With visits of a number of days, \code{from} says where the first period begins.
+
+\code{"survey"}, the default, counts from midnight on the survey's first day, one calendar for
+every site. A column is the same dates at every site, and a site has a short visit wherever a
+camera went out or came down part way through a period, so often at both ends.
+
+\code{"site"} counts from each site's own first \code{start}, to the second. Its first visit is then a
+full one if a unit was out that long, so a site out without a break has one short visit at
+most, its last. Columns are named \code{"1"}, \code{"2"} and so on: the site's first period, its second,
+not a date, so a \code{visit} covariate holds in column 2 each site's value for its own second
+period, which began \code{visit} days after the site's first \code{start}. The history is as wide as
+the longest site, gaps between its units included. A place with cameras out in several years
+is better made one unit a year first, with \code{\link[=pk_history_units]{pk_history_units()}}.
+}
+
 \section{Short visits}{
 
 With visits of a number of days, a site has a visit wherever a unit was out for any part of
@@ -104,7 +128,7 @@ so a camera taken down at 23:59:59 on a period's last day was out for all of it;
 one second a unit more than \code{\link[=pk_effort_tally]{pk_effort_tally()}} counts, whose \code{by = "day"} shows the days
 out by date. A site left with no visit keeps its row, so a \code{site} covariate table stays in
 step; \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}} drops it with a warning. With \code{min_share = 0}, the default, every
-visit is kept.
+visit is kept. \code{from = "site"} leaves fewer short visits to begin with.
 }
 
 \section{What a cell holds}{
@@ -145,6 +169,12 @@ wi <- pk_records_wi(system.file("extdata", "wi_example", package = "peek"), surv
 every <- pk_history_build(wi, taxon = "Odocoileus virginianus", visit = 7)
 half <- pk_history_build(wi, taxon = "Odocoileus virginianus", visit = 7, min_share = 0.5)
 every[is.na(half) & !is.na(every)]
+
+# weeks counted from each site's own first start, and the day each site's third week began
+own <- pk_history_build(wi, taxon = "Odocoileus virginianus", visit = 7, from = "site")
+own[, 1:4]
+began <- tapply(as.numeric(wi$start), wi$site, min)[rownames(own)]
+as.Date((began + (3 - 1) * 7 * 86400) / 86400, origin = "1970-01-01")
 
 if (requireNamespace("unmarked", quietly = TRUE)) {
   fit <- pk_fit_occupancy(y, nsim = 0)

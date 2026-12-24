@@ -88,3 +88,9 @@ built on 2026-12-24 by the plan session: PLAN-GATE pass 130-backlog-move-13-a-hi
 - Completed: `records_clock()`, read by the history, the day and week tally and the cuts; the reader's range written once; help of four functions. Members #122, #123 and #125 free
 - Tests: 12 new blocks, red on `main`'s code first; the four touched files 889 pass
 - Next: Phase 2
+
+## Phase 2, 2026-12-24 (UTC)
+
+- Completed: `pk_history_build(from = )`; `history_periods()` and `history_out()`, the one place periods are cut and time out is counted
+- Tests: 5 new blocks, red first. 210 results on tables with no offset (example records, example bundle, the two camera surveys; lengths 1 to a million days, shares 0 to 1, tallies, cuts) `identical()` to `main`'s
+- Next: Phase 3

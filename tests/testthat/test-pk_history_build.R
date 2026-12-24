@@ -683,3 +683,93 @@ test_that("a history of days refuses an offset it cannot read", {
   x$utc_offset <- -6
   expect_identical(dim(pk_history_build(x[0, ], taxon = "deer", visit = 1)), c(0L, 0L))
 })
+
+test_that("from = \"site\" counts each row's periods from its own first start, so its last alone is short", {
+  x <- rbind(
+    # out 16 days from 16:00: two full weeks and two days; seen a second before its first week ends
+    # and on the instant its third begins
+    camera("a", "2024-06-03 16:00:00", "2024-06-19 16:00:00", c("2024-06-10 15:59:59", "2024-06-17 16:00:00")),
+    # a year on, two cameras: the second week is the second one's, and its periods are the first's
+    camera("b", "2025-06-05 10:00:00", "2025-06-12 10:00:00", visit = "b-1"),
+    camera("b", "2025-06-13 00:00:00", "2025-06-15 00:00:00", "2025-06-14 00:00:00", visit = "b-2"),
+    # three weeks between its units are a gap; seen on the instant the second came down, which ends a week
+    camera("c", "2024-07-01 09:30:15", "2024-07-08 09:30:15", visit = "c-1"),
+    camera("c", "2024-07-29 09:30:15", "2024-08-05 09:30:15", "2024-08-05 09:30:15", visit = "c-2"),
+    # began and ended at one instant
+    camera("d", "2024-07-01 09:30:15", "2024-07-01 09:30:15")
+  )
+  h <- pk_history_build(x, taxon = "deer", visit = 7, from = "site")
+  expect_identical(colnames(h), c("1", "2", "3", "4", "5"))
+  expect_identical(rownames(h), c("a", "b", "c", "d"))
+  expect_identical(unname(h["a", ]), c(1L, 0L, 1L, NA, NA))
+  expect_identical(unname(h["b", ]), c(0L, 1L, NA, NA, NA))
+  expect_identical(unname(h["c", ]), c(0L, NA, NA, NA, 1L))
+  expect_identical(unname(h["d", ]), c(0L, NA, NA, NA, NA))
+  # the visits short of a full week are each site's last alone; on the survey's calendar the
+  # first camera's first week is short too
+  full <- pk_history_build(x, taxon = "deer", visit = 7, from = "site", min_share = 1)
+  expect_identical(unname(full["a", ]), c(1L, 0L, NA, NA, NA))
+  expect_identical(unname(full["b", ]), c(0L, NA, NA, NA, NA))
+  expect_identical(unname(full["c", ]), c(0L, NA, NA, NA, 1L))
+  own <- x[x$site == "a", ]
+  expect_identical(unname(pk_history_build(own, taxon = "deer", visit = 7, min_share = 1)[1, ]), c(NA, 1L, NA))
+  # a row's cells do not depend on the rows beside it, nor on the order of the table
+  expect_identical(pk_history_build(own, taxon = "deer", visit = 7, from = "site")[1, ], h["a", 1:3])
+  expect_identical(pk_history_build(x[rev(seq_len(nrow(x))), ], taxon = "deer", visit = 7, from = "site"), h)
+})
+
+test_that("from = \"site\" gives the survey's history of a table whose sites were moved to one start", {
+  x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))
+  # so each site begins at an hour of its own
+  x[c("start", "end", "time")] <- lapply(x[c("start", "end", "time")], `+`, 3607 * match(x$site, unique(x$site)))
+  moved <- x
+  first <- tapply(as.numeric(x$start), x$site, min)[x$site]
+  by <- as.numeric(utc("2001-01-01 00:00:00")) - as.numeric(first)
+  for (col in c("start", "end", "time")) moved[[col]] <- moved[[col]] + by
+  for (days in c(1, 7, 10)) {
+    for (share in c(0, 0.5, 1)) {
+      got <- pk_history_build(x, taxon = "Odocoileus hemionus", visit = days, from = "site", min_share = share)
+      want <- pk_history_build(moved, taxon = "Odocoileus hemionus", visit = days, min_share = share)
+      expect_identical(colnames(got), as.character(seq_len(ncol(got))))
+      expect_identical(unname(got), unname(want))
+      expect_identical(rownames(got), rownames(want))
+    }
+  }
+})
+
+test_that("from = \"site\" starts a row at its least start on the cameras' clock, whatever the offsets", {
+  # the second camera began an hour after the first, on a clock two hours behind it: first on
+  # the wall, second in UTC
+  x <- rbind(on_clock(camera("a", "2024-06-03 10:00:00", "2024-06-05 09:00:00", visit = "a-1"), -5),
+             on_clock(camera("a", "2024-06-03 09:00:00", "2024-06-05 09:00:00", "2024-06-03 09:00:00",
+                             visit = "a-2"), -7))
+  expect_lt(as.numeric(x$start[1]), as.numeric(x$start[2]))
+  expect_identical(pk_history_build(x, taxon = "deer", visit = 1, from = "site"),
+                   matrix(c(1L, 0L), 1, dimnames = list("a", c("1", "2"))))
+  # with one offset it changes nothing
+  z <- example_clocks()
+  expect_identical(pk_history_build(z$utc, taxon = "Odocoileus virginianus", visit = 7, from = "site"),
+                   pk_history_build(z$camera, taxon = "Odocoileus virginianus", visit = 7, from = "site"))
+})
+
+test_that("from = \"site\" holds one site spelled two ways to one start, in a C locale", {
+  latin1 <- as_latin1("Rivi\xe8re")
+  x <- rbind(camera("Rivi\u00e8re", "2024-06-03 12:00:00", "2024-06-05 12:00:00", visit = "v1"),
+             camera(latin1, "2024-06-06 12:00:00", "2024-06-07 12:00:00", "2024-06-07 00:00:00", visit = "v2"))
+  in_both_locales(function() {
+    h <- pk_history_build(x, taxon = "deer", visit = 1, from = "site")
+    expect_identical(unname(h), matrix(c(0L, 0L, NA, 1L), 1))
+  })
+})
+
+test_that("from is the survey or the site, and the site only for visits of a number of days", {
+  x <- camera("a", "2024-06-03 16:00:00", "2024-06-24 00:00:00", "2024-06-04 00:00:00")
+  expect_identical(pk_history_build(x, taxon = "deer", visit = 7, from = "survey"),
+                   pk_history_build(x, taxon = "deer", visit = 7))
+  expect_identical(pk_history_build(x, taxon = "deer", from = "survey"), pk_history_build(x, taxon = "deer"))
+  expect_error(pk_history_build(x, taxon = "deer", from = "site"), "a number of days")
+  expect_error(pk_history_build(x, taxon = "deer", visit = "replicate", from = "site"), "a number of days")
+  for (bad in list("unit", NA_character_, c("survey", "site"), 1, NULL)) {
+    expect_error(pk_history_build(x, taxon = "deer", visit = 7, from = bad), "from")
+  }
+})

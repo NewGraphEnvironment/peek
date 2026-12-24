@@ -20,7 +20,8 @@
 #'   \item A whole number of days: rows are sites and columns are consecutive periods of
 #'     that length, such as weeks of camera days. Periods are counted from midnight on the
 #'     survey's first day, the same for every site, and a column is named by the date it
-#'     begins. Whose midnight is in "Whose days", below. Each detection goes to the period its `time` falls in, but for one on the
+#'     begins; or, with `from = "site"`, from each site's own first `start`: see "Where periods
+#'     begin". Each detection goes to the period its `time` falls in, but for one on the
 #'     instant its unit ended, where that instant also begins a period: it stays in the unit's
 #'     last period.
 #' }
@@ -35,6 +36,21 @@
 #' is a UTC day; drop the column to have UTC days from any table. An offset that is not a
 #' number, is outside -12 to 14 or differs within a survey unit is refused.
 #'
+#' @section Where periods begin:
+#' With visits of a number of days, `from` says where the first period begins.
+#'
+#' `"survey"`, the default, counts from midnight on the survey's first day, one calendar for
+#' every site. A column is the same dates at every site, and a site has a short visit wherever a
+#' camera went out or came down part way through a period, so often at both ends.
+#'
+#' `"site"` counts from each site's own first `start`, to the second. Its first visit is then a
+#' full one if a unit was out that long, so a site out without a break has one short visit at
+#' most, its last. Columns are named `"1"`, `"2"` and so on: the site's first period, its second,
+#' not a date, so a `visit` covariate holds in column 2 each site's value for its own second
+#' period, which began `visit` days after the site's first `start`. The history is as wide as
+#' the longest site, gaps between its units included. A place with cameras out in several years
+#' is better made one unit a year first, with [pk_history_units()].
+#'
 #' @section Short visits:
 #' With visits of a number of days, a site has a visit wherever a unit was out for any part of
 #' the period, so a camera set two days before a week ends gives a visit of two days, which
@@ -47,7 +63,7 @@
 #' one second a unit more than [pk_effort_tally()] counts, whose `by = "day"` shows the days
 #' out by date. A site left with no visit keeps its row, so a `site` covariate table stays in
 #' step; [pk_fit_occupancy()] drops it with a warning. With `min_share = 0`, the default, every
-#' visit is kept.
+#' visit is kept. `from = "site"` leaves fewer short visits to begin with.
 #'
 #' @section What a cell holds:
 #' Each survey unit says one of three things about the taxon: detected (a row for it with
@@ -86,6 +102,9 @@
 #' @param min_share With `visit` a number of days, the share of a period, from 0 to 1, a site
 #'   must have been out for to have a visit in it: see "Short visits". Default 0, which keeps
 #'   every visit. Only with `visit` a number of days.
+#' @param from Where periods of a number of days begin: `"survey"`, one calendar from midnight on
+#'   the survey's first day, or `"site"`, each site's own from its first `start`: see "Where
+#'   periods begin". Default `"survey"`. `"site"` only with `visit` a number of days.
 #' @param count `TRUE` gives the number caught in each cell, from the table's `count`, for a
 #'   model of counts such as removal: the passes of an electrofishing visit as the columns. It
 #'   needs `visit = "replicate"`. A cell is the sum of the taxon's counts in its rows, 0 where
@@ -93,7 +112,8 @@
 #'   the taxon with no `count` is refused. Default `FALSE`.
 #'
 #' @return An integer matrix of 0, 1 and `NA`, with one row per site (or per site and visit,
-#'   named `site / visit`, for `visit = "replicate"`) and one column per visit. With
+#'   named `site / visit`, for `visit = "replicate"`) and one column per visit, named by the
+#'   visit's label, by the date it begins or, with `from = "site"`, by its number. With
 #'   `replicate = TRUE`, an integer array with one row per site, one column per visit and one
 #'   slice per replicate, in the orders above; a visit with fewer replicates than the most has
 #'   `NA` in the rest. With `count = TRUE`, the same matrix as `visit = "replicate"` gives,
@@ -119,6 +139,12 @@
 #' half <- pk_history_build(wi, taxon = "Odocoileus virginianus", visit = 7, min_share = 0.5)
 #' every[is.na(half) & !is.na(every)]
 #'
+#' # weeks counted from each site's own first start, and the day each site's third week began
+#' own <- pk_history_build(wi, taxon = "Odocoileus virginianus", visit = 7, from = "site")
+#' own[, 1:4]
+#' began <- tapply(as.numeric(wi$start), wi$site, min)[rownames(own)]
+#' as.Date((began + (3 - 1) * 7 * 86400) / 86400, origin = "1970-01-01")
+#'
 #' if (requireNamespace("unmarked", quietly = TRUE)) {
 #'   fit <- pk_fit_occupancy(y, nsim = 0)
 #'   fit$estimates
@@ -143,10 +169,12 @@
 #'   taxon = "coho", detected = 1L, count = c(23, 9, 4)
 #' )
 #' pk_history_build(ef, taxon = "coho", visit = "replicate", count = TRUE)
-pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count = FALSE, min_share = 0) {
+pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count = FALSE, min_share = 0,
+                             from = "survey") {
   chk::chk_string(taxon)
   chk::chk_number(min_share)
   chk::chk_range(min_share, c(0, 1))
+  history_from(from)
   chk::chk_flag(replicate)
   chk::chk_flag(count)
   if (count && (replicate || !identical(visit, "replicate"))) {
@@ -170,21 +198,19 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
         visit, "\"."
       )
     }
+    if (from != "survey") {
+      chk::abort_chk(
+        "`from` says where periods of a number of days begin, so `visit` must be a number of days, not \"", visit, "\"."
+      )
+    }
   } else {
-    chk::chk_whole_number(visit)
-    chk::chk_gte(visit, 1)
-    chk::chk_lt(visit, Inf)
-    # the check lets a number through that is whole to eight figures; the periods are cut
-    # with the whole number it stands for
-    visit <- round(visit)
+    visit <- history_days_length(visit)
   }
   x <- pk_records_check(x)
   if (!nrow(x)) {
     return(if (replicate) array(integer(), c(0L, 0L, 0L)) else matrix(integer(), 0L, 0L))
   }
-  if (length(unique(x$survey)) > 1L) {
-    chk::abort_chk("`x` holds ", length(unique(x$survey)), " surveys. Build a history for one survey at a time.")
-  }
+  history_one_survey(x)
   if (!taxon %in% x$taxon) {
     warning("No row of `x` names the taxon \"", taxon, "\", so the history holds no detection.", call. = FALSE)
   }
@@ -223,7 +249,7 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
   }
 
   if (is.numeric(visit)) {
-    return(history_by_days(x, u, ui, detected, rest, visit, taxon, min_share))
+    return(history_by_days(x, ui, detected, rest, visit, taxon, min_share, from))
   }
   # a row is keyed by the places of its site and visit among the labels, not by their text: a
   # name spelled in Latin-1 and in UTF-8 is one row in any locale, and a " / " inside a site or
@@ -266,60 +292,108 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
   out
 }
 
-# The history with consecutive periods of `days` as its visits.
-history_by_days <- function(x, u, ui, detected, rest, days, taxon, min_share = 0) {
-  # on the cameras' clock, where the table gives its offset, so a day begins at their midnight
+# Where periods of a number of days begin, checked: one calendar for the survey, or each row's own.
+history_from <- function(from) {
+  chk::chk_string(from)
+  chk::chk_subset(from, c("survey", "site"))
+}
+
+# The length of a visit in days, checked. The check lets a number through that is whole to eight
+# figures; the periods are cut with the whole number it stands for.
+history_days_length <- function(visit) {
+  chk::chk_whole_number(visit)
+  chk::chk_gte(visit, 1)
+  chk::chk_lt(visit, Inf)
+  round(visit)
+}
+
+history_one_survey <- function(x) {
+  n <- length(unique(x$survey))
+  if (n > 1L) chk::abort_chk("`x` holds ", n, " surveys. Build a history for one survey at a time.")
+}
+
+# The periods of `days` days each survey unit of `x` was out in, the one place they are cut: the
+# history and its matrix of days out both read them here, so their cells are the same. Times are
+# on the cameras' clock (`records_clock()`). `ui` is each row's unit.
+#   first, last    each unit's first and last period, counted from 0 at its row's `origin`
+#   unit, period   one element for each unit and period it was out in
+#   row            that element's place in `rows`, the sites in text order
+#   cols           every period to the last any unit reached, named as the columns are
+history_periods <- function(x, ui, days, from) {
   clock <- records_clock(x)
-  begin <- as.numeric(u$start) + clock[!duplicated(ui)]
-  finish <- as.numeric(u$end) + clock[!duplicated(ui)]
+  first_row <- !duplicated(ui)
+  site <- x$site[first_row]
+  begin <- as.numeric(x$start[first_row]) + clock[first_row]
+  finish <- as.numeric(x$end[first_row]) + clock[first_row]
   if (anyNA(begin)) {
     chk::abort_chk(
-      "Visits of ", days, " days are cut from `start` and `end`, and ", sum(is.na(begin)), " of ", nrow(u),
+      "Visits of ", days, " days are cut from `start` and `end`, and ", sum(is.na(begin)), " of ", length(begin),
       " survey units have none. Use `visit = \"visit\"` or `\"replicate\"`."
     )
   }
-  origin <- floor(min(begin) / 86400) * 86400
-  # how many periods after the origin a time falls
-  since <- function(t) (t - origin) / 86400 / days
+  rows <- history_sorted(site)
+  in_row <- match(site, rows)
+  origin <- if (from == "survey") {
+    rep(floor(min(begin) / 86400) * 86400, length(begin))
+  } else {
+    stats::ave(begin, in_row, FUN = min)
+  }
+  # how many periods after its row's origin a time of unit `k` falls
+  since <- function(t, k) (t - origin[k]) / 86400 / days
+  k <- seq_along(begin)
   # the periods each unit was out in: from its first, to the last it reached before ending
-  first <- floor(since(begin))
-  last <- pmax(first, ceiling(since(finish)) - 1)
+  first <- floor(since(begin, k))
+  last <- pmax(first, ceiling(since(finish, k)) - 1)
   n <- last - first + 1
-  i <- rep(seq_len(nrow(u)), n)
-  period <- first[i] + sequence(n) - 1
+  unit <- rep(k, n)
+  period <- first[unit] + sequence(n) - 1
+  cols <- seq(0, max(period))
+  names(cols) <- if (from == "survey") {
+    format(as.Date(origin[1] / 86400 + cols * days, origin = "1970-01-01"))
+  } else {
+    cols + 1
+  }
+  list(days = days, clock = clock, begin = begin, finish = finish, origin = origin, since = since, first = first,
+       last = last, n = n, unit = unit, period = period, row = in_row[unit], site = site, rows = rows, cols = cols)
+}
 
+# The history with consecutive periods of `days` as its visits.
+history_by_days <- function(x, ui, detected, rest, days, taxon, min_share, from) {
+  w <- history_periods(x, ui, days, from)
   d <- which(detected)
-  at <- floor(since(as.numeric(x$time[d]) + clock[d]))
+  at <- floor(w$since(as.numeric(x$time[d]) + w$clock[d], ui[d]))
   untimed <- is.na(at)
-  if (any(untimed & n[ui[d]] > 1)) {
+  if (any(untimed & w$n[ui[d]] > 1)) {
     chk::abort_chk(
-      sum(untimed & n[ui[d]] > 1), " detections of \"", taxon, "\" have no `time`, in survey units that span ",
+      sum(untimed & w$n[ui[d]] > 1), " detections of \"", taxon, "\" have no `time`, in survey units that span ",
       "more than one visit of ", days, " days, so they cannot be placed in one."
     )
   }
-  at[untimed] <- first[ui[d]][untimed]
+  at[untimed] <- w$first[ui[d]][untimed]
   # a detection on the instant its unit ended belongs to the unit's last period
-  at <- pmin(at, last[ui[d]])
-  state <- ifelse(paste(i, period) %in% paste(ui[d], at), 1L, rest[i])
-  cols <- seq(0, max(period))
-  names(cols) <- format(as.Date(origin / 86400 + cols * days, origin = "1970-01-01"))
-  out <- history_fill(u$site[i], period, state, history_sorted(u$site), cols)
-  colnames(out) <- names(cols)
+  at <- pmin(at, w$last[ui[d]])
+  state <- ifelse(paste(w$unit, w$period) %in% paste(ui[d], at), 1L, rest[w$unit])
+  out <- history_fill(w$site[w$unit], w$period, state, w$rows, w$cols)
+  colnames(out) <- names(w$cols)
   if (min_share > 0) {
-    short <- history_short(u$site[i], period, begin[i], finish[i], origin, days, min_share)
-    out[cbind(match(short$site, rownames(out)), short$period + 1)] <- NA_integer_
+    cell <- history_out(w)
+    # in seconds and in one division: days over days, already divided once, puts a visit exactly
+    # at some shares under them
+    short <- cell$seconds / (days * 86400) < min_share
+    out[cbind(cell$row, cell$period + 1)[short, , drop = FALSE]] <- NA_integer_
   }
   out
 }
 
-# The site and period of each visit a site was out for less than `min_share` of: the time at
-# least one unit was out, overlapping units counted once and an end to the end of its second,
-# over the period's length.
-history_short <- function(site, period, begin, finish, origin, days, min_share) {
-  from <- origin + period * days * 86400
-  b <- pmax(begin, from)
-  e <- pmin(floor(finish) + 1, from + days * 86400)
-  key <- paste(match(site, unique(site)), period)
+# How long each visit was out for, in seconds: a row for each cell of the history that had a unit
+# out. It is the time at least one unit was out, overlapping units counted once and an end to the
+# end of its second, so it is never 0. `w` is from `history_periods()`, on the cameras' clock,
+# whose seconds are whole where an offset in parts of an hour leaves the UTC time's not.
+history_out <- function(w) {
+  opens <- w$origin[w$unit] + w$period * w$days * 86400
+  b <- pmax(w$begin[w$unit], opens)
+  e <- pmin(floor(w$finish[w$unit]) + 1, opens + w$days * 86400)
+  key <- paste(w$row, w$period)
   cell <- match(key, unique(key))
   o <- order(cell, b, method = "radix")
   cell <- cell[o]
@@ -329,10 +403,9 @@ history_short <- function(site, period, begin, finish, origin, days, min_share) 
   reach <- stats::ave(e, cell, FUN = cummax)
   before <- c(-Inf, reach[-length(reach)])
   before[!duplicated(cell)] <- -Inf
-  out_for <- as.numeric(tapply(pmax(0, e - pmax(b, before)), cell, sum))
-  short <- out_for / (days * 86400) < min_share
-  first <- match(seq_along(out_for), cell)
-  data.frame(site = site[o][first][short], period = period[o][first][short], stringsAsFactors = FALSE)
+  seconds <- as.numeric(tapply(pmax(0, e - pmax(b, before)), cell, sum))
+  first <- match(seq_along(seconds), cell)
+  data.frame(row = w$row[o][first], period = w$period[o][first], seconds = seconds)
 }
 
 # Distinct values in text order, the same in every locale.
