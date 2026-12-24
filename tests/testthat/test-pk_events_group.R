@@ -126,3 +126,37 @@ test_that("the table is checked first, and the window must be one number, zero o
   expect_error(pk_events_group(rec(), window = c(10, 30)), "window")
   expect_error(pk_events_group(rec(), window = "30"), "window")
 })
+
+test_that("text of unknown encoding, as read.csv() gives it, is grouped as given, in any locale", {
+  survey <- unmarked("\u00c9t\u00e9")
+  river <- unmarked("Rivi\u00e8re")
+  elan <- unmarked("\u00e9lan")
+  # the survey beyond ASCII comes first, on a detection, where a radix sort checks it
+  x <- rbind(
+    seen_at("10:00:00", taxon = elan, site = river, survey = survey),
+    seen_at("10:10:00", taxon = elan, site = river, survey = survey),
+    seen_at("10:00:00", survey = "s"),
+    seen_at("12:00:00", taxon = elan, site = river, survey = survey),
+    seen_at("10:20:00", survey = "s")
+  )
+  # survey "s" sorts before the other by its bytes, so its event is the first
+  in_both_locales(function() expect_identical(pk_events_group(x)$event, c(2L, 2L, 1L, 3L, 1L)))
+})
+
+test_that("one name spelled in Latin-1 and in UTF-8 is one site, whichever it is spelled first", {
+  latin1 <- "Rivi\xe8re"
+  Encoding(latin1) <- "latin1"
+  utf8 <- "Rivi\u00e8re"
+  hourly <- rbind(
+    seen_at("10:00:00", site = latin1), seen_at("11:00:00", site = utf8), seen_at("12:00:00", site = latin1)
+  )
+  # close together they are one event, and an hour apart three
+  close <- rbind(
+    seen_at("10:00:00", site = latin1), seen_at("10:10:00", site = utf8), seen_at("10:20:00", site = latin1)
+  )
+  check <- function() {
+    expect_identical(pk_events_group(hourly)$event, c(1L, 2L, 3L))
+    expect_identical(pk_events_group(close)$event, c(1L, 1L, 1L))
+  }
+  in_both_locales(check)
+})

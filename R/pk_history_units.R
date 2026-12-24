@@ -141,7 +141,7 @@ units_by <- function(x, by) {
   if (length(two)) {
     chk::abort_chk(
       length(two), if (length(two) == 1L) " survey unit has" else " survey units have", " more than one `", by,
-      "`, so its rows would be in different units, for example ", records_unit_label(two[1]), "."
+      "`, so its rows would be in different units, for example ", records_unit_label(x, match(two[1], unit)), "."
     )
   }
   x$place <- x$site
@@ -149,9 +149,10 @@ units_by <- function(x, by) {
   x
 }
 
-# A unit's name, refusing two places and values that would share one.
+# A unit's name, refusing two places and values that would share one. A name the table spells
+# two ways is written from its first spelling, in UTF-8 where that is Latin-1, so a unit has one.
 units_label <- function(site, value) {
-  label <- paste(site, value, sep = " / ")
+  label <- paste(records_first(site), records_first(value), sep = " / ")
   pair <- unique(data.frame(site, value, label, stringsAsFactors = FALSE))
   clash <- unique(pair$label[duplicated(pair$label)])
   if (length(clash)) {
@@ -170,8 +171,7 @@ units_cut <- function(x, cuts) {
     x$period <- as.Date(character())
     return(x)
   }
-  unit <- records_unit_key(x)
-  ui <- match(unit, unique(unit))
+  ui <- records_unit_key(x)
   first_row <- !duplicated(ui)
   begin <- as.numeric(x$start[first_row])
   finish <- as.numeric(x$end[first_row])
@@ -179,7 +179,7 @@ units_cut <- function(x, cuts) {
     n <- sum(is.na(begin))
     chk::abort_chk(
       n, if (n == 1L) " survey unit has" else " survey units have", " no `start`, so no cut can be placed in ",
-      if (n == 1L) "it" else "them", ", for example ", records_unit_label(unit[first_row][is.na(begin)][1]), "."
+      if (n == 1L) "it" else "them", ", for example ", records_unit_label(x, which(first_row)[is.na(begin)][1]), "."
     )
   }
   # every cut from the year before the first start to the year after the last end
@@ -199,7 +199,7 @@ units_cut <- function(x, cuts) {
     m <- sum(untimed)
     chk::abort_chk(
       m, if (m == 1L) " detection has" else " detections have", " no `time`, in a survey unit the cuts divide, ",
-      "so it cannot be placed in one part, for example ", records_unit_label(unit[untimed][1]), "."
+      "so it cannot be placed in one part, for example ", records_unit_label(x, which(untimed)[1]), "."
     )
   }
   piece <- ifelse(d & !is.na(x$time), findInterval(as.numeric(x$time), at), NA_integer_)
@@ -242,7 +242,7 @@ units_cut <- function(x, cuts) {
   out$effort[cut_here] <- out$effort[cut_here] * (piece_end - piece_start)[cut_here] / length_all[cut_here]
   period <- as.Date(floor(at[k] / 86400), origin = "1970-01-01")
   out$place <- out$site
-  out$site <- paste(out$site, format(period), sep = " / ")
+  out$site <- paste(records_first(out$site), format(period), sep = " / ")
   out$period <- period
   out <- out[order(row, piece_start, method = "radix"), , drop = FALSE]
   pk_records_check(out)

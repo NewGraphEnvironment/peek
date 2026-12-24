@@ -100,19 +100,21 @@ pk_records_check <- function(x) {
   say(sum(x$count > 0 & x$detected %in% 0, na.rm = TRUE), "with a `count` above zero where `detected` is 0.")
   say(sum(is_na("taxon") & x$detected %in% 1), "with `detected` 1 and no `taxon`.")
 
+  # a unit is a number, so a name spelled in Latin-1 and in UTF-8 is one unit in any locale; a
+  # message names it by its first row
   unit <- records_unit_key(x)
   units <- function(keys, ...) {
     keys <- unique(keys)
     if (length(keys)) {
       bad <<- c(bad, paste0(
         length(keys), if (length(keys) == 1) " survey unit " else " survey units ", ...,
-        ", for example ", records_unit_label(keys[1]), "."
+        ", for example ", records_unit_label(x, match(keys[1], unit)), "."
       ))
     }
   }
   differ <- function(col) {
     v <- match(x[[col]], unique(x[[col]]))
-    names(which(tapply(v, unit, function(u) length(unique(u)) > 1)))
+    as.integer(names(which(tapply(v, unit, function(u) length(unique(u)) > 1))))
   }
   units(unlist(lapply(c("start", "end", "effort", "effort_unit"), differ)),
         "with rows that disagree on `start`, `end`, `effort` or `effort_unit`")
@@ -121,16 +123,17 @@ pk_records_check <- function(x) {
   named <- !blank
   repeated <- duplicated(data.frame(unit, x$taxon, as.numeric(x$time))[named, , drop = FALSE])
   units(unit[named][repeated], "that repeat a taxon at one `time`")
-  pair <- paste(unit, x$taxon, sep = "\002")
+  pair <- records_key(data.frame(unit = unit, taxon = x$taxon), c("unit", "taxon"))
   both <- intersect(pair[named & x$detected %in% 1], pair[named & x$detected %in% 0])
-  units(sub("\002[^\002]*$", "", both), "that say a taxon was both detected and not")
+  units(unit[match(both, pair)], "that say a taxon was both detected and not")
 
-  visit <- paste(x$survey, x$site, x$visit, sep = "\002")
-  mixed <- names(which(tapply(is_na("replicate"), visit, function(v) any(v) && !all(v))))
+  visit <- records_key(x, c("survey", "site", "visit"))
+  mixed <- as.integer(names(which(tapply(is_na("replicate"), visit, function(v) any(v) && !all(v)))))
   if (length(mixed)) {
     bad <- c(bad, paste0(
       length(mixed), if (length(mixed) == 1) " visit " else " visits ",
-      "with a `replicate` on some rows and not others, for example ", records_unit_label(mixed[1]), "."
+      "with a `replicate` on some rows and not others, for example ",
+      records_unit_label(x, match(mixed[1], visit), c("survey", "site", "visit")), "."
     ))
   }
   if (length(bad)) records_abort(bad)

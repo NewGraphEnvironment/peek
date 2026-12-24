@@ -4881,32 +4881,32 @@ mutations <- list(
   list(
     id = "events-unsorted", what = "gaps taken in the order the rows came, not in time order",
     file = "R/pk_events_group.R",
-    edits = list(c("x$taxon[det], seconds, method = \"radix\")", "x$taxon[det], method = \"radix\")")),
+    edits = list(c("taxon, seconds, method = \"radix\")", "taxon, method = \"radix\")")),
     tests = "pk_events_group"
   ),
   list(
     id = "events-any-taxon", what = "a gap taken to the previous detection of any taxon", file = "R/pk_events_group.R",
     edits = list(
       c(
-        "o <- order(x$survey[det], x$site[det], x$taxon[det], seconds,",
-        "o <- order(x$survey[det], x$site[det], seconds,"
+        "o <- order(survey, site, taxon, seconds,",
+        "o <- order(survey, site, seconds,"
       ),
-      c("group <- paste(x$survey[det], x$site[det], x$taxon[det], sep = \"\\002\")",
-        "group <- paste(x$survey[det], x$site[det], sep = \"\\002\")")
+      c("group <- paste(survey[o], site[o], taxon[o], sep = \"\\002\")",
+        "group <- paste(survey[o], site[o], sep = \"\\002\")")
     ),
     tests = "pk_events_group"
   ),
   list(
     id = "events-by-visit", what = "events grouped within a visit, so a camera swap splits one",
     file = "R/pk_events_group.R",
-    edits = list(c("group <- paste(x$survey[det], x$site[det], x$taxon[det], sep = \"\\002\")",
-                   "group <- paste(x$survey[det], x$site[det], x$visit[det], x$taxon[det], sep = \"\\002\")")),
+    edits = list(c("group <- paste(survey[o], site[o], taxon[o], sep = \"\\002\")",
+                   "group <- paste(survey[o], site[o], x$visit[det], taxon[o], sep = \"\\002\")")),
     tests = "pk_events_group"
   ),
   list(
     id = "events-any-site", what = "events grouped across sites and surveys", file = "R/pk_events_group.R",
-    edits = list(c("group <- paste(x$survey[det], x$site[det], x$taxon[det], sep = \"\\002\")",
-                   "group <- x$taxon[det]")),
+    edits = list(c("group <- paste(survey[o], site[o], taxon[o], sep = \"\\002\")",
+                   "group <- taxon[o]")),
     tests = "pk_events_group"
   ),
   list(
@@ -4988,8 +4988,8 @@ mutations <- list(
   list(
     id = "effort-surveys-merged", what = "two surveys' effort at a site of one name merged",
     file = "R/pk_effort_tally.R",
-    edits = list(c("key <- paste(out$survey, out$site, out$day, sep = \"\\002\")",
-                   "key <- paste(out$site, out$day, sep = \"\\002\")")),
+    edits = list(c("key <- paste(match(out$survey, unique(out$survey)), match(out$site, unique(out$site)), out$day)",
+                   "key <- paste(match(out$site, unique(out$site)), out$day)")),
     tests = "pk_effort_tally"
   ),
   list(
@@ -5027,19 +5027,13 @@ mutations <- list(
   list(
     id = "effort-visit-unsorted", what = "units returned in the order the table came in",
     file = "R/pk_effort_tally.R",
-    edits = list(c(
-      "    u <- u[order(u$survey, u$site, begin, u$visit, u$replicate, method = \"radix\"), ]\n",
-      ""
-    )),
+    edits = list(c("    u <- u[o, ]\n", "")),
     tests = "pk_effort_tally"
   ),
   list(
     id = "effort-period-unsorted", what = "periods returned in the order the table came in",
     file = "R/pk_effort_tally.R",
-    edits = list(c(
-      "  tally <- tally[order(tally$survey, tally$site, as.numeric(tally$period), method = \"radix\"), ]\n",
-      ""
-    )),
+    edits = list(c("  tally <- tally[o, ]\n", "")),
     tests = "pk_effort_tally"
   ),
   list(
@@ -5190,8 +5184,8 @@ mutations <- list(
     id = "history-row-visit-label", what = "a site's visits ordered by their names, not by when they were made",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "pair <- pair[order(pair$site, match(pair$visit, visits), method = \"radix\"), ]",
-      "pair <- pair[order(pair$site, pair$visit, method = \"radix\"), ]"
+      "pair <- pair[order(match(pair$site, sites), match(pair$visit, visits), method = \"radix\"), ]",
+      "pair <- pair[order(match(pair$site, sites), pair$visit, method = \"radix\"), ]"
     )),
     tests = "pk_history_build"
   ),
@@ -5199,8 +5193,8 @@ mutations <- list(
     id = "history-row-key", what = "rows keyed by their printed name, so two can join",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "key <- function(site, visit) paste(site, visit, sep = \"\\002\")",
-      "key <- function(site, visit) paste(site, visit, sep = \" / \")"
+      "key <- function(site, visit) paste(match(site, sites), match(visit, visits))",
+      "key <- function(site, visit) paste(sites[match(site, sites)], visits[match(visit, visits)], sep = \" / \")"
     )),
     tests = "pk_history_build"
   ),
@@ -5279,7 +5273,7 @@ mutations <- list(
   ),
   list(
     id = "history-row-order", what = "rows in the order the table came in", file = "R/pk_history_build.R",
-    edits = list(c("history_sorted <- function(v) sort(unique(v), method = \"radix\")",
+    edits = list(c("history_sorted <- function(v) text_sorted(unique(v))",
                    "history_sorted <- function(v) unique(v)")),
     tests = "pk_history_build"
   ),
@@ -5474,6 +5468,47 @@ mutations <- list(
       "outside <- det$timestamp < dep$start[k] | det$timestamp > dep$end[k]",
       "outside <- rep(FALSE, nrow(det))"
     )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-model-kept", what = "a detection only the model identified kept when asked to drop it",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "model <- model_only == \"drop\" & det$identified_by %in% wi_model_identifier",
+      "model <- rep(FALSE, nrow(det))"
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-model-default", what = "a detection only the model identified dropped unasked",
+    file = "R/pk_records_wi.R",
+    edits = list(c("if (missing(model_only)) model_only <- \"keep\"", "if (missing(model_only)) model_only <- \"drop\"")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-model-unrecorded", what = "an identifier not recorded read as the model",
+    file = "R/pk_records_wi.R",
+    edits = list(c(
+      "det$identified_by %in% wi_model_identifier",
+      "!det$identified_by %in% \"Person\""
+    )),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-model-uncounted", what = "the detections left out not counted",
+    file = "R/pk_records_wi.R",
+    edits = list(c("rec$model_only <- sum(model)", "rec$model_only <- 0L")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-model-after-merge", what = "the model's rows left out after the merge has mixed their counts in",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c("  det <- det[!model, , drop = FALSE]\n", ""),
+      c("  merged <- wi_second_merge(det)\n",
+        paste0("  merged <- wi_second_merge(det)\n  at <- function(d) paste(d$deployment_id, d$taxon, d$timestamp)\n",
+               "  merged <- merged[at(merged) %in% at(det[!model, ]), , drop = FALSE]\n"))
+    ),
     tests = "pk_records_wi"
   ),
   list(
@@ -6168,6 +6203,69 @@ mutations <- list(
     tests = "pk_history_times"
   ),
   list(
+    id = "history-sorted-plain", what = "the sites, visits and replicates of a history sorted as given, not as bytes",
+    file = "R/pk_history_build.R",
+    edits = list(c("history_sorted <- function(v) text_sorted(unique(v))",
+                   "history_sorted <- function(v) sort(unique(v), method = \"radix\")")),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-pair-plain", what = "the rows of a history by replicate sorted by the site as given",
+    file = "R/pk_history_build.R",
+    edits = list(c("pair <- pair[order(match(pair$site, sites), match(", "pair <- pair[order(pair$site, match(")),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "events-survey-plain", what = "the events' surveys sorted as given, so text of unknown encoding stops it",
+    file = "R/pk_events_group.R",
+    edits = list(c("survey <- text_rank(x$survey[det])", "survey <- x$survey[det]")),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "effort-visit-survey-plain", what = "the units of an effort tally sorted by the survey as given",
+    file = "R/pk_effort_tally.R",
+    edits = list(c("o <- order(text_rank(u$survey), text_rank(u$site), ", "o <- order(u$survey, text_rank(u$site), ")),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-period-survey-plain", what = "the periods of an effort tally sorted by the survey as given",
+    file = "R/pk_effort_tally.R",
+    edits = list(c("o <- order(text_rank(tally$survey), ", "o <- order(tally$survey, ")),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "effort-visit-site-plain", what = "the units of an effort tally sorted by the site as given, not its place",
+    file = "R/pk_effort_tally.R",
+    edits = list(c("o <- order(text_rank(u$survey), text_rank(u$site), ", "o <- order(text_rank(u$survey), u$site, ")),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "events-group-pasted", what = "the events grouped by the text of the keys, not their ranks",
+    file = "R/pk_events_group.R",
+    edits = list(c("group <- paste(survey[o], site[o], taxon[o], sep = \"\\002\")",
+                   "group <- paste(x$survey[det], x$site[det], x$taxon[det], sep = \"\\002\")")),
+    tests = "pk_events_group"
+  ),
+  list(
+    id = "rank-latin1-bytes",
+    what = "a Latin-1 spelling ranked by its own bytes, so the first spelling in the table sets the order",
+    file = "R/pk_history_times.R",
+    edits = list(c("  if (any(l)) k[l] <- enc2utf8(k[l])\n", "")),
+    tests = "pk_history_times|pk_history_build"
+  ),
+  list(
+    id = "rank-marks-column",
+    what = "a text key ranked by a bytes-marked copy, so one name spelled two ways is two places",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "text_rank <- function(v) match(v, text_sorted(unique(v)))\n",
+      paste0("text_rank <- function(v) {\n  k <- as.character(v)\n",
+             "  u <- !is.na(k) & grepl(\"[^\\001-\\177]\", k, useBytes = TRUE)\n",
+             "  if (any(u)) Encoding(k)[u] <- \"bytes\"\n  match(k, sort(unique(k), method = \"radix\"))\n}\n")
+    )),
+    tests = "pk_events_group|pk_effort_tally"
+  ),
+  list(
     id = "times-polar-labels", what = "a polar day called night and a polar night called day",
     file = "R/pk_history_times.R",
     edits = list(c(
@@ -6810,6 +6908,151 @@ mutations <- list(
     edits = list(c("recovery_rule_multiscale_high <- data.frame(psi = c(0.6, 0.7), detected = c(0.96, 0.98))",
                    "recovery_rule_multiscale_high <- data.frame(psi = 0.6, detected = 0.96)")),
     tests = "recovery-bundle"
+  ),
+  # ---- Latin-1 names in the history steps (#140): each fix of a key or a label is planted by
+  # the spelling it was written for
+  list(
+    id = "records-key-pasted", what = "a unit's key pasted from its text, so a name in two spellings is two units in a C locale",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "  k <- do.call(paste, c(lapply(x[cols], function(v) match(v, unique(v))), sep = \" \"))",
+      "  k <- do.call(paste, c(x[cols], sep = \"\\002\"))"
+    )),
+    tests = "pk_records_check|pk_effort_tally|pk_history_units"
+  ),
+  list(
+    id = "records-text-escaped", what = "a unit's name from Latin-1 text written as the escape its bytes paste to",
+    file = "R/records-columns.R",
+    edits = list(c("  if (any(l)) v[l] <- enc2utf8(v[l])\n  v\n}", "  v\n}")),
+    tests = "pk_records_check|pk_history_units|pk_history_build"
+  ),
+  list(
+    id = "records-label-unknown-converted", what = "a unit's name from text of unknown encoding rewritten as escapes in a C locale",
+    file = "R/records-columns.R",
+    edits = list(c("  l <- !is.na(v) & Encoding(v) == \"latin1\"\n  if (any(l))", "  l <- !is.na(v)\n  if (any(l))")),
+    tests = "pk_records_check|pk_history_units|pk_history_build"
+  ),
+  list(
+    id = "check-pair-pasted", what = "a unit's taxon keyed by pasted text, so a taxon in two spellings is two",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "  pair <- records_key(data.frame(unit = unit, taxon = x$taxon), c(\"unit\", \"taxon\"))",
+      "  pair <- paste(unit, x$taxon, sep = \"\\002\")"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "check-visit-pasted", what = "a visit keyed by pasted text, so a replicate on some rows and not others goes unseen",
+    file = "R/pk_records_check.R",
+    edits = list(c(
+      "  visit <- records_key(x, c(\"survey\", \"site\", \"visit\"))",
+      "  visit <- local({\n    k <- paste(x$survey, x$site, x$visit, sep = \"\\002\")\n    match(k, unique(k))\n  })"
+    )),
+    tests = "pk_records_check"
+  ),
+  list(
+    id = "history-key-pasted", what = "a history's rows keyed by pasted text, so a site in two spellings is two rows",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "key <- function(site, visit) paste(match(site, sites), match(visit, visits))",
+      "key <- function(site, visit) paste(site, visit, sep = \"\\002\")"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-rownames-escaped", what = "a visit's replicates named from Latin-1 text written as the escape its bytes paste to",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "paste(records_text(pair$site), records_text(pair$visit), sep = \" / \")",
+      "paste(pair$site, pair$visit, sep = \" / \")"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-short-key-pasted", what = "the share of a visit a site was out keyed by pasted text, so a site in two spellings is two",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "key <- paste(match(site, unique(site)), period)",
+      "key <- paste(site, period, sep = \"\\002\")"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-order-as-numeric", what = "a label read as a number whatever bytes it holds, so Latin-1 text stops the order",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "ascii <- !is.na(labels) & !grepl(\"[^\\001-\\177]\", labels, useBytes = TRUE)",
+      "ascii <- !is.na(labels)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "effort-day-key-pasted", what = "a day's effort keyed by pasted text, so a site in two spellings is two sites",
+    file = "R/pk_effort_tally.R",
+    edits = list(c(
+      "key <- paste(match(out$survey, unique(out$survey)), match(out$site, unique(out$site)), out$day)",
+      "key <- paste(out$survey, out$site, out$day, sep = \"\\002\")"
+    )),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "units-site-pasted", what = "a unit named from its row's own site, so a site in two spellings has two names",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "label <- paste(records_first(site), records_first(value), sep = \" / \")",
+      "label <- paste(site, records_first(value), sep = \" / \")"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-value-pasted", what = "a unit named from its row's own `by` value, so a value in two spellings has two names",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "label <- paste(records_first(site), records_first(value), sep = \" / \")",
+      "label <- paste(records_first(site), value, sep = \" / \")"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "units-cut-site-pasted", what = "a piece named from its row's own site, so a site in two spellings has two names",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "out$site <- paste(records_first(out$site), format(period), sep = \" / \")",
+      "out$site <- paste(out$site, format(period), sep = \" / \")"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "times-where-pasted", what = "a detection's place keyed by pasted text, so a site in two spellings splits an event",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "where <- paste(match(d$taxon, unique(d$taxon)), match(d$site, unique(d$site)))",
+      "where <- paste(d$taxon, d$site, sep = \"\\002\")"
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "text-order-latin1-branch-removed", what = "a Latin-1 session's text of unknown encoding sorted as bytes, not as Latin-1",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "  if (native_latin1 && any(beyond)) Encoding(k)[beyond & Encoding(k) == \"unknown\"] <- \"latin1\"\n", ""
+    )),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "text-order-latin1-empty", what = "a Latin-1 session's text order set on an empty vector, which `Encoding<-` refuses",
+    file = "R/pk_history_times.R",
+    edits = list(c("if (native_latin1 && any(beyond)) Encoding", "if (native_latin1) Encoding")),
+    tests = "pk_history_times"
+  ),
+  list(
+    id = "text-order-flag-default-false", what = "a session's own Latin-1 not read: noticed only where `en_US.ISO8859-1` is installed",
+    file = "R/pk_history_times.R",
+    edits = list(c(
+      "text_order <- function(v, native_latin1 = l10n_info()[[\"Latin-1\"]]) {",
+      "text_order <- function(v, native_latin1 = FALSE) {"
+    )),
+    tests = "pk_history_times"
   )
 )
 

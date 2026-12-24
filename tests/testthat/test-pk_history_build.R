@@ -492,3 +492,132 @@ test_that("min_share is a share from 0 to 1, and only for visits of a number of 
   expect_error(pk_history_build(x, taxon = "deer", visit = 7, min_share = c(0.1, 0.2)), "min_share")
   expect_error(pk_history_build(x, taxon = "deer", visit = 7, min_share = "half"), "min_share")
 })
+
+test_that("one name spelled in Latin-1 and in UTF-8 sorts in one place, whichever comes first", {
+  latin1 <- "\xe0x"
+  Encoding(latin1) <- "latin1"
+  utf8 <- "\u00e0x"
+  other <- "\u0142x"
+  check <- function() {
+    for (sites in list(c(latin1, utf8, other), c(other, utf8, latin1), c(utf8, other, latin1))) {
+      x <- do.call(rbind, lapply(seq_along(sites), function(i) {
+        camera(sites[i], "2024-06-03 00:00:00", "2024-06-10 00:00:00", "2024-06-05 12:00:00", visit = paste0("v", i))
+      }))
+      h <- pk_history_build(x, taxon = "deer", visit = 7)
+      expect_identical(bytes_of(enc2utf8(rownames(h))), bytes_of(c(utf8, other)))
+    }
+  }
+  in_both_locales(check)
+})
+
+test_that("text of unknown encoding, as read.csv() gives it, is sorted as given, in any locale", {
+  # each name beyond ASCII comes first in its column, where a radix sort checks the encoding
+  river <- unmarked("Rivi\u00e8re")
+  elan <- unmarked("\u00e9lan")
+  sites <- c(river, "a", "zeta", elan)
+  check <- function() {
+    # site names, by the visits and by a number of days
+    x <- do.call(rbind, lapply(sites, function(s) {
+      camera(s, "2024-06-03 00:00:00", "2024-06-10 00:00:00", "2024-06-05 12:00:00", visit = "v1")
+    }))
+    for (visit in list("visit", 7)) {
+      h <- pk_history_build(x, taxon = "deer", visit = visit)
+      expect_identical(bytes_of(rownames(h)), bytes_of(c(river, "a", "zeta", elan)))
+      expect_identical(unname(h[, 1]), rep(1L, 4))
+    }
+    # visit labels and replicate labels, with the replicates kept apart
+    labelled <- function(visits, replicates) {
+      cells <- expand.grid(visit = visits, replicate = replicates, stringsAsFactors = FALSE)
+      do.call(rbind, lapply(seq_len(nrow(cells)), function(i) {
+        rec(visit = cells$visit[i], replicate = cells$replicate[i], time = utc("2024-06-04 10:00:00"),
+            taxon = "deer", detected = 1L, count = 1)
+      }))
+    }
+    ete <- unmarked("\u00e9t\u00e9")
+    by_visit <- pk_history_build(labelled(c(ete, "z", "b"), "1"), taxon = "deer", replicate = TRUE)
+    expect_identical(bytes_of(dimnames(by_visit)[[2]]), bytes_of(c("b", "z", ete)))
+    by_pass <- pk_history_build(labelled("v1", c(elan, "b")), taxon = "deer", replicate = TRUE)
+    expect_identical(bytes_of(dimnames(by_pass)[[3]]), bytes_of(c("b", elan)))
+    # the history by replicate sorts its rows by site, then by visit
+    y <- do.call(rbind, lapply(sites, function(s) {
+      pass("1", site = s, time = utc("2024-06-03 00:00:00"), taxon = "deer", detected = 1L, count = 1)
+    }))
+    h <- pk_history_build(y, taxon = "deer", visit = "replicate")
+    expect_identical(bytes_of(rownames(h)), bytes_of(paste(c(river, "a", "zeta", elan), "v1", sep = " / ")))
+  }
+  in_both_locales(check)
+})
+
+test_that("a visit or replicate label in Latin-1 beyond ASCII builds, as the text it is", {
+  # in the session's own locale: `as.numeric()` refuses such a label only where it is UTF-8
+  ete <- as_latin1("\xe9t\xe9")
+  ete_utf8 <- "\u00e9t\u00e9"
+  detect <- list(taxon = c("deer", NA), detected = c(1L, 0L), time = utc(c("2024-06-04 10:00:00", NA)), count = c(1, NA))
+  by_visit <- do.call(rec, c(list(visit = c(ete, "b"), replicate = "1"), detect))
+  by_pass <- do.call(rec, c(list(visit = "v1", replicate = c(ete, "b")), detect))
+
+  h <- pk_history_build(by_visit, taxon = "deer", visit = "visit")
+  expect_identical(hex_of(enc2utf8(colnames(h))), hex_of(c("b", ete_utf8)))
+  expect_identical(unname(h[1, ]), c(0L, 1L))
+  a <- pk_history_build(by_visit, taxon = "deer", replicate = TRUE)
+  expect_identical(dim(a), c(1L, 2L, 1L))
+  expect_identical(hex_of(enc2utf8(dimnames(a)[[2]])), hex_of(c("b", ete_utf8)))
+  expect_identical(unname(a[1, , 1]), c(0L, 1L))
+
+  p <- pk_history_build(by_pass, taxon = "deer", visit = "replicate")
+  expect_identical(hex_of(enc2utf8(colnames(p))), hex_of(c("b", ete_utf8)))
+  expect_identical(unname(p[1, ]), c(0L, 1L))
+  b <- pk_history_build(by_pass, taxon = "deer", replicate = TRUE)
+  expect_identical(hex_of(enc2utf8(dimnames(b)[[3]])), hex_of(c("b", ete_utf8)))
+  expect_identical(unname(b[1, 1, ]), c(0L, 1L))
+})
+
+test_that("one site spelled in Latin-1 and in UTF-8 is one row of a replicate history, in a C locale", {
+  # one row, and the detection where it was made, whichever spelling the row carries
+  x <- rbind(
+    rec(site = river_latin1(), replicate = "1", time = utc("2024-06-04 10:00:00"), taxon = "deer", detected = 1L,
+        count = 1),
+    rec(site = river_utf8(), replicate = "2")
+  )
+  check <- function() {
+    h <- pk_history_build(x, taxon = "deer", visit = "replicate")
+    expect_identical(dim(h), c(1L, 2L))
+    expect_identical(unname(h[1, ]), c(1L, 0L))
+    # the row's name is the first spelling's characters, not the escape the bytes paste to
+    expect_identical(hex_of(rownames(h)), hex_of("Rivi\u00e8re / v1"))
+    a <- pk_history_build(x, taxon = "deer", replicate = TRUE)
+    expect_identical(dim(a), c(1L, 1L, 2L))
+    expect_identical(unname(a[1, 1, ]), c(1L, 0L))
+  }
+  in_both_locales(check)
+})
+
+test_that("one site spelled two ways is one site to the share of a visit that a cut-off keeps, in a C locale", {
+  # two deployments of one place cover 4 of the 7 days between them, 2 each: the share is of
+  # the place, so the visit stands where each deployment alone would be left out
+  x <- rbind(
+    camera(river_latin1(), "2024-06-03 00:00:00", "2024-06-05 00:00:00", "2024-06-04 00:00:00", visit = "v1"),
+    camera(river_utf8(), "2024-06-06 00:00:00", "2024-06-08 00:00:00", visit = "v2")
+  )
+  check <- function() {
+    h <- pk_history_build(x, taxon = "deer", visit = 7, min_share = 0.5)
+    expect_identical(dim(h), c(1L, 1L))
+    expect_identical(unname(h[1, 1]), 1L)
+    expect_identical(unname(pk_history_build(x, taxon = "deer", visit = 7, min_share = 0.6)[1, 1]), NA_integer_)
+  }
+  in_both_locales(check)
+})
+
+test_that("a site of unknown encoding names a replicate history's row as it was read, in any locale", {
+  river <- unmarked("Rivi\u00e8re")
+  x <- rbind(
+    rec(site = river, replicate = "1", time = utc("2024-06-04 10:00:00"), taxon = "deer", detected = 1L, count = 1),
+    rec(site = river, replicate = "2")
+  )
+  check <- function() {
+    h <- pk_history_build(x, taxon = "deer", visit = "replicate")
+    expect_identical(hex_of(rownames(h)), paste0(hex_of(river), hex_of(" / v1")))
+    expect_identical(unname(h[1, ]), c(1L, 0L))
+  }
+  in_both_locales(check)
+})

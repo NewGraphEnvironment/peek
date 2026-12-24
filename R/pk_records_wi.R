@@ -38,6 +38,17 @@
 #' that names no taxon and no label, and one timed before its deployment's start or after its
 #' end. Set-up shots taken before a camera's recorded start are most of the last.
 #'
+#' @section Identifications no person made:
+#' Wildlife Insights' model names what it sees in a picture, and a person may then confirm or
+#' change it. An image whose `identified_by` is `Computer vision` was named by the model alone.
+#' With `model_only = "keep"`, the default, it is a detection like any other. With `"drop"` it is
+#' left out, before the rows of one second become one, so a second a person also identified
+#' keeps the person's taxon and count. The check `rec_model_only` counts the rows left out. The
+#' camera was still out, so a deployment left with no detection keeps its row with no taxon: a
+#' picture nobody reviewed is then read as nothing seen. Rows written by `Batch Upload`, and rows
+#' with no `identified_by`, are kept: who identified them is not recorded. The check `id_model` counts the images of
+#' an animal species the model alone named, whichever is chosen.
+#'
 #' @section What stops the read:
 #' Only what would make the table wrong: a missing file; a file that is not clean CSV in UTF-8
 #' (a line or a quoted field cut short, a stray quote, a record with more or fewer fields than
@@ -86,6 +97,8 @@
 #' @param survey The name of the dataset, written in `survey`. One string.
 #' @param fixes Corrections to the bundle: a data frame, the path to a CSV, or `NULL`, the
 #'   default, for none. See the section above.
+#' @param model_only What to do with detections only Wildlife Insights' model identified:
+#'   `"keep"`, the default, or `"drop"`. See the section above.
 #'
 #' @return A detection-record table (see [pk_records_check()], which it passes), with the
 #'   attributes `checks` and `deployments` described above.
@@ -101,6 +114,10 @@
 #' checks <- attr(x, "checks")
 #' checks[checks$verdict == "found", c("id", "value")]
 #'
+#' # only what a person identified, or may have
+#' reviewed <- pk_records_wi(dir, survey = "example", model_only = "drop")
+#' sum(x$detected) - sum(reviewed$detected)
+#'
 #' # weeks of camera days as the visits, for one species
 #' pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7)
 #'
@@ -109,10 +126,13 @@
 #' dep <- attr(x, "deployments")
 #' x$event_name <- dep$event_name[match(x$visit, dep$deployment_id)]
 #' # units <- pk_history_units(x, by = "event_name")
-pk_records_wi <- function(dir, survey, fixes = NULL) {
+pk_records_wi <- function(dir, survey, fixes = NULL, model_only = c("keep", "drop")) {
   chk::chk_string(dir)
   if (!dir.exists(dir)) wi_abort("`dir` names no directory: ", dir, ".")
   chk::chk_string(survey)
+  if (missing(model_only)) model_only <- "keep"
+  chk::chk_string(model_only)
+  chk::chk_subset(model_only, c("keep", "drop"))
   fixes <- wi_fixes_read(fixes)
   b <- wi_bundle_read(dir)
   b <- wi_fixes_apply(b, fixes)
@@ -146,6 +166,11 @@ pk_records_wi <- function(dir, survey, fixes = NULL) {
   outside <- det$timestamp < dep$start[k] | det$timestamp > dep$end[k]
   rec$outside <- sum(outside)
   det <- det[!outside, , drop = FALSE]
+  # last, so every count above is the same either way; before the merge, so a person's row of
+  # the same second keeps its own count
+  model <- model_only == "drop" & det$identified_by %in% wi_model_identifier
+  rec$model_only <- sum(model)
+  det <- det[!model, , drop = FALSE]
   merged <- wi_second_merge(det)
   rec$merged <- nrow(det) - nrow(merged)
 

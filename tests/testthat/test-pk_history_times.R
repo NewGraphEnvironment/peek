@@ -275,6 +275,20 @@ test_that("text of unknown encoding, as read.csv() gives it, is read as given, i
   check()
 })
 
+test_that("text ranks hold one name spelled in Latin-1 and in UTF-8 as one, whichever comes first", {
+  latin1 <- "\xe0x"
+  Encoding(latin1) <- "latin1"
+  utf8 <- "\u00e0x"
+  other <- "\u0142x"
+  check <- function() {
+    got <- text_rank(c(latin1, utf8, other))
+    expect_identical(got, c(1L, 1L, 2L))
+    expect_identical(text_rank(c(other, utf8, latin1)), c(2L, 1L, 1L))
+    expect_identical(text_rank(c("b", NA, "a", "b")), c(2L, 3L, 1L, 2L))
+  }
+  in_both_locales(check)
+})
+
 test_that("a detection with no event is its own, whatever the events are called", {
   x <- timed(c("2024-06-04 10:00:00", "2024-06-04 12:00:00", "2024-06-04 14:00:00"))
   x$event <- c(NA, "row1", "zzz")
@@ -313,4 +327,39 @@ test_that("our sunrise is activity's coarser one, to within minutes", {
     expect_lt(max(abs(ours$sunrise - theirs$sunrise * 60)), 15)
     expect_lt(max(abs(ours$sunset - theirs$sunset * 60)), 15)
   }
+})
+
+test_that("one site spelled in Latin-1 and in UTF-8 is one place to an event, in a C locale", {
+  # a detection at the site with an event's name is the same event wherever it was spelled
+  x <- rbind(timed("2024-06-04 10:00:00", site = river_latin1()), timed("2024-06-04 14:00:00", site = river_utf8()))
+  x$event <- c("e1", "e1")
+  check <- function() {
+    expect_length(pk_history_times(x, at(river_utf8()))$deer, 1)
+    x$event <- c("e1", "e2")
+    expect_length(pk_history_times(x, at(river_utf8()))$deer, 2)
+  }
+  in_both_locales(check)
+})
+
+test_that("a Latin-1 session reads text of unknown encoding as Latin-1, so a name sorts as its characters", {
+  # the same "\u00e0x" three ways: bytes of unknown encoding (a Latin-1 file read by read.csv()), UTF-8 and
+  # UTF-8 beyond Latin-1, which is the one that moves the order
+  raw_a <- unmarked(rawToChar(as.raw(c(0xe0, 0x78))))
+  utf8 <- "\u00e0x"
+  other <- "\u0142x"
+  check <- function(...) {
+    expect_identical(text_order(c(raw_a, utf8, other), ...), c(1L, 2L, 3L))
+    expect_identical(text_order(c(other, utf8, raw_a), ...), c(2L, 3L, 1L))
+  }
+  check(native_latin1 = TRUE)
+  # nothing to sort is nothing, in a Latin-1 session too (times_positions() sorts an empty set)
+  expect_identical(text_order(character(0), native_latin1 = TRUE), integer(0))
+  expect_identical(text_order(c("b", "a"), native_latin1 = TRUE), c(2L, 1L))
+  old <- Sys.getlocale("LC_CTYPE")
+  on.exit(Sys.setlocale("LC_CTYPE", old), add = TRUE)
+  skip_if(identical(Sys.setlocale("LC_CTYPE", "en_US.ISO8859-1"), ""), "no Latin-1 locale here")
+  # the session's own flag, through the rank every step reads
+  raw_a <- unmarked(rawToChar(as.raw(c(0xe0, 0x78))))
+  expect_identical(text_rank(c(raw_a, utf8, other)), c(1L, 1L, 2L))
+  expect_identical(text_rank(c(other, utf8, raw_a)), c(2L, 1L, 1L))
 })

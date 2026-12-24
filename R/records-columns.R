@@ -46,16 +46,45 @@ records_columns_rd <- function() {
   paste0("\\tabular{llll}{\n", head, " \\cr\n", paste(rows, collapse = " \\cr\n"), "\n}")
 }
 
-# One key per survey unit: survey, site, visit and replicate. A unit with no replicate is one
-# unit; it cannot meet a replicate named "NA" in its visit, since a visit has a replicate on
-# every row or on none.
-records_unit_key <- function(x) {
-  paste(x$survey, x$site, x$visit, x$replicate, sep = "\002")
+# One number per row for the place its values hold in `cols`, in order of first appearance. A
+# column's values are told apart by `match()`, which holds a name spelled in Latin-1 and in UTF-8
+# as one name in every locale, where pasting the text holds them apart in a C locale (peek#140);
+# the codes are then pasted, so no name's characters can join another's. A missing value is a
+# value, so a unit with no replicate is one unit.
+records_key <- function(x, cols) {
+  k <- do.call(paste, c(lapply(x[cols], function(v) match(v, unique(v))), sep = " "))
+  match(k, unique(k))
 }
 
-# A unit's key as a reader would name it, for a message.
-records_unit_label <- function(key) {
-  gsub("\002", " / ", key, fixed = TRUE)
+# One key per survey unit: survey, site, visit and replicate. A unit with no replicate is one
+# unit; a unit with the text "NA" for its replicate is another, and a visit that has both is
+# refused by `pk_records_check()`, which reads a visit with a replicate on some rows and not
+# others as a table it cannot read.
+records_unit_key <- function(x) {
+  records_key(x, c("survey", "site", "visit", "replicate"))
+}
+
+# A string as UTF-8 text where it is declared Latin-1, and as given otherwise: `paste()` of
+# Latin-1 text in a C locale writes its bytes as the escapes `<e8>`, and `enc2utf8()` of text
+# of unknown encoding would do the same.
+records_text <- function(v) {
+  v <- as.character(v)
+  l <- !is.na(v) & Encoding(v) == "latin1"
+  if (any(l)) v[l] <- enc2utf8(v[l])
+  v
+}
+
+# Each string as the first spelling of its name, in UTF-8 where it is declared Latin-1: a name
+# the table spells two ways is then one string, as `match()` holds it.
+records_first <- function(v) {
+  u <- unique(v)
+  records_text(u[match(v, u)])
+}
+
+# A unit as a reader would name it, for a message, from the characters of row `row` of the
+# table: its first row's own text. A missing replicate reads `NA`, as it does in the table.
+records_unit_label <- function(x, row, cols = c("survey", "site", "visit", "replicate")) {
+  paste(vapply(cols, function(col) records_text(x[[col]][row]), character(1), USE.NAMES = FALSE), collapse = " / ")
 }
 
 # The readers: each turns one source's files on disk into the table. No reader is on a fit's
