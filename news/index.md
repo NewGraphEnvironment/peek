@@ -1,5 +1,23 @@
 # Changelog
 
+## peek (development version)
+
+- [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
+  takes the cameras’ offset from UTC, `utc_offset` (hours, negative
+  west: one number, or one for each deployment), and moves the times to
+  UTC as the read’s last step. The table gains a column `utc_offset`,
+  `NA` where none was given, a check says so, and another flags an
+  offset more than 4 hours from its longitude’s. A script that goes from
+  this reader to
+  [`pk_history_times()`](https://newgraphenvironment.github.io/peek/reference/pk_history_times.md)
+  now stops until it gives the offset, since a camera’s own clock read
+  as UTC was moved by longitude twice; moving the times by hand no
+  longer lifts the stop, so read the bundle again with `utc_offset`. A
+  table bound with [`rbind()`](https://rdrr.io/r/base/cbind.html) to
+  another reader’s now needs the column too. Read with the offset,
+  histories, units and effort count UTC days
+  ([\#125](https://github.com/NewGraphEnvironment/peek/issues/125)).
+
 ## peek 0.5.0
 
 - [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)

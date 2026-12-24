@@ -115,24 +115,74 @@ What the reader dropped, merged and decided in the simulated bundle.
 Of the 785 pictures that are not blank, 3 were dropped and 253 merged
 into a row of their second.
 
+## Which clock are the times on?
+
+A camera writes its own clock, set to some time zone, and a bundle does
+not say which. peek’s table holds instants in UTC, so the reader takes
+the cameras’ **offset from UTC**: the hours a camera’s clock was ahead
+of UTC, negative west of Greenwich. The simulated cameras keep Costa
+Rica’s clock, six hours behind UTC, so their offset is -6.
+
+``` r
+
+x_utc <- pk_records_wi(dir, survey = "example", utc_offset = -6)
+deer <- which(x$taxon == "Odocoileus virginianus")[1]
+data.frame(camera = x$time[deer], utc = x_utc$time[deer], utc_offset = x_utc$utc_offset[deer])
+#>                camera                 utc utc_offset
+#> 1 2021-03-03 00:41:53 2021-03-03 06:41:53         -6
+```
+
+The first deer picture was taken at 00:41 on the camera’s clock, which
+is 06:41 in UTC. Read without the offset, the times are the cameras’
+clocks, `utc_offset` is `NA` on every row, and a check says so. The step
+that turns times into times of day,
+[`pk_history_times()`](https://newgraphenvironment.github.io/peek/reference/pk_history_times.md),
+reads each time as an instant in UTC and moves it by its site’s
+longitude, so it stops on such a table rather than move a camera’s clock
+twice:
+
+``` r
+
+sites <- dep[!duplicated(dep$site), c("site", "latitude", "longitude")]
+pk_history_times(x[deer, ], sites, time = "mean_solar")
+#> Error:
+#> ! `x` has 1 timed detection whose `utc_offset` is `NA`: its time is a camera's clock, not UTC, so no time of day can be read from it. Read the bundle again with `pk_records_wi(utc_offset = )`, the hours the cameras' clocks are ahead of UTC (negative west).
+```
+
+With the offset, the picture comes back at its time by the sun at its
+site, 4 minutes for each degree of longitude east of the 90 degrees west
+that the cameras’ clock keeps:
+
+``` r
+
+by_sun <- pk_history_times(x_utc[deer, ], sites, time = "mean_solar")[[1]]
+format(as.POSIXct(by_sun / (2 * pi) * 86400, origin = "1970-01-01", tz = "UTC"), "%H:%M")
+#> [1] "01:05"
+```
+
+The read’s own rules (the end at midnight, the pictures dropped and
+merged, the checks) are decided on the camera’s clock, and the move to
+UTC is made last, so the offset changes no count in the tables above.
+
 ## What should be read before a fit?
 
 ``` r
 
 checks <- attr(x, "checks")
 checks[checks$verdict == "found", c("id", "value")]
-#>                       id                               value
-#> 5  read_padded_placename                                   1
-#> 6           read_initial                                   1
-#> 19    coord_design_point                              1 of 6
-#> 22     time_no_timestamp          1 images, in 1 deployments
-#> 23    time_outside_dates 1 of 1,055 images, in 1 deployments
-#> 32      effort_no_images                       1 of 8: P06_a
-#> 34           equip_model            7 of 8: Model A, Model B
-#> 35              id_model                           74 of 772
-#> 37            rec_orphan                                   1
-#> 38      rec_no_timestamp                                   1
-#> 40           rec_outside                                   1
+#>                       id                                            value
+#> 5  read_padded_placename                                                1
+#> 6           read_initial                                                1
+#> 19    coord_design_point                                           1 of 6
+#> 22     time_no_timestamp                       1 images, in 1 deployments
+#> 23    time_outside_dates              1 of 1,055 images, in 1 deployments
+#> 28       time_utc_offset none: the times are the cameras' clocks, not UTC
+#> 34      effort_no_images                                    1 of 8: P06_a
+#> 36           equip_model                         7 of 8: Model A, Model B
+#> 37              id_model                                        74 of 772
+#> 39            rec_orphan                                                1
+#> 40      rec_no_timestamp                                                1
+#> 42           rec_outside                                                1
 ```
 
 Each check is a row, and none stops the read. A `found` row is worth
@@ -140,9 +190,10 @@ reading before a fit: a place given two coordinates, two place names on
 one point, deployments that overlap at one place, a deployment with more
 than half its pictures outside its dates, a camera that took no pictures
 at all (its days still count as effort, read as days with no animal),
-and pictures identified by the model alone. The read stops only where
-the table it would return would be wrong: a file missing, a date that
-does not parse, a deployment with no end.
+pictures identified by the model alone, and a read given no offset from
+UTC, as this one was. The read stops only where the table it would
+return would be wrong: a file missing, a date that does not parse, a
+deployment with no end.
 
 The deployments come back beside the records, with their coordinates,
 camera, feature type and the bundle’s event name, for covariates and for
@@ -184,6 +235,11 @@ y[, 1:6]
 There is one row for each of the 7 sites and one column for each of the
 13 weeks. A week a camera was not out is `NA`.
 
+A history counts days as they fall in the table’s times. Read with the
+offset, those are UTC days, and a deployment that ended at the last
+second of a date on the camera’s clock ends six hours into the next UTC
+day, so the same deployments span 14 weeks rather than 13.
+
 ## What does it not do?
 
 - **It does not check where a place is.** Whether a place lies inside
@@ -198,6 +254,9 @@ There is one row for each of the 7 sites and one column for each of the
 - **It does not resolve names.** A taxon is the bundle’s own text, its
   genus initial removed where an epithet is written “U. arctos”. A names
   file is joined by the caller.
+- **It does not know the cameras’ time zone.** A bundle does not say it,
+  so the caller gives it as `utc_offset`, and a check flags an offset
+  more than 4 hours from its longitude’s.
 - **It does not fetch.** It reads a bundle already downloaded and
   unzipped.
 

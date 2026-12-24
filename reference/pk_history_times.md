@@ -52,6 +52,17 @@ A named list with one numeric vector per taxon, in radians from 0 to
 takes as `a` and `b`. With `taxon = NULL` the taxa are in text order. A
 taxon with no time gives `numeric(0)`.
 
+## What it needs from a reader
+
+Each `time` an instant in UTC. A camera writes its own clock, so a
+reader whose source does not say the clock's offset from UTC marks its
+table with a column `utc_offset`, `NA` where not known, as
+[`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
+does when its `utc_offset` is not given. A timed detection whose
+`utc_offset` is `NA` stops this step, since its time, read as UTC and
+moved by the site's longitude, would be moved twice. A table with no
+`utc_offset` column is read as UTC.
+
 ## Which time of day
 
 - `"sun"` (the default): time anchored to sunrise and sunset, by average
@@ -151,8 +162,15 @@ fit$estimates
 #>   parameter estimate se lower upper
 #> 1   overlap 0.416991 NA    NA    NA
 
-# from a Wildlife Insights bundle, the sites come from its deployments: one row a site,
-# where a site's deployments may carry several positions, and a fuzzed one is fuzzed
-# dep <- attr(pk_records_wi(...), "deployments")
-# sites <- dep[!duplicated(dep$site), c("site", "latitude", "longitude")]
+# from a Wildlife Insights bundle, read with its cameras' offset from UTC (six hours behind)
+dir <- system.file("extdata", "wi_example", package = "peek")
+wi <- pk_records_wi(dir, survey = "example", utc_offset = -6)
+# the sites come from its deployments: one row a site, where a site's deployments may carry
+# several positions, and a fuzzed one is fuzzed
+dep <- attr(wi, "deployments")
+wi_sites <- dep[!duplicated(dep$site), c("site", "latitude", "longitude")]
+deer <- pk_history_times(pk_events_group(wi), wi_sites, taxon = "Odocoileus virginianus")
+# in hours of the day
+head(deer[[1]] / (2 * pi) * 24)
+#> [1]  0.9069151 20.9610169  7.4237849  1.7933941 16.9659977 21.1199203
 ```

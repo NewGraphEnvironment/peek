@@ -60,7 +60,13 @@ back with it.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">pk_records_wi</span><span class="op">(</span><span class="va">dir</span>, <span class="va">survey</span>, fixes <span class="op">=</span> <span class="cn">NULL</span>, model_only <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"keep"</span>, <span class="st">"drop"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">pk_records_wi</span><span class="op">(</span></span>
+<span>  <span class="va">dir</span>,</span>
+<span>  <span class="va">survey</span>,</span>
+<span>  fixes <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  model_only <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"keep"</span>, <span class="st">"drop"</span><span class="op">)</span>,</span>
+<span>  utc_offset <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -82,13 +88,20 @@ default, for none. See the section above.</p></dd>
 
 <dt id="arg-model-only">model_only<a class="anchor" aria-label="anchor" href="#arg-model-only"></a></dt>
 <dd><p>What to do with detections only Wildlife Insights' model identified:
-<code>"keep"</code>, the default, or <code>"drop"</code>. See the section above.</p></dd>
+<code>"keep"</code>, the default, or <code>"drop"</code>. See "Identifications no person made".</p></dd>
+
+
+<dt id="arg-utc-offset">utc_offset<a class="anchor" aria-label="anchor" href="#arg-utc-offset"></a></dt>
+<dd><p>The hours the cameras' clocks were ahead of UTC, negative west: one number,
+or a numeric vector named by <code>deployment_id</code>. <code>NULL</code>, the default, leaves the times on the
+cameras' clocks and marks them <code>NA</code>. See "The cameras' clock".</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A detection-record table (see <code><a href="pk_records_check.html">pk_records_check()</a></code>, which it passes), with the
-attributes <code>checks</code> and <code>deployments</code> described above.</p>
+    <p>A detection-record table (see <code><a href="pk_records_check.html">pk_records_check()</a></code>, which it passes), with a column
+<code>utc_offset</code> after the table's own, and the attributes <code>checks</code> and <code>deployments</code>
+described above.</p>
     </div>
     <div class="section level2">
     <h2 id="what-a-row-is">What a row is<a class="anchor" aria-label="anchor" href="#what-a-row-is"></a></h2>
@@ -98,9 +111,11 @@ attributes <code>checks</code> and <code>deployments</code> described above.</p>
 trimmed of surrounding spaces. A camera swapped at one place is two visits at one site. A
 deployment with no place name, as every fuzzed deployment is (Wildlife Insights hides the
 place of one that recorded a threatened species), is its own site, named by its
-<code>deployment_id</code>. <code>start</code> and <code>end</code> are the deployment's dates as written, read as UTC; an end
-written at midnight (<code>00:00:00</code>) is a date, so the deployment runs to the last second of that
-date. <code>effort</code> is <code>end</code> minus <code>start</code>, in days.</p>
+<code>deployment_id</code>. <code>start</code> and <code>end</code> are the deployment's dates as written, on the cameras'
+clock, and moved to UTC where an offset is given; an end written at midnight (<code>00:00:00</code>) is a
+date, so the deployment runs to the last second of that date on the camera's clock. <code>effort</code>
+is <code>end</code> minus <code>start</code>, in days. <code>utc_offset</code> is the hours the camera's clock was ahead of
+UTC, <code>NA</code> where not given (see the next section).</p>
 <p>Every image that is not blank is a detection of its taxon at its <code>timestamp</code>: the genus and
 species where both are given, and otherwise the label Wildlife Insights wrote
 (<code>common_name</code>), so an animal identified only to its family, a person setting up the camera
@@ -115,6 +130,28 @@ rows of each image, which are different animals, and keeps the largest total amo
 images of that second, which show the same animals again. A count no row of the second gives
 is <code>NA</code>.</p>
 <p>A deployment with no detection keeps one row with no taxon and <code>detected</code> 0.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="the-cameras-clock">The cameras' clock<a class="anchor" aria-label="anchor" href="#the-cameras-clock"></a></h2>
+
+
+<p>A camera writes its own clock, set to some time zone, and a bundle does not say which. peek's
+table holds instants in UTC, so <code>utc_offset</code> gives the hours each camera's clock was ahead of
+UTC: negative west of Greenwich (-6 in Costa Rica), 0 for a camera set to UTC. It is the
+offset of the clock as it was set, not the place's time zone on the day: a camera not changed
+for daylight saving keeps one offset throughout. Give one number for every deployment, or a
+numeric vector named by <code>deployment_id</code> with one for each (a deployment a fix drops may be
+named), from -12 to 14.</p>
+<p>The move to UTC is the read's last step, after the end at midnight, the drops, the merge and
+the checks, so each of them reads the camera's own dates. It moves <code>start</code>, <code>end</code> and <code>time</code>,
+and <code>start</code> and <code>end</code> in <code>attr(x, "deployments")</code>, and leaves <code>effort</code> as it was. Each row
+carries its deployment's offset in <code>utc_offset</code>.</p>
+<p>Left out, the times are the cameras' clocks, as written, and <code>utc_offset</code> is <code>NA</code>. A history
+or a tally of effort can be built from them, but <code><a href="pk_history_times.html">pk_history_times()</a></code> stops on them, since
+it reads each time as an instant in UTC and moves it by the site's longitude: a camera's own
+clock would be moved twice. With an offset, the steps that cut time into days
+(<code><a href="pk_history_build.html">pk_history_build()</a></code>, <code><a href="pk_history_units.html">pk_history_units()</a></code>, <code><a href="pk_effort_tally.html">pk_effort_tally()</a></code>) cut it at UTC midnight, not
+at the cameras'.</p>
     </div>
     <div class="section level2">
     <h2 id="what-is-dropped-and-counted">What is dropped, and counted<a class="anchor" aria-label="anchor" href="#what-is-dropped-and-counted"></a></h2>
@@ -166,14 +203,20 @@ fit the bundle.</p>
 is worth reading before a fit: a place with two coordinates or two names on one point,
 deployments that overlap at one place, a deployment with more than half its images outside
 its dates (its clock set wrong?), images identified by the model alone, a label with no class
-the reader has not seen before. Whether a named
+the reader has not seen before, no <code>utc_offset</code> given (<code>time_utc_offset</code>), and a deployment
+whose offset is more than 4 hours from its longitude's, one hour for each 15 degrees, round
+the clock (<code>time_offset_longitude</code>): no clock in the time zone database is set more than about
+3 hours from its place's, so such an offset may be given with its sign turned round, or be a
+clock set to UTC far from Greenwich, which it also flags. A sign turned round whose offset
+still lies within 4 hours of the longitude's is not seen. Whether a named
 place lies inside its country or a protected area is not checked: that needs a boundary
 file.</p>
 <p><code>attr(x, "deployments")</code> holds one row per deployment, with its <code>site</code>, <code>placename</code>,
 <code>longitude</code>, <code>latitude</code>, <code>fuzzed</code>, <code>camera_id</code>, <code>feature_type</code>, <code>event_name</code> (the bundle's
-name for a round of deployments, such as a year) and <code>start</code> and <code>end</code>, for covariates and
-for grouping visits: <code><a href="pk_history_units.html">pk_history_units()</a></code> makes a place in one round a unit, by the event
-name joined to the records by <code>visit</code>. A fuzzed deployment's coordinates are not where it was.</p>
+name for a round of deployments, such as a year), <code>start</code> and <code>end</code>, in UTC where an offset
+was given, and <code>utc_offset</code>, for covariates and for grouping visits: <code><a href="pk_history_units.html">pk_history_units()</a></code>
+makes a place in one round a unit, by the event name joined to the records by <code>visit</code>. A
+fuzzed deployment's coordinates are not where it was.</p>
 <p>Both attributes are read from the result as it comes back: taking columns from the table,
 or running <code><a href="pk_records_check.html">pk_records_check()</a></code> on it, drops them.</p>
     </div>
@@ -214,22 +257,30 @@ bundle's own rows.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4         day 2021-03-03 00:41:53 Odocoileus virginianus        1     2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5         day 2021-03-03 20:37:33 Odocoileus virginianus        1     1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6         day 2021-03-04 05:53:03          Pecari tajacu        1     6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   utc_offset</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6         NA</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># what the bundle holds that is worth reading before a fit</span></span></span>
 <span class="r-in"><span><span class="va">checks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"checks"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">checks</span><span class="op">[</span><span class="va">checks</span><span class="op">$</span><span class="va">verdict</span> <span class="op">==</span> <span class="st">"found"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                       id                               value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  read_padded_placename                                   1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           read_initial                                   1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19    coord_design_point                              1 of 6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22     time_no_timestamp          1 images, in 1 deployments</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23    time_outside_dates 1 of 1,055 images, in 1 deployments</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32      effort_no_images                       1 of 8: P06_a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34           equip_model            7 of 8: Model A, Model B</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35              id_model                           74 of 772</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37            rec_orphan                                   1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38      rec_no_timestamp                                   1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40           rec_outside                                   1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                       id                                            value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  read_padded_placename                                                1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6           read_initial                                                1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19    coord_design_point                                           1 of 6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22     time_no_timestamp                       1 images, in 1 deployments</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23    time_outside_dates              1 of 1,055 images, in 1 deployments</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28       time_utc_offset none: the times are the cameras' clocks, not UTC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34      effort_no_images                                    1 of 8: P06_a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36           equip_model                         7 of 8: Model A, Model B</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37              id_model                                        74 of 772</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39            rec_orphan                                                1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40      rec_no_timestamp                                                1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42           rec_outside                                                1</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># only what a person identified, or may have</span></span></span>
 <span class="r-in"><span><span class="va">reviewed</span> <span class="op">&lt;-</span> <span class="fu">pk_records_wi</span><span class="op">(</span><span class="va">dir</span>, survey <span class="op">=</span> <span class="st">"example"</span>, model_only <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span></span>
@@ -268,6 +319,18 @@ bundle's own rows.</p>
 <span class="r-in"><span><span class="va">dep</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"deployments"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">x</span><span class="op">$</span><span class="va">event_name</span> <span class="op">&lt;-</span> <span class="va">dep</span><span class="op">$</span><span class="va">event_name</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">visit</span>, <span class="va">dep</span><span class="op">$</span><span class="va">deployment_id</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-in"><span><span class="co"># units &lt;- pk_history_units(x, by = "event_name")</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># the cameras were set to Costa Rica's clock, six hours behind UTC: read so, the times are</span></span></span>
+<span class="r-in"><span><span class="co"># instants in UTC, which times of day need</span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">pk_records_wi</span><span class="op">(</span><span class="va">dir</span>, survey <span class="op">=</span> <span class="st">"example"</span>, utc_offset <span class="op">=</span> <span class="op">-</span><span class="fl">6</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"visit"</span>, <span class="st">"time"</span>, <span class="st">"utc_offset"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   visit                time utc_offset</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 P01_a 2021-03-01 06:10:00         -6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 P01_a 2021-03-02 10:07:23         -6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 P01_a 2021-03-03 05:39:24         -6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 P01_a 2021-03-03 06:41:53         -6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 P01_a 2021-03-04 02:37:33         -6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 P01_a 2021-03-04 11:53:03         -6</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

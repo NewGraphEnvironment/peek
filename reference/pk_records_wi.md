@@ -10,7 +10,13 @@ come back with it.
 ## Usage
 
 ``` r
-pk_records_wi(dir, survey, fixes = NULL, model_only = c("keep", "drop"))
+pk_records_wi(
+  dir,
+  survey,
+  fixes = NULL,
+  model_only = c("keep", "drop"),
+  utc_offset = NULL
+)
 ```
 
 ## Arguments
@@ -31,14 +37,22 @@ pk_records_wi(dir, survey, fixes = NULL, model_only = c("keep", "drop"))
 - model_only:
 
   What to do with detections only Wildlife Insights' model identified:
-  `"keep"`, the default, or `"drop"`. See the section above.
+  `"keep"`, the default, or `"drop"`. See "Identifications no person
+  made".
+
+- utc_offset:
+
+  The hours the cameras' clocks were ahead of UTC, negative west: one
+  number, or a numeric vector named by `deployment_id`. `NULL`, the
+  default, leaves the times on the cameras' clocks and marks them `NA`.
+  See "The cameras' clock".
 
 ## Value
 
 A detection-record table (see
 [`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md),
-which it passes), with the attributes `checks` and `deployments`
-described above.
+which it passes), with a column `utc_offset` after the table's own, and
+the attributes `checks` and `deployments` described above.
 
 ## What a row is
 
@@ -48,9 +62,12 @@ place is two visits at one site. A deployment with no place name, as
 every fuzzed deployment is (Wildlife Insights hides the place of one
 that recorded a threatened species), is its own site, named by its
 `deployment_id`. `start` and `end` are the deployment's dates as
-written, read as UTC; an end written at midnight (`00:00:00`) is a date,
-so the deployment runs to the last second of that date. `effort` is
-`end` minus `start`, in days.
+written, on the cameras' clock, and moved to UTC where an offset is
+given; an end written at midnight (`00:00:00`) is a date, so the
+deployment runs to the last second of that date on the camera's clock.
+`effort` is `end` minus `start`, in days. `utc_offset` is the hours the
+camera's clock was ahead of UTC, `NA` where not given (see the next
+section).
 
 Every image that is not blank is a detection of its taxon at its
 `timestamp`: the genus and species where both are given, and otherwise
@@ -72,6 +89,36 @@ second gives is `NA`.
 
 A deployment with no detection keeps one row with no taxon and
 `detected` 0.
+
+## The cameras' clock
+
+A camera writes its own clock, set to some time zone, and a bundle does
+not say which. peek's table holds instants in UTC, so `utc_offset` gives
+the hours each camera's clock was ahead of UTC: negative west of
+Greenwich (-6 in Costa Rica), 0 for a camera set to UTC. It is the
+offset of the clock as it was set, not the place's time zone on the day:
+a camera not changed for daylight saving keeps one offset throughout.
+Give one number for every deployment, or a numeric vector named by
+`deployment_id` with one for each (a deployment a fix drops may be
+named), from -12 to 14.
+
+The move to UTC is the read's last step, after the end at midnight, the
+drops, the merge and the checks, so each of them reads the camera's own
+dates. It moves `start`, `end` and `time`, and `start` and `end` in
+`attr(x, "deployments")`, and leaves `effort` as it was. Each row
+carries its deployment's offset in `utc_offset`.
+
+Left out, the times are the cameras' clocks, as written, and
+`utc_offset` is `NA`. A history or a tally of effort can be built from
+them, but
+[`pk_history_times()`](https://newgraphenvironment.github.io/peek/reference/pk_history_times.md)
+stops on them, since it reads each time as an instant in UTC and moves
+it by the site's longitude: a camera's own clock would be moved twice.
+With an offset, the steps that cut time into days
+([`pk_history_build()`](https://newgraphenvironment.github.io/peek/reference/pk_history_build.md),
+[`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md),
+[`pk_effort_tally()`](https://newgraphenvironment.github.io/peek/reference/pk_effort_tally.md))
+cut it at UTC midnight, not at the cameras'.
 
 ## What is dropped, and counted
 
@@ -123,14 +170,21 @@ row is worth reading before a fit: a place with two coordinates or two
 names on one point, deployments that overlap at one place, a deployment
 with more than half its images outside its dates (its clock set wrong?),
 images identified by the model alone, a label with no class the reader
-has not seen before. Whether a named place lies inside its country or a
+has not seen before, no `utc_offset` given (`time_utc_offset`), and a
+deployment whose offset is more than 4 hours from its longitude's, one
+hour for each 15 degrees, round the clock (`time_offset_longitude`): no
+clock in the time zone database is set more than about 3 hours from its
+place's, so such an offset may be given with its sign turned round, or
+be a clock set to UTC far from Greenwich, which it also flags. A sign
+turned round whose offset still lies within 4 hours of the longitude's
+is not seen. Whether a named place lies inside its country or a
 protected area is not checked: that needs a boundary file.
 
 `attr(x, "deployments")` holds one row per deployment, with its `site`,
 `placename`, `longitude`, `latitude`, `fuzzed`, `camera_id`,
 `feature_type`, `event_name` (the bundle's name for a round of
-deployments, such as a year) and `start` and `end`, for covariates and
-for grouping visits:
+deployments, such as a year), `start` and `end`, in UTC where an offset
+was given, and `utc_offset`, for covariates and for grouping visits:
 [`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md)
 makes a place in one round a unit, by the event name joined to the
 records by `visit`. A fuzzed deployment's coordinates are not where it
@@ -180,22 +234,30 @@ head(x)
 #> 4         day 2021-03-03 00:41:53 Odocoileus virginianus        1     2
 #> 5         day 2021-03-03 20:37:33 Odocoileus virginianus        1     1
 #> 6         day 2021-03-04 05:53:03          Pecari tajacu        1     6
+#>   utc_offset
+#> 1         NA
+#> 2         NA
+#> 3         NA
+#> 4         NA
+#> 5         NA
+#> 6         NA
 
 # what the bundle holds that is worth reading before a fit
 checks <- attr(x, "checks")
 checks[checks$verdict == "found", c("id", "value")]
-#>                       id                               value
-#> 5  read_padded_placename                                   1
-#> 6           read_initial                                   1
-#> 19    coord_design_point                              1 of 6
-#> 22     time_no_timestamp          1 images, in 1 deployments
-#> 23    time_outside_dates 1 of 1,055 images, in 1 deployments
-#> 32      effort_no_images                       1 of 8: P06_a
-#> 34           equip_model            7 of 8: Model A, Model B
-#> 35              id_model                           74 of 772
-#> 37            rec_orphan                                   1
-#> 38      rec_no_timestamp                                   1
-#> 40           rec_outside                                   1
+#>                       id                                            value
+#> 5  read_padded_placename                                                1
+#> 6           read_initial                                                1
+#> 19    coord_design_point                                           1 of 6
+#> 22     time_no_timestamp                       1 images, in 1 deployments
+#> 23    time_outside_dates              1 of 1,055 images, in 1 deployments
+#> 28       time_utc_offset none: the times are the cameras' clocks, not UTC
+#> 34      effort_no_images                                    1 of 8: P06_a
+#> 36           equip_model                         7 of 8: Model A, Model B
+#> 37              id_model                                        74 of 772
+#> 39            rec_orphan                                                1
+#> 40      rec_no_timestamp                                                1
+#> 42           rec_outside                                                1
 
 # only what a person identified, or may have
 reviewed <- pk_records_wi(dir, survey = "example", model_only = "drop")
@@ -234,4 +296,16 @@ pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7)
 dep <- attr(x, "deployments")
 x$event_name <- dep$event_name[match(x$visit, dep$deployment_id)]
 # units <- pk_history_units(x, by = "event_name")
+
+# the cameras were set to Costa Rica's clock, six hours behind UTC: read so, the times are
+# instants in UTC, which times of day need
+x <- pk_records_wi(dir, survey = "example", utc_offset = -6)
+head(x[c("visit", "time", "utc_offset")])
+#>   visit                time utc_offset
+#> 1 P01_a 2021-03-01 06:10:00         -6
+#> 2 P01_a 2021-03-02 10:07:23         -6
+#> 3 P01_a 2021-03-03 05:39:24         -6
+#> 4 P01_a 2021-03-03 06:41:53         -6
+#> 5 P01_a 2021-03-04 02:37:33         -6
+#> 6 P01_a 2021-03-04 11:53:03         -6
 ```
