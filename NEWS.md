@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.6.0
 
 * `pk_records_wi()` takes the cameras' offset from UTC, `utc_offset` (hours, negative west: one
   number, or one for each deployment), and moves the times to UTC as the read's last step. The
