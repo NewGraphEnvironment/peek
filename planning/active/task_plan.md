@@ -154,7 +154,7 @@ Answered by the owner at the plan gate, 2026-12-25 (the issue's "Answered at the
 
 ## Phase 4: Proof
 
-- [ ] On the two Wildlife Insights surveys measured before, `main` and the branch side by side: the
+- [x] On the two Wildlife Insights surveys measured before, `main` and the branch side by side: the
       table and the checks less the new row, row names reset, `identical()`, and each count equal to
       its dropped rows (review 15). The bundles are found by the sha256 lines of
       `data-raw/logs/history_units_measure/20261215_i79_*`, each read with no fixes; where they are not
@@ -165,7 +165,7 @@ Answered by the owner at the plan gate, 2026-12-25 (the issue's "Answered at the
       survey goes in the repository beyond counts
 - [ ] Merge `main` again if it moved, before the rows and the review's last round, and count the
       words of `research/records.md` again after it (review 10)
-- [ ] Mutation rows in `data-raw/recovery_mutate.R`, after the cameras' clock's: a dropped kind
+- [x] Mutation rows in `data-raw/recovery_mutate.R`, after the cameras' clock's: a dropped kind
       left out of the table (one a kind), a reason swapped, the side swapped, the gap taken from the
       other end, the time not moved, an orphan's time moved, the table built after the merge; the
       shift's sign, the window ignored, each edge of the window left out, windows matched after a
@@ -175,12 +175,12 @@ Answered by the owner at the plan gate, 2026-12-25 (the issue's "Answered at the
       field let through, a shift on a dropped deployment let through, an empty `from` or `to` and a
       window end that is no time, an absent window column, a picture with no time under a shift, and
       `read_fixes` counting a shift (review 14)
-- [ ] Run by id every row whose id starts `wi-` and the new ones, at 8 workers, with the code committed;
+- [x] Run by id every row whose id starts `wi-` and the new ones, at 8 workers, with the code committed;
       log to `data-raw/logs/recovery_run/<yyyymmdd>_i155_recovery_mutate_rows.txt` and its row in that
       directory's README; every row noticed, every new test red under at least one
 - [ ] At one time, as separate processes: the test suite one process a file, `lintr` against a scratch
       install and compared with `main`'s, and `R CMD check`
-- [ ] Lessons to `research/lessons.md`, "Readers", if the work taught any
+- [x] Lessons to `research/lessons.md`, "Readers", if the work taught any
 
 ## Validation
 

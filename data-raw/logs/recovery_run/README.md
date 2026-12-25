@@ -188,3 +188,9 @@ with every bundle rebuilt: 666 of 666 noticed in 2 hours 10 minutes at 4 workers
 Max, and 516 of 531 tests turned red. The 15 left green are fourteen of the 16 #68's table left
 green, each for the reason `research/recovery.md` gives, and none of them a test this branch
 added; the floor's bundle test, the 16th, now turns red.
+
+`20261225_i155_recovery_mutate_rows.txt` is every row of the Wildlife Insights reader (`wi-*`), the 40
+that peek#155 added for the dropped pictures (`wi-dropped-*`) and the clock fix (`wi-shift-*`) among
+them, run by id at `a1a8376`, 8 workers on the Apple M4 Max: 116 of 116 noticed in 2 minutes 12
+seconds. Every test of the reader turned red under at least one; the 26 left green are of the times of
+day, whose file one row names.
