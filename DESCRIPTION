@@ -44,3 +44,7 @@ Remotes:
 Config/DOI: 10.5281/zenodo.24726219
 Config/testthat/edition: 3
 Config/testthat/parallel: true
+Config/testthat/start-first: recovery-overlap-hard,
+    recovery-occupancy-hard, recovery-multiscale-hard, recovery-overlap,
+    recovery-occupancy, recovery-multiscale, recovery-richness,
+    recovery-removal

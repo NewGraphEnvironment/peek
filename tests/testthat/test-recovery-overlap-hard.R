@@ -5,7 +5,8 @@
 # first run of them (2026-11-22), each well inside what is asserted.
 # research/recovery.md has the 2,000-replicate run, which uses another seed.
 #
-# @TIMING@ They are skipped on CRAN and run everywhere else, CI included.
+# These take about six minutes (354 s run one file after another on an M4 Max, 2026-12-25).
+# They are skipped on CRAN and run everywhere else, CI included.
 
 test_that("with 25 detections of each the estimate is three times as loose, and every fit is flagged", {
   skip_on_cran()

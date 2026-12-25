@@ -8,7 +8,8 @@
 # so that parallel test processes can take one each (peek#151). The live runner is
 # run_occupancy() in helper-recovery.R.
 #
-# @TIMING@ They are skipped on CRAN and run everywhere else, CI included.
+# These take about two minutes (131 s run one file after another on an M4 Max, 2026-12-25).
+# They are skipped on CRAN and run everywhere else, CI included.
 standard <- c("camera_weeks", "pcr_visits", "drops", "long_weak", "covariates", "falling_p_by_pass")
 hard <- c("low_p", "small", "rare", "closure", "falling_p", "split")
 

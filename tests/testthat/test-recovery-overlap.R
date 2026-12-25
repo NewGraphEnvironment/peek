@@ -10,7 +10,8 @@
 # is run_overlap() in helper-recovery.R. The designs, the rule and the rule that set the
 # smoothing are tested in test-recovery-overlap-designs.R, which takes seconds.
 #
-# @TIMING@ They are skipped on CRAN and run everywhere else, CI included.
+# These take about four minutes (265 s run one file after another on an M4 Max, 2026-12-25).
+# They are skipped on CRAN and run everywhere else, CI included.
 standard <- c("one_two_peaks", "shifted", "unequal", "high_end")
 hard <- c("few", "hundred", "two_hundred", "sharp_peaks", "identical")
 

@@ -14,7 +14,8 @@
 # so that parallel test processes can take one each (peek#151). The live runner is
 # run_multiscale() in helper-recovery.R.
 #
-# @TIMING@ They are skipped on CRAN and run everywhere else, CI included.
+# These take under two minutes (101 s run one file after another on an M4 Max, 2026-12-25).
+# They are skipped on CRAN and run everywhere else, CI included.
 standard <- c("goby_like", "balanced", "theta_covariate", "stop_after_positive")
 hard <- c("long_weak", "one_sample", "theta_high", "low_p")
 

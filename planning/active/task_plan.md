@@ -52,12 +52,12 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
   writes nowhere but `<out>` and the temporary library. Seconds by test are written only for a
   serial run: in parallel testthat replays a file's events after it ends and they read near 0
   (review 4). Processor time is read by `/usr/bin/time` around the whole `Rscript`
-- [ ] Run it serially on the unchanged tree (`TESTTHAT_PARALLEL=FALSE`) and keep the table as the
+- [x] Run it serially on the unchanged tree (`TESTTHAT_PARALLEL=FALSE`) and keep the table as the
   baseline every later run is compared with, logged under `data-raw/logs/check_time/` with its
   README
 - [ ] Record a local `devtools::test()`'s wall time and worker count on the unchanged tree
   (review 9)
-- [ ] Read from the baseline: seconds by file and by block, to balance the split and to order
+- [x] Read from the baseline: seconds by file and by block, to balance the split and to order
   `start-first`. Tables are compared by model family (the file name less `-hard`) and test name,
   since two files share one test name (review 7)
 
@@ -83,7 +83,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
   `data-raw/logs/bayesian_alignment/` names a clean commit, and commit the log
 - [x] `research/recovery.md`'s and any other sentence naming one of the three files for a block
   that moved (grep `test-recovery-` across `tests/`, `research/`, `CLAUDE.md`, `data-raw/`)
-- [ ] The split tree, run serially: the same test names with the same expectation, failure and skip
+- [x] The split tree, run serially: the same test names with the same expectation, failure and skip
   counts as the baseline
 - [ ] After the split is committed, run with `data-raw/recovery_mutate.R <ids>` the rows that only
   the three files turned red in the last full table (24 in
@@ -93,7 +93,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
 
 ## Phase 3: Turn parallel running on, without nesting it
 
-- [ ] `DESCRIPTION`: `Config/testthat/parallel: true` and `Config/testthat/start-first` naming the
+- [x] `DESCRIPTION`: `Config/testthat/parallel: true` and `Config/testthat/start-first` naming the
   longest files first, in the order measured. Its globs are anchored, so each `-hard` file is
   named itself (review 10)
 - [x] `data-raw/recovery_mutate.R`: each row's run sets `TESTTHAT_PARALLEL=FALSE`, so rows side by

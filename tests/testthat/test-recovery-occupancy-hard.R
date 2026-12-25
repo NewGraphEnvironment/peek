@@ -5,7 +5,8 @@
 # of them (2026-11-15), each several Monte Carlo standard errors inside what is asserted.
 # research/recovery.md has the 2,000-replicate run.
 #
-# @TIMING@ They are skipped on CRAN and run everywhere else, CI included.
+# These take about five minutes (276 s run one file after another on an M4 Max, 2026-12-25).
+# They are skipped on CRAN and run everywhere else, CI included.
 
 test_that("low detection and few visits: the boundary is flagged, and the two biases have opposite signs", {
   skip_on_cran()
