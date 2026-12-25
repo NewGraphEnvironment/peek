@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.7.0
 
 - [`pk_history_build()`](https://newgraphenvironment.github.io/peek/reference/pk_history_build.md)
   with `visit` a number of days,

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">peek</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,7 +42,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="peek-development-version">peek (development version)<a class="anchor" aria-label="anchor" href="#peek-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.7.0" id="peek-070">peek 0.7.0<a class="anchor" aria-label="anchor" href="#peek-070"></a></h2>
 <ul><li>
 <code><a href="../reference/pk_history_build.html">pk_history_build()</a></code> with <code>visit</code> a number of days, <code><a href="../reference/pk_effort_tally.html">pk_effort_tally()</a></code> by day or week and <code>pk_history_units(cuts = )</code> begin a day at midnight on the cameras’ clock where the table’s column <code>utc_offset</code> gives it, as <code>pk_records_wi(utc_offset = )</code> writes it. <strong>A table read with an offset now gives a different history, tally and cut</strong>: the ones its cameras’ own dates give, and the same as a read with no offset. Drop the column to have UTC days. An offset that is not a number, lies outside -12 to 14 hours or differs within a survey unit is refused. A table with no such column is counted as before (<a href="https://github.com/NewGraphEnvironment/peek/issues/125" class="external-link">#125</a>).</li>
 <li>
