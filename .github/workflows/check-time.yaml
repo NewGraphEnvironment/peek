@@ -1,0 +1,93 @@
+# TEMPORARY (peek#151): times the test suite on the check's own runner, then is removed before
+# the pull request. The setup steps are those of the shared check workflow
+# (NewGraphEnvironment/flows, r-cmd-check.yaml@v1). data-raw/check_time.R says what a run does.
+on:
+  push:
+    branches: [151-r-cmd-check-takes-40-to-67-minutes-split]
+    paths: [.github/workflows/check-time.yaml, data-raw/check_time.R]
+
+name: check-time.yaml
+
+permissions: read-all
+
+jobs:
+  time:
+    name: ${{ matrix.job }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # An arm is <workers>-<BLAS threads>, or `own` (what tests/testthat.R sets itself);
+          # `def` leaves BLAS its default. Parallel jobs run the arms in a rotated order.
+          - { job: parallel-1, arms: "2-1 3-1 4-1 6-1 4-def own" }
+          - { job: parallel-2, arms: "4-1 6-1 4-def 2-1 3-1" }
+          - { job: parallel-3, arms: "4-def 2-1 3-1 4-1 6-1" }
+          - { job: serial-base, arms: "base base" }
+          - { job: serial-def, arms: "serial-def serial-def" }
+          - { job: serial-1, arms: "serial-1 serial-1" }
+    env:
+      GITHUB_PAT: ${{ github.token }}
+      R_KEEP_PKG_SOURCE: yes
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: pkg
+      - uses: actions/checkout@v5
+        with:
+          path: base
+          ref: 42c6487d59843b00a3771dff462f6b3af60feced
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+          working-directory: pkg
+
+      - name: The machine
+        run: |
+          mkdir out
+          {
+            echo "nproc: $(nproc)"
+            lscpu | grep -E '^(Model name|Thread|Core|Socket|CPU\(s\))'
+            Rscript --vanilla -e 'cat(R.version.string, sessionInfo()$BLAS, sessionInfo()$LAPACK, sep = "\n")'
+          } | tee out/machine.txt
+          [ -x /usr/bin/time ] || sudo apt-get install -y time
+
+      - name: The arms
+        run: |
+          n=0
+          for arm in ${{ matrix.arms }}; do
+            n=$((n + 1))
+            name="$n-$arm"
+            tree=pkg
+            unset TESTTHAT_CPUS OPENBLAS_NUM_THREADS TESTTHAT_PARALLEL
+            case "$arm" in
+              base)       tree=base; export TESTTHAT_PARALLEL=FALSE OPENBLAS_NUM_THREADS= ;;
+              serial-def) export TESTTHAT_PARALLEL=FALSE OPENBLAS_NUM_THREADS= ;;
+              serial-1)   export TESTTHAT_PARALLEL=FALSE OPENBLAS_NUM_THREADS=1 ;;
+              own)        ;;
+              *-def)      export TESTTHAT_CPUS="${arm%-def}" OPENBLAS_NUM_THREADS= ;;
+              *)          export TESTTHAT_CPUS="${arm%-*}" OPENBLAS_NUM_THREADS="${arm#*-}" ;;
+            esac
+            rc=0
+            /usr/bin/time -f 'real %e user %U sys %S' -o "out/$name.time" \
+              Rscript --vanilla pkg/data-raw/check_time.R "$tree" "out/$name.csv" > "out/$name.log" 2>&1 || rc=$?
+            echo "== $name rc=$rc $(date -u +%FT%TZ)"
+            echo "rc $rc" >> "out/$name.time"
+            cat "out/$name.time"
+            grep '^# ' "out/$name.csv" || tail -30 "out/$name.log"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: ${{ matrix.job }}
+          path: out/
