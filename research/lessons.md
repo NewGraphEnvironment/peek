@@ -131,6 +131,17 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   the whole table stops on it. Two rows were found that way in seconds, the two the plan review
   had predicted; run by id every row on each file the branch touched, not only its new ones. (#79, 2026-12-15)
 
+- **A runner's R profile sets `options(Ncpus = 1)`, and testthat reads it before
+  `TESTTHAT_CPUS`.** `r-lib/actions/setup-r` writes it, so a measure of parallel arms in a plain
+  `Rscript` would have run one test process in each; `R CMD check` runs tests with `--vanilla`
+  and is not touched. `data-raw/check_time.R` clears the option and stops where the processes
+  started are not the number asked. (#151, 2026-12-25)
+- **A test file split in two is proved by its parsed code, its results and its mutation rows,
+  each by script.** `data-raw/check_time-split.R` holds the two new files and the helper to the
+  old file's top-level expressions (comments aside), and each mutation row's `tests` pattern to
+  the tests it picked before: two anchored patterns (`recovery-overlap$`) would have missed the
+  `-hard` files. Seconds by test can only be read from a serial run. (#151, 2026-12-25)
+
 ## Prototypes, rules and verdicts chosen on results
 
 - **A verdict carries its margin.** A yes or no read off one run's mean is stored with its
