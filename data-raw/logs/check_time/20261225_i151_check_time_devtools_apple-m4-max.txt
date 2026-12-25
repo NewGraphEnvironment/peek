@@ -1,0 +1,9 @@
+devtools::test() from source on an Apple M4 Max (16 cores), R 4.5.2, testthat 3.3.2, peek#151.
+The user's R environment sets TESTTHAT_CPUS=4. Load is the 1-minute average at start and end;
+other work ran on the machine.
+
+tree                         started (UTC)         processes   elapsed   load
+before the split (42c6487)   2026-12-25T19:04:43Z  none        1313 s    15 to 3
+split, run side by side      2026-12-25T19:26:42Z  4           336 s     4 to 10
+
+Both: 640 tests, 5368 expectations, 0 failed, 1 skipped.
