@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142, #15 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -419,6 +419,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   0.174). The write-up's claim list, one row per sentence the branch added, found seven wrong
   before any reviewer; round 7 found three more, one a quote kept from the old log when its
   sentence was moved to name the new one. (#70, 2026-11-29)
+- **A re-measure stales more than the numbers it rewrites.** Reading the survey's prose against
+  the new CSV left wrong every claim whose source was not the CSV: a plan whose event had passed
+  ("registered then"), a decision written as a state ("crate holds the schema"), one day's figure
+  (rlang's check error) and a qualifier lost in a cut. Three review rounds each found one more
+  copy of a fact the last fix had corrected; listing every added line with its source, and
+  grepping for each changed fact's other copies, ended it. (#15, 2026-12-17)
 - **A claim found short twice is measured, not reworded again.** The sign check's reach in hours
   was reworded three times (plan review, an enumeration, round 5) and each wording was false of
   some place; running the check over `zone1970.tab` showed no reach in hours alone holds, and
