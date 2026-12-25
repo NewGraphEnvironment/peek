@@ -146,7 +146,7 @@ Answered by the owner at the plan gate, 2026-12-25 (the issue's "Answered at the
       bundle does not change
 - [x] `research/records.md`: "Not corrected: a camera whose own clock was wrong" becomes what a fix
       does; the dropped table in one sentence; the header's verified dates. No net length: the
-      research check's word count (the conventions repo's `research_check.sh`, not `wc`) is no higher
+      research check's word count (the conventions repo's own script, not `wc`) is no higher
       than on the `main` it is merged with
 - [x] `NEWS.md`: two bullets under the development heading, no version changed
 - [x] `pkgdown::check_pkgdown()`; render the article from an install of the branch in a scratch
