@@ -78,6 +78,29 @@ window would move; one has a stray run on each side of its dates; and some have 
 that goes on past the recorded end, which looks like a wrong end date, not a clock. A shift is not
 the fix for those, and the dates check refuses it. No cause was looked up for any of them.
 
+## The two surveys, `main` against the branch (2026-12-25 UTC, aggregates only)
+
+The bundles are the ones `data-raw/logs/history_units_measure/20261215_i79_*` names, by the sha256 of
+their deployments and images, each read with no fixes, by `main` at `42c6487` and by the branch at
+`a8216c2` plus the article. On both, the records, the deployments and the checks less the new row are
+`identical()`, and every count equals its rows of the dropped table:
+
+| | place-year survey | season survey |
+|---|---|---|
+| dropped rows | 5,958 | 14,663 |
+| before the start / after the end | 3,259 / 2,699 | 11,886 / 2,751 |
+| no time | 0 | 26 |
+| deployments with a dropped row over 30 days outside | 0 | 18 |
+| seconds to read, `main` / branch | 3 / 3 | 86 / 84 |
+
+The 0 and 18 are of pictures not blank, where the 1 and 22 above count blank ones too: the dropped
+table lists a blank picture only as an `orphan`, so a stray run of blanks shows in the checks alone.
+
+A trial shift (its true time looked up by nobody, so it shows the mechanism only) on three deployments
+of the season survey, each cut to a bundle of its own whose dropped rows are `identical()` to the whole
+survey's: 128, 40 and 3 pictures in the window and as many moved; none of the 40 and 3 not blank was
+still dropped (the 128 are all blank); detections 1,308 to 1,308, 826 to 866 and 1,934 to 1,937.
+
 ## The neighbouring move
 
 Pull request #157 (move 13, #130) is open, its checks green on 2026-12-25 UTC. It edits the help's
@@ -94,3 +117,5 @@ used by this work.
 
 | Error | Resolution |
 |-------|------------|
+| The trial shift ran past two minutes: it searched all six image files again for each candidate | One pass of each file for every candidate, the files side by side: 7 s |
+| The same script then tried no deployment: two `difftime` values in different units compared | `as.numeric(..., units = "days")` on both |
