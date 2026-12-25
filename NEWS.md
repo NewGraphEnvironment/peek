@@ -15,6 +15,11 @@
 * New `pk_history_days()`: the days each site was out in each visit, a matrix with the rows and
   columns of the history, for detection that depends on them (`p = ~ log(days)`)
   ([#122](https://github.com/NewGraphEnvironment/peek/issues/122)).
+* The help page of `pk_records_fdis()` says which species a code hides as knowledge decides it from
+  0.22.0. **With that version and its code table the reader writes more rows with `detected` `NA`**:
+  a fish nobody identified hides every species, and a char recorded as a hybrid, as either of two
+  species or with no species hides Dolly Varden as well as bull trout. The reader's own code is
+  unchanged ([#159](https://github.com/NewGraphEnvironment/peek/issues/159)).
 
 # peek 0.6.0
 

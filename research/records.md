@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units, short visits, a history's calendar and the cameras' clock 2026-12-24 (#79, #121, #130); identifications by the model alone 2026-12-22 (#148) · **Issues:** #2, #26, #25, #55, #79, #121, #130, #148 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units, short visits, a history's calendar and the cameras' clock 2026-12-24 (#79, #121, #130); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159) · **Issues:** #2, #26, #25, #55, #79, #121, #130, #148, #159 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -151,8 +151,12 @@ A pass where only "no fish caught" is recorded is one no-taxon row with 0. A pas
 catch record, or in a visit whose catch is unknown, is one no-taxon row with `NA`: in
 knowledge's files every pass of a visit whose catch is unknown already has no catch record.
 Which species a code hides is knowledge's rule (`knw_fdis_species()`, run on each pass, with no
-pooling of Dolly Varden into bull trout), and its code table blocks absences only for the
-species knowledge models. A width recorded as 0 is kept as 0, with an area of 0, as knowledge
+pooling of Dolly Varden into bull trout) and its code table's. Both changed in knowledge 0.22.0
+(#159, read 2026-12-25): a fish nobody identified (`SP`, `AF`) hides every fish code, where it hid
+only the species knowledge models and the chars; unidentified trout fry (`TR`) and a char of no
+species (`SLV`) hide brook trout too; an unidentified whitefish (`WF`) hides mountain whitefish;
+and a char given as a hybrid, as either of two species or with no species hides Dolly Varden as
+well as bull trout. A width recorded as 0 is kept as 0, with an area of 0, as knowledge
 keeps it. The files carry no fish lengths: catch is a count by species and pass, so capture
 that differs with a fish's size cannot be read from them (2026-11-28).
 
@@ -165,7 +169,8 @@ are the first-user repo's alone in that cut); 143 areas one unit apart in their 
 17-digit text lands one unit off (it does on 1,323 of the province's 52,672 areas); two passes
 The first-user repo calls `unknown` where the reader writes no record, which says the same; and, without
 the overlay, 15 rows for EB and MW that the first-user repo writes and the reader does not (owner,
-2026-11-24: that rule goes to knowledge's code table). The whole province reads with no
+2026-11-24: that rule goes to knowledge's code table, which holds it from 0.22.0; the comparison,
+of 2026-11-25, has not been run again on it). The whole province reads with no
 refusal: 61,388 passes in 51,587 visits at 41,691 sites.
 
 A removal fit reads these with `pk_history_build(x, taxon, visit = "replicate", count = TRUE)`
