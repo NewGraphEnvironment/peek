@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.7.0
 
 * `pk_history_build()` with `visit` a number of days, `pk_effort_tally()` by day or week and
   `pk_history_units(cuts = )` begin a day at midnight on the cameras' clock where the table's
