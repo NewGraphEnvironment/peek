@@ -7246,11 +7246,12 @@ tests_runner <- c(
 # Start a test run of `pkg` without waiting for it: its output goes to `out`, its process id to
 # `out.pid`, and its exit status to `out.rc` once it has ended: written to another name and
 # then moved, so `out.rc` exists only when the run is over, however it ended, and is never
-# seen half written.
+# seen half written. The run is serial whatever DESCRIPTION says (peek#151): the rows are
+# already side by side, and each would start test processes of its own.
 tests_start <- function(runner, pkg, filter, out) {
   unlink(paste0(out, c("", ".pid", ".rc", ".rc.tmp")))
   sh <- paste(
-    'NOT_CRAN=true Rscript --vanilla "$1" "$2" "$3" > "$4" 2>&1 &',
+    'NOT_CRAN=true TESTTHAT_PARALLEL=FALSE Rscript --vanilla "$1" "$2" "$3" > "$4" 2>&1 &',
     'echo $! > "$4.pid"; wait $!; echo $? > "$4.rc.tmp"; mv "$4.rc.tmp" "$4.rc"'
   )
   system2("sh", c("-c", shQuote(sh), "sh", shQuote(runner), shQuote(pkg), shQuote(if (is.null(filter)) "" else filter),

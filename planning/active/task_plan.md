@@ -77,7 +77,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
 - [x] A comparison by script of the parsed code, old files against new (review 7): the deparsed
   `test_that()` calls and top-level `for` loops as a multiset, the runners' bodies and the
   `standard` and `hard` vectors, with `run_design` mapped to `run_<model>`; nothing differs
-- [ ] `data-raw/bayesian_alignment_check.R` and the rows of `research/bayesian_alignment.md` and
+- [x] `data-raw/bayesian_alignment_check.R` and the rows of `research/bayesian_alignment.md` and
   `research/bayesian_alignment_multiscale.md` that cite a moved line (`recovery_live` twice,
   `recovery_false_alarm`, `hard_case_measured`, by the check's anchors): the check reads PASS. Run it again after the commit, so its log in
   `data-raw/logs/bayesian_alignment/` names a clean commit, and commit the log
@@ -96,7 +96,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
 - [ ] `DESCRIPTION`: `Config/testthat/parallel: true` and `Config/testthat/start-first` naming the
   longest files first, in the order measured. Its globs are anchored, so each `-hard` file is
   named itself (review 10)
-- [ ] `data-raw/recovery_mutate.R`: each row's run sets `TESTTHAT_PARALLEL=FALSE`, so rows side by
+- [x] `data-raw/recovery_mutate.R`: each row's run sets `TESTTHAT_PARALLEL=FALSE`, so rows side by
   side start no workers of their own; shown by hand: with the line, a two-file row's run starts no
   test process, and without it, it does
 - [ ] The whole suite in parallel, both ways (review 9): `devtools::test()` (from source), with

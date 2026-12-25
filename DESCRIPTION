@@ -43,3 +43,4 @@ Remotes:
     NewGraphEnvironment/knowledge
 Config/DOI: 10.5281/zenodo.24726219
 Config/testthat/edition: 3
+Config/testthat/parallel: true
