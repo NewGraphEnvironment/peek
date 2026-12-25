@@ -76,8 +76,9 @@
 #' last. The pictures of a deployment a `drop` fix removes are not listed.
 #'
 #' To put a picture back, correct what dropped it with a fix (its deployment's dates, or a clock
-#' that reset: see "Fixes") and read the bundle again. A row added to the table by hand must meet [pk_records_check()], which
-#' refuses a time outside its unit's `start` and `end` and two rows of one taxon at one second.
+#' that reset: see "Fixes") and read the bundle again. A row added to the table by hand must meet
+#' [pk_records_check()], which refuses a time outside its unit's `start` and `end` and two rows of
+#' one taxon at one second.
 #'
 #' @section Identifications no person made:
 #' Wildlife Insights' model names what it sees in a picture, and a person may then confirm or

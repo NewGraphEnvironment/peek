@@ -139,17 +139,17 @@ Answered by the owner at the plan gate, 2026-12-25 (the issue's "Answered at the
 
 ## Phase 3: The article, the research file and NEWS
 
-- [ ] `vignettes/wildlife-insights.Rmd`: under "What does the reader decide?", the dropped rows of the
+- [x] `vignettes/wildlife-insights.Rmd`: under "What does the reader decide?", the dropped rows of the
       example, printed; a short section on a camera whose clock reset, on a copy of the example
       bundle in a temporary directory with one deployment's times set back, read before and after
       the fix; each number held by a `stopifnot()`, and each new one shown red by hand. The shipped
       bundle does not change
-- [ ] `research/records.md`: "Not corrected: a camera whose own clock was wrong" becomes what a fix
+- [x] `research/records.md`: "Not corrected: a camera whose own clock was wrong" becomes what a fix
       does; the dropped table in one sentence; the header's verified dates. No net length: the
       research check's word count (the conventions repo's `research_check.sh`, not `wc`) is no higher
       than on the `main` it is merged with
-- [ ] `NEWS.md`: two bullets under the development heading, no version changed
-- [ ] `pkgdown::check_pkgdown()`; render the article from an install of the branch in a scratch
+- [x] `NEWS.md`: two bullets under the development heading, no version changed
+- [x] `pkgdown::check_pkgdown()`; render the article from an install of the branch in a scratch
       library
 
 ## Phase 4: Proof

@@ -115,8 +115,9 @@ deployment's offset is not known. The rows follow the deployments, then time, wi
 last. The pictures of a deployment a \code{drop} fix removes are not listed.
 
 To put a picture back, correct what dropped it with a fix (its deployment's dates, or a clock
-that reset: see "Fixes") and read the bundle again. A row added to the table by hand must meet \code{\link[=pk_records_check]{pk_records_check()}}, which
-refuses a time outside its unit's \code{start} and \code{end} and two rows of one taxon at one second.
+that reset: see "Fixes") and read the bundle again. A row added to the table by hand must meet
+\code{\link[=pk_records_check]{pk_records_check()}}, which refuses a time outside its unit's \code{start} and \code{end} and two rows of
+one taxon at one second.
 }
 
 \section{Identifications no person made}{

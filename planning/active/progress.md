@@ -100,3 +100,11 @@ mandate; the merge stays with me.
 - Completed: the `timestamp` fix with its optional window, its refusals, the check
   `read_fixes_timestamp`, nine tests (red first) and the help
 - Next: Phase 3, the article, `research/records.md` and NEWS
+
+## Phase 3, 2026-12-25
+
+- Completed: the article's dropped rows and its section on a clock that reset, rendered from an
+  install of the branch in a scratch library; six defects planted in copies of it, each stopped by
+  a new `stopifnot()`. `research/records.md` 3,262 words by the research check, 3,270 on `main`.
+  Two NEWS bullets. `pkgdown::check_pkgdown()` clean
+- Next: Phase 4, the two real surveys, the mutation rows and the full checks
