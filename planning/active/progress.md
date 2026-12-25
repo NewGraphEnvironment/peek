@@ -87,3 +87,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-25
+
+- Resumed: nothing had moved on `main`, and pull request #157 was still open, so nothing was merged.
+  Both open decisions were answered on the issue (1: a, 2: a). Batch 20's members re-check: both free
+- Completed: `attr(x, "dropped")`, its tests (nine, red first) and its help
+- Next: Phase 2, the fix that shifts picture times

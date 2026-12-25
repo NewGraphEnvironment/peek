@@ -1019,3 +1019,151 @@ test_that("a bundle with no images reads with an offset, its deployments moved",
   expect_identical(wi_check(x, "time_offset_longitude")$n, 2)
   expect_match(wi_check(x, "time_offset_longitude")$value, "d2, d4")
 })
+
+## What the read drops (peek#126) -----------------------------------------------------------
+
+# The dropped rows of the bundle in helper-wi.R, written by hand: the person half an hour before
+# d1's start, the puma after d2's end (a date written at midnight, so its last second), d4's
+# picture with no time, and the puma of a deployment the bundle lacks.
+dropped_want <- function() {
+  data.frame(
+    deployment_id = c("d1", "d2", "d4", "dx"), image_id = c("i7", "i9", "i13", "i12"),
+    filename = NA_character_, time = utc(c("2020-01-01 07:30:00", "2020-01-25 15:00:00", NA, "2020-01-05 10:00:00")),
+    taxon = c("Homo sapiens", "Puma concolor", "Puma concolor", "Puma concolor"), count = c(1, 1, 1, 1),
+    utc_offset = NA_real_, reason = c("outside", "outside", "no_timestamp", "orphan"),
+    side = c("before", "after", NA, NA), gap_days = c(1800 / 86400, 399601 / 86400, NA, NA),
+    stringsAsFactors = FALSE
+  )
+}
+
+# Each count of what was dropped is its rows in the table: a table first, so a count of 0 does
+# not pass on a read that returns none.
+expect_dropped_counted <- function(x) {
+  d <- attr(x, "dropped")
+  expect_s3_class(d, "data.frame")
+  expect_identical(names(d), names(dropped_want()))
+  reasons <- c("orphan", "no_timestamp", "no_name", "outside", "model_only")
+  expect_true(all(d$reason %in% reasons))
+  for (r in reasons) expect_identical(as.numeric(sum(d$reason == r)), wi_check(x, paste0("rec_", r))$n, info = r)
+}
+
+test_that("what the read dropped comes back beside the checks, each row with its reason", {
+  x <- read_wi(function(x) {
+    x$images$filename[8] <- "person.JPG"
+    x
+  })
+  want <- dropped_want()
+  want$filename[1] <- "person.JPG"
+  expect_identical(attr(x, "dropped"), want)
+  expect_dropped_counted(x)
+})
+
+test_that("a dropped row that names nothing, or that only the model named, says so", {
+  x <- read_wi(function(x) {
+    x$images[3:4, c("class", "genus", "species", "common_name", "wi_taxon_id")] <- NA
+    x
+  })
+  d <- attr(x, "dropped")
+  expect_identical(d$image_id[d$reason == "no_name"], c("i3", "i3"))
+  expect_identical(d$taxon[d$reason == "no_name"], c(NA_character_, NA_character_))
+  expect_dropped_counted(x)
+  # the model's rows, only when they are dropped: d1's tapir and deer, and d3's jaguar
+  edit <- function(x) {
+    x$images$identified_by[x$images$image_id %in% c("i2", "i3", "i11")] <- "Computer vision"
+    x
+  }
+  y <- read_wi(edit, model_only = "drop")
+  d <- attr(y, "dropped")
+  m <- d[d$reason == "model_only", ]
+  expect_identical(m$image_id, c("i2", "i3", "i3", "i11"))
+  expect_identical(m$taxon, c("Tapirus bairdii", "Odocoileus virginianus", "Odocoileus virginianus", "Panthera onca"))
+  # each row's own count, before the rows of one second are merged
+  expect_identical(m$count, c(2, 1, 1, 1))
+  expect_true(all(is.na(m$side) & is.na(m$gap_days)))
+  expect_dropped_counted(y)
+  kept <- read_wi(edit)
+  expect_identical(attr(kept, "dropped"), dropped_want())
+  expect_dropped_counted(kept)
+})
+
+test_that("a blank picture of a deployment the bundle lacks is listed, under its label", {
+  x <- read_wi(function(x) {
+    x$images$deployment_id[11] <- "dy"
+    x
+  })
+  d <- attr(x, "dropped")
+  expect_identical(d$taxon[d$reason == "orphan"], c("Blank", "Puma concolor"))
+  expect_dropped_counted(x)
+})
+
+test_that("the example bundle's dropped rows are its counts", {
+  d <- system.file("extdata", "wi_example", package = "peek")
+  expect_dropped_counted(pk_records_wi(d, survey = "example"))
+  expect_dropped_counted(pk_records_wi(d, survey = "example", model_only = "drop", utc_offset = -6))
+})
+
+test_that("a dropped row's time is moved to UTC as the table's is, and its gap is not", {
+  x <- read_wi(utc_offset = c(d1 = -6, d2 = 2, d3 = 0, d4 = 1))
+  want <- dropped_want()
+  want$time[1:2] <- utc(c("2020-01-01 13:30:00", "2020-01-25 13:00:00"))
+  # the orphan has no deployment, so no offset: its time is as the camera wrote it
+  want$utc_offset <- c(-6, 2, 1, NA)
+  expect_identical(attr(x, "dropped"), want)
+})
+
+test_that("a row dropped for two reasons is listed once, under the first", {
+  x <- read_wi(function(x) {
+    none <- c("class", "genus", "species", "common_name", "wi_taxon_id")
+    # the person before d1's start names nothing; the puma after d2's end is the model's; d4's
+    # picture with no time names nothing; and the orphan has no time and names nothing
+    x$images[c(8, 13, 14), none] <- NA
+    x$images$identified_by[10] <- "Computer vision"
+    x$images$timestamp[13] <- NA
+    x
+  }, model_only = "drop")
+  d <- attr(x, "dropped")
+  expect_identical(d$image_id, c("i7", "i9", "i13", "i12"))
+  expect_identical(d$reason, c("no_name", "outside", "no_timestamp", "orphan"))
+  expect_dropped_counted(x)
+})
+
+test_that("dropped rows are in the deployments' order, then by time, and are not merged", {
+  x <- read_wi(function(x) {
+    i <- x$images
+    late <- i[c(10, 10, 10), ]
+    # two images of one second after d2's end, and one a day before them, written after them
+    late$image_id <- c("z1", "z2", "z3")
+    late$timestamp <- c("2020-01-24 10:00:00", "2020-01-24 10:00:00", "2020-01-23 10:00:00")
+    untimed <- i[10, ]
+    untimed$image_id <- "z4"
+    untimed$timestamp <- NA
+    # two orphans, the later time first, ahead of every other row
+    lone <- i[c(13, 13), ]
+    lone$image_id <- c("o1", "o2")
+    lone$timestamp <- c("2020-03-01 10:00:00", "2020-02-01 10:00:00")
+    x$images <- rbind(lone, untimed, late, i)
+    x
+  })
+  d <- attr(x, "dropped")
+  expect_identical(d$image_id, c("i7", "z3", "z1", "z2", "i9", "z4", "i13", "o1", "o2", "i12"))
+  expect_dropped_counted(x)
+})
+
+test_that("a read that drops nothing returns the table with its columns and no rows", {
+  want <- dropped_want()[0, ]
+  x <- read_wi(function(x) {
+    x$images <- x$images[-c(8, 10, 13, 14), ]
+    x
+  })
+  expect_identical(attr(x, "dropped"), want)
+  none <- read_wi(function(x) {
+    x$images <- x$images[0, ]
+    x
+  }, utc_offset = -6)
+  expect_identical(attr(none, "dropped"), want)
+})
+
+test_that("the pictures of a deployment a fix drops leave with it, and are not listed", {
+  x <- read_wi(fixes = wi_fixes(c("d2", "drop", "", "", "uploaded twice")))
+  expect_identical(attr(x, "dropped")$deployment_id, c("d1", "d4", "dx"))
+})

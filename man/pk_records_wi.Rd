@@ -29,7 +29,7 @@ cameras' clocks and marks them \code{NA}. See "The cameras' clock".}
 }
 \value{
 A detection-record table (see \code{\link[=pk_records_check]{pk_records_check()}}, which it passes), with a column
-\code{utc_offset} after the table's own, and the attributes \code{checks} and \code{deployments}
+\code{utc_offset} after the table's own, and the attributes \code{checks}, \code{deployments} and \code{dropped}
 described above.
 }
 \description{
@@ -98,6 +98,25 @@ A detection that cannot be placed in a deployment is dropped, and the checks cou
 image whose deployment is not in \code{deployments.csv}, one with no timestamp, one not blank
 that names no taxon and no label, and one timed before its deployment's start or after its
 end. Set-up shots taken before a camera's recorded start are most of the last.
+
+\code{attr(x, "dropped")} lists them, one row per row of \code{images.csv}, before the rows of one second
+become one, with no rows where nothing was dropped: \code{deployment_id}, \code{image_id}, \code{filename},
+\code{time}, \code{taxon} (as the table's), \code{count} (the row's own \code{number_of_objects}), \code{utc_offset}, and
+\itemize{
+\item \code{reason}, the name of its check after \code{rec_}: \code{orphan} (its deployment is not in
+\code{deployments.csv}; blank pictures too), \code{no_timestamp}, \code{no_name}, \code{outside}, or \code{model_only}
+where \code{model_only = "drop"} (next section). A row with two reasons is under the first of these.
+\item \code{side} and \code{gap_days}, for an \code{outside} row: \code{before} its deployment's start or \code{after} its
+end, and how many days from it.
+}
+
+\code{time} is moved to UTC as the table's is, but an \code{orphan}'s is as the camera wrote it, since its
+deployment's offset is not known. The rows follow the deployments, then time, with the orphans
+last. The pictures of a deployment a \code{drop} fix removes are not listed.
+
+To put a picture back, correct what dropped it with a fix (its deployment's dates, say) and
+read the bundle again. A row added to the table by hand must meet \code{\link[=pk_records_check]{pk_records_check()}}, which
+refuses a time outside its unit's \code{start} and \code{end} and two rows of one taxon at one second.
 }
 
 \section{Identifications no person made}{
@@ -153,8 +172,8 @@ was given, and \code{utc_offset}, for covariates and for grouping visits: \code{
 makes a place in one round a unit, by the event name joined to the records by \code{visit}. A
 fuzzed deployment's coordinates are not where it was.
 
-Both attributes are read from the result as it comes back: taking columns from the table,
-or running \code{\link[=pk_records_check]{pk_records_check()}} on it, drops them.
+These two attributes and \code{dropped} (above) are read from the result as it comes back: taking
+columns from the table, or running \code{\link[=pk_records_check]{pk_records_check()}} on it, drops them.
 }
 
 \section{Fixes}{
@@ -177,6 +196,9 @@ head(x)
 # what the bundle holds that is worth reading before a fit
 checks <- attr(x, "checks")
 checks[checks$verdict == "found", c("id", "value")]
+
+# the pictures the read dropped, and why
+attr(x, "dropped")[c("deployment_id", "time", "taxon", "reason", "side", "gap_days")]
 
 # only what a person identified, or may have
 reviewed <- pk_records_wi(dir, survey = "example", model_only = "drop")

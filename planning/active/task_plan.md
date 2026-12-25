@@ -11,9 +11,8 @@ made-up bundles, one help page, one article, one run of the reader's mutation ro
 
 ## Decided at the gate
 
-No plan gate in this pane: parked for the coordinator's plan gate. The mechanism below was decided
-while planning (2026-12-25 UTC); the two forks the issue names for the gate are under
-`## Open decisions`.
+The mechanism below was decided while planning (2026-12-25 UTC); the two forks the issue names for
+the gate were answered by the owner there (15 and 16).
 
 What the read drops (#126):
 
@@ -43,7 +42,7 @@ What the read drops (#126):
    refuses two rows of one taxon at one second, which the dropped rows, taken before the merge, can
    hold (review 3).
 
-The shift (#153), as the recommended answer to open decision 2 has it:
+The shift (#153), as decision 16 has it:
 
 8. **A new field, `timestamp`.** `from` is the time a named picture carries in the bundle, `to`
    the true time of that picture on the same clock, and the difference moves every picture in the
@@ -76,31 +75,19 @@ The shift (#153), as the recommended answer to open decision 2 has it:
     (review 7).
 14. A `timestamp` fix on a deployment another fix drops is refused.
 
-If the owner answers (b) (review 1):
+Answered by the owner at the plan gate, 2026-12-25 (the issue's "Answered at the plan gate"):
 
-- **1(b):** no `orphan` rows and no such reason; the made-up bundle's four rows are three, and
-  `rec_orphan` is left out of the test that holds each count to its rows.
-- **2(b):** `from` is empty and `to` is the time to add, `[-]D HH:MM:SS`. The refusal of a `from`
-  that is no picture's time becomes a refusal of a window that holds no picture. Decisions 9 to 14
-  stand.
-
-## Open decisions
-
-1. **Should the dropped table also list pictures whose deployment the download lacks?** The checks count these today, blank pictures included, and #126's own list of reasons leaves them out. Neither of the two surveys measured has any. Either answer can be changed later: nobody's files depend on it.
-   - (a) Recommended: list them, blank ones too, with the reason `orphan`. Every count of dropped pictures then has its rows, and you can see which deployment is missing from a download. Nothing in the records or the counts changes.
-   - (b) leave them out. The table holds only pictures of a known deployment, and a missing deployment shows as a count with no list behind it. Nothing in the records or the counts changes.
-   If not answered: the build lists them, as (a).
-2. **How should a clock correction be written in the fixes file: the true time of one picture, or days and hours to add?** This is the format people will keep in their own fixes files, so changing it later breaks those files. Either way the row's field is `timestamp`, and two optional columns, `window_from` and `window_to`, say which pictures to move (leave them out to move all of that camera's); those names are as hard to change later, so say if you want others.
-   - (a) Recommended: the true time of one picture. You give the time the camera wrote on a picture and the time it was really taken, and the rest move by the same amount. Nobody counts days across leap years, and the read stops if that camera has no picture with that time. The download itself is never edited.
-   - (b) days and hours to add, such as `1461 02:30:00`. It is shorter when the shift is already known, but you work out the difference yourself, and nothing in the fix shows that it was written for this download. The download itself is never edited.
-   If not answered: the build takes the true time of one picture, as (a).
+15. **The dropped table lists pictures whose deployment the download lacks** (answer 1: a), blank ones
+    too, with the reason `orphan`.
+16. **A clock correction is written as the true time of one picture** (answer 2: a), in the field
+    `timestamp`, with the optional columns `window_from` and `window_to`.
 
 ## Phase 1: Keep what the read drops (#126)
 
-- [ ] Before building: the backlog's members re-check for batch 20, as /planning-init step 4 gives it
-- [ ] If pull request #157 (move 13) has merged, merge `main` first: it edits this reader's help,
+- [x] Before building: the backlog's members re-check for batch 20, as /planning-init step 4 gives it
+- [x] If pull request #157 (move 13) has merged, merge `main` first: it edits this reader's help,
       `R/records-wi.R`, the article, `research/records.md`, `data-raw/recovery_mutate.R` and NEWS
-- [ ] Tests first, red, in `tests/testthat/test-pk_records_wi.R` (answers written by hand):
+- [x] Tests first, red, in `tests/testthat/test-pk_records_wi.R` (answers written by hand):
       the made-up bundle's four dropped rows in full (the person before d1's start: `before`, half
       an hour; the puma after d2's end: `after`; the orphan; the picture with no time); a row
       that names nothing; the model's rows under `model_only = "drop"` and none under `"keep"`;
@@ -109,14 +96,14 @@ If the owner answers (b) (review 1):
       bundle; an offset moving `time` and not `gap_days`, the orphan's left as written; a row that
       meets two reasons under the first; a deployment's two images of one second as two rows;
       nothing dropped, and no images at all, as a typed table of no rows
-- [ ] `R/pk_records_wi.R`: name the taxon before the first drop, keep each step's dropped rows with
+- [x] `R/pk_records_wi.R`: name the taxon before the first drop, keep each step's dropped rows with
       the reason, build the attribute beside `checks` and `deployments`. Rows in the order of
       `deployments.csv`, as the table's are, then by time, missing last, then in the bundle's order;
       orphans after them all, in the bundle's order and not by time (review 9). Name the taxon on the
       local `img`, as `as.character(ifelse(...))`: with no images `ifelse()` returns a logical. Leave the source lines the mutation rows name as
       they are where possible (`wi-outside-kept`, `wi-no-name-kept`, `wi-orphan-blank`, `wi-model-*`)
-- [ ] `wi_plain()` in `tests/testthat/helper-wi.R` sets the new attribute aside
-- [ ] Help: the section "What is dropped, and counted", the paragraph that says both attributes are
+- [x] `wi_plain()` in `tests/testthat/helper-wi.R` sets the new attribute aside
+- [x] Help: the section "What is dropped, and counted", the paragraph that says both attributes are
       lost when columns are taken (now three), `@return`, one example; `devtools::document()`
 
 ## Phase 2: A fix that shifts picture times (#153)
