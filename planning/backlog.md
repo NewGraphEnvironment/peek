@@ -155,6 +155,34 @@ flagged `research/recovery.md` (24,071 words, #65), `research/lessons.md` (7,211
 `research/dependencies.md` (3,080 on `main`, which pull request #136 revises): no new issue · no
 closure proposed · #151, filed while this pass waited, is left for the next · this pass is #149.
 
+**Verified:** 2026-12-24 against 34 open issues, moves 13 and 14 open · **Produced by:** a read
+of the two open issue bodies this file placed nowhere, #151 and #153 (neither had a comment), and
+of every placed issue changed since the last pass · probed against `origin/main` `3835abb`, and
+again at the go, the same day, at `2febeef`: pull request #128 had merged (peek 0.6.0), closing
+#121, and no issue had been filed since the report · what changed under `R/`, `tests/`,
+`vignettes/` and `data-raw/` since the last pass's `3fe2ba2` is that pull request's, in
+`pk_records_wi()` and `pk_history_times()`, their tests, the mutation table and the Wildlife
+Insights article, so the other placed issues' premises stand · #153's premise holds after it:
+`wi_fix_fields` (`R/records-wi.R`) has no field for a picture's time, and the first-user repo has
+an open issue that waits on the release that carries it · #153 and #126 edit the same reader, help
+page, checks, article and tests, and #126's table of what was dropped shows which deployments need
+#153's shift, so #126 leaves the singles and the two are batch 20, in move 16 · #151's premise
+holds: the check step took 38 to 67 minutes on the last thirteen runs that passed (2026-12-19 to
+2026-12-24), no file under `tests/` or in `DESCRIPTION` turns on testthat's parallel running, and
+testthat 3.3.2 runs two workers unless it is told otherwise; it is batch 21, a move of its own with
+#151 as its umbrella, since it shares no run or decision with another open issue and every pull
+request waits on it; moves 13, 14 and 16 edit the mutation table too, #56, #80, #83 and #145 the alignment
+check or the files it reads, and #65 and #99 `research/recovery.md`, so whichever merges second
+brings `main` in · moves 16 and 17 can start; move 13 is claimed and being built on its own branch,
+whose plan also edits `R/records-wi.R` and the help in `R/pk_records_wi.R`, and builds nothing
+of #126, #151 or #153, and move 14 waits on move 13 · pull request #136 is open, has `main` merged
+in, its checks passed, and does not conflict with it · unmarked 1.5.2 is still CRAN's latest (#51) ·
+`research_check.sh` flagged `research/recovery.md` (24,071 words, #65), `research/lessons.md`
+(7,435, #132), `research/bayesian_alignment.md` (4,838), `research/bayesian_alignment_removal.md`
+(3,221), `research/dependencies.md` (3,080 on `main`, which pull request #136 revises) and, for the
+first time, `research/records.md` (3,270), left for the next pass; moves 13 and 16 both edit it and
+neither is to add to its length · no new issue · no closure proposed · this pass is #154.
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -191,6 +219,8 @@ moves, and #9 points here.
 | - [ ] 13 | #130 | 17: a history's calendar (3 issues) | open: PR #128 merged | A | 12, 15 | opus |
 | - [ ] 14 | #131 | 18: the species by units matrix (1 issue) | open | A | 13 | opus |
 | - [x] 15 | #140 | 19: Latin-1 names in the history steps (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/144 | A | 12 | sonnet |
+| - [ ] 16 | #155 | 20: what the Wildlife Insights reader drops and corrects (2 issues) | open: PR #128 merged | B | — | opus |
+| - [ ] 17 | #151 | 21: the slow recovery tests, side by side (1 issue) | open | C | — | sonnet |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
 release.
@@ -218,6 +248,8 @@ release.
 | 17 | #130 | a history's calendar: #123, #125, #122 | 3 | #123's columns and where a row's periods begin; #125's steps, mixed offsets and an `NA` offset; #122's zero-day visit, days or a share, and a visit `min_share` leaves out; each measured on the example bundle and #79's two surveys before it is chosen | — | one calendar in `pk_history_build()` decides all three: where a period begins, on whose midnight, and the columns the days-out matrix keeps; #79's script measures them, once per survey |
 | 18 | #131 | the species by units matrix: #59 | 1 | its columns (sites, visits or periods), unknown cells and taxa (its name and shape settled 2026-12-01) | — | it reads move 13's answer on what a column is, and both write `R/records-columns.R` and `research/records.md` |
 | 19 | #140 | Latin-1 names in the history steps: #135 | 1 | which spelling a unit's name carries where one name comes in two, in what `pk_history_units()` returns and in a check's message | — | one unit key shared by every step after the read, and the steps' own text keys, fixed with one test-and-mutation chain; after move 12 (merged), which ranked the sorts' keys and the events group's, and before move 13, which edits three of the steps |
+| 20 | #155 | what the Wildlife Insights reader drops and corrects: #126, #153 | 2 | whether #126 keeps the pictures of a deployment the bundle lacks; how #153's shift is written | — | one reader, one set of made-up bundles, one help page and one article section, and one run of the reader's mutation rows; #126's table shows which deployments need a shift |
+| 21 | #151 | the slow recovery tests, side by side: #151 | 1 | — | likely | every pull request waits on the check step, 38 to 67 minutes on the last thirteen runs that passed, so it pays back on each move after it |
 
 ### 1. The mutation table side by side
 
@@ -416,10 +448,10 @@ a row's periods begin, on whose midnight, and which columns the days-out matrix 
 bundle and #79's two camera surveys before it is chosen: #79's script, extended to take the
 offset and to run without a fixes file, run once per survey; the two surveys are the first
 user's bundles, outside the repository, so the move runs where they are. #125 also changes what
-the reader's help and the Wildlife Insights article say of UTC days, as #128 leaves them. Waits on
-pull request #128 (#121), which gives the reader `utc_offset`. The new function's file is listed
+the reader's help and the Wildlife Insights article say of UTC days, as #128 leaves them. Pull
+request #128 (#121), merged 2026-12-24, gave the reader `utc_offset`. The new function's file is listed
 in `records_steps`, outside every model's digest; the file name is the gate's.
-`research/records.md` is near the research check's 3,000 words after #128. Its plan may split
+`research/records.md` is over the research check's 3,000 words after #128 (3,270). Its plan may split
 #122, or #125, into a pull request of its own. Its new step keys names the way batch 19
 settles (move 15 goes first).
 
@@ -468,6 +500,54 @@ check's message (the first, as `unique()` keeps it, unless the owner says otherw
 12 (merged in pull request #138), and before move 13, which edits some of the same steps. Pull request #128, open, edits `R/pk_history_times.R`, its test,
 `data-raw/recovery_mutate.R` and `NEWS.md`: merge `main` in first wherever it has merged.
 
+### 20. What the Wildlife Insights reader drops and corrects
+
+- [ ] Carried by move 16, #155
+
+**Touches:** `R/pk_records_wi.R`, `R/records-wi.R`, `R/records-wi-checks.R`, `man/pk_records_wi.Rd`, `tests/testthat/test-pk_records_wi.R`, `tests/testthat/helper-wi.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `research/records.md`, `vignettes/wildlife-insights.Rmd`, `NEWS.md`
+
+#126 keeps the detections `pk_records_wi()` drops, with the reason, beside its checks. #153 adds a
+fix that moves the picture times of one deployment by a constant, for a camera whose clock went
+back to a factory date. They share one reader and its made-up bundles, and #126's table shows
+which deployments need a shift and how far out their pictures are; a picture put back leaves it.
+Pull request #128 (#121), merged 2026-12-24, made the move to UTC the read's last step: a shift
+works on the camera's own clock before it, and the clock of a dropped row turns on it. The
+reader's three files are in `records_readers`, outside every model's digest, so no logged run.
+`research/records.md` says a camera whose own clock was wrong is not corrected, which #153 changes;
+the research check flags that file (3,270 words), so the move adds no net length.
+Gate: whether #126 keeps the pictures of a deployment the bundle lacks, a drop the checks count
+(`rec_orphan`, blank images included) and its list of reasons leaves out; and how a shift is written in the fixes, days and hours or the true
+time of a named picture. The plan decides the rest and says so. Suggested: a dropped row's time is
+moved to UTC as the table's `time` is, so it can be put back, and a picture with no deployment has a
+`utc_offset` of `NA`; one deployment may have more than one window, though a fix may change each field
+of a deployment once now. A shift that lands outside the deployment's dates is refused, as #153's body
+has it. It edits files move 13 edits, `R/records-wi.R` and the reader's help among them, and needs
+nothing of it: whichever merges second brings `main` in. Members: #126, #153.
+
+### 21. The slow recovery tests, side by side
+
+- [ ] Carried by move 17, #151
+
+**Touches:** `tests/testthat/test-recovery-overlap.R`, `tests/testthat/test-recovery-multiscale.R`, `tests/testthat/test-recovery-occupancy.R`, a new `tests/testthat/test-recovery-overlap-hard.R`, a new `tests/testthat/test-recovery-multiscale-hard.R`, a new `tests/testthat/test-recovery-occupancy-hard.R`, `tests/testthat.R`, `DESCRIPTION`, `.github/workflows/R-CMD-check.yaml`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `data-raw/bayesian_alignment_check.R`, `data-raw/logs/bayesian_alignment/`, `research/bayesian_alignment.md`, `research/bayesian_alignment_multiscale.md`, `research/recovery.md`, `CLAUDE.md`
+
+#151: split the three slowest recovery test files so parallel workers can share them, and turn on
+testthat's parallel running for the check. No test is dropped, shortened or given another seed: the
+list of tests, by name, is the same before and after, and so is each one's result. Four things to
+plan for. The mutation table picks test files by a pattern on their names, and `recovery-overlap$`
+and `recovery-multiscale$` would miss a new file, so its rows are read again. The two alignment
+files, and the check that holds them, cite lines of the occupancy and multi-scale test files. And
+the mutation script runs several test runs side by side, each of which would start workers of its
+own once `DESCRIPTION` turns parallel running on, so the script says which it wants. testthat runs
+two workers unless told otherwise, and the shared check workflow takes no worker count, so
+`tests/testthat.R` is where one is set. Fourth, the suite already keeps nearly three cores busy with
+no parallel running: the check's log gives it 100 minutes of processor time in 36 minutes on one
+run and 175 in 64 on another. The runner installs a threaded OpenBLAS, the likely cause, not tested.
+So a worker a core may gain little unless each worker's threads are held to one, and the plan
+measures that before it chooses a worker count. The gain is measured on the check's own runner,
+more than one run before and after, since the check step has taken 38 to 67 minutes, and is written
+in the pull request; the workflow's comment on its time limit is then read again. No file under `R/`
+changes, so no logged run. Members: #151.
+
 ## Singles
 
 - #27: the eDNA readers; its gate answered 2026-11-27 (one reader per shape, the pike levels as recorded, `pk_history_build()` indexing by position); after move 13, since its position indexing changes `pk_history_build()`, which moves 12 and 13 edit.
@@ -487,9 +567,7 @@ check's message (the first, as `unique()` keeps it, unless the owner says otherw
 - #99: the sentence, in the removal article and `research/recovery.md`, that abundance's interval cannot be narrower than a fish: true of the designs measured and false at many passes. Prose only, with no logged run, and first among the singles, since the article is public.
 - #107: build the weak-penalty sensitivity check as a diagnostics row, split from move 5 (#70); whether to build it, and what it says on low-detection data, are its gate's (model: fable).
 - #97: whether removal takes sites with different numbers of passes; waits on the owner's answer in its body. If yes it is a plan of its own, beside #38 and the first-user repo's issue 6.
-- #121: the cameras' offset from UTC in `pk_records_wi()`, and `pk_history_times()` stopping without it; built, in pull request #128, open. Move 13 waits on it.
-- #126: keep the detections `pk_records_wi()` drops, with the reason, beside its checks; after pull request #128, which edits the same reader, and its own pull request. Its gate is two questions its body leaves open: whether a dropped row's time is moved to UTC as the table's `time` is, since #128 makes that move after the drops, and what an image has whose deployment the bundle lacks, with no deployment to take an offset from; and whether those images, a drop the checks count (`rec_orphan`, blank images included) and its list of reasons leaves out, are kept too (model: opus).
-- #132: consolidate `research/lessons.md`, which every branch writes at its archive; after the open pull requests that add to it (#128, #136), and with any lesson a merged branch adds since merged in (model: sonnet).
+- #132: consolidate `research/lessons.md`, which every branch writes at its archive; after the open pull request that adds to it (#136), and with any lesson a merged branch adds since merged in (model: sonnet).
 - #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; after pull request #136, which edits the same three files and rewrites the paragraph around its claim in `research/dependencies.md`, so each is read again on `main` first (model: sonnet).
 - #139: a survey that visits the same place in several years, fitted with covariates; its gate is the owner's: a random intercept through `unmarked::occu()`, which peek already wraps, one through another package, a helper that hands the history to spOccupancy, or the limit documented and refused. A term or a coded refusal in `pk_fit_occupancy()` costs at least occupancy's logged run, and a term also a recovery design of its own, and every model's run if a step the models share must change for it, which was not measured; a change to the refusal of `|` in `R/utils.R` costs every model's; a helper in a file of its own listed in `records_steps` (`R/records-columns.R`), or help text alone, costs none. If it is built in the fit, plan it beside #107 and #38 where those are also a yes, since each edits the same fit; a helper comes after move 13, which settles what a history's column is (model: fable then opus).
 - #145: which sites `fitted$psi` holds, where a site with no visit was left out; `states$site$site` already gives each one's row of `y`, so the smallest remedy is help text in `pk_fit_occupancy()` and `pk_fit_multiscale()` that says `fitted` follows that order. That costs no logged run, but it moves lines that the two alignment files cite, so those citations are updated and the alignment check is run. Its gate is whether that is enough: the rows beside `fitted`, a warning that names them, or a value for every site passed in (`NA` where left out) is a code change, and costs the logged run of each model changed (multi-scale already returns the rows, in `fit$data$rows`); if one is chosen, plan it beside #81, #107, #139 and #38 where those are also a yes. #83 edits rows of the same two alignment files. It waits on nothing (model: sonnet).
@@ -505,3 +583,5 @@ Closed since the report of 2026-12-17, by move 12's pull request https://github.
 Closed since the report of 2026-12-18, by move 15's pull request https://github.com/NewGraphEnvironment/peek/pull/144: #135 (Latin-1 names in the history steps) and its umbrella #140.
 
 Closed since the report of 2026-12-22, by its own pull request https://github.com/NewGraphEnvironment/peek/pull/150: #148 (an argument of `pk_records_wi()` that leaves out the detections only Wildlife Insights' model identified).
+
+Closed since the report of 2026-12-24, by its own pull request https://github.com/NewGraphEnvironment/peek/pull/128: #121 (the cameras' offset from UTC in `pk_records_wi()`, and `pk_history_times()` stopping without it).

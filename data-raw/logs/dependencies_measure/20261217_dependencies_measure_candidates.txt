@@ -1,0 +1,149 @@
+dependencies_measure: 52 candidates, as of 2026-12-17, commits since 2025-12-17
+GitHub core requests remaining at start: 3989
+[1/52] camtraptor
+[2/52] camtrapdp
+[3/52] R2camtrapdp
+[4/52] frictionless
+[5/52] camtrapR
+[6/52] wildrtrax
+[7/52] rgbif
+[8/52] naturecounts
+[9/52] bisonpictools
+[10/52] own:reading
+[11/52] unmarked
+[12/52] ubms
+[13/52] spOccupancy
+[14/52] flocker
+[15/52] occumb
+[16/52] eDNAoccupancy
+[17/52] msocc
+[18/52] nimbleEcology
+[19/52] detect
+[20/52] Hmsc
+[21/52] FSA
+[22/52] overlap
+  no GitHub repo named by the candidate list or by CRAN
+[23/52] activity
+[24/52] iNEXT
+[25/52] iNEXT.3D
+[26/52] vegan
+[27/52] lme4
+[28/52] MuMIn
+  no GitHub repo named by the candidate list or by CRAN
+[29/52] embr
+[30/52] jmbr
+[31/52] smbr
+[32/52] smbr2
+[33/52] tmbr
+[34/52] mcmcr
+[35/52] mcmcderive
+[36/52] universals
+[37/52] term
+[38/52] nlist
+[39/52] extras
+[40/52] newdata
+[41/52] rescale
+[42/52] own:fitting
+[43/52] ssdsims
+[44/52] own:simulation
+[45/52] chk
+[46/52] checkmate
+[47/52] rlang
+[48/52] own:argument checks
+[49/52] crate
+[50/52] bag
+[51/52] flick
+[52/52] knowledge
+repo measured is behind CRAN, so it is not where releases come from: camtrapR
+wrote research/dependencies.csv: 52 rows, 59 columns, 30 on CRAN, 46 with a GitHub repo read
+sweep commits (a person's commit whose message is in >= 3 of the owner's candidate repos within 3 days), by the day each landed:
+  NewGraphEnvironment 2026-09-02: in 2 of them that day
+  NewGraphEnvironment 2026-09-03: in 2 of them that day
+  NewGraphEnvironment 2026-09-04: in 1 of them that day
+  NewGraphEnvironment 2026-09-05: in 1 of them that day
+  NewGraphEnvironment 2026-10-15: in 1 of them that day
+  NewGraphEnvironment 2026-10-16: in 1 of them that day
+  NewGraphEnvironment 2026-10-17: in 3 of them that day
+  NewGraphEnvironment 2026-10-18: in 3 of them that day
+  NewGraphEnvironment 2026-10-19: in 1 of them that day
+  NewGraphEnvironment 2026-10-20: in 1 of them that day
+  NewGraphEnvironment 2026-10-21: in 3 of them that day
+  NewGraphEnvironment 2026-10-27: in 3 of them that day
+  NewGraphEnvironment 2026-10-28: in 1 of them that day
+  NewGraphEnvironment 2026-10-29: in 1 of them that day
+  NewGraphEnvironment 2026-10-30: in 1 of them that day
+  NewGraphEnvironment 2026-10-31: in 3 of them that day
+  NewGraphEnvironment 2026-11-01: in 2 of them that day
+  NewGraphEnvironment 2026-11-02: in 3 of them that day
+  NewGraphEnvironment 2026-11-03: in 1 of them that day
+  NewGraphEnvironment 2026-11-04: in 1 of them that day
+  NewGraphEnvironment 2026-11-10: in 3 of them that day
+  NewGraphEnvironment 2026-11-12: in 1 of them that day
+  NewGraphEnvironment 2026-11-13: in 2 of them that day
+  NewGraphEnvironment 2026-11-15: in 2 of them that day
+  NewGraphEnvironment 2026-11-16: in 4 of them that day
+  NewGraphEnvironment 2026-11-17: in 4 of them that day
+  NewGraphEnvironment 2026-11-18: in 4 of them that day
+  NewGraphEnvironment 2026-11-19: in 3 of them that day
+  NewGraphEnvironment 2026-11-20: in 2 of them that day
+  NewGraphEnvironment 2026-11-21: in 2 of them that day
+  NewGraphEnvironment 2026-11-23: in 2 of them that day
+  NewGraphEnvironment 2026-11-24: in 4 of them that day
+  NewGraphEnvironment 2026-11-25: in 1 of them that day
+  NewGraphEnvironment 2026-11-26: in 2 of them that day
+  NewGraphEnvironment 2026-11-27: in 1 of them that day
+  NewGraphEnvironment 2026-11-28: in 2 of them that day
+  NewGraphEnvironment 2026-11-29: in 1 of them that day
+  NewGraphEnvironment 2026-12-02: in 3 of them that day
+  NewGraphEnvironment 2026-12-04: in 3 of them that day
+  NewGraphEnvironment 2026-12-11: in 3 of them that day
+  NewGraphEnvironment 2026-12-14: in 3 of them that day
+  NewGraphEnvironment 2026-12-15: in 2 of them that day
+  poissonconsulting 2026-01-20: in 3 of them that day
+  poissonconsulting 2026-03-04: in 1 of them that day
+  poissonconsulting 2026-03-06: in 2 of them that day
+  poissonconsulting 2026-03-07: in 2 of them that day
+  poissonconsulting 2026-03-09: in 3 of them that day
+  poissonconsulting 2026-03-10: in 1 of them that day
+  poissonconsulting 2026-03-11: in 2 of them that day
+  poissonconsulting 2026-03-13: in 1 of them that day
+  poissonconsulting 2026-05-03: in 2 of them that day
+  poissonconsulting 2026-05-04: in 3 of them that day
+  poissonconsulting 2026-05-05: in 5 of them that day
+  poissonconsulting 2026-05-10: in 4 of them that day
+  poissonconsulting 2026-05-13: in 5 of them that day
+  poissonconsulting 2026-05-16: in 5 of them that day
+  poissonconsulting 2026-05-23: in 5 of them that day
+  poissonconsulting 2026-05-24: in 3 of them that day
+  poissonconsulting 2026-05-25: in 1 of them that day
+  poissonconsulting 2026-05-27: in 1 of them that day
+  poissonconsulting 2026-06-01: in 1 of them that day
+  poissonconsulting 2026-06-02: in 1 of them that day
+  poissonconsulting 2026-06-03: in 1 of them that day
+  poissonconsulting 2026-06-04: in 13 of them that day
+  poissonconsulting 2026-06-05: in 9 of them that day
+  poissonconsulting 2026-06-11: in 2 of them that day
+  poissonconsulting 2026-06-12: in 1 of them that day
+  poissonconsulting 2026-06-17: in 14 of them that day
+  poissonconsulting 2026-06-18: in 4 of them that day
+  poissonconsulting 2026-06-19: in 1 of them that day
+  poissonconsulting 2026-06-22: in 1 of them that day
+  poissonconsulting 2026-06-23: in 9 of them that day
+  poissonconsulting 2026-06-25: in 2 of them that day
+  poissonconsulting 2026-07-01: in 1 of them that day
+  poissonconsulting 2026-07-02: in 2 of them that day
+  poissonconsulting 2026-07-04: in 2 of them that day
+  poissonconsulting 2026-07-09: in 3 of them that day
+  poissonconsulting 2026-07-10: in 8 of them that day
+  poissonconsulting 2026-07-14: in 14 of them that day
+  poissonconsulting 2026-07-15: in 3 of them that day
+  poissonconsulting 2026-07-16: in 1 of them that day
+  poissonconsulting 2026-08-27: in 1 of them that day
+  poissonconsulting 2026-08-30: in 2 of them that day
+  poissonconsulting 2026-10-09: in 1 of them that day
+  poissonconsulting 2026-10-12: in 13 of them that day
+  poissonconsulting 2026-11-09: in 4 of them that day
+last-push day of ecoverseR's 7 public repos that are not archived, top 5: 2026-12-17 x2; 2026-04-14 x1; 2026-07-22 x1; 2026-08-26 x1; 2026-11-30 x1
+last-push day of NewGraphEnvironment's 152 public repos that are not archived, top 5: 2026-11-10 x63; 2026-12-15 x32; 2026-12-17 x7; 2026-11-01 x3; 2023-03-06 x2
+last-push day of poissonconsulting's 113 public repos that are not archived, top 5: 2026-10-13 x26; 2026-10-19 x6; 2026-10-23 x6; 2026-06-16 x5; 2026-07-14 x4
+GitHub core requests remaining at end: 3862

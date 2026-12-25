@@ -82,6 +82,7 @@ VERDICT = {
     "crate": "use",
     "bag": "not a dependency",
     "flick": "not a dependency",
+    "knowledge": "wrap: one call from the electrofishing reader (peek#26; in Suggests)",
 }
 missing = [r["package"] for r in rows if r["package"] not in VERDICT]
 extra = [p for p in VERDICT if p not in by]
