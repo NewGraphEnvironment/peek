@@ -18,7 +18,7 @@ pk_records_wi(
 \item{survey}{The name of the dataset, written in \code{survey}. One string.}
 
 \item{fixes}{Corrections to the bundle: a data frame, the path to a CSV, or \code{NULL}, the
-default, for none. See the section above.}
+default, for none. See "Fixes".}
 
 \item{model_only}{What to do with detections only Wildlife Insights' model identified:
 \code{"keep"}, the default, or \code{"drop"}. See "Identifications no person made".}
@@ -114,8 +114,8 @@ end, and how many days from it.
 deployment's offset is not known. The rows follow the deployments, then time, with the orphans
 last. The pictures of a deployment a \code{drop} fix removes are not listed.
 
-To put a picture back, correct what dropped it with a fix (its deployment's dates, say) and
-read the bundle again. A row added to the table by hand must meet \code{\link[=pk_records_check]{pk_records_check()}}, which
+To put a picture back, correct what dropped it with a fix (its deployment's dates, or a clock
+that reset: see "Fixes") and read the bundle again. A row added to the table by hand must meet \code{\link[=pk_records_check]{pk_records_check()}}, which
 refuses a time outside its unit's \code{start} and \code{end} and two rows of one taxon at one second.
 }
 
@@ -182,10 +182,33 @@ columns from the table, or running \code{\link[=pk_records_check]{pk_records_che
 \code{deployment_id}, \code{field}, \code{from}, \code{to} and \code{reason}. \code{field} is \code{start_date}, \code{end_date},
 \code{placename}, \code{longitude}, \code{latitude} or \code{feature_type}, and the deployment's value is set to
 \code{to}, once \code{from} is checked against the bundle's own text (a place name as trimmed), so a fix
-stops rather than land on a bundle that has changed under it; or \code{drop}, which removes the
+stops rather than land on a bundle that has changed under it; \code{timestamp}, which moves the
+times of its pictures (below); or \code{drop}, which removes the
 deployment and its images (a deployment uploaded twice), with \code{from} and \code{to} empty. An
-\code{accept} row is counted and changes nothing. Other columns are ignored, so pass only the
-bundle's own rows.
+\code{accept} row is counted and changes nothing. Other columns are ignored, but for the two named
+below, so pass only the bundle's own rows.
+
+A camera whose clock reset, as one can when its batteries are changed, writes times years from
+the true ones, and its pictures are dropped as outside its deployment. A \code{timestamp} fix puts
+them back: \code{from} is the time the camera wrote on one picture, \code{to} is that picture's true time,
+and every picture of the deployment moves by the difference. Both are written
+\verb{YYYY-MM-DD HH:MM:SS}, on the camera's clock as \code{utc_offset} describes it, not in UTC. A \code{time}
+in \code{attr(x, "dropped")} is what the camera wrote where the read was given no \code{utc_offset} and no
+\code{timestamp} fix moved it; read with an offset, add \code{utc_offset} hours to it first.
+
+Where the clock reset part way through, two optional columns say which pictures move:
+\code{window_from} and \code{window_to}, the first and last times to move, as the camera wrote them, both
+included. An empty one is open, and both empty, or the columns left out, move the whole
+deployment. A deployment may have several windows, each with its own fix. Every window is
+matched on the times as written, before any is moved, so two resets to one date, whose
+pictures carry the same times, cannot be told apart and move together.
+
+The read stops where a \code{timestamp} fix names a time no picture in its window has, where two
+windows share a picture, where a window is given for another field, where the same deployment
+is dropped, and where any picture it moves, a blank one too, falls on a date outside the
+deployment's dates, as the other fixes leave them. A picture moved to a time on those dates but
+before the start or after the end is dropped as \code{outside}, as any other is. The check
+\code{read_fixes_timestamp} counts the pictures moved, and \code{read_fixes} the other changes.
 }
 
 \examples{

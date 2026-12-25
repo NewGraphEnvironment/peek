@@ -75,8 +75,8 @@
 #' deployment's offset is not known. The rows follow the deployments, then time, with the orphans
 #' last. The pictures of a deployment a `drop` fix removes are not listed.
 #'
-#' To put a picture back, correct what dropped it with a fix (its deployment's dates, say) and
-#' read the bundle again. A row added to the table by hand must meet [pk_records_check()], which
+#' To put a picture back, correct what dropped it with a fix (its deployment's dates, or a clock
+#' that reset: see "Fixes") and read the bundle again. A row added to the table by hand must meet [pk_records_check()], which
 #' refuses a time outside its unit's `start` and `end` and two rows of one taxon at one second.
 #'
 #' @section Identifications no person made:
@@ -135,15 +135,38 @@
 #' `deployment_id`, `field`, `from`, `to` and `reason`. `field` is `start_date`, `end_date`,
 #' `placename`, `longitude`, `latitude` or `feature_type`, and the deployment's value is set to
 #' `to`, once `from` is checked against the bundle's own text (a place name as trimmed), so a fix
-#' stops rather than land on a bundle that has changed under it; or `drop`, which removes the
+#' stops rather than land on a bundle that has changed under it; `timestamp`, which moves the
+#' times of its pictures (below); or `drop`, which removes the
 #' deployment and its images (a deployment uploaded twice), with `from` and `to` empty. An
-#' `accept` row is counted and changes nothing. Other columns are ignored, so pass only the
-#' bundle's own rows.
+#' `accept` row is counted and changes nothing. Other columns are ignored, but for the two named
+#' below, so pass only the bundle's own rows.
+#'
+#' A camera whose clock reset, as one can when its batteries are changed, writes times years from
+#' the true ones, and its pictures are dropped as outside its deployment. A `timestamp` fix puts
+#' them back: `from` is the time the camera wrote on one picture, `to` is that picture's true time,
+#' and every picture of the deployment moves by the difference. Both are written
+#' `YYYY-MM-DD HH:MM:SS`, on the camera's clock as `utc_offset` describes it, not in UTC. A `time`
+#' in `attr(x, "dropped")` is what the camera wrote where the read was given no `utc_offset` and no
+#' `timestamp` fix moved it; read with an offset, add `utc_offset` hours to it first.
+#'
+#' Where the clock reset part way through, two optional columns say which pictures move:
+#' `window_from` and `window_to`, the first and last times to move, as the camera wrote them, both
+#' included. An empty one is open, and both empty, or the columns left out, move the whole
+#' deployment. A deployment may have several windows, each with its own fix. Every window is
+#' matched on the times as written, before any is moved, so two resets to one date, whose
+#' pictures carry the same times, cannot be told apart and move together.
+#'
+#' The read stops where a `timestamp` fix names a time no picture in its window has, where two
+#' windows share a picture, where a window is given for another field, where the same deployment
+#' is dropped, and where any picture it moves, a blank one too, falls on a date outside the
+#' deployment's dates, as the other fixes leave them. A picture moved to a time on those dates but
+#' before the start or after the end is dropped as `outside`, as any other is. The check
+#' `read_fixes_timestamp` counts the pictures moved, and `read_fixes` the other changes.
 #'
 #' @param dir The directory of the bundle, as unzipped.
 #' @param survey The name of the dataset, written in `survey`. One string.
 #' @param fixes Corrections to the bundle: a data frame, the path to a CSV, or `NULL`, the
-#'   default, for none. See the section above.
+#'   default, for none. See "Fixes".
 #' @param model_only What to do with detections only Wildlife Insights' model identified:
 #'   `"keep"`, the default, or `"drop"`. See "Identifications no person made".
 #' @param utc_offset The hours the cameras' clocks were ahead of UTC, negative west: one number,
@@ -197,6 +220,7 @@ pk_records_wi <- function(dir, survey, fixes = NULL, model_only = c("keep", "dro
   ids <- b$deployments$deployment_id
   b <- wi_fixes_apply(b, fixes)
   b$deployments <- wi_deployments_type(b$deployments)
+  b <- wi_shift_apply(b, fixes)
   dep <- b$deployments
   if (!nrow(dep)) wi_abort("The bundle has no deployments (after its fixes), so no survey unit to read.")
   dep$site <- ifelse(is.na(dep$placename), dep$deployment_id, dep$placename)

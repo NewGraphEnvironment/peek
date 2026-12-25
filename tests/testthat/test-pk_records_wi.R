@@ -1167,3 +1167,191 @@ test_that("the pictures of a deployment a fix drops leave with it, and are not l
   x <- read_wi(fixes = wi_fixes(c("d2", "drop", "", "", "uploaded twice")))
   expect_identical(attr(x, "dropped")$deployment_id, c("d1", "d4", "dx"))
 })
+
+## A camera whose clock reset (peek#153) ----------------------------------------------------
+
+# A fixes table with the two optional columns, one row per shift: deployment_id, from, to,
+# window_from, window_to.
+wi_shifts <- function(...) {
+  rows <- list(...)
+  fx <- do.call(wi_fixes, lapply(rows, function(r) c(r[1], "timestamp", r[2], r[3], "the clock reset")))
+  fx$window_from <- vapply(rows, `[`, "", 4)
+  fx$window_to <- vapply(rows, `[`, "", 5)
+  fx
+}
+
+# The bundle with the times of images `i` written `by` seconds from the true ones.
+clock_off <- function(i, by) {
+  function(x) {
+    x$images$timestamp[i] <- format(utc(x$images$timestamp[i]) + by, "%Y-%m-%d %H:%M:%S", tz = "UTC")
+    x
+  }
+}
+
+# A read less the row of the checks that counts the pictures moved, which differs by design.
+but_moved <- function(x) {
+  ch <- attr(x, "checks")
+  attr(x, "checks") <- ch[ch$id != "read_fixes_timestamp", ]
+  x
+}
+
+# d1's clock at 2017-01-01 00:00:00 when its first picture, the person at 07:30 on 2020-01-01,
+# was taken: 1,095 days and 7 hours 30 minutes behind
+reset <- -(1095 * 86400 + 7.5 * 3600)
+
+test_that("a camera whose clock reset is put back by the true time of one picture", {
+  edit <- clock_off(1:8, reset)
+  expect_identical(edit(wi_tables())$images$timestamp[c(1, 8)], c("2017-01-05 02:30:00", "2017-01-01 00:00:00"))
+  base <- read_wi()
+  lost <- read_wi(edit)
+  expect_identical(lost$detected[lost$visit == "d1"], 0L)
+  fx <- wi_fixes(c("d1", "timestamp", "2017-01-05 02:30:00", "2020-01-05 10:00:00", "the clock reset"))
+  x <- read_wi(edit, fixes = fx)
+  # the records, the deployments, the dropped rows and every check but the moved count
+  expect_identical(but_moved(x), but_moved(base))
+  # the person at 07:30, before the 08:00 start and on its date, is moved and not refused, and
+  # is dropped as outside, at its moved time
+  d <- attr(x, "dropped")
+  expect_identical(d$time[d$deployment_id == "d1"], utc("2020-01-01 07:30:00"))
+  expect_identical(d$side[d$deployment_id == "d1"], "before")
+  # every picture of d1, the blank and the model failure too, and no deployment changed
+  expect_identical(wi_check(x, "read_fixes_timestamp")$n, 8)
+  expect_identical(wi_check(x, "read_fixes_timestamp")$verdict, "info")
+  expect_match(wi_check(x, "read_fixes_timestamp")$value, "8 pictures, in 1 deployments", fixed = TRUE)
+  expect_identical(wi_check(x, "read_fixes")$n, 0)
+  expect_identical(wi_check(base, "read_fixes_timestamp")$n, 0)
+})
+
+test_that("a window moves its own pictures, both ends included, and no other", {
+  # reset part way through: from the deer on, up to the set-up shot
+  edit <- clock_off(3:7, reset)
+  x <- read_wi(edit, fixes = wi_shifts(
+    c("d1", "2017-01-06 04:30:00", "2020-01-06 12:00:00", "2017-01-06 04:30:00", "2017-01-08 01:00:00")
+  ))
+  expect_identical(but_moved(x), but_moved(read_wi()))
+  expect_identical(wi_check(x, "read_fixes_timestamp")$n, 5)
+  # a day later for the deer (two rows) and the blank at 09:00 the next day, the window's two
+  # ends; the model failure half an hour after it, and the tapir before it, stay
+  day <- c("d1", "2020-01-06 12:00:00", "2020-01-07 12:00:00")
+  y <- read_wi(fixes = wi_shifts(c(day, "2020-01-06 12:00:00", "2020-01-07 09:00:00")))
+  expect_identical(wi_check(y, "read_fixes_timestamp")$n, 3)
+  expect_identical(y$time[y$taxon %in% "Odocoileus virginianus"], utc("2020-01-07 12:00:00"))
+  expect_identical(y$time[y$taxon %in% "Tapirus bairdii"], utc("2020-01-05 10:00:00"))
+  # one end left empty is open: to the end, the set-up shot too, and from the start
+  open_to <- read_wi(fixes = wi_shifts(c(day, "2020-01-06 12:00:00", "")))
+  expect_identical(wi_check(open_to, "read_fixes_timestamp")$n, 5)
+  open_from <- read_wi(fixes = wi_shifts(c(day, NA, "2020-01-06 12:00:00")))
+  expect_identical(wi_check(open_from, "read_fixes_timestamp")$n, 5)
+  expect_identical(open_from$time[open_from$taxon %in% "Setup_Pickup"], utc("2020-01-08 08:30:00"))
+})
+
+test_that("two windows of one deployment are matched on the times as written, before any is moved", {
+  # the tapirs reset to 2017; the pictures after them two days behind. The tapirs' true time,
+  # 10:00 on 5 January, lies in the second window
+  edit <- function(x) clock_off(3:7, -2 * 86400)(clock_off(1:2, reset)(x))
+  shifts <- list(
+    c("d1", "2017-01-05 02:30:00", "2020-01-05 10:00:00", "", "2017-12-31 23:59:59"),
+    c("d1", "2020-01-04 12:00:00", "2020-01-06 12:00:00", "2020-01-04 00:00:00", "2020-01-06 23:59:59")
+  )
+  for (o in list(1:2, 2:1)) {
+    x <- read_wi(edit, fixes = do.call(wi_shifts, shifts[o]))
+    expect_identical(but_moved(x), but_moved(read_wi()))
+    expect_identical(wi_check(x, "read_fixes_timestamp")$n, 7)
+    expect_match(wi_check(x, "read_fixes_timestamp")$value, "in 1 deployments", fixed = TRUE)
+  }
+})
+
+test_that("a picture put back in its deployment is a record, and leaves the dropped table", {
+  x <- read_wi(fixes = wi_shifts(
+    c("d2", "2020-01-25 15:00:00", "2020-01-18 15:00:00", "2020-01-25 15:00:00", "2020-01-25 15:00:00")
+  ))
+  expect_true(utc("2020-01-18 15:00:00") %in% x$time[x$visit == "d2"])
+  expect_false("i9" %in% attr(x, "dropped")$image_id)
+  expect_dropped_counted(x)
+})
+
+test_that("a shift is held to the deployment's dates as the other fixes leave them", {
+  dates <- wi_fixes(
+    c("d1", "start_date", "2020-01-01 08:00:00", "2021-01-01 08:00:00", "typed wrong"),
+    c("d1", "end_date", "2020-01-31 17:00:00", "2021-01-31 17:00:00", "typed wrong")
+  )
+  shift <- wi_fixes(c("d1", "timestamp", "2020-01-05 10:00:00", "2021-01-05 10:00:00", "the clock reset"))
+  x <- read_wi(fixes = rbind(shift, dates))
+  expect_identical(x$time[x$taxon %in% "Tapirus bairdii"], utc("2021-01-05 10:00:00"))
+  expect_identical(wi_check(x, "read_fixes")$n, 2)
+  expect_identical(wi_check(x, "read_fixes_timestamp")$n, 8)
+  expect_error(read_wi(fixes = shift), "outside its deployment's dates")
+})
+
+test_that("a shift and the cameras' offset each move a picture once", {
+  fx <- wi_fixes(c("d1", "timestamp", "2017-01-05 02:30:00", "2020-01-05 10:00:00", "the clock reset"))
+  x <- read_wi(clock_off(1:8, reset), fixes = fx, utc_offset = -6)
+  expect_identical(but_moved(x), but_moved(read_wi(utc_offset = -6)))
+  expect_identical(x$time[1], utc("2020-01-05 16:00:00"))
+})
+
+test_that("a picture with no time is left alone by a shift of its deployment", {
+  x <- read_wi(fixes = wi_fixes(c("d4", "timestamp", "2020-02-05 06:00:00", "2020-02-06 06:00:00", "r")))
+  # d4's blank moves; its picture with no time stays without one, and is dropped for it
+  expect_identical(wi_check(x, "read_fixes_timestamp")$n, 1)
+  expect_identical(attr(x, "dropped"), dropped_want())
+})
+
+test_that("a fixes file holds the window columns, or none of them, and an empty cell is open", {
+  edit <- clock_off(3:7, reset)
+  fx <- wi_shifts(c("d1", "2017-01-06 04:30:00", "2020-01-06 12:00:00", "", "2017-12-31 23:59:59"))
+  other <- wi_fixes(c("d3", "drop", "", "", "r"))
+  other$window_from <- other$window_to <- ""
+  fx <- rbind(fx, other)
+  f <- tempfile(fileext = ".csv")
+  utils::write.csv(fx, f, row.names = FALSE, na = "")
+  want <- read_wi(edit, fixes = fx)
+  expect_identical(wi_check(want, "read_fixes_timestamp")$n, 5)
+  expect_identical(read_wi(edit, fixes = f), want)
+  # white space alone, a no-break space included, is an empty cell
+  fx$window_from <- "\u00a0"
+  expect_identical(read_wi(edit, fixes = fx), want)
+  # one column alone: the other is open
+  one <- fx[c("deployment_id", "field", "from", "to", "reason", "window_to")]
+  expect_identical(read_wi(edit, fixes = one), want)
+})
+
+test_that("a shift that does not fit the bundle stops the read", {
+  stops <- function(fixes, pattern) expect_error(read_wi(fixes = fixes), pattern)
+  shift <- function(id = "d1", from = "2020-01-05 10:00:00", to = "2020-01-06 10:00:00", w_from = "", w_to = "") {
+    wi_shifts(c(id, from, to, w_from, w_to))
+  }
+  stops(shift(id = "nope"), "a deployment the bundle lacks: nope")
+  # the picture it names: none at that time, one of another deployment, or one outside the window
+  none <- "d1 has no picture timed '2020-01-05 10:00:01'"
+  stops(shift(from = "2020-01-05 10:00:01"), none)
+  stops(shift(from = "2020-01-20 15:00:00"), "d1 has no picture timed '2020-01-20 15:00:00'")
+  stops(shift(w_from = "2020-01-06 00:00:00"), "d1 has no picture timed '2020-01-05 10:00:00' in the fix's window")
+  # what is not a time, or is not given
+  stops(shift(from = "2020-01-05"), "`fixes` timestamp from: 1 values do not parse")
+  stops(shift(to = "2020-01-06"), "`fixes` timestamp to: 1 values do not parse")
+  stops(shift(w_from = "2020-01-01"), "`fixes` window_from: 1 values do not parse")
+  stops(shift(w_to = "NA"), "`fixes` window_to: 1 values do not parse")
+  stops(shift(from = " "), "d1 timestamp needs both a from and a to")
+  stops(shift(to = ""), "d1 timestamp needs both a from and a to")
+  # two windows that share a picture
+  stops(rbind(shift(w_to = "2020-01-06 12:00:00"),
+              shift(from = "2020-01-06 12:00:00", to = "2020-01-07 12:00:00", w_from = "2020-01-06 12:00:00")),
+        "moves a picture of d1 twice")
+  # a window on a field that moves no picture
+  other <- wi_fixes(c("d1", "placename", "P1", "P9", "r"))
+  other$window_from <- "2020-01-01 00:00:00"
+  stops(other, "a window on placename")
+  other$window_from <- NULL
+  other$window_to <- "2020-01-01 00:00:00"
+  stops(other, "a window on placename")
+  # a moved picture on a date outside its deployment: d2's last puma, five days past the end
+  stops(shift(id = "d2", from = "2020-01-20 15:00:00", to = "2020-01-19 15:00:00"),
+        "leaves 1 of its 3 pictures on a date outside its deployment's dates.*2020-01-24 15:00:00")
+  # before the start as after the end, and a blank as any other
+  stops(shift(id = "d2", from = "2020-01-10 01:00:00", to = "2019-12-31 23:59:59", w_to = "2020-01-10 01:00:00"),
+        "leaves 1 of its 1 pictures on a date outside.*2019-12-31 23:59:59")
+  # a deployment another fix drops
+  stops(rbind(shift(), transform(wi_fixes(c("d1", "drop", "", "", "r")), window_from = "", window_to = "")),
+        "drops d1 and moves its pictures")
+})

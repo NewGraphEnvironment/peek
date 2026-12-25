@@ -108,8 +108,8 @@ Answered by the owner at the plan gate, 2026-12-25 (the issue's "Answered at the
 
 ## Phase 2: A fix that shifts picture times (#153)
 
-- [ ] Before building: the backlog's members re-check for batch 20, as /planning-init step 4 gives it
-- [ ] Tests first, red: a whole-run reset of d1 put back, its table identical to the bundle with the
+- [x] Before building: the backlog's members re-check for batch 20, as /planning-init step 4 gives it
+- [x] Tests first, red: a whole-run reset of d1 put back, its table identical to the bundle with the
       right times (checks of the fixes aside). Its person at 07:30, before the 08:00 start, is moved
       and not refused, and is listed as `outside`, `before`: the case that tells a check by date from
       one by time (review 12; d2 would be refused, its last puma falling five days past the end). Also
@@ -120,19 +120,19 @@ Answered by the owner at the plan gate, 2026-12-25 (the issue's "Answered at the
       count of pictures moved, blank ones in it, with `read_fixes` 0 for a lone shift; a picture with no time left alone; a fixes CSV with
       the window columns, some cells empty, and one without them reading as before (a guard: it
       passes today, review 13)
-- [ ] Refusals, each by its message: a deployment the bundle lacks; `from` no picture's time, or
+- [x] Refusals, each by its message: a deployment the bundle lacks; `from` no picture's time, or
       one outside the window; `from`, `to` or a window end that is not a time, or an empty `from` or
       `to`; two windows sharing a picture; a window on another field; a moved picture on a date
       outside the deployment; a deployment another fix drops
-- [ ] `R/records-wi.R`: `timestamp` in `wi_fix_fields`, the two optional columns in
+- [x] `R/records-wi.R`: `timestamp` in `wi_fix_fields`, the two optional columns in
       `wi_fixes_read()`, `timestamp` rows passed over in `wi_fixes_apply()` after the deployment is
       checked, and a `wi_shift_apply()` called from `pk_records_wi()` after `wi_deployments_type()`.
       Keep the source of the rows `wi-fix-twice`, `wi-fix-unknown`, `wi-fix-from`, `wi-fix-empty-to`
       and `wi-fixes-utf8` once each: the mutation script stops on one it does not find exactly once.
       So exempt `timestamp` from the twice rule on the line above it, where `ch` is made, and do not
       repeat the "a deployment the bundle lacks" line in the new function (review 6)
-- [ ] `R/records-wi-checks.R`: `read_fixes_timestamp`
-- [ ] Help, "Fixes": the field, the window, what is refused, that both times are on the camera's
+- [x] `R/records-wi-checks.R`: `read_fixes_timestamp`
+- [x] Help, "Fixes": the field, the window, what is refused, that both times are on the camera's
       clock and in the zone `utc_offset` gives; that a dropped row's `time` is as the camera wrote
       it only without an offset (add `utc_offset` hours otherwise) and without a shift on it;
       that two resets to one factory date move together; "What stops the read" still holds

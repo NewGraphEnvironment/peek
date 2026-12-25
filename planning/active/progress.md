@@ -94,3 +94,9 @@ mandate; the merge stays with me.
   Both open decisions were answered on the issue (1: a, 2: a). Batch 20's members re-check: both free
 - Completed: `attr(x, "dropped")`, its tests (nine, red first) and its help
 - Next: Phase 2, the fix that shifts picture times
+
+## Phase 2, 2026-12-25
+
+- Completed: the `timestamp` fix with its optional window, its refusals, the check
+  `read_fixes_timestamp`, nine tests (red first) and the help
+- Next: Phase 3, the article, `research/records.md` and NEWS
