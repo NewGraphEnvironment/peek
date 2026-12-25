@@ -22,9 +22,10 @@ test_that("each pass says what it caught, what it could not assess, and nothing 
   # a catch of unknown size is a detection with no count
   same("5_1_1_1_1", row("RB", 1, NA))
   same("6_1_1_1_1", row("", 0))
-  # a fish and "no fish caught" on one pass: the fish (what an SLV hides is held below)
-  known <- pass_rows(x, "7_1_1_1_1")
-  expect_identical(known[!is.na(known$detected), ], row("SLV", 1, 1), ignore_attr = "row.names")
+  # a fish and "no fish caught" on one pass: the fish; SLV, another char code, hides BT (and DV
+  # from knowledge 0.22.0, held below)
+  slv <- pass_rows(x, "7_1_1_1_1")
+  expect_identical(slv[slv$taxon != "DV", ], rbind(row("BT", NA), row("SLV", 1, 1)), ignore_attr = "row.names")
   expect_setequal(unique(x$KEY), fdis_tables()$passes$KEY)
 })
 
@@ -84,26 +85,31 @@ test_that("the table is a detection-record table, columns in order then the extr
   )
 })
 
-# The two tests below hold what the help page says of knowledge's rule from 0.22.0, which changed
-# it on purpose: before it, no char code hid Dolly Varden and no code hid every fish.
+test_that("a char that could be bull trout hides it", {
+  skip_if_not_installed("knowledge")
+  for (code in c("BT/DV", "DV/BT", "DVxBT", "SLV")) {
+    r <- char_caught(code)
+    expect_identical(
+      r[r$taxon != "DV", ],
+      data.frame(taxon = c("BT", code), detected = c(NA, 1L), count = c(NA, 2), stringsAsFactors = FALSE),
+      ignore_attr = "row.names", label = code
+    )
+  }
+})
+
+# knowledge 0.22.0 changed its rule on purpose: before it, no char code hid Dolly Varden and no
+# code hid every fish. The two tests below hold those two changes and skip on an older knowledge,
+# where `data-raw/recovery_mutate.R` stops at the skip: update knowledge there.
 test_that("a char that could be bull trout or Dolly Varden hides both, and neither hides the other", {
   skip_if_not_installed("knowledge", "0.22.0")
-  either <- c("BT/DV", "DV/BT", "DVxBT")
-  t <- fdis_tables()
-  t$codes <- rbind(t$codes, data.frame(code = either, name = either, catch_class = "fish",
-                                       species_group = "char", blocks_absence_of = NA))
-  caught <- function(code) {
-    t$pass_catch$species_code[t$pass_catch$KEY == "1_1_1_1_3"] <- code
-    pass_rows(read_fdis(t), "1_1_1_1_3")
-  }
-  for (code in c(either, "SLV")) {
+  for (code in c("BT/DV", "DV/BT", "DVxBT", "SLV")) {
     want <- data.frame(taxon = c("BT", "DV", code), detected = c(NA, NA, 1L), count = c(NA, NA, 2),
                        stringsAsFactors = FALSE)
     want <- want[order(want$taxon, method = "radix"), ]
-    expect_identical(caught(code), want, ignore_attr = "row.names", label = code)
+    expect_identical(char_caught(code), want, ignore_attr = "row.names", label = code)
   }
   for (code in c("BT", "DV")) {
-    expect_identical(caught(code), data.frame(taxon = code, detected = 1L, count = 2), label = code)
+    expect_identical(char_caught(code), data.frame(taxon = code, detected = 1L, count = 2), label = code)
   }
 })
 
