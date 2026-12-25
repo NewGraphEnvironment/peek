@@ -42,7 +42,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
 
 ## Phase 1: The baseline, on the unchanged tree
 
-- [ ] `data-raw/check_time.R <tree> <out>`: installs the tree into a temporary library first on
+- [x] `data-raw/check_time.R <tree> <out>`: installs the tree into a temporary library first on
   `.libPaths()` (so it never measures whatever `peek` is installed), sets
   `options(Ncpus = NULL)` (review 1: a runner's profile sets it to 1), runs
   `testthat::test_dir()` on the tree's tests as `tests/testthat.R` does (`load_package =
@@ -63,25 +63,25 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
 
 ## Phase 2: Split the three files
 
-- [ ] `tests/testthat/helper-recovery.R`: the three runners, and `flag_share()` for the files
+- [x] `tests/testthat/helper-recovery.R`: the three runners, and `flag_share()` for the files
   split (removal and richness keep their own, untouched)
-- [ ] `test-recovery-overlap-hard.R`, `test-recovery-multiscale-hard.R`,
+- [x] `test-recovery-overlap-hard.R`, `test-recovery-multiscale-hard.R`,
   `test-recovery-occupancy-hard.R`: blocks moved whole, no name, seed, repeat count or
   expectation changed; each file's header says what it holds and where the rest is, and the
   timing sentences are re-written from the measurement
 - [ ] `data-raw/recovery_mutate.R`: the rows filtering on `recovery-overlap$` and
   `recovery-multiscale$` take the `-hard` file too; every row's `tests` filter selects the same
   set of test names after as before, shown by a script over every row against the baseline table
-- [ ] The two designs tests' headers that name a live file (`test-recovery-overlap-designs.R`,
+- [x] The two designs tests' headers that name a live file (`test-recovery-overlap-designs.R`,
   `test-recovery-multiscale-designs.R`) name its `-hard` file too where the block moved (review 10)
-- [ ] A comparison by script of the parsed code, old files against new (review 7): the deparsed
+- [x] A comparison by script of the parsed code, old files against new (review 7): the deparsed
   `test_that()` calls and top-level `for` loops as a multiset, the runners' bodies and the
   `standard` and `hard` vectors, with `run_design` mapped to `run_<model>`; nothing differs
 - [ ] `data-raw/bayesian_alignment_check.R` and the rows of `research/bayesian_alignment.md` and
   `research/bayesian_alignment_multiscale.md` that cite a moved line (`recovery_live` twice,
   `recovery_false_alarm`, `hard_case_measured`, by the check's anchors): the check reads PASS. Run it again after the commit, so its log in
   `data-raw/logs/bayesian_alignment/` names a clean commit, and commit the log
-- [ ] `research/recovery.md`'s and any other sentence naming one of the three files for a block
+- [x] `research/recovery.md`'s and any other sentence naming one of the three files for a block
   that moved (grep `test-recovery-` across `tests/`, `research/`, `CLAUDE.md`, `data-raw/`)
 - [ ] The split tree, run serially: the same test names with the same expectation, failure and skip
   counts as the baseline

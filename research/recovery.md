@@ -49,7 +49,8 @@ start").
   occupancy: at least 60 sites, psi between 0.3 and 0.7, and a probability of at least 0.8 that
   the visits made detect the species at a site that holds it. That describes the fits the first-user repo
   runs, which are of its most-detected species.
-- **Live, on every check:** `tests/testthat/test-recovery-<model>.R` runs 1,000 seeded surveys
+- **Live, on every check:** `tests/testthat/test-recovery-<model>.R` (and its `-hard` file,
+  where there is one) runs 1,000 seeded surveys
   of each design and holds the standard ones to the bar. The gate said about 300. It became
   1,000 because a fit takes about 10 ms, and at 300 the seed decides a design near the margin:
   the plan review measured block means of +0.015 to +0.036 around a true bias of +0.025.
@@ -1235,7 +1236,7 @@ pattern of a sample's replicates. How often it rejects at 0.05:
   measured under one.** On
   the scenario where the model holds, with replicates 4 to 6 not run in a sample whose first
   three showed a positive, the pattern showed in none of 20 surveys and the check rejected 20
-  of 20 (`tests/testthat/test-recovery-multiscale.R`, seed 61, 39 simulated surveys each;
+  of 20 (`tests/testthat/test-recovery-multiscale-hard.R`, seed 61, 39 simulated surveys each;
   round 9's reviewer had 40 of 40). A positive sample there has replicates run after its
   first positive, which is what the pattern rules out. `?pk_diag_gof`, `?pk_fit_multiscale`
   and the article say so; #38 holds it.

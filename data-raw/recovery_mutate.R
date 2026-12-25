@@ -3395,7 +3395,7 @@ mutations <- list(
       "a[k] <- 2 * overlap_a(nu[[which]], k)",
       "a[k] <- overlap_a(nu[[which]], k)"
     )),
-    tests = "pk_fit_overlap|recovery-overlap$"
+    tests = "pk_fit_overlap|recovery-overlap(-hard)?$"
   ),
   list(
     id = "ovl-series-sine", what = "the sine terms multiplied by the cosines of the times",
@@ -3467,7 +3467,7 @@ mutations <- list(
       "moved = overlap_inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))",
       "moved = overlap_inside(c(lower = q[1], upper = q[2]))"
     )),
-    tests = "pk_fit_overlap|recovery-overlap$"
+    tests = "pk_fit_overlap|recovery-overlap(-hard)?$"
   ),
   list(
     id = "ovl-interval-unclipped", what = "an estimate or an interval let past 0 or 1",
@@ -7059,7 +7059,7 @@ mutations <- list(
     file = "R/recovery-multiscale.R",
     edits = list(c("theta = x$theta >= rule[[\"theta_low\"]] & x$theta <= rule[[\"theta_high\"]],",
                    "theta = x$theta >= rule[[\"theta_low\"]],")),
-    tests = "recovery-multiscale-designs|recovery-multiscale$"
+    tests = "recovery-multiscale-designs|recovery-multiscale(-hard)?$"
   ),
   list(
     id = "ms-high-constant", what = "the package's floor above 0.5 not the samples run's answer",
