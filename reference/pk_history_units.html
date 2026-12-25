@@ -125,8 +125,10 @@ divides. It passes <code><a href="pk_records_check.html">pk_records_check()</a><
     <h2 id="what-a-cut-does-to-a-row">What a cut does to a row<a class="anchor" aria-label="anchor" href="#what-a-cut-does-to-a-row"></a></h2>
 
 
-<p>A cut falls at midnight UTC, the clock the table's times are on, on its day of each year. A
-deployment out across one becomes one survey unit on each side, each with its own <code>start</code>
+<p>A cut falls at midnight on its day of each year: the cameras' midnight where the table's
+column <code>utc_offset</code> gives its hours ahead of UTC, and midnight UTC in a table with no such
+column (see "Whose days" in <code><a href="pk_history_build.html">pk_history_build()</a></code>). The times of the pieces are in UTC, as the
+table's are. A deployment out across one becomes one survey unit on each side, each with its own <code>start</code>
 and <code>end</code> and a share of the <code>effort</code> by time. Its rows go to the pieces as follows:</p><ul><li><p>A detection goes to the piece its <code>time</code> falls in, and one on the instant of a cut
 to the later piece, unless the deployment ended at that instant.</p></li>
 <li><p>A detection with no <code>time</code>, in a deployment a cut divides, cannot be placed, and is
@@ -152,7 +154,7 @@ that starts on a cut, or ends on one, is not cut there.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="pk_records_wi.html">pk_records_wi</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"wi_example"</span>, package <span class="op">=</span> <span class="st">"peek"</span><span class="op">)</span>, survey <span class="op">=</span> <span class="st">"example"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># each place in summer from 1 April and winter from 1 October: these places' cameras ran</span></span></span>
-<span class="r-in"><span><span class="co"># from March into May, so each place is cut at midnight UTC on 1 April</span></span></span>
+<span class="r-in"><span><span class="co"># from March into May, so each place is cut at the cameras' midnight on 1 April</span></span></span>
 <span class="r-in"><span><span class="va">seasons</span> <span class="op">&lt;-</span> <span class="fu">pk_history_units</span><span class="op">(</span><span class="va">x</span>, cuts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"04-01"</span>, <span class="st">"10-01"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">seasons</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"site"</span>, <span class="st">"place"</span>, <span class="st">"period"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                   site place     period</span>

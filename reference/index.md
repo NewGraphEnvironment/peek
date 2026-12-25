@@ -32,6 +32,8 @@ Build detection histories from events and effort.
 
 - [`pk_history_build()`](https://newgraphenvironment.github.io/peek/reference/pk_history_build.md)
   : Build a detection history
+- [`pk_history_days()`](https://newgraphenvironment.github.io/peek/reference/pk_history_days.md)
+  : Days out in each visit of a detection history
 - [`pk_history_times()`](https://newgraphenvironment.github.io/peek/reference/pk_history_times.md)
   : Detection times of day, from records
 - [`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md)

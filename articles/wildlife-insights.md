@@ -235,10 +235,38 @@ y[, 1:6]
 There is one row for each of the 7 sites and one column for each of the
 13 weeks. A week a camera was not out is `NA`.
 
-A history counts days as they fall in the table’s times. Read with the
-offset, those are UTC days, and a deployment that ended at the last
-second of a date on the camera’s clock ends six hours into the next UTC
-day, so the same deployments span 14 weeks rather than 13.
+A week begins at midnight on the cameras’ clock. The table read with the
+offset holds its times in UTC, and its column `utc_offset` says what the
+clock was, so both reads give this same history.
+
+These weeks are the same dates at every site, so a site can have a short
+week at each end: the one its camera went out in and the one it came
+down in. With `from = "site"` each site’s weeks count from its own first
+`start`, and here only a site’s last week is then short. The columns are
+the site’s first week, its second and so on, not dates.
+[`pk_history_days()`](https://newgraphenvironment.github.io/peek/reference/pk_history_days.md)
+gives the days a site had a camera out in each visit:
+
+``` r
+
+own <- pk_history_build(x, taxon = "Odocoileus virginianus", visit = 7, from = "site")
+days <- pk_history_days(x, visit = 7, from = "site")
+round(days, 1)
+#>       1 2 3 4 5 6 7 8 9 10 11 12  13
+#> F01_a 7 7 7 7 7 7 7 7 7  7  7 NA  NA
+#> P01   7 7 7 7 7 7 7 7 7  7  7  7 7.0
+#> P02   7 7 7 7 7 7 7 7 7  7  7  7 4.0
+#> P03   7 7 7 7 7 7 7 7 7  7  7  7 3.0
+#> P04   7 7 7 7 7 7 7 7 7  7  7  7 0.3
+#> P05   7 7 7 7 7 7 7 7 7  7  7  7 1.0
+#> P06   7 7 7 7 7 7 7 7 7  7  7  6  NA
+```
+
+Of 88 weeks, 5 are short, where weeks on the same dates have 12 of 90. A
+short week detects less than a full one. In a survey of more than these
+7 sites, a fit can keep every week and let detection depend on the days,
+`p = ~ log(days)` with `visit = list(days = days)`, or `min_share` can
+leave the short weeks out of the history.
 
 ## What does it not do?
 

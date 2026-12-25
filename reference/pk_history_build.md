@@ -21,7 +21,8 @@ pk_history_build(
   visit = "visit",
   replicate = FALSE,
   count = FALSE,
-  min_share = 0
+  min_share = 0,
+  from = "survey"
 )
 ```
 
@@ -73,15 +74,23 @@ pk_history_build(
   Default 0, which keeps every visit. Only with `visit` a number of
   days.
 
+- from:
+
+  Where periods of a number of days begin: `"survey"`, one calendar from
+  midnight on the survey's first day, or `"site"`, each site's own from
+  its first `start`: see "Where periods begin". Default `"survey"`.
+  `"site"` only with `visit` a number of days.
+
 ## Value
 
 An integer matrix of 0, 1 and `NA`, with one row per site (or per site
 and visit, named `site / visit`, for `visit = "replicate"`) and one
-column per visit. With `replicate = TRUE`, an integer array with one row
-per site, one column per visit and one slice per replicate, in the
-orders above; a visit with fewer replicates than the most has `NA` in
-the rest. With `count = TRUE`, the same matrix as `visit = "replicate"`
-gives, holding the number caught.
+column per visit, named by the visit's label, by the date it begins or,
+with `from = "site"`, by its number. With `replicate = TRUE`, an integer
+array with one row per site, one column per visit and one slice per
+replicate, in the orders above; a visit with fewer replicates than the
+most has `NA` in the rest. With `count = TRUE`, the same matrix as
+`visit = "replicate"` gives, holding the number caught.
 
 ## What a visit is
 
@@ -98,11 +107,46 @@ look is a choice, made with `visit`:
 
 - A whole number of days: rows are sites and columns are consecutive
   periods of that length, such as weeks of camera days. Periods are
-  counted from midnight UTC on the survey's first day, the same for
-  every site, and a column is named by the date it begins. Each
-  detection goes to the period its `time` falls in, but for one on the
-  instant its unit ended, where that instant also begins a period: it
-  stays in the unit's last period.
+  counted from midnight on the survey's first day, the same for every
+  site, and a column is named by the date it begins; or, with
+  `from = "site"`, from each site's own first `start`: see "Where
+  periods begin". Each detection goes to the period its `time` falls in,
+  but for one on the instant its unit ended, where that instant also
+  begins a period: it stays in the unit's last period.
+
+## Whose days
+
+A day begins at midnight on the cameras' clock where the table says what
+that clock was: its times are instants in UTC, and a column `utc_offset`
+holds the hours each row's clock was ahead of UTC, as
+[`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
+writes it. So a camera set to end at the last second of a date ends
+there, however far it is from Greenwich. Cameras on different clocks
+share one calendar of dates, each read on its own clock. Where
+`utc_offset` is `NA` the times are a camera's clock already, and are cut
+as they are written. In a table with no such column a day is a UTC day,
+so dropping a column of offsets gives UTC days. An offset that is not a
+number, is outside -12 to 14 or differs within a survey unit is refused.
+
+## Where periods begin
+
+With visits of a number of days, `from` says where the first period
+begins.
+
+`"survey"`, the default, counts from midnight on the survey's first day,
+one calendar for every site. A column is the same dates at every site,
+and a site has a short visit in any period it had a camera out for only
+part of, so often at both ends.
+
+`"site"` counts from each site's own first `start`, to the second, so
+its first period begins as one of its cameras goes out. Columns are
+named `"1"`, `"2"` and so on: the site's first period, its second, not a
+date, so a `visit` covariate holds in column 2 each site's value for its
+own second period, which began `visit` days after the site's first
+`start`. The history is as wide as the longest site, gaps between its
+units included. A place with cameras out in several years is better made
+one unit a year first, with
+[`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md).
 
 ## Short visits
 
@@ -122,7 +166,10 @@ counts, whose `by = "day"` shows the days out by date. A site left with
 no visit keeps its row, so a `site` covariate table stays in step;
 [`pk_fit_occupancy()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_occupancy.md)
 drops it with a warning. With `min_share = 0`, the default, every visit
-is kept.
+is kept, and
+[`pk_history_days()`](https://newgraphenvironment.github.io/peek/reference/pk_history_days.md)
+gives each visit's days out, so a fit can keep the short ones and let
+detection depend on them.
 
 ## What a cell holds
 
@@ -151,6 +198,8 @@ second column at every site.
 
 ## See also
 
+[`pk_history_days()`](https://newgraphenvironment.github.io/peek/reference/pk_history_days.md),
+[`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md),
 [`pk_fit_occupancy()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_occupancy.md),
 [`pk_fit_multiscale()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_multiscale.md),
 [`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md),
@@ -201,6 +250,24 @@ every <- pk_history_build(wi, taxon = "Odocoileus virginianus", visit = 7)
 half <- pk_history_build(wi, taxon = "Odocoileus virginianus", visit = 7, min_share = 0.5)
 every[is.na(half) & !is.na(every)]
 #> [1] 1 1 0 0
+
+# weeks counted from each site's own first start, and the day each site's third week began
+own <- pk_history_build(wi, taxon = "Odocoileus virginianus", visit = 7, from = "site")
+own[, 1:4]
+#>       1 2 3 4
+#> F01_a 1 0 1 1
+#> P01   1 1 1 1
+#> P02   1 1 1 1
+#> P03   1 1 1 1
+#> P04   1 1 1 1
+#> P05   0 0 0 0
+#> P06   0 0 0 0
+began <- tapply(as.numeric(wi$start), wi$site, min)[rownames(own)]
+as.Date((began + (3 - 1) * 7 * 86400) / 86400, origin = "1970-01-01")
+#>        F01_a          P01          P02          P03          P04          P05 
+#> "2021-03-19" "2021-03-15" "2021-03-16" "2021-03-16" "2021-03-17" "2021-03-17" 
+#>          P06 
+#> "2021-03-18" 
 
 if (requireNamespace("unmarked", quietly = TRUE)) {
   fit <- pk_fit_occupancy(y, nsim = 0)

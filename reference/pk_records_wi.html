@@ -149,9 +149,9 @@ carries its deployment's offset in <code>utc_offset</code>.</p>
 <p>Left out, the times are the cameras' clocks, as written, and <code>utc_offset</code> is <code>NA</code>. A history
 or a tally of effort can be built from them, but <code><a href="pk_history_times.html">pk_history_times()</a></code> stops on them, since
 it reads each time as an instant in UTC and moves it by the site's longitude: a camera's own
-clock would be moved twice. With an offset, the steps that cut time into days
-(<code><a href="pk_history_build.html">pk_history_build()</a></code>, <code><a href="pk_history_units.html">pk_history_units()</a></code>, <code><a href="pk_effort_tally.html">pk_effort_tally()</a></code>) cut it at UTC midnight, not
-at the cameras'.</p>
+clock would be moved twice. Either way the steps that cut time into days
+(<code><a href="pk_history_build.html">pk_history_build()</a></code>, <code><a href="pk_history_units.html">pk_history_units()</a></code>, <code><a href="pk_effort_tally.html">pk_effort_tally()</a></code>) cut it at the cameras'
+midnight, so the offset changes none of their days.</p>
     </div>
     <div class="section level2">
     <h2 id="what-is-dropped-and-counted">What is dropped, and counted<a class="anchor" aria-label="anchor" href="#what-is-dropped-and-counted"></a></h2>

@@ -41,9 +41,12 @@ the source gave it. With `by = "day"` or `"week"` it returns one row per
 site and period that had a unit out, counted from each unit's `start`
 and `end`:
 
-- Days and weeks are taken in UTC, the time zone the table's times are
-  in, so a detection and the effort around it fall in the same period on
-  every machine.
+- Days and weeks begin at midnight on the cameras' clock where the
+  table's column `utc_offset` gives its hours ahead of UTC, and at
+  midnight UTC in a table with no such column, as in
+  [`pk_history_build()`](https://newgraphenvironment.github.io/peek/reference/pk_history_build.md)
+  (see "Whose days" there). So a detection and the effort around it fall
+  in the same period on every machine.
 
 - A week runs from Monday to Sunday, and is named by its Monday.
 

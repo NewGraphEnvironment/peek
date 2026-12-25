@@ -72,7 +72,8 @@ as a third dimension, and the result goes straight into <code><a href="pk_fit_mu
 <span>  visit <span class="op">=</span> <span class="st">"visit"</span>,</span>
 <span>  replicate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  count <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  min_share <span class="op">=</span> <span class="fl">0</span></span>
+<span>  min_share <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  from <span class="op">=</span> <span class="st">"survey"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -120,11 +121,18 @@ the taxon with no <code>count</code> is refused. Default <code>FALSE</code>.</p>
 must have been out for to have a visit in it: see "Short visits". Default 0, which keeps
 every visit. Only with <code>visit</code> a number of days.</p></dd>
 
+
+<dt id="arg-from">from<a class="anchor" aria-label="anchor" href="#arg-from"></a></dt>
+<dd><p>Where periods of a number of days begin: <code>"survey"</code>, one calendar from midnight on
+the survey's first day, or <code>"site"</code>, each site's own from its first <code>start</code>: see "Where
+periods begin". Default <code>"survey"</code>. <code>"site"</code> only with <code>visit</code> a number of days.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An integer matrix of 0, 1 and <code>NA</code>, with one row per site (or per site and visit,
-named <code>site / visit</code>, for <code>visit = "replicate"</code>) and one column per visit. With
+named <code>site / visit</code>, for <code>visit = "replicate"</code>) and one column per visit, named by the
+visit's label, by the date it begins or, with <code>from = "site"</code>, by its number. With
 <code>replicate = TRUE</code>, an integer array with one row per site, one column per visit and one
 slice per replicate, in the orders above; a visit with fewer replicates than the most has
 <code>NA</code> in the rest. With <code>count = TRUE</code>, the same matrix as <code>visit = "replicate"</code> gives,
@@ -141,12 +149,41 @@ samples taken at a pond. A visit's replicates are read together.</p></li>
 replicates, such as the passes of one electrofishing visit or the PCR replicates of one
 water sample.</p></li>
 <li><p>A whole number of days: rows are sites and columns are consecutive periods of
-that length, such as weeks of camera days. Periods are counted from midnight UTC on the
+that length, such as weeks of camera days. Periods are counted from midnight on the
 survey's first day, the same for every site, and a column is named by the date it
-begins. Each detection goes to the period its <code>time</code> falls in, but for one on the
+begins; or, with <code>from = "site"</code>, from each site's own first <code>start</code>: see "Where periods
+begin". Each detection goes to the period its <code>time</code> falls in, but for one on the
 instant its unit ended, where that instant also begins a period: it stays in the unit's
 last period.</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="whose-days">Whose days<a class="anchor" aria-label="anchor" href="#whose-days"></a></h2>
+
+
+<p>A day begins at midnight on the cameras' clock where the table says what that clock was: its
+times are instants in UTC, and a column <code>utc_offset</code> holds the hours each row's clock was
+ahead of UTC, as <code><a href="pk_records_wi.html">pk_records_wi()</a></code> writes it. So a camera set to end at the last second of a
+date ends there, however far it is from Greenwich. Cameras on different clocks share one
+calendar of dates, each read on its own clock. Where <code>utc_offset</code> is <code>NA</code> the times are a
+camera's clock already, and are cut as they are written. In a table with no such column a day
+is a UTC day, so dropping a column of offsets gives UTC days. An offset that is not a
+number, is outside -12 to 14 or differs within a survey unit is refused.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="where-periods-begin">Where periods begin<a class="anchor" aria-label="anchor" href="#where-periods-begin"></a></h2>
+
+
+<p>With visits of a number of days, <code>from</code> says where the first period begins.</p>
+<p><code>"survey"</code>, the default, counts from midnight on the survey's first day, one calendar for
+every site. A column is the same dates at every site, and a site has a short visit in any
+period it had a camera out for only part of, so often at both ends.</p>
+<p><code>"site"</code> counts from each site's own first <code>start</code>, to the second, so its first period begins
+as one of its cameras goes out. Columns are named <code>"1"</code>, <code>"2"</code> and so on: the site's first
+period, its second, not a date, so a <code>visit</code> covariate holds in column 2 each site's value
+for its own second period, which began <code>visit</code> days after the site's first <code>start</code>. The
+history is as wide as the longest site, gaps between its units included. A place with cameras
+out in several years is better made one unit a year first, with <code><a href="pk_history_units.html">pk_history_units()</a></code>.</p>
+    </div>
     <div class="section level2">
     <h2 id="short-visits">Short visits<a class="anchor" aria-label="anchor" href="#short-visits"></a></h2>
 
@@ -162,7 +199,8 @@ so a camera taken down at 23:59:59 on a period's last day was out for all of it;
 one second a unit more than <code><a href="pk_effort_tally.html">pk_effort_tally()</a></code> counts, whose <code>by = "day"</code> shows the days
 out by date. A site left with no visit keeps its row, so a <code>site</code> covariate table stays in
 step; <code><a href="pk_fit_occupancy.html">pk_fit_occupancy()</a></code> drops it with a warning. With <code>min_share = 0</code>, the default, every
-visit is kept.</p>
+visit is kept, and <code><a href="pk_history_days.html">pk_history_days()</a></code> gives each visit's days out, so a fit can keep the
+short ones and let detection depend on them.</p>
     </div>
     <div class="section level2">
     <h2 id="what-a-cell-holds">What a cell holds<a class="anchor" aria-label="anchor" href="#what-a-cell-holds"></a></h2>
@@ -189,8 +227,8 @@ every site.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="pk_fit_occupancy.html">pk_fit_occupancy()</a></code>, <code><a href="pk_fit_multiscale.html">pk_fit_multiscale()</a></code>, <code><a href="pk_records_check.html">pk_records_check()</a></code>,
-<code><a href="pk_effort_tally.html">pk_effort_tally()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="pk_history_days.html">pk_history_days()</a></code>, <code><a href="pk_history_units.html">pk_history_units()</a></code>, <code><a href="pk_fit_occupancy.html">pk_fit_occupancy()</a></code>, <code><a href="pk_fit_multiscale.html">pk_fit_multiscale()</a></code>,
+<code><a href="pk_records_check.html">pk_records_check()</a></code>, <code><a href="pk_effort_tally.html">pk_effort_tally()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -237,6 +275,24 @@ every site.</p>
 <span class="r-in"><span><span class="va">half</span> <span class="op">&lt;-</span> <span class="fu">pk_history_build</span><span class="op">(</span><span class="va">wi</span>, taxon <span class="op">=</span> <span class="st">"Odocoileus virginianus"</span>, visit <span class="op">=</span> <span class="fl">7</span>, min_share <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">every</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">half</span><span class="op">)</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">every</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 1 0 0</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># weeks counted from each site's own first start, and the day each site's third week began</span></span></span>
+<span class="r-in"><span><span class="va">own</span> <span class="op">&lt;-</span> <span class="fu">pk_history_build</span><span class="op">(</span><span class="va">wi</span>, taxon <span class="op">=</span> <span class="st">"Odocoileus virginianus"</span>, visit <span class="op">=</span> <span class="fl">7</span>, from <span class="op">=</span> <span class="st">"site"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">own</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       1 2 3 4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> F01_a 1 0 1 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P01   1 1 1 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P02   1 1 1 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P03   1 1 1 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P04   1 1 1 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P05   0 0 0 0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> P06   0 0 0 0</span>
+<span class="r-in"><span><span class="va">began</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">wi</span><span class="op">$</span><span class="va">start</span><span class="op">)</span>, <span class="va">wi</span><span class="op">$</span><span class="va">site</span>, <span class="va">min</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">own</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="op">(</span><span class="va">began</span> <span class="op">+</span> <span class="op">(</span><span class="fl">3</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="fl">7</span> <span class="op">*</span> <span class="fl">86400</span><span class="op">)</span> <span class="op">/</span> <span class="fl">86400</span>, origin <span class="op">=</span> <span class="st">"1970-01-01"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        F01_a          P01          P02          P03          P04          P05 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> "2021-03-19" "2021-03-15" "2021-03-16" "2021-03-16" "2021-03-17" "2021-03-17" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          P06 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> "2021-03-18" </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"unmarked"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="pk_fit_occupancy.html">pk_fit_occupancy</a></span><span class="op">(</span><span class="va">y</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></span>

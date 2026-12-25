@@ -65,10 +65,14 @@ piece of a deployment a cut divides. It passes
 
 ## What a cut does to a row
 
-A cut falls at midnight UTC, the clock the table's times are on, on its
-day of each year. A deployment out across one becomes one survey unit on
-each side, each with its own `start` and `end` and a share of the
-`effort` by time. Its rows go to the pieces as follows:
+A cut falls at midnight on its day of each year: the cameras' midnight
+where the table's column `utc_offset` gives its hours ahead of UTC, and
+midnight UTC in a table with no such column (see "Whose days" in
+[`pk_history_build()`](https://newgraphenvironment.github.io/peek/reference/pk_history_build.md)).
+The times of the pieces are in UTC, as the table's are. A deployment out
+across one becomes one survey unit on each side, each with its own
+`start` and `end` and a share of the `effort` by time. Its rows go to
+the pieces as follows:
 
 - A detection goes to the piece its `time` falls in, and one on the
   instant of a cut to the later piece, unless the deployment ended at
@@ -106,7 +110,7 @@ there.
 x <- pk_records_wi(system.file("extdata", "wi_example", package = "peek"), survey = "example")
 
 # each place in summer from 1 April and winter from 1 October: these places' cameras ran
-# from March into May, so each place is cut at midnight UTC on 1 April
+# from March into May, so each place is cut at the cameras' midnight on 1 April
 seasons <- pk_history_units(x, cuts = c("04-01", "10-01"))
 unique(seasons[c("site", "place", "period")])
 #>                   site place     period

@@ -73,7 +73,10 @@ sum(effort$days)
 
 The survey holds 3,297 camera days. Days and weeks are counted in UTC,
 the time zone the table’s times are in, so a picture and the effort
-around it fall in the same week on any computer.
+around it fall in the same week on any computer. In a table that carries
+its cameras’ offset from UTC, as
+[`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
+writes it, they are counted on the cameras’ clock.
 
 ## What is a visit?
 

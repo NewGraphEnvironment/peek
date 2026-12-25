@@ -114,11 +114,12 @@ them, but
 [`pk_history_times()`](https://newgraphenvironment.github.io/peek/reference/pk_history_times.md)
 stops on them, since it reads each time as an instant in UTC and moves
 it by the site's longitude: a camera's own clock would be moved twice.
-With an offset, the steps that cut time into days
+Either way the steps that cut time into days
 ([`pk_history_build()`](https://newgraphenvironment.github.io/peek/reference/pk_history_build.md),
 [`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md),
 [`pk_effort_tally()`](https://newgraphenvironment.github.io/peek/reference/pk_effort_tally.md))
-cut it at UTC midnight, not at the cameras'.
+cut it at the cameras' midnight, so the offset changes none of their
+days.
 
 ## What is dropped, and counted
 
