@@ -1,0 +1,215 @@
+recovery_mutate
+started 2026-12-25T19:32:48Z 
+commit fcc524f89382db991c595243c6f6d38d2d765568 
+ 27 mutations
+ 4 workers side by side, of 16 cores
+
+no mutation: 83 tests, 0 failed, 0 errors, 0 skipped  (2026-12-25T19:51:57Z)
+
+done 1 of 27: ms-design-samples NOTICED, 1 failed, 0 errors of 35  (2026-12-25T19:57:42Z, 345 s)
+done 2 of 27: ms-rule-samples NOTICED, 2 failed, 0 errors of 35  (2026-12-25T19:58:03Z, 365 s)
+done 3 of 27: ovl-series-half NOTICED, 35 failed, 0 errors of 31  (2026-12-25T20:00:47Z, 530 s)
+done 4 of 27: ovl-interval-unmoved NOTICED, 12 failed, 0 errors of 31  (2026-12-25T20:00:47Z, 530 s)
+done 5 of 27: ms-design-hard-theta NOTICED, 6 failed, 0 errors of 35  (2026-12-25T20:02:49Z, 287 s)
+done 6 of 27: ms-design-stop NOTICED, 3 failed, 0 errors of 35  (2026-12-25T20:03:38Z, 355 s)
+done 7 of 27: ms-design-hard-p NOTICED, 13 failed, 0 errors of 35  (2026-12-25T20:05:36Z, 289 s)
+done 8 of 27: ms-design-hard-weak NOTICED, 4 failed, 0 errors of 35  (2026-12-25T20:06:42Z, 355 s)
+done 9 of 27: ms-design-hard-one NOTICED, 10 failed, 0 errors of 35  (2026-12-25T20:08:56Z, 367 s)
+done 10 of 27: ms-truth-site-known NOTICED, 95 failed, 0 errors of 35  (2026-12-25T20:09:38Z, 361 s)
+done 11 of 27: ms-truth-sample-site NOTICED, 34 failed, 0 errors of 35  (2026-12-25T20:11:33Z, 357 s)
+done 12 of 27: ms-truth-occupied NOTICED, 11 failed, 0 errors of 35  (2026-12-25T20:12:25Z, 343 s)
+done 13 of 27: ms-gof-scenario-p NOTICED, 1 failed, 0 errors of 35  (2026-12-25T20:14:31Z, 335 s)
+done 14 of 27: ms-gof-scenario-stop NOTICED, 5 failed, 0 errors of 35  (2026-12-25T20:15:25Z, 347 s)
+done 15 of 27: ms-inrule-theta-high NOTICED, 2 failed, 0 errors of 35  (2026-12-25T20:17:04Z, 331 s)
+done 16 of 27: design-kind NOTICED, 2 failed, 0 errors of 17  (2026-12-25T20:17:42Z, 317 s)
+done 17 of 27: rule-loosened NOTICED, 2 failed, 0 errors of 17  (2026-12-25T20:19:48Z, 317 s)
+done 18 of 27: design-low-p NOTICED, 12 failed, 0 errors of 17  (2026-12-25T20:20:40Z, 315 s)
+done 19 of 27: design-small NOTICED, 6 failed, 0 errors of 17  (2026-12-25T20:22:29Z, 325 s)
+done 20 of 27: design-rare NOTICED, 2 failed, 0 errors of 17  (2026-12-25T20:23:03Z, 321 s)
+done 21 of 27: design-split NOTICED, 5 failed, 0 errors of 17  (2026-12-25T20:23:51Z, 191 s)
+done 22 of 27: design-falling NOTICED, 8 failed, 0 errors of 17  (2026-12-25T20:25:03Z, 315 s)
+done 23 of 27: design-state-first-visit NOTICED, 2 failed, 0 errors of 17  (2026-12-25T20:27:50Z, 321 s)
+done 24 of 27: design-state-lazy NOTICED, 2 failed, 0 errors of 17  (2026-12-25T20:28:22Z, 319 s)
+done 25 of 27: design-truth-all-visits NOTICED, 7 failed, 0 errors of 17  (2026-12-25T20:29:10Z, 319 s)
+done 26 of 27: design-truth-by-position NOTICED, 2 failed, 0 errors of 17  (2026-12-25T20:30:20Z, 317 s)
+done 27 of 27: design-detected-truth NOTICED, 1 failed, 0 errors of 17  (2026-12-25T20:32:57Z, 307 s)
+
+design-kind            NOTICED   a standard design re-marked hard
+   tests: recovery-occupancy; 2 failed, 0 errors of 17  (2026-12-25T20:17:42Z, 317 s)
+      red: test-recovery-occupancy.R: the designs are the ones the plan fixed, each marked standard or hard
+rule-loosened          NOTICED   the rule for a standard design loosened to 10 sites
+   tests: recovery-occupancy; 2 failed, 0 errors of 17  (2026-12-25T20:19:48Z, 317 s)
+      red: test-recovery-occupancy.R: every standard design meets the rule, and every hard one breaks it or an assumption
+design-low-p           NOTICED   the low-detection design given p 0.5
+   tests: recovery-occupancy; 12 failed, 0 errors of 17  (2026-12-25T20:20:40Z, 315 s)
+      red: test-recovery-occupancy-hard.R: low detection and few visits: the boundary is flagged, and the two biases have opposite signs
+      red: test-recovery-occupancy.R: every standard design meets the rule, and every hard one breaks it or an assumption
+design-small           NOTICED   the small design given 200 sites
+   tests: recovery-occupancy; 6 failed, 0 errors of 17  (2026-12-25T20:22:29Z, 325 s)
+      red: test-recovery-occupancy-hard.R: a small survey is biased high, and no check says so
+      red: test-recovery-occupancy.R: every standard design meets the rule, and every hard one breaks it or an assumption
+design-rare            NOTICED   the rare-species design given psi 0.5
+   tests: recovery-occupancy; 2 failed, 0 errors of 17  (2026-12-25T20:23:03Z, 321 s)
+      red: test-recovery-occupancy-hard.R: a rare species is biased high, and no check says so
+design-falling         NOTICED   detection that does not fall by pass
+   tests: recovery-occupancy; 8 failed, 0 errors of 17  (2026-12-25T20:25:03Z, 315 s)
+      red: test-recovery-occupancy-hard.R: detection that falls by pass biases psi high when one p is fitted
+      red: test-recovery-occupancy.R: every standard design meets the rule, and every hard one breaks it or an assumption
+design-split           NOTICED   the split design given occupancy that changes smoothly
+   tests: recovery-occupancy; 5 failed, 0 errors of 17  (2026-12-25T20:23:51Z, 191 s)
+      red: test-recovery-occupancy-hard.R: a covariate that splits the sites: the fitted values flag it where the headline row often does not
+      red: test-recovery-occupancy.R: every standard design meets the rule, and every hard one breaks it or an assumption
+design-state-first-visit NOTICED   closure's state read at the first visit, not as ever used
+   tests: recovery-occupancy; 2 failed, 0 errors of 17  (2026-12-25T20:27:50Z, 321 s)
+      red: test-recovery-occupancy-hard.R: with closure broken, psi is neither occupancy at a visit nor the share of sites ever used
+      red: test-recovery-occupancy.R: a design's states give each fitted site its own truth and its own state, by the row of y
+design-state-lazy      NOTICED   every design's state read by the loop's last choice
+   tests: recovery-occupancy; 2 failed, 0 errors of 17  (2026-12-25T20:28:22Z, 319 s)
+      red: test-recovery-occupancy-hard.R: with closure broken, psi is neither occupancy at a visit nor the share of sites ever used
+      red: test-recovery-occupancy.R: a design's states give each fitted site its own truth and its own state, by the row of y
+design-truth-all-visits NOTICED   a design's true probability counting visits that were not made
+   tests: recovery-occupancy; 7 failed, 0 errors of 17  (2026-12-25T20:29:10Z, 319 s)
+      red: test-recovery-occupancy.R: a design's states give each fitted site its own truth and its own state, by the row of y
+      red: test-recovery-occupancy.R: occupancy meets the bar on a standard design: drops
+      red: test-recovery-occupancy.R: occupancy meets the bar on a standard design: covariates
+design-truth-by-position NOTICED   a design's truth matched to fitted sites by position
+   tests: recovery-occupancy; 2 failed, 0 errors of 17  (2026-12-25T20:30:20Z, 317 s)
+      red: test-recovery-occupancy.R: a design's states give each fitted site its own truth and its own state, by the row of y
+design-detected-truth  NOTICED   a design's truth for a detected site left at the formula's value
+   tests: recovery-occupancy; 1 failed, 0 errors of 17  (2026-12-25T20:32:57Z, 307 s)
+      red: test-recovery-occupancy.R: a design's states give each fitted site its own truth and its own state, by the row of y
+ms-rule-samples        NOTICED   the rule for a standard design counting a site with one sample as resampled
+   tests: recovery-multiscale; 2 failed, 0 errors of 35  (2026-12-25T19:58:03Z, 365 s)
+      red: test-recovery-multiscale.R: every standard design meets the rule, and every hard one breaks it
+ms-design-samples      NOTICED   the design with samples that differ in number given eight at every site
+   tests: recovery-multiscale; 1 failed, 0 errors of 35  (2026-12-25T19:57:42Z, 345 s)
+      red: test-recovery-multiscale.R: the designs are the ones the plan fixed, each marked standard or hard
+ms-design-stop         NOTICED   the design that stops at a first positive running every replicate
+   tests: recovery-multiscale; 3 failed, 0 errors of 35  (2026-12-25T20:03:38Z, 355 s)
+      red: test-recovery-multiscale-hard.R: only the design and the scenario that stop at a positive show the pattern of a stopping rule
+      red: test-recovery-multiscale.R: every standard design meets the rule, and every hard one breaks it
+ms-design-hard-theta   NOTICED   the design with DNA in nearly every sample given a theta inside the rule
+   tests: recovery-multiscale; 6 failed, 0 errors of 35  (2026-12-25T20:02:49Z, 287 s)
+      red: test-recovery-multiscale-hard.R: DNA in nearly every sample: theta is at a boundary in a third of fits, which then report no interval
+      red: test-recovery-multiscale.R: the designs are the ones the plan fixed, each marked standard or hard
+      red: test-recovery-multiscale.R: every standard design meets the rule, and every hard one breaks it
+ms-design-hard-p       NOTICED   the design with low detection given a p inside the rule
+   tests: recovery-multiscale; 13 failed, 0 errors of 35  (2026-12-25T20:05:36Z, 289 s)
+      red: test-recovery-multiscale-hard.R: few replicates with low detection: psi and the states run high, and theta is often at a boundary
+      red: test-recovery-multiscale.R: the designs are the ones the plan fixed, each marked standard or hard
+      red: test-recovery-multiscale.R: every standard design meets the rule, and every hard one breaks it
+ms-design-hard-weak    NOTICED   the design with DNA in few samples given a theta that puts it inside the rule
+   tests: recovery-multiscale; 4 failed, 0 errors of 35  (2026-12-25T20:06:42Z, 355 s)
+      red: test-recovery-multiscale-hard.R: many samples with DNA in few: outside the rule on site detection, and the site state runs a little high
+      red: test-recovery-multiscale.R: the designs are the ones the plan fixed, each marked standard or hard
+      red: test-recovery-multiscale.R: every standard design meets the rule, and every hard one breaks it
+ms-design-hard-one     NOTICED   the design with one sample a site given two
+   tests: recovery-multiscale; 10 failed, 0 errors of 35  (2026-12-25T20:08:56Z, 367 s)
+      red: test-recovery-multiscale-hard.R: one sample a site: only the product of psi and theta is estimated, and the fit says so
+      red: test-recovery-multiscale.R: the designs are the ones the plan fixed, each marked standard or hard
+ms-truth-site-known    NOTICED   the truth for a site with a positive left as estimated
+   tests: recovery-multiscale; 95 failed, 0 errors of 35  (2026-12-25T20:09:38Z, 361 s)
+      red: test-recovery-multiscale-hard.R: many samples with DNA in few: outside the rule on site detection, and the site state runs a little high
+      red: test-recovery-multiscale.R: a design's states give each site and each sample its own truth and state, by the row and column of y
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: goby_like
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: balanced
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: theta_covariate
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: stop_after_positive
+ms-truth-sample-site   NOTICED   the truth for an empty sample not weighted by its site's state
+   tests: recovery-multiscale; 34 failed, 0 errors of 35  (2026-12-25T20:11:33Z, 357 s)
+      red: test-recovery-multiscale-hard.R: many samples with DNA in few: outside the rule on site detection, and the site state runs a little high
+      red: test-recovery-multiscale-hard.R: few replicates with low detection: psi and the states run high, and theta is often at a boundary
+      red: test-recovery-multiscale.R: a design's states give each site and each sample its own truth and state, by the row and column of y
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: goby_like
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: balanced
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: theta_covariate
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: stop_after_positive
+ms-truth-occupied      NOTICED   a sample's drawn state read as its site's
+   tests: recovery-multiscale; 11 failed, 0 errors of 35  (2026-12-25T20:12:25Z, 343 s)
+      red: test-recovery-multiscale-hard.R: many samples with DNA in few: outside the rule on site detection, and the site state runs a little high
+      red: test-recovery-multiscale-hard.R: few replicates with low detection: psi and the states run high, and theta is often at a boundary
+      red: test-recovery-multiscale.R: a design's states give each site and each sample its own truth and state, by the row and column of y
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: goby_like
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: balanced
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: theta_covariate
+      red: test-recovery-multiscale.R: multi-scale occupancy meets the bar on a standard design: stop_after_positive
+ms-gof-scenario-p      NOTICED   the scenario with two values of p giving one to each site
+   tests: recovery-multiscale; 1 failed, 0 errors of 35  (2026-12-25T20:14:31Z, 335 s)
+      red: test-recovery-multiscale-hard.R: a scenario's survey is the one its numbers describe
+ms-gof-scenario-stop   NOTICED   the scenario that stops at a first positive running every replicate
+   tests: recovery-multiscale; 5 failed, 0 errors of 35  (2026-12-25T20:15:25Z, 347 s)
+      red: test-recovery-multiscale-hard.R: goodness of fit sees replicates too alike, not theta that differs, and is not run where they stop
+      red: test-recovery-multiscale-hard.R: only the design and the scenario that stop at a positive show the pattern of a stopping rule
+      red: test-recovery-multiscale-hard.R: a scenario's survey is the one its numbers describe
+ovl-series-half        NOTICED   the series' terms at half their size
+   tests: pk_fit_overlap|recovery-overlap(-hard)?$; 35 failed, 0 errors of 31  (2026-12-25T20:00:47Z, 530 s)
+      red: test-recovery-overlap-hard.R: with 25 detections of each the estimate is three times as loose, and every fit is flagged
+      red: test-recovery-overlap-hard.R: below the floor, near the top of the range, the estimate runs low and no check says so
+      red: test-recovery-overlap-hard.R: sharp peaks outside the range are recovered about as well as inside it
+      red: test-recovery-overlap-hard.R: a true overlap of 1 is estimated low, its interval almost never holds it, and no check sees it
+      red: test-recovery-overlap.R: the one_two_peaks design recovers the overlap to the bar, with no error and no flag
+      red: test-recovery-overlap.R: the shifted design recovers the overlap to the bar, with no error and no flag
+      red: test-recovery-overlap.R: the unequal design recovers the overlap to the bar, with no error and no flag
+      red: test-recovery-overlap.R: the high_end design recovers the overlap to the bar, with no error and no flag
+      red: test-pk_fit_overlap.R: each species' density is the mean of a von Mises kernel at each of its detections
+      red: test-pk_fit_overlap.R: a density runs on through midnight
+      red: test-pk_fit_overlap.R: with a scarce species the overlap is the area under the lower density
+      red: test-pk_fit_overlap.R: with 50 or more of each it is read at the detections, each species' share of the other's density
+      red: test-pk_fit_overlap.R: a species set against itself overlaps wholly, and two that never meet not at all
+      red: test-pk_fit_overlap.R: detections all at one time, or spread evenly, are still estimated
+      red: test-pk_fit_overlap.R: a resample is the detections drawn again, carried as how often each was drawn
+      red: test-pk_fit_overlap.R: the estimate and every resample of it stay inside 0 and 1
+      red: test-pk_fit_overlap.R: the interval's ends are held at 0 and at 1 in a fit
+      red: test-pk_fit_overlap.R: the density and the bandwidth are activity's
+      red: test-pk_fit_overlap.R: the density, the bandwidth and both estimators are overlap's
+ovl-interval-unmoved   NOTICED   the interval left at the resamples' quantiles
+   tests: pk_fit_overlap|recovery-overlap(-hard)?$; 12 failed, 0 errors of 31  (2026-12-25T20:00:47Z, 530 s)
+      red: test-recovery-overlap.R: the high_end design recovers the overlap to the bar, with no error and no flag
+      red: test-pk_fit_overlap.R: the standard error is the resamples' spread, and the interval their quantiles moved by their bias
+      red: test-pk_fit_overlap.R: the three intervals a bootstrap gives are each as defined, and the fit reports the one chosen
+      red: test-pk_fit_overlap.R: the interval's ends are held at 0 and at 1 in a fit
+ms-inrule-theta-high   NOTICED   theta above the rule's ceiling read as inside
+   tests: recovery-multiscale-designs|recovery-multiscale(-hard)?$; 2 failed, 0 errors of 35  (2026-12-25T20:17:04Z, 331 s)
+      red: test-recovery-multiscale.R: every standard design meets the rule, and every hard one breaks it
+      red: test-recovery-multiscale-designs.R: a survey is inside the rule by every part, and above 0.5 by its occupancy's floor
+
+27 of 27 mutations noticed
+
+47 of 83 tests turned red under at least one mutation; 36 under none:
+   test-pk_fit_overlap.R: a fit is a pk_fit with one estimate, its bootstrap interval, and no likelihood
+   test-pk_fit_overlap.R: a level or a number of resamples that gives no interval is refused
+   test-pk_fit_overlap.R: an overlap of 1 keeps its interval: no search stopped there
+   test-pk_fit_overlap.R: the checks say what was counted and what could not be run
+   test-pk_fit_overlap.R: the concentration a moment gives is the root of the Bessel ratio, at every length
+   test-pk_fit_overlap.R: the kernel's concentration is Taylor's rule at the largest of three moment concentrations, times c
+   test-pk_fit_overlap.R: the overlap is the same whichever species is called a; read at the detections, wherever the day starts
+   test-pk_fit_overlap.R: the same seed gives the same interval, and the estimate needs no seed
+   test-pk_fit_overlap.R: times that are not times of day in radians are refused
+   test-pk_fit_overlap.R: with no resamples the estimate comes back alone
+   test-recovery-multiscale-designs.R: a form table that is not exactly the admitted cells, or has a number missing, is refused
+   test-recovery-multiscale-designs.R: a miss at a larger value takes every smaller value with it
+   test-recovery-multiscale-designs.R: a range table that is not the whole grid, or has a number missing, is refused
+   test-recovery-multiscale-designs.R: a table for the floor above 0.5 that is not the whole grid, or has a number missing, is refused
+   test-recovery-multiscale-designs.R: a table that is not the whole grid, or has a number missing, is refused
+   test-recovery-multiscale-designs.R: both numbers of samples and every site count are read, with room
+   test-recovery-multiscale-designs.R: each end of the range walks out from 0.5 and stops at the first value with a cell outside
+   test-recovery-multiscale-designs.R: each occupancy's floor is the lowest detection with every cell inside at it and above
+   test-recovery-multiscale-designs.R: every admitted cell inside keeps the wording at half; any cell outside makes it every site
+   test-recovery-multiscale-designs.R: every site count is read, and a kind that meets with too little room is outside
+   test-recovery-multiscale-designs.R: the cells above 0.5 each give their detection, with theta inside the rule
+   test-recovery-multiscale-designs.R: the facts of the floor above 0.5 are the ones the gate wrote, and its lowest detection is the floor's
+   test-recovery-multiscale-designs.R: the floor is the lowest site detection at which every kind at it and above meets with room
+   test-recovery-multiscale-designs.R: the form measures the nine cells the wording admits, each at the detection it names
+   test-recovery-multiscale-designs.R: the form's facts are the ones the gate wrote
+   test-recovery-multiscale-designs.R: the grid the floor is read on is the one the gate wrote
+   test-recovery-multiscale-designs.R: the range climbs while each occupancy has a floor, and stops at the first without
+   test-recovery-multiscale-designs.R: the range's facts are the ones the gate wrote
+   test-recovery-multiscale-designs.R: where no value qualifies the floor is the fallback, and the answer says so
+   test-recovery-multiscale-hard.R: replicates stopped after a batch with a positive are not read as a stopping rule, and the check fails
+   test-recovery-occupancy-hard.R: the goodness-of-fit check rejects rarely where the model holds, and has little power elsewhere
+   test-recovery-occupancy-hard.R: the stopping rule is applied to a scenario that names it, and to no other survey
+   test-recovery-occupancy.R: occupancy meets the bar on a standard design: camera_weeks
+   test-recovery-occupancy.R: occupancy meets the bar on a standard design: falling_p_by_pass
+   test-recovery-occupancy.R: occupancy meets the bar on a standard design: long_weak
+   test-recovery-occupancy.R: occupancy meets the bar on a standard design: pcr_visits
+finished 2026-12-25T20:32:57Z

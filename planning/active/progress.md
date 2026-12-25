@@ -91,3 +91,17 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-25 (resume)
+
+- Phases 1 to 3 done: the timing script and serial baseline (ab5f050), the split (11a1469, its
+  alignment log ff8e320), parallel running and the serial mutation rows (90b9985, 332ab89,
+  2e46f8b), the record so far (5ed08b2, 4ebaa7b, fcc524f)
+- The 27 mutation rows turn red the same tests as in the #109 table, log in
+  `data-raw/logs/recovery_run/20261225_i151_recovery_mutate_rows.txt`
+- Phase 4 under way: run 51834792023 of the temporary workflow times the arms on the runner.
+  `tests/testthat.R`'s values (4 test processes, one BLAS thread), its comment saying they were
+  measured on the check's runner, and the `CLAUDE.md` bullet are provisional until that run is
+  read and the gate's rule applied
+- Next: read the run, apply the rule, remove the temporary workflow, Phase 5, `/code-check branch`
+  and on to the pull request

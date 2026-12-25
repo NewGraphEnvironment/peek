@@ -55,7 +55,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
 - [x] Run it serially on the unchanged tree (`TESTTHAT_PARALLEL=FALSE`) and keep the table as the
   baseline every later run is compared with, logged under `data-raw/logs/check_time/` with its
   README
-- [ ] Record a local `devtools::test()`'s wall time and worker count on the unchanged tree
+- [x] Record a local `devtools::test()`'s wall time and worker count on the unchanged tree
   (review 9)
 - [x] Read from the baseline: seconds by file and by block, to balance the split and to order
   `start-first`. Tables are compared by model family (the file name less `-hard`) and test name,
@@ -69,7 +69,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
   `test-recovery-occupancy-hard.R`: blocks moved whole, no name, seed, repeat count or
   expectation changed; each file's header says what it holds and where the rest is, and the
   timing sentences are re-written from the measurement
-- [ ] `data-raw/recovery_mutate.R`: the rows filtering on `recovery-overlap$` and
+- [x] `data-raw/recovery_mutate.R`: the rows filtering on `recovery-overlap$` and
   `recovery-multiscale$` take the `-hard` file too; every row's `tests` filter selects the same
   set of test names after as before, shown by a script over every row against the baseline table
 - [x] The two designs tests' headers that name a live file (`test-recovery-overlap-designs.R`,
@@ -85,7 +85,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
   that moved (grep `test-recovery-` across `tests/`, `research/`, `CLAUDE.md`, `data-raw/`)
 - [x] The split tree, run serially: the same test names with the same expectation, failure and skip
   counts as the baseline
-- [ ] After the split is committed, run with `data-raw/recovery_mutate.R <ids>` the rows that only
+- [x] After the split is committed, run with `data-raw/recovery_mutate.R <ids>` the rows that only
   the three files turned red in the last full table (24 in
   `data-raw/logs/recovery_run/20261202_i109_recovery_mutate_table.txt`; take later logs' rows too)
   and the rows whose filter changed. Each row's `red:` lines, keyed as above, are the same as in
@@ -99,7 +99,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
 - [x] `data-raw/recovery_mutate.R`: each row's run sets `TESTTHAT_PARALLEL=FALSE`, so rows side by
   side start no workers of their own; shown by hand: with the line, a two-file row's run starts no
   test process, and without it, it does
-- [ ] The whole suite in parallel, both ways (review 9): `devtools::test()` (from source), with
+- [x] The whole suite in parallel, both ways (review 9): `devtools::test()` (from source), with
   its wall time and worker count beside Phase 1's, and `check_time.R` (installed). Same names and
   results as the baseline; a test that fails only in parallel is fixed in the test's own setup,
   never skipped or loosened
@@ -131,7 +131,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
   seen, plus 1.8 times the measured check step)
 - [ ] `CLAUDE.md`: the recovery tests' files (`-hard` beside the main one, the helper), parallel
   running, `TESTTHAT_CPUS` for a local run, and that the mutation script runs serially
-- [ ] `research/lessons.md`: what this branch learned, if anything does not fit what is there
+- [x] `research/lessons.md`: what this branch learned, if anything does not fit what is there
 - [ ] Merge `main` if it moved (moves 13, 14 and 16 also edit the mutation table), then redo the
   name comparison and the alignment check
 

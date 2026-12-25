@@ -188,3 +188,10 @@ with every bundle rebuilt: 666 of 666 noticed in 2 hours 10 minutes at 4 workers
 Max, and 516 of 531 tests turned red. The 15 left green are fourteen of the 16 #68's table left
 green, each for the reason `research/recovery.md` gives, and none of them a test this branch
 added; the floor's bundle test, the 16th, now turns red.
+
+`20261225_i151_recovery_mutate_rows.txt` is 27 rows run by id at `fcc524f`, after peek#151 moved
+the hard designs and goodness-of-fit runs of occupancy, multi-scale occupancy and activity
+overlap into `-hard` test files: the 24 rows that only those three models' recovery files turned
+red in the #109 table, and the three rows whose test filter changed to take the second file.
+Keyed by model and test name, every row turns red the same tests as in
+`20261202_i109_recovery_mutate_table.txt`.

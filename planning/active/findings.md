@@ -55,3 +55,10 @@ on the check's runner, so what more workers gain is measured first.
 done: a runner's R profile sets `options(Ncpus = 1)`, which testthat reads before
 `TESTTHAT_CPUS`; per-test seconds read near 0 in a parallel run; runners differ by up to 1.8
 times, so arms are compared within one runner.
+
+## Measured while running (2026-12-25 UTC)
+
+- Under Claude Code (`CLAUDECODE` set, `testthat:::is_llm()`), `devtools::test()` uses testthat's
+  `Llm` reporter, which supports parallel running; the `Stop` reporter does not.
+- The 27 mutation rows took an hour with 4 rows side by side (19:32:48Z to 20:32:57Z), the
+  unmutated 83 tests first taking 19 minutes of it.
