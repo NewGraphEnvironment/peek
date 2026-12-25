@@ -216,7 +216,7 @@ moves, and #9 points here.
 | - [x] 10 | #103 | 13: before the flip (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/111 | B | 8 | opus |
 | - [x] 11 | #109 | 14, 15: removal's statistic that keeps sites apart; multi-scale above 0.5 (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/120 | A | 9 | opus |
 | - [x] 12 | #129 | 16: text keys before a radix sort (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/138 | A | — | sonnet |
-| - [ ] 13 | #130 | 17: a history's calendar (3 issues) | open: PR #128 merged | A | 12, 15 | opus |
+| - [x] 13 | #130 | 17: a history's calendar (3 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/157 | A | 12, 15 | opus |
 | - [ ] 14 | #131 | 18: the species by units matrix (1 issue) | open | A | 13 | opus |
 | - [x] 15 | #140 | 19: Latin-1 names in the history steps (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/144 | A | 12 | sonnet |
 | - [ ] 16 | #155 | 20: what the Wildlife Insights reader drops and corrects (2 issues) | open: PR #128 merged | B | — | opus |
@@ -435,7 +435,7 @@ since move 13 edits two of the same steps.
 
 ### 17. A history's calendar
 
-- [ ] Carried by move 13, #130
+- [x] Carried by move 13, #130 (merged in https://github.com/NewGraphEnvironment/peek/pull/157)
 
 **Touches:** `R/pk_history_build.R`, `R/pk_effort_tally.R`, `R/pk_history_units.R`, `R/pk_records_wi.R`, a new `R/pk_history_days.R`, `R/records-columns.R`, `tests/testthat/test-pk_history_build.R`, `tests/testthat/test-pk_effort_tally.R`, `tests/testthat/test-pk_history_units.R`, a new `tests/testthat/test-pk_history_days.R`, `data-raw/history_units_measure.R`, `data-raw/logs/history_units_measure/`, `data-raw/recovery_mutate.R`, `research/records.md`, `vignettes/wildlife-insights.Rmd`, `NEWS.md`
 
