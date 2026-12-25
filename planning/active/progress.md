@@ -108,3 +108,20 @@ mandate; the merge stays with me.
   a new `stopifnot()`. `research/records.md` 3,262 words by the research check, 3,270 on `main`.
   Two NEWS bullets. `pkgdown::check_pkgdown()` clean
 - Next: Phase 4, the two real surveys, the mutation rows and the full checks
+
+## Phase 4, 2026-12-25
+
+- The two surveys: `main` and the branch give identical records, deployments and checks less the new
+  row, and every count equals its dropped rows; a trial shift on three deployments (`findings.md`)
+- Mutation rows: 40 new, and all 116 of the reader's run at `a1a8376`: 116 noticed, every reader test
+  turned red under at least one (`data-raw/logs/recovery_run/20261225_i155_recovery_mutate_rows.txt`)
+- The whole suite, one process a file: 38 files, 658 tests, none red, one skipped as expected.
+  `R CMD check` with its tests left to that run: OK, no notes; the reader, history, effort, event,
+  naming and reference tests then run against the installed package: 206, none red, 6 skipped where
+  there is no source tree. Lint: six new `object_usage` notes, all testthat or helper functions the
+  linter does not see from a test file's own helper
+- `main` had not moved since the park, so nothing was merged. The alignment check and the public scan
+  pass, the scan's hits being `main`'s
+- `/code-check branch`: three rounds. Round 1 found two (a stale sentence in `pk_history_times()`'s
+  help, a phrase in this file); rounds 2 and 3 were clean, and none found a defect inside a fix
+- Commits: 4da038f, a8216c2, 806f7b9, a1a8376, 85e0112, and the logs and lessons after it

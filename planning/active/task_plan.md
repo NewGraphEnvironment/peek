@@ -163,7 +163,7 @@ Answered by the owner at the plan gate, 2026-12-25 (the issue's "Answered at the
       moved equals the pictures in the window, and those rows leave `dropped` (review 8). By
       aggregates only. Nothing of either
       survey goes in the repository beyond counts
-- [ ] Merge `main` again if it moved, before the rows and the review's last round, and count the
+- [x] Merge `main` again if it moved, before the rows and the review's last round, and count the
       words of `research/records.md` again after it (review 10)
 - [x] Mutation rows in `data-raw/recovery_mutate.R`, after the cameras' clock's: a dropped kind
       left out of the table (one a kind), a reason swapped, the side swapped, the gap taken from the
@@ -178,15 +178,15 @@ Answered by the owner at the plan gate, 2026-12-25 (the issue's "Answered at the
 - [x] Run by id every row whose id starts `wi-` and the new ones, at 8 workers, with the code committed;
       log to `data-raw/logs/recovery_run/<yyyymmdd>_i155_recovery_mutate_rows.txt` and its row in that
       directory's README; every row noticed, every new test red under at least one
-- [ ] At one time, as separate processes: the test suite one process a file, `lintr` against a scratch
+- [x] At one time, as separate processes: the test suite one process a file, `lintr` against a scratch
       install and compared with `main`'s, and `R CMD check`
 - [x] Lessons to `research/lessons.md`, "Readers", if the work taught any
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: #126 by hand-written rows and by each count held to its rows, on made-up
