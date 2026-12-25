@@ -219,3 +219,40 @@ test_that("one site spelled in Latin-1 and in UTF-8 is one site on each day and 
   }
   in_both_locales(check)
 })
+
+test_that("a table moved to UTC with its offset gives the days and weeks the cameras' clock gives", {
+  x <- example_clocks()
+  for (by in c("day", "week")) {
+    expect_identical(pk_effort_tally(x$utc, by = by), pk_effort_tally(x$camera, by = by))
+  }
+  # by visit nothing is cut into days, and the times are the table's own
+  visits <- pk_effort_tally(x$utc)
+  expect_identical(visits$start, pk_effort_tally(x$camera)$start + 6 * 3600)
+  # with no column the days are UTC days
+  bare <- pk_effort_tally(x$utc[setdiff(names(x$utc), "utc_offset")], by = "day")
+  expect_gt(nrow(bare), nrow(pk_effort_tally(x$utc, by = "day")))
+})
+
+test_that("each camera's days are its own clock's, on one calendar of dates", {
+  own <- function(site) camera(site, "2024-06-03 16:00:00", "2024-06-04 06:00:00")
+  x <- rbind(on_clock(own("west"), -6), on_clock(own("east"), 10))
+  out <- pk_effort_tally(x, by = "day")
+  expect_identical(out$site, c("east", "east", "west", "west"))
+  expect_identical(out$period, as.Date(rep(c("2024-06-03", "2024-06-04"), 2)))
+  expect_equal(out$days, rep(c(8, 6) / 24, 2), tolerance = 1e-12)
+  # a missing offset is the clock as written
+  x <- own("a")
+  want <- pk_effort_tally(x, by = "day")
+  x$utc_offset <- NA
+  expect_identical(pk_effort_tally(x, by = "day"), want)
+})
+
+test_that("effort by day refuses an offset it cannot read", {
+  x <- camera("a", "2024-06-03 00:00:00", "2024-06-05 00:00:00", c("2024-06-03 05:00:00", "2024-06-04 05:00:00"))
+  for (bad in bad_offsets) {
+    x$utc_offset <- bad$offset
+    expect_error(pk_effort_tally(x, by = "day"), bad$says, fixed = TRUE)
+  }
+  x$utc_offset <- -6
+  expect_identical(nrow(pk_effort_tally(x[0, ], by = "week")), 0L)
+})

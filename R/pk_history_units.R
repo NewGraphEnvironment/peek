@@ -19,8 +19,10 @@
 #' lost: the two kinds cannot be stacked.
 #'
 #' @section What a cut does to a row:
-#' A cut falls at midnight UTC, the clock the table's times are on, on its day of each year. A
-#' deployment out across one becomes one survey unit on each side, each with its own `start`
+#' A cut falls at midnight on its day of each year: the cameras' midnight where the table's
+#' column `utc_offset` gives its hours ahead of UTC, and midnight UTC in a table with no such
+#' column (see "Whose days" in [pk_history_build()]). The times of the pieces are in UTC, as the
+#' table's are. A deployment out across one becomes one survey unit on each side, each with its own `start`
 #' and `end` and a share of the `effort` by time. Its rows go to the pieces as follows:
 #' \itemize{
 #'   \item A detection goes to the piece its `time` falls in, and one on the instant of a cut
@@ -61,7 +63,7 @@
 #' x <- pk_records_wi(system.file("extdata", "wi_example", package = "peek"), survey = "example")
 #'
 #' # each place in summer from 1 April and winter from 1 October: these places' cameras ran
-#' # from March into May, so each place is cut at midnight UTC on 1 April
+#' # from March into May, so each place is cut at the cameras' midnight on 1 April
 #' seasons <- pk_history_units(x, cuts = c("04-01", "10-01"))
 #' unique(seasons[c("site", "place", "period")])
 #' pk_history_build(seasons, taxon = "Odocoileus virginianus", visit = 7)
@@ -173,8 +175,11 @@ units_cut <- function(x, cuts) {
   }
   ui <- records_unit_key(x)
   first_row <- !duplicated(ui)
-  begin <- as.numeric(x$start[first_row])
-  finish <- as.numeric(x$end[first_row])
+  # on the cameras' clock, where the table gives its offset, so a cut falls at their midnight; the
+  # pieces' times go back to UTC below
+  clock <- records_clock(x)
+  begin <- as.numeric(x$start[first_row]) + clock[first_row]
+  finish <- as.numeric(x$end[first_row]) + clock[first_row]
   if (anyNA(begin)) {
     n <- sum(is.na(begin))
     chk::abort_chk(
@@ -202,7 +207,7 @@ units_cut <- function(x, cuts) {
       "so it cannot be placed in one part, for example ", records_unit_label(x, which(untimed)[1]), "."
     )
   }
-  piece <- ifelse(d & !is.na(x$time), findInterval(as.numeric(x$time), at), NA_integer_)
+  piece <- ifelse(d & !is.na(x$time), findInterval(as.numeric(x$time) + clock, at), NA_integer_)
   piece <- pmin(pmax(piece, first[ui]), last[ui])
   spread <- is.na(piece)
   row <- c(which(!spread), rep(which(spread), n[ui[spread]]))
@@ -236,8 +241,9 @@ units_cut <- function(x, cuts) {
   piece_start <- pmax(begin[u], at[k])
   piece_end <- pmin(finish[u], c(at, Inf)[k + 1L])
   length_all <- finish[u] - begin[u]
-  out$start <- as.POSIXct(piece_start, origin = "1970-01-01", tz = "UTC")
-  out$end <- as.POSIXct(piece_end, origin = "1970-01-01", tz = "UTC")
+  in_utc <- function(t) as.POSIXct(t - clock[first_row][u], origin = "1970-01-01", tz = "UTC")
+  out$start <- in_utc(piece_start)
+  out$end <- in_utc(piece_end)
   cut_here <- n[u] > 1L
   out$effort[cut_here] <- out$effort[cut_here] * (piece_end - piece_start)[cut_here] / length_all[cut_here]
   period <- as.Date(floor(at[k] / 86400), origin = "1970-01-01")

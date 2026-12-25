@@ -1,0 +1,30 @@
+history_units_measure 2026-12-24T04:48:33Z dataset example 
+peek at d52971b on R 4.5.2 
+deployments         sha256 8b4cc0e07376e3676d050c631d554ed79d195318a15c6f7f8df34db2d45fd781  deployments.csv
+images              sha256 f5f8e319d86eecaa6e228e412b0956711def409a55ef11346aa30a68a9abf268  images.csv
+
+read: 8 deployments at 7 places; 529 detections; event name on 0 of 8 deployments; fixes given: 0 ; offset given: -6 
+units: each place, as read
+units: 7 from 8 pieces of deployments
+detections kept: 529 of 529 ; days out 596.31 of 596.31 
+
+weeks (visit = 7), by place on the cameras' days, then by unit on each calendar:
+                      rows columns weeks under_half not_whole shortest_seconds
+places, cameras' days    7      13    90          4        12           172800
+UTC days                 7      14    91          5        14            21600
+cameras' days            7      13    90          4        12           172800
+from each site           7      13    88          3         5            26701
+
+fits (pk_fit_occupancy; no covariates but log days out on detection, where `fit` says so):
+                  taxon       calendar          fit visits units units_losing_every_detection occupancy weekly_detection  slope warnings
+ Odocoileus virginianus       UTC days   every week     91     7                            0     0.714            0.738     NA        0
+ Odocoileus virginianus       UTC days half or more     86     7                            0     0.714            0.742     NA        0
+ Odocoileus virginianus       UTC days     log days     91     7                            0     0.714            0.740   0.67        0
+ Odocoileus virginianus  cameras' days   every week     90     7                            0     0.714            0.766     NA        0
+ Odocoileus virginianus  cameras' days half or more     86     7                            0     0.714            0.758     NA        0
+ Odocoileus virginianus  cameras' days     log days     90     7                            0     0.714            0.771  -1.10        0
+ Odocoileus virginianus from each site   every week     88     7                            0     0.714            0.810     NA        0
+ Odocoileus virginianus from each site half or more     85     7                            0     0.714            0.803     NA        0
+ Odocoileus virginianus from each site     log days     88     7                            0     0.714            0.946 -19.63        0
+
+done 2026-12-24T04:48:34Z 

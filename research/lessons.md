@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142, #15 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142, #15, #130 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -39,6 +39,9 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   the one set of simulated surveys kept each draw where it was: every number of every other
   model, and removal's pooled row, came back identical, which `runs_compare.R` showed once it
   compared what it said it compared. (#109, 2026-12-02)
+- **Two results that must share their cells are cut by one function.** The history and its matrix
+  of days both read `history_periods()`, and the short visits and the days both `history_out()`,
+  so a change to where a period begins cannot reach one of them alone. (#130, 2026-12-24)
 
 ## Logged runs, the mutation table and CI time
 
@@ -297,6 +300,16 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   history and the day and week tally, still split in a C locale: #135). `pk_events_group()` groups by the
   same ranks it sorts by, and the tests assert an exact vector in both locales, since a set of
   events passes on `main` in C. (#129, 2026-12-17)
+- **`is.numeric(NA)` is FALSE.** A "must be a number" refusal also refuses a column of nothing but
+  `NA` typed by hand, or read blank by `read.csv()`, which is logical: ask whether all of it is
+  missing first, and test the refusal with `NA`, `NA_character_` and `NaN`. (#130, 2026-12-24)
+- **Compare a share in whole seconds and with one division.** `seconds / 86400 / days < share`
+  puts a visit out for exactly a tenth of a week under a tenth; `seconds / (days * 86400)` does
+  not. Hold the edge with a case written to sit on it. (#130, 2026-12-24)
+- **A defect no row can show red may be guarding nothing.** Cuts kept untouched times out of a
+  move to the cameras' clock and back, to save their last bit; the row that removed it went
+  unnoticed, since adding and taking off one number is exact while a time keeps its power of two
+  (2004 to 2038). The branch went, not the test. (#130, 2026-12-24)
 
 ## Readers
 
@@ -435,6 +448,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 - **A hand edit to prose is a change to review, and a count in a review record is taken by
   script.** One `str.replace()` joined two roxygen lines into one of 158 characters; an
   enumeration's own record typed 13 and 8 where `awk` on the log gave 14 and 7. (#121, 2026-12-15)
+- **A sentence true of one camera a site, or of an unbroken survey, is not true of every site.**
+  "One short visit, its last" stood in the help, `NEWS.md`, the article and the research file, and
+  three review rounds each found a condition it lacked: out without a break, "at most", the
+  site's cameras on one clock. It was cut for what holds by construction (a site's first period
+  begins as one of its cameras goes out). Try such a claim on two cameras swapped part way
+  through a period, with a gap, and on two clocks, before publishing it. (#130, 2026-12-24)
 
 ## The references and the reads against the two books
 

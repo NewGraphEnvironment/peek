@@ -1,33 +1,42 @@
-# Units larger than a deployment, and short first and last visits, measured on a Wildlife
-# Insights survey through the exported functions (peek#79): the survey read with
-# pk_records_wi(), its deployments made units with pk_history_units(), and weekly histories built
-# with pk_history_build() at min_share 0, 1/2 and 1, each fitted with pk_fit_occupancy().
+# Units larger than a deployment, and a history's calendar, measured on a Wildlife Insights survey
+# through the exported functions (peek#79, peek#130): the survey read with pk_records_wi(), its
+# deployments made units with pk_history_units(), and weekly histories built with
+# pk_history_build() on three calendars, each fitted with pk_fit_occupancy() with every week kept,
+# with weeks out at least half kept, and with log days out (pk_history_days()) on detection:
+#   UTC days         `utc_offset` dropped before the units are made, so days and cuts are UTC's
+#   cameras' days    the table as read
+#   from each site   the cameras' days, with from = "site"
 #
 # Usage, from the package root, with the code committed:
-#   WI_BUNDLE=<the unzipped bundle> WI_FIXES=<the fixes CSV> WI_DATASET=<its `dataset` value> \
+#   WI_BUNDLE=<the unzipped bundle> WI_DATASET=<a name for the survey; its `dataset` in the fixes> \
+#   WI_OFFSET=<hours the cameras' clock was ahead of UTC; empty reads the clock as written> \
+#   WI_FIXES=<the fixes CSV, or empty> \
 #   WI_REPORT=<the directory holding the first user's report tables, or empty> \
-#   UNITS=<a column of the deployments, such as event_name, or cut days such as 04-01,10-01> \
-#   TAXA=<two taxa, as the table writes them, comma separated> \
+#   UNITS=<a column of the deployments, such as event_name, cut days such as 04-01,10-01, or empty> \
+#   TAXA=<one taxon or more, as the table writes them, comma separated> \
 #   Rscript data-raw/history_units_measure.R 2>&1 |
-#     tee data-raw/logs/history_units_measure/<yyyymmdd>_i79_history_units_measure_<name>.txt
+#     tee data-raw/logs/history_units_measure/<yyyymmdd>_i<N>_history_units_measure_<name>.txt
 #
 # With UNITS a column, it is joined from attr(x, "deployments") by `visit`, as pk_records_wi()'s
-# help shows. With WI_REPORT, the units are held to the report's own `deployments.csv`, one row
-# per piece of a deployment: the same pieces, and each of our units the same pieces as one of
-# its units. It stops on any difference, and unless the cut keeps every detection and every
-# day out.
+# help shows. With WI_REPORT, the units on the cameras' days are held to the report's own
+# `deployments.csv`, one row per piece of a deployment: the same pieces, and each of our units the
+# same pieces as one of its units. It stops on any difference, unless the cut keeps every
+# detection and every day out, and unless the matrix of days agrees with each history: the same
+# cells, and under half a week where min_share = 0.5 leaves a week out.
 
 pkgload::load_all(quiet = TRUE)
-options(width = 120)
+options(width = 180)
 dir_bundle <- Sys.getenv("WI_BUNDLE")
 path_fixes <- Sys.getenv("WI_FIXES")
 dataset <- Sys.getenv("WI_DATASET")
 dir_report <- Sys.getenv("WI_REPORT")
 units_spec <- Sys.getenv("UNITS")
 taxa <- strsplit(Sys.getenv("TAXA"), ",", fixed = TRUE)[[1]]
-if (!nzchar(dataset) || !nzchar(units_spec) || length(taxa) != 2L) stop("set WI_DATASET, UNITS and two TAXA")
+offset <- if (nzchar(Sys.getenv("WI_OFFSET"))) as.numeric(Sys.getenv("WI_OFFSET")) else NULL
+if (!nzchar(dataset) || !length(taxa)) stop("set WI_DATASET and TAXA")
 cuts <- if (grepl("^[0-9]{2}-[0-9]{2}(,[0-9]{2}-[0-9]{2})*$", units_spec)) strsplit(units_spec, ",")[[1]] else NULL
-f <- c(deployments = file.path(dir_bundle, "deployments.csv"), fixes = path_fixes)
+f <- c(deployments = file.path(dir_bundle, "deployments.csv"))
+if (nzchar(path_fixes)) f <- c(f, fixes = path_fixes)
 if (nzchar(dir_report)) f <- c(f, report_deployments = file.path(dir_report, "deployments.csv"))
 absent <- f[!file.exists(f)]
 if (length(absent)) stop("no file at: ", paste(names(absent), collapse = ", "))
@@ -38,24 +47,35 @@ sha <- function(p) as.character(openssl::sha256(file(p)))
 for (i in seq_along(f)) cat(sprintf("%-19s sha256 %s  %s\n", names(f)[i], sha(f[[i]]), basename(f[[i]])))
 for (p in peek:::wi_images_files(dir_bundle)) cat(sprintf("%-19s sha256 %s  %s\n", "images", sha(p), basename(p)))
 
-fixes <- peek:::wi_csv_read(path_fixes)
-if (!"dataset" %in% names(fixes)) stop("the fixes file has no `dataset` column")
-fixes <- fixes[fixes$dataset %in% dataset, , drop = FALSE]
-x <- pk_records_wi(dir_bundle, survey = dataset, fixes = fixes)
+fixes <- NULL
+if (nzchar(path_fixes)) {
+  fixes <- peek:::wi_csv_read(path_fixes)
+  if (!"dataset" %in% names(fixes)) stop("the fixes file has no `dataset` column")
+  fixes <- fixes[fixes$dataset %in% dataset, , drop = FALSE]
+}
+x <- pk_records_wi(dir_bundle, survey = dataset, fixes = fixes, utc_offset = offset)
 dep <- attr(x, "deployments")
 x <- pk_records_check(x)
 cat("\nread:", length(unique(x$visit)), "deployments at", length(unique(x$site)), "places;",
     sum(x$detected %in% 1L), "detections; event name on", sum(!is.na(dep$event_name)), "of", nrow(dep),
-    "deployments; fixes given:", nrow(fixes), "\n")
+    "deployments; fixes given:", NROW(fixes), "; offset given:", if (is.null(offset)) "none" else offset, "\n")
 
-if (is.null(cuts)) {
+by_column <- nzchar(units_spec) && is.null(cuts)
+if (by_column) {
   if (!units_spec %in% names(dep)) stop("the deployments have no column ", units_spec)
   x[[units_spec]] <- dep[[units_spec]][match(x$visit, dep$deployment_id)]
-  u <- pk_history_units(x, by = units_spec)
+}
+make_units <- function(d) {
+  if (!nzchar(units_spec)) return(d)
+  if (by_column) pk_history_units(d, by = units_spec) else pk_history_units(d, cuts = cuts)
+}
+u <- make_units(x)
+if (by_column) {
   cat("units by", units_spec, "\n")
+} else if (nzchar(units_spec)) {
+  cat("units cut at", paste(cuts, collapse = ", "), "(the cameras' midnight)\n")
 } else {
-  u <- pk_history_units(x, cuts = cuts)
-  cat("units cut at", paste(cuts, collapse = ", "), "(midnight UTC)\n")
+  cat("units: each place, as read\n")
 }
 piece <- unique(u[c("visit", "site")])
 cat("units:", length(unique(u$site)), "from", nrow(piece), "pieces of deployments\n")
@@ -109,20 +129,40 @@ if (nzchar(dir_report)) {
 unnamed <- setdiff(taxa, x$taxon)
 if (length(unnamed)) stop("the table never names ", paste(unnamed, collapse = ", "))
 
-# weeks, and the short ones
-weeks <- function(d, share) pk_history_build(d, taxon = taxa[1], visit = 7, min_share = share)
-short_weeks <- function(d) {
-  all <- weeks(d, 0)
-  half <- weeks(d, 0.5)
-  c(rows = nrow(all), columns = ncol(all), weeks = sum(!is.na(all)), under_half = sum(is.na(half) & !is.na(all)))
+# the calendars: the records each history is built from, and where its weeks begin
+calendars <- list("cameras' days" = list(d = u, from = "survey"), "from each site" = list(d = u, from = "site"))
+if (!is.null(offset)) {
+  utc <- make_units(x[setdiff(names(x), "utc_offset")])
+  calendars <- c(list("UTC days" = list(d = utc, from = "survey")), calendars)
 }
-cat("\nweeks (visit = 7):\n")
-print(rbind(places = short_weeks(x), units = short_weeks(u)))
+weeks <- function(k, taxon, share) {
+  pk_history_build(k$d, taxon = taxon, visit = 7, from = k$from, min_share = share)
+}
 
-# the fits, at each share
-quiet_fit <- function(y) {
+# weeks, the short ones, and the matrix of days held to both
+short_weeks <- function(k) {
+  all <- weeks(k, taxa[1], 0)
+  half <- weeks(k, taxa[1], 0.5)
+  whole <- weeks(k, taxa[1], 1)
+  days <- pk_history_days(k$d, visit = 7, from = k$from)
+  if (!identical(dimnames(days), dimnames(all)) || !identical(is.na(days), is.na(all))) {
+    stop("the matrix of days has not the history's cells")
+  }
+  if (!identical(which(is.na(half) & !is.na(all)), which(days < 3.5))) {
+    stop("the weeks under half are not the ones min_share leaves out")
+  }
+  data.frame(rows = nrow(all), columns = ncol(all), weeks = sum(!is.na(all)),
+             under_half = sum(days < 3.5, na.rm = TRUE), not_whole = sum(is.na(whole) & !is.na(all)),
+             shortest_seconds = round(min(days, na.rm = TRUE) * 86400))
+}
+cat("\nweeks (visit = 7), by place on the cameras' days, then by unit on each calendar:\n")
+print(do.call(rbind, c(list("places, cameras' days" = short_weeks(list(d = x, from = "survey"))),
+                       lapply(calendars, short_weeks))))
+
+# the fits
+quiet_fit <- function(...) {
   said <- character()
-  fit <- withCallingHandlers(pk_fit_occupancy(y, nsim = 0), warning = function(w) {
+  fit <- withCallingHandlers(pk_fit_occupancy(..., nsim = 0), warning = function(w) {
     said <<- c(said, conditionMessage(w))
     invokeRestart("muffleWarning")
   })
@@ -130,22 +170,28 @@ quiet_fit <- function(y) {
 }
 rows <- list()
 for (tx in taxa) {
-  y0 <- pk_history_build(u, taxon = tx, visit = 7)
-  seen0 <- rowSums(y0 == 1L, na.rm = TRUE) > 0
-  for (share in c(0, 0.5, 1)) {
-    y <- pk_history_build(u, taxon = tx, visit = 7, min_share = share)
-    r <- quiet_fit(y)
-    est <- r$fit$estimates
-    rows[[length(rows) + 1]] <- data.frame(
-      taxon = tx, min_share = share, visits = sum(!is.na(y)), units_with_a_visit = sum(rowSums(!is.na(y)) > 0),
-      units_losing_every_detection = sum(seen0 & !(rowSums(y == 1L, na.rm = TRUE) > 0)),
-      occupancy = round(est$estimate[est$parameter == "psi"], 3),
-      weekly_detection = round(est$estimate[est$parameter == "p"], 3),
-      warnings = length(r$said)
-    )
-    for (w in unique(r$said)) cat("  ", tx, "at", share, "warned:", w, "\n")
+  for (nm in names(calendars)) {
+    k <- calendars[[nm]]
+    y0 <- weeks(k, tx, 0)
+    seen0 <- rowSums(y0 == 1L, na.rm = TRUE) > 0
+    days <- pk_history_days(k$d, visit = 7, from = k$from)
+    for (keep in c("every week", "half or more", "log days")) {
+      y <- if (keep == "half or more") weeks(k, tx, 0.5) else y0
+      r <- if (keep == "log days") quiet_fit(y, p = ~ log(days), visit = list(days = days)) else quiet_fit(y)
+      est <- r$fit$estimates
+      co <- r$fit$coefficients
+      rows[[length(rows) + 1]] <- data.frame(
+        taxon = tx, calendar = nm, fit = keep, visits = sum(!is.na(y)), units = sum(rowSums(!is.na(y)) > 0),
+        units_losing_every_detection = sum(seen0 & !(rowSums(y == 1L, na.rm = TRUE) > 0)),
+        occupancy = round(est$estimate[est$parameter == "psi"], 3),
+        weekly_detection = round(est$estimate[est$parameter == "p"], 3),
+        slope = if (keep == "log days") round(co$estimate[co$term == "log(days)"], 2) else NA_real_,
+        warnings = length(r$said)
+      )
+      for (w in unique(r$said)) cat("  ", tx, "on", nm, "with", keep, "warned:", w, "\n")
+    }
   }
 }
-cat("\nfits (pk_fit_occupancy, no covariates):\n")
+cat("\nfits (pk_fit_occupancy; no covariates but log days out on detection, where `fit` says so):\n")
 print(do.call(rbind, rows), row.names = FALSE)
 cat("\ndone", format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), "\n")
