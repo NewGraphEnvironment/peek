@@ -144,6 +144,13 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   old file's top-level expressions (comments aside), and each mutation row's `tests` pattern to
   the tests it picked before: two anchored patterns (`recovery-overlap$`) would have missed the
   `-hard` files. Seconds by test can only be read from a serial run. (#151, 2026-12-25)
+- **On Linux, hold `OMP_NUM_THREADS` to 1 before running test files side by side.** R there links
+  OpenMP, and so do `unmarked` and `TMB`; each process takes a thread a core, and several wait on
+  each other. On the check's runner, four copies of the occupancy recovery file each took 234 s
+  with one thread and passed 1,500 s without it, and the suite side by side was about four times
+  slower than serial. BLAS at one thread did not help. The Mac's builds have no OpenMP, so no
+  local run showed it. OpenMP reads the variable as R starts, so `Sys.setenv()` reaches only
+  processes started afterwards. (#151, 2026-12-25)
 
 ## Prototypes, rules and verdicts chosen on results
 

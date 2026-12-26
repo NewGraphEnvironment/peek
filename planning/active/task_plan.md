@@ -38,6 +38,12 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
   length is named in the pull request with its time, not split here.
 - **The measuring workflow is temporary**: it is on the branch only, and removed before the pull
   request. Its script and logs stay.
+- **Corrected while running (2026-12-25, mechanism):** the first measurement showed every
+  parallel arm about four times slower than serial, and a probe on the runner showed why: OpenMP
+  at a thread a core in each process. `tests/testthat.R` sets `OMP_NUM_THREADS=1` with the other
+  two, and every candidate arm of the second measurement runs with it. OpenBLAS takes that
+  variable where its own is unset, so the "BLAS default" arm is no longer distinct and is
+  dropped. The rule is otherwise unchanged.
 - **Release:** `Bump: none`, no `NEWS.md` bullet: nothing a user of the package sees changes.
 
 ## Phase 1: The baseline, on the unchanged tree

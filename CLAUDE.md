@@ -176,10 +176,12 @@ one pull request per model, so the pattern is read on one model before it is cop
   before its results exist. A hard case asserts what it is measured to do.
 - **The test files run side by side** (peek#151: `Config/testthat/parallel`, the longest first by
   `start-first`; a new slow file goes into it by its serial time, read with
-  `data-raw/check_time.R`). The check takes 4 test processes, BLAS on one thread each, from
-  `tests/testthat.R`; `devtools::test()` takes testthat's own count (2, or `options(Ncpus)`, then
-  `TESTTHAT_CPUS`), so set `TESTTHAT_CPUS=4` for a local run. The mutation script runs each row's
-  tests serially, its rows being side by side already. A test leans on no other file's state.
+  `data-raw/check_time.R`). The check takes 4 test processes, one OpenMP and one BLAS thread
+  each, from `tests/testthat.R`; `devtools::test()` takes testthat's own count (2, or
+  `options(Ncpus)`, then `TESTTHAT_CPUS`), so set `TESTTHAT_CPUS=4` for a local run. On Linux set
+  `OMP_NUM_THREADS=1` for one too: without it the run side by side is several times slower than
+  serial. The mutation script runs each row's tests serially, its rows being side by side
+  already. A test leans on no other file's state.
 - **A threshold is never loosened to pass.** A model that misses the bar on a standard design
   goes to the owner with its numbers.
 - **Tests are shown red, and the script counts which were not** (`data-raw/recovery_mutate.R`:

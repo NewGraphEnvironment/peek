@@ -71,8 +71,11 @@ times, so arms are compared within one runner.
   330-minute limit after one or two arms. BLAS at one thread did not prevent it.
 - Serial with BLAS at one thread still used 1.84 processor-seconds a second, so something besides
   BLAS runs threads. `unmarked` is compiled with RcppArmadillo and TMB, which can use OpenMP;
-  the Mac's builds do not, which is why the local parallel runs showed nothing. To be confirmed
-  on the runner (the probe job).
+  the Mac's builds do not, which is why the local parallel runs showed nothing. Confirmed by
+  the probe job of run 51873652888: 4 copies of `test-recovery-occupancy.R` side by side each
+  passed 1,500 s with OpenMP at its default (5 threads a process) and finished in 234 s held to
+  1 (2 threads); 4 copies of `test-recovery-removal.R` took 77 and 78 s. Linking `libgomp` there:
+  `libR`, `stats`, `mgcv`, `stringdist`, `TMB`, `unmarked`.
 - The 2 failures in every arm are `test-pk_records_fdis.R` under `knowledge` 0.22.1 on the tree
   before `main`'s peek#159; `main` was merged (6c01052) before the second measurement.
 
