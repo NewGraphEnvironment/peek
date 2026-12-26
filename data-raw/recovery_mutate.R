@@ -3396,7 +3396,7 @@ mutations <- list(
       "a[k] <- 2 * overlap_a(nu[[which]], k)",
       "a[k] <- overlap_a(nu[[which]], k)"
     )),
-    tests = "pk_fit_overlap|recovery-overlap$"
+    tests = "pk_fit_overlap|recovery-overlap(-hard)?$"
   ),
   list(
     id = "ovl-series-sine", what = "the sine terms multiplied by the cosines of the times",
@@ -3468,7 +3468,7 @@ mutations <- list(
       "moved = overlap_inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))",
       "moved = overlap_inside(c(lower = q[1], upper = q[2]))"
     )),
-    tests = "pk_fit_overlap|recovery-overlap$"
+    tests = "pk_fit_overlap|recovery-overlap(-hard)?$"
   ),
   list(
     id = "ovl-interval-unclipped", what = "an estimate or an interval let past 0 or 1",
@@ -7098,7 +7098,7 @@ mutations <- list(
     file = "R/recovery-multiscale.R",
     edits = list(c("theta = x$theta >= rule[[\"theta_low\"]] & x$theta <= rule[[\"theta_high\"]],",
                    "theta = x$theta >= rule[[\"theta_low\"]],")),
-    tests = "recovery-multiscale-designs|recovery-multiscale$"
+    tests = "recovery-multiscale-designs|recovery-multiscale(-hard)?$"
   ),
   list(
     id = "ms-high-constant", what = "the package's floor above 0.5 not the samples run's answer",
@@ -7578,11 +7578,12 @@ tests_runner <- c(
 # Start a test run of `pkg` without waiting for it: its output goes to `out`, its process id to
 # `out.pid`, and its exit status to `out.rc` once it has ended: written to another name and
 # then moved, so `out.rc` exists only when the run is over, however it ended, and is never
-# seen half written.
+# seen half written. The run is serial whatever DESCRIPTION says (peek#151): the rows are
+# already side by side, and each would start test processes of its own.
 tests_start <- function(runner, pkg, filter, out) {
   unlink(paste0(out, c("", ".pid", ".rc", ".rc.tmp")))
   sh <- paste(
-    'NOT_CRAN=true Rscript --vanilla "$1" "$2" "$3" > "$4" 2>&1 &',
+    'NOT_CRAN=true TESTTHAT_PARALLEL=FALSE Rscript --vanilla "$1" "$2" "$3" > "$4" 2>&1 &',
     'echo $! > "$4.pid"; wait $!; echo $? > "$4.rc.tmp"; mv "$4.rc.tmp" "$4.rc"'
   )
   system2("sh", c("-c", shQuote(sh), "sh", shQuote(runner), shQuote(pkg), shQuote(if (is.null(filter)) "" else filter),
