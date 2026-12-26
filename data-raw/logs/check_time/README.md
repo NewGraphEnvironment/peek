@@ -50,8 +50,8 @@ On the same processor model as runners 1 and 3, the suite went from 3,774 to 3,7
 R on Linux links libgomp, as do `stats`, `mgcv`, `stringdist`, `TMB` and `unmarked`, and each
 process takes a thread a processor. Test processes side by side then wait on each other. A first
 measurement (run 51834792023, 2026-12-25) left OpenMP alone: 2 and 4 test processes took 8,915 to
-10,560 s where one file after another took 1,875 to 2,358 s, and the jobs were cancelled at their
-330-minute limit. Holding BLAS to one thread did not help. The probe of the second run
+10,560 s, where one file after another, on other runners of the same run, took 1,875 to 2,358 s,
+and the jobs with the test processes were cancelled at their 330-minute limit. Holding BLAS to one thread did not help. The probe of the second run
 (`-probe.csv`) ran single files four at once: the occupancy recovery file was killed at 1,500 s
 with OpenMP threads unset and took 234 s with them at one; the removal file took about 77 s either
-way. macOS builds of R have no OpenMP, which is why no local run showed it.
+way. The Mac builds of `unmarked` and `TMB` link no OpenMP, which is why no local run showed it.
