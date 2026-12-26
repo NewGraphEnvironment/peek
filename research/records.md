@@ -317,7 +317,7 @@ to. Read as UTC and then moved by longitude, it is moved twice: on the example b
 
 - **A column is a site**, its visits and replicates read together by the rule a history pools
   by. The richness estimate takes units as independent, and visits to one site are not.
-  `pk_history_units()` makes any other unit the table's `site` first.
+  `pk_history_units()` makes a round, a season or a visit the table's `site` first.
 - **An unknown cell refuses the table**, or its site is left out by `drop_unknown = TRUE`,
   counted. On electrofishing passes a fish nobody identified hides every fish code, so leaving
   taxa out can leave none.

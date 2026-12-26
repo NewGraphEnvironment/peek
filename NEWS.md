@@ -6,8 +6,9 @@
   a taxon was detected is refused, or those sites are left out with `drop_unknown = TRUE`
   ([#59](https://github.com/NewGraphEnvironment/peek/issues/59)).
 * The article on richness measures what that choice of a unit does where the same sites are visited
-  again. With 15 sites the estimates average much closer to the truth than with each visit as a unit,
-  though one estimate varies more ([#59](https://github.com/NewGraphEnvironment/peek/issues/59)).
+  again. With 15 sites visited 10 times each, the average of the estimates is much closer to the truth
+  than with each visit as a unit, though the estimates vary more from survey to
+  survey ([#59](https://github.com/NewGraphEnvironment/peek/issues/59)).
 
 # peek 0.7.0
 

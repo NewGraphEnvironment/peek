@@ -169,7 +169,7 @@ stopifnot(
   f$repeat_visits$visits == 10, f$repeat_visits$sites == 60, off(visits) < bar_count,
   f$repeat_few$visits == 10, f$repeat_few$sites == 15, visits_few$bias < -4,
   visits_few$mean > visits_few$at_sites, visits_few$mean < visits_few$truth,
-  # with a site as the unit the 15 sites' average is much closer, and one estimate varies more
+  # with a site as the unit the 15 sites' average is much closer, and the estimates vary more
   abs(pooled_few$bias) < abs(visits_few$bias) - 3, pooled_few$sd > fitted_by("visit", "repeat_few")$sd,
   # the same 150 units at sites of their own come close
   units_of("repeat_few") == units_of("one_fifty"), one_fifty$mean - visits_few$mean > 3,
@@ -197,7 +197,7 @@ simulated, `r reps` of each kind, and every one was fitted. The answer depends o
   too few, then too many. Where the same `r f$repeat_few$sites` sites are visited
   `r f$repeat_few$visits` times each, they average `r sp(visits_few$mean)` with each visit
   counted as a unit. With each site's visits taken together as one unit they average
-  `r sp(pooled_few$mean)`: closer on average, though one estimate varies more.
+  `r sp(pooled_few$mean)`: an average closer to the truth, from estimates that vary more.
 - **The checks flag little of this.** A survey of `r units_of("few_units")` units fails a
   check in `r pct(flag("few_units"))` of cases. A survey that found half the species of a
   community of rare ones is never flagged as incomplete. A fit can pass every check and still
@@ -856,11 +856,15 @@ stopifnot(
   by_site$bias[!of_few] > by_visit$bias[!of_few], abs(by_site$bias[!of_few]) < 0.1 * by_site$species[!of_few],
   # its interval holds the truth more often, and is wider; one estimate varies more and misses by more
   all(by_site$cover > by_visit$cover), all(by_site$width > by_visit$width), all(by_site$sd > by_visit$sd),
-  all(by_site$rmse > by_visit$rmse),
+  all(by_site$rmse > by_visit$rmse), by_site$closer[of_few] > 0.55,
+  by_site$rmse[of_few] > 1.1 * by_visit$rmse[of_few],
   # more fits are flagged with 15 sites, most of those for sample coverage, and no more with 60
   by_site$flagged[of_few] > by_visit$flagged[of_few] + 0.05,
   by_site$flag_coverage[of_few] > by_site$flagged[of_few] / 2, by_visit$flag_coverage[of_few] == 0,
-  by_site$flagged[!of_few] <= by_visit$flagged[!of_few]
+  by_site$flagged[!of_few] <= by_visit$flagged[!of_few],
+  # the same number of sites visited once each, where a visit and a site are the same unit
+  all(ways$visits == 10), f$few_units$sites == f$repeat_few$sites, f$few_units$visits == 1,
+  f$few_units$spread == f$repeat_few$spread, few$mean < 0.6 * few$truth
 )
 ```
 
@@ -892,11 +896,16 @@ knitr::kable(
 With `r f$repeat_few$sites` sites the average is much closer to the truth once the visits are
 taken together, and the interval holds the truth more often. With `r f$repeat_visits$sites`
 sites the average is a little above the truth either way, and further above it with the visits
-taken together. **One estimate is not more accurate for it.** With fewer units it varies more
-from survey to survey, so its typical miss is larger and its interval wider. What taking the
-visits together gives is an average that does not fall far short where sites are few, and an
-interval that holds the truth more often. With `r f$repeat_few$sites` sites more fits fail a
-check, most of them because the estimated sample coverage is under `r pct(floor_cover)`.
+taken together. **One estimate is not more accurate for it.** In both kinds of survey it varies
+more from survey to survey with a site as the unit, its typical miss is larger and its interval
+is wider. With `r f$repeat_few$sites` sites it is the closer of the two in
+`r pct(by_site$closer[of_few])` of surveys, but it can also miss by much more. With
+`r f$repeat_few$sites` sites more fits fail a check, most of them because the estimated sample
+coverage is under `r pct(floor_cover)`.
+
+Both kinds of survey make `r ways$visits[1]` visits to each site, and it is those visits that
+bring the average close. With `r f$few_units$sites` sites visited once each, a visit and a site
+are the same unit, and the estimates average `r sp(few$mean)`.
 
 **Every species detected alike.** With `r f$even$sites` units and every species detected in
 `r pct(spreads$even[1])` of them, the estimate is close and `r pct(flag("even", "coverage"))` of fits fail the

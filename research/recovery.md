@@ -2408,11 +2408,12 @@ its bundle is `units_richness.rds`). The truth is 30:
 | `repeat_few` | a visit | 150 | 24.13 | 0.15 | 8.9 | 0.7750 | 22.0 | 0.0128 | 0.0630 |
 | | a site | 15 | 29.06 | 0.25 | 11.4 | 0.9050 | 37.6 | -0.0001 | 0.1835 |
 
-With few sites the pooled average is much the closer; with 60 it is 4.5% above the truth, one Monte
+With 15 sites the pooled average is much the closer; with 60 it is 4.5% above the truth, one Monte
 Carlo error inside the 5% bar, so which side of it is not claimed. One pooled estimate is not more
 accurate: its error is larger, and it is the closer of the two in 61% of surveys at 15 sites and 50%
-at 60. So a site is the unit because the estimate takes units as independent and because its
-interval then holds the truth more often, not for accuracy. Units of unequal effort, such as sites
+at 60. So a site is the unit because the estimate takes units as independent, and because on
+both designs its interval holds the truth more often, not for accuracy. Both designs make 10 visits a
+site; other numbers of visits were not run. Units of unequal effort, such as sites
 visited an unequal number of times, are not measured.
 
 **Equal detection.** 30 species each in 3% of 60 units: 4.7% above the truth, the interval

@@ -317,12 +317,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   (2004 to 2038). The branch went, not the test. (#130, 2026-12-24)
 
 - **A mutation row whose lines move into a helper can be noticed for the wrong reason.** One row's
-  source still matched after the lift, but its replacement named a variable now out of scope, so any
-  test would have failed on a missing object. After a lift, check that each replacement names only
+  replacement named a variable the lift put out of scope: brought to its new source and no further, it
+  would have failed any test on a missing object. After a lift, check that each replacement names only
   what is in scope, beside checking that its source is found once. (#59, 2026-12-26)
 - **`warning()` escapes text beyond ASCII in a C locale, whatever it is given.** `records_text()` keeps
-  a Latin-1 name's characters in a refusal made with `chk::abort_chk()`, and does nothing in a
-  warning, so test a name's bytes on the refusal only. (#59, 2026-12-26)
+  a Latin-1 name's characters in a refusal made with `chk::abort_chk()`, and in a warning
+  only changes which escape is written, so test a name's bytes on the refusal only. (#59, 2026-12-26)
 
 ## Readers
 

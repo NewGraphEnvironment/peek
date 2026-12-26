@@ -48,7 +48,7 @@ test_that("the matrix of a small table is the one worked by hand", {
   expect_silent(got <- pk_history_matrix(x, taxa = c("elk", "deer", "bear")))
   expect_identical(got, want)
   # whatever order the table is in, and one taxon or one site still a matrix
-  expect_identical(pk_history_matrix(x[c(6, 3, 5, 1, 4, 2), ], taxa = c("elk", "deer", "bear")), want)
+  expect_identical(pk_history_matrix(x[c(6, 3, 7, 5, 1, 4, 2), ], taxa = c("elk", "deer", "bear")), want)
   expect_identical(pk_history_matrix(x, taxa = "deer"), want["deer", , drop = FALSE])
   expect_identical(
     pk_history_matrix(x[x$site == "site10", ], taxa = c("deer", "bear")),
