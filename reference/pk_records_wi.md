@@ -32,7 +32,7 @@ pk_records_wi(
 - fixes:
 
   Corrections to the bundle: a data frame, the path to a CSV, or `NULL`,
-  the default, for none. See the section above.
+  the default, for none. See "Fixes".
 
 - model_only:
 
@@ -52,7 +52,7 @@ pk_records_wi(
 A detection-record table (see
 [`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md),
 which it passes), with a column `utc_offset` after the table's own, and
-the attributes `checks` and `deployments` described above.
+the attributes `checks`, `deployments` and `dropped` described above.
 
 ## What a row is
 
@@ -129,6 +129,32 @@ one with no timestamp, one not blank that names no taxon and no label,
 and one timed before its deployment's start or after its end. Set-up
 shots taken before a camera's recorded start are most of the last.
 
+`attr(x, "dropped")` lists them, one row per row of `images.csv`, before
+the rows of one second become one, with no rows where nothing was
+dropped: `deployment_id`, `image_id`, `filename`, `time`, `taxon` (as
+the table's), `count` (the row's own `number_of_objects`), `utc_offset`,
+and
+
+- `reason`, the name of its check after `rec_`: `orphan` (its deployment
+  is not in `deployments.csv`; blank pictures too), `no_timestamp`,
+  `no_name`, `outside`, or `model_only` where `model_only = "drop"`
+  (next section). A row with two reasons is under the first of these.
+
+- `side` and `gap_days`, for an `outside` row: `before` its deployment's
+  start or `after` its end, and how many days from it.
+
+`time` is moved to UTC as the table's is, but an `orphan`'s is as the
+camera wrote it, since its deployment's offset is not known. The rows
+follow the deployments, then time, with the orphans last. The pictures
+of a deployment a `drop` fix removes are not listed.
+
+To put a picture back, correct what dropped it with a fix (its
+deployment's dates, or a clock that reset: see "Fixes") and read the
+bundle again. A row added to the table by hand must meet
+[`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md),
+which refuses a time outside its unit's `start` and `end` and two rows
+of one taxon at one second.
+
 ## Identifications no person made
 
 Wildlife Insights' model names what it sees in a picture, and a person
@@ -191,8 +217,8 @@ makes a place in one round a unit, by the event name joined to the
 records by `visit`. A fuzzed deployment's coordinates are not where it
 was.
 
-Both attributes are read from the result as it comes back: taking
-columns from the table, or running
+These two attributes and `dropped` (above) are read from the result as
+it comes back: taking columns from the table, or running
 [`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md)
 on it, drops them.
 
@@ -204,10 +230,39 @@ with its reason: `deployment_id`, `field`, `from`, `to` and `reason`.
 `latitude` or `feature_type`, and the deployment's value is set to `to`,
 once `from` is checked against the bundle's own text (a place name as
 trimmed), so a fix stops rather than land on a bundle that has changed
-under it; or `drop`, which removes the deployment and its images (a
-deployment uploaded twice), with `from` and `to` empty. An `accept` row
-is counted and changes nothing. Other columns are ignored, so pass only
-the bundle's own rows.
+under it; `timestamp`, which moves the times of its pictures (below); or
+`drop`, which removes the deployment and its images (a deployment
+uploaded twice), with `from` and `to` empty. An `accept` row is counted
+and changes nothing. Other columns are ignored, but for the two named
+below, so pass only the bundle's own rows.
+
+A camera whose clock reset, as one can when its batteries are changed,
+writes times years from the true ones, and its pictures are dropped as
+outside its deployment. A `timestamp` fix puts them back: `from` is the
+time the camera wrote on one picture, `to` is that picture's true time,
+and every picture of the deployment moves by the difference. Both are
+written `YYYY-MM-DD HH:MM:SS`, on the camera's clock as `utc_offset`
+describes it, not in UTC. A `time` in `attr(x, "dropped")` is what the
+camera wrote where the read was given no `utc_offset` and no `timestamp`
+fix moved it; read with an offset, add `utc_offset` hours to it first.
+
+Where the clock reset part way through, two optional columns say which
+pictures move: `window_from` and `window_to`, the first and last times
+to move, as the camera wrote them, both included. An empty one is open,
+and both empty, or the columns left out, move the whole deployment. A
+deployment may have several windows, each with its own fix. Every window
+is matched on the times as written, before any is moved, so two resets
+to one date, whose pictures carry the same times, cannot be told apart
+and move together.
+
+The read stops where a `timestamp` fix names a time no picture in its
+window has, where two windows share a picture, where a window is given
+for another field, where the same deployment is dropped, and where any
+picture it moves, a blank one too, falls on a date outside the
+deployment's dates, as the other fixes leave them. A picture moved to a
+time on those dates but before the start or after the end is dropped as
+`outside`, as any other is. The check `read_fixes_timestamp` counts the
+pictures moved, and `read_fixes` the other changes.
 
 ## See also
 
@@ -249,16 +304,27 @@ checks[checks$verdict == "found", c("id", "value")]
 #>                       id                                            value
 #> 5  read_padded_placename                                                1
 #> 6           read_initial                                                1
-#> 19    coord_design_point                                           1 of 6
-#> 22     time_no_timestamp                       1 images, in 1 deployments
-#> 23    time_outside_dates              1 of 1,055 images, in 1 deployments
-#> 28       time_utc_offset none: the times are the cameras' clocks, not UTC
-#> 34      effort_no_images                                    1 of 8: P06_a
-#> 36           equip_model                         7 of 8: Model A, Model B
-#> 37              id_model                                        74 of 772
-#> 39            rec_orphan                                                1
-#> 40      rec_no_timestamp                                                1
-#> 42           rec_outside                                                1
+#> 20    coord_design_point                                           1 of 6
+#> 23     time_no_timestamp                       1 images, in 1 deployments
+#> 24    time_outside_dates              1 of 1,055 images, in 1 deployments
+#> 29       time_utc_offset none: the times are the cameras' clocks, not UTC
+#> 35      effort_no_images                                    1 of 8: P06_a
+#> 37           equip_model                         7 of 8: Model A, Model B
+#> 38              id_model                                        74 of 772
+#> 40            rec_orphan                                                1
+#> 41      rec_no_timestamp                                                1
+#> 43           rec_outside                                                1
+
+# the pictures the read dropped, and why
+attr(x, "dropped")[c("deployment_id", "time", "taxon", "reason", "side", "gap_days")]
+#>   deployment_id                time               taxon       reason  side
+#> 1         P02_a 2021-05-30 03:12:44       Puma concolor      outside after
+#> 2         P03_a                <NA>     Tapirus bairdii no_timestamp  <NA>
+#> 3         P09_a 2021-04-02 11:20:05 Dasyprocta punctata       orphan  <NA>
+#>   gap_days
+#> 1 1.133854
+#> 2       NA
+#> 3       NA
 
 # only what a person identified, or may have
 reviewed <- pk_records_wi(dir, survey = "example", model_only = "drop")

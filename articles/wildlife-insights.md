@@ -113,7 +113,21 @@ What the reader dropped, merged and decided in the simulated bundle.
 {.table}
 
 Of the 785 pictures that are not blank, 3 were dropped and 253 merged
-into a row of their second.
+into a row of their second. The dropped ones come back beside the
+records, a row each, with the reason and, for a picture outside its
+deployment, how many days before its start or after its end it was
+taken:
+
+``` r
+
+attr(x, "dropped")[c("deployment_id", "time", "taxon", "reason", "side", "gap_days")]
+#>   deployment_id                time               taxon       reason  side gap_days
+#> 1         P02_a 2021-05-30 03:12:44       Puma concolor      outside after     1.13
+#> 2         P03_a                <NA>     Tapirus bairdii no_timestamp  <NA>       NA
+#> 3         P09_a 2021-04-02 11:20:05 Dasyprocta punctata       orphan  <NA>       NA
+```
+
+Here `orphan` is a picture of a deployment the bundle does not hold.
 
 ## Which clock are the times on?
 
@@ -164,6 +178,53 @@ The read’s own rules (the end at midnight, the pictures dropped and
 merged, the checks) are decided on the camera’s clock, and the move to
 UTC is made last, so the offset changes no count in the tables above.
 
+## What if a camera’s clock reset?
+
+A camera can lose its clock, when its batteries are changed for example,
+and write a date years from the true one on every picture after. To show
+one, the times of deployment `P04_a` are set back in a copy of the
+bundle, as if its camera had started from midnight on 1 January 2018:
+
+``` r
+
+y <- pk_records_wi(reset_dir, survey = "example")
+lost <- attr(y, "dropped")
+lost <- lost[lost$deployment_id == "P04_a", ]
+head(lost[c("image_id", "time", "taxon", "reason", "side", "gap_days")], 3)
+#>   image_id                time         taxon  reason   side gap_days
+#> 3 img00641 2018-01-01 00:00:00  Setup_Pickup outside before     1157
+#> 4 img00715 2018-01-01 04:34:04 Pecari tajacu outside before     1157
+#> 5 img00716 2018-01-01 04:34:04 Pecari tajacu outside before     1157
+```
+
+Every detection of the deployment is dropped, each more than 1,000 days
+before its start, and the deployment reads as a camera that saw nothing.
+The time one picture was really taken puts them all back. The first
+picture is the set-up shot, and the camera was set up at 09:25 on 3
+March 2021, so a **fix** gives the time the camera wrote on it, the time
+it was taken, and the reason:
+
+``` r
+
+fix <- data.frame(
+  deployment_id = "P04_a", field = "timestamp", from = "2018-01-01 00:00:00", to = "2021-03-03 09:25:00",
+  reason = "clock reset; set up at 09:25 on 3 March 2021 by the field notes"
+)
+z <- pk_records_wi(reset_dir, survey = "example", fixes = fix)
+c(reset = sum(y$detected[y$visit == "P04_a"]), fixed = sum(z$detected[z$visit == "P04_a"]))
+#> reset fixed 
+#>     0   108
+```
+
+Every picture of the deployment moves by the same amount, 200 here with
+the blank ones, and the records are again those of the bundle with the
+right times. The downloaded files are not changed. Where a clock reset
+part way through a deployment, two more columns, `window_from` and
+`window_to`, limit the fix to the pictures between two times, as the
+camera wrote them. The read stops if no picture has the time the fix
+names, or if a moved picture would fall on a date outside its
+deployment’s.
+
 ## What should be read before a fit?
 
 ``` r
@@ -173,16 +234,16 @@ checks[checks$verdict == "found", c("id", "value")]
 #>                       id                                            value
 #> 5  read_padded_placename                                                1
 #> 6           read_initial                                                1
-#> 19    coord_design_point                                           1 of 6
-#> 22     time_no_timestamp                       1 images, in 1 deployments
-#> 23    time_outside_dates              1 of 1,055 images, in 1 deployments
-#> 28       time_utc_offset none: the times are the cameras' clocks, not UTC
-#> 34      effort_no_images                                    1 of 8: P06_a
-#> 36           equip_model                         7 of 8: Model A, Model B
-#> 37              id_model                                        74 of 772
-#> 39            rec_orphan                                                1
-#> 40      rec_no_timestamp                                                1
-#> 42           rec_outside                                                1
+#> 20    coord_design_point                                           1 of 6
+#> 23     time_no_timestamp                       1 images, in 1 deployments
+#> 24    time_outside_dates              1 of 1,055 images, in 1 deployments
+#> 29       time_utc_offset none: the times are the cameras' clocks, not UTC
+#> 35      effort_no_images                                    1 of 8: P06_a
+#> 37           equip_model                         7 of 8: Model A, Model B
+#> 38              id_model                                        74 of 772
+#> 40            rec_orphan                                                1
+#> 41      rec_no_timestamp                                                1
+#> 43           rec_outside                                                1
 ```
 
 Each check is a row, and none stops the read. A `found` row is worth
@@ -285,6 +346,9 @@ leave the short weeks out of the history.
 - **It does not know the cameras’ time zone.** A bundle does not say it,
   so the caller gives it as `utc_offset`, and a check flags an offset
   more than 4 hours from its longitude’s.
+- **It does not know when a clock reset.** The dropped pictures and the
+  checks show where one may have; the true time of a picture comes from
+  the caller.
 - **It does not fetch.** It reads a bundle already downloaded and
   unzipped.
 

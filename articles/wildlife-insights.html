@@ -224,7 +224,18 @@ row</td>
 </tbody>
 </table>
 <p>Of the 785 pictures that are not blank, 3 were dropped and 253 merged
-into a row of their second.</p>
+into a row of their second. The dropped ones come back beside the
+records, a row each, with the reason and, for a picture outside its
+deployment, how many days before its start or after its end it was
+taken:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"dropped"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"deployment_id"</span>, <span class="st">"time"</span>, <span class="st">"taxon"</span>, <span class="st">"reason"</span>, <span class="st">"side"</span>, <span class="st">"gap_days"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   deployment_id                time               taxon       reason  side gap_days</span></span>
+<span><span class="co">#&gt; 1         P02_a 2021-05-30 03:12:44       Puma concolor      outside after     1.13</span></span>
+<span><span class="co">#&gt; 2         P03_a                &lt;NA&gt;     Tapirus bairdii no_timestamp  &lt;NA&gt;       NA</span></span>
+<span><span class="co">#&gt; 3         P09_a 2021-04-02 11:20:05 Dasyprocta punctata       orphan  &lt;NA&gt;       NA</span></span></code></pre></div>
+<p>Here <code>orphan</code> is a picture of a deployment the bundle does
+not hold.</p>
 </div>
 <div class="section level2">
 <h2 id="which-clock-are-the-times-on">Which clock are the times on?<a class="anchor" aria-label="anchor" href="#which-clock-are-the-times-on"></a>
@@ -235,7 +246,7 @@ takes the cameras’ <strong>offset from UTC</strong>: the hours a
 camera’s clock was ahead of UTC, negative west of Greenwich. The
 simulated cameras keep Costa Rica’s clock, six hours behind UTC, so
 their offset is -6.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x_utc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_records_wi.html">pk_records_wi</a></span><span class="op">(</span><span class="va">dir</span>, survey <span class="op">=</span> <span class="st">"example"</span>, utc_offset <span class="op">=</span> <span class="op">-</span><span class="fl">6</span><span class="op">)</span></span>
 <span><span class="va">deer</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">taxon</span> <span class="op">==</span> <span class="st">"Odocoileus virginianus"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>camera <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="va">deer</span><span class="op">]</span>, utc <span class="op">=</span> <span class="va">x_utc</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="va">deer</span><span class="op">]</span>, utc_offset <span class="op">=</span> <span class="va">x_utc</span><span class="op">$</span><span class="va">utc_offset</span><span class="op">[</span><span class="va">deer</span><span class="op">]</span><span class="op">)</span></span>
@@ -248,7 +259,7 @@ row, and a check says so. The step that turns times into times of day,
 <code><a href="../reference/pk_history_times.html">pk_history_times()</a></code>, reads each time as an instant in UTC
 and moves it by its site’s longitude, so it stops on such a table rather
 than move a camera’s clock twice:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="va">dep</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="va">dep</span><span class="op">$</span><span class="va">site</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"site"</span>, <span class="st">"latitude"</span>, <span class="st">"longitude"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/pk_history_times.html">pk_history_times</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="va">deer</span>, <span class="op">]</span>, <span class="va">sites</span>, time <span class="op">=</span> <span class="st">"mean_solar"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
@@ -256,7 +267,7 @@ than move a camera’s clock twice:</p>
 <p>With the offset, the picture comes back at its time by the sun at its
 site, 4 minutes for each degree of longitude east of the 90 degrees west
 that the cameras’ clock keeps:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">by_sun</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_history_times.html">pk_history_times</a></span><span class="op">(</span><span class="va">x_utc</span><span class="op">[</span><span class="va">deer</span>, <span class="op">]</span>, <span class="va">sites</span>, time <span class="op">=</span> <span class="st">"mean_solar"</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="va">by_sun</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span><span class="op">)</span> <span class="op">*</span> <span class="fl">86400</span>, origin <span class="op">=</span> <span class="st">"1970-01-01"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span>, <span class="st">"%H:%M"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "01:05"</span></span></code></pre></div>
@@ -266,24 +277,65 @@ UTC is made last, so the offset changes no count in the tables
 above.</p>
 </div>
 <div class="section level2">
+<h2 id="what-if-a-cameras-clock-reset">What if a camera’s clock reset?<a class="anchor" aria-label="anchor" href="#what-if-a-cameras-clock-reset"></a>
+</h2>
+<p>A camera can lose its clock, when its batteries are changed for
+example, and write a date years from the true one on every picture
+after. To show one, the times of deployment <code>P04_a</code> are set
+back in a copy of the bundle, as if its camera had started from midnight
+on 1 January 2018:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_records_wi.html">pk_records_wi</a></span><span class="op">(</span><span class="va">reset_dir</span>, survey <span class="op">=</span> <span class="st">"example"</span><span class="op">)</span></span>
+<span><span class="va">lost</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">y</span>, <span class="st">"dropped"</span><span class="op">)</span></span>
+<span><span class="va">lost</span> <span class="op">&lt;-</span> <span class="va">lost</span><span class="op">[</span><span class="va">lost</span><span class="op">$</span><span class="va">deployment_id</span> <span class="op">==</span> <span class="st">"P04_a"</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">lost</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"image_id"</span>, <span class="st">"time"</span>, <span class="st">"taxon"</span>, <span class="st">"reason"</span>, <span class="st">"side"</span>, <span class="st">"gap_days"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   image_id                time         taxon  reason   side gap_days</span></span>
+<span><span class="co">#&gt; 3 img00641 2018-01-01 00:00:00  Setup_Pickup outside before     1157</span></span>
+<span><span class="co">#&gt; 4 img00715 2018-01-01 04:34:04 Pecari tajacu outside before     1157</span></span>
+<span><span class="co">#&gt; 5 img00716 2018-01-01 04:34:04 Pecari tajacu outside before     1157</span></span></code></pre></div>
+<p>Every detection of the deployment is dropped, each more than 1,000
+days before its start, and the deployment reads as a camera that saw
+nothing. The time one picture was really taken puts them all back. The
+first picture is the set-up shot, and the camera was set up at 09:25 on
+3 March 2021, so a <strong>fix</strong> gives the time the camera wrote
+on it, the time it was taken, and the reason:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  deployment_id <span class="op">=</span> <span class="st">"P04_a"</span>, field <span class="op">=</span> <span class="st">"timestamp"</span>, from <span class="op">=</span> <span class="st">"2018-01-01 00:00:00"</span>, to <span class="op">=</span> <span class="st">"2021-03-03 09:25:00"</span>,</span>
+<span>  reason <span class="op">=</span> <span class="st">"clock reset; set up at 09:25 on 3 March 2021 by the field notes"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_records_wi.html">pk_records_wi</a></span><span class="op">(</span><span class="va">reset_dir</span>, survey <span class="op">=</span> <span class="st">"example"</span>, fixes <span class="op">=</span> <span class="va">fix</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>reset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">y</span><span class="op">$</span><span class="va">detected</span><span class="op">[</span><span class="va">y</span><span class="op">$</span><span class="va">visit</span> <span class="op">==</span> <span class="st">"P04_a"</span><span class="op">]</span><span class="op">)</span>, fixed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">z</span><span class="op">$</span><span class="va">detected</span><span class="op">[</span><span class="va">z</span><span class="op">$</span><span class="va">visit</span> <span class="op">==</span> <span class="st">"P04_a"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; reset fixed </span></span>
+<span><span class="co">#&gt;     0   108</span></span></code></pre></div>
+<p>Every picture of the deployment moves by the same amount, 200 here
+with the blank ones, and the records are again those of the bundle with
+the right times. The downloaded files are not changed. Where a clock
+reset part way through a deployment, two more columns,
+<code>window_from</code> and <code>window_to</code>, limit the fix to
+the pictures between two times, as the camera wrote them. The read stops
+if no picture has the time the fix names, or if a moved picture would
+fall on a date outside its deployment’s.</p>
+</div>
+<div class="section level2">
 <h2 id="what-should-be-read-before-a-fit">What should be read before a fit?<a class="anchor" aria-label="anchor" href="#what-should-be-read-before-a-fit"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">checks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"checks"</span><span class="op">)</span></span>
 <span><span class="va">checks</span><span class="op">[</span><span class="va">checks</span><span class="op">$</span><span class="va">verdict</span> <span class="op">==</span> <span class="st">"found"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                       id                                            value</span></span>
 <span><span class="co">#&gt; 5  read_padded_placename                                                1</span></span>
 <span><span class="co">#&gt; 6           read_initial                                                1</span></span>
-<span><span class="co">#&gt; 19    coord_design_point                                           1 of 6</span></span>
-<span><span class="co">#&gt; 22     time_no_timestamp                       1 images, in 1 deployments</span></span>
-<span><span class="co">#&gt; 23    time_outside_dates              1 of 1,055 images, in 1 deployments</span></span>
-<span><span class="co">#&gt; 28       time_utc_offset none: the times are the cameras' clocks, not UTC</span></span>
-<span><span class="co">#&gt; 34      effort_no_images                                    1 of 8: P06_a</span></span>
-<span><span class="co">#&gt; 36           equip_model                         7 of 8: Model A, Model B</span></span>
-<span><span class="co">#&gt; 37              id_model                                        74 of 772</span></span>
-<span><span class="co">#&gt; 39            rec_orphan                                                1</span></span>
-<span><span class="co">#&gt; 40      rec_no_timestamp                                                1</span></span>
-<span><span class="co">#&gt; 42           rec_outside                                                1</span></span></code></pre></div>
+<span><span class="co">#&gt; 20    coord_design_point                                           1 of 6</span></span>
+<span><span class="co">#&gt; 23     time_no_timestamp                       1 images, in 1 deployments</span></span>
+<span><span class="co">#&gt; 24    time_outside_dates              1 of 1,055 images, in 1 deployments</span></span>
+<span><span class="co">#&gt; 29       time_utc_offset none: the times are the cameras' clocks, not UTC</span></span>
+<span><span class="co">#&gt; 35      effort_no_images                                    1 of 8: P06_a</span></span>
+<span><span class="co">#&gt; 37           equip_model                         7 of 8: Model A, Model B</span></span>
+<span><span class="co">#&gt; 38              id_model                                        74 of 772</span></span>
+<span><span class="co">#&gt; 40            rec_orphan                                                1</span></span>
+<span><span class="co">#&gt; 41      rec_no_timestamp                                                1</span></span>
+<span><span class="co">#&gt; 43           rec_outside                                                1</span></span></code></pre></div>
 <p>Each check is a row, and none stops the read. A <code>found</code>
 row is worth reading before a fit: a place given two coordinates, two
 place names on one point, deployments that overlap at one place, a
@@ -296,7 +348,7 @@ not parse, a deployment with no end.</p>
 <p>The deployments come back beside the records, with their coordinates,
 camera, feature type and the bundle’s event name, for covariates and for
 grouping deployments into units such as a place in one year:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"deployments"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"deployment_id"</span>, <span class="st">"site"</span>, <span class="st">"longitude"</span>, <span class="st">"latitude"</span>, <span class="st">"fuzzed"</span>, <span class="st">"feature_type"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   deployment_id site longitude latitude fuzzed feature_type</span></span>
 <span><span class="co">#&gt; 1         P01_a  P01       -84     10.4  FALSE   Trail game</span></span>
@@ -311,7 +363,7 @@ grouping deployments into units such as a place in one year:</p>
 </h2>
 <p>The records go straight to a history. With a week of camera days as
 one visit:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_history_build.html">pk_history_build</a></span><span class="op">(</span><span class="va">x</span>, taxon <span class="op">=</span> <span class="st">"Odocoileus virginianus"</span>, visit <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1]  7 13</span></span>
@@ -337,7 +389,7 @@ from its own first <code>start</code>, and here only a site’s last week
 is then short. The columns are the site’s first week, its second and so
 on, not dates. <code><a href="../reference/pk_history_days.html">pk_history_days()</a></code> gives the days a site had
 a camera out in each visit:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">own</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_history_build.html">pk_history_build</a></span><span class="op">(</span><span class="va">x</span>, taxon <span class="op">=</span> <span class="st">"Odocoileus virginianus"</span>, visit <span class="op">=</span> <span class="fl">7</span>, from <span class="op">=</span> <span class="st">"site"</span><span class="op">)</span></span>
 <span><span class="va">days</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_history_days.html">pk_history_days</a></span><span class="op">(</span><span class="va">x</span>, visit <span class="op">=</span> <span class="fl">7</span>, from <span class="op">=</span> <span class="st">"site"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">days</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -378,6 +430,10 @@ arctos”. A names file is joined by the caller.</li>
 <strong>It does not know the cameras’ time zone.</strong> A bundle
 does not say it, so the caller gives it as <code>utc_offset</code>, and
 a check flags an offset more than 4 hours from its longitude’s.</li>
+<li>
+<strong>It does not know when a clock reset.</strong> The dropped
+pictures and the checks show where one may have; the true time of a
+picture comes from the caller.</li>
 <li>
 <strong>It does not fetch.</strong> It reads a bundle already
 downloaded and unzipped.</li>

@@ -1,5 +1,22 @@
 # Changelog
 
+## peek (development version)
+
+- [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
+  returns the pictures it dropped as `attr(x, "dropped")`, one row each:
+  the deployment, the picture, its time, taxon and count, the reason
+  (`orphan`, `no_timestamp`, `no_name`, `outside` or `model_only`), and
+  for one outside its deployment, whether it was before the start or
+  after the end and by how many days
+  ([\#126](https://github.com/NewGraphEnvironment/peek/issues/126)).
+- [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
+  takes a fix for a camera whose clock reset: `field` `timestamp`, with
+  the time the camera wrote on one picture as `from` and its true time
+  as `to`, moves the deployment’s pictures by the difference. Two
+  optional columns, `window_from` and `window_to`, limit it to a part of
+  them, and a check, `read_fixes_timestamp`, counts the pictures moved
+  ([\#153](https://github.com/NewGraphEnvironment/peek/issues/153)).
+
 ## peek 0.7.0
 
 - [`pk_history_build()`](https://newgraphenvironment.github.io/peek/reference/pk_history_build.md)

@@ -83,7 +83,7 @@ back with it.</p>
 
 <dt id="arg-fixes">fixes<a class="anchor" aria-label="anchor" href="#arg-fixes"></a></dt>
 <dd><p>Corrections to the bundle: a data frame, the path to a CSV, or <code>NULL</code>, the
-default, for none. See the section above.</p></dd>
+default, for none. See "Fixes".</p></dd>
 
 
 <dt id="arg-model-only">model_only<a class="anchor" aria-label="anchor" href="#arg-model-only"></a></dt>
@@ -100,7 +100,7 @@ cameras' clocks and marks them <code>NA</code>. See "The cameras' clock".</p></d
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A detection-record table (see <code><a href="pk_records_check.html">pk_records_check()</a></code>, which it passes), with a column
-<code>utc_offset</code> after the table's own, and the attributes <code>checks</code> and <code>deployments</code>
+<code>utc_offset</code> after the table's own, and the attributes <code>checks</code>, <code>deployments</code> and <code>dropped</code>
 described above.</p>
     </div>
     <div class="section level2">
@@ -161,6 +161,20 @@ midnight, so the offset changes none of their days.</p>
 image whose deployment is not in <code>deployments.csv</code>, one with no timestamp, one not blank
 that names no taxon and no label, and one timed before its deployment's start or after its
 end. Set-up shots taken before a camera's recorded start are most of the last.</p>
+<p><code>attr(x, "dropped")</code> lists them, one row per row of <code>images.csv</code>, before the rows of one second
+become one, with no rows where nothing was dropped: <code>deployment_id</code>, <code>image_id</code>, <code>filename</code>,
+<code>time</code>, <code>taxon</code> (as the table's), <code>count</code> (the row's own <code>number_of_objects</code>), <code>utc_offset</code>, and</p><ul><li><p><code>reason</code>, the name of its check after <code>rec_</code>: <code>orphan</code> (its deployment is not in
+<code>deployments.csv</code>; blank pictures too), <code>no_timestamp</code>, <code>no_name</code>, <code>outside</code>, or <code>model_only</code>
+where <code>model_only = "drop"</code> (next section). A row with two reasons is under the first of these.</p></li>
+<li><p><code>side</code> and <code>gap_days</code>, for an <code>outside</code> row: <code>before</code> its deployment's start or <code>after</code> its
+end, and how many days from it.</p></li>
+</ul><p><code>time</code> is moved to UTC as the table's is, but an <code>orphan</code>'s is as the camera wrote it, since its
+deployment's offset is not known. The rows follow the deployments, then time, with the orphans
+last. The pictures of a deployment a <code>drop</code> fix removes are not listed.</p>
+<p>To put a picture back, correct what dropped it with a fix (its deployment's dates, or a clock
+that reset: see "Fixes") and read the bundle again. A row added to the table by hand must meet
+<code><a href="pk_records_check.html">pk_records_check()</a></code>, which refuses a time outside its unit's <code>start</code> and <code>end</code> and two rows of
+one taxon at one second.</p>
     </div>
     <div class="section level2">
     <h2 id="identifications-no-person-made">Identifications no person made<a class="anchor" aria-label="anchor" href="#identifications-no-person-made"></a></h2>
@@ -217,8 +231,8 @@ name for a round of deployments, such as a year), <code>start</code> and <code>e
 was given, and <code>utc_offset</code>, for covariates and for grouping visits: <code><a href="pk_history_units.html">pk_history_units()</a></code>
 makes a place in one round a unit, by the event name joined to the records by <code>visit</code>. A
 fuzzed deployment's coordinates are not where it was.</p>
-<p>Both attributes are read from the result as it comes back: taking columns from the table,
-or running <code><a href="pk_records_check.html">pk_records_check()</a></code> on it, drops them.</p>
+<p>These two attributes and <code>dropped</code> (above) are read from the result as it comes back: taking
+columns from the table, or running <code><a href="pk_records_check.html">pk_records_check()</a></code> on it, drops them.</p>
     </div>
     <div class="section level2">
     <h2 id="fixes">Fixes<a class="anchor" aria-label="anchor" href="#fixes"></a></h2>
@@ -228,10 +242,30 @@ or running <code><a href="pk_records_check.html">pk_records_check()</a></code> o
 <code>deployment_id</code>, <code>field</code>, <code>from</code>, <code>to</code> and <code>reason</code>. <code>field</code> is <code>start_date</code>, <code>end_date</code>,
 <code>placename</code>, <code>longitude</code>, <code>latitude</code> or <code>feature_type</code>, and the deployment's value is set to
 <code>to</code>, once <code>from</code> is checked against the bundle's own text (a place name as trimmed), so a fix
-stops rather than land on a bundle that has changed under it; or <code>drop</code>, which removes the
+stops rather than land on a bundle that has changed under it; <code>timestamp</code>, which moves the
+times of its pictures (below); or <code>drop</code>, which removes the
 deployment and its images (a deployment uploaded twice), with <code>from</code> and <code>to</code> empty. An
-<code>accept</code> row is counted and changes nothing. Other columns are ignored, so pass only the
-bundle's own rows.</p>
+<code>accept</code> row is counted and changes nothing. Other columns are ignored, but for the two named
+below, so pass only the bundle's own rows.</p>
+<p>A camera whose clock reset, as one can when its batteries are changed, writes times years from
+the true ones, and its pictures are dropped as outside its deployment. A <code>timestamp</code> fix puts
+them back: <code>from</code> is the time the camera wrote on one picture, <code>to</code> is that picture's true time,
+and every picture of the deployment moves by the difference. Both are written
+<code>YYYY-MM-DD HH:MM:SS</code>, on the camera's clock as <code>utc_offset</code> describes it, not in UTC. A <code>time</code>
+in <code>attr(x, "dropped")</code> is what the camera wrote where the read was given no <code>utc_offset</code> and no
+<code>timestamp</code> fix moved it; read with an offset, add <code>utc_offset</code> hours to it first.</p>
+<p>Where the clock reset part way through, two optional columns say which pictures move:
+<code>window_from</code> and <code>window_to</code>, the first and last times to move, as the camera wrote them, both
+included. An empty one is open, and both empty, or the columns left out, move the whole
+deployment. A deployment may have several windows, each with its own fix. Every window is
+matched on the times as written, before any is moved, so two resets to one date, whose
+pictures carry the same times, cannot be told apart and move together.</p>
+<p>The read stops where a <code>timestamp</code> fix names a time no picture in its window has, where two
+windows share a picture, where a window is given for another field, where the same deployment
+is dropped, and where any picture it moves, a blank one too, falls on a date outside the
+deployment's dates, as the other fixes leave them. A picture moved to a time on those dates but
+before the start or after the end is dropped as <code>outside</code>, as any other is. The check
+<code>read_fixes_timestamp</code> counts the pictures moved, and <code>read_fixes</code> the other changes.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -271,16 +305,27 @@ bundle's own rows.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                       id                                            value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5  read_padded_placename                                                1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6           read_initial                                                1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19    coord_design_point                                           1 of 6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 22     time_no_timestamp                       1 images, in 1 deployments</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23    time_outside_dates              1 of 1,055 images, in 1 deployments</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28       time_utc_offset none: the times are the cameras' clocks, not UTC</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 34      effort_no_images                                    1 of 8: P06_a</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36           equip_model                         7 of 8: Model A, Model B</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37              id_model                                        74 of 772</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39            rec_orphan                                                1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40      rec_no_timestamp                                                1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 42           rec_outside                                                1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20    coord_design_point                                           1 of 6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23     time_no_timestamp                       1 images, in 1 deployments</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24    time_outside_dates              1 of 1,055 images, in 1 deployments</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29       time_utc_offset none: the times are the cameras' clocks, not UTC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35      effort_no_images                                    1 of 8: P06_a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37           equip_model                         7 of 8: Model A, Model B</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38              id_model                                        74 of 772</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40            rec_orphan                                                1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41      rec_no_timestamp                                                1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43           rec_outside                                                1</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># the pictures the read dropped, and why</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"dropped"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"deployment_id"</span>, <span class="st">"time"</span>, <span class="st">"taxon"</span>, <span class="st">"reason"</span>, <span class="st">"side"</span>, <span class="st">"gap_days"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   deployment_id                time               taxon       reason  side</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         P02_a 2021-05-30 03:12:44       Puma concolor      outside after</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2         P03_a                &lt;NA&gt;     Tapirus bairdii no_timestamp  &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3         P09_a 2021-04-02 11:20:05 Dasyprocta punctata       orphan  &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   gap_days</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 1.133854</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3       NA</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># only what a person identified, or may have</span></span></span>
 <span class="r-in"><span><span class="va">reviewed</span> <span class="op">&lt;-</span> <span class="fu">pk_records_wi</span><span class="op">(</span><span class="va">dir</span>, survey <span class="op">=</span> <span class="st">"example"</span>, model_only <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span></span>

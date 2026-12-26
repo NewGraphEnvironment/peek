@@ -86,7 +86,9 @@ pattern read by the clock moves with the season and the latitude, as
 Nouvellet et al. (2012) show. A detection's day is its site's mean-solar
 date. Sunrise and sunset are computed with the horizon at 90.833
 degrees, for refraction and the sun's disc. A camera whose own clock was
-wrong is not corrected.
+wrong is not corrected here:
+[`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
+puts back one that reset, by a `timestamp` fix.
 
 ## What is left out
 
