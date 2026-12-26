@@ -217,7 +217,7 @@ moves, and #9 points here.
 | - [x] 11 | #109 | 14, 15: removal's statistic that keeps sites apart; multi-scale above 0.5 (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/120 | A | 9 | opus |
 | - [x] 12 | #129 | 16: text keys before a radix sort (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/138 | A | — | sonnet |
 | - [x] 13 | #130 | 17: a history's calendar (3 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/157 | A | 12, 15 | opus |
-| - [ ] 14 | #131 | 18: the species by units matrix (1 issue) | open | A | 13 | opus |
+| - [x] 14 | #131 | 18: the species by units matrix (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/163 | A | 13 | opus |
 | - [x] 15 | #140 | 19: Latin-1 names in the history steps (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/144 | A | 12 | sonnet |
 | - [x] 16 | #155 | 20: what the Wildlife Insights reader drops and corrects (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/158 | B | — | opus |
 | - [ ] 17 | #151 | 21: the slow recovery tests, side by side (1 issue) | open | C | — | sonnet |
@@ -457,7 +457,7 @@ settles (move 15 goes first).
 
 ### 18. The species by units matrix
 
-- [ ] Carried by move 14, #131
+- [x] Carried by move 14, #131 (merged in https://github.com/NewGraphEnvironment/peek/pull/163)
 
 **Touches:** a new `R/pk_history_matrix.R`, `R/records-columns.R`, a new `tests/testthat/test-pk_history_matrix.R`, `tests/testthat/test-recovery-bundle.R`, a new `data-raw/richness_units.R`, a new `data-raw/logs/richness_units/`, `inst/vignette-data/`, `vignettes/richness.Rmd`, `research/records.md`, `data-raw/recovery_mutate.R`, `NEWS.md`
 

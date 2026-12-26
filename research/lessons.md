@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-01 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142, #15, #130 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-26 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142, #15, #130, #59 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -224,6 +224,12 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   spread before a coverage, wherever the fit and the truth may be on different scales. (#142,
   2026-12-18)
 
+- **An average closer to the truth is not a more accurate estimate.** Pooling a site's visits moved the
+  average at 15 sites from 24.1 species to 29.1 (truth 30), and one estimate's root mean square error
+  from 8.9 to 11.4. The plan's first draft read only the average; report the root mean square error and
+  the width of the interval beside any bias. Nor is that error a typical miss: the pooled estimate was
+  the closer of the two in 61% of those surveys, and its large misses made the error. (#59, 2026-12-26)
+
 ## Tests and guards
 
 - **Keep the tests of a model's designs and rules apart from its live runs**
@@ -310,6 +316,14 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   move to the cameras' clock and back, to save their last bit; the row that removed it went
   unnoticed, since adding and taking off one number is exact while a time keeps its power of two
   (2004 to 2038). The branch went, not the test. (#130, 2026-12-24)
+
+- **A mutation row whose lines move into a helper can be noticed for the wrong reason.** One row's
+  replacement named a variable the lift put out of scope: brought to its new source and no further, it would
+  have failed 17 tests on a missing object, and read as noticed. After a lift, check that each replacement names only
+  what is in scope, beside checking that its source is found once. (#59, 2026-12-26)
+- **`warning()` escapes text beyond ASCII in a C locale, whatever it is given.** `records_text()` keeps
+  a Latin-1 name's characters in a refusal made with `chk::abort_chk()`, and in a warning
+  only changes which escape is written, so test a name's bytes on the refusal only. (#59, 2026-12-26)
 
 ## Readers
 
@@ -462,6 +476,13 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   site's cameras on one clock. It was cut for what holds by construction (a site's first period
   begins as one of its cameras goes out). Try such a claim on two cameras swapped part way
   through a period, with a gap, and on two clocks, before publishing it. (#130, 2026-12-24)
+- **A sentence about results names the case and the statistic it is true of.** Most of what #59's review
+  found was one mistake: 15 sites visited 10 times written as "few sites", the average of the estimates
+  written as the estimate, a root mean square error written as a typical miss. Listing every claim about
+  the subject and checking each against its number ended it. (#59, 2026-12-26)
+- **A scripted replacement in re-wrapped prose matches with its line breaks folded, and is asserted.** A
+  phrase split over two lines was not found, the replacement did nothing without an error, and the
+  article said "Five things" above a list of four until the render was read. (#59, 2026-12-26)
 
 ## The references and the reads against the two books
 

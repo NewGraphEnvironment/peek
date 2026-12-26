@@ -10,7 +10,7 @@ three earlier models' rows identical in every column and activity overlap's adde
 fit reports at a boundary, and the boundary check with covariates); #2 (its mutation rows); #20 (the state of a site
 with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open);
 #23 (a penalised fit); #11 (multi-scale occupancy); #12 (removal); #13 (activity overlap, an
-estimate with no model behind it; #55 for the step from records to its times of day); #14 (richness and sample coverage, wrapping iNEXT; #59 for the step from records to its matrix); #63 (the mutation table's rows side by side, and the whole table run twice at `06c5ff5` on 2026-11-24); #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
+estimate with no model behind it; #55 for the step from records to its times of day); #14 (richness and sample coverage, wrapping iNEXT; #59 for the step from records to its matrix, and what a unit is where sites are visited again); #63 (the mutation table's rows side by side, and the whole table run twice at `06c5ff5` on 2026-11-24); #31 the bootstrap interval; #35 (the machine a logged run records, and why `split` differs
 between two); #40 (a search that stops short: fixed for multi-scale occupancy in #68, and #85 for occupancy); #68 (with #40: one check of a formula's terms, #44; the rule's floor on site detection, #49, and #86 for its range of psi; sites that share water, #50); #92 (the rule read on three samples a site, #88, its range of psi, #86, sites that share water on two more designs, #90, a seeded producer for the two starts' counts, #89, and the driver for the runs, #91); #109 (removal's goodness-of-fit statistic that keeps sites apart, #105, and multi-scale's floor on site detection above occupancy 0.5, #102) · **Produced by:** `data-raw/recovery_run.R <model>`, which writes
 `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`,
 `recovery_starts.csv` and `recovery_states.csv`, and `data-raw/recovery_run-penalised.R`, which writes
@@ -21,12 +21,12 @@ run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line eac
 `data-raw/multiscale_time.R` for fit times; `data-raw/multiscale_samples.R` for surveys at the rule's floors and the grid its floor on site detection was chosen on; `data-raw/multiscale_shared.R` for sites that share water;
 `data-raw/overlap_smoothing.R` and `data-raw/overlap_interval.R`, which write `recovery_smoothing.csv` and
 `recovery_interval.csv`, for the smoothing, the detections floor and the interval of activity overlap;
-`data-raw/richness_range.R`, which writes `recovery_range.csv` and `recovery_range_theirs.csv`, for the range of sizes richness is held to and for what iNEXT's own two intervals do;
+`data-raw/richness_range.R`, which writes `recovery_range.csv` and `recovery_range_theirs.csv`, for the range of sizes richness is held to and for what iNEXT's own two intervals do; `data-raw/richness_units.R` for richness with a visit or a site as the unit;
 `data-raw/removal_gof_choose.R` for removal's second goodness-of-fit statistic
 · **Log:**
 `data-raw/logs/recovery_run/*_occupancy*.txt`, `*_multiscale.txt`, `*_removal.txt`, `*_overlap.txt`, `*_richness.txt`,
 `data-raw/logs/multiscale_time/`, `data-raw/logs/multiscale_samples/`, `data-raw/logs/multiscale_shared/`, `data-raw/logs/overlap_smoothing/`,
-`data-raw/logs/overlap_interval/`, `data-raw/logs/richness_range/`, `data-raw/logs/removal_gof/` · **Status:** occupancy, multi-scale occupancy, removal, activity overlap
+`data-raw/logs/overlap_interval/`, `data-raw/logs/richness_range/`, `data-raw/logs/richness_units/`, `data-raw/logs/removal_gof/` · **Status:** occupancy, multi-scale occupancy, removal, activity overlap
 and richness measured and inside the bar on every standard design.
 
 ## What was decided
@@ -2288,7 +2288,8 @@ each of the 30 species of a published camera-trap survey of 565 units, to 3 deci
 site and detection on a visit. The range is the range run's. The designs were fixed after
 that run and before any recovery run of them, but for `repeat_few`, which was added after the
 first: `repeat_visits`, 60 sites visited 10 times, met the bar, because nearly every species
-is at one or more of 60 sites, and what repeat visits cost shows only with few sites. A hard
+is at one or more of 60 sites, and what repeat visits cost the average
+shows only with few sites. A hard
 case asserts what it measures and moves no bar.
 
 The rule first written at the gate was one visit a site, at least 60 units and an expected
@@ -2394,6 +2395,28 @@ the 30 species are expected at one or more sites. 15 sites visited 10 times each
 are expected at the sites, the mean is 24.2, the interval holds the community in 0.7715, and
 8% of fits are flagged. The coverage estimate is 0.013 high there, its largest miss, and
 0.0016 high with 60 sites.
+
+Those count each visit as a unit, as the simulator does. `pk_history_matrix()` (#59) makes each
+site one unit, its visits read together. `data-raw/richness_units.R` fits 2,000 surveys of each
+design both ways, drawn apart from the run above
+(`data-raw/logs/richness_units/20261226_i131_richness_units_pooled.txt`, at `332575c` on the M4 Max;
+its bundle is `units_richness.rds`). The truth is 30:
+
+| design | a unit is | units | mean | Monte Carlo error | root mean square error | interval holds 30 | median width | coverage estimate less the survey's own | flagged |
+|---|---|---|---|---|---|---|---|---|---|
+| `repeat_visits` | a visit | 600 | 30.25 | 0.11 | 4.7 | 0.9215 | 14.3 | 0.0016 | 0.0360 |
+| | a site | 60 | 31.36 | 0.13 | 6.1 | 0.9560 | 18.6 | -0.0004 | 0.0135 |
+| `repeat_few` | a visit | 150 | 24.13 | 0.15 | 8.9 | 0.7750 | 22.0 | 0.0128 | 0.0630 |
+| | a site | 15 | 29.06 | 0.25 | 11.4 | 0.9050 | 37.6 | -0.0001 | 0.1835 |
+
+With 15 sites the pooled average is much the closer; with 60 it is 4.5% above the truth, one
+Monte Carlo error inside the 5% bar, so which side of it is not claimed. The pooled estimates
+have the larger root mean square error on both designs, though one of them is the closer of the
+two in 61% of surveys at 15 sites and 50% at 60: their large misses are larger. So a site is the
+unit because the estimate takes units as independent, and because on both designs its interval
+holds the truth more often, not for accuracy. Both designs make 10 visits a site; other numbers
+of visits were not run. Units of unequal effort, such as sites visited an unequal number of
+times, are not measured.
 
 **Equal detection.** 30 species each in 3% of 60 units: 4.7% above the truth, the interval
 0.9875, and 88% of fits fail the coverage check, the design where it fails most.
