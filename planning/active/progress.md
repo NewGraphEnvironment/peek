@@ -116,3 +116,6 @@ mandate; the merge stays with me.
   check-step time is what Phase 5 sets `timeout-minutes` from
 - Branch check passed with main's counts in 25 minutes of check step; `timeout-minutes` 90 to 70.
   Phase 5 done. `/code-check branch`: rounds 1 and 2 fixed four findings (ee2f9d7, 87137e2, 56832a0)
+- Time limit committed (3dcc38c). Local `devtools::test()` with 4 processes passed in under 6
+  minutes, 3 skips (one `goccu()` limit, two on an installed `knowledge` below 0.22.0). Round 3
+  clean: the review ends at three rounds, no finding inside a previous fix

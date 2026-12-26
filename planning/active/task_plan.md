@@ -145,14 +145,14 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
 
 ## Validation
 
-- [ ] Tests pass: `devtools::test()` and the pull request's check, with the check's
+- [x] Tests pass: `devtools::test()` and the pull request's check, with the check's
   `[ FAIL 0 | ... | SKIP n | PASS n ]` line equal in skips and passes to `main`'s on the same
   tests
 - [x] The pull request check's `testthat.Rout` (in the job log) says `Starting N test processes.`
   with N the chosen number (review 6)
   - read on the check dispatched on the branch (run 51888284409, the same workflow): 4
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion (run `python3 data-raw/public_scan.py --only tree` first)
 
 How each change is proved:
