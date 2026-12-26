@@ -112,3 +112,5 @@ mandate; the merge stays with me.
 - Run 51873652888: all arms succeeded; the rule picks 4 test processes, which `tests/testthat.R`
   already sets. Tables saved, temporary workflow removed. Phase 4 done
 - Next: Phase 5 (time limit of the check), `/code-check branch`, archive, pull request
+- Check dispatched on the branch at 8e90cb7 (run 51888284409, started 2026-12-26 03:08Z): its
+  check-step time is what Phase 5 sets `timeout-minutes` from
