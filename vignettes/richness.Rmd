@@ -838,8 +838,8 @@ at one or more of `r f$repeat_visits$sites` sites. With `r f$repeat_few$sites` s
 them, and the estimates average `r sp(visits_few$mean)`: above the species at the sites, and
 well below the community. The same number of units at sites of their own,
 `r units_of("one_fifty")` sites each visited once, give estimates averaging
-`r sp(one_fifty$mean)`. Visiting again finds the species that are there and tells nothing of
-the species that are somewhere else. The coverage estimate runs
+`r sp(one_fifty$mean)`. Visiting again finds more of the
+species that are there, and never one that is somewhere else. The coverage estimate runs
 `r sprintf("%.1f", 100 * row("repeat_few", cov)$bias)` percentage points high here, its largest
 miss in the table.
 

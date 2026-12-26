@@ -126,6 +126,8 @@ mandate; the merge stays with me.
 - `pkgdown::check_pkgdown()`, the alignment check of the three models (PASS each) and the public scan
   (nothing the branch adds, once this file's one line was reworded); `lintr` against `origin/main` leaves
   one note on a test helper, as other tests have
-- Next: read `planning/active/review-round4.md` (or the reviewer's folder in the session scratchpad),
-  fix, record the verdict with the review skill's own block (`ENDED=enumeration`, `INSIDE=yes`),
-  archive, open the pull request (`Bump: minor`, closes #59 and #131), and watch its checks
+- Round 4, the enumeration: 206 sentences taken by script, 122 of them claims in scope, 118 held and
+  four gave three wording fixes (one inside round 3's fix), made in the commit after this entry
+- Next: record the verdict with the review skill's own block (`ENDED=enumeration`, `ROUNDS=4`,
+  `INSIDE=yes`, the set "the 122 claims about what a unit is and does"), archive (the README is drafted
+  from this file), open the pull request (`Bump: minor`, closes #59 and #131), and watch its checks

@@ -2288,7 +2288,8 @@ each of the 30 species of a published camera-trap survey of 565 units, to 3 deci
 site and detection on a visit. The range is the range run's. The designs were fixed after
 that run and before any recovery run of them, but for `repeat_few`, which was added after the
 first: `repeat_visits`, 60 sites visited 10 times, met the bar, because nearly every species
-is at one or more of 60 sites, and what repeat visits cost shows only with few sites. A hard
+is at one or more of 60 sites, and what repeat visits cost the average
+shows only with few sites. A hard
 case asserts what it measures and moves no bar.
 
 The rule first written at the gate was one visit a site, at least 60 units and an expected
