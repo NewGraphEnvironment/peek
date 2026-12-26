@@ -111,7 +111,8 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 records and site positions, and `pk_history_units()` (peek#79): records with each `site` renamed
 as a unit larger than a deployment, by a column or by days of the year, and
 `pk_history_days()` (peek#130): each visit's days out, a detection covariate in step with
-`pk_history_build(visit = <days>, from = )`. All three are listed in
+`pk_history_build(visit = <days>, from = )`, and `pk_history_matrix()` (peek#59): the species by
+units matrix `pk_fit_richness()` takes, a unit being a `site` with all its visits. All four are listed in
 `records_steps` (`R/records-columns.R`), outside every model's digest, as the readers are in
 `records_readers`. The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
 files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle.
