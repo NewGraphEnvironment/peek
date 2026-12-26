@@ -62,3 +62,22 @@ times, so arms are compared within one runner.
   `Llm` reporter, which supports parallel running; the `Stop` reporter does not.
 - The 27 mutation rows took an hour with 4 rows side by side (19:32:48Z to 20:32:57Z), the
   unmutated 83 tests first taking 19 minutes of it.
+
+## The first runner measurement (run 51834792023, 2026-12-25)
+
+- Side by side was about four times slower than serial on the runner (4 vCPU, 2 cores): the
+  parallel arms that finished took 8,915 to 10,560 s, against 1,875 to 2,362 s serial, and burned
+  35,000 to 42,000 processor-seconds against 3,500 to 4,500. All three parallel jobs hit the
+  330-minute limit after one or two arms. BLAS at one thread did not prevent it.
+- Serial with BLAS at one thread still used 1.84 processor-seconds a second, so something besides
+  BLAS runs threads. `unmarked` is compiled with RcppArmadillo and TMB, which can use OpenMP;
+  the Mac's builds do not, which is why the local parallel runs showed nothing. To be confirmed
+  on the runner (the probe job).
+- The 2 failures in every arm are `test-pk_records_fdis.R` under `knowledge` 0.22.1 on the tree
+  before `main`'s peek#159; `main` was merged (6c01052) before the second measurement.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
+| Parallel jobs `cancelled` at 5 h 30 m, no artifacts (upload step skipped when cancelled) | Read the arm lines from the job logs; each arm now has its own `timeout`, and the upload runs `always()` |
