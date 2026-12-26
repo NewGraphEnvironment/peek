@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.8.0
 
 - [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
   returns the pictures it dropped as `attr(x, "dropped")`, one row each:
