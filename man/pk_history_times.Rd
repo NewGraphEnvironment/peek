@@ -64,7 +64,7 @@ Neither needs a time zone, and neither is clock time: an activity pattern read b
 moves with the season and the latitude, as Nouvellet et al. (2012) show. A detection's day
 is its site's mean-solar date. Sunrise and sunset are computed with the horizon at 90.833
 degrees, for refraction and the sun's disc. A camera whose own clock was wrong is not
-corrected.
+corrected here: \code{\link[=pk_records_wi]{pk_records_wi()}} puts back one that reset, by a \code{timestamp} fix.
 }
 
 \section{What is left out}{

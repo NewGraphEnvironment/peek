@@ -31,7 +31,8 @@
 # (peek#12), activity overlap (peek#13) and richness (peek#14) did. The rows for the detection-record table
 # and the steps after the read (peek#2) follow the models', and the electrofishing reader's (peek#26)
 # follow those, then the Wildlife Insights reader's (peek#25), the times of day's (peek#55) and the
-# units and short visits' (peek#79), then the cameras' clock's (peek#121) and the calendar's
+# units and short visits' (peek#79), then the cameras' clock's (peek#121), then those for what the
+# Wildlife Insights reader drops and for a clock that reset (peek#126, peek#153), and the calendar's
 # (peek#130).
 #
 # Exit status 1 if any mutation goes unnoticed.
@@ -6835,6 +6836,497 @@ mutations <- list(
       "n <- sum(x$detected %in% 1L & is.na(x$utc_offset))"
     )),
     tests = "pk_history_times"
+  ),
+  # ---- what the read drops, and a camera whose clock reset (peek#126, peek#153)
+  list(
+    id = "wi-dropped-orphan", what = "the pictures of a missing deployment left out of the dropped table",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  lost$orphan <- img[orphan, , drop = FALSE]\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-no-timestamp", what = "the detections with no time left out of the dropped table",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  lost$no_timestamp <- det[no_ts, , drop = FALSE]\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-no-name", what = "the pictures that name nothing left out of the dropped table",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  lost$no_name <- det[no_name, , drop = FALSE]\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-outside", what = "the detections outside their deployment left out of the dropped table",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  lost$outside <- det[outside, , drop = FALSE]\n",
+        "  lost$outside <- det[0, , drop = FALSE]\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-model", what = "the detections the model alone made left out of the dropped table",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  lost$model_only <- det[model, , drop = FALSE]\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-reason", what = "a picture with no time given the reason of one that names nothing",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  reason <- rep(names(lost), vapply(lost, nrow, 1L))\n",
+        paste0(
+          "  reason <- rep(names(lost), vapply(lost, nrow, 1L))\n",
+          "  reason[reason == \"no_timestamp\"] <- \"no_name\"\n"
+        )
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-reason-order", what = "a picture given the second of the reasons it was dropped for",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  lost$no_name <- det[no_name, , drop = FALSE]\n  det <- det[!no_name, , drop = FALSE]\n",
+        paste0(
+          "  no_name <- no_name & det$timestamp >= dep$start[match(det$deployment_id, dep$deployment_id)]\n",
+          "  rec$no_name <- sum(no_name)\n",
+          "  lost$no_name <- det[no_name, , drop = FALSE]\n",
+          "  det <- det[!no_name, , drop = FALSE]\n"
+        )
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-side", what = "a picture before its deployment said to be after it",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  side[which(early)] <- \"before\"\n  side[which(late)] <- \"after\"\n",
+        "  side[which(early)] <- \"after\"\n  side[which(late)] <- \"before\"\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-gap-end", what = "the days outside a deployment counted from its other end",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "days(dep$end[k], d$timestamp)[which(late)]",
+        "days(dep$start[k], d$timestamp)[which(late)]"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-time-unmoved", what = "a dropped picture's time left on the camera's clock",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  dropped$time <- shift(dropped$time, dropped$utc_offset)\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-orphan-moved", what = "a picture of no known deployment moved by another's offset",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  dropped$time <- shift(dropped$time, dropped$utc_offset)\n",
+        paste0(
+          "  h <- dropped$utc_offset\n",
+          "  dropped$time <- shift(dropped$time, ifelse(is.na(h), dep$utc_offset[1], h))\n"
+        )
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-merged", what = "the dropped rows of one second listed as one",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  dropped <- wi_dropped(lost, dep)\n",
+        paste0(
+          "  dropped <- wi_dropped(lost, dep)\n",
+          "  dropped <- dropped[!duplicated(dropped[c(\"deployment_id\", \"taxon\", \"time\")]), ]\n",
+          "  rownames(dropped) <- NULL\n"
+        )
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-order", what = "the dropped rows left in the order of their reasons",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  out <- out[order(k, at, d$row, method = \"radix\", na.last = TRUE), , drop = FALSE]\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-orphan-order", what = "the pictures of no known deployment put in the order of their times",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  at[is.na(k)] <- NA\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-types", what = "a taxon of no images left a logical",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        paste0(
+          "  img$taxon <- as.character(\n",
+          "    ifelse(!is.na(img$genus) & !is.na(img$species), paste(img$genus, img$species), ",
+          "img$common_name)\n",
+          "  )\n"
+        ),
+        paste0(
+          "  img$taxon <- ifelse(!is.na(img$genus) & !is.na(img$species), paste(img$genus, ",
+          "img$species), img$common_name)\n"
+        )
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-dropped-absent", what = "the dropped table left off the read",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  attr(x, \"dropped\") <- dropped\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-sign", what = "a reset camera's pictures moved the wrong way",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "difftime(to[i], from[i], units = \"secs\")",
+        "difftime(from[i], to[i], units = \"secs\")"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-window-from", what = "a shift's window open at its start whatever it says",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (!is.na(open[i])) own <- own[written[own] >= open[i]]\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-window-to", what = "a shift's window open at its end whatever it says",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (!is.na(close[i])) own <- own[written[own] <= close[i]]\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-edge-from", what = "the first picture of a shift's window left out",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "written[own] >= open[i]",
+        "written[own] > open[i]"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-edge-to", what = "the last picture of a shift's window left out",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "written[own] <= close[i]",
+        "written[own] < close[i]"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-window-moved", what = "a window matched on times another shift has moved",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  for (i in seq_len(nrow(sh))) {\n    id <- sh$deployment_id[i]\n",
+        "  for (i in seq_len(nrow(sh))) {\n    written <- b$images$timestamp\n    id <- sh$deployment_id[i]\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-overlap", what = "a picture in two windows moved by both",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (any(moved[own])) wi_abort(",
+        "    if (FALSE) wi_abort("
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-dates", what = "a picture moved to a date outside its deployment let through",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (any(out)) {\n      wi_abort(\n        \"`fixes`: moving \"",
+        "    if (FALSE) {\n      wi_abort(\n        \"`fixes`: moving \""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-dates-start", what = "a picture moved to a date before its deployment let through",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    out <- day < as.Date(b$deployments$start[k], tz = \"UTC\") | day > as.Date",
+        "    out <- day > as.Date"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-dates-by-time", what = "a picture moved to minutes before the start time refused, not dropped",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    out <- day < as.Date(b$deployments$start[k], tz = \"UTC\") |",
+        "    out <- now < b$deployments$start[k] |"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-from", what = "a shift that names no picture's time let through",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (!from[i] %in% written[own]) {\n",
+        "    if (FALSE) {\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-before-fixes", what = "a shift held to the dates the other fixes replace",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        paste0(
+          "  b <- wi_fixes_apply(b, fixes)\n",
+          "  b$deployments <- wi_deployments_type(b$deployments)\n",
+          "  b <- wi_shift_apply(b, fixes)\n"
+        ),
+        paste0(
+          "  typed <- b\n",
+          "  typed$deployments <- wi_deployments_type(b$deployments)\n",
+          "  s <- wi_shift_apply(typed, fixes)\n",
+          "  b$images <- s$images\n",
+          "  b <- wi_fixes_apply(b, fixes)\n",
+          "  b$fixes <- c(b$fixes, s$fixes)\n",
+          "  b$deployments <- wi_deployments_type(b$deployments)\n"
+        )
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-uncounted", what = "the pictures a fix moved not counted",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  b$fixes$moved <- sum(moved)\n",
+        "  b$fixes$moved <- 0L\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-count-rows", what = "a check of moved pictures that counts the fixes",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  b$fixes$moved <- sum(moved)\n",
+        "  b$fixes$moved <- nrow(sh)\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-deployments", what = "the shifts of one deployment counted as deployments",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  b$fixes$moved_in <- length(unique(sh$deployment_id))\n",
+        "  b$fixes$moved_in <- nrow(sh)\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-other-field", what = "a window on a field that moves no picture let through",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  if (any(odd)) {\n    wi_abort(\"`fixes` has a window on \"",
+        "  if (FALSE) {\n    wi_abort(\"`fixes` has a window on \""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-dropped", what = "a shift of a deployment another fix drops let through to an unclear stop",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  if (length(both)) wi_abort(",
+        "  if (FALSE) wi_abort("
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-empty", what = "a shift with an empty from or to let through to an unclear stop",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  if (any(none)) wi_abort(\"`fixes`: \", sh$deployment_id[none][1], \" timestamp needs",
+        "  if (FALSE) wi_abort(\"`fixes`: \", sh$deployment_id[none][1], \" timestamp needs"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-window-time", what = "a window end that is no time read as open",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        paste0(
+          "  open <- wi_time(empty(sh$window_from), \"`fixes` window_from\")\n",
+          "  close <- wi_time(empty(sh$window_to), \"`fixes` window_to\")\n"
+        ),
+        paste0(
+          "  at <- function(v) as.POSIXct(empty(v), format = \"%Y-%m-%d %H:%M:%S\", tz = \"UTC\")\n",
+          "  open <- at(sh$window_from)\n",
+          "  close <- at(sh$window_to)\n"
+        )
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-window-absent", what = "a fixes table without the window columns refused",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  for (w in setdiff(wi_fix_window, names(fixes))) fixes[[w]] <- rep(\"\", nrow(fixes))\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-window-space", what = "a window of white space alone read as a time",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "replace(v, !nzchar(wi_strip(v)), NA)",
+        "replace(v, !nzchar(v), NA)"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-no-time", what = "a picture with no time counted as moved",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    own <- which(b$images$deployment_id == id & !is.na(written))\n",
+        "    own <- which(b$images$deployment_id == id)\n"
+      ),
+      c(
+        "written[own] >= open[i]]\n",
+        "is.na(written[own]) | written[own] >= open[i]]\n"
+      ),
+      c(
+        "    out <- day <",
+        "    day[is.na(day)] <- as.Date(b$deployments$start[k], tz = \"UTC\")\n    out <- day <"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-fix-counted", what = "a shift counted among the fixes that change a deployment",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "changed = sum(ch$field != \"timestamp\")",
+        "changed = nrow(ch)"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shift-twice", what = "two windows of one deployment refused as one field fixed twice",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  ch <- f[!f$field %in% c(\"accept\", \"timestamp\"), , drop = FALSE]\n",
+        "  ch <- f[!f$field %in% \"accept\", , drop = FALSE]\n"
+      )
+    ),
+    tests = "pk_records_wi"
   ),
   # ---- a goodness-of-fit row for each statistic, and removal's site by site statistic (#109)
   list(

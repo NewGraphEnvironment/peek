@@ -90,9 +90,15 @@ wi_labels <- data.frame(
   stringsAsFactors = FALSE
 )
 
-# The fields a fix can change, and the two that change no value: `drop` removes a deployment
-# and its images, and `accept` (a check another tool stops on) changes nothing here.
-wi_fix_fields <- c("start_date", "end_date", "placename", "longitude", "latitude", "feature_type", "drop", "accept")
+# The fields a fix can change, and the three that change no value of a deployment: `timestamp`
+# moves its pictures' times, `drop` removes it and its images, and `accept` (a check another
+# tool stops on) changes nothing here.
+wi_fix_fields <- c(
+  "start_date", "end_date", "placename", "longitude", "latitude", "feature_type", "timestamp", "drop", "accept"
+)
+
+# The two columns a fixes table may leave out: the window of pictures a `timestamp` fix moves.
+wi_fix_window <- c("window_from", "window_to")
 
 # Stop with one message, naming the bundle.
 wi_abort <- function(...) chk::abort_chk(..., tidy = FALSE)
@@ -348,9 +354,10 @@ wi_fixes_read <- function(fixes) {
   if (!all(need %in% names(fixes))) {
     wi_abort("`fixes` must have the columns ", paste(need, collapse = ", "), ".")
   }
+  for (w in setdiff(wi_fix_window, names(fixes))) fixes[[w]] <- rep("", nrow(fixes))
   # as UTF-8, as the bundle is read: a data frame from read.csv() carries text of unknown
   # encoding, which a radix sort of the place names refuses
-  f <- as.data.frame(lapply(fixes[need], function(v) {
+  f <- as.data.frame(lapply(fixes[c(need, wi_fix_window)], function(v) {
     v <- enc2utf8(as.character(v))
     v[is.na(v)] <- ""
     v
@@ -358,7 +365,13 @@ wi_fixes_read <- function(fixes) {
   if (any(!nzchar(wi_strip(f$reason)))) wi_abort("`fixes` has a fix with no reason.")
   bad <- setdiff(f$field, wi_fix_fields)
   if (length(bad)) wi_abort("`fixes` has a field the reader cannot fix: ", paste(bad, collapse = ", "), ".")
-  ch <- f[f$field != "accept", , drop = FALSE]
+  odd <- f$field != "timestamp" & (nzchar(wi_strip(f$window_from)) | nzchar(wi_strip(f$window_to)))
+  if (any(odd)) {
+    wi_abort("`fixes` has a window on ", f$field[odd][1], ": only a timestamp fix, which moves pictures, takes one.")
+  }
+  # one deployment may have a shift for each of several windows; `wi_shift_apply()` holds them
+  # to different pictures
+  ch <- f[!f$field %in% c("accept", "timestamp"), , drop = FALSE]
   if (anyDuplicated(paste(ch$deployment_id, ch$field))) wi_abort("`fixes` changes one field of one deployment twice.")
   rownames(f) <- NULL
   f
@@ -366,7 +379,8 @@ wi_fixes_read <- function(fixes) {
 
 # The deployments with the fixes applied: each `from` must be the bundle's own text (the
 # field as written; a place name as trimmed), so a fix stops rather than land on a bundle
-# that has changed under it. Returns the deployments and the images, the drops made.
+# that has changed under it. Returns the deployments and the images, the drops made. A
+# `timestamp` fix is checked here for its deployment alone, and made by `wi_shift_apply()`.
 wi_fixes_apply <- function(b, fixes) {
   dep <- b$deployments
   ch <- fixes[fixes$field != "accept", , drop = FALSE]
@@ -380,6 +394,7 @@ wi_fixes_apply <- function(b, fixes) {
       }
       next
     }
+    if (fx$field == "timestamp") next
     now <- dep[[fx$field]][k]
     if (is.na(now)) now <- ""
     if (!identical(now, fx$from)) {
@@ -396,11 +411,13 @@ wi_fixes_apply <- function(b, fixes) {
   # a place name fixed to nothing is no place name, as one written as spaces is
   dep$placename <- wi_trim(dep$placename)
   drop <- ch$deployment_id[ch$field == "drop"]
+  both <- intersect(drop, ch$deployment_id[ch$field == "timestamp"])
+  if (length(both)) wi_abort("`fixes` drops ", both[1], " and moves its pictures.")
   b$deployments <- dep[!dep$deployment_id %in% drop, , drop = FALSE]
   b$images <- b$images[!b$images$deployment_id %in% drop, , drop = FALSE]
   rownames(b$deployments) <- NULL
   rownames(b$images) <- NULL
-  b$fixes <- list(changed = nrow(ch), accept = sum(fixes$field == "accept"))
+  b$fixes <- list(changed = sum(ch$field != "timestamp"), accept = sum(fixes$field == "accept"))
   b
 }
 
@@ -431,6 +448,55 @@ wi_deployments_type <- function(dep) {
     )
   }
   dep
+}
+
+# The `timestamp` fixes made (peek#153): the pictures of a camera whose clock reset, moved by the
+# difference between the time it wrote on one of them (`from`) and that picture's true time
+# (`to`), both on the camera's clock. A fix moves the pictures of its deployment whose times as
+# written lie in its window, both ends included and an empty end open. Every window is matched
+# on the times as written, so no shift carries pictures into another's window. It runs once the
+# deployments are fixed and typed, since a moved picture is held to their dates: by date, as a
+# set-up shot minutes before the start time is still dropped, not refused.
+wi_shift_apply <- function(b, fixes) {
+  sh <- fixes[fixes$field == "timestamp", , drop = FALSE]
+  empty <- function(v) replace(v, !nzchar(wi_strip(v)), NA)
+  from <- wi_time(empty(sh$from), "`fixes` timestamp from")
+  to <- wi_time(empty(sh$to), "`fixes` timestamp to")
+  none <- is.na(from) | is.na(to)
+  if (any(none)) wi_abort("`fixes`: ", sh$deployment_id[none][1], " timestamp needs both a from and a to.")
+  open <- wi_time(empty(sh$window_from), "`fixes` window_from")
+  close <- wi_time(empty(sh$window_to), "`fixes` window_to")
+  written <- b$images$timestamp
+  moved <- rep(FALSE, length(written))
+  for (i in seq_len(nrow(sh))) {
+    id <- sh$deployment_id[i]
+    own <- which(b$images$deployment_id == id & !is.na(written))
+    if (!is.na(open[i])) own <- own[written[own] >= open[i]]
+    if (!is.na(close[i])) own <- own[written[own] <= close[i]]
+    if (!from[i] %in% written[own]) {
+      wi_abort(
+        "`fixes`: ", id, " has no picture timed '", sh$from[i], "'",
+        if (!is.na(open[i]) || !is.na(close[i])) " in the fix's window", "."
+      )
+    }
+    if (any(moved[own])) wi_abort("`fixes` moves a picture of ", id, " twice: two of its windows share it.")
+    moved[own] <- TRUE
+    now <- written[own] + as.numeric(difftime(to[i], from[i], units = "secs"))
+    k <- match(id, b$deployments$deployment_id)
+    day <- as.Date(now, tz = "UTC")
+    out <- day < as.Date(b$deployments$start[k], tz = "UTC") | day > as.Date(b$deployments$end[k], tz = "UTC")
+    if (any(out)) {
+      wi_abort(
+        "`fixes`: moving ", id, "'s '", sh$from[i], "' to '", sh$to[i], "' leaves ", sum(out), " of its ",
+        length(own), " pictures on a date outside its deployment's dates, the first at ",
+        format(min(now[out]), "%Y-%m-%d %H:%M:%S", tz = "UTC"), "."
+      )
+    }
+    b$images$timestamp[own] <- now
+  }
+  b$fixes$moved <- sum(moved)
+  b$fixes$moved_in <- length(unique(sh$deployment_id))
+  b
 }
 
 # The distance in metres between points given in degrees, on a sphere of the Earth's mean

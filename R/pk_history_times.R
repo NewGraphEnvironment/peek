@@ -31,7 +31,7 @@
 #' moves with the season and the latitude, as Nouvellet et al. (2012) show. A detection's day
 #' is its site's mean-solar date. Sunrise and sunset are computed with the horizon at 90.833
 #' degrees, for refraction and the sun's disc. A camera whose own clock was wrong is not
-#' corrected.
+#' corrected here: [pk_records_wi()] puts back one that reset, by a `timestamp` fix.
 #'
 #' @section What is left out:
 #' A detection with no `time` has no time of day, and with `time = "sun"` neither has one on a

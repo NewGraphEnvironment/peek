@@ -361,6 +361,14 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   row that flips its flag is noticed only there. Run the whole suite in that locale too: `Encoding<-`
   refuses a zero-length value, so a branch taken on its flag failed on every empty sort, which only a
   Latin-1 session reaches. (#140, 2026-12-19)
+- **Prove a correction by undoing a planted error.** Write the made-up bundle with the error in it,
+  read it with the fix, and require the whole read (records, deployments, dropped rows and every
+  other check) `identical()` to the untouched bundle's. It needs no expected values typed, and a
+  picture on the start date but before the start time told a check by date from one by time. (#153, 2026-12-25)
+- **Try a fix on a large bundle by cutting it to one deployment first.** One pass over the image
+  files for the candidates' lines, then a bundle of each deployment's pictures: three deployments,
+  read before and after the fix, took 7 seconds in all, where one read of the whole survey takes
+  about 85, and their dropped rows were `identical()` to the survey's. (#153, 2026-12-25)
 
 ## Articles, write-ups and their review
 

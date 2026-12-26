@@ -129,7 +129,22 @@ knitr::kable(rec, col.names = c("what the reader did", "how many"), row.names = 
 
 Of the `r format(images - blank, big.mark = ",")` pictures that are not blank,
 `r format(dropped, big.mark = ",")` were dropped and `r format(merged, big.mark = ",")` merged into a
-row of their second.
+row of their second. The dropped ones come back beside the records, a row each, with the reason
+and, for a picture outside its deployment, how many days before its start or after its end it was
+taken:
+
+```{r dropped}
+attr(x, "dropped")[c("deployment_id", "time", "taxon", "reason", "side", "gap_days")]
+```
+
+```{r dropped-check, include = FALSE}
+stopifnot(
+  nrow(attr(x, "dropped")) == dropped,
+  setequal(attr(x, "dropped")$reason, c("outside", "no_timestamp", "orphan"))
+)
+```
+
+Here `orphan` is a picture of a deployment the bundle does not hold.
 
 ## Which clock are the times on?
 
@@ -178,6 +193,70 @@ stopifnot(format(as.POSIXct(by_sun / (2 * pi) * 86400, origin = "1970-01-01", tz
 The read's own rules (the end at midnight, the pictures dropped and merged, the checks) are
 decided on the camera's clock, and the move to UTC is made last, so the offset changes no count
 in the tables above.
+
+## What if a camera's clock reset?
+
+A camera can lose its clock, when its batteries are changed for example, and write a date years
+from the true one on every picture after. To show one, the times of deployment `P04_a` are set
+back in a copy of the bundle, as if its camera had started from midnight on 1 January 2018:
+
+```{r reset-write, include = FALSE}
+reset_dir <- file.path(tempdir(), "wi_reset")
+dir.create(reset_dir, showWarnings = FALSE)
+stopifnot(file.copy(list.files(dir, full.names = TRUE), reset_dir, overwrite = TRUE))
+img <- read.csv(file.path(dir, "images.csv"), colClasses = "character", na.strings = "", check.names = FALSE)
+own <- img$deployment_id == "P04_a"
+true <- as.POSIXct(img$timestamp[own], tz = "UTC", format = "%Y-%m-%d %H:%M:%S")
+wrote <- as.POSIXct("2018-01-01", tz = "UTC") + as.numeric(difftime(true, min(true), units = "secs"))
+img$timestamp[own] <- format(wrote, "%Y-%m-%d %H:%M:%S")
+write.csv(img, file.path(reset_dir, "images.csv"), row.names = FALSE, na = "")
+```
+
+```{r reset}
+y <- pk_records_wi(reset_dir, survey = "example")
+lost <- attr(y, "dropped")
+lost <- lost[lost$deployment_id == "P04_a", ]
+head(lost[c("image_id", "time", "taxon", "reason", "side", "gap_days")], 3)
+```
+
+```{r reset-check, include = FALSE}
+n_p04 <- sum(x$detected[x$visit == "P04_a"])
+stopifnot(
+  n_p04 > 0, sum(y$detected[y$visit == "P04_a"]) == 0, all(lost$side == "before"), all(lost$gap_days > 1000),
+  all(!is.na(true)), lost$taxon[1] == "Setup_Pickup",
+  format(lost$time[1], "%Y-%m-%d %H:%M:%S") == "2018-01-01 00:00:00",
+  format(min(true), "%Y-%m-%d %H:%M:%S") == "2021-03-03 09:25:00"
+)
+```
+
+Every detection of the deployment is dropped, each more than 1,000 days before its start, and
+the deployment reads as a camera that saw nothing. The time one picture was really taken puts them all
+back. The first picture is the set-up shot, and the camera was set up at 09:25 on 3 March 2021, so
+a **fix** gives the time the camera wrote on it, the time it was taken, and the reason:
+
+```{r reset-fix}
+fix <- data.frame(
+  deployment_id = "P04_a", field = "timestamp", from = "2018-01-01 00:00:00", to = "2021-03-03 09:25:00",
+  reason = "clock reset; set up at 09:25 on 3 March 2021 by the field notes"
+)
+z <- pk_records_wi(reset_dir, survey = "example", fixes = fix)
+c(reset = sum(y$detected[y$visit == "P04_a"]), fixed = sum(z$detected[z$visit == "P04_a"]))
+```
+
+```{r reset-fix-check, include = FALSE}
+bare <- function(v) as.data.frame(lapply(v, identity))
+chz <- attr(z, "checks")
+moved <- chz$n[chz$id == "read_fixes_timestamp"]
+stopifnot(identical(bare(z), bare(x)), !identical(bare(y), bare(x)), moved == sum(own), moved > n_p04,
+          identical(attr(z, "dropped"), attr(x, "dropped")))
+```
+
+Every picture of the deployment moves by the same amount, `r moved` here with the blank ones, and
+the records are again those of the bundle with the right times. The downloaded files are not
+changed. Where a clock reset part way through a deployment, two more columns, `window_from` and
+`window_to`, limit the fix to the pictures between two times, as the camera wrote them. The read
+stops if no picture has the time the fix names, or if a moved picture would fall on a date outside
+its deployment's.
 
 ## What should be read before a fit?
 
@@ -273,6 +352,8 @@ weeks out of the history.
   where an epithet is written "U. arctos". A names file is joined by the caller.
 - **It does not know the cameras' time zone.** A bundle does not say it, so the caller gives it
   as `utc_offset`, and a check flags an offset more than 4 hours from its longitude's.
+- **It does not know when a clock reset.** The dropped pictures and the checks show where one may
+  have; the true time of a picture comes from the caller.
 - **It does not fetch.** It reads a bundle already downloaded and unzipped.
 
 ## How was it checked?
