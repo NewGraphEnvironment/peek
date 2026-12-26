@@ -91,3 +91,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-26
+
+- Resumed; merged `origin/main` at `4198f48` (`871e22c`), after pull request #163 merged. The plan files
+  it moved were read against the phase: the plan holds, with the changes its "At the resume" names
+- Applied `backlog_draft.patch` whole, then wrote what #163's merge changes
+- Coverage 28 of 28, scan clean, every open move ticks on a copy, three clashes (17 with 18, 17 with 19,
+  18 with 19), models in the rubric
+- Next: `/code-check branch`, then the two comments, then the archive and the pull request

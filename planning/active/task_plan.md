@@ -27,6 +27,14 @@ pane: parked for the coordinator's plan gate. Mechanism decided in the draft:
   #132, and `research/recovery.md` is in #65.
 - The report counts 0 closures, so the coordinator's plan gate may pass it without the owner's go.
 
+## At the resume, 2026-12-26
+
+Pull request #163 (move 14) merged after the park, so what the report below says of it is as it was
+then. `main` is at `4198f48` (peek 0.9.0): move 14 is ticked, #59 and #131 are closed, 26 issues are
+open, and move 19 is free as move 18 is. #160 (move 17) is still open. #161's probes gave the same
+answers there, and the sentences of #99 and #137 still stand. No issue was filed since the freeze. The
+comment on #161 below is reworded for the merge.
+
 ## The report
 
 ### Proposed closures
@@ -90,9 +98,10 @@ On #162:
 
 On #161:
 
-> Move 19 of `planning/backlog.md`: read batch 23 there before planning. It waits on move 14 (pull
-> request #163), whose helper `history_state()` already reads caught, cannot say and not caught over
-> several names, but gives no counts, and differs from this issue's rule in the cases the batch names.
+> Move 19 of `planning/backlog.md`: read batch 23 there before planning. Move 14 has merged (pull
+> request #163), so this move can start. The helper it added, `history_state()`, already reads caught,
+> cannot say and not caught over several names, but gives no counts, and differs from this issue's rule
+> in the cases the batch names.
 
 ### The placed count
 
@@ -105,13 +114,13 @@ public repo: the file will be scanned before writing.
 
 ## Phase 1: Write the pass
 
-- [ ] Merge `origin/main` into this branch first, whatever has landed
-- [ ] The sweep's step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
+- [x] Merge `origin/main` into this branch first, whatever has landed
+- [x] The sweep's step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to
   `$GD/backlog_frozen.txt` every time, replacing whatever file is there (an earlier run's set must
   not stand), and refuse when that section is missing or empty
-- [ ] The sweep's step 5: re-list against the frozen set, and leave each `GO-NEW` for the next pass. List
+- [x] The sweep's step 5: re-list against the frozen set, and leave each `GO-NEW` for the next pass. List
   the open pull requests too, since the re-list reads issues only
-- [ ] Write `planning/backlog.md` by applying `planning/active/backlog_draft.patch` with `git apply`. It
+- [x] Write `planning/backlog.md` by applying `planning/active/backlog_draft.patch` with `git apply`. It
   applies after move 14 is ticked. Once move 17 is ticked `git apply` refuses it whole: run
   `patch -p1 < planning/active/backlog_draft.patch`, add the rows of moves 18 and 19 (the one hunk that
   fails) by hand under move 17's, keep `main`'s tick, and delete the `.rej` and `.orig` files. Run the
@@ -126,7 +135,7 @@ public repo: the file will be scanned before writing.
     has merged and move 19 can start, in place of "It waits on move 14 (pull request #163)"
   - #160 merged: move 17 is ticked, and #151 is written as closed since the report; the paragraph and
     #132's bullet say so
-- [ ] The coverage check with `SWEEP_ISSUE=164`, then step 6 with `UMBRELLAS=0` and the public scan
+- [x] The coverage check with `SWEEP_ISSUE=164`, then step 6 with `UMBRELLAS=0` and the public scan
 - [ ] `/code-check` on the written file, before anything is posted
 - [ ] Step 7: post the two comments above on #162 and #161; no umbrella to file and no closure to
   comment; run the tick check on a copy, the lanes and the model check
@@ -144,5 +153,5 @@ public repo: the file will be scanned before writing.
 
 The coverage check prints `COVERAGE: all 28 frozen issues placed` (#164 exempt); the tick check
 prints `TICK: every open move ticks cleanly on a copy`; the lanes print the six clashes above, fewer
-where a move has merged; the model check names no move outside the rubric; the public scan prints
+where a move has merged (three, with move 14 merged); the model check names no move outside the rubric; the public scan prints
 `SCAN: clean`.
