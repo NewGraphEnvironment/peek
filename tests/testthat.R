@@ -13,7 +13,7 @@ library(peek)
 # the caller has set none of these: left at a thread a core, the processes spend their time
 # waiting on each other. Measured on the check's runner, in data-raw/logs/check_time/. A
 # CRAN-like run keeps testthat's two processes.
-if (identical(Sys.getenv("NOT_CRAN"), "true")) {
+if (isTRUE(as.logical(Sys.getenv("NOT_CRAN")))) {
   if (is.na(Sys.getenv("TESTTHAT_CPUS", unset = NA))) Sys.setenv(TESTTHAT_CPUS = "4")
   if (is.na(Sys.getenv("OMP_NUM_THREADS", unset = NA))) Sys.setenv(OMP_NUM_THREADS = "1")
   if (is.na(Sys.getenv("OPENBLAS_NUM_THREADS", unset = NA))) Sys.setenv(OPENBLAS_NUM_THREADS = "1")
