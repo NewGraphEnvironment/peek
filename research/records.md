@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units, short visits, a history's calendar and the cameras' clock 2026-12-24 (#79, #121, #130); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); the species by units matrix 2026-12-26 (#59) · **Issues:** #2, #26, #25, #55, #59, #79, #121, #130, #148, #159 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units, short visits, a history's calendar and the cameras' clock 2026-12-24 (#79, #121, #130); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); dropped rows and reset clocks 2026-12-25 (#126, #153); the species by units matrix 2026-12-26 (#59) · **Issues:** #2, #26, #25, #55, #59, #79, #121, #126, #130, #148, #153, #159 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -98,8 +98,8 @@ from a count on the four bundles held for the first user:
   Read strictly, every picture on an end date falls outside its deployment.
 - **Pictures outside their deployment are dropped and counted.** In the bundle with real times,
   5,958 of 53,533 pictures that are not blank fall outside their deployment's times, and 5,759
-  of those are set-up shots. In the largest bundle, 14,637 of 662,273 fall outside once the
-  midnight rule is applied.
+  of those are set-up shots. In the largest bundle, 14,637 of 662,273 do, the midnight rule
+  applied. `attr(x, "dropped")` lists every row dropped, with its reason (#126).
 - **One row per taxon and second.** Bursts and images written as several rows (an image's sex
   and age classes) repeat a taxon at one second: 7,584 rows in one bundle and 53,414 in
   another, after the drops. `pk_records_check()` refuses such repeats. The count sums
@@ -279,7 +279,8 @@ anchors and means is held to ours exactly. A day with no sunrise or no sunset at
 night or polar day, poleward of about 66° near a solstice) has no anchored time: its detections
 are left out and counted.
 
-**Not corrected:** a camera whose own clock was wrong.
+**Not corrected here:** a camera's clock. The reader moves it to UTC, and puts back one that
+reset by a `timestamp` fix (#153); a table marked with a `utc_offset` of `NA` stops this step.
 
 ## The cameras' clock
 

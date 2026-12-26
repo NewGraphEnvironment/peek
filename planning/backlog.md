@@ -219,7 +219,7 @@ moves, and #9 points here.
 | - [x] 13 | #130 | 17: a history's calendar (3 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/157 | A | 12, 15 | opus |
 | - [ ] 14 | #131 | 18: the species by units matrix (1 issue) | open | A | 13 | opus |
 | - [x] 15 | #140 | 19: Latin-1 names in the history steps (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/144 | A | 12 | sonnet |
-| - [ ] 16 | #155 | 20: what the Wildlife Insights reader drops and corrects (2 issues) | open: PR #128 merged | B | — | opus |
+| - [x] 16 | #155 | 20: what the Wildlife Insights reader drops and corrects (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/158 | B | — | opus |
 | - [ ] 17 | #151 | 21: the slow recovery tests, side by side (1 issue) | open | C | — | sonnet |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
@@ -502,7 +502,7 @@ check's message (the first, as `unique()` keeps it, unless the owner says otherw
 
 ### 20. What the Wildlife Insights reader drops and corrects
 
-- [ ] Carried by move 16, #155
+- [x] Carried by move 16, #155 (merged in https://github.com/NewGraphEnvironment/peek/pull/158)
 
 **Touches:** `R/pk_records_wi.R`, `R/records-wi.R`, `R/records-wi-checks.R`, `man/pk_records_wi.Rd`, `tests/testthat/test-pk_records_wi.R`, `tests/testthat/helper-wi.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `research/records.md`, `vignettes/wildlife-insights.Rmd`, `NEWS.md`
 
