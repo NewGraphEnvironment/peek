@@ -32,7 +32,7 @@ Then read planning/active/task_plan.md, findings.md, progress.md and review-plan
 The gate decisions, the measurements and the Plan-agent review are already folded in:
 do not re-plan and do not re-ask them.
 The Plan review ran before the park: do not run it again at this resume. This replaces
-the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in soul's
+the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in the conventions repo's
 conventions/planning.md, which a CLAUDE.md carries only as an index). Check only what moved: each file a
 git diff line above printed changed on origin/main since the park, so re-read it against
 the phase that edits it and correct the plan where the code moved.
@@ -112,3 +112,20 @@ mandate; the merge stays with me.
 - Two bundle tests, each shown red by hand (a line added to the script; one mean moved by 3); the
   script's own stop shown red by a pooling that needs two visits; `runs_collect-check.sh` 9 of 9
 - Next: Phase 3, the article, the research files, NEWS and the mutation rows
+
+## Phase 3, 2026-12-26
+
+- The richness article, `research/records.md`, `research/recovery.md`, `research/lessons.md`, `NEWS.md`
+  and the mutation rows (29 new, 5 re-pointed; every one of the 910 checked against the tree)
+- `/code-check branch`: round 1 found two help sentences, round 2 six sentences, round 3 four (two of
+  them inside round 2's fix: the root mean square error called a "typical miss"), so the loop ends by an
+  enumeration, round 4, over `d985b3a`. Fixes at faf4e2d, 2e1cff8, d52ae7e; d985b3a rewraps a help line
+- 114 mutation rows on the files touched, 114 noticed, at 2e1cff8
+- The whole suite at faf4e2d, in 8 groups with knowledge 0.22.1 in a private library: 679 tests, 5,813
+  expectations, none failed, one skipped as expected. `R CMD check` at 2e1cff8: Status OK
+- `pkgdown::check_pkgdown()`, the alignment check of the three models (PASS each) and the public scan
+  (nothing the branch adds, once this file's one line was reworded); `lintr` against `origin/main` leaves
+  one note on a test helper, as other tests have
+- Next: read `planning/active/review-round4.md` (or the reviewer's folder in the session scratchpad),
+  fix, record the verdict with the review skill's own block (`ENDED=enumeration`, `INSIDE=yes`),
+  archive, open the pull request (`Bump: minor`, closes #59 and #131), and watch its checks

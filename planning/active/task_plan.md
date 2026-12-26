@@ -100,27 +100,27 @@ on.
 
 ## Phase 3: Article, research, NEWS, mutation rows
 
-- [ ] Before building: the backlog's members re-check for batch 18, as /planning-init step 4 gives it
-- [ ] `vignettes/richness.Rmd`, every number computed from the bundle and held by a `stopifnot()`:
+- [x] Before building: the backlog's members re-check for batch 18, as /planning-init step 4 gives it
+- [x] `vignettes/richness.Rmd`, every number computed from the bundle and held by a `stopifnot()`:
   - "A unit" says what `pk_history_matrix()` makes one: a site for as long as it was surveyed, its visits together, and that repeat visits to a site are not units of their own
   - "What does one survey look like?" gains the sentence on where the matrix comes from
   - the answer's bullet on the 15 sites says each visit was counted as a unit, and gives the pooled average beside it, as closer on average
   - "The same sites visited again" is reworded from its first sentence and gains a small table of the two designs both ways: pooled is much closer on average at 15 sites and a little further above the truth at 60; its interval holds the truth more often and is wider; one pooled estimate varies more; and the share of fits flagged. It points to "takes three things as given", which already says why
   - "What was not tried?" loses its fifth thing ("Five things" becomes "Four things"), and the one on units of different sizes adds sites visited an unequal number of times
   - the setup comment that names the bundles' scripts, and "Data", which gives one build date for results that now come from three bundles
-- [ ] Render it from an install of the branch in a scratch library, look at each changed passage and table, and run `test-references.R` on the edited lines
-- [ ] `research/records.md`: a short section on the matrix (columns, unknown cells, rows, and why) and the header's dates and issues. It is past the research check's length, so it ends no longer than it began
-- [ ] `research/recovery.md`, "Repeat visits" in the richness section: the pooled numbers and their log
-- [ ] `NEWS.md` under a development heading: `pk_history_matrix()`
-- [ ] `data-raw/recovery_mutate.R`:
+- [x] Render it from an install of the branch in a scratch library, look at each changed passage and table, and run `test-references.R` on the edited lines
+- [x] `research/records.md`: a short section on the matrix (columns, unknown cells, rows, and why) and the header's dates and issues. It is past the research check's length, so it ends no longer than it began
+- [x] `research/recovery.md`, "Repeat visits" in the richness section: the pooled numbers and their log
+- [x] `NEWS.md` under a development heading: `pk_history_matrix()`
+- [x] `data-raw/recovery_mutate.R`:
   - re-point the rows whose source moved: six `history-*` and five `hist-count-*` rows quote the lines around `history_state()`, and three `records-steps-*` rows quote the list. `history-own-row-ignored` still matches after the lift, but its replacement names `silent`, which would be out of scope: it would fail on a missing object and count as noticed. Plant it in the helper instead, and check every replacement names only what is in scope
   - add a row for each new test's defect: visits left as columns, a site with no detection dropped, unknown read as 0, unknown over detected, sites with an unknown kept, taxa dropped in their place, the warning silent, a repeated name kept twice, a name never seen not warned of, a name never seen counted as unknown, every site dropped let through, two surveys let through, the step missing from `records_steps`
   - the header's list of row groups gains this one
   - check every row's source against the tree without running any, before running rows by id
-- [ ] `/code-check branch`, its fixes in, `main` merged in (an open pull request also edits `research/records.md`, `data-raw/recovery_mutate.R`, `research/lessons.md` and `NEWS.md`), before the mutation rows run
-- [ ] The rows on the touched files run by id with `--workers=8`, logged as `<yyyymmdd>_i131_recovery_mutate_matrix.txt`, all noticed. Not the whole table: no model's source changes. A row that runs the fish-reader tests needs knowledge 0.22.0 or later in the library it tests against (a private one if the shared one is in use)
-- [ ] `data-raw/bayesian_alignment_check.R` run once at the end: its rows cite lines of files this branch edits
-- [ ] `research/lessons.md`: what the branch learned, under its topic
+- [x] `/code-check branch`, its fixes in, `main` merged in (an open pull request also edits `research/records.md`, `data-raw/recovery_mutate.R`, `research/lessons.md` and `NEWS.md`), before the mutation rows run
+- [x] The rows on the touched files run by id with `--workers=8`, logged as `<yyyymmdd>_i131_recovery_mutate_matrix.txt`, all noticed. Not the whole table: no model's source changes. A row that runs the fish-reader tests needs knowledge 0.22.0 or later in the library it tests against (a private one if the shared one is in use)
+- [x] `data-raw/bayesian_alignment_check.R` run once at the end: its rows cite lines of files this branch edits
+- [x] `research/lessons.md`: what the branch learned, under its topic
 
 ## Plan review
 
@@ -129,7 +129,7 @@ table never holds.
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
