@@ -138,3 +138,29 @@ river_utf8 <- function() "Rivi\u00e8re"
 
 # The bytes of each string as hex text, to compare strings whatever mark they carry.
 hex_of <- function(v) vapply(v, function(s) paste(charToRaw(s), collapse = ""), character(1), USE.NAMES = FALSE)
+
+# The example Wildlife Insights bundle read twice: on the cameras' clock, with no offset given,
+# and moved to UTC by the offset its cameras keep.
+example_clocks <- function() {
+  dir <- system.file("extdata", "wi_example", package = "peek")
+  list(camera = pk_records_wi(dir, survey = "example"), utc = pk_records_wi(dir, survey = "example", utc_offset = -6))
+}
+
+# A table with its cameras' offset, hours ahead of UTC, and its times, given on that clock,
+# moved to UTC.
+on_clock <- function(x, hours) {
+  for (col in c("start", "end", "time")) x[[col]] <- x[[col]] - hours * 3600
+  x$utc_offset <- hours
+  x
+}
+
+# Each `utc_offset` that no step can read, over the rows of a table of one unit of two rows, with
+# what the refusal says.
+bad_offsets <- list(
+  list(offset = c("-6", "-6"), says = "must be a number"),
+  list(offset = c(Inf, Inf), says = "from -12 to 14"),
+  list(offset = c(-12.25, -12.25), says = "from -12 to 14"),
+  list(offset = c(15, 15), says = "from -12 to 14"),
+  list(offset = c(-6, -5), says = "1 survey unit has more than one `utc_offset`"),
+  list(offset = c(-6, NA), says = "1 survey unit has more than one `utc_offset`")
+)

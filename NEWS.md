@@ -1,3 +1,26 @@
+# peek 0.7.0
+
+* `pk_history_build()` with `visit` a number of days, `pk_effort_tally()` by day or week and
+  `pk_history_units(cuts = )` begin a day at midnight on the cameras' clock where the table's
+  column `utc_offset` gives it, as `pk_records_wi(utc_offset = )` writes it. **A table read with
+  an offset now gives a different history, tally and cut**: the ones its cameras' own dates give,
+  and the same as a read with no offset. Drop the column to have UTC days. An offset that is not a
+  number, lies outside -12 to 14 hours or differs within a survey unit is refused. A table with no
+  such column is counted as before
+  ([#125](https://github.com/NewGraphEnvironment/peek/issues/125)).
+* `pk_history_build()` gains `from`: `"site"` counts periods from each site's own first `start`,
+  so its first period begins as one of its cameras goes out. The columns are then the
+  site's first period, its second and so on. The default, `"survey"`, is one calendar for every
+  site, as before ([#123](https://github.com/NewGraphEnvironment/peek/issues/123)).
+* New `pk_history_days()`: the days each site was out in each visit, a matrix with the rows and
+  columns of the history, for detection that depends on them (`p = ~ log(days)`)
+  ([#122](https://github.com/NewGraphEnvironment/peek/issues/122)).
+* The help page of `pk_records_fdis()` says which species a code hides as knowledge decides it from
+  0.22.0. **With that version and its code table the reader writes more rows with `detected` `NA`**:
+  a fish nobody identified hides every species, and a char recorded as a hybrid, as either of two
+  species or with no species hides Dolly Varden as well as bull trout. The reader's own code is
+  unchanged ([#159](https://github.com/NewGraphEnvironment/peek/issues/159)).
+
 # peek 0.6.0
 
 * `pk_records_wi()` takes the cameras' offset from UTC, `utc_offset` (hours, negative west: one

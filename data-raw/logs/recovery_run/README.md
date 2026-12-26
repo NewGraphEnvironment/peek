@@ -189,6 +189,12 @@ Max, and 516 of 531 tests turned red. The 15 left green are fourteen of the 16 #
 green, each for the reason `research/recovery.md` gives, and none of them a test this branch
 added; the floor's bundle test, the 16th, now turns red.
 
+`20261224_i130_recovery_mutate_calendar.txt` is 149 rows, run by id: 147 that name a file
+peek#130 changed (the history, the tally, the units, the days out, the record columns) and the two
+on the reader's offset range. At `e5b473c`, with 8 workers on 16 cores, 149 of 149 were noticed in
+1 minute 22 seconds. The tests it lists as turned red by no row are of the files those rows name;
+none is one the branch added.
+
 `20261225_i151_recovery_mutate_rows.txt` is 27 rows run by id at `fcc524f`, after peek#151 moved
 the hard designs and goodness-of-fit runs of occupancy, multi-scale occupancy and activity
 overlap into `-hard` test files: the 24 rows that only those three models' recovery files turned

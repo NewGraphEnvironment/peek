@@ -51,9 +51,9 @@
 #' Left out, the times are the cameras' clocks, as written, and `utc_offset` is `NA`. A history
 #' or a tally of effort can be built from them, but [pk_history_times()] stops on them, since
 #' it reads each time as an instant in UTC and moves it by the site's longitude: a camera's own
-#' clock would be moved twice. With an offset, the steps that cut time into days
-#' ([pk_history_build()], [pk_history_units()], [pk_effort_tally()]) cut it at UTC midnight, not
-#' at the cameras'.
+#' clock would be moved twice. Either way the steps that cut time into days
+#' ([pk_history_build()], [pk_history_units()], [pk_effort_tally()]) cut it at the cameras'
+#' midnight, so the offset changes none of their days.
 #'
 #' @section What is dropped, and counted:
 #' A detection that cannot be placed in a deployment is dropped, and the checks count it: an

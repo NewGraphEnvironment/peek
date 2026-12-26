@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units and short visits 2026-12-15 (#79); the cameras' clock 2026-12-15 (#121); identifications by the model alone 2026-12-22 (#148) · **Issues:** #2, #26, #25, #55, #79, #121, #125, #148 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units, short visits, a history's calendar and the cameras' clock 2026-12-24 (#79, #121, #130); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159) · **Issues:** #2, #26, #25, #55, #79, #121, #130, #148, #159 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -59,9 +59,9 @@ Columns beyond these are kept by `pk_records_check()` and `pk_events_group()` (w
 measure or a source's own identifier rides.
 
 One such column has a meaning: `utc_offset` (#121), the hours a camera's clock was ahead of
-UTC, `NA` where the times are a camera's clock not placed in UTC. `pk_history_times()` refuses a
-timed detection marked `NA`. A table with no such column is taken as UTC. Taking columns from a table by name drops it, and the table then reads as
-UTC.
+UTC, `NA` where the times are a camera's clock not placed in UTC. It decides whose midnight a day
+begins at (#125), and `pk_history_times()` refuses a timed detection marked `NA`. A table with no
+such column is taken as UTC, so a table that loses its offsets is counted in UTC days.
 
 ## How each source fills them
 
@@ -151,8 +151,12 @@ A pass where only "no fish caught" is recorded is one no-taxon row with 0. A pas
 catch record, or in a visit whose catch is unknown, is one no-taxon row with `NA`: in
 knowledge's files every pass of a visit whose catch is unknown already has no catch record.
 Which species a code hides is knowledge's rule (`knw_fdis_species()`, run on each pass, with no
-pooling of Dolly Varden into bull trout), and its code table blocks absences only for the
-species knowledge models. A width recorded as 0 is kept as 0, with an area of 0, as knowledge
+pooling of Dolly Varden into bull trout) and its code table's. Both changed in knowledge 0.22.0
+(#159, read 2026-12-25): a fish nobody identified (`SP`, `AF`) hides every fish code, where it hid
+only the species knowledge models and the chars; unidentified trout fry (`TR`) and a char of no
+species (`SLV`) hide brook trout too; an unidentified whitefish (`WF`) hides mountain whitefish;
+and a char given as a hybrid, as either of two species or with no species hides Dolly Varden as
+well as bull trout. A width recorded as 0 is kept as 0, with an area of 0, as knowledge
 keeps it. The files carry no fish lengths: catch is a count by species and pass, so capture
 that differs with a fish's size cannot be read from them (2026-11-28).
 
@@ -165,7 +169,8 @@ are the first-user repo's alone in that cut); 143 areas one unit apart in their 
 17-digit text lands one unit off (it does on 1,323 of the province's 52,672 areas); two passes
 The first-user repo calls `unknown` where the reader writes no record, which says the same; and, without
 the overlay, 15 rows for EB and MW that the first-user repo writes and the reader does not (owner,
-2026-11-24: that rule goes to knowledge's code table). The whole province reads with no
+2026-11-24: that rule goes to knowledge's code table, which holds it from 0.22.0; the comparison,
+of 2026-11-25, has not been run again on it). The whole province reads with no
 refusal: 61,388 passes in 51,587 visits at 41,691 sites.
 
 A removal fit reads these with `pk_history_build(x, taxon, visit = "replicate", count = TRUE)`
@@ -288,41 +293,40 @@ is the reader's (see above); a table a reader marks with a `utc_offset` of `NA` 
 
 ## The cameras' clock
 
-**Verified:** 2026-12-15 · **Issues:** #121, #125 · **Produced by:** `pk_records_wi()` on the
-example bundle the package ships, and R's `zone1970.tab`, read below.
+**Verified:** 2026-12-24 (offsets against longitude 2026-12-15) · **Issues:** #121, #125 (#130) ·
+**Produced by:** `pk_records_wi()` on the example bundle the package ships, R's `zone1970.tab`,
+and the example's log of the next section.
 
 A camera writes its own clock, and a Wildlife Insights bundle does not say which zone it was set
-to. Before #121, `pk_records_wi()` labelled the clock UTC and `pk_history_times()` then moved it
-by longitude, so the move was made twice: on the example bundle (sites near 84° W, cameras six
-hours behind UTC) the first deer picture, at 00:41 on the camera, came back at 19:05 by the mean
-sun, where with the offset it is 01:05. Settled at #121's gate (owner, 2026-12-15):
+to. Read as UTC and then moved by longitude, it is moved twice: on the example bundle (sites near
+84° W, cameras six hours behind UTC) the first deer picture, at 00:41 on the camera, came back at
+19:05 by the mean sun, where with the offset it is 01:05. Settled at #121's gate (owner, 2026-12-15):
 
 - **The caller gives the offset**, `utc_offset`, hours ahead of UTC: one number, or one for each
   deployment, named by `deployment_id`, from -12 to 14. It is the clock as set, not the place's
   zone on the day.
-- **Left out, the read works as before and is marked:** the times are the cameras' clocks,
-  `utc_offset` is `NA`, a check (`time_utc_offset`) is `found`, and `pk_history_times()` stops.
+- **Left out, the read is marked:** the times are the cameras' clocks, `utc_offset` is `NA`,
+  a check (`time_utc_offset`) is `found`, and `pk_history_times()` stops.
 - **The move is the read's last step**, so the end at midnight, the drops, the merge and every
-  other check read the camera's own dates, and give the same counts with an offset and without.
+  other check read the camera's own dates.
 - **An offset far from the sun is flagged** (`time_offset_longitude`): more than 4 hours from
   longitude / 15, round the clock. Across the 312 places of `zone1970.tab`, each zone's offset on
   15 January and 15 July 2026 lies at most 3.03 hours from its place's longitude / 15
-  (America/Nome; then America/Inuvik 2.91, America/Adak 2.78), so 4 leaves an hour for places
-  farther from their zone's point than the point is. A sign turned round whose offset still lies
-  within 4 hours of the longitude's is not seen: where it is seen depends on how far the right
-  offset sits from its place's sun, not on the offset alone.
-- **Days stay UTC days** in `pk_history_build()`, `pk_history_units()` and `pk_effort_tally()`:
-  with the offset, a deployment that ended at the last second of a date on its clock ends six
-  hours into the next UTC day, and the example's weekly deer history spans 14 weeks, where the
-  cameras' clock gives 13 (cells not surveyed 7 where 1, cells with a detection 48 where 49).
-  Counting them on the cameras' clock is #125.
+  (America/Nome), so 4 leaves an hour to spare. A sign turned round whose offset still lies
+  within 4 hours of the longitude's is not seen.
+- **Days are the cameras' days** (#125) in `pk_history_build()`, `pk_history_units()` and
+  `pk_effort_tally()`: `utc_offset` is added before a day is cut, and times come back in UTC.
+  Cameras on different clocks share one calendar of dates, `NA` is cut as written, and two
+  offsets in one survey unit are refused. So a read with the offset and one without give one
+  history: the example's weekly deer history spans 13 weeks, where UTC days give 14.
 
 ## Units larger than a deployment, and short visits
 
-**Verified:** 2026-12-15 · **Issues:** #79, from #25's gate · **Produced by:**
+**Verified:** 2026-12-24 · **Issues:** #79, #122 and #123 (#130) · **Produced by:**
 `data-raw/history_units_measure.R` on both Wildlife Insights surveys the first user reports on,
-with the fixes file's rows for each (17 for the season survey, none for the place-year survey;
-logs `data-raw/logs/history_units_measure/20261215_i79_*`).
+with the fixes file's rows for each (17 for the season survey, none for the place-year survey), at
+offsets of -8 and -6 hours; logs `data-raw/logs/history_units_measure/20261224_i130_*`, and
+`20261215_i79_*` where only full weeks are kept.
 
 A history has one row per site, and a camera survey's row is often larger than a deployment and
 smaller than a place's whole survey. Two shapes are in the first user's reports: a place in one
@@ -330,58 +334,55 @@ sampling year, named by the bundle's event name, and a camera position in one se
 1 April and winter from 1 October. `pk_history_units()` makes either before the history is built
 (owner, 2026-12-15): `by` names the unit by a column, `site / value`, and `cuts` cuts each
 deployment at days of the year, `site / date` for the date its period began. An event name is not
-a calendar year (`2007.01` began in 2008), so both are needed. A cut falls at midnight UTC, the
-clock the table's times are on; where a reader leaves a camera's clock unmoved, its `utc_offset`
-`NA` (#121), a cut falls at the camera's midnight. Bush and road cameras at one position stay two units, as that survey's
-own report has them.
+a calendar year (`2007.01` began in 2008), so both are needed. A cut falls at the cameras'
+midnight. Bush and road cameras at one position stay two units.
 
-On both surveys every detection and every day out is kept, and the units are the report's own,
-piece of a deployment for piece:
+The units are the report's own, piece for piece, and every detection and day out is kept:
 
 | | place-year survey | season survey |
 |---|---|---|
 | deployments / places | 582 / 281 | 618 / 233 |
-| event name | on every deployment | on none |
 | units | 582, by the event name | 1,255, from 1,332 pieces cut at 1 April and 1 October |
-| detections kept | 39,991 of 39,991 | 594,222 of 594,222 |
-| weeks of the history, for every unit | 472 | 203 |
+| detections | 39,991 | 594,222 |
 
 **Short visits.** A week a unit was out for part of is a visit, and detects less than a full one.
 `pk_history_build(min_share =)` leaves out a visit a site was out for less than that share of the
-period, detected or not, since leaving out only the empty ones would raise the detection rate;
-its default, 0, keeps every visit (owner, 2026-12-15). The share counts cameras out together once,
+period, detected or not, since leaving out only the empty ones would raise detection; the
+default, 0, keeps every visit (owner, 2026-12-15). The share counts cameras out together once,
 and an end to the end of its second, so a camera taken down at 23:59:59 fills its last day.
 
-| survey | weeks a unit was out for less than half of | of weeks |
-|---|---|---|
-| place-year, by place or by unit | 532 | 2,951 |
-| season, by place | 487 | 16,544 |
-| season, by unit | 1,196 | 17,253 |
+**Where a row's weeks begin** (#123). On one calendar for every row, from the survey's first day,
+a unit often has a short week at both ends, and a season's cut splits a week between two units.
+`from = "site"` counts from each row's first `start`, and columns are its first week, its second,
+not dates. The start is to the second: the place-year cameras went out part way through a day, and
+counted from midnight 1,139 weeks were not whole, where from the second 582 are, one a unit (#130's
+prototype).
 
-Cutting at the seasons more than doubles the short weeks: a week runs on one calendar for every
-row, from the survey's first day, and 183 and 182 days are not whole weeks, so every week across
-a cut is split between two units. The fits, with no covariates:
+| survey | weeks begin | columns | weeks | out less than half | not whole |
+|---|---|---|---|---|---|
+| place-year | one calendar | 472 | 2,951 | 532 | 1,143 |
+| | each unit's start | 6 | 2,673 | 254 | 582 |
+| season | one calendar | 203 | 17,253 | 1,196 | 2,341 |
+| | each unit's start | 27 | 16,647 | 566 | 1,091 |
 
-| survey, taxon | share kept | visits | units with a visit | units losing every detection | occupancy | weekly detection |
-|---|---|---|---|---|---|---|
-| place-year, collared peccary | any | 2,951 | 582 | 0 | 52.1% | 48.8% |
-| | half | 2,419 | 562 | 7 | 51.7% | 55.0% |
-| | full | 1,808 | 550 | 25 | 50.5% | 58.9% |
-| place-year, Central American agouti | any | 2,951 | 582 | 0 | 30.4% | 37.7% |
-| | half | 2,419 | 562 | 4 | 30.2% | 43.6% |
-| | full | 1,808 | 550 | 23 | 28.2% | 47.1% |
-| season, mule deer | any | 17,253 | 1,255 | 0 | 78.0% | 35.9% |
-| | half | 16,057 | 1,243 | 14 | 79.8% | 37.1% |
-| | full | 14,912 | 1,229 | 39 | 79.6% | 37.8% |
-| season, black bear | any | 17,253 | 1,255 | 0 | 35.1% | 16.0% |
-| | half | 16,057 | 1,243 | 6 | 36.2% | 16.8% |
-| | full | 14,912 | 1,229 | 18 | 35.7% | 17.7% |
+**Days out as a covariate** (#122). `pk_history_days()` gives each visit's days out, the time
+`min_share` compares, in the history's cells; it is never 0, so its log is finite. Occupancy
+(weekly detection) with every week, only weeks out at least half, or every week and detection
+depending on log days:
 
-Leaving out short weeks raises weekly detection, most where they are the larger share of a
-survey's weeks (18% of the place-year survey's, 7% of the season survey's),
-and moves occupancy by at most 1.8 percentage points at half a week, 2.2 at a full week. Keeping
-only full weeks costs units their every detection. With log days out as a detection covariate and every visit kept, a prototype at #79's
-planning put the season survey's occupancy within 1 point of the half rule; a matrix of days out
-for that covariate is an issue of its own. The collared peccary is `Dicotyles tajacu` in the
-bundle.
+| survey, taxon | weeks begin | every week | at least half | log days |
+|---|---|---|---|---|
+| place-year, collared peccary | one calendar | 52.1% (48.8%) | 51.7% (55.0%) | 52.5% (47.1%) |
+| | each unit's start | 52.0% (53.4%) | 52.3% (56.1%) | 52.5% (52.0%) |
+| place-year, Central American agouti | one calendar | 30.4% (37.7%) | 30.2% (43.6%) | 30.6% (34.8%) |
+| | each unit's start | 30.4% (40.8%) | 31.0% (43.4%) | 30.6% (38.8%) |
+| season, mule deer | one calendar | 78.0% (35.9%) | 79.8% (37.1%) | 79.7% (35.1%) |
+| | each unit's start | 79.3% (36.4%) | 79.9% (37.1%) | 80.0% (36.1%) |
+| season, black bear | one calendar | 35.1% (16.0%) | 36.2% (16.8%) | 36.6% (14.8%) |
+| | each unit's start | 35.9% (16.4%) | 36.3% (16.8%) | 36.4% (16.0%) |
+
+Short weeks lower weekly detection and move occupancy by up to 1.8 percentage points at half a
+week and 2.2 at a full one, where leaving them out costs up to 14 and 39 units their every
+detection; the log of days keeps every week, its occupancy within 0.3 points on the two
+calendars. The collared peccary is `Dicotyles tajacu` in the bundle.
 

@@ -60,14 +60,19 @@ run on each pass as its own unit, with no pooling of Dolly Varden into bull trou
 Varden caught alone counts as a bull trout absence, as knowledge counts it where it does not
 pool. Only a pass that caught a fish is asked, and as one whose catch is known.
 
-Two consequences of those rules are worth knowing before a history is read. The code table
-blocks absences only for the species knowledge models, so a pass that caught only an
-unidentified fish hides nothing outside them (brook trout, mountain whitefish, the suckers),
-and such a species reads as absent there. And the rule that any other char code hides bull
-trout is bull trout's alone: Dolly Varden and the other char codes are hidden only by a code
-whose list names \code{char} (all fish, an unidentified fish, trout fry), so a pass that caught
-only fish noted as either bull trout or Dolly Varden (\code{BT/DV}, \code{DV/BT}) reads as a Dolly
-Varden absence.
+Three consequences of those rules are worth knowing before a history is read. They hold from
+knowledge 0.22.0, with the code table of that version; before it, fewer species were hidden.
+\itemize{
+\item A fish nobody identified (\code{SP}, \code{AF}) hides every species: with \code{taxa} left at its default,
+its pass has a row for every fish code in the table.
+\item Any other code outside the chars hides only what its list in the table names. A whitefish
+not given to species (\code{WF}) hides mountain whitefish and no other whitefish, and a sculpin
+or a sucker not given to species (\code{CC}, \code{SU}) hides nothing, so the species it may have been
+reads as absent there.
+\item A char given as either of two species, as a hybrid or with no species (\code{BT/DV}, \code{DV/BT},
+\code{DVxBT}, \code{SLV}) hides both bull trout and Dolly Varden. A bull trout caught alone counts as
+a Dolly Varden absence, as a Dolly Varden caught alone counts as a bull trout one.
+}
 
 Species codes are kept as the source wrote them. A names file is joined by the caller.
 }
