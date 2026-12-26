@@ -101,3 +101,14 @@ mandate; the merge stays with me.
   `origin/main` and on the branch, 330 of them refusals with the same message
 - A warning's text is escaped by R itself in a C locale, so only the refusal's names are tested there
 - Next: Phase 2, the two repeat-visit designs measured both ways
+
+## Phase 2, 2026-12-26
+
+- `data-raw/richness_units.R` run at 332575c on the M4 Max the other bundles name, 36 seconds: pooled
+  29.06 against 24.13 with visits as units at 15 sites (truth 30), its interval holding 30 in 90.5%
+  against 77.5%; at 60 sites 31.36 against 30.25, 95.6% against 92.2%. The 15-site answer holds, by 16
+  combined errors, so the choice of columns stands
+- One pooled estimate varies more (root mean square error 11.4 against 8.9, and 6.1 against 4.7)
+- Two bundle tests, each shown red by hand (a line added to the script; one mean moved by 3); the
+  script's own stop shown red by a pooling that needs two visits; `runs_collect-check.sh` 9 of 9
+- Next: Phase 3, the article, the research files, NEWS and the mutation rows
