@@ -476,6 +476,13 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   site's cameras on one clock. It was cut for what holds by construction (a site's first period
   begins as one of its cameras goes out). Try such a claim on two cameras swapped part way
   through a period, with a gap, and on two clocks, before publishing it. (#130, 2026-12-24)
+- **A sentence about results names the case and the statistic it is true of.** Most of what #59's review
+  found was one mistake: 15 sites visited 10 times written as "few sites", the average of the estimates
+  written as the estimate, a root mean square error written as a typical miss. Listing every claim about
+  the subject and checking each against its number ended it. (#59, 2026-12-26)
+- **A scripted replacement in re-wrapped prose matches with its line breaks folded, and is asserted.** A
+  phrase split over two lines was not found, the replacement did nothing without an error, and the
+  article said "Five things" above a list of four until the render was read. (#59, 2026-12-26)
 
 ## The references and the reads against the two books
 

@@ -12,6 +12,9 @@ function's. What was learned is in `research/lessons.md` (three lessons marked #
 review found was one mistake in several forms, a sentence true of the one survey or the one statistic
 its author had in mind, written over a wider set.
 
+`main` moved to 0.8.0 (#155) after the pull request opened and conflicted in four files. Both sides were
+kept, round 5 reviewed the resolution and found nothing, and the verdict was extended over it.
+
 ## Measurement
 
 2,000 simulated surveys of each design, 30 species, 10 visits a site, each fitted with a visit and
