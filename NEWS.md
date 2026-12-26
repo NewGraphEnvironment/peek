@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.8.0
 
 * `pk_records_wi()` returns the pictures it dropped as `attr(x, "dropped")`, one row each: the
   deployment, the picture, its time, taxon and count, the reason (`orphan`, `no_timestamp`,
