@@ -130,9 +130,9 @@ table never holds.
 ## Validation
 
 - [x] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the matrix by a table worked by hand, by each row's agreement with the
 history of the same taxon, and by a simulated survey that comes back as it was drawn; the shared
