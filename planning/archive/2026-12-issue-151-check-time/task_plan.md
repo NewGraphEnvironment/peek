@@ -153,7 +153,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
   - read on the check dispatched on the branch (run 51888284409, the same workflow): 4
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion (run `python3 data-raw/public_scan.py --only tree` first)
+- [x] `/planning-archive` on completion (run `python3 data-raw/public_scan.py --only tree` first)
 
 How each change is proved:
 
