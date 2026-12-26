@@ -854,7 +854,8 @@ stopifnot(
   # with 15 sites the pooled average is much closer; with 60 both are above, the pooled one further
   abs(by_site$bias[of_few]) < abs(by_visit$bias[of_few]) - 3, by_visit$bias[!of_few] > 0,
   by_site$bias[!of_few] > by_visit$bias[!of_few], abs(by_site$bias[!of_few]) < 0.1 * by_site$species[!of_few],
-  # its interval holds the truth more often, and is wider; one estimate varies more and misses by more
+  # its interval holds the truth more often, and is wider; the estimates vary more, and their root mean
+  # square error is larger though the pooled one is the closer in most surveys of 15 sites
   all(by_site$cover > by_visit$cover), all(by_site$width > by_visit$width), all(by_site$sd > by_visit$sd),
   all(by_site$rmse > by_visit$rmse), by_site$closer[of_few] > 0.55,
   by_site$rmse[of_few] > 1.1 * by_visit$rmse[of_few],
@@ -880,15 +881,16 @@ knitr::kable(
     check.names = FALSE, row.names = NULL
   ),
   col.names = c(
-    "Kind of survey", "A unit is", "Units", "Average estimate", "Typical miss of one estimate",
+    "Kind of survey", "A unit is", "Units", "Average estimate", "Root mean square error",
     "Interval holds the truth", "Width of the interval", "Fits with a failed check"
   ),
   align = "llrrrrrr",
   caption = paste0(
     "The two kinds of survey that visit sites again, over ", reps, " simulated surveys each, with every survey ",
-    "fitted both ways. The truth is ", ways$species[1], " species. The typical miss is how far one estimate lands ",
-    "from the truth, in species (the root mean square error), and the width is the median, in species. These ",
-    "surveys were drawn apart from those in the table above, so an average can differ a little from the one there."
+    "fitted both ways. The truth is ", ways$species[1], " species. The root mean square error sums up how far ",
+    "the estimates land from the truth, in species, and counts large misses most. The width is the median, in ",
+    "species. These surveys were drawn apart from those in the table above, so an average can differ a little ",
+    "from the one there."
   )
 )
 ```
@@ -896,12 +898,12 @@ knitr::kable(
 With `r f$repeat_few$sites` sites the average is much closer to the truth once the visits are
 taken together, and the interval holds the truth more often. With `r f$repeat_visits$sites`
 sites the average is a little above the truth either way, and further above it with the visits
-taken together. **One estimate is not more accurate for it.** In both kinds of survey it varies
-more from survey to survey with a site as the unit, its typical miss is larger and its interval
-is wider. With `r f$repeat_few$sites` sites it is the closer of the two in
-`r pct(by_site$closer[of_few])` of surveys, but it can also miss by much more. With
-`r f$repeat_few$sites` sites more fits fail a check, most of them because the estimated sample
-coverage is under `r pct(floor_cover)`.
+taken together. In both kinds of survey the estimates vary more from survey to survey with a
+site as the unit, their root mean square error is larger and the intervals are wider. With
+`r f$repeat_few$sites` sites the estimate with a site as the unit is still the closer of the
+two in `r pct(by_site$closer[of_few])` of surveys: the larger error comes from the large
+misses. With `r f$repeat_few$sites` sites more fits fail a check, most of them because the
+estimated sample coverage is under `r pct(floor_cover)`.
 
 Both kinds of survey make `r ways$visits[1]` visits to each site, and it is those visits that
 bring the average close. With `r f$few_units$sites` sites visited once each, a visit and a site
@@ -915,16 +917,17 @@ estimate holds.
 
 ### What was not tried?
 
-Four things. No survey here has units of different sizes, such as cameras left out for
+Five things. No survey here has units of different sizes, such as cameras left out for
 different lengths of time or sites visited an unequal number of times. None has species
-mistaken for one another. None has a community that changes while the survey runs. And every
-community has 30 or 62 species: nothing here says how the estimate does for a community of
-five, or of five hundred.
+mistaken for one another. None has a community that changes while the survey runs. None visits
+each site a number of times other than once or 10. And every community has 30 or 62 species:
+nothing here says how the estimate does for a community of five, or of five hundred.
 
 ## Data and software
 
 ```{r data-guards, include = FALSE}
 real_spread <- vapply(f, function(x) x$spread %in% c("camera", "camera_62"), logical(1))
+stopifnot(all(vapply(f, function(x) x$visits, 1) %in% c(1, 10)))
 stopifnot(sum(real_spread) == 10, length(real_spread) == 13, identical(spreads$many_rare[1:10], camera[1:10]))
 built_on <- sort(unique(substr(c(b$built$date, rg$built$date, un$built$date), 1, 10)))
 ```

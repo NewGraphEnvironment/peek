@@ -226,8 +226,9 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 
 - **An average closer to the truth is not a more accurate estimate.** Pooling a site's visits moved the
   average at 15 sites from 24.1 species to 29.1 (truth 30), and one estimate's root mean square error
-  from 8.9 to 11.4. The plan's first draft read only the average; report the error of one estimate and
-  the width of its interval beside any bias. (#59, 2026-12-26)
+  from 8.9 to 11.4. The plan's first draft read only the average; report the root mean square error and
+  the width of the interval beside any bias. Nor is that error a typical miss: the pooled estimate was
+  the closer of the two in 61% of those surveys, and its large misses made the error. (#59, 2026-12-26)
 
 ## Tests and guards
 
@@ -318,7 +319,7 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 
 - **A mutation row whose lines move into a helper can be noticed for the wrong reason.** One row's
   replacement named a variable the lift put out of scope: brought to its new source and no further, it
-  would have failed any test on a missing object. After a lift, check that each replacement names only
+  would have failed every test of visits of days on a missing object. After a lift, check that each replacement names only
   what is in scope, beside checking that its source is found once. (#59, 2026-12-26)
 - **`warning()` escapes text beyond ASCII in a C locale, whatever it is given.** `records_text()` keeps
   a Latin-1 name's characters in a refusal made with `chk::abort_chk()`, and in a warning

@@ -725,7 +725,7 @@ test_that("the units bundle is of the two designs that visit sites again, and sa
   expect_gt(many(site)$bias, many(visit)$bias)
   expect_gt(many(visit)$bias, 0)
   expect_lt(many(site)$bias, 3)
-  # one pooled estimate varies more, is further off in a typical survey, and has a wider interval
+  # pooled estimates vary more, with a larger root mean square error and wider intervals
   expect_true(all(site$sd > visit$sd & site$rmse > visit$rmse & site$width > visit$width))
   # more pooled fits are flagged with few sites, and no more with many
   expect_gt(few(site)$flagged, few(visit)$flagged + 0.05)

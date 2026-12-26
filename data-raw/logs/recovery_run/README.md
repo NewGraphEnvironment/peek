@@ -194,3 +194,9 @@ peek#130 changed (the history, the tally, the units, the days out, the record co
 on the reader's offset range. At `e5b473c`, with 8 workers on 16 cores, 149 of 149 were noticed in
 1 minute 22 seconds. The tests it lists as turned red by no row are of the files those rows name;
 none is one the branch added.
+
+`20261226_i131_recovery_mutate_matrix.txt` is 114 rows, run by id: every row that names a file
+peek#131 added or lifted code in (`R/pk_history_matrix.R`, `R/pk_history_build.R`,
+`R/records-columns.R`), and one on the designs the units bundle is of. At `2e1cff8`, with 8 workers on
+16 cores, 114 of 114 were noticed in 2 minutes 17 seconds. The tests it lists as turned red by no row
+are of the files those rows name; none is one the branch added.
