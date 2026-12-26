@@ -95,7 +95,7 @@ test_that("with closure broken, psi is neither occupancy at a visit nor the shar
 test_that("detection that falls by pass biases psi high when one p is fitted", {
   skip_on_cran()
   skip_if_not_installed("unmarked")
-  # the same surveys fitted with a p for each pass are a standard design, held to the bar above
+  # the same surveys fitted with a p for each pass are a standard design, held to the bar in test-recovery-occupancy.R
   r <- run_occupancy("falling_p")
   one_p <- r$summary
   # measured: +0.058
