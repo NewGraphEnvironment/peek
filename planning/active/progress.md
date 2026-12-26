@@ -105,3 +105,10 @@ mandate; the merge stays with me.
   read and the gate's rule applied
 - Next: read the run, apply the rule, remove the temporary workflow, Phase 5, `/code-check branch`
   and on to the pull request
+- Run 51834792023 was cancelled at its time limit: parallel arms about 4 times slower than serial.
+  Cause found and confirmed by a probe, OpenMP threads; held to 1 (9a6ce23, 4b56523)
+- Merged `main` (v0.7.0, 6c01052), re-pointed two alignment rows and re-ran the check to PASS
+  (0d11baa, 90682e0); OpenMP written into `CLAUDE.md` and `research/lessons.md` (bcfba01)
+- Run 51873652888: all arms succeeded; the rule picks 4 test processes, which `tests/testthat.R`
+  already sets. Tables saved, temporary workflow removed. Phase 4 done
+- Next: Phase 5 (time limit of the check), `/code-check branch`, archive, pull request

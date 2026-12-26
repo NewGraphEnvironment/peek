@@ -112,7 +112,7 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
 
 ## Phase 4: Measure on the runner and choose
 
-- [ ] A temporary workflow on the branch (`.github/workflows/check-time.yaml`, on `push` to this
+- [x] A temporary workflow on the branch (`.github/workflows/check-time.yaml`, on `push` to this
   branch, `paths:` its own file and `data-raw/check_time.R`), its setup steps copied from the
   shared check workflow, `fail-fast: false`, a job timeout, tables uploaded as artifacts. It
   checks out the branch and, in a second directory, the merge base with `main` by its SHA
@@ -122,13 +122,15 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
   - serial references, two runs each: the merge base; the branch with BLAS default; the branch
     with `OPENBLAS_NUM_THREADS=1` in the step's `env:`, since a serial process has loaded BLAS
     before any R code runs (review 3). All with `TESTTHAT_PARALLEL=FALSE`
-- [ ] One arm goes through `tests/testthat.R` itself (review 3)
-- [ ] Print `nproc`, `lscpu`'s model and threads per core and the BLAS library in each job, and
+  - as run the second time: every arm but the merge base at one OpenMP thread, and the BLAS
+    default arm dropped (see "Decided at the gate")
+- [x] One arm goes through `tests/testthat.R` itself (review 3)
+- [x] Print `nproc`, `lscpu`'s model and threads per core and the BLAS library in each job, and
   confirm from processor over elapsed time that the thread setting reached the test processes
-- [ ] Apply the rule above; save the runs' tables and a summary under `data-raw/logs/check_time/`
-- [ ] `tests/testthat.R`: set `TESTTHAT_CPUS`, and the BLAS thread variables if the rule chose
+- [x] Apply the rule above; save the runs' tables and a summary under `data-raw/logs/check_time/`
+- [x] `tests/testthat.R`: set `TESTTHAT_CPUS`, and the BLAS thread variables if the rule chose
   them, as decided at the gate
-- [ ] Remove the temporary workflow
+- [x] Remove the temporary workflow
 
 ## Phase 5: The record
 

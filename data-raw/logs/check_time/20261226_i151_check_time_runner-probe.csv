@@ -1,0 +1,5 @@
+file,omp_num_threads,processes_at_once,seconds_min,seconds_max,exit,threads_in_one_process
+recovery-occupancy,unset,4,1500.02,1500.02,124,5
+recovery-occupancy,1,4,233.23,234.50,0,2
+recovery-removal,unset,4,76.82,77.47,0,2
+recovery-removal,1,4,77.26,77.75,0,2

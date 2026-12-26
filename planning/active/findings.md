@@ -84,3 +84,21 @@ times, so arms are compared within one runner.
 | Error | Resolution |
 |-------|------------|
 | Parallel jobs `cancelled` at 5 h 30 m, no artifacts (upload step skipped when cancelled) | Read the arm lines from the job logs; each arm now has its own `timeout`, and the upload runs `always()` |
+
+## The second runner measurement (run 51873652888, 2026-12-26 UTC)
+
+- All arms succeeded, 667 tests and 5,691 expectations each, 0 failed, 13 skipped, names and counts
+  equal to the merge base 9c47b48 (the post-merge name comparison).
+- Rule applied: mean ratio 1.184 (2), 1.105 (3), 1.000 (4), 1.047 (6). 4 chosen, 3 outside the
+  10% limit by half a point. Tables and summary in `data-raw/logs/check_time/`.
+- `tests/testthat.R` itself (`own`): 4 processes started, 3.9 processors used, 2 threads at most
+  in one R process, so the thread setting reached the test processes.
+- Before and after on EPYC 7763: 3,774 and 3,781 s serial (main), 1,321 to 1,343 s with 4.
+- `main`'s own check after v0.7.0, to compare the PR check with: run 51847835424,
+  `[ FAIL 0 | WARN 1 | SKIP 21 | PASS 5354 ]`, a 57-minute job.
+
+## Errors Encountered
+
+| Error | Resolution |
+|-------|------------|
+| Every job of run 51873488908 failed at checkout in 40 s: `ref:` was a short sha | Full sha (4b56523) |
