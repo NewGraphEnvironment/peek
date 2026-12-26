@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.9.0
 
 * New `pk_history_matrix()`: the species by units matrix `pk_fit_richness()` takes, from a table of
   detection records. A unit is a site with all its visits read together; make another unit, such as
