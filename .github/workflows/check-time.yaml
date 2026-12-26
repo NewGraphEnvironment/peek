@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           path: base
-          ref: 9c47b48
+          ref: 9c47b48e7767729643dbd9af92b469280385f145
 
       - uses: r-lib/actions/setup-pandoc@v2
 
