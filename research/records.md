@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units, short visits, a history's calendar and the cameras' clock 2026-12-24 (#79, #121, #130); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159) · **Issues:** #2, #26, #25, #55, #79, #121, #130, #148, #159 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units, short visits, a history's calendar and the cameras' clock 2026-12-24 (#79, #121, #130); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); the species by units matrix 2026-12-26 (#59) · **Issues:** #2, #26, #25, #55, #59, #79, #121, #130, #148, #159 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -160,18 +160,15 @@ well as bull trout. A width recorded as 0 is kept as 0, with an area of 0, as kn
 keeps it. The files carry no fish lengths: catch is a count by species and pass, so capture
 that differs with a fish's size cannot be read from them (2026-11-28).
 
-Against the first-user repo's own pass tables on the Elk River group (2,930 passes), the reader agrees on
-every pass's replicate, site, date, fishing time and length, on every pass's status, on every
-catch by pass and code, and on every row it writes for WCT, BT, EB and MW where a code hid them,
-once the first-user repo's overlay for EB and MW is applied to the code table. Four differences have
-causes: one visit knowledge's newer placement leaves outside the group (its one pass and catch
-are the first-user repo's alone in that cut); 143 areas one unit apart in their last binary digit, where R's own reading of knowledge's
-17-digit text lands one unit off (it does on 1,323 of the province's 52,672 areas); two passes
-The first-user repo calls `unknown` where the reader writes no record, which says the same; and, without
-the overlay, 15 rows for EB and MW that the first-user repo writes and the reader does not (owner,
-2026-11-24: that rule goes to knowledge's code table, which holds it from 0.22.0; the comparison,
-of 2026-11-25, has not been run again on it). The whole province reads with no
-refusal: 61,388 passes in 51,587 visits at 41,691 sites.
+Against the first-user repo's own pass tables on the Elk River group (2,930 passes), the reader
+agrees on every pass's replicate, site, date, fishing time, length and status, on every catch
+by pass and code, and on every row it writes for WCT, BT, EB and MW where a code hid them, once
+that repo's overlay for EB and MW is applied to the code table. Four differences have causes:
+one visit knowledge's newer placement leaves outside the group; 143 areas one unit apart in
+their last binary digit; two passes called `unknown` there where the reader writes no record,
+which says the same; and, without the overlay, 15 rows for EB and MW (knowledge's code table
+holds that rule from 0.22.0; the comparison, of 2026-11-25, has not been run again on it). The
+whole province reads with no refusal: 61,388 passes in 51,587 visits at 41,691 sites.
 
 A removal fit reads these with `pk_history_build(x, taxon, visit = "replicate", count = TRUE)`
 (#12): one row per site and visit, one column per pass, each cell the `count` of the taxon,
@@ -229,10 +226,7 @@ An hour when the video feed was down has no row: it was not surveyed.
 - **Resolved names.** `taxon` is the source's own text (owner, 2026-11-16); a names file from
   disk is joined by the caller.
 
-No source above needed a column the table lacks. Three things fall to the reader, and each
-reader's issue tests them: the `NA` rows for a taxon a unit could not assess, a detection
-whose `time` falls outside its unit (the check refuses it; the reader drops and reports it),
-and the move from local time to UTC.
+No source above needed a column the table lacks.
 
 ## Times of day from records
 
@@ -246,11 +240,9 @@ An activity pattern is read against the sun, and a record's `time` is an instant
 ways to turn one into a time of day were weighed at #71's gate (owner, 2026-12-01):
 
 - **Clock time at a stated offset.** What a camera prints. It moves with the time zone and with
-  daylight saving, and sunrise and sunset move against it through the year and with latitude.
-  Nouvellet et al. (2012) show that analysing behaviour by clock time rather than by the sun's
-  position gives faulty timings, and that "behaviour timing should be recorded relative to these
-  events" (p. 179). Dropped at the gate: it needs a zone for every site, and is the time the
-  works below correct.
+  daylight saving, and sunrise and sunset move against it. Nouvellet et al. (2012) show that it
+  gives faulty timings, and that "behaviour timing should be recorded relative to these events"
+  (p. 179). Dropped at the gate: it needs a zone for every site.
 - **Mean solar time.** The UTC instant moved by the site's longitude, 4 minutes a degree: noon is
   when the mean sun crosses the site's meridian. It needs no zone and makes sites at different
   longitudes comparable, but sunrise and sunset still move through the year and with latitude.
@@ -268,8 +260,7 @@ sunset and sunrise, both anchors taken from the detection's own day (not the pre
 sunset before dawn, nor the next morning's sunrise after dusk, which differ from them by the
 day-to-day change in sunrise or sunset); its place in that
 interval, as a share of it, is kept, and the interval is mapped onto the mean sunrise to the
-mean sunset (or the mean sunset to the mean sunrise). So a detection at the day's sunrise comes
-back at the mean sunrise, and one halfway through the day halfway through the mean day. The
+mean sunset (or the mean sunset to the mean sunrise). The
 means are taken over the anchors of the rows given, by circular mean, so the times depend on
 which rows those are. `pk_history_times()` takes them over every timed detection in the survey,
 of every taxon, after the event step and before a taxon is chosen, so taxa compared share one
@@ -288,8 +279,7 @@ anchors and means is held to ours exactly. A day with no sunrise or no sunset at
 night or polar day, poleward of about 66° near a solstice) has no anchored time: its detections
 are left out and counted.
 
-**Not corrected:** a camera whose own clock was wrong. The move from a camera's clock to UTC
-is the reader's (see above); a table a reader marks with a `utc_offset` of `NA` stops this step.
+**Not corrected:** a camera whose own clock was wrong.
 
 ## The cameras' clock
 
@@ -319,6 +309,21 @@ to. Read as UTC and then moved by longitude, it is moved twice: on the example b
   Cameras on different clocks share one calendar of dates, `NA` is cut as written, and two
   offsets in one survey unit are refused. So a read with the offset and one without give one
   history: the example's weekly deer history spans 13 weeks, where UTC days give 14.
+
+## The species by units matrix
+
+**Verified:** 2026-12-26 · **Issues:** #59 (#131) · **Produced by:** `pk_history_matrix()` and
+`data-raw/richness_units.R` (`recovery.md`, "Repeat visits", has its numbers).
+
+- **A column is a site**, its visits and replicates read together by the rule a history pools
+  by. The richness estimate takes units as independent, and visits to one site are not.
+  `pk_history_units()` makes any other unit the table's `site` first.
+- **An unknown cell refuses the table**, or its site is left out by `drop_unknown = TRUE`,
+  counted. On electrofishing passes a fish nobody identified hides every fish code, so leaving
+  taxa out can leave none.
+- **Rows are the taxa the caller names.** The table holds text, not ranks, and labels such as
+  `Setup_Pickup`. A name in no row is a row of zeros with a warning: by the history's rule it
+  is unknown wherever a unit cannot say of anything, so a misspelt name would refuse the table.
 
 ## Units larger than a deployment, and short visits
 

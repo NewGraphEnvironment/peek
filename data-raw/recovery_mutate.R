@@ -31,8 +31,8 @@
 # (peek#12), activity overlap (peek#13) and richness (peek#14) did. The rows for the detection-record table
 # and the steps after the read (peek#2) follow the models', and the electrofishing reader's (peek#26)
 # follow those, then the Wildlife Insights reader's (peek#25), the times of day's (peek#55) and the
-# units and short visits' (peek#79), then the cameras' clock's (peek#121) and the calendar's
-# (peek#130).
+# units and short visits' (peek#79), then the cameras' clock's (peek#121), the calendar's
+# (peek#130) and the species by units matrix's (peek#59).
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -5120,8 +5120,8 @@ mutations <- list(
     id = "history-own-row-ignored", what = "with visits of days, a unit's own row for the taxon ignored",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "history_by_days(x, ui, detected, rest, visit",
-      "history_by_days(x, ui, detected, silent, visit"
+      "list(detected = detected, rest = rest,",
+      "list(detected = detected, rest = silent,"
     )),
     tests = "pk_history_build"
   ),
@@ -5129,8 +5129,8 @@ mutations <- list(
     id = "history-unknown-over-detected", what = "a unit that detected the taxon read as unknown",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "state <- ifelse(among(detected), 1L, rest)",
-      "state <- ifelse(is.na(rest), NA_integer_, ifelse(among(detected), 1L, rest))"
+      "state = ifelse(among(detected), 1L, rest))",
+      "state = ifelse(is.na(rest), NA_integer_, ifelse(among(detected), 1L, rest)))"
     )),
     tests = "pk_history_build"
   ),
@@ -6341,7 +6341,10 @@ mutations <- list(
     id = "records-steps-missing", what = "a later step after the read in no list of files outside the recovery sources",
     file = "R/records-columns.R",
     edits = list(c(
-      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\", \"R/pk_history_days.R\")",
+      paste0(
+        "records_steps <- c(\n  \"R/pk_history_times.R\", \"R/pk_history_units.R\", \"R/pk_history_days.R\", ",
+        "\"R/pk_history_matrix.R\"\n)"
+      ),
       "records_steps <- character()"
     )),
     tests = "recovery-bundle"
@@ -6350,8 +6353,7 @@ mutations <- list(
     id = "records-steps-units-missing", what = "the step that makes units in no list of files outside the recovery sources",
     file = "R/records-columns.R",
     edits = list(c(
-      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\", \"R/pk_history_days.R\")",
-      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_days.R\")"
+      "\"R/pk_history_times.R\", \"R/pk_history_units.R\",", "\"R/pk_history_times.R\","
     )),
     tests = "recovery-bundle"
   ),
@@ -7540,8 +7542,298 @@ mutations <- list(
     what = "the step that gives days out in no list of files outside the recovery sources",
     file = "R/records-columns.R",
     edits = list(c(
-      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\", \"R/pk_history_days.R\")",
-      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\")"
+      "\"R/pk_history_units.R\", \"R/pk_history_days.R\",", "\"R/pk_history_units.R\","
+    )),
+    tests = "recovery-bundle"
+  ),
+  # ---- the species by units matrix (peek#59)
+  list(
+    id = "matrix-visit-columns",
+    what = "each visit left a column of its own",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  site <- x$site[!duplicated(ui)]",
+      "  site <- paste(x$site, x$visit, sep = \" / \")[!duplicated(ui)]"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-empty-site",
+    what = "a site that detected nothing left out",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "if (!any(gone)) return(out)",
+      "if (!any(gone)) return(out[, colSums(out) > 0, drop = FALSE])"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-rows-swapped",
+    what = "the cells filled down the columns, so rows and columns mix",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "length(sites), byrow = TRUE,",
+      "length(sites),"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-taxa-sorted",
+    what = "the taxa put in text order, not the order given",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  unique(as.character(taxa))\n",
+      "  sort(unique(as.character(taxa)))\n"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-unknown-zero",
+    what = "an unknown cell read as 0",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  unknown <- is.na(out)\n",
+      "  out[is.na(out)] <- 0L\n  unknown <- is.na(out)\n"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-unknown-over-detected",
+    what = "a site's unknown visit read over the visit that detected the taxon",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "ifelse(hit, 1L, ifelse(unknown, NA_integer_, 0L))",
+      "ifelse(unknown, NA_integer_, ifelse(hit, 1L, 0L))"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-refusal-off",
+    what = "a table with an unknown cell not refused, its sites left out",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  if (!drop_unknown) {\n",
+      "  if (FALSE) {\n"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-refusal-cells",
+    what = "the refusal counting unknown cells, not sites",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "detected at \", sum(gone), \" of \"",
+      "detected at \", sum(unknown), \" of \""
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-refusal-names",
+    what = "the refusal naming every taxon, the known ones too",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "records_text(taxa[n > 0]), \"\\\" at \", n[n > 0], collapse",
+      "records_text(taxa), \"\\\" at \", n, collapse"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-refusal-escaped",
+    what = "the refusal writing a Latin-1 name as the escape its bytes paste to",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "records_text(taxa[n > 0])",
+      "taxa[n > 0]"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-unknown-kept",
+    what = "the sites with an unknown cell kept where they were to be left out",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  out[, !gone, drop = FALSE]\n",
+      "  out\n"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-taxa-dropped",
+    what = "the taxa with an unknown cell left out, not the sites",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  out[, !gone, drop = FALSE]\n",
+      "  out[rowSums(unknown) == 0, , drop = FALSE]\n"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-drop-silent",
+    what = "sites left out without a word",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  warning(\n    sum(gone),",
+      "  paste(\n    sum(gone),"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-all-dropped",
+    what = "every site left out and no survey left, let through",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  if (all(gone)) {\n",
+      "  if (FALSE) {\n"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-unseen-silent",
+    what = "a name the table never holds given a row without a word",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "    warning(\n      \"No row",
+      "    paste(\n      \"No row"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-unseen-unknown",
+    what = "a name the table never holds unknown wherever a unit cannot say",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "    out[unseen, ] <- 0L\n",
+      ""
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-name-twice",
+    what = "a name given twice made two rows",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  unique(as.character(taxa))\n",
+      "  as.character(taxa)\n"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-name-pasted",
+    what = "a name's two spellings told apart by their bytes, so one taxon is two rows",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  unique(as.character(taxa))\n",
+      "  taxa[!duplicated(vapply(taxa, function(v) paste(charToRaw(v), collapse = \"\"), \"\"))]\n"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-name-type",
+    what = "taxa that are not text let through",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  chk::chk_character(taxa)\n",
+      ""
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-name-none",
+    what = "no taxa let through",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  chk::chk_not_empty(taxa)\n",
+      ""
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-name-missing",
+    what = "a missing name let through",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  chk::chk_not_any_na(taxa)\n",
+      ""
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-name-blank",
+    what = "a name of nothing but white space let through",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  if (any(suppressWarnings(grepl(",
+      "  if (FALSE && any(suppressWarnings(grepl("
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-name-bytes",
+    what = "a warning where a name's bytes are not valid text here",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "any(suppressWarnings(grepl(\"^[\\\\h\\\\v]*$\", taxa, perl = TRUE)))",
+      "any(grepl(\"^[\\\\h\\\\v]*$\", taxa, perl = TRUE))"
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-drop-any",
+    what = "a `drop_unknown` that is not TRUE or FALSE let through",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  chk::chk_flag(drop_unknown)\n",
+      ""
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-unchecked",
+    what = "a matrix built from a table that was not checked",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  x <- pk_records_check(x)\n",
+      ""
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-surveys",
+    what = "two surveys built into one matrix",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  history_one_survey(x)\n",
+      ""
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "matrix-no-rows",
+    what = "a table with no rows stopping",
+    file = "R/pk_history_matrix.R",
+    edits = list(c(
+      "  if (!nrow(x)) return(matrix(integer(), length(taxa), 0L, dimnames = list(taxa, NULL)))\n",
+      ""
+    )),
+    tests = "pk_history_matrix"
+  ),
+  list(
+    id = "records-steps-matrix-missing",
+    what = "the step that makes the matrix in no list of files outside the recovery sources",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "\"R/pk_history_days.R\", \"R/pk_history_matrix.R\"",
+      "\"R/pk_history_days.R\""
+    )),
+    tests = "recovery-bundle"
+  ),
+  list(
+    id = "rich-units-facts",
+    what = "the few sites visited again made 16, where the units bundle's are 15",
+    file = "R/recovery-richness.R",
+    edits = list(c(
+      "\"Few sites visited again\", \"camera\", 15, visits = 10",
+      "\"Few sites visited again\", \"camera\", 16, visits = 10"
     )),
     tests = "recovery-bundle"
   )

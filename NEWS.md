@@ -1,3 +1,14 @@
+# peek (development version)
+
+* New `pk_history_matrix()`: the species by units matrix `pk_fit_richness()` takes, from a table of
+  detection records. A unit is a site with all its visits read together; make another unit, such as
+  a site in one season, with `pk_history_units()` first. A table in which a site cannot say whether
+  a taxon was detected is refused, or those sites are left out with `drop_unknown = TRUE`
+  ([#59](https://github.com/NewGraphEnvironment/peek/issues/59)).
+* The article on richness measures what that choice of a unit does where the same sites are visited
+  again. With 15 sites the estimates average much closer to the truth than with each visit as a unit,
+  though one estimate varies more ([#59](https://github.com/NewGraphEnvironment/peek/issues/59)).
+
 # peek 0.7.0
 
 * `pk_history_build()` with `visit` a number of days, `pk_effort_tally()` by day or week and
