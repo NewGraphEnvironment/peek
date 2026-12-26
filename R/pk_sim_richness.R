@@ -49,7 +49,8 @@
 #' rarefaction, extrapolation and comparison of assemblages. *Journal of Plant Ecology* 5,
 #' 3-21. \doi{10.1093/jpe/rtr044}
 #'
-#' @seealso [pk_fit_richness()], and [pk_history_matrix()] for the same matrix from a survey's records
+#' @seealso [pk_fit_richness()], and [pk_history_matrix()] for a matrix from a survey's records, with a
+#'   column for each site, not for each visit
 #' @export
 #' @examples
 #' set.seed(1)

@@ -81,5 +81,6 @@ rarefaction, extrapolation and comparison of assemblages. \emph{Journal of Plant
 3-21. \doi{10.1093/jpe/rtr044}
 }
 \seealso{
-\code{\link[=pk_fit_richness]{pk_fit_richness()}}, and \code{\link[=pk_history_matrix]{pk_history_matrix()}} for the same matrix from a survey's records
+\code{\link[=pk_fit_richness]{pk_fit_richness()}}, and \code{\link[=pk_history_matrix]{pk_history_matrix()}} for a matrix from a survey's records, with a
+column for each site, not for each visit
 }

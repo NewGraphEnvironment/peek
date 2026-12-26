@@ -119,8 +119,8 @@
 #'   `NA` in the rest. With `count = TRUE`, the same matrix as `visit = "replicate"` gives,
 #'   holding the number caught.
 #'
-#' @seealso [pk_history_matrix()] for every taxon at once, [pk_history_days()], [pk_history_units()],
-#'   [pk_fit_occupancy()], [pk_fit_multiscale()], [pk_records_check()], [pk_effort_tally()]
+#' @seealso [pk_history_matrix()] for several taxa at once, a site's visits read together,
+#'   [pk_history_days()], [pk_history_units()], [pk_fit_occupancy()], [pk_fit_multiscale()], [pk_records_check()], [pk_effort_tally()]
 #' @export
 #' @examples
 #' x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))
