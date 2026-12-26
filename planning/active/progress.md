@@ -92,3 +92,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Phase 1, 2026-12-26
+
+- Resumed; `origin/main` still at 9c47b48, nothing to merge; the members re-check for batch 18 gives `FREE #59`
+- `pk_history_matrix()` with its tests (red before it, green after), and `history_state()` lifted out
+  of `pk_history_build()`: 1,580 histories over both example tables and 80 drawn ones `identical()` in
+  `origin/main` and on the branch, 330 of them refusals with the same message
+- A warning's text is escaped by R itself in a C locale, so only the refusal's names are tested there
+- Next: Phase 2, the two repeat-visit designs measured both ways

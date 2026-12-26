@@ -119,8 +119,8 @@
 #'   `NA` in the rest. With `count = TRUE`, the same matrix as `visit = "replicate"` gives,
 #'   holding the number caught.
 #'
-#' @seealso [pk_history_days()], [pk_history_units()], [pk_fit_occupancy()], [pk_fit_multiscale()],
-#'   [pk_records_check()], [pk_effort_tally()]
+#' @seealso [pk_history_matrix()] for every taxon at once, [pk_history_days()], [pk_history_units()],
+#'   [pk_fit_occupancy()], [pk_fit_multiscale()], [pk_records_check()], [pk_effort_tally()]
 #' @export
 #' @examples
 #' x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))
@@ -215,19 +215,12 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
     warning("No row of `x` names the taxon \"", taxon, "\", so the history holds no detection.", call. = FALSE)
   }
 
-  # what each survey unit says about the taxon
   ui <- records_unit_key(x)
   u <- x[!duplicated(ui), c("site", "visit", "replicate", "start", "end")]
   n_unit <- nrow(u)
-  mine <- x$taxon %in% taxon
-  among <- function(rows) seq_len(n_unit) %in% ui[rows]
-  detected <- mine & x$detected %in% 1L
-  blank <- is.na(x$taxon)
-  silent <- rep(0L, n_unit)
-  silent[ui[blank]] <- x$detected[blank]
-  # where the unit did not detect it: unknown if it says so, else what its silence means
-  rest <- ifelse(among(mine & is.na(x$detected)), NA_integer_, ifelse(among(mine & x$detected %in% 0L), 0L, silent))
-  state <- ifelse(among(detected), 1L, rest)
+  says <- history_state(x, ui, taxon)
+  detected <- says$detected
+  state <- says$state
   if (count) {
     if (anyNA(x$count[detected])) {
       chk::abort_chk(
@@ -249,7 +242,7 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
   }
 
   if (is.numeric(visit)) {
-    return(history_by_days(x, ui, detected, rest, visit, taxon, min_share, from))
+    return(history_by_days(x, ui, detected, says$rest, visit, taxon, min_share, from))
   }
   # a row is keyed by the places of its site and visit among the labels, not by their text: a
   # name spelled in Latin-1 and in UTF-8 is one row in any locale, and a " / " inside a site or
@@ -290,6 +283,25 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
   # a row is named from its first row's own text, in UTF-8 where that is Latin-1
   rownames(out) <- paste(records_text(pair$site), records_text(pair$visit), sep = " / ")
   out
+}
+
+# What each survey unit says about a taxon, the one place it is read: `pk_history_build()` and
+# `pk_history_matrix()` both take it from here. `ui` is each row's unit.
+#   detected   for each row, whether it is a detection of the taxon
+#   rest       for each unit, what it says where it did not detect the taxon: 0, or `NA` where
+#              it cannot say
+#   state      for each unit, 1 where it detected the taxon, else `rest`
+history_state <- function(x, ui, taxon) {
+  n_unit <- max(ui)
+  mine <- x$taxon %in% taxon
+  among <- function(rows) seq_len(n_unit) %in% ui[rows]
+  detected <- mine & x$detected %in% 1L
+  blank <- is.na(x$taxon)
+  silent <- rep(0L, n_unit)
+  silent[ui[blank]] <- x$detected[blank]
+  # where the unit did not detect it: unknown if it says so, else what its silence means
+  rest <- ifelse(among(mine & is.na(x$detected)), NA_integer_, ifelse(among(mine & x$detected %in% 0L), 0L, silent))
+  list(detected = detected, rest = rest, state = ifelse(among(detected), 1L, rest))
 }
 
 # Where periods of a number of days begin, checked: one calendar for the survey, or each row's own.
