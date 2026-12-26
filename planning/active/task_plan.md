@@ -136,18 +136,18 @@ public repo: the file will be scanned before writing.
   - #160 merged: move 17 is ticked, and #151 is written as closed since the report; the paragraph and
     #132's bullet say so
 - [x] The coverage check with `SWEEP_ISSUE=164`, then step 6 with `UMBRELLAS=0` and the public scan
-- [ ] `/code-check` on the written file, before anything is posted
-- [ ] Step 7: post the two comments above on #162 and #161; no umbrella to file and no closure to
+- [x] `/code-check` on the written file, before anything is posted
+- [x] Step 7: post the two comments above on #162 and #161; no umbrella to file and no closure to
   comment; run the tick check on a copy, the lanes and the model check
-- [ ] Step 8 on this branch, never the default branch
-- [ ] `/code-check` after the last edit to `planning/backlog.md`
+- [x] Step 8 on this branch, never the default branch
+- [x] `/code-check` after the last edit to `planning/backlog.md`
 - [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #164` outside any code
   span, and no closing word before another issue
 
 ## Validation
 
-- [ ] No code changes (`planning/backlog.md` only): the suite is not run here, and the pull request's check runs it
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] No code changes (`planning/backlog.md` only): the suite is not run here, and the pull request's check runs it
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

@@ -99,4 +99,10 @@ mandate; the merge stays with me.
 - Applied `backlog_draft.patch` whole, then wrote what #163's merge changes
 - Coverage 28 of 28, scan clean, every open move ticks on a copy, three clashes (17 with 18, 17 with 19,
   18 with 19), models in the rubric
-- Next: `/code-check branch`, then the two comments, then the archive and the pull request
+- Commits: `4485e3f` (the pass), `e23bbb4` (round 1's fix)
+- `/code-check branch`, three rounds: one finding, in round 1, a private repository named in this file's
+  resume block, now named by its role; rounds 2 and 3 clean
+- `data-raw/public_scan.py --only tree` on this branch and on `main`: the branch adds no hit. Run on a copy
+  of the conventions repo's list without the one name GitHub has since made public
+- The two comments posted, on #162 and #161, after the review; no edit to `planning/backlog.md` since it
+- Next: the archive and the pull request
