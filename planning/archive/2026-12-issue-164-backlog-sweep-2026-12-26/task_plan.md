@@ -141,15 +141,15 @@ public repo: the file will be scanned before writing.
   comment; run the tick check on a copy, the lanes and the model check
 - [x] Step 8 on this branch, never the default branch
 - [x] `/code-check` after the last edit to `planning/backlog.md`
-- [ ] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #164` outside any code
+- [x] `/planning-archive`, then `/gh-pr-push`, the PR body carrying `Closes #164` outside any code
   span, and no closing word before another issue
 
 ## Validation
 
 - [x] No code changes (`planning/backlog.md` only): the suite is not run here, and the pull request's check runs it
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 The coverage check prints `COVERAGE: all 28 frozen issues placed` (#164 exempt); the tick check
 prints `TICK: every open move ticks cleanly on a copy`; the lanes print the six clashes above, fewer
