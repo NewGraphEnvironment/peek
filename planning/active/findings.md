@@ -102,3 +102,10 @@ times, so arms are compared within one runner.
 | Error | Resolution |
 |-------|------------|
 | Every job of run 51873488908 failed at checkout in 40 s: `ref:` was a short sha | Full sha (4b56523) |
+
+## The check on the branch (run 51888284409, 2026-12-26 UTC, at 8e90cb7)
+
+- `Starting 4 test processes.`, `[ FAIL 0 | WARN 1 | SKIP 21 | PASS 5354 ]`, the same line as
+  `main`'s run 51847835424.
+- Check step 24 min 35 s against 55 min 50 s on `main`; tests stage 23 min against 54; job 26 min
+  against 57. `timeout-minutes` set to 70 (18 + 1.8 times 24.6 is 62).

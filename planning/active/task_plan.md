@@ -134,13 +134,13 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
 
 ## Phase 5: The record
 
-- [ ] `.github/workflows/R-CMD-check.yaml`: re-read the comment on the time limit against the new
+- [x] `.github/workflows/R-CMD-check.yaml`: re-read the comment on the time limit against the new
   times and rewrite it; set `timeout-minutes` by the comment's own reckoning (the slowest setup
   seen, plus 1.8 times the measured check step)
-- [ ] `CLAUDE.md`: the recovery tests' files (`-hard` beside the main one, the helper), parallel
+- [x] `CLAUDE.md`: the recovery tests' files (`-hard` beside the main one, the helper), parallel
   running, `TESTTHAT_CPUS` for a local run, and that the mutation script runs serially
 - [x] `research/lessons.md`: what this branch learned, if anything does not fit what is there
-- [ ] Merge `main` if it moved (moves 13, 14 and 16 also edit the mutation table), then redo the
+- [x] Merge `main` if it moved (moves 13, 14 and 16 also edit the mutation table), then redo the
   name comparison and the alignment check
 
 ## Validation
@@ -148,8 +148,9 @@ No plan gate ran in this pane: these are the draft's own choices, for the coordi
 - [ ] Tests pass: `devtools::test()` and the pull request's check, with the check's
   `[ FAIL 0 | ... | SKIP n | PASS n ]` line equal in skips and passes to `main`'s on the same
   tests
-- [ ] The pull request check's `testthat.Rout` (in the job log) says `Starting N test processes.`
+- [x] The pull request check's `testthat.Rout` (in the job log) says `Starting N test processes.`
   with N the chosen number (review 6)
+  - read on the check dispatched on the branch (run 51888284409, the same workflow): 4
 - [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion (run `python3 data-raw/public_scan.py --only tree` first)
