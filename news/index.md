@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.9.0
 
 - New
   [`pk_history_matrix()`](https://newgraphenvironment.github.io/peek/reference/pk_history_matrix.md):
