@@ -29,8 +29,10 @@ With \code{by = "visit"} it returns one row per survey unit, with the effort the
 With \code{by = "day"} or \code{"week"} it returns one row per site and period that had a unit out,
 counted from each unit's \code{start} and \code{end}:
 \itemize{
-\item Days and weeks are taken in UTC, the time zone the table's times are in, so a
-detection and the effort around it fall in the same period on every machine.
+\item Days and weeks begin at midnight on the cameras' clock where the table's column
+\code{utc_offset} gives its hours ahead of UTC, and at midnight UTC in a table with no such
+column, as in \code{\link[=pk_history_build]{pk_history_build()}} (see "Whose days" there). So a detection and the effort
+around it fall in the same period on every machine.
 \item A week runs from Monday to Sunday, and is named by its Monday.
 \item \code{days} is the time units were out within the period, in days, so a camera set at
 16:00 adds a third of a day to its first date. Two units out together add up; two that

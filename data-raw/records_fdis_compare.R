@@ -12,8 +12,9 @@
 #     tee data-raw/logs/records_fdis_compare/<yyyymmdd>_i26_records_fdis_compare_elkr.txt
 #
 # The reader is run twice: with knowledge's code table as it is, and with the owner's overlay
-# for the two species that table does not model (owner, 2026-11-24: the overlay goes to
-# knowledge's table, not to peek), so the effect of that decision is counted.
+# for the two species that table did not hide (owner, 2026-11-24: the overlay goes to
+# knowledge's table, not to peek), so the effect of that decision is counted. The table holds
+# the overlay from knowledge 0.22.0, so on it the two runs should agree.
 #
 # It stops, writing nothing more, on an input it cannot read, and ends with an error on a
 # difference it has no cause for. The causes it knows, each counted where it is found:

@@ -189,6 +189,12 @@ Max, and 516 of 531 tests turned red. The 15 left green are fourteen of the 16 #
 green, each for the reason `research/recovery.md` gives, and none of them a test this branch
 added; the floor's bundle test, the 16th, now turns red.
 
+`20261224_i130_recovery_mutate_calendar.txt` is 149 rows, run by id: 147 that name a file
+peek#130 changed (the history, the tally, the units, the days out, the record columns) and the two
+on the reader's offset range. At `e5b473c`, with 8 workers on 16 cores, 149 of 149 were noticed in
+1 minute 22 seconds. The tests it lists as turned red by no row are of the files those rows name;
+none is one the branch added.
+
 `20261225_i155_recovery_mutate_rows.txt` is every row of the Wildlife Insights reader (`wi-*`), the 40
 that peek#155 added for the dropped pictures (`wi-dropped-*`) and the clock fix (`wi-shift-*`) among
 them, run by id at `a1a8376`, 8 workers on the Apple M4 Max: 116 of 116 noticed in 2 minutes 12

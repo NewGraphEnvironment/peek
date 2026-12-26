@@ -96,7 +96,7 @@ The first-user repo's `origin/main` at `9f3efd3`, by the functions each script d
 | `species_table.R`, `species_taxa.R`, `species_names_check.R` | species names and taxonomy, looked up over the network | out, home not settled: question 2 |
 | `wi_occupancy_plots.R` (the plots), `*_render.R`, `*_bib.R`, `site_*.R`, `deck_text.R`, `references_write.R` | figures, report and site assembly | out: gq, another repo's report assembly, or the first-user repo's own |
 | `wi_covariates.R`, `fdis_covariates.R`, `fdis_functions.R` (`fdis_access_mask`) | join covariates to sites | **no family: question 3** |
-| `fdis_functions.R` (`fdis_codes_overlay`) | which codes hide brook trout and mountain whitefish | out: knowledge's code table (owner, 2026-11-24, #26), asked for in knowledge's issue tracker |
+| `fdis_functions.R` (`fdis_codes_overlay`) | which codes hide brook trout and mountain whitefish | out: knowledge's code table (owner, 2026-11-24, #26), which holds it from knowledge 0.22.0 |
 | `wi_write.R` (`write_wi`), `wi_course_tables.R` (`wi_course_tables_write`) | write records out, to a platform's format | **no family: question 4** |
 | `goby_occupancy.R`, `pike_occupancy.R` (`ci`, `fit_row`, `mm_row`), `wi_occupancy_plots.R` (`occ_samples`, `occ_vs_elevation`, `det_vs_effort`) | estimate and prediction tables from a fit | on the fit: `fit$estimates`, `fit$coefficients` and `predict()` (question 5, settled). The model-comparison rows (`fit_row`, `mm_row`) read `fit$aic` |
 | `fdis_functions.R` (`fdis_catch_per_length`) | catch per length of stream fished | out (owner, 2026-11-24, #26): no family takes it; the reader keeps fished length, width and area on every pass, so a caller computes it |

@@ -32,7 +32,8 @@
 # and the steps after the read (peek#2) follow the models', and the electrofishing reader's (peek#26)
 # follow those, then the Wildlife Insights reader's (peek#25), the times of day's (peek#55) and the
 # units and short visits' (peek#79), then the cameras' clock's (peek#121), then those for what the
-# Wildlife Insights reader drops and for a clock that reset (peek#126, peek#153).
+# Wildlife Insights reader drops and for a clock that reset (peek#126, peek#153), and the calendar's
+# (peek#130).
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -4939,7 +4940,11 @@ mutations <- list(
   ),
   list(
     id = "effort-per-row", what = "one row of effort per detection, not per unit", file = "R/pk_effort_tally.R",
-    edits = list(c("u <- x[!duplicated(records_unit_key(x)), c(", "u <- x[, c(")), tests = "pk_effort_tally"
+    edits = list(c(
+      "u <- x[first_row, c(",
+      "u <- x[, c("
+    )),
+    tests = "pk_effort_tally"
   ),
   list(
     id = "effort-days-given", what = "a unit's days taken from its effort column", file = "R/pk_effort_tally.R",
@@ -5005,7 +5010,11 @@ mutations <- list(
   ),
   list(
     id = "history-visit-any", what = "a visit of zero days accepted", file = "R/pk_history_build.R",
-    edits = list(c("    chk::chk_gte(visit, 1)\n", "")), tests = "pk_history_build"
+    edits = list(c(
+      "  chk::chk_gte(visit, 1)\n",
+      ""
+    )),
+    tests = "pk_history_build"
   ),
   list(
     id = "rec-rownames", what = "the row names the table came with kept",
@@ -5039,7 +5048,11 @@ mutations <- list(
   ),
   list(
     id = "history-visit-endless", what = "a visit of endless days accepted", file = "R/pk_history_build.R",
-    edits = list(c("    chk::chk_lt(visit, Inf)\n", "")), tests = "pk_history_build"
+    edits = list(c(
+      "  chk::chk_lt(visit, Inf)\n",
+      ""
+    )),
+    tests = "pk_history_build"
   ),
   list(
     id = "rec-endless", what = "an infinite time, effort or count let through",
@@ -5108,8 +5121,8 @@ mutations <- list(
     id = "history-own-row-ignored", what = "with visits of days, a unit's own row for the taxon ignored",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "return(history_by_days(x, u, ui, detected, rest, visit, taxon, min_share))",
-      "return(history_by_days(x, u, ui, detected, silent, visit, taxon, min_share))"
+      "history_by_days(x, ui, detected, rest, visit",
+      "history_by_days(x, ui, detected, silent, visit"
     )),
     tests = "pk_history_build"
   ),
@@ -5143,7 +5156,11 @@ mutations <- list(
   list(
     id = "history-visit-unrounded", what = "periods cut with a number of days that is only nearly whole",
     file = "R/pk_history_build.R",
-    edits = list(c("    visit <- round(visit)\n", "")), tests = "pk_history_build"
+    edits = list(c(
+      "  round(visit)\n}",
+      "  visit\n}"
+    )),
+    tests = "pk_history_build"
   ),
   list(
     id = "history-visit-string", what = "any string accepted as a visit, and read as replicates",
@@ -5158,7 +5175,7 @@ mutations <- list(
     id = "history-visit-fraction", what = "a visit of part of a day accepted",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "    chk::chk_whole_number(visit)\n",
+      "  chk::chk_whole_number(visit)\n",
       ""
     )),
     tests = "pk_history_build"
@@ -5167,7 +5184,7 @@ mutations <- list(
     id = "history-untimed-first", what = "a detection with no time placed in the first period of the survey",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "at[untimed] <- first[ui[d]][untimed]",
+      "at[untimed] <- w$first[ui[d]][untimed]",
       "at[untimed] <- 0"
     )),
     tests = "pk_history_build"
@@ -5205,7 +5222,11 @@ mutations <- list(
   ),
   list(
     id = "history-surveys", what = "two surveys built into one history", file = "R/pk_history_build.R",
-    edits = list(c("if (length(unique(x$survey)) > 1L) {", "if (FALSE) {")), tests = "pk_history_build"
+    edits = list(c(
+      "  if (n > 1L) chk::abort_chk(\"`x` holds \"",
+      "  if (FALSE) chk::abort_chk(\"`x` holds \""
+    )),
+    tests = "pk_history_build"
   ),
   list(
     id = "history-silent-taxon", what = "a taxon the table never names built without a word",
@@ -5285,24 +5306,36 @@ mutations <- list(
   list(
     id = "history-origin", what = "periods counted from the first unit's start, not from midnight",
     file = "R/pk_history_build.R",
-    edits = list(c("origin <- floor(min(begin) / 86400) * 86400", "origin <- min(begin)")), tests = "pk_history_build"
+    edits = list(c(
+      "rep(floor(min(begin) / 86400) * 86400, length(begin))",
+      "rep(min(begin), length(begin))"
+    )),
+    tests = "pk_history_build"
   ),
   list(
     id = "history-boundary", what = "a unit that ended as a period began counted in it", file = "R/pk_history_build.R",
     edits = list(c(
-      "last <- pmax(first, ceiling(since(finish)) - 1)",
-      "last <- floor(since(finish))"
+      "last <- pmax(first, ceiling(since(finish, k)) - 1)",
+      "last <- floor(since(finish, k))"
     )),
     tests = "pk_history_build"
   ),
   list(
     id = "history-untimed", what = "a detection with no time placed in its unit's first period",
     file = "R/pk_history_build.R",
-    edits = list(c("if (any(untimed & n[ui[d]] > 1)) {", "if (FALSE) {")), tests = "pk_history_build"
+    edits = list(c(
+      "if (any(untimed & w$n[ui[d]] > 1)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_history_build"
   ),
   list(
     id = "history-end-instant", what = "a detection on the instant its unit ended lost", file = "R/pk_history_build.R",
-    edits = list(c("  at <- pmin(at, last[ui[d]])\n", "")), tests = "pk_history_build"
+    edits = list(c(
+      "  at <- pmin(at, w$last[ui[d]])\n",
+      ""
+    )),
+    tests = "pk_history_build"
   ),
   # ---- the electrofishing reader (peek#26)
   list(
@@ -6309,7 +6342,7 @@ mutations <- list(
     id = "records-steps-missing", what = "a later step after the read in no list of files outside the recovery sources",
     file = "R/records-columns.R",
     edits = list(c(
-      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\")",
+      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\", \"R/pk_history_days.R\")",
       "records_steps <- character()"
     )),
     tests = "recovery-bundle"
@@ -6318,8 +6351,8 @@ mutations <- list(
     id = "records-steps-units-missing", what = "the step that makes units in no list of files outside the recovery sources",
     file = "R/records-columns.R",
     edits = list(c(
-      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\")",
-      "records_steps <- c(\"R/pk_history_times.R\")"
+      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\", \"R/pk_history_days.R\")",
+      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_days.R\")"
     )),
     tests = "recovery-bundle"
   ),
@@ -6481,8 +6514,8 @@ mutations <- list(
     id = "units-cuts-detection-earlier", what = "a detection on a cut put in the earlier piece",
     file = "R/pk_history_units.R",
     edits = list(c(
-      "findInterval(as.numeric(x$time), at)",
-      "findInterval(as.numeric(x$time), at, left.open = TRUE)"
+      "findInterval(as.numeric(x$time) + clock, at)",
+      "findInterval(as.numeric(x$time) + clock, at, left.open = TRUE)"
     )),
     tests = "pk_history_units"
   ),
@@ -6562,8 +6595,8 @@ mutations <- list(
     id = "units-cuts-piece-times", what = "a piece keeping its deployment's start and end",
     file = "R/pk_history_units.R",
     edits = list(c(
-      "out$start <- as.POSIXct(piece_start, origin = \"1970-01-01\", tz = \"UTC\")",
-      "out$start <- out$start"
+      "  out$start <- in_utc(piece_start)\n",
+      ""
     )),
     tests = "pk_history_units"
   ),
@@ -6616,8 +6649,8 @@ mutations <- list(
     id = "share-end-instant", what = "an end counted as an instant, so a day ending 23:59:59 is short a second",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "e <- pmin(floor(finish) + 1, from + days * 86400)",
-      "e <- pmin(finish, from + days * 86400)"
+      "e <- pmin(floor(w$finish[w$unit]) + 1,",
+      "e <- pmin(w$finish[w$unit],"
     )),
     tests = "pk_history_build"
   ),
@@ -6625,8 +6658,8 @@ mutations <- list(
     id = "share-at-bar", what = "a visit exactly at the share left out",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "out_for / (days * 86400) < min_share",
-      "out_for / (days * 86400) <= min_share"
+      "cell$seconds / (days * 86400) < min_share",
+      "cell$seconds / (days * 86400) <= min_share"
     )),
     tests = "pk_history_build"
   ),
@@ -6634,8 +6667,8 @@ mutations <- list(
     id = "share-detections-kept", what = "a short visit that detected kept, so detection reads high",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "out[cbind(match(short$site, rownames(out)), short$period + 1)] <- NA_integer_",
-      "cell <- cbind(match(short$site, rownames(out)), short$period + 1)\n    out[cell][out[cell] %in% 0L] <- NA_integer_"
+      "out[cbind(cell$row, cell$period + 1)[short, , drop = FALSE]] <- NA_integer_",
+      "at <- cbind(cell$row, cell$period + 1)[short, , drop = FALSE]\n    out[at][out[at] %in% 0L] <- NA_integer_"
     )),
     tests = "pk_history_build"
   ),
@@ -6702,13 +6735,19 @@ mutations <- list(
   list(
     id = "wi-offset-range", what = "an offset outside -12 to 14 let through",
     file = "R/records-wi.R",
-    edits = list(c("if (out[1] < -12 || out[2] > 14) {", "if (FALSE) {")),
+    edits = list(c(
+      "if (out[1] < records_offset_range[1] || out[2] > records_offset_range[2]) {",
+      "if (FALSE) {"
+    )),
     tests = "pk_records_wi"
   ),
   list(
     id = "wi-offset-range-edge", what = "the offsets at -12 and 14 refused",
     file = "R/records-wi.R",
-    edits = list(c("if (out[1] < -12 || out[2] > 14) {", "if (out[1] <= -12 || out[2] >= 14) {")),
+    edits = list(c(
+      "if (out[1] < records_offset_range[1] || out[2] > records_offset_range[2]) {",
+      "if (out[1] <= records_offset_range[1] || out[2] >= records_offset_range[2]) {"
+    )),
     tests = "pk_records_wi"
   ),
   list(
@@ -7623,8 +7662,8 @@ mutations <- list(
     id = "history-short-key-pasted", what = "the share of a visit a site was out keyed by pasted text, so a site in two spellings is two",
     file = "R/pk_history_build.R",
     edits = list(c(
-      "key <- paste(match(site, unique(site)), period)",
-      "key <- paste(site, period, sep = \"\\002\")"
+      "key <- paste(w$row, w$period)",
+      "key <- paste(w$site[w$unit], w$period, sep = \"\\002\")"
     )),
     tests = "pk_history_build"
   ),
@@ -7704,6 +7743,299 @@ mutations <- list(
       "text_order <- function(v, native_latin1 = FALSE) {"
     )),
     tests = "pk_history_times"
+  ),
+  # ---- a history's calendar and its days out (peek#130)
+  list(
+    id = "clock-sign", what = "the cameras' offset taken off a time in UTC, not added",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "ifelse(is.na(h), 0, h) * 3600",
+      "ifelse(is.na(h), 0, h) * -3600"
+    )),
+    tests = "pk_history_build|pk_effort_tally|pk_history_units"
+  ),
+  list(
+    id = "clock-history-utc", what = "a history's days left on UTC where the table gives its cameras' offset",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "  clock <- records_clock(x)\n",
+      "  clock <- rep(0, nrow(x))\n"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "clock-effort-utc", what = "effort by day left on UTC where the table gives its cameras' offset",
+    file = "R/pk_effort_tally.R",
+    edits = list(c(
+      "clock <- records_clock(x)[first_row]",
+      "clock <- rep(0, sum(first_row))"
+    )),
+    tests = "pk_effort_tally"
+  ),
+  list(
+    id = "clock-units-utc", what = "cuts left at midnight UTC where the table gives its cameras' offset",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "  clock <- records_clock(x)\n",
+      "  clock <- rep(0, nrow(x))\n"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "clock-history-detection", what = "a detection placed by its UTC time in periods on the cameras' clock",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "as.numeric(x$time[d]) + w$clock[d]",
+      "as.numeric(x$time[d])"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "clock-units-detection",
+    what = "a detection put in a piece by its UTC time where the cut is on the cameras' clock",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "findInterval(as.numeric(x$time) + clock, at)",
+      "findInterval(as.numeric(x$time), at)"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "clock-units-returned", what = "a cut returned on the cameras' clock, in a table of UTC times",
+    file = "R/pk_history_units.R",
+    edits = list(c(
+      "t - clock[first_row][u]",
+      "t"
+    )),
+    tests = "pk_history_units"
+  ),
+  list(
+    id = "clock-missing-refused", what = "a column of missing offsets refused where it is not numeric",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "if (is.null(h) || all(is.na(h)))",
+      "if (is.null(h))"
+    )),
+    tests = "pk_history_build|pk_effort_tally|pk_history_units"
+  ),
+  list(
+    id = "clock-missing-two", what = "`NA` and `NaN` in one unit read as two offsets",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "  h[is.na(h)] <- NA\n",
+      ""
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "clock-text", what = "an offset given as text not refused as text",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "if (!is.numeric(h) || !is.null(dim(h))) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_history_build|pk_effort_tally|pk_history_units"
+  ),
+  list(
+    id = "clock-range", what = "an offset no clock is set to let through",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "  if (length(off)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_build|pk_effort_tally|pk_history_units"
+  ),
+  list(
+    id = "clock-range-edge", what = "the offsets at -12 and 14 refused by the steps after the read",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "(h < records_offset_range[1] | h > records_offset_range[2])",
+      "(h <= records_offset_range[1] | h >= records_offset_range[2])"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "clock-two-offsets", what = "two offsets in one survey unit let through",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "  if (length(two)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_history_build|pk_effort_tally|pk_history_units"
+  ),
+  list(
+    id = "from-site-one-origin", what = "from = \"site\" counting every row from one start",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "stats::ave(begin, in_row, FUN = min)",
+      "rep(min(begin), length(begin))"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "from-site-midnight", what = "from = \"site\" counting from midnight on the site's first day",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "stats::ave(begin, in_row, FUN = min)",
+      "floor(stats::ave(begin, in_row, FUN = min) / 86400) * 86400"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "from-site-last-unit", what = "from = \"site\" counting from the site's last unit",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "stats::ave(begin, in_row, FUN = min)",
+      "stats::ave(begin, in_row, FUN = max)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "from-site-first-instant",
+    what = "from = \"site\" counting from the unit first in UTC, not on the cameras' clock",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "stats::ave(begin, in_row, FUN = min)",
+      "begin[stats::ave(seq_along(begin), in_row, FUN = function(j) j[which.min((begin - clock[first_row])[j])])]"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "from-site-spelling", what = "from = \"site\" giving one site in two spellings two starts",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "stats::ave(begin, in_row, FUN = min)",
+      "stats::ave(begin, paste(site, Encoding(site)), FUN = min)"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "from-site-dates", what = "from = \"site\" naming its columns by the first site's dates",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "    cols + 1\n",
+      "    format(as.Date(origin[1] / 86400 + cols * days, origin = \"1970-01-01\"))\n"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "from-site-labels", what = "from = \"site\" let through with visits that are not a number of days",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "    if (from != \"survey\") {",
+      "    if (FALSE) {"
+    )),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "from-unchecked", what = "a `from` that is neither the survey nor the site let through",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "  chk::chk_subset(from, c(\"survey\", \"site\"))\n",
+      ""
+    )),
+    tests = "pk_history_build|pk_history_days"
+  ),
+  list(
+    id = "share-divided-twice",
+    what = "the share of a visit compared as days over days, so one exactly at a share is under it",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "cell$seconds / (days * 86400) < min_share",
+      "cell$seconds / 86400 / days < min_share"
+    )),
+    tests = "pk_history_days"
+  ),
+  list(
+    id = "days-overlap", what = "cameras out together counted twice in the days",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "pmax(0, e - pmax(b, before))",
+      "e - b"
+    )),
+    tests = "pk_history_days"
+  ),
+  list(
+    id = "days-instant", what = "a unit that began and ended at one instant out for no time",
+    file = "R/pk_history_build.R",
+    edits = list(c(
+      "e <- pmin(floor(w$finish[w$unit]) + 1,",
+      "e <- pmin(w$finish[w$unit],"
+    )),
+    tests = "pk_history_days"
+  ),
+  list(
+    id = "days-not-out-zero", what = "a visit with no unit out given 0 days, not `NA`",
+    file = "R/pk_history_days.R",
+    edits = list(c(
+      "matrix(NA_real_, length(w$rows)",
+      "matrix(0, length(w$rows)"
+    )),
+    tests = "pk_history_days"
+  ),
+  list(
+    id = "days-hours", what = "the days given in hours",
+    file = "R/pk_history_days.R",
+    edits = list(c(
+      "cell$seconds / 86400",
+      "cell$seconds / 3600"
+    )),
+    tests = "pk_history_days"
+  ),
+  list(
+    id = "days-from-ignored", what = "the days on the survey's calendar whatever `from` says",
+    file = "R/pk_history_days.R",
+    edits = list(c(
+      "records_unit_key(x), visit, from)",
+      "records_unit_key(x), visit, \"survey\")"
+    )),
+    tests = "pk_history_days"
+  ),
+  list(
+    id = "days-unknown-dropped", what = "no days for a unit that cannot say of a taxon",
+    file = "R/pk_history_days.R",
+    edits = list(c(
+      "  history_one_survey(x)\n",
+      "  history_one_survey(x)\n  x <- x[!is.na(x$detected), ]\n"
+    )),
+    tests = "pk_history_days"
+  ),
+  list(
+    id = "days-surveys", what = "the days of two surveys in one matrix",
+    file = "R/pk_history_days.R",
+    edits = list(c(
+      "  history_one_survey(x)\n",
+      ""
+    )),
+    tests = "pk_history_days"
+  ),
+  list(
+    id = "days-visit-unchecked", what = "a `visit` that is not a number of days let through by the days",
+    file = "R/pk_history_days.R",
+    edits = list(c(
+      "  visit <- history_days_length(visit)\n",
+      ""
+    )),
+    tests = "pk_history_days"
+  ),
+  list(
+    id = "days-no-rows", what = "the days of a table with no rows stopping",
+    file = "R/pk_history_days.R",
+    edits = list(c(
+      "  if (!nrow(x)) return(matrix(numeric(), 0L, 0L))\n",
+      ""
+    )),
+    tests = "pk_history_days"
+  ),
+  list(
+    id = "records-steps-days-missing",
+    what = "the step that gives days out in no list of files outside the recovery sources",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\", \"R/pk_history_days.R\")",
+      "records_steps <- c(\"R/pk_history_times.R\", \"R/pk_history_units.R\")"
+    )),
+    tests = "recovery-bundle"
   )
 )
 

@@ -93,6 +93,16 @@ pass_rows <- function(x, key) {
              stringsAsFactors = FALSE, row.names = NULL)
 }
 
+# The rows of a pass that caught 2 of one char code and nothing else.
+char_caught <- function(code) {
+  either <- c("BT/DV", "DV/BT", "DVxBT")
+  t <- fdis_tables()
+  t$codes <- rbind(t$codes, data.frame(code = either, name = either, catch_class = "fish",
+                                       species_group = "char", blocks_absence_of = NA))
+  t$pass_catch$species_code[t$pass_catch$KEY == "1_1_1_1_3"] <- code
+  pass_rows(read_fdis(t), "1_1_1_1_3")
+}
+
 # A sites x passes matrix of catches of one taxon written out as knowledge's files: one site
 # visit per row, one pass per column, each at its own UTM point. A pass that caught none is
 # "no fish caught". The answer the reader must give back is the matrix itself.

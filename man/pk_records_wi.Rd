@@ -87,9 +87,9 @@ carries its deployment's offset in \code{utc_offset}.
 Left out, the times are the cameras' clocks, as written, and \code{utc_offset} is \code{NA}. A history
 or a tally of effort can be built from them, but \code{\link[=pk_history_times]{pk_history_times()}} stops on them, since
 it reads each time as an instant in UTC and moves it by the site's longitude: a camera's own
-clock would be moved twice. With an offset, the steps that cut time into days
-(\code{\link[=pk_history_build]{pk_history_build()}}, \code{\link[=pk_history_units]{pk_history_units()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}) cut it at UTC midnight, not
-at the cameras'.
+clock would be moved twice. Either way the steps that cut time into days
+(\code{\link[=pk_history_build]{pk_history_build()}}, \code{\link[=pk_history_units]{pk_history_units()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}) cut it at the cameras'
+midnight, so the offset changes none of their days.
 }
 
 \section{What is dropped, and counted}{

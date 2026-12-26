@@ -81,6 +81,40 @@ records_first <- function(v) {
   records_text(u[match(v, u)])
 }
 
+# The offsets from UTC a clock is set to, in hours: the least and the most.
+records_offset_range <- c(-12, 14)
+
+# The seconds to add to each row's times to read them on its cameras' clock (peek#125): the hours
+# in `utc_offset`, the clock's lead on UTC. Every step that cuts time into days adds this before
+# it cuts, so a day begins at the cameras' midnight. It is 0 in a table with no such column,
+# whose days are UTC days, and where the offset is `NA`, since those times are a camera's clock
+# as written, so their midnight is the cameras' already. `NA` typed by hand and a blank column of
+# a CSV are logical, so a column of nothing but `NA` is read whatever its type.
+records_clock <- function(x) {
+  h <- x[["utc_offset"]]
+  if (is.null(h) || all(is.na(h))) return(rep(0, nrow(x)))
+  if (!is.numeric(h) || !is.null(dim(h))) {
+    chk::abort_chk("`utc_offset` must be a number, the hours the cameras' clock was ahead of UTC, or `NA`.")
+  }
+  # `NaN` is a missing number too, and `match()` would hold it apart from `NA`
+  h[is.na(h)] <- NA
+  off <- h[!is.na(h) & (h < records_offset_range[1] | h > records_offset_range[2])]
+  if (length(off)) {
+    chk::abort_chk("`utc_offset` must lie from ", records_offset_range[1], " to ", records_offset_range[2],
+                   " hours, the offsets clocks are set to; it holds ", off[1], ".")
+  }
+  unit <- records_unit_key(x)
+  pair <- !duplicated(data.frame(unit, match(h, unique(h))))
+  two <- unique(unit[pair][duplicated(unit[pair])])
+  if (length(two)) {
+    chk::abort_chk(
+      length(two), if (length(two) == 1L) " survey unit has" else " survey units have", " more than one ",
+      "`utc_offset`, so its times are on no one clock, for example ", records_unit_label(x, match(two[1], unit)), "."
+    )
+  }
+  ifelse(is.na(h), 0, h) * 3600
+}
+
 # A unit as a reader would name it, for a message, from the characters of row `row` of the
 # table: its first row's own text. A missing replicate reads `NA`, as it does in the table.
 records_unit_label <- function(x, row, cols = c("survey", "site", "visit", "replicate")) {
@@ -97,8 +131,9 @@ records_readers <- c("R/pk_records_fdis.R", "R/pk_records_wi.R", "R/records-wi.R
 
 # The steps after the read that were added once every model had a logged run, and are on no
 # fit's path: each turns the table into an estimator's input, which a caller then passes to
-# the fit, or into a table the steps before a fit take, as `pk_history_units()` does. Like the
+# the fit (`pk_history_days()`'s is a covariate), or into a table the steps before a fit take, as
+# `pk_history_units()` does. Like the
 # readers they are listed here, outside `recovery_sources_none` in
 # R/recovery.R, so adding one moves no model's code digest and calls for no logged run.
 # `tests/testthat/test-recovery-bundle.R` reads this list too.
-records_steps <- c("R/pk_history_times.R", "R/pk_history_units.R")
+records_steps <- c("R/pk_history_times.R", "R/pk_history_units.R", "R/pk_history_days.R")
