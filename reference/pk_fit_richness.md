@@ -154,6 +154,8 @@ rarefaction and extrapolation of species diversity (Hill numbers).
 
 ## See also
 
+[`pk_history_matrix()`](https://newgraphenvironment.github.io/peek/reference/pk_history_matrix.md)
+to make `y` from detection records;
 [`pk_sim_richness()`](https://newgraphenvironment.github.io/peek/reference/pk_sim_richness.md)
 to draw a survey from a community of known size;
 [pk_fit](https://newgraphenvironment.github.io/peek/reference/pk_fit.md)

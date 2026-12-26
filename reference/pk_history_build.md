@@ -198,6 +198,8 @@ second column at every site.
 
 ## See also
 
+[`pk_history_matrix()`](https://newgraphenvironment.github.io/peek/reference/pk_history_matrix.md)
+for several taxa at once, a site's visits read together,
 [`pk_history_days()`](https://newgraphenvironment.github.io/peek/reference/pk_history_days.md),
 [`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md),
 [`pk_fit_occupancy()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_occupancy.md),

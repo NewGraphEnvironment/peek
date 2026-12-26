@@ -37,7 +37,9 @@ The answer depends on the survey:
   is 30, and with 15 units, 15.7. Where most species are very rare they
   average 15.1 at 60 units and 34.8 at 400, where the truth is 30: too
   few, then too many. Where the same 15 sites are visited 10 times each,
-  they average 24.2.
+  they average 24.2 with each visit counted as a unit. With each site’s
+  visits taken together as one unit they average 29.1: an average closer
+  to the truth, from estimates that vary more.
 - **The checks flag little of this.** A survey of 15 units fails a check
   in 51% of cases. A survey that found half the species of a community
   of rare ones is never flagged as incomplete. A fit can pass every
@@ -73,11 +75,14 @@ it break?” describe each kind.
 Six words carry the rest of this article.
 
 - **A unit** is one piece of a survey that either detected a species or
-  did not, over however long it ran: one camera station across its whole
-  deployment, one net set, one water sample. The estimate takes units to
-  be independent, each sampling the community afresh, so one station’s
-  30 days are one unit, not 30. Its statistical name is a **sampling
-  unit**.
+  did not. In the data
+  [`pk_history_matrix()`](https://newgraphenvironment.github.io/peek/reference/pk_history_matrix.md)
+  makes from a survey’s records it is one site for as long as it was
+  surveyed, all its visits together: one camera station across its
+  deployments, one pond across its water samples. The estimate takes
+  units to be independent, each sampling the community afresh. Repeat
+  visits to one site are not, so one station’s 30 days are one unit,
+  not 30. Its statistical name is a **sampling unit**.
 - **A detection** is one species found by one unit. However many times a
   unit recorded a species, it counts once. Data of this kind are called
   **incidence** data.
@@ -159,6 +164,8 @@ what the rest of this article does.
 
 The data are a table with a row for each species and a column for each
 unit: 1 where the unit detected the species and 0 where it did not.
+[`pk_history_matrix()`](https://newgraphenvironment.github.io/peek/reference/pk_history_matrix.md)
+makes it from a survey’s detection records, with a column for each site.
 [`pk_sim_richness()`](https://newgraphenvironment.github.io/peek/reference/pk_sim_richness.md)
 draws one for a survey where the truth is known. Here the community has
 30 species. `shares` holds the share of units each is detected in: six
@@ -484,20 +491,54 @@ seldom, and the estimate divides by a count that is often 1.
 species, 20 of them detected in about one unit in 1,000. At 250 units
 the estimate averages 56.0, and 0.5% of fits fail a check.
 
-**The same sites visited again.** These two surveys count each visit as
-a unit of its own, as
+**The same sites visited again.** The two kinds of survey in the table
+that visit sites again count each visit as a unit of its own, as
 [`pk_sim_richness()`](https://newgraphenvironment.github.io/peek/reference/pk_sim_richness.md)
-does, where the estimate takes units to be independent, which visits to
-one site are not. With 60 sites visited 10 times each, the estimate is
-as close as with 600 sites visited once: nearly every species is at one
-or more of 60 sites. With 15 sites it is not. 23.3 of the 30 species are
-expected at one or more of them, and the estimates average 24.2: above
-the species at the sites, and well below the community. The same number
-of units at sites of their own, 150 sites each visited once, give
-estimates averaging 30.1. Visiting again finds the species that are
-there and tells nothing of the species that are somewhere else. The
-coverage estimate runs 1.3 percentage points high here, its largest miss
-in the table.
+does. The estimate takes units to be independent, and visits to one site
+are not: “What does it estimate?” says why. With 60 sites visited 10
+times each, the estimate is as close as with 600 sites visited once:
+nearly every species is at one or more of 60 sites. With 15 sites it is
+not. 23.3 of the 30 species are expected at one or more of them, and the
+estimates average 24.2: above the species at the sites, and well below
+the community. The same number of units at sites of their own, 150 sites
+each visited once, give estimates averaging 30.1. Visiting again finds
+more of the species that are there, and never one that is somewhere
+else. The coverage estimate runs 1.3 percentage points high here, its
+largest miss in the table.
+
+Taking each site’s visits together makes each site one unit, as
+[`pk_history_matrix()`](https://newgraphenvironment.github.io/peek/reference/pk_history_matrix.md)
+does. The table below sets the two side by side on the same surveys.
+
+| Kind of survey | A unit is | Units | Average estimate | Root mean square error | Interval holds the truth | Width of the interval | Fits with a failed check |
+|:---|:---|---:|---:|---:|---:|---:|---:|
+| 60 sites, 10 visits each | a visit | 600 | 30.2 | 4.7 | 92.2% | 14.3 | 3.6% |
+| 60 sites, 10 visits each | a site | 60 | 31.4 | 6.1 | 95.6% | 18.6 | 1.4% |
+| 15 sites, 10 visits each | a visit | 150 | 24.1 | 8.9 | 77.5% | 22.0 | 6.3% |
+| 15 sites, 10 visits each | a site | 15 | 29.1 | 11.4 | 90.5% | 37.6 | 18.4% |
+
+The two kinds of survey that visit sites again, over 2,000 simulated
+surveys each, with every survey fitted both ways. The truth is 30
+species. The root mean square error sums up how far the estimates land
+from the truth, in species, and counts large misses most. The width is
+the median, in species. These surveys were drawn apart from those in the
+table above, so an average can differ a little from the one there.
+{.table style="width:100%;"}
+
+With 15 sites the average is much closer to the truth once the visits
+are taken together, and the interval holds the truth more often. With 60
+sites the average is a little above the truth either way, and further
+above it with the visits taken together. In both kinds of survey the
+estimates vary more from survey to survey with a site as the unit, their
+root mean square error is larger and the intervals are wider. With 15
+sites the estimate with a site as the unit is still the closer of the
+two in 61% of surveys: the larger error comes from the large misses.
+With 15 sites more fits fail a check, most of them because the estimated
+sample coverage is under 90%.
+
+Both kinds of survey make 10 visits to each site, and it is those visits
+that bring the average close. With 15 sites visited once each, a visit
+and a site are the same unit, and the estimates average 15.7.
 
 **Every species detected alike.** With 60 units and every species
 detected in 3% of them, the estimate is close and 88% of fits fail the
@@ -508,13 +549,12 @@ kind of survey here, and in this one the estimate holds.
 ### What was not tried?
 
 Five things. No survey here has units of different sizes, such as
-cameras left out for different lengths of time. None has species
-mistaken for one another. None has a community that changes while the
-survey runs. And every community has 30 or 62 species: nothing here says
-how the estimate does for a community of five, or of five hundred. Nor
-does any survey pool each site’s visits into one unit, which would make
-the units independent: the two that visit sites again count each visit
-as a unit.
+cameras left out for different lengths of time or sites visited an
+unequal number of times. None has species mistaken for one another. None
+has a community that changes while the survey runs. None visits each
+site a number of times other than once or 10. And every community has 30
+or 62 species: nothing here says how the estimate does for a community
+of five, or of five hundred.
 
 ## Data and software
 
@@ -524,7 +564,7 @@ as a unit.
   species is detected in are those of two published camera-trap surveys;
   the other three are built from the first of them or set by hand, as
   “Where does it break?” says. The simulation results were built on
-  2026-12-02.
+  2026-12-02 and 2026-12-26.
 - **Software.** The R package `peek` ([Irvine 2026](#ref-peek)), which
   computes both estimates with `iNEXT` 3.0.2 ([Hsieh et al.
   2025](#ref-iNEXT), [2016](#ref-hsieh_etal2016iNEXTpackage)) and, for

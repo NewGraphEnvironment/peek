@@ -116,7 +116,9 @@ With 60 units of the same community the estimates average 24.5 species
 where the truth is 30, and with 15 units, 15.7. Where most species are
 very rare they average 15.1 at 60 units and 34.8 at 400, where the truth
 is 30: too few, then too many. Where the same 15 sites are visited 10
-times each, they average 24.2.</li>
+times each, they average 24.2 with each visit counted as a unit. With
+each site’s visits taken together as one unit they average 29.1: an
+average closer to the truth, from estimates that vary more.</li>
 <li>
 <strong>The checks flag little of this.</strong> A survey of 15
 units fails a check in 51% of cases. A survey that found half the
@@ -146,11 +148,14 @@ it break?” describe each kind.
 <ul>
 <li>
 <strong>A unit</strong> is one piece of a survey that either
-detected a species or did not, over however long it ran: one camera
-station across its whole deployment, one net set, one water sample. The
+detected a species or did not. In the data
+<code><a href="../reference/pk_history_matrix.html">pk_history_matrix()</a></code> makes from a survey’s records it is one
+site for as long as it was surveyed, all its visits together: one camera
+station across its deployments, one pond across its water samples. The
 estimate takes units to be independent, each sampling the community
-afresh, so one station’s 30 days are one unit, not 30. Its statistical
-name is a <strong>sampling unit</strong>.</li>
+afresh. Repeat visits to one site are not, so one station’s 30 days are
+one unit, not 30. Its statistical name is a <strong>sampling
+unit</strong>.</li>
 <li>
 <strong>A detection</strong> is one species found by one unit.
 However many times a unit recorded a species, it counts once. Data of
@@ -245,14 +250,16 @@ what the rest of this article does.</p>
 </h2>
 <p>The data are a table with a row for each species and a column for
 each unit: 1 where the unit detected the species and 0 where it did not.
-<code><a href="../reference/pk_sim_richness.html">pk_sim_richness()</a></code> draws one for a survey where the truth is
-known. Here the community has 30 species. <code>shares</code> holds the
-share of units each is detected in: six species in a fifth of the units
-or more, up to 50%, and six in 0.2%, which is one unit in 500. The
-shares are those of the species in a published camera-trap survey. The
-survey has 600 units, each at a site of its own. A species is present at
-some of the sites and detected at some of those, and the simulation
-splits each share evenly between the two.</p>
+<code><a href="../reference/pk_history_matrix.html">pk_history_matrix()</a></code> makes it from a survey’s detection
+records, with a column for each site. <code><a href="../reference/pk_sim_richness.html">pk_sim_richness()</a></code>
+draws one for a survey where the truth is known. Here the community has
+30 species. <code>shares</code> holds the share of units each is
+detected in: six species in a fifth of the units or more, up to 50%, and
+six in 0.2%, which is one unit in 500. The shares are those of the
+species in a published camera-trap survey. The survey has 600 units,
+each at a site of its own. A species is present at some of the sites and
+detected at some of those, and the simulation splits each share evenly
+between the two.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shares</span></span>
 <span><span class="co">#&gt;  [1] 0.504 0.308 0.281 0.280 0.271 0.267 0.083 0.074 0.071 0.062 0.028 0.019</span></span>
@@ -873,19 +880,106 @@ that is often 1.</p>
 community has 62 species, 20 of them detected in about one unit in
 1,000. At 250 units the estimate averages 56.0, and 0.5% of fits fail a
 check.</p>
-<p><strong>The same sites visited again.</strong> These two surveys
-count each visit as a unit of its own, as <code><a href="../reference/pk_sim_richness.html">pk_sim_richness()</a></code>
-does, where the estimate takes units to be independent, which visits to
-one site are not. With 60 sites visited 10 times each, the estimate is
-as close as with 600 sites visited once: nearly every species is at one
-or more of 60 sites. With 15 sites it is not. 23.3 of the 30 species are
-expected at one or more of them, and the estimates average 24.2: above
-the species at the sites, and well below the community. The same number
-of units at sites of their own, 150 sites each visited once, give
-estimates averaging 30.1. Visiting again finds the species that are
-there and tells nothing of the species that are somewhere else. The
-coverage estimate runs 1.3 percentage points high here, its largest miss
-in the table.</p>
+<p><strong>The same sites visited again.</strong> The two kinds of
+survey in the table that visit sites again count each visit as a unit of
+its own, as <code><a href="../reference/pk_sim_richness.html">pk_sim_richness()</a></code> does. The estimate takes
+units to be independent, and visits to one site are not: “What does it
+estimate?” says why. With 60 sites visited 10 times each, the estimate
+is as close as with 600 sites visited once: nearly every species is at
+one or more of 60 sites. With 15 sites it is not. 23.3 of the 30 species
+are expected at one or more of them, and the estimates average 24.2:
+above the species at the sites, and well below the community. The same
+number of units at sites of their own, 150 sites each visited once, give
+estimates averaging 30.1. Visiting again finds more of the species that
+are there, and never one that is somewhere else. The coverage estimate
+runs 1.3 percentage points high here, its largest miss in the table.</p>
+<p>Taking each site’s visits together makes each site one unit, as
+<code><a href="../reference/pk_history_matrix.html">pk_history_matrix()</a></code> does. The table below sets the two side
+by side on the same surveys.</p>
+<table style="width:100%;" class="table">
+<caption>The two kinds of survey that visit sites again, over 2,000
+simulated surveys each, with every survey fitted both ways. The truth is
+30 species. The root mean square error sums up how far the estimates
+land from the truth, in species, and counts large misses most. The width
+is the median, in species. These surveys were drawn apart from those in
+the table above, so an average can differ a little from the one
+there.</caption>
+<colgroup>
+<col width="16%">
+<col width="6%">
+<col width="3%">
+<col width="11%">
+<col width="15%">
+<col width="16%">
+<col width="14%">
+<col width="16%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Kind of survey</th>
+<th align="left">A unit is</th>
+<th align="right">Units</th>
+<th align="right">Average estimate</th>
+<th align="right">Root mean square error</th>
+<th align="right">Interval holds the truth</th>
+<th align="right">Width of the interval</th>
+<th align="right">Fits with a failed check</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">60 sites, 10 visits each</td>
+<td align="left">a visit</td>
+<td align="right">600</td>
+<td align="right">30.2</td>
+<td align="right">4.7</td>
+<td align="right">92.2%</td>
+<td align="right">14.3</td>
+<td align="right">3.6%</td>
+</tr>
+<tr class="even">
+<td align="left">60 sites, 10 visits each</td>
+<td align="left">a site</td>
+<td align="right">60</td>
+<td align="right">31.4</td>
+<td align="right">6.1</td>
+<td align="right">95.6%</td>
+<td align="right">18.6</td>
+<td align="right">1.4%</td>
+</tr>
+<tr class="odd">
+<td align="left">15 sites, 10 visits each</td>
+<td align="left">a visit</td>
+<td align="right">150</td>
+<td align="right">24.1</td>
+<td align="right">8.9</td>
+<td align="right">77.5%</td>
+<td align="right">22.0</td>
+<td align="right">6.3%</td>
+</tr>
+<tr class="even">
+<td align="left">15 sites, 10 visits each</td>
+<td align="left">a site</td>
+<td align="right">15</td>
+<td align="right">29.1</td>
+<td align="right">11.4</td>
+<td align="right">90.5%</td>
+<td align="right">37.6</td>
+<td align="right">18.4%</td>
+</tr>
+</tbody>
+</table>
+<p>With 15 sites the average is much closer to the truth once the visits
+are taken together, and the interval holds the truth more often. With 60
+sites the average is a little above the truth either way, and further
+above it with the visits taken together. In both kinds of survey the
+estimates vary more from survey to survey with a site as the unit, their
+root mean square error is larger and the intervals are wider. With 15
+sites the estimate with a site as the unit is still the closer of the
+two in 61% of surveys: the larger error comes from the large misses.
+With 15 sites more fits fail a check, most of them because the estimated
+sample coverage is under 90%.</p>
+<p>Both kinds of survey make 10 visits to each site, and it is those
+visits that bring the average close. With 15 sites visited once each, a
+visit and a site are the same unit, and the estimates average 15.7.</p>
 <p><strong>Every species detected alike.</strong> With 60 units and
 every species detected in 3% of them, the estimate is close and 88% of
 fits fail the coverage check: with no common species, the species still
@@ -895,13 +989,12 @@ in no other kind of survey here, and in this one the estimate holds.</p>
 <h3 id="what-was-not-tried">What was not tried?<a class="anchor" aria-label="anchor" href="#what-was-not-tried"></a>
 </h3>
 <p>Five things. No survey here has units of different sizes, such as
-cameras left out for different lengths of time. None has species
-mistaken for one another. None has a community that changes while the
-survey runs. And every community has 30 or 62 species: nothing here says
-how the estimate does for a community of five, or of five hundred. Nor
-does any survey pool each site’s visits into one unit, which would make
-the units independent: the two that visit sites again count each visit
-as a unit.</p>
+cameras left out for different lengths of time or sites visited an
+unequal number of times. None has species mistaken for one another. None
+has a community that changes while the survey runs. None visits each
+site a number of times other than once or 10. And every community has 30
+or 62 species: nothing here says how the estimate does for a community
+of five, or of five hundred.</p>
 </div>
 </div>
 <div class="section level2">
@@ -914,7 +1007,7 @@ as a unit.</p>
 the shares of units each species is detected in are those of two
 published camera-trap surveys; the other three are built from the first
 of them or set by hand, as “Where does it break?” says. The simulation
-results were built on 2026-12-02.</li>
+results were built on 2026-12-02 and 2026-12-26.</li>
 <li>
 <strong>Software.</strong> The R package <code>peek</code> <span class="citation">(<a href="#ref-peek">Irvine 2026</a>)</span>, which
 computes both estimates with <code>iNEXT</code> 3.0.2 <span class="citation">(<a href="#ref-iNEXT">Hsieh et al. 2025</a>, <a href="#ref-hsieh_etal2016iNEXTpackage">2016</a>)</span> and, for the

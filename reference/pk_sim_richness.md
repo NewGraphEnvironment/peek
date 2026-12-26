@@ -89,7 +89,11 @@ comparison of assemblages. *Journal of Plant Ecology* 5, 3-21.
 
 ## See also
 
-[`pk_fit_richness()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_richness.md)
+[`pk_fit_richness()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_richness.md),
+and
+[`pk_history_matrix()`](https://newgraphenvironment.github.io/peek/reference/pk_history_matrix.md)
+for a matrix from a survey's records, with a column for each site, not
+for each visit
 
 ## Examples
 

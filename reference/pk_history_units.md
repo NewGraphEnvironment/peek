@@ -101,6 +101,7 @@ there.
 ## See also
 
 [`pk_history_build()`](https://newgraphenvironment.github.io/peek/reference/pk_history_build.md),
+[`pk_history_matrix()`](https://newgraphenvironment.github.io/peek/reference/pk_history_matrix.md),
 [`pk_effort_tally()`](https://newgraphenvironment.github.io/peek/reference/pk_effort_tally.md),
 [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
 
