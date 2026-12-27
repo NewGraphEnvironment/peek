@@ -183,6 +183,29 @@ in, its checks passed, and does not conflict with it · unmarked 1.5.2 is still 
 first time, `research/records.md` (3,270), left for the next pass; moves 13 and 16 both edit it and
 neither is to add to its length · no new issue · no closure proposed · this pass is #154.
 
+**Verified:** 2026-12-26 against 26 open issues, move 17 open · **Produced by:** a read
+of the two open issue bodies this file placed nowhere, #161 and #162 (neither had a comment), and
+of every placed issue changed since the last pass · probed against `origin/main` `39894fc` (peek
+0.8.0), after moves 13 and 16 and pull request #136 merged, and #161's probes and the sentences of
+#99 and #137 again at `4198f48` (peek 0.9.0), after move 14 merged as pull request #163 · #161's premise holds: `taxon` takes one
+name, #161's example gives the misses its body shows, and records whose codes were renamed to one name
+are refused by `pk_records_check()` where a pass then names the taxon twice at one time, so that
+route stops rather than misreads · #162's premise holds: `wi_fix_fields` (`R/records-wi.R`) has `drop` for a whole
+deployment and nothing for part of one, and the first-user repo has an open issue that would use it ·
+the two share the mutation table and the notes but no code, so each is a move of its own with the
+issue as its umbrella, as move 17 is · move 17 is built, in the open pull request #160, whose checks
+passed and which conflicts with `main` in `data-raw/logs/recovery_run/README.md` alone; it does not
+name #161 or #162 · move 14 put what a survey unit says of a taxon in one helper, `history_state()`,
+whose lines move 19 would edit or be tested against, so move 19 waited on it and is now free ·
+moves 18 and 19 can start ·
+what the last pass left waiting on pull request #136 or move 13 no longer waits: #137, whose
+three claims are still in the files, #27, and #139's helper; #132 now follows pull request #160,
+which adds to `research/lessons.md` · #99's sentence is still in both files · unmarked 1.5.2
+is still CRAN's latest (#51) · the research check flagged `research/recovery.md` (24,279 words, #65),
+`research/lessons.md` (8,318, #132), `research/records.md` (3,382, which #132's body takes in since
+2026-12-24), `research/bayesian_alignment.md` (4,838) and `research/bayesian_alignment_removal.md`
+(3,221), the last two as at earlier passes: no new issue · no closure proposed · this pass is #164.
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -221,6 +244,8 @@ moves, and #9 points here.
 | - [x] 15 | #140 | 19: Latin-1 names in the history steps (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/144 | A | 12 | sonnet |
 | - [x] 16 | #155 | 20: what the Wildlife Insights reader drops and corrects (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/158 | B | — | opus |
 | - [ ] 17 | #151 | 21: the slow recovery tests, side by side (1 issue) | open | C | — | sonnet |
+| - [ ] 18 | #162 | 22: pictures filed under the wrong deployment (1 issue) | open: start here | B | — | opus |
+| - [ ] 19 | #161 | 23: several taxa read as one species (1 issue) | open | A | 14 | opus |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
 release.
@@ -250,6 +275,8 @@ release.
 | 19 | #140 | Latin-1 names in the history steps: #135 | 1 | which spelling a unit's name carries where one name comes in two, in what `pk_history_units()` returns and in a check's message | — | one unit key shared by every step after the read, and the steps' own text keys, fixed with one test-and-mutation chain; after move 12 (merged), which ranked the sorts' keys and the events group's, and before move 13, which edits three of the steps |
 | 20 | #155 | what the Wildlife Insights reader drops and corrects: #126, #153 | 2 | whether #126 keeps the pictures of a deployment the bundle lacks; how #153's shift is written | — | one reader, one set of made-up bundles, one help page and one article section, and one run of the reader's mutation rows; #126's table shows which deployments need a shift |
 | 21 | #151 | the slow recovery tests, side by side: #151 | 1 | — | likely | every pull request waits on the check step, 38 to 67 minutes on the last thirteen runs that passed, so it pays back on each move after it |
+| 22 | #162 | pictures filed under the wrong deployment: #162 | 1 | the fix's field name, and whether one deployment may have two runs; whether the check that finds the case comes with it | — | the reader and its made-up bundles were last changed by batch 20, so it needs nothing unmerged |
+| 23 | #161 | several taxa read as one species: #161 | 1 | which of #161's three options (suggested: its second, a function beside the readers), and the function's name | — | after move 14, whose `history_state()` is the one place a unit's word on a taxon is read |
 
 ### 1. The mutation table side by side
 
@@ -548,9 +575,59 @@ more than one run before and after, since the check step has taken 38 to 67 minu
 in the pull request; the workflow's comment on its time limit is then read again. No file under `R/`
 changes, so no logged run. Members: #151.
 
+### 22. Pictures filed under the wrong deployment
+
+- [ ] Carried by move 18, #162
+
+**Touches:** `R/records-wi.R`, `R/pk_records_wi.R`, `R/records-wi-checks.R`, `man/pk_records_wi.Rd`, `tests/testthat/test-pk_records_wi.R`, `tests/testthat/helper-wi.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `research/records.md`, `vignettes/wildlife-insights.Rmd`, `NEWS.md`
+
+#162: a fix that leaves out a run of one deployment's pictures, by its first and last file name, for
+pictures of one camera also filed under another. Its body says when the read stops. Five things to
+plan for. `wi_fixes_read()` refuses two changes to one field of one deployment, but for `timestamp`,
+so two runs in one deployment need a rule. A picture can be several rows of `images.csv` under one
+file name, and the whole picture goes. A camera that starts its file names again gives names whose
+order is not the order the pictures were taken in, and a file name can be empty or stand twice in one
+deployment, so what "no order to go by" means is written before it is built. A `timestamp` fix on the
+same deployment looks for its `from` among the deployment's pictures, so the order of the two fixes
+matters: the run goes first, as a dropped deployment does. And `attr(x, "dropped")` lists what the
+read drops but not the pictures of a deployment a `drop` fix removes: the plan says which of the two a
+run is. The check that would find the case, two deployments that share many picture times, compares
+pairs of deployments, so its time on a large bundle is measured before it is kept; cameras that take a
+picture on a set hour share those times without any copy. If it is more than this pull request holds,
+it is split. The reader's files are in `records_readers`, outside every model's digest, so no logged
+run. `research/records.md` is over the research check's 3,000 words (3,382), so the move adds no net
+length. #162 settles what a fix's row holds (the deployment, the field, the two file names and a reason).
+Gate: the field's name and whether one deployment may have two runs, since callers keep their fixes in
+files of their own, and whether the check comes with it. Members: #162.
+
+### 23. Several taxa read as one species
+
+- [ ] Carried by move 19, #161
+
+**Touches:** a new `R/pk_records_pool.R`, `R/records-columns.R`, `R/pk_history_build.R`, `R/pk_records_fdis.R`, `NAMESPACE`, `man/pk_history_build.Rd`, `man/pk_records_fdis.Rd`, a new `man/pk_records_pool.Rd`, a new `tests/testthat/test-pk_records_pool.R`, `tests/testthat/test-pk_history_build.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `research/records.md`, `CLAUDE.md`, `NEWS.md`
+
+#161: several codes read as one species, for a survey whose crews could not always tell two species
+apart. Its body has three options and says the second, records in and records out beside the readers,
+fits what was needed, since the history, the counts and the species matrix then all see the pooled
+species. The file name above is that option's, free to change; the first option would also change
+`pk_history_matrix()`, which move 14 added and which reads one name at a time. Four things to plan for.
+Since move 14, `history_state()` in `R/pk_history_build.R` reads what a unit says of a taxon, and with
+several names it already tells caught, cannot say and not caught apart, but gives no counts and no
+rows: a test holds the two readings to one answer. They differ where a unit's row with no taxon says
+it cannot tell. With a row of `detected` 0 for only some of the names, the helper reads a miss and
+#161's rule reads unknown, which is right. With one for every name, the helper's miss is right, and
+#161's "no row otherwise" reads unknown. The table's rows can hold a time, as camera records do, so the
+pooled rows are one a time: two names at one time must become one row, or the table check refuses them,
+and one row a pass gets through that check but loses the times. And a joint code (`BT/DV`) is a name of its own in the
+electrofishing records, and hides both species, so a group that leaves it out reads a pass that caught
+only it as unknown: the help says so. A new file is listed in `records_steps`
+(`R/records-columns.R`), outside every model's digest, and `R/pk_history_build.R` is in no model's
+recovery sources, so no logged run. `research/records.md` is over the research check's 3,000 words, so
+the move adds no net length. Gate: which option, and the name. Members: #161.
+
 ## Singles
 
-- #27: the eDNA readers; its gate answered 2026-11-27 (one reader per shape, the pike levels as recorded, `pk_history_build()` indexing by position); after move 13, since its position indexing changes `pk_history_build()`, which moves 12 and 13 edit.
+- #27: the eDNA readers; its gate answered 2026-11-27 (one reader per shape, the pike levels as recorded, `pk_history_build()` indexing by position); its position indexing changes `pk_history_build()`, which moves 12 and 13 edited, both merged, so it waits on nothing.
 - #28: the fish camera readers; its gate answered 2026-11-27 (a Darwin Core archive reader and one each for the other two).
 - #104: a digital PCR laboratory's per-well results, split from #27 at its gate; after #27's long reader.
 - #29: the record schema registered in crate, with a crate upgrade at its gate.
@@ -558,7 +635,6 @@ changes, so no logged run. Members: #151.
 - #4: report outputs and covariates; a stem for covariates is the owner's at its gate.
 - #38: a stopping rule the goodness-of-fit check can simulate; move 3, which changed the same fits, has merged. It stays a single (owner, 2026-11-26).
 - #47: Get started rebuilt around what a survey missed; how a reader gets the records table is decided first.
-- #15: flick in the dependency survey; built, in pull request #136, open.
 - #51: waits on an unmarked release newer than 1.5.2.
 - #65: consolidate `research/recovery.md`; its tables are written by `data-raw/recovery_tables.R`, which moves with it.
 - #56, then #80: activity overlap and richness read against the two books, each its own pull request (owner, 2026-11-25), one after the other since each adds an entry to `data-raw/bayesian_alignment_check.R`, after #52's read of removal (merged in pull request #100). They follow the pattern #39 set. Suggested model: fable for the whole of each read, with no plan-then-build split, since the plan and the read are one activity (the sweep's report, 2026-11-26; a single has no model cell).
@@ -567,9 +643,9 @@ changes, so no logged run. Members: #151.
 - #99: the sentence, in the removal article and `research/recovery.md`, that abundance's interval cannot be narrower than a fish: true of the designs measured and false at many passes. Prose only, with no logged run, and first among the singles, since the article is public.
 - #107: build the weak-penalty sensitivity check as a diagnostics row, split from move 5 (#70); whether to build it, and what it says on low-detection data, are its gate's (model: fable).
 - #97: whether removal takes sites with different numbers of passes; waits on the owner's answer in its body. If yes it is a plan of its own, beside #38 and the first-user repo's issue 6.
-- #132: consolidate `research/lessons.md`, which every branch writes at its archive; after the open pull request that adds to it (#136), and with any lesson a merged branch adds since merged in (model: sonnet).
-- #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; after pull request #136, which edits the same three files and rewrites the paragraph around its claim in `research/dependencies.md`, so each is read again on `main` first (model: sonnet).
-- #139: a survey that visits the same place in several years, fitted with covariates; its gate is the owner's: a random intercept through `unmarked::occu()`, which peek already wraps, one through another package, a helper that hands the history to spOccupancy, or the limit documented and refused. A term or a coded refusal in `pk_fit_occupancy()` costs at least occupancy's logged run, and a term also a recovery design of its own, and every model's run if a step the models share must change for it, which was not measured; a change to the refusal of `|` in `R/utils.R` costs every model's; a helper in a file of its own listed in `records_steps` (`R/records-columns.R`), or help text alone, costs none. If it is built in the fit, plan it beside #107 and #38 where those are also a yes, since each edits the same fit; a helper comes after move 13, which settles what a history's column is (model: fable then opus).
+- #132: consolidate `research/lessons.md`, which every branch writes at its archive; its body takes in `research/records.md` too, over the same check's line; after the open pull request that adds to it (#160), and with any lesson a merged branch adds since merged in (model: sonnet).
+- #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; read again on `main` after pull request #136 merged, and all three still stand, so it waits on nothing (model: sonnet).
+- #139: a survey that visits the same place in several years, fitted with covariates; its gate is the owner's: a random intercept through `unmarked::occu()`, which peek already wraps, one through another package, a helper that hands the history to spOccupancy, or the limit documented and refused. A term or a coded refusal in `pk_fit_occupancy()` costs at least occupancy's logged run, and a term also a recovery design of its own, and every model's run if a step the models share must change for it, which was not measured; a change to the refusal of `|` in `R/utils.R` costs every model's; a helper in a file of its own listed in `records_steps` (`R/records-columns.R`), or help text alone, costs none. If it is built in the fit, plan it beside #107 and #38 where those are also a yes, since each edits the same fit; move 13, which settled what a history's column is, has merged, so a helper waits on nothing (model: fable then opus).
 - #145: which sites `fitted$psi` holds, where a site with no visit was left out; `states$site$site` already gives each one's row of `y`, so the smallest remedy is help text in `pk_fit_occupancy()` and `pk_fit_multiscale()` that says `fitted` follows that order. That costs no logged run, but it moves lines that the two alignment files cite, so those citations are updated and the alignment check is run. Its gate is whether that is enough: the rows beside `fitted`, a warning that names them, or a value for every site passed in (`NA` where left out) is a code change, and costs the logged run of each model changed (multi-scale already returns the rows, in `fit$data$rows`); if one is chosen, plan it beside #81, #107, #139 and #38 where those are also a yes. #83 edits rows of the same two alignment files. It waits on nothing (model: sonnet).
 
 ## Closed and transferred
@@ -585,3 +661,7 @@ Closed since the report of 2026-12-18, by move 15's pull request https://github.
 Closed since the report of 2026-12-22, by its own pull request https://github.com/NewGraphEnvironment/peek/pull/150: #148 (an argument of `pk_records_wi()` that leaves out the detections only Wildlife Insights' model identified).
 
 Closed since the report of 2026-12-24, by its own pull request https://github.com/NewGraphEnvironment/peek/pull/128: #121 (the cameras' offset from UTC in `pk_records_wi()`, and `pk_history_times()` stopping without it).
+
+Closed since the report of 2026-12-24, by pull requests merged since: #15 (flick in the dependency survey) by https://github.com/NewGraphEnvironment/peek/pull/136; #122, #123 and #125 (a history's calendar), their umbrella #130, and #159 (the electrofishing reader's tests and help behind the rule it reads, filed and closed between passes) by https://github.com/NewGraphEnvironment/peek/pull/157; #126 and #153 (what the Wildlife Insights reader drops and corrects) and their umbrella #155 by https://github.com/NewGraphEnvironment/peek/pull/158.
+
+Closed since the report of 2026-12-26, by move 14's pull request https://github.com/NewGraphEnvironment/peek/pull/163: #59 (the species by units matrix) and its umbrella #131.
