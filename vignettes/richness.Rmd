@@ -13,8 +13,8 @@ vignette: >
 
 ```{r setup, include = FALSE}
 # The simulation results are bundled by data-raw/recovery_run.R (2,000 simulated surveys per
-# kind of survey) and data-raw/richness_range.R; the worked example below is simulated and
-# fitted when this article is built.
+# kind of survey), data-raw/richness_range.R and data-raw/richness_units.R; the worked example
+# below is simulated and fitted when this article is built.
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6, fig.align = "center", dpi = 150)
 options(digits = 3, width = 80)
 library(peek)
@@ -30,6 +30,7 @@ if (!is.null(knitr::current_input())) {
 bundle <- function(name) readRDS(system.file("vignette-data", name, package = "peek"))
 b <- bundle("recovery_richness.rds")
 rg <- bundle("range_richness.rds")
+un <- bundle("units_richness.rds")
 s <- b$summary
 stopifnot(
   nrow(s) > 0, all(s$model == "richness"), all(s$reps == b$built$reps), all(s$errors == 0),
@@ -92,6 +93,17 @@ rich$at_sites <- vapply(rich$design, function(d) expects(d)$at_sites, numeric(1)
 std <- rich[rich$kind == "standard", ]
 hard <- rich[rich$kind == "hard", ]
 units_of <- function(design) f[[design]]$sites * f[[design]]$visits
+# the kinds of survey that visit sites again, each survey fitted with a visit and with a site as
+# the unit
+stopifnot(
+  identical(un$facts$designs, f[vapply(f, function(x) x$visits > 1, TRUE)]), un$built$reps == b$built$reps,
+  identical(un$built$inext, b$built$inext), identical(rg$built$inext, b$built$inext)
+)
+fitted_by <- function(unit, design) {
+  out <- un$cells[un$cells$design == design & un$cells$form == unit, ]
+  stopifnot(nrow(out) == 1)
+  out
+}
 # how far an average estimate is from the truth, as a share of the truth
 off <- function(r) abs(r$bias) / r$truth
 floor_units <- rule[["units_low"]]
@@ -134,6 +146,7 @@ rare_400 <- row("many_rare_400")
 second <- row("second_survey")
 visits <- row("repeat_visits")
 visits_few <- row("repeat_few")
+pooled_few <- fitted_by("site", "repeat_few")
 alike <- row("even")
 stopifnot(
   # inside the conditions: within the bar, a little above the truth, and the coverage estimate close
@@ -156,6 +169,8 @@ stopifnot(
   f$repeat_visits$visits == 10, f$repeat_visits$sites == 60, off(visits) < bar_count,
   f$repeat_few$visits == 10, f$repeat_few$sites == 15, visits_few$bias < -4,
   visits_few$mean > visits_few$at_sites, visits_few$mean < visits_few$truth,
+  # with a site as the unit the 15 sites' average is much closer, and the estimates vary more
+  abs(pooled_few$bias) < abs(visits_few$bias) - 3, pooled_few$sd > fitted_by("visit", "repeat_few")$sd,
   # the same 150 units at sites of their own come close
   units_of("repeat_few") == units_of("one_fifty"), one_fifty$mean - visits_few$mean > 3,
   f$one_fifty$visits == 1, f$one_fifty$spread == f$repeat_few$spread,
@@ -180,7 +195,9 @@ simulated, `r reps` of each kind, and every one was fitted. The answer depends o
   species are very rare they average `r sp(rare$mean)` at `r units_of("many_rare")` units and
   `r sp(rare_400$mean)` at `r units_of("many_rare_400")`, where the truth is `r rare$truth`:
   too few, then too many. Where the same `r f$repeat_few$sites` sites are visited
-  `r f$repeat_few$visits` times each, they average `r sp(visits_few$mean)`.
+  `r f$repeat_few$visits` times each, they average `r sp(visits_few$mean)` with each visit
+  counted as a unit. With each site's visits taken together as one unit they average
+  `r sp(pooled_few$mean)`: an average closer to the truth, from estimates that vary more.
 - **The checks flag little of this.** A survey of `r units_of("few_units")` units fails a
   check in `r pct(flag("few_units"))` of cases. A survey that found half the species of a
   community of rare ones is never flagged as incomplete. A fit can pass every check and still
@@ -235,10 +252,12 @@ ggplot(fig_marks, aes(x = value, y = y, colour = range)) +
 
 Six words carry the rest of this article.
 
-- **A unit** is one piece of a survey that either detected a species or did not, over however
-  long it ran: one camera station across its whole deployment, one net set, one water sample.
-  The estimate takes units to be independent, each sampling the community afresh, so one
-  station's 30 days are one unit, not 30. Its statistical name is a **sampling unit**.
+- **A unit** is one piece of a survey that either detected a species or did not. In the data
+  `pk_history_matrix()` makes from a survey's records it is one site for as long as it was
+  surveyed, all its visits together: one camera station across its deployments, one pond across
+  its water samples. The estimate takes units to be independent, each sampling the community
+  afresh. Repeat visits to one site are not, so one station's 30 days are one unit, not 30. Its
+  statistical name is a **sampling unit**.
 - **A detection** is one species found by one unit. However many times a unit recorded a
   species, it counts once. Data of this kind are called **incidence** data.
 - **The community** is every species with some chance of being detected by a unit like these:
@@ -319,7 +338,8 @@ stopifnot(common == 6, sum(shares == rarest) == 6, abs(rarest - 0.002) < 1e-12, 
 ```
 
 The data are a table with a row for each species and a column for each unit: 1 where the unit
-detected the species and 0 where it did not. `pk_sim_richness()` draws one for a survey where
+detected the species and 0 where it did not. `pk_history_matrix()` makes it from a survey's
+detection records, with a column for each site. `pk_sim_richness()` draws one for a survey where
 the truth is known. Here the community has `r n_species` species. `shares` holds the share of
 units each is detected in: `r number_words[common]` species in a fifth of the units or more,
 up to `r pct(max(shares))`, and `r number_words[sum(shares == rarest)]` in `r pct(rarest, 1)`,
@@ -808,20 +828,86 @@ count that is often 1.
 estimate averages `r sp(second$mean)`, and `r pct(flag("second_survey"), 1)` of fits fail a
 check.
 
-**The same sites visited again.** These two surveys count each visit as a unit of its own, as
-`pk_sim_richness()` does, where the estimate takes units to be independent, which visits to one
-site are not. With `r f$repeat_visits$sites` sites visited
-`r f$repeat_visits$visits` times each, the estimate is as close as with
-`r say(units_of("repeat_visits"))` sites visited once: nearly every species is at one or more
-of `r f$repeat_visits$sites` sites. With `r f$repeat_few$sites` sites it is not.
+**The same sites visited again.** The two kinds of survey in the table that visit sites again
+count each visit as a unit of its own, as `pk_sim_richness()` does. The estimate takes units to
+be independent, and visits to one site are not: "What does it estimate?" says why. With
+`r f$repeat_visits$sites` sites visited `r f$repeat_visits$visits` times each, the estimate is
+as close as with `r say(units_of("repeat_visits"))` sites visited once: nearly every species is
+at one or more of `r f$repeat_visits$sites` sites. With `r f$repeat_few$sites` sites it is not.
 `r sp(visits_few$at_sites)` of the `r visits_few$truth` species are expected at one or more of
 them, and the estimates average `r sp(visits_few$mean)`: above the species at the sites, and
 well below the community. The same number of units at sites of their own,
-`r units_of("one_fifty")` sites each visited once, give estimates averaging `r sp(one_fifty$mean)`. Visiting again
-finds the species that are there and tells nothing of the species that are somewhere else. The
-coverage estimate runs
-`r sprintf("%.1f", 100 * row("repeat_few", cov)$bias)` percentage points high here, its
-largest miss in the table.
+`r units_of("one_fifty")` sites each visited once, give estimates averaging
+`r sp(one_fifty$mean)`. Visiting again finds more of the
+species that are there, and never one that is somewhere else. The coverage estimate runs
+`r sprintf("%.1f", 100 * row("repeat_few", cov)$bias)` percentage points high here, its largest
+miss in the table.
+
+```{r units-guards, include = FALSE}
+ways <- un$cells
+by_visit <- ways[ways$form == "visit", ]
+by_site <- ways[ways$form == "site", ]
+of_few <- by_site$design == "repeat_few"
+stopifnot(
+  identical(by_visit$design, c("repeat_visits", "repeat_few")), identical(by_site$design, by_visit$design),
+  all(ways$species == visits_few$truth), all(by_visit$observed == by_site$observed),
+  # with 15 sites the pooled average is much closer; with 60 both are above, the pooled one further
+  abs(by_site$bias[of_few]) < abs(by_visit$bias[of_few]) - 3, by_visit$bias[!of_few] > 0,
+  by_site$bias[!of_few] > by_visit$bias[!of_few], abs(by_site$bias[!of_few]) < 0.1 * by_site$species[!of_few],
+  # its interval holds the truth more often, and is wider; the estimates vary more, and their root mean
+  # square error is larger though the pooled one is the closer in most surveys of 15 sites
+  all(by_site$cover > by_visit$cover), all(by_site$width > by_visit$width), all(by_site$sd > by_visit$sd),
+  all(by_site$rmse > by_visit$rmse), by_site$closer[of_few] > 0.55,
+  by_site$rmse[of_few] > 1.1 * by_visit$rmse[of_few],
+  # more fits are flagged with 15 sites, most of those for sample coverage, and no more with 60
+  by_site$flagged[of_few] > by_visit$flagged[of_few] + 0.05,
+  by_site$flag_coverage[of_few] > by_site$flagged[of_few] / 2, by_visit$flag_coverage[of_few] == 0,
+  by_site$flagged[!of_few] <= by_visit$flagged[!of_few],
+  # the same number of sites visited once each, where a visit and a site are the same unit
+  all(ways$visits == 10), f$few_units$sites == f$repeat_few$sites, f$few_units$visits == 1,
+  f$few_units$spread == f$repeat_few$spread, few$mean < 0.6 * few$truth
+)
+```
+
+Taking each site's visits together makes each site one unit, as `pk_history_matrix()` does. The
+table below sets the two side by side on the same surveys.
+
+```{r table-units, echo = FALSE}
+knitr::kable(
+  data.frame(
+    survey = labels[ways$design], unit = c(visit = "a visit", site = "a site")[ways$form],
+    units = vapply(ways$units, say, ""), estimate = sp(ways$mean), miss = sp(ways$rmse),
+    interval = pct(ways$cover, 1), width = sp(ways$width), flagged = pct(ways$flagged, 1),
+    check.names = FALSE, row.names = NULL
+  ),
+  col.names = c(
+    "Kind of survey", "A unit is", "Units", "Average estimate", "Root mean square error",
+    "Interval holds the truth", "Width of the interval", "Fits with a failed check"
+  ),
+  align = "llrrrrrr",
+  caption = paste0(
+    "The two kinds of survey that visit sites again, over ", reps, " simulated surveys each, with every survey ",
+    "fitted both ways. The truth is ", ways$species[1], " species. The root mean square error sums up how far ",
+    "the estimates land from the truth, in species, and counts large misses most. The width is the median, in ",
+    "species. These surveys were drawn apart from those in the table above, so an average can differ a little ",
+    "from the one there."
+  )
+)
+```
+
+With `r f$repeat_few$sites` sites the average is much closer to the truth once the visits are
+taken together, and the interval holds the truth more often. With `r f$repeat_visits$sites`
+sites the average is a little above the truth either way, and further above it with the visits
+taken together. In both kinds of survey the estimates vary more from survey to survey with a
+site as the unit, their root mean square error is larger and the intervals are wider. With
+`r f$repeat_few$sites` sites the estimate with a site as the unit is still the closer of the
+two in `r pct(by_site$closer[of_few])` of surveys: the larger error comes from the large
+misses. With `r f$repeat_few$sites` sites more fits fail a check, most of them because the
+estimated sample coverage is under `r pct(floor_cover)`.
+
+Both kinds of survey make `r ways$visits[1]` visits to each site, and it is those visits that
+bring the average close. With `r f$few_units$sites` sites visited once each, a visit and a site
+are the same unit, and the estimates average `r sp(few$mean)`.
 
 **Every species detected alike.** With `r f$even$sites` units and every species detected in
 `r pct(spreads$even[1])` of them, the estimate is close and `r pct(flag("even", "coverage"))` of fits fail the
@@ -832,17 +918,18 @@ estimate holds.
 ### What was not tried?
 
 Five things. No survey here has units of different sizes, such as cameras left out for
-different lengths of time. None has species mistaken for one another. None has a community
-that changes while the survey runs. And every community has 30 or 62 species: nothing here
-says how the estimate does for a community of five, or of five hundred. Nor does any survey pool
-each site's visits into one unit, which would make the units independent: the two that visit
-sites again count each visit as a unit.
+different lengths of time or sites visited an unequal number of times. None has species
+mistaken for one another. None has a community that changes while the survey runs. None visits
+each site a number of times other than once or 10. And every community has 30 or 62 species:
+nothing here says how the estimate does for a community of five, or of five hundred.
 
 ## Data and software
 
 ```{r data-guards, include = FALSE}
 real_spread <- vapply(f, function(x) x$spread %in% c("camera", "camera_62"), logical(1))
+stopifnot(all(vapply(f, function(x) x$visits, 1) %in% c(1, 10)))
 stopifnot(sum(real_spread) == 10, length(real_spread) == 13, identical(spreads$many_rare[1:10], camera[1:10]))
+built_on <- sort(unique(substr(c(b$built$date, rg$built$date, un$built$date), 1, 10)))
 ```
 
 - **Data.** Every survey in this article is simulated by `pk_sim_richness()`. In
@@ -850,7 +937,7 @@ stopifnot(sum(real_spread) == 10, length(real_spread) == 13, identical(spreads$m
   survey the shares of units each species is detected in are those of two published
   camera-trap surveys; the other `r number_words[sum(!real_spread)]` are built from the first
   of them or set by hand, as "Where does it break?" says. The simulation results were built on
-  `r substr(b$built$date, 1, 10)`.
+  `r knitr::combine_words(built_on)`.
 - **Software.** The R package `peek` [@peek], which computes both estimates with `iNEXT`
   `r b$built$inext` [@iNEXT; @hsieh_etal2016iNEXTpackage] and, for the figures,
   [`ggplot2`](https://ggplot2.tidyverse.org) [@ggplot2]. The package's tests work the estimate

@@ -652,6 +652,86 @@ test_that("the range bundle's choice is of its own rows, and the package's rule 
   expect_false(below$inside[which.max(below$size)])
 })
 
+# What repeat visits to a site give with a visit as the unit and with a site as the unit is
+# bundled by data-raw/richness_units.R (peek#59). Held as the range bundle is: to the code by the
+# digest, from a source tree; and, anywhere, to the designs' own facts, to itself, to the recovery
+# run's bundle, and to what the article says of it.
+test_that("the units bundle was built from the richness estimate and its script as they are now", {
+  root <- testthat::test_path("..", "..")
+  skip_if_not(file.exists(file.path(root, "R", "recovery.R")), "not run from a source tree")
+  path <- file.path(root, "inst", "vignette-data", "units_richness.rds")
+  expect_true(file.exists(path))
+  bundle <- readRDS(path)
+  skip_if_not(identical(bundle$built$r, R.version.string), "the bundle was built under another R")
+  script <- file.path(root, "data-raw", "richness_units.R")
+  expect_identical(peek:::recovery_code_digest("richness", root, script = script), bundle$digest)
+})
+
+test_that("the units bundle is of the two designs that visit sites again, and says what the article says", {
+  path <- system.file("vignette-data", "units_richness.rds", package = "peek")
+  skip_if(!nzchar(path), "no bundle installed")
+  bundle <- readRDS(path)
+  expect_match(bundle$built$commit, "^[0-9a-f]{40}$")
+  expect_match(bundle$built$date, "^[0-9]{4}-[0-9]{2}-[0-9]{2}T")
+  expect_named(bundle$built$machine, names(peek:::recovery_machine()))
+  expect_match(bundle$built$inext, "^[0-9]+[.][0-9]+")
+  # every design of the recovery run that visits a site more than once, with its facts
+  again <- Filter(function(f) f$visits > 1, lapply(peek:::recovery_designs_richness(), function(d) d$facts))
+  expect_identical(bundle$facts$designs, again)
+  reps <- bundle$facts$reps
+  expect_identical(c(bundle$built$reps, bundle$built$seed), c(reps, bundle$facts$seed))
+  expect_gte(reps, 2000)
+  k <- bundle$cells
+  expect_false(anyNA(k))
+  expect_identical(k$design, rep(names(again), each = 2))
+  expect_identical(k$form, rep(c("visit", "site"), length(again)))
+  each <- function(what) vapply(k$design, function(d) again[[d]][[what]], numeric(1), USE.NAMES = FALSE)
+  expect_identical(k$sites, each("sites"))
+  expect_identical(k$visits, each("visits"))
+  expect_identical(k$units, ifelse(k$form == "visit", k$sites * k$visits, k$sites))
+  spread <- vapply(k$design, function(d) again[[d]]$spread, "", USE.NAMES = FALSE)
+  expect_identical(k$species, unname(lengths(peek:::recovery_spread_richness)[spread]))
+  # the derived columns are of the numbers beside them
+  expect_equal(k$bias, k$mean - k$species)
+  expect_equal(k$mcse, k$sd / sqrt(reps))
+  expect_equal(k$rmse^2, k$bias^2 + k$sd^2 * (reps - 1) / reps)
+  expect_equal(k$cover_mcse, sqrt(k$cover * (1 - k$cover) / reps))
+  expect_equal(k$gap, k$coverage_mean - k$coverage_own)
+  visit <- k[k$form == "visit", ]
+  site <- k[k$form == "site", ]
+  expect_true(all(visit$closer + site$closer <= 1))
+  # one survey observes the same species however its units are drawn up, and as many as expected
+  expect_identical(visit$observed, site$observed)
+  expected <- mapply(function(f) {
+    peek:::richness_expected(peek:::recovery_spread_richness[[f$spread]], f$sites, f$visits)$observed
+  }, again)
+  expect_lt(max(abs(visit$observed - expected)), 0.2)
+  # the recovery run counted each visit as a unit, on other surveys of the same designs
+  s <- readRDS(system.file("vignette-data", "recovery_richness.rds", package = "peek"))$summary
+  s <- s[s$parameter == "richness", ]
+  s <- s[match(visit$design, s$design), ]
+  expect_lt(max(abs(visit$mean - s$mean) / sqrt(visit$mcse^2 + s$mcse^2)), 4)
+
+  # What the article says, each well inside what was measured. With few sites the pooled average
+  # is much the closer, and its interval holds the truth more often
+  few <- function(x) x[x$design == "repeat_few", ]
+  many <- function(x) x[x$design == "repeat_visits", ]
+  gain <- abs(few(visit)$bias) - abs(few(site)$bias)
+  expect_gt(gain, 4 * sqrt(few(visit)$mcse^2 + few(site)$mcse^2))
+  expect_gt(gain, 3)
+  expect_gt(few(site)$cover, few(visit)$cover + 0.05)
+  expect_gt(many(site)$cover, many(visit)$cover)
+  # with many it is a little further above the truth: which side of the bar is not asserted
+  expect_gt(many(site)$bias, many(visit)$bias)
+  expect_gt(many(visit)$bias, 0)
+  expect_lt(many(site)$bias, 3)
+  # pooled estimates vary more, with a larger root mean square error and wider intervals
+  expect_true(all(site$sd > visit$sd & site$rmse > visit$rmse & site$width > visit$width))
+  # more pooled fits are flagged with few sites, and no more with many
+  expect_gt(few(site)$flagged, few(visit)$flagged + 0.05)
+  expect_lte(many(site)$flagged, many(visit)$flagged)
+})
+
 # The interval a fit of the overlap reports was chosen by data-raw/overlap_interval.R (peek#13).
 # Held as the smoothing bundle is: to the code by the digest, from a source tree; and, anywhere,
 # to itself and to the package, whose interval is the bundle's choice.

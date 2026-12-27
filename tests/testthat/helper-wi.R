@@ -103,9 +103,10 @@ wi_fixes <- function(...) {
   )
 }
 
-# The records alone, without the checks and deployments a read carries as attributes.
+# The records alone, without the checks, deployments and dropped rows a read carries as attributes.
 wi_plain <- function(x) {
   attr(x, "checks") <- NULL
   attr(x, "deployments") <- NULL
+  attr(x, "dropped") <- NULL
   x
 }

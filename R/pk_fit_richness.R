@@ -108,8 +108,8 @@
 #' extrapolation of species diversity (Hill numbers). *Methods in Ecology and Evolution* 7,
 #' 1451-1456. \doi{10.1111/2041-210X.12613}
 #'
-#' @seealso [pk_sim_richness()] to draw a survey from a community of known size; [pk_fit] for
-#'   the object returned.
+#' @seealso [pk_history_matrix()] to make `y` from detection records; [pk_sim_richness()] to draw a
+#'   survey from a community of known size; [pk_fit] for the object returned.
 #' @export
 #' @examplesIf requireNamespace("iNEXT", quietly = TRUE) && utils::packageVersion("iNEXT") >= "3.0.0"
 #' set.seed(1)

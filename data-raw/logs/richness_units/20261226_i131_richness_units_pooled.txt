@@ -1,0 +1,43 @@
+richness_units
+started 2026-12-26T15:41:50Z 
+commit 332575cdff75a57279938ad2b613dbe2a9bc19e0 
+code digest 10c8b483f8a4413b9fddc5d36b04e358 
+reps 2000 seed 20261226 
+R version 4.5.2 (2025-10-31) 
+iNEXT 3.0.2 
+platform aarch64-apple-darwin20 
+os macOS Tahoe 26.6.2 
+cpu Apple M4 Max 
+blas /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+lapack /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib 3.12.1 
+repeat_visits: 21 s
+repeat_few: 16 s
+
+each design with a visit as the unit and with a site: richness over the surveys
+        design  form units species observed    mean    bias   mcse      sd    rmse closer
+ repeat_visits visit   600      30  26.8720 30.2488  0.2488 0.1058  4.7333  4.7386 0.4980
+ repeat_visits  site    60      30  26.8720 31.3571  1.3571 0.1338  5.9855  6.1359 0.4955
+    repeat_few visit   150      30  19.0315 24.1259 -5.8741 0.1509  6.7476  8.9449 0.3930
+    repeat_few  site    15      30  19.0315 29.0617 -0.9383 0.2536 11.3417 11.3776 0.6060
+
+its interval, and the share of fits a check failed on
+        design  form  cover cover_mcse  width no_interval flagged flag_coverage flag_seen_twice
+ repeat_visits visit 0.9215     0.0060 14.340           0  0.0360         0.000          0.0360
+ repeat_visits  site 0.9560     0.0046 18.591           0  0.0135         0.000          0.0135
+    repeat_few visit 0.7750     0.0093 21.994           0  0.0630         0.000          0.0630
+    repeat_few  site 0.9050     0.0066 37.635           0  0.1835         0.151          0.0480
+
+the coverage estimate against each survey's own coverage
+        design  form coverage_mean coverage_own     gap gap_mcse
+ repeat_visits visit        0.9976       0.9961  0.0016    1e-04
+ repeat_visits  site        0.9863       0.9866 -0.0004    2e-04
+    repeat_few visit        0.9889       0.9761  0.0128    3e-04
+    repeat_few  site        0.9275       0.9277 -0.0001    9e-04
+
+a visit as the unit, here and in the recovery run's bundle
+        design   mean logged apart_in_errors
+ repeat_visits 30.249 30.320           -0.46
+    repeat_few 24.126 24.202           -0.37
+
+wrote inst/vignette-data/units_richness.rds 
+finished 2026-12-26T15:42:26Z 

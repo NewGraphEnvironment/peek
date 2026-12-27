@@ -106,6 +106,30 @@ records_from_catches <- function(y, taxon = "coho") {
   x
 }
 
+# A many-species survey from `pk_sim_richness()` written out as detection records: species
+# "sp01", "sp02", ... over sites "site01", ... each visited `n_visit` times, visit "1", "2", ...
+# a day apart, so "10" sorts before "2" as text. A detection is a row with `detected` 1. A species
+# no unit detected is a row with `detected` 0 on each site's first visit, so the table names it. A
+# unit with neither has a no-taxon row. Rows come back shuffled.
+records_from_richness <- function(y, n_visit = 1) {
+  species <- sprintf("sp%02d", seq_len(nrow(y)))
+  never <- species[rowSums(y) == 0]
+  out <- lapply(seq_len(ncol(y)), function(k) {
+    j <- (k - 1) %% n_visit + 1
+    seen <- species[y[, k] == 1]
+    zero <- if (j == 1) never
+    taxon <- c(seen, zero)
+    start <- utc("2024-06-03 00:00:00") + (j - 1) * 86400
+    rec(site = sprintf("site%02d", (k - 1) %/% n_visit + 1), visit = as.character(j), start = start,
+        end = start + 86400, effort = 1, taxon = if (length(taxon)) taxon else NA_character_,
+        detected = if (length(taxon)) rep(c(1L, 0L), c(length(seen), length(zero))) else 0L)
+  })
+  x <- do.call(rbind, out)
+  x <- x[sample.int(nrow(x)), ]
+  rownames(x) <- NULL
+  x
+}
+
 # A string with its encoding marked unknown, as read.csv() returns text beyond ASCII.
 unmarked <- function(s) {
   Encoding(s) <- "unknown"

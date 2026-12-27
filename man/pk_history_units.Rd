@@ -88,5 +88,5 @@ rounds <- pk_history_units(x, by = "round")
 unique(rounds$site)
 }
 \seealso{
-\code{\link[=pk_history_build]{pk_history_build()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}, \code{\link[=pk_records_wi]{pk_records_wi()}}
+\code{\link[=pk_history_build]{pk_history_build()}}, \code{\link[=pk_history_matrix]{pk_history_matrix()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}, \code{\link[=pk_records_wi]{pk_records_wi()}}
 }

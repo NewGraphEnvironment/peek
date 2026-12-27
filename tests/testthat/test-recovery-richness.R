@@ -113,7 +113,7 @@ test_that("with 15 units the estimate finds half the community, and half the sur
   expect_lt(rich$coverage_rest, 0.45)
 })
 
-test_that("repeat visits cost nothing with many sites, and a fifth of the community with few", {
+test_that("repeat visits cost the average nothing with many sites, and a fifth of the community with few", {
   skip_on_cran()
   # 60 sites, 10 visits each: 29.5 of the 30 species are at one or more sites. Measured: 0.20
   # above the truth with an error of 0.14, the interval 0.928

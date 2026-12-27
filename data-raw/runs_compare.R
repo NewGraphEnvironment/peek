@@ -9,7 +9,8 @@
 #
 # For each bundle: identical but for `built` and `digest`, or the parts that differ. For a part
 # that is a table, its rows are matched on a key: `design` (or `scenario`) where the table has
-# it, and the kinds of the two multi-scale measurements on what defines a kind (`keys` below).
+# it, and for the two multi-scale measurements and richness's two forms of a unit on what defines
+# a row (`keys` below).
 # A key column the older bundle lacks is taken from that bundle's `facts` where it holds one
 # value. For each table: the keys new and gone, and for the keys in common whether every
 # number is identical, and each numeric column that moved with its largest change, and which
@@ -30,7 +31,8 @@ if (length(chosen)) {
 }
 keys <- list(
   samples_multiscale = list(kinds = c("sites", "samples", "several", "theta", "psi", "p")),
-  shared_multiscale = list(kinds = c("samples", "theta", "correlation", "carry"))
+  shared_multiscale = list(kinds = c("samples", "theta", "correlation", "carry")),
+  units_richness = list(cells = c("design", "form"))
 )
 
 read_there <- function(bundle) {

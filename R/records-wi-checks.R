@@ -54,6 +54,8 @@ wi_checks <- function(b, rec) {
       paste(sum(nameless), "of", nrow(dep), "; of them fuzzed:", sum(nameless & dep$fuzzed %in% TRUE)), "info",
       sum(nameless))
   add("read_fixes", "read", "fixes that changed or dropped a deployment", b$fixes$changed, "info", b$fixes$changed)
+  add("read_fixes_timestamp", "read", "pictures whose time a fix moved, their camera's clock having been wrong",
+      paste(wi_f0(b$fixes$moved), "pictures, in", b$fixes$moved_in, "deployments"), "info", b$fixes$moved)
   add("read_fixes_accept", "read", "fixes that accept another tool's check, changing nothing here",
       b$fixes$accept, "info", b$fixes$accept)
 

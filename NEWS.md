@@ -1,3 +1,28 @@
+# peek 0.9.0
+
+* New `pk_history_matrix()`: the species by units matrix `pk_fit_richness()` takes, from a table of
+  detection records. A unit is a site with all its visits read together; make another unit, such as
+  a site in one season, with `pk_history_units()` first. A table in which a site cannot say whether
+  a taxon was detected is refused, or those sites are left out with `drop_unknown = TRUE`
+  ([#59](https://github.com/NewGraphEnvironment/peek/issues/59)).
+* The article on richness measures what that choice of a unit does where the same sites are visited
+  again. With 15 sites visited 10 times each, the average of the estimates is much closer to the truth
+  than with each visit as a unit, though the estimates vary more from survey to
+  survey ([#59](https://github.com/NewGraphEnvironment/peek/issues/59)).
+
+# peek 0.8.0
+
+* `pk_records_wi()` returns the pictures it dropped as `attr(x, "dropped")`, one row each: the
+  deployment, the picture, its time, taxon and count, the reason (`orphan`, `no_timestamp`,
+  `no_name`, `outside` or `model_only`), and for one outside its deployment, whether it was before
+  the start or after the end and by how many days
+  ([#126](https://github.com/NewGraphEnvironment/peek/issues/126)).
+* `pk_records_wi()` takes a fix for a camera whose clock reset: `field` `timestamp`, with the time
+  the camera wrote on one picture as `from` and its true time as `to`, moves the deployment's
+  pictures by the difference. Two optional columns, `window_from` and `window_to`, limit it to a part
+  of them, and a check, `read_fixes_timestamp`, counts the pictures moved
+  ([#153](https://github.com/NewGraphEnvironment/peek/issues/153)).
+
 # peek 0.7.0
 
 * `pk_history_build()` with `visit` a number of days, `pk_effort_tally()` by day or week and

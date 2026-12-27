@@ -61,6 +61,25 @@
 #' that names no taxon and no label, and one timed before its deployment's start or after its
 #' end. Set-up shots taken before a camera's recorded start are most of the last.
 #'
+#' `attr(x, "dropped")` lists them, one row per row of `images.csv`, before the rows of one second
+#' become one, with no rows where nothing was dropped: `deployment_id`, `image_id`, `filename`,
+#' `time`, `taxon` (as the table's), `count` (the row's own `number_of_objects`), `utc_offset`, and
+#'
+#' - `reason`, the name of its check after `rec_`: `orphan` (its deployment is not in
+#'   `deployments.csv`; blank pictures too), `no_timestamp`, `no_name`, `outside`, or `model_only`
+#'   where `model_only = "drop"` (next section). A row with two reasons is under the first of these.
+#' - `side` and `gap_days`, for an `outside` row: `before` its deployment's start or `after` its
+#'   end, and how many days from it.
+#'
+#' `time` is moved to UTC as the table's is, but an `orphan`'s is as the camera wrote it, since its
+#' deployment's offset is not known. The rows follow the deployments, then time, with the orphans
+#' last. The pictures of a deployment a `drop` fix removes are not listed.
+#'
+#' To put a picture back, correct what dropped it with a fix (its deployment's dates, or a clock
+#' that reset: see "Fixes") and read the bundle again. A row added to the table by hand must meet
+#' [pk_records_check()], which refuses a time outside its unit's `start` and `end` and two rows of
+#' one taxon at one second.
+#'
 #' @section Identifications no person made:
 #' Wildlife Insights' model names what it sees in a picture, and a person may then confirm or
 #' change it. An image whose `identified_by` is `Computer vision` was named by the model alone.
@@ -109,23 +128,46 @@
 #' makes a place in one round a unit, by the event name joined to the records by `visit`. A
 #' fuzzed deployment's coordinates are not where it was.
 #'
-#' Both attributes are read from the result as it comes back: taking columns from the table,
-#' or running [pk_records_check()] on it, drops them.
+#' These two attributes and `dropped` (above) are read from the result as it comes back: taking
+#' columns from the table, or running [pk_records_check()] on it, drops them.
 #'
 #' @section Fixes:
 #' `fixes` corrects the bundle before it is read, one row per change, each with its reason:
 #' `deployment_id`, `field`, `from`, `to` and `reason`. `field` is `start_date`, `end_date`,
 #' `placename`, `longitude`, `latitude` or `feature_type`, and the deployment's value is set to
 #' `to`, once `from` is checked against the bundle's own text (a place name as trimmed), so a fix
-#' stops rather than land on a bundle that has changed under it; or `drop`, which removes the
+#' stops rather than land on a bundle that has changed under it; `timestamp`, which moves the
+#' times of its pictures (below); or `drop`, which removes the
 #' deployment and its images (a deployment uploaded twice), with `from` and `to` empty. An
-#' `accept` row is counted and changes nothing. Other columns are ignored, so pass only the
-#' bundle's own rows.
+#' `accept` row is counted and changes nothing. Other columns are ignored, but for the two named
+#' below, so pass only the bundle's own rows.
+#'
+#' A camera whose clock reset, as one can when its batteries are changed, writes times years from
+#' the true ones, and its pictures are dropped as outside its deployment. A `timestamp` fix puts
+#' them back: `from` is the time the camera wrote on one picture, `to` is that picture's true time,
+#' and every picture of the deployment moves by the difference. Both are written
+#' `YYYY-MM-DD HH:MM:SS`, on the camera's clock as `utc_offset` describes it, not in UTC. A `time`
+#' in `attr(x, "dropped")` is what the camera wrote where the read was given no `utc_offset` and no
+#' `timestamp` fix moved it; read with an offset, add `utc_offset` hours to it first.
+#'
+#' Where the clock reset part way through, two optional columns say which pictures move:
+#' `window_from` and `window_to`, the first and last times to move, as the camera wrote them, both
+#' included. An empty one is open, and both empty, or the columns left out, move the whole
+#' deployment. A deployment may have several windows, each with its own fix. Every window is
+#' matched on the times as written, before any is moved, so two resets to one date, whose
+#' pictures carry the same times, cannot be told apart and move together.
+#'
+#' The read stops where a `timestamp` fix names a time no picture in its window has, where two
+#' windows share a picture, where a window is given for another field, where the same deployment
+#' is dropped, and where any picture it moves, a blank one too, falls on a date outside the
+#' deployment's dates, as the other fixes leave them. A picture moved to a time on those dates but
+#' before the start or after the end is dropped as `outside`, as any other is. The check
+#' `read_fixes_timestamp` counts the pictures moved, and `read_fixes` the other changes.
 #'
 #' @param dir The directory of the bundle, as unzipped.
 #' @param survey The name of the dataset, written in `survey`. One string.
 #' @param fixes Corrections to the bundle: a data frame, the path to a CSV, or `NULL`, the
-#'   default, for none. See the section above.
+#'   default, for none. See "Fixes".
 #' @param model_only What to do with detections only Wildlife Insights' model identified:
 #'   `"keep"`, the default, or `"drop"`. See "Identifications no person made".
 #' @param utc_offset The hours the cameras' clocks were ahead of UTC, negative west: one number,
@@ -133,7 +175,7 @@
 #'   cameras' clocks and marks them `NA`. See "The cameras' clock".
 #'
 #' @return A detection-record table (see [pk_records_check()], which it passes), with a column
-#'   `utc_offset` after the table's own, and the attributes `checks` and `deployments`
+#'   `utc_offset` after the table's own, and the attributes `checks`, `deployments` and `dropped`
 #'   described above.
 #'
 #' @seealso [pk_records_check()], [pk_events_group()], [pk_history_build()]
@@ -146,6 +188,9 @@
 #' # what the bundle holds that is worth reading before a fit
 #' checks <- attr(x, "checks")
 #' checks[checks$verdict == "found", c("id", "value")]
+#'
+#' # the pictures the read dropped, and why
+#' attr(x, "dropped")[c("deployment_id", "time", "taxon", "reason", "side", "gap_days")]
 #'
 #' # only what a person identified, or may have
 #' reviewed <- pk_records_wi(dir, survey = "example", model_only = "drop")
@@ -176,6 +221,7 @@ pk_records_wi <- function(dir, survey, fixes = NULL, model_only = c("keep", "dro
   ids <- b$deployments$deployment_id
   b <- wi_fixes_apply(b, fixes)
   b$deployments <- wi_deployments_type(b$deployments)
+  b <- wi_shift_apply(b, fixes)
   dep <- b$deployments
   if (!nrow(dep)) wi_abort("The bundle has no deployments (after its fixes), so no survey unit to read.")
   dep$site <- ifelse(is.na(dep$placename), dep$deployment_id, dep$placename)
@@ -190,26 +236,38 @@ pk_records_wi <- function(dir, survey, fixes = NULL, model_only = c("keep", "dro
   b$deployments <- dep
 
   img <- b$images
+  # named before the first drop, so a dropped row says what it was; as text even with no
+  # images, where ifelse() returns a logical
+  img$taxon <- as.character(
+    ifelse(!is.na(img$genus) & !is.na(img$species), paste(img$genus, img$species), img$common_name)
+  )
+  img$row <- seq_len(nrow(img))
   rec <- list()
+  # the rows each step drops, by the reason: a row leaves at the first that applies
+  lost <- list()
   # an image of a deployment the bundle lacks has no unit, blank or not: each is counted
   orphan <- !img$deployment_id %in% dep$deployment_id
   rec$orphan <- sum(orphan)
+  lost$orphan <- img[orphan, , drop = FALSE]
   det <- img[!orphan & img$is_blank == 0L, , drop = FALSE]
   no_ts <- is.na(det$timestamp)
   rec$no_timestamp <- sum(no_ts)
+  lost$no_timestamp <- det[no_ts, , drop = FALSE]
   det <- det[!no_ts, , drop = FALSE]
-  det$taxon <- ifelse(!is.na(det$genus) & !is.na(det$species), paste(det$genus, det$species), det$common_name)
   no_name <- is.na(det$taxon)
   rec$no_name <- sum(no_name)
+  lost$no_name <- det[no_name, , drop = FALSE]
   det <- det[!no_name, , drop = FALSE]
   k <- match(det$deployment_id, dep$deployment_id)
   outside <- det$timestamp < dep$start[k] | det$timestamp > dep$end[k]
   rec$outside <- sum(outside)
+  lost$outside <- det[outside, , drop = FALSE]
   det <- det[!outside, , drop = FALSE]
   # last, so every count above is the same either way; before the merge, so a person's row of
   # the same second keeps its own count
   model <- model_only == "drop" & det$identified_by %in% wi_model_identifier
   rec$model_only <- sum(model)
+  lost$model_only <- det[model, , drop = FALSE]
   det <- det[!model, , drop = FALSE]
   merged <- wi_second_merge(det)
   rec$merged <- nrow(det) - nrow(merged)
@@ -251,7 +309,40 @@ pk_records_wi <- function(dir, survey, fixes = NULL, model_only = c("keep", "dro
     event_name = dep$event_name, start = shift(dep$start, dep$utc_offset), end = shift(dep$end, dep$utc_offset),
     utc_offset = dep$utc_offset, stringsAsFactors = FALSE
   )
+  dropped <- wi_dropped(lost, dep)
+  dropped$time <- shift(dropped$time, dropped$utc_offset)
+  attr(x, "dropped") <- dropped
   x
+}
+
+# The rows the read dropped (peek#126), one per row of the image table, from `lost`, the rows of
+# each step under its reason: what the checks count, taken before the rows of one second are
+# merged. An `outside` row says which end of its deployment it lies beyond and by how many days,
+# on the camera's clock, as `time` is here. In the deployments' order, then by time, then as the
+# bundle has them; the orphans, whose times are of no known clock, last and as the bundle has them.
+wi_dropped <- function(lost, dep) {
+  d <- do.call(rbind, unname(lost))
+  reason <- rep(names(lost), vapply(lost, nrow, 1L))
+  k <- match(d$deployment_id, dep$deployment_id)
+  side <- rep(NA_character_, nrow(d))
+  gap <- rep(NA_real_, nrow(d))
+  days <- function(from, to) as.numeric(difftime(to, from, units = "days"))
+  early <- reason == "outside" & d$timestamp < dep$start[k]
+  late <- reason == "outside" & !early
+  side[which(early)] <- "before"
+  side[which(late)] <- "after"
+  gap[which(early)] <- days(d$timestamp, dep$start[k])[which(early)]
+  gap[which(late)] <- days(dep$end[k], d$timestamp)[which(late)]
+  out <- data.frame(
+    deployment_id = d$deployment_id, image_id = d$image_id, filename = d$filename, time = d$timestamp,
+    taxon = d$taxon, count = d$number_of_objects, utc_offset = dep$utc_offset[k], reason = reason, side = side,
+    gap_days = gap, stringsAsFactors = FALSE
+  )
+  at <- as.numeric(d$timestamp)
+  at[is.na(k)] <- NA
+  out <- out[order(k, at, d$row, method = "radix", na.last = TRUE), , drop = FALSE]
+  rownames(out) <- NULL
+  out
 }
 
 # One row per deployment, taxon and second: `count` sums `number_of_objects` over the rows of

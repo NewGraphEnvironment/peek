@@ -57,7 +57,7 @@
 #'   with `cuts`, also `period` (a `Date`), and a row for each piece of a deployment a cut
 #'   divides. It passes [pk_records_check()].
 #'
-#' @seealso [pk_history_build()], [pk_effort_tally()], [pk_records_wi()]
+#' @seealso [pk_history_build()], [pk_history_matrix()], [pk_effort_tally()], [pk_records_wi()]
 #' @export
 #' @examples
 #' x <- pk_records_wi(system.file("extdata", "wi_example", package = "peek"), survey = "example")

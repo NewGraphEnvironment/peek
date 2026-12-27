@@ -135,6 +135,6 @@ extrapolation of species diversity (Hill numbers). \emph{Methods in Ecology and 
 1451-1456. \doi{10.1111/2041-210X.12613}
 }
 \seealso{
-\code{\link[=pk_sim_richness]{pk_sim_richness()}} to draw a survey from a community of known size; \link{pk_fit} for
-the object returned.
+\code{\link[=pk_history_matrix]{pk_history_matrix()}} to make \code{y} from detection records; \code{\link[=pk_sim_richness]{pk_sim_richness()}} to draw a
+survey from a community of known size; \link{pk_fit} for the object returned.
 }

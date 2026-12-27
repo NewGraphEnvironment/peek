@@ -136,4 +136,6 @@ records_readers <- c("R/pk_records_fdis.R", "R/pk_records_wi.R", "R/records-wi.R
 # readers they are listed here, outside `recovery_sources_none` in
 # R/recovery.R, so adding one moves no model's code digest and calls for no logged run.
 # `tests/testthat/test-recovery-bundle.R` reads this list too.
-records_steps <- c("R/pk_history_times.R", "R/pk_history_units.R", "R/pk_history_days.R")
+records_steps <- c(
+  "R/pk_history_times.R", "R/pk_history_units.R", "R/pk_history_days.R", "R/pk_history_matrix.R"
+)

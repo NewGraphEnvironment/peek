@@ -202,6 +202,7 @@ ef <- data.frame(
 pk_history_build(ef, taxon = "coho", visit = "replicate", count = TRUE)
 }
 \seealso{
+\code{\link[=pk_history_matrix]{pk_history_matrix()}} for several taxa at once, a site's visits read together,
 \code{\link[=pk_history_days]{pk_history_days()}}, \code{\link[=pk_history_units]{pk_history_units()}}, \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}}, \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}},
 \code{\link[=pk_records_check]{pk_records_check()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}
 }
