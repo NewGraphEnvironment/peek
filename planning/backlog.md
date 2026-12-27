@@ -243,7 +243,7 @@ moves, and #9 points here.
 | - [x] 14 | #131 | 18: the species by units matrix (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/163 | A | 13 | opus |
 | - [x] 15 | #140 | 19: Latin-1 names in the history steps (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/144 | A | 12 | sonnet |
 | - [x] 16 | #155 | 20: what the Wildlife Insights reader drops and corrects (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/158 | B | — | opus |
-| - [ ] 17 | #151 | 21: the slow recovery tests, side by side (1 issue) | open | C | — | sonnet |
+| - [x] 17 | #151 | 21: the slow recovery tests, side by side (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/160 | C | — | sonnet |
 | - [ ] 18 | #162 | 22: pictures filed under the wrong deployment (1 issue) | open: start here | B | — | opus |
 | - [ ] 19 | #161 | 23: several taxa read as one species (1 issue) | open | A | 14 | opus |
 
@@ -553,7 +553,7 @@ nothing of it: whichever merges second brings `main` in. Members: #126, #153.
 
 ### 21. The slow recovery tests, side by side
 
-- [ ] Carried by move 17, #151
+- [x] Carried by move 17, #151 (merged in https://github.com/NewGraphEnvironment/peek/pull/160)
 
 **Touches:** `tests/testthat/test-recovery-overlap.R`, `tests/testthat/test-recovery-multiscale.R`, `tests/testthat/test-recovery-occupancy.R`, a new `tests/testthat/test-recovery-overlap-hard.R`, a new `tests/testthat/test-recovery-multiscale-hard.R`, a new `tests/testthat/test-recovery-occupancy-hard.R`, `tests/testthat.R`, `DESCRIPTION`, `.github/workflows/R-CMD-check.yaml`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `data-raw/bayesian_alignment_check.R`, `data-raw/logs/bayesian_alignment/`, `research/bayesian_alignment.md`, `research/bayesian_alignment_multiscale.md`, `research/recovery.md`, `CLAUDE.md`
 
