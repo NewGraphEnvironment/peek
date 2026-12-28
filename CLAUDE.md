@@ -64,7 +64,8 @@ first user is the private learning repo it was split from.
   or `name#N`, no name on the conventions repo's bare list of private repos, no host, home path
   or client, and nothing that names the course it learned from. A private repo is described in
   words: the organisation's conventions repo and its governance repo by their role, never by
-  name (owner, 2026-11-29); the names the conventions repo leaves to a reader because they are
+  name (owner, 2026-11-29), except that the conventions repo's bare name may stand in `planning/`
+  (owner, 2026-12-28); the names the conventions repo leaves to a reader because they are
   ordinary words (chef, flick and the like) may stand. Before `/planning-archive`, run
   `python3 data-raw/public_scan.py --only tree` (its header says how) and reword what it finds.
   It takes the terms from the first-user repo's issue 51 (the body's, and each later comment's
