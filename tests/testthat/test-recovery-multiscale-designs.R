@@ -4,7 +4,8 @@
 # two rules written at peek#92's gate before their runs: the form, which says whether half the
 # sites with three samples is enough (peek#88), and the range of occupancy (peek#86). These are
 # the rules' own tests, on tables made by hand, kept apart from the live runs of
-# tests/testthat/test-recovery-multiscale.R so that a change to a rule is shown red in seconds.
+# tests/testthat/test-recovery-multiscale.R and test-recovery-multiscale-hard.R so that a change
+# to a rule is shown red in seconds.
 # data-raw/multiscale_samples.R measures the three tables and
 # tests/testthat/test-recovery-bundle.R holds the package's rule to what the rules gave there.
 facts <- peek:::recovery_floor_multiscale

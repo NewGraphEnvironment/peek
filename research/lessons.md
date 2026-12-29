@@ -134,6 +134,25 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   the whole table stops on it. Two rows were found that way in seconds, the two the plan review
   had predicted; run by id every row on each file the branch touched, not only its new ones. (#79, 2026-12-15)
 
+- **A runner's R profile sets `options(Ncpus = 1)`, and testthat reads it before
+  `TESTTHAT_CPUS`.** `r-lib/actions/setup-r` writes it, so a measure of parallel arms in a plain
+  `Rscript` would have run one test process in each; `R CMD check` runs tests with `--vanilla`
+  and is not touched. `data-raw/check_time.R` clears the option and stops where the processes
+  started are not the number asked. (#151, 2026-12-25)
+- **A test file split in two is proved by its parsed code, its results and its mutation rows,
+  each by script.** `data-raw/check_time-split.R` holds the two new files and the helper to the
+  old file's top-level expressions (comments aside), and each mutation row's `tests` pattern to
+  the tests it picked before: two anchored patterns (`recovery-overlap$`) would have missed the
+  `-hard` files. Seconds by test can only be read from a serial run. (#151, 2026-12-25)
+- **On Linux, hold `OMP_NUM_THREADS` to 1 before running test files side by side.** R there links
+  OpenMP, and so do `unmarked` and `TMB`; each process takes a thread a core, and several wait on
+  each other. On the check's runner, four copies of the occupancy recovery file each took 234 s
+  with one thread and passed 1,500 s without it, and the suite side by side took about four times
+  its serial time, the two timed on different runners. BLAS at one thread did not help. The Mac
+  builds of `unmarked` and `TMB` link no OpenMP, so no local run showed it; other Mac builds do
+  (`data.table`). OpenMP reads the variable as R starts, so `Sys.setenv()` reaches only processes
+  started afterwards. (#151, 2026-12-25)
+
 ## Prototypes, rules and verdicts chosen on results
 
 - **A verdict carries its margin.** A yes or no read off one run's mean is stored with its
