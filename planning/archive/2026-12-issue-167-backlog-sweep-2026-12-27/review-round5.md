@@ -1,6 +1,6 @@
 # Review round 5: every sentence round 4's fixes wrote (#167)
 
-Read on 2026-12-29 at `5e2fc55`, with `origin/main` at `9d79bf0`. No call to GitHub.
+Read on 2026-12-29 at `391e4aa`, with `origin/main` at `9d79bf0`. No call to GitHub.
 
 ## Checklist read
 
@@ -35,7 +35,7 @@ Read on 2026-12-29 at `5e2fc55`, with `origin/main` at `9d79bf0`. No call to Git
 | 12. progress.md, the third: batch 26, and the sentence round 2 reworded, cut, with #29's order | review-round3.md; the diffs of task_plan.md in `f0645a1` and `4d51dff` | held |
 | 13. progress.md, a defect inside a fix, so round 4 is an enumeration | the same | held |
 | 14. progress.md, round 4: 372 sentences, two halves, six false | review-round4.md (140 ids, 2 false) and review-round4b.md (232 ids, 4 false) | held |
-| 15. progress.md, four in the planning files, batch 26's reason, #170's opening | the same two files; `git show 5e2fc55`. One of the four corrections is the list of id 4. #170's body is judged by the text to be written | held |
+| 15. progress.md, four in the planning files, batch 26's reason, #170's opening | the same two files; `git show 391e4aa`. One of the four corrections is the list of id 4. #170's body is judged by the text to be written | held |
 | 16. progress.md, the hourly limit, the saved copies, the live re-read | the sweep's record and its time; the commit's time | false in its last clause, the finding; the limit itself not re-read |
 | 17. task_plan.md, "#99 and #137 leave the singles" (neighbour) | the members line of batch 25; no single's line for either | held |
 | 18. task_plan.md, #99's clause on a public page, and the issue standing since 2026-11-27 | `vignettes/removal.Rmd:527`; the saved issue, last changed 2026-11-27T00:03Z | held |
