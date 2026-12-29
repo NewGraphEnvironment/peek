@@ -7,7 +7,7 @@
   `read_fixes_files`, counts the pictures left out
   ([#162](https://github.com/NewGraphEnvironment/peek/issues/162)).
 * A new check, `time_shared_pictures`, finds such pictures: it counts the pairs of deployments that hold
-  a picture of one file name at one second, and names the first five
+  a picture of one file name at one second, whole minutes left out, and names the first five
   ([#162](https://github.com/NewGraphEnvironment/peek/issues/162)).
 
 # peek 0.9.0

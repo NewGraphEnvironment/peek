@@ -7401,6 +7401,17 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
+    id = "wi-files-number-empty", what = "an end left empty, read as a column of NA, taken for a number",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        " || all(is.na(v)), NA)",
+        ", NA)"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
     id = "wi-files-series", what = "a run that takes in names of another series",
     file = "R/records-wi.R",
     edits = list(
@@ -7478,7 +7489,7 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
-    id = "wi-files-lacks", what = "a run that ends at no picture of the deployment let through",
+    id = "wi-files-lacks", what = "a run that ends at no picture of the deployment let through to an unclear stop",
     file = "R/records-wi.R",
     edits = list(
       c(
@@ -7489,7 +7500,7 @@ mutations <- list(
     tests = "pk_records_wi"
   ),
   list(
-    id = "wi-files-no-order", what = "two names with no order between them let through",
+    id = "wi-files-no-order", what = "two names with no order between them let through to an unclear stop",
     file = "R/records-wi.R",
     edits = list(
       c(

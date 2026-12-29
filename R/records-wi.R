@@ -363,14 +363,14 @@ wi_fixes_read <- function(fixes) {
   if (!all(need %in% names(fixes))) {
     wi_abort("`fixes` must have the columns ", paste(need, collapse = ", "), ".")
   }
-  # a file name of digits alone, read as a number, has lost its zeros, and past 16 digits it is
-  # another file's name; no way of writing the number gives the name back
-  text <- vapply(fixes[c("from", "to")], function(v) is.character(v) || is.factor(v), NA)
+  # a file name of digits alone, read as a number, has lost its zeros, and from 16 digits on it can
+  # be another file's name; no way of writing the number gives the name back. A column with nothing
+  # in it, which a reader may take for any class, is left to the check of an empty end
+  text <- vapply(fixes[c("from", "to")], function(v) is.character(v) || is.factor(v) || all(is.na(v)), NA)
   if ("drop_files" %in% fixes$field && !all(text)) {
     wi_abort(
-      "`fixes` names files by numbers: `from` and `to` must be text where a fix is drop_files, since a number does ",
-      "not keep a file name's zeros or all its digits. Give the path to the CSV, or read it with ",
-      "`colClasses = \"character\"`."
+      "`fixes` must give `from` and `to` as text where a fix is drop_files: read as a number, a file name can lose ",
+      "its zeros and its last digits. Give the path to the CSV, or read it with `colClasses = \"character\"`."
     )
   }
   for (w in setdiff(wi_fix_window, names(fixes))) fixes[[w]] <- rep("", nrow(fixes))
