@@ -75,6 +75,9 @@ a Dolly Varden absence, as a Dolly Varden caught alone counts as a bull trout on
 }
 
 Species codes are kept as the source wrote them. A names file is joined by the caller.
+\code{\link[=pk_records_pool]{pk_records_pool()}} reads several codes as one species, such as bull trout, Dolly Varden and
+the codes that could be either. Name those codes too: a pass that caught only a code left out is
+not a detection of the pool.
 }
 
 \section{The columns kept}{
@@ -137,5 +140,5 @@ if (requireNamespace("knowledge", quietly = TRUE)) {
 }
 }
 \seealso{
-\code{\link[=pk_records_check]{pk_records_check()}}, \code{\link[=pk_history_build]{pk_history_build()}}, \code{\link[=pk_fit_removal]{pk_fit_removal()}}
+\code{\link[=pk_records_check]{pk_records_check()}}, \code{\link[=pk_records_pool]{pk_records_pool()}}, \code{\link[=pk_history_build]{pk_history_build()}}, \code{\link[=pk_fit_removal]{pk_fit_removal()}}
 }

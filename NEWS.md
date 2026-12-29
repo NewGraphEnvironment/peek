@@ -1,3 +1,11 @@
+# peek (development version)
+
+* New `pk_records_pool()`: a table of detection records with several taxa read as one species, for
+  a survey that could not always tell them apart, such as bull trout and Dolly Varden. A unit that
+  detected any of the names is a detection; otherwise it is unknown where any of them is unknown.
+  Counts are added, and histories, catches and the species matrix all read the pool
+  ([#161](https://github.com/NewGraphEnvironment/peek/issues/161)).
+
 # peek 0.9.0
 
 * New `pk_history_matrix()`: the species by units matrix `pk_fit_richness()` takes, from a table of
