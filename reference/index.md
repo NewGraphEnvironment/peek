@@ -2,13 +2,15 @@
 
 ## Read and check records
 
-Read detection records from files on disk into one table, and check
-them.
+Read detection records from files on disk into one table, check them,
+and read several taxa as one species.
 
 - [`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md)
   : Check a table of detection records
 - [`pk_records_fdis()`](https://newgraphenvironment.github.io/peek/reference/pk_records_fdis.md)
   : Read electrofishing passes into detection records
+- [`pk_records_pool()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pool.md)
+  : Read several taxa as one species
 - [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
   : Read a Wildlife Insights bundle into detection records
 

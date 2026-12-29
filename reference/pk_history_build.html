@@ -89,7 +89,9 @@ which is run first.</p></dd>
 <dt id="arg-taxon">taxon<a class="anchor" aria-label="anchor" href="#arg-taxon"></a></dt>
 <dd><p>The taxon to build the history for, as the table writes it. One string. A
 taxon the table never names gives a warning, since a misspelt name and a species never
-seen look the same.</p></dd>
+seen look the same. To read several as one species, such as two the survey could not always
+tell apart, pool them first with <code><a href="pk_records_pool.html">pk_records_pool()</a></code>: asked for one name, a unit that
+detected only the other can read as a miss.</p></dd>
 
 
 <dt id="arg-visit">visit<a class="anchor" aria-label="anchor" href="#arg-visit"></a></dt>
@@ -228,8 +230,9 @@ every site.</p>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="pk_history_matrix.html">pk_history_matrix()</a></code> for several taxa at once, a site's visits read together,
-<code><a href="pk_history_days.html">pk_history_days()</a></code>, <code><a href="pk_history_units.html">pk_history_units()</a></code>, <code><a href="pk_fit_occupancy.html">pk_fit_occupancy()</a></code>, <code><a href="pk_fit_multiscale.html">pk_fit_multiscale()</a></code>,
-<code><a href="pk_records_check.html">pk_records_check()</a></code>, <code><a href="pk_effort_tally.html">pk_effort_tally()</a></code></p></div>
+<code><a href="pk_records_pool.html">pk_records_pool()</a></code> for several names read as one species, <code><a href="pk_history_days.html">pk_history_days()</a></code>,
+<code><a href="pk_history_units.html">pk_history_units()</a></code>, <code><a href="pk_fit_occupancy.html">pk_fit_occupancy()</a></code>, <code><a href="pk_fit_multiscale.html">pk_fit_multiscale()</a></code>, <code><a href="pk_records_check.html">pk_records_check()</a></code>,
+<code><a href="pk_effort_tally.html">pk_effort_tally()</a></code></p></div>
     </div>
 
     <div class="section level2">

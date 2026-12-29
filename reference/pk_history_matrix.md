@@ -72,7 +72,9 @@ The table holds each taxon as its source wrote it, so nothing here can
 tell a species from a genus, a code that stands for a group, or the
 label of a set-up picture. List what the table names with
 `unique(x$taxon)` and leave out what is not a species. A genus given
-beside one of its own species may count one animal twice.
+beside one of its own species may count one animal twice. Two names used
+for one species count it twice too: make them one first, with
+[`pk_records_pool()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pool.md).
 
 A name in no row of the table gets a row of zeros and a warning, since a
 misspelt name and a species never seen look the same. It adds nothing to
@@ -100,6 +102,7 @@ says which taxa. There are two ways on:
 [`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md),
 [`pk_history_build()`](https://newgraphenvironment.github.io/peek/reference/pk_history_build.md)
 for one taxon's history,
+[`pk_records_pool()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pool.md),
 [`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md)
 
 ## Examples

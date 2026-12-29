@@ -137,7 +137,10 @@ reads as absent there.</p></li>
 <li><p>A char given as either of two species, as a hybrid or with no species (<code>BT/DV</code>, <code>DV/BT</code>,
 <code>DVxBT</code>, <code>SLV</code>) hides both bull trout and Dolly Varden. A bull trout caught alone counts as
 a Dolly Varden absence, as a Dolly Varden caught alone counts as a bull trout one.</p></li>
-</ul><p>Species codes are kept as the source wrote them. A names file is joined by the caller.</p>
+</ul><p>Species codes are kept as the source wrote them. A names file is joined by the caller.
+<code><a href="pk_records_pool.html">pk_records_pool()</a></code> reads several codes as one species, such as bull trout, Dolly Varden and
+the codes that could be either. Name those codes too: a pass that caught only a code left out is
+not a detection of the pool.</p>
     </div>
     <div class="section level2">
     <h2 id="the-columns-kept">The columns kept<a class="anchor" aria-label="anchor" href="#the-columns-kept"></a></h2>
@@ -164,7 +167,7 @@ such a visit with one pass.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="pk_records_check.html">pk_records_check()</a></code>, <code><a href="pk_history_build.html">pk_history_build()</a></code>, <code><a href="pk_fit_removal.html">pk_fit_removal()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="pk_records_check.html">pk_records_check()</a></code>, <code><a href="pk_records_pool.html">pk_records_pool()</a></code>, <code><a href="pk_history_build.html">pk_history_build()</a></code>, <code><a href="pk_fit_removal.html">pk_fit_removal()</a></code></p></div>
     </div>
 
     <div class="section level2">

@@ -38,7 +38,12 @@ pk_history_build(
 
   The taxon to build the history for, as the table writes it. One
   string. A taxon the table never names gives a warning, since a
-  misspelt name and a species never seen look the same.
+  misspelt name and a species never seen look the same. To read several
+  as one species, such as two the survey could not always tell apart,
+  pool them first with
+  [`pk_records_pool()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pool.md):
+  asked for one name, a unit that detected only the other can read as a
+  miss.
 
 - visit:
 
@@ -200,6 +205,8 @@ second column at every site.
 
 [`pk_history_matrix()`](https://newgraphenvironment.github.io/peek/reference/pk_history_matrix.md)
 for several taxa at once, a site's visits read together,
+[`pk_records_pool()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pool.md)
+for several names read as one species,
 [`pk_history_days()`](https://newgraphenvironment.github.io/peek/reference/pk_history_days.md),
 [`pk_history_units()`](https://newgraphenvironment.github.io/peek/reference/pk_history_units.md),
 [`pk_fit_occupancy()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_occupancy.md),

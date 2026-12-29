@@ -103,6 +103,10 @@ version; before it, fewer species were hidden.
 
 Species codes are kept as the source wrote them. A names file is joined
 by the caller.
+[`pk_records_pool()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pool.md)
+reads several codes as one species, such as bull trout, Dolly Varden and
+the codes that could be either. Name those codes too: a pass that caught
+only a code left out is not a detection of the pool.
 
 ## The columns kept
 
@@ -130,6 +134,7 @@ leave such a visit with one pass.
 ## See also
 
 [`pk_records_check()`](https://newgraphenvironment.github.io/peek/reference/pk_records_check.md),
+[`pk_records_pool()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pool.md),
 [`pk_history_build()`](https://newgraphenvironment.github.io/peek/reference/pk_history_build.md),
 [`pk_fit_removal()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_removal.md)
 
