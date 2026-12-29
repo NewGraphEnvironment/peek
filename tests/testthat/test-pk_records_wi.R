@@ -1474,6 +1474,9 @@ test_that("names are in the order of their numbers, not of their text", {
   long <- c("20200105100000122", "20200105100000123", "20200105100000124")
   expect_identical(as.numeric(long[2]), as.numeric(long[3]))
   expect_identical(left(long[1], long[2], long), long[3])
+  # so a second number does not decide between them
+  expect_identical(left("20200105100000123-2", "20200105100000124-1", "20200105100000123-2", "20200105100000124-1",
+                        "20200105100000124-2"), "20200105100000124-2")
   # one number written two ways is two names, and a run of one leaves the other
   expect_identical(left("IMG_001", "IMG_001", "IMG_001", "IMG_1"), "IMG_1")
   expect_identical(left("IMG_1", "IMG_1", "IMG_001", "IMG_1"), "IMG_001")
@@ -1493,6 +1496,8 @@ test_that("a deployment may have several runs, in any order, and so may several 
   for (o in list(1:2, 2:1)) {
     expect_identical(files_left(paste0(1:6, ".JPG"), fixes = do.call(wi_runs, runs[o])), c("1.JPG", "4.JPG", "6.JPG"))
   }
+  x <- read_wi(named, fixes = wi_runs(c("d1", "IMG_0002.JPG", "IMG_0003.JPG"), c("d1", "IMG_0005.JPG", "IMG_0005.JPG")))
+  expect_identical(wi_check(x, "read_fixes_files")$value, "3 pictures, 3 rows, in 1 deployments")
   # d1's 0007 and d2's 0007 are two pictures of one name
   x <- read_wi(named, fixes = wi_runs(c("d1", "IMG_0006.JPG", "IMG_0007.JPG"), c("d2", "IMG_0007.JPG", "IMG_0007.JPG")))
   expect_identical(wi_check(x, "read_fixes_files")$value, "3 pictures, 3 rows, in 2 deployments")
@@ -1549,6 +1554,8 @@ test_that("a run that does not fit the deployment stops the read", {
   }
   stops(run("IMG_0002.JPG", "DSC_0005.JPG"), "no order", other("IMG_0002.JPG", "DSC_0005.JPG"))
   stops(run("a.JPG", "b.JPG"), "no order", other("a.JPG", "b.JPG"))
+  # the text NA is no file name
+  stops(run("NA", "NA"), "d1 has no picture with the file name 'NA'", other("NA", "NA"))
   # two runs that share a picture
   stops(rbind(run(), run("IMG_0004.JPG", "IMG_0005.JPG")), "leaves out a picture of d1 twice")
   # all the deployment holds, by one run or by two
