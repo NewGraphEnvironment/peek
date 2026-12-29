@@ -8502,11 +8502,31 @@ mutations <- list(
   ),
   list(
     id = "pool-columns-matrix",
-    what = "a matrix column compared by its first column alone",
+    what = "a matrix column read as one value a row",
     file = "R/pk_records_pool.R",
     edits = list(c(
-      "units_agree(if (is.null(dim(v))) v[row] else v, one)",
-      "units_agree(v[row], one)"
+      "wide <- length(dim(v)) > 1L",
+      "wide <- FALSE"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-columns-array",
+    what = "a column that is an array of one dimension stopping the pool",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "wide <- length(dim(v)) > 1L",
+      "wide <- !is.null(dim(v))"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-columns-array-agree",
+    what = "an array of one dimension emptied where the merged rows agree",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "      dim(v) <- NULL\n",
+      ""
     )),
     tests = "pk_records_pool"
   ),

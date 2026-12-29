@@ -2,7 +2,8 @@
 #'
 #' Some surveys cannot always tell two species apart, or write them under one another's names:
 #' bull trout and Dolly Varden in electrofishing records, two deer in night pictures. Asked for
-#' one of the names, [pk_history_build()] reads a unit that detected only the other as a miss.
+#' one of the names, [pk_history_build()] reads a unit that detected only the other as a miss,
+#' unless the table says the unit could not tell.
 #' `pk_records_pool()` takes the table and gives it back with the names read as one species,
 #' under a name of its own, so histories, catches and the species matrix all see that species.
 #'
@@ -133,9 +134,15 @@ pk_records_pool <- function(x, taxa, name) {
   count <- as.numeric(tapply(x$count[row], one, sum))
   for (col in setdiff(names(x), records_columns$name)) {
     v <- x[[col]]
-    differ <- first[tabulate(one) > 1L & !units_agree(if (is.null(dim(v))) v[row] else v, one)]
+    wide <- length(dim(v)) > 1L
+    if (!wide) {
+      v <- v[row]
+      # what tapply() gives is an array of one dimension, and holds one value a row
+      dim(v) <- NULL
+    }
+    differ <- first[tabulate(one) > 1L & !units_agree(v, one)]
     if (!length(differ)) next
-    if (is.null(dim(v))) x[[col]][differ] <- NA else x[[col]][differ, ] <- NA
+    if (wide) x[[col]][differ, ] <- NA else x[[col]][differ] <- NA
   }
   says <- ifelse(seen[first], 1L, ifelse(unknown[ui[first]], NA_integer_, 0L))
   x$taxon[first] <- name

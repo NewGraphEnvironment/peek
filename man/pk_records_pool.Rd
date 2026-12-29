@@ -23,7 +23,8 @@ back checked and otherwise as it was. Attributes a reader added are dropped, as
 \description{
 Some surveys cannot always tell two species apart, or write them under one another's names:
 bull trout and Dolly Varden in electrofishing records, two deer in night pictures. Asked for
-one of the names, \code{\link[=pk_history_build]{pk_history_build()}} reads a unit that detected only the other as a miss.
+one of the names, \code{\link[=pk_history_build]{pk_history_build()}} reads a unit that detected only the other as a miss,
+unless the table says the unit could not tell.
 \code{pk_records_pool()} takes the table and gives it back with the names read as one species,
 under a name of its own, so histories, catches and the species matrix all see that species.
 }

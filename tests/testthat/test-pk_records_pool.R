@@ -259,6 +259,8 @@ test_that("a column of the table's own is kept where the merged rows agree, and 
   x$group <- factor(c("u", "v", "u", "v"))
   x$some <- c(NA, 1, 2, 3)
   x$tags <- list("p", "p", c("q", "r"), "s")
+  x$total <- tapply(c(2, 2, 5, 6), 1:4, sum)
+  x$each <- tapply(c(2, 3, 5, 6), 1:4, sum)
   x$xy <- matrix(c(1L, 1L, 3L, 4L, 5:8), 4)
   p <- pk_records_pool(x, c("BT", "DV"), "char")
   expect_identical(p$taxon, c("char", "char", "RB"))
@@ -270,6 +272,9 @@ test_that("a column of the table's own is kept where the merged rows agree, and 
   expect_identical(p$group, factor(c(NA, "u", "v")))
   expect_identical(p$some, c(NA, 2, 3))
   expect_identical(p$tags, list(NA, c("q", "r"), "s"))
+  # an array of one dimension, as tapply() gives
+  expect_identical(as.vector(p$total), c(2, 5, 6))
+  expect_identical(as.vector(p$each), c(NA, 5, 6))
   expect_identical(p$xy, rbind(c(NA, NA), c(3L, 7L), c(4L, 8L)))
 })
 

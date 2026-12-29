@@ -89,7 +89,7 @@
 #'   taxon the table never names gives a warning, since a misspelt name and a species never
 #'   seen look the same. To read several as one species, such as two the survey could not always
 #'   tell apart, pool them first with [pk_records_pool()]: asked for one name, a unit that
-#'   detected only the other is a miss.
+#'   detected only the other can read as a miss.
 #' @param visit What one visit is: `"visit"`, `"replicate"`, or a whole number of days, 1 or
 #'   more. Default `"visit"`.
 #' @param replicate `TRUE` keeps the replicates of each visit apart, for a model with two

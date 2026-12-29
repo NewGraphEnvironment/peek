@@ -34,7 +34,7 @@ already uses for a taxon outside `taxa` is refused, since its rows would be mixe
 - It settles the two cases where #161's rule and the helper over several names differ, both in a unit
   whose no-taxon row says it cannot tell: with a 0 for only some of the names the pool is unknown;
   with a 0 for every name it is not caught.
-- Only the names a survey holds are read; the rest are warned about and left out. A name in no row would
+- Only the names a survey holds are read; the rest are left out, with a warning for a name in no row of the table. A name in no row of its survey would
   otherwise be unknown wherever a unit's no-taxon row is `NA`, and turn a known 0 into unknown (plan
   review, reproduced). `pk_history_matrix()` treats such a name the same way. "Holds" is per survey, so two surveys
   in one table are pooled as each would be alone.
