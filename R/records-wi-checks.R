@@ -56,6 +56,9 @@ wi_checks <- function(b, rec) {
   add("read_fixes", "read", "fixes that changed or dropped a deployment", b$fixes$changed, "info", b$fixes$changed)
   add("read_fixes_timestamp", "read", "pictures whose time a fix moved, their camera's clock having been wrong",
       paste(wi_f0(b$fixes$moved), "pictures, in", b$fixes$moved_in, "deployments"), "info", b$fixes$moved)
+  add("read_fixes_files", "read", "pictures a fix left out, a run of files filed under the wrong deployment",
+      paste(wi_f0(b$fixes$files), "pictures,", wi_f0(b$fixes$files_rows), "rows, in", b$fixes$files_in, "deployments"),
+      "info", b$fixes$files)
   add("read_fixes_accept", "read", "fixes that accept another tool's check, changing nothing here",
       b$fixes$accept, "info", b$fixes$accept)
 

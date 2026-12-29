@@ -92,3 +92,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-29
+
+- Resumed; merged `origin/main` (no conflict). Moved on `main` since the park:
+  `data-raw/recovery_mutate.R` (the runner is serial now, three `ovl`/`ms` rows' filters),
+  `data-raw/logs/recovery_run/README.md`, `planning/backlog.md` and `research/lessons.md` (#151).
+  None of it touches the reader or a `wi-` row, so the plan stands
+- The owner's three answers read from the issue and recorded: all (a)

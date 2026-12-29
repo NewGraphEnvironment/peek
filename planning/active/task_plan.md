@@ -16,8 +16,8 @@ things to plan for: decisions 3, 4, 5, 7 and 8 below take them.
 
 ## Decided at the gate
 
-Mechanism, decided while planning (2026-12-27). What is the owner's is under "Open decisions", and
-this plan is written as if each were answered (a). "Review n" is a finding of `review-plan.md`.
+Mechanism, decided while planning (2026-12-27). What was the owner's is under "Answered by
+the owner", each answered (a), as this plan was written. "Review n" is a finding of `review-plan.md`.
 
 1. **A run is named by its first and last file name**, `from` and `to`, each exactly as `images.csv`
    writes it, with a reason. Both ends are in the run. A run of one picture has the same name twice.
@@ -63,7 +63,7 @@ this plan is written as if each were answered (a). "Review n" is a finding of `r
 9. **Checks:** a new row `read_fixes_files`, always there, `info`: the pictures left out (distinct
    pairs of deployment and file name, its `n`; review 9), their rows and in how many deployments.
    `read_fixes` keeps its meaning, so `changed` leaves these rows out as it leaves out `timestamp`.
-10. **The check that finds the case** (open decision 3): a row `time_shared_pictures` in group `time`,
+10. **The check that finds the case** (the owner's answer 3): a row `time_shared_pictures` in group `time`,
     pairs of deployments that hold a picture of the same file name at the same second, whole minutes
     left out, `found` where there is one. By name and time, since time alone finds 45,278 pairs in the
     season survey; off the whole minute, since cameras that take a picture on a set hour share names
@@ -74,37 +74,23 @@ this plan is written as if each were answered (a). "Review n" is a finding of `r
     checks (review 10). Its label says what it cannot see: a file
     renamed when copied, and a camera that writes no seconds.
 
-## Open decisions
+## Answered by the owner, 2026-12-29
 
-1. **What is this correction called in a fixes file?** People keep their fixes in files of their own,
-   so once a release has the word, changing it stops every fixes file that uses it.
-   - (a) Recommended: `drop_files`. It sits beside `drop`, which leaves out a whole deployment, and its
-     two values are file names.
-   - (b) `filename`, the name of the column it matches, as `timestamp` is. It reads as if the file were
-     being renamed.
-   If not answered: the build uses `drop_files`, as (a).
-2. **May one deployment have more than one run left out?** A run takes every picture between its first
-   and last file names, the deployment's own too if any fall there.
-   - (a) Recommended: yes, one row for each run, as long as no two share a picture. A run cannot cross a
-     place where the camera's clock reset or its file names started again, so such a survey needs two.
-     Where a file name was used twice, no run can tell the two pictures apart, and the read stops.
-   - (b) no, one run for each deployment. A second row stops the read, and a survey with a reset inside
-     the run is pruned by hand. Allowing it later breaks no fixes file.
-   If not answered: more than one run is allowed, as (a).
-3. **Does the check that finds this case come with the fix?** Without it, a survey gives no sign that
-   pictures were filed twice.
-   - (a) Recommended: yes. On the two real surveys measured it named one pair of deployments, the real
-     case, and none in the other. It adds about 6 seconds to a read of 2.6 million rows that takes
-     about 85. A survey with the case gains a line in its checks; no records change, and the check can be
-     taken out later without touching anyone's fixes file.
-   - (b) no, the fix alone, and the check becomes an issue of its own. This pull request is smaller, and
-     a user must find the pictures some other way. It can be added later.
-   If not answered: the check comes with it, as (a).
+Read from the issue body, "Answered at the plan gate, 2026-12-29" (its author is the owner). The
+options as they were asked are in the issue. All three are (a), as this plan was written.
+
+1. **The field is `drop_files`** (a). It sits beside `drop`, which leaves out a whole deployment, and
+   its two values are file names.
+2. **One deployment may have more than one run left out** (a), one row for each run, as long as no two
+   share a picture. A run cannot cross a place where the camera's clock reset or its file names started
+   again, so such a survey needs two. Where a file name was used twice, no run can tell the two
+   pictures apart, and the read stops.
+3. **The check that finds the case comes with the fix** (a).
 
 ## Phase 1: The fix (#162)
 
-- [ ] Read the owner's answers in the issue body; where one differs from (a), change this plan first
-- [ ] Tests first, red, in `tests/testthat/test-pk_records_wi.R`, answers written by hand. A helper
+- [x] Read the owner's answers in the issue body; where one differs from (a), change this plan first
+- [x] Tests first, red, in `tests/testthat/test-pk_records_wi.R`, answers written by hand. A helper
       that gives the made-up bundle file names, then files a run of d1's pictures under d2 too, inside
       d2's dates, under new image ids. Names are given in the order of the times, since d1's last row
       is its earliest picture (review 4), and the run's times are moved off the whole minute in both,
@@ -112,21 +98,21 @@ this plan is written as if each were answered (a). "Review n" is a finding of `r
       deployments, the dropped rows and the checks are identical to those of the bundle that never
       held the run, less exactly `read_rows`, `read_is_blank_filled` (counted before any fix) and
       `read_fixes_files`, the list written in the test (review 16); without the fix they differ
-- [ ] Tests of the run: both ends in it and the names beside them left; a picture of two rows gone
+- [x] Tests of the run: both ends in it and the names beside them left; a picture of two rows gone
       whole and counted once; a blank and a picture with no time gone; `9.JPG` to `10.JPG` as numbers
       and not text; `IMG_0009` with `IMG_10`; a name of two numbers (`2-IMG_0003.JPG`) and one of 17
       digits, the run ending at `20200105100000123` with `20200105100000124` left (equal as numbers;
       most other pairs are not, review 18); `IMG_001` alone, with `IMG_1` left; another series and an
       unnamed picture left; one picture with no number in its name, by the same name twice; two runs
       in one deployment, in either order
-- [ ] Tests beside other fixes: a `timestamp` fix on the same deployment moves what is left and is
+- [x] Tests beside other fixes: a `timestamp` fix on the same deployment moves what is left and is
       counted so, and one that names a picture of the run stops; `read_fixes` 0 for a lone run; the
       same read from a CSV; runs in two deployments that share a file name, counted as two; the run
       absent from `dropped`, with a detection of it outside the dates; an offset given
-- [ ] Refusals, each by its message: every one of decisions 3 and 6, with two runs that together empty
+- [x] Refusals, each by its message: every one of decisions 3 and 6, with two runs that together empty
       the deployment, a name at two times where it is the run's last (no later name goes back), and a
       run whose names are in order and whose times are not
-- [ ] `R/records-wi.R`: the field in `wi_fix_fields` and its comment; exempt from the "twice" rule on the
+- [x] `R/records-wi.R`: the field in `wi_fix_fields` and its comment; exempt from the "twice" rule on the
       line that makes `ch`; passed over in the loop of `wi_fixes_apply()` once its deployment is found; a
       `wi_files_drop()` called at the end of `wi_fixes_apply()`, after the drops. Not from
       `pk_records_wi()`: the mutation row `wi-shift-before-fixes` holds its three lines as one string.
@@ -135,8 +121,8 @@ this plan is written as if each were answered (a). "Review n" is a finding of `r
       whose source is the whole line that makes `ch` and whose replacement must keep the new field exempt
       (review 14). Do not write a second `if (length(both)) wi_abort(`, the source of `wi-shift-dropped`:
       give the new refusal's variable another name (review 15).
-- [ ] `R/records-wi-checks.R`: `read_fixes_files`
-- [ ] Help, "Fixes": the field, what a run takes and leaves, what is refused, its order with a
+- [x] `R/records-wi-checks.R`: `read_fixes_files`
+- [x] Help, "Fixes": the field, what a run takes and leaves, what is refused, its order with a
       `timestamp` fix, what to do at a reset, and that `read_rows`, `read_is_blank_filled`,
       `read_padded_label`, `read_initial` and `read_labels_new` count the files as read; "What is
       dropped, and counted": the run is not listed; `devtools::document()`
