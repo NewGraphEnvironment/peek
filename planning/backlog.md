@@ -223,7 +223,7 @@ holds, so they leave the singles with #166: as singles nothing starts them (#99 
 both claimed, each with its plan on its branch (read 2026-12-27), so neither takes a fold and no other
 move was free · #132 waited on pull request #160, which has merged, so it is a
 move; it shares files with moves 18 and 19 and needs nothing of theirs · the other singles stay, each for the reason it
-gives; #27 and #28, whose gates are answered, wait on nothing and are each a pull request of their own · the first-user repo has an open issue on very large c-hat values, which batch 24 answers; no other open
+gives; #27 and #28, whose gates are answered, wait on nothing and are each a pull request of their own · the first-user repo's issue on very large c-hat values, open on 2026-12-27, closed the next day and left #166 here; no other open
 work in the organisation was found on these subjects · unmarked 1.5.2 is still CRAN's latest (#51) · the research check
 flagged `research/recovery.md` (24,287 words, #65), `research/lessons.md` (8,580, #132),
 `research/records.md` (3,382, #132), `research/bayesian_alignment.md` (4,838) and

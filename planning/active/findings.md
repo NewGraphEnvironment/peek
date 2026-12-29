@@ -53,8 +53,8 @@ Against `origin/main` `89a39d5` (peek 0.9.0), on 2026-12-27.
   writes `research/records.md` and `research/lessons.md`; move 18's writes the first, and the second if
   the work taught anything.
 - **Other repos' open work:** issues and pull requests across the organisation that name c-hat, the
-  occupancy fit or the goodness-of-fit check. The first-user repo has one open issue on very large
-  c-hat values; nothing else.
+  occupancy fit or the goodness-of-fit check. The first-user repo had one open issue on very large
+  c-hat values, closed as completed on 2026-12-28 (read 2026-12-29), its body naming #166; nothing else.
 - unmarked 1.5.2 is still CRAN's latest.
 
 ## The pass's text
