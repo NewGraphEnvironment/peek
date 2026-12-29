@@ -100,3 +100,18 @@ mandate; the merge stays with me.
   `data-raw/logs/recovery_run/README.md`, `planning/backlog.md` and `research/lessons.md` (#151).
   None of it touches the reader or a `wi-` row, so the plan stands
 - The owner's three answers read from the issue and recorded: all (a)
+- Phase 1, the fix: `f935d21`. Phase 2, the check: `ab765bf`. Phase 3, the article, `research/records.md`
+  (no net words) and NEWS: `cb233b0`. Every guard of the article's new section shown red by hand but the
+  one that the example bundle itself shares no picture, shown by giving it the planted bundle
+- Mutation rows: 45 new, 4 edited with their source
+- `/code-check branch`, rounds 1 to 5. Found: NEWS and the article said the check names every pair (it names
+  five); a file name of digits given as a number became `1e+05`, and round 2's repair of that left names of
+  17 digits silently wrong and broke `integer64`, so a number is now refused; an empty column met the wrong
+  message; two mutation rows were misdescribed. Round 5 closed it by enumeration
+- Proof, at `a9a58a3`: the two surveys against `main` with no fixes, records, deployments, dropped rows and the
+  47 older checks `identical()`; the season survey read in 78.9 s (about 105 s each for `main` and the
+  branch, side by side on a loaded machine). The check names no pair in the first and one in the second; on a
+  cut of that pair the fix leaves out 520 pictures in 544 rows, the larger deployment goes from 2,244
+  detections to 1,944, and the check passes. 439 of the shared pictures are off the whole minute
+- `R CMD check` at `a9a58a3`: Status OK, 5,727 passed, 21 skipped (they need the source tree)
+- Every `wi-` mutation row at `5e89845`: 161 of 161 noticed (log in `data-raw/logs/recovery_run/`)

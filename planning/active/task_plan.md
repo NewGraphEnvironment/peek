@@ -160,14 +160,14 @@ options as they were asked are in the issue. All three are (a), as this plan was
 
 ## Phase 4: Proof
 
-- [ ] The two Wildlife Insights surveys measured before, `main` and the branch side by side as separate
+- [x] The two Wildlife Insights surveys measured before, `main` and the branch side by side as separate
       processes, no fixes: records, deployments, dropped rows and the checks less the two new rows
       `identical()`; the time of each read. Then the real case in the season survey, on a cut of its two
       deployments: the check finds the pair, the fix leaves out 544 rows, the check then passes. Counts
       only in the repository, never a deployment's name. Where the bundles are not on the machine, stop
       this step and report it
-- [ ] Merge `main` if it moved, before the rows and the review's last round
-- [ ] Mutation rows in `data-raw/recovery_mutate.R`, after the clock's: each end of the run left out;
+- [x] Merge `main` if it moved, before the rows and the review's last round
+- [x] Mutation rows in `data-raw/recovery_mutate.R`, after the clock's: each end of the run left out;
       names compared as text; numbers through `as.numeric()`; another series taken in; the unnamed
       taken in; one row of a picture left; each refusal let through (one a refusal); the fix made after
       the shift; the run listed as dropped or not counted; rows counted for pictures; `read_fixes`
@@ -175,16 +175,16 @@ options as they were asked are in the issue. All three are (a), as this plan was
       fixes, on moved times, with orphans in, one pair counted for three deployments, and its verdict
       fixed at pass; names tied by their numbers taken together; a file name shared by two deployments
       counted once
-- [ ] Install the current knowledge first: the fish reader's tests skip below 0.22.0, and the mutation
+- [x] Install the current knowledge first: the fish reader's tests skip below 0.22.0, and the mutation
       script stops at a skip
-- [ ] Run by id every row whose id starts `wi-`, at 8 workers, with the code committed; log to
+- [x] Run by id every row whose id starts `wi-`, at 8 workers, with the code committed; log to
       `data-raw/logs/recovery_run/<yyyymmdd>_i162_recovery_mutate_rows.txt` and its row in that
       directory's README; every row noticed, every new test red under at least one,
       but one that shows only that there is no error on empty input, named in the log's README row
       (review 19)
 - [ ] At one time, as separate processes: the suite one process a file, `lintr` against a scratch install
       and compared with `main`'s, and `R CMD check`
-- [ ] Lessons to `research/lessons.md`, "Readers", if the work taught any
+- [x] Lessons to `research/lessons.md`, "Readers", if the work taught any
 
 ## Validation
 
