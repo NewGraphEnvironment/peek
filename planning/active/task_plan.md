@@ -6,26 +6,20 @@ do:** each user pools by hand, and the easy ways to do it write a miss where one
 
 Batch 23 of `planning/backlog.md` (move 19): #161, one pull request.
 
-## Open decisions
+## Decided by the owner
 
-1. **How should peek read several names as one species?** Today, asking for one name reads a catch of the other as a miss. Renaming the codes first is refused where a pass caught both, or reads "cannot say" as a miss.
-   - (a) Recommended: a small function that takes a table of records and gives one back with the names read as one species. Histories, catches and the species matrix then all see it, and no existing function changes. Once released it cannot be withdrawn without breaking users' scripts.
-   - (b) `pk_history_build()` takes several names itself. Histories and catches see the pooled species; the species matrix, events and times of day do not, unless each is changed too. Once released this cannot be undone without breaking scripts either.
-   - (c) no new function. The help says what goes wrong when it is done by renaming, and each user still writes the step. A function can still be added later.
-   If not answered: the build writes the function, as (a).
-2. **What is the function called?** It can be changed freely until this is merged and released; after that, changing it breaks users' scripts.
-   - (a) Recommended: `pk_records_pool()`. It sits in the help with the readers and the table check, since it takes records and gives records back.
-   - (b) `pk_history_pool()`. It sits with the history functions, beside `pk_history_units()`, which also takes records and gives records back.
-   If not answered: the build uses `pk_records_pool()`, as (a).
-3. **Do the pooled rows take the place of the separate names' rows, or sit beside them?** #161 describes adding them beside; that counts each fish twice in some later steps. Changing this after release would change users' numbers with no error.
-   - (a) Recommended: take their place. Each detection is in the table once, and the user keeps the table they started with for the separate species.
-   - (b) sit beside them. One table answers for bull trout, Dolly Varden and the two together, but a species count over every name in it counts the fish twice, and the average sunrise and sunset that times of day are set by counts each pooled detection twice, with no warning.
-   If not answered: they take their place, as (a).
+Answered at the plan gate, 2026-12-29 (issue body, "Answered at the plan gate"), each as (a):
+
+1. **How peek reads several names as one species:** a small function that takes a table of records and gives
+   one back with the names read as one species. Histories, catches and the species matrix all see it, and no
+   existing function changes. Once released it cannot be withdrawn without breaking users' scripts.
+2. **Its name:** `pk_records_pool()`, in the help with the readers and the table check.
+3. **The pooled rows take the place of the separate names' rows.** Each detection is in the table once, and
+   the user keeps the table they started with for the separate species.
 
 ## Decided at the gate
 
-No plan gate in this pane: the coordinator's plan gate takes this plan. The three questions above are
-the owner's. What follows is mechanism, decided here, written for (a) of each.
+What follows is mechanism, decided at the park, written for (a) of each question above.
 
 **The call: `pk_records_pool(x, taxa, name)`.** `taxa` is the names to read as one, as the table writes
 them; `name` is what the pooled species is called. `name` may be one of `taxa`. A `name` the table
@@ -82,7 +76,7 @@ recovery sources, and the new file goes in `records_steps`.
 
 ## Phase 1: The function
 
-- [ ] Read the owner's answers to the three open decisions first; where one is not (a), revise this phase before writing code
+- [x] Read the owner's answers to the three open decisions first; where one is not (a), revise this phase before writing code: all three are (a)
 - [ ] knowledge 0.22.0 or later in the library the tests run against, before any test is read as passing: the fish-reader tests skip below it and the mutation script stops at a skip. Update it, or use a private library where other work is using the shared one, and report it
 - [ ] Tests first, red (`tests/testthat/test-pk_records_pool.R`):
   - #161's example: pooled as "char", every cell of the history but the last is 1, and the catch is 2, 1, 3, 0; the whole returned table is the one worked by hand, rows and order

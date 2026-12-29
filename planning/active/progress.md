@@ -96,3 +96,10 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-29
+
+- Resumed. `main` had moved by #151 (merged) and a pre-commit hook; merged at `ca83aab`, no conflict. None of
+  the files Phase 1 edits moved. For Phase 2: `tests_start()` now runs each mutation row's tests serially, and
+  occupancy, multi-scale and overlap have `-hard` test files; both stand as the plan has them.
+- The owner answered all three questions (a): recorded in `task_plan.md`.
