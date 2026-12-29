@@ -141,7 +141,7 @@ options as they were asked are in the issue. All three are (a), as this plan was
 
 ## Phase 3: The article, the research file and NEWS
 
-- [ ] `vignettes/wildlife-insights.Rmd`: a short section on pictures filed under two cameras, on a
+- [x] `vignettes/wildlife-insights.Rmd`: a short section on pictures filed under two cameras, on a
       copy of the example bundle in a temporary directory with a run of one deployment's pictures
       filed under another: the check that shows it, the fix, and the records equal to the first
       read's. Each number held by a `stopifnot()`, each new one shown red by hand. The example's file
@@ -151,12 +151,12 @@ options as they were asked are in the issue. All three are (a), as this plan was
       3; `P04_a`'s dates lie inside `P02_a`'s). Compare the records, since `filename` is in the
       dropped table too. The shipped bundle does not change. The list of what the reader does not do
       gains nothing that the check now does
-- [ ] `research/records.md`: the fix and the check in one or two sentences with the counts above, the
+- [x] `research/records.md`: the fix and the check in one or two sentences with the counts above, the
       header's date and issue; as many words cut elsewhere, since the move adds no net length by the
       conventions repo's word count, taken before and after on the `main` it is merged with
-- [ ] `NEWS.md`: `# peek (development version)` added at the top, there being none now (review 17), with a
+- [x] `NEWS.md`: `# peek (development version)` added at the top, there being none now (review 17), with a
       bullet for the fix and one for the check; no version changed
-- [ ] `pkgdown::check_pkgdown()`; render the article from an install of the branch in a scratch library
+- [x] `pkgdown::check_pkgdown()`; render the article from an install of the branch in a scratch library
 
 ## Phase 4: Proof
 

@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units, short visits, a history's calendar and the cameras' clock 2026-12-24 (#79, #121, #130); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); dropped rows and reset clocks 2026-12-25 (#126, #153); the species by units matrix 2026-12-26 (#59) · **Issues:** #2, #26, #25, #55, #59, #79, #121, #126, #130, #148, #153, #159 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units, short visits, a history's calendar and the cameras' clock 2026-12-24 (#79, #121, #130); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); dropped rows and reset clocks 2026-12-25 (#126, #153); the species by units matrix 2026-12-26 (#59); pictures filed twice 2026-12-29 (#162) · **Issues:** #2, #26, #25, #55, #59, #79, #121, #126, #130, #148, #153, #159, #162 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -86,12 +86,11 @@ Read by `pk_records_wi()` (#25) from the platform's public download (`projects.c
 
 A camera swapped at one place is two visits at one site. Visits for a history are cut from
 `start` and `end` by a length in days, so a deployment is not itself the repeat. The
-deployments come back beside the table (its `deployments` attribute) with their coordinates,
-camera, feature type and event name, for covariates and for grouping visits into units such as
-site-years: `pk_history_units()` makes them (see "Units larger than a deployment" below).
+deployments' coordinates, camera, feature type and event name come back in the `deployments`
+attribute, for covariates and units (see "Units larger than a deployment" below).
 
-Five rules were set at #25's gate and plan review (owner and plan review, 2026-11-25), each
-from a count on the four bundles held for the first user:
+Five rules were set at #25's gate (owner and plan review, 2026-11-25), each from a count on
+four bundles:
 
 - **An end written at midnight is a date.** Two of the four bundles write every start and end at
   midnight, and a third every start and two thirds of its ends; the fourth writes real times.
@@ -109,24 +108,28 @@ from a count on the four bundles held for the first user:
 - **A picture that names nothing is dropped and counted.** One bundle has 10,756 pictures that
   are not blank and carry no class, taxon, label or count, all written by the model.
 - **Every other picture that is not blank is a detection,** set-up shots, people and vehicles
-  included, under their labels. Choose the taxon when a history is built.
+  included, under their labels.
 
 **A sixth rule came later (#148, 2026-12-22): what the model alone identified is kept, or left out by
-`model_only = "drop"`.** One public bundle of the four has 3,693 of its 8,816 pictures of an animal species from the model
+`model_only = "drop"`.** One public bundle has 3,693 of its 8,816 pictures of an animal species from the model
 alone, 1,546 of them a species its country does not have; the reader cannot tell which are
 right, so the caller chooses. They go before the merge: afterwards a person's row and the
 model's are one record with one count. `Batch Upload` and an empty `identified_by` stay, since
 neither says that nobody looked.
 
+**A run of pictures filed under the wrong deployment is left out by a `drop_files` fix** (#162),
+its file names in the order of their numbers. The times never go back in that order in 580 of 582
+name series of one survey and 521 of 625 of another. `time_shared_pictures` finds the case by file
+name and time, whole minutes left out: no pair in the first, one in the second, the real case (543
+rows).
+
 **Checked against the tables the first user reads now** (`data-raw/records_wi_compare.R`,
-2026-11-25, two bundles, the earlier reader's fixes applied to both sides). There was no
-difference without a cause in any of: the deployments, each deployment's place and first and
-last dates, the blank pictures, the pictures dropped and merged, the number of detections of
-each taxon in each deployment, or the count of a second with one picture. The report counts
+2026-11-25, two bundles, the earlier reader's fixes applied to both sides). No difference
+was without a cause: deployments, their places and first and last dates, blank pictures, pictures
+dropped and merged, detections of each taxon by deployment, and the count of a second with one
+picture. The report counts
 effort in whole dates, so the reader's effort is 0.16 to 1.57 days less a deployment where the
-bundle writes real times, and one second less where it writes dates. Its units (a place by
-year, or by season) are built from the deployments, and that is a history question, not the
-reader's.
+bundle writes real times, and one second less where it writes dates.
 
 ### Electrofishing passes
 
@@ -211,7 +214,7 @@ so a pass whose catch is `NA` is settled before the fit, not inside it.
 | `taxon` | the species the count code names |
 | `detected`, `count` | 1 and the count where it is above zero, 0 where it is zero, `NA` where the species was not counted that season |
 
-An hour when the video feed was down has no row: it was not surveyed.
+An hour with the video feed down has no row.
 
 ## What the columns do not hold, by design
 
@@ -225,8 +228,6 @@ An hour when the video feed was down has no row: it was not surveyed.
   reader that cannot place its times in UTC marks them in `utc_offset` (above).
 - **Resolved names.** `taxon` is the source's own text (owner, 2026-11-16); a names file from
   disk is joined by the caller.
-
-No source above needed a column the table lacks.
 
 ## Times of day from records
 
