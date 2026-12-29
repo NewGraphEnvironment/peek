@@ -367,9 +367,14 @@ wi_fixes_read <- function(fixes) {
   # as UTF-8, as the bundle is read: a data frame from read.csv() carries text of unknown
   # encoding, which a radix sort of the place names refuses
   f <- as.data.frame(lapply(fixes[c(need, wi_fix_window)], function(v) {
-    v <- enc2utf8(as.character(v))
-    v[is.na(v)] <- ""
-    v
+    text <- enc2utf8(as.character(v))
+    # a file name of digits alone may come as a number, and as.character() writes 100000 as 1e+05
+    if (is.numeric(v)) {
+      whole <- is.finite(v) & v == round(v)
+      text[whole] <- sprintf("%.0f", v[whole])
+    }
+    text[is.na(text)] <- ""
+    text
   }), stringsAsFactors = FALSE)
   if (any(!nzchar(wi_strip(f$reason)))) wi_abort("`fixes` has a fix with no reason.")
   bad <- setdiff(f$field, wi_fix_fields)

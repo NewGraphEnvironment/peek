@@ -5856,8 +5856,8 @@ mutations <- list(
     id = "wi-fixes-utf8", what = "a fixes data frame's text left in an unknown encoding",
     file = "R/records-wi.R",
     edits = list(c(
-      "    v <- enc2utf8(as.character(v))\n",
-      "    v <- as.character(v)\n"
+      "    text <- enc2utf8(as.character(v))\n",
+      "    text <- as.character(v)\n"
     )),
     tests = "pk_records_wi"
   ),
@@ -7385,6 +7385,17 @@ mutations <- list(
           "  same <- do.call(paste, c(key, list(rep(\"\", length(u)))))\n",
           "  match(same[match(name, u)], sort(unique(same), method = \"radix\"))\n"
         )
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-number", what = "a file name given as a number written in powers of ten",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "      text[whole] <- sprintf(\"%.0f\", v[whole])\n",
+        ""
       )
     ),
     tests = "pk_records_wi"

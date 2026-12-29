@@ -1359,8 +1359,8 @@ test_that("a shift that does not fit the bundle stops the read", {
 ## A run of pictures filed under the wrong deployment (peek#162) -----------------------------
 
 # The bundle with a file name for each picture, numbered in the order of its deployment's times,
-# and d1's pictures up to the model failure seven seconds past the minute: every other time in
-# the bundle is on a whole minute, which the check of shared pictures leaves out.
+# and d1's 0002 to 0006 seven seconds past the minute: every other time in the bundle is on a
+# whole minute, which the check of shared pictures leaves out.
 #   d1  0001 the person (images row 8), 0002 and 0003 the tapirs, 0004 the deer (rows 3 and 4),
 #       0005 the blank, 0006 the model failure, 0007 the set-up shot
 #   d2  0007 the blank, 0008 the puma on its end date, 0009 the puma after it
@@ -1480,6 +1480,19 @@ test_that("names are in the order of their numbers, not of their text", {
   # one number written two ways is two names, and a run of one leaves the other
   expect_identical(left("IMG_001", "IMG_001", "IMG_001", "IMG_1"), "IMG_1")
   expect_identical(left("IMG_1", "IMG_1", "IMG_001", "IMG_1"), "IMG_001")
+})
+
+test_that("a file name of digits alone may be given as a number", {
+  # as.character() writes 100000 as 1e+05
+  fx <- wi_runs(c("d1", "", ""))
+  fx$from <- 99999
+  fx$to <- 100000
+  expect_identical(files_left(c("99998", "99999", "100000", "100001"), fixes = fx), c("99998", "100001"))
+  # a number that is not whole is written as it was
+  fx <- wi_fixes(c("d1", "longitude", "", "", "typed wrong"))
+  fx$from <- -84.01
+  fx$to <- -84.5
+  expect_identical(attr(read_wi(fixes = fx), "deployments")$longitude[1], -84.5)
 })
 
 test_that("a run leaves the pictures of another series, and those with no name", {
