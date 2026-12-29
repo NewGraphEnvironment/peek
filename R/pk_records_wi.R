@@ -181,11 +181,12 @@
 #' `from` and `to` are the first and last file names of the run, as `images.csv` writes them
 #' (`filename`), both left out with every picture between them, blank or not. For one picture, give
 #' its name twice. Give the names as text: a number does not keep a name's zeros or all its digits,
-#' so the read stops on one (a CSV given by its path is read as text). Names are in the order of their numbers, so `9.JPG` comes before `10.JPG`, and a
-#' run holds only names that differ from its ends in nothing but their numbers. A video (`.MP4`) or
-#' a renamed copy (`IMG_0412 - Copy.JPG`) between them stays, as does a picture with no file name,
-#' and one with a file name can have a fix of its own: a deployment may have several. **A run takes
-#' every picture so numbered between its ends**, the deployment's own too if any are there.
+#' so the read stops on one (a CSV given by its path is read as text). Names are in the order of
+#' their numbers, so `9.JPG` comes before `10.JPG`, and a run holds only names that differ from its
+#' ends in nothing but their numbers. A video (`.MP4`) or a renamed copy (`IMG_0412 - Copy.JPG`)
+#' between them stays, as does a picture with no file name, and one with a file name can have a fix
+#' of its own: a deployment may have several. **A run takes every picture so numbered between its
+#' ends**, the deployment's own too if any are there.
 #'
 #' The read stops where either name is not one of the deployment's pictures, where `from` comes
 #' after `to`, where the two names differ in more than their numbers, where two runs share a
