@@ -1,7 +1,7 @@
 # The surveys pk_fit_overlap() is measured on, without running them: the designs and the rule
 # that makes one standard, as the plan fixed them (under planning/archive/, issue 13), and the
 # rule that set the estimator's smoothing and the detections floor. The designs are run in
-# test-recovery-overlap.R.
+# test-recovery-overlap.R, the standard ones, and test-recovery-overlap-hard.R, the hard ones.
 standard <- c("one_two_peaks", "shifted", "unequal", "high_end")
 hard <- c("few", "hundred", "two_hundred", "sharp_peaks", "identical")
 
