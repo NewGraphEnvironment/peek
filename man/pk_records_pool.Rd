@@ -28,9 +28,10 @@ one of the names, \code{\link[=pk_history_build]{pk_history_build()}} reads a un
 under a name of its own, so histories, catches and the species matrix all see that species.
 }
 \details{
-Renaming the taxa in the table does not do it: where a unit detected both, the table then
-says one thing twice and \code{\link[=pk_records_check]{pk_records_check()}} refuses it, and where a unit looked for one
-and could not say of the other, it can read as a miss.
+Renaming the taxa in the table does not do it. Where a unit detected both at one \code{time}, or
+with no \code{time} as an electrofishing pass does, the table then says one thing twice and
+\code{\link[=pk_records_check]{pk_records_check()}} refuses it. Where a unit did not detect one and could not say of the
+other, the table is refused or the unit reads as a miss.
 }
 \section{What a unit says of the pool}{
 
@@ -53,9 +54,9 @@ names is left as it is. In any other:
 \item Where a name was detected, there is one row for each \code{time} one was detected at. Two
 names at one time are one row, with their counts added, or no \code{count} where one of them has
 none.
-\item Where none was, there is one row, with \code{detected} \code{NA} or 0. Its \code{count} is 0 where
-every row it stands for has 0, and \code{NA} otherwise.
-\item Where one name was detected, at a \code{time}, and another has a row that says unknown, the
+\item Where none was, there is one row, with \code{detected} \code{NA} or 0. The \code{count} of a row of 0
+is 0 where every row it stands for has 0; any other is \code{NA}.
+\item Where every detection has a \code{time} and a row of one of the names says unknown, one
 unknown row is kept beside the detections: a camera that saw one species in its first week
 and cannot say of the other does not know what it missed in its second.
 }

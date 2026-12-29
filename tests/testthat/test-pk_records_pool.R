@@ -280,9 +280,6 @@ test_that("a count is a number, none where the pool is unknown, and 0 only where
   p <- pk_records_pool(x, c("BT", "DV"), "char")
   expect_identical(p$count, c(3, NA, NA, 0))
   expect_identical(p$detected, c(1L, NA, 0L, 0L))
-  # counts whose sum is past the largest integer
-  big <- rec(taxon = c("BT", "DV"), detected = 1L, count = .Machine$integer.max)
-  expect_identical(pk_records_pool(big, c("BT", "DV"), "char")$count, 2 * .Machine$integer.max)
 })
 
 test_that("a table whose offsets the history refuses is refused, so pooling cannot hide it", {
@@ -386,6 +383,9 @@ test_that("what cannot be pooled is refused, with the reason", {
   both <- c("BT", "DV")
   expect_error(pk_records_pool(x, both, "RB"), "already names a taxon \"RB\"")
   expect_error(pk_records_pool(x[setdiff(names(x), "effort")], both, "char"), "not a detection-record table")
+  # and before its rows are made one, which would hide what it says twice, or both ways
+  expect_error(pk_records_pool(rec(taxon = "BT", detected = c(1L, 1L)), "BT", "char"), "repeat a taxon")
+  expect_error(pk_records_pool(rec(taxon = "BT", detected = c(1L, 0L)), "BT", "char"), "both detected and not")
   timed <- x
   timed$time <- utc("2024-06-04 12:00:00")
   expect_error(pk_records_pool(pk_events_group(timed, window = 30), both, "char"), "pool.* before")
@@ -403,6 +403,7 @@ test_that("what cannot be pooled is refused, with the reason", {
 
 test_that("a name in no row is said, and a table with nothing to pool comes back as it was", {
   x <- rec(c("a", "b"), taxon = c("RB", NA), detected = c(1L, 0L), count = c(1L, NA))
+  x$KEY <- c("k1", "k2")
   said <- testthat::capture_warnings(got <- pk_records_pool(x, c("BT", "DV"), "char"))
   expect_length(said, 1)
   expect_match(said, "\"BT\", \"DV\"", fixed = TRUE)

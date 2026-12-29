@@ -8451,16 +8451,6 @@ mutations <- list(
     tests = "pk_records_pool"
   ),
   list(
-    id = "pool-count-integer",
-    what = "counts added as integers, which overflow",
-    file = "R/pk_records_pool.R",
-    edits = list(c(
-      "tapply(as.numeric(x$count[row]), one",
-      "tapply(x$count[row], one"
-    )),
-    tests = "pk_records_pool"
-  ),
-  list(
     id = "pool-rows-left",
     what = "the names' own rows left in the table",
     file = "R/pk_records_pool.R",

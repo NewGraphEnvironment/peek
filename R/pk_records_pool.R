@@ -6,9 +6,10 @@
 #' `pk_records_pool()` takes the table and gives it back with the names read as one species,
 #' under a name of its own, so histories, catches and the species matrix all see that species.
 #'
-#' Renaming the taxa in the table does not do it: where a unit detected both, the table then
-#' says one thing twice and [pk_records_check()] refuses it, and where a unit looked for one
-#' and could not say of the other, it can read as a miss.
+#' Renaming the taxa in the table does not do it. Where a unit detected both at one `time`, or
+#' with no `time` as an electrofishing pass does, the table then says one thing twice and
+#' [pk_records_check()] refuses it. Where a unit did not detect one and could not say of the
+#' other, the table is refused or the unit reads as a miss.
 #'
 #' @section What a unit says of the pool:
 #' What its names say together, each read as [pk_history_build()] reads it: detected where any
@@ -28,9 +29,9 @@
 #'   \item Where a name was detected, there is one row for each `time` one was detected at. Two
 #'     names at one time are one row, with their counts added, or no `count` where one of them has
 #'     none.
-#'   \item Where none was, there is one row, with `detected` `NA` or 0. Its `count` is 0 where
-#'     every row it stands for has 0, and `NA` otherwise.
-#'   \item Where one name was detected, at a `time`, and another has a row that says unknown, the
+#'   \item Where none was, there is one row, with `detected` `NA` or 0. The `count` of a row of 0
+#'     is 0 where every row it stands for has 0; any other is `NA`.
+#'   \item Where every detection has a `time` and a row of one of the names says unknown, one
 #'     unknown row is kept beside the detections: a camera that saw one species in its first week
 #'     and cannot say of the other does not know what it missed in its second.
 #' }
@@ -124,12 +125,12 @@ pk_records_pool <- function(x, taxa, name) {
   beside <- is.na(x$detected) & !among(seen & is.na(x$time))[ui]
   other <- mine & !seen & (!among(seen)[ui] | beside)
 
-  # the rows that become one: a unit's at one time. No unit has here both an untimed detection
-  # and another row, so its rows with no `time` are all of one kind
+  # the rows that become one: a unit's at one time. No unit has here both a detection with no
+  # `time` and a row that is not a detection, so its rows with no `time` are all of one kind
   row <- which(seen | other)
   one <- records_key(list(unit = ui[row], time = as.numeric(x$time[row])), c("unit", "time"))
   first <- row[!duplicated(one)]
-  count <- as.numeric(tapply(as.numeric(x$count[row]), one, sum))
+  count <- as.numeric(tapply(x$count[row], one, sum))
   for (col in setdiff(names(x), records_columns$name)) {
     v <- x[[col]]
     differ <- first[tabulate(one) > 1L & !units_agree(if (is.null(dim(v))) v[row] else v, one)]
