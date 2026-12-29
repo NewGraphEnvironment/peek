@@ -20,7 +20,7 @@ sources changed, so no bundle was rebuilt. The lessons are in `research/lessons.
 - **By brute force**, in review: 1,800 pools drawn from every mix of a unit's states, no departure from the rule.
 - **Speed:** 100,000 rows of three names in 1.2 seconds of processor time.
 - **Tests:** 16 of the function's own, all red without it; the whole suite 713 tests, 0 failed; 159 of 159 mutation
-  rows on the files touched noticed. On the first run 3 of 34 went unnoticed: one planted no defect and was removed,
+  rows on the files touched noticed. On the first run 3 of 35 went unnoticed: one planted no defect and was removed,
   and the tests were made to reach the other two.
 - **Review:** four rounds, 7, 3, 2 and 3 findings, all fixed. Two were defects of the code or its tests that a user could
   meet (a column that is an array of one dimension stopped the pool; no test held the first table check); most of the rest
