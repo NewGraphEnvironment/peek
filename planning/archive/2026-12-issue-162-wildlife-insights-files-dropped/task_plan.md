@@ -191,7 +191,7 @@ options as they were asked are in the issue. All three are (a), as this plan was
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: the fix by planting the run in a bundle and reading back what the bundle
 without it reads, and by each refusal's message; the check by the planted case, by three look-alikes
