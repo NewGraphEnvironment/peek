@@ -136,19 +136,19 @@ public repo: the file, the umbrella's body and the three edits will be scanned b
 
 ## Phase 1: Write the pass
 
-- [ ] Merge `origin/main` into this branch first, whatever has landed
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to the
+- [x] Merge `origin/main` into this branch first, whatever has landed
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to the
   sweep's frozen file in the git directory every time, replacing whatever is there, and refuse when
   that section is missing or empty. The record stays in `findings.md`, where the go reads it
-- [ ] `/backlog-sweep` step 5 with this pass's issue number, the draft made by
+- [x] `/backlog-sweep` step 5 with this pass's issue number, the draft made by
   `planning/active/backlog_edits.py` over origin's file. If move 18 or 19 has merged, `main`'s tick
   stands (no edit touches their rows), "moves 18 and 19 open" and the sentence on their claims are
   corrected, and the word counts of batch 26 are read again
-- [ ] `/backlog-sweep` step 6, with one umbrella body drafted, and the scan
-- [ ] Step 7: file the umbrella with no label, write its number in the file in place of
+- [x] `/backlog-sweep` step 6, with one umbrella body drafted, and the scan
+- [x] Step 7: file the umbrella with no label, write its number in the file in place of
   the stand-in, make the three body edits above, and run the tick, lanes, model and umbrella checks. No
   closure to comment
-- [ ] Step 8 on this branch, never the default branch
+- [x] Step 8 on this branch, never the default branch
 - [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge
   `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads
 - [ ] Step 8's re-read with `MODE=push` before each push

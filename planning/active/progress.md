@@ -95,3 +95,14 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-29
+
+- Resumed at the parked commit 0ed8f40; merged `origin/main`. Of the plan's files only `CLAUDE.md` had
+  moved, in its synced conventions, and the sentence batch 25 names still stands. No open decision.
+- The go's re-read: 26 of 26 frozen issues open, none new. #161 was edited, with the owner's answers to
+  its own plan's three questions; nothing here rests on them.
+- The pass written from the parked edit script; every frozen issue placed. The files several moves edit
+  hold each move's lines in different places, so no section per move was added.
+- Move 20's umbrella filed as #170; the bodies of #166, #132 and #65 edited as the plan has them. Every
+  open move ticks on a copy, the lanes print the six clashes, the scan is clean.
