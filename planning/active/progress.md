@@ -112,3 +112,7 @@ mandate; the merge stays with me.
   planted no defect and was removed. Round 2 (`76241a9`): 3 findings, all fixed, one a crash on a column that is an
   array of one dimension.
 - 159 mutation rows on the five files touched: all noticed. The alignment check: PASS.
+- At `76241a9`: the whole suite, 713 tests, 0 failed, 1 skipped (a run of `goccu()` too large for unmarked, as on
+  `main`), in 7 minutes 35 seconds at 4 test processes; `R CMD check` without its tests, examples included: OK.
+- Round 3: 2 findings, both of wording, one inside round 1's rewording of the help on renaming. That sentence is cut,
+  not reworded again. A defect inside a fix means the review ends by an enumeration: round 4 checks every sentence.

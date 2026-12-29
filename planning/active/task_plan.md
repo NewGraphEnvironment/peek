@@ -108,7 +108,7 @@ recovery sources, and the new file goes in `records_steps`.
   - check every row's source against the tree without running any, before running rows by id
 - [ ] `/code-check branch`, its fixes in, and `main` merged in (the open pull request for #151 edits `CLAUDE.md`, `data-raw/recovery_mutate.R`, `research/lessons.md` and `data-raw/logs/recovery_run/README.md`; the work on #162 may edit those, `research/records.md` and `NEWS.md`), before the rows run
 - [x] The rows on every file the branch touched run by id with `--workers=8`, logged as `data-raw/logs/recovery_run/<yyyymmdd>_i161_recovery_mutate_pool.txt` and described in that folder's `README.md`, all noticed. Not the whole table: no model's source changes
-- [ ] The whole suite, test files split into groups and run side by side, never one after another; `R CMD check`'s examples; `data-raw/bayesian_alignment_check.R` once
+- [x] The whole suite, test files split into groups and run side by side, never one after another; `R CMD check`'s examples; `data-raw/bayesian_alignment_check.R` once
 - [x] `research/lessons.md`: what the branch learned, under its topic
 
 ## Plan review
@@ -117,7 +117,7 @@ recovery sources, and the new file goes in `records_steps`.
 
 ## Validation
 
-- [ ] Tests pass
+- [x] Tests pass
 - [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion

@@ -9,8 +9,7 @@
 #'
 #' Renaming the taxa in the table does not do it. Where a unit detected both at one `time`, or
 #' with no `time` as an electrofishing pass does, the table then says one thing twice and
-#' [pk_records_check()] refuses it. Where a unit did not detect one and could not say of the
-#' other, the table is refused or the unit reads as a miss.
+#' [pk_records_check()] refuses it.
 #'
 #' @section What a unit says of the pool:
 #' What its names say together, each read as [pk_history_build()] reads it: detected where any

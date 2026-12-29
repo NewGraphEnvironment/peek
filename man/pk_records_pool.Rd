@@ -31,8 +31,7 @@ under a name of its own, so histories, catches and the species matrix all see th
 \details{
 Renaming the taxa in the table does not do it. Where a unit detected both at one \code{time}, or
 with no \code{time} as an electrofishing pass does, the table then says one thing twice and
-\code{\link[=pk_records_check]{pk_records_check()}} refuses it. Where a unit did not detect one and could not say of the
-other, the table is refused or the unit reads as a miss.
+\code{\link[=pk_records_check]{pk_records_check()}} refuses it.
 }
 \section{What a unit says of the pool}{
 

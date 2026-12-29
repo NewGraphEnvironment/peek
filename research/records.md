@@ -322,11 +322,11 @@ to. Read as UTC and then moved by longitude, it is moved twice: on the example b
 
 **Verified:** 2026-12-29 · **Issues:** #161 · **Produced by:** `pk_records_pool()` and its tests.
 
-- **A unit says of the pool what its names say together**, each read by the history's rule: caught
+- **A unit says of the pool what its names say together:** caught
   where any was, else unknown where any is, else not caught. A name its survey never holds is not read.
 - **An unknown row stays where every detection has a time:** a camera that saw one name in week 1 and cannot
   say of the other is unknown in week 2, not a miss.
-- **A joint code (`BT/DV`) is a name of its own.** Left out, a pass catching only it is unknown.
+- **A joint code (`BT/DV`) is a name of its own.** Left out, a pass catching only it is unknown where it hides the others.
 - **The pool's rows replace the names'** (owner, 2026-12-29).
 
 ## Units larger than a deployment, and short visits
