@@ -41,7 +41,7 @@ MOVES = """| - [ ] 20 | #90001 | 24, 25: what the help says of a fit's values; s
 
 ORDER = """| 24 | #90001 | what the help says of a fit's values: #145, #166 | 2 | for each, help text alone (suggested) or a change to what a fit returns or prints, which costs logged runs | — | both add to the help of the same fits and move lines the two alignment files cite, so those rows are updated and the alignment check run once; with help text alone, no logged run |
 | 25 | #90001 | statements that no longer hold: #99, #137 | 2 | whether an abundance interval of width 0 is reported as it is (suggested) or widened to a fish, which costs removal's logged run | — | small edits to prose with no run of their own, so they share batch 24's review and its one wait on the check |
-| 26 | #132 | the lessons and records notes, cut to what holds: #132 | 1 | — | likely | one pass over two of the files the research check flags for length, both prose; most branches add to `research/lessons.md`, and those that change a reader or a history step to `research/records.md` |
+| 26 | #132 | the lessons and records notes, cut to what holds: #132 | 1 | — | likely | one pass over two of the files the research check flags for length, both prose |
 """
 
 BATCHES = """### 24. What the help says of a fit's values

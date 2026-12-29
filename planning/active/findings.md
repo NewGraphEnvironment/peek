@@ -15,7 +15,8 @@ Against `origin/main` `89a39d5` (peek 0.9.0), on 2026-12-27.
 
 - **Unplaced issues:** #166, with no comment. #167 is this pass. Every single's body was read for what
   it waits on: only #132's wait has lapsed (pull request #160 merged that day).
-- **What changed since the last pass's `4198f48`:** pull request #160's tests, scripts, logs and notes.
+- **What changed since the last pass's `4198f48`:** pull request #160's tests, scripts,
+  logs and notes, and `DESCRIPTION`, `CLAUDE.md` and the check's workflow.
   Nothing under `R/` or `vignettes/`.
 - **#166's example**, run on `main`: p-value 0.02, chi-square 1926986536426624256.0, c-hat
   286579917369.84, 116 distinct histories of which 102 are seen once. The body's numbers to the digit.

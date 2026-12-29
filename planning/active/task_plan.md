@@ -14,7 +14,8 @@ pane: parked for the coordinator's plan gate. Mechanism decided in the draft:
 - #166 is batched with #145, not alone: both add to the help of the same fits, and both move lines the
   two alignment files cite, so those rows are updated and the alignment check run once.
 - #99 and #137 leave the singles for the same move. Each is a small edit to prose that waits on nothing,
-  and nothing starts a single; #99 has stood on a public page since 2026-11-27. The owner's go of
+  and nothing starts a single; #99's clause is on a
+  public page, and the issue has stood since 2026-11-27. The owner's go of
   2026-11-27 had #99 as a single, as that pass proposed, with no reason that still holds.
 - #132 is a move of its own, its own umbrella. The draft had it wait on moves 18 and 19; the Plan review
   showed that they share files with it and give it nothing it needs, so it waits on nothing, by the
@@ -82,7 +83,7 @@ Each of these singles would edit a file of move 20 and waits on an answer or on 
 move 20 goes first: #38, #81, #107 and #139 (the fits, or `R/pk_diag_gof.R`); #56, #80 and #83 (the
 alignment files or their check); #65 (`research/recovery.md`); #29 (`research/dependencies.md`). #27,
 #28 and #104 each add to `research/records.md`, as move 21 does: whichever merges second brings `main`
-in. Batches 24 and 25 say the order.
+in. Batches 24 and 25 say the order, and the line of #65 says its own.
 
 ### Research issues
 
@@ -98,8 +99,8 @@ Its head, as filed; the start line and the two batch sections follow it, written
 
 > **If we do it:** a user of `pk_fit_occupancy()` can line `fitted$psi` up with the sites they passed and
 > does not widen standard errors by a c-hat that measures nothing, and the removal article and the
-> research notes say what holds now. **If we never do:** values go on the wrong sites wherever a site had
-> no visit, c-hat values in the billions print with help that calls them overdispersion, and four
+> research notes say what holds now. **If we never do:** a user who matches those
+> values to sites by row number puts them on the wrong sites wherever a site had no visit, c-hat values in the billions print with help that calls them overdispersion, and four
 > statements stay false.
 >
 > Move 20 of `planning/backlog.md`, which holds each batch as it stands. Start it with `/planning-init`

@@ -102,8 +102,10 @@ mandate; the merge stays with me.
   moved, in its synced conventions, and the sentence batch 25 names still stands. No open decision.
 - The go's re-read: 26 of 26 frozen issues open, none new. #161 was edited, with the owner's answers to
   its own plan's three questions; nothing here rests on them.
-- The pass written from the parked edit script; every frozen issue placed. The files several moves edit
-  hold each move's lines in different places, so no section per move was added.
+- The pass written from the parked edit script; every frozen issue placed. No section per
+  move was added to a file several moves edit: moves 18 and 19 are held, so only move 20 would have had
+  one. `NEWS.md` and the README of `data-raw/logs/recovery_run/` take each move's lines in one place, so
+  each of moves 18, 19 and 20 to merge puts the next in conflict there, for its own session to resolve.
 - Move 20's umbrella filed as #170; the bodies of #166, #132 and #65 edited as the plan has them. Every
   open move ticks on a copy, the lanes print the six clashes, the scan is clean.
 - `/code-check branch`, rounds 1 to 3: two findings each, all fixed. The first: another repo's issue had
@@ -111,3 +113,7 @@ mandate; the merge stays with me.
   called settled. The third: batch 26 was said to hold files every branch adds to, and the sentence
   round 2 reworded was wrong again, so it was cut and #29's body given its order. A defect inside a fix, so
   round 4 is an enumeration.
+- Round 4 walked every sentence of the pass, 372 of them split by script, in two halves: six false. Four in
+  the planning files, corrected; batch 26's reason, wrong a second time, cut; #170's opening, given #145's
+  condition. GitHub's hourly limit was nearly spent, so the round read saved copies and the live re-read
+  followed it.
