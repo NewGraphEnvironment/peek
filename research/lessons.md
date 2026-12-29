@@ -410,7 +410,7 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
 - **Before testing a check that filters, look at the filtered value in the made-up bundle.** Every
   time in it ended `:00`, which the check of shared pictures leaves out, so a planted case could not
   have been found; its file names were empty, and the example's follow the order it was simulated in,
-  not time. The plan's review found all three by probing the bundles. (#162, 2026-12-27)
+  not time. All three were found while planning, by probing the bundles. (#162, 2026-12-27)
 - **A tie-break can hide the defect a row restores.** Comparing 17-digit numbers as doubles left the
   order right, since names equal in number are then ordered by the name. The test needed a second
   number that disagrees with the first (`...123-2`, `...124-1`). (#162, 2026-12-29)

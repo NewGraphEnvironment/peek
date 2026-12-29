@@ -113,5 +113,10 @@ mandate; the merge stays with me.
   branch, side by side on a loaded machine). The check names no pair in the first and one in the second; on a
   cut of that pair the fix leaves out 520 pictures in 544 rows, the larger deployment goes from 2,244
   detections to 1,944, and the check passes. 439 of the shared pictures are off the whole minute
-- `R CMD check` at `a9a58a3`: Status OK, 5,727 passed, 21 skipped (they need the source tree)
+- `R CMD check` at `a9a58a3`: Status OK, 5,727 passed, 21 skipped (20 need the source tree, and
+  one is the `unmarked` limit the suite expects)
 - Every `wi-` mutation row at `5e89845`: 161 of 161 noticed (log in `data-raw/logs/recovery_run/`)
+- The suite from source at `5e89845`, one process a file: 714 tests in 43 files, none failed, the one expected
+  skip. Lint: against `main`, three `object_usage` lints on test helpers, a kind the file already has
+- `/code-check` round 6 read the log, its README entry, the lessons and a rewrap of one help paragraph
+  (`14cdd8b`): two wrong sentences in this account and the lessons, corrected

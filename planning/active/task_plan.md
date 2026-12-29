@@ -182,15 +182,15 @@ options as they were asked are in the issue. All three are (a), as this plan was
       directory's README; every row noticed, every new test red under at least one,
       but one that shows only that there is no error on empty input, named in the log's README row
       (review 19)
-- [ ] At one time, as separate processes: the suite one process a file, `lintr` against a scratch install
+- [x] At one time, as separate processes: the suite one process a file, `lintr` against a scratch install
       and compared with `main`'s, and `R CMD check`
 - [x] Lessons to `research/lessons.md`, "Readers", if the work taught any
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved: the fix by planting the run in a bundle and reading back what the bundle
