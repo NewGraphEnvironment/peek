@@ -120,7 +120,7 @@ recovery sources, and the new file goes in `records_steps`.
 - [x] Tests pass
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved: the pooled table by #161's example and each state worked by hand; the rule by
 the drawn tables, against the names' own histories; each guard by its mutation row; that nothing else
