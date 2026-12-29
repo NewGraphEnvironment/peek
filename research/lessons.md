@@ -403,6 +403,17 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   read before and after the fix, took 7 seconds in all, where one read of the whole survey takes
   about 85, and their dropped rows were `identical()` to the survey's. (#153, 2026-12-25)
 
+- **A step that merges rows is held to what the rows said apart.** `pk_records_pool()` is tested as one
+  equality: the pool's history is its names' own put together, on drawn tables, for every kind of
+  visit. It found what the issue's written rule missed, an unknown row beside a timed detection that
+  the other weeks still need (78 histories by days, over 150 drawn tables). (#161, 2026-12-29)
+- **Where a function checks its table first and last, the test of the first gives it a table the work
+  between would mend.** A missing column is refused by either check with one message, so the mutation
+  row that took the first away went unnoticed; a taxon said twice in a unit is merged away before the
+  last check sees it. (#161, 2026-12-29)
+- **A column can be an array of one dimension.** `x$total <- tapply(...)[x$site]` makes one, so "it has
+  a `dim`" is not "it is a matrix": ask for `length(dim(v)) > 1`. (#161, 2026-12-29)
+
 ## Articles, write-ups and their review
 
 - **Render an article for review from an install of the branch in a scratch library**

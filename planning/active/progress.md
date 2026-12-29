@@ -108,3 +108,7 @@ mandate; the merge stays with me.
   weekly history equals the two put together. 100,000 rows of three names: 1.2 s of processor time.
 - knowledge 0.23.7 is in a private library for this branch's runs (`R_LIBS`); other sessions were using the shared one,
   which still holds 0.19.0.
+- `/code-check branch` round 1 (`db0d02e`): 7 findings, all fixed; three mutation rows went unnoticed, one of which
+  planted no defect and was removed. Round 2 (`76241a9`): 3 findings, all fixed, one a crash on a column that is an
+  array of one dimension.
+- 159 mutation rows on the five files touched: all noticed. The alignment check: PASS.

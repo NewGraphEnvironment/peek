@@ -101,15 +101,15 @@ recovery sources, and the new file goes in `records_steps`.
 - [x] `research/records.md`: a short section on several names as one species (the rule, the unknown row kept, the joint code) and the header's dates and issues. It is past the research check's length (4,530 words by `wc -w`), so it ends no longer than it began
 - [x] `CLAUDE.md` above its marker: the function in the list, "All four are listed in `records_steps`" made five, and the `records` row of the names table, which says reading and checking only
 - [x] `NEWS.md` under a development heading: `pk_records_pool()`, with #161
-- [ ] `data-raw/recovery_mutate.R`:
+- [x] `data-raw/recovery_mutate.R`:
   - re-point the rows that quote `records_steps`' lines where the new entry moves them (`records-steps-missing`, `-units-missing`, `-days-missing`, `-matrix-missing`), and add one for the new file
   - a row for each guard and rule of the function: any name caught read as a miss; an unknown name read as 0; the unknown row beside timed detections dropped; two names at one time left as two rows; counts not added; a missing count read as 0; the names' rows left in; another taxon's rows taken; differing columns kept; `event` let through; `name` in use let through; the no-row warning silent; the first check of the table removed; two offsets in one unit let through; a name the survey never holds read by the rule; the row order lost
   - the header's list of row groups gains this one
   - check every row's source against the tree without running any, before running rows by id
 - [ ] `/code-check branch`, its fixes in, and `main` merged in (the open pull request for #151 edits `CLAUDE.md`, `data-raw/recovery_mutate.R`, `research/lessons.md` and `data-raw/logs/recovery_run/README.md`; the work on #162 may edit those, `research/records.md` and `NEWS.md`), before the rows run
-- [ ] The rows on every file the branch touched run by id with `--workers=8`, logged as `data-raw/logs/recovery_run/<yyyymmdd>_i161_recovery_mutate_pool.txt` and described in that folder's `README.md`, all noticed. Not the whole table: no model's source changes
+- [x] The rows on every file the branch touched run by id with `--workers=8`, logged as `data-raw/logs/recovery_run/<yyyymmdd>_i161_recovery_mutate_pool.txt` and described in that folder's `README.md`, all noticed. Not the whole table: no model's source changes
 - [ ] The whole suite, test files split into groups and run side by side, never one after another; `R CMD check`'s examples; `data-raw/bayesian_alignment_check.R` once
-- [ ] `research/lessons.md`: what the branch learned, under its topic
+- [x] `research/lessons.md`: what the branch learned, under its topic
 
 ## Plan review
 
