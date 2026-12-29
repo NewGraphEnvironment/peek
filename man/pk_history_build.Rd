@@ -20,7 +20,9 @@ which is run first.}
 
 \item{taxon}{The taxon to build the history for, as the table writes it. One string. A
 taxon the table never names gives a warning, since a misspelt name and a species never
-seen look the same.}
+seen look the same. To read several as one species, such as two the survey could not always
+tell apart, pool them first with \code{\link[=pk_records_pool]{pk_records_pool()}}: asked for one name, a unit that
+detected only the other is a miss.}
 
 \item{visit}{What one visit is: \code{"visit"}, \code{"replicate"}, or a whole number of days, 1 or
 more. Default \code{"visit"}.}
@@ -203,6 +205,7 @@ pk_history_build(ef, taxon = "coho", visit = "replicate", count = TRUE)
 }
 \seealso{
 \code{\link[=pk_history_matrix]{pk_history_matrix()}} for several taxa at once, a site's visits read together,
-\code{\link[=pk_history_days]{pk_history_days()}}, \code{\link[=pk_history_units]{pk_history_units()}}, \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}}, \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}},
-\code{\link[=pk_records_check]{pk_records_check()}}, \code{\link[=pk_effort_tally]{pk_effort_tally()}}
+\code{\link[=pk_records_pool]{pk_records_pool()}} for several names read as one species, \code{\link[=pk_history_days]{pk_history_days()}},
+\code{\link[=pk_history_units]{pk_history_units()}}, \code{\link[=pk_fit_occupancy]{pk_fit_occupancy()}}, \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}}, \code{\link[=pk_records_check]{pk_records_check()}},
+\code{\link[=pk_effort_tally]{pk_effort_tally()}}
 }

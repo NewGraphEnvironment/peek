@@ -5,7 +5,7 @@ template:
 
 reference:
 - title: Read and check records
-  desc: Read detection records from files on disk into one table, and check them.
+  desc: Read detection records from files on disk into one table, check them, and read several taxa as one species.
   contents:
   - starts_with("pk_records_")
 - title: Events

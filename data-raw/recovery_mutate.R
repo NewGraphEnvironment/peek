@@ -33,7 +33,7 @@
 # follow those, then the Wildlife Insights reader's (peek#25), the times of day's (peek#55) and the
 # units and short visits' (peek#79), then the cameras' clock's (peek#121), then those for what the
 # Wildlife Insights reader drops and for a clock that reset (peek#126, peek#153), the calendar's
-# (peek#130) and the species by units matrix's (peek#59).
+# (peek#130), the species by units matrix's (peek#59) and the pool's of several taxa (peek#161).
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -6344,7 +6344,7 @@ mutations <- list(
     edits = list(c(
       paste0(
         "records_steps <- c(\n  \"R/pk_history_times.R\", \"R/pk_history_units.R\", \"R/pk_history_days.R\", ",
-        "\"R/pk_history_matrix.R\"\n)"
+        "\"R/pk_history_matrix.R\",\n  \"R/pk_records_pool.R\"\n)"
       ),
       "records_steps <- character()"
     )),
@@ -8316,6 +8316,317 @@ mutations <- list(
     edits = list(c(
       "\"R/pk_history_days.R\", \"R/pk_history_matrix.R\"",
       "\"R/pk_history_days.R\""
+    )),
+    tests = "recovery-bundle"
+  ),
+  # ---- several taxa read as one species (peek#161)
+  list(
+    id = "pool-caught-miss",
+    what = "a pool that was caught read as a miss",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "says <- ifelse(seen[first], 1L,",
+      "says <- ifelse(seen[first], 0L,"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-unknown-zero",
+    what = "an unknown name read as not caught",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "ifelse(unknown[ui[first]], NA_integer_, 0L)",
+      "0L"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-unknown-all",
+    what = "a pool unknown only where every name is",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "  Reduce(`|`, says)",
+      "  Reduce(`&`, says)"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-held-table",
+    what = "a name another survey holds read as one this survey does",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "of_unit %in% survey[x$taxon %in% taxon] &",
+      "taxon %in% x$taxon &"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-held-none",
+    what = "a name in no row unknown wherever a unit cannot say",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "of_unit %in% survey[x$taxon %in% taxon] & is.na(",
+      "is.na("
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-beside-dropped",
+    what = "the unknown row beside timed detections dropped",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "(!among(seen)[ui] | beside)",
+      "!among(seen)[ui]"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-beside-untimed",
+    what = "an unknown row kept beside a detection with no time",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "beside <- is.na(x$detected) & !among(seen & is.na(x$time))[ui]",
+      "beside <- is.na(x$detected)"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-beside-zero",
+    what = "a row of 0 kept beside detections",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "beside <- is.na(x$detected) & ",
+      "beside <- "
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-time-two-rows",
+    what = "two names at one time left as two rows",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "  first <- row[",
+      "  one <- seq_along(row)\n  first <- row["
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-time-seconds",
+    what = "two detections under a second apart made one",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "time = as.numeric(x$time[row])",
+      "time = format(x$time[row])"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-count-first",
+    what = "the counts of two names not added",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "one, sum))",
+      "one, function(v) v[1]))"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-count-missing",
+    what = "a missing count read as 0",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "one, sum))",
+      "one, sum, na.rm = TRUE))"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-count-unknown",
+    what = "a count given where the pool is unknown",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "ifelse(is.na(says), NA_real_, count)",
+      "count"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-count-integer",
+    what = "counts added as integers, which overflow",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "tapply(as.numeric(x$count[row]), one",
+      "tapply(x$count[row], one"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-rows-left",
+    what = "the names' own rows left in the table",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "x[!mine | seq_along(mine) %in% first, ,",
+      "x[, ,"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-rows-taken",
+    what = "the rows of other taxa taken out",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "x[!mine | seq_along(mine) %in% first, ,",
+      "x[seq_along(mine) %in% first, ,"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-rows-order",
+    what = "the pool's rows put after the rest",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "x[!mine | seq_along(mine) %in% first, ,",
+      "x[c(which(!mine), first), ,"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-columns-kept",
+    what = "a column that differs among merged rows keeping the first one's value",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "    if (!length(differ)) next\n",
+      "    next\n"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-columns-alone",
+    what = "a list column emptied on a row nothing was merged into",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "first[tabulate(one) > 1L & !units_agree(",
+      "first[!units_agree("
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-columns-matrix",
+    what = "a matrix column compared by its first column alone",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "units_agree(if (is.null(dim(v))) v[row] else v, one)",
+      "units_agree(v[row], one)"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-event",
+    what = "a table with numbered events let through",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "if (\"event\" %in% names(x)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-name-used",
+    what = "a name another taxon has let through",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "if (name %in% setdiff(x$taxon, taxa)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-name-blank",
+    what = "a blank name let through",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "if (suppressWarnings(grepl(",
+      "if (FALSE && suppressWarnings(grepl("
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-name-type",
+    what = "a name that is not one string let through",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "  chk::chk_string(name)\n",
+      ""
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-taxa-unchecked",
+    what = "taxa that name nothing let through",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "  taxa <- matrix_taxa(taxa)\n",
+      ""
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-unseen-silent",
+    what = "a name in no row left out without a word",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "    warning(\"No row of",
+      "    paste(\"No row of"
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-unchecked",
+    what = "a table that was not checked pooled",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "  x <- pk_records_check(x)\n",
+      ""
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-offsets",
+    what = "two offsets in one unit let through",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "  records_clock(x)\n",
+      ""
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-no-rows",
+    what = "a table with no rows warned about",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "  if (!nrow(x)) return(x)\n",
+      ""
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "pool-nothing-held",
+    what = "a table that holds none of the taxa not returned as it was",
+    file = "R/pk_records_pool.R",
+    edits = list(c(
+      "  if (!any(mine)) return(x)\n",
+      ""
+    )),
+    tests = "pk_records_pool"
+  ),
+  list(
+    id = "records-steps-pool-missing",
+    what = "the step that pools taxa in no list of files outside the recovery sources",
+    file = "R/records-columns.R",
+    edits = list(c(
+      "\"R/pk_history_matrix.R\",\n  \"R/pk_records_pool.R\"",
+      "\"R/pk_history_matrix.R\""
     )),
     tests = "recovery-bundle"
   ),

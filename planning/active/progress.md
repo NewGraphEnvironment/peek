@@ -103,3 +103,8 @@ mandate; the merge stays with me.
   the files Phase 1 edits moved. For Phase 2: `tests_start()` now runs each mutation row's tests serially, and
   occupancy, multi-scale and overlap have `-hard` test files; both stand as the plan has them.
 - The owner answered all three questions (a): recorded in `task_plan.md`.
+- Phase 1: the tests were red without the function (16 of 16 tests), green with it. #161's example, each state by hand,
+  30 drawn tables by six kinds of visit, 40 drawn for the matrix. The example camera bundle pooled two species: the
+  weekly history equals the two put together. 100,000 rows of three names: 1.2 s of processor time.
+- knowledge 0.23.7 is in a private library for this branch's runs (`R_LIBS`); other sessions were using the shared one,
+  which still holds 0.19.0.

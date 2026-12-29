@@ -87,7 +87,9 @@
 #'   which is run first.
 #' @param taxon The taxon to build the history for, as the table writes it. One string. A
 #'   taxon the table never names gives a warning, since a misspelt name and a species never
-#'   seen look the same.
+#'   seen look the same. To read several as one species, such as two the survey could not always
+#'   tell apart, pool them first with [pk_records_pool()]: asked for one name, a unit that
+#'   detected only the other is a miss.
 #' @param visit What one visit is: `"visit"`, `"replicate"`, or a whole number of days, 1 or
 #'   more. Default `"visit"`.
 #' @param replicate `TRUE` keeps the replicates of each visit apart, for a model with two
@@ -120,8 +122,9 @@
 #'   holding the number caught.
 #'
 #' @seealso [pk_history_matrix()] for several taxa at once, a site's visits read together,
-#'   [pk_history_days()], [pk_history_units()], [pk_fit_occupancy()], [pk_fit_multiscale()],
-#'   [pk_records_check()], [pk_effort_tally()]
+#'   [pk_records_pool()] for several names read as one species, [pk_history_days()],
+#'   [pk_history_units()], [pk_fit_occupancy()], [pk_fit_multiscale()], [pk_records_check()],
+#'   [pk_effort_tally()]
 #' @export
 #' @examples
 #' x <- readRDS(system.file("extdata", "records_example.rds", package = "peek"))

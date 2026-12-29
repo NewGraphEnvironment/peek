@@ -43,6 +43,8 @@
 #'   a Dolly Varden absence, as a Dolly Varden caught alone counts as a bull trout one.
 #'
 #' Species codes are kept as the source wrote them. A names file is joined by the caller.
+#' [pk_records_pool()] reads several codes as one species, such as bull trout, Dolly Varden and
+#' the codes that could be either; a joint code left out is one that hides the others.
 #'
 #' @section The columns kept:
 #' Beyond the table's columns, each row keeps its pass's `KEY` (the export's identifier),
@@ -75,7 +77,7 @@
 #' @return A detection-record table (see [pk_records_check()], which it passes), with the
 #'   columns above after the table's own.
 #'
-#' @seealso [pk_records_check()], [pk_history_build()], [pk_fit_removal()]
+#' @seealso [pk_records_check()], [pk_records_pool()], [pk_history_build()], [pk_fit_removal()]
 #' @export
 #' @examples
 #' if (requireNamespace("knowledge", quietly = TRUE)) {
