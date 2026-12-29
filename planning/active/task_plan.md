@@ -45,7 +45,7 @@ None. unmarked 1.5.2 is still CRAN's latest (#51), and no open issue's asks are 
     and `CLAUDE.md`. Gate: whether an abundance interval of width 0 is reported as it is (suggested).
     Headless: no, for that question.
 - **Move 21, umbrella #132** (1 issue), model `sonnet`: prose, with the test that reads one table named.
-  - **Batch 26, the two notes every branch writes** (#132). `research/lessons.md` and
+  - **Batch 26, the lessons and records notes, cut to what holds** (#132). `research/lessons.md` and
     `research/records.md` are cut to what holds now. It waits on nothing. No gate. Headless: likely.
 
 **Moves 20 and 21 can start once this merges.** Moves 18 and 19 are planned and parked, each with three open
@@ -82,8 +82,7 @@ Each of these singles would edit a file of move 20 and waits on an answer or on 
 move 20 goes first: #38, #81, #107 and #139 (the fits, or `R/pk_diag_gof.R`); #56, #80 and #83 (the
 alignment files or their check); #65 (`research/recovery.md`); #29 (`research/dependencies.md`). #27,
 #28 and #104 each add to `research/records.md`, as move 21 does: whichever merges second brings `main`
-in. Batches 24 and 25 say the order. Only #65 is planned from its body alone, its
-gate the form of the split, and meets a member in one section, so only its body is edited.
+in. Batches 24 and 25 say the order.
 
 ### Research issues
 
@@ -125,6 +124,8 @@ Its head, as filed; the start line and the two batch sections follow it, written
   the files stand at 8,580 and 3,382 words."
 - **#65**, at its end: "After move 20 of `planning/backlog.md`, which rewords one sentence of the removal
   section (#99)."
+- **#29**, at its end, added on 2026-12-29 after review round 3: "After move 20 of `planning/backlog.md`,
+  which makes what `research/dependencies.md` says of crate true of today (#137)."
 
 ### The placed count
 
@@ -132,7 +133,7 @@ Frozen set: 26 open issues. Batched 7 (#99, #132, #137, #145, #161, #162, #166),
 (#9), and this sweep's own issue (#167), named only in the `**Verified:**` paragraph. None closed, none
 transferred, none left open in a ticked batch. The coverage check on the draft names only #167.
 
-public repo: the file, the umbrella's body and the three edits will be scanned before writing.
+public repo: the file, the umbrella's body and the body edits will be scanned before writing.
 
 ## Phase 1: Write the pass
 
@@ -146,7 +147,7 @@ public repo: the file, the umbrella's body and the three edits will be scanned b
   corrected, and the word counts of batch 26 are read again
 - [x] `/backlog-sweep` step 6, with one umbrella body drafted, and the scan
 - [x] Step 7: file the umbrella with no label, write its number in the file in place of
-  the stand-in, make the three body edits above, and run the tick, lanes, model and umbrella checks. No
+  the stand-in, make the body edits above, and run the tick, lanes, model and umbrella checks. No
   closure to comment
 - [x] Step 8 on this branch, never the default branch
 - [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge

@@ -271,7 +271,7 @@ moves, and #9 points here.
 | - [ ] 18 | #162 | 22: pictures filed under the wrong deployment (1 issue) | open: start here | B | — | opus |
 | - [ ] 19 | #161 | 23: several taxa read as one species (1 issue) | open | A | 14 | opus |
 | - [ ] 20 | #170 | 24, 25: what the help says of a fit's values; statements that no longer hold (4 issues) | open | C | — | opus |
-| - [ ] 21 | #132 | 26: the two notes every branch writes (1 issue) | open | D | — | sonnet |
+| - [ ] 21 | #132 | 26: the lessons and records notes, cut to what holds (1 issue) | open | D | — | sonnet |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
 release.
@@ -305,7 +305,7 @@ release.
 | 23 | #161 | several taxa read as one species: #161 | 1 | which of #161's three options (suggested: its second, a function beside the readers), and the function's name | — | after move 14, whose `history_state()` is the one place a unit's word on a taxon is read |
 | 24 | #170 | what the help says of a fit's values: #145, #166 | 2 | for each, help text alone (suggested) or a change to what a fit returns or prints, which costs logged runs | — | both add to the help of the same fits and move lines the two alignment files cite, so those rows are updated and the alignment check run once; with help text alone, no logged run |
 | 25 | #170 | statements that no longer hold: #99, #137 | 2 | whether an abundance interval of width 0 is reported as it is (suggested) or widened to a fish, which costs removal's logged run | — | small edits to prose with no run of their own, so they share batch 24's review and its one wait on the check |
-| 26 | #132 | the two notes every branch writes: #132 | 1 | — | likely | one pass over the two files the research check flags for length, both prose, both added to by nearly every branch |
+| 26 | #132 | the lessons and records notes, cut to what holds: #132 | 1 | — | likely | one pass over two of the files the research check flags for length, both prose; most branches add to `research/lessons.md`, and those that change a reader or a history step to `research/records.md` |
 
 ### 1. The mutation table side by side
 
@@ -717,7 +717,7 @@ that costs removal's logged run and would be split from this move.
 
 Members: #99, #137.
 
-### 26. The two notes every branch writes
+### 26. The lessons and records notes, cut to what holds
 
 - [ ] Carried by move 21, #132
 

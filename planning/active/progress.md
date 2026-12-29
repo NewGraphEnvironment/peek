@@ -106,3 +106,8 @@ mandate; the merge stays with me.
   hold each move's lines in different places, so no section per move was added.
 - Move 20's umbrella filed as #170; the bodies of #166, #132 and #65 edited as the plan has them. Every
   open move ticks on a copy, the lanes print the six clashes, the scan is clean.
+- `/code-check branch`, rounds 1 to 3: two findings each, all fixed. The first: another repo's issue had
+  closed since the park. The second: #97's line pointed at finished work, and #65's open choice was
+  called settled. The third: batch 26 was said to hold files every branch adds to, and the sentence
+  round 2 reworded was wrong again, so it was cut and #29's body given its order. A defect inside a fix, so
+  round 4 is an enumeration.
