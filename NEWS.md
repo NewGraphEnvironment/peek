@@ -6,8 +6,8 @@
   the read stops where that is not the order the pictures were taken in. A check,
   `read_fixes_files`, counts the pictures left out
   ([#162](https://github.com/NewGraphEnvironment/peek/issues/162)).
-* A new check, `time_shared_pictures`, finds such pictures: it names the pairs of deployments that hold a
-  picture of one file name at one second
+* A new check, `time_shared_pictures`, finds such pictures: it counts the pairs of deployments that hold
+  a picture of one file name at one second, and names the first five
   ([#162](https://github.com/NewGraphEnvironment/peek/issues/162)).
 
 # peek 0.9.0
