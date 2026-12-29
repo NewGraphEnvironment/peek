@@ -151,19 +151,19 @@ public repo: the file, the umbrella's body and the body edits will be scanned be
   the stand-in, make the body edits above, and run the tick, lanes, model and umbrella checks. No
   closure to comment
 - [x] Step 8 on this branch, never the default branch
-- [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge
+- [x] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge
   `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads
-- [ ] Step 8's re-read with `MODE=push` before each push
-- [ ] `/planning-archive`, then `/gh-pr-push`, with the push re-read between them over the archived
+- [x] Step 8's re-read with `MODE=push` before each push
+- [x] `/planning-archive`, then `/gh-pr-push`, with the push re-read between them over the archived
   `findings.md`; the pull request's body carries `Closes #167` outside any code span, and no closing
   word before another issue
 
 ## Validation
 
-- [ ] No code changes (`planning/backlog.md` only): the pull request's check runs the suite
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] No code changes (`planning/backlog.md` only): the pull request's check runs the suite
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 The coverage check places all 26 frozen issues (#167 exempt); the reader of members lists 7 of them in
 moves 18 to 21, #145 and #166 included; the tick check says every open move ticks
