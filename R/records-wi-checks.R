@@ -169,6 +169,15 @@ wi_checks <- function(b, rec) {
   bad_yr <- !is.na(yr) & (yr < span[1] | yr > span[2])
   add("time_years", "time", paste0("images whose year is outside the deployments' years (", span[1], "-", span[2], ")"),
       paste(wi_f0(sum(bad_yr)), "images"), seen(sum(bad_yr)), sum(bad_yr))
+  pairs <- wi_shared_pairs(img, dep$deployment_id)
+  add("time_shared_pictures", "time",
+      paste("pairs of deployments that hold a picture of one file name at one second (filed twice?);",
+            "a file renamed when copied, or timed on a whole minute, is not seen"),
+      if (nrow(pairs)) paste(wi_f0(nrow(pairs)), "pairs:", paste0(
+        utils::head(pairs$first, 5), " / ", utils::head(pairs$second, 5), " (", wi_f0(utils::head(pairs$pictures, 5)),
+        " pictures)", collapse = ", "
+      )) else "none",
+      seen(nrow(pairs)), nrow(pairs))
 
   # the cameras' offset from UTC (peek#121): given or not, and whether it fits each longitude,
   # where the sun is 1 hour from UTC for each 15 degrees. No clock is set more than about 3

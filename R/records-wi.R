@@ -565,6 +565,8 @@ wi_shift_apply <- function(b, fixes) {
   open <- wi_time(empty(sh$window_from), "`fixes` window_from")
   close <- wi_time(empty(sh$window_to), "`fixes` window_to")
   written <- b$images$timestamp
+  # kept beside the moved ones, for the check of pictures that stand in two deployments
+  b$images$written <- written
   moved <- rep(FALSE, length(written))
   for (i in seq_len(nrow(sh))) {
     id <- sh$deployment_id[i]
@@ -595,6 +597,44 @@ wi_shift_apply <- function(b, fixes) {
   b$fixes$moved <- sum(moved)
   b$fixes$moved_in <- length(unique(sh$deployment_id))
   b
+}
+
+# The pairs of deployments that hold one picture (peek#162): one file name at one second, by the
+# times the camera wrote, so a clock's fix on one of the two does not hide the pair. A picture on
+# a whole minute is left out: cameras that take one on a set hour share names and times by chance.
+# `id` is the deployments' ids, and a picture of none of them is left out. Returns the pairs in
+# the deployments' order, with how many pictures each shares. Worked in whole numbers, and only
+# on the pictures whose name and time stand more than once, since a survey can hold millions.
+wi_shared_pairs <- function(img, id) {
+  at <- as.numeric(img$written)
+  k <- match(img$deployment_id, id)
+  i <- which(!is.na(at) & at %% 60 != 0 & !is.na(k))
+  twice <- function(v) duplicated(v) | duplicated(v, fromLast = TRUE)
+  whole <- function(v) match(v, unique(v))
+  # a name's number and a time's make one number, exact below 2^53
+  key <- whole(img$filename[i]) * (length(i) + 1) + whole(at[i])
+  i <- i[twice(key)]
+  key <- whole(key[twice(key)])
+  one <- wi_usable(img$filename[i]) & !duplicated(key * (length(id) + 1) + k[i])
+  o <- order(key[one], k[i][one])
+  key <- key[one][o]
+  k <- k[i][one][o]
+  # the deployments of one picture stand together: each with the next, with the one after, ...
+  first <- second <- integer()
+  lag <- 1L
+  repeat {
+    j <- seq_len(max(length(key) - lag, 0L))
+    j <- j[key[j] == key[j + lag]]
+    if (!length(j)) break
+    first <- c(first, k[j])
+    second <- c(second, k[j + lag])
+    lag <- lag + 1L
+  }
+  pair <- (first - 1) * length(id) + second
+  u <- sort(unique(pair))
+  at <- match(u, pair)
+  data.frame(first = id[first[at]], second = id[second[at]], pictures = tabulate(match(pair, u), length(u)),
+             stringsAsFactors = FALSE)
 }
 
 # The distance in metres between points given in degrees, on a sphere of the Earth's mean

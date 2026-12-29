@@ -117,7 +117,18 @@
 #' the clock (`time_offset_longitude`): no clock in the time zone database is set more than about
 #' 3 hours from its place's, so such an offset may be given with its sign turned round, or be a
 #' clock set to UTC far from Greenwich, which it also flags. A sign turned round whose offset
-#' still lies within 4 hours of the longitude's is not seen. Whether a named
+#' still lies within 4 hours of the longitude's is not seen.
+#'
+#' `time_shared_pictures` is `found` where two deployments hold a picture of one file name at one
+#' second, by the times the cameras wrote: one camera's pictures filed under another as well,
+#' which are then recorded at a place they were not taken at. It counts the pairs of deployments
+#' and names the first five, with how many pictures each shares. Where part of a deployment is
+#' another's, a `drop_files` fix leaves it out; where a whole deployment was uploaded twice, a
+#' `drop` fix does (see "Fixes"). A file renamed when it was copied is not seen, nor is a picture
+#' on a whole minute: cameras set to take one on the hour share names and times by chance, and some
+#' cameras write no seconds.
+#'
+#' Whether a named
 #' place lies inside its country or a protected area is not checked: that needs a boundary
 #' file.
 #'

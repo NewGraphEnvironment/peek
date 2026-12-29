@@ -129,14 +129,14 @@ options as they were asked are in the issue. All three are (a), as this plan was
 
 ## Phase 2: The check that finds it
 
-- [ ] Tests first, red: the case found, with the pair named, and passed once the fix is in; found
+- [x] Tests first, red: the case found, with the pair named, and passed once the fix is in; found
       still where one of the two deployments has a `timestamp` fix; the same name and time at whole
       minutes only, passed; one of the two missing from `deployments.csv`, passed; the same times
       under other names, passed; one deployment's own repeated rows, passed; three deployments sharing
       one picture as three pairs; no images, no names and no times, passed with no error
-- [ ] `R/records-wi-checks.R`: `time_shared_pictures`, on whole numbers from `match()`, not pasted text,
+- [x] `R/records-wi-checks.R`: `time_shared_pictures`, on whole numbers from `match()`, not pasted text,
       dropping first every row whose second is 0 and every name and time that stands once
-- [ ] Help, "The checks": the row, what it means, what it cannot see, and its two remedies: the new fix
+- [x] Help, "The checks": the row, what it means, what it cannot see, and its two remedies: the new fix
       for part of a deployment, `drop` for a deployment uploaded twice
 
 ## Phase 3: The article, the research file and NEWS

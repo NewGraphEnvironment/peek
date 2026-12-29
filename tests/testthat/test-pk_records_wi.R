@@ -1583,3 +1583,109 @@ test_that("a run whose names do not follow its pictures' times stops the read", 
   expect_error(files_left(twice, "3.JPG", "3.JPG", at(1:5)), "'3.JPG' stands at 2 times in d1")
   expect_identical(files_left(twice, "1.JPG", "2.JPG", at(1:5)), c("3.JPG", "3.JPG", "4.JPG"))
 })
+
+## Pictures that stand in two deployments (peek#162) ----------------------------------------
+
+shared <- function(x) wi_check(x, "time_shared_pictures")
+
+test_that("pictures filed under two deployments are found, and the fix clears them", {
+  x <- shared(read_wi(filed))
+  expect_identical(x$verdict, "found")
+  expect_identical(x$n, 1)
+  # the deer's picture is two rows, and one picture
+  expect_identical(x$value, "1 pairs: d1 / d2 (5 pictures)")
+  expect_identical(x$group, "time")
+  y <- shared(read_wi(filed, fixes = run_d2))
+  expect_identical(y$verdict, "pass")
+  expect_identical(y$n, 0)
+  expect_identical(y$value, "none")
+  # a deployment uploaded twice, whole, is cleared by leaving it out
+  whole <- function(x) {
+    x <- filed(x)
+    x$deployments <- rbind(x$deployments, transform(x$deployments[1, ], deployment_id = "d5"))
+    x$images <- rbind(x$images, transform(x$images[1:8, ], deployment_id = "d5"))
+    x
+  }
+  drop <- wi_fixes(c("d5", "drop", "", "", "uploaded twice"))
+  expect_identical(shared(read_wi(whole, fixes = drop))$value, x$value)
+})
+
+test_that("the pictures are compared by the times the camera wrote, whatever a clock's fix moves", {
+  # d1's pictures moved an hour, so its times are no longer those of the run under d2
+  fx <- wi_fixes(c("d1", "timestamp", "2020-01-05 10:00:07", "2020-01-05 11:00:07", "the clock was behind"))
+  expect_identical(shared(read_wi(filed, fixes = fx))$value, "1 pairs: d1 / d2 (5 pictures)")
+  # and a move that makes two times one makes no pair
+  apart <- function(x) {
+    x <- filed(x)
+    x$images$timestamp[1:6] <- sub(":07$", ":09", x$images$timestamp[1:6])
+    x
+  }
+  fx <- wi_fixes(c("d1", "timestamp", "2020-01-05 10:00:09", "2020-01-05 10:00:07", "two seconds ahead"))
+  expect_identical(shared(read_wi(apart, fixes = fx))$n, 0)
+})
+
+test_that("three deployments that hold one picture are three pairs", {
+  x <- read_wi(function(x) {
+    x <- named(x)
+    x$images$deployment_id[c(1, 2, 3)] <- c("d1", "d2", "d3")
+    x$images$filename[1:3] <- "IMG_0002.JPG"
+    x$images$timestamp[1:3] <- "2020-01-05 10:00:07"
+    x
+  })
+  expect_identical(shared(x)$n, 3)
+  expect_identical(shared(x)$value, "3 pairs: d1 / d2 (1 pictures), d1 / d3 (1 pictures), d2 / d3 (1 pictures)")
+})
+
+test_that("pictures that are not one picture filed twice make no pair", {
+  none <- function(edit) expect_identical(shared(read_wi(edit))[c("value", "verdict", "n")],
+                                          data.frame(value = "none", verdict = "pass", n = 0), ignore_attr = TRUE)
+  # one deployment's own burst and its picture of two rows, under one name and second
+  none(function(x) {
+    x <- named(x)
+    x$images$filename[1:2] <- "IMG_0002.JPG"
+    x
+  })
+  # on whole minutes, as cameras that take a picture on a set hour
+  none(function(x) {
+    x <- filed(x)
+    x$images$timestamp <- sub(":07$", ":00", x$images$timestamp)
+    x
+  })
+  # the same times under other names, and the same names at other times
+  none(function(x) {
+    x <- filed(x)
+    x$images$filename[16:21] <- sub("IMG", "DSC", x$images$filename[16:21])
+    x
+  })
+  none(function(x) {
+    x <- filed(x)
+    x$images$timestamp[16:21] <- sub(":07$", ":08", x$images$timestamp[16:21])
+    x
+  })
+  # one of the two is no deployment of the bundle's
+  none(function(x) {
+    x <- filed(x)
+    x$images$deployment_id[16:21] <- "dx"
+    x
+  })
+  # no name at all, or none that is one, at one second in two deployments
+  for (nm in c(NA, " ", "NA")) {
+    none(function(x) {
+      x <- filed(x)
+      x$images$filename <- nm
+      x
+    })
+  }
+})
+
+test_that("the check of shared pictures reads a bundle with no pictures, and one with no times", {
+  expect_identical(shared(read_wi(function(x) {
+    x$images <- x$images[0, ]
+    x
+  }))$n, 0)
+  expect_identical(shared(read_wi(function(x) {
+    x <- filed(x)
+    x$images$timestamp <- NA
+    x
+  }))$n, 0)
+})
