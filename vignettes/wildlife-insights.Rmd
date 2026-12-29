@@ -286,10 +286,10 @@ checks <- attr(twice, "checks")
 checks[checks$id == "time_shared_pictures", c("id", "value", "verdict")]
 ```
 
-The check is `found` where two deployments hold a picture of one file name at one second, and it
-names the two. Which of them the pictures do not belong to, and from which file to which, is for the
-caller to find, in `images.csv` and the field notes. The fix `drop_files` then leaves the run out of
-that deployment, by its first and last file names:
+The check is `found` where two deployments hold a picture of one file name at one second. It counts
+such pairs of deployments and names the first five. Which of a pair the pictures do not belong to,
+and from which file to which, is for the caller to find, in `images.csv` and the field notes. The fix
+`drop_files` then leaves the run out of that deployment, by its first and last file names:
 
 ```{r filed-fix}
 fix <- data.frame(

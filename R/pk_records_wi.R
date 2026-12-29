@@ -180,7 +180,8 @@
 #' at a place they were not taken at. A `drop_files` fix leaves them out of the deployment it names:
 #' `from` and `to` are the first and last file names of the run, as `images.csv` writes them
 #' (`filename`), both left out with every picture between them, blank or not. For one picture, give
-#' its name twice. Names are in the order of their numbers, so `9.JPG` comes before `10.JPG`, and a
+#' its name twice. Give the names as text: a number does not keep a name's zeros or all its digits,
+#' so the read stops on one (a CSV given by its path is read as text). Names are in the order of their numbers, so `9.JPG` comes before `10.JPG`, and a
 #' run holds only names that differ from its ends in nothing but their numbers. A video (`.MP4`) or
 #' a renamed copy (`IMG_0412 - Copy.JPG`) between them stays, as does a picture with no file name,
 #' and one with a file name can have a fix of its own: a deployment may have several. **A run takes

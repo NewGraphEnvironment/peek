@@ -363,18 +363,23 @@ wi_fixes_read <- function(fixes) {
   if (!all(need %in% names(fixes))) {
     wi_abort("`fixes` must have the columns ", paste(need, collapse = ", "), ".")
   }
+  # a file name of digits alone, read as a number, has lost its zeros, and past 16 digits it is
+  # another file's name; no way of writing the number gives the name back
+  text <- vapply(fixes[c("from", "to")], function(v) is.character(v) || is.factor(v), NA)
+  if ("drop_files" %in% fixes$field && !all(text)) {
+    wi_abort(
+      "`fixes` names files by numbers: `from` and `to` must be text where a fix is drop_files, since a number does ",
+      "not keep a file name's zeros or all its digits. Give the path to the CSV, or read it with ",
+      "`colClasses = \"character\"`."
+    )
+  }
   for (w in setdiff(wi_fix_window, names(fixes))) fixes[[w]] <- rep("", nrow(fixes))
   # as UTF-8, as the bundle is read: a data frame from read.csv() carries text of unknown
   # encoding, which a radix sort of the place names refuses
   f <- as.data.frame(lapply(fixes[c(need, wi_fix_window)], function(v) {
-    text <- enc2utf8(as.character(v))
-    # a file name of digits alone may come as a number, and as.character() writes 100000 as 1e+05
-    if (is.numeric(v)) {
-      whole <- is.finite(v) & v == round(v)
-      text[whole] <- sprintf("%.0f", v[whole])
-    }
-    text[is.na(text)] <- ""
-    text
+    v <- enc2utf8(as.character(v))
+    v[is.na(v)] <- ""
+    v
   }), stringsAsFactors = FALSE)
   if (any(!nzchar(wi_strip(f$reason)))) wi_abort("`fixes` has a fix with no reason.")
   bad <- setdiff(f$field, wi_fix_fields)

@@ -1482,16 +1482,24 @@ test_that("names are in the order of their numbers, not of their text", {
   expect_identical(left("IMG_1", "IMG_1", "IMG_001", "IMG_1"), "IMG_001")
 })
 
-test_that("a file name of digits alone may be given as a number", {
-  # as.character() writes 100000 as 1e+05
-  fx <- wi_runs(c("d1", "", ""))
-  fx$from <- 99999
-  fx$to <- 100000
-  expect_identical(files_left(c("99998", "99999", "100000", "100001"), fixes = fx), c("99998", "100001"))
-  # a number that is not whole is written as it was
-  fx <- wi_fixes(c("d1", "longitude", "", "", "typed wrong"))
-  fx$from <- -84.01
-  fx$to <- -84.5
+test_that("a run's file names given as numbers stop the read, and from a file they are text", {
+  # a number has lost a name's zeros, and past 16 digits it is another name: base read.csv() makes
+  # ...123 and ...125 both ...124
+  for (ends in list(c("0009", "0010"), c("20200105100000123", "20200105100000125"))) {
+    f <- tempfile(fileext = ".csv")
+    utils::write.csv(wi_runs(c("d1", ends)), f, row.names = FALSE)
+    names <- if (nchar(ends[1]) == 4) c("0008", "0009", "0010") else paste0("2020010510000012", 2:5)
+    expect_identical(files_left(names, fixes = f), names[1])
+    expect_error(files_left(names, fixes = utils::read.csv(f)), "names files by numbers")
+    expect_identical(files_left(names, fixes = utils::read.csv(f, colClasses = "character")), names[1])
+  }
+  # one end alone, whole or not, and a factor, which is text
+  fx <- wi_runs(c("d1", "9", "10"))
+  expect_error(files_left(c("8", "9", "10"), fixes = transform(fx, from = 9L)), "names files by numbers")
+  expect_error(files_left(c("8", "9", "10"), fixes = transform(fx, to = 10)), "names files by numbers")
+  expect_identical(files_left(c("8", "9", "10"), fixes = transform(fx, from = factor(from), to = factor(to))), "8")
+  # the other fixes take a number as they did
+  fx <- transform(wi_fixes(c("d1", "longitude", "", "", "typed wrong")), from = -84.01, to = -84.5)
   expect_identical(attr(read_wi(fixes = fx), "deployments")$longitude[1], -84.5)
 })
 
