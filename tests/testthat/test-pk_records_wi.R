@@ -1644,8 +1644,10 @@ test_that("three deployments that hold one picture are three pairs", {
 })
 
 test_that("pictures that are not one picture filed twice make no pair", {
-  none <- function(edit) expect_identical(shared(read_wi(edit))[c("value", "verdict", "n")],
-                                          data.frame(value = "none", verdict = "pass", n = 0), ignore_attr = TRUE)
+  none <- function(edit) {
+    x <- shared(read_wi(edit))
+    expect_identical(list(x$value, x$verdict, x$n), list("none", "pass", 0))
+  }
   # one deployment's own burst and its picture of two rows, under one name and second
   none(function(x) {
     x <- named(x)

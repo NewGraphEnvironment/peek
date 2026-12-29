@@ -7381,7 +7381,10 @@ mutations <- list(
     edits = list(
       c(
         "  match(name, u[do.call(order, c(key, list(u, method = \"radix\")))])\n",
-        "  same <- do.call(paste, c(key, list(rep(\"\", length(u)))))\n  match(same[match(name, u)], sort(unique(same), method = \"radix\"))\n"
+        paste0(
+          "  same <- do.call(paste, c(key, list(rep(\"\", length(u)))))\n",
+          "  match(same[match(name, u)], sort(unique(same), method = \"radix\"))\n"
+        )
       )
     ),
     tests = "pk_records_wi"
@@ -7759,7 +7762,10 @@ mutations <- list(
     edits = list(
       c(
         "  checks <- wi_checks(b, rec)\n",
-        "  b$images <- wi_bundle_read(dir)$images\n  b$images$written <- b$images$timestamp\n  checks <- wi_checks(b, rec)\n"
+        paste0(
+          "  b$images <- wi_bundle_read(dir)$images\n  b$images$written <- b$images$timestamp\n",
+          "  checks <- wi_checks(b, rec)\n"
+        )
       )
     ),
     tests = "pk_records_wi"
