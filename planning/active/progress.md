@@ -115,5 +115,8 @@ mandate; the merge stays with me.
   round 4 is an enumeration.
 - Round 4 walked every sentence of the pass, 372 of them split by script, in two halves: six false. Four in
   the planning files, corrected; batch 26's reason, wrong a second time, cut; #170's opening, given #145's
-  condition. GitHub's hourly limit was nearly spent, so the round read saved copies and the live re-read
-  followed it.
+  condition. GitHub's hourly limit was nearly spent, so the round read saved copies.
+- Round 5 read the 24 sentences those fixes changed: two false. One said the live re-read had been made
+  before it was; the other, a list already corrected once, was cut to the fact the plan rests on.
+- The live re-read ran on 2026-12-29 at 17:13Z, after the limit's reset: nothing new, no change of claim,
+  and every frozen issue placed.
