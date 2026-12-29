@@ -169,7 +169,11 @@ def main():
     text = insert(text, "## Singles\n", BATCHES, "before")
     for n in (99, 132, 137, 145):
         text = bullet(text, n, None)
-    text = bullet(text, 65, " It follows move 20, which rewords one sentence there.")
+    text = bullet(text, 65, " It follows move 20, which rewords one sentence there. Its gate is open: a file per model, or one file consolidated in place.")
+    old = "beside #38 and the first-user repo's issue 6.\n"
+    if text.count(old) != 1:
+        refuse("the end of #97's bullet found %d times, not once" % text.count(old))
+    text = text.replace(old, "beside #38, and it reads first what the first-user repo's issue 6 (occupancy against removal on real passes, closed 2026-12-24) found.\n")
     text = bullet(text, 81, " Its second option is one sentence in two of the help pages batch 24 edits.")
     text = insert(text, "#59 (the species by units matrix) and its umbrella #131.\n", CLOSED, "after")
     with open(path, "w", encoding="utf-8") as f:

@@ -82,8 +82,8 @@ Each of these singles would edit a file of move 20 and waits on an answer or on 
 move 20 goes first: #38, #81, #107 and #139 (the fits, or `R/pk_diag_gof.R`); #56, #80 and #83 (the
 alignment files or their check); #65 (`research/recovery.md`); #29 (`research/dependencies.md`). #27,
 #28 and #104 each add to `research/records.md`, as move 21 does: whichever merges second brings `main`
-in. Batches 24 and 25 say the order. Only #65 can start with no answer from the owner and meets a member
-in one section, so only its body is edited.
+in. Batches 24 and 25 say the order. Only #65 is planned from its body alone, its
+gate the form of the split, and meets a member in one section, so only its body is edited.
 
 ### Research issues
 
