@@ -116,3 +116,6 @@ mandate; the merge stays with me.
   `main`), in 7 minutes 35 seconds at 4 test processes; `R CMD check` without its tests, examples included: OK.
 - Round 3: 2 findings, both of wording, one inside round 1's rewording of the help on renaming. That sentence is cut,
   not reworded again. A defect inside a fix means the review ends by an enumeration: round 4 checks every sentence.
+- Round 4, the enumeration: 531 sentences the branch wrote or changed, each with a verdict; 357 true, 8 false, 166 not
+  a claim. Three findings, all of wording, none inside an earlier fix, all fixed. The pool's answers held in 1,800 more
+  pools drawn from every mix of states.

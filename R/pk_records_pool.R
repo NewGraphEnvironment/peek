@@ -104,8 +104,8 @@ pk_records_pool <- function(x, taxa, name) {
     chk::abort_chk("`x` already names a taxon \"", records_text(name), "\", which is not one of `taxa`.")
   }
   if (!nrow(x)) return(x)
-  # a unit whose rows give two offsets is refused here, as a history refuses it: with its rows
-  # made one, nothing after this could tell
+  # a unit whose rows give two offsets is refused here, as a history of days refuses it: with
+  # its rows made one, nothing after this could tell
   records_clock(x)
   unseen <- !taxa %in% x$taxon
   if (any(unseen)) {
@@ -147,7 +147,7 @@ pk_records_pool <- function(x, taxa, name) {
   x$taxon[first] <- name
   x$detected[first] <- says
   x$count[first] <- ifelse(is.na(says), NA_real_, count)
-  # nothing above can make a table the check refuses: this holds that if the code changes
+  # nothing above should make a table the check refuses: this holds that if the code changes
   pk_records_check(x[!mine | seq_along(mine) %in% first, , drop = FALSE])
 }
 
