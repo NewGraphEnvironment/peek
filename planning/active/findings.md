@@ -1,0 +1,36 @@
+# Findings — Consolidate research/lessons.md before it grows past what a branch reads at its start (#132)
+
+## Issue context
+
+**If we do it:** a branch's start reads the lessons for the topics its work touches in minutes,
+each lesson once, in the words that hold now. **If we never do:** the file grows by every
+branch's lessons (6,529 words on 2026-12-15, flagged by the research check's word count), the
+same lesson stands in several entries' words, and a start that should read three topics reads
+the whole file.
+
+`research/lessons.md` holds what each branch learned, by topic, each lesson with the issue and
+date it came from (`CLAUDE.md`, "What each branch learned"). Merge lessons that say one thing,
+cut what a later lesson superseded, keep each one's issue and date, and keep the topics
+`CLAUDE.md` names.
+
+On 2026-12-24 the file stands at 7,753 words. The research check also flags `research/records.md`, at 3,259 words against its limit of 3,000: cut or split it in the same pass.
+
+Move 21 of `planning/backlog.md`: read batch 26 there before planning. Moves 18 and 19 (#162, #161) add to the same files, so whichever merges second brings `main` in. On 2026-12-27 the files stand at 8,580 and 3,382 words.
+
+
+## Plan-time exploration (2026-12-29)
+
+- The only test that reads either file is `tests/testthat/test-pk_records_check.R`, "the columns in
+  research/records.md are the ones the check reads": it needs "## The columns" and
+  "## How each source fills them" once each, with the table between. One mutation row
+  (`rec-meaning`) changes a meaning in the code to show it.
+- `research/references.csv` holds no row on either file, and no alignment file cites a line of
+  `CLAUDE.md`, so editing that file strands no citation.
+- Outside `planning/`, `records.md` is named by `CLAUDE.md` (twice), `R/records-columns.R`,
+  `research/README.md`, `research/boundary.md` and `data-raw/logs/history_units_measure/README.md`;
+  only the last names sections that move. `lessons.md` is named by `CLAUDE.md` and
+  `research/README.md`.
+- All 140 lessons end in one `(#N, date)` tag, so a script can hold tags to their new homes.
+- Why one file may not hold them: the plan review rewrote two topics, every story cut. "Git, shell
+  and the machines" went from 566 to 330 words and "Readers" from 839 to 422, so one file would be
+  about 4,700 words against 3,000. `review-plan.md` has each finding and its verdict.
