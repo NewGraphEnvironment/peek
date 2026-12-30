@@ -1355,3 +1355,373 @@ test_that("a shift that does not fit the bundle stops the read", {
   stops(rbind(shift(), transform(wi_fixes(c("d1", "drop", "", "", "r")), window_from = "", window_to = "")),
         "drops d1 and moves its pictures")
 })
+
+## A run of pictures filed under the wrong deployment (peek#162) -----------------------------
+
+# The bundle with a file name for each picture, numbered in the order of its deployment's times,
+# and d1's 0002 to 0006 seven seconds past the minute: every other time in the bundle is on a
+# whole minute, which the check of shared pictures leaves out.
+#   d1  0001 the person (images row 8), 0002 and 0003 the tapirs, 0004 the deer (rows 3 and 4),
+#       0005 the blank, 0006 the model failure, 0007 the set-up shot
+#   d2  0007 the blank, 0008 the puma on its end date, 0009 the puma after it
+named <- function(x) {
+  n <- c(2, 3, 4, 4, 5, 6, 7, 1, 8, 9, 7, 1, 1, 1, 2)
+  x$images$filename <- sprintf("IMG_%04d.JPG", as.integer(n))
+  x$images$timestamp[1:6] <- sub(":00$", ":07", x$images$timestamp[1:6])
+  x
+}
+
+# That bundle with d1's 0002 to 0006, from 5 to 7 January, filed under d2 as well, whose dates
+# hold them, under image ids of their own: five pictures in six rows.
+filed <- function(x) {
+  x <- named(x)
+  run <- x$images[1:6, ]
+  run$deployment_id <- "d2"
+  run$image_id <- paste0("j", run$image_id)
+  x$images <- rbind(x$images, run)
+  x
+}
+
+# A fixes table of runs left out, one a row: deployment_id, the first and the last file name.
+wi_runs <- function(...) {
+  do.call(wi_fixes, lapply(list(...), function(r) c(r[1], "drop_files", r[2], r[3], "filed under two cameras")))
+}
+
+run_d2 <- wi_runs(c("d2", "IMG_0002.JPG", "IMG_0006.JPG"))
+
+# A read less the rows of the checks that count the files as they were read, and the pictures left
+# out, which differ by design from those of a bundle that never held the run.
+but_run <- function(x) {
+  ch <- attr(x, "checks")
+  attr(x, "checks") <- ch[!ch$id %in% c("read_rows", "read_is_blank_filled", "read_fixes_files"), ]
+  rownames(attr(x, "checks")) <- NULL
+  x
+}
+
+# d1 alone, each of its pictures under the name given, at the time given: the pictures a run
+# leaves are those still in the table or the dropped rows. No picture is blank.
+files_left <- function(names, from, to, times = NULL, fixes = wi_runs(c("d1", from, to))) {
+  if (is.null(times)) times <- format(utc("2020-01-05 10:00:00") + seq_along(names), tz = "UTC")
+  x <- read_wi(function(x) {
+    x$deployments <- x$deployments[1, ]
+    x$images <- x$images[rep(1, length(names)), ]
+    x$images$filename <- names
+    # a taxon of its own for each picture, so the table says which are left
+    x$images$species <- paste0("s", seq_along(names))
+    x$images$image_id <- paste0("p", seq_along(names))
+    x$images$timestamp <- times
+    x
+  }, fixes = fixes)
+  taxon <- c(x$taxon, attr(x, "dropped")$taxon)
+  names[sort(as.integer(sub("^Tapirus s", "", taxon[!is.na(taxon)])))]
+}
+
+test_that("a run of pictures left out of a deployment reads as a bundle that never held it", {
+  clean <- read_wi(named)
+  # without the fix the tapirs and the deer are also at d2
+  twice <- read_wi(filed)
+  expect_identical(sum(twice$visit == "d2"), 3L)
+  expect_false(identical(but_run(twice), but_run(clean)))
+  x <- read_wi(filed, fixes = run_d2)
+  # the records, the deployments, the dropped rows and every other check
+  expect_identical(but_run(x), but_run(clean))
+  # five pictures, the deer's of two rows counted once
+  n <- wi_check(x, "read_fixes_files")
+  expect_identical(n$n, 5)
+  expect_identical(n$verdict, "info")
+  expect_identical(n$value, "5 pictures, 6 rows, in 1 deployments")
+  expect_identical(wi_check(x, "read_fixes")$n, 0)
+  expect_identical(wi_check(clean, "read_fixes_files")$n, 0)
+})
+
+test_that("both ends of a run are in it, and the pictures beside it are left", {
+  x <- read_wi(named, fixes = wi_runs(c("d1", "IMG_0003.JPG", "IMG_0005.JPG")))
+  # one tapir of the two, the set-up shot, and the person before the start
+  expect_identical(x$taxon[x$visit == "d1"], c("Tapirus bairdii", "Setup_Pickup"))
+  expect_identical(x$count[x$visit == "d1"], c(1, 1))
+  expect_identical(attr(x, "dropped")$filename[1], "IMG_0001.JPG")
+  # the blank at 0005 is gone, and the model failure at 0006 is not
+  expect_identical(wi_check(x, "read_is_blank")$n, wi_check(read_wi(named), "read_is_blank")$n - 1)
+  expect_identical(wi_check(x, "read_fixes_files")$value, "3 pictures, 4 rows, in 1 deployments")
+  # d2's and d4's pictures of those names are theirs
+  expect_identical(x[x$visit != "d1", ], read_wi(named)[read_wi(named)$visit != "d1", ], ignore_attr = TRUE)
+})
+
+test_that("a picture with no time leaves with the run", {
+  # d4's 0001 has no time, and 0002 is its blank
+  x <- read_wi(named, fixes = wi_runs(c("d4", "IMG_0001.JPG", "IMG_0001.JPG")))
+  expect_identical(wi_check(x, "rec_no_timestamp")$n, 0)
+  expect_identical(wi_check(x, "read_fixes_files")$n, 1)
+  expect_identical(files_left(paste0(1:4, ".JPG"), "1.JPG", "3.JPG",
+                              c("2020-01-05 10:00:00", NA, "2020-01-05 10:00:02", "2020-01-05 10:00:03")), "4.JPG")
+})
+
+test_that("names are in the order of their numbers, not of their text", {
+  left <- function(...) files_left(c(...)[-(1:2)], ..1, ..2)
+  expect_identical(left("9.JPG", "10.JPG", "8.JPG", "9.JPG", "10.JPG", "11.JPG"), c("8.JPG", "11.JPG"))
+  # names of digits alone
+  expect_identical(left("9", "10", "8", "9", "10", "11"), c("8", "11"))
+  # whatever their zeros
+  expect_identical(left("IMG_0009", "IMG_10", "IMG_8", "IMG_0009", "IMG_10", "IMG_011"), c("IMG_8", "IMG_011"))
+  # a name of two numbers: the first, then the second
+  expect_identical(
+    left("2-IMG_0003.JPG", "10-IMG_0001.JPG",
+         "1-IMG_0009.JPG", "2-IMG_0002.JPG", "2-IMG_0003.JPG", "2-IMG_0010.JPG", "10-IMG_0001.JPG", "10-IMG_0002.JPG"),
+    c("1-IMG_0009.JPG", "2-IMG_0002.JPG", "10-IMG_0002.JPG")
+  )
+  # a date and time to the thousandth of a second: 17 digits, and the last two are one number to
+  # as.numeric()
+  long <- c("20200105100000122", "20200105100000123", "20200105100000124")
+  expect_identical(as.numeric(long[2]), as.numeric(long[3]))
+  expect_identical(left(long[1], long[2], long), long[3])
+  # so a second number does not decide between them
+  expect_identical(left("20200105100000123-2", "20200105100000124-1", "20200105100000123-2", "20200105100000124-1",
+                        "20200105100000124-2"), "20200105100000124-2")
+  # one number written two ways is two names, and a run of one leaves the other
+  expect_identical(left("IMG_001", "IMG_001", "IMG_001", "IMG_1"), "IMG_1")
+  expect_identical(left("IMG_1", "IMG_1", "IMG_001", "IMG_1"), "IMG_001")
+})
+
+test_that("a run's file names given as numbers stop the read, and from a file they are text", {
+  # a number has lost a name's zeros, and from 16 digits on it can be another name: read.csv() makes
+  # ...123 and ...125 both ...124
+  for (ends in list(c("0009", "0010"), c("20200105100000123", "20200105100000125"))) {
+    f <- tempfile(fileext = ".csv")
+    utils::write.csv(wi_runs(c("d1", ends)), f, row.names = FALSE)
+    names <- if (nchar(ends[1]) == 4) c("0008", "0009", "0010") else paste0("2020010510000012", 2:5)
+    expect_identical(files_left(names, fixes = f), names[1])
+    expect_error(files_left(names, fixes = utils::read.csv(f)), "must give `from` and `to` as text")
+    expect_identical(files_left(names, fixes = utils::read.csv(f, colClasses = "character")), names[1])
+  }
+  # one end alone, whole or not, and a factor, which is text
+  fx <- wi_runs(c("d1", "9", "10"))
+  expect_error(files_left(c("8", "9", "10"), fixes = transform(fx, from = 9L)), "must give `from` and `to` as text")
+  expect_error(files_left(c("8", "9", "10"), fixes = transform(fx, to = 10)), "must give `from` and `to` as text")
+  expect_identical(files_left(c("8", "9", "10"), fixes = transform(fx, from = factor(from), to = factor(to))), "8")
+  # an end left out of the file, which read.csv() reads as a column of logical NA, is an empty end
+  f <- tempfile(fileext = ".csv")
+  utils::write.csv(wi_runs(c("d1", "", "10")), f, row.names = FALSE)
+  fx <- transform(utils::read.csv(f), to = "10")
+  expect_true(is.logical(fx$from))
+  expect_error(files_left(c("8", "9", "10"), fixes = fx), "needs both a from and a to")
+  # the other fixes take a number as they did
+  fx <- transform(wi_fixes(c("d1", "longitude", "", "", "typed wrong")), from = -84.01, to = -84.5)
+  expect_identical(attr(read_wi(fixes = fx), "deployments")$longitude[1], -84.5)
+})
+
+test_that("a run leaves the pictures of another series, and those with no name", {
+  names <- c("IMG_0001.JPG", "IMG_0002.JPG", "IMG_0002.MP4", "IMG_0002.jpg", "IMG_0002 - Copy.JPG", "DSC_0002.JPG",
+             NA, " ", "NA", "IMG_0003.JPG", "IMG_0004.JPG")
+  expect_identical(files_left(names, "IMG_0001.JPG", "IMG_0003.JPG"), names[c(3:9, 11)])
+  # a name with no number is a run of one, by the same name twice
+  expect_identical(files_left(c("first.JPG", "IMG_1.JPG", "last.JPG"), "first.JPG", "first.JPG"),
+                   c("IMG_1.JPG", "last.JPG"))
+})
+
+test_that("a deployment may have several runs, in any order, and so may several deployments", {
+  runs <- list(c("d1", "2.JPG", "3.JPG"), c("d1", "5.JPG", "5.JPG"))
+  for (o in list(1:2, 2:1)) {
+    expect_identical(files_left(paste0(1:6, ".JPG"), fixes = do.call(wi_runs, runs[o])), c("1.JPG", "4.JPG", "6.JPG"))
+  }
+  x <- read_wi(named, fixes = wi_runs(c("d1", "IMG_0002.JPG", "IMG_0003.JPG"), c("d1", "IMG_0005.JPG", "IMG_0005.JPG")))
+  expect_identical(wi_check(x, "read_fixes_files")$value, "3 pictures, 3 rows, in 1 deployments")
+  # d1's 0007 and d2's 0007 are two pictures of one name
+  x <- read_wi(named, fixes = wi_runs(c("d1", "IMG_0006.JPG", "IMG_0007.JPG"), c("d2", "IMG_0007.JPG", "IMG_0007.JPG")))
+  expect_identical(wi_check(x, "read_fixes_files")$value, "3 pictures, 3 rows, in 2 deployments")
+})
+
+test_that("a run is left out before a clock is moved, on the times the camera wrote", {
+  # d2's blank and the puma of its end date written two days early, and the run as it was: a
+  # clock's fix up to the 19th would move the run too, were it there
+  late <- function(x) clock_off(c(9, 11), -2 * 86400)(x)
+  fx <- wi_shifts(c("d2", "2020-01-18 15:00:00", "2020-01-20 15:00:00", "", "2020-01-19 00:00:00"))
+  run <- transform(run_d2, window_from = "", window_to = "")
+  x <- read_wi(function(x) late(filed(x)), fixes = rbind(fx, run))
+  expect_identical(but_run(x), but_run(read_wi(function(x) late(named(x)), fixes = fx)))
+  expect_identical(wi_check(x, "read_fixes_timestamp")$n, 2)
+  expect_identical(wi_check(x, "read_fixes_files")$n, 5)
+  # so a clock's fix that names a picture of the run finds none
+  gone <- wi_fixes(c("d2", "timestamp", "2020-01-05 10:00:07", "2020-01-05 11:00:07", "r"))
+  expect_error(read_wi(filed, fixes = rbind(run_d2, gone)), "d2 has no picture timed '2020-01-05 10:00:07'")
+})
+
+test_that("the pictures of a run are not listed as dropped, one outside the dates too", {
+  # d2's 0009 is the puma after its end, listed without the fix
+  expect_true("IMG_0009.JPG" %in% attr(read_wi(named), "dropped")$filename)
+  x <- read_wi(named, fixes = wi_runs(c("d2", "IMG_0009.JPG", "IMG_0009.JPG")))
+  expect_false("IMG_0009.JPG" %in% attr(x, "dropped")$filename)
+  expect_identical(wi_check(x, "rec_outside")$n, 1)
+  expect_dropped_counted(x)
+})
+
+test_that("a run is left out the same from a fixes file, and with the cameras' offset", {
+  f <- tempfile(fileext = ".csv")
+  utils::write.csv(run_d2, f, row.names = FALSE)
+  expect_identical(read_wi(filed, fixes = f), read_wi(filed, fixes = run_d2))
+  expect_identical(but_run(read_wi(filed, fixes = run_d2, utc_offset = -6)), but_run(read_wi(named, utc_offset = -6)))
+})
+
+test_that("a run that does not fit the deployment stops the read", {
+  stops <- function(fixes, pattern, edit = named) expect_error(read_wi(edit, fixes = fixes), pattern)
+  run <- function(from = "IMG_0002.JPG", to = "IMG_0004.JPG", id = "d1") wi_runs(c(id, from, to))
+  stops(run(id = "nope"), "a deployment the bundle lacks: nope")
+  stops(run(from = " "), "d1 drop_files needs both a from and a to")
+  stops(run(to = ""), "d1 drop_files needs both a from and a to")
+  # an end that is no picture of the deployment: of none, or of another one
+  stops(run(to = "IMG_0099.JPG"), "d1 has no picture with the file name 'IMG_0099.JPG'")
+  stops(run(from = "IMG_0008.JPG"), "d1 has no picture with the file name 'IMG_0008.JPG'")
+  stops(run(from = "IMG_0004.JPG", to = "IMG_0002.JPG"), "'IMG_0004.JPG' comes after 'IMG_0002.JPG'")
+  # no order: two series, or two names with no number
+  other <- function(a, b) {
+    function(x) {
+      x <- named(x)
+      x$images$filename[c(1, 5)] <- c(a, b)
+      x
+    }
+  }
+  stops(run("IMG_0002.JPG", "DSC_0005.JPG"), "no order", other("IMG_0002.JPG", "DSC_0005.JPG"))
+  stops(run("a.JPG", "b.JPG"), "no order", other("a.JPG", "b.JPG"))
+  # the text NA is no file name
+  stops(run("NA", "NA"), "d1 has no picture with the file name 'NA'", other("NA", "NA"))
+  # two runs that share a picture
+  stops(rbind(run(), run("IMG_0004.JPG", "IMG_0005.JPG")), "leaves out a picture of d1 twice")
+  # all the deployment holds, by one run or by two
+  stops(run("IMG_0001.JPG", "IMG_0007.JPG"), "every picture of d1.*`drop`")
+  stops(rbind(run("IMG_0001.JPG", "IMG_0003.JPG"), run("IMG_0004.JPG", "IMG_0007.JPG")), "every picture of d1.*`drop`")
+  # a deployment another fix drops, in either order, before its pictures are gone
+  drop <- wi_fixes(c("d1", "drop", "", "", "r"))
+  stops(rbind(drop, run()), "drops d1 and leaves out a run of its pictures")
+  stops(rbind(run(), drop), "drops d1 and leaves out a run of its pictures")
+  # a window, which only a clock's fix takes
+  w <- run()
+  w$window_from <- "2020-01-01 00:00:00"
+  stops(w, "a window on drop_files")
+})
+
+test_that("a run whose names do not follow its pictures' times stops the read", {
+  names <- paste0(1:5, ".JPG")
+  at <- function(s) sprintf("2020-01-05 10:00:%02d", as.integer(s))
+  # the clock went back between 3 and 4: one fix for each side of it is the remedy
+  back <- at(c(11, 12, 13, 1, 2))
+  expect_error(files_left(names, "2.JPG", "5.JPG", back), "go back at '4.JPG'")
+  sides <- wi_runs(c("d1", "2.JPG", "3.JPG"), c("d1", "4.JPG", "5.JPG"))
+  expect_identical(files_left(names, times = back, fixes = sides), "1.JPG")
+  # a step back outside the run is not its own; one time twice is no step back
+  expect_identical(files_left(names, "1.JPG", "3.JPG", back), c("4.JPG", "5.JPG"))
+  expect_identical(files_left(names, "1.JPG", "3.JPG", at(c(1, 1, 1, 2, 3))), c("4.JPG", "5.JPG"))
+  # a picture with no time between them does not hide the step
+  expect_error(files_left(names, "2.JPG", "5.JPG", replace(back, 4, NA)), "go back at '5.JPG'")
+  # a name at two times, the run's last, so that no later name goes back
+  twice <- c("1.JPG", "2.JPG", "3.JPG", "3.JPG", "4.JPG")
+  expect_error(files_left(twice, "2.JPG", "3.JPG", at(1:5)), "'3.JPG' stands at 2 times in d1")
+  expect_error(files_left(twice, "3.JPG", "3.JPG", at(1:5)), "'3.JPG' stands at 2 times in d1")
+  expect_identical(files_left(twice, "1.JPG", "2.JPG", at(1:5)), c("3.JPG", "3.JPG", "4.JPG"))
+})
+
+## Pictures that stand in two deployments (peek#162) ----------------------------------------
+
+shared <- function(x) wi_check(x, "time_shared_pictures")
+
+test_that("pictures filed under two deployments are found, and the fix clears them", {
+  x <- shared(read_wi(filed))
+  expect_identical(x$verdict, "found")
+  expect_identical(x$n, 1)
+  # the deer's picture is two rows, and one picture
+  expect_identical(x$value, "1 pairs: d1 / d2 (5 pictures)")
+  expect_identical(x$group, "time")
+  y <- shared(read_wi(filed, fixes = run_d2))
+  expect_identical(y$verdict, "pass")
+  expect_identical(y$n, 0)
+  expect_identical(y$value, "none")
+  # a deployment uploaded twice, whole, is cleared by leaving it out
+  whole <- function(x) {
+    x <- filed(x)
+    x$deployments <- rbind(x$deployments, transform(x$deployments[1, ], deployment_id = "d5"))
+    x$images <- rbind(x$images, transform(x$images[1:8, ], deployment_id = "d5"))
+    x
+  }
+  drop <- wi_fixes(c("d5", "drop", "", "", "uploaded twice"))
+  expect_identical(shared(read_wi(whole, fixes = drop))$value, x$value)
+})
+
+test_that("the pictures are compared by the times the camera wrote, whatever a clock's fix moves", {
+  # d1's pictures moved an hour, so its times are no longer those of the run under d2
+  fx <- wi_fixes(c("d1", "timestamp", "2020-01-05 10:00:07", "2020-01-05 11:00:07", "the clock was behind"))
+  expect_identical(shared(read_wi(filed, fixes = fx))$value, "1 pairs: d1 / d2 (5 pictures)")
+  # and a move that makes two times one makes no pair
+  apart <- function(x) {
+    x <- filed(x)
+    x$images$timestamp[1:6] <- sub(":07$", ":09", x$images$timestamp[1:6])
+    x
+  }
+  fx <- wi_fixes(c("d1", "timestamp", "2020-01-05 10:00:09", "2020-01-05 10:00:07", "two seconds ahead"))
+  expect_identical(shared(read_wi(apart, fixes = fx))$n, 0)
+})
+
+test_that("three deployments that hold one picture are three pairs", {
+  x <- read_wi(function(x) {
+    x <- named(x)
+    x$images$deployment_id[c(1, 2, 3)] <- c("d1", "d2", "d3")
+    x$images$filename[1:3] <- "IMG_0002.JPG"
+    x$images$timestamp[1:3] <- "2020-01-05 10:00:07"
+    x
+  })
+  expect_identical(shared(x)$n, 3)
+  expect_identical(shared(x)$value, "3 pairs: d1 / d2 (1 pictures), d1 / d3 (1 pictures), d2 / d3 (1 pictures)")
+})
+
+test_that("pictures that are not one picture filed twice make no pair", {
+  none <- function(edit) {
+    x <- shared(read_wi(edit))
+    expect_identical(list(x$value, x$verdict, x$n), list("none", "pass", 0))
+  }
+  # one deployment's own burst and its picture of two rows, under one name and second
+  none(function(x) {
+    x <- named(x)
+    x$images$filename[1:2] <- "IMG_0002.JPG"
+    x
+  })
+  # on whole minutes, as cameras that take a picture on a set hour
+  none(function(x) {
+    x <- filed(x)
+    x$images$timestamp <- sub(":07$", ":00", x$images$timestamp)
+    x
+  })
+  # the same times under other names, and the same names at other times
+  none(function(x) {
+    x <- filed(x)
+    x$images$filename[16:21] <- sub("IMG", "DSC", x$images$filename[16:21])
+    x
+  })
+  none(function(x) {
+    x <- filed(x)
+    x$images$timestamp[16:21] <- sub(":07$", ":08", x$images$timestamp[16:21])
+    x
+  })
+  # one of the two is no deployment of the bundle's
+  none(function(x) {
+    x <- filed(x)
+    x$images$deployment_id[16:21] <- "dx"
+    x
+  })
+  # no name at all, or none that is one, at one second in two deployments
+  for (nm in c(NA, " ", "NA")) {
+    none(function(x) {
+      x <- filed(x)
+      x$images$filename <- nm
+      x
+    })
+  }
+})
+
+test_that("the check of shared pictures reads a bundle with no pictures, and one with no times", {
+  expect_identical(shared(read_wi(function(x) {
+    x$images <- x$images[0, ]
+    x
+  }))$n, 0)
+  expect_identical(shared(read_wi(function(x) {
+    x <- filed(x)
+    x$images$timestamp <- NA
+    x
+  }))$n, 0)
+})

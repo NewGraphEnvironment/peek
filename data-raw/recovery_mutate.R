@@ -32,8 +32,9 @@
 # and the steps after the read (peek#2) follow the models', and the electrofishing reader's (peek#26)
 # follow those, then the Wildlife Insights reader's (peek#25), the times of day's (peek#55) and the
 # units and short visits' (peek#79), then the cameras' clock's (peek#121), then those for what the
-# Wildlife Insights reader drops and for a clock that reset (peek#126, peek#153), the calendar's
-# (peek#130), the species by units matrix's (peek#59) and the pool's of several taxa (peek#161).
+# Wildlife Insights reader drops, for a clock that reset and for pictures filed under the wrong
+# deployment (peek#126, peek#153, peek#162), the calendar's (peek#130), the species by units
+# matrix's (peek#59) and the pool's of several taxa (peek#161).
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -5567,7 +5568,7 @@ mutations <- list(
     id = "wi-image-key-id", what = "pictures with no image id taken for one image",
     file = "R/pk_records_wi.R",
     edits = list(c(
-      "ifelse(usable(det$filename), paste0(\"file:\", det$filename), paste0(\"row:\", seq_len(nrow(det)))))",
+      "ifelse(wi_usable(det$filename), paste0(\"file:\", det$filename), paste0(\"row:\", seq_len(nrow(det)))))",
       "\"id:NA\")"
     )),
     tests = "pk_records_wi"
@@ -5881,10 +5882,10 @@ mutations <- list(
   ),
   list(
     id = "wi-key-usable", what = "an image id of spaces or the text NA taken as an id",
-    file = "R/pk_records_wi.R",
+    file = "R/records-wi.R",
     edits = list(c(
-      "  usable <- function(v) !is.na(v) & !wi_strip(v) %in% c(\"\", \"NA\")\n",
-      "  usable <- function(v) !is.na(v)\n"
+      "wi_usable <- function(x) !is.na(x) & !wi_strip(x) %in% c(\"\", \"NA\")\n",
+      "wi_usable <- function(x) !is.na(x)\n"
     )),
     tests = "pk_records_wi"
   ),
@@ -7313,8 +7314,8 @@ mutations <- list(
     file = "R/records-wi.R",
     edits = list(
       c(
-        "changed = sum(ch$field != \"timestamp\")",
-        "changed = nrow(ch)"
+        "changed = sum(!ch$field %in% wi_fix_pictures)",
+        "changed = sum(!ch$field %in% \"drop_files\")"
       )
     ),
     tests = "pk_records_wi"
@@ -7324,8 +7325,514 @@ mutations <- list(
     file = "R/records-wi.R",
     edits = list(
       c(
-        "  ch <- f[!f$field %in% c(\"accept\", \"timestamp\"), , drop = FALSE]\n",
-        "  ch <- f[!f$field %in% \"accept\", , drop = FALSE]\n"
+        "  ch <- f[!f$field %in% c(\"accept\", wi_fix_pictures), , drop = FALSE]\n",
+        "  ch <- f[!f$field %in% c(\"accept\", \"drop_files\"), , drop = FALSE]\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  # ---- a run of pictures filed under the wrong deployment, and the check that finds one (#162)
+  list(
+    id = "wi-files-first", what = "the first picture of a run left in",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "at >= ends[1] &",
+        "at > ends[1] &"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-last", what = "the last picture of a run left in",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "at <= ends[2]",
+        "at < ends[2]"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-text", what = "file names in the order of their text",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "match(name, u[do.call(order, c(key, list(u, method = \"radix\")))])",
+        "match(name, sort(u, method = \"radix\"))"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-double", what = "the numbers of a file name compared as doubles",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "function(j) paste0(strrep(\"0\", max(nchar(num[, j])) - nchar(num[, j])), num[, j]))",
+        "function(j) as.numeric(num[, j]))"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-ties", what = "two names of one number taken together",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  match(name, u[do.call(order, c(key, list(u, method = \"radix\")))])\n",
+        paste0(
+          "  same <- do.call(paste, c(key, list(rep(\"\", length(u)))))\n",
+          "  match(same[match(name, u)], sort(unique(same), method = \"radix\"))\n"
+        )
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-number", what = "a run's file names taken as numbers, which are other names",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  if (\"drop_files\" %in% fixes$field && !all(text)) {\n",
+        "  if (FALSE) {\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-number-empty", what = "an end left empty, read as a column of NA, taken for a number",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        " || all(is.na(v)), NA)",
+        ", NA)"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-series", what = "a run that takes in names of another series",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    own <- own[series(img$filename[own]) == series(from)]\n",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-unnamed", what = "the pictures with no file name left out with a run",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    gone[own] <- TRUE\n",
+        "    gone[own] <- TRUE\n    gone[img$deployment_id %in% id & !wi_usable(img$filename)] <- TRUE\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-usable", what = "the text NA taken as a run's file name",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    own <- own[wi_usable(img$filename[own])]\n",
+        "    own <- own[!is.na(img$filename[own])]\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-one-row", what = "one row left out of a picture written as several",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    gone[own] <- TRUE\n",
+        "    gone[own[!duplicated(img$filename[own])]] <- TRUE\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-blank", what = "the blank pictures of a run left in",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    gone[own] <- TRUE\n",
+        "    gone[own[img$is_blank[own] == 0L]] <- TRUE\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-no-time", what = "the pictures of a run with no time left in",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    gone[own] <- TRUE\n",
+        "    gone[own[!is.na(img$timestamp[own])]] <- TRUE\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-empty", what = "a run with an empty end let through to an unclear stop",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (!nzchar(wi_strip(from)) || !nzchar(wi_strip(to))) {\n",
+        "    if (FALSE) {\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-lacks", what = "a run that ends at no picture of the deployment let through to an unclear stop",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (length(lacks)) wi_abort(",
+        "    if (FALSE) wi_abort("
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-no-order", what = "two names with no order between them let through to an unclear stop",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (series(from) != series(to)) {\n",
+        "    if (FALSE) {\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-backwards", what = "a run written backwards let through",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (ends[1] > ends[2]) wi_abort(",
+        "    if (FALSE) wi_abort("
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-two-times", what = "a file name that stands at two times let through",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (length(two)) {\n",
+        "    if (FALSE) {\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-back", what = "a run whose times go back let through",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (length(back)) {\n",
+        "    if (FALSE) {\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-back-equal", what = "two pictures at one time read as a step back",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "diff(as.numeric(timed$timestamp)) < 0",
+        "diff(as.numeric(timed$timestamp)) <= 0"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-back-no-time", what = "a step back hidden by a picture with no time",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "unique(img[own[!is.na(img$timestamp[own])], ",
+        "unique(img[own, "
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-back-rows", what = "a run's times read in the order of the file, not of the names",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "own[held][order(at[held])]",
+        "own[held]"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-overlap", what = "a picture in two runs let through",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    if (any(gone[own])) wi_abort(",
+        "    if (FALSE) wi_abort("
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-all", what = "runs that hold all a deployment has let through",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  if (length(all_of)) {\n",
+        "  if (FALSE) {\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-dropped", what = "a run of a deployment another fix drops let through to an unclear stop",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  if (length(gone)) {\n    wi_abort(\"`fixes` drops \"",
+        "  if (FALSE) {\n    wi_abort(\"`fixes` drops \""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-after-shift", what = "a run left out after a clock's fix has moved it",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  wi_files_drop(b, fixes)\n}",
+        "  b\n}"
+      ),
+      c(
+        "  b$fixes$moved_in <- length(unique(sh$deployment_id))\n  b\n",
+        "  b$fixes$moved_in <- length(unique(sh$deployment_id))\n  wi_files_drop(b, fixes)\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-listed", what = "the pictures of a run listed as dropped",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  b$images <- img[!gone, , drop = FALSE]\n",
+        "  img$timestamp[gone] <- NA\n  b$images <- img\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-uncounted", what = "the pictures of a run not counted",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  b$fixes$files <- nrow(unique(img[gone, c(\"deployment_id\", \"filename\")]))\n",
+        "  b$fixes$files <- 0L\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-count-rows", what = "the rows of a run counted as its pictures",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  b$fixes$files <- nrow(unique(img[gone, c(\"deployment_id\", \"filename\")]))\n",
+        "  b$fixes$files <- sum(gone)\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-count-names", what = "one file name in two deployments counted as one picture",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  b$fixes$files <- nrow(unique(img[gone, c(\"deployment_id\", \"filename\")]))\n",
+        "  b$fixes$files <- length(unique(img$filename[gone]))\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-rows", what = "the pictures of a run counted as its rows",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  b$fixes$files_rows <- sum(gone)\n",
+        "  b$fixes$files_rows <- b$fixes$files\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-deployments", what = "the runs of one deployment counted as deployments",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  b$fixes$files_in <- length(unique(runs$deployment_id))\n",
+        "  b$fixes$files_in <- nrow(runs)\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-fix-counted", what = "a run counted among the fixes that change a deployment",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "changed = sum(!ch$field %in% wi_fix_pictures)",
+        "changed = sum(!ch$field %in% \"timestamp\")"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-files-twice", what = "two runs of one deployment refused as one field fixed twice",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  ch <- f[!f$field %in% c(\"accept\", wi_fix_pictures), , drop = FALSE]\n",
+        "  ch <- f[!f$field %in% c(\"accept\", \"timestamp\"), , drop = FALSE]\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shared-time-alone", what = "pictures of two names at one second taken for one picture",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "whole(img$filename[i]) * (length(i) + 1) + whole(at[i])",
+        "whole(at[i])"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shared-name-alone", what = "pictures of one name at two times taken for one picture",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "whole(img$filename[i]) * (length(i) + 1) + whole(at[i])",
+        "whole(img$filename[i])"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shared-minute", what = "pictures on a whole minute compared",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        " & at %% 60 != 0",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shared-within", what = "a deployment's own rows of one picture taken for a pair",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        " & !duplicated(key * (length(id) + 1) + k[i])",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shared-unnamed", what = "pictures with no file name compared",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "wi_usable(img$filename[i]) & ",
+        ""
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shared-moved", what = "pictures compared by the times a clock's fix moved them to",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  at <- as.numeric(img$written)\n",
+        "  at <- as.numeric(img$timestamp)\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shared-before-fixes", what = "the pictures of the bundle compared as if no fix were given",
+    file = "R/pk_records_wi.R",
+    edits = list(
+      c(
+        "  checks <- wi_checks(b, rec)\n",
+        paste0(
+          "  b$images <- wi_bundle_read(dir)$images\n  b$images$written <- b$images$timestamp\n",
+          "  checks <- wi_checks(b, rec)\n"
+        )
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shared-orphan", what = "a deployment the bundle lacks compared",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "  k <- match(img$deployment_id, id)\n",
+        "  id <- unique(c(id, img$deployment_id))\n  k <- match(img$deployment_id, id)\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shared-three", what = "a picture in three deployments counted as two pairs",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "    lag <- lag + 1L\n",
+        "    break\n"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shared-pictures", what = "the pictures a pair shares not counted",
+    file = "R/records-wi.R",
+    edits = list(
+      c(
+        "tabulate(match(pair, u), length(u))",
+        "rep(1L, length(u))"
+      )
+    ),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-shared-verdict", what = "pictures filed twice read as a pass",
+    file = "R/records-wi-checks.R",
+    edits = list(
+      c(
+        "seen(nrow(pairs)), nrow(pairs))",
+        "\"pass\", nrow(pairs))"
       )
     ),
     tests = "pk_records_wi"

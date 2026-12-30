@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-26 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142, #15, #130, #59 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-29 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142, #15, #130, #59, #162 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -402,6 +402,18 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   files for the candidates' lines, then a bundle of each deployment's pictures: three deployments,
   read before and after the fix, took 7 seconds in all, where one read of the whole survey takes
   about 85, and their dropped rows were `identical()` to the survey's. (#153, 2026-12-25)
+- **Refuse a file name given as a number; never write the number back as text.** Writing it in
+  digits cured the `1e+05` a review had found and left the silent case: `read.csv()` makes
+  `...123` and `...125`, 17 digits, both `...124`, so a fix took out the wrong picture with no
+  message. Leading zeros are gone too. A column with nothing in it comes as logical `NA`, and is an
+  empty value, not a number. (#162, 2026-12-29)
+- **Before testing a check that filters, look at the filtered value in the made-up bundle.** Every
+  time in it ended `:00`, which the check of shared pictures leaves out, so a planted case could not
+  have been found; its file names were empty, and the example's follow the order it was simulated in,
+  not time. All three were found while planning, by probing the bundles. (#162, 2026-12-27)
+- **A tie-break can hide the defect a row restores.** Comparing 17-digit numbers as doubles left the
+  order right, since names equal in number are then ordered by the name. The test needed a second
+  number that disagrees with the first (`...123-2`, `...124-1`). (#162, 2026-12-29)
 
 - **A step that merges rows is held to what the rows said apart.** `pk_records_pool()` is tested as one
   equality: the pool's history is its names' own put together, on drawn tables, for every kind of
