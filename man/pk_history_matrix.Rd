@@ -54,7 +54,8 @@ measured.
 The table holds each taxon as its source wrote it, so nothing here can tell a species from a
 genus, a code that stands for a group, or the label of a set-up picture. List what the table
 names with \code{unique(x$taxon)} and leave out what is not a species. A genus given beside one of
-its own species may count one animal twice.
+its own species may count one animal twice. Two names used for one species count it twice too:
+make them one first, with \code{\link[=pk_records_pool]{pk_records_pool()}}.
 
 A name in no row of the table gets a row of zeros and a warning, since a misspelt name and a
 species never seen look the same. It adds nothing to the estimate.
@@ -106,5 +107,5 @@ if (requireNamespace("iNEXT", quietly = TRUE) && utils::packageVersion("iNEXT") 
 }
 \seealso{
 \code{\link[=pk_fit_richness]{pk_fit_richness()}}, \code{\link[=pk_history_units]{pk_history_units()}}, \code{\link[=pk_history_build]{pk_history_build()}} for one taxon's
-history, \code{\link[=pk_records_check]{pk_records_check()}}
+history, \code{\link[=pk_records_pool]{pk_records_pool()}}, \code{\link[=pk_records_check]{pk_records_check()}}
 }

@@ -206,6 +206,30 @@ is still CRAN's latest (#51) · the research check flagged `research/recovery.md
 2026-12-24), `research/bayesian_alignment.md` (4,838) and `research/bayesian_alignment_removal.md`
 (3,221), the last two as at earlier passes: no new issue · no closure proposed · this pass is #164.
 
+**Verified:** 2026-12-27 against 26 open issues, moves 18 and 19 open · **Produced by:** a read of
+the one open issue body this file placed nowhere, #166 (no comment), and of every single's, for
+whether what it waits on still holds · probed against `origin/main` `89a39d5` (peek 0.9.0), after move
+17 merged as pull request #160: nothing under `R/` or `vignettes/` changed since the last pass's
+`4198f48` · #166's example gives its body's numbers to the digit. The rule it proposes, more than half
+of the distinct histories seen once, does not tell a c-hat that can be read from one that cannot: on
+24 simulated surveys a setting, with the model true, it marked every survey of 100 sites and 10 visits
+at a detection of 0.3, whose c-hat ran from 0.71 to 1.50. At 150 sites, 27 visits and a detection of
+0.08 c-hat ran from 0.00 to 503 with the model true, so it says little there in either direction · what each remedy costs, by the digest of each
+model's sources on a copy: a help line in `R/pk_diag_gof.R`, `R/pk_fit_occupancy.R` or
+`R/pk_fit_multiscale.R` changes none; a change to the note in `R/pk_diag_gof.R` changes all five; the
+warning of a dropped site, one model each · #99, #137 and #145 wait on nothing and what each says still
+holds, so they leave the singles with #166: as singles nothing starts them (#99 was one by the go of
+2026-11-27, which took that pass's proposal and gave no reason that still holds), and moves 18 and 19 are
+both claimed, each with its plan on its branch (read 2026-12-27), so neither takes a fold and no other
+move was free · #132 waited on pull request #160, which has merged, so it is a
+move; it shares files with moves 18 and 19 and needs nothing of theirs · the other singles stay, each for the reason it
+gives; #27 and #28, whose gates are answered, wait on nothing and are each a pull request of their own · the first-user repo's issue on very large c-hat values, open on 2026-12-27, closed the next day and left #166 here; no other open
+work in the organisation was found on these subjects · unmarked 1.5.2 is still CRAN's latest (#51) · the research check
+flagged `research/recovery.md` (24,287 words, #65), `research/lessons.md` (8,580, #132),
+`research/records.md` (3,382, #132), `research/bayesian_alignment.md` (4,838) and
+`research/bayesian_alignment_removal.md` (3,221), the last two as at earlier passes: no new issue · no
+closure proposed · this pass is #167.
+
 How to use this file: `/backlog-sweep` writes it. Take the first move in **Moves** that is not
 ticked and not **waiting**; `/planning-init <umbrella>` plans it, one phase per batch, one PR.
 A move that waits only on other moves is `open`, with them in `waits on`; `**waiting**` is for
@@ -245,7 +269,9 @@ moves, and #9 points here.
 | - [x] 16 | #155 | 20: what the Wildlife Insights reader drops and corrects (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/158 | B | — | opus |
 | - [x] 17 | #151 | 21: the slow recovery tests, side by side (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/160 | C | — | sonnet |
 | - [ ] 18 | #162 | 22: pictures filed under the wrong deployment (1 issue) | open: start here | B | — | opus |
-| - [ ] 19 | #161 | 23: several taxa read as one species (1 issue) | open | A | 14 | opus |
+| - [x] 19 | #161 | 23: several taxa read as one species (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/172 | A | 14 | opus |
+| - [ ] 20 | #170 | 24, 25: what the help says of a fit's values; statements that no longer hold (4 issues) | open | C | — | opus |
+| - [ ] 21 | #132 | 26: the lessons and records notes, cut to what holds (1 issue) | open | D | — | sonnet |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
 release.
@@ -277,6 +303,9 @@ release.
 | 21 | #151 | the slow recovery tests, side by side: #151 | 1 | — | likely | every pull request waits on the check step, 38 to 67 minutes on the last thirteen runs that passed, so it pays back on each move after it |
 | 22 | #162 | pictures filed under the wrong deployment: #162 | 1 | the fix's field name, and whether one deployment may have two runs; whether the check that finds the case comes with it | — | the reader and its made-up bundles were last changed by batch 20, so it needs nothing unmerged |
 | 23 | #161 | several taxa read as one species: #161 | 1 | which of #161's three options (suggested: its second, a function beside the readers), and the function's name | — | after move 14, whose `history_state()` is the one place a unit's word on a taxon is read |
+| 24 | #170 | what the help says of a fit's values: #145, #166 | 2 | for each, help text alone (suggested) or a change to what a fit returns or prints, which costs logged runs | — | both add to the help of the same fits and move lines the two alignment files cite, so those rows are updated and the alignment check run once; with help text alone, no logged run |
+| 25 | #170 | statements that no longer hold: #99, #137 | 2 | whether an abundance interval of width 0 is reported as it is (suggested) or widened to a fish, which costs removal's logged run | — | small edits to prose with no run of their own, so they share batch 24's review and its one wait on the check |
+| 26 | #132 | the lessons and records notes, cut to what holds: #132 | 1 | — | likely | one pass over two of the files the research check flags for length, both prose |
 
 ### 1. The mutation table side by side
 
@@ -602,7 +631,7 @@ files of their own, and whether the check comes with it. Members: #162.
 
 ### 23. Several taxa read as one species
 
-- [ ] Carried by move 19, #161
+- [x] Carried by move 19, #161 (merged in https://github.com/NewGraphEnvironment/peek/pull/172)
 
 **Touches:** a new `R/pk_records_pool.R`, `R/records-columns.R`, `R/pk_history_build.R`, `R/pk_records_fdis.R`, `NAMESPACE`, `man/pk_history_build.Rd`, `man/pk_records_fdis.Rd`, a new `man/pk_records_pool.Rd`, a new `tests/testthat/test-pk_records_pool.R`, `tests/testthat/test-pk_history_build.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `research/records.md`, `CLAUDE.md`, `NEWS.md`
 
@@ -625,6 +654,89 @@ only it as unknown: the help says so. A new file is listed in `records_steps`
 recovery sources, so no logged run. `research/records.md` is over the research check's 3,000 words, so
 the move adds no net length. Gate: which option, and the name. Members: #161.
 
+### 24. What the help says of a fit's values
+
+- [ ] Carried by move 20, #170
+
+**Touches:** `R/pk_diag_gof.R`, `R/pk_fit_occupancy.R`, `R/pk_fit_multiscale.R`, `man/pk_diag_gof.Rd`, `man/pk_fit_occupancy.Rd`, `man/pk_fit_multiscale.Rd`, `tests/testthat/test-pk_fit_occupancy.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `research/bayesian_alignment.md`, `research/bayesian_alignment_multiscale.md`, `data-raw/logs/bayesian_alignment/`, `research/references.csv`, `research/lessons.md`, `NEWS.md`
+
+#145: `fitted$psi` has one value for each site kept, and nothing says which. `fit$states$site$site`
+gives each one's row of `y`, in the same order, so the smallest remedy is help text in
+`?pk_fit_occupancy` and `?pk_fit_multiscale` that says so, with an example that lines them up, and one
+expectation that holds the rows of occupancy's `fitted$p` to that order where a site is left out, with
+its mutation row. #166: `?pk_diag_gof` says that a c-hat "well above 1 is overdispersion". With many
+visits most of the distinct histories are seen once, one rare history can carry the chi-square, and
+c-hat then measures nothing a user could correct by. Measured on 24 surveys a setting with the model
+true, 39 simulated surveys each: c-hat ran from 0.42 to 1.51 at 100 sites, 5 visits and a
+detection of 0.3; from 0.24 to 2.85 at 10 visits and 0.2; and from 0.00 to 503 at 150 sites, 27 visits
+and 0.08. With three sites of high detection added to that last setting it was never under a billion,
+and the check failed all 24, against 2 of 24 with the model true: the p-value still separates them.
+
+Gate, for each: help text alone, or a change to code. Help text costs no logged run, since the digest
+reads code and not comments. For #145 the kept rows beside `fitted`, a warning that names them, or a
+value for every site passed in costs the run of each model changed (multi-scale already returns the
+rows, in `fit$data$rows`). For #166 a note on the row is written in `R/pk_diag_gof.R`, which is in all
+five models' recovery sources, so it costs five logged runs; and neither rule tried for when to write it tells
+a c-hat that can be read from one that cannot. The share of histories seen once marked every sound
+survey of 10 visits, those with a c-hat near 1 included. The largest term's share of the chi-square
+ran from 0.15 to 1 on sound surveys at 27 visits and up to 0.65 at 10. Printing that share beside c-hat,
+with no rule, is a change to the same note and the same five runs. A warning when the fit is made, which
+#166 also asks about, can be written in `R/pk_fit_occupancy.R` for occupancy's run alone, and needs a
+rule for when, as the note does. A statistic that groups
+histories would be occupancy's own, in `R/pk_fit_occupancy.R`, chosen by a rule written before its run
+as removal's `gof_sites` was: at least occupancy's logged run, and a pull request of its own. If code
+is chosen for either, that issue is split from this move and the help text goes in without it, and the
+split is planned beside #38, #81, #107 and #139 where those are also a yes, since they pay for the same
+runs. The
+lines the two alignment files cite move either way, so those rows are updated and the alignment check
+is run; the page behind the help's sentence on c-hat is already in `research/references.md`, on its
+`gof_chat` row. #81's second option is one sentence in two of these help pages: it stays a single, its
+answer the owner's, and if that is the answer before this is built the sentence goes in here. The other
+singles that would edit these files (#38, #56, #80, #83, #107, #139) each wait on an answer or a plan of
+their own, so this move goes first.
+
+Members: #145, #166.
+
+### 25. Statements that no longer hold
+
+- [ ] Carried by move 20, #170
+
+**Touches:** `vignettes/removal.Rmd`, `research/recovery.md`, `research/boundary.md`, `research/dependencies.md`, `CLAUDE.md`
+
+#99: the removal article and `research/recovery.md` say that abundance's interval cannot be narrower
+than a fish. That is true of the designs measured and false at many passes, where both ends can be the
+catch. The smallest edit cuts the clause; one that keeps it says it of the designs measured, and in
+the article is held by a guard, as the numbers beside it are. #137: `research/boundary.md` says #2 plans an
+electrofishing reader and that functions are still to move into peek; `CLAUDE.md` calls #2 the next
+issue its sizing rule applies to; and `research/dependencies.md` says peek takes crate now and cannot go
+to CRAN while it does, where `DESCRIPTION` imports chk and base packages alone and crate waits on #29.
+Each is made to say what holds now, with the CRAN consequence kept as conditional; #29, which would make
+it true, comes after. Gate: whether an interval of width 0 is reported as it is (suggested, since
+at 20 passes essentially no fish is missed) or widened to one fish, a change to `R/pk_fit_removal.R`
+that costs removal's logged run and would be split from this move.
+
+Members: #99, #137.
+
+### 26. The lessons and records notes, cut to what holds
+
+- [ ] Carried by move 21, #132
+
+**Touches:** `research/lessons.md`, `research/records.md`, `research/README.md`, `CLAUDE.md`, `data-raw/logs/history_units_measure/README.md`
+
+#132: `research/lessons.md` (8,580 words) and `research/records.md` (3,382) are both over the research
+check's 3,000. In the first, lessons that say one thing are merged, what a later lesson superseded is
+cut, and each keeps its issue and date. The second is cut or split. Four things to hold.
+`CLAUDE.md` and `research/README.md` list the topics of the first, so a topic renamed is renamed there.
+A test in `tests/testthat/test-pk_records_check.R` reads the columns in `research/records.md`, and a
+mutation row changes a meaning in the code to show it. The test finds the table between the headings
+"The columns" and "How each source fills them", each once, so the table and both headings stay in that
+file whatever is split out. The README of the log directory for the history units names two of its
+sections. And other branches add to both files while this is built, so whichever merges second brings
+`main` in, and what they added is read again before this one is finished. Prose only, so no logged run.
+No gate.
+
+Members: #132.
+
 ## Singles
 
 - #27: the eDNA readers; its gate answered 2026-11-27 (one reader per shape, the pike levels as recorded, `pk_history_build()` indexing by position); its position indexing changes `pk_history_build()`, which moves 12 and 13 edited, both merged, so it waits on nothing.
@@ -636,17 +748,13 @@ the move adds no net length. Gate: which option, and the name. Members: #161.
 - #38: a stopping rule the goodness-of-fit check can simulate; move 3, which changed the same fits, has merged. It stays a single (owner, 2026-11-26).
 - #47: Get started rebuilt around what a survey missed; how a reader gets the records table is decided first.
 - #51: waits on an unmarked release newer than 1.5.2.
-- #65: consolidate `research/recovery.md`; its tables are written by `data-raw/recovery_tables.R`, which moves with it.
+- #65: consolidate `research/recovery.md`; its tables are written by `data-raw/recovery_tables.R`, which moves with it. It follows move 20, which rewords one sentence there. Its gate is open: a file per model, or one file consolidated in place.
 - #56, then #80: activity overlap and richness read against the two books, each its own pull request (owner, 2026-11-25), one after the other since each adds an entry to `data-raw/bayesian_alignment_check.R`, after #52's read of removal (merged in pull request #100). They follow the pattern #39 set. Suggested model: fable for the whole of each read, with no plan-then-build split, since the plan and the read are one activity (the sweep's report, 2026-11-26; a single has no model cell).
 - #83: two verdicts of the alignment read, with pages found since; waits on the owner's answer in its body, then one short pull request.
-- #81: whether multi-scale occupancy gets a second goodness-of-fit statistic; waits on the owner's answer in its body.
-- #99: the sentence, in the removal article and `research/recovery.md`, that abundance's interval cannot be narrower than a fish: true of the designs measured and false at many passes. Prose only, with no logged run, and first among the singles, since the article is public.
+- #81: whether multi-scale occupancy gets a second goodness-of-fit statistic; waits on the owner's answer in its body. Its second option is one sentence in two of the help pages batch 24 edits.
 - #107: build the weak-penalty sensitivity check as a diagnostics row, split from move 5 (#70); whether to build it, and what it says on low-detection data, are its gate's (model: fable).
-- #97: whether removal takes sites with different numbers of passes; waits on the owner's answer in its body. If yes it is a plan of its own, beside #38 and the first-user repo's issue 6.
-- #132: consolidate `research/lessons.md`, which every branch writes at its archive; its body takes in `research/records.md` too, over the same check's line; after the open pull request that adds to it (#160), and with any lesson a merged branch adds since merged in (model: sonnet).
-- #137: three stale claims, in `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md`; prose only, with no logged run; read again on `main` after pull request #136 merged, and all three still stand, so it waits on nothing (model: sonnet).
+- #97: whether removal takes sites with different numbers of passes; waits on the owner's answer in its body. If yes it is a plan of its own, beside #38, and it reads first what the first-user repo's issue 6 (occupancy against removal on real passes, closed 2026-12-24) found.
 - #139: a survey that visits the same place in several years, fitted with covariates; its gate is the owner's: a random intercept through `unmarked::occu()`, which peek already wraps, one through another package, a helper that hands the history to spOccupancy, or the limit documented and refused. A term or a coded refusal in `pk_fit_occupancy()` costs at least occupancy's logged run, and a term also a recovery design of its own, and every model's run if a step the models share must change for it, which was not measured; a change to the refusal of `|` in `R/utils.R` costs every model's; a helper in a file of its own listed in `records_steps` (`R/records-columns.R`), or help text alone, costs none. If it is built in the fit, plan it beside #107 and #38 where those are also a yes, since each edits the same fit; move 13, which settled what a history's column is, has merged, so a helper waits on nothing (model: fable then opus).
-- #145: which sites `fitted$psi` holds, where a site with no visit was left out; `states$site$site` already gives each one's row of `y`, so the smallest remedy is help text in `pk_fit_occupancy()` and `pk_fit_multiscale()` that says `fitted` follows that order. That costs no logged run, but it moves lines that the two alignment files cite, so those citations are updated and the alignment check is run. Its gate is whether that is enough: the rows beside `fitted`, a warning that names them, or a value for every site passed in (`NA` where left out) is a code change, and costs the logged run of each model changed (multi-scale already returns the rows, in `fit$data$rows`); if one is chosen, plan it beside #81, #107, #139 and #38 where those are also a yes. #83 edits rows of the same two alignment files. It waits on nothing (model: sonnet).
 
 ## Closed and transferred
 
@@ -665,3 +773,5 @@ Closed since the report of 2026-12-24, by its own pull request https://github.co
 Closed since the report of 2026-12-24, by pull requests merged since: #15 (flick in the dependency survey) by https://github.com/NewGraphEnvironment/peek/pull/136; #122, #123 and #125 (a history's calendar), their umbrella #130, and #159 (the electrofishing reader's tests and help behind the rule it reads, filed and closed between passes) by https://github.com/NewGraphEnvironment/peek/pull/157; #126 and #153 (what the Wildlife Insights reader drops and corrects) and their umbrella #155 by https://github.com/NewGraphEnvironment/peek/pull/158.
 
 Closed since the report of 2026-12-26, by move 14's pull request https://github.com/NewGraphEnvironment/peek/pull/163: #59 (the species by units matrix) and its umbrella #131.
+
+Closed since the report of 2026-12-26, by move 17's pull request https://github.com/NewGraphEnvironment/peek/pull/160: #151 (the slow recovery tests, side by side).

@@ -94,7 +94,7 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 
 | stem | family | holds | a name of this shape |
 |---|---|---|---|
-| `records` | read and check | reading files on disk into the detection-record table, and checking it | `pk_records_read()` |
+| `records` | read and check | reading files on disk into the detection-record table, checking it, and pooling its taxa | `pk_records_read()` |
 | `events` | events | grouping detections into independent events, with a stated window | `pk_events_group()` |
 | `effort` | effort | survey effort by visit | `pk_effort_tally()` |
 | `history` | histories | detection histories by any visit definition | `pk_history_build()` |
@@ -112,7 +112,8 @@ records and site positions, and `pk_history_units()` (peek#79): records with eac
 as a unit larger than a deployment, by a column or by days of the year, and
 `pk_history_days()` (peek#130): each visit's days out, a detection covariate in step with
 `pk_history_build(visit = <days>, from = )`, and `pk_history_matrix()` (peek#59): the species by
-units matrix `pk_fit_richness()` takes, a unit being a `site` with all its visits. All four are listed in
+units matrix `pk_fit_richness()` takes, a unit being a `site` with all its visits, and
+`pk_records_pool()` (peek#161): records with several taxa read as one species. All five are listed in
 `records_steps` (`R/records-columns.R`), outside every model's digest, as the readers are in
 `records_readers`. The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
 files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle.
