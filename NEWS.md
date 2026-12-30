@@ -1,3 +1,26 @@
+# peek 0.11.0
+
+* `pk_records_wi()` takes a fix for pictures of one camera that were also filed under another:
+  `field` `drop_files`, with the first and last file names of the run as `from` and `to`, leaves
+  the run out of the deployment the fix names. File names are put in the order of their numbers, and
+  the read stops where that is not the order the pictures were taken in. A check,
+  `read_fixes_files`, counts the pictures left out
+  ([#162](https://github.com/NewGraphEnvironment/peek/issues/162)).
+* A new check, `time_shared_pictures`, finds such pictures: it counts the pairs of deployments that hold
+  a picture of one file name at one second, whole minutes left out, and names the first five
+  ([#162](https://github.com/NewGraphEnvironment/peek/issues/162)).
+
+# peek 0.10.0
+
+* New `pk_records_pool()`: a table of detection records with several taxa read as one species, for
+  a survey that could not always tell them apart, such as bull trout and Dolly Varden. A unit that
+  detected any of the names is a detection; otherwise it is unknown where any of them is unknown.
+  Counts are added, and histories, catches and the species matrix all read the pool
+  ([#161](https://github.com/NewGraphEnvironment/peek/issues/161)).
+* The package's tests run their files side by side, with one thread each unless the caller sets the
+  number. No code change ([#151](https://github.com/NewGraphEnvironment/peek/issues/151)).
+* The files of the repository's pre-commit hook are left out of the built package.
+
 # peek 0.9.0
 
 * New `pk_history_matrix()`: the species by units matrix `pk_fit_richness()` takes, from a table of
