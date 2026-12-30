@@ -107,3 +107,4 @@ mandate; the merge stays with me.
   read, nothing further found there. Then round 3, the verdict, the tree scan, `/planning-archive`,
   `/gh-pr-push`
 - All 123 lessons read beside their source bullets: one wording fix (the paper-and-help-page lesson)
+- Round 3, the enumeration (`review-round3.md`), 11 findings, fixed in the commit carrying it

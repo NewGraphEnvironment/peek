@@ -76,8 +76,9 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   cases: write `cited_keys()`'s rule as its pattern runs, and hold it to R's parser over every R
   chunk of the articles. (#93, 2026-11-28)
 - **An absence has several forms, and a guard written for one lets the rest by:** run every argument
-  and read column through missing of each type, `NaN`, blank, white space, zero length, `NULL` and
-  infinite. (#79, 2026-12-15)
+  and read column through missing of each type, `NaN`, blank, white space, zero length, `NULL`,
+  infinite, and the text `"NA"` a missing number formats to, which `anyNA()` does not see. (#79,
+  2026-12-15)
 - **`is.numeric(NA)` is FALSE,** so a "must be a number" refusal also refuses a column of only `NA`
   (typed by hand, or read blank by `read.csv()`): ask whether all of it is missing first, and test
   with `NA`, `NA_character_` and `NaN`. (#130, 2026-12-24)
@@ -104,9 +105,11 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   a file with no rows, a flag restored as `true`, a date with trailing junk. (#26, 2026-11-25)
 - **A reader of a CSV tests that every line is a record on the file's bytes, not on what `read.csv`
   says,** since each guard on one form of "malformed" left another (a stray quote swallows rows with
-  no warning). `wi_csv_read()` (`R/records-wi.R`) cuts records where quotes balance, holds each to the field grammar and
-  the header's count, adds a missing final newline, stops on every warning and requires rows read to
-  equal records. The Wildlife Insights bundles quote only where needed and end without a newline. (#25, 2026-11-25)
+  no warning, and two pair across lines, so balanced quotes prove nothing). `wi_csv_read()`
+  (`R/records-wi.R`) cuts records where quotes balance, holds each to the field grammar and the
+  header's count, adds a missing final newline, stops on every warning and requires rows read to
+  equal records. The Wildlife Insights bundles quote only where needed and end without a newline.
+  (#25, 2026-11-25)
 - **One pattern for "white space alone"** (`wi_space`), so a fix reaches every test of an empty
   value. (#25, 2026-11-25)
 - **Measure the source before the gate's questions:** counts from the real bundles make vague
@@ -164,8 +167,8 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   read again against the code a row whose anchor is gone or whose setting changed. (#69, 2026-11-26)
 - **When the other of two moves merges first, the read is made again, not only renumbered:** carry
   `main`'s renumbered citation cells into the pattern file by row id, restate the rows whose setting
-  changed, add and remove rows as the code did, each new page read on its page, have one reader read the re-read in a clone, and write the logs last.
-  (#69, 2026-11-26)
+  changed, add and remove rows as the code did, each new row's page read in the book, have one
+  reader read the re-read in a clone, and write the logs last. (#69, 2026-11-26)
 - **"Neither book says X" is searched with a word family over both books' whole text,** each hit read
   on its page; a sentence found short of a page twice is cut and its passages listed once in an
   issue. (#69, 2026-11-26)
@@ -200,12 +203,13 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   the base in when it says `dirty`. (#103, 2026-11-29)
 - **A scratch script writes nowhere inside the tree:** write copies to the scratch directory.
   (#103, 2026-11-29)
-- **Probe one repository per call when its answer decides something,** its count printed first, one `gh api` call a
-  repository: a command that read two repositories printed one URL, and it was read as the wrong
-  one's. (#8, 2026-12-01)
+- **Probe one repository per call when its answer decides something,** printing first how many items
+  came back, one `gh api` call a repository: a command that listed two repositories' webhooks
+  printed one URL, and it was read as the wrong repository's. (#8, 2026-12-01)
 - **A registry flag can need work in repositories the plan does not name** (`showcase: true` needs a
-  capabilities section and a How It Works step on the website, or their checks fail; `readme: true`
-  stales every member README): read the flag's consumers before planning it. (#8, 2026-12-01)
+  section in the organisation's capabilities file, or the registry check fails, and a How It Works
+  step on the public website, or its build fails; `readme: true` stales every member README): read
+  the flag's consumers before planning it. (#8, 2026-12-01)
 - **A parked plan restates its member issues as they read at the park:** re-read each member's body at
   the build, before filing an umbrella. (#127, 2026-12-17)
 - **A count of shared files says what it counts:** cut a prose count of an overlap in favour of what

@@ -14,32 +14,37 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 
 ## Logged runs, the mutation table and CI time
 
-- **Run a model's new mutation rows by id before the logged runs** (`data-raw/recovery_mutate.R
-  <id> ...`): a row no test notices shows in minutes, where a test added after the long runs costs
-  them again. First parse `mutations` and count every edit's source once, since a run by id checks
-  only the rows it names, and run every row on each file the branch touched. (#11, 2026-11-21; #79, 2026-12-15)
+- **Run a model's new mutation rows by id before the logged runs** (`data-raw/recovery_mutate.R <id>
+  ...`): a row no test notices shows in minutes, where a test added after the long runs costs them
+  again. Before rows by id, check without running any that every row's source is found exactly once
+  in the tree (parse `mutations` and count), since a run by id checks only the rows it names, and
+  run by id every row on each file the branch touched. (#11, 2026-11-21; #79, 2026-12-15)
 - **Start and collect the logged runs with the driver,** from a clone of the branch on the machine
-  the bundles name: `data-raw/runs_launch.sh <commit> <dir> [name ...]` (a clone and a port,
-  `R_PARALLEL_PORT`, a run), `runs_collect.sh [--logs-only] <commit> <dir>` (refuses a run not
-  finished at that commit, and, when this checkout is ahead of it, any but the launch clone),
-  `runs_compare.R <ref or dir>`; the runs are `runs_list.tsv`'s rows and `runs_collect-check.sh`
-  shows each refusal red. Collect a run that stopped on what it measured with `--logs-only`, hold
-  each bundle to the merged rows with `recovery_tables.R`, and tar files back from the other
-  machine's clone with checksums compared. A launch whose workers fail to connect at once is run again
-  unchanged. (#12, 2026-11-22; #92, 2026-11-27; #68, 2026-11-25; #70, 2026-11-29)
-- **Before writing a word of the results, read `runs_compare.R origin/main` against what the plan
-  said may move,** and design the change so the run can show what did not: a design of one column
-  is searched as written, so a fit with no covariate is the same to the last bit. A comparison must not
-  report a key it skipped as compared: count the keys it compared. (#92, 2026-11-27; #68, 2026-11-25; #109, 2026-12-02)
-- **Budget long runs from measured times, allowing for load.** Logged runs on the M4 Max: four in
-  36 minutes, three side by side and then the samples run (peek#12; about 52 one after another by
-  that note); four side by side, the multi-scale, samples, shared-water and starts scripts, in 78
-  (#92); ten in 41 (#68); eleven in 2 hours at a load near 42 (#109) and 2 hours 51 beside another
-  job at a load up to 950 (#93). One after another, two logged runs and the samples one took 52
-  minutes (#11). The whole mutation table at 4 workers there: 2 hours 10 for 537 rows (#63) and for
-  666 (#92), 1 hour 31 for 584 with less else running (#68); a row ran 1.79 times as long beside
+  the bundles name: `data-raw/runs_launch.sh <commit> <dir> [name ...]` (one clone and one port,
+  `R_PARALLEL_PORT`, for each run), `runs_collect.sh [--logs-only] <commit> <dir>` (refuses a run
+  not finished at that commit, and a checkout not at it: when this checkout is ahead, collect in the
+  launch clone), `runs_compare.R <ref or dir>`; the runs are `runs_list.tsv`'s rows and
+  `runs_collect-check.sh` shows each refusal red. Collect a run that stopped on what it measured
+  with `--logs-only`, hold each bundle to the merged rows with `recovery_tables.R`, and tar files
+  back from the other machine's clone with checksums compared. A launch whose workers fail to
+  connect at once is run again unchanged. (#12, 2026-11-22; #92, 2026-11-27; #68, 2026-11-25; #70,
+  2026-11-29)
+- **Before the runs, say which numbers may move, and design the change so the run can show what did
+  not:** a design of one column is searched as written, so a fit with no covariate is, to the last
+  bit, the fit it was before. Before writing a word of the results, read `runs_compare.R
+  origin/main` against that. A comparison must not report a key it skipped as compared: count the
+  keys it compared. (#92, 2026-11-27; #68, 2026-11-25; #109, 2026-12-02)
+- **Budget long runs from measured times, allowing for load.** Logged runs on the M4 Max: four in 36
+  minutes, three side by side and then the samples run (peek#12; about 52 one after another by that
+  note); four side by side, the multi-scale, samples, shared-water and starts scripts, in 78 (#92);
+  ten in 41 (#68); eleven in 2 hours at a load near 42 (#109) and 2 hours 51 beside another job at a
+  load up to 950 (#93). The samples run was last to end in the 41 minutes, at 42 kinds, and in the 2
+  hours, at 102, so budget by its kinds. One after another, two logged runs and the samples one took
+  52 minutes (#11). The whole mutation table at 4 workers there: 2 hours 10 for 537 rows (#63) and
+  for 666 (#92), 1 hour 31 for 584 with less else running (#68); a row ran 1.79 times as long beside
   three others, so never take a quarter of the serial time. Rows by id have since run at 8 workers.
-  (#11, 2026-11-21; #12, 2026-11-22; #63, 2026-11-25; #68, 2026-11-25; #92, 2026-11-27; #93, 2026-11-28; #109, 2026-12-02)
+  (#11, 2026-11-21; #12, 2026-11-22; #63, 2026-11-25; #68, 2026-11-25; #92, 2026-11-27; #93,
+  2026-11-28; #109, 2026-12-02)
 - **Time a bootstrap run before launching it,** and split it so no one worker holds a design for
   hours. (#70, 2026-11-29)
 - **A script that runs designs side by side splits them into parts, and each check fires when the
@@ -50,8 +55,9 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   driver on short rows and leave slow rows to the full run:** chosen rows first run every file they name with no mutation. (#63, 2026-11-25)
 - **A mutation row's `what` says what the mutant does, a stop included:** read every row caught by
   errors alone (its `done` line in the log) against its `what`. (#121, 2026-12-15)
-- **A mutation row's `tests` is an unanchored regex over test-file stems,** so give a new test file
-  a stem no other row's filter matches (`test-penalty-units.R`). (#70, 2026-11-29)
+- **A mutation row's `tests` is an unanchored regex over test-file stems,** so a new test file whose
+  stem contains an old row's filter is run by every such row: give a test with a row of its own a
+  stem no other filter matches (`test-penalty-units.R`). (#70, 2026-11-29)
 - **Never edit a script a run is reading, a mutation table's included:** run it from a copy.
   (#93, 2026-11-28)
 - **`main` can move during the long runs:** fetch and merge before writing their results, run any
@@ -79,8 +85,9 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   stops if the processes started are not those asked. `R CMD check` runs tests `--vanilla` and is not
   touched. (#151, 2026-12-25)
 - **A test file split in two is proved by its parsed code, results and mutation rows, each by
-  script** (`data-raw/check_time-split.R`): check every row's `tests` pattern picks the tests it picked before;
-  seconds by test come only from a serial run. (#151, 2026-12-25)
+  script** (code and rows by `data-raw/check_time-split.R`, results by `data-raw/check_time.R
+  --compare`): check every row's `tests` pattern picks the tests it picked before; seconds by test
+  come only from a serial run. (#151, 2026-12-25)
 
 ## Prototypes, rules and verdicts chosen on results
 
@@ -98,8 +105,8 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   under 2: a verdict at 2,000 surveys reversed at 10,000. A margin reads every number its verdict
   reads. (#11, 2026-11-21; #68, 2026-11-25)
 - **A number a help page or article quotes has one producer,** a `data-raw/` script and its bundle,
-  a prototype's numbers included, never a simulation in the article beside a log of the same survey.
-  (#11, 2026-11-21; #14, 2026-11-23)
+  a prototype's numbers included, never a simulation in the article beside a log of the same survey;
+  a bundle test holds each number a help page quotes. (#11, 2026-11-21; #14, 2026-11-23)
 - **Prototype before writing the tests:** the likelihood against its oracle (a fitted abundance
   per site biased p at any number of sites), and recovery, since an estimator agreeing with its
   oracle can still miss the bar. A bar set at a gate on an expectation is the prototype's first job.
@@ -128,7 +135,8 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   directly gives both searches the same stopping tolerance, and sets the comparison's tolerance from
   measurement. (#93, 2026-11-28)
 - **A seed chosen to show a case on a fit that stopped short can stop showing it** once the fit
-  reaches the top: reseed it, and a check's row can move across its limit. (#93, 2026-11-28)
+  reaches the top, so reseed it; a check's row can also move across its limit when the fit does.
+  (#93, 2026-11-28)
 - **A probe at a tenth of the surveys can set a constant the run must match:** read its margins as
   about a third of the full run's, name the cells near their line first, and have the script stop
   where its answer is not the package's. (#109, 2026-12-02)
