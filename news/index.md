@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.11.0
 
 - [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
   takes a fix for pictures of one camera that were also filed under
