@@ -111,3 +111,9 @@ mandate; the merge stays with me.
 - Phase 2: the five statements reworded; none of the six strings is left outside `planning/`. In
   `research/boundary.md` two groups are still to be built (the three other sources' readers, #28, and the Bayesian
   checks); the rest are in `NAMESPACE`. The rendered removal article reads "since its ends are rounded out to whole fish"
+- Phase 3: `origin/main` had not moved. Three review rounds, each clean. Round 2 noted that multi-scale's c-hat does the
+  same with many replicates: reproduced, and one sentence added to `?pk_diag_gof`. The whole suite: 44 files, one process
+  each and 8 at once, none failed (4 minutes 40 seconds on the M4 Max). Four skips: `goccu()` past 22 samples, and three
+  that need a newer knowledge than the 0.19.0 installed; those two files run again on knowledge 0.24.1 in a private
+  library, nothing skipped. Lint adds none to `main`'s count, `pkgdown::check_pkgdown()` finds no problem, and the public
+  scan finds nothing on the branch that `main` does not hold once the Resume block's one phrase was reworded

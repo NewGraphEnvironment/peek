@@ -107,14 +107,14 @@ Mechanism, decided at the park, written for (a) of each question above.
 
 In this order, since a review fix or a merge moves the lines the alignment log is about (plan review):
 
-- [ ] `origin/main` merged in: three open pull requests also edit files here (`CLAUDE.md`, `NEWS.md`,
+- [x] `origin/main` merged in: three open pull requests also edit files here (`CLAUDE.md`, `NEWS.md`,
   `data-raw/recovery_mutate.R`, the run log's README and `research/lessons.md`)
-- [ ] `/code-check branch`, and its fixes committed
-- [ ] `research/lessons.md`: what the branch learned, if anything, under its topic
-- [ ] Side by side: the whole test suite, `lintr` against `origin/main`'s count, `pkgdown::check_pkgdown()`
-- [ ] The mutation row run again only if its test, its row or `R/pk_fit_occupancy.R` changed after its log
-- [ ] The alignment check for every model, which writes its log, after the last edit to a file it reads
-- [ ] `data-raw/public_scan.py --only tree` clean
+- [x] `/code-check branch`, and its fixes committed
+- [x] `research/lessons.md`: what the branch learned, if anything, under its topic
+- [x] Side by side: the whole test suite, `lintr` against `origin/main`'s count, `pkgdown::check_pkgdown()`
+- [x] The mutation row run again only if its test, its row or `R/pk_fit_occupancy.R` changed after its log
+- [x] The alignment check for every model, which writes its log, after the last edit to a file it reads
+- [x] `data-raw/public_scan.py --only tree` clean
 - [ ] Commit, with the log; then the archive and the pull request
 
 ## Validation
