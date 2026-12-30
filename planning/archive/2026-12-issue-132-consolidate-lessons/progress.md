@@ -101,7 +101,7 @@ mandate; the merge stays with me.
 - Phase 2: 143 lessons are 123 in two files; ledger and `lessons_check.py` green, shown red
 - Phase 3: all four files under 3,000 words, no third file; `CLAUDE.md` and the research README name both
 - Phase 4: `origin/main` still `7da2e43` (2026-12-30T03:32Z), nothing to merge; #173 open, so the PR body is to say whichever merges second brings `main` in. Both research-reading tests pass, 0 skipped
-- `/code-check branch` round 1 (11 findings) fixed in `360840a`; round 2 (13 findings) fixed in the
+- `/code-check branch` round 1 (11 findings) fixed in `360840a`; round 2 (17 findings) fixed in the
   commit carrying `review-round2.md`
 - After round 2: each new lesson is being read beside its source bullets; lessons 1 to 55 of 123
   read, nothing further found there. Then round 3, the verdict, the tree scan, `/planning-archive`,

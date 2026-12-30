@@ -145,4 +145,4 @@ its plan review, 2026-12-29).
       the research check
 - [x] The public scan of the tree, as `CLAUDE.md`'s public-repo section gives it, before the archive
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
