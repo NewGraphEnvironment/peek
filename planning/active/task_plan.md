@@ -116,12 +116,12 @@ its plan review, 2026-12-29).
 
 ## Phase 3: fit the limit, and point at what there is
 
-- [ ] Run the research check on the four files. Each is at or under 3,000, aiming at 2,700; where
+- [x] Run the research check on the four files. Each is at or under 3,000, aiming at 2,700; where
       one is over, merge further without losing a condition, else move a whole topic to a third
       file
-- [ ] `CLAUDE.md`, "What each branch learned" (above the conventions marker): name the files,
+- [x] `CLAUDE.md`, "What each branch learned" (above the conventions marker): name the files,
       each one's topics, and where a new lesson goes; `research/README.md`'s rows to match
-- [ ] Re-run `lessons_check.py`
+- [x] Re-run `lessons_check.py`
 
 ## Phase 4: take in what landed since
 

@@ -99,3 +99,4 @@ mandate; the merge stays with me.
 - Phase 1: the four history sections are in `research/histories.md`; section check green and
   shown red; `test-pk_records_check.R` 183 passed, 0 skipped
 - Phase 2: 143 lessons are 123 in two files; ledger and `lessons_check.py` green, shown red
+- Phase 3: all four files under 3,000 words, no third file; `CLAUDE.md` and the research README name both
