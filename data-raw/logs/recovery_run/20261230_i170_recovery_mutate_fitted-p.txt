@@ -1,15 +1,15 @@
 recovery_mutate
-started 2026-12-30T04:50:49Z 
-commit 20d708fbdbd5f2004f7f36147c0852ebff631378 
+started 2026-12-30T04:58:17Z 
+commit a2d2ceeb158540923192b09ddbd8297aab0a7271 
  1 mutations
  1 workers side by side, of 16 cores
 
-no mutation: 51 tests, 0 failed, 0 errors, 0 skipped  (2026-12-30T04:50:57Z)
+no mutation: 51 tests, 0 failed, 0 errors, 0 skipped  (2026-12-30T04:58:25Z)
 
-done 1 of 1: fitted-p-rows NOTICED, 1 failed, 0 errors of 51  (2026-12-30T04:51:05Z, 8 s)
+done 1 of 1: fitted-p-rows NOTICED, 1 failed, 0 errors of 51  (2026-12-30T04:58:33Z, 8 s)
 
 fitted-p-rows          NOTICED   the rows of fitted p out of the order of the kept sites, where a site was left out
-   tests: pk_fit_occupancy; 1 failed, 0 errors of 51  (2026-12-30T04:51:05Z, 8 s)
+   tests: pk_fit_occupancy; 1 failed, 0 errors of 51  (2026-12-30T04:58:33Z, 8 s)
       red: test-pk_fit_occupancy.R: a site with no visit is left out, with a warning, and its covariates with it
 
 1 of 1 mutations noticed
@@ -65,4 +65,4 @@ fitted-p-rows          NOTICED   the rows of fitted p out of the order of the ke
    test-pk_fit_occupancy.R: where the boundary check flags psi, a site with no detection keeps its probability and no interval
    test-pk_fit_occupancy.R: with a factor, the headline row is the value at the mean of the design's columns
    test-pk_fit_occupancy.R: with no covariance, a site with no detection has its probability and no interval
-finished 2026-12-30T04:51:06Z
+finished 2026-12-30T04:58:33Z
