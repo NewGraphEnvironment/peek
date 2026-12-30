@@ -268,7 +268,7 @@ moves, and #9 points here.
 | - [x] 15 | #140 | 19: Latin-1 names in the history steps (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/144 | A | 12 | sonnet |
 | - [x] 16 | #155 | 20: what the Wildlife Insights reader drops and corrects (2 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/158 | B | — | opus |
 | - [x] 17 | #151 | 21: the slow recovery tests, side by side (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/160 | C | — | sonnet |
-| - [ ] 18 | #162 | 22: pictures filed under the wrong deployment (1 issue) | open: start here | B | — | opus |
+| - [x] 18 | #162 | 22: pictures filed under the wrong deployment (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/173 | B | — | opus |
 | - [x] 19 | #161 | 23: several taxa read as one species (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/172 | A | 14 | opus |
 | - [ ] 20 | #170 | 24, 25: what the help says of a fit's values; statements that no longer hold (4 issues) | open | C | — | opus |
 | - [ ] 21 | #132 | 26: the lessons and records notes, cut to what holds (1 issue) | open | D | — | sonnet |
@@ -606,7 +606,7 @@ changes, so no logged run. Members: #151.
 
 ### 22. Pictures filed under the wrong deployment
 
-- [ ] Carried by move 18, #162
+- [x] Carried by move 18, #162 (merged in https://github.com/NewGraphEnvironment/peek/pull/173)
 
 **Touches:** `R/records-wi.R`, `R/pk_records_wi.R`, `R/records-wi-checks.R`, `man/pk_records_wi.Rd`, `tests/testthat/test-pk_records_wi.R`, `tests/testthat/helper-wi.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `research/records.md`, `vignettes/wildlife-insights.Rmd`, `NEWS.md`
 
