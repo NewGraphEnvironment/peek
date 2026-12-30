@@ -105,8 +105,8 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   oracle can still miss the bar. A bar set at a gate on an expectation is the prototype's first job.
   What it overturns goes to the owner by question before a test is written.
   (#12, 2026-11-22; #13, 2026-11-22; #14, 2026-11-23)
-- **Read the paper before a plan takes a number from it:** a number can be a package's help page,
-  not the paper's. (#13, 2026-11-22)
+- **Read the paper before a plan takes a number from it:** a number can come from a package's help page,
+  not the paper. (#13, 2026-11-22)
 - **A wrapped package's interval is measured before it is reported,** against the truth a reader
   means, and say which truth where two differ. (#14, 2026-11-23)
 - **Run a check over the easy end of the range before fixing its rule:** the best surveys, with

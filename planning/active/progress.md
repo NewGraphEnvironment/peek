@@ -106,3 +106,4 @@ mandate; the merge stays with me.
 - After round 2: each new lesson is being read beside its source bullets; lessons 1 to 55 of 123
   read, nothing further found there. Then round 3, the verdict, the tree scan, `/planning-archive`,
   `/gh-pr-push`
+- All 123 lessons read beside their source bullets: one wording fix (the paper-and-help-page lesson)
