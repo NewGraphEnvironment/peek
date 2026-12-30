@@ -2,8 +2,8 @@
 
 **Verified:** 2026-12-29 against the previous text and the tree (nothing re-run) · **Issues:** #11, #12, #13, #14, #15, #52, #59, #63, #67, #68, #69, #70, #79, #92, #93, #109, #121, #130, #142, #151 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files, each rewritten as what to do, with the issue and date of every lesson in it
 
-Read the topics a piece of work touches before a long run or a review of a write-up. This file
-holds "Logged runs, the mutation table and CI time", "Prototypes, rules and verdicts chosen on
+Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
+This file holds "Logged runs, the mutation table and CI time", "Prototypes, rules and verdicts chosen on
 results" and "Articles, write-ups and their review"; [`lessons.md`](lessons.md) holds "Models and
 the code they share", "Tests and guards", "Readers", "The references and the reads against the two
 books" and "Git, shell and the machines". A branch adds its own lessons under the topic that fits,
@@ -31,9 +31,10 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   is searched as written, so a fit with no covariate is the same to the last bit. A comparison that
   skips a key must not report it: count the keys compared. (#92, 2026-11-27; #68, 2026-11-25; #109, 2026-12-02)
 - **Budget long runs from measured times, allowing for load.** Logged runs side by side on the M4
-  Max: four in 36 minutes (peek#12, against about 52 one after another; 52 too at #11 for two
-  logged runs and the samples one) and 78 at #92, ten in 41 (#68), eleven in 2 hours at a load near
-  42 (#109) and 2 hours 51 beside another job at a load up to 950 (#93). The whole mutation table
+  Max: four in 36 minutes (peek#12, against about 52 one after another) and 78 at #92, ten in 41
+  (#68), eleven in 2 hours at a load near 42 (#109) and 2 hours 51 beside another job at a load up
+  to 950 (#93). One after another, two logged runs and the samples one took 52 minutes (#11). The
+  whole mutation table
   at 4 workers there: 2 hours 10 for 537 rows (#63) and for 666 (#92), 1 hour 31 for 584 with less
   else running (#68); a row ran 1.79 times as long beside three others, so never take a quarter of
   the serial time. Rows by id have since run at 8 workers. (#11, 2026-11-21; #12, 2026-11-22; #63, 2026-11-25; #68, 2026-11-25; #92, 2026-11-27; #93, 2026-11-28; #109, 2026-12-02)
@@ -66,8 +67,8 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   (`.github/workflows/R-CMD-check.yaml`); a run over it reads `cancelled`, not failed.
   (#13, 2026-11-22)
 - **On Linux, hold `OMP_NUM_THREADS` to 1 before running test files side by side** (R, `unmarked`
-  and `TMB` there link OpenMP, and the suite side by side took about four times its serial time; BLAS
-  at one thread did not help). OpenMP reads it as R starts, so `Sys.setenv()` reaches only processes
+  and `TMB` there link OpenMP, and the suite side by side took about four times its serial time, the
+  two timed on different runners; BLAS at one thread did not help). OpenMP reads it as R starts, so `Sys.setenv()` reaches only processes
   started afterwards. Mac builds of those two link none, so a local run shows nothing, though other
   Mac builds do (`data.table`).
   (#151, 2026-12-25)
@@ -116,11 +117,12 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   happen, ask where it would. (#68, 2026-11-25)
 - **A kind built exactly at a floor can read outside it by its last bit,** so read the floor less
   1e-9 wherever kinds are built at it, in the script and its test. (#92, 2026-11-27)
-- **A rule held to an independent search measures that search too:** find the top of the likelihood
-  before calling a fit short of it. (#93, 2026-11-28)
-- **Two searches agree on coefficients only to about 1e-6, even at `reltol = 1e-12`,** so a test
-  against a backend called directly gives both one tolerance and one set from measurement.
-  (#93, 2026-11-28)
+- **A rule held to an independent search measures that search too:** `unmarked`'s default stopping
+  rule leaves a search up to 1e-3 short, so find the top of the likelihood before calling a fit
+  short of it. (#93, 2026-11-28)
+- **Where the top is flat and `unmarked`'s gradient numerical, two searches agree on coefficients
+  only to about 1e-6, even at `reltol = 1e-12`,** so a test holding a fit to `unmarked` called
+  directly gives both one tolerance and one set from measurement. (#93, 2026-11-28)
 - **A seed chosen to show a case on a fit that stopped short can stop showing it** once the fit
   reaches the top: reseed it, and expect a check's row to move across its limit. (#93, 2026-11-28)
 - **A probe at a tenth of the surveys can set a constant the run must match:** read its margins as
@@ -145,13 +147,15 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   (#68, 2026-11-25)
 - **The list that ends a review loop takes its set by construction:** every sentence and number the
   branch wrote or changed, from the diff, one row each with its source and value, not filtered on
-  quantifier words. Its scope is its script's filters at a named commit, it credits each row from
-  git to who read it as it stands, and it names what cannot be run. A number found in a log has a
+  quantifier words. Make it before the first reviewer reads, since it finds wrong values first.
+  Its scope is its script's filters at a named commit, it credits each row from git to who read it
+  as it stands, and it names what cannot be run. A number found in a log has a
   producer, not the right one. (#68, 2026-11-25; #69, 2026-11-26; #52, 2026-11-27; #93, 2026-11-28; #70, 2026-11-29)
 - **Run a sentence over what it names before it is written:** derive the count, plant the case, and
   search for its copies by its words, line breaks folded, in every file (`research/recovery.md`
   included, its prose getting the article's review round) rather than the one it was found in. Where rounds keep rewording a claim, cut it to what
-  was run or point at the place that holds the list. (#67, 2026-11-24; #14, 2026-11-23)
+  was run or point at the place that holds the list. A reviewer's proposed wording, its example and
+  its settings included, is run before it is taken in. (#67, 2026-11-24; #14, 2026-11-23)
 - **A sentence about "every survey measured", "what was tried" or "what a rule set" is checked
   against every artifact of that population,** not the one its author had in mind. (#92, 2026-11-27)
 - **A sentence about results names the case and the statistic it is true of** (15 sites visited 10
@@ -160,17 +164,19 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 - **A wrapped function with branches is described by one condition the code defines, written once and
   reused,** and grep for the phrase in every file before a round ends. (#14, 2026-11-23)
 - **Run a sentence about the code on the code, across the settings it does not state** (`nsim`, the
-  number of passes, a catch that rose, tied or was none): a comment, a help page and
-  `research/recovery.md` are sentences about the code, not the code. (#52, 2026-11-27)
+  number of passes, a catch that rose, tied or was none), before a reviewer does: a comment, a
+  help page and `research/recovery.md` are sentences about the code, not the code.
+  (#52, 2026-11-27)
 - **A claim found short twice is measured, not reworded again,** and cut to what holds by
   construction: a reach in hours was reworded three times and each was false of some place.
   (#121, 2026-12-15)
 - **A sentence true of one camera a site, or an unbroken survey, is not true of every site:** try it
   on two cameras swapped part way through a period, with a gap, and on two clocks.
   (#130, 2026-12-24)
-- **A re-measure stales more than the numbers it rewrites:** list every added line with its source
-  and grep each changed fact's other copies, plans whose events have passed and decisions written as
-  states included. (#15, 2026-12-17)
+- **A re-measure stales more than the numbers it rewrites:** re-read every claim whose source is not
+  the new data (a plan whose event has passed, a decision written as a state, one day's figure, a
+  qualifier lost in a cut), list every added line with its source, and grep each changed fact's
+  other copies. (#15, 2026-12-17)
 - **A value in prose is what the table prints** (`sprintf("%.3f")`: 0.9165 is 0.916), a time as a
   clock reads it (01:05:52 is 01:05), and a count's label comes from the run, not the plan's table.
   (#70, 2026-11-29; #121, 2026-12-15)

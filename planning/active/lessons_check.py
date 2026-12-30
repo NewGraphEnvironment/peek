@@ -13,7 +13,8 @@ old lesson tells the reader. It stops (exit 1) unless:
   - no new lesson carries a tag none of its `kept` or `merged` rows has;
   - every `superseded` row names what overtook it: a lead, or `path::text` found in the tree;
   - every new lesson ends in a tag and is the target of a `kept` or `merged` row;
-  - each of the eight topic headings appears exactly once across the two files.
+  - each of the eight topic headings appears exactly once, in the file the split gives it;
+  - each file's **Issues:** list is the set of issues in its lessons' tags.
 
 It then lists, for a reader, every backticked name and number in an old bullet that the lessons
 its rows point at do not have. That list is not a failure.
@@ -24,17 +25,21 @@ import re
 import subprocess
 import sys
 
-HEADINGS = [
-    "Models and the code they share",
-    "Logged runs, the mutation table and CI time",
-    "Prototypes, rules and verdicts chosen on results",
-    "Tests and guards",
-    "Readers",
-    "Articles, write-ups and their review",
-    "The references and the reads against the two books",
-    "Git, shell and the machines",
-]
-NEW = ["research/lessons.md", "research/lessons_results.md"]
+HEADINGS = {
+    "research/lessons.md": [
+        "Models and the code they share",
+        "Tests and guards",
+        "Readers",
+        "The references and the reads against the two books",
+        "Git, shell and the machines",
+    ],
+    "research/lessons_results.md": [
+        "Logged runs, the mutation table and CI time",
+        "Prototypes, rules and verdicts chosen on results",
+        "Articles, write-ups and their review",
+    ],
+}
+NEW = list(HEADINGS)
 ONE = r"#\d+, \d{4}-\d{2}-\d{2}"
 TAGS = re.compile(r"\((%s(?:; %s)*)\)$" % (ONE, ONE))
 
@@ -71,7 +76,7 @@ def marks(bullet):
     """The backticked names and the numbers of a bullet, its tags aside."""
     body = TAGS.sub("", bullet)
     names = set(re.findall(r"`([^`]+)`", body))
-    numbers = set(re.findall(r"(?<![\w.])#?\d+(?:[.,:]\d+)*", re.sub(r"`[^`]+`", " ", body)))
+    numbers = set(re.findall(r"(?<![\w.])#?\d+(?:[.,:]\d+)*(?:e-?\d+)?(?!\w)", re.sub(r"`[^`]+`", " ", body)))
     return names | numbers
 
 
@@ -84,11 +89,15 @@ def main(sha, root="."):
         rows = list(csv.DictReader(fh, delimiter="\t", quoting=csv.QUOTE_NONE))
     bad = []
 
-    seen = [line[3:] for t in texts for line in t.split("\n") if line.startswith("## ")]
-    for h in HEADINGS:
-        if seen.count(h) != 1:
-            bad.append(f"heading {h!r} appears {seen.count(h)} times")
-    bad += [f"heading not of the eight: {h!r}" for h in seen if h not in HEADINGS]
+    for f, t in zip(NEW, texts):
+        seen = [line[3:] for line in t.split("\n") if line.startswith("## ")]
+        if sorted(seen) != sorted(HEADINGS[f]):
+            bad.append(f"{f}: headings are {seen}, wanted {HEADINGS[f]}")
+        listed = re.search(r"\*\*Issues:\*\*(.*?)\*\*Produced", t, re.S)
+        listed = set(re.findall(r"#\d+", listed.group(1))) if listed else set()
+        tagged = {x.split(",")[0] for b in bullets(t) for x in tags(b)}
+        if listed != tagged:
+            bad.append(f"{f}: Issues list lacks {sorted(tagged - listed)}, has extra {sorted(listed - tagged)}")
 
     by_lead = {}
     for b in new:
@@ -147,9 +156,11 @@ def main(sha, root="."):
     for n, b in enumerate(old, start=1):
         leads = {r["lead"] for r in rows if int(r["bullet"]) == n}
         leads |= {r["overtaken_by"] for r in rows if int(r["bullet"]) == n}
-        target = " ".join(x for lead in leads for x in by_lead.get(lead, []))
+        # the targets' tags are left out, or a short number is "found" inside any date
+        target = " ".join(TAGS.sub("", x) for lead in leads for x in by_lead.get(lead, []))
         flat = target.replace("**", "")
-        lost = sorted(m for m in marks(b) if m not in flat)
+        lost = sorted(m for m in marks(b) if not re.search(
+            r"(?<![\w])" + re.escape(m) + r"(?![\w]|[.,:]\d)", flat))
         if lost:
             missing.append(f"[{n}] " + " | ".join(lost))
 

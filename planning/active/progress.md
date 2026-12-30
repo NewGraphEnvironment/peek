@@ -29,7 +29,7 @@ Then read planning/active/task_plan.md, findings.md, progress.md and review-plan
 The gate decisions, the measurements and the Plan-agent review are already folded in:
 do not re-plan and do not re-ask them.
 The Plan review ran before the park: do not run it again at this resume. This replaces
-the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in soul's
+the review planning.md item 3 runs beside Phase 1 (item 3 of "The Workflow" in the conventions repo's
 conventions/planning.md, which a CLAUDE.md carries only as an index). Check only what moved: each file a
 git diff line above printed changed on origin/main since the park, so re-read it against
 the phase that edits it and correct the plan where the code moved.
@@ -100,4 +100,4 @@ mandate; the merge stays with me.
   shown red; `test-pk_records_check.R` 183 passed, 0 skipped
 - Phase 2: 143 lessons are 123 in two files; ledger and `lessons_check.py` green, shown red
 - Phase 3: all four files under 3,000 words, no third file; `CLAUDE.md` and the research README name both
-- Phase 4: `origin/main` still `7da2e43` (2026-12-30T03:32Z), nothing to merge; #173 open, so the PR body says whichever merges second brings `main` in. Both research-reading tests pass, 0 skipped
+- Phase 4: `origin/main` still `7da2e43` (2026-12-30T03:32Z), nothing to merge; #173 open, so the PR body is to say whichever merges second brings `main` in. Both research-reading tests pass, 0 skipped

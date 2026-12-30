@@ -86,7 +86,7 @@ bullet	first_words	claim	status	lead	overtaken_by	note
 48	A kind built exactly at a	a kind built at a floor can read outside it by its last bit; read the floor less 1e-9	kept	A kind built exactly at a floor can read outside it by its last bit,		
 49	A choice made on results is	a choice made on results is said wherever the rule it feeds is said	kept	Say the choice wherever the rule it feeds is said:		
 50	A rule held to an independent	a rule held to an independent search measures that search too; find the top first	kept	A rule held to an independent search measures that search too:		
-51	Two searches agree on coefficients only	two searches agree on coefficients only to about 1e-6; give both one tolerance	kept	Two searches agree on coefficients only to about 1e-6, even at `reltol = 1e-12`,		
+51	Two searches agree on coefficients only	two searches agree on coefficients only to about 1e-6; give both one tolerance	kept	Where the top is flat and `unmarked`'s gradient numerical, two searches agree on coefficients only to about 1e-6, even at `reltol = 1e-12`,		
 52	A seed chosen to show a	a seed chosen on a fit that stopped short can stop showing its case	kept	A seed chosen to show a case on a fit that stopped short can stop showing it		
 53	A probe at a tenth of	a probe at a tenth of the surveys can set a constant the run must match; read margins as a third	kept	A probe at a tenth of the surveys can set a constant the run must match:		
 54	A coverage of a truth the	a coverage of a truth the fit does not estimate is not a measure of its intervals	kept	A coverage of a truth the fit does not estimate is not a measure of its intervals:		
@@ -146,6 +146,8 @@ bullet	first_words	claim	status	lead	overtaken_by	note
 100	The copy of an article sent	a phone copy needs img max-width; headless Chrome crops at 390 px	kept	An article copy sent for a phone read needs `img{max-width:100%}`;		
 101	Run a sentence over what it	run a sentence over what it names before writing it; derive the count and plant the case	merged	Run a sentence over what it names before it is written:		
 101	Run a sentence over what it	where rounds keep rewording a claim, cut it back or point at the list	merged	Run a sentence over what it names before it is written:		
+101	Run a sentence over what it	a reviewer's own wording taken in unrun was found untrue	merged	Run a sentence over what it names before it is written:		
+107	Run a sentence about the code	run it before a reviewer does; a fix that carried the reviewer's account or setting failed	merged	Run a sentence about the code on the code, across the settings it does not state		
 102	Read an edit back. A scripted	read an edit back; assert the new text is in the file	merged	Read a scripted edit back, and match re-wrapped prose with its line breaks folded:		
 103	Two reviews: the code before the	two reviews: the code before the long runs, the write-up after	kept	Two reviews, the code before the long runs and the write-up after them:		
 103	Two reviews: the code before the	what ended the loop was a list of every number and claim with source and value	merged	The list that ends a review loop takes its set by construction:		
@@ -161,7 +163,7 @@ bullet	first_words	claim	status	lead	overtaken_by	note
 112	An enumeration's stated scope is its	a number found in a log proves a producer, not that it is the right one	merged	The list that ends a review loop takes its set by construction:		
 113	A results label must not answer	a results label must not answer the check's own question	kept	A results label must not answer the check's own question:		
 114	A value in prose is what	a value in prose is what the table prints	merged	A value in prose is what the table prints		
-114	A value in prose is what	the claim list found errors before any reviewer	merged	The list that ends a review loop takes its set by construction:		
+114	A value in prose is what	the claim list found errors before any reviewer, so make it first	merged	The list that ends a review loop takes its set by construction:		
 115	A re-measure stales more than the	a re-measure stales more than the numbers it rewrites; grep each changed fact's copies	kept	A re-measure stales more than the numbers it rewrites:		
 116	A claim found short twice is	a claim found short twice is measured and cut to what holds by construction	kept	A claim found short twice is measured, not reworded again,		
 116	A claim found short twice is	a time is written as a clock reads it, and a count's label comes from the run	merged	A value in prose is what the table prints		

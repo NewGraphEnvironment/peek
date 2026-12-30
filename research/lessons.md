@@ -1,8 +1,9 @@
 # What each branch learned: code, tests, readers, references and git
 
-**Verified:** 2026-12-29 against the previous text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #25, #26, #52, #55, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files, each rewritten as what to do, with the issue and date of every lesson in it
+**Verified:** 2026-12-29 against the previous text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #52, #55, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files, each rewritten as what to do, with the issue and date of every lesson in it
 
-Read the topics a piece of work touches before its plan. This file holds "Models and the code
+Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
+This file holds "Models and the code
 they share", "Tests and guards", "Readers", "The references and the reads against the two books"
 and "Git, shell and the machines"; [`lessons_results.md`](lessons_results.md) holds "Logged runs,
 the mutation table and CI time", "Prototypes, rules and verdicts chosen on results" and
@@ -18,7 +19,7 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   <model>` finds `recovery_gof_<model>`, `recovery_gof_sim_<model>`, `pk_fit_<model>` and
   `recovery_rule_<model>` by name. A model with no likelihood is the exception, with a branch in
   the script as its starts block has, and says so in three places: its name in `recovery_no_gof`
-  (`R/recovery.R`), `convergence$none` as why those rows are not run, and no design, so no boundary
+  (`R/recovery.R`), `convergence$none` as why its convergence rows are not run, and no design, so no boundary
   row and no `predict()`. (#11, 2026-11-21; #13, 2026-11-22)
 - **A new file under `R/` that no model's recovery reads goes in a list outside the digests,**
   since a line in a file every digest reads costs every logged run: a reader in `records_readers`,
@@ -53,8 +54,8 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   can return before a two-pass step; three, given through the rule's `facts`, reach it); a test of
   an order takes input out of that order; a vectorised step takes two groups that differ in what is
   recycled; and run the example on real data before the review. (#109, 2026-12-02; #55, 2026-12-01; #79, 2026-12-15)
-- **A defect no row can show red may be guarding nothing:** drop the branch, not the test.
-  (#130, 2026-12-24)
+- **A defect no row can show red may be guarding nothing:** once it is shown why the branch cannot
+  matter, drop the branch, not the test. (#130, 2026-12-24)
 - **After lifting lines into a helper, check each mutation row's replacement names only what is in
   scope,** beside its source being found once, or it goes red on a missing object and reads as
   noticed. (#59, 2026-12-26)
@@ -127,8 +128,9 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 - **A test of a locale-dependent fix reaches it through the argument and locale where it fails:**
   some fail only in UTF-8, so `in_both_locales()` passes in C vacuously. Reach a Latin-1 session
   with `Sys.setlocale("LC_CTYPE", "en_US.ISO8859-1")`, skipped where absent (the mutation row that
-  flips such a flag is noticed only there), and run the whole suite in it: `Encoding<-` refuses a
-  zero-length value. (#140, 2026-12-19)
+  flips the fix's Latin-1 flag is noticed only there), and run the whole suite in it: `Encoding<-`
+  refuses a zero-length value, so a branch taken on that flag failed on every empty sort, which only
+  a Latin-1 session reaches. (#140, 2026-12-19)
 - **A site code a CSV reader takes as a number becomes "1e+05" under `as.character()`:** format it
   with `scientific = FALSE`. (#55, 2026-12-01)
 - **Prove a correction by undoing a planted error:** read a made-up bundle with the error, apply the

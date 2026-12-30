@@ -50,7 +50,7 @@ Move 21 of `planning/backlog.md`: read batch 26 there before planning. Moves 18 
 
 ## The consolidation (Phase 2)
 
-- 143 old lessons are 123 new ones; `lessons-ledger.tsv` has 196 rows (125 kept, 64 merged, 7
+- 143 old lessons are 123 new ones; `lessons-ledger.tsv` has 198 rows (kept and merged 191, 7
   superseded), one for each thing a lesson tells the reader.
 - **Superseded, each with what overtook it:** `recovery_run-merge.R` run by hand (the driver runs
   it); R-CMD-check's 35 to 58 minutes (#151 runs the test files side by side); its 90-minute limit
@@ -69,9 +69,10 @@ Move 21 of `planning/backlog.md`: read batch 26 there before planning. Moves 18 
   every digest beside `pk_diag_gof()`; a mutation row's `done` line; "under any shell, inside
   `$( )` or not"; `R/recovery-overlap.R` and `R/records-wi.R`; `pk_records_pool()`; one `gh api`
   call a repository.
-- `lessons_check.py` is green on the real files and red on each of eleven mutations of a clone: a
+- `lessons_check.py` is green on the real files and red on each of fourteen mutations of a clone: a
   bullet's rows dropped, a mistyped lead, a tag dropped from a lesson and from a merged one, a tag
   no source has, `superseded` with nothing named and with text not in the tree, every row of a
-  lesson superseded, an added lesson, a doubled heading, a row's first words not its bullet's.
-- Words, by the research check: `lessons.md` 2,754 and `lessons_results.md` 2,643, against 3,000
-  (aim 2,700); `records.md` 1,662, `histories.md` 1,775. No third file.
+  lesson superseded, an added lesson, a doubled heading, a row's first words not its bullet's, a
+  header lacking an issue or holding one no lesson has, a topic moved to the other file.
+- Words, by the research check after round 1's fixes: `lessons.md` 2,793 and `lessons_results.md`
+  2,730, against 3,000 (aim 2,700, passed where a condition went back in); `records.md` 1,662, `histories.md` 1,775. No third file.
