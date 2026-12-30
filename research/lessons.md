@@ -1,6 +1,6 @@
 # What each branch learned
 
-**Verified:** 2026-12-29 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142, #15, #130, #59, #162 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
+**Verified:** 2026-12-30 · **Issues:** #8, #11, #12, #13, #14, #25, #26, #52, #55, #63, #67, #68, #69, #70, #92, #93, #103, #109, #79, #121, #127, #134, #142, #15, #130, #59, #162, #170 · **Produced by:** moved from `CLAUDE.md` at `6268c04` by #103, each lesson word for word with the issue and date it came from
 
 The lessons each model's and reader's branch learned, by topic. They were the "What peek#N added"
 lists of `CLAUDE.md` until #103, which moved them here to keep the text above that file's marker
@@ -152,6 +152,11 @@ issue and date; the working rules every model follows stay in `CLAUDE.md`.
   builds of `unmarked` and `TMB` link no OpenMP, so no local run showed it; other Mac builds do
   (`data.table`). OpenMP reads the variable as R starts, so `Sys.setenv()` reaches only processes
   started afterwards. (#151, 2026-12-25)
+- **Plant a defect only where the new expectation is the one to see it.** The rows of occupancy's `fitted$p`
+  reversed always turned four other tests red, so that row would have passed with the new expectation left out;
+  reversed only where a site was left out, no test noticed until it was added. And a run by id first runs
+  every test file its rows name: a second row that named occupancy's recovery file took the run from 40 seconds
+  to over 10 minutes. (#170, 2026-12-30)
 
 ## Prototypes, rules and verdicts chosen on results
 
