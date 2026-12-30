@@ -38,7 +38,9 @@ A fit of class \code{pk_fit} (see \link{pk_fit}). \code{fit$estimates} has a row
 row for \code{p} on the probability scale, each at the mean of its covariates;
 \code{fit$coefficients} has the logit-scale coefficients; \code{fit$diagnostics} has the checks;
 \code{fit$states$site} has, for each site, the probability that it holds the species.
-A site with no visit at all is left out, with a warning.
+A site with no visit at all is left out, with a warning. \code{fit$fitted} holds only the sites
+that are kept: \code{psi} has a value for each, and \code{p} a row for each and a column for each
+visit, both in the order of \code{fit$states$site$site}, which gives each one's row of \code{y}.
 }
 \description{
 Estimates the probability that a site holds a species (\code{psi}) and the probability that one
@@ -72,6 +74,8 @@ left, as when a protocol stops at a detection, its row says it was not run: see
 that were made, and stopping on what earlier visits showed does not change it. MacKenzie and
 Royle (2005) call this a removal design, and note that its data leave less to tell variation
 in detection from.
+
+With many visits the c-hat in that row's \code{note} may measure nothing: see \code{\link[=pk_diag_gof]{pk_diag_gof()}}.
 }
 
 \section{Was it here?}{
@@ -166,6 +170,14 @@ fit$estimates
 
 # was it here? Each site with no detection, after its five empty visits
 head(fit$states$site[!fit$states$site$detected, ], 3)
+
+# a site with no visit is left out: put the fitted values back beside the sites passed in
+sites <- data.frame(elevation = runif(100, 200, 1200))
+y[3, ] <- NA
+fit <- suppressWarnings(pk_fit_occupancy(y, psi = ~elevation, site = sites, nsim = 0))
+psi <- rep(NA_real_, nrow(y))
+psi[fit$states$site$site] <- fit$fitted$psi
+head(cbind(sites, psi), 4)
 
 # detection that depends on the days a camera worked in each week
 days <- matrix(sample(1:7, 500, replace = TRUE), 100, 5)

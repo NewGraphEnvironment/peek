@@ -33,7 +33,10 @@ that are not independent, a state that changed during the survey.
 For an occupancy fit the statistic is the chi-square of MacKenzie and Bailey (2004): the
 observed and expected number of sites with each detection history, among sites visited on
 the same occasions. The \code{note} also gives c-hat, the statistic divided by its mean over the
-simulated surveys; a value well above 1 is overdispersion.
+simulated surveys. A value well above 1 can be overdispersion. With many visits most of the
+distinct histories are seen at one site, and one the model gives a tiny chance can carry the
+whole statistic: c-hat can then be near 0 or in the hundreds where the model holds, and in the
+billions where it does not, and is no measure to widen a standard error by. Read the p-value.
 
 For a multi-scale fit the statistic is a chi-square of the same kind, one level down: the
 observed and expected number of samples with none, one, two and so on of their replicates

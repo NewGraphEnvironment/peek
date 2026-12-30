@@ -1,0 +1,68 @@
+recovery_mutate
+started 2026-12-30T04:50:49Z 
+commit 20d708fbdbd5f2004f7f36147c0852ebff631378 
+ 1 mutations
+ 1 workers side by side, of 16 cores
+
+no mutation: 51 tests, 0 failed, 0 errors, 0 skipped  (2026-12-30T04:50:57Z)
+
+done 1 of 1: fitted-p-rows NOTICED, 1 failed, 0 errors of 51  (2026-12-30T04:51:05Z, 8 s)
+
+fitted-p-rows          NOTICED   the rows of fitted p out of the order of the kept sites, where a site was left out
+   tests: pk_fit_occupancy; 1 failed, 0 errors of 51  (2026-12-30T04:51:05Z, 8 s)
+      red: test-pk_fit_occupancy.R: a site with no visit is left out, with a warning, and its covariates with it
+
+1 of 1 mutations noticed
+
+1 of 51 tests turned red under at least one mutation; 50 under none:
+   test-pk_fit_occupancy.R: a constant fit returns psi and p with intervals, as occu() gives them
+   test-pk_fit_occupancy.R: a covariate may have any name, and columns the model does not use are left alone
+   test-pk_fit_occupancy.R: a covariate that splits the sites is flagged, and occupancy on either side has no interval
+   test-pk_fit_occupancy.R: a design near zero is the fit of the design as written: coefficients, covariance and Hessian
+   test-pk_fit_occupancy.R: a factor level detected at every visit is flagged by its fitted values, and loses its own interval
+   test-pk_fit_occupancy.R: a factor level that occurs only where there is no data costs the fit nothing
+   test-pk_fit_occupancy.R: a factor level with the species at every one of its few sites is flagged, however the factor is coded
+   test-pk_fit_occupancy.R: a fit flagged by detection alone also reports no interval for a site's state
+   test-pk_fit_occupancy.R: a fit flagged by its fitted values alone blanks the states that are stuck, and keeps the rest
+   test-pk_fit_occupancy.R: a fit is not left at psi = 1 by unmarked's default starting values
+   test-pk_fit_occupancy.R: a fit of one column a part is occu()'s own, to the last digit
+   test-pk_fit_occupancy.R: a fitted detection that is stuck takes the interval of the states computed from it, and no others
+   test-pk_fit_occupancy.R: a formula function that refuses NA still fits when a visit was not made
+   test-pk_fit_occupancy.R: a formula peek cannot fit as written is refused, not fitted as something else
+   test-pk_fit_occupancy.R: a formula that gives a value that is not finite where there is data is refused
+   test-pk_fit_occupancy.R: a function of a site covariate is worked out from the sites with a visit
+   test-pk_fit_occupancy.R: a parameter on the boundary keeps its estimate and reports no standard error or interval
+   test-pk_fit_occupancy.R: a polynomial of a covariate far from zero is fitted as poly() of it is
+   test-pk_fit_occupancy.R: a site covariate may be missing at a site with no visit, and nowhere else
+   test-pk_fit_occupancy.R: a site covariate on psi gives occu()'s coefficients and fitted values
+   test-pk_fit_occupancy.R: a sound fit keeps every state's interval, near 0 included
+   test-pk_fit_occupancy.R: a sound slope is not flagged, flat or steep, and keeps its interval near 0 and 1
+   test-pk_fit_occupancy.R: a state is held to the rule at the fit's level, not at 95%
+   test-pk_fit_occupancy.R: a steep effect fitted with a quadratic: its tail is flagged, and only the tail loses its interval
+   test-pk_fit_occupancy.R: a value at a visit not made changes nothing, whatever the formula does with the covariate
+   test-pk_fit_occupancy.R: a visit covariate may be missing where there was no visit
+   test-pk_fit_occupancy.R: a visit covariate on p gives occu()'s coefficients and fitted values
+   test-pk_fit_occupancy.R: columns that are linearly dependent are searched as written, and fail the Hessian check
+   test-pk_fit_occupancy.R: covariates that do not line up with the history are refused
+   test-pk_fit_occupancy.R: data that are not a detection history are refused
+   test-pk_fit_occupancy.R: detection's flag alone takes the interval: nothing need be stuck
+   test-pk_fit_occupancy.R: p can depend on a site covariate and a visit covariate together
+   test-pk_fit_occupancy.R: scale(), poly() and a split at the median are those of the visits made, checked by hand
+   test-pk_fit_occupancy.R: text covariates the model uses are read as factors, with no warning from unmarked
+   test-pk_fit_occupancy.R: the estimates are on the probability scale, not the logit scale
+   test-pk_fit_occupancy.R: the fit carries its log-likelihood and AIC
+   test-pk_fit_occupancy.R: the fit is unmarked's search on the form's own columns, carried back by the form's map
+   test-pk_fit_occupancy.R: the flag alone takes the interval: no state and no fitted value need be stuck
+   test-pk_fit_occupancy.R: the goodness-of-fit refit searches on the form, as the fit does
+   test-pk_fit_occupancy.R: the interval is the level asked for
+   test-pk_fit_occupancy.R: the kept fit is never worse than occu() from its default start
+   test-pk_fit_occupancy.R: the state probability is psi * prod(1 - p) / (psi * prod(1 - p) + 1 - psi) over the visits made
+   test-pk_fit_occupancy.R: the state probability is unmarked's, with and without covariates and missing visits
+   test-pk_fit_occupancy.R: the state table has one row per fitted site, and a detected site is known to hold the species
+   test-pk_fit_occupancy.R: the state's interval is a Wald interval on the logit scale, from the gradient in every coefficient
+   test-pk_fit_occupancy.R: the state's interval is at the fit's level
+   test-pk_fit_occupancy.R: visits with no effort are left out, as occu() leaves them out
+   test-pk_fit_occupancy.R: where the boundary check flags psi, a site with no detection keeps its probability and no interval
+   test-pk_fit_occupancy.R: with a factor, the headline row is the value at the mean of the design's columns
+   test-pk_fit_occupancy.R: with no covariance, a site with no detection has its probability and no interval
+finished 2026-12-30T04:51:06Z

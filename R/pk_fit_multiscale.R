@@ -130,7 +130,10 @@
 #'   `fit$coefficients` has the logit-scale coefficients; `fit$diagnostics` has the checks;
 #'   `fit$states$site` and `fit$states$sample` have, for each site and each sample taken, the
 #'   probability that it holds the species or its DNA. A site with no sample at all is left
-#'   out, with a warning.
+#'   out, with a warning. `fit$fitted` holds only the sites that are kept: `psi` has a value for
+#'   each, `theta` a row for each and a column for each sample, and `p` a sites x samples x
+#'   replicates array, all three in the order of `fit$states$site$site`, which gives each one's
+#'   row of `y`.
 #'
 #' @references
 #' Nichols, J. D., Bailey, L. L., O'Connell, A. F., Jr., Talancy, N. W., Campbell Grant, E. H.,
@@ -159,6 +162,14 @@
 #' head(fit$states$site[!fit$states$site$detected, ], 3)
 #' found <- fit$states$site$site[fit$states$site$detected][1]
 #' fit$states$sample[fit$states$sample$site == found, ]
+#'
+#' # a site with no sample is left out: put the fitted values back beside the sites passed in
+#' sites <- data.frame(depth = runif(80, 0.2, 2))
+#' y[3, , ] <- NA
+#' fit <- suppressWarnings(pk_fit_multiscale(y, psi = ~depth, site = sites, nsim = 0))
+#' psi <- rep(NA_real_, nrow(y))
+#' psi[fit$states$site$site] <- fit$fitted$psi
+#' head(cbind(sites, psi), 4)
 #'
 #' # DNA that is likelier in a sample the more water was filtered
 #' litres <- matrix(runif(300, 0.5, 2), 60, 5)

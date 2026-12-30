@@ -60,26 +60,26 @@ Mechanism, decided at the park, written for (a) of each question above.
   `y` there is already the kept rows, so a condition on its length would never be true (plan review)
 - [x] Commit the test and the row: the script refuses to run while `R/`, `tests/` or itself is uncommitted
   (plan review)
-- [ ] Run the row by id: noticed, by the new expectation. Its log goes under `data-raw/logs/recovery_run/`
+- [x] Run the row by id: noticed, by the new expectation. Its log goes under `data-raw/logs/recovery_run/`
   with its line in that folder's README, in this phase's next commit
-- [ ] `?pk_fit_occupancy` and `?pk_fit_multiscale`: the order in `@return`, and an example with a site left
+- [x] `?pk_fit_occupancy` and `?pk_fit_multiscale`: the order in `@return`, and an example with a site left
   out that writes `psi <- rep(NA_real_, nrow(y)); psi[fit$states$site$site] <- fit$fitted$psi`
-- [ ] `?pk_diag_gof` (#166), in place of "a value well above 1 is overdispersion": "A value well above 1 can
+- [x] `?pk_diag_gof` (#166), in place of "a value well above 1 is overdispersion": "A value well above 1 can
   be overdispersion. With many visits most of the distinct histories are seen at one site, and one the model
   gives a tiny chance can carry the whole statistic: c-hat can then be near 0 or in the
   hundreds where the model holds, and in the billions where it does not, and is no measure to widen a standard
   error by. Read the p-value." The line of that
   file that names MacKenzie and Bailey's chi-square stays one line, since a references row is anchored on it
-- [ ] `?pk_fit_occupancy`, in "Diagnostics" and below the paragraph that cites MacKenzie and Royle (2005): one
+- [x] `?pk_fit_occupancy`, in "Diagnostics" and below the paragraph that cites MacKenzie and Royle (2005): one
   sentence that with many visits the c-hat in the note may measure nothing, see `?pk_diag_gof` (plan review)
-- [ ] `devtools::document()`; `devtools::run_examples()` on the changed pages; the digest of all five models unchanged, shown by the bundle tests
-- [ ] The alignment rows whose lines moved, in `research/bayesian_alignment.md` and
+- [x] `devtools::document()`; `devtools::run_examples()` on the changed pages; the digest of all five models unchanged, shown by the bundle tests
+- [x] The alignment rows whose lines moved, in `research/bayesian_alignment.md` and
   `research/bayesian_alignment_multiscale.md`, renumbered from the check's own output, one model at a time;
   any bare `file:line` in their prose read against the code, since the check does not hold those
-- [ ] `research/references.csv`: the "lines N to M" in the rows for the three help pages' reference entries
+- [x] `research/references.csv`: the "lines N to M" in the rows for the three help pages' reference entries
   (rows 66, 70, 72, 74, 75, 77), stale before this branch; a row added by hand if the new c-hat text cites
-- [ ] `NEWS.md`, under a development heading: one bullet each for #145 and #166
-- [ ] Commit
+- [x] `NEWS.md`, under a development heading: one bullet each for #145 and #166
+- [x] Commit
 
 ## Phase 2: Batch 25, statements that no longer hold
 

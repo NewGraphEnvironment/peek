@@ -97,3 +97,14 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-30
+
+- Resumed: merged `origin/main` (#161, #162; no conflict). Of the plan's files, only `CLAUDE.md`, `DESCRIPTION`,
+  `NAMESPACE`, `NEWS.md`, `research/lessons.md`, the run log's README, `data-raw/recovery_mutate.R` and the backlog
+  moved, none in a passage the plan edits
+- The owner answered all three open decisions with (a). #81 has no answer, so nothing for it
+- Phase 1: the test and its row at `20d708f`; the row noticed by the new expectation alone (1 of 51 red). A first run
+  named `state-site-shifted` too, which the plan did not ask for and which runs occupancy's whole recovery file; it
+  was stopped, and the planned row run alone in 40 s
+- The five models' digests are unchanged and the alignment check passes for its three models with 43 lines renumbered
