@@ -1,6 +1,6 @@
 # What each branch learned: long runs, choices on results and write-ups
 
-**Verified:** 2026-12-29 against the previous text and the tree (nothing re-run) · **Issues:** #11, #12, #13, #14, #15, #52, #59, #63, #67, #68, #69, #70, #79, #92, #93, #109, #121, #130, #142, #151 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files, each rewritten as what to do, with the issue and date of every lesson in it
+**Verified:** 2026-12-29 against the previous text and the tree (nothing re-run) · **Issues:** #11, #12, #13, #14, #15, #52, #59, #63, #67, #68, #69, #70, #79, #92, #93, #109, #121, #130, #132, #142, #151 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files, each rewritten as what to do, with the issue and date of every lesson in it
 
 Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
 This file holds "Logged runs, the mutation table and CI time", "Prototypes, rules and verdicts chosen on
@@ -206,3 +206,6 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   report, and take a count in it by script. (#69, 2026-11-26; #121, 2026-12-15)
 - **A kept check log made before a fix to what it checks is stale:** rerun it at the commit holding
   the fix, and say in the log's README which commit it ran at. (#92, 2026-11-27)
+- **Compressing notes loses conditions, referents and order that a check of names and numbers
+  passes:** have a fresh reader walk every old and new sentence against each other; the author's own
+  read of the same pairs found one such loss where that reader then found eleven. (#132, 2026-12-29)
