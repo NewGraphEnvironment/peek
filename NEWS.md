@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.11.0
 
 * `pk_records_wi()` takes a fix for pictures of one camera that were also filed under another:
   `field` `drop_files`, with the first and last file names of the run as `from` and `to`, leaves
