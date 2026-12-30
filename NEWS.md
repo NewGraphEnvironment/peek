@@ -4,8 +4,9 @@
   was left out for having no visit or no sample: those of `fit$states$site$site`, in that order, with
   an example that puts them back beside the sites passed in
   ([#145](https://github.com/NewGraphEnvironment/peek/issues/145)).
-* `?pk_diag_gof` says when the c-hat of an occupancy fit measures nothing: with many visits, one rare
-  detection history can carry it. Read the p-value there
+* `?pk_diag_gof` says when the c-hat of an occupancy or a multi-scale fit measures nothing: with many
+  visits one rare detection history can carry it, and with many replicates a sample one rare count of
+  positives can. Read the p-value there
   ([#166](https://github.com/NewGraphEnvironment/peek/issues/166)).
 
 # peek 0.11.0

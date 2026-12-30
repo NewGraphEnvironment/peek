@@ -33,6 +33,11 @@
   detection 0.08, with 91% to 94% seen once. The check passed all 8. The plan review reproduced #166's example
   to the digit: p 0.02, c-hat 286579917369.84.
 
+- **Multi-scale's c-hat does the same (2026-12-30, found by review round 2, reproduced):** 80 sites, 3 samples,
+  psi 0.5, theta 0.5, p 0.08, 39 simulated surveys, 4 seeds a setting. With the model true, c-hat 0.05 to 0.64 at 3
+  replicates and 0.48 to 10.9 at 24. With three samples set to a detection of 0.8, 0.75 to 6.4 at 3 replicates and
+  1.3e11 to 1.7e12 at 24, each with p 0.025. So the help says it of both fits.
+
 ## Issue context
 
 **If we do it:** a user of `pk_fit_occupancy()` can line `fitted$psi` up with the sites they passed and

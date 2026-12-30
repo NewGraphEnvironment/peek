@@ -40,7 +40,9 @@ billions where it does not, and is no measure to widen a standard error by. Read
 
 For a multi-scale fit the statistic is a chi-square of the same kind, one level down: the
 observed and expected number of samples with none, one, two and so on of their replicates
-positive, among samples with the same number of replicates run.
+positive, among samples with the same number of replicates run. With many replicates a sample,
+one count the model gives a tiny chance can carry it in the same way, so read the p-value there
+too.
 
 A removal fit has two statistics, each a row, both read on the same simulated surveys. \code{gof}
 is a chi-square of the catch on each pass, summed over the sites, against the fit: it sees a
