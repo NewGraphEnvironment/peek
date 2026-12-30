@@ -9,27 +9,22 @@ with help that calls them overdispersion, and four statements stay false.
 Batches 24 (#145, #166) and 25 (#99, #137) of `planning/backlog.md`, one pull request. No code under
 `R/` changes, only its help text, so no logged recovery run.
 
-## Open decisions
-
-1. **When a site had no visit, how does a user find out which site each fitted value belongs to?** Today the fit leaves such sites out with a warning. The site numbers are already in the result, in another table, but the help does not say the two are in the same order.
-   - (a) Recommended: the help says so, with an example that puts the values back beside the user's own sites. What a fit returns stays as it is, so no one's script changes, and either of the others can still be done later.
-   - (b) the fit also gives a second copy of the site numbers beside the values. Users will come to rely on it, so it cannot be taken back later without breaking their scripts. It becomes an issue of its own and needs the long checks run again; the help text still goes in here.
-   - (c) the fit gives a value for every site, blank for the ones left out. Scripts that rely on today's shorter list would break, and changing back would break the new ones. It becomes an issue of its own and needs the long checks run again; the help text still goes in here.
-   If not answered: the help text alone, as (a).
-2. **When a survey has many visits, the goodness-of-fit note can print a c-hat in the billions. Where is a user told not to use it?** No rule tried so far tells a c-hat that can be used from one that cannot.
-   - (a) Recommended: in the help pages only. The number still prints as it does now, and the help says when it means nothing and to read the p-value. Either of the others can still be done later.
-   - (b) also beside the number itself: a second number in the note, saying how much of the c-hat comes from a single pattern of detections. Users see it without opening the help. The note can be changed back in a later release. It becomes an issue of its own and needs the long checks of all five models run again.
-   - (c) replace the measure with one that groups similar patterns. Occupancy fits would then give different p-values from today's, and results already reported could not be reproduced with the new release. It becomes an issue of its own and needs the long checks run again.
-   If not answered: the help pages only, as (a).
-3. **With many passes and high capture, the interval for the number of fish can be one number, the catch itself. Report it so?** At 20 passes essentially no fish is missed, so the catch is the answer.
-   - (a) Recommended: report it as it is. Nothing a fit returns changes; only the two sentences that say it cannot happen are corrected. Widening can still be done later.
-   - (b) widen it to at least one fish. A user never sees an interval with no width, but it then says a fish may be missed where the survey says none was. Those intervals change from the next release, and a later release can change them back. It becomes an issue of its own and needs the long checks run again.
-   If not answered: it is reported as it is, as (a).
-
 ## Decided at the gate
 
-Mechanism, decided at the park, written for (a) of each question above. Under any other answer the
-phases below still run as written, and the code goes to an issue of its own that names move 20.
+By the owner, 2026-12-30 (issue #170, "Answered at the plan gate"):
+
+1. **When a site had no visit, how does a user find out which site each fitted value belongs to?** (a) The
+   help says so, with an example that puts the values back beside the user's own sites. What a fit returns
+   stays as it is, so no one's script changes, and a second copy of the site numbers, or a value for every
+   site, can still be done later.
+2. **When a survey has many visits, the note can print a c-hat in the billions. Where is a user told not to
+   use it?** (a) In the help pages only. The number still prints as it does now, and the help says when it
+   means nothing and to read the p-value.
+3. **With many passes and high capture, the interval for the number of fish can be the catch itself. Report
+   it so?** (a) As it is. Nothing a fit returns changes; only the two sentences that say it cannot happen
+   are corrected.
+
+Mechanism, decided at the park, written for (a) of each question above.
 
 - **Where the order is said (#145):** once a model, in `@return` of `?pk_fit_occupancy` and
   `?pk_fit_multiscale`, beside the sentence on the site left out. It names every fitted array and its
@@ -53,17 +48,17 @@ phases below still run as written, and the code goes to an issue of its own that
 
 ## Phase 1: Batch 24, what the help says of a fit's values
 
-- [ ] Before building: the backlog's members re-check for batch 24, as /planning-init step 4 gives it
-- [ ] #81: read it again. If the owner has answered with its second option, its one sentence goes into
+- [x] Before building: the backlog's members re-check for batch 24, as /planning-init step 4 gives it
+- [x] #81: read it again (2026-12-30: no answer, so nothing). If the owner has answered with its second option, its one sentence goes into
   `?pk_diag_gof` and `?pk_fit_multiscale` here; if not, nothing
-- [ ] Test first (#145), in `tests/testthat/test-pk_fit_occupancy.R`, "a site with no visit is left out,
+- [x] Test first (#145), in `tests/testthat/test-pk_fit_occupancy.R`, "a site with no visit is left out,
   with a warning, and its covariates with it": the rows of `fit$fitted$p` equal unmarked's detection by
   site and visit where the visit was made, `NA` elsewhere
-- [ ] Its row in `data-raw/recovery_mutate.R`, beside `state-site-shifted`, with `tests = "pk_fit_occupancy"`:
+- [x] Its row in `data-raw/recovery_mutate.R`, beside `state-site-shifted`, with `tests = "pk_fit_occupancy"`:
   after `p_fitted[is.na(y)] <- NA_real_` (in the file once), the mutant adds
   `if (!identical(unname(d$rows), seq_len(nrow(y)))) p_fitted <- p_fitted[rev(seq_len(nrow(y))), , drop = FALSE]`.
   `y` there is already the kept rows, so a condition on its length would never be true (plan review)
-- [ ] Commit the test and the row: the script refuses to run while `R/`, `tests/` or itself is uncommitted
+- [x] Commit the test and the row: the script refuses to run while `R/`, `tests/` or itself is uncommitted
   (plan review)
 - [ ] Run the row by id: noticed, by the new expectation. Its log goes under `data-raw/logs/recovery_run/`
   with its line in that folder's README, in this phase's next commit

@@ -719,6 +719,18 @@ mutations <- list(
     tests = "pk_fit_occupancy|recovery-occupancy"
   ),
   list(
+    id = "fitted-p-rows", what = "the rows of fitted p out of the order of the kept sites, where a site was left out",
+    file = "R/pk_fit_occupancy.R",
+    edits = list(c(
+      "  p_fitted[is.na(y)] <- NA_real_\n",
+      paste0(
+        "  p_fitted[is.na(y)] <- NA_real_\n",
+        "  if (!identical(unname(d$rows), seq_len(nrow(y)))) p_fitted <- p_fitted[rev(seq_len(nrow(y))), , drop = FALSE]\n"
+      )
+    )),
+    tests = "pk_fit_occupancy"
+  ),
+  list(
     id = "state-boundary-kept", what = "a site's state keeping its interval where the boundary check flags psi or p",
     file = "R/fit-object.R",
     edits = list(c(
