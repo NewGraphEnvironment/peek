@@ -34,3 +34,16 @@ Move 21 of `planning/backlog.md`: read batch 26 there before planning. Moves 18 
 - Why one file may not hold them: the plan review rewrote two topics, every story cut. "Git, shell
   and the machines" went from 566 to 330 words and "Readers" from 839 to 422, so one file would be
   about 4,700 words against 3,000. `review-plan.md` has each finding and its verdict.
+
+## At the resume (2026-12-29 Vancouver)
+
+- **The "old" text every check reads is `origin/main` `7da2e43a1fb4ef85189885beeaabbf82e1bd930b`**
+  (merged into the branch as `c9d6a0e`). Since the park: #172 (#161) merged, adding three lessons
+  to "Readers" and "Several taxa as one species" to `records.md`; `CLAUDE.md` changed only its
+  records family and history steps lines. The plan stands.
+- "The cameras' clock" points at "the example's log of the next section": the log is
+  `history_units_measure`'s `*_example.txt`, so the section it means is "Units larger than a
+  deployment, and short visits", not the matrix that stands next.
+- `records_sections_check.py 7da2e43...` reads OK on the split, and red on each of eight
+  mutations of a clone: a changed word, a dropped section, one in both files, one in the wrong
+  file, a new section, a reverted repoint, a changed preamble, a changed order.

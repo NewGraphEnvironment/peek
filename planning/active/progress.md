@@ -92,3 +92,9 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-29 (resume)
+
+- Merged `origin/main` `7da2e43`; no plan file moved in a way that changes the plan
+- Phase 1: the four history sections are in `research/histories.md`; section check green and
+  shown red; `test-pk_records_check.R` 183 passed, 0 skipped
