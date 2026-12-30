@@ -131,7 +131,7 @@ its plan review, 2026-12-29).
       added, folding it into its topic. Move the "old" SHA forward to the merged `origin/main`
 - [x] Re-run Phase 1's section script, `lessons_check.py` and the research check, and fit again
       as in Phase 3
-- [ ] Where #172 or #173 is still open, say so in the pull request body: whichever merges second
+- [x] Where #172 or #173 is still open, say so in the pull request body: whichever merges second
       brings `main` in, and its additions go to the files as this branch leaves them
 
 ## Validation

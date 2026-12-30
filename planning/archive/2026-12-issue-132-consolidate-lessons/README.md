@@ -8,8 +8,8 @@ The lessons each branch had written into one file are now two files by topic,
 do, with its issue and date. The four history sections of `research/records.md` moved unchanged, but
 for one pointer and what it needed, to `research/histories.md`. All four files are under the
 research check's 3,000 words. Compression was the risk: a check of names and numbers passed lessons
-that had lost a condition, a referent or an order, and only a reader walking every old and new
-sentence against each other found them.
+that had lost a condition, a referent or an order. Reviewers reading the old text against the new
+found them.
 
 ## Measurement
 
