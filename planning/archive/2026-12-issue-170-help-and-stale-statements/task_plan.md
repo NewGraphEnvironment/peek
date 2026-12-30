@@ -115,14 +115,14 @@ In this order, since a review fix or a merge moves the lines the alignment log i
 - [x] The mutation row run again only if its test, its row or `R/pk_fit_occupancy.R` changed after its log
 - [x] The alignment check for every model, which writes its log, after the last edit to a file it reads
 - [x] `data-raw/public_scan.py --only tree` clean
-- [ ] Commit, with the log; then the archive and the pull request
+- [x] Commit, with the log; then the archive and the pull request
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: the new expectation goes red on its mutation row and nothing else does; both
 examples run here and in the pull request's `R CMD check`; the five digests are unchanged, so no bundle is rebuilt; the alignment check

@@ -119,3 +119,4 @@ mandate; the merge stays with me.
   scan finds nothing on the branch that `main` does not hold once the Resume block's one phrase was reworded
 - A fourth, short round read the alignment log and the planning files: clean. Verdict written: 4 rounds, clean, no round
   found a defect inside a fix
+- Archived; next: the pull request
