@@ -108,3 +108,6 @@ mandate; the merge stays with me.
   named `state-site-shifted` too, which the plan did not ask for and which runs occupancy's whole recovery file; it
   was stopped, and the planned row run alone in 40 s
 - The five models' digests are unchanged and the alignment check passes for its three models with 43 lines renumbered
+- Phase 2: the five statements reworded; none of the six strings is left outside `planning/`. In
+  `research/boundary.md` two groups are still to be built (the three other sources' readers, #28, and the Bayesian
+  checks); the rest are in `NAMESPACE`. The rendered removal article reads "since its ends are rounded out to whole fish"

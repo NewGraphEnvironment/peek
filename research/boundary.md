@@ -1,6 +1,7 @@
 # Where peek stops: its boundary with the rest of the ecosystem
 
-**Verified:** 2026-11-15; flick's row, the registry counts and crate's photo schemas re-read 2026-12-17 (#15) · **Issues:** #7 (from the conventions repo's issue 605, rule 1) ·
+**Verified:** 2026-11-15; flick's row, the registry counts and crate's photo schemas re-read 2026-12-17 (#15); what is
+built, against `NAMESPACE`, 2026-12-30 (#137) · **Issues:** #7 (from the conventions repo's issue 605, rule 1) ·
 **Produced by:** each tool's `NAMESPACE` on its default branch, read through the GitHub API, and
 the `kind: tool` rows of the conventions repo's `ecosystem.yml` at `origin/main` · **Status:** settled at #7's
 plan gate. Question 5 below was settled at #3's gate (2026-11-15), and questions 1 and 2 at
@@ -73,19 +74,22 @@ into site visits: `knw_fdis_place()` and `knw_fdis_quality()` place and filter t
 
 That presence and absence is what was caught, with no model of what was missed, so the two
 subjects do not overlap: knowledge says where sampling did and did not catch a species, and peek
-says how often a species that was there was missed. The reading does overlap. #2 plans an FDIS
-reader carried over from the first-user repo's `fdis_passes.R`.
+says how often a species that was there was missed. The reading does overlap, and is
+split: knowledge reads the export and publishes its passes, and `pk_records_fdis()` (#26) reads those
+files into detection records. #2 built the steps after the read.
 
 ## Where the first-user repo's functions go
 
-The first-user repo's scripts hold the functions that move into peek. Each group below goes to one of the
-seven families (CLAUDE.md, "Names and families"), out of peek, or to the owner as a question. Read from
-The first-user repo's `origin/main` at `9f3efd3`, by the functions each script defines.
+The first-user repo's scripts held the functions peek began from. Each group below goes to one of the
+seven families (CLAUDE.md, "Names and families"), out of peek, or to the owner as a question. Of those
+that go to a family, all are built but two: the readers of the three other sources wait on #28, and the
+Bayesian checks on a Bayesian backend. Read from the first-user repo's `origin/main` at `9f3efd3`, by the
+functions each script defines.
 
 | the first-user repo script | what it does | goes to |
 |---|---|---|
-| `wi_bundle_read.R`, `wi_checks.R` (`wi_checks`, `wi_dms_res`) | read and check a Wildlife Insights bundle | `records` |
-| `andreafsky_to_wi.R`, `bruv_to_wi.R`, `lhoste_to_wi.R` | read three other sources into the same shape | `records` |
+| `wi_bundle_read.R`, `wi_checks.R` (`wi_checks`, `wi_dms_res`) | read and check a Wildlife Insights bundle | `records`: `pk_records_wi()` (#25) |
+| `andreafsky_to_wi.R`, `bruv_to_wi.R`, `lhoste_to_wi.R` | read three other sources into the same shape | `records`, not built: #28 |
 | `fdis_passes.R` | read electrofishing passes | `records`: `pk_records_fdis()` (#26), from knowledge's per-pass files |
 | `wi_course_tables.R` | independent events, effort and detection histories by season | `events`, `effort`, `history` |
 | `fdis_functions.R` (`fdis_detect`), `occupancy_by_days.R` | histories from passes; visit length | `history`; `fdis_detect()`'s rows for a species a code hid are written by `pk_records_fdis()` (#26) |

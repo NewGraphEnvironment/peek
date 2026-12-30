@@ -83,25 +83,25 @@ Mechanism, decided at the park, written for (a) of each question above.
 
 ## Phase 2: Batch 25, statements that no longer hold
 
-- [ ] Before building: the backlog's members re-check for batch 25, as /planning-init step 4 gives it
-- [ ] #99, `vignettes/removal.Rmd`: "it is wider than it needs to be, since its ends are rounded out to
+- [x] Before building: the backlog's members re-check for batch 25, as /planning-init step 4 gives it
+- [x] #99, `vignettes/removal.Rmd`: "it is wider than it needs to be, since its ends are rounded out to
   whole fish"
-- [ ] #99, `research/recovery.md`, "Removal": the sentence becomes "Abundance's coverage runs above 95%
+- [x] #99, `research/recovery.md`, "Removal": the sentence becomes "Abundance's coverage runs above 95%
   (0.966, 1.000, 0.973), since its interval is widened to whole fish: at `four_pass`, where about one fish in
   125 is missed, it holds the truth at nearly every site." The same section gives 0.33 there without the
   widening
-- [ ] #137, `research/boundary.md`: what reads electrofishing passes is `pk_records_fdis()` (#26), over the
+- [x] #137, `research/boundary.md`: what reads electrofishing passes is `pk_records_fdis()` (#26), over the
   files knowledge publishes, and #2 built the steps after the read; the intro to the table of scripts says
   which groups are built and which wait, each row checked against `NAMESPACE`; the header says when
-- [ ] #137, `research/dependencies.md`, "What was decided" and "Our own": peek imports chk and R's own
+- [x] #137, `research/dependencies.md`, "What was decided" and "Our own": peek imports chk and R's own
   packages; crate is to be imported when #29 registers the schema, and that import would by itself keep
   peek off CRAN while crate is not there. Not "from then": knowledge, in Suggests, is not on CRAN either. "The three marked use" checked against that wording; the header says when
-- [ ] #137, `CLAUDE.md`: the sentence that calls #2 the next issue is cut
-- [ ] Each of these, on one line today, is in no tracked file outside `planning/` (`git grep -F`):
+- [x] #137, `CLAUDE.md`: the sentence that calls #2 the next issue is cut
+- [x] Each of these, on one line today, is in no tracked file outside `planning/` (`git grep -F`):
   `narrower than a fish`, `#2 plans an FDIS`, `functions that move into peek`, `is the next issue this applies to`,
   `takes two dependencies now`, `while peek imports it`. Then the same claims in other words are looked for
-- [ ] The removal article rendered, and the sentence read on the page
-- [ ] Commit
+- [x] The removal article rendered, and the sentence read on the page
+- [x] Commit
 
 ## Phase 3: Checks and the pull request
 

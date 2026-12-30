@@ -320,7 +320,6 @@ read and checked on one case before it is repeated.
 **How to apply:** before presenting a plan, count its exported functions, phases and articles.
 If one `/code-check branch` could not review it well, or a pattern would be copied several times
 before the owner sees it once, present the split as the plan, with the sub-issue drafts in it.
-peek#2 (the core pipeline: readers, events, effort, histories) is the next issue this applies to.
 
 ### Boundary: one subject
 
