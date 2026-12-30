@@ -125,20 +125,20 @@ its plan review, 2026-12-29).
 
 ## Phase 4: take in what landed since
 
-- [ ] `git fetch` and `git merge origin/main`. On a conflict in `records.md`, take `origin/main`'s
+- [x] `git fetch` and `git merge origin/main`. On a conflict in `records.md`, take `origin/main`'s
       file, redo the split from it by heading, and reapply the repoints and the header. On a
       conflict in `lessons.md`, keep this branch's text and add ledger rows for each lesson main
       added, folding it into its topic. Move the "old" SHA forward to the merged `origin/main`
-- [ ] Re-run Phase 1's section script, `lessons_check.py` and the research check, and fit again
+- [x] Re-run Phase 1's section script, `lessons_check.py` and the research check, and fit again
       as in Phase 3
-- [ ] Where #172 or #173 is still open, say so in the pull request body: whichever merges second
+- [x] Where #172 or #173 is still open, say so in the pull request body: whichever merges second
       brings `main` in, and its additions go to the files as this branch leaves them
 
 ## Validation
 
-- [ ] `test-pk_records_check.R` and `test-references.R` pass with `NOT_CRAN=true`, skips read
-- [ ] The research check reads `OK` for every file this task touched under `research/`
-- [ ] `lessons_check.py` and the section script pass, and were shown red
+- [x] `test-pk_records_check.R` and `test-references.R` pass with `NOT_CRAN=true`, skips read
+- [x] The research check reads `OK` for every file this task touched under `research/`
+- [x] `lessons_check.py` and the section script pass, and were shown red
 - [ ] `/code-check branch`, its brief naming the ledger: **every row** read against the old text,
       `kept` and `superseded` ones included, for a claim the new lesson adds, a condition or
       number it lost, or a cut that was not overtaken. After its fixes, re-run both scripts and
