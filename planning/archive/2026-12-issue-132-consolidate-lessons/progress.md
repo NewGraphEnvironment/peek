@@ -111,3 +111,6 @@ mandate; the merge stays with me.
 - Round 4 (`review-round4.md`), over round 3's fixes, 5 findings, fixed in the commit carrying it
 - Round 5 (`review-round5.md`), over round 4's fixes, 1 finding, fixed in the commit carrying it
 - Round 6 (`review-round6.md`) clean; verdict in `review-verdict.md` (enumeration, 6 rounds)
+- 2026-12-30: merged `main` with #173 (`c650084`), conflicts in `lessons.md` and `records.md`
+  resolved by hand; its three lessons compressed and the header of `lessons.md` shortened to stay
+  under 3,000 words. Round 7 (`review-round7.md`), over the resolution, clean; verdict extended

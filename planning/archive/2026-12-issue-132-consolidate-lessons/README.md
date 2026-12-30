@@ -18,6 +18,8 @@ found them.
 - Words, by the research check: `lessons.md` 8,745 before; `lessons.md` 2,877 and
   `lessons_results.md` 2,976 after. `records.md` 3,381 before; `records.md` 1,662 and
   `histories.md` 1,775 after.
+- #173 (#162) merged first. With its three lessons and `drop_files` note brought in:
+  `lessons.md` 2,999, `records.md` 1,718, so the next lesson takes a lessons file over 3,000.
 - Review findings by round: 11, 17, 11, 5, 1, 0 (`review-verdict.md`). Round 3 was the
   enumeration: 152 new sentences and 349 old ones.
 - `lessons_check.py` and `records_sections_check.py` read OK at the verdict's commit, `95e9a8f`,
