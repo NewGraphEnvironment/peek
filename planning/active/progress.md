@@ -110,3 +110,4 @@ mandate; the merge stays with me.
 - Round 3, the enumeration (`review-round3.md`), 11 findings, fixed in the commit carrying it
 - Round 4 (`review-round4.md`), over round 3's fixes, 5 findings, fixed in the commit carrying it
 - Round 5 (`review-round5.md`), over round 4's fixes, 1 finding, fixed in the commit carrying it
+- Round 6 (`review-round6.md`) clean; verdict in `review-verdict.md` (enumeration, 6 rounds)

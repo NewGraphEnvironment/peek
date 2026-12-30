@@ -139,7 +139,7 @@ its plan review, 2026-12-29).
 - [x] `test-pk_records_check.R` and `test-references.R` pass with `NOT_CRAN=true`, skips read
 - [x] The research check reads `OK` for every file this task touched under `research/`
 - [x] `lessons_check.py` and the section script pass, and were shown red
-- [ ] `/code-check branch`, its brief naming the ledger: **every row** read against the old text,
+- [x] `/code-check branch`, its brief naming the ledger: **every row** read against the old text,
       `kept` and `superseded` ones included, for a claim the new lesson adds, a condition or
       number it lost, or a cut that was not overtaken. After its fixes, re-run both scripts and
       the research check
