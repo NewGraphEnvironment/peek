@@ -24,28 +24,30 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   finished at that commit, and, when this checkout is ahead of it, any but the launch clone),
   `runs_compare.R <ref or dir>`; the runs are `runs_list.tsv`'s rows and `runs_collect-check.sh`
   shows each refusal red. Collect a run that stopped on what it measured with `--logs-only`, hold
-  each bundle to its rows with `recovery_tables.R`, and tar files back with checksums compared. A launch whose workers fail to connect at once is run again
+  each bundle to the merged rows with `recovery_tables.R`, and tar files back from the other
+  machine's clone with checksums compared. A launch whose workers fail to connect at once is run again
   unchanged. (#12, 2026-11-22; #92, 2026-11-27; #68, 2026-11-25; #70, 2026-11-29)
 - **Before writing a word of the results, read `runs_compare.R origin/main` against what the plan
   said may move,** and design the change so the run can show what did not: a design of one column
-  is searched as written, so a fit with no covariate is the same to the last bit. A comparison that
-  skips a key must not report it: count the keys compared. (#92, 2026-11-27; #68, 2026-11-25; #109, 2026-12-02)
-- **Budget long runs from measured times, allowing for load.** Logged runs side by side on the M4
-  Max: four in 36 minutes (peek#12, against about 52 one after another) and 78 at #92, ten in 41
-  (#68), eleven in 2 hours at a load near 42 (#109) and 2 hours 51 beside another job at a load up
-  to 950 (#93). One after another, two logged runs and the samples one took 52 minutes (#11). The
-  whole mutation table
-  at 4 workers there: 2 hours 10 for 537 rows (#63) and for 666 (#92), 1 hour 31 for 584 with less
-  else running (#68); a row ran 1.79 times as long beside three others, so never take a quarter of
-  the serial time. Rows by id have since run at 8 workers. (#11, 2026-11-21; #12, 2026-11-22; #63, 2026-11-25; #68, 2026-11-25; #92, 2026-11-27; #93, 2026-11-28; #109, 2026-12-02)
+  is searched as written, so a fit with no covariate is the same to the last bit. A comparison must not
+  report a key it skipped as compared: count the keys it compared. (#92, 2026-11-27; #68, 2026-11-25; #109, 2026-12-02)
+- **Budget long runs from measured times, allowing for load.** Logged runs on the M4 Max: four in
+  36 minutes, three side by side and then the samples run (peek#12; about 52 one after another by
+  that note); four side by side, the multi-scale, samples, shared-water and starts scripts, in 78
+  (#92); ten in 41 (#68); eleven in 2 hours at a load near 42 (#109) and 2 hours 51 beside another
+  job at a load up to 950 (#93). One after another, two logged runs and the samples one took 52
+  minutes (#11). The whole mutation table at 4 workers there: 2 hours 10 for 537 rows (#63) and for
+  666 (#92), 1 hour 31 for 584 with less else running (#68); a row ran 1.79 times as long beside
+  three others, so never take a quarter of the serial time. Rows by id have since run at 8 workers.
+  (#11, 2026-11-21; #12, 2026-11-22; #63, 2026-11-25; #68, 2026-11-25; #92, 2026-11-27; #93, 2026-11-28; #109, 2026-12-02)
 - **Time a bootstrap run before launching it,** and split it so no one worker holds a design for
   hours. (#70, 2026-11-29)
 - **A script that runs designs side by side splits them into parts, and each check fires when the
   parts it reads are in,** not when the main process prints or a design's last part arrives: list
   every `stop()` with where and when it fires. A run that stops kills its workers by pid, since a
   busy PSOCK worker reads `stopCluster()` only when its task ends. (#70, 2026-11-29)
-- **Before rows by id, check the machine's load (`uptime`), check the driver on short rows and leave
-  slow rows to the full run:** chosen rows first run every file they name with no mutation. (#63, 2026-11-25)
+- **Before rows by id, check the machine's load (`uptime`), check the mutation script's side-by-side
+  driver on short rows and leave slow rows to the full run:** chosen rows first run every file they name with no mutation. (#63, 2026-11-25)
 - **A mutation row's `what` says what the mutant does, a stop included:** read every row caught by
   errors alone (its `done` line in the log) against its `what`. (#121, 2026-12-15)
 - **A mutation row's `tests` is an unanchored regex over test-file stems,** so give a new test file
@@ -67,9 +69,9 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   (`.github/workflows/R-CMD-check.yaml`); a run over it reads `cancelled`, not failed.
   (#13, 2026-11-22)
 - **On Linux, hold `OMP_NUM_THREADS` to 1 before running test files side by side** (R, `unmarked`
-  and `TMB` there link OpenMP, and the suite side by side took about four times its serial time, the
-  two timed on different runners; BLAS at one thread did not help). OpenMP reads it as R starts, so `Sys.setenv()` reaches only processes
-  started afterwards. Mac builds of those two link none, so a local run shows nothing, though other
+  and `TMB` there link OpenMP, and without it the suite side by side took about four times its
+  serial time, the two timed on different runners; BLAS at one thread did not help). OpenMP reads it as R starts, so `Sys.setenv()` reaches only processes
+  started afterwards. The Mac builds of `unmarked` and `TMB` link none, so a local run shows nothing, though other
   Mac builds do (`data.table`).
   (#151, 2026-12-25)
 - **`r-lib/actions/setup-r` sets `options(Ncpus = 1)`, which testthat reads before
@@ -77,7 +79,7 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   stops if the processes started are not those asked. `R CMD check` runs tests `--vanilla` and is not
   touched. (#151, 2026-12-25)
 - **A test file split in two is proved by its parsed code, results and mutation rows, each by
-  script** (`data-raw/check_time-split.R`): check every row's `tests` pattern picks what it picked;
+  script** (`data-raw/check_time-split.R`): check every row's `tests` pattern picks the tests it picked before;
   seconds by test come only from a serial run. (#151, 2026-12-25)
 
 ## Prototypes, rules and verdicts chosen on results
@@ -86,8 +88,9 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   function (as in `R/recovery-overlap.R`), a `data-raw/` script, a log and a bundle, and a test holding the package's constant to
   the bundle's choice. Follow the rule when it disagrees with what the owner expected or with
   exploratory runs, and tell the owner what was not taken (in `research/recovery.md`). (#13, 2026-11-22; #14, 2026-11-23)
-- **Say the choice wherever the rule it feeds is said:** a rule written before its grid, read on a
-  number of samples chosen after seeing both, is not "a rule written before its run".
+- **Say a choice made on results wherever the rule it feeds is said:** a rule written before its
+  grid, but read on a number of samples chosen after the lines for both numbers had been seen, is
+  not simply "a rule written before its run".
   (#92, 2026-11-27)
 - **A fallback is an answer, told with what was not taken,** and a probe's verdicts are told as
   expectations. (#68, 2026-11-25)
@@ -112,7 +115,7 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 - **A design labelled hard at the gate is whatever the rule says once its facts are known:** compute
   each design's place against the rule from its facts before any fit. (#14, 2026-11-23)
 - **Assert a hard case, and an article's guard, well inside what it measured,** at every seed tried:
-  one at the margin of its first run failed on the next. (#13, 2026-11-22; #14, 2026-11-23)
+  one at the margin of its first run failed on the next run of the same seed. (#13, 2026-11-22; #14, 2026-11-23)
 - **"None is known" needs a scan that reaches the edge:** before writing that something does not
   happen, ask where it would. (#68, 2026-11-25)
 - **A kind built exactly at a floor can read outside it by its last bit,** so read the floor less
@@ -122,9 +125,10 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   short of it. (#93, 2026-11-28)
 - **Where the top is flat and `unmarked`'s gradient numerical, two searches agree on coefficients
   only to about 1e-6, even at `reltol = 1e-12`,** so a test holding a fit to `unmarked` called
-  directly gives both one tolerance and one set from measurement. (#93, 2026-11-28)
+  directly gives both searches the same stopping tolerance, and sets the comparison's tolerance from
+  measurement. (#93, 2026-11-28)
 - **A seed chosen to show a case on a fit that stopped short can stop showing it** once the fit
-  reaches the top: reseed it, and expect a check's row to move across its limit. (#93, 2026-11-28)
+  reaches the top: reseed it, and a check's row can move across its limit. (#93, 2026-11-28)
 - **A probe at a tenth of the surveys can set a constant the run must match:** read its margins as
   about a third of the full run's, name the cells near their line first, and have the script stop
   where its answer is not the package's. (#109, 2026-12-02)
@@ -137,20 +141,19 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 
 ## Articles, write-ups and their review
 
-- **Render and lint an article for review from an install of the branch in a scratch library**
+- **Lint, and render an article for review, against an install of the branch in a scratch library**
   (`R CMD INSTALL --library=<scratch> .`, `R_LIBS=<scratch>`), not `pkgload::load_all()`:
   `citation("peek")` fails under it in a worktree, and the user library's peek can be older than
   `main`, so `lintr` reports names the branch did not add. (#11, 2026-11-21; #14, 2026-11-23)
 - **An article copy sent for a phone read needs `img{max-width:100%}`;** headless Chrome's window is
   no narrower than about 500 px, so a 390 px screenshot is a crop. (#14, 2026-11-23)
-- **Two reviews, the code before the long runs and the write-up after them:** budget both.
-  (#68, 2026-11-25)
+- **Two reviews, the code before the long runs and the write-up after them:** budget both, and list
+  the write-up's claims, each with its value, before the first reviewer reads it. (#68, 2026-11-25; #70, 2026-11-29)
 - **The list that ends a review loop takes its set by construction:** every sentence and number the
   branch wrote or changed, from the diff, one row each with its source and value, not filtered on
-  quantifier words. Make it before the first reviewer reads, since it finds wrong values first.
-  Its scope is its script's filters at a named commit, it credits each row from git to who read it
-  as it stands, and it names what cannot be run. A number found in a log has a
-  producer, not the right one. (#68, 2026-11-25; #69, 2026-11-26; #52, 2026-11-27; #93, 2026-11-28; #70, 2026-11-29)
+  quantifier words. Its scope is its script's filters at a named commit, it credits each row from git to who read it
+  as it stands, and it names what cannot be run. A number found in a log proves it
+  has a producer, not that it is the right one. (#68, 2026-11-25; #69, 2026-11-26; #52, 2026-11-27; #93, 2026-11-28)
 - **Run a sentence over what it names before it is written:** derive the count, plant the case, and
   search for its copies by its words, line breaks folded, in every file (`research/recovery.md`
   included, its prose getting the article's review round) rather than the one it was found in. Where rounds keep rewording a claim, cut it to what
@@ -168,7 +171,7 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   help page and `research/recovery.md` are sentences about the code, not the code.
   (#52, 2026-11-27)
 - **A claim found short twice is measured, not reworded again,** and cut to what holds by
-  construction: a reach in hours was reworded three times and each was false of some place.
+  construction: the clock sign check's reach in hours was reworded three times, each false of some place.
   (#121, 2026-12-15)
 - **A sentence true of one camera a site, or an unbroken survey, is not true of every site:** try it
   on two cameras swapped part way through a period, with a gap, and on two clocks.

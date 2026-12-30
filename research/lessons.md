@@ -88,7 +88,7 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   tests that could not go red. (#127, 2026-12-17)
 - **A sort and the grouping after it hold the same strings equal:** sort text by rank (`text_rank()`:
   `match()` against the sorted distinct strings), group by those ranks, and assert an exact vector in both
-  locales, since a set of events passes in C. (#129, 2026-12-17)
+  locales, since a set of events passes in C even with the defect. (#129, 2026-12-17)
 - **`warning()` escapes non-ASCII text in a C locale, whatever it is given,** so test a name's bytes
   on a refusal made with `chk::abort_chk()` only. (#59, 2026-12-26)
 - **A scrub and the scan that checks it must not share one predicate:** end with an enumeration of
@@ -137,9 +137,9 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   fix, and require the whole read `identical()` to the untouched bundle's, with no expected values
   typed. Plant it where two rules part: a picture on the start date but before the start time told
   a check by date from one by time. (#153, 2026-12-25)
-- **Try a fix on a large bundle cut to one deployment first:** a bundle of each candidate
-  deployment's pictures reads in seconds where the survey takes over a minute, with identical
-  dropped rows. (#153, 2026-12-25)
+- **Try a fix on a large bundle cut to one deployment first:** one pass over the image files finds
+  the pictures the fix could touch, and a bundle of one such deployment's pictures reads in seconds
+  where the survey takes over a minute (on three, the dropped rows were identical to the survey's). (#153, 2026-12-25)
 - **A step that merges rows is held to what the rows said apart:** one equality (the history of
   `pk_records_pool()`'s pool is its names' own put together) on drawn tables for every kind of visit found what the written
   rule missed. (#161, 2026-12-29)
@@ -195,12 +195,14 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 - **The GitHub API's hourly limit is shared by every session on the account:** read `gh api
   rate_limit` before a scan that reads every Actions log, and wait for the reset when it is low.
   (#103, 2026-11-29)
-- **GitHub runs no pull-request workflow while a pull request has merge conflicts:** read its
-  `mergeable_state` first, and merge the base in when it says `dirty`. (#103, 2026-11-29)
+- **GitHub runs no pull-request workflow while a pull request has merge conflicts:** where no checks appear
+  after many minutes on a pull request whose base moved, read its `mergeable_state` first, and merge
+  the base in when it says `dirty`. (#103, 2026-11-29)
 - **A scratch script writes nowhere inside the tree:** write copies to the scratch directory.
   (#103, 2026-11-29)
-- **Probe one repository per call when its answer decides something,** its count printed first (one `gh api` call a
-  repository): one command's two outputs were read as one repository's. (#8, 2026-12-01)
+- **Probe one repository per call when its answer decides something,** its count printed first, one `gh api` call a
+  repository: a command that read two repositories printed one URL, and it was read as the wrong
+  one's. (#8, 2026-12-01)
 - **A registry flag can need work in repositories the plan does not name** (`showcase: true` needs a
   capabilities section and a How It Works step on the website, or their checks fail; `readme: true`
   stales every member README): read the flag's consumers before planning it. (#8, 2026-12-01)

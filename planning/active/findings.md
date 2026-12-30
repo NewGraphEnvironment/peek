@@ -74,5 +74,13 @@ Move 21 of `planning/backlog.md`: read batch 26 there before planning. Moves 18 
   no source has, `superseded` with nothing named and with text not in the tree, every row of a
   lesson superseded, an added lesson, a doubled heading, a row's first words not its bullet's, a
   header lacking an issue or holding one no lesson has, a topic moved to the other file.
-- Words, by the research check after round 1's fixes: `lessons.md` 2,793 and `lessons_results.md`
-  2,730, against 3,000 (aim 2,700, passed where a condition went back in); `records.md` 1,662, `histories.md` 1,775. No third file.
+- Words, by the research check after round 2's fixes: `lessons.md` 2,839 and `lessons_results.md`
+  2,793, against 3,000 (aim 2,700, passed where a condition went back in); `records.md` 1,662, `histories.md` 1,775. No third file.
+
+## What the review rounds found (rounds 1 and 2)
+
+- Both rounds' defects in the rewrite were the same kind: compression cut a condition, a referent
+  or a trigger, or widened a claim. Neither round found a lesson missing. The ledger check cannot
+  see this, since it reads names and numbers, not conditions.
+- The read that finds it is each new lesson beside its source bullets, built by script from the
+  ledger and read sentence by sentence.
