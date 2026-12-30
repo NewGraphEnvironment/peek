@@ -90,12 +90,17 @@ wi_labels <- data.frame(
   stringsAsFactors = FALSE
 )
 
-# The fields a fix can change, and the three that change no value of a deployment: `timestamp`
-# moves its pictures' times, `drop` removes it and its images, and `accept` (a check another
-# tool stops on) changes nothing here.
+# The fields a fix can change, and the four that change no value of a deployment: `timestamp`
+# moves its pictures' times, `drop_files` leaves out a run of its pictures, `drop` removes it and
+# its images, and `accept` (a check another tool stops on) changes nothing here.
 wi_fix_fields <- c(
-  "start_date", "end_date", "placename", "longitude", "latitude", "feature_type", "timestamp", "drop", "accept"
+  "start_date", "end_date", "placename", "longitude", "latitude", "feature_type", "timestamp", "drop_files", "drop",
+  "accept"
 )
+
+# The fixes of a deployment's pictures, which it may have several of; `wi_shift_apply()` and
+# `wi_files_drop()` hold those of one deployment to different pictures.
+wi_fix_pictures <- c("timestamp", "drop_files")
 
 # The two columns a fixes table may leave out: the window of pictures a `timestamp` fix moves.
 wi_fix_window <- c("window_from", "window_to")
@@ -182,6 +187,10 @@ wi_csv_read <- function(f) {
 # reason or fix cannot disagree.
 wi_space <- "[\\h\\v]"
 wi_strip <- function(x) trimws(x, whitespace = wi_space)
+
+# Whether each image id or file name is one: not missing, spaces alone or the text "NA" the reader
+# keeps.
+wi_usable <- function(x) !is.na(x) & !wi_strip(x) %in% c("", "NA")
 
 # Text trimmed of surrounding white space, and missing where nothing is left: a cell of spaces
 # alone says no more than an empty one.
@@ -354,6 +363,16 @@ wi_fixes_read <- function(fixes) {
   if (!all(need %in% names(fixes))) {
     wi_abort("`fixes` must have the columns ", paste(need, collapse = ", "), ".")
   }
+  # a file name of digits alone, read as a number, has lost its zeros, and from 16 digits on it can
+  # be another file's name; no way of writing the number gives the name back. A column with nothing
+  # in it, which a reader may take for any class, is left to the check of an empty end
+  text <- vapply(fixes[c("from", "to")], function(v) is.character(v) || is.factor(v) || all(is.na(v)), NA)
+  if ("drop_files" %in% fixes$field && !all(text)) {
+    wi_abort(
+      "`fixes` must give `from` and `to` as text where a fix is drop_files: read as a number, a file name can lose ",
+      "its zeros and its last digits. Give the path to the CSV, or read it with `colClasses = \"character\"`."
+    )
+  }
   for (w in setdiff(wi_fix_window, names(fixes))) fixes[[w]] <- rep("", nrow(fixes))
   # as UTF-8, as the bundle is read: a data frame from read.csv() carries text of unknown
   # encoding, which a radix sort of the place names refuses
@@ -369,9 +388,7 @@ wi_fixes_read <- function(fixes) {
   if (any(odd)) {
     wi_abort("`fixes` has a window on ", f$field[odd][1], ": only a timestamp fix, which moves pictures, takes one.")
   }
-  # one deployment may have a shift for each of several windows; `wi_shift_apply()` holds them
-  # to different pictures
-  ch <- f[!f$field %in% c("accept", "timestamp"), , drop = FALSE]
+  ch <- f[!f$field %in% c("accept", wi_fix_pictures), , drop = FALSE]
   if (anyDuplicated(paste(ch$deployment_id, ch$field))) wi_abort("`fixes` changes one field of one deployment twice.")
   rownames(f) <- NULL
   f
@@ -379,8 +396,9 @@ wi_fixes_read <- function(fixes) {
 
 # The deployments with the fixes applied: each `from` must be the bundle's own text (the
 # field as written; a place name as trimmed), so a fix stops rather than land on a bundle
-# that has changed under it. Returns the deployments and the images, the drops made. A
-# `timestamp` fix is checked here for its deployment alone, and made by `wi_shift_apply()`.
+# that has changed under it. Returns the deployments and the images, the drops made, and last the
+# runs of pictures left out (`wi_files_drop()`). A `timestamp` fix is checked here for its
+# deployment alone, and made by `wi_shift_apply()`.
 wi_fixes_apply <- function(b, fixes) {
   dep <- b$deployments
   ch <- fixes[fixes$field != "accept", , drop = FALSE]
@@ -394,7 +412,7 @@ wi_fixes_apply <- function(b, fixes) {
       }
       next
     }
-    if (fx$field == "timestamp") next
+    if (fx$field %in% wi_fix_pictures) next
     now <- dep[[fx$field]][k]
     if (is.na(now)) now <- ""
     if (!identical(now, fx$from)) {
@@ -413,11 +431,101 @@ wi_fixes_apply <- function(b, fixes) {
   drop <- ch$deployment_id[ch$field == "drop"]
   both <- intersect(drop, ch$deployment_id[ch$field == "timestamp"])
   if (length(both)) wi_abort("`fixes` drops ", both[1], " and moves its pictures.")
+  # before the drops are made, or the run's deployment would have no such picture
+  gone <- intersect(drop, ch$deployment_id[ch$field == "drop_files"])
+  if (length(gone)) {
+    wi_abort("`fixes` drops ", gone[1], " and leaves out a run of its pictures: the drop alone leaves them all out.")
+  }
   b$deployments <- dep[!dep$deployment_id %in% drop, , drop = FALSE]
   b$images <- b$images[!b$images$deployment_id %in% drop, , drop = FALSE]
   rownames(b$deployments) <- NULL
   rownames(b$images) <- NULL
-  b$fixes <- list(changed = sum(ch$field != "timestamp"), accept = sum(fixes$field == "accept"))
+  b$fixes <- list(changed = sum(!ch$field %in% wi_fix_pictures), accept = sum(fixes$field == "accept"))
+  wi_files_drop(b, fixes)
+}
+
+# The place of each of `name`, file names of one series, in the order of its numbers: the first
+# number, then the second, and names with the same numbers by the name itself. The numbers are
+# compared as text padded with zeros to one width, since a name can hold a date and time of 17
+# digits, more than a double holds.
+wi_files_order <- function(name) {
+  u <- unique(name)
+  num <- do.call(rbind, regmatches(u, gregexpr("[0-9]+", u)))
+  key <- lapply(seq_len(ncol(num)), function(j) paste0(strrep("0", max(nchar(num[, j])) - nchar(num[, j])), num[, j]))
+  match(name, u[do.call(order, c(key, list(u, method = "radix")))])
+}
+
+# The `drop_files` fixes made (peek#162): the pictures of a run of files that were filed under a
+# deployment they were not taken at, left out, every row of each. `from` and `to` are the run's
+# first and last file names, both in it. Names are in one series where they differ only in their
+# digits, and a run holds its own series alone, in the order of `wi_files_order()`. That order
+# must be the order the pictures were taken in, on the times as the camera wrote them, or the
+# run between two names is not the run between two pictures: so a name at two times stops the
+# read, and so does a time earlier than the one before it.
+wi_files_drop <- function(b, fixes) {
+  runs <- fixes[fixes$field == "drop_files", , drop = FALSE]
+  img <- b$images
+  gone <- rep(FALSE, nrow(img))
+  say <- function(t) format(t, "%Y-%m-%d %H:%M:%S", tz = "UTC")
+  for (i in seq_len(nrow(runs))) {
+    id <- runs$deployment_id[i]
+    from <- runs$from[i]
+    to <- runs$to[i]
+    if (!nzchar(wi_strip(from)) || !nzchar(wi_strip(to))) {
+      wi_abort("`fixes`: ", id, " drop_files needs both a from and a to: a run's first and last file names.")
+    }
+    own <- which(img$deployment_id == id)
+    own <- own[wi_usable(img$filename[own])]
+    lacks <- setdiff(c(from, to), img$filename[own])
+    if (length(lacks)) wi_abort("`fixes`: ", id, " has no picture with the file name '", lacks[1], "'.")
+    # every number written as 0, so two names with no number in them are two series
+    series <- function(v) gsub("[0-9]+", "0", v)
+    if (series(from) != series(to)) {
+      wi_abort(
+        "`fixes`: ", id, "'s file names '", from, "' and '", to, "' have no order that says which pictures lie ",
+        "between them: they must differ only in their numbers, or be one name."
+      )
+    }
+    own <- own[series(img$filename[own]) == series(from)]
+    at <- wi_files_order(img$filename[own])
+    ends <- at[match(c(from, to), img$filename[own])]
+    if (ends[1] > ends[2]) wi_abort("`fixes`: ", id, "'s run is backwards: '", from, "' comes after '", to, "'.")
+    held <- at >= ends[1] & at <= ends[2]
+    own <- own[held][order(at[held])]
+    timed <- unique(img[own[!is.na(img$timestamp[own])], c("filename", "timestamp")])
+    two <- timed$filename[duplicated(timed$filename)]
+    if (length(two)) {
+      when <- timed$timestamp[timed$filename == two[1]]
+      wi_abort(
+        "`fixes`: the file name '", two[1], "' stands at ", length(when), " times in ", id, ", ", say(when[1]), " and ",
+        say(when[2]), " among them. A name does not say which of its pictures is meant, so a run that holds it ",
+        "cannot be left out."
+      )
+    }
+    back <- which(diff(as.numeric(timed$timestamp)) < 0)
+    if (length(back)) {
+      k <- back[1]
+      wi_abort(
+        "`fixes`: the times of ", id, "'s run '", from, "' to '", to, "' go back at '", timed$filename[k + 1], "' (",
+        say(timed$timestamp[k + 1]), ", after ", say(timed$timestamp[k]), " at '", timed$filename[k],
+        "'), as where a clock reset or the names started again: give one fix for each side of it."
+      )
+    }
+    if (any(gone[own])) wi_abort("`fixes` leaves out a picture of ", id, " twice: two of its runs share it.")
+    gone[own] <- TRUE
+  }
+  all_of <- setdiff(runs$deployment_id, img$deployment_id[!gone])
+  if (length(all_of)) {
+    wi_abort(
+      "`fixes` leaves out every picture of ", all_of[1], ". To leave out a deployment, the days its camera was out ",
+      "too, give one fix with the field `drop`."
+    )
+  }
+  b$images <- img[!gone, , drop = FALSE]
+  rownames(b$images) <- NULL
+  b$fixes$files <- nrow(unique(img[gone, c("deployment_id", "filename")]))
+  b$fixes$files_rows <- sum(gone)
+  b$fixes$files_in <- length(unique(runs$deployment_id))
   b
 }
 
@@ -467,6 +575,8 @@ wi_shift_apply <- function(b, fixes) {
   open <- wi_time(empty(sh$window_from), "`fixes` window_from")
   close <- wi_time(empty(sh$window_to), "`fixes` window_to")
   written <- b$images$timestamp
+  # kept beside the moved ones, for the check of pictures that stand in two deployments
+  b$images$written <- written
   moved <- rep(FALSE, length(written))
   for (i in seq_len(nrow(sh))) {
     id <- sh$deployment_id[i]
@@ -497,6 +607,44 @@ wi_shift_apply <- function(b, fixes) {
   b$fixes$moved <- sum(moved)
   b$fixes$moved_in <- length(unique(sh$deployment_id))
   b
+}
+
+# The pairs of deployments that hold one picture (peek#162): one file name at one second, by the
+# times the camera wrote, so a clock's fix on one of the two does not hide the pair. A picture on
+# a whole minute is left out: cameras that take one on a set hour share names and times by chance.
+# `id` is the deployments' ids, and a picture of none of them is left out. Returns the pairs in
+# the deployments' order, with how many pictures each shares. Worked in whole numbers, and only
+# on the pictures whose name and time stand more than once, since a survey can hold millions.
+wi_shared_pairs <- function(img, id) {
+  at <- as.numeric(img$written)
+  k <- match(img$deployment_id, id)
+  i <- which(!is.na(at) & at %% 60 != 0 & !is.na(k))
+  twice <- function(v) duplicated(v) | duplicated(v, fromLast = TRUE)
+  whole <- function(v) match(v, unique(v))
+  # a name's number and a time's make one number, exact below 2^53
+  key <- whole(img$filename[i]) * (length(i) + 1) + whole(at[i])
+  i <- i[twice(key)]
+  key <- whole(key[twice(key)])
+  one <- wi_usable(img$filename[i]) & !duplicated(key * (length(id) + 1) + k[i])
+  o <- order(key[one], k[i][one])
+  key <- key[one][o]
+  k <- k[i][one][o]
+  # the deployments of one picture stand together: each with the next, with the one after, ...
+  first <- second <- integer()
+  lag <- 1L
+  repeat {
+    j <- seq_len(max(length(key) - lag, 0L))
+    j <- j[key[j] == key[j + lag]]
+    if (!length(j)) break
+    first <- c(first, k[j])
+    second <- c(second, k[j + lag])
+    lag <- lag + 1L
+  }
+  pair <- (first - 1) * length(id) + second
+  u <- sort(unique(pair))
+  at <- match(u, pair)
+  data.frame(first = id[first[at]], second = id[second[at]], pictures = tabulate(match(pair, u), length(u)),
+             stringsAsFactors = FALSE)
 }
 
 # The distance in metres between points given in degrees, on a sphere of the Earth's mean

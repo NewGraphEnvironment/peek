@@ -258,6 +258,70 @@ changed. Where a clock reset part way through a deployment, two more columns, `w
 stops if no picture has the time the fix names, or if a moved picture would fall on a date outside
 its deployment's.
 
+## What if pictures were filed under two cameras?
+
+Files from one camera's card can be copied into another camera's folder before the upload. The
+bundle then holds those pictures twice, once at a place they were not taken at, and where their
+dates lie inside the second camera's deployment no date gives them away. To show it, pictures 5 to
+62 of deployment `P04_a` are filed under `P02_a` as well in a copy of the bundle, where `P04_a`'s files
+are numbered in the order they were taken, as a camera numbers them:
+
+```{r filed-write, include = FALSE}
+filed_dir <- file.path(tempdir(), "wi_filed")
+dir.create(filed_dir, showWarnings = FALSE)
+stopifnot(file.copy(list.files(dir, full.names = TRUE), filed_dir, overwrite = TRUE))
+img <- read.csv(file.path(dir, "images.csv"), colClasses = "character", na.strings = "", check.names = FALSE)
+p04 <- which(img$deployment_id == "P04_a")
+p04 <- p04[order(img$timestamp[p04], img$filename[p04])]
+img$filename[p04] <- sprintf("IMG_%04d.JPG", seq_along(p04))
+again <- img[p04[5:62], ]
+again$deployment_id <- "P02_a"
+again$image_id <- paste0("again_", again$image_id)
+write.csv(rbind(img, again), file.path(filed_dir, "images.csv"), row.names = FALSE, na = "")
+```
+
+```{r filed}
+twice <- pk_records_wi(filed_dir, survey = "example")
+checks <- attr(twice, "checks")
+checks[checks$id == "time_shared_pictures", c("id", "value", "verdict")]
+```
+
+The check is `found` where two deployments hold a picture of one file name at one second. It counts
+such pairs of deployments and names the first five. Which of a pair the pictures do not belong to,
+and from which file to which, is for the caller to find, in `images.csv` and the field notes. The fix
+`drop_files` then leaves the run out of that deployment, by its first and last file names:
+
+```{r filed-fix}
+fix <- data.frame(
+  deployment_id = "P02_a", field = "drop_files", from = "IMG_0005.JPG", to = "IMG_0062.JPG",
+  reason = "P04's pictures, copied into P02's folder"
+)
+once <- pk_records_wi(filed_dir, survey = "example", fixes = fix)
+c(filed_twice = sum(twice$detected[twice$visit == "P02_a"]), fixed = sum(once$detected[once$visit == "P02_a"]))
+```
+
+```{r filed-check, include = FALSE}
+of <- function(v, id) attr(v, "checks")[attr(v, "checks")$id == id, ]
+left <- of(once, "read_fixes_files")$n
+stopifnot(
+  identical(bare(once), bare(x)), !identical(bare(twice), bare(x)),
+  of(twice, "time_shared_pictures")$verdict == "found", of(twice, "time_shared_pictures")$n == 1,
+  grepl("P02_a / P04_a", of(twice, "time_shared_pictures")$value, fixed = TRUE),
+  of(once, "time_shared_pictures")$verdict == "pass", of(x, "time_shared_pictures")$verdict == "pass",
+  left == nrow(again), left == 58, all(again$timestamp > dep$start[dep$deployment_id == "P02_a"]),
+  all(again$timestamp < dep$end[dep$deployment_id == "P02_a"]),
+  # the check of dates does not see them
+  identical(of(twice, "time_outside_dates")$n, of(x, "time_outside_dates")$n)
+)
+```
+
+The `r left` pictures leave `P02_a`, the blank ones too, and the records are again those of the bundle
+that never held them there. File names are put in the order of their numbers, and a run takes every
+picture between its ends that is numbered the same way. The read stops where that order is not the
+order the pictures were taken in, as where a camera's names started again inside the run. The check
+does not see a picture renamed when it was copied, or one taken on a whole minute, since cameras set
+to take one on the hour share names and times by chance.
+
 ## What should be read before a fit?
 
 ```{r found}
@@ -272,7 +336,8 @@ stopifnot(all(c("time_outside_dates", "effort_no_images", "read_initial", "time_
 
 Each check is a row, and none stops the read. A `found` row is worth reading before a fit: a
 place given two coordinates, two place names on one point, deployments that overlap at one
-place, a deployment with more than half its pictures outside its dates, a camera that took no
+place, a deployment with more than half its pictures outside its dates, two deployments that hold
+the same pictures, a camera that took no
 pictures at all (its days still count as effort, read as days with no animal), pictures
 identified by the model alone, and a read given no offset from UTC, as this one was. The read stops only where the table it would return would be
 wrong: a file missing, a date that does not parse, a deployment with no end.

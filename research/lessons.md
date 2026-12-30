@@ -1,17 +1,13 @@
 # What each branch learned: code, tests, readers, references and git
 
-**Verified:** 2026-12-29 against the previous text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #52, #55, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files, each rewritten as what to do, with the issue and date of every lesson in it
+**Verified:** 2026-12-29 against the old text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #52, #55, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161, #162 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files as what to do
 
 Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
-This file holds "Models and the code
-they share", "Tests and guards", "Readers", "The references and the reads against the two books"
-and "Git, shell and the machines"; [`lessons_results.md`](lessons_results.md) holds "Logged runs,
-the mutation table and CI time", "Prototypes, rules and verdicts chosen on results" and
-"Articles, write-ups and their review". A branch adds its own lessons under the topic that fits,
-each ending with its issue and date; the working rules every model follows stay in `CLAUDE.md`.
-The story behind a tag is in `planning/archive/`, under the issue's directory, or, where it has
-none, the directory of the move that built it (#55 under #71's, #59 under #131's, #153 under
-#155's).
+[`lessons_results.md`](lessons_results.md) holds logged runs, the mutation table and CI time, rules
+and verdicts chosen on results, and articles and their review. A branch adds its lessons under the
+topic that fits, each ending with its issue and date. The story behind a tag is in
+`planning/archive/`, under the issue's directory, or, where it has none, the directory of the move
+that built it (#55 under #71's, #59 under #131's, #153 under #155's).
 
 ## Models and the code they share
 
@@ -98,6 +94,13 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   (`-` before a host name is `grep -m1`, after it a branch name). (#103, 2026-11-29)
 - **A table copied from a scan is restated after every rescan,** the narration of the runs included.
   (#103, 2026-11-29)
+- **Before testing a check that filters, look at the filtered value in the made-up bundle:** every
+  time in one ended `:00`, which the shared-picture check leaves out, so no planted case could be
+  found; its file names were empty, and the example's follow simulation order, not time (all found by
+  probing while planning). (#162, 2026-12-27)
+- **A tie-break can hide the defect a mutation row restores:** comparing 17-digit numbers as doubles
+  left the order right, since equal numbers are then ordered by name, so the test needs a second
+  number that disagrees with the first (`...123-2`, `...124-1`). (#162, 2026-12-29)
 
 ## Readers
 
@@ -150,6 +153,11 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   between would mend,** or the last refuses it and the row goes unnoticed. (#161, 2026-12-29)
 - **A column can be an array of one dimension** (`x$total <- tapply(...)[x$site]`), so ask for
   `length(dim(v)) > 1` before calling it a matrix. (#161, 2026-12-29)
+- **Refuse a file name given as a number; never write the number back as text.** Writing it in
+  digits cures `1e+05` but not the silent case: `read.csv()` reads the 17-digit names `...123` and
+  `...125` both as `...124`, so a fix took out the wrong picture with no message, and leading zeros
+  are lost. A column with nothing in it reads as logical `NA`: take it as empty, not a number.
+  (#162, 2026-12-29)
 
 ## The references and the reads against the two books
 

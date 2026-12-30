@@ -220,3 +220,9 @@ added or changed under `R/` (`R/pk_records_pool.R`, `R/records-columns.R`, `R/pk
 `76241a9`, with 8 workers on 16 cores and knowledge 0.23.7, 159 of 159 were noticed in 2 minutes 46
 seconds. The tests it lists as turned red by no row are of the files those rows name; none is one the
 branch added.
+
+`20261229_i162_recovery_mutate_rows.txt` is every row of the Wildlife Insights reader (`wi-*`), the 45
+that peek#162 added for a run of pictures left out (`wi-files-*`) and for the check of pictures that
+stand in two deployments (`wi-shared-*`) among them, run by id at `5e89845`, 8 workers on the Apple M4
+Max: 161 of 161 noticed in 4 minutes 17 seconds. Every test of the reader turned red under at least
+one; the 26 left green are of the times of day, whose file one row names.
