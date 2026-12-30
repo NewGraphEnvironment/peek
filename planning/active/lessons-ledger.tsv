@@ -1,0 +1,197 @@
+bullet	first_words	claim	status	lead	overtaken_by	note
+1	A new model adds functions, not	a new model adds functions that the logged-run script finds by name	merged	A new model adds functions, not branches in the logged-run script:		
+2	A model with no likelihood says	a model with no likelihood says so in three places	merged	A new model adds functions, not branches in the logged-run script:		
+2	A model with no likelihood says	the script's branch for it departs from functions-not-branches, as the starts block does	merged	A new model adds functions, not branches in the logged-run script:		
+3	A new file under `R/` that	a new file under R/ no recovery reads goes in a list outside the digests	kept	A new file under `R/` that no model's recovery reads goes in a list outside the digests,		words name records_steps, which R/records-columns.R has gained since
+3	A new file under `R/` that	a reader goes in records_readers, which the bundle test reads	kept	A new file under `R/` that no model's recovery reads goes in a list outside the digests,		
+3	A new file under `R/` that	a comment in R/recovery.R moves no digest	kept	A new file under `R/` that no model's recovery reads goes in a list outside the digests,		
+4	A limit that is one number	a one-number limit fixes the scale of what it reads	kept	A limit that is one number fixes the scale of what it reads:		
+4	A limit that is one number	read every reader of a quantity before changing its scale	kept	A limit that is one number fixes the scale of what it reads:		
+5	What a model put into code	what a model puts in shared code is read in the pattern alignment file	kept	What a model puts into code every model shares is read in the pattern alignment file,		
+5	What a model put into code	the planted-defects runner reads models from the check, so no case is edited	kept	What a model puts into code every model shares is read in the pattern alignment file,		
+6	Grep `R/` for a new internal	grep R/ for a new internal name before using it	kept	Grep `R/` for a new internal name before using it:		
+7	A second statistic in a check	a second statistic in a shared check costs every logged run	kept	A second statistic in a check every model shares costs every logged run,		
+7	A second statistic in a check	read every statistic on one set of simulated surveys so runs_compare.R can show nothing moved	kept	A second statistic in a check every model shares costs every logged run,		
+8	Two results that must share their	two results that must share cells are cut by one function	kept	Two results that must share their cells are cut by one function,		
+9	A mutation row's `what` says what	a mutation row's what says what the mutant does; read rows caught by errors alone	kept	A mutation row's `what` says what the mutant does, a stop included:		
+10	Run a model's new mutation rows	run a model's new mutation rows by id before the logged runs	merged	Run a model's new mutation rows by id before the logged runs		
+10	Run a model's new mutation rows	both logged runs with the samples measurement took 52 minutes	merged	Budget long runs from measured times, allowing for load.		
+11	The logged runs can run side	the logged runs can run side by side, each in its own clone on the bundles' machine	merged	Start and collect the logged runs with the driver,		
+11	The logged runs can run side	36 minutes side by side for four runs against about 52 one after another	merged	Budget long runs from measured times, allowing for load.		
+11	The logged runs can run side	recovery_run-merge.R puts each clone's rows into research/	superseded	Start and collect the logged runs with the driver,	data-raw/runs_collect.sh::recovery_run-merge.R	the driver's collect step runs the merge
+11	The logged runs can run side	recovery_tables.R then holds each bundle to its rows	merged	Start and collect the logged runs with the driver,		
+11	The logged runs can run side	runs_launch.sh, runs_collect.sh and runs_compare.R, rows in runs_list.tsv	merged	Start and collect the logged runs with the driver,		
+11	The logged runs can run side	runs_collect-check.sh shows each refusal red	merged	Start and collect the logged runs with the driver,		
+11	The logged runs can run side	a run that stopped on what it measured is collected with --logs-only	merged	Start and collect the logged runs with the driver,		
+12	A log's date is UTC at	a log's date is UTC at the run's start and a branch's logs carry i<N>	kept	A log's date is UTC at the run's start, and a feature branch's logs carry `i<N>`		
+12	A log's date is UTC at	the alignment check adds it itself and writes no log where it cannot tell the branch	kept	A log's date is UTC at the run's start, and a feature branch's logs carry `i<N>`		
+13	Two more bundles follow overlap's sources:	overlap_smoothing.R and overlap_interval.R are run again after changes to overlap's sources; a changed choice goes to the owner	kept	`data-raw/overlap_smoothing.R` and `overlap_interval.R` are run again after any change to overlap's sources,		
+14	A model's live recovery file is	R-CMD-check took 35 to 58 minutes after #13, 22 before	superseded	A model's live recovery file is CI time:	DESCRIPTION::Config/testthat/parallel	#151 split the files and runs them side by side
+14	A model's live recovery file is	a timed-out run reads cancelled, not failed	kept	A model's live recovery file is CI time:		
+14	A model's live recovery file is	the limit is 90 minutes	superseded	A model's live recovery file is CI time:	.github/workflows/R-CMD-check.yaml::timeout-minutes: 70	the limit is 70 now; the lesson names the workflow's setting
+14	A model's live recovery file is	before a model's pull request time the suite, say at the gate what its file adds, read the limit	kept	A model's live recovery file is CI time:		
+15	The logged-run scripts print iNEXT's version	the logged-run scripts print iNEXT's version for every model, so iNEXT 3.0.0 is installed first	kept	The logged-run scripts print iNEXT's version for every model,		
+16	Budget the whole table at about	budget the whole table at about 2h10 at 4 workers on the M4 Max, not a quarter of serial time	merged	Budget long runs from measured times, allowing for load.		
+16	Budget the whole table at about	a row ran 1.79 times as long beside three others	merged	Budget long runs from measured times, allowing for load.		
+16	Budget the whole table at about	--workers above 4 is untested	superseded	Budget long runs from measured times, allowing for load.	data-raw/logs/recovery_run/README.md::8 workers	rows by id have run at 8 workers since
+17	Check the driver on short rows,	check the driver on short rows and the machine's load first	kept	Before rows by id, check the machine's load (`uptime`), check the driver on short rows and leave slow rows to the full run:		
+17	Check the driver on short rows,	chosen rows first run every file they name with no mutation, so leave slow rows to the full run	kept	Before rows by id, check the machine's load (`uptime`), check the driver on short rows and leave slow rows to the full run:		
+18	`main` can move during the long	main can move during the long runs: merge before writing results, run added rows by id, name the commit of a copied script	kept	`main` can move during the long runs:		
+19	Design the change so that the	design the change so the run can show what did not move, and say first which numbers may	merged	Before writing a word of the results, read `runs_compare.R origin/main` against what the plan said may move,		
+19	Design the change so that the	a design of one column is searched as written, so a fit with no covariate is the same to the last bit	merged	Before writing a word of the results, read `runs_compare.R origin/main` against what the plan said may move,		
+20	The ten runs side by side	ten runs side by side took 41 minutes	merged	Budget long runs from measured times, allowing for load.		
+20	The ten runs side by side	each run has its own clone and a port (R_PARALLEL_PORT)	merged	Start and collect the logged runs with the driver,		
+20	The ten runs side by side	a launch whose workers fail to connect at once is run again unchanged	merged	Start and collect the logged runs with the driver,		
+20	The ten runs side by side	the whole table of 584 rows took 1h31, 537 rows 2h10	merged	Budget long runs from measured times, allowing for load.		
+21	Start and collect the logged runs	start and collect the logged runs with the driver from a clone on the bundles' machine	merged	Start and collect the logged runs with the driver,		
+21	Start and collect the logged runs	four runs side by side took 1h18; 666 rows took 2h10	merged	Budget long runs from measured times, allowing for load.		
+21	Start and collect the logged runs	read runs_compare.R origin/main against what the plan said may move before writing results	merged	Before writing a word of the results, read `runs_compare.R origin/main` against what the plan said may move,		
+22	Never edit a script a run	never edit a script a run is reading, a mutation table's included; run it from a copy	kept	Never edit a script a run is reading, a mutation table's included:		
+23	The eleven runs side by side	eleven runs took 2h51 beside another job (load to 950), four took 78 min	merged	Budget long runs from measured times, allowing for load.		
+24	A script that runs designs side	a script that runs designs side by side fires each check when the parts it reads are in	kept	A script that runs designs side by side splits them into parts, and each check fires when the parts it reads are in,		
+24	A script that runs designs side	list every stop() with where and when it fires	kept	A script that runs designs side by side splits them into parts, and each check fires when the parts it reads are in,		
+24	A script that runs designs side	a run that stops kills its workers by pid	kept	A script that runs designs side by side splits them into parts, and each check fires when the parts it reads are in,		
+25	Time a bootstrap run before launching	time a bootstrap run before launching it, and split it so no worker holds a design for hours	kept	Time a bootstrap run before launching it,		
+26	A mutation row's `tests` is an	a row's tests is an unanchored regex over test-file stems, so a new test file needs a stem of its own	kept	A mutation row's `tests` is an unanchored regex over test-file stems,		
+27	Collect the logged runs in the	collect in the launch clone when the checkout is ahead of the run's commit; tar back and compare checksums	merged	Start and collect the logged runs with the driver,		
+28	The eleven runs side by side	eleven runs took 2 hours at load near 42	merged	Budget long runs from measured times, allowing for load.		
+28	The eleven runs side by side	a comparison that skips a key must not report it; count the keys compared	merged	Before writing a word of the results, read `runs_compare.R origin/main` against what the plan said may move,		
+29	Before running rows by id, check	before rows by id, check every row's source against the tree; run every row on each file touched	merged	Run a model's new mutation rows by id before the logged runs		
+30	A runner's R profile sets `options(Ncpus	setup-r sets options(Ncpus = 1), read before TESTTHAT_CPUS; check_time.R clears it	kept	`r-lib/actions/setup-r` sets `options(Ncpus = 1)`, which testthat reads before `TESTTHAT_CPUS`,		
+30	A runner's R profile sets `options(Ncpus	R CMD check runs tests --vanilla and is not touched	kept	`r-lib/actions/setup-r` sets `options(Ncpus = 1)`, which testthat reads before `TESTTHAT_CPUS`,		
+31	A test file split in two	a split test file is proved by parsed code, results and mutation rows, each by script	kept	A test file split in two is proved by its parsed code, results and mutation rows, each by script		
+31	A test file split in two	seconds by test are read only from a serial run	kept	A test file split in two is proved by its parsed code, results and mutation rows, each by script		
+32	On Linux, hold `OMP_NUM_THREADS` to 1	on Linux hold OMP_NUM_THREADS to 1 before running test files side by side	kept	On Linux, hold `OMP_NUM_THREADS` to 1 before running test files side by side		
+32	On Linux, hold `OMP_NUM_THREADS` to 1	BLAS at one thread did not help; OpenMP reads it at R's start; Mac builds of unmarked and TMB link none, others do	kept	On Linux, hold `OMP_NUM_THREADS` to 1 before running test files side by side		
+33	A verdict carries its margin. A	a verdict carries its margin in Monte Carlo errors and reads narrowly under 2	merged	A verdict carries its margin,		
+33	A verdict carries its margin. A	a quoted measurement has one producer, never a simulation in the article beside a log	merged	A number a help page or article quotes has one producer,		
+34	Prototype the likelihood against its oracle	prototype the likelihood against its oracle before the tests	merged	Prototype before writing the tests:		
+34	Prototype the likelihood against its oracle	what the prototype overturns is replaced by question before a test is written	merged	Prototype before writing the tests:		
+35	Read the paper before a plan	read the paper before a plan takes a number from it	kept	Read the paper before a plan takes a number from it:		
+35	Read the paper before a plan	an estimator agreeing with its oracle can still miss the bar, so prototype recovery first	merged	Prototype before writing the tests:		
+36	A choice made on results is	a choice made on results is made by a rule written before the run, with a producer and a test holding the constant	merged	A choice made on results is made by a rule written before the run, with a producer:		
+36	A choice made on results is	follow the rule against the owner's expectation and tell them what was not taken	merged	A choice made on results is made by a rule written before the run, with a producer:		
+37	Assert a hard case well inside	assert a hard case well inside what it measured	merged	Assert a hard case, and an article's guard, well inside what it measured,		
+38	A bar set at a gate	a bar set on an expectation is the prototype's first job; findings go to the owner by question	merged	Prototype before writing the tests:		
+39	A wrapped package's interval is measured	a wrapped package's interval is measured before it is reported, on the truth a reader means	kept	A wrapped package's interval is measured before it is reported,		
+39	A wrapped package's interval is measured	say which truth a number is held against where the two differ	kept	A wrapped package's interval is measured before it is reported,		
+40	A number a help page or	a number a help page or article quotes has a producer, a prototype's included	merged	A number a help page or article quotes has one producer,		
+41	Run a check over the easy	run a check over the easy end of the range before fixing its rule	kept	Run a check over the easy end of the range before fixing its rule:		
+42	The rule is read as written	the rule is read as written against exploratory runs; the owner is told what was not taken (research/recovery.md)	merged	A choice made on results is made by a rule written before the run, with a producer:		
+43	A design labelled hard at the	a design labelled hard is whatever the rule says from its facts; compute before any fit	kept	A design labelled hard at the gate is whatever the rule says once its facts are known:		
+44	An article's guard is held well	an article's guard is held well inside what it measured, at every seed tried	merged	Assert a hard case, and an article's guard, well inside what it measured,		
+45	A margin reads every number its	a margin reads every number its verdict reads	merged	A verdict carries its margin,		
+46	A fallback is an answer, told	a fallback is an answer told with what was not taken; say a probe's verdicts as expectations	kept	A fallback is an answer, told with what was not taken,		
+47	"None is known" needs a scan	"none is known" needs a scan that reaches the edge	kept	"None is known" needs a scan that reaches the edge:		
+48	A kind built exactly at a	a kind built at a floor can read outside it by its last bit; read the floor less 1e-9	kept	A kind built exactly at a floor can read outside it by its last bit,		
+49	A choice made on results is	a choice made on results is said wherever the rule it feeds is said	kept	Say the choice wherever the rule it feeds is said:		
+50	A rule held to an independent	a rule held to an independent search measures that search too; find the top first	kept	A rule held to an independent search measures that search too:		
+51	Two searches agree on coefficients only	two searches agree on coefficients only to about 1e-6; give both one tolerance	kept	Two searches agree on coefficients only to about 1e-6, even at `reltol = 1e-12`,		
+52	A seed chosen to show a	a seed chosen on a fit that stopped short can stop showing its case	kept	A seed chosen to show a case on a fit that stopped short can stop showing it		
+53	A probe at a tenth of	a probe at a tenth of the surveys can set a constant the run must match; read margins as a third	kept	A probe at a tenth of the surveys can set a constant the run must match:		
+54	A coverage of a truth the	a coverage of a truth the fit does not estimate is not a measure of its intervals	kept	A coverage of a truth the fit does not estimate is not a measure of its intervals:		
+55	An average closer to the truth	an average closer to the truth is not a more accurate estimate; report RMSE and width	kept	An average closer to the truth is not a more accurate estimate:		
+56	Keep the tests of a model's	keep design and rule tests apart from live runs	kept	Keep a model's design and rule tests apart from its live runs		
+57	A script that reads a fit's	a script that reads checks by name refuses a table with a number missing	kept	A script that reads a fit's checks by name refuses a table with a number missing.		
+58	A control sees a fault in	a control sees faults in what kinds share; report what is drawn at every class and stop unless it matches	kept	A control sees a fault in what the kinds share, not in what they vary:		
+59	A test on where an ill-conditioned	a test on where a search stops reads the machine; use matprod internal and a 1e-6 tolerance	kept	A test on where an ill-conditioned search stops reads the machine:		
+60	A row naming several test files	a row naming several test files is noticed when any one goes red	kept	A row naming several test files is noticed when any one goes red,		
+61	A rule's rows that name its	rule rows naming only fast tests leave the bundle test green	kept	A rule's rows that name its own fast tests leave the bundle's test green:		
+62	A test plants its defect, and	a test plants its defect and a mutation row proves it	kept	A test plants its defect, and a mutation row proves it did:		
+63	State what a reader reads once,	state what a reader reads once by its rule, and hold it to R's parser	kept	State what a reader reads once, by its rule, and test each consequence,		
+64	A stand-in for a backend function	a stand-in for a backend function forwards ...; run scripts that mock it after changing calls	kept	A stand-in for a backend function forwards `...`:		
+65	A scrub and the scan that	a scrub and its scan must not share a predicate; enumerate every private term and classify each hit	kept	A scrub and the scan that checks it must not share one predicate:		
+65	A scrub and the scan that	decide a pattern's boundary on each side apart	kept	A scrub and the scan that checks it must not share one predicate:		
+66	A table copied from a scan	a table copied from a scan is restated after every rescan, narration included	kept	A table copied from a scan is restated after every rescan,		
+67	A test of an order needs	a test of an order needs input out of that order	merged	A test reaches the line it guards:		
+68	testthat 3e ignores `scale =` in	testthat 3e ignores scale= in expect_equal; write an absolute bound	kept	testthat 3e ignores `scale =` in `expect_equal()`,		
+69	A rule's step is shown red	a rule's step is shown red only by a case that reaches it	merged	A test reaches the line it guards:		
+70	A hand-worked test of a vectorised	a vectorised step needs two groups that differ in what is recycled; run the example on real data	merged	A test reaches the line it guards:		
+71	An absence has several forms, and	an absence has several forms; run every argument and column through each	kept	An absence has several forms, and a guard written for one lets the rest by:		
+72	Which input stops a radix sort	which input stops a radix sort is measured at each call site, not read from one reproduction	kept	Which input stops a radix sort is measured at each call site:		
+72	Which input stops a radix sort	a site of unknown encoding stops pk_history_build() and not the event and effort steps	superseded	Which input stops a radix sort is measured at each call site:	R/pk_history_times.R::text_rank	the steps order text by rank since #127
+73	A sort and the grouping after	a sort and its grouping hold the same strings equal; group by rank and assert both locales	kept	A sort and the grouping after it hold the same strings equal:		
+73	A sort and the grouping after	the other pasted keys still split in a C locale: #135	superseded	Key by place, not by pasted text:	Key by place, not by pasted text:	#135 closed; records_key() keys them
+74	`is.numeric(NA)` is FALSE. A "must be	is.numeric(NA) is FALSE, so ask whether all is missing first	kept	`is.numeric(NA)` is FALSE,		
+75	Compare a share in whole seconds	compare a share in whole seconds with one division, and hold the edge with a case	kept	Compare a share in whole seconds with one division		
+76	A defect no row can show	a defect no row can show red may be guarding nothing; drop the branch	kept	A defect no row can show red may be guarding nothing:		
+77	A mutation row whose lines move	after a lift check each replacement names only what is in scope	kept	After lifting lines into a helper, check each mutation row's replacement names only what is in scope,		
+78	`warning()` escapes text beyond ASCII in	warning() escapes non-ASCII in a C locale, so test bytes on a refusal only	kept	`warning()` escapes non-ASCII text in a C locale, whatever it is given,		
+79	A reader is tested on empty	test a reader on empty input and each value its source can write	kept	A reader is tested on empty input and on each value its source can write:		
+80	R's `as.numeric()` reads some 17-digit text	as.numeric() reads some 17-digit text one unit off; measure in units	kept	R's `as.numeric()` reads some 17-digit text one unit in the last place off,		
+81	A count of a source's units	count a source's units on the property, not a label	kept	A count of a source's units is taken on the property, not a label that stands in for it:		
+82	A reader of a CSV tests	a CSV reader tests every line is a record on the bytes; wi_csv_read() does it	kept	A reader of a CSV tests that every line is a record on the file's bytes, not on what `read.csv` says,		
+82	A reader of a CSV tests	the Wildlife Insights bundles quote only where needed and end without a newline	kept	A reader of a CSV tests that every line is a record on the file's bytes, not on what `read.csv` says,		
+83	One pattern for "white space alone".	one pattern for white space alone, wi_space	kept	One pattern for "white space alone"		
+84	Measure the source before the gate's	measure the source before the gate's questions	kept	Measure the source before the gate's questions:		
+85	Order text from a copy marked	order text from a copy marked bytes, never through enc2utf8(); test in a C locale	kept	Order text from a copy marked `"bytes"` (`text_order()`), never through `enc2utf8()`,		
+85	Order text from a copy marked	the older steps after the read are #118	superseded	Order text from a copy marked `"bytes"` (`text_order()`), never through `enc2utf8()`,	R/pk_history_times.R::text_rank	#118 closed; the steps use text_rank()
+86	A site code a CSV reader	a numeric site code becomes 1e+05 under as.character(); format without scientific	kept	A site code a CSV reader takes as a number becomes "1e+05" under `as.character()`:		
+87	Key by place, not by pasted	key by place, not pasted text; records_key()	kept	Key by place, not by pasted text:		
+88	A name written into a message	a name in a message or return is the first row's own text; compare bytes	kept	A name written into a message or returned is the first row's own text, with `enc2utf8()` on strings declared Latin-1 only		
+89	A test of a locale-dependent fix	test a locale fix through the argument and locale where it fails; Latin-1 session	kept	A test of a locale-dependent fix reaches it through the argument and locale where it fails:		
+89	A test of a locale-dependent fix	run the whole suite in that locale: Encoding<- refuses zero length	kept	A test of a locale-dependent fix reaches it through the argument and locale where it fails:		
+90	Prove a correction by undoing a	prove a correction by undoing a planted error, the whole read identical	kept	Prove a correction by undoing a planted error:		
+90	Prove a correction by undoing a	a picture on the start date before the start time told date from time checks	kept	Prove a correction by undoing a planted error:		
+91	Try a fix on a large	try a fix on a large bundle cut to one deployment first	kept	Try a fix on a large bundle cut to one deployment first:		
+92	A step that merges rows is	a step that merges rows is held to what the rows said apart	kept	A step that merges rows is held to what the rows said apart:		
+93	Where a function checks its table	where a function checks first and last, the first check's test gives a table the work would mend	kept	Where a function checks its table first and last, the first check's test gives a table the work between would mend,		
+94	A column can be an array	a column can be an array of one dimension; ask length(dim(v)) > 1	kept	A column can be an array of one dimension		
+95	Render an article for review from	render an article for review from an install in a scratch library; citation() fails under load_all	merged	Render and lint an article for review from an install of the branch in a scratch library		
+96	Lint and render against an install	lint and render against a scratch install, since the user library's peek can be old	merged	Render and lint an article for review from an install of the branch in a scratch library		
+97	A wrapped function with branches is	a wrapped function with branches is described by one condition, written once; grep it before a round ends	kept	A wrapped function with branches is described by one condition the code defines, written once and reused,		
+98	A bound printed in prose is	a bound in prose is rounded up at its precision and its guard holds the printed value	kept	A bound printed in prose is rounded up at the precision printed, and its guard holds the printed value.		
+99	Search siblings with line breaks folded.	search siblings with line breaks folded	merged	Run a sentence over what it names before it is written:		
+99	Search siblings with line breaks folded.	the research file's prose gets the article's review round	merged	Run a sentence over what it names before it is written:		
+100	The copy of an article sent	a phone copy needs img max-width; headless Chrome crops at 390 px	kept	An article copy sent for a phone read needs `img{max-width:100%}`;		
+101	Run a sentence over what it	run a sentence over what it names before writing it; derive the count and plant the case	merged	Run a sentence over what it names before it is written:		
+101	Run a sentence over what it	where rounds keep rewording a claim, cut it back or point at the list	merged	Run a sentence over what it names before it is written:		
+102	Read an edit back. A scripted	read an edit back; assert the new text is in the file	merged	Read a scripted edit back, and match re-wrapped prose with its line breaks folded:		
+103	Two reviews: the code before the	two reviews: the code before the long runs, the write-up after	kept	Two reviews, the code before the long runs and the write-up after them:		
+103	Two reviews: the code before the	what ended the loop was a list of every number and claim with source and value	merged	The list that ends a review loop takes its set by construction:		
+104	A caption says which truth each	a caption says which truth each column is held against	kept	A caption says which truth each column is held against.		
+105	An enumeration that ends a review	an enumeration takes its set by construction from the diff, not quantifier words	merged	The list that ends a review loop takes its set by construction:		
+106	The account of a review is	the account of a review is written from git log and the round files	merged	Write the account of a review from `git log` and the round files,		
+107	Run a sentence about the code	run a sentence about the code on the code across settings it does not state	merged	Run a sentence about the code on the code, across the settings it does not state		
+108	A comment, a help page and	a comment, help page and research file are sentences about the code, not the code	merged	Run a sentence about the code on the code, across the settings it does not state		
+109	The list that ends a review	the list credits each row from git and names what cannot be run	merged	The list that ends a review loop takes its set by construction:		
+110	A kept check log made before	a kept check log made before a fix is stale; rerun at the fixing commit and say so	kept	A kept check log made before a fix to what it checks is stale:		
+111	A sentence about "every survey measured",	a sentence about every survey measured is checked against every artifact of the population	kept	A sentence about "every survey measured", "what was tried" or "what a rule set" is checked against every artifact of that population,		
+112	An enumeration's stated scope is its	an enumeration's scope is its script's filters at a named commit	merged	The list that ends a review loop takes its set by construction:		
+112	An enumeration's stated scope is its	a number found in a log proves a producer, not that it is the right one	merged	The list that ends a review loop takes its set by construction:		
+113	A results label must not answer	a results label must not answer the check's own question	kept	A results label must not answer the check's own question:		
+114	A value in prose is what	a value in prose is what the table prints	merged	A value in prose is what the table prints		
+114	A value in prose is what	the claim list found errors before any reviewer	merged	The list that ends a review loop takes its set by construction:		
+115	A re-measure stales more than the	a re-measure stales more than the numbers it rewrites; grep each changed fact's copies	kept	A re-measure stales more than the numbers it rewrites:		
+116	A claim found short twice is	a claim found short twice is measured and cut to what holds by construction	kept	A claim found short twice is measured, not reworded again,		
+116	A claim found short twice is	a time is written as a clock reads it, and a count's label comes from the run	merged	A value in prose is what the table prints		
+117	A hand edit to prose is	a hand edit to prose is a change to review	merged	Read a scripted edit back, and match re-wrapped prose with its line breaks folded:		
+117	A hand edit to prose is	a count in a review record is taken by script	merged	Write the account of a review from `git log` and the round files,		
+118	A sentence true of one camera	a sentence true of one camera a site is not true of every site; try two cameras and two clocks	kept	A sentence true of one camera a site, or an unbroken survey, is not true of every site:		
+119	A sentence about results names the	a sentence about results names the case and statistic it is true of	kept	A sentence about results names the case and the statistic it is true of		
+120	A scripted replacement in re-wrapped prose	a scripted replacement matches with line breaks folded and is asserted	merged	Read a scripted edit back, and match re-wrapped prose with its line breaks folded:		
+121	A clone used to show a	a clone used to show a script red is named peek	kept	A clone used to show a script red is named `peek`:		
+122	The alignment check's planted defects are	run the alignment check's planted defects after changing what they plant	kept	Run the alignment check's planted defects after a change to what they plant.		
+123	The check of citations holds the	the citation check holds the table, not the prose; read every file:line	kept	The citation check holds the table, not the prose beside it:		
+124	A model's read is its own	a model's read is its own file; shared-file choices are read once in the pattern file	kept	A model's read is its own file, edited in the file		
+125	Run the check one model at	run the check one model at a time; read again rows whose anchor or setting changed	kept	Run the check one model at a time while working		
+126	When the other of two moves	when the other move merges first the read is made again, with one reader in a clone and logs last	kept	When the other of two moves merges first, the read is made again, not only renumbered:		
+127	"Neither book says X" is searched	"neither book says X" is searched with a word family and each hit read on its page	kept	"Neither book says X" is searched with a word family over both books' whole text,		
+127	"Neither book says X" is searched	a sentence found short twice is cut and its passages listed in an issue	kept	"Neither book says X" is searched with a word family over both books' whole text,		
+128	A log that names a file's	a log naming a file's md5 is written after the last commit changing it	kept	A log that names a file's md5 is written after the last commit that changes the file,		
+129	Find a book's page with cred	find a book's page with cred before writing a script	kept	Find a book's page with cred before writing a script:		
+129	Find a book's page with cred	knowledge's statistics store returns chunks with no page (cred#56)	kept	Find a book's page with cred before writing a script:		reworded: cred#56 closed 2026-11-29, so only a store built before it gives no page
+130	File the issue a `should change`	file the issue a should-change row names before the row is written	kept	File the issue a `should change` row names before writing the row:		
+131	A work whose PDF cannot be	a work whose PDF cannot be had is read from a library note with its abstract	kept	A work whose PDF cannot be had is read from a note in the library holding its abstract,		
+132	A rewrite of a file strands	a rewrite strands the references rows anchored in it; run test-references from the source tree	kept	A rewrite of a file strands the references rows anchored in it, and CI cannot see it,		
+133	Fetch `main` before `/gh-pr-merge` on a	fetch main before /gh-pr-merge on a pull request that waited	kept	On a pull request that waited, fetch `main` before `/gh-pr-merge`,		
+134	A skill's long bash block is	take a skill's long bash block from the skill file by script	kept	Take a skill's long bash block from the skill file by script,		
+135	`Rscript -e` turns each pair of	Rscript -e turns pairs of backslashes into one	kept	`Rscript -e` turns each pair of backslashes into one		
+136	Over ssh to a Mac a	over ssh to a Mac a login shell prints escape codes; use plain ssh for tar	kept	Over ssh to a Mac a login shell prints escape codes on stdout:		
+137	The GitHub API's hourly limit is	the GitHub API limit is shared by every session; read rate_limit before a log scan	kept	The GitHub API's hourly limit is shared by every session on the account:		
+138	GitHub runs no pull-request workflow while	a pull request with merge conflicts runs no workflow; read mergeable_state	kept	GitHub runs no pull-request workflow while a pull request has merge conflicts:		
+139	A scratch script writes nowhere inside	a scratch script writes nowhere inside the tree	kept	A scratch script writes nowhere inside the tree:		
+140	Probe one repository per call when	probe one repository per call when its answer decides something	kept	Probe one repository per call when its answer decides something,		
+141	A registry flag can need work	a registry flag can need work in other repositories; read its consumers first	kept	A registry flag can need work in repositories the plan does not name		
+142	A parked plan restates its member	a parked plan restates member issues as they read at the park; re-read bodies at build	kept	A parked plan restates its member issues as they read at the park:		
+143	A count of shared files says	a count of shared files says what it counts	kept	A count of shared files says what it counts:		

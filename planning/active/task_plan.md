@@ -84,33 +84,33 @@ its plan review, 2026-12-29).
 
 ## Phase 2: consolidate and split the lessons
 
-- [ ] Write the ledger `planning/active/lessons-ledger.tsv`, **one row for each thing a lesson
+- [x] Write the ledger `planning/active/lessons-ledger.tsv`, **one row for each thing a lesson
       tells the reader**, not one a bullet: many bullets hold two (run times and a launch that
       failed to connect; CI time and timing the suite before a pull request). Columns: the old
       bullet's number and first words, the claim in a few words, `kept`, `merged` or
       `superseded`, the lead of the lesson that carries it, and for `superseded` what overtook
       it (that lead, or `path::text` found in the tree)
-- [ ] For each lesson that names an open item, a file, a script, a function or a constant, check
+- [x] For each lesson that names an open item, a file, a script, a function or a constant, check
       it against the tree (and `gh issue view` for an item called open): where the code or a later
       lesson has overtaken it, the words change and the ledger says why
-- [ ] Rewrite topic by topic into the two files, headings as decided: lessons that say one thing
+- [x] Rewrite topic by topic into the two files, headings as decided: lessons that say one thing
       are one lesson ending `(#N, date; #M, date)` with every tag of its sources; no merged lesson
       claims more than its sources do. The run times measure different things, so keep one budget
       with its range and conditions (rows, workers, load), never the newest number alone
-- [ ] Both files' heads: `**Verified:**` starting with an ISO date and saying "against the previous
+- [x] Both files' heads: `**Verified:**` starting with an ISO date and saying "against the previous
       text and the tree" (nothing is re-run); `**Issues:**` built from that file's tags;
       `**Produced by:**` and the intro rewritten (they say "word for word" and describe one file);
       each file names the other's topics, and says a tag's story is in `planning/archive/`, under
       the directory of the move that built it where the issue has none (#55 under #71's, #59
       under #131's, #153 under #155's)
-- [ ] Write `planning/active/lessons_check.py`, reading the old file from the noted SHA, the
+- [x] Write `planning/active/lessons_check.py`, reading the old file from the noted SHA, the
       ledger and the new files. It stops unless: every old bullet has a row; every named lead is
       found exactly once; every tag of a `kept` or `merged` row is on its target; no target
       carries a tag none of its sources has; every `superseded` row names a lead or a
       `path::text` that exists; every new lesson ends in a tag and is some row's target; each of
       the eight headings appears exactly once across the files. It also lists, for the review,
       every backticked name and number in an old bullet that its targets lack
-- [ ] Show the check red on a copy for each condition (a dropped row, a mistyped lead, a dropped
+- [x] Show the check red on a copy for each condition (a dropped row, a mistyped lead, a dropped
       tag, an added tag, a `superseded` with nothing named, an added lesson, a doubled heading),
       then green on the real files; account for each listed name and number in `findings.md`
 
