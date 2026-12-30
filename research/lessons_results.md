@@ -107,9 +107,9 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   under 2: a verdict at 2,000 surveys reversed at 10,000. A margin reads every number its verdict
   reads. (#11, 2026-11-21; #68, 2026-11-25)
 - **A number a help page or article quotes has one producer,** a `data-raw/` script and its bundle,
-  a prototype's numbers included, never a simulation in the article beside a log of the same survey;
-  as richness's bundle test holds the numbers its help page quotes. (#11, 2026-11-21; #14,
-  2026-11-23)
+  a prototype's numbers included, never a simulation in the article beside a log of the same survey.
+  Hold a help page's numbers with a test of their bundle, as `test-recovery-bundle.R` holds
+  richness's. (#11, 2026-11-21; #14, 2026-11-23)
 - **Prototype before writing the tests:** the likelihood against its oracle (a fitted abundance
   per site biased p at any number of sites), and recovery, since an estimator agreeing with its
   oracle can still miss the bar. A bar set at a gate on an expectation is the prototype's first job.
