@@ -225,6 +225,53 @@ camera wrote them. The read stops if no picture has the time the fix
 names, or if a moved picture would fall on a date outside its
 deployment’s.
 
+## What if pictures were filed under two cameras?
+
+Files from one camera’s card can be copied into another camera’s folder
+before the upload. The bundle then holds those pictures twice, once at a
+place they were not taken at, and where their dates lie inside the
+second camera’s deployment no date gives them away. To show it, pictures
+5 to 62 of deployment `P04_a` are filed under `P02_a` as well in a copy
+of the bundle, where `P04_a`’s files are numbered in the order they were
+taken, as a camera numbers them:
+
+``` r
+
+twice <- pk_records_wi(filed_dir, survey = "example")
+checks <- attr(twice, "checks")
+checks[checks$id == "time_shared_pictures", c("id", "value", "verdict")]
+#>                      id                                value verdict
+#> 30 time_shared_pictures 1 pairs: P02_a / P04_a (58 pictures)   found
+```
+
+The check is `found` where two deployments hold a picture of one file
+name at one second. It counts such pairs of deployments and names the
+first five. Which of a pair the pictures do not belong to, and from
+which file to which, is for the caller to find, in `images.csv` and the
+field notes. The fix `drop_files` then leaves the run out of that
+deployment, by its first and last file names:
+
+``` r
+
+fix <- data.frame(
+  deployment_id = "P02_a", field = "drop_files", from = "IMG_0005.JPG", to = "IMG_0062.JPG",
+  reason = "P04's pictures, copied into P02's folder"
+)
+once <- pk_records_wi(filed_dir, survey = "example", fixes = fix)
+c(filed_twice = sum(twice$detected[twice$visit == "P02_a"]), fixed = sum(once$detected[once$visit == "P02_a"]))
+#> filed_twice       fixed 
+#>         166         134
+```
+
+The 58 pictures leave `P02_a`, the blank ones too, and the records are
+again those of the bundle that never held them there. File names are put
+in the order of their numbers, and a run takes every picture between its
+ends that is numbered the same way. The read stops where that order is
+not the order the pictures were taken in, as where a camera’s names
+started again inside the run. The check does not see a picture renamed
+when it was copied, or one taken on a whole minute, since cameras set to
+take one on the hour share names and times by chance.
+
 ## What should be read before a fit?
 
 ``` r
@@ -234,27 +281,27 @@ checks[checks$verdict == "found", c("id", "value")]
 #>                       id                                            value
 #> 5  read_padded_placename                                                1
 #> 6           read_initial                                                1
-#> 20    coord_design_point                                           1 of 6
-#> 23     time_no_timestamp                       1 images, in 1 deployments
-#> 24    time_outside_dates              1 of 1,055 images, in 1 deployments
-#> 29       time_utc_offset none: the times are the cameras' clocks, not UTC
-#> 35      effort_no_images                                    1 of 8: P06_a
-#> 37           equip_model                         7 of 8: Model A, Model B
-#> 38              id_model                                        74 of 772
-#> 40            rec_orphan                                                1
-#> 41      rec_no_timestamp                                                1
-#> 43           rec_outside                                                1
+#> 21    coord_design_point                                           1 of 6
+#> 24     time_no_timestamp                       1 images, in 1 deployments
+#> 25    time_outside_dates              1 of 1,055 images, in 1 deployments
+#> 31       time_utc_offset none: the times are the cameras' clocks, not UTC
+#> 37      effort_no_images                                    1 of 8: P06_a
+#> 39           equip_model                         7 of 8: Model A, Model B
+#> 40              id_model                                        74 of 772
+#> 42            rec_orphan                                                1
+#> 43      rec_no_timestamp                                                1
+#> 45           rec_outside                                                1
 ```
 
 Each check is a row, and none stops the read. A `found` row is worth
 reading before a fit: a place given two coordinates, two place names on
 one point, deployments that overlap at one place, a deployment with more
-than half its pictures outside its dates, a camera that took no pictures
-at all (its days still count as effort, read as days with no animal),
-pictures identified by the model alone, and a read given no offset from
-UTC, as this one was. The read stops only where the table it would
-return would be wrong: a file missing, a date that does not parse, a
-deployment with no end.
+than half its pictures outside its dates, two deployments that hold the
+same pictures, a camera that took no pictures at all (its days still
+count as effort, read as days with no animal), pictures identified by
+the model alone, and a read given no offset from UTC, as this one was.
+The read stops only where the table it would return would be wrong: a
+file missing, a date that does not parse, a deployment with no end.
 
 The deployments come back beside the records, with their coordinates,
 camera, feature type and the bundle’s event name, for covariates and for

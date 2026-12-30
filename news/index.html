@@ -42,6 +42,12 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="peek-development-version">peek (development version)<a class="anchor" aria-label="anchor" href="#peek-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/pk_records_wi.html">pk_records_wi()</a></code> takes a fix for pictures of one camera that were also filed under another: <code>field</code> <code>drop_files</code>, with the first and last file names of the run as <code>from</code> and <code>to</code>, leaves the run out of the deployment the fix names. File names are put in the order of their numbers, and the read stops where that is not the order the pictures were taken in. A check, <code>read_fixes_files</code>, counts the pictures left out (<a href="https://github.com/NewGraphEnvironment/peek/issues/162" class="external-link">#162</a>).</li>
+<li>A new check, <code>time_shared_pictures</code>, finds such pictures: it counts the pairs of deployments that hold a picture of one file name at one second, whole minutes left out, and names the first five (<a href="https://github.com/NewGraphEnvironment/peek/issues/162" class="external-link">#162</a>).</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.0" id="peek-0100">peek 0.10.0<a class="anchor" aria-label="anchor" href="#peek-0100"></a></h2>
 <ul><li>New <code><a href="../reference/pk_records_pool.html">pk_records_pool()</a></code>: a table of detection records with several taxa read as one species, for a survey that could not always tell them apart, such as bull trout and Dolly Varden. A unit that detected any of the names is a detection; otherwise it is unknown where any of them is unknown. Counts are added, and histories, catches and the species matrix all read the pool (<a href="https://github.com/NewGraphEnvironment/peek/issues/161" class="external-link">#161</a>).</li>
 <li>The package’s tests run their files side by side, with one thread each unless the caller sets the number. No code change (<a href="https://github.com/NewGraphEnvironment/peek/issues/151" class="external-link">#151</a>).</li>

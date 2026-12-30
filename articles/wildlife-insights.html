@@ -318,37 +318,81 @@ if no picture has the time the fix names, or if a moved picture would
 fall on a date outside its deployment’s.</p>
 </div>
 <div class="section level2">
+<h2 id="what-if-pictures-were-filed-under-two-cameras">What if pictures were filed under two cameras?<a class="anchor" aria-label="anchor" href="#what-if-pictures-were-filed-under-two-cameras"></a>
+</h2>
+<p>Files from one camera’s card can be copied into another camera’s
+folder before the upload. The bundle then holds those pictures twice,
+once at a place they were not taken at, and where their dates lie inside
+the second camera’s deployment no date gives them away. To show it,
+pictures 5 to 62 of deployment <code>P04_a</code> are filed under
+<code>P02_a</code> as well in a copy of the bundle, where
+<code>P04_a</code>’s files are numbered in the order they were taken, as
+a camera numbers them:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">twice</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_records_wi.html">pk_records_wi</a></span><span class="op">(</span><span class="va">filed_dir</span>, survey <span class="op">=</span> <span class="st">"example"</span><span class="op">)</span></span>
+<span><span class="va">checks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">twice</span>, <span class="st">"checks"</span><span class="op">)</span></span>
+<span><span class="va">checks</span><span class="op">[</span><span class="va">checks</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="st">"time_shared_pictures"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"value"</span>, <span class="st">"verdict"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;                      id                                value verdict</span></span>
+<span><span class="co">#&gt; 30 time_shared_pictures 1 pairs: P02_a / P04_a (58 pictures)   found</span></span></code></pre></div>
+<p>The check is <code>found</code> where two deployments hold a picture
+of one file name at one second. It counts such pairs of deployments and
+names the first five. Which of a pair the pictures do not belong to, and
+from which file to which, is for the caller to find, in
+<code>images.csv</code> and the field notes. The fix
+<code>drop_files</code> then leaves the run out of that deployment, by
+its first and last file names:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  deployment_id <span class="op">=</span> <span class="st">"P02_a"</span>, field <span class="op">=</span> <span class="st">"drop_files"</span>, from <span class="op">=</span> <span class="st">"IMG_0005.JPG"</span>, to <span class="op">=</span> <span class="st">"IMG_0062.JPG"</span>,</span>
+<span>  reason <span class="op">=</span> <span class="st">"P04's pictures, copied into P02's folder"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">once</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_records_wi.html">pk_records_wi</a></span><span class="op">(</span><span class="va">filed_dir</span>, survey <span class="op">=</span> <span class="st">"example"</span>, fixes <span class="op">=</span> <span class="va">fix</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>filed_twice <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">twice</span><span class="op">$</span><span class="va">detected</span><span class="op">[</span><span class="va">twice</span><span class="op">$</span><span class="va">visit</span> <span class="op">==</span> <span class="st">"P02_a"</span><span class="op">]</span><span class="op">)</span>, fixed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">once</span><span class="op">$</span><span class="va">detected</span><span class="op">[</span><span class="va">once</span><span class="op">$</span><span class="va">visit</span> <span class="op">==</span> <span class="st">"P02_a"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; filed_twice       fixed </span></span>
+<span><span class="co">#&gt;         166         134</span></span></code></pre></div>
+<p>The 58 pictures leave <code>P02_a</code>, the blank ones too, and the
+records are again those of the bundle that never held them there. File
+names are put in the order of their numbers, and a run takes every
+picture between its ends that is numbered the same way. The read stops
+where that order is not the order the pictures were taken in, as where a
+camera’s names started again inside the run. The check does not see a
+picture renamed when it was copied, or one taken on a whole minute,
+since cameras set to take one on the hour share names and times by
+chance.</p>
+</div>
+<div class="section level2">
 <h2 id="what-should-be-read-before-a-fit">What should be read before a fit?<a class="anchor" aria-label="anchor" href="#what-should-be-read-before-a-fit"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">checks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"checks"</span><span class="op">)</span></span>
 <span><span class="va">checks</span><span class="op">[</span><span class="va">checks</span><span class="op">$</span><span class="va">verdict</span> <span class="op">==</span> <span class="st">"found"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                       id                                            value</span></span>
 <span><span class="co">#&gt; 5  read_padded_placename                                                1</span></span>
 <span><span class="co">#&gt; 6           read_initial                                                1</span></span>
-<span><span class="co">#&gt; 20    coord_design_point                                           1 of 6</span></span>
-<span><span class="co">#&gt; 23     time_no_timestamp                       1 images, in 1 deployments</span></span>
-<span><span class="co">#&gt; 24    time_outside_dates              1 of 1,055 images, in 1 deployments</span></span>
-<span><span class="co">#&gt; 29       time_utc_offset none: the times are the cameras' clocks, not UTC</span></span>
-<span><span class="co">#&gt; 35      effort_no_images                                    1 of 8: P06_a</span></span>
-<span><span class="co">#&gt; 37           equip_model                         7 of 8: Model A, Model B</span></span>
-<span><span class="co">#&gt; 38              id_model                                        74 of 772</span></span>
-<span><span class="co">#&gt; 40            rec_orphan                                                1</span></span>
-<span><span class="co">#&gt; 41      rec_no_timestamp                                                1</span></span>
-<span><span class="co">#&gt; 43           rec_outside                                                1</span></span></code></pre></div>
+<span><span class="co">#&gt; 21    coord_design_point                                           1 of 6</span></span>
+<span><span class="co">#&gt; 24     time_no_timestamp                       1 images, in 1 deployments</span></span>
+<span><span class="co">#&gt; 25    time_outside_dates              1 of 1,055 images, in 1 deployments</span></span>
+<span><span class="co">#&gt; 31       time_utc_offset none: the times are the cameras' clocks, not UTC</span></span>
+<span><span class="co">#&gt; 37      effort_no_images                                    1 of 8: P06_a</span></span>
+<span><span class="co">#&gt; 39           equip_model                         7 of 8: Model A, Model B</span></span>
+<span><span class="co">#&gt; 40              id_model                                        74 of 772</span></span>
+<span><span class="co">#&gt; 42            rec_orphan                                                1</span></span>
+<span><span class="co">#&gt; 43      rec_no_timestamp                                                1</span></span>
+<span><span class="co">#&gt; 45           rec_outside                                                1</span></span></code></pre></div>
 <p>Each check is a row, and none stops the read. A <code>found</code>
 row is worth reading before a fit: a place given two coordinates, two
 place names on one point, deployments that overlap at one place, a
-deployment with more than half its pictures outside its dates, a camera
-that took no pictures at all (its days still count as effort, read as
-days with no animal), pictures identified by the model alone, and a read
-given no offset from UTC, as this one was. The read stops only where the
-table it would return would be wrong: a file missing, a date that does
-not parse, a deployment with no end.</p>
+deployment with more than half its pictures outside its dates, two
+deployments that hold the same pictures, a camera that took no pictures
+at all (its days still count as effort, read as days with no animal),
+pictures identified by the model alone, and a read given no offset from
+UTC, as this one was. The read stops only where the table it would
+return would be wrong: a file missing, a date that does not parse, a
+deployment with no end.</p>
 <p>The deployments come back beside the records, with their coordinates,
 camera, feature type and the bundle’s event name, for covariates and for
 grouping deployments into units such as a place in one year:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">x</span>, <span class="st">"deployments"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"deployment_id"</span>, <span class="st">"site"</span>, <span class="st">"longitude"</span>, <span class="st">"latitude"</span>, <span class="st">"fuzzed"</span>, <span class="st">"feature_type"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   deployment_id site longitude latitude fuzzed feature_type</span></span>
 <span><span class="co">#&gt; 1         P01_a  P01       -84     10.4  FALSE   Trail game</span></span>
@@ -363,7 +407,7 @@ grouping deployments into units such as a place in one year:</p>
 </h2>
 <p>The records go straight to a history. With a week of camera days as
 one visit:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_history_build.html">pk_history_build</a></span><span class="op">(</span><span class="va">x</span>, taxon <span class="op">=</span> <span class="st">"Odocoileus virginianus"</span>, visit <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1]  7 13</span></span>
@@ -389,7 +433,7 @@ from its own first <code>start</code>, and here only a site’s last week
 is then short. The columns are the site’s first week, its second and so
 on, not dates. <code><a href="../reference/pk_history_days.html">pk_history_days()</a></code> gives the days a site had
 a camera out in each visit:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">own</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_history_build.html">pk_history_build</a></span><span class="op">(</span><span class="va">x</span>, taxon <span class="op">=</span> <span class="st">"Odocoileus virginianus"</span>, visit <span class="op">=</span> <span class="fl">7</span>, from <span class="op">=</span> <span class="st">"site"</span><span class="op">)</span></span>
 <span><span class="va">days</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_history_days.html">pk_history_days</a></span><span class="op">(</span><span class="va">x</span>, visit <span class="op">=</span> <span class="fl">7</span>, from <span class="op">=</span> <span class="st">"site"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">days</span>, <span class="fl">1</span><span class="op">)</span></span>

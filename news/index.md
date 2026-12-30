@@ -1,5 +1,20 @@
 # Changelog
 
+## peek (development version)
+
+- [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
+  takes a fix for pictures of one camera that were also filed under
+  another: `field` `drop_files`, with the first and last file names of
+  the run as `from` and `to`, leaves the run out of the deployment the
+  fix names. File names are put in the order of their numbers, and the
+  read stops where that is not the order the pictures were taken in. A
+  check, `read_fixes_files`, counts the pictures left out
+  ([\#162](https://github.com/NewGraphEnvironment/peek/issues/162)).
+- A new check, `time_shared_pictures`, finds such pictures: it counts
+  the pairs of deployments that hold a picture of one file name at one
+  second, whole minutes left out, and names the first five
+  ([\#162](https://github.com/NewGraphEnvironment/peek/issues/162)).
+
 ## peek 0.10.0
 
 - New
