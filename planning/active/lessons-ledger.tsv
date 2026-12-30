@@ -37,15 +37,15 @@ bullet	first_words	claim	status	lead	overtaken_by	note
 17	Check the driver on short rows,	check the driver on short rows and the machine's load first	kept	Before rows by id, check the machine's load (`uptime`), check the mutation script's side-by-side driver on short rows and leave slow rows to the full run:		
 17	Check the driver on short rows,	chosen rows first run every file they name with no mutation, so leave slow rows to the full run	kept	Before rows by id, check the machine's load (`uptime`), check the mutation script's side-by-side driver on short rows and leave slow rows to the full run:		
 18	`main` can move during the long	main can move during the long runs: merge before writing results, run added rows by id, name the commit of a copied script	kept	`main` can move during the long runs:		
-19	Design the change so that the	design the change so the run can show what did not move, and say first which numbers may	merged	Before the runs, say which numbers may move, and design the change so the run can show what did not:		
-19	Design the change so that the	a design of one column is searched as written, so a fit with no covariate is the same to the last bit	merged	Before the runs, say which numbers may move, and design the change so the run can show what did not:		
+19	Design the change so that the	design the change so the run can show what did not move, and say first which numbers may	merged	Before the runs, say in the plan which numbers may move, and design the change so the run can show what did not:		
+19	Design the change so that the	a design of one column is searched as written, so a fit with no covariate is the same to the last bit	merged	Before the runs, say in the plan which numbers may move, and design the change so the run can show what did not:		
 20	The ten runs side by side	ten runs side by side took 41 minutes	merged	Budget long runs from measured times, allowing for load.		
 20	The ten runs side by side	each run has its own clone and a port (R_PARALLEL_PORT)	merged	Start and collect the logged runs with the driver,		
 20	The ten runs side by side	a launch whose workers fail to connect at once is run again unchanged	merged	Start and collect the logged runs with the driver,		
 20	The ten runs side by side	the whole table of 584 rows took 1h31, 537 rows 2h10	merged	Budget long runs from measured times, allowing for load.		
 21	Start and collect the logged runs	start and collect the logged runs with the driver from a clone on the bundles' machine	merged	Start and collect the logged runs with the driver,		
 21	Start and collect the logged runs	four runs side by side took 1h18; 666 rows took 2h10	merged	Budget long runs from measured times, allowing for load.		
-21	Start and collect the logged runs	read runs_compare.R origin/main against what the plan said may move before writing results	merged	Before the runs, say which numbers may move, and design the change so the run can show what did not:		
+21	Start and collect the logged runs	read runs_compare.R origin/main against what the plan said may move before writing results	merged	Before the runs, say in the plan which numbers may move, and design the change so the run can show what did not:		
 22	Never edit a script a run	never edit a script a run is reading, a mutation table's included; run it from a copy	kept	Never edit a script a run is reading, a mutation table's included:		
 23	The eleven runs side by side	eleven runs took 2h51 beside another job (load to 950), four took 78 min	merged	Budget long runs from measured times, allowing for load.		
 24	A script that runs designs side	a script that runs designs side by side fires each check when the parts it reads are in	kept	A script that runs designs side by side splits them into parts, and each check fires when the parts it reads are in,		
@@ -55,7 +55,7 @@ bullet	first_words	claim	status	lead	overtaken_by	note
 26	A mutation row's `tests` is an	a row's tests is an unanchored regex over test-file stems, so a new test file needs a stem of its own	kept	A mutation row's `tests` is an unanchored regex over test-file stems,		
 27	Collect the logged runs in the	collect in the launch clone when the checkout is ahead of the run's commit; tar back and compare checksums	merged	Start and collect the logged runs with the driver,		
 28	The eleven runs side by side	eleven runs took 2 hours at load near 42	merged	Budget long runs from measured times, allowing for load.		
-28	The eleven runs side by side	a comparison that skips a key must not report it; count the keys compared	merged	Before the runs, say which numbers may move, and design the change so the run can show what did not:		
+28	The eleven runs side by side	a comparison that skips a key must not report it; count the keys compared	merged	Before the runs, say in the plan which numbers may move, and design the change so the run can show what did not:		
 29	Before running rows by id, check	before rows by id, check every row's source against the tree; run every row on each file touched	merged	Run a model's new mutation rows by id before the logged runs		
 30	A runner's R profile sets `options(Ncpus	setup-r sets options(Ncpus = 1), read before TESTTHAT_CPUS; check_time.R clears it	kept	`r-lib/actions/setup-r` sets `options(Ncpus = 1)`, which testthat reads before `TESTTHAT_CPUS`,		
 30	A runner's R profile sets `options(Ncpus	R CMD check runs tests --vanilla and is not touched	kept	`r-lib/actions/setup-r` sets `options(Ncpus = 1)`, which testthat reads before `TESTTHAT_CPUS`,		

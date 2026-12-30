@@ -16,9 +16,10 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 
 - **Run a model's new mutation rows by id before the logged runs** (`data-raw/recovery_mutate.R <id>
   ...`): a row no test notices shows in minutes, where a test added after the long runs costs them
-  again. Before rows by id, check without running any that every row's source is found exactly once
-  in the tree (parse `mutations` and count), since a run by id checks only the rows it names, and
-  run by id every row on each file the branch touched. (#11, 2026-11-21; #79, 2026-12-15)
+  again. Before rows by id, check without running any that every edit's source is found exactly once
+  in its row's file (parse `mutations` and count, as the script's own first check does), since a run
+  by id checks only the rows it names, and run by id every row on each file the branch touched.
+  (#11, 2026-11-21; #79, 2026-12-15)
 - **Start and collect the logged runs with the driver,** from a clone of the branch on the machine
   the bundles name: `data-raw/runs_launch.sh <commit> <dir> [name ...]` (one clone and one port,
   `R_PARALLEL_PORT`, for each run), `runs_collect.sh [--logs-only] <commit> <dir>` (refuses a run
@@ -29,11 +30,11 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   back from the other machine's clone with checksums compared. A launch whose workers fail to
   connect at once is run again unchanged. (#12, 2026-11-22; #92, 2026-11-27; #68, 2026-11-25; #70,
   2026-11-29)
-- **Before the runs, say which numbers may move, and design the change so the run can show what did
-  not:** a design of one column is searched as written, so a fit with no covariate is, to the last
-  bit, the fit it was before. Before writing a word of the results, read `runs_compare.R
-  origin/main` against that. A comparison must not report a key it skipped as compared: count the
-  keys it compared. (#92, 2026-11-27; #68, 2026-11-25; #109, 2026-12-02)
+- **Before the runs, say in the plan which numbers may move, and design the change so the run can
+  show what did not:** a design of one column is searched as written, so a fit with no covariate is,
+  to the last bit, the fit it was before. Before writing a word of the results, read `runs_compare.R
+  origin/main` against what the plan said may move. A comparison must not report a key it skipped as
+  compared: count the keys it compared. (#92, 2026-11-27; #68, 2026-11-25; #109, 2026-12-02)
 - **Budget long runs from measured times, allowing for load.** Logged runs on the M4 Max: four in 36
   minutes, three side by side and then the samples run (peek#12; about 52 one after another by that
   note); four side by side, the multi-scale, samples, shared-water and starts scripts, in 78 (#92);
@@ -85,7 +86,8 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   stops if the processes started are not those asked. `R CMD check` runs tests `--vanilla` and is not
   touched. (#151, 2026-12-25)
 - **A test file split in two is proved by its parsed code, results and mutation rows, each by
-  script** (code and rows by `data-raw/check_time-split.R`, results by `data-raw/check_time.R
+  script** (code, and rows when given the base and split tables of `check_time.R`, by
+  `data-raw/check_time-split.R`, written for #151's three files; results by `data-raw/check_time.R
   --compare`): check every row's `tests` pattern picks the tests it picked before; seconds by test
   come only from a serial run. (#151, 2026-12-25)
 
@@ -106,7 +108,8 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   reads. (#11, 2026-11-21; #68, 2026-11-25)
 - **A number a help page or article quotes has one producer,** a `data-raw/` script and its bundle,
   a prototype's numbers included, never a simulation in the article beside a log of the same survey;
-  a bundle test holds each number a help page quotes. (#11, 2026-11-21; #14, 2026-11-23)
+  as richness's bundle test holds the numbers its help page quotes. (#11, 2026-11-21; #14,
+  2026-11-23)
 - **Prototype before writing the tests:** the likelihood against its oracle (a fitted abundance
   per site biased p at any number of sites), and recovery, since an estimator agreeing with its
   oracle can still miss the bar. A bar set at a gate on an expectation is the prototype's first job.
@@ -135,8 +138,8 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   directly gives both searches the same stopping tolerance, and sets the comparison's tolerance from
   measurement. (#93, 2026-11-28)
 - **A seed chosen to show a case on a fit that stopped short can stop showing it** once the fit
-  reaches the top, so reseed it; a check's row can also move across its limit when the fit does.
-  (#93, 2026-11-28)
+  reaches the top, so reseed it; a check's row can also move across its limit when the fit reaches
+  the top. (#93, 2026-11-28)
 - **A probe at a tenth of the surveys can set a constant the run must match:** read its margins as
   about a third of the full run's, name the cells near their line first, and have the script stop
   where its answer is not the package's. (#109, 2026-12-02)

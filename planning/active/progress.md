@@ -108,3 +108,4 @@ mandate; the merge stays with me.
   `/gh-pr-push`
 - All 123 lessons read beside their source bullets: one wording fix (the paper-and-help-page lesson)
 - Round 3, the enumeration (`review-round3.md`), 11 findings, fixed in the commit carrying it
+- Round 4 (`review-round4.md`), over round 3's fixes, 5 findings, fixed in the commit carrying it
