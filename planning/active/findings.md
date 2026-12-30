@@ -89,3 +89,5 @@ Move 21 of `planning/backlog.md`: read batch 26 there before planning. Moves 18 
   fixes.
 - Round 4 read the 14 sentences round 3's fixes changed: five findings, one a bug the fix had
   brought in (a mutation row's source is counted in its row's file, not across the tree).
+- Public tree scan at the verdict commit, beside one of `origin/main`: the same hits by kind, file
+  and line text, so the branch adds none.

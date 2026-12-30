@@ -143,6 +143,6 @@ its plan review, 2026-12-29).
       `kept` and `superseded` ones included, for a claim the new lesson adds, a condition or
       number it lost, or a cut that was not overtaken. After its fixes, re-run both scripts and
       the research check
-- [ ] The public scan of the tree, as `CLAUDE.md`'s public-repo section gives it, before the archive
-- [ ] PWF checkboxes match landed work
+- [x] The public scan of the tree, as `CLAUDE.md`'s public-repo section gives it, before the archive
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
