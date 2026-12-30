@@ -213,3 +213,10 @@ peek#131 added or lifted code in (`R/pk_history_matrix.R`, `R/pk_history_build.R
 `R/records-columns.R`), and one on the designs the units bundle is of. At `2e1cff8`, with 8 workers on
 16 cores, 114 of 114 were noticed in 2 minutes 17 seconds. The tests it lists as turned red by no row
 are of the files those rows name; none is one the branch added.
+
+`20261229_i161_recovery_mutate_pool.txt` is 159 rows, run by id: every row that names a file peek#161
+added or changed under `R/` (`R/pk_records_pool.R`, `R/records-columns.R`, `R/pk_history_build.R`,
+`R/pk_history_matrix.R`, `R/pk_records_fdis.R`), the 31 of the pool (`pool-*`) among them. At
+`76241a9`, with 8 workers on 16 cores and knowledge 0.23.7, 159 of 159 were noticed in 2 minutes 46
+seconds. The tests it lists as turned red by no row are of the files those rows name; none is one the
+branch added.

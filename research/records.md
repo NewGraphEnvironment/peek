@@ -1,6 +1,6 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units, short visits, a history's calendar and the cameras' clock 2026-12-24 (#79, #121, #130); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); dropped rows and reset clocks 2026-12-25 (#126, #153); the species by units matrix 2026-12-26 (#59) · **Issues:** #2, #26, #25, #55, #59, #79, #121, #126, #130, #148, #153, #159 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); times of day 2026-12-01 (#55); units, short visits, a history's calendar and the cameras' clock 2026-12-24 (#79, #121, #130); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); dropped rows and reset clocks 2026-12-25 (#126, #153); the species by units matrix 2026-12-26 (#59); several taxa as one species 2026-12-29 (#161) · **Issues:** #2, #26, #25, #55, #59, #79, #121, #126, #130, #148, #153, #159, #161 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
@@ -30,8 +30,7 @@ Three states follow, and the steps after the read depend on telling them apart:
 | surveyed, taxon not detected | the unit has rows and none for the taxon, or a row with `detected` 0 | 0 |
 | surveyed, taxon unknown | a row for the taxon with `detected` `NA`, or no row for it and the unit's no-taxon row is `NA` | `NA` |
 
-So a taxon with no row in a unit takes the unit's no-taxon row where there is one, and is
-otherwise not detected. **A reader writes an `NA` row for every taxon a unit could not assess**
+So a taxon with no row takes the unit's no-taxon row, and with neither is not detected. **A reader writes an `NA` row for every taxon a unit could not assess**
 (an assay not run for that species, a catch code that hides it): the table cannot infer it.
 
 ## The columns
@@ -55,8 +54,8 @@ table to it.
 | `count` | number | yes | How many were recorded. |
 
 Columns beyond these are kept by `pk_records_check()` and `pk_events_group()` (which adds
-`event`, replacing a column of that name), which is where a second effort
-measure or a source's own identifier rides.
+`event`, replacing a column of that name), such as a second effort
+measure or a source's identifier.
 
 One such column has a meaning: `utc_offset` (#121), the hours a camera's clock was ahead of
 UTC, `NA` where the times are a camera's clock not placed in UTC. It decides whose midnight a day
@@ -87,19 +86,18 @@ Read by `pk_records_wi()` (#25) from the platform's public download (`projects.c
 A camera swapped at one place is two visits at one site. Visits for a history are cut from
 `start` and `end` by a length in days, so a deployment is not itself the repeat. The
 deployments come back beside the table (its `deployments` attribute) with their coordinates,
-camera, feature type and event name, for covariates and for grouping visits into units such as
-site-years: `pk_history_units()` makes them (see "Units larger than a deployment" below).
+camera, feature type and event name, for covariates and for units such as
+site-years (`pk_history_units()`, below).
 
-Five rules were set at #25's gate and plan review (owner and plan review, 2026-11-25), each
-from a count on the four bundles held for the first user:
+Five rules were set at #25 (owner and plan review, 2026-11-25), each from a count on the first
+user's four bundles:
 
 - **An end written at midnight is a date.** Two of the four bundles write every start and end at
   midnight, and a third every start and two thirds of its ends; the fourth writes real times.
   Read strictly, every picture on an end date falls outside its deployment.
 - **Pictures outside their deployment are dropped and counted.** In the bundle with real times,
-  5,958 of 53,533 pictures that are not blank fall outside their deployment's times, and 5,759
-  of those are set-up shots. In the largest bundle, 14,637 of 662,273 do, the midnight rule
-  applied. `attr(x, "dropped")` lists every row dropped, with its reason (#126).
+  5,958 of 53,533 pictures that are not blank do, 5,759 of them set-up shots; in the largest,
+  14,637 of 662,273, the midnight rule applied. `attr(x, "dropped")` lists every row dropped, with its reason (#126).
 - **One row per taxon and second.** Bursts and images written as several rows (an image's sex
   and age classes) repeat a taxon at one second: 7,584 rows in one bundle and 53,414 in
   another, after the drops. `pk_records_check()` refuses such repeats. The count sums
@@ -113,20 +111,16 @@ from a count on the four bundles held for the first user:
 
 **A sixth rule came later (#148, 2026-12-22): what the model alone identified is kept, or left out by
 `model_only = "drop"`.** One public bundle of the four has 3,693 of its 8,816 pictures of an animal species from the model
-alone, 1,546 of them a species its country does not have; the reader cannot tell which are
-right, so the caller chooses. They go before the merge: afterwards a person's row and the
-model's are one record with one count. `Batch Upload` and an empty `identified_by` stay, since
+alone, 1,546 of them a species its country does not have; the caller chooses. They go before the merge, which makes a person's row and the model's one record. `Batch Upload` and an empty `identified_by` stay, since
 neither says that nobody looked.
 
 **Checked against the tables the first user reads now** (`data-raw/records_wi_compare.R`,
-2026-11-25, two bundles, the earlier reader's fixes applied to both sides). There was no
-difference without a cause in any of: the deployments, each deployment's place and first and
-last dates, the blank pictures, the pictures dropped and merged, the number of detections of
-each taxon in each deployment, or the count of a second with one picture. The report counts
+2026-11-25, two bundles, the earlier reader's fixes applied to both sides). Every
+difference had a cause, in the deployments, their places and first and last dates, the blank
+pictures, the pictures dropped and merged, each taxon's detections in each deployment, and the
+count of a second with one picture. The report counts
 effort in whole dates, so the reader's effort is 0.16 to 1.57 days less a deployment where the
-bundle writes real times, and one second less where it writes dates. Its units (a place by
-year, or by season) are built from the deployments, and that is a history question, not the
-reader's.
+bundle writes real times, and one second less where it writes dates.
 
 ### Electrofishing passes
 
@@ -148,17 +142,16 @@ from the export itself: knowledge keeps one parser of it.
 | `count` | the number caught, `NA` where the count was a sentinel |
 
 A pass where only "no fish caught" is recorded is one no-taxon row with 0. A pass with no
-catch record, or in a visit whose catch is unknown, is one no-taxon row with `NA`: in
-knowledge's files every pass of a visit whose catch is unknown already has no catch record.
+catch record, as every pass of a visit whose catch is unknown has, is one with `NA`.
 Which species a code hides is knowledge's rule (`knw_fdis_species()`, run on each pass, with no
 pooling of Dolly Varden into bull trout) and its code table's. Both changed in knowledge 0.22.0
 (#159, read 2026-12-25): a fish nobody identified (`SP`, `AF`) hides every fish code, where it hid
 only the species knowledge models and the chars; unidentified trout fry (`TR`) and a char of no
 species (`SLV`) hide brook trout too; an unidentified whitefish (`WF`) hides mountain whitefish;
 and a char given as a hybrid, as either of two species or with no species hides Dolly Varden as
-well as bull trout. A width recorded as 0 is kept as 0, with an area of 0, as knowledge
-keeps it. The files carry no fish lengths: catch is a count by species and pass, so capture
-that differs with a fish's size cannot be read from them (2026-11-28).
+well as bull trout. A width recorded as 0 is kept, with an area of 0, as knowledge
+keeps it. The files carry no fish lengths, so capture that differs with a fish's size cannot be
+read from them (2026-11-28).
 
 Against the first-user repo's own pass tables on the Elk River group (2,930 passes), the reader
 agrees on every pass's replicate, site, date, fishing time, length and status, on every catch
@@ -168,13 +161,12 @@ one visit knowledge's newer placement leaves outside the group; 143 areas one un
 their last binary digit; two passes called `unknown` there where the reader writes no record,
 which says the same; and, without the overlay, 15 rows for EB and MW (knowledge's code table
 holds that rule from 0.22.0; the comparison, of 2026-11-25, has not been run again on it). The
-whole province reads with no refusal: 61,388 passes in 51,587 visits at 41,691 sites.
+whole province reads: 61,388 passes in 51,587 visits at 41,691 sites.
 
 A removal fit reads these with `pk_history_build(x, taxon, visit = "replicate", count = TRUE)`
 (#12): one row per site and visit, one column per pass, each cell the `count` of the taxon,
-summed over its rows. A row that detected the taxon must carry its `count`; one without is
-refused, since the catch there is not known. `pk_fit_removal()` needs a catch for every pass,
-so a pass whose catch is `NA` is settled before the fit, not inside it.
+summed over its rows. A detection with no `count` is
+refused. `pk_fit_removal()` needs a catch for every pass, so an `NA` is settled before the fit.
 
 ### eDNA, three levels (tidewater goby)
 
@@ -325,6 +317,17 @@ to. Read as UTC and then moved by longitude, it is moved twice: on the example b
 - **Rows are the taxa the caller names.** The table holds text, not ranks, and labels such as
   `Setup_Pickup`. A name in no row is a row of zeros with a warning: by the history's rule it
   is unknown wherever a unit cannot say of anything, so a misspelt name would refuse the table.
+
+## Several taxa as one species
+
+**Verified:** 2026-12-29 · **Issues:** #161 · **Produced by:** `pk_records_pool()` and its tests.
+
+- **A unit says of the pool what its names say together:** caught
+  where any was, else unknown where any is, else not caught. A name its survey never holds is not read.
+- **An unknown row stays where every detection has a time:** a camera that saw one name in week 1 and cannot
+  say of the other is unknown in week 2, not a miss.
+- **A joint code (`BT/DV`) is a name of its own.** Left out, a pass catching only it is unknown where it hides the others.
+- **The pool's rows replace the names'** (owner, 2026-12-29).
 
 ## Units larger than a deployment, and short visits
 
