@@ -12,7 +12,7 @@ piece for piece, builds weekly histories with `pk_history_build()` and fits each
 | `20261224_i130_*` | the same units read with the cameras' offset: weeks on UTC days, on the cameras' days and from each site's own start, each fitted with every week, with weeks out at least half, and with log days out on detection; stops unless `pk_history_days()` agrees with each history |
 
 Each log records the sha256 of every input (by file name, never by path) and the commit of
-peek it ran with. `research/records.md`, "The cameras' clock" and "Units larger than a
+peek it ran with. `research/histories.md`, "The cameras' clock" and "Units larger than a
 deployment, and short visits", quotes their numbers. The two camera surveys are the first
 user's; the example is the bundle the package ships.
 
