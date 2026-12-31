@@ -765,3 +765,21 @@ the list and three issue bodies, and no reader read them: said in the pull reque
 and 5 findings, 36, each reproduced before its fix. Rounds 2 and 3 each found defects inside
 the round before's fixes, so the loop ends on the enumeration: the 168 units of every line the
 branch adds to the research files, the research README, the lessons file and `CLAUDE.md`.
+
+## Phase 6 (2026-12-31): the logged runs, the diff and the scan
+
+- **The planted defects**, from the tree as committed at `c565626`: 131 runs, `125 defects, 125
+  failed as expected; ALL AS EXPECTED`, 70 failures the check can report, 68 seen red, the 2
+  excused as before. 3 minutes on the M4 Max, load not read. Log
+  `20261231_i56_bayesian_alignment_check_planted-defects.txt`.
+- **The check**, the four models in one run, from the same tree: PASS. Log
+  `20261231_i56_bayesian_alignment_check.txt`.
+- Each log's md5 lines are the files' as committed (the check's two scripts and the page
+  reader in the first, the four research files in the second).
+- **Nothing a bundle or the suite reads moved:** the diff against `origin/main` over `R`,
+  `tests`, `vignettes`, `inst`, `man`, `NAMESPACE`, `DESCRIPTION` and the three run scripts is
+  empty, so no logged run, bundle or mutation table is owed, and the suite was not run.
+- **`origin/main`** had not moved at the last fetch of the review; no merge was made.
+- **The public scan** of the committed tree, with its terms from outside the repository, run
+  on the branch and on `origin/main` side by side: 36 hits each, none added by the branch,
+  with the plan's files and the first three rounds' files in the tree.

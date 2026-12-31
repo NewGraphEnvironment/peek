@@ -339,7 +339,7 @@ The review changed this part: counts are taken from the files, and two more plac
 The review changed this part: how a merge of move 25 or 26 is resolved, what the closing list
 holds for a number and for "before", the wider diff, and how the scan is run.
 
-- [ ] `git fetch` and merge `origin/main` if it moved; if a cited line moved, run the check one
+- [x] `git fetch` and merge `origin/main` if it moved; if a cited line moved, run the check one
   model at a time and renumber from its "cites X but its anchor is at Y" lines, then read every
   `file:line` in prose against the code. If move 25 merged since Phase 3: a conflict in the
   pattern's `n_pages`, its lists of pages read, its header or `research/references.md`'s count
@@ -347,21 +347,21 @@ holds for a number and for "before", the wider diff, and how the scan is run.
   its verdict is read (decision 6), the read is made again where it bears, and one reader reads
   the re-read in a clone. If move 26 merged: grep for the heading of `research/recovery.md`
   this read cites, and re-point it
-- [ ] `/code-check branch`, readers in a clone named `peek`; fix what each round finds
-- [ ] The list that ends the loop: every sentence the branch wrote or changed in the research
+- [x] `/code-check branch`, readers in a clone named `peek`; fix what each round finds
+- [x] The list that ends the loop: every sentence the branch wrote or changed in the research
   files, taken from the diff, each with what it rests on (a line of code run, a page, a CSV
   cell, a bundle, a run, the order of commits for a "before"), and none resting on a comment
   or on `research/recovery.md`'s prose alone. Every number of any form (points, a count of
   Monte Carlo errors, "7 of 2,000") has its cells or bundle and the expression, evaluated: the
   check reads only numbers of three or more decimals (0.59 of a Monte Carlo error is 0.58 from
   the CSV's rounded cells and 0.59 from the bundle; 0.221 is 0.2205 in its cell)
-- [ ] `git diff --stat origin/main...HEAD -- R tests vignettes inst man NAMESPACE DESCRIPTION
+- [x] `git diff --stat origin/main...HEAD -- R tests vignettes inst man NAMESPACE DESCRIPTION
   data-raw/recovery_run.R data-raw/overlap_smoothing.R data-raw/overlap_interval.R` prints
   nothing
-- [ ] `data-raw/public_scan.py --only tree`, run as its header says with its terms from outside
+- [x] `data-raw/public_scan.py --only tree`, run as its header says with its terms from outside
   the repository, on the committed tree, after the commit that holds the planning files; reword
   what it finds
-- [ ] After the last commit that changes a file the check reads: the full check
+- [x] After the last commit that changes a file the check reads: the full check
   (`Rscript data-raw/bayesian_alignment_check.R`, four models, PASS) and the planted defects,
   each from a tree as committed, their logs under `data-raw/logs/bayesian_alignment/` named
   `<date>_i56_*`; hold each log's md5 lines to the files as committed
@@ -378,10 +378,10 @@ holds for a number and for "before", the wider diff, and how the scan is run.
 
 ## Validation
 
-- [ ] Tests: the suite is not run where the diff touches no file it reads (Phase 6's diff); the
+- [x] Tests: the suite is not run where the diff touches no file it reads (Phase 6's diff); the
   check on four models and its planted defects are this branch's tests, and both are logged
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:
