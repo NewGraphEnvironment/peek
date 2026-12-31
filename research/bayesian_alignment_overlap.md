@@ -3,15 +3,16 @@
 **Verified:** 2026-12-31 · **Issues:** #56 (this read); #13 built what it reads; #18 read the
 pattern it copies, in `research/bayesian_alignment.md`, the pattern file below; #179 is the row it
 says should change, #180 and #181 are the questions it files, #182 is a sentence of the pattern file
-that its search found short of pages, and #83 asks of the pattern's rows the question this read
-answers for its own two rules · **Produced by:** the code at this file's commit, read line by line
-and run on the cases its sentences name; the logged run behind `research/recovery.md`'s section on
-this estimate, and the two runs that chose its smoothing and its interval; the order of #13's
-commits, for what was written before what; each passage found by a search of the two books' text by
-page (`cred::crd_pdf_ext_txt()` on each PDF) and then read on its printed page; every quote, page
-and row held by `data-raw/bayesian_alignment_check.R`, and each number written to three or more
-decimals outside a code span held to a cell of the recovery CSVs or of
-`research/recovery_interval.csv` · **Status:** read complete; one row should change (#179).
+that its search found short of pages, #183 keeps the passages of a sentence cut from this file, and
+#83 asks of the pattern's rows the question this read answers for its own two rules · **Produced
+by:** the code at this file's commit, read line by line and run on the cases its sentences name; the
+logged run behind `research/recovery.md`'s section on this estimate, and the two runs that chose its
+smoothing and its interval; the order of #13's commits, for what was written before what; each
+passage found by a search of the two books' text by page (`cred::crd_pdf_ext_txt()` on each PDF) and
+then read on its printed page; every quote, page and row held by
+`data-raw/bayesian_alignment_check.R`, and each number written to three or more decimals outside a
+code span held to a cell of the recovery CSVs or of `research/recovery_interval.csv` · **Status:**
+read complete; one row should change (#179).
 
 The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking) and Gelman et al.,
 *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones, and each quote carries
@@ -36,17 +37,17 @@ evaluated, whatever its derivation, in large samples. Its two tuned choices, the
 interval, were each made by a rule written before the run it reads, with every candidate tried in
 the table and the margin said; where the plan changed, the change is on the record. The spread of
 the estimates, which the smoothing's rule read only as the Monte Carlo error of a mean, grew by 0.02
-of a point with the sharper kernel. The case no check can see, a true overlap of 1, is measured and
+of a point at 400 detections. The case no check can see, a true overlap of 1, is measured and
 asserted.
 
 **Where it differs.** By design, in having no model: BDA3 would build one and check it against the
-data. From that the rest follows. Nothing in a fit tests what the estimate takes as given, since the
-goodness-of-fit check has no model to simulate from, and the only checks that can fail are two
-counts of detections, which pass from 50 where the estimate is held to the bar from 400. The
-smoothing is a constant set on simulated bias to reach the bar, and the standard designs that then
-meet the bar are pairs of the patterns it was set on. The interval is a bootstrap's, kept on
-coverage alone. And the times a species was detected are read as the times it is active, with every
-detection pooled into one pattern.
+data. Nothing in a fit tests what the estimate takes as given, since the goodness-of-fit check has
+no model to simulate from, and the only checks that can fail are two counts of detections, which
+pass from 50 where the estimate is held to the bar from 400. The smoothing is a constant set on
+simulated bias to reach the bar, and the standard designs that then meet the bar are pairs of the
+patterns it was set on. The interval is a bootstrap's, kept on coverage alone. And the times a
+species was detected are read as the times it is active, with every detection pooled into one
+pattern.
 
 **What should change.** One row: the fit's help says nothing of what the estimate takes as given,
 where the article states three things and a fourth is stated nowhere (`visits_independent`, #179).
@@ -82,33 +83,32 @@ saying why, and with three convergence rows not run, since nothing was searched 
 
 ### Was the smoothing tuned to pass? (Rethinking ch. 4, 7, 10, 17; BDA3 ch. 4, 10)
 
-It was tuned, and the question is how. The paper's constant missed the bar at every number of
-detections tried, so a sharper kernel was chosen on simulated bias. Rethinking's warning is of a
-model adjusted in light of the observed data to reach a result (Rethinking ch. 4, p. 97). This
-constant was set to reach a result, the bar, but on simulated surveys and on no observed sample,
-which is the side of that line the book recommends. Its remedy for the rest is a plan made first and
-kept, with one allowance: "But document the changes and justify them."
-(mcelreath2020StatisticalRethinking, p. 555). The rule that chose the constant was committed before
-the run it reads, with the patterns, the sizes and the four values it would try; the run's table has
-all four, as the same book asks of analyses tried: "In sensitivity analysis, many justifiable
-analyses are tried, and all of them are described." (mcelreath2020StatisticalRethinking, p. 319).
-The margin is narrow and is said: 1.5 stands over 1.25 by 0.59 of a Monte Carlo error past the
-rule's tie line, and by another reading of a tie 1.25 would have been kept. The rule as committed
-was followed.
+The paper's constant missed the bar at every number of detections tried, so a sharper kernel was
+chosen on simulated bias. Rethinking's warning is of a model adjusted in light of the observed data
+to reach a result (Rethinking ch. 4, p. 97). This constant was set to reach a result, the bar, but
+on simulated surveys and on no observed sample, which is the side of that line the book recommends.
+Its remedy for the rest is a plan made first and kept, with one allowance: "But document the changes
+and justify them." (mcelreath2020StatisticalRethinking, p. 555). The rule that chose the constant
+was committed before the run it reads, with the patterns, the sizes and the four values it would
+try; the run's table has all four, as the same book asks of analyses tried: "In sensitivity
+analysis, many justifiable analyses are tried, and all of them are described."
+(mcelreath2020StatisticalRethinking, p. 319). The margin is narrow and is said: 1.5 stands over 1.25
+by 0.59 of a Monte Carlo error past the rule's tie line, and by another reading of a tie 1.25 would
+have been kept. The rule as committed was followed.
 
 Two things the rule did not do. It did not weigh the spread of the estimates: it chose on bias, and
 read the spread only as the Monte Carlo error of a mean, where BDA3 warns: "In sampling theory
 terms, minimizing bias will often lead to counterproductive increases in variance."
-(gelman_etal2013Bayesiandata, p. 94). Computed for this read from the run's own table, the spread
-was 2.77 points of overlap at the paper's value and 2.79 at the one chosen, so that cost was close
-to nothing. And the designs that then test the estimate are four of the run's 45 pairs of patterns,
-each among the 25 with a true overlap in the run's range, on which alone the rule chose; of those
-25, two of the four are the pair furthest from its truth at the chosen value and the pair furthest
-at the next value down. The surveys are new; the patterns are not. Rethinking measures a fit on a
-sample other than the one it was tuned on because the first score flatters
-(Rethinking ch. 7, p. 213), and BDA3's check on fake data is formally over many true values
-(BDA3 ch. 10, p. 270). One hard design holds a pattern the tuning did not, and it meets the bar's
-numbers; that is one pattern.
+(gelman_etal2013Bayesiandata, p. 94). Computed for this read from the run's own table, the spread at
+400 detections was 2.77 points of overlap at the paper's value and 2.79 at the one chosen, so that
+cost was close to nothing. And the designs that then test the estimate are four of the run's 45
+pairs of patterns, each among the 25 with a true overlap in the run's range, on which alone the rule
+chose; of those 25, at 400 detections, two of the four are the pair furthest from its truth at the
+chosen value and the pair furthest at the next value down. The surveys are new; the patterns are
+not. Rethinking measures a fit on a sample other than the one it was tuned on because the first
+score flatters (Rethinking ch. 7, p. 213), and BDA3's check on fake data is formally over many true
+values (BDA3 ch. 10, p. 270). One hard design holds a pattern the tuning did not, and it meets the
+bar's numbers; that is one pattern.
 
 ### Is the interval a fair summary? (Rethinking ch. 3; BDA3 ch. 4, 10)
 
@@ -140,11 +140,10 @@ true value on a boundary its normal approximation need not hold even in the limi
 is measured, asserted in a test and said in the article, which is all the pattern asks of a hard
 case.
 
-Below the floor it is less settled. The standard range starts at 400 detections of each species, and
-the only checks that can fail pass from 50. Between them, near the top of the range, the estimate
-ran 0.043 and 0.024 low with no fit flagged. The pattern's sample checks mark where no estimate
-exists (BDA3 ch. 4, p. 89); nothing here marks where one exists and was measured to run low. Whether
-a row should is #181.
+The standard range starts at 400 detections of each species, and the only checks that can fail pass
+from 50. Between them, near the top of the range, the estimate ran 0.043 and 0.024 low with no fit
+flagged. The pattern's sample checks mark where no estimate exists (BDA3 ch. 4, p. 89); nothing here
+marks where one exists and was measured to run low. Whether a row should is #181.
 
 ### Is detected the same as active? (Rethinking ch. 13, 15; BDA3 ch. 5)
 
@@ -229,11 +228,12 @@ offered (`pooled_pattern`).
 - A sentence that says a rule was written before its run rests on the order of #13's commits and,
   for the interval, on #13's archived plan, where the rule is in words before the prototype that first
   applied it. The rule's first two applications are that plan's record and were not run again.
-- The spread by smoothing constant is computed from `research/recovery_smoothing.csv` (a pair's
-  Monte Carlo error times the square root of its 1,000 surveys), and 0.59 of a Monte Carlo error is
-  from that run's unrounded values, where the file's rounded cells give 0.58. The check does not hold
-  a number of fewer than three decimals, or one from that file: it is not in the check's pool, since
-  with the whole file about half of the three-decimal values between 0 and 1 would pass.
+- The spread by smoothing constant is computed from `research/recovery_smoothing.csv` (at 400
+  detections, a pair's Monte Carlo error times the square root of its 1,000 surveys), and 0.59 of a
+  Monte Carlo error is from that run's unrounded values, where the file's rounded cells give 0.58. The
+  check does not hold a number of fewer than three decimals, or one from that file: it is not in the
+  check's pool, since with the whole file about half of the three-decimal values between 0 and 1 would
+  pass.
 - For times on a circle, both whole texts were searched by word for a von Mises distribution,
   circular or directional data, a time of day, a wrapped distribution, an activity pattern, a periodic
   pattern, a day of the year and a time taken modulo its cycle. The searches found BDA3's births by
