@@ -103,4 +103,6 @@ mandate; the merge stays with me.
 - The go's re-read found nothing changed: 19 open issues against 19 frozen, moves 22 to 29 unclaimed
 - Wrote `planning/backlog.md` (moves 22 to 29, batches 27 to 34); coverage, tick, lanes and model checks clean
 - Filed the umbrella of move 25 as #177, and edited the bodies of #27, #28, #29, #47, #56, #65, #80, #81, #83 and #104
-- Next: `/code-check branch`, then archive and the pull request
+- `/code-check branch`: three rounds, four reviewers. Round 1 found 5, round 2 found 2, one of them inside a round 1 fix;
+  round 3 enumerated the 140 paths on the Touches lines and 258 pieces of text and found 3, none inside a fix. All fixed
+- Next: archive and the pull request

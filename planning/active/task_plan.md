@@ -100,9 +100,10 @@ No document takes a section per move.
 
 ### Orders outside the moves
 
-These singles would edit a file of a new move, and each waits on an answer, so the moves go first: #38, #97,
-#107 and #139 (the fits, `R/pk_diag_gof.R`, the alignment rows, the recovery notes); #29
-(`R/records-columns.R`, `research/dependencies.md`, `research/records.md`).
+Six singles would edit a file of a new move, and each waits on something, so the moves go first. #38, #97, #107 and
+#139 wait on the owner's answer (the fits, `R/pk_diag_gof.R`, the alignment rows, the recovery notes). #29 waits on a
+schema in crate (`R/records-columns.R`, `research/dependencies.md`, `research/records.md`), and #51 on an unmarked
+release (`data-raw/recovery_mutate.R`, and the exceptions list in `research/recovery.md`, which move 26 turns into one).
 
 ### Research issues
 
@@ -192,7 +193,7 @@ public repo: the file, the umbrella's body and the body edits will be scanned be
   has no batch section in its body: what the umbrella check prints of those is read, and their bodies take
   only the lines above. No closure to comment
 - [x] Step 8 on this branch, never the default branch
-- [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge
+- [x] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge
   `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads
 - [ ] Step 8's re-read with `MODE=push` before each push
 - [ ] `/planning-archive`, then `/gh-pr-push`, with the push re-read between them over the archived
@@ -202,7 +203,7 @@ public repo: the file, the umbrella's body and the body edits will be scanned be
 ## Validation
 
 - [ ] No code changes (`planning/` only): the pull request's check runs the suite
-- [ ] `/code-check` clean (once over the branch with `/code-check branch`)
+- [x] `/code-check` clean (once over the branch with `/code-check branch`)
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 

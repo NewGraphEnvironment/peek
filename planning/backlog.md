@@ -805,7 +805,7 @@ Members: #27.
 
 - [ ] Carried by move 23, #47
 
-**Touches:** `vignettes/peek.Rmd`, a new `data-raw/records_start.R`, a new `inst/extdata/records_start.rds`, `NEWS.md`
+**Touches:** `vignettes/peek.Rmd`, a new `data-raw/records_start.R`, a new `inst/extdata/records_start.rds`, `R/records-columns.R`, `NAMESPACE`, `_pkgdown.yml`, `NEWS.md`
 
 #47: the first page opens with the share of sites where the species was seen, the share fitted and the
 share held, on a survey the reader can run. Its body has four ways for the reader to get the records.
@@ -815,8 +815,10 @@ occupancy's interval runs from 0% to 100%. A second one, drawn by a script in `d
 occupancy's `long_weak` design (60 sites, 12 visits, occupancy 0.5, detection 0.15), adds no export, no
 help topic and so no section of `_pkgdown.yml`. The design is chosen before its result is seen, never the
 seed. Batches 27, 29 and 32 change what the page's last section says peek does not read. With the suggested
-answer no file under `R/` changes, so there is no logged run; the body's second way is a new export, and its first,
-as a documented dataset, needs a help topic and a section of `_pkgdown.yml`.
+answer no file under `R/` changes, so there is no logged run, and `R/records-columns.R`, `NAMESPACE` and `_pkgdown.yml`
+stay as they are: they are on the line above for the body's first two ways. The first, as a documented dataset, needs
+a help topic and a section of `_pkgdown.yml`, and the second is a new export. Either adds a file under `R/`, which
+`tests/testthat/test-recovery-bundle.R` wants named in a list: one in `R/records-columns.R` costs no logged run.
 
 **Gate:** how a reader gets the table: a second file under `inst/extdata/` (suggested), or one of the
 four ways in #47's body.
@@ -827,14 +829,15 @@ Members: #47.
 
 - [ ] Carried by move 24, #28
 
-**Touches:** a new `R/pk_records_dwca.R`, a new `R/pk_records_weir.R`, a new `R/pk_records_underwater.R`, `R/records-columns.R`, `NAMESPACE`, `DESCRIPTION`, a new `man/pk_records_dwca.Rd`, a new `man/pk_records_weir.Rd`, a new `man/pk_records_underwater.Rd`, a new `tests/testthat/test-pk_records_dwca.R`, a new `tests/testthat/test-pk_records_weir.R`, a new `tests/testthat/test-pk_records_underwater.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, a new `data-raw/records_fish_compare.R`, a new `data-raw/logs/records_fish_compare/`, `research/records.md`, `research/boundary.md`, `research/public.md`, `research/dependencies.md`, `research/dependencies.csv`, `data-raw/dependencies_candidates.csv`, `data-raw/dependencies_tables.py`, `data-raw/logs/dependencies_measure/`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `vignettes/peek.Rmd`, `CLAUDE.md`, `NEWS.md`
+**Touches:** a new `R/pk_records_dwca.R`, a new `R/pk_records_weir.R`, a new `R/pk_records_underwater.R`, `R/records-columns.R`, `NAMESPACE`, `DESCRIPTION`, `_pkgdown.yml`, a new `man/pk_records_dwca.Rd`, a new `man/pk_records_weir.Rd`, a new `man/pk_records_underwater.Rd`, a new `tests/testthat/test-pk_records_dwca.R`, a new `tests/testthat/test-pk_records_weir.R`, a new `tests/testthat/test-pk_records_underwater.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, a new `data-raw/records_fish_compare.R`, a new `data-raw/logs/records_fish_compare/`, `research/records.md`, `research/boundary.md`, `research/public.md`, `research/dependencies.md`, `research/dependencies.csv`, `data-raw/dependencies_candidates.csv`, `data-raw/dependencies_tables.py`, `data-raw/logs/dependencies_measure/`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `vignettes/peek.Rmd`, `CLAUDE.md`, `NEWS.md`
 
 #28: a reader of Darwin Core archives, which takes both baited-video sets, one of the weir's hourly
 counts and one of the underwater camera's workbook. The file names above are free to change. Five things
 to plan for. `research/records.md` says how the weir's hours fill the table and nothing of baited video
 or the underwater camera, so those two are written there first. The underwater camera's data are an Excel
 workbook, so batch 27's question on spreadsheets comes up here too, and whichever is built second follows
-the first's answer. A Darwin Core archive names its columns in an XML file, and
+the first's answer. If that answer is a table already read, whichever is built first changes the family's definition
+in the files batch 27 names, which is why `_pkgdown.yml` is on the line above. A Darwin Core archive names its columns in an XML file, and
 `DESCRIPTION` has no package that reads one: the reader takes the archive's text files by their own headers, or
 xml2 joins `Suggests`. The 2,520 rows dated 2021-02-21 to 02-27 are left out and named in the checks, as
 #28 decides, and a test on made-up rows holds that. And `research/boundary.md` and
