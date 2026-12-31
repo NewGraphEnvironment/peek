@@ -484,3 +484,17 @@ more decimals. 2,663 prose words. The check on overlap: PASS, `settings: 18`, as
 - The oracle tests were run from the source tree (23 tests, 175 expectations, none failed or
   skipped); a first run of the test file alone errored for want of the package's helpers and
   was not used.
+
+## Phase 4 (2026-12-31): the planted defects
+
+**Expected, written before the run.** From Phase 1's baseline (123 runs, 118 defects, 68
+failures the check can report, 66 seen red, 2 excused) and what this branch adds:
+
+- overlap's run of its own file (a clean run) and its two pins: 3 runs, 2 defects;
+- three cases of `csvs_own`: a file named that is not there, a file named that has a `model`
+  column, and the file taken out of overlap's entry: 3 runs, 3 defects;
+- two failures the check can now report (the two `csvs_own` messages), each seen red in its case;
+- the pattern's two new rows reach the fixture through its `choices`, and add no case.
+
+So: **129 runs; 123 defects, 123 failed as expected; 70 failures the check can report (66 calls
+and 4 reasons a quote fails), 68 seen red, 2 excused.**
