@@ -365,7 +365,7 @@ holds for a number and for "before", the wider diff, and how the scan is run.
   (`Rscript data-raw/bayesian_alignment_check.R`, four models, PASS) and the planted defects,
   each from a tree as committed, their logs under `data-raw/logs/bayesian_alignment/` named
   `<date>_i56_*`; hold each log's md5 lines to the files as committed
-- [ ] `/planning-archive`, with Measurement and Evidence in the archive README, then
+- [x] `/planning-archive`, with Measurement and Evidence in the archive README, then
   `/gh-pr-push` (`Fixes #56`)
 
 ## Owed at the end (reported, done after merge)
@@ -382,7 +382,7 @@ holds for a number and for "before", the wider diff, and how the scan is run.
   check on four models and its planted defects are this branch's tests, and both are logged
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 

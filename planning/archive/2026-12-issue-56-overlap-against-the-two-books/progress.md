@@ -153,3 +153,9 @@ built on 2026-12-31 by the plan session: PLAN-GATE pass 56-read-activity-overlap
   under `data-raw/logs/bayesian_alignment/` named `20261231_i56_*`, committed; the verdict
   (enumeration, 4 rounds, inside a fix: yes) written by the review's own block at that commit;
   the public scan once more; the archive; the push; the pull request
+
+## Phase 6: logs, verdict, archive (2026-12-31)
+
+- The planted defects and the check on four models logged from the tree as committed
+  (`20261231_i56_*`); the verdict written at the logs' commit (enumeration, four rounds)
+- The plan archived here; the branch pushed and the pull request opened next
