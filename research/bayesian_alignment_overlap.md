@@ -101,10 +101,11 @@ read the spread only as the Monte Carlo error of a mean, where BDA3 warns: "In s
 terms, minimizing bias will often lead to counterproductive increases in variance."
 (gelman_etal2013Bayesiandata, p. 94). Computed for this read from the run's own table, the spread
 was 2.77 points of overlap at the paper's value and 2.79 at the one chosen, so that cost was close
-to nothing. And the designs that then test the estimate are four of the 45 pairs of patterns the
-constant was chosen on, among them the pair furthest from its truth at the chosen value and the pair
-furthest at the next value down. The surveys are new; the patterns are not. Rethinking measures a
-fit on a sample other than the one it was tuned on because the first score flatters
+to nothing. And the designs that then test the estimate are four of the run's 45 pairs of patterns,
+each among the 25 with a true overlap in the run's range, on which alone the rule chose; of those
+25, two of the four are the pair furthest from its truth at the chosen value and the pair furthest
+at the next value down. The surveys are new; the patterns are not. Rethinking measures a fit on a
+sample other than the one it was tuned on because the first score flatters
 (Rethinking ch. 7, p. 213), and BDA3's check on fake data is formally over many true values
 (BDA3 ch. 10, p. 270). One hard design holds a pattern the tuning did not, and it meets the bar's
 numbers; that is one pattern.
@@ -188,8 +189,8 @@ offered (`pooled_pattern`).
 | `two_estimators` | `R/pk_fit_overlap.R:394` | The paper's estimator 1, the area under the lower density, below 50 detections of the scarcer species, and its estimator 4, read at the detections, from 50. The paper gives the direction and no count; 50 is the overlap package's. Which of two published estimators a sample size gets is a convention of the field's. | no bearing |
 | `kernel_rule` | `R/pk_fit_overlap.R:269` | Each pattern is a von Mises kernel at every detection, its concentration set from the detections by Taylor's rule on the largest of the three concentrations their first three moments give: a plug-in bandwidth, treated as known in the estimate and set again in each resample. BDA3's own pattern over a cycle is a model of counts: births by date, with a weekly pattern (BDA3 ch. 21, p. 505) and a yearly one (BDA3 ch. 21, p. 506), each given a covariance function with a periodic part. BDA3 estimates a density with a mixture model, whose bandwidths are chosen with their uncertainty, and sets it against kernel estimates (BDA3 ch. 22, p. 535). | differs |
 | `smoothing_constant` | `R/pk_fit_overlap.R:173` | For the estimator read at the detections the kernel is 1.5 times Taylor's rule, where the paper has 1 and misses the bar at every size run; 1.25 for the other is the paper's, and only the design `few` measures it. It was set to reach the bar, on simulated surveys and no observed sample: Rethinking's warning of a model adjusted to reach a result is of one adjusted in light of the observed data (Rethinking ch. 4, p. 97), so this is on the side of that line the book recommends. What differs is what the rule chose on. BDA3 warns that lowering bias often costs variance (BDA3 ch. 4, p. 94), and the rule chose on bias, reading the spread only as the Monte Carlo error of a pair's mean; the spread itself was 2.77 points of overlap at the paper's value and 2.79 at the one chosen, at 400 detections. | differs |
-| `smoothing_rule` | `R/recovery-overlap.R:50` | The constant was chosen among four values by a rule committed before the run it reads: the smallest number of detections at which some value puts the worst pair of patterns inside the bar by two Monte Carlo errors, then the value whose worst pair is nearest its truth, a tie going to the paper's side. Every value tried is in the table with its margin, and the margin is narrow. The plan changed once, from the paper's constant to a tuned one, after a prototype missed the bar, and the change is on the record: an analysis designed before its results, changed in the open (Rethinking ch. 17, p. 555), with every analysis tried described (Rethinking ch. 10, p. 319). | aligned |
-| `tuned_on_patterns` | `R/recovery-overlap.R:102` | The four standard designs are four of the 45 pairs of patterns the constant was chosen on, among them, at 400 detections, the pair furthest from its truth at 1.25 and the pair furthest at 1.5. The surveys are new and the patterns are not, where the book separates a score on the sample a fit was tuned on from a score on another, which is worse on average (Rethinking ch. 7, p. 213), and a check on fake data is formally over many true values (BDA3 ch. 10, p. 270). Only `sharp_peaks` holds a pattern the run did not. Issue #180 asks for the measurement. | differs |
+| `smoothing_rule` | `R/recovery-overlap.R:50` | The constant was chosen among four values by a rule committed before the run it reads, of 1,000 surveys a pair and size from one seed: the smallest number of detections at which some value puts the worst pair of patterns inside the bar by two Monte Carlo errors, then the value whose worst pair is nearest its truth, a tie going to the paper's side. Every value tried is in the table with its margin, and the margin is narrow. The plan changed once, from the paper's constant to a tuned one, after a prototype missed the bar, and the change is on the record: an analysis designed before its results, changed in the open (Rethinking ch. 17, p. 555), with every analysis tried described (Rethinking ch. 10, p. 319). | aligned |
+| `tuned_on_patterns` | `R/recovery-overlap.R:102` | The four standard designs are four of the smoothing run's 45 pairs of patterns, each among the 25 with a true overlap in the run's range of 0.4 to 0.8, on which alone the rule chose; of those 25, at 400 detections, two of the four are the pair furthest from its truth at 1.25 and the pair furthest at 1.5. The surveys are new and the patterns are not, where the book separates a score on the sample a fit was tuned on from a score on another, which is worse on average (Rethinking ch. 7, p. 213), and a check on fake data is formally over many true values (BDA3 ch. 10, p. 270). Only `sharp_peaks` holds a pattern the run did not. Issue #180 asks for the measurement. | differs |
 | `standard_rule` | `R/recovery-overlap.R:83` | A design is standard with at least 400 detections of each species, a true overlap from 0.4 to 0.8, and at most 2 peaks a species, none above a concentration of 5: where the estimate can work, found by simulation (Rethinking ch. 3, p. 61). The range of overlap and the limits on peaks were written at #13's gate, before the results; the 400 is the smoothing run's, by its rule (`smoothing_rule`), and is the largest number that run held. | aligned |
 | `bootstrap` | `R/pk_fit_overlap.R:403` | The standard error and the interval are from 999 resamples by default: each species' detections drawn again with replacement, apart, from R's generator, the kernel set again on each; the standard error is the standard deviation of their estimates. The bootstrap is among the methods BDA3 says avoid a probability model (BDA3 ch. 4, p. 96). Rethinking has no bootstrap. | differs |
 | `nboot_floor` | `R/pk_fit_overlap.R:109` | A fit refuses fewer resamples than put one in each tail of the interval asked for (40 at a level of 0.95), and with none gives the estimate with no standard error and no interval. That is where an interval can be read at all, not where it is read well: the book asks for enough draws that a quantity is estimated with reasonable accuracy, and by its measure of a share's error (BDA3 ch. 10, p. 267), said of draws from a posterior, the share in a tail is known at the floor to an error as large as the tail. A fit at the floor warns of nothing; the default of 999 is what the page would call enough. | differs |
@@ -233,14 +234,14 @@ offered (`pooled_pattern`).
   from that run's unrounded values, where the file's rounded cells give 0.58. The check does not hold
   a number of fewer than three decimals, or one from that file: it is not in the check's pool, since
   with the whole file about half of the three-decimal values between 0 and 1 would pass.
-- No passage that treats a time as circular was found in either book. Both whole texts were searched
-  by word for a von Mises distribution, circular or directional data, a time of day, a wrapped
-  distribution, an activity pattern, a periodic pattern and a day of the year. The searches found
-  BDA3's births by date, counts with a weekly pattern (BDA3 ch. 21, p. 505) and a yearly one
-  (BDA3 ch. 21, p. 506), and Rethinking's record of the day of the year of first blossom, a number
-  from 86 to 124 (Rethinking ch. 4, p. 114). Neither has the words parametric bootstrap, and
-  Rethinking has the word bootstrap once, as a figure of speech. What a search of words does not find
-  it cannot rule out.
+- For times on a circle, both whole texts were searched by word for a von Mises distribution,
+  circular or directional data, a time of day, a wrapped distribution, an activity pattern, a periodic
+  pattern, a day of the year and a time taken modulo its cycle. The searches found BDA3's births by
+  date, a model of counts whose covariance wraps the date round the week (BDA3 ch. 21, p. 505) and
+  round the year (BDA3 ch. 21, p. 506), and Rethinking's record of the day of the year of first
+  blossom, a number from 86 to 124 (Rethinking ch. 4, p. 114). Neither has the words parametric
+  bootstrap, and Rethinking has the word bootstrap once, as a figure of speech. What a search of words
+  does not find it cannot rule out.
 - The verdict on a rule written before its results is this read's, reached with the pages #83 lists
   open, and before the owner's answer to the same question for the pattern's rows.
 - A page cited without a quote is checked to exist, to be in the chapter named where the page's
