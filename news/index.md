@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.11.1
 
 - [`?pk_fit_occupancy`](https://newgraphenvironment.github.io/peek/reference/pk_fit_occupancy.md)
   and
