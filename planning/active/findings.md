@@ -147,3 +147,275 @@ row owns, 2 and 2 for the pages, 1 for the numbers, 1 for the pattern's `aic` tr
     FAIL the code has the setting check: detections_a (`detections_a`) and no row owns it
     FAIL the code has the setting check: detections_b (`detections_b`) and no row owns it
     FAIL the code has the setting check: gof (`gof`) and no row owns it
+
+## Phase 2 (2026-12-31): the passages, each on its page
+
+**How the pages were found.** `cred::crd_pdf_ext_txt()` on each PDF, one table of 1,286 pages
+(609 of Rethinking, 677 of BDA3) kept outside the repository; each page passed through `clean()`
+of `data-raw/pages_read.R`, its lines joined, with line-end hyphens both joined and kept; a
+regular expression over every page. Shown first on two known passages: `frequency properties`
+finds BDA3 p. 96 (and pp. 92, 98, 176, 535), and `pre-plan|overfit the data in ways` finds
+Rethinking p. 555 twice. Each page below was then read in the extracted text of its printed
+page. The printed page is the PDF's page less 16 (Rethinking) and 10 (BDA3), and each chapter
+is from the page's running head.
+
+### What each page says
+
+BDA3:
+
+- ch. 4, p. 89: a likelihood equal over a range of values is flat, and the model underidentified
+  (the pattern's page for `sample_checks`).
+- ch. 4, p. 90: where the true value is on the boundary of the parameter space, "the normal
+  distribution will not necessarily be appropriate, even in the limit".
+- ch. 4, p. 91: the methods of frequentist statistics as a way to evaluate inferences, "embedded
+  in a sequence of repeated samples"; a 95% interval covers 95% of the time in the limit.
+- ch. 4, p. 92: "the large-sample frequency properties of any estimate can be evaluated, without
+  consideration of whether the estimate was derived from a Bayesian analysis"; consistency,
+  asymptotic unbiasedness, efficiency by mean squared error; a confidence region covers at least
+  its level.
+- ch. 4, p. 93: lists nonparametric methods, the jackknife and the bootstrap among the methods
+  the section sets beside Bayesian ones.
+- ch. 4, p. 94: unbiasedness "is reasonable in the limit of large samples" and "otherwise is
+  potentially misleading"; "In sampling theory terms, minimizing bias will often lead to
+  counterproductive increases in variance."
+- ch. 4, p. 95: "coverage alone is not a sufficient basis on which to form reasonable
+  inferences" (the interval that is empty 5% of the time and the whole line otherwise).
+- ch. 4, p. 96: methods "that avoid complete probability models"; "there is often a degree of
+  arbitrariness in the procedures used"; "Without a specified probability model, it is
+  difficult to see how to test the assumptions underlying a particular nonparametric method.";
+  "we find it more satisfactory to construct a joint probability distribution and check it
+  against the data (as in Chapter 6) than to construct an estimator and evaluate its frequency
+  properties"; such methods are "useful to us as tools for data summary and description".
+- ch. 4, p. 100: an exercise asks for 95% intervals by the jackknife or bootstrap, to compare
+  with posterior intervals.
+- ch. 5, p. 115: "we are not forced to choose between complete pooling and none at all".
+- ch. 6, p. 145: a posterior predictive check compares the data with replicated data drawn
+  from the model.
+- ch. 6, p. 150: test quantities made from patterns noticed; the worry of many tests.
+- ch. 6, p. 151: the goal is to quantify discrepancies between data and model, not to ask
+  whether the data come from it.
+- ch. 10, p. 261: numerical integration evaluates the function at a finite number of points,
+  with accuracy from more points; compute with logarithms to avoid overflow.
+- ch. 10, p. 267: the Monte Carlo error of a quantity estimated from simulation draws.
+- ch. 10, p. 270: debugging with fake data: pick a true value, simulate, infer, compare;
+  "Formally, this procedure requires ... that the frequency evaluations be averaged over many
+  values of the 'true'" parameter, and in practice one reasonable value is useful.
+- ch. 14, p. 379: an exercise gets the uncertainty of an estimate "by bootstrapping the data
+  100 times".
+- ch. 22, p. 535: a Bayes density estimate by a finite mixture "has excellent frequency
+  properties with lower mean integrated squared error than typical kernel density estimators";
+  its bandwidths are chosen "without relying on cross-validation".
+- ch. 23, p. 548: the limit of a Dirichlet process posterior "is sometimes known as the
+  Bayesian bootstrap": discrete distributions at the observed points with Dirichlet weights;
+  "Compared with the classical bootstrap, the Bayesian bootstrap leads to smoothing of the
+  weights."
+
+Rethinking:
+
+- ch. 1, p. 11: frequentist uncertainty is "premised on imaginary resampling of data", a
+  device that is "just part of the model, an assumption about what the data would look like
+  under resampling".
+- ch. 3, p. 54: an interval of defined mass, read off the samples' percentiles.
+- ch. 3, p. 56: the percentile interval puts equal mass in each tail and "can be misleading" on
+  a skewed distribution with its maximum at a boundary; "It is not easy to defend the choice of
+  95%".
+- ch. 3, p. 61: simulating from a known model to check that the software recovers the values,
+  and to judge a research design.
+- ch. 4, p. 97: p-hacking is "the practice of adjusting the model and the data to achieve a
+  desired result"; "when the model is adjusted in light of the observed data, then p-values no
+  longer retain their original meaning".
+- ch. 7, p. 201: the bias-variance trade-off, named.
+- ch. 7, pp. 211 to 213: a training sample and a test sample; "it is always true on average
+  that deviance out-of-sample is worse than deviance in-sample".
+- ch. 7, p. 214: how sceptical a prior should be "is really one of tuning".
+- ch. 7, p. 226: minimising a criterion "can help in designing models, especially in tuning
+  parameters".
+- ch. 10, p. 319: "In p-hacking, many justifiable analyses are tried, and the one that attains
+  statistical significance is reported. In sensitivity analysis, many justifiable analyses are
+  tried, and all of them are described."
+- ch. 13, p. 408: complete pooling "means we assume that the population of ponds is invariant".
+- ch. 15, p. 499: "the absence of an observation of a species is a subtle kind of observation".
+- ch. 17, p. 555: "Pre-plan your research together with the statistical analysis."; "Then
+  analyze the data as planned. If you must change the plan, that's fine. But document the
+  changes and justify them."
+
+### Word families searched over both books whole, each hit read
+
+| family | Rethinking | BDA3 | what the hits are |
+|---|---|---|---|
+| `von mises\|circular\|time of day\|wrapped` | pp. 264, 435, 441 | pp. 256, 397 | a ring of islands; morning or afternoon as an indicator; circular reasoning; hour as a factor. No circular data |
+| `bootstrap` | p. 478, an idiom | pp. 93, 96, 100, 379, 548, and the references | above |
+| `parametric bootstrap` | none | none | |
+| `jackknife` | none | pp. 93, 96, 100, 176 | |
+| `bandwidth` | none | pp. 535, 562, 564, 569, 570 | bandwidths of mixture components |
+| `kernel` | pp. 482 to 485 | 33 pages, from p. 230 | covariance kernels of a Gaussian process; kernels of mixtures and of samplers |
+| `nonparametric` | none | 55 pages | ch. 4 as above; chs. 21 to 23 are models |
+| `pre-?regist\|pre-?plan\|forking\|garden` | 20 pages; p. 555 for a plan | none | the garden of forking data is ch. 2's counting of paths |
+| `p-hack` | pp. 97, 319, and the references | none | above |
+| `detection probab\|imperfect detection\|detectab` | p. 513, "detectable increase" | none | no detection that varies |
+
+### Which of the pattern's 56 rows hold here
+
+- **Made again in overlap's own code (11):** `interval_level`, `sample_checks`, `aic` (set to
+  `NA`), `sim_truth`, `estimand_parameter`, `standard_rule`, `recovery_live`,
+  `recovery_false_alarm`, `hard_case_measured`, `missing_visit` (a missing time refused),
+  `visits_independent` (stated in the article, not in the fit's help).
+- **Made in shared code, and holding of an overlap fit as the pattern reads them (12):**
+  `diag_pass_fail`, `diag_with_every_fit`, `bar`, `bar_mean_error`, `bar_coverage`,
+  `bar_mc_error`, `bar_errors_left_out`, `bar_among_the_rest`, `bar_refuses`,
+  `recovery_logged`, `boundary_reads_headline` and `interval_follows_parameter` (the two that
+  say what a fit with no design gets).
+- **Made in shared code, with nothing to read on an overlap fit (5):** `optimiser_code`,
+  `hessian_limit`, `se_finite` (their rows are there and not run), `boundary_limit` (no row),
+  `bar_count` (no count).
+- **Nothing to hold, since there is no likelihood, search or design (28):**
+  `interval_wald_logit`, `se_delta`, `interval_coefficient`, `interval_missing`,
+  `estimate_at_mean`, `likelihood_no_prior`, `two_starts`, `start_from_data`, `search_form`,
+  the seven goodness-of-fit rows (`gof_statistic`, `gof_simulate_plugin`, `gof_keeps_missing`,
+  `gof_refit`, `gof_p_value`, `gof_alpha`, `gof_chat`), `recovery_gof_off`, `covariate_place`,
+  `design_from_kept_data`, `offset_refused`, `missing_covariate`, `state_summed_out`,
+  `no_site_state`, `no_false_positive`, `closure_case`, `heterogeneity_case`,
+  `falling_p_case`, `no_pooling`.
+- **Whether any should.** Three, each an issue's question and no change here: nothing reads a
+  detection that is likelier at some hours than others (`state_summed_out`'s question); no hard
+  design breaks what the estimate takes as given (`closure_case`, `heterogeneity_case`); and
+  every detection of a species is pooled into one pattern, the other end from `no_pooling`.
+
+### The claims about the code, run (a script outside the repository, on the loaded source)
+
+    == sizes: estimator, detections rows
+    2 2 delta1 | a: FALSE b: FALSE | est 0.1275 | checks: optimiser,hessian,standard_errors,detections_a,detections_b,gof
+    49 49 delta1 | a: FALSE b: FALSE | est 0.6694 | checks: optimiser,hessian,standard_errors,detections_a,detections_b,gof
+    50 50 delta4 | a: TRUE b: TRUE | est 0.5881 | checks: optimiser,hessian,standard_errors,detections_a,detections_b,gof
+    400 400 delta4 | a: TRUE b: TRUE | est 0.5411 | checks: optimiser,hessian,standard_errors,detections_a,detections_b,gof
+    49 400 delta1 | a: FALSE b: TRUE | est 0.6883 | checks: optimiser,hessian,standard_errors,detections_a,detections_b,gof
+    50 400 delta4 | a: TRUE b: TRUE | est 0.5164 | checks: optimiser,hessian,standard_errors,detections_a,detections_b,gof
+    400 49 delta1 | a: TRUE b: FALSE | est 0.4916 | checks: optimiser,hessian,standard_errors,detections_a,detections_b,gof
+    == a fit's parts
+    loglik NA aic NA vcov null TRUE coef rows 0 states 0 designs 0
+                check value limit pass
+    1       optimiser    NA 0e+00   NA
+    2         hessian    NA 1e-06   NA
+    3 standard_errors    NA 0e+00   NA
+    4    detections_a    60 5e+01 TRUE
+    5    detections_b    60 5e+01 TRUE
+    6             gof    NA 5e-02   NA
+                                                                                                   note
+    1                   not run: the estimate is computed from the data, with no likelihood to maximise
+    2                   not run: the estimate is computed from the data, with no likelihood to maximise
+    3                   not run: the estimate is computed from the data, with no likelihood to maximise
+    4
+    5
+    6 not run: the estimate has no model of the detections behind it, so there is no survey to simulate
+    == nboot and level
+    level 0.9 nboot 0 -> ok se NA lower NA upper NA
+    level 0.9 nboot 19 -> ERROR: `nboot` must be 0, or at least 20 for an interval at the level 0.9, not 19.
+    level 0.9 nboot 20 -> ok se 0.0804 lower 0.3934 upper 0.6404
+    level 0.9 nboot 39 -> ok se 0.0766 lower 0.4202 upper 0.6365
+    level 0.9 nboot 40 -> ok se 0.0761 lower 0.4194 upper 0.6343
+    level 0.9 nboot 199 -> ok se 0.0731 lower 0.432 upper 0.6674
+    level 0.9 nboot 200 -> ok se 0.0729 lower 0.4321 upper 0.6672
+    level 0.95 nboot 0 -> ok se NA lower NA upper NA
+    level 0.95 nboot 19 -> ERROR: `nboot` must be 0, or at least 40 for an interval at the level 0.95, not 19.
+    level 0.95 nboot 20 -> ERROR: `nboot` must be 0, or at least 40 for an interval at the level 0.95, not 20.
+    level 0.95 nboot 39 -> ERROR: `nboot` must be 0, or at least 40 for an interval at the level 0.95, not 39.
+    level 0.95 nboot 40 -> ok se 0.0761 lower 0.4076 upper 0.6526
+    level 0.95 nboot 199 -> ok se 0.0731 lower 0.4174 upper 0.6827
+    level 0.95 nboot 200 -> ok se 0.0729 lower 0.4176 upper 0.6826
+    level 0.99 nboot 0 -> ok se NA lower NA upper NA
+    level 0.99 nboot 19 -> ERROR: `nboot` must be 0, or at least 200 for an interval at the level 0.99, not 19.
+    level 0.99 nboot 20 -> ERROR: `nboot` must be 0, or at least 200 for an interval at the level 0.99, not 20.
+    level 0.99 nboot 39 -> ERROR: `nboot` must be 0, or at least 200 for an interval at the level 0.99, not 39.
+    level 0.99 nboot 40 -> ERROR: `nboot` must be 0, or at least 200 for an interval at the level 0.99, not 40.
+    level 0.99 nboot 199 -> ERROR: `nboot` must be 0, or at least 200 for an interval at the level 0.99, not 199.
+    level 0.99 nboot 200 -> ok se 0.0729 lower 0.3525 upper 0.7087
+    == se and interval from the resamples
+    se == sd(resamples): TRUE | moved: TRUE | mean(resamples) - estimate: -0.0059 | share of resamples below the estimate: 0.576
+    truth 0.5155 estimate 0.5411 interval 0.4834 0.5976
+    same seed, same interval: TRUE
+    another seed for the bootstrap, same data: estimate equal TRUE | lower 0.4834 upper 0.5992
+    == the same pattern twice, and the same data twice
+    pattern twice: truth 1 estimate 0.917 interval 0.8775 0.9538 | any check failed: FALSE
+    data twice: estimate 0.99999999999998967 interval 0.9591 1 se 0.0181
+    data twice, n 10 delta1 0.99999999999999933
+    data twice, n 49 delta1 0.99999999999999944
+    == inputs
+    2*pi kept as: 0 1 2 0
+    `a` has a detection time that is missing or not finite.
+    `a` must hold at least two detection times.
+    `a` has a time outside 0 to 2 * pi. Times of day are in radians: an hour of the day is 2 * pi * hour / 24, and a share of the day is 2 * pi times the share.
+    all below 1: Every time in `a` is below 1. Times of day are in radians, where a whole day is 2 * pi: if these are shares of a day, multiply them by 2 * pi.
+    == gof and predict
+      check pass               note
+    1   gof   NA not run (nsim = 0)
+      check pass
+    1   gof   NA
+                                                                                                   note
+    1 not run: the estimate has no model of the detections behind it, so there is no survey to simulate
+    A fit of model overlap has no parameter with a design, so there is nothing to predict: its estimates are in `fit$estimates`.
+    [1] check     parameter value     limit     pass      note
+    <0 rows> (or 0-length row.names)
+                check pass
+    1       optimiser   NA
+    2         hessian   NA
+    3 standard_errors   NA
+                                                                                 note
+    1 not run: the estimate is computed from the data, with no likelihood to maximise
+    2 not run: the estimate is computed from the data, with no likelihood to maximise
+    3 not run: the estimate is computed from the data, with no likelihood to maximise
+    == simulator
+    one detection allowed: 1
+    `a` must hold at least two detection times.
+    three peaks allowed; truth 0.3542
+    kappa 100 -> ok
+    kappa 1000 -> ok
+    kappa 10000 -> ok
+    kappa 1e+05 -> ok
+    kappa 1e+06 -> A peak is too sharp for the true overlap to be computed: lower its `kappa`.
+    kappa 0 ok, range 1.27 5.71
+    == memory refusal
+    fitted, est 1
+
+A further run of 60,000 detections of each species within 1e-4 of one time gave the refusal for
+memory ("The detections are too many and too tightly bunched ..."); 30,000 fitted.
+
+What the runs settle: the estimator is the small-sample one below 50 detections of the scarcer
+species and the other from 50, and each species' count has its own row; the floor on `nboot` is
+20, 40 and 200 at levels 0.9, 0.95 and 0.99; `se` is the resamples' standard deviation and the
+interval the moved one; the same seed gives the same interval, and another seed the same
+estimate with other ends; the same pattern twice gave 0.917 on that survey with no check failed;
+the same data twice gave 1 less 1e-14 at 400 detections, not exactly 1; a time of 2π is kept as
+0; `pk_diag_gof(fit, nsim = 0)` says so in place of the model's reason; the simulator takes one
+detection and three peaks and refuses a concentration of 1e6.
+
+### When each rule and its run were committed (`git log --reverse -S`, commit times)
+
+- `recovery_smoothing_choose()` and `data-raw/overlap_smoothing.R`: `061330fe`,
+  2026-11-22T10:35:51-07:00. `research/recovery_smoothing.csv` and its bundle: `f6ccbd15`,
+  10:49:01. `delta4 = 1.5` and `detections = 400`: `a40b262f`, 11:05:58. The rule's body at
+  `061330fe` differs from today's in one line: today's also returns `scores`, what it chose
+  among.
+- The interval: the rule is in words in #13's plan (decision 10, at its gate), before any was
+  measured. It was applied three times: in a prototype at the paper's c, which kept the
+  percentile interval; on the standard designs at c = 1.5 on the live tests' seed, which kept
+  the moved one (`a40b262f`, where the fit's code takes it); and in the logged run on a seed
+  of its own. `recovery_interval_choose()` and `overlap_interval <- "moved"` are both first in
+  `391d72a5`, 11:21:46, and `research/recovery_interval.csv` in `b0acc341`, 11:39:55. So the
+  coded rule and the logged run came after the code already held "moved": the logged run could
+  have overturned it and did not.
+
+### The spread the smoothing rule did not read (`research/recovery_smoothing.csv`, pairs in range)
+
+The standard deviation of a pair's estimates is its Monte Carlo error times the square root of
+1,000. Mean over the 25 pairs in range, at 400 detections: 0.0277 at c = 1, 0.0278 at 1.25,
+0.0279 at 1.5, 0.0280 at 2. Root mean squared error, mean over pairs: 0.0301, 0.0291, 0.0288,
+0.0288; the largest of any pair: 0.0356, 0.0329, 0.0319, 0.0331. So the sharper kernel moved the
+spread by 0.0003 of overlap, and c = 1.5 has the lowest worst-pair error by this measure too.
+
+### The designs against the patterns the smoothing was chosen on
+
+`recovery_designs_overlap()` takes its patterns from `recovery_smoothing_overlap$patterns`. The
+four standard designs are four of the smoothing run's 45 pairs: `night_2` with `dusk_even`,
+`night_2` with `late`, `night_2` with `dusk_uneven` (the pair furthest from its truth at c = 1
+and 1.25) and `dusk_even` with `dusk_wide` (the furthest at c = 1.5 and 2). Of the hard designs
+only `sharp_peaks` has a pattern the run did not hold. The seeds differ.

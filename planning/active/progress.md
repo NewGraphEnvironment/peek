@@ -109,3 +109,14 @@ built on 2026-12-31 by the plan session: PLAN-GATE pass 56-read-activity-overlap
 - `overlap` added to `models`, last, with an empty entry; a stub research file
 - The check on the stub: 24 failures, the 24 predicted, 18 settings asked
 - The three earlier models still pass, one at a time
+
+## Phase 2: the passages, each on its page (2026-12-31)
+
+- Both books' text by page, searched by word family; 19 pages of BDA3 and 16 of Rethinking read
+  and logged with what each says
+- Each of the pattern's 56 rows given its state for overlap
+- The claims about the code run on the code (Phase 3's second box, made here); the commit order
+  of each rule and its run; the spread the smoothing rule did not read
+- Found: the standard designs are pairs the smoothing was chosen on; the interval's coded rule
+  and logged run came after the code held the moved interval; nothing says detection is taken
+  as even through the day

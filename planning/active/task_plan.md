@@ -173,18 +173,18 @@ where the search starts, not verdicts. The pattern file's pages for a row of the
 read again here, not assumed. The review changed this part: the first box, the last two
 questions, and the sources named under the second and third.
 
-- [ ] **Which of the pattern's rows hold here.** Each of the pattern's 56 rows gets one of
+- [x] **Which of the pattern's rows hold here.** Each of the pattern's 56 rows gets one of
   three states: made again in overlap's own code; made in shared code and read in the pattern;
   nothing to hold here, and whether it should. The list goes in `findings.md` and its summary
   in the file: this is the issue's first ask
-- [ ] **An estimate with no model.** No likelihood, so no log-likelihood, AIC, starts, Hessian
+- [x] **An estimate with no model.** No likelihood, so no log-likelihood, AIC, starts, Hessian
   or goodness-of-fit simulation; peek's own code, held to two packages by tests; what stands in
   is behaviour over simulated surveys. BDA3 ch. 4 (p. 96 and the pages round it, on other
   statistical methods read as Bayesian), ch. 6 on what a check needs, ch. 21 to 23 on models
   without a parametric form; Rethinking ch. 1 and 2. Word family: nonparametric, kernel,
   bandwidth, smooth, density estimat, bootstrap, resampl, "frequency properties", unbiased,
   estimator
-- [ ] **A constant tuned to the bar.** c = 1.5 where the paper has 1, chosen among four values
+- [x] **A constant tuned to the bar.** c = 1.5 where the paper has 1, chosen among four values
   on simulated bias alone, the spread unread, by a rule written before the run and narrowly
   over 1.25; 1.25 for the small-sample estimator is the paper's, and only `few` measures it;
   the floor, 400, is the largest size run. What came before the rule (`research/recovery.md`:
@@ -192,39 +192,39 @@ questions, and the sources named under the second and third.
   `research/lessons_results.md`, "Prototypes, rules and verdicts chosen on results". Rethinking
   ch. 7, pp. 97, 319 and 555; BDA3 p. 92, p. 150 and ch. 7. Word family: tuning, "after
   seeing", pre-plan, preregist, forking, overfit, calibrat
-- [ ] **An interval chosen among three by coverage.** Percentile, basic and moved; the moved
+- [x] **An interval chosen among three by coverage.** Percentile, basic and moved; the moved
   one kept, its lowest coverage 0.908, with the rule's first use, in the prototype, keeping the
   percentile interval; `se` the resamples' standard deviation; a resample of each species
   apart, unsmoothed, from R's generator; 999 resamples by default, 200 in the designs, a floor
   on `nboot` from the level. The pattern's pages for `interval_level`, `bar_coverage` and
   `bar_mc_error`; Rethinking ch. 3 on a percentile interval; what either book says of a
   bootstrap interval or of a correction for bias
-- [ ] **A truth at the edge.** The same pattern twice estimated at 0.933, 7 of 2,000 intervals
+- [x] **A truth at the edge.** The same pattern twice estimated at 0.933, 7 of 2,000 intervals
   holding 1, no check on the estimate able to fire; the estimate and each interval end held
   inside 0 and 1. BDA3 p. 90 and the pattern's pages for `boundary_limit`
-- [ ] **The detections floor, the rule and the designs.** 400 detections from the smoothing
+- [x] **The detections floor, the rule and the designs.** 400 detections from the smoothing
   run; the range of overlap and the limits on peaks written at #13's gate; four standard and
   five hard designs, none of which breaks an assumption, where the pattern has `closure_case`
   and `heterogeneity_case`; 100 and 200 detections 4.3 and 2.4 points low with every check
   passing, so whether a check should see them. The pattern's pages for `standard_rule`,
   `hard_case_measured` and `recovery_false_alarm`; Rethinking ch. 3, BDA3 ch. 4 and ch. 10
-- [ ] **Two estimators and a count of 50.** The paper's estimator 1 below 50 detections of the
+- [x] **Two estimators and a count of 50.** The paper's estimator 1 below 50 detections of the
   scarcer species and estimator 4 from 50, the count a package's help page gives and the paper
   does not; the same count as the sample check's limit. The pattern's pages for
   `sample_checks`; `research/references.csv`'s rows for the paper, for any sentence on what it
   says
-- [ ] **What the estimate assumes, and what the data may hold.** Each detection its own event,
+- [x] **What the estimate assumes, and what the data may hold.** Each detection its own event,
   one pattern over the places and dates pooled, and times read against the sun: the article
   states the three and `?pk_history_times` the first, and the fit's help none. Times in
   radians, a missing time refused, a warning where every time is below 1, a fit refused for
   memory. BDA3 ch. 8 on how data were collected, the pattern's pages for `visits_independent`,
   `missing_visit` and `no_pooling`
-- [ ] **The simulator and the truth it is held to.** Any number of von Mises peaks where the
+- [x] **The simulator and the truth it is held to.** Any number of von Mises peaks where the
   rule allows two, one detection allowed where the fit needs two, a peak too sharp refused,
   Best and Fisher's sampler with uniform draws below a concentration of 1e-6; the true overlap
   by the trapezoidal rule on 65,536 times, the target the overlap of the patterns and not of
   the detections drawn. The pattern's pages for `sim_truth` and `estimand_parameter`
-- [ ] **The arithmetic.** A density as a trigonometric series with terms under 1e-12 left out,
+- [x] **The arithmetic.** A density as a trigonometric series with terms under 1e-12 left out,
   512 times of day, the largest concentration read (500) and given (1e5), Newton's method with
   `uniroot()` behind it. BDA3 ch. 10 and ch. 13 where they bear, and the verdict `no bearing`
   or `outside the books` where they do not, each "the books do not" by its word family
@@ -239,7 +239,7 @@ check.
 - [ ] If move 25's or move 26's pull request has merged: `git merge origin/main`, run the check
   one model at a time, read move 25's verdict on the pattern's rows for a rule fixed before
   its results (decision 6), and grep for the heading of `research/recovery.md` this read cites
-- [ ] Run each claim about the code on the code before it is written, in a row or in an issue:
+- [x] Run each claim about the code on the code before it is written, in a row or in an issue:
   a fit at 2, 49, 50 and 400 detections, and unequal sizes either side of 50; `nboot` of 0,
   below its floor, at it, and 999; two levels; the same pattern twice and the same data twice;
   a time of exactly 2π; `pk_diag_gof(fit, nsim = 0)` and `predict(fit)`. Record each run in
