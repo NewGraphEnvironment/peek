@@ -97,9 +97,9 @@ review changed.
 3. **#83: which verdict does `bar_refuses` carry?** Rethinking p. 555 asks that an analysis be designed before the data are seen and run as planned, and allows a change to the plan that is documented and justified; the page is about a study, and no page found sets a rule for a simulation that refuses to write a result. #83 recommends no verdict, and the recommendation below is the planning session's.
    - (a) Recommended: `aligned`. The published read then says a bar fixed before the results and
      never loosened to pass is what p. 555 asks of a study, and that the book allows a
-     documented change where the logged run refuses one. It is how the same file's notes on the
-     literature already read this row. No code changes, no issue is filed, and a later read can
-     change the verdict back.
+     documented change where the logged run refuses one. `research/references.md` already reads
+     this row as aligned with a paper on simulation studies. No code changes, no issue is filed,
+     and a later read can change the verdict back.
    - (b) `outside the books`, as now, with the pages named. The published read then says neither
      book sets such a rule. Nothing else changes, and a later read can change it.
    - (c) `differs`. The published read then says the book allows a documented change to the
