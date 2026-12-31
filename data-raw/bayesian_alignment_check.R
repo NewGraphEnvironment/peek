@@ -439,7 +439,7 @@ reviews$removal <- local({
 reviews$overlap <- local({
   file <- "research/bayesian_alignment_overlap.md"
   n_quotes <- 6L   # the quotes its file checks; change it with the file
-  n_pages <- 57L   # the page citations its file makes; change it with the file
+  n_pages <- 58L   # the page citations its file makes; change it with the file
   # the run that chose the interval, logged in a file with no `model` column and read whole into this pool
   csvs_own <- "recovery_interval.csv"
   # numbers to three or more decimals that are in no recovery CSV of overlap's and not in `csvs_own`: none. The

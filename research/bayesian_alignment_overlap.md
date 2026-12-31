@@ -71,11 +71,11 @@ in Chapter 6) than to construct an estimator and evaluate its frequency properti
 description, and it says elsewhere that the large-sample frequency properties of any estimate can be
 evaluated, without asking where the estimate came from (BDA3 ch. 4, p. 92). The bar is an evaluation
 of that kind, made at the sizes a survey has and not in the limit; of its first half the book says
-unbiasedness is reasonable in the limit of large samples and potentially misleading otherwise (BDA3
-ch. 4, p. 94). It is the same bar a model with a likelihood meets, so the estimate is not judged by
-a weaker test than the others. It is judged by one fewer. The book's own check compares the data
-with data replicated from the fitted model (BDA3 ch. 6, p. 145), and here there is nothing to
-replicate from, which is the cost the book names: "Without a specified probability model, it is
+unbiasedness is reasonable in the limit of large samples and potentially misleading otherwise
+(BDA3 ch. 4, p. 94). It is the same bar a model with a likelihood meets, so the estimate is not
+judged by a weaker test than the others. It is judged by one fewer. The book's own check compares
+the data with data replicated from the fitted model (BDA3 ch. 6, p. 145), and here there is nothing
+to replicate from, which is the cost the book names: "Without a specified probability model, it is
 difficult to see how to test the assumptions underlying a particular nonparametric method."
 (gelman_etal2013Bayesiandata, p. 96). A fit comes back with its goodness-of-fit row not run and
 saying why, and with three convergence rows not run, since nothing was searched for.
@@ -104,10 +104,10 @@ was 2.77 points of overlap at the paper's value and 2.79 at the one chosen, so t
 to nothing. And the designs that then test the estimate are four of the 45 pairs of patterns the
 constant was chosen on, among them the pair furthest from its truth at the chosen value and the pair
 furthest at the next value down. The surveys are new; the patterns are not. Rethinking measures a
-fit on a sample other than the one it was tuned on because the first score flatters (Rethinking ch.
-7, p. 213), and BDA3's check on fake data is formally over many true values (BDA3 ch. 10, p. 270).
-One hard design holds a pattern the tuning did not, and it meets the bar's numbers; that is one
-pattern.
+fit on a sample other than the one it was tuned on because the first score flatters
+(Rethinking ch. 7, p. 213), and BDA3's check on fake data is formally over many true values
+(BDA3 ch. 10, p. 270). One hard design holds a pattern the tuning did not, and it meets the bar's
+numbers; that is one pattern.
 
 ### Is the interval a fair summary? (Rethinking ch. 3; BDA3 ch. 4, 10)
 
@@ -134,9 +134,10 @@ would call enough.
 Where two species have one pattern the true overlap is 1, the estimate averages 0.933, and 0.0035 of
 intervals hold the truth, each because its upper end, moved past 1, was held there. An estimate that
 cannot pass 1 can only fall short of it. The book's nearest case is a model's posterior: with the
-true value on a boundary its normal approximation need not hold even in the limit (BDA3 ch. 4, p.
-90). No check fires, because the truth is at the edge and the estimate is not. That is measured,
-asserted in a test and said in the article, which is all the pattern asks of a hard case.
+true value on a boundary its normal approximation need not hold even in the limit
+(BDA3 ch. 4, p. 90). No check fires, because the truth is at the edge and the estimate is not. That
+is measured, asserted in a test and said in the article, which is all the pattern asks of a hard
+case.
 
 Below the floor it is less settled. The standard range starts at 400 detections of each species, and
 the only checks that can fail pass from 50. Between them, near the top of the range, the estimate
@@ -235,10 +236,11 @@ offered (`pooled_pattern`).
 - No passage that treats a time as circular was found in either book. Both whole texts were searched
   by word for a von Mises distribution, circular or directional data, a time of day, a wrapped
   distribution, an activity pattern, a periodic pattern and a day of the year. The searches found
-  BDA3's births by date, counts with a weekly and a yearly pattern (BDA3 ch. 21, p. 505), and
-  Rethinking's day of the year of first blossom, treated as a number on a line (Rethinking ch. 4, p.
-  114). Neither has the words parametric bootstrap, and Rethinking has the word bootstrap once, as a
-  figure of speech. What a search of words does not find it cannot rule out.
+  BDA3's births by date, counts with a weekly pattern (BDA3 ch. 21, p. 505) and a yearly one
+  (BDA3 ch. 21, p. 506), and Rethinking's record of the day of the year of first blossom, a number
+  from 86 to 124 (Rethinking ch. 4, p. 114). Neither has the words parametric bootstrap, and
+  Rethinking has the word bootstrap once, as a figure of speech. What a search of words does not find
+  it cannot rule out.
 - The verdict on a rule written before its results is this read's, reached with the pages #83 lists
   open, and before the owner's answer to the same question for the pattern's rows.
 - A page cited without a quote is checked to exist, to be in the chapter named where the page's
