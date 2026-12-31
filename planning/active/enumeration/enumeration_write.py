@@ -35,9 +35,9 @@ def hold(ok, what):
 
 
 # ---- which round read a unit as it stands
-ROUND1, ROUND2, ROUND3 = "b4050e3", "22b0168", "8aa9257"
+ROUND1, ROUND2, ROUND3, ROUND4 = "b4050e3", "22b0168", "8aa9257", "fed9570"
 at = {(c, f): " ".join(re.sub(r"^\s*- ", "", ln).strip() for ln in git("show", f"{c}:{f}").split("\n"))
-      for c in (ROUND1, ROUND2, ROUND3) for f in sorted({u[1] for u in units})}
+      for c in (ROUND1, ROUND2, ROUND3, ROUND4) for f in sorted({u[1] for u in units})}
 at = {k: re.sub(r"\s+", " ", v) for k, v in at.items()}
 
 
@@ -48,14 +48,17 @@ def stage(f, kind, text):
         return 1
     if probe in at[(ROUND2, f)]:
         return 2
-    return 3 if probe in at[(ROUND3, f)] else 4
+    if probe in at[(ROUND3, f)]:
+        return 3
+    return 4 if probe in at[(ROUND4, f)] else 5
 
 
 STAGE = {
     1: f"as it stood at `{ROUND1}`, where round 1's two readers read it",
     2: f"written in round 1's fixes and read as it stands by round 2's reader at `{ROUND2}`",
     3: f"written in round 2's fixes or while this list was first made, and read as it stands by round 3's reader at `{ROUND3}`",
-    4: "written in round 3's fixes; no reader had read it when this list was written",
+    4: f"written in round 3's fixes and read as it stands by round 4's reader at `{ROUND4}`",
+    5: "written in round 4's fixes; no reader has read it as it stands, and its entry says what it rests on",
 }
 
 # ---- what can be counted
@@ -185,8 +188,9 @@ at400 = [r for r in sm if r["in"] and r["size"] == "400"]
 pairs = {(r["a"], r["b"]) for r in sm}
 in_range = {(r["a"], r["b"]) for r in at400}
 hold(len(pairs) == 45 and len(in_range) == 25, "the smoothing run's pairs")
-said("45 pairs", "four of the run's 45 pairs of patterns, each among the 25 with a true overlap in the run's range, on which alone the rule chose; of those 25, two of the four are",
-     "four of the smoothing run's 45 pairs of patterns, each among the 25 with a true overlap in the run's range of 0.4 to 0.8, on which alone the rule chose; of those 25, at 400 detections, two of the four are")
+# each phrase carries the size the pairs are furthest at, and the row's the two values: computed below at 400
+said("45 pairs", "four of the run's 45 pairs of patterns, each among the 25 with a true overlap in the run's range, on which alone the rule chose; of those 25, at 400 detections, two of the four are the pair furthest from its truth at the chosen value and the pair furthest at the next value down.",
+     "four of the smoothing run's 45 pairs of patterns, each among the 25 with a true overlap in the run's range of 0.4 to 0.8, on which alone the rule chose; of those 25, at 400 detections, two of the four are the pair furthest from its truth at 1.25 and the pair furthest at 1.5.")
 smoothing = code_of = open("R/recovery-overlap.R", encoding="utf-8").read()
 facts = smoothing[smoothing.index("recovery_smoothing_overlap <- list("):smoothing.index("# The rule, read on the run's table of the worst pair")]
 reps = int(re.search(r"^  reps = (\d+)L,$", facts, re.M).group(1))
@@ -202,8 +206,9 @@ for c in ("1", "1.25", "1.5", "2"):
     worst[c] = max(these, key=lambda r: abs(float(r["bias"])))
 hold(f"{100 * spread['1']:.2f}" == "2.77" and f"{100 * spread['1.5']:.2f}" == "2.79", "the spread at the paper's constant and at the one chosen")
 for t in ("2.77", "2.79"):
-    said(t, "the spread was 2.77 points of overlap at the paper's value and 2.79 at the one chosen", "the spread itself was 2.77 points of overlap at the paper's value and 2.79 at the one chosen")
-said("0.02 of a point", "grew by 0.02 of a point with the sharper kernel")
+    said(t, "the spread at 400 detections was 2.77 points of overlap at the paper's value and 2.79 at the one chosen", "the spread itself was 2.77 points of overlap at the paper's value and 2.79 at the one chosen, at 400 detections")
+said("0.02 of a point", "grew by 0.02 of a point at 400 detections")
+said("the square root of its 1,000 surveys", "(at 400 detections, a pair's Monte Carlo error times the square root of its 1,000 surveys)")
 hold(f"{100 * (spread['1.5'] - spread['1']):.2f}" == "0.02", "the growth of the spread")
 # the rule's tie line: the best value's worst pair plus two of the larger of the two Monte Carlo errors
 larger = max(float(worst["1.25"]["mcse"]), float(worst["1.5"]["mcse"]))
@@ -245,7 +250,7 @@ ANCHOR = "its anchor lines, each one whole line of its file once (the check)"
 E = [
  # ---- the overlap file: header and In brief
  ("# Activity overlap against the two books", "the title"),
- ("**Verified:** 2026-12-31", "the date of the read; each issue named opened (#13, #18, #83, #179 to #182); `cred::crd_pdf_ext_txt()` run on both PDFs in Phase 2; the check passes on this file and holds each quote, page, row and number of three or more decimals"),
+ ("**Verified:** 2026-12-31", "the date of the read; each issue named opened (#13, #18, #83, #179 to #183; #183 added to the line at round 4); `cred::crd_pdf_ext_txt()` run on both PDFs in Phase 2; the check passes on this file and holds each quote, page, row and number of three or more decimals"),
  ("The two books are McElreath", "the two PDFs the check opens"),
  ("Pages are the printed ones, and each quote carries its citekey", f"the {len(quotes)} quotes, each in the check's form and found on its page by it"),
  ("A principle the pattern file quotes is cited here by its page", f"counted here: none of this file's {len(quotes)} quotations is among the pattern file's {len(theirs)}"),
@@ -261,7 +266,6 @@ E = [
  ("The case no check can see", "`recovery.csv`, `identical`; `tests/testthat/test-recovery-overlap-hard.R` asserts it; no fit of it flagged (" + NUM + ")"),
  ("**Where it differs.** By design", "row `estimator_no_model`"),
  ("BDA3 would build one and check it against the data.", "the quote of BDA3 p. 96 below, found on its page by the check"),
- ("From that the rest follows.", "it joins the four sentences after it, each with its own entry"),
  ("Nothing in a fit tests what the estimate takes as given", "rows `gof_none` and `sample_checks`; " + RUN1B + ": no other row can fail; 400 is the rule's, a setting the check holds"),
  ("The smoothing is a constant set on simulated bias", "rows `smoothing_constant` and `tuned_on_patterns`; the four standard designs are pairs of the run's patterns (" + NUM + ")"),
  ("The interval is a bootstrap's, kept on coverage alone.", "rows `bootstrap`, `interval_moved`, `interval_rule`; `recovery_interval_choose()` reads `coverage` and its `mcse` and nothing else"),
@@ -285,7 +289,6 @@ E = [
  ("A fit comes back with its goodness-of-fit row not run", "the check's small fit and round 1's reader's: six checks, `gof` and the three convergence rows not run, each with its reason"),
  # ---- the smoothing
  ("### Was the smoothing tuned to pass?", "a heading; counted here: the chapters it names are the chapters its part cites"),
- ("It was tuned, and the question is how.", "it opens the part"),
  ("The paper's constant missed the bar", "computed here: at c = 1 the worst pair in range plus two Monte Carlo errors is outside 0.02 at 100, 200 and 400 detections; `overlap_smooth` holds 1.5"),
  ("Rethinking's warning is of a model adjusted in light of the observed data", lambda st: prov({("Rethinking", 97)}, st) + "; round 2's reader read the page whole and held the reading"),
  ("This constant was set to reach a result, the bar", "`data-raw/overlap_smoothing.R` simulates every survey it reads (round 1b's reader, its lines); the page's other side read by round 2's reader"),
@@ -323,9 +326,8 @@ E = [
  ("The book's nearest case is a model's posterior", lambda st: prov({("BDA3", 90)}, st) + "; round 2's reader found `edge_truth` sound"),
  ("No check fires, because the truth is at the edge", "no fit of `identical` flagged (" + NUM + "); `pk_diag_boundary()` gives an overlap fit no row (round 1's reader)"),
  ("That is measured, asserted in a test and said in the article", "`recovery.csv`; `tests/testthat/test-recovery-overlap-hard.R`; `vignettes/overlap.Rmd` reads the design's row"),
- ("Below the floor it is less settled.", "it opens the paragraph"),
  ("The standard range starts at 400 detections", "`recovery_rule_overlap` (a setting the check holds to `standard_rule`); the two checks pass from 50 (" + RUN1B + ")"),
- ("Between them, near the top of the range", NUM + ": `hundred` and `two_hundred`, truth 0.794 where the range ends at 0.8, no fit flagged"),
+ ("Between them, near the top of the range", NUM + f": `hundred` and `two_hundred`, truth {float(rec['hundred']['truth']):.3f} where the rule's range ends at 0.8, no fit flagged"),
  ("The pattern's sample checks mark where no estimate exists", lambda st: prov({("BDA3", 89)}, st)),
  ("Whether a row should is #181.", "the issue"),
  # ---- detected and active
@@ -410,7 +412,7 @@ ROW_NOTE = {
  "hard_designs": "the nine designs and `recovery.csv` (" + NUM + "); a closing clause found wrong at round 1 and again at round 2 was cut",
  "detection_even": "the fit's arguments and the article",
  "pooled_pattern": "the code: one pattern a species from every detection",
- "smoothing_rule": "the order of #13's commits; the rule's code; 1,000 surveys and one seed are the two lines of the run's facts this row cites (" + NUM + ", and `set.seed()` is called once in the run's script)",
+ "smoothing_rule": "the order of #13's commits; the rule's code; 1,000 surveys a pair is read here from the line of the run's facts this row cites, and one seed is the line beside it, with `set.seed()` called once in the run's script (round 4's reader)",
  "nboot_floor": "refused at 39 and fitted at 40 (round 1b's reader); a fit at 40 resamples warned of nothing (run by me at round 1 and by round 2's reader); the error at the floor computed here; verdict changed to differs at round 1",
  "interval_rule": "the margins " + NUM + "; the order of #13's commits and its archived plan",
  "edge_truth": "`recovery.csv`, `identical` (" + NUM + "); the held end by the code and by round 1b's reader's run of the design from its seed",
@@ -428,7 +430,7 @@ ROW_NOTE = {
  "sim_truth": "the simulator returns the truth as an attribute (Phase 2's runs)",
  "visits_independent": "#179; the article's three sentences and the help's none (round 1b's reader)",
 }
-out, used, by_stage = [], set(), {1: 0, 2: 0, 3: 0, 4: 0}
+out, used, by_stage = [], set(), {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
 for i, f, kind, text in units:
     st = stage(f, kind, text)
     by_stage[st] += 1
@@ -468,7 +470,7 @@ with open(sys.argv[2], "w", encoding="utf-8") as fh:
     fh.write(f"- From `recovery_smoothing.csv`: 45 pairs, 25 in range; the spread at 400 detections {', '.join(f'{spread[c]:.5f}' for c in spread)} at c of 1, 1.25, 1.5 and 2; the margin from the rounded cells {margin:.3f}.\n")
     fh.write(f"- The error of a tail's share at the floor of resamples: {floor_error:.4f}.\n")
     fh.write(f"- `constants_anchored.R`: {const_line}.\n")
-    fh.write(f"- Units by the round that read them as they stand: {by_stage[1]} at round 1, {by_stage[2]} at round 2, {by_stage[3]} at round 3; {by_stage[4]} written in round 3's fixes.\n\n")
+    fh.write(f"- Units by the round that read them as they stand: {by_stage[1]} at round 1, {by_stage[2]} at round 2, {by_stage[3]} at round 3, {by_stage[4]} at round 4; {by_stage[5]} written in round 4's fixes.\n\n")
     fh.write(open(os.path.join(here, "outside.md"), encoding="utf-8").read().rstrip("\n") + "\n\n")
     fh.write("## The units\n\n| # | file | unit | what it rests on | read as it stands |\n|---|---|---|---|---|\n")
     short = {OV: "overlap", PT: "pattern", "research/README.md": "README", "research/lessons.md": "lessons", "CLAUDE.md": "CLAUDE.md"}

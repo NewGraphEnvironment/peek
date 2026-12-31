@@ -24,7 +24,7 @@ list as it stands is the one after those fixes: the sentence on a time that wrap
 third wording, was contradicted by a page its own bullet cites, and is cut, its passages kept
 in #183; a superlative taken from the 25 pairs the rule chose on was written of the run's 45;
 an issue's title kept a count its list had outgrown; this list's own holds read one copy of a
-number written twice; seven of its entries credited a reader, or typed a number, wrongly; and
+number written twice; entries of it credited a reader, or typed a number, wrongly; and
 three of round 2's anchors sat on rows that said nothing of their lines.
 
 ## The candidate set
@@ -44,7 +44,13 @@ constant of the estimator's three files with the lines it runs over.
 What rests on a reader of the review and not on me is said so, by round. The last column is
 read from git, not typed: the earliest of the commits the rounds read at which the unit stands
 in its file word for word. Round 3's reader read the list at its first commit and recomputed that column for all
-of its units by another route. A unit first standing after that commit was written in round 3's
-fixes, and its entry says what it rests on.
+of its units by another route. Round 4's reader read round 3's fixes: the five units they
+rewrote, the three issue bodies and this list's rebuilt holds (25 changes to the research file
+made one at a time in a clone, 22 of which stopped the script). Its five findings were of the
+same mechanism, one inside round 3's fix: a count of designs true at 400 detections was written
+with no size. Each sentence that gives a number of the smoothing run now names the size it is
+of, and the script's phrase for each holds the size with the number. A unit first standing after
+round 4's commit was written in those fixes; no reader has read it as it stands, which is said
+in the pull request.
 
 {UNITS} units.

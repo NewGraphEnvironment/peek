@@ -723,7 +723,7 @@ hold. Six findings, each reproduced here; three are inside round 2's fixes.
    other. Shown red in a scratch clone on the four changes the reader made (a row's 2.77, a
    copy of "low", 0.59, a row's 45). 0.59 is now computed from the bundle's unrounded values,
    and the run's surveys a pair are read from the code.
-5. **Seven entries of the list** credited a reader with what its file does not say, or typed
+5. **Entries of the list** (thirteen, by round 4's reader's count, under seven heads) credited a reader with what its file does not say, or typed
    a number: corrected, and the credit for a page now says whether round 1b's reader read it
    against the sentence that stands or the one before. The pool share with both files is
    0.516 by the three readers (517 of 1,001) where these notes have 0.517, by another
@@ -737,3 +737,31 @@ things round 2's fixes wrote outside the list's five files; the list now has a s
 
 **After the fixes.** 171 units. 33 rows with the verdicts as before, 58 page citations, 2,996
 prose words. The check passes on overlap; no file it reads but the research file changed.
+
+## Phase 6 (2026-12-31): the branch review, round 4
+
+One reader, on round 3's fixes alone (`review-round4.md`): the five units they rewrote, the
+three issue bodies and the list's rebuilt holds. It ran the check on the four models, the
+planted defects again (125 of 125) and 25 changes to the research file against the list's
+script, 22 of which stopped it. Five findings, none of a wrong number, one inside round 3's fix:
+
+1. The section's sentence on the two designs furthest from their truth named no number of
+   detections and is true at 400 alone (at 100 and 200 one pair is furthest at both values).
+   The row and the issue had the size; the section did not. The same of three sentences on
+   the spread, which stood from rounds 1 and 2. Each now names 400 detections, and the list's
+   phrase for each holds the size with the number.
+2. #183's lead said the file says nothing of a time that wraps, where its limit says what
+   BDA3's model does; its list was short of four pages, now named there as the reader's.
+   #180's title said "only" where its body names the one design that is not.
+3. The research file's header did not name #183. It does.
+4. The list's head counted seven entries where the reader counts thirteen. The count is out.
+5. Two entries called a number computed that was typed or read from code. Corrected.
+
+Three sentences that only opened a paragraph were cut to keep the file under its 3,000 words
+(2,995). 168 units. The check passes on overlap. Round 4's fixes changed the research file,
+the list and three issue bodies, and no reader read them: said in the pull request.
+
+**The review in all:** seven agents (a Plan review and six readers over four rounds), 19, 6, 6
+and 5 findings, 36, each reproduced before its fix. Rounds 2 and 3 each found defects inside
+the round before's fixes, so the loop ends on the enumeration: the 168 units of every line the
+branch adds to the research files, the research README, the lessons file and `CLAUDE.md`.

@@ -18,4 +18,6 @@ each with what it rests on:
   (the superlative is of the 25 pairs in range). #182: p. 571 added to its list at round 2,
   and its title and lead, which still counted four pages, corrected to five at round 3. #183,
   filed at round 3, keeps the passages of the sentence cut there; its sentence on BDA3 p. 508
-  was read by me in a search's output after filing, and holds.
+  was read by me in a search's output after filing, and holds. Round 4's reader held every
+  sentence #183 makes of a page, #182 whole and #180's first bullet; #183's lead and its list
+  (short of four pages, now named there as the reader's) and #180's title were corrected after it.

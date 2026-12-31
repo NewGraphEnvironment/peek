@@ -56,7 +56,7 @@ def units(lines):
             flush()
             if not re.match(r"^\|[\s:|-]+\|?$", s) and not s.startswith("| choice |") and not s.startswith("| File |"):
                 out.append(("row", s))
-        elif s.startswith("#"):
+        elif re.match(r"#+ ", s):        # a heading; a wrapped line that opens with an issue's number is prose
             flush()
             out.append(("heading", s))
         elif re.match(r"^- (Rethinking|BDA3): [0-9, ]+$", s):

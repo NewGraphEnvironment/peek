@@ -141,3 +141,15 @@ built on 2026-12-31 by the plan session: PLAN-GATE pass 56-read-activity-overlap
 
 - `research/README.md` (a row, and three counts from the tables), `CLAUDE.md`, `research/lessons.md`
 - Word counts and `lintr` recorded; nothing new on either check file
+
+## Phase 6: the branch review (2026-12-31)
+
+- Four rounds, six readers, 36 findings, each reproduced and fixed: `review-round1.md`,
+  `review-round1b.md`, `review-round2.md`, `review-round3.md`, `review-round4.md`
+- Ended on the enumeration, `review-enumeration.md` (168 units), made by the scripts in
+  `enumeration/`
+- Issues corrected in their bodies: #180, #182; #183 filed for a cut sentence's passages
+- Next, in order: the planted defects and the full check from the tree as committed, their logs
+  under `data-raw/logs/bayesian_alignment/` named `20261231_i56_*`, committed; the verdict
+  (enumeration, 4 rounds, inside a fix: yes) written by the review's own block at that commit;
+  the public scan once more; the archive; the push; the pull request
