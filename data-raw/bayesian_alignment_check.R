@@ -71,8 +71,9 @@
 # model's by the file that defines it, so one made by a function defined in another file is missed, and another
 # model's export put in a file occupancy lists is asked for a row. Each setting must be owned by a row (`owners`)
 # whose text holds its value. A constant inside a function body is not a setting, and neither is one a model's
-# file sets at its top level (overlap's smoothing, its interval, the count at which it changes estimator): each is
-# held only where a row anchors its line, and a new one asks for no row.
+# file sets at its top level outside its rule (overlap's smoothing, its interval, the count at which it changes
+# estimator): each is held only on the lines a row anchors, so a value on a line of it that no row anchors can
+# change and the check pass, and a new one, or a line added to one, asks for no row.
 # A MODEL BESIDE THE PATTERN. The first model in `models` is the pattern's, and the others are read beside it. A
 # setting made in a file every model shares (the bar, the goodness-of-fit bootstrap's defaults, a check every
 # model's fit comes back with) is said once, in the pattern's file: such a model's entry names its owner
@@ -462,15 +463,15 @@ reviews$overlap <- local({
     two_estimators       = c("R/pk_fit_overlap.R", "estimator <- if (min(n_a, n_b) >= overlap_switch) \"delta4\" else \"delta1\"", "overlap_switch <- 50"),
     kernel_rule          = c("R/pk_fit_overlap.R", "overlap_nu <- function(n, kappa, smooth) {", "a = overlap_nu(length(basis$at$a), max(kappa[first]), smooth),"),
     smoothing_constant   = c("R/pk_fit_overlap.R", "overlap_smooth <- c(delta1 = 1.25, delta4 = 1.5)"),
-    smoothing_rule       = c("R/recovery-overlap.R", "recovery_smoothing_choose <- function(table, bar = recovery_bar[[\"bias\"]]) {", "smooth = c(1, 1.25, 1.5, 2),"),
-    tuned_on_patterns    = c("R/recovery-overlap.R", "pattern <- recovery_smoothing_overlap$patterns", "recovery_smoothing_overlap <- list("),
-    standard_rule        = c("R/recovery-overlap.R", "recovery_rule_overlap <- c(detections = 400, overlap_low = 0.4, overlap_high = 0.8, peaks = 2, kappa = 5)"),
+    smoothing_rule       = c("R/recovery-overlap.R", "recovery_smoothing_choose <- function(table, bar = recovery_bar[[\"bias\"]]) {", "smooth = c(1, 1.25, 1.5, 2),", "reps = 1000L,", "seed = 20261122L"),
+    tuned_on_patterns    = c("R/recovery-overlap.R", "pattern <- recovery_smoothing_overlap$patterns", "recovery_smoothing_overlap <- list(", "patterns = list(", "night_1 = list(mu = overlap_hour(0), kappa = 1, weight = 1),", "night_2 = list(mu = overlap_hour(0), kappa = 2, weight = 1),", "night_4 = list(mu = overlap_hour(0), kappa = 4, weight = 1),", "late = list(mu = overlap_hour(3), kappa = 1.5, weight = 1),", "morning = list(mu = overlap_hour(7), kappa = 3, weight = 1),", "day = list(mu = overlap_hour(12), kappa = 2, weight = 1),", "evening = list(mu = overlap_hour(20), kappa = 2, weight = 1),", "dusk_even = list(mu = overlap_hour(c(5, 19)), kappa = c(3, 3), weight = c(0.5, 0.5)),", "dusk_uneven = list(mu = overlap_hour(c(6, 19)), kappa = c(4, 2), weight = c(0.35, 0.65)),", "dusk_wide = list(mu = overlap_hour(c(4, 20)), kappa = c(2, 2), weight = c(0.3, 0.7))", "range = c(0.4, 0.8),"),
+    standard_rule        = c("R/recovery-overlap.R", "recovery_rule_overlap <- c(detections = 400, overlap_low = 0.4, overlap_high = 0.8, peaks = 2, kappa = 5)", "sizes = c(100, 200, 400),"),
     bootstrap            = c("R/pk_fit_overlap.R", "basis, tabulate(sample.int(n_a, n_a, replace = TRUE), n_a) / n_a,"),
     nboot_floor          = c("R/pk_fit_overlap.R", "needed <- ceiling(2 / (1 - level) - 1e-9)"),
     interval_level       = c("R/pk_fit_overlap.R", "pk_fit_overlap <- function(a, b, level = 0.95, nboot = 999) {"),
     interval_moved       = c("R/pk_fit_overlap.R", "overlap_interval <- \"moved\"", "moved = overlap_inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))"),
-    interval_rule        = c("R/recovery-overlap.R", "recovery_interval_choose <- function(table, bar = recovery_bar[[\"coverage\"]],", "order = c(\"percentile\", \"basic\", \"moved\")) {"),
-    resamples_in_designs = c("R/recovery-overlap.R", "plain <- function(kind, label, n, a, b, resamples = 200) {", "recovery_interval_overlap <- list("),
+    interval_rule        = c("R/recovery-overlap.R", "recovery_interval_choose <- function(table, bar = recovery_bar[[\"coverage\"]],", "order = c(\"percentile\", \"basic\", \"moved\")) {", "reps = 2000L, seed = 20261124L,"),
+    resamples_in_designs = c("R/recovery-overlap.R", "plain <- function(kind, label, n, a, b, resamples = 200) {", "recovery_interval_overlap <- list(", "check = list(design = \"one_two_peaks\", resamples = 999L, reps = 1000L)"),
     estimate_inside      = c("R/pk_fit_overlap.R", "pmin(1, pmax(0, x))"),
     edge_truth           = c("R/recovery-overlap.R", "identical = plain(\"hard\", \"The same pattern twice\", c(400, 400), pattern$night_2, pattern$night_2)"),
     hard_designs         = c("R/recovery-overlap.R", "few = plain(\"hard\", \"Few detections\", c(25, 25), pattern$night_2, pattern$dusk_even),", "sharp_peaks = plain(\"hard\", \"Sharp peaks\", c(400, 400), pattern$night_2, sharp),"),
@@ -481,7 +482,7 @@ reviews$overlap <- local({
     sim_truth            = c("R/pk_sim_overlap.R", "attr(y, \"truth\") <- list(overlap = truth, a = a, b = b)"),
     truth_by_sum         = c("R/pk_sim_overlap.R", "overlap_true <- function(a, b, n_grid = 2^16) {", "max(0, 1 - sum(abs(f - g)) * step / 2)"),
     sim_limits           = c("R/pk_sim_overlap.R", "chk::abort_chk(\"A peak is too sharp for the true overlap to be computed: lower its `kappa`.\")"),
-    arithmetic           = c("R/pk_fit_overlap.R", "max(3L, as.integer(ceiling(sqrt(2 * nu * 27.7))) + 2L)", "overlap_kappa_max <- 500", "overlap_nu_max <- 1e5", "overlap_kappa_table <- local({", "overlap_basis <- function(a, b, terms, n_grid = 512) {"),
+    arithmetic           = c("R/pk_fit_overlap.R", "max(3L, as.integer(ceiling(sqrt(2 * nu * 27.7))) + 2L)", "overlap_kappa_max <- 500", "overlap_nu_max <- 1e5", "overlap_kappa_table <- local({", "kappa <- c(0, exp(seq(log(1e-4), log(overlap_kappa_max), length.out = 600)))", "list(kappa = kappa, a = lapply(1:3, function(k) overlap_a(kappa, k)), top = overlap_a(overlap_kappa_max, 1:3))", "overlap_basis <- function(a, b, terms, n_grid = 512) {"),
     missing_visit        = c("R/pk_fit_overlap.R", "overlap_times <- function(x, x_name) {"),
     visits_independent   = c("vignettes/overlap.Rmd", "- each detection is its own event, so a burst of pictures of one animal has been counted once;"),
     detection_even       = c("R/pk_fit_overlap.R", "#' Estimates the overlap of two species' activity through the day from the times of day each"),

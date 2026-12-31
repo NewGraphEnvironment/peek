@@ -624,3 +624,51 @@ row `recovery_no_gof`; the rows `estimate_inside`, `edge_truth`, `kernel_rule`, 
 the spread, on times on a circle (twice), on Rethinking's warning, on the bootstrap in the two
 books, on the floor of resamples, on a true overlap of 1 and the book's boundary, and the two
 limits on the number pool and on top-level constants.
+
+## Phase 6 (2026-12-31): the branch review, round 2
+
+One reader, in clones of its own, given round 1's fixes as a diff of their own and asked to
+review them first (`review-round2.md`). It ran the check on the four models, the planted
+defects (the counts above, again) and each arm of the rebuilt guard taken out. Six findings,
+all inside round 1's fixes, each reproduced here before its fix. So a quiet round cannot end
+the loop: an enumeration does.
+
+1. **The second anchors round 1 added held a constant's name and not its values.** A constant
+   written over several lines was cited at its first line only, and the reader changed six
+   values on other lines with the check passing. Rebuilt from the set, not widened: a script
+   parses the estimator's three own files, takes every top-level assignment that is not a
+   function with the lines it runs over, and asks that every line holding a value is a line a
+   row cites. 9 constants, 29 such lines; 19 were not cited at round 1's commit (the script
+   red, exit 1), none now (17 anchors more on four rows). The header and the file's limit now
+   say what is held: the lines cited, so a line added to a constant asks for no row, and the
+   rule for a standard design, which is a setting, is named apart.
+2. **"The rule read bias alone."** It reads the worst pair's Monte Carlo error at both of its
+   steps (the code, read again). The three sentences now say it chose on bias and read the
+   spread only as the Monte Carlo error of a mean.
+3. **"What it has elsewhere under the name is another procedure"** was true of BDA3 p. 548 and
+   written of the book: pp. 100 and 379 are exercises with the classical bootstrap (searched
+   again here). The clause was reworded once in round 1 and is short of its source again, so it
+   is cut with its citation, not reworded a third time. Its passages are the subject of #182,
+   whose list gains p. 571.
+4. **`kernel_rule` cited p. 505 for a yearly pattern that is on p. 506.** Both pages are cited,
+   each for its own pattern.
+5. **"Neither book has times of events on a circle"** was wider than its search a second time:
+   a search for a day of the year finds Rethinking pp. 114 to 122, the day of first blossom
+   over a thousand years, treated as a number on a line. The sentence is cut from "In brief"
+   and from the row. The limit now gives the searches made and what they found, and says no
+   passage that treats a time as circular was found. The passages, for the owner: BDA3 pp. 502
+   and 505 to 510 (births by date: a weekly and a yearly pattern with a periodic covariance
+   function); Rethinking pp. 114 to 122 (the day of first blossom); Rethinking pp. 435 and 441
+   and BDA3 p. 397 (a time of day as a factor of two levels or of hours); Rethinking pp. 71 and
+   174 (a circle on a circle, and "directional" of a graph).
+6. **`hard_designs`: "one sharp peak"** of a design with two. The clause was reworded once in
+   round 1, so it is cut.
+
+**After the fixes.** 33 rows with the verdicts as after round 1; 57 page citations (two cut, two
+added) over 10 pages of Rethinking and 15 of BDA3; 2,963 prose words. The check passes on each
+of the four models. The planted defects are expected as before: 131 runs, 125 of 125.
+
+**The mechanism**, as round 2's findings show it: a fix written from the finding's account of
+one case and stated of the whole. One page of a book written as the book; one line of a
+constant as the constant; a design's name as the design; a rule's aim as everything the rule
+reads.
