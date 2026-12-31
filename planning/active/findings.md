@@ -639,7 +639,8 @@ the loop: an enumeration does.
    parses the estimator's three own files, takes every top-level assignment that is not a
    function with the lines it runs over, and asks that every line holding a value is a line a
    row cites. 9 constants, 29 such lines; 19 were not cited at round 1's commit (the script
-   red, exit 1), none now (17 anchors more on four rows). The header and the file's limit now
+   red, exit 1), none now (19 anchors more on six rows; this line first said 17 on four, which
+   round 3's reader counted again). The header and the file's limit now
    say what is held: the lines cited, so a line added to a constant asks for no row, and the
    rule for a standard design, which is a setting, is named apart.
 2. **"The rule read bias alone."** It reads the worst pair's Monte Carlo error at both of its
@@ -694,3 +695,45 @@ Making it found three things, each fixed before the list was written:
 The margin of the smoothing's choice from the CSV's rounded cells is 0.576, by the rule's own
 tie line (the best value's worst pair plus two of the larger of the two Monte Carlo errors); a
 first expression here used the smaller error and gave 0.663.
+
+## Phase 6 (2026-12-31): the branch review, round 3, the enumeration round
+
+One reader, given the list and asked to break it (`review-round3.md`). It ran the check on the
+four models and the planted defects at the list's commit (131 runs, 125 of 125, the same
+counts), made the list again from its three scripts byte for byte, recomputed its last column
+for every unit by another route, and found 11 of the 12 units written after round 2's read to
+hold. Six findings, each reproduced here; three are inside round 2's fixes.
+
+1. **"No passage that treats a time as circular was found in either book"**, the third wording
+   of one sentence, is contradicted by BDA3 p. 506, which its own bullet cites: the yearly
+   pattern takes the date modulo 365.25. By decision 5 the sentence is cut. The limit now
+   gives the searches made (a time taken modulo its cycle among them) and what BDA3's model
+   does, and the passages are #183, filed for it. That issue's sentence on BDA3 p. 508 was
+   written from the reader's account and read here afterwards in a search's output: it holds
+   (a day-of-year effect "using a periodic covariance function").
+2. **"Four of the 45 pairs ... among them the pair furthest from its truth"** took its number
+   and its superlative from two sets: the run made 45 pairs, and the rule chose on the 25 in
+   range. Over the 45 the furthest pair at 400 detections is another, outside the range and
+   no design. It stood from the first commit and no round had found it. The sentence, the row
+   and #180's first bullet now say the designs are among the 25, and which two are furthest
+   of those.
+3. **#182's title and lead** still said four pages after round 2 added a fifth to its list.
+4. **The list's holds read one copy of a number.** Rebuilt, not widened: every copy of a
+   computed number must sit inside a phrase the script names, and the file may hold no
+   other. Shown red in a scratch clone on the four changes the reader made (a row's 2.77, a
+   copy of "low", 0.59, a row's 45). 0.59 is now computed from the bundle's unrounded values,
+   and the run's surveys a pair are read from the code.
+5. **Seven entries of the list** credited a reader with what its file does not say, or typed
+   a number: corrected, and the credit for a page now says whether round 1b's reader read it
+   against the sentence that stands or the one before. The pool share with both files is
+   0.516 by the three readers (517 of 1,001) where these notes have 0.517, by another
+   rounding; the header's 0.52 is either.
+6. **Three of round 2's 19 anchors sat on rows that said nothing of their lines.** The rows now
+   do (the run's 1,000 surveys a pair and its one seed; its range of 0.4 to 0.8). No anchor
+   and no file of the check changed in round 3's fixes: only the research file.
+
+The reader also gave the mechanism its fuller form (the list's head has it), and named three
+things round 2's fixes wrote outside the list's five files; the list now has a section on them.
+
+**After the fixes.** 171 units. 33 rows with the verdicts as before, 58 page citations, 2,996
+prose words. The check passes on overlap; no file it reads but the research file changed.
