@@ -236,7 +236,7 @@ overlap's rows, an issue filed after its claims are run), the pattern rows of de
 owners of decision 9, what holds the pattern file's counts, and all four models in the closing
 check.
 
-- [ ] If move 25's or move 26's pull request has merged: `git merge origin/main`, run the check
+- [x] If move 25's or move 26's pull request has merged: `git merge origin/main`, run the check
   one model at a time, read move 25's verdict on the pattern's rows for a rule fixed before
   its results (decision 6), and grep for the heading of `research/recovery.md` this read cites
 - [x] Run each claim about the code on the code before it is written, in a row or in an issue:
@@ -244,19 +244,19 @@ check.
   below its floor, at it, and 999; two levels; the same pattern twice and the same data twice;
   a time of exactly 2π; `pk_diag_gof(fit, nsim = 0)` and `predict(fit)`. Record each run in
   `findings.md`
-- [ ] File the issue each `should change` row and each open question needs (decision 7), its
+- [x] File the issue each `should change` row and each open question needs (decision 7), its
   draft in `findings.md` first and read against the public rules before it is filed. Two
   candidates: the fit's help is silent on what the estimate takes as given, where the article
   and the step before it are not; and whether a check should see 100 or 200 detections near
   the top of the range
-- [ ] The pattern's rows of decision 2, first: a second anchor on the existing row for each of
+- [x] The pattern's rows of decision 2, first: a second anchor on the existing row for each of
   the two lines on a fit with no design, and a new row for the convergence rows not run and
   for `recovery_no_gof`, each read against its pages, in the pattern file's table and the
   pattern's `choices`. Then what counts the pattern's rows: "Fifty-six choices" in words in "In
   brief", the header line that records each added row, the verdict tallies, the pattern's
   `n_pages` (by each citation a new row makes), and `research/references.md`'s count of rows
   that are `outside the books` if a new row is one
-- [ ] In `data-raw/bayesian_alignment_check-model.R`, read an entry's optional `csvs_own`, by
+- [x] In `data-raw/bayesian_alignment_check-model.R`, read an entry's optional `csvs_own`, by
   `exists("csvs_own", inherits = FALSE)` as `pattern` is read, so the other models' runs do not
   stop: each file named is under `research/`, exists, has no `model` column, and is read whole
   into that model's number pool; each of those three is a failure the check reports. Show it
@@ -265,7 +265,7 @@ check.
   file. Say what the setting is in the header of `data-raw/bayesian_alignment_check.R` (under
   NUMBERS, and where it says what the pool of a model beside the pattern is) and in the body's
   comment on the pool. No comment added to either check file holds the text of a failure call
-- [ ] Write the table under `## The choices` in `research/bayesian_alignment_overlap.md`: one
+- [x] Write the table under `## The choices` in `research/bayesian_alignment_overlap.md`: one
   row per choice with its `file:line`, what it does against the books, and one verdict. Rows
   under the pattern's names where overlap makes the choice again (`interval_level`, `aic`,
   `sample_checks`, `sim_truth`, `standard_rule`, whose text holds 2 and 5 as digits,
@@ -280,20 +280,20 @@ check.
   the floor on `nboot`, the estimate held inside 0 and 1, the resamples the designs draw, the
   inputs, the simulator's limits, the hard designs, and the arithmetic. About 30 rows is
   expected, and is not a target
-- [ ] Fill the entry: `choices` with each anchor a whole line of its file, `owners` for the 18
+- [x] Fill the entry: `choices` with each anchor a whole line of its file, `owners` for the 18
   settings (the five shared ones `pattern:<row>`; the four checks not run by decision 9, with
   the comment that says why), `pattern`, `mentions` (`aic` at 3, in the pattern's words),
   `every` where a row is about every one of several lines, `csvs_own`, `numbers_other`
-- [ ] Write the prose from the rows and the pages: the header line (**Verified**, **Issues**,
+- [x] Write the prose from the rows and the pages: the header line (**Verified**, **Issues**,
   **Produced by**, **Status**), "In brief" (what was read, what stands, where it differs, what
   should change, what this is not), "The questions, one at a time" with each principle and
   where the estimator stands, "What should change", "Limits of this read", and "The pages
   read". No `file:line` outside the table. Every quote in the checked form; a principle the
   pattern file quotes is cited by its page and not quoted again; set `n_quotes` and `n_pages`
   from the file. Under 3,000 prose words where it can
-- [ ] Change "Activity overlap: not yet read (#56)" under "The models" in the pattern file to
+- [x] Change "Activity overlap: not yet read (#56)" under "The models" in the pattern file to
   name the file
-- [ ] `Rscript data-raw/bayesian_alignment_check.R <model>` for each of the four models, one
+- [x] `Rscript data-raw/bayesian_alignment_check.R <model>` for each of the four models, one
   at a time, each PASS, with `settings: 18` on overlap's run; a difference from 18 is read and
   recorded, not pinned over
 

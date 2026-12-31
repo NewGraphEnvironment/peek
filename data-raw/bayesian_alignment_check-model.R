@@ -245,13 +245,31 @@ say("pages: ", n_read, " citations read; the chapter of ", chapters_held, " page
 # run's CSVs rounds to, at the precision written, with the sign written (a number with no sign is held to
 # magnitudes), or be one of `numbers_other`. This catches a mistyped or invented number. It does not hold a number
 # to the design and quantity its sentence names: the pool is every cell of five files, in the rows of this model
-# and of the pattern's, beside which a model is read, and the review re-reads those.
+# and of the pattern's, beside which a model is read, with every cell of each file the model's entry names in
+# `csvs_own`, and the review re-reads those.
 csvs <- c("recovery.csv", "recovery_flags.csv", "recovery_gof.csv", "recovery_starts.csv", "recovery_states.csv")
 csv_values <- unlist(lapply(csvs, function(f) {
   d <- utils::read.csv(file.path("research", f), stringsAsFactors = FALSE)
   d <- d[d$model %in% c(models, pattern_model), , drop = FALSE]
   unlist(d[vapply(d, is.numeric, logical(1))], use.names = FALSE)
 }))
+# A run of a model's own may be logged in a file with no `model` column (overlap's interval run, #56). The
+# model's entry names each such file in `csvs_own`, and it is read whole into this model's pool and no
+# other's. A file that has a `model` column is refused: read whole, it would bring every model's rows in.
+own_csvs <- if (exists("csvs_own", inherits = FALSE)) csvs_own else character()
+for (f in own_csvs) {
+  path <- file.path("research", f)
+  if (basename(f) != f || !file.exists(path)) {
+    bad("`csvs_own` names ", f, ", which is not a file under research/")
+    next
+  }
+  d <- utils::read.csv(path, stringsAsFactors = FALSE)
+  if ("model" %in% names(d)) {
+    bad("`csvs_own` names ", f, ", which has a `model` column: the check reads such a file by model, not whole")
+    next
+  }
+  csv_values <- c(csv_values, unlist(d[vapply(d, is.numeric, logical(1))], use.names = FALSE))
+}
 csv_values <- csv_values[is.finite(csv_values)]
 num_rx <- "(?<![0-9A-Za-z.#])[-+−]?[0-9]+\\.[0-9]{3,}(?![0-9])"
 nums <- unique(regmatches(body_n, gregexpr(num_rx, body_n, perl = TRUE))[[1]])

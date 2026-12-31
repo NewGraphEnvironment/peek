@@ -45,7 +45,12 @@
 # research/recovery.csv, recovery_flags.csv, recovery_gof.csv, recovery_starts.csv or recovery_states.csv rounds
 # to, at that precision
 # and with that sign (or be in `numbers_other`). That catches a mistyped number; it does not hold a number to the
-# design its sentence names, and it does not read a number of fewer decimals or one inside a code span.
+# design its sentence names, and it does not read a number of fewer decimals or one inside a code span. A model
+# whose own run is logged in a file with no `model` column names the file in its entry's `csvs_own` (#56): the
+# file is read whole into that model's pool alone, and one that has a `model` column is refused there. A file
+# added this way widens what a mistyped number can pass as, so only a small one belongs: overlap's interval
+# run does, and its smoothing run, which would take the pool from 0.16 to 0.52 of the three-decimal values
+# between 0 and 1, does not.
 # COVERAGE. The table under "## The choices": four cells a row (the id in backticks, `file:line`, what the choice
 # is against the books, one verdict). Every id of `choices` below has one row and every row an id, both ways; each
 # anchor must be one whole line of its file, there once, and the row's `file:line` names the first. A verdict of
@@ -74,7 +79,7 @@
 # one a shared file makes is not checked: an entry could hand the pattern a setting of the model's own, and the
 # review reads that. A model's row may take a pattern row's name where it makes the same choice in its own code;
 # the entry lists those names (`pattern`), each must be a choice of both, and every name the two share must be
-# listed. The numbers pool for such a model is its rows of the CSVs and the pattern's.
+# listed. The numbers pool for such a model is its rows of the CSVs and the pattern's, and its `csvs_own`.
 # WHAT IT CANNOT SEE. Whether a row's words are true of its line or its page; whether a value a row holds is said
 # of the right thing; a page cited without a quote, beyond its existing in its chapter; a page written in a way
 # nothing here recognises, when `n_pages` was not raised for it; a function's meaning changing around a line that
@@ -139,14 +144,15 @@ reviews$occupancy <- local({
     estimate_at_mean      = c("R/pk_fit_occupancy.R", "d_psi$x_mean <- colMeans(d_psi$x)"),
     likelihood_no_prior   = c("R/pk_fit_occupancy.R", "unmarked::occu(d$frame$formula, data = umf, se = TRUE, control = control)"),
     boundary_limit        = c("R/pk_diag_boundary.R", "pk_diag_boundary <- function(fit, distance = 0.01) {"),
-    boundary_reads_headline = c("R/pk_diag_boundary.R", "est <- probability$estimate"),
-    interval_follows_parameter = c("R/fit-object.R", "derived <- !fit$estimates$parameter %in% names(fit$designs)"),
+    boundary_reads_headline = c("R/pk_diag_boundary.R", "est <- probability$estimate", "if (!nrow(probability)) return(diagnostics_empty())"),
+    interval_follows_parameter = c("R/fit-object.R", "derived <- !fit$estimates$parameter %in% names(fit$designs)", "if (!length(parameters)) {"),
     two_starts            = c("R/pk_fit_occupancy.R", "if (length(fits) == 2 && nll[[\"data\"]] < nll[[\"default\"]] - margin) start <- \"data\"", "margin <- 1e-3", "fits <- fits[!vapply(fits, is.null, logical(1))]"),
     start_from_data       = c("R/pk_fit_occupancy.R", "if (!is.na(i_psi0)) from_data[i_psi0] <- stats::qlogis(clamp(mean(detected)))"),
     search_form           = c("R/utils.R", "q <- qr(x[rows, , drop = FALSE])", "form[rows, ] <- t(t(qr.Q(q)) * flip) * sqrt(n)"),
     optimiser_code        = c("R/pk_diag_convergence.R", "diagnostics_row(\"optimiser\", code, 0, !is.na(code) && code == 0, note)"),
     hessian_limit         = c("R/pk_diag_convergence.R", "limit_hessian <- 1e-6"),
     se_finite             = c("R/pk_diag_convergence.R", "diagnostics_row(\"standard_errors\", se_bad, 0, se_bad == 0)"),
+    checks_no_optimiser   = c("R/pk_diag_convergence.R", "if (!is.null(conv$none)) {", "not_run <- function(check) check %in% names(conv$not_run)"),
     sample_checks         = c("R/pk_fit_occupancy.R", "diagnostics_row(\"sites_with_detection\", detected, 1, detected >= 1),"),
     gof_statistic         = c("R/pk_fit_occupancy.R", "total <- total + sum((observed - expected)^2 / expected) + (length(i) - sum(expected))"),
     gof_simulate_plugin   = c("R/pk_fit_occupancy.R", "sim <- pk_sim_occupancy(nrow(y), ncol(y), psi = fit$fitted$psi, p = p)"),
@@ -166,6 +172,7 @@ reviews$occupancy <- local({
     bar_among_the_rest    = c("R/recovery.R", "rest <- !x$flagged"),
     bar_refuses           = c("data-raw/recovery_run.R", "stop(\"a standard design misses the bar or has a fit that raised an error at \", reps, \" replicates; \","),
     recovery_gof_off      = c("R/recovery-occupancy.R", "pk_fit_occupancy(sim$y, psi = ~elev, p = ~ log(days), site = sim$site, visit = sim$visit, nsim = 0)"),
+    recovery_no_gof       = c("R/recovery.R", "recovery_no_gof <- c(\"overlap\", \"richness\")", "statistic <- if (model %in% recovery_no_gof) {"),
     recovery_live         = c("tests/testthat/helper-recovery.R", "peek:::recovery_run(\"occupancy\", design, reps = 1000, seed = 20261115)"),
     recovery_logged       = c("data-raw/recovery_run.R", "reps <- if (length(args) >= 2) as.integer(args[[2]]) else 2000L"),
     recovery_false_alarm  = c("tests/testthat/test-recovery-occupancy.R", "expect_lte(flag_share(r, \"any\"), 0.05)"),
@@ -428,12 +435,64 @@ reviews$removal <- local({
 # Activity overlap (#56): research/bayesian_alignment_overlap.md.
 reviews$overlap <- local({
   file <- "research/bayesian_alignment_overlap.md"
-  n_quotes <- 0L   # the quotes its file checks; change it with the file
-  n_pages <- 0L   # the page citations its file makes; change it with the file
+  n_quotes <- 6L   # the quotes its file checks; change it with the file
+  n_pages <- 54L   # the page citations its file makes; change it with the file
+  # the run that chose the interval, logged in a file with no `model` column and read whole into this pool
+  csvs_own <- "recovery_interval.csv"
+  # numbers to three or more decimals that are in no recovery CSV of overlap's and not in `csvs_own`: none. The
+  # smoothing run's numbers are written in points or to two decimals, which the check does not read
   numbers_other <- character()
-  pattern <- character()
-  choices <- list()
-  mentions <- list()
+  # the choices this file makes again from the pattern's, under the pattern's names: each is one of the pattern's
+  # `choices`, and every name this file shares with the pattern is listed
+  pattern <- c(
+    "interval_level", "aic", "sample_checks", "sim_truth", "estimand_parameter", "standard_rule", "recovery_live",
+    "recovery_false_alarm", "hard_case_measured", "missing_visit", "visits_independent"
+  )
+  # each choice with its file and the lines of code that make it, as the pattern's are written
+  # nolint start: line_length_linter.
+  choices <- list(
+    estimator_no_model   = c("R/pk_fit_overlap.R", "overlap_estimate <- function(basis, weight_a, weight_b, estimator, smooth = overlap_smooth[[estimator]]) {"),
+    peek_own_code        = c("R/pk_fit_overlap.R", "backend = c(package = \"peek\", version = as.character(utils::packageVersion(\"peek\"))),"),
+    aic                  = c("R/pk_fit_overlap.R", "vcov = NULL, loglik = NA_real_, aic = NA_real_,"),
+    convergence_none     = c("R/pk_fit_overlap.R", "convergence = list(none = \"the estimate is computed from the data, with no likelihood to maximise\"),"),
+    gof_none             = c("R/pk_fit_overlap.R", "\"the estimate has no model of the detections behind it, so there is no survey to simulate\"", "fit_checked(fit, nsim = 1)"),
+    sample_checks        = c("R/pk_fit_overlap.R", "diagnostics_row(\"detections_a\", n[[\"a\"]], overlap_switch, n[[\"a\"]] >= overlap_switch, note(\"a\")),", "diagnostics_row(\"detections_b\", n[[\"b\"]], overlap_switch, n[[\"b\"]] >= overlap_switch, note(\"b\"))"),
+    two_estimators       = c("R/pk_fit_overlap.R", "estimator <- if (min(n_a, n_b) >= overlap_switch) \"delta4\" else \"delta1\"", "overlap_switch <- 50"),
+    kernel_rule          = c("R/pk_fit_overlap.R", "overlap_nu <- function(n, kappa, smooth) {", "a = overlap_nu(length(basis$at$a), max(kappa[first]), smooth),"),
+    smoothing_constant   = c("R/pk_fit_overlap.R", "overlap_smooth <- c(delta1 = 1.25, delta4 = 1.5)"),
+    smoothing_rule       = c("R/recovery-overlap.R", "recovery_smoothing_choose <- function(table, bar = recovery_bar[[\"bias\"]]) {", "smooth = c(1, 1.25, 1.5, 2),"),
+    tuned_on_patterns    = c("R/recovery-overlap.R", "pattern <- recovery_smoothing_overlap$patterns"),
+    standard_rule        = c("R/recovery-overlap.R", "recovery_rule_overlap <- c(detections = 400, overlap_low = 0.4, overlap_high = 0.8, peaks = 2, kappa = 5)"),
+    bootstrap            = c("R/pk_fit_overlap.R", "basis, tabulate(sample.int(n_a, n_a, replace = TRUE), n_a) / n_a,"),
+    nboot_floor          = c("R/pk_fit_overlap.R", "needed <- ceiling(2 / (1 - level) - 1e-9)"),
+    interval_level       = c("R/pk_fit_overlap.R", "pk_fit_overlap <- function(a, b, level = 0.95, nboot = 999) {"),
+    interval_moved       = c("R/pk_fit_overlap.R", "overlap_interval <- \"moved\"", "moved = overlap_inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))"),
+    interval_rule        = c("R/recovery-overlap.R", "recovery_interval_choose <- function(table, bar = recovery_bar[[\"coverage\"]],"),
+    resamples_in_designs = c("R/recovery-overlap.R", "plain <- function(kind, label, n, a, b, resamples = 200) {"),
+    estimate_inside      = c("R/pk_fit_overlap.R", "pmin(1, pmax(0, x))"),
+    edge_truth           = c("R/recovery-overlap.R", "identical = plain(\"hard\", \"The same pattern twice\", c(400, 400), pattern$night_2, pattern$night_2)"),
+    hard_designs         = c("R/recovery-overlap.R", "few = plain(\"hard\", \"Few detections\", c(25, 25), pattern$night_2, pattern$dusk_even),", "sharp_peaks = plain(\"hard\", \"Sharp peaks\", c(400, 400), pattern$night_2, sharp),"),
+    hard_case_measured   = c("tests/testthat/test-recovery-overlap-hard.R", "expect_lt(s$bias, -0.02 - 2 * s$mcse)"),
+    recovery_live        = c("tests/testthat/helper-recovery.R", "peek:::recovery_run(\"overlap\", design, reps = 1000, seed = 20261123)"),
+    recovery_false_alarm = c("tests/testthat/test-recovery-overlap.R", "expect_identical(flag_share(r, \"any\"), 0)"),
+    estimand_parameter   = c("R/recovery-overlap.R", "parameter = \"overlap\", truth = attr(sim, \"truth\")$overlap,"),
+    sim_truth            = c("R/pk_sim_overlap.R", "attr(y, \"truth\") <- list(overlap = truth, a = a, b = b)"),
+    truth_by_sum         = c("R/pk_sim_overlap.R", "overlap_true <- function(a, b, n_grid = 2^16) {", "max(0, 1 - sum(abs(f - g)) * step / 2)"),
+    sim_limits           = c("R/pk_sim_overlap.R", "chk::abort_chk(\"A peak is too sharp for the true overlap to be computed: lower its `kappa`.\")"),
+    arithmetic           = c("R/pk_fit_overlap.R", "max(3L, as.integer(ceiling(sqrt(2 * nu * 27.7))) + 2L)", "overlap_kappa_max <- 500", "overlap_nu_max <- 1e5", "overlap_basis <- function(a, b, terms, n_grid = 512) {"),
+    missing_visit        = c("R/pk_fit_overlap.R", "if (anyNA(x) || !all(is.finite(x))) bad(\"has a detection time that is missing or not finite.\")"),
+    visits_independent   = c("vignettes/overlap.Rmd", "- each detection is its own event, so a burst of pictures of one animal has been counted once;"),
+    detection_even       = c("R/pk_fit_overlap.R", "#' Estimates the overlap of two species' activity through the day from the times of day each"),
+    pooled_pattern       = c("R/pk_fit_overlap.R", "even_a <- rep(1 / n_a, n_a)")
+  )
+  # nolint end
+  # the words of a tripwire carried under one of the pattern's names are the pattern's. Counted over this model's
+  # files under R/, the ones every model shares among them: aic is set to NA on one line of the fit and passed on
+  # two of R/fit-object.R. The pattern's other two tripwires are not carried, so the check counts them over the
+  # three files that are overlap's alone, where no line names a prior or a penalty, or c-hat
+  mentions <- list(
+    aic = c("aic", 3)
+  )
   tiny_fit <- list(
     overlap = function(ns) {
       set.seed(1)
@@ -442,7 +501,24 @@ reviews$overlap <- local({
     }
   )
   every <- list()
-  owners <- character()
+  # A setting made in this model's own files is owned by a row of its file. One made in a file every model shares
+  # is owned by the pattern's row, written `pattern:<its name>` and held to the pattern's file. The four checks an
+  # overlap fit comes back with and does not run are owned here, by the rows that say why: the setting that stops
+  # each is made in overlap's file (the fit says it has no optimiser, and gives its own reason for no
+  # goodness-of-fit check), and the shared code that reads it is the pattern's row `checks_no_optimiser`. The
+  # check cannot tell which owner is right: the review reads that
+  owners <- c(
+    "pk_fit_overlap(level)" = "interval_level", "pk_fit_overlap(nboot)" = "bootstrap",
+    "pk_diag_gof(nsim)" = "pattern:gof_p_value", "pk_diag_gof(alpha)" = "pattern:gof_alpha",
+    "pk_diag_boundary(distance)" = "pattern:boundary_limit",
+    "recovery_bar[bias]" = "pattern:bar", "recovery_bar[coverage]" = "pattern:bar",
+    "recovery_rule_overlap[detections]" = "standard_rule", "recovery_rule_overlap[overlap_low]" = "standard_rule",
+    "recovery_rule_overlap[overlap_high]" = "standard_rule", "recovery_rule_overlap[peaks]" = "standard_rule",
+    "recovery_rule_overlap[kappa]" = "standard_rule",
+    "check: optimiser" = "convergence_none", "check: hessian" = "convergence_none",
+    "check: standard_errors" = "convergence_none", "check: gof" = "gof_none",
+    "check: detections_a" = "sample_checks", "check: detections_b" = "sample_checks"
+  )
   environment()
 })
 # end entry: overlap

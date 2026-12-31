@@ -419,3 +419,68 @@ four standard designs are four of the smoothing run's 45 pairs: `night_2` with `
 `night_2` with `late`, `night_2` with `dusk_uneven` (the pair furthest from its truth at c = 1
 and 1.25) and `dusk_even` with `dusk_wide` (the furthest at c = 1.5 and 2). Of the hard designs
 only `sharp_peaks` has a pattern the run did not hold. The seeds differ.
+
+## Phase 3 (2026-12-31): the file, the entry and the pattern's rows
+
+**Other moves.** `origin/main` had not moved at the start of the phase, and #177's body held no
+answer to its question on `bar_refuses`, so this read's verdict on its own two rules was reached
+first, with the pages #83 lists open (decision 6).
+
+**Issues filed**, each after the claims it makes were run or read on the code and its draft read
+against the public rules:
+
+- #179, the fit's help does not say what the estimate takes as given. Claims run: no line of
+  `R/pk_fit_overlap.R` or `R/pk_sim_overlap.R` holds an assumption; the article has three; the
+  help of the occupancy and multi-scale fits has the sentence, and removal's says what its
+  capture probability is shared across. A first draft said each other fit's help has it, which
+  a grep of richness's did not bear out, and the sentence was narrowed before filing.
+- #180, the estimate is measured only on the patterns its smoothing was chosen on, and on no
+  survey that breaks what it takes as given. Claims run: `recovery_designs_overlap()` takes its
+  patterns from the smoothing run's list; at 400 detections the pair furthest from its truth is
+  `night_2` with `dusk_uneven` at c = 1.25 and `dusk_even` with `dusk_wide` at c = 1.5.
+- #181, between 50 and 400 detections a fit passes every check while it runs low at high
+  overlap. Claims run: the logged run's rows for `hundred`, `two_hundred` and `high_end` (means
+  0.751, 0.770, 0.779 at a truth of 0.794; coverage 0.8645, 0.8985, 0.9145; no fit flagged), and
+  at 200 detections and c = 1.5, 24 of the 25 pairs in range inside the bar. A first draft said
+  most real surveys have fewer than 400 detections, which nothing here measures, and it was
+  cut.
+- #182, the pattern's row `gof_refit` says BDA3 names the bootstrap on one page. The pages are
+  those of Phase 2's table of word families.
+
+**The pattern file.** Two rows added, both `no bearing` and citing no page, so its count of
+citations (124) and its pages read are as they were: `checks_no_optimiser`
+(`R/pk_diag_convergence.R:45`, with the branch for `convergence$not_run` beside it as a second
+anchor) and `recovery_no_gof` (`R/recovery.R:89`). Two rows gained a sentence and a second
+anchor: `boundary_reads_headline` (the line that gives a fit with no design no row) and
+`interval_follows_parameter` (the line where `predict()` refuses one). 58 rows from 56. A
+clause that every other model is held to a goodness-of-fit table was left out of
+`recovery_no_gof`: it rests on a comment and on tests not read here.
+
+**`csvs_own`, red first.** With the sentence "The kept interval's lowest coverage is 0.908." in
+the stub: `FAIL the number 0.908 is in no recovery CSV` (24 problems). With the body reading an
+entry's `csvs_own` and overlap's entry naming `recovery_interval.csv`: that line gone (23
+problems, the settings and pages of the stub). Occupancy and removal pass with the body
+changed.
+
+**The file.** 33 rows: 11 under the pattern's names and 22 its own; aligned 10, differs 11,
+differs by design 1, no bearing 10, should change 1. Six quotes, 54 page citations over 10
+pages of Rethinking and 13 of BDA3 (counted apart from the check, by another expression, with
+line ends joined: a first count that did not join them was one short), 12 numbers to three or
+more decimals. 2,663 prose words. The check on overlap: PASS, `settings: 18`, as predicted,
+13 owned by its own rows and 5 by the pattern's. The other three models: PASS, with 24, 30 and
+21 settings.
+
+**Sentences corrected before they stood**, each by a run or a read:
+
+- "a design for each assumption it names" of the pattern: it has none for a false detection or
+  for independent visits. Now "breaks closure and equal detection on purpose".
+- "the two it did worst on": at c = 1.5 the second worst pair is `evening` with `dusk_uneven`,
+  which is no design. Now the pair furthest at the chosen value and the pair furthest at the
+  next value down.
+- "a series of more than 5e7 terms in all": the limit is on the cosines for one set of times.
+- The same data twice is 1 less 1e-14 at 400 detections, so no row says exactly 1.
+- The overlap package's help does give the count of 50 ("recommended if both samples are larger
+  then 50"), read from the installed package's help page.
+- The oracle tests were run from the source tree (23 tests, 175 expectations, none failed or
+  skipped); a first run of the test file alone errored for want of the package's helpers and
+  was not used.

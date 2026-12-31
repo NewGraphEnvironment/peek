@@ -120,3 +120,12 @@ built on 2026-12-31 by the plan session: PLAN-GATE pass 56-read-activity-overlap
 - Found: the standard designs are pairs the smoothing was chosen on; the interval's coded rule
   and logged run came after the code held the moved interval; nothing says detection is taken
   as even through the day
+
+## Phase 3: the file, the entry and the pattern's rows (2026-12-31)
+
+- Four issues filed: #179 (the help's unstated assumptions, the one `should change`), #180 and
+  #181 (questions), #182 (a sentence of the pattern file short of pages)
+- The pattern file: two rows added and two given a second anchor, 58 rows, no citation added
+- `csvs_own` in the check's body, shown red first on 0.908
+- `research/bayesian_alignment_overlap.md`: 33 rows, 6 quotes, 54 page citations, 2,663 prose words
+- The check passes on each of the four models; overlap's run asks 18 settings
