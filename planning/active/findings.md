@@ -672,3 +672,25 @@ of the four models. The planted defects are expected as before: 131 runs, 125 of
 one case and stated of the whole. One page of a book written as the book; one line of a
 constant as the constant; a design's name as the design; a rule's aim as everything the rule
 reads.
+
+## Phase 6 (2026-12-31): the enumeration
+
+Made after round 2's fixes, from the branch as committed: `planning/active/enumeration/` holds
+the three scripts and `review-enumeration.md` the list, 172 units, each with what it rests on
+and the round whose readers read it as it stands (read from git). The script computes every
+number of a form the check does not read from its CSV and holds it to the file's words.
+
+Making it found three things, each fixed before the list was written:
+
+- The limit's sentence on BDA3's births by date cited p. 505 for the weekly and the yearly
+  pattern, the defect round 2 found in the row and the fix left in its second copy. Each
+  pattern is now cited at its page there too (58 page citations).
+- "Treated as a number on a line", of Rethinking's day of first blossom, rested on later pages
+  than the one cited. Page 114, read on the page, gives the record and its range, and the
+  sentence now says that.
+- The file's builder wrapped a line inside a page citation, which the check refuses; a
+  citation is now kept on one line.
+
+The margin of the smoothing's choice from the CSV's rounded cells is 0.576, by the rule's own
+tie line (the best value's worst pair plus two of the larger of the two Monte Carlo errors); a
+first expression here used the smaller error and gave 0.663.
