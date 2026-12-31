@@ -32,7 +32,7 @@ of another model does not read the pattern's pins), and names one model. Most na
 those passes a path that is not there. The cases of a model beside the pattern name that model and pass its own
 research file, as it stands in the tree the case runs in: every such model has a run of its own file and of each
 of its two pins, and the first of them has the cases of what the check asks of any model beside the pattern;
-the model whose entry names a file of its own run (`csvs_own`) has the three cases of that setting. A setting is changed inside the entry
+the model whose entry names a file of its own run (`csvs_own`) has the five cases of that setting. A setting is changed inside the entry
 of the model it is that model's, between the entry's two marker lines, and must be there once: a string that is
 in two models' entries cannot be changed in the wrong one. The copy is of the script as it stands; the body, the
 page reader and the package's code are the working tree's, except in the `code` cases, where they are HEAD's.
@@ -386,14 +386,19 @@ def main():
     theirs("a row with a pattern's name that the list leaves out",
            "has the name of a choice of the pattern's, and `pattern` does not list it", "\"missing_visit\",", "")
     # a file of a model's own run, named in its entry and read whole into its number pool (peek#56): overlap's
-    # entry names the run that chose its interval. Named and not there, or named with a `model` column, the file
-    # is not read, so the numbers it held fail beside the setting; taken out of the entry, they fail alone
+    # entry names the run that chose its interval. Named and not there, by a path, with a name that is no CSV's,
+    # or with a `model` column, the file is not read, so the numbers it held fail beside the setting; taken out of the entry, they fail alone
     own = "overlap"
     assert own in named[1:], named
     named_file = "csvs_own <- \"recovery_interval.csv\""
-    theirs("a file of a model's own run that is not there",
-           ("which is not a file under research/", "is in no recovery CSV"),
+    not_named = ("which is not the name alone of a CSV file under research/", "is in no recovery CSV")
+    theirs("a file of a model's own run that is not there", not_named,
            named_file, "csvs_own <- \"recovery_no_such_run.csv\"", model=own)
+    # the file itself, named by a path: read, it would pass, so only the refusal of a path makes this red
+    theirs("a file of a model's own run named by a path", not_named,
+           named_file, "csvs_own <- \"../research/recovery_interval.csv\"", model=own)
+    theirs("a file named as a model's own run that is no CSV", not_named,
+           named_file, "csvs_own <- \"README.md\"", model=own)
     theirs("a file of a model's own run that has a column of models",
            ("which has a `model` column", "is in no recovery CSV"),
            named_file, "csvs_own <- \"recovery.csv\"", model=own)

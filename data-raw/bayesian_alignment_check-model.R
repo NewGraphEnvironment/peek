@@ -259,8 +259,10 @@ csv_values <- unlist(lapply(csvs, function(f) {
 own_csvs <- if (exists("csvs_own", inherits = FALSE)) csvs_own else character()
 for (f in own_csvs) {
   path <- file.path("research", f)
-  if (basename(f) != f || !file.exists(path)) {
-    bad("`csvs_own` names ", f, ", which is not a file under research/")
+  # a name alone, of a CSV file that is there: a path is refused, since one could name a file outside research/
+  named <- !is.na(f) && basename(f) == f && grepl("\\.csv$", f)
+  if (!named || !file.exists(path)) {
+    bad("`csvs_own` names ", f, ", which is not the name alone of a CSV file under research/")
     next
   }
   d <- utils::read.csv(path, stringsAsFactors = FALSE)

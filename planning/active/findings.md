@@ -529,3 +529,98 @@ are in no other pool.
   (4,838 on `main`, over the line before this branch); `research/lessons.md` 3,106 (2,999 on
   `main`: this branch's four lessons take it over the line).
 - `lintr` on the check's two files: none on `main` and none on the branch.
+
+## Phase 6 (2026-12-31): the branch review, round 1
+
+Two readers, each in a clone of its own: one on the check and what it holds
+(`review-round1.md`, 6 findings), one on the research file's sentences against the code, the
+printed pages, the CSV cells, the order of the commits and the four issues
+(`review-round1b.md`, 13 findings). Each finding was reproduced before its fix: a page read
+again, a search made again, the code run.
+
+**Round 1, the check** (no bug in its logic; six weak points, all fixed):
+
+1. The arm of the `csvs_own` guard that refuses a path was shown red by no case. The guard now
+   asks for the name alone of a CSV file that is there, in one message true of each way it can
+   fail, and two cases are planted beside the first: the file itself named by a path, and a
+   name that is no CSV's.
+2. The header's "from 0.16 to 0.52" paired two pools. Measured again with the check's own
+   rounding (the share of the 1,001 three-decimal values from 0 to 1 that some cell of the pool
+   rounds to, by magnitude): 0.158 with neither file, 0.176 as the entry stands, 0.500 with the
+   smoothing file alone, 0.517 with both. The header says 0.18 to 0.52, and the research file
+   "about half" where it said "most". Phase 2's 0.157, 0.175 and 0.515 were by another
+   expression (signed values).
+3. The pattern's new row `recovery_no_gof` gave richness the reason an overlap fit gives. Run: a
+   richness fit's row says it "fits no detection probability to any species". The row now says
+   each fit's own row gives a reason of its own.
+4. Any CSV under `research/` with no `model` column passes as a model's own run. The header's
+   list of what the check cannot see now says so, and that the review reads which is named.
+5. The denominator asks for no row for a constant a model's file sets at its top level. Three of
+   the nine in overlap's own files were on no cited line (`recovery_interval_overlap`,
+   `recovery_smoothing_overlap`, `overlap_kappa_table`), and one default of a function that is
+   not exported (the order a tie between intervals is broken in). Each is now a second anchor
+   of the row that reads it, the header says a top-level constant is not a setting, and the
+   file's limits say a new one would ask for no row. Asking the package for every model's
+   top-level constants is a change to the check for all four models, and is not made here.
+6. A comment in overlap's entry said one pattern row reads all four checks not run; it reads
+   three. Corrected.
+
+**Round 1b, the claims** (13 findings; 12 in the research file, 1 in an issue body):
+
+1. `estimate_inside` called the hold of an interval's end a rounding. Run here: the same data
+   given as both species, 200 resamples, the upper end before it is held was 1.21, 1.08, 1.08
+   and 1.03 at 10, 49, 50 and 400 detections. The row now keeps "a rounding" for the estimate
+   and sends the interval's hold to the rows that read the interval; `edge_truth` and the
+   section say an interval holds a true overlap of 1 only where its upper end was held there
+   (by the code: the end is the smaller of 1 and the moved quantile).
+2. "Neither book has data on a circle" was wider than its search. Searches made again here: the
+   first family finds pages on other things; `periodic` finds BDA3's births by date (p. 505,
+   a weekly and a yearly pattern each with a periodic covariance function). The sentence is now
+   of times of events on a circle, and names that model as the nearest thing.
+3. `peek_own_code`: BDA3 p. 301 advises a second program as a check on the first, of a gradient.
+   The row cites it and is `aligned`, where it was `no bearing`.
+4. `resamples_in_designs`: BDA3 p. 267 sets a 95% interval from 200 draws beside one from
+   10,000. The row cites it and is `aligned`, where it was `no bearing`.
+5. BDA3 p. 92 is of large-sample frequency properties. The three sentences now say so, and the
+   section adds the same book's sentence on unbiasedness outside the limit (p. 94).
+6. Rethinking p. 97 is of a model adjusted to the observed data. The row and the section now
+   say the constant was set on simulated surveys, the side of that line the book recommends,
+   and that what differs is the rule reading bias alone (BDA3 p. 94).
+7. Rethinking p. 11 is the imagined repeat of a measurement, not a bootstrap. The citation is
+   cut; a search of Rethinking for the word finds it once, as a figure of speech (p. 478).
+8. BDA3 p. 548 defines another procedure, the Bayesian bootstrap. Said so.
+9. BDA3 p. 90 is of the normal approximation to a posterior. Said so.
+10. `nboot_floor` was `aligned`: the page's own measure of a share's error, at 40 resamples and
+    a tail of 0.025, is 0.025. The row is `differs`, and says the default is what the page
+    would call enough. Run: a fit at 40 resamples warns of nothing and passes its checks.
+11. `hard_designs` said its five designs judge sample size only; two of them do not.
+12. `arithmetic` said terms under 1e-12 are left out, the comment's words. Measured over kernel
+    concentrations from 1e-4 to 1e5: the first term left out is above 1e-12 from 0.0044 to 11,
+    4.9e-10 at most. The row says the series is cut where its terms have fallen to about 1e-12,
+    with that bound.
+13. #180's body: the smoothing run is the package's code too, and occupancy's design that breaks
+    an assumption besides closure is detection falling by pass under a fit with one p (detection
+    that differs among sites is a goodness-of-fit scenario). Both sentences edited in the body.
+
+Also from 1b's note on "did not grow": the spread, a pair's Monte Carlo error times the square
+root of 1,000 surveys, averaged over the 25 pairs in range at 400 detections, is 0.02770,
+0.02778, 0.02788 and 0.02797 at c of 1, 1.25, 1.5 and 2. The file now gives 2.77 and 2.79
+points, and says the spread grew by 0.02 of a point.
+
+**After the fixes.** 33 rows: aligned 11, differs 12, differs by design 1, no bearing 8, should
+change 1. 57 page citations over 9 pages of Rethinking and 15 of BDA3. 2,906 prose words. The
+check passes on each of the four models.
+
+**The planted defects, expected before the run:** two cases more than Phase 4's run and no new
+failure the check can report: 131 runs; 125 defects, 125 failed as expected; 70 failures the
+check can report (66 calls and 4 reasons a quote fails), 68 seen red, 2 excused.
+
+**Sentences reworded and guards patched in round 1** (the list the next round is given):
+the `csvs_own` guard and its message; the header's pool shares, its sentence on constants and
+its list of what it cannot see; the entry's comment on the four checks not run; the pattern's
+row `recovery_no_gof`; the rows `estimate_inside`, `edge_truth`, `kernel_rule`, `peek_own_code`,
+`resamples_in_designs`, `nboot_floor`, `estimator_no_model`, `smoothing_constant`, `bootstrap`,
+`hard_designs`, `arithmetic`; in the prose, the sentences on what BDA3 grants any estimate, on
+the spread, on times on a circle (twice), on Rethinking's warning, on the bootstrap in the two
+books, on the floor of resamples, on a true overlap of 1 and the book's boundary, and the two
+limits on the number pool and on top-level constants.

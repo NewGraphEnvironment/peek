@@ -49,7 +49,7 @@
 # whose own run is logged in a file with no `model` column names the file in its entry's `csvs_own` (#56): the
 # file is read whole into that model's pool alone, and one that has a `model` column is refused there. A file
 # added this way widens what a mistyped number can pass as, so only a small one belongs: overlap's interval
-# run does, and its smoothing run, which would take the pool from 0.16 to 0.52 of the three-decimal values
+# run does, and its smoothing run, which would take the pool from 0.18 to 0.52 of the three-decimal values
 # between 0 and 1, does not.
 # COVERAGE. The table under "## The choices": four cells a row (the id in backticks, `file:line`, what the choice
 # is against the books, one verdict). Every id of `choices` below has one row and every row an id, both ways; each
@@ -70,8 +70,9 @@
 # for no row here; a model whose issue decides to be reviewed the same way adds itself to `models`. An export is a
 # model's by the file that defines it, so one made by a function defined in another file is missed, and another
 # model's export put in a file occupancy lists is asked for a row. Each setting must be owned by a row (`owners`)
-# whose text holds its value. A constant inside a function body is not a setting: it is
-# held only where a row anchors its line.
+# whose text holds its value. A constant inside a function body is not a setting, and neither is one a model's
+# file sets at its top level (overlap's smoothing, its interval, the count at which it changes estimator): each is
+# held only where a row anchors its line, and a new one asks for no row.
 # A MODEL BESIDE THE PATTERN. The first model in `models` is the pattern's, and the others are read beside it. A
 # setting made in a file every model shares (the bar, the goodness-of-fit bootstrap's defaults, a check every
 # model's fit comes back with) is said once, in the pattern's file: such a model's entry names its owner
@@ -83,7 +84,8 @@
 # WHAT IT CANNOT SEE. Whether a row's words are true of its line or its page; whether a value a row holds is said
 # of the right thing; a page cited without a quote, beyond its existing in its chapter; a page written in a way
 # nothing here recognises, when `n_pages` was not raised for it; a function's meaning changing around a line that
-# stands. data-raw/bayesian_alignment_mutate.py plants a defect for each failure this check reports that a defect
+# stands; whether a file an entry names in `csvs_own` is that model's own run, or small (any CSV under research/
+# with no `model` column is read whole: the review reads which is named). data-raw/bayesian_alignment_mutate.py plants a defect for each failure this check reports that a defect
 # can produce, and lists the others with the reason no defect can.
 #
 # INPUT:  each model's file, named in its entry (MD=<path> stands in for one model's, and that one model must then
@@ -436,7 +438,7 @@ reviews$removal <- local({
 reviews$overlap <- local({
   file <- "research/bayesian_alignment_overlap.md"
   n_quotes <- 6L   # the quotes its file checks; change it with the file
-  n_pages <- 54L   # the page citations its file makes; change it with the file
+  n_pages <- 57L   # the page citations its file makes; change it with the file
   # the run that chose the interval, logged in a file with no `model` column and read whole into this pool
   csvs_own <- "recovery_interval.csv"
   # numbers to three or more decimals that are in no recovery CSV of overlap's and not in `csvs_own`: none. The
@@ -461,14 +463,14 @@ reviews$overlap <- local({
     kernel_rule          = c("R/pk_fit_overlap.R", "overlap_nu <- function(n, kappa, smooth) {", "a = overlap_nu(length(basis$at$a), max(kappa[first]), smooth),"),
     smoothing_constant   = c("R/pk_fit_overlap.R", "overlap_smooth <- c(delta1 = 1.25, delta4 = 1.5)"),
     smoothing_rule       = c("R/recovery-overlap.R", "recovery_smoothing_choose <- function(table, bar = recovery_bar[[\"bias\"]]) {", "smooth = c(1, 1.25, 1.5, 2),"),
-    tuned_on_patterns    = c("R/recovery-overlap.R", "pattern <- recovery_smoothing_overlap$patterns"),
+    tuned_on_patterns    = c("R/recovery-overlap.R", "pattern <- recovery_smoothing_overlap$patterns", "recovery_smoothing_overlap <- list("),
     standard_rule        = c("R/recovery-overlap.R", "recovery_rule_overlap <- c(detections = 400, overlap_low = 0.4, overlap_high = 0.8, peaks = 2, kappa = 5)"),
     bootstrap            = c("R/pk_fit_overlap.R", "basis, tabulate(sample.int(n_a, n_a, replace = TRUE), n_a) / n_a,"),
     nboot_floor          = c("R/pk_fit_overlap.R", "needed <- ceiling(2 / (1 - level) - 1e-9)"),
     interval_level       = c("R/pk_fit_overlap.R", "pk_fit_overlap <- function(a, b, level = 0.95, nboot = 999) {"),
     interval_moved       = c("R/pk_fit_overlap.R", "overlap_interval <- \"moved\"", "moved = overlap_inside(c(lower = q[1], upper = q[2]) - (mean(resamples) - estimate))"),
-    interval_rule        = c("R/recovery-overlap.R", "recovery_interval_choose <- function(table, bar = recovery_bar[[\"coverage\"]],"),
-    resamples_in_designs = c("R/recovery-overlap.R", "plain <- function(kind, label, n, a, b, resamples = 200) {"),
+    interval_rule        = c("R/recovery-overlap.R", "recovery_interval_choose <- function(table, bar = recovery_bar[[\"coverage\"]],", "order = c(\"percentile\", \"basic\", \"moved\")) {"),
+    resamples_in_designs = c("R/recovery-overlap.R", "plain <- function(kind, label, n, a, b, resamples = 200) {", "recovery_interval_overlap <- list("),
     estimate_inside      = c("R/pk_fit_overlap.R", "pmin(1, pmax(0, x))"),
     edge_truth           = c("R/recovery-overlap.R", "identical = plain(\"hard\", \"The same pattern twice\", c(400, 400), pattern$night_2, pattern$night_2)"),
     hard_designs         = c("R/recovery-overlap.R", "few = plain(\"hard\", \"Few detections\", c(25, 25), pattern$night_2, pattern$dusk_even),", "sharp_peaks = plain(\"hard\", \"Sharp peaks\", c(400, 400), pattern$night_2, sharp),"),
@@ -479,7 +481,7 @@ reviews$overlap <- local({
     sim_truth            = c("R/pk_sim_overlap.R", "attr(y, \"truth\") <- list(overlap = truth, a = a, b = b)"),
     truth_by_sum         = c("R/pk_sim_overlap.R", "overlap_true <- function(a, b, n_grid = 2^16) {", "max(0, 1 - sum(abs(f - g)) * step / 2)"),
     sim_limits           = c("R/pk_sim_overlap.R", "chk::abort_chk(\"A peak is too sharp for the true overlap to be computed: lower its `kappa`.\")"),
-    arithmetic           = c("R/pk_fit_overlap.R", "max(3L, as.integer(ceiling(sqrt(2 * nu * 27.7))) + 2L)", "overlap_kappa_max <- 500", "overlap_nu_max <- 1e5", "overlap_basis <- function(a, b, terms, n_grid = 512) {"),
+    arithmetic           = c("R/pk_fit_overlap.R", "max(3L, as.integer(ceiling(sqrt(2 * nu * 27.7))) + 2L)", "overlap_kappa_max <- 500", "overlap_nu_max <- 1e5", "overlap_kappa_table <- local({", "overlap_basis <- function(a, b, terms, n_grid = 512) {"),
     missing_visit        = c("R/pk_fit_overlap.R", "overlap_times <- function(x, x_name) {"),
     visits_independent   = c("vignettes/overlap.Rmd", "- each detection is its own event, so a burst of pictures of one animal has been counted once;"),
     detection_even       = c("R/pk_fit_overlap.R", "#' Estimates the overlap of two species' activity through the day from the times of day each"),
@@ -505,8 +507,9 @@ reviews$overlap <- local({
   # is owned by the pattern's row, written `pattern:<its name>` and held to the pattern's file. The four checks an
   # overlap fit comes back with and does not run are owned here, by the rows that say why: the setting that stops
   # each is made in overlap's file (the fit says it has no optimiser, and gives its own reason for no
-  # goodness-of-fit check), and the shared code that reads it is the pattern's row `checks_no_optimiser`. The
-  # check cannot tell which owner is right: the review reads that
+  # goodness-of-fit check). The shared code that reads the first, for the three convergence rows, is the
+  # pattern's row `checks_no_optimiser`; `pk_diag_gof()` reads the second, on lines no row of the pattern's
+  # anchors. The check cannot tell which owner is right: the review reads that
   owners <- c(
     "pk_fit_overlap(level)" = "interval_level", "pk_fit_overlap(nboot)" = "bootstrap",
     "pk_diag_gof(nsim)" = "pattern:gof_p_value", "pk_diag_gof(alpha)" = "pattern:gof_alpha",
