@@ -1,4 +1,4 @@
-# peek (development version)
+# peek 0.11.1
 
 * `?pk_fit_occupancy` and `?pk_fit_multiscale` say which sites the fitted values are of where a site
   was left out for having no visit or no sample: those of `fit$states$site$site`, in that order, with
