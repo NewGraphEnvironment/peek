@@ -20,7 +20,8 @@ its pane: parked for the coordinator's plan gate. Mechanism decided in the draft
   no wait, and whichever merges second brings `main` in.
 - #38 stays a single on the owner's word (2026-11-26). The Plan review found that the first draft made moves of
   #56 and #80 against that same word without saying so; it was asked, and the answer is 1 below.
-- #97, #107 and #139 stay singles: a yes to any is a design and logged runs of its own.
+- #97 and #107 stay singles: a yes to either is a design and logged runs of its own. #139 stays one until the
+  owner picks among the ways its line in the file gives, which run from help text to a term in the fit.
 - `research/lessons_results.md` is 69 words over the research check's line since move 20 added to it. That is
   recorded and no issue is filed.
 - The report counts 0 closures. It had one open decision, so it went to the owner.
@@ -92,13 +93,16 @@ crate's issue 73, for #29. Nothing open elsewhere changes a file these moves edi
 - **Ordered:** 27 after 22, and 29 after 28.
 - **The readers and Get started** (22, 23, 24, 27) all edit `vignettes/peek.Rmd` and `NEWS.md`; the three
   reader moves share `R/records-columns.R`, the mutation table and the notes on records, and 22 and 24 the
-  dependency survey's files.
+  dependency survey's files and `research/boundary.md`.
 - **The notes:** 25 and 26 share the alignment files and `research/references.md`; 26 shares `research/public.md`
-  with 22, 24 and 27, and `research/dependencies.md` with 22 and 24.
+  with 22, 24 and 27, `research/dependencies.md` with 22 and 24, `data-raw/recovery_mutate.R` with 22, 24 and
+  27, and `R/pk_fit_multiscale.R` with 25, for comments that name the notes.
 - **Logs and news:** 25 shares `NEWS.md` with 22, 23, 24 and 27, and the alignment check's logs are written by
   every move but 23.
 - **The reads:** 28 and 29 share the alignment check with 25, the pattern's file with 25 and 26, and
   `research/lessons.md` with 22, 24 and 27.
+- **Index files:** `CLAUDE.md` is on the lines of 22, 24, 26, 27, 28 and 29 and `research/README.md` on those of 26, 28
+  and 29. Each move edits its own line there, so `lanes` does not print them.
 
 None but the ordered pairs needs the other's code, so none adds a wait. No document takes a section per
 move: each move edits its own place in the shared ones.
