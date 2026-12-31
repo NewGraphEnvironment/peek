@@ -5,7 +5,7 @@
 - Explored and drafted the phases; no plan gate in this pane: parked for the coordinator's plan gate
 - Created branch `56-read-activity-overlap-against-statistica` off origin/main
 - Scaffolded PWF baseline from issue #56 with the drafted phases
-- Next: parked 2026-12-31; paste the block under ### Resume into a fresh session
+- Next: the plan gate passed; the build goes on in this session
 
 ### Resume
 
@@ -99,3 +99,5 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+built on 2026-12-31 by the plan session: PLAN-GATE pass 56-read-activity-overlap-against-statistica base=main sha=1f9712753ecce0538a7e8f10d9dabb2844780713 n=56
