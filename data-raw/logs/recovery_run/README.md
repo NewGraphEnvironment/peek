@@ -226,3 +226,8 @@ that peek#162 added for a run of pictures left out (`wi-files-*`) and for the ch
 stand in two deployments (`wi-shared-*`) among them, run by id at `5e89845`, 8 workers on the Apple M4
 Max: 161 of 161 noticed in 4 minutes 17 seconds. Every test of the reader turned red under at least
 one; the 26 left green are of the times of day, whose file one row names.
+
+`20261230_i170_recovery_mutate_fitted-p.txt` is the one row peek#170 added, `fitted-p-rows`, run by id
+at `a2d2cee`: noticed, by the expectation added with it and by no other test of the occupancy fit's
+file. It puts the rows of `fitted$p` out of order only where a site was left out; out of order
+always, four tests noticed it already.

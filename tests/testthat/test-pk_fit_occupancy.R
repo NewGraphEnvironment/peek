@@ -260,6 +260,10 @@ test_that("a site with no visit is left out, with a warning, and its covariates 
   expect_identical(length(fit$fitted$psi), 57L)
   expect_equal(fit$fitted$psi, unmarked::predict(m, type = "state")$Predicted, tolerance = 1e-5)
   expect_identical(dim(fit$fitted$p), c(57L, 4L))
+  # its rows are the kept sites in the order of `y`, as `fitted$psi` is, and NA at a visit not made
+  p_direct <- matrix(unmarked::predict(m, type = "det")$Predicted, 57, 4, byrow = TRUE)
+  p_direct[is.na(y[-gone, ])] <- NA
+  expect_equal(fit$fitted$p, p_direct, tolerance = 1e-5)
   expect_identical(fit$data$y, unname(y[-gone, ]), ignore_attr = TRUE)
 })
 

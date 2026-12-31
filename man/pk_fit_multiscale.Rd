@@ -47,7 +47,10 @@ A fit of class \code{pk_fit} (see \link{pk_fit}). \code{fit$estimates} has a row
 \code{fit$coefficients} has the logit-scale coefficients; \code{fit$diagnostics} has the checks;
 \code{fit$states$site} and \code{fit$states$sample} have, for each site and each sample taken, the
 probability that it holds the species or its DNA. A site with no sample at all is left
-out, with a warning.
+out, with a warning. \code{fit$fitted} holds only the sites that are kept: \code{psi} has a value for
+each, \code{theta} a row for each and a column for each sample, and \code{p} a sites x samples x
+replicates array, all three in the order of \code{fit$states$site$site}, which gives each one's
+row of \code{y}.
 }
 \description{
 Estimates the probability that a site holds a species (\code{psi}), the probability that a
@@ -171,6 +174,14 @@ fit$estimates
 head(fit$states$site[!fit$states$site$detected, ], 3)
 found <- fit$states$site$site[fit$states$site$detected][1]
 fit$states$sample[fit$states$sample$site == found, ]
+
+# a site with no sample is left out: put the fitted values back beside the sites passed in
+sites <- data.frame(depth = runif(80, 0.2, 2))
+y[3, , ] <- NA
+fit <- suppressWarnings(pk_fit_multiscale(y, psi = ~depth, site = sites, nsim = 0))
+psi <- rep(NA_real_, nrow(y))
+psi[fit$states$site$site] <- fit$fitted$psi
+head(cbind(sites, psi), 4)
 
 # DNA that is likelier in a sample the more water was filtered
 litres <- matrix(runif(300, 0.5, 2), 60, 5)

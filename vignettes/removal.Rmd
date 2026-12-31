@@ -524,7 +524,7 @@ stopifnot(all(std$meets_bar), four$coverage > 0.99, four$coverage < 1, std_flagg
 Every row meets both bars, and none of the fits behind the table came back with a failed check.
 Where capture is high, few fish are left after the passes, and the interval for abundance, given
 in whole fish, holds the truth in `r pct(four$coverage, 2)` of sites: it is wider than it needs
-to be, since it cannot be narrower than a fish.
+to be, since its ends are rounded out to whole fish.
 
 ## Where does it break?
 

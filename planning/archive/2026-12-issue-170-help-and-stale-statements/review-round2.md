@@ -1,0 +1,25 @@
+## Checklist read
+
+- code-check-python.md: in full.
+- code-check-r.md: by heading. Read: "Moving prose into a code chunk hides it from tools that scan the document", "testthat counts an uncaught error under `error`, not `failed`", "`tolerance` in testthat is RELATIVE, so it pins a published figure far more loosely than it looks", "Under `R CMD check`, tests run from a temp dir against the INSTALLED package", "`paste()` with a zero-length argument returns length ONE, not zero", "as.POSIXct on a Date pins UTC midnight; on a character it uses the machine zone", "`kable()` with no `format` writes a pipe table, and `kable_styling()` rebuilds it without `table.attr`", "Inserting a helper between a roxygen block and its function rebinds `@export`" (rule, not its evidence). 134 of 142 not read beyond the index.
+- code-check-shell.md: no heading matched (the diff has no shell code). 79 of 79 not read beyond the index.
+- code-check-spatial.md: no heading matched (nothing spatial in the diff). 103 of 103 not read beyond the index.
+- code-check.md: the prose of all 14 H3s under "Mechanisms" (table rows and evidence blocks skipped), "Documentation Staleness", "An assertion that matches an interpolated value cannot see the claim around it". 23 of 39 not read beyond the index.
+- index, diff and changed files read from file (of the index, its headings; of the changed files, the parts the diff touches and what they lean on, read in the checkout)
+
+## What was checked
+
+- **Order of `fit$fitted` (#145), edge cases.** Occupancy with no site left out, and with rows 3 and 50 left out of a `y` that has row names: `psi[fit$states$site$site] <- fit$fitted$psi` equals the value from the coefficients at each site, `NA` only at the rows left out. Row names of `y` pass to the state table's row names; `site` stays the plain integer row. Multi-scale with a site left out, one sample not taken at another site, and row names on `y`: `psi`, `theta` and the `NA` pattern of `p` are each in the order of `fit$states$site$site`, with the shapes the help gives. The two examples were read, and this idiom run on like data; they were not run verbatim.
+- **Help pages.** `devtools::document()` in a scratch copy changes no file, so `man/` and `NAMESPACE` match the roxygen.
+- **Test and mutation row (the row changed after an earlier round).** In a scratch copy: 51 tests pass; the planted defect turns 1 red, the changed test; with the new expectation taken out it turns none; the rows reversed always, with the expectation taken out, turn 4 others red. The lesson, the log's README and the row's text agree with that. The committed log names the commit that holds the row's last text. The lesson's "40 seconds" and "over 10 minutes" have no log of their own; the commit times are consistent with both.
+- **c-hat, occupancy (#166).** The issue's example gives p 0.02 and c-hat 286579917369.84 again, with 102 of 116 histories seen once. Six sound surveys of 150 sites and 27 visits gave c-hat 0.01 to 0.43. "In the hundreds" where the model holds rests on the issue's 503, not met here.
+- **c-hat, the other models.** The new sentences are in the paragraph on an occupancy fit and claim nothing of the others. Four sound removal surveys gave 0.69 to 1.20 on both rows. A multi-scale fit can show the same thing: 80 sites, 4 samples, 24 replicates at a detection of 0.05, with one sample at each of three sites set to 0.8, gave c-hat 1.0e14 at p 0.025, and ten sound surveys of that design gave 0.04 to 4.28. The help does not say this. It is outside #166, which is on occupancy, and no sentence in the diff is false for it, so it is recorded here and not as a finding.
+- **Cited lines.** Each `file:line` in the three alignment files names the same line text at the merge base and at HEAD (43 changed, none wrong). The line ranges in `research/references.csv` for the three pages' reference entries match the files. In the scratch copy the alignment check passes for its models, and the tests of references, names, the package file and `pk_diag_gof()` pass.
+- **Abundance's interval (#99).** The new sentences name the rounding the code does, and agree with the same section of `research/recovery.md` (0.33 coverage at `four_pass` without it) and with the removal help.
+- **`research/boundary.md`, `research/dependencies.md`, `CLAUDE.md` (#137).** Every row of the script table that goes to a family was read against `NAMESPACE`: built, but for the two the text names. `DESCRIPTION` imports chk, stats and utils. #28 and #29 are open. No passage outside `planning/` still makes the old claims. crate keeps the verdict "use", whose definition says it is in `Imports`; the prose now says it is not yet, and the plan records that choice.
+- **Private text.** The added lines were searched for home paths, network addresses, email addresses, tokens, remote-login commands and machine names: none found.
+
+The whole suite, the bundle tests, the lint count and the render of the article were not run here.
+
+## Clean
+No issues found.

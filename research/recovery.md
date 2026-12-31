@@ -1679,9 +1679,9 @@ For abundance, `truth` is the mean of the sites' truths and `coverage` the share
 pooled over surveys; the bar is the bias over the truth, 0.05 (decision 4), and its Monte Carlo
 error is taken over surveys, since a survey's sites share its fit. Every standard verdict is at
 least 9 Monte Carlo errors inside its line: the nearest is `four_pass`'s coverage of p, 0.946,
-9.1 standard errors above 0.90. Abundance's coverage runs above 95% (0.966, 1.000, 0.973):
-widened to whole fish, its interval cannot be narrower than a fish, and at `four_pass`, where
-about one fish in 125 is missed, it holds the truth at nearly every site.
+9.1 standard errors above 0.90. Abundance's coverage runs above 95% (0.966, 1.000, 0.973),
+since its interval is widened to whole fish: at `four_pass`, where about one fish in 125 is
+missed, it holds the truth at nearly every site.
 
 - **`two_pass_low_p`:** the catch summed over the sites did not fall in 0.130 of surveys. Those
   fits put p at its lower edge and abundance without bound (the mean over all fits, near 1e8,

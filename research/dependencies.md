@@ -1,6 +1,7 @@
 # The packages peek could build on: use, wrap or build
 
-**Verified:** 2026-12-17, every row measured again with flick's repo and knowledge's row (#15) · **Issues:** #7 (first worked example of the dependency rule proposed in
+**Verified:** 2026-12-17, every row measured again with flick's repo and knowledge's row (#15); what peek imports read from
+`DESCRIPTION` 2026-12-30 (#137) · **Issues:** #7 (first worked example of the dependency rule proposed in
 the conventions repo); verdicts settled at #3, #11 to #14 and #26 · **Produced by:** `data-raw/dependencies_measure.R` over
 `data-raw/dependencies_candidates.csv`, which writes `dependencies.csv`; the tables below are
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
@@ -10,17 +11,17 @@ each model's verdict is confirmed by its recovery test (`recovery.md`).
 
 ## What was decided
 
-peek takes two dependencies now: **chk** for argument checks and our own **crate** for the
-detection-record schema. It takes **camtrapdp** if #5 decides peek reads Camtrap DP. For
-fitting it wraps **unmarked** for single-season occupancy and **iNEXT** for richness and
-coverage, and builds its own multi-scale occupancy, removal and activity-overlap estimators, each
-tested against the published package it replaces. unmarked's `occu()` is run from two starts,
-since from its default it stops at psi = 1 on some surveys. Multi-scale became our own because
-`goccu()` cannot fit the 23 samples a site our eDNA design has (#11). FSA (#12), and overlap and
-activity (#13), are in Suggests as oracles. iNEXT's two estimates are kept and its two intervals
-are not passed on as it gives them (#14); it is in Suggests, at 3.0.0 or later. The numbers
-behind each of these are `recovery.md`'s. Readers, events, effort, detection histories and
-simulations are our own.
+peek imports one package beyond R's own: **chk**, for argument checks. Our own **crate** is to be
+imported for the detection-record schema once #29 registers it there, and **camtrapdp** if #5
+decides peek reads Camtrap DP. For fitting it wraps **unmarked** for single-season occupancy and
+**iNEXT** for richness and coverage, and builds its own multi-scale occupancy, removal and
+activity-overlap estimators, each tested against the published package it replaces. unmarked's
+`occu()` is run from two starts, since from its default it stops at psi = 1 on some surveys.
+Multi-scale became our own because `goccu()` cannot fit the 23 samples a site our eDNA design has
+(#11). FSA (#12), and overlap and activity (#13), are in Suggests as oracles. iNEXT's two estimates
+are kept and its two intervals are not passed on as it gives them (#14); it is in Suggests, at 3.0.0
+or later. The numbers behind each of these are `recovery.md`'s. Readers, events, effort, detection
+histories and simulations are our own.
 
 knowledge, our own, is in Suggests for the electrofishing reader (#26), which calls one of its
 functions, `knw_fdis_species()`, for the species a catch code hides. It is suggested rather than
@@ -287,11 +288,12 @@ is still below 1.0.
 <!-- end table -->
 
 crate is where the detection-record schema is to live (owner, 2026-11-15); registering it, and
-reading to it with crate's functions, is #29. It is not on CRAN, so while peek imports it peek
-cannot go to CRAN either. bag fetches the files peek reads and is not a dependency. flick owns camera images and their
-metadata (`boundary.md`) and passes every clause; peek takes nothing from it now, and showing a
-photo in a report comes later (owner, 2026-12-17). The rule does not see flick's ExifTool code:
-flick names no system requirement and suggests exiftoolr, so the ExifTool clause cannot fire.
+reading to it with crate's functions, is #29, and peek does not import it until then. crate is not
+on CRAN, and that import would by itself keep peek off CRAN for as long as it is not. bag fetches
+the files peek reads and is not a dependency. flick owns camera images and their metadata
+(`boundary.md`) and passes every clause; peek takes nothing from it now, and showing a photo in a
+report comes later (owner, 2026-12-17). The rule does not see flick's ExifTool code: flick names no
+system requirement and suggests exiftoolr, so the ExifTool clause cannot fire.
 
 ## What the survey could not read
 

@@ -1,6 +1,6 @@
 # What each branch learned: long runs, choices on results and write-ups
 
-**Verified:** 2026-12-29 against the previous text and the tree (nothing re-run) · **Issues:** #11, #12, #13, #14, #15, #52, #59, #63, #67, #68, #69, #70, #79, #92, #93, #109, #121, #130, #132, #142, #151 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files, each rewritten as what to do, with the issue and date of every lesson in it
+**Verified:** 2026-12-29 against the previous text and the tree (nothing re-run), #170's lesson added 2026-12-30 · **Issues:** #11, #12, #13, #14, #15, #52, #59, #63, #67, #68, #69, #70, #79, #92, #93, #109, #121, #130, #132, #142, #151, #170 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files, each rewritten as what to do, with the issue and date of every lesson in it
 
 Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
 This file holds "Logged runs, the mutation table and CI time", "Prototypes, rules and verdicts chosen on
@@ -90,6 +90,11 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   `data-raw/check_time-split.R`, written for #151's three files; results by `data-raw/check_time.R
   --compare`): check every row's `tests` pattern picks the tests it picked before; seconds by test
   come only from a serial run. (#151, 2026-12-25)
+- **Plant a defect only where the new expectation is the one to see it.** The rows of occupancy's `fitted$p`
+  reversed always turned four other tests red, so that row would have passed with the new expectation left out;
+  reversed only where a site was left out, no test noticed until it was added. And a run by id first runs
+  every test file its rows name: a second row that named occupancy's recovery file took the run from 40 seconds
+  to over 10 minutes. (#170, 2026-12-30)
 
 ## Prototypes, rules and verdicts chosen on results
 

@@ -1,3 +1,14 @@
+# peek (development version)
+
+* `?pk_fit_occupancy` and `?pk_fit_multiscale` say which sites the fitted values are of where a site
+  was left out for having no visit or no sample: those of `fit$states$site$site`, in that order, with
+  an example that puts them back beside the sites passed in
+  ([#145](https://github.com/NewGraphEnvironment/peek/issues/145)).
+* `?pk_diag_gof` says when the c-hat of an occupancy or a multi-scale fit measures nothing: with many
+  visits one rare detection history can carry it, and with many replicates a sample one rare count of
+  positives can. Read the p-value there
+  ([#166](https://github.com/NewGraphEnvironment/peek/issues/166)).
+
 # peek 0.11.0
 
 * `pk_records_wi()` takes a fix for pictures of one camera that were also filed under another:
