@@ -95,7 +95,7 @@ lists every model, and each stem is one `reference:` section in `_pkgdown.yml`.
 
 | stem | family | holds | a name of this shape |
 |---|---|---|---|
-| `records` | read and check | reading files on disk into the detection-record table, and checking it | `pk_records_read()` |
+| `records` | read and check | reading files on disk into the detection-record table, checking it, and pooling its taxa | `pk_records_read()` |
 | `events` | events | grouping detections into independent events, with a stated window | `pk_events_group()` |
 | `effort` | effort | survey effort by visit | `pk_effort_tally()` |
 | `history` | histories | detection histories by any visit definition | `pk_history_build()` |
@@ -113,7 +113,8 @@ records and site positions, and `pk_history_units()` (peek#79): records with eac
 as a unit larger than a deployment, by a column or by days of the year, and
 `pk_history_days()` (peek#130): each visit's days out, a detection covariate in step with
 `pk_history_build(visit = <days>, from = )`, and `pk_history_matrix()` (peek#59): the species by
-units matrix `pk_fit_richness()` takes, a unit being a `site` with all its visits. All four are listed in
+units matrix `pk_fit_richness()` takes, a unit being a `site` with all its visits, and
+`pk_records_pool()` (peek#161): records with several taxa read as one species. All five are listed in
 `records_steps` (`R/records-columns.R`), outside every model's digest, as the readers are in
 `records_readers`. The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
 files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle.
@@ -297,13 +298,14 @@ long run, run `/code-check branch` and merge `main`: a fix under `R/` after them
 that touches `recovery_sources`, costs both runs again (peek#19 started the mutation table
 three times for that).
 
-**What each branch learned** is in `research/lessons.md`, by topic: models and the code they
-share, logged runs and the mutation table, prototypes and rules chosen on results, tests,
-readers, articles and their review, the references and the two books, and git and the
-machines, each lesson with the issue and date it came from (#103 moved them there). Read the
-topics a piece of work touches at the start of a branch's work. A branch's new lessons go there,
-under the topic that fits, not into this file: that includes what `/compact-prep` and
-`/planning-archive` would add here as a working rule.
+**What each branch learned** is in two files, by topic, each lesson with the issue and date it
+came from (#103 moved them out of this file; #132 consolidated them). `research/lessons.md` holds
+models and the code they share, tests and guards, readers, the references and the reads against
+the two books, and git, shell and the machines; `research/lessons_results.md` holds logged runs,
+the mutation table and CI time, prototypes and rules chosen on results, and articles and their
+review. Read the topics a piece of work touches at the start of a branch's work. A branch's new
+lessons go in the file that holds the topic, under it, not into this file: that includes what
+`/compact-prep` and `/planning-archive` would add here as a working rule.
 
 ### Size a plan to one reviewable pull request
 
@@ -1022,6 +1024,9 @@ Read a `cancelled` run's annotations before calling it superseded: its job ids f
 ## R workflows live in NewGraphEnvironment/flows
 Change a runner, timeout or step in flows, fast-forward `v1`, then re-run all jobs, since re-run failed reuses the old copy; a workflow marked at its top as its own is changed in its repo.
 
+## A workflow names an action by its commit
+Write `owner/action@<commit> # vX.Y.Z`, a version at least 7 days old; calls to our own `flows` workflows stay on `@v1`.
+
 ## A hung setup step holds the concurrency group for six hours
 A run `in_progress` long past its usual duration, a newer run `pending` behind, no step moving (`gh run view <id> --json jobs`) and no package compiling (`ℹ Building <pkg>`) is a hang: `gh run cancel <id>`; the lasting fix is `timeout-minutes:`.
 
@@ -1087,7 +1092,7 @@ Skip names that start with a dot when you list inputs with `pathlib.Path.glob()`
 # Code Check — R
 Traps in R: the language and base/utils behaviour, package internals (`R CMD build`, `.Rbuildignore`, roxygen, lintr, `data-raw/`, testthat, pak), and the DBI/duckdb/arrow data layer.
 
-*Index only: each rule's heading and first sentence. 49 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 51 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Read-back shape must match write-back shape
 A script that reads a file and writes it **back to the same path** is idempotent only if the reader accepts what the writer produces.
@@ -1246,7 +1251,7 @@ A `warning =` handler is not a filter: it replaces the whole expression.
 `expect_equal(x, 12.529, tolerance = 2e-2)` accepts anything within **two percent**.
 
 ### `cli` reads `{.name}` as a STYLE, not a variable, and a fold can swallow an interpolation
-Three ways a `cli` message misleads: two lose a value, one runs code.
+A `cli` message can lose a value or run code.
 
 ### `[[` on a named ATOMIC vector with an absent key is an error, not `NULL`
 A list returns `NULL` for a missing `[[` key.
@@ -1359,10 +1364,13 @@ Set `fig.alt` from a call, not from the caption's value.
 ### A test from n random resamples cannot report a p below 1/n, so a 0 is not "< 0.001"
 Print a resampling p of 0 from n draws as `< 1/n`, or compute it as `(r + 1) / (n + 1)`, where r counts the draws at least as extreme as the data.
 
+### `lme4::glmer()`'s default likelihood can be badly wrong when groups differ a lot and hold few rows
+Refit a mixed count or binary model at `nAGQ = 25` before reading its AIC or slopes.
+
 # Code Check — Shell
 Tool-level traps in bash, sed, git and `gh`, and in the host toolchain those commands depend on.
 
-*Index only: each rule's heading and first sentence. 27 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 28 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Reading a file line-by-line drops the last line without a trailing newline
 - `while IFS= read -r line; do ...; done < file` skips a final line that has no newline after it.
@@ -2518,6 +2526,9 @@ A repo whose Python is a package, or whose scripts import a shared module of the
 ### A loose script carries its dependencies inline
 A standalone script that imports no module of the repo's own declares its third-party imports in PEP 723 inline metadata and runs with `uv run --script`; one that imports only the standard library needs none.
 
+### A script run unattended, or holding a credential, commits its lock
+A script that names a third-party package, and that a schedule or workflow runs or that reads a key or token itself, commits the `<script>.lock` that `uv lock --script <script>` writes.
+
 ### Two exceptions, each named in the repo's `CLAUDE.md`
 Conda stays where a conda-forge binary that has no wheel is load-bearing, and PyQGIS scripts declare nothing, because QGIS's own interpreter runs them.
 
@@ -2910,6 +2921,9 @@ Place each site by the river it joins and the nearest town with a compass direct
 
 ### Write each article to stand alone
 Describe each method, bar and comparison on its own terms, never by a sibling article, and carry the sentence the reader needs rather than the sibling's figure or paragraph.
+
+### Organize several articles as hubs and spokes
+When a package has more than one article, answer each question briefly in a hub, link it to the spoke with the full story, and link the spoke back.
 
 ### A number says what it is of, in the sentence that carries it
 Write a difference of two shares in percentage points, and a transformed value as what it means.

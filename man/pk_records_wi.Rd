@@ -112,7 +112,7 @@ end, and how many days from it.
 
 \code{time} is moved to UTC as the table's is, but an \code{orphan}'s is as the camera wrote it, since its
 deployment's offset is not known. The rows follow the deployments, then time, with the orphans
-last. The pictures of a deployment a \code{drop} fix removes are not listed.
+last. The pictures a \code{drop} or a \code{drop_files} fix leaves out are not listed.
 
 To put a picture back, correct what dropped it with a fix (its deployment's dates, or a clock
 that reset: see "Fixes") and read the bundle again. A row added to the table by hand must meet
@@ -162,7 +162,18 @@ whose offset is more than 4 hours from its longitude's, one hour for each 15 deg
 the clock (\code{time_offset_longitude}): no clock in the time zone database is set more than about
 3 hours from its place's, so such an offset may be given with its sign turned round, or be a
 clock set to UTC far from Greenwich, which it also flags. A sign turned round whose offset
-still lies within 4 hours of the longitude's is not seen. Whether a named
+still lies within 4 hours of the longitude's is not seen.
+
+\code{time_shared_pictures} is \code{found} where two deployments hold a picture of one file name at one
+second, by the times the cameras wrote: one camera's pictures filed under another as well,
+which are then recorded at a place they were not taken at. It counts the pairs of deployments
+and names the first five, with how many pictures each shares. Where part of a deployment is
+another's, a \code{drop_files} fix leaves it out; where a whole deployment was uploaded twice, a
+\code{drop} fix does (see "Fixes"). A file renamed when it was copied is not seen, nor is a picture
+on a whole minute: cameras set to take one on the hour share names and times by chance, and some
+cameras write no seconds.
+
+Whether a named
 place lies inside its country or a protected area is not checked: that needs a boundary
 file.
 
@@ -184,7 +195,8 @@ columns from the table, or running \code{\link[=pk_records_check]{pk_records_che
 \code{placename}, \code{longitude}, \code{latitude} or \code{feature_type}, and the deployment's value is set to
 \code{to}, once \code{from} is checked against the bundle's own text (a place name as trimmed), so a fix
 stops rather than land on a bundle that has changed under it; \code{timestamp}, which moves the
-times of its pictures (below); or \code{drop}, which removes the
+times of its pictures (below); \code{drop_files}, which leaves out a run of its pictures (below); or
+\code{drop}, which removes the
 deployment and its images (a deployment uploaded twice), with \code{from} and \code{to} empty. An
 \code{accept} row is counted and changes nothing. Other columns are ignored, but for the two named
 below, so pass only the bundle's own rows.
@@ -209,7 +221,33 @@ windows share a picture, where a window is given for another field, where the sa
 is dropped, and where any picture it moves, a blank one too, falls on a date outside the
 deployment's dates, as the other fixes leave them. A picture moved to a time on those dates but
 before the start or after the end is dropped as \code{outside}, as any other is. The check
-\code{read_fixes_timestamp} counts the pictures moved, and \code{read_fixes} the other changes.
+\code{read_fixes_timestamp} counts the pictures moved, and \code{read_fixes} the changes to a deployment.
+
+Pictures of one camera copied into another's folder before upload are in the bundle twice, once
+at a place they were not taken at. A \code{drop_files} fix leaves them out of the deployment it names:
+\code{from} and \code{to} are the first and last file names of the run, as \code{images.csv} writes them
+(\code{filename}), both left out with every picture between them, blank or not. For one picture, give
+its name twice. Give the names as text: a number does not keep a name's zeros or all its digits,
+so the read stops on one (a CSV given by its path is read as text). Names are in the order of
+their numbers, so \verb{9.JPG} comes before \verb{10.JPG}, and a run holds only names that differ from its
+ends in nothing but their numbers. A video (\code{.MP4}) or a renamed copy (\code{IMG_0412 - Copy.JPG})
+between them stays, as does a picture with no file name, and one with a file name can have a fix
+of its own: a deployment may have several. \strong{A run takes every picture so numbered between its
+ends}, the deployment's own too if any are there.
+
+The read stops where either name is not one of the deployment's pictures, where \code{from} comes
+after \code{to}, where the two names differ in more than their numbers, where two runs share a
+picture, where the runs hold all the deployment has or the same deployment is dropped (\code{drop} is
+the fix for that), and where the names do not follow the order the pictures were taken in, by
+the times the camera wrote. Where those times go back inside a run, because the clock reset or
+the names started again, give one fix for each side of the step. Where one name stands at two
+times, a name cannot say which picture is meant, and this fix cannot leave either out.
+
+Runs are left out before a \code{timestamp} fix moves any picture, so that fix must name a picture
+that is left. The records are then those of a bundle that never held the run. The check
+\code{read_fixes_files} counts the pictures left out; \code{read_rows}, \code{read_is_blank_filled},
+\code{read_padded_label}, \code{read_initial} and \code{read_labels_new} count the files as they were read, the
+run's rows too.
 }
 
 \examples{
