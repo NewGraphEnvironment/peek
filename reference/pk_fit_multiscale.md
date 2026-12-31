@@ -77,6 +77,10 @@ probability scale, each at the mean of its covariates;
 has the checks; `fit$states$site` and `fit$states$sample` have, for each
 site and each sample taken, the probability that it holds the species or
 its DNA. A site with no sample at all is left out, with a warning.
+`fit$fitted` holds only the sites that are kept: `psi` has a value for
+each, `theta` a row for each and a column for each sample, and `p` a
+sites x samples x replicates array, all three in the order of
+`fit$states$site$site`, which gives each one's row of `y`.
 
 ## Details
 
@@ -257,14 +261,27 @@ fit$states$sample[fit$states$sample$site == found, ]
 #> 8    3      2    FALSE 0.06084777 0.02810034 0.02411796 0.145192
 #> 9    3      3     TRUE 1.00000000 0.00000000 1.00000000 1.000000
 
+# a site with no sample is left out: put the fitted values back beside the sites passed in
+sites <- data.frame(depth = runif(80, 0.2, 2))
+y[3, , ] <- NA
+fit <- suppressWarnings(pk_fit_multiscale(y, psi = ~depth, site = sites, nsim = 0))
+psi <- rep(NA_real_, nrow(y))
+psi[fit$states$site$site] <- fit$fitted$psi
+head(cbind(sites, psi), 4)
+#>       depth       psi
+#> 1 0.7491628 0.3972918
+#> 2 0.7326046 0.3942337
+#> 3 0.6031877        NA
+#> 4 1.0160265 0.4475294
+
 # DNA that is likelier in a sample the more water was filtered
 litres <- matrix(runif(300, 0.5, 2), 60, 5)
 y <- pk_sim_multiscale(60, 5, 3, psi = 0.5, theta = plogis(-1 + 1.2 * litres), p = 0.7)
 fit <- pk_fit_multiscale(y, theta = ~litres, sample = list(litres = litres), nsim = 0)
 predict(fit, data.frame(litres = c(0.5, 2)), parameter = "theta")
 #>   litres  estimate         se     lower     upper
-#> 1    0.5 0.4117620 0.08383598 0.2621013 0.5797394
-#> 2    2.0 0.8038017 0.06580037 0.6439281 0.9027358
+#> 1    0.5 0.3362350 0.08068371 0.1996189 0.5071101
+#> 2    2.0 0.9222128 0.04113781 0.7939401 0.9733189
 
 # two methods on each sample: a replicate covariate says which
 method <- array(rep(c("pcr", "seine"), each = 300), c(60, 5, 2))
@@ -272,6 +289,6 @@ y <- pk_sim_multiscale(60, 5, 2, psi = 0.5, theta = 0.6, p = c(0.8, 0.3))
 fit <- pk_fit_multiscale(y, p = ~method, replicate = list(method = method), nsim = 0)
 predict(fit, data.frame(method = c("pcr", "seine")), parameter = "p")
 #>   method  estimate         se     lower     upper
-#> 1    pcr 0.7142857 0.08537347 0.5240761 0.8502041
-#> 2  seine 0.2985075 0.05590514 0.2013818 0.4179607
+#> 1    pcr 0.7272727 0.06714079 0.5786852 0.8381164
+#> 2  seine 0.3106796 0.04559826 0.2289486 0.4062161
 ```

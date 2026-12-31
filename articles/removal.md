@@ -306,8 +306,8 @@ site, each site is held to its own. {.table}
 Every row meets both bars, and none of the fits behind the table came
 back with a failed check. Where capture is high, few fish are left after
 the passes, and the interval for abundance, given in whole fish, holds
-the truth in 99.99% of sites: it is wider than it needs to be, since it
-cannot be narrower than a fish.
+the truth in 99.99% of sites: it is wider than it needs to be, since its
+ends are rounded out to whole fish.
 
 ## Where does it break?
 

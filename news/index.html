@@ -42,6 +42,13 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="peek-development-version">peek (development version)<a class="anchor" aria-label="anchor" href="#peek-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/pk_fit_occupancy.html">?pk_fit_occupancy</a></code> and <code><a href="../reference/pk_fit_multiscale.html">?pk_fit_multiscale</a></code> say which sites the fitted values are of where a site was left out for having no visit or no sample: those of <code>fit$states$site$site</code>, in that order, with an example that puts them back beside the sites passed in (<a href="https://github.com/NewGraphEnvironment/peek/issues/145" class="external-link">#145</a>).</li>
+<li>
+<code><a href="../reference/pk_diag_gof.html">?pk_diag_gof</a></code> says when the c-hat of an occupancy or a multi-scale fit measures nothing: with many visits one rare detection history can carry it, and with many replicates a sample one rare count of positives can. Read the p-value there (<a href="https://github.com/NewGraphEnvironment/peek/issues/166" class="external-link">#166</a>).</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.11.0" id="peek-0110">peek 0.11.0<a class="anchor" aria-label="anchor" href="#peek-0110"></a></h2>
 <ul><li>
 <code><a href="../reference/pk_records_wi.html">pk_records_wi()</a></code> takes a fix for pictures of one camera that were also filed under another: <code>field</code> <code>drop_files</code>, with the first and last file names of the run as <code>from</code> and <code>to</code>, leaves the run out of the deployment the fix names. File names are put in the order of their numbers, and the read stops where that is not the order the pictures were taken in. A check, <code>read_fixes_files</code>, counts the pictures left out (<a href="https://github.com/NewGraphEnvironment/peek/issues/162" class="external-link">#162</a>).</li>

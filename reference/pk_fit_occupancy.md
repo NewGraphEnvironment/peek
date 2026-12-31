@@ -62,6 +62,9 @@ scale, each at the mean of its covariates; `fit$coefficients` has the
 logit-scale coefficients; `fit$diagnostics` has the checks;
 `fit$states$site` has, for each site, the probability that it holds the
 species. A site with no visit at all is left out, with a warning.
+`fit$fitted` holds only the sites that are kept: `psi` has a value for
+each, and `p` a row for each and a column for each visit, both in the
+order of `fit$states$site$site`, which gives each one's row of `y`.
 
 ## Details
 
@@ -98,6 +101,9 @@ The estimates do not need that assumption. The likelihood is of the
 visits that were made, and stopping on what earlier visits showed does
 not change it. MacKenzie and Royle (2005) call this a removal design,
 and note that its data leave less to tell variation in detection from.
+
+With many visits the c-hat in that row's `note` may measure nothing: see
+[`pk_diag_gof()`](https://newgraphenvironment.github.io/peek/reference/pk_diag_gof.md).
 
 ## Was it here?
 
@@ -245,12 +251,25 @@ head(fit$states$site[!fit$states$site$detected, ], 3)
 #> 2    2    FALSE 0.1575248 0.05927363 0.07228183 0.3097331
 #> 4    4    FALSE 0.1575248 0.05927363 0.07228183 0.3097331
 
+# a site with no visit is left out: put the fitted values back beside the sites passed in
+sites <- data.frame(elevation = runif(100, 200, 1200))
+y[3, ] <- NA
+fit <- suppressWarnings(pk_fit_occupancy(y, psi = ~elevation, site = sites, nsim = 0))
+psi <- rep(NA_real_, nrow(y))
+psi[fit$states$site$site] <- fit$fitted$psi
+head(cbind(sites, psi), 4)
+#>   elevation       psi
+#> 1 1014.2518 0.5114388
+#> 2 1128.7772 0.5056567
+#> 3  347.4810        NA
+#> 4  949.8217 0.5146904
+
 # detection that depends on the days a camera worked in each week
 days <- matrix(sample(1:7, 500, replace = TRUE), 100, 5)
 y <- pk_sim_occupancy(100, 5, psi = 0.6, p = plogis(-2 + 0.35 * days))
 fit <- pk_fit_occupancy(y, p = ~days, visit = list(days = days), nsim = 0)
 predict(fit, data.frame(days = c(1, 7)), parameter = "p")
-#>   days  estimate         se     lower     upper
-#> 1    1 0.2097956 0.04402538 0.1362665 0.3088152
-#> 2    7 0.6334720 0.05363358 0.5235824 0.7310355
+#>   days  estimate         se      lower     upper
+#> 1    1 0.1574894 0.03772058 0.09671988 0.2460404
+#> 2    7 0.5804809 0.05733205 0.46588252 0.6870100
 ```

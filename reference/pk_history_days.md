@@ -95,7 +95,7 @@ if (requireNamespace("unmarked", quietly = TRUE)) {
   fit$coefficients
 }
 #>   parameter        term  estimate       se     lower     upper
-#> 1       psi (Intercept)  2.898599 3.086155 -3.150153  8.947351
+#> 1       psi (Intercept)  2.898599 3.086155 -3.150152  8.947351
 #> 2         p (Intercept)  7.115435 7.568586 -7.718721 21.949591
 #> 3         p   log(days) -3.195590 3.366192 -9.793205  3.402024
 
