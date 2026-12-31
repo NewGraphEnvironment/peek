@@ -10,7 +10,7 @@ p-value there (#166), for the multi-scale fit too, which a review round found do
 `research/recovery.md` give the rounding to whole fish, not a least width, as why abundance's interval is wide (#99), and
 `research/boundary.md`, `research/dependencies.md` and `CLAUDE.md` say what is built and what peek imports (#137). The
 owner chose the smallest remedy for each of the three questions left open at the park. Learned: a planted defect belongs
-only where the new expectation is the one to see it (`research/lessons.md`).
+only where the new expectation is the one to see it (`research/lessons_results.md`).
 
 ## Measurement
 

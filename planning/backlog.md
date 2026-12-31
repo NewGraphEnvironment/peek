@@ -271,7 +271,7 @@ moves, and #9 points here.
 | - [x] 18 | #162 | 22: pictures filed under the wrong deployment (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/173 | B | — | opus |
 | - [x] 19 | #161 | 23: several taxa read as one species (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/172 | A | 14 | opus |
 | - [ ] 20 | #170 | 24, 25: what the help says of a fit's values; statements that no longer hold (4 issues) | open | C | — | opus |
-| - [ ] 21 | #132 | 26: the lessons and records notes, cut to what holds (1 issue) | open | D | — | sonnet |
+| - [x] 21 | #132 | 26: the lessons and records notes, cut to what holds (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/174 | D | — | sonnet |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
 release.
@@ -719,7 +719,7 @@ Members: #99, #137.
 
 ### 26. The lessons and records notes, cut to what holds
 
-- [ ] Carried by move 21, #132
+- [x] Carried by move 21, #132 (merged in https://github.com/NewGraphEnvironment/peek/pull/174)
 
 **Touches:** `research/lessons.md`, `research/records.md`, `research/README.md`, `CLAUDE.md`, `data-raw/logs/history_units_measure/README.md`
 
