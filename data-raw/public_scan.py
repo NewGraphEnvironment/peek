@@ -16,12 +16,14 @@ Kinds:
     (`gh repo list --visibility private`) and must hold every name in
     `PUBLIC_LEAK_PRIVATE_REPOS`; this repo's own name is never one of them.
   - every kind in `--terms`, a JSON object `{"kind": {"pattern": <regex>, "blank": <regex>,
-    "exempts": [<kind>, ...]}}`: `blank` is removed from a line before `pattern` is matched, so a
-    host name inside a CPU string is not counted. `exempts` names other kinds that do not count
-    what this kind's pattern matches: its pattern is removed from a line before theirs are
-    matched. The R&D tracking line a pull request body carries on purpose is counted that way, as
-    its own kind and not as a private repo's `name#N` (#103). The terms are themselves the names,
-    so the file lives outside the repository too.
+    "exempts": [<kind>, ...], "except_under": <folder>}}`: `blank` is removed from a line before
+    `pattern` is matched, so a host name inside a CPU string is not counted. `exempts` names other
+    kinds that do not count what this kind's pattern matches: its pattern is removed from a line
+    before theirs are matched. The R&D tracking line a pull request body carries on purpose is
+    counted that way, as its own kind and not as a private repo's `name#N` (#103). `except_under`
+    names a folder of this repository, written with its closing `/`, in whose files the `tree`
+    surface does not count the kind; every other surface and every other kind still count there.
+    The terms are themselves the names, so the file lives outside the repository too.
 
 Surfaces: `history` (every line of `git log -p --cc` over origin's refs, messages and merge
 diffs included; also
@@ -94,9 +96,13 @@ def kinds_build(args):
             pat, blank = kinds[other]
             parts = [b for b in (blank.pattern if blank else None, v["pattern"]) if b]
             kinds[other] = (pat, re.compile("|".join(f"(?:{b})" for b in parts)))
+    under = {k: v["except_under"] for k, v in terms.items() if "except_under" in v}
+    for k, p in under.items():
+        if not re.fullmatch(r"(?:[A-Za-z0-9_-][A-Za-z0-9._-]*/)+", p):
+            sys.exit(f"terms: {k}'s except_under is not a folder of the repository ending in /")
     print(f"private repos: {len(private)} (floor {len(floor)}, bare {len(bare)}); "
           f"repo itself excluded: {own}")
-    return kinds
+    return kinds, under
 
 
 def scan(kinds, surface, where, text, counts, hits, seen=None):
@@ -122,7 +128,7 @@ def history(kinds, counts, hits):
         counts[(k, "history_commits")] += 1
 
 
-def tree(kinds, ref, counts, hits):
+def tree(kinds, under, ref, counts, hits):
     for path in run("git", "ls-tree", "-r", "--name-only", ref).splitlines():
         try:
             text = run("git", "show", f"{ref}:{path}")
@@ -135,8 +141,9 @@ def tree(kinds, ref, counts, hits):
             scan(kinds, "claude_above", path, above, counts, hits)
             scan(kinds, "claude_below", path, below, counts, hits)
         else:
+            here = {k: v for k, v in kinds.items() if k not in under or not path.startswith(under[k])}
             for i, line in enumerate(text.splitlines(), 1):
-                scan(kinds, "tree", f"{path}:{i}", line, counts, hits)
+                scan(here, "tree", f"{path}:{i}", line, counts, hits)
 
 
 QUERY = """
@@ -240,13 +247,13 @@ def main():
     ap.add_argument("--hits", required=True)
     ap.add_argument("--only", choices=["tree"])
     args = ap.parse_args()
-    kinds = kinds_build(args)
+    kinds, under = kinds_build(args)
     counts, hits = Counter(), []
     if args.only != "tree":
         print("history: origin/main", run("git", "rev-parse", "origin/main").strip(), "commits",
               run("git", "rev-list", "--count", "--remotes=origin", "--tags").strip())
         history(kinds, counts, hits)
-    tree(kinds, args.ref, counts, hits)
+    tree(kinds, under, args.ref, counts, hits)
     if args.only != "tree":
         github(kinds, counts, hits)
         actions(kinds, counts, hits)

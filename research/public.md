@@ -121,9 +121,13 @@ What the counts say:
   leaves to a reader (`PUBLIC_LEAK_BARE_HUMAN`, ordinary words such as chef and flick) are not
   counted, and the tree names some of them, as the conventions repo's own public text does. The
   conventions repo and the governance repo are named by their role, never by name (owner,
-  2026-11-29). A kind of the terms file counts the conventions repo's name in any form, and the
-  governance repo's only where it cannot be the English word (after the organisation's name, or
-  before `#`, `'s`, `, the` or `, knowledge`); the wide search of a review reads every other use.
+  2026-11-29); since 2026-12-28 the conventions repo's bare name may stand in `planning/` (owner).
+  A kind of the terms file counts the conventions repo's name in any form, in the tree outside
+  `planning/` from that day; a second counts, in `planning/` too, the organisation's name before
+  it, a pull request's or issue's number after it, and a path joined to it by a slash; and a third
+  (one kind held both repos until then) counts the governance repo's only where it cannot be the
+  English word (after the organisation's name, or before `#`, `'s`, `, the` or `, knowledge`); the
+  wide search of a review reads every other use.
   The marker line `CLAUDE.md`'s tooling writes is not counted. A home path is
   counted when written from the home directory's absolute prefix, as the projects folder
   under `~`, or as a second login's config directory under `~`; other `~/` paths are not. Issues and pull requests are read through GitHub's
