@@ -480,7 +480,7 @@ reviews$overlap <- local({
     truth_by_sum         = c("R/pk_sim_overlap.R", "overlap_true <- function(a, b, n_grid = 2^16) {", "max(0, 1 - sum(abs(f - g)) * step / 2)"),
     sim_limits           = c("R/pk_sim_overlap.R", "chk::abort_chk(\"A peak is too sharp for the true overlap to be computed: lower its `kappa`.\")"),
     arithmetic           = c("R/pk_fit_overlap.R", "max(3L, as.integer(ceiling(sqrt(2 * nu * 27.7))) + 2L)", "overlap_kappa_max <- 500", "overlap_nu_max <- 1e5", "overlap_basis <- function(a, b, terms, n_grid = 512) {"),
-    missing_visit        = c("R/pk_fit_overlap.R", "if (anyNA(x) || !all(is.finite(x))) bad(\"has a detection time that is missing or not finite.\")"),
+    missing_visit        = c("R/pk_fit_overlap.R", "overlap_times <- function(x, x_name) {"),
     visits_independent   = c("vignettes/overlap.Rmd", "- each detection is its own event, so a burst of pictures of one animal has been counted once;"),
     detection_even       = c("R/pk_fit_overlap.R", "#' Estimates the overlap of two species' activity through the day from the times of day each"),
     pooled_pattern       = c("R/pk_fit_overlap.R", "even_a <- rep(1 / n_a, n_a)")
