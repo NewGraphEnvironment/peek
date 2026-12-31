@@ -147,22 +147,22 @@ Plan review (`review-plan.md`) changed 2, 3 and 6 and added 9:
 The review changed this part: the stub's failures are predicted, and the runner is run once at
 the baseline.
 
-- [ ] Run `python3 data-raw/bayesian_alignment_mutate.py` once at the baseline, from the tree as
+- [x] Run `python3 data-raw/bayesian_alignment_mutate.py` once at the baseline, from the tree as
   committed, and record its last lines in `findings.md`: the counts Phase 4 starts from (by
   reading, 118 defects still; the runner counts 64 calls that report a failure)
-- [ ] Add `"overlap"`, last, to `models` and an entry `reviews$overlap` to
+- [x] Add `"overlap"`, last, to `models` and an entry `reviews$overlap` to
   `data-raw/bayesian_alignment_check.R`, between `# entry: overlap` and `# end entry: overlap`:
   `file` on one line, `n_quotes` and `n_pages` at `0L`, empty `choices`, `owners`, `pattern`,
   `mentions` and `every`, `numbers_other`, and a `tiny_fit` (seed 1; `pk_sim_overlap(60, 60,
   ...)` with one peak each, fitted with `nboot = 0`)
-- [ ] Write a stub `research/bayesian_alignment_overlap.md` with the headings the check reads
+- [x] Write a stub `research/bayesian_alignment_overlap.md` with the headings the check reads
   (`## The choices` with its header row, `## What should change`, `## The pages read`) and run
   `Rscript data-raw/bayesian_alignment_check.R overlap`: record every FAIL line in
   `findings.md`. This is the failing test. By reading, 24 lines: 18 settings no row owns, no
   page of either book cited (2), no line of pages read for either (2), no number to three
   decimals (1), and the pattern's `aic` tripwire on the line in `R/pk_fit_overlap.R` (1). A
   difference is read and recorded
-- [ ] Record in `findings.md` the md5 and commit of the three current models' PASS, one model
+- [x] Record in `findings.md` the md5 and commit of the three current models' PASS, one model
   at a time, as the state the branch starts from
 
 ## Phase 2: The passages, each on its page

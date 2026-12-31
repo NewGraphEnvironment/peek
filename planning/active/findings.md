@@ -99,3 +99,51 @@ One reviewer, read-only, before the baseline: no blocker, 26 findings, each with
 - `vignettes/overlap.Rmd` states three things the estimate takes as given;
   `R/pk_history_times.R` has a section on events.
 - `research/README.md` says 55, 37 and 35 choices; the last log has 56, 36 and 36 rows.
+
+## Phase 1 (2026-12-31): the denominator, shown red
+
+**The planted defects at the baseline.** `python3 data-raw/bayesian_alignment_mutate.py` at
+`919d370`, the tree as committed, before any edit: 123 runs, `118 defects, 118 failed as expected;
+ALL AS EXPECTED`, and `failures the check can report: 68 (64 bad() calls and 4 reasons a quote
+fails); 66 seen red in a case`, the two not seen red being the two the runner excuses. 4 minutes
+56 seconds, from 18:12:09Z to 18:17:05Z, with the machine's load not read. The check's settings
+file was at md5 `4209c3e4`, its body at `711f04e6`, the page reader at `ae124521`. The counts are
+the log of 2026-11-28's, so the three commits to these files since moved none.
+
+**The three current models, with overlap's empty entry in the settings file**, one at a time:
+
+| model | file's md5 | rows | settings | result |
+|---|---|---|---|---|
+| occupancy | `1f352ee6638ac0fc070ff64ce88c297e` | 56 | 24 | PASS |
+| multiscale | `9f925d1387c4c1b0f8bb37b7dd97860c` | 36 | 30 | PASS |
+| removal | `63ffb97effd4859e914fe91fb09d80c3` | 36 | 21 | PASS |
+
+**The stub.** `Rscript data-raw/bayesian_alignment_check.R overlap` on a file with the three
+headings and nothing under them, and an entry with no choice and no owner: exit 1, `FAILED: 24
+problems`, `settings: 18 asked of the package`. The 24 lines are the 24 predicted (18 settings no
+row owns, 2 and 2 for the pages, 1 for the numbers, 1 for the pattern's `aic` tripwire):
+
+    FAIL no page of Rethinking is cited: the page check read nothing
+    FAIL The pages read: 0 lines for Rethinking, not one
+    FAIL no page of BDA3 is cited: the page check read nothing
+    FAIL The pages read: 0 lines for BDA3, not one
+    FAIL no number to three or more decimals was found: the number check read nothing
+    FAIL the pattern's choice aic: 1 lines of this model's own files match /aic/, and its row was written against none of them: R/pk_fit_overlap.R: vcov = NULL, loglik = NA_real_, aic = NA_real_,
+    FAIL the code has the setting pk_diag_boundary(distance) (0.01) and no row owns it
+    FAIL the code has the setting pk_diag_gof(nsim) (199) and no row owns it
+    FAIL the code has the setting pk_diag_gof(alpha) (0.05) and no row owns it
+    FAIL the code has the setting pk_fit_overlap(level) (0.95) and no row owns it
+    FAIL the code has the setting pk_fit_overlap(nboot) (999) and no row owns it
+    FAIL the code has the setting recovery_bar[bias] (0.02) and no row owns it
+    FAIL the code has the setting recovery_bar[coverage] (0.9) and no row owns it
+    FAIL the code has the setting recovery_rule_overlap[detections] (400) and no row owns it
+    FAIL the code has the setting recovery_rule_overlap[overlap_low] (0.4) and no row owns it
+    FAIL the code has the setting recovery_rule_overlap[overlap_high] (0.8) and no row owns it
+    FAIL the code has the setting recovery_rule_overlap[peaks] (2) and no row owns it
+    FAIL the code has the setting recovery_rule_overlap[kappa] (5) and no row owns it
+    FAIL the code has the setting check: optimiser (`optimiser`) and no row owns it
+    FAIL the code has the setting check: hessian (`hessian`) and no row owns it
+    FAIL the code has the setting check: standard_errors (`standard_errors`) and no row owns it
+    FAIL the code has the setting check: detections_a (`detections_a`) and no row owns it
+    FAIL the code has the setting check: detections_b (`detections_b`) and no row owns it
+    FAIL the code has the setting check: gof (`gof`) and no row owns it

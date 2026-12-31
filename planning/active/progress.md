@@ -101,3 +101,11 @@ mandate; the merge stays with me.
 ```
 
 built on 2026-12-31 by the plan session: PLAN-GATE pass 56-read-activity-overlap-against-statistica base=main sha=1f9712753ecce0538a7e8f10d9dabb2844780713 n=56
+
+## Phase 1: the denominator, shown red (2026-12-31)
+
+- The planted defects at the baseline: 118 of 118 as expected, 68 failures the check can report,
+  66 seen red; 4 minutes 56 seconds
+- `overlap` added to `models`, last, with an empty entry; a stub research file
+- The check on the stub: 24 failures, the 24 predicted, 18 settings asked
+- The three earlier models still pass, one at a time

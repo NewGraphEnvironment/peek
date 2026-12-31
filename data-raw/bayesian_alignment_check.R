@@ -112,7 +112,7 @@ near <- 200L      # characters either side of a page citation in which a quote m
 # the models this file reviews. The denominator and the tripwires below ask about these models' functions and
 # source files only (the package's `recovery_sources` says which files are a model's), so another model's or a
 # reader's functions ask for no row here. A model whose issue decides to add its rows is added to this vector.
-models <- c("occupancy", "multiscale", "removal")
+models <- c("occupancy", "multiscale", "removal", "overlap")
 # Each model's settings are one entry of `reviews`, between its two marker lines, written as plain assignments so
 # that a setting reads as it always did. `models` says which entries a run with no argument reads, in order, and
 # the first is the pattern's: the file the others' rows may name a choice of.
@@ -424,6 +424,28 @@ reviews$removal <- local({
   environment()
 })
 # end entry: removal
+# entry: overlap
+# Activity overlap (#56): research/bayesian_alignment_overlap.md.
+reviews$overlap <- local({
+  file <- "research/bayesian_alignment_overlap.md"
+  n_quotes <- 0L   # the quotes its file checks; change it with the file
+  n_pages <- 0L   # the page citations its file makes; change it with the file
+  numbers_other <- character()
+  pattern <- character()
+  choices <- list()
+  mentions <- list()
+  tiny_fit <- list(
+    overlap = function(ns) {
+      set.seed(1)
+      sim <- get("pk_sim_overlap", envir = ns)(60, 60, a = list(mu = 0, kappa = 2), b = list(mu = pi, kappa = 2))
+      get("pk_fit_overlap", envir = ns)(sim$a, sim$b, nboot = 0)
+    }
+  )
+  every <- list()
+  owners <- character()
+  environment()
+})
+# end entry: overlap
 
 # ---- which models, and which file each is read from
 args <- commandArgs(trailingOnly = TRUE)
