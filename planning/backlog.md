@@ -270,7 +270,7 @@ moves, and #9 points here.
 | - [x] 17 | #151 | 21: the slow recovery tests, side by side (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/160 | C | — | sonnet |
 | - [x] 18 | #162 | 22: pictures filed under the wrong deployment (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/173 | B | — | opus |
 | - [x] 19 | #161 | 23: several taxa read as one species (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/172 | A | 14 | opus |
-| - [ ] 20 | #170 | 24, 25: what the help says of a fit's values; statements that no longer hold (4 issues) | open | C | — | opus |
+| - [x] 20 | #170 | 24, 25: what the help says of a fit's values; statements that no longer hold (4 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/175 | C | — | opus |
 | - [x] 21 | #132 | 26: the lessons and records notes, cut to what holds (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/174 | D | — | sonnet |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
@@ -656,7 +656,7 @@ the move adds no net length. Gate: which option, and the name. Members: #161.
 
 ### 24. What the help says of a fit's values
 
-- [ ] Carried by move 20, #170
+- [x] Carried by move 20, #170 (merged in https://github.com/NewGraphEnvironment/peek/pull/175)
 
 **Touches:** `R/pk_diag_gof.R`, `R/pk_fit_occupancy.R`, `R/pk_fit_multiscale.R`, `man/pk_diag_gof.Rd`, `man/pk_fit_occupancy.Rd`, `man/pk_fit_multiscale.Rd`, `tests/testthat/test-pk_fit_occupancy.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `research/bayesian_alignment.md`, `research/bayesian_alignment_multiscale.md`, `data-raw/logs/bayesian_alignment/`, `research/references.csv`, `research/lessons.md`, `NEWS.md`
 
@@ -699,7 +699,7 @@ Members: #145, #166.
 
 ### 25. Statements that no longer hold
 
-- [ ] Carried by move 20, #170
+- [x] Carried by move 20, #170 (merged in https://github.com/NewGraphEnvironment/peek/pull/175)
 
 **Touches:** `vignettes/removal.Rmd`, `research/recovery.md`, `research/boundary.md`, `research/dependencies.md`, `CLAUDE.md`
 
