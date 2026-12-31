@@ -4,7 +4,7 @@
 
 A backlog sweep, run as planned work. Its plan session read the open issues and parks the report below as its plan. The build then writes `planning/backlog.md`, files one umbrella issue, and opens one pull request that closes this issue when it merges. A no closes this issue, with the owner's words as its comment, and the next sweep reads them.
 
-Sweep: 6 moves, 6 batches, 0 closures, 19/19 placed
+Sweep: 8 moves, 8 batches, 0 closures, 19/19 placed
 
 ## Decided at the gate
 
@@ -12,28 +12,22 @@ Explored and drafted on 2026-12-30 (31 in UTC) in a session a coordinator dispat
 its pane: parked for the coordinator's plan gate. Mechanism decided in the draft:
 
 - Every earlier move is ticked and every open issue was placed, so this pass places nothing new. It turns
-  seven singles into moves, since nothing starts a single and each of the seven waits on nothing outside the
+  nine singles into moves, since nothing starts a single and each of the nine waits on nothing outside the
   backlog, or on an answer that a move's own gate can ask for.
-- Five of the six moves are one issue each, with the issue as its umbrella: each is a pull request of its own.
+- Seven of the eight moves are one issue each, with the issue as its umbrella: each is a pull request of its own.
 - #81 and #83 share a move: both turn on the same two alignment files, and one run of the check serves both.
-- #104 waits on move 22, since it is built on that move's long reader. No other move waits: a shared file is
+- #104 waits on move 22, since it is built on that move's long reader. #80 waits on move 28, as decision 1 has it. No other move waits: a shared file is
   no wait, and whichever merges second brings `main` in.
-- #38, #56 and #80 stay singles on the owner's word (2026-11-26). The Plan review found that the first draft made
-  moves of #56 and #80 without saying so; it is asked below.
+- #38 stays a single on the owner's word (2026-11-26). The Plan review found that the first draft made moves of
+  #56 and #80 against that same word without saying so; it was asked, and the answer is 1 below.
 - #97, #107 and #139 stay singles: a yes to any is a design and logged runs of its own.
 - `research/lessons_results.md` is 69 words over the research check's line since move 20 added to it. That is
   recorded and no issue is filed.
-- The report counts 0 closures. It has one open decision, so it goes to the owner.
-
-## Open decisions
-
-1. **Should the reads of activity overlap (#56) and richness (#80) against the two books become moves?** On 2026-11-26
-   you kept them as singles, in order. Nothing starts a single, and neither has started since.
-   - (a) Recommended: yes, moves 28 and 29, richness after overlap. Sessions start them in turn, each a pull
-     request of its own, as you asked on 2026-11-25. They change research notes and the check that reads them,
-     and nothing in the package.
-   - (b) no, they stay singles in order. Each starts only when you name it.
-   If not answered: they stay singles, as (b), since that is your word so far.
+- The report counts 0 closures. It had one open decision, so it went to the owner.
+- **1. Activity overlap (#56) and richness (#80) become moves: (a), yes** (the owner's answer at the plan gate,
+  2026-12-31, in #176's body): moves 28 and 29, richness after overlap, each a pull request of its own. This
+  changes the answer of 2026-11-26, which kept them as singles in order. The counts are 8 moves, 8 batches,
+  9 batched, 8 singles.
 
 ## The report
 
@@ -57,12 +51,12 @@ None. unmarked 1.5.2 is still CRAN's latest (#51), and no open issue's asks are 
 - **Move 27, umbrella #104**, batch 32, a digital PCR laboratory's results. Model `opus`. Gate: the reader's
   name, the threshold, and the columns for a rerun. Waits on move 22.
 
-On a yes to the open decision, two more, both model `fable`, no gate, headless likely:
+On decision 1's yes, two more, both model `fable`, no gate, headless likely:
 
 - **Move 28, umbrella #56**, batch 33, activity overlap against the two books.
 - **Move 29, umbrella #80**, batch 34, richness against the two books. Waits on move 28.
 
-**Moves 22 to 26 can start once this merges**, and 28 on a yes.
+**Moves 22 to 26 can start once this merges**, and 28.
 
 ### Ranked top three
 
@@ -74,7 +68,6 @@ No issue filed since the last pass names a failure that came back, so nothing is
 
 ### The singles that stay
 
-- #56, then #80: the open decision above.
 - #38, #97, #107, #139: each asks the owner whether a fit should take or return something new. The question
   and its options are in each issue's body.
 - #4 and #5: each has a function family's stem to ask the owner for, and #5 is a survey of platforms first.
@@ -96,7 +89,7 @@ crate's issue 73, for #29. Nothing open elsewhere changes a file these moves edi
 
 ### The lanes the pass makes
 
-- **Ordered:** 27 after 22, and on a yes 29 after 28.
+- **Ordered:** 27 after 22, and 29 after 28.
 - **The readers and Get started** (22, 23, 24, 27) all edit `vignettes/peek.Rmd` and `NEWS.md`; the three
   reader moves share `R/records-columns.R`, the mutation table and the notes on records, and 22 and 24 the
   dependency survey's files.
@@ -104,7 +97,7 @@ crate's issue 73, for #29. Nothing open elsewhere changes a file these moves edi
   with 22, 24 and 27, and `research/dependencies.md` with 22 and 24.
 - **Logs and news:** 25 shares `NEWS.md` with 22, 23, 24 and 27, and the alignment check's logs are written by
   every move but 23.
-- **On a yes**, 28 and 29 share the alignment check with 25, the pattern's file with 25 and 26, and
+- **The reads:** 28 and 29 share the alignment check with 25, the pattern's file with 25 and 26, and
   `research/lessons.md` with 22, 24 and 27.
 
 None but the ordered pairs needs the other's code, so none adds a wait. No document takes a section per
@@ -177,13 +170,13 @@ Each line goes at the end of the issue's body.
 - **#104**: the same with 27 and 32, and "After move 22 (#27), whose long reader it is built on."
 - **#65** and **#29**: the line on move 20 is taken out of each, since move 20 has merged.
 - **#56**: "The check's `models` now holds occupancy, multi-scale occupancy and removal; the sentence above that
-  says it holds occupancy alone is from before #39 and #52." On a yes to the open decision, the move line too, with
+  says it holds occupancy alone is from before #39 and #52." By decision 1, the move line too, with
   28 and 33; and on **#80**, with 29 and 34 and "After move 28 (#56)."
 
 ### The placed count
 
-Frozen set: 19 open issues. Batched 7 (#27, #28, #47, #65, #81, #83, #104), singles 10 (#4, #5, #29,
-#38, #51, #56, #80, #97, #107, #139), track 1 (#9), and this sweep's own issue (#176), named only in the
+Frozen set: 19 open issues. Batched 9 (#27, #28, #47, #56, #65, #80, #81, #83, #104), singles 8 (#4, #5, #29,
+#38, #51, #97, #107, #139), track 1 (#9), and this sweep's own issue (#176), named only in the
 `**Verified:**` paragraph. None closed, none transferred, none left open in a ticked batch. The coverage
 check on the draft names only #176.
 
@@ -191,19 +184,19 @@ public repo: the file, the umbrella's body and the body edits will be scanned be
 
 ## Phase 1: Write the pass
 
-- [ ] Merge `origin/main` into this branch first, whatever has landed
-- [ ] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to the sweep's
+- [x] Merge `origin/main` into this branch first, whatever has landed
+- [x] `/backlog-sweep` step 0 again (`NWO`, `VIS`, `T`); write `findings.md`'s `## Frozen set` to the sweep's
   frozen file in the git directory every time, replacing whatever is there, and refuse when that section is
   missing or empty. The record stays in `findings.md`, where the go reads it
-- [ ] Read the owner's answer to the open decision in the issue's body. On (a), set `READS_AS_MOVES = True` in
+- [x] Read the owner's answer to the open decision in the issue's body. On (a), set `READS_AS_MOVES = True` in
   `planning/active/backlog_edits.py`, and the counts above become 8 moves, 8 batches and 9 batched, 8 singles
-- [ ] `/backlog-sweep` step 5 with this pass's issue number, the draft made by
+- [x] `/backlog-sweep` step 5 with this pass's issue number, the draft made by
   `planning/active/backlog_edits.py` over origin's file, then step 6, with one umbrella body drafted, and the scan
-- [ ] Step 7: file the umbrella with no label, write its number in the file in place of the stand-in, make the
+- [x] Step 7: file the umbrella with no label, write its number in the file in place of the stand-in, make the
   body edits above, and run the tick, lanes, model and umbrella checks. A move whose umbrella is its one member
   has no batch section in its body: what the umbrella check prints of those is read, and their bodies take
   only the lines above. No closure to comment
-- [ ] Step 8 on this branch, never the default branch
+- [x] Step 8 on this branch, never the default branch
 - [ ] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge
   `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads
 - [ ] Step 8's re-read with `MODE=push` before each push
@@ -218,6 +211,6 @@ public repo: the file, the umbrella's body and the body edits will be scanned be
 - [ ] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
-The coverage check places all 19 frozen issues (#176 exempt); the reader of members lists seven of them in moves
-22 to 27, or nine in 22 to 29 on a yes; the tick check says every open move ticks cleanly on a copy; the lanes print the clashes above, one of
-them ordered, or two on a yes; the model check names no move outside the rubric; the scan is clean.
+The coverage check places all 19 frozen issues (#176 exempt); the reader of members lists nine of them in moves
+22 to 29; the tick check says every open move ticks cleanly on a copy; the lanes print the clashes above, two of
+them ordered; the model check names no move outside the rubric; the scan is clean.

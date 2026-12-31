@@ -96,3 +96,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-31
+
+- Resumed: main had not moved since the park. Decision 1 is (a), so `backlog_edits.py` ran with the reads as moves
+- The go's re-read found nothing changed: 19 open issues against 19 frozen, moves 22 to 29 unclaimed
+- Wrote `planning/backlog.md` (moves 22 to 29, batches 27 to 34); coverage, tick, lanes and model checks clean
+- Filed the umbrella of move 25 as #177, and edited the bodies of #27, #28, #29, #47, #56, #65, #80, #81, #83 and #104
+- Next: `/code-check branch`, then archive and the pull request

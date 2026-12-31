@@ -9,8 +9,8 @@ import sys
 
 STANDIN = "#90001"
 
-# #56 and #80: singles in order (owner, 2026-11-26) unless the owner answers that they become moves.
-READS_AS_MOVES = False
+# #56 and #80: singles in order (owner, 2026-11-26) until the owner answered that they become moves (2026-12-31).
+READS_AS_MOVES = True
 
 VERIFIED = """**Verified:** 2026-12-30 against 19 open issues, no move open · **Produced by:** a read of every open
 issue's body and comments. This file already placed them all: #9 as a track, this pass's own by its number and the
