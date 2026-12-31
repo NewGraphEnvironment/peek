@@ -1,6 +1,6 @@
 # What each branch learned: code, tests, readers, references and git
 
-**Verified:** 2026-12-29 against the old text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #52, #55, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161, #162 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files as what to do
+**Verified:** 2026-12-29 against the old text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #52, #55, #56, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161, #162 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files as what to do
 
 Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
 [`lessons_results.md`](lessons_results.md) holds logged runs, the mutation table and CI time, rules
@@ -187,6 +187,14 @@ that built it (#55 under #71's, #59 under #131's, #153 under #155's).
   a store built before cred#56, as knowledge's `statistics` store was. (#69, 2026-11-26)
 - **File the issue a `should change` row names before writing the row:** the check wants its number.
   (#52, 2026-11-27)
+- **Run each sentence of an issue the read files before filing it:** two of four drafts held one
+  nothing measured. (#56, 2026-12-31)
+- **"Written before its run" rests on the order of the commits** (`git log --reverse -S<name>`),
+  not on the comment that says so. (#56, 2026-12-31)
+- **Anchor no row at a line that holds a failure call:** the planted-defects runner reads
+  `bad("...")` in an anchor's text as a failure the check can report. (#56, 2026-12-31)
+- **A run's file with no `model` column joins a model's numbers by `csvs_own` only where small:**
+  measure the share of three-decimal values the pool then covers. (#56, 2026-12-31)
 - **A work whose PDF cannot be had is read from a note in the library holding its abstract,** and its
   sources row's copy starts "a note in the library", as `test-references.R` requires. (#55, 2026-12-01)
 - **A rewrite of a file strands the references rows anchored in it, and CI cannot see it,** since
