@@ -90,22 +90,13 @@ crate's issue 73, for #29. Nothing open elsewhere changes a file these moves edi
 
 ### The lanes the pass makes
 
-- **Ordered:** 27 after 22, and 29 after 28.
-- **The readers and Get started** (22, 23, 24, 27) all edit `vignettes/peek.Rmd` and `NEWS.md`; the three
-  reader moves share `R/records-columns.R`, the mutation table and the notes on records, and 22 and 24 the
-  dependency survey's files and `research/boundary.md`.
-- **The notes:** 25 and 26 share the alignment files and `research/references.md`; 26 shares `research/public.md`
-  with 22, 24 and 27, `research/dependencies.md` with 22 and 24, `data-raw/recovery_mutate.R` with 22, 24 and
-  27, and `R/pk_fit_multiscale.R` with 25, for comments that name the notes.
-- **Logs and news:** 25 shares `NEWS.md` with 22, 23, 24 and 27, and the alignment check's logs are written by
-  every move but 23.
-- **The reads:** 28 and 29 share the alignment check with 25, the pattern's file with 25 and 26, and
-  `research/lessons.md` with 22, 24 and 27.
-- **Index files:** `CLAUDE.md` is on the lines of 22, 24, 26, 27, 28 and 29 and `research/README.md` on those of 26, 28
-  and 29. Each move edits its own line there, so `lanes` does not print them.
+Two pairs are ordered: 27 after 22, and 29 after 28. Each needs what the other builds or decides. Every other pair that
+shares a file is a clash and no wait: both run, and whichever merges second brings `main` in. The sweep's lanes
+check prints each pair with its files from the Touches lines, and no copy of that list is kept here. It leaves out the index
+files, `CLAUDE.md` and `research/README.md`. In `CLAUDE.md` the reader moves (22, 24, 27) add to one passage and the two
+reads (28, 29) to another, so 22 and 24, which nothing orders, can conflict there.
 
-None but the ordered pairs needs the other's code, so none adds a wait. No document takes a section per
-move: each move edits its own place in the shared ones.
+No document takes a section per move.
 
 ### Orders outside the moves
 
@@ -216,5 +207,5 @@ public repo: the file, the umbrella's body and the body edits will be scanned be
 - [ ] `/planning-archive` on completion
 
 The coverage check places all 19 frozen issues (#176 exempt); the reader of members lists nine of them in moves
-22 to 29; the tick check says every open move ticks cleanly on a copy; the lanes print the clashes above, two of
-them ordered; the model check names no move outside the rubric; the scan is clean.
+22 to 29; the tick check says every open move ticks cleanly on a copy; the lanes print two ordered
+pairs and no move as unknown; the model check names no move outside the rubric; the scan is clean.
