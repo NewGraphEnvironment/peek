@@ -301,38 +301,38 @@ check.
 
 The review changed this part: what each new case expects, and where the counts start.
 
-- [ ] In `data-raw/bayesian_alignment_mutate.py`, add a case for each failure `csvs_own` can
+- [x] In `data-raw/bayesian_alignment_mutate.py`, add a case for each failure `csvs_own` can
   report (a file named that is not there, whose expected text is a pair, since the numbers the
   file held then fail too; a file named that has a `model` column) and one that takes the file
   out of overlap's entry and sees a number of the interval run that is in no other pool fail;
   update the docstring where it says what a case of a model beside the pattern is. No case is
   edited for `models` gaining a name. The batch's list of files does not name this one: the
   pull request says the edit follows from the check's new failures
-- [ ] Write the expected counts in `findings.md` before the run, from Phase 1's baseline run
+- [x] Write the expected counts in `findings.md` before the run, from Phase 1's baseline run
   and what this branch adds: overlap's own-file run and its two pins, the cases and failures
   of `csvs_own`, and a row or more in the pattern's fixture
-- [ ] Commit, then run `python3 data-raw/bayesian_alignment_mutate.py` from the tree as
+- [x] Commit, then run `python3 data-raw/bayesian_alignment_mutate.py` from the tree as
   committed and hold its last lines to those counts
 
 ## Phase 5: The places that name it
 
 The review changed this part: counts are taken from the files, and two more places are named.
 
-- [ ] `research/README.md`: a row for the new file, and each alignment file's count of choices
+- [x] `research/README.md`: a row for the new file, and each alignment file's count of choices
   taken from its table (the three there are stale at the baseline: 55, 37 and 35 where the
   tables have 56, 36 and 36); the pull request says the other two were corrected
-- [ ] `CLAUDE.md`, above the marker: the check "covers occupancy, multi-scale occupancy and
+- [x] `CLAUDE.md`, above the marker: the check "covers occupancy, multi-scale occupancy and
   removal" gains activity overlap (#56), and what an entry may hold gains `csvs_own`
-- [ ] `research/references.md` and any other research file that counts the reads' verdicts or
+- [x] `research/references.md` and any other research file that counts the reads' verdicts or
   names which models are read: grep for each count this branch changes, in digits and in
   words, and restate it
-- [ ] `research/lessons.md`, under "The references and the reads against the two books": what
+- [x] `research/lessons.md`, under "The references and the reads against the two books": what
   this read learned that #80's should start from
-- [ ] `data-raw/logs/bayesian_alignment/README.md`, if a log of this branch is named for one
+- [x] `data-raw/logs/bayesian_alignment/README.md`, if a log of this branch is named for one
   question
-- [ ] The research files' word count check on the new file and the pattern file; the counts
+- [x] The research files' word count check on the new file and the pattern file; the counts
   into `findings.md`
-- [ ] `lintr` on the two check files, compared with `origin/main`'s per file, linter and line
+- [x] `lintr` on the two check files, compared with `origin/main`'s per file, linter and line
 
 ## Phase 6: Review, logs, archive
 
@@ -370,6 +370,8 @@ holds for a number and for "before", the wider diff, and how the scan is run.
 
 ## Owed at the end (reported, done after merge)
 
+- [ ] `research/lessons.md` passed its line of 3,000 prose words with this branch's four lessons
+  (3,106, from 2,999); the next backlog sweep proposes what is done with it
 - [ ] #80's body says where its read starts: this read's archive, what its review found, and
   the `csvs_own` setting its two files need
 - [ ] The next backlog sweep places the issues this read files

@@ -129,3 +129,15 @@ built on 2026-12-31 by the plan session: PLAN-GATE pass 56-read-activity-overlap
 - `csvs_own` in the check's body, shown red first on 0.908
 - `research/bayesian_alignment_overlap.md`: 33 rows, 6 quotes, 54 page citations, 2,663 prose words
 - The check passes on each of the four models; overlap's run asks 18 settings
+
+## Phase 4: the planted defects (2026-12-31)
+
+- Three cases for `csvs_own`; expected counts written first
+- A first run found a row anchored at a line holding a failure call of the package's; re-anchored
+- The run from the tree as committed: 123 of 123 defects as expected, 70 failures the check can
+  report, 68 seen red, 2 excused, as written before it
+
+## Phase 5: the places that name it (2026-12-31)
+
+- `research/README.md` (a row, and three counts from the tables), `CLAUDE.md`, `research/lessons.md`
+- Word counts and `lintr` recorded; nothing new on either check file

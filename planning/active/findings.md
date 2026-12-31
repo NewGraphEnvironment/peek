@@ -498,3 +498,34 @@ failures the check can report, 66 seen red, 2 excused) and what this branch adds
 
 So: **129 runs; 123 defects, 123 failed as expected; 70 failures the check can report (66 calls
 and 4 reasons a quote fails), 68 seen red, 2 excused.**
+
+**The run.** A first run, at `df94a98`, came back `NOT AS EXPECTED`: 123 defects of 123 as
+expected, and one failure with no case, "has a detection time that is missing or not finite.".
+It is not the check's: the row `missing_visit` was anchored at a line of `R/pk_fit_overlap.R`
+that holds a failure call of the package's own, and the runner's scan of the settings file reads
+any such call, an anchor's text included, as one the check can report. The row was anchored
+instead at the function that checks a species' times (`c03962f`), and the run made again from
+that tree as committed: 129 runs, `123 defects, 123 failed as expected; ALL AS EXPECTED`, and
+`failures the check can report: 70 (66 bad() calls and 4 reasons a quote fails); 68 seen red in a
+case`, the two excused as before. The counts written before the run. 3 minutes, from 18:41:23Z
+to 18:44:23Z, with the machine's load not read. The three cases of `csvs_own` gave 7, 7 and 6
+failures: the setting's own line in the first two, and the six numbers of the interval run that
+are in no other pool.
+
+## Phase 5 (2026-12-31): the places that name it
+
+- `research/README.md`: a row for the new file; the three counts beside it taken from the
+  tables (58, 36 and 36, where it said 55, 37 and 35: the last two were stale before this
+  branch).
+- `CLAUDE.md`, above the marker: the check covers activity overlap, and an entry may name a
+  file in `csvs_own`.
+- `research/references.md` says six of the pattern's rows are `outside the books`: still six,
+  since the two rows added are `no bearing`. No other file counts the reads' verdicts (a grep
+  for the counts in digits and in words over `research/`, `CLAUDE.md`, `README.md`,
+  `vignettes/` and the logs' README).
+- `research/lessons.md`: four lessons under the reads against the two books.
+- The logs' README: no log of this branch is of a new kind, so no line.
+- Word counts, prose only: the new file 2,663 (under the 3,000 line); the pattern file 4,865
+  (4,838 on `main`, over the line before this branch); `research/lessons.md` 3,106 (2,999 on
+  `main`: this branch's four lessons take it over the line).
+- `lintr` on the check's two files: none on `main` and none on the branch.
