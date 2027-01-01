@@ -100,6 +100,8 @@ pcr_read <- function(path, sheet, survey, id, result, taxon, species, date, na) 
     if (!nzchar(species)) pcr_abort("`species` is empty: give the name of the species the PCRs were for.")
   }
   cols <- c(unlist(one), stats::setNames(result, rep("result", length(result))))
+  unnamed <- names(cols)[!nzchar(cols)]
+  if (length(unnamed)) pcr_abort("`", unnamed[1], "` is empty: give the name of a column.")
   for (col in intersect(result, unlist(one))) {
     pcr_abort("The column `", col, "` is named as a result and as `", names(one)[match(col, unlist(one))], "`.")
   }
@@ -112,10 +114,13 @@ pcr_read <- function(path, sheet, survey, id, result, taxon, species, date, na) 
       ". It has: ", paste(names(x)[nzchar(names(x))], collapse = ", "), "."
     )
   }
+  at <- attr(x, "row")
+  if (is.null(at)) at <- seq_len(nrow(x))
   x[] <- lapply(x, wi_trim)
   row <- which(rowSums(!is.na(x)) > 0)
   if (!length(row)) pcr_abort("The file ", basename(path), " holds no rows.")
   x <- x[row, , drop = FALSE]
+  row <- at[row]
 
   # an empty cell is missing whatever `na` says, and a code is trimmed as the cells are
   coded <- function(v) replace(v, v %in% wi_strip(na), NA)
@@ -210,7 +215,8 @@ pcr_records <- function(d, taxa = unique(d$taxon), date = "start") {
   two <- unique(unit[when != when[first][unit]])
   if (length(two)) {
     pcr_abort(
-      pcr_count(length(two), "PCR has", "PCRs have"), " more than one `", date, "`, for example ",
+      pcr_count(length(two), "PCR is", "PCRs are"), " on more than one `", date, "`, or on one and on none, ",
+      "for example ",
       records_unit_label(d, first[two[1]]), "."
     )
   }
@@ -257,9 +263,9 @@ pcr_shared <- function(d, unit, taxon, taxa) {
   if (length(off)) {
     pcr_abort(
       "In ", pcr_count(length(off), "sample"), " two species share no replicate label, for example ",
-      paste0("\"", apart[[off[1]]], "\"", collapse = " and "), " in ", named(part[off[1]]), ". Each was run in wells ",
-      "of its own, so number the replicates within each sample and species (1, 2, 3 for one and 1, 2, 3 for the ",
-      "other) and read the file again."
+      paste0("\"", apart[[off[1]]], "\"", collapse = " and "), " in ", named(part[off[1]]), ". Each was run in PCRs ",
+      "of its own, and every one would leave the other species unknown. Label each species' PCRs from the first ",
+      "within the sample (1, 2, 3 for one and 1, 2, 3 for the other, or the same columns) and read the file again."
     )
   }
   warning(

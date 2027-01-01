@@ -9256,6 +9256,24 @@ mutations <- list(
   ),
   # ---- the readers of PCR results (peek#27)
   list(
+    id = "pcr-column-empty", what = "an argument with no name in it left to an unclear error",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  if (length(unnamed)) pcr_abort(",
+      "  if (FALSE) pcr_abort("
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-row-place", what = "a message's row counted without the file's empty lines",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  row <- at[row]\n",
+      ""
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
     id = "pcr-long-result-many", what = "a second column of results dropped without a word",
     file = "R/pk_records_pcr_long.R",
     edits = list(c(

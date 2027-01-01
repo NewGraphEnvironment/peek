@@ -3,7 +3,8 @@
 #' Reads a file of environmental DNA (eDNA) results that has a row for each water sample and a column
 #' for each PCR run on it, and returns the detection-record table: one survey unit per PCR, a
 #' replicate of its water sample. The columns are named by argument. For a file with a row for each
-#' PCR, see [pk_records_pcr_long()], which writes the same table from the same results.
+#' PCR, see [pk_records_pcr_long()], which writes the same table from the same results where that
+#' file labels each sample's PCRs 1, 2, 3.
 #'
 #' @section What a row is:
 #' `site` is the place whose state is asked about, a pond or a sampling station, and `visit` is the
@@ -33,8 +34,9 @@
 #' The read stops, naming the first case, on: a result that is not 0, 1 or a code of `na`
 #' ("Undetermined" included, which in qPCR can mean a negative or a PCR that failed); a row with no
 #' site, visit or species; two rows for one sample and species; a date not written `YYYY-MM-DD`; a
-#' PCR with results on two dates; and a CSV that does not give up every one of its rows. A row with nothing in it
-#' is left out. In a workbook each cell is read as what it holds: see [pk_records_pcr_long()].
+#' PCR with results on two dates, or on a date and on none; and a CSV that does not give up every
+#' one of its rows. A row with nothing in it is left out. In a workbook each cell is read as what it
+#' holds: see [pk_records_pcr_long()].
 #'
 #' @inheritSection pk_records_pcr_long Before a multi-scale fit
 #'

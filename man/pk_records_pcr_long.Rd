@@ -92,8 +92,8 @@ PCRs run and another three, it reads the file and warns.
 
 The read stops, naming the first case, on: a result that is not 0, 1 or a code of \code{na}; a row with
 no site, visit, replicate or species; two rows for one PCR and species, where a rerun needs a
-label of its own; a date not written \code{YYYY-MM-DD}; a PCR with results on two dates; and a CSV that does not
-give up every one of its rows. "Undetermined" is refused too: in qPCR it can mean a negative
+label of its own; a date not written \code{YYYY-MM-DD}; a PCR with results on two dates, or on a
+date and on none; and a CSV that does not give up every one of its rows. "Undetermined" is refused too: in qPCR it can mean a negative
 or a PCR that failed, and the file's author knows which.
 
 A row with nothing in it is left out. In a workbook each cell is read as what it holds, so a

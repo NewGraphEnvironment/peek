@@ -119,6 +119,8 @@ test_that("a file whose columns or species are not named rightly is refused, say
     "has no column `tube` (`replicate`) or `qpcr` (`result`). It has: pond, day, well, fish, pcr.", fixed = TRUE
   )
   expect_error(read_long(d, date = "when"), "has no column `when` (`date`)", fixed = TRUE)
+  expect_error(read_long(d, visit = ""), "`visit` is empty: give the name of a column", fixed = TRUE)
+  expect_error(read_long(d, result = ""), "`result` is empty: give the name of a column", fixed = TRUE)
   expect_error(read_long(d, taxon = NULL), "`taxon`, the column that names the species, or `species`", fixed = TRUE)
   expect_error(read_long(d, species = "pike"), "`taxon`, the column that names the species, or `species`", fixed = TRUE)
   expect_error(read_long(d, taxon = NULL, species = " "), "`species`", fixed = TRUE)
@@ -173,7 +175,8 @@ test_that("a date is YYYY-MM-DD, missing where it is missing, and one to a PCR",
   for (other in c("2026-06-02", "")) {
     d$when[2] <- other
     expect_error(
-      read_long(d, date = "when"), "1 PCR has more than one `when`, for example ponds / Otter / 2026-06-01 / B",
+      read_long(d, date = "when"),
+      "1 PCR is on more than one `when`, or on one and on none, for example ponds / Otter / 2026-06-01 / B",
       fixed = TRUE
     )
   }
@@ -198,6 +201,9 @@ test_that("a CSV is read to its last row, however its lines end, and one that ca
   expect_identical(read(charToRaw(paste0("\n", sub("\nOtter,s1,2", "\n\nOtter,s1,2", text), "\n\n"))), want)
   expect_identical(read(charToRaw(gsub("\n", "\r\n", paste0(text, "\n\n")))), want)
   expect_error(read(charToRaw("\n\n")), "it is empty", fixed = TRUE)
+  # and a message still says the row the file has, the empty lines counted and not those before the header
+  late <- charToRaw("\n\npond,day,well,pcr\n\nOtter,s1,1,0\n\n,,,\nOtter,s1,2,5\n")
+  expect_error(read(late), "for example \"5\" in row 5 below the header", fixed = TRUE)
   # columns with no name, as a spreadsheet saves for cells once used
   spare <- gsub("\n", ",,\n", paste0(text, "\n"))
   expect_identical(read(charToRaw(spare)), want)

@@ -115,3 +115,10 @@ mandate; the merge stays with me.
   them (`data-raw/logs/records_pcr_compare/20270101_i27_*`).
 - Phase 1's own review: two rounds of findings in the help text, none in the code; round 3 is an
   enumeration of the help page's claims.
+- Branch review: round 1 found 8 (two false help sentences, six fragile spots, no wrong table), round 2
+  found 5, three of them inside round 1's fixes, so the loop ends by an enumeration. Merged `main`
+  (0.11.2, which rewrote `vignettes/peek.Rmd`).
+- Left as it is: two PCRs of one sample may carry different dates. The gate's rule is of one unit.
+- To do: round 3 (enumeration) and its fixes, the verdict (`/code-check` step 4b), the whole suite with
+  `TESTTHAT_CPUS=4`, the mutation rows by id, the public scan, `/planning-archive`, `/gh-pr-push`
+  (`Bump: minor`), then the checks.

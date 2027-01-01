@@ -121,7 +121,9 @@ wi_abort <- function(...) chk::abort_chk(..., tidy = FALSE)
 # the record it starts would be refused. The PCR readers read their CSVs here too (peek#27), and say
 # in `whose` what a message is to call the file's owner. Theirs are kept `by_hand`, where an empty
 # line, and several columns with no name (what a spreadsheet saves for cells once used), hold
-# nothing and are let through; a platform's export has neither, so there each stops the read.
+# nothing and are let through; a platform's export has neither, so there each stops the read. Such a
+# file comes back with an attribute `row`: the place of each row under the header, the empty lines
+# counted, for a message that says which row is wrong.
 wi_csv_read <- function(f, whose = "The bundle's", by_hand = FALSE) {
   if (!file.exists(f)) wi_abort("The bundle has no ", basename(f), ": ", f, ".")
   bad <- function(why) wi_abort(whose, " ", basename(f), " could not be read: ", why, ".")
@@ -150,6 +152,7 @@ wi_csv_read <- function(f, whose = "The bundle's", by_hand = FALSE) {
   # fails the shape below, as a stray quote does
   open <- cumsum(quotes) %% 2 == 1
   empty <- by_hand & !nzchar(lines) & !open
+  place <- unique(cumsum(c(1L, !open[-length(open)]))[!empty])
   lines <- lines[!empty]
   open <- open[!empty]
   if (!length(lines)) bad("it is empty")
@@ -192,6 +195,7 @@ wi_csv_read <- function(f, whose = "The bundle's", by_hand = FALSE) {
   # and a file of carriage-return line ends is refused above
   n_records <- max(record)
   if (nrow(out) != n_records - 1L) bad(paste(nrow(out), "rows read from", n_records - 1L, "records"))
+  if (by_hand) attr(out, "row") <- place[-1] - place[1]
   out
 }
 
