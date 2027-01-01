@@ -97,3 +97,19 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2027-01-01 (UTC)
+
+- Resumed on the M4 Max. Merged `main` (0.11.2; #47 and #56 had landed): `vignettes/peek.Rmd`, `NEWS.md`,
+  `DESCRIPTION`, `data-raw/recovery_mutate.R` and `CLAUDE.md` had moved, none against the plan.
+- Phase 1 (`d2e0d95`): the owner's four answers recorded; #193 and #194 filed after the drafts' figures were
+  measured again; #28 retitled to the archive reader; xml2 measured alone. The plan's row in
+  `research/dependencies.csv` was wrong: the survey refuses rows of two days.
+- Phases 2 and 3 (`c3abb57`): tests, then the reader. The real archives gave every count the plan measured, and
+  one defect the tests had missed: every event of an archive of occurrences alone counted as lacking an event row.
+- Phase 4 (`dede4f3`): the comparison, run on the committed code; its first run refused one difference with no
+  cause, a merged pair of records with no offset, which the script now counts.
+- Phase 5 (`3fcf084`): the documents that name the readers.
+- Phase 6: 118 rows and `records-readers-missing`. First run 115 of 119 noticed; the four were two weak tests, one
+  test that could not see its defect and one row that planted none. R drops a byte-order mark itself in a UTF-8
+  session, so that row shows only before a quoted field.

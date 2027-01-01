@@ -147,17 +147,17 @@ Owner, 2027-01-01 (the plan gate, as #28's body holds them):
 
 ## Phase 4: Compare with the tables read now
 
-- [ ] `data-raw/records_dwca_compare.R`, its paths by environment variable as `records_wi_compare.R` takes them, ending in an error on a difference with no cause
-- [ ] Compared by key, not by totals *(review C1)*: drop, taxon, clock time and count for the first archive, drop, taxon and count for the second, and each visit's coordinates and date for both; empty drops matched by id and date; the UTC times of a few records typed by hand
-- [ ] First archive: 2,922 visits at 2,888 places, 33,850 rows from 33,851 records (one pair at one second), the same total count, 4,839 records with no offset
-- [ ] Second archive: 567 visits with fish and 4,002 taxon rows on both sides, the same total count; 144 empty visits here against 123, the 21 listed by id, being those whose id another campaign used
-- [ ] Logs in `data-raw/logs/records_dwca_compare/`; `research/records.md` says what differed and why
+- [x] `data-raw/records_dwca_compare.R`, its paths by environment variable as `records_wi_compare.R` takes them, ending in an error on a difference with no cause
+- [x] Compared by key, not by totals *(review C1)*: drop, taxon, clock time and count for the first archive, drop, taxon and count for the second, and each visit's coordinates and date for both; empty drops matched by id and date; the UTC times of a few records typed by hand
+- [x] First archive: 2,922 visits at 2,888 places, 33,850 rows from 33,851 records (one pair at one second, both with no offset), the same total count, 4,839 records with no offset
+- [x] Second archive: 567 visits with fish and 4,002 taxon rows on both sides, the same total count; 144 empty visits here against 123, the 21 listed by id, being those whose id another campaign used
+- [x] Logs in `data-raw/logs/records_dwca_compare/`; `research/records.md` says what differed and why
 
 ## Phase 5: The documents that name the readers
 
-- [ ] `vignettes/peek.Rmd` ("It reads two sources so far"), `research/boundary.md` (the converters' row and the count of what is not built), `research/public.md` (the reader row and the dependency row), `CLAUDE.md`, `NEWS.md` under a development heading
-- [ ] `research/lessons.md` is one word under its limit: a lesson goes in only by replacing or tightening another
-- [ ] `pkgdown::check_pkgdown()`; the article builds
+- [x] `vignettes/peek.Rmd` ("It reads two sources so far"), `research/boundary.md` (the converters' row and the count of what is not built), `research/public.md` (the reader row and the dependency row), `CLAUDE.md`, `NEWS.md` under a development heading
+- [x] `research/lessons.md` is one word under its limit: a lesson goes in only by replacing or tightening another
+- [x] `pkgdown::check_pkgdown()`; the article builds
 
 ## Phase 6: Guards shown red
 
