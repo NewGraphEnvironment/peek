@@ -77,33 +77,33 @@ is the answer the backlog suggested.
 
 ## Phase 1: move every section, unchanged
 
-- [ ] `git fetch` and `git merge origin/main`; note the `origin/main` SHA in `findings.md`. It is the
+- [x] `git fetch` and `git merge origin/main`; note the `origin/main` SHA in `findings.md`. It is the
       "old" text every check below reads, not `HEAD`
-- [ ] Add the four new files the batch does not name (`recovery_search.md`, `recovery_penalised.md`,
+- [x] Add the four new files the batch does not name (`recovery_search.md`, `recovery_penalised.md`,
       `recovery_multiscale_rule.md`, `recovery_guards.md`) and the eight log READMEs of Phase 4 to batch
       31's **Touches** in `planning/backlog.md`. The file's other mentions are of done batches and dated
       history, and stay
-- [ ] Move the sections to the files in the table above, each as one block, headings raised so that
+- [x] Move the sections to the files in the table above, each as one block, headings raised so that
       each file has one `#` title ("Removal on simulated surveys") and starts its sections at `##`.
       In `recovery_search.md` the three headings say their model where two could be confused, and in
       `recovery_guards.md` the four sections take their model's name until Phase 2 makes them one.
       The two "What this does not show" lists split by bullet
-- [ ] A header line for each file: `**Verified:** <date> · **Issues:** ... · **Produced by:** ... ·
+- [x] A header line for each file: `**Verified:** <date> · **Issues:** ... · **Produced by:** ... ·
       **Log:** ...`, from the old header's parts that are about that file. The date is the day its
       numbers were last produced (2026-12-02 for the five logged runs), never the day its words were
       cut; where a part was produced another day, that part's date follows it. The index carries
       2026-12-02 too
-- [ ] `data-raw/recovery_tables.R` reads every `research/recovery*.md` that holds a marker, makes
+- [x] `data-raw/recovery_tables.R` reads every `research/recovery*.md` that holds a marker, makes
       every table before it writes any file, and stops on a marker that stands in two places. Its
       header says so. Show both of its stops on a marker red by hand on a copy (a marker doubled
       across two files; a missing end marker), and that nothing was written
-- [ ] Write `planning/active/recovery_check.py`, reading the old file from the noted SHA. For this
+- [x] Write `planning/active/recovery_check.py`, reading the old file from the noted SHA. For this
       phase it stops unless the body of every old section, its heading line left out, is in exactly one
       new file, and each point of the two "What this does not show" lists likewise; the old file's lines
       above "What was decided" are exempt, by name. For every phase it stops unless each of the 35
       marked tables, markers included, and each table typed by hand is in exactly one new file, once,
       compared as one run of lines: single lines repeat (`|---|---|---|` is in several)
-- [ ] Run `data-raw/recovery_tables.R`: 35 tables rewritten, no file changed
+- [x] Run `data-raw/recovery_tables.R`: 35 tables rewritten, no file changed
 
 ## Phase 2: the ledger, then the index and the guards
 

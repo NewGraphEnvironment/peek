@@ -47,3 +47,16 @@ Move 26 of `planning/backlog.md`: read batch 31 there before planning.
 ## Errors met
 
 None yet.
+
+## Phase 1 (2026-12-31)
+
+- **The old text is `origin/main` at `d7df1aa`**, merged as `3fae784`: every check reads
+  `research/recovery.md` from it. Since the park only #56 landed; it left `recovery.md`, `R/` and
+  `tests/` alone, and added `research/bayesian_alignment_overlap.md`, whose line 9 cites the notes
+  (added to Phase 4).
+- The move: 49 sections into ten files; `recovery_check.py --moved` finds 35 marked tables, 10
+  typed ones (98 lines), and 57 bodies and list points, each in one new file once. Red on a changed
+  typed line, a lost marker, a table in two files, a changed section and a changed list point.
+- `data-raw/recovery_tables.R` rewrites 35 tables in 7 files with no byte changed. Its stops, on a
+  copy: a marker doubled across two files, and a missing end marker in a file's last table and in
+  an earlier one, each with nothing written; a stale value with neither defect is rewritten.

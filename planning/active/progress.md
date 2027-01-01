@@ -102,3 +102,8 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-31, resumed
+
+- Merged `origin/main` (`d7df1aa`, #56); no plan file that moved changes a phase
+- Phase 1: every section moved unchanged into a file a model, with the check that holds it
