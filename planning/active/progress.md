@@ -111,3 +111,4 @@ mandate; the merge stays with me.
 - Phase 3 begun: occupancy and search condensed (working tree; their ledger rows and the commit come next)
 - Phase 3: each file cut to what holds, all ten under 3,000 words; ledger green
 - Phase 4: every citation points at the file that holds the passage; comment lines only under R/ and tests/; alignment check PASS
+- Phase 5: main had not moved; ledger, research check, tables, alignment check and public scan (nothing added against main) all pass

@@ -230,13 +230,13 @@ is the answer the backlog suggested.
 
 ## Phase 5: take in what landed since, and prove it
 
-- [ ] `git fetch` and `git merge origin/main`. Where `main` changed `research/recovery.md`, put the
+- [x] `git fetch` and `git merge origin/main`. Where `main` changed `research/recovery.md`, put the
       change in the file that now holds the passage, add its ledger row, and move the old SHA
       forward; then search again for citations `main` added (#56 and #177 may cite these notes, #27
       and #28 add rows to the mutation table)
-- [ ] `recovery_check.py`, the research check and `data-raw/recovery_tables.R` again
-- [ ] `Rscript data-raw/bayesian_alignment_check.R` passes, its log committed
-- [ ] The public scan, `python3 data-raw/public_scan.py --only tree`, with the terms and the other
+- [x] `recovery_check.py`, the research check and `data-raw/recovery_tables.R` again
+- [x] `Rscript data-raw/bayesian_alignment_check.R` passes, its log committed
+- [x] The public scan, `python3 data-raw/public_scan.py --only tree`, with the terms and the other
       arguments its header and `CLAUDE.md` ("The repository is written as public") name
 
 ## Validation
