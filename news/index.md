@@ -1,6 +1,6 @@
 # Changelog
 
-## peek (development version)
+## peek 0.11.2
 
 - [Get
   started](https://newgraphenvironment.github.io/peek/articles/peek.html)

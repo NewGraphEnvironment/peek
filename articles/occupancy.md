@@ -471,10 +471,10 @@ heterogeneity. A lot is half the sites with a detection of 95% and half
 
 To cite `peek`:
 
-    Irvine A (2026). _peek: Turn Detection Records into What Was There and
+    Irvine A (2027). _peek: Turn Detection Records into What Was There and
     How Often It Was Missed_. New Graph Environment Ltd.
     doi:10.5281/zenodo.24726219 <https://doi.org/10.5281/zenodo.24726219>.
-    Version 0.11.1, <https://github.com/NewGraphEnvironment/peek>.
+    Version 0.11.2, <https://github.com/NewGraphEnvironment/peek>.
 
 ## References
 
