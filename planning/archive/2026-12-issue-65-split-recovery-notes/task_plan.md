@@ -247,5 +247,5 @@ is the answer the backlog suggested.
       a condition, a referent or an order lost: at #132 that is what a check of names and numbers
       passed and readers found
 - [x] PWF checkboxes match landed work
-- [ ] `Bump: none` in the pull request's body
-- [ ] `/planning-archive` on completion
+- [x] `Bump: none` in the pull request's body
+- [x] `/planning-archive` on completion
