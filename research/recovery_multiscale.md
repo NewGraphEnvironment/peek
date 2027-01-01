@@ -2,6 +2,8 @@
 
 **Verified:** 2026-12-02 (fit times 2026-11-18) · **Issues:** #11 (the model); #21 and #38 (the goodness-of-fit check that does not apply); #109 (the floor above occupancy 0.5) · **Produced by:** `data-raw/recovery_run.R multiscale`, whose CSVs `data-raw/recovery_tables.R` writes the tables from; `data-raw/multiscale_time.R` for fit times · **Log:** `data-raw/logs/recovery_run/*_recovery_run_multiscale.txt`, `data-raw/logs/multiscale_time/`
 
+The bar and its terms are in `research/recovery.md`.
+
 `pk_fit_multiscale()` (#11) is for a survey with two levels of repeats, such as water samples at
 a site each run as several PCR replicates. It estimates occupancy (psi), the probability that a
 sample taken at a site that holds the species carries its DNA (theta), and the probability that
@@ -74,7 +76,7 @@ and the floor above 0.5, which since #109 reaches 0.7 again. Each is in
 it is a hard case from #68 on, with every number it had as a standard design. The rest of the
 designs kept their place through each change.
 
-The logged run every table in this file is from, as its bundle records it:
+The logged run every table below is from, as its bundle records it:
 
 <!-- table: multiscale built -->
 | the logged run | value |

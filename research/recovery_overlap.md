@@ -2,6 +2,8 @@
 
 **Verified:** 2026-12-02 · **Issues:** #13 (the estimate); #55 (the step from records to times of day); #94 (the papers read) · **Produced by:** `data-raw/recovery_run.R overlap`, whose CSVs `data-raw/recovery_tables.R` writes the tables from; `data-raw/overlap_smoothing.R` and `data-raw/overlap_interval.R`, which write `recovery_smoothing.csv` and `recovery_interval.csv`, for the smoothing, the detections floor and the interval · **Log:** `data-raw/logs/recovery_run/*_recovery_run_overlap.txt`, `data-raw/logs/overlap_smoothing/`, `data-raw/logs/overlap_interval/`
 
+The bar and its terms are in `research/recovery.md`.
+
 `pk_fit_overlap()` (#13) is for the times of day two species were detected, as camera traps
 record them. It estimates how much the two species' activity patterns overlap: the coefficient
 of overlapping, 1 where the patterns are the same and 0 where the species are never active at

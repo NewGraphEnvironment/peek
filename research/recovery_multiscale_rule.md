@@ -2,6 +2,8 @@
 
 **Verified:** 2026-12-02 (the floor above occupancy 0.5; the floor's grid, the share with three samples, the range and sites that share water 2026-11-27) · **Issues:** #49 (the floor on site detection); #50 and #90 (sites that share water); #86 (the range of occupancy); #88 and #92 (the rule read on three samples a site); #102 and #109 (the floor above 0.5) · **Produced by:** `data-raw/multiscale_samples.R` for surveys at the rule's floors and the grids its answers were chosen on; `data-raw/multiscale_shared.R` for sites that share water · **Log:** `data-raw/logs/multiscale_samples/`, `data-raw/logs/multiscale_shared/`
 
+The bar and its terms are in `research/recovery.md`.
+
 The rule itself, and the designs it admits, are in `research/recovery_multiscale.md`, "The
 designs, and the rule".
 

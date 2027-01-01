@@ -53,10 +53,11 @@ and on a test file in which no test ran.
 - no .bib author is written with a suffix inside the family name
 
 They read the record, the `.bib` files, `DESCRIPTION` and the script that writes the `.bib`, no
-file under `R/`, and call no function of the package. A row restores a defect in a file under
-`R/`, so none is written for them. Each was shown red by hand: the literature entries' test with
-the entries' rows taken out of a copy of the record (`planning/archive/`, issue 67), and the
-other two at `fb2d3ca` on 2026-12-01, by a library item key lower-cased in
+file under `R/`, and call no function of the package. A row restores a defect in the package's
+code, a file under `R/` in all but one (`rem-gof-table-check`, in `data-raw/recovery_run.R`), so
+none is written for them. Each was shown red by hand: the literature entries' test with the
+entries' rows taken out of a copy of the record (`planning/archive/`, issue 67), and the other
+two at `fb2d3ca` on 2026-12-01, by a library item key lower-cased in
 `research/references_sources.csv` and an author written `Rowcliffe Jr., Marcus` in
 `vignettes/overlap.bib`, each turning its test red and only that test.
 
@@ -86,8 +87,9 @@ refusals, are each shown red by hand when written. Where some are recorded, unde
   test red**, so it is read by its `red:` lines, which must name the test it is for: among them
   the row for the machine a run records (#35), the two for the floor on site detection (#68) and
   the one that holds richness's coverage against 1 (#14).
-- **The recovery tests' floor is 0.90**, so a 90% interval returned as a 95% one is noticed by
-  the tests that compare an interval with `unmarked`'s, and not by the recovery tests.
+- **The recovery tests' floor is 0.90**, so occupancy's 90% interval returned as a 95% one is
+  noticed by the tests that compare an interval with `unmarked`'s, and not by the recovery
+  tests.
 - **Six of #2's rows go red on a message's wording**: a later line refuses the same input in
   other words (a table that is not a data frame, a missing column, a visit of zero days, units
   with no dates, two strings for `visit`). How #2's review got from "a row per guard" to "every

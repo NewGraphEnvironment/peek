@@ -1,6 +1,8 @@
 # Single-season occupancy on simulated surveys
 
-**Verified:** 2026-12-02 (the two machines compared on `split` 2026-11-18, the boundary rule's probes 2026-11-16) · **Issues:** #3 (the model); #19 (what a fit reports at a boundary); #20 (the state of a site with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open); #35 (why `split` differs between two machines) · **Produced by:** `data-raw/recovery_run.R occupancy`, which writes `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`, `recovery_states.csv` and the starts table's `recovery_starts.csv`; the tables here, bar the boundary rule's, which is typed from #19's probes, are written from those by `data-raw/recovery_tables.R`, and one, of where the logged run was made, from the run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line each and compares two machines' · **Log:** `data-raw/logs/recovery_run/*_recovery_run_occupancy.txt`, `data-raw/logs/recovery_run/*_recovery_run-fits_*`
+**Verified:** 2026-12-02 (the two machines compared on `split` 2026-11-18, the boundary rule's probes 2026-11-16) · **Issues:** #3 (the model); #19 (what a fit reports at a boundary); #20 (the state of a site with no detection); #21 (a goodness-of-fit check that says when it does not apply; #38 for what it left open); #35 (why `split` differs between two machines) · **Produced by:** `data-raw/recovery_run.R occupancy`, which writes `recovery_designs.csv`, `recovery.csv`, `recovery_flags.csv`, `recovery_gof.csv`, `recovery_states.csv` and the starts table's `recovery_starts.csv` (that table is in `recovery_search.md`); the tables here, bar the boundary rule's, which is typed from #19's probes, are written from those by `data-raw/recovery_tables.R`, and one, of where the logged run was made, from the run's bundle; `data-raw/recovery_run-fits.R` prints one design's fits a line each and compares two machines' · **Log:** `data-raw/logs/recovery_run/*_recovery_run_occupancy.txt`, `data-raw/logs/recovery_run/*_recovery_run-fits_*`
+
+The bar and its terms are in `research/recovery.md`.
 
 The logged run every table here is from, bar the boundary rule's (which is from #19's probes),
 as its bundle records it:
@@ -124,11 +126,11 @@ code and seed, gave the same numbers on every other design. Fitted on both and c
 fit (`data-raw/recovery_run-fits.R`;
 `data-raw/logs/recovery_run/20261118_recovery_run-fits_occupancy_split*.txt`), 579 of the 2,000
 `split` fits differ in something printed: with no finite best slope the search climbs until its
-limit of 100 steps, and where it stands then carries every last-digit difference of the steps
-before. What differs in the last digits between the two machines was not isolated: the OS (macOS
-26.6.2 and 15.6.1) and the Accelerate it ships, or the CPU. Since #85 `split`'s design is
-searched on its form (`research/recovery_search.md`), to a limit of 1,000 steps, and the
-comparison of machines was not made again.
+limit of 100 steps, where 0.947 and 0.949 of the fits end, and where it stands then carries
+every last-digit difference of the steps before. What differs in the last digits between the two
+machines was not isolated: the OS (macOS 26.6.2 and 15.6.1) and the Accelerate it ships, or the
+CPU. Since #85 `split`'s design is searched on its form (`research/recovery_search.md`), to a
+limit of 1,000 steps, and the comparison of machines was not made again.
 
   So the difference cannot be removed without changing how the model is fitted, and rounding
   what is written would not make two machines agree. The run records its machine instead

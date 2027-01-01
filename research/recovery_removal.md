@@ -2,6 +2,8 @@
 
 **Verified:** 2026-12-02 · **Issues:** #12 (the model); #95 (the `optimiser` row not run); #96 and #105 (capture that differs among sites); #98 (a catch that did not fall); #109 (`gof_sites`) · **Produced by:** `data-raw/recovery_run.R removal`, whose CSVs `data-raw/recovery_tables.R` writes the tables from; `data-raw/removal_gof_choose.R` for the second goodness-of-fit statistic · **Log:** `data-raw/logs/recovery_run/*_recovery_run_removal.txt`, `data-raw/logs/removal_gof/`
 
+The bar and its terms are in `research/recovery.md`.
+
 `pk_fit_removal()` (#12) is for catches on repeated passes through a closed site, such as
 electrofishing passes between stop nets. It estimates the capture probability of one pass (p),
 shared by every site and pass, and the abundance at each site (N).
@@ -60,7 +62,8 @@ individuals caught before a multi-pass removal estimate. The original was not re
 read sets a number of sites; 30 is ours. The floor design moved from the gate's N 20 to N 40
 with it, before any fit.
 
-The logged run every table in this file is from, as its bundle records it:
+The logged run the tables below are from, bar the candidate statistics'
+(`removal_gof_choose.R`'s), as its bundle records it:
 
 <!-- table: removal built -->
 | the logged run | value |

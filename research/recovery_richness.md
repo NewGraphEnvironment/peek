@@ -2,6 +2,8 @@
 
 **Verified:** 2026-12-02 (a site as the unit 2026-12-26) · **Issues:** #14 (the model); #59 and #131 (the step from records to the matrix, and what a unit is) · **Produced by:** `data-raw/recovery_run.R richness`, whose CSVs `data-raw/recovery_tables.R` writes the tables from; `data-raw/richness_range.R`, which writes `recovery_range.csv` and `recovery_range_theirs.csv`, for the range of sizes and for what iNEXT's own two intervals do; `data-raw/richness_units.R` for a visit or a site as the unit · **Log:** `data-raw/logs/recovery_run/*_recovery_run_richness.txt`, `data-raw/logs/richness_range/`, `data-raw/logs/richness_units/`
 
+The bar is in `research/recovery.md`.
+
 `pk_fit_richness()` (#14) is for which species each unit of a survey detected, such as each
 camera station. It estimates how many species the community the units sample holds, and the
 survey's sample coverage: of all the detections a unit is expected to make, the share that
@@ -89,19 +91,20 @@ coverage: the detected species' share of the summed `psi * p`.
 
 ## What iNEXT's intervals did, and what a fit reports
 
-A prototype came before any test. It found three things, each since measured again by a script
-that is kept (`data-raw/richness_range.R`, next section):
+A prototype came before any test and found three things, each since measured again by
+`data-raw/richness_range.R` (next section):
 
-- **iNEXT's interval for richness holds the truth too seldom, and least at 1,000 units of
-  the eight sizes run.** `ChaoRichness()` has three branches. In two, where its estimate adds
+- **iNEXT's interval for richness holds the truth too seldom, and least at 1,000 units of the
+  eight sizes run.** `ChaoRichness()` has three branches. In two, where its estimate adds
   species to those observed, it takes the species not observed as log-normal and adds them to
   the species observed, so its lower end is above the count observed: a survey that has found
-  every species gets an estimate above the truth and an interval that is wholly above it. In
-  the third, where no species is detected in exactly one unit (or one is and none in exactly
-  two), the estimate is the species observed and the interval a short normal one, cut off
-  below at the species observed, which none of the papers read gives. On the camera spread
-  iNEXT's interval holds the truth in 0.861 of surveys at 60 units, 0.913 at 250, 0.825 at
-  600, 0.611 at 1,000 and 0.747 at 2,000, where three fits in four are in the third branch (on 400 surveys).
+  every species gets an estimate above the truth and an interval that is wholly above it. In the
+  third, where no species is detected in exactly one unit (or one is and none in exactly two),
+  the estimate is the species observed and the interval a short normal one, cut off below at the
+  species observed, which none of the papers read gives. On the camera spread iNEXT's interval
+  holds the truth in 0.861 of surveys at 60 units, 0.913 at 250, 0.825 at 600, 0.611 at 1,000
+  and 0.747 at 2,000, where three fits in four are in the third branch (a review probe of 400
+  surveys, in #14's archive).
 - **The estimate is no lower bound from about 150 units.** Its mean is 2 to 4% above the truth
   from 150 to 1,000 units of the camera spread, by up to 12 Monte Carlo errors: it divides by
   the number of species detected in exactly two units, which is small there.
@@ -181,14 +184,14 @@ size run. The camera spread chooses; the other three are reported.
 | `even` | 2000 | 30 | 30.0 | 30.00 | 0.0000 | 0.0000 | 1.000 | 0.0000 | 1.000 | 0.0000 | yes | 0.000 | 0.000 |
 <!-- end table -->
 
-**It chose 600 to 2,000 units** (`data-raw/logs/richness_range/20261123_i14_*`), on the M1 Max
-and again on the M4 Max. The floor's cell is 3.5 Monte Carlo errors inside on the mean and 10 on
-the interval. At 400 units the mean is 4.2% above the truth: inside the bar, and half an error
-short of the two to spare (0.0420 + 2 x 0.0052 = 0.0524), so 400 is outside and the sizes below
-it do not count, though 150 and 250 are each inside on their own. The exploratory runs before it
-had pointed to a floor of about 150, and the owner was told so with the result. **Not taken, and
-the owner's alone to take:** a floor of 150, which the rule gives only if 400 is let in. Read
-with no errors to spare the floor is 100. Either changes a rule written before its run.
+**It chose 600 to 2,000 units** (`data-raw/logs/richness_range/20261123_i14_*`). The floor's
+cell is 3.5 Monte Carlo errors inside on the mean and 10 on the interval. At 400 units the mean
+is 4.2% above the truth: inside the bar, and half an error short of the two to spare (0.0420 + 2
+x 0.0052 = 0.0524), so 400 is outside and the sizes below it do not count, though 150 and 250
+are each inside on their own. The exploratory runs before it had pointed to a floor of about
+150, and the owner was told so with the result. **Not taken, and the owner's alone to take:** a
+floor of 150, which the rule gives only if 400 is let in. Read with no errors to spare the floor
+is 100. Either changes a rule written before its run.
 
 The second camera spread (62 species, 20 of them at 0.001) is inside from 400 units, so with
 both spreads choosing, as the owner was offered at the gate of the rule, the floor is still
@@ -213,7 +216,7 @@ its expected coverage is 0.98, because ten common species make nearly every dete
 was found from the designs' facts before any fit, and the rule was replaced by the range
 run's with the owner's two decisions.
 
-The logged run every table below is from, as its bundle records it:
+The logged run every table below is from, bar the units table, as its bundle records it:
 
 <!-- table: richness built -->
 | the logged run | value |

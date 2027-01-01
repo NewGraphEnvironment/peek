@@ -2,6 +2,8 @@
 
 **Verified:** 2026-11-28 · **Issues:** #23 (the measurement); #31 (the bootstrap interval); #33 (how far a penalty moves one survey; #107 builds it, if at all); #70 (the designs searched on a form) · **Produced by:** `data-raw/recovery_run-penalised.R`, which writes `recovery_penalised.csv`, `recovery_penalised_bootstrap.csv` and `recovery_sensitivity.csv`; the tables here are written from those by `data-raw/recovery_tables.R` · **Log:** `data-raw/logs/recovery_run/*_recovery_run-penalised_*`
 
+The bar and its terms are in `research/recovery.md`.
+
 peek fits by maximum likelihood on purpose (owner, 2026-11-16, #18). Both books it was read
 against propose a weak prior for the case `low_p` shows, an estimate that runs to the edge
 (`research/bayesian_alignment.md`, row `likelihood_no_prior`). This measures one, as a

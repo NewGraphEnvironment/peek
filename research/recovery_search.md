@@ -7,9 +7,9 @@
 From its default starting values (every coefficient 0), `unmarked::occu()` can stop with psi at
 1, convergence code 0 and no warning, at a likelihood well below the maximum. On 1,000 surveys
 of the `long_weak` design it did so with psi above 0.99 in 46 fits, their log-likelihood a
-median of 4.54 below a fit started from the data; one of the 46 was a true boundary. The
-package's own tests held another: `occu()`, used as the oracle for a fit with `p ~ effort`,
-returned a logit psi of 14.6.
+median of 4.54 below a fit started from the data; one of the 46 was a true boundary. A further
+case was already in the package's own tests, where `occu()`, used as the oracle for a fit with
+`p ~ effort`, returned a logit psi of 14.6.
 
 `pk_fit_occupancy()` therefore fits twice, from the default and from the share of sites with a
 detection and the detection rate at those sites, and keeps the default's fit unless the other's
@@ -48,13 +48,13 @@ covariance are carried back to the formula as written, the Hessian a fit keeps i
 and the map lives in the frame a goodness-of-fit refit is handed, so a refit searches on the
 form too.
 
-At unmarked's default stopping rule the search on the form still ended short of the top, by
-more than 1e-6 in 31 of the 103 surveys where the fit of `poly(x, 2)` on `poly`'s own columns
-fails no check, by up to 8.8e-4. So wherever a design is searched on its form, the whole fit
-hands `optim()` a relative tolerance of `1e-12` and a limit of 1,000 steps (owner,
-2026-11-27); a fit whose formulas each give one column keeps unmarked's default and is
-`occu()`'s own. Measured on the fit as shipped (`planning/archive/`, issue 93, findings), on
-those 103 surveys:
+At unmarked's default stopping rule the search on the form still ended short of the top, by more
+than 1e-6 in 31 of the 103 surveys where the fit of `poly(x, 2)` as it was before #85 (unmarked
+on `poly`'s own columns, two starts) fails no check, by up to 8.8e-4. So wherever a design is
+searched on its form, the whole fit hands `optim()` a relative tolerance of `1e-12` and a limit
+of 1,000 steps (owner, 2026-11-27); a fit whose formulas each give one column keeps unmarked's
+default and is `occu()`'s own. Measured on the fit as shipped (`planning/archive/`, issue 93,
+findings), on those 103 surveys:
 
 - `x + I(x^2)` is never more than 2.0e-10 below the top, found by a tight search of the
   likelihood written apart; the rule #40 was held to, 1e-6, is met;
