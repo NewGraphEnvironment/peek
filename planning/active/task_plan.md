@@ -37,41 +37,27 @@ Mechanism, decided while planning (2026-12-31), each with its reason:
   and so the page's address and its place as Get started, stay.
 - **The full mutation table is not run**: nothing under `R/` changes, so no model's code digest moves
   and no logged run is due. The new rows are run by id.
-- **These phases are for answer (a) below.** On any other answer Phase 1 is planned again before it is
-  built: (b) and (c) add a file under `R/` and a help page, so the last line of Validation changes too.
 
-## Open decisions
+Answered by the owner at the plan gate, 2027-01-01 (the issue's `### Answered at the plan gate`):
 
-1. **How does a reader of Get started get the example survey?** The page needs a table of records the
-   reader can load, and the backlog leaves this choice to you.
-   - (a) Recommended: a second example file inside the package, loaded with one line, the way five help
-     pages load their example now. Nothing new appears in the function reference. It can be
-     changed or removed later; only someone who copied the page's line would notice.
-   - (b) a named dataset with a help page of its own. The line is shorter to type, and the reference
-     gains a Datasets section. Removing or renaming it later would break code that uses it.
-   - (c) a new function that simulates records. Readers could make surveys of their own, but it is a
-     new public function to name, document and keep.
-   - (d) show the code that builds the survey, folded, on the page. Nothing ships, and a newcomer
-     meets about 45 lines of simulation on the first page.
-   - (e) a second made-up Wildlife Insights download, read by the reader a camera project would use on
-     its own. The download already in the package has 7 sites and was not drawn to show a gap, so a new
-     one has to be made and kept, and the first page then starts from one platform's format.
-   If not answered: the build ships the example file, as (a).
+- **1. How does a reader of Get started get the example survey? (a):** a second example file inside the
+  package, loaded with one line, the way five help pages load their example now. Nothing new appears in
+  the function reference. The phases below were written for this answer, so they stand.
 
 ## Phase 1: the example survey
 
-- [ ] `tests/testthat/test-records_start.R`, written first and failing. It holds the shipped file to:
+- [x] `tests/testthat/test-records_start.R`, written first and failing. It holds the shipped file to:
       `pk_records_check()` accepts it; its `truth` has the design's `psi` and `p`, one `z` a site, named;
       sites and weeks are the design's; `pk_history_build(visit = 7)` detects only at sites that hold the
       species; the three states the article names are each in it (three cameras in early, one unit that
       cannot say, units that detected nothing); a camera in early and the one that failed are both among
       the first 20 sites, which the figure draws
-- [ ] `data-raw/records_start.R`: loads the source tree, reads the facts from
+- [x] `data-raw/records_start.R`: loads the source tree, reads the facts from
       `recovery_designs_occupancy()$long_weak$facts`, seeds 20261231, draws with `pk_sim_occupancy()`,
       writes the bursts of pictures as the article's hidden chunk does now, and saves
       `inst/extdata/records_start.rds` (`version = 2`). It stops unless the history built from the
       records is, cell for cell, the one drawn. A second run writes the same bytes
-- [ ] `data-raw/recovery_mutate.R`: a row that changes `long_weak`'s detection in
+- [x] `data-raw/recovery_mutate.R`: a row that changes `long_weak`'s detection in
       `R/recovery-occupancy.R` and names this test, with a line for it in the header's list of row groups. Commit the example file
       first: the script tests a copy of HEAD and does not refuse on an uncommitted `inst/`. Shown red by id
 

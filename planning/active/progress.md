@@ -92,3 +92,12 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2027-01-01 (UTC)
+
+- Resumed. None of the files the plan names moved on `main` since the park; merged
+  `origin/main` (#56's read of overlap, no file this plan edits). The one open decision was answered (a)
+- Phase 1: `data-raw/records_start.R`, run twice to one checksum, writes `inst/extdata/records_start.rds`
+  (200 rows, 1.9 kB). On the seed fixed at the park, deer were seen at 25 of 60 sites (42%), fitted at 52%
+  (35% to 68%) and held 31 (52%); six sites held deer and never showed one. Two mutation rows, not one:
+  the design's detection changed, and its weeks, since the first leaves two of the three tests green
