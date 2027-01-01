@@ -117,7 +117,13 @@ mandate; the merge stays with me.
   wrong table (a file whose line ends are not `meta.xml`'s read as all header; an event row split where its records
   write its name differently; offsets that disagree making a false empty drop). Each probe is now a test. 130 rows,
   all noticed at `5b03650`; the comparison with the tables still agrees.
-- Round 2 spawned 2027-01-01 03:32 UTC, findings to `review-round2.md`.
+- Round 2 (`review-round2.md`, 11 findings: 3 bugs, 8 fragile; three inside round 1's match of a record to its event
+  row), all real, fixed in `37fb63f` and `26f9be1`. Two rows of the event file under one name now stop, one moment
+  spelled two ways is one event, a match by written offsets stops where the caller gives the offset, a time to the
+  minute meets one to the second, a sample size is taken whole, and a quantity of 0 that is no count is counted in a
+  check. A test reads every pair of nine spellings of a date, by two keys, with and without an offset. 147 rows: 146
+  noticed at `37fb63f`, the last once `26f9be1` checked the pairs that are two drops. The comparison still agrees.
+- Round 3 spawned 2027-01-01 03:57 UTC, as an enumeration, findings to `review-round3.md`.
 
 ### What is left, in order
 

@@ -1,5 +1,5 @@
-bayesian_alignment_check 2027-01-01T03:21:48Z
-commit 3fcf084b3df57cafa3551a865f2ff0bb74acfb7d; models occupancy, multiscale, removal, overlap
+bayesian_alignment_check 2027-01-01T03:57:24Z
+commit 26f9be188a71d3d9206edcb39012c1d9cbb79eb6; models occupancy, multiscale, removal, overlap
 the working tree is as committed
 R version 4.5.2 (2025-10-31); pdftotext version 26.08.0
 == occupancy: research/bayesian_alignment.md md5 44819587f922242d481c6e44f247f94a
