@@ -2647,7 +2647,7 @@ mutations <- list(
     ),
     tests = "recovery-multiscale"
   ),
-  # ---- the history with replicates kept apart (peek#11)
+  # ---- the history with replicates kept apart (peek#11), by position (peek#27)
   list(
     id = "history-array-visit", what = "replicates kept apart whatever a visit is",
     file = "R/pk_history_build.R",
@@ -2671,23 +2671,78 @@ mutations <- list(
     tests = "pk_history_build"
   ),
   list(
-    id = "history-array-order", what = "the array's replicates ordered as text, so 10 comes before 2",
+    id = "history-array-order", what = "the array's visits and replicates ordered as text, so 10 comes before 2",
     file = "R/pk_history_build.R",
     edits = list(
       c(
-        "replicates <- history_order(u$replicate)",
-        "replicates <- history_sorted(u$replicate)"
+        "place[i] <- match(label[i], history_order(label[i], start[i]))",
+        "place[i] <- match(label[i], history_sorted(label[i]))"
       )
     ),
     tests = "pk_history_build"
   ),
   list(
-    id = "history-array-rows", what = "the array filled by visit within a site",
+    id = "history-array-sites", what = "the array's visits numbered over the survey, not within their site",
     file = "R/pk_history_build.R",
     edits = list(
       c(
-        "rows <- key(rep(sites, length(visits)), rep(visits, each = length(sites)))",
-        "rows <- key(rep(sites, each = length(visits)), rep(visits, length(sites)))"
+        "visit <- history_places(u$visit, site, u$start)",
+        "visit <- history_places(u$visit, rep(1L, nrow(u)), u$start)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-visits", what = "the array's replicates numbered within a site, not within their visit",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "replicate <- history_places(u$replicate, paste(site, visit))",
+        "replicate <- history_places(u$replicate, site)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-start", what = "the array's visits placed by label, whenever they were made",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "visit <- history_places(u$visit, site, u$start)",
+        "visit <- history_places(u$visit, site)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-visit-label", what = "the array's visits labelled by their place",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "visits[cell[, 1:2, drop = FALSE]] <- u$visit",
+        "visits[cell[, 1:2, drop = FALSE]] <- as.character(visit)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-replicate-label", what = "the array's replicates labelled by their place",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "replicates[cell] <- u$replicate",
+        "replicates[cell] <- as.character(replicate)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-unlabelled", what = "an array with no rows that lacks the two attributes of labels",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "structure(array(integer(), none), visits = array(character(), none[1:2]), replicates = array(character(), none))",
+        "array(integer(), none)"
       )
     ),
     tests = "pk_history_build"
@@ -2697,7 +2752,7 @@ mutations <- list(
     file = "R/pk_history_build.R",
     edits = list(
       c(
-        "return(if (replicate) array(integer(), c(0L, 0L, 0L)) else matrix(integer(), 0L, 0L))",
+        "return(if (replicate) history_array_empty() else matrix(integer(), 0L, 0L))",
         "return(matrix(integer(), 0L, 0L))"
       )
     ),

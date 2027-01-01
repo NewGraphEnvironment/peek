@@ -80,8 +80,36 @@
 #' table must be in; with `visit = "replicate"` a site's visits follow in the order below.
 #' Visits are in time order where their units have a `start`; visits that share one, or have
 #' none, are ordered by their label, as numbers where every label is a number and as text
-#' otherwise. Replicates are ordered by their label alone, so pass 2 is the second column at
-#' every site.
+#' otherwise. Replicates are ordered by their label alone, so with `visit = "replicate"` pass 2
+#' is the second column at every site.
+#'
+#' With `replicate = TRUE` the same order is taken within each site for its visits, and within
+#' each visit for its replicates: see "Replicates kept apart".
+#'
+#' @section Replicates kept apart:
+#' With `replicate = TRUE` a column is a place, not a label: column 1 is each site's first visit
+#' and slice 1 each visit's first replicate. So the array is as wide as the site with the most
+#' visits and as deep as the visit with the most replicates, whether a laboratory numbers its
+#' samples 1, 2, 3 at each site or gives every sample in the survey an id of its own.
+#'
+#' The labels come back as two attributes of the array: `visits`, a matrix of sites by visits,
+#' and `replicates`, an array of the history's own shape. Each holds text, and `NA` where there
+#' is no visit or replicate. Four things follow:
+#' \itemize{
+#'   \item **Gaps are closed.** A sample of which only PCRs 4, 5 and 6 were run fills slices 1 to
+#'     3, so a slice is not the same well, or the same gear, in every sample. A covariate of the
+#'     visits or the replicates is built from the two attributes, never from the column or slice
+#'     number: see the examples.
+#'   \item **A subset of the array loses its labels,** as any subset of an R array loses its
+#'     attributes. A fit that leaves out a site with no sample subsets it too, so keep the
+#'     history as it was built.
+#'   \item **A closed gap stands at the end of its sample,** where [pk_fit_multiscale()] reads a
+#'     replicate that was not run as one left when the laboratory stopped. It matters only where
+#'     no sample had a replicate run after its first positive: the goodness-of-fit check is then
+#'     not run, and its row says why.
+#'   \item **A fit names a sample by its column.** The label of a row of `fit$states$sample` is
+#'     read from `visits` at that row's `site` and `sample`.
+#' }
 #'
 #' @param x A data frame of detection records from one survey: see [pk_records_check()],
 #'   which is run first.
@@ -95,12 +123,10 @@
 #' @param replicate `TRUE` keeps the replicates of each visit apart, for a model with two
 #'   levels of repeats, such as water samples (the table's visits) each run as several PCR
 #'   replicates. It needs `visit = "visit"`, and a `replicate` for every survey unit. Default
-#'   `FALSE`. The array has a column for every visit label and a slice for every replicate
-#'   label in the table, at every site. So labels shared among sites, such as samples
-#'   numbered 1, 2, 3 at each site and replicates numbered within a sample, give a compact
-#'   array; an id unique to each sample or each replicate gives a column or a slice for
-#'   every one in the survey, nearly all of it `NA`.
-#'
+#'   `FALSE`. Visits are numbered within their site and replicates within their visit, and the
+#'   labels come back as attributes: see "Replicates kept apart". The matrices `visit` gives
+#'   otherwise are named by label, so there an id unique to each sample gives a column for every
+#'   sample in the survey, nearly all of it `NA`.
 #' @param min_share With `visit` a number of days, the share of a period, from 0 to 1, a site
 #'   must have been out for to have a visit in it: see "Short visits". Default 0, which keeps
 #'   every visit. Only with `visit` a number of days.
@@ -116,9 +142,11 @@
 #' @return An integer matrix of 0, 1 and `NA`, with one row per site (or per site and visit,
 #'   named `site / visit`, for `visit = "replicate"`) and one column per visit, named by the
 #'   visit's label, by the date it begins or, with `from = "site"`, by its number. With
-#'   `replicate = TRUE`, an integer array with one row per site, one column per visit and one
-#'   slice per replicate, in the orders above; a visit with fewer replicates than the most has
-#'   `NA` in the rest. With `count = TRUE`, the same matrix as `visit = "replicate"` gives,
+#'   `replicate = TRUE`, an integer array with one row per site, a column for each place a site's
+#'   visits take and a slice for each place a visit's replicates take, both named `"1"`, `"2"` and
+#'   so on, in the orders above; a site with fewer visits than the most, or a visit with fewer
+#'   replicates, has `NA` in the rest. Its attributes `visits` and `replicates` hold the labels.
+#'   With `count = TRUE`, the same matrix as `visit = "replicate"` gives,
 #'   holding the number caught.
 #'
 #' @seealso [pk_history_matrix()] for several taxa at once, a site's visits read together,
@@ -164,7 +192,27 @@
 #'   count = NA_real_
 #' )
 #' pk_history_build(pcr, taxon = "goby") # a sample's replicates read together
-#' pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart
+#' h <- pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart
+#' h[, , "1"]
+#' attr(h, "visits") # which sample each column is, at each pond
+#'
+#' # a covariate of the samples, known by sample: put in the array's order by the labels
+#' litres <- data.frame(site = c("b", "b", "a", "a"), visit = c("s1", "s2", "s1", "s2"), litres = c(2, 1, 1.5, 2))
+#' at <- match(paste(rownames(h)[row(h[, , 1])], attr(h, "visits")), paste(litres$site, litres$visit))
+#' volume <- array(litres$litres[at], dim(h)[1:2])
+#' volume
+#'
+#' # the same of the replicates, where a visit's two are a PCR and a seine haul and one visit had
+#' # the haul alone: slice 1 is the haul there, so the gear is read from the labels
+#' gear <- pcr
+#' gear$replicate <- rep(c("pcr", "seine"), 4)
+#' g <- pk_history_build(gear[-7, ], taxon = "goby", replicate = TRUE)
+#' seine <- array(as.integer(attr(g, "replicates") == "seine"), dim(g))
+#' seine["b" == rownames(g), , ]
+#'
+#' # the label of a sample a fit names by its column
+#' sample <- data.frame(site = c(1, 2), sample = c(2, 1)) # two rows such as fit$states$sample holds
+#' attr(h, "visits")[cbind(sample$site, sample$sample)]
 #'
 #' # three electrofishing passes at one reach: the catch on each
 #' ef <- data.frame(
@@ -212,7 +260,7 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
   }
   x <- pk_records_check(x)
   if (!nrow(x)) {
-    return(if (replicate) array(integer(), c(0L, 0L, 0L)) else matrix(integer(), 0L, 0L))
+    return(if (replicate) history_array_empty() else matrix(integer(), 0L, 0L))
   }
   history_one_survey(x)
   if (!taxon %in% x$taxon) {
@@ -248,12 +296,7 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
   if (is.numeric(visit)) {
     return(history_by_days(x, ui, detected, says$rest, visit, taxon, min_share, from))
   }
-  # a row is keyed by the places of its site and visit among the labels, not by their text: a
-  # name spelled in Latin-1 and in UTF-8 is one row in any locale, and a " / " inside a site or
-  # visit joins nothing
   sites <- history_sorted(u$site)
-  visits <- history_order(u$visit, u$start)
-  key <- function(site, visit) paste(match(site, sites), match(visit, visits))
   if (replicate) {
     if (anyNA(u$replicate)) {
       chk::abort_chk(
@@ -261,15 +304,13 @@ pk_history_build <- function(x, taxon, visit = "visit", replicate = FALSE, count
         "to keep apart. Leave `replicate` out for a sites x visits history."
       )
     }
-    replicates <- history_order(u$replicate)
-    # a row for every site on every visit, sites within a visit: the array's first two
-    # dimensions laid end to end
-    rows <- key(rep(sites, length(visits)), rep(visits, each = length(sites)))
-    flat <- history_fill(key(u$site, u$visit), u$replicate, state, rows, replicates)
-    return(array(
-      flat, c(length(sites), length(visits), length(replicates)), dimnames = list(sites, visits, replicates)
-    ))
+    return(history_array(u, state, sites))
   }
+  visits <- history_order(u$visit, u$start)
+  # a row is keyed by the places of its site and visit among the labels, not by their text: a
+  # name spelled in Latin-1 and in UTF-8 is one row in any locale, and a " / " inside a site or
+  # visit joins nothing
+  key <- function(site, visit) paste(match(site, sites), match(visit, visits))
   if (visit == "visit") {
     return(history_fill(u$site, u$visit, state, sites, visits))
   }
@@ -326,6 +367,40 @@ history_days_length <- function(visit) {
 history_one_survey <- function(x) {
   n <- length(unique(x$survey))
   if (n > 1L) chk::abort_chk("`x` holds ", n, " surveys. Build a history for one survey at a time.")
+}
+
+# The history with each visit's replicates kept apart, one cell to a unit (peek#27). A visit's
+# column is its place among its own site's visits and a replicate's slice its place among its own
+# visit's, so the array is as wide as the site with the most visits, whatever the labels are. The
+# labels are kept beside it, `NA` where there is no unit, since a place is not a name: place 2 is
+# one visit at one site and another at the next.
+history_array <- function(u, state, sites) {
+  site <- match(u$site, sites)
+  visit <- history_places(u$visit, site, u$start)
+  replicate <- history_places(u$replicate, paste(site, visit))
+  size <- c(length(sites), max(visit), max(replicate))
+  places <- list(sites, as.character(seq_len(size[2])), as.character(seq_len(size[3])))
+  cell <- cbind(site, visit, replicate)
+  out <- array(NA_integer_, size, places)
+  out[cell] <- state
+  visits <- array(NA_character_, size[1:2], places[1:2])
+  visits[cell[, 1:2, drop = FALSE]] <- u$visit
+  replicates <- array(NA_character_, size, places)
+  replicates[cell] <- u$replicate
+  structure(out, visits = visits, replicates = replicates)
+}
+
+# The same of a table with no rows.
+history_array_empty <- function() {
+  none <- c(0L, 0L, 0L)
+  structure(array(integer(), none), visits = array(character(), none[1:2]), replicates = array(character(), none))
+}
+
+# The place of each label among the distinct labels of its own group, in `history_order()`.
+history_places <- function(label, group, start = NULL) {
+  place <- integer(length(label))
+  for (i in split(seq_along(label), group)) place[i] <- match(label[i], history_order(label[i], start[i]))
+  place
 }
 
 # The periods of `days` days each survey unit of `x` was out in, the one place they are cut: the

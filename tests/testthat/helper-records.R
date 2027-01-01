@@ -86,6 +86,17 @@ records_from_array <- function(y, taxon = "goby") {
   x
 }
 
+# The array `pk_history_build(replicate = TRUE)` gives, laid out again by the labels its two
+# attributes hold: a column for each of `visits` and a slice for each of `replicates`, in the order
+# given, with no names. A cell whose label is `NA` is no unit, and is left `NA`.
+array_by_label <- function(h, visits, replicates) {
+  out <- array(NA_integer_, c(nrow(h), length(visits), length(replicates)))
+  at <- which(!is.na(attr(h, "replicates")), arr.ind = TRUE, useNames = FALSE)
+  visit <- attr(h, "visits")[at[, 1:2, drop = FALSE]]
+  out[cbind(at[, 1], match(visit, visits), match(attr(h, "replicates")[at], replicates))] <- h[at]
+  out
+}
+
 # A sites x passes removal survey written out as electrofishing records: the site, one visit
 # "v1", the pass as the replicate ("1", "2", ...: "10" sorts before "2" as text), and the catch
 # as the count. A catch above 0 is a row for `taxon` with `detected` 1 and the catch; a catch of

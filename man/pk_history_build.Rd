@@ -30,11 +30,10 @@ more. Default \code{"visit"}.}
 \item{replicate}{\code{TRUE} keeps the replicates of each visit apart, for a model with two
 levels of repeats, such as water samples (the table's visits) each run as several PCR
 replicates. It needs \code{visit = "visit"}, and a \code{replicate} for every survey unit. Default
-\code{FALSE}. The array has a column for every visit label and a slice for every replicate
-label in the table, at every site. So labels shared among sites, such as samples
-numbered 1, 2, 3 at each site and replicates numbered within a sample, give a compact
-array; an id unique to each sample or each replicate gives a column or a slice for
-every one in the survey, nearly all of it \code{NA}.}
+\code{FALSE}. Visits are numbered within their site and replicates within their visit, and the
+labels come back as attributes: see "Replicates kept apart". The matrices \code{visit} gives
+otherwise are named by label, so there an id unique to each sample gives a column for every
+sample in the survey, nearly all of it \code{NA}.}
 
 \item{count}{\code{TRUE} gives the number caught in each cell, from the table's \code{count}, for a
 model of counts such as removal: the passes of an electrofishing visit as the columns. It
@@ -54,9 +53,11 @@ periods begin". Default \code{"survey"}. \code{"site"} only with \code{visit} a 
 An integer matrix of 0, 1 and \code{NA}, with one row per site (or per site and visit,
 named \code{site / visit}, for \code{visit = "replicate"}) and one column per visit, named by the
 visit's label, by the date it begins or, with \code{from = "site"}, by its number. With
-\code{replicate = TRUE}, an integer array with one row per site, one column per visit and one
-slice per replicate, in the orders above; a visit with fewer replicates than the most has
-\code{NA} in the rest. With \code{count = TRUE}, the same matrix as \code{visit = "replicate"} gives,
+\code{replicate = TRUE}, an integer array with one row per site, a column for each place a site's
+visits take and a slice for each place a visit's replicates take, both named \code{"1"}, \code{"2"} and
+so on, in the orders above; a site with fewer visits than the most, or a visit with fewer
+replicates, has \code{NA} in the rest. Its attributes \code{visits} and \code{replicates} hold the labels.
+With \code{count = TRUE}, the same matrix as \code{visit = "replicate"} gives,
 holding the number caught.
 }
 \description{
@@ -151,8 +152,38 @@ Rows are in the text order of the site names, and that is the order a \code{site
 table must be in; with \code{visit = "replicate"} a site's visits follow in the order below.
 Visits are in time order where their units have a \code{start}; visits that share one, or have
 none, are ordered by their label, as numbers where every label is a number and as text
-otherwise. Replicates are ordered by their label alone, so pass 2 is the second column at
-every site.
+otherwise. Replicates are ordered by their label alone, so with \code{visit = "replicate"} pass 2
+is the second column at every site.
+
+With \code{replicate = TRUE} the same order is taken within each site for its visits, and within
+each visit for its replicates: see "Replicates kept apart".
+}
+
+\section{Replicates kept apart}{
+
+With \code{replicate = TRUE} a column is a place, not a label: column 1 is each site's first visit
+and slice 1 each visit's first replicate. So the array is as wide as the site with the most
+visits and as deep as the visit with the most replicates, whether a laboratory numbers its
+samples 1, 2, 3 at each site or gives every sample in the survey an id of its own.
+
+The labels come back as two attributes of the array: \code{visits}, a matrix of sites by visits,
+and \code{replicates}, an array of the history's own shape. Each holds text, and \code{NA} where there
+is no visit or replicate. Four things follow:
+\itemize{
+\item \strong{Gaps are closed.} A sample of which only PCRs 4, 5 and 6 were run fills slices 1 to
+3, so a slice is not the same well, or the same gear, in every sample. A covariate of the
+visits or the replicates is built from the two attributes, never from the column or slice
+number: see the examples.
+\item \strong{A subset of the array loses its labels,} as any subset of an R array loses its
+attributes. A fit that leaves out a site with no sample subsets it too, so keep the
+history as it was built.
+\item \strong{A closed gap stands at the end of its sample,} where \code{\link[=pk_fit_multiscale]{pk_fit_multiscale()}} reads a
+replicate that was not run as one left when the laboratory stopped. It matters only where
+no sample had a replicate run after its first positive: the goodness-of-fit check is then
+not run, and its row says why.
+\item \strong{A fit names a sample by its column.} The label of a row of \code{fit$states$sample} is
+read from \code{visits} at that row's \code{site} and \code{sample}.
+}
 }
 
 \examples{
@@ -193,7 +224,27 @@ pcr <- data.frame(
   count = NA_real_
 )
 pk_history_build(pcr, taxon = "goby") # a sample's replicates read together
-pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart
+h <- pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart
+h[, , "1"]
+attr(h, "visits") # which sample each column is, at each pond
+
+# a covariate of the samples, known by sample: put in the array's order by the labels
+litres <- data.frame(site = c("b", "b", "a", "a"), visit = c("s1", "s2", "s1", "s2"), litres = c(2, 1, 1.5, 2))
+at <- match(paste(rownames(h)[row(h[, , 1])], attr(h, "visits")), paste(litres$site, litres$visit))
+volume <- array(litres$litres[at], dim(h)[1:2])
+volume
+
+# the same of the replicates, where a visit's two are a PCR and a seine haul and one visit had
+# the haul alone: slice 1 is the haul there, so the gear is read from the labels
+gear <- pcr
+gear$replicate <- rep(c("pcr", "seine"), 4)
+g <- pk_history_build(gear[-7, ], taxon = "goby", replicate = TRUE)
+seine <- array(as.integer(attr(g, "replicates") == "seine"), dim(g))
+seine["b" == rownames(g), , ]
+
+# the label of a sample a fit names by its column
+sample <- data.frame(site = c(1, 2), sample = c(2, 1)) # two rows such as fit$states$sample holds
+attr(h, "visits")[cbind(sample$site, sample$sample)]
 
 # three electrofishing passes at one reach: the catch on each
 ef <- data.frame(

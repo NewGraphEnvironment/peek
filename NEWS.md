@@ -1,3 +1,14 @@
+# peek (development version)
+
+* `pk_history_build(replicate = TRUE)` numbers a site's visits and a visit's replicates by position, so
+  the array is as wide as the site with the most visits, not as the number of labels in the survey: 30
+  sites of 4 samples and 3 PCRs, each with an id of its own, give 30 x 4 x 3 where they gave
+  30 x 120 x 360. **This changes what a script gets back:** the array's columns and slices are named
+  `"1"`, `"2"` and so on, no longer by label, and the labels are in two attributes, `visits` and
+  `replicates`. Find a sample by its label there, and rebuild from them any `sample` or `replicate`
+  covariate that was built by the old columns; the help page shows how
+  ([#27](https://github.com/NewGraphEnvironment/peek/issues/27)).
+
 # peek 0.11.1
 
 * `?pk_fit_occupancy` and `?pk_fit_multiscale` say which sites the fitted values are of where a site

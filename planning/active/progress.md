@@ -96,3 +96,13 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2026-12-31, resumed
+
+- Merged `origin/main` (0bdeb84). Of the files the plan names, `CLAUDE.md`, `research/lessons.md` and
+  `data-raw/bayesian_alignment_check.R` moved, all for #56; nothing the plan edits in `R/` or the tests
+  did, so the plan stands.
+- Both open decisions were answered (a) on the issue; recorded in `task_plan.md`.
+- Phase 1: tests first (6 of 39 red against the old code), then `history_array()` in
+  `R/pk_history_build.R`. One plan item was written in another order than it reads: the phase is
+  committed first and reviewed from the commit, so the reviewer has a tree that does not move.

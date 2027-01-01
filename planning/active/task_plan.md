@@ -67,31 +67,25 @@ Mechanism, decided in this plan (2026-12-31):
   about `replicate = TRUE`. With an id unique to each sample they are still wide (30 x 120), and the
   help says so.
 
-## Open decisions
+Answered by the owner at the plan gate (issue body, 2027-01-01):
 
-1. **What are the two new functions called?** The name is what a user types and finds in the reference, and changing it after a release breaks their scripts.
-   - (a) Recommended: `pk_records_pcr_long()` and `pk_records_pcr_wide()`. The name says the file holds PCR results, so nobody reaches for it with a camera or fishing table.
-   - (b) `pk_records_long()` and `pk_records_wide()`. Shorter, and the name says only the shape, so a user learns from the help that they read PCR results.
-   If not answered: the build uses the names in (a).
-2. **Can a user point the reader at an Excel workbook, or only at a CSV file?** The goby survey was published as an Excel file. The fish camera readers (#28) and the digital PCR laboratory reader (#104) follow the same answer.
-   - (a) Recommended: both. The user names the workbook and its sheet, and installs one more package, readxl, only if they use workbooks. Dropping workbooks after a release would break the scripts that use them.
-   - (b) CSV only. A user with a workbook saves the sheet as CSV first, and there is nothing more to install. Workbooks can be added later without breaking anyone.
-   - (c) Neither: the user reads the file into R themselves and hands over the table. Any file works, but peek can no longer tell them that rows of the file were lost. Changing this after a release breaks scripts.
-   If not answered: the build reads both, as (a).
+- **The two new functions are `pk_records_pcr_long()` and `pk_records_pcr_wide()`** (decision 1, a).
+- **Both an Excel workbook and a CSV file can be read** (decision 2, a): the user names the workbook
+  and its sheet, and installs readxl only if they use workbooks. #28 and #104 follow the same answer.
 
 ## Phase 1: histories number samples and replicates by position
 
-- [ ] Tests first in `tests/testthat/test-pk_history_build.R`, red against today's code:
+- [x] Tests first in `tests/testthat/test-pk_history_build.R`, red against today's code:
   - 30 sites of 4 samples and 3 PCRs, every id unique, give 30 x 4 x 3 (today 30 x 120 x 360)
   - a survey with cells not run, put back by the two label attributes, is `identical()` to the array it was drawn from
   - samples in date order within a site; replicate 10 after 2; a sample whose replicates are 4, 5 and 6 fills places 1 to 3 and its labels say 4, 5, 6
   - the fit from the array and from the array it was drawn from agree in estimates and log-likelihood to 1e-8 (not `identical()`: a sum in another order moves the last digit)
-- [ ] Change the tests that pick a cell by label (the ones at "with the replicates kept apart", and the two on labels beyond ASCII) to read the labels from the attributes. The round trip compares after putting back by label, since `bare()` keeps the new attributes; the fit test compares to the tolerance, on a survey with no gap where it reads `states` by number
-- [ ] `R/pk_history_build.R`: places from `history_order()` within each site and each visit; dimension names `"1"`, `"2"`, ...; attributes `visits` (sites x samples) and `replicates` (the array's shape), text, `NA` where there is no unit. An empty table still gives a 0 x 0 x 0 array
-- [ ] Help: `replicate`, the return value, "Order", and an example that lines a `sample` covariate up by the `visits` attribute. Say that gaps are closed, so place 1 is a sample's first replicate run and not the same well across samples, and that a subset of the array drops the attributes, as a fit does when it leaves out a site, so labels are kept from the history and read by `fit$data$rows`. An example each: a replicate covariate built from `replicates` (a PCR and a seine haul, where one built by column is now wrong with no error), and `fit$states$sample`'s number turned back into a label
-- [ ] Re-point the mutation rows whose source text moved (`history-array-order`, `history-array-rows`, `history-array-no-replicate`, and any `history-*` row on `key()`), and add rows: places counted across sites, places counted across visits, a label attribute out of step
-- [ ] Committed and `/code-check`ed on its own: it is the one part that changes what a user's script returns
-- [ ] `NEWS.md`: the array's names change from labels to positions, how to find a sample by its label, and that a sample or replicate covariate built by the old columns must be rebuilt from the attributes
+- [x] Change the tests that pick a cell by label (the ones at "with the replicates kept apart", and the two on labels beyond ASCII) to read the labels from the attributes. The round trip compares after putting back by label, since `bare()` keeps the new attributes; the fit test compares to the tolerance, on a survey with no gap where it reads `states` by number
+- [x] `R/pk_history_build.R`: places from `history_order()` within each site and each visit; dimension names `"1"`, `"2"`, ...; attributes `visits` (sites x samples) and `replicates` (the array's shape), text, `NA` where there is no unit. An empty table still gives a 0 x 0 x 0 array
+- [x] Help: `replicate`, the return value, "Order", and an example that lines a `sample` covariate up by the `visits` attribute. Say that gaps are closed, so place 1 is a sample's first replicate run and not the same well across samples, and that a subset of the array drops the attributes, as a fit does when it leaves out a site, so labels are kept from the history and read by `fit$data$rows`. An example each: a replicate covariate built from `replicates` (a PCR and a seine haul, where one built by column is now wrong with no error), and `fit$states$sample`'s number turned back into a label
+- [x] Re-point the mutation rows whose source text moved (`history-array-order`, `history-array-rows`, `history-array-no-replicate`, and any `history-*` row on `key()`), and add rows: places counted across sites, places counted across visits, a label attribute out of step
+- [x] Committed and `/code-check`ed on its own: it is the one part that changes what a user's script returns
+- [x] `NEWS.md`: the array's names change from labels to positions, how to find a sample by its label, and that a sample or replicate covariate built by the old columns must be rebuilt from the attributes
 
 ## Phase 2: the long reader
 
