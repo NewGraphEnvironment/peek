@@ -11,13 +11,17 @@ table row (a row's cell is read as one statement of its line of code). Blank lin
 separator rows, and the two lists of pages under "## The pages read" (which the check holds both ways)
 are not units.
 """
+import os
 import re
 import subprocess
 import sys
 
 FILES = ["research/bayesian_alignment_richness.md", "research/bayesian_alignment.md", "research/bayesian_alignment_overlap.md",
          "research/references.md", "research/README.md", "CLAUDE.md"]
-base = subprocess.run(["git", "merge-base", "origin/main", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+# The base of the diff: BASE=<commit> where `origin/main` is not the pull request's base (a clone of a checkout
+# has the checkout's own `main` there, which can be far behind), else the merge-base with `origin/main`. It is
+# printed, and the second script writes it into the list.
+base = os.environ.get("BASE") or subprocess.run(["git", "merge-base", "origin/main", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 
 
 def added(path):
@@ -42,11 +46,11 @@ def units(lines):
         para.clear()
         text = re.sub(r"^(- |> )", "", text)
         # a sentence ends at . ? or : before a space and a capital, a backtick, an asterisk or a quote mark,
-        # or the word peek (kept from the list of the read before this one, where two sentences opened with it
-        # in lower case; no sentence of this set does, and the units are the same without it);
+        # or the word peek or iNEXT (two names a sentence can open with in lower case: one sentence of this set
+        # opens with iNEXT, found at round 3 of the review, when it was one unit with the sentence before it);
         # "ch. 4", "p. 89", "ed. (", "al.," and "2nd ed." do not end one
         text = re.sub(r"\b(ch|p|pp|ed|al|vs)\. ", lambda m_: m_.group(1) + ". ", text)
-        for s in re.split(r"(?<=[.?:])\s+(?=[A-Z`*\"#]|peek\b)", text):
+        for s in re.split(r"(?<=[.?:])\s+(?=[A-Z`*\"#]|peek\b|iNEXT\b)", text):
             s = s.replace(" ", " ").strip()
             if s:
                 out.append(("sentence", s))
@@ -83,6 +87,6 @@ with open(sys.argv[1], "w", encoding="utf-8") as fh:
 by = {}
 for f, kind, _ in rows:
     by[(f, kind)] = by.get((f, kind), 0) + 1
-print(len(rows), "units")
+print(len(rows), "units; base", base)
 for k in sorted(by):
     print(f"  {k[0]} {k[1]}: {by[k]}")

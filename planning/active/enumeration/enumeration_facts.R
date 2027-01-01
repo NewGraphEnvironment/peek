@@ -61,6 +61,60 @@ added <- 39 / 40 * 1^2 / (2 * 25)
 by_hand <- edge[[1]] + added / exp(stats::qnorm(0.975) * sqrt(log(1 + edge[[3]]^2 / added^2)))
 say("inext.edge.observed_estimate_lower", c(edge[[1]], edge[[2]], edge[[4]]))
 say("inext.edge.by_hand_above_observed", by_hand > edge[[1]] && round(by_hand, 3) == edge[[1]])
+# iNEXT's lower end in both forms that add a species, against the papers' log-normal form written out as the
+# package's tests have it (the species observed plus the species added over a spread that is above 0): over
+# random small surveys where the estimate adds, the form's lower end is above the species observed in every one,
+# and is iNEXT's to its 3 decimals
+by_hand_lower <- function(inc, units, level = 0.95) {
+  k <- (units - 1) / units
+  once <- sum(inc == 1)
+  twice <- sum(inc == 2)
+  observed <- length(inc)
+  if (once > 0 && twice > 0) {
+    r <- once / twice
+    unseen <- k * once^2 / (2 * twice)
+    variance <- twice * (k * r^2 / 2 + k^2 * r^3 + k^2 * r^4 / 4)
+  } else if (once > 1) {
+    unseen <- k * once * (once - 1) / 2
+    variance <- k * once * (once - 1) / 2 + k^2 * once * (2 * once - 1)^2 / 4 - k^2 * once^4 / 4 / (observed + unseen)
+  } else {
+    return(c(NA_real_, NA_real_))
+  }
+  c(observed + unseen / exp(stats::qnorm(1 - (1 - level) / 2) * sqrt(log(1 + variance / unseen^2))), twice)
+}
+set.seed(3)
+adds <- 0L
+above <- 0L
+agrees <- 0L
+second_form <- 0L
+for (i in 1:3000) {
+  units <- sample(3:40, 1)
+  inc <- sample(1:units, sample(2:30, 1), replace = TRUE, prob = 1 / seq_len(units))
+  level <- sample(c(0.5, 0.9, 0.95, 0.99), 1)
+  hand <- by_hand_lower(inc, units, level)
+  if (is.na(hand[1])) next
+  adds <- adds + 1L
+  second_form <- second_form + (hand[2] == 0)
+  above <- above + (hand[1] > length(inc))
+  agrees <- agrees + (abs(hand[1] - lower_inext(inc, units, level)) < 0.00051)
+}
+say("inext.lower.sweep", c(adds, above, agrees, second_form))
+# the interval where no species is added is not always short or near the species observed
+wide <- pk_fit_richness(mk(c(rep(2, 30), rep(20, 5)), 200))
+say("none_added.wide", c(wide$estimates$estimate[1], wide$estimates$lower[1], wide$estimates$upper[1]))
+say("none_added.wide.checks_pass", all(wide$diagnostics$pass[wide$diagnostics$check %in% c("coverage", "seen_twice")]))
+# what iNEXT rounds: the estimate, standard error and upper end to 3 decimals; DataInfo()'s coverage to 4, where
+# estimateD()'s is not rounded
+rounded_to <- function(x, d) all(abs(x - round(x, d)) < 1e-12)
+set.seed(1)   # the check's small survey
+y <- pk_sim_richness(20, 40, p = c(rep(0.4, 5), rep(0.03, 15)))
+freq <- c(ncol(y), rowSums(y)[rowSums(y) > 0])
+chao <- iNEXT::ChaoRichness(freq, datatype = "incidence_freq")
+shown <- c(chao[[2]], chao[[3]], chao[[5]])
+say("rounding.chao_to_3", rounded_to(shown, 3) && !rounded_to(shown, 2))
+sc <- iNEXT::DataInfo(freq, datatype = "incidence_freq")$SC
+say("rounding.datainfo_to_4", rounded_to(sc, 4))
+say("rounding.estimated_not_to_4", !rounded_to(iNEXT::estimateD(freq, q = 0, datatype = "incidence_freq", base = "size", level = ncol(y), nboot = 0)$SC[1], 4))
 # a fit draws no random numbers
 set.seed(7)
 before <- .Random.seed

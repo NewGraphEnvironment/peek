@@ -783,3 +783,77 @@ sentence on sites visited again; the section on the interval's second sentence; 
 fix that kept a number or a clause and changed only the words round it, so the new words were
 again wider than the cell or the run behind them. The remedy taken: cut what was found short
 twice, and hold what is left by a run or a cell in the list's scripts.
+
+## Phase 6, round 3 of the review: the mechanism and the list (2027-01-01 UTC)
+
+One reader, in a clone named `peek` at `295c07c`: `review-round3.md`, 12 findings, none a bug.
+It named the mechanism, walked every place it reaches to its source, read round 2's five fixes
+(each holds), and audited the list (`review-enumeration.md`) and its scripts. Each finding was
+reproduced before its fix.
+
+**The mechanism**, in the reader's words shortened: a sentence about what the estimate, the
+wrapped package or a run does was written from a probe (a few surveys, one column, a comment)
+and given the reach of the whole population; each fix then edited the words round the same
+probe and did not go back to what defines the thing; and the list repeated it one level up,
+pinning a number to its producer and then saying "held" of the words round it.
+
+In the research file (4):
+
+- Row `wrapped_package` and the section beside it said the first form's standard error and
+  upper end are written out in the tests "from the papers' formulas". The tests' variance is
+  iNEXT's own arrangement, and a test asserts it lies between Chao's by the units' factor and by
+  its square. Rounds 1 and 2 had held the row to the test file's comments. Written again from
+  the tests' code and that assertion.
+- Row `interval_none_added` had the help's words, "short" and "a little above the species
+  observed", which hold of some surveys: 30 species each detected in two of 200 units and five
+  in twenty give an interval of 35 to 43.5 with both checks passing (run here). The row now
+  gives the centre's formula from the tests' code and says what the help says.
+- Row `interval_from_observed` said the estimate is not a whole number; it is wherever no
+  species is added (an estimate of 5, run here). Written again.
+- The limits said the list holds the numbers of fewer than three decimals. It computes those
+  it names. Narrowed, and the list's head says which.
+
+In a file the branch does not change (1): the fit's help still has two sentences on iNEXT's
+interval that hold of some surveys and not of all (an interval "wholly above the truth", which
+iNEXT's rounding breaks where little is added; "short"). Nothing under `R/` changes here
+(decision 4), so both are in #187's body by an edit, with a run for each, and the rows
+`interval_from_observed` and `interval_none_added` say what the help says. The first draft of
+that sentence in the row misread the help, which has the condition "where iNEXT's estimate
+adds species"; it was written again from the help's lines before it was committed.
+
+In the list and its scripts (7):
+
+- The splitter joined two sentences where the second opens "iNEXT" in lower case; it splits
+  there now, the list has 191 units, and the script stops on a unit that may hold two.
+- `stage()` read a row by its third cell, so a verdict changed alone kept its reader; it reads
+  the whole row now.
+- `prov()` wrote "read again by me" for every page of every unit written after round 1, from
+  the unit's round and no record. It now credits a page to round 1b's reader only where the
+  words that cite it are word for word those that reader read, to a read of mine only where one
+  is recorded (BDA3 pp. 211, 349 and 350 at round 1; BDA3 p. 233 here, printed whole for "Other
+  passages found": a fisherman's count of the fish in a pond from a tagged catch, given a prior),
+  and stops the run otherwise.
+- Numbers the script computed and held to no words, and counts in words it did not hold, now
+  have a phrase each (19 phrases), and the phrases that hold a number carry the sizes, the
+  spread, the designs and the check it is of.
+- "wherever the estimate adds any, before iNEXT rounds it" rested on counts of the rounded
+  lower end on draws that could not reach the case. It rests now on iNEXT's source, where both
+  branches that add give the species observed plus the species added over the exponential of a
+  finite number (its lines printed here), on a sweep of the papers' form in both forms of the
+  estimate made here (2,716 of 2,716 above the species observed, each iNEXT's to its 3
+  decimals, 329 in the second form), and on the reader's own of iNEXT with its rounding taken
+  out (26,768 of 26,768).
+- Three entries rested on the test file's comments and one credited round 1's reader with what
+  its file does not say; each now rests on the tests' code, the rows of
+  `research/references.csv`, or the article's own list, read here.
+- A list of names the script never read stood under a comment that said the pattern's rows were
+  sorted there. The sorting is typed in the script now, held to the pattern's 60 rows each once,
+  and the 12, 17, 4 and 27 (and the overlap file's 11, 14, 7 and 28) are counted from it.
+- The first script took its base from `origin/main`, which in a clone of a checkout is the
+  checkout's own `main`. It takes `BASE=` now, prints the base, and the list's head names it.
+
+Sentences reworded at round 3: the section "Can an estimate with no model be judged at all?",
+its sentence on the second derivation; rows `wrapped_package`, `interval_from_observed`,
+`interval_none_added`; the limit on the numbers the check does not hold; "What this is not",
+shortened for length (its clause on the two rows this read added is said under "Which of the
+pattern's rows hold here?").
