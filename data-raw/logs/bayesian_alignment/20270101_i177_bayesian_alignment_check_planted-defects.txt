@@ -1,5 +1,5 @@
-bayesian_alignment_mutate 2027-01-01T05:11:52Z
-data-raw/bayesian_alignment_check.R md5 15600a6f7cb5ed3367a3074b41c818bf; HEAD 29cf4aa1d4f288e4e6583368e4faf91c40e87e08
+bayesian_alignment_mutate 2027-01-01T17:27:15Z
+data-raw/bayesian_alignment_check.R md5 a68c0d9111723e5c989f2eb69141cc1d; HEAD 3142467d9c726bb738b47965f9905cc71d6579fa
 data-raw/bayesian_alignment_check-model.R md5 5755a99f79da767616de33750906a065
 data-raw/pages_read.R md5 ae124521988689086f43be832ef6d948
 the working tree is as committed
@@ -150,7 +150,7 @@ as expected | a verdict about the books with no page [file]: exit 1; 1 FAIL; FAI
     FAIL The choices: se_delta is aligned and cites no page
 as expected | a verdict about the books whose only page is in a code span [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL The choices: se_delta is aligned and cites no page
-as expected | the choices heading gone [file]: exit 1; 84 FAIL; FAILED: 84 problems
+as expected | the choices heading gone [file]: exit 1; 86 FAIL; FAILED: 86 problems
     FAIL no single section "## The choices": it is there 0 times
     FAIL The choices: no row for interval_wald_logit
 as expected | a count of mentions that is not the code's [script]: exit 1; 1 FAIL; FAILED: 1 problems
@@ -178,7 +178,7 @@ as expected | a model named that has no entry [script]: exit 1; 1 FAIL; FAILED: 
     FAIL the model nomodel is in `models` and has no entry in `reviews`
 as expected | a model whose file is not there [file]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the model occupancy has no file at <tmp>/no_such_file.md
-as expected | an entry that the list of models does not name [script]: exit 1; 3 FAIL; FAILED: 3 problems
+as expected | an entry that the list of models does not name [script]: exit 1; 4 FAIL; FAILED: 4 problems
     FAIL the entry multiscale of `reviews` is not in `models`, so no run reads it
     FAIL the entry removal of `reviews` is not in `models`, so no run reads it
 as expected | a model with no small fit to ask [script]: exit 1; 1 FAIL; FAILED: 1 problems
@@ -200,6 +200,11 @@ as expected | a pin of overlap's quotes that is not its file's [script]: exit 1;
     FAIL 6 quotes checked where 7 are expected: a quote left the checked form, or one was added without changing `n_quotes`
 as expected | a pin of overlap's page citations that is not its file's [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL 58 page citations read where 59 are expected: a citation is written in a form the check does not read, or one was added or removed without changing `n_pages`
+as expected | richness's own file: exit 0; 0 FAIL; PASS
+as expected | a pin of richness's quotes that is not its file's [script]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL 5 quotes checked where 6 are expected: a quote left the checked form, or one was added without changing `n_quotes`
+as expected | a pin of richness's page citations that is not its file's [script]: exit 1; 1 FAIL; FAILED: 1 problems
+    FAIL 77 page citations read where 78 are expected: a citation is written in a form the check does not read, or one was added or removed without changing `n_pages`
 as expected | a setting of the second model that no row owns [script]: exit 1; 1 FAIL; FAILED: 1 problems
     FAIL the code has the setting pk_sim_multiscale(missing) (0) and no row owns it
 as expected | a setting owned by a row the pattern's file does not have [script]: exit 1; 1 FAIL; FAILED: 1 problems
@@ -285,4 +290,4 @@ as expected | code that will not load [code]: exit 1; 27 FAIL; FAILED: 27 proble
 failures the check can report: 70 (66 `bad()` calls and 4 reasons a quote fails); 68 seen red in a case
     not seen red: "no page's running head gave a chapter, so no chapter named in a citation was held" (cannot be planted: both books' running heads give a chapter on nearly every page)
     not seen red: "the number ... could not be read" (cannot be planted: the pattern that finds a number only matches text R reads as a number)
-125 defects, 125 failed as expected; ALL AS EXPECTED
+127 defects, 127 failed as expected; ALL AS EXPECTED
