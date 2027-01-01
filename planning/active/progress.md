@@ -117,3 +117,6 @@ mandate; the merge stays with me.
   22 has pull request #195, whose workbook reader batch 41 now names.
 - The pass is written: 30 of 30 placed. Umbrellas filed: #196 (move 31), #197 (move 32), #198 (move 33). The twelve
   members' bodies name their move and batch; #185, #186 and #194 were set right as planned.
+- Code-check round 1, two readers: four findings, all in text added at the go, all held and fixed.
+- Move 22 merged while round 1 ran (pull request #195, 0.12.0) and closed #27. The file places #27 under its closed
+  section, and batches 35, 40 and 41 and the Verified paragraph say what holds since.

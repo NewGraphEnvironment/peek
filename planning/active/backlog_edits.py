@@ -23,8 +23,9 @@ second of the fit's, which starts at the species observed (35, where iNEXT's sta
 models' constants no row cites: by its own script, pointed at each model's three files, 1 of 2 in occupancy, 12 of 15 in multi-scale
 occupancy and 2 of 3 in removal, against 0 of 29 in overlap · the singles stay, each for the reason it gives: unmarked
 1.5.2 is still CRAN's latest (#51), crate's issue 73 is open (#29), and the others each ask the owner something ·
+move 22 merged after the report, as pull request #195 (0.12.0), and closed #27 ·
 nothing else open in the organisation was found on these subjects · the research check flagged `research/recovery.md`
-(24,282 words, #65), `research/lessons.md` (3,159) and `research/lessons_results.md` (3,069), both #185's, and
+(24,282 words, #65), `research/lessons.md` (3,159, and 3,215 once move 22 had merged) and `research/lessons_results.md` (3,069), both #185's, and
 `research/bayesian_alignment.md` (4,865) and `research/bayesian_alignment_removal.md` (3,221), over their line as at
 earlier passes: no new issue · no closure proposed · this pass is #191.
 """
@@ -52,8 +53,8 @@ BATCHES = """### 35. The lessons notes, under their line again
 
 **Touches:** `research/lessons.md`, `research/lessons_results.md`, a new `research/lessons_reads.md`, a new `research/lessons_articles.md`, `research/README.md`, `CLAUDE.md`
 
-#185: by the research check `research/lessons.md` is 3,159 words and `research/lessons_results.md` 3,069, over a line of
-3,000 (read 2026-12-31), and fourteen lessons of the last two reads against the books stand only in #185's body.
+#185: by the research check `research/lessons.md` is 3,215 words and `research/lessons_results.md` 3,069, over a line of
+3,000 (read 2026-12-31, after move 22 merged), and fourteen lessons of the last two reads against the books stand only in #185's body.
 The suggested split moves the topic "The references and the reads against the two books" to a file of
 its own, whose name above is free to change: most of the fourteen belong there, and nothing is cut to make room. The
 second file is over by less, and needs an answer of its own. `CLAUDE.md` and `research/README.md` say which file holds
@@ -209,7 +210,7 @@ Members: #182, #183, #186.
 
 - [ ] Carried by move 34, #193
 
-**Touches:** a new `R/pk_records_weir.R`, `R/records-columns.R`, `NAMESPACE`, a new `man/pk_records_weir.Rd`, a new `tests/testthat/test-pk_records_weir.R`, `tests/testthat/helper-records.R`, `R/records-wi.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, a new `data-raw/records_weir_compare.R`, a new `data-raw/logs/records_weir_compare/`, `research/records.md`, `research/boundary.md`, `research/public.md`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `vignettes/peek.Rmd`, `CLAUDE.md`, `NEWS.md`
+**Touches:** a new `R/pk_records_weir.R`, `R/records-columns.R`, `NAMESPACE`, a new `man/pk_records_weir.Rd`, a new `tests/testthat/test-pk_records_weir.R`, `tests/testthat/helper-records.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, a new `data-raw/records_weir_compare.R`, a new `data-raw/logs/records_weir_compare/`, `research/records.md`, `research/boundary.md`, `research/public.md`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `vignettes/peek.Rmd`, `CLAUDE.md`, `NEWS.md`
 
 #193: one reader, from the published CSV of hourly video counts at a salmon weir to the detection-record table, split from
 #28 so that each fish reader is a pull request of its own. Its decisions were made on 2026-11-16 and 2026-11-27: the hour
@@ -218,8 +219,8 @@ is the `replicate` and the season the `visit`, an hour the feed was down has no 
 corrects `research/records.md`: a species is `NA` where another was counted that hour, not for the whole season. The counts
 are compared by a script on the published file, which is not in this repo, as `data-raw/records_fdis_compare.R` does for
 electrofishing, and the tests run on made-up rows. A reader is in `records_readers`, outside every model's digest, so no
-logged run. `wi_csv_read()` in `R/records-wi.R` reads a CSV strictly and calls every file the bundle's; move 22 gives it an argument
-for whose file it is, so where that has merged it is used as it stands. Batch 29 was written before the split and still lists this
+logged run. `wi_csv_read()` in `R/records-wi.R` reads a CSV strictly, and since move 22 takes what its messages call the file's owner,
+so it is used as it stands. Batch 29 was written before the split and still lists this
 reader and batch 41's: #28's body, narrowed at its gate, is what holds. The file names above are free to change.
 
 **Gate:** the reader's name.
@@ -235,7 +236,7 @@ Members: #193.
 #194: one reader, from an Excel workbook of three sheets to the detection-record table, the other piece split from #28. The
 device is the `site` and its working window the `visit`, which is written in `research/records.md` first. It opens the
 workbook as the PCR readers of #27 do, with readxl as an optional package (the owner's answer on #27, 2027-01-01), which
-is why this waits on move 22. `pcr_workbook_read()` in that move's `R/records-pcr.R` reads each cell as its own type, which dates in
+is why it came after move 22. `pcr_workbook_read()` in that move's `R/records-pcr.R` reads each cell as its own type, which dates in
 two forms need. #194's body has what #28's plan measured: dates in two forms in one column, whole rows
 that repeat, and videos outside their window. The counts are compared on the published file by a script, and the tests run on a
 made-up workbook. Outside every model's digest, so no logged run. The file names above are free to change.
@@ -247,6 +248,9 @@ its rows is not annotated, an argument the user can change, with each window's s
 
 Members: #194.
 
+"""
+
+CLOSED = """Closed since the report of 2026-12-31, by move 22's pull request https://github.com/NewGraphEnvironment/peek/pull/195: #27 (the eDNA readers).
 """
 
 # (anchor, replacement), each anchor exactly once.
@@ -297,6 +301,8 @@ def main():
     for old, new in REPLACE:
         once(text, old)
         text = text.replace(old, new)
+    # the file ends in its closed section
+    text = text.rstrip("\n") + "\n\n" + CLOSED
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
     print("EDITED: " + path)
