@@ -19,7 +19,7 @@ from, at each number of units, and of the range of sizes chosen from that.
 - **The filename.** `yyyymmdd_i<N>_richness_range_floor.txt`: the UTC date the run started,
   the issue of the branch it was made on, the script, and the quantity it chooses.
 - **Why they are kept.** Each is the contemporaneous record of a measurement: the commit it
-  ran at, the machine, and every number `research/recovery.md` states from it. They are
+  ran at, the machine, and every number `research/recovery_richness.md` states from it. They are
   evidence, not leftovers.
 
 Naming: `yyyymmdd_i<N>_noun_verb-detail_target.ext` from 2026-11-23, the first file here.

@@ -3,7 +3,7 @@
 # and the rule that makes one standard are tested in test-recovery-overlap-designs.R, and the live
 # runner is run_overlap() in helper-recovery.R. The numbers the hard cases assert are from the
 # first run of them (2026-11-22), each well inside what is asserted.
-# research/recovery.md has the 2,000-replicate run, which uses another seed.
+# research/recovery_overlap.md has the 2,000-replicate run, which uses another seed.
 #
 # These take about six minutes (354 s run one file after another on an M4 Max, 2026-12-25).
 # They are skipped on CRAN and run everywhere else, CI included.

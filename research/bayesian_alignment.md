@@ -21,7 +21,7 @@ The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking
 et al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones. Quotes are
 one sentence or less, and only where a passage decides a row; each carries its citekey, the
 form the check reads. The numbers are from `research/recovery*.csv`, the logged run of
-`research/recovery.md`, unless a sentence says a number was measured for this review.
+`research/recovery_occupancy.md`, unless a sentence says a number was measured for this review.
 
 ## In brief
 
@@ -126,7 +126,7 @@ example (BDA3 ch. 16, p. 412), and the headline row did not see it: on 200 such 
 passed 81. In 77 of the 81 the optimiser's own check failed, having reached its iteration
 limit, and no other check failed in any; 4 came back with every check passed (one construction,
 measured for this review). So the check reads every fitted value too (#19; what that was
-measured to catch is in `research/recovery.md`). Holding recovery to the parameter a survey was
+measured to catch is in `research/recovery_occupancy.md`). Holding recovery to the parameter a survey was
 simulated from is **aligned** (`estimand_parameter`).
 
 ### Is not detected the same as absent? (Rethinking ch. 12, 15; BDA3 ch. 22)
@@ -239,7 +239,7 @@ site after its first detection the fit is sound, because visits skipped for what
 showed are ignorable: on 200 such surveys mean occupancy was 0.505 against a truth of 0.5, with
 coverage 0.945 (measured for this review). The check rejected such surveys all the same, so it
 reads the history and is not run where the visits look stopped (#21). That reading is a pattern
-and not the protocol, and `research/recovery.md` has what was measured at its edges. Whether a
+and not the protocol, and `research/recovery_occupancy.md` has what was measured at its edges. Whether a
 fit should name a stopping rule is #38.
 
 ### Is the bar a fair test of a fit? (Rethinking ch. 3; BDA3 ch. 4, 10)
@@ -370,9 +370,9 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `estimate_at_mean` | `R/pk_fit_occupancy.R:297` | With covariates the `estimates` row is the mean of the fitted logits carried back to a probability: for a factor a value no visit has, and not the mean of the fitted values: with a detection for each of three passes, 0.306 where the passes were 0.529, 0.253 and 0.184 and the mean of the fitted values 0.322 (one seeded survey, measured for this review). It does not depend on how the design is coded. A convention, documented, and the wrapped package's; BDA3 ch. 8, p. 202 gives the case for an estimand defined on units. No recovery target holds this row when a formula has covariates. Kept, with what it is said where the fit is documented: owner, 2026-11-16, #19. | differs by design |
 | `likelihood_no_prior` | `R/pk_fit_occupancy.R:387` | Maximum likelihood with no penalty, so an estimate can be 0 or 1: the mode under a flat prior (Rethinking ch. 2, p. 44), where Rethinking's standing advice is a prior that slows learning (Rethinking ch. 7, p. 214) and BDA3's for a logistic coefficient is a weak prior that keeps the estimate finite (BDA3 ch. 16, p. 412). Decided: owner, 2026-11-16, #18. | differs by design |
 | `boundary_limit` | `R/pk_diag_boundary.R:85` | `boundary` fails an estimate within 0.01 of 0 or 1. The right flag: an estimate there and its standard error are where the optimiser stopped (BDA3 ch. 16, p. 412), and a mode at the edge is a poor summary of a skewed likelihood (BDA3 ch. 13, p. 313). 0.2815 of low-detection fits fail it. | aligned |
-| `boundary_reads_headline` | `R/pk_diag_boundary.R:93` | The `boundary` rows read the `estimates` row of each probability (an abundance row has no 0 and 1 to sit on, and loses its interval when a probability it is computed from is flagged; #12), which with covariates is one value a parameter and does not see a slope or a factor level that has run away, as under separation (BDA3 ch. 16, p. 412). So a parameter with a covariate has a second row, `boundary_fitted`, which reads every fitted value: one within the same distance of 0 or 1 whose interval, at the fit's level, reaches past one half fails. It reads fitted values and not coefficients, so it does not depend on how a design is coded (owner, 2026-11-16, #19; the rule and what it was measured to catch are in `research/recovery.md`). A fit none of whose estimates has a design, as an overlap or a richness fit is, searched for nothing and gets no row (#13). | aligned |
+| `boundary_reads_headline` | `R/pk_diag_boundary.R:93` | The `boundary` rows read the `estimates` row of each probability (an abundance row has no 0 and 1 to sit on, and loses its interval when a probability it is computed from is flagged; #12), which with covariates is one value a parameter and does not see a slope or a factor level that has run away, as under separation (BDA3 ch. 16, p. 412). So a parameter with a covariate has a second row, `boundary_fitted`, which reads every fitted value: one within the same distance of 0 or 1 whose interval, at the fit's level, reaches past one half fails. It reads fitted values and not coefficients, so it does not depend on how a design is coded (owner, 2026-11-16, #19; the rule and what it was measured to catch are in `research/recovery_occupancy.md`). A fit none of whose estimates has a design, as an overlap or a richness fit is, searched for nothing and gets no row (#13). | aligned |
 | `interval_follows_parameter` | `R/fit-object.R:84` | In a fit with a parameter that has a design, an estimate with none is computed from those that have one, as the abundance a removal fit gives at each site is from p (#12), and it loses its standard error and interval where any of them is flagged at a boundary; a fit with no design, as an overlap or a richness fit is, has no boundary row and nothing is taken: what is computed from a number that is where the optimiser stopped is no measurement either (BDA3 ch. 16, p. 412). `predict()` refuses a fit with no design, which has nothing to predict (#13). | aligned |
-| `two_starts` | `R/pk_fit_occupancy.R:410` | Fitted from two starts; the default's fit kept unless the other is better by more than `0.001` in log-likelihood; a start that errors is dropped. Running a mode-finder from more than one start, to be sure of the mode found, is the book's practice (BDA3 ch. 13, p. 311), and a failed run heading for the edge is its description of what was found (BDA3 ch. 13, p. 313). Recorded in `research/recovery.md`. | aligned |
+| `two_starts` | `R/pk_fit_occupancy.R:410` | Fitted from two starts; the default's fit kept unless the other is better by more than `0.001` in log-likelihood; a start that errors is dropped. Running a mode-finder from more than one start, to be sure of the mode found, is the book's practice (BDA3 ch. 13, p. 311), and a failed run heading for the edge is its description of what was found (BDA3 ch. 13, p. 313). Recorded in `research/recovery_search.md`. | aligned |
 | `start_from_data` | `R/pk_fit_occupancy.R:372` | The second start is a crude estimate from the data: the share of sites with a detection and the detection rate there (BDA3 ch. 13, p. 312). | aligned |
 | `search_form` | `R/utils.R:156` | A design of two or more columns that are not linearly dependent is searched on the Q of its QR decomposition over the rows with data, scaled so that each column has a mean square of 1, and the coefficients and their covariance are carried back to the formula as written; any other design is searched as written. Occupancy (#85) and multi-scale occupancy (#40) both search this way, occupancy with unmarked's `optim()` held to a relative tolerance of `1e-12` wherever a design is on a form. Rethinking standardises a predictor before a polynomial of it, since large values and their squares can give mistaken estimates (Rethinking ch. 4, p. 111), and BDA3 computes a linear regression through the same factorisation, for efficiency (BDA3 ch. 14, p. 356). The Hessian the fit keeps is the search's, so the `hessian` check reads the columns searched, whose scale was chosen for that check's one limit. | aligned |
 | `optimiser_code` | `R/pk_diag_convergence.R:74` | `optimiser` fails unless the optimiser's own code is 0. Neither book treats a convergence code; peek measured that a code of 0 does not show a fit is right. | outside the books |
@@ -436,8 +436,7 @@ stopping rule, so that the check can simulate it, is #38.
 Not a change: peek is maximum likelihood on purpose (`likelihood_no_prior`). What a weak
 penalty does to the hard designs and to every standard design was measured at #23 with the
 wrapped package's own penalised fit (`unmarked::occuPEN()`), so that no code under `R/`
-changed; how the measurement was made, and its tables, are in `research/recovery.md`, "A
-penalised fit". At the three scales (sd 10, 2.5, 1.5) every standard design still meets the
+changed; how the measurement was made, and its tables, are in `research/recovery_penalised.md`. At the three scales (sd 10, 2.5, 1.5) every standard design still meets the
 bar, and at sd 2.5 and 1.5 the boundary check stops firing (at sd 10 it flags at most 0.002 of fits,
 apart from the design `split`, where it flags 0.029). On the three low-detection designs every penalty lowers mean occupancy and raises mean
 detection whatever the truth, so the bias falls where occupancy is 0.2 and grows where it is

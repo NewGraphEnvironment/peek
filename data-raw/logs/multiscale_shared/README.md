@@ -22,7 +22,7 @@ site into the lower site's samples.
 - **The filename.** `yyyymmdd_i<N>_multiscale_shared_pairs.txt`: the UTC date the run started,
   the issue of the branch it was made on, the script, and what its surveys are made of.
 - **Why they are kept.** Each is the contemporaneous record of a measurement: the commit it
-  ran at, the machine, and every number `research/recovery.md` states from it. They are
+  ran at, the machine, and every number `research/recovery_multiscale_rule.md` states from it. They are
   evidence, not leftovers.
 
 Naming: `yyyymmdd_noun_verb-detail_target.ext`, with `i<N>` after the date on a feature

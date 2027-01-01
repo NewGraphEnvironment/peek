@@ -7,7 +7,7 @@
 # range of occupancy, first 0.3 to 0.7 (peek#86); tests/testthat/test-recovery-multiscale-designs.R
 # has those rules' tests (which number of samples the floor is read on was chosen after both
 # had been seen). The floor put one design, `long_weak`, outside the rule.
-# research/recovery.md has the 2,000-replicate run.
+# research/recovery_multiscale.md has the 2,000-replicate run.
 #
 # This file has the designs' list, the rule and states tests and the standard designs' live
 # runs; test-recovery-multiscale-hard.R has the hard designs and the goodness-of-fit runs, apart

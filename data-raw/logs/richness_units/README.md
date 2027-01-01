@@ -16,7 +16,7 @@ counted as a unit and with each site's visits pooled into one.
 - **The filename.** `yyyymmdd_i<N>_richness_units_pooled.txt`: the UTC date the run started, the
   issue of the branch it was made on, the script, and the form it compares with the recovery run's.
 - **Why they are kept.** Each is the contemporaneous record of a measurement: the commit it ran at,
-  the machine, and every number `research/recovery.md` states from it.
+  the machine, and every number `research/recovery_richness.md` states from it.
 
 Naming: `yyyymmdd_i<N>_noun_verb-detail_target.ext` from 2026-12-26, the first file here. Which run
 the bundle is from is in the bundle itself (`built$commit`, `built$date`).

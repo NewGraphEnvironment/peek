@@ -241,7 +241,7 @@ states_summary <- function(x) {
 # shares on another platform, and the test would fail with nothing changed (peek#3, round 3).
 # Measured since on two machines with one R and one BLAS (peek#35): `low_p`, whose flagged fits
 # sit at psi = 1, came out the same fit for fit, and `split`, whose fits have no optimum and
-# stop where the search does, differed in 579 fits of 2,000 (research/recovery.md).
+# stop where the search does, differed in 579 fits of 2,000 (research/recovery_occupancy.md).
 recovery_fingerprint <- function(model, reps = 20, seed = 1) {
   designs <- recovery_designs(model)
   designs <- designs[vapply(designs, function(d) d$kind == "standard", logical(1))]
@@ -326,7 +326,7 @@ recovery_code_digest <- function(model, root = ".", script = NULL) {
 # The machine a logged run was made on, by what can move its numbers (peek#35): R's platform,
 # the OS and its version, the CPU, and the BLAS and LAPACK libraries. Two machines with one R,
 # one unmarked and one BLAS gave different third decimals on `split`, whose fits have no
-# optimum to stop at (research/recovery.md); the two differed in OS and in CPU. Never the
+# optimum to stop at (research/recovery_occupancy.md); the two differed in OS and in CPU. Never the
 # host's name: it moves no number, and the bundle that carries this ships with the package. A
 # field with nothing to say is NA. `home` is the directory a library path is written from as
 # "~" (`home_tilde()`).

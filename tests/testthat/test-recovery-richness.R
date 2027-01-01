@@ -4,7 +4,7 @@
 # approved before it (data-raw/richness_range.R); the designs were fixed after it and before
 # any recovery run of them, but for `repeat_few`, added after the first (under planning/,
 # issue 14). The numbers the hard cases assert are from the first run of them (2026-11-23),
-# each well inside what is asserted. research/recovery.md has the 2,000-replicate run, which
+# each well inside what is asserted. research/recovery_richness.md has the 2,000-replicate run, which
 # uses another seed.
 #
 # These take about a minute and a quarter (78 s on an M1 Max, 2026-11-23). They are skipped on

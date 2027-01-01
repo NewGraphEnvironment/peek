@@ -6,7 +6,7 @@ says should change, #180 and #181 are the questions it files, #182 is a sentence
 that its search found short of pages, #183 keeps the passages of a sentence cut from this file, and
 #83 asks of the pattern's rows the question this read answers for its own two rules · **Produced
 by:** the code at this file's commit, read line by line and run on the cases its sentences name; the
-logged run behind `research/recovery.md`'s section on this estimate, and the two runs that chose its
+logged run behind `research/recovery_overlap.md`, and the two runs that chose its
 smoothing and its interval; the order of #13's commits, for what was written before what; each
 passage found by a search of the two books' text by page (`cred::crd_pdf_ext_txt()` on each PDF) and
 then read on its printed page; every quote, page and row held by

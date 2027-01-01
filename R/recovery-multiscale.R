@@ -34,7 +34,7 @@ recovery_rule_multiscale <- c(
 # (peek#68) the answer was 0.96, by the fallback: no value of the grid qualifies (at 0.96 a
 # survey of 35 sites misses on the coverage of the sample state, with theta at 0.85, near its
 # ceiling). Read on three samples a site (peek#92) it is 0.93, qualified, and that is the
-# floor. research/recovery.md has the tables.
+# floor. research/recovery_multiscale_rule.md has the tables.
 #
 # The grid: each site detection at each number of sites, with `samples` samples at every site
 # and theta solved for the detection, the surveys' other values being the samples script's

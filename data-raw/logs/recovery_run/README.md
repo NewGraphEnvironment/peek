@@ -14,7 +14,7 @@ tests which hold that would notice if it did not.
   started, which script, and the model. A second run on one day carries a sequence number after
   the date.
 - **Why they are kept.** Each is the contemporaneous record of a measurement: the commit it
-  ran at, the versions, and every number `research/recovery.md` states. They are evidence, not
+  ran at, the versions, and every number the recovery notes (`research/recovery*.md`) state. They are evidence, not
   leftovers.
 
 Naming: `yyyymmdd_noun_verb-detail_target.ext` from 2026-11-15, the first file here.
@@ -186,7 +186,7 @@ test that holds the package's rule to the bundle's answer, beside the digests.
 `20261127_i92_recovery_mutate_multiscale.txt` is the whole table on peek#92's branch at `4815fa1`,
 with every bundle rebuilt: 666 of 666 noticed in 2 hours 10 minutes at 4 workers on the Apple M4
 Max, and 516 of 531 tests turned red. The 15 left green are fourteen of the 16 #68's table left
-green, each for the reason `research/recovery.md` gives, and none of them a test this branch
+green, each for the reason `research/recovery_guards.md` gives, and none of them a test this branch
 added; the floor's bundle test, the 16th, now turns red.
 
 `20261224_i130_recovery_mutate_calendar.txt` is 149 rows, run by id: 147 that name a file

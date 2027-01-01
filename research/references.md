@@ -154,17 +154,17 @@ says, `differs` where it does not, `differs by design` where the difference was 
 | `bar_refuses` | No work in the store sets such a rule. Morris et al., read outside it, ask for a simulation's protocol to be written before its code, so that favourable results are not chosen afterwards: the reason peek fixes a design's rule and its limits before a run. | Morris et al. (2019), "Future directions" | aligned, on a source outside the store |
 | closure | Occupancy estimates are sensitive to a broken closure assumption and run high; where occupancy changes at random between surveys the estimate is to be read as use. peek measures the first on its closure design and names the second. | Rota et al. (2009), p. 1179; MacKenzie and Royle (2005), p. 1108 | aligned |
 | species never seen | The estimator peek wraps is a lower bound on the number never seen, from those seen once and twice. The paper derives it for animals in a closed population; Colwell et al. (2012) give the form for sampling units. | Chao (1987), p. 787 | aligned |
-| the form of a penalty | A penalty is added to the likelihood to encode which parameter values are undesirable; the paper introduces two for occupancy, with analogues in ridge regression and Bayesian approaches, and compares a third from earlier work. peek stays maximum likelihood (owner, 2026-11-16) and measured all three as checks (`research/recovery.md`, "A penalised fit"). | Hutchinson et al. (2015), p. 949 | differs by design |
+| the form of a penalty | A penalty is added to the likelihood to encode which parameter values are undesirable; the paper introduces two for occupancy, with analogues in ridge regression and Bayesian approaches, and compares a third from earlier work. peek stays maximum likelihood (owner, 2026-11-16) and measured all three as checks (`research/recovery_penalised.md`). | Hutchinson et al. (2015), p. 949 | differs by design |
 
 Two of the nine have no source in the store. `optimiser_code` has none anywhere we read: the
 rule that a code of 0 is not enough is peek's own, from its measurement that a fit can stop at
-an occupancy of 1 with a code of 0 (`research/recovery.md`). `bar_refuses` rests on Morris et al.
+an occupancy of 1 with a code of 0 (`research/recovery_search.md`). `bar_refuses` rests on Morris et al.
 (2019, p. 2096), who are in the library and not in the statistics store.
 
 ## What this does not show
 
 - That the statistics are right. The read asks whether a cited work says what is attributed
-  to it, not whether peek's own claims hold; those are measured in `research/recovery.md`.
+  to it, not whether peek's own claims hold; those are measured in the `research/recovery_<model>.md` files.
 - Statements with no citation. They were not searched for in the store (owner, 2026-11-24).
 - A citation the test does not find, or a change it does not see. It finds a citation by a
   key the package's reader returns from an article, in its prose and, since #76, in a chunk's

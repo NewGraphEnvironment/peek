@@ -7,7 +7,7 @@ rows it moved were read again; #88 was the row that should change, read again wh
 the rule's floor, form and range; #81 the question this read files, #83 the question its branch's review files of two of the pattern's rows, and #38 is
 open beside them ·
 **Produced by:** the code at this file's commit, read line by line; the logged run behind
-`research/recovery.md`'s section on this model; each passage found by a search of the two
+`research/recovery_multiscale.md` and `recovery_multiscale_rule.md`; each passage found by a search of the two
 books' text by page and then read on its printed page (knowledge's `statistics` store, md5
 `a607e293b0457eb04cbb274c92a50caa` on 2026-11-25, was searched for the first of them, and gives
 a chapter and no page); every quote, page and row held by
@@ -20,7 +20,7 @@ The two books are McElreath, *Statistical Rethinking*, 2nd ed. (2020; Rethinking
 al., *Bayesian Data Analysis*, 3rd ed. (2013; BDA3). Pages are the printed ones, and each quote
 carries its citekey, the form the check reads. A principle the pattern file quotes is cited
 here by its page and not quoted again. A measured number is from multi-scale's rows of
-`research/recovery*.csv`, the logged run of `research/recovery.md`, unless its sentence says it
+`research/recovery*.csv`, the logged run of `research/recovery_multiscale.md`, unless its sentence says it
 is occupancy's or says where else it is from.
 
 ## In brief
@@ -123,7 +123,7 @@ are orthogonal and on one scale, and the coefficients and their covariance are c
 the book's standardising, done inside the fit, so a covariate squared without being centred
 gets the fit `poly()` gives. Before it, with a quadratic of a covariate drawn around 30, the
 search stopped short from both starts and the Hessian check failed in each of the 120 fits
-measured (`research/recovery.md`, "The two starts"). The second start does different work
+measured (`research/recovery_search.md`, "Multi-scale occupancy: the two starts"). The second start does different work
 here than for occupancy. There the default start stops at a worse answer on about one survey
 in twenty of one design, and the second start is the remedy. Here it is the kept fit in none
 of the logged fits on a standard design, and it earns its place where theta is near 1, where
@@ -160,7 +160,7 @@ split that is where the search stopped, and fails the sample check on every such
 asks for one site sampled twice, which says the two can be told apart and not that they are
 told apart well: sites with one sample beside sites with three were measured outside the rule:
 with DNA in most samples occupancy missed the bar at 40 sites and met it at 100, and with DNA
-in few it missed at both (`research/recovery.md`, from `data-raw/multiscale_samples.R`).
+in few it missed at both (`research/recovery_multiscale_rule.md`, from `data-raw/multiscale_samples.R`).
 
 ### Does the rule name where the model works? (Rethinking ch. 3)
 
@@ -175,7 +175,7 @@ rule are now chosen on measurements, each by a rule written before its grid was 
 read on three samples a site (0.93); the share of sites that need the three samples, which
 stayed at half once the weakest surveys that wording admits were all measured inside the bar;
 and the range of occupancy, cut from 0.3 to 0.7 to 0.3 to 0.5, since surveys at 0.6 miss on the
-site state (`research/recovery.md`, "The floor on site detection" and the two sections after
+site state (`research/recovery_multiscale_rule.md`, "The floor on site detection" and the two sections after
 it). Which line the floor is read on was chosen after both lines were seen; the rule for the
 share was written to test that choice. Every kind of survey measured inside the rule, 31 of the
 78 the script measures, meets the bar by 3.33 errors or more. Nine outside it meet too, by 2
@@ -183,7 +183,7 @@ errors or more: five surveys of 60 or 100 sites a floor turns away (on site dete
 the samples a site), since the rule's floors do not change with the number of sites, and four at
 occupancy 0.6 or 0.7, past its range, three of them at 60 sites and one at 40. The rule also
 admits surveys no one measured: sample detection near its floor, and the half-the-sites surveys
-at an occupancy other than 0.5 (`research/recovery.md`, "What this does not
+at an occupancy other than 0.5 (`research/recovery_multiscale_rule.md`, "What this does not
 show"). Simulating a design is how the book finds where it works, and no survey of independent sites
 measured inside the rule misses, so it is **aligned** (`standard_rule`). Sites that share water
 break an assumption the rule does not read, and some of those surveys miss (`visits_independent`). The one standard
@@ -207,7 +207,7 @@ page; `differs by design` names where the decision is recorded.
 | `log_scale` | `R/pk_fit_multiscale.R:395` | Every term of the likelihood is kept on the log scale, and two are added there without leaving it, so a site with many samples cannot underflow (BDA3 ch. 10, p. 261). Rethinking's code adds on the log scale the same way (Rethinking ch. 7, p. 211). | aligned |
 | `gradient_analytic` | `R/pk_fit_multiscale.R:449` | The gradient is written out and not differenced: on the logit of each probability, what the data say less what the model expects. Either way is the book's (BDA3 ch. 13, p. 312), and the tests hold this one to a central difference. | aligned |
 | `optimiser_limits` | `R/pk_fit_multiscale.R:510` | The search is BFGS, which the book names among the methods that find a mode from gradients alone (BDA3 ch. 13, p. 313), stopped at 1000 iterations or a relative change of `1e-12`, limits that are the fit's own. `optim()`'s own code is read by the check the pattern's row `optimiser_code` holds. | aligned |
-| `two_starts` | `R/pk_fit_multiscale.R:480` | Fitted from two starts, every coefficient at zero and a crude estimate from the data; the first is kept unless the other's log-likelihood is more than `0.001` higher, and a start that errors is dropped. The book asks for more than one start sometimes, not always (BDA3 ch. 13, p. 311). The second is the kept fit in 0.000 of fits on every standard design, where occupancy's is in 0.049 of fits on one, and in 53 of 600 surveys with theta near 1 in a seeded scan (`data-raw/multiscale_starts.R`, `research/recovery.md`). | aligned |
+| `two_starts` | `R/pk_fit_multiscale.R:480` | Fitted from two starts, every coefficient at zero and a crude estimate from the data; the first is kept unless the other's log-likelihood is more than `0.001` higher, and a start that errors is dropped. The book asks for more than one start sometimes, not always (BDA3 ch. 13, p. 311). The second is the kept fit in 0.000 of fits on every standard design, where occupancy's is in 0.049 of fits on one, and in 53 of 600 surveys with theta near 1 in a seeded scan (`data-raw/multiscale_starts.R`, `research/recovery_search.md`). | aligned |
 | `start_from_data` | `R/pk_fit_multiscale.R:470` | The second start is a crude estimate from the data, each on its intercept: the share of sites with a positive, of their samples with one, and of those samples' replicates that were positive (BDA3 ch. 13, p. 312). | aligned |
 | `covariance_from_hessian` | `R/pk_fit_multiscale.R:535` | The covariance is the inverse of the Hessian `optim()` returns at the kept fit, made symmetric first, and carried back by a linear map, with the coefficients, from the columns searched to the formula's own; where it cannot be inverted the fit has no standard errors, and the pattern's checks say so. The curvature at the mode is where a standard error comes from (Rethinking ch. 2, p. 44 and BDA3 ch. 4, p. 84). | aligned |
 | `sample_checks` | `R/pk_fit_multiscale.R:693` | `sites_with_detection`, `sites_resampled`, `samples_replicated` and `replicates_without_detection` must each be at least 1. With no site sampled twice only the product of psi and theta is in the likelihood, and with no sample replicated only that of theta and p: the likelihood is flat in a direction (BDA3 ch. 4, p. 89). One such site or sample passes the check, which says the split exists and not that it is well estimated. | aligned |

@@ -7,7 +7,7 @@ the conventions repo); verdicts settled at #3, #11 to #14 and #26 · **Produced 
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
 `data-raw/logs/dependencies_measure/20261217_*` (the survey and the rule's mutation run) and
 `20261115_dependencies_fail_check_*` · **Status:** settled but for camtrapdp, which waits on #5;
-each model's verdict is confirmed by its recovery test (`recovery.md`).
+each model's verdict is confirmed by its recovery test (`recovery_<model>.md`).
 
 ## What was decided
 
@@ -20,7 +20,7 @@ activity-overlap estimators, each tested against the published package it replac
 Multi-scale became our own because `goccu()` cannot fit the 23 samples a site our eDNA design has
 (#11). FSA (#12), and overlap and activity (#13), are in Suggests as oracles. iNEXT's two estimates
 are kept and its two intervals are not passed on as it gives them (#14); it is in Suggests, at 3.0.0
-or later. The numbers behind each of these are `recovery.md`'s. Readers, events, effort, detection
+or later. The numbers behind each of these are in the `recovery_<model>.md` files. Readers, events, effort, detection
 histories and simulations are our own.
 
 knowledge, our own, is in Suggests for the electrofishing reader (#26), which calls one of its
@@ -225,7 +225,7 @@ where that package reads the densities at each detection.
 the year), so peek wraps it. Two cautions: the repo CRAN names is a fork of the original, with
 no commit by a person in the year, and it has 2 test files. #14's simulations are the test it
 does not carry. They found its two estimates sound inside a measured range and its two
-intervals not (`recovery.md`, "Richness and coverage"): the estimates are kept, and the
+intervals not (`recovery_richness.md`): the estimates are kept, and the
 intervals are replaced and left out.
 
 **The model-builder family** (embr, jmbr, smbr, smbr2, tmbr, with mcmcr, mcmcderive,
@@ -308,7 +308,7 @@ system requirement and suggests exiftoolr, so the ExifTool clause cannot fire.
   them is counted as ordinary work. Two packages that got the same housekeeping in the year
   and nothing else now both read as unmaintained (universals, mcmcderive); with sweeps matched
   by the day alone, one of them had not.
-- **Recovery of known values**, the deciding test for a model, is `recovery.md`'s: #3 for
+- **Recovery of known values**, the deciding test for a model, is in the `recovery_<model>.md` files: #3 for
   occupancy, #11 to #14 for the rest.
 
 ## Measuring again

@@ -3,7 +3,7 @@
 # fixed in peek#12's plan (under planning/archive/) before these results existed, the rule's
 # catch floor from the papers its first phase read; the numbers the hard cases assert are from
 # the first run of them (2026-11-21), each well inside what is asserted.
-# research/recovery.md has the 2,000-replicate run.
+# research/recovery_removal.md has the 2,000-replicate run.
 #
 # These take under a minute. They are skipped on CRAN and run everywhere else, CI included.
 run_design <- function(design) {

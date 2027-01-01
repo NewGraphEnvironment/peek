@@ -26,7 +26,7 @@ site detection was chosen on.
   the script, and the quantity it reports first. A sequence segment (`_02_`) tells the runs of
   one day apart.
 - **Why they are kept.** Each is the contemporaneous record of a measurement: the commit it
-  ran at, the machine, and every number `research/recovery.md` states from it. They are
+  ran at, the machine, and every number `research/recovery_multiscale_rule.md` states from it. They are
   evidence, not leftovers.
 
 `20261121_` is the run made again because the model's sources changed (peek#21's `gof_skip`):

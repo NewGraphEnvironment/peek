@@ -24,7 +24,7 @@
 #
 # Run with every row, the script ends by listing the tests no row turned red, out of every
 # test in the suite, so "every test is shown red" is measured and not claimed. A test left on
-# that list is there for a reason said in research/recovery.md (how a fit prints, a seed
+# that list is there for a reason said in research/recovery_guards.md (how a fit prints, a seed
 # giving the same result twice, the naming scheme, DESCRIPTION), or it needs a row.
 #
 # A later model adds its rows to `mutations`, as multi-scale occupancy (peek#11), removal

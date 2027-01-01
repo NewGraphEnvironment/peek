@@ -201,31 +201,31 @@ is the answer the backlog suggested.
 
 ## Phase 4: point every citation at where it now is
 
-- [ ] Comments that send a reader to `research/recovery.md`, each kept to its number of lines and
+- [x] Comments that send a reader to `research/recovery.md`, each kept to its number of lines and
       under 120 characters: `R/pk_fit_multiscale.R` 753
       (multi-scale's), `R/pk_fit_occupancy.R` 573 (occupancy's), `R/recovery-multiscale.R` 37 (the
       rule's), `R/recovery.R` 244 and 329 (occupancy's); `data-raw/multiscale_starts.R` 2 (the search's); `data-raw/recovery_mutate.R` 27 (the guards' file); and in
       `tests/testthat/`, `test-pk_fit_overlap.R` 168, `test-recovery-bundle.R` 1, and the heads of
       the eight `test-recovery-<model>*.R` files, with line 172 of `test-recovery-occupancy-hard.R`.
       `data-raw/recovery_run.R` 77 stays as it is
-- [ ] The READMEs of the log folders `multiscale_samples`, `multiscale_shared`, `multiscale_starts`,
+- [x] The READMEs of the log folders `multiscale_samples`, `multiscale_shared`, `multiscale_starts`,
       `multiscale_time`, `overlap_interval`, `overlap_smoothing`, `recovery_run`, `removal_gof`,
       `richness_range` and `richness_units`: each names the file that states its numbers. The dated
       `.txt` logs stay
-- [ ] `research/README.md`: a row for each new file, and each CSV's row naming the file that has its
+- [x] `research/README.md`: a row for each new file, and each CSV's row naming the file that has its
       table; `research/public.md` lines 17 to 21 and 24, `research/dependencies.md`,
       `research/histories.md`, `research/references.md` (157: the penalised fit's; 161: the search's),
       `research/lessons_results.md`, and the three `research/bayesian_alignment*.md`. In multi-scale's:
       126 the search's; 163, 178 and 186 the rule's
-- [ ] `CLAUDE.md`, above the conventions marker: its eight mentions, among them that a model's
+- [x] `CLAUDE.md`, above the conventions marker: its eight mentions, among them that a model's
       section is now a file of its own and a row of the index, that a test left green has its reason
       in `research/recovery_guards.md`, that the time side by side is cited from there, and that the two starts are in
       `research/recovery_search.md`
-- [ ] For each old heading, a search of the repo with line breaks folded, outside `planning/` and the
+- [x] For each old heading, a search of the repo with line breaks folded, outside `planning/` and the
       `.txt` logs, for the heading in quotes or in one sentence with `recovery` (alone, "Removal" and
       "The range" are ordinary words): every hit names a file that has that heading or bold lead. Then
       the same for `recovery\.md`: every hit left is true of the index
-- [ ] `git diff origin/main -- R tests` shows comment lines only, and each file's number of lines is
+- [x] `git diff origin/main -- R tests` shows comment lines only, and each file's number of lines is
       unchanged
 
 ## Phase 5: take in what landed since, and prove it

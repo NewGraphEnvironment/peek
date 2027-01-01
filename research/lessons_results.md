@@ -101,7 +101,7 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 - **A choice made on results is made by a rule written before the run, with a producer:** a rule
   function (as in `R/recovery-overlap.R`), a `data-raw/` script, a log and a bundle, and a test holding the package's constant to
   the bundle's choice. Follow the rule when it disagrees with what the owner expected or with
-  exploratory runs, and tell the owner what was not taken (in `research/recovery.md`). (#13, 2026-11-22; #14, 2026-11-23)
+  exploratory runs, and tell the owner what was not taken (in the model's `research/recovery_<model>.md`). (#13, 2026-11-22; #14, 2026-11-23)
 - **Say a choice made on results wherever the rule it feeds is said:** a rule written before its
   grid, but read on a number of samples chosen after the lines for both numbers had been seen, is
   not simply "a rule written before its run".
@@ -171,8 +171,8 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   as it stands, and it names what cannot be run. A number found in a log proves it
   has a producer, not that it is the right one. (#68, 2026-11-25; #69, 2026-11-26; #52, 2026-11-27; #93, 2026-11-28)
 - **Run a sentence over what it names before it is written:** derive the count, plant the case, and
-  search for its copies by its words, line breaks folded, in every file (`research/recovery.md`
-  included, its prose getting the article's review round) rather than the one it was found in. Where rounds keep rewording a claim, cut it to what
+  search for its copies by its words, line breaks folded, in every file (the `research/recovery*.md` notes
+  included, their prose getting the article's review round) rather than the one it was found in. Where rounds keep rewording a claim, cut it to what
   was run or point at the place that holds the list. A reviewer's proposed wording, its example and
   its settings included, is run before it is taken in. (#67, 2026-11-24; #14, 2026-11-23)
 - **A sentence about "every survey measured", "what was tried" or "what a rule set" is checked
@@ -184,7 +184,7 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   reused,** and grep for the phrase in every file before a round ends. (#14, 2026-11-23)
 - **Run a sentence about the code on the code, across the settings it does not state** (`nsim`, the
   number of passes, a catch that rose, tied or was none), before a reviewer does: a comment, a
-  help page and `research/recovery.md` are sentences about the code, not the code.
+  help page and a `research/recovery_<model>.md` are sentences about the code, not the code.
   (#52, 2026-11-27)
 - **A claim found short twice is measured, not reworded again,** and cut to what holds by
   construction: the clock sign check's reach in hours was reworded three times, each false of some place.
