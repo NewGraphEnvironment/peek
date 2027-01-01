@@ -118,3 +118,8 @@ mandate; the merge stays with me.
   things the plan had wrong: a row has one file, so the logged run's lines go on the pattern's
   `recovery_logged`; and the first rule for a standard design was replaced after the
   prototype's fits, not before any fit
+- Phase 3: three issues filed (#187 should change, #188 and #189 questions); the pattern file
+  gained two rows for what richness put into shared code and three rows a sentence;
+  `research/bayesian_alignment_richness.md` written, 36 rows, with its entry; the two range
+  files shown red and kept; the constants' lines 23 of 24 cited; the check passes on each of
+  the five models, richness with 17 settings

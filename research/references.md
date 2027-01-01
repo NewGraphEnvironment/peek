@@ -161,6 +161,12 @@ rule that a code of 0 is not enough is peek's own, from its measurement that a f
 an occupancy of 1 with a code of 0 (`research/recovery.md`). `bar_refuses` rests on Morris et al.
 (2019, p. 2096), who are in the library and not in the statistics store.
 
+One of the three topics is in the two books after all. The read of richness (#80) found that
+*Bayesian Data Analysis* sets the number of species never seen as an exercise, answered with a
+model of the species' rates: `research/bayesian_alignment_richness.md` reads it, in its row
+`unseen_counted`. The topic's row above stays as it is, since it says what the literature the
+estimator comes from says.
+
 ## What this does not show
 
 - That the statistics are right. The read asks whether a cited work says what is attributed

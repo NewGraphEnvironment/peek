@@ -375,11 +375,11 @@ The review changed this part: what happens to an issue a later round overturns, 
 new pattern row makes stale, the test that holds `research/references.md`, how the constants'
 count is shown red, and what the false-alarm row can anchor.
 
-- [ ] If move 25's or move 26's pull request has merged: `git merge origin/main`, run the
+- [x] If move 25's or move 26's pull request has merged: `git merge origin/main`, run the
   check one model at a time, read move 25's verdict on the pattern's rows for a rule fixed
   before its results (decision 6), and grep for the heading of `research/recovery.md` this
   read cites. Read #177's body for the owner's answers either way
-- [ ] Run each claim about the code on the code before it is written, in a row or in an issue,
+- [x] Run each claim about the code on the code before it is written, in a row or in an issue,
   across the settings its sentence does not state: a survey with no species detected in
   exactly one unit; one in exactly one and none in exactly two; two or more in exactly one and
   none in exactly two; some in exactly two; a survey where iNEXT's variance is below zero;
@@ -388,7 +388,7 @@ count is shown red, and what the false-alarm row can anchor.
   zeros, a missing value, one unit, no detection, every species in every unit;
   `pk_diag_gof(fit, nsim = 0)` and `predict(fit)`; `pk_sim_richness()` at its defaults, with
   several visits, with a species at `psi * p` of 0. Record each run in `findings.md`
-- [ ] File the issue each `should change` row and each open question needs (decision 7), its
+- [x] File the issue each `should change` row and each open question needs (decision 7), its
   draft in `findings.md` first, each sentence run or read on its page, and read against the
   public rules before it is filed. Candidates, none decided: the help says two of the three
   things the article says the estimate takes as given; whether a check should see the surveys
@@ -396,7 +396,7 @@ count is shown red, and what the false-alarm row can anchor.
   no paper gives; whether the flags inside the range should be held to the pattern's 0.05;
   whether another model's logged run should need iNEXT. An issue whose claim a review round
   later overturns is edited or closed in the same fix, and is a unit of Phase 6's list
-- [ ] The pattern's rows of decision 2, first: an anchor on an existing row, or a new row for
+- [x] The pattern's rows of decision 2, first: an anchor on an existing row, or a new row for
   the bar of an estimate with no interval and for the version a wrapped package is asked for,
   each read against its pages, in the pattern file's table and the pattern's `choices`; and
   each row made in shared code corrected where it does not hold of a richness fit (`bar` and
@@ -407,18 +407,18 @@ count is shown red, and what the false-alarm row can anchor.
   "Of the pattern's 58 rows" with its four classes, each new row put in the class it joins for
   overlap, and `research/references.md`'s count of rows that are `outside the books` if a new
   row is one
-- [ ] The copies of the sentence on species never seen (Phase 2): the pattern file's limits,
+- [x] The copies of the sentence on species never seen (Phase 2): the pattern file's limits,
   and in `research/references.md` the sentence on three topics and the row. A row of
   `research/references.csv` is anchored on that row's line, so an edit to it carries the
   anchor, and `NOT_CRAN=true Rscript -e 'testthat::test_file("tests/testthat/test-references.R")'`
   is run from the source tree after any edit to either file, with no failure and no skip of
   the anchors' test
-- [ ] Name `recovery_range.csv` and `recovery_range_theirs.csv` in the entry's `csvs_own`,
+- [x] Name `recovery_range.csv` and `recovery_range_theirs.csv` in the entry's `csvs_own`,
   shown red first: a number of each file that is in no other pool, written in the stub, fails
   as in no recovery CSV, and passes once the entry names its file. Restate the check's header
   where it says which files belong and by what measure (under NUMBERS), and where it names the
   constants a model's file sets at its top level
-- [ ] Write the table under `## The choices` in `research/bayesian_alignment_richness.md`: one
+- [x] Write the table under `## The choices` in `research/bayesian_alignment_richness.md`: one
   row per choice with its `file:line`, what it does against the books, and one verdict. Rows
   under the pattern's names where richness makes the choice again (`interval_level`, `aic`,
   `sample_checks`, `sim_truth`, whose text holds the two defaults of 1, `standard_rule`, whose
@@ -439,18 +439,18 @@ count is shown red, and what the false-alarm row can anchor.
   limits. A row that owns a setting says it in a phrase of its own: three settings are 1 (the
   visits of the rule and the simulator's two defaults), and the check takes any 1 in the row.
   About 30 rows is expected, and is not a target
-- [ ] Fill the entry: `choices` with each anchor a whole line of its file (none holds the
+- [x] Fill the entry: `choices` with each anchor a whole line of its file (none holds the
   check's own failure call, `bad(`, by a grep of the four files anchored), `owners` for the 17 settings (the five shared ones
   `pattern:<row>`; the four checks not run by decision 9, with the comment that says why),
   `pattern`, `mentions` (`aic` at 3, in the pattern's words), `every` where a row is about
   every one of several lines, `csvs_own`, `numbers_other`. Add iNEXT to the packages the
   check's header says a run needs
-- [ ] Decision 10's count: copy the last read's `enumeration/constants_anchored.R` into
+- [x] Decision 10's count: copy the last read's `enumeration/constants_anchored.R` into
   `planning/active/enumeration/`, change it for richness's three files and entry and for the
   one line decision 10 excuses, show it red on a copy of the filled entry with one anchor of a
   constant taken out (its `SETTINGS=`), and bring the lines not cited to the one excused: 23
   of 24 cited, each anchor on a row that says something of its line
-- [ ] Write the prose from the rows and the pages: the header line (**Verified**, **Issues**,
+- [x] Write the prose from the rows and the pages: the header line (**Verified**, **Issues**,
   **Produced by**, **Status**), "In brief" (what was read, what stands, where it differs, what
   should change, what this is not), "The questions, one at a time" with each principle and
   where the estimator stands, "Which of the pattern's rows hold here?", "What should change",
@@ -458,10 +458,10 @@ count is shown red, and what the false-alarm row can anchor.
   in the checked form; a principle the pattern file or the overlap file quotes is cited by its
   page and not quoted again; set `n_quotes` and `n_pages` from the file. A superlative and a
   count in one sentence come from one population. Under 3,000 prose words where it can
-- [ ] Change "Richness and sample coverage: not yet read (#80)" under "The models" in the
+- [x] Change "Richness and sample coverage: not yet read (#80)" under "The models" in the
   pattern file to name the file, and grep the research files for any other sentence that says
   which models are read or that one is not
-- [ ] `Rscript data-raw/bayesian_alignment_check.R <model>` for each of the five models, one
+- [x] `Rscript data-raw/bayesian_alignment_check.R <model>` for each of the five models, one
   at a time, each PASS, with `settings: 17` on richness's run; a difference from 17 is read
   and recorded, not pinned over
 

@@ -535,3 +535,104 @@ tuning saw; none breaks what is taken as given), #181 (a fit between 50 and 400 
 #182, #183, #186. #177's body has three decisions open at its park and no answer, and no pull
 request is open on any branch, so decision 6's second arm holds: the file's limits say the
 pattern's `bar_refuses` keeps its verdict until that answer.
+
+## Phase 3 (2027-01-01 UTC): the issues, the pattern's rows, the file and the entry
+
+`origin/main` is where it was and no pull request is open, so nothing of move 25 or move 26
+was merged in; #177 holds no answer.
+
+### Issues filed (decision 7), each sentence run or read first
+
+Drafts kept outside the repository, then filed in this repository with the label the last
+read's issues carry:
+
+- **#187**, `visits_independent`, should change: the help of `pk_fit_richness()` states two of
+  the three things the article says the estimate takes as given. Run for it: one detection
+  added as a species not otherwise observed takes the check's small survey (15 observed, 5 in
+  exactly one unit, 4 in exactly two) from 18.047 to 20.387 species and its upper end from
+  33.886 to 40.306. A grep of both help pages for "told apart", "does not change" and
+  "identif" finds nothing.
+- **#188**, a question: a fit can pass both checks while its estimate is half the community.
+  Its table is from `research/recovery.csv` and `research/recovery_flags.csv`: the mean among
+  fits that pass both is the truth plus `bias_rest` (`many_rare` 14.3, `few_units` 12.1,
+  `sixty` 23.9, `second_survey` 55.8, each below the mean over all fits: 15.1, 15.7, 24.5,
+  56.0), and `coverage_rest` is 0.441, 0.290, 0.839 and 0.881. The mean error among the
+  flagged fits of a standard design is `(bias - (1 - share) * bias_rest) / share`: 5.9, 1.7
+  and 1.3 species above 30 at 600, 1,000 and 2,000 units, where the rest are 0.9, 0.5 and 0.02
+  above.
+- **#189**, a question: no design has units of two kinds, a species misnamed or a community
+  that changes; two of the thirteen break the independence of units.
+
+Not filed, each a decision of this read: the flags inside the range are not held to the
+pattern's 0.05, since the fits `seen_twice` flags there are further from the truth than the
+rest, so the row is not a false alarm rate (said in the row); a fit whose interval is the
+normal one no paper gives says so in its help and carries the two counts that tell which form
+was used (said in the row); and that any model's logged run reads iNEXT's version is said on
+the pattern's `recovery_logged`, with no issue, since the logged run is made on the machine a
+bundle names with every suggested package, and reads unmarked's version for richness the same
+way.
+
+### The pattern's rows (decision 2)
+
+Two rows added to `research/bayesian_alignment.md`, neither under a name any model's entry has:
+`bar_point` (`R/recovery.R`: the scales, the arm that holds a `point` to its bias alone, the
+refusal of an unknown scale; `differs by design`, on the owner's decision 20 of #14) and
+`backend_version` (`R/utils.R`: the version a wrapped package is asked for; `no bearing`).
+`recovery_logged` gained a sentence and four anchors in `data-raw/recovery_run.R` (the versions
+printed, the bar's words, the two versions the bundle records). `bar` and `bar_coverage` each
+gained a sentence for an estimate with no interval. The copies of the count, found by a grep for
+it in digits and in words over `research/`, `CLAUDE.md`, `README.md`, `data-raw/` and
+`vignettes/`: "Fifty-eight choices" in the pattern's brief, now sixty; "Four differences are
+decisions on the record", now five, with the fifth named; the header's line of rows added; the
+pattern's `n_pages`, 124 to 125 for the one citation `bar_point` makes, of a page already
+listed; `research/README.md`'s 58 (Phase 5); and the overlap file's "Of the pattern's 58 rows",
+now 60, with both new rows among those shared with nothing to read on an overlap fit (five
+became seven: no overlap row is on the scale `point`, and overlap calls `check_backend()`
+nowhere). `research/references.md`'s six rows `outside the books` are still six. The check on
+the pattern: 60 rows, aligned 34, differs 9, differs by design 5, no bearing 6, outside the
+books 6, 125 citations, PASS.
+
+### The copies of the sentence on species never seen
+
+The sentence is #18's, kept in #14's body as that read's paragraph "as it stood". Where it is
+pointed to: the pattern file's "The models" (the bodies of #11 to #14), which now says the
+sentence does not stand and where the pages are; and `research/references.md`, whose section on
+the rows and topics outside the two books now says one of the three topics is in them, with no
+change to its table, so the anchors of `research/references.csv` stand. #14's body is a closed
+issue's record of what was said, and is not edited. The references test, run from the source
+tree after the edit (`devtools::test(filter = "references")`): 295 passes, no failure, no skip.
+
+### The two range files, shown red (decision 3)
+
+`planning/active/enumeration/numbers_pools.R` lists which pool holds each number the file
+writes to three or more decimals. Only `recovery_range.csv` holds 0.6105, 0.865, 0.9735 and
+0.1042; only `recovery_range_theirs.csv` holds 0.780; so each file stays in `csvs_own`. Red, on
+a copy of the check with the setting changed: with neither file the check fails on those five;
+with the range file alone, on 0.780; with the smaller file alone, on the other four. Two
+numbers are in no pool, 0.9215 and 0.775, from the bundle of the run of a visit against a site:
+they are in `numbers_other` with their producer. The other two of that run, 0.956 and 0.905,
+are in the pool by other cells, which the entry's comment says.
+
+Each model's pool as a share of the three-decimal values, measured here: occupancy 0.132,
+multi-scale 0.196, removal 0.164, overlap 0.158 and 0.176 with its file, richness 0.189 and
+0.280 with its two. The check's header gained those shares and no limit.
+
+### The constants (decision 10)
+
+`planning/active/enumeration/constants_anchored.R`, the last read's script changed for
+richness's three files, its entry and the one line excused: 5 constants, 24 lines that hold a
+value, 23 cited, and `R/recovery-richness.R:20 list(` excused. Red on a copy of the entry with
+the anchor of the range run's seed taken out: 2 not cited, exit 1.
+
+### The file as first whole
+
+36 rows: 12 under the pattern's names, 24 its own; aligned 16, differs 8, differs by design 3,
+no bearing 8, should change 1. Five quotes and 77 page citations over 12 pages of Rethinking
+and 22 of BDA3. 21 numbers to three or more decimals. 2,968 prose words by the research check
+(the first draft had 3,577). `settings: 17`, as predicted. The check passes on each of the
+five models, one at a time.
+
+Prose words of the other research files this branch changes, by the research check, against
+`origin/main`: the pattern file 4,921 from 4,865, over its line before and after; the overlap
+file 3,000 from 2,995, at its line and not over (its paragraph on the pattern's rows was
+reworded to carry the new count); `research/references.md` 2,127 from 2,061.
