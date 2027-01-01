@@ -37,7 +37,7 @@ surveys without the margin of each verdict from its line. The two before that
 are the script before it used the harness: its own tally of occupancy alone, with 2,000
 surveys for the kinds where few samples carry the DNA. They are kept because they put one
 kind of survey inside the bar that 10,000 surveys and the site state put outside it
-(`research/recovery.md`, "A first measurement, kept").
+(`research/recovery_multiscale_rule.md`, "A first measurement, kept").
 
 Naming: `yyyymmdd_noun_verb-detail_target.ext` from 2026-11-20, the first file here.
 From 2026-11-22 a log made on a feature branch carries its issue as `i<N>` after the date

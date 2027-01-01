@@ -45,16 +45,17 @@ fitted (`research/recovery_search.md`, "Occupancy: the default start").
   1,000 because a fit takes about 10 ms, and at 300 the seed decides a design near the margin:
   the plan review measured block means of +0.015 to +0.036 around a true bias of +0.025.
 - **Logged:** `data-raw/recovery_run.R` runs 2,000 of each and refuses to write if a standard
-  design misses the bar or has a fit that raised an error (`recovery_refused()`). The tables
-  here are that run.
+  design misses the bar or has a fit that raised an error (`recovery_refused()`). Each
+  model's file holds that run's tables.
 - **Who is counted.** Every fit returned counts toward bias and coverage. A fit with no
-  interval counts as not covering, and an estimate the boundary check flags has none (#19,
-  below). A fit that raised an error is counted apart and left out,
+  interval counts as not covering, and an estimate the boundary check flags has none (#19;
+  `research/recovery_occupancy.md`, "The boundary, and what a fit reports there"). A fit that raised an error is counted apart and left out,
   which on a standard design stops the logged run. "Among the rest" is the fits with no failed
   check. A share of fits with a failed check is over the checks the fits ran: the
   goodness-of-fit check is not run in recovery, since its power is measured apart, in each
   model's file, so
-  it has no share, and the flags table lists it as not run, not as a check that never failed.
+  it has no share, and each model's flags table lists it as not run, not as a check that never
+  failed.
 - **A count, and an estimate with no interval.** A count (removal's abundance, #12; the
   species of a richness fit, #14) is held to its bias as a share of its truth, 5%, with the
   same coverage. An estimate a fit reports with no interval (a richness fit's sample coverage)

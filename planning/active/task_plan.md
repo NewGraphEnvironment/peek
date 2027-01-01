@@ -157,7 +157,7 @@ is the answer the backlog suggested.
 
 ## Phase 3: cut each file to what holds
 
-- [ ] Occupancy, about 350 words out:
+- [x] Occupancy, about 350 words out:
   - `split` in "Outside it": the comparison of two machines comes down to its verdict and its log.
     Kept: 579 of 2,000 fits differ; every other design is the same on both; the machines differ in OS
     and in CPU, and which matters was not isolated; the difference could be removed only by changing
@@ -172,31 +172,31 @@ is the answer the backlog suggested.
     12 of 12 and 40 of 40 rejected, and the 12 stopped surveys with later visits restored
     (`tests/testthat/test-recovery-occupancy-hard.R` and the alignment read cite them). What goes is
     the seeds
-- [ ] How the fits search, about 250 words out: what the logged run moved at #85 goes, but for
+- [x] How the fits search, about 250 words out: what the logged run moved at #85 goes, but for
       `split`'s shares; the scan by hand, the earlier draft and #40's first wording go. Kept: the
       counts near theta 1; that before the form both starts stopped short and the Hessian check failed
       in all 120 fits (the alignment read cites it); the kinds of formula searched as written, once for
       both models with what differs; that a fit can stop at an occupancy of 1 with a code of 0; and the
       decision to send nothing about the default start (#17)
-- [ ] Multi-scale: "Goodness of fit" and "The likelihood" lose who found what and in which round.
+- [x] Multi-scale: "Goodness of fit" and "The likelihood" lose who found what and in which round.
       Where a passage points at occupancy's rates ("measured for occupancy, above"), it names
       `recovery_occupancy.md`
-- [ ] Multi-scale's rule: each floor's reading, its answer and its "Not taken" stay. "A first
+- [x] Multi-scale's rule: each floor's reading, its answer and its "Not taken" stay. "A first
       measurement, kept" comes down to two sentences under its bold lead, which
       `data-raw/logs/multiscale_samples/README.md` cites
-- [ ] Richness, about 200 words out: "What iNEXT's intervals did" and "The range" keep the measured
+- [x] Richness, about 200 words out: "What iNEXT's intervals did" and "The range" keep the measured
       shares, the rule, its answer and the floors not taken, and lose the prototype's order of
       events, the count of times the run was made and the rows first written as two (the reason is in
       `R/pk_fit_richness.R`). "Repeat visits" keeps its bold lead, which `research/histories.md` cites
-- [ ] Removal, overlap and the penalised fit: only "until #N" clauses and runs made twice with one
+- [x] Removal, overlap and the penalised fit: only "until #N" clauses and runs made twice with one
       result. Kept in removal: the gradient search that ran to p near 0 on 10 of 1,000 surveys, which
       the alignment read cites; and, as #99 left them, the two passages on an interval widened to
       whole fish
-- [ ] Every "above", "below", "next section" and quoted heading in each new file names something in
+- [x] Every "above", "below", "next section" and quoted heading in each new file names something in
       that file, or names the file it moved to. Read each file whole for them: a search for the words
       also finds plain uses ("above the truth")
-- [ ] `recovery_check.py` green; account in `findings.md` for each number and name it lists
-- [ ] The research check on the ten files, each at or under 3,000 or its header saying why not; then
+- [x] `recovery_check.py` green; account in `findings.md` for each number and name it lists
+- [x] The research check on the ten files, each at or under 3,000 or its header saying why not; then
       `data-raw/recovery_tables.R` again, no file changed
 
 ## Phase 4: point every citation at where it now is

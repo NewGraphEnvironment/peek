@@ -102,3 +102,19 @@ says of the passage round it.
   issue, so no heading of the new files names one.
 - Phase 3 under way: occupancy at 2,738 words and search at 1,574, uncommitted until the ledger
   has their rows. Richness (3,083) is the other file over 3,000.
+
+## Phase 3 (2026-12-31)
+
+`recovery_check.py` is green: 276 old blocks, 185 kept, 75 condensed, 16 cut, 6 new. The numbers
+and names it lists as lacking from a condensed block's target, read one by one:
+
+- **Runs before a change** ("until #N"): split's shares before #85 and the numbers the #85 run
+  moved; low detection's coverage before #19 (0.9165); removal's `optimiser` row before #95 and
+  its reason before #98.
+- **Runs made twice with one result:** richness's three range runs; the penalised run of
+  2026-11-16 (its log is in the log folder's README).
+- **How a probe was run:** seeds 71 and 72, the scan by hand's 46 and 86, a plan review's +0.019
+  forecast, the two machines' comparison by design (its verdict and logs stay).
+- **Help pages and files** that a condensed block no longer names: `?pk_fit_occupancy` and
+  `?pk_fit_multiscale` are now "the help page of each".
+- **The guards file:** in `data-raw/logs/recovery_run/README.md`, or the `noindex` job, overtaken.

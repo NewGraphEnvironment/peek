@@ -232,8 +232,7 @@ hard case and no row of the sample check; #90 added the two designs and changed 
   100, which meets it with both states; 305 and 5 of the 10,000 fits fail a check. With theta
   0.3 it is +0.118 and +0.070, and 2,974 and 1,220 fail one.
 - **A first measurement, kept.** `20261120_multiscale_samples_occupancy.txt` and `_02_` are the
-  script before it ran on the harness: its own tally of occupancy alone, 2,000 surveys for the
-  kinds with theta 0.3. It put five samples a site with theta 0.3 inside the bar (+0.014,
-  Monte Carlo error 0.0027), and this file said for an hour and a half that the miss came with two
-  samples a site and not with the site detection. At 10,000 surveys, with the states held, it
-  comes with both. Review round 6 found it.
+  script before it ran on the harness, its own tally of occupancy alone, 2,000 surveys for the
+  kinds with theta 0.3: they put five samples a site with theta 0.3 inside the bar (+0.014,
+  Monte Carlo error 0.0027). At 10,000 surveys, with the states held, the miss comes with that
+  site detection and not only with two samples a site.

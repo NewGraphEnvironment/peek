@@ -11,7 +11,7 @@ It is the first estimate in peek with no model behind it. It has no likelihood, 
 and `aic` are `NA`, its convergence rows are not run, and the goodness-of-fit check has no
 fitted model to simulate a survey from and is not run either. It has no design, so the
 boundary check gives it no row and `predict()` says there is nothing to predict. What it is
-judged by is this section: how it behaves over surveys simulated from known patterns.
+judged by is this file: how it behaves over surveys simulated from known patterns.
 
 Decided at #13's gate (owner, 2026-11-22, in the issue): times of day come in as radians, and
 the step from records to them is #55; the two species' times are `a` and `b`; the designs' fits
@@ -106,8 +106,8 @@ from its truth, 7.8 Monte Carlo errors inside the bar. Three values of c are ins
 are within twice the larger of their Monte Carlo errors, and 1.25's, 0.0155, is 0.59 of one
 past that line. A tie would have gone to 1.25, the nearer the paper's; by twice the standard
 error of the difference the two would tie. The rule as coded before the run is followed
-(decision 21 of #13's plan; the owner told). The run made on the M4 Max wrote the same CSV,
-byte for byte, as the one made on the M1 Max that chose. At the paper's c the worst pair is
+(decision 21 of #13's plan; the owner told). The M1 Max run that chose and one on the M4 Max
+wrote the same CSV, byte for byte. At the paper's c the worst pair is
 outside at every size: the patterns come out too smooth, and two different patterns look more
 alike than they are. A sharper kernel brings that down and pushes the estimate low where the
 true overlap is high. At 200 detections and c = 1.5, 24 of the 25 pairs are within the bar and
@@ -156,8 +156,8 @@ is 1.2 Monte Carlo errors above 0.90, and the basic interval's two misses, 0.886
 are 1.9 and 1.6 below it, so on other surveys the rule could keep the basic interval. At 999
 resamples the moved interval covers 0.934 on `one_two_peaks`, against 0.9155 at 200 on other
 surveys of the same design: 1.8 standard errors of the difference, so the run shows the
-interval holds at 999 and not that more resamples help. The run made on the M4 Max wrote the
-same CSV, byte for byte, as the one made on the M1 Max that chose.
+interval holds at 999 and not that more resamples help. The M1 Max run that chose and one on
+the M4 Max wrote the same CSV, byte for byte.
 
 ## The designs, and the rule
 

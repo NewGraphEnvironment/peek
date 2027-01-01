@@ -7,12 +7,12 @@ against propose a weak prior for the case `low_p` shows, an estimate that runs t
 (`research/bayesian_alignment.md`, row `likelihood_no_prior`). This measures one, as a
 measurement and not a change (#23). `data-raw/recovery_run-penalised.R` fits every design with
 `unmarked::occuPEN(pen.type = "Bayes")` standing in for `unmarked::occu()` inside
-`pk_fit_occupancy()`, on the same 2,000 surveys as the tables above. Everything else is the
+`pk_fit_occupancy()`, on the same 2,000 surveys as the tables of
+`research/recovery_occupancy.md`. Everything else is the
 package's own: the two starts, the checks, and `predict()`. Its tables are from the run logged
 in `data-raw/logs/recovery_run/20261128_i70_recovery_run-penalised_occupancy.txt`, made on the
-Apple M4 Max (its header reads `cpu Apple M4 Max`); the run before it,
-`20261116_04_recovery_run-penalised_occupancy.txt`, gave the same rows on every design but the
-three searched on a form. The script writes only where its unpenalised fits reproduce
+Apple M4 Max (its header reads `cpu Apple M4 Max`). The script writes only where its
+unpenalised fits reproduce
 `recovery.csv`, so on another machine `split` stops it (#35).
 
 - **The penalty.** It is a Normal(0, sd) prior on every logit coefficient, intercepts
@@ -27,11 +27,11 @@ three searched on a form. The script writes only where its unpenalised fits repr
 - **The interval** is the normal approximation at the penalised mode, from the Hessian of
   occuPEN's own objective. occuPEN computes none itself. Its bootstrap is measured below, under
   "The bootstrap interval" (#31).
-- **A fit flagged at a boundary has no interval** (#19, above) and counts as not covering. That
-  is why, on the designs with fits at the edge, coverage of occupancy under maximum likelihood
-  is below coverage under a penalty that takes those fits off the edge: on `low_p`, 0.635
-  against 0.916 at sd 10. The first run of this table, before #19, counted an interval of
-  nearly 0 to 1 as covering (0.916 for both).
+- **A fit flagged at a boundary has no interval** (#19; `research/recovery_occupancy.md`, "The
+  boundary, and what a fit reports there") and counts as not covering. That is why, on the
+  designs with fits at the edge, coverage of occupancy under maximum likelihood is below
+  coverage under a penalty that takes those fits off the edge: on `low_p`, 0.635 against 0.916
+  at sd 10.
 - **On `covariates`, `split` and `falling_p_by_pass` the penalty acts on the form's
   coefficients** (owner, 2026-11-28, #70), since #85 `pk_fit_occupancy()` searches each design of
   two or more independent columns on its form and occuPEN stands in for `occu()` there. The form's

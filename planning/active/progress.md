@@ -109,3 +109,4 @@ mandate; the merge stays with me.
 - Phase 1: every section moved unchanged into a file a model, with the check that holds it
 - Phase 2: the ledger and its checks, the index, the guards' file; the earlier whole runs described in the log folder's README
 - Phase 3 begun: occupancy and search condensed (working tree; their ledger rows and the commit come next)
+- Phase 3: each file cut to what holds, all ten under 3,000 words; ledger green

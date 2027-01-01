@@ -274,7 +274,7 @@ numbers. A site with no interval is a miss.
   error of 0.002, and +0.016 on a second seed of 2,000 surveys (seed 7, 2026-11-17, not logged
   as a file). It is inside the rule by about two standard errors, and the live test at 1,000
   surveys reads +0.019. A weak detection over many visits leaves occupancy itself a little
-  high on that design (+0.007 in the first table), and a site's probability carries it.
+  high on that design (+0.007 in the designs' table), and a site's probability carries it.
 - **Where occupancy runs high, so does the state.** `low_p` gives a site with no detection
   0.57 where 0.42 is right, and 0.28 of those sites have no interval, the share of fits the
   boundary check flags. `small`, `rare` and `falling_p` follow their occupancy the same way.
@@ -298,10 +298,11 @@ fitted detection behind it is, by the rule of the fitted-value check at the fit'
 where the fit has no covariance. Each of those arms has a test fit that only it reaches and a
 row of the mutation table that removes it.
 
-**The interval was chosen on a probe** at #20's gate, before the code existed: on the six
-standard designs the Wald interval on the logit held the true value at 0.93 to 0.99 of sites
-with no detection, and an interval simulated from the coefficients' covariance at 0.89 to 0.94.
-The Wald interval needs no random draw, so a fit stays the same fit.
+**The interval was chosen on a probe** at #20's gate, before the code existed (400 seeded
+surveys a design): on the six standard designs the Wald interval on the logit held the true
+value at 0.93 to 0.99 of sites with no detection, and an interval simulated from the
+coefficients' covariance at 0.89 to 0.94, on 100 surveys each. The Wald interval needs no
+random draw, so a fit stays the same fit.
 
 **Produced by** `data-raw/recovery_run.R` (`research/recovery_states.csv`); the probe's code and
 output are in #20's findings, archived under `planning/archive/` with issue 20.

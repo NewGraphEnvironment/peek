@@ -11,7 +11,7 @@ Both numbers are computed by iNEXT (3.0.2): it is the second fit peek wraps, aft
 Like activity overlap it has no likelihood, so `loglik` and `aic` are `NA`, its convergence
 rows are not run, and the goodness-of-fit check has no fitted model to simulate a survey from
 and is not run either. It has no design, so the boundary check gives it no row and `predict()`
-says there is nothing to predict. What it is judged by is this section: how it behaves over
+says there is nothing to predict. What it is judged by is this file: how it behaves over
 surveys simulated from communities of known size.
 
 Decided at #14's gate (owner, 2026-11-23, in the issue): the truth is the community the units
@@ -72,12 +72,9 @@ Five papers were read: Chao (1987) in full, and the parts this estimate rests on
 publisher refused an automated read: nothing is taken from it. Appendices G and H of Chao et
 al. (2014), which hold the bootstrap and the derivations for sampling units, were not read
 either. No paper read gives a floor on sample coverage or on `Q1` and `Q2`, so the two limits
-of the sample check are ours, the first as written at the gate: an estimated coverage of at least 0.9, and
-a species detected in exactly two units where two or more were detected in exactly one. The
-second was two rows at first, one for each count, each failing at 0; the range run showed both
-failing on the best surveys, where nothing is left to find (in every survey of 600 units and
-more with equal detection, each of which was estimated exactly), so the check now fails only
-where the estimate uses its second form.
+of the sample check are ours, the first as written at the gate: an estimated coverage of at
+least 0.9, and a species detected in exactly two units where two or more were detected in
+exactly one.
 
 The simulator, `pk_sim_richness()`, draws which sites hold each species and then each visit's
 detection of a species its site holds, so a unit is one visit to one site. With one visit a
@@ -89,21 +86,19 @@ coverage: the detected species' share of the summed `psi * p`.
 
 ## What iNEXT's intervals did, and what a fit reports
 
-A prototype came before any test (plain R and iNEXT, 1,000 surveys of each design first
-written, at 60 and 150 units of the camera spread and on a spread with many rare species). It
-found three things, each since measured again by a script that is kept
-(`data-raw/richness_range.R`, next section):
+A prototype came before any test. It found three things, each since measured again by a script
+that is kept (`data-raw/richness_range.R`, next section):
 
 - **iNEXT's interval for richness holds the truth too seldom, and least at 1,000 units of
-  the eight sizes run.** `ChaoRichness()` has three branches. In two, where its estimate adds species to
-  those observed, it takes the species not observed as log-normal and adds them to the species
-  observed, so its lower end is above the count observed: a survey that has found every
-  species gets an estimate above the truth and an interval that is wholly above it. In the
-  third, where no species is detected in exactly one unit (or one is and none in exactly
+  the eight sizes run.** `ChaoRichness()` has three branches. In two, where its estimate adds
+  species to those observed, it takes the species not observed as log-normal and adds them to
+  the species observed, so its lower end is above the count observed: a survey that has found
+  every species gets an estimate above the truth and an interval that is wholly above it. In
+  the third, where no species is detected in exactly one unit (or one is and none in exactly
   two), the estimate is the species observed and the interval a short normal one, cut off
-  below at the species observed, which none of the papers read gives. On the camera spread iNEXT's interval holds the truth in 0.861 of surveys at 60 units, 0.913 at
-  250, 0.825 at 600, 0.611 at 1,000 and 0.747 at 2,000, where three fits in four are in the
-  third branch (code review round 2, on 400 surveys).
+  below at the species observed, which none of the papers read gives. On the camera spread
+  iNEXT's interval holds the truth in 0.861 of surveys at 60 units, 0.913 at 250, 0.825 at
+  600, 0.611 at 1,000 and 0.747 at 2,000, where three fits in four are in the third branch.
 - **The estimate is no lower bound from about 150 units.** Its mean is 2 to 4% above the truth
   from 150 to 1,000 units of the camera spread, by up to 12 Monte Carlo errors: it divides by
   the number of species detected in exactly two units, which is small there.
@@ -128,11 +123,11 @@ was told had an unknown gain, since nothing recovers species expected in a tenth
 | `camera` | 600 | 500 | 50 | 0.700 | 0.0205 | 0.962 | 0.0086 | 0.0043 |
 <!-- end table -->
 
-That table is the second measurement of the range run: 500 surveys of the camera spread at
-each of three sizes, drawn after the range's surveys from a seed of their own, each with
-iNEXT's interval for coverage at its default 50 resamples. It holds a survey's own coverage
-in 0.70 to 0.78 of them. Against the coverage such surveys are expected to have, a fixed
-number and what the interval is built for, it holds in 0.884 to 0.962.
+That table is from the range run: 500 surveys of the camera spread at each of three sizes,
+drawn from a seed of their own, each with iNEXT's interval for coverage at its default 50
+resamples. It holds a survey's own coverage in 0.70 to 0.78 of them. Against the coverage such
+surveys are expected to have, a fixed number and what the interval is built for, it holds in
+0.884 to 0.962.
 
 ## The range
 
@@ -187,20 +182,15 @@ size run. The camera spread chooses; the other three are reported.
 Max and again on the M4 Max. The floor's cell is 3.5 Monte Carlo errors inside on the mean
 and 10 on the interval. At 400 units the mean is 4.2% above the truth: inside the bar, and
 half an error short of the two to spare (0.0420 + 2 x 0.0052 = 0.0524), so 400 is outside
-and the sizes below it do not count, though 150 and 250 are each inside on their own. The
-exploratory runs before it had pointed to a floor of about 150, and the owner was told so
-with the result. **Not taken, and the owner's alone to take:** a floor of 150, which the rule
-gives only if 400 is let in. Read with no errors to spare the floor is 100. Either changes a
-rule written before its run.
+and the sizes below it do not count, though 150 and 250 are each inside on their own. **Not
+taken, and the owner's alone to take:** a floor of 150, which the rule gives only if 400 is
+let in. Read with no errors to spare the floor is 100. Either changes a rule written before
+its run.
 
 The second camera spread (62 species, 20 of them at 0.001) is inside from 400 units, so with
 both spreads choosing, as the owner was offered at the gate of the rule, the floor is still
 600. `many_rare` is inside only at 2,000 units: half the community at 60, 17% too many at
 400. Equal detection is inside from 100.
-
-The run was made three times on the M1 Max at one seed, with the same cells number for
-number: before the designs were fixed, on the final fit and designs, and with iNEXT's own
-two intervals measured beside the fit's.
 
 ## The designs, and the rule
 
@@ -209,11 +199,10 @@ site, 600 to 2,000 units. The spread was fixed at the gate: the share of units t
 each of the 30 species of a published camera-trap survey of 565 units, to 3 decimals, from
 0.504 to 0.002, with six species at the last. A share is split evenly between presence at a
 site and detection on a visit. The range is the range run's. The designs were fixed after
-that run and before any recovery run of them, but for `repeat_few`, which was added after the
-first: `repeat_visits`, 60 sites visited 10 times, met the bar, because nearly every species
-is at one or more of 60 sites, and what repeat visits cost the average
-shows only with few sites. A hard
-case asserts what it measures and moves no bar.
+that run and before any recovery run of them, but for `repeat_few`, added after the first:
+`repeat_visits`, 60 sites visited 10 times, met the bar, because nearly every species is at
+one or more of 60 sites, and what repeat visits cost the average shows only with few sites. A
+hard case asserts what it measures and moves no bar.
 
 The rule first written at the gate was one visit a site, at least 60 units and an expected
 sample coverage of at least 0.9. `many_rare`, written as a hard case, met every part of it:

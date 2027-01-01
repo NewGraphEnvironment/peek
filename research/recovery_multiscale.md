@@ -37,9 +37,9 @@ It is held three ways in `tests/testthat/test-pk_fit_multiscale.R`:
   The mutation script names it in `expected_skips`, and it is on the list of tests no row
   turned red for that reason.
 
-The code-check reviewers also held the likelihood and both state tables to a full enumeration
-of every site state and sample pattern, and the gradient to `numDeriv` (2e-9); their reports are
-in #11's archive under `planning/archive/`.
+The likelihood and both state tables were also held to a full enumeration of every site state
+and sample pattern, and the gradient to `numDeriv` (2e-9); the reports are in #11's archive
+under `planning/archive/`.
 
 Fit time, on surveys of 39 sites and 6 replicates drawn from the `goby_like` design's values
 (`data-raw/logs/multiscale_time/20261118_multiscale_time_goccu.txt`, at `445f2ec`; peek's time
@@ -67,15 +67,14 @@ is in it; and at least half the sites with three or more samples.
 #11's plan wrote it before any result, but for four parts chosen later on measurements, each by
 a rule of its own written before its grid was run: the floor on site detection, 0.8 in #11's
 plan, 0.96 from #68 and 0.93 from #92, read on three samples a site, a line chosen after both
-lines' results had been seen ("The floor on site detection", below), so two samples until #92;
-the half of the sites that need the three samples ("How much of a survey needs three
-samples"); the range of occupancy at that floor, 0.3 to 0.7 until #92 and 0.3 to 0.5 since ("The
-range of occupancy"); and the floor above 0.5, which since #109 reaches 0.7 again ("Above 0.5, a
-floor that rises with occupancy"). The floor put `long_weak`, at 0.84, outside the rule: it is a hard case from #68
-on, with every number it had as a standard design. The rest of the designs kept their place
-through each change.
+lines' results had been seen, so two samples until #92; the half of the sites that need the
+three samples; the range of occupancy at that floor, 0.3 to 0.7 until #92 and 0.3 to 0.5 since;
+and the floor above 0.5, which since #109 reaches 0.7 again. Each is in
+`research/recovery_multiscale_rule.md`. The floor put `long_weak`, at 0.84, outside the rule:
+it is a hard case from #68 on, with every number it had as a standard design. The rest of the
+designs kept their place through each change.
 
-The logged run every table in this section is from, as its bundle records it:
+The logged run every table in this file is from, as its bundle records it:
 
 <!-- table: multiscale built -->
 | the logged run | value |
@@ -165,8 +164,8 @@ check among the ten run (eleven with the covariate).
 `stop_after_positive` runs a sample's replicates only to its first positive. What is skipped
 depends only on what earlier replicates showed, so the likelihood of what was run is the
 model's own, and the estimates are as sound as with every replicate run: biases of +0.000,
-+0.004 and +0.003, coverage 0.949 or more. Measured for this model here; for occupancy it was
-measured in #18's review.
++0.004 and +0.003, coverage 0.949 or more. Measured for this model here, and for occupancy
+apart from this (`research/recovery_occupancy.md`).
 
 ## Outside it
 
@@ -230,9 +229,8 @@ least 0.90, over a survey's units with no positive.
 Every standard design meets the rule for both states, none nearer than +0.004 (the site state
 of `balanced`). `long_weak`'s site state is the narrow one, as it was while the design was
 standard: +0.0175 (Monte Carlo error 0.0017), with a calibration of +0.0171 (0.0021), against
-0.02. #11's plan review had put it at about +0.019 and a miss at three or four seeds in ten.
-It is inside the states' rule at the logged seed by about one and a half standard errors, and
-occupancy's `long_weak` sits in the same place (+0.017). A run at another seed may read it
+0.02. It is inside the states' rule at the logged seed by about one and a half standard errors,
+and occupancy's `long_weak` sits in the same place (+0.017). A run at another seed may read it
 over, and since #68 that would refuse nothing: the design is outside the rule on site
 detection, and a hard case is logged for what it shows.
 
@@ -264,8 +262,7 @@ pattern of a sample's replicates. How often it rejects at 0.05:
   equal samples and replicates the fitted number of samples with a positive equals the
   observed number at the maximum, so the zero class adds nothing and what is left compares
   counts of positive replicates among positive samples with one p. It rejects such surveys at
-  the rate it rejects sound ones. Found in #11's plan review; #39 reads the choice of
-  statistic against the two books.
+  the rate it rejects sound ones. #39 reads the choice of statistic against the two books.
 - **It is not run on a survey whose replicates stop at a positive.** A simulated survey keeps
   the data's replicates not run, not the rule that left them out, so it shows counts the data
   could not have: before the check said so it rejected every such survey, 200 of 200 in #11's
@@ -274,16 +271,16 @@ pattern of a sample's replicates. How often it rejects at 0.05:
   row is then not run and says why, as #21 did for occupancy; the table's last row is the
   check running on none of 200. The fit under that rule is sound (above). The pattern is not
   the protocol: a survey that planned fewer replicates of some samples and has few positives
-  can show it too. How often was measured for occupancy (above) and not for this model, and
-  what the check could do under a named rule is #38.
+  can show it too. How often was measured for occupancy (`research/recovery_occupancy.md`,
+  "Goodness of fit") and not for this model, and what the check could do under a named rule is
+  #38.
 - **A rule that stops after a batch is not read, and the check rejected every sound survey
-  measured under one.** On
-  the scenario where the model holds, with replicates 4 to 6 not run in a sample whose first
-  three showed a positive, the pattern showed in none of 20 surveys and the check rejected 20
-  of 20 (`tests/testthat/test-recovery-multiscale-hard.R`, seed 61, 39 simulated surveys each;
-  round 9's reviewer had 40 of 40). A positive sample there has replicates run after its
-  first positive, which is what the pattern rules out. `?pk_diag_gof`, `?pk_fit_multiscale`
-  and the article say so; #38 holds it.
+  measured under one.** On the scenario where the model holds, with replicates 4 to 6 not run
+  in a sample whose first three showed a positive, the pattern showed in none of 20 surveys and
+  the check rejected 20 of 20 (`tests/testthat/test-recovery-multiscale-hard.R`, seed 61, 39
+  simulated surveys each; 40 of 40 in #11's review). A positive sample there has replicates run
+  after its first positive, which is what the pattern rules out. `?pk_diag_gof`,
+  `?pk_fit_multiscale` and the article say so; #38 holds it.
 - **A count the fit expects almost never is not guarded.** One sample in a class expecting
   0.008 adds over 100 to the statistic. The simulated surveys are drawn from the same fitted
   values, so the test's size holds (0.045); its power is what the table measures.
@@ -296,5 +293,6 @@ At the size the tests run it (40 surveys, 39 simulated surveys each) the counts 
 - **A stuck fitted value for theta or p**, and **a replicate covariate held to the bar.** The
   tests have surveys of each; no recovery design does.
 - **A species that arrives or leaves between samples, and a positive from contamination.**
-  Neither is simulated. Sites that are not independent are measured ("Sites that share
-  water", above), for pairs and for DNA carried downstream, and no further.
+  Neither is simulated. Sites that are not independent are measured for pairs and for DNA
+  carried downstream (`research/recovery_multiscale_rule.md`, "Sites that share water"), and no
+  further.

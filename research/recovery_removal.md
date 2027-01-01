@@ -28,8 +28,7 @@ the middle pass, (K + 1) / 2: the `catch_declines` check reads exactly that. Wit
 the search is `stats::optimize()` over logit(p) in [−20, 20], so there are no two starts and
 no starts table: BFGS from zero with a numerical gradient ran to p near 0 on 10 of 1,000 surveys
 of the floor design. `optimize()` returns no convergence code, so the fit's `optimiser` row is
-not run and says so (#95); until #95 the fit wrote a code of 0 and the row passed on every fit
-without reading anything. The Hessian and standard-error rows read the fit as for any model.
+not run and says so (#95). The Hessian and standard-error rows read the fit as for any model.
 
 It is held three ways in `tests/testthat/test-pk_fit_removal.R`:
 
@@ -61,7 +60,7 @@ individuals caught before a multi-pass removal estimate. The original was not re
 read sets a number of sites; 30 is ours. The floor design moved from the gate's N 20 to N 40
 with it, before any fit.
 
-The logged run every table in this section is from, as its bundle records it:
+The logged run every table in this file is from, as its bundle records it:
 
 <!-- table: removal built -->
 | the logged run | value |
@@ -166,8 +165,7 @@ wherever the catch fell: that row is not run there, and says so. `gof_sites` is 
 chi-square taken site by site, each site's catch shared among its passes as the fit expects,
 and summed; the fit does not match each site's catch, so it runs at two passes too. Neither is
 run where the catch did not fall, at any number of passes, since the fit then has no abundance
-to simulate from; until #98 a two-pass fit was given the two-pass reason whatever its catch
-did, and the fit of a catch that rose matches it nowhere.
+to simulate from.
 
 <!-- table: removal gof -->
 | scenario | check | surveys | the check ran on | simulated surveys each | rejected at 0.05 | median p |
@@ -203,8 +201,9 @@ two (a share below 0.05 is eligible however far below); then the candidates whos
 where p differs among sites at three passes is within 2 Monte Carlo errors of the highest stay
 in, the error here that of the difference between the two shares, taken as if they were measured
 on different surveys, and the same is read at two passes among those; a tie left goes to the per-site chi-square,
-which reads every pass of a site and not only its mean. Measured on 2026-12-02 on the Apple M4 Max (`inst/vignette-data/gof_removal.rds`; and,
-the same numbers, first on the Apple M1 Max, `data-raw/logs/removal_gof/20261202_i109_*`):
+which reads every pass of a site and not only its mean. Measured on 2026-12-02 on the Apple M1
+Max and the Apple M4 Max, with the same numbers (`data-raw/logs/removal_gof/20261202_i109_*`;
+`inst/vignette-data/gof_removal.rds`):
 
 <!-- the candidates, typed from data-raw/logs/removal_gof/20261202_i109_02_removal_gof_choose.txt -->
 | scenario | pooled (`gof`) | per-site chi-square | each site's mean pass |
