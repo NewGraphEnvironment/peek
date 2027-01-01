@@ -230,7 +230,9 @@ have checkboxes.
 - [ ] Fetch origin once more. If its default branch moved onto a file a log names, merge and
   make this part's runs again. Open the pull request: it closes #177 and #83, and #81 only
   under answer (a) to decision 1; its body carries `Bump: patch`, that removal's
-  `standard_rule` row was left without the page, and how far the pattern's file grew. (The two
+  `standard_rule` row was left without the page, how far the pattern's file grew, that the
+  pattern's heading "Is the optimiser believed?" was already short of two chapters and was left,
+  and that `gof_statistic` keeps `differs` as #81 asks while its row now records a decision. (The two
   counts in `research/README.md` are no longer stale: the default branch corrected them.)
 
 ## Validation

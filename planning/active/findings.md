@@ -290,7 +290,8 @@ for `#81`, `#83`, "outside the books", "help pages", "question it file" and six,
 | where | the claim | checked against | |
 |---|---|---|---|
 | `R/pk_diag_gof.R`, `R/pk_fit_multiscale.R`, their `man/` pages, `NEWS.md` | the check does not see DNA likelier in some sites' samples where the fit gives every site one value; the statistic counts over all the sites together; measured on equal samples and replicates; failed no more often | `multiscale_chisq()` run both ways; `research/recovery_gof.csv` | written |
-| the pattern's header | three rows read again on 2027-01-01; #83 answered; #33 measured at #70; #38 and #107 open | the rows; GitHub on 2027-01-01, after round 1 of the review found the first wording wrong: #33 closed on 2026-11-29, #70 closed, #38 and #107 open | changed, twice |
+| the pattern's header | three rows read again on 2027-01-01; #83 answered by the owner that day | the rows; #177's body | changed |
+| the pattern's header, "... are what is open" | cut. It listed the issues open about the file, and was found short twice: round 1 of the review found #33 in it, closed since 2026-11-29; its rewording named #38 and #107, and round 2 found #182 open and not in it. A list of what is open is GitHub's to give, and the file's own sentences name #38, #107 and each row's issue where they bear | GitHub, 2027-01-01: open issues whose body names `bayesian_alignment.md` are #182, #83, #80, #38, this move's #177 and the umbrella #9; #107 is open and its body does not name the file | cut in round 2 |
 | the pattern's two part headings, "Is not detected the same as absent?" and "Is the bar a fair test of a fit?" | the chapters each part cites | a script that lists the chapters each part's body cites beside the ones its heading names, over the three files this branch touched; quotes' pages by hand (p. 9 is ch. 1, p. 555 ch. 17) | changed in round 1 of the review |
 | the pattern's "In brief" | "Ten more rows differ ... none of those ten" | the check: differs 10, differs by design 4 | changed from nine |
 | the pattern's "In brief", "Six rows did" and "What should change", "Six rows were" | the rows that should change after #18 | not a count of verdicts today | kept |
@@ -311,5 +312,21 @@ for `#81`, `#83`, "outside the books", "help pages", "question it file" and six,
 | `research/public.md`, "each row #18 left `outside the books`" | what #18 did | | kept |
 | removal's `standard_rule` | not given p. 555 | #83 names two files | left, and named in the pull request |
 
-Words outside tables after: the pattern's 5,344 (up 479), multi-scale's 2,848 (under 3,000),
-overlap's 2,998.
+Words outside tables, each counted at a commit: the pattern's 4,865 at the merge-base and 5,344
+at `4f6ae4c`, before the review; multi-scale's 2,848 (under 3,000) and overlap's 2,998, which the
+review's fixes have not moved. The pattern's count after the review is under "After the review",
+below, taken once its last fix was committed.
+
+### What the review found that was not changed
+
+- **`gof_statistic`, multi-scale's row, keeps `differs`.** Round 2 of the review read the row's
+  new sentence (the owner's decision of 2027-01-01 to keep one statistic) beside the table's
+  legend, "`differs by design` names where the decision is recorded", and noted that every other
+  row whose difference the owner decided to keep carries `differs by design`. The verdict is kept
+  because #81 names it: its second option, the one the owner answered, says "the read's row stays
+  `differs`, as occupancy's does". The legend says what a `differs by design` row holds, and does
+  not say a row that records a decision must be one. Changing it is one word in the row and one
+  in the part above it, and is the owner's; the pull request's body names it.
+- **The pattern's heading "Is the optimiser believed?"** names Rethinking ch. 2 and BDA3 ch. 4
+  and 13, and its part also cites Rethinking ch. 4 and BDA3 ch. 14, since #93. Not this branch's,
+  and left; the pull request's body names it.
