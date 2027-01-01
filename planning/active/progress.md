@@ -114,4 +114,7 @@ mandate; the merge stays with me.
   (`e346474`) were committed; the public-text scan found nothing the default branch lacks.
   `findings.md`, "After the review", has each result. One thing found that predates this branch
   was filed as #201.
-- Next: the review's verdict, the archive and the pull request.
+- The review's verdict is written (`review-verdict.md`: six rounds, ended by enumeration, at
+  `955d1a3`).
+- Next: `/planning-archive`, then `/gh-pr-push`; what the pull request's body carries is the last
+  step of Part D in `task_plan.md`.
