@@ -298,7 +298,7 @@ moves, and #9 points here.
 | - [ ] 25 | #177 | 30: two questions the reads left (2 issues) | open | C | — | fable |
 | - [ ] 26 | #65 | 31: the recovery notes, cut to what holds (1 issue) | open | D | — | opus then sonnet |
 | - [ ] 27 | #104 | 32: a digital PCR laboratory's results (1 issue) | open | A | 22 | opus |
-| - [ ] 28 | #56 | 33: activity overlap against the two books (1 issue) | open | C | — | fable |
+| - [x] 28 | #56 | 33: activity overlap against the two books (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/184 | C | — | fable |
 | - [ ] 29 | #80 | 34: richness against the two books (1 issue) | open | C | 28 | fable |
 
 Tracks are separate efforts, not moves: #9 (`track:detection`), peek to a well-tested public
@@ -922,7 +922,7 @@ Members: #104.
 
 ### 33. Activity overlap against the two books
 
-- [ ] Carried by move 28, #56
+- [x] Carried by move 28, #56 (merged in https://github.com/NewGraphEnvironment/peek/pull/184)
 
 **Touches:** a new `research/bayesian_alignment_overlap.md`, `research/bayesian_alignment.md`, `research/README.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/bayesian_alignment_check-model.R`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `CLAUDE.md`
 
