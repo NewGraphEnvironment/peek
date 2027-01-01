@@ -60,3 +60,29 @@ test_that("the Get started survey holds the three states the article names, amon
   expect_true(all(made %% 2 == 0))
   expect_true(all(1 - (1 - facts$p)^made >= recovery_rule_occupancy[["detected"]]))
 })
+
+# The code of an article's chunks that a reader sees, in order: those whose header sets neither
+# `echo = FALSE` nor `include = FALSE`. `knitr::purl()` keeps the hidden ones, so it cannot say
+# whether what is on the page runs without them.
+visible_code <- function(lines) {
+  open <- grep("^```\\{r", lines)
+  shut <- vapply(open, function(i) i + which(lines[-seq_len(i)] == "```")[1], integer(1))
+  seen <- !grepl("(echo|include) *= *FALSE", lines[open])
+  unlist(Map(function(i, j) lines[seq_len(j - i - 1L) + i], open[seen], shut[seen]))
+}
+
+test_that("a reader can run every line Get started shows, without the chunks it hides", {
+  skip_if_not_installed("unmarked")
+  # the source tree's article, or the installed one under R CMD check
+  path <- testthat::test_path("..", "..", "vignettes", "peek.Rmd")
+  if (!file.exists(path)) path <- system.file("doc", "peek.Rmd", package = "peek")
+  skip_if_not(file.exists(path), "the article is neither in a source tree nor installed")
+  code <- visible_code(readLines(path, encoding = "UTF-8"))
+  # globalenv() and not baseenv(): under load_all() the system.file() that finds the source
+  # tree's files is on the search path
+  page <- new.env(parent = globalenv())
+  for (line in parse(text = code)) eval(line, page)
+  history <- pk_history_build(start_survey(), taxon = "Odocoileus hemionus", visit = 7)
+  expect_identical(page$history, history)
+  expect_equal(page$fit$estimates, pk_fit_occupancy(history, nsim = 0)$estimates)
+})

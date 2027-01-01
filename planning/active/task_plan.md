@@ -63,41 +63,42 @@ Answered by the owner at the plan gate, 2027-01-01 (the issue's `### Answered at
 
 ## Phase 2: the article
 
-- [ ] Title, `description:` and `\VignetteIndexEntry` say what the page is for
-- [ ] It opens with the answer: seen at X% of sites, fitted at Y% with its interval, held at Z%, and one
+- [x] Title, `description:` and `\VignetteIndexEntry` say what the page is for
+- [x] It opens with the answer: seen at X% of sites, fitted at Y% with its interval, held at Z%, and one
       sentence on how wide this survey's interval is, computed from the fit. A hidden chunk above it loads
       and fits. If the sentence uses "percentage points", it defines them there
-- [ ] Figure 1, near the top: one axis from 0 to 100%, three marks for the one survey (seen, fitted with
+- [x] Figure 1, near the top: one axis from 0 to 100%, three marks for the one survey (seen, fitted with
       its interval, held)
-- [ ] The first visible chunk is `library(peek)` and the one line that loads the records; the hidden
+- [x] The first visible chunk is `library(peek)` and the one line that loads the records; the hidden
       45-line chunk is gone. A line says the fit needs unmarked and how to install it. The checked table is
       never assigned over `records`, as the page does now
-- [ ] What the hidden chunk defined is read from the records instead: the sites in early and the failed
+- [x] What the hidden chunk defined is read from the records instead: the sites in early and the failed
       one (`short`, `failed`), the first day, the number of weeks. The visible line
       `history[c(1, short[1], failed), ]` names its sites, so it runs for a reader. The sentence that the
       history is cell for cell the one drawn goes, or says the script that built the file holds it, since
       the drawn history does not ship
-- [ ] **Detection history** is named in bold where the sites-by-visits table is first described
-- [ ] Figure 2: the first 20 sites' camera timeline beside the same sites' detection history as a grid
+- [x] **Detection history** is named in bold where the sites-by-visits table is first described
+- [x] Figure 2: the first 20 sites' camera timeline beside the same sites' detection history as a grid
       (detected, not detected, `NA`)
-- [ ] Every number in the prose is computed and held by a `stopifnot()`: sites, weeks, occupancy and
+- [x] Every number in the prose is computed and held by a `stopifnot()`: sites, weeks, occupancy and
       detection come from the file and its `truth`; the opening's numbers are held to the ones the
       visible fit returns further down
-- [ ] "What does it not do?" is re-read against what has shipped. Known stale: it says peek does not
+- [x] "What does it not do?" is re-read against what has shipped. Known stale: it says peek does not
       build detection times (`pk_history_times()` does), it gives only two history shapes
       (`pk_history_matrix()` makes a third table), and it does not say that `min_share` leaves short
       visits out or that `pk_history_days()` gives each visit's days
-- [ ] `tests/testthat/test-records_start.R` gains a test that runs the article's visible chunks alone, in
+- [x] `tests/testthat/test-records_start.R` gains a test that runs the article's visible chunks alone, in
       order, in a new environment under `globalenv()` (under `baseenv()`, `system.file()` misses the source
       tree). It drops chunks by their headers (`echo = FALSE`, `include = FALSE`), since `knitr::purl()`
       keeps them. It reads `vignettes/peek.Rmd`, or in `R CMD check` the installed
       `system.file("doc", "peek.Rmd")`, and is skipped only where neither, or knitr or unmarked, is there.
-      Read in the check's log that it ran. Shown red by hand, by hiding the chunk that loads the records
-- [ ] Each new `stopifnot()` is shown red by hand
+      Read in the check's log that it ran. Shown red by a mutation row, `start-load-hidden`, which
+      hides the chunk that loads the records (by hand in the plan; a row keeps it)
+- [x] Each new `stopifnot()` is shown red by hand
 
 ## Phase 3: before the pull request
 
-- [ ] `NEWS.md`: a bullet under a development heading. The pull request says `Bump: patch`
+- [x] `NEWS.md`: a bullet under a development heading. The pull request says `Bump: patch`
 - [ ] Merge `origin/main`: two readers now being built (#27, #28) change the same last section of the
       article, so re-read it after the merge
 - [ ] Lint, tests, `pkgdown::check_pkgdown()`, `R CMD check` and the article's render, each against an

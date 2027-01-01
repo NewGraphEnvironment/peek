@@ -101,3 +101,7 @@ mandate; the merge stays with me.
   (200 rows, 1.9 kB). On the seed fixed at the park, deer were seen at 25 of 60 sites (42%), fitted at 52%
   (35% to 68%) and held 31 (52%); six sites held deer and never showed one. Two mutation rows, not one:
   the design's detection changed, and its weeks, since the first leaves two of the three tests green
+- Phase 2: the article rewritten on the shipped survey. Each of the 58 conditions in its 8 `stopifnot()`s
+  was broken once by a scratch script that runs the article's code, plants a defect before each and
+  reads which condition stops it; all 58 stopped. The sentence that the history is cell for cell the one
+  drawn went: the script that builds the file holds it
