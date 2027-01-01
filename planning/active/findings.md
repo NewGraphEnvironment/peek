@@ -68,8 +68,9 @@ Members: #81, #83.
   `R/pk_fit_multiscale.R`. Five of the six name lines in their prose (the references entries at
   lines 72 to 74, 139 to 142 and 144 to 147, and a line beside two anchors). The anchors
   themselves are text, held to one line each by `tests/testthat/test-references.R`.
-- Two rows of `research/references.csv` are anchored on lines of `research/references.md`'s
-  table: the rows that begin `no_false_positive` and `bar_refuses`.
+- Two of the twelve rows of `research/references.csv` anchored on lines of
+  `research/references.md`'s table are the ones that begin `no_false_positive` and `bar_refuses`.
+  (The count of twelve is round 4's, 2027-01-01; this line first read as if the two were all.)
 
 ### Where the tree names #81 and #83 today
 
@@ -180,7 +181,9 @@ park), multi-scale's 2,759, overlap's 2,995.
 - `multiscale_chisq()` tabulates the samples by their number of positive replicates, within each
   number of replicates run, and sums the expected counts over the same samples: no site is in the
   table. Run: on a survey of 40 sites, 5 samples and 6 replicates fitted with one value each, the
-  statistic was 1.982111, and 1.982111 with the 200 samples dealt to other sites at random; with
+  statistic was 1.982111, and 1.982111 with the 200 samples dealt to other sites at random (the
+  survey drawn after `set.seed(3)`; the probe's script is not kept, and rounds 1 to 3 of the review
+  each showed the same on a survey of their own); with
   replicates 4 to 6 not run at half the sites, 3.510723 both ways when samples were dealt within
   each number run.
 - The sentence is scoped to a fit that gives every site one value, and to the surveys measured:
@@ -243,7 +246,7 @@ the PDF's page less 16 and less 10).
   Rethinking p. 336 (a warning that is a false alarm), pp. 571 and 581 (notes and references);
   BDA3 pp. 144, 445, 447, 494 and 495 (a contaminated normal: outliers), pp. 370 and 386 (falsely
   precise), p. 420 (a survey category misclassified, a reason for leaving it out), pp. 611 and 617
-  (references). And `detect*|occupancy|capture-recapture|sighting`: 41 hits; occupancy models are
+  (references). And `detect*|occupancy|capture-recapture|sighting`, each hit read; occupancy models are
   named on Rethinking pp. 249 and 499 only, and BDA3's hits are a detection limit of an assay
   (pp. 473, 476), an exercise on capture-recapture (p. 233) and the verb. No hit puts a false
   detection in a model whose outcome is a detection. The rows do not say so: each says what its
@@ -251,8 +254,9 @@ the PDF's page less 16 and less 10).
 - **A plan fixed before its results.** The family `pre-?regist`, `pre-?plan`, `before (seeing) the
   data`, `designing your analysis`, `after seeing the data`, `forking paths`, `post hoc`,
   `fishing`, `p-hack`, `chosen by inspection`, `in light of the data`, `as planned`, `change the
-  plan`, `(fixed|decided|specified) in advance`, `data dredging`, `multiple comparisons`: 77 hits,
-  each read. Beyond the pages above: Rethinking p. 234 (data dredging, of model selection), the
+  plan`, `(fixed|decided|specified) in advance`, `data dredging`, `multiple comparisons`, each hit
+  read (the family is abbreviated here, and a count of hits turns on its exact form, so none is
+  given). Beyond the pages above: Rethinking p. 234 (data dredging, of model selection), the
   "garden of forking data" (a counting device, not a warning); BDA3 pp. 96, 150 and 186 (multiple
   comparisons, handled with a hierarchical model), p. 198 (what was decided in advance to be
   reported), pp. 163 and 225 (a sample size fixed in advance). No sentence about what neither
@@ -291,7 +295,7 @@ for `#81`, `#83`, "outside the books", "help pages", "question it file" and six,
 |---|---|---|---|
 | `R/pk_diag_gof.R`, `R/pk_fit_multiscale.R`, their `man/` pages, `NEWS.md` | the check does not see DNA likelier in some sites' samples where the fit gives every site one value; the statistic counts over all the sites together; measured on equal samples and replicates; failed no more often | `multiscale_chisq()` run both ways; `research/recovery_gof.csv` | written |
 | the pattern's header | three rows read again on 2027-01-01; #83 answered by the owner that day | the rows; #177's body | changed |
-| the pattern's header, "... are what is open" | cut. It listed the issues open about the file, and was found short twice: round 1 of the review found #33 in it, closed since 2026-11-29; its rewording named #38 and #107, and round 2 found #182 open and not in it. A list of what is open is GitHub's to give | GitHub, 2027-01-01: open issues whose body names `bayesian_alignment.md` are #182, #83, #80, #38, this move's #177 and the umbrella #9; #107 is open and its body does not name the file | cut in round 2 |
+| the pattern's header, "... are what is open" | cut. It listed the issues open about the file, and was found short twice: round 1 of the review found #33 in it, closed since 2026-11-29; its rewording named #38 and #107, and round 2 found #182 open and not in it. A list of what is open is GitHub's to give | GitHub, asked at each round that found it short (`review-round1.md` to `review-round4.md` hold what each saw). No list is kept here: round 4 found the one this cell held short too, of an issue filed twenty minutes before | cut in round 2, and its list here cut in round 4 |
 | the pattern's two part headings, "Is not detected the same as absent?" and "Is the bar a fair test of a fit?" | the chapters each part cites | a script that lists the chapters each part's body cites beside the ones its heading names, over the three files this branch touched; quotes' pages by hand (p. 9 is ch. 1, p. 555 ch. 17) | changed in round 1 of the review |
 | the pattern's "In brief" | "Ten more rows differ ... none of those ten" | the check: differs 10, differs by design 4 | changed from nine |
 | the pattern's "In brief", "Six rows did" and "What should change", "Six rows were" | the rows that should change after #18 | not a count of verdicts today | kept |
@@ -304,7 +308,9 @@ for `#81`, `#83`, "outside the books", "help pages", "question it file" and six,
 | multi-scale's header, "In brief", "Can the check see what the model adds?", row `gof_statistic` | the help pages say it; one statistic, owner, 2027-01-01 | the two help pages; #177's body | changed |
 | multi-scale's "Does the rule name where the model works?", row `standard_rule` | p. 555 asks for a plan first and allows a documented change; the line the floor is read on was chosen after both were seen | p. 555; the row's own sentence, unchanged | changed |
 | multi-scale's row `no_false_positive` | pp. 9 and 521; differs | the pages | changed |
-| multi-scale's "Nine outside it meet too", "Thirty-six choices" | counts of surveys and rows | not verdicts | kept |
+| multi-scale's "Thirty-six choices" | a count of rows | the check: 36 rows | kept |
+| multi-scale's "31 of the 78 the script measures" and "Nine outside it meet too" | counts of the samples run, in the part this branch added a sentence to | first kept as counts of surveys and not of verdicts, without being held to the bundle. Round 4 held them to it: `inst/vignette-data/samples_multiscale.rds`, rebuilt for #109, has 102 kinds, 49 inside the rule and 12 outside that meet by 2 errors or more. The sentence predates this branch | left, and filed as #201 |
+| `research/README.md`, multi-scale's row, "the form its search is made on" among its own choices | the search on a form has been the pattern's row since #93, as multi-scale's "In brief" says | the check's entry for multi-scale, which lists `search_form` for neither | cut from the row in round 4; it predates this branch |
 | overlap's header and "Limits" | #83 asked; the owner's answer was the same | the pattern's rows | changed (two phrases; 2,995 words to 2,998) |
 | `research/references.md` | six rows had the verdict when this was read; since #83 two are read on the books' pages; four keep it | the check: outside the books 4 | changed |
 | `research/references.md`, "the six rows #18 left outside its two books", "Two of the nine", "one of the nine" | what #18 did; rows with no source in the store | | kept |
