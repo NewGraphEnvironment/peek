@@ -310,7 +310,7 @@ moves, and #9 points here.
 | - [x] 19 | #161 | 23: several taxa read as one species (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/172 | A | 14 | opus |
 | - [x] 20 | #170 | 24, 25: what the help says of a fit's values; statements that no longer hold (4 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/175 | C | — | opus |
 | - [x] 21 | #132 | 26: the lessons and records notes, cut to what holds (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/174 | D | — | sonnet |
-| - [ ] 22 | #27 | 27: the eDNA readers (1 issue) | open | A | — | opus |
+| - [x] 22 | #27 | 27: the eDNA readers (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/195 | A | — | opus |
 | - [x] 23 | #47 | 28: Get started, built around what a survey missed (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/190 | B | — | opus |
 | - [ ] 24 | #28 | 29: the fish camera readers (1 issue) | open | A | — | opus |
 | - [ ] 25 | #177 | 30: two questions the reads left (2 issues) | open | C | — | fable |
@@ -806,7 +806,7 @@ Members: #132.
 
 ### 27. The eDNA readers
 
-- [ ] Carried by move 22, #27
+- [x] Carried by move 22, #27 (merged in https://github.com/NewGraphEnvironment/peek/pull/195)
 
 **Touches:** a new `R/pk_records_long.R`, a new `R/pk_records_wide.R`, `R/records-columns.R`, `R/pk_history_build.R`, `NAMESPACE`, `DESCRIPTION`, `_pkgdown.yml`, `man/pk_history_build.Rd`, a new `man/pk_records_long.Rd`, a new `man/pk_records_wide.Rd`, a new `tests/testthat/test-pk_records_long.R`, a new `tests/testthat/test-pk_records_wide.R`, `tests/testthat/test-pk_history_build.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, a new `data-raw/records_pcr_compare.R`, a new `data-raw/logs/records_pcr_compare/`, `research/records.md`, `research/boundary.md`, `research/public.md`, `research/dependencies.md`, `research/dependencies.csv`, `data-raw/dependencies_candidates.csv`, `data-raw/dependencies_tables.py`, `data-raw/logs/dependencies_measure/`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `vignettes/peek.Rmd`, `CLAUDE.md`, `NEWS.md`
 

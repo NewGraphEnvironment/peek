@@ -2,11 +2,11 @@
 
 **Verified:** 2026-12-17, every row measured again with flick's repo and knowledge's row (#15); what peek imports read from
 `DESCRIPTION` 2026-12-30 (#137) · **Issues:** #7 (first worked example of the dependency rule proposed in
-the conventions repo); verdicts settled at #3, #11 to #14 and #26 · **Produced by:** `data-raw/dependencies_measure.R` over
+the conventions repo); verdicts settled at #3, #11 to #14, #26 and #27 · **Produced by:** `data-raw/dependencies_measure.R` over
 `data-raw/dependencies_candidates.csv`, which writes `dependencies.csv`; the tables below are
 written from that file by `data-raw/dependencies_tables.py`; the rule is `data-raw/dependencies_rule.R` · **Log:**
 `data-raw/logs/dependencies_measure/20261217_*` (the survey and the rule's mutation run) and
-`20261115_dependencies_fail_check_*` · **Status:** settled but for camtrapdp, which waits on #5;
+`20261115_dependencies_fail_check_*`; readxl alone, `20261231_i27_*` · **Status:** settled but for camtrapdp, which waits on #5;
 each model's verdict is confirmed by its recovery test (`recovery.md`).
 
 ## What was decided
@@ -26,6 +26,12 @@ histories and simulations are our own.
 knowledge, our own, is in Suggests for the electrofishing reader (#26), which calls one of its
 functions, `knw_fdis_species()`, for the species a catch code hides. It is suggested rather than
 imported for its weight: it installs 56 packages and GDAL for that one call.
+
+**readxl** is in Suggests for the two readers of PCR results (#27), which take a workbook as well as
+a CSV (owner, 2027-01-01): the published goby survey is an `.xls` file. Measured alone on 2026-12-31,
+it passes every clause of the rule with none untested, and it reads both kinds of workbook and
+needs nothing beyond R packages, of which it installs 18. It is suggested rather than imported since a survey in a CSV never
+calls it. Its row joins the tables at the next full survey.
 
 The rule below bars 22 of the 48 packages measured from being used directly; its table says
 which. None that peek takes or wraps is among them, and each of the three marked "use" passed

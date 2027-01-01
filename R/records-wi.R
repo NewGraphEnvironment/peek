@@ -117,16 +117,26 @@ wi_abort <- function(...) chk::abort_chk(..., tidy = FALSE)
 # quoted with any quote inside doubled, and read.csv must return one row for each record after
 # the header. The bundles end without a newline, which is supplied before parsing; any warning
 # read.csv still raises then stops the read, with no message text matched (R translates them).
-wi_csv_read <- function(f) {
+# A byte-order mark is dropped: before a quoted header it is a stray character beside a quote, and
+# the record it starts would be refused. The PCR readers read their CSVs here too (peek#27), and say
+# in `whose` what a message is to call the file's owner. Theirs are kept `by_hand`, where an empty
+# line, and several columns with no name (what a spreadsheet saves for cells once used), hold
+# nothing and are let through; a platform's export has neither, so there each stops the read. Such a
+# file comes back with an attribute `row`: the place of each row under the header, the empty lines
+# counted, for a message that says which row is wrong.
+wi_csv_read <- function(f, whose = "The bundle's", by_hand = FALSE) {
   if (!file.exists(f)) wi_abort("The bundle has no ", basename(f), ": ", f, ".")
-  bad <- function(why) wi_abort("The bundle's ", basename(f), " could not be read: ", why, ".")
+  bad <- function(why) wi_abort(whose, " ", basename(f), " could not be read: ", why, ".")
   size <- file.size(f)
   bytes <- readBin(f, "raw", n = size)
   # lines ended by a carriage return alone are one line to the split below
   if (any(bytes == as.raw(13L)) && !any(bytes == as.raw(10L))) bad("its lines end in a carriage return alone")
   src <- f
-  if (length(bytes) && bytes[length(bytes)] != as.raw(10L)) {
-    bytes <- c(bytes, as.raw(10L))
+  marked <- identical(bytes[seq_len(min(3L, length(bytes)))], as.raw(c(0xef, 0xbb, 0xbf)))
+  if (marked) bytes <- bytes[-(1:3)]
+  unended <- length(bytes) > 0 && bytes[length(bytes)] != as.raw(10L)
+  if (unended) bytes <- c(bytes, as.raw(10L))
+  if (marked || unended) {
     src <- tempfile(fileext = ".csv")
     on.exit(unlink(src), add = TRUE)
     writeBin(bytes, src)
@@ -141,6 +151,11 @@ wi_csv_read <- function(f) {
   # a record runs on while its quotes are unbalanced; one still open at the end of the file
   # fails the shape below, as a stray quote does
   open <- cumsum(quotes) %% 2 == 1
+  empty <- by_hand & !nzchar(lines) & !open
+  place <- unique(cumsum(c(1L, !open[-length(open)]))[!empty])
+  lines <- lines[!empty]
+  open <- open[!empty]
+  if (!length(lines)) bad("it is empty")
   record <- cumsum(c(1L, !open[-length(open)]))
   multi <- duplicated(record) | duplicated(record, fromLast = TRUE)
   rec_text <- lines[!multi]
@@ -174,11 +189,13 @@ wi_csv_read <- function(f) {
     error = function(e) e
   )
   if (inherits(out, "error")) bad(conditionMessage(out))
-  if (anyDuplicated(names(out))) bad(paste("its header repeats a column:", names(out)[duplicated(names(out))][1]))
+  twice <- names(out)[duplicated(names(out)) & !(by_hand & !nzchar(names(out)))]
+  if (length(twice)) bad(paste("its header repeats a column:", twice[1]))
   # the property itself; no input is known to reach it once the shape and the field counts hold
   # and a file of carriage-return line ends is refused above
   n_records <- max(record)
   if (nrow(out) != n_records - 1L) bad(paste(nrow(out), "rows read from", n_records - 1L, "records"))
+  if (by_hand) attr(out, "row") <- place[-1] - place[1]
   out
 }
 

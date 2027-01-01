@@ -18,6 +18,8 @@ how many defects, restored one at a time in a copy of the rule, its check notice
 `yyyymmdd_i<N>_dependencies_measure_<package>.txt` is one candidate measured alone
 (`DEPENDENCIES_ONLY`) on a feature branch, with the row it wrote: kept out of
 `research/dependencies.csv`, whose rows are measured on one day, until the next full survey.
+That survey measures readxl (peek#27) with the rest: add its verdict, "wrap", to `VERDICT` in
+`data-raw/dependencies_tables.py` then, or the tables stop for want of one.
 
 Naming: `yyyymmdd_dependencies_measure_candidates.txt`,
 `yyyymmdd_dependencies_fail_check_three-candidates.txt` and
