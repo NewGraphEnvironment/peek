@@ -7,6 +7,24 @@
   article](https://newgraphenvironment.github.io/peek/articles/multiscale.html) has how often such
   surveys failed it ([#81](https://github.com/NewGraphEnvironment/peek/issues/81)).
 
+# peek 0.12.0
+
+* `pk_history_build(replicate = TRUE)` numbers a site's visits and a visit's replicates by position, so
+  the array is as wide as the site with the most visits, not as the number of labels in the survey: 30
+  sites of 4 samples and 3 PCRs, each with an id of its own, give 30 x 4 x 3 where they gave
+  30 x 120 x 360. **This changes what a script gets back:** the array's columns and slices are named
+  `"1"`, `"2"` and so on, no longer by label, and the labels are in two attributes, `visits` and
+  `replicates`. Find a sample by its label there, and rebuild from them any `sample` or `replicate`
+  covariate that was built by the old columns; the help page shows how
+  ([#27](https://github.com/NewGraphEnvironment/peek/issues/27)).
+* New `pk_records_pcr_long()` and `pk_records_pcr_wide()` read eDNA results into detection records:
+  a file with a row for each PCR, or one with a row for each water sample and a column for each PCR.
+  Both read a CSV or an Excel workbook (with readxl installed), with the columns named by argument.
+  A PCR run for no species has no row, and a species not run in a PCR that another was is unknown
+  there, never a zero ([#27](https://github.com/NewGraphEnvironment/peek/issues/27)).
+* `pk_records_wi()` reads a bundle whose files open with a byte-order mark before a quoted header,
+  which it refused ([#27](https://github.com/NewGraphEnvironment/peek/issues/27)).
+
 # peek 0.11.2
 
 * [Get started](https://newgraphenvironment.github.io/peek/articles/peek.html) opens with what it is

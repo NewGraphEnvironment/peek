@@ -231,3 +231,8 @@ one; the 26 left green are of the times of day, whose file one row names.
 at `a2d2cee`: noticed, by the expectation added with it and by no other test of the occupancy fit's
 file. It puts the rows of `fitted$p` out of order only where a site was left out; out of order
 always, four tests noticed it already.
+
+`20270101_i27_recovery_mutate_pcr.txt` is 139 rows, run by id: every row peek#27 added or changed, the 48
+of the PCR readers (`pcr-*`) among them, and every other row on `R/pk_history_build.R`, `wi_csv_read()`
+and the Get started survey. At `51edd94`, with 6 workers on the 16 cores of the Apple M4 Max, 139 of 139
+were noticed in 2 minutes 17 seconds.
