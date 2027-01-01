@@ -54,9 +54,9 @@ BATCHES = """### 35. The lessons notes, under their line again
 **Touches:** `research/lessons.md`, `research/lessons_results.md`, a new `research/lessons_reads.md`, a new `research/lessons_articles.md`, `research/README.md`, `CLAUDE.md`
 
 #185: by the research check `research/lessons.md` is 3,215 words and `research/lessons_results.md` 3,069, over a line of
-3,000 (read 2026-12-31, after move 22 merged), and fourteen lessons of the last two reads against the books stand only in #185's body.
-The suggested split moves the topic "The references and the reads against the two books" to a file of
-its own, whose name above is free to change: most of the fourteen belong there, and nothing is cut to make room. The
+3,000 (read 2026-12-31, after move 22 merged), and the lessons of the last two reads against the books, numbered in #185's body, stand
+only there. The suggested split moves the topic "The references and the reads against the two books" to a file of
+its own, whose name above is free to change: most of those lessons belong there, and nothing is cut to make room. The
 second file is over by less, and needs an answer of its own. `CLAUDE.md` and `research/README.md` say which file holds
 what. #132, which wrote both files, found that shortening a lesson loses its condition, its referent or its order
 where a check of names and numbers passes, so a fresh reader walks each changed lesson against the old one. Prose
@@ -64,11 +64,11 @@ only, so no logged run.
 
 **Gate:** for `research/lessons.md`, a topic split into a file of its own (suggested), or lessons cut. For
 `research/lessons_results.md`, the same choice: its topic on articles and their review split out (suggested, since some of
-the fourteen belong there), or lessons cut. A cut is named in the plan with the guard or the lesson that now holds what
+those lessons belong there), or lessons cut. A cut is named in the plan with the guard or the lesson that now holds what
 it said. A split loses nothing and gives a branch one more file to choose from at its start.
 
-**Done when:** each lessons file is at least 300 words under the line of 3,000 by the research check, and each of the
-fourteen lessons is in one of them or the plan says why not.
+**Done when:** each lessons file is at least 300 words under the line of 3,000 by the research check, and each lesson
+numbered in #185's body is in one of them or the plan says why not.
 
 Members: #185.
 

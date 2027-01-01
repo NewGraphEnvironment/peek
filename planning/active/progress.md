@@ -122,3 +122,4 @@ mandate; the merge stays with me.
   section, and batches 35, 40 and 41 and the Verified paragraph say what holds since.
 - Code-check round 2, two readers: four findings, three of them inside round 1's fixes, all held and fixed: the sentence on
   iNEXT's rounding was cut, and a list of rows to read again became a rule that names them all. So the loop ends on an enumeration.
+- #185's list of lessons grew while the review ran, so the file, its title and its body no longer count them.
