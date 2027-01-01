@@ -293,7 +293,7 @@ moves, and #9 points here.
 | - [x] 20 | #170 | 24, 25: what the help says of a fit's values; statements that no longer hold (4 issues) | done: https://github.com/NewGraphEnvironment/peek/pull/175 | C | — | opus |
 | - [x] 21 | #132 | 26: the lessons and records notes, cut to what holds (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/174 | D | — | sonnet |
 | - [ ] 22 | #27 | 27: the eDNA readers (1 issue) | open | A | — | opus |
-| - [ ] 23 | #47 | 28: Get started, built around what a survey missed (1 issue) | open | B | — | opus |
+| - [x] 23 | #47 | 28: Get started, built around what a survey missed (1 issue) | done: https://github.com/NewGraphEnvironment/peek/pull/190 | B | — | opus |
 | - [ ] 24 | #28 | 29: the fish camera readers (1 issue) | open | A | — | opus |
 | - [ ] 25 | #177 | 30: two questions the reads left (2 issues) | open | C | — | fable |
 | - [ ] 26 | #65 | 31: the recovery notes, cut to what holds (1 issue) | open | D | — | opus then sonnet |
@@ -803,7 +803,7 @@ Members: #27.
 
 ### 28. Get started, built around what a survey missed
 
-- [ ] Carried by move 23, #47
+- [x] Carried by move 23, #47 (merged in https://github.com/NewGraphEnvironment/peek/pull/190)
 
 **Touches:** `vignettes/peek.Rmd`, a new `data-raw/records_start.R`, a new `inst/extdata/records_start.rds`, `R/records-columns.R`, `NAMESPACE`, `_pkgdown.yml`, `NEWS.md`
 
