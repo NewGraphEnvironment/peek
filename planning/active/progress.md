@@ -111,4 +111,9 @@ mandate; the merge stays with me.
   taken: two merges that changed a standing lesson's reach, two headers whose `**Verified:**` line
   covered lessons it could not, and wording; words 2,675, 1,179, 2,137, 1,522; `main` unmoved at
   17:28 UTC
+- `/code-check branch`: three rounds (`review-round1.md` to `review-round3.md`), ended clean. Round 1
+  found that `lessons_check.py` accepted a `new` row pointed at a standing bullet; each status now
+  has to point at the right kind of bullet. Rounds 2 and 3 were clean. Round 3 notes the script's
+  limit: it proves placement and coverage, and takes the ledger's `lead` and `old_lead` at their
+  word, so meaning rests on the fresh reader
 

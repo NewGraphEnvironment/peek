@@ -139,10 +139,10 @@ session on 2027-01-01 (UTC); the plan review agreed that none is the owner's.
 
 ## Validation
 
-- [ ] The checks of Phase 3 read clean (no test reads these files, so no test run is evidence
+- [x] The checks of Phase 3 read clean (no test reads these files, so no test run is evidence
       for this change)
-- [ ] `/code-check branch` clean
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check branch` clean
+- [x] PWF checkboxes match landed work
 - [ ] The tree scan `CLAUDE.md` describes for private names, before `/planning-archive`
 - [ ] `/planning-archive` on completion
 
