@@ -2741,8 +2741,8 @@ mutations <- list(
     file = "R/pk_history_build.R",
     edits = list(
       c(
-        "structure(array(integer(), none), visits = array(character(), none[1:2]), replicates = array(character(), none))",
-        "array(integer(), none)"
+        "visits = array(character(), none[1:2]), replicates = array(character(), none)",
+        "visits = NULL"
       )
     ),
     tests = "pk_history_build"

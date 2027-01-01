@@ -150,13 +150,15 @@ catch code hides, needs an \code{NA} row in the table: see \code{\link[=pk_recor
 
 Rows are in the text order of the site names, and that is the order a \code{site} covariate
 table must be in; with \code{visit = "replicate"} a site's visits follow in the order below.
-Visits are in time order where their units have a \code{start}; visits that share one, or have
-none, are ordered by their label, as numbers where every label is a number and as text
-otherwise. Replicates are ordered by their label alone, so with \code{visit = "replicate"} pass 2
+A visit's label has one place for the whole survey, by the earliest \code{start} any site gives it;
+labels that share one, or have none, are ordered as numbers where every label is a number and as
+text otherwise. So where sites share labels, a site's rows with \code{visit = "replicate"} need not be
+in the order that site was visited: match a covariate table to the row names, never by sorting it
+by \code{start}. Replicates are ordered by their label alone, so with \code{visit = "replicate"} pass 2
 is the second column at every site.
 
-With \code{replicate = TRUE} the same order is taken within each site for its visits, and within
-each visit for its replicates: see "Replicates kept apart".
+With \code{replicate = TRUE} the order is each site's own: its visits by their \code{start} there, then by
+label, and each visit's replicates by label. See "Replicates kept apart".
 }
 
 \section{Replicates kept apart}{
@@ -178,7 +180,8 @@ number: see the examples.
 attributes. A fit that leaves out a site with no sample subsets it too, so keep the
 history as it was built.
 \item \strong{A fit names a sample by its column.} The label of a row of \code{fit$states$sample} is
-read from \code{visits} at that row's \code{site} and \code{sample}.
+read at that row's \code{site} and \code{sample} from the \code{visits} of the array the fit was given. Where
+that was some of the history's sites, take the same rows of \code{visits} first.
 }
 }
 

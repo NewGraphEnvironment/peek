@@ -78,13 +78,15 @@
 #' @section Order:
 #' Rows are in the text order of the site names, and that is the order a `site` covariate
 #' table must be in; with `visit = "replicate"` a site's visits follow in the order below.
-#' Visits are in time order where their units have a `start`; visits that share one, or have
-#' none, are ordered by their label, as numbers where every label is a number and as text
-#' otherwise. Replicates are ordered by their label alone, so with `visit = "replicate"` pass 2
+#' A visit's label has one place for the whole survey, by the earliest `start` any site gives it;
+#' labels that share one, or have none, are ordered as numbers where every label is a number and as
+#' text otherwise. So where sites share labels, a site's rows with `visit = "replicate"` need not be
+#' in the order that site was visited: match a covariate table to the row names, never by sorting it
+#' by `start`. Replicates are ordered by their label alone, so with `visit = "replicate"` pass 2
 #' is the second column at every site.
 #'
-#' With `replicate = TRUE` the same order is taken within each site for its visits, and within
-#' each visit for its replicates: see "Replicates kept apart".
+#' With `replicate = TRUE` the order is each site's own: its visits by their `start` there, then by
+#' label, and each visit's replicates by label. See "Replicates kept apart".
 #'
 #' @section Replicates kept apart:
 #' With `replicate = TRUE` a column is a place, not a label: column 1 is each site's first visit
@@ -104,7 +106,8 @@
 #'     attributes. A fit that leaves out a site with no sample subsets it too, so keep the
 #'     history as it was built.
 #'   \item **A fit names a sample by its column.** The label of a row of `fit$states$sample` is
-#'     read from `visits` at that row's `site` and `sample`.
+#'     read at that row's `site` and `sample` from the `visits` of the array the fit was given. Where
+#'     that was some of the history's sites, take the same rows of `visits` first.
 #' }
 #'
 #' @param x A data frame of detection records from one survey: see [pk_records_check()],
