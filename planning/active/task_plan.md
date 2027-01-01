@@ -57,13 +57,13 @@ session on 2027-01-01 (UTC); the plan review agreed that none is the owner's.
 
 ## Phase 1: take in what landed, then move the two topics
 
-- [ ] `git fetch` and `git merge origin/main`. Record the SHA in `findings.md`: it is the "old"
+- [x] `git fetch` and `git merge origin/main`. Record the SHA in `findings.md`: it is the "old"
       text every check below reads. Re-read #185's body (its list has grown before), re-count the
       words by topic, and note whether the pull requests for #65 and #80 have merged
-- [ ] Move "The references and the reads against the two books" to `research/lessons_reads.md`
+- [x] Move "The references and the reads against the two books" to `research/lessons_reads.md`
       and "Articles, write-ups and their review" to `research/lessons_articles.md`, each heading
       and bullet word for word
-- [ ] Give each of the four files a true header: title, `**Verified:**` line, `**Issues:**` list
+- [x] Give each of the four files a true header: title, `**Verified:**` line, `**Issues:**` list
       built from that file's own tags (not copied: today's `lessons.md` tags #47 and does not
       list it), and which topics the other three hold. `lessons.md`'s title drops "references";
       `lessons_results.md`'s drops "write-ups". Every file also keeps what today's headers say
@@ -71,11 +71,11 @@ session on 2027-01-01 (UTC); the plan review agreed that none is the owner's.
       under the topic that fits, with issue and date; the story behind a tag is in
       `planning/archive/`, with the directory rule for #55, #59 and #153; the working rules every
       model follows stay in `CLAUDE.md`. Keep `lessons.md`'s header short
-- [ ] Update the "What each branch learned" paragraph of `CLAUDE.md` (four files, which topics
+- [x] Update the "What each branch learned" paragraph of `CLAUDE.md` (four files, which topics
       each holds) and `research/README.md` (two rows rewritten, two added)
-- [ ] `git grep -n -i 'lessons'` outside `planning/`: every pointer names the file that now holds
+- [x] `git grep -n -i 'lessons'` outside `planning/`: every pointer names the file that now holds
       what it points at. `planning/backlog.md` and the archives are records and stay
-- [ ] Show by script that every old bullet is, word for word, in exactly one of the four files,
+- [x] Show by script that every old bullet is, word for word, in exactly one of the four files,
       under the heading it was under, and that every heading appears once, in its expected file
 
 ## Phase 2: add the numbered lessons

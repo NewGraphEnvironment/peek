@@ -1,13 +1,13 @@
-# What each branch learned: long runs, choices on results and write-ups
+# What each branch learned: long runs and choices on results
 
-**Verified:** 2026-12-29 against the previous text and the tree (nothing re-run), #170's lesson added 2026-12-30 · **Issues:** #11, #12, #13, #14, #15, #52, #59, #63, #67, #68, #69, #70, #79, #92, #93, #109, #121, #130, #132, #142, #151, #170 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files, each rewritten as what to do, with the issue and date of every lesson in it
+**Verified:** 2026-12-29 against the previous text and the tree (nothing re-run), #170's lesson added 2026-12-30 · **Issues:** #11, #12, #13, #14, #59, #63, #68, #70, #79, #92, #93, #109, #121, #142, #151, #170 · **Produced by:** #132 (the lessons consolidated), #185 (split by topic)
 
 Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
-This file holds "Logged runs, the mutation table and CI time", "Prototypes, rules and verdicts chosen on
-results" and "Articles, write-ups and their review"; [`lessons.md`](lessons.md) holds "Models and
-the code they share", "Tests and guards", "Readers", "The references and the reads against the two
-books" and "Git, shell and the machines". A branch adds its own lessons under the topic that fits,
-each ending with its issue and date; the working rules every model follows stay in `CLAUDE.md`.
+[`lessons.md`](lessons.md) holds models, tests, readers, git and the machines,
+[`lessons_reads.md`](lessons_reads.md) the references and the reads against the two books, and
+[`lessons_articles.md`](lessons_articles.md) articles and their review.
+A branch adds its lessons under the topic that fits, each ending with its issue and date; the
+working rules every model follows stay in `CLAUDE.md`.
 The story behind a tag is in `planning/archive/`, under the issue's directory, or, where it has
 none, the directory of the move that built it (#55 under #71's, #59 under #131's, #153 under
 #155's).
@@ -154,63 +154,3 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
 - **An average closer to the truth is not a more accurate estimate:** report the root mean square
   error and interval width beside any bias, and do not call that error a typical miss.
   (#59, 2026-12-26)
-
-## Articles, write-ups and their review
-
-- **Lint, and render an article for review, against an install of the branch in a scratch library**
-  (`R CMD INSTALL --library=<scratch> .`, `R_LIBS=<scratch>`), not `pkgload::load_all()`:
-  `citation("peek")` fails under it in a worktree, and the user library's peek can be older than
-  `main`, so `lintr` reports names the branch did not add. (#11, 2026-11-21; #14, 2026-11-23)
-- **An article copy sent for a phone read needs `img{max-width:100%}`;** headless Chrome's window is
-  no narrower than about 500 px, so a 390 px screenshot is a crop. (#14, 2026-11-23)
-- **Two reviews, the code before the long runs and the write-up after them:** budget both, and list
-  the write-up's claims, each with its value, before the first reviewer reads it. (#68, 2026-11-25; #70, 2026-11-29)
-- **The list that ends a review loop takes its set by construction:** every sentence and number the
-  branch wrote or changed, from the diff, one row each with its source and value, not filtered on
-  quantifier words. Its scope is its script's filters at a named commit, it credits each row from git to who read it
-  as it stands, and it names what cannot be run. A number found in a log proves it
-  has a producer, not that it is the right one. (#68, 2026-11-25; #69, 2026-11-26; #52, 2026-11-27; #93, 2026-11-28)
-- **Run a sentence over what it names before it is written:** derive the count, plant the case, and
-  search for its copies by its words, line breaks folded, in every file (`research/recovery.md`
-  included, its prose getting the article's review round) rather than the one it was found in. Where rounds keep rewording a claim, cut it to what
-  was run or point at the place that holds the list. A reviewer's proposed wording, its example and
-  its settings included, is run before it is taken in. (#67, 2026-11-24; #14, 2026-11-23)
-- **A sentence about "every survey measured", "what was tried" or "what a rule set" is checked
-  against every artifact of that population,** not the one its author had in mind. (#92, 2026-11-27)
-- **A sentence about results names the case and the statistic it is true of** (15 sites visited 10
-  times is not "few sites", a root mean square error not a typical miss): list every claim about the
-  subject and check each against its number. (#59, 2026-12-26)
-- **A wrapped function with branches is described by one condition the code defines, written once and
-  reused,** and grep for the phrase in every file before a round ends. (#14, 2026-11-23)
-- **Run a sentence about the code on the code, across the settings it does not state** (`nsim`, the
-  number of passes, a catch that rose, tied or was none), before a reviewer does: a comment, a
-  help page and `research/recovery.md` are sentences about the code, not the code.
-  (#52, 2026-11-27)
-- **A claim found short twice is measured, not reworded again,** and cut to what holds by
-  construction: the clock sign check's reach in hours was reworded three times, each false of some place.
-  (#121, 2026-12-15)
-- **A sentence true of one camera a site, or an unbroken survey, is not true of every site:** try it
-  on two cameras swapped part way through a period, with a gap, and on two clocks.
-  (#130, 2026-12-24)
-- **A re-measure stales more than the numbers it rewrites:** re-read every claim whose source is not
-  the new data (a plan whose event has passed, a decision written as a state, one day's figure, a
-  qualifier lost in a cut), list every added line with its source, and grep each changed fact's
-  other copies. (#15, 2026-12-17)
-- **A value in prose is what the table prints** (`sprintf("%.3f")`: 0.9165 is 0.916), a time as a
-  clock reads it (01:05:52 is 01:05), and a count's label comes from the run, not the plan's table.
-  (#70, 2026-11-29; #121, 2026-12-15)
-- **A bound printed in prose is rounded up at the precision printed, and its guard holds the printed
-  value.** (#14, 2026-11-23)
-- **A caption says which truth each column is held against.** (#68, 2026-11-25)
-- **A results label must not answer the check's own question:** checks tables say "no problem",
-  "failed" and "not run", and an article keeps "pass" for a removal sweep. (#93, 2026-11-28)
-- **Read a scripted edit back, and match re-wrapped prose with its line breaks folded:** assert the
-  new text is in the file, or a replacement can do nothing without an error. A hand edit to prose is a
-  change to review. (#67, 2026-11-24; #59, 2026-12-26; #121, 2026-12-15)
-- **Write the account of a review from `git log` and the round files,** never from the round before's
-  report, and take a count in it by script. (#69, 2026-11-26; #121, 2026-12-15)
-- **A kept check log made before a fix to what it checks is stale:** rerun it at the commit holding
-  the fix, and say in the log's README which commit it ran at. (#92, 2026-11-27)
-- **Compressing notes loses conditions, referents and order that a check of names and numbers
-  passes:** have a fresh reader walk every old and new sentence against each other; the author's own
-  read of the same pairs found one thing to fix where that reader then found eleven. (#132, 2026-12-29)

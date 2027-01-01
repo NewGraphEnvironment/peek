@@ -95,3 +95,11 @@ Start Phase 1 and run every phase to the PR (/code-check branch, /planning-archi
 /gh-pr-push). This message is the resume instruction that starts the run-to-PR
 mandate; the merge stays with me.
 ```
+
+## Session 2027-01-01, the build
+
+- Resumed: merged `origin/main` (`cb34b47`, #80's pull request in it); no open decisions, nothing
+  answered in the issue body
+- Phase 1: the two topics moved to `lessons_reads.md` and `lessons_articles.md`; 135 old bullets
+  word for word, 8 headings; words 2,662, 699, 2,137 and 1,035
+

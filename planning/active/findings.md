@@ -50,3 +50,13 @@ Two lessons of #27 went into `research/lessons.md` under "Readers" before this w
 
 17. **A help sentence or a message is checked on every route that reaches it.** Nearly every fault the five rounds on #27's branch found was a sentence written for one case (one species, one of the two file shapes, a CSV and not a workbook, a file with no gaps) and reached by another. List the routes first, then run each message on each.
 
+
+## At the build (2027-01-01 UTC)
+
+- `origin/main` merged: `cb34b472e0be49a2bcbf594b6f6f4a6c6519affa`. It is the "old" text the
+  checks read. Both lessons files are unchanged on `main` since the park.
+- #80's pull request (#199) has merged, so its archive is on `main`. #65's (#192) is open and
+  reads `dirty`.
+- Words by the research check: `lessons.md` 3,215, `lessons_results.md` 3,069. By topic, as the
+  plan has them.
+- #185's body holds the same 21 numbered entries, and no subsection of answers at the plan gate.
