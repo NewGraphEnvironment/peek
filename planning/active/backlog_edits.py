@@ -18,7 +18,8 @@ and 28 merged as pull requests #190 and #184 · the ten come from the reads of a
 the two books, and every open move but 27, a reader, is claimed, so none of the ten is folded: they are four new moves, and the two readers a move each, as that gate had it · #187's
 example gives its body's numbers to the digit (18.0 and 20.4 species; upper ends 33.9 and 40.3), and the means and
 coverages #181 quotes are those of `research/recovery.csv` · #187's body gained two more sentences to set right on
-2027-01-01, before this file was written, and its two new examples hold in iNEXT · #186 did not know how many value lines of the other
+2027-01-01, before this file was written, and its two new examples were run: the first holds of iNEXT's interval, and the
+second of the fit's, which starts at the species observed (35, where iNEXT's starts at 35.6) · #186 did not know how many value lines of the other
 models' constants no row cites: by its own script, pointed at each model's three files, 1 of 2 in occupancy, 12 of 15 in multi-scale
 occupancy and 2 of 3 in removal, against 0 of 29 in overlap · the singles stay, each for the reason it gives: unmarked
 1.5.2 is still CRAN's latest (#51), crate's issue 73 is open (#29), and the others each ask the owner something ·
@@ -82,15 +83,16 @@ fourth is stated nowhere: that a species is as likely to be detected at one hour
 `?pk_fit_richness` states two of its article's three, and leaves out that the species are told apart correctly and the
 community does not change. Its body names two more sentences of that help, each true of some surveys and said of all: that
 iNEXT's interval starts above the species observed, so a survey that has found them all gets one wholly above the truth
-(iNEXT rounds to three decimals, and a small estimate's lower end is the species observed), and that the interval where no
-species was detected once is short. What the first says also stands in the article, in the recovery notes, in `CLAUDE.md`, in the
-comment above `richness_core()` and in the header of `data-raw/richness_range.R`, and the plan says which copies it sets right. #181: with 100 and 200 detections of each species an overlap fit passes both checks while, on
+(iNEXT rounds to three decimals, so where the estimate adds little the lower end it returns is the species observed), and that the
+interval where no species was detected once is short. Each of the two also stands outside the help, the article and the recovery
+notes among the places, so the plan searches for both and says which copies it sets right. #181: with 100 and 200 detections of each species an overlap fit passes both checks while, on
 the pair of patterns measured near the top of the range, its estimates average 75.1% and 77.0% where the truth is 79.4%.
 #188: on four richness designs the fits that pass both checks average further from the truth than all fits do. Help text
 moves no model's digest, so the suggested answers cost no logged run. It does move lines: the rows of the two alignment
 files that cite them are renumbered. `research/references.csv` is anchored by text, so a row changes only where its line is
 reworded, or where its note names a line number, as two notes do. The row `visits_independent` of each file, which
-says the help should change, is read again and its anchor in the check's entry moves to the new sentence. The richness
+says the help should change, is read again and its anchor in the check's entry moves to the new sentence. So are the richness file's rows
+`interval_from_observed` and `interval_none_added`, which say what #187's two sentences get wrong; the second is anchored on one of them. The richness
 file is written by #80, which is why this waits on move 29. `research/README.md` says of each file that it
 has a row that should change.
 
