@@ -7,8 +7,10 @@ for what removal put into code every model shares (`bar_count`, `interval_follow
 #52), and one on 2026-11-28 for the search on a form, which occupancy came to share with
 multi-scale occupancy (`search_form`, #93), and two on 2026-12-31 for what activity overlap put
 into code every model shares (`checks_no_optimiser`, `recovery_no_gof`, #56), when two rows gained
-a sentence on a fit with no design; the rows `no_false_positive`, `bar_refuses` and
-`standard_rule` were read again on 2027-01-01, each page open (#83) · **Issues:** #18 (the review); #3
+a sentence on a fit with no design, and two on 2027-01-01 for what richness put into it
+(`bar_point`, `backend_version`, #80), when `bar`, `bar_coverage` and `recovery_logged` each
+gained a sentence; the rows `no_false_positive`, `bar_refuses` and `standard_rule` were read
+again on 2027-01-01, each page open (#83) · **Issues:** #18 (the review); #3
 built what it reads; #19, #20, #21 and #22 changed the six rows it found should change, and #23
 made the measurement it asked for; #83 asked two verdicts again, and the owner answered both on
 2027-01-01 · **Produced by:** the code at
@@ -32,7 +34,7 @@ form the check reads. The numbers are from `research/recovery*.csv`, the logged 
 logit scale, two starts, nine checks returned with every fit and one more for each parameter
 with a covariate, a goodness-of-fit test by
 simulation, and a bar every model must clear on surveys simulated from known values.
-Fifty-eight choices in that pattern were each tied to the line of code that makes them and
+Sixty choices in that pattern were each tied to the line of code that makes them and
 read against the two books.
 
 **What stands.** The core of the pattern is what both books ask for. A fit is shown to
@@ -43,10 +45,11 @@ scale where the approximation behind it is better. A check that fails comes back
 fit and does not end the analysis. Where an assumption is broken on purpose, what the
 estimate then means is measured and said.
 
-**Where it differs.** Four differences are decisions on the record: no prior, so an
+**Where it differs.** Five differences are decisions on the record: no prior, so an
 estimate can sit at 0 or 1; goodness of fit simulated from one set of fitted values; a
-bar on coverage that is a floor below the level the interval claims; and a headline estimate
-with covariates that is a convention. The recovery tests
+bar on coverage that is a floor below the level the interval claims; a headline estimate
+with covariates that is a convention; and an estimate reported with no interval held to its
+mean error alone. The recovery tests
 measure what the first costs: +0.122 on occupancy where detection is low and visits are few,
 with 0.2815 of fits at the boundary. Ten more rows differ, among them one statistic for
 goodness of fit, a cut on it, simulated surveys that keep the data's missing visits, no false
@@ -292,10 +295,11 @@ the data until it gives the result wanted (Rethinking ch. 4, p. 97), and many an
 with one reported (Rethinking ch. 10, p. 319).
 
 *Where it stands.* **Aligned** (`bar`, `bar_mean_error`, `recovery_live`, `recovery_logged`,
-`standard_rule`, `bar_refuses`), and it is the strongest part of the pattern. The bar and the
-rule that calls a design standard were written before the results, and the logged run writes
-nothing where a standard design misses: what the page asks of a study, held by a stop in the
-code. The page is about a study and not a simulation, and it allows a documented change where
+`standard_rule`, `bar_refuses`), and it is the strongest part of the pattern. Occupancy's bar and
+the rule that calls its designs standard were written before the results, and the logged run
+writes nothing where a standard design misses: what the page asks of a study, held by a stop in
+the code. Richness's bar was changed after a prototype, with the reason on the record
+(`research/bayesian_alignment_richness.md`, row `lower_bound`): the change the page allows. The page is about a study and not a simulation, and it allows a documented change where
 the run allows none; the verdict on that row is the owner's, of 2027-01-01 (#83), and until then
 it was outside the books by #18's read. Five rows hold a detail worth
 carrying to a model that copies it: the coverage bar is a floor below the level the interval
@@ -410,6 +414,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `hessian_limit` | `R/pk_diag_convergence.R:42` | `hessian` fails unless the smallest eigenvalue is above `1e-6`: at an interior mode the matrix is positive definite (BDA3 ch. 4, p. 84), and the standard error comes from it (Rethinking ch. 2, p. 44). The limit is a number neither book sets. | aligned |
 | `se_finite` | `R/pk_diag_convergence.R:84` | `standard_errors` counts coefficients with no standard error and must be 0: the computation the book says can go wrong (Rethinking ch. 2, p. 44). At an occupancy of 1 this check turns on the sign of an eigenvalue near zero, so it differs by platform; the row for occupancy has no interval there on any platform, since the boundary check flags it. | aligned |
 | `checks_no_optimiser` | `R/pk_diag_convergence.R:45` | A fit that says it has no optimiser (`convergence$none`, as an overlap or a richness fit does, #13) comes back with `optimiser`, `hessian` and `standard_errors` as rows that are not run, each with the fit's reason; a fit whose optimiser cannot answer one of them names that check alone (`convergence$not_run`, as removal names `optimiser`, #95). A row not run has no verdict: it is not a pass and not a failure. What a row says when its check does not apply is peek's bookkeeping, and nothing about the books is read from it. | no bearing |
+| `backend_version` | `R/utils.R:97` | A fit that wraps a package may name the oldest version its calls work with, and is refused on an older one with both versions in the message; a fit that names none asks only that the package is installed. Richness names a version of iNEXT (#14) and occupancy none of unmarked. Which version of a package a fit asks for is peek's bookkeeping, and nothing about the books is read from it. | no bearing |
 | `sample_checks` | `R/pk_fit_occupancy.R:522` | `sites_with_detection`, `sites_revisited` and `visits_without_detection` must each be at least 1. With none of the first or the second the likelihood is flat in some direction, so no estimate exists (BDA3 ch. 4, p. 89); with none of the third the estimate is at the edge of its space, where the approximation behind its interval does not hold (BDA3 ch. 4, p. 91). | aligned |
 | `gof_statistic` | `R/pk_fit_occupancy.R:552` | One statistic, a chi-square over detection histories, where the book picks a measure for each aspect of the data that matters (BDA3 ch. 6, p. 146). It sees detection that differs among sites and not broken closure. The statistic itself is the occupancy literature's. | differs |
 | `gof_simulate_plugin` | `R/pk_fit_occupancy.R:595` | Surveys are simulated from one set of fitted values, where a predictive check averages over what the parameters might be (BDA3 ch. 6, p. 146). Follows from maximum likelihood: owner, 2026-11-16, #18. | differs by design |
@@ -420,10 +425,11 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `gof_chat` | `R/pk_diag_gof.R:130` | c-hat, the statistic over its simulated mean, is printed in the note and used for nothing. Neither book has it. | outside the books |
 | `diag_pass_fail` | `R/fit-object.R:51` | Every check is a pass or a fail against a fixed limit, with the value and the limit kept beside it. Five of the nine are exact conditions (a code and four counts); three are cuts on a continuous value (the eigenvalue, and each estimate's distance from 0 or 1), at limits neither book sets; for the one that is a test, the book reads its size and what it says of the model (BDA3 ch. 6, p. 150). A fit with covariates has one more cut for each parameter that has them. A pass does not say an estimate is sound, and the column keeps its name with that said where the fit is documented (owner, 2026-11-16, #19). | differs |
 | `diag_with_every_fit` | `R/fit-object.R:82` | Every fit comes back with its checks; a failed one is a row and stops nothing. Checking a fit after it is made is the practice (Rethinking ch. 3, p. 61), and a failed check is not the end of an analysis (BDA3 ch. 6, p. 151). | aligned |
-| `bar` | `R/recovery.R:30` | A standard design must show a mean error within 0.02 and a 95% interval covering in at least 0.90 of fits: recovery of known values (Rethinking ch. 3, p. 61), by errors and coverage (BDA3 ch. 10, p. 270), a frequency evaluation both books use (BDA3 ch. 4, p. 91). | aligned |
+| `bar` | `R/recovery.R:30` | A standard design must show a mean error within 0.02 and a 95% interval covering in at least 0.90 of fits: recovery of known values (Rethinking ch. 3, p. 61), by errors and coverage (BDA3 ch. 10, p. 270), a frequency evaluation both books use (BDA3 ch. 4, p. 91). A count is held as `bar_count` has it, and an estimate reported with no interval to the first of the two alone (`bar_point`). | aligned |
 | `bar_count` | `R/recovery.R:34` | A count is held to its bias as a share of its truth, the mean error over the mean truth, within 0.05, with the same floor on coverage: the abundance a removal fit gives at each site (#12) and the species a richness fit estimates (#14). The check is the book's, a truth picked first and compared with what the fit returns (BDA3 ch. 10, p. 270); the limit is peek's own, set at #3's gate (owner, 2026-11-15). | aligned |
+| `bar_point` | `R/recovery.R:39` | An estimate reported with no interval, as the sample coverage a richness fit gives (#14), is held to its mean error alone, within the same 0.02: no interval is there to hold the truth, so its coverage is 0 and the bar does not read it. A scale the bar does not know is refused, so that a row on one is not judged by another's limits. The book's check on fake data compares the truth with intervals as well as with estimates (BDA3 ch. 10, p. 270), and for such an estimate that half is not made. That sample coverage has no interval and is held to its mean alone: owner, 2026-11-23, #14. | differs by design |
 | `bar_mean_error` | `R/recovery.R:170` | Bias is the mean error on the probability scale, and for a count (removal's abundance, #12) the mean error over the truth: the book's zero-mean check (BDA3 ch. 10, p. 270). Spread is not held; BDA3 ch. 4, p. 92 defines efficiency by mean squared error. | aligned |
-| `bar_coverage` | `R/recovery.R:165` | Coverage is the share of intervals holding the truth; a missing interval is a miss, and a fit flagged at a boundary has none. The bar is a floor below the level the interval claims, with no ceiling, where the classical definition is at least the claimed level (BDA3 ch. 4, p. 92) and the book's check is the correct coverage (BDA3 ch. 10, p. 270). On the low-detection design 0.635 over all fits, 0.883 among the rest. A floor, not a claim of 95%: owner, 2026-11-15, #3's gate. | differs by design |
+| `bar_coverage` | `R/recovery.R:165` | Coverage is the share of intervals holding the truth; a missing interval is a miss, and a fit flagged at a boundary has none. An estimate reported with no interval has a coverage of 0 by the same count, which the bar does not read (`bar_point`). The bar is a floor below the level the interval claims, with no ceiling, where the classical definition is at least the claimed level (BDA3 ch. 4, p. 92) and the book's check is the correct coverage (BDA3 ch. 10, p. 270). On the low-detection design 0.635 over all fits, 0.883 among the rest. A floor, not a claim of 95%: owner, 2026-11-15, #3's gate. | differs by design |
 | `bar_mc_error` | `R/recovery.R:171` | The Monte Carlo error of each bias is reported, taken from each survey's mean error where a survey has a row for each site (#12), and none for coverage: saying how accurate a simulated quantity is (BDA3 ch. 10, p. 267). The bar reads the bias and not its error. | aligned |
 | `bar_errors_left_out` | `R/recovery.R:147` | A fit that raises an error is counted apart and left out of bias and coverage, which is selection on whether a fit could be made (Rethinking ch. 6, p. 161). The logged run writes nothing if a standard design has one, and the tests assert none there, so the selection never reaches a design held to the bar; a hard design reports its count (#22). | aligned |
 | `bar_among_the_rest` | `R/recovery.R:166` | Bias and coverage are reported again among fits with no failed check, and the bar is on all fits. Selecting on a check selects on the estimate, and selection distorts what the selected show (Rethinking ch. 6, p. 161): +0.122 over all low-detection fits, -0.027 among the rest. | aligned |
@@ -431,7 +437,7 @@ design or differs cites a page; `differs by design` names where the decision is 
 | `recovery_gof_off` | `R/recovery-occupancy.R:98` | Every recovery fit runs with the goodness-of-fit check off, so no recovery number counts it; its power is measured apart, on surveys of its own. The log gives it no share and a count of 0 fits run, and says a share of fits with a failed check is over the checks that ran. How a log records a check not run is not a question either book takes up (#22). | no bearing |
 | `recovery_no_gof` | `R/recovery.R:89` | Two models have no goodness-of-fit check, activity overlap and richness: each fit's own row says there is no survey to simulate, for a reason of its own (#13, #14). The logged run writes them no table of the check's power, and their fingerprint holds no statistic. Which model owes a table is the run's bookkeeping; why each has no check is read in its own file. | no bearing |
 | `recovery_live` | `tests/testthat/helper-recovery.R:5` | 1,000 surveys a design, live, from one seed: many simulated data sets (BDA3 ch. 10, p. 270). The seed is the logged run's and a fit draws no random numbers, so these are its first thousand. | aligned |
-| `recovery_logged` | `data-raw/recovery_run.R:32` | 2,000 surveys a design in the logged run, kept as the evidence: many simulated data sets (BDA3 ch. 10, p. 270). | aligned |
+| `recovery_logged` | `data-raw/recovery_run.R:32` | 2,000 surveys a design in the logged run, kept as the evidence: many simulated data sets (BDA3 ch. 10, p. 270). Its log opens with the versions of peek, unmarked and iNEXT whichever model is run, and the bundle records unmarked's and iNEXT's, so a logged run of any model needs both wrapped packages installed (#14); the log gives the bar in words, a count's and that of an estimate with no interval with it. | aligned |
 | `recovery_false_alarm` | `tests/testthat/test-recovery-occupancy.R:121` | On a standard design at most 0.05 of fits may fail one of the checks that run (eight, and one more for each parameter with a covariate): the checks' own operating characteristic, measured (BDA3 ch. 4, p. 91). | aligned |
 | `standard_rule` | `R/recovery-occupancy.R:21` | A design is standard with at least 60 sites, occupancy from 0.3 to 0.7, and a chance of at least 0.8 that the visits made detect the species once: where the design can work, found by simulation (Rethinking ch. 3, p. 61), and written before the results, as the book asks of an analysis (Rethinking ch. 17, p. 555). The tests hold the rule to the mean over a survey's sites, so the covariate design is standard while held to the bar at occupancies of 0.269 and 0.731. | aligned |
 | `hard_case_measured` | `tests/testthat/test-recovery-occupancy-hard.R:18` | A hard case asserts the direction and rough size it was measured to have. Its limits were set from the first run, so they guard against change and are not a bar. | no bearing |
@@ -488,10 +494,11 @@ is held to its row here, for each model the check reads.
 - Multi-scale occupancy: `research/bayesian_alignment_multiscale.md` (#39).
 - Removal: `research/bayesian_alignment_removal.md` (#52).
 - Activity overlap: `research/bayesian_alignment_overlap.md` (#56).
-- Richness and sample coverage: not yet read (#80).
+- Richness and sample coverage: `research/bayesian_alignment_richness.md` (#80).
 
 The bodies of #11, #12, #13 and #14 hold what this review said to each model before it was
-built.
+built. One sentence of #14's, that counting species never seen is outside both books, does not
+stand: the richness file's row `unseen_counted` has the pages.
 
 ## Limits of this review
 

@@ -286,7 +286,8 @@ peek#38. A model's own read is a file beside the pattern's
 (`research/bayesian_alignment_<model>.md`, owner, 2026-11-25, peek#69), and "The models" in the
 pattern file says which are read. The check (`data-raw/bayesian_alignment_check.R`, with the
 body it sources once a model, `data-raw/bayesian_alignment_check-model.R`) covers occupancy,
-multi-scale occupancy (peek#39), removal (peek#52) and activity overlap (peek#56); a model's issue decides at its gate whether to add its own
+multi-scale occupancy (peek#39), removal (peek#52), activity overlap (peek#56) and richness and
+sample coverage (peek#80), the five built so far; a model's issue decides at its gate whether to add its own
 rows (owner, 2026-11-16), by an entry of the check's `reviews` and its name in `models`: a
 setting made in the model's own files is owned by a row of its file, one made in a file every
 model shares by the pattern's row, and a row that takes a pattern row's name is listed in the
