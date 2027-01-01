@@ -505,7 +505,7 @@ The review changed this part: the lessons go to #185 and not into the file.
 The review changed this part: what the closing list carries for a setting and for each file of
 `csvs_own`, the wider diff, the references test, and a second scan after the archive.
 
-- [ ] `git fetch` and merge `origin/main` if it moved; if a cited line moved, run the check
+- [x] `git fetch` and merge `origin/main` if it moved; if a cited line moved, run the check
   one model at a time and renumber from its "cites X but its anchor is at Y" lines, then read
   every `file:line` in prose against the code. If move 25 merged since Phase 3: a conflict in
   the pattern's `n_pages`, its lists of pages read, its header or `research/references.md`'s
@@ -513,10 +513,10 @@ The review changed this part: what the closing list carries for a setting and fo
   pages), its verdict is read (decision 6), the read is made again where it bears, and one
   reader reads the re-read in a clone. If move 26 merged: grep for the heading of
   `research/recovery.md` this read cites, and re-point it
-- [ ] `/code-check branch`, readers in a clone named `peek`; each finding is reproduced before
+- [x] `/code-check branch`, readers in a clone named `peek`; each finding is reproduced before
   its fix, each fix is written from the code, the page or the cell and never from the
   finding's wording, and every copy of the fact it corrects is found by a grep and corrected
-- [ ] The list that ends the loop, made by the scripts of decision 8: every sentence,
+- [x] The list that ends the loop, made by the scripts of decision 8: every sentence,
   quotation, heading and row the branch adds to the research files and `CLAUDE.md`, taken from
   the diff with no filter on words, each with what it rests on (a line of code run, a page, a
   CSV cell, a bundle, a run, the order of commits for a "before"), and none resting on a
@@ -526,15 +526,15 @@ The review changed this part: what the closing list carries for a setting and fo
   states it. For each file in `csvs_own`, the numbers of the finished file that are in no
   other pool: a file with none is taken out of the entry, and the check run again. Its "read
   by" column is filled only by a round that read the unit as it stands
-- [ ] `git diff --stat origin/main...HEAD -- R tests vignettes inst man NAMESPACE DESCRIPTION
+- [x] `git diff --stat origin/main...HEAD -- R tests vignettes inst man NAMESPACE DESCRIPTION
   README.md research/records.md research/references_sources.csv data-raw/recovery_run.R
   data-raw/richness_range.R data-raw/richness_units.R` prints nothing; and where the branch
   changed `research/references.md` or `research/references.csv`, the references test run from
   the source tree as Phase 3 has it, on the last commit that changes either
-- [ ] `data-raw/public_scan.py --only tree`, run as its header says with its terms from
+- [x] `data-raw/public_scan.py --only tree`, run as its header says with its terms from
   outside the repository, on the committed tree, after the commit that holds the planning
   files; reword what it finds
-- [ ] After the last commit that changes a file the check reads: the full check
+- [x] After the last commit that changes a file the check reads: the full check
   (`Rscript data-raw/bayesian_alignment_check.R`, five models, PASS) and the planted defects,
   each from a tree as committed, their logs under `data-raw/logs/bayesian_alignment/` named
   `<date>_i80_*`; hold each log's md5 lines to the files as committed
@@ -552,11 +552,11 @@ The review changed this part: what the closing list carries for a setting and fo
 
 ## Validation
 
-- [ ] Tests: the suite is not run where the diff touches no file it reads (Phase 6's diff);
+- [x] Tests: the suite is not run where the diff touches no file it reads (Phase 6's diff);
   the check on five models and its planted defects are this branch's tests, and both are
   logged
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
 - [ ] `/planning-archive` on completion
 
 How each change is proved:

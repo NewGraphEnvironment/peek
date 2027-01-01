@@ -202,3 +202,11 @@ mandate; the merge stays with me.
   never seen is outside both books, with `research/references.md` and the pattern file saying
   where the books have it; BDA3 pp. 227 to 228 is one more passage of the kind the file lists
   and is not cited.
+- Phase 6 done but for the archive and the pull request (2027-01-01 UTC). `origin/main` had
+  moved (a reader for PCR replicates and a release): merged in at `b2ab003` with no conflict,
+  no cited line moved, and the check passes on the merged tree. The list names its new base
+  (`385b0b8`, the same 191 units). The full check (five models, PASS) and the planted defects
+  (134 runs, 127 of 127 as expected, 68 of 70 failures seen red) were run from the merged tree
+  as committed and logged (`c52d21d`, `8e3b830`); each log's md5 lines are the committed
+  files'. The verdict was written by `/code-check` step 4b's block: ended by enumeration, 4
+  rounds, reviewed at `8e3b830`. The public scan of the committed tree adds no row to main's.
