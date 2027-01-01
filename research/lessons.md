@@ -101,6 +101,10 @@ that built it (#55 under #71's, #59 under #131's, #153 under #155's).
 - **A tie-break can hide the defect a mutation row restores:** comparing 17-digit numbers as doubles
   left the order right, since equal numbers are then ordered by name, so the test needs a second
   number that disagrees with the first (`...123-2`, `...124-1`). (#162, 2026-12-29)
+- **Code a reader is told to run is tested without the chunks the page hides:** take the visible chunks
+  by their headers, run them in order in an environment under `globalenv()` (under `baseenv()`,
+  `system.file()` misses the source tree under `load_all()`), and not by `knitr::purl()`, which keeps
+  the hidden ones. (#47, 2027-01-01)
 
 ## Readers
 
