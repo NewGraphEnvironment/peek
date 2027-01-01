@@ -142,18 +142,19 @@ occurrences, and one with an event file and its occurrences as an extension.
 | `visit` | the event: `eventID`, other terms joined by `:`, or a function of the occurrences |
 | `replicate` | `NA` |
 | `start`, `end` | `eventDate`, a date alone running to its last second; where each record has its own (`dates = "record"`), the event file's interval or else the first and last of the event's records; moved to UTC by the offset |
-| `effort`, `effort_unit` | `sampleSizeValue` and `sampleSizeUnit`, where both are filled |
+| `effort`, `effort_unit` | `sampleSizeValue` and `sampleSizeUnit`, where both are filled, both from the record or both from its event row |
 | `time` | `NA`, or with `dates = "record"` the record's own `eventDate` |
 | `taxon` | `scientificName`, as written |
 | `detected` | 0 where `occurrenceStatus` is `absent` or the count is 0, otherwise 1; an event with no record is one no-taxon row of 0, or `NA` if the caller says so |
-| `count` | `individualCount`, else `organismQuantity` where its type is `individuals`, added up over an event's records of a taxon |
+| `count` | `individualCount`, else `organismQuantity` where its type is `individuals`, added up over an event's records of a taxon; a quantity of another type is not read |
 | `utc_offset` (beyond the table's columns) | the caller's, else the offset `eventDate` is written with; `NA` where it has none |
 
 Each rule comes from what the two archives hold (read 2026-12-31):
 
 - **`eventID` does not always name an event.** One archive leaves it empty and holds the drop inside
   `occurrenceID`; the other's 514 ids are 567 drops, since its campaigns numbered theirs alike. So
-  the caller says what names one, and a name with two dates, places or clocks stops the read.
+  the caller says what names one, and a name with two dates, places or clocks, or with two rows of
+  the event file, stops the read.
 - **An event file can have lost rows.** It keeps one row an id, so 74 of the 567 drops have none at
   their own date, and 3,261 records carry the id of another campaign's row. A record is matched to its
   row by id and date. 144 drops are listed with no fish, and 21 of them have an id that another

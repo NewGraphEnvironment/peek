@@ -230,7 +230,11 @@ test_that("no way of writing a drop's date twice splits it, empties it or moves 
     a <- a[a$eventID == "A", ]
     held <- a[a$n_records > 0, ]
     expect_identical(sum(x$count[x$taxon %in% "Pagrus auratus"]), 5, info = info)
-    if (paste(min(g$row, g$record), max(g$row, g$record)) %in% two) next
+    if (paste(min(g$row, g$record), max(g$row, g$record)) %in% two) {
+      # the record is of a drop of its own, and the event row keeps its other two
+      expect_identical(sort(a$n_records), 1:2, info = info)
+      next
+    }
     expect_identical(nrow(a), 1L, info = info)
     expect_identical(held$n_records, 3L, info = info)
     from <- if (is.na(forms$text[g$row])) g$record else g$row
