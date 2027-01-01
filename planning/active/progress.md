@@ -123,3 +123,7 @@ mandate; the merge stays with me.
 - Code-check round 2, two readers: four findings, three of them inside round 1's fixes, all held and fixed: the sentence on
   iNEXT's rounding was cut, and a list of rows to read again became a rule that names them all. So the loop ends on an enumeration.
 - #185's list of lessons grew while the review ran, so the file, its title and its body no longer count them.
+- Code-check round 3, the enumeration: every sentence, row and Touches path the pass added, 320 units numbered by script, read by
+  three readers, each unit with a verdict. Seven findings, one of them inside round 2's fix, all held and fixed. Where
+  `task_plan.md`'s report words a batch otherwise, `planning/backlog.md` is what holds.
+- Another session's edit of #187 had dropped its pointer to move 31, and it was put back. All twelve are read again before the push.

@@ -257,9 +257,9 @@ pass was under review · probed against `origin/main` `96e2553` (peek 0.11.2), a
 and 28 merged as pull requests #190 and #184 · the ten come from the reads of activity overlap and of richness against
 the two books, and every open move but 27, a reader, is claimed, so none of the ten is folded: they are four new moves, and the two readers a move each, as that gate had it · #187's
 example gives its body's numbers to the digit (18.0 and 20.4 species; upper ends 33.9 and 40.3), and the means and
-coverages #181 quotes are those of `research/recovery.csv` · #187's body gained two more sentences to set right on
-2027-01-01, before this file was written, and its two new examples were run: the first holds of iNEXT's interval, and the
-second of the fit's, which starts at the species observed (35, where iNEXT's starts at 35.6) · #186 did not know how many value lines of the other
+coverages #181 quotes are those of `research/recovery.csv` · #187's body was edited on 2027-01-01, while this file
+was written, and its two new examples were run: the first holds of iNEXT's interval, and the second of the fit's, which starts
+at the species observed (35, where iNEXT's starts at 35.6) · #186 did not know how many value lines of the other
 models' constants no row cites: by its own script, pointed at each model's three files, 1 of 2 in occupancy, 12 of 15 in multi-scale
 occupancy and 2 of 3 in removal, against 0 of 29 in overlap · the singles stay, each for the reason it gives: unmarked
 1.5.2 is still CRAN's latest (#51), crate's issue 73 is open (#29), and the others each ask the owner something ·
@@ -1010,18 +1010,17 @@ Members: #185.
 
 - [ ] Carried by move 31, #196
 
-**Touches:** `R/pk_fit_overlap.R`, `R/pk_fit_richness.R`, `R/pk_diag_sample.R`, `man/pk_fit_overlap.Rd`, `man/pk_fit_richness.Rd`, `man/pk_diag_sample.Rd`, `vignettes/overlap.Rmd`, `vignettes/richness.Rmd`, `data-raw/richness_range.R`, `research/recovery.md`, `research/recovery_richness.md`, `research/bayesian_alignment_overlap.md`, `research/bayesian_alignment_richness.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/logs/bayesian_alignment/`, `research/references.csv`, `research/README.md`, `CLAUDE.md`, `NEWS.md`
+**Touches:** `R/pk_fit_overlap.R`, `R/pk_fit_richness.R`, `R/pk_diag_sample.R`, `man/pk_fit_overlap.Rd`, `man/pk_fit_richness.Rd`, `man/pk_diag_sample.Rd`, `vignettes/overlap.Rmd`, `vignettes/richness.Rmd`, `tests/testthat/test-pk_fit_richness.R`, `data-raw/richness_range.R`, `research/recovery.md`, `research/recovery_richness.md`, `research/bayesian_alignment_overlap.md`, `research/bayesian_alignment_richness.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/logs/bayesian_alignment/`, `research/references.csv`, `research/README.md`, `CLAUDE.md`, `NEWS.md`
 
 Activity overlap and richness are the two estimates with no model behind them, so their help and two checks each are all
 a user has. #179: `?pk_fit_overlap` states nothing the estimate takes as given. The article states three things, and a
 fourth is stated nowhere: that a species is as likely to be detected at one hour as at another while it is active. #187:
 `?pk_fit_richness` states two of its article's three, and leaves out that the species are told apart correctly and the
-community does not change. Its body names two more sentences of that help, each true of some surveys and said of all: that
-iNEXT's interval starts above the species observed, so a survey that has found them all gets one wholly above the truth, and that the
-interval where no species was detected once is short. Each of the two also stands outside the help, the article and the recovery
-notes among the places, so the plan searches for both and says which copies it sets right. #181: with 100 and 200 detections of each species an overlap fit passes both checks while, on
+community does not change. Its body also lists sentences about
+iNEXT's interval and variance to set right, in the help and elsewhere, with where each copy stands. That list has grown since it was
+filed, so it is read there and not repeated here. #181: with 100 and 200 detections of each species an overlap fit passes both checks while, on
 the pair of patterns measured near the top of the range, its estimates average 75.1% and 77.0% where the truth is 79.4%.
-#188: on four richness designs the fits that pass both checks average further from the truth than all fits do. Help text
+#188: on the four richness designs in its table the fits that pass both checks average further from the truth than all fits do. Help text
 moves no model's digest, so the suggested answers cost no logged run. It does move lines: the rows of the two alignment
 files that cite them are renumbered. `research/references.csv` is anchored by text, so a row changes only where its line is
 reworded, or where its note names a line number, as two notes do. The row `visits_independent` of each file, which
@@ -1046,10 +1045,11 @@ Members: #179, #187, #181, #188.
 
 **Touches:** `R/recovery-overlap.R`, `R/pk_fit_overlap.R`, `man/pk_fit_overlap.Rd`, `R/pk_sim_overlap.R`, `man/pk_sim_overlap.Rd`, `tests/testthat/test-pk_sim_overlap.R`, a new `data-raw/overlap_patterns.R`, a new `data-raw/logs/overlap_patterns/`, a new `research/recovery_patterns.csv`, a new `inst/vignette-data/patterns_overlap.rds`, `data-raw/runs_list.tsv`, `data-raw/recovery_tables.R`, `tests/testthat/test-recovery-overlap-designs.R`, `tests/testthat/test-recovery-overlap-hard.R`, `tests/testthat/test-recovery-overlap.R`, `tests/testthat/test-recovery-bundle.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, `data-raw/logs/overlap_smoothing/`, `data-raw/logs/overlap_interval/`, `inst/vignette-data/recovery_overlap.rds`, `inst/vignette-data/smoothing_overlap.rds`, `inst/vignette-data/interval_overlap.rds`, `research/recovery.csv`, `research/recovery_designs.csv`, `research/recovery_flags.csv`, `research/recovery_smoothing.csv`, `research/recovery_interval.csv`, `research/recovery.md`, `research/recovery_overlap.md`, `research/recovery_guards.md`, `research/public.md`, `research/bayesian_alignment_overlap.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/logs/bayesian_alignment/`, `research/references.csv`, `research/README.md`, `vignettes/overlap.Rmd`, `NEWS.md`
 
-#180 has two parts. The four standard designs are four of the 45 pairs of patterns the smoothing constant was chosen on,
-and the first part measures the estimate on patterns that run did not hold, inside the standard range at 400 detections.
-No design breaks what the estimate takes as given, and the second part adds a hard design for each such thing: a burst of
-detections of one animal, two places with different patterns pooled, detections thinned at some hours. Each rule is written before its run, and whether the
+#180 has two parts. The four standard designs are four of the 25 pairs of patterns the smoothing constant was chosen on,
+of 45 run, and the first part measures the estimate on patterns that run did not hold, inside the standard range at 400 detections.
+No design breaks what the estimate takes as given, and the second part adds a hard design for three such things: a burst of
+detections of one animal, two places with different patterns pooled, detections thinned at some hours. The fourth, that the times of day
+are the ones that matter to the animals, has no design in #180, so the gate asks about it. Each rule is written before its run, and whether the
 smoothing is looked at again is a question for the numbers and not part of this. What it costs: `R/recovery-overlap.R`
 is in the digest of three bundles, so the logged run, the smoothing run and the interval run are all made again, on the
 machine the bundles name; on 2026-12-02, beside other runs, they took 85, 56 and 67 minutes. The
@@ -1069,9 +1069,10 @@ or standard designs, which enter the run that chooses the interval and so can ch
 rule their run is read by. For each hard design, its numbers and the truth it is held against, where there are two: the
 overlap of what was detected or of when the animals are active, and of the places pooled or averaged over them. Whether a
 survey is changed after it is drawn, inside the design (suggested, since no export changes), or `pk_sim_overlap()` gains
-an argument, with which a user could draw such a survey. All are written before any run.
+an argument, with which a user could draw such a survey. Whether times read by the clock where the animals keep to the sun get a
+design too, or the article names them as not tried (suggested). All are written before any run.
 
-**Done when:** `vignettes/overlap.Rmd` says how far each thing matters, and its list of what was not tried no longer
+**Done when:** `vignettes/overlap.Rmd` says how far each thing measured matters, and its list of what was not tried no longer
 names bursts or pooled places.
 
 Members: #180.
@@ -1100,7 +1101,7 @@ drawn, inside the design (suggested, since no export changes), or `pk_sim_richne
 could draw such a survey.
 
 **Done when:** `vignettes/richness.Rmd` says how far each thing matters, and its list of what was not tried no longer names
-species mistaken for one another or a community that changes.
+species mistaken for one another or a community that changes, and says of units of different sizes only what is still untried.
 
 Members: #189.
 
@@ -1164,14 +1165,14 @@ Members: #193.
 
 - [ ] Carried by move 35, #194
 
-**Touches:** a new `R/pk_records_underwater.R`, `R/records-pcr.R`, `R/records-columns.R`, `NAMESPACE`, a new `man/pk_records_underwater.Rd`, a new `tests/testthat/test-pk_records_underwater.R`, `tests/testthat/helper-records.R`, a new `tests/testthat/fixtures/underwater.xlsx`, a new `data-raw/fixtures_underwater.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, a new `data-raw/records_underwater_compare.R`, a new `data-raw/logs/records_underwater_compare/`, `research/dependencies.md`, `research/records.md`, `research/boundary.md`, `research/public.md`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `vignettes/peek.Rmd`, `CLAUDE.md`, `NEWS.md`
+**Touches:** a new `R/pk_records_underwater.R`, `R/records-pcr.R`, `R/records-columns.R`, `NAMESPACE`, a new `man/pk_records_underwater.Rd`, a new `tests/testthat/test-pk_records_underwater.R`, `tests/testthat/helper-records.R`, a new `tests/testthat/fixtures/underwater.xlsx`, a new `data-raw/fixtures_underwater.R`, `data-raw/recovery_mutate.R`, `data-raw/logs/recovery_run/`, a new `data-raw/records_underwater_compare.R`, a new `data-raw/logs/records_underwater_compare/`, `R/pk_history_times.R`, `man/pk_history_times.Rd`, `tests/testthat/test-pk_history_times.R`, `research/dependencies.md`, `research/records.md`, `research/boundary.md`, `research/public.md`, `research/lessons.md`, `data-raw/logs/bayesian_alignment/`, `vignettes/peek.Rmd`, `CLAUDE.md`, `NEWS.md`
 
 #194: one reader, from an Excel workbook of three sheets to the detection-record table, the other piece split from #28. The
 device is the `site` and its working window the `visit`, which is written in `research/records.md` first. It opens the
 workbook as the PCR readers of #27 do, with readxl as an optional package (the owner's answer on #27, 2027-01-01), which
 is why it came after move 22. `pcr_workbook_read()` in that move's `R/records-pcr.R` reads each cell as its own type, which dates in
 two forms need. `research/dependencies.md` says readxl is there for the two PCR readers, which a third user of it changes. Where
-the reader takes the clock's offset from UTC as `pk_records_wi()` does, `pk_history_times()` and its help, which name that reader alone, change too. #194's body has what #28's plan measured: dates in two forms in one column, whole rows
+the reader takes the clock's offset from UTC as `pk_records_wi()` does, the message of `pk_history_times()`, its help and the test that holds them change too. #194's body has what #28's plan measured: dates in two forms in one column, whole rows
 that repeat, and videos outside their window. The counts are compared on the published file by a script, and the tests run on a
 made-up workbook. Outside every model's digest, so no logged run. The file names above are free to change.
 
