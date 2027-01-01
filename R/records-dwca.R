@@ -63,6 +63,9 @@ dwca_meta_read <- function(dir) {
     quote <- get("fieldsEnclosedBy", "\"")
     if (nchar(sep, "bytes") != 1L) bad("its fieldsTerminatedBy is not one character: '", sep, "'")
     if (nchar(quote, "bytes") > 1L) bad("its fieldsEnclosedBy is not one character: '", quote, "'")
+    # the dates are read as year, month and day, the standard's own form
+    format <- get("dateFormat", "YYYY-MM-DD")
+    if (!grepl("^(YYYY-MM-DD.*)?$", toupper(format))) bad("it writes dates as ", format, ", not as YYYY-MM-DD")
     lines <- get("linesTerminatedBy", "\n")
     if (!lines %in% c("\n", "\r\n", "\r")) bad("its linesTerminatedBy is no line end")
     id <- column(xml2::xml_attr(within(node, c("id", "coreid")), "index"))
@@ -102,6 +105,16 @@ dwca_file_read <- function(f, s) {
   if (!all(validUTF8(lines))) bad(dwca_n(sum(!validUTF8(lines)), "line is", "lines are"), " not UTF-8 text")
   size <- function(v) nchar(v, type = "bytes")
   count <- function(v, char) size(v) - size(gsub(char, "", v, fixed = TRUE, useBytes = TRUE))
+  # a line end of the other kind outside quotes is a file cut in the wrong places, and in a header it
+  # would take the records it holds with it
+  whole <- function(v) {
+    if (any(count(v, if (end == "\n") "\r" else "\n") > 0)) bad("its lines do not end as meta.xml says they do")
+  }
+  passed <- seq_along(lines) <= s$header
+  whole(lines[passed])
+  lines <- lines[!passed]
+  need <- max(c(1L, s$id, s$terms$column), na.rm = TRUE)
+  if (!length(lines)) return(stats::setNames(rep(list(character()), need), paste0("V", seq_len(need))))
   rec <- lines
   unquoted <- rec
   if (nzchar(s$quote)) {
@@ -110,8 +123,8 @@ dwca_file_read <- function(f, s) {
     multi <- duplicated(record) | duplicated(record, fromLast = TRUE)
     rec <- lines[!duplicated(record)]
     if (any(multi)) {
-      whole <- vapply(split(lines[multi], record[multi]), paste, "", collapse = "\n")
-      rec[as.integer(names(whole))] <- whole
+      joined <- vapply(split(lines[multi], record[multi]), paste, "", collapse = "\n")
+      rec[as.integer(names(joined))] <- joined
     }
     # by their byte, so a separator with a meaning in a pattern is itself
     q <- sprintf("\\x%02x", as.integer(charToRaw(s$quote)))
@@ -125,15 +138,13 @@ dwca_file_read <- function(f, s) {
     }
     unquoted <- gsub(paste0(q, "(?:[^", q, "]|", q, q, ")*+", q), "", rec, perl = TRUE, useBytes = TRUE)
   }
+  whole(unquoted)
   n_fields <- 1L + count(unquoted, s$sep)
   off <- n_fields != n_fields[1]
   if (any(off)) {
-    bad(dwca_n(sum(off), "record has", "records have"), " a different number of fields from the first line")
+    bad(dwca_n(sum(off), "record has", "records have"), " a different number of fields from the first")
   }
-  need <- max(c(s$id, s$terms$column), na.rm = TRUE)
   if (n_fields[1] < need) bad("meta.xml names column ", need, " and it has ", n_fields[1])
-  rec <- rec[seq_along(rec) > s$header]
-  if (!length(rec)) return(stats::setNames(rep(list(character()), n_fields[1]), paste0("V", seq_len(n_fields[1]))))
   src <- tempfile(fileext = ".txt")
   on.exit(unlink(src), add = TRUE)
   con <- file(src, "wb")
@@ -201,6 +212,11 @@ dwca_read <- function(dir) {
   if (length(occ) != 1L) {
     dwca_abort("The archive has ", if (length(occ)) "more than one" else "no", " table of occurrences, so what its ",
                "events found is not in it.")
+  }
+  if (type[1] == "Event" && anyNA(c(meta[[1]]$id, meta[[occ]]$id))) {
+    dwca_abort("The archive's meta.xml does not say which column holds the id of its ",
+               if (is.na(meta[[1]]$id)) "events" else "occurrences' events",
+               ", so which event found what is not known.")
   }
   event <- if (type[1] == "Event") dwca_table_read(dir, meta[[1]])
   if (!is.null(event)) {
@@ -352,8 +368,8 @@ dwca_checks <- function(r) {
   of <- function(n, all, what) paste(wi_f0(n), "of", wi_f0(all), what)
   some <- function(v) if (length(v)) paste0(": ", paste(utils::head(v, 5), collapse = ", ")) else ""
   e <- r$events
-  add("read_rows", "rows read: events / occurrences",
-      paste(if (r$core_event) wi_f0(r$rows_event) else "no event file", "/", wi_f0(r$rows_occurrence)),
+  add("read_rows", "rows read: occurrences / events",
+      paste(wi_f0(r$rows_occurrence), "/", if (r$core_event) wi_f0(r$rows_event) else "no event file"),
       r$rows_occurrence, "info")
   add("read_extensions", "files of the archive that are not read", paste0(length(r$others), some(r$others)),
       length(r$others), "info")
@@ -374,6 +390,8 @@ dwca_checks <- function(r) {
 
   add("rec_event_other_date", "records whose event row has another date, so it was not read for them",
       wi_f0(r$other_date), r$other_date)
+  add("rec_event_other_id", "records whose eventID is not that of the event row whose id they carry, read as the row's",
+      wi_f0(r$other_id), r$other_id)
   if (r$core_event) {
     add("rec_event_missing", "events with records and no event row of their own",
         paste0(of(length(r$missing), sum(e$n_records > 0), "events with records"), some(r$missing)),

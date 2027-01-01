@@ -63,12 +63,14 @@ drops alike: their values are joined by \code{:}, and with an event file each mu
 one text column a term, and returns the name of each row's event.
 }
 
-An event has one date, one place, one clock and one sample size. The read stops where one
-name has two, naming it, since that is two events under one name.
+An event has one date, one place, one clock and one sample size. The read stops where the
+records under one name have two, naming it, since that is two events under one name.
 
-An occurrence belongs to the event row whose id it carries, and takes from it what it leaves
-empty. Where the two are dated differently the row is another event's with the same id: nothing
-is taken from it, and \code{rec_event_other_date} counts the records.
+An occurrence belongs to the event row whose id it carries. That row names its event, whatever
+\code{eventID} the occurrence writes (\code{rec_event_other_id} counts those that differ), and fills what the
+occurrence leaves empty; a date, place or sample size of the occurrence's own is read over the
+row's. Where \code{dates = "event"} and the two are of different dates, the row is another event's
+with the same id: nothing is taken from it, and \code{rec_event_other_date} counts the records.
 }
 
 \section{Events that found nothing}{
@@ -139,10 +141,12 @@ and \code{reason}, \code{no_name} or \code{drop}.
 \section{What stops the read}{
 
 Only what would make the table wrong: no \code{meta.xml}, or a file that is not what it says (one
-missing, text in another encoding, a stray quote, a record with more or fewer fields than the
-rest); a core that is neither events nor occurrences, or no occurrences; an event id used twice;
-a record or event that \code{event} does not name; a name that stands for two events; a date or
-number that does not parse; an \code{occurrenceStatus} other than \code{present} and \code{absent}, or an
+missing, text in another encoding, another line end, a stray quote, a record with more or fewer
+fields than the rest); a \code{dateFormat} other than year, month and day; a core that is neither events
+nor occurrences, or no occurrences; an event file whose ids \code{meta.xml} does not place, or an id used
+twice; a record or event that \code{event} does not name; a name that stands for two events; a date or
+number that does not parse; a record dated inside its event's interval, or across it, where
+\code{dates = "event"}; an \code{occurrenceStatus} other than \code{present} and \code{absent}, or an
 absence with a count above 0; and, with \code{dates = "record"}, a record dated by an interval or
 outside its event's.
 

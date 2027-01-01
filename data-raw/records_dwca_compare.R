@@ -141,7 +141,9 @@ theirs <- key(dep$id, number(dep$longitude), number(dep$latitude), dep$start_dat
 cat("empty drops: reader", length(ours), "; tables", length(theirs), "\n")
 miss("empty drops of the tables the reader lacks", sum(!theirs %in% ours))
 extra <- e[!found, ][!ours %in% theirs, ]
-reused <- extra$eventID %in% o$eventID
+# the archive's own word on each: fish under its id, and none of them at its date
+written <- key(o$eventID, sub("T", " ", sub("Z$", "", o$eventDate)))
+reused <- extra$eventID %in% o$eventID & !key(extra$eventID, local(extra$start, extra$utc_offset)) %in% written
 cat("empty drops the tables lack:", nrow(extra), "; of them, an id that another campaign's fish are under:",
     sum(reused), "\n")
 cat(strwrap(paste(extra$visit, collapse = ", "), 110, prefix = "  "), sep = "\n")

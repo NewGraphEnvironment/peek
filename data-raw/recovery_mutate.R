@@ -9186,7 +9186,7 @@ mutations <- list(
     file = "R/pk_records_dwca.R",
     edits = list(c(
       "ifelse(silent %in% none & empty == \"none\", 0L,",
-      "ifelse(empty == \"none\", 0L,"
+      "ifelse(silent %in% silent & empty == \"none\", 0L,"
     )),
     tests = "pk_records_dwca"
   ),
@@ -9335,6 +9335,69 @@ mutations <- list(
     tests = "pk_records_dwca"
   ),
   list(
+    id = "dwca-name-own", what = "an event row split where its records write its name differently",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "c(ifelse(is.na(v_ev[used]), dwca_value(occ, term), v_ev[used]), v_ev[lone])",
+      "c(ifelse(is.na(dwca_value(occ, term)), v_ev[used], dwca_value(occ, term)), v_ev[lone])"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-name-split", what = "an event row whose records have two names read as two events",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "    if (length(split)) {",
+      "    if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-other-id", what = "records that write another event's eventID not counted",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "other_id <- (dwca_value(occ, \"eventID\") != ev_id[used]) %in% TRUE",
+      "other_id <- rep(FALSE, n)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-clocks-same", what = "the same digits with two offsets read on the record's clock",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      ", k[line$clocks])",
+      ")"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-digits-apart", what = "the same digits with two offsets read as two events",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "same <- do.call(match_up, digits) | do.call(match_up, instants)",
+      "same <- do.call(match_up, instants)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-digits-far", what = "a record near its event row by its digits alone read as another's",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "near <- do.call(meet, digits) | do.call(meet, instants)",
+      "near <- do.call(meet, instants)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-site-empty", what = "a `site` of no terms let by",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "  if (!is.null(site)) chk::chk_not_empty(site)\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
     id = "dwca-eventid-from-id", what = "an event file's ids not read where it has no eventID",
     file = "R/pk_records_dwca.R",
     edits = list(c(
@@ -9356,8 +9419,8 @@ mutations <- list(
     id = "dwca-zones-apart", what = "one instant written in two zones read as two",
     file = "R/pk_records_dwca.R",
     edits = list(c(
-      "shift <- ifelse(is.na(d$offset) | is.na(e$offset), 0, 3600)",
-      "shift <- rep(0, n)"
+      "utc <- function(v, off) v - off * 3600\n",
+      "utc <- function(v, off) v\n"
     )),
     tests = "pk_records_dwca"
   ),
@@ -9374,8 +9437,8 @@ mutations <- list(
     id = "dwca-own-second", what = "the event row's value read over the record's own",
     file = "R/pk_records_dwca.R",
     edits = list(c(
-      "c(ifelse(is.na(v_own), v_ev[used], v_own), v_ev[lone])",
-      "c(ifelse(is.na(v_ev[used]), v_own, v_ev[used]), v_ev[lone])"
+      "ifelse(is.na(own), of_events(term)[used], own)",
+      "ifelse(is.na(of_events(term)[used]), own, of_events(term)[used])"
     )),
     tests = "pk_records_dwca"
   ),
@@ -9563,8 +9626,8 @@ mutations <- list(
     id = "dwca-clocks-interval", what = "an interval whose ends are on two clocks read",
     file = "R/pk_records_dwca.R",
     edits = list(c(
-      ", clock$k[clock$two])",
-      ")"
+      ", clock$k[clock$two], k[line$clocks])",
+      ", k[line$clocks])"
     )),
     tests = "pk_records_dwca"
   ),
@@ -9752,8 +9815,44 @@ mutations <- list(
     id = "dwca-header-fixed", what = "one header line passed over, whatever meta.xml says",
     file = "R/records-dwca.R",
     edits = list(c(
-      "rec <- rec[seq_along(rec) > s$header]",
-      "rec <- rec[-1]"
+      "passed <- seq_along(lines) <= s$header",
+      "passed <- seq_along(lines) <= 1L"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-ends-header", what = "a file all on its header line read as one with no rows",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  whole(lines[passed])\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-ends-records", what = "a line end inside a record let by",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  whole(unquoted)\n",
+      ""
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-no-id", what = "an event file whose ids are not placed read",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (type[1] == \"Event\" && anyNA(c(meta[[1]]$id, meta[[occ]]$id))) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-date-format", what = "dates written in another order read as year, month and day",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "if (!grepl(\"^(YYYY-MM-DD.*)?$\", toupper(format))) bad(",
+      "if (FALSE) bad("
     )),
     tests = "pk_records_dwca"
   ),

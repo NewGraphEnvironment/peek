@@ -43,12 +43,13 @@ test_that("the checks are a table of one shape, one row an id", {
   expect_identical(names(ch), c("id", "group", "check", "value", "verdict", "n"))
   expect_identical(ch$id, c(
     "read_rows", "read_extensions", "read_event_time", "time_no_date", "time_utc_offset", "time_offset_longitude",
-    "rec_event_other_date", "rec_event_missing", "rec_event_empty", "rec_event_parent", "rec_drop", "rec_no_name",
+    "rec_event_other_date", "rec_event_other_id", "rec_event_missing", "rec_event_empty", "rec_event_parent",
+    "rec_drop", "rec_no_name",
     "rec_repeated_id", "rec_absent_merged", "rec_count_unknown", "rec_added", "rec_effort"
   ))
   expect_true(all(ch$verdict %in% c("pass", "found", "info")))
-  expect_identical(ch$n, c(4, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1))
-  expect_identical(ch$verdict, c("info", "info", "pass", "pass", "pass", "pass", "pass", "pass", "found", "info",
+  expect_identical(ch$n, c(4, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1))
+  expect_identical(ch$verdict, c("info", "info", rep("pass", 7), "found", "info",
                                  "info", "found", "pass", "pass", "pass", "info", "info"))
   # the same rows where the core is the occurrences
   expect_identical(attr(read_instants(), "checks")$id, ch$id)
@@ -104,6 +105,53 @@ test_that("a record and its event row written in two zones are one instant", {
   expect_identical(x$utc_offset[1], 0)
   expect_identical(dwca_check(x, "rec_event_other_date")$n, 0)
   expect_identical(dwca_check(x, "rec_event_missing")$n, 0)
+})
+
+test_that("an event row is one event, however its records write what names it", {
+  # one instant written two ways, on some of its records
+  e <- dwca_set(dwca_events(), 1, eventDate = "2020-03-01T10:00+10:00")
+  o <- dwca_set(dwca_fish(), 1, eventDate = "2020-03-01T10:00:00+10:00")
+  x <- pk_records_dwca(dwca_write(o, e), "s", event = c("eventID", "eventDate"))
+  expect_identical(x$visit[1:2], rep("A:2020-03-01T10:00+10:00", 2))
+  expect_identical(x$count[1:2], c(0, 5))
+  o <- dwca_set(dwca_fish(), 1, locality = "Reef")
+  e <- dwca_set(dwca_events(), 2, locality = "b")
+  x <- pk_records_dwca(dwca_write(o, e), "s", event = c("eventID", "locality"))
+  expect_identical(unique(x$visit), c("A:reef", "C:sand", "B:b"))
+  # each record with its own instant is still of the one event
+  e <- dwca_set(dwca_events(), 1, eventDate = "2020-03-01T10:00+10/2020-03-01T11:00+10")
+  o <- dwca_set(dwca_fish(), 1:3, eventDate = sprintf("2020-03-01T10:%d0+10", 1:3))
+  x <- pk_records_dwca(dwca_write(o, e), "s", event = c("eventID", "eventDate"), dates = "record")
+  expect_identical(nrow(attr(x, "events")), 3L)
+  # a record under one event's id that writes another's eventID is the first's, and counted
+  e <- dwca_set(dwca_events(), 1:3, eventDate = NA, decimalLatitude = NA)
+  x <- read_dwca(dwca_set(dwca_fish(), 1:3, eventID = "B"), e)
+  expect_identical(x$visit, c("A", "A", "C", "B"))
+  expect_identical(x$detected, c(0L, 1L, NA, 0L))
+  expect_identical(dwca_check(x, "rec_event_other_id")$n, 3)
+  expect_identical(dwca_check(x, "rec_event_other_id")$verdict, "found")
+  # a row that leaves the term empty cannot say which of its records' two names is its own
+  o <- dwca_set(dwca_fish(), 1:4, locality = c("p", "q", "q", "r"))
+  e <- dwca_set(dwca_events(), 1:3, locality = c(NA, "b", "c"))
+  expect_error(pk_records_dwca(dwca_write(o, e), "s", event = "locality"),
+               "1 event row has records that `event` gives different names, for example A")
+})
+
+test_that("the same digits with two offsets are one event on a clock not settled, never an empty drop", {
+  o <- dwca_set(dwca_fish(), 1:3, eventDate = "2020-03-01T10:00:00Z")
+  read <- function(...) pk_records_dwca(dwca_write(o, dwca_events()), "s", event = c("eventID", "eventDate"), ...)
+  expect_error(read(), "1 event holds times on more than one clock, for example A:2020")
+  for (off in list(10, c("A:2020-03-01T10:00:00+10:00" = 10))) {
+    x <- read(utc_offset = off)
+    expect_identical(x$visit, rep(c("A:2020-03-01T10:00:00+10:00", "C:2020-03-02T09:00:00+10:00",
+                                    "B:2020-03-01T12:00+10:00"), c(2, 1, 1)))
+    expect_identical(x$start[1], utc("2020-03-01 00:00:00"))
+    expect_identical(x$site[1], "150_-20")
+    expect_identical(dwca_check(x, "rec_event_other_date")$n, 0)
+  }
+  # one time with an offset and one without are two clocks as well
+  o <- dwca_set(dwca_fish(), 1:3, eventDate = "2020-03-01T10:00:00")
+  expect_error(read(), "more than one clock")
 })
 
 test_that("one name for two events stops, saying which and what to do", {
@@ -438,6 +486,10 @@ test_that("what meta.xml leaves out has the value the standard gives it", {
     m
   }
   expect_identical(bare(read_dwca(write = list(sep = ",", quote = "\"", meta = strip))), want)
+  # the lines passed over may be a title and need not have the records' shape
+  title <- list(header = 1, lines = function(v) c("A title, and \"more", v),
+                meta = function(m) gsub("=\"1\"( rowType=\"[^\"]*Occ)", "=\"2\"\\1", m))
+  expect_identical(bare(read_dwca(write = title)), want)
   # no header is passed over unless it says so: the first drop's own line is read
   none <- list(sep = ",", quote = "\"", header = 0, meta = function(m) gsub(" ignoreHeaderLines=\"0\"", "", m))
   expect_identical(bare(read_dwca(write = none)), want)
@@ -482,6 +534,14 @@ test_that("line ends and a byte-order mark are no part of a value, and a NUL byt
   expect_identical(bare(rewrite(crlf, sep = ",", quote = "\"")), want)
   cr <- function(m) gsub("linesTerminatedBy=\"\\\\n\"", "linesTerminatedBy=\"\\\\r\"", m)
   expect_identical(bare(rewrite(text(function(v) gsub("\n", "\r", v)), cr)), want)
+  # a line end of the other kind would leave a file all header, and every event empty
+  lf_as_cr <- text(function(v) gsub("\n", "\r", v))
+  expect_error(rewrite(lf_as_cr), "its lines do not end as meta.xml says")
+  expect_error(rewrite(identity, cr), "its lines do not end as meta.xml says")
+  expect_error(rewrite(text(function(v) sub("\n$", "\rx\n", v))), "its lines do not end as meta.xml says")
+  # inside quotes one is text, which R reads as the other
+  fish <- dwca_set(dwca_fish(), 1:2, scientificName = "Pagrus\rauratus")
+  expect_identical(read_dwca(fish, write = list(sep = ",", quote = "\""))$taxon[2], "Pagrus\nauratus")
   # with no header to hide it, the mark would be the first id's, and before a quote a stray one
   for (quote in c("", "\"")) {
     dir <- dwca_write(dwca_fish(), dwca_events(), sep = ",", quote = quote, header = 0)
@@ -542,6 +602,10 @@ test_that("an archive that is not one stops, by name", {
   expect_error(read_dwca(write = edit("ignoreHeaderLines=\"1\"", "ignoreHeaderLines=\"one\"")), "ignoreHeaderLines")
   expect_error(read_dwca(write = edit("index=\"3\"", "index=\"three\"")), "an index is not a whole number")
   expect_error(read_dwca(write = edit(" term=\"", " name=\"")), "a field names no term")
+  expect_error(read_dwca(write = edit("<id index=\"0\"/>", "")), "which column holds the id of its events,")
+  expect_error(read_dwca(write = edit("<coreid index=\"0\"/>", "")), "the id of its occurrences' events")
+  expect_error(read_dwca(write = edit("<core ", "<core dateFormat=\"YYYY-DD-MM\" ")), "writes dates as YYYY-DD-MM")
+  expect_error(read_dwca(write = edit("<core ", "<core dateFormat=\"yyyy-mm-dd\" ")), NA)
   expect_error(read_dwca(write = list(others = "<core rowType=\"x\"/>")), "it has 2 cores")
   expect_error(read_dwca(write = edit("<location>event.txt</location>", "")), "names no file for its Event table")
   expect_error(read_dwca(dwca_fish()[-3]), "no `scientificName`")
@@ -596,6 +660,7 @@ test_that("the arguments are checked", {
   expect_error(read_dwca(empty = "zero"), "empty")
   expect_error(read_dwca(site = "nowhere"), "no `nowhere`")
   expect_error(read_dwca(site = 3), "site")
+  expect_error(read_dwca(site = character()), "`site` must not be empty")
   expect_error(read_dwca(utc_offset = 15), "-12 to 14")
   expect_error(read_dwca(utc_offset = "8"), "must be hours from UTC")
   expect_error(read_dwca(utc_offset = NA_real_), "must be hours from UTC")
