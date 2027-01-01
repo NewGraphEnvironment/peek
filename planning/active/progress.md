@@ -113,3 +113,22 @@ mandate; the merge stays with me.
 - Phase 6: 118 rows and `records-readers-missing`. First run 115 of 119 noticed; the four were two weak tests, one
   test that could not see its defect and one row that planted none. R drops a byte-order mark itself in a UTF-8
   session, so that row shows only before a quoted field.
+- Code-check round 1 (`review-round1.md`, 14 findings, all real, all fixed in `5b03650`): three ways to a silently
+  wrong table (a file whose line ends are not `meta.xml`'s read as all header; an event row split where its records
+  write its name differently; offsets that disagree making a false empty drop). Each probe is now a test. 130 rows,
+  all noticed at `5b03650`; the comparison with the tables still agrees.
+- Round 2 spawned 2027-01-01 03:32 UTC, findings to `review-round2.md`.
+
+### What is left, in order
+
+1. Triage round 2, fix, commit as "Code-check round 2 fixes (#28)"; then round 3. Round 1's fixes are where to
+   look for an inside-a-fix defect: once a round finds one, only an enumeration ends the loop.
+2. After the last fix: the mutation rows again (`data-raw/recovery_mutate.R --workers=4 records-readers-missing
+   dwca-...`, about 3 minutes), their log as `data-raw/logs/recovery_run/<yyyymmdd>_i28_recovery_mutate_dwca.txt`;
+   the comparison's log again on the committed code (`records_dwca_compare.R`, 5 s); `bayesian_alignment_check.R`.
+3. The whole suite once, `TESTTHAT_CPUS=4`, with a current knowledge on `R_LIBS` (the shared library's 0.19.0 skips
+   the fish readers' tests; `git archive` of its `main` into a scratch library takes seconds), and `R CMD check`'s
+   examples by `pkgdown::check_pkgdown()` and CI.
+4. `data-raw/public_scan.py --only tree` was run at `fceb677`: nothing new against `main`. Again before the archive.
+5. Tick phase 6, the verdict by `/code-check` step 4b, `/planning-archive`, merge `main` (#27 edits the same lines of
+   `vignettes/peek.Rmd`, `research/`, `DESCRIPTION`, `NEWS.md`, `CLAUDE.md`), `/gh-pr-push`, and check the body says Closes #28.

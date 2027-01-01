@@ -124,3 +124,14 @@ Relates to #2, #5, the first-user repo's issue 43
 
 Move 24 of `planning/backlog.md`: read batch 29 there before planning.
 
+## Learned in the build
+
+- **A text file's line ends are part of what `meta.xml` claims.** With a header passed over, a file cut at the wrong
+  line end is all header, and a reader of events then writes every one as an absence.
+- **A name built from two files takes one file's word.** Where a record's own value came first, one event became two.
+- **Two written offsets can disagree about one moment,** so a match tries the digits and the instant, and what
+  neither settles is refused.
+- **R drops a byte-order mark itself in a UTF-8 session,** and `scan()` turns a carriage return inside quotes into a
+  line feed, so a guard on either shows red only where the field is quoted.
+- **`is.na()`-first `ifelse()` with a scalar test returns one value,** so a mutation row written that way crashes and
+  reads as noticed: run a new row's planted code once and read what it returns.
