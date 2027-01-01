@@ -309,14 +309,15 @@ long run, run `/code-check branch` and merge `main`: a fix under `R/` after them
 that touches `recovery_sources`, costs both runs again (peek#19 started the mutation table
 three times for that).
 
-**What each branch learned** is in two files, by topic, each lesson with the issue and date it
-came from (#103 moved them out of this file; #132 consolidated them). `research/lessons.md` holds
-models and the code they share, tests and guards, readers, the references and the reads against
-the two books, and git, shell and the machines; `research/lessons_results.md` holds logged runs,
-the mutation table and CI time, prototypes and rules chosen on results, and articles and their
-review. Read the topics a piece of work touches at the start of a branch's work. A branch's new
-lessons go in the file that holds the topic, under it, not into this file: that includes what
-`/compact-prep` and `/planning-archive` would add here as a working rule.
+**What each branch learned** is in four files, by topic, each lesson with the issue and date it
+came from (#103 moved them out of this file; #132 consolidated them; #185 split two of them).
+`research/lessons.md` holds models and the code they share, tests and guards, readers, and git,
+shell and the machines; `research/lessons_reads.md` the references and the reads against the two
+books; `research/lessons_results.md` logged runs, the mutation table and CI time, and prototypes
+and rules chosen on results; `research/lessons_articles.md` articles and their review. Read the
+topics a piece of work touches at the start of a branch's work. A branch's new lessons go in the
+file that holds the topic, under it, not into this file: that includes what `/compact-prep` and
+`/planning-archive` would add here as a working rule.
 
 ### Size a plan to one reviewable pull request
 
