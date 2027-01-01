@@ -9191,7 +9191,7 @@ mutations <- list(
       "\"A long survey with weak detection\", 60, 13, 0.5, 0.15)"
     )),
     tests = "records_start"
-   ),
+  ),
   list(
     id = "start-load-hidden",
     what = "the chunk of Get started that loads its records hidden, so a reader does not have them",

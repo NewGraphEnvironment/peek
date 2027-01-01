@@ -63,7 +63,8 @@ marks <- data.frame(row = factor(rows, levels = rev(rows)), share = c(seen, psi$
 marks$label <- pct(marks$share)
 ggplot(marks, aes(x = share, y = row)) +
   geom_vline(xintercept = held, linetype = "dashed", colour = "grey60", linewidth = 0.4) +
-  annotate("segment", x = psi$lower, xend = psi$upper, y = rows[2], yend = rows[2], colour = colour_fit, linewidth = 1) +
+  annotate("segment", x = psi$lower, xend = psi$upper, y = rows[2], yend = rows[2],
+           colour = colour_fit, linewidth = 1) +
   geom_point(aes(shape = row, colour = row), size = 3.4, stroke = 1.1, fill = "white") +
   geom_label(aes(label = label), vjust = 0, nudge_y = 0.2, size = 3.4, colour = "grey20", fill = "white",
              linewidth = 0, label.padding = unit(0.08, "lines")) +
@@ -98,7 +99,7 @@ It is `r n_site` sites with a camera at each for `r n_week` weeks, drawn so that
 them a `r pct(truth$p)` chance of detecting them.
 
 ```{r check}
-pk_records_check(records)[5:8, c("site", "visit", "start", "end", "time", "taxon", "detected")]
+pk_records_check(records)[5:8, c("site", "start", "end", "time", "taxon", "detected")]
 ```
 
 `pk_records_check()` returns the table or stops with every problem it found. Three things a
@@ -196,7 +197,7 @@ stopifnot(
   !anyNA(history[setdiff(rownames(history), c(short, failed)), ]),
   any(history["site09", 8:12] == 1), all(c(short[1], failed) %in% shown),
   length(missed) > length(missed_shown), length(missed_shown) >= 2, length(absent_shown) >= 2,
-  all(history[missed_shown, ] == 0), all(history[absent_shown, ] %in% c(0, NA))
+  !any(history[missed_shown, ] %in% 1), !any(history[absent_shown, ] %in% 1)
 )
 and <- function(x) paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
 ```
@@ -230,7 +231,7 @@ ggplot() +
     aes(x = weeks_out(begin, start), xend = weeks_out(begin, end), y = site, yend = site, colour = state)
   ) +
   geom_vline(
-    data = data.frame(panel = panel(1), x = 0:n_week), aes(xintercept = x),
+    data = data.frame(panel = panel(1), x = seq_len(n_week) - 1), aes(xintercept = x),
     linetype = "dashed", colour = "grey60", linewidth = 0.25
   ) +
   geom_point(data = photos, aes(x = weeks_out(begin, time), y = site), size = 1.1, colour = colour_deer) +
@@ -252,8 +253,9 @@ ggplot() +
         strip.text = element_text(size = 10, face = "bold"))
 ```
 
-Deer were at `r and(missed_shown)`, and no picture shows it. Their rows are all 0, and so are those
-of sites with no deer, such as `r absent_shown[1]`: nothing in a site's own row tells the two apart.
+Deer were at `r and(missed_shown)`, and no picture shows it. There is no 1 in their rows, nor in
+those of sites with no deer, such as `r absent_shown[1]`: nothing in a site's own row tells the two
+apart.
 
 ## What was missed?
 
