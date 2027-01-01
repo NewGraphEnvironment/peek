@@ -59,7 +59,7 @@ Occupancy/The search on each design's form	The logged run moved only the	condens
 Occupancy/The search on each design's form	Four kinds of formula are searched	condensed	research/recovery_search.md	Multi-scale occupancy: the two starts	
 Occupancy/Each guard shown red	`data-raw/recovery_mutate.R` restores one defect at a	condensed	research/recovery_guards.md	Rows side by side	
 Occupancy/Each guard shown red	#2 added 101 rows for the	cut	research/recovery_guards.md	Occupancy: each guard shown red	data-raw/logs/recovery_run/README.md::101 rows of peek#2
-Occupancy/Each guard shown red	#20 added 29 rows for the	cut	research/recovery_guards.md	Occupancy: each guard shown red	data-raw/logs/recovery_run/README.md::29 rows of peek#20
+Occupancy/Each guard shown red	#20 added 29 rows for the	cut	research/recovery_guards.md	Occupancy: each guard shown red	data-raw/logs/recovery_run/README.md::27 of peek#20's 29 rows
 Occupancy/Each guard shown red	#35 added 4 rows for the	condensed	research/recovery_guards.md	What no row reaches	
 Occupancy/Each guard shown red	#21 added six rows for a	cut	research/recovery_guards.md	Occupancy: each guard shown red	data-raw/logs/recovery_run/README.md::six rows of peek#21
 Occupancy/Each guard shown red	With `main` merged into #21's branch	condensed	research/recovery_guards.md	What no row reaches	

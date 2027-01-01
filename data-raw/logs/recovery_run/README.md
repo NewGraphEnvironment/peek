@@ -244,8 +244,8 @@ are described above and have no row here, so a count can step up by more than it
 | `20261116_02_recovery_mutate_occupancy` | `c87d6e4` | 83 | 98 of 105 | three rows of peek#22 |
 | `20261116_03_recovery_mutate_occupancy` | `401dad3` | 96 | 116 of 123 | thirteen rows of peek#19; 48 minutes |
 | `20261117_recovery_mutate_occupancy` | `75317ab` | 197 | 166 of 173 | 101 rows of peek#2, the detection-record table and the steps after the read; 74 minutes |
-| `20261117_02_recovery_mutate_occupancy` | `a89daa1` | 224 | 187 of 196 | 27 rows of peek#20, the state of a site; 89 minutes |
-| `20261118_recovery_mutate_occupancy` | `39f26ef` | 230 | 191 of 198 | four rows of peek#35, the machine a run records, and two of peek#20's added after the run above; 108 minutes on the Apple M4 Max |
+| `20261117_02_recovery_mutate_occupancy` | `a89daa1` | 224 | 187 of 196 | 27 of peek#20's 29 rows, the state of a site; 89 minutes |
+| `20261118_recovery_mutate_occupancy` | `39f26ef` | 230 | 191 of 198 | four rows of peek#35, the machine a run records, and the other two of peek#20's; 108 minutes on the Apple M4 Max |
 | `20261118_02_recovery_mutate_occupancy` | `b7b5038` | 232 | 193 of 200 | six rows of peek#21 on its branch; 3 hours 29 minutes on the Apple M1 Max beside other work |
 | `20261120_recovery_mutate_occupancy` | `7cf4d3e` | 236 | 195 of 202 | peek#35's and peek#21's rows together; 122 minutes on the Apple M4 Max |
 | `20261118_recovery_mutate_multiscale` | `801745d` | 323 | 263 of 272 | 97 rows of peek#11; 187 minutes. Its rows run by id first, at `e87e84e`, found one unnoticed (`ms-state-inputs-own`) and one test no row could turn red, which was replaced |
