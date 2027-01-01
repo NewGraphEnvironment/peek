@@ -32,7 +32,8 @@ of another model does not read the pattern's pins), and names one model. Most na
 those passes a path that is not there. The cases of a model beside the pattern name that model and pass its own
 research file, as it stands in the tree the case runs in: every such model has a run of its own file and of each
 of its two pins, and the first of them has the cases of what the check asks of any model beside the pattern;
-the model whose entry names a file of its own run (`csvs_own`) has the five cases of that setting. A setting is changed inside the entry
+the five cases of a file of a model's own run (`csvs_own`) are planted in overlap's entry, the first to name one, and not again in
+richness's, which names two. A setting is changed inside the entry
 of the model it is that model's, between the entry's two marker lines, and must be there once: a string that is
 in two models' entries cannot be changed in the wrong one. The copy is of the script as it stands; the body, the
 page reader and the package's code are the working tree's, except in the `code` cases, where they are HEAD's.
