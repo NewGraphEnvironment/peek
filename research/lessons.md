@@ -120,6 +120,10 @@ that built it (#55 under #71's, #59 under #131's, #153 under #155's).
   value. (#25, 2026-11-25)
 - **Measure the source before the gate's questions:** counts make vague ones numbered. (#25, 2026-11-25)
 - **Test a reader's `NA` rows in both histories:** one for a failed PCR turns negatives unknown in the default. (#27, 2026-12-31)
+- **Hold a rule that refuses files to a brute-force version on random files before its review:** the one
+  on species run in PCRs of their own was wrong in four review rounds, each by a file nobody had thought
+  of, and right once 1,000 random surveys agreed with a version written from the help page's words.
+  (#27, 2026-12-31)
 - **A count of a source's units is taken on the property, not a label that stands in for it:** passes
   are numbered across a visit's methods, so "a pass numbered 3" is not three passes of one method.
   (#26, 2026-11-25)
