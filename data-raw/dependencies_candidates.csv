@@ -9,6 +9,7 @@ rgbif,reading,issue,
 naturecounts,reading,issue,BirdsCanada/naturecounts
 bisonpictools,reading,issue,poissonconsulting/bisonpictools
 own:reading,reading,own,
+readxl,reading,issue,tidyverse/readxl
 unmarked,fitting,issue,
 ubms,fitting,issue,
 spOccupancy,fitting,issue,
