@@ -105,4 +105,6 @@ mandate; the merge stays with me.
 - Phase 2: the 21 numbered lessons written, 15 new bullets and 6 merged into standing lessons,
   33 ledger rows (25 `new`, 8 `merged`, none `held` or `not taken`); words 1,121 (reads) and
   1,463 (articles)
+- Phase 3: `lessons_check.py` reads OK at `cb34b47` and was shown red on 13 planted defects; the
+  research check reads the four files `OK` (2,662, 1,121, 2,137, 1,463 words)
 

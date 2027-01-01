@@ -108,7 +108,7 @@ session on 2027-01-01 (UTC); the plan review agreed that none is the owner's.
 
 ## Phase 3: prove it, then review
 
-- [ ] `planning/active/lessons_check.py`, adapted from the #132 archive's. It stops unless: every
+- [x] `planning/active/lessons_check.py`, adapted from the #132 archive's. It stops unless: every
       old bullet is word for word in one of the four files under its heading, or is the
       `old_lead` of a `merged` row; **every numbered lesson in `findings.md`, by (source,
       number), has at least one row** (the review's blocker); a `not taken` row has a reason and
@@ -118,10 +118,10 @@ session on 2027-01-01 (UTC); the plan review agreed that none is the owner's.
       of the eight headings appears once, in its expected file; each file is at 2,700 words or
       fewer. It lists, for a reader, each backticked name and number of a numbered lesson or a
       merged old bullet that the carrying lesson lacks
-- [ ] Show it red on each: a dropped bullet, an added bullet, a numbered lesson with no row, a
+- [x] Show it red on each: a dropped bullet, an added bullet, a numbered lesson with no row, a
       mistyped lead, a dropped tag, an `**Issues:**` mismatch, a missing and a doubled heading,
       a file over the count
-- [ ] Run the research check on the four files and read each line: `OK`, at 2,700 words or fewer
+- [x] Run the research check on the four files and read each line: `OK`, at 2,700 words or fewer
 - [ ] A fresh reader walks both ways: each new and merged lesson against #185's text and the
       standing lesson it came from, and **each numbered lesson of the issue into the files**,
       claim by claim, every `held` and `not taken` row included, for a lost condition, referent,
