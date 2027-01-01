@@ -53,7 +53,7 @@ test_that("the Get started survey holds the three states the article names, amon
   expect_false(failed %in% early)
   expect_false(anyNA(records$detected[records$site == failed & !grepl("-b$", records$visit)]))
   # surveyed, nothing detected
-  expect_gt(sum(blank & records$detected %in% 0L), 0)
+  expect_gt(sum(blank & records$detected %in% 0L & records$site %in% drawn), 0)
   # those four sites keep whole fortnights, and enough weeks to stay inside the design's rule
   history <- pk_history_build(records, taxon = "Odocoileus hemionus", visit = 7)
   made <- rowSums(!is.na(history))

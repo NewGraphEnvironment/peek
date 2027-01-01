@@ -105,3 +105,9 @@ mandate; the merge stays with me.
   was broken once by a scratch script that runs the article's code, plants a defect before each and
   reads which condition stops it; all 58 stopped. The sentence that the history is cell for cell the one
   drawn went: the script that builds the file holds it
+- Phase 3, the checks, at `7cb0bed` side by side from a frozen copy: the whole suite, 6,518 passes and 4
+  skips, none of a test this branch adds (7 min 50 s); `R CMD check`, no error, warning or note (8 min 30 s),
+  with the test of the page's visible code run and not skipped there; `pkgdown::check_pkgdown()` clean; the 3
+  mutation rows noticed and all 4 new tests red under one; the page's visible code, run by `Rscript` in an
+  empty folder against the scratch install, prints the page's estimates. Lint found 2 lines `main` does not
+  have, both fixed. On the site's page the printed table ran off its box, so it lost its `visit` column

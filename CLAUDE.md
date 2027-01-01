@@ -233,10 +233,9 @@ one pull request per model, so the pattern is read on one model before it is cop
   name, with no index page between; never add one. The pipeline article is `vignettes/peek.Rmd`,
   which pkgdown links as Get started. It is built on `inst/extdata/records_start.rds`, drawn by
   `data-raw/records_start.R` from occupancy's `long_weak` design: run that script again after a change
-  to the design, and read the page against the new survey. `tests/testthat/test-records_start.R` fails
-  where the survey and the design differ. A model
-  article carries a one-line `description:` in its front matter, and its title says what you get from
-  what you collected ("Occupancy from Repeat Visits").
+  to the design, and read the page against the new survey. A model article carries a one-line
+  `description:` in its front matter, and its title says what you get from what you collected
+  ("Occupancy from Repeat Visits").
   **Numbers in an article** (owner, 2026-11-19, peek#45): a share is a percent in prose, tables
   and figure axes, never a decimal or "6 in 10". A gap between a truth and an estimate is shown
   as the two numbers side by side ("the estimates average 51% where the truth is 50%"), never as
