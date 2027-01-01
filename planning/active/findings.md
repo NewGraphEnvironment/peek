@@ -678,3 +678,21 @@ An open point, not filed: #14's commit of the range rule as code and the commit 
 file of its run are eight minutes apart by their dates. "Before" in the row `range_rule`
 rests on the order of the commits and on #14's archived plan, which says no exploratory run
 used the run's seed, and not on time elapsed. The file's limits say so.
+
+## Phase 5 (2027-01-01 UTC): the places that name it
+
+- `research/README.md`: a row for the new file, and the pattern's count at 60. Each alignment
+  file's count in the index against its table (rows that open with a backticked name): 60, 36,
+  36, 33, 36.
+- `CLAUDE.md`, above the marker: the check's list of models gains richness, "the five built so
+  far".
+- The other copies of a count this branch changes, by a grep of `research/`, `CLAUDE.md` and
+  the check's files for the count in digits and words and for "four models": none left.
+  `research/references.md`'s count of rows `outside the books` is the pattern's six, unchanged.
+- `data-raw/logs/bayesian_alignment/README.md`: no log of this branch is named for one
+  question, so no edit.
+- `lintr` on `data-raw/bayesian_alignment_check.R`, `origin/main`'s copy against the branch's,
+  each linted alone with the repository's `.lintr`: 1 lint on each side, the same linter on the
+  same source line (a line over 120 characters), so the branch adds none. The runner is Python
+  and the other files changed are Markdown.
+- Word counts: under Phase 3, "The file as first whole".

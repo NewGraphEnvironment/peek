@@ -483,21 +483,21 @@ count is shown red, and what the false-alarm row can anchor.
 
 The review changed this part: the lessons go to #185 and not into the file.
 
-- [ ] `research/README.md`: a row for the new file, and each alignment file's count of choices
+- [x] `research/README.md`: a row for the new file, and each alignment file's count of choices
   taken from its table
-- [ ] `CLAUDE.md`, above the marker: the check "covers occupancy, multi-scale occupancy,
+- [x] `CLAUDE.md`, above the marker: the check "covers occupancy, multi-scale occupancy,
   removal and activity overlap" gains richness (#80), and the sentence on which models are
   read is brought to five
-- [ ] `research/references.md` and any other research file that counts the reads' verdicts or
+- [x] `research/references.md` and any other research file that counts the reads' verdicts or
   names which models are read: grep for each count this branch changes, in digits and in
   words, and restate every copy
 - [x] #185's body, by an edit: what this read learned that is in neither `research/lessons.md`
   nor the seven, under a heading of its own (decision 11). `research/lessons.md` is not edited
-- [ ] `data-raw/logs/bayesian_alignment/README.md`, if a log of this branch is named for one
+- [x] `data-raw/logs/bayesian_alignment/README.md`, if a log of this branch is named for one
   question
-- [ ] The research files' word count check on the new file and the pattern file; the counts
+- [x] The research files' word count check on the new file and the pattern file; the counts
   into `findings.md`
-- [ ] `lintr` on the check files this branch changes, compared with `origin/main`'s per file,
+- [x] `lintr` on the check files this branch changes, compared with `origin/main`'s per file,
   linter and line
 
 ## Phase 6: Review, logs, archive

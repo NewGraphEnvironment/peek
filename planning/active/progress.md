@@ -129,3 +129,5 @@ mandate; the merge stays with me.
   #185's body gained seven lessons of this read under a heading of its own (items 8 to 14);
   `research/lessons.md` is not edited. What the summary carried and no file held is in
   `findings.md` under "Carried from the session's summary"
+- Phase 5: the research index and `CLAUDE.md` name the fifth read; no other copy of a changed
+  count; no new lint
