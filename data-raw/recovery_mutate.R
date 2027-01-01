@@ -9563,24 +9563,6 @@ mutations <- list(
     tests = "pk_records_dwca"
   ),
   list(
-    id = "dwca-moment-given", what = "two times joined by the offsets that the caller's sets aside",
-    file = "R/records-dwca.R",
-    edits = list(c(
-      "  hours <- ifelse(given(text[label]), NA, d$offset) * 3600\n",
-      "  hours <- d$offset * 3600\n"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
-    id = "dwca-moment-named", what = "an offset given by name not read where events are named",
-    file = "R/pk_records_dwca.R",
-    edits = list(c(
-      "do.call(paste, c(unname(part), sep = \":\")) %in% names(utc_offset)",
-      "rep(FALSE, size)"
-    )),
-    tests = "pk_records_dwca"
-  ),
-  list(
     id = "dwca-near-read", what = "two names that may be one event read as two",
     file = "R/records-dwca.R",
     edits = list(c(
@@ -9667,6 +9649,51 @@ mutations <- list(
     edits = list(c(
       "sprintf(\"%.15g\", number + 0), v)",
       "sprintf(\"%.15g\", number + 0), NA)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-given", what = "two times joined by the offsets that the caller's sets aside",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  hours <- ifelse(is.na(said), d$offset, said) * 3600\n",
+      "  hours <- d$offset * 3600\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-unsaid", what = "an event whose offset is given joined with nothing by its instant",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  hours <- ifelse(is.na(said), d$offset, said) * 3600\n",
+      "  hours <- ifelse(is.na(said), d$offset, NA) * 3600\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-moved", what = "two zones of one instant put on the clock given for one of them",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "  if (length(moved)) {\n",
+      "  if (FALSE) {\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-moment-named", what = "an offset given by name not read where events are named",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "        unname(utc_offset[match(do.call(paste, c(unname(part), sep = \":\")), names(utc_offset))])\n",
+      "        rep(NA_real_, size)\n"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-site-joined", what = "two places whose terms join to one name read as one site",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "      dwca_abort(\"`site` gives two places one name",
+      "      if (FALSE) dwca_abort(\"`site` gives two places one name"
     )),
     tests = "pk_records_dwca"
   ),

@@ -332,8 +332,8 @@ dwca_floor <- function(v, unit) ifelse(unit %in% c(NA, 0), v, v %/% unit * unit)
 # of them written less finely or inside the other, might be one event split, so the read stops, unless
 # each has its own row in an event file (`free` is where a date has none). Two intervals could be one
 # where both their ends could. With each record's own date, two records' times may be close and two, so
-# only a record and a row are compared. `given(text)` is where the caller gives the offset of the event
-# those dates name: the digits are then the clock's, and the written offsets join nothing.
+# only a record and a row are compared. `given(text)` is the offset the caller gives the event those
+# dates name, `NA` where none: the digits are then that clock's, whatever offset they are written with.
 dwca_date_name <- function(text, group, free, event_id, dates, given) {
   d <- dwca_dates(text)
   n <- length(text)
@@ -343,11 +343,19 @@ dwca_date_name <- function(text, group, free, event_id, dates, given) {
   }
   none <- rep(0, n)
   label <- join(seq_len(n), none)
-  hours <- ifelse(given(text[label]), NA, d$offset) * 3600
+  said <- given(text[label])
+  hours <- ifelse(is.na(said), d$offset, said) * 3600
   repeat {
     was <- label
     label <- join(join(label, hours), none)
     if (identical(label, was)) break
+  }
+  # the event would be put on the caller's clock whole, with the digits that are not that clock's
+  moved <- which(d$start != d$start[label] & !(is.na(said) & is.na(said[label])))
+  if (length(moved)) {
+    dwca_abort("One event, ", event_id[moved[1]], ", is dated ", text[label][moved[1]], " and ", text[moved[1]],
+               ", one time by their offsets, and `utc_offset` gives the clock of one of them: leave it out for that ",
+               "event, or write its date one way.")
   }
   # stop where `x` and one of `y`, both in one group, are two dates whose spans meet and `also` holds
   apart <- function(x, y, from, to, also) {

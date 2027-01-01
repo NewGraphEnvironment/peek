@@ -415,9 +415,11 @@ dwca_lines <- function(a, event, site, dates, utc_offset) {
       rest <- part[setdiff(event, "eventDate")]
       group <- if (length(rest)) records_key(rest, names(rest)) else rep(1L, size)
       given <- function(text) {
-        if (is.null(utc_offset) || is.null(names(utc_offset))) return(rep(!is.null(utc_offset), size))
+        # what is no offset is for `dwca_offset_read()` to refuse
+        if (!is.numeric(utc_offset)) return(rep(NA_real_, size))
+        if (is.null(names(utc_offset))) return(rep(utc_offset[1], size))
         part$eventDate <- text
-        do.call(paste, c(unname(part), sep = ":")) %in% names(utc_offset)
+        unname(utc_offset[match(do.call(paste, c(unname(part), sep = ":")), names(utc_offset))])
       }
       part$eventDate <- dwca_date_name(part$eventDate, group, is.na(c(used, lone)), event_id, dates, given)
     }
@@ -470,6 +472,11 @@ dwca_lines <- function(a, event, site, dates, utc_offset) {
   if (!is.null(site)) {
     line$place <- do.call(paste, c(unname(place), sep = ":"))
     line$place[Reduce(`|`, lapply(place, is.na))] <- NA
+    two <- dwca_one(records_key(place, site), match(line$place, unique(line$place), incomparables = NA),
+                    length(unique(line$place)))$two
+    if (length(two)) {
+      dwca_abort("`site` gives two places one name, their terms joined: ", unique(line$place)[two[1]], ".")
+    }
   }
   list(line = line, parent = ev_id[only_parent],
        event_time = sum(!is.na(dwca_value(occ, "eventTime"))) + sum(!is.na(of_events("eventTime"))))

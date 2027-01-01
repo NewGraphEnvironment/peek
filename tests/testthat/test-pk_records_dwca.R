@@ -288,6 +288,24 @@ test_that("no way of writing a date splits a drop that no event row names", {
     expect_identical(a$start, a$end)
     expect_identical(sort(a$start), utc(c("2020-02-29 14:20:00", "2020-03-01 00:20:00")))
   }
+  # given for one of two names that are one time by their offsets, it would split or stretch the event
+  for (d in c("event", "record")) for (at in c("2020-03-01T00:20Z", "2020-03-01T00:20:30Z")) {
+    o <- dwca_set(o, 2, eventDate = at)
+    read <- function(...) read_instants(o, event = c("eventID", "eventDate"), dates = d, utc_offset = c(...))
+    if (d == "record" && at == "2020-03-01T00:20:30Z") next
+    for (off in list(c("1:2020-03-01T10:20+10" = 10), stats::setNames(0, paste0("1:", at)))) {
+      expect_error(read(off), "One event, 1, is dated|Two names may be one event, 1", info = paste(d, at))
+    }
+  }
+  o <- dwca_set(dwca_fish(), 1, coreid = "Q", eventID = "B", eventDate = "2020-03-01T02:00Z")
+  o <- dwca_set(o, 2:4, eventDate = c("2020-03-01T10:00+10", "2020-03-01T10:00+10", "2020-03-02T09:00+10"))
+  for (d in c("event", "record")) {
+    expect_error(
+      pk_records_dwca(dwca_write(o, dwca_events()), "s", event = c("eventID", "eventDate"), dates = d,
+                      utc_offset = c("B:2020-03-01T12:00+10:00" = 10)),
+      "One event, B, is dated", info = d
+    )
+  }
   # two rows of an event file are two events, however near
   e <- dwca_set(dwca_events(), 1:2, eventID = "1", eventDate = c("2020-03-01T10:20Z", "2020-03-01T10:20:30Z"))
   x <- pk_records_dwca(dwca_write(dwca_fish(), e), "s", event = c("eventID", "eventDate"))
@@ -487,6 +505,8 @@ test_that("a site is the coordinates in full, other terms where named, or the ev
 })
 
 test_that("two places or two clocks in one event stop", {
+  e <- dwca_set(dwca_events(), 1:3, locality = c("a:b", "a", "c"), locationID = c("c", "b:c", "d"))
+  expect_error(read_dwca(event = e, site = c("locality", "locationID")), "`site` gives two places one name.*: a:b:c")
   o <- dwca_set(dwca_instants(), 2, decimalLatitude = "-12.6")
   expect_error(read_instants(o), "1 event holds more than one place, for example 7_1 \\(130.9_-12.5 and 130.9_-12.6\\)")
   # a clock with no offset beside one with an offset is another clock
