@@ -231,9 +231,11 @@ one pull request per model, so the pattern is read on one model before it is cop
   **Where it appears on the site** (owner, 2026-11-20, peek#48): `_pkgdown.yml` has no
   `articles:` block, so pkgdown lists every article in the navbar's Articles dropdown, by file
   name, with no index page between; never add one. The pipeline article is `vignettes/peek.Rmd`,
-  which pkgdown links as Get started. A model article carries a one-line `description:` in its
-  front matter, and its title says what you get from what you collected ("Occupancy from Repeat
-  Visits").
+  which pkgdown links as Get started. It is built on `inst/extdata/records_start.rds`, drawn by
+  `data-raw/records_start.R` from occupancy's `long_weak` design: run that script again after a change
+  to the design, and read the page against the new survey. A model article carries a one-line
+  `description:` in its front matter, and its title says what you get from what you collected
+  ("Occupancy from Repeat Visits").
   **Numbers in an article** (owner, 2026-11-19, peek#45): a share is a percent in prose, tables
   and figure axes, never a decimal or "6 in 10". A gap between a truth and an estimate is shown
   as the two numbers side by side ("the estimates average 51% where the truth is 50%"), never as
@@ -277,11 +279,12 @@ peek#38. A model's own read is a file beside the pattern's
 (`research/bayesian_alignment_<model>.md`, owner, 2026-11-25, peek#69), and "The models" in the
 pattern file says which are read. The check (`data-raw/bayesian_alignment_check.R`, with the
 body it sources once a model, `data-raw/bayesian_alignment_check-model.R`) covers occupancy,
-multi-scale occupancy (peek#39) and removal (peek#52); a model's issue decides at its gate whether to add its own
+multi-scale occupancy (peek#39), removal (peek#52) and activity overlap (peek#56); a model's issue decides at its gate whether to add its own
 rows (owner, 2026-11-16), by an entry of the check's `reviews` and its name in `models`: a
 setting made in the model's own files is owned by a row of its file, one made in a file every
 model shares by the pattern's row, and a row that takes a pattern row's name is listed in the
-entry's `pattern`.
+entry's `pattern`. A run of the model's own that is logged in a file with no `model` column is
+named in the entry's `csvs_own`, and read whole into that model's pool of numbers (peek#56).
 **Run the check after any change to a file its rows cite** (`R/`, `data-raw/recovery_run.R`,
 the recovery tests): it is not a test and CI does not run it, so peek#35 merged with one cited
 line moved, and the next branch found the check failing on `main`.
