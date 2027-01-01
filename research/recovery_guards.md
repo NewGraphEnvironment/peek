@@ -53,13 +53,13 @@ and on a test file in which no test ran.
 - no .bib author is written with a suffix inside the family name
 
 They read the record, the `.bib` files, `DESCRIPTION` and the script that writes the `.bib`, no
-file under `R/`, and call no function of the package. A row restores a defect in the package's
-code, a file under `R/` in all but one (`rem-gof-table-check`, in `data-raw/recovery_run.R`), so
-none is written for them. Each was shown red by hand: the literature entries' test with the
-entries' rows taken out of a copy of the record (`planning/archive/`, issue 67), and the other
-two at `fb2d3ca` on 2026-12-01, by a library item key lower-cased in
-`research/references_sources.csv` and an author written `Rowcliffe Jr., Marcus` in
-`vignettes/overlap.bib`, each turning its test red and only that test.
+file under `R/`, and call no function of the package. A row edits a file under `R/` in all but
+two (`rem-gof-table-check`, in `data-raw/recovery_run.R`, and `start-load-hidden`, in
+`vignettes/peek.Rmd`), and none is written for these three tests. Each was shown red by hand:
+the literature entries' test with the entries' rows taken out of a copy of the record
+(`planning/archive/`, issue 67), and the other two at `fb2d3ca` on 2026-12-01, by a library item
+key lower-cased in `research/references_sources.csv` and an author written `Rowcliffe Jr.,
+Marcus` in `vignettes/overlap.bib`, each turning its test red and only that test.
 
 ## What no row reaches
 
