@@ -9272,6 +9272,24 @@ mutations <- list(
     tests = "pk_records_dwca"
   ),
   list(
+    id = "dwca-nameless-unlisted", what = "a record that names nothing left out and not listed",
+    file = "R/pk_records_dwca.R",
+    edits = list(c(
+      "dropped <- rbind(lost, nameless[names(lost)])",
+      "dropped <- lost"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
+    id = "dwca-check-verdict", what = "a count that is only a measurement given as something found",
+    file = "R/records-dwca.R",
+    edits = list(c(
+      "wi_f0(r$added), r$added,\n      \"info\")",
+      "wi_f0(r$added), r$added)"
+    )),
+    tests = "pk_records_dwca"
+  ),
+  list(
     id = "dwca-none-left", what = "an archive with no event to read returned as a table",
     file = "R/pk_records_dwca.R",
     edits = list(c(
