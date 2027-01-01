@@ -1,7 +1,7 @@
 # The list that ends the review of #80
 
 Every sentence, quotation, heading and table row the branch wrote or changed in the research files, the research
-index and `CLAUDE.md`: 191 units, taken from the branch's diff against its base `d7df1aa` with no filter
+index and `CLAUDE.md`: 191 units, taken from the branch's diff against its base `0821878` with no filter
 on words (`enumeration/sentences_list.py`), each with what it rests on and the round whose readers read it as it
 stands (`enumeration/enumeration_write.py`, which stops unless every unit has an entry and every entry is used).
 An entry is found by the words its unit opens with, so a unit changed after the last round keeps its entry and is
