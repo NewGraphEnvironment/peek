@@ -191,3 +191,14 @@ mandate; the merge stays with me.
      why `research/lessons.md` did not change; the review's spend: five readers, 38 findings),
      then the resume instruction's checks: `Closes #80` in the body, `mergeable_state`, CI.
      The merge stays with the owner.
+- Phase 6, round 4 fixed (2027-01-01 UTC): `117f273` (the nine findings), the list rebuilt at
+  `dae1a92` (191 units; three written in round 4's fixes and read by no one). Steps 1, 2 and 5
+  of the list above are done; #185's body has lessons 8 to 20 and #187's the help's sentences
+  and their copies. Left: steps 3 (the verdict block), 4 (the two logs), 6 (archive, scan, PR).
+  For the pull request's account, decided and not filed: the flags inside the standard range
+  are not held to the pattern's 0.05; a fit whose interval is the normal one no paper gives
+  gets no issue of its own; that any model's logged run reads iNEXT's version is said on the
+  pattern's `recovery_logged`; #14's closed body keeps #18's sentence that counting species
+  never seen is outside both books, with `research/references.md` and the pattern file saying
+  where the books have it; BDA3 pp. 227 to 228 is one more passage of the kind the file lists
+  and is not cited.
