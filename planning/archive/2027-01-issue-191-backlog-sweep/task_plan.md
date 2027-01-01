@@ -359,8 +359,8 @@ public repo: the file, the umbrellas' bodies and the body edits will be scanned 
 - [x] Step 8 on this branch, never the default branch
 - [x] `/code-check branch` after the last edit to `planning/backlog.md`: before each round, merge
   `origin/main` and run step 8's re-read with `MODE=round`, applying each new line before the round reads
-- [ ] Step 8's re-read with `MODE=push` before each push
-- [ ] `/planning-archive`, then `/gh-pr-push`, with the push re-read between them over the archived
+- [x] Step 8's re-read with `MODE=push` before each push
+- [x] `/planning-archive`, then `/gh-pr-push`, with the push re-read between them over the archived
   `findings.md`; the pull request's body carries `Closes #191` outside any code span, and no closing word
   before another issue
 
@@ -368,8 +368,8 @@ public repo: the file, the umbrellas' bodies and the body edits will be scanned 
 
 - [x] No code changes (`planning/` only): the pull request's check runs the suite
 - [x] `/code-check` clean (once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 The coverage check places all 30 frozen issues (#191 exempt); the reader of members lists the twelve in moves 30 to
 35; the tick check says every open move ticks cleanly on a copy; the lanes print four new ordered pairs, and a

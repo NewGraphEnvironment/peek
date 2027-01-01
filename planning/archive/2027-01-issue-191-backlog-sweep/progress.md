@@ -128,3 +128,4 @@ mandate; the merge stays with me.
   `task_plan.md`'s report words a batch otherwise, `planning/backlog.md` is what holds.
 - Another session's edit of #187 had dropped its pointer to move 31, and it was put back. All twelve are read again before the push.
 - Code-check round 4, one reader: the 15 units round 3's fixes changed, each with a verdict, and none false. The loop ends here.
+- The repo's own scan of public text, this branch beside `origin/main`: nothing new on the branch. Plan archived.
