@@ -80,31 +80,31 @@ session on 2027-01-01 (UTC); the plan review agreed that none is the owner's.
 
 ## Phase 2: add the numbered lessons
 
-- [ ] Write `planning/active/lessons-ledger.tsv`, one row for each thing a numbered lesson tells
+- [x] Write `planning/active/lessons-ledger.tsv`, one row for each thing a numbered lesson tells
       the reader (several hold two), with: `source` (#56, #80 or #27) and `number` (there are two
       17s, so the pair is the key), the claim in a few words, `status` (`new`, `merged`, `held`
       where a standing lesson already says all of it, or `not taken`), `why`, `lead` (the bold
       lead of the lesson that carries it), `old_lead` (the standing lesson's lead at the old SHA,
       for `merged` and `held`) and `tag` (review)
-- [ ] Reads file (`lessons_reads.md`): numbers 6, 8, 9, 10, 11, 12, 13, 14, 17 (#80's) and 20.
+- [x] Reads file (`lessons_reads.md`): numbers 6, 8, 9, 10, 11, 12, 13, 14, 17 (#80's) and 20.
       Likely merges: 8 into "'Written before its run' rests on the order of the commits"; 9 beside
       or into "'Neither book says X' is searched with a word family"; 12 beside or into "A
       model's read is its own file"; 13 into "A run's file with no `model` column", keeping both
       conditions (small, and holds a number no other pool has). The second half of 7 (run each
       sentence of an issue against its page) is `held` by "Run each sentence of an issue the read
       files before filing it", if that lesson says all of it
-- [ ] Articles file (`lessons_articles.md`): numbers 1, 2, 3, 4, 5, 7, 15, 16, 18, 19 and #27's.
+- [x] Articles file (`lessons_articles.md`): numbers 1, 2, 3, 4, 5, 7, 15, 16, 18, 19 and #27's.
       Likely merges: 2 into "Run a sentence over what it names"; 3 and 4 into one lesson beside
       "The list that ends a review loop takes its set by construction"; 15 beside "Run a sentence
       about the code on the code"; 16 `held` by or merged into "A claim found short twice is
       measured"
-- [ ] Write each as what to do, with its condition, referent and source, and its tag; the story
+- [x] Write each as what to do, with its condition, referent and source, and its tag; the story
       of how it was learned is cut (it stays in #185's body and the branches' archives). Tag
       dates: #56 2026-12-31, #27 2026-12-31, #80 2027-01-01. Check each against that branch's
       review files where the issue's wording is unclear; while #80's pull request is open they
       are read with `git show origin/80-read-richness-and-sample-coverage-agains:<path>` under
       `planning/archive/2027-01-issue-80-richness-against-the-two-books/`
-- [ ] Bring each file's `**Issues:**` list level with its tags
+- [x] Bring each file's `**Issues:**` list level with its tags
 
 ## Phase 3: prove it, then review
 

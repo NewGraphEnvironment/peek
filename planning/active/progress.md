@@ -102,4 +102,7 @@ mandate; the merge stays with me.
   answered in the issue body
 - Phase 1: the two topics moved to `lessons_reads.md` and `lessons_articles.md`; 135 old bullets
   word for word, 8 headings; words 2,662, 699, 2,137 and 1,035
+- Phase 2: the 21 numbered lessons written, 15 new bullets and 6 merged into standing lessons,
+  33 ledger rows (25 `new`, 8 `merged`, none `held` or `not taken`); words 1,121 (reads) and
+  1,463 (articles)
 
