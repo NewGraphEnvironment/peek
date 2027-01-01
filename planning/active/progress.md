@@ -116,4 +116,7 @@ mandate; the merge stays with me.
   has to point at the right kind of bullet. Rounds 2 and 3 were clean. Round 3 notes the script's
   limit: it proves placement and coverage, and takes the ledger's `lead` and `old_lead` at their
   word, so meaning rests on the fresh reader
+- Before the pull request: `main` unmoved since `cb34b47`; script and research check read OK. #65's
+  pull request is open and conflicting, so the shared task is written into #65's and #185's bodies.
+  #80's pull request has merged, so its archive is on `main` and the body need not say otherwise
 

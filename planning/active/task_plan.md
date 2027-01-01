@@ -126,15 +126,15 @@ session on 2027-01-01 (UTC); the plan review agreed that none is the owner's.
       standing lesson it came from, and **each numbered lesson of the issue into the files**,
       claim by claim, every `held` and `not taken` row included, for a lost condition, referent,
       order, baseline or source
-- [ ] Before the pull request, and again if `main` moves: fetch and merge, move the old SHA, put
+- [x] Before the pull request, and again if `main` moves: fetch and merge, move the old SHA, put
       any lesson that landed meanwhile in its topic's file, then re-run the script and the
       research check
-- [ ] If the pull request for #65 is still open when this one is opened: it edits three lessons
+- [x] If the pull request for #65 is still open when this one is opened: it edits three lessons
       that move to `lessons_articles.md` (one of them the merge target of number 2) and adds a
       #65 tag without listing #65 in `**Issues:**`. Write into both #65's and #185's bodies that
       whichever merges second carries those edits to the file that holds the lesson, adds #65 to
       that file's list, and keeps both sets of rows in `CLAUDE.md` and `research/README.md`
-- [ ] Say in the pull request body that the archive behind the `(#80, …)` tags arrives with
+- [x] Say in the pull request body that the archive behind the `(#80, …)` tags arrives with
       #80's pull request, where that is still open
 
 ## Validation
