@@ -34,7 +34,8 @@
 # units and short visits' (peek#79), then the cameras' clock's (peek#121), then those for what the
 # Wildlife Insights reader drops, for a clock that reset and for pictures filed under the wrong
 # deployment (peek#126, peek#153, peek#162), the calendar's (peek#130), the species by units
-# matrix's (peek#59), the pool's of several taxa (peek#161) and the PCR readers' (peek#27).
+# matrix's (peek#59), the pool's of several taxa (peek#161), the Get started survey's, which is
+# held to the design it was drawn from (peek#47), and the PCR readers' (peek#27).
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -9224,6 +9225,34 @@ mutations <- list(
       "\"Few sites visited again\", \"camera\", 16, visits = 10"
     )),
     tests = "recovery-bundle"
+  ),
+  # ---- the survey Get started is built on, held to the design it was drawn from (peek#47)
+  list(
+    id = "start-design-detection",
+    what = "the long_weak design's detection changed after the Get started survey was drawn from it",
+    file = "R/recovery-occupancy.R",
+    edits = list(c(
+      "\"A long survey with weak detection\", 60, 12, 0.5, 0.15)",
+      "\"A long survey with weak detection\", 60, 12, 0.5, 0.2)"
+    )),
+    tests = "records_start"
+  ),
+  list(
+    id = "start-design-weeks",
+    what = "the long_weak design made a week longer than the Get started survey",
+    file = "R/recovery-occupancy.R",
+    edits = list(c(
+      "\"A long survey with weak detection\", 60, 12, 0.5, 0.15)",
+      "\"A long survey with weak detection\", 60, 13, 0.5, 0.15)"
+    )),
+    tests = "records_start"
+  ),
+  list(
+    id = "start-load-hidden",
+    what = "the chunk of Get started that loads its records hidden, so a reader does not have them",
+    file = "vignettes/peek.Rmd",
+    edits = list(c("```{r load}", "```{r load, echo = FALSE}")),
+    tests = "records_start"
   ),
   # ---- the readers of PCR results (peek#27)
   list(
