@@ -515,7 +515,9 @@ A script kept outside the repository, run on the source tree at `7218b49` with i
   each with its message: a missing value, one unit, no detection, a value of 2, a data frame.
   Every species in every unit (5 species, 6 units): richness 5, standard error 0.107, interval
   5 to 5.223, coverage 1, `seen_twice` 0 and passing.
-- A fit with no interval: of 4,000 small random surveys (3 to 8 units, 2 to 6 species) 16 had
+- A fit with no interval: of 4,000 small random surveys (from `set.seed(2)`, each with a
+  number of units drawn from 3 to 8, a number of species drawn from 2 to 6, and for each species
+  the number of units that detected it drawn evenly from 1 to the units, with replacement) 16 had
   richness with `NA` standard error, lower and upper, each with no species in exactly one
   unit (for one, 3 units and incidences 3, 2, 2, 3, 2, 3: estimate 6).
 - `pk_sim_richness()`: defaults `n_visit = 1`, `psi = 1`; a species with `p = 0` is not in
@@ -664,8 +666,8 @@ Measured for this read and in no other committed file:
 - A richness fit leaves `.Random.seed` as it was (row `recovery_live`).
 - In each of the range run's 32 cells `cover + upper_below` is 1 and `no_interval` is 0: every
   miss of the reported interval is an upper end below the truth (rows `interval_level`,
-  `interval_missing`; the research file's section on the interval no longer says it, the row
-  `interval_level` does).
+  `interval_missing`). At round 1 of the review the research file said it nowhere, and this
+  note said the row `interval_level` did; the row says it from round 1's fixes.
 - The floor's margins at 600 units: 3.53 Monte Carlo errors on the mean and 9.96 on the
   interval; at 400 units `off + 2 * off_mcse` is 0.0524, 0.46 of an error past the bar's 0.05
   (row `range_rule`: "half an error short", "3.5 errors inside").
@@ -696,3 +698,52 @@ used the run's seed, and not on time elapsed. The file's limits say so.
   same source line (a line over 120 characters), so the branch adds none. The runner is Python
   and the other files changed are Markdown.
 - Word counts: under Phase 3, "The file as first whole".
+
+## Phase 6, round 1 of the review (2027-01-01 UTC)
+
+Two readers, each in a clone named `peek` at `16f6129`: `review-round1.md` (code, cells and
+commits; 10 findings) and `review-round1b.md` (every cited page read whole; 3 findings). Each
+was reproduced before its fix: the pages by reading BDA3 pp. 211, 349 and 350; the code by
+running the reader's command (an estimate of 5.237 from five species observed with one in
+exactly one unit and two in exactly two; iNEXT's lower end at the species observed at a level
+of 0.5); the cells in `research/recovery.csv`, `research/recovery_range.csv` and the units
+bundle; the order of changes in #14's archived plan and findings.
+
+What was wrong, by kind:
+
+- **A sentence wider than its source (7).** An iNEXT interval "wholly above the truth" for
+  every survey that found every species, true only where the estimate still adds one; "nothing
+  where none, or one alone, was detected in exactly one", which dropped the condition on those
+  detected in exactly two; "three changes" on a record that has more; "the first designs
+  missed a count's bar" where it was the bar set at the gate, a lower bound's, by its coverage;
+  iNEXT's lower end "at a level of 0.5 starts above" the species observed, true of two surveys
+  run and not in general; "two detections in a unit count as one" of a fit that refuses a 2;
+  and the book's exercise read as "answered" with a model, on "data of the kind this estimate
+  uses", and "ending" in a check: the exercise gives the model and asks the reader for the
+  interval, the check and then the sensitivity, and its data count animals caught.
+- **A number of another quantity (1).** A root mean square error offered for "the estimates
+  lie further apart"; the spread is the bundle's `sd` (6.0 and 11.3 against 4.7 and 6.7), now
+  given beside it.
+- **A number with its population left out (2).** The mean with many rare species is of the
+  60-unit design, which the two sentences now say; "16 of 4,000" is of one way of drawing small
+  surveys, now recorded above with its seed, and the row says the count moves with it.
+- **A verdict its page does not carry (1).** `unit_is_visit` was `aligned` on BDA3 p. 211, whose
+  principle is a parameter for each level of clustering; a site as the unit is still one
+  level. The row is `differs`, so the tally is aligned 15, differs 9.
+- **A note of this file that said a row says what it did not (1).** Corrected above, and the
+  row `interval_level` now carries the fact.
+
+Each fix was written from the code, the cell, the page or the archive. The copies of the
+exercise's account were found by a grep for "exercise" and "answer" over the research files:
+the brief, the section, the rows `unseen_counted` and `gof_none`, `research/references.md` and
+the research index. A closed list ("The other passages found are each") was opened, since the
+pages reader found one more passage of the same kind (BDA3 pp. 227-228, a count of weighings
+given a prior), which changes no verdict.
+
+Sentences reworded and guards patched at round 1, for the next round's reader: the brief's
+sentence on BDA3's exercise; the section on counting what was never seen (its account of the
+exercise, and "Other passages found"); the section on the interval ("where the estimate still
+adds one"); the section on the range (its first sentence and the record's changes); the
+section on the checks ("and 60 units"); rows `unseen_counted`, `gof_none`, `interval_level`,
+`interval_none_added`, `interval_missing`, `sample_checks`, `unit_is_visit`, `incidence_only`;
+`research/references.md`'s paragraph; the research index's row. No guard was patched.
