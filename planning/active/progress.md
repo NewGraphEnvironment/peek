@@ -141,3 +141,7 @@ mandate; the merge stays with me.
   all 48 `pcr-*` rows turned a test red. The loop ends here.
 - The whole suite on round 3's commit (7a5b4b8): 6,711 pass, 0 fail, 4 skipped (three need knowledge 0.22.0,
   one is unmarked's limit on `goccu()`). It is run again on the commit that carries round 5's fixes.
+- At 51edd94: the whole suite, 6,713 pass, 0 fail, the same 4 skipped; 139 of 139 mutation rows noticed
+  (`data-raw/logs/recovery_run/20270101_i27_recovery_mutate_pcr.txt`); the comparison with the two published
+  surveys, run again, "differences: none"; `pkgdown::check_pkgdown()`, no problems; the public scan of the
+  branch beside `main`, nothing new.

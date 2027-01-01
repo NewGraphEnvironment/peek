@@ -125,16 +125,16 @@ Answered by the owner at the plan gate (issue body, 2027-01-01):
 
 ## Phase 6: guards shown red, and the whole suite
 
-- [ ] `/code-check branch` and a merge of `main` before the long runs, since a fix after them repeats them
-- [ ] The whole suite with `TESTTHAT_CPUS=4`; then `data-raw/recovery_mutate.R` by the ids of the rows added or moved and of the seven on `wi_csv_read()` (`wi-csv-literal-na`, `-shape`, `-nul`, `-utf8`, `-fields`, `-dup-name`, `wi-fixes-csv`), its log committed. The table is not started beside the suite: both use every core they are given
-- [ ] `data-raw/bayesian_alignment_check.R` only if a file one of its rows cites changed (none is planned to)
+- [x] `/code-check branch` and a merge of `main` before the long runs, since a fix after them repeats them
+- [x] The whole suite with `TESTTHAT_CPUS=4`; then `data-raw/recovery_mutate.R` by the ids of the rows added or moved and of the seven on `wi_csv_read()` (`wi-csv-literal-na`, `-shape`, `-nul`, `-utf8`, `-fields`, `-dup-name`, `wi-fixes-csv`), its log committed. The table is not started beside the suite: both use every core they are given
+- [x] `data-raw/bayesian_alignment_check.R` only if a file one of its rows cites changed (none did, so it was not run)
 
 ## Validation
 
-- [ ] Tests pass
-- [ ] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
-- [ ] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] Tests pass
+- [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
+- [x] PWF checkboxes match landed work
+- [x] `/planning-archive` on completion
 
 How each change is proved: positions by the round trip through the labels; the readers by one survey
 in two shapes giving one table, and by the counts and cells of the two published surveys; each guard
