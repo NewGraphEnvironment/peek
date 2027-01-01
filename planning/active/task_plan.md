@@ -211,23 +211,23 @@ since a fix after them would change a file a log names; the check's log is commi
 planted defects run, so that run is of the tree as committed; and the merge and the pull request
 have checkboxes.
 
-- [ ] Commit everything above. Fetch origin and merge its default branch if it moved. After a
+- [x] Commit everything above. Fetch origin and merge its default branch if it moved. After a
   merge that touched the two files under `R/`, an alignment file, the check or
   `research/references.md`: carry rows by row id, renumber again from the check's output, print
   the references rows' lines again, and if move 28 merged, read its verdict on a rule fixed
   before its results beside this move's `standard_rule` rows (the check then runs four models).
 - [ ] `/code-check branch`, its fixes committed.
-- [ ] The whole suite from the source tree (`TESTTHAT_CPUS=4`), `test-references.R` and the
+- [x] The whole suite from the source tree (`TESTTHAT_CPUS=4`), `test-references.R` and the
   recovery bundle tests among it; the two files' lints compared with Part A's baseline;
   `pkgdown::check_pkgdown()`; `devtools::document()` leaves no change.
-- [ ] Run the alignment check for every model on the branch: PASS. Commit its log, this
+- [x] Run the alignment check for every model on the branch: PASS. Commit its log, this
   branch's log of the day.
-- [ ] Run the planted defects (`python3 data-raw/bayesian_alignment_mutate.py`) from the tree as
+- [x] Run the planted defects (`python3 data-raw/bayesian_alignment_mutate.py`) from the tree as
   committed, its output written outside the tree and then copied in as its log: its head says
   the working tree is as committed, and every defect fails as expected. Time it against
   `date -u`.
-- [ ] Commit that log, and hold each log's md5 lines to the files as committed.
-- [ ] Run `data-raw/references_check.R` only if a row of `research/references.csv` changed its
+- [x] Commit that log, and hold each log's md5 lines to the files as committed.
+- [x] Run `data-raw/references_check.R` only if a row of `research/references.csv` changed its
   page or quote. None is planned.
 - [ ] `python3 data-raw/public_scan.py --only tree` finds nothing; then `/planning-archive`.
 - [ ] Fetch origin once more. If its default branch moved onto a file a log names, merge and

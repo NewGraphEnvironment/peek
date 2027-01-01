@@ -106,4 +106,11 @@ mandate; the merge stays with me.
   line numbers corrected; `no_false_positive` now differs in both files and `bar_refuses` is
   aligned, each with its pages, and `standard_rule` cites p. 555 in both (#83); the check's pins
   raised to the counts it reads. All four models PASS one at a time.
-- Next: Part D (the branch review, the suite, then the check's log and the planted defects).
+- Part D, so far: the branch review ran four rounds, each with its fixes committed (`be51a28`,
+  `0ad4a4b`, `590a659`, `eeb9dc5`); origin's default branch, at 0.12.0 by then, was merged
+  (`48dd47b`); the suite, the lints, `check_pkgdown()` and `document()` were run on the merged
+  tree; the check's log (`29cf4aa`) and the planted defects' (`e346474`) are committed; the
+  public-text scan found nothing the default branch lacks. `findings.md`, "After the review",
+  has each result. One thing found that predates this branch was filed as #201.
+- Next: the review's last round, over round 4's fixes, the merge and the logs; its verdict; then
+  the archive and the pull request.

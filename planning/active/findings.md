@@ -336,3 +336,45 @@ below, taken once its last fix was committed.
 - **The pattern's heading "Is the optimiser believed?"** names Rethinking ch. 2 and BDA3 ch. 4
   and 13, and its part also cites Rethinking ch. 4 and BDA3 ch. 14, since #93. Not this branch's,
   and left; the pull request's body names it.
+
+## After the review (2027-01-01)
+
+Written before the review's last round, so that round reads it; each line names the commit it
+was measured at.
+
+- **The second merge.** Origin's default branch moved to 0.12.0 while the review ran, and was
+  merged at `48dd47b`. `NEWS.md` conflicted: the development section sits above `# peek 0.12.0`,
+  and below it the file is the default branch's, byte for byte. Under `research/` the merge
+  touched `boundary.md`, `dependencies.md`, `lessons.md`, `public.md` and `records.md`; it
+  touched neither file under `R/` that this branch edits, no alignment file, not the check, its
+  body, its page reader or its planted-defects runner, and not `test-references.R`. So no row
+  was renumbered again, and the references rows' lines, printed again at `48dd47b`, are as
+  recorded above (77 to 79; 146 to 149; 151 to 154).
+- **Move 28's verdict on a rule written before its results,** read beside this move's rows:
+  overlap's `smoothing_rule` and `interval_rule` are `aligned` on p. 555, the page and the
+  verdict the pattern's and multi-scale's `standard_rule` and the pattern's `bar_refuses` now
+  carry.
+- **The suite** at `48dd47b`, from the source tree with `TESTTHAT_CPUS=4` and `NOT_CRAN=true`:
+  0 failed, 0 warnings, 6,713 passed, 4 skipped. Three skips are the tests that need a newer
+  copy of the package that reads the electrofishing files than this machine has; the fourth is
+  a multi-scale test that skips on the installed `unmarked` by its own rule. The recovery bundle
+  tests are among those that passed, with no logged run made. (At `4f6ae4c`, before the review
+  and the second merge: 0 failed, 6,519 passed, the same 4 skipped.)
+- **Lints** of `R/pk_diag_gof.R` and `R/pk_fit_multiscale.R` at `48dd47b`: 0 and 0, as before
+  any edit. `pkgdown::check_pkgdown()`: no problems found. `devtools::document()`: no change.
+- **The check for every model** at `48dd47b`, the tree as committed: PASS, and its log is
+  `data-raw/logs/bayesian_alignment/20270101_i177_bayesian_alignment_check.txt` (committed as
+  `29cf4aa`). The md5 it gives each of the four alignment files is that file's at `29cf4aa`.
+- **The planted defects** at `29cf4aa`, the tree as committed (its log's head says so): 125
+  defects, 125 failed as expected; 68 of the 70 failures the check can report were seen red, and
+  the two that were not are the two the runner lists as unplantable. It took 4 minutes 18
+  seconds by the clock (05:11:52 to 05:16:10 UTC). Its output was written outside the tree and
+  copied in as `20270101_i177_bayesian_alignment_check_planted-defects.txt` (committed as
+  `e346474`); the md5 it gives the check, its body and the page reader is each file's at `e346474`.
+- **`data-raw/references_check.R`** was not run: no row of `research/references.csv` changed its
+  page or its quote (three rows changed a line number in their claim).
+- **The public-text scan** (`data-raw/public_scan.py --only tree`, the terms rebuilt outside the
+  repository) at `e346474` and at origin's default branch, side by side: the counts by kind are
+  the same, and no kind has a file on the branch that the default branch lacks.
+- **Words outside tables** at `e346474`: the pattern's 5,345 (4,865 at the merge-base, so up
+  480); multi-scale's 2,848; overlap's 2,998.
