@@ -1,0 +1,43 @@
+records_pcr_compare 2027-01-01T02:55:40Z 
+peek at 7070f67 ; readxl 1.5.0 
+
+goby  sha256 55173280a9edc37a86dd4ce44e12749e84c5d814411b78b63c308d99a008f6fe  Hierarchical Occupancy Model Input Data.xls
+pike  sha256 c99780eb80b7c42a8bd9f0e134a6632787c9887885d243e266b15ab607ce78c8  pcr_data.csv
+
+== goby
+read in 0.1 s
+  sites                                                              39
+  samples                                                            358
+  samples of 6 PCRs, and of 3                                        356   2
+  PCRs, a row each                                                   2142
+  positive PCRs                                                      740
+  samples with a positive                                            160
+  sites with a positive                                              20
+  history: sites, samples, PCRs                                      39 23  6
+  history put back by its labels, against the script's array, by cell identical
+  cells moved by closing a gap: 3 
+  multi-scale fit of each, largest difference in an estimate, its se or interval: 3.6e-10 ; in the log-likelihood: 1.1e-13 
+  the two fits, to 1e-8                                              identical
+ parameter estimate     se lower upper
+       psi    0.521 0.0811 0.365 0.673
+     theta    0.757 0.0297 0.694 0.810
+         p    0.773 0.0136 0.745 0.799
+
+== pike
+read in 0.1 s
+  PCRs                                                               2103
+  samples of a species                                               701
+  positive PCRs                                                      958
+  stations, dates, species                                           10 18  4
+  station-dates                                                      179
+  PCRs of a station-date, whatever the species                       537
+  rows for a species not assayed                                     45
+  each date is its visit's                                           identical
+  rows of the file, read without peek                                2103
+  Brown trout: 177 station-dates by 3 PCRs                           identical
+  European eel: 169 station-dates by 3 PCRs                          identical
+  Northern pike: 178 station-dates by 3 PCRs                         identical
+  Threespined Stickleback: 177 station-dates by 3 PCRs               identical
+  station-dates a species was not assayed at, by species              2 10  1  2
+
+== differences: none 

@@ -110,18 +110,18 @@ Answered by the owner at the plan gate (issue body, 2027-01-01):
 
 ## Phase 4: the published surveys, against the tables read now
 
-- [ ] `data-raw/records_pcr_compare.R`, shaped as `data-raw/records_fdis_compare.R` (paths from environment variables, sha256 of each input, stops on a difference with no cause), its README and its log. It reads both files in seconds
-- [ ] Goby: 39 sites, 358 samples (356 of 6 PCRs, 2 of 3), 2,142 PCRs, 740 positive, 160 samples with a positive; the history is 39 x 23 x 6 and, put back by its labels, cell for cell the array rebuilt here from the sheet by the first-user repo's own lines, since that script keeps its array in memory; `pk_fit_multiscale(nsim = 0)` of both agrees
-- [ ] Pike: 2,103 PCRs in 701 samples of a species, 958 positive, 10 stations, 18 dates; 537 units at 179 of the 180 station-dates, so 45 `NA` rows; each species' history by `visit = "replicate"`, its all-`NA` rows (species not assayed: 2, 10, 1 and 2 of 179) counted and set aside, agrees with that script's station-dates by 3 PCRs, matched by station and date
+- [x] `data-raw/records_pcr_compare.R`, shaped as `data-raw/records_fdis_compare.R` (paths from environment variables, sha256 of each input, stops on a difference with no cause), its README and its log. It reads both files in seconds
+- [x] Goby: 39 sites, 358 samples (356 of 6 PCRs, 2 of 3), 2,142 PCRs, 740 positive, 160 samples with a positive; the history is 39 x 23 x 6 and, put back by its labels, cell for cell the array rebuilt here from the sheet by the first-user repo's own lines, since that script keeps its array in memory; `pk_fit_multiscale(nsim = 0)` of both agrees
+- [x] Pike: 2,103 PCRs in 701 samples of a species, 958 positive, 10 stations, 18 dates; 537 units at 179 of the 180 station-dates, so 45 `NA` rows; each species' history by `visit = "replicate"`, its all-`NA` rows (species not assayed: 2, 10, 1 and 2 of 179) counted and set aside, agrees with that script's station-dates by 3 PCRs, matched by station and date
 
 ## Phase 5: what the documents say
 
-- [ ] `research/records.md`: the two eDNA sections from "on paper" to built, with the reader's names, the blank-cell rule and the comparison's counts; its header
-- [ ] `research/boundary.md`, `research/public.md` (the row on readers checked against real tables, and `readxl` in the row on public dependencies)
-- [ ] `vignettes/peek.Rmd`: the sources it reads, and that a station's dates are not repeat samples of one closed state; the line on `replicate = TRUE`
-- [ ] `CLAUDE.md` above the conventions marker: the readers, and what `replicate = TRUE` returns
-- [ ] `NEWS.md` for the readers; `research/lessons.md` under its topic, with no net length
-- [ ] `pkgdown::check_pkgdown()` and `python3 data-raw/public_scan.py --only tree`
+- [x] `research/records.md`: the two eDNA sections from "on paper" to built, with the reader's names, the blank-cell rule and the comparison's counts; its header
+- [x] `research/boundary.md`, `research/public.md` (the row on readers checked against real tables, and `readxl` in the row on public dependencies)
+- [x] `vignettes/peek.Rmd`: the sources it reads, and that a station's dates are not repeat samples of one closed state; the line on `replicate = TRUE`
+- [x] `CLAUDE.md` above the conventions marker: the readers, and what `replicate = TRUE` returns
+- [x] `NEWS.md` for the readers; `research/lessons.md` under its topic, with no net length
+- [x] `pkgdown::check_pkgdown()` and `python3 data-raw/public_scan.py --only tree`
 
 ## Phase 6: guards shown red, and the whole suite
 

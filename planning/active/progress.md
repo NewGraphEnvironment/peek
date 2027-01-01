@@ -111,3 +111,7 @@ mandate; the merge stays with me.
   of the dependency rule. Three choices the plan left open: a file with no rows, or with no PCR that
   has a result, is refused rather than read as an empty table; a row with nothing in it is left out of
   a CSV too, as a spreadsheet saves one as commas; an empty cell is missing whatever `na` says.
+- Phase 4: both published surveys read, every count and every cell as the scripts that fit them build
+  them (`data-raw/logs/records_pcr_compare/20270101_i27_*`).
+- Phase 1's own review: two rounds of findings in the help text, none in the code; round 3 is an
+  enumeration of the help page's claims.

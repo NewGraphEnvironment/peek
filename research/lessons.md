@@ -1,6 +1,6 @@
 # What each branch learned: code, tests, readers, references and git
 
-**Verified:** 2026-12-29 against the old text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #52, #55, #56, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161, #162 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files as what to do
+**Verified:** 2026-12-29 against the old text and the tree (nothing re-run) · **Issues:** #8, #11, #13, #14, #25, #26, #52, #55, #56, #59, #67, #68, #69, #70, #79, #92, #93, #103, #109, #127, #129, #130, #134, #140, #153, #161, #162, #27 · **Produced by:** #132: the lessons each branch wrote, consolidated into two files as what to do
 
 Read the topics a piece of work touches before its plan, a long run, or a review of a write-up.
 [`lessons_results.md`](lessons_results.md) holds logged runs, the mutation table and CI time, rules
@@ -111,12 +111,11 @@ that built it (#55 under #71's, #59 under #131's, #153 under #155's).
   no warning, and two pair across lines, so balanced quotes prove nothing). `wi_csv_read()`
   (`R/records-wi.R`) cuts records where quotes balance, holds each to the field grammar and the
   header's count, adds a missing final newline, stops on every warning and requires rows read to
-  equal records. The Wildlife Insights bundles quote only where needed and end without a newline.
-  (#25, 2026-11-25)
+  equal records. (#25, 2026-11-25)
 - **One pattern for "white space alone"** (`wi_space`), so a fix reaches every test of an empty
   value. (#25, 2026-11-25)
-- **Measure the source before the gate's questions:** counts from the real bundles make vague
-  questions numbered ones, and find questions the issue did not ask. (#25, 2026-11-25)
+- **Measure the source before the gate's questions:** counts make vague ones numbered. (#25, 2026-11-25)
+- **Test a reader's `NA` rows in both histories:** one for a failed PCR turns negatives unknown in the default. (#27, 2026-12-31)
 - **A count of a source's units is taken on the property, not a label that stands in for it:** passes
   are numbered across a visit's methods, so "a pass numbered 3" is not three passes of one method.
   (#26, 2026-11-25)
