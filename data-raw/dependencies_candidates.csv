@@ -10,6 +10,7 @@ naturecounts,reading,issue,BirdsCanada/naturecounts
 bisonpictools,reading,issue,poissonconsulting/bisonpictools
 xml2,reading,issue,
 own:reading,reading,own,
+readxl,reading,issue,tidyverse/readxl
 unmarked,fitting,issue,
 ubms,fitting,issue,
 spOccupancy,fitting,issue,

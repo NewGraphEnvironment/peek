@@ -34,8 +34,8 @@
 # units and short visits' (peek#79), then the cameras' clock's (peek#121), then those for what the
 # Wildlife Insights reader drops, for a clock that reset and for pictures filed under the wrong
 # deployment (peek#126, peek#153, peek#162), the calendar's (peek#130), the species by units
-# matrix's (peek#59), the pool's of several taxa (peek#161), the Darwin Core reader's (peek#28) and the
-# Get started survey's, which is held to the design it was drawn from (peek#47).
+# matrix's (peek#59), the pool's of several taxa (peek#161), the Darwin Core reader's (peek#28), the Get
+# started survey's, which is held to the design it was drawn from (peek#47), and the PCR readers' (peek#27).
 #
 # Exit status 1 if any mutation goes unnoticed.
 
@@ -2648,7 +2648,7 @@ mutations <- list(
     ),
     tests = "recovery-multiscale"
   ),
-  # ---- the history with replicates kept apart (peek#11)
+  # ---- the history with replicates kept apart (peek#11), by position (peek#27)
   list(
     id = "history-array-visit", what = "replicates kept apart whatever a visit is",
     file = "R/pk_history_build.R",
@@ -2672,23 +2672,78 @@ mutations <- list(
     tests = "pk_history_build"
   ),
   list(
-    id = "history-array-order", what = "the array's replicates ordered as text, so 10 comes before 2",
+    id = "history-array-order", what = "the array's visits and replicates ordered as text, so 10 comes before 2",
     file = "R/pk_history_build.R",
     edits = list(
       c(
-        "replicates <- history_order(u$replicate)",
-        "replicates <- history_sorted(u$replicate)"
+        "place[i] <- match(label[i], history_order(label[i], start[i]))",
+        "place[i] <- match(label[i], history_sorted(label[i]))"
       )
     ),
     tests = "pk_history_build"
   ),
   list(
-    id = "history-array-rows", what = "the array filled by visit within a site",
+    id = "history-array-sites", what = "the array's visits numbered over the survey, not within their site",
     file = "R/pk_history_build.R",
     edits = list(
       c(
-        "rows <- key(rep(sites, length(visits)), rep(visits, each = length(sites)))",
-        "rows <- key(rep(sites, each = length(visits)), rep(visits, length(sites)))"
+        "visit <- history_places(u$visit, site, u$start)",
+        "visit <- history_places(u$visit, rep(1L, nrow(u)), u$start)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-visits", what = "the array's replicates numbered within a site, not within their visit",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "replicate <- history_places(u$replicate, paste(site, visit))",
+        "replicate <- history_places(u$replicate, site)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-start", what = "the array's visits placed by label, whenever they were made",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "visit <- history_places(u$visit, site, u$start)",
+        "visit <- history_places(u$visit, site)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-visit-label", what = "the array's visits labelled by their place",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "visits[cell[, 1:2, drop = FALSE]] <- u$visit",
+        "visits[cell[, 1:2, drop = FALSE]] <- as.character(visit)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-replicate-label", what = "the array's replicates labelled by their place",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "replicates[cell] <- u$replicate",
+        "replicates[cell] <- as.character(replicate)"
+      )
+    ),
+    tests = "pk_history_build"
+  ),
+  list(
+    id = "history-array-unlabelled", what = "an array with no rows that lacks the two attributes of labels",
+    file = "R/pk_history_build.R",
+    edits = list(
+      c(
+        "visits = array(character(), none[1:2]), replicates = array(character(), none)",
+        "visits = NULL"
       )
     ),
     tests = "pk_history_build"
@@ -2698,7 +2753,7 @@ mutations <- list(
     file = "R/pk_history_build.R",
     edits = list(
       c(
-        "return(if (replicate) array(integer(), c(0L, 0L, 0L)) else matrix(integer(), 0L, 0L))",
+        "return(if (replicate) history_array_empty() else matrix(integer(), 0L, 0L))",
         "return(matrix(integer(), 0L, 0L))"
       )
     ),
@@ -5476,7 +5531,8 @@ mutations <- list(
     edits = list(c(
       paste0(
         "records_readers <- c(\n  \"R/pk_records_fdis.R\", \"R/pk_records_wi.R\", \"R/records-wi.R\", ",
-        "\"R/records-wi-checks.R\", \"R/pk_records_dwca.R\",\n  \"R/records-dwca.R\"\n)"
+        "\"R/records-wi-checks.R\", \"R/pk_records_pcr_long.R\",\n  \"R/pk_records_pcr_wide.R\", ",
+        "\"R/records-pcr.R\", \"R/pk_records_dwca.R\", \"R/records-dwca.R\"\n)"
       ),
       "records_readers <- character()"
     )),
@@ -5952,7 +6008,7 @@ mutations <- list(
     id = "wi-csv-dup-name", what = "a header that repeats a column let through",
     file = "R/records-wi.R",
     edits = list(c(
-      "  if (anyDuplicated(names(out))) bad(",
+      "  if (length(twice)) bad(",
       "  if (FALSE) bad("
     )),
     tests = "pk_records_wi"
@@ -10714,6 +10770,475 @@ mutations <- list(
     file = "vignettes/peek.Rmd",
     edits = list(c("```{r load}", "```{r load, echo = FALSE}")),
     tests = "records_start"
+  ),
+  # ---- the readers of PCR results (peek#27)
+  list(
+    id = "pcr-apart-not-run", what = "a species with no result in a sample taken for one run apart",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  d <- d[one %in% one[!is.na(d$detected)], ]\n",
+      ""
+    )),
+    tests = "pk_records_pcr_long"
+  ),
+  list(
+    id = "pcr-apart-run", what = "species that share their labels refused where each lost another PCR",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  pcr_apart(d)\n",
+      "  pcr_apart(d[ran, ])\n"
+    )),
+    tests = "pk_records_pcr_long"
+  ),
+  list(
+    id = "pcr-sheet-unsaid", what = "a message about one sheet said of the whole workbook",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "what <- if (is.null(sheet)) \"The file\" else paste0(\"The sheet \\\"\", sheet, \"\\\" of\")",
+      "what <- \"The file\""
+    )),
+    tests = "pk_records_pcr_long"
+  ),
+  list(
+    id = "pcr-column-empty", what = "an argument with no name in it left to an unclear error",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  if (length(unnamed)) pcr_abort(",
+      "  if (FALSE) pcr_abort("
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-row-place", what = "a message's row counted without the file's empty lines",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  row <- at[row]\n",
+      ""
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-long-result-many", what = "a second column of results dropped without a word",
+    file = "R/pk_records_pcr_long.R",
+    edits = list(c(
+      "  chk::chk_string(result, x_name = \"`result`\")\n",
+      ""
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-cell-decimal", what = "a workbook's decimals written with the session's mark",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      ", decimal.mark = \".\"))",
+      "))"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-header-blank", what = "a column with no name given one made of its cells",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  names(out) <- names(cells)\n",
+      ""
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-species-name", what = "the species given by name not written",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "out$taxon <- if (is.null(taxon)) species else",
+      "out$taxon <- if (is.null(taxon)) \"species\" else"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-unit-pasted", what = "PCRs keyed by pasted text, so a site in two spellings is two",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  unit <- records_unit_key(d)\n  first",
+      "  unit <- paste(d$site, d$visit, d$replicate)\n  unit <- match(unit, unique(unit))\n  first"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "wi-csv-empty-line", what = "an empty line of a CSV read as a record",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "empty <- by_hand & !nzchar(lines) & !open",
+      "empty <- rep(FALSE, length(lines))"
+    )),
+    tests = "pk_records_pcr_long"
+  ),
+  list(
+    id = "wi-csv-by-hand", what = "a bundle's file read as one kept by hand, its empty lines let through",
+    file = "R/records-wi.R",
+    edits = list(c("by_hand = FALSE", "by_hand = TRUE")),
+    tests = "pk_records_wi"
+  ),
+  list(
+    id = "wi-csv-unnamed", what = "columns with no name read as one column repeated",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "duplicated(names(out)) & !(by_hand & !nzchar(names(out)))",
+      "duplicated(names(out))"
+    )),
+    tests = "pk_records_pcr_long"
+  ),
+  list(
+    id = "pcr-blank-row", what = "a PCR with no result given an unknown row, so a sample of negatives reads unknown",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "pcr_records(d[ran, names(d) != \"row\"], taxa, date)",
+      "pcr_records(d[names(d) != \"row\"], taxa, date)"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-not-assayed", what = "a species not assayed in a PCR given no row, so it reads as not detected",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "gone <- setdiff(seq_len(length(first) * length(taxa)), held)",
+      "gone <- integer()"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-not-assayed-copied", what = "a species not assayed given another species' result",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "add[[col]] <- add[[col]][NA_integer_][rep(1L, nrow(add))]",
+      "add[[col]] <- add[[col]]"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-wells-apart", what = "species in wells of their own read",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  if (length(off)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-wells-apart-all", what = "species in wells of their own read where a third shares with both",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "    if (any(none)) taxa[",
+      "    if (all(none)) taxa["
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-wells-part-silent", what = "replicate labels shared in part read without a word",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  warning(\n    \"In \", pcr_count(length(found$part)",
+      "  list(\n    \"In \", pcr_count(length(found$part)"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-site-lost-silent", what = "a site left with no PCR dropped without a word",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  if (length(lost)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-none-run", what = "a file with no result read",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "if (!any(ran)) pcr_abort(",
+      "if (FALSE) pcr_abort("
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-no-rows", what = "a file with no rows left to an unclear error",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "if (!length(row)) pcr_abort(",
+      "if (FALSE) pcr_abort("
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-empty-row", what = "a row with nothing in it read as a PCR with no site",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "row <- which(rowSums(!is.na(x)) > 0)",
+      "row <- seq_len(nrow(x))"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-dead-species", what = "a species whose every PCR was not run left out of the table",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "taxa <- unique(c(d$taxon[ran], d$taxon))",
+      "taxa <- unique(d$taxon[ran])"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-result-any", what = "a result that is not 0 or 1 read as not run",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "bad <- !is.na(v) & !v %in% c(\"0\", \"1\")",
+      "bad <- rep(FALSE, length(v))"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-na-codes", what = "the codes for a missing value not read",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "coded <- function(v) replace(v, v %in% wi_strip(na), NA)",
+      "coded <- function(v) v"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-na-untrimmed", what = "a code for a missing value not trimmed as the cells are",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "v %in% wi_strip(na)",
+      "v %in% na"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-untrimmed", what = "a cell's surrounding spaces kept",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  x[] <- lapply(x, wi_trim)\n",
+      ""
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-id-missing", what = "a row with no site, visit, replicate or species let through",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "    if (any(none)) {\n",
+      "    if (FALSE) {\n"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-date-loose", what = "a date in another form read",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "(is.na(out) | !grepl(\"^[0-9]{4}-[0-9]{2}-[0-9]{2}$\", v))",
+      "is.na(out)"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-two-dates", what = "a PCR with two dates left to an unclear error",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  if (length(two)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-once", what = "a PCR or a sample the file repeats let through",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  if (any(again)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-species-both", what = "the species given twice, or not at all, let through",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "if (is.null(taxon) == is.null(species)) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-species-empty", what = "a species with no name accepted",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "if (!nzchar(species)) pcr_abort(",
+      "if (FALSE) pcr_abort("
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-result-as-id", what = "a column of results read as a site, a visit or a replicate too",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "for (col in intersect(result, unlist(one))) {",
+      "for (col in character()) {"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-column-absent", what = "a column the file lacks left to an unclear error",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  if (length(lacks)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-sheet-csv", what = "a sheet named for a CSV ignored",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  if (!is.null(sheet)) {\n    pcr_abort(",
+      "  if (FALSE) {\n    pcr_abort("
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-sheet-first", what = "a workbook of several sheets read by its first",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "    if (length(sheets) > 1L) {",
+      "    if (FALSE) {"
+    ), c(
+      "    sheet <- sheets\n",
+      "    sheet <- sheets[1]\n"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-sheet-absent", what = "a sheet the workbook lacks left to an unclear error",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  if (!sheet %in% sheets) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-sheet-repeats", what = "a sheet whose header names a column twice read by the first",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  if (length(twice)) {",
+      "  if (FALSE) {"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-cell-column-type", what = "a workbook's cells read as text, a date as its serial number",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "col_types = \"list\"",
+      "col_types = \"text\""
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-cell-number", what = "a number in a workbook written in short, so 100000 is 1e+05",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "format(v, digits = 15, scientific = FALSE, trim = TRUE, decimal.mark = \".\")",
+      "as.character(v)"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-cell-date", what = "a date cell written with its midnight",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "if (whole) \"%Y-%m-%d\" else \"%Y-%m-%d %H:%M:%S\"",
+      "\"%Y-%m-%d %H:%M:%S\""
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-readxl", what = "a workbook without readxl left to an unclear error",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "if (!pcr_readxl_installed()) {",
+      "if (FALSE) {"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-workbook-error", what = "a file that is no workbook left to readxl's own error",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "tryCatch(expr, error = function(e) {",
+      "tryCatch(expr, interrupt = function(e) {"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-extension-case", what = "a workbook with its extension in capitals read as a CSV",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "path, ignore.case = TRUE)",
+      "path)"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-row-order", what = "the rows for species not assayed left at the table's end",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "rbind(d, add)[order(c(held, gone)), , drop = FALSE]",
+      "rbind(d, add)"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-csv-whose", what = "a message about a PCR file that calls it a bundle's",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "wi_csv_read(path, whose = \"The file\", by_hand = TRUE)",
+      "wi_csv_read(path, by_hand = TRUE)"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-wide-flatten", what = "a sheet's results laid out by column, not by sample",
+    file = "R/pk_records_pcr_wide.R",
+    edits = list(c(
+      "as.vector(t(x$result))",
+      "as.vector(x$result)"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-wide-twice", what = "a column of results named twice read as two PCRs",
+    file = "R/pk_records_pcr_wide.R",
+    edits = list(c(
+      "if (anyDuplicated(result)) pcr_abort(",
+      "if (FALSE) pcr_abort("
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "pcr-wide-label", what = "a sheet's PCRs numbered after those not run are left out",
+    file = "R/pk_records_pcr_wide.R",
+    edits = list(c(
+      "rep(as.character(seq_len(n)), nrow(x$id))",
+      "unlist(lapply(seq_len(nrow(x$id)), function(i) as.character(order(order(is.na(x$result[i, ]))))))"
+    )),
+    tests = "pk_records_pcr"
+  ),
+  list(
+    id = "wi-csv-mark", what = "a byte-order mark left before a CSV's header",
+    file = "R/records-wi.R",
+    edits = list(c(
+      "marked <- identical(",
+      "marked <- FALSE && identical("
+    )),
+    tests = "pk_records_wi|pk_records_pcr_long"
   )
 )
 

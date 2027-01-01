@@ -1,6 +1,6 @@
-# A history with nothing but its cells: no `truth`, no names.
+# A history with nothing but its cells: no `truth`, no labels, no names.
 bare <- function(y) {
-  attr(y, "truth") <- NULL
+  for (a in c("truth", "visits", "replicates")) attr(y, a) <- NULL
   unname(y)
 }
 
@@ -263,22 +263,85 @@ test_that("with the replicates kept apart, a survey written out as records is bu
   expect_true(is.array(h))
   expect_identical(dim(h), c(20L, 12L, 4L))
   expect_type(h, "integer")
-  expect_identical(bare(h), bare(y))
-  # samples and replicates in the order of their numbers, not of their text
+  # the survey has gaps, which positions close, so it is the labels that put it back
+  back <- array_by_label(h, as.character(1:12), as.character(1:4))
+  expect_false(identical(bare(h), bare(y)))
+  expect_identical(back, bare(y))
+  # the dimensions are places: a site's first sample, a sample's first replicate
   expect_identical(dimnames(h), list(sprintf("site%03d", 1:20), as.character(1:12), as.character(1:4)))
+  expect_identical(dimnames(attr(h, "visits")), dimnames(h)[1:2])
+  expect_identical(dimnames(attr(h, "replicates")), dimnames(h))
+  # a label wherever there is a unit, and nowhere else: no gap within a site or a sample
+  expect_identical(is.na(attr(h, "replicates")), is.na(h))
+  expect_identical(unname(is.na(attr(h, "visits"))), unname(is.na(h[, , 1])))
+  closed <- function(v) !is.unsorted(is.na(v))
+  expect_true(all(apply(h, 1:2, closed)))
+  expect_true(all(apply(h[, , 1], 1, closed)))
   # read together, a sample's replicates are the sites x visits history
   flat <- pk_history_build(x, taxon = "goby")
-  together <- apply(h, c(1, 2), function(v) if (all(is.na(v))) NA_integer_ else max(v, na.rm = TRUE))
-  expect_identical(bare(flat), bare(together))
+  together <- apply(back, c(1, 2), function(v) if (all(is.na(v))) NA_integer_ else max(v, na.rm = TRUE))
+  expect_identical(bare(flat), together)
   # and each sample's row of them is the history by replicate
   by_replicate <- pk_history_build(x, taxon = "goby", visit = "replicate")
-  expect_identical(unname(by_replicate["site009 / 7", ]), unname(h["site009", "7", ]))
+  expect_identical(unname(by_replicate["site009 / 7", ]), back[9, 7, ])
   expect_identical(nrow(by_replicate), sum(!is.na(flat)))
+})
+
+test_that("with the replicates kept apart, ids unique to each sample and replicate give the survey's own size", {
+  set.seed(33)
+  y <- pk_sim_multiscale(30, 4, 3, psi = 0.6, theta = 0.6, p = 0.5)
+  x <- records_from_array(y)
+  x$visit <- paste0(x$site, "-s", x$visit)
+  x$replicate <- paste0(x$visit, "-r", x$replicate)
+  h <- pk_history_build(x, taxon = "goby", replicate = TRUE)
+  expect_identical(dim(h), c(30L, 4L, 3L))
+  expect_identical(bare(h), bare(y))
+  expect_identical(attr(h, "visits")["site007", ], stats::setNames(paste0("site007-s", 1:4), 1:4))
+  expect_identical(unname(attr(h, "replicates")["site007", "2", ]), paste0("site007-s2-r", 1:3))
+})
+
+test_that("with the replicates kept apart, samples and replicates are placed within their own site and sample", {
+  pcr <- function(site, visit, day, replicate, detected) {
+    rec(site = site, visit = visit, replicate = replicate, start = utc(paste(day, "00:00:00")),
+        end = utc(paste(day, "00:00:00")), effort = NA_real_, effort_unit = NA_character_, taxon = "goby",
+        detected = detected)
+  }
+  x <- rbind(
+    # one pair of labels taken in one order at one site and the other way at the next
+    pcr("a", "z", "2024-06-01", c("1", "2"), c(1L, 0L)), pcr("a", "m", "2024-06-10", c("1", "2"), c(0L, 0L)),
+    pcr("b", "m", "2024-05-01", c("1", "2"), c(0L, 1L)), pcr("b", "z", "2024-06-20", c("10", "2"), c(1L, 0L)),
+    # a sample of which only the last three replicates were run
+    pcr("c", "q", "2024-06-05", c("6", "4", "5"), c(1L, 0L, 0L))
+  )
+  h <- pk_history_build(x, taxon = "goby", replicate = TRUE)
+  expect_identical(dim(h), c(3L, 2L, 3L))
+  expect_identical(unname(attr(h, "visits")), rbind(c("z", "m"), c("m", "z"), c("q", NA)))
+  expect_identical(unname(h[, , 1]), rbind(c(1L, 0L), c(0L, 0L), c(0L, NA)))
+  # replicate 10 after 2
+  expect_identical(unname(attr(h, "replicates")["b", "2", ]), c("2", "10", NA))
+  expect_identical(unname(h["b", "2", ]), c(0L, 1L, NA))
+  # 4, 5 and 6 fill the first three places, and say so
+  expect_identical(unname(attr(h, "replicates")["c", "1", ]), c("4", "5", "6"))
+  expect_identical(unname(h["c", "1", ]), c(0L, 0L, 1L))
+  # whatever order the rows come in
+  expect_identical(pk_history_build(x[c(7, 3, 11, 1, 9, 5, 2, 10, 4, 8, 6), ], taxon = "goby", replicate = TRUE), h)
 })
 
 test_that("with the replicates kept apart, the array is the one the multi-scale fit takes", {
   set.seed(32)
   y <- pk_sim_multiscale(60, 4, 3, psi = 0.6, theta = 0.6, p = 0.5, missing = 0.1)
+  h <- pk_history_build(records_from_array(y), taxon = "goby", replicate = TRUE)
+  from_records <- pk_fit_multiscale(h, nsim = 0)
+  direct <- pk_fit_multiscale(y, nsim = 0)
+  # the gaps are closed, so the sums are added in another order: the last digits may move
+  expect_equal(from_records$estimates, direct$estimates, tolerance = 1e-8)
+  expect_equal(from_records$loglik, direct$loglik, tolerance = 1e-8)
+  # a sample in the fit's states is a place, and the history's labels name it
+  place <- from_records$states$sample[, c("site", "sample")]
+  expect_false(anyNA(attr(h, "visits")[as.matrix(place)]))
+
+  # with no gap to close the array is the one drawn
+  y <- pk_sim_multiscale(60, 4, 3, psi = 0.6, theta = 0.6, p = 0.5)
   h <- pk_history_build(records_from_array(y), taxon = "goby", replicate = TRUE)
   from_records <- pk_fit_multiscale(h, nsim = 0)
   direct <- pk_fit_multiscale(y, nsim = 0)
@@ -302,30 +365,37 @@ test_that("with the replicates kept apart, a cell is its own unit: detected, not
     pcr("b", c(1L, 1L), visit = "s2", taxon = "pike")
   )
   h <- pk_history_build(x, taxon = "goby", replicate = TRUE)
-  expect_identical(dimnames(h), list(c("a", "b", "c"), c("s1", "s2"), c("1", "2", "3")))
-  expect_identical(unname(h["a", "s1", ]), c(0L, 1L, NA))
-  expect_identical(unname(h["b", "s1", ]), c(0L, 0L, 0L))
+  expect_identical(dimnames(h), list(c("a", "b", "c"), c("1", "2"), c("1", "2", "3")))
+  expect_identical(unname(attr(h, "visits")), matrix(c("s1", "s2"), 3, 2, byrow = TRUE))
+  expect_identical(unname(h["a", "1", ]), c(0L, 1L, NA))
+  # a replicate that ran and cannot say has a label, and one not run has none
+  expect_identical(unname(attr(h, "replicates")["a", "1", ]), c("1", "2", "3"))
+  expect_identical(unname(attr(h, "replicates")["a", "2", ]), c("1", "2", NA))
+  expect_identical(unname(h["b", "1", ]), c(0L, 0L, 0L))
   # a sample with two replicates has no third
-  expect_identical(unname(h["a", "s2", ]), c(0L, 0L, NA))
+  expect_identical(unname(h["a", "2", ]), c(0L, 0L, NA))
   expect_identical(unname(h["c", , 1]), c(0L, NA))
-  expect_identical(unname(h["b", "s2", ]), c(0L, 0L, NA))
-  expect_identical(unname(pk_history_build(x, taxon = "pike", replicate = TRUE)["b", "s2", ]), c(1L, 1L, NA))
+  expect_identical(unname(h["b", "2", ]), c(0L, 0L, NA))
+  expect_identical(unname(pk_history_build(x, taxon = "pike", replicate = TRUE)["b", "2", ]), c(1L, 1L, NA))
   # replicates by their label: the tenth after the second
   many <- pcr("a", rep(c(0L, 1L), c(9, 1)))
-  expect_identical(dimnames(pk_history_build(many, taxon = "goby", replicate = TRUE))[[3]], as.character(1:10))
+  expect_identical(
+    unname(attr(pk_history_build(many, taxon = "goby", replicate = TRUE), "replicates")[1, 1, ]), as.character(1:10)
+  )
   expect_identical(unname(pk_history_build(many, taxon = "goby", replicate = TRUE)[1, 1, ]), rep(c(0L, 1L), c(9, 1)))
-  # samples named apart at each site: the columns are every sample's label, and a site has
-  # its own samples only
+  # samples named apart at each site: each site's own fill its first columns
   apart <- rbind(pcr("a", c(0L, 1L), visit = "a-1"), pcr("a", c(0L, 0L), visit = "a-2"), pcr("b", 1L, visit = "b-1"))
   h <- pk_history_build(apart, taxon = "goby", replicate = TRUE)
-  expect_identical(dimnames(h), list(c("a", "b"), c("a-1", "a-2", "b-1"), c("1", "2")))
-  expect_identical(unname(h["a", , 2]), c(1L, 0L, NA))
-  expect_identical(unname(h["b", , 1]), c(NA, NA, 1L))
-  expect_true(all(is.na(h["b", c("a-1", "a-2"), ])))
+  expect_identical(dimnames(h), list(c("a", "b"), c("1", "2"), c("1", "2")))
+  expect_identical(unname(attr(h, "visits")), rbind(c("a-1", "a-2"), c("b-1", NA)))
+  expect_identical(unname(h["a", , 2]), c(1L, 0L))
+  expect_identical(unname(h["b", , 1]), c(1L, NA))
   # a table with no rows gives an array with none
   none <- pk_history_build(x[0, ], taxon = "goby", replicate = TRUE)
   expect_identical(dim(none), c(0L, 0L, 0L))
   expect_type(none, "integer")
+  expect_identical(attr(none, "visits"), matrix(character(), 0, 0))
+  expect_identical(attr(none, "replicates"), array(character(), c(0, 0, 0)))
 })
 
 test_that("what a history cannot be built from is refused, saying why", {
@@ -535,9 +605,9 @@ test_that("text of unknown encoding, as read.csv() gives it, is sorted as given,
     }
     ete <- unmarked("\u00e9t\u00e9")
     by_visit <- pk_history_build(labelled(c(ete, "z", "b"), "1"), taxon = "deer", replicate = TRUE)
-    expect_identical(bytes_of(dimnames(by_visit)[[2]]), bytes_of(c("b", "z", ete)))
+    expect_identical(bytes_of(attr(by_visit, "visits")[1, ]), bytes_of(c(`1` = "b", `2` = "z", `3` = ete)))
     by_pass <- pk_history_build(labelled("v1", c(elan, "b")), taxon = "deer", replicate = TRUE)
-    expect_identical(bytes_of(dimnames(by_pass)[[3]]), bytes_of(c("b", elan)))
+    expect_identical(bytes_of(attr(by_pass, "replicates")[1, 1, ]), bytes_of(c(`1` = "b", `2` = elan)))
     # the history by replicate sorts its rows by site, then by visit
     y <- do.call(rbind, lapply(sites, function(s) {
       pass("1", site = s, time = utc("2024-06-03 00:00:00"), taxon = "deer", detected = 1L, count = 1)
@@ -561,14 +631,14 @@ test_that("a visit or replicate label in Latin-1 beyond ASCII builds, as the tex
   expect_identical(unname(h[1, ]), c(0L, 1L))
   a <- pk_history_build(by_visit, taxon = "deer", replicate = TRUE)
   expect_identical(dim(a), c(1L, 2L, 1L))
-  expect_identical(hex_of(enc2utf8(dimnames(a)[[2]])), hex_of(c("b", ete_utf8)))
+  expect_identical(hex_of(enc2utf8(attr(a, "visits")[1, ])), hex_of(c("b", ete_utf8)))
   expect_identical(unname(a[1, , 1]), c(0L, 1L))
 
   p <- pk_history_build(by_pass, taxon = "deer", visit = "replicate")
   expect_identical(hex_of(enc2utf8(colnames(p))), hex_of(c("b", ete_utf8)))
   expect_identical(unname(p[1, ]), c(0L, 1L))
   b <- pk_history_build(by_pass, taxon = "deer", replicate = TRUE)
-  expect_identical(hex_of(enc2utf8(dimnames(b)[[3]])), hex_of(c("b", ete_utf8)))
+  expect_identical(hex_of(enc2utf8(attr(b, "replicates")[1, 1, ])), hex_of(c("b", ete_utf8)))
   expect_identical(unname(b[1, 1, ]), c(0L, 1L))
 })
 

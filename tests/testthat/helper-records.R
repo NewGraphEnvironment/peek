@@ -86,6 +86,17 @@ records_from_array <- function(y, taxon = "goby") {
   x
 }
 
+# The array `pk_history_build(replicate = TRUE)` gives, laid out again by the labels its two
+# attributes hold: a column for each of `visits` and a slice for each of `replicates`, in the order
+# given, with no names. A cell whose label is `NA` is no unit, and is left `NA`.
+array_by_label <- function(h, visits, replicates) {
+  out <- array(NA_integer_, c(nrow(h), length(visits), length(replicates)))
+  at <- which(!is.na(attr(h, "replicates")), arr.ind = TRUE, useNames = FALSE)
+  visit <- attr(h, "visits")[at[, 1:2, drop = FALSE]]
+  out[cbind(at[, 1], match(visit, visits), match(attr(h, "replicates")[at], replicates))] <- h[at]
+  out
+}
+
 # A sites x passes removal survey written out as electrofishing records: the site, one visit
 # "v1", the pass as the replicate ("1", "2", ...: "10" sorts before "2" as text), and the catch
 # as the count. A catch above 0 is a row for `taxon` with `detected` 1 and the catch; a catch of
@@ -188,3 +199,32 @@ bad_offsets <- list(
   list(offset = c(-6, -5), says = "1 survey unit has more than one `utc_offset`"),
   list(offset = c(-6, NA), says = "1 survey unit has more than one `utc_offset`")
 )
+
+# A data frame of PCR results written to a CSV of its own, as text, a missing cell empty: what the
+# two PCR readers read. `bytes` writes those bytes in its place.
+pcr_csv <- function(x = NULL, bytes = NULL) {
+  f <- tempfile(fileext = ".csv")
+  if (is.null(bytes)) utils::write.csv(x, f, row.names = FALSE, na = "", quote = FALSE) else writeBin(bytes, f)
+  f
+}
+
+# Two ponds' samples, one row per PCR: two fish at Otter on two dates, and only one of them assayed
+# at Heron.
+pcr_long <- function() {
+  data.frame(
+    pond = c("Otter", "Otter", "Otter", "Otter", "Otter", "Otter", "Heron", "Heron"),
+    day = c("2026-06-01", "2026-06-01", "2026-06-01", "2026-06-01", "2026-06-15", "2026-06-15", "2026-06-01",
+            "2026-06-01"),
+    well = c("A", "B", "A", "B", "A", "B", "A", "B"),
+    fish = c("pike", "pike", "char", "char", "pike", "pike", "char", "char"),
+    pcr = c("0", "1", "0", "0", "0", "0", "1", "1"),
+    stringsAsFactors = FALSE
+  )
+}
+
+# The long reader on a file of `pcr_long()`'s columns.
+read_long <- function(x, ..., site = "pond", visit = "day", replicate = "well", result = "pcr", taxon = "fish") {
+  if (!is.character(x)) x <- pcr_csv(x)
+  pk_records_pcr_long(x, survey = "ponds", site = site, visit = visit, replicate = replicate, result = result,
+                      taxon = taxon, ...)
+}

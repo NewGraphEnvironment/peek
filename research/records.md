@@ -1,18 +1,21 @@
 # The detection-record table: its columns, and how each source fills them
 
-**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); dropped rows and reset clocks 2026-12-25 (#126, #153); several taxa as one species 2026-12-29 (#161); pictures filed twice 2026-12-29 (#162); Darwin Core archives 2027-01-01 (#28) · **Issues:** #2, #26, #25, #28, #55, #121, #126, #148, #153, #159, #161, #162 · **Produced
+**Verified:** 2026-11-16; electrofishing and Wildlife Insights 2026-11-25 (#26, #25); identifications by the model alone 2026-12-22 (#148); which species a fish code hides 2026-12-25 (#159); dropped rows and reset clocks 2026-12-25 (#126, #153); several taxa as one species 2026-12-29 (#161); pictures filed twice 2026-12-29 (#162); eDNA 2026-12-31 (#27); Darwin Core archives 2027-01-01 (#28) · **Issues:** #2, #26, #25, #27, #28, #55, #121, #126, #148, #153, #159, #161, #162 · **Produced
 by:** the reading scripts in the first-user repo at `9f3efd3` (`wi_bundle_read.R`, `wi_course_tables.R`,
 `fdis_passes.R`, `fdis_functions.R`, `goby_occupancy.R`, `pike_occupancy.R`,
 `andreafsky_to_wi.R`), read for the columns each one builds; for electrofishing, the reader
 `pk_records_fdis()` and `data-raw/records_fdis_compare.R` (log
 `data-raw/logs/records_fdis_compare/20261125_i26_*`); for Wildlife Insights, the reader
 `pk_records_wi()` and `data-raw/records_wi_compare.R` (logs
-`data-raw/logs/records_wi_compare/20261125_i25_*`); for Darwin Core archives, the reader
+`data-raw/logs/records_wi_compare/20261125_i25_*`); for eDNA, the readers `pk_records_pcr_wide()`
+and `pk_records_pcr_long()` and `data-raw/records_pcr_compare.R` (log
+`data-raw/logs/records_pcr_compare/20270101_i27_*`); for Darwin Core archives, the reader
 `pk_records_dwca()` and `data-raw/records_dwca_compare.R` (log
 `data-raw/logs/records_dwca_compare/20270101_i28_*`) · **Status:** columns settled at #2's plan
 gate (owner, 2026-11-16). Electrofishing is read by `pk_records_fdis()`, Wildlife Insights
-bundles by `pk_records_wi()` and Darwin Core archives by `pk_records_dwca()`; the other mappings are on paper until each reader's issue
-confirms or corrects them.
+bundles by `pk_records_wi()`, PCR results by the two `pk_records_pcr_*()` and Darwin Core archives by
+`pk_records_dwca()`; the hourly video counts are on paper until their reader's issue confirms or
+corrects them.
 
 ## What a row is
 
@@ -220,6 +223,34 @@ A removal fit reads these with `pk_history_build(x, taxon, visit = "replicate", 
 summed over its rows. A detection with no `count` is
 refused. `pk_fit_removal()` needs a catch for every pass, so an `NA` is settled before the fit.
 
+### eDNA: PCR results
+
+Read by `pk_records_pcr_wide()` from a file with a row for each water sample and a column for each
+PCR, and by `pk_records_pcr_long()` from one with a row for each PCR (#27). Both take a CSV or a
+workbook, name the file's columns by argument, and share every rule (`R/records-pcr.R`) but one, on
+species run apart (below). So one survey reads to one table in both shapes, where the long file
+numbers each sample's PCRs from 1 and lists the ones with no result. The two published surveys below
+are one of each.
+
+- **A PCR run for no species has no row,** listed with an empty result or not listed. As an `NA` row it
+  would turn a sample of two negatives and a failed PCR from a 0 into an `NA` in a history that reads
+  a sample's PCRs together.
+- **A species not run in a PCR that another was has an `NA` row there,** not assayed or its own PCR
+  failed, or the table would read a 0. So two species run in a sample that a long file labels 1 to 3
+  and 4 to 6 would leave every negative sample unknown: refused. Other species run in different PCRs of
+  a sample are read, with a warning that counts the samples, and so is every such sheet, whose columns
+  are the same for each species.
+- **A result is 0, 1 or a code the caller names as missing.** "Undetermined" is refused, since in
+  qPCR it can mean a negative.
+- **A PCR listed twice is refused,** and a rerun needs a label of its own. What a rerun was (a retest,
+  a rerun after cleaning), blanks and droplet counts are a laboratory export's, #104.
+- **Other columns are not carried.** The caller joins them by site and visit, or by PCR.
+
+Against the arrays the first-user repo's scripts build from the same files, both agree cell for cell
+(2026-12-31). Goby: 39 sites, 358 samples (356 of 6 PCRs, 2 of 3), 2,142 PCRs, 740 positive, and a
+multi-scale fit of the two arrays differs by less than 1e-8. Pike: 2,103 PCRs, 958 positive, at 179
+station-dates, with 45 `NA` rows where a species was not assayed.
+
 ### eDNA, three levels (tidewater goby)
 
 | column | from |
@@ -236,7 +267,7 @@ refused. `pk_fit_removal()` needs a catch for every pass, so an `NA` is settled 
 | column | from |
 |---|---|
 | `site` | the station |
-| `visit` | the date, which is the water sample |
+| `visit` | the date, which is the water sample; a treatment meant to remove the pike falls between dates, so a station's dates are not repeat samples of one closed state (owner, 2026-11-27) |
 | `replicate` | the PCR, A to C |
 | `start`, `end` | the date, both |
 | `taxon` | the species |
