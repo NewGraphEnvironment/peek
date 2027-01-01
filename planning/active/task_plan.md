@@ -241,11 +241,11 @@ is the answer the backlog suggested.
 
 ## Validation
 
-- [ ] `test-recovery-bundle.R` (the digests), `test-references.R` and `test-names.R` pass with
+- [x] `test-recovery-bundle.R` (the digests), `test-references.R` and `test-names.R` pass with
       `NOT_CRAN=true`, skips read; then the whole suite once with `TESTTHAT_CPUS=4`
-- [ ] `/code-check branch` clean. One reader takes the old text against the new, block by block, for
+- [x] `/code-check branch` clean. One reader takes the old text against the new, block by block, for
       a condition, a referent or an order lost: at #132 that is what a check of names and numbers
       passed and readers found
-- [ ] PWF checkboxes match landed work
+- [x] PWF checkboxes match landed work
 - [ ] `Bump: none` in the pull request's body
 - [ ] `/planning-archive` on completion

@@ -112,3 +112,5 @@ mandate; the merge stays with me.
 - Phase 3: each file cut to what holds, all ten under 3,000 words; ledger green
 - Phase 4: every citation points at the file that holds the passage; comment lines only under R/ and tests/; alignment check PASS
 - Phase 5: main had not moved; ledger, research check, tables, alignment check and public scan (nothing added against main) all pass
+- Validation: whole suite at 1e4230b, 730 tests, 0 failed, 4 skipped (knowledge older than 0.22.0 here, and unmarked 1.5.2 at 23 samples); bundle, references and names tests again after the review fixes, 41 passed
+- /code-check branch: rounds 1 to 4 (cf910b4, b1df915, b669a9c, c460376), ended by enumeration; verdict in review-verdict.md
