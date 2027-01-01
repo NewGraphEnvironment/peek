@@ -41,9 +41,10 @@ unpenalised fits reproduce
   to an sd of 0.5 (p. 415), so sd 2.5 on the form's columns is BDA3's scale on an input of sd 1,
   the same as sd 5 on BDA3's inputs: about half as strong. A rescaling or a shift of a covariate
   leaves the form, and so the penalised fit, where it was
-  (`tests/testthat/test-penalty-units.R`); on the columns as written it would not. Against the
-  run before it, on the columns as written, 34 of these three designs' 40 rows moved, ML rows
-  among them (now `recovery.csv`'s since #93); none of the other designs' 84 rows did.
+  (`tests/testthat/test-penalty-units.R`); on the columns as written it would not. Against
+  `20261116_04_recovery_run-penalised_occupancy.txt`, run on the columns as written, 34 of these
+  three designs' 40 rows moved, ML rows among them (now `recovery.csv`'s since #93); none of the
+  other designs' 84 rows did.
 - **Two designs were added for this.** Their surveys are `low_p`'s, with occupancy 0.2 and
   0.8, because `low_p`'s truth is one half, the probability every coefficient is pulled toward.
 - **Checked first.** At a penalty of zero, the stand-in gives the package's fit on every
