@@ -16,6 +16,8 @@ It stops (exit 1) unless:
     (source, number) is a numbered lesson;
   - every `not taken` row has a reason (each is listed);
   - every `lead` is found exactly once in the new files, and every `old_lead` once in the old;
+  - a `new` or `merged` row's lead is a bullet the old files did not hold, and a `held` row's is one
+    they did; a `new` row names no `old_lead`;
   - every new bullet that is not an old one is some row's lead;
   - each such lesson carries the tags of its rows and of the old lesson merged into it, and no
     other;
@@ -163,6 +165,7 @@ def main(sha, root="."):
         return n == 1
 
     want, merged_old, not_taken = {}, set(), []
+    old_texts = {b for _, b in old}
     for i, r in enumerate(rows, start=2):
         where = f"ledger line {i}"
         key = (r["source"], r["number"])
@@ -177,6 +180,11 @@ def main(sha, root="."):
                 bad.append(f"{where}: not taken, with no reason")
             continue
         ok = found(r["lead"], new_by_lead, where)
+        if ok and (new_by_lead[r["lead"]][0] in old_texts) != (r["status"] == "held"):
+            bad.append(f"{where}: {r['status']}, and its lead is "
+                       f"{'a standing' if r['status'] != 'held' else 'not a standing'} bullet: {r['lead']!r}")
+        if r["status"] == "new" and r["old_lead"]:
+            bad.append(f"{where}: new, and names an old_lead")
         tagset = want.setdefault(r["lead"], set())
         tagset.add(r["tag"])
         if r["status"] == "merged":
