@@ -131,3 +131,63 @@ mandate; the merge stays with me.
   `findings.md` under "Carried from the session's summary"
 - Phase 5: the research index and `CLAUDE.md` name the fifth read; no other copy of a changed
   count; no new lint
+- Phase 6, in flight (2027-01-01 UTC). Done: `origin/main` has not moved (`d7df1aa`); the
+  branch touches nothing under `R/`, `tests/`, `vignettes/`, `inst/`, `man/` (the plan's
+  `git diff --stat`, 0 lines); the public scan of the committed tree adds nothing to main's
+  rows; four review rounds by five readers, each in a clone named `peek`:
+  - round 1 (`review-round1.md`, 10 findings) and 1b (`review-round1b.md`, 3), fixed at `f6f42de`
+  - round 2 (`review-round2.md`, 4, two inside round 1's fixes), fixed at `c88eb14`
+  - round 3, the enumeration round (`review-round3.md`, 12, with the mechanism), fixed at
+    `4e16a37`; the list `review-enumeration.md` (191 units) at `2b52f48`
+  - round 4 (`review-round4.md`, 9 findings, none a bug), **not yet fixed**
+  What each round found and how it was fixed is in `findings.md`, "Phase 6, round N".
+  #187's body gained the help's two other sentences (round 3); #185's body has this read's
+  lessons 8 to 14.
+
+  **Left to do, in order:**
+  1. Fix round 4's nine findings, each reproduced first and written from the thing
+     (`review-round4.md` has the commands): (1) row `wrapped_package`, the section sentence and
+     two entries: the second form of coverage in the tests is iNEXT's arrangement, with no row
+     of `research/references.csv`, so "both forms of coverage from the papers" is one form, and
+     "their variance" must not reach coverage; (2) row `interval_none_added`: cut "and not
+     otherwise" (found short twice: cut, do not reword); (3) "between Chao's (1987) by the
+     units' factor and by its square" rests on a test comment: rest it on the test's assertion
+     line and say the paper's variance is not a row of the references file, or cut the
+     attribution; (4) #187's new section: the article has the unqualified form too
+     (`vignettes/richness.Rmd` near lines 295, 308, 698), and "the width grows" is not general:
+     edit the body; (5) copies of the two interval sentences and of the variance sentence in
+     files this branch does not change (`research/recovery.md`, `CLAUDE.md` lines 26 to 27,
+     `data-raw/richness_range.R`, the tests' header comment): record them in #187's body and
+     in `findings.md`, change none outside this branch's scope except `CLAUDE.md` if it is
+     this branch's own sentence; (6) the list's head says more than the script does: narrow
+     the head to what is held, take "computed here ... held to these words" off units whose
+     words nothing holds, and make the four entries carry what their units say; (7) `prov()`:
+     a page in `AGAIN` must be credited only at the round its read is recorded for, and the
+     clause must be the whole sentence up to the citation; (8) the summary's "19 phrases":
+     count the sorting's phrases apart, and hold the overlap entry's 11 names to be pattern
+     rows; (9) `findings.md` round 3: "(7)" over eight items.
+  2. Commit as `Code-check round 4 fixes (#80)`, set the list's next round commit, rewrite the
+     list (`BASE` defaults to the merge-base with `origin/main` here), commit, run the
+     round-file scan on each commit that carries a round file. Round 4's findings are inside
+     round 3's fixes, so the loop ends on the list and not on a clean round; units written in
+     round 4's fixes are marked as read by no one and rest on their entries (as #56's did).
+     Keep `research/bayesian_alignment_richness.md` at or under 3,000 prose words (it is at
+     3,000) and the check passing on all five models.
+  3. `/code-check` step 4b's verdict block: ENDED=enumeration, ROUNDS=4, INSIDE=yes, ESET="the
+     191 units the branch wrote in the research files, the research index and CLAUDE.md, each
+     with what it rests on". Never by hand.
+  4. Logs: the full check (`Rscript data-raw/bayesian_alignment_check.R`, five models) and the
+     planted defects (`python3 data-raw/bayesian_alignment_mutate.py`), each from the tree as
+     committed, under `data-raw/logs/bayesian_alignment/20270101_i80_*` (the runner's pins for
+     richness are `n_quotes` 5 and `n_pages` 77; expected 134 runs, 127 defects, 68 of 70).
+  5. Add to #185's body the lessons of the review (a fix is written from the thing and a clause
+     found short twice is cut; a row on what the help says is written from the help's lines;
+     the list credits a page from a recorded read, never from the unit's round; a count in
+     words needs a held phrase; the sorting is typed where a script can count it).
+  6. `/planning-archive` (README with Measurement and Evidence: a draft is in the session's
+     scratchpad and can be rebuilt from `findings.md`), the public scan again on the tree with
+     the archive (terms rebuilt outside the repository), then `/gh-pr-push` (`Fixes #80`,
+     `Bump: none`; say what the read filed: #187, #188, #189; which edits follow from the check;
+     why `research/lessons.md` did not change; the review's spend: five readers, 38 findings),
+     then the resume instruction's checks: `Closes #80` in the body, `mergeable_state`, CI.
+     The merge stays with the owner.
