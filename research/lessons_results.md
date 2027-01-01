@@ -213,4 +213,6 @@ none, the directory of the move that built it (#55 under #71's, #59 under #131's
   the fix, and say in the log's README which commit it ran at. (#92, 2026-11-27)
 - **Compressing notes loses conditions, referents and order that a check of names and numbers
   passes:** have a fresh reader walk every old and new sentence against each other; the author's own
-  read of the same pairs found one thing to fix where that reader then found eleven. (#132, 2026-12-29)
+  read of the same pairs found one thing to fix where that reader then found eleven. Splitting a
+  note does it again: in each of three rounds a move or a cut had taken a neighbour's date,
+  condition, baseline, referent or source. (#132, 2026-12-29; #65, 2026-12-31)
