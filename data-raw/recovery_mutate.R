@@ -9204,7 +9204,7 @@ mutations <- list(
     file = "R/pk_records_dwca.R",
     edits = list(c(
       "absent <- r[!seen & !duplicated(pair), , drop = FALSE]",
-      "absent <- r[r$absent & !duplicated(pair), , drop = FALSE]"
+      "absent <- r[r$absent, , drop = FALSE]"
     )),
     tests = "pk_records_dwca"
   ),

@@ -466,8 +466,8 @@ test_that("a table in several files is their rows in order", {
 
 test_that("line ends and a byte-order mark are no part of a value, and a NUL byte stops", {
   want <- bare(read_dwca())
-  rewrite <- function(f, meta = identity) {
-    dir <- dwca_write(dwca_fish(), dwca_events())
+  rewrite <- function(f, meta = identity, ...) {
+    dir <- dwca_write(dwca_fish(), dwca_events(), ...)
     for (n in c("event.txt", "occurrence.txt")) {
       path <- file.path(dir, n)
       writeBin(f(readBin(path, "raw", file.size(path))), path)
@@ -477,14 +477,18 @@ test_that("line ends and a byte-order mark are no part of a value, and a NUL byt
     pk_records_dwca(dir, "dwca")
   }
   text <- function(f) function(b) charToRaw(f(rawToChar(b)))
-  expect_identical(bare(rewrite(text(function(v) gsub("\n", "\r\n", v)))), want)
+  crlf <- text(function(v) gsub("\n", "\r\n", v))
+  expect_identical(bare(rewrite(crlf)), want)
+  expect_identical(bare(rewrite(crlf, sep = ",", quote = "\"")), want)
   cr <- function(m) gsub("linesTerminatedBy=\"\\\\n\"", "linesTerminatedBy=\"\\\\r\"", m)
   expect_identical(bare(rewrite(text(function(v) gsub("\n", "\r", v)), cr)), want)
   # with no header to hide it, the mark would be the first id's
   dir <- dwca_write(dwca_fish(), dwca_events(), header = 0)
   path <- file.path(dir, "event.txt")
   writeBin(c(as.raw(c(0xef, 0xbb, 0xbf)), readBin(path, "raw", file.size(path))), path)
-  expect_identical(bare(pk_records_dwca(dir, "dwca")), want)
+  x <- pk_records_dwca(dir, "dwca")
+  expect_identical(bare(x), want)
+  expect_identical(dwca_check(x, "rec_event_missing")$n, 0)
   expect_error(rewrite(function(b) c(b, as.raw(0L))), "NUL byte")
 })
 
@@ -591,7 +595,8 @@ test_that("the arguments are checked", {
   expect_error(read_dwca(site = "nowhere"), "no `nowhere`")
   expect_error(read_dwca(site = 3), "site")
   expect_error(read_dwca(utc_offset = 15), "-12 to 14")
-  expect_error(read_dwca(utc_offset = "8"), "utc_offset")
+  expect_error(read_dwca(utc_offset = "8"), "must be hours from UTC")
+  expect_error(read_dwca(utc_offset = NA_real_), "must be hours from UTC")
   expect_error(read_dwca(utc_offset = c(8, 9)), "no names")
   expect_error(read_dwca(utc_offset = c(A = 8, A = 9)), "twice")
   expect_error(read_dwca(utc_offset = c(Z = 8)), "`utc_offset` names an event the archive lacks: Z")
