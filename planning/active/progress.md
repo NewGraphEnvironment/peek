@@ -125,3 +125,7 @@ mandate; the merge stays with me.
   the five models, richness with 17 settings
 - Phase 4: the planted defects from the tree as committed at `0407938`: 134 runs, 127 defects
   each failing as expected, 68 of the check's 70 failures seen red, as written before the run
+- Phase 5, first box done early, at a capture pass after the session's context was summarised:
+  #185's body gained seven lessons of this read under a heading of its own (items 8 to 14);
+  `research/lessons.md` is not edited. What the summary carried and no file held is in
+  `findings.md` under "Carried from the session's summary"

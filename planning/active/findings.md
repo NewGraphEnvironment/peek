@@ -652,3 +652,29 @@ The run, from the tree as committed at `0407938` (started 2027-01-01T02:25:26Z, 
 runs, "127 defects, 127 failed as expected; ALL AS EXPECTED", and "failures the check can
 report: 70 (66 `bad()` calls and 4 reasons a quote fails); 68 seen red in a case". Each count
 is the one written above before the run.
+
+## Carried from the session's summary (2027-01-01 UTC)
+
+Measured for this read and in no other committed file:
+
+- Each of the camera spread's 30 shares is a whole number of units over 565 to 3 decimals, and
+  each of the second spread's 62 a whole number over 1,255 (run on `recovery_spread_richness`).
+  The research file's limit on this was cut for length; its row `spread_published` says the
+  shares are a published survey's, which rests on #14's archived plan.
+- A richness fit leaves `.Random.seed` as it was (row `recovery_live`).
+- In each of the range run's 32 cells `cover + upper_below` is 1 and `no_interval` is 0: every
+  miss of the reported interval is an upper end below the truth (rows `interval_level`,
+  `interval_missing`; the research file's section on the interval no longer says it, the row
+  `interval_level` does).
+- The floor's margins at 600 units: 3.53 Monte Carlo errors on the mean and 9.96 on the
+  interval; at 400 units `off + 2 * off_mcse` is 0.0524, 0.46 of an error past the bar's 0.05
+  (row `range_rule`: "half an error short", "3.5 errors inside").
+- The spread with many rare species at 600 units is 0.10417 of its truth above it, and inside
+  only at 2,000 (row `designs_on_chosen_cells`).
+- `tests/testthat/test-utils.R` holds `richness_inext` to DESCRIPTION's floor for iNEXT (row
+  `inext_version`).
+
+An open point, not filed: #14's commit of the range rule as code and the commit of the first
+file of its run are eight minutes apart by their dates. "Before" in the row `range_rule`
+rests on the order of the commits and on #14's archived plan, which says no exploratory run
+used the run's seed, and not on time elapsed. The file's limits say so.

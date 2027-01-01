@@ -491,7 +491,7 @@ The review changed this part: the lessons go to #185 and not into the file.
 - [ ] `research/references.md` and any other research file that counts the reads' verdicts or
   names which models are read: grep for each count this branch changes, in digits and in
   words, and restate every copy
-- [ ] #185's body, by an edit: what this read learned that is in neither `research/lessons.md`
+- [x] #185's body, by an edit: what this read learned that is in neither `research/lessons.md`
   nor the seven, under a heading of its own (decision 11). `research/lessons.md` is not edited
 - [ ] `data-raw/logs/bayesian_alignment/README.md`, if a log of this branch is named for one
   question
