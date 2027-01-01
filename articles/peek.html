@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>From Detection Records to a History • peek</title>
+<title>From Detection Records to What Was Missed • peek</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,10 +15,10 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="From Detection Records to a History">
-<meta name="description" content="From a table of detection records to the history a model takes.
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="From Detection Records to What Was Missed">
+<meta name="description" content="Turn a table of detection records into a history, and the history into what the survey missed.
 ">
-<meta property="og:description" content="From a table of detection records to the history a model takes.
+<meta property="og:description" content="Turn a table of detection records into a history, and the history into what the survey missed.
 ">
 <meta property="og:image" content="https://newgraphenvironment.github.io/peek/logo.png">
 </head>
@@ -71,7 +71,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>From Detection Records to a History</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>From Detection Records to What Was Missed</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/NewGraphEnvironment/peek/blob/main/vignettes/peek.Rmd" class="external-link"><code>vignettes/peek.Rmd</code></a></small>
@@ -80,64 +80,85 @@
 
     
     
+<p>Cameras at 60 sites photographed deer at 42% of them. Deer were at
+52%: at 6 more sites they were there, and no camera caught them in 12
+weeks. From the same pictures, peek puts deer at 52% of sites, with a
+95% interval from 35% to 68%.</p>
+<p>The survey is simulated, which is how the share deer were at is
+known. The fit landed close to it here. On another survey it can land
+farther off, and the interval is there to say so: one survey of this
+size puts deer at somewhere between about a third and two thirds of
+sites.</p>
+<div class="figure" style="text-align: center">
+<img src="peek_files/figure-html/answer-figure-1.png" class="r-plt" alt="Three rows on an axis from 0 to 100% of sites. Deer were photographed at 42%, fitted at 52% with an interval from 35% to 68%, and were at 52%." width="1050"><p class="caption">
+One survey, three shares of its sites: where cameras photographed deer
+(filled square), what peek estimates from those pictures (filled dot,
+with its 95% interval as a line), and where deer were (open circle, and
+the dashed line through all three rows).
+</p>
+</div>
 <p>A survey arrives as records: a camera was out from one date to
 another and took these pictures; a pass was fished and caught these
 fish. A model of what was missed needs something else: for each site, a
-row of visits, each marked detected, not detected or not made. peek gets
-from the first to the second in three steps, and each one is a choice
-you state: how close two pictures must be to count as one event, what a
-day or a week of effort is, and what one visit is.</p>
+row of visits, each marked detected, not detected or not made. That
+table is a <strong>detection history</strong>. peek gets from the first
+to the second in three steps, and each one is a choice you state: how
+close two pictures must be to count as one event, what a day or a week
+of effort is, and what one visit is.</p>
 <div class="section level2">
 <h2 id="what-goes-in">What goes in?<a class="anchor" aria-label="anchor" href="#what-goes-in"></a>
 </h2>
 <p>One table, the same for every kind of survey. Each row says what one
-stretch of looking found for one taxon. The survey used here is
-simulated: 60 sites with a camera at each for 8 weeks, where deer have a
-60% chance of holding a site and a week at a site that holds them a 30%
-chance of detecting them. Because it is simulated, the history it was
-drawn from is known, and the last step can be checked against it.</p>
+stretch of looking found for one taxon. The survey above comes with the
+package, so every line on this page can be run:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_records_check.html">pk_records_check</a></span><span class="op">(</span><span class="va">records</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">records</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"site"</span>, <span class="st">"visit"</span>, <span class="st">"start"</span>, <span class="st">"end"</span>, <span class="st">"time"</span>, <span class="st">"taxon"</span>, <span class="st">"detected"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     site    visit      start        end                time               taxon detected</span></span>
-<span><span class="co">#&gt; 1 site01 site01-a 2025-06-02 2025-07-28 2025-06-07 08:27:44 Odocoileus hemionus        1</span></span>
-<span><span class="co">#&gt; 2 site01 site01-a 2025-06-02 2025-07-28 2025-06-13 06:23:30 Odocoileus hemionus        1</span></span>
-<span><span class="co">#&gt; 3 site01 site01-a 2025-06-02 2025-07-28 2025-06-13 06:26:42 Odocoileus hemionus        1</span></span>
-<span><span class="co">#&gt; 4 site01 site01-a 2025-06-02 2025-07-28 2025-07-11 12:50:21 Odocoileus hemionus        1</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/NewGraphEnvironment/peek" class="external-link">peek</a></span><span class="op">)</span></span>
+<span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"records_start.rds"</span>, package <span class="op">=</span> <span class="st">"peek"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>It is 60 sites with a camera at each for up to 12 weeks, drawn so
+that a site has a 50% chance of having mule deer
+(<code>Odocoileus hemionus</code>), and a week at a site that has them a
+15% chance of detecting them.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/pk_records_check.html">pk_records_check</a></span><span class="op">(</span><span class="va">records</span><span class="op">)</span><span class="op">[</span><span class="fl">5</span><span class="op">:</span><span class="fl">8</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"site"</span>, <span class="st">"start"</span>, <span class="st">"end"</span>, <span class="st">"time"</span>, <span class="st">"taxon"</span>, <span class="st">"detected"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     site      start        end                time               taxon detected</span></span>
+<span><span class="co">#&gt; 5 site05 2025-06-02 2025-08-25                &lt;NA&gt;                &lt;NA&gt;        0</span></span>
+<span><span class="co">#&gt; 6 site06 2025-06-02 2025-08-25 2025-06-02 07:10:09 Odocoileus hemionus        1</span></span>
+<span><span class="co">#&gt; 7 site06 2025-06-02 2025-08-25 2025-06-02 07:16:34 Odocoileus hemionus        1</span></span>
+<span><span class="co">#&gt; 8 site06 2025-06-02 2025-08-25 2025-06-02 07:31:24 Odocoileus hemionus        1</span></span></code></pre></div>
 <p><code><a href="../reference/pk_records_check.html">pk_records_check()</a></code> returns the table or stops with every
 problem it found. Three things a table can say, and the rest of the
 pipeline keeps apart:</p>
 <ul>
 <li>
 <strong>Not surveyed.</strong> There is no row. Three cameras here
-came in after five weeks.</li>
+came in after 10 weeks.</li>
 <li>
 <strong>Surveyed, nothing detected.</strong> The row has no taxon:
-the camera was out and took no picture.</li>
+the camera was out and took no picture, as at site05 above.</li>
 <li>
 <strong>Surveyed, and cannot say.</strong> <code>detected</code> is
-<code>NA</code>. One camera here failed for its last three weeks.</li>
+<code>NA</code>. One camera here failed for its last 2 weeks.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="how-many-times-was-it-seen">How many times was it seen?<a class="anchor" aria-label="anchor" href="#how-many-times-was-it-seen"></a>
 </h2>
-<p>The cameras took 301 pictures of deer. A deer that stands in front of
+<p>The cameras took 164 pictures of deer. A deer that stands in front of
 a camera is photographed several times, so pictures are grouped into
 events: a picture joins the event of the one before it unless a set time
 has passed.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">events</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_events_group.html">pk_events_group</a></span><span class="op">(</span><span class="va">records</span>, window <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">events</span><span class="op">$</span><span class="va">event</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 104</span></span></code></pre></div>
-<p>With a 30 minute window the 301 pictures are 104 events. With a 5
-minute window they are 239: the window is a choice, and a count of
+<span><span class="co">#&gt; [1] 48</span></span></code></pre></div>
+<p>With a 30 minute window the 164 pictures are 48 events. With a 5
+minute window they are 131: the window is a choice, and a count of
 events means nothing without it.</p>
 </div>
 <div class="section level2">
 <h2 id="how-much-looking-was-done">How much looking was done?<a class="anchor" aria-label="anchor" href="#how-much-looking-was-done"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">effort</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_effort_tally.html">pk_effort_tally</a></span><span class="op">(</span><span class="va">records</span>, by <span class="op">=</span> <span class="st">"week"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">effort</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      survey   site     period units days</span></span>
@@ -145,71 +166,97 @@ events means nothing without it.</p>
 <span><span class="co">#&gt; 2 simulated site01 2025-06-09     1    7</span></span>
 <span><span class="co">#&gt; 3 simulated site01 2025-06-16     1    7</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">effort</span><span class="op">$</span><span class="va">days</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 3297</span></span></code></pre></div>
-<p>The survey holds 3,297 camera days. Days and weeks are counted in
-UTC, the time zone the table’s times are in, so a picture and the effort
-around it fall in the same week on any computer. In a table that carries
-its cameras’ offset from UTC, as <code><a href="../reference/pk_records_wi.html">pk_records_wi()</a></code> writes it,
-they are counted on the cameras’ clock.</p>
+<span><span class="co">#&gt; [1] 4998</span></span></code></pre></div>
+<p>The survey holds 4,998 camera days, the failed camera’s last weeks
+among them. Days and weeks are counted in UTC, the time zone the table’s
+times are in, so a picture and the effort around it fall in the same
+week on any computer. In a table that carries its cameras’ offset from
+UTC, as <code><a href="../reference/pk_records_wi.html">pk_records_wi()</a></code> writes it, they are counted on the
+cameras’ clock.</p>
 </div>
 <div class="section level2">
 <h2 id="what-is-a-visit">What is a visit?<a class="anchor" aria-label="anchor" href="#what-is-a-visit"></a>
 </h2>
 <p>A model needs each site looked at more than once. For cameras a visit
 is a stretch of days, and its length is yours to choose. Here it is a
-week:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+week, and these are three sites’ last five:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">history</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_history_build.html">pk_history_build</a></span><span class="op">(</span><span class="va">records</span>, taxon <span class="op">=</span> <span class="st">"Odocoileus hemionus"</span>, visit <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span>
-<span><span class="va">history</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">short</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">failed</span><span class="op">)</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt;        2025-06-02 2025-06-09 2025-06-16 2025-06-23 2025-06-30 2025-07-07 2025-07-14</span></span>
-<span><span class="co">#&gt; site01          1          1          0          0          0          1          1</span></span>
-<span><span class="co">#&gt; site07          1          0          0          0          0         NA         NA</span></span>
-<span><span class="co">#&gt; site12          0          0          0          0          0         NA         NA</span></span>
-<span><span class="co">#&gt;        2025-07-21</span></span>
-<span><span class="co">#&gt; site01          0</span></span>
-<span><span class="co">#&gt; site07         NA</span></span>
-<span><span class="co">#&gt; site12         NA</span></span></code></pre></div>
-<p>Site 7’s camera came in after five weeks and site 12’s failed after
-five, so both end in <code>NA</code>: for different reasons, and with
-the same meaning for a fit. The history built from the records is, cell
-for cell, the one the survey was drawn from.</p>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">history</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 60 12</span></span>
+<span><span class="va">history</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"site07"</span>, <span class="st">"site09"</span>, <span class="st">"site12"</span><span class="op">)</span>, <span class="fl">8</span><span class="op">:</span><span class="fl">12</span><span class="op">]</span></span>
+<span><span class="co">#&gt;        2025-07-21 2025-07-28 2025-08-04 2025-08-11 2025-08-18</span></span>
+<span><span class="co">#&gt; site07          0          0          0         NA         NA</span></span>
+<span><span class="co">#&gt; site09          0          1          1          0          0</span></span>
+<span><span class="co">#&gt; site12          0          0          0         NA         NA</span></span></code></pre></div>
+<p>site07’s camera came in after 10 weeks and site12’s failed after 10,
+so both end in <code>NA</code>: for different reasons, and with the same
+meaning for a fit.</p>
 <div class="figure" style="text-align: center">
-<img src="peek_files/figure-html/picture-1.png" class="r-plt" alt="Twenty rows, one per site, each a horizontal bar spanning eight weeks with points where deer were photographed." width="1050"><p class="caption">
-The first 20 sites. A grey bar is a camera that was out, a pale bar one
-that failed, a point a picture of deer, and a dashed line the start of a
-week. A week with a point in it is a 1 in that site’s history, a week
-with only a grey bar a 0, and a week with a pale bar or none an NA.
+<img src="peek_files/figure-html/picture-1.png" class="r-plt" alt="Two panels side by side with the same 20 sites as rows and 12 weeks across. The left shows each camera's time out as a bar with points for pictures of deer; the right shows a grid of ones, zeros and NAs, with a one in each week that has a point." width="1050"><p class="caption">
+The first 20 sites, as records and as the detection history they become.
+On the left a grey bar is a camera that was out, an orange bar one that
+failed, and a point a picture of deer, or several taken minutes apart.
+On the right each cell is one week at one site: 1 where there is a
+picture (dark), 0 where the camera was out and took none (grey), and NA
+where no camera was out or it failed (blank). Dashed lines on the left
+mark where weeks begin.
 </p>
 </div>
-<p>The history goes straight into a fit, which writes a share as a
+<p>Deer were at site04, site05, site18 and site20, and no picture shows
+it. There is no 1 in their rows, nor in those of sites with no deer,
+such as site01: nothing in a site’s own row tells the two apart.</p>
+</div>
+<div class="section level2">
+<h2 id="what-was-missed">What was missed?<a class="anchor" aria-label="anchor" href="#what-was-missed"></a>
+</h2>
+<p>A fit cannot say which of those sites had deer, but it can say how
+many. At the sites that did show deer, most weeks did not, so a week
+often misses them, and how often says how many sites with deer would
+show none in the whole survey. The fit needs the unmarked package, which
+<code>pak::pak("unmarked")</code> installs, and it writes a share as a
 decimal, 60% as 0.6:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_fit_occupancy.html">pk_fit_occupancy</a></span><span class="op">(</span><span class="va">history</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># the share of sites where deer were photographed</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">history</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.417</span></span>
+<span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_fit_occupancy.html">pk_fit_occupancy</a></span><span class="op">(</span><span class="va">history</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">estimates</span></span>
-<span><span class="co">#&gt;   parameter estimate     se lower upper</span></span>
-<span><span class="co">#&gt; 1       psi    0.725 0.0651 0.581 0.833</span></span>
-<span><span class="co">#&gt; 2         p    0.308 0.0282 0.255 0.365</span></span></code></pre></div>
-<p>Deer were photographed at 68% of sites. The fit puts them at 72%, and
-in this simulated survey they held 78%. What the fit does, how close it
-comes and where it fails is in <a href="occupancy.html">Occupancy from
-Repeat Visits</a>.</p>
+<span><span class="co">#&gt;   parameter estimate     se  lower upper</span></span>
+<span><span class="co">#&gt; 1       psi    0.516 0.0875 0.3488 0.679</span></span>
+<span><span class="co">#&gt; 2         p    0.130 0.0230 0.0916 0.182</span></span>
+<span></span>
+<span><span class="co"># the share deer were at, which only a simulated survey can tell you</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">records</span>, <span class="st">"truth"</span><span class="op">)</span><span class="op">$</span><span class="va">z</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.517</span></span></code></pre></div>
+<p><code>psi</code> is the share of sites deer were at, called
+<strong>occupancy</strong>, and <code>p</code> is the chance that one
+visit detects them at a site they were at, called
+<strong>detection</strong>. Cameras photographed deer at 42% of sites,
+the fit puts them at 52%, and they were at 52%. The fit puts the chance
+that a week detects them at 13%, and the survey was drawn with 15%. What
+the fit does, how close it comes over thousands of surveys and where it
+fails is in <a href="occupancy.html">Occupancy from Repeat
+Visits</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="what-does-the-choice-of-visit-change">What does the choice of visit change?<a class="anchor" aria-label="anchor" href="#what-does-the-choice-of-visit-change"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fortnight</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pk_history_build.html">pk_history_build</a></span><span class="op">(</span><span class="va">records</span>, taxon <span class="op">=</span> <span class="st">"Odocoileus hemionus"</span>, visit <span class="op">=</span> <span class="fl">14</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fortnight</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 60  4</span></span>
+<span><span class="co">#&gt; [1] 60  6</span></span>
 <span><span class="fu"><a href="../reference/pk_fit_occupancy.html">pk_fit_occupancy</a></span><span class="op">(</span><span class="va">fortnight</span>, nsim <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">$</span><span class="va">estimates</span></span>
 <span><span class="co">#&gt;   parameter estimate     se lower upper</span></span>
-<span><span class="co">#&gt; 1       psi    0.726 0.0654 0.582 0.835</span></span>
-<span><span class="co">#&gt; 2         p    0.522 0.0441 0.436 0.607</span></span></code></pre></div>
-<p>The same records cut into fortnights give four visits where there
-were eight, and a detection probability of 52% where it was 31%: a
-fortnight is more likely to detect deer than a week. Detection
-probability is always per visit, so it is reported with the visit’s
-length.</p>
+<span><span class="co">#&gt; 1       psi    0.535 0.0952 0.352 0.709</span></span>
+<span><span class="co">#&gt; 2         p    0.225 0.0421 0.153 0.318</span></span></code></pre></div>
+<p>The same records cut into fortnights give 6 visits where there were
+12, and a detection probability of 23% where it was 13%: a fortnight is
+more likely to detect deer than a week. Detection probability is always
+per visit, so it is reported with the visit’s length. Occupancy is a
+share of sites, whatever the visit, and moves little: 54% where it was
+52%.</p>
 <p>Other surveys come with their visits made. An electrofishing visit’s
 passes, or the PCR replicates run on one water sample, are the repeats:
 <code>visit = "replicate"</code> puts them in the columns, with one row
@@ -237,16 +284,21 @@ mixed to tell), the table needs a row for that species with
 <code>detected</code> <code>NA</code>, and whoever builds the table has
 to write it.</li>
 <li>
-<strong>A visit of days counts any part of a period.</strong> A
-camera set two days before a period ends has a first visit of two days,
-and it is a visit like the others. The days
-<code>pk_effort_tally(by = "day")</code> gives, added up over a period,
-show how much looking it holds.</li>
+<strong>It does not leave out a short visit unless told to.</strong>
+A camera set two days before a period ends has a first visit of two
+days, and it is a visit like the others. <code>min_share</code> in
+<code><a href="../reference/pk_history_build.html">pk_history_build()</a></code> leaves out a visit shorter than the
+share of the period you give, and <code><a href="../reference/pk_history_days.html">pk_history_days()</a></code> gives
+each visit’s days, which a fit can take as a covariate of
+detection.</li>
 <li>
-<strong>Two history shapes.</strong> Sites by visits, for occupancy
-(or the catch on each pass, with <code>count = TRUE</code>, for a
-removal fit), and sites by visits by replicates, for multi-scale
-occupancy. It does not build detection times.</li>
+<strong>One detection history does not serve every fit.</strong> It
+holds one species. How many species there are is estimated from a table
+of species by sites, which <code><a href="../reference/pk_history_matrix.html">pk_history_matrix()</a></code> makes, and
+how much two species’ daily activity overlaps from the times of day they
+were detected, which <code><a href="../reference/pk_history_times.html">pk_history_times()</a></code> gives. A removal
+fit takes the catch on each pass, which <code><a href="../reference/pk_history_build.html">pk_history_build()</a></code>
+gives with <code>count = TRUE</code>.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

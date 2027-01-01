@@ -21,10 +21,11 @@
   were detected, one survey fitted, and how well it recovers known
   values.
 
-- [From Detection Records to a
-  History](https://newgraphenvironment.github.io/peek/articles/peek.md):
+- [From Detection Records to What Was
+  Missed](https://newgraphenvironment.github.io/peek/articles/peek.md):
 
-  From a table of detection records to the history a model takes.
+  Turn a table of detection records into a history, and the history into
+  what the survey missed.
 
 - [Abundance from Removal
   Passes](https://newgraphenvironment.github.io/peek/articles/removal.md):
