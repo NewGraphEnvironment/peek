@@ -55,13 +55,12 @@ pk_history_build(
   `TRUE` keeps the replicates of each visit apart, for a model with two
   levels of repeats, such as water samples (the table's visits) each run
   as several PCR replicates. It needs `visit = "visit"`, and a
-  `replicate` for every survey unit. Default `FALSE`. The array has a
-  column for every visit label and a slice for every replicate label in
-  the table, at every site. So labels shared among sites, such as
-  samples numbered 1, 2, 3 at each site and replicates numbered within a
-  sample, give a compact array; an id unique to each sample or each
-  replicate gives a column or a slice for every one in the survey,
-  nearly all of it `NA`.
+  `replicate` for every survey unit. Default `FALSE`. Visits are
+  numbered within their site and replicates within their visit, and the
+  labels come back as attributes: see "Replicates kept apart". With
+  `FALSE` and `visit = "visit"` a column is still a label, so there an
+  id unique to each sample gives a column for every sample in the
+  survey.
 
 - count:
 
@@ -92,10 +91,13 @@ An integer matrix of 0, 1 and `NA`, with one row per site (or per site
 and visit, named `site / visit`, for `visit = "replicate"`) and one
 column per visit, named by the visit's label, by the date it begins or,
 with `from = "site"`, by its number. With `replicate = TRUE`, an integer
-array with one row per site, one column per visit and one slice per
-replicate, in the orders above; a visit with fewer replicates than the
-most has `NA` in the rest. With `count = TRUE`, the same matrix as
-`visit = "replicate"` gives, holding the number caught.
+array with one row per site, a column for each place a site's visits
+take and a slice for each place a visit's replicates take, both named
+`"1"`, `"2"` and so on, in the orders above; a site with fewer visits
+than the most, or a visit with fewer replicates, has `NA` in the rest.
+Its attributes `visits` and `replicates` hold the labels. With
+`count = TRUE`, the same matrix as `visit = "replicate"` gives, holding
+the number caught.
 
 ## What a visit is
 
@@ -195,11 +197,47 @@ see
 
 Rows are in the text order of the site names, and that is the order a
 `site` covariate table must be in; with `visit = "replicate"` a site's
-visits follow in the order below. Visits are in time order where their
-units have a `start`; visits that share one, or have none, are ordered
-by their label, as numbers where every label is a number and as text
-otherwise. Replicates are ordered by their label alone, so pass 2 is the
-second column at every site.
+visits follow in the order below. A visit's label has one place for the
+whole survey, by the earliest `start` any site gives it; labels that
+share one, or have none, are ordered as numbers where every label is a
+number and as text otherwise. So where sites share labels, a site's rows
+with `visit = "replicate"` need not be in the order that site was
+visited: match a covariate table to the row names, never by sorting it
+by `start`. Replicates are ordered by their label alone, so with
+`visit = "replicate"` pass 2 is the second column at every site.
+
+With `replicate = TRUE` the order is each site's own: its visits by
+their `start` there, then by label, and each visit's replicates by
+label. See "Replicates kept apart".
+
+## Replicates kept apart
+
+With `replicate = TRUE` a column is a place, not a label: column 1 is
+each site's first visit and slice 1 each visit's first replicate. So the
+array is as wide as the site with the most visits and as deep as the
+visit with the most replicates, whether a laboratory numbers its samples
+1, 2, 3 at each site or gives every sample in the survey an id of its
+own.
+
+The labels come back as two attributes of the array: `visits`, a matrix
+of sites by visits, and `replicates`, an array of the history's own
+shape. Each holds text, and `NA` where there is no visit or replicate.
+Three things follow:
+
+- **Gaps are closed.** A sample of which only PCRs 4, 5 and 6 were run
+  fills slices 1 to 3, so a slice is not the same well, or the same
+  gear, in every sample. A covariate of the visits or the replicates is
+  built from the two attributes, never from the column or slice number:
+  see the examples.
+
+- **A subset of the array loses its labels,** as any subset of an R
+  array loses its attributes. A fit that leaves out a site with no
+  sample subsets it too, so keep the history as it was built.
+
+- **A fit names a sample by its column.** The label of a row of
+  `fit$states$sample` is read at that row's `site` and `sample` from the
+  `visits` of the array the fit was given. Where that was some of the
+  history's sites, take the same rows of `visits` first.
 
 ## See also
 
@@ -299,19 +337,43 @@ pk_history_build(pcr, taxon = "goby") # a sample's replicates read together
 #>   s1 s2
 #> a  1  0
 #> b  0  0
-pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart
-#> , , 1
-#> 
-#>   s1 s2
-#> a  1  0
-#> b  0  0
-#> 
-#> , , 2
-#> 
-#>   s1 s2
-#> a  0  0
-#> b  0  0
-#> 
+h <- pk_history_build(pcr, taxon = "goby", replicate = TRUE) # and kept apart
+h[, , "1"]
+#>   1 2
+#> a 1 0
+#> b 0 0
+attr(h, "visits") # which sample each column is, at each pond
+#>   1    2   
+#> a "s1" "s2"
+#> b "s1" "s2"
+
+# a covariate of the samples, known by sample: each put in the column its label has at its site
+litres <- data.frame(site = c("b", "b", "a", "a"), visit = c("s1", "s2", "s1", "s2"), litres = c(2, 1, 1.5, 2))
+labels <- attr(h, "visits")
+row <- match(litres$site, rownames(labels))
+column <- mapply(function(i, visit) match(visit, labels[i, ]), row, litres$visit)
+volume <- array(NA_real_, dim(labels))
+volume[cbind(row, column)] <- litres$litres
+volume
+#>      [,1] [,2]
+#> [1,]  1.5    2
+#> [2,]  2.0    1
+
+# the same of the replicates, where a visit's two are a PCR and a seine haul and one visit had
+# the haul alone: slice 1 is the haul there, so the gear is read from the labels
+gear <- pcr
+gear$replicate <- rep(c("pcr", "seine"), 4)
+g <- pk_history_build(gear[-7, ], taxon = "goby", replicate = TRUE)
+seine <- array(as.integer(attr(g, "replicates") == "seine"), dim(g))
+seine["b" == rownames(g), , ]
+#>      [,1] [,2]
+#> [1,]    0    1
+#> [2,]    1   NA
+
+# the label of a sample a fit names by its column
+sample <- data.frame(site = c(1, 2), sample = c(2, 1)) # two rows such as fit$states$sample holds
+attr(h, "visits")[cbind(sample$site, sample$sample)]
+#> [1] "s2" "s1"
 
 # three electrofishing passes at one reach: the catch on each
 ef <- data.frame(

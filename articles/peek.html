@@ -263,26 +263,36 @@ passes, or the PCR replicates run on one water sample, are the repeats:
 for each site on each visit. A survey with both levels of repeats,
 several water samples at a site and several PCR replicates of each,
 keeps them apart with <code>replicate = TRUE</code>: sites by visits by
-replicates, which is what <code><a href="../reference/pk_fit_multiscale.html">pk_fit_multiscale()</a></code> takes.</p>
+replicates, which is what <code><a href="../reference/pk_fit_multiscale.html">pk_fit_multiscale()</a></code> takes. Each
+site’s visits are numbered from 1 there, and each visit’s replicates,
+with their own names kept beside the array.</p>
 </div>
 <div class="section level2">
 <h2 id="what-does-it-not-do">What does it not do?<a class="anchor" aria-label="anchor" href="#what-does-it-not-do"></a>
 </h2>
 <ul>
 <li>
-<strong>It reads two sources so far.</strong>
+<strong>It reads three sources so far.</strong>
 <code><a href="../reference/pk_records_fdis.html">pk_records_fdis()</a></code> reads electrofishing passes from the
 files the knowledge package writes from the provincial electrofishing
-export, and <code><a href="../reference/pk_records_wi.html">pk_records_wi()</a></code> reads a camera-trap project’s
-Wildlife Insights download. eDNA results have no reader yet, and for
-them the table is the starting point.</li>
+export. <code><a href="../reference/pk_records_wi.html">pk_records_wi()</a></code> reads a camera-trap project’s
+Wildlife Insights download. And eDNA results, as a CSV or a workbook,
+are read by <code><a href="../reference/pk_records_pcr_long.html">pk_records_pcr_long()</a></code> where the file has a row
+for each PCR and by <code><a href="../reference/pk_records_pcr_wide.html">pk_records_pcr_wide()</a></code> where it has a
+column for each. For anything else the table is the starting point.</li>
+<li>
+<strong>It does not know whether a site’s visits are repeats of one
+state.</strong> A multi-scale or an occupancy fit takes them to be. A
+station sampled for eDNA on dates months apart, or before and after a
+treatment meant to remove the species, may have changed in between, and
+the records look the same either way.</li>
 <li>
 <strong>It does not guess a zero.</strong> A unit in the table was
 surveyed, and a taxon it does not name was not detected there. Where a
 survey could not have recorded a species (an assay not run, a catch too
 mixed to tell), the table needs a row for that species with
-<code>detected</code> <code>NA</code>, and whoever builds the table has
-to write it.</li>
+<code>detected</code> <code>NA</code>. The readers write it; whoever
+builds the table by hand has to.</li>
 <li>
 <strong>It does not leave out a short visit unless told to.</strong>
 A camera set two days before a period ends has a first visit of two

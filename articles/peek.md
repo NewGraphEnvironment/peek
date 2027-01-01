@@ -205,22 +205,33 @@ site on each visit. A survey with both levels of repeats, several water
 samples at a site and several PCR replicates of each, keeps them apart
 with `replicate = TRUE`: sites by visits by replicates, which is what
 [`pk_fit_multiscale()`](https://newgraphenvironment.github.io/peek/reference/pk_fit_multiscale.md)
-takes.
+takes. Each site’s visits are numbered from 1 there, and each visit’s
+replicates, with their own names kept beside the array.
 
 ## What does it not do?
 
-- **It reads two sources so far.**
+- **It reads three sources so far.**
   [`pk_records_fdis()`](https://newgraphenvironment.github.io/peek/reference/pk_records_fdis.md)
   reads electrofishing passes from the files the knowledge package
-  writes from the provincial electrofishing export, and
+  writes from the provincial electrofishing export.
   [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)
-  reads a camera-trap project’s Wildlife Insights download. eDNA results
-  have no reader yet, and for them the table is the starting point.
+  reads a camera-trap project’s Wildlife Insights download. And eDNA
+  results, as a CSV or a workbook, are read by
+  [`pk_records_pcr_long()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pcr_long.md)
+  where the file has a row for each PCR and by
+  [`pk_records_pcr_wide()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pcr_wide.md)
+  where it has a column for each. For anything else the table is the
+  starting point.
+- **It does not know whether a site’s visits are repeats of one state.**
+  A multi-scale or an occupancy fit takes them to be. A station sampled
+  for eDNA on dates months apart, or before and after a treatment meant
+  to remove the species, may have changed in between, and the records
+  look the same either way.
 - **It does not guess a zero.** A unit in the table was surveyed, and a
   taxon it does not name was not detected there. Where a survey could
   not have recorded a species (an assay not run, a catch too mixed to
-  tell), the table needs a row for that species with `detected` `NA`,
-  and whoever builds the table has to write it.
+  tell), the table needs a row for that species with `detected` `NA`.
+  The readers write it; whoever builds the table by hand has to.
 - **It does not leave out a short visit unless told to.** A camera set
   two days before a period ends has a first visit of two days, and it is
   a visit like the others. `min_share` in

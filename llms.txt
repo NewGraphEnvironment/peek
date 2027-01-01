@@ -204,6 +204,10 @@ and read several taxa as one species.
   : Check a table of detection records
 - [`pk_records_fdis()`](https://newgraphenvironment.github.io/peek/reference/pk_records_fdis.md)
   : Read electrofishing passes into detection records
+- [`pk_records_pcr_long()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pcr_long.md)
+  : Read PCR results, one row per PCR, into detection records
+- [`pk_records_pcr_wide()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pcr_wide.md)
+  : Read PCR results, one column per PCR, into detection records
 - [`pk_records_pool()`](https://newgraphenvironment.github.io/peek/reference/pk_records_pool.md)
   : Read several taxa as one species
 - [`pk_records_wi()`](https://newgraphenvironment.github.io/peek/reference/pk_records_wi.md)

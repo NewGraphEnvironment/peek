@@ -42,6 +42,14 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="peek-development-version">peek (development version)<a class="anchor" aria-label="anchor" href="#peek-development-version"></a></h2>
+<ul><li>
+<code>pk_history_build(replicate = TRUE)</code> numbers a site’s visits and a visit’s replicates by position, so the array is as wide as the site with the most visits, not as the number of labels in the survey: 30 sites of 4 samples and 3 PCRs, each with an id of its own, give 30 x 4 x 3 where they gave 30 x 120 x 360. <strong>This changes what a script gets back:</strong> the array’s columns and slices are named <code>"1"</code>, <code>"2"</code> and so on, no longer by label, and the labels are in two attributes, <code>visits</code> and <code>replicates</code>. Find a sample by its label there, and rebuild from them any <code>sample</code> or <code>replicate</code> covariate that was built by the old columns; the help page shows how (<a href="https://github.com/NewGraphEnvironment/peek/issues/27" class="external-link">#27</a>).</li>
+<li>New <code><a href="../reference/pk_records_pcr_long.html">pk_records_pcr_long()</a></code> and <code><a href="../reference/pk_records_pcr_wide.html">pk_records_pcr_wide()</a></code> read eDNA results into detection records: a file with a row for each PCR, or one with a row for each water sample and a column for each PCR. Both read a CSV or an Excel workbook (with readxl installed), with the columns named by argument. A PCR run for no species has no row, and a species not run in a PCR that another was is unknown there, never a zero (<a href="https://github.com/NewGraphEnvironment/peek/issues/27" class="external-link">#27</a>).</li>
+<li>
+<code><a href="../reference/pk_records_wi.html">pk_records_wi()</a></code> reads a bundle whose files open with a byte-order mark before a quoted header, which it refused (<a href="https://github.com/NewGraphEnvironment/peek/issues/27" class="external-link">#27</a>).</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.11.2" id="peek-0112">peek 0.11.2<a class="anchor" aria-label="anchor" href="#peek-0112"></a></h2>
 <ul><li>
 <a href="https://newgraphenvironment.github.io/peek/articles/peek.html">Get started</a> opens with what it is for: on one simulated survey, the share of sites where a species was photographed, the share peek estimates and the share it was at. It is built on a survey that ships with the package, so every line it shows can be run, and it draws the records beside the detection history they become (<a href="https://github.com/NewGraphEnvironment/peek/issues/47" class="external-link">#47</a>).</li>
