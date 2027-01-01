@@ -181,7 +181,8 @@ Read by `pk_records_pcr_wide()` from a file with a row for each water sample and
 PCR, and by `pk_records_pcr_long()` from one with a row for each PCR (#27). Both take a CSV or a
 workbook, name the file's columns by argument, and share every rule (`R/records-pcr.R`) but one, on
 species run apart (below). So one survey reads to one table in both shapes, where the long file
-numbers each sample's PCRs from 1 and is not refused. The two published surveys below are one of each.
+numbers each sample's PCRs from 1 and lists the ones with no result. The two published surveys below
+are one of each.
 
 - **A PCR run for no species has no row,** listed with an empty result or not listed. As an `NA` row it
   would turn a sample of two negatives and a failed PCR from a 0 into an `NA` in a history that reads

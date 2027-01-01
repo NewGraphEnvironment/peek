@@ -136,3 +136,8 @@ mandate; the merge stays with me.
 - Round 4, an enumeration of round 3's fixes: 143 members, 5 findings, all fixed. The rule of round 3 refused
   a file over a species with no result in the sample; it now asks only species that have one there. Checked
   against a brute-force version on 996 random long files (refused, the count warned of, every cell): none wrong.
+- Round 5, an enumeration of round 4's fixes and of both pages as they stand: 222 members, 220 hold, no fault
+  in the code; two sentences for developers fixed. 1,491 random surveys agreed with a brute-force version, and
+  all 48 `pcr-*` rows turned a test red. The loop ends here.
+- The whole suite on round 3's commit (7a5b4b8): 6,711 pass, 0 fail, 4 skipped (three need knowledge 0.22.0,
+  one is unmarked's limit on `goccu()`). It is run again on the commit that carries round 5's fixes.

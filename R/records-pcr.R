@@ -258,14 +258,15 @@ pcr_partial <- function(d, unit, taxon) {
 # A sample as a message names it.
 pcr_sample_label <- function(d, sample, s) records_unit_label(d, match(s, sample), c("survey", "site", "visit"))
 
-# A replicate's label stands for one PCR, or each species' own of that number. Where the file gives two
-# species of a sample no label in common, each was run in PCRs of its own, and the rows
+# A replicate's label stands for one PCR, or each species' own of that number. Where the file gives
+# two species of a sample no label in common, either each was run in PCRs of its own, or they were
+# run in the same ones and the file leaves out those that failed. Either way the rows
 # `pcr_records()` adds would make every negative sample unknown: refused. Asked of the species that
-# have a result in the sample, since one with none there was not run apart, it was not run. And asked
-# of every row the file lists for those, the ones with no result too: two species that share their
-# labels, and lost a different PCR each, were not run apart either. A sheet with a column for each PCR
-# lists every one for every species, so it is never refused here, and `pcr_partial_said()` speaks for
-# it.
+# have a result in the sample, since one with none there was not run apart, it was not run. And
+# asked of every row the file lists for those, the ones with no result too: two species that share
+# their labels, and lost a different PCR each, were not run apart either. A sheet with a column for
+# each PCR lists every one for every species, so it is never refused here, and `pcr_partial_said()`
+# speaks for it.
 pcr_apart <- function(d) {
   one <- records_key(d, c("survey", "site", "visit", "taxon"))
   d <- d[one %in% one[!is.na(d$detected)], ]
