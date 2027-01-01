@@ -89,24 +89,24 @@ Answered by the owner at the plan gate (issue body, 2027-01-01):
 
 ## Phase 2: the long reader
 
-- [ ] (decision 2 (a)) Measure readxl alone, as `data-raw/logs/dependencies_measure/README.md` says for one candidate: a row in `data-raw/dependencies_candidates.csv`, `DEPENDENCIES_ONLY=readxl` with `DEPENDENCIES_OUT` outside the repo, the log committed as `<date>_i27_dependencies_measure_readxl.txt`, and the verdict in the prose of `research/dependencies.md`. `research/dependencies.csv` and the tables wait for the next full survey, and the log's README says that survey adds `readxl` to `VERDICT` in `data-raw/dependencies_tables.py`. If a clause of the rule bars it, stop and add it to the open decisions
-- [ ] (decision 2 (a)) `readxl` in `Suggests`; without it a workbook is refused with the install line
-- [ ] Tests first, on a few rows written to a temporary CSV: every column mapped; a species not assayed at a site and date gets `NA` rows; a listed PCR with no result has no row; `visit` and the date from one column; one species given by name; dates; ids kept as written (`007`, `1e5`); surrounding white space trimmed, two labels that become one refused as a repeat; a site left with no PCR is said in a warning
-- [ ] Tests on `pk_history_build()`'s default as well as the array, for a sample of negatives with a blank PCR (0), a species not assayed (`NA`), species in their own wells (refused) and labels shared in part (warned)
-- [ ] Tests of what is refused, each with its message: a missing file, a column named that is absent, a header the file repeats, both or neither of `taxon` and `species`, a result that is not 0 or 1, a blank site, visit, replicate or species, a unit with two dates, a repeated PCR, a date in another form, `sheet` with a CSV
-- [ ] Tests of the file itself: no rows, no final newline, CRLF line ends, a byte-order mark before a quoted header (before an unquoted one it already reads), text that is not UTF-8
-- [ ] (decision 2 (a)) A small workbook under `tests/testthat/fixtures/`, written by a script in `data-raw/`, with numeric, text `NA` and date cells, a date as the visit, a blank row and two sheets; its read is `identical()` to the same rows as CSV. The `.xls` route is tested on the workbook readxl ships
-- [ ] `R/records-pcr.R` and the reader; `wi_csv_read()` takes whose file it is and drops a byte-order mark, by an argument with a default, so its callers and messages stay as they are; a Wildlife Insights file with a mark, refused today, then reads
-- [ ] `records_readers` and its mutation row (`records-readers-missing`) take `R/records-pcr.R` and the long reader (a file listed before it exists fails `test-recovery-bundle.R`)
-- [ ] Mutation rows for each rule, with its test
-- [ ] Help page with a runnable example from rows to `pk_history_build(replicate = TRUE)`, and the paragraph on a station's dates
+- [x] (decision 2 (a)) Measure readxl alone, as `data-raw/logs/dependencies_measure/README.md` says for one candidate: a row in `data-raw/dependencies_candidates.csv`, `DEPENDENCIES_ONLY=readxl` with `DEPENDENCIES_OUT` outside the repo, the log committed as `<date>_i27_dependencies_measure_readxl.txt`, and the verdict in the prose of `research/dependencies.md`. `research/dependencies.csv` and the tables wait for the next full survey, and the log's README says that survey adds `readxl` to `VERDICT` in `data-raw/dependencies_tables.py`. If a clause of the rule bars it, stop and add it to the open decisions
+- [x] (decision 2 (a)) `readxl` in `Suggests`; without it a workbook is refused with the install line
+- [x] Tests first, on a few rows written to a temporary CSV: every column mapped; a species not assayed at a site and date gets `NA` rows; a listed PCR with no result has no row; `visit` and the date from one column; one species given by name; dates; ids kept as written (`007`, `1e5`); surrounding white space trimmed, two labels that become one refused as a repeat; a site left with no PCR is said in a warning
+- [x] Tests on `pk_history_build()`'s default as well as the array, for a sample of negatives with a blank PCR (0), a species not assayed (`NA`), species in their own wells (refused) and labels shared in part (warned)
+- [x] Tests of what is refused, each with its message: a missing file, a column named that is absent, a header the file repeats, both or neither of `taxon` and `species`, a result that is not 0 or 1, a blank site, visit, replicate or species, a unit with two dates, a repeated PCR, a date in another form, `sheet` with a CSV
+- [x] Tests of the file itself: no rows, no final newline, CRLF line ends, a byte-order mark before a quoted header (before an unquoted one it already reads), text that is not UTF-8
+- [x] (decision 2 (a)) A small workbook under `tests/testthat/fixtures/`, written by a script in `data-raw/`, with numeric, text `NA` and date cells, a date as the visit, a blank row and two sheets; its read is `identical()` to the same rows as CSV. The `.xls` route is tested on the workbook readxl ships
+- [x] `R/records-pcr.R` and the reader; `wi_csv_read()` takes whose file it is and drops a byte-order mark, by an argument with a default, so its callers and messages stay as they are; a Wildlife Insights file with a mark, refused today, then reads
+- [x] `records_readers` and its mutation row (`records-readers-missing`) take `R/records-pcr.R` and the long reader (a file listed before it exists fails `test-recovery-bundle.R`)
+- [x] Mutation rows for each rule, with its test
+- [x] Help page with a runnable example from rows to `pk_history_build(replicate = TRUE)`, and the paragraph on a station's dates
 
 ## Phase 3: the wide reader
 
-- [ ] Tests first: one row per PCR with a result; a cell not run gives no row; a row with no result at all is no sample; replicates numbered by the columns' order, a sample with only the last three run keeping 4, 5 and 6; a sheet with a species column, with `NA` rows for a species not assayed; a site left with no PCR run is said in a warning
-- [ ] Tests of what is refused: a repeated site, visit and species; a PCR column absent, named twice or also named as an id; a result that is not 0 or 1; both or neither of `taxon` and `species`
-- [ ] A test that one survey written in both shapes reads to the same table, the long file with its blank PCRs listed and without them
-- [ ] The reader, on the shared file, and its help page with a runnable example; its file in `records_readers` and in `records-readers-missing`; its mutation rows
+- [x] Tests first: one row per PCR with a result; a cell not run gives no row; a row with no result at all is no sample; replicates numbered by the columns' order, a sample with only the last three run keeping 4, 5 and 6; a sheet with a species column, with `NA` rows for a species not assayed; a site left with no PCR run is said in a warning
+- [x] Tests of what is refused: a repeated site, visit and species; a PCR column absent, named twice or also named as an id; a result that is not 0 or 1; both or neither of `taxon` and `species`
+- [x] A test that one survey written in both shapes reads to the same table, the long file with its blank PCRs listed and without them
+- [x] The reader, on the shared file, and its help page with a runnable example; its file in `records_readers` and in `records-readers-missing`; its mutation rows
 
 ## Phase 4: the published surveys, against the tables read now
 

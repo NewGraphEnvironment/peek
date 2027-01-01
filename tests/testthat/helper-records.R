@@ -199,3 +199,32 @@ bad_offsets <- list(
   list(offset = c(-6, -5), says = "1 survey unit has more than one `utc_offset`"),
   list(offset = c(-6, NA), says = "1 survey unit has more than one `utc_offset`")
 )
+
+# A data frame of PCR results written to a CSV of its own, as text, a missing cell empty: what the
+# two PCR readers read. `bytes` writes those bytes in its place.
+pcr_csv <- function(x = NULL, bytes = NULL) {
+  f <- tempfile(fileext = ".csv")
+  if (is.null(bytes)) utils::write.csv(x, f, row.names = FALSE, na = "", quote = FALSE) else writeBin(bytes, f)
+  f
+}
+
+# Two ponds' samples, one row per PCR: two fish at Otter on two dates, and only one of them assayed
+# at Heron.
+pcr_long <- function() {
+  data.frame(
+    pond = c("Otter", "Otter", "Otter", "Otter", "Otter", "Otter", "Heron", "Heron"),
+    day = c("2026-06-01", "2026-06-01", "2026-06-01", "2026-06-01", "2026-06-15", "2026-06-15", "2026-06-01",
+            "2026-06-01"),
+    well = c("A", "B", "A", "B", "A", "B", "A", "B"),
+    fish = c("pike", "pike", "char", "char", "pike", "pike", "char", "char"),
+    pcr = c("0", "1", "0", "0", "0", "0", "1", "1"),
+    stringsAsFactors = FALSE
+  )
+}
+
+# The long reader on a file of `pcr_long()`'s columns.
+read_long <- function(x, ..., site = "pond", visit = "day", replicate = "well", result = "pcr", taxon = "fish") {
+  if (!is.character(x)) x <- pcr_csv(x)
+  pk_records_pcr_long(x, survey = "ponds", site = site, visit = visit, replicate = replicate, result = result,
+                      taxon = taxon, ...)
+}

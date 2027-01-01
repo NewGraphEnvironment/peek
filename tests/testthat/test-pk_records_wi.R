@@ -250,6 +250,20 @@ test_that("the image text is read as written: quotes, a literal NA, spaces", {
   expect_true(is.na(got$individual_animal_notes[4]))
 })
 
+test_that("a table that opens with a byte-order mark reads as one without, its header quoted or not", {
+  d <- wi_write(wi_tables())
+  f <- file.path(d, "cameras.csv")
+  bytes <- readBin(f, "raw", file.size(f))
+  text <- rawToChar(bytes)
+  bare <- sub("^\"?([a-z_]+)\"?,", "\\1,", text)
+  quoted <- sub("^([a-z_]+),", "\"\\1\",", bare)
+  want <- peek:::wi_csv_read(f)
+  for (v in c(bare, quoted)) {
+    writeBin(c(as.raw(c(0xef, 0xbb, 0xbf)), charToRaw(v)), f)
+    expect_identical(peek:::wi_csv_read(f), want)
+  }
+})
+
 test_that("fixes change the deployments, drop what they name, and stop on a bundle that moved", {
   base <- read_wi()
   fx <- wi_fixes(

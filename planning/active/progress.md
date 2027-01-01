@@ -106,3 +106,8 @@ mandate; the merge stays with me.
 - Phase 1: tests first (6 of 39 red against the old code), then `history_array()` in
   `R/pk_history_build.R`. One plan item was written in another order than it reads: the phase is
   committed first and reviewed from the commit, so the reviewer has a tree that does not move.
+- Phases 2 and 3: `pk_records_pcr_long()` and `pk_records_pcr_wide()` on `R/records-pcr.R`, committed
+  together, since the mutation rows and the workbook fixture serve both. readxl passes every clause
+  of the dependency rule. Three choices the plan left open: a file with no rows, or with no PCR that
+  has a result, is refused rather than read as an empty table; a row with nothing in it is left out of
+  a CSV too, as a spreadsheet saves one as commas; an empty cell is missing whatever `na` says.

@@ -117,16 +117,22 @@ wi_abort <- function(...) chk::abort_chk(..., tidy = FALSE)
 # quoted with any quote inside doubled, and read.csv must return one row for each record after
 # the header. The bundles end without a newline, which is supplied before parsing; any warning
 # read.csv still raises then stops the read, with no message text matched (R translates them).
-wi_csv_read <- function(f) {
+# A byte-order mark is dropped: before a quoted header it is a stray character beside a quote, and
+# the record it starts would be refused. The PCR readers read their CSVs here too (peek#27), and say
+# in `whose` what a message is to call the file's owner.
+wi_csv_read <- function(f, whose = "The bundle's") {
   if (!file.exists(f)) wi_abort("The bundle has no ", basename(f), ": ", f, ".")
-  bad <- function(why) wi_abort("The bundle's ", basename(f), " could not be read: ", why, ".")
+  bad <- function(why) wi_abort(whose, " ", basename(f), " could not be read: ", why, ".")
   size <- file.size(f)
   bytes <- readBin(f, "raw", n = size)
   # lines ended by a carriage return alone are one line to the split below
   if (any(bytes == as.raw(13L)) && !any(bytes == as.raw(10L))) bad("its lines end in a carriage return alone")
   src <- f
-  if (length(bytes) && bytes[length(bytes)] != as.raw(10L)) {
-    bytes <- c(bytes, as.raw(10L))
+  marked <- identical(bytes[seq_len(min(3L, length(bytes)))], as.raw(c(0xef, 0xbb, 0xbf)))
+  if (marked) bytes <- bytes[-(1:3)]
+  unended <- length(bytes) > 0 && bytes[length(bytes)] != as.raw(10L)
+  if (unended) bytes <- c(bytes, as.raw(10L))
+  if (marked || unended) {
     src <- tempfile(fileext = ".csv")
     on.exit(unlink(src), add = TRUE)
     writeBin(bytes, src)
