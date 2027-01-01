@@ -4,7 +4,7 @@
 #' for each PCR run on it, and returns the detection-record table: one survey unit per PCR, a
 #' replicate of its water sample. The columns are named by argument. For a file with a row for each
 #' PCR, see [pk_records_pcr_long()], which writes the same table from the same results where that
-#' file labels each sample's PCRs 1, 2, 3.
+#' file labels each sample's PCRs 1, 2, 3 and lists the ones with no result.
 #'
 #' @section What a row is:
 #' `site` is the place whose state is asked about, a pond or a sampling station, and `visit` is the
@@ -27,9 +27,10 @@
 #' **A species that was not run in a PCR another species was run in has a row there with `detected`
 #' `NA`,** since without one the table would read as not detected. That holds for a species not
 #' assayed in the sample at all, and for one whose own PCR failed. Where a sample's species had
-#' different PCRs run, the reader warns, with the count of samples: one of them is unknown in a
-#' history that reads a sample's PCRs together, unless a PCR was positive. So if each species was run
-#' in columns of its own, put each species' results in the same columns first.
+#' different PCRs run, the reader warns, with the count of samples: in a history that reads a
+#' sample's PCRs together, a species with no positive of its own there is unknown if another was run
+#' in a PCR it was not. So if each species was run in columns of its own, put each species' results in
+#' the same columns first.
 #'
 #' @section What is refused:
 #' The read stops, naming the first case, on: a result that is not 0, 1 or a code of `na`

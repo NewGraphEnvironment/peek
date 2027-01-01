@@ -111,6 +111,11 @@ test_that("species in wells of their own are refused, and labels shared in part 
   d$pcr <- c("0", "", "", "0")
   expect_warning(x <- read_long(d), "In 1 sample a species was run in some of the PCRs", fixed = TRUE)
   expect_identical(x$detected, c(0L, NA, NA, 0L))
+  # a species with no result in the sample was not run there, whatever labels the file lists for it
+  d$well <- c("1", "2", "3", "4")
+  d$pcr <- c("0", "0", "", "")
+  expect_no_warning(x <- read_long(rbind(d, transform(d, day = "2026-06-02", well = "1", pcr = "0")[c(1, 3), ])))
+  expect_identical(x$detected[x$visit == "2026-06-01"], c(0L, NA, 0L, NA))
   # the same wells for each, and a species not in the sample at all, say nothing
   expect_no_warning(read_long(pcr_long()))
 })

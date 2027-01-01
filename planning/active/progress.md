@@ -133,3 +133,6 @@ mandate; the merge stays with me.
   share no label are now judged on the labels the file lists, as the gate's words say, not on the PCRs that
   gave a result, so a file where each species lost a different PCR is read with a warning. A sheet with a
   column for each PCR lists every label, so the wide reader warns and never refuses there.
+- Round 4, an enumeration of round 3's fixes: 143 members, 5 findings, all fixed. The rule of round 3 refused
+  a file over a species with no result in the sample; it now asks only species that have one there. Checked
+  against a brute-force version on 996 random long files (refused, the count warned of, every cell): none wrong.

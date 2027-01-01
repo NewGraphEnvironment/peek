@@ -121,7 +121,7 @@ units matrix `pk_fit_richness()` takes, a unit being a `site` with all its visit
 `records_readers`. The first reader is `pk_records_fdis()` (peek#26): electrofishing passes, from the
 files knowledge writes; the second is `pk_records_wi()` (peek#25), a Wildlife Insights bundle; and
 `pk_records_pcr_long()` and `pk_records_pcr_wide()` (peek#27) read PCR results, one reader to a file
-shape and not to a dataset, on `R/records-pcr.R`, whose `pcr_records()` any later PCR reader ends in.
+shape and not to a dataset, on `R/records-pcr.R`, whose `pcr_table()` any later PCR reader ends in.
 `pk_history_build(replicate = TRUE)` numbers a site's visits and a visit's replicates by position
 (owner, 2026-11-27), so a reader keeps the ids its source wrote; their labels are the array's
 attributes `visits` and `replicates`.

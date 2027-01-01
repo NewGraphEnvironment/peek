@@ -189,10 +189,11 @@ pcr_once <- function(x, cols, one, remedy) {
 }
 
 # The table from a data frame with a row for each PCR of each species, in the file's order:
-# `survey`, `site`, `visit`, `replicate`, `start`, `taxon` and `detected`, which is missing where the
-# species was not run in the PCR. Those rows are left out, so a PCR run for no species has no row in
-# the table, and one run for another species gets the row `pcr_records()` adds. A site left with no
-# PCR is said. `what` is the file, or the sheet, as a message names it.
+# `survey`, `site`, `visit`, `replicate`, `start`, `taxon` and `detected`, which is missing where
+# the species was not run in the PCR. Any reader of PCR results ends here. Those rows are left out,
+# so a PCR run for no species has no row in the table, and one run for another species gets the row
+# `pcr_records()` adds. A site left with no PCR is said. `what` is the file, or the sheet, as a
+# message names it.
 pcr_table <- function(d, date, what) {
   ran <- !is.na(d$detected)
   if (!any(ran)) pcr_abort(what, " holds no PCR with a result.")
@@ -259,11 +260,15 @@ pcr_sample_label <- function(d, sample, s) records_unit_label(d, match(s, sample
 
 # A replicate's label stands for one PCR, or each species' own of that number. Where the file gives two
 # species of a sample no label in common, each was run in PCRs of its own, and the rows
-# `pcr_records()` adds would make every negative sample unknown: refused. Asked of every row the file
-# lists, those with no result too: two species that share their labels, and lost a different PCR
-# each, were not run apart. A sheet with a column for each PCR lists every one for every species, so
-# it is never refused here, and `pcr_partial_said()` speaks for it.
+# `pcr_records()` adds would make every negative sample unknown: refused. Asked of the species that
+# have a result in the sample, since one with none there was not run apart, it was not run. And asked
+# of every row the file lists for those, the ones with no result too: two species that share their
+# labels, and lost a different PCR each, were not run apart either. A sheet with a column for each PCR
+# lists every one for every species, so it is never refused here, and `pcr_partial_said()` speaks for
+# it.
 pcr_apart <- function(d) {
+  one <- records_key(d, c("survey", "site", "visit", "taxon"))
+  d <- d[one %in% one[!is.na(d$detected)], ]
   taxa <- unique(d$taxon)
   unit <- records_unit_key(d)
   taxon <- match(d$taxon, taxa)
@@ -282,9 +287,10 @@ pcr_apart <- function(d) {
     pcr_abort(
       "In ", pcr_count(length(off), "sample"), " two species share no replicate label, for example ",
       paste0("\"", apart[[off[1]]], "\"", collapse = " and "), " in ",
-      pcr_sample_label(d, found$sample, found$part[off[1]]), ". Each was run in PCRs of its own, and every one would ",
-      "leave the other species unknown. Label each species' PCRs from the first within the sample (1, 2, 3 for one ",
-      "and 1, 2, 3 for the other) and read the file again."
+      pcr_sample_label(d, found$sample, found$part[off[1]]), ", so every PCR would leave one of them ",
+      "unknown. If each species was run in PCRs of its own, label each species' from the first within the sample ",
+      "(1, 2, 3 for one and 1, 2, 3 for the other). If they were run in the same PCRs and some failed, list each ",
+      "failed one with an empty result."
     )
   }
 }

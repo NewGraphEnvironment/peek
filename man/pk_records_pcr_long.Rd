@@ -81,10 +81,11 @@ assayed in the sample at all, and for one whose own PCR failed. So where a speci
 negatives and a third PCR that only another species has a result for, the sample is unknown for it
 in a history that reads a sample's PCRs together, and the reader warns, with the count of samples.
 
-For that, \code{replicate} must name a sample's PCRs the same way for each species. Where the file gives
-a sample's two species no label in common (1 to 3 for one, 4 to 6 for the other), every PCR would
-leave one of them unknown. The reader refuses such a file, and says to label each species' PCRs
-from the first within the sample.
+For that, \code{replicate} must name a sample's PCRs the same way for each species. Where two
+species were both run in a sample and the file gives them no label in common there (1 to 3 for one,
+4 to 6 for the other), every PCR would leave one of them unknown. The reader refuses such a file:
+label each species' PCRs from the first within the sample, or, where they were run in the same PCRs
+and some failed, list each failed one with an empty result.
 }
 
 \section{What is refused}{
@@ -92,7 +93,7 @@ from the first within the sample.
 The read stops, naming the first case, on: a result that is not 0, 1 or a code of \code{na}; a row with
 no site, visit, replicate or species; two rows for one PCR and species, where a rerun needs a
 label of its own; a date not written \code{YYYY-MM-DD}; a PCR with results on two dates, or on a
-date and on none; two species of a sample with no replicate label in common; and a CSV that does
+date and on none; two species run in a sample with no replicate label in common; and a CSV that does
 not give up every one of its rows. "Undetermined" is refused too: in qPCR it can mean a negative or
 a PCR that failed, and the file's author knows which.
 

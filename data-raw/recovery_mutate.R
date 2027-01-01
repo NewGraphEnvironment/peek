@@ -9256,6 +9256,15 @@ mutations <- list(
   ),
   # ---- the readers of PCR results (peek#27)
   list(
+    id = "pcr-apart-not-run", what = "a species with no result in a sample taken for one run apart",
+    file = "R/records-pcr.R",
+    edits = list(c(
+      "  d <- d[one %in% one[!is.na(d$detected)], ]\n",
+      ""
+    )),
+    tests = "pk_records_pcr_long"
+  ),
+  list(
     id = "pcr-apart-run", what = "species that share their labels refused where each lost another PCR",
     file = "R/records-pcr.R",
     edits = list(c(
