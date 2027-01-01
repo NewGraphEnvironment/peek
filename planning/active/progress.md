@@ -122,3 +122,10 @@ mandate; the merge stays with me.
 - To do: round 3 (enumeration) and its fixes, the verdict (`/code-check` step 4b), the whole suite with
   `TESTTHAT_CPUS=4`, the mutation rows by id, the public scan, `/planning-archive`, `/gh-pr-push`
   (`Bump: minor`), then the checks.
+- Round 3 of the branch review, the enumeration, was started at 2027-01-01 03:12 UTC on 8d99f9a; its findings
+  go to `planning/active/review-round3.md`. If that file is missing in a later session, run the round again:
+  the set is every call that stops or warns in the two readers and `wi_csv_read(by_hand = TRUE)`, by each
+  route that reaches it, every claim of the two help pages, and every sentence the branch wrote in the
+  documents and the comments under `R/`. The verdict is then `enumeration`, 3 rounds or more, inside a fix: yes.
+- The mutation rows to run by id: every `pcr-*`, `history-array-*` and `wi-csv-*` row, `wi-fixes-csv`,
+  `records-readers-missing`, and the three `start-*` rows `main` brought, which need only still pass.
