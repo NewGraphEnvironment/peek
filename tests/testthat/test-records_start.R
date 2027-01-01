@@ -18,8 +18,7 @@ test_that("the Get started survey is a detection-record table drawn from the lon
   expect_length(sites, facts$sites)
   expect_identical(names(truth$z), sites)
   expect_true(all(truth$z %in% c(0L, 1L)))
-  # both kinds of site, so "seen at some" and "missed at some" can each be said
-  expect_setequal(truth$z, c(0L, 1L))
+  expect_setequal(truth$z, c(0L, 1L))  # some sites held deer and some did not
   expect_equal(as.numeric(difftime(max(records$end), min(records$start), units = "days")), 7 * facts$visits)
 })
 
@@ -32,6 +31,8 @@ test_that("the Get started survey detects deer only where it holds them, in the 
   seen <- rowSums(history, na.rm = TRUE) > 0
   expect_gt(sum(seen), 0)
   expect_true(all(truth$z[names(seen)[seen]] == 1L))
+  # and some site that held them never showed one, which is what the article is about
+  expect_gt(sum(truth$z[names(seen)[!seen]]), 0)
 })
 
 test_that("the Get started survey holds the three states the article names, among the sites it draws", {
@@ -53,11 +54,11 @@ test_that("the Get started survey holds the three states the article names, amon
   expect_false(anyNA(records$detected[records$site == failed & !grepl("-b$", records$visit)]))
   # surveyed, nothing detected
   expect_gt(sum(blank & records$detected %in% 0L), 0)
-  # those four sites lose whole fortnights, and keep enough weeks to stay inside the design's rule
+  # those four sites keep whole fortnights, and enough weeks to stay inside the design's rule
   history <- pk_history_build(records, taxon = "Odocoileus hemionus", visit = 7)
   made <- rowSums(!is.na(history))
   expect_setequal(names(made)[made < facts$visits], c(early, failed))
-  expect_true(all(made %% 2 == 0))
+  expect_true(all(made[c(early, failed)] %% 2 == 0))
   expect_true(all(1 - (1 - facts$p)^made >= recovery_rule_occupancy[["detected"]]))
 })
 

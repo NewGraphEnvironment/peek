@@ -94,7 +94,7 @@ library(peek)
 records <- readRDS(system.file("extdata", "records_start.rds", package = "peek"))
 ```
 
-It is `r n_site` sites with a camera at each for `r n_week` weeks, drawn so that a site has a
+It is `r n_site` sites with a camera at each for up to `r n_week` weeks, drawn so that a site has a
 `r pct(truth$psi)` chance of having mule deer (`Odocoileus hemionus`), and a week at a site that has
 them a `r pct(truth$p)` chance of detecting them.
 
