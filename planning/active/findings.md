@@ -1,0 +1,164 @@
+# Findings — Backlog move 33: the alignment read's passages, and a row for a model's constants (#198)
+
+## Issue context
+
+**If we do it:** two rows of the read of peek's models against *Statistical Rethinking* and *Bayesian Data Analysis* (BDA3) rest on every page found, and a constant a model sets in its own file cannot change without a row that says what it is. **If we never do:** one row stays short of five pages, and 15 lines of the constants in three models' files are cited by no row.
+
+Move 33 of `planning/backlog.md`, which holds the batch as it stands. Start it with `/planning-init` on this issue's number: one phase per batch, one pull request. When the plan finds that a batch, or one of its members, is more than one pull request's work, it carries the first piece and files each other piece as its own issue naming move 33.
+
+**Waits on:** move 29, ticked in `planning/backlog.md` first.
+
+## Batch 39: The alignment read's passages, and a row for a model's constants
+
+**Why here:** all three edit the alignment files or their check, and one run of the check and its planted defects serves them
+
+**Touches:** `research/bayesian_alignment.md`, `research/bayesian_alignment_multiscale.md`, `research/bayesian_alignment_removal.md`, `research/bayesian_alignment_overlap.md`, `research/bayesian_alignment_richness.md`, `research/references.md`, `research/references.csv`, `research/README.md`, `data-raw/bayesian_alignment_check.R`, `data-raw/bayesian_alignment_check-model.R`, `data-raw/bayesian_alignment_mutate.py`, `data-raw/logs/bayesian_alignment/`, `CLAUDE.md`
+
+#182: the pattern file's row `gof_refit` says BDA3 names the bootstrap on one page, and #182 lists five more. #183: what
+the two books have on a time that wraps round a cycle, read whole (BDA3 pp. 502 to 510) against overlap's row
+`kernel_rule`. Each passage is read on its printed page before a sentence is written from it, so the work runs on a
+machine that has the two PDFs, and a page or a quote added changes the counts the check pins for that file. The overlap
+file is at the research check's line of 3,000 words, so a sentence added there is paid for by one cut. #186: the check
+asks for no row for a constant a model's own file sets at its top level. Counted on 2026-12-31 by #186's script, which
+counts the line that opens a constant too, the value lines no row cites are 1 of 2 in occupancy, 12 of 15 in multi-scale
+occupancy, 2 of 3 in removal and none of 29 in overlap. #80's read leaves 1 of richness's 24, a `list(` that opens a
+call. Of the 15 uncited across the three models 8 hold a number, most
+of them in the four constants behind the rules that chose multi-scale's floors and range. Anchors alone cannot cover
+them: an anchor must be a whole line that is in its file once, and `margin = 2` is twice in `R/recovery-multiscale.R`, so the
+walk holds a repeated line by its constant's name. The script reads a model's own three files. Of the files every model
+shares, `R/recovery.R` sets six more at its top level and `R/utils.R` one, some of which have a row, and the plan says whether the walk
+reads those. Where it joins the check, the check's header and the limits of the overlap and richness files, which say such a
+constant asks for no row, are corrected. `research/README.md` counts each file's rows, `CLAUDE.md` says what the check
+asks, and `research/references.md`, with the rows of `research/references.csv` anchored in it, counts the verdicts
+outside the books, if that of `gof_refit` changes. #80 writes richness's file and its entry in the check, which is why this waits on
+move 29. Nothing under `R/` changes, so no logged run. Once the walk is in, a constant that a later design adds needs a row.
+
+**Gate:** for #186, the walk joins the check for every model (suggested), so that a constant added or changed fails until a
+row says what it is, or the check stays as it is, at no cost, with the limit in its header. If it joins: whether a line
+that only opens a constant or a call needs a row, or only the lines that hold a value (suggested). The verdict of a row read again goes to
+the owner only if it changes.
+
+**Done when:** the check passes on all five models, each new failure it can report is seen red by a planted defect, a line
+excused from the walk is named with its reason, and each page #182 lists has been read, and BDA3 pp. 502 to 510.
+
+Members: #182, #183, #186.
+
+| issue | title |
+|---|---|
+| #182 | The alignment read's row gof_refit says BDA3 names the bootstrap on one page; five more have it |
+| #183 | Overlap's read: what the two books have on a time that wraps round a cycle |
+| #186 | The alignment check asks no row for a constant a model's file sets at its top level |
+
+## Exploration, 2027-01-01, at `cb34b47`
+
+What the plan's "What exploration found" rests on. Each was a read-only run from the package
+root; nothing in the tree was changed.
+
+### The constants
+
+The script in #80's archive (`planning/archive/2027-01-issue-80-richness-against-the-two-books/enumeration/constants_anchored.R`)
+reads one model. A copy made to read each of the five entries, and the files every model
+shares against the anchors of all five, printed:
+
+```
+occupancy : 2 constants; 2 value lines; 1 uncited
+   R/recovery-occupancy.R:242 [recovery_gof_sim_occupancy]  recovery_gof_sim_occupancy <- recovery_gof_simulate
+multiscale : 6 constants; 15 value lines; 12 uncited; 7 uncited with a digit; 2 uncited and repeated in file
+   R/recovery-multiscale.R:23  [recovery_rule_multiscale]      recovery_rule_multiscale <- c(
+   R/recovery-multiscale.R:49  [recovery_floor_multiscale]     recovery_floor_multiscale <- list(
+   R/recovery-multiscale.R:50  [recovery_floor_multiscale]     detection = c(0.84, 0.87, 0.90, 0.93, 0.96), sites = c(35, 40, 60), samples = 3, margin = 2,
+   R/recovery-multiscale.R:51  [recovery_floor_multiscale]     fallback = 0.96, context = 2
+   R/recovery-multiscale.R:90  [recovery_form_multiscale]      recovery_form_multiscale <- list(
+   R/recovery-multiscale.R:91  [recovery_form_multiscale]      samples = 3, share = 0.5, detection = c(0.93, 0.96), sites = c(35, 40, 60), rest = c(2, 1), p = c(0.6, 0.9),
+   R/recovery-multiscale.R:92  [recovery_form_multiscale]      margin = 2            (a whole line of the file twice)
+   R/recovery-multiscale.R:144 [recovery_psi_range_multiscale] recovery_psi_range_multiscale <- list(
+   R/recovery-multiscale.R:145 [recovery_psi_range_multiscale] psi = c(0.3, 0.4, 0.5, 0.6, 0.7), centre = 0.5, samples = c(3, 5), sites = c(35, 40, 60), detection = 0.93,
+   R/recovery-multiscale.R:146 [recovery_psi_range_multiscale] margin = 2            (a whole line of the file twice)
+   R/recovery-multiscale.R:187 [recovery_psi_floor_multiscale] recovery_psi_floor_multiscale <- list(
+   R/recovery-multiscale.R:188 [recovery_psi_floor_multiscale] psi = c(0.6, 0.7), detection = c(0.93, 0.96, 0.98), samples = c(3, 5), sites = c(35, 40, 60), margin = 2
+removal : 2 constants; 3 value lines; 2 uncited; 1 uncited with a digit
+   R/recovery-removal.R:164 [recovery_gof_rule_removal] recovery_gof_rule_removal <- list(
+   R/recovery-removal.R:165 [recovery_gof_rule_removal] candidates = c("chisq_sites", "mean_pass"), level = 0.05, margin = 2, prefer = "chisq_sites"
+overlap : 9 constants; 29 value lines; 0 uncited
+richness : 5 constants; 24 value lines; 1 uncited
+   R/recovery-richness.R:20 [recovery_spread_richness]  list(                 (a whole line of the file five times)
+```
+
+"Value lines" there is #186's count, which takes in a line that only opens a constant or a
+call. The totals are the issue's: 1 of 2, 12 of 15, 2 of 3, none of 29, 1 of 24, and 8 of the
+15 uncited in the three models hold a number.
+
+The files under `R/` that are no model's own three set 25 constants at top level. Those in a
+file a model lists as its source: in `R/recovery.R`, `recovery_bar`, `recovery_bar_count`,
+`recovery_no_gof` and `recovery_scales` (one line each, each an anchor of a row already),
+`recovery_sources` (lines 273 to 297) and `recovery_sources_none` (300 to 302); in `R/utils.R`,
+`interval_cols` (line 20). `R/fit-object.R` and the four `R/pk_diag_*.R` files set none. The
+rest are the readers' (`R/records-*.R`) and `pk_families`, in files no model lists.
+
+Every top-level expression of every file under `R/` was listed by a ten-line parse: each is
+`name <- value` but a `NULL` in `R/fit-object.R`, and `"_PACKAGE"` and a `NULL` in
+`R/peek-package.R`.
+
+### The word counts
+
+The research files' word count check, on the tree: multi-scale 2,759, overlap 3,000, removal
+3,221 (flagged), richness 3,000, the pattern file 4,921 (flagged). It counts words on lines
+outside fences that do not open with `|`.
+
+### The pages
+
+`pdftotext -layout -f <page + offset> -l <the same>` on the two PDFs the check names, offset 10
+for BDA3 and 16 for Rethinking, counting lines with "bootstrap": BDA3 p. 93 one, p. 96 two,
+p. 100 one, p. 379 two, p. 548 four, p. 571 one; Rethinking p. 478 one. Over BDA3's whole text
+split on form feeds, the pages with the word are 93, 96, 100, 379, 548, 571, 617, 635 and 655
+as printed numbers by the offset. The running heads of pp. 502, 506, 508 and 510 read
+"21. GAUSSIAN PROCESS MODELS", and p. 505's "21.2. EXAMPLE: BIRTHDAYS AND BIRTHDATES". No page
+was read for its meaning here: that is Phase 3's.
+
+### The two open pull requests
+
+Read on 2027-01-01 from their diffs. Move 25's (#177) changes `research/bayesian_alignment.md`,
+`_multiscale.md` and `_overlap.md`, `data-raw/bayesian_alignment_check.R` (the pattern's
+`n_quotes` and `n_pages` and multi-scale's `n_pages`), `research/README.md`,
+`research/references.md` and its CSV, and two files under `R/`; its review kept `gof_refit`
+among the pattern's rows outside the books, and it reads a rule written before its results
+against Rethinking p. 555. #65's changes `R/recovery-multiscale.R`, `R/recovery.R`, `CLAUDE.md`,
+`research/README.md` and four of the alignment files. GitHub showed the first as conflicting
+with the default branch that day.
+
+### The check and its runner, as read
+
+- An anchor must be a whole line of its file, there once (`bayesian_alignment_check-model.R`,
+  the loop over `choices`); a row of the check has one file.
+- The body already tells a model's own files from the pattern's (`own_files`, for the
+  tripwires of a model beside the pattern); `r_files` is a model's files under `R/`.
+- The runner sets an entry's settings between its two marker lines, plants code in a detached
+  worktree of HEAD, and at its end holds every `bad()` call of both files to a case; with
+  `expect=` every FAIL line of a case must hold the text, so a case that gains a second true
+  failure from the walk needs that text in its `expect`. Two cases are likely to: the model the
+  package's list of sources does not name, and code that will not load.
+- The runner took 4 minutes 18 seconds for 125 defects on move 25's branch, by that branch's record.
+
+## Probes made for the Plan review, 2027-01-01
+
+- **The rule for a line, by token.** `enumeration/constants_count.R` reads each line of a constant
+  by the tokens of `getParseData()`. It printed, for lines that hold a value and lines that only
+  open: occupancy 2 and 0, multi-scale 10 and 5, removal 2 and 1, overlap 25 and 4, richness 19
+  and 5, which sum to #186's 2, 15, 3, 29 and 24; and for the files every model shares, against
+  the pattern's anchors, 7 constants, 22 lines that hold a value (18 cited by no row) and 7 that
+  open (none cited).
+- **The prose word count** is reproduced by
+  `awk '/^```/{fence=!fence; next} !fence && $0 !~ /^\|/ {n+=NF} END{print n}' <file>`: 4,921,
+  2,759, 3,221, 3,000 and 3,000 for the pattern's, multi-scale's, removal's, overlap's and
+  richness's files.
+- **Three cases of the planted-defects runner plant a top-level constant** (read at its lines 442
+  to 452 and 491 to 497): an export built from text appended to `R/pk_diag_sample.R`, a second
+  `recovery_rule_occupancy` appended to `R/recovery-occupancy.R`, and that rule renamed.
+- **The runner writes no log.** It prints, and its first lines say whether the tree is as
+  committed; nothing in it opens a file under `data-raw/logs/`.
+- **`interval_cols` is read by a fit:** `R/utils.R` line 25 and `R/fit-object.R` line 85 empty
+  those columns. The pattern's row `interval_missing` is on `R/utils.R`.
+- **BDA3's chapter 21 after p. 510:** the running heads of pp. 513 and 515 read "21.5. DENSITY
+  ESTIMATION AND REGRESSION", and p. 514 has the word kernel. Not read for meaning.
+- **The owner's answer on a rule written before its results** is recorded by move 25's pull
+  request in the overlap file's limits ("2027-01-01: the same").
