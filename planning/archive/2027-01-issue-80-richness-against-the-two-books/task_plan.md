@@ -538,7 +538,7 @@ The review changed this part: what the closing list carries for a setting and fo
   (`Rscript data-raw/bayesian_alignment_check.R`, five models, PASS) and the planted defects,
   each from a tree as committed, their logs under `data-raw/logs/bayesian_alignment/` named
   `<date>_i80_*`; hold each log's md5 lines to the files as committed
-- [ ] `/planning-archive`, with Measurement and Evidence in the archive README; then the scan
+- [x] `/planning-archive`, with Measurement and Evidence in the archive README; then the scan
   again on the tree that holds the archive, and the pull request's body read against the
   public rules before it is opened; then `/gh-pr-push` (`Fixes #80`, `Bump: none`); the pull
   request says what the read filed, which edits follow from the check and not from the
@@ -557,7 +557,7 @@ The review changed this part: what the closing list carries for a setting and fo
   logged
 - [x] `/code-check` clean (each commit, or once over the branch with `/code-check branch`)
 - [x] PWF checkboxes match landed work
-- [ ] `/planning-archive` on completion
+- [x] `/planning-archive` on completion
 
 How each change is proved:
 
